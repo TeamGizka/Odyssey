@@ -61,6 +61,8 @@ public:
     CCombatRetryData* m_pCombatRetryData;   // +788
     unsigned char m_pReserved792[40];       // +792, not named yet
     int m_nDialogShotConstraint;            // +832
+    unsigned char m_pReserved836[12];       // +836, not named yet
+    int m_bJadeMaster;                      // +848, set by LoadJadeMaster
 };
 
 #endif

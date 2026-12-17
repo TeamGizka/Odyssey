@@ -31,9 +31,9 @@ public:
 
     CInventorySlot()
     {
-        m_nItemId = 0;
         m_nType = ITEM_TYPE_UNKNOWN;
         m_nCount = 0;
+        m_nItemId = 0;
         m_nCondVariable = -1;
     }
 
@@ -65,20 +65,20 @@ public:
     ~CGameObject_Inventory();
 
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
-    BOOL Save(CResGFF* pRes, CResStruct* pStruct);
+    void Save(CResGFF* pRes, CResStruct* pStruct);
 
     CInventorySlot* GetFirst();
     CInventorySlot* GetNext();
     void RemoveAll();
     void RemoveItem(unsigned short nItemId, unsigned char nCount);
-    CInventorySlot* FindItem(unsigned short nItemId, int* pIndex);
-    unsigned short GetItemId(const CExoString& sTag);
+    BOOL FindItem(unsigned short nItemId, int* pIndex);
+    static unsigned short GetItemId(const CExoString& sTag);
     BOOL GetItemActive(int nIndex) const;
-    BOOL Add(CInventorySlot& cSlot);
-    BOOL AddItem(CInventorySlot& cSlot);
-    BOOL AddItem(unsigned short nItemId, unsigned char nCount, int nCondVariable);
+    void Add(CInventorySlot& cSlot);
+    void AddItem(CInventorySlot& cSlot);
+    void AddItem(unsigned short nItemId, unsigned char nCount, int bSilent);
     void MoveAllTo(CGameObject_Inventory* pInventory, int bPlotItems);
-    BOOL MoveItemTo(CGameObject_Inventory* pInventory, unsigned short nItemId, unsigned char nCount);
+    void MoveItemTo(CGameObject_Inventory* pInventory, unsigned short nItemId, unsigned char nCount);
     void CopyAllTo(CGameObject_Inventory* pInventory, int bPlotItems);
     void DisplayInventory();
     int GetNumOfType(unsigned char nType);

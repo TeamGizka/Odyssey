@@ -186,7 +186,7 @@ public:
     int HandleHenchmanResurrection(CCreature*);
     int AdvanceLevelIfPossible();
     int MoveGemFromAmuletToInventory(int);
-    int FeedbackLostItem(unsigned short, unsigned char);
+    int FeedbackLostItem(unsigned short, unsigned char); void AddAcquiredItem(int nItemId) { m_lAcquiredItems.Add(nItemId); }
     int ActivateHenchman(int, int, Vector&, Vector&, int, CObjectId, int, int);
     void CleanHenchmenCombatMode(int, int);
     void CheckLevelUp();
@@ -267,7 +267,9 @@ public:
     CPlayerCheats* m_pCheats;           // +4476
     unsigned char m_pReserved4480[4]; // +4480, not named yet
     CPlayerStats m_cPlayerStats;        // +4484
-    unsigned char m_pReserved4548[80]; // +4548, not named yet
+    unsigned char m_pReserved4548[44]; // +4548, not named yet
+    CExoArrayList<unsigned short> m_lAcquiredItems; // +4592, the items picked up since the last feedback
+    unsigned char m_pReserved4604[24]; // +4604, not named yet
     int m_nBonusStyleType;              // +4628
     float m_fBonusStyleDamageModifier;  // +4632
     int m_bPlaceableInUseRange;         // +4636
