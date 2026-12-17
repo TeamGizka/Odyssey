@@ -9,6 +9,7 @@
 class CCItem;
 class MutableGFFStructInstance;
 
+
 class ItemPossessor
 {
 public:
@@ -30,22 +31,12 @@ enum
 {
     INVENTORY_FLAG_NO_PLAYER_NOTIFY = 0x02,
     INVENTORY_FLAG_NO_ALERT = 0x04,
-    INVENTORY_FLAG_NOT_NEW = 0x40
+    INVENTORY_FLAG_NOT_NEW = 0x40,
+    INVENTORY_FLAG_PARTY_STORAGE = 0x100
 };
 
 extern unsigned int g_nInventoryFlags;
 
-class Backpack
-{
-public:
-    unsigned int GetItemCount() const;
-    unsigned int GetUsedSlotCount() const;
-
-    unsigned char m_aBackpackHeader[24];
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrSize;
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrMaxSize;
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrOwner;
-};
 
 struct ItemPosition
 {
@@ -72,7 +63,48 @@ public:
     ECBase::ECString                 m_sMessage;
 };
 
-class ItemIteratorImpl;
+class ItemIteratorImpl
+{
+public:
+    virtual ~ItemIteratorImpl();
+    virtual void Next() = 0;
+    virtual ItemPosition GetPosition() const = 0;
+    virtual bool IsValid() const = 0;
+    virtual CCItem* GetItem() const = 0;
+    virtual unsigned int GetItemId() const = 0;
+};
+
+class ItemLocation;
+
+class ItemIterator
+{
+public:
+    ItemIterator(const ItemLocation* a_pLocation);
+    ~ItemIterator();
+
+    bool IsValid() const
+    {
+        return m_pImpl != 0 && m_pImpl->IsValid();
+    }
+    void Next()
+    {
+        if (m_pImpl != 0)
+        {
+            m_pImpl->Next();
+        }
+    }
+    CCItem* GetItem() const
+    {
+        return m_pImpl != 0 ? m_pImpl->GetItem() : 0;
+    }
+    unsigned int GetItemId() const
+    {
+        return m_pImpl != 0 ? m_pImpl->GetItemId() : 0xFFFFFFFF;
+    }
+    ItemPosition GetPosition() const;
+
+    ItemIteratorImpl* m_pImpl;
+};
 
 class ItemLocation
 {
@@ -93,7 +125,7 @@ public:
     virtual bool CanRemoveItem(CCItem* a_pItem) const;
     virtual void InsertItem(CCItem* a_pItem, const ItemPosition& a_Position) = 0;
     virtual void EraseItem(CCItem* a_pItem) = 0;
-    virtual unsigned int GetItemCount() const = 0;
+    virtual unsigned int CountItems() const = 0;
     virtual bool ContainsItem(CCItem* a_pItem) const = 0;
     virtual CCItem* GetItemAtPosition(const ItemPosition& a_Position) const = 0;
     virtual ItemPosition GetItemPosition(CCItem* a_pItem) const = 0;
@@ -105,8 +137,35 @@ public:
     virtual Vector3 GetPointFromPosition(const ItemPosition& a_Position) const;
 
     ItemLocationResult AddItem(CCItem* a_pItem);
+    unsigned int GetItemCount() const;
+
+    static ItemLocationResult MoveItem(CCItem* a_pItem, ItemLocation* a_pTarget);
+    static ItemLocationResult MoveAllItems(ItemLocation* a_pSource, ItemLocation* a_pTarget);
 
     unsigned int m_nOwnerId;
+};
+
+class ListItemLocation : public ItemLocation
+{
+public:
+    ECBase::ECDynArray<CCItem*> m_aItems;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrSize;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrMaxSize;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrOwner;
+};
+
+class Backpack : public ListItemLocation
+{
+public:
+    unsigned int GetUsedSlotCount() const;
+};
+
+class ItemRepository : public ListItemLocation
+{
+};
+
+class Equipment : public ItemLocation
+{
 };
 
 class Inventory : public ItemLocation
@@ -124,7 +183,7 @@ public:
     virtual bool CanRemoveItem(CCItem* a_pItem) const;
     virtual void InsertItem(CCItem* a_pItem, const ItemPosition& a_Position) {}
     virtual void EraseItem(CCItem* a_pItem) {}
-    virtual unsigned int GetItemCount() const;
+    virtual unsigned int CountItems() const;
     virtual bool ContainsItem(CCItem* a_pItem) const;
     virtual CCItem* GetItemAtPosition(const ItemPosition& a_Position) const;
     virtual ItemPosition GetItemPosition(CCItem* a_pItem) const;

@@ -1,6 +1,7 @@
 #ifndef CPARTY_H
 #define CPARTY_H
 
+#include <map>
 #include <set>
 #include <hash_map>
 
@@ -143,6 +144,13 @@ struct PartyMemberStats
     unsigned int m_nCreatureId;
     float m_fTotals[7];
     unsigned char m_aReserved[8];
+};
+
+struct StoredItemInfo
+{
+    unsigned int m_nOwnerId;
+    int m_nSlot;
+    int m_nSlotSet;
 };
 
 struct TrackedCreatureInfo
@@ -295,6 +303,9 @@ public:
     int AddPoolMember(unsigned int a_nId, unsigned int a_nTrackedId);
     int RemoveMember(unsigned int a_nId, bool a_bForce);
     int AddMember(unsigned int a_nId);
+    void StorePartyItems(CCPlaceable* a_pStorage);
+    void StoreMemberEquipment(CCCreature* a_pCreature, CCPlaceable* a_pStorage);
+    void RetrievePartyItems(CCPlaceable* a_pStorage);
     bool IsInCamp() const;
 
 public:
@@ -350,7 +361,7 @@ public:
     int m_nSurvivalRange;
     float m_fSurvivalRadius;
     SurvivalFlags m_SurvivalFlags;
-    std::set<unsigned int> m_setPerceived;
+    std::map<unsigned int, StoredItemInfo> m_mapStoredItems;
     ECBase::ECDynArray<unsigned int> m_aAlertQueue;
     bool m_bShowAlerts;
     ECBase::ECString m_sHeroName;

@@ -239,6 +239,7 @@ public:
     virtual bool IsInteractableFlagSet() const;
     virtual void DestroyObject(int nDelay);
     virtual bool IsTargetable() const;
+    void SetTargetable(bool a_bTargetable);
     virtual bool IsCloseToCamera() const;
     virtual bool IsValid() const { return true; }
     virtual void OnSelectionChanged(int nSelection, int nReason) {}

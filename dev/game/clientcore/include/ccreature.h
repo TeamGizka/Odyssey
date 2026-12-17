@@ -123,7 +123,7 @@ public:
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrUserSelected;
     unsigned char m_aSelectionState[92];
     unsigned int  m_nPartyOwnerId;
-    unsigned char m_aFollowState[16];
+    SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrEquipment;
     SmartData::Attribute<CreatureQuickbarSet*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrQuickbars;
     SmartData::Attribute<PartyTactics*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrTactics;
     unsigned char m_aMapState[164];
@@ -146,10 +146,12 @@ public:
     void*         m_pMapNote;
 };
 
-class CCPlaceable : public CCObject
+class CCPlaceable : public CCObject, public ItemPossessor
 {
 public:
-    unsigned char m_aPlaceableState[616];
+    unsigned char m_aPlaceableState[564];
+    SmartData::Attribute<ItemRepository*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrInventory;
+    unsigned char m_aRoomState[32];
     int           m_nFrontRoomId;
     int           m_nBackRoomId;
 };

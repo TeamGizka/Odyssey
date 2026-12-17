@@ -1305,6 +1305,97 @@ void CCParty::SelectPendingLeader()
     }
 }
 
+// PC 0x00638D10
+void CCParty::StorePartyItems(CCPlaceable* a_pStorage)
+{
+    if (a_pStorage == 0)
+    {
+        return;
+    }
+    Backpack* pBackpack = m_pInventory->m_attrBackpack.Get();
+    ItemRepository* pRepository = a_pStorage->m_attrInventory.Get();
+    for (ItemIterator it(pBackpack); it.IsValid(); it.Next())
+    {
+        if (it.GetItem() != 0)
+        {
+            ItemPosition position = it.GetPosition();
+            StoredItemInfo& info = m_mapStoredItems[it.GetItemId()];
+            info.m_nOwnerId = GetId();
+            info.m_nSlot = 0;
+            info.m_nSlotSet = 0;
+        }
+    }
+    unsigned int nFlags = g_nInventoryFlags;
+    g_nInventoryFlags |= INVENTORY_FLAG_PARTY_STORAGE;
+    ItemLocation::MoveAllItems(pBackpack, pRepository);
+    m_pInventory->m_attrBackpack.Notify();
+    a_pStorage->m_attrInventory.Notify();
+    a_pStorage->SetTargetable(true);
+    g_nInventoryFlags = nFlags;
+}
+
+// PC 0x00638EB0
+void CCParty::StoreMemberEquipment(CCCreature* a_pCreature, CCPlaceable* a_pStorage)
+{
+    if (a_pCreature == 0 || a_pStorage == 0)
+    {
+        return;
+    }
+    Equipment* pEquipment = a_pCreature->m_attrEquipment.Get();
+    ItemRepository* pRepository = a_pStorage->m_attrInventory.Get();
+    for (ItemIterator it(pEquipment); it.IsValid(); it.Next())
+    {
+        if (it.GetItem() != 0)
+        {
+            ItemPosition position = it.GetPosition();
+            StoredItemInfo& info = m_mapStoredItems[it.GetItemId()];
+            info.m_nOwnerId = a_pCreature->GetId();
+            info.m_nSlot = position.m_nSlot;
+            info.m_nSlotSet = position.m_nSlotSet;
+        }
+    }
+    unsigned int nFlags = g_nInventoryFlags;
+    g_nInventoryFlags |= INVENTORY_FLAG_PARTY_STORAGE;
+    ItemLocation::MoveAllItems(pEquipment, pRepository);
+    a_pCreature->m_attrEquipment.Notify();
+    a_pStorage->m_attrInventory.Notify();
+    a_pStorage->SetTargetable(true);
+    g_nInventoryFlags = nFlags;
+}
+
+// PC 0x00639070
+void CCParty::RetrievePartyItems(CCPlaceable* a_pStorage)
+{
+    if (a_pStorage == 0)
+    {
+        return;
+    }
+    ItemRepository* pRepository = a_pStorage->m_attrInventory.Get();
+    Backpack* pBackpack = m_pInventory->m_attrBackpack.Get();
+    ECBase::ECDynArray<CCItem*> aItems;
+    for (ItemIterator it(pRepository); it.IsValid(); it.Next())
+    {
+        unsigned int nItemId = it.GetItemId();
+        if (m_mapStoredItems.find(nItemId) != m_mapStoredItems.end())
+        {
+            nItemId = it.GetItemId();
+            if (m_mapStoredItems[nItemId].m_nOwnerId == GetId())
+            {
+                aItems.Add(it.GetItem());
+            }
+        }
+    }
+    unsigned int nFlags = g_nInventoryFlags;
+    g_nInventoryFlags |= INVENTORY_FLAG_PARTY_STORAGE;
+    for (unsigned int i = 0; i < aItems.GetSize(); ++i)
+    {
+        ItemLocation::MoveItem(aItems[i], pBackpack);
+    }
+    a_pStorage->m_attrInventory.Notify();
+    m_pInventory->m_attrBackpack.Notify();
+    g_nInventoryFlags = nFlags;
+}
+
 // PC 0x00639D30
 Messages::MessageType* CCParty::GetType() const
 {
