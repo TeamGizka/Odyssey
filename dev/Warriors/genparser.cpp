@@ -1,0 +1,69 @@
+///////////////////////////////////////////////////////////////////////////////
+//  genparser.cpp
+//
+//  Reads the lines and words of a text resource held in memory.
+///////////////////////////////////////////////////////////////////////////////
+
+#include "genparser.h"
+#include <stdlib.h>
+
+// PC 0x00474D90
+char* CGenParser::GetLine(const char* pStart, const char* pEnd, int& nLength)
+{
+    char* pLine = (char*)pStart;
+    int nCount = 0;
+    if (pLine >= pEnd)
+    {
+        return NULL;
+    }
+    while (*pLine == '\t' || *pLine == ' ' || *pLine == '\n' || *pLine == '\r' || *pLine == '\0')
+    {
+        pLine++;
+        if (pLine >= pEnd)
+        {
+            return NULL;
+        }
+    }
+    if (pLine >= pEnd)
+    {
+        return NULL;
+    }
+    char* pChar = pLine;
+    do
+    {
+        if (*pChar == '\r' || *pChar == '\n' || *pChar == '\0')
+        {
+            break;
+        }
+        pChar++;
+        nCount++;
+    } while (pChar < pEnd);
+    if (nCount + pLine < pEnd)
+    {
+        pLine[nCount] = '\0';
+    }
+    nLength = nCount;
+    return pLine;
+}
+
+// PC 0x00474E00
+unsigned char CGenParser::ReadByte(const char* pStart, const char* pEnd, int& nLength)
+{
+    nLength = 0;
+    if (pStart < pEnd)
+    {
+        do
+        {
+            char c = pStart[nLength];
+            if (c == '\t' || c == ' ' || c == '\n' || c == '\r' || c == '\0')
+            {
+                break;
+            }
+        } while (pStart + ++nLength < pEnd);
+    }
+    if (pStart + nLength < pEnd)
+    {
+        return (unsigned char)atol(pStart);
+    }
+    return 0xFF;
+}

@@ -60,6 +60,7 @@ public:
     void SetRebootInfo(CRebootInfo* pRebootInfo, int bImmediate);
     void SetGamePaused(int bPaused, int bCombatPause);
     int SetEventDescriptions();
+    void HideLoad(float fTime, int bFadeIn, int bShowLoadScreen);
     CVirtualMachine* GetVirtualMachine() { return m_pVirtualMachine; }
     CCampaign* GetCampaign() { return m_pCampaign; }
 
@@ -72,7 +73,9 @@ public:
     int m_bUnpauseRequested;                // +68
     unsigned char m_pReserved72[8];         // +72, not named yet
     unsigned __int64 m_nFadeEndTime;        // +80
-    unsigned char m_pReserved88[64];        // +88, not named yet
+    unsigned char m_pReserved88[56];        // +88, not named yet
+    int m_nRimBaseCamp;                     // +144, the henchmen rims to load behind the load screen
+    int m_nRimState;                        // +148
     CVirtualMachineCommands* m_pVirtualMachineCommands; // +152
     CVirtualMachine* m_pVirtualMachine;     // +156
     CCampaign* m_pCampaign;                 // +160

@@ -37,7 +37,7 @@ public:
     CResStaticScriptArray();
     ~CResStaticScriptArray();
 
-    void SetScript(int nScript, CResGFF* pRes, CResStruct* pStruct, char* szLabel);
+    BOOL SetScript(int nScript, CResGFF* pRes, CResStruct* pStruct, char* szLabel);
 
     CResRef* m_apScripts[GAMEOBJECT_NUM_SCRIPTS];
 };

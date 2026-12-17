@@ -187,6 +187,8 @@ public:
     CObjectId GetOwner() { return m_oidOwner; }
     void SetIlluminated(BOOL bIlluminated) {}
     int ToggleHexGridPatch(int nToggle);
+    BOOL AllocPatches(int nPatches);
+    class CGridPatch* GetPatch(int nPatch);
 
     BOOL GetIsOpen() { return strstr(((CResFSM*)m_pResArtPlaceable)->m_cFSM.GetStateTag(m_nState), "OPEN") != NULL; }
     int GetKeyItemId() { return m_nKeyItemId; }

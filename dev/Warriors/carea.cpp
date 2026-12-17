@@ -26,6 +26,8 @@
 #include "../Aurora/aurscene.h"
 #include "../Aurora/auremitter.h"
 #include "../Aurora/aurcamera.h"
+#include "../Aurora/aurgrass.h"
+#include "../Aurora/cdgeometry.h"
 #include "../exobase/xbox_port/iniparser.h"
 #include "cpanelloadingscreen.h"
 #include <stdio.h>
@@ -273,8 +275,6 @@ void CArea::LoadGlobalPerformanceSettings(const CExoString& sAreaTag)
     CAurRenderOptions::SetCharacterFadeDistance(fFadeNear, fFadeFar);
 }
 
-//
-//
 //
 //
 //
@@ -2101,7 +2101,122 @@ BOOL CArea::ShouldCutsceneUpdateRooms()
     }
     return bUpdate;
 }
-// TODO 0x004AD960 CArea::DotArtLoadScene
+// PC 0x004AD960
+void CArea::DotArtLoadScene(CIniParser& cParser)
+{
+    CExoString sValue;
+    int nGrass = 0;
+    CExoString sSection;
+    CExoString sEntry;
+    CAurGrassInfo cGrassInfo;
+    int nGrassCount = 0;
+    int nGrassId = 0;
+    sValue = "                                                          ";
+    sSection = "scene";
+    AurGrassClearInfo();
+    char* szSection = cParser.FindSection(sSection.CStr(), TRUE);
+    sEntry = "grasstexture";
+    if (szSection != NULL)
+    {
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        {
+            strncpy(cGrassInfo.m_szTextureName, sValue.CStr(), sizeof(cGrassInfo.m_szTextureName));
+        }
+    }
+    sEntry = "grasscount";
+    if (szSection != NULL)
+    {
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        {
+            nGrassCount = sValue.AsINT();
+        }
+    }
+
+    float fX;
+    float fY;
+    float fZ;
+    float fW;
+    for (nGrass = 0; nGrass < nGrassCount; nGrass++)
+    {
+        sSection.Format("Grass%0.2d", nGrass);
+        char* szGrassSection = cParser.FindSection(sSection.CStr(), TRUE);
+        if (szGrassSection != NULL)
+        {
+            sEntry = "grassid";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                nGrassId = sValue.AsINT();
+            }
+            sEntry = "grassdiffuse";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
+                {
+                    cGrassInfo.m_vDiffuse = Vector(fX, fY, fZ);
+                }
+            }
+            sEntry = "grassambient";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
+                {
+                    cGrassInfo.m_vAmbient = Vector(fX, fY, fZ);
+                }
+            }
+            sEntry = "grasssize";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                cGrassInfo.m_fQuadSize = sValue.AsFLOAT();
+            }
+            sEntry = "grasssize_rand";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                cGrassInfo.m_fSizeVariation = sValue.AsFLOAT();
+            }
+            sEntry = "grassdensity";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                cGrassInfo.m_fDensity = sValue.AsFLOAT();
+            }
+            sEntry = "grassprobability";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
+                {
+                    cGrassInfo.m_afProbability[0] = fX;
+                    cGrassInfo.m_afProbability[1] = fY;
+                    cGrassInfo.m_afProbability[2] = fZ;
+                    cGrassInfo.m_afProbability[3] = fW;
+                }
+            }
+            sEntry = "grassfalloff";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                if (sscanf(sValue.CStr(), "%f %f", &fX, &fY) == 2)
+                {
+                    cGrassInfo.m_fNearRadiusSquared = fX * fX;
+                    cGrassInfo.m_fFarRadiusSquared = fY * fY;
+                }
+            }
+            sEntry = "GrasssParselevel";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                cGrassInfo.m_fClumpDensity = sValue.AsFLOAT();
+            }
+            sEntry = "GrasssParseclumpsize";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                cGrassInfo.m_nClumpSize = sValue.AsINT();
+            }
+            sEntry = "GrasssParseclumpradius";
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szGrassSection, sEntry.CStr(), 0) == 1)
+            {
+                cGrassInfo.m_fClumpRadius = sValue.AsFLOAT();
+            }
+            AurGrassAddInfo(nGrassId, cGrassInfo);
+        }
+    }
+}
 // TODO 0x004B03E0 CArea::DotArtLoadRoom
 
 // PC 0x004ADF00
@@ -2188,189 +2303,74 @@ void CArea::OnCreate()
     }
 }
 
-// TODO 0x004B1BB0 CArea::ClearCreaturesFromPath
+// PC 0x004B1BB0
+BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& vEnd, float fWidth)
+{
+    Vector vClosest(0.0f, 0.0f, 0.0f);
+    Vector vCreature(0.0f, 0.0f, 0.0f);
+    Vector vAway(0.0f, 0.0f, 0.0f);
+    Vector vSafe(0.0f, 0.0f, 0.0f);
+    if (g_pAppBase->m_pCampaign->m_nHexGridSize)
+    {
+        return FALSE;
+    }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+    // Every creature standing on the path steps aside
+    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    unsigned int nIterator;
+    CGameObject* pObject = pCampaign->GetFirst(pCampaign->m_oidActiveArea.GetIndex(), OBJECT_TYPE_CREATURE, nIterator);
+    if (pObject)
+    {
+        CCreature* pCreature;
+        for (pCreature = pObject->AsCCreature(); pCreature; pCreature = pObject->AsCCreature())
+        {
+            if (pCreature != pMover && pCreature->IsActive() && pCreature->m_nCombatState == 0)
+            {
+                int nAction = pCreature->GetCGameObject_AI()->GetCurrentActionId();
+                if (nAction != 5 && nAction != 26 && nAction != 14)
+                {
+                    vCreature = pCreature->m_cPositional.m_vPosition;
+                    vEnd.m_fZ = vStart.m_fZ;
+                    float fDistance = DistPointSeg(vCreature, vStart, vEnd, &vClosest);
+                    float fRadius = pCreature->GetPersonalSpace() + fWidth * 1.5f;
+                    if (fRadius * fRadius >= fDistance)
+                    {
+                        vAway = vCreature - vClosest;
+                        vAway.Normalize();
+                        vAway *= fRadius;
+                        CWalkHitInfo cHitInfo;
+                        if (ComputeSafeLocationInDirection(vCreature, vAway, pCreature->GetPersonalSpace(), &pCreature->m_cPathInfo, FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE))
+                        {
+                            pCreature->AddMoveToPointActionToFront(0xFFFF, vSafe, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
+                        }
+                        else
+                        {
+                            fRadius = pCreature->GetPersonalSpace() + fWidth;
+                            if (fRadius * fRadius >= fDistance)
+                            {
+                                vAway = vCreature - vClosest;
+                                vAway.Normalize();
+                                vAway *= fRadius;
+                                CWalkHitInfo cCloserHitInfo;
+                                if (ComputeSafeLocationInDirection(vCreature, vAway, pCreature->GetPersonalSpace(), &pCreature->m_cPathInfo, FALSE, &vSafe, &cCloserHitInfo, TRUE, TRUE, TRUE))
+                                {
+                                    pCreature->AddMoveToPointActionToFront(0xFFFF, vSafe, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            pObject = g_pAppBase->m_pCampaign->GetNext(g_pAppBase->m_pCampaign->m_oidActiveArea.GetIndex(), OBJECT_TYPE_CREATURE, nIterator);
+            if (!pObject)
+            {
+                break;
+            }
+        }
+    }
+    return TRUE;
+}
+
 //
 //
 //
@@ -3818,7 +3818,59 @@ BOOL CArea::UnloadRoom(CResRef& cRoom)
     return FALSE;
 }
 
-// TODO 0x004AE5D0 CArea::HandleHenchmenRims
+// PC 0x004AE5D0
+BOOL CArea::HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom)
+{
+    C2DA* pFollowerRooms = g_pRules->m_p2DArrays->Get2DA(TWODA_FOLLOWERROOMS);
+    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    if (pPlayer == NULL || pFollowerRooms == NULL)
+    {
+        return FALSE;
+    }
+    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    if (pCampaign != NULL && pCampaign->m_nHexGridSize)
+    {
+        return FALSE;
+    }
+
+    CExoString sPath("HD0:\\Data\\");
+    sPath = sPath + CExoString("h_");
+    CCreature* pHenchman = g_pAppBase->m_pCampaign->GetCreature(pPlayer->GetCurrentHenchmenObjectId());
+    if (pHenchman != NULL)
+    {
+        pPlayer->GetHenchmanIndex(pHenchman);
+    }
+    if (pAuroraRoom != NULL)
+    {
+        g_pAppBase->m_nRimBaseCamp = nBaseCamp;
+        g_pAppBase->m_nRimState = nState;
+        g_pAppBase->HideLoad(3.0f, TRUE, TRUE);
+        return TRUE;
+    }
+
+    // A column per henchman: the rooms of the base camp they stand in
+    int nColumns = pFollowerRooms->GetNumColumns();
+    CExoString sHenchman;
+    CExoString sRim;
+    for (int nColumn = 2; nColumn < nColumns; nColumn++)
+    {
+        int bInRoom;
+        if (pFollowerRooms->GetINTEntry(nBaseCamp, nColumn, &bInRoom) && bInRoom)
+        {
+            pFollowerRooms->GetColumnLabel(nColumn, &sHenchman);
+            sRim = sPath + sHenchman;
+            sRim = sRim + CExoString("-a");
+            CExoString sTag = CExoString("j00h_") + sHenchman;
+            CCreature* pFollower = pPlayer->GetHenchmanObject(pPlayer->GetHenchmanIndex(sTag));
+            if (pFollower != NULL && nState == 2 && pFollower->m_bSelectedHenchman != 2)
+            {
+                pFollower->Activate();
+                return TRUE;
+            }
+        }
+    }
+    return FALSE;
+}
 
 // PC 0x004B2C70
 CGameObject_AI* CArea::GetCGameObject_AI()

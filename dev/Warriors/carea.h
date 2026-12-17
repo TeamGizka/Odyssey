@@ -100,8 +100,8 @@ public:
     void InitFogOfWar();
     void ShowAllGroundPiles(int bShow);
     void UnloadRooms();
-    void DotArtLoadScene(CIniParser& cParser);
-    void DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom);
+    static void DotArtLoadScene(CIniParser& cParser);
+    static void DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom);
     BOOL ClearLineOfSight(const Vector& vStart, const Vector& vEnd, Vector* pvHit);
     int GetRoomIndex(const Vector& vPosition);
     BOOL Load(CResGFF* pRes, CResStruct* pStruct, const CExoString& sAreaTag);
@@ -145,7 +145,7 @@ public:
     BOOL RestoreVisibilityGraph();
     BOOL PreloadRoom(CResRef& cRoom);
     BOOL UnloadRoom(CResRef& cRoom);
-    void HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom);
+    BOOL HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom);
 
     BOOL NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, CObjectId oidIgnore, int bIgnorePlayer, int bIgnoreHenchmen, CObjectId* pBlocker, int bTestOnly, CWalkHitInfo* pHitInfo);
     CRoom* GetRoom(const Vector& vPosition, CRoomSurfaceMeshHitInfo* pHitInfo, CRoom* pHint);

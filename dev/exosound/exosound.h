@@ -116,6 +116,17 @@ public:
     ~CWaveBank();
 };
 
+// A cue of the sound banks by name
+class CSoundCueBank
+{
+public:
+    ~CSoundCueBank();
+
+    unsigned char m_pReserved0[4];          // +0, not named yet
+    unsigned int m_nCue;                    // +4
+    unsigned int m_nSoundBank;              // +8
+};
+
 class CExoSound
 {
 public:
@@ -127,6 +138,10 @@ public:
     BOOL AcquireSoundSet(const CExoString& sSoundSet, CSoundSet** ppSoundSet);
     void DoXACTWork();
     void SetListenerVolume(float fVolume);
+    CSoundCueBank* GetSoundCueBank(const CExoString& sCue);
+    void SetParameter(CSoundCue* pCue, CExoString sParameter, float fValue, unsigned short nTime);
+    CSoundBank* GetSoundBank(unsigned int nSoundBank);
+    BOOL Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned int nFlags, int bPaused, int bLooping);
     void LoadCutsceneLipList(const CExoString& sArea);
     void ActivateSlowMode(float fPitch, int bFade, int bImmediate);
     BOOL ActivateSoundBank(const CExoString& sBank, int bActivate);

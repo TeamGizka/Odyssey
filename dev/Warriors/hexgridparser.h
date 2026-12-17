@@ -1,6 +1,9 @@
 #ifndef _HEXGRIDPARSER_H_
 #define _HEXGRIDPARSER_H_
 
+#include "exobase.h"
+#include "genparser.h"
+
 class CGrid;
 class CGridPatch;
 
@@ -10,13 +13,13 @@ class CGridPatch;
 //  Reads the hex grid of an area (HEX): its path costs and its state patches.
 ///////////////////////////////////////////////////////////////////////////////
 
-class CHexGridParser
+class CHexGridParser : public CGenParser
 {
 public:
-    int GetHexGridCosts(const char* pStart, const char* pEnd, unsigned char* pCosts, int nCells);
-    int LoadStatePatch(const char* pStart, const char* pEnd, int& nPatch, CGridPatch* pPatch);
-    int GetHexGridPatches(const char* pStart, const char* pEnd);
-    int LoadHexGrid(CGrid* pGrid, const char* pStart, const char* pEnd);
+    const char* GetHexGridCosts(const char* pStart, const char* pEnd, unsigned char* pCosts, int nCells);
+    const char* LoadStatePatch(const char* pStart, const char* pEnd, int& nLength, CGridPatch* pPatch);
+    BOOL GetHexGridPatches(const char* pStart, const char* pEnd);
+    BOOL LoadHexGrid(CGrid* pGrid, const char* pStart, const char* pEnd);
 };
 
 #endif
