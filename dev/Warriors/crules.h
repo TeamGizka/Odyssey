@@ -62,6 +62,8 @@
 #define TWODA_STATSHIELD        160
 #define TWODA_DEBILITATION      61
 #define TWODA_STEALTH           94
+#define TWODA_POISON            14
+#define TWODA_TRANSFORMATION    47
 
 class CTwoDimArrays
 {

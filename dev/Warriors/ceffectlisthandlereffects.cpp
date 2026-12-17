@@ -21,6 +21,10 @@
 #include "aimaster.h"
 #include "crules.h"
 #include "ctrigger.h"
+#include "ccombat.h"
+#include "ccombatinput.h"
+#include "cpanelcurrenthenchman.h"
+#include "cguimanager.h"
 #include "cgroundpile.h"
 #include "ctargetingsystem.h"
 #include "worldtimer.h"
@@ -32,6 +36,7 @@
 #include "cgameoptions.h"
 #include "../Aurora/aurmodel.h"
 #include <stdlib.h>
+#include <string.h>
 
 // Columns of damagearmor.2da
 #define DAMAGEARMOR_COLUMN_DURATIONVFX          6
@@ -114,6 +119,25 @@
 // How far in front of the creator a released power up lands
 #define RELEASEPOWERUP_DROP_DISTANCE            1.5f
 
+// Columns of statmodify.2da
+#define STATMODIFY_COLUMN_HEALTH                3
+#define STATMODIFY_NUM_STATS                    4
+
+// The combat animation an evade plays
+#define COMBAT_ANIMATION_TYPE_EVADE             11
+
+// The animations a resurrected creature plays
+#define ANIMATION_HENCH_RESURRECT               260
+#define ANIMATION_RESET_PAUSE                   313
+
+// Columns of poison.2da
+#define POISON_COLUMN_DURATIONVFX               7
+#define POISON_COLUMN_LARGEVFX                  8
+#define POISON_COLUMN_ADDITIONALSTATUS          14
+
+// Why the floaties are hidden while a transformation starts
+#define TRANSFORMATION_HIDE_REASON              16
+
 // TODO 0x0050CF70 OnApplyEffectStatModify
 
 // PC 0x00505A70
@@ -122,30 +146,6 @@ int CEffectListHandler::OnRemoveEffectStatModify(CGameObject* pObject, CGameEffe
     return DELETE_EFFECT;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -657,7 +657,87 @@ int CEffectListHandler::OnRemoveEffectStyleDescriptorMod(CGameObject* pObject, C
 
 // TODO 0x005061C0 OnApplyEffectDebilitation
 
-// TODO 0x00506700 OnRemoveEffectDebilitation
+// PC 0x00506700
+int CEffectListHandler::OnRemoveEffectDebilitation(CGameObject* pObject, CGameEffect* pEffect)
+{
+    if (pObject == NULL || pObject->AsCCreature() == NULL || pEffect == NULL)
+    {
+        return DELETE_EFFECT;
+    }
+
+    CCreature* pCreature = pObject->AsCCreature();
+    int nRow = pEffect->m_nRowIndex;
+    C2DA* pDebilitation = g_pRules->m_p2DArrays->Get2DA(TWODA_DEBILITATION);
+    int nStatus = 0;
+    pDebilitation->GetINTEntry(nRow, "Status", &nStatus);
+    if (nStatus == 0 || (nStatus > 0 && pCreature->m_cStatusList.HasStatus((unsigned short)nStatus, nRow)))
+    {
+        pCreature->SetStatus(nStatus, FALSE, nRow, 2.0f);
+        if (nStatus == STATUS_NO_PAIN_SOUND)
+        {
+            pCreature->SetStatus(STATUS_HELPLESS, FALSE, (unsigned long)-1, 2.0f);
+        }
+    }
+
+    float fTimeFactor = 0.0f;
+    pDebilitation->GetFLOATEntry(nRow, "TimeFactor", &fTimeFactor);
+    if (fTimeFactor > 0.0f)
+    {
+        pCreature->SetTimeFactorOverall(1.0f / fTimeFactor);
+    }
+
+    int bDisableAI = 0;
+    pDebilitation->GetINTEntry(nRow, "DisableAI", &bDisableAI);
+    if (bDisableAI > 0)
+    {
+        pCreature->m_bDisableCombatAI = FALSE;
+    }
+
+    int nCrustEffect = 0;
+    if (pCreature->IsLarge())
+    {
+        pDebilitation->GetINTEntry(nRow, "LargeCrustEffect", &nCrustEffect);
+    }
+    else
+    {
+        pDebilitation->GetINTEntry(nRow, "DurationCrustEffect", &nCrustEffect);
+    }
+    if (nCrustEffect > 0)
+    {
+        CCrustEffect::Finish(pCreature->GetId(), nCrustEffect, FALSE);
+    }
+
+    int nAnimation = 0;
+    pDebilitation->GetINTEntry(nRow, "Animation", &nAnimation);
+    if (nAnimation > 0 && pCreature->m_pCombatAnimation != NULL)
+    {
+        pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+    }
+
+    int bTextureReplace = 0;
+    pDebilitation->GetINTEntry(nRow, "TextureReplace", &bTextureReplace);
+    if (bTextureReplace > 0)
+    {
+        pCreature->ResolveTextureReplace(FALSE);
+    }
+
+    if (pCreature->GetIsSelectedHenchman())
+    {
+        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN) != NULL)
+        {
+            ((CPanelCurrentSelectedHenchman*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetHenchmanStatus(pEffect->m_nManagedFloatyID, FALSE);
+        }
+    }
+    else
+    {
+        unsigned long nFloatyID = pEffect->m_nManagedFloatyID;
+        if (nFloatyID > 0)
+        {
+            CFloatyManager().KillElementManaged(nFloatyID, pCreature->GetId());
+        }
+    }
+    return DELETE_EFFECT;
+}
 
 // TODO 0x00506A60 OnApplyEffectMultipleEffect
 
@@ -776,7 +856,83 @@ int CEffectListHandler::OnPulseEffectDamageOverTime(CGameObject* pObject, CGameE
     return nResult;
 }
 
-// TODO 0x005071B0 OnRemoveEffectDamageOverTime
+// PC 0x005071B0
+int CEffectListHandler::OnRemoveEffectDamageOverTime(CGameObject* pObject, CGameEffect* pEffect)
+{
+    if (pObject != NULL && pObject->AsCCreature() != NULL)
+    {
+        if (pEffect != NULL)
+        {
+            CCreature* pCreature = pObject->AsCCreature();
+            int nRow = pEffect->m_nRowIndex;
+            for (int nStat = 0; nStat < DAMAGEOVERTIME_NUM_STATS; nStat++)
+            {
+                if (pEffect->GetInteger(nStat + 1) > 0)
+                {
+                    int nStatus = 0;
+                    switch (nStat)
+                    {
+                        case 0:
+                            nStatus = STATUS_POISON_HEALTH;
+                            break;
+                        case 1:
+                            nStatus = STATUS_POISON_CHI;
+                            break;
+                        case 2:
+                            nStatus = STATUS_POISON_FOCUS;
+                            break;
+                    }
+                    pCreature->SetStatus(nStatus, FALSE, nRow, 2.0f);
+                }
+            }
+
+            int nCrustEffect = 0;
+            int nColumn = POISON_COLUMN_DURATIONVFX;
+            if (pCreature->IsLarge())
+            {
+                nColumn = POISON_COLUMN_LARGEVFX;
+            }
+            g_pRules->m_p2DArrays->Get2DA(TWODA_POISON)->GetINTEntry(nRow, nColumn, &nCrustEffect);
+            if (nCrustEffect > 0)
+            {
+                CCrustEffect::Finish(pCreature->GetId(), nCrustEffect, FALSE);
+            }
+            pCreature->SetStatus(STATUS_POISONED, FALSE, nRow, 2.0f);
+
+            int nStatus = 0;
+            g_pRules->m_p2DArrays->Get2DA(TWODA_POISON)->GetINTEntry(nRow, POISON_COLUMN_ADDITIONALSTATUS, &nStatus);
+            if (nStatus > 0)
+            {
+                pCreature->SetStatus(nStatus, FALSE, nRow, 2.0f);
+            }
+            if (pCreature->GetStatus(STATUS_POISON_HELPLESS, nRow) || pCreature->AsCPlayerCreature() != NULL)
+            {
+                pCreature->SetStatus(STATUS_POISON_HELPLESS, FALSE, nRow, 2.0f);
+                if (pCreature->m_pCombatAnimation != NULL)
+                {
+                    pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+                }
+            }
+
+            if (pCreature->GetIsSelectedHenchman())
+            {
+                if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN) != NULL)
+                {
+                    ((CPanelCurrentSelectedHenchman*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetHenchmanStatus(pEffect->m_nManagedFloatyID, FALSE);
+                }
+            }
+            else
+            {
+                unsigned long nFloatyID = pEffect->m_nManagedFloatyID;
+                if (nFloatyID > 0)
+                {
+                    CFloatyManager().KillElementManaged(nFloatyID, pCreature->GetId());
+                }
+            }
+        }
+    }
+    return DELETE_EFFECT;
+}
 
 // PC 0x005073E0
 int CEffectListHandler::OnApplyEffectEffectOverTime(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
@@ -875,7 +1031,56 @@ int CEffectListHandler::OnRemoveEffectTransformation(CGameObject* pObject, CGame
     return DELETE_EFFECT;
 }
 
-// TODO 0x00507C20 OnApplyEffectTransform
+// PC 0x00507C20
+int CEffectListHandler::OnApplyEffectTransform(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    if (pObject == NULL || pObject->AsCCreature() == NULL)
+    {
+        return DELETE_EFFECT;
+    }
+
+    if (pEffect != NULL)
+    {
+        int nRow = pEffect->m_nRowIndex;
+        int nAppearance = pEffect->GetInteger(0);
+        CCreature* pCreature = pObject->AsCCreature();
+        pCreature->Transform(nAppearance, -1);
+        if (pCreature->GetStatus(STATUS_TRANSFORMING))
+        {
+            pCreature->SetOverrideBodyMaterial(pCreature->m_nOverrideBody);
+            pCreature->SetOverrideHeadMaterial(pCreature->m_nOverrideHead);
+        }
+        pCreature->StartStyleSwitch(pEffect->GetInteger(1), TRUE, TRUE);
+
+        int nEndFlareEffect = 0;
+        g_pRules->m_p2DArrays->Get2DA(TWODA_TRANSFORMATION)->GetINTEntry(nRow, "EndFlareEffect", &nEndFlareEffect);
+        if (nEndFlareEffect > 0)
+        {
+            pCreature->VisualEffect_Create((unsigned short)nEndFlareEffect, TRUE, EFFECT_LOD_NEVER, 0, 0, (unsigned long)-1, CExoString("Root"), CExoString("Root"), Vector(0.0f, 0.0f, 0.0f));
+            CFloatyManager().ShowAllElements(TRUE, TRANSFORMATION_HIDE_REASON);
+        }
+
+        pCreature->SetStatus(STATUS_TRANSFORM_START, FALSE, (unsigned long)-1, 2.0f);
+        pCreature->SetStatus(STATUS_TRANSFORMATION, TRUE, nRow, 2.0f);
+        pCreature->SetStatus(STATUS_HELPLESS, FALSE, (unsigned long)-1, 2.0f);
+        g_pAppBase->m_pCombat->m_pCombatInput->Reset();
+        CTriggerList::TimeStopAllCombatAreas(FALSE);
+        if (pCreature->GetStatus(STATUS_TRANSFORMATION_DEPLETED))
+        {
+            switch (pCreature->GetStatusFlag(STATUS_TRANSFORMATION_DEPLETED))
+            {
+                case TRANSFORMATION_DEPLETED_CHI:
+                    CFloatyManager().CreateFloatyTextFireAndForget(pCreature, FLOATY_TYPE_CHI, TLK_STRREF_INSUFFICIENT_CHI);
+                    break;
+                case TRANSFORMATION_DEPLETED_FOCUS:
+                    CFloatyManager().CreateFloatyTextFireAndForget(pCreature, FLOATY_TYPE_FOCUS, TLK_STRREF_OUT_OF_FOCUS);
+                    break;
+            }
+            pCreature->SetStatus(STATUS_TRANSFORMATION_DEPLETED, FALSE, (unsigned long)-1, 2.0f);
+        }
+    }
+    return DELETE_EFFECT;
+}
 
 int CEffectListHandler::OnRemoveEffectTransform(CGameObject* pObject, CGameEffect* pEffect)
 {
@@ -911,7 +1116,452 @@ int CEffectListHandler::OnApplyEffectTransformed(CGameObject* pObject, CGameEffe
     return nResult;
 }
 
-// TODO 0x005080B0 OnPulseEffectTransformed
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x005080B0
+int CEffectListHandler::OnPulseEffectTransformed(CGameObject* pObject, CGameEffect* pEffect)
+{
+    int nResult = DELETE_EFFECT;
+    if (pObject != NULL && pObject->AsCCreature() != NULL && pEffect != NULL)
+    {
+        if (pEffect->m_fDuration != -1.0f)
+        {
+            return STORE_EFFECT;
+        }
+
+        CCreature* pCreature = pObject->AsCCreature();
+        int nRow = pEffect->m_nRowIndex;
+        int bOnlyCheckForRemove = 0;
+        g_pRules->m_p2DArrays->Get2DA(TWODA_STYLECOST)->GetINTEntry(nRow, "OnlyCheckForRemove", &bOnlyCheckForRemove);
+        if (bOnlyCheckForRemove <= 0)
+        {
+            int n2DAEffect = pEffect->GetInteger(0);
+            int nParameter = pEffect->GetInteger(1);
+            CGameEffect* pHeartbeat = g_pAppBase->m_pCampaign->Create2DAEffect(n2DAEffect, 0);
+            EXOASSERTMSG(pHeartbeat, "Bad effect tag in CGameEffect passed to OnPulseEffectTransformed");
+            pHeartbeat->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+            pHeartbeat->m_bKeepBlockEffect = TRUE;
+            pHeartbeat->SetInteger(0, nParameter);
+            pHeartbeat->SetFloat(0, pCreature->GetCurrentStyleDescriptor()->m_afReserved20[2]);
+            pHeartbeat->SetCreator(pCreature->GetId());
+            pCreature->ApplyEffect(pHeartbeat, FALSE, FALSE);
+        }
+
+        int nStat = -1;
+        g_pRules->m_p2DArrays->Get2DA(TWODA_STYLECOST)->GetINTEntry(nRow, "Stat", &nStat);
+        if (nStat > -1)
+        {
+            if (pCreature->GetStat(nStat) > 0)
+            {
+                return STORE_EFFECT;
+            }
+            pCreature->SetStatus(STATUS_TRANSFORMING, TRUE, 1, 2.0f);
+            pCreature->SetStatus(STATUS_TRANSFORMATION_DEPLETED, TRUE, nStat, 2.0f);
+        }
+    }
+    return nResult;
+}
 
 // PC 0x00508300
 int CEffectListHandler::OnRemoveEffectTransformed(CGameObject* pObject, CGameEffect* pEffect)
@@ -1243,715 +1893,65 @@ int CEffectListHandler::OnRemoveEffectRingOut(CGameObject* pObject, CGameEffect*
     return DELETE_EFFECT;
 }
 
-// TODO 0x00509690 OnApplyEffectResurrection
+// PC 0x00509690
+int CEffectListHandler::OnApplyEffectResurrection(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    if (pEffect != NULL && pObject->AsCCreature() != NULL)
+    {
+        CCreature* pCreature = pObject->AsCCreature();
+        if (!pCreature->IsActive())
+        {
+            pCreature->Activate();
+        }
+        pCreature->RemoveDyingEffect();
+        pCreature->RemoveDeathEffect();
+        pCreature->m_nReserved1868 = 0;
+        pCreature->m_cStatusList.ClearAllStatuses(FALSE);
+        if (pEffect->GetInteger(0) != 0)
+        {
+            pCreature->m_pTriggerList->AddToCombatAreas(FALSE);
+        }
+        pCreature->SetHealth((float)pCreature->GetHealthBase(), FALSE);
+
+        char* sAnimation;
+        float fTime;
+        float fLength;
+        int nFlags;
+        float fWeight;
+        if (pCreature->m_nCombatState != 0)
+        {
+            pCreature->m_pCombatAnimation->PlayGetUpAnimation(FALSE, -1);
+        }
+        else if (pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL &&
+                 pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetCurrentAnimationState(&sAnimation, &fTime, &fLength, &nFlags, &fWeight) &&
+                 strcmp(sAnimation, "deadbck2") == 0)
+        {
+            pCreature->SetAnimation(ANIMATION_HENCH_RESURRECT, 1.0f, Gob::ANIMATION_FLAG_RESTART, 0.0f, NULL);
+        }
+        else
+        {
+            pCreature->SetAnimation(ANIMATION_RESET_PAUSE, 1.0f, 0, 0.0f, NULL);
+        }
+
+        if (pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL)
+        {
+            pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->TurnOnFullShadows();
+            pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(1.0f);
+            if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) != NULL)
+            {
+                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->TurnOnFullShadows();
+                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(1.0f);
+            }
+        }
+    }
+    return DELETE_EFFECT;
+}
 
 int CEffectListHandler::OnRemoveEffectResurrection(CGameObject* pObject, CGameEffect* pEffect)
 {
     return DELETE_EFFECT;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -4290,7 +4290,50 @@ int CEffectListHandler::OnRemoveEffectModCharm(CGameObject* pObject, CGameEffect
     return DELETE_EFFECT;
 }
 
-// TODO 0x00509C40 OnApplyEffectEvade
+// PC 0x00509C40
+int CEffectListHandler::OnApplyEffectEvade(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    if (pObject != NULL && pObject->AsCCreature() != NULL)
+    {
+        if (pEffect != NULL)
+        {
+            CCreature* pCreature = pObject->AsCCreature();
+            int nRow = pEffect->m_nRowIndex;
+            float fDuration = 0.0f;
+            pEffect->SetDurationType(CGameEffect::DURATION_TYPE_TEMPORARY);
+            g_pRules->m_p2DArrays->Get2DA(TWODA_EVADE)->GetFLOATEntry(nRow, "Duration", &fDuration);
+            pEffect->m_fDuration = fDuration;
+
+            int nStyle = pCreature->GetCurrentStyle();
+            int bEvasionAllowed = 0;
+            g_pRules->m_p2DArrays->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, "EvasionAllowed", &bEvasionAllowed);
+            if (bEvasionAllowed > 0 && !pCreature->GetStatus(STATUS_TRANSFORMED))
+            {
+                CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+                CGameObject* pAttacker = pCampaign->GetGameObject(pEffect->GetObjectID(0));
+                if (pAttacker != NULL)
+                {
+                    Vector vFacing = normalize(pAttacker->GetCGameObject_Positional()->m_vPosition - pCreature->GetCGameObject_Positional()->m_vPosition);
+                    pCreature->SetOrientation(vFacing, TRUE, FALSE, 360.0f);
+
+                    int nAnimation = 0;
+                    g_pRules->m_p2DArrays->Get2DA(TWODA_EVADE)->GetINTEntry(nRow, "Animation", &nAnimation);
+                    pCreature->m_pCombatAnimation->Reset(FALSE, FALSE);
+                    CCombatAnimationElement cElement;
+                    cElement.m_nAnimation = nAnimation;
+                    cElement.m_nType = COMBAT_ANIMATION_TYPE_EVADE;
+                    cElement.m_nReserved36 = 0;
+                    if (pCreature->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE))
+                    {
+                        pCreature->SetStatus(STATUS_EVASION, TRUE, (unsigned long)-1, 2.0f);
+                        pCreature->SetStatus(STATUS_EVADING, TRUE, (unsigned long)-1, 2.0f);
+                    }
+                }
+            }
+        }
+    }
+    return STORE_EFFECT;
+}
 
 // PC 0x00509EF0
 int CEffectListHandler::OnRemoveEffectEvade(CGameObject* pObject, CGameEffect* pEffect)
@@ -4306,7 +4349,8 @@ int CEffectListHandler::OnRemoveEffectEvade(CGameObject* pObject, CGameEffect* p
             }
             else if (g_pAppBase->m_pCampaign->m_nHexGridSize == 0)
             {
-                CGameObject* pTarget = g_pAppBase->m_pCampaign->GetGameObject(pEffect->GetObjectID(0));
+                CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+                CGameObject* pTarget = pCampaign->GetGameObject(pEffect->GetObjectID(0));
                 if (pTarget != NULL)
                 {
                     float fTeleportDistance = 0.0f;
@@ -4323,7 +4367,38 @@ int CEffectListHandler::OnRemoveEffectEvade(CGameObject* pObject, CGameEffect* p
     return DELETE_EFFECT;
 }
 
-// TODO 0x0050A060 OnApplyEffectStatBattery
+// PC 0x0050A060
+int CEffectListHandler::OnApplyEffectStatBattery(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    int nResult = DELETE_EFFECT;
+    if (pObject != NULL && pObject->AsCCreature() != NULL && pEffect != NULL)
+    {
+        CCreature* pCreature = pObject->AsCCreature();
+        if (!pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+        {
+            int nRow = pEffect->m_nRowIndex;
+            if (nRow >= 0 && !pCreature->GetStatus(STATUS_STAT_BATTERY))
+            {
+                pCreature->SetStatus(STATUS_STAT_BATTERY, TRUE, nRow, 2.0f);
+                C2DA* pStatBattery = g_pRules->m_p2DArrays->Get2DA(TWODA_STATBATTERY);
+                float fPeriod = 0.0f;
+                pStatBattery->GetFLOATEntry(nRow, "Period", &fPeriod);
+                pEffect->m_fHeartbeatInterval = fPeriod;
+                pEffect->m_bImmediatePulse = TRUE;
+                int nCrustEffect = 0;
+                pStatBattery->GetINTEntry(nRow, "DurationVFXCrust", &nCrustEffect);
+                CCrustEffect::Create(nCrustEffect, pCreature->GetId(), EFFECT_LOD_ALWAYS, -2, TRUE, FALSE, TRUE);
+                pCreature->m_bDisplayStatusFloaties = FALSE;
+                pCreature->SetStatus(STATUS_HELPLESS, TRUE, (unsigned long)-1, 2.0f);
+                pCreature->m_bDisplayStatusFloaties = TRUE;
+                pCreature->m_pCombatAnimation->ResetExcludingMeta(TRUE, FALSE);
+                pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+                nResult = STORE_EFFECT;
+            }
+        }
+    }
+    return nResult;
+}
 
 // PC 0x0050A240
 int CEffectListHandler::OnPulseEffectStatBattery(CGameObject* pObject, CGameEffect* pEffect)
@@ -4545,136 +4620,61 @@ int CEffectListHandler::OnRemoveEffectModStatOverTime(CGameObject* pObject, CGam
     return DELETE_EFFECT;
 }
 
-// TODO 0x0050B520 OnApplyEffectModStatPercentageBased
+// PC 0x0050B520
+int CEffectListHandler::OnApplyEffectModStatPercentageBased(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    int n2DAEffect = 0;
+    if (pObject != NULL && pObject->AsCCreature() != NULL && pEffect != NULL)
+    {
+        CCreature* pCreature = pObject->AsCCreature();
+        if (!pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+        {
+            C2DA* pStatModify = g_pRules->m_p2DArrays->Get2DA(TWODA_STATMODIFY);
+            int nRow = pEffect->m_nRowIndex;
+            int nPercentage = pEffect->GetInteger(0);
+            for (int nStat = 0; nStat < STATMODIFY_NUM_STATS; nStat++)
+            {
+                int bModify = 0;
+                pStatModify->GetINTEntry(nRow, STATMODIFY_COLUMN_HEALTH + nStat, &bModify);
+                if (bModify != 0)
+                {
+                    int nAmount = 0;
+                    switch (nStat)
+                    {
+                        case 0:
+                            n2DAEffect = EFFECT_2DA_MODIFYHEALTH;
+                            nAmount = (int)(pCreature->GetHealthBase() * (nPercentage * 0.01f));
+                            break;
+                        case 1:
+                            n2DAEffect = EFFECT_2DA_MODIFYCHI;
+                            nAmount = (int)(pCreature->GetChiBase() * (nPercentage * 0.01f));
+                            break;
+                        case 2:
+                            n2DAEffect = EFFECT_2DA_MODIFYFOCUS;
+                            nAmount = (int)(pCreature->GetFocusBase() * (nPercentage * 0.01f));
+                            break;
+                        case 3:
+                            n2DAEffect = EFFECT_2DA_MODIFYDRUNK;
+                            nAmount = (int)(pCreature->GetDrunkBase() * (nPercentage * 0.01f));
+                            break;
+                    }
+                    CGameEffect* pModify = g_pAppBase->m_pCampaign->Create2DAEffect(n2DAEffect, nAmount);
+                    pModify->SetCreator(pEffect->m_oidCreator);
+                    pModify->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+                    pCreature->ApplyEffect(pModify, FALSE, FALSE);
+                    n2DAEffect = 0;
+                }
+            }
+        }
+    }
+    return DELETE_EFFECT;
+}
 
 int CEffectListHandler::OnRemoveEffectModStatPercentageBased(CGameObject* pObject, CGameEffect* pEffect)
 {
     return DELETE_EFFECT;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -5931,7 +5931,40 @@ int CEffectListHandler::OnApplyEffectDEBUGShowDuration(CGameObject* pObject, CGa
     return nResult;
 }
 
-// TODO 0x0050DFF0 OnPulseEffectDEBUGShowDuration
+// PC 0x0050DFF0
+int CEffectListHandler::OnPulseEffectDEBUGShowDuration(CGameObject* pObject, CGameEffect* pEffect)
+{
+    if (pObject != NULL && pObject->AsCCreature() != NULL)
+    {
+        if (pEffect != NULL)
+        {
+            CCreature* pCreature = pObject->AsCCreature();
+            int nEffectType = pEffect->GetInteger(0);
+            int nEffects = pCreature->GetCGameObject_Effects()->m_lEffects.num;
+            for (int nEffect = 0; nEffect < nEffects; nEffect++)
+            {
+                CGameEffect* pShown = pCreature->GetCGameObject_Effects()->GetEffect(nEffect);
+                if ((pEffect->GetInteger(0) > 0 && pEffect->m_nType == nEffectType) ||
+                    pShown->GetDurationType() == CGameEffect::DURATION_TYPE_TEMPORARY ||
+                    pShown->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT)
+                {
+                    unsigned long nExpiryDay = 0;
+                    unsigned long nExpiryTime = 0;
+                    pShown->GetExpiryTime(&nExpiryDay, &nExpiryTime);
+                    unsigned long nWorldDay = 0;
+                    unsigned long nWorldTime = 0;
+                    g_pAppBase->m_pWorldTimer->GetWorldTime(&nWorldDay, &nWorldTime);
+                    float fTimeLeft = (float)(nExpiryTime - nWorldTime) / (float)CWorldTimer::MILLISECONDS_PER_SECOND;
+                    CExoString sDuration;
+                    sDuration.Format("Effect %d Row %d Time %f", pShown->m_nType, pShown->m_nRowIndex, fTimeLeft);
+                    AurPostString(sDuration.CStr(), 5, 5, 0.5f);
+                    break;
+                }
+            }
+        }
+    }
+    return STORE_EFFECT;
+}
 
 int CEffectListHandler::OnRemoveEffectDEBUGShowDuration(CGameObject* pObject, CGameEffect* pEffect)
 {

@@ -46,7 +46,7 @@ public:
     void NotifyAnimationDone(char* szAnimation, int bTransition);
     void ResetExcludingMeta(int bResetQueue, int bResetMeta);
     void Reset(int bResetQueue, int bResetMeta);
-    void QueueCombatAnimation(CCombatAnimationElement& cElement, int bInstant);
+    int QueueCombatAnimation(CCombatAnimationElement& cElement, int bInstant);
     BOOL IsAnimationPlaying();
     int PlayGetUpAnimation(int bInstant, int nAnimation);
     int GetCurrentAnimationIndex();
