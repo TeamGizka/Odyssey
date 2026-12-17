@@ -19,7 +19,7 @@ public:
     int m_nReserved8;                       // +8, not named yet
     int m_nReserved12;                      // +12, not named yet
     int m_nInput;                           // +16, the button combination (0x100, 0x101...)
-    int m_nReserved20;                      // +20, not named yet
+    int m_nAnimation;                       // +20
     int m_nHealthCost;                      // +24
     int m_nChiCost;                         // +28
     int m_nReserved32;                      // +32, not named yet

@@ -55,10 +55,13 @@ public:
     BOOL GetIdle();
     void Init();
     void NormalizeProbabilities(int nCount, float* pfProbabilities);
+    void NormalizeModifiers(int nCount, float* pfModifiers);
+    int DoFavoredMoveLookup(unsigned int nFavored);
     BOOL UseSlamAttack();
     BOOL CheckOrientation();
     int SelectState();
     void GetStateProbabilities(float* pfProbabilities);
+    void UpdateProbabilities(float* pfProbabilities);
     void UpdateCreatureRankVariables();
     void SetDamageRanges();
     void FindAttackingMoves();
@@ -82,6 +85,11 @@ public:
     float GetCombatSpeed();
     void AddTauntingAnimation();
     BOOL CanExecuteMove(int nMove);
+    void VerifyFocusMode();
+    BOOL WithinTargetRange();
+    int InsertPatternIdle(int nDuration);
+    int DoHeal();
+    int DoSwitchStyle();
 
     CObjectId m_oidCreature;                // +0
     CCreature* m_pCreature;                 // +4
@@ -89,10 +97,9 @@ public:
     CCreature* m_pTarget;                   // +12
     int m_bInitial;                         // +16
     float m_fTargetDistance;                // +20
-    CExoArrayList<int> m_lReserved24;       // +24, not named yet
-    CExoArrayList<int> m_lReserved36;       // +36, not named yet
-    float m_fSlamPower;                     // +48
-    unsigned char m_pReserved52[20];        // +52, not named yet
+    CExoArrayList<int> m_lHealAnimations;   // +24
+    CExoArrayList<int> m_lIdleAnimations;   // +36
+    float m_afBaseProbabilities[6];         // +48
     float m_afStateProbabilities[6];        // +72
     int m_abAvoidCombatState[6];            // +96
     int m_nReserved120;                     // +120, not named yet
@@ -103,16 +110,14 @@ public:
     int m_nDamageRangeHigh;                 // +148
     float m_fMinAttackRange;                // +152
     float m_fMaxAttackRange;                // +156
-    int m_nReserved160;                     // +160, not named yet
-    int m_nReserved164;                     // +164, not named yet
+    int m_bCheckChi;                        // +160
+    int m_nChiThreshold;                    // +164
     Vector m_vDesiredOrientation;           // +168
     Vector m_vMovePosition;                 // +180
     int m_nMoveState;                       // +192
     int m_nCombatAIState;                   // +196
-    int m_nReserved200;                     // +200, not named yet
-    int m_nReserved204;                     // +204, not named yet
-    int m_nReserved208;                     // +208, not named yet
-    int m_nReserved212;                     // +212, not named yet
+    int m_anFavoredInputs[4];               // +200, the button combination of each favored move
+
     int m_bScriptedMove;                    // +216
     int m_nReserved220;                     // +220, not named yet
     int m_bStatusChanged;                   // +224

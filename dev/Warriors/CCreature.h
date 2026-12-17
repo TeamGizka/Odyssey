@@ -601,7 +601,7 @@ public:
 };
 inline int CCreature::GetChi() { return (int)m_fChi; }
 inline int CCreature::GetDrunk() { return (int)m_fDrunk; }
-//
+inline int CCreature::GetHealth() { return (int)m_fHealth; }
 //
 //
 //

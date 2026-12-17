@@ -53,6 +53,7 @@ public:
     void StopCombatInput(int bStop);
     void DoMGEncounter(CExoString& sArea, CExoString& sWaypoint, int nGroup, CTrigger* pTrigger);
     void DeactivateCombatMode(CObjectId oidCreature);
+    int ActivateFocusMode(CObjectId oidCreature);
     void DeactivateFocusMode(int bInstant, int bForce);
     const char* GetLastWorldMapDestination();
     BOOL TestAndSetCutscene(const CExoString& sCutscene);
