@@ -8,6 +8,17 @@ void* ECAllocateAligned(unsigned int a_nAlignmentShift, unsigned int a_nSize);
 
 static const unsigned int s_nNullReference = 0xFFFFFFFF;
 
+// PC 0x004D9450
+MutableGFFAllocation::MutableGFFAllocation(MutableGFF* a_pGFF, GFFFieldType a_Type, char* a_pData, unsigned int a_nSize, char* a_pBlock) throw()
+    : m_pGFF(a_pGFF)
+    , m_Type(a_Type)
+    , m_pData(a_pData)
+    , m_nSize(a_nSize)
+    , m_pBlock(a_pBlock)
+    , m_pReferencedAllocations(NULL)
+{
+}
+
 // PC 0x004D9680
 bool CompareFieldsByLabel(const GFFField& a_Field1, const GFFField& a_Field2)
 {
