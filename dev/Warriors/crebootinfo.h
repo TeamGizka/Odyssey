@@ -5,6 +5,8 @@
 
 #define REBOOT_TYPE_END_GAME    1
 #define REBOOT_TYPE_AUTO_LOAD   7
+#define REBOOT_TYPE_DISK_FULL   8
+#define REBOOT_TYPE_DEMOS       9
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CRebootInfo
@@ -60,6 +62,21 @@ public:
 
     int m_bFromMiniGame;                    // +100
     int m_nReserved104;                     // +104, not named yet
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CRebootInfoDemos
+//
+//  A reboot into the game demos (100 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CRebootInfoDemos : public CRebootInfo
+{
+public:
+    CRebootInfoDemos()
+        : CRebootInfo(REBOOT_TYPE_DEMOS)
+    {
+    }
 };
 
 #endif

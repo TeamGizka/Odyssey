@@ -424,8 +424,8 @@ public:
     int FindLayout(CExoString& sLayout);
     void ReferenceLayout(CExoString& sLayout);
     int LoadLayout(CExoString& sLayout);
-    void ActivateCameraParms();
-    void ActivateCameraParms(CRoom* pRoom);
+    CRoom* ActivateCameraParms();
+    int ActivateCameraParms(CRoom* pRoom);
     Vector GetModelAttachPoint(CRoom* pRoom);
     Quaternion GetModelOrientation(CRoom* pRoom);
     void PointCameraAtPosition(Vector vPosition, float fHeight,

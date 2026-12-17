@@ -59,6 +59,7 @@ public:
     void PlayBlockingMovie(const CExoString& sMovie, const CExoString& sSecondMovie);
     void SetRebootInfo(CRebootInfo* pRebootInfo, int bImmediate);
     void SetGamePaused(int bPaused, int bCombatPause);
+    void ActivateAttractMode();
     int SetEventDescriptions();
     void HideLoad(float fTime, int bFadeIn, int bShowLoadScreen);
     CVirtualMachine* GetVirtualMachine() { return m_pVirtualMachine; }
@@ -67,7 +68,9 @@ public:
     int m_nBuildNumber;                     // +0
     unsigned char m_pReserved4[28];         // +4, not named yet
     float m_fFrameTime;                     // +32, the seconds of the frame
-    unsigned char m_pReserved36[24];        // +36, not named yet
+    unsigned char m_pReserved36[16];        // +36, not named yet
+    int m_bInMainMenu;                      // +52
+    unsigned char m_pReserved56[4];         // +56, not named yet
     int m_bGamePaused;                      // +60
     int m_bPauseRequested;                  // +64
     int m_bUnpauseRequested;                // +68
@@ -107,7 +110,8 @@ public:
     float m_fDepthOfFieldWidth;             // +60456
     unsigned char m_pReserved60460[4];      // +60460, not named yet
     int m_bSepiaEffect;                     // +60464
-    unsigned char m_pReserved60468[276];    // +60468, not named yet
+    unsigned char m_pReserved60468[272];    // +60468, not named yet
+    int m_nMainMenuSelection;               // +60740
     int m_bPlayingMovie;                    // +60744
     int m_bJadeMasterSaveExists;            // +60748
     int m_bJadeMasterMode;                  // +60752
