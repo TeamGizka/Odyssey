@@ -6,6 +6,9 @@
 #include "aurparse.h"
 #include "aurconsole.h"
 #include "aurbehavior.h"
+#include "aurtrigger.h"
+#include "aurrenderdx.h"
+#include "partcollision.h"
 
 #include <string.h>
 #include <stdlib.h>
@@ -23,6 +26,8 @@ int counttrimesh = 0;
 int g_nCountOfGobs = 0;
 int g_nSpawnedGobs = 0;
 char* hitpartname = 0;
+List<Model*> Models;
+List<Gob*> gobs;
 
 int aabbhitcheckcpu = 1;
 int exportmembers = 1;
@@ -62,6 +67,11 @@ const int MdlNode::MDLNODE_ANIM_ID = 0x40001;
 #pragma inline_depth(10)
 
 Part* FindPart(Part* pPart, char* sName);
+static int FindGobIdx(char* sName);
+Gob* FindGob(char* sName);
+void PartSetFog(Part* pPart, bool bFog);
+int PartSetCanDownSample(Part* pPart, char bCanDownSample);
+void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled);
 
 // PC 0x0059CE30
 MaxFace_PostProcess::MaxFace_PostProcess()
@@ -1212,4 +1222,550 @@ int Gob::ISRIsTransparent()
 float Gob::ISRGetDistance()
 {
     return m_fDistance;
+}
+// PC 0x005A2660
+MaxTree::~MaxTree()
+{
+}
+// PC 0x005A2720
+Model* MaxTree::AsModel()
+{
+    return (m_nType & TYPE_MASK) == MAXTREE_MODEL_ID ? (Model*)this : 0;
+}
+// PC 0x005A2730
+Animation* MaxTree::AsAnimation()
+{
+    return (m_nType & TYPE_MASK) == MAXTREE_ANIMATION_ID ? (Animation*)this : 0;
+}
+// PC 0x005A2740
+MdlNode::MdlNode(char* sName)
+{
+    m_pParentNode = 0;
+    m_nNodeID = 0;
+    m_nNodeType = MDL_NODE_HEADER;
+    ++countnode;
+    m_vPosition = Vector();
+    m_qOrientation = Quaternion();
+    m_fScale = 1.0f;
+    m_fReserved38 = 1.0e10f;
+    ++countmodelnodes;
+}
+// PC 0x005A27E0
+void MdlNode::ParseFieldDispatch(char* szField)
+{
+    switch (m_nNodeType)
+    {
+    case MDLNODE_BASE_ID:
+        InternalParseField(szField);
+        break;
+    case MDLNODE_LIGHT_ID:
+        AsMdlNodeLight()->InternalParseField(szField);
+        break;
+    case MDLNODE_EMITTER_ID:
+        AsMdlNodeEmitter()->InternalParseField(szField);
+        break;
+    case MDLNODE_CAMERA_ID:
+        AsMdlNodeCamera()->InternalParseField(szField);
+        break;
+    case MDLNODE_REFERENCE_ID:
+        AsMdlNodeReference()->InternalParseField(szField);
+        break;
+    case MDLNODE_TRIMESH_ID:
+        AsMdlNodeTriMesh()->InternalParseField(szField);
+        break;
+    case MDLNODE_SKIN_ID:
+        AsMdlNodeSkin()->InternalParseField(szField);
+        break;
+    case MDLNODE_AABB_ID:
+        AsMdlNodeAABB()->InternalParseField(szField);
+        break;
+    case MDLNODE_TRIGGER_ID:
+        AsMdlNodeTrigger()->InternalParseField(szField);
+        break;
+    case MDLNODE_WEAPONTRAIL_ID:
+        AsMdlNodeWeaponTrail()->InternalParseField(szField);
+        break;
+    case MDLNODE_GOB_ID:
+        AsMdlNodeGob()->InternalParseField(szField);
+        break;
+    case MDLNODE_COLLISION_ID:
+        AsMdlNodeCollision()->InternalParseField(szField);
+        break;
+    case MDLNODE_CLOTH_ID:
+        AsMdlNodeCloth()->InternalParseField(szField);
+        break;
+    case MDLNODE_COLLISIONSPHERE_ID:
+        AsMdlNodeCollisionSphere()->InternalParseField(szField);
+        break;
+    case MDLNODE_COLLISIONCAPSULE_ID:
+        AsMdlNodeCollisionCapsule()->InternalParseField(szField);
+        break;
+    case MDLNODE_DANGLYBONE_ID:
+        AsMdlNodeDanglyBone()->InternalParseField(szField);
+        break;
+    case MDLNODE_COLLISIONLOZENGE_ID:
+        AsMdlNodeCollisionLozenge()->InternalParseField(szField);
+        break;
+    case MDLNODE_ANIM_ID:
+        AsMdlNodeAnim()->InternalParseField(szField);
+        break;
+    }
+}
+// PC 0x005A2A00
+void MdlNode::PostProcessDispatch(int nPass, MdlNode* pRoot)
+{
+    switch (m_nNodeType)
+    {
+    case MDLNODE_LIGHT_ID:
+        AsMdlNodeLight()->InternalPostProcess(nPass, pRoot);
+        break;
+    case MDLNODE_EMITTER_ID:
+        AsMdlNodeEmitter()->InternalPostProcess(nPass, pRoot);
+        break;
+    case MDLNODE_CAMERA_ID:
+        AsMdlNodeCamera()->InternalPostProcess(nPass, pRoot);
+        break;
+    case MDLNODE_REFERENCE_ID:
+        AsMdlNodeReference()->InternalPostProcess(nPass, pRoot);
+        break;
+    case MDLNODE_TRIMESH_ID:
+        AsMdlNodeTriMesh()->InternalPostProcess(nPass, pRoot);
+        break;
+    case MDLNODE_SKIN_ID:
+        AsMdlNodeSkin()->InternalPostProcess(nPass, pRoot);
+        break;
+    case MDLNODE_AABB_ID:
+        AsMdlNodeAABB()->InternalPostProcess(nPass, pRoot);
+        break;
+    case MDLNODE_TRIGGER_ID:
+        AsMdlNodeTrigger()->InternalPostProcess(nPass, pRoot);
+        break;
+    case MDLNODE_WEAPONTRAIL_ID:
+        AsMdlNodeWeaponTrail()->InternalPostProcess(nPass, pRoot);
+        break;
+    case MDLNODE_GOB_ID:
+        AsMdlNodeGob()->InternalPostProcess(nPass, pRoot);
+        break;
+    case MDLNODE_COLLISION_ID:
+        AsMdlNodeCollision()->InternalPostProcess(nPass, pRoot);
+        break;
+    case MDLNODE_CLOTH_ID:
+        AsMdlNodeCloth()->InternalPostProcess(nPass, pRoot);
+        break;
+    case MDLNODE_COLLISIONSPHERE_ID:
+        AsMdlNodeCollisionSphere()->InternalPostProcess(nPass, pRoot);
+        break;
+    case MDLNODE_COLLISIONCAPSULE_ID:
+        AsMdlNodeCollisionCapsule()->InternalPostProcess(nPass, pRoot);
+        break;
+    case MDLNODE_DANGLYBONE_ID:
+        AsMdlNodeDanglyBone()->InternalPostProcess(nPass, pRoot);
+        break;
+    case MDLNODE_COLLISIONLOZENGE_ID:
+        AsMdlNodeCollisionLozenge()->InternalPostProcess(nPass, pRoot);
+        break;
+    case MDLNODE_ANIM_ID:
+        AsMdlNodeAnim()->InternalPostProcess(nPass, pRoot);
+        break;
+    case MDLNODE_BASE_ID:
+        InternalPostProcess(nPass, pRoot);
+        break;
+    }
+}
+// PC 0x005A2C40
+void MdlNode::InternalDestructor()
+{
+    int i = m_lChildren.m_nCount;
+    while (i != 0)
+        m_lChildren[--i]->DestructorDispatch();
+    --countnode;
+}
+// PC 0x005A2C70
+void MdlNodeTriMesh::InternalDestructor()
+{
+    if (m_pVertexData)
+    {
+        delete m_pVertexData;
+        m_pVertexData = 0;
+    }
+    g_pMaterialLibrary->Delete(m_pNodeMaterial);
+    m_pNodeMaterial = 0;
+    MdlNode::InternalDestructor();
+}
+// PC 0x005A2CE0
+void MdlNodeLight::InternalDestructor()
+{
+    for (int i = 0; i < m_lstTextures.m_nCount; i++)
+    {
+        AurTextureRelease(m_lstTextures[i]);
+        m_lstTextures[i] = 0;
+    }
+    MdlNode::InternalDestructor();
+}
+// PC 0x005A2E70
+Part* FindPart(Part* pPart, char* sName)
+{
+    if (pPart == 0)
+        return 0;
+    if (sName == 0)
+        return 0;
+    if (stricmp(pPart->Name(), sName) == 0)
+        return pPart;
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    {
+        Part* pChild = pPart->m_lstChildren[i];
+        Part* pFound = FindPart(pChild, sName);
+        if (pFound)
+            return pFound;
+    }
+    return 0;
+}
+// PC 0x005A3180
+void Part::PostProcess(Part* pPart)
+{
+    for (int i = 0; i < m_lstChildren.m_nCount; i++)
+    {
+        m_lstChildren[i]->PostProcess(pPart);
+    }
+}
+// PC 0x005A31B0
+void PartCloth::PostProcess(Part* pPart)
+{
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    Quaternion qOrientation;
+    Part::GetWorld(vPosition, qOrientation);
+    Move(vPosition, qOrientation);
+}
+// PC 0x005A3220
+Part::Part(MdlNode* pNode)
+{
+    m_pNode = pNode;
+    m_fScale = 1.0f;
+    m_bIncludeChildBounds = 0;
+    m_pParent = 0;
+    m_pAurObject = 0;
+    m_nInstanceState = 0;
+    m_pMaterial = 0;
+    ++countpart;
+}
+// PC 0x005A32A0
+Part* Gob::GetPart(char* sName)
+{
+    if (stricmp("root", sName) != 0)
+    {
+        return FindPart(m_pRootPart, sName);
+    }
+    return m_pRootPart;
+}
+// PC 0x005A32D0
+static int FindGobIdx(char* sName)
+{
+    int nLow = 0;
+    int nHigh = gobs.m_nCount - 1;
+    while (nLow <= nHigh)
+    {
+        int nMiddle = (nLow + nHigh) >> 1;
+        int nCompare = stricmp(gobs[nMiddle]->m_sName, sName);
+        if (nCompare > 0)
+            nHigh = nMiddle - 1;
+        else if (nCompare < 0)
+            nLow = nMiddle + 1;
+        else
+            return nMiddle;
+    }
+    return nLow;
+}
+// PC 0x005A3320
+Gob* FindGob(char* sName)
+{
+    int nIndex = FindGobIdx(sName);
+    if (nIndex < gobs.m_nCount &&
+        stricmp(gobs.m_pList[nIndex]->m_sName, sName) == 0)
+    {
+        return gobs.m_pList[nIndex];
+    }
+    return 0;
+}
+// PC 0x005A3370
+PartGob* Gob::FindPartGob(Part* pPart)
+{
+    PartGob* pPartGob = 0;
+    if (pPart)
+    {
+        if (pPart->AsPartGob())
+            return pPart->AsPartGob();
+        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        {
+            pPartGob = FindPartGob(pPart->m_lstChildren[i]);
+            if (pPartGob)
+                break;
+        }
+    }
+    return pPartGob;
+}
+// PC 0x005A3680
+void PartSetFog(Part* pPart, bool bFog)
+{
+    PartTriMesh* pMesh = pPart->AsPartTriMesh();
+    if (pMesh)
+        pMesh->m_bFog = bFog;
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        PartSetFog(pPart->m_lstChildren[i], bFog);
+}
+// PC 0x005A3990
+void Gob::DisableFog()
+{
+    PartSetFog(m_pRootPart, false);
+}
+// PC 0x005A39A0
+void Gob::EnableFog()
+{
+    PartSetFog(m_pRootPart, true);
+}
+// PC 0x005A39B0
+void Gob::EnableInViewVolume()
+{
+    bool bWasInViewVolume = GetObjectFlags(GOB_FLAG_IN_VIEW_VOLUME);
+    SetObjectFlags(GOB_FLAG_IN_VIEW_VOLUME);
+    if (!bWasInViewVolume)
+    {
+        DoIDEvent(AURORA_EVENT_VIEW_VOLUME, 0);
+        if (m_pBehavior)
+        {
+            CAurBehaviorAttach* pAttach = m_pBehavior->AsBehaviorAttach();
+            if (pAttach)
+                ((Gob*)(CAurObject*)pAttach->m_pParent)->EnableInViewVolume();
+        }
+    }
+}
+// PC 0x005A8E80
+int Gob::SetCanDownSample(char bCanDownSample)
+{
+    if (m_bCanDownSample == bCanDownSample)
+    {
+        return 0;
+    }
+    m_bCanDownSample = bCanDownSample;
+    return PartSetCanDownSample(m_pRootPart, bCanDownSample);
+}
+// PC 0x005A9AC0
+bool Gob::SetObjectScale(float fScale, bool bBaseScale)
+{
+    if (!m_pModel)
+    {
+        return false;
+    }
+    if (bBaseScale)
+    {
+        m_fScale /= m_fBaseScale;
+        m_fBaseScale = fScale;
+        m_fScale = fScale * m_fScale;
+    }
+    else
+    {
+        m_fScale = fScale * m_fBaseScale;
+    }
+    for (int i = 0; i < m_lstAttachments.m_nCount; ++i)
+    {
+        m_lstAttachments[i]->SetObjectScale(m_fScale, false);
+    }
+    return true;
+}
+// PC 0x005AA8F0
+int Gob::GetSceneBucket()
+{
+    if (m_pScene == 0)
+        return 0;
+    for (int nBucket = 0; nBucket < Scene::NUM_OBJECT_LISTS; nBucket++)
+    {
+        if (m_pScene->m_alstObjects[nBucket].Contains(this))
+            return nBucket;
+    }
+    return 0;
+}
+// PC 0x005AA940
+bool Gob::SetPartLocalMaterial(char* sPart, char* sMaterial)
+{
+    PartTriMesh* pMesh = FindPart(m_pRootPart, sPart)->AsPartTriMesh();
+    if (pMesh == 0)
+        return false;
+    CBaseMaterial* pMaterial = g_pMaterialLibrary->LoadLocalMaterial(sMaterial);
+    pMesh->SetLocalMaterial(pMaterial);
+    return true;
+}
+// PC 0x005AAF80
+bool Gob::GetAnimatedGobPositionOffset(Vector* pOffset)
+{
+    bool bResult = false;
+    PartGob* pPartGob = FindPartGob(m_pRootPart);
+    if (pPartGob && pOffset)
+    {
+        *pOffset = pPartGob->m_vPosition;
+        bResult = true;
+    }
+    return bResult;
+}
+// PC 0x005AAFC0
+bool Gob::SetAnimatedGobPositionOffset(const Vector& vOffset)
+{
+    bool bResult = false;
+    PartGob* pPartGob = FindPartGob(m_pRootPart);
+    if (pPartGob)
+    {
+        pPartGob->m_vPosition = vOffset;
+        bResult = true;
+    }
+    return bResult;
+}
+// PC 0x005AB000
+bool Gob::GetAnimatedGobOrientationOffset(Quaternion* pOffset)
+{
+    bool bResult = false;
+    PartGob* pPartGob = FindPartGob(m_pRootPart);
+    if (pPartGob && pOffset)
+    {
+        *pOffset = pPartGob->m_qOrientation;
+        bResult = true;
+    }
+    return bResult;
+}
+// PC 0x005AB040
+bool Gob::SetAnimatedGobOrientationOffset(const Quaternion& qOffset)
+{
+    bool bResult = false;
+    PartGob* pPartGob = FindPartGob(m_pRootPart);
+    if (pPartGob)
+    {
+        pPartGob->m_qOrientation = qOffset;
+        bResult = true;
+    }
+    return bResult;
+}
+// PC 0x005AB080
+void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled)
+{
+    Gob* pGob = (Gob*)pObject;
+    float fScale = bEnabled ? 1.0f : 0.0f;
+    for (int i = 0; i < pGob->m_lstWeaponTrails.m_nCount; i++)
+    {
+        PartWeaponTrail* pTrail = pGob->m_lstWeaponTrails[i]->AsPartWeaponTrail();
+        if (pTrail)
+            pTrail->m_fScale = fScale;
+    }
+}
+// PC 0x005AB0D0
+Vector* PartAABB::GetVertex(int nIndex)
+{
+    return &((MdlNodeAABB*)m_pNode)->m_pVertices[nIndex];
+}
+// PC 0x005AB3C0
+char* Part::Name()
+{
+    if (m_pNode && m_pNode->m_pModel && m_pNode->m_pModel->AsModel())
+        return m_pNode->m_pModel->AsModel()->m_lNames[m_pNode->m_nIndex];
+    return "";
+}
+// PC 0x005AB410
+void MaxTree::AddToFreeTokenList(unsigned long nPool)
+{
+    m_lFreeTokens.Add(nPool);
+}
+// PC 0x005AB450
+void MaxTree::ResetFreeLists()
+{
+    m_lFreeNodes.SetSize(0);
+    m_lFreeTokens.SetSize(0);
+}
+inline void MdlNodeLight::BinaryInternalDestructor()
+{
+    for (int i = 0; i < m_lstTextures.m_nCount; i++)
+    {
+        AurTextureRelease(m_lstTextures[i]);
+        m_lstTextures[i] = 0;
+    }
+}
+// PC 0x005AB4E0
+void MaxTree::FreeTheFreeList()
+{
+    for (int i = 0; i < m_lFreeNodes.m_nCount; ++i)
+    {
+        m_lFreeNodes[i]->AsMdlNodeLight()->BinaryInternalDestructor();
+    }
+    m_lFreeNodes.SetSize(0);
+
+    for (int j = 0; j < m_lFreeTokens.m_nCount; ++j)
+    {
+        D3DRender::DeletePool(m_lFreeTokens[j]);
+        m_lFreeTokens[j] = D3DRender::INVALID_POOL;
+    }
+    m_lFreeTokens.SetSize(0);
+}
+// PC 0x005AB7B0
+void MdlNode::AddToFreeList(MdlNode* pNode)
+{
+    m_pModel->m_lFreeNodes.Add(pNode);
+}
+// PC 0x005AB7F0
+void MdlNode::AddToFreeTokenList(unsigned long nPool)
+{
+    m_pModel->m_lFreeTokens.Add(nPool);
+}
+// PC 0x005AC800
+float PartTriMesh::GetTextureAngle()
+{
+    return m_fTextureAngle;
+}
+// PC 0x005AC9B0
+PartGob::PartGob(MdlNode* pNode)
+    : Part(pNode)
+{
+    m_fReserved44 = 1.0f;
+    m_fReserved4C = 1.0f;
+    m_fReserved48 = 1.0f;
+    m_bReserved50 = 1;
+}
+// PC 0x005ACB30
+void Gob::ResetPartGob()
+{
+    PartGob* pPartGob = FindPartGob(m_pRootPart);
+    if (pPartGob)
+    {
+        pPartGob->m_vPosition = Vector();
+        pPartGob->m_qOrientation = Quaternion();
+    }
+}
+// PC 0x005B04C0
+void Gob::AddAttachment(Gob* pAttachment)
+{
+    if (!m_lstAttachments.Contains(pAttachment))
+    {
+        m_lstAttachments.Add(pAttachment);
+    }
+}
+// PC 0x005B0530
+void Gob::RemoveAttachment(Gob* pAttachment)
+{
+    if (m_lstAttachments.Contains(pAttachment))
+    {
+        m_lstAttachments.Remove(pAttachment);
+    }
+}
+// PC 0x005B0700
+void Gob::EnumParts(Part* pPart, int (*pFilter)(CAurPart*), List<CAurPart*>* pParts)
+{
+    if (pPart)
+    {
+        if (pFilter == 0)
+            pParts->Add(pPart);
+        else if (pFilter(pPart))
+            pParts->Add(pPart);
+
+        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+            EnumParts(pPart->m_lstChildren[i], pFilter, pParts);
+    }
+}
+// PC 0x005B09D0
+void Gob::EnumParts(int (*pFilter)(CAurPart*), List<CAurPart*>* pParts)
+{
+    EnumParts(m_pRootPart, pFilter, pParts);
 }

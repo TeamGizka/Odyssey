@@ -20,6 +20,7 @@ public:
     enum { MDLNODE_TRIGGER_ID = 0x0401 };
 
     MdlNodeTrigger(char* sName);
+    void InternalParseField(char* szField);
 };
 
 class PartTrigger : public Part

@@ -5,6 +5,18 @@
 
 class CAurTexture;
 
+class CNodeMaterial;
+class CBaseMaterial;
+
+class CAurMaterialLibrary
+{
+public:
+    CBaseMaterial* LoadLocalMaterial(char* sName);
+    void Delete(CNodeMaterial* pMaterial);
+};
+
+extern CAurMaterialLibrary* g_pMaterialLibrary;
+
 class CBaseMaterial
 {
 public:

@@ -114,10 +114,10 @@ public:
                                      Quaternion qOrientation) = 0;
     virtual int GetPartLocalPosition(char* sPart, Vector* pPosition,
                                      Quaternion* pOrientation) = 0;
-    virtual void GetAnimatedGobPositionOffset(Vector* pOffset) = 0;
-    virtual void SetAnimatedGobPositionOffset(const Vector& vOffset) = 0;
-    virtual void GetAnimatedGobOrientationOffset(Quaternion* pOffset) = 0;
-    virtual void SetAnimatedGobOrientationOffset(const Quaternion& qOffset) = 0;
+    virtual bool GetAnimatedGobPositionOffset(Vector* pOffset) = 0;
+    virtual bool SetAnimatedGobPositionOffset(const Vector& vOffset) = 0;
+    virtual bool GetAnimatedGobOrientationOffset(Quaternion* pOffset) = 0;
+    virtual bool SetAnimatedGobOrientationOffset(const Quaternion& qOffset) = 0;
     virtual void ReattachReference(CAurObject* pObject, char* sPart) = 0;
     virtual void BehaviorMessage(char* sMessage) = 0;
     virtual int Append(char* sModel, char* sPart) = 0;
@@ -188,7 +188,7 @@ public:
     virtual void SetLocalMaterial(char* sMaterial) = 0;
     virtual void SetLocalMaterial(unsigned int nMaterial) = 0;
     virtual void SetLocalMaterials(List<unsigned int>& lstParts, List<char*>& lstMaterials) = 0;
-    virtual void SetPartLocalMaterial(char* sPart, char* sMaterial) = 0;
+    virtual bool SetPartLocalMaterial(char* sPart, char* sMaterial) = 0;
     virtual void SetPartLocalMaterial(char* sPart, unsigned int nMaterial) = 0;
     virtual void SetOverrideMaterials(List<unsigned int>& lstParts, List<char*>& lstMaterials) = 0;
     virtual void SetEmotionalState(int nState) = 0;

@@ -42,6 +42,9 @@ extern int g_nScreenHeight;
 class D3DRender
 {
 public:
+    enum { INVALID_POOL = 0xFFFFFFFF };
+
+    static void DeletePool(unsigned int nPool);
     static void SetMatrixMode(int nMode)
     {
         cm_dwCurrentTransformState = nMode;

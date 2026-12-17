@@ -140,8 +140,7 @@ public:
     Quaternion m_qOrientation;
     float m_fScale;
     char m_bIncludeChildBounds;
-    Part** m_pChildren;
-    int m_nNumChildren;
+    TightList<Part*> m_lstChildren;
     Part* m_pParent;
     Gob* m_pAurObject;
     int m_nInstanceState;
@@ -264,9 +263,9 @@ public:
     void AddToFreeTokenList(unsigned long nPool);
     void ReorderChildren();
 
-    int m_nNodeType;
+    unsigned int m_nNodeType;
     short m_nNodeID;
-    short m_nReserved6;
+    short m_nIndex;
     MaxTree* m_pModel;
     MdlNode* m_pParentNode;
     Vector m_vPosition;
@@ -274,6 +273,13 @@ public:
     TightList<MdlNode*> m_lChildren;
     float m_fScale;
     float m_fReserved38;
+};
+
+class MdlNodeEmitter : public MdlNode
+{
+public:
+    void InternalParseField(char* szField);
+    void InternalPostProcess(int nPass, MdlNode* pRoot);
 };
 
 class ISortedRenderable

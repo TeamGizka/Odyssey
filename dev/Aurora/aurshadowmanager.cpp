@@ -84,9 +84,9 @@ void CShadowGraft::CreateInlineList()
                 }
             }
             m_lstShadowParts[nNodeID] = pPart;
-            for (int nChild = 0; nChild < pPart->m_nNumChildren; nChild++)
+            for (int nChild = 0; nChild < pPart->m_lstChildren.m_nCount; nChild++)
             {
-                lstParts.Add(pPart->m_pChildren[nChild]);
+                lstParts.Add(pPart->m_lstChildren[nChild]);
             }
             lstParts.DelIndex(0);
             nParts = lstParts.m_nCount;

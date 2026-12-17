@@ -214,8 +214,8 @@ template <class T> class TightList
 public:
     TightList()
     {
-        m_pList = 0;
         m_nCount = 0;
+        m_pList = 0;
     }
 
     ~TightList()

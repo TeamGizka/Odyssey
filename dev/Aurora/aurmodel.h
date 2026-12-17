@@ -97,9 +97,7 @@ public:
     int m_nReservedB4;
     int m_nReservedB8;
     int m_nReservedBC;
-    int m_nReservedC0;
-    int m_nReservedC4;
-    int m_nReservedC8;
+    List<char*> m_lNames;
     char m_bReservedCC;
     char m_bReservedCD;
     short m_nReservedCE;
@@ -226,13 +224,13 @@ public:
     short m_nVertexCount;
     short m_nTextureCount;
     int m_nReservedF0;
-    int m_nReservedF4;
+    CNodeMaterial* m_pNodeMaterial;
     int m_nReservedF8;
     int m_nReservedFC;
     Vector m_vReserved100;
     float m_fReserved10C;
     float m_fReserved110;
-    int m_nReserved114;
+    VertexData* m_pVertexData;
     int m_nReserved118;
     int m_nReserved11C;
 };
@@ -242,6 +240,8 @@ class MdlNodeSkin : public MdlNodeTriMesh
 public:
     MdlNodeSkin(char* sName);
     ~MdlNodeSkin();
+    void InternalParseField(char* szField);
+    void InternalPostProcess(int nPass, MdlNode* pRoot);
 
     int m_nReserved120;
     int m_nReserved124;
@@ -290,9 +290,10 @@ class MdlNodeAABB : public MdlNodeTriMesh
 public:
     MdlNodeAABB(char* sName);
     ~MdlNodeAABB();
+    void InternalParseField(char* szField);
 
     int m_nReserved120;
-    int m_nReserved124;
+    Vector* m_pVertices;
     int m_nReserved128;
     int m_nReserved12C;
     int m_nReserved130;
@@ -308,6 +309,8 @@ class MdlNodeCloth : public MdlNodeTriMesh
 public:
     MdlNodeCloth(char* sName);
     ~MdlNodeCloth();
+    void InternalParseField(char* szField);
+    void InternalPostProcess(int nPass, MdlNode* pRoot);
     void GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset);
 
     float m_fReserved120;
@@ -354,6 +357,8 @@ public:
     enum { WEAPONTRAIL_ADDITIVE_BLEND = 0x01, WEAPONTRAIL_SPLINES = 0x02 };
     MdlNodeWeaponTrail(char* sName);
     ~MdlNodeWeaponTrail();
+    void InternalParseField(char* szField);
+    void InternalPostProcess(int nPass, MdlNode* pRoot);
     void EnableAdditiveBlend(bool bEnable);
     void EnableSplines(bool bEnable);
     int IsAdditiveBlend();
@@ -374,6 +379,7 @@ class MdlNodeDanglyBone : public MdlNode
 public:
     MdlNodeDanglyBone(char* sName);
     ~MdlNodeDanglyBone();
+    void InternalParseField(char* szField);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
 
     float m_fDisplacement;
@@ -403,12 +409,13 @@ class MdlNodeLight : public MdlNode
 public:
     MdlNodeLight(char* sName);
     ~MdlNodeLight();
+    void InternalParseField(char* szField);
+    void InternalPostProcess(int nPass, MdlNode* pRoot);
     void InternalDestructor();
+    void BinaryInternalDestructor();
 
     int m_nReserved3C;
-    int m_nReserved40;
-    int m_nReserved44;
-    int m_nReserved48;
+    List<CAurTexture*> m_lstTextures;
     int m_nReserved4C;
     int m_nReserved50;
     int m_nReserved54;
@@ -444,6 +451,7 @@ class MdlNodeCamera : public MdlNode
 {
 public:
     MdlNodeCamera(char* sName);
+    void InternalParseField(char* szField);
     Part* InternalCreateInstance();
 
 };
@@ -452,6 +460,7 @@ class MdlNodeReference : public MdlNode
 {
 public:
     MdlNodeReference(char* sName);
+    void InternalParseField(char* szField);
     Part* InternalCreateInstance();
 
     char m_bReserved3C;
@@ -494,6 +503,7 @@ class MdlNodeGob : public MdlNode
 {
 public:
     MdlNodeGob(char* sName);
+    void InternalParseField(char* szField);
 
     char m_bReserved3C;
     char m_bReserved3D;
@@ -510,6 +520,7 @@ class MdlNodeAnim : public MdlNode
 {
 public:
     MdlNodeAnim(char* sName);
+    void InternalParseField(char* szField);
 
     int m_nReserved3C;
     int m_nReserved40;
@@ -557,14 +568,14 @@ public:
     Vector m_vMinimum;
     Vector m_vMaximum;
     Vector m_vReserved5C;
-    char m_bTransparent;
+    char m_bFog;
     char m_bReserved69;
     short m_nReserved6A;
     float m_fAlpha;
     CBaseMaterial* m_pLocalMaterial;
     float m_fReserved74;
     int m_nReserved78;
-    float m_fReserved7C;
+    float m_fTextureAngle;
 };
 
 class PartSkin : public PartTriMesh
@@ -585,6 +596,7 @@ class PartAABB : public PartTriMesh
 public:
     virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pHitInfo, float fRadius);
     virtual PartAABB* AsPartAABB() { return this; }
+    Vector* GetVertex(int nIndex);
     virtual int IsRenderable();
     virtual void Draw(bool bRenderChildren);
     virtual void GetTrianglesInCapsule(const Vector& vStart, const Vector& vEnd, float fRadius, List<int>& lstTriangles);
@@ -671,6 +683,14 @@ public:
     int m_nReservedB8;
     int m_nReservedBC;
     int m_nReservedC0;
+};
+
+class PartWeaponTrail : public PartTriMesh
+{
+public:
+    PartWeaponTrail(MdlNode* pNode);
+    virtual PartWeaponTrail* AsPartWeaponTrail() { return this; }
+
 };
 
 class PartGob : public Part
@@ -821,10 +841,10 @@ public:
     virtual int GetPartPosition(char* sPart, Vector* pPosition, Quaternion* pOrientation);
     virtual int SetPartLocalPosition(char* sPart, Vector vPosition, Quaternion qOrientation);
     virtual int GetPartLocalPosition(char* sPart, Vector* pPosition, Quaternion* pOrientation);
-    virtual void GetAnimatedGobPositionOffset(Vector* pOffset);
-    virtual void SetAnimatedGobPositionOffset(const Vector& vOffset);
-    virtual void GetAnimatedGobOrientationOffset(Quaternion* pOffset);
-    virtual void SetAnimatedGobOrientationOffset(const Quaternion& qOffset);
+    virtual bool GetAnimatedGobPositionOffset(Vector* pOffset);
+    virtual bool SetAnimatedGobPositionOffset(const Vector& vOffset);
+    virtual bool GetAnimatedGobOrientationOffset(Quaternion* pOffset);
+    virtual bool SetAnimatedGobOrientationOffset(const Quaternion& qOffset);
     virtual void ReattachReference(CAurObject* pObject, char* sPart);
     virtual void BehaviorMessage(char* sMessage);
     virtual int Append(char* sModel, char* sPart);
@@ -887,7 +907,7 @@ public:
     virtual void SetLocalMaterial(char* sMaterial);
     virtual void SetLocalMaterial(unsigned int nMaterial);
     virtual void SetLocalMaterials(List<unsigned int>& lstParts, List<char*>& lstMaterials);
-    virtual void SetPartLocalMaterial(char* sPart, char* sMaterial);
+    virtual bool SetPartLocalMaterial(char* sPart, char* sMaterial);
     virtual void SetPartLocalMaterial(char* sPart, unsigned int nMaterial);
     virtual void SetOverrideMaterials(List<unsigned int>& lstParts, List<char*>& lstMaterials);
     virtual void SetEmotionalState(int nState);
@@ -936,6 +956,9 @@ public:
     bool IsAllRooms();
     bool IsAlternateShadowCaster();
     int GetSceneBucket();
+    PartGob* FindPartGob(Part* pPart);
+    void ResetPartGob();
+    void EnumParts(Part* pPart, int (*pFilter)(CAurPart*), List<CAurPart*>* pParts);
     void AddAttachment(Gob* pGob);
     void RemoveAttachment(Gob* pGob);
 
@@ -948,9 +971,7 @@ public:
     int m_nReserved48;
     Model* m_pAnimationModel;
     List<Model*> m_lstAddInAnimations;
-    int m_nReserved5C;
-    int m_nReserved60;
-    int m_nReserved64;
+    List<Part*> m_lstWeaponTrails;
     Scene* m_pScene;
     Part* m_pRootPart;
     int m_nReserved70;
@@ -987,7 +1008,7 @@ public:
     int m_nReserved11C;
     int m_nMotionTrailFrame;
     int m_bHasLights;
-    char m_bReserved128;
+    char m_bCanDownSample;
     char m_bDeleteBehavior;
     short m_nReserved12A;
     short m_bColorShifting;

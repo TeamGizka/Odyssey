@@ -17,6 +17,7 @@ enum
 class MdlNodeCollision : public MdlNode
 {
 public:
+    void InternalParseField(char* szField) {}
     Vector m_vPoint1;
     float m_fRadius;
     float m_fClothRadius;
@@ -26,12 +27,14 @@ public:
 class MdlNodeCollisionSphere : public MdlNodeCollision
 {
 public:
+    void InternalParseField(char* szField);
     Part* InternalCreateInstance();
 };
 
 class MdlNodeCollisionCapsule : public MdlNodeCollision
 {
 public:
+    void InternalParseField(char* szField);
     Part* InternalCreateInstance();
 
     Vector m_vPoint2;
@@ -40,6 +43,7 @@ public:
 class MdlNodeCollisionLozenge : public MdlNodeCollision
 {
 public:
+    void InternalParseField(char* szField);
     Part* InternalCreateInstance();
 
     Vector m_vPoint2;
