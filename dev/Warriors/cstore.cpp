@@ -68,7 +68,7 @@ void CStore::OpenStore()
     CScriptEvent* pScriptEvent = new CScriptEvent;
     pScriptEvent->m_nType = SCRIPTEVENT_TYPE_OPENSTORE;
     pScriptEvent->SetObjectID(0, m_oidSelf.m_nId);
-    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pScriptEvent));
+    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
 }
 
 // PC 0x004F9DF0
@@ -87,7 +87,7 @@ void CStore::CloseStore()
     CScriptEvent* pScriptEvent = new CScriptEvent;
     pScriptEvent->m_nType = SCRIPTEVENT_TYPE_CLOSESTORE;
     pScriptEvent->SetObjectID(0, m_oidSelf.m_nId);
-    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pScriptEvent));
+    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
 }
 
 // PC 0x004F9FA0

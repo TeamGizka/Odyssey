@@ -45,6 +45,7 @@ class CAnimationSystem
 {
 public:
     CAnimation* GetCurrentAnimation(CGameObject* pObject);
+    float CalculateAnimationLength(CAnimation& cAnimation);
 };
 
 #endif

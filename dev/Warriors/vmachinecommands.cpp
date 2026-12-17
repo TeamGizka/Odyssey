@@ -22222,7 +22222,7 @@ int CVirtualMachineCommands::ExecuteCommandSetLocked(int nCommandId, int nParame
         }
         CScriptEvent* pScriptEvent = new CScriptEvent;
         pScriptEvent->m_nType = bLocked ? SCRIPTEVENT_TYPE_LOCKED : SCRIPTEVENT_TYPE_UNLOCKED;
-        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidObjectRunScript, pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pScriptEvent));
+        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidObjectRunScript, pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
     }
     return 0;
 }
@@ -24229,7 +24229,7 @@ int CVirtualMachineCommands::ExecuteCommandSignalEvent(int nCommandId, int nPara
     CGameObject* pObject;
     if (g_pAppBase->GetCampaign()->GetGameObject(oidObject, &pObject) == CObjectStorage::RC_SUCCESS)
     {
-        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, oidCaller, oidObject, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pScriptEvent));
+        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, oidCaller, oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
     }
     return 0;
 }
@@ -24374,7 +24374,7 @@ int CVirtualMachineCommands::ExecuteCommandSpeakOneLinerConversation(int nComman
                 pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ONELINER;
                 pScriptEvent->SetString(0, sDialogResRef);
                 pScriptEvent->SetInteger(0, bShowText);
-                g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidObjectRunScript, m_oidObjectRunScript, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pScriptEvent));
+                g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidObjectRunScript, m_oidObjectRunScript, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
             }
         }
     }
@@ -29485,7 +29485,7 @@ int CVirtualMachineCommands::ExecuteCommandDelayCommand(int nCommandId, int nPar
             {
                 oidCaller = m_oidObjectRunScript;
             }
-            g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, (int)(fSeconds * 1000.0f), oidCaller, m_oidObjectRunScript, CAIMaster::EVENT_TIMED_EVENT, CAIVariantData((CVirtualMachineScript*)pScript));
+            g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, (int)(fSeconds * 1000.0f), oidCaller, m_oidObjectRunScript, CAIMaster::EVENT_TIMED_EVENT, (CVirtualMachineScript*)pScript);
             VM_DEBUG_PRINTF("DelayCommand successful.\n");
             return 0;
         }
@@ -30139,7 +30139,7 @@ int CVirtualMachineCommands::ExecuteCommandAssignCommand(int nCommandId, int nPa
     {
         oidCaller = m_oidObjectRunScript;
     }
-    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, oidCaller, oidSubject, CAIMaster::EVENT_TIMED_EVENT, CAIVariantData((CVirtualMachineScript*)pScript));
+    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, oidCaller, oidSubject, CAIMaster::EVENT_TIMED_EVENT, (CVirtualMachineScript*)pScript);
     return 0;
 }
 

@@ -1259,7 +1259,7 @@ void CCreature::SetChi(float fChi, int bForce)
             CScriptEvent* pScriptEvent = new CScriptEvent();
             pScriptEvent->m_nType = SCRIPTEVENT_TYPE_COMBAT;
             pScriptEvent->SetInteger(0, SCRIPTEVENT_COMBAT_CHI_EMPTY);
-            g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, GetId(), GetId(), CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pScriptEvent));
+            g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, GetId(), GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
         }
     }
 }
@@ -16301,7 +16301,7 @@ void CCreature::BreakBlock()
         CScriptEvent* pScriptEvent = new CScriptEvent();
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_COMBAT;
         pScriptEvent->SetInteger(0, SCRIPTEVENT_COMBAT_BLOCK_BROKEN);
-        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, GetId(), GetId(), CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pScriptEvent));
+        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, GetId(), GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
     }
 }
 

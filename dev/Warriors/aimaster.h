@@ -151,7 +151,7 @@ public:
     CAIList m_aAILists[AIMASTER_NUM_LISTS];     // +0
     CExoLinkedList m_lEvents;                   // +80
     CEffectListHandler* m_pEffectHandler;       // +92
-    int m_nReserved96;                          // +96, not named yet
+    int m_nLastActionId;                        // +96
     unsigned long m_nOnClickDeadCalendarDay;    // +100
     unsigned long m_nOnClickDeadTimeOfDay;      // +104
 };

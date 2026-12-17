@@ -84,7 +84,7 @@ CAIMaster::CAIMaster()
     m_pEffectHandler->InitializeEffects();
     m_nOnClickDeadCalendarDay = 0;
     m_nOnClickDeadTimeOfDay = 0;
-    m_nReserved96 = -1;
+    m_nLastActionId = -1;
 }
 
 // PC 0x004018D0

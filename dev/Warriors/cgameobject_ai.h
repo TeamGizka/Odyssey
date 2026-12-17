@@ -139,7 +139,7 @@ public:
     BOOL ClearAction(CAIActionNode* pNode, int bForceClear);
     void ClearAllActions();
     BOOL CancelAction(unsigned short nGroupId);
-    void TerminateAISliceAfterAction(unsigned long nActionId);
+    int TerminateAISliceAfterAction(unsigned long nAction);
     void TestActionList();
     void RunActions(unsigned long nCalendarDay, unsigned long nTimeOfDay, unsigned __int64 nTimeAvailable);
     BOOL AIUpdate();
@@ -193,7 +193,7 @@ public:
     int m_nAILevel;                         // +4
     int m_nFaction;                         // +8
     unsigned long m_nPriorActivation;       // +12
-    int m_bTerminateAISlice;                // +16
+    CAIActionNode* m_pCurrentActionNode;    // +16
     CExoLinkedList m_lActionQueue;          // +20
     unsigned short m_nNextGroupId;          // +32
     unsigned short m_nCurrentGroupId;       // +34
@@ -202,8 +202,8 @@ public:
     unsigned long m_nLastUpdateCalendarDay;     // +44
     unsigned long m_nLastUpdateTimeOfDay;       // +48
     float m_fAIUpdateTime;                  // +52
-    int m_nAnimation;                       // +56
-    int m_nAnimationLoops;                  // +60
+    unsigned long m_nAnimationStartCalendarDay; // +56
+    unsigned long m_nAnimationStartTimeOfDay;   // +60
     Vector m_vLockOrientation;              // +64
     CObjectId m_oidSpellTarget;             // +76
     int m_nSpellId;                         // +80

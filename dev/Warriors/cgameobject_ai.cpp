@@ -21,6 +21,8 @@
 #include "aimaster.h"
 #include "cguimanager.h"
 #include "cpanelmain.h"
+#include "crules.h"
+#include "canimationsystem.h"
 #include "worldtimer.h"
 #include "resgff.h"
 #include "../exosound/exosound.h"
@@ -28,6 +30,12 @@
 
 // The time between two heartbeats of an object, in milliseconds
 #define AI_HEARTBEAT_INTERVAL           6000
+
+// The time one AI update may spend running actions (ms), and the queue lengths that are cut back
+#define AI_TIME_SLICE                   1000
+#define ACTION_QUEUE_WARNING_LIMIT      75
+#define ACTION_QUEUE_CLEAR_LIMIT        500
+#define ACTION_QUEUE_DELETE_LIMIT       1000
 
 // The faction of an object no faction was given to
 #define AI_FACTION_UNASSIGNED           50
@@ -47,7 +55,13 @@
 // The animations that end a walk and a played animation
 #define ANIMATION_STOP_PLAYED           313
 
-// The drive state of a player who stopped driving
+// A played animation this long or longer loops, and the flag of an animation a script plays
+#define ANIMATION_DURATION_LOOPING      30.0f
+#define ANIMATION_FLAG_SCRIPTED         0x800
+
+// The drive states of a player
+#define PLAYER_DRIVE_NONE               0
+#define PLAYER_DRIVE_DRIVING            1
 #define PLAYER_DRIVE_STOPPED            2
 
 // The fade of the voice over a conversation stops
@@ -87,7 +101,7 @@ CGameObject_AI::CGameObject_AI()
     m_nAILevel = -1;
     m_nFaction = AI_FACTION_UNASSIGNED;
     m_nPriorActivation = 0;
-    m_bTerminateAISlice = FALSE;
+    m_pCurrentActionNode = NULL;
     m_nStartActionCalendarDay = 0;
     m_nStartActionTimeOfDay = 0;
     m_bLockOrientation = FALSE;
@@ -640,9 +654,559 @@ int CGameObject_AI::GetCurrentActionId()
     return nActionId;
 }
 
-// TODO 0x004DF450 CGameObject_AI::RunActions
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+inline int CGameObject_AI::TerminateAISliceAfterAction(unsigned long nAction)
+{
+    if (nAction == ACTION_JUMPTOPOINT || nAction == ACTION_JUMPTOOBJECT ||
+        nAction == ACTION_MOVETOPOINT || nAction == ACTION_DRIVE)
+    {
+        return TRUE;
+    }
+    return FALSE;
+}
 
-// TODO 0x004DAAE0 CGameObject_AI::AIActionCloseDoor
+// PC 0x004DF450
+void CGameObject_AI::RunActions(unsigned long nCalendarDay, unsigned long nTimeOfDay, unsigned __int64 nTimeAvailable)
+{
+    int bDone = FALSE;
+    int nResult = CGameObject::ACTION_FAILED;
+    int nAction = 0;
+    unsigned long nObjectType = m_pParent->m_oidSelf.GetObjectType();
+
+    if (m_pParent->AsCCreature())
+    {
+        m_pParent->AsCCreature()->m_bMovedByAction = FALSE;
+    }
+
+    while (!bDone)
+    {
+        if (m_lActionQueue.GetHeadPos() != NULL)
+        {
+            CAIActionNode* pNode = (CAIActionNode*)m_lActionQueue.RemoveHead();
+            if (m_nStartActionCalendarDay == 0 && m_nStartActionTimeOfDay == 0)
+            {
+                m_nStartActionCalendarDay = nCalendarDay;
+                m_nStartActionTimeOfDay = nTimeOfDay;
+            }
+            m_pCurrentActionNode = pNode;
+            nAction = pNode->m_nActionType;
+            nResult = CGameObject::ACTION_FAILED;
+            pNode->m_bInterruptable = FALSE;
+
+            switch (nAction)
+            {
+            case ACTION_CASTSPELL:
+                if (nObjectType == OBJECT_TYPE_CREATURE || nObjectType == OBJECT_TYPE_PLAYERCREATURE)
+                {
+                    nResult = m_pParent->AsCCreature()->AIActionCastSpell(pNode);
+                }
+                else
+                {
+                    EXOWARNING(FALSE, "Only creatures can run ActionCastSpellObject");
+                }
+                break;
+            case ACTION_SETFACING:
+                if (nObjectType == OBJECT_TYPE_CREATURE || nObjectType == OBJECT_TYPE_PLAYERCREATURE)
+                {
+                    nResult = m_pParent->AsCCreature()->AIActionSetFacing(pNode);
+                }
+                else
+                {
+                    EXOWARNING(FALSE, "Only creatures can run ActionSetFacing");
+                }
+                break;
+
+            case ACTION_CHANGEFACINGPOINT:
+                if (nObjectType == OBJECT_TYPE_CREATURE || nObjectType == OBJECT_TYPE_PLAYERCREATURE)
+                {
+                    nResult = m_pParent->AsCCreature()->AIActionChangeFacingPoint(pNode);
+                }
+                else
+                {
+                    EXOWARNING(FALSE, "Only creatures can run ActionChangeFacingPoint");
+                }
+                break;
+
+            case ACTION_CHECKMOVEAWAYFROMLOCATION:
+                if (nObjectType == OBJECT_TYPE_CREATURE || nObjectType == OBJECT_TYPE_PLAYERCREATURE)
+                {
+                    nResult = m_pParent->AsCCreature()->AIActionCheckMoveAwayFromLocation(pNode);
+                }
+                else
+                {
+                    EXOWARNING(FALSE, "Only creatures can run ActionCheckMoveAwayFromLocation");
+                }
+                break;
+
+            case ACTION_CHECKMOVEAWAYFROMOBJECT:
+                if (nObjectType == OBJECT_TYPE_CREATURE || nObjectType == OBJECT_TYPE_PLAYERCREATURE)
+                {
+                    nResult = m_pParent->AsCCreature()->AIActionCheckMoveAwayFromObject(pNode);
+                }
+                else
+                {
+                    EXOWARNING(FALSE, "Only creatures can run ActionCheckMoveAwayFromObject");
+                }
+                break;
+
+            case ACTION_CHECKMOVETOOBJECTRADIUS:
+                if (nObjectType == OBJECT_TYPE_CREATURE || nObjectType == OBJECT_TYPE_PLAYERCREATURE)
+                {
+                    nResult = m_pParent->AsCCreature()->AIActionCheckMoveToObjectRadius(pNode);
+                }
+                else
+                {
+                    EXOWARNING(FALSE, "Only creatures can run ActionCheckMoveToObjectRadius");
+                }
+                break;
+
+            case ACTION_CLOSEDOOR:
+                nResult = AIActionCloseDoor(pNode);
+                break;
+
+            case ACTION_DOCOMMAND:
+                nResult = AIActionDoCommand(pNode);
+                break;
+
+            case ACTION_DRIVE:
+                if (nObjectType == OBJECT_TYPE_PLAYERCREATURE)
+                {
+                    pNode->m_bInterruptable = TRUE;
+                    m_pParent->AsCPlayerCreature()->m_nDriveState = PLAYER_DRIVE_DRIVING;
+                    if (GetLockOnTarget() != CObjectId::INVALID_ID)
+                    {
+                        SetLockOrientationToObject(CObjectId::INVALID_ID);
+                    }
+                    nResult = CGameObject::ACTION_IN_PROGRESS;
+                }
+                else
+                {
+                    EXOWARNING(FALSE, "CGameObject_AI::RunActions: Only player creatures can run ActionDrive");
+                }
+                break;
+
+            case ACTION_GIVEITEM:
+                nResult = AIActionGiveItem(pNode);
+                break;
+
+            case ACTION_INTERACTOBJECT:
+                nResult = AIActionInteractObject(pNode);
+                break;
+
+            case ACTION_JUMPTOOBJECT:
+                if (nObjectType == OBJECT_TYPE_CREATURE || nObjectType == OBJECT_TYPE_PLAYERCREATURE)
+                {
+                    nResult = m_pParent->AsCCreature()->AIActionJumpToObject(pNode);
+                }
+                else
+                {
+                    EXOWARNING(FALSE, "Only creatures can run ActionJumpToObject");
+                }
+                break;
+
+            case ACTION_JUMPTOPOINT:
+                if (nObjectType == OBJECT_TYPE_CREATURE || nObjectType == OBJECT_TYPE_PLAYERCREATURE)
+                {
+                    nResult = m_pParent->AsCCreature()->AIActionJumpToPoint(pNode);
+                }
+                else
+                {
+                    EXOWARNING(FALSE, "CGameObject_AI::RunActions: Only creatures can run ActionJumpToPoint");
+                }
+                break;
+
+            case ACTION_LOCK:
+                nResult = AIActionLock(pNode);
+                break;
+
+            case ACTION_MOVETOPOINT:
+                if (nObjectType == OBJECT_TYPE_CREATURE || nObjectType == OBJECT_TYPE_PLAYERCREATURE)
+                {
+                    pNode->m_bInterruptable = TRUE;
+                    nResult = m_pParent->AsCCreature()->AIActionMoveToPoint(pNode);
+                    m_pParent->AsCCreature()->m_bMovedByAction = TRUE;
+                }
+                else
+                {
+                    EXOWARNING(FALSE, "CGameObject_AI::RunActions: Only creatures can run ActionMoveToPoint");
+                }
+                break;
+
+            case ACTION_PUSHBACKTOPOINT:
+                if (nObjectType == OBJECT_TYPE_CREATURE || nObjectType == OBJECT_TYPE_PLAYERCREATURE)
+                {
+                    pNode->m_bInterruptable = TRUE;
+                    nResult = m_pParent->AsCCreature()->AIActionPushbackToPoint(pNode);
+                    m_pParent->AsCCreature()->m_bMovedByAction = TRUE;
+                }
+                break;
+
+            case ACTION_OPENDOOR:
+                nResult = AIActionOpenDoor(pNode);
+                break;
+
+            case ACTION_OPENLOCK:
+                nResult = AIActionOpenLock(pNode);
+                break;
+
+            case ACTION_PAUSECONVERSATION:
+                nResult = AIActionPauseConversation(pNode);
+                break;
+
+            case ACTION_PLAYANIMATION:
+                pNode->m_bInterruptable = TRUE;
+                nResult = AIActionPlayAnimation(pNode);
+                break;
+
+            case ACTION_PLAYERCOMBAT:
+                nResult = CGameObject::ACTION_FAILED;
+                break;
+
+            case ACTION_PLAYSOUND:
+                nResult = AIActionPlaySound(pNode);
+                break;
+
+            case ACTION_RANDOMWALK:
+                if (nObjectType == OBJECT_TYPE_CREATURE || nObjectType == OBJECT_TYPE_PLAYERCREATURE)
+                {
+                    pNode->m_bInterruptable = TRUE;
+                    nResult = m_pParent->AsCCreature()->AIActionRandomWalk(pNode);
+                }
+                else
+                {
+                    EXOWARNING(FALSE, "CGameObject_AI::RunActions: Only creatures can run ActionRandomWalk");
+                }
+                break;
+
+            case ACTION_RESUMECONVERSATION:
+                nResult = AIActionResumeConversation(pNode);
+                break;
+
+            case ACTION_SPEAKSTRREF:
+                nResult = AIActionSpeakStrRef(pNode);
+                break;
+
+            case ACTION_STARTCONVERSATION:
+                nResult = AIActionStartConversation(pNode);
+                break;
+
+            case ACTION_TAKEITEM:
+                nResult = AIActionTakeItem(pNode);
+                break;
+
+            case ACTION_WAIT:
+                pNode->m_bInterruptable = TRUE;
+                nResult = AIActionWait(pNode);
+                break;
+
+            case ACTION_FOLLOWCREATURE:
+                if (nObjectType == OBJECT_TYPE_CREATURE || nObjectType == OBJECT_TYPE_PLAYERCREATURE)
+                {
+                    nResult = m_pParent->AsCCreature()->AIActionFollowCreature(pNode);
+                }
+                else
+                {
+                    EXOWARNING(FALSE, "CGameObject_AI::RunActions: Only creatures can run ActionFollowCreature");
+                }
+                break;
+
+            case ACTION_CHECKFOLLOWCREATURE:
+                if (nObjectType == OBJECT_TYPE_CREATURE || nObjectType == OBJECT_TYPE_PLAYERCREATURE)
+                {
+                    nResult = m_pParent->AsCCreature()->AIActionCheckFollowCreature(pNode);
+                }
+                else
+                {
+                    EXOWARNING(FALSE, "CGameObject_AI::RunActions: Only creatures can run ActionCheckFollowCreature");
+                }
+                break;
+
+            default:
+                EXOASSERTMSG(FALSE, "CGameObject_AI::RunActions: Unrecognised AI Action");
+                break;
+            }
+
+            m_pCurrentActionNode = NULL;
+            g_pAppBase->m_pAIMaster->m_nLastActionId = nAction;
+            if (nResult == CGameObject::ACTION_IN_PROGRESS)
+            {
+                m_lActionQueue.AddHead(pNode);
+            }
+            else
+            {
+                if (GetLockOnTarget() != CObjectId::INVALID_ID)
+                {
+                    VM_DEBUG_PRINTF("ORIENTATION LOCK: RunActions unlock %x (was %x)\n", m_pParent->m_oidSelf.m_nId, GetLockOnTarget().m_nId);
+                    SetLockOrientationToObject(CObjectId::INVALID_ID);
+                }
+                delete pNode;
+                m_nStartActionCalendarDay = 0;
+                m_nStartActionTimeOfDay = 0;
+            }
+        }
+        if (nResult == CGameObject::ACTION_IN_PROGRESS ||
+            g_pExoBase->m_pExoTimers->GetHighResolutionTimer() - nTimeAvailable > AI_TIME_SLICE ||
+            TerminateAISliceAfterAction(nAction) == TRUE)
+        {
+            bDone = TRUE;
+        }
+        if (m_lActionQueue.GetHeadPos() == NULL)
+        {
+            if (m_pParent->AsCPlayerCreature() && m_pParent->AsCPlayerCreature()->m_nDriveState == PLAYER_DRIVE_STOPPED)
+            {
+                m_pParent->AsCPlayerCreature()->m_nDriveState = PLAYER_DRIVE_NONE;
+            }
+            break;
+        }
+    }
+
+    if (m_lActionQueue.Count() > ACTION_QUEUE_WARNING_LIMIT)
+    {
+        if (m_lActionQueue.Count() > ACTION_QUEUE_CLEAR_LIMIT)
+        {
+            int bClear = TRUE;
+            while (m_lActionQueue.GetHeadPos() != NULL && bClear == TRUE)
+            {
+                CAIActionNode* pNode = (CAIActionNode*)m_lActionQueue.RemoveHead();
+                if (ClearAction(pNode, TRUE) == TRUE)
+                {
+                    delete pNode;
+                }
+                else
+                {
+                    bClear = FALSE;
+                    m_lActionQueue.AddHead(pNode);
+                }
+            }
+            if (m_lActionQueue.Count() > ACTION_QUEUE_DELETE_LIMIT)
+            {
+                while (m_lActionQueue.GetHeadPos() != NULL)
+                {
+                    CAIActionNode* pNode = (CAIActionNode*)m_lActionQueue.RemoveHead();
+                    delete pNode;
+                }
+            }
+        }
+    }
+}
+
+// PC 0x004DAAE0
+unsigned long CGameObject_AI::AIActionCloseDoor(CAIActionNode* pNode)
+{
+    if (m_pParent->GetDead() == TRUE)
+    {
+        return CGameObject::ACTION_FAILED;
+    }
+
+    VM_DEBUG_PRINTF("Close Object\n");
+    unsigned long oidDoor = (unsigned long)pNode->m_apParam[0];
+    Vector vPosition;
+    float fRange;
+
+    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidDoor);
+    if (pObject == NULL || pObject->AsCDoor() == NULL)
+    {
+        return CGameObject::ACTION_FAILED;
+    }
+
+    if (m_pParent->AsCCreature())
+    {
+        CArea* pArea = pObject->GetArea();
+        m_pParent->AsCCreature()->GetUseRange(oidDoor, vPosition, fRange);
+        if (m_pParent->GetArea() != pObject->GetArea() || !m_pParent->AsCCreature()->GetIsInUseRange(oidDoor, 0.0f, 0, 0))
+        {
+            AddActionToFront(ACTION_CLOSEDOOR, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidDoor);
+            m_pParent->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, OBJECT_INVALID, 0, fRange, 0, -1, -1);
+            return CGameObject::ACTION_COMPLETE;
+        }
+    }
+
+    SetLockOrientationToObject(oidDoor);
+    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidDoor, CAIMaster::EVENT_CLOSE_OBJECT, CAIVariantData());
+    float fDelay = 0.5f;
+    int nSemaphores = 0x7FFFFFFF;
+    AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
+    return CGameObject::ACTION_COMPLETE;
+}
 
 // PC 0x004D96F0
 unsigned long CGameObject_AI::AIActionDoCommand(CAIActionNode* pNode)
@@ -681,15 +1245,364 @@ void CGameObject_AI::SetLockOrientationToObject(unsigned long oidTarget)
     }
 }
 
-// TODO 0x004DAE40 CGameObject_AI::AIActionGiveItem
+// PC 0x004DAE40
+unsigned long CGameObject_AI::AIActionGiveItem(CAIActionNode* pNode)
+{
+    CExoString sItem;
+    if (pNode->m_nNumParams < 2)
+    {
+        VM_DEBUG_PRINTF("Give Item failed\n");
+        return CGameObject::ACTION_FAILED;
+    }
 
-// TODO 0x004DDC30 CGameObject_AI::AIActionInteractObject
+    sItem = *(CExoString*)pNode->m_apParam[0];
+    unsigned long oidTarget = (unsigned long)pNode->m_apParam[1];
 
-// TODO 0x004DB360 CGameObject_AI::AIActionLock
+    if (!m_pParent->AsCCreature() || m_pParent->AsCCreature()->GetIsInUseRange(oidTarget, 0.0f, 0, 0))
+    {
+        CGameObject* pTarget = g_pAppBase->m_pCampaign->GetGameObject(oidTarget);
+        if (pTarget == NULL)
+        {
+            return CGameObject::ACTION_FAILED;
+        }
+        int nItemId = CGameObject_Inventory::GetItemId(sItem);
+        m_pParent->GetCGameObject_Inventory()->RemoveItem(nItemId, 1);
+        pTarget->GetCGameObject_Inventory()->AddItem(nItemId, 1, 0);
+    }
+    else if (!m_pParent->AsCPlayerCreature() || (m_pParent->AsCPlayerCreature() && g_pAppBase->m_pCampaign->m_nHexGridSize > 0))
+    {
+        int bRun = FALSE;
+        Vector vPosition;
+        float fRange;
+        int bFacePoint = TRUE;
+        int bUseRange = TRUE;
+        m_pParent->AsCCreature()->GetUseRange(oidTarget, vPosition, fRange);
+        if (magnitude(m_pParent->GetPosition() - vPosition) > 5.0f)
+        {
+            bRun = TRUE;
+        }
+        AddActionToFront(ACTION_GIVEITEM, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_STRING, &sItem, ACTION_PARAMETER_TYPE_DWORD, &oidTarget);
+        AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
+        AddActionToFront(ACTION_CHECKMOVETOOBJECTRADIUS, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &bUseRange);
+        m_pParent->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, bRun, fRange, 0, -1, -1);
+    }
+    return CGameObject::ACTION_COMPLETE;
+}
 
-// TODO 0x004DBAE0 CGameObject_AI::AIActionOpenDoor
+// PC 0x004DDC30
+unsigned long CGameObject_AI::AIActionInteractObject(CAIActionNode* pNode)
+{
+    if (m_pParent->GetDead() == TRUE)
+    {
+        return CGameObject::ACTION_FAILED;
+    }
 
-// TODO 0x004DC0C0 CGameObject_AI::AIActionOpenLock
+    unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
+    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidObject);
+    if (pObject == NULL || pObject->AsCArtPlaceable() == NULL || pObject->GetDead() == TRUE)
+    {
+        return CGameObject::ACTION_FAILED;
+    }
+
+    if (pObject->GetArea() && m_pParent->AsCCreature())
+    {
+        CCreature* pCreature = m_pParent->AsCCreature();
+        StopConversation();
+        Vector vTarget = pObject->GetPosition();
+        if (!pCreature->GetIsInUseRange(oidObject, 0.0f, 0, 0))
+        {
+            if (!m_pParent->AsCPlayerCreature() || (m_pParent->AsCPlayerCreature() && g_pAppBase->m_pCampaign->m_nHexGridSize > 0))
+            {
+                Vector vPosition;
+                float fRange;
+                int bUseRange = TRUE;
+                pCreature->GetUseRange(oidObject, vPosition, fRange);
+                int bRun = TRUE;
+                int bFacePoint = TRUE;
+                AddActionToFront(ACTION_INTERACTOBJECT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject);
+                AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &vTarget.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vTarget.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vTarget.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
+                AddActionToFront(ACTION_CHECKMOVETOOBJECTRADIUS, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &bUseRange);
+                pCreature->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidObject, bRun, fRange, 0, -1, -1);
+            }
+            return CGameObject::ACTION_COMPLETE;
+        }
+    }
+
+    if (pObject->AsCArtPlaceable()->m_bLocked)
+    {
+        pObject->AsCArtPlaceable()->EvaluateLock(m_pParent->m_oidSelf);
+    }
+    SetLockOrientationToObject(oidObject);
+    CScriptEvent* pScriptEvent = new CScriptEvent;
+    pScriptEvent->m_nType = SCRIPTEVENT_TYPE_USED;
+    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+    return CGameObject::ACTION_COMPLETE;
+}
+
+// PC 0x004DB360
+unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
+{
+    CGameObject* pParent = m_pParent;
+    if (pParent && pParent->GetDead() == TRUE && pNode)
+    {
+        return CGameObject::ACTION_FAILED;
+    }
+
+    unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
+    int bPlayAnimation = (int)pNode->m_apParam[1];
+    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidObject);
+    if (pObject == NULL)
+    {
+        return CGameObject::ACTION_FAILED;
+    }
+
+    if (pParent->AsCCreature())
+    {
+        Vector vPosition;
+        float fRange;
+        CCreature* pCreature = pParent->AsCCreature();
+        if (!pCreature->GetIsInUseRange(oidObject, 0.0f, 0, 0))
+        {
+            pCreature->GetUseRange(oidObject, vPosition, fRange);
+            AddActionToFront(ACTION_LOCK, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
+            if (pObject->m_oidSelf.GetObjectType() == OBJECT_TYPE_PLACEABLE)
+            {
+                int bReverse = FALSE;
+                int bFaceObject = TRUE;
+                AddActionToFront(ACTION_SETFACING, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bReverse, ACTION_PARAMETER_TYPE_INT, &bFaceObject);
+            }
+            else
+            {
+                int bFacePoint = TRUE;
+                AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
+            }
+            pCreature->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidObject, TRUE, fRange, 0, -1, -1);
+            return CGameObject::ACTION_COMPLETE;
+        }
+
+        if (bPlayAnimation == TRUE)
+        {
+            bPlayAnimation = FALSE;
+            int bStart = TRUE;
+            int nAnimation = 0;
+            float fSpeed = 1.0f;
+            float fDuration = 1.0f;
+            AddActionToFront(ACTION_LOCK, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
+            AddActionToFront(ACTION_PLAYANIMATION, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fDuration, ACTION_PARAMETER_TYPE_INT, &bStart);
+            return CGameObject::ACTION_COMPLETE;
+        }
+    }
+
+    if (pObject->AsCArtPlaceable())
+    {
+        if (pObject->AsCArtPlaceable()->EvaluateLock(m_pParent->m_oidSelf) == TRUE)
+        {
+            return CGameObject::ACTION_COMPLETE;
+        }
+    }
+
+    if (pParent->AsCCreature())
+    {
+        if (!pParent->AsCCreature() || pParent->AsCCreature()->GetIsInUseRange(oidObject, 0.0f, 0, 0) != TRUE)
+        {
+            return CGameObject::ACTION_COMPLETE;
+        }
+    }
+
+    if (!pObject->AsCArtPlaceable())
+    {
+        return CGameObject::ACTION_COMPLETE;
+    }
+
+    if (pObject->AsCArtPlaceable()->m_bLocked)
+    {
+        return CGameObject::ACTION_FAILED;
+    }
+    if (pObject->AsCArtPlaceable()->m_nKeyItemId)
+    {
+        CScriptEvent* pScriptEvent = new CScriptEvent;
+        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_FAILTOOPEN;
+        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+        return CGameObject::ACTION_FAILED;
+    }
+    if (pObject->m_oidSelf == m_pParent->m_oidSelf)
+    {
+        pObject->AsCArtPlaceable()->m_bLocked = TRUE;
+        CScriptEvent* pScriptEvent = new CScriptEvent;
+        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_LOCKED;
+        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+    }
+    return CGameObject::ACTION_COMPLETE;
+}
+
+// PC 0x004DBAE0
+unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
+{
+    if (m_pParent->GetDead() == TRUE)
+    {
+        return CGameObject::ACTION_FAILED;
+    }
+
+    VM_DEBUG_PRINTF("Open Object\n");
+    unsigned long oidDoor = (unsigned long)pNode->m_apParam[0];
+    int bPlayAnimation = (int)pNode->m_apParam[1];
+    Vector vPosition;
+    float fRange;
+
+    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidDoor);
+    if (pObject == NULL || pObject->AsCArtPlaceable() == NULL)
+    {
+        return CGameObject::ACTION_FAILED;
+    }
+
+    if (m_pParent->AsCCreature())
+    {
+        CArea* pArea = pObject->GetArea();
+        m_pParent->AsCCreature()->GetUseRange(oidDoor, vPosition, fRange);
+        if (m_pParent->GetArea() != pObject->GetArea() || !m_pParent->AsCCreature()->GetIsInUseRange(oidDoor, 0.0f, 0, 0))
+        {
+            AddActionToFront(ACTION_OPENDOOR, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidDoor, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
+            m_pParent->AsCCreature()->AddMoveToPointActionToFront(ACTION_GROUP_LAST, vPosition, OBJECT_INVALID, 0, fRange, 0, -1, -1);
+            return CGameObject::ACTION_COMPLETE;
+        }
+
+        if (pObject->AsCArtPlaceable()->m_bLocked)
+        {
+            pObject->AsCArtPlaceable()->EvaluateLock(m_pParent->m_oidSelf);
+        }
+        SetLockOrientationToObject(oidDoor);
+
+        if (bPlayAnimation)
+        {
+            int nAnimation = 0;
+            float fSpeed = 1.0f;
+            float fDuration = 1.0f;
+            int bStart = TRUE;
+            bPlayAnimation = FALSE;
+            AddActionToFront(ACTION_OPENDOOR, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidDoor, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
+            AddActionToFront(ACTION_PLAYANIMATION, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fDuration, ACTION_PARAMETER_TYPE_INT, &bStart);
+            return CGameObject::ACTION_COMPLETE;
+        }
+    }
+
+    if (m_pParent->AsCCreature() && pObject->AsCArtPlaceable()->m_bTrapped)
+    {
+        CScriptEvent* pScriptEvent = new CScriptEvent;
+        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_TRAPTRIGGERED;
+        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidDoor, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+        return CGameObject::ACTION_FAILED;
+    }
+
+    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidDoor, CAIMaster::EVENT_OPEN_OBJECT, CAIVariantData());
+    float fDelay = 0.5f;
+    int nSemaphores = 0x7FFFFFFF;
+    AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
+    return CGameObject::ACTION_COMPLETE;
+}
+
+// PC 0x004DC0C0
+unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
+{
+    if (m_pParent->GetDead() == TRUE)
+    {
+        return CGameObject::ACTION_FAILED;
+    }
+
+    unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
+    int bPlayAnimation = (int)pNode->m_apParam[1];
+    Vector vPosition;
+    float fRange;
+    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidObject);
+    if (pObject == NULL)
+    {
+        return CGameObject::ACTION_FAILED;
+    }
+
+    if (m_pParent->AsCCreature())
+    {
+        if (!m_pParent->AsCCreature()->GetIsInUseRange(oidObject, 0.0f, 0, 0))
+        {
+            m_pParent->AsCCreature()->GetUseRange(oidObject, vPosition, fRange);
+            AddActionToFront(ACTION_OPENLOCK, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
+            if (pObject->m_oidSelf.GetObjectType() == OBJECT_TYPE_PLACEABLE)
+            {
+                int bReverse = FALSE;
+                int bFaceObject = TRUE;
+                AddActionToFront(ACTION_SETFACING, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bReverse, ACTION_PARAMETER_TYPE_INT, &bFaceObject);
+            }
+            else
+            {
+                int bFacePoint = TRUE;
+                AddActionToFront(ACTION_CHANGEFACINGPOINT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_INT, &bFacePoint);
+            }
+            m_pParent->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidObject, TRUE, fRange, 0, -1, -1);
+            return CGameObject::ACTION_COMPLETE;
+        }
+    }
+
+    if (!m_pParent->AsCCreature() || !bPlayAnimation)
+    {
+        if (pObject->AsCArtPlaceable())
+        {
+            if (pObject->AsCArtPlaceable()->EvaluateLock(m_pParent->m_oidSelf) == TRUE)
+            {
+                return CGameObject::ACTION_COMPLETE;
+            }
+        }
+
+        if (m_pParent->AsCCreature())
+        {
+            if (!m_pParent->AsCCreature()->GetIsInUseRange(oidObject, 0.0f, 0, 0))
+            {
+                return CGameObject::ACTION_COMPLETE;
+            }
+        }
+
+        if (!pObject->AsCArtPlaceable())
+        {
+            return CGameObject::ACTION_COMPLETE;
+        }
+
+        if (!pObject->AsCArtPlaceable()->m_bLocked)
+        {
+            if (m_pParent->AsCCreature())
+            {
+                // The first game's lock feedback to the creature is not in this one
+            }
+            return CGameObject::ACTION_FAILED;
+        }
+        if (!pObject->AsCArtPlaceable()->m_nKeyItemId)
+        {
+            if (pObject->m_oidSelf == m_pParent->m_oidSelf)
+            {
+                pObject->AsCArtPlaceable()->m_bLocked = FALSE;
+                CScriptEvent* pScriptEvent = new CScriptEvent;
+                pScriptEvent->m_nType = SCRIPTEVENT_TYPE_UNLOCKED;
+                g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+            }
+            return CGameObject::ACTION_COMPLETE;
+        }
+
+        CScriptEvent* pScriptEvent = new CScriptEvent;
+        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_FAILTOOPEN;
+        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+        if (m_pParent->AsCCreature())
+        {
+            // The first game's lock feedback to the creature is not in this one
+        }
+        return CGameObject::ACTION_FAILED;
+    }
+
+    SetLockOrientationToObject(oidObject);
+    bPlayAnimation = FALSE;
+    int bStart = TRUE;
+    int nAnimation = 0;
+    float fSpeed = 1.0f;
+    float fDuration = 1.0f;
+    AddActionToFront(ACTION_OPENLOCK, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
+    AddActionToFront(ACTION_PLAYANIMATION, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fDuration, ACTION_PARAMETER_TYPE_INT, &bStart);
+    return CGameObject::ACTION_COMPLETE;
+}
 
 // PC 0x004D9750
 unsigned long CGameObject_AI::AIActionPauseConversation(CAIActionNode* pNode)
@@ -715,7 +1628,898 @@ unsigned long CGameObject_AI::AIActionPauseConversation(CAIActionNode* pNode)
     return CGameObject::ACTION_COMPLETE;
 }
 
-// TODO 0x004DC880 CGameObject_AI::AIActionPlayAnimation
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x004DC880
+unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
+{
+    float fBlendTime = 0.0f;
+    int nFlags = 0;
+    if (m_pParent->GetDead() == TRUE)
+    {
+        return CGameObject::ACTION_FAILED;
+    }
+
+    int nAnimation = (int)pNode->m_apParam[0];
+    float fSpeed = *(float*)&pNode->m_apParam[1];
+    float fDuration = *(float*)&pNode->m_apParam[2];
+    int bStart = (int)pNode->m_apParam[3];
+    if (pNode->m_nNumParams > 4)
+    {
+        fBlendTime = *(float*)&pNode->m_apParam[4];
+        if (pNode->m_nNumParams > 5)
+        {
+            nFlags = (int)pNode->m_apParam[5];
+        }
+    }
+
+    int bStopAtEnd = TRUE;
+    if (fDuration < 0.0f)
+    {
+        bStopAtEnd = FALSE;
+        fDuration = -fDuration;
+    }
+
+    unsigned long nCalendarDay;
+    unsigned long nTimeOfDay;
+    unsigned long nElapsedDays;
+    unsigned long nElapsedTime;
+    g_pAppBase->m_pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    if (bStart == TRUE)
+    {
+        m_nAnimationStartCalendarDay = nCalendarDay;
+        m_nAnimationStartTimeOfDay = nTimeOfDay;
+        pNode->m_apParam[3] = (void*)FALSE;
+        bStart = TRUE;
+    }
+    g_pAppBase->m_pWorldTimer->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nAnimationStartCalendarDay, m_nAnimationStartTimeOfDay, &nElapsedDays, &nElapsedTime);
+
+    // A looping animation played again replaces the queued ones of the same kind
+    if (fDuration >= ANIMATION_DURATION_LOOPING)
+    {
+        int bDone = FALSE;
+        while (m_lActionQueue.GetHeadPos() != NULL && !bDone)
+        {
+            bDone = TRUE;
+            CAIActionNode* pQueued = (CAIActionNode*)m_lActionQueue.RemoveHead();
+            if (pQueued != NULL && pQueued->m_nActionType == ACTION_PLAYANIMATION &&
+                (int)pQueued->m_apParam[0] == nAnimation && *(float*)&pQueued->m_apParam[1] == fSpeed &&
+                fDuration >= ANIMATION_DURATION_LOOPING)
+            {
+                delete pQueued;
+                bDone = FALSE;
+            }
+            else
+            {
+                m_lActionQueue.AddHead(pQueued);
+            }
+        }
+    }
+
+    unsigned long nLength;
+    if (fDuration > 0.0f && g_pRules->m_cAnimations.GetLooping(nAnimation, NULL))
+    {
+        nLength = (int)(fDuration * 1000.0f);
+    }
+    else
+    {
+        CAnimation cAnimation(nAnimation, m_pParent->m_oidSelf, ANIMATION_MODE_CONVERSATION);
+        float fLength = g_pAppBase->m_pAnimationSystem->CalculateAnimationLength(cAnimation);
+        if (fLength < 0.0f)
+        {
+            nLength = 1;
+        }
+        else
+        {
+            nLength = (int)(1000.0f * fLength);
+        }
+    }
+
+    if (nElapsedTime >= nLength)
+    {
+        if (m_pParent->AsCCreature())
+        {
+            if (bStopAtEnd)
+            {
+                m_pParent->AsCCreature()->SetAnimationSpeed(1.0f, 0.0f);
+                m_pParent->AsCCreature()->SetPauseAnimation(FALSE);
+            }
+            else
+            {
+                m_pParent->AsCCreature()->SetBit(GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
+            }
+        }
+        return CGameObject::ACTION_COMPLETE;
+    }
+
+    if (bStart == TRUE)
+    {
+        if (m_pParent->AsCCreature())
+        {
+            m_pParent->AsCCreature()->SetAnimationSpeed(fSpeed, 0.0f);
+            m_pParent->AsCCreature()->SetAnimation(nAnimation, fSpeed, nFlags | ANIMATION_FLAG_SCRIPTED, fBlendTime, NULL);
+            return CGameObject::ACTION_IN_PROGRESS;
+        }
+        EXOWARNING(FALSE, "Setting animation for gameobjects not implemented");
+    }
+    return CGameObject::ACTION_IN_PROGRESS;
+}
 
 // PC 0x004D97E0
 unsigned long CGameObject_AI::AIActionPlaySound(CAIActionNode* pNode)
@@ -985,7 +2789,7 @@ BOOL CGameObject_AI::AIUpdate()
                 m_pParent->AsCCreature()->m_cAI.m_bPlayerVisible = TRUE;
                 CScriptEvent* pScriptEvent = new CScriptEvent();
                 pScriptEvent->m_nType = SCRIPTEVENT_TYPE_PLAYERVISIBLE;
-                pAIMaster->AddEventDeltaTime(0, 0, CObjectId(), m_pParent->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pScriptEvent));
+                pAIMaster->AddEventDeltaTime(0, 0, CObjectId(), m_pParent->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
             }
         }
         else if (m_pParent->AsCCreature()->m_cAI.m_bPlayerVisible)
@@ -993,7 +2797,7 @@ BOOL CGameObject_AI::AIUpdate()
             m_pParent->AsCCreature()->m_cAI.m_bPlayerVisible = FALSE;
             CScriptEvent* pScriptEvent = new CScriptEvent();
             pScriptEvent->m_nType = SCRIPTEVENT_TYPE_PLAYERNOTVISIBLE;
-            pAIMaster->AddEventDeltaTime(0, 0, CObjectId(), m_pParent->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pScriptEvent));
+            pAIMaster->AddEventDeltaTime(0, 0, CObjectId(), m_pParent->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
         }
     }
 
@@ -1122,7 +2926,7 @@ void CGameObject_AI::ActivateAI()
 
     CScriptEvent* pScriptEvent = new CScriptEvent();
     pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ACTIVATED;
-    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, CObjectId(), m_pParent->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pScriptEvent));
+    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, CObjectId(), m_pParent->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
 }
 
 // PC 0x004DEBA0
@@ -1214,1810 +3018,6 @@ void CGameObject_AI::SetConversationOwner(unsigned long oidOwner)
     m_oidConversationOwner = oidOwner;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

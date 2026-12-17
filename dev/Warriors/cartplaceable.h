@@ -38,6 +38,7 @@ public:
     void CastSpell(int nSpellId, Vector vSourcePosition, CObjectId oidTarget, int nEffect, int nEffectParameter);
     CWalkToPoint* GetNearestWalkTo(Vector vPosition);
     void SetLocked(BOOL bLocked) { m_bLocked = bLocked; }
+    BOOL EvaluateLock(CObjectId oidOpener);
     CObjectId GetOwner() { return m_oidOwner; }
     void SetIlluminated(BOOL bIlluminated) {}
     int ToggleHexGridPatch(int nToggle);
@@ -65,7 +66,7 @@ public:
     int m_nKeyItemId;                       // +1080, the item that unlocks it
     unsigned char m_pReserved1084[48];      // +1084, not named yet
     int m_bLocked;                          // +1132
-    unsigned char m_pReserved1136[4];       // +1136, not named yet
+    int m_bTrapped;                         // +1136
     CObjectId m_oidLastLockedBy;            // +1140
     CObjectId m_oidLastUnlockedBy;          // +1144
     CObjectId m_oidOwner;                   // +1148

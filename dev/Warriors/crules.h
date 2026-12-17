@@ -65,6 +65,22 @@ public:
 };
 
 ///////////////////////////////////////////////////////////////////////////////
+//  CAnimationContainer
+//
+//  The table of the animations (animations.2da): the declaration the actions need.
+///////////////////////////////////////////////////////////////////////////////
+
+class CCreature;
+
+class CAnimationContainer
+{
+public:
+    int GetLooping(int nAnimation, CCreature* pCreature);
+
+    unsigned char m_pReserved0[4];          // +0, not named yet
+};
+
+///////////////////////////////////////////////////////////////////////////////
 //  CRules
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -75,6 +91,7 @@ public:
 
     CTwoDimArrays* m_p2DArrays;             // +0
     CFactions m_cFactions;                  // +4
+    CAnimationContainer m_cAnimations;      // +24
 };
 
 extern CRules* g_pRules;
