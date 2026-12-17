@@ -283,11 +283,11 @@ int CCParty::GetSelectedMask() const
 {
     const ECBase::ECDynArray<CCCreature*>& aCreatures = m_attrSelectedCreatures.Get();
     int nMask = -1;
-    for (unsigned int i = 0; i < aCreatures.GetSize(); i++)
+    for (unsigned int i = 0; i < aCreatures.GetCount(); i++)
     {
         if (aCreatures[i] != 0)
         {
-            nMask &= aCreatures[i]->GetEffectMask();
+            nMask &= aCreatures[i]->GetEffectFlags();
         }
     }
     return nMask;
@@ -671,4 +671,403 @@ void CCParty::UpdateCampState()
     {
         HideMemberWeapons();
     }
+}
+
+// PC 0x00632640
+bool CCParty::GetFormationPosition(unsigned int a_nLeader, unsigned int a_nFollower, Vector3& a_vPosition)
+{
+    if (a_nLeader == a_nFollower)
+    {
+        return false;
+    }
+    int nIndex = GetFollowerIndex(a_nLeader, a_nFollower);
+    CCCreature* pLeader = g_pAppManager->GetCreatureById(a_nLeader);
+    CCCreature* pFollower = g_pAppManager->GetCreatureById(a_nFollower);
+    a_vPosition = m_pFormation->GetFollowerPosition(pLeader, pFollower, nIndex, 0);
+    return true;
+}
+
+// PC 0x006326C0
+void CCParty::MoveFollowersToLeader()
+{
+    if (m_attrHoldPositions.GetValue())
+    {
+        return;
+    }
+    for (unsigned int i = 0; i < m_aMembers.GetSize(); i++)
+    {
+        unsigned int nId = m_aMembers[i];
+        if (nId == (g_pAppManager != 0 ? g_pAppManager->GetPlayerCreatureId() : (unsigned int)-1))
+        {
+            continue;
+        }
+        CCCreature* pCreature = g_pAppManager->GetCreatureById(nId);
+        if (pCreature == 0)
+        {
+            continue;
+        }
+        CCRoom* pRoom = pCreature->m_pCurrentRoom;
+        unsigned int nPlayer = g_pAppManager != 0 ? g_pAppManager->GetPlayerCreatureId() : (unsigned int)-1;
+        bool bReachable;
+        if (!pCreature->CanReachObject(nPlayer, 0, true, pCreature->GetArea(), pRoom, pCreature->m_vPosition, bReachable))
+        {
+            Vector3 vPosition(0.0f, 0.0f, 0.0f);
+            if (GetFormationPosition(nId, g_pAppManager != 0 ? g_pAppManager->GetPlayerCreatureId() : (unsigned int)-1, vPosition))
+            {
+                pCreature->SetPos(vPosition, false);
+            }
+        }
+    }
+}
+
+// PC 0x00632810
+unsigned int CCParty::GetTrackedCreatureId(unsigned int a_nId)
+{
+    unsigned int nCreatureId = 0;
+    if (m_mapTrackedCreatures.size() != 0 && m_mapTrackedCreatures.find(a_nId) != m_mapTrackedCreatures.end())
+    {
+        nCreatureId = m_mapTrackedCreatures[a_nId].m_nCreatureId;
+    }
+    return nCreatureId;
+}
+
+// PC 0x00632880
+void CCParty::SetTrackedDistance(unsigned int a_nId, int a_nDistance)
+{
+    if (!m_mapTrackedCreatures.empty() && m_mapTrackedCreatures.find(a_nId) != m_mapTrackedCreatures.end())
+    {
+        m_mapTrackedCreatures[a_nId].m_nDistance = a_nDistance;
+    }
+}
+
+// PC 0x006328E0
+int CCParty::GetTrackedDistance(unsigned int a_nId)
+{
+    if (m_mapTrackedCreatures.empty() || m_mapTrackedCreatures.find(a_nId) == m_mapTrackedCreatures.end())
+    {
+        return 0;
+    }
+    return m_mapTrackedCreatures[a_nId].m_nDistance;
+}
+
+// PC 0x00632950
+void CCParty::SetTracked(unsigned int a_nId, bool a_bTracked)
+{
+    if (!m_mapTrackedCreatures.empty() && m_mapTrackedCreatures.find(a_nId) != m_mapTrackedCreatures.end())
+    {
+        m_mapTrackedCreatures[a_nId].m_bTracked = a_bTracked;
+    }
+}
+
+// PC 0x006329B0
+bool CCParty::IsTracked(unsigned int a_nId)
+{
+    if (m_mapTrackedCreatures.empty() || m_mapTrackedCreatures.find(a_nId) == m_mapTrackedCreatures.end())
+    {
+        return false;
+    }
+    return m_mapTrackedCreatures[a_nId].m_bTracked;
+}
+
+// PC 0x00632A20
+void CCParty::SetTrackedHostile(unsigned int a_nId, bool a_bHostile)
+{
+    if (!m_mapTrackedCreatures.empty() && m_mapTrackedCreatures.find(a_nId) != m_mapTrackedCreatures.end())
+    {
+        m_mapTrackedCreatures[a_nId].m_bHostile = a_bHostile;
+    }
+}
+
+// PC 0x00632A80
+bool CCParty::IsTrackedHostile(unsigned int a_nId)
+{
+    if (m_mapTrackedCreatures.empty() || m_mapTrackedCreatures.find(a_nId) == m_mapTrackedCreatures.end())
+    {
+        return true;
+    }
+    return m_mapTrackedCreatures[a_nId].m_bHostile;
+}
+
+// PC 0x00632BB0
+bool CCParty::GetPlayerFormationPosition(unsigned int a_nLeader, Vector3& a_vPosition)
+{
+    return GetFormationPosition(a_nLeader, g_pAppManager != 0 ? g_pAppManager->GetPlayerCreatureId() : (unsigned int)-1, a_vPosition);
+}
+
+// PC 0x006341C0
+int CCParty::GetApproval(unsigned int a_nId)
+{
+    ECBase::ECDynArray<PartyMemberApproval*> aApproval = m_attrApproval.Get();
+    unsigned int nCount = aApproval.GetSize();
+    for (unsigned int i = 0; i < nCount; i++)
+    {
+        PartyMemberApproval* pApproval = aApproval[i];
+        if (pApproval != 0 && pApproval->m_attrObjectID.GetValue() == a_nId)
+        {
+            return pApproval->m_attrApproval.GetValue();
+        }
+    }
+    return 0;
+}
+
+// PC 0x00634260
+void CCParty::GetObjectIDs(ECBase::ECDynArray<unsigned int>& a_aIds, const SmartData::Attribute<ECBase::ECDynArray<CCCreature*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>& a_attrCreatures)
+{
+    a_aIds.resize(0);
+    const ECBase::ECDynArray<CCCreature*>& aCreatures = a_attrCreatures.Get();
+    for (unsigned int i = 0; i < aCreatures.GetCount(); i++)
+    {
+        if (aCreatures[i] != 0)
+        {
+            unsigned int nId = aCreatures[i]->m_idSelf.GetValue();
+            a_aIds.Add(nId);
+        }
+    }
+}
+
+// PC 0x006342E0
+bool CCParty::AddNonPartyMember(unsigned int a_nId)
+{
+    CCCreature* pCreature = g_pAppManager->GetCreatureById(a_nId);
+    if (pCreature == 0)
+    {
+        return false;
+    }
+    if (m_aNonPartyMembers.Contains(a_nId) || m_attrPoolMembers.Get().Contains(a_nId))
+    {
+        return false;
+    }
+    m_aNonPartyMembers.Add(a_nId);
+    pCreature->OnJoinedParty();
+    pCreature->m_nSelectionMode = 0;
+    if (!pCreature->IsFollowing())
+    {
+        pCreature->SetFollowing(true);
+    }
+    CCObject::s_fAlwaysUpdateTime = -1.0f;
+    OnChanged();
+    return true;
+}
+
+// PC 0x006355A0
+bool CCParty::AddToSelection(unsigned int a_nId, bool a_bNotify)
+{
+    CCCreature* pCreature = g_pAppManager->GetCreatureById(a_nId);
+    if (pCreature == 0)
+    {
+        return false;
+    }
+    if (m_aSelectionOrder.Find(a_nId) == -1)
+    {
+        m_aSelectionOrder.Add(a_nId);
+    }
+    ECBase::ECDynArray<CCCreature*>& aSelected = (ECBase::ECDynArray<CCCreature*>&)m_attrSelectedCreatures.Get();
+    if (aSelected.Find(pCreature) == -1)
+    {
+        aSelected.Add(pCreature);
+    }
+    m_attrSelectedCreatures.Notify();
+    return true;
+}
+
+// PC 0x00635860
+void CCParty::SelectAllMembers()
+{
+    for (unsigned int i = 0; i < m_aMembers.GetSize(); )
+    {
+        if (!m_aSelectionOrder.Contains(m_aMembers[i]))
+        {
+            CCCreature* pCreature = g_pAppManager->GetCreatureById(m_aMembers[i]);
+            if (pCreature != 0 && pCreature->m_bSelectable && !pCreature->IsControlLocked())
+            {
+                AddToSelection(m_aMembers[i++], true);
+                continue;
+            }
+        }
+        i++;
+    }
+}
+
+// PC 0x00635960
+void CCParty::SetApprovalTracked(unsigned int a_nId, bool a_bTracked)
+{
+    ECBase::ECDynArray<PartyMemberApproval*>& aApproval = (ECBase::ECDynArray<PartyMemberApproval*>&)m_attrApproval.Get();
+    unsigned int nCount = aApproval.GetSize();
+    for (unsigned int i = 0; i < nCount; i++)
+    {
+        PartyMemberApproval* pApproval = aApproval[i];
+        if (pApproval != 0 && pApproval->m_attrObjectID.GetValue() == a_nId)
+        {
+            if (!a_bTracked)
+            {
+                aApproval.Remove(pApproval);
+                delete pApproval;
+            }
+            m_attrApproval.Notify();
+            return;
+        }
+    }
+    if (a_bTracked)
+    {
+        PartyMemberApproval* pApproval = new PartyMemberApproval();
+        pApproval->m_attrObjectID.Set(a_nId);
+        aApproval.Add(pApproval);
+    }
+    m_attrApproval.Notify();
+}
+
+// PC 0x00635A90
+void CCParty::SetCreatures(SmartData::Attribute<ECBase::ECDynArray<CCCreature*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>& a_attrCreatures, const ECBase::ECDynArray<unsigned int>& a_aIds, bool a_bResetSelection)
+{
+    ECBase::ECDynArray<CCCreature*>& aCreatures = (ECBase::ECDynArray<CCCreature*>&)a_attrCreatures.Get();
+    aCreatures.resize(0);
+    for (unsigned int i = 0; i < a_aIds.GetCount(); i++)
+    {
+        CCCreature* pCreature = g_pAppManager->GetCreatureById(a_aIds[i]);
+        if (pCreature != 0)
+        {
+            aCreatures.Add(pCreature);
+            if (a_bResetSelection && pCreature->m_nSelectionMode != 0)
+            {
+                pCreature->m_nSelectionMode = 0;
+            }
+        }
+    }
+    a_attrCreatures.Notify();
+}
+
+// PC 0x00635B40
+void CCParty::UpdateSelectedCreatures()
+{
+    SetCreatures(m_attrSelectedCreatures, m_aSelectionOrder, false);
+}
+
+// PC 0x00635FD0
+void CCParty::GetMemberRooms(ECBase::ECDynArray<int>& a_aRooms, bool a_bUpdate)
+{
+    unsigned int nCount = m_aMembers.GetSize();
+    for (unsigned int i = 0; i < nCount; i++)
+    {
+        CCCreature* pCreature = g_pAppManager->GetCreatureById(m_aMembers[i]);
+        if (pCreature != 0)
+        {
+            if (a_bUpdate)
+            {
+                pCreature->UpdateCurrentRoom();
+            }
+            int nRoom = pCreature->m_nCurrentRoomId;
+            if (nRoom != -1 && a_aRooms.Find(nRoom) == -1)
+            {
+                a_aRooms.Add(nRoom);
+            }
+        }
+    }
+}
+
+// PC 0x00636090
+void CCParty::ClearPartyPicker()
+{
+    ((ECBase::ECDynArray<PartyPickerEntry*>&)m_attrPartyPickerList.Get()).DeleteAll(false);
+    m_attrPartyPickerList.Notify();
+}
+
+// PC 0x006360C0
+void CCParty::GetSelectedWithoutFlags(int a_nFlags, ECBase::ECDynArray<CCCreature*>& a_aCreatures) const
+{
+    const ECBase::ECDynArray<CCCreature*>& aSelected = m_attrSelectedCreatures.Get();
+    for (unsigned int i = 0; i < aSelected.GetCount(); i++)
+    {
+        if (aSelected[i] != 0 && (aSelected[i]->GetEffectFlags() & a_nFlags) == 0)
+        {
+            a_aCreatures.Add(aSelected[i]);
+        }
+    }
+}
+
+// PC 0x00636180
+void CCParty::SetLeader(unsigned int a_nId)
+{
+    CCCreature* pCreature = g_pAppManager->GetCreatureById(a_nId);
+    if (pCreature == 0)
+    {
+        return;
+    }
+    m_attrLeader.Set(a_nId);
+    g_pPlayerInput->SetQuadrupedControls(pCreature->m_pAppearance->m_nBodyType == BODY_TYPE_QUADRUPED);
+    if (m_aMembers.Contains(a_nId) && m_aMembers[0] != a_nId)
+    {
+        m_aMembers.Remove(a_nId);
+        m_aMembers.InsertAt(a_nId, 0);
+        UpdateSelectedCreatures();
+        UpdateLeader();
+    }
+}
+
+// PC 0x00636C00
+void CCParty::SelectFirstAvailableMember()
+{
+    for (unsigned int i = 0; i < m_aMembers.GetSize(); i++)
+    {
+        CCCreature* pCreature = g_pAppManager->GetCreatureById(m_aMembers[i]);
+        if (pCreature != 0 && pCreature->m_bSelectable && !pCreature->IsControlLocked())
+        {
+            SelectCharacter(m_aMembers[i], true, true);
+            return;
+        }
+    }
+}
+
+// PC 0x00636E20
+bool CCParty::HandleMessage(const SelectNextCharacterMessage& a_Message)
+{
+    return SelectRelativeCharacter(1);
+}
+
+// PC 0x00636E30
+bool CCParty::HandleMessage(const SelectPreviousCharacterMessage& a_Message)
+{
+    return SelectRelativeCharacter(-1);
+}
+
+// PC 0x00639D30
+Messages::MessageType* CCParty::GetType() const
+{
+    return GetStaticType();
+}
+
+// PC 0x00639D40
+ItemPossessor* CCParty::AsItemPossessor()
+{
+    return this;
+}
+
+// PC 0x00639F80
+void CCParty::Notify(Messages::Message* a_pMessage)
+{
+    UpdatePartyState();
+}
+
+// PC 0x00639F90
+bool CCParty::HandleMessage(const SelectCharacterMessage& a_Message)
+{
+    SelectMember(a_Message.m_nId, false);
+    return true;
+}
+
+// PC 0x00639FB0
+bool CCParty::HandleMessage(const SelectPartyMemberIndexMessage& a_Message)
+{
+    unsigned short nIndex = a_Message.m_nIndex;
+    const ECBase::ECDynArray<unsigned int>& aMembers = m_attrMembers.Get();
+    if (nIndex < aMembers.GetSize())
+    {
+        SelectMember(aMembers[nIndex], a_Message.m_bAddToSelection);
+    }
+    return true;
+}
+
+// PC 0x0063A240
+CCParty* CCParty::Clone() const
+{
+    return new CCParty(*this);
 }

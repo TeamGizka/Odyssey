@@ -65,10 +65,22 @@ public:
     unsigned int m_nObjectId;
 };
 
-class SelectCharacterMessage;
+class SelectCharacterMessage : public Messages::GameMessage
+{
+public:
+    unsigned int m_nId;
+};
+
 class SelectNextCharacterMessage;
 class SelectPreviousCharacterMessage;
-class SelectPartyMemberIndexMessage;
+
+class SelectPartyMemberIndexMessage : public Messages::GameMessage
+{
+public:
+    unsigned short m_nIndex;
+    bool m_bAddToSelection;
+};
+
 class ToggleFullPartySelectMessage;
 class ToggleHoldPartyMessage;
 class ToggleRunWalkMessage;
@@ -125,7 +137,7 @@ public:
 
 struct TrackedCreatureInfo
 {
-    unsigned int m_nTracker;
+    unsigned int m_nCreatureId;
     int m_nDistance;
     bool m_bTracked;
     bool m_bHostile;
@@ -140,6 +152,16 @@ struct SurvivalFlags
     unsigned char m_bShowRanks : 1;
     unsigned char m_bHasTracking : 1;
 };
+
+const int BODY_TYPE_QUADRUPED = 2;
+
+class PlayerInput
+{
+public:
+    void SetQuadrupedControls(bool a_bQuadruped);
+};
+
+extern PlayerInput* g_pPlayerInput;
 
 const int APPROVAL_MIN = -100;
 const int APPROVAL_MAX = 100;
@@ -156,7 +178,7 @@ class PartyFormation
 public:
     PartyFormation();
     void Update(CCParty* a_pParty);
-    static bool GetFollowerPosition(unsigned int a_nLeader, int a_nFollowerIndex, Vector3& a_vPosition);
+    Vector3 GetFollowerPosition(CCCreature* a_pLeader, CCCreature* a_pFollower, int a_nFollowerIndex, int a_nFlags);
 
     float m_aFormationData[11];
 };
@@ -225,20 +247,37 @@ public:
     bool RemoveNonPartyMember(unsigned int a_nId);
     void UpdateCampState();
     void UpdateSurvival();
-    static bool GetFormationPosition(unsigned int a_nLeader, unsigned int a_nFollower, Vector3& a_vPosition);
+    bool GetFormationPosition(unsigned int a_nLeader, unsigned int a_nFollower, Vector3& a_vPosition);
     void MoveFollowersToLeader();
-    unsigned int GetTrackedTracker(unsigned int a_nId);
-    void SetTrackedTracker(unsigned int a_nId, unsigned int a_nTracker);
+    unsigned int GetTrackedCreatureId(unsigned int a_nId);
+    void SetTrackedDistance(unsigned int a_nId, int a_nDistance);
     int GetTrackedDistance(unsigned int a_nId);
-    void SetTrackedDistance(unsigned int a_nId, bool a_bTracked);
+    void SetTracked(unsigned int a_nId, bool a_bTracked);
     bool IsTracked(unsigned int a_nId);
     void SetTrackedHostile(unsigned int a_nId, bool a_bHostile);
     bool IsTrackedHostile(unsigned int a_nId);
-    static bool GetFormationPositionFromPlayer(unsigned int a_nFollower, Vector3& a_vPosition);
+    bool GetPlayerFormationPosition(unsigned int a_nLeader, Vector3& a_vPosition);
     void UpdateTrackedCreatures(float a_fDeltaTime);
     int GetApproval(unsigned int a_nId);
-    static void GetObjectIDs(ECBase::ECDynArray<unsigned int>& a_aIds, const ECBase::ECDynArray<CCObject*>& a_aObjects);
+    static void GetObjectIDs(ECBase::ECDynArray<unsigned int>& a_aIds, const SmartData::Attribute<ECBase::ECDynArray<CCCreature*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>& a_attrCreatures);
     bool AddNonPartyMember(unsigned int a_nId);
+    bool AddToSelection(unsigned int a_nId, bool a_bNotify);
+    bool SelectRelativeCharacter(int a_nDirection);
+    void SelectMember(unsigned int a_nId, bool a_bAddToSelection);
+    void UpdatePartyState();
+    virtual ItemPossessor* AsItemPossessor();
+    static Messages::MessageType* GetStaticType();
+    void SelectAllMembers();
+    void SetApprovalTracked(unsigned int a_nId, bool a_bTracked);
+    void SetCreatures(SmartData::Attribute<ECBase::ECDynArray<CCCreature*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>& a_attrCreatures, const ECBase::ECDynArray<unsigned int>& a_aIds, bool a_bResetSelection);
+    void UpdateSelectedCreatures();
+    void GetMemberRooms(ECBase::ECDynArray<int>& a_aRooms, bool a_bUpdate);
+    void ClearPartyPicker();
+    void GetSelectedWithoutFlags(int a_nFlags, ECBase::ECDynArray<CCCreature*>& a_aCreatures) const;
+    void SetLeader(unsigned int a_nId);
+    void UpdateLeader();
+    bool SelectCharacter(unsigned int a_nId, bool a_bExclusive, bool a_bFocus);
+    void SelectFirstAvailableMember();
 
 public:
     UIntAttribute m_attrPartyPickerGUIStatus;

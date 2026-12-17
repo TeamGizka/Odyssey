@@ -43,6 +43,13 @@ public:
     SmartData::Attribute<AbilityQuickbar*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAbilityQuickbar;
 };
 
+class CreatureAppearance
+{
+public:
+    unsigned char m_aAppearanceData[80];
+    unsigned char m_nBodyType;
+};
+
 class CreatureController
 {
 public:
@@ -64,7 +71,6 @@ public:
     void RefreshAbilities();
     CreatureController* GetController() const;
     void UpdateTactics();
-    int GetEffectMask() const;
     void RefreshQuickbar();
     void ShowWeapons();
     void HideWeapons();
@@ -74,14 +80,22 @@ public:
     void OnRemovedFromParty();
     void OnAddedToParty();
     bool IsDisabled() const;
+    bool CanReachObject(unsigned int a_nTarget, int a_nFlags, bool a_bCheckRoom, CCArea* a_pArea, CCRoom* a_pRoom, const Vector3& a_vPosition, bool& a_bReachable);
     virtual void OnLeftParty();
+    virtual void OnJoinedParty();
+    virtual bool IsFollowing() const;
+    virtual bool IsControlLocked() const;
 
     unsigned char m_aCreatureHeader[228];
     SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAttributes;
-    unsigned char m_aCreatureState[640];
+    unsigned char m_aCreatureState[632];
+    CreatureAppearance* m_pAppearance;
+    unsigned char m_aAppearanceState[4];
     SmartData::Attribute<CCCreatureStats*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrStats;
     bool          m_bIsHero;
-    unsigned char m_aCombatState[923];
+    unsigned char m_aCombatState[36];
+    bool          m_bSelectable;
+    unsigned char m_aCommandState[886];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrUserSelected;
     unsigned char m_aSelectionState[112];
     SmartData::Attribute<CreatureQuickbarSet*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrQuickbars;

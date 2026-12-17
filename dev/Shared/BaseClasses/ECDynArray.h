@@ -43,6 +43,7 @@ public:
         this->push_back(a_Element);
     }
 
+    unsigned int GetCount() const;
     int Find(const T& a_Element) const;
     bool Contains(const T& a_Element) const;
     void Remove(const T& a_Element);
@@ -71,6 +72,12 @@ ECDynArray<T>::ECDynArray(const ECDynArray<T>& a_aArray)
 template <class T>
 ECDynArray<T>::~ECDynArray()
 {
+}
+
+template <class T>
+unsigned int ECDynArray<T>::GetCount() const
+{
+    return (unsigned int)this->size();
 }
 
 template <class T>

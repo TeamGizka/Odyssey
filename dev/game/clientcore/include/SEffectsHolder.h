@@ -20,6 +20,8 @@ public:
     virtual void* GetEffectsList() = 0;
     virtual CCEffect* GetEffectOwner() const;
 
+    int GetEffectFlags() const;
+
 private:
     unsigned int m_nEffectCount;
 };
