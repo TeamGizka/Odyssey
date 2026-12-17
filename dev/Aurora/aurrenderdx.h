@@ -2,6 +2,7 @@
 #define AURRENDERDX_H
 
 #include <d3d9.h>
+#include <d3dx9.h>
 #include "Lti/Dx9_State.h"
 #include "../Math3D/math3d.h"
 #include "aurlist.h"
@@ -59,17 +60,27 @@ enum AuroraFogModes
 
 enum AuroraTexParamTargets
 {
-    TEXPARAM_TARGET_2D = 0
+    TEXPARAM_TARGET_2D = 0,
+    TEXPARAM_TARGET_CUBE_MAP = 1
 };
 
 enum AuroraTexParamModes
+{
+    TEXPARAM_WRAP_S = 0,
+    TEXPARAM_WRAP_T = 1,
+    TEXPARAM_MIN_FILTER = 2,
+    TEXPARAM_MAG_FILTER = 3,
+    TEXPARAM_WRAP_R = 4
+};
+
+enum AuroraTexParamValues
 {
     TEXPARAM_NONE = 0,
     TEXPARAM_CLAMP = 1,
     TEXPARAM_CLAMP_TO_EDGE = 2,
     TEXPARAM_REPEAT = 3,
-    TEXPARAM_WRAP = 4,
-    TEXPARAM_MIRROR = 5,
+    TEXPARAM_NEAREST = 4,
+    TEXPARAM_LINEAR = 5,
     TEXPARAM_LINEAR_MIPMAP_LINEAR = 6,
     TEXPARAM_LINEAR_MIPMAP_NEAREST = 7,
     TEXPARAM_LINEAR_MIPMAP_NONE = 8
@@ -133,8 +144,37 @@ struct RenderVertexVTC
 class CAurTexture;
 class ImmRender;
 
+struct TextureInfo
+{
+    TextureInfo()
+    {
+        m_nReserved0 = 0;
+        m_nReserved4 = 0;
+        m_nTarget = 0;
+        m_nReservedC = 0;
+        m_nWrapS = Aurora::TEXPARAM_REPEAT;
+        m_nWrapT = Aurora::TEXPARAM_REPEAT;
+        m_nWrapR = Aurora::TEXPARAM_REPEAT;
+        m_nMipFilter = Aurora::TEXPARAM_LINEAR;
+        m_nMinFilter = Aurora::TEXPARAM_LINEAR;
+        m_nMagFilter = Aurora::TEXPARAM_LINEAR;
+    }
+
+    int m_nReserved0;
+    int m_nReserved4;
+    int m_nTarget;
+    int m_nReservedC;
+    int m_nWrapS;
+    int m_nWrapT;
+    int m_nWrapR;
+    int m_nMipFilter;
+    int m_nMinFilter;
+    int m_nMagFilter;
+};
+
 extern int doframebuffer;
 extern bool bInD3dScene;
+extern bool g_bDxScreenshot;
 extern D3DRENDERSTATETYPE enableTranslationTable[];
 extern D3DSAMPLERSTATETYPE texParamTranslationTable[];
 
@@ -271,6 +311,24 @@ public:
     static bool m_bScanNoiseEnabled;
     static bool m_bDepthOfFieldEnabled;
     static unsigned long cm_dwCurrentTransformState;
+    static D3DVIEWPORT9 cm_D3DViewPort;
+    static int cm_nLastUsedVertexBuffer;
+    static ID3DXMatrixStack* cm_pProjectionStack;
+    static ID3DXMatrixStack* cm_pViewStack;
+    static ID3DXMatrixStack* cm_pWorldStack;
+    static ID3DXMatrixStack* cm_pTextureStack;
+    static void SetTransform(Aurora::AuroraTransStates nState);
+    static void SwapBuffers(HDC hDC);
+    static List<IDirect3DBaseTexture9*> cm_listTextureList;
+    static List<TextureInfo*> cm_listTextureInfo;
+    static IDirect3DBaseTexture9* cm_pCurrentProcessingTexture;
+    static TextureInfo* cm_pCurrentTextureInfo;
+    static unsigned int cm_nCurrentProcessingTextureIndex;
+    static unsigned int cm_nD3DCurrentTID[8];
+    static void BindTexture(Aurora::AuroraEnableEnums nTarget, unsigned int nTexture);
+    static void InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTexture, bool bClamp,
+                                      Aurora::AuroraTexParamTargets nTarget);
+    static List<D3DVIEWPORT9> cm_listViewPortStack;
 };
 
 // A capability with no Direct3D render state maps to D3DRS_FORCE_DWORD.

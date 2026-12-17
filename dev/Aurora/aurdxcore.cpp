@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <d3d9.h>
 #include <d3dx9.h>
 #include "aurrenderdx.h"
@@ -6,6 +7,7 @@
 #include "Lti/RenderSystem.h"
 #include "Lti/Dx9_State.h"
 #include "Lti/ImmRender.h"
+#include "Lti/SettingsSerializer.h"
 
 IDirect3DDevice9* D3DRender::cm_lpd3dDevice = 0;
 CAurTexture* D3DRender::m_pShockDistortionTexture = 0;
@@ -21,6 +23,20 @@ IDirect3DVertexBuffer9* D3DRender::lpVbSkin = 0;
 D3DMULTISAMPLE_TYPE D3DRender::cm_nMultiSampleType = D3DMULTISAMPLE_NONE;
 List<AuroraShaderObject*> D3DRender::cm_listShaderObjects;
 bool D3DRender::cm_bPixelFlareThreshholdDirty = false;
+D3DVIEWPORT9 D3DRender::cm_D3DViewPort;
+int D3DRender::cm_nLastUsedVertexBuffer = -1;
+ID3DXMatrixStack* D3DRender::cm_pProjectionStack = 0;
+ID3DXMatrixStack* D3DRender::cm_pViewStack = 0;
+ID3DXMatrixStack* D3DRender::cm_pWorldStack = 0;
+ID3DXMatrixStack* D3DRender::cm_pTextureStack = 0;
+bool g_bDxScreenshot = false;
+List<IDirect3DBaseTexture9*> D3DRender::cm_listTextureList;
+List<TextureInfo*> D3DRender::cm_listTextureInfo;
+IDirect3DBaseTexture9* D3DRender::cm_pCurrentProcessingTexture = 0;
+TextureInfo* D3DRender::cm_pCurrentTextureInfo = 0;
+unsigned int D3DRender::cm_nCurrentProcessingTextureIndex = 0;
+unsigned int D3DRender::cm_nD3DCurrentTID[8];
+List<D3DVIEWPORT9> D3DRender::cm_listViewPortStack;
 IDirect3DTexture9* D3DRender::cm_PFRedTextureF = 0;
 IDirect3DTexture9* D3DRender::cm_PFGreenTextureF = 0;
 IDirect3DTexture9* D3DRender::cm_PFBlueTextureF = 0;
@@ -114,6 +130,58 @@ void D3DRender::GetStencilBits(int* pnBits)
     pSurface->Release();
 }
 
+// PC 0x005C9AC0
+void D3DRender::SetTransform(Aurora::AuroraTransStates nState)
+{
+    unsigned long dwPreviousState = cm_dwCurrentTransformState;
+    cm_dwCurrentTransformState = nState;
+    switch (nState)
+    {
+    case Aurora::TRANSFORM_PERSPECTIVE:
+        cm_lpd3dDevice->SetTransform(D3DTS_PROJECTION, cm_pProjectionStack->GetTop());
+        break;
+    case Aurora::TRANSFORM_PROJECTION:
+        cm_lpd3dDevice->SetTransform(D3DTS_VIEW, cm_pViewStack->GetTop());
+        break;
+    case Aurora::TRANSFORM_MODELVIEW:
+        cm_lpd3dDevice->SetTransform(D3DTS_WORLD, cm_pWorldStack->GetTop());
+        break;
+    case Aurora::TRANSFORM_TEXTURE:
+    {
+        IDirect3DBaseTexture9* pTexture0 = 0;
+        IDirect3DBaseTexture9* pTexture1 = 0;
+        IDirect3DBaseTexture9* pTexture2 = 0;
+        IDirect3DBaseTexture9* pTexture3 = 0;
+        cm_lpd3dDevice->GetTexture(0, &pTexture0);
+        cm_lpd3dDevice->GetTexture(1, &pTexture1);
+        cm_lpd3dDevice->GetTexture(2, &pTexture2);
+        cm_lpd3dDevice->GetTexture(3, &pTexture3);
+        if (pTexture0)
+        {
+            cm_lpd3dDevice->SetTransform(D3DTS_TEXTURE0, cm_pTextureStack->GetTop());
+            pTexture0->Release();
+        }
+        if (pTexture1)
+        {
+            cm_lpd3dDevice->SetTransform(D3DTS_TEXTURE1, cm_pTextureStack->GetTop());
+            pTexture1->Release();
+        }
+        if (pTexture2)
+        {
+            cm_lpd3dDevice->SetTransform(D3DTS_TEXTURE2, cm_pTextureStack->GetTop());
+            pTexture2->Release();
+        }
+        if (pTexture3)
+        {
+            cm_lpd3dDevice->SetTransform(D3DTS_TEXTURE3, cm_pTextureStack->GetTop());
+            pTexture3->Release();
+        }
+        break;
+    }
+    }
+    cm_dwCurrentTransformState = dwPreviousState;
+}
+
 // PC 0x005C9CA0
 void D3DRender::SetFogMode(Aurora::AuroraFogModes nMode)
 {
@@ -147,10 +215,10 @@ void D3DRender::SetTextureParameteri(Aurora::AuroraTexParamTargets nTarget,
         nState = D3DTADDRESS_CLAMP;
         break;
     case Aurora::TEXPARAM_REPEAT:
-    case Aurora::TEXPARAM_WRAP:
+    case Aurora::TEXPARAM_NEAREST:
         nState = D3DTADDRESS_WRAP;
         break;
-    case Aurora::TEXPARAM_MIRROR:
+    case Aurora::TEXPARAM_LINEAR:
         nState = D3DTADDRESS_MIRROR;
         break;
     case Aurora::TEXPARAM_LINEAR_MIPMAP_LINEAR:
@@ -353,6 +421,105 @@ void D3DRender::AllocateClassTextures(bool bLowRes)
     cm_lpd3dDevice->CreateTexture(320, 240, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT,
                                   &cm_PFRenderTarget, NULL);
 }
+
+// PC 0x005CAAA0
+void D3DRender::InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTexture, bool bClamp,
+                                      Aurora::AuroraTexParamTargets nTarget)
+{
+    int nClamp = pTexture->GetClamp();
+    int nFilter = pTexture->GetFilter();
+    unsigned char bMipMap = pTexture->GetMipMap();
+    if (bClamp)
+        pInfo->m_nWrapS = Aurora::TEXPARAM_CLAMP_TO_EDGE;
+    else
+        pInfo->m_nWrapS = (nClamp & 1) ? Aurora::TEXPARAM_CLAMP_TO_EDGE : Aurora::TEXPARAM_REPEAT;
+    pInfo->m_nWrapT = pInfo->m_nWrapS;
+    if (nFilter == 1)
+    {
+        pInfo->m_nMipFilter = Aurora::TEXPARAM_LINEAR;
+        pInfo->m_nMinFilter = Aurora::TEXPARAM_LINEAR;
+        pInfo->m_nMagFilter = bMipMap ? Aurora::TEXPARAM_LINEAR_MIPMAP_LINEAR : Aurora::TEXPARAM_LINEAR;
+    }
+    else if (nFilter == 0)
+    {
+        pInfo->m_nMipFilter = Aurora::TEXPARAM_NEAREST;
+        pInfo->m_nMinFilter = Aurora::TEXPARAM_NEAREST;
+        pInfo->m_nMagFilter = bMipMap ? Aurora::TEXPARAM_LINEAR_MIPMAP_NEAREST : Aurora::TEXPARAM_NEAREST;
+    }
+    else
+    {
+        pInfo->m_nMipFilter = Aurora::TEXPARAM_LINEAR_MIPMAP_NONE;
+        pInfo->m_nMinFilter = Aurora::TEXPARAM_LINEAR;
+        pInfo->m_nMagFilter = bMipMap ? Aurora::TEXPARAM_LINEAR_MIPMAP_LINEAR : Aurora::TEXPARAM_LINEAR;
+    }
+    SetTextureParameteri(nTarget, Aurora::TEXPARAM_WRAP_S, pInfo->m_nWrapS);
+    SetTextureParameteri(nTarget, Aurora::TEXPARAM_WRAP_T, pInfo->m_nWrapT);
+    SetTextureParameteri(nTarget, Aurora::TEXPARAM_MIN_FILTER, pInfo->m_nMinFilter);
+    SetTextureParameteri(nTarget, Aurora::TEXPARAM_MAG_FILTER, pInfo->m_nMagFilter);
+}
+
+// PC 0x005CE9F0
+void D3DRender::BindTexture(Aurora::AuroraEnableEnums nTarget, unsigned int nTexture)
+{
+    if (nTexture == 0)
+    {
+        cm_lpd3dDevice->SetTexture(cm_uiCurrentStage, 0);
+        cm_nD3DCurrentTID[cm_uiCurrentStage] = 0;
+        return;
+    }
+    cm_nCurrentProcessingTextureIndex = nTexture;
+    IDirect3DBaseTexture9* pTexture = cm_listTextureList[nTexture];
+    TextureInfo* pInfo = cm_listTextureInfo[nTexture];
+    cm_pCurrentProcessingTexture = pTexture;
+    if (pTexture == 0)
+        return;
+
+    Aurora::AuroraTexParamTargets nParamTarget = pInfo->m_nTarget ? Aurora::TEXPARAM_TARGET_CUBE_MAP : Aurora::TEXPARAM_TARGET_2D;
+    SetTextureParameteri(nParamTarget, Aurora::TEXPARAM_WRAP_S, pInfo->m_nWrapS);
+    SetTextureParameteri(nParamTarget, Aurora::TEXPARAM_WRAP_T, pInfo->m_nWrapT);
+    SetTextureParameteri(nParamTarget, Aurora::TEXPARAM_WRAP_R, pInfo->m_nWrapR);
+    SetTextureParameteri(nParamTarget, Aurora::TEXPARAM_MAG_FILTER, pInfo->m_nMagFilter);
+    SetTextureParameteri(nParamTarget, Aurora::TEXPARAM_MIN_FILTER, pInfo->m_nMinFilter);
+    if (pInfo->m_nMipFilter == Aurora::TEXPARAM_NEAREST)
+        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_MIPFILTER, D3DTEXF_POINT);
+    else if (pInfo->m_nMipFilter == Aurora::TEXPARAM_LINEAR)
+        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
+    else
+        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
+    cm_lpd3dDevice->SetTexture(cm_uiCurrentStage, pTexture);
+    cm_nD3DCurrentTID[cm_uiCurrentStage] = nTexture;
+    if (pInfo->m_nTarget)
+    {
+        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+        Dx9State::SetSamplerState(cm_uiCurrentStage, D3DSAMP_ADDRESSW, D3DTADDRESS_CLAMP);
+    }
+}
+
+// PC 0x005CEB90
+void D3DRender::SetViewPort(int nX, int nY, int nWidth, int nHeight)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    if (cm_lpd3dDevice)
+    {
+        D3DVIEWPORT9 viewport;
+        memset(&viewport, 0, sizeof(viewport));
+        viewport.X = nX;
+        viewport.Y = nY;
+        viewport.Width = nWidth;
+        viewport.Height = nHeight;
+        viewport.MinZ = 0.0f;
+        viewport.MaxZ = 1.0f;
+        cm_D3DViewPort = viewport;
+        cm_lpd3dDevice->SetViewport(&viewport);
+        Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
+        Dx9State::SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+        Dx9State::SetRenderState(D3DRS_DIFFUSEMATERIALSOURCE, D3DMCS_MATERIAL);
+        Dx9State::SetRenderState(D3DRS_AMBIENTMATERIALSOURCE, D3DMCS_MATERIAL);
+        cm_listViewPortStack.SetSize(0);
+        cm_listViewPortStack.Add(viewport);
+    }
+}
 //
 //
 //
@@ -14498,214 +14665,47 @@ void D3DRender::AllocateClassTextures(bool bLowRes)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+// PC 0x005C9F80
+void D3DRender::SwapBuffers(HDC hDC)
+{
+    HANDLE hFile = INVALID_HANDLE_VALUE;
+    cm_nLastUsedVertexBuffer = -1;
+    Dx9State::SetStreamSource(0, 0, 0, 0);
+    if (g_bDxScreenshot)
+    {
+        IDirect3DSurface9* pBackBuffer;
+        HRESULT hResult = cm_lpd3dDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
+        if (pBackBuffer)
+        {
+            int nScreenShot = 1;
+            const char* sExtension = SettingsSerializer::GetSetting("Game", "ScreenShotJpg", 1, false, true) ? ".jpg" : ".bmp";
+            bool bJpg = sExtension == ".jpg";
+            char szFileName[32];
+            do
+            {
+                if (hFile != INVALID_HANDLE_VALUE)
+                    CloseHandle(hFile);
+                sprintf(szFileName, "Screen%04i%s", nScreenShot, sExtension);
+                hFile = CreateFile(szFileName, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0,
+                                   OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+                nScreenShot++;
+            } while (hFile != INVALID_HANDLE_VALUE);
+            if (FAILED(D3DXSaveSurfaceToFile(szFileName, bJpg ? D3DXIFF_JPG : D3DXIFF_BMP, pBackBuffer, 0, 0)))
+                RenderSystem::Log("ScreenShot: D3DXSaveSurfaceToFile() fails saving to file %s\n", szFileName);
+            else
+                RenderSystem::Log("ScreenShot: Saved to file %s\n", szFileName);
+            pBackBuffer->Release();
+        }
+        else
+        {
+            RenderSystem::Log("ScreenShot: GetBackBuffer() call failed!\n    ");
+            RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        }
+        g_bDxScreenshot = false;
+    }
+    cm_lpd3dDevice->Present(0, 0, 0, 0);
+}
 //
 //
 //
