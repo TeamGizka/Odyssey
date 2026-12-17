@@ -1,0 +1,415 @@
+#include "exobase.h"
+#include "worldtimer.h"
+
+const unsigned long CWorldTimer::MIN_YEAR = 0;
+const unsigned long CWorldTimer::DEFAULT_YEAR = 0;
+const unsigned long CWorldTimer::MAX_YEAR = 1400;
+const unsigned long CWorldTimer::MIN_MONTH = 0;
+const unsigned long CWorldTimer::DEFAULT_MONTH = 0;
+const unsigned long CWorldTimer::MAX_MONTH = 11;
+const unsigned long CWorldTimer::MIN_DAY = 0;
+const unsigned long CWorldTimer::DEFAULT_DAY = 0;
+const unsigned long CWorldTimer::MAX_DAY = 28;
+const unsigned long CWorldTimer::MIN_HOUR = 0;
+const unsigned long CWorldTimer::DEFAULT_HOUR = 0;
+const unsigned long CWorldTimer::MAX_HOUR = 10000;
+const unsigned long CWorldTimer::MIN_MINUTE = 0;
+const unsigned long CWorldTimer::DEFAULT_MINUTE = 0;
+const unsigned long CWorldTimer::MAX_MINUTE = 59;
+const unsigned long CWorldTimer::MIN_SECOND = 0;
+const unsigned long CWorldTimer::DEFAULT_SECOND = 0;
+const unsigned long CWorldTimer::MAX_SECOND = 59;
+const unsigned long CWorldTimer::MONTHS_IN_YEAR = 12;
+const unsigned long CWorldTimer::DAYS_IN_MONTH = 28;
+const unsigned long CWorldTimer::DAYS_IN_YEAR = 336;
+const unsigned long CWorldTimer::SECONDS_IN_MINUTE = 60;
+const unsigned long CWorldTimer::MILLISECONDS_PER_SECOND = 1000;
+const unsigned long CWorldTimer::MILLISECONDS_IN_MINUTE = 60000;
+const unsigned long CWorldTimer::MICROSECONDS_IN_MILLISECOND = 1000;
+
+// PC 0x004A5680
+void CWorldTimer::SetSnapshotTime(float fScale)
+{
+    unsigned __int64 nSnapshotTime = m_nSnapshotTime;
+    m_nPreviousSnapshotTime = nSnapshotTime;
+    if (m_bFixedSnapshotRate == 0)
+    {
+        unsigned __int64 nTimer = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+        if (fScale == 1.0f)
+        {
+            m_nSnapshotTime += nTimer - m_nLastTimer;
+            m_nLastTimer = nTimer;
+        }
+        else
+        {
+            m_nSnapshotTime += (nTimer - m_nLastTimer) * (unsigned __int64)(fScale * 1000000.0f) / 1000000;
+            m_nLastTimer = nTimer;
+        }
+    }
+    else
+    {
+        m_nSnapshotTime = nSnapshotTime + 1000000 / m_nFixedSnapshotRate;
+    }
+}
+
+// PC 0x004A5750
+unsigned __int64 CWorldTimer::GetSnapshotTime()
+{
+    return m_nSnapshotTime;
+}
+
+// PC 0x004A5760
+unsigned __int64 CWorldTimer::GetSnapshotTimeDifference()
+{
+    return m_nSnapshotTime - m_nPreviousSnapshotTime;
+}
+
+// PC 0x004A5770
+unsigned long CWorldTimer::ConvertToCalendarDay(unsigned long nYear, unsigned long nMonth, unsigned long nDay)
+{
+    unsigned long nCalendarDay;
+    if (nYear <= MAX_YEAR)
+    {
+        nCalendarDay = DAYS_IN_YEAR * nYear;
+    }
+    else
+    {
+        nCalendarDay = DAYS_IN_YEAR * DEFAULT_YEAR;
+    }
+    if (nMonth >= MIN_MONTH && nMonth <= MAX_MONTH)
+    {
+        nCalendarDay += DAYS_IN_MONTH * nMonth;
+    }
+    if (nDay >= MIN_DAY && nDay <= MAX_DAY)
+    {
+        nCalendarDay += nDay;
+    }
+    return nCalendarDay;
+}
+
+// PC 0x004A57C0
+unsigned long CWorldTimer::ConvertToTimeOfDay(unsigned long nHour, unsigned long nMinute, unsigned long nSecond,
+                                              unsigned long nMillisecond)
+{
+    unsigned long nTimeOfDay;
+    if (nHour <= MAX_HOUR)
+    {
+        nTimeOfDay = MILLISECONDS_IN_MINUTE * nHour * m_nMinutesPerHour;
+    }
+    else
+    {
+        nTimeOfDay = MILLISECONDS_IN_MINUTE * DEFAULT_HOUR * m_nMinutesPerHour;
+    }
+    if (nMinute <= MAX_MINUTE)
+    {
+        nTimeOfDay += MILLISECONDS_IN_MINUTE * nMinute;
+    }
+    if (nSecond <= MAX_SECOND)
+    {
+        nTimeOfDay += MILLISECONDS_PER_SECOND * nSecond;
+    }
+    return nTimeOfDay + nMillisecond;
+}
+
+// PC 0x004A5820
+void CWorldTimer::SetWorldTime(unsigned long nCalendarDay, unsigned long nTimeOfDay, int bUpdateSnapshot)
+{
+    if (bUpdateSnapshot == 1)
+    {
+        SetSnapshotTime(1.0f);
+    }
+    unsigned __int64 nMilliseconds = m_nSnapshotTime / MICROSECONDS_IN_MILLISECOND;
+    m_nCalendarDayOffset = nCalendarDay - nMilliseconds / m_nMillisecondsPerDay;
+    m_nTimeOfDayOffset = nTimeOfDay - nMilliseconds % m_nMillisecondsPerDay;
+}
+
+// PC 0x004A5880
+void CWorldTimer::GetWorldTimeFromSnapshotTime(unsigned __int64 nSnapshotTime, unsigned long* pCalendarDay,
+                                               unsigned long* pTimeOfDay)
+{
+    unsigned __int64 nMilliseconds = nSnapshotTime / MICROSECONDS_IN_MILLISECOND;
+    unsigned __int64 nMsPerDay = m_nMillisecondsPerDay;
+    *pCalendarDay = nMilliseconds / nMsPerDay + m_nCalendarDayOffset;
+    *pTimeOfDay = nMilliseconds % nMsPerDay + m_nTimeOfDayOffset;
+    if (*pTimeOfDay > 0xFFFFFFFF - m_nMillisecondsPerDay)
+    {
+        --*pCalendarDay;
+        *pTimeOfDay += m_nMillisecondsPerDay;
+    }
+    if (*pTimeOfDay >= m_nMillisecondsPerDay)
+    {
+        ++*pCalendarDay;
+        *pTimeOfDay -= m_nMillisecondsPerDay;
+    }
+}
+
+// PC 0x004A58F0
+int CWorldTimer::AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay)
+{
+    if (nTimeOfDay1 >= m_nMillisecondsPerDay || nTimeOfDay2 >= m_nMillisecondsPerDay)
+    {
+        return -2;
+    }
+    *pCalendarDay = nCalendarDay2 + nCalendarDay1;
+    *pTimeOfDay = nTimeOfDay1 + nTimeOfDay2;
+    if (nTimeOfDay1 + nTimeOfDay2 >= m_nMillisecondsPerDay)
+    {
+        ++*pCalendarDay;
+        *pTimeOfDay -= m_nMillisecondsPerDay;
+    }
+    return 0;
+}
+
+// PC 0x004A5940
+int CWorldTimer::CompareWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2)
+{
+    if (nTimeOfDay1 >= m_nMillisecondsPerDay || nTimeOfDay2 >= m_nMillisecondsPerDay)
+    {
+        return -2;
+    }
+    if (nCalendarDay1 == nCalendarDay2)
+    {
+        if (nTimeOfDay1 > nTimeOfDay2)
+        {
+            return 1;
+        }
+        if (nTimeOfDay1 < nTimeOfDay2)
+        {
+            return -1;
+        }
+        return 0;
+    }
+    if (nCalendarDay1 > nCalendarDay2)
+    {
+        return 1;
+    }
+    return -1;
+}
+
+// PC 0x004A5990
+void CWorldTimer::UnpauseWorldTimer()
+{
+    if (m_bPaused == 1)
+    {
+        unsigned __int64 nMilliseconds = m_nSnapshotTime / MICROSECONDS_IN_MILLISECOND;
+        m_nCalendarDayOffset = m_nPausedCalendarDay - nMilliseconds / m_nMillisecondsPerDay;
+        m_nTimeOfDayOffset = m_nPausedTimeOfDay - nMilliseconds % m_nMillisecondsPerDay;
+        m_nLastTimer = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+        m_bPaused = 0;
+    }
+}
+
+// PC 0x004A5A00
+unsigned long CWorldTimer::GetCalendarDayFromSeconds(float fSeconds)
+{
+    float fSecondsPerDay = (float)m_nSecondsPerDay;
+    if (fSeconds < fSecondsPerDay)
+    {
+        return 0;
+    }
+    unsigned long nCalendarDay = 0;
+    float fTime = fSeconds;
+    float fDay = fSecondsPerDay;
+    while (fTime >= fDay)
+    {
+        fTime -= fSecondsPerDay;
+        ++nCalendarDay;
+    }
+    return nCalendarDay;
+}
+
+// PC 0x004A5A70
+unsigned long CWorldTimer::GetTimeOfDayFromSeconds(float fSeconds)
+{
+    if (fSeconds < 0.0f)
+    {
+        return 0;
+    }
+    float fSecondsPerDay = (float)m_nSecondsPerDay;
+    if (fSeconds < fSecondsPerDay)
+    {
+        return (int)(fSeconds * 1000.0f);
+    }
+    float fTime = fSeconds;
+    float fDay = fSecondsPerDay;
+    while (fTime >= fDay)
+    {
+        fTime -= fSecondsPerDay;
+    }
+    return (int)(fTime * 1000.0f);
+}
+
+// PC 0x004A5B40
+void CWorldTimer::GetWorldTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay)
+{
+    unsigned __int64 nSnapshotTime = m_nSnapshotTime;
+    if (m_bPaused == 1)
+    {
+        *pCalendarDay = m_nPausedCalendarDay;
+        *pTimeOfDay = m_nPausedTimeOfDay;
+    }
+    else
+    {
+        GetWorldTimeFromSnapshotTime(nSnapshotTime, pCalendarDay, pTimeOfDay);
+    }
+}
+
+// PC 0x004A5B80
+int CWorldTimer::SubtractWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay)
+{
+    if (CompareWorldTimes(nCalendarDay1, nTimeOfDay1, nCalendarDay2, nTimeOfDay2) == -1)
+    {
+        *pCalendarDay = 0;
+        *pTimeOfDay = 0;
+        return -2;
+    }
+    *pCalendarDay = nCalendarDay1 - nCalendarDay2;
+    *pTimeOfDay = nTimeOfDay1 - nTimeOfDay2;
+    if (nTimeOfDay1 - nTimeOfDay2 >= m_nMillisecondsPerDay)
+    {
+        --*pCalendarDay;
+        *pTimeOfDay += m_nMillisecondsPerDay;
+    }
+    return 0;
+}
+
+// PC 0x004A5BF0
+void CWorldTimer::PauseWorldTimer()
+{
+    if (m_bPaused == 0)
+    {
+        unsigned long nCalendarDay;
+        unsigned long nTimeOfDay;
+        GetWorldTime(&nCalendarDay, &nTimeOfDay);
+        m_nPausedCalendarDay = nCalendarDay;
+        m_nPausedTimeOfDay = nTimeOfDay;
+        m_bPaused = 1;
+    }
+}
+
+// PC 0x004A5C30
+unsigned long CWorldTimer::GetWorldTimeHour()
+{
+    unsigned long nCalendarDay;
+    unsigned long nTimeOfDay;
+    GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    return nTimeOfDay / MILLISECONDS_PER_SECOND / SECONDS_IN_MINUTE / m_nMinutesPerHour;
+}
+
+// PC 0x004A5C90
+unsigned long CWorldTimer::GetWorldTimeMinute()
+{
+    unsigned long nCalendarDay;
+    unsigned long nTimeOfDay;
+    GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    return nTimeOfDay / MILLISECONDS_PER_SECOND / SECONDS_IN_MINUTE % m_nMinutesPerHour;
+}
+
+// PC 0x004A5CF0
+unsigned long CWorldTimer::GetWorldTimeSecond()
+{
+    unsigned long nCalendarDay;
+    unsigned long nTimeOfDay;
+    GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    return nTimeOfDay / MILLISECONDS_PER_SECOND % SECONDS_IN_MINUTE;
+}
+
+// PC 0x004A5D40
+unsigned long CWorldTimer::GetWorldTimeMillisecond()
+{
+    unsigned long nCalendarDay;
+    unsigned long nTimeOfDay;
+    GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    return nTimeOfDay % MILLISECONDS_PER_SECOND;
+}
+
+// PC 0x004A5D90
+void CWorldTimer::AdvanceToTime(int nHour, int nMinute, int nSecond, int nMillisecond)
+{
+    if (nHour < 0 || nMinute < 0 || nSecond < 0 || nMillisecond < 0)
+    {
+        return;
+    }
+    nSecond += (unsigned long)nMillisecond / MILLISECONDS_PER_SECOND;
+    nMillisecond %= 1000;
+    nMinute += (unsigned long)nSecond / SECONDS_IN_MINUTE;
+    nSecond %= 60;
+    nHour += (unsigned long)nMinute / 60;
+    nMinute %= 60;
+    unsigned long nDays = (unsigned long)nHour / (MAX_HOUR + 1);
+    nHour %= (int)(MAX_HOUR + 1);
+    unsigned long nCalendarDay;
+    unsigned long nTimeOfDay;
+    GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    unsigned long nDay = nCalendarDay % DAYS_IN_MONTH;
+    unsigned long nMonth = nCalendarDay / DAYS_IN_MONTH % MONTHS_IN_YEAR;
+    unsigned long nYear = nCalendarDay / DAYS_IN_MONTH / MONTHS_IN_YEAR;
+    if (nDays == 0)
+    {
+        if (CompareWorldTimes(nCalendarDay, nTimeOfDay, nCalendarDay,
+                              ConvertToTimeOfDay(nHour, nMinute, nSecond, nMillisecond)) == 1)
+        {
+            nDays = 1;
+        }
+    }
+    if (nDays > 0)
+    {
+        nDay += nDays;
+        nMonth += nDay / (MAX_DAY + 1);
+        nDay %= MAX_DAY + 1;
+        nYear += nMonth / (MAX_MONTH + 1);
+        nMonth %= MAX_MONTH + 1;
+        if (nYear > MAX_YEAR)
+        {
+            return;
+        }
+    }
+    SetWorldTime(ConvertToCalendarDay(nYear, nMonth, nDay),
+                 ConvertToTimeOfDay(nHour, nMinute, nSecond, nMillisecond), 0);
+}
+
+// PC 0x004A5F40
+BOOL CWorldTimer::IsDay()
+{
+    unsigned long nHour = GetWorldTimeHour();
+    return nHour >= 7 && nHour < 17;
+}
+
+// PC 0x004A5F60
+BOOL CWorldTimer::IsDawn()
+{
+    unsigned long nHour = GetWorldTimeHour();
+    return nHour >= 6 && nHour < 7;
+}
+
+// PC 0x004A5F80
+BOOL CWorldTimer::IsDusk()
+{
+    unsigned long nHour = GetWorldTimeHour();
+    return nHour >= 17 && nHour < 18;
+}
+
+// PC 0x004A5FA0
+BOOL CWorldTimer::IsNight()
+{
+    unsigned long nHour = GetWorldTimeHour();
+    return nHour >= 18 && nHour < 6;
+}
+
+// PC 0x004A5FC0
+CWorldTimer::CWorldTimer()
+{
+    m_nSnapshotTime = 0;
+    m_nPreviousSnapshotTime = 0;
+    m_bFixedSnapshotRate = 0;
+    m_nFixedSnapshotRate = 0;
+    m_nMinutesPerHour = 60;
+    m_nSecondsPerDay = (MAX_HOUR * SECONDS_IN_MINUTE) * m_nMinutesPerHour;
+    m_nMillisecondsPerDay = m_nSecondsPerDay * MILLISECONDS_PER_SECOND;
+    m_nSnapshotTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    m_nLastTimer = m_nSnapshotTime;
+    m_nPreviousSnapshotTime = m_nSnapshotTime;
+    SetWorldTime(ConvertToCalendarDay(DEFAULT_YEAR, DEFAULT_MONTH, DEFAULT_DAY),
+                 ConvertToTimeOfDay(DEFAULT_HOUR, DEFAULT_MINUTE, DEFAULT_SECOND, 0), 0);
+    m_bPaused = 0;
+}

@@ -6,39 +6,81 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  CWorldTimer
 //
-//  The game clock: the declaration the game objects need.
+//  The game clock (64 bytes): a calendar day and a time of day kept as an
+//  offset from the snapshot time.
 ///////////////////////////////////////////////////////////////////////////////
 
 class CWorldTimer
 {
 public:
-    static const unsigned long MILLISECONDS_PER_SECOND;
-    static const unsigned long MAX_DAY;
-    static const unsigned long MAX_MONTH;
-    static const unsigned long MAX_YEAR;
+    CWorldTimer();
 
-    void GetWorldTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
-    int AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
+    static const unsigned long MIN_YEAR;
+    static const unsigned long DEFAULT_YEAR;
+    static const unsigned long MAX_YEAR;
+    static const unsigned long MIN_MONTH;
+    static const unsigned long DEFAULT_MONTH;
+    static const unsigned long MAX_MONTH;
+    static const unsigned long MIN_DAY;
+    static const unsigned long DEFAULT_DAY;
+    static const unsigned long MAX_DAY;
+    static const unsigned long MIN_HOUR;
+    static const unsigned long DEFAULT_HOUR;
+    static const unsigned long MAX_HOUR;
+    static const unsigned long MIN_MINUTE;
+    static const unsigned long DEFAULT_MINUTE;
+    static const unsigned long MAX_MINUTE;
+    static const unsigned long MIN_SECOND;
+    static const unsigned long DEFAULT_SECOND;
+    static const unsigned long MAX_SECOND;
+    static const unsigned long MONTHS_IN_YEAR;
+    static const unsigned long DAYS_IN_MONTH;
+    static const unsigned long DAYS_IN_YEAR;
+    static const unsigned long SECONDS_IN_MINUTE;
+    static const unsigned long MILLISECONDS_PER_SECOND;
+    static const unsigned long MILLISECONDS_IN_MINUTE;
+    static const unsigned long MICROSECONDS_IN_MILLISECOND;
+
+    void SetSnapshotTime(float fScale);
     unsigned __int64 GetSnapshotTime();
-    int CompareWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2);
-    int SubtractWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
+    unsigned __int64 GetSnapshotTimeDifference();
     unsigned long ConvertToCalendarDay(unsigned long nYear, unsigned long nMonth, unsigned long nDay);
-    void SetWorldTime(unsigned long nCalendarDay, unsigned long nTimeOfDay, int bNotifyClients);
-    void AdvanceToTime(int nHour, int nMinute, int nSecond, int nMillisecond);
+    unsigned long ConvertToTimeOfDay(unsigned long nHour, unsigned long nMinute, unsigned long nSecond,
+                                     unsigned long nMillisecond);
+    void SetWorldTime(unsigned long nCalendarDay, unsigned long nTimeOfDay, int bUpdateSnapshot);
+    void GetWorldTimeFromSnapshotTime(unsigned __int64 nSnapshotTime, unsigned long* pCalendarDay,
+                                      unsigned long* pTimeOfDay);
+    int AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
+    int CompareWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2);
+    void UnpauseWorldTimer();
     unsigned long GetCalendarDayFromSeconds(float fSeconds);
     unsigned long GetTimeOfDayFromSeconds(float fSeconds);
-    unsigned __int64 GetSnapshotTimeDifference();
+    void GetWorldTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
+    int SubtractWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
+    void PauseWorldTimer();
     unsigned long GetWorldTimeHour();
     unsigned long GetWorldTimeMinute();
     unsigned long GetWorldTimeSecond();
     unsigned long GetWorldTimeMillisecond();
+    void AdvanceToTime(int nHour, int nMinute, int nSecond, int nMillisecond);
     BOOL IsDay();
-    BOOL IsNight();
     BOOL IsDawn();
     BOOL IsDusk();
+    BOOL IsNight();
 
-    unsigned char m_pReserved0[52];         // +0, not named yet
-    unsigned char m_nMinutesPerHour;        // +52
+    int m_bFixedSnapshotRate;                   // +0
+    int m_nFixedSnapshotRate;                   // +4
+    unsigned __int64 m_nSnapshotTime;           // +8
+    unsigned __int64 m_nLastTimer;              // +16
+    unsigned __int64 m_nPreviousSnapshotTime;   // +24
+    int m_bPaused;                              // +32
+    unsigned long m_nPausedCalendarDay;         // +36
+    unsigned long m_nPausedTimeOfDay;           // +40
+    unsigned long m_nCalendarDayOffset;         // +44
+    unsigned long m_nTimeOfDayOffset;           // +48
+    unsigned char m_nMinutesPerHour;            // +52
+    unsigned long m_nMillisecondsPerDay;        // +56
+    unsigned long m_nSecondsPerDay;             // +60
 };
 
 extern unsigned long g_nSecondsPerMinute;
