@@ -61,6 +61,7 @@ enum ExoResourceType
     RESTYPE_PWK = 2053,
 
     RESTYPE_SAV = 2057,
+    RESTYPE_WAY = 2058,
     RESTYPE_4PC = 2059,
     RESTYPE_SSF = 2060,
 
