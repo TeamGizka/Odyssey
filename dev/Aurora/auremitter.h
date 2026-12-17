@@ -300,6 +300,7 @@ public:
     unsigned char IsSortedAsRenderable();
     unsigned char IsSortedAsParticle();
     unsigned char IsRandom() { return (unsigned char)m_EmitterFlags.m_bRandom; }
+    unsigned char IsRandomOrder() { return (unsigned char)m_EmitterFlags.m_bRandomOrder; }
     unsigned char IsInheritingVelocity() { return (unsigned char)m_EmitterFlags.m_bInheritingVelocity; }
     unsigned char IsInheritingLocal() { return (unsigned char)m_EmitterFlags.m_bInheritingLocal; }
     unsigned char IsInheritingPart() { return (unsigned char)m_EmitterFlags.m_bInheritingPart; }
@@ -513,11 +514,17 @@ public:
     void DoPreRendering(Scene* pScene, float fTimeStep);
     void DoPostRendering();
     void RenderFunc();
+    void RenderStandard();
+    void RenderLinked();
+    void RenderMotionBlurred();
     void AddDeadParticle(Particle* pParticle);
     void moveParticleInheritPart(Particle* pParticle);
     int GetNextParticleFrame(int nFrame);
     int GetPreviousParticleFrame(int nFrame);
     void chkRandom(Particle* pParticle);
+    void AgeParticles(float fTimeStep);
+    void updateParticleFrame(float fTimeStep);
+    void moveParticleWind(Particle* pParticle, int& nCounter, Vector& vWind, float fTimeStep, bool& bChanged);
     Particle* GetNewParticle(float fTime, float fAge);
     void UpdateParticleOldPositions(float fTimeStep);
     void SetupRenderProperties(bool* pbRestore);

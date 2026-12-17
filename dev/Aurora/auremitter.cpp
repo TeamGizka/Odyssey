@@ -383,6 +383,19 @@ void PartEmitter::moveParticleInheritPart(Particle* pParticle)
     pParticle->m_vOrigin += vOffset;
 }
 
+// PC 0x00630E10
+void PartEmitter::moveParticleWind(Particle* pParticle, int& nCounter, Vector& vWind, float fTimeStep, bool& bChanged)
+{
+    nCounter += 10;
+    if (nCounter / m_lstActive.m_nCount != 0)
+    {
+        vWind = currentscene->GetWindVector(pParticle->m_vPosition, fTimeStep);
+        nCounter -= m_lstActive.m_nCount;
+    }
+    vWind *= fTimeStep;
+    pParticle->m_vPosition += vWind;
+}
+
 // PC 0x00630ED0
 int PartEmitter::GetNextParticleFrame(int nFrame)
 {
@@ -549,6 +562,79 @@ void ChunkyParticle::initialize(PartEmitter* pEmitter, float fTime, float fScale
     }
 }
 
+// PC 0x00633580
+void PartEmitter::updateParticleFrame(float fTimeStep)
+{
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    if (fTimeStep != 0.0f)
+    {
+        int nAdvance;
+        int nFirst;
+        int nLast;
+        roundToInt(nFirst, m_fFrameStart);
+        roundToInt(nLast, m_fFrameEnd);
+        if (nLast != nFirst)
+        {
+            int nRange = abs(nLast - nFirst) + 1;
+            bool bRandom = pNode->IsRandom() != 0;
+            bool bRandomOrder = pNode->IsRandomOrder() != 0;
+            for (int i = 0; i < m_lstActive.m_nCount; i++)
+            {
+                Particle* pParticle = m_lstActive[i];
+                float fElapsed = pParticle->m_fAge - pParticle->m_fFrameAge;
+                if (fElapsed >= fTimeStep)
+                {
+                    roundToInt(nAdvance, (float)floor(fElapsed / fTimeStep));
+                    if (bRandomOrder)
+                    {
+                        if (m_fFrameStart < m_fFrameEnd)
+                        {
+                            pParticle->m_nFrame = nFirst + rand() % nRange;
+                        }
+                        else
+                        {
+                            pParticle->m_nFrame = nFirst - rand() % nRange;
+                        }
+                    }
+                    else if (bRandom)
+                    {
+                        if (m_fFrameStart < m_fFrameEnd)
+                        {
+                            for (pParticle->m_nFrame += nAdvance; pParticle->m_nFrame > nLast;
+                                 pParticle->m_nFrame -= nRange)
+                            {
+                            }
+                        }
+                        else
+                        {
+                            for (pParticle->m_nFrame -= nAdvance; pParticle->m_nFrame < nLast;
+                                 pParticle->m_nFrame += nRange)
+                            {
+                            }
+                        }
+                    }
+                    else if (m_fFrameStart < m_fFrameEnd)
+                    {
+                        nAdvance %= nLast;
+                        pParticle->m_nFrame += nAdvance;
+                    }
+                    else
+                    {
+                        if (nAdvance >= pParticle->m_nFrame - nLast)
+                        {
+                            nAdvance = pParticle->m_nFrame - nLast;
+                        }
+                        pParticle->m_nFrame -= nAdvance;
+                    }
+                    float fAdvance = (float)nAdvance;
+                    pParticle->m_fFrameStartAge = pParticle->m_fAge;
+                    pParticle->m_fFrameAge += fAdvance * fTimeStep;
+                }
+            }
+        }
+    }
+}
+
 // PC 0x00633770
 void LightningEmitter::CalculateRadius()
 {
@@ -678,6 +764,29 @@ void PartEmitter::ClearDeadPool()
     }
 }
 
+// PC 0x006351F0
+void PartEmitter::DoPreRendering(Scene* pScene, float fTimeStep)
+{
+    if (enableemitters)
+    {
+        Gob* pGob = m_pAurObject;
+        if (pScene->IsAnimating())
+        {
+            fTimeStep = fTimeStep < 0.1f ? fTimeStep : 0.1f;
+            float fSpeed;
+            if (pGob != 0)
+            {
+                fSpeed = pGob->GetAnimationSpeed() * pGob->GetBaseAnimationSpeed();
+            }
+            else
+            {
+                fSpeed = pScene->GetEnvironmentSpeed();
+            }
+            AnimateParticles(fTimeStep * fSpeed);
+        }
+    }
+}
+
 // PC 0x00635810
 void PartEmitter::AddDeadParticle(Particle* pParticle)
 {
@@ -726,6 +835,47 @@ void PartEmitter::CleanDeadParticles()
         delete cm_lstToBeDeletedParticles[i];
     cm_lstToBeDeletedParticles.allocate(0);
     cm_lstToBeDeletedParticles.m_nCount = 0;
+}
+
+// PC 0x00636C90
+void ExplosionEmitter::Update(float fTimeStep)
+{
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    Gob* pGob = m_pAurObject;
+    int nParticles = (int)m_fBirthRate;
+    float fScale;
+    if (pGob != 0)
+    {
+        fScale = pGob->m_fScale;
+    }
+    else
+    {
+        fScale = 1.0f;
+    }
+
+    AgeParticles(fTimeStep);
+
+    if (nParticles != 0 && m_bDetonated)
+    {
+        if (pNode->m_fBlastRadius != 0.0f)
+        {
+            Vector vPosition;
+            Quaternion qOrientation;
+            GetWorld(vPosition, qOrientation);
+            currentscene->m_pWindManager->AddPointSourceWind(vPosition, pNode->m_fBlastRadius,
+                                                             pNode->m_fBlastLength, 1.0f);
+        }
+
+        for (int i = 0; i < nParticles; i++)
+        {
+            Particle* pParticle = GetNewParticle(fTimeStep, fScale);
+            if (pParticle != 0)
+            {
+                m_lstActive.Add(pParticle);
+            }
+        }
+    }
+    m_bDetonated = 0;
 }
 
 // PC 0x0063A0E0
@@ -852,6 +1002,57 @@ void PartEmitter::Initialize()
     CalculateRadius();
     m_vLastOrigin = m_vOrigin;
     m_qLastOrientation = m_qOrientation;
+}
+
+// PC 0x0063CC20
+void PartEmitter::RenderFunc()
+{
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    if (pNode->m_EmitterFlags.m_bPointToPoint && m_pTarget == 0)
+    {
+        return;
+    }
+
+    if (pNode->m_sChunkName[0] != 0)
+    {
+        for (int i = 0; i < m_lstActive.m_nCount; i++)
+        {
+            ChunkyParticle* pParticle = static_cast<ChunkyParticle*>(m_lstActive[i]);
+            if (pParticle->m_pGob != 0)
+            {
+                pParticle->m_pGob->SetPosition(pParticle->m_vPosition);
+                if (m_fParticleRotation != 0.0f && pParticle->m_bSettled == 0)
+                {
+                    pParticle->m_pGob->SetOrientation(Quaternion(pParticle->m_vHeading, pParticle->m_fRotation) *
+                                                      pParticle->m_qOrientation);
+                }
+            }
+        }
+    }
+    else if (m_nRenderMode == Linked)
+    {
+        LightningEmitter* pLightning = AsLightningEmitter();
+        if (pLightning != 0)
+        {
+            if (m_pTarget == 0)
+            {
+                return;
+            }
+            for (int i = 0; i < pLightning->m_nBranches; i++)
+            {
+                pLightning->m_lstBranches[i]->RenderLinked();
+            }
+        }
+        RenderLinked();
+    }
+    else if (m_nRenderMode == MotionBlurred)
+    {
+        RenderMotionBlurred();
+    }
+    else
+    {
+        RenderStandard();
+    }
 }
 
 // PC 0x0063CE90
