@@ -60,6 +60,7 @@ public:
     void InitializeTextures(const char* sTexture0, const char* sTexture1,
                             const char* sTexture2, const char* sTexture3);
     void Copy(CBaseMaterial* pOther);
+    int GetTextureTID();
     void ReplaceTexture0(char* sName);
     void SetTexture(int nTexture, const char* sName);
     void SetBumpMap(char* sName);
