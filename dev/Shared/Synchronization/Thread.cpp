@@ -1,6 +1,6 @@
 #include "Thread.h"
 #include "SingleLock.h"
-#include "Task.h"
+#include "ThreadManager.h"
 
 // PC 0x004E6160
 BOOL ECBase::SwitchToThread()

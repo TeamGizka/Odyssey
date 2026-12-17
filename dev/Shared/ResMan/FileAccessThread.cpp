@@ -1,5 +1,6 @@
 #include "FileAccessThread.h"
 #include "Resource.h"
+#include "../Synchronization/ThreadManager.h"
 #include "../Logging.h"
 #include "../../MemoryMan/MemManager.h"
 #include "../../include/ECRecycler.h"

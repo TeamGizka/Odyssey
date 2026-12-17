@@ -44,16 +44,19 @@ public:
 
     T* GetData()
     {
-        T* pData;
         if (!this->empty())
         {
-            pData = &this->front();
+            return &this->front();
         }
-        else
+        return NULL;
+    }
+    T* GetDataEnd()
+    {
+        if (!this->empty())
         {
-            pData = NULL;
+            return &this->back() + 1;
         }
-        return pData;
+        return NULL;
     }
     unsigned int GetSize() const
     {
@@ -61,6 +64,7 @@ public:
     }
 
     T& GetAt(unsigned int a_nIndex);
+    T& GetLast();
 
     void Add(const T& a_Element)
     {
@@ -232,6 +236,17 @@ T& ECDynArray<T>::GetAt(unsigned int a_nIndex)
         return s_Default;
     }
     return std::vector<T>::operator[](a_nIndex);
+}
+
+// PC 0x004BC4E0
+template <class T>
+T& ECDynArray<T>::GetLast()
+{
+    if (!this->empty())
+    {
+        return this->back();
+    }
+    return s_Default;
 }
 
 template <class T>

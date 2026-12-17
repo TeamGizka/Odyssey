@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include "Task.h"
+#include "ThreadManager.h"
 
 namespace Multithreading
 {
@@ -25,6 +26,24 @@ ReadRequest::ReadRequest(Resource* a_pResource)
 {
     m_pResource = a_pResource;
     m_eState = READ_STATE_IDLE;
+}
+
+}
+
+namespace Multithreading
+{
+
+// PC 0x004C4E10
+unsigned int TaskPriority::operator()(Task* a_pTask) const
+{
+    return a_pTask->GetPriority();
+}
+
+// PC 0x004C4E20
+Task* Task::Dequeue(TaskQueue* a_pQueue)
+{
+    a_pQueue->m_aTasks.Pop();
+    return this;
 }
 
 }

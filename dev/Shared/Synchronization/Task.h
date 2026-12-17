@@ -39,6 +39,8 @@ public:
 namespace Multithreading
 {
 
+class TaskQueue;
+
 class Task
 {
 public:
@@ -52,6 +54,18 @@ public:
         TASK_RESULT_ABORTED = 5
     };
 
+    enum TaskType
+    {
+        TASK_TYPE_WORKER = 0,
+        TASK_TYPE_UPDATE = 1,
+        TASK_TYPE_RENDER = 2,
+        TASK_TYPE_FILE_IO = 3,
+        TASK_TYPE_NETWORK = 4,
+        TASK_TYPE_STREAMING = 5,
+        TASK_TYPE_STACK_DUMP = 6,
+        TASK_TYPE_COUNT = 11
+    };
+
     Task(int a_nType);
     virtual ~Task()
     {
@@ -59,8 +73,11 @@ public:
 
     virtual int Run();
     virtual int Execute(float a_fTimeSlice) = 0;
-    virtual void OnComplete(void* a_pThread);
-    virtual bool IsReady();
+    virtual Task* Dequeue(TaskQueue* a_pQueue);
+    virtual int GetThreadCount()
+    {
+        return 1;
+    }
 
     int GetPriority()
     {
@@ -83,21 +100,14 @@ public:
     unsigned int m_nAffinity;
 };
 
-unsigned int GetCurrentThreadIndex();
-unsigned int GetAnyThreadAffinity();
-
-class ThreadManager
+class TaskPriority
 {
 public:
-    virtual ~ThreadManager();
-    virtual Task* GetTask(unsigned int a_nThreadIndex);
-
-    static ThreadManager* GetInstance();
-
-    bool QueueTask(Task* a_pTask, ECResMan::ReadRequest* a_pRequest);
-    bool IsShutdown();
-    void SetThreadName(DWORD a_nThreadId, const char* a_szName);
+    unsigned int operator()(Task* a_pTask) const;
 };
+
+unsigned int GetCurrentThreadIndex();
+unsigned int GetAnyThreadAffinity();
 
 }
 

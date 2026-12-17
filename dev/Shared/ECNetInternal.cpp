@@ -1,6 +1,7 @@
 #include "ECNetInternal.h"
 #include "ECNetExtendableBuffer.h"
 #include "Utilities.h"
+#include "Synchronization/ThreadManager.h"
 #include "BaseClasses/ECRandInternal.h"
 #include "../include/netlayerinternal.h"
 #include "../game/clientcore/include/cclientexoapp.h"

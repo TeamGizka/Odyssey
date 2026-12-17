@@ -2,6 +2,7 @@
 #include "Resource.h"
 #include "ResourceManager.h"
 #include "FileAccessThread.h"
+#include "../Synchronization/ThreadManager.h"
 #include "../BaseClasses/FileAccess.h"
 #include "../BaseClasses/FileNameAliasing.h"
 #include "../Utilities.h"

@@ -1,6 +1,6 @@
 #include "ECNetInternal.h"
 #include "ECNetExtendableBuffer.h"
-#include "Synchronization/Task.h"
+#include "Synchronization/ThreadManager.h"
 
 using ECBase::ECString;
 

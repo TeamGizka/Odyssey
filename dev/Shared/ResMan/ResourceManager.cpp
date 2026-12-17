@@ -3,6 +3,7 @@
 #include "ResourceSource.h"
 #include "RIMSource.h"
 #include "DirectorySource.h"
+#include "../Synchronization/ThreadManager.h"
 
 using namespace ECBase;
 using namespace ECResMan;
