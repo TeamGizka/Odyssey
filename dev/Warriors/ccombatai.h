@@ -66,6 +66,9 @@ public:
     void DoEvasion(int nDirection);
     void DoMove();
     void HandleReflexiveNonTargetCombat();
+    BOOL DoQuickAttackToBreakSlam();
+    float GetMoveMinRange(int nAnimation, int nStyle);
+    float GetMoveMaxRange(int nAnimation, int nStyle);
     void QueueEvasion(int nDirection);
     int WaitForScriptedMoveReorientation();
     void OpponentChanged();

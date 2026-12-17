@@ -17,6 +17,7 @@
 #include "ccreatureappearance.h"
 #include "crules.h"
 #include "ccombat.h"
+#include "cgameoptions.h"
 #include "ccutscenemoves.h"
 #include "cgameobject.h"
 
@@ -52,6 +53,12 @@
 #define COMBATAI_ORIENTATION_BACK       1
 #define COMBATAI_ORIENTATION_LEFT       2
 #define COMBATAI_ORIENTATION_RIGHT      3
+
+// The columns of diffmodify.2da
+#define DIFFMODIFY_COLUMN_AIDISTANCEPADDING 11
+
+// The animations of a style are numbered below this
+#define COMBAT_MAX_ANIMATION            0xFFFF
 
 // The moves of the combat AI queue
 #define COMBATAI_MOVE_CLOSER            0
@@ -252,7 +259,25 @@ float CCombatAI::GetSlamBreakChance()
     return 0.0f;
 }
 
-// TODO 0x00437680 CCombatAI::DoQuickAttackToBreakSlam()
+// PC 0x00437680
+BOOL CCombatAI::DoQuickAttackToBreakSlam()
+{
+    BOOL bResult = FALSE;
+    if (m_nCombatAIState != COMBATAI_STATE_NONE && m_fSlamPower > 0.0f)
+    {
+        int nAnimation = m_pTarget->m_pCombatAnimation->GetCurrentAnimationIndex();
+        int nStyle = m_pTarget->GetCurrentStyle();
+        if (nAnimation != -1 && g_pAppBase->m_pCombat->GetMoveBreaksSlam(nAnimation, nStyle))
+        {
+            float fChance = GetSlamBreakChance();
+            if (ThrowCoin(fChance))
+            {
+                bResult = TRUE;
+            }
+        }
+    }
+    return bResult;
+}
 
 // PC 0x00437710
 BOOL CCombatAI::UseSlamAttack()
@@ -467,7 +492,19 @@ int CCombatAI::GetAvoidCombatState(int nState)
     return FALSE;
 }
 
-// TODO 0x00437FC0 CCombatAI::GetMoveMinRange(int,
+// PC 0x00437FC0
+float CCombatAI::GetMoveMinRange(int nAnimation, int nStyle)
+{
+    if (nAnimation >= 0 && nAnimation < COMBAT_MAX_ANIMATION)
+    {
+        float fRange = g_pAppBase->m_pCombat->GetMoveMinRange(nAnimation, nStyle);
+        int nDifficulty = g_pAppBase->m_pGameOptions->m_nCombatDifficulty;
+        float fPadding = 0.0f;
+        g_pRules->m_p2DArrays->Get2DA(TWODA_POWERUPCHANCES)->GetFLOATEntry(nDifficulty, DIFFMODIFY_COLUMN_AIDISTANCEPADDING, &fPadding);
+        return fRange + fPadding;
+    }
+    return 0.0f;
+}
 
 // TODO 0x00438040 CCombatAI::GetMoveMaxRange(int,
 

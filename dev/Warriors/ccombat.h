@@ -2,6 +2,9 @@
 #define _CCOMBAT_H_
 
 #include "exobase.h"
+#include "ccombatstyles.h"
+#include "cstylestorage.h"
+#include "cstyleanimstorage.h"
 
 class CCombatInput;
 class CCombatStyles;
@@ -27,6 +30,65 @@ public:
     BOOL IsStyleHidden(unsigned int nStyle);
     int GetMoveType(int nAnimation, unsigned int nStyle);
     void DeactivatePlayerCombatAreas(int bAll);
+    // PC 0x004367B0
+    int GetMoveAIMoveType(int nAnimation, unsigned int nStyle)
+    {
+        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
+        {
+            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nAIMoveType;
+        }
+        return 0;
+    }
+    // PC 0x00436800
+    int GetMoveHealthDamage(int nAnimation, unsigned int nStyle)
+    {
+        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
+        {
+            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nHealthDamage;
+        }
+        return 0;
+    }
+    // PC 0x00436850
+    float GetMoveMinRange(int nAnimation, unsigned int nStyle)
+    {
+        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
+        {
+            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_fMinRange;
+        }
+        return 0.0f;
+    }
+    // PC 0x004368B0
+    float GetMoveMaxRange(int nAnimation, unsigned int nStyle)
+    {
+        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
+        {
+            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_fMaxRange;
+        }
+        return 0.0f;
+    }
+    // PC 0x00423CC0
+    int GetMoveBreaksSlam(int nAnimation, unsigned int nStyle)
+    {
+        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
+        {
+            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_bBreaksSlam;
+        }
+        return 0;
+    }
+    // PC 0x00436910
+    CStyleGroup* GetStyleGroup(unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle);
+    }
+    // PC 0x00436940
+    int GetMoveSpellId(int nAnimation, unsigned int nStyle)
+    {
+        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
+        {
+            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nSpellId;
+        }
+        return 0;
+    }
 
     unsigned char m_pReserved0[8];          // +0, not named yet
     CCombatInput* m_pCombatInput;           // +8

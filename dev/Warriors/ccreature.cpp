@@ -16284,7 +16284,7 @@ void CCreature::ResolveBlockEffects()
     CStyleStorage* pStorage = pStyleTree->GetStyleStorage(GetCurrentStyle());
     if (pStorage)
     {
-        pStorage->GetNumMoves();
+        pStorage->GetMove(0);
         ResolveBlockVisualEffects();
     }
 }

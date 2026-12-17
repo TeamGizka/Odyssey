@@ -6,6 +6,30 @@
 class CStyleAnimStorage;
 
 ///////////////////////////////////////////////////////////////////////////////
+//  CSimpleMoveStorage
+//
+//  One move of a style (48 bytes): the move array image row.
+///////////////////////////////////////////////////////////////////////////////
+
+class CSimpleMoveStorage
+{
+public:
+    int m_nReserved0;                       // +0, not named yet
+    int m_nReserved4;                       // +4, not named yet
+    int m_nReserved8;                       // +8, not named yet
+    int m_nReserved12;                      // +12, not named yet
+    int m_nInput;                           // +16, the button combination (0x100, 0x101...)
+    int m_nReserved20;                      // +20, not named yet
+    int m_nReserved24;                      // +24, not named yet
+    int m_nReserved28;                      // +28, not named yet
+    int m_nReserved32;                      // +32, not named yet
+    int m_nReserved36;                      // +36, not named yet
+    int m_nReserved40;                      // +40, not named yet
+    int m_nReserved44;                      // +44, not named yet
+};
+
+
+///////////////////////////////////////////////////////////////////////////////
 //  CStyleStorage
 //
 //  The moves of one style (32 bytes), loaded from the style's move array
@@ -563,38 +587,14 @@ public:
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-    int GetNumMoves()
+    // PC 0x00436700
+    CSimpleMoveStorage* GetMove(int nMove)
     {
-        EXOASSERT(m_nNumMoves > 0);
-        return m_nNumMoves;
+        EXOASSERT(nMove >= 0 && nMove < m_nNumMoves);
+        return &m_pMoves[nMove];
     }
 
-    unsigned char* m_pMoves;                // +0
+    CSimpleMoveStorage* m_pMoves;           // +0
     int m_nNumMoves;                        // +4
     int m_nStyle;                           // +8
     CStyleAnimStorage* m_pAnimStorage;      // +12
