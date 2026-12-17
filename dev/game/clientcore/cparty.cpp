@@ -278,7 +278,7 @@ void CCParty::UpdateMemberStatus()
                     CScriptEvent* pEvent = new CScriptEvent();
                     pEvent->m_nEventType = EVENT_TYPE_QUICKBAR_CHANGED;
                     pEvent->m_nCaller = nModule;
-                    pEvent->SetObject(0, pQuickbars->m_attrAbilityQuickbar.GetValue()->m_attrOwner.GetValue());
+                    pEvent->SetInteger(0, pQuickbars->m_attrAbilityQuickbar.GetValue()->m_attrOwner.GetValue());
                     pAIMaster->AddEventDeltaTime(0, 0, nModule, nModule, EVENT_TYPE_SCRIPT, pEvent);
                 }
                 bQuickbarEventSent = true;
@@ -1618,7 +1618,7 @@ bool CCParty::HandleMessage(const ApplyPartyPickerChangesMessage& a_Message)
             {
                 CScriptEvent* pEvent = new CScriptEvent();
                 pEvent->m_nCaller = nModule;
-                pEvent->SetObject(0, nId);
+                pEvent->SetObjectID(0, nId);
                 pEvent->m_nEventType = EVENT_TYPE_PARTYMEMBER_ADDED;
                 g_pAppManager->m_pServerAIMaster->AddEventDeltaTime(0, 0, nModule, nModule, EVENT_TYPE_SCRIPT, pEvent);
             }
@@ -1627,7 +1627,7 @@ bool CCParty::HandleMessage(const ApplyPartyPickerChangesMessage& a_Message)
         {
             CScriptEvent* pEvent = new CScriptEvent();
             pEvent->m_nCaller = nModule;
-            pEvent->SetObject(0, nId);
+            pEvent->SetObjectID(0, nId);
             pEvent->m_nEventType = EVENT_TYPE_PARTYMEMBER_DROPPED;
             g_pAppManager->m_pServerAIMaster->AddEventDeltaTime(0, 0, nModule, nModule, EVENT_TYPE_SCRIPT, pEvent);
         }

@@ -124,25 +124,49 @@ public:
     CommandEventData*                  m_pCommandData;
 };
 
-class CScriptEvent
+class CDataArrays
+{
+public:
+    CDataArrays();
+    virtual ~CDataArrays();
+    virtual int IsEqual(const CDataArrays* pOther) const;
+    virtual int IsNotEqual(const CDataArrays* pOther) const;
+
+    void SetInteger(unsigned int nIndex, int nValue);
+    void SetFloat(unsigned int nIndex, float fValue);
+    void SetBool(unsigned int nIndex, int bValue);
+    void SetObjectID(unsigned int nIndex, unsigned int oidObject);
+    void SetString(unsigned int nIndex, const ECBase::ECString& sValue);
+    unsigned int GetObjectID(int nIndex) const;
+    int GetInteger(int nIndex) const;
+
+    ECBase::ECDynArray<int>*              m_pParamInteger;
+    ECBase::ECDynArray<float>*            m_pParamFloat;
+    ECBase::ECDynArray<int>*              m_pParamBool;
+    ECBase::ECDynArray<unsigned int>*     m_pParamObjectID;
+    ECBase::ECDynArray<ECBase::ECString>* m_pParamString;
+    void*                                 m_pParamVector;
+    void*                                 m_pParamQuaternion;
+};
+
+class CScriptEvent : public CDataArrays
 {
 public:
     CScriptEvent();
     virtual ~CScriptEvent();
 
-    void SetInteger(int nIndex, int nValue);
-    void SetObject(int nIndex, unsigned int nObjectId);
-    unsigned int GetObject(int nIndex) const;
-    int GetInteger(int nIndex) const;
+    static void InitializeStatics();
+    int IsEqual(const CScriptEvent* pOther) const;
     static void OnEventProcessed(CScriptEvent* pEvent);
 
-    unsigned char    m_aEventHeader[28];
     int              m_nEventType;
     unsigned int     m_nCaller;
     unsigned int     m_nTarget;
     ECBase::ECString m_sScript;
     int              m_bHasScript;
-    unsigned char    m_aEventData[12];
+    int              m_nEventData;
+
+    static bool s_bStaticsInitialized;
 };
 
 #endif // SSCRIPTEVENT_H

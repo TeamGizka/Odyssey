@@ -1,7 +1,10 @@
 #ifndef VECTOR_H
 #define VECTOR_H
 
+#include <math.h>
 #include <xmmintrin.h>
+
+const float VECTOR_EPSILON = 0.000001f;
 
 __declspec(align(16)) class Vector3
 {
@@ -32,7 +35,20 @@ public:
     float GetFacing() const;
     float GetPitch() const;
     static Vector3 Cross(const Vector3& vFirst, const Vector3& vSecond);
-    static Vector3 Normalize(const Vector3& vVector);
+
+    // PC 0x00451A30
+    static Vector3 Normalize(const Vector3& vVector)
+    {
+        float fLength = vVector.x * vVector.x + vVector.y * vVector.y + vVector.z * vVector.z;
+        if (fLength <= VECTOR_EPSILON)
+        {
+            static const Vector3 s_vDefault(1.0f, 0.0f, 0.0f);
+            return Vector3(s_vDefault.x, s_vDefault.y, s_vDefault.z);
+        }
+        fLength = 1.0f / sqrtf(fLength);
+        return Vector3(vVector.x * fLength, fLength * vVector.y, fLength * vVector.z);
+    }
+
     static float Distance(const Vector3& vFirst, const Vector3& vSecond);
     bool IsEqual(const Vector3& vOther) const;
 

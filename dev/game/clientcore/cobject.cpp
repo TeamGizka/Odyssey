@@ -1830,7 +1830,7 @@ void CCObject::FireDamagedEvent(bool bCritical, int nDamage, int nSource, int nE
             pEvent->m_nCaller = nDamage;
             pEvent->m_nTarget = nSource;
             pEvent->SetInteger(0, nEffect);
-            pEvent->SetObject(0, nId);
+            pEvent->SetObjectID(0, nId);
             if (bImmediate)
             {
                 HandleEvent(EVENT_TYPE_SCRIPT, (void*)nSource, pEvent, 0, 0);
@@ -1896,7 +1896,7 @@ void CCObject::HandleEvent(int nEvent, void* pSource, void* pData, int nParam1, 
         break;
     case EVENT_TYPE_TIMER:
     case EVENT_TYPE_HEARTBEAT:
-        if (pData && ((CScriptEvent*)pData)->GetObject(0) == (unsigned int)pSource)
+        if (pData && ((CScriptEvent*)pData)->GetObjectID(0) == (unsigned int)pSource)
         {
             g_pVirtualMachine->RunScript((ECBase::ECString*)((CScriptEvent*)pData)->GetInteger(0), m_idSelf.GetValue(), TRUE, -1);
         }
