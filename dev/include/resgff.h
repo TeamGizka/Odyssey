@@ -93,9 +93,9 @@ enum
     RESGFF_FIELD_DWORD = 4,
     RESGFF_FIELD_INT = 5,
     RESGFF_FIELD_FLOAT = 8,
-    RESGFF_FIELD_CEXOSTRING = 10,
+    RESGFF_FIELD_ECSTRING = 10,
     RESGFF_FIELD_CRESREF = 11,
-    RESGFF_FIELD_CEXOLOCSTRING = 12,
+    RESGFF_FIELD_TLKSTRING = 12,
     RESGFF_FIELD_VOID = 13,
     RESGFF_FIELD_STRUCT = 14,
     RESGFF_FIELD_LIST = 15
@@ -149,10 +149,10 @@ public:
     int ReadFieldINT(CResStruct* pStructure, const char* szLabel, BOOL& bSuccess, int nDefault);
     float ReadFieldFLOAT(CResStruct* pStructure, const char* szLabel, BOOL& bSuccess, float fDefault);
     CResRef ReadFieldCResRef(CResStruct* pStructure, const char* szLabel, BOOL& bSuccess, const CResRef& cDefault);
-    ECBase::ECString ReadFieldCExoString(CResStruct* pStructure, const char* szLabel, BOOL& bSuccess, const ECBase::ECString& sDefault);
-    TlkString ReadFieldCExoLocString(CResStruct* pStructure, const char* szLabel, BOOL& bSuccess, const TlkString& lsDefault);
+    ECBase::ECString ReadFieldECString(CResStruct* pStructure, const char* szLabel, BOOL& bSuccess, const ECBase::ECString& sDefault);
+    TlkString ReadFieldTlkString(CResStruct* pStructure, const char* szLabel, BOOL& bSuccess, const TlkString& lsDefault);
     // Older form still called by the game objects: the image passes a TlkString default there too.
-    ECBase::ECString ReadFieldCExoLocString(CResStruct* pStructure, const char* szLabel, BOOL& bSuccess, const ECBase::ECString& sDefault);
+    ECBase::ECString ReadFieldTlkString(CResStruct* pStructure, const char* szLabel, BOOL& bSuccess, const ECBase::ECString& sDefault);
     void* ReadFieldVOID(CResStruct* pStructure, void* pBuffer, unsigned long nSize, const char* szLabel, BOOL& bSuccess, void* pDefault);
 
     BOOL WriteFieldBYTE(CResStruct* pStructure, unsigned char nValue, const char* szLabel);
@@ -160,7 +160,7 @@ public:
     BOOL WriteFieldDWORD(CResStruct* pStructure, unsigned long nValue, const char* szLabel);
     BOOL WriteFieldINT(CResStruct* pStructure, int nValue, const char* szLabel);
     BOOL WriteFieldFLOAT(CResStruct* pStructure, float fValue, const char* szLabel);
-    BOOL WriteFieldCExoString(CResStruct* pStructure, const ECBase::ECString& sValue, const char* szLabel);
+    BOOL WriteFieldECString(CResStruct* pStructure, const ECBase::ECString& sValue, const char* szLabel);
 
     unsigned long  m_nStructAllocInc;
     unsigned long  m_nFieldAllocInc;

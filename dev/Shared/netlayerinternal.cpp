@@ -1,6 +1,6 @@
 #include "../include/netlayerinternal.h"
-#include "../include/exonet.h"
-#include "exonetextbuffer.h"
+#include "../include/ECNet.h"
+#include "ECNetExtendableBuffer.h"
 #include "Synchronization/CriticalSection.h"
 #include "../../3rdparty/zlib-1.2.3/zlib.h"
 
@@ -245,8 +245,8 @@ void CNetLayerWindow::Initialize(CNetLayer* pNetLayer)
     m_bWindowInUse = FALSE;
     m_nAveragePing = 100;
     m_nPlayerId = CNetLayer::PLAYERID_INVALIDID;
-    m_nConnectionId = CExoNet::CONNECTIONID_INVALIDID;
-    m_nSendConnectionId = CExoNet::CONNECTIONID_INVALIDID;
+    m_nConnectionId = ECNet::CONNECTIONID_INVALIDID;
+    m_nSendConnectionId = ECNet::CONNECTIONID_INVALIDID;
     m_nNextFrameToSend = 0;
     m_nTooFar = NUM_BUFFERS;
     m_nAckExpected = 0;
@@ -318,19 +318,19 @@ void CNetLayerWindow::FrameSend(unsigned char nMessageType, unsigned short nFram
     unsigned char* pData;
     unsigned long nSize = 0;
     unsigned long nFrameConnectionId;
-    if (nMessageType == CExoNet::MESSAGETYPE_DATA)
+    if (nMessageType == ECNet::MESSAGETYPE_DATA)
     {
         unsigned short nNextFrame;
         m_pNetLayer->m_pebFrameStorage->GetFrameData(nFrameReference, &pData, &nSize, &nFrameConnectionId, &nNextFrame, TRUE);
     }
     else
     {
-        pData = new unsigned char[CExoNet::FRAME_HEADER_LENGTH];
+        pData = new unsigned char[ECNet::FRAME_HEADER_LENGTH];
         if (pData == NULL)
         {
             return;
         }
-        nSize = CExoNet::FRAME_HEADER_LENGTH;
+        nSize = ECNet::FRAME_HEADER_LENGTH;
         memset(pData, 0, nSize);
     }
     if (pData != NULL && nSize > 0)
@@ -341,13 +341,13 @@ void CNetLayerWindow::FrameSend(unsigned char nMessageType, unsigned short nFram
         SetFrameWord(pData, 5, (unsigned short)(m_nFrameExpected - 1));
         m_pNetLayer->CRCEncodeFrame(pData, nSize);
         pData[0] = 'R';
-        if (nMessageType == CExoNet::MESSAGETYPE_NAK)
+        if (nMessageType == ECNet::MESSAGETYPE_NAK)
         {
             m_bNoNak = FALSE;
         }
         m_pNetLayer->SendDirectMessage(m_nSendConnectionId, pData, nSize, 0, 0);
         SetAckTimer();
-        if (nMessageType == CExoNet::MESSAGETYPE_DATA)
+        if (nMessageType == ECNet::MESSAGETYPE_DATA)
         {
             SetOutFrameTimer(nFrameWindowNumber % m_nOutgoingNumBuffers);
         }
@@ -398,7 +398,7 @@ void CNetLayerWindow::PlaceFrameInOutgoingBuffers(unsigned short nFrame)
 {
     m_nNumBuffered++;
     m_pOutgoingBuffers[m_nNextFrameToSend % m_nOutgoingNumBuffers] = nFrame;
-    FrameSend((unsigned char)CExoNet::MESSAGETYPE_DATA, (unsigned short)m_nNextFrameToSend, nFrame);
+    FrameSend((unsigned char)ECNet::MESSAGETYPE_DATA, (unsigned short)m_nNextFrameToSend, nFrame);
     m_nNextFrameToSend++;
     if (m_nNextFrameToSend > MAX_SEQUENCE)
     {
@@ -527,7 +527,7 @@ BOOL CNetLayerWindow::FrameTimeout(unsigned long nApplicationType)
         {
             m_bCutOutgoingNumBuffers = TRUE;
         }
-        FrameSend((unsigned char)CExoNet::MESSAGETYPE_DATA, nFrameWindowNumber, nFrameReference);
+        FrameSend((unsigned char)ECNet::MESSAGETYPE_DATA, nFrameWindowNumber, nFrameReference);
     }
     if (TestFauxNagleTimer(nCurrentTime) == TRUE)
     {
@@ -535,7 +535,7 @@ BOOL CNetLayerWindow::FrameTimeout(unsigned long nApplicationType)
     }
     if (TestAckTimer(nCurrentTime) == TRUE)
     {
-        FrameSend((unsigned char)CExoNet::MESSAGETYPE_ACK, 0, 0);
+        FrameSend((unsigned char)ECNet::MESSAGETYPE_ACK, 0, 0);
     }
     if (TestInFrameTimer(nCurrentTime) == FALSE)
     {
@@ -584,7 +584,7 @@ BOOL CNetLayerWindow::UnpacketizeFullMessages(BOOL bHighPriority)
     {
         return FALSE;
     }
-    if (nFrame == CExoNetExtendableBuffer::INVALID_FRAME)
+    if (nFrame == ECNetExtendableBuffer::INVALID_FRAME)
     {
         return FALSE;
     }
@@ -651,7 +651,7 @@ BOOL CNetLayerWindow::UnpacketizeFullMessages(BOOL bHighPriority)
             {
                 nMessageSize = (pHeader[10] << 8) + pHeader[11];
             }
-            nMessageSize += CExoNet::FRAME_HEADER_LENGTH;
+            nMessageSize += ECNet::FRAME_HEADER_LENGTH;
             m_pNetLayer->UncompressMessage(m_nPlayerId, pHeader, nMessageSize);
             nRemaining -= nMessageSize;
         }
@@ -667,7 +667,7 @@ BOOL CNetLayerWindow::UnpacketizeFullMessages(BOOL bHighPriority)
     }
     else
     {
-        pMessage = new unsigned char[CExoNet::MAX_MESSAGE_LENGTH * nPacketsRequired + CExoNet::FRAME_HEADER_LENGTH];
+        pMessage = new unsigned char[ECNet::MAX_MESSAGE_LENGTH * nPacketsRequired + ECNet::FRAME_HEADER_LENGTH];
         unsigned short nPacket = 1;
         unsigned long nFullMessageSize = 0;
         while (nPacket <= nPacketsRequired)
@@ -688,7 +688,7 @@ BOOL CNetLayerWindow::UnpacketizeFullMessages(BOOL bHighPriority)
             }
             else
             {
-                nFrame = CExoNetExtendableBuffer::INVALID_FRAME;
+                nFrame = ECNetExtendableBuffer::INVALID_FRAME;
                 if (bHighPriority == TRUE && m_lQueueIncomingHiFrames.GetCount() != 0)
                 {
                     nFrame = m_lQueueIncomingHiFrames.PopHead();
@@ -699,8 +699,8 @@ BOOL CNetLayerWindow::UnpacketizeFullMessages(BOOL bHighPriority)
                 }
                 pData = NULL;
                 m_pNetLayer->m_pebFrameStorage->GetFrameData(nFrame, &pData, &nSize, &nConnectionId, &nNextFrame, TRUE);
-                pData += CExoNet::FRAME_HEADER_LENGTH;
-                nSize -= CExoNet::FRAME_HEADER_LENGTH;
+                pData += ECNet::FRAME_HEADER_LENGTH;
+                nSize -= ECNet::FRAME_HEADER_LENGTH;
                 memcpy(pMessage + nFullMessageSize, pData, nSize);
                 nFullMessageSize += nSize;
                 m_pNetLayer->m_pebFrameStorage->ChangeFrameReference(nFrame, -1, TRUE);
@@ -757,11 +757,11 @@ BOOL CNetLayerWindow::FrameReceive(unsigned char* pData, unsigned long nSize)
     unsigned long nAck = GetFrameWord(pData, 5);
     unsigned char nMessageType = (nFlags >> 4) & 0x03;
     BOOL bMore = (nFlags >> 6) & 0x01;
-    if (nMessageType == CExoNet::MESSAGETYPE_DATA)
+    if (nMessageType == ECNet::MESSAGETYPE_DATA)
     {
         if (FrameNumberBetween(m_nFrameExpected, nFrame, m_nTooFar) == TRUE && nFrame != m_nFrameExpected && m_bNoNak == TRUE)
         {
-            FrameSend((unsigned char)CExoNet::MESSAGETYPE_NAK, 0, 0);
+            FrameSend((unsigned char)ECNet::MESSAGETYPE_NAK, 0, 0);
         }
         if (FrameNumberBetween(m_nFrameExpected, nFrame, m_nTooFar) == TRUE)
         {
@@ -769,7 +769,7 @@ BOOL CNetLayerWindow::FrameReceive(unsigned char* pData, unsigned long nSize)
             {
                 m_pbArrived[nFrame % m_nIncomingNumBuffers] = TRUE;
                 unsigned short nUnusedFrame = m_pNetLayer->m_pebFrameStorage->GetUnusedFrame(TRUE);
-                if (nUnusedFrame == CExoNetExtendableBuffer::INVALID_FRAME)
+                if (nUnusedFrame == ECNetExtendableBuffer::INVALID_FRAME)
                 {
                     return FALSE;
                 }
@@ -812,12 +812,12 @@ BOOL CNetLayerWindow::FrameReceive(unsigned char* pData, unsigned long nSize)
             }
         }
     }
-    else if (nMessageType == CExoNet::MESSAGETYPE_NAK)
+    else if (nMessageType == ECNet::MESSAGETYPE_NAK)
     {
         unsigned long nResendFrame = (nAck + 1) & 0xFFFF;
         if (FrameNumberBetween(m_nAckExpected, nResendFrame, m_nNextFrameToSend))
         {
-            FrameSend((unsigned char)CExoNet::MESSAGETYPE_DATA, (unsigned short)nResendFrame, m_pOutgoingBuffers[nResendFrame % GetOutgoingNumBuffers()]);
+            FrameSend((unsigned char)ECNet::MESSAGETYPE_DATA, (unsigned short)nResendFrame, m_pOutgoingBuffers[nResendFrame % GetOutgoingNumBuffers()]);
         }
     }
     unsigned long nAckTime = ECBase::GetTickCount() + m_nPacketTimeOut;

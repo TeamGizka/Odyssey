@@ -1,27 +1,27 @@
 #include <string.h>
-#include "exonetextbuffer.h"
+#include "ECNetExtendableBuffer.h"
 
-const unsigned short CExoNetExtendableBuffer::INVALID_FRAME = 0xFFFF;
-const unsigned char CExoNetFrameBuffer::INVALID_FRAME = 0xFF;
-const unsigned long CExoNetExtendableBuffer::FRAME_BUFFERS = 256;
-const unsigned long CExoNetFrameBuffer::SUB_BUFFERS = 64;
+const unsigned short ECNetExtendableBuffer::INVALID_FRAME = 0xFFFF;
+const unsigned char ECNetFrameBuffer::INVALID_FRAME = 0xFF;
+const unsigned long ECNetExtendableBuffer::FRAME_BUFFERS = 256;
+const unsigned long ECNetFrameBuffer::SUB_BUFFERS = 64;
 
 // PC 0x00A42E70
-BOOL CExoNetExtendableBuffer::LockExtBufferInstance()
+BOOL ECNetExtendableBuffer::LockExtBufferInstance()
 {
     m_cCriticalSection.Lock(INFINITE);
     return TRUE;
 }
 
 // PC 0x00A42E90
-BOOL CExoNetExtendableBuffer::UnlockExtBufferInstance()
+BOOL ECNetExtendableBuffer::UnlockExtBufferInstance()
 {
     m_cCriticalSection.Unlock();
     return TRUE;
 }
 
 // PC 0x00A42EB0
-unsigned short CExoNetExtendableBuffer::GetFirstUsedFrame(BOOL bAlreadyLocked)
+unsigned short ECNetExtendableBuffer::GetFirstUsedFrame(BOOL bAlreadyLocked)
 {
     if (!bAlreadyLocked)
     {
@@ -40,27 +40,27 @@ unsigned short CExoNetExtendableBuffer::GetFirstUsedFrame(BOOL bAlreadyLocked)
 }
 
 // PC 0x00A42EF0
-CExoNetFrameBuffer::CExoNetFrameBuffer()
+ECNetFrameBuffer::ECNetFrameBuffer()
 {
     m_nFirstUnusedFrame = 0;
     m_nUsedFrames = 0;
     for (int i = 0; i < SUB_BUFFERS; i++)
     {
-        m_aConnectionId[i] = CExoNet::CONNECTIONID_INVALIDID;
+        m_aConnectionId[i] = ECNet::CONNECTIONID_INVALIDID;
         m_aRefCount[i] = 0;
         m_aFrameSize[i] = 0;
     }
-    m_pFrameData = new unsigned char[CExoNet::MAX_MESSAGE_LENGTH * SUB_BUFFERS];
+    m_pFrameData = new unsigned char[ECNet::MAX_MESSAGE_LENGTH * SUB_BUFFERS];
 }
 
 // PC 0x00A42F50
-CExoNetFrameBuffer::~CExoNetFrameBuffer() throw()
+ECNetFrameBuffer::~ECNetFrameBuffer() throw()
 {
     delete[] m_pFrameData;
 }
 
 // PC 0x00A42F60
-unsigned char CExoNetFrameBuffer::GetUnusedFrame()
+unsigned char ECNetFrameBuffer::GetUnusedFrame()
 {
     if (m_nFirstUnusedFrame < SUB_BUFFERS)
     {
@@ -70,7 +70,7 @@ unsigned char CExoNetFrameBuffer::GetUnusedFrame()
 }
 
 // PC 0x00A42F70
-unsigned char CExoNetFrameBuffer::GetUsedFrame()
+unsigned char ECNetFrameBuffer::GetUsedFrame()
 {
     for (unsigned char i = 0; i < SUB_BUFFERS; i++)
     {
@@ -83,7 +83,7 @@ unsigned char CExoNetFrameBuffer::GetUsedFrame()
 }
 
 // PC 0x00A42F90
-unsigned long CExoNetFrameBuffer::GetRefCount(unsigned char nFrame)
+unsigned long ECNetFrameBuffer::GetRefCount(unsigned char nFrame)
 {
     if (nFrame < SUB_BUFFERS)
     {
@@ -93,7 +93,7 @@ unsigned long CExoNetFrameBuffer::GetRefCount(unsigned char nFrame)
 }
 
 // PC 0x00A42FB0
-unsigned long CExoNetFrameBuffer::ChangeRefCount(unsigned char nFrame, int nChange)
+unsigned long ECNetFrameBuffer::ChangeRefCount(unsigned char nFrame, int nChange)
 {
     if (nFrame < SUB_BUFFERS)
     {
@@ -106,9 +106,9 @@ unsigned long CExoNetFrameBuffer::ChangeRefCount(unsigned char nFrame, int nChan
         else
         {
             nNewCount += nChange;
-            if (nNewCount > CExoNet::CONNECTIONS_MAXIMUM)
+            if (nNewCount > ECNet::CONNECTIONS_MAXIMUM)
             {
-                nNewCount = CExoNet::CONNECTIONS_MAXIMUM;
+                nNewCount = ECNet::CONNECTIONS_MAXIMUM;
             }
         }
         m_aRefCount[nFrame] = nNewCount;
@@ -137,23 +137,23 @@ unsigned long CExoNetFrameBuffer::ChangeRefCount(unsigned char nFrame, int nChan
 }
 
 // PC 0x00A43040
-unsigned char* CExoNetFrameBuffer::GetFramePointer(unsigned char nFrame)
+unsigned char* ECNetFrameBuffer::GetFramePointer(unsigned char nFrame)
 {
     if (nFrame < SUB_BUFFERS)
     {
-        return m_pFrameData + nFrame * CExoNet::MAX_MESSAGE_LENGTH;
+        return m_pFrameData + nFrame * ECNet::MAX_MESSAGE_LENGTH;
     }
     return NULL;
 }
 
 // PC 0x00A43060
-BOOL CExoNetFrameBuffer::GetFrameData(unsigned char nFrame, unsigned char** pData, unsigned long* pSize,
+BOOL ECNetFrameBuffer::GetFrameData(unsigned char nFrame, unsigned char** pData, unsigned long* pSize,
                                       unsigned long* pConnectionId, unsigned char* pNextFrame)
 {
     BOOL bResult;
     if (nFrame < SUB_BUFFERS)
     {
-        *pData = m_pFrameData + nFrame * CExoNet::MAX_MESSAGE_LENGTH;
+        *pData = m_pFrameData + nFrame * ECNet::MAX_MESSAGE_LENGTH;
         *pSize = m_aFrameSize[nFrame];
         *pConnectionId = m_aConnectionId[nFrame];
         bResult = TRUE;
@@ -174,12 +174,12 @@ BOOL CExoNetFrameBuffer::GetFrameData(unsigned char nFrame, unsigned char** pDat
 }
 
 // PC 0x00A430E0
-BOOL CExoNetFrameBuffer::SetFrameData(unsigned char nFrame, unsigned char* pData, unsigned long nSize,
+BOOL ECNetFrameBuffer::SetFrameData(unsigned char nFrame, unsigned char* pData, unsigned long nSize,
                                       unsigned long nConnectionId, unsigned long nProtocol)
 {
-    if (nFrame < SUB_BUFFERS && nSize <= CExoNet::MAX_MESSAGE_LENGTH)
+    if (nFrame < SUB_BUFFERS && nSize <= ECNet::MAX_MESSAGE_LENGTH)
     {
-        memcpy(m_pFrameData + nFrame * CExoNet::MAX_MESSAGE_LENGTH, pData, nSize);
+        memcpy(m_pFrameData + nFrame * ECNet::MAX_MESSAGE_LENGTH, pData, nSize);
         m_aFrameSize[nFrame] = nSize;
         m_aConnectionId[nFrame] = nConnectionId;
         return TRUE;
@@ -188,7 +188,7 @@ BOOL CExoNetFrameBuffer::SetFrameData(unsigned char nFrame, unsigned char* pData
 }
 
 // PC 0x00A43140
-CExoNetExtendableBuffer::CExoNetExtendableBuffer()
+ECNetExtendableBuffer::ECNetExtendableBuffer()
     : m_cCriticalSection(true, 0)
 {
     m_nCurrentFrames = 0;
@@ -200,12 +200,12 @@ CExoNetExtendableBuffer::CExoNetExtendableBuffer()
     }
     m_nCurrentFrameBuffers = 1;
     m_nMaximumFrameBuffers = 1;
-    m_pFrameBuffers[0] = new CExoNetFrameBuffer();
+    m_pFrameBuffers[0] = new ECNetFrameBuffer();
     m_nCurrentFrameBuffer = 0;
 }
 
 // PC 0x00A431F0
-unsigned short CExoNetExtendableBuffer::GetUnusedFrame(BOOL bAlreadyLocked)
+unsigned short ECNetExtendableBuffer::GetUnusedFrame(BOOL bAlreadyLocked)
 {
     if (!bAlreadyLocked)
     {
@@ -215,7 +215,7 @@ unsigned short CExoNetExtendableBuffer::GetUnusedFrame(BOOL bAlreadyLocked)
     if (m_nCurrentFrameBuffer < FRAME_BUFFERS && m_pFrameBuffers[m_nCurrentFrameBuffer] != NULL)
     {
         unsigned char nFrame = m_pFrameBuffers[m_nCurrentFrameBuffer]->GetUnusedFrame();
-        if (nFrame != CExoNetFrameBuffer::INVALID_FRAME)
+        if (nFrame != ECNetFrameBuffer::INVALID_FRAME)
         {
             if (!bAlreadyLocked)
             {
@@ -230,7 +230,7 @@ unsigned short CExoNetExtendableBuffer::GetUnusedFrame(BOOL bAlreadyLocked)
         if (m_pFrameBuffers[m_nCurrentFrameBuffer] != NULL)
         {
             unsigned char nFrame = m_pFrameBuffers[m_nCurrentFrameBuffer]->GetUnusedFrame();
-            if (nFrame != CExoNetFrameBuffer::INVALID_FRAME)
+            if (nFrame != ECNetFrameBuffer::INVALID_FRAME)
             {
                 if (!bAlreadyLocked)
                 {
@@ -245,7 +245,7 @@ unsigned short CExoNetExtendableBuffer::GetUnusedFrame(BOOL bAlreadyLocked)
     {
         if (m_pFrameBuffers[m_nCurrentFrameBuffer] == NULL)
         {
-            m_pFrameBuffers[m_nCurrentFrameBuffer] = new CExoNetFrameBuffer();
+            m_pFrameBuffers[m_nCurrentFrameBuffer] = new ECNetFrameBuffer();
             if (m_pFrameBuffers[m_nCurrentFrameBuffer] != NULL)
             {
                 if (!bAlreadyLocked)
@@ -265,7 +265,7 @@ unsigned short CExoNetExtendableBuffer::GetUnusedFrame(BOOL bAlreadyLocked)
 }
 
 // PC 0x00A43370
-BOOL CExoNetExtendableBuffer::SetFrameData(unsigned short nFrame, unsigned char* pData, unsigned long nSize,
+BOOL ECNetExtendableBuffer::SetFrameData(unsigned short nFrame, unsigned char* pData, unsigned long nSize,
                                            unsigned long nConnectionId, unsigned long nProtocol, BOOL bAlreadyLocked)
 {
     if (!bAlreadyLocked)
@@ -291,7 +291,7 @@ BOOL CExoNetExtendableBuffer::SetFrameData(unsigned short nFrame, unsigned char*
 }
 
 // PC 0x00A433E0
-BOOL CExoNetExtendableBuffer::GetFrameData(unsigned short nFrame, unsigned char** pData, unsigned long* pSize,
+BOOL ECNetExtendableBuffer::GetFrameData(unsigned short nFrame, unsigned char** pData, unsigned long* pSize,
                                            unsigned long* pConnectionId, unsigned short* pNextFrame,
                                            BOOL bAlreadyLocked)
 {
@@ -308,7 +308,7 @@ BOOL CExoNetExtendableBuffer::GetFrameData(unsigned short nFrame, unsigned char*
     {
         bResult = m_pFrameBuffers[nBuffer]->GetFrameData((unsigned char)nFrame, pData, pSize, pConnectionId,
                                                          &nNextFrame);
-        if (nNextFrame != CExoNetFrameBuffer::INVALID_FRAME)
+        if (nNextFrame != ECNetFrameBuffer::INVALID_FRAME)
         {
             *pNextFrame = (nBuffer << 8) + nNextFrame;
             if (!bAlreadyLocked)
@@ -328,7 +328,7 @@ BOOL CExoNetExtendableBuffer::GetFrameData(unsigned short nFrame, unsigned char*
         if (m_pFrameBuffers[i] != NULL)
         {
             nNextFrame = m_pFrameBuffers[i]->GetUsedFrame();
-            if (nNextFrame != CExoNetFrameBuffer::INVALID_FRAME)
+            if (nNextFrame != ECNetFrameBuffer::INVALID_FRAME)
             {
                 *pNextFrame = (unsigned char)i * 256 + nNextFrame;
                 if (!bAlreadyLocked)
@@ -349,7 +349,7 @@ BOOL CExoNetExtendableBuffer::GetFrameData(unsigned short nFrame, unsigned char*
 }
 
 // PC 0x00A434B0
-unsigned char* CExoNetExtendableBuffer::GetFramePointer(unsigned short nFrame, BOOL bAlreadyLocked)
+unsigned char* ECNetExtendableBuffer::GetFramePointer(unsigned short nFrame, BOOL bAlreadyLocked)
 {
     unsigned char nBuffer = nFrame / 256;
     if (!bAlreadyLocked)
@@ -373,7 +373,7 @@ unsigned char* CExoNetExtendableBuffer::GetFramePointer(unsigned short nFrame, B
 }
 
 // PC 0x00A43500
-unsigned long CExoNetExtendableBuffer::ChangeFrameReference(unsigned short nFrame, int nChange, BOOL bAlreadyLocked)
+unsigned long ECNetExtendableBuffer::ChangeFrameReference(unsigned short nFrame, int nChange, BOOL bAlreadyLocked)
 {
     if (!bAlreadyLocked)
     {
@@ -406,7 +406,7 @@ unsigned long CExoNetExtendableBuffer::ChangeFrameReference(unsigned short nFram
                         for (unsigned int i = 0; i < FRAME_BUFFERS && m_nCurrentFrameBuffer >= FRAME_BUFFERS; i++)
                         {
                             if (m_pFrameBuffers[i] != NULL &&
-                                m_pFrameBuffers[i]->GetUnusedFrame() != CExoNetFrameBuffer::INVALID_FRAME)
+                                m_pFrameBuffers[i]->GetUnusedFrame() != ECNetFrameBuffer::INVALID_FRAME)
                             {
                                 m_nCurrentFrameBuffer = i;
                             }
@@ -419,7 +419,7 @@ unsigned long CExoNetExtendableBuffer::ChangeFrameReference(unsigned short nFram
                     if (m_pFrameBuffers[i] != NULL)
                     {
                         unsigned short nUsedFrame = m_pFrameBuffers[i]->GetUsedFrame();
-                        if (nUsedFrame != CExoNetFrameBuffer::INVALID_FRAME)
+                        if (nUsedFrame != ECNetFrameBuffer::INVALID_FRAME)
                         {
                             m_nFirstUsedFrame = (unsigned char)i * 256 + nUsedFrame;
                         }
@@ -438,7 +438,7 @@ unsigned long CExoNetExtendableBuffer::ChangeFrameReference(unsigned short nFram
             {
                 m_nFirstUsedFrame = nFrame;
             }
-            if (m_pFrameBuffers[nBuffer]->m_nUsedFrames == CExoNetFrameBuffer::SUB_BUFFERS &&
+            if (m_pFrameBuffers[nBuffer]->m_nUsedFrames == ECNetFrameBuffer::SUB_BUFFERS &&
                 nBuffer == m_nCurrentFrameBuffer)
             {
                 m_nCurrentFrameBuffer = 0xFFFFFFFF;
@@ -452,14 +452,14 @@ unsigned long CExoNetExtendableBuffer::ChangeFrameReference(unsigned short nFram
                             nEmptyBuffer = i;
                         }
                     }
-                    else if (m_pFrameBuffers[i]->GetUnusedFrame() != CExoNetFrameBuffer::INVALID_FRAME)
+                    else if (m_pFrameBuffers[i]->GetUnusedFrame() != ECNetFrameBuffer::INVALID_FRAME)
                     {
                         m_nCurrentFrameBuffer = i;
                     }
                 }
                 if (m_nCurrentFrameBuffer == 0xFFFFFFFF && nEmptyBuffer != 0xFFFFFFFF)
                 {
-                    m_pFrameBuffers[nEmptyBuffer] = new CExoNetFrameBuffer();
+                    m_pFrameBuffers[nEmptyBuffer] = new ECNetFrameBuffer();
                     m_nCurrentFrameBuffers++;
                     if (m_nMaximumFrameBuffers < m_nCurrentFrameBuffers)
                     {
@@ -482,7 +482,7 @@ unsigned long CExoNetExtendableBuffer::ChangeFrameReference(unsigned short nFram
 }
 
 // PC 0x00A43720
-CExoNetExtendableBuffer::~CExoNetExtendableBuffer()
+ECNetExtendableBuffer::~ECNetExtendableBuffer()
 {
     for (int i = 0; i < FRAME_BUFFERS; i++)
     {

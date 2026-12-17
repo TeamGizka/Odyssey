@@ -1,20 +1,20 @@
-#ifndef EXONETEXTBUFFER_H
-#define EXONETEXTBUFFER_H
+#ifndef ECNETEXTENDABLEBUFFER_H
+#define ECNETEXTENDABLEBUFFER_H
 
 #include "Synchronization/CriticalSection.h"
-#include "../include/exonet.h"
+#include "../include/ECNet.h"
 
-#define CEXONETFRAMEBUFFER_SUB_BUFFERS 64
-#define CEXONETEXTENDABLEBUFFER_FRAME_BUFFERS 256
+#define ECNETFRAMEBUFFER_SUB_BUFFERS 64
+#define ECNETEXTENDABLEBUFFER_FRAME_BUFFERS 256
 
-class CExoNetFrameBuffer
+class ECNetFrameBuffer
 {
 public:
     static const unsigned char INVALID_FRAME;
     static const unsigned long SUB_BUFFERS;
 
-    CExoNetFrameBuffer();
-    ~CExoNetFrameBuffer() throw();
+    ECNetFrameBuffer();
+    ~ECNetFrameBuffer() throw();
 
     unsigned char GetUnusedFrame();
     unsigned char GetUsedFrame();
@@ -28,20 +28,20 @@ public:
 
     unsigned char m_nFirstUnusedFrame;
     unsigned char m_nUsedFrames;
-    unsigned long m_aConnectionId[CEXONETFRAMEBUFFER_SUB_BUFFERS];
-    unsigned long m_aRefCount[CEXONETFRAMEBUFFER_SUB_BUFFERS];
-    unsigned long m_aFrameSize[CEXONETFRAMEBUFFER_SUB_BUFFERS];
+    unsigned long m_aConnectionId[ECNETFRAMEBUFFER_SUB_BUFFERS];
+    unsigned long m_aRefCount[ECNETFRAMEBUFFER_SUB_BUFFERS];
+    unsigned long m_aFrameSize[ECNETFRAMEBUFFER_SUB_BUFFERS];
     unsigned char* m_pFrameData;
 };
 
-class CExoNetExtendableBuffer
+class ECNetExtendableBuffer
 {
 public:
     static const unsigned short INVALID_FRAME;
     static const unsigned long FRAME_BUFFERS;
 
-    CExoNetExtendableBuffer();
-    ~CExoNetExtendableBuffer();
+    ECNetExtendableBuffer();
+    ~ECNetExtendableBuffer();
 
     BOOL LockExtBufferInstance();
     BOOL UnlockExtBufferInstance();
@@ -60,7 +60,7 @@ public:
     unsigned long m_nMaximumFrames;
     unsigned long m_nCurrentFrameBuffers;
     unsigned long m_nMaximumFrameBuffers;
-    CExoNetFrameBuffer* m_pFrameBuffers[CEXONETEXTENDABLEBUFFER_FRAME_BUFFERS];
+    ECNetFrameBuffer* m_pFrameBuffers[ECNETEXTENDABLEBUFFER_FRAME_BUFFERS];
     Multithreading::CriticalSection m_cCriticalSection;
 };
 

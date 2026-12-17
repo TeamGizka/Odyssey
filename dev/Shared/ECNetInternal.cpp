@@ -1,37 +1,37 @@
-#include "exonetinternal.h"
-#include "exonetextbuffer.h"
+#include "ECNetInternal.h"
+#include "ECNetExtendableBuffer.h"
 #include "Utilities.h"
-#include "BaseClasses/exorandinternal.h"
+#include "BaseClasses/ECRandInternal.h"
 #include "../include/netlayerinternal.h"
 #include "../game/clientcore/include/cclientexoapp.h"
 
-const unsigned long CExoNetInternal::MAX_SOCKETS = 8;
-const unsigned long CExoNetInternal::SOCKET_RECEIVEUDP = 1;
-const unsigned long CExoNetInternal::SOCKET_SENDUDP = 3;
-const unsigned long CExoNetInternal::SOCKET_UNRESERVED = 4;
-const unsigned char CExoNetInternal::ADDRESSTYPE_NONE = 0;
-const unsigned char CExoNetInternal::ADDRESSTYPE_UDP = 1;
+const unsigned long ECNetInternal::MAX_SOCKETS = 8;
+const unsigned long ECNetInternal::SOCKET_RECEIVEUDP = 1;
+const unsigned long ECNetInternal::SOCKET_SENDUDP = 3;
+const unsigned long ECNetInternal::SOCKET_UNRESERVED = 4;
+const unsigned char ECNetInternal::ADDRESSTYPE_NONE = 0;
+const unsigned char ECNetInternal::ADDRESSTYPE_UDP = 1;
 
-const unsigned long CExoNet::CONNECTIONID_INVALIDID = 0xFFFFFFFD;
-const unsigned long CExoNet::CONNECTIONID_BROADCAST = 0xFFFFFFFF;
-const int CExoNet::CONNECTIONS_MAXIMUM = 1024;
-const unsigned long CExoNet::PROTOCOL_UDP = 1;
-const unsigned long CExoNet::PROTOCOL_ADDRTRANSLATE = 8;
-const unsigned long CExoNet::MAX_MESSAGE_LENGTH = 960;
-const unsigned long CExoNet::MIN_DESIRED_MESSAGE_LENGTH = 512;
-const unsigned long CExoNet::FRAME_HEADER_LENGTH = 12;
-const unsigned long CExoNet::FRAME_CRC_INCREMENT = 3;
-const unsigned long CExoNet::MESSAGETYPE_DATA = 0;
-const unsigned long CExoNet::MESSAGETYPE_ACK = 1;
-const unsigned long CExoNet::MESSAGETYPE_NAK = 2;
-const unsigned long CExoNet::MAX_NETADDRESS_CLEARTIME = 900;
-const unsigned long CExoNet::PORT_INVALIDPORT = 0xFFFFFFFF;
-const unsigned long CExoNet::ADDRESS_TRANSLATION_PENDING = 2;
-const unsigned long CExoNet::INSTANCE_CLIENT = 0;
-const unsigned long CExoNet::INSTANCE_SERVER = 1;
+const unsigned long ECNet::CONNECTIONID_INVALIDID = 0xFFFFFFFD;
+const unsigned long ECNet::CONNECTIONID_BROADCAST = 0xFFFFFFFF;
+const int ECNet::CONNECTIONS_MAXIMUM = 1024;
+const unsigned long ECNet::PROTOCOL_UDP = 1;
+const unsigned long ECNet::PROTOCOL_ADDRTRANSLATE = 8;
+const unsigned long ECNet::MAX_MESSAGE_LENGTH = 960;
+const unsigned long ECNet::MIN_DESIRED_MESSAGE_LENGTH = 512;
+const unsigned long ECNet::FRAME_HEADER_LENGTH = 12;
+const unsigned long ECNet::FRAME_CRC_INCREMENT = 3;
+const unsigned long ECNet::MESSAGETYPE_DATA = 0;
+const unsigned long ECNet::MESSAGETYPE_ACK = 1;
+const unsigned long ECNet::MESSAGETYPE_NAK = 2;
+const unsigned long ECNet::MAX_NETADDRESS_CLEARTIME = 900;
+const unsigned long ECNet::PORT_INVALIDPORT = 0xFFFFFFFF;
+const unsigned long ECNet::ADDRESS_TRANSLATION_PENDING = 2;
+const unsigned long ECNet::INSTANCE_CLIENT = 0;
+const unsigned long ECNet::INSTANCE_SERVER = 1;
 
 // PC 0x00A40740
-CExoNetInternal::CExoNetInternal(CClientExoApp* pExoApp)
+ECNetInternal::ECNetInternal(CClientExoApp* pExoApp)
     : m_csNetworkAddresses(true, 0),
       m_csAddressTranslation(true, 0)
 {
@@ -62,17 +62,17 @@ CExoNetInternal::CExoNetInternal(CClientExoApp* pExoApp)
 
     WinSockInitialize();
 
-    m_pExtendableBuffer = new CExoNetExtendableBuffer();
+    m_pExtendableBuffer = new ECNetExtendableBuffer();
     m_bIncomingMessageProcessing = FALSE;
-    m_nCurrentFrame = CExoNetExtendableBuffer::INVALID_FRAME;
-    m_nNextFrame = CExoNetExtendableBuffer::INVALID_FRAME;
+    m_nCurrentFrame = ECNetExtendableBuffer::INVALID_FRAME;
+    m_nNextFrame = ECNetExtendableBuffer::INVALID_FRAME;
     m_nProtocolOptions = 0xFFFFFFFF;
 }
 
 // PC 0x00A408E0
-BOOL CExoNetInternal::GetProtocolInitialized(unsigned long nProtocol)
+BOOL ECNetInternal::GetProtocolInitialized(unsigned long nProtocol)
 {
-    if (nProtocol == CExoNet::PROTOCOL_UDP && m_aSockets[SOCKET_RECEIVEUDP] != INVALID_SOCKET)
+    if (nProtocol == ECNet::PROTOCOL_UDP && m_aSockets[SOCKET_RECEIVEUDP] != INVALID_SOCKET)
     {
         return TRUE;
     }
@@ -80,22 +80,22 @@ BOOL CExoNetInternal::GetProtocolInitialized(unsigned long nProtocol)
 }
 
 // PC 0x00A40900
-unsigned long CExoNetInternal::GetProtocolReceivePort(unsigned long nProtocol)
+unsigned long ECNetInternal::GetProtocolReceivePort(unsigned long nProtocol)
 {
-    if (nProtocol == CExoNet::PROTOCOL_UDP && m_aSockets[SOCKET_RECEIVEUDP] != INVALID_SOCKET)
+    if (nProtocol == ECNet::PROTOCOL_UDP && m_aSockets[SOCKET_RECEIVEUDP] != INVALID_SOCKET)
     {
         return m_nReceivePort;
     }
-    return CExoNet::PORT_INVALIDPORT;
+    return ECNet::PORT_INVALIDPORT;
 }
 
 // PC 0x00A40920
-BOOL CExoNetInternal::SendMessage(unsigned long nConnectionId, unsigned char* pData, unsigned long nSize,
+BOOL ECNetInternal::SendMessage(unsigned long nConnectionId, unsigned char* pData, unsigned long nSize,
                                   unsigned long nProtocol, unsigned long nPort)
 {
     sockaddr_in cAddress;
 
-    if (nConnectionId == CExoNet::CONNECTIONID_BROADCAST && nProtocol == CExoNet::PROTOCOL_UDP)
+    if (nConnectionId == ECNet::CONNECTIONID_BROADCAST && nProtocol == ECNet::PROTOCOL_UDP)
     {
         cAddress.sin_family = AF_INET;
         cAddress.sin_port = htons((u_short)nPort);
@@ -117,17 +117,17 @@ BOOL CExoNetInternal::SendMessage(unsigned long nConnectionId, unsigned char* pD
 }
 
 // PC 0x00A40A30
-BOOL CExoNetInternal::StartIncomingMessageProcessing()
+BOOL ECNetInternal::StartIncomingMessageProcessing()
 {
     m_bIncomingMessageProcessing = TRUE;
     m_pExtendableBuffer->LockExtBufferInstance();
     m_nCurrentFrame = m_pExtendableBuffer->GetFirstUsedFrame(TRUE);
-    m_nNextFrame = CExoNetExtendableBuffer::INVALID_FRAME;
+    m_nNextFrame = ECNetExtendableBuffer::INVALID_FRAME;
     return TRUE;
 }
 
 // PC 0x00A40A70
-BOOL CExoNetInternal::FetchIncomingMessage(unsigned long* pConnectionId, unsigned char** pData, unsigned long* pSize)
+BOOL ECNetInternal::FetchIncomingMessage(unsigned long* pConnectionId, unsigned char** pData, unsigned long* pSize)
 {
     BOOL bResult = m_pExtendableBuffer->GetFrameData(m_nCurrentFrame, pData, pSize, pConnectionId, &m_nNextFrame,
                                                      m_bIncomingMessageProcessing);
@@ -139,7 +139,7 @@ BOOL CExoNetInternal::FetchIncomingMessage(unsigned long* pConnectionId, unsigne
 }
 
 // PC 0x00A40AC0
-BOOL CExoNetInternal::RemoveIncomingMessage()
+BOOL ECNetInternal::RemoveIncomingMessage()
 {
     m_pExtendableBuffer->LockExtBufferInstance();
     m_pExtendableBuffer->ChangeFrameReference(m_nCurrentFrame, -1, m_bIncomingMessageProcessing);
@@ -148,17 +148,17 @@ BOOL CExoNetInternal::RemoveIncomingMessage()
 }
 
 // PC 0x00A40B00
-BOOL CExoNetInternal::EndIncomingMessageProcessing()
+BOOL ECNetInternal::EndIncomingMessageProcessing()
 {
     m_bIncomingMessageProcessing = FALSE;
-    m_nCurrentFrame = CExoNetExtendableBuffer::INVALID_FRAME;
-    m_nNextFrame = CExoNetExtendableBuffer::INVALID_FRAME;
+    m_nCurrentFrame = ECNetExtendableBuffer::INVALID_FRAME;
+    m_nNextFrame = ECNetExtendableBuffer::INVALID_FRAME;
     m_pExtendableBuffer->UnlockExtBufferInstance();
     return TRUE;
 }
 
 // PC 0x00A40B40
-BOOL CExoNetInternal::TranslateAddressFromString(char* pString, unsigned long* pProtocol, unsigned char* pAddress,
+BOOL ECNetInternal::TranslateAddressFromString(char* pString, unsigned long* pProtocol, unsigned char* pAddress,
                                                  unsigned char* pAddressExtra, unsigned long* pPort)
 {
     unsigned long nAddress1;
@@ -172,7 +172,7 @@ BOOL CExoNetInternal::TranslateAddressFromString(char* pString, unsigned long* p
     char* pHost = strtok(szAddress, ":");
     if (nFields == 5)
     {
-        *pProtocol = CExoNet::PROTOCOL_UDP;
+        *pProtocol = ECNet::PROTOCOL_UDP;
         *(unsigned long*)pAddress = inet_addr(pHost);
         return TRUE;
     }
@@ -180,22 +180,22 @@ BOOL CExoNetInternal::TranslateAddressFromString(char* pString, unsigned long* p
 }
 
 // PC 0x00A40C00
-unsigned long CExoNetInternal::SetNetworkAddressData(unsigned long nProtocol, unsigned char* pAddress,
+unsigned long ECNetInternal::SetNetworkAddressData(unsigned long nProtocol, unsigned char* pAddress,
                                                      unsigned char* pAddressExtra, unsigned long nPort)
 {
-    unsigned long nFreeConnectionId = CExoNet::CONNECTIONID_INVALIDID;
+    unsigned long nFreeConnectionId = ECNet::CONNECTIONID_INVALIDID;
 
     m_csNetworkAddresses.Lock(INFINITE);
 
     for (unsigned long nConnectionId = 0; nConnectionId <= m_nMaxNetworkAddressInUse; nConnectionId++)
     {
-        if (nFreeConnectionId == CExoNet::CONNECTIONID_INVALIDID &&
+        if (nFreeConnectionId == ECNet::CONNECTIONID_INVALIDID &&
             m_pNetworkAddressInUse[nConnectionId] == ADDRESSTYPE_NONE)
         {
             nFreeConnectionId = nConnectionId;
         }
 
-        if (m_pNetworkAddressInUse[nConnectionId] == ADDRESSTYPE_UDP && nProtocol == CExoNet::PROTOCOL_UDP)
+        if (m_pNetworkAddressInUse[nConnectionId] == ADDRESSTYPE_UDP && nProtocol == ECNet::PROTOCOL_UDP)
         {
             if (memcmp(pAddress, &m_pNetworkAddresses[nConnectionId].sin_addr, 4) == 0 &&
                 nPort == m_pNetworkAddresses[nConnectionId].sin_port)
@@ -206,7 +206,7 @@ unsigned long CExoNetInternal::SetNetworkAddressData(unsigned long nProtocol, un
         }
     }
 
-    if (nFreeConnectionId == CExoNet::CONNECTIONID_INVALIDID)
+    if (nFreeConnectionId == ECNet::CONNECTIONID_INVALIDID)
     {
         unsigned long nNewSize = m_nNetworkAddresses + 4;
         unsigned char* pNewInUse = new unsigned char[nNewSize];
@@ -240,9 +240,9 @@ unsigned long CExoNetInternal::SetNetworkAddressData(unsigned long nProtocol, un
         m_nNetworkAddresses = nNewSize;
     }
 
-    if (nFreeConnectionId != CExoNet::CONNECTIONID_INVALIDID)
+    if (nFreeConnectionId != ECNet::CONNECTIONID_INVALIDID)
     {
-        if (nProtocol == CExoNet::PROTOCOL_UDP)
+        if (nProtocol == ECNet::PROTOCOL_UDP)
         {
             m_pNetworkAddressInUse[nFreeConnectionId] = ADDRESSTYPE_UDP;
             m_pNetworkAddresses[nFreeConnectionId].sin_addr.s_addr = *(unsigned long*)pAddress;
@@ -266,21 +266,21 @@ unsigned long CExoNetInternal::SetNetworkAddressData(unsigned long nProtocol, un
     }
 
     m_csNetworkAddresses.Unlock();
-    return CExoNet::CONNECTIONID_INVALIDID;
+    return ECNet::CONNECTIONID_INVALIDID;
 }
 
 // PC 0x00A40F10
-unsigned long CExoNetInternal::GetNetworkAddressPort(unsigned long nConnectionId)
+unsigned long ECNetInternal::GetNetworkAddressPort(unsigned long nConnectionId)
 {
     if (nConnectionId < m_nNetworkAddresses)
     {
         return m_pNetworkAddresses[nConnectionId].sin_port;
     }
-    return CExoNet::PORT_INVALIDPORT;
+    return ECNet::PORT_INVALIDPORT;
 }
 
 // PC 0x00A40F30
-BOOL CExoNetInternal::GetNetworkAddressData(unsigned long nConnectionId, unsigned long* pProtocol,
+BOOL ECNetInternal::GetNetworkAddressData(unsigned long nConnectionId, unsigned long* pProtocol,
                                             unsigned char** pAddress, unsigned char** pAddressExtra,
                                             unsigned long* pPort)
 {
@@ -291,7 +291,7 @@ BOOL CExoNetInternal::GetNetworkAddressData(unsigned long nConnectionId, unsigne
 
     if (m_pNetworkAddressInUse[nConnectionId] == ADDRESSTYPE_UDP)
     {
-        *pProtocol = CExoNet::PROTOCOL_UDP;
+        *pProtocol = ECNet::PROTOCOL_UDP;
         *(unsigned long*)*pAddress = m_pNetworkAddresses[nConnectionId].sin_addr.s_addr;
         *pPort = m_pNetworkAddresses[nConnectionId].sin_port;
         return TRUE;
@@ -300,14 +300,14 @@ BOOL CExoNetInternal::GetNetworkAddressData(unsigned long nConnectionId, unsigne
 }
 
 // PC 0x00A40F90
-BOOL CExoNetInternal::CompareToLocalAddress(unsigned long nProtocol, unsigned char* pAddress,
+BOOL ECNetInternal::CompareToLocalAddress(unsigned long nProtocol, unsigned char* pAddress,
                                             unsigned char* pAddressExtra)
 {
-    if (nProtocol == CExoNet::PROTOCOL_UDP)
+    if (nProtocol == ECNet::PROTOCOL_UDP)
     {
         if (m_bLocalAddressesEnumerated == FALSE)
         {
-            EnumerateLocalAddresses(CExoNet::PROTOCOL_UDP);
+            EnumerateLocalAddresses(ECNet::PROTOCOL_UDP);
             if (m_bLocalAddressesEnumerated == FALSE)
             {
                 return FALSE;
@@ -326,13 +326,13 @@ BOOL CExoNetInternal::CompareToLocalAddress(unsigned long nProtocol, unsigned ch
 }
 
 // PC 0x00A41080
-unsigned long CExoNetInternal::GetNumberLocalAdapters(unsigned long nProtocol)
+unsigned long ECNetInternal::GetNumberLocalAdapters(unsigned long nProtocol)
 {
-    if (nProtocol == CExoNet::PROTOCOL_UDP)
+    if (nProtocol == ECNet::PROTOCOL_UDP)
     {
         if (m_bLocalAddressesEnumerated == FALSE)
         {
-            EnumerateLocalAddresses(CExoNet::PROTOCOL_UDP);
+            EnumerateLocalAddresses(ECNet::PROTOCOL_UDP);
             if (m_bLocalAddressesEnumerated == FALSE)
             {
                 return 0;
@@ -344,7 +344,7 @@ unsigned long CExoNetInternal::GetNumberLocalAdapters(unsigned long nProtocol)
 }
 
 // PC 0x00A410B0
-BOOL CExoNetInternal::SetConnectionIdTimer(unsigned long nConnectionId)
+BOOL ECNetInternal::SetConnectionIdTimer(unsigned long nConnectionId)
 {
     if (nConnectionId < m_nNetworkAddresses && m_pNetworkAddressInUse[nConnectionId] != ADDRESSTYPE_NONE)
     {
@@ -355,7 +355,7 @@ BOOL CExoNetInternal::SetConnectionIdTimer(unsigned long nConnectionId)
 }
 
 // PC 0x00A410F0
-void CExoNetInternal::ClearNetworkAddressProtect()
+void ECNetInternal::ClearNetworkAddressProtect()
 {
     for (unsigned long nConnectionId = 0; nConnectionId < m_nNetworkAddresses; nConnectionId++)
     {
@@ -364,7 +364,7 @@ void CExoNetInternal::ClearNetworkAddressProtect()
 }
 
 // PC 0x00A41120
-BOOL CExoNetInternal::SetNetworkAddressProtect(unsigned long nConnectionId, BOOL bProtect)
+BOOL ECNetInternal::SetNetworkAddressProtect(unsigned long nConnectionId, BOOL bProtect)
 {
     if (nConnectionId >= m_nNetworkAddresses)
     {
@@ -386,7 +386,7 @@ BOOL CExoNetInternal::SetNetworkAddressProtect(unsigned long nConnectionId, BOOL
 }
 
 // PC 0x00A41170
-void CExoNetInternal::ClearUnusedNetworkAddresses(unsigned long nSeconds)
+void ECNetInternal::ClearUnusedNetworkAddresses(unsigned long nSeconds)
 {
     unsigned long nMilliseconds = nSeconds * 1000;
 
@@ -472,7 +472,7 @@ int ReceiveUDPTask::Execute(float fTimeSlice)
 }
 
 // PC 0x00A41410
-void CExoNetInternal::ShutDown()
+void ECNetInternal::ShutDown()
 {
     if (m_pExtendableBuffer != NULL)
     {
@@ -498,12 +498,12 @@ void CExoNetInternal::ShutDown()
 }
 
 // PC 0x00A41480
-void CExoNetInternal::StoreMessage(unsigned char* pData, unsigned long nSize, unsigned long nConnectionId)
+void ECNetInternal::StoreMessage(unsigned char* pData, unsigned long nSize, unsigned long nConnectionId)
 {
     m_pExtendableBuffer->LockExtBufferInstance();
     SetConnectionIdTimer(nConnectionId);
     unsigned short nFrame = m_pExtendableBuffer->GetUnusedFrame(TRUE);
-    if (nFrame != CExoNetExtendableBuffer::INVALID_FRAME &&
+    if (nFrame != ECNetExtendableBuffer::INVALID_FRAME &&
         m_pExtendableBuffer->SetFrameData(nFrame, pData, nSize, nConnectionId, 0, TRUE) == TRUE)
     {
         m_pExtendableBuffer->ChangeFrameReference(nFrame, 1, TRUE);
@@ -512,7 +512,7 @@ void CExoNetInternal::StoreMessage(unsigned char* pData, unsigned long nSize, un
 }
 
 // PC 0x00A41500
-BOOL CExoNetInternal::IsLocalConnection(unsigned long nConnectionId)
+BOOL ECNetInternal::IsLocalConnection(unsigned long nConnectionId)
 {
     if (nConnectionId >= m_nNetworkAddresses || m_pNetworkAddressInUse[nConnectionId] == ADDRESSTYPE_NONE)
     {
@@ -521,7 +521,7 @@ BOOL CExoNetInternal::IsLocalConnection(unsigned long nConnectionId)
 
     if (m_pNetworkAddressInUse[nConnectionId] == ADDRESSTYPE_UDP)
     {
-        return CompareToLocalAddress(CExoNet::PROTOCOL_UDP,
+        return CompareToLocalAddress(ECNet::PROTOCOL_UDP,
                                      (unsigned char*)&m_pNetworkAddresses[nConnectionId].sin_addr, NULL);
     }
     return FALSE;
@@ -554,7 +554,7 @@ AddressTranslationTask::AddressTranslationTask(CClientExoApp* pExoApp, const std
     m_sHostName = sHostName;
 }
 
-SOCKET CExoNetInternal::GetSendUDPSocket()
+SOCKET ECNetInternal::GetSendUDPSocket()
 {
     return m_aSockets[SOCKET_SENDUDP];
 }

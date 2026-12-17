@@ -33,8 +33,8 @@
 #define NETLAYER_PLAYBACK_CONNECTIONID 2
 
 class CNetLayer;
-class CExoNetInternal;
-class CExoNetExtendableBuffer;
+class ECNetInternal;
+class ECNetExtendableBuffer;
 class CNetLayerSessionInfo;
 typedef struct z_stream_s z_stream;
 
@@ -392,11 +392,11 @@ public:
                                       unsigned long nFlags);
 
     CClientExoApp* m_pcExoApp;
-    CExoNetInternal* m_pcExoNet;
+    ECNetInternal* m_pcECNet;
     BOOL m_bInitialized;
     CNetLayerWindow m_aWindows[NETLAYER_MAX_SLIDING_WINDOWS];
     CNetLayerPlayerInfo m_pcPlayerInfo[NETLAYER_MAX_PLAYERS];
-    CExoNetExtendableBuffer* m_pebFrameStorage;
+    ECNetExtendableBuffer* m_pebFrameStorage;
     unsigned char m_pCompressionBuffer[NETLAYER_COMPRESS_BUFFER_SIZE];
     unsigned char m_pDecompressionBuffer[NETLAYER_COMPRESS_BUFFER_SIZE];
     unsigned long m_pCRCTable[NETLAYER_CRC_TABLE_SIZE];

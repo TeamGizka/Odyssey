@@ -1,10 +1,10 @@
-#include "exorandinternal.h"
+#include "ECRandInternal.h"
 #include <string.h>
 
 using ECBase::ECString;
 
 // PC 0x004E7030
-CExoRandInternal::~CExoRandInternal()
+ECRandInternal::~ECRandInternal()
 {
     if (m_pBuffer != NULL)
     {
@@ -14,7 +14,7 @@ CExoRandInternal::~CExoRandInternal()
 }
 
 // PC 0x004E7050
-unsigned long CExoRandInternal::Rand()
+unsigned long ECRandInternal::Rand()
 {
     unsigned long nState0 = m_anState[0];
     m_anState[0] = (((nState0 << m_anLeftShift[0]) ^ nState0) >> m_anRightShift[0]) ^ ((nState0 & m_anMask[0]) << m_anFeedbackShift[0]);
@@ -28,7 +28,7 @@ unsigned long CExoRandInternal::Rand()
 }
 
 // PC 0x004E70F0
-void CExoRandInternal::ReSeed(unsigned long nSeed0, unsigned long nSeed1, unsigned long nSeed2, unsigned long nSeed3)
+void ECRandInternal::ReSeed(unsigned long nSeed0, unsigned long nSeed1, unsigned long nSeed2, unsigned long nSeed3)
 {
     static unsigned long x = 0xFFFFFFFF;
 
@@ -54,7 +54,7 @@ void CExoRandInternal::ReSeed(unsigned long nSeed0, unsigned long nSeed1, unsign
 }
 
 // PC 0x004E71D0
-void CExoRandInternal::Add(unsigned char* pData, int nLength)
+void ECRandInternal::Add(unsigned char* pData, int nLength)
 {
     if (m_nBufferLength + nLength < 128)
     {
@@ -70,7 +70,7 @@ void CExoRandInternal::Add(unsigned char* pData, int nLength)
 }
 
 // PC 0x004E7250
-ECString CExoRandInternal::GetString(unsigned short nLength)
+ECString ECRandInternal::GetString(unsigned short nLength)
 {
     unsigned short nBlocks = 128 / nLength;
     unsigned short nRemainder = 128 % nLength;
@@ -133,7 +133,7 @@ ECString CExoRandInternal::GetString(unsigned short nLength)
 }
 
 // PC 0x004E7380
-void CExoRandInternal::SignalEvent()
+void ECRandInternal::SignalEvent()
 {
     LARGE_INTEGER nPerformanceCount;
     QueryPerformanceCounter(&nPerformanceCount);
@@ -172,7 +172,7 @@ void CExoRandInternal::SignalEvent()
 }
 
 // PC 0x004E7490
-void CExoRandInternal::GenSeed()
+void ECRandInternal::GenSeed()
 {
     unsigned char aStackData[128];
     SYSTEM_INFO sSystemInfo;
@@ -186,7 +186,7 @@ void CExoRandInternal::GenSeed()
 }
 
 // PC 0x004E7510
-CExoRandInternal::CExoRandInternal()
+ECRandInternal::ECRandInternal()
 {
     ECString sSeed;
 

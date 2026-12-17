@@ -1,13 +1,13 @@
-#include "exonetinternal.h"
-#include "exonetextbuffer.h"
+#include "ECNetInternal.h"
+#include "ECNetExtendableBuffer.h"
 #include "Synchronization/Task.h"
 
 using ECBase::ECString;
 
-#define CEXONETINTERNAL_MAX_HOSTNAME 256
+#define ECNETINTERNAL_MAX_HOSTNAME 256
 
 // PC 0x00A43760
-CExoNetInternal::~CExoNetInternal()
+ECNetInternal::~ECNetInternal()
 {
     for (unsigned long nSocket = 0; nSocket < MAX_SOCKETS; nSocket++)
     {
@@ -27,9 +27,9 @@ CExoNetInternal::~CExoNetInternal()
 }
 
 // PC 0x00A43810
-BOOL CExoNetInternal::ShutDownProtocol(unsigned long nProtocol)
+BOOL ECNetInternal::ShutDownProtocol(unsigned long nProtocol)
 {
-    if (nProtocol == CExoNet::PROTOCOL_UDP)
+    if (nProtocol == ECNet::PROTOCOL_UDP)
     {
         if (m_aSockets[SOCKET_RECEIVEUDP] != INVALID_SOCKET)
         {
@@ -47,7 +47,7 @@ BOOL CExoNetInternal::ShutDownProtocol(unsigned long nProtocol)
 }
 
 // PC 0x00A43880
-void CExoNetInternal::WinSockInitialize()
+void ECNetInternal::WinSockInitialize()
 {
     WSADATA cWSAData;
 
@@ -64,31 +64,31 @@ void CExoNetInternal::WinSockInitialize()
 }
 
 // PC 0x00A43900
-BOOL CExoNetInternal::MessageArrived(unsigned long nProtocol, unsigned long nSocket, unsigned long nEvent,
+BOOL ECNetInternal::MessageArrived(unsigned long nProtocol, unsigned long nSocket, unsigned long nEvent,
                                      BOOL bRemoveMessage)
 {
-    char pData[CEXONET_MAX_MESSAGE_LENGTH];
+    char pData[ECNET_MAX_MESSAGE_LENGTH];
     sockaddr_in cAddress;
     int nAddressLength;
 
     cAddress.sin_family = 0;
     cAddress.sin_port = 0;
 
-    if (nProtocol == CExoNet::PROTOCOL_UDP)
+    if (nProtocol == ECNet::PROTOCOL_UDP)
     {
         nAddressLength = sizeof(cAddress);
-        int nSize = recvfrom(nSocket, pData, CExoNet::MAX_MESSAGE_LENGTH, bRemoveMessage ? 0 : MSG_PEEK,
+        int nSize = recvfrom(nSocket, pData, ECNet::MAX_MESSAGE_LENGTH, bRemoveMessage ? 0 : MSG_PEEK,
                              (sockaddr*)&cAddress, &nAddressLength);
         if (nSize == SOCKET_ERROR)
         {
             return FALSE;
         }
 
-        if (nProtocol == CExoNet::PROTOCOL_UDP)
+        if (nProtocol == ECNet::PROTOCOL_UDP)
         {
             unsigned long nConnectionId = SetNetworkAddressData(nProtocol, (unsigned char*)&cAddress.sin_addr, NULL,
                                                                 ntohs(cAddress.sin_port));
-            if (nConnectionId != CExoNet::CONNECTIONID_INVALIDID)
+            if (nConnectionId != ECNet::CONNECTIONID_INVALIDID)
             {
                 StoreMessage((unsigned char*)pData, nSize, nConnectionId);
             }
@@ -98,18 +98,18 @@ BOOL CExoNetInternal::MessageArrived(unsigned long nProtocol, unsigned long nSoc
 }
 
 // PC 0x00A439E0
-BOOL CExoNetInternal::EnumerateLocalAddresses(unsigned long nProtocol)
+BOOL ECNetInternal::EnumerateLocalAddresses(unsigned long nProtocol)
 {
-    char szHostName[CEXONETINTERNAL_MAX_HOSTNAME];
+    char szHostName[ECNETINTERNAL_MAX_HOSTNAME];
 
-    if (nProtocol == CExoNet::PROTOCOL_UDP)
+    if (nProtocol == ECNet::PROTOCOL_UDP)
     {
         m_nLocalAddresses = 0;
         m_aLocalAddresses[0].sin_addr.s_addr = htonl(INADDR_LOOPBACK);
         m_nLocalAddresses++;
 
         int nAddress = 1;
-        gethostname(szHostName, CEXONETINTERNAL_MAX_HOSTNAME - 1);
+        gethostname(szHostName, ECNETINTERNAL_MAX_HOSTNAME - 1);
         hostent* pHost = gethostbyname(szHostName);
         for (; pHost->h_addr_list[nAddress] != NULL; nAddress++)
         {
@@ -122,7 +122,7 @@ BOOL CExoNetInternal::EnumerateLocalAddresses(unsigned long nProtocol)
 }
 
 // PC 0x00A43AB0
-unsigned long CExoNetInternal::AddressTranslationAvailable()
+unsigned long ECNetInternal::AddressTranslationAvailable()
 {
     unsigned long nResult;
 
@@ -133,7 +133,7 @@ unsigned long CExoNetInternal::AddressTranslationAvailable()
     }
     else if (m_bAddressTranslationComplete == FALSE)
     {
-        nResult = CExoNet::ADDRESS_TRANSLATION_PENDING;
+        nResult = ECNet::ADDRESS_TRANSLATION_PENDING;
     }
     else
     {
@@ -144,7 +144,7 @@ unsigned long CExoNetInternal::AddressTranslationAvailable()
 }
 
 // PC 0x00A43B10
-void CExoNetInternal::GetAddressTranslation(unsigned char* pAddress)
+void ECNetInternal::GetAddressTranslation(unsigned char* pAddress)
 {
     m_csAddressTranslation.Lock(INFINITE);
     if (m_bAddressTranslationComplete == TRUE && m_bAddressTranslationSucceeded == TRUE)
@@ -155,7 +155,7 @@ void CExoNetInternal::GetAddressTranslation(unsigned char* pAddress)
 }
 
 // PC 0x00A43B50
-void CExoNetInternal::EndAddressTranslation()
+void ECNetInternal::EndAddressTranslation()
 {
     m_csAddressTranslation.Lock(INFINITE);
     if (m_bAddressTranslationComplete == FALSE)
@@ -169,7 +169,7 @@ void CExoNetInternal::EndAddressTranslation()
 }
 
 // PC 0x00A43BA0
-int CExoNetInternal::GetTCPMessage(int* pConnection, char** pData, int* pSize)
+int ECNetInternal::GetTCPMessage(int* pConnection, char** pData, int* pSize)
 {
     fd_set cReadSet;
     FD_ZERO(&cReadSet);
@@ -200,7 +200,7 @@ int CExoNetInternal::GetTCPMessage(int* pConnection, char** pData, int* pSize)
 }
 
 // PC 0x00A43C80
-BOOL CExoNetInternal::SendTCPMessage(unsigned long nConnection, char* pData, int nSize)
+BOOL ECNetInternal::SendTCPMessage(unsigned long nConnection, char* pData, int nSize)
 {
     if (m_aTCPConnected[nConnection] && nConnection <= TCP_CONNECTIONS - 1)
     {
@@ -210,7 +210,7 @@ BOOL CExoNetInternal::SendTCPMessage(unsigned long nConnection, char* pData, int
 }
 
 // PC 0x00A43CC0
-BOOL CExoNetInternal::CloseTCPConnection(unsigned long nConnection)
+BOOL ECNetInternal::CloseTCPConnection(unsigned long nConnection)
 {
     if (m_aTCPConnected[nConnection] && nConnection <= TCP_CONNECTIONS - 1)
     {
@@ -222,7 +222,7 @@ BOOL CExoNetInternal::CloseTCPConnection(unsigned long nConnection)
 }
 
 // PC 0x00A43D10
-BOOL CExoNetInternal::InitializeProtocol(unsigned long nProtocol, unsigned long nSendPort, unsigned long nReceivePort,
+BOOL ECNetInternal::InitializeProtocol(unsigned long nProtocol, unsigned long nSendPort, unsigned long nReceivePort,
                                          unsigned long nProtocolOptions)
 {
     sockaddr_in cAddress;
@@ -231,7 +231,7 @@ BOOL CExoNetInternal::InitializeProtocol(unsigned long nProtocol, unsigned long 
 
     m_nProtocolOptions = nProtocolOptions;
 
-    if (nProtocol != CExoNet::PROTOCOL_UDP || m_aSockets[SOCKET_RECEIVEUDP] != INVALID_SOCKET ||
+    if (nProtocol != ECNet::PROTOCOL_UDP || m_aSockets[SOCKET_RECEIVEUDP] != INVALID_SOCKET ||
         m_aSockets[SOCKET_SENDUDP] != INVALID_SOCKET)
     {
         return FALSE;
@@ -293,7 +293,7 @@ BOOL CExoNetInternal::InitializeProtocol(unsigned long nProtocol, unsigned long 
 }
 
 // PC 0x00A43F60
-const ECString& CExoNetInternal::GetNetworkAddressString(unsigned long nConnectionId)
+const ECString& ECNetInternal::GetNetworkAddressString(unsigned long nConnectionId)
 {
     if (nConnectionId >= m_nNetworkAddresses || m_pNetworkAddressInUse[nConnectionId] == ADDRESSTYPE_NONE)
     {
@@ -309,16 +309,16 @@ const ECString& CExoNetInternal::GetNetworkAddressString(unsigned long nConnecti
 }
 
 // PC 0x00A44020
-const ECString& CExoNetInternal::GetLocalHostAddressString()
+const ECString& ECNetInternal::GetLocalHostAddressString()
 {
     static ECString sAddress;
-    char szHostName[CEXONETINTERNAL_MAX_HOSTNAME];
+    char szHostName[ECNETINTERNAL_MAX_HOSTNAME];
     WSADATA cWSAData;
 
     sAddress = L"";
     BOOL bStarted = FALSE;
-    if (gethostname(szHostName, CEXONETINTERNAL_MAX_HOSTNAME - 1) == 0 ||
-        (WSAStartup(MAKEWORD(2, 0), &cWSAData) == 0 && (bStarted = TRUE, gethostname(szHostName, CEXONETINTERNAL_MAX_HOSTNAME - 1) == 0)))
+    if (gethostname(szHostName, ECNETINTERNAL_MAX_HOSTNAME - 1) == 0 ||
+        (WSAStartup(MAKEWORD(2, 0), &cWSAData) == 0 && (bStarted = TRUE, gethostname(szHostName, ECNETINTERNAL_MAX_HOSTNAME - 1) == 0)))
     {
         hostent* pHost = gethostbyname(szHostName);
         if (pHost != NULL)
@@ -334,9 +334,9 @@ const ECString& CExoNetInternal::GetLocalHostAddressString()
 }
 
 // PC 0x00A44180
-const ECString& CExoNetInternal::GetLocalAdapterString(unsigned long nProtocol, unsigned long nAdapter)
+const ECString& ECNetInternal::GetLocalAdapterString(unsigned long nProtocol, unsigned long nAdapter)
 {
-    if (nProtocol == CExoNet::PROTOCOL_UDP && m_bLocalAddressesEnumerated && nAdapter < (unsigned long)m_nLocalAddresses)
+    if (nProtocol == ECNet::PROTOCOL_UDP && m_bLocalAddressesEnumerated && nAdapter < (unsigned long)m_nLocalAddresses)
     {
         unsigned char nAddress1 = m_aLocalAddresses[nAdapter].sin_addr.S_un.S_un_b.s_b1;
         unsigned char nAddress2 = m_aLocalAddresses[nAdapter].sin_addr.S_un.S_un_b.s_b2;
@@ -349,7 +349,7 @@ const ECString& CExoNetInternal::GetLocalAdapterString(unsigned long nProtocol, 
 }
 
 // PC 0x00A44270
-void CExoNetInternal::StartAddressTranslation(const ECString& sInternetAddress)
+void ECNetInternal::StartAddressTranslation(const ECString& sInternetAddress)
 {
     m_csAddressTranslation.Lock(INFINITE);
     memset(&m_cTranslatedAddress, 0, sizeof(m_cTranslatedAddress));
@@ -379,7 +379,7 @@ void CExoNetInternal::StartAddressTranslation(const ECString& sInternetAddress)
 }
 
 // PC 0x00A44410
-void CExoNetInternal::ReportWinSockError()
+void ECNetInternal::ReportWinSockError()
 {
     ECString sError("No Error");
     int nError = WSAGetLastError();
@@ -564,7 +564,7 @@ void CExoNetInternal::ReportWinSockError()
 }
 
 // PC 0x00A45320
-BOOL CExoNetInternal::OpenTCPConnection(unsigned long nConnection, const ECString& sAddress, int nPort)
+BOOL ECNetInternal::OpenTCPConnection(unsigned long nConnection, const ECString& sAddress, int nPort)
 {
     if (m_aTCPConnected[nConnection] == TRUE || nConnection > TCP_CONNECTIONS)
     {
@@ -599,7 +599,7 @@ BOOL CExoNetInternal::OpenTCPConnection(unsigned long nConnection, const ECStrin
 }
 
 // PC 0x00A45440
-void CExoNetInternal::SetAddressTranslationResult(hostent* pHost)
+void ECNetInternal::SetAddressTranslationResult(hostent* pHost)
 {
     m_csAddressTranslation.Lock(INFINITE);
     m_bAddressTranslationComplete = TRUE;

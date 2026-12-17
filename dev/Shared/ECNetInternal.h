@@ -1,9 +1,9 @@
-#ifndef EXONETINTERNAL_H
-#define EXONETINTERNAL_H
+#ifndef ECNETINTERNAL_H
+#define ECNETINTERNAL_H
 
 #include <winsock2.h>
 #include <string>
-#include "../include/exonet.h"
+#include "../include/ECNet.h"
 #include "BaseClasses/ECString.h"
 #include "Synchronization/CriticalSection.h"
 #include "Synchronization/Task.h"
@@ -12,13 +12,13 @@
 class INetLayer;
 
 class CClientExoApp;
-class CExoNetExtendableBuffer;
+class ECNetExtendableBuffer;
 
-#define CEXONETINTERNAL_MAX_SOCKETS 8
-#define CEXONETINTERNAL_MAX_LOCAL_ADDRESSES 128
-#define CEXONETINTERNAL_ADDRESS_TRANSLATION_BUFFER MAXGETHOSTSTRUCT
+#define ECNETINTERNAL_MAX_SOCKETS 8
+#define ECNETINTERNAL_MAX_LOCAL_ADDRESSES 128
+#define ECNETINTERNAL_ADDRESS_TRANSLATION_BUFFER MAXGETHOSTSTRUCT
 
-class CExoNetInternal
+class ECNetInternal
 {
 public:
     static const unsigned long MAX_SOCKETS;
@@ -29,8 +29,8 @@ public:
     static const unsigned char ADDRESSTYPE_UDP;
     static const unsigned long TCP_CONNECTIONS = 8;
 
-    CExoNetInternal(CClientExoApp* pExoApp);
-    ~CExoNetInternal();
+    ECNetInternal(CClientExoApp* pExoApp);
+    ~ECNetInternal();
 
     BOOL GetProtocolInitialized(unsigned long nProtocol);
     unsigned long GetProtocolReceivePort(unsigned long nProtocol);
@@ -78,7 +78,7 @@ public:
     SOCKET GetSendUDPSocket();
 
     BOOL m_bWinSockInitialized;
-    SOCKET m_aSockets[CEXONETINTERNAL_MAX_SOCKETS];
+    SOCKET m_aSockets[ECNETINTERNAL_MAX_SOCKETS];
     unsigned long m_nReceivePort;
     unsigned long m_nSendPort;
     unsigned long m_nMaxNetworkAddressInUse;
@@ -89,15 +89,15 @@ public:
     BOOL* m_pNetworkAddressProtected;
     BOOL m_bLocalAddressesEnumerated;
     int m_nLocalAddresses;
-    sockaddr_in m_aLocalAddresses[CEXONETINTERNAL_MAX_LOCAL_ADDRESSES];
+    sockaddr_in m_aLocalAddresses[ECNETINTERNAL_MAX_LOCAL_ADDRESSES];
     Multithreading::CriticalSection m_csNetworkAddresses;
-    CExoNetExtendableBuffer* m_pExtendableBuffer;
+    ECNetExtendableBuffer* m_pExtendableBuffer;
     BOOL m_bIncomingMessageProcessing;
     unsigned short m_nCurrentFrame;
     unsigned short m_nNextFrame;
     Multithreading::CriticalSection m_csAddressTranslation;
     HANDLE m_hAddressTranslation;
-    char m_pAddressTranslationBuffer[CEXONETINTERNAL_ADDRESS_TRANSLATION_BUFFER];
+    char m_pAddressTranslationBuffer[ECNETINTERNAL_ADDRESS_TRANSLATION_BUFFER];
     BOOL m_bAddressTranslationStarted;
     BOOL m_bAddressTranslationComplete;
     BOOL m_bAddressTranslationSucceeded;

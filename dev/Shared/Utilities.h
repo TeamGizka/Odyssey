@@ -4,7 +4,7 @@
 #include "BaseClasses/ECString.h"
 
 class ECLog;
-class CExoRandInternal;
+class ECRandInternal;
 class UniqueIDGenerator;
 class FileNameAliasing;
 
@@ -37,11 +37,11 @@ public:
     static unsigned __int64 GetTimeStamp();
     static void BeginProfile(int nCategory);
     static FileNameAliasing* GetFileNameAliasing();
-    static CExoRandInternal* GetRandom();
+    static ECRandInternal* GetRandom();
 
     UniqueIDGenerator* GetUniqueIDGeneratorInternal();
     ECLog* GetLogInternal();
-    CExoRandInternal* GetRandomInternal();
+    ECRandInternal* GetRandomInternal();
     FileNameAliasing* GetFileNameAliasingInternal();
     unsigned __int64 GetTimeStampInternal();
     bool IsShuttingDown();
@@ -56,7 +56,7 @@ private:
 
     UniqueIDGenerator*               m_pUniqueIDGenerator;
     ECLog*                           m_pLog;
-    CExoRandInternal*                m_pRandom;
+    ECRandInternal*                m_pRandom;
     unsigned __int64                 m_nTimerFrequency;
     FileNameAliasing*                m_pFileNameAliasing;
     StringEntry*                     m_apStringTable[StringTable_Count];

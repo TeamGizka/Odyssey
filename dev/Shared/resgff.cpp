@@ -840,13 +840,13 @@ CResRef CResGFF::ReadFieldCResRef(CResStruct* pStructure, const char* szLabel, B
 }
 
 // PC 0x00A371F0
-ECString CResGFF::ReadFieldCExoString(CResStruct* pStructure, const char* szLabel, BOOL& bSuccess, const ECString& sDefault)
+ECString CResGFF::ReadFieldECString(CResStruct* pStructure, const char* szLabel, BOOL& bSuccess, const ECString& sDefault)
 {
     if (pStructure != NULL && szLabel != NULL)
     {
         unsigned long nField = GetFieldByLabel(pStructure, szLabel);
         CResGFFField* pField = GetField(pStructure, nField);
-        if (pField != NULL && pField->m_nType == RESGFF_FIELD_CEXOSTRING)
+        if (pField != NULL && pField->m_nType == RESGFF_FIELD_ECSTRING)
         {
             unsigned long nSize;
             unsigned long* pData = (unsigned long*)GetDataField(pField, nSize);
@@ -881,14 +881,14 @@ ECString CResGFF::ReadFieldCExoString(CResStruct* pStructure, const char* szLabe
 }
 
 // PC 0x00A37300
-TlkString CResGFF::ReadFieldCExoLocString(CResStruct* pStructure, const char* szLabel, BOOL& bSuccess, const TlkString& lsDefault)
+TlkString CResGFF::ReadFieldTlkString(CResStruct* pStructure, const char* szLabel, BOOL& bSuccess, const TlkString& lsDefault)
 {
     TlkString lsResult;
     if (pStructure != NULL && szLabel != NULL)
     {
         unsigned long nField = GetFieldByLabel(pStructure, szLabel);
         CResGFFField* pField = GetField(pStructure, nField);
-        if (pField != NULL && pField->m_nType == RESGFF_FIELD_CEXOLOCSTRING)
+        if (pField != NULL && pField->m_nType == RESGFF_FIELD_TLKSTRING)
         {
             unsigned long nSize;
             unsigned long* pData = (unsigned long*)GetDataField(pField, nSize);
@@ -1215,7 +1215,7 @@ BOOL CResGFF::WriteFieldFLOAT(CResStruct* pStructure, float fValue, const char* 
 }
 
 // PC 0x00A379D0
-BOOL CResGFF::WriteFieldCExoString(CResStruct* pStructure, const ECString& sValue, const char* szLabel)
+BOOL CResGFF::WriteFieldECString(CResStruct* pStructure, const ECString& sValue, const char* szLabel)
 {
     if (pStructure == NULL || szLabel == NULL)
     {
@@ -1232,7 +1232,7 @@ BOOL CResGFF::WriteFieldCExoString(CResStruct* pStructure, const ECString& sValu
     }
     if (pField == NULL)
     {
-        pField = AddField(pStructure, szLabel, RESGFF_FIELD_CEXOSTRING);
+        pField = AddField(pStructure, szLabel, RESGFF_FIELD_ECSTRING);
         if (pField == NULL)
         {
             return FALSE;

@@ -1,7 +1,7 @@
 #include "../include/netlayerinternal.h"
-#include "../include/exonet.h"
-#include "exonetinternal.h"
-#include "exonetextbuffer.h"
+#include "../include/ECNet.h"
+#include "ECNetInternal.h"
+#include "ECNetExtendableBuffer.h"
 #include "../game/clientcore/include/cclientexoapp.h"
 #include "../../3rdparty/zlib-1.2.3/zlib.h"
 
@@ -28,10 +28,10 @@ const unsigned long CNetLayer::CONNECTION_PENDING = 2;
 const unsigned long CNetLayer::SLIDING_WINDOW_INVALIDID = 0xFFFFFFFF;
 const unsigned long CNetLayer::TIME_PURGE_ADDRESSES = 30;
 
-const unsigned long CNetLayer::PROTOCOL_UDP = CExoNet::PROTOCOL_UDP;
-const unsigned long CNetLayer::PROTOCOL_ADDRTRANSLATE = CExoNet::PROTOCOL_ADDRTRANSLATE;
-const unsigned long CNetLayer::INSTANCE_CLIENT = CExoNet::INSTANCE_CLIENT;
-const unsigned long CNetLayer::INSTANCE_SERVER = CExoNet::INSTANCE_SERVER;
+const unsigned long CNetLayer::PROTOCOL_UDP = ECNet::PROTOCOL_UDP;
+const unsigned long CNetLayer::PROTOCOL_ADDRTRANSLATE = ECNet::PROTOCOL_ADDRTRANSLATE;
+const unsigned long CNetLayer::INSTANCE_CLIENT = ECNet::INSTANCE_CLIENT;
+const unsigned long CNetLayer::INSTANCE_SERVER = ECNet::INSTANCE_SERVER;
 
 // PC 0x00A32B50
 CExtendedServerInfo::CExtendedServerInfo()
@@ -51,8 +51,8 @@ CExtendedServerInfo::CExtendedServerInfo()
 // PC 0x00A32BE0
 CNetLayerSessionInfo::CNetLayerSessionInfo()
 {
-    m_nConnectionId = CExoNet::CONNECTIONID_INVALIDID;
-    m_nSendConnectionId = CExoNet::CONNECTIONID_INVALIDID;
+    m_nConnectionId = ECNet::CONNECTIONID_INVALIDID;
+    m_nSendConnectionId = ECNet::CONNECTIONID_INVALIDID;
     m_nPort = 0;
     memset(m_nPingPacketSent, 0, sizeof(m_nPingPacketSent));
     memset(m_nPingPacketReceived, 0, sizeof(m_nPingPacketReceived));
@@ -109,8 +109,8 @@ BOOL CNetLayer::Initialize(CClientExoApp* pExoApp)
     m_nSessionMaxPlayers = 0;
     m_bEnumeratingSessions = FALSE;
     m_nPurgeConnectionsTime = 0;
-    m_pcExoNet = new CExoNetInternal(pExoApp);
-    m_pebFrameStorage = new CExoNetExtendableBuffer();
+    m_pcECNet = new ECNetInternal(pExoApp);
+    m_pebFrameStorage = new ECNetExtendableBuffer();
     for (unsigned long nPlayer = 0; nPlayer < NETLAYER_MAX_PLAYERS; nPlayer++)
     {
         m_aWindows[nPlayer].Initialize(this);
@@ -163,7 +163,7 @@ BOOL CNetLayer::MessageArrived(unsigned long nProtocol, unsigned long nSocket, u
 {
     if (m_bInitialized == TRUE)
     {
-        return m_pcExoNet->MessageArrived(nProtocol, nSocket, nEvent, bRemoveMessage);
+        return m_pcECNet->MessageArrived(nProtocol, nSocket, nEvent, bRemoveMessage);
     }
     return FALSE;
 }
@@ -171,29 +171,29 @@ BOOL CNetLayer::MessageArrived(unsigned long nProtocol, unsigned long nSocket, u
 // PC 0x00A330C0
 void CNetLayer::SetAddressTranslationResult(hostent* pHost)
 {
-    m_pcExoNet->SetAddressTranslationResult(pHost);
+    m_pcECNet->SetAddressTranslationResult(pHost);
 }
 
 // PC 0x00A330D0
 BOOL CNetLayer::UncompressMessage(unsigned long nPlayerId, unsigned char* pData, unsigned long nSize)
 {
-    if (nSize < CExoNet::FRAME_HEADER_LENGTH)
+    if (nSize < ECNet::FRAME_HEADER_LENGTH)
     {
         return FALSE;
     }
     if (!(pData[7] & NETLAYER_FRAME_FLAG_COMPRESSED))
     {
-        return m_pcExoApp->HandleMessage(nPlayerId, pData + CExoNet::FRAME_HEADER_LENGTH,
-                                         nSize - CExoNet::FRAME_HEADER_LENGTH, FALSE);
+        return m_pcExoApp->HandleMessage(nPlayerId, pData + ECNet::FRAME_HEADER_LENGTH,
+                                         nSize - ECNet::FRAME_HEADER_LENGTH, FALSE);
     }
-    if (nSize < CExoNet::FRAME_HEADER_LENGTH + sizeof(unsigned long))
+    if (nSize < ECNet::FRAME_HEADER_LENGTH + sizeof(unsigned long))
     {
         return FALSE;
     }
-    uLongf nUncompressedSize = pData[CExoNet::FRAME_HEADER_LENGTH];
-    nUncompressedSize += pData[CExoNet::FRAME_HEADER_LENGTH + 1] << 8;
-    nUncompressedSize += pData[CExoNet::FRAME_HEADER_LENGTH + 2] << 16;
-    nUncompressedSize += pData[CExoNet::FRAME_HEADER_LENGTH + 3] << 24;
+    uLongf nUncompressedSize = pData[ECNet::FRAME_HEADER_LENGTH];
+    nUncompressedSize += pData[ECNet::FRAME_HEADER_LENGTH + 1] << 8;
+    nUncompressedSize += pData[ECNet::FRAME_HEADER_LENGTH + 2] << 16;
+    nUncompressedSize += pData[ECNet::FRAME_HEADER_LENGTH + 3] << 24;
     unsigned long nBufferSize = nUncompressedSize;
     if (nBufferSize > NETLAYER_MAX_UNCOMPRESSED_SIZE)
     {
@@ -217,8 +217,8 @@ BOOL CNetLayer::UncompressMessage(unsigned long nPlayerId, unsigned char* pData,
     int nResult;
     if (!(pData[7] & NETLAYER_FRAME_FLAG_DEFLATED))
     {
-        nResult = uncompress(pBuffer, &nUncompressedSize, pData + CExoNet::FRAME_HEADER_LENGTH + sizeof(unsigned long),
-                             nSize - CExoNet::FRAME_HEADER_LENGTH - sizeof(unsigned long));
+        nResult = uncompress(pBuffer, &nUncompressedSize, pData + ECNet::FRAME_HEADER_LENGTH + sizeof(unsigned long),
+                             nSize - ECNet::FRAME_HEADER_LENGTH - sizeof(unsigned long));
     }
     else
     {
@@ -240,8 +240,8 @@ BOOL CNetLayer::UncompressMessage(unsigned long nPlayerId, unsigned char* pData,
             goto HandleMessage;
         }
         pStream = m_aWindows[nWindow].m_pDecompressionStream;
-        pStream->next_in = pData + CExoNet::FRAME_HEADER_LENGTH + sizeof(unsigned long);
-        pStream->avail_in = nSize - CExoNet::FRAME_HEADER_LENGTH - sizeof(unsigned long);
+        pStream->next_in = pData + ECNet::FRAME_HEADER_LENGTH + sizeof(unsigned long);
+        pStream->avail_in = nSize - ECNet::FRAME_HEADER_LENGTH - sizeof(unsigned long);
         bDeflated = TRUE;
         pStream->total_in = 0;
         pStream->next_out = pBuffer;
@@ -272,8 +272,8 @@ BOOL CNetLayer::UncompressMessage(unsigned long nPlayerId, unsigned char* pData,
         }
         if (bDeflated)
         {
-            pStream->next_in = pData + CExoNet::FRAME_HEADER_LENGTH + sizeof(unsigned long);
-            pStream->avail_in = nSize - CExoNet::FRAME_HEADER_LENGTH - sizeof(unsigned long);
+            pStream->next_in = pData + ECNet::FRAME_HEADER_LENGTH + sizeof(unsigned long);
+            pStream->avail_in = nSize - ECNet::FRAME_HEADER_LENGTH - sizeof(unsigned long);
             pStream->total_in = 0;
             pStream->next_out = pBuffer;
             pStream->avail_out = nBufferSize;
@@ -284,8 +284,8 @@ BOOL CNetLayer::UncompressMessage(unsigned long nPlayerId, unsigned char* pData,
         else
         {
             nResult = uncompress(pBuffer, &nUncompressedSize,
-                                 pData + CExoNet::FRAME_HEADER_LENGTH + sizeof(unsigned long),
-                                 nSize - CExoNet::FRAME_HEADER_LENGTH - sizeof(unsigned long));
+                                 pData + ECNet::FRAME_HEADER_LENGTH + sizeof(unsigned long),
+                                 nSize - ECNet::FRAME_HEADER_LENGTH - sizeof(unsigned long));
         }
         if (nResult != Z_OK)
         {
@@ -314,7 +314,7 @@ BOOL CNetLayer::PlacePacketInSendQueues(unsigned long nSlidingWindow, BOOL bHigh
         return FALSE;
     }
     unsigned short nUnusedFrame = m_pebFrameStorage->GetUnusedFrame(TRUE);
-    if (nUnusedFrame == CExoNetExtendableBuffer::INVALID_FRAME)
+    if (nUnusedFrame == ECNetExtendableBuffer::INVALID_FRAME)
     {
         return FALSE;
     }
@@ -386,7 +386,7 @@ BOOL CNetLayer::PacketizeSmallMessageToPlayer(unsigned long nPlayerId, unsigned 
             unsigned long nBytesLeft = nSize;
             while (nBytesLeft > 0 || nPacket == 0)
             {
-                if (nBytesLeft + nBufferSize + CExoNet::FRAME_HEADER_LENGTH > CExoNet::MAX_MESSAGE_LENGTH)
+                if (nBytesLeft + nBufferSize + ECNet::FRAME_HEADER_LENGTH > ECNet::MAX_MESSAGE_LENGTH)
                 {
                     PlacePacketInSendQueues(nWindow, bHighPriority, pBuffer, nBufferSize, TRUE);
                     bBufferSent = TRUE;
@@ -394,8 +394,8 @@ BOOL CNetLayer::PacketizeSmallMessageToPlayer(unsigned long nPlayerId, unsigned 
                     memset(pBuffer, 0, NETLAYER_HOLD_BUFFER_SIZE);
                 }
                 unsigned char* pHeader = pBuffer + nBufferSize;
-                nBufferSize += CExoNet::FRAME_HEADER_LENGTH;
-                memset(pHeader, 0, CExoNet::FRAME_HEADER_LENGTH);
+                nBufferSize += ECNet::FRAME_HEADER_LENGTH;
+                memset(pHeader, 0, ECNet::FRAME_HEADER_LENGTH);
                 if (nPacket == 0)
                 {
                     if (nFlags & SEND_COMPRESSED_BY_NETLAYER)
@@ -431,7 +431,7 @@ BOOL CNetLayer::PacketizeSmallMessageToPlayer(unsigned long nPlayerId, unsigned 
                     pHeader[7] |= NETLAYER_FRAME_FLAG_HIGH_PRIORITY;
                 }
                 nPacket++;
-                unsigned long nCopySize = CExoNet::MAX_MESSAGE_LENGTH - nBufferSize;
+                unsigned long nCopySize = ECNet::MAX_MESSAGE_LENGTH - nBufferSize;
                 if (nCopySize > nBytesLeft)
                 {
                     nCopySize = nBytesLeft;
@@ -443,7 +443,7 @@ BOOL CNetLayer::PacketizeSmallMessageToPlayer(unsigned long nPlayerId, unsigned 
                 nBufferSize += nCopySize;
                 nBytesLeft -= nCopySize;
             }
-            if ((nFlags & SEND_FLUSH_CACHE) || nBufferSize >= CExoNet::MIN_DESIRED_MESSAGE_LENGTH)
+            if ((nFlags & SEND_FLUSH_CACHE) || nBufferSize >= ECNet::MIN_DESIRED_MESSAGE_LENGTH)
             {
                 PlacePacketInSendQueues(nWindow, bHighPriority, pBuffer, nBufferSize, TRUE);
                 nBufferSize = 0;
@@ -470,17 +470,17 @@ BOOL CNetLayer::PacketizeSmallMessageToPlayer(unsigned long nPlayerId, unsigned 
 // PC 0x00A336D0
 BOOL CNetLayer::PurgeConnections()
 {
-    m_pcExoNet->ClearNetworkAddressProtect();
+    m_pcECNet->ClearNetworkAddressProtect();
     for (unsigned long nWindow = 0; nWindow < NETLAYER_MAX_PLAYERS; nWindow++)
     {
         CNetLayerWindow* pWindow = &m_aWindows[nWindow];
         if (pWindow->m_bWindowInUse == TRUE)
         {
-            m_pcExoNet->SetNetworkAddressProtect(pWindow->m_nConnectionId, TRUE);
-            m_pcExoNet->SetNetworkAddressProtect(pWindow->m_nSendConnectionId, TRUE);
+            m_pcECNet->SetNetworkAddressProtect(pWindow->m_nConnectionId, TRUE);
+            m_pcECNet->SetNetworkAddressProtect(pWindow->m_nSendConnectionId, TRUE);
         }
     }
-    m_pcExoNet->ClearUnusedNetworkAddresses(TIME_PURGE_ADDRESSES);
+    m_pcECNet->ClearUnusedNetworkAddresses(TIME_PURGE_ADDRESSES);
     return TRUE;
 }
 
@@ -571,25 +571,25 @@ BOOL CNetLayer::SetSlidingWindow(unsigned long nSendConnectionId, unsigned long 
 BOOL CNetLayer::StartProtocol(unsigned long nProtocol, unsigned long nSendPort, unsigned long nReceivePort,
                               unsigned long nProtocolOptions)
 {
-    return m_pcExoNet->InitializeProtocol(nProtocol, nSendPort, nReceivePort, nProtocolOptions);
+    return m_pcECNet->InitializeProtocol(nProtocol, nSendPort, nReceivePort, nProtocolOptions);
 }
 
 // PC 0x00A338C0
 BOOL CNetLayer::EndProtocol(unsigned long nProtocol)
 {
-    return m_pcExoNet->ShutDownProtocol(nProtocol);
+    return m_pcECNet->ShutDownProtocol(nProtocol);
 }
 
 // PC 0x00A338D0
 unsigned long CNetLayer::GetNumberLocalAdapters(unsigned long nProtocol)
 {
-    return m_pcExoNet->GetNumberLocalAdapters(nProtocol);
+    return m_pcECNet->GetNumberLocalAdapters(nProtocol);
 }
 
 // PC 0x00A338E0
 const ECString& CNetLayer::GetLocalAdapterString(unsigned long nProtocol, unsigned long nAdapter)
 {
-    return m_pcExoNet->GetLocalAdapterString(nProtocol, nAdapter);
+    return m_pcECNet->GetLocalAdapterString(nProtocol, nAdapter);
 }
 
 // PC 0x00A338F0
@@ -688,12 +688,12 @@ BOOL CNetLayer::EnumerateSessionsLoop()
             unsigned char pAddress[16];
             if (m_bEnumerateSpecific == TRUE)
             {
-                *(unsigned long*)pAddress = m_pcExoNet->m_cSpecificInternetAddress.sin_addr.s_addr;
-                SetNetworkAddressData(CExoNet::PROTOCOL_UDP, pAddress, NULL, m_pcExoNet->m_nSpecificInternetPort);
+                *(unsigned long*)pAddress = m_pcECNet->m_cSpecificInternetAddress.sin_addr.s_addr;
+                SetNetworkAddressData(ECNet::PROTOCOL_UDP, pAddress, NULL, m_pcECNet->m_nSpecificInternetPort);
             }
             else
             {
-                m_pcExoNet->GetProtocolInitialized(CExoNet::PROTOCOL_UDP);
+                m_pcECNet->GetProtocolInitialized(ECNet::PROTOCOL_UDP);
             }
         }
         m_nEnumerateSessionsTime = ECBase::GetTickCount();
@@ -782,7 +782,7 @@ void CNetLayer::ClearSessionInfoChanged(unsigned long nSessionSection)
     for (unsigned long nSession = nSessionSection * m_nSessionSectionSize;
          nSession <= m_nSessionSectionLimit[nSessionSection]; nSession++)
     {
-        if (m_pcSessionInfo[nSession].m_nConnectionId != CExoNet::CONNECTIONID_INVALIDID)
+        if (m_pcSessionInfo[nSession].m_nConnectionId != ECNet::CONNECTIONID_INVALIDID)
         {
             m_pcSessionInfo[nSession].m_bHasChanged = FALSE;
         }
@@ -794,18 +794,18 @@ void CNetLayer::ClearSessionInfoChanged(unsigned long nSessionSection)
 BOOL CNetLayer::GetPlayerAddressData(unsigned long nConnectionId, unsigned long* pProtocol, unsigned char** pAddress,
                                      unsigned char** pAddressExtra, unsigned long* pPort)
 {
-    return m_pcExoNet->GetNetworkAddressData(nConnectionId, pProtocol, pAddress, pAddressExtra, pPort);
+    return m_pcECNet->GetNetworkAddressData(nConnectionId, pProtocol, pAddress, pAddressExtra, pPort);
 }
 
 // PC 0x00A33E00
 unsigned long CNetLayer::SetNetworkAddressData(unsigned long nProtocol, unsigned char* pAddress,
                                                unsigned char* pAddressExtra, unsigned long nPort)
 {
-    unsigned long nConnectionId = m_pcExoNet->SetNetworkAddressData(nProtocol, pAddress, pAddressExtra, nPort);
-    if (nConnectionId == CExoNet::CONNECTIONID_INVALIDID)
+    unsigned long nConnectionId = m_pcECNet->SetNetworkAddressData(nProtocol, pAddress, pAddressExtra, nPort);
+    if (nConnectionId == ECNet::CONNECTIONID_INVALIDID)
     {
         PurgeConnections();
-        nConnectionId = m_pcExoNet->SetNetworkAddressData(nProtocol, pAddress, pAddressExtra, nPort);
+        nConnectionId = m_pcECNet->SetNetworkAddressData(nProtocol, pAddress, pAddressExtra, nPort);
     }
     return nConnectionId;
 }
@@ -814,13 +814,13 @@ unsigned long CNetLayer::SetNetworkAddressData(unsigned long nProtocol, unsigned
 BOOL CNetLayer::TranslateAddressFromString(char* pString, unsigned long* pProtocol, unsigned char* pAddress,
                                            unsigned char* pAddressExtra, unsigned long* pPort)
 {
-    return m_pcExoNet->TranslateAddressFromString(pString, pProtocol, pAddress, pAddressExtra, pPort);
+    return m_pcECNet->TranslateAddressFromString(pString, pProtocol, pAddress, pAddressExtra, pPort);
 }
 
 // PC 0x00A33E60
 void CNetLayer::StoreMessage(unsigned char* pData, unsigned long nSize)
 {
-    m_pcExoNet->StoreMessage(pData, nSize, 0);
+    m_pcECNet->StoreMessage(pData, nSize, 0);
 }
 
 // PC 0x00A33E80
@@ -850,19 +850,19 @@ void CNetLayer::SetSessionName(const ECString& sSessionName)
 // PC 0x00A33ED0
 unsigned long CNetLayer::GetUDPRecievePort()
 {
-    return m_pcExoNet->GetProtocolReceivePort(CExoNet::PROTOCOL_UDP);
+    return m_pcECNet->GetProtocolReceivePort(ECNet::PROTOCOL_UDP);
 }
 
 // PC 0x00A33EE0
 unsigned long CNetLayer::GetPortBySessionId(unsigned long nSessionId)
 {
-    return m_pcExoNet->GetNetworkAddressPort(m_pcSessionInfo[nSessionId].m_nSendConnectionId);
+    return m_pcECNet->GetNetworkAddressPort(m_pcSessionInfo[nSessionId].m_nSendConnectionId);
 }
 
 // PC 0x00A33F00
 CNetLayerSessionInfo* CNetLayer::GetSessionInfo(unsigned long nSessionId)
 {
-    if (nSessionId < m_nNumSessions && m_pcSessionInfo[nSessionId].m_nConnectionId != CExoNet::CONNECTIONID_INVALIDID)
+    if (nSessionId < m_nNumSessions && m_pcSessionInfo[nSessionId].m_nConnectionId != ECNet::CONNECTIONID_INVALIDID)
     {
         return &m_pcSessionInfo[nSessionId];
     }
@@ -911,8 +911,8 @@ BOOL CNetLayer::EndConnectToSession()
     m_bConnectPending = FALSE;
     m_nConnectState = 0;
     m_nConnectResult = 0;
-    m_nConnectSendConnectionId = CExoNet::CONNECTIONID_INVALIDID;
-    m_nConnectConnectionId = CExoNet::CONNECTIONID_INVALIDID;
+    m_nConnectSendConnectionId = ECNet::CONNECTIONID_INVALIDID;
+    m_nConnectConnectionId = ECNet::CONNECTIONID_INVALIDID;
     m_nConnectTimeout = 0;
     return TRUE;
 }
@@ -975,7 +975,7 @@ BOOL CNetLayer::DropConnectionToServer()
 // PC 0x00A341E0
 BOOL CNetLayer::IsConnectedToLocalhost()
 {
-    return m_pcExoNet->IsLocalConnection(m_aWindows[m_nServerSlidingWindowId].m_nSendConnectionId);
+    return m_pcECNet->IsLocalConnection(m_aWindows[m_nServerSlidingWindowId].m_nSendConnectionId);
 }
 
 // PC 0x00A34200
@@ -985,7 +985,7 @@ const ECString& CNetLayer::GetPlayerAddress(unsigned long nPlayerId)
     {
         if (m_aWindows[nWindow].GetWindowInUse() == TRUE && m_aWindows[nWindow].GetPlayerId() == nPlayerId)
         {
-            return m_pcExoNet->GetNetworkAddressString(m_aWindows[nWindow].m_nSendConnectionId);
+            return m_pcECNet->GetNetworkAddressString(m_aWindows[nWindow].m_nSendConnectionId);
         }
     }
     return ECString::s_sEmptyString;
@@ -1022,11 +1022,11 @@ BOOL CNetLayer::StartInternetAddressTranslation(const ECString& sInternetAddress
     int nPortSeparator = sInternetAddress.Find(L':', 0);
     if (nPortSeparator != -1)
     {
-        m_pcExoNet->StartAddressTranslation(sInternetAddress.Left(nPortSeparator));
+        m_pcECNet->StartAddressTranslation(sInternetAddress.Left(nPortSeparator));
     }
     else
     {
-        m_pcExoNet->StartAddressTranslation(sInternetAddress);
+        m_pcECNet->StartAddressTranslation(sInternetAddress);
     }
     return TRUE;
 }
@@ -1045,15 +1045,15 @@ unsigned long CNetLayer::GetInternetAddressTranslationStatus(unsigned char* pAdd
     }
     if (m_bAddressTranslationComplete != TRUE)
     {
-        if (m_pcExoNet->AddressTranslationAvailable() == CExoNet::ADDRESS_TRANSLATION_PENDING)
+        if (m_pcECNet->AddressTranslationAvailable() == ECNet::ADDRESS_TRANSLATION_PENDING)
         {
             return CONNECTION_PENDING;
         }
         m_bAddressTranslationComplete = TRUE;
-        m_nAddressTranslationResult = m_pcExoNet->AddressTranslationAvailable();
+        m_nAddressTranslationResult = m_pcECNet->AddressTranslationAvailable();
         if (m_nAddressTranslationResult == 1)
         {
-            m_pcExoNet->GetAddressTranslation(pAddress);
+            m_pcECNet->GetAddressTranslation(pAddress);
         }
     }
     return m_nAddressTranslationResult;
@@ -1062,7 +1062,7 @@ unsigned long CNetLayer::GetInternetAddressTranslationStatus(unsigned char* pAdd
 // PC 0x00A34430
 BOOL CNetLayer::EndInternetAddressTranslation()
 {
-    m_pcExoNet->EndAddressTranslation();
+    m_pcECNet->EndAddressTranslation();
     if (!m_bAddressTranslationStarted)
     {
         return FALSE;
@@ -1141,13 +1141,13 @@ BOOL CNetLayer::GetServerConnected()
 // PC 0x00A345D0
 const ECString& CNetLayer::GetLocalHostAddress()
 {
-    return m_pcExoNet->GetLocalHostAddressString();
+    return m_pcECNet->GetLocalHostAddressString();
 }
 
 // PC 0x00A345E0
 unsigned long CNetLayer::GetSendUDPSocket()
 {
-    return m_pcExoNet->GetSendUDPSocket();
+    return m_pcECNet->GetSendUDPSocket();
 }
 
 // PC 0x00A345F0
@@ -1195,10 +1195,10 @@ unsigned long CNetLayer::CRCBlock(unsigned char* pData, unsigned long nSize)
 // PC 0x00A346A0
 void CNetLayer::CRCEncodeFrame(unsigned char* pData, unsigned long nSize)
 {
-    if (nSize >= CExoNet::FRAME_HEADER_LENGTH)
+    if (nSize >= ECNet::FRAME_HEADER_LENGTH)
     {
-        unsigned short nCrcValue = (unsigned short)CRCBlock(pData + CExoNet::FRAME_CRC_INCREMENT,
-                                                            nSize - CExoNet::FRAME_CRC_INCREMENT);
+        unsigned short nCrcValue = (unsigned short)CRCBlock(pData + ECNet::FRAME_CRC_INCREMENT,
+                                                            nSize - ECNet::FRAME_CRC_INCREMENT);
         pData[1] = (unsigned char)(nCrcValue >> 8);
         pData[2] = (unsigned char)nCrcValue;
     }
@@ -1207,12 +1207,12 @@ void CNetLayer::CRCEncodeFrame(unsigned char* pData, unsigned long nSize)
 // PC 0x00A346D0
 BOOL CNetLayer::CRCVerifyFrame(unsigned char* pData, unsigned long nSize)
 {
-    if (nSize < CExoNet::FRAME_HEADER_LENGTH)
+    if (nSize < ECNet::FRAME_HEADER_LENGTH)
     {
         return FALSE;
     }
-    unsigned short wCrcValue = (unsigned short)CRCBlock(pData + CExoNet::FRAME_CRC_INCREMENT,
-                                                        nSize - CExoNet::FRAME_CRC_INCREMENT);
+    unsigned short wCrcValue = (unsigned short)CRCBlock(pData + ECNet::FRAME_CRC_INCREMENT,
+                                                        nSize - ECNet::FRAME_CRC_INCREMENT);
     unsigned short wCrcInMessage = (pData[1] << 8) + pData[2];
     if (wCrcInMessage == wCrcValue && pData[0] == NETLAYER_FRAME_HEADER_CRC)
     {
@@ -1227,7 +1227,7 @@ BOOL CNetLayer::SendDirectMessage(unsigned long nConnectionId, unsigned char* pD
 {
     if (nConnectionId != NETLAYER_CONNECTIONID_BROADCAST)
     {
-        return m_pcExoNet->SendMessage(nConnectionId, pData, nSize, nProtocol, nPort);
+        return m_pcECNet->SendMessage(nConnectionId, pData, nSize, nProtocol, nPort);
     }
     return FALSE;
 }
@@ -1235,34 +1235,34 @@ BOOL CNetLayer::SendDirectMessage(unsigned long nConnectionId, unsigned char* pD
 // PC 0x00A34750
 BOOL CNetLayer::OpenStandardConnection(int nConnection, const ECString& sAddress, int nPort)
 {
-    return m_pcExoNet->OpenTCPConnection(nConnection, sAddress, nPort);
+    return m_pcECNet->OpenTCPConnection(nConnection, sAddress, nPort);
 }
 
 // PC 0x00A34760
 int CNetLayer::GetMessageFromStandardConnection(int* pConnection, char** pData, int* pSize)
 {
-    return m_pcExoNet->GetTCPMessage(pConnection, pData, pSize);
+    return m_pcECNet->GetTCPMessage(pConnection, pData, pSize);
 }
 
 // PC 0x00A34770
 BOOL CNetLayer::SendMessageToStandardConnection(int nConnection, char* pData, int nSize)
 {
-    return m_pcExoNet->SendTCPMessage(nConnection, pData, nSize);
+    return m_pcECNet->SendTCPMessage(nConnection, pData, nSize);
 }
 
 // PC 0x00A34780
 BOOL CNetLayer::CloseStandardConnection(int nConnection)
 {
-    return m_pcExoNet->CloseTCPConnection(nConnection);
+    return m_pcECNet->CloseTCPConnection(nConnection);
 }
 
 // PC 0x00A34790
 BOOL CNetLayer::InitializeProtocol(unsigned long nProtocol, unsigned long nSendPort, unsigned long nReceivePort,
                                    unsigned long nProtocolOptions)
 {
-    if (m_pcExoNet)
+    if (m_pcECNet)
     {
-        return m_pcExoNet->InitializeProtocol(nProtocol, nSendPort, nReceivePort, nProtocolOptions);
+        return m_pcECNet->InitializeProtocol(nProtocol, nSendPort, nReceivePort, nProtocolOptions);
     }
     return FALSE;
 }
@@ -1270,9 +1270,9 @@ BOOL CNetLayer::InitializeProtocol(unsigned long nProtocol, unsigned long nSendP
 // PC 0x00A347B0
 BOOL CNetLayer::ShutDownProtocol(unsigned long nProtocol)
 {
-    if (m_pcExoNet)
+    if (m_pcECNet)
     {
-        return m_pcExoNet->ShutDownProtocol(nProtocol);
+        return m_pcECNet->ShutDownProtocol(nProtocol);
     }
     return FALSE;
 }
@@ -1300,8 +1300,8 @@ void CNetLayer::ProcessReceivedFrames(BOOL bProcessMessages)
     {
         return;
     }
-    m_pcExoNet->StartIncomingMessageProcessing();
-    while (m_pcExoNet->FetchIncomingMessage(&nConnectionId, &pData, &nSize) == TRUE)
+    m_pcECNet->StartIncomingMessageProcessing();
+    while (m_pcECNet->FetchIncomingMessage(&nConnectionId, &pData, &nSize) == TRUE)
     {
         unsigned long nSlidingWindow;
         if (ConnectionIdToSlidingWindow(nConnectionId, &nSlidingWindow) == TRUE && CRCVerifyFrame(pData, nSize) == TRUE)
@@ -1312,9 +1312,9 @@ void CNetLayer::ProcessReceivedFrames(BOOL bProcessMessages)
         {
             NonWindowMessages(nConnectionId, pData, nSize);
         }
-        m_pcExoNet->RemoveIncomingMessage();
+        m_pcECNet->RemoveIncomingMessage();
     }
-    m_pcExoNet->EndIncomingMessageProcessing();
+    m_pcECNet->EndIncomingMessageProcessing();
     for (unsigned long nWindow = 0; nWindow <= m_nHighestSlidingWindow; nWindow++)
     {
         if (m_aWindows[nWindow].GetWindowInUse() == TRUE)
@@ -1331,7 +1331,7 @@ void CNetLayer::ProcessReceivedFrames(BOOL bProcessMessages)
             }
             if (m_aWindows[nWindow].m_bAcknowledgeImmediately == TRUE)
             {
-                m_aWindows[nWindow].FrameSend(CExoNet::MESSAGETYPE_ACK, 0, 0);
+                m_aWindows[nWindow].FrameSend(ECNet::MESSAGETYPE_ACK, 0, 0);
                 m_aWindows[nWindow].m_bAcknowledgeImmediately = FALSE;
             }
         }
@@ -1354,7 +1354,7 @@ BOOL CNetLayer::ShutDown()
         m_aWindows[nWindow].ShutDown();
     }
     delete m_pebFrameStorage;
-    delete m_pcExoNet;
+    delete m_pcECNet;
     m_bInitialized = FALSE;
     return TRUE;
 }
@@ -1365,10 +1365,10 @@ BOOL CNetLayer::PacketizeSendMessageToPlayer(unsigned long nPlayerId, unsigned c
 {
     unsigned long nNumPackets = 1;
     unsigned long nBytesLeft = nSize;
-    while (nBytesLeft > CExoNet::MAX_MESSAGE_LENGTH - CExoNet::FRAME_HEADER_LENGTH)
+    while (nBytesLeft > ECNet::MAX_MESSAGE_LENGTH - ECNet::FRAME_HEADER_LENGTH)
     {
         nNumPackets++;
-        nBytesLeft -= CExoNet::MAX_MESSAGE_LENGTH - CExoNet::FRAME_HEADER_LENGTH;
+        nBytesLeft -= ECNet::MAX_MESSAGE_LENGTH - ECNet::FRAME_HEADER_LENGTH;
     }
     if (nNumPackets == 1)
     {
@@ -1380,8 +1380,8 @@ BOOL CNetLayer::PacketizeSendMessageToPlayer(unsigned long nPlayerId, unsigned c
     nBytesLeft = nSize;
     while (nBytesLeft > 0)
     {
-        unsigned long nPacketSize = CExoNet::FRAME_HEADER_LENGTH;
-        memset(pPacket, 0, CExoNet::FRAME_HEADER_LENGTH);
+        unsigned long nPacketSize = ECNet::FRAME_HEADER_LENGTH;
+        memset(pPacket, 0, ECNet::FRAME_HEADER_LENGTH);
         if (nPacket == 0)
         {
             if (nFlags & SEND_COMPRESSED_BY_NETLAYER)
@@ -1400,7 +1400,7 @@ BOOL CNetLayer::PacketizeSendMessageToPlayer(unsigned long nPlayerId, unsigned c
         {
             pPacket[7] |= NETLAYER_FRAME_FLAG_HIGH_PRIORITY;
         }
-        unsigned long nCopySize = CExoNet::MAX_MESSAGE_LENGTH - nPacketSize;
+        unsigned long nCopySize = ECNet::MAX_MESSAGE_LENGTH - nPacketSize;
         if (nCopySize > nBytesLeft)
         {
             nCopySize = nBytesLeft;
@@ -1462,7 +1462,7 @@ BOOL CNetLayer::PacketizeSendMessageToPlayer(unsigned long nPlayerId, unsigned c
 BOOL CNetLayer::SendMessageToAddress(unsigned long nConnectionId, unsigned char* pData, unsigned long nSize,
                                      unsigned long nProtocol, unsigned long nPort)
 {
-    if (nSize <= CExoNet::MAX_MESSAGE_LENGTH)
+    if (nSize <= ECNet::MAX_MESSAGE_LENGTH)
     {
         return SendDirectMessage(nConnectionId, pData, nSize, nProtocol, nPort);
     }
@@ -1641,11 +1641,11 @@ const ECString& CNetLayer::GetServerNetworkAddress()
         if (m_aWindows[m_nServerSlidingWindowId].m_bWindowInUse)
         {
             unsigned long nConnectionId = m_aWindows[m_nServerSlidingWindowId].m_nConnectionId;
-            if (nConnectionId != CExoNet::CONNECTIONID_INVALIDID)
+            if (nConnectionId != ECNet::CONNECTIONID_INVALIDID)
             {
                 static ECString s_sAddress;
-                s_sAddress = m_pcExoNet->GetNetworkAddressString(nConnectionId);
-                s_sAddress.Format(L"%ls:%u", s_sAddress.c_str(), m_pcExoNet->GetNetworkAddressPort(nConnectionId));
+                s_sAddress = m_pcECNet->GetNetworkAddressString(nConnectionId);
+                s_sAddress.Format(L"%ls:%u", s_sAddress.c_str(), m_pcECNet->GetNetworkAddressPort(nConnectionId));
             }
         }
     }
@@ -1685,8 +1685,8 @@ BOOL CNetLayer::StartEnumerateSessions(unsigned long nNumSessions, BOOL bEnumera
         {
             return FALSE;
         }
-        m_pcExoNet->m_cSpecificInternetAddress.sin_addr.s_addr = *(unsigned long*)pAddress;
-        m_pcExoNet->m_nSpecificInternetPort = nPort;
+        m_pcECNet->m_cSpecificInternetAddress.sin_addr.s_addr = *(unsigned long*)pAddress;
+        m_pcECNet->m_nSpecificInternetPort = nPort;
     }
     m_bEnumerateLAN = bEnumerateLAN;
     m_nSessionSectionSize = nNumSessions;
@@ -1757,7 +1757,7 @@ BOOL CNetLayer::EnumerateSessionsList(unsigned char nSection)
             unsigned long nPort;
             unsigned char* pAddress = new unsigned char[16];
             unsigned char* pAddressExtra = new unsigned char[16];
-            if (m_pcExoNet->TranslateAddressFromString((char*)pAddresses[nAddress].ToAnsi().c_str(), &nProtocol,
+            if (m_pcECNet->TranslateAddressFromString((char*)pAddresses[nAddress].ToAnsi().c_str(), &nProtocol,
                                                        pAddress, pAddressExtra, &nPort))
             {
                 SetNetworkAddressData(nProtocol, pAddress, pAddressExtra, nPort);
@@ -1795,7 +1795,7 @@ CNetLayerPlayerInfo* CNetLayer::GetPlayerInfo(unsigned long nPlayerId)
 // PC 0x00A35660
 BOOL CNetLayer::GetAnySessionsEnumerated()
 {
-    return m_pcSessionInfo != NULL && m_pcSessionInfo[0].m_nConnectionId != CExoNet::CONNECTIONID_INVALIDID;
+    return m_pcSessionInfo != NULL && m_pcSessionInfo[0].m_nConnectionId != ECNet::CONNECTIONID_INVALIDID;
 }
 
 // PC 0x00A35680

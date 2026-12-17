@@ -1,14 +1,14 @@
-#ifndef EXORANDINTERNAL_H
-#define EXORANDINTERNAL_H
+#ifndef ECRANDINTERNAL_H
+#define ECRANDINTERNAL_H
 
 #include <windows.h>
 #include "ECString.h"
 
-class CExoRandInternal
+class ECRandInternal
 {
 public:
-    CExoRandInternal();
-    ~CExoRandInternal();
+    ECRandInternal();
+    ~ECRandInternal();
 
     unsigned long Rand();
     void ReSeed(unsigned long nSeed0, unsigned long nSeed1, unsigned long nSeed2, unsigned long nSeed3);
@@ -30,4 +30,4 @@ public:
     unsigned long  m_nTickCount;
 };
 
-#endif // EXORANDINTERNAL_H
+#endif // ECRANDINTERNAL_H

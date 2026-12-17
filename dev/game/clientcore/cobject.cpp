@@ -2704,9 +2704,9 @@ bool CCObject::ReadDataFromGFF(CResGFF* pGFF, CResStruct* pStruct, int nFlags)
     m_qOrientation.w = pGFF->ReadFieldFLOAT(pStruct, "WOrientation", bSuccess, 1.0f);
     bResult &= bSuccess;
     SetOrientation(m_qOrientation.GetDirection());
-    SetName(pGFF->ReadFieldCExoLocString(pStruct, "LocName", bSuccess, m_attrName.Get()));
+    SetName(pGFF->ReadFieldTlkString(pStruct, "LocName", bSuccess, m_attrName.Get()));
     bResult &= bSuccess;
-    ECBase::ECString sTag = pGFF->ReadFieldCExoString(pStruct, "Tag", bSuccess, m_sTag);
+    ECBase::ECString sTag = pGFF->ReadFieldECString(pStruct, "Tag", bSuccess, m_sTag);
     if (!sTag.IsEmpty())
     {
         m_sTag = sTag;

@@ -1,11 +1,11 @@
-#ifndef EXONET_H
-#define EXONET_H
+#ifndef ECNET_H
+#define ECNET_H
 
 typedef int BOOL;
 
-#define CEXONET_MAX_MESSAGE_LENGTH 960
+#define ECNET_MAX_MESSAGE_LENGTH 960
 
-class CExoNet
+class ECNet
 {
 public:
     static const unsigned long CONNECTIONID_INVALIDID;
