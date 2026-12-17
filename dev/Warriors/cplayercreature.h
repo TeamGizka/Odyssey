@@ -354,8 +354,8 @@ public:
     int m_bInDialog;                    // +2448
     int m_bRestoreCameraPending;        // +2452
     CAmulet m_cAmulet;                  // +2456
-    CExoString m_sPortrait;             // +2524
-    CExoString m_sHeadModel;            // +2536
+    CExoString m_sMiniGameAreaTag;      // +2524, the area a minigame returns to
+    CExoString m_sMiniGameWaypoint;     // +2536
     CExoString m_sAreaFromTag;          // +2548
     int m_bLevelUpFeedback;             // +2560, the level up floaty is still to show
     int m_bLevelUpPending;              // +2564

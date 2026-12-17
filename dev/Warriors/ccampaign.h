@@ -138,7 +138,7 @@ public:
     ~CCampaign();
     int Load(const CExoString& sName);
     static int CopyToInProgress(const CExoString& sName, int bCopy);
-    int LoadCampaignData(CResGFF* pRes, const CExoString& sName);
+    BOOL LoadCampaignData(CResGFF* pGFF, const CExoString& sName);
     void SetMostRecentSavegame(char* sName);
     int LoadJadeMaster(const CExoString& sName);
     int New();
@@ -178,7 +178,7 @@ public:
     void LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bool bUnused1, int nUnused2, bool bUnused3, int* pStats, int nMission);
     static void ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
     int GetLoadMovieID();
-    void ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bUnused1, int nUnused2, bool bUnused3, int nWeapon1, int nWeapon2, int nWeapon3);
+    void ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bReserved, int nReserved, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
     void DeleteMiniGame();
     void AddObjectToTagLookup(const CExoString& sTag, unsigned long oidObject, unsigned long nGrowBy);
     void ClearTagLookup();
@@ -250,7 +250,7 @@ public:
     int m_nLoadStep;                        // +456
     unsigned char m_pReserved460[12];       // +460, not named yet
     float m_fLoadProgress;                  // +472
-    unsigned char m_pReserved476[4];        // +476, not named yet
+    unsigned long m_nLoadErrorStrRef;       // +476, the message of a failed load
     CPathEngine* m_pPathEngine;             // +480
     CGameObject* m_pConversationObject;     // +484, the object whose conversation runs
     float m_fViewAngle;                     // +488, the camera's view angle before the cutscene

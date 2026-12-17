@@ -16,6 +16,7 @@
 #include "cplayercreature.h"
 #include "cguimanager.h"
 #include "cpanelloadingscreen.h"
+#include "cpanelcutsceneskip.h"
 #include "cgameoptions.h"
 #include "crebootinfo.h"
 #include "cfactions.h"
@@ -319,7 +320,224 @@ int CCampaign::CopyToInProgress(const CExoString& sName, int bCopy)
 }
 
 //
-// TODO 0x0042DB10 CCampaign::LoadCampaignData
+// PC 0x0042DB10
+BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
+{
+    m_bImportedPlayer = FALSE;
+    RenderSystem::Log("CCampaign::LoadCampaignData - STARTED\n");
+    if (m_nLoadType == CAMPAIGN_LOAD_JADEMASTER)
+    {
+        RenderSystem::Log("--- Loading JadeMaster Character: %s\n", sName.CStr());
+    }
+    else if (m_nLoadType == CAMPAIGN_LOAD_NEW)
+    {
+        RenderSystem::Log("--- Loading JadeMaster Campaign.\n");
+    }
+
+    CResStruct cTopStruct;
+    CResStruct cMiniGameStruct;
+    CResStruct cCampaignStruct;
+    CResList cMiniGameList;
+    CResList cHistoryList;
+    CResStruct cHistoryStruct;
+    int bSuccess = TRUE;
+
+    if (m_aAreaCache.num > 0)
+    {
+        m_aAreaCache.num = 0;
+    }
+
+    // Throw away the game that runs now
+    if (GetListSize(0, OBJECT_TYPE_AREA, TRUE))
+    {
+        if (m_pMiniGame)
+        {
+            DeactivateMiniGame();
+        }
+        else
+        {
+            DeactivateCurrentArea();
+        }
+        Clean();
+        m_oidActiveArea.Invalidate();
+    }
+
+    if (!pGFF->GetTopLevelStruct(&cTopStruct))
+    {
+        RenderSystem::Log("CCampaign::LoadCampaignData - GetTopLevelStruct FAILED\n");
+        delete pGFF;
+        return FALSE;
+    }
+    if (!pGFF->GetStructFromStruct(&cCampaignStruct, &cTopStruct, "Campaign"))
+    {
+        RenderSystem::Log("CCampaign::LoadCampaignData - GetStructFromStruct FAILED\n");
+        delete pGFF;
+        return FALSE;
+    }
+    if (pGFF->ReadFieldDWORD(&cCampaignStruct, "Version", bSuccess, 0) != g_pAppBase->m_nVersion)
+    {
+        RenderSystem::Log("CCampaign::LoadCampaignData - VERSION FAILED\n");
+        m_nLoadErrorStrRef = 17481;
+        delete pGFF;
+        return FALSE;
+    }
+
+    if (m_nLoadType != CAMPAIGN_LOAD_JADEMASTER)
+    {
+        g_pAppBase->m_pGameOptions->RestoreCombatDifficulty();
+        m_nMinCombatDifficulty = pGFF->ReadFieldDWORD(&cCampaignStruct, "MinCombatDiff", bSuccess, g_pAppBase->m_pGameOptions->m_nCombatDifficulty);
+        RenderSystem::Log("Loaded Difficulty: %u\n", m_nMinCombatDifficulty);
+        if (m_nLoadType != CAMPAIGN_LOAD_NORMAL || m_nMinCombatDifficulty == 3)
+        {
+            g_pAppBase->m_pGameOptions->SetMinigameDifficulty(3);
+            g_pAppBase->m_pGameOptions->SetCombatDifficulty(3);
+            m_nMinCombatDifficulty = 3;
+            g_pAppBase->m_bJadeMasterMode = TRUE;
+        }
+        else
+        {
+            if (g_pAppBase->m_pGameOptions->m_nCombatDifficulty < m_nMinCombatDifficulty)
+            {
+                RenderSystem::Log("Global Difficulty Lower Than Game: Global=%u, Game=%u\n", g_pAppBase->m_pGameOptions->m_nCombatDifficulty, m_nMinCombatDifficulty);
+                m_nMinCombatDifficulty = g_pAppBase->m_pGameOptions->m_nCombatDifficulty;
+            }
+            g_pAppBase->m_bJadeMasterMode = FALSE;
+        }
+
+        m_cResRef = pGFF->ReadFieldCResRef(&cCampaignStruct, "ResRef", bSuccess, "");
+        Vector vPosition = pGFF->ReadFieldVector(&cCampaignStruct, "CameraPos", bSuccess, Vector(0.0f, 0.0f, 0.0f));
+        Quaternion qOrientation = pGFF->ReadFieldQuaternion(&cCampaignStruct, "CameraOrient", bSuccess, Quaternion(1.0f, 0.0f, 0.0f, 0.0f));
+        m_nHintNum = pGFF->ReadFieldDWORD(&cCampaignStruct, "HintNum", bSuccess, 0);
+        m_nLoadHintOverride = pGFF->ReadFieldDWORD(&cCampaignStruct, "HintOverride", bSuccess, (unsigned int)-1);
+
+        unsigned long nCalendarDay;
+        unsigned long nTimeOfDay;
+        g_pAppBase->m_pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+        nCalendarDay = pGFF->ReadFieldDWORD(&cCampaignStruct, "WTCalendar", bSuccess, nCalendarDay);
+        nTimeOfDay = pGFF->ReadFieldDWORD(&cCampaignStruct, "WTTimeOf", bSuccess, nTimeOfDay);
+        g_pAppBase->m_pWorldTimer->SetWorldTime(nCalendarDay, nTimeOfDay, FALSE);
+        m_nTimePlayed = pGFF->ReadFieldDWORD64(&cCampaignStruct, "TimePlayed", bSuccess, 0);
+        m_nReserved416 = pGFF->ReadFieldDWORD(&cCampaignStruct, "Chapter", bSuccess, 1);
+        unsigned long nRandomSeed = pGFF->ReadFieldDWORD(&cCampaignStruct, "RandomSeed", bSuccess, 0);
+        if (bSuccess)
+        {
+            g_pExoBase->m_nRandomSeed = nRandomSeed;
+        }
+        m_pCamera->SetPosition(vPosition);
+        m_pCamera->SetOrientation(qOrientation);
+        m_cVarTable.LoadVarTable(pGFF, &cCampaignStruct);
+        g_pRules->m_cFactions.LoadOverrideList(pGFF);
+        g_pAppBase->m_pGameOptions->m_nMiniMapMode = pGFF->ReadFieldINT(&cCampaignStruct, "MinimapMode", bSuccess, 0);
+
+        CResList cAreaList;
+        CResStruct cAreaStruct;
+        if (!pGFF->GetList(&cAreaList, &cTopStruct, "AreaList"))
+        {
+            RenderSystem::Log("CCampaign::LoadCampaignData - Area List FAILED\n");
+            delete pGFF;
+            return FALSE;
+        }
+        unsigned int nAreas = pGFF->GetListCount(&cAreaList);
+        for (unsigned int nArea = 0; nArea < nAreas; nArea++)
+        {
+            if (!pGFF->GetListElement(&cAreaStruct, &cAreaList, nArea))
+            {
+                RenderSystem::Log("CCampaign::LoadCampaignData - GetListElement FAILED\n");
+                delete pGFF;
+                return FALSE;
+            }
+            CAreaCache cArea;
+            cArea.m_cResRef = pGFF->ReadFieldCResRef(&cAreaStruct, "ResRef", bSuccess, "");
+            cArea.m_sTag = pGFF->ReadFieldCExoString(&cAreaStruct, "Tag", bSuccess, "");
+            cArea.m_nState = pGFF->ReadFieldWORD(&cAreaStruct, "AreaState", bSuccess, 3);
+            cArea.m_lsName = pGFF->ReadFieldCExoLocString(&cAreaStruct, "AreaName", bSuccess, CExoLocString());
+            cArea.m_nVisits = pGFF->ReadFieldDWORD(&cAreaStruct, "AreaVisits", bSuccess, 0);
+            cArea.m_nHintsUsed = pGFF->ReadFieldDWORD(&cAreaStruct, "HintsUsed", bSuccess, 0);
+            m_aAreaCache.Add(cArea);
+        }
+    }
+
+    if (!LoadAreaSave(pGFF, sName))
+    {
+        RenderSystem::Log("CCampaign::LoadCampaignData - Load objects FAILED\n");
+        delete pGFF;
+        return FALSE;
+    }
+
+    if (m_nLoadType != CAMPAIGN_LOAD_JADEMASTER)
+    {
+        if (!pGFF->GetList(&cMiniGameList, &cTopStruct, "MiniGameList"))
+        {
+            RenderSystem::Log("CCampaign::LoadCampaignData - Load MiniGame FAILED\n");
+            delete pGFF;
+            return FALSE;
+        }
+        if (pGFF->GetListCount(&cMiniGameList) != m_nNumMiniGames)
+        {
+            if (m_pMiniGames)
+            {
+                delete[] m_pMiniGames;
+                m_pMiniGames = NULL;
+            }
+            m_nNumMiniGames = pGFF->GetListCount(&cMiniGameList);
+            if (m_nNumMiniGames)
+            {
+                m_pMiniGames = new CResRef[m_nNumMiniGames];
+            }
+        }
+        for (unsigned long nMiniGame = 0; nMiniGame < m_nNumMiniGames; nMiniGame++)
+        {
+            if (!pGFF->GetListElement(&cMiniGameStruct, &cMiniGameList, nMiniGame))
+            {
+                RenderSystem::Log("CCampaign::LoadCampaignData - Save Game Data FAILED\n");
+                delete pGFF;
+                return FALSE;
+            }
+            m_pMiniGames[nMiniGame] = pGFF->ReadFieldCResRef(&cMiniGameStruct, "ResRef", bSuccess, "");
+            if (!bSuccess)
+            {
+                RenderSystem::Log("CCampaign::LoadCampaignData - NWCAMPAIGN_OBJECTRESREF FAILED\n");
+                delete pGFF;
+                return FALSE;
+            }
+        }
+
+        CTutorial cTutorial;
+        cTutorial.Load(pGFF, &cCampaignStruct);
+        m_nStartTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+        if (pGFF->ReadFieldINT(&cCampaignStruct, "CombatState", bSuccess, 0))
+        {
+            g_pAppBase->m_bRestoreCombatState = TRUE;
+        }
+
+        if (pGFF->GetList(&cHistoryList, &cCampaignStruct, "ConvHistList"))
+        {
+            CExoLocString lsSpeaker;
+            CExoLocString lsText;
+            CResRef cSoundBank;
+            unsigned int nHistory = pGFF->GetListCount(&cHistoryList);
+            for (unsigned int nEntry = 0; nEntry < nHistory; nEntry++)
+            {
+                if (pGFF->GetListElement(&cHistoryStruct, &cHistoryList, nEntry))
+                {
+                    lsSpeaker = pGFF->ReadFieldCExoLocString(&cHistoryStruct, "Speaker", bSuccess, CExoLocString());
+                    lsText = pGFF->ReadFieldCExoLocString(&cHistoryStruct, "Text", bSuccess, CExoLocString());
+                    lsText.m_nTlkFlags = 0;
+                    cSoundBank = pGFF->ReadFieldCResRef(&cHistoryStruct, "SoundBank", bSuccess, "");
+                    g_pAppBase->m_pCampaign->AddConversationString(lsSpeaker, lsText, cSoundBank);
+                }
+            }
+        }
+
+        m_nCountYPound = pGFF->ReadFieldBYTE(&cCampaignStruct, "CountYPound", bSuccess, 1);
+        m_nInGameLoopTab = pGFF->ReadFieldINT(&cCampaignStruct, "LastRing", bSuccess, 0);
+    }
+
+    m_bImportedPlayer = TRUE;
+    RenderSystem::Log("CCampaign::LoadCampaignData - FINISHED\n");
+    delete pGFF;
+    return TRUE;
+}
 
 //
 // PC 0x00425E00
@@ -1495,224 +1713,6 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00427720
 BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
 {
@@ -2053,7 +2053,33 @@ BOOL CCampaign::SaveJadeMaster()
     return TRUE;
 }
 
-// TODO 0x00428D50 CCampaign::RunRegisteredScript (the cutscene skip panel's label and fade, members not known yet)
+// PC 0x00428D50
+void CCampaign::RunRegisteredScript()
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->m_pVirtualMachine;
+    if (m_cRegisteredScript.IsValid())
+    {
+        CExoString sScript;
+        m_cRegisteredScript.CopyToString(sScript);
+        m_nRunningRegisteredScript = TRUE;
+        pVirtualMachine->RunScript(&sScript, GetPlayerCreature()->GetId().m_nId, TRUE);
+        m_nRunningRegisteredScript = FALSE;
+
+        // Tell the player the cutscene can be skipped
+        CPanelCutsceneSkip* pPanel = (CPanelCutsceneSkip*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CUTSCENE_SKIP);
+        if (!pPanel)
+        {
+            g_pAppBase->m_pGuiManager->NewPanel(PANEL_CUTSCENE_SKIP, 0);
+            pPanel = (CPanelCutsceneSkip*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CUTSCENE_SKIP);
+        }
+        pPanel->m_lblXButton.m_cBorder.m_cParams.SetFillImage("", FALSE);
+        pPanel->m_lblXText.m_cText.m_cParams.SetStrRef(34145);
+        float fAlpha = pPanel->m_fAlpha;
+        pPanel->m_fDeleteTimer = 1.0f;
+        pPanel->m_cEventScheduler.AddEventFade(fAlpha, fAlpha, 0.05f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+        pPanel->m_cEventScheduler.AddEventFade(fAlpha, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    }
+}
 
 // PC 0x00428EC0
 void CCampaign::CalculateRoom()
@@ -2288,7 +2314,7 @@ void CCampaign::EndCutscene(int bClearActions, int bConversation, int bKeepCamer
     g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONVERSATION_ENTRY);
     g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONVERSATION_REPLY);
     m_nHexGridSize = 0;
-    g_pAppBase->m_nCutsceneEndTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    g_pAppBase->m_nFadeEndTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
     GetPlayerCreature()->UpdateHeartbeatFeedback();
     GetPlayerCreature()->SetStatus(STATUS_ALIGNMENT_CHANGED, FALSE, OBJECT_INVALID, 2.0f);
 
@@ -3705,32 +3731,6 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0042CF20
 void CCampaign::LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bool bUnused1, int nUnused2, bool bUnused3, int* pStats, int nMission)
 {
@@ -3854,7 +3854,54 @@ int CCampaign::GetLoadMovieID()
     return m_nAreaTransitionMovie;
 }
 
-// TODO 0x00429DE0 CCampaign::ActivateMiniGame
+// PC 0x00429DE0
+void CCampaign::ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bReserved, int nReserved, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3)
+{
+    if (g_pAppBase->IsPlayerInCombatState())
+    {
+        return;
+    }
+
+    int nMovie = g_pAppBase->m_pCampaign->GetLoadMovieID();
+    g_pAppBase->m_pGuiManager->NewPanel(PANEL_LOADING_SCREEN, 0);
+    ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(99999999);
+    ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+    ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(0);
+    int nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
+    ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel((unsigned int)-1, TRUE);
+    int nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
+    ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetMovieIndex(nMovie, FALSE);
+
+    if (!bFromMenu)
+    {
+        // Remember where the player goes back to, and save the game behind the minigame
+        g_pAppBase->m_pCampaign->GetPlayerCreature()->m_sMiniGameAreaTag = CExoString(sAreaTag.CStr());
+        g_pAppBase->m_pCampaign->GetPlayerCreature()->m_sMiniGameWaypoint = CExoString(sWaypoint.CStr());
+        g_pAppBase->m_pCampaign->GetPlayerCreature()->ClearPassiveSelection(TRUE);
+        g_pAppBase->m_pCampaign->Save(CAMPAIGN_INPROGRESS, SAVETYPE_INPROGRESS);
+    }
+    ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+
+    CRebootInfoMiniGame* pRebootInfo = new CRebootInfoMiniGame();
+    pRebootInfo->m_nMissionGroup = nMissionGroup;
+    pRebootInfo->m_nMovieIndex = nMovieIndex;
+    pRebootInfo->m_nScreenIndex = nScreenIndex;
+    pRebootInfo->m_nLoadMovie = nMovie;
+    pRebootInfo->m_nReserved104 = g_pAppBase->m_cXbInput.m_nReserved54128;
+    pRebootInfo->m_nReserved108 = nReserved;
+    pRebootInfo->m_bReserved112 = bReserved;
+    pRebootInfo->m_bFromMenu = bFromMenu;
+    pRebootInfo->m_bReturnToGame = bFromMenu;
+
+    CExoString sDirectory;
+    sDirectory.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
+    sDirectory = g_pExoBase->m_pExoAliasList->ResolveFileName(sDirectory, 0xFFFF, FALSE);
+    _snprintf(pRebootInfo->m_sScratchPath, sizeof(pRebootInfo->m_sScratchPath), sDirectory.CStr());
+    pRebootInfo->m_nWeapon1 = nWeapon1;
+    pRebootInfo->m_nWeapon2 = nWeapon2;
+    pRebootInfo->m_nWeapon3 = nWeapon3;
+    g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+}
 
 // PC 0x0042A150
 void CCampaign::DeleteMiniGame()
@@ -4038,53 +4085,6 @@ unsigned long CCampaign::FindObjectInTagLookup(const CExoString& sTag, unsigned 
     return OBJECT_INVALID;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

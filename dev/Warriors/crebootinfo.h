@@ -26,7 +26,7 @@ public:
         m_nReserved28 = 0;
         m_bReserved32 = 0;
         m_nScreenIndex = -1;
-        m_nReserved8 = -1;
+        m_nLoadMovie = -1;
         m_nReserved12 = 0;
         m_nMovieIndex = -1;
         m_nType = nType;
@@ -34,7 +34,7 @@ public:
 
     int m_nType;                            // +0
     int m_nScreenIndex;                     // +4
-    int m_nReserved8;                       // +8, not named yet
+    int m_nLoadMovie;                       // +8, the load movie shown behind the reboot
     int m_nReserved12;                      // +12, not named yet
     int m_nReserved16;                      // +16, not named yet
     int m_nReserved20;                      // +20, not named yet
