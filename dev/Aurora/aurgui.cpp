@@ -185,8 +185,7 @@ int AurGUISetupViewport(int nX, int nY, int nWidth, int nHeight,
 
     if (bScissor)
     {
-        HRESULT hResult = D3DRender::cm_lpd3dDevice->Clear(0, NULL, D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        D3DRender::Clear(D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL);
         D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
     }
 

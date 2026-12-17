@@ -298,6 +298,7 @@ public:
     static void SetViewPort(int nX, int nY, int nWidth, int nHeight);
     static void Shutdown(int bReleaseRenderer);
     static void GetViewPort(int* pViewPort);
+    static void Clear(DWORD nFlags);
     static void SetViewPortLight(int nX, int nY, int nWidth, int nHeight);
     static void DrawSphere(float fRadius, const Vector& vCenter, const Vector& vColor,
                            Aurora::AuroraFillModes nFillMode);
@@ -354,32 +355,7 @@ public:
     static List<D3DVIEWPORT9> cm_listViewPortStack;
 };
 
-// A capability with no Direct3D render state maps to D3DRS_FORCE_DWORD.
-inline void D3DRender::Enable(Aurora::AuroraEnableEnums nCap)
-{
-    D3DRENDERSTATETYPE eState = enableTranslationTable[nCap];
-    if (eState != D3DRS_FORCE_DWORD)
-        Dx9State::SetRenderState(eState, TRUE);
-}
-
-inline void D3DRender::Disable(Aurora::AuroraEnableEnums nCap)
-{
-    D3DRENDERSTATETYPE eState = enableTranslationTable[nCap];
-    if (eState != D3DRS_FORCE_DWORD)
-        Dx9State::SetRenderState(eState, FALSE);
-}
-
-// The body is aurrenderdx.cpp text, inlined into its callers.
-#line 568 "aurrenderdx.cpp"
-inline bool D3DRender::IsEnabled(Aurora::AuroraEnableEnums nCap)
-{
-    D3DRENDERSTATETYPE eState = enableTranslationTable[nCap];
-    if (eState == D3DRS_FORCE_DWORD)
-        return true;
-    DWORD nValue;
-    HRESULT hResult = cm_lpd3dDevice->GetRenderState(eState, &nValue);
-    RenderSystem::LogError(hResult, __FILE__, __LINE__);
-    return nValue != 0;
-}
+// The renderer's inline functions.
+#include "aurrenderdx.cpp"
 
 #endif
