@@ -152,6 +152,20 @@ public:
     void*                                 m_pParamQuaternion;
 };
 
+class CScriptLocation
+{
+public:
+    CScriptLocation();
+    ~CScriptLocation();
+
+    int LoadLocation(CResGFF* pRes, CResStruct* pStruct);
+    int SaveLocation(CResGFF* pRes, CResStruct* pStruct);
+
+    Vector3       m_vPosition;
+    Vector3       m_vOrientation;
+    unsigned long m_oidArea;
+};
+
 class CScriptEvent : public CDataArrays
 {
 public:

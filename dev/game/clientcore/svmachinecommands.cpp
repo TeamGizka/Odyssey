@@ -4,9 +4,12 @@
 #include "../Shared/Utilities.h"
 #include "../Shared/Synchronization/CriticalSection.h"
 #include "../Shared/BaseClasses/ECRandInternal.h"
+#include "coptions.h"
+#include "sscriptevent.h"
+#include "cclientexoapp.h"
 
 // PC 0x0064DF50
-int CClientVirtualMachineCommands::ExecuteCommandPrintInteger(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandPrintInteger(int nCommandId, int nParameters)
 {
     int nValue;
     int bPrintToLog;
@@ -22,7 +25,7 @@ int CClientVirtualMachineCommands::ExecuteCommandPrintInteger(int nCommandId, in
 }
 
 // PC 0x0064E0F0
-int CClientVirtualMachineCommands::ExecuteCommandPrintString(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandPrintString(int nCommandId, int nParameters)
 {
     ECBase::ECString sValue;
     int bPrintToLog;
@@ -38,7 +41,7 @@ int CClientVirtualMachineCommands::ExecuteCommandPrintString(int nCommandId, int
 }
 
 // PC 0x0064E1A0
-int CClientVirtualMachineCommands::ExecuteCommandPrintObject(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandPrintObject(int nCommandId, int nParameters)
 {
     unsigned long oidValue;
     int bPrintToLog;
@@ -54,7 +57,7 @@ int CClientVirtualMachineCommands::ExecuteCommandPrintObject(int nCommandId, int
 }
 
 // PC 0x0064E1F0
-int CClientVirtualMachineCommands::ExecuteCommandPrintVector(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandPrintVector(int nCommandId, int nParameters)
 {
     Vector3 vValue(0.0f, 0.0f, 0.0f);
     int bPrintToLog;
@@ -70,7 +73,7 @@ int CClientVirtualMachineCommands::ExecuteCommandPrintVector(int nCommandId, int
 }
 
 // PC 0x0064E960
-int CClientVirtualMachineCommands::ExecuteCommandGetLowResTimer(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandGetLowResTimer(int nCommandId, int nParameters)
 {
     if (!g_pVirtualMachine->StackPushInteger(ECBase::GetTickCount()))
     {
@@ -80,7 +83,7 @@ int CClientVirtualMachineCommands::ExecuteCommandGetLowResTimer(int nCommandId, 
 }
 
 // PC 0x0064EAB0
-int CClientVirtualMachineCommands::ExecuteCommandRandom(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandRandom(int nCommandId, int nParameters)
 {
     int nMaxInteger;
     int nRandom = 0;
@@ -104,7 +107,7 @@ int CClientVirtualMachineCommands::ExecuteCommandRandom(int nCommandId, int nPar
 }
 
 // PC 0x0064EB80
-int CClientVirtualMachineCommands::ExecuteCommandAbs(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandAbs(int nCommandId, int nParameters)
 {
     int nValue;
     if (!g_pVirtualMachine->StackPopInteger(&nValue))
@@ -119,7 +122,7 @@ int CClientVirtualMachineCommands::ExecuteCommandAbs(int nCommandId, int nParame
 }
 
 // PC 0x0064EBD0
-int CClientVirtualMachineCommands::ExecuteCommandFabs(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandFabs(int nCommandId, int nParameters)
 {
     float fValue;
     if (!g_pVirtualMachine->StackPopFloat(&fValue))
@@ -135,7 +138,7 @@ int CClientVirtualMachineCommands::ExecuteCommandFabs(int nCommandId, int nParam
 }
 
 // PC 0x0064EC30
-int CClientVirtualMachineCommands::ExecuteCommandCos(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandCos(int nCommandId, int nParameters)
 {
     float fValue;
     if (!g_pVirtualMachine->StackPopFloat(&fValue))
@@ -151,7 +154,7 @@ int CClientVirtualMachineCommands::ExecuteCommandCos(int nCommandId, int nParame
 }
 
 // PC 0x0064EC90
-int CClientVirtualMachineCommands::ExecuteCommandSin(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandSin(int nCommandId, int nParameters)
 {
     float fValue;
     if (!g_pVirtualMachine->StackPopFloat(&fValue))
@@ -167,7 +170,7 @@ int CClientVirtualMachineCommands::ExecuteCommandSin(int nCommandId, int nParame
 }
 
 // PC 0x0064ECF0
-int CClientVirtualMachineCommands::ExecuteCommandTan(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandTan(int nCommandId, int nParameters)
 {
     float fValue;
     if (!g_pVirtualMachine->StackPopFloat(&fValue))
@@ -183,7 +186,7 @@ int CClientVirtualMachineCommands::ExecuteCommandTan(int nCommandId, int nParame
 }
 
 // PC 0x0064ED50
-int CClientVirtualMachineCommands::ExecuteCommandAcos(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandAcos(int nCommandId, int nParameters)
 {
     float fValue;
     if (!g_pVirtualMachine->StackPopFloat(&fValue))
@@ -199,7 +202,7 @@ int CClientVirtualMachineCommands::ExecuteCommandAcos(int nCommandId, int nParam
 }
 
 // PC 0x0064EDB0
-int CClientVirtualMachineCommands::ExecuteCommandAsin(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandAsin(int nCommandId, int nParameters)
 {
     float fValue;
     if (!g_pVirtualMachine->StackPopFloat(&fValue))
@@ -215,7 +218,7 @@ int CClientVirtualMachineCommands::ExecuteCommandAsin(int nCommandId, int nParam
 }
 
 // PC 0x0064EE20
-int CClientVirtualMachineCommands::ExecuteCommandAtan(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandAtan(int nCommandId, int nParameters)
 {
     float fValue;
     if (!g_pVirtualMachine->StackPopFloat(&fValue))
@@ -231,7 +234,7 @@ int CClientVirtualMachineCommands::ExecuteCommandAtan(int nCommandId, int nParam
 }
 
 // PC 0x0064EE90
-int CClientVirtualMachineCommands::ExecuteCommandLog(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandLog(int nCommandId, int nParameters)
 {
     float fValue;
     if (!g_pVirtualMachine->StackPopFloat(&fValue))
@@ -251,7 +254,7 @@ int CClientVirtualMachineCommands::ExecuteCommandLog(int nCommandId, int nParame
 }
 
 // PC 0x0064EFA0
-int CClientVirtualMachineCommands::ExecuteCommandSqrt(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandSqrt(int nCommandId, int nParameters)
 {
     float fValue;
     if (!g_pVirtualMachine->StackPopFloat(&fValue))
@@ -267,7 +270,7 @@ int CClientVirtualMachineCommands::ExecuteCommandSqrt(int nCommandId, int nParam
 }
 
 // PC 0x0064F010
-int CClientVirtualMachineCommands::ExecuteCommandIsVectorEmpty(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandIsVectorEmpty(int nCommandId, int nParameters)
 {
     Vector3 vValue(0.0f, 0.0f, 0.0f);
     if (!g_pVirtualMachine->StackPopVector(&vValue))
@@ -287,7 +290,7 @@ int CClientVirtualMachineCommands::ExecuteCommandIsVectorEmpty(int nCommandId, i
 }
 
 // PC 0x0064F0A0
-int CClientVirtualMachineCommands::ExecuteCommandVector(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandVector(int nCommandId, int nParameters)
 {
     Vector3 vValue(0.0f, 0.0f, 0.0f);
     if (!g_pVirtualMachine->StackPopFloat(&vValue.x))
@@ -310,7 +313,7 @@ int CClientVirtualMachineCommands::ExecuteCommandVector(int nCommandId, int nPar
 }
 
 // PC 0x0064F120
-int CClientVirtualMachineCommands::ExecuteCommandGetVectorMagnitude(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandGetVectorMagnitude(int nCommandId, int nParameters)
 {
     Vector3 vValue(0.0f, 0.0f, 0.0f);
     if (!g_pVirtualMachine->StackPopVector(&vValue))
@@ -326,7 +329,7 @@ int CClientVirtualMachineCommands::ExecuteCommandGetVectorMagnitude(int nCommand
 }
 
 // PC 0x0064F3A0
-int CClientVirtualMachineCommands::ExecuteCommandIntToFloat(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandIntToFloat(int nCommandId, int nParameters)
 {
     int nValue;
     if (!g_pVirtualMachine->StackPopInteger(&nValue))
@@ -342,7 +345,7 @@ int CClientVirtualMachineCommands::ExecuteCommandIntToFloat(int nCommandId, int 
 }
 
 // PC 0x0064F3F0
-int CClientVirtualMachineCommands::ExecuteCommandFloatToInt(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandFloatToInt(int nCommandId, int nParameters)
 {
     float fValue;
     if (!g_pVirtualMachine->StackPopFloat(&fValue))
@@ -357,7 +360,7 @@ int CClientVirtualMachineCommands::ExecuteCommandFloatToInt(int nCommandId, int 
 }
 
 // PC 0x0064FD70
-int CClientVirtualMachineCommands::ExecuteCommandFeetToMeters(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandFeetToMeters(int nCommandId, int nParameters)
 {
     float fFeet;
     if (!g_pVirtualMachine->StackPopFloat(&fFeet))
@@ -372,7 +375,7 @@ int CClientVirtualMachineCommands::ExecuteCommandFeetToMeters(int nCommandId, in
 }
 
 // PC 0x0064FDD0
-int CClientVirtualMachineCommands::ExecuteCommandYardsToMeters(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandYardsToMeters(int nCommandId, int nParameters)
 {
     float fYards;
     if (!g_pVirtualMachine->StackPopFloat(&fYards))
@@ -387,7 +390,7 @@ int CClientVirtualMachineCommands::ExecuteCommandYardsToMeters(int nCommandId, i
 }
 
 // PC 0x0064E250
-int CClientVirtualMachineCommands::ExecuteCommandPrintToLogAndFlush(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandPrintToLogAndFlush(int nCommandId, int nParameters)
 {
     ECBase::ECString* psMessage;
     if (!g_pVirtualMachine->StackPeekString(&psMessage, 0))
@@ -399,7 +402,7 @@ int CClientVirtualMachineCommands::ExecuteCommandPrintToLogAndFlush(int nCommand
 }
 
 // PC 0x0064EF00
-int CClientVirtualMachineCommands::ExecuteCommandPow(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandPow(int nCommandId, int nParameters)
 {
     float fBase;
     float fExponent;
@@ -420,7 +423,7 @@ int CClientVirtualMachineCommands::ExecuteCommandPow(int nCommandId, int nParame
 }
 
 // PC 0x0064F1B0
-int CClientVirtualMachineCommands::ExecuteCommandGetVectorNormalize(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandGetVectorNormalize(int nCommandId, int nParameters)
 {
     Vector3 vValue(0.0f, 0.0f, 0.0f);
     Vector3 vResult(0.0f, 0.0f, 0.0f);
@@ -440,7 +443,7 @@ int CClientVirtualMachineCommands::ExecuteCommandGetVectorNormalize(int nCommand
 }
 
 // PC 0x0064F260
-int CClientVirtualMachineCommands::ExecuteCommandAngleToVector(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandAngleToVector(int nCommandId, int nParameters)
 {
     Vector3 vResult(0.0f, 0.0f, 0.0f);
     float fAngle;
@@ -460,7 +463,7 @@ int CClientVirtualMachineCommands::ExecuteCommandAngleToVector(int nCommandId, i
 }
 
 // PC 0x0064F310
-int CClientVirtualMachineCommands::ExecuteCommandVectorToAngle(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandVectorToAngle(int nCommandId, int nParameters)
 {
     Vector3 vValue(0.0f, 0.0f, 0.0f);
     if (!g_pVirtualMachine->StackPopVector(&vValue))
@@ -477,7 +480,7 @@ int CClientVirtualMachineCommands::ExecuteCommandVectorToAngle(int nCommandId, i
 }
 
 // PC 0x0064F440
-int CClientVirtualMachineCommands::ExecuteCommandIntToString(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandIntToString(int nCommandId, int nParameters)
 {
     ECBase::ECString sResult;
     int nValue;
@@ -494,7 +497,7 @@ int CClientVirtualMachineCommands::ExecuteCommandIntToString(int nCommandId, int
 }
 
 // PC 0x0064F510
-int CClientVirtualMachineCommands::ExecuteCommandHexStringToInt(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandHexStringToInt(int nCommandId, int nParameters)
 {
     ECBase::ECString sValue;
     if (!g_pVirtualMachine->StackPopString(&sValue))
@@ -509,7 +512,7 @@ int CClientVirtualMachineCommands::ExecuteCommandHexStringToInt(int nCommandId, 
 }
 
 // PC 0x0064F7C0
-int CClientVirtualMachineCommands::ExecuteCommandStringToFloat(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandStringToFloat(int nCommandId, int nParameters)
 {
     ECBase::ECString sValue;
     if (!g_pVirtualMachine->StackPopString(&sValue))
@@ -525,7 +528,7 @@ int CClientVirtualMachineCommands::ExecuteCommandStringToFloat(int nCommandId, i
 }
 
 // PC 0x0064F890
-int CClientVirtualMachineCommands::ExecuteCommandObjectToString(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandObjectToString(int nCommandId, int nParameters)
 {
     ECBase::ECString sResult;
     unsigned long oidValue;
@@ -542,7 +545,7 @@ int CClientVirtualMachineCommands::ExecuteCommandObjectToString(int nCommandId, 
 }
 
 // PC 0x0064F9D0
-int CClientVirtualMachineCommands::ExecuteCommandVectorToString(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandVectorToString(int nCommandId, int nParameters)
 {
     Vector3 vValue(0.0f, 0.0f, 0.0f);
     ECBase::ECString sResult;
@@ -559,7 +562,7 @@ int CClientVirtualMachineCommands::ExecuteCommandVectorToString(int nCommandId, 
 }
 
 // PC 0x0064FAD0
-int CClientVirtualMachineCommands::ExecuteCommandStringToVector(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandStringToVector(int nCommandId, int nParameters)
 {
     ECBase::ECString sValue;
     Vector3 vResult(0.0f, 0.0f, 0.0f);
@@ -576,7 +579,7 @@ int CClientVirtualMachineCommands::ExecuteCommandStringToVector(int nCommandId, 
 }
 
 // PC 0x0064FBC0
-int CClientVirtualMachineCommands::ExecuteCommandIntToHexString(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandIntToHexString(int nCommandId, int nParameters)
 {
     ECBase::ECString sResult;
     int nValue;
@@ -593,7 +596,7 @@ int CClientVirtualMachineCommands::ExecuteCommandIntToHexString(int nCommandId, 
 }
 
 // PC 0x0064FCA0
-int CClientVirtualMachineCommands::ExecuteCommandIntToChar(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandIntToChar(int nCommandId, int nParameters)
 {
     ECBase::ECString sResult;
     int nValue;
@@ -610,7 +613,7 @@ int CClientVirtualMachineCommands::ExecuteCommandIntToChar(int nCommandId, int n
 }
 
 // PC 0x0064FE30
-int CClientVirtualMachineCommands::ExecuteCommandStringUpperCase(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandStringUpperCase(int nCommandId, int nParameters)
 {
     ECBase::ECString sValue;
     ECBase::ECString sResult;
@@ -627,7 +630,7 @@ int CClientVirtualMachineCommands::ExecuteCommandStringUpperCase(int nCommandId,
 }
 
 // PC 0x0064FF30
-int CClientVirtualMachineCommands::ExecuteCommandStringLowerCase(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandStringLowerCase(int nCommandId, int nParameters)
 {
     ECBase::ECString sValue;
     ECBase::ECString sResult;
@@ -644,7 +647,7 @@ int CClientVirtualMachineCommands::ExecuteCommandStringLowerCase(int nCommandId,
 }
 
 // PC 0x00650030
-int CClientVirtualMachineCommands::ExecuteCommandStringRight(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandStringRight(int nCommandId, int nParameters)
 {
     ECBase::ECString sValue;
     ECBase::ECString sResult;
@@ -666,7 +669,7 @@ int CClientVirtualMachineCommands::ExecuteCommandStringRight(int nCommandId, int
 }
 
 // PC 0x00650170
-int CClientVirtualMachineCommands::ExecuteCommandStringLeft(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandStringLeft(int nCommandId, int nParameters)
 {
     ECBase::ECString sValue;
     ECBase::ECString sResult;
@@ -688,7 +691,7 @@ int CClientVirtualMachineCommands::ExecuteCommandStringLeft(int nCommandId, int 
 }
 
 // PC 0x006502B0
-int CClientVirtualMachineCommands::ExecuteCommandInsertString(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandInsertString(int nCommandId, int nParameters)
 {
     ECBase::ECString sString;
     ECBase::ECString sDestination;
@@ -714,7 +717,7 @@ int CClientVirtualMachineCommands::ExecuteCommandInsertString(int nCommandId, in
 }
 
 // PC 0x006503F0
-int CClientVirtualMachineCommands::ExecuteCommandSubString(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandSubString(int nCommandId, int nParameters)
 {
     ECBase::ECString sValue;
     ECBase::ECString sResult;
@@ -741,7 +744,7 @@ int CClientVirtualMachineCommands::ExecuteCommandSubString(int nCommandId, int n
 }
 
 // PC 0x00650550
-int CClientVirtualMachineCommands::ExecuteCommandFindSubString(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandFindSubString(int nCommandId, int nParameters)
 {
     ECBase::ECString sValue;
     ECBase::ECString sSubString;
@@ -766,7 +769,7 @@ int CClientVirtualMachineCommands::ExecuteCommandFindSubString(int nCommandId, i
 }
 
 // PC 0x00650680
-int CClientVirtualMachineCommands::ExecuteCommandGetStringByStringId(int nCommandId, int nParameters)
+int CVirtualMachineCommands::ExecuteCommandGetStringByStringId(int nCommandId, int nParameters)
 {
     int nStringId = 0;
     if (!g_pVirtualMachine->StackPopInteger(&nStringId))
@@ -775,6 +778,493 @@ int CClientVirtualMachineCommands::ExecuteCommandGetStringByStringId(int nComman
     }
     TlkString lsString(nStringId);
     if (!g_pVirtualMachine->StackPushString(lsString.GetString()))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00652860
+CVirtualMachineCommands::~CVirtualMachineCommands()
+{
+    if (m_pCommands != NULL)
+    {
+        delete m_pCommands;
+        m_pCommands = NULL;
+    }
+}
+
+// PC 0x00651240
+int CVirtualMachineCommands::ExecuteCommandPlayCutscene(int nCommandId, int nParameters)
+{
+    unsigned long oidCutscene = VM_OBJECT_INVALID;
+    if (!g_pVirtualMachine->StackPopObject(&oidCutscene))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00651610
+int CVirtualMachineCommands::ExecuteCommandGetParty(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPushObject(VM_OBJECT_INVALID))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00651780
+int CVirtualMachineCommands::ExecuteCommandShowTutorial(int nCommandId, int nParameters)
+{
+    int nTutorial = 0;
+    if (!g_pVirtualMachine->StackPopInteger(&nTutorial))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00651AB0
+int CVirtualMachineCommands::ExecuteCommandGetPlatform(int nCommandId, int nParameters)
+{
+    if (!g_pVirtualMachine->StackPushInteger(PLATFORM_PC))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00653C30
+int CVirtualMachineCommands::ExecuteCommandGetDebugHelpersEnabled(int nCommandId, int nParameters)
+{
+    if (!g_pVirtualMachine->StackPushInteger(FALSE))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00654CB0
+int CVirtualMachineCommands::ExecuteCommandGetGameDifficulty(int nCommandId, int nParameters)
+{
+    if (!g_pVirtualMachine->StackPushInteger(g_pClientOptions->m_attrDifficultyLevel.GetValue()))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00654CE0
+int CVirtualMachineCommands::ExecuteCommandGetGraphicsDetailLevel(int nCommandId, int nParameters)
+{
+    if (!g_pVirtualMachine->StackPushInteger(g_pClientOptions->m_attrGraphicsDetailLevel.GetValue()))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00654D40
+int CVirtualMachineCommands::ExecuteCommandGetCurrentScriptName(int nCommandId, int nParameters)
+{
+    ECBase::ECString& sScriptName = g_pVirtualMachine->m_aScripts[g_pVirtualMachine->GetRecursionLevel()].m_sName;
+    if (!g_pVirtualMachine->StackPushString(sScriptName))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00650740
+int CVirtualMachineCommands::ExecuteCommandGetEventInteger(int nCommandId, int nParameters)
+{
+    CScriptEvent* pEvent;
+    int nIndex;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EVENT, (void**)&pEvent))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nIndex))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int nValue = -1;
+    if (pEvent != NULL)
+    {
+        nValue = pEvent->GetInteger(nIndex);
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nValue))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        delete pEvent;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x006507C0
+int CVirtualMachineCommands::ExecuteCommandSetEventInteger(int nCommandId, int nParameters)
+{
+    CScriptEvent* pEvent;
+    int nIndex;
+    int nValue;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EVENT, (void**)&pEvent))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nIndex))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nValue))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        pEvent->SetInteger(nIndex, nValue);
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_EVENT, pEvent))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        delete pEvent;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00650860
+int CVirtualMachineCommands::ExecuteCommandGetEventFloat(int nCommandId, int nParameters)
+{
+    CScriptEvent* pEvent;
+    int nIndex;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EVENT, (void**)&pEvent))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nIndex))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    float fValue = pEvent->GetFloat(nIndex);
+    if (!g_pVirtualMachine->StackPushFloat(fValue))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        delete pEvent;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x006508F0
+int CVirtualMachineCommands::ExecuteCommandSetEventFloat(int nCommandId, int nParameters)
+{
+    CScriptEvent* pEvent;
+    int nIndex;
+    float fValue;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EVENT, (void**)&pEvent))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nIndex))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopFloat(&fValue))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    pEvent->SetFloat(nIndex, fValue);
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_EVENT, pEvent))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        delete pEvent;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00650990
+int CVirtualMachineCommands::ExecuteCommandGetEventObject(int nCommandId, int nParameters)
+{
+    CScriptEvent* pEvent;
+    int nIndex;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EVENT, (void**)&pEvent))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nIndex))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPushObject(pEvent->GetObjectID(nIndex)))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        delete pEvent;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00650A10
+int CVirtualMachineCommands::ExecuteCommandSetEventObject(int nCommandId, int nParameters)
+{
+    CScriptEvent* pEvent;
+    int nIndex;
+    unsigned long oidValue;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EVENT, (void**)&pEvent))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nIndex))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopObject(&oidValue))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    pEvent->SetObjectID(nIndex, oidValue);
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_EVENT, pEvent))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        delete pEvent;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x006581B0
+int CVirtualMachineCommands::ExecuteCommandIsEventValid(int nCommandId, int nParameters)
+{
+    CScriptEvent* pEvent;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EVENT, (void**)&pEvent))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    BOOL bValid = FALSE;
+    if (pEvent != NULL && pEvent->m_nEventType != 0)
+    {
+        bValid = TRUE;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(bValid))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        delete pEvent;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x006582A0
+int CVirtualMachineCommands::ExecuteCommandGetEventCreator(int nCommandId, int nParameters)
+{
+    CScriptEvent* pEvent = NULL;
+    unsigned long oidCreator = VM_OBJECT_INVALID;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EVENT, (void**)&pEvent))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        oidCreator = pEvent->m_nCaller;
+    }
+    if (!g_pVirtualMachine->StackPushObject(oidCreator))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        delete pEvent;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00658310
+int CVirtualMachineCommands::ExecuteCommandSetEventCreator(int nCommandId, int nParameters)
+{
+    CScriptEvent* pEvent;
+    unsigned long oidCreator;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EVENT, (void**)&pEvent))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopObject(&oidCreator))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        pEvent->m_nCaller = oidCreator;
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_EVENT, pEvent))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        delete pEvent;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00658390
+int CVirtualMachineCommands::ExecuteCommandGetEventType(int nCommandId, int nParameters)
+{
+    CScriptEvent* pEvent;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EVENT, (void**)&pEvent))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int nEventType = 0;
+    if (pEvent != NULL)
+    {
+        nEventType = pEvent->m_nEventType;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nEventType))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        delete pEvent;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x006583F0
+int CVirtualMachineCommands::ExecuteCommandSetEventType(int nCommandId, int nParameters)
+{
+    CScriptEvent* pEvent;
+    int nEventType;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EVENT, (void**)&pEvent))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nEventType))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        pEvent->m_nEventType = nEventType;
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_EVENT, pEvent))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        delete pEvent;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00650F90
+int CVirtualMachineCommands::ExecuteCommandGetAreaFromLocation(int nCommandId, int nParameters)
+{
+    CScriptLocation* pLocation = NULL;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_LOCATION, (void**)&pLocation))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    unsigned long oidArea = pLocation->m_oidArea;
+    if (!g_pVirtualMachine->StackPushObject(oidArea))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pLocation != NULL)
+    {
+        delete pLocation;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00651000
+int CVirtualMachineCommands::ExecuteCommandSetLocationArea(int nCommandId, int nParameters)
+{
+    CScriptLocation* pLocation = NULL;
+    unsigned long oidArea;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_LOCATION, (void**)&pLocation))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopObject(&oidArea))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    pLocation->m_oidArea = oidArea;
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_LOCATION, pLocation))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pLocation != NULL)
+    {
+        delete pLocation;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065E520
+int CVirtualMachineCommands::ExecuteCommandGetAutoPauseCombatStatus(int nCommandId, int nParameters)
+{
+    if (!g_pVirtualMachine->StackPushInteger(g_pClientOptions->m_attrAutoPauseCombat.GetValue()))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00661870
+int CVirtualMachineCommands::ExecuteCommandGetPCSpeaker(int nCommandId, int nParameters)
+{
+    unsigned long oidSpeaker = VM_OBJECT_INVALID;
+    if (m_bValidObject == TRUE)
+    {
+        oidSpeaker = g_pAppManager->GetPlayerCreatureId();
+    }
+    if (!g_pVirtualMachine->StackPushObject(oidSpeaker))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00666340
+int CVirtualMachineCommands::ExecuteCommandGetShowSpecialMoveFloaties(int nCommandId, int nParameters)
+{
+    if (!g_pVirtualMachine->StackPushInteger(g_pClientOptions->m_attrShowSpecialMoveFloaties.GetValue()))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00666B10
+int CVirtualMachineCommands::ExecuteCommandGetGamePlotAssist(int nCommandId, int nParameters)
+{
+    if (!g_pVirtualMachine->StackPushInteger(g_pClientOptions->m_attrPlotAssist.GetValue()))
     {
         return VM_ERROR_STACK_OVERFLOW;
     }

@@ -9,9 +9,46 @@
 
 #define VM_SUCCESS 0
 
-class CClientVirtualMachineCommands : public CVirtualMachineCmdImplementer
+#define ENGINE_STRUCTURE_EVENT 0
+#define ENGINE_STRUCTURE_LOCATION 1
+#define ENGINE_STRUCTURE_COMMAND 2
+#define ENGINE_STRUCTURE_EFFECT 3
+#define ENGINE_STRUCTURE_ITEMPROPERTY 4
+#define ENGINE_STRUCTURE_PLAYER 5
+
+#define PLATFORM_UNKNOWN 0
+#define PLATFORM_PC 1
+#define PLATFORM_XBOX360 2
+#define PLATFORM_PS3 4
+
+class CVirtualMachineCommands : public CVirtualMachineCmdImplementer
 {
 public:
+    typedef int (CVirtualMachineCommands::*CommandFunction)(int, int);
+
+    virtual ~CVirtualMachineCommands();
+    virtual void InitializeCommands();
+    virtual int ExecuteCommand(int nCommandId, int nParameters);
+    virtual void RunScriptCallback(ECBase::ECString* psScript);
+    virtual void ReportError(ECBase::ECString& sError, int nError);
+    virtual void* CreateGameDefinedStructure(int nType);
+    virtual void DestroyGameDefinedStructure(int nType, void* pStructure);
+    virtual int GetEqualGameDefinedStructure(int nType, void* pFirst, void* pSecond);
+    virtual void* CopyGameDefinedStructure(int nType, void* pStructure);
+    virtual BOOL SaveGameDefinedStructure(int nType, void* pStructure, void* pRes, void* pStruct);
+    virtual BOOL LoadGameDefinedStructure(int nType, void** ppStructure, void* pRes, void* pStruct);
+    virtual ECBase::ECString GetGameDefinedStructureName(int nType);
+    virtual ECBase::ECString GetDebuggerLabelName(int nLabel);
+    virtual void GetEngineStructureWatchView(int nType, void* pStructure, int* pnEntries, ECBase::ECString** ppNames,
+                                             ECBase::ECString** ppValues);
+    virtual void GetObjectWatchView(unsigned long oidObject, int* pnEntries, ECBase::ECString** ppNames,
+                                    ECBase::ECString** ppValues);
+    virtual int DebugGUIStart();
+    virtual void DebugGUIStop();
+    virtual void DebugGUISendMessageTo(char* pMessage, int nSize);
+    virtual int DebugGUIGetMessageFrom(char** ppMessage, int* pnSize);
+    virtual void DebugGUIUpdate();
+
     int ExecuteCommandPrintInteger(int nCommandId, int nParameters);
     int ExecuteCommandPrintString(int nCommandId, int nParameters);
     int ExecuteCommandPrintObject(int nCommandId, int nParameters);
@@ -56,6 +93,33 @@ public:
     int ExecuteCommandSubString(int nCommandId, int nParameters);
     int ExecuteCommandFindSubString(int nCommandId, int nParameters);
     int ExecuteCommandGetStringByStringId(int nCommandId, int nParameters);
+    int ExecuteCommandPlayCutscene(int nCommandId, int nParameters);
+    int ExecuteCommandGetParty(int nCommandId, int nParameters);
+    int ExecuteCommandShowTutorial(int nCommandId, int nParameters);
+    int ExecuteCommandGetPlatform(int nCommandId, int nParameters);
+    int ExecuteCommandGetDebugHelpersEnabled(int nCommandId, int nParameters);
+    int ExecuteCommandGetGameDifficulty(int nCommandId, int nParameters);
+    int ExecuteCommandGetGraphicsDetailLevel(int nCommandId, int nParameters);
+    int ExecuteCommandGetCurrentScriptName(int nCommandId, int nParameters);
+    int ExecuteCommandGetEventInteger(int nCommandId, int nParameters);
+    int ExecuteCommandSetEventInteger(int nCommandId, int nParameters);
+    int ExecuteCommandGetEventFloat(int nCommandId, int nParameters);
+    int ExecuteCommandSetEventFloat(int nCommandId, int nParameters);
+    int ExecuteCommandGetEventObject(int nCommandId, int nParameters);
+    int ExecuteCommandSetEventObject(int nCommandId, int nParameters);
+    int ExecuteCommandIsEventValid(int nCommandId, int nParameters);
+    int ExecuteCommandGetEventCreator(int nCommandId, int nParameters);
+    int ExecuteCommandSetEventCreator(int nCommandId, int nParameters);
+    int ExecuteCommandGetEventType(int nCommandId, int nParameters);
+    int ExecuteCommandSetEventType(int nCommandId, int nParameters);
+    int ExecuteCommandGetAreaFromLocation(int nCommandId, int nParameters);
+    int ExecuteCommandSetLocationArea(int nCommandId, int nParameters);
+    int ExecuteCommandGetAutoPauseCombatStatus(int nCommandId, int nParameters);
+    int ExecuteCommandGetPCSpeaker(int nCommandId, int nParameters);
+    int ExecuteCommandGetShowSpecialMoveFloaties(int nCommandId, int nParameters);
+    int ExecuteCommandGetGamePlotAssist(int nCommandId, int nParameters);
+
+    CommandFunction* m_pCommands;
 };
 
 #endif // SVMACHINECOMMANDS_H
