@@ -42,6 +42,22 @@ enum
 
 extern unsigned int g_nInventoryFlags;
 
+class ScopedInventoryFlags
+{
+public:
+    ScopedInventoryFlags(unsigned int a_nFlags)
+        : m_nSavedFlags(g_nInventoryFlags)
+    {
+        g_nInventoryFlags |= a_nFlags;
+    }
+    ~ScopedInventoryFlags()
+    {
+        g_nInventoryFlags = m_nSavedFlags;
+    }
+
+    unsigned int m_nSavedFlags;
+};
+
 
 struct ItemPosition
 {

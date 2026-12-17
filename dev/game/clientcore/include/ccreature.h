@@ -217,6 +217,8 @@ public:
     virtual CCItem* FindItemWithTag(const ECBase::ECString& a_sTag);
     virtual unsigned int GetPossessorId() const;
     virtual Inventory* GetInventory();
+    virtual void OnItemAdded(CCItem* a_pItem);
+    virtual void OnItemRemoved(CCItem* a_pItem);
     bool LoadFromGFF(CResGFF* a_pGFF, CResStruct* a_pStruct, MutableGFFStructInstance* a_pInstance, bool a_bLoadInventory);
     void MoveToLocation(const Vector3& a_vTarget, bool a_bRun, float a_fRange, bool a_bClearQueue, int a_nDelay);
     int IsHostileTo(unsigned int a_nTarget) const;

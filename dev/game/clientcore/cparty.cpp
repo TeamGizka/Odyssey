@@ -1954,10 +1954,8 @@ void CCParty::LoadFromSaveGame()
         }
         if (m_pInventory != 0)
         {
-            unsigned int nFlags = g_nInventoryFlags;
-            g_nInventoryFlags |= INVENTORY_FLAG_NO_PLAYER_NOTIFY;
+            ScopedInventoryFlags flags(INVENTORY_FLAG_NO_PLAYER_NOTIFY);
             m_pInventory->LoadDataFromGFF(gff);
-            g_nInventoryFlags = nFlags;
         }
         MutableGFFList<unsigned int> campMembers = gff.GetIntList(GFF_FIELD_PARTY_CAMP_MEMBER_LIST);
         if (campMembers.IsValid())
@@ -2236,13 +2234,11 @@ void CCParty::StorePartyItems(CCPlaceable* a_pStorage)
             info.m_nSlotSet = 0;
         }
     }
-    unsigned int nFlags = g_nInventoryFlags;
-    g_nInventoryFlags |= INVENTORY_FLAG_PARTY_STORAGE;
+    ScopedInventoryFlags flags(INVENTORY_FLAG_PARTY_STORAGE);
     ItemLocation::MoveAllItems(pBackpack, pRepository);
     m_pInventory->m_attrBackpack.Notify();
     a_pStorage->m_attrInventory.Notify();
     a_pStorage->SetTargetable(true);
-    g_nInventoryFlags = nFlags;
 }
 
 // PC 0x00638EB0
@@ -2265,13 +2261,11 @@ void CCParty::StoreMemberEquipment(CCCreature* a_pCreature, CCPlaceable* a_pStor
             info.m_nSlotSet = position.m_nSlotSet;
         }
     }
-    unsigned int nFlags = g_nInventoryFlags;
-    g_nInventoryFlags |= INVENTORY_FLAG_PARTY_STORAGE;
+    ScopedInventoryFlags flags(INVENTORY_FLAG_PARTY_STORAGE);
     ItemLocation::MoveAllItems(pEquipment, pRepository);
     a_pCreature->m_attrEquipment.Notify();
     a_pStorage->m_attrInventory.Notify();
     a_pStorage->SetTargetable(true);
-    g_nInventoryFlags = nFlags;
 }
 
 // PC 0x00639070
@@ -2296,15 +2290,13 @@ void CCParty::RetrievePartyItems(CCPlaceable* a_pStorage)
             }
         }
     }
-    unsigned int nFlags = g_nInventoryFlags;
-    g_nInventoryFlags |= INVENTORY_FLAG_PARTY_STORAGE;
+    ScopedInventoryFlags flags(INVENTORY_FLAG_PARTY_STORAGE);
     for (unsigned int i = 0; i < aItems.GetSize(); ++i)
     {
         ItemLocation::MoveItem(aItems[i], pBackpack);
     }
     a_pStorage->m_attrInventory.Notify();
     m_pInventory->m_attrBackpack.Notify();
-    g_nInventoryFlags = nFlags;
 }
 
 // PC 0x00639290
@@ -2329,8 +2321,7 @@ void CCParty::RetrieveMemberEquipment(CCCreature* a_pCreature, CCPlaceable* a_pS
             }
         }
     }
-    unsigned int nFlags = g_nInventoryFlags;
-    g_nInventoryFlags |= INVENTORY_FLAG_PARTY_STORAGE;
+    ScopedInventoryFlags flags(INVENTORY_FLAG_PARTY_STORAGE);
     for (unsigned int i = 0; i < aItems.size(); i++)
     {
         CCItem* pItem = aItems[i];
@@ -2343,7 +2334,6 @@ void CCParty::RetrieveMemberEquipment(CCCreature* a_pCreature, CCPlaceable* a_pS
     }
     a_pStorage->m_attrInventory.Notify();
     a_pCreature->m_attrEquipment.Notify();
-    g_nInventoryFlags = nFlags;
 }
 
 // PC 0x00639D30

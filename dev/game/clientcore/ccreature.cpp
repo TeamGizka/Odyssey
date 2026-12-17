@@ -343,6 +343,34 @@ CCItem* CCCreature::FindItemWithTag(const ECBase::ECString& a_sTag)
     return pItem;
 }
 
+// PC 0x006A2EE0
+void CCCreature::OnItemAdded(CCItem* a_pItem)
+{
+    if (GetParty() != NULL && GetParty()->IsMember(m_idSelf.GetValue()))
+    {
+        ItemPossessor::OnItemAdded(a_pItem);
+    }
+    else
+    {
+        ScopedInventoryFlags flags(INVENTORY_FLAG_NO_PLAYER_NOTIFY);
+        ItemPossessor::OnItemAdded(a_pItem);
+    }
+}
+
+// PC 0x006A2FA0
+void CCCreature::OnItemRemoved(CCItem* a_pItem)
+{
+    if (GetParty() == NULL || GetParty()->IsMember(m_idSelf.GetValue()))
+    {
+        ItemPossessor::OnItemRemoved(a_pItem);
+    }
+    else
+    {
+        ScopedInventoryFlags flags(INVENTORY_FLAG_NO_PLAYER_NOTIFY);
+        ItemPossessor::OnItemRemoved(a_pItem);
+    }
+}
+
 // PC 0x006A3650
 unsigned char CCCreature::GetGender() const
 {
