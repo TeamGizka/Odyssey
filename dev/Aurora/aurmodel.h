@@ -1495,6 +1495,7 @@ public:
     void DeleteAnimRun(AnimRun* pRun, bool bReport);
     void RemoveAddInAnimationModel(int nIndex);
     void AnimateAnimRuns(float fTimeStep, bool bAnimateRuns, bool bAnimateHierarchy);
+    bool HitCheckCollisions(Vector vStart, Vector vEnd, Vector* pHit, bool bLensFlare, CHitInfo* pInfo);
 
     unsigned int m_nObjectFlags;
     float m_fDistance;

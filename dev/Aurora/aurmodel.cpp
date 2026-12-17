@@ -859,6 +859,14 @@ void Gob::GetLooseBoundingSphere(Vector& vPosition, float& fRadius)
     vPosition = m_vPosition + (m_vLooseBoundingBoxMinimum + m_vLooseBoundingBoxMaximum) / 2.0f;
     fRadius = magnitude(m_vLooseBoundingBoxMaximum - m_vLooseBoundingBoxMinimum);
 }
+// PC 0x005A0580
+int PartEmitter::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius,
+                                   AuroraBoundsType nType)
+{
+    vMinimum = Vector(0.0f, 0.0f, 0.0f);
+    fRadius = m_fRadius;
+    return 3;
+}
 // PC 0x005A05D0
 int PartTriMesh::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius,
                                    AuroraBoundsType nType)
@@ -1563,6 +1571,23 @@ void Gob::EnableFog()
 {
     PartSetFog(m_pRootPart, true);
 }
+// PC 0x005A3A10
+bool Gob::HitCheckCollisions(Vector vStart, Vector vEnd, Vector* pHit, bool bLensFlare, CHitInfo* pInfo)
+{
+    bool bHit = false;
+    for (int i = 0; !bHit && i < m_lstCollisions.m_nCount; i++)
+    {
+        PartCollision* pCollision = m_lstCollisions[i];
+        if (pCollision && (!bLensFlare || pCollision->m_pNode->AsMdlNodeCollision()->m_bBlockLensFlares) &&
+            pCollision->CollideSegment(vStart, vEnd, *pHit, true))
+        {
+            pInfo->m_sOutputPartName = m_lstCollisions[i]->Name();
+            pInfo->m_vOutputPosition = *pHit;
+            bHit = true;
+        }
+    }
+    return bHit;
+}
 // PC 0x005A39B0
 void Gob::EnableInViewVolume()
 {
@@ -1588,6 +1613,54 @@ int Gob::SetCanDownSample(char bCanDownSample)
     }
     m_bCanDownSample = bCanDownSample;
     return PartSetCanDownSample(m_pRootPart, bCanDownSample);
+}
+// PC 0x005A8EB0
+Vector Gob::SetPositionFar(Vector vPosition)
+{
+    Vector vOffset;
+    vOffset = vPosition - m_vPosition;
+    for (int i = 0; i < m_lstCloths.m_nCount; i++)
+    {
+        if (m_lstCloths[i]->m_bWorldSpace)
+        {
+            m_lstCloths[i]->Translate(vOffset);
+        }
+    }
+    for (int j = 0; j < m_lstWeaponTrails.m_nCount; j++)
+    {
+        PartWeaponTrail* pTrail = m_lstWeaponTrails[j]->AsPartWeaponTrail();
+        if (pTrail)
+        {
+            pTrail->ClearPoses();
+        }
+    }
+    m_vPosition = vPosition;
+    m_vPreviousPosition = vPosition;
+    return vPosition;
+}
+// PC 0x005A8F90
+Quaternion Gob::SetOrientationFar(Quaternion qOrientation)
+{
+    Vector vPosition;
+    Quaternion qWorld;
+    for (int i = 0; i < m_lstCloths.m_nCount; i++)
+    {
+        if (m_lstCloths[i]->m_bWorldSpace)
+        {
+            m_lstCloths[i]->Part::GetWorld(vPosition, qWorld);
+            m_lstCloths[i]->MoveToPartSpace(vPosition, qWorld);
+        }
+    }
+    m_qOrientation = qOrientation;
+    for (int j = 0; j < m_lstCloths.m_nCount; j++)
+    {
+        if (m_lstCloths[j]->m_bWorldSpace)
+        {
+            m_lstCloths[j]->Part::GetWorld(vPosition, qWorld);
+            m_lstCloths[j]->MoveToWorldSpace(vPosition, qWorld);
+        }
+    }
+    return m_qOrientation;
 }
 // PC 0x005A93F0
 bool TreeHasGeometry(Part* pPart)
@@ -1641,6 +1714,28 @@ bool Gob::SetObjectScale(float fScale, bool bBaseScale)
         m_lstAttachments[i]->SetObjectScale(m_fScale, false);
     }
     return true;
+}
+// PC 0x005A9B50
+void Gob::SetOverrideAnimScale(float fScale)
+{
+    m_fOverrideAnimScale = fScale;
+    if (fScale < 0.000001f)
+    {
+        for (int i = 0; i < m_lstAnimRuns.m_nCount; i++)
+        {
+            AnimRun* pRun = m_lstAnimRuns[i];
+            Model* pAnimationModel;
+            Animation* pAnimation = FindAnimation(this, pRun->m_pAnimation->m_sName, &pAnimationModel);
+            pRun->m_fScale = FindAnimScale(this, m_pModel, pAnimation, pAnimationModel);
+        }
+    }
+    else
+    {
+        for (int i = 0; i < m_lstAnimRuns.m_nCount; i++)
+        {
+            m_lstAnimRuns[i]->m_fScale = fScale;
+        }
+    }
 }
 // PC 0x005AA8F0
 int Gob::GetSceneBucket()
