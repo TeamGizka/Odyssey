@@ -34,6 +34,15 @@ public:
     static int m_nNumUsedChars;
 
     static void InitExoString();
+    static int GetNewExoStringIndex()
+    {
+        if (m_nDynamicFlag == 1)
+        {
+            m_nDynamicFlag = 0;
+            return m_nNextUnusedExoStringIndex;
+        }
+        return -1;
+    }
 
     CExoString();
     CExoString(const char* szString);
@@ -41,7 +50,14 @@ public:
     CExoString(const char* szString, int nLength);
     CExoString(int nValue);
     CExoString(float fValue, int nDecimals);
-    ~CExoString();
+    // PC 0x005A1A50
+    ~CExoString()
+    {
+        if (m_sString != NULL)
+        {
+            delete[] m_sString;
+        }
+    }
 
     CExoString& operator=(const CExoString& sString);
     CExoString& operator=(const char* szString);
@@ -81,22 +97,6 @@ public:
     void PrintInfo();
 };
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -706,7 +706,7 @@ public:
     CExoLocString()
     {
         m_dwStringRef = 0xFFFFFFFF;
-        m_nTlkFlags = 0;
+        m_nTlkFlags = 1;
     }
     ~CExoLocString() {}
 

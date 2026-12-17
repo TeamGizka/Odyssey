@@ -3,28 +3,15 @@
 #include <string.h>
 #include <stdio.h>
 
-#include "math3d.h"
-// PC 0x005A4C50
+#include "../Math3D/math3d.h"
+
+// PC 0x0065F3C0
 int CLYT::GetRoomCount()
 {
     return m_nRoomCount;
 }
-// PC 0x005D64F0  Xbox 0x00148C30
-int CLYT::GetTrackCount()
-{
-    return m_nTrackCount;
-}
-// PC 0x00710E50
-int CLYT::GetObstacleCount()
-{
-    return m_nObstacleCount;
-}
-// Dead code: not in the PC executable
-int CLYT::GetDoorHookCount()
-{
-    return m_nDoorHookCount;
-}
-// PC 0x005DE450  Xbox 0x001498C0
+
+// PC 0x0065E7C0
 int CLYT::UnloadLayout()
 {
     int nResult = m_bLayoutLoaded;
@@ -35,37 +22,20 @@ int CLYT::UnloadLayout()
     }
     return nResult;
 }
-// PC 0x005DE470  Xbox 0x00148B70
+
+// PC 0x0065E7E0
 CResRef CLYT::GetRoomName(int nRoom)
 {
     return m_pRoomNames[nRoom];
 }
-// PC 0x005DE4A0  Xbox 0x00148BA0
+
+// PC 0x0065E810
 Vector CLYT::GetRoomPosition(int nRoom)
 {
     return m_pRoomPositions[nRoom];
 }
-// PC 0x005DE4D0  Xbox 0x00148BD0
-CResRef CLYT::GetTrackName(int nTrack)
-{
-    return m_pTrackNames[nTrack];
-}
-// PC 0x005DE500  Xbox 0x00148C00
-Vector CLYT::GetTrackPosition(int nTrack)
-{
-    return m_pTrackPositions[nTrack];
-}
-// PC 0x005DE530  Xbox 0x00148C40
-CResRef CLYT::GetObstacleName(int nObstacle)
-{
-    return m_pObstacleNames[nObstacle];
-}
-// PC 0x005DE560  Xbox 0x00148C70
-Vector CLYT::GetObstaclePosition(int nObstacle)
-{
-    return m_pObstaclePositions[nObstacle];
-}
-// PC 0x005DE770  Xbox 0x00148E80
+
+// PC 0x0065EA50
 CLYT::CLYT()
 {
     m_nRoomCount = 0;
@@ -84,7 +54,8 @@ CLYT::CLYT()
     m_pDoorHookOrientations = 0;
     m_pDoorHookIds = 0;
 }
-// PC 0x005DE7E0  Xbox 0x00148EF0
+
+// PC 0x0065F300
 CLYT::~CLYT()
 {
     UnloadLayout();
@@ -111,14 +82,51 @@ CLYT::~CLYT()
     delete[] m_pDoorHookIds;
     m_pDoorHookIds = 0;
 }
-// PC 0x005DF140  Xbox 0x00149850
+
+// PC 0x0065EBF0
 int CLYT::LoadLayout(const CResRef& cResRef)
 {
     CExoString sLayout;
     cResRef.CopyToString(sLayout);
     return LoadLayout(sLayout);
 }
-// PC 0x005DE900  Xbox 0x00149010
+
+
+int CLYT::GetTrackCount()
+{
+    return m_nTrackCount;
+}
+
+int CLYT::GetObstacleCount()
+{
+    return m_nObstacleCount;
+}
+
+int CLYT::GetDoorHookCount()
+{
+    return m_nDoorHookCount;
+}
+
+CResRef CLYT::GetTrackName(int nTrack)
+{
+    return m_pTrackNames[nTrack];
+}
+
+Vector CLYT::GetTrackPosition(int nTrack)
+{
+    return m_pTrackPositions[nTrack];
+}
+
+CResRef CLYT::GetObstacleName(int nObstacle)
+{
+    return m_pObstacleNames[nObstacle];
+}
+
+Vector CLYT::GetObstaclePosition(int nObstacle)
+{
+    return m_pObstaclePositions[nObstacle];
+}
+
 int CLYT::LoadLayout(const CExoString& sLayout)
 {
     char* pBuffer;

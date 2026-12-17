@@ -1,5 +1,6 @@
 #include "exoresman.h"
-// PC 0x0041D730  Xbox 0x0014EC80
+
+// PC 0x0065E5C0
 CRes2DA::CRes2DA()
 {
     m_bServiced = 0;
@@ -8,31 +9,13 @@ CRes2DA::CRes2DA()
     m_p2DAHeader = 0;
     m_bPacked = 0;
 }
-// PC 0x0041D760  Xbox 0x0014ECB0
+
+// PC 0x0065E5F0
 CRes2DA::~CRes2DA()
 {
 }
-// Dead code: not in the PC executable
-unsigned long* CRes2DA::Get2DAHeaderPtr()
-{
-    return (unsigned long*)m_p2DAHeader;
-}
-// PC 0x00404DD0
-void* CRes2DA::Get2DADataPtr()
-{
-    return m_p2DAData;
-}
-// PC 0x00710E50
-unsigned long CRes2DA::Get2DASize()
-{
-    return m_n2DASize;
-}
-// Dead code: not in the PC executable
-int CRes2DA::IsLoaded()
-{
-    return m_bServiced;
-}
-// PC 0x0041D770  Xbox 0x0014ECC0
+
+// PC 0x0065E610
 int CRes2DA::OnResourceFreed()
 {
     m_bServiced = 0;
@@ -42,10 +25,11 @@ int CRes2DA::OnResourceFreed()
     m_bPacked = 0;
     return 1;
 }
-// PC 0x0041D790  Xbox 0x0014ECE0
+
+// PC 0x0065E630
 int CRes2DA::OnResourceServiced()
 {
-    unsigned long* pData = (unsigned long*)m_pResource;
+    unsigned int* pData = (unsigned int*)m_pResource;
     if (pData == 0)
     {
         return 0;
@@ -57,7 +41,7 @@ int CRes2DA::OnResourceServiced()
     }
 
     m_n2DASize = m_nSize - 8;
-    m_p2DAHeader = (unsigned long)pData;
+    m_p2DAHeader = (unsigned int)pData;
     if (pData[0] != 0x20414432)
     {
         OnResourceFreed();
@@ -77,4 +61,25 @@ int CRes2DA::OnResourceServiced()
     m_p2DAData = pData + 2;
     m_bServiced = 1;
     return 1;
+}
+
+
+unsigned int* CRes2DA::Get2DAHeaderPtr()
+{
+    return (unsigned int*)m_p2DAHeader;
+}
+
+void* CRes2DA::Get2DADataPtr()
+{
+    return m_p2DAData;
+}
+
+unsigned int CRes2DA::Get2DASize()
+{
+    return m_n2DASize;
+}
+
+int CRes2DA::IsLoaded()
+{
+    return m_bServiced;
 }

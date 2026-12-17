@@ -87,7 +87,6 @@ enum ExoResourceType
 
 #define RESTYPE_BIC 2015
 
-class CExoLinkedListInternal;
 class CResGFF;
 
 #include "exobase.h"
@@ -184,52 +183,52 @@ public:
 
     CRes();
     virtual ~CRes();
+    virtual void* Demand();
 
 
 
 
 
 
-    // PC 0x00406490
+
     virtual int GetFixedResourceSize()
     {
         return -1;
     }
-    virtual int GetFixedResourceDataOffset()  // PC 0x0063E7F0  Xbox 0x002CC450
+    virtual int GetFixedResourceDataOffset()
     {
         return 0;
     }
-    virtual int OnResourceFreed()  // PC 0x0063E7A0
+    virtual int OnResourceFreed()
     {
         return 1;
     }
-    virtual int OnResourceServiced()  // PC 0x0063E7A0
+    virtual int OnResourceServiced()
     {
         return 1;
     }
+    virtual int Release();
 
     void CancelRequest();
-    void* Demand();
     void Dump(int bFlag);
     int GetDemands();
     int GetRequests();
-    unsigned long GetID();
+    unsigned int GetID();
     void GetResRef(CResRef& cResRef, unsigned short& nType);
     int ReadRaw(int nSize, char* pBuffer);
-    int Release();
-    unsigned long GetSize();
+    unsigned int GetSize();
     void* GetData();
     int Request();
-    void SetID(unsigned long nResId);
+    void SetID(unsigned int nResId);
 
     unsigned short m_nDemandCount;
     unsigned short m_nRequestCount;
-    unsigned long m_nResId;
-    unsigned long m_nFlags;
+    unsigned int m_nResId;
+    unsigned int m_nFlags;
     void* m_pResource;
     CKeyTableEntry* m_pKeyEntry;
-    unsigned long m_nSize;
-    unsigned long m_nRefCount;
+    unsigned int m_nSize;
+    unsigned int m_nRefCount;
 
 
 
@@ -244,19 +243,19 @@ class CRes2DA : public CRes
 public:
     CRes2DA();
     virtual ~CRes2DA();
-    unsigned long* Get2DAHeaderPtr();
+    unsigned int* Get2DAHeaderPtr();
 
     virtual int OnResourceFreed();
     virtual int OnResourceServiced();
 
     void* Get2DADataPtr();
-    unsigned long Get2DASize();
+    unsigned int Get2DASize();
     int IsLoaded();
 
     int m_bServiced;
-    unsigned long m_n2DASize;
+    unsigned int m_n2DASize;
     void* m_p2DAData;
-    unsigned long m_p2DAHeader;
+    unsigned int m_p2DAHeader;
     int m_bPacked;
 };
 
@@ -277,17 +276,17 @@ public:
     virtual int OnResourceFreed();
     virtual int OnResourceServiced();
 
-    int Get4PCAttrib(unsigned long* pnWidth, unsigned long* pnHeight, float* pfAlpha,
+    int Get4PCAttrib(unsigned int* pnWidth, unsigned int* pnHeight, float* pfAlpha,
                      int* pnFormat);
     unsigned char* Get4PCDataPtr();
-    unsigned long* Get4PCHeaderPtr();
+    unsigned int* Get4PCHeaderPtr();
     int Get4PCSize();
     int IsLoaded();
 
     int m_bServiced;
     int m_nReserved;
     unsigned char* m_pData;
-    unsigned long* m_pHeader;
+    unsigned int* m_pHeader;
 };
 
 
@@ -304,18 +303,18 @@ public:
     virtual int OnResourceFreed();
     virtual int OnResourceServiced();
 
-    int GetDDSAttrib(unsigned long* pnWidth, unsigned long* pnHeight,
-                     unsigned char* pnBpp, unsigned long* pnSize,
+    int GetDDSAttrib(unsigned int* pnWidth, unsigned int* pnHeight,
+                     unsigned char* pnBpp, unsigned int* pnSize,
                      float* pfAlpha);
     unsigned char* GetDDSDataPtr();
-    unsigned long* GetDDSHeaderPtr();
+    unsigned int* GetDDSHeaderPtr();
     int GetDDSSize();
     int IsLoaded();
 
     int m_bServiced;
     int m_nReserved;
     unsigned char* m_pData;
-    unsigned long* m_pHeader;
+    unsigned int* m_pHeader;
 };
 
 class CResLIP : public CRes
@@ -324,22 +323,56 @@ public:
     CResLIP();
     ~CResLIP();
     virtual int OnResourceFreed();
-    char* GetLIPDataPtr();
-    unsigned long GetLIPSize();
-    int IsLoaded();
+    char* GetLIPDataPtr()
+    {
+        return m_pLIPData;
+    }
+    unsigned int GetLIPSize()
+    {
+        return m_nLIPSize;
+    }
+    int IsLoaded()
+    {
+        return m_bServiced;
+    }
     virtual int OnResourceServiced();
 
     int m_bServiced;
-    unsigned long m_nLIPSize;
+    unsigned int m_nLIPSize;
     char* m_pLIPData;
+};
+
+class CResBIP : public CRes
+{
+public:
+    CResBIP();
+    ~CResBIP();
+    virtual int OnResourceFreed();
+    char* GetBIPDataPtr()
+    {
+        return m_pBIPData;
+    }
+    unsigned int GetBIPSize()
+    {
+        return m_nBIPSize;
+    }
+    int IsLoaded()
+    {
+        return m_bServiced;
+    }
+    virtual int OnResourceServiced();
+
+    int m_bServiced;
+    unsigned int m_nBIPSize;
+    char* m_pBIPData;
 };
 
 #pragma pack(push, 1)
 
 struct LTRHeader
 {
-    unsigned long m_nFileType;
-    unsigned long m_nVersion;
+    unsigned int m_nFileType;
+    unsigned int m_nVersion;
     unsigned char m_nLetterCount;
 };
 
@@ -372,7 +405,7 @@ public:
     float* m_pnLetterTable3;
     LTRHeader* m_pLTRData;
     unsigned char* m_pData;
-    unsigned long m_nDataSize;
+    unsigned int m_nDataSize;
     int m_bServiced;
 };
 
@@ -383,7 +416,7 @@ class CResLYT : public CRes
 {
 public:
     int m_bServiced;
-    unsigned long m_nLYTSize;
+    unsigned int m_nLYTSize;
     unsigned char* m_pLYTData;
     virtual int OnResourceFreed();
     virtual int OnResourceServiced();
@@ -401,12 +434,12 @@ public:
     ~CResMDX();
     virtual int OnResourceFreed();
     unsigned char* GetMDXDataPtr();
-    unsigned long GetMDXSize();
+    unsigned int GetMDXSize();
     int IsLoaded();
     virtual int OnResourceServiced();
 
     int m_bServiced;
-    unsigned long m_nMDXSize;
+    unsigned int m_nMDXSize;
     unsigned char* m_pMDXData;
 };
 
@@ -427,10 +460,10 @@ public:
     virtual int OnResourceFreed();
     virtual int OnResourceServiced();
 
-    int GetPLTAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned long* pnReserved);
+    int GetPLTAttrib(unsigned int* pnWidth, unsigned int* pnHeight, unsigned int* pnReserved);
     unsigned char* GetPLTDataPtr();
-    unsigned long* GetPLTHeaderPtr();
-    unsigned long GetPLTSize();
+    unsigned int* GetPLTHeaderPtr();
+    unsigned int GetPLTSize();
     int IsCompressed();
     int IsLoaded();
 
@@ -440,10 +473,10 @@ private:
     int m_bDecoded;
     int m_bCompressed;
     int m_bServiced;
-    unsigned long m_nPLTSize;
-    unsigned long m_nDataSize;
+    unsigned int m_nPLTSize;
+    unsigned int m_nDataSize;
     unsigned char* m_pPLTData;
-    unsigned long* m_pPLTHeader;
+    unsigned int* m_pPLTHeader;
 };
 
 
@@ -492,11 +525,11 @@ public:
     virtual int OnResourceFreed();
     virtual int OnResourceServiced();
 
-    int GetTGAAttrib(unsigned long* pnWidth, unsigned long* pnHeight, unsigned char* pnDepth);
+    int GetTGAAttrib(unsigned int* pnWidth, unsigned int* pnHeight, unsigned char* pnDepth);
     unsigned char* GetTGAColorMapPtr();
     unsigned char* GetTGADataPtr();
     TGAHeader* GetTGAHeaderPtr();
-    unsigned long GetTGASize();
+    unsigned int GetTGASize();
     int IsColorMapped();
     int IsCompressed();
     int IsLoaded();
@@ -509,8 +542,8 @@ public:
     int m_bColorMapped;
     int m_bRLE;
     int m_bServiced;
-    unsigned long m_nDataSize;
-    unsigned long m_nRLESize;
+    unsigned int m_nDataSize;
+    unsigned int m_nRLESize;
     unsigned char* m_pColorMap;
     unsigned char* m_pTGAData;
     TGAHeader* m_pHeader;
@@ -519,7 +552,7 @@ public:
 #pragma pack(push, 1)
 struct TPCHeader
 {
-    unsigned long m_nDataSize;
+    unsigned int m_nDataSize;
     float m_fAlphaBlending;
     unsigned short m_nWidth;
     unsigned short m_nHeight;
@@ -586,13 +619,13 @@ public:
     virtual int OnResourceFreed();
     virtual int OnResourceServiced();
     void* GetTXIDataPtr();
-    unsigned long GetTXISize();
+    unsigned int GetTXISize();
     int IsLoaded();
 
 
 
     int m_bServiced;
-    unsigned long m_nTXISize;
+    unsigned int m_nTXISize;
     unsigned char* m_pTXIData;
 };
 
@@ -602,7 +635,7 @@ public:
 
 
     int m_bServiced;
-    unsigned long m_nVISSize;
+    unsigned int m_nVISSize;
     unsigned char* m_pVISData;
     CResVIS();
     ~CResVIS();
@@ -610,21 +643,21 @@ public:
     virtual int OnResourceFreed();
     virtual int OnResourceServiced();
     unsigned char* GetVISDataPtr();
-    unsigned long GetVISSize();
+    unsigned int GetVISSize();
     int IsLoaded();
 };
 
 
 
-const unsigned long BMU_FILE_TYPE = 0x20554D42;
-const unsigned long BMU_FILE_VERSION = 0x302E3156;
-const unsigned long WAVE_RIFF_FILE_TYPE = 0x46464952;
+const unsigned int BMU_FILE_TYPE = 0x20554D42;
+const unsigned int BMU_FILE_VERSION = 0x302E3156;
+const unsigned int WAVE_RIFF_FILE_TYPE = 0x46464952;
 
 #pragma pack(push, 1)
 struct CBMUFileHeader
 {
-    unsigned long m_nFileType;
-    unsigned long m_nVersion;
+    unsigned int m_nFileType;
+    unsigned int m_nVersion;
 };
 
 struct CLegacyWaveHeader
@@ -638,7 +671,7 @@ class CResWave : public CRes
 public:
     CResWave();
     virtual ~CResWave();
-    unsigned long GetWaveSize();
+    unsigned int GetWaveSize();
     int IsLoaded();
     int IsCompressed();
     int IsModifiedWav();
@@ -659,12 +692,12 @@ public:
     int m_bDataOwned;
     int m_bServiced;
     int m_bLegacyHeader;
-    unsigned long m_nDataSize;
+    unsigned int m_nDataSize;
 #else
     int m_bDataOwned;
     int m_bLegacyHeader;
     int m_bServiced;
-    unsigned long m_nDataSize;
+    unsigned int m_nDataSize;
     int m_nUnknown38;
 #endif
 };
@@ -675,14 +708,14 @@ public:
 
 
     int m_bServiced;
-    unsigned long m_nMDLSize;
+    unsigned int m_nMDLSize;
     unsigned char* m_pMDLData;
     CResMDL();
     virtual ~CResMDL();
 
     virtual int OnResourceFreed();
     unsigned char* GetMDLDataPtr();
-    unsigned long GetMDLSize();
+    unsigned int GetMDLSize();
     int IsLoaded();
     virtual int OnResourceServiced();
 };
@@ -696,11 +729,11 @@ public:
     virtual int OnResourceServiced();
 
     char* GetNCSDataPtr();
-    unsigned long GetNCSSize();
+    unsigned int GetNCSSize();
     int IsLoaded();
 
     int m_bServiced;
-    unsigned long m_nNCSSize;
+    unsigned int m_nNCSSize;
     unsigned char* m_pNCSData;
 };
 
@@ -718,11 +751,11 @@ public:
     virtual int OnResourceServiced();
 
     unsigned char* GetDWKDataPtr();
-    unsigned long GetDWKSize();
+    unsigned int GetDWKSize();
     int IsLoaded();
 
     int m_bServiced;
-    unsigned long m_nDWKSize;
+    unsigned int m_nDWKSize;
     unsigned char* m_pDWKData;
 };
 
@@ -873,7 +906,7 @@ struct LIPHeader
 {
     char m_szVersion[8];
     float m_fAnimLength;
-    unsigned long m_nEntryCount;
+    unsigned int m_nEntryCount;
 };
 
 class CLIP : public CResHelper<CResLIP, RESTYPE_LIP>
@@ -887,8 +920,8 @@ public:
 
     virtual ~CLIP();
     float GetAnimLength();
-    int GetVisemeIndex(unsigned long);
-    float GetTimeIndex(unsigned long);
+    int GetVisemeIndex(unsigned int);
+    float GetTimeIndex(unsigned int);
     CLIP();
     int LoadLip(CExoString);
     int GetNumVisemes();
@@ -963,7 +996,7 @@ public:
 
 
 
-    unsigned long m_nResId;
+    unsigned int m_nResId;
     unsigned short m_nReserved;
     unsigned short m_nType;
 };
@@ -974,12 +1007,12 @@ class CExoPackedFile;
 
 struct CExoKeyFileHeader
 {
-    unsigned long nFileType;
-    unsigned long nVersion;
-    unsigned long nBifCount;
-    unsigned long nKeyCount;
-    unsigned long nBifTableOffset;
-    unsigned long nKeyTableOffset;
+    unsigned int nFileType;
+    unsigned int nVersion;
+    unsigned int nBifCount;
+    unsigned int nKeyCount;
+    unsigned int nBifTableOffset;
+    unsigned int nKeyTableOffset;
 };
 
 
@@ -988,7 +1021,7 @@ struct CExoKeyFileKeyEntry
 {
     unsigned char szResRef[16];
     unsigned short nType;
-    unsigned long nId;
+    unsigned int nId;
 };
 
 
@@ -996,8 +1029,8 @@ struct CExoKeyFileKeyEntry
 
 struct CExoKeyFileBifEntry
 {
-    unsigned long nFileSize;
-    unsigned long nNameOffset;
+    unsigned int nFileSize;
+    unsigned int nNameOffset;
     unsigned short nNameSize;
     unsigned short nDrives;
 };
@@ -1007,17 +1040,17 @@ struct CExoKeyFileBifEntry
 
 struct CExoEncapsulatedFileHeader
 {
-    unsigned long nFileType;
-    unsigned long nVersion;
-    unsigned long nLanguageCount;
-    unsigned long nLocalizedStringSize;
-    unsigned long nEntryCount;
-    unsigned long nLocalizedStringOffset;
-    unsigned long nKeyListOffset;
-    unsigned long nResourceListOffset;
-    unsigned long nBuildYear;
-    unsigned long nBuildDay;
-    unsigned long nDescriptionStrRef;
+    unsigned int nFileType;
+    unsigned int nVersion;
+    unsigned int nLanguageCount;
+    unsigned int nLocalizedStringSize;
+    unsigned int nEntryCount;
+    unsigned int nLocalizedStringOffset;
+    unsigned int nKeyListOffset;
+    unsigned int nResourceListOffset;
+    unsigned int nBuildYear;
+    unsigned int nBuildDay;
+    unsigned int nDescriptionStrRef;
     unsigned char aReserved[116];
 };
 
@@ -1025,7 +1058,7 @@ struct CExoEncapsulatedFileHeader
 struct CExoEncapsulatedFileKey
 {
     unsigned char szResRef[16];
-    unsigned long nResId;
+    unsigned int nResId;
     unsigned short nResType;
     unsigned short nUnused;
 };
@@ -1033,8 +1066,8 @@ struct CExoEncapsulatedFileKey
 
 struct CExoEncapsulatedFileResource
 {
-    unsigned long nOffset;
-    unsigned long nSize;
+    unsigned int nOffset;
+    unsigned int nSize;
 };
 
 class CExoKeyTable
@@ -1046,17 +1079,17 @@ public:
     CExoKeyTable();
     ~CExoKeyTable();
     int GetEntryCount(int bCountAll);
-    unsigned long GetTableIndex(unsigned long& nIndex, const CResRef& resRef,
+    unsigned int GetTableIndex(unsigned int& nIndex, const CResRef& resRef,
                                 unsigned short nType);
-    unsigned long Hash(const CResRef& resRef, unsigned short nType);
-    CKeyTableEntry* AllocateTable(unsigned long nSize);
+    unsigned int Hash(const CResRef& resRef, unsigned short nType);
+    CKeyTableEntry* AllocateTable(unsigned int nSize);
     CKeyTableEntry* AddKey(const CResRef& resRef, unsigned short nType,
-                           unsigned long nResId, int);
+                           unsigned int nResId, int);
     CKeyTableEntry* FindKey(const CResRef& resRef, unsigned short nType);
     CExoStringList* GetKeysOfType(unsigned short nType);
     CRes* GetRes(const CResRef& resRef, unsigned short nType);
-    unsigned long GetResID(const CResRef& resRef, unsigned short nType);
-    int GetTableEntry(unsigned long nIndex, CResRef& resRef,
+    unsigned int GetResID(const CResRef& resRef, unsigned short nType);
+    int GetTableEntry(unsigned int nIndex, CResRef& resRef,
                       unsigned short& nType);
     void DestroyTable();
     int LocateBifFile(const CExoString& sFileName);
@@ -1064,27 +1097,27 @@ public:
     int AddEncapsulatedContents(int bFlag);
     int AddResourceImageContents(int bFlag);
     int AddKeyTableContents(int bFlag);
-    int BuildNewTable(unsigned long nTableType, const CExoString& sName,
-                      unsigned long nId, int bFlag);
+    int BuildNewTable(unsigned int nTableType, const CExoString& sName,
+                      unsigned int nId, int bFlag);
     void RebuildTable();
 
-    unsigned long m_nUnknown00;
+    unsigned int m_nUnknown00;
     int m_bDestroying;
 
 
 
-    unsigned long m_nPriority;
-    unsigned long m_nTableSize;
+    unsigned int m_nPriority;
+    unsigned int m_nTableSize;
     CKeyTableEntry* m_pKeyTable;
-    unsigned long m_nCollisions;
-    unsigned long m_nUnknown18;
-    unsigned long m_nTableType;
+    unsigned int m_nCollisions;
+    unsigned int m_nUnknown18;
+    unsigned int m_nTableType;
     CExoString m_sResourceName;
-    unsigned long m_nId;
-    unsigned long m_nPackedFileCount;
+    unsigned int m_nId;
+    unsigned int m_nPackedFileCount;
     CExoPackedFile** m_pPackedFiles;
 
-    static unsigned long m_nCRC32[256];
+    static unsigned int m_nCRC32[256];
 };
 
 #include "exoresfile.h"
@@ -1127,16 +1160,16 @@ public:
 
 
 
-    virtual unsigned long GetResourceSize(unsigned long nId);
+    virtual unsigned int GetResourceSize(unsigned int nId);
     virtual int Initialize();
     virtual int OpenFile();
     virtual int OpenAsyncFile();
 
-    virtual unsigned long ReadResource(unsigned long nId, void* pBuffer,
-                                       unsigned long nSize,
-                                       unsigned long nOffset);
-    virtual void ReadResourceAsync(unsigned long nId, void* pBuffer,
-                                   unsigned long nSize, unsigned long nOffset);
+    virtual unsigned int ReadResource(unsigned int nId, void* pBuffer,
+                                       unsigned int nSize,
+                                       unsigned int nOffset);
+    virtual void ReadResourceAsync(unsigned int nId, void* pBuffer,
+                                   unsigned int nSize, unsigned int nOffset);
 
     virtual int LoadHeader(unsigned char nType);
     virtual int UnloadHeader();
@@ -1168,8 +1201,8 @@ public:
 struct CExoResourceImageFileHeader
 {
     unsigned char m_nFileHeader[12];
-    unsigned long m_nEntryCount;
-    unsigned long m_nEntryOffset;
+    unsigned int m_nEntryCount;
+    unsigned int m_nEntryOffset;
 };
 
 struct CExoResourceImageFileEntry
@@ -1177,9 +1210,9 @@ struct CExoResourceImageFileEntry
     char m_szResRef[16];
     unsigned short m_nType;
     unsigned short m_nReserved;
-    unsigned long m_nId;
-    unsigned long m_nOffset;
-    unsigned long m_nSize;
+    unsigned int m_nId;
+    unsigned int m_nOffset;
+    unsigned int m_nSize;
 };
 
 class CExoResourceImageFile : public CExoPackedFile
@@ -1196,27 +1229,27 @@ public:
     virtual void DeleteRefCount();
     virtual void DeleteAsyncRefCount();
 
-    virtual unsigned long GetResourceSize(unsigned long nId);
+    virtual unsigned int GetResourceSize(unsigned int nId);
     virtual int Initialize();
     virtual int OpenFile();
     virtual int OpenAsyncFile();
 
-    virtual unsigned long ReadResource(unsigned long nId, void* pBuffer,
-                                       unsigned long nSize,
-                                       unsigned long nOffset);
-    virtual void ReadResourceAsync(unsigned long nId, void* pBuffer,
-                                   unsigned long nSize, unsigned long nOffset);
+    virtual unsigned int ReadResource(unsigned int nId, void* pBuffer,
+                                       unsigned int nSize,
+                                       unsigned int nOffset);
+    virtual void ReadResourceAsync(unsigned int nId, void* pBuffer,
+                                   unsigned int nSize, unsigned int nOffset);
 
     virtual int LoadHeader(unsigned char);
     virtual int UnloadHeader();
 
 
-    virtual void* GetResource(unsigned long nId);
+    virtual void* GetResource(unsigned int nId);
     CExoResourceImageFileEntry* GetKeyList();
     CExoResourceImageFileHeader* GetHeader();
 
 
-    CExoResourceImageFileEntry GetKeyListEntry(unsigned long nIndex)
+    CExoResourceImageFileEntry GetKeyListEntry(unsigned int nIndex)
     {
         return ((CExoResourceImageFileEntry*)(m_pImageFile +
                                               ((CExoResourceImageFileHeader*)
@@ -1296,10 +1329,10 @@ public:
     ~CExoResMan();
 
     int AddEncapsulatedResourceFile(const CExoString& sFileName,
-                                    unsigned long nId);
+                                    unsigned int nId);
     void AddFixedKeyTableFile(const CExoString& sFileName);
-    int AddKeyTable(const CExoString& sFileName, unsigned long nType,
-                    unsigned long nId);
+    int AddKeyTable(const CExoString& sFileName, unsigned int nType,
+                    unsigned int nId);
     void AddResourceDirectory(const CExoString& sFileName);
     void AddResourceImageFile(const CExoString& sFileName);
     void AddResourceImageFilesAsync(const CExoString& sModuleName,
@@ -1316,8 +1349,8 @@ public:
 
 
     int CreateSignatureFile(const CExoString& sFileName, unsigned short nType,
-                            unsigned long nSize, unsigned char* pSignature,
-                            unsigned long nFlags);
+                            unsigned int nSize, unsigned char* pSignature,
+                            unsigned int nFlags);
     int VerifySignatureFile(const CExoString& sFileName,
                             const unsigned char* pSignature);
     void WriteSignatureFile(const CExoString& sFileName,
@@ -1325,7 +1358,7 @@ public:
 
 
     int VerifySignatureFile(const CExoString& sFileName, unsigned short nType,
-                            unsigned long nSize, unsigned long nFlags);
+                            unsigned int nSize, unsigned int nFlags);
 
 
 
@@ -1336,40 +1369,40 @@ public:
 
 
     int CreateSignatureFile(const CExoString& sFileName, unsigned short nType,
-                            unsigned long nSize, unsigned long nFlags);
+                            unsigned int nSize, unsigned int nFlags);
     void* Demand(CRes* pRes);
     void Dump(CRes* pRes, int bFlag);
     void DumpAll();
-    void DumpTable(CExoLinkedList<CExoKeyTable>& lstTables);
+    void DumpTable(CExoLinkedList& lstTables);
     int Exists(const CResRef& cResRef, unsigned short nType,
-               unsigned long* pnTableType);
+               unsigned int* pnTableType);
     int Exists(const CResRef& cResRef, unsigned short nType,
-               unsigned long nTableType);
+               unsigned int nTableType);
     int FileCopy(const CExoString& sSource, const CExoString& sDest,
                  unsigned short nSourceType, unsigned short nDestType);
 
 
     int FindModuleDownloadedPkg(const CExoString& sModuleName);
-    int Free(CRes* pRes);
+    int Free(CRes* pRes, int bFlag);
     int FreeChunk();
     void FreeResourceData(CRes* pRes);
     CExoLocString GetEncapsulatedFileDescription(const CExoString& sFileName);
     int GetFreeDiskSpace(const CExoString& sPath,
                          unsigned __int64* pnFreeBytes);
     int GetIsStaticType(unsigned short nType);
-    unsigned long GetResID(const CResRef& cResRef, unsigned short nType);
+    unsigned int GetResID(const CResRef& cResRef, unsigned short nType);
     int GetKeyEntry(const CResRef& cResRef, unsigned short nType,
                     CExoKeyTable** ppTable, CKeyTableEntry** ppEntry);
-    int GetKeyEntryFromTable(CExoLinkedList<CExoKeyTable>& lstTables,
+    int GetKeyEntryFromTable(CExoLinkedList& lstTables,
                              const CResRef& cResRef, unsigned short nType,
                              CExoKeyTable** ppTable, CKeyTableEntry** ppEntry,
-                             unsigned long nId);
+                             unsigned int nId);
     int GetNewResRef(const CResRef& cResRef, unsigned short nType,
                      CResRef& cNewResRef);
     CExoStringList* GetResOfType(unsigned short nType, int bEncapsulatedOnly);
     CExoStringList* GetResOfType(unsigned short nType, CRes* pRes);
     CExoStringList* GetResOfTypeFromTable(
-        CExoLinkedList<CExoKeyTable>& lstTables, unsigned short nType);
+        CExoLinkedList& lstTables, unsigned short nType);
     CRes* GetResObject(const CResRef& cResRef, unsigned short nType);
     int GetResourcesInMemory(int* pnResources, int* pnKeys,
                              int* pnServicedSize, int* pnImageSize,
@@ -1379,7 +1412,7 @@ public:
     unsigned short GetResTypeFromFile(const CExoString& sFileName);
     CExoKeyTable* GetTable(CRes* pRes);
     int GetTableCount(CRes* pRes, int bCountAll);
-    unsigned long GetTotalPhysicalMemory();
+    unsigned int GetTotalPhysicalMemory();
     int Malloc(CRes* pRes);
     int NukeDirectory(const CExoString& sPath, int bDeleteFiles, int bRecurse);
     int ReadRaw(CRes* pRes, int nSize, char* pBuffer);
@@ -1388,7 +1421,7 @@ public:
     int RemoveEncapsulatedResourceFile(const CExoString& sFileName);
     int RemoveFile(const CExoString& sFileName, unsigned short nType);
     int RemoveFixedKeyTableFile(const CExoString& sFileName);
-    int RemoveKeyTable(const CExoString& sFileName, unsigned long nType);
+    int RemoveKeyTable(const CExoString& sFileName, unsigned int nType);
     int RemoveResourceDirectory(const CExoString& sFileName);
     int RemoveResourceImageFile(const CExoString& sFileName);
     void ResumeServicing();
@@ -1431,49 +1464,34 @@ public:
     void SetResObject(const CResRef& cResRef, unsigned short nType, CRes* pRes);
     int SetTotalResourceMemory(int nMemory);
     void SuspendServicing();
-    void Update(unsigned long nTime);
+    void Update(unsigned int nTime);
     int UpdateEncapsulatedResourceFile(const CExoString& sFileName);
     int UpdateFixedKeyTableFile(const CExoString& sFileName);
-    int UpdateKeyTable(const CExoString& sFileName, unsigned long nType);
+    int UpdateKeyTable(const CExoString& sFileName, unsigned int nType);
     int UpdateResourceDirectory(const CExoString& sFileName);
     int UpdateResourceImageFile(const CExoString& sFileName);
     int ValidateSignedResource(const CExoString& sFileName,
-                               unsigned short nType, unsigned long nSize,
-                               unsigned long nFlags);
+                               unsigned short nType, unsigned int nSize,
+                               unsigned int nFlags);
     int WipeDirectory(const CExoString& sPath, int bDeleteFiles,
                       int bRemoveDirectory, int bRecurseClean, int bRecurse);
 
-    unsigned long m_nTotalPhysicalMemory;
+    unsigned int m_nTotalPhysicalMemory;
     int m_nMemoryLimit;
     int m_nAvailableMemory;
-    unsigned long m_nUnknown0C;
-    CExoLinkedList<CExoKeyTable> m_lstKeyTables;
-    CExoLinkedList<CExoKeyTable> m_lstDirectories;
-    CExoLinkedList<CExoKeyTable> m_lstEncapsulated;
-    CExoLinkedList<CExoKeyTable> m_lstResourceImages;
-
-
-    CExoLinkedList<CRes> m_lstReleased;
-    CExoLinkedList<CRes> m_lstRequests;
+    unsigned int m_nReserved;
+    CExoLinkedList m_lstKeyTables;
+    CExoLinkedList m_lstDirectories;
+    CExoLinkedList m_lstEncapsulated;
+    CExoLinkedList m_lstResourceImages;
+    CExoLinkedList m_lstReleased;
+    CExoLinkedList m_lstRequests;
     CRes* m_pCurrentAsyncRes;
     CExoFile* m_pCurrentAsyncFile;
     int m_bUpdateDisabled;
-    unsigned char m_bCharGenImageLoaded : 1;
-    unsigned char m_bMainMenuImageLoaded : 1;
-    unsigned char m_nImageLoadedFlagsUnused : 6;
-    void* m_hAsyncThread;
-    unsigned long m_nAsyncThreadId;
-    CExoCriticalSection m_csAsync;
-
-
-    unsigned char m_nAsyncState;
-    int m_bExitAsyncThread;
-    CExoString m_sAsyncModuleName;
-    int m_bAsyncIsModule;
-    int m_bAsyncFromCurrentGame;
-
-
-    unsigned char m_nAsyncLoadedFlags;
+    CExoArrayList<CExoString> m_aRimsToBeRemoved;
+    CExoString m_sResourceImagePath;
+    int m_nFakeReferences;
 };
 
 
@@ -1482,6 +1500,7 @@ void AsyncRimLoadThreadProc(void* pParameter);
 
 
 extern CExoResMan* g_pExoResMan;
+extern const int g_nExoResManLogFile;
 
 extern int g_bModifiedSound;
 
