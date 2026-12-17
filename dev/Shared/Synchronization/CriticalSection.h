@@ -6,9 +6,8 @@
 namespace ECBase
 {
 DWORD GetTickCount();
+BOOL SwitchToThread();
 }
-
-extern "C" BOOL WINAPI SwitchToThread(void);
 
 namespace Multithreading
 {

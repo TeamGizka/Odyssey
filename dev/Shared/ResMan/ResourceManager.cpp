@@ -233,7 +233,7 @@ Resource* ResourceManager::GetResource(const ECString& a_sName, int a_nPriority,
             {
                 do
                 {
-                    SwitchToThread();
+                    ECBase::SwitchToThread();
                 }
                 while (pResource->GetStatus() == Resource::RESOURCE_STATUS_LOADING);
             }
@@ -910,7 +910,7 @@ bool ResourceManager::LoadRIM(const ECString& a_sName, bool a_bAsync, int a_nPri
             {
                 while (GetRIMStatus(a_sName) == RIM_STATUS_LOADING)
                 {
-                    SwitchToThread();
+                    ECBase::SwitchToThread();
                 }
                 if (!bGPURIM)
                 {
@@ -918,7 +918,7 @@ bool ResourceManager::LoadRIM(const ECString& a_sName, bool a_bAsync, int a_nPri
                     RIMSource::GetGPURIMName(sGPUName);
                     while (GetRIMStatus(sGPUName) == RIM_STATUS_LOADING)
                     {
-                        SwitchToThread();
+                        ECBase::SwitchToThread();
                     }
                 }
             }

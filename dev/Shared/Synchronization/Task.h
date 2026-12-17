@@ -1,6 +1,8 @@
 #ifndef TASK_H
 #define TASK_H
 
+#include <windows.h>
+
 namespace Multithreading
 {
 
@@ -45,10 +47,14 @@ unsigned int GetAnyThreadAffinity();
 class ThreadManager
 {
 public:
+    virtual ~ThreadManager();
+    virtual Task* GetTask(unsigned int a_nThreadIndex);
+
     static ThreadManager* GetInstance();
 
-    bool QueueTask(Task* a_pTask, int a_nThread);
+    bool QueueTask(Task* a_pTask, Task* a_pNext);
     bool IsShutdown();
+    void SetThreadName(DWORD a_nThreadId, const char* a_szName);
 };
 
 }
