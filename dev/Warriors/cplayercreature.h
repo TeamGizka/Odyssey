@@ -38,6 +38,9 @@ class CCamTransitionManager;
 #define HENCHMAN_WILD_FLOWER_QUOTE          7
 #define HENCHMAN_WILD_FLOWER_ALTERNATE_QUOTE 8
 
+// the state types of a henchman (m_pStates, m_pAvailable)
+#define HENCHMAN_NUM_STATE_TYPES 2U
+
 // the tags of the henchmen's store and of the copy the player trades with
 #define HENCHMAN_STORE_TAG          "j00h_henchstore"
 #define HENCHMAN_STORE_COPY_TAG     "j00h_henchstorea"
@@ -230,7 +233,7 @@ public:
     unsigned char UpdateBreadcrumbs();
     void DeactivateProjectiles();
     void DisplayRewards();
-    int GetMostPopularStyleDescriptor(int);
+    CStyleDescriptor* GetMostPopularStyleDescriptor(int nType);
     int GetStyleIndexOfStyleID(unsigned long nStyleID);
     int CountGemsOfType(int);
     int GetGemIdFromItemId(int);
@@ -277,7 +280,7 @@ public:
     void Activate(CExoString const&);
     void MovePlayer(float, float, CActionTrigger const*, int);
     int HandleInputEvent(CActionTrigger*);
-    void SetHenchmanState(int, int, int);
+    void SetHenchmanState(int nHenchman, int nType, int nState);
     void SetHenchmanCombatMode(int, int);
     int DoGUIEffect(int);
     int GetAlignmentGuiEffect(int);

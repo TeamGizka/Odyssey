@@ -26,6 +26,10 @@
 #include "ctrigger.h"
 #include "camulet.h"
 #include "cprojectile.h"
+#include "exotlktable.h"
+#include "artplaceable.h"
+#include "ccombat.h"
+#include "ccombatstyles.h"
 #include "ccrusteffect.h"
 #include "cgameobject_inventory.h"
 #include "cpanelingameloop.h"
@@ -71,6 +75,10 @@
 #define PLAYER_MAX_SPECIAL_WEAPONS      10
 #define INVENTORY_TYPE_SPECIAL_WEAPON   7
 #define SPECIAL_WEAPON_DEFAULT          12
+
+// the text over the player when a henchman joins or leaves
+#define FLOATY_TYPE_HENCHMAN_STATE          11
+#define TLK_STRREF_HENCHMAN_STATE_CHANGED   168
 
 // TODO 0x004F0390 CPlayerCreature::CPlayerCreature()
 
@@ -670,7 +678,34 @@ void CPlayerCreature::SetHenchmanLevel(int nHenchman, int nLevel, int bFeedback)
     }
 }
 
-// TODO 0x004EB4F0 CPlayerCreature::GetMostPopularStyleDescriptor(int)
+// PC 0x004EB4F0
+CStyleDescriptor* CPlayerCreature::GetMostPopularStyleDescriptor(int nType)
+{
+    CStyleDescriptor* pMostPopular = NULL;
+    for (int nIndex = 0; nIndex < m_lStyles.num; nIndex++)
+    {
+        if (m_lStyles[nIndex]->m_nStyle >= 0)
+        {
+            CStyleGroup* pGroup = g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree.GetStyleGroup(m_lStyles[nIndex]->m_nStyle);
+            int nStyleType = -1;
+            if (pGroup)
+            {
+                nStyleType = pGroup->m_nType;
+            }
+            if (nType == -1 || nType == nStyleType)
+            {
+                if (pMostPopular == NULL || m_lStyles[nIndex]->m_fUsage > pMostPopular->m_fUsage)
+                {
+                    if (m_lStyles[nIndex]->m_fUsage > 0.0f)
+                    {
+                        pMostPopular = m_lStyles[nIndex];
+                    }
+                }
+            }
+        }
+    }
+    return pMostPopular;
+}
 
 // PC 0x004EB700
 int CPlayerCreature::CountGemsOfType(int nType)
@@ -738,7 +773,20 @@ int CPlayerCreature::GetIndexOfFirstGemFromRepository(int nGemId)
 
 // TODO 0x004F0D50 CPlayerCreature::SortGemRepositoryByPrice()
 
-// TODO 0x004EB950 CPlayerCreature::IsGemRepositorySortedByPrice()
+// PC 0x004EB950
+BOOL CPlayerCreature::IsGemRepositorySortedByPrice()
+{
+    for (int nIndex = 0; nIndex < m_lGemRepository.num - 1; nIndex++)
+    {
+        if (m_lGemRepository[nIndex]->m_nPrice > m_lGemRepository[nIndex + 1]->m_nPrice ||
+            (m_lGemRepository[nIndex]->m_nPrice == m_lGemRepository[nIndex + 1]->m_nPrice &&
+             g_pExoBase->m_pTlkTable->GetSimpleString(m_lGemRepository[nIndex]->m_nNameStrRef, TRUE, 0) < g_pExoBase->m_pTlkTable->GetSimpleString(m_lGemRepository[nIndex + 1]->m_nNameStrRef, TRUE, 0)))
+        {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
 
 // PC 0x004F1090
 BOOL CPlayerCreature::MoveGemFromInventoryToAmulet(int nIndex, int nSlot)
@@ -843,106 +891,58 @@ unsigned char CPlayerCreature::GetHenchmanState(int nHenchman, int nType)
     return m_aHenchmen[nHenchman].m_pStates[nType];
 }
 
-// TODO 0x004F4CC0 CPlayerCreature::SetHenchmanState(int, int, int)
+// PC 0x004F4CC0
+void CPlayerCreature::SetHenchmanState(int nHenchman, int nType, int nState)
+{
+    if (nHenchman < 0 || nHenchman >= PLAYER_NUM_HENCHMEN || nType < 0 || nType >= HENCHMAN_NUM_STATE_TYPES)
+    {
+        return;
+    }
+    C2DA* pStates = g_pRules->m_p2DArrays->GetHenchStatesTable();
+    if (nState < 0 && nState >= pStates->GetNumRows())
+    {
+        return;
+    }
+    int nAvailable;
+    pStates->GetINTEntry(nState, CExoString("AVAILABLE"), &nAvailable);
+    m_aHenchmen[nHenchman].m_pAvailable[nType] = nAvailable;
+    if (nHenchman == HENCHMAN_WILD_FLOWER)
+    {
+        switch (nType)
+        {
+        case 0:
+            m_aHenchmen[HENCHMAN_WILD_FLOWER_QUOTE].m_pAvailable[0] = nAvailable;
+            break;
+        case 1:
+            m_aHenchmen[HENCHMAN_WILD_FLOWER_ALTERNATE_QUOTE].m_pAvailable[0] = nAvailable;
+            break;
+        }
+    }
+    if (!m_aHenchmen[nHenchman].m_pAvailable[nType] && m_nCurrentHenchman == nHenchman)
+    {
+        SetCurrentlySelectedHenchman(255, 0, OBJECT_INVALID, OBJECT_INVALID, FALSE);
+    }
+    if (!m_aHenchmen[nHenchman].m_pStates[nType] && nState)
+    {
+        CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_HENCHMAN_STATE, TLK_STRREF_HENCHMAN_STATE_CHANGED);
+    }
+    m_aHenchmen[nHenchman].m_pStates[nType] = nState;
+    if (nHenchman == HENCHMAN_WILD_FLOWER)
+    {
+        switch (nType)
+        {
+        case 0:
+            m_aHenchmen[HENCHMAN_WILD_FLOWER_QUOTE].m_pStates[0] = nState;
+            break;
+        case 1:
+            m_aHenchmen[HENCHMAN_WILD_FLOWER_ALTERNATE_QUOTE].m_pStates[0] = nState;
+            break;
+        }
+    }
+}
 
 // TODO 0x004F1C30 CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char, unsigned char, CObjectId, CObjectId, int)
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -8453,7 +8453,35 @@ int CPlayerCreature::GetAlignmentAnimation(int nAlignment)
 
 // TODO 0x004ED3C0 CCamTransitionManager::StartCombatEndTransition(CPlayerCreature*)
 
-// TODO 0x004E8C80 CCamTransitionManager::CleanCameraPointer(int)
+// PC 0x004E8C80
+void CCamTransitionManager::CleanCameraPointer(int nType)
+{
+    switch (nType)
+    {
+    case BEHAVIOUR_TYPE_FIXED_CAMERA:
+        m_pFixedCamera = NULL;
+        break;
+    case BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA:
+        m_pFirstPersonCamera = NULL;
+        break;
+    case BEHAVIOUR_TYPE_DIALOG_CAMERA:
+    case BEHAVIOUR_TYPE_CUTSCENE_CAMERA:
+        m_pDialogCamera = NULL;
+        break;
+    case BEHAVIOUR_TYPE_COMBAT_CAMERA:
+        m_pCombatCamera = NULL;
+        break;
+    case BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA:
+        m_pTrackFollowerCamera = NULL;
+        break;
+    case BEHAVIOUR_TYPE_EXPLORE_CAMERA:
+        m_pExploreCamera = NULL;
+        break;
+    case BEHAVIOUR_TYPE_ORBIT_CAMERA:
+        m_pOrbitCamera = NULL;
+        break;
+    }
+}
 
 // PC 0x004E92F0
 BOOL CPlayerCreature::ShouldPreventJitter() const
@@ -8543,6 +8571,18 @@ BOOL CPlayerCreature::StyleSwitchProgression(int nStep, unsigned long nStyle, in
         return FALSE;
     }
     return bResult;
+}
+
+// PC 0x004E6030
+BOOL CArtPlaceable::IsAreaTransition()
+{
+    return (m_lsAreaTransition.GetString(0) != "") != 0;
+}
+
+// PC 0x004E9700
+C2DA* CTwoDimArrays::GetHenchStatesTable()
+{
+    return m_l2DAs[TWODA_HENCHSTATES];
 }
 
 // PC 0x004EDAC0

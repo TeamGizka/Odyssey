@@ -183,6 +183,7 @@ public:
     CWalkToPoint* GetNearestWalkTo(Vector vPosition);
     void SetLocked(BOOL bLocked) { m_bLocked = bLocked; }
     BOOL EvaluateLock(CObjectId oidOpener);
+    BOOL IsAreaTransition();
     CObjectId GetOwner() { return m_oidOwner; }
     void SetIlluminated(BOOL bIlluminated) {}
     int ToggleHexGridPatch(int nToggle);
@@ -214,7 +215,8 @@ public:
     CObjectId m_oidLastLockedBy;            // +1140
     CObjectId m_oidLastUnlockedBy;          // +1144
     CObjectId m_oidOwner;                   // +1148
-    unsigned char m_pReserved1152[124];     // +1152, not named yet
+    unsigned char m_pReserved1152[104];     // +1152, not named yet
+    CExoLocString m_lsAreaTransition;       // +1256, the text of the area the placeable leads to
     CTriggerList* m_pTriggerList;           // +1276
     int m_bTransparent;                     // +1280
     unsigned char m_pReserved1284[24];      // +1284, not named yet

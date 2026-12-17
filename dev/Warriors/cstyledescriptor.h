@@ -58,7 +58,9 @@ public:
     int m_nReserved80;                      // +80, not named yet
     CExoString m_sReserved84;               // +84, not named yet
     int m_nReserved96;                      // +96, not named yet
-    float m_afReserved100[5];               // +100, not named yet
+    float m_afReserved100[3];               // +100, not named yet
+    float m_fUsage;                         // +112, how much the player has fought in the style
+    float m_fReserved116;                   // +116, not named yet
     int m_nReserved120;                     // +120, not named yet
     int m_nReserved124;                     // +124, not named yet
     CExoString m_sReserved128;              // +128, not named yet

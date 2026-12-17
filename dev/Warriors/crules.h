@@ -28,6 +28,7 @@
 #define TWODA_QUESTXP           34
 #define TWODA_DEATH             52
 #define TWODA_SCRIPTEDPROGRESS  55
+#define TWODA_HENCHSTATES       62
 #define TWODA_STYLECOST         65
 #define TWODA_SOUNDSET          74
 #define TWODA_COMBATMODES       80
@@ -52,6 +53,7 @@ public:
     C2DA* GetGlobalsTable() { return m_l2DAs[TWODA_GLOBALS]; }
     C2DA* GetQuestXPTable() { return m_l2DAs[TWODA_QUESTXP]; }
     C2DA* GetLevelUpTable() { return m_l2DAs[TWODA_LEVELUP]; }
+    C2DA* GetHenchStatesTable();
     C2DA* GetScoreboardTable() { return m_l2DAs[TWODA_SCOREBOARD]; }
 
     unsigned long m_nReserved0;             // +0, not named yet
