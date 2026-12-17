@@ -98,4 +98,165 @@ public:
     CGamePause m_cGamePause;                // +7528
 };
 
+///////////////////////////////////////////////////////////////////////////////
+//  CPanelOptionsVideo
+///////////////////////////////////////////////////////////////////////////////
+#define NUM_VIDEO_SCREENS           3
+#define NUM_VIDEO_OPTIONS           1
+
+class CPanelOptionsVideo : public CGuiPanel
+{
+public:
+    CPanelOptionsVideo(CManagerWarriors* pManager);
+    virtual void Draw(float fElapsed);
+
+    void OnBackButton(CGuiControl* pControl, long nParam);
+    void OnSaveAndExit(CGuiControl* pControl, long nParam);
+    void OnExitNoSave(CGuiControl* pControl, long nParam);
+    void OnControlSelect(CGuiControl* pControl, long nParam);
+    void OnSelectButton(CGuiControl* pControl, long nParam);
+    void OnDefault(CGuiControl* pControl, long nParam);
+    void OnLeft(CGuiControl* pControl, long nParam);
+    void OnRight(CGuiControl* pControl, long nParam);
+    void OnDown(CGuiControl* pControl, long nParam);
+    void OnScrollVal(CGuiControl* pControl, long nParam);
+    void AdjustSlider(int nAmount, CGuiSlider* pSlider);
+    void ConfirmSaveChanges();
+    void WriteOptions();
+    void InitScreensSetup();
+    void CheckScreenScroll();
+
+    static const unsigned int aButtonStrRefLabels[NUM_VIDEO_OPTIONS];
+    static const unsigned int aButtonStrRefDescriptions[NUM_VIDEO_OPTIONS];
+
+    CGuiLabel m_lblTitle;                   // +212
+    CGuiListBox m_lbToggle;                 // +708
+    CGuiListBox m_lbLabels;                 // +2064
+    CGuiSlider m_sldBright;                 // +3420
+    CGuiLabel m_lblDescription;             // +4152
+    CGuiButton m_btnAccept;                 // +4648
+    CGuiButton m_btnCancel;                 // +5356
+    CGuiButton m_btnDefault;                // +6064
+    CGuiLabel m_lblLegend;                  // +6772
+    CExoArrayList<CGuiLabel> m_lScreens;    // +7268
+    CGuiLabel m_lblArrowLeft;               // +7280
+    CGuiLabel m_lblArrowRight;              // +7776
+    CGamePause m_cGamePause;                // +8272
+    int m_nScreenScroll;                    // +8276
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CPanelOptionsDifficulty
+///////////////////////////////////////////////////////////////////////////////
+class CPanelOptionsDifficulty : public CGuiPanel
+{
+public:
+    CPanelOptionsDifficulty(CManagerWarriors* pManager);
+
+    void OnBackButton(CGuiControl* pControl, long nParam);
+    void OnOkButton(CGuiControl* pControl, long nParam);
+    void OnSaveAndExit(CGuiControl* pControl, long nParam);
+    void OnExitNoSave(CGuiControl* pControl, long nParam);
+    void OnEnter(CGuiControl* pControl, long nParam);
+    void OnLeft(CGuiControl* pControl, long nParam);
+    void OnRight(CGuiControl* pControl, long nParam);
+    void OnMouseWheel(CGuiControl* pControl, long nParam);
+    void OnX(CGuiControl* pControl, long nParam);
+    void OnListUp(CGuiControl* pControl, long nParam);
+    void OnListDown(CGuiControl* pControl, long nParam);
+    void AdjustSlider(int nAmount, CGuiControl* pControl);
+    void ShowMessage(unsigned int nStrRef);
+    void ConfirmSaveChanges();
+    void WriteOptions();
+
+    CGuiButton m_btnAccept;                 // +212
+    CGuiButton m_btnCancel;                 // +920
+    CGuiButton m_btnDefault;                // +1628
+    CGuiLabel m_lblArrowLeft;               // +2336
+    CGuiLabel m_lblArrowRight;              // +2832
+    CGuiLabel m_lblTitle;                   // +3328
+    CGuiListBox m_lbLabels;                 // +3824
+    CGuiListBox m_lbDifficulty;             // +5180
+    CGuiLabel m_lblDescription;             // +6536
+    CGuiLabel m_lblLegend;                  // +7032
+    CGamePause m_cGamePause;                // +7528
+    unsigned char m_pReserved7532[8];       // +7532, not named yet
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CPanelOptionsFeedback
+///////////////////////////////////////////////////////////////////////////////
+class CPanelOptionsFeedback : public CGuiPanel
+{
+public:
+    CPanelOptionsFeedback(CManagerWarriors* pManager);
+
+    void OnBackButton(CGuiControl* pControl, long nParam);
+    void OnSelectButton(CGuiControl* pControl, long nParam);
+    void OnSaveAndExit(CGuiControl* pControl, long nParam);
+    void OnExitNoSave(CGuiControl* pControl, long nParam);
+    void OnDefaultButton(CGuiControl* pControl, long nParam);
+    void OnEnter(CGuiControl* pControl, long nParam);
+    void OnExit(CGuiControl* pControl, long nParam);
+    void OnLeft(CGuiControl* pControl, long nParam);
+    void OnRight(CGuiControl* pControl, long nParam);
+    void OnListUp(CGuiControl* pControl, long nParam);
+    void OnListDown(CGuiControl* pControl, long nParam);
+    void ModSubtitleText(int nAmount);
+    void ConfirmSaveChanges();
+    void WriteOptions();
+
+    CGuiButton m_btnAccept;                 // +212
+    CGuiButton m_btnCancel;                 // +920
+    CGuiButton m_btnDefault;                // +1628
+    CGuiLabel m_lblArrowLeft;               // +2336
+    CGuiLabel m_lblArrowRight;              // +2832
+    CGuiLabel m_lblTitle;                   // +3328
+    CGuiListBox m_lbToggle;                 // +3824
+    CGuiListBox m_lbLabels;                 // +5180
+    CGuiLabel m_lblDescription;             // +6536
+    CGuiLabel m_lblLegend;                  // +7032
+    CGuiLabel m_lblSubtitle;                // +7528
+    CGamePause m_cGamePause;                // +8024
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CPanelOptionsControl
+///////////////////////////////////////////////////////////////////////////////
+class CPanelOptionsControl : public CGuiPanel
+{
+public:
+    CPanelOptionsControl(CManagerWarriors* pManager);
+
+    void OnBackButton(CGuiControl* pControl, long nParam);
+    void OnOkButton(CGuiControl* pControl, long nParam);
+    void OnSaveAndExit(CGuiControl* pControl, long nParam);
+    void OnExitNoSave(CGuiControl* pControl, long nParam);
+    void OnControlSelect(CGuiControl* pControl, long nParam);
+    void OnDefault(CGuiControl* pControl, long nParam);
+    void OnKBMSScreen(CGuiControl* pControl, long nParam);
+    void OnContScreen(CGuiControl* pControl, long nParam);
+    void OnLeft(CGuiControl* pControl, long nParam);
+    void OnRight(CGuiControl* pControl, long nParam);
+    void OnUp(CGuiControl* pControl, long nParam);
+    void OnDown(CGuiControl* pControl, long nParam);
+    void GetOptionText(int nOption, char* pText);
+    void ConfirmSaveChanges();
+
+    CGuiLabel m_lblTitle;                   // +212
+    CGuiListBox m_lbToggle;                 // +708
+    CGuiListBox m_lbLabels;                 // +2064
+    CGuiLabel m_lblDescription;             // +3420
+    CGuiLabel m_lblArrowLeft;               // +3916
+    CGuiLabel m_lblArrowRight;              // +4412
+    CGuiLabel m_lblLegend;                  // +4908
+    CGuiButton m_btnCancel;                 // +5404
+    CGuiButton m_btnAccept;                 // +6112
+    CGuiButton m_btnDefault;                // +6820
+    CGuiButton m_btnCont;                   // +7528
+    CGuiButton m_btnKBMS;                   // +8236
+    CGamePause m_cGamePause;                // +8944
+    unsigned char m_pReserved8948[12960];   // +8948, not named yet
+};
+
 #endif
