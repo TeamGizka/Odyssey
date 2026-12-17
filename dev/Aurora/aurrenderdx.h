@@ -191,6 +191,7 @@ public:
     static IDirect3DTexture9* cm_PFQuarterTarget1;
     static IDirect3DTexture9* cm_PFQuarterTarget2;
 
+    static unsigned long RequestPool(int nType, unsigned long nSize, int nUsage, int nFlags, unsigned long* pnPool);
     static void DeletePool(unsigned int nPool);
     static void SetMatrixMode(int nMode)
     {

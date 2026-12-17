@@ -70,4 +70,17 @@ public:
     int m_nRefCount;
 };
 
+class CNodeMaterial : public CBaseMaterial
+{
+public:
+    CNodeMaterial();
+    int ParseField(char* szField);
+    int Write(char* sFile);
+    int InitializeTextures();
+
+    char m_asTextures[6][32];
+    unsigned int m_nMaterialID;
+};
+
+
 #endif

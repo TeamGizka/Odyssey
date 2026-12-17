@@ -149,7 +149,7 @@ public:
     Part* m_pParent;
     Gob* m_pAurObject;
     int m_nInstanceState;
-    Material* m_pMaterial;
+    Part* m_pShadowPart;
 };
 
 class MdlNodeEmitter;
