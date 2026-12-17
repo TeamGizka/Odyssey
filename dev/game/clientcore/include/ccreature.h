@@ -9,6 +9,7 @@
 #include "PartyTactics.h"
 
 class CCItem;
+class CCPortrait;
 class CombatController;
 class CCParty;
 class CCCreature;
@@ -316,6 +317,11 @@ public:
     void OnExitCombat();
     BOOL LoadTemplate(const CResRef& a_resTemplate, int a_nReason, const ECBase::ECString* a_pTag);
     bool IsPartyMember() const;
+    bool IsRightHandEvent(AnimationEvent* a_pEvent) const;
+    bool IsPlayHitEvent(AnimationEvent* a_pEvent) const;
+    int GetWeaponSoundMaterial(AnimationEvent* a_pEvent, const bool* a_pbRightHand) const;
+    bool UpdatePortrait();
+    bool ReleasePortrait();
     int GetRacialType() const;
 
     unsigned char m_aCreatureHeader[16];
@@ -338,7 +344,8 @@ public:
     bool          m_bLookAtEnabled;
     unsigned char m_aLookAtState[11];
     int           m_nMovementEnabled;
-    unsigned char m_aMovementData[20];
+    unsigned char m_aMovementData[16];
+    CCPortrait*   m_pPortrait;
     unsigned int  m_nLinkedPlaceableId;
     unsigned char m_aLinkData[28];
     CreatureAppearance* m_pAppearance;
@@ -352,7 +359,10 @@ public:
     int           m_nStealthMode;
     unsigned char m_aStealthState[5];
     bool          m_bSelectable;
-    unsigned char m_aCommandState[398];
+    unsigned char m_aCommandState[318];
+    int           m_nRightHandSoundMaterial;
+    int           m_nLeftHandSoundMaterial;
+    unsigned char m_aWeaponSoundState[72];
     ECBase::ECString m_sSoundSet;
     unsigned char m_aSoundSetState[256];
     bool          m_bInteractiveState;

@@ -6,6 +6,8 @@
 #include "rules.h"
 #include "coptions.h"
 #include "netlayer.h"
+#include "cportrait.h"
+#include "AnimationEvent.h"
 
 // PC 0x0069E480
 void CCCreature::SetIsHero(bool a_bIsHero)
@@ -49,6 +51,39 @@ void CCCreature::ReleaseSelectionFloaty()
         FloatyManager::GetInstance()->RemoveFloaty(m_pSelectionFloaty);
         m_pSelectionFloaty = NULL;
     }
+}
+
+// PC 0x0069E690
+bool CCCreature::IsRightHandEvent(AnimationEvent* a_pEvent) const
+{
+    ECBase::ECString sParameter((const wchar_t*)a_pEvent->m_nParameter);
+    return sParameter.Find(L"|Left", 0) == -1;
+}
+
+// PC 0x0069E720
+bool CCCreature::IsPlayHitEvent(AnimationEvent* a_pEvent) const
+{
+    ECBase::ECString sParameter((const wchar_t*)a_pEvent->m_nParameter);
+    return sParameter.Find(L"|PlayHit", 0) >= 0;
+}
+
+// PC 0x0069E7B0
+int CCCreature::GetWeaponSoundMaterial(AnimationEvent* a_pEvent, const bool* a_pbRightHand) const
+{
+    bool bRightHand;
+    if (a_pbRightHand != NULL)
+    {
+        bRightHand = *a_pbRightHand;
+    }
+    else
+    {
+        bRightHand = IsRightHandEvent(a_pEvent);
+    }
+    if (bRightHand)
+    {
+        return m_nRightHandSoundMaterial;
+    }
+    return m_nLeftHandSoundMaterial;
 }
 
 // PC 0x0069E9D0
@@ -95,6 +130,17 @@ void CCCreature::SetMovementEnabled(bool a_bEnabled)
 void CCCreature::RefreshMovementEnabled()
 {
     UpdateMovementEnabled(m_nMovementEnabled > 0);
+}
+
+// PC 0x0069ED50
+bool CCCreature::UpdatePortrait()
+{
+    bool bResult = true;
+    if (m_pPortrait != NULL)
+    {
+        bResult = m_pPortrait->Update(false, true, true);
+    }
+    return bResult;
 }
 
 // PC 0x0069EE10
@@ -153,6 +199,17 @@ void CCCreature::EndHeartbeat()
 {
     m_fHeartbeatInterval = 0.0f;
     m_fHeartbeatTimer = 0.0f;
+}
+
+// PC 0x0069F470
+bool CCCreature::ReleasePortrait()
+{
+    if (m_pPortrait != NULL)
+    {
+        delete m_pPortrait;
+        m_pPortrait = NULL;
+    }
+    return true;
 }
 
 // PC 0x0069F590
