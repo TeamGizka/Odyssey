@@ -6,10 +6,7 @@
 class FileNameAliasing
 {
 public:
-    FileNameAliasing()
-        : m_pAliases(NULL)
-    {
-    }
+    FileNameAliasing();
     ~FileNameAliasing();
 
     void RemoveAllAliases();

@@ -2,6 +2,12 @@
 
 using ECBase::ECString;
 
+// PC 0x00451780
+FileNameAliasing::FileNameAliasing()
+{
+    m_pAliases = NULL;
+}
+
 // PC 0x004CA590
 void FileNameAliasing::RemoveAllAliases()
 {
