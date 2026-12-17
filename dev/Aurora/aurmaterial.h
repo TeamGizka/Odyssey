@@ -1,0 +1,60 @@
+#ifndef AURMATERIAL_H
+#define AURMATERIAL_H
+
+#include "../Math3D/math3d.h"
+
+class CAurTexture;
+
+class CBaseMaterial
+{
+public:
+    ~CBaseMaterial()
+    {
+        ClearTextures();
+    }
+
+    void ClearTextures();
+
+    void SetCubeMultiplier(float fMultiplier)
+    {
+        if (fMultiplier >= 0.0f && fMultiplier <= 1.0f)
+            m_fCubeMultiplier = fMultiplier;
+    }
+
+    void SetBumpCoordMultiplier(float fMultiplier)
+    {
+        if (fMultiplier >= 0.0f)
+            m_fBumpCoordMultiplier = fMultiplier;
+    }
+
+    void SetFalloff(float fFalloff)
+    {
+        if (fFalloff * fFalloff <= 1.0f)
+            m_fFalloff = fFalloff;
+    }
+
+    int m_nReserved0;
+    int m_nReserved4;
+    int m_nReserved8;
+    float m_fCubeMultiplier;
+    float m_fBumpCoordMultiplier;
+    float m_fReserved14;
+    float m_fFalloff;
+    float m_fReserved1C;
+    char m_bReserved20;
+    char m_bDoublesided;
+    short m_nReserved22;
+    Vector m_vDecalMultiplier;
+    Vector m_vAmbient;
+    CAurTexture* m_pTexture0;
+    CAurTexture* m_pTexture1;
+    CAurTexture* m_pTexture2;
+    CAurTexture* m_pTexture3;
+    CAurTexture* m_pBumpMap;
+    CAurTexture* m_pEnvMap;
+    int m_nReserved54;
+    int m_nReserved58;
+    int m_nRefCount;
+};
+
+#endif

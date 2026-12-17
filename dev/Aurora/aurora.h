@@ -258,6 +258,10 @@ public:
     static float GetGrassBinSizeDefault();
     static void SetGrassBinSize(float fSize);
 
+    static void GetCharacterFadeDistanceDefault(float* pfNear, float* pfFar);
+    static void GetCharacterFadeDistance(float* pfNear, float* pfFar);
+    static void SetCharacterFadeDistance(float fNear, float fFar);
+
     static float m_fAccumulationRatio;
 };
 

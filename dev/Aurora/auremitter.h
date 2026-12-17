@@ -80,9 +80,9 @@ public:
     virtual CAurObject* GetAurObject();
     virtual CAurPart* HitCheck(Vector vStart, Vector vEnd, Vector* pHit,
                                CHitInfo* pInfo, float fRadius);
-    virtual void CreateLocalMaterial(List<CBaseMaterial*>& lstMaterials,
+    virtual bool CreateLocalMaterial(List<CBaseMaterial*>& lstMaterials,
                                      List<CNodeMaterial*>& lstNodeMaterials);
-    virtual void SetLocalMaterial(CBaseMaterial* pMaterial);
+    virtual bool SetLocalMaterial(CBaseMaterial* pMaterial);
     virtual void SetMaterialDecalMultiplier(List<CBaseMaterial*>& lstMaterials,
                                             List<CNodeMaterial*>& lstNodeMaterials,
                                             Vector& vMultiplier);
@@ -130,7 +130,7 @@ public:
     virtual void GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum,
                                        float fScale);
     virtual void GetMinimumSphere(Vector& vPosition, float& fRadius);
-    virtual void GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum,
+    virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum,
                                    float& fRadius, AuroraBoundsType nType);
     virtual Part* GetBoundsReferenceFrame();
     virtual void ResetDefaultValues();
@@ -144,57 +144,135 @@ public:
     int m_nNumChildren;
     Part* m_pParent;
     Gob* m_pAurObject;
-    Material* m_pMaterial;
     int m_nInstanceState;
+    Material* m_pMaterial;
 };
 
 class MdlNodeEmitter;
 class MdlNodeLight;
+class MdlNodeCamera;
 class MdlNodeReference;
 class MdlNodeSkin;
 class MdlNodeAABB;
 class MdlNodeTrigger;
 class MdlNodeGob;
+class MdlNodeCloth;
+class MdlNodeWeaponTrail;
+class MdlNodeDanglyBone;
+class MdlNodeAnim;
 class MdlNodeCollision;
 class MdlNodeCollisionSphere;
 class MdlNodeCollisionCapsule;
 class MdlNodeCollisionLozenge;
+
+enum MdlNodeType
+{
+    MDL_NODE_HEADER = 0x00001,
+    MDL_NODE_LIGHT = 0x00002,
+    MDL_NODE_EMITTER = 0x00004,
+    MDL_NODE_CAMERA = 0x00008,
+    MDL_NODE_REFERENCE = 0x00010,
+    MDL_NODE_TRIMESH = 0x00020,
+    MDL_NODE_SKIN = 0x00040,
+    MDL_NODE_AABB = 0x00200,
+    MDL_NODE_TRIGGER = 0x00400,
+    MDL_NODE_WEAPONTRAIL = 0x00800,
+    MDL_NODE_GOB = 0x01000,
+    MDL_NODE_COLLISION = 0x02000,
+    MDL_NODE_CLOTH = 0x04000,
+    MDL_NODE_SPHERE = 0x04000,
+    MDL_NODE_CAPSULE = 0x08000,
+    MDL_NODE_DANGLYBONE = 0x20000,
+    MDL_NODE_LOZENGE = 0x20000,
+    MDL_NODE_ANIM = 0x40000
+};
 
 class MdlNode
 {
 public:
     MdlNode(char* sName);
     ~MdlNode();
+    static const int MDLNODE_BASE_ID;
+    static const int MDLNODE_EMITTER_ID;
+    static const int MDLNODE_LIGHT_ID;
+    static const int MDLNODE_TRIMESH_ID;
+    static const int MDLNODE_GOB_ID;
+    static const int MDLNODE_SKIN_ID;
+    static const int MDLNODE_AABB_ID;
+    static const int MDLNODE_CAMERA_ID;
+    static const int MDLNODE_REFERENCE_ID;
+    static const int MDLNODE_TRIGGER_ID;
+    static const int MDLNODE_WEAPONTRAIL_ID;
+    static const int MDLNODE_COLLISION_ID;
+    static const int MDLNODE_COLLISIONSPHERE_ID;
+    static const int MDLNODE_COLLISIONCAPSULE_ID;
+    static const int MDLNODE_COLLISIONLOZENGE_ID;
+    static const int MDLNODE_CLOTH_ID;
+    static const int MDLNODE_DANGLYBONE_ID;
+    static const int MDLNODE_ANIM_ID;
 
-    MdlNodeEmitter* AsMdlNodeEmitter();
-    MdlNodeLight* AsMdlNodeLight();
-    MdlNodeReference* AsMdlNodeReference();
-    MdlNodeSkin* AsMdlNodeSkin();
-    MdlNodeTriMesh* AsMdlNodeTriMesh();
     MdlNodeAABB* AsMdlNodeAABB();
-    MdlNodeTrigger* AsMdlNodeTrigger();
     MdlNodeGob* AsMdlNodeGob();
     MdlNodeCollision* AsMdlNodeCollision();
     MdlNodeCollisionSphere* AsMdlNodeCollisionSphere();
     MdlNodeCollisionCapsule* AsMdlNodeCollisionCapsule();
     MdlNodeCollisionLozenge* AsMdlNodeCollisionLozenge();
+    MdlNodeCamera* AsMdlNodeCamera();
+    MdlNodeCloth* AsMdlNodeCloth();
+    MdlNodeWeaponTrail* AsMdlNodeWeaponTrail();
+    MdlNodeEmitter* AsMdlNodeEmitter();
+    MdlNodeLight* AsMdlNodeLight();
+    MdlNodeReference* AsMdlNodeReference();
+    MdlNodeSkin* AsMdlNodeSkin();
+    MdlNodeTriMesh* AsMdlNodeTriMesh();
+    MdlNodeDanglyBone* AsMdlNodeDanglyBone();
+    MdlNodeAnim* AsMdlNodeAnim();
+    MdlNodeTrigger* AsMdlNodeTrigger()
+    {
+        if ((m_nNodeType & (MDL_NODE_HEADER | MDL_NODE_TRIGGER)) ==
+            (MDL_NODE_HEADER | MDL_NODE_TRIGGER))
+            return (MdlNodeTrigger*)this;
+        return 0;
+    }
+    bool IsMdlNodeGob();
+    bool IsMdlNodeCollision();
+    bool IsMdlNodeCollisionSphere();
+    bool IsMdlNodeCollisionCapsule();
+    bool IsMdlNodeCollisionLozenge();
+    bool IsMdlNodeAABB();
+    bool IsMdlNodeCamera();
+    bool IsMdlNodeCloth();
+    bool IsMdlNodeEmitter();
+    bool IsMdlNodeLight();
+    bool IsMdlNodeReference();
+    bool IsMdlNodeSkin();
+    bool IsMdlNodeWeaponTrail();
+    bool IsMdlNodeTriMesh();
+    bool IsMdlNodeDanglyBone();
+    bool IsMdlNodeAnim();
+
+    Part* InternalCreateInstance();
+    Part* CreateInstanceDispatch();
     char* TranslateNodeName();
+    void PostProcessDispatch(int nPass, MdlNode* pRoot);
+    void InternalPostProcess(int nPass, MdlNode* pRoot);
+    void ParseFieldDispatch(char* szField);
+    void InternalParseField(char* szField);
+    void InternalDestructor();
+    void DestructorDispatch();
+    void AddToFreeList(MdlNode* pNode);
+    void AddToFreeTokenList(unsigned long nPool);
+    void ReorderChildren();
 
     int m_nNodeType;
     short m_nNodeID;
     short m_nReserved6;
-    int m_nIndex;
     MaxTree* m_pModel;
     MdlNode* m_pParentNode;
-    int m_nReserved14;
-    int m_nReserved18;
-    int m_nReserved1C;
-    int m_nReserved20;
-    int m_nReserved24;
-    int m_nReserved28;
-    int m_nReserved2C;
-    int m_nReserved30;
-    float m_fReserved34;
+    Vector m_vPosition;
+    Quaternion m_qOrientation;
+    TightList<MdlNode*> m_lChildren;
+    float m_fScale;
     float m_fReserved38;
 };
 
@@ -247,7 +325,7 @@ public:
     virtual int IsRenderable();
     virtual void OnGobCreated();
     virtual void OnStaticPartCreated();
-    virtual void GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum,
+    virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum,
                                    float& fRadius, AuroraBoundsType nType);
     virtual void ResetDefaultValues();
     virtual void Initialize();

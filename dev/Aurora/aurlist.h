@@ -208,4 +208,106 @@ template <class T> List<T>& List<T>::operator=(const List<T>& other)
     return *this;
 }
 
+// A list that holds no spare room: every change of size reallocates.
+template <class T> class TightList
+{
+public:
+    TightList()
+    {
+        m_pList = 0;
+        m_nCount = 0;
+    }
+
+    ~TightList()
+    {
+        if (m_pList != 0)
+        {
+            delete[] m_pList;
+        }
+    }
+
+    void allocate(int nCount);
+    void Add(const T& item);
+    void AddUnique(const T& item);
+    void Remove(const T& item);
+    void DelIndex(int nIndex);
+
+    int IndexOf(const T& item) const
+    {
+        for (int i = 0; i < m_nCount; i++)
+        {
+            if (m_pList[i] == item)
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    T& operator[](int nIndex)
+    {
+        return m_pList[nIndex];
+    }
+
+    T* m_pList;
+    int m_nCount;
+};
+
+template <class T> void TightList<T>::allocate(int nCount)
+{
+    T* pOldList = m_pList;
+    int nCopy = m_nCount;
+    if (nCopy > nCount)
+    {
+        nCopy = nCount;
+    }
+    m_nCount = nCount;
+    m_pList = nCount != 0 ? new T[nCount] : 0;
+    for (int i = 0; i < nCopy; i++)
+    {
+        m_pList[i] = pOldList[i];
+    }
+    if (pOldList != 0)
+    {
+        delete[] pOldList;
+    }
+}
+
+template <class T> void TightList<T>::Add(const T& item)
+{
+    allocate(m_nCount + 1);
+    m_pList[m_nCount - 1] = item;
+}
+
+template <class T> void TightList<T>::AddUnique(const T& item)
+{
+    int nFound = 0;
+    for (int i = 0; i < m_nCount; i++)
+    {
+        if (m_pList[i] == item)
+        {
+            nFound++;
+        }
+    }
+    if (nFound == 0)
+    {
+        allocate(m_nCount + 1);
+        m_pList[m_nCount - 1] = item;
+    }
+}
+
+template <class T> void TightList<T>::Remove(const T& item)
+{
+    DelIndex(IndexOf(item));
+}
+
+template <class T> void TightList<T>::DelIndex(int nIndex)
+{
+    for (int i = nIndex; i < m_nCount - 1; i++)
+    {
+        m_pList[i] = m_pList[i + 1];
+    }
+    allocate(m_nCount - 1);
+}
+
 #endif

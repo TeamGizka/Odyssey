@@ -8,6 +8,7 @@
 #include "aurpointer.h"
 #include "aurora.h"
 #include "auremitter.h"
+#include "aurmaterial.h"
 
 class CAurPathInfo
 {
@@ -36,50 +37,586 @@ class Plane;
 class LightManager;
 class AnimRun;
 
+class Animation;
+class NodeVertex;
+
 class MaxTree
 {
 public:
-    virtual ~MaxTree();
-
-    int m_nReserved4;
+    enum { TYPE_MASK = 0x7f, BINARY_TYPE_FLAG = 0x80 };
+    void (*m_pfnDestructor)(void*);
+    int (*m_pfnParseField)(void*, char*);
     char m_sName[32];
+    MdlNode* m_pRootNode;
+    int m_nNodeCount;
+    List<MdlNode*> m_lFreeNodes;
+    List<unsigned long> m_lFreeTokens;
+    void* m_pModelResource;
+    unsigned char m_nType;
+    int GetType();
+    static void* operator new(size_t nSize);
+    Model* AsModel();
+    Animation* AsAnimation();
+    ~MaxTree();
+    void InternalDestructor();
+    void AddToFreeTokenList(unsigned long nPool);
+    void AddToFreeList(MdlNode* pNode);
+    void ResetFreeLists();
+    MaxTree(char* sName);
+    void FreeTheFreeList();
+    static void operator delete(void* pMemory);
+    int InternalParseField(char* szField);
+    static const char MAXTREE_BASE_ID;
+    static const char MAXTREE_MODEL_ID;
+    static const char MAXTREE_ANIMATION_ID;
 };
-
 class Model : public MaxTree
 {
 public:
-    virtual ~Model();
+    Model(char* sName);
+    ~Model();
+    int InternalParseField(char* szField);
+    int AddRef(Gob* pGob);
+    int DelRef(Gob* pGob);
+    void InternalDestructor();
 
-    int m_nReserved28;
-    int m_nReserved2C;
-    int m_nReserved30;
-    int m_nReserved34;
-    int m_nReserved38;
-    int m_nReserved3C;
-    int m_nReserved40;
+    struct Classification { unsigned short m_bEmitterBounds : 1; unsigned short m_bSceneHitDisabled : 1; unsigned short m_bCharacter : 1; unsigned short m_bDoor : 1; unsigned short m_bRenderEarly : 1; unsigned short m_bAlternateShadowCaster : 1; unsigned short m_bSkipVisibilityCheck : 1; unsigned short m_bSceneHitExcluded : 1; unsigned short m_bAllRooms : 1; unsigned short m_bNoQuaternionCompression : 1; unsigned short m_bHitFilterOverride : 1; unsigned short : 3; unsigned short m_bSelector : 1; unsigned short : 1; } m_Classification;
+    unsigned char m_nModelOptions;
+    unsigned char m_bModelOptionEnabled;
+    int m_nReferenceCount;
+    List<Animation*> m_lAnimations;
+    Model* m_pSupermodel;
+    Vector m_vBoundingMin;
+    Vector m_vBoundingMax;
+    float m_fRadius;
+    int m_nReserved84;
+    float m_fAnimationScale;
+    char m_sSuperModel[32];
+    void* m_pBinaryData;
+    int m_nReservedB0;
+    int m_nReservedB4;
+    int m_nReservedB8;
+    int m_nReservedBC;
+    int m_nReservedC0;
+    int m_nReservedC4;
+    int m_nReservedC8;
+    char m_bReservedCC;
+    char m_bReservedCD;
+    short m_nReservedCE;
+    int m_nReservedD0;
+    int m_nReservedD4;
+    int m_nReservedD8;
+};
+
+class MaxFace
+{
+public:
+    enum { NO_ADJACENT_FACE = -1 };
+    Vector m_vNormal;
+    float m_fDistance;
+    int m_nSurfaceType;
+    short m_anAdjacentFaces[3];
+    short m_anVertexIndices[3];
+    MaxFace();
+    ~MaxFace();
+};
+class MaxFace_PostProcess
+{
+public:
+    MaxFace_PostProcess();
+    ~MaxFace_PostProcess();
+    MaxFace_PostProcess& operator=(const MaxFace_PostProcess& other);
+    void SetTexIndices(int nChannel, const int* pIndices);
+    enum { INDEX_COUNT = 18 };
+
+    int* m_pVertexIndices;
+    int* m_pNormalIndices;
+    int* m_pTexIndices0;
+    int* m_pTexIndices1;
+    int* m_pTexIndices2;
+    int* m_pTexIndices3;
+    int m_nSmoothingGroup;
+    int m_nSurfaceType;
+};
+
+class MdlNodeTriMesh_PostProcess
+{
+public:
+    MdlNodeTriMesh_PostProcess();
+    ~MdlNodeTriMesh_PostProcess();
+    void SetHasTexIndices(int nChannel);
+    int HasTexIndices(int nChannel) const;
+    void ConsolidateAsciiFaces();
+
+    List<Vector> m_lPositions;
+    List<Vector> m_lTextureCoordinates0;
+    List<Vector> m_lTextureCoordinates1;
+    List<Vector> m_lTextureCoordinates2;
+    List<Vector> m_lTextureCoordinates3;
+    List<Vector> m_lColors;
+    List<MaxFace_PostProcess> m_lFaces;
+    List<Vector> m_lNormals;
+    List<NodeVertex*> m_lstVertices;
+    List<int> m_lReserved6C;
+    List<int> m_lReserved78;
+    List<int> m_lReserved84;
+    List<int> m_lReserved90;
+    int m_nTexIndexFlags;
+};
+
+class MdlNodeTriMesh : public MdlNode
+{
+public:
+    MdlNodeTriMesh(char* sName);
+    ~MdlNodeTriMesh();
+    unsigned char HasTangentBases();
+    char HasUVAnimInfo();
+    bool IsLightMapped();
+    bool IsBackgroundGeometry();
+    bool IsBeaming();
+    bool IsMarkedRenderable();
+    void SetHasUVAnimInfo(bool bSet);
+    void SetIsLightMapped(bool bSet);
+    void SetIsBackgroundGeometry(bool bSet);
+    void SetIsBeaming(bool bSet);
+    void SetIsMarkedRenderable(bool bSet);
+    void InternalDestructor();
+    PartTriMesh* InternalCreateInstance();
+    void InternalParseField(char* szField);
+    void InternalPostProcess(int nPass, MdlNode* pRoot);
+
+    List<MaxFace> m_lFaces;
+    Vector m_vMinimum;
+    Vector m_vMaximum;
+    float m_fSphereRadius;
+    Vector m_vSphereCenter;
+    int m_nTransparencyHint;
+    unsigned char m_bHasUVAnimInfo : 1; unsigned char m_bLightMapped : 1; unsigned char m_bBackground : 1; unsigned char m_bBeaming : 1; unsigned char m_bRender : 1;
+    char m_bReserved75;
+    short m_nReserved76;
+    char m_bReserved78;
+    char m_bReserved79;
+    short m_nReserved7A;
+    int m_nReserved7C;
+    Vector m_vDiffuse;
+    Vector m_vAmbient;
+    int m_nReserved98;
+    int m_nReserved9C;
+    int m_nReservedA0;
+    int m_nReservedA4;
+    int m_nReservedA8;
+    float m_fReservedAC;
+    float m_fReservedB0;
+    int m_nReservedB4;
+    char m_bReservedB8;
+    char m_bReservedB9;
+    short m_nReservedBA;
+    int m_nReservedBC;
+    int m_nReservedC0;
+    int m_nReservedC4;
+    int m_nReservedC8;
+    int m_nReservedCC;
+    int m_nReservedD0;
+    int m_nReservedD4;
+    int m_TangentBases;
+    int m_nReservedDC;
+    int m_nReservedE0;
+    int m_nReservedE4;
+    int m_nReservedE8;
+    short m_nVertexCount;
+    short m_nTextureCount;
+    int m_nReservedF0;
+    int m_nReservedF4;
+    int m_nReservedF8;
+    int m_nReservedFC;
+    Vector m_vReserved100;
+    float m_fReserved10C;
+    float m_fReserved110;
+    int m_nReserved114;
+    int m_nReserved118;
+    int m_nReserved11C;
+};
+
+class MdlNodeSkin : public MdlNodeTriMesh
+{
+public:
+    MdlNodeSkin(char* sName);
+    ~MdlNodeSkin();
+
+    int m_nReserved120;
+    int m_nReserved124;
+    int m_nReserved128;
+    int m_nReserved12C;
+    int m_nReserved130;
+    int m_nReserved134;
+    int m_nReserved138;
+    int m_nReserved13C;
+    int m_nReserved140;
+    int m_nReserved144;
+    int m_nReserved148;
+    int m_nReserved14C;
+    int m_nReserved150;
+    int m_nReserved154;
+    int m_nReserved158;
+    int m_nReserved15C;
+    int m_nReserved160;
+    int m_nReserved164;
+    int m_nReserved168;
+    int m_nReserved16C;
+    int m_nReserved170;
+    int m_nReserved174;
+    int m_nReserved178;
+    int m_nReserved17C;
+    int m_nReserved180;
+    int m_nReserved184;
+    int m_nReserved188;
+    int m_nReserved18C;
+    int m_nReserved190;
+    int m_nReserved194;
+    int m_nReserved198;
+    int m_nReserved19C;
+    int m_nReserved1A0;
+    int m_nReserved1A4;
+    int m_nReserved1A8;
+    int m_nReserved1AC;
+    int m_nReserved1B0;
+    int m_nReserved1B4;
+    int m_nReserved1B8;
+    int m_nReserved1BC;
+};
+
+class MdlNodeAABB : public MdlNodeTriMesh
+{
+public:
+    MdlNodeAABB(char* sName);
+    ~MdlNodeAABB();
+
+    int m_nReserved120;
+    int m_nReserved124;
+    int m_nReserved128;
+    int m_nReserved12C;
+    int m_nReserved130;
+    int m_nReserved134;
+    int m_nReserved138;
+    int m_nReserved13C;
+    int m_nReserved140;
+    int m_nReserved144;
+};
+
+class MdlNodeCloth : public MdlNodeTriMesh
+{
+public:
+    MdlNodeCloth(char* sName);
+    ~MdlNodeCloth();
+    void GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset);
+
+    float m_fReserved120;
+    int m_nReserved124;
+    int m_nReserved128;
+    int m_nReserved12C;
+    int m_nReserved130;
+    int m_nReserved134;
+    int m_nReserved138;
+    int m_nReserved13C;
+    int m_nReserved140;
+    int m_nReserved144;
+    int m_nReserved148;
+    int m_nReserved14C;
+    int m_nReserved150;
+    int m_nReserved154;
+    int m_nReserved158;
+    int m_nReserved15C;
+    int m_nReserved160;
+    int m_nReserved164;
+    int m_nReserved168;
+    int m_nReserved16C;
+    float m_fReserved170;
+    int m_nCenterVertex;
+    int m_nReserved178;
+    int m_nReserved17C;
+    int m_nReserved180;
+    int m_nReserved184;
+    int m_nReserved188;
+    int m_nReserved18C;
+    Vector* m_pVertexPositions;
+    int m_nReserved194;
+    int m_nReserved198;
+    int m_nReserved19C;
+    char m_bReserved1A0;
+    char m_bReserved1A1;
+    short m_nReserved1A2;
+    int m_nReserved1A4;
+};
+
+class MdlNodeWeaponTrail : public MdlNodeTriMesh
+{
+public:
+    enum { WEAPONTRAIL_ADDITIVE_BLEND = 0x01, WEAPONTRAIL_SPLINES = 0x02 };
+    MdlNodeWeaponTrail(char* sName);
+    ~MdlNodeWeaponTrail();
+    void EnableAdditiveBlend(bool bEnable);
+    void EnableSplines(bool bEnable);
+    int IsAdditiveBlend();
+    int IsSplines();
+
+    int m_nReserved120;
+    int m_nReserved124;
+    int m_nReserved128;
+    int m_nTrailFlags;
+    int m_nReserved130;
+    int m_nReserved134;
+    int m_nReserved138;
+    int m_nReserved13C;
+};
+
+class MdlNodeDanglyBone : public MdlNode
+{
+public:
+    MdlNodeDanglyBone(char* sName);
+    ~MdlNodeDanglyBone();
+    void InternalPostProcess(int nPass, MdlNode* pRoot);
+
+    float m_fDisplacement;
+    float m_fPeriod;
     int m_nReserved44;
     int m_nReserved48;
-    char m_bReserved4C;
-    char m_abReserved4D[3];
-    short m_nReserved50;
-    char m_bReserved52;
-    char m_abReserved53[1];
+    float m_fAngle;
+    float m_fSinAngle;
     int m_nReserved54;
-    int m_nReserved58;
-    int m_nReserved5C;
+    float m_fInversePeriod;
+    char m_bReserved5C;
+    char m_bReserved5D;
+    short m_nReserved5E;
     int m_nReserved60;
-    Model* m_pSupermodel;
+    int m_nReserved64;
     int m_nReserved68;
     int m_nReserved6C;
     int m_nReserved70;
     int m_nReserved74;
     int m_nReserved78;
     int m_nReserved7C;
-    float m_fReserved80;
+    int m_nReserved80;
+};
+
+class MdlNodeLight : public MdlNode
+{
+public:
+    MdlNodeLight(char* sName);
+    ~MdlNodeLight();
+    void InternalDestructor();
+
+    int m_nReserved3C;
+    int m_nReserved40;
+    int m_nReserved44;
+    int m_nReserved48;
+    int m_nReserved4C;
+    int m_nReserved50;
+    int m_nReserved54;
+    int m_nReserved58;
+    int m_nReserved5C;
+    int m_nReserved60;
+    int m_nReserved64;
+    int m_nReserved68;
+    int m_nReserved6C;
+    int m_nReserved70;
+    int m_nReserved74;
+    int m_nReserved78;
+    int m_nReserved7C;
+    int m_nReserved80;
     int m_nReserved84;
-    float m_fReserved88;
+    int m_nReserved88;
+    int m_nReserved8C;
+    int m_nReserved90;
+    int m_nReserved94;
+    Vector m_vColor;
+    Vector m_vReservedA4;
+    Vector m_vReservedB0;
+    float m_fReservedBC;
+    float m_fReservedC0;
+    float m_fReservedC4;
+    float m_fReservedC8;
+    float m_fReservedCC;
+    float m_fReservedD0;
+    float m_fReservedD4;
+};
+
+class MdlNodeCamera : public MdlNode
+{
+public:
+    MdlNodeCamera(char* sName);
+    Part* InternalCreateInstance();
+
+};
+
+class MdlNodeReference : public MdlNode
+{
+public:
+    MdlNodeReference(char* sName);
+    Part* InternalCreateInstance();
+
+    char m_bReserved3C;
+    char m_bReserved3D;
+    short m_nReserved3E;
+    int m_nReserved40;
+    int m_nReserved44;
+    int m_nReserved48;
+    int m_nReserved4C;
+    int m_nReserved50;
+    int m_nReserved54;
+    int m_nReserved58;
+    int m_nReserved5C;
+    char m_bReserved60;
+    char m_bReserved61;
+    short m_nReserved62;
+    int m_nReserved64;
+    int m_nReserved68;
+    int m_nReserved6C;
+    int m_nReserved70;
+    int m_nReserved74;
+    int m_nReserved78;
+    int m_nReserved7C;
+    int m_nReserved80;
+    int m_nReserved84;
+    int m_nReserved88;
     char m_bReserved8C;
-    char m_abReserved8D[3];
+    char m_bReserved8D;
+    short m_nReserved8E;
+    int m_nReserved90;
+    int m_nReserved94;
+    int m_nReserved98;
+    int m_nReserved9C;
+    int m_nReservedA0;
+    int m_nReservedA4;
+    int m_nReservedA8;
+};
+
+class MdlNodeGob : public MdlNode
+{
+public:
+    MdlNodeGob(char* sName);
+
+    char m_bReserved3C;
+    char m_bReserved3D;
+    short m_nReserved3E;
+    int m_nReserved40;
+    int m_nReserved44;
+    int m_nReserved48;
+    float m_fReserved4C;
+    float m_fReserved50;
+    float m_fReserved54;
+};
+
+class MdlNodeAnim : public MdlNode
+{
+public:
+    MdlNodeAnim(char* sName);
+
+    int m_nReserved3C;
+    int m_nReserved40;
+    int m_nReserved44;
+    int m_nReserved48;
+    int m_nReserved4C;
+    int m_nReserved50;
+    int m_nReserved54;
+    int m_nReserved58;
+    int m_nReserved5C;
+};
+
+class PartTriMesh : public Part
+{
+public:
+    PartTriMesh(MdlNode* pNode);
+    virtual ~PartTriMesh();
+    virtual bool CreateLocalMaterial(List<CBaseMaterial*>& lstMaterials, List<CNodeMaterial*>& lstNodeMaterials);
+    virtual bool SetLocalMaterial(CBaseMaterial* pMaterial);
+    virtual void SetMaterialDecalMultiplier(List<CBaseMaterial*>& lstMaterials, List<CNodeMaterial*>& lstNodeMaterials, Vector& vMultiplier);
+    virtual void SetMaterialAmbient(List<CBaseMaterial*>& lstMaterials, List<CNodeMaterial*>& lstNodeMaterials, Vector& vAmbient);
+    virtual void SetMaterialFresnel(List<CBaseMaterial*>& lstMaterials, List<CNodeMaterial*>& lstNodeMaterials, float fFresnel);
+    virtual void SetMaterialCubeMultiplier(List<CBaseMaterial*>& lstMaterials, List<CNodeMaterial*>& lstNodeMaterials, float fMultiplier);
+    virtual void SetMaterialBumpCoordMultiplier(List<CBaseMaterial*>& lstMaterials, List<CNodeMaterial*>& lstNodeMaterials, float fMultiplier);
+    virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pHitInfo, float fRadius);
+    virtual PartTriMesh* AsPartTriMesh() { return this; }
+    virtual int IsRenderable();
+    virtual void Project(const Vector& vPoint, float fDistance, const Plane& cPlane, CAurShadowData* pShadowData);
+    virtual void Mat();
+    virtual void UnMat();
+    virtual void Draw(bool bRenderChildren);
+    virtual void GetMinimumSphere(Vector& vPosition, float& fRadius);
+    virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius, AuroraBoundsType nType);
+    virtual void ResetDefaultValues();
+    virtual void DrawNormals();
+    virtual void RotateTexture(float fAngle);
+    virtual int WithinRange(Vector vPosition, float fRange);
+    virtual float GetTextureAngle();
+    virtual void TransformTextureMatrix();
+    virtual void RestoreTextureMatrix();
+    virtual void SetupVertexArrays();
+    virtual void PushPrimitives();
+    virtual void UnSetupVertexArrays();
+
+    Vector m_vMinimum;
+    Vector m_vMaximum;
+    Vector m_vReserved5C;
+    char m_bTransparent;
+    char m_bReserved69;
+    short m_nReserved6A;
+    float m_fAlpha;
+    CBaseMaterial* m_pLocalMaterial;
+    float m_fReserved74;
+    int m_nReserved78;
+    float m_fReserved7C;
+};
+
+class PartSkin : public PartTriMesh
+{
+public:
+    virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pHitInfo, float fRadius);
+    virtual PartSkin* AsPartSkin() { return this; }
+    virtual int IsRenderable();
+    virtual void Project(const Vector& vPoint, float fDistance, const Plane& cPlane, CAurShadowData* pShadowData);
+    virtual void Draw(bool bRenderChildren);
+    virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius, AuroraBoundsType nType);
+    virtual void DrawNormals();
+
+};
+
+class PartAABB : public PartTriMesh
+{
+public:
+    virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pHitInfo, float fRadius);
+    virtual PartAABB* AsPartAABB() { return this; }
+    virtual int IsRenderable();
+    virtual void Draw(bool bRenderChildren);
+    virtual void GetTrianglesInCapsule(const Vector& vStart, const Vector& vEnd, float fRadius, List<int>& lstTriangles);
+
+};
+
+class PartCloth : public PartTriMesh
+{
+public:
+    virtual void GetWorld(Vector& vPosition, Quaternion& qOrientation);
+    virtual PartCloth* AsPartCloth() { return this; }
+    virtual void Draw(bool bRenderChildren);
+    virtual void PostProcess(Part* pPart);
+    virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius, AuroraBoundsType nType);
+    virtual Part* GetBoundsReferenceFrame();
+    virtual void SetupVertexArrays();
+    virtual void PushPrimitives();
+    virtual void UnSetupVertexArrays();
+    void Move(Vector& vPosition, Quaternion& qOrientation);
+    void Translate(Vector& vOffset);
+    void MoveToPartSpace(Vector& vPosition, Quaternion& qOrientation);
+    void MoveToWorldSpace(Vector& vPosition, Quaternion& qOrientation);
+    struct HardConstraint
+    {
+        int m_nVertex;
+        Vector m_vPosition;
+    };
+
+    Vector* m_pPositions;
+    Vector* m_pNormals;
+    Vector* m_pOldPositions;
+    int m_nReserved8C;
     int m_nReserved90;
     int m_nReserved94;
     int m_nReserved98;
@@ -89,22 +626,140 @@ public:
     int m_nReservedA8;
     int m_nReservedAC;
     int m_nReservedB0;
-    int m_nReservedB4;
+    char m_bReservedB4;
+    char m_bReservedB5;
+    short m_nReservedB6;
     int m_nReservedB8;
     int m_nReservedBC;
     int m_nReservedC0;
-    int m_nReservedC4;
-    int m_nReservedC8;
-    char m_bReservedCC;
-    char m_abReservedCD[3];
-    int m_nReservedD0;
-    int m_nReservedD4;
-    int m_nReservedD8;
 };
+
+class PartLight : public Part
+{
+public:
+    virtual ~PartLight();
+    virtual void OnGobCreated();
+    virtual PartLight* AsPartLight() { return this; }
+    virtual int IsRenderable();
+    virtual void Mat();
+    virtual void Draw(bool bRenderChildren);
+    virtual void ResetDefaultValues();
+
+    Vector m_vColor;
+    float m_fReserved50;
+    int m_nReserved54;
+    float m_fReserved58;
+    Vector m_vReserved5C;
+    float m_fReserved68;
+    float m_fReserved6C;
+    int m_nReserved70;
+    int m_nReserved74;
+    int m_nReserved78;
+    int m_nReserved7C;
+    int m_nReserved80;
+    int m_nReserved84;
+    int m_nReserved88;
+    int m_nReserved8C;
+    float m_fReserved90;
+    int m_nReserved94;
+    int m_nReserved98;
+    int m_nReserved9C;
+    int m_nReservedA0;
+    Vector m_vReservedA4;
+    float m_fReservedB0;
+    float m_fReservedB4;
+    int m_nReservedB8;
+    int m_nReservedBC;
+    int m_nReservedC0;
+};
+
+class PartGob : public Part
+{
+public:
+    PartGob(MdlNode* pNode);
+    virtual PartGob* AsPartGob() { return this; }
+    virtual void ResetDefaultValues();
+
+    float m_fReserved44;
+    float m_fReserved48;
+    float m_fReserved4C;
+    char m_bReserved50;
+    char m_bReserved51;
+    short m_nReserved52;
+};
+
+class PartReference : public Part
+{
+public:
+    PartReference(MdlNode* pNode);
+    virtual ~PartReference();
+    virtual PartReference* AsPartReference() { return this; }
+
+    int m_nReserved44;
+};
+
+class PartDanglyBone : public Part
+{
+public:
+    virtual PartDanglyBone* AsPartDanglyBone() { return this; }
+    virtual int IsRenderable();
+    virtual void Draw(bool bRenderChildren);
+
+    int m_nReserved44;
+    int m_nReserved48;
+    int m_nReserved4C;
+    float m_fReserved50;
+    float m_fReserved54;
+    float m_fReserved58;
+    float m_fReserved5C;
+    int m_nReserved60;
+    int m_nReserved64;
+    int m_nReserved68;
+    int m_nReserved6C;
+    int m_nReserved70;
+    int m_nReserved74;
+    int m_nReserved78;
+    int m_nReserved7C;
+    int m_nReserved80;
+    int m_nReserved84;
+    int m_nReserved88;
+    int m_nReserved8C;
+    int m_nReserved90;
+    int m_nReserved94;
+    int m_nReserved98;
+    int m_nReserved9C;
+};
+
+class CAurObjectLightContainer
+{
+public:
+    int m_nReserved0;
+    int m_nReserved4;
+    int m_nReserved8;
+    int m_nReservedC;
+    int m_nReserved10;
+    int m_nReserved14;
+    int m_nReserved18;
+};
+
 
 class Gob : public CAurObject, public ISortedRenderable
 {
 public:
+    enum
+    {
+        GOB_FLAG_IGNORE_HIT_CHECK = 0x00000002,
+        GOB_FLAG_ALWAYS_RENDER = 0x00000008,
+        GOB_FLAG_IN_CUTSCENE = 0x00000010,
+        GOB_FLAG_CUTSCENE_ACTOR = 0x00000020,
+        GOB_FLAG_LOD_FADING = 0x00010000,
+        GOB_FLAG_IN_VIEW_VOLUME = 0x00080000,
+        GOB_FLAG_IN_CONSERVATIVE_VIEW_VOLUME = 0x00100000,
+        GOB_FLAG_WIND = 0x02000000,
+        GOB_FLAG_TEST_VISIBILITY = 0x08000000,
+        GOB_FLAG_TRANSPARENT = 0x80000000
+    };
+
     Gob(char* sName);
     virtual ~Gob();
     virtual CAurCamera* AsCAurCamera();
@@ -275,6 +930,11 @@ public:
     virtual int ISRIsGob();
 
     void SetScene(Scene* pScene, int nBucket, int nFlags);
+    bool IsInCutscene();
+    void SetMotionTrail(int bEnable);
+    bool IsSelector();
+    bool IsAllRooms();
+    bool IsAlternateShadowCaster();
     int GetSceneBucket();
     void AddAttachment(Gob* pGob);
     void RemoveAttachment(Gob* pGob);
@@ -302,9 +962,7 @@ public:
     int m_nReservedA4;
     int m_nReservedA8;
     int m_nReservedAC;
-    float m_fReservedB0;
-    float m_fReservedB4;
-    float m_fReservedB8;
+    Vector m_vMotionTrailPosition;
     float m_fReservedBC;
     float m_fReservedC0;
     float m_fReservedC4;
@@ -314,10 +972,7 @@ public:
     float m_fReservedD4;
     float m_fReservedD8;
     float m_fReservedDC;
-    int m_nReservedE0;
-    int m_nReservedE4;
-    int m_nReservedE8;
-    int m_nReservedEC;
+    Quaternion m_qMotionTrailOrientation;
     int m_nReservedF0;
     int m_nReservedF4;
     int m_nReservedF8;
@@ -330,13 +985,13 @@ public:
     int m_nReserved114;
     int m_nReserved118;
     int m_nReserved11C;
-    int m_nReserved120;
-    int m_nReserved124;
+    int m_nMotionTrailFrame;
+    int m_bHasLights;
     char m_bReserved128;
-    char m_bReserved129;
+    char m_bDeleteBehavior;
     short m_nReserved12A;
-    short m_nReserved12C;
-    short m_nReserved12E;
+    short m_bColorShifting;
+    short m_bIllumination;
     Vector m_vColor;
     float m_fAlpha;
     float m_fModAlpha;
@@ -363,23 +1018,19 @@ public:
     float m_fReserved1C4;
     float m_fReserved1C8;
     float m_fReserved1CC;
-    float m_fReserved1D0;
-    float m_fReserved1D4;
-    float m_fReserved1D8;
-    float m_fReserved1DC;
-    float m_fReserved1E0;
-    float m_fReserved1E4;
+    Vector m_vLooseBoundingBoxMinimum;
+    Vector m_vLooseBoundingBoxMaximum;
     float m_fReserved1E8;
     int m_nReserved1EC;
     int m_nReserved1F0;
     int m_nReserved1F4;
-    float m_fReserved1F8;
-    float m_fReserved1FC;
-    float m_fReserved200;
-    float m_fReserved204;
+    float m_fLODDistance;
+    float m_fWindX;
+    float m_fWindY;
+    float m_fWindZ;
     int m_nReserved208;
     CAurBehavior* m_pBehavior;
-    int m_nReserved210;
+    int m_nAnimationFrame;
     List<StringCallBack*> m_lStringCallBacks;
     List<IDCallBack*> m_lIDCallBacks;
     CAurTexture* m_pEnvironmentMap;
@@ -407,5 +1058,25 @@ public:
     int m_nReserved294;
     int m_nReserved298;
 };
+
+inline bool Gob::IsAllRooms()
+{
+    if (m_pModel)
+    {
+        char bFlag = m_pModel->m_Classification.m_bAllRooms;
+        return bFlag;
+    }
+    return false;
+}
+
+inline bool Gob::IsAlternateShadowCaster()
+{
+    if (m_pModel)
+    {
+        char bFlag = m_pModel->m_Classification.m_bAlternateShadowCaster;
+        return bFlag;
+    }
+    return false;
+}
 
 #endif

@@ -62,7 +62,7 @@ public:
 
     virtual PartCollision* AsPartCollision() { return this; }
     virtual int IsRenderable() { return 0; }
-    virtual void GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum,
+    virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum,
                                    float& fRadius, AuroraBoundsType nType);
     virtual Part* GetBoundsReferenceFrame();
 

@@ -371,12 +371,12 @@ bool IsShadowedRoomGobName(char* sGobName, char* sModelName)
 // PC 0x005E7DA0
 bool Gob::IsNonShadowedRoomGob()
 {
-    return (m_pModel->m_nReserved50 & 0x100) && IsNonShadowedRoomGobName(m_sName, m_pModel->m_sName);
+    return m_pModel->m_Classification.m_bAllRooms && IsNonShadowedRoomGobName(m_sName, m_pModel->m_sName);
 }
 // PC 0x005E7DD0
 bool Gob::IsShadowedRoomGob()
 {
-    return (m_pModel->m_nReserved50 & 0x100) && IsShadowedRoomGobName(m_sName, m_pModel->m_sName);
+    return m_pModel->m_Classification.m_bAllRooms && IsShadowedRoomGobName(m_sName, m_pModel->m_sName);
 }
 // PC 0x005E7E00
 void Scene::LoadRoomAsynch(CAurRoom* pRoom)
@@ -502,12 +502,12 @@ static inline bool HitCheckAllowed(Gob* pGob, CHitInfo* pHitInfo)
 {
     Model* pModel = pGob->m_pModel;
 
-    if (pModel != 0 && ((pModel->m_nReserved50 & 1) || pGob->GetObjectFlags(4) ||
-                        (pModel->m_nReserved50 & 2) || (pModel->m_nReserved50 & 0x80)))
+    if (pModel != 0 && (pModel->m_Classification.m_bEmitterBounds || pGob->GetObjectFlags(4) ||
+                        pModel->m_Classification.m_bSceneHitDisabled || pModel->m_Classification.m_bSceneHitExcluded))
     {
         return false;
     }
-    if (pHitInfo->m_bIgnoreCutSceneObjects && pModel != 0 && (pModel->m_nReserved50 & 4))
+    if (pHitInfo->m_bIgnoreCutSceneObjects && pModel != 0 && pModel->m_Classification.m_bCharacter)
     {
         return false;
     }
@@ -578,7 +578,7 @@ void Scene::EnableDesignerCutScene(bool bEnable)
         for (int j = 0; j < m_alstObjects[i].m_nCount; j++)
         {
             Gob* pGob = m_alstObjects[i][j];
-            if (pGob->m_pModel != 0 && (pGob->m_pModel->m_nReserved50 & 4))
+            if (pGob->m_pModel != 0 && pGob->m_pModel->m_Classification.m_bCharacter)
             {
                 if (bEnable)
                 {

@@ -396,33 +396,6 @@ public:
     int m_anReserved00[19];
 };
 
-template <class T> class TightList
-{
-public:
-    TightList()
-    {
-        m_pList = 0;
-        m_nCount = 0;
-    }
-    ~TightList()
-    {
-        if (m_pList != 0)
-        {
-            delete[] m_pList;
-        }
-    }
-
-    void AddUnique(const T& item);
-
-    T& operator[](int nIndex)
-    {
-        return m_pList[nIndex];
-    }
-
-    T* m_pList;
-    int m_nCount;
-};
-
 class CAurRoom : public SceneNode
 {
 public:
