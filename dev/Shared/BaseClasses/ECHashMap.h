@@ -63,12 +63,37 @@ public:
     {
     }
 
+    ECHashMap(const ECHashMap& a_Other)
+        : BaseMap(a_Other)
+    {
+    }
+
+    ECHashMap& operator=(const ECHashMap& a_Other)
+    {
+        BaseMap::operator=(a_Other);
+        return *this;
+    }
+
     Position Find(const K& a_Key);
+    void Next(Position& a_Position);
     Position Remove(Position& a_Position);
+
+    const K& GetKey(const Position& a_Position) const
+    {
+        if (a_Position.m_bValid)
+        {
+            return (*a_Position.m_It).first;
+        }
+        return m_DefaultKey;
+    }
 
     V& GetValue(Position& a_Position)
     {
-        return (*a_Position.m_It).second;
+        if (a_Position.m_bValid)
+        {
+            return (*a_Position.m_It).second;
+        }
+        return m_DefaultValue;
     }
 
     void Add(const K& a_Key, const V& a_Value)
@@ -76,9 +101,9 @@ public:
         (*this)[a_Key] = a_Value;
     }
 
-    void Insert(const K& a_Key, const V& a_Value)
+    bool Insert(const K& a_Key, const V& a_Value)
     {
-        this->insert(typename BaseMap::value_type(a_Key, a_Value));
+        return this->insert(typename BaseMap::value_type(a_Key, a_Value)).second;
     }
 
     const V& Get(const K& a_Key) const;
@@ -98,6 +123,19 @@ typename ECHashMap<K, V, P>::Position ECHashMap<K, V, P>::Find(const K& a_Key)
         position.m_It = it;
     }
     return position;
+}
+
+template <class K, class V, class P>
+void ECHashMap<K, V, P>::Next(Position& a_Position)
+{
+    if (a_Position.m_bValid)
+    {
+        ++a_Position.m_It;
+        if (a_Position.m_It == this->end())
+        {
+            a_Position.m_bValid = false;
+        }
+    }
 }
 
 template <class K, class V, class P>

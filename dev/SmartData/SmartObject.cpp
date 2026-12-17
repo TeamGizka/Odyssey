@@ -5,6 +5,8 @@
 namespace SmartData
 {
 
+ECBase::ECHashMap<unsigned int, ECBase::ECString> NamedMemberLookup::s_MemberNames;
+
 // PC 0x005C5B30
 SmartObject::~SmartObject()
 {

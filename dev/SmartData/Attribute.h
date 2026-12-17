@@ -2,6 +2,7 @@
 #define ATTRIBUTE_H
 
 #include "../Shared/BaseClasses/ECString.h"
+#include "../Shared/TlkString.h"
 #include "../Shared/Messages/Observable.h"
 #include "../SmartData/AttributeStoragePolicies.h"
 
@@ -144,9 +145,6 @@ public:
     virtual SmartObject* GetSmartObject();
     virtual void Reset();
     virtual Attribute& Set(ParameterType value);
-
-    void* GetDataPointer();
-    void SetDataPointer(void* pData);
 };
 
 template <class T, class Lookup, template <class> class Storage, class Notification>

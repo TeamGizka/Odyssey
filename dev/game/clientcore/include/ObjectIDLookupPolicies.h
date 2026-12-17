@@ -137,7 +137,12 @@ public:
 
     virtual SmartData::IAttribute* GetCurrentMember()
     {
-        return g_pAppManager->GetObjectById((*m_pArray)[m_nIndex]);
+        CCObject* pObject = g_pAppManager->GetObjectById((*m_pArray)[m_nIndex]);
+        if (pObject != NULL)
+        {
+            return pObject;
+        }
+        return &SmartData::NullAttribute::s_Instance;
     }
 
 protected:

@@ -1459,7 +1459,7 @@ void CCObject::OnRoomChanged()
 // PC 0x00697970
 void CCObject::SetVisibleAttribute(bool bVisible)
 {
-    *(bool*)m_attrVisible.GetDataPointer() = bVisible;
+    m_attrVisible.Get() = bVisible;
     m_attrVisible.Notify();
 }
 
@@ -1640,22 +1640,22 @@ void CCObject::SaveDataToGFF(MutableGFFStructInstance& gff)
     {
         gff.WriteString(GFF_FIELD_SCRIPT, m_sScript);
     }
-    if (gff.HasField(GFF_FIELD_APPEARANCE))
+    if (gff.HasField(GFF_FIELD_NAME))
     {
-        const GFFField* pField = gff.GetField(GFF_FIELD_APPEARANCE);
+        const GFFField* pField = gff.GetField(GFF_FIELD_NAME);
         if (pField)
         {
             if (pField->m_Type.m_nType == GFF_TYPE_RESOURCE)
             {
-                const AppearanceData* pAppearance = (const AppearanceData*)m_attrName.GetDataPointer();
-                if (pAppearance->m_bHasResource)
+                const TlkString& lsName = m_attrName.Get();
+                if (lsName.m_bHasString)
                 {
-                    gff.WriteString(GFF_FIELD_APPEARANCE, pAppearance->GetResourceName());
+                    gff.WriteString(GFF_FIELD_NAME, lsName.GetString());
                 }
             }
             else
             {
-                gff.WriteResource(GFF_FIELD_APPEARANCE, m_attrName.GetDataPointer());
+                gff.WriteTlkString(GFF_FIELD_NAME, m_attrName.Get());
             }
         }
     }
@@ -2137,25 +2137,25 @@ bool CCObject::LoadDataFromGFF(MutableGFFStructInstance& gff)
             m_bScriptSet = true;
         }
     }
-    if (gff.HasField(GFF_FIELD_APPEARANCE))
+    if (gff.HasField(GFF_FIELD_NAME))
     {
-        const GFFField* pField = gff.GetField(GFF_FIELD_APPEARANCE);
+        const GFFField* pField = gff.GetField(GFF_FIELD_NAME);
         if (pField)
         {
             if (pField->m_Type.m_nType == GFF_TYPE_RESOURCE)
             {
                 ECBase::ECString sDefault(L"Default");
-                ECBase::ECString sName = gff.ReadString(GFF_FIELD_APPEARANCE, sDefault);
+                ECBase::ECString sName = gff.ReadString(GFF_FIELD_NAME, sDefault);
                 if (!sName.IsEmpty())
                 {
-                    LoadAppearanceByName(sName);
+                    SetName(sName);
                 }
             }
             else
             {
-                AppearanceData appearance;
-                ECBase::ECString sName = gff.ReadResource(GFF_FIELD_APPEARANCE, &appearance);
-                SetName(sName);
+                TlkString lsName;
+                lsName = gff.ReadTlkString(GFF_FIELD_NAME, lsName);
+                SetName(lsName);
             }
         }
     }
@@ -2348,9 +2348,9 @@ unsigned short CCObject::GetSoundSetEntry(int nEntry) const
 }
 
 // PC 0x00699F80
-void CCObject::SetName(const ECBase::ECString& sName)
+void CCObject::SetName(const TlkString& lsName)
 {
-    m_attrName.Set(sName);
+    m_attrName.Set(lsName);
 }
 
 // PC 0x00699FA0

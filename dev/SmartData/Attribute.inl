@@ -20,6 +20,11 @@ inline void FromString(const ECBase::ECString& sValue, ECBase::ECString& sResult
     sResult = sValue;
 }
 
+inline void FromString(const ECBase::ECString& sValue, TlkString& lsResult)
+{
+    lsResult.SetString(sValue);
+}
+
 template <class T>
 void ToString(const T& value, ECBase::ECString& sValue);
 
@@ -34,6 +39,16 @@ void ToString(T* pValue, ECBase::ECString& sValue);
 inline void ToString(const ECBase::ECString& sValue, ECBase::ECString& sResult)
 {
     sResult = sValue;
+}
+
+inline void ToString(const TlkString& lsValue, ECBase::ECString& sResult)
+{
+    sResult = lsValue.GetString();
+}
+
+template <class K, class V, class P>
+inline void ToString(const ECBase::ECHashMap<K, V, P>& aValue, ECBase::ECString& sValue)
+{
 }
 
 template <class T>
@@ -70,6 +85,17 @@ inline double ToNumber(float value)
 }
 
 inline double ToNumber(const ECBase::ECString& sValue)
+{
+    return 0.0;
+}
+
+inline double ToNumber(const TlkString& lsValue)
+{
+    return 0.0;
+}
+
+template <class K, class V, class P>
+inline double ToNumber(const ECBase::ECHashMap<K, V, P>& aValue)
 {
     return 0.0;
 }

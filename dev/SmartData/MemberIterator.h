@@ -86,6 +86,49 @@ protected:
     int m_nIndex;
 };
 
+template <class T>
+class MapMemberIteratorImpl : public MemberIteratorImpl
+{
+public:
+    MapMemberIteratorImpl(T* a_pMap)
+        : m_pMap(a_pMap)
+    {
+        if (m_pMap->size() == 0)
+        {
+            m_Position.m_bValid = false;
+        }
+        else
+        {
+            m_Position.m_It = m_pMap->begin();
+            m_Position.m_bValid = true;
+        }
+    }
+
+    virtual void Next()
+    {
+        m_pMap->Next(m_Position);
+    }
+
+    virtual bool IsValid() const
+    {
+        return m_Position.m_bValid;
+    }
+
+    virtual int GetIndex() const
+    {
+        return m_pMap->GetKey(m_Position);
+    }
+
+    virtual IAttribute* GetCurrentMember()
+    {
+        return m_pMap->GetValue(m_Position);
+    }
+
+protected:
+    T*                     m_pMap;
+    typename T::Position   m_Position;
+};
+
 }
 
 #endif // MEMBERITERATOR_H

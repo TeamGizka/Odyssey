@@ -25,7 +25,7 @@ enum
     GFF_FIELD_SCRIPT = 16221,
     GFF_FIELD_TAG = 16222,
     GFF_FIELD_PLOT = 16250,
-    GFF_FIELD_APPEARANCE = 16255,
+    GFF_FIELD_NAME = 16255,
     GFF_FIELD_PARTY_GAME_DATA = 16400,
     GFF_FIELD_LOOPING_ANIMATION = 16256,
     GFF_FIELD_INTERACT_RADIUS = 16262,
@@ -274,15 +274,14 @@ public:
     void WriteFloat(unsigned int nLabel, const float& fValue);
     void WriteTlkString(unsigned int nLabel, const TlkString& sValue);
     void WriteString(unsigned int nLabel, const ECBase::ECString& sValue);
-    void WriteResource(unsigned int nLabel, const void* pResource);
     bool IsValid() const { return m_pAllocation != 0; }
     unsigned char ReadByte(unsigned int nLabel, const unsigned char& nDefault);
     int ReadInt(unsigned int nLabel, const int& nDefault);
     float ReadFloat(unsigned int nLabel, const float& fDefault);
     TlkString ReadTlkString(unsigned int nLabel, const unsigned int& nDefaultStrRef);
+    TlkString ReadTlkString(unsigned int nLabel, const TlkString& lsDefault);
     ECBase::ECString ReadString(unsigned int nLabel, int& bFound);
     ECBase::ECString ReadString(unsigned int nLabel, const ECBase::ECString& sDefault);
-    ECBase::ECString ReadResource(unsigned int nLabel, void* pResource);
 
     MutableGFFAllocation* m_pAllocation;
     unsigned int          m_nOffset;

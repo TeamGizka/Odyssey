@@ -14,7 +14,7 @@ typedef ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsign
 
 class SmartObject
     : public Messages::MessageObserver
-    , public Attribute<AttributeMap, NamedMemberLookup<AttributeMap>, InternalStorage, ObserverNotification>
+    , public Attribute<AttributeMap, NamedMemberLookup, InternalStorage, ObserverNotification>
 {
 public:
     SmartObject();

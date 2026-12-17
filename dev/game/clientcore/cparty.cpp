@@ -375,7 +375,7 @@ void CCParty::SetHero(CCCreature* a_pHero)
     {
         return;
     }
-    m_sHeroName = ((TlkString&)a_pHero->m_attrName.Get()).GetString();
+    m_sHeroName = a_pHero->m_attrName.Get().GetString();
     m_attrHero.Set(a_pHero->GetId());
     int nBackground = 0;
     CCCreatureStats* pStats = a_pHero->m_attrStats.GetValue();
@@ -2091,7 +2091,7 @@ void CCParty::PopulatePartyPicker()
         pEntry->m_attrObjectID.Set(nHero);
         pEntry->m_attrTag.Set(pHero->m_sTag);
         pEntry->m_attrState.Set(PARTY_PICKER_STATE_HERO);
-        pEntry->m_attrName.Set((const TlkString&)pHero->m_attrName.Get());
+        pEntry->m_attrName.Set(pHero->m_attrName.Get());
         pEntry->m_attrCreature.Set(pHero);
         m_attrPartyPickerList.Get().Add(pEntry);
     }
@@ -2125,7 +2125,7 @@ void CCParty::PopulatePartyPicker()
                             pMember->m_attrObjectID.Set(nId);
                             pMember->m_attrTag.Set(sTag);
                             pMember->m_attrState.Set(m_mapTrackedCreatures[nId].m_nCreatureId);
-                            pMember->m_attrName.Set((const TlkString&)pCreature->m_attrName.Get());
+                            pMember->m_attrName.Set(pCreature->m_attrName.Get());
                             pMember->m_attrCreature.Set(pCreature);
                             m_attrPartyPickerList.Get().Add(pMember);
                         }
@@ -2484,7 +2484,7 @@ int CCParty::AddPoolMember(unsigned int a_nId, unsigned int a_nTrackedId)
     }
     else if (pCreature->m_sTag == L"gen00fl_dog")
     {
-        m_sDogName = ((TlkString&)pCreature->m_attrName.Get()).GetString();
+        m_sDogName = pCreature->m_attrName.Get().GetString();
     }
     OnChanged();
     return 1;

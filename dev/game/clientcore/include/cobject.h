@@ -7,6 +7,7 @@
 #include "../Shared/BaseClasses/ECDynArray.h"
 #include "../Shared/BaseClasses/ECLinkedList.h"
 #include "../Shared/BaseClasses/ECString.h"
+#include "../Shared/TlkString.h"
 #include "../Shared/Math/Vector.h"
 #include "SEffectsHolder.h"
 #include "sscriptevent.h"
@@ -105,13 +106,6 @@ enum
     ANIMATION_TYPE_RECOVERY = 32
 };
 
-struct AppearanceData
-{
-    unsigned char m_aResource[38];
-    bool          m_bHasResource;
-
-    ECBase::ECString GetResourceName() const;
-};
 class CScriptEvent;
 class CCEffect;
 class ECLinkedList;
@@ -207,7 +201,7 @@ public:
     virtual void SetCurrentHealth(int nHealth, bool bNotify) {}
     virtual int GetMaxHealth() const { return -1; }
     virtual void ForceCurrentHealth(int nHealth) {}
-    virtual void SetName(const ECBase::ECString& sName);
+    virtual void SetName(const TlkString& lsName);
     virtual void SetSelectable(bool bSelectable);
     virtual bool IsSelectable() const;
     virtual void SetInteractive(bool bInteractive);
@@ -317,7 +311,7 @@ public:
     void ReplayAnimationEvents(bool bSkip);
     void AddEventListener(unsigned int nListener, int nEventType);
     void SetAILevel(int nAILevel);
-    void LoadAppearanceByName(const ECBase::ECString& sName);
+    void SetName(const ECBase::ECString& sName);
     void ProcessScriptEvent(CScriptEvent** ppEvent);
     float GetTargetFadeAlpha();
     void UpdateFade();
@@ -357,8 +351,7 @@ public:
     SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrPositionY;
     SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrFacing;
     ECBase::ECString m_sTag;
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification> m_attrName;
-    unsigned char    m_aDisplayState[36];
+    SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrName;
     ECBase::ECDynArray<unsigned int> m_aAttachedObjects;
     unsigned int     m_nAttachParent;
     Vector3          m_vPosition;

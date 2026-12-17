@@ -34,7 +34,7 @@ public:
         m_attrRoot.SetMemberName(sName, nNameHash);
     }
 
-    Attribute<AttributeMap, NamedMemberLookup<AttributeMap>, InternalStorage, ObserverNotification> m_attrRoot;
+    Attribute<AttributeMap, NamedMemberLookup, InternalStorage, ObserverNotification> m_attrRoot;
     ECBase::ECDynArray<IAttribute*> m_aScopes;
     unsigned char m_aTokenState[88];
 
