@@ -10,10 +10,12 @@
 //  The 2DA tables of the rules: the declaration the game objects need.
 ///////////////////////////////////////////////////////////////////////////////
 
+#define TWODA_SURFACEMAT        0
 #define TWODA_APPEARANCE        3
 #define TWODA_EFFECTS           6
 #define TWODA_ITEMS             12
 #define TWODA_STYLESUPERLIST    18
+#define TWODA_WORLDMAPINFO      20
 #define TWODA_GLOBALS           21
 #define TWODA_SCRIPTLIST        23
 #define TWODA_CUTSCENEFLAGS     26
@@ -35,8 +37,10 @@ class CTwoDimArrays
 {
 public:
     C2DA* Get2DA(int n2DA);
+    C2DA* GetSurfaceMaterialTable() { return m_l2DAs[TWODA_SURFACEMAT]; }
     C2DA* GetItemsTable() { return m_l2DAs[TWODA_ITEMS]; }
     C2DA* GetAppearanceTable() { return m_l2DAs[TWODA_APPEARANCE]; }
+    C2DA* GetWorldMapInfoTable() { return m_l2DAs[TWODA_WORLDMAPINFO]; }
     C2DA* GetGlobalsTable() { return m_l2DAs[TWODA_GLOBALS]; }
     C2DA* GetQuestXPTable() { return m_l2DAs[TWODA_QUESTXP]; }
     C2DA* GetScoreboardTable() { return m_l2DAs[TWODA_SCOREBOARD]; }

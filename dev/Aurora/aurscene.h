@@ -395,7 +395,8 @@ public:
     SceneNode();
     ~SceneNode();
 
-    int m_anReserved00[19];
+    int m_anReserved00[18];
+    PartAABB* m_pWalkMesh;                  // +72
 };
 
 class CAurRoom : public SceneNode
