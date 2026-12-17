@@ -14,6 +14,7 @@
 class CArea : public CGameObject
 {
 public:
+    void SetAllFOWExplored();
     int GetAllInRange(const Vector& vPosition, unsigned long nObjectType, float fRange, CObjectId** ppList, int bSelectable);
     Vector ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, float fPersonalSpace, unsigned long oidMover);
 };

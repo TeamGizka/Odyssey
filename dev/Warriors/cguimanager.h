@@ -31,6 +31,7 @@ public:
     CGuiPanel* NewPanel(ePanelTypes nPanel, unsigned int nFlags);
     CGuiPanel* GetPanel(ePanelTypes nPanel);
     void DeletePanel(ePanelTypes nPanel);
+    void SetFade(int bFadeIn, float fFadeDelay, float fFadeLength, Vector vFadeColor);
 };
 
 class CPanelImprovWeapon

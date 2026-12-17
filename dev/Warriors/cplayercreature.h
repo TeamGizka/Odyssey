@@ -226,7 +226,8 @@ public:
     int UpdateCheckArea();
 
     CObjectId m_oidSelectedObject;      // +2024
-    unsigned char m_pReserved2028[8]; // +2028, not named yet
+    unsigned char m_pReserved2028[4]; // +2028, not named yet
+    CJournal* m_pJournal;               // +2032
     CExoString m_sFullName;             // +2036
     CObjectId m_oidPassiveSelection;    // +2048
     unsigned char m_pReserved2052[12]; // +2052, not named yet

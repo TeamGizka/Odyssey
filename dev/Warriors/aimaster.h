@@ -97,6 +97,8 @@ public:
 
 #define AIMASTER_NUM_LISTS 5
 
+#define EVENT_DESTROY_OBJECT 3
+
 class CAIMaster
 {
 public:

@@ -13,7 +13,12 @@ class CGameObject;
 #define GAMEEFFECT_NUM_STRINGS      6
 #define GAMEEFFECT_NUM_OBJECTS      4
 
+#define EFFECT_TYPE_LINK            1
 #define EFFECT_TYPE_DEATH           4
+#define EFFECT_TYPE_ABILITY_INCREASE    7
+#define EFFECT_TYPE_ABILITY_DECREASE    8
+#define EFFECT_TYPE_MOVEMENT_SPEED_INCREASE 10
+#define EFFECT_TYPE_MOVEMENT_SPEED_DECREASE 11
 #define EFFECT_TYPE_DYING           21
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -35,7 +40,8 @@ public:
     enum
     {
         DURATION_MASK = 0x07,
-        SUBTYPE_MASK = 0x38
+        SUBTYPE_MASK = 0x38,
+        SUBTYPE_EXTRAORDINARY = 0x18
     };
 
     CGameEffect(BOOL bCreateNewID);

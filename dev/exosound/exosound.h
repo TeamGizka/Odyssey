@@ -71,7 +71,9 @@ public:
     void Pause(int bAll);
     void Resume();
 
-    unsigned char m_pReserved0[1128];       // +0, not named yet
+    unsigned char m_pReserved0[780];        // +0, not named yet
+    int m_bDisableMusicStateChanges;        // +780
+    unsigned char m_pReserved784[344];      // +784, not named yet
     CSoundLimiter m_cSoundLimiter;          // +1128
 };
 
@@ -85,7 +87,9 @@ public:
     CSoundCue();
     ~CSoundCue();
 
-    unsigned char m_pData[92];
+    unsigned char m_pReserved0[24];         // +0, not named yet
+    int m_bPlaying;                         // +24
+    unsigned char m_pReserved28[64];        // +28, not named yet
 };
 
 // A source of sounds in the world: the declaration the game objects need (48 bytes).

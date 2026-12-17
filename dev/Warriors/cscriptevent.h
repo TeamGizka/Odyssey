@@ -13,7 +13,10 @@ class CResStruct;
 //  objects need.
 ///////////////////////////////////////////////////////////////////////////////
 
+#define SCRIPTEVENT_TYPE_SPELLCASTAT    3
+#define SCRIPTEVENT_TYPE_CONVERSATION   7
 #define SCRIPTEVENT_TYPE_COMBAT         11
+#define SCRIPTEVENT_TYPE_USERDEFINED    11
 #define SCRIPTEVENT_COMBAT_CHI_EMPTY    1022
 #define SCRIPTEVENT_COMBAT_BLOCK_BROKEN 1067
 
@@ -25,12 +28,16 @@ public:
 
     BOOL operator==(const CScriptEvent& cEvent) const;
     void SetInteger(int nIndex, int nValue);
+    void SetObjectID(int nIndex, unsigned long oidValue);
     void CopyScriptEvent(CScriptEvent* pEvent);
     BOOL SaveEvent(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadEvent(CResGFF* pRes, CResStruct* pStruct);
 
     unsigned short m_nType;                 // +0
-    unsigned char m_pReserved2[50];         // +2, not named yet
+    CExoArrayList<int> m_nParamInteger;     // +4
+    CExoArrayList<float> m_fParamFloat;     // +16
+    CExoArrayList<CExoString> m_sParamString;   // +28
+    CExoArrayList<unsigned long> m_oidParamObjectID;    // +40
 };
 
 #endif

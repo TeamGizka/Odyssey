@@ -23,6 +23,8 @@ class CAppBase
 {
 public:
     void UpdateGlobalSaturationSetting();
+    BOOL IsPlayerInCombatState();
+    void DeactivatePlayerCombatAreas();
     CVirtualMachine* GetVirtualMachine() { return m_pVirtualMachine; }
     CCampaign* GetCampaign() { return m_pCampaign; }
 

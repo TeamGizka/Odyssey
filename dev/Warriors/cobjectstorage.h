@@ -64,12 +64,16 @@ public:
 class CObjectStorage
 {
 public:
-    enum
-    {
-        RC_SUCCESS = 0,
-        RC_INVALID_ID = 1,
-        RC_NOT_FOUND = 2
-    };
+    static const unsigned char RC_SUCCESS;
+    static const unsigned char RC_UNKNOWN;
+    static const unsigned char RC_DELETED;
+    static const unsigned char RC_UNLOADED;
+    static const unsigned char RC_UNKNOWNTYPE;
+    static const unsigned char RC_AREAMISMATCH;
+    static const unsigned char RC_INDEXMISMATCH;
+    static const unsigned char RC_BADSTATICINDEX;
+    static const unsigned char RC_BADDYNAMICINDEX;
+    static const unsigned char RC_PERSISTANTMISMATCH;
 
     CObjectStorage();
 

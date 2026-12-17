@@ -12,8 +12,12 @@
 class CArtPlaceable : public CGameObject
 {
 public:
+    static void RelinquishInput();
     int CanUse(char* sUse);
     const CExoString& GetState();
+    const CExoString& GetPreviousState();
+    const CExoString& GetUse(int bFirst);
+    int Use(char* sUse, unsigned long oidUser, int bForce);
     void CastSpell(int nSpellId, Vector vSourcePosition, CObjectId oidTarget, int nEffect, int nEffectParameter);
 };
 

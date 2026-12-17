@@ -133,6 +133,7 @@ public:
     void ActivateAI();
     void DeactivateAI();
     void UpdateObjectState(int nState, int bForce);
+    void SetFaction(int nFaction) { UpdateObjectState(m_nFaction, nFaction); m_nFaction = nFaction; }
     void SetLockOrientationToObject(unsigned long oidTarget);
 
     unsigned long AIActionDoCommand(CAIActionNode* pNode);
@@ -193,7 +194,7 @@ public:
     int m_bLockOrientation;                 // +88
     CObjectId m_oidDelayedConversation;     // +92
     CResRef m_cConversation;                // +96
-    unsigned char m_pReserved112[4];        // +112, not named yet
+    int m_bConversationOneLiner;            // +112
     void* m_pConversation;                  // +116
     CObjectId m_oidConversationOwner;       // +120
     int m_nConversationEntry;               // +124

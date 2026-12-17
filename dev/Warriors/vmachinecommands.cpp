@@ -24,6 +24,21 @@
 #include "cscriptlocation.h"
 #include "carea.h"
 #include "cartplaceable.h"
+#include "ccombatanimation.h"
+#include "canimbase.h"
+#include "cgameobject_inventory.h"
+#include "cgroundpile.h"
+#include "ampeffect.h"
+#include "ccrusteffect.h"
+#include "aimaster.h"
+#include "worldtimer.h"
+#include "ccombat.h"
+#include "cguimanager.h"
+#include "cjournal.h"
+#include "cfloatymanager.h"
+#include "cgameobject_soundsource.h"
+#include "../Aurora/aurora.h"
+#include "../Aurora/aurmodel.h"
 #include "../exosound/exosound.h"
 
 // PC 0x0047A480
@@ -33,21 +48,6 @@ CVirtualMachineCommands::~CVirtualMachineCommands()
     m_pCommands = NULL;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1252,9 +1252,15 @@ int CVirtualMachineCommands::ExecuteCommandActionCastSpell(int nCommandId, int n
     int nSpell;
     int nCastType;
 
-    if (!pVirtualMachine->StackPopObject(&oidTarget) ||
-        !pVirtualMachine->StackPopInteger(&nSpell) ||
-        !pVirtualMachine->StackPopInteger(&nCastType))
+    if (!pVirtualMachine->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nSpell))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nCastType))
     {
         return VM_ERROR_STACK_POP;
     }
@@ -1387,8 +1393,11 @@ int CVirtualMachineCommands::ExecuteCommandActionExchangeItem(int nCommandId, in
     unsigned int oidTarget;
     CExoString sItem;
 
-    if (!pVirtualMachine->StackPopObject(&oidTarget) ||
-        !pVirtualMachine->StackPopString(&sItem))
+    if (!pVirtualMachine->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopString(&sItem))
     {
         return VM_ERROR_STACK_POP;
     }
@@ -1414,8 +1423,11 @@ int CVirtualMachineCommands::ExecuteCommandActionJumpToObject(int nCommandId, in
     unsigned int oidJumpTo;
     int bWalkStraightLineToPoint = TRUE;
 
-    if (!pVirtualMachine->StackPopObject(&oidJumpTo) ||
-        !pVirtualMachine->StackPopInteger(&bWalkStraightLineToPoint))
+    if (!pVirtualMachine->StackPopObject(&oidJumpTo))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&bWalkStraightLineToPoint))
     {
         return VM_ERROR_STACK_POP;
     }
@@ -1847,9 +1859,15 @@ int CVirtualMachineCommands::ExecuteCommandActionPlayAnimation(int nCommandId, i
     float fSpeed;
     float fDurationSeconds;
 
-    if (!pVirtualMachine->StackPopInteger(&nAnimation) ||
-        !pVirtualMachine->StackPopFloat(&fSpeed) ||
-        !pVirtualMachine->StackPopFloat(&fDurationSeconds))
+    if (!pVirtualMachine->StackPopInteger(&nAnimation))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopFloat(&fSpeed))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopFloat(&fDurationSeconds))
     {
         return VM_ERROR_STACK_POP;
     }
@@ -1957,8 +1975,11 @@ int CVirtualMachineCommands::ExecuteCommandActionPlaySoundAtPosition(int nComman
     CExoString sSoundCue;
     Vector vPosition;
 
-    if (!pVirtualMachine->StackPopString(&sSoundCue) ||
-        !pVirtualMachine->StackPopVector(&vPosition))
+    if (!pVirtualMachine->StackPopString(&sSoundCue))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopVector(&vPosition))
     {
         return VM_ERROR_STACK_POP;
     }
@@ -2035,8 +2056,11 @@ int CVirtualMachineCommands::ExecuteCommandActionSetFacing(int nCommandId, int n
     unsigned int oidTarget;
     int nDirection;
 
-    if (!pVirtualMachine->StackPopObject(&oidTarget) ||
-        !pVirtualMachine->StackPopInteger(&nDirection))
+    if (!pVirtualMachine->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nDirection))
     {
         return VM_ERROR_STACK_POP;
     }
@@ -2084,12 +2108,27 @@ int CVirtualMachineCommands::ExecuteCommandActionStartConversation(int nCommandI
     unsigned int oidConverseWith;
     int nRange;
 
-    if (!pVirtualMachine->StackPopObject(&oidConverseWith) ||
-        !pVirtualMachine->StackPopString(&sDialogResRef) ||
-        !pVirtualMachine->StackPopInteger(&nRange) ||
-        !pVirtualMachine->StackPopInteger(&nConversationDelay) ||
-        !pVirtualMachine->StackPopInteger(&nIgnoreLineOfSight) ||
-        !pVirtualMachine->StackPopInteger(&bWidescreen))
+    if (!pVirtualMachine->StackPopObject(&oidConverseWith))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopString(&sDialogResRef))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nRange))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nConversationDelay))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nIgnoreLineOfSight))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&bWidescreen))
     {
         return VM_ERROR_STACK_POP;
     }
@@ -2159,15 +2198,14 @@ int CVirtualMachineCommands::ExecuteCommandActionWait(int nCommandId, int nParam
 // PC 0x0047D520
 int CVirtualMachineCommands::ExecuteCommandAddCombatStylePoints(int nCommandId, int nParameters)
 {
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     unsigned int oidTarget = OBJECT_INVALID;
     int nResult = 0;
-    if (!pVirtualMachine->StackPopObject(&oidTarget))
+    if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidTarget))
     {
         nResult = VM_ERROR_STACK_POP;
     }
     int nPoints = 0;
-    if (!pVirtualMachine->StackPopInteger(&nPoints))
+    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nPoints))
     {
         nResult = VM_ERROR_STACK_POP;
     }
@@ -2370,6 +2408,4359 @@ int CVirtualMachineCommands::ExecuteCommandArtPlaceableGetState(int nCommandId, 
         }
     }
     return nResult;
+}
+
+// PC 0x0047DCD0
+int CVirtualMachineCommands::ExecuteCommandArtPlaceableGetPreviousState(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidPlaceable;
+    CExoString sState;
+    int nResult = 0;
+
+    if (!pVirtualMachine->StackPopObject(&oidPlaceable))
+    {
+        nResult = VM_ERROR_STACK_POP;
+    }
+    else
+    {
+        CGameObject* pObject;
+        if (g_pAppBase->GetCampaign()->GetGameObject(oidPlaceable, &pObject) != CObjectStorage::RC_SUCCESS || pObject->AsCArtPlaceable() == NULL)
+        {
+            if (!pVirtualMachine->StackPushString(CExoString()))
+            {
+                nResult = VM_ERROR_STACK_PUSH;
+            }
+        }
+        else
+        {
+            nResult = pVirtualMachine->StackPushString(pObject->AsCArtPlaceable()->GetPreviousState()) ? 0 : VM_ERROR_STACK_PUSH;
+        }
+    }
+    return nResult;
+}
+
+// PC 0x0047DDA0
+int CVirtualMachineCommands::ExecuteCommandArtPlaceableGetUse(int nCommandId, int nParameters)
+{
+    CExoString sUse;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidPlaceable;
+
+    if (!pVirtualMachine->StackPopObject(&oidPlaceable))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject;
+    if (g_pAppBase->GetCampaign()->GetGameObject(oidPlaceable, &pObject) != CObjectStorage::RC_SUCCESS || pObject->AsCArtPlaceable() == NULL)
+    {
+        return 0;
+    }
+    if (nCommandId == COMMAND_GET_FIRST_USE)
+    {
+        sUse = pObject->AsCArtPlaceable()->GetUse(TRUE);
+    }
+    else if (nCommandId == COMMAND_GET_NEXT_USE)
+    {
+        sUse = pObject->AsCArtPlaceable()->GetUse(FALSE);
+    }
+    else
+    {
+        sUse = "";
+    }
+    if (!pVirtualMachine->StackPushString(sUse))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
+// PC 0x0047DEB0
+int CVirtualMachineCommands::ExecuteCommandArtPlaceableUse(int nCommandId, int nParameters)
+{
+    CExoString sUse;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidPlaceable;
+
+    if (!pVirtualMachine->StackPopObject(&oidPlaceable))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject;
+    unsigned int oidUser;
+    if (g_pAppBase->GetCampaign()->GetGameObject(oidPlaceable, &pObject) == CObjectStorage::RC_SUCCESS && pObject->AsCArtPlaceable() != NULL)
+    {
+        if (!pVirtualMachine->StackPopString(&sUse))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+        oidUser = CObjectId::INVALID_ID;
+        if (nParameters >= 3)
+        {
+            pVirtualMachine->StackPopObject(&oidUser);
+        }
+        if (!pVirtualMachine->StackPushInteger(pObject->AsCArtPlaceable()->Use(sUse.CStr(), oidUser, FALSE) == TRUE))
+        {
+            return VM_ERROR_STACK_PUSH;
+        }
+        return 0;
+    }
+    if (!pVirtualMachine->StackPopString(&sUse) || !pVirtualMachine->StackPopObject(&oidUser))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPushInteger(0))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
+// PC 0x0047E060
+int CVirtualMachineCommands::ExecuteCommandAurPostString(int nCommandId, int nParameters)
+{
+    CExoString sString;
+    int nX;
+    int nY;
+    float fLife;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopString(&sString) ||
+        !g_pAppBase->GetVirtualMachine()->StackPopInteger(&nX) ||
+        !g_pAppBase->GetVirtualMachine()->StackPopInteger(&nY) ||
+        !g_pAppBase->GetVirtualMachine()->StackPopFloat(&fLife))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    AurPostString(sString.CStr(), nX, nY, fLife);
+    return 0;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x0047E160
+int CVirtualMachineCommands::ExecuteCommandAttachObjectToObject(int nCommandId, int nParameters)
+{
+    CExoString sPartName;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidObjectA;
+    unsigned int oidObjectB;
+    BOOL bAttached = FALSE;
+
+    if (!pVirtualMachine->StackPopObject(&oidObjectA))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopObject(&oidObjectB))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopString(&sPartName))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObjectA = g_pAppBase->GetCampaign()->GetGameObject(oidObjectA);
+    CGameObject* pObjectB = g_pAppBase->GetCampaign()->GetGameObject(oidObjectB);
+    if (pObjectA != NULL && pObjectA->GetAnimBase() != NULL && pObjectB != NULL && pObjectB->GetAnimBase() != NULL)
+    {
+        Gob* pModelA = pObjectA->GetAnimBase()->GetModel(0xFF);
+        Gob* pModelB = pObjectB->GetAnimBase()->GetModel(0xFF);
+        Part* pPart = pModelB->GetPart(sPartName.CStr());
+        EXOWARNING(pPart != NULL, "Not a valid partname!");
+        if (pModelA != NULL && pPart != NULL)
+        {
+            pModelA->AttachToPart(pModelB, pPart, 0, 3);
+            bAttached = TRUE;
+        }
+    }
+    if (!pVirtualMachine->StackPushInteger(bAttached))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
+// PC 0x0047E350
+int CVirtualMachineCommands::ExecuteCommandBarkString(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CExoLocString sText;
+    unsigned int oidCreature;
+    int nStrRef;
+
+    if (!pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nStrRef))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    sText.m_dwStringRef = nStrRef;
+    sText.m_sString = "";
+    sText.m_nTlkFlags = 0;
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCreature);
+    if (pObject == NULL)
+    {
+        pObject = (CGameObject*)g_pAppBase->GetCampaign()->GetActiveArea();
+    }
+    else if (pObject->GetCGameObject_AI() == NULL)
+    {
+        pObject = (CGameObject*)pObject->GetArea();
+    }
+    if (pObject != NULL)
+    {
+        float fDuration;
+        unsigned long oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId;
+        pObject->DisplayFloatingText(sText, oidPlayer, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender(), CExoString(""), FALSE, fDuration, TRUE, TRUE, TRUE, TRUE, FALSE);
+    }
+    return 0;
+}
+
+// PC 0x0047E530
+int CVirtualMachineCommands::ExecuteCommandBarkStringPlaying(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    BOOL bPlaying = TRUE;
+    unsigned int oidCreature;
+
+    if (!pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCreature);
+    if (pObject != NULL && pObject->GetCGameObject_AI() != NULL)
+    {
+        bPlaying = pObject->GetCGameObject_AI()->m_cVoiceCue.m_bPlaying;
+    }
+    if (!pVirtualMachine->StackPushInteger(bPlaying))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x0047E5C0
+int CVirtualMachineCommands::ExecuteCommandBeginConversation(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidObjectToDialog = OBJECT_INVALID;
+    CGameObject* pTarget = NULL;
+    BOOL bStarted = FALSE;
+    CExoString sResRef;
+    CResRef cDialog;
+
+    if (!pVirtualMachine->StackPopObject(&oidObjectToDialog) ||
+        !pVirtualMachine->StackPopString(&sResRef))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    EXOASSERTMSG(sResRef.CStr() == NULL || sResRef.CStr()[0] == '\0', "You can no longer pass a nonblank resref in the script command BeginConversation()");
+    if (m_bValidObjectRunScript == TRUE)
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
+        if (pObject != NULL)
+        {
+            if (pObject->AsCPlayerCreature() == NULL || !pObject->AsCPlayerCreature()->GetIsStunnedOrKnockedDown())
+            {
+                if (oidObjectToDialog == OBJECT_INVALID)
+                {
+                    oidObjectToDialog = pObject->GetDelayedConversation();
+                }
+                pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidObjectToDialog);
+                if (pTarget != NULL &&
+                    (pTarget->AsCPlayerCreature() == NULL || !pTarget->AsCPlayerCreature()->GetIsStunnedOrKnockedDown()))
+                {
+                    pObject->ClearAllActions();
+                    pTarget->ClearAllActions();
+                    if (g_pAppBase->IsPlayerInCombatState())
+                    {
+                        g_pAppBase->DeactivatePlayerCombatAreas();
+                        g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pCombatAnimation->ResetExcludingMeta(TRUE, FALSE);
+                    }
+                    CResRef cScriptDialog;
+                    cScriptDialog = sResRef;
+                    if (!cDialog.IsValid())
+                    {
+                        cDialog = pObject->GetConversationResRef();
+                    }
+                    if (pTarget->AsCPlayerCreature() != NULL)
+                    {
+                        bStarted = pObject->StartConversation(oidObjectToDialog, cDialog, FALSE, pObject->GetConversationOneLiner());
+                    }
+                    else
+                    {
+                        bStarted = pObject->StartConversation(m_oidObjectRunScript, cDialog, FALSE, pObject->GetConversationOneLiner());
+                    }
+                }
+            }
+            if (!bStarted)
+            {
+                pObject->SetLockOrientationToObject(OBJECT_INVALID);
+                if (pTarget != NULL)
+                {
+                    pTarget->SetLockOrientationToObject(OBJECT_INVALID);
+                }
+            }
+        }
+    }
+    if (!pVirtualMachine->StackPushInteger(bStarted))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
+// PC 0x0047E880
+int CVirtualMachineCommands::ExecuteCommandChangeFaction(int nCommandId, int nParameters)
+{
+    unsigned int oidObjectToChangeFaction;
+    int nFaction = 0;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidMemberOfFactionToJoin;
+    int nStandardFaction;
+    CGameObject* pObject;
+
+    if (!pVirtualMachine->StackPopObject(&oidObjectToChangeFaction))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (nCommandId == COMMAND_CHANGE_FACTION)
+    {
+        if (!pVirtualMachine->StackPopObject(&oidMemberOfFactionToJoin))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+        if (g_pAppBase->GetCampaign()->GetGameObject(oidMemberOfFactionToJoin, &pObject) != CObjectStorage::RC_SUCCESS || pObject->GetCGameObject_AI() == NULL)
+        {
+            return 0;
+        }
+        nFaction = pObject->GetCGameObject_AI()->m_nFaction;
+    }
+    else if (nCommandId == COMMAND_CHANGE_TO_STANDARD_FACTION)
+    {
+        if (!pVirtualMachine->StackPopInteger(&nStandardFaction))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+        if (nStandardFaction <= 0 || nStandardFaction > 8)
+        {
+            return 0;
+        }
+        nFaction = (unsigned short)nStandardFaction;
+    }
+    if (g_pAppBase->GetCampaign()->GetGameObject(oidObjectToChangeFaction, &pObject) == CObjectStorage::RC_SUCCESS &&
+        pObject->AsCPlayerCreature() == NULL &&
+        pObject->GetCGameObject_AI() != NULL)
+    {
+        pObject->GetCGameObject_AI()->SetFaction(nFaction);
+    }
+    return 0;
+}
+
+// PC 0x0047E9B0
+int CVirtualMachineCommands::ExecuteCommandCreateDestroyItem(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidOwner;
+    int nItemType;
+    int nCount;
+
+    if (!pVirtualMachine->StackPopObject(&oidOwner))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nItemType))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nCount))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidOwner);
+    if (pObject == NULL || pObject->GetCGameObject_Inventory() == NULL)
+    {
+        return 0;
+    }
+    if (nCommandId == COMMAND_CREATE_ITEM)
+    {
+        if (pObject->AsCCreature() != NULL)
+        {
+            pObject->AsCCreature()->AcquireItem((unsigned short)nItemType, (unsigned char)nCount, FALSE);
+        }
+        else
+        {
+            pObject->GetCGameObject_Inventory()->AddItem(nItemType, nCount, 0);
+        }
+    }
+    else if (nCommandId == COMMAND_DESTROY_ITEM)
+    {
+        pObject->GetCGameObject_Inventory()->RemoveItem(nItemType, nCount);
+    }
+    return 0;
+}
+
+// PC 0x0047EAC0
+int CVirtualMachineCommands::ExecuteCommandCreateGroundPile(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int nItem;
+    void* pStructure;
+
+    if (!pVirtualMachine->StackPopInteger(&nItem))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopEngineStructure(STRUCTURE_LOCATION, &pStructure))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CScriptLocation* pLocation = (CScriptLocation*)pStructure;
+    CGroundPile* pGroundPile = new CGroundPile();
+    pGroundPile->Init(nItem, 1, pLocation->m_vPosition, pLocation->m_vOrientation, 0, 0xFFFFFFFF);
+    pGroundPile->Activate();
+    delete pLocation;
+    return 0;
+}
+
+// PC 0x0047EBA0
+int CVirtualMachineCommands::ExecuteCommandTransferItem(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidFrom;
+    unsigned int oidTo;
+    int nItemType;
+    int nCount;
+
+    if (!pVirtualMachine->StackPopObject(&oidFrom) ||
+        !pVirtualMachine->StackPopObject(&oidTo) ||
+        !pVirtualMachine->StackPopInteger(&nItemType) ||
+        pVirtualMachine->StackPopInteger(&nCount))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pFrom = g_pAppBase->GetCampaign()->GetGameObject(oidFrom);
+    CGameObject* pTo = g_pAppBase->GetCampaign()->GetGameObject(oidTo);
+    if (pFrom != NULL && pFrom->GetCGameObject_Inventory() != NULL && pTo != NULL && pTo->GetCGameObject_Inventory() != NULL)
+    {
+        pFrom->GetCGameObject_Inventory()->MoveItemTo(pTo->GetCGameObject_Inventory(), nItemType, nCount);
+    }
+    return 0;
+}
+
+// PC 0x0047ECA0
+int CVirtualMachineCommands::ExecuteCommandClearAllActions(int nCommandId, int nParameters)
+{
+    if (m_bValidObjectRunScript == TRUE)
+    {
+        CGameObject* pObject;
+        if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pObject) == CObjectStorage::RC_SUCCESS)
+        {
+            pObject->ClearAllActions();
+            pObject->SetLockOrientationToObject(CObjectId::INVALID_ID);
+        }
+    }
+    return 0;
+}
+
+// PC 0x0047ED30
+int CVirtualMachineCommands::ExecuteCommandClearAMPSettings(int nCommandId, int nParameters)
+{
+    CAmpEffect::RemoveTop();
+    return 0;
+}
+
+// PC 0x0047ED40
+int CVirtualMachineCommands::ExecuteCommandEffectDamage(int nCommandId, int nParameters)
+{
+    int nModifyBy = 0;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+
+    if (!pVirtualMachine->StackPopInteger(&nModifyBy))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    int n2DAEffect = 0;
+    switch (nCommandId)
+    {
+    case COMMAND_EFFECT_DAMAGE_HEALTH:
+        n2DAEffect = EFFECT_2DA_DAMAGE_HEALTH;
+        break;
+    case COMMAND_EFFECT_DAMAGE_CHI:
+        n2DAEffect = EFFECT_2DA_DAMAGE_CHI;
+        break;
+    case COMMAND_EFFECT_DAMAGE_FOCUS:
+        n2DAEffect = EFFECT_2DA_DAMAGE_FOCUS;
+        break;
+    case COMMAND_EFFECT_DAMAGE_DRUNK:
+        n2DAEffect = EFFECT_2DA_DAMAGE_DRUNK;
+        break;
+    }
+    CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(n2DAEffect, 0);
+    pEffect->SetCreator(CObjectId(m_oidObjectRunScript));
+    pEffect->m_nSubType |= CGameEffect::SUBTYPE_EXTRAORDINARY;
+    pEffect->SetInteger(0, nModifyBy);
+    int nResult = 0;
+    if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
+    {
+        nResult = VM_ERROR_STACK_PUSH;
+    }
+    delete pEffect;
+    return nResult;
+}
+
+// PC 0x0047EE20
+int CVirtualMachineCommands::ExecuteCommandDeleteVarLocal(int nCommandId, int nParameters)
+{
+    CExoString sUnused;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CScriptVarTable* pVarTable = g_pAppBase->GetCampaign()->GetVarTable();
+    unsigned int oidObject;
+    int nVarNum;
+
+    if (!pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nVarNum))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    switch (nCommandId)
+    {
+    case COMMAND_DELETE_LOCAL_INT:
+        if (pVarTable != NULL)
+        {
+            pVarTable->DestroyInt(oidObject, nVarNum);
+        }
+        break;
+    case COMMAND_DELETE_LOCAL_FLOAT:
+        if (pVarTable != NULL)
+        {
+            pVarTable->DestroyFloat(oidObject, nVarNum);
+        }
+        break;
+    case COMMAND_DELETE_LOCAL_STRING:
+        if (pVarTable != NULL)
+        {
+            pVarTable->DestroyString(oidObject, nVarNum);
+        }
+        break;
+    case COMMAND_DELETE_LOCAL_OBJECT:
+        if (pVarTable != NULL)
+        {
+            pVarTable->DestroyObject(oidObject, nVarNum);
+        }
+        break;
+    case COMMAND_DELETE_LOCAL_LOCATION:
+        if (pVarTable != NULL)
+        {
+            pVarTable->DestroyLocation(oidObject, nVarNum);
+        }
+        break;
+    }
+    return 0;
+}
+
+// PC 0x0047EF70
+int CVirtualMachineCommands::ExecuteCommandDestroyCrustEffect(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidCreature;
+    int nEffectID;
+
+    if (!pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nEffectID))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CCrustEffect::Finish(CObjectId(oidCreature), nEffectID, TRUE);
+    return 0;
+}
+
+// PC 0x0047EFD0
+int CVirtualMachineCommands::ExecuteCommandDestroyObject(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidDestroy;
+    float fDelay;
+
+    if (!pVirtualMachine->StackPopObject(&oidDestroy))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopFloat(&fDelay))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    unsigned long nCalendarDay = g_pAppBase->m_pWorldTimer->GetCalendarDayFromSeconds(fDelay);
+    unsigned long nTimeOfDay = g_pAppBase->m_pWorldTimer->GetTimeOfDayFromSeconds(fDelay);
+    g_pAppBase->m_pAIMaster->AddEventDeltaTime(nCalendarDay, nTimeOfDay, CObjectId(m_oidObjectRunScript), CObjectId(oidDestroy), EVENT_DESTROY_OBJECT, CAIVariantData());
+    return 0;
+}
+
+// PC 0x0047F0D0
+int CVirtualMachineCommands::ExecuteCommandDetachObject(int nCommandId, int nParameters)
+{
+    unsigned int oidObject;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
+    if (pObject != NULL && pObject->GetAnimBase() != NULL)
+    {
+        Gob* pModel = pObject->GetAnimBase()->GetModel(0xFF);
+        if (pModel != NULL)
+        {
+            pModel->AttachToObject(NULL, NULL, 0, 3);
+        }
+    }
+    return 0;
+}
+
+// PC 0x0047F160
+int CVirtualMachineCommands::ExecuteCommandDisableCombatAI(int nCommandId, int nParameters)
+{
+    int bDisable = FALSE;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&bDisable))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    g_pAppBase->m_pCombat->DisableCombatAI(bDisable);
+    return 0;
+}
+
+// PC 0x0047F1B0
+int CVirtualMachineCommands::ExecuteCommandDisableCreatureCombatAI(int nCommandId, int nParameters)
+{
+    int bDisable = FALSE;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidCreature;
+
+    if (!pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&bDisable))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidCreature);
+    if (pCreature != NULL)
+    {
+        pCreature->DisableCreatureCombatAIFromScripting(bDisable);
+    }
+    return 0;
+}
+
+// PC 0x0047F230
+int CVirtualMachineCommands::ExecuteCommandDisableHexgrid(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidCreature;
+    int bDisable;
+
+    if (!pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&bDisable))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidCreature);
+    if (pCreature != NULL)
+    {
+        pCreature->m_bHexGridValid = !bDisable;
+    }
+    return 0;
+}
+
+// PC 0x0047F2B0
+int CVirtualMachineCommands::ExecuteCommandDisableMusicStateChanges(int nCommandId, int nParameters)
+{
+    int bDisable;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&bDisable))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    g_pExoSound->m_bDisableMusicStateChanges = bDisable;
+    return 0;
+}
+
+// PC 0x0047F2F0
+int CVirtualMachineCommands::ExecuteCommandDisableSoundSet(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int nMask;
+    unsigned int oidCreature;
+
+    if (!pVirtualMachine->StackPopInteger(&nMask))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (oidCreature == OBJECT_INVALID)
+    {
+        for (unsigned long nCreature = 0;
+             nCreature < (unsigned long)(g_pAppBase->GetCampaign()->GetListSize(g_pAppBase->GetCampaign()->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, TRUE) +
+                                         g_pAppBase->GetCampaign()->GetListSize(g_pAppBase->GetCampaign()->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, FALSE));
+             nCreature++)
+        {
+            CCreature* pCreature = g_pAppBase->GetCampaign()->GetTotalCreature(nCreature);
+            if (pCreature != NULL)
+            {
+                pCreature->GetCGameObject_SoundSource()->DisableSoundSet(nMask);
+            }
+        }
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCGameObject_SoundSource()->DisableSoundSet(nMask);
+    }
+    else
+    {
+        CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidCreature);
+        if (pCreature != NULL)
+        {
+            pCreature->GetCGameObject_SoundSource()->DisableSoundSet(nMask);
+        }
+    }
+    return 0;
+}
+
+// PC 0x0047F470
+int CVirtualMachineCommands::ExecuteCommandDisplayFloatyFeedback(int nCommandId, int nParameters)
+{
+    CExoString sUnused1;
+    CExoString sUnused2;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidObject;
+    int nStrRef;
+
+    if (!pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nStrRef))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject;
+    if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pObject) == CObjectStorage::RC_SUCCESS)
+    {
+        CFloatyManager cFloatyManager;
+        cFloatyManager.CreateFloatyTextFireAndForget(pObject, FLOATY_TYPE_ACQUIRE, (unsigned long)nStrRef);
+    }
+    return 0;
+}
+
+// PC 0x0047F5A0
+int CVirtualMachineCommands::ExecuteCommandDistanceConversions(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    float fResult = 0.0f;
+    float fDistance;
+
+    if (!pVirtualMachine->StackPopFloat(&fDistance))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    switch (nCommandId)
+    {
+    case COMMAND_FEET_TO_METERS:
+        fResult = fDistance * 0.3048f;
+        break;
+    case COMMAND_YARDS_TO_METERS:
+        fResult = fDistance * 0.9144f;
+        break;
+    }
+    return pVirtualMachine->StackPushFloat(fResult) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x0047F620
+int CVirtualMachineCommands::ExecuteCommandDoDoorAction(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
+    int bOpen = TRUE;
+    unsigned int oidTarget;
+    int nAction;
+
+    if (!pVirtualMachine->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nAction))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CArtPlaceable* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget)->AsCArtPlaceable();
+    if (pObject != NULL && pTarget != NULL && nAction == 0)
+    {
+        if (nCommandId == COMMAND_DO_DOOR_ACTION)
+        {
+            pObject->AddActionToFront(ACTION_OPENDOOR, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &bOpen);
+        }
+        else
+        {
+            pObject->AddActionToFront(ACTION_INTERACTOBJECT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidTarget);
+        }
+    }
+    return 0;
+}
+
+// PC 0x0047F730
+int CVirtualMachineCommands::ExecuteCommandDoAutoSavePlotPoint(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CExoString sPlotPointName;
+    CExoString sImage;
+    CExoLocString lsName;
+    int nStrRef;
+
+    if (nCommandId == COMMAND_DO_AUTO_SAVE_PLOT_POINT)
+    {
+        if (nParameters == 3)
+        {
+            if (!pVirtualMachine->StackPopString(&sPlotPointName))
+            {
+                return VM_ERROR_STACK_POP;
+            }
+            if (!pVirtualMachine->StackPopString(&sImage))
+            {
+                return VM_ERROR_STACK_POP;
+            }
+        }
+        else if (!pVirtualMachine->StackPopString(&sImage))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+        if (nParameters > 2)
+        {
+            if (!pVirtualMachine->StackPopInteger(&nStrRef))
+            {
+                return VM_ERROR_STACK_POP;
+            }
+            lsName.m_dwStringRef = nStrRef;
+            lsName.m_sString = "";
+        }
+        else
+        {
+            lsName.m_dwStringRef = STRREF_INVALID;
+            lsName.m_sString = sPlotPointName;
+        }
+        g_pAppBase->GetCampaign()->m_bAutoSavePlotPoint = TRUE;
+        g_pAppBase->GetCampaign()->m_lsAutoSavePlotPointName = lsName;
+        g_pAppBase->GetCampaign()->m_cAutoSaveImage = sImage;
+    }
+    else
+    {
+        g_pAppBase->GetCampaign()->m_bAutoSave = TRUE;
+    }
+    return 0;
+}
+
+// PC 0x0047F910
+int CVirtualMachineCommands::ExecuteCommandEffectAbilityDecrease(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int nAbility;
+    int nModifyBy;
+
+    if (!pVirtualMachine->StackPopInteger(&nAbility))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nModifyBy))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameEffect* pEffect = new CGameEffect(TRUE);
+    pEffect->m_nSubType |= CGameEffect::SUBTYPE_EXTRAORDINARY;
+    pEffect->m_nType = EFFECT_TYPE_ABILITY_DECREASE;
+    pEffect->SetInteger(0, nAbility);
+    pEffect->SetInteger(1, nModifyBy);
+    if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript) != NULL)
+    {
+        pEffect->SetCreator(CObjectId(m_oidObjectRunScript));
+    }
+    int nResult = 0;
+    if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
+    {
+        nResult = VM_ERROR_STACK_PUSH;
+    }
+    delete pEffect;
+    return nResult;
+}
+
+// PC 0x0047FA40
+int CVirtualMachineCommands::ExecuteCommandEffectAbilityIncrease(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int nAbilityToIncrease;
+    int nModifyBy;
+
+    if (!pVirtualMachine->StackPopInteger(&nAbilityToIncrease))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nModifyBy))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameEffect* pEffect = new CGameEffect(TRUE);
+    pEffect->m_nSubType |= CGameEffect::SUBTYPE_EXTRAORDINARY;
+    pEffect->m_nType = EFFECT_TYPE_ABILITY_INCREASE;
+    pEffect->SetInteger(0, nAbilityToIncrease);
+    pEffect->SetInteger(1, nModifyBy);
+    if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript) != NULL)
+    {
+        pEffect->SetCreator(CObjectId(m_oidObjectRunScript));
+    }
+    int nResult = 0;
+    if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
+    {
+        nResult = VM_ERROR_STACK_PUSH;
+    }
+    delete pEffect;
+    return nResult;
+}
+
+// PC 0x0047FB70
+int CVirtualMachineCommands::ExecuteCommandEffectLinkEffects(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    void* pChildEffect;
+    void* pParentEffect;
+
+    CGameEffect* pEffect = new CGameEffect(TRUE);
+    pEffect->m_nType = EFFECT_TYPE_LINK;
+    if (!pVirtualMachine->StackPopEngineStructure(STRUCTURE_EFFECT, &pChildEffect))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopEngineStructure(STRUCTURE_EFFECT, &pParentEffect))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    pEffect->SetLinked((CGameEffect*)pChildEffect, (CGameEffect*)pParentEffect);
+    pEffect->m_nSubType |= CGameEffect::SUBTYPE_EXTRAORDINARY;
+    pEffect->SetCreator(CObjectId(m_oidObjectRunScript));
+    pEffect->UpdateLinked();
+    int nResult = 0;
+    if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
+    {
+        nResult = VM_ERROR_STACK_PUSH;
+    }
+    delete pEffect;
+    return nResult;
+}
+
+// PC 0x0047FC80
+int CVirtualMachineCommands::ExecuteCommandEffectModChi(int nCommandId, int nParameters)
+{
+    int nModifyBy = 0;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+
+    if (!pVirtualMachine->StackPopInteger(&nModifyBy))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFY_CHI, 0);
+    pEffect->m_nSubType |= CGameEffect::SUBTYPE_EXTRAORDINARY;
+    pEffect->SetCreator(CObjectId(m_oidObjectRunScript));
+    pEffect->SetInteger(0, nModifyBy);
+    int nResult = 0;
+    if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
+    {
+        nResult = VM_ERROR_STACK_PUSH;
+    }
+    delete pEffect;
+    return nResult;
+}
+
+// PC 0x0047FD30
+int CVirtualMachineCommands::ExecuteCommandEffectModChiBase(int nCommandId, int nParameters)
+{
+    int nModifyBy = 0;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nModifyBy))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFY_CHI_BASE, nModifyBy);
+    pEffect->SetCreator(CObjectId(m_oidObjectRunScript));
+    int nResult = 0;
+    if (!g_pAppBase->GetVirtualMachine()->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
+    {
+        nResult = VM_ERROR_STACK_PUSH;
+    }
+    delete pEffect;
+    return nResult;
+}
+
+// PC 0x0047FDD0
+int CVirtualMachineCommands::ExecuteCommandEffectModHealth(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int nModifyBy = 0;
+
+    if (!pVirtualMachine->StackPopInteger(&nModifyBy))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFY_HEALTH, 0);
+    pEffect->m_nSubType |= CGameEffect::SUBTYPE_EXTRAORDINARY;
+    pEffect->SetInteger(0, nModifyBy);
+    int nResult = 0;
+    if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
+    {
+        nResult = VM_ERROR_STACK_PUSH;
+    }
+    delete pEffect;
+    return nResult;
+}
+
+// PC 0x0047FE60
+int CVirtualMachineCommands::ExecuteCommandEffectModHealthBase(int nCommandId, int nParameters)
+{
+    int nModifyBy = 0;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nModifyBy))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFY_HEALTH_BASE, nModifyBy);
+    pEffect->SetCreator(CObjectId(m_oidObjectRunScript));
+    int nResult = 0;
+    if (!g_pAppBase->GetVirtualMachine()->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
+    {
+        nResult = VM_ERROR_STACK_PUSH;
+    }
+    delete pEffect;
+    return nResult;
+}
+
+// PC 0x0047FF00
+int CVirtualMachineCommands::ExecuteCommandEffectModSecondSight(int nCommandId, int nParameters)
+{
+    int nModifyBy = 0;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+
+    if (!pVirtualMachine->StackPopInteger(&nModifyBy))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFY_FOCUS, 0);
+    pEffect->SetCreator(CObjectId(m_oidObjectRunScript));
+    pEffect->m_nSubType |= CGameEffect::SUBTYPE_EXTRAORDINARY;
+    pEffect->SetInteger(0, nModifyBy);
+    int nResult = 0;
+    if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
+    {
+        nResult = VM_ERROR_STACK_PUSH;
+    }
+    delete pEffect;
+    return nResult;
+}
+
+// PC 0x0047FFB0
+int CVirtualMachineCommands::ExecuteCommandEffectModSecondSightBase(int nCommandId, int nParameters)
+{
+    int nModifyBy = 0;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nModifyBy))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFY_FOCUS_BASE, nModifyBy);
+    pEffect->SetCreator(CObjectId(m_oidObjectRunScript));
+    int nResult = 0;
+    if (!g_pAppBase->GetVirtualMachine()->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
+    {
+        nResult = VM_ERROR_STACK_PUSH;
+    }
+    delete pEffect;
+    return nResult;
+}
+
+// PC 0x00480050
+int CVirtualMachineCommands::ExecuteCommandEffectMovementSpeedIncrease(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (nParameters != 1)
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nParameters))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameEffect* pEffect = new CGameEffect(TRUE);
+    pEffect->m_nSubType |= CGameEffect::SUBTYPE_EXTRAORDINARY;
+    pEffect->m_nType = EFFECT_TYPE_MOVEMENT_SPEED_INCREASE;
+    pEffect->SetInteger(0, nParameters);
+    if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript) != NULL)
+    {
+        pEffect->SetCreator(CObjectId(m_oidObjectRunScript));
+    }
+    int nResult = 0;
+    if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
+    {
+        nResult = VM_ERROR_STACK_PUSH;
+    }
+    delete pEffect;
+    return nResult;
+}
+
+// PC 0x00480170
+int CVirtualMachineCommands::ExecuteCommandEffectMovementSpeedDecrease(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (nParameters != 1)
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nParameters))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameEffect* pEffect = new CGameEffect(TRUE);
+    pEffect->m_nSubType |= CGameEffect::SUBTYPE_EXTRAORDINARY;
+    pEffect->m_nType = EFFECT_TYPE_MOVEMENT_SPEED_DECREASE;
+    pEffect->SetInteger(0, nParameters);
+    if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript) != NULL)
+    {
+        pEffect->SetCreator(CObjectId(m_oidObjectRunScript));
+    }
+    int nResult = 0;
+    if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
+    {
+        nResult = VM_ERROR_STACK_PUSH;
+    }
+    delete pEffect;
+    return nResult;
+}
+
+// PC 0x00480290
+int CVirtualMachineCommands::ExecuteCommandEffectResurrection(int nCommandId, int nParameters)
+{
+    int nAddToCombatAreas = 0;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nAddToCombatAreas))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_RESURRECTION, 0);
+    pEffect->SetCreator(CObjectId(m_oidObjectRunScript));
+    pEffect->SetInteger(0, nAddToCombatAreas);
+    int nResult = 0;
+    if (!g_pAppBase->GetVirtualMachine()->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
+    {
+        nResult = VM_ERROR_STACK_PUSH;
+    }
+    delete pEffect;
+    return nResult;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00480340
+int CVirtualMachineCommands::ExecuteCommandEventConversation(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CScriptEvent cEvent;
+
+    EXOASSERTMSG(FALSE, "Who are you and what you using EventConversation() for?  Tell DanM");
+    VM_DEBUG_PRINTF("AMF: EXECUTING COMMAND FOR CONVERSATION\n");
+    cEvent.m_nType = SCRIPTEVENT_TYPE_CONVERSATION;
+    if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EVENT, &cEvent))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
+// PC 0x00480410
+int CVirtualMachineCommands::ExecuteCommandEventSpellCastAt(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int bHarmful = TRUE;
+    int nSpell;
+    unsigned int oidCaster;
+
+    if (!pVirtualMachine->StackPopObject(&oidCaster) ||
+        !pVirtualMachine->StackPopInteger(&nSpell) ||
+        (nParameters > 2 && !pVirtualMachine->StackPopInteger(&bHarmful)))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CScriptEvent cEvent;
+    cEvent.m_nType = SCRIPTEVENT_TYPE_SPELLCASTAT;
+    cEvent.SetInteger(0, nSpell);
+    cEvent.SetInteger(1, bHarmful);
+    cEvent.SetObjectID(0, oidCaster);
+    if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EVENT, &cEvent))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
+// PC 0x00480530
+int CVirtualMachineCommands::ExecuteCommandEventUserDefined(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int nUserDefinedEventNumber;
+
+    if (!pVirtualMachine->StackPopInteger(&nUserDefinedEventNumber))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CScriptEvent cEvent;
+    cEvent.m_nType = SCRIPTEVENT_TYPE_USERDEFINED;
+    cEvent.SetInteger(0, nUserDefinedEventNumber);
+    if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EVENT, &cEvent))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
+// PC 0x00480600
+int CVirtualMachineCommands::ExecuteCommandExecuteScript(int nCommandId, int nParameters)
+{
+    CExoString sScript;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidTarget;
+
+    if (!pVirtualMachine->StackPopObject(&oidTarget) || !pVirtualMachine->StackPopString(&sScript))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (m_bValidObjectRunScript == TRUE)
+    {
+        pVirtualMachine->RunScript(&sScript, oidTarget, TRUE);
+    }
+    else
+    {
+        pVirtualMachine->RunScript(&sScript, OBJECT_INVALID, FALSE);
+    }
+    return 0;
+}
+
+// PC 0x004806D0
+int CVirtualMachineCommands::ExecuteCommandExploreArea(int nCommandId, int nParameters)
+{
+    g_pAppBase->GetCampaign()->GetActiveArea()->SetAllFOWExplored();
+    return 0;
+}
+
+// PC 0x004806F0
+int CVirtualMachineCommands::ExecuteCommandExitPlaceableInput(int nCommandId, int nParameters)
+{
+    CArtPlaceable::RelinquishInput();
+    return 0;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00480700
+int CVirtualMachineCommands::ExecuteCommandFadeObjectAlpha(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidObject;
+    float fAlpha;
+    float fTime;
+
+    if (!pVirtualMachine->StackPopObject(&oidObject) ||
+        !pVirtualMachine->StackPopFloat(&fAlpha) ||
+        !pVirtualMachine->StackPopFloat(&fTime))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
+    if (pObject != NULL)
+    {
+        if (fAlpha < 0.0f || fAlpha > 1.0f)
+        {
+            float fClamped;
+            if (fAlpha < 0.0f)
+            {
+                fClamped = 0.0f;
+            }
+            else if (fAlpha > 1.0f)
+            {
+                fClamped = 1.0f;
+            }
+            else
+            {
+                fClamped = fAlpha;
+            }
+            char szBuffer[256];
+            sprintf(szBuffer, "Script %s is trying to fade alpha on creature %s to invalid value %f.  Clamping value to %f.",
+                    pVirtualMachine->m_aScripts[pVirtualMachine->m_nCurrentScript].m_sName.CStr(), pObject->m_sTag.CStr(), fAlpha, fClamped);
+            fAlpha = fClamped;
+            EXOWARNING(FALSE, szBuffer);
+        }
+        if (pObject->AsCArtPlaceable() != NULL)
+        {
+            if (pObject->AsCArtPlaceable()->GetAnimBase() != NULL)
+            {
+                pObject->AsCArtPlaceable()->GetAnimBase()->FadeAlpha(fAlpha, fTime);
+            }
+        }
+        else if (pObject->AsCCreature() != NULL && pObject->AsCCreature()->GetAnimBase() != NULL)
+        {
+            pObject->AsCCreature()->m_nReserved1864 = 1;
+            pObject->AsCCreature()->GetAnimBase()->FadeAlpha(fAlpha, fTime);
+            pObject->AsCCreature()->m_fReserved1936 = fAlpha;
+        }
+    }
+    return pVirtualMachine->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x00480950
+int CVirtualMachineCommands::ExecuteCommandFadeScreen(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int bFadeIn;
+    float fFadeDelay;
+    float fFadeLength;
+    Vector vFadeColor;
+
+    if (!pVirtualMachine->StackPopInteger(&bFadeIn) ||
+        !pVirtualMachine->StackPopFloat(&fFadeDelay) ||
+        !pVirtualMachine->StackPopFloat(&fFadeLength) ||
+        !pVirtualMachine->StackPopVector(&vFadeColor))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->m_pGuiManager == NULL)
+    {
+        return -1;
+    }
+    g_pAppBase->m_pGuiManager->SetFade(bFadeIn, fFadeDelay, fFadeLength, vFadeColor);
+    return 0;
+}
+
+// PC 0x00480A20
+int CVirtualMachineCommands::ExecuteCommandFailQuest(int nCommandId, int nParameters)
+{
+    CExoString sQuest;
+    CResRef cQuest;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopString(&sQuest))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    cQuest = sQuest;
+    if (g_pAppBase->GetCampaign() != NULL &&
+        g_pAppBase->GetCampaign()->GetPlayerCreature() != NULL &&
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pJournal != NULL)
+    {
+        CQuest* pQuest = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pJournal->GetQuestByResRef(cQuest);
+        if (pQuest != NULL)
+        {
+            pQuest->FailQuest();
+        }
+    }
+    return 0;
+}
+
+// PC 0x00480B10
+int CVirtualMachineCommands::ExecuteCommandFindSubString(int nCommandId, int nParameters)
+{
+    CExoString sString;
+    CExoString sSubString;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+
+    if (!pVirtualMachine->StackPopString(&sString) || !pVirtualMachine->StackPopString(&sSubString))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPushInteger(sString.Find(sSubString)))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
+// PC 0x00480C30
+int CVirtualMachineCommands::ExecuteCommandFinishCrustEffect(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidCreature;
+    int nEffectID;
+
+    if (!pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nEffectID))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CCrustEffect::Finish(CObjectId(oidCreature), nEffectID, FALSE);
+    return 0;
+}
+
+// PC 0x00480C90
+int CVirtualMachineCommands::ExecuteCommandFloatToInt(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    float fFloat;
+
+    if (!pVirtualMachine->StackPopFloat(&fFloat))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    int nResult = (int)fFloat;
+    return pVirtualMachine->StackPushInteger(nResult) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
 // PC 0x004A0E50
