@@ -689,8 +689,11 @@ void CCParty::UpdateCampState()
     CCArea* pArea = GetLeaderArea();
     if (pArea != 0)
     {
-        AreaFlag flag(0, AREA_FLAG_CAMP);
-        m_attrInCamp.Set(pArea->m_Flags.IsSet(flag));
+        CScriptVarTable* pVarTable = &pArea->m_ScriptVars;
+        if (pVarTable != NULL)
+        {
+            m_attrInCamp.Set(pVarTable->GetInteger(ECBase::ECIndexedString(NULL, AREA_FLAG_CAMP)) != 0);
+        }
     }
     if (m_attrInCamp.GetValue())
     {

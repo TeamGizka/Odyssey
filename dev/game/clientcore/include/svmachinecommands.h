@@ -258,6 +258,28 @@ public:
     int ExecuteCommandSetLocName(int nCommandId, int nParameters);
     int ExecuteCommandSetFollowerApprovalDescription(int nCommandId, int nParameters);
     int ExecuteCommandResourceToString(int nCommandId, int nParameters);
+    int ExecuteCommandGetLocalInt(int nCommandId, int nParameters);
+    int ExecuteCommandSetLocalInt(int nCommandId, int nParameters);
+    int ExecuteCommandGetLocalFloat(int nCommandId, int nParameters);
+    int ExecuteCommandSetLocalFloat(int nCommandId, int nParameters);
+    int ExecuteCommandGetLocalString(int nCommandId, int nParameters);
+    int ExecuteCommandSetLocalString(int nCommandId, int nParameters);
+    int ExecuteCommandGetLocalObject(int nCommandId, int nParameters);
+    int ExecuteCommandSetLocalObject(int nCommandId, int nParameters);
+    int ExecuteCommandGetLocalLocation(int nCommandId, int nParameters);
+    int ExecuteCommandSetLocalLocation(int nCommandId, int nParameters);
+    int ExecuteCommandSetLocalPlayer(int nCommandId, int nParameters);
+    int ExecuteCommandGetLocalEvent(int nCommandId, int nParameters);
+    int ExecuteCommandSetLocalEvent(int nCommandId, int nParameters);
+    int ExecuteCommandGetLocalCommand(int nCommandId, int nParameters);
+    int ExecuteCommandGetLocalResource(int nCommandId, int nParameters);
+    int ExecuteCommandSetLocalResource(int nCommandId, int nParameters);
+    int ExecuteCommandGetLocalPlayer(int nCommandId, int nParameters);
+    int ExecuteCommandGetCreatureMana(int nCommandId, int nParameters);
+    int ExecuteCommandSetCreatureMana(int nCommandId, int nParameters);
+    int ExecuteCommandGetCreatureMaxMana(int nCommandId, int nParameters);
+    int ExecuteCommandSetCreatureMaxMana(int nCommandId, int nParameters);
+    int ExecuteCommandGetHashedM2DAInt(int nCommandId, int nParameters);
 
     CommandFunction* m_pCommands;
 };

@@ -74,6 +74,7 @@ const int ABILITY_SKILL_SURVIVAL_4 = 100054;
 const int ABILITY_TYPE_SKILL = 3;
 const int PROPERTY_SIMPLE_LEVEL = 15;
 const int PROPERTY_DEPLETABLE_HEALTH = 7;
+const int PROPERTY_DEPLETABLE_MANA_STAMINA = 8;
 class CombatController
 {
 public:

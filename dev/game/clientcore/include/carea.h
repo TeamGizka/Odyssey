@@ -10,6 +10,7 @@
 #include "resare.h"
 #include "../SmartData/SmartObject.h"
 #include "SEffectsHolder.h"
+#include "svartable.h"
 
 class CCObject;
 class IAreaLayout;
@@ -101,23 +102,7 @@ public:
     int           m_nRoomId;
 };
 
-struct AreaFlag
-{
-    AreaFlag(int a_nGroup, int a_nFlag) : m_nGroup(a_nGroup), m_nFlag(a_nFlag) {}
-
-    int m_nGroup;
-    int m_nFlag;
-};
-
 const int AREA_FLAG_CAMP = 5;
-
-class AreaFlags
-{
-public:
-    bool IsSet(const AreaFlag& a_Flag) const;
-
-    unsigned char m_aFlagData[16];
-};
 
 class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public SmartData::SmartObject
 {
@@ -178,8 +163,8 @@ public:
     unsigned char m_aTeamState[8];
     bool          m_bLoading;
     unsigned char m_aAreaState[43];
-    AreaFlags     m_Flags;
-    unsigned char m_aAreaData[284];
+    CScriptVarTable m_ScriptVars;
+    unsigned char m_aAreaData[88];
     ECBase::ECString m_sScript;
     unsigned char m_aScriptState[28];
     CScriptEvent* m_pCurrentEvent;
@@ -220,7 +205,9 @@ public:
     bool          m_bScriptDebuggerEnabled;
     unsigned char m_aDebuggerState[503];
     void*         m_pCurrentEvent;
-    unsigned char m_aTutorialState[260];
+    unsigned char m_aTutorialState[4];
+    CScriptVarTable m_ScriptVars;
+    unsigned char m_aTutorialData[44];
     TutorialControl* m_pTutorialControl;
 };
 

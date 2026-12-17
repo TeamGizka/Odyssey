@@ -11,6 +11,7 @@
 #include "../Shared/Math/Vector.h"
 #include "SEffectsHolder.h"
 #include "sscriptevent.h"
+#include "svartable.h"
 #include "GFFReader.h"
 #include <set>
 
@@ -33,15 +34,6 @@ class AnimationEventQueue
 public:
     static AnimationEventQueue* GetInstance();
     void GetEvents(unsigned int nObject, ECBase::ECDynArray<AnimationEvent*>& aEvents, bool bClear);
-};
-
-class CPerceptionList
-{
-public:
-    CPerceptionList();
-    ~CPerceptionList();
-
-    unsigned char m_aPerceptionData[212];
 };
 
 class CMovementData
@@ -416,7 +408,7 @@ public:
     void*            m_pCommandOwner;
     ECBase::ECLinkedList<CSAICommand*> m_lstCommands;
     void*            m_pMovementData;
-    CPerceptionList  m_PerceptionList;
+    CScriptVarTable  m_ScriptVars;
     unsigned int     m_nLastHostileActor;
     int              m_bGroupOverridden;
     int              m_bGroupForceHostile;

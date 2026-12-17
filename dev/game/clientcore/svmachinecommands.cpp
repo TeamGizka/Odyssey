@@ -3998,3 +3998,884 @@ int CVirtualMachineCommands::ExecuteCommandResourceToString(int nCommandId, int 
     }
     return VM_SUCCESS;
 }
+
+// PC 0x00655FA0
+int CVirtualMachineCommands::ExecuteCommandGetLocalInt(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    unsigned long oidObject;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    int nValue = 0;
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        nValue = pVarTable->GetInteger(sName);
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nValue))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00656120
+int CVirtualMachineCommands::ExecuteCommandSetLocalInt(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    unsigned long oidObject;
+    int nValue;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nValue))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        pVarTable->SetInteger(sName, nValue, false, true);
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00656290
+int CVirtualMachineCommands::ExecuteCommandGetLocalFloat(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    unsigned long oidObject;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    float fValue = 0.0f;
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        fValue = pVarTable->GetFloat(sName);
+    }
+    if (!g_pVirtualMachine->StackPushFloat(fValue))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00656420
+int CVirtualMachineCommands::ExecuteCommandSetLocalFloat(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    unsigned long oidObject;
+    float fValue;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopFloat(&fValue))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        pVarTable->SetFloat(sName, fValue, false, true);
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00656590
+int CVirtualMachineCommands::ExecuteCommandGetLocalString(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    ECBase::ECString sValue;
+    unsigned long oidObject;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        sValue = pVarTable->GetString(sName);
+    }
+    if (!g_pVirtualMachine->StackPushString(sValue))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00656750
+int CVirtualMachineCommands::ExecuteCommandSetLocalString(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    ECBase::ECString sValue;
+    unsigned long oidObject;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sValue))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        pVarTable->SetString(sName, sValue, false, true);
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x006568D0
+int CVirtualMachineCommands::ExecuteCommandGetLocalObject(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    unsigned long oidObject;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    unsigned long oidValue = VM_OBJECT_INVALID;
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        oidValue = pVarTable->GetObject(sName);
+    }
+    if (!g_pVirtualMachine->StackPushObject(oidValue))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00656A50
+int CVirtualMachineCommands::ExecuteCommandSetLocalObject(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    unsigned long oidObject;
+    unsigned long oidValue;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopObject(&oidValue))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        pVarTable->SetObject(sName, oidValue, false, true);
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00656BC0
+int CVirtualMachineCommands::ExecuteCommandGetLocalLocation(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    CScriptLocation* pLocation = NULL;
+    unsigned long oidObject;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        pLocation = pVarTable->GetLocation(sName);
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_LOCATION, pLocation))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pLocation != NULL)
+    {
+        delete pLocation;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00656D60
+int CVirtualMachineCommands::ExecuteCommandSetLocalLocation(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    unsigned long oidObject;
+    CScriptLocation* pLocation;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_LOCATION, (void**)&pLocation))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        pVarTable->SetLocation(sName, pLocation, false, true);
+    }
+    if (pLocation != NULL)
+    {
+        delete pLocation;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00657070
+int CVirtualMachineCommands::ExecuteCommandSetLocalPlayer(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    unsigned long oidObject;
+    unsigned long* pPlayer;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_PLAYER, (void**)&pPlayer))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        pVarTable->SetPlayer(sName, *pPlayer, false, true);
+    }
+    delete pPlayer;
+    return VM_SUCCESS;
+}
+
+// PC 0x006571F0
+int CVirtualMachineCommands::ExecuteCommandGetLocalEvent(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    CScriptEvent* pEvent = NULL;
+    unsigned long oidObject;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        pEvent = pVarTable->GetEvent(sName);
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_EVENT, pEvent))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        delete pEvent;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00657380
+int CVirtualMachineCommands::ExecuteCommandSetLocalEvent(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    unsigned long oidObject;
+    CScriptEvent* pEvent;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EVENT, (void**)&pEvent))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        pVarTable->SetEvent(sName, pEvent, false, true);
+    }
+    if (pEvent != NULL)
+    {
+        delete pEvent;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00657500
+int CVirtualMachineCommands::ExecuteCommandGetLocalCommand(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    CSAICommand* pCommand = NULL;
+    unsigned long oidObject;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        pCommand = pVarTable->GetCommand(sName);
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00657980
+int CVirtualMachineCommands::ExecuteCommandGetLocalResource(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    ECBase::ECString sValue;
+    unsigned long oidObject;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        sValue = pVarTable->GetResource(sName);
+    }
+    if (!g_pVirtualMachine->StackPushResource(sValue))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00657B40
+int CVirtualMachineCommands::ExecuteCommandSetLocalResource(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    ECBase::ECString sValue;
+    unsigned long oidObject;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopResource(&sValue))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        pVarTable->SetResource(sName, sValue, false, true);
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00656EF0
+int CVirtualMachineCommands::ExecuteCommandGetLocalPlayer(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    unsigned long oidObject;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    unsigned long oidPlayer = VM_OBJECT_INVALID;
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        oidPlayer = pVarTable->GetPlayer(sName);
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_PLAYER, (void*)oidPlayer))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0066CC30
+int CVirtualMachineCommands::ExecuteCommandGetCreatureMana(int nCommandId, int nParameters)
+{
+    unsigned long oidCreature;
+    if (!g_pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int nMana = -1;
+    CCCreature* pCreature = g_pAppManager->GetCreatureById(oidCreature);
+    if (pCreature != NULL)
+    {
+        if (pCreature->m_attrStats.GetValue() != NULL)
+        {
+            nMana = (int)pCreature->m_attrStats.GetValue()->m_Properties.GetCurrentValue(PROPERTY_DEPLETABLE_MANA_STAMINA);
+        }
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nMana))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0066CD00
+int CVirtualMachineCommands::ExecuteCommandSetCreatureMana(int nCommandId, int nParameters)
+{
+    unsigned long oidCreature;
+    int nMana;
+    if (!g_pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nMana))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCCreature* pCreature = g_pAppManager->GetCreatureById(oidCreature);
+    if (pCreature != NULL)
+    {
+        if (pCreature->m_attrStats.GetValue() != NULL)
+        {
+            float fMana = (float)nMana;
+            pCreature->m_attrStats.GetValue()->m_Properties.SetCurrentValue(PROPERTY_DEPLETABLE_MANA_STAMINA, fMana);
+        }
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0066CDC0
+int CVirtualMachineCommands::ExecuteCommandGetCreatureMaxMana(int nCommandId, int nParameters)
+{
+    unsigned long oidCreature;
+    if (!g_pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int nMaxMana = -1;
+    CCCreature* pCreature = g_pAppManager->GetCreatureById(oidCreature);
+    if (pCreature != NULL)
+    {
+        if (pCreature->m_attrStats.GetValue() != NULL)
+        {
+            nMaxMana = (int)pCreature->m_attrStats.GetValue()->m_Properties.GetTotalValue(PROPERTY_DEPLETABLE_MANA_STAMINA);
+        }
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nMaxMana))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0066CE90
+int CVirtualMachineCommands::ExecuteCommandSetCreatureMaxMana(int nCommandId, int nParameters)
+{
+    unsigned long oidCreature;
+    int nMaxMana;
+    if (!g_pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nMaxMana))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCCreature* pCreature = g_pAppManager->GetCreatureById(oidCreature);
+    if (pCreature != NULL)
+    {
+        if (pCreature->m_attrStats.GetValue() != NULL)
+        {
+            float fMaxMana = (float)nMaxMana;
+            pCreature->m_attrStats.GetValue()->m_Properties.SetBaseValue(PROPERTY_DEPLETABLE_MANA_STAMINA, fMaxMana);
+        }
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00654700
+int CVirtualMachineCommands::ExecuteCommandGetHashedM2DAInt(int nCommandId, int nParameters)
+{
+    int n2DA = -1;
+    int nColumnHash = 0;
+    int nRow = 0;
+    int nValue = 0;
+    if (!g_pVirtualMachine->StackPopInteger(&n2DA))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nColumnHash))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nRow))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (n2DA != -1)
+    {
+        CTwoDimArrays* p2DArrays = g_pRules->m_p2DArrays;
+        C2DASource* p2DA = p2DArrays->Get2DA(n2DA);
+        if (p2DA != NULL)
+        {
+            p2DA->GetInteger(nRow, nColumnHash, nValue);
+        }
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nValue))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}

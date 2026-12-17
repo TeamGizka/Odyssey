@@ -44,7 +44,7 @@ public:
     {
         return a_nProperty < this->size() && (*this)[a_nProperty] != NULL;
     }
-    float GetCurrentValue(unsigned int a_nProperty)
+    __forceinline float GetCurrentValue(unsigned int a_nProperty)
     {
         if (HasProperty(a_nProperty))
         {
@@ -52,7 +52,7 @@ public:
         }
         return 0.0f;
     }
-    float GetTotalValue(unsigned int a_nProperty)
+    __forceinline float GetTotalValue(unsigned int a_nProperty)
     {
         if (HasProperty(a_nProperty))
         {
@@ -60,13 +60,24 @@ public:
         }
         return 0.0f;
     }
-    void SetCurrentValue(unsigned int a_nProperty, float a_fValue)
+    __forceinline void SetCurrentValue(unsigned int a_nProperty, float a_fValue)
     {
         if (HasProperty(a_nProperty))
         {
             GetAt(a_nProperty)->SetCurrentValue(a_fValue);
         }
         m_bChanged = true;
+    }
+    __forceinline void SetBaseValue(unsigned int a_nProperty, float a_fValue)
+    {
+        if (HasProperty(a_nProperty))
+        {
+            GetAt(a_nProperty)->SetBaseValue(a_fValue);
+        }
+        else
+        {
+            m_bChanged = true;
+        }
     }
     void SetMinimumValue(unsigned int a_nProperty, float a_fValue)
     {

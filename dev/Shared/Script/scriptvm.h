@@ -3,6 +3,7 @@
 
 #include "../BaseClasses/ECString.h"
 #include "../BaseClasses/ECDynArray.h"
+#include "../BaseClasses/ECIndexedString.h"
 #include "../WorldDatabase/ResourceProxy.h"
 
 typedef int BOOL;
@@ -47,7 +48,7 @@ class CVirtualMachineScript;
 #define VM_STACK_ALLOCATION_INCREMENT 256
 #define VM_STACK_COPY_INCREMENT 16
 #define VM_STACK_MAX_COPY_ENTRIES 65536
-#define VM_NCS_CODE_START 13
+#define VM_NCS_CODE_START 13
 #define VM_MAX_ARRAY_INDEX 1024
 #define VM_MAX_INSTRUCTIONS 0x20000
 #define VM_OBJECT_INVALID 0xFFFFFFFF
@@ -453,8 +454,8 @@ public:
     void InitializeStack();
     int GetStackPointer();
     void SetStackPointer(int nStackPointer);
-    void CopyFromStack(CVirtualMachineStack* pStack, int nStackSize, int nBaseSize);
-    BOOL AssignLocationToArrayElement(int nSourceLocation, int nArrayLocation, unsigned int nIndex, int nElementSize);
+    void CopyFromStack(CVirtualMachineStack* pStack, int nStackSize, int nBaseSize);
+    BOOL AssignLocationToArrayElement(int nSourceLocation, int nArrayLocation, unsigned int nIndex, int nElementSize);
     BOOL AssignArrayElementToLocation(int nArrayLocation, int nDestinationLocation, unsigned int nIndex, int nElementSize);
 };
 
@@ -510,7 +511,7 @@ public:
     BOOL PushInstructionPtr(int nInstructionPtr);
     BOOL GetRunScriptReturnValue(int* pnType, void** ppValue);
     BOOL StackPeekString(ECBase::ECString** ppsValue, int nDepth);
-    void SetDebugGUIFlag(BOOL bValue);
+    void SetDebugGUIFlag(BOOL bValue);
     void Debugger(int* pnCurrentInstructionPointer);
     int GetRecursionLevel()
     {
@@ -525,6 +526,7 @@ public:
         return m_pCmdImplementer;
     }
     void SetCommandImplementer(CVirtualMachineCmdImplementer* pImplementer);
+    ECBase::ECIndexedStringTable* GetIndexedStringTable();
     BOOL StackPushInteger(int nValue);
     BOOL StackPushFloat(float fValue);
     BOOL StackPushVector(const Vector3& vValue);
