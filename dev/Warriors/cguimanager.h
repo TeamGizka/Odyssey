@@ -163,6 +163,7 @@ public:
     void SetFade(int bFadeIn, float fFadeStart, float fFadeLength, Vector vColor);
     int IsFadeDone();
     void EndFade();
+    void SaveGameScene();
     void RestoreGameScene();
     void SetHelpBarText(const CExoString& sText);
     void SetHelpBarText(unsigned int nStrRef);

@@ -41,11 +41,9 @@ class funcholderbase
 {
 public:
     virtual ~funcholderbase();
-    // PC 0x0060E760
     virtual void Engage(char* sArguments)
     {
     }
-    // PC 0x0060E760
     virtual void PreEngage(char* sArguments)
     {
     }
