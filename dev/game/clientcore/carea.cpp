@@ -413,6 +413,17 @@ const ECBase::ECString& OnMinimapScaleChangedMessage::GetName() const
 }
 
 
+// PC 0x0067BFB0
+void CCArea::RunEventScript(CScriptEvent* pEvent, int nScript)
+{
+    CScriptEvent* pPrevious = m_pCurrentEvent;
+    m_pCurrentEvent = pEvent;
+    g_pVirtualMachine->RunScript(nScript, m_idSelf.GetValue(), 1, pEvent->m_nEventType);
+    CScriptEvent::OnEventProcessed(pEvent);
+    delete pEvent;
+    m_pCurrentEvent = pPrevious;
+}
+
 // PC 0x0067C070
 int CCArea::HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Vector3* pSource, const Vector3* pTarget)
 {
@@ -422,6 +433,15 @@ int CCArea::HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarge
     }
     ((CCEffectVisual*)pVisualEffect)->m_nOwner = m_idSelf.Get();
     return CCVisualEffectsManager::GetInstance()->HandleNewVFX(pVisualEffect, nEffectId, nTarget, pSource, pTarget, 0);
+}
+
+// PC 0x0067C0D0
+void CCArea::ApplyObjectAppearances()
+{
+    for (unsigned int i = 0; i < m_aGameObjects.GetSize(); ++i)
+    {
+        g_pAppManager->GetObjectById(m_aGameObjects[i])->ApplyAppearance();
+    }
 }
 
 // PC 0x0067CBA0

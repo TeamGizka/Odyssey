@@ -1234,7 +1234,7 @@ int CCObject::RunEventScript(CScriptEvent* pEvent, int nScript)
 {
     CScriptEvent* pPrevious = m_pCurrentEvent;
     m_pCurrentEvent = pEvent;
-    int nResult = CVirtualMachine::RunScript(nScript, m_idSelf.Get(), 1, pEvent->m_nEventType);
+    int nResult = g_pVirtualMachine->RunScript(nScript, m_idSelf.GetValue(), 1, pEvent->m_nEventType);
     m_pCurrentEvent = pPrevious;
     return nResult;
 }
@@ -1751,7 +1751,7 @@ void CCObject::ProcessEventWithScript(CScriptEvent** ppEvent, const ECBase::ECSt
             (*ppEvent)->m_nTarget = m_idSelf.Get();
         }
         int nEventType = (*ppEvent)->m_nEventType;
-        CVirtualMachine::RunScript(sScript, m_idSelf.Get(), 1, nEventType);
+        g_pVirtualMachine->RunScript(sScript, m_idSelf.GetValue(), 1, nEventType);
         CScriptEvent::OnEventProcessed(*ppEvent);
         ScriptEventListener* pListener = FindEventListener((*ppEvent)->m_nEventType);
         if (pListener)
@@ -1880,7 +1880,7 @@ void CCObject::HandleEvent(int nEvent, void* pSource, void* pData, int nParam1, 
     case EVENT_TYPE_RUN_SITUATION_DELAYED:
         if (pData)
         {
-            CVirtualMachine::RunScriptSituation(pData, m_idSelf.Get(), 1);
+            g_pVirtualMachine->RunScriptSituation(pData, m_idSelf.GetValue(), 1);
         }
         break;
     case EVENT_TYPE_PLAY_ANIMATION:
@@ -1896,7 +1896,7 @@ void CCObject::HandleEvent(int nEvent, void* pSource, void* pData, int nParam1, 
     case EVENT_TYPE_HEARTBEAT:
         if (pData && ((CScriptEvent*)pData)->GetObject(0) == (unsigned int)pSource)
         {
-            CVirtualMachine::RunScript(((CScriptEvent*)pData)->GetInteger(0), m_idSelf.Get(), 1, -1);
+            g_pVirtualMachine->RunScript(((CScriptEvent*)pData)->GetInteger(0), m_idSelf.GetValue(), 1, -1);
         }
         break;
     case EVENT_TYPE_SET_CURRENT_EVENT:

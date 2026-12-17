@@ -147,9 +147,11 @@ public:
 class CVirtualMachine
 {
 public:
-    static int RunScript(int nScript, unsigned int nObject, int nType, int nEvent);
-    static int RunScript(const ECBase::ECString& sScript, unsigned int nObject, int nType, int nEvent);
-    static int RunScriptSituation(void* pSituation, unsigned int nObject, int nType);
+    int RunScript(int nScript, unsigned int nObject, int nType, int nEvent);
+    int RunScript(const ECBase::ECString& sScript, unsigned int nObject, int nType, int nEvent);
+    int RunScriptSituation(void* pSituation, unsigned int nObject, int nType);
 };
+
+extern CVirtualMachine* g_pVirtualMachine;
 
 #endif // SSCRIPTEVENT_H

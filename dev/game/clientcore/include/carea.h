@@ -161,6 +161,8 @@ public:
     void AddOwnedObject(unsigned int nId);
     void AddAreaObject(unsigned int nId);
     void AddObjectToArea(unsigned int nId);
+    void RunEventScript(CScriptEvent* pEvent, int nScript);
+    void ApplyObjectAppearances();
 
     unsigned char m_aLoadState[84];
     ECBase::ECString m_sName;
@@ -168,9 +170,9 @@ public:
     bool          m_bLoading;
     unsigned char m_aAreaState[43];
     AreaFlags     m_Flags;
-    unsigned char m_aAreaData[344];
-    void*         m_pCurrentEvent;
-    unsigned char m_aLightingState[424];
+    unsigned char m_aAreaData[340];
+    CScriptEvent* m_pCurrentEvent;
+    unsigned char m_aLightingState[428];
     float         m_fMinimapScale;
     unsigned char m_aMinimapState[12];
     IKDNode*      m_pCreatureTree;
