@@ -31,6 +31,7 @@ public:
 
     bool Reset();
     void SetStrRef(unsigned int a_nStrRef);
+    void SetString(const ECBase::ECString& a_sString);
     void Resolve();
     const ECBase::ECString& GetString()
     {

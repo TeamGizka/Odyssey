@@ -438,7 +438,6 @@ public:
     int              m_nInteractionType;
     unsigned int     m_nInteractionTarget;
     CResRef          m_resConversation;
-    unsigned char    m_aConversationState[52];
     CCRoom*          m_pCurrentRoom;
     bool             m_bAnimatePosition;
     bool             m_bDeactivatePending;
