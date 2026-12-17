@@ -7,6 +7,7 @@
 
 class CGameObject;
 class CCArea;
+class CCItem;
 class CCCreature;
 class CCModule;
 class CCObject;
@@ -37,6 +38,13 @@ public:
 };
 
 class GameModeController;
+class MutableGFFStructInstance;
+
+class CCSaveGame
+{
+public:
+    MutableGFFStructInstance GetPartyStruct();
+};
 
 class ProgressDisplay
 {
@@ -44,7 +52,7 @@ public:
     void Show();
     void Update(CCParty* a_pParty, float a_fDeltaTime, bool a_bForce);
 
-    unsigned char m_aDisplayData[56];
+    unsigned char m_aDisplayData[48];
 };
 
 class CCPlayer
@@ -78,6 +86,7 @@ public:
     bool IsObjectUpdating(unsigned int nId);
     CCArea* GetAreaById(unsigned int nId);
     CCCreature* GetCreatureById(unsigned int nId);
+    CCItem* GetItemById(unsigned int nId);
     unsigned int GetPlayerCreatureId();
     CCCreature* GetPlayerCreature();
     CCModule* GetModule();
@@ -102,7 +111,8 @@ public:
     GameModeController* m_pGameModeController;
     unsigned char  m_aLoadingState[4];
     ProgressDisplay m_ProgressDisplay;
-    unsigned char  m_aDisplayState[4];
+    CCSaveGame*    m_pSaveGame;
+    unsigned char  m_aDisplayState[8];
     GUI::DragonAgeGUISystem* m_pGUISystem;
     unsigned char  m_aSessionState[80];
     CSAIMaster*    m_pServerAIMaster;

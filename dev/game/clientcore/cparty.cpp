@@ -995,6 +995,173 @@ int CCParty::AddNonPartyMember(unsigned int a_nId)
     return true;
 }
 
+// PC 0x006343A0
+void CCParty::SaveToSaveGame()
+{
+    MutableGFFStructInstance gff = g_pAppManager->m_pSaveGame->GetPartyStruct();
+    if (!gff.IsValid())
+    {
+        return;
+    }
+    CGameObject::SaveDataToGFF(gff);
+    MutableGFFList<MutableGFFStructInstance> members = gff.GetList(GFF_FIELD_PARTY_MEMBER_LIST);
+    members.SetListSize(0);
+    unsigned int nHero = g_pAppManager->GetParty()->GetHero();
+    const ECBase::ECDynArray<unsigned int>& aPool = m_attrPoolMembers.Get();
+    members.SetListSize(aPool.size() - 1);
+    unsigned int nIndex = 0;
+    for (unsigned int i = 0; i < m_aMembers.GetSize(); i++)
+    {
+        if (m_aMembers[i] != nHero)
+        {
+            CGameObject* pObject = g_pAppManager->GetGameObject(m_aMembers[i]);
+            if (pObject != 0)
+            {
+                MutableGFFStructInstance member = members.GetElement(nIndex);
+                if (member.IsValid())
+                {
+                    pObject->AsCreature()->SaveDataToGFF(member);
+                    nIndex++;
+                }
+            }
+        }
+    }
+    for (unsigned int i = 0; i < aPool.GetSize(); i++)
+    {
+        if (aPool[i] != nHero && !m_aMembers.Contains(aPool[i]))
+        {
+            CGameObject* pObject = g_pAppManager->GetGameObject(aPool[i]);
+            if (pObject != 0)
+            {
+                MutableGFFStructInstance member = members.GetElement(nIndex);
+                if (member.IsValid())
+                {
+                    pObject->AsCreature()->SaveDataToGFF(member);
+                    nIndex++;
+                }
+            }
+        }
+    }
+    unsigned int nLeader = m_attrLeader.GetValue();
+    gff.WriteUInt(GFF_FIELD_PARTY_LEADER, nLeader);
+    unsigned int nPlayer = g_pAppManager != 0 ? g_pAppManager->GetPlayerCreatureId() : INVALID_OBJECT_ID;
+    gff.WriteUInt(GFF_FIELD_PARTY_PLAYER, nPlayer);
+    MutableGFFStructInstance gameData = gff.GetStruct(GFF_FIELD_PARTY_GAME_DATA);
+    if (gameData.IsValid() && m_pGameData != 0)
+    {
+        m_pGameData->SaveToGFF(gameData);
+    }
+    if (m_pInventory != 0)
+    {
+        m_pInventory->SaveDataToGFF(gff);
+    }
+    MutableGFFList<unsigned int> campMembers = gff.GetIntList(GFF_FIELD_PARTY_CAMP_MEMBER_LIST);
+    if (campMembers.IsValid())
+    {
+        unsigned int nCount = m_aCampMembers.size();
+        campMembers.SetListSize(nCount);
+        for (unsigned int i = 0; i < nCount; i++)
+        {
+            campMembers.SetElement(i, m_aCampMembers[i]);
+        }
+    }
+    unsigned char nValue;
+    if (gff.HasField(GFF_FIELD_PARTY_AUTO_LEVEL_DEFAULT))
+    {
+        nValue = m_attrAutoLevelDefault.GetValue();
+        gff.WriteByte(GFF_FIELD_PARTY_AUTO_LEVEL_DEFAULT, nValue);
+    }
+    if (gff.HasField(GFF_FIELD_PARTY_QUICKBAR_LOCKED))
+    {
+        nValue = m_attrQuickbarLocked.GetValue();
+        gff.WriteByte(GFF_FIELD_PARTY_QUICKBAR_LOCKED, nValue);
+    }
+    if (gff.HasField(GFF_FIELD_PARTY_HOLD_POSITIONS))
+    {
+        nValue = m_attrHoldPositions.GetValue();
+        gff.WriteByte(GFF_FIELD_PARTY_HOLD_POSITIONS, nValue);
+    }
+    if (gff.HasField(GFF_FIELD_PARTY_FIRST_UPDATE))
+    {
+        nValue = m_bFirstUpdate;
+        gff.WriteByte(GFF_FIELD_PARTY_FIRST_UPDATE, nValue);
+    }
+    if (gff.HasField(GFF_FIELD_PARTY_QUICKBAR_EXPAND_VALUE))
+    {
+        float fValue = m_attrQuickbarExpandValue.GetValue();
+        gff.WriteFloat(GFF_FIELD_PARTY_QUICKBAR_EXPAND_VALUE, fValue);
+    }
+    unsigned int nStatus = m_attrPartyPickerGUIStatus.GetValue();
+    gff.WriteUInt(GFF_FIELD_PARTY_PICKER_GUI_STATUS, nStatus);
+    nValue = m_pInventory->m_attrBackpack.GetValue()->GetOwnerId();
+    gff.WriteByte(GFF_FIELD_PARTY_BACKPACK_OWNER, nValue);
+    if (gff.HasField(GFF_FIELD_PARTY_APPROVAL_LIST))
+    {
+        MutableGFFList<MutableGFFStructInstance> approvals = gff.GetList(GFF_FIELD_PARTY_APPROVAL_LIST);
+        ECBase::ECDynArray<PartyMemberApproval*> aApprovals(m_attrApproval.Get());
+        unsigned int nCount = aApprovals.size();
+        approvals.SetListSize(nCount);
+        MutableGFFStructInstance approval;
+        for (unsigned int i = 0; i < nCount; i++)
+        {
+            approval = approvals.GetElement(i);
+            unsigned int nId = aApprovals[i]->m_attrObjectID.GetValue();
+            approval.WriteUInt(GFF_FIELD_PARTY_APPROVAL_OBJECT_ID, nId);
+            int nApproval = aApprovals[i]->m_attrApproval.GetValue();
+            approval.WriteInt(GFF_FIELD_PARTY_APPROVAL, nApproval);
+            if (approval.HasField(GFF_FIELD_PARTY_APPROVAL_DESC))
+            {
+                approval.WriteTlkString(GFF_FIELD_PARTY_APPROVAL_DESC, aApprovals[i]->m_attrDesc.Get());
+            }
+        }
+    }
+    if (gff.HasField(GFF_FIELD_PARTY_STORED_ITEM_LIST))
+    {
+        MutableGFFList<MutableGFFStructInstance> storedItems = gff.GetList(GFF_FIELD_PARTY_STORED_ITEM_LIST);
+        storedItems.SetListSize(m_mapStoredItems.size());
+        unsigned int nItem = 0;
+        for (std::map<unsigned int, StoredItemInfo>::iterator it = m_mapStoredItems.begin(); it != m_mapStoredItems.end(); ++it)
+        {
+            MutableGFFStructInstance storedItem = storedItems.GetElement(nItem);
+            storedItem.WriteUInt(GFF_FIELD_PARTY_STORED_ITEM_ID, it->first);
+            storedItem.WriteUInt(GFF_FIELD_PARTY_STORED_ITEM_OWNER, it->second.m_nOwnerId);
+            storedItem.WriteUInt(GFF_FIELD_PARTY_STORED_ITEM_SLOT, (const unsigned int&)it->second.m_nSlot);
+            storedItem.WriteUInt(GFF_FIELD_PARTY_STORED_ITEM_SLOT_SET, (const unsigned int&)it->second.m_nSlotSet);
+            nItem++;
+        }
+    }
+    if (gff.HasField(GFF_FIELD_PARTY_NEW_ITEM_LIST))
+    {
+        ECBase::ECDynArray<unsigned int> aNewItems;
+        unsigned int nCount = m_pInventory->m_attrBackpack.GetValue()->GetItemCount();
+        for (unsigned int j = 0; j < nCount; j++)
+        {
+            CCItem* pItem = m_pInventory->m_attrBackpack.GetValue()->GetItemAt(j);
+            if (pItem != 0 && pItem->m_attrNewlyAcquired.GetValue())
+            {
+                aNewItems.Add(pItem->GetId());
+            }
+        }
+        unsigned int nPlotCount = m_pInventory->m_attrPlotItems.GetValue()->GetItemCount();
+        for (unsigned int j = 0; j < nPlotCount; j++)
+        {
+            CCItem* pItem = m_pInventory->m_attrPlotItems.GetValue()->GetItemAt(j);
+            if (pItem != 0 && pItem->m_attrNewlyAcquired.GetValue())
+            {
+                aNewItems.Add(pItem->GetId());
+            }
+        }
+        MutableGFFList<MutableGFFStructInstance> newItems = gff.GetList(GFF_FIELD_PARTY_NEW_ITEM_LIST);
+        unsigned int nNewCount = aNewItems.size();
+        newItems.SetListSize(nNewCount);
+        for (unsigned int k = 0; k < nNewCount; k++)
+        {
+            MutableGFFStructInstance newItem = newItems.GetElement(k);
+            newItem.WriteUInt(GFF_FIELD_PARTY_NEW_ITEM_ID, aNewItems[k]);
+        }
+    }
+}
+
 // PC 0x006353D0
 ECBase::ECDynArray<unsigned int> CCParty::GetIdDifference(const ECBase::ECDynArray<unsigned int>& a_aExclude, const ECBase::ECDynArray<unsigned int>& a_aIds)
 {
@@ -1686,7 +1853,7 @@ unsigned int CCParty::DeclareGFFStruct(MutableGFF& a_GFF)
     party.AddField(GFF_FIELD_PARTY_FIRST_UPDATE, GFF_TYPE_UINT8);
     party.AddField(GFF_FIELD_PARTY_QUICKBAR_EXPAND_VALUE, GFF_TYPE_FLOAT32);
     party.AddField(GFF_FIELD_PARTY_PICKER_GUI_STATUS, GFF_TYPE_UINT32);
-    party.AddField(GFF_FIELD_PARTY_INVENTORY_STATE, GFF_TYPE_UINT8);
+    party.AddField(GFF_FIELD_PARTY_BACKPACK_OWNER, GFF_TYPE_UINT8);
 
     GFFStructDefinitionEntry approval;
     approval.m_nStructType = GFF_STRUCT_PARTY_APPROVAL;
@@ -1709,6 +1876,176 @@ unsigned int CCParty::DeclareGFFStruct(MutableGFF& a_GFF)
     party.AddField(GFF_FIELD_PARTY_NEW_ITEM_LIST, GFF_FIELD_TYPE_LIST | GFF_FIELD_TYPE_STRUCT | a_GFF.ChangeStruct(newItem));
 
     return a_GFF.ChangeStruct(party);
+}
+
+// PC 0x00637D50
+void CCParty::LoadFromSaveGame()
+{
+    MutableGFFStructInstance gff = g_pAppManager->m_pSaveGame->GetPartyStruct();
+    if (gff.IsValid())
+    {
+        unsigned int i = 0;
+        MutableGFFStructInstance member;
+        MutableGFFList<MutableGFFStructInstance> members = gff.GetList(GFF_FIELD_PARTY_MEMBER_LIST);
+        if (members.IsValid())
+        {
+            unsigned int nCount = members.GetListSize();
+            for (; i < nCount; i++)
+            {
+                member = members.GetElement(i);
+                if (member.IsValid())
+                {
+                    int nDefault = INVALID_OBJECT_ID;
+                    unsigned int nId = member.ReadInt(GFF_FIELD_OBJECT_ID, nDefault);
+                    if (g_pAppManager->GetCreatureById(nId) == 0)
+                    {
+                        CCCreature* pCreature = new CCCreature(nId, 0, true);
+                        if (pCreature != 0)
+                        {
+                            if (!pCreature->LoadFromGFF(0, 0, &member, true))
+                            {
+                                delete pCreature;
+                            }
+                            else
+                            {
+                                pCreature->ApplyAppearance();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        int nLeader = m_attrLeader.GetValue();
+        SetLeader(gff.ReadInt(GFF_FIELD_PARTY_LEADER, nLeader));
+        int nPlayer = INVALID_OBJECT_ID;
+        m_nPendingLeader = gff.ReadInt(GFF_FIELD_PARTY_PLAYER, nPlayer);
+        MutableGFFStructInstance gameData = gff.GetStruct(GFF_FIELD_PARTY_GAME_DATA);
+        if (gameData.IsValid())
+        {
+            CreateGameData();
+            if (m_pGameData != 0)
+            {
+                m_pGameData->LoadFromGFF(gameData);
+            }
+        }
+        if (m_pInventory != 0)
+        {
+            unsigned int nFlags = g_nInventoryFlags;
+            g_nInventoryFlags |= INVENTORY_FLAG_NO_PLAYER_NOTIFY;
+            m_pInventory->LoadDataFromGFF(gff);
+            g_nInventoryFlags = nFlags;
+        }
+        MutableGFFList<unsigned int> campMembers = gff.GetIntList(GFF_FIELD_PARTY_CAMP_MEMBER_LIST);
+        if (campMembers.IsValid())
+        {
+            unsigned int nCount = campMembers.GetListSize();
+            m_aCampMembers.SetSize(nCount);
+            for (unsigned int j = 0; j < nCount; j++)
+            {
+                m_aCampMembers[j] = campMembers.GetElement(j);
+            }
+        }
+        if (gff.HasField(GFF_FIELD_PARTY_AUTO_LEVEL_DEFAULT))
+        {
+            unsigned char nDefault = 0;
+            m_attrAutoLevelDefault.Set(gff.ReadByte(GFF_FIELD_PARTY_AUTO_LEVEL_DEFAULT, nDefault) == 1);
+        }
+        if (gff.HasField(GFF_FIELD_PARTY_QUICKBAR_LOCKED))
+        {
+            unsigned char nDefault = 0;
+            m_attrQuickbarLocked.Set(gff.ReadByte(GFF_FIELD_PARTY_QUICKBAR_LOCKED, nDefault) == 1);
+        }
+        if (gff.HasField(GFF_FIELD_PARTY_HOLD_POSITIONS))
+        {
+            unsigned char nDefault = 0;
+            m_attrHoldPositions.Set(gff.ReadByte(GFF_FIELD_PARTY_HOLD_POSITIONS, nDefault) == 1);
+        }
+        if (gff.HasField(GFF_FIELD_PARTY_FIRST_UPDATE) && !gff.IsFieldUnset(GFF_FIELD_PARTY_FIRST_UPDATE))
+        {
+            unsigned char nDefault = 0;
+            m_bFirstUpdate = gff.ReadByte(GFF_FIELD_PARTY_FIRST_UPDATE, nDefault) == 1;
+        }
+        if (gff.HasField(GFF_FIELD_PARTY_QUICKBAR_EXPAND_VALUE) && !gff.IsFieldUnset(GFF_FIELD_PARTY_QUICKBAR_EXPAND_VALUE))
+        {
+            float fDefault = 0.0f;
+            m_attrQuickbarExpandValue.Set(gff.ReadFloat(GFF_FIELD_PARTY_QUICKBAR_EXPAND_VALUE, fDefault));
+        }
+        int nStatus = PARTY_PICKER_GUI_STATUS_DEFAULT;
+        m_attrPartyPickerGUIStatus.Set(gff.ReadInt(GFF_FIELD_PARTY_PICKER_GUI_STATUS, nStatus));
+        if (!gff.IsFieldUnset(GFF_FIELD_PARTY_BACKPACK_OWNER))
+        {
+            unsigned char nDefault = 0;
+            unsigned char nOwner = gff.ReadByte(GFF_FIELD_PARTY_BACKPACK_OWNER, nDefault);
+            m_pInventory->m_attrBackpack.Get()->m_attrOwner.Set(nOwner);
+        }
+        if (gff.HasField(GFF_FIELD_PARTY_APPROVAL_LIST))
+        {
+            MutableGFFList<MutableGFFStructInstance> approvals = gff.GetList(GFF_FIELD_PARTY_APPROVAL_LIST);
+            if (approvals.IsValid())
+            {
+                MutableGFFStructInstance approval;
+                unsigned int nCount = approvals.GetListSize();
+                for (unsigned int k = 0; k < nCount; k++)
+                {
+                    approval = approvals.GetElement(k);
+                    TlkString desc;
+                    int nDefaultId = 0;
+                    int nDefaultApproval = 0;
+                    unsigned int nId = approval.ReadInt(GFF_FIELD_PARTY_APPROVAL_OBJECT_ID, nDefaultId);
+                    int nApproval = approval.ReadInt(GFF_FIELD_PARTY_APPROVAL, nDefaultApproval);
+                    if (approval.HasField(GFF_FIELD_PARTY_APPROVAL_DESC) && !approval.IsFieldUnset(GFF_FIELD_PARTY_APPROVAL_DESC))
+                    {
+                        unsigned int nDefaultStrRef = 0;
+                        desc = approval.ReadTlkString(GFF_FIELD_PARTY_APPROVAL_DESC, nDefaultStrRef);
+                    }
+                    SetApprovalTracked(nId, true);
+                    ChangeApproval(nId, nApproval);
+                    SetApprovalDescription(nId, desc);
+                }
+            }
+        }
+        if (gff.HasField(GFF_FIELD_PARTY_STORED_ITEM_LIST))
+        {
+            MutableGFFList<MutableGFFStructInstance> storedItems = gff.GetList(GFF_FIELD_PARTY_STORED_ITEM_LIST);
+            unsigned int nCount = storedItems.GetListSize();
+            for (unsigned int k = 0; k < nCount; k++)
+            {
+                MutableGFFStructInstance storedItem = storedItems.GetElement(k);
+                int nDefaultId = 0;
+                int nDefaultOwner = 0;
+                int nDefaultSlot = 0;
+                int nDefaultSlotSet = 0;
+                unsigned int nItemId = storedItem.ReadInt(GFF_FIELD_PARTY_STORED_ITEM_ID, nDefaultId);
+                unsigned int nOwnerId = storedItem.ReadInt(GFF_FIELD_PARTY_STORED_ITEM_OWNER, nDefaultOwner);
+                int nSlot = storedItem.ReadInt(GFF_FIELD_PARTY_STORED_ITEM_SLOT, nDefaultSlot);
+                int nSlotSet = storedItem.ReadInt(GFF_FIELD_PARTY_STORED_ITEM_SLOT_SET, nDefaultSlotSet);
+                StoredItemInfo& info = m_mapStoredItems[nItemId];
+                info.m_nOwnerId = nOwnerId;
+                info.m_nSlot = nSlot;
+                info.m_nSlotSet = nSlotSet;
+            }
+        }
+        if (gff.HasField(GFF_FIELD_PARTY_NEW_ITEM_LIST))
+        {
+            MutableGFFList<MutableGFFStructInstance> newItems = gff.GetList(GFF_FIELD_PARTY_NEW_ITEM_LIST);
+            unsigned int nCount = newItems.GetListSize();
+            for (unsigned int k = 0; k < nCount; k++)
+            {
+                MutableGFFStructInstance newItem = newItems.GetElement(k);
+                int nDefaultId = 0;
+                unsigned int nItemId = newItem.ReadInt(GFF_FIELD_PARTY_NEW_ITEM_ID, nDefaultId);
+                if (g_pAppManager != 0)
+                {
+                    CCItem* pItem = g_pAppManager->GetItemById(nItemId);
+                    if (pItem != 0)
+                    {
+                        pItem->m_attrNewlyAcquired.Set(true);
+                    }
+                }
+            }
+        }
+    }
+    OnChanged();
 }
 
 // PC 0x00638560

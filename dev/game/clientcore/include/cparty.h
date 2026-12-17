@@ -275,6 +275,7 @@ const int MINIMAP_UPDATE_TRACKED = 42;
 const int MOVE_EXCLUDED_EFFECT_FLAGS = 129;
 const int MOVE_FOLLOWER_DELAY = 300;
 const int PARTY_PICKER_STATE_HERO = 7;
+const int PARTY_PICKER_GUI_STATUS_DEFAULT = 2;
 const int PARTY_PICKER_COLUMN_TAG = 2;
 
 extern const ECBase::ECString g_sEmptyString;
@@ -301,7 +302,7 @@ enum
     GFF_FIELD_PARTY_HOLD_POSITIONS = 16293,
     GFF_FIELD_PARTY_FIRST_UPDATE = 16294,
     GFF_FIELD_PARTY_APPROVAL_DESC = 16297,
-    GFF_FIELD_PARTY_INVENTORY_STATE = 16299,
+    GFF_FIELD_PARTY_BACKPACK_OWNER = 16299,
     GFF_FIELD_PARTY_QUICKBAR_EXPAND_VALUE = 16310,
     GFF_FIELD_PARTY_CAMP_MEMBER_LIST = 16503
 };
@@ -316,6 +317,7 @@ class PartyGameData
 public:
     PartyGameData();
     void LoadFromGFF(MutableGFFStructInstance& a_GFF);
+    void SaveToGFF(MutableGFFStructInstance& a_GFF);
     static unsigned int DeclareGFFStruct(MutableGFF& a_GFF);
 };
 
@@ -447,6 +449,8 @@ public:
     void MoveSelectedToLocation(const Vector3& a_vTarget, bool a_bRun);
     void PopulatePartyPicker();
     static unsigned int DeclareGFFStruct(MutableGFF& a_GFF);
+    void LoadFromSaveGame();
+    void SaveToSaveGame();
     void FlipFormation();
     const TrackedCreatureInfo& GetTrackedInfo(unsigned int a_nId) const
     {

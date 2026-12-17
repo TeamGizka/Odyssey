@@ -7,6 +7,8 @@
 #include "../Shared/BaseClasses/ECMap.h"
 #include "GFFReader.h"
 
+class TlkString;
+
 enum
 {
     GFF_TYPE_RESOURCE = 14
@@ -16,6 +18,7 @@ enum
 {
     GFF_FIELD_TAG_LIST = 3,
     GFF_FIELD_POSITION = 4,
+    GFF_FIELD_OBJECT_ID = 23,
     GFF_FIELD_ORIENTATION = 5,
     GFF_FIELD_ACTIVE = 16201,
     GFF_FIELD_IMMORTAL = 16220,
@@ -228,6 +231,7 @@ public:
     unsigned int GetListSize() const;
     void SetListSize(unsigned int nSize);
     T GetElement(unsigned int a_nIndex) const;
+    void SetElement(unsigned int a_nIndex, const T& a_Value);
     bool RemoveElement(unsigned int a_nIndex);
     T AddListElement();
 
@@ -259,18 +263,23 @@ public:
     MutableGFFList<MutableGFFStructInstance> GetList(unsigned int a_nLabel) const;
     MutableGFFGenericReference GetGenericReference(unsigned int a_nLabel) const;
     MutableGFFList<MutableGFFGenericReference> GetGenericReferenceList(unsigned int a_nLabel) const;
+    MutableGFFList<unsigned int> GetIntList(unsigned int a_nLabel) const;
     bool IsFieldUnset(unsigned int a_nLabel) const;
 
     void WriteVector3(unsigned int nLabel, const Vector3& vValue);
     void WriteQuaternion(unsigned int nLabel, const Quaternion& qValue);
     void WriteByte(unsigned int nLabel, const unsigned char& nValue);
     void WriteInt(unsigned int nLabel, const int& nValue);
+    void WriteUInt(unsigned int nLabel, const unsigned int& nValue);
+    void WriteFloat(unsigned int nLabel, const float& fValue);
+    void WriteTlkString(unsigned int nLabel, const TlkString& sValue);
     void WriteString(unsigned int nLabel, const ECBase::ECString& sValue);
     void WriteResource(unsigned int nLabel, const void* pResource);
     bool IsValid() const { return m_pAllocation != 0; }
     unsigned char ReadByte(unsigned int nLabel, const unsigned char& nDefault);
     int ReadInt(unsigned int nLabel, const int& nDefault);
     float ReadFloat(unsigned int nLabel, const float& fDefault);
+    TlkString ReadTlkString(unsigned int nLabel, const unsigned int& nDefaultStrRef);
     ECBase::ECString ReadString(unsigned int nLabel, int& bFound);
     ECBase::ECString ReadString(unsigned int nLabel, const ECBase::ECString& sDefault);
     ECBase::ECString ReadResource(unsigned int nLabel, void* pResource);

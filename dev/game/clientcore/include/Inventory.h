@@ -161,6 +161,7 @@ public:
 class ListItemLocation : public ItemLocation
 {
 public:
+    unsigned int GetItemCount() const;
     ECBase::ECDynArray<CCItem*> m_aItems;
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrSize;
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrMaxSize;
@@ -210,6 +211,7 @@ public:
     void SetOwnerId(unsigned int a_nOwnerId);
 
     SmartData::Attribute<Backpack*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrBackpack;
+    SmartData::Attribute<Backpack*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrPlotItems;
 };
 
 #endif // INVENTORY_H
