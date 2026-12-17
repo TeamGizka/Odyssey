@@ -317,6 +317,8 @@ public:
 
     enum { NUM_RENDERABLE_BUCKETS = 5 };
     enum { NUM_OBJECT_LISTS = 2 };
+    enum { SCENE_SPEED_OBJECTS = 1, SCENE_SPEED_ENVIRONMENT = 2 };
+    static float binsize;
 
     static int geomFadeEnabled;
 
@@ -421,8 +423,8 @@ public:
     TightList<Gob*> m_lstShadowedGobs;
     TightList<Gob*> m_lstNonShadowedGobs;
     int m_nReserved8C;
-    Quaternion m_qOrientation;
     Vector m_vPosition;
+    Quaternion m_qOrientation;
     LoadedCallback m_pLoadedCallback;
     char m_sName[64];
     char m_nLoadState;

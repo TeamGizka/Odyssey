@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <math.h>
 
 #include "aurscene.h"
 #include "aurmodel.h"
@@ -27,11 +28,13 @@ void AurTextureRelease(CAurTexture* pTexture);
 CAurTexture* AurTextureGet(char* sName);
 extern List<PartEmitter*> emitterbucket;
 extern List<Gob*> gobs;
+int GobEmitterCompare(const void* pFirst, const void* pSecond);
 extern int g_nRenderedTriangles;
 extern int g_nRenderedParts;
 extern int g_nRenderedVertices;
 
 int Scene::geomFadeEnabled = 1;
+float Scene::binsize;
 static bool g_bRimLightFadeEnabled = true;
 static int g_bLogBuckets = 0;
 
@@ -671,6 +674,37 @@ CAurRoom* Scene::FindRoom(char* sName)
     return 0;
 }
 //
+// PC 0x005EAFF0
+int Scene::SaveVisibility(char* sPath, char* sName)
+{
+    char sFileName[256];
+
+    if (sPath == 0 || *sPath == 0)
+    {
+        sPath = ".";
+    }
+
+    sprintf(sFileName, "%s/%s.VIS", sPath, sName);
+    FILE* pFile = fopen(sFileName, "w");
+    if (pFile == 0)
+    {
+        return pFile != 0;
+    }
+
+    for (int i = 0; i < m_lstRooms.m_nCount; i++)
+    {
+        fprintf(pFile, "%s %d\n", m_lstRooms[i]->m_sName,
+                m_lstRooms[i]->m_lstVisibleRooms.m_nCount);
+        for (int j = 0; j < m_lstRooms[i]->m_lstVisibleRooms.m_nCount; j++)
+        {
+            fprintf(pFile, "  %s\n",
+                    m_lstRooms[i]->m_lstVisibleRooms[j]->m_sName);
+        }
+    }
+
+    fclose(pFile);
+    return 1;
+}
 // PC 0x005EB100
 CAurRoom* Scene::GetRoom(int nRoom)
 {
@@ -829,6 +863,42 @@ void Scene::SetSceneSpeed(float fSpeed, int nChannel, bool bImmediate)
     }
 }
 //
+// PC 0x005EB470
+void Scene::MultiplySceneSpeed(float fMultiplier, int nChannels, bool bAllGobs)
+{
+    if (nChannels & SCENE_SPEED_ENVIRONMENT)
+    {
+        SetEnvironmentSpeed(GetEnvironmentSpeed() * fMultiplier);
+    }
+
+    if (nChannels & SCENE_SPEED_OBJECTS)
+    {
+        m_fSceneSpeed *= fMultiplier;
+
+        if (bAllGobs)
+        {
+            for (int i = 0; i < gobs.m_nCount; i++)
+            {
+                Gob* pGob = gobs[i];
+                if (pGob->m_pScene == this || pGob->m_pScene == 0)
+                {
+                    pGob->SetBaseAnimationSpeed(pGob->GetBaseAnimationSpeed() * fMultiplier, false);
+                }
+            }
+        }
+        else
+        {
+            for (int nList = 0; nList < NUM_OBJECT_LISTS; nList++)
+            {
+                for (int i = 0; i < m_alstObjects[nList].m_nCount; i++)
+                {
+                    Gob* pGob = m_alstObjects[nList][i];
+                    pGob->SetBaseAnimationSpeed(pGob->GetBaseAnimationSpeed() * fMultiplier, false);
+                }
+            }
+        }
+    }
+}
 // PC 0x005EB580
 int CAurRoom::PlayAnimation(char* sAnimation, float fSpeed, int nFlags, float fBlend, float fStart)
 {
@@ -848,6 +918,48 @@ int CAurRoom::PlayAnimation(char* sAnimation, float fSpeed, int nFlags, float fB
     return bPlayed;
 }
 //
+// PC 0x005EB7F0
+void Scene::ChildAdd(Gob* pGob, int nList, int nFlags)
+{
+    if (pGob->m_pModel != 0)
+    {
+        m_pSceneManager->AddGob(pGob);
+    }
+
+    m_alstObjects[nList].Add(pGob);
+
+    if (pGob->AsCamera() != 0)
+    {
+        m_lstCameras.Add(pGob);
+    }
+    else if (nFlags & 1)
+    {
+        pGob->SetBaseAnimationSpeed(m_fSceneSpeed, true);
+    }
+}
+// PC 0x005EB8B0
+void Scene::ChildRemove(Gob* pGob)
+{
+    if (pGob->m_pModel != 0)
+    {
+        m_pSceneManager->RemoveGob(pGob);
+    }
+
+    for (int nList = 0; nList < NUM_OBJECT_LISTS; nList++)
+    {
+        int nIndex = m_alstObjects[nList].IndexOf(pGob);
+        if (nIndex != -1)
+        {
+            m_alstObjects[nList].DelIndex(nIndex);
+            break;
+        }
+    }
+
+    if (pGob->AsCamera() != 0)
+    {
+        m_lstCameras.Remove(pGob);
+    }
+}
 // PC 0x005EB980
 void Scene::DoVisibilityTests(List<ISortedRenderable*>* pRenderables, List<int>& lstVisible)
 {
@@ -898,6 +1010,37 @@ const Vector& GobEmitterContainer::GetPosition() const
         ((GobEmitterContainer*)this)->m_bPositionValid = true;
     }
     return m_vPosition;
+}
+// PC 0x005EBF80
+void GobEmitterContainer::SortInternal()
+{
+    qsort(m_lstEmitters.m_pList, m_lstEmitters.m_nCount, sizeof(PartEmitter*), GobEmitterCompare);
+}
+// PC 0x005ED8C0
+void Scene::ClearWalkability()
+{
+    for (int i = 0; i < m_lstRooms.m_nCount; i++)
+    {
+        m_lstRooms[i]->m_lstWalkableRooms.allocate(0);
+    }
+}
+// PC 0x005ED950
+void Scene::ClearVisibility()
+{
+    for (int i = 0; i < m_lstRooms.m_nCount; i++)
+    {
+        m_lstRooms[i]->m_lstVisibleRooms.allocate(0);
+    }
+}
+// PC 0x005EDE00
+CAurRoom* Scene::SpawnRoom(char* sName, const Vector& vPosition,
+                           const Quaternion& qOrientation)
+{
+    CAurRoom* pRoom = new CAurRoom(sName);
+    pRoom->m_vPosition = vPosition;
+    pRoom->m_qOrientation = qOrientation;
+    m_lstRooms.Add(pRoom);
+    return pRoom;
 }
 // PC 0x005EF110
 void Scene::SetFog(int bFog)
@@ -1210,6 +1353,55 @@ int Scene::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo
     return pHitInfo->m_nOutputFlags;
 }
 //
+// PC 0x005F0E00
+int Scene::LoadVisibility(char* sName)
+{
+    bool bAdjacent = false;
+    int nVisibleRooms;
+    char sRoomName[64];
+    char sVisibleRoomName[64];
+
+    ClearVisibility();
+    ClearWalkability();
+
+    void* pVisibility = AurResGet(sName, ".vis", 0, true);
+    if (pVisibility == 0)
+    {
+        return 0;
+    }
+
+    for (char* sLine = AurResGetNextLine(); sLine != 0; sLine = AurResGetNextLine())
+    {
+        sRoomName[0] = 0;
+        nVisibleRooms = 0;
+        sscanf(sLine, "%s%d", sRoomName, &nVisibleRooms);
+        if (_stricmp(sRoomName, "[adjacent]") == 0)
+        {
+            bAdjacent = true;
+        }
+
+        CAurRoom* pRoom = FindRoom(sRoomName);
+        if (pRoom != 0 && nVisibleRooms != 0)
+        {
+            for (int i = 0; i < nVisibleRooms; i++)
+            {
+                sVisibleRoomName[0] = 0;
+                sLine = AurResGetNextLine();
+                sscanf(sLine, "%s", sVisibleRoomName);
+                CAurRoom* pVisibleRoom = FindRoom(sVisibleRoomName);
+                if (pVisibleRoom != 0)
+                {
+                    TightList<CAurRoom*>& lstRooms = bAdjacent ? pRoom->m_lstWalkableRooms
+                                                               : pRoom->m_lstVisibleRooms;
+                    lstRooms.AddUnique(pVisibleRoom);
+                }
+            }
+        }
+    }
+
+    AurResFree(pVisibility, 0);
+    return 1;
+}
 // PC 0x005F1110
 CHitInfo::CHitInfo(int nType, int nFlags)
 {
@@ -1218,3 +1410,21 @@ CHitInfo::CHitInfo(int nType, int nFlags)
 
 List<Scene*> Scenes;
 CHitInfo DefaultHitInfo(0, 0);
+// PC 0x005F1E10
+void InitGrassBins(Vector vMin, Vector vMax,
+                   List<List<List<CAurTriangleBin*> > >& lstBins)
+{
+    lstBins.m_nCount = 0;
+    int nBinsX;
+    int nBinsY;
+    roundToInt(nBinsX, (float)ceil((vMax.m_fX - vMin.m_fX) / Scene::binsize));
+    roundToInt(nBinsY, (float)ceil((vMax.m_fY - vMin.m_fY) / Scene::binsize));
+    if (nBinsX >= 0 && nBinsY >= 0)
+    {
+        lstBins.SetSize(nBinsX);
+        for (int x = 0; x < nBinsX; x++)
+        {
+            lstBins[x].SetSize(nBinsY);
+        }
+    }
+}
