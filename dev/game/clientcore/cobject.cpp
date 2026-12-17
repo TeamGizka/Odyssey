@@ -1057,7 +1057,8 @@ void CCObject::ResetAnimationBlends()
 // PC 0x00696B50
 void CCObject::QueueOverlayAnimation(int nAnimation, bool bForce, float fSpeed)
 {
-    if ((m_pAnimBase->GetAnimationBlendType(nAnimation) == 1 || m_pAnimBase->GetAnimationBlendType(nAnimation) == 2) &&
+    AnimBase* pAnimBase = m_pAnimBase;
+    if ((pAnimBase->GetAnimationBlendType(nAnimation) == 1 || pAnimBase->GetAnimationBlendType(nAnimation) == 2) &&
         (bForce || m_pAnimBase->GetAnimationTime(nAnimation, 0) == 0.0f))
     {
         m_pAnimBase->PlayAnimation(nAnimation, 1.0f, 0.0f, 1.0f, fSpeed, 0, false);
