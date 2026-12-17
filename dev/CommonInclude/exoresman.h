@@ -125,7 +125,7 @@ public:
     CResRef operator=(const CExoString& sString);
     CResRef operator+=(const CExoString& sString);
     int operator!=(const CResRef& other) const;
-    int operator!=(const CExoString& sString) const;
+    int operator==(const CExoString& sString) const;
 
     unsigned char m_resRef[16];
 
@@ -1180,17 +1180,20 @@ public:
     int LocateBifFile(const CExoString& sFileName);
     int AddDirectoryContents(int bFlag);
     int AddEncapsulatedContents(int bFlag);
-    int AddResourceImageContents(int bFlag);
+    int AddResourceImageContents(int bFlag, int bAutoRemove, int bReserved);
+    int FinishResourceImageContents(int bFlag);
+    int IsBackgroundLoadComplete();
     int AddKeyTableContents(int bFlag);
     int BuildNewTable(unsigned int nTableType, const CExoString& sName,
-                      unsigned int nId, int bFlag);
-    void RebuildTable();
+                      unsigned int nId, int bFlag, int bBackgroundLoad,
+                      int bAutoRemove, int bReserved);
+    void RebuildTable(int bBackgroundLoad, int bAutoRemove);
 
     unsigned int m_nUnknown00;
+    int m_bBackgroundLoad;
+    int m_nReferenceCount;
+    int m_bAutoRemove;
     int m_bDestroying;
-
-
-
     unsigned int m_nPriority;
     unsigned int m_nTableSize;
     CKeyTableEntry* m_pKeyTable;
@@ -1198,6 +1201,7 @@ public:
     unsigned int m_nUnknown18;
     unsigned int m_nTableType;
     CExoString m_sResourceName;
+    CExoString m_sDirectory;
     unsigned int m_nId;
     unsigned int m_nPackedFileCount;
     CExoPackedFile** m_pPackedFiles;
@@ -1236,39 +1240,22 @@ public:
     virtual ~CExoEncapsulatedFile();
 
     virtual void AddRefCount();
-    virtual void AddAsyncRefCount();
     virtual int CloseFile();
-    virtual int CloseAsyncFile();
     virtual void DeleteRefCount();
-    virtual void DeleteAsyncRefCount();
-
-
-
-
     virtual unsigned int GetResourceSize(unsigned int nId);
     virtual int Initialize();
     virtual int OpenFile();
-    virtual int OpenAsyncFile();
-
     virtual unsigned int ReadResource(unsigned int nId, void* pBuffer,
-                                       unsigned int nSize,
-                                       unsigned int nOffset);
+                                      unsigned int nSize,
+                                      unsigned int nOffset);
     virtual void ReadResourceAsync(unsigned int nId, void* pBuffer,
                                    unsigned int nSize, unsigned int nOffset);
-
-    virtual int LoadHeader(unsigned char nType);
+    virtual int LoadHeader();
     virtual int UnloadHeader();
 
-
-
-    CExoLocString m_lsDescription;
+    CExoString m_sDescription;
     CExoEncapsulatedFileHeader* m_pHeader;
     CExoEncapsulatedFileResource* m_pResourceList;
-
-
-
-
-    unsigned char m_bFlag;
 };
 
 
@@ -1308,31 +1295,25 @@ public:
     virtual ~CExoResourceImageFile();
 
     virtual void AddRefCount();
-    virtual void AddAsyncRefCount();
     virtual int CloseFile();
-    virtual int CloseAsyncFile();
     virtual void DeleteRefCount();
-    virtual void DeleteAsyncRefCount();
-
     virtual unsigned int GetResourceSize(unsigned int nId);
     virtual int Initialize();
     virtual int OpenFile();
-    virtual int OpenAsyncFile();
-
     virtual unsigned int ReadResource(unsigned int nId, void* pBuffer,
-                                       unsigned int nSize,
-                                       unsigned int nOffset);
+                                      unsigned int nSize,
+                                      unsigned int nOffset);
     virtual void ReadResourceAsync(unsigned int nId, void* pBuffer,
                                    unsigned int nSize, unsigned int nOffset);
-
-    virtual int LoadHeader(unsigned char);
+    virtual int LoadHeader();
     virtual int UnloadHeader();
-
-
+    virtual int OpenFileBackgroundLoad(int bFlag);
+    virtual int CompleteBackgroundLoad();
+    virtual int IsBackgroundLoadComplete();
     virtual void* GetResource(unsigned int nId);
+
     CExoResourceImageFileEntry* GetKeyList();
     CExoResourceImageFileHeader* GetHeader();
-
 
     CExoResourceImageFileEntry GetKeyListEntry(unsigned int nIndex)
     {
@@ -1342,6 +1323,8 @@ public:
                                                   ->m_nEntryOffset))[nIndex];
     }
 
+    int m_nFakeReferences;
+    int m_bBackgroundLoading;
     unsigned char* m_pImageFile;
 };
 
@@ -1417,9 +1400,12 @@ public:
                                     unsigned int nId);
     void AddFixedKeyTableFile(const CExoString& sFileName);
     int AddKeyTable(const CExoString& sFileName, unsigned int nType,
-                    unsigned int nId);
+                    int bBackgroundLoad, unsigned int nPriority,
+                    int bAutoRemove, int bReserved);
     void AddResourceDirectory(const CExoString& sFileName);
-    void AddResourceImageFile(const CExoString& sFileName);
+    int AddResourceImageFile(const CExoString& sFileName, int bBackgroundLoad,
+                             int bAutoRemove, int bReserved);
+    int AddFakeResourceReference(const CExoString& sFileName);
     void AddResourceImageFilesAsync(const CExoString& sModuleName,
                                     int bIsModule, int bFromCurrentGame);
     void AsyncLoad();
@@ -1509,33 +1495,39 @@ public:
     int RemoveKeyTable(const CExoString& sFileName, unsigned int nType);
     int RemoveResourceDirectory(const CExoString& sFileName);
     int RemoveResourceImageFile(const CExoString& sFileName);
+    int RemoveFakeResourceReference(const CExoString& sFileName);
+    void RemoveRimsToBeRemoved();
+    CExoKeyTable* GetRimKeyTable(const CExoString& sFileName);
+    int GetResourceImageFileState(const CExoString& sFileName);
+    unsigned int GetResourceImageFileSize(const CExoString& sFileName);
+    int ResourceImageFileExists(CExoString& sFileName);
     void ResumeServicing();
 
-    int Request(CRes* pRes)
-    {
-        if (pRes == NULL)
-        {
-            return 0;
-        }
+    int Request(CRes* pRes);
 
-        if (pRes->m_nFlags & 0x4)
-        {
-            return 0;
-        }
 
-        if (pRes->m_nRequestCount > 0)
-        {
-            pRes->m_nRequestCount++;
-        }
-        else
-        {
-            pRes->m_nRequestCount = 0;
-            m_lstRequests.AddTail(pRes);
-            pRes->m_nRequestCount++;
-        }
 
-        return 1;
-    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     int ServiceCurrentAsyncRes();
     int ServiceFromDirectory(CRes* pRes, int bAsync);

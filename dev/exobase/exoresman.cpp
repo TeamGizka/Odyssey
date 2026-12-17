@@ -14,6 +14,8 @@ char CResRef::RETURN_BUFFERS[4][17];
 int g_nResRefUnused = 0;
 int CResRef::s_nCurBufferIndex = 0;
 
+FILE* g_pResourceLoadLog = NULL;
+
 // PC 0x00654D40
 CResRef::CResRef(unsigned char* pResRef, unsigned char nLength)
 {
@@ -105,21 +107,61 @@ int CResRef::operator!=(const CResRef& other) const
     return !(*this == other);
 }
 
-// PC 0x00654F80
-int CResRef::operator==(char* pString) const
+// PC 0x00654F00
+int CResRef::operator!=(char* pString) const
 {
     for (unsigned int i = 0; i < 16; ++i)
     {
-        int nChar = tolower((signed char)pString[i]);
-        if (nChar != tolower(m_resRef[i]))
+        int nChar = (pString[i] >= 'a' && pString[i] <= 'z') ? pString[i] - 32 : pString[i];
+        int nOther = (m_resRef[i] >= 'a' && m_resRef[i] <= 'z') ? m_resRef[i] - 32 : m_resRef[i];
+
+        if (nChar != nOther)
         {
-            return 0;
+            return 1;
         }
+
         if (!nChar)
         {
             break;
         }
     }
+
+    return 0;
+}
+
+// PC 0x00654F80
+int CResRef::operator==(const CExoString& sString) const
+{
+    const char* pString = sString.CStr();
+    unsigned int nLength = sString.GetLength() + 1;
+
+    if (nLength > 16)
+    {
+        nLength = 16;
+    }
+
+    return memcmp(pString, m_resRef, nLength) == 0;
+}
+
+// PC 0x00654FC0
+int CResRef::operator==(char* pString) const
+{
+    for (unsigned int i = 0; i < 16; ++i)
+    {
+        int nChar = (pString[i] >= 'a' && pString[i] <= 'z') ? pString[i] - 32 : pString[i];
+        int nOther = (m_resRef[i] >= 'a' && m_resRef[i] <= 'z') ? m_resRef[i] - 32 : m_resRef[i];
+
+        if (nChar != nOther)
+        {
+            return 0;
+        }
+
+        if (!nChar)
+        {
+            break;
+        }
+    }
+
     return 1;
 }
 
@@ -168,6 +210,728 @@ CResRef CResRef::operator=(const CExoString& sString)
         for (unsigned int i = 0; i < (nLength > 16 ? 16 : nLength); ++i)
         {
             m_resRef[i] = (unsigned char)tolower(m_resRef[i]);
+        }
+    }
+
+    return *this;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00655210
+CResRef CResRef::operator=(char* pString)
+{
+    for (unsigned int i = 0; i < 16; ++i)
+    {
+        m_resRef[i] = 0;
+    }
+
+    if (pString != NULL)
+    {
+        for (unsigned int i = 0; pString[i] != '\0'; ++i)
+        {
+            if (i >= 16)
+            {
+                CExoString sMessage;
+                sMessage.Format("String (%s) passed into CResRef is being truncated", pString);
+                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, sMessage.CStr());
+                break;
+            }
+
+            m_resRef[i] = pString[i];
+
+            if ((unsigned char)pString[i] >= 'a' && (unsigned char)pString[i] <= 'z')
+            {
+                m_resRef[i] = pString[i] - 32;
+            }
         }
     }
 
@@ -239,770 +1003,6 @@ unsigned int CRes::GetSize()
     return m_nSize;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1256,19 +1256,994 @@ int CRes::Request()
 int CExoResMan::AddEncapsulatedResourceFile(const CExoString& sFileName,
                                             unsigned int nId)
 {
-    return AddKeyTable(sFileName, TABLE_ENCAPSULATED, nId);
+    return AddKeyTable(sFileName, TABLE_ENCAPSULATED, FALSE, nId, FALSE, TRUE);
+}
+
+// PC 0x00655570
+int CExoResMan::AddFakeResourceReference(const CExoString& sFileName)
+{
+    CExoKeyTable* pTable = GetRimKeyTable(sFileName);
+
+    if (pTable == NULL)
+    {
+        return 0;
+    }
+
+    pTable->m_pPackedFiles[0]->AddRefCount();
+
+    if (++((CExoResourceImageFile*)pTable->m_pPackedFiles[0])->m_nFakeReferences == 1)
+    {
+        m_nFakeReferences++;
+    }
+
+    return 1;
 }
 
 // PC 0x00657A60
 void CExoResMan::AddFixedKeyTableFile(const CExoString& sFileName)
 {
-    AddKeyTable(sFileName, TABLE_KEY, 0);
+    AddKeyTable(sFileName, TABLE_KEY, FALSE, 0, FALSE, TRUE);
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00656D00
+int CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned int nType,
+                            int bBackgroundLoad, unsigned int nPriority,
+                            int bAutoRemove, int bReserved)
+{
+    CExoLinkedList* pList;
+    unsigned int nIdBase;
+    unsigned int nTableId = 0;
+    int bDirectory = FALSE;
+    unsigned int anUsedIds[2];
+    unsigned int nUsedCount;
+    CExoKeyTable* pTable = NULL;
+
+    switch (nType)
+    {
+    case TABLE_KEY:
+        pList = &m_lstKeyTables;
+        nIdBase = 0;
+        break;
+    case TABLE_DIRECTORY:
+        pList = &m_lstDirectories;
+        nIdBase = 0x80000000;
+        bDirectory = TRUE;
+        break;
+    case TABLE_ENCAPSULATED:
+        pList = &m_lstEncapsulated;
+        nIdBase = 0x40000000;
+        break;
+    case TABLE_RESOURCE_IMAGE:
+        pList = &m_lstResourceImages;
+        nIdBase = 0x20000000;
+        break;
+    default:
+        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        return 0;
+    }
+
+    nUsedCount = 0;
+    anUsedIds[0] = 0;
+    anUsedIds[1] = 0;
+
+    CExoLinkedListNode* pPos = pList->GetHeadPos();
+
+    if (pPos != NULL)
+    {
+        pTable = (CExoKeyTable*)pList->GetAtPos(pPos);
+    }
+
+    while (pPos != NULL)
+    {
+        if (pTable != NULL)
+        {
+            if (pTable->m_sResourceName == sFileName)
+            {
+                pTable->RebuildTable(bBackgroundLoad, bAutoRemove);
+
+                if (nIdBase == 0x20000000 && pTable->m_pPackedFiles == NULL)
+                {
+                    pList->Remove(pPos);
+                    delete pTable;
+                    g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "Tried to load Empty Rim or Other RIM error occured");
+                    return 0;
+                }
+
+                return 1;
+            }
+
+            unsigned int nUsedId = pTable->m_nId & 0x0FFFFFFF;
+            nUsedCount++;
+            anUsedIds[nUsedId >> 5] |= 1 << (nUsedId & 0x1F);
+        }
+
+        pTable = (CExoKeyTable*)pList->GetNext(pPos);
+    }
+
+    if (nUsedCount >= 63)
+    {
+        char szMessage[256];
+        sprintf(szMessage, "ASSERT CExoResMan::AddKeyTable MaxID:64 CurrID:%i", nUsedCount);
+        g_pExoBase->m_pExoDebug->Assert(__LINE__, __FILE__, szMessage);
+        return 0;
+    }
+
+    for (int i = 0; i < 64; i++)
+    {
+        if (!(anUsedIds[i >> 5] & (1 << (i & 0x1F))))
+        {
+            nTableId = i;
+            break;
+        }
+    }
+
+    nTableId |= nIdBase;
+
+    CExoKeyTable* pNewTable = new CExoKeyTable;
+    CExoLinkedListNode* pNode;
+
+    if (nType == TABLE_RESOURCE_IMAGE)
+    {
+        pNode = pList->AddTail(pNewTable);
+    }
+    else
+    {
+        pNode = pList->AddHead(pNewTable);
+    }
+
+    int bResult = pNewTable->BuildNewTable(nType, sFileName, nTableId, bDirectory,
+                                           bBackgroundLoad, bAutoRemove, bReserved);
+    pNewTable->m_nPriority = nPriority;
+
+    if (bResult == 0)
+    {
+        pList->Remove(pNode);
+        delete pNewTable;
+    }
+
+    return bResult;
 }
 
 // PC 0x00657A80
 void CExoResMan::AddResourceDirectory(const CExoString& sFileName)
 {
-    AddKeyTable(sFileName, TABLE_DIRECTORY, 0);
+    AddKeyTable(sFileName, TABLE_DIRECTORY, FALSE, 0, FALSE, TRUE);
+}
+
+// PC 0x00657A00
+int CExoResMan::AddResourceImageFile(const CExoString& sFileName,
+                                     int bBackgroundLoad, int bAutoRemove,
+                                     int bReserved)
+{
+    if (GetResourceImageFileState(sFileName) != 3)
+    {
+        return AddKeyTable(sFileName, TABLE_RESOURCE_IMAGE, bBackgroundLoad, 0,
+                           bAutoRemove, bReserved);
+    }
+
+    if (!bBackgroundLoad)
+    {
+        CExoKeyTable* pTable = GetRimKeyTable(sFileName);
+
+        if (pTable != NULL)
+        {
+            pTable->m_nReferenceCount++;
+        }
+    }
+
+    return 1;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00656FE0
+int CExoResMan::CancelRequest(CRes* pRes)
+{
+    if (pRes == NULL)
+    {
+        return 0;
+    }
+
+    if (!(pRes->m_nFlags & 0x14))
+    {
+        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResManInternal::CancelRequest(): The resource is neither in demand or request.");
+        return 0;
+    }
+
+    if (pRes->m_nRequestCount == 0)
+    {
+        pRes->m_nRequestCount = 0;
+        return 0;
+    }
+
+    pRes->m_nRequestCount--;
+
+    CExoKeyTable* pTable = GetTable(pRes);
+
+    if (pTable == NULL)
+    {
+        return 0;
+    }
+
+    switch (pRes->m_nResId >> 30)
+    {
+    case 0:
+        pTable->m_pPackedFiles[(pRes->m_nResId >> 20) & 0x3FF]->DeleteRefCount();
+        break;
+    case 3:
+        if (m_pCurrentAsyncFile != NULL && pRes->m_nRequestCount == 0)
+        {
+            delete m_pCurrentAsyncFile;
+        }
+        break;
+    }
+
+    CExoLinkedListNode* pPos = m_lstRequests.GetHeadPos();
+    CRes* pCurrent = (CRes*)m_lstRequests.GetHead();
+
+    while (pCurrent != NULL)
+    {
+        if (pCurrent == pRes)
+        {
+            if (--pRes->m_nRequestCount == 0)
+            {
+                pRes->m_nRequestCount = 0;
+                m_lstRequests.Remove(pPos);
+            }
+            break;
+        }
+
+        pCurrent = (CRes*)m_lstRequests.GetNext(pPos);
+    }
+
+    return pRes->m_nRequestCount;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x006570F0
+void* CExoResMan::Demand(CRes* pRes)
+{
+    if (pRes == NULL || pRes->m_nResId == 0xFFFFFFFF)
+    {
+        return NULL;
+    }
+
+    if (pRes->m_nFlags & 0x4)
+    {
+        if (pRes->m_pResource != NULL)
+        {
+            if ((pRes->m_nResId & 0xC0000000) == 0x40000000 && pRes->m_nDemandCount == 0)
+            {
+                GetTable(pRes)->m_pPackedFiles[0]->AddRefCount();
+            }
+
+            pRes->m_nDemandCount++;
+            return pRes->m_pResource;
+        }
+
+        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+    }
+
+    if (pRes->m_nFlags & 0x10)
+    {
+        EXOASSERTMSG(FALSE, "Asynch resource loads not supported.");
+
+        if (m_pCurrentAsyncFile == NULL)
+        {
+            return pRes->m_pResource;
+        }
+
+        if (pRes != m_pCurrentAsyncRes)
+        {
+            g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResMan::Demand(): Async res doesn't match res in servicing state.");
+        }
+
+        while (!m_pCurrentAsyncFile->ReadAsyncComplete(FALSE))
+        {
+            Sleep(5);
+        }
+
+        m_pCurrentAsyncRes->m_nFlags &= ~0x10;
+        m_pCurrentAsyncRes->m_nFlags |= 0x4;
+
+        CExoKeyTable* pTable = GetTable(m_pCurrentAsyncRes);
+
+        if (pTable == NULL)
+        {
+            return NULL;
+        }
+
+        switch (m_pCurrentAsyncRes->m_nResId >> 30)
+        {
+        case 0:
+            pTable->m_pPackedFiles[(m_pCurrentAsyncRes->m_nResId >> 20) & 0x3FF]->DeleteRefCount();
+            break;
+        case 1:
+        case 2:
+            pTable->m_pPackedFiles[0]->DeleteRefCount();
+            break;
+        case 3:
+            delete m_pCurrentAsyncFile;
+            break;
+        }
+
+        if (m_pCurrentAsyncRes->m_pResource != NULL)
+        {
+            m_pCurrentAsyncRes->m_nDemandCount = m_pCurrentAsyncRes->m_nRequestCount;
+            m_pCurrentAsyncRes->m_nRequestCount = 0;
+
+            int bServiced = m_pCurrentAsyncRes->OnResourceServiced();
+
+            m_lstRequests.RemoveHead();
+
+            if (m_lstRequests.GetHeadPos() == NULL)
+            {
+                m_pCurrentAsyncRes = NULL;
+                m_pCurrentAsyncFile = NULL;
+            }
+
+            m_pCurrentAsyncRes = (CRes*)m_lstRequests.GetHead();
+
+            if (bServiced)
+            {
+                return m_pCurrentAsyncRes->m_pResource;
+            }
+
+            return NULL;
+        }
+
+        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+    }
+
+    int bServiced;
+
+    switch (pRes->m_nResId >> 30)
+    {
+    case 0:
+        bServiced = ServiceFromResFile(pRes, FALSE);
+        break;
+    case 1:
+        bServiced = ServiceFromImage(pRes, FALSE);
+        break;
+    case 2:
+        bServiced = ServiceFromEncapsulated(pRes, FALSE);
+        break;
+    case 3:
+        bServiced = ServiceFromDirectory(pRes, FALSE);
+        break;
+    default:
+        return NULL;
+    }
+
+    if (!bServiced)
+    {
+        return NULL;
+    }
+
+    if (g_pResourceLoadLog != NULL)
+    {
+        CResRef cResRef;
+        unsigned short nType;
+        char szResRef[17];
+
+        pRes->GetResRef(cResRef, nType);
+        cResRef.CopyToString(szResRef);
+        fprintf(g_pResourceLoadLog, "%s.%s\n", szResRef,
+                g_pExoBase->GetResourceExtension(nType).CStr());
+    }
+    else
+    {
+        CResRef cResRef;
+        unsigned short nType;
+
+        pRes->GetResRef(cResRef, nType);
+
+        if (nType == RESTYPE_2DA)
+        {
+            g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat(
+                (CExoString("2DA file loaded from disk ") +
+                 cResRef.GetResRefStr() + ".2da").CStr());
+        }
+    }
+
+    if ((pRes->m_nResId & 0xC0000000) == 0x40000000 && pRes->m_nDemandCount == 0)
+    {
+        GetTable(pRes)->m_pPackedFiles[0]->AddRefCount();
+    }
+
+    pRes->m_nDemandCount++;
+    return pRes->m_pResource;
 }
 
 // PC 0x00657AA0
@@ -1332,6 +2307,568 @@ void CExoResMan::FreeResourceData(CRes* pRes)
     }
 }
 
+// PC 0x00655510
+CExoKeyTable* CExoResMan::GetRimKeyTable(const CExoString& sFileName)
+{
+    CExoKeyTable* pTable;
+    CExoLinkedListNode* pPos = m_lstResourceImages.GetHeadPos();
+
+    if (pPos != NULL)
+    {
+        pTable = (CExoKeyTable*)m_lstResourceImages.GetAtPos(pPos);
+    }
+
+    while (pPos != NULL)
+    {
+        if (pTable != NULL && pTable->m_sResourceName.CompareNoCase(sFileName))
+        {
+            return pTable;
+        }
+
+        pTable = (CExoKeyTable*)m_lstResourceImages.GetNext(pPos);
+    }
+
+    return NULL;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x006555B0
+int CExoResMan::GetResourceImageFileState(const CExoString& sFileName)
+{
+    CExoKeyTable* pTable = GetRimKeyTable(sFileName);
+
+    if (pTable == NULL)
+    {
+        return 0;
+    }
+
+    if (pTable->m_nUnknown00)
+    {
+        return 3;
+    }
+
+    if (pTable->IsBackgroundLoadComplete())
+    {
+        return 2;
+    }
+
+    if (pTable->m_bBackgroundLoad)
+    {
+        return 1;
+    }
+
+    CExoString sMessage;
+    sMessage.Format("Mystery Rim State for rim: %s", sFileName.CStr());
+    g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, sMessage.CStr());
+
+    return -1;
+}
+
+// PC 0x006556D0
+unsigned int CExoResMan::GetResourceImageFileSize(const CExoString& sFileName)
+{
+    CExoKeyTable* pTable = GetRimKeyTable(sFileName);
+
+    if (pTable != NULL &&
+        (pTable->m_nUnknown00 || pTable->IsBackgroundLoadComplete()))
+    {
+        return pTable->m_pPackedFiles[0]->m_nFileSize;
+    }
+
+    return 0;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00657580
+int CExoResMan::Free(CRes* pRes, int bFreeData)
+{
+    if (pRes == NULL || pRes->m_pResource == NULL)
+    {
+        return 0;
+    }
+
+    if (pRes->m_nDemandCount != 0)
+    {
+        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResManInternal::Free(): An object is demanding this resource.");
+    }
+
+    CExoLinkedListNode* pPos = m_lstReleased.GetHeadPos();
+    CRes* pCurrent = (CRes*)m_lstReleased.GetHead();
+
+    while (pCurrent != NULL)
+    {
+        if (pCurrent == pRes)
+        {
+            pRes->OnResourceFreed();
+
+            if (pRes->m_nFlags & 0x10)
+            {
+                return 0;
+            }
+
+            m_lstReleased.Remove(pPos);
+
+            if (bFreeData)
+            {
+                FreeResourceData(pRes);
+            }
+
+            pRes->m_nFlags &= ~0x114;
+
+            return 1;
+        }
+
+        pCurrent = (CRes*)m_lstReleased.GetNext(pPos);
+    }
+
+    return 0;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00655760
+int CExoResMan::FreeChunk()
+{
+    unsigned int nFreed = 0;
+    CExoLinkedListNode* pPos = m_lstReleased.GetHeadPos();
+    CRes* pRes = (CRes*)m_lstReleased.GetHead();
+
+    while (pRes != NULL)
+    {
+        if (m_lstReleased.GetHeadPos() == NULL || nFreed >= 0x100000)
+        {
+            break;
+        }
+
+        if (pRes->m_nFlags & 0x10)
+        {
+            pRes = (CRes*)m_lstReleased.GetNext(pPos);
+        }
+        else
+        {
+            if (pRes->m_nDemandCount != 0)
+            {
+                pRes->m_nFlags &= ~0x100;
+            }
+            else
+            {
+                pRes->OnResourceFreed();
+
+                nFreed -= m_nAvailableMemory;
+                FreeResourceData(pRes);
+                nFreed += m_nAvailableMemory;
+
+                pRes->m_nFlags &= ~0x114;
+            }
+
+            CExoLinkedListNode* pRemove = pPos;
+
+            pRes = (CRes*)m_lstReleased.GetNext(pPos);
+            m_lstReleased.Remove(pRemove);
+        }
+    }
+
+    if (m_nAvailableMemory > m_nMemoryLimit)
+    {
+        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResMan::FreeChunk(): Whoops!  We somehow now have moreavailable memory than total available memory.");
+    }
+
+    return nFreed != 0;
+}
+
+// PC 0x00655910
+int CExoResMan::GetKeyEntry(const CResRef& cResRef, unsigned short nType,
+                            CExoKeyTable** ppTable, CKeyTableEntry** ppEntry)
+{
+    if (GetKeyEntryFromTable(m_lstDirectories, cResRef, nType, ppTable, ppEntry, 0) ||
+        GetKeyEntryFromTable(m_lstEncapsulated, cResRef, nType, ppTable, ppEntry, 1) ||
+        GetKeyEntryFromTable(m_lstResourceImages, cResRef, nType, ppTable, ppEntry, 0) ||
+        GetKeyEntryFromTable(m_lstEncapsulated, cResRef, nType, ppTable, ppEntry, 2) ||
+        GetKeyEntryFromTable(m_lstKeyTables, cResRef, nType, ppTable, ppEntry, 0))
+    {
+        return 1;
+    }
+
+    *ppTable = NULL;
+    *ppEntry = NULL;
+
+    return 0;
+}
+
+// PC 0x00655880
+int CExoResMan::GetKeyEntryFromTable(CExoLinkedList& lstTables,
+                                     const CResRef& cResRef, unsigned short nType,
+                                     CExoKeyTable** ppTable, CKeyTableEntry** ppEntry,
+                                     unsigned int nPriority)
+{
+    CExoKeyTable* pTable;
+    CExoLinkedListNode* pPos = lstTables.GetHeadPos();
+
+    if (pPos != NULL)
+    {
+        pTable = (CExoKeyTable*)lstTables.GetAtPos(pPos);
+    }
+
+    while (pPos != NULL)
+    {
+        if ((nPriority == 0 || pTable->m_nPriority == nPriority) &&
+            pTable != NULL && !pTable->m_bDestroying)
+        {
+            CKeyTableEntry* pEntry = pTable->FindKey(cResRef, nType);
+
+            if (pEntry != NULL)
+            {
+                if (ppTable != NULL)
+                {
+                    *ppTable = pTable;
+                    *ppEntry = pEntry;
+                }
+
+                return 1;
+            }
+        }
+
+        pTable = (CExoKeyTable*)lstTables.GetNext(pPos);
+    }
+
+    return 0;
+}
+
 // PC 0x006559C0
 CRes* CExoResMan::GetResObject(const CResRef& cResRef, unsigned short nType)
 {
@@ -1349,23 +2886,116 @@ CRes* CExoResMan::GetResObject(const CResRef& cResRef, unsigned short nType)
     return pEntry->m_pRes;
 }
 
-// PC 0x00655A10
-void CExoResMan::SetResObject(const CResRef& cResRef, unsigned short nType,
-                              CRes* pRes)
+// PC 0x00655A90
+void CExoResMan::GetResRefFromFile(CResRef& cResRef,
+                                   const CExoString& sFileName)
 {
-    CExoKeyTable* pTable;
-    CKeyTableEntry* pEntry = NULL;
+    int nDot = sFileName.Find(CExoString("."));
 
-    if (pRes != NULL && GetKeyEntry(cResRef, nType, &pTable, &pEntry))
+    if (nDot <= 0)
     {
-        if (pEntry->m_pRes == NULL)
-        {
-            pEntry->m_pRes = pRes;
-            pRes->m_pKeyEntry = pEntry;
-            pEntry->m_pRes->m_nRefCount = 1;
-            pEntry->m_pRes->m_nResId = pEntry->m_nResId;
-        }
+        cResRef = "";
     }
+    else
+    {
+        if (nDot > 16)
+        {
+            nDot = 16;
+        }
+
+        cResRef = sFileName.SubString(0, nDot);
+    }
+}
+
+// PC 0x00655B70
+unsigned short CExoResMan::GetResTypeFromFile(const CExoString& sFileName)
+{
+    CExoString sExtension;
+
+    int nDot = sFileName.Find(CExoString("."));
+
+    if (nDot < 0)
+    {
+        return 0xFFFF;
+    }
+
+    sExtension = sFileName.SubString(nDot + 1, 3);
+
+    return g_pExoBase->GetResTypeFromExtension(sExtension);
+}
+
+// PC 0x00655C70
+CExoKeyTable* CExoResMan::GetTable(CRes* pRes)
+{
+    CExoLinkedList* pList = NULL;
+
+    switch (pRes->m_nResId >> 30)
+    {
+    case 0:
+        pList = &m_lstKeyTables;
+        break;
+    case 1:
+        pList = &m_lstResourceImages;
+        break;
+    case 2:
+        pList = &m_lstEncapsulated;
+        break;
+    case 3:
+        pList = &m_lstDirectories;
+        break;
+    }
+
+    CExoKeyTable* pTable;
+    CExoLinkedListNode* pPos = pList->GetHeadPos();
+
+    if (pPos != NULL)
+    {
+        pTable = (CExoKeyTable*)pList->GetAtPos(pPos);
+    }
+
+    while (pPos != NULL)
+    {
+        if (pTable != NULL &&
+            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+        {
+            return pTable;
+        }
+
+        pTable = (CExoKeyTable*)pList->GetNext(pPos);
+    }
+
+    return NULL;
+}
+
+// PC 0x00655D00
+int CExoResMan::Malloc(CRes* pRes)
+{
+    while (pRes->m_nSize > (unsigned int)m_nAvailableMemory && FreeChunk())
+    {
+    }
+
+    m_nAvailableMemory -= pRes->m_nSize;
+
+    if (pRes->m_bAllocPrefix)
+    {
+        pRes->m_pResource = new char[pRes->m_nSize + 6] + 6;
+    }
+    else if (pRes->m_bAllocSuffix)
+    {
+        pRes->m_pResource = new char[pRes->m_nSize + 10];
+    }
+    else
+    {
+        pRes->m_pResource = new char[pRes->m_nSize];
+    }
+
+    if (pRes->m_pResource == NULL)
+    {
+        m_nAvailableMemory += pRes->m_nSize;
+        return 0;
+    }
+
+    return 1;
 }
 
 // PC 0x00657C70
@@ -1739,1659 +3369,29 @@ int CExoResMan::ReadRaw(CRes* pRes, int nSize, char* pBuffer)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00655A10
+void CExoResMan::SetResObject(const CResRef& cResRef, unsigned short nType,
+                              CRes* pRes)
+{
+    CExoKeyTable* pTable;
+    CKeyTableEntry* pEntry = NULL;
+
+    if (pRes != NULL && GetKeyEntry(cResRef, nType, &pTable, &pEntry))
+    {
+        if (pEntry->m_pRes != NULL)
+        {
+            g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CRes Object already allocated! CExoResMan::SetResObject called twice without a call to CExoResMan::ReleaseResObject.");
+        }
+        else
+        {
+            pEntry->m_pRes = pRes;
+            pRes->m_pKeyEntry = pEntry;
+            pEntry->m_pRes->m_nRefCount = 1;
+            pEntry->m_pRes->m_nResId = pEntry->m_nResId;
+        }
+    }
+}
+
 //
 //
 //
@@ -3960,6 +3960,34 @@ int CExoResMan::ReleaseResObject(CRes* pRes)
     return 0;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00657B60
 int CExoResMan::Release(CRes* pRes)
 {
@@ -3968,11 +3996,12 @@ int CExoResMan::Release(CRes* pRes)
         return -1;
     }
 
+    CExoKeyTable* pTable = NULL;
+
     if ((pRes->m_nResId & 0xC0000000) == 0x40000000)
     {
-        CExoKeyTable* pTable = GetTable(pRes);
-
-        pTable->m_pPackedFiles[0]->DeleteRefCount();
+        pTable = GetTable(pRes);
+        EXOASSERTMSG(pTable != NULL, "Trying to free a CRes that failed to demand!");
     }
 
     if (pRes->m_nDemandCount > 1)
@@ -3985,37 +4014,1915 @@ int CExoResMan::Release(CRes* pRes)
         return -1;
     }
 
-    pRes->m_nDemandCount = 0;
-
-    unsigned int nFlags = pRes->m_nFlags;
-
-    if (nFlags & 0x100)
+    if ((pRes->m_nResId & 0xC0000000) == 0x40000000)
     {
-        Dump(pRes, 0);
-        if (pRes->m_pResource != NULL)
-        {
-            m_lstReleased.AddHead(pRes);
-            Dump(pRes, 0);
-        }
-        pRes->m_nFlags &= ~0x100;
-
-        return 0;
+        pTable->m_pPackedFiles[0]->DeleteRefCount();
     }
 
-    m_lstReleased.AddHead(pRes);
-    pRes->m_nFlags |= 0x100;
+    pRes->m_nDemandCount = 0;
+
+    if (pRes->m_nFlags & 0x100)
+    {
+        Dump(pRes, 0);
+        pRes->m_nFlags &= ~0x100;
+    }
+    else
+    {
+        m_lstReleased.AddHead(pRes);
+        pRes->m_nFlags |= 0x100;
+    }
+
+    if (pTable != NULL && pTable->m_bAutoRemove && pTable->m_nReferenceCount <= 0 &&
+        pTable->m_pPackedFiles[0]->m_nRefCount <= 0)
+    {
+        m_aRimsToBeRemoved.AddUnique(pTable->m_sResourceName);
+    }
 
     return 0;
 }
 
-// PC 0x00656C80
-int CExoResMan::RemoveResourceImageFile(const CExoString& sFileName)
+// PC 0x00657AF0
+int CExoResMan::RemoveFakeResourceReference(const CExoString& sFileName)
 {
-    return RemoveKeyTable(sFileName, TABLE_RESOURCE_IMAGE);
+    CExoKeyTable* pTable = GetRimKeyTable(sFileName);
+
+    if (pTable == NULL)
+    {
+        return 0;
+    }
+
+    pTable->m_pPackedFiles[0]->DeleteRefCount();
+
+    if (((CExoResourceImageFile*)pTable->m_pPackedFiles[0])->m_nFakeReferences-- == 1)
+    {
+        m_nFakeReferences--;
+    }
+
+    if (pTable->m_bAutoRemove && pTable->m_nReferenceCount <= 0 &&
+        pTable->m_pPackedFiles[0]->m_nRefCount <= 0)
+    {
+        m_aRimsToBeRemoved.AddUnique(sFileName);
+    }
+
+    return 1;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00655D80
+int CExoResMan::RemoveKeyTable(const CExoString& sFileName, unsigned int nType)
+{
+    CExoLinkedList* pList;
+
+    switch (nType)
+    {
+    case TABLE_KEY:
+        pList = &m_lstKeyTables;
+        break;
+    case TABLE_DIRECTORY:
+        pList = &m_lstDirectories;
+        break;
+    case TABLE_ENCAPSULATED:
+        pList = &m_lstEncapsulated;
+        break;
+    case TABLE_RESOURCE_IMAGE:
+        pList = &m_lstResourceImages;
+        break;
+    default:
+        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        return 0;
+    }
+
+    CExoKeyTable* pTable;
+    CExoLinkedListNode* pPos = pList->GetHeadPos();
+
+    if (pPos != NULL)
+    {
+        pTable = (CExoKeyTable*)pList->GetAtPos(pPos);
+    }
+
+    while (pPos != NULL)
+    {
+        if (pTable != NULL && pTable->m_sResourceName == sFileName)
+        {
+            pTable->DestroyTable();
+            pList->Remove(pPos);
+            delete pTable;
+
+            return 1;
+        }
+
+        pTable = (CExoKeyTable*)pList->GetNext(pPos);
+    }
+
+    g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, (CExoString("CExoResMan::RemoveKeyTable(): Key Table Not Found ") + sFileName).CStr());
+
+    return 0;
 }
 
 // PC 0x00656CF0
 int CExoResMan::RemoveResourceDirectory(const CExoString& sFileName)
 {
     return RemoveKeyTable(sFileName, TABLE_DIRECTORY);
+}
+
+// PC 0x00656C80
+int CExoResMan::RemoveResourceImageFile(const CExoString& sFileName)
+{
+    CExoKeyTable* pTable = GetRimKeyTable(sFileName);
+
+    if (pTable == NULL)
+    {
+        return -1;
+    }
+
+    if (--pTable->m_nReferenceCount < 0)
+    {
+        pTable->m_nReferenceCount = 0;
+    }
+    else if (pTable->m_nReferenceCount > 0)
+    {
+        return pTable->m_nReferenceCount;
+    }
+
+    if (pTable->m_bAutoRemove && pTable->m_pPackedFiles[0]->m_nRefCount > 0)
+    {
+        return pTable->m_pPackedFiles[0]->m_nRefCount;
+    }
+
+    return RemoveKeyTable(sFileName, TABLE_RESOURCE_IMAGE) ? 0 : -1;
+}
+
+// PC 0x00655F10
+int CExoResMan::Request(CRes* pRes)
+{
+    if (pRes == NULL || (pRes->m_nFlags & 0x4))
+    {
+        return 0;
+    }
+
+    if (pRes->m_nRequestCount != 0)
+    {
+        pRes->m_nRequestCount++;
+        return 1;
+    }
+
+    CExoKeyTable* pTable = GetTable(pRes);
+
+    if (pTable == NULL)
+    {
+        return 0;
+    }
+
+    switch (pRes->m_nResId >> 30)
+    {
+    case 0:
+        pTable->m_pPackedFiles[(pRes->m_nResId >> 20) & 0x3FF]->AddRefCount();
+        break;
+    case 1:
+    case 2:
+        pTable->m_pPackedFiles[0]->AddRefCount();
+        break;
+    }
+
+    if (pRes->m_nRequestCount == 0)
+    {
+        pRes->m_nRequestCount = 0;
+        m_lstRequests.AddTail(pRes);
+    }
+
+    pRes->m_nRequestCount++;
+
+    return 1;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00655FB0
+int CExoResMan::ServiceFromDirectory(CRes* pRes, int bAsync)
+{
+    CExoString sFullPath;
+    CExoString sResRef;
+
+    if (pRes == NULL)
+    {
+        return 0;
+    }
+
+    if (pRes->m_nFlags & 0x4)
+    {
+        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        return 0;
+    }
+
+    if (pRes->m_pKeyEntry == NULL)
+    {
+        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        return 0;
+    }
+
+    CExoKeyTable* pTable;
+    CExoLinkedListNode* pPos = m_lstDirectories.GetHeadPos();
+
+    if (pPos != NULL)
+    {
+        pTable = (CExoKeyTable*)m_lstDirectories.GetAtPos(pPos);
+    }
+
+    while (pPos != NULL)
+    {
+        if (pTable != NULL &&
+            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+        {
+            pRes->m_pKeyEntry->m_resRef.CopyToString(sResRef);
+            sFullPath = pTable->m_sResourceName + "\\" + sResRef;
+
+            CExoFile* pFile = new CExoFile(sFullPath, pRes->m_pKeyEntry->m_nType,
+                                           GENERIC_READ, TRUE, FALSE);
+
+            if (pFile == NULL)
+            {
+                return 0;
+            }
+
+            if (!pFile->FileOpened())
+            {
+                delete pFile;
+                return 0;
+            }
+
+            unsigned int nSize = pFile->GetSize();
+
+            pRes->m_nSize = nSize;
+
+            if (nSize == 0)
+            {
+                delete pFile;
+                return 0;
+            }
+
+            if (!Malloc(pRes))
+            {
+                delete pFile;
+                return 0;
+            }
+
+            if (bAsync)
+            {
+                m_pCurrentAsyncFile = pFile;
+                pFile->ReadAsync(pRes->m_pResource, nSize, 1);
+                return 1;
+            }
+
+            unsigned int nRead = pFile->Read(pRes->m_pResource, nSize, 1);
+            delete pFile;
+
+            if (nRead != nSize)
+            {
+                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromDirectory(): Failed to read entire resource data.");
+            }
+
+            pRes->m_nFlags |= 0x4;
+
+            return pRes->OnResourceServiced();
+        }
+
+        pTable = (CExoKeyTable*)m_lstDirectories.GetNext(pPos);
+    }
+
+    return 0;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00656320
+int CExoResMan::ServiceFromEncapsulated(CRes* pRes, int bAsync)
+{
+    if (pRes == NULL)
+    {
+        return 0;
+    }
+
+    if (pRes->m_nFlags & 0x4)
+    {
+        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        return 0;
+    }
+
+    CExoKeyTable* pTable;
+    CExoLinkedListNode* pPos = m_lstEncapsulated.GetHeadPos();
+
+    if (pPos != NULL)
+    {
+        pTable = (CExoKeyTable*)m_lstEncapsulated.GetAtPos(pPos);
+    }
+
+    while (pPos != NULL)
+    {
+        if (pTable != NULL &&
+            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+        {
+            if (bAsync)
+            {
+                pTable->m_pPackedFiles[0]->AddRefCount();
+
+                unsigned int nSize = pTable->m_pPackedFiles[0]->GetResourceSize(
+                    pRes->m_nResId & 0x3FFF);
+
+                pRes->m_nSize = nSize;
+
+                if (!Malloc(pRes))
+                {
+                    pTable->m_pPackedFiles[0]->DeleteRefCount();
+                    return 0;
+                }
+
+                m_pCurrentAsyncFile = pTable->m_pPackedFiles[0]->GetFile();
+                pTable->m_pPackedFiles[0]->ReadResourceAsync(
+                    pRes->m_nResId, pRes->m_pResource, nSize, 0);
+                return 1;
+            }
+
+            pTable->m_pPackedFiles[0]->AddRefCount();
+
+            unsigned int nSize = pTable->m_pPackedFiles[0]->GetResourceSize(
+                pRes->m_nResId & 0x3FFF);
+
+            pRes->m_nSize = nSize;
+
+            if (!Malloc(pRes))
+            {
+                pTable->m_pPackedFiles[0]->DeleteRefCount();
+                return 0;
+            }
+
+            if (pTable->m_pPackedFiles[0]->ReadResource(
+                    pRes->m_nResId, pRes->m_pResource, nSize, 0) != nSize)
+            {
+                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromEncapsulatedFile(): Failed to read in entire resource data.");
+                pTable->m_pPackedFiles[0]->DeleteRefCount();
+                return 0;
+            }
+
+            pTable->m_pPackedFiles[0]->DeleteRefCount();
+
+            pRes->m_nFlags |= 0x4;
+
+            return pRes->OnResourceServiced();
+        }
+
+        pTable = (CExoKeyTable*)m_lstEncapsulated.GetNext(pPos);
+    }
+
+    return 0;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x006564C0
+int CExoResMan::ServiceFromImage(CRes* pRes, int bAsync)
+{
+    if (pRes == NULL)
+    {
+        return 0;
+    }
+
+    if (pRes->m_nFlags & 0x4)
+    {
+        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        return 0;
+    }
+
+    CExoKeyTable* pTable;
+    CExoLinkedListNode* pPos = m_lstResourceImages.GetHeadPos();
+
+    if (pPos != NULL)
+    {
+        pTable = (CExoKeyTable*)m_lstResourceImages.GetAtPos(pPos);
+    }
+
+    while (pPos != NULL)
+    {
+        if (pTable != NULL &&
+            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+        {
+            unsigned int nIndex = pRes->m_nResId & 0x3FFF;
+
+            pRes->m_nSize = pTable->m_pPackedFiles[0]->GetResourceSize(nIndex);
+            pRes->m_pResource =
+                ((CExoResourceImageFile*)pTable->m_pPackedFiles[0])
+                    ->GetResource(nIndex);
+            pRes->m_nFlags |= 0x4;
+
+            return pRes->OnResourceServiced();
+        }
+
+        pTable = (CExoKeyTable*)m_lstResourceImages.GetNext(pPos);
+    }
+
+    return 0;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00656580
+int CExoResMan::ServiceFromResFile(CRes* pRes, int bAsync)
+{
+    if (pRes == NULL)
+    {
+        return 0;
+    }
+
+    if (pRes->m_nFlags & 0x4)
+    {
+        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        return 0;
+    }
+
+    unsigned int nFile = (pRes->m_nResId >> 20) & 0x3FF;
+
+    CExoKeyTable* pTable;
+    CExoLinkedListNode* pPos = m_lstKeyTables.GetHeadPos();
+
+    if (pPos != NULL)
+    {
+        pTable = (CExoKeyTable*)m_lstKeyTables.GetAtPos(pPos);
+    }
+
+    while (pPos != NULL)
+    {
+        if (pTable != NULL &&
+            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+        {
+            pTable->m_pPackedFiles[nFile]->AddRefCount();
+
+            unsigned int nSize = pTable->m_pPackedFiles[nFile]->GetResourceSize(
+                pRes->m_nResId & 0x3FFF);
+
+            pRes->m_nSize = nSize;
+
+            int bAllocated = Malloc(pRes);
+
+            if (bAsync)
+            {
+                if (bAllocated)
+                {
+                    m_pCurrentAsyncFile = pTable->m_pPackedFiles[nFile]->GetFile();
+                    pTable->m_pPackedFiles[nFile]->ReadResourceAsync(
+                        pRes->m_nResId, pRes->m_pResource, nSize, 0);
+                    return 1;
+                }
+            }
+            else if (bAllocated)
+            {
+                if (pTable->m_pPackedFiles[nFile]->ReadResource(
+                        pRes->m_nResId, pRes->m_pResource, nSize, 0) != nSize)
+                {
+                    g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromResFile(): Failed to read in entire resource data.");
+                    pTable->m_pPackedFiles[nFile]->DeleteRefCount();
+                    return 0;
+                }
+
+                pTable->m_pPackedFiles[nFile]->DeleteRefCount();
+
+                pRes->m_nFlags |= 0x4;
+
+                return pRes->OnResourceServiced();
+            }
+
+            pTable->m_pPackedFiles[nFile]->DeleteRefCount();
+            return 0;
+        }
+
+        pTable = (CExoKeyTable*)m_lstKeyTables.GetNext(pPos);
+    }
+
+    return 0;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00656710
+int CExoResMan::ServiceFromDirectoryRaw(CRes* pRes, int nSize, char* pBuffer)
+{
+    CExoString sFullPath;
+    CExoString sResRef;
+
+    if (pRes == NULL || pRes->m_pKeyEntry == NULL)
+    {
+        return 0;
+    }
+
+    CExoKeyTable* pTable;
+    CExoLinkedListNode* pPos = m_lstDirectories.GetHeadPos();
+
+    if (pPos != NULL)
+    {
+        pTable = (CExoKeyTable*)m_lstDirectories.GetAtPos(pPos);
+    }
+
+    while (pPos != NULL)
+    {
+        if (pTable != NULL &&
+            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+        {
+            pRes->m_pKeyEntry->m_resRef.CopyToString(sResRef);
+            sFullPath = pTable->m_sResourceName + "\\" + sResRef;
+
+            CExoFile* pFile = new CExoFile(sFullPath, pRes->m_pKeyEntry->m_nType,
+                                           GENERIC_READ, TRUE, FALSE);
+
+            if (pFile == NULL)
+            {
+                return 0;
+            }
+
+            if (!pFile->FileOpened())
+            {
+                delete pFile;
+                return 0;
+            }
+
+            pRes->m_nSize = nSize;
+
+            int nRead = pFile->Read(pBuffer, nSize, 1);
+            delete pFile;
+
+            if (nRead != nSize)
+            {
+                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromDirectoryRaw(): Failed to read entire resource data.");
+            }
+
+            return 1;
+        }
+
+        pTable = (CExoKeyTable*)m_lstDirectories.GetNext(pPos);
+    }
+
+    return 0;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00657640
+int CExoResMan::ServiceFromEncapsulatedRaw(CRes* pRes, int nSize, char* pBuffer)
+{
+    if (pRes == NULL)
+    {
+        return 0;
+    }
+
+    CExoKeyTable* pTable;
+    CExoLinkedListNode* pPos = m_lstEncapsulated.GetHeadPos();
+
+    if (pPos != NULL)
+    {
+        pTable = (CExoKeyTable*)m_lstEncapsulated.GetAtPos(pPos);
+    }
+
+    while (pPos != NULL)
+    {
+        if (pTable != NULL &&
+            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+        {
+            pTable->m_pPackedFiles[0]->AddRefCount();
+
+            pRes->m_nSize = nSize;
+
+            if (pTable->m_pPackedFiles[0]->ReadResource(
+                    pRes->m_nResId, pBuffer, nSize, 0) != (unsigned int)nSize)
+            {
+                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromEncapsulatedFile(): Failed to read in entire resource data.");
+                return 0;
+            }
+
+            Free(pRes, TRUE);
+            pTable->m_pPackedFiles[0]->DeleteRefCount();
+
+            return 1;
+        }
+
+        pTable = (CExoKeyTable*)m_lstEncapsulated.GetNext(pPos);
+    }
+
+    return 0;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x006569C0
+int CExoResMan::ServiceFromImageRaw(CRes* pRes, int nSize, char* pBuffer)
+{
+    if (pRes == NULL)
+    {
+        return 0;
+    }
+
+    CExoKeyTable* pTable;
+    CExoLinkedListNode* pPos = m_lstResourceImages.GetHeadPos();
+
+    if (pPos != NULL)
+    {
+        pTable = (CExoKeyTable*)m_lstResourceImages.GetAtPos(pPos);
+    }
+
+    while (pPos != NULL)
+    {
+        if (pTable != NULL &&
+            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+        {
+            pTable->m_pPackedFiles[0]->GetResourceSize(pRes->m_nResId & 0x3FFF);
+
+            pRes->m_nSize = nSize;
+
+            if (!Malloc(pRes))
+            {
+                return 0;
+            }
+
+            if (pTable->m_pPackedFiles[0]->ReadResource(
+                    pRes->m_nResId, pBuffer, nSize, 0) != (unsigned int)nSize)
+            {
+                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResManInternal::ServiceFromEncapsulatedFile(): Failed to read in entire resource data.");
+                return 0;
+            }
+
+            return 1;
+        }
+
+        pTable = (CExoKeyTable*)m_lstResourceImages.GetNext(pPos);
+    }
+
+    return 0;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00656AA0
+int CExoResMan::ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer)
+{
+    if (pRes == NULL)
+    {
+        return 0;
+    }
+
+    unsigned int nFile = (pRes->m_nResId >> 20) & 0x3FF;
+
+    CExoKeyTable* pTable;
+    CExoLinkedListNode* pPos = m_lstKeyTables.GetHeadPos();
+
+    if (pPos != NULL)
+    {
+        pTable = (CExoKeyTable*)m_lstKeyTables.GetAtPos(pPos);
+    }
+
+    while (pPos != NULL)
+    {
+        if (pTable != NULL &&
+            (pTable->m_nId & 0x0FFFFFFF) == ((pRes->m_nResId >> 14) & 0x3F))
+        {
+            pTable->m_pPackedFiles[nFile]->OpenFile();
+
+            int nResourceSize = pTable->m_pPackedFiles[nFile]->GetResourceSize(
+                pRes->m_nResId & 0x3FFF);
+            int nRead = nSize;
+
+            if (nRead > nResourceSize)
+            {
+                nRead = nResourceSize;
+            }
+
+            pRes->m_nSize = nRead;
+
+            if (pTable->m_pPackedFiles[nFile]->ReadResource(
+                    pRes->m_nResId, pBuffer, nRead, 0) != (unsigned int)nRead)
+            {
+                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromResFile(): Failed to read in entire resource data.");
+                return 0;
+            }
+
+            pTable->m_pPackedFiles[nFile]->CloseFile();
+
+            return 1;
+        }
+
+        pTable = (CExoKeyTable*)m_lstKeyTables.GetNext(pPos);
+    }
+
+    return 0;
+}
+
+// PC 0x00657520
+int CExoResMan::ResourceImageFileExists(CExoString& sFileName)
+{
+    return GetResourceImageFileState(sFileName) == 3;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00657720
+void CExoResMan::RemoveRimsToBeRemoved()
+{
+    for (int i = m_aRimsToBeRemoved.num - 1; i >= 0; i--)
+    {
+        CExoKeyTable* pTable = GetRimKeyTable(m_aRimsToBeRemoved[i]);
+
+        if (pTable == NULL || pTable->m_nReferenceCount == 0)
+        {
+            if (RemoveResourceImageFile(m_aRimsToBeRemoved[i]) > 0 &&
+                !(m_aRimsToBeRemoved[i] == "HD0:\\Data\\mmenu-a"))
+            {
+                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "Rim Supposed to have 0 Demands!");
+                continue;
+            }
+        }
+
+        m_aRimsToBeRemoved.DelIndex(i);
+    }
+}
+
+// PC 0x00657910
+CExoResMan::CExoResMan()
+{
+    MEMORYSTATUS msStatus;
+
+    m_pCurrentAsyncRes = NULL;
+    m_pCurrentAsyncFile = NULL;
+    m_bUpdateDisabled = 0;
+
+    GlobalMemoryStatus(&msStatus);
+
+    m_nTotalPhysicalMemory = msStatus.dwTotalPhys;
+
+    unsigned int nLimit = m_nTotalPhysicalMemory >> 1;
+
+    if (nLimit > 0x1000000)
+    {
+        m_nMemoryLimit = nLimit;
+        m_nAvailableMemory = nLimit;
+    }
+    else
+    {
+        m_nMemoryLimit = 0x1000000;
+        m_nAvailableMemory = 0x1000000;
+    }
+
+    m_nFakeReferences = 0;
+    m_sResourceImagePath = "HD0:\\Data\\";
 }

@@ -51,13 +51,13 @@ public:
     CExoString(int nValue);
     CExoString(float fValue, int nDecimals);
     // PC 0x005A1A50
-    ~CExoString()
-    {
-        if (m_sString != NULL)
-        {
-            delete[] m_sString;
-        }
-    }
+    ~CExoString();
+
+
+
+
+
+
 
     CExoString& operator=(const CExoString& sString);
     CExoString& operator=(const char* szString);
