@@ -15,16 +15,31 @@ class CPathEngine;
 #define CAMPAIGN_LOAD_JADEMASTER    1
 #define CAMPAIGN_LOAD_NEW           2
 
-///////////////////////////////////////////////////////////////////////////////
-//  CCampaign
-//
-//  The running campaign: the declaration the game objects need.
-///////////////////////////////////////////////////////////////////////////////
+// The save types of CCampaign::Save
+#define SAVETYPE_NORMAL             0
+#define SAVETYPE_PLOTPOINT          1
+#define SAVETYPE_AUTOSAVE           2
+#define SAVETYPE_COMBAT_RETRY       3
+#define SAVETYPE_INPROGRESS         4
+
+// The folder of the running game's files
+#define CAMPAIGN_INPROGRESS         "INPROGRESS"
+
+// The lines of conversation the campaign remembers
+#define CAMPAIGN_MAX_CONVERSATION_HISTORY   100
+
+// The effects and vectors of the area's visual settings a cutscene can change
+#define CAMPAIGN_NUM_FX_FLOATS      26
+#define CAMPAIGN_NUM_FX_VECTORS     5
 
 class CGameEffect;
 class CCreature;
 class CAurCamera;
+class CAurObject;
+class Part;
 class CCutsceneCamera;
+class CInputTypeManager;
+class CCutsceneStuntModelManager;
 class Quaternion;
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -36,7 +51,20 @@ class Quaternion;
 class CCombatRetryData
 {
 public:
-    ~CCombatRetryData();
+    CCombatRetryData()
+    {
+        m_pCampaignData = NULL;
+        m_pAreaData = NULL;
+        m_nAreaDataSize = 0;
+        m_nCampaignDataSize = 0;
+    }
+    ~CCombatRetryData()
+    {
+        delete m_pAreaData;
+        m_pAreaData = NULL;
+        delete m_pCampaignData;
+        m_pCampaignData = NULL;
+    }
 
     void* m_pCampaignData;                  // +0
     void* m_pAreaData;                      // +4
@@ -44,30 +72,129 @@ public:
     int m_nAreaDataSize;                    // +12
 };
 
+///////////////////////////////////////////////////////////////////////////////
+//  CAreaCache
+//
+//  What the campaign keeps of an area it is not in: its tag, name and state.
+///////////////////////////////////////////////////////////////////////////////
+
+class CAreaCache
+{
+public:
+    CAreaCache()
+    {
+        m_nState = 0;
+        m_nVisits = 0;
+        m_nHintsUsed = 0;
+    }
+
+    CResRef m_cResRef;                      // +0
+    CExoString m_sTag;                      // +16
+    CExoLocString m_lsName;                 // +28
+    unsigned short m_nState;                // +48
+    unsigned long m_nVisits;                // +52
+    unsigned long m_nHintsUsed;             // +56
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CConversationHistoryEntry
+//
+//  One line of conversation the player has heard.
+///////////////////////////////////////////////////////////////////////////////
+
+class CConversationHistoryEntry
+{
+public:
+    CExoLocString m_lsSpeaker;              // +0
+    CExoLocString m_lsText;                 // +20
+    CResRef m_cSoundBank;                   // +40
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CTagLookupEntry
+//
+//  One object of the tag lookup, sorted by the hash of its tag.
+///////////////////////////////////////////////////////////////////////////////
+
+class CTagLookupEntry
+{
+public:
+    unsigned long m_nHash;                  // +0
+    unsigned long m_oidObject;              // +4
+    CExoString m_sTag;                      // +8
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CCampaign
+//
+//  The running campaign: its areas, saves, cutscenes and minigames.
+///////////////////////////////////////////////////////////////////////////////
+
 class CCampaign : public CObjectStorage
 {
 public:
+    void CutsceneCamExecuteScriptEvent(char* sEvent);
+    CCampaign();
+    ~CCampaign();
+    int Load(const CExoString& sName);
+    static int CopyToInProgress(const CExoString& sName, int bCopy);
+    int LoadCampaignData(CResGFF* pRes, const CExoString& sName);
+    void SetMostRecentSavegame(char* sName);
+    int LoadJadeMaster(const CExoString& sName);
+    int New();
     CPlayerCreature* GetPlayerCreature();
-    void StoreFXStates();
-    void SetPendingNewArea(const CExoString& sAreaTag, const CExoString& sWayPoint);
+    void DeactivateMiniGame();
+    void DeactivateCurrentArea();
+    void AddConversationString(const CExoString& sSpeaker, CExoLocString lsText, const CResRef& cConversation);
+    void AddConversationString(const CExoLocString& lsSpeaker, CExoLocString lsText, const CResRef& cSoundBank);
     CArea* GetActiveArea();
-    unsigned short GetAreaStateByTag(CExoString& sAreaTag);
-    void SetAreaStateByTag(const CExoString& sAreaTag, unsigned short nState);
-    CCreature* GetTotalCreature(unsigned long nIndex);
-    CGameEffect* Create2DAEffect(int n2DAEffect, int nRowIndex);
-    void RunRegisteredScript();
-    void OnDifficultyChange(unsigned int nDifficulty);
+    BOOL SaveInProgress(int nSaveType);
     unsigned __int64 GetPlayedTime();
-    int GetAreaNumberByTag(const CExoString& sTag);
+    BOOL DeleteOldestAutoSave(int& nNextNumber);
     BOOL Save(const CExoString& sName, int nSaveType);
-    unsigned long FindObjectInTagLookup(const CExoString& sTag, unsigned long nNth, int nObjectType);
-    void AddObjectToTagLookup(const CExoString& sTag, unsigned long oidObject, int bUnique);
+    BOOL SaveGameExists(const wchar_t* sName);
+    BOOL Delete(const wchar_t* sName);
+    void GetFormattedPlayedTime(unsigned int* pHours, unsigned int* pMinutes, unsigned int* pSeconds);
+    void OnDifficultyChange(unsigned int nDifficulty);
+    BOOL SaveJadeMaster();
+    void RunRegisteredScript();
+    void CalculateRoom();
+    void UpdateCamera();
+    void CutsceneUnloadAnimatedCamera();
+    void Update();
+    void CutsceneWaitOnSoundReady(int bWait);
+    int GetAreaNumberByTag(const CExoString& sTag);
+    void EndCutscene(int bClearActions, int bConversation, int bKeepCamera);
+    int SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, unsigned int nStrRef);
+    unsigned long GetHintsUsedByTag(const CExoString& sTag);
+    void CreateStaticCResObjects(unsigned int nObjectType);
+    void SetAreaVisitedByTag(const CExoString& sTag, unsigned long nVisits);
+    CCreature* GetTotalCreature(unsigned int nIndex);
+    CArea* GetArea(unsigned int nIndex);
+    unsigned short GetAreaStateByTag(const CExoString& sTag);
+    unsigned long GetAreaVisitedByTag(const CExoString& sTag);
+    void SetAreaStateByTag(const CExoString& sTag, unsigned short nState);
+    void SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUsed);
+    void LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bool bUnused1, int nUnused2, bool bUnused3, int* pStats, int nMission);
+    static void ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
+    int GetLoadMovieID();
+    void ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bUnused1, int nUnused2, bool bUnused3, int nWeapon1, int nWeapon2, int nWeapon3);
+    void DeleteMiniGame();
+    void AddObjectToTagLookup(const CExoString& sTag, unsigned long oidObject, unsigned long nGrowBy);
     void ClearTagLookup();
-    void EndCutscene(int bClearActions, int bSkipFade, int bResumeConversation);
-    void StartCutscene(CObjectId oidConversationOwner, int bWideScreen, int bFade, float fSnapAngle, float fSnapRange, int bEnableInput);
+    unsigned long FindObjectInTagLookup(const CExoString& sTag, unsigned long nNth, int nObjectType);
+    void StartCutscene(CObjectId oidConversationOwner, int bConversation, int bScript, float fSnapAngle, float fSnapRange, int bEnableInput);
     CCutsceneCamera* GetCutsceneCameraBehavior();
-    void CutsceneWaitOnSoundReady(int bPause);
-    void CutsceneEnableAllTriggers(int bEnable);
+    void CutscenePauseConversation();
+    void CutsceneCameraAnimation(CExoString& sModel, CExoString& sAnimation, float fFOV, bool bLoopingAnimation, bool bPauseConversation);
+    void CutsceneStuntModelAnimation(CObjectId& oidTarget, CExoString& sModel, CExoString& sAnimation, bool bLoopingAnimation, bool bMoveToOrigin, bool bPauseConversation, float fTargetScale);
+    void StartPlayerIsDeadTimer();
+    CGameEffect* Create2DAEffectByAnimation(int nAnimation, unsigned int nStyle);
+    CGameEffect* Create2DAEffect(int n2DAEffect, int nRowIndex);
+    float GetCurrentFXFloatValue(int nIndex);
+    Vector GetCurrentFXVectorValue(int nIndex);
+    void StoreFXStates();
+    void RestoreFXStates(float fTime, int nBlendType);
     void CutscenePropLoad(CResRef& cResRef, CExoString& sPropTag);
     void CutscenePropUnload(CExoString& sPropTag);
     void CutscenePropAttach(CExoString& sPropTag, CExoString& sAttachTarget, CExoString& sPart);
@@ -75,56 +202,93 @@ public:
     void CutscenePropSetPosition(CExoString& sPropTag, Vector vPosition);
     void CutscenePropSetOrientation(CExoString& sPropTag, const Quaternion& qOrientation);
     void CutscenePropPlayAnimation(CExoString& sPropTag, CExoString& sAnimation, int bLooping);
-    void CutsceneCameraAnimation(CExoString& sModel, CExoString& sAnimation, float fFOV, bool bLoopingAnimation, bool bPauseConversation);
-    void CutsceneStuntModelAnimation(CObjectId& oidTarget, CExoString& sModel, CExoString& sAnimation, bool bLoopingAnimation, bool bMoveToOrigin, bool bPauseConversation, float fTargetScale);
-    void AddConversationString(const CExoString& sSpeaker, CExoLocString lsText, const CResRef& cConversation);
-    void AddConversationString(const CExoLocString& lsSpeaker, CExoLocString lsText, const CResRef& cConversation);
-    void StopLastConversationVO(unsigned short nFadeTime);
-    void PolymorphPlayerToHenchman(int nHenchman);
-    void RestoreFXStates(float fTime, int nBlendType);
-    void SaveJadeMaster();
-    void ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bUnused1, int nUnused2, bool bUnused3, int nWeapon1, int nWeapon2, int nWeapon3);
+    void CutsceneEnableAllTriggers(int bEnable);
+    void SetPendingNewArea(const CExoString& sAreaTag, const CExoString& sWayPoint);
+    int PolymorphPlayerToHenchman(int nHenchman);
+    int ImportPlayer(CExoString& sFileName, int bFull);
+    int ExportPlayer(CExoString& sFileName);
+    void StopLastConversationVO(unsigned short nAnimation);
+    int GetDialogShotConstraintMinLength();
     CScriptVarTable* GetVarTable() { return &m_cVarTable; }
+    unsigned int GetTotalCreatureCount()
+    {
+        unsigned int nArea = m_oidActiveArea.GetArea();
+        return GetListSize(nArea, OBJECT_TYPE_CREATURE, TRUE) + GetListSize(nArea, OBJECT_TYPE_CREATURE, FALSE);
+    }
+
+    static CExoString mruSave;
 
     CScriptVarTable m_cVarTable;            // +268
     unsigned char m_pReserved280[4];        // +280, not named yet
     CObjectId m_oidActiveArea;              // +284
     CMiniGame* m_pMiniGame;                 // +288
     CAurCamera* m_pCamera;                  // +292
-    unsigned char m_pReserved296[28];       // +296, not named yet
+    CResRef m_cResRef;                      // +296
+    CResRef* m_pMiniGames;                  // +312, the minigames played
+    unsigned long m_nNumMiniGames;          // +316
+    int m_nHintNum;                         // +320
     int m_nLoadHintOverride;                // +324
     int m_nDeathHintOverride;               // +328
-    unsigned char m_pReserved332[36];       // +332, not named yet
+    CTagLookupEntry** m_pTagLookup;         // +332
+    unsigned long m_nTagLookupSize;         // +336
+    unsigned long m_nTagLookupAllocated;    // +340
+    unsigned __int64 m_nStartTime;          // +344
+    unsigned __int64 m_nTimePlayed;         // +352
+    unsigned int m_nMinCombatDifficulty;    // +360
+    unsigned char m_pReserved364[4];        // +364, not named yet
     int m_bAutoSavePlotPoint;               // +368
     int m_bAutoSave;                        // +372
-    unsigned char m_pReserved376[4];        // +376, not named yet
+    int m_bPendingNewArea;                  // +376
     CExoLocString m_lsAutoSavePlotPointName;    // +380
-    CResRef m_cAutoSaveImage;               // +396
+    CResRef m_cAutoSaveImage;               // +400
     int m_nReserved416;                     // +416, the chapter (GetChapter/SetChapter)
-    unsigned char m_pReserved420[28];       // +420, not named yet
+    int m_nPendingArea;                     // +420
+    CExoString m_sPendingAreaTag;           // +424
+    CExoString m_sPendingWayPoint;          // +436
     int m_bLoadedFromAreaTransition;        // +448
-    unsigned char m_pReserved452[28];       // +452, not named yet
+    int m_nLoadSteps;                       // +452
+    int m_nLoadStep;                        // +456
+    unsigned char m_pReserved460[12];       // +460, not named yet
+    float m_fLoadProgress;                  // +472
+    unsigned char m_pReserved476[4];        // +476, not named yet
     CPathEngine* m_pPathEngine;             // +480
     CGameObject* m_pConversationObject;     // +484, the object whose conversation runs
-    unsigned char m_pReserved488[4];        // +488, not named yet
-    unsigned long m_nHexGridSize;           // +492
-    unsigned char m_pReserved496[4];        // +496, not named yet
+    float m_fViewAngle;                     // +488, the camera's view angle before the cutscene
+    unsigned long m_nHexGridSize;           // +492, the cutscenes running
+    int m_nConversationCutscenes;           // +496
     int m_nScriptCutscenes;                 // +500
-    unsigned char m_pReserved504[12];       // +504, not named yet
-    int m_bSkipConversationDelay;           // +516
-    unsigned char m_pReserved520[240];      // +520, not named yet
+    CExoLinkedList m_lDisabledTriggers;     // +504
+    CAurObject* m_pAnimatedCamera;          // +516
+    Part* m_pAnimatedCameraHook;            // +520
+    CExoString m_sAnimatedCameraModel;      // +524
+    float m_fAnimatedCameraTime;            // +536
+    int m_bAnimatedCameraPausedConversation;    // +540
+    CExoArrayList<CAreaCache> m_aAreaCache; // +544
+    int m_bPlayerIsDeadTimer;               // +556
+    unsigned __int64 m_nPlayerIsDeadTime;   // +560
+    CInputTypeManager* m_pMiniGameInput;    // +568
+    CInputTypeManager* m_pCutsceneInput;    // +572
+    float m_pFXFloats[CAMPAIGN_NUM_FX_FLOATS];      // +576
+    Vector m_pFXVectors[CAMPAIGN_NUM_FX_VECTORS];   // +680
+    CExoArrayList<CConversationHistoryEntry*> m_aConversationHistory; // +740
+    int m_nConversationHistoryStart;        // +752
+    int m_nLoadScreenIndex;                 // +756
     int m_nAreaTransitionMovie;             // +760
     CResRef m_cRegisteredScript;            // +764
     int m_nRunningRegisteredScript;         // +780
-    unsigned char m_pReserved784[4];        // +784, not named yet
+    CCutsceneStuntModelManager* m_pStuntModelManager;   // +784
     CCombatRetryData* m_pCombatRetryData;   // +788
     int m_bCombatStyleShoutOverride;        // +792
-    unsigned char m_pReserved796[4];        // +796, not named yet
+    int m_nCountYPound;                     // +796
     int m_nInGameLoopTab;                   // +800
-    unsigned char m_pReserved804[28];       // +804, not named yet
+    CObjectId m_oidLastConversationSpeaker; // +804
+    CExoString m_sMostRecentSavePath;       // +808
+    CExoString m_sMostRecentSave;           // +820
     int m_nDialogShotConstraint;            // +832
-    unsigned char m_pReserved836[12];       // +836, not named yet
+    int m_bWaitOnSoundReady;                // +836
+    unsigned __int64 m_nWaitOnSoundReadyTime;   // +840
     int m_nLoadType;                        // +848, CAMPAIGN_LOAD_
+    int m_bImportedPlayer;                  // +852
 };
 
 extern int g_bInHenchmanPolymorph;

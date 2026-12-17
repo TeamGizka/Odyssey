@@ -19,6 +19,9 @@ class CObjectId;
 #define TUTORIAL_TYPE_MASK      0xFF000000
 #define TUTORIAL_ID_MASK        0x00FFFFFF
 
+// The speaker of the tutorial lines in the conversation history
+#define TUTORIAL_SPEAKER_STRREF     72269
+
 enum eTutorial
 {
     TUTORIAL_NONE               = 0x01000000,

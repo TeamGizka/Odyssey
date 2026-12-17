@@ -2971,7 +2971,7 @@ void CGameObject_AI::SetConversationDelay(float fDelay, unsigned long oidSpeaker
 BOOL CGameObject_AI::GetConversationDelay()
 {
     CGameObject* pSpeaker = g_pAppBase->m_pCampaign->GetGameObject((unsigned long)m_nConversationState);
-    if (g_pAppBase->m_pCampaign->m_bSkipConversationDelay || (pSpeaker && pSpeaker->GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED)))
+    if (g_pAppBase->m_pCampaign->m_pAnimatedCamera || (pSpeaker && pSpeaker->GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED)))
     {
         return FALSE;
     }

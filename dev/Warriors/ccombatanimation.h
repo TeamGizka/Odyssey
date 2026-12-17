@@ -63,6 +63,7 @@ class CCombatAnimation
 {
 public:
     void NotifyAnimationDone(char* szAnimation, int bTransition);
+    void StartStyleSwitchAnimations(unsigned int nStyle, unsigned char nStyleLevel, unsigned int nStyleIndex, int bInstant);
     void ResetExcludingMeta(int bResetQueue, int bResetMeta);
     void Reset(int bResetQueue, int bResetMeta);
     int QueueCombatAnimation(CCombatAnimationElement& cElement, int bInstant);

@@ -137,6 +137,9 @@ public:
     void UnacquireSoundSet(CSoundSet** ppSoundSet);
     BOOL AcquireSoundSet(const CExoString& sSoundSet, CSoundSet** ppSoundSet);
     void DoXACTWork();
+    void ActivateUpdateThread();
+    void DeactivateUpdateThread();
+    void SetListenerPosition(float fX, float fY, float fZ);
     void SetListenerVolume(float fVolume);
     CSoundCueBank* GetSoundCueBank(const CExoString& sCue);
     void SetParameter(CSoundCue* pCue, CExoString sParameter, float fValue, unsigned short nTime);

@@ -186,7 +186,13 @@ public:
     virtual void SetJittering(const Vector& vMovement, const Vector& vDesiredMovement, int nFrameCount);
     virtual void SetStuckThisFrame(int bStuck);
 
-    CJournal* WipeJournal();
+    // PC 0x00426570
+    CJournal* WipeJournal()
+    {
+        delete m_pJournal;
+        m_pJournal = new CJournal(this);
+        return m_pJournal;
+    }
     void ClearPassiveSelection(int bUpdatePanel);
     CObjectId GetSelectedObjectId();
     void OnExploreButtonAction();

@@ -910,7 +910,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
         DisplayFloatingText(pSpeaker->GetId().m_nId, m_pEntries[nEntry].m_lsText, m_oidCurrentPlayer, m_nCurrentPlayerGender, sVoiceOver, bOneLiner, m_oidLastReplySpeaker, fDuration, FALSE, m_pEntries[nEntry].m_bSkippable, TRUE);
     }
 
-    if (g_pAppBase->m_pCampaign->m_bSkipConversationDelay && m_oidPlayer != OBJECT_INVALID)
+    if (g_pAppBase->m_pCampaign->m_pAnimatedCamera && m_oidPlayer != OBJECT_INVALID)
     {
         fDuration = 0.0f;
     }

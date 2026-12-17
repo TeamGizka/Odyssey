@@ -54,6 +54,8 @@ public:
     void DoMGEncounter(CExoString& sArea, CExoString& sWaypoint, int nGroup, CTrigger* pTrigger);
     void DeactivateCombatMode(CObjectId oidCreature);
     int ActivateFocusMode(CObjectId oidCreature);
+    unsigned short GetCombatState();
+    void EnableCombatInput(int bEnable);
     void DeactivateFocusMode(int bInstant, int bForce);
     const char* GetLastWorldMapDestination();
     BOOL TestAndSetCutscene(const CExoString& sCutscene);
@@ -68,9 +70,12 @@ public:
     CCampaign* GetCampaign() { return m_pCampaign; }
 
     int m_nBuildNumber;                     // +0
-    unsigned char m_pReserved4[28];         // +4, not named yet
+    unsigned long m_nVersion;               // +4, the version saved with the game
+    unsigned char m_pReserved8[24];         // +8, not named yet
     float m_fFrameTime;                     // +32, the seconds of the frame
-    unsigned char m_pReserved36[16];        // +36, not named yet
+    unsigned char m_pReserved36[4];         // +36, not named yet
+    unsigned __int64 m_nCutsceneEndTime;    // +40
+    unsigned char m_pReserved48[4];         // +48, not named yet
     int m_bInMainMenu;                      // +52
     unsigned char m_pReserved56[4];         // +56, not named yet
     int m_bGamePaused;                      // +60
@@ -128,6 +133,18 @@ public:
         }
         return m_pDeathTypes;
     }
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CPreventGameFromDrawing
+//
+//  Held while the game screen must not be drawn.
+///////////////////////////////////////////////////////////////////////////////
+
+class CPreventGameFromDrawing
+{
+public:
+    static int m_nReferences;
 };
 
 extern CAppBase* g_pAppBase;

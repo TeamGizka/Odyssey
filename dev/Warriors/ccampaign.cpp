@@ -1,0 +1,6282 @@
+///////////////////////////////////////////////////////////////////////////////
+//  ccampaign.cpp
+//
+//  The running campaign: loading and saving the game, the areas, the
+//  cutscenes and the minigames.
+///////////////////////////////////////////////////////////////////////////////
+
+#include <windows.h>
+#include <stdio.h>
+#include <math.h>
+#include "ccampaign.h"
+#include "cappbase.h"
+#include "carea.h"
+#include "CCreature.h"
+#include "cplayercreature.h"
+#include "cguimanager.h"
+#include "cpanelloadingscreen.h"
+#include "cgameoptions.h"
+#include "crebootinfo.h"
+#include "cfactions.h"
+#include "ctutorial.h"
+#include "worldtimer.h"
+#include "ccrusteffect.h"
+#include "cinputtypemanager.h"
+#include "pathfind.h"
+#include "cgameobject_ai.h"
+#include "controllerrumble.h"
+#include "careamap.h"
+#include "crules.h"
+#include "cguimessagebox.h"
+#include "cpanelmain.h"
+#include "cpanelplayerstatus.h"
+#include "ccombatanimation.h"
+#include "cconversation.h"
+#include "cfloatymanager.h"
+#include "cbehaviourcamera.h"
+#include "ccutscenestuntmodel.h"
+#include "cengineanimation.h"
+#include "canimbase.h"
+#include "cstatuslist.h"
+#include "ccombat.h"
+#include "cstyleanimstorage.h"
+#include "cgameeffect.h"
+#include "../minigame/cminigame.h"
+#include "../script/script.h"
+#include "../exosound/exosound.h"
+#include "../Aurora/aurora.h"
+#include "../Aurora/aurscene.h"
+#include "../Aurora/aurcamera.h"
+#include "../Aurora/aurtexman.h"
+#include "exotlktable.h"
+#include "resgff.h"
+#include "Lti/RenderSystem.h"
+
+// The scene the areas render into
+extern CAurScene* g_pScene;
+
+// The time of the current update
+extern unsigned __int64 g_nCurrentUpdate;
+
+// The most recent save of the player
+CExoString CCampaign::mruSave;
+
+// Set while the player turns into a henchman and back
+int g_bInHenchmanPolymorph = FALSE;
+
+//
+// PC 0x0042D7B0
+CCampaign::CCampaign()
+{
+    m_pCamera = NewCAurCamera("camera");
+    float fNear;
+    float fFar;
+    m_pCamera->GetClipDist(fNear, fFar);
+    m_pCamera->SetClipDist(fNear, 1000000.0f);
+    m_pMiniGame = NULL;
+    m_pMiniGames = NULL;
+    m_nNumMiniGames = 0;
+    m_nHintNum = 0;
+    m_pTagLookup = NULL;
+    m_nTagLookupSize = 0;
+    m_nTagLookupAllocated = 0;
+    m_nLoadStep = -1;
+    m_nLoadSteps = -1;
+    m_pReserved460[0] = 0;
+    m_fLoadProgress = 1.0f;
+    m_pPathEngine = new CPathEngine();
+    m_bAutoSavePlotPoint = FALSE;
+    m_bAutoSave = FALSE;
+    m_bPendingNewArea = FALSE;
+    m_nStartTime = 0;
+    m_nTimePlayed = 0;
+    m_cAutoSaveImage = "";
+    m_oidActiveArea = OBJECT_INVALID;
+    m_pConversationObject = NULL;
+    m_fAnimatedCameraTime = 0.0f;
+    m_pAnimatedCamera = NULL;
+    m_pAnimatedCameraHook = NULL;
+    m_sAnimatedCameraModel = "";
+    m_nHexGridSize = 0;
+    m_nConversationCutscenes = 0;
+    m_nScriptCutscenes = 0;
+    m_fViewAngle = 0.0f;
+    m_bAnimatedCameraPausedConversation = FALSE;
+    m_bPlayerIsDeadTimer = FALSE;
+    m_nPlayerIsDeadTime = 0;
+    m_nConversationHistoryStart = 0;
+    m_bImportedPlayer = FALSE;
+    m_nLoadType = CAMPAIGN_LOAD_NORMAL;
+    m_pMiniGameInput = NULL;
+    m_bLoadedFromAreaTransition = FALSE;
+    m_nRunningRegisteredScript = FALSE;
+    m_pStuntModelManager = NULL;
+    m_pCombatRetryData = NULL;
+    m_bCombatStyleShoutOverride = FALSE;
+    m_pCutsceneInput = NULL;
+    m_nCountYPound = 0;
+    m_nInGameLoopTab = 0;
+    m_nDialogShotConstraint = 0;
+    m_bWaitOnSoundReady = FALSE;
+    m_nWaitOnSoundReadyTime = 0;
+    m_nLoadHintOverride = -1;
+    m_nAreaTransitionMovie = -1;
+    m_nDeathHintOverride = -1;
+    m_oidLastConversationSpeaker = OBJECT_INVALID;
+    m_nReserved416 = 1;
+}
+
+// PC 0x0042CB10
+CCampaign::~CCampaign()
+{
+    Clean();
+    DestroyStorageLists();
+
+    for (int nEntry = 0; nEntry < m_aConversationHistory.num; nEntry++)
+    {
+        if (m_aConversationHistory[nEntry])
+        {
+            delete m_aConversationHistory[nEntry];
+            m_aConversationHistory[nEntry] = NULL;
+        }
+    }
+    m_aConversationHistory.SetSize(0);
+
+    if (m_pMiniGames)
+    {
+        delete[] m_pMiniGames;
+        m_pMiniGames = NULL;
+    }
+    m_nNumMiniGames = 0;
+
+    if (m_pCamera)
+    {
+        delete m_pCamera;
+        m_pCamera = NULL;
+    }
+    if (m_pPathEngine)
+    {
+        delete m_pPathEngine;
+        m_pPathEngine = NULL;
+    }
+    if (m_pStuntModelManager)
+    {
+        delete m_pStuntModelManager;
+    }
+    if (m_pCombatRetryData)
+    {
+        delete m_pCombatRetryData;
+    }
+}
+
+//
+// PC 0x0042F560
+int CCampaign::Load(const CExoString& sName)
+{
+    BOOL bInProgress = FALSE;
+    if (sName.Find("INPROGRESS") == -1)
+    {
+        int nResult = CopyToInProgress(sName, TRUE);
+        if (nResult)
+        {
+            RenderSystem::Log("CCampaign::Load - NO INPROGRESS SAVE(%s)\n", sName.CStr());
+            return nResult;
+        }
+    }
+    else
+    {
+        bInProgress = TRUE;
+    }
+
+    CExoString sFileName;
+    sFileName.Format("SCRATCH:\\%s\\save.sav", CAMPAIGN_INPROGRESS);
+    sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(sFileName, 0xFFFF, FALSE);
+
+    CResGFF* pGFF = new CResGFF();
+    int nResult = pGFF->GetFileData(sFileName.CStr());
+    if (nResult)
+    {
+        RenderSystem::Log("CCaompaign::Load - GetFileData(%s) FAILED\n", sFileName.CStr());
+        delete pGFF;
+        return nResult;
+    }
+
+    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))
+    {
+        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
+        UpdateScreen(FALSE, TRUE);
+    }
+
+    if (!LoadCampaignData(pGFF, sName))
+    {
+        return 4;
+    }
+
+    if (!bInProgress)
+    {
+        SetMostRecentSavegame(sName.CStr());
+    }
+    return 0;
+}
+
+// PC 0x00423F70
+int CCampaign::CopyToInProgress(const CExoString& sName, int bCopy)
+{
+    CExoString sDirectory;
+    CExoString sSearch;
+    CExoString sFileName;
+    CExoString sSaveFile;
+
+    sDirectory.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
+    sDirectory = g_pExoBase->m_pExoAliasList->ResolveFileName(sDirectory, 0xFFFF, FALSE);
+
+    if (bCopy)
+    {
+        CreateDirectory(sDirectory.CStr(), NULL);
+        sSearch.Format("%s%s", sDirectory.CStr(), "*");
+
+        WIN32_FIND_DATA cFindData;
+        HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
+        if (hFind != INVALID_HANDLE_VALUE)
+        {
+            do
+            {
+                if (cFindData.cFileName[0] != '.')
+                {
+                    sSaveFile.Format("%s%s", sDirectory.CStr(), cFindData.cFileName);
+                    if (!DeleteFile(sSaveFile.CStr()))
+                    {
+                        FindClose(hFind);
+                        return 4;
+                    }
+                }
+            }
+            while (FindNextFile(hFind, &cFindData));
+            FindClose(hFind);
+        }
+    }
+
+    sSaveFile.Format("SAVE:%s\\save.sac", sName.CStr());
+    CExoFile cFile(sSaveFile, 0xFFFF, GENERIC_READ, FALSE, FALSE);
+    unsigned int nFiles;
+    if (!cFile.FileOpened() || cFile.Read(&nFiles, 4, 1) != 4)
+    {
+        return 3;
+    }
+
+    for (unsigned int nFile = 0; nFile < nFiles; nFile++)
+    {
+        unsigned int nSize;
+        if (cFile.Read(&nSize, 4, 1) != 4)
+        {
+            return 3;
+        }
+        char* pName = new char[nSize];
+        if (cFile.Read(pName, nSize, 1) != nSize)
+        {
+            delete[] pName;
+            return 3;
+        }
+        sFileName.Format("SCRATCH:%s\\%s", CAMPAIGN_INPROGRESS, pName);
+        delete[] pName;
+
+        if (cFile.Read(&nSize, 4, 1) != 4)
+        {
+            return 3;
+        }
+        char* pData = new char[nSize];
+        if (cFile.Read(pData, nSize, 1) != nSize)
+        {
+            delete[] pData;
+            return 3;
+        }
+        if (bCopy)
+        {
+            CExoFile cOutFile(sFileName, 0xFFFF, GENERIC_WRITE, FALSE, FALSE);
+            if (!cOutFile.FileOpened())
+            {
+                delete[] pData;
+                return 1;
+            }
+            if (cOutFile.Write(pData, nSize, 1) != nSize)
+            {
+                delete[] pData;
+                return 4;
+            }
+        }
+        delete[] pData;
+    }
+    return 0;
+}
+
+//
+// TODO 0x0042DB10 CCampaign::LoadCampaignData
+
+//
+// PC 0x00425E00
+void CCampaign::SetMostRecentSavegame(char* sName)
+{
+    if (sName)
+    {
+        RenderSystem::Log("Setting MRU SAVE: %s\n", sName);
+        mruSave = sName;
+    }
+    else
+    {
+        if (mruSave.CStr() && mruSave.CStr()[0])
+        {
+            WCHAR sWideName[MAX_PATH];
+            MultiByteToWideChar(CP_UTF8, 0, mruSave.CStr(), -1, sWideName, MAX_PATH);
+            if (!SaveGameExists(sWideName))
+            {
+                RenderSystem::Log("Clearing non-existant MRU SAVE: %s\n", mruSave.CStr());
+                mruSave = "";
+            }
+        }
+        if (!mruSave.CStr() || !mruSave.CStr()[0])
+        {
+            CExoString sSearch;
+            FILETIME cNewest;
+            cNewest.dwLowDateTime = 0;
+            cNewest.dwHighDateTime = 0;
+            sSearch = g_pExoBase->m_pExoAliasList->ResolveFileName("SAVE:*", 0xFFFF, FALSE);
+
+            WIN32_FIND_DATA cFindData;
+            HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
+            if (hFind != INVALID_HANDLE_VALUE)
+            {
+                do
+                {
+                    if (cFindData.cFileName[0] != '.' && CompareFileTime(&cFindData.ftCreationTime, &cNewest) > 0)
+                    {
+                        cNewest = cFindData.ftCreationTime;
+                        mruSave = cFindData.cFileName;
+                    }
+                }
+                while (FindNextFile(hFind, &cFindData));
+            }
+            FindClose(hFind);
+            RenderSystem::Log("Found MRU SAVE game: %s\n", mruSave.CStr());
+        }
+    }
+
+    m_sMostRecentSavePath = mruSave + "\\";
+    m_sMostRecentSave = mruSave;
+}
+
+// PC 0x0042F7B0
+int CCampaign::LoadJadeMaster(const CExoString& sName)
+{
+    m_nLoadType = CAMPAIGN_LOAD_JADEMASTER;
+    int nResult = Load(sName);
+    if (nResult)
+    {
+        m_nLoadType = CAMPAIGN_LOAD_NORMAL;
+    }
+    return nResult;
+}
+
+// PC 0x0042F7E0
+int CCampaign::New()
+{
+    CResGFF* pGFF = new CResGFF(RESTYPE_SAV, "SAV ", "save");
+    if (!pGFF->m_bLoaded)
+    {
+        m_nLoadType = CAMPAIGN_LOAD_NORMAL;
+        delete pGFF;
+        return 0;
+    }
+
+    if (m_nLoadType == CAMPAIGN_LOAD_JADEMASTER)
+    {
+        m_nLoadType = CAMPAIGN_LOAD_NEW;
+        CPlayerCreature* pPlayer = GetPlayerCreature();
+        if (pPlayer)
+        {
+            pPlayer->HealFocusToFull();
+            pPlayer->SetHealth((float)pPlayer->GetHealthBase(), FALSE);
+            pPlayer->SetChi((float)pPlayer->GetChiBase(), FALSE);
+        }
+    }
+    else
+    {
+        m_nTimePlayed = 0;
+    }
+    m_nStartTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+
+    if (!g_bKiosk && !g_bCoverMount)
+    {
+        CExoString sDirectory;
+        CExoString sSearch;
+        CExoString sUnused1;
+        CExoString sUnused2;
+        CExoString sFileName;
+        sDirectory.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
+        sDirectory = g_pExoBase->m_pExoAliasList->ResolveFileName(sDirectory, 0xFFFF, FALSE);
+        sSearch.Format("%s%s", sDirectory.CStr(), "*");
+
+        WIN32_FIND_DATA cFindData;
+        HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
+        if (hFind != INVALID_HANDLE_VALUE)
+        {
+            do
+            {
+                if (cFindData.cFileName[0] != '.')
+                {
+                    sFileName.Format("%s%s", sDirectory.CStr(), cFindData.cFileName);
+                    if (!DeleteFile(sFileName.CStr()))
+                    {
+                        m_nLoadType = CAMPAIGN_LOAD_NORMAL;
+                        FindClose(hFind);
+                        return 0;
+                    }
+                }
+            }
+            while (FindNextFile(hFind, &cFindData));
+            FindClose(hFind);
+        }
+    }
+
+    int nResult = LoadCampaignData(pGFF, "");
+    m_nLoadType = CAMPAIGN_LOAD_NORMAL;
+    return nResult;
+}
+
+// PC 0x00424700
+CPlayerCreature* CCampaign::GetPlayerCreature()
+{
+    return (CPlayerCreature*)GetGameObject(0, OBJECT_TYPE_PLAYERCREATURE, 0, TRUE);
+}
+
+// PC 0x0042D250
+void CCampaign::DeactivateMiniGame()
+{
+    if (m_pMiniGame)
+    {
+        m_pMiniGame->Stop();
+        DeleteMiniGame();
+    }
+}
+
+// PC 0x004290E0
+void CCampaign::DeactivateCurrentArea()
+{
+    if (m_oidActiveArea.m_nId < OBJECT_INVALID)
+    {
+        m_pCamera->SetBehavior(NULL, true);
+
+        CPlayerCreature* pPlayer = GetPlayerCreature();
+        delete pPlayer->m_pReserved2028;
+        pPlayer->m_pReserved2028 = NULL;
+
+        if (g_pAppBase->GetCombatState())
+        {
+            g_pAppBase->DeactivateCombatMode(OBJECT_INVALID);
+        }
+
+        CGameObject* pObject;
+        if (GetGameObject(m_oidActiveArea, &pObject) == RC_SUCCESS)
+        {
+            CArea* pArea = pObject->AsCArea();
+            if (pArea)
+            {
+                pArea->DeactivateArea();
+                CExoString sArea(pArea->m_cResRef.GetResRefStr());
+                CExoString sLayout(pArea->GetLayout()->GetResRefStr());
+                Clean();
+                DestroyStorageLists();
+                CCrustEffect::Clean();
+                delete g_pScene;
+                g_pScene = NULL;
+
+                CExoString sFileName;
+                sFileName = "HD0:\\Data\\";
+                sFileName = sFileName + sArea;
+                sFileName = sFileName + "\\";
+                sFileName = sFileName + sLayout;
+                g_pExoResMan->RemoveResourceImageFile(sFileName);
+                sFileName = sFileName + "-a";
+                g_pExoResMan->RemoveResourceImageFile(sFileName);
+                sFileName = "HD0:\\Data\\";
+                sFileName = sFileName + sLayout;
+                g_pExoResMan->RemoveResourceImageFile(sFileName);
+                sFileName = sFileName + "-a";
+                g_pExoResMan->RemoveResourceImageFile(sFileName);
+            }
+            else
+            {
+                delete g_pScene;
+                g_pScene = NULL;
+            }
+        }
+    }
+}
+
+// PC 0x0042D2E0
+void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocString lsText, const CResRef& cSoundBank)
+{
+    if (lsText.m_dwStringRef == STRREF_INVALID && (!lsText.m_sString.CStr() || !lsText.m_sString.CStr()[0]))
+    {
+        return;
+    }
+
+    lsText.m_nTlkFlags = 0;
+    if (lsSpeaker.m_dwStringRef == TUTORIAL_SPEAKER_STRREF)
+    {
+        BOOL bFound = FALSE;
+        for (int nEntry = 0; nEntry < m_aConversationHistory.num && !bFound; nEntry++)
+        {
+            bFound = m_aConversationHistory[nEntry]->m_lsSpeaker.m_dwStringRef == TUTORIAL_SPEAKER_STRREF &&
+                     m_aConversationHistory[nEntry]->m_lsText.m_dwStringRef == lsText.m_dwStringRef;
+        }
+        if (bFound)
+        {
+            return;
+        }
+    }
+
+    if (m_aConversationHistory.num < CAMPAIGN_MAX_CONVERSATION_HISTORY)
+    {
+        CConversationHistoryEntry* pEntry = new CConversationHistoryEntry;
+        pEntry->m_lsSpeaker = lsSpeaker;
+        pEntry->m_lsText = lsText;
+        pEntry->m_cSoundBank = cSoundBank;
+        m_aConversationHistory.Add(pEntry);
+    }
+    else
+    {
+        m_aConversationHistory[m_nConversationHistoryStart]->m_lsSpeaker = lsSpeaker;
+        m_aConversationHistory[m_nConversationHistoryStart]->m_lsText = lsText;
+        m_aConversationHistory[m_nConversationHistoryStart]->m_cSoundBank = cSoundBank;
+        m_nConversationHistoryStart = (m_nConversationHistoryStart + 1) % CAMPAIGN_MAX_CONVERSATION_HISTORY;
+    }
+}
+
+// PC 0x004246D0
+CArea* CCampaign::GetActiveArea()
+{
+    CGameObject* pObject = NULL;
+    GetGameObject(m_oidActiveArea, &pObject);
+    if (pObject)
+    {
+        return pObject->AsCArea();
+    }
+    return NULL;
+}
+
+// PC 0x00426640
+BOOL CCampaign::SaveInProgress(int nSaveType)
+{
+    CExoString sDirectory;
+    CExoString sFileName;
+    CExoString sGFFName;
+    CResStruct cTopStruct;
+    CResStruct cCampaignStruct;
+    CResList cAreaList;
+    CResStruct cAreaStruct;
+    CResStruct cPlayerStruct;
+    CResList cMiniGameList;
+    CResStruct cMiniGameStruct;
+    CExoString sUnused;
+
+    if (nSaveType != SAVETYPE_COMBAT_RETRY)
+    {
+        sDirectory.Format("SCRATCH:\\%s", CAMPAIGN_INPROGRESS);
+        sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(sDirectory, 0xFFFF, FALSE) + "\\";
+        CreateDirectory(sFileName.CStr(), NULL);
+        HANDLE hFile = CreateFile(sFileName.CStr(), GENERIC_ALL, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_BACKUP_SEMANTICS, NULL);
+        if (hFile == INVALID_HANDLE_VALUE)
+        {
+            return FALSE;
+        }
+        CloseHandle(hFile);
+        sGFFName = sFileName + "\\save";
+    }
+
+    CResGFF* pGFF = new CResGFF();
+    if (pGFF->CreateGFFFile(&cTopStruct, "SAV "))
+    {
+        pGFF->AddStructToStruct(&cCampaignStruct, &cTopStruct, "Campaign", 0);
+        if (g_pAppBase->m_nVersion)
+        {
+            pGFF->WriteFieldDWORD(&cCampaignStruct, g_pAppBase->m_nVersion, "Version");
+        }
+        pGFF->WriteFieldCResRef(&cCampaignStruct, m_cResRef, "ResRef");
+        Vector vPosition = m_pCamera->GetPosition();
+        if (!equal(vPosition, Vector(0.0f, 0.0f, 0.0f)))
+        {
+            pGFF->WriteFieldVector(&cCampaignStruct, vPosition, "CameraPos");
+        }
+        Quaternion qOrientation = m_pCamera->GetOrientation();
+        if (!(qOrientation.m_fX == 0.0f && qOrientation.m_fY == 0.0f && qOrientation.m_fZ == 0.0f && qOrientation.m_fW == 1.0f))
+        {
+            pGFF->WriteFieldQuaternion(&cCampaignStruct, qOrientation, "CameraOrient");
+        }
+        pGFF->WriteFieldDWORD(&cCampaignStruct, m_nHintNum, "HintNum", 0);
+        pGFF->WriteFieldDWORD(&cCampaignStruct, m_nLoadHintOverride, "HintOverride", (unsigned int)-1);
+        if ((unsigned char)m_nCountYPound != 1)
+        {
+            pGFF->WriteFieldBYTE(&cCampaignStruct, (unsigned char)m_nCountYPound, "CountYPound");
+        }
+        pGFF->WriteFieldINT(&cCampaignStruct, m_nInGameLoopTab, "LastRing", 0);
+
+        unsigned long nCalendarDay;
+        unsigned long nTimeOfDay;
+        g_pAppBase->m_pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+        pGFF->WriteFieldDWORD(&cCampaignStruct, nCalendarDay, "WTCalendar");
+        pGFF->WriteFieldDWORD(&cCampaignStruct, nTimeOfDay, "WTTimeOf");
+        unsigned __int64 nTimePlayed = GetPlayedTime();
+        if (nTimePlayed)
+        {
+            pGFF->WriteFieldDWORD64(&cCampaignStruct, nTimePlayed, "TimePlayed");
+        }
+        pGFF->WriteFieldDWORD(&cCampaignStruct, m_nReserved416, "Chapter", 1);
+        pGFF->WriteFieldDWORD(&cCampaignStruct, m_nMinCombatDifficulty, "MinCombatDiff");
+        pGFF->WriteFieldDWORD(&cCampaignStruct, g_pExoBase->m_nRandomSeed, "RandomSeed");
+        m_cVarTable.SaveVarTable(pGFF, &cCampaignStruct);
+        g_pRules->m_cFactions.SaveOverrideList(pGFF);
+        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_MINI_MAP))
+        {
+            pGFF->WriteFieldINT(&cCampaignStruct, CPanelAreaMiniMap::m_eMode, "MinimapMode", 0);
+        }
+
+        if (pGFF->AddList(&cAreaList, &cTopStruct, "AreaList"))
+        {
+            BOOL bFailed = FALSE;
+            for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+            {
+                if (!pGFF->AddListElement(&cAreaStruct, &cAreaList, 0))
+                {
+                    bFailed = TRUE;
+                    break;
+                }
+                pGFF->WriteFieldCResRef(&cAreaStruct, m_aAreaCache[nArea].m_cResRef, "ResRef");
+                pGFF->WriteFieldCExoString(&cAreaStruct, m_aAreaCache[nArea].m_sTag, "Tag", "");
+                pGFF->WriteFieldCExoLocString(&cAreaStruct, m_aAreaCache[nArea].m_lsName, "AreaName", CExoLocString());
+                pGFF->WriteFieldWORD(&cAreaStruct, m_aAreaCache[nArea].m_nState, "AreaState", 3);
+                pGFF->WriteFieldDWORD(&cAreaStruct, m_aAreaCache[nArea].m_nVisits, "AreaVisits", 0);
+                pGFF->WriteFieldDWORD(&cAreaStruct, m_aAreaCache[nArea].m_nHintsUsed, "HintsUsed", 0);
+            }
+
+            if (!bFailed)
+            {
+                if (nSaveType == SAVETYPE_COMBAT_RETRY)
+                {
+                    if (m_pCombatRetryData)
+                    {
+                        delete m_pCombatRetryData;
+                        m_pCombatRetryData = NULL;
+                    }
+                    m_pCombatRetryData = new CCombatRetryData();
+                }
+
+                if (SaveAreaSave(sFileName + "\\", nSaveType) &&
+                    pGFF->AddStructToStruct(&cPlayerStruct, &cTopStruct, "PlayerCreature", 0) &&
+                    GetPlayerCreature()->Save(pGFF, &cPlayerStruct) &&
+                    pGFF->AddList(&cMiniGameList, &cTopStruct, "MiniGameList"))
+                {
+                    for (unsigned long nMiniGame = 0; nMiniGame < m_nNumMiniGames; nMiniGame++)
+                    {
+                        pGFF->AddListElement(&cMiniGameStruct, &cMiniGameList, 0);
+                        pGFF->WriteFieldCResRef(&cMiniGameStruct, m_pMiniGames[nMiniGame], "ResRef");
+                    }
+
+                    CResList cHistoryList;
+                    CResStruct cHistoryStruct;
+                    int nHistory = g_pAppBase->m_pCampaign->m_aConversationHistory.num;
+                    if (nHistory && pGFF->AddList(&cHistoryList, &cCampaignStruct, "ConvHistList"))
+                    {
+                        CExoLocString lsNoSpeaker;
+                        CExoLocString lsNoText;
+                        CResRef cNoSoundBank;
+                        int nStart = g_pAppBase->m_pCampaign->m_nConversationHistoryStart;
+                        for (int nEntry = 0; nEntry < nHistory; nEntry++)
+                        {
+                            if (pGFF->AddListElement(&cHistoryStruct, &cHistoryList, nEntry))
+                            {
+                                int nIndex = (nStart + nEntry) % CAMPAIGN_MAX_CONVERSATION_HISTORY;
+                                pGFF->WriteFieldCExoLocString(&cHistoryStruct, m_aConversationHistory[nIndex]->m_lsSpeaker, "Speaker", CExoLocString());
+                                pGFF->WriteFieldCExoLocString(&cHistoryStruct, m_aConversationHistory[nIndex]->m_lsText, "Text", CExoLocString());
+                                pGFF->WriteFieldCResRef(&cHistoryStruct, m_aConversationHistory[nIndex]->m_cSoundBank, "SoundBank", "");
+                            }
+                        }
+                    }
+
+                    CTutorial cTutorial;
+                    cTutorial.Save(pGFF, &cCampaignStruct);
+
+                    if (nSaveType == SAVETYPE_COMBAT_RETRY)
+                    {
+                        if (pGFF->WriteGFFToPointer(&m_pCombatRetryData->m_pCampaignData, m_pCombatRetryData->m_nCampaignDataSize))
+                        {
+                            delete pGFF;
+                            return TRUE;
+                        }
+                        if (m_pCombatRetryData)
+                        {
+                            delete m_pCombatRetryData;
+                        }
+                        m_pCombatRetryData = NULL;
+                    }
+                    else if (pGFF->WriteGFFFile(sGFFName, RESTYPE_SAV))
+                    {
+                        delete pGFF;
+                        return TRUE;
+                    }
+                }
+            }
+        }
+    }
+
+    RenderSystem::Log("CCampaign::SaveInProgress FAILED\n");
+    delete pGFF;
+    if (nSaveType != SAVETYPE_COMBAT_RETRY)
+    {
+        DeleteFile(sFileName.CStr());
+    }
+    return FALSE;
+}
+
+// PC 0x00424A80
+unsigned __int64 CCampaign::GetPlayedTime()
+{
+    return m_nTimePlayed - m_nStartTime + g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+}
+
+// PC 0x004273D0
+BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
+{
+    CExoString sAutoSave;
+    int nAutoSaves = 0;
+    CExoString sQuickSave;
+    CExoString sSearch;
+    sAutoSave = g_pExoBase->m_pTlkTable->GetSimpleString(210, TRUE, 0);
+    sQuickSave = g_pExoBase->m_pTlkTable->GetSimpleString(20, TRUE, 0);
+    sSearch.Format("SAVE:*");
+    sSearch = g_pExoBase->m_pExoAliasList->ResolveFileName(sSearch, 0xFFFF, FALSE);
+
+    int nHighest = 0;
+    SYSTEMTIME cSystemTime;
+    FILETIME cOldest;
+    char sOldest[MAX_PATH];
+    GetLocalTime(&cSystemTime);
+    SystemTimeToFileTime(&cSystemTime, &cOldest);
+
+    WIN32_FIND_DATA cFindData;
+    HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
+    if (hFind != INVALID_HANDLE_VALUE)
+    {
+        do
+        {
+            int nNumber = 0;
+            if (!_strnicmp(cFindData.cFileName, sAutoSave.CStr(), strlen(sAutoSave.CStr())))
+            {
+                nNumber = atol(&cFindData.cFileName[strlen(sAutoSave.CStr())]);
+                if (CompareFileTime(&cFindData.ftCreationTime, &cOldest) < 0)
+                {
+                    cOldest = cFindData.ftCreationTime;
+                    strcpy(sOldest, cFindData.cFileName);
+                }
+                nAutoSaves++;
+            }
+            else if (!_strnicmp(cFindData.cFileName, sQuickSave.CStr(), strlen(sQuickSave.CStr())))
+            {
+                nNumber = atol(&cFindData.cFileName[strlen(sQuickSave.CStr())]);
+            }
+            if (nNumber > nHighest)
+            {
+                nHighest = nNumber;
+            }
+        }
+        while (FindNextFile(hFind, &cFindData));
+        FindClose(hFind);
+    }
+
+    nNextNumber = nHighest + 1;
+    if (nAutoSaves >= 100)
+    {
+        WCHAR sWideName[MAX_PATH + 1];
+        MultiByteToWideChar(CP_UTF8, 0, sOldest, -1, sWideName, MAX_PATH + 1);
+        Delete(sWideName);
+    }
+    return TRUE;
+}
+
+// The steps of a save in progress on the loading screen
+#define SAVE_LOADING_SCREEN_STEP(bPresent) \
+    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN)) \
+    { \
+        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep(); \
+        UpdateScreen(FALSE, bPresent); \
+    }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00427720
+BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
+{
+    CExoString sSaveName;
+    BOOL bPresent = CPreventGameFromDrawing::m_nReferences == 0;
+    CExoString sDirectory;
+    CExoString sUnused;
+
+    if (g_bKiosk || g_bCoverMount)
+    {
+        return TRUE;
+    }
+
+    g_pExoSound->ActivateUpdateThread();
+    EXOWARNING(nSaveType != SAVETYPE_PLOTPOINT, "Plot Point saves are deprecated. Do not use because one day this message will turn into an assert.");
+    if (!SaveInProgress(nSaveType))
+    {
+        g_pExoSound->DeactivateUpdateThread();
+        return FALSE;
+    }
+
+    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN) && nSaveType != SAVETYPE_INPROGRESS)
+    {
+        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
+        UpdateScreen(FALSE, bPresent);
+    }
+
+    WCHAR sWideName[MAX_PATH + 1];
+    switch (nSaveType)
+    {
+    case SAVETYPE_COMBAT_RETRY:
+    case SAVETYPE_INPROGRESS:
+        g_pExoSound->DeactivateUpdateThread();
+        return TRUE;
+
+    case SAVETYPE_PLOTPOINT:
+        sSaveName = "PP_";
+        sSaveName = sSaveName + sName;
+        MultiByteToWideChar(CP_UTF8, 0, sSaveName.CStr(), -1, sWideName, MAX_PATH + 1);
+        if (SaveGameExists(sWideName))
+        {
+            Delete(sWideName);
+        }
+        break;
+
+    case SAVETYPE_AUTOSAVE:
+    {
+        STR_RES strRes;
+        int nNumber;
+        DeleteOldestAutoSave(nNumber);
+        sSaveName = g_pExoBase->m_pTlkTable->GetSimpleString(210, TRUE, 0);
+        sSaveName = sSaveName + " " + CExoString(nNumber);
+        unsigned int nHours;
+        unsigned int nMinutes;
+        unsigned int nSeconds;
+        GetFormattedPlayedTime(&nHours, &nMinutes, &nSeconds);
+        g_pExoBase->m_pTlkTable->SetCustomToken(0, CExoString(nHours));
+        g_pExoBase->m_pTlkTable->SetCustomToken(1, CExoString(nMinutes));
+        g_pExoBase->m_pTlkTable->SetCustomToken(2, CExoString(GetPlayerCreature()->m_nLevel));
+        g_pExoBase->m_pTlkTable->Fetch(231, strRes, 0, TRUE, TRUE);
+        sSaveName = sSaveName + " " + strRes.m_sString;
+        MultiByteToWideChar(CP_UTF8, 0, sSaveName.CStr(), -1, sWideName, MAX_PATH + 1);
+        if (SaveGameExists(sWideName) == TRUE)
+        {
+            Delete(sWideName);
+        }
+        break;
+    }
+
+    default:
+        sSaveName = sName;
+        MultiByteToWideChar(CP_UTF8, 0, sSaveName.CStr(), -1, sWideName, MAX_PATH + 1);
+        break;
+    }
+
+    sDirectory.Format("SAVE:%s", sSaveName.CStr());
+    sDirectory = g_pExoBase->m_pExoAliasList->ResolveFileName(sDirectory, 0xFFFF, FALSE);
+    if (!CreateDirectory(sDirectory.CStr(), NULL))
+    {
+        g_pExoSound->DeactivateUpdateThread();
+        return FALSE;
+    }
+
+    SAVE_LOADING_SCREEN_STEP(bPresent);
+
+    CExoString sInProgress;
+    sInProgress.Format("SCRATCH:%s\\", CAMPAIGN_INPROGRESS);
+    sInProgress = g_pExoBase->m_pExoAliasList->ResolveFileName(sInProgress, 0xFFFF, FALSE);
+    CExoString sImage = sDirectory + "\\SaveImage.tga";
+    AurSaveGameSnapshot(sImage.CStr(), 512, true, false);
+
+    unsigned int nFiles = 0;
+    CExoString sSearch;
+    CExoString sFileName;
+    SAVE_LOADING_SCREEN_STEP(bPresent);
+
+    sFileName.Format("SAVE:%s\\save.sac", sSaveName.CStr());
+    CExoFile cFile(sFileName, 0xFFFF, GENERIC_WRITE, FALSE, FALSE);
+    if (!cFile.FileOpened() || cFile.Write(&nFiles, 4, 1) != 4)
+    {
+        g_pExoSound->DeactivateUpdateThread();
+        return FALSE;
+    }
+
+    sSearch.Format("%s%s", sInProgress.CStr(), "*");
+    WIN32_FIND_DATA cFindData;
+    HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
+    if (hFind != INVALID_HANDLE_VALUE)
+    {
+        do
+        {
+            if (cFindData.cFileName[0] == '.')
+            {
+                continue;
+            }
+            sFileName.Format("SCRATCH:%s\\%s", CAMPAIGN_INPROGRESS, cFindData.cFileName);
+            unsigned int nSize = strlen(cFindData.cFileName) + 1;
+            if (cFile.Write(&nSize, 4, 1) != 4 || cFile.Write(cFindData.cFileName, nSize, 1) != nSize)
+            {
+                g_pExoSound->DeactivateUpdateThread();
+                return FALSE;
+            }
+            CExoFile cInFile(sFileName, 0xFFFF, GENERIC_READ, FALSE, FALSE);
+            nSize = cInFile.GetSize();
+            char* pData = new char[nSize];
+            if (cInFile.Read(pData, nSize, 1) != nSize || cFile.Write(&nSize, 4, 1) != 4 ||
+                cFile.Write(pData, nSize, 1) != nSize)
+            {
+                delete[] pData;
+                g_pExoSound->DeactivateUpdateThread();
+                return FALSE;
+            }
+            delete[] pData;
+            nFiles++;
+        }
+        while (FindNextFile(hFind, &cFindData));
+        FindClose(hFind);
+    }
+
+    if (!cFile.Seek(0, 0) || cFile.Write(&nFiles, 4, 1) != 4)
+    {
+        g_pExoSound->DeactivateUpdateThread();
+        return FALSE;
+    }
+
+    g_pAppBase->m_pGameOptions->m_nShellChapter = m_nReserved416;
+    g_pAppBase->m_pGameOptions->SaveToDisk();
+    SetMostRecentSavegame(sSaveName.CStr());
+    return TRUE;
+}
+
+// PC 0x00424B30
+BOOL CCampaign::SaveGameExists(const wchar_t* sName)
+{
+    CExoString sFileName;
+    char sMultiByteName[128];
+    sMultiByteName[WideCharToMultiByte(CP_UTF8, 0, sName, wcslen(sName), sMultiByteName, 128, NULL, NULL)] = 0;
+    sFileName.Format("SAVE:%s\\save.sac", sMultiByteName);
+    CExoFile cFile(sFileName, 0xFFFF, GENERIC_READ, FALSE, FALSE);
+    return cFile.FileOpened();
+}
+
+// PC 0x004244C0
+BOOL CCampaign::Delete(const wchar_t* sName)
+{
+    CExoString sFileName;
+    char sMultiByteName[128];
+    sMultiByteName[WideCharToMultiByte(CP_UTF8, 0, sName, wcslen(sName), sMultiByteName, 128, NULL, NULL)] = 0;
+    sFileName.Format("SAVE:%s\\SaveImage.tga", sMultiByteName);
+    sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(sFileName, 0xFFFF, FALSE);
+    DeleteFile(sFileName.CStr());
+    sFileName.Format("SAVE:%s\\save.sac", sMultiByteName);
+    sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(sFileName, 0xFFFF, FALSE);
+    DeleteFile(sFileName.CStr());
+    sFileName.Format("SAVE:%s", sMultiByteName);
+    sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(sFileName, 0xFFFF, FALSE);
+    RemoveDirectory(sFileName.CStr());
+    return TRUE;
+}
+
+// PC 0x00424AB0
+void CCampaign::GetFormattedPlayedTime(unsigned int* pHours, unsigned int* pMinutes, unsigned int* pSeconds)
+{
+    unsigned int nSeconds = (unsigned int)(GetPlayedTime() / 1000000);
+    unsigned int nHours = nSeconds / 3600;
+    unsigned int nMinutes = nSeconds % 3600 / 60;
+    nSeconds = nSeconds % 3600 % 60;
+    if (pHours)
+    {
+        *pHours = nHours;
+    }
+    if (pMinutes)
+    {
+        *pMinutes = nMinutes;
+    }
+    if (pSeconds)
+    {
+        *pSeconds = nSeconds;
+    }
+}
+
+// PC 0x004246A0
+void CCampaign::OnDifficultyChange(unsigned int nDifficulty)
+{
+    if (nDifficulty < m_nMinCombatDifficulty)
+    {
+        RenderSystem::Log("***** New Min Combat Diff: %u\n", nDifficulty);
+        m_nMinCombatDifficulty = nDifficulty;
+    }
+}
+
+// PC 0x00428350
+BOOL CCampaign::SaveJadeMaster()
+{
+    CExoString sSaveName;
+    CExoString sDirectory;
+    CExoString sUnused;
+
+    g_pExoSound->ActivateUpdateThread();
+    if (!SaveInProgress(SAVETYPE_NORMAL))
+    {
+        g_pExoSound->DeactivateUpdateThread();
+        return FALSE;
+    }
+
+    int nNumber;
+    DeleteOldestAutoSave(nNumber);
+    sSaveName = CExoString("Msav ") + CExoString(nNumber);
+    STR_RES strRes;
+    unsigned int nHours;
+    unsigned int nMinutes;
+    unsigned int nSeconds;
+    GetFormattedPlayedTime(&nHours, &nMinutes, &nSeconds);
+    g_pExoBase->m_pTlkTable->SetCustomToken(0, CExoString(nHours));
+    g_pExoBase->m_pTlkTable->SetCustomToken(1, CExoString(nMinutes));
+    g_pExoBase->m_pTlkTable->SetCustomToken(2, CExoString(GetPlayerCreature()->m_nLevel));
+    g_pExoBase->m_pTlkTable->Fetch(231, strRes, 0, TRUE, TRUE);
+    sSaveName = sSaveName + " " + strRes.m_sString;
+
+    WCHAR sWideName[MAX_PATH + 1];
+    MultiByteToWideChar(CP_UTF8, 0, sSaveName.CStr(), -1, sWideName, MAX_PATH + 1);
+    if (SaveGameExists(sWideName) == TRUE)
+    {
+        Delete(sWideName);
+    }
+
+    sDirectory.Format("SAVE:%s", sSaveName.CStr());
+    sDirectory = g_pExoBase->m_pExoAliasList->ResolveFileName(sDirectory, 0xFFFF, FALSE);
+    if (!CreateDirectory(sDirectory.CStr(), NULL))
+    {
+        g_pExoSound->DeactivateUpdateThread();
+        return FALSE;
+    }
+
+    CExoString sInProgress;
+    sInProgress.Format("SCRATCH:%s\\", CAMPAIGN_INPROGRESS);
+    sInProgress = g_pExoBase->m_pExoAliasList->ResolveFileName(sInProgress, 0xFFFF, FALSE);
+    CExoString sImage = sDirectory + "\\SaveImage.tga";
+    AurSaveGameSnapshot(sImage.CStr(), 512, true, false);
+
+    unsigned int nFiles = 0;
+    CExoString sSearch;
+    CExoString sFileName;
+    sFileName.Format("SAVE:%s\\save.sac", sSaveName.CStr());
+    CExoFile cFile(sFileName, 0xFFFF, GENERIC_WRITE, FALSE, FALSE);
+    if (!cFile.FileOpened() || cFile.Write(&nFiles, 4, 1) != 4)
+    {
+        g_pExoSound->DeactivateUpdateThread();
+        return FALSE;
+    }
+
+    sSearch.Format("%s%s", sInProgress.CStr(), "*");
+    WIN32_FIND_DATA cFindData;
+    HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
+    if (hFind != INVALID_HANDLE_VALUE)
+    {
+        do
+        {
+            if (cFindData.cFileName[0] == '.')
+            {
+                continue;
+            }
+            sFileName.Format("SCRATCH:%s\\%s", CAMPAIGN_INPROGRESS, cFindData.cFileName);
+            unsigned int nSize = strlen(cFindData.cFileName) + 1;
+            if (cFile.Write(&nSize, 4, 1) != 4 || cFile.Write(cFindData.cFileName, nSize, 1) != nSize)
+            {
+                g_pExoSound->DeactivateUpdateThread();
+                return FALSE;
+            }
+            CExoFile cInFile(sFileName, 0xFFFF, GENERIC_READ, FALSE, FALSE);
+            nSize = cInFile.GetSize();
+            char* pData = new char[nSize];
+            if (cInFile.Read(pData, nSize, 1) != nSize || cFile.Write(&nSize, 4, 1) != 4 ||
+                cFile.Write(pData, nSize, 1) != nSize)
+            {
+                delete[] pData;
+                g_pExoSound->DeactivateUpdateThread();
+                return FALSE;
+            }
+            delete[] pData;
+            nFiles++;
+        }
+        while (FindNextFile(hFind, &cFindData));
+        FindClose(hFind);
+    }
+
+    if (!cFile.Seek(0, 0) || cFile.Write(&nFiles, 4, 1) != 4)
+    {
+        g_pExoSound->DeactivateUpdateThread();
+        return FALSE;
+    }
+
+    g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
+    CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
+    pConfirmation->HideCancelButton(TRUE);
+    if (g_pAppBase->m_bJadeMasterSaveExists)
+    {
+        if (pConfirmation)
+        {
+            CExoString sText;
+            STR_RES strFormat;
+            g_pExoBase->m_pTlkTable->Fetch(87, strFormat, 0, FALSE, TRUE);
+            sText.Format(strFormat.m_sString.CStr(), sSaveName.CStr());
+            pConfirmation->SetTextLabel(sText);
+        }
+    }
+    else
+    {
+        g_pAppBase->m_bJadeMasterSaveExists = TRUE;
+        if (pConfirmation)
+        {
+            pConfirmation->SetTextLabel(86);
+        }
+    }
+
+    g_pAppBase->m_pGameOptions->m_nShellChapter = m_nReserved416;
+    g_pAppBase->m_pGameOptions->SaveToDisk();
+    return TRUE;
+}
+
+// TODO 0x00428D50 CCampaign::RunRegisteredScript (the cutscene skip panel's label and fade, members not known yet)
+
+// PC 0x00428EC0
+void CCampaign::CalculateRoom()
+{
+    CArea* pArea = GetActiveArea();
+    if (pArea)
+    {
+        pArea->CalculateRoom();
+    }
+}
+
+// PC 0x00428F00
+void CCampaign::UpdateCamera()
+{
+    if (m_pMiniGame)
+    {
+        m_pMiniGame->Update();
+    }
+
+    if (m_nHexGridSize)
+    {
+        if (m_fAnimatedCameraTime > 0.0f)
+        {
+            if (m_pAnimatedCameraHook)
+            {
+                Vector vPosition(0.0f, 0.0f, 0.0f);
+                Quaternion qOrientation;
+                m_pAnimatedCameraHook->GetWorld(vPosition, qOrientation);
+                m_pCamera->SetViewAngle(vPosition.m_fZ);
+            }
+            if (m_pAnimatedCamera)
+            {
+                CAurScene* pScene = m_pCamera->AsCAurObject()->GetScene();
+                Vector vLook = m_pCamera->GetLookDir() * 10.0f;
+                pScene->SetSceneFocus(vLook + m_pAnimatedCamera->GetPosition());
+            }
+            m_fAnimatedCameraTime -= g_pAppBase->m_fFrameTime;
+        }
+        if (m_fAnimatedCameraTime <= 0.0f)
+        {
+            if (m_bAnimatedCameraPausedConversation)
+            {
+                m_bAnimatedCameraPausedConversation = FALSE;
+                if (m_pConversationObject)
+                {
+                    CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
+                    if (pAI->m_bInConversation > 0)
+                    {
+                        pAI->m_bInConversation--;
+                    }
+                }
+            }
+            m_fAnimatedCameraTime = 0.0f;
+            CutsceneUnloadAnimatedCamera();
+        }
+        if (m_pStuntModelManager)
+        {
+            m_pStuntModelManager->Update(m_pConversationObject);
+        }
+    }
+}
+
+// PC 0x00424920
+void CCampaign::CutsceneUnloadAnimatedCamera()
+{
+    if (m_pAnimatedCamera)
+    {
+        if (m_bAnimatedCameraPausedConversation && m_pConversationObject)
+        {
+            CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
+            if (pAI->m_bInConversation > 0)
+            {
+                pAI->m_bInConversation--;
+            }
+        }
+        m_pCamera->AttachToObject(NULL, NULL, 0, 3);
+        m_pAnimatedCamera->DisableInCutscene();
+        delete m_pAnimatedCamera;
+        m_pAnimatedCamera = NULL;
+        m_pAnimatedCameraHook = NULL;
+        GetPlayerCreature()->SetCameraBehavior(BEHAVIOUR_TYPE_CUTSCENE_CAMERA, NULL);
+    }
+}
+
+// PC 0x0042CDD0
+void CCampaign::Update()
+{
+    CMiniGame* pMiniGame = m_pMiniGame;
+    CArea* pArea = GetActiveArea();
+    if (!pMiniGame && pArea)
+    {
+        pArea->Update();
+        if (m_bWaitOnSoundReady && g_pExoBase->m_pExoTimers->GetHighResolutionTimer() >= m_nWaitOnSoundReadyTime)
+        {
+            CutsceneWaitOnSoundReady(FALSE);
+        }
+    }
+
+    if (m_sPendingAreaTag.CStr() && m_sPendingAreaTag.CStr()[0])
+    {
+        m_nPendingArea = GetAreaNumberByTag(m_sPendingAreaTag);
+        if (m_nPendingArea == -1)
+        {
+            m_sPendingAreaTag = "";
+            m_sPendingWayPoint = "";
+            m_nPendingArea = -1;
+        }
+        else
+        {
+            m_bPendingNewArea = TRUE;
+        }
+    }
+
+    if (m_bPlayerIsDeadTimer == TRUE && m_nPlayerIsDeadTime <= g_nCurrentUpdate)
+    {
+        if (m_nHexGridSize)
+        {
+            m_nHexGridSize = 1;
+            EndCutscene(TRUE, FALSE, TRUE);
+        }
+        g_pAppBase->m_pGuiManager->NewPanel(PANEL_PLAYER_DEATH, 0);
+        g_pAppBase->m_bPauseRequested = TRUE;
+        g_pAppBase->m_bUnpauseRequested = FALSE;
+        m_bPlayerIsDeadTimer = FALSE;
+    }
+}
+
+// PC 0x00426200
+void CCampaign::CutsceneWaitOnSoundReady(int bWait)
+{
+    if (bWait)
+    {
+        m_bWaitOnSoundReady = TRUE;
+        m_nWaitOnSoundReadyTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer() + 2000;
+        CutscenePauseConversation();
+    }
+    else if (m_bWaitOnSoundReady && m_pConversationObject)
+    {
+        m_bWaitOnSoundReady = FALSE;
+        CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
+        if (pAI->m_bInConversation > 0)
+        {
+            pAI->m_bInConversation--;
+        }
+    }
+}
+
+// PC 0x00429690
+int CCampaign::GetAreaNumberByTag(const CExoString& sTag)
+{
+    if (!sTag.CStr() || !sTag.CStr()[0])
+    {
+        return -1;
+    }
+    for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+    {
+        if (m_aAreaCache[nArea].m_sTag == sTag)
+        {
+            return nArea;
+        }
+    }
+    return -1;
+}
+
+// PC 0x0042AE90
+void CCampaign::EndCutscene(int bClearActions, int bConversation, int bKeepCamera)
+{
+    if (!m_nHexGridSize)
+    {
+        return;
+    }
+
+    if (!g_pAppBase->m_pGuiManager->GetPanel(PANEL_STORE) &&
+        !g_pAppBase->m_pGuiManager->GetPanel((ePanelTypes)20) &&
+        !g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION) &&
+        !g_pAppBase->m_pGuiManager->GetPanel(PANEL_MG_SPECIAL_SELECT))
+    {
+        CGuiManager::m_MouseInfo.HideMouseCursor();
+    }
+
+    if (bClearActions && m_nConversationCutscenes)
+    {
+        m_nConversationCutscenes--;
+    }
+
+    CPanelConversationEntry* pEntry = (CPanelConversationEntry*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY);
+    CPanelConversationReply* pReply = (CPanelConversationReply*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_REPLY);
+    if (m_nHexGridSize == 1)
+    {
+        m_nConversationCutscenes = 0;
+        pEntry->SetPanelSize(CPanelConversationEntry::PANEL_SIZE_SMALL, 0.25f);
+        pReply->SetPanelSize(CPanelConversationReply::PANEL_SIZE_SMALL, 0.25f);
+        CConversation::ModifyNonConversationGUIs(TRUE);
+        GetActiveArea()->ShowAllGroundPiles(TRUE);
+    }
+    else if (!m_nConversationCutscenes)
+    {
+        pEntry->SetPanelSize(CPanelConversationEntry::PANEL_SIZE_MEDIUM, 0.25f);
+        pReply->SetPanelSize((CPanelConversationReply::ePanelSize)1, 0.25f);
+    }
+
+    if (bConversation)
+    {
+        m_nScriptCutscenes--;
+    }
+
+    CutsceneUnloadAnimatedCamera();
+    if (g_pAppBase->m_pCampaign->m_pStuntModelManager)
+    {
+        g_pAppBase->m_pCampaign->m_pStuntModelManager->Clean(g_pAppBase->m_pCampaign->m_pConversationObject);
+    }
+
+    if (m_nHexGridSize > 1)
+    {
+        m_nHexGridSize--;
+        return;
+    }
+
+    AurSetGobLODEnabled(true);
+    AurSetRimLightFadeEnabled(true);
+    g_pAppBase->m_pGuiManager->ShowAllInGameGUIs(TRUE, 2);
+    CFloatyManager().ShowAllElements(TRUE, 2);
+    if (!bKeepCamera)
+    {
+        GetPlayerCreature()->m_pCamTransitionManager->m_nReserved76 = 0;
+    }
+    GetPlayerCreature()->RestoreDefRoomCameraBehavior();
+    m_pCamera->SetViewAngle(m_fViewAngle);
+    if (m_pCutsceneInput)
+    {
+        delete m_pCutsceneInput;
+    }
+    m_pCutsceneInput = NULL;
+    g_pAppBase->EnableCombatInput(TRUE);
+
+    char* pBreadcrumbs = GetPlayerCreature()->m_pReserved2028;
+    if (pBreadcrumbs)
+    {
+        *(int*)(pBreadcrumbs + 160) = FALSE;
+    }
+    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONVERSATION_ENTRY);
+    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONVERSATION_REPLY);
+    m_nHexGridSize = 0;
+    g_pAppBase->m_nCutsceneEndTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    GetPlayerCreature()->UpdateHeartbeatFeedback();
+    GetPlayerCreature()->SetStatus(STATUS_ALIGNMENT_CHANGED, FALSE, OBJECT_INVALID, 2.0f);
+
+    unsigned int nCreatures = GetTotalCreatureCount();
+    for (unsigned int nIndex = 0; nIndex < nCreatures; nIndex++)
+    {
+        CCreature* pCreature = GetTotalCreature(nIndex);
+        if (pCreature)
+        {
+            pCreature->GetCGameObject_SoundSource()->DisableSoundSet(-1);
+            if (pCreature->m_nCombatState && !pCreature->IsLarge() && pCreature->GetAnimBase() &&
+                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+            {
+                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->EnableControllingFrom("headbone", false);
+                if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                {
+                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->EnableControllingFrom("headbone", false);
+                }
+            }
+        }
+    }
+
+    if (GetPlayerCreature()->m_nCombatState && GetPlayerCreature()->GetAnimBase() &&
+        GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+    {
+        GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->EnableControllingFrom("headbone", false);
+        if (GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+        {
+            GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->EnableControllingFrom("headbone", false);
+        }
+    }
+}
+
+// TODO 0x0042E8A0 CCampaign::SetActiveArea
+
+// PC 0x004298A0
+unsigned long CCampaign::GetHintsUsedByTag(const CExoString& sTag)
+{
+    if (!sTag.CStr() || !sTag.CStr()[0])
+    {
+        return 0xFFFF;
+    }
+    for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+    {
+        if (m_aAreaCache[nArea].m_sTag == sTag)
+        {
+            return m_aAreaCache[nArea].m_nHintsUsed;
+        }
+    }
+    return 0;
+}
+
+// PC 0x00429470
+void CCampaign::CreateStaticCResObjects(unsigned int nObjectType)
+{
+    unsigned int nIndex;
+    for (nIndex = 0; nIndex < GetListSize(m_oidActiveArea.GetIndex(), nObjectType, TRUE); nIndex++)
+    {
+        CGameObject* pObject = GetGameObject(m_oidActiveArea.GetIndex(), nObjectType, nIndex, TRUE);
+        if (pObject && pObject->m_cResRef.IsValid())
+        {
+            pObject->CreateStaticCResObject();
+        }
+    }
+    for (nIndex = 0; nIndex < GetListSize(m_oidActiveArea.GetIndex(), nObjectType, FALSE); nIndex++)
+    {
+        CGameObject* pObject = GetGameObject(m_oidActiveArea.GetIndex(), nObjectType, nIndex, FALSE);
+        if (pObject && pObject->m_cResRef.IsValid())
+        {
+            pObject->CreateStaticCResObject();
+        }
+    }
+}
+
+// PC 0x00429A20
+void CCampaign::SetAreaVisitedByTag(const CExoString& sTag, unsigned long nVisits)
+{
+    if (sTag.CStr() && sTag.CStr()[0])
+    {
+        for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+        {
+            if (m_aAreaCache[nArea].m_sTag == sTag)
+            {
+                m_aAreaCache[nArea].m_nVisits = nVisits;
+            }
+        }
+    }
+}
+
+// PC 0x004295C0
+CCreature* CCampaign::GetTotalCreature(unsigned int nIndex)
+{
+    if (m_oidActiveArea == OBJECT_INVALID)
+    {
+        return NULL;
+    }
+    return (CCreature*)GetTotalGameObject(m_oidActiveArea.GetIndex(), OBJECT_TYPE_CREATURE, nIndex);
+}
+
+// PC 0x00429630
+CArea* CCampaign::GetArea(unsigned int nIndex)
+{
+    if (m_oidActiveArea == OBJECT_INVALID)
+    {
+        return NULL;
+    }
+    return (CArea*)GetGameObject(m_oidActiveArea.GetIndex(), OBJECT_TYPE_AREA, nIndex, TRUE);
+}
+
+// PC 0x00429720
+unsigned short CCampaign::GetAreaStateByTag(const CExoString& sTag)
+{
+    if (!sTag.CStr() || !sTag.CStr()[0])
+    {
+        return 0xFFFF;
+    }
+    for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+    {
+        if (m_aAreaCache[nArea].m_sTag == sTag)
+        {
+            return m_aAreaCache[nArea].m_nState;
+        }
+    }
+    return 0;
+}
+
+// PC 0x004297E0
+unsigned long CCampaign::GetAreaVisitedByTag(const CExoString& sTag)
+{
+    if (!sTag.CStr() || !sTag.CStr()[0])
+    {
+        return 0xFFFF;
+    }
+    for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+    {
+        if (m_aAreaCache[nArea].m_sTag == sTag)
+        {
+            return m_aAreaCache[nArea].m_nVisits;
+        }
+    }
+    return 0;
+}
+
+// PC 0x00429960
+void CCampaign::SetAreaStateByTag(const CExoString& sTag, unsigned short nState)
+{
+    if (sTag.CStr() && sTag.CStr()[0])
+    {
+        for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+        {
+            if (m_aAreaCache[nArea].m_sTag == sTag)
+            {
+                m_aAreaCache[nArea].m_nState = nState;
+            }
+        }
+    }
+}
+
+// PC 0x00429AE0
+void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUsed)
+{
+    if (sTag.CStr() && sTag.CStr()[0])
+    {
+        for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+        {
+            if (m_aAreaCache[nArea].m_sTag == sTag)
+            {
+                m_aAreaCache[nArea].m_nHintsUsed = nHintsUsed;
+            }
+        }
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x0042CF20
+void CCampaign::LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bool bUnused1, int nUnused2, bool bUnused3, int* pStats, int nMission)
+{
+    if (nMission)
+    {
+        nMission = nMissionGroup;
+        nMissionGroup = -1;
+    }
+    else
+    {
+        C2DA* pGroups = new C2DA("mggroups", FALSE);
+        if (pGroups && pGroups->Load2DArray())
+        {
+            CExoArrayList<int> lMissions;
+            for (int nRow = 0; nRow < pGroups->GetNumRows(); nRow++)
+            {
+                int nGroup;
+                pGroups->GetINTEntry(nRow, 0, &nGroup);
+                if (nGroup == nMissionGroup)
+                {
+                    lMissions.Add(nRow);
+                }
+            }
+            if (lMissions.num > 0)
+            {
+                nMission = lMissions[g_pExoBase->Random() % lMissions.num];
+            }
+            else
+            {
+                nMission = 0;
+                EXOWARNING(FALSE, "CCampaign::LaunchMiniGame(): No missions in selected mission group.");
+            }
+        }
+        else
+        {
+            nMission = 0;
+            EXOWARNING(FALSE, "CCampaign::LaunchMiniGame(): Couldn't load mggroups.2da");
+        }
+        delete pGroups;
+    }
+
+    if (g_pAppBase->m_pControllerRumble)
+    {
+        g_pAppBase->m_pControllerRumble->Disable(true);
+    }
+    delete g_pScene;
+    g_pScene = NewCAurScene("scene");
+    RenderSystem::Log("CMiniGame::LaunchMiniGame: %i %i %i %i\n", nMission, nMissionGroup, nWeapon1, nWeapon2);
+
+    m_pMiniGame = new CMiniGame();
+    CAurCamera* pCamera = m_pCamera;
+    pCamera->AttachToScene(g_pScene, 3);
+    pCamera->SetBehavior(NULL, true);
+    m_pMiniGame->m_pCamera = pCamera;
+    DeactivateCurrentArea();
+    m_pMiniGame->Go(nMission, nMissionGroup, nWeapon1, nWeapon2, bUnused1, nUnused2, bUnused3, pStats);
+    m_pMiniGameInput = new CInputTypeManager(INPUT_TYPE_MINIGAME);
+
+    if (g_pAppBase->m_pGameOptions->m_nCombatDifficulty == 3)
+    {
+        g_pAppBase->m_pGameOptions->SetMinigameDifficulty(3);
+        g_pAppBase->m_pGameOptions->SetCombatDifficulty(3);
+        m_nMinCombatDifficulty = 3;
+        g_pAppBase->m_bIsInPOPBattle2 = TRUE;
+    }
+}
+
+// PC 0x00429BA0
+void CCampaign::ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3)
+{
+    int nMovie = g_pAppBase->m_pCampaign->GetLoadMovieID();
+    g_pAppBase->m_pGuiManager->NewPanel(PANEL_LOADING_SCREEN, 0);
+    ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(99999999);
+    ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+    ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(0);
+    int nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
+    ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel((unsigned int)-1, TRUE);
+    int nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
+    ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetMovieIndex(nMovie, FALSE);
+    ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+
+    CRebootInfoMiniGame* pRebootInfo = new CRebootInfoMiniGame();
+    pRebootInfo->m_nMissionGroup = nMissionGroup;
+    pRebootInfo->m_nScreenIndex = nScreenIndex;
+    pRebootInfo->m_nMovieIndex = nMovieIndex;
+    pRebootInfo->m_nReserved104 = g_pAppBase->m_cXbInput.m_nReserved54128;
+    pRebootInfo->m_nReserved108 = -1;
+    pRebootInfo->m_bReserved112 = FALSE;
+    pRebootInfo->m_bFromMenu = bFromMenu;
+    pRebootInfo->m_bReturnToGame = true;
+
+    CExoString sDirectory;
+    sDirectory.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
+    sDirectory = g_pExoBase->m_pExoAliasList->ResolveFileName(sDirectory, 0xFFFF, FALSE);
+    _snprintf(pRebootInfo->m_sScratchPath, sizeof(pRebootInfo->m_sScratchPath), sDirectory.CStr());
+    pRebootInfo->m_nWeapon1 = nWeapon1;
+    pRebootInfo->m_nWeapon2 = nWeapon2;
+    pRebootInfo->m_nWeapon3 = nWeapon3;
+    g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+}
+
+// PC 0x004260F0
+int CCampaign::GetLoadMovieID()
+{
+    if (m_nAreaTransitionMovie != -1)
+    {
+        C2DA* pMovies = new C2DA("loadmovie", FALSE);
+        if (pMovies)
+        {
+            if (pMovies->Load2DArray())
+            {
+                CExoString sMovie;
+                CExoString sSecondMovie;
+                pMovies->GetCExoStringEntry(m_nAreaTransitionMovie, 1, &sMovie);
+                g_pAppBase->PlayBlockingMovie(sMovie, sSecondMovie);
+            }
+            delete pMovies;
+        }
+        m_nAreaTransitionMovie = -1;
+    }
+    return m_nAreaTransitionMovie;
+}
+
+// TODO 0x00429DE0 CCampaign::ActivateMiniGame
+
+// PC 0x0042A150
+void CCampaign::DeleteMiniGame()
+{
+    if (m_pMiniGameInput)
+    {
+        delete m_pMiniGameInput;
+    }
+    m_pMiniGameInput = NULL;
+    if (m_pMiniGame)
+    {
+        delete m_pMiniGame;
+    }
+    m_pMiniGame = NULL;
+    delete g_pScene;
+    g_pScene = NULL;
+}
+
+// PC 0x0042A1B0
+void CCampaign::AddObjectToTagLookup(const CExoString& sTag, unsigned long oidObject, unsigned long nGrowBy)
+{
+    CExoString sLowerTag = sTag.LowerCase();
+    if (!sLowerTag.CStr() || !sLowerTag.CStr()[0] || oidObject == OBJECT_INVALID || !nGrowBy)
+    {
+        return;
+    }
+
+    if (m_nTagLookupSize == m_nTagLookupAllocated)
+    {
+        m_nTagLookupAllocated += nGrowBy;
+        CTagLookupEntry** pNewLookup = new CTagLookupEntry*[m_nTagLookupAllocated];
+        memset(&pNewLookup[m_nTagLookupSize], 0, (m_nTagLookupAllocated - m_nTagLookupSize) * sizeof(CTagLookupEntry*));
+        memcpy(pNewLookup, m_pTagLookup, m_nTagLookupSize * sizeof(CTagLookupEntry*));
+        delete[] m_pTagLookup;
+        m_pTagLookup = pNewLookup;
+    }
+
+    CTagLookupEntry* pEntry = new CTagLookupEntry;
+    pEntry->m_sTag = sLowerTag;
+    pEntry->m_oidObject = oidObject;
+    pEntry->m_nHash = CExoHash::Hash(sLowerTag.CStr(), (unsigned int)-1);
+
+    unsigned long nIndex = m_nTagLookupSize;
+    while (nIndex)
+    {
+        if (pEntry->m_nHash >= m_pTagLookup[nIndex - 1]->m_nHash)
+        {
+            if (pEntry->m_nHash <= m_pTagLookup[nIndex - 1]->m_nHash)
+            {
+                pEntry->m_nHash++;
+                for (; nIndex < m_nTagLookupSize; nIndex++)
+                {
+                    if (!m_pTagLookup[nIndex + 1] || pEntry->m_nHash != m_pTagLookup[nIndex + 1]->m_nHash)
+                    {
+                        break;
+                    }
+                    m_pTagLookup[nIndex] = m_pTagLookup[nIndex + 1];
+                    pEntry->m_nHash++;
+                }
+            }
+            break;
+        }
+        m_pTagLookup[nIndex] = m_pTagLookup[nIndex - 1];
+        nIndex--;
+    }
+    m_pTagLookup[nIndex] = pEntry;
+    m_nTagLookupSize++;
+}
+
+// PC 0x0042D270
+void CCampaign::ClearTagLookup()
+{
+    if (m_pTagLookup)
+    {
+        for (int nIndex = m_nTagLookupSize - 1; nIndex >= 0; nIndex--)
+        {
+            delete m_pTagLookup[nIndex];
+        }
+        delete[] m_pTagLookup;
+        m_pTagLookup = NULL;
+    }
+    m_nTagLookupSize = 0;
+    m_nTagLookupAllocated = 0;
+}
+
+// PC 0x00424710
+unsigned long CCampaign::FindObjectInTagLookup(const CExoString& sTag, unsigned long nNth, int nObjectType)
+{
+    if (!sTag.CStr() || !sTag.CStr()[0])
+    {
+        return OBJECT_INVALID;
+    }
+
+    unsigned long nHash = CExoHash::Hash(sTag.CStr(), (unsigned int)-1);
+    unsigned long nHigh = m_nTagLookupSize;
+    unsigned long nLow = 0;
+    if (!nHigh)
+    {
+        return OBJECT_INVALID;
+    }
+
+    unsigned long nMiddle;
+    for (;;)
+    {
+        nMiddle = (nHigh + nLow) >> 1;
+        if (m_pTagLookup[nMiddle]->m_nHash > nHash)
+        {
+            nHigh = nMiddle;
+        }
+        else if (m_pTagLookup[nMiddle]->m_nHash < nHash)
+        {
+            nLow = nMiddle + 1;
+        }
+        else
+        {
+            break;
+        }
+        if (nHigh <= nLow)
+        {
+            return OBJECT_INVALID;
+        }
+    }
+
+    unsigned long nCount = nNth;
+    if (m_pTagLookup[nMiddle]->m_sTag == sTag)
+    {
+        if (nObjectType)
+        {
+            CObjectId oidObject(m_pTagLookup[nMiddle]->m_oidObject);
+            CGameObject* pObject = GetGameObject(oidObject);
+            if (pObject && pObject->m_oidSelf.GetObjectType() == (unsigned long)nObjectType)
+            {
+                if (!nNth)
+                {
+                    return m_pTagLookup[nMiddle]->m_oidObject;
+                }
+                nCount = nNth - 1;
+            }
+        }
+        else
+        {
+            if (!nNth)
+            {
+                return m_pTagLookup[nMiddle]->m_oidObject;
+            }
+            nCount = nNth - 1;
+        }
+    }
+
+    for (nMiddle++, nHash++; nMiddle < m_nTagLookupSize; nMiddle++, nHash++)
+    {
+        if (m_pTagLookup[nMiddle]->m_nHash != nHash)
+        {
+            return OBJECT_INVALID;
+        }
+        if (m_pTagLookup[nMiddle]->m_sTag == sTag)
+        {
+            if (nObjectType)
+            {
+                CObjectId oidObject(m_pTagLookup[nMiddle]->m_oidObject);
+                CGameObject* pObject = GetGameObject(oidObject);
+                if (pObject && pObject->m_oidSelf.GetObjectType() == (unsigned long)nObjectType)
+                {
+                    if (!nCount)
+                    {
+                        return m_pTagLookup[nMiddle]->m_oidObject;
+                    }
+                    nCount--;
+                }
+            }
+            else
+            {
+                if (!nCount)
+                {
+                    return m_pTagLookup[nMiddle]->m_oidObject;
+                }
+                nCount--;
+            }
+        }
+    }
+    return OBJECT_INVALID;
+}
+
+//
+// TODO 0x0042A3B0 CCampaign::StartCutscene
+
+// PC 0x004248E0
+CCutsceneCamera* CCampaign::GetCutsceneCameraBehavior()
+{
+    if (g_pAppBase->m_pCampaign->GetPlayerCreature())
+    {
+        return (CCutsceneCamera*)g_pAppBase->m_pCampaign->GetPlayerCreature()->m_pCamTransitionManager->m_pDialogCamera;
+    }
+    return NULL;
+}
+
+// PC 0x004249D0
+void CCampaign::CutscenePauseConversation()
+{
+    CGameObject* pObject = m_pConversationObject;
+    if (pObject)
+    {
+        if (pObject->GetConversationOwner() == m_pConversationObject->m_oidSelf.m_nId)
+        {
+            if (m_pConversationObject->GetCGameObject_AI()->m_bInConversation)
+            {
+                m_pConversationObject->GetCGameObject_AI()->m_bInConversation++;
+            }
+            else
+            {
+                m_pConversationObject->GetCGameObject_AI()->m_bInConversation = TRUE;
+            }
+        }
+    }
+}
+
+//
+// TODO 0x0042B3C0 CCampaign::CutsceneCameraAnimation
+
+// PC 0x00424A40
+void CCampaign::CutsceneStuntModelAnimation(CObjectId& oidTarget, CExoString& sModel, CExoString& sAnimation, bool bLoopingAnimation, bool bMoveToOrigin, bool bPauseConversation, float fTargetScale)
+{
+    m_pStuntModelManager->AddStuntModel(oidTarget, sModel, sAnimation, m_pConversationObject, bLoopingAnimation, bMoveToOrigin, bPauseConversation, fTargetScale);
+}
+
+// PC 0x0042B750
+void CCampaign::StartPlayerIsDeadTimer()
+{
+    m_bPlayerIsDeadTimer = TRUE;
+    m_nPlayerIsDeadTime = g_nCurrentUpdate + 63;
+    StartCutscene(OBJECT_INVALID, TRUE, FALSE, -1.0f, -1.0f, FALSE);
+    g_pAppBase->m_pGuiManager->SetFade(FALSE, 0.5f, 1.5f, Vector(0.0f, 0.0f, 0.0f));
+}
+
+// PC 0x0042B800
+CGameEffect* CCampaign::Create2DAEffectByAnimation(int nAnimation, unsigned int nStyle)
+{
+    int n2DAEffect = g_pAppBase->m_pCombat->GetMove2DAEffect(nAnimation, nStyle);
+    if (n2DAEffect <= 0)
+    {
+        return NULL;
+    }
+
+    CGameEffect* pEffect = Create2DAEffect(n2DAEffect, g_pAppBase->m_pCombat->GetMoveEffectParameter(nAnimation, nStyle));
+    if (pEffect->GetDurationType())
+    {
+        pEffect->m_fDuration = g_pAppBase->m_pCombat->GetMoveEffectDuration(nAnimation, nStyle);
+    }
+    pEffect->m_nSpellId = nStyle;
+    pEffect->m_nSubType = (pEffect->m_nSubType & ~CGameEffect::SUBTYPE_MASK) | 0x08;
+    if (g_pAppBase->m_pCombat->GetMoveBreaksSlam(nAnimation, nStyle))
+    {
+        pEffect->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+    }
+    else
+    {
+        pEffect->m_nSubType &= ~CGameEffect::SUBTYPE_MAGICAL;
+    }
+    return pEffect;
+}
+
+// PC 0x00424C30
+CGameEffect* CCampaign::Create2DAEffect(int n2DAEffect, int nRowIndex)
+{
+    CGameEffect* pEffect = NULL;
+    if (n2DAEffect <= 0)
+    {
+        return NULL;
+    }
+
+    pEffect = new CGameEffect(TRUE);
+    C2DA* pEffects = g_pRules->m_p2DArrays->Get2DA(TWODA_EFFECTS);
+    int n2DA = 0;
+    pEffects->GetINTEntry(n2DAEffect, "2DA", &n2DA);
+    pEffect->m_n2DAEffect = n2DA;
+    int nRow = 0;
+    pEffects->GetINTEntry(n2DAEffect, "Row", &nRow);
+    if (nRow > 0)
+    {
+        pEffect->m_nRowIndex = nRow;
+        pEffect->SetInteger(0, nRowIndex);
+    }
+    else
+    {
+        pEffect->m_nRowIndex = nRowIndex;
+    }
+    int nEffectId = 0;
+    pEffects->GetINTEntry(n2DAEffect, "EffectID", &nEffectId);
+    pEffect->m_nType = (unsigned short)nEffectId;
+    if (nEffectId == 16 || n2DAEffect == 108)
+    {
+        pEffect->m_bScripted = TRUE;
+    }
+    int nDurationType = 0;
+    pEffects->GetINTEntry(n2DAEffect, "DurationType", &nDurationType);
+    pEffect->SetDurationType((unsigned short)nDurationType);
+    return pEffect;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00424E10
+float CCampaign::GetCurrentFXFloatValue(int nIndex)
+{
+    float fValue0;
+    float fValue1;
+    float fValue2;
+    float fValue3;
+
+    switch (nIndex)
+    {
+    case ENGINEANIMATION_TYPE_ACCUMULATION_RATIO:
+        return g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetRenderOptions()->GetAccumulationRatio();
+    case ENGINEANIMATION_TYPE_FOG_NEAR:
+    case ENGINEANIMATION_TYPE_FOG_FAR:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetFogRange(fValue0, fValue1);
+        return fValue0;
+    case ENGINEANIMATION_TYPE_OCEAN_FRESNEL:
+        return g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanFresnel();
+    case ENGINEANIMATION_TYPE_OCEAN_HEIGHT:
+        return g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanPlaneHeight();
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_HEIGHT_1:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveHeights(fValue0, fValue1, fValue2, fValue3);
+        return fValue0;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_HEIGHT_2:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveHeights(fValue0, fValue1, fValue2, fValue3);
+        return fValue1;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_HEIGHT_3:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveHeights(fValue0, fValue1, fValue2, fValue3);
+        return fValue2;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_HEIGHT_4:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveHeights(fValue0, fValue1, fValue2, fValue3);
+        return fValue3;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_OFFSET_1:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveOffsets(fValue0, fValue1, fValue2, fValue3);
+        return fValue0;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_OFFSET_2:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveOffsets(fValue0, fValue1, fValue2, fValue3);
+        return fValue1;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_OFFSET_3:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveOffsets(fValue0, fValue1, fValue2, fValue3);
+        return fValue2;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_OFFSET_4:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveOffsets(fValue0, fValue1, fValue2, fValue3);
+        return fValue3;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_FREQ_1:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveFreqs(fValue0, fValue1, fValue2, fValue3);
+        return fValue0;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_FREQ_2:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveFreqs(fValue0, fValue1, fValue2, fValue3);
+        return fValue1;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_FREQ_3:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveFreqs(fValue0, fValue1, fValue2, fValue3);
+        return fValue2;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_FREQ_4:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveFreqs(fValue0, fValue1, fValue2, fValue3);
+        return fValue3;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_X_1:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveDirX(fValue0, fValue1, fValue2, fValue3);
+        return fValue0;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_X_2:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveDirX(fValue0, fValue1, fValue2, fValue3);
+        return fValue1;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_X_3:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveDirX(fValue0, fValue1, fValue2, fValue3);
+        return fValue2;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_X_4:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveDirX(fValue0, fValue1, fValue2, fValue3);
+        return fValue3;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_Y_1:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveDirY(fValue0, fValue1, fValue2, fValue3);
+        return fValue0;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_Y_2:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveDirY(fValue0, fValue1, fValue2, fValue3);
+        return fValue1;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_Y_3:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveDirY(fValue0, fValue1, fValue2, fValue3);
+        return fValue2;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_Y_4:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanWaveDirY(fValue0, fValue1, fValue2, fValue3);
+        return fValue3;
+    case ENGINEANIMATION_TYPE_PIXEL_FLARE_MAX_SCALE:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetRenderOptions()->GetPixelFlareThreshhold(&fValue0, &fValue1, &fValue2, &fValue3);
+        return fValue3;
+    default:
+        EXOWARNING(FALSE, "Possible invalid Float Identifier in CAnimateFloat!");
+        return 0.0f;
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00425490
+Vector CCampaign::GetCurrentFXVectorValue(int nIndex)
+{
+    Vector vValue(0.0f, 0.0f, 0.0f);
+    float fUnused;
+
+    switch (nIndex)
+    {
+    case ENGINEANIMATION_TYPE_FOG_COLOUR:
+        vValue = g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetFogColor();
+        break;
+    case ENGINEANIMATION_TYPE_OCEAN_WAVE_CLIP:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetOceanClip(vValue.m_fX, vValue.m_fY);
+        break;
+    case ENGINEANIMATION_TYPE_PIXEL_FLARE_THRESHOLD:
+        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetRenderOptions()->GetPixelFlareThreshhold(&vValue.m_fX, &vValue.m_fY, &vValue.m_fZ, &fUnused);
+        break;
+    case ENGINEANIMATION_TYPE_WIND_DIRECTION:
+        vValue = AurGetGlobalWind();
+        break;
+    case ENGINEANIMATION_TYPE_WIND_VARIATION:
+        vValue = AurGetGlobalWindVariation();
+        break;
+    default:
+        EXOWARNING(FALSE, "Possible invalid Float Identifier in CAnimateVector!");
+        break;
+    }
+    return vValue;
+}
+
+// PC 0x004255F0
+void CCampaign::StoreFXStates()
+{
+    int nIndex;
+    for (nIndex = 0; nIndex < CAMPAIGN_NUM_FX_FLOATS; nIndex++)
+    {
+        m_pFXFloats[nIndex] = GetCurrentFXFloatValue(nIndex);
+    }
+    for (nIndex = 0; nIndex < CAMPAIGN_NUM_FX_VECTORS; nIndex++)
+    {
+        m_pFXVectors[nIndex] = GetCurrentFXVectorValue(nIndex);
+    }
+}
+
+// PC 0x00425660
+void CCampaign::RestoreFXStates(float fTime, int nBlendType)
+{
+    unsigned short nIndex;
+    for (nIndex = 0; nIndex < CAMPAIGN_NUM_FX_FLOATS; nIndex++)
+    {
+        if (m_pFXFloats[nIndex] != GetCurrentFXFloatValue(nIndex))
+        {
+            (new CAnimateFloat(nIndex, m_pFXFloats[nIndex], fTime, nBlendType))->AddToCurrentArea();
+        }
+    }
+    for (nIndex = 0; nIndex < CAMPAIGN_NUM_FX_VECTORS; nIndex++)
+    {
+        if (!equal(GetCurrentFXVectorValue(nIndex), m_pFXVectors[nIndex]))
+        {
+            (new CAnimateVector(nIndex, m_pFXVectors[nIndex], fTime, nBlendType))->AddToCurrentArea();
+        }
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00426630
+static void CutsceneCameraScriptEvent(CAurObject* pObject, char* sEvent, void* pCampaign, void* pUnused)
+{
+    ((CCampaign*)pCampaign)->CutsceneCamExecuteScriptEvent(sEvent);
+}
+
+// PC 0x00425780
+void CCampaign::CutsceneCamExecuteScriptEvent(char* sEvent)
+{
+    CExoString sScript(sEvent);
+    if (m_nHexGridSize && sScript.Find("script_") != -1)
+    {
+        sScript = sScript.SubString(sScript.Find('_') + 1, -1);
+        EXOASSERTMSG(g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetActiveArea()->m_oidSelf.m_nId, TRUE), (CExoString("Bad script ") + sScript).CStr());
+    }
+}
+
+// PC 0x00425930
+void CCampaign::CutscenePropLoad(CResRef& cResRef, CExoString& sPropTag)
+{
+    m_pStuntModelManager->LoadProp(cResRef, sPropTag);
+}
+
+// PC 0x00425940
+void CCampaign::CutscenePropUnload(CExoString& sPropTag)
+{
+    m_pStuntModelManager->UnloadProp(sPropTag);
+}
+
+// PC 0x00425950
+void CCampaign::CutscenePropAttach(CExoString& sPropTag, CExoString& sAttachTarget, CExoString& sPart)
+{
+    m_pStuntModelManager->AttachProp(sPropTag, sAttachTarget, sPart);
+}
+
+// PC 0x00425960
+void CCampaign::CutscenePropDetach(CExoString& sPropTag)
+{
+    m_pStuntModelManager->DetachProp(sPropTag);
+}
+
+// PC 0x00425970
+void CCampaign::CutscenePropSetPosition(CExoString& sPropTag, Vector vPosition)
+{
+    m_pStuntModelManager->SetPropPosition(sPropTag, vPosition);
+}
+
+// PC 0x004259A0
+void CCampaign::CutscenePropSetOrientation(CExoString& sPropTag, const Quaternion& qOrientation)
+{
+    m_pStuntModelManager->SetPropOrientation(sPropTag, qOrientation);
+}
+
+// PC 0x004259B0
+void CCampaign::CutscenePropPlayAnimation(CExoString& sPropTag, CExoString& sAnimation, int bLooping)
+{
+    m_pStuntModelManager->PlayPropAnimation(sPropTag, sAnimation, bLooping);
+}
+
+// PC 0x0042B8F0
+void CCampaign::CutsceneEnableAllTriggers(int bEnable)
+{
+    if (bEnable == TRUE)
+    {
+        while (m_lDisabledTriggers.GetHead())
+        {
+            CObjectId* pId = (CObjectId*)m_lDisabledTriggers.RemoveHead();
+            CGameObject* pObject = GetGameObject(*pId);
+            if (pObject)
+            {
+                pObject->m_aBitArray[0] |= 1;
+            }
+            delete pId;
+        }
+        return;
+    }
+
+    unsigned int nIterator = 0;
+    CGameObject* pTrigger = GetFirst(m_oidActiveArea.GetIndex(), OBJECT_TYPE_TRIGGER, nIterator);
+    if (pTrigger && pTrigger->IsActive())
+    {
+        CObjectId* pId = new CObjectId;
+        *pId = pTrigger->m_oidSelf;
+        m_lDisabledTriggers.AddTail(pId);
+        pTrigger->m_aBitArray[0] &= ~1;
+    }
+    for (pTrigger = GetNext(m_oidActiveArea.GetIndex(), OBJECT_TYPE_TRIGGER, nIterator); pTrigger;
+         pTrigger = GetNext(m_oidActiveArea.GetIndex(), OBJECT_TYPE_TRIGGER, nIterator))
+    {
+        if (pTrigger->IsActive())
+        {
+            CObjectId* pId = new CObjectId;
+            *pId = pTrigger->m_oidSelf;
+            m_lDisabledTriggers.AddTail(pId);
+            pTrigger->m_aBitArray[0] &= ~1;
+        }
+    }
+}
+
+// PC 0x00425A40
+void CCampaign::SetPendingNewArea(const CExoString& sAreaTag, const CExoString& sWayPoint)
+{
+    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    if (pPlayer && !pPlayer->GetStatus(STATUS_STUNNED) && !pPlayer->GetStatus(STATUS_KNOCKED_DOWN))
+    {
+        g_pAppBase->m_pCampaign->m_sPendingAreaTag = sAreaTag;
+        g_pAppBase->m_pCampaign->m_sPendingWayPoint = sWayPoint;
+    }
+}
+
+//
+// PC 0x0042D530
+int CCampaign::PolymorphPlayerToHenchman(int nHenchman)
+{
+    int bPolymorphed = GetPlayerCreature()->m_bLevelUpDisabled;
+    if (nHenchman == -1 && bPolymorphed)
+    {
+        CExoString sPlayerFile("polyplayer");
+        if (!ImportPlayer(sPlayerFile, -1))
+        {
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+            EXOASSERTMSG(FALSE, "Failed to import the player when polymorphing back to player!");
+            return FALSE;
+        }
+        GetPlayerCreature()->m_bLevelUpDisabled = FALSE;
+        if (GetPlayerCreature()->m_nUnspentStylePoints && g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))
+        {
+            ((CPanelPlayerStatus*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0, NULL, -1);
+        }
+        return TRUE;
+    }
+
+    if (!bPolymorphed)
+    {
+        CExoString sPlayerFile("polyplayer");
+        if (!ExportPlayer(sPlayerFile))
+        {
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+            EXOASSERTMSG(FALSE, "Failed to export the player when polymorphing into a hench!");
+            return FALSE;
+        }
+    }
+
+    CExoString sHenchmanFile("polymorphbase");
+    if (!ImportPlayer(sHenchmanFile, nHenchman))
+    {
+//
+//
+        EXOASSERTMSG(FALSE, "Failed to import henchman data when polymorphing into a hench!");
+        return FALSE;
+    }
+    CPlayerCreature* pPlayer = GetPlayerCreature();
+    if (pPlayer->m_nCombatState)
+    {
+        pPlayer->m_pCombatAnimation->StartStyleSwitchAnimations(pPlayer->GetCurrentStyle(), pPlayer->GetCurrentStyleLevel(), pPlayer->GetCurrentStyleIndex(), TRUE);
+    }
+    pPlayer->m_bLevelUpDisabled = TRUE;
+    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))
+    {
+        ((CPanelPlayerStatus*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_LEVEL_UP);
+    }
+    return FALSE;
+}
+
+// TODO 0x0042BA90 CCampaign::ImportPlayer
+
+// PC 0x00425AA0
+int CCampaign::ExportPlayer(CExoString& sFileName)
+{
+    CResGFF cGFF;
+    CExoString sFullName;
+    CExoString sPath;
+    CResStruct cTopStruct;
+
+    sPath.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
+    CExoString sDirectory = g_pExoBase->m_pExoAliasList->ResolveFileName(sPath, 0xFFFF, FALSE);
+    CreateDirectory(sDirectory.CStr(), NULL);
+    sFullName.Format("%s%s", sPath.CStr(), sFileName.CStr());
+    if (!cGFF.CreateGFFFile(&cTopStruct, "SAV "))
+    {
+        return FALSE;
+    }
+    if (!g_pAppBase->m_pCampaign->GetPlayerCreature()->Save(&cGFF, &cTopStruct))
+    {
+        return FALSE;
+    }
+    if (!cGFF.WriteGFFFile(sFullName, RESTYPE_SAV))
+    {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// PC 0x00425CD0
+void CCampaign::StopLastConversationVO(unsigned short nAnimation)
+{
+    CObjectId oidSpeaker(m_oidLastConversationSpeaker);
+    CGameObject* pSpeaker = GetGameObject(oidSpeaker);
+    if (pSpeaker && pSpeaker->GetCGameObject_AI())
+    {
+        pSpeaker->GetCGameObject_AI()->m_cVoiceCue.Stop(TRUE);
+        if (pSpeaker->AsCCreature())
+        {
+            BOOL bDead;
+            if (pSpeaker->AsCCreature()->GetStatus(STATUS_STUNNED) || pSpeaker->AsCCreature()->GetStatus(STATUS_KNOCKED_DOWN))
+            {
+                bDead = TRUE;
+            }
+            else
+            {
+                bDead = FALSE;
+                pSpeaker->AsCCreature()->SetAnimation(nAnimation, 1.0f, 0, 0, 0);
+            }
+            pSpeaker->AsCCreature()->StopLipSync();
+            if (!bDead)
+            {
+                int nEmotion;
+                if (pSpeaker->GetConversationOwner() == OBJECT_INVALID && pSpeaker->m_sTag == "j00h_wflower")
+                {
+                    nEmotion = 0;
+                }
+                else
+                {
+                    nEmotion = pSpeaker->AsCCreature()->m_nReserved1840;
+                }
+                pSpeaker->AsCCreature()->SetEmotion((ECreatureEmotions)nEmotion, 0, 0.0f);
+            }
+        }
+    }
+    m_oidLastConversationSpeaker = OBJECT_INVALID;
+}
+
+// PC 0x00426090
+int CCampaign::GetDialogShotConstraintMinLength()
+{
+    int nConstraint = m_nDialogShotConstraint;
+    if (nConstraint & 0x40)
+    {
+        return 0;
+    }
+    if (nConstraint & 0x80)
+    {
+        return 1;
+    }
+    if (nConstraint & 0x100)
+    {
+        return 2;
+    }
+    if (nConstraint & 0x200)
+    {
+        return 3;
+    }
+    if (nConstraint & 0x400)
+    {
+        return 4;
+    }
+    if (nConstraint & 0x800)
+    {
+        return 5;
+    }
+    if (nConstraint & 0x1000)
+    {
+        return 6;
+    }
+    if (nConstraint & 0x2000)
+    {
+        return 7;
+    }
+    return 0;
+}

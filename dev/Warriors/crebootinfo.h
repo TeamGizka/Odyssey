@@ -4,6 +4,7 @@
 #include "exobase.h"
 
 #define REBOOT_TYPE_END_GAME    1
+#define REBOOT_TYPE_MINIGAME    5
 #define REBOOT_TYPE_AUTO_LOAD   7
 #define REBOOT_TYPE_DISK_FULL   8
 #define REBOOT_TYPE_DEMOS       9
@@ -77,6 +78,42 @@ public:
         : CRebootInfo(REBOOT_TYPE_DEMOS)
     {
     }
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CRebootInfoMiniGame
+//
+//  A reboot into a minigame (196 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CRebootInfoMiniGame : public CRebootInfo
+{
+public:
+    CRebootInfoMiniGame()
+        : CRebootInfo(REBOOT_TYPE_MINIGAME)
+    {
+        m_nMissionGroup = -1;
+        m_nReserved104 = -1;
+        m_nReserved108 = -1;
+        m_bReserved112 = FALSE;
+        m_bFromMenu = false;
+        m_bReturnToGame = false;
+        memset(m_sScratchPath, 0, sizeof(m_sScratchPath));
+        m_nWeapon1 = -1;
+        m_nWeapon2 = -1;
+        m_nWeapon3 = -1;
+    }
+
+    int m_nMissionGroup;                    // +100
+    int m_nReserved104;                     // +104, not named yet
+    int m_nReserved108;                     // +108, not named yet
+    unsigned char m_bReserved112;           // +112, not named yet
+    bool m_bFromMenu;                       // +113
+    char m_sScratchPath[64];                // +114
+    int m_nWeapon1;                         // +180
+    int m_nWeapon2;                         // +184
+    int m_nWeapon3;                         // +188
+    bool m_bReturnToGame;                   // +192
 };
 
 #endif

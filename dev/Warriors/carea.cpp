@@ -2034,7 +2034,7 @@ void CArea::Update()
         }
     }
 
-    g_pAppBase->m_pCampaign->Update(m_oidSelf.GetArea());
+    g_pAppBase->m_pCampaign->CObjectStorage::Update(m_oidSelf.GetArea());
 
     // The rooms follow the listener: the camera or the player
     CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
@@ -2245,7 +2245,7 @@ CPlayerCreature* CArea::RSRGetPlayerCreature()
 // PC 0x004AD6F0
 void CArea::CalculateRoom()
 {
-    g_pAppBase->m_pCampaign->CalculateRoom(m_oidSelf.GetArea());
+    g_pAppBase->m_pCampaign->CObjectStorage::CalculateRoom(m_oidSelf.GetArea());
 }
 
 // PC 0x004AD720

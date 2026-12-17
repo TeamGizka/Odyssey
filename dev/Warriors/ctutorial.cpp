@@ -22,7 +22,7 @@
 #include "../exosound/exosound.h"
 
 // The speaker of a tutorial line in the conversation log.
-#define TUTORIAL_SPEAKER_STRREF     72269
+//
 
 // How long a tutorial text stays up.
 #define TUTORIAL_TEXT_DURATION      5.0f

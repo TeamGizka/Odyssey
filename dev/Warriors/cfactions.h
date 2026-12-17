@@ -17,6 +17,7 @@ class CFactions
 public:
     unsigned char GetReputation(int nFaction, int nOtherFaction) const;
     void SetReputation(int nFaction, int nOtherFaction, unsigned char nReputation);
+    void SaveOverrideList(class CResGFF* pGFF);
 
     unsigned char m_pReserved0[20];         // +0, not named yet
 };

@@ -18,6 +18,8 @@ public:
     void SetCurrentStep(int nStep);
     void IncrementStep();
     void SetScreenSet(int nScreenSet);
+    void SetScreenIndex(int nScreenIndex);
+    void SetMovieIndex(int nMovieIndex, int bThreaded);
     void UpdateLabel(unsigned int nStrRef, int bForce);
     void AddMovie(const CExoString& sMovie)
     {
