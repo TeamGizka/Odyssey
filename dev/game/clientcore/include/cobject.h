@@ -314,6 +314,7 @@ public:
     void PopPreConversationLevelOfDetail();
     int HasNoPendingActions() const;
     int GetCurrentCommandType() const;
+    void ClearCommands(bool bClearCombat, bool bKeepCurrent);
     static float GetCombinedPersonalSpace(CCObject* pFirst, CCObject* pSecond);
     bool IsLoopingAnimation(int nAnimation) const;
     void UpdateGroundData();

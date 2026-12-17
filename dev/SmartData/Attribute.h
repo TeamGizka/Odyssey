@@ -156,6 +156,12 @@ Attribute<T, Lookup, Storage, Notification>::Attribute(const T& value)
 {
 }
 
+template <class T, class Lookup, template <class> class Storage, class Notification>
+bool operator==(const Attribute<T, Lookup, Storage, Notification>& a_First, const Attribute<T, Lookup, Storage, Notification>& a_Second)
+{
+    return a_First.GetValue() == a_Second.GetValue();
+}
+
 }
 
 #endif // ATTRIBUTE_H

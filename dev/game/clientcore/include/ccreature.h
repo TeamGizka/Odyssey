@@ -4,6 +4,7 @@
 #include "cobject.h"
 #include "Inventory.h"
 #include "sscriptevent.h"
+#include "Message.h"
 
 class CCItem;
 class CCParty;
@@ -90,7 +91,54 @@ const int ABILITY_SKILL_SURVIVAL_4 = 100054;
 const int ABILITY_TYPE_SKILL = 3;
 const int PROPERTY_SIMPLE_LEVEL = 15;
 const int PROPERTY_DEPLETABLE_HEALTH = 7;
+const int COMMAND_TYPE_ATTACK = 1;
+const int COMMAND_TYPE_USE_ABILITY = 25;
 const int COMMAND_TYPE_DEATHBLOW = 38;
+
+class PlaySoundSetEntryMessage : public Messages::Message
+{
+public:
+    int m_nEntry;
+};
+
+class SetSoundSetMessage : public Messages::Message
+{
+public:
+    ECBase::ECString m_sSoundSet;
+};
+
+class SwitchWeaponSetMessage : public Messages::Message
+{
+public:
+    SwitchWeaponSetMessage() : m_nWeaponSet(0) {}
+    virtual Messages::MessageType* GetType() const;
+    virtual Messages::Message* Clone() const;
+    virtual void RegisterType() const;
+
+    int m_nWeaponSet;
+};
+
+class SwitchWeaponSetNowMessage : public Messages::Message
+{
+public:
+};
+
+class ShowAbilityHeaderMessage : public Messages::Message
+{
+public:
+    short         m_nHeader;
+    unsigned char m_nAbilityType;
+};
+
+class HideAbilityHeaderMessage : public Messages::Message
+{
+public:
+    short         m_nHeader;
+    unsigned char m_nAbilityType;
+};
+
+typedef SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ShortAttribute;
+typedef SmartData::Attribute<ECBase::ECDynArray<ShortAttribute>, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ShortArrayAttribute;
 
 class PartLookAtController
 {
@@ -215,6 +263,15 @@ public:
     void SetEquipmentEffectsActive(bool a_bActive);
     void UpdateWalkmeshPosition();
     void UpdateCollision(float a_fRadius, float a_fHeight);
+    bool HandleMessage(const PlaySoundSetEntryMessage& a_Message);
+    bool HandleMessage(const SetSoundSetMessage& a_Message);
+    bool HandleMessage(const SwitchWeaponSetMessage& a_Message);
+    bool HandleMessage(const SwitchWeaponSetNowMessage& a_Message);
+    bool HandleMessage(const ShowAbilityHeaderMessage& a_Message);
+    bool HandleMessage(const HideAbilityHeaderMessage& a_Message);
+    void PlaySoundSetEntry(int a_nEntry, float a_fVolume, bool a_bForce);
+    void LoadSoundSet(const ECBase::ECString& a_sSoundSet, bool a_bForce);
+    void SwitchWeaponSet(int a_nWeaponSet);
 
     unsigned char m_aCreatureHeader[16];
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrDisplayTag;
@@ -225,7 +282,10 @@ public:
     unsigned char m_aCreatureState[192];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIsSummonedCreature;
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrSummonedCreatureID;
-    unsigned char m_aActionState[320];
+    unsigned char m_aActionState[232];
+    ShortArrayAttribute m_attrMinimizedSkillHeaders;
+    ShortArrayAttribute m_attrMinimizedTalentHeaders;
+    unsigned char m_aHeaderState[32];
     CDriveController* m_pDriveController;
     unsigned char m_aMovementState[16];
     int           m_nMovementEnabled;
@@ -242,7 +302,9 @@ public:
     int           m_nStealthMode;
     unsigned char m_aStealthState[5];
     bool          m_bSelectable;
-    unsigned char m_aCommandState[682];
+    unsigned char m_aCommandState[398];
+    ECBase::ECString m_sSoundSet;
+    unsigned char m_aSoundSetState[256];
     bool          m_bInteractiveState;
     unsigned char m_aCommandData[155];
     bool          m_bTurnStateSet;

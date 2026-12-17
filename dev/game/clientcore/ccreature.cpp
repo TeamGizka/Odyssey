@@ -331,6 +331,41 @@ void CCCreature::SetInteractive(bool bInteractive)
     }
 }
 
+// PC 0x006AB380
+bool CCCreature::HandleMessage(const SwitchWeaponSetMessage& a_Message)
+{
+    int nCommandType = GetCurrentCommandType();
+    if (nCommandType == COMMAND_TYPE_ATTACK || nCommandType == COMMAND_TYPE_USE_ABILITY)
+    {
+        ClearCommands(true, false);
+    }
+    SwitchWeaponSet(-1);
+    m_attrStats.GetValue()->UpdateModifiers();
+    return true;
+}
+
+// PC 0x006AB3C0
+bool CCCreature::HandleMessage(const SwitchWeaponSetNowMessage& a_Message)
+{
+    return HandleMessage(SwitchWeaponSetMessage());
+}
+
+// PC 0x006B0980
+bool CCCreature::HandleMessage(const ShowAbilityHeaderMessage& a_Message)
+{
+    if (a_Message.m_nAbilityType == ABILITY_TYPE_SKILL)
+    {
+        ShortAttribute attrHeader(a_Message.m_nHeader);
+        m_attrMinimizedSkillHeaders.Get().Remove(attrHeader);
+    }
+    else
+    {
+        ShortAttribute attrHeader(a_Message.m_nHeader);
+        m_attrMinimizedTalentHeaders.Get().Remove(attrHeader);
+    }
+    return true;
+}
+
 // PC 0x006B3690
 void CCCreature::EndEffectUpdate()
 {
@@ -338,6 +373,37 @@ void CCCreature::EndEffectUpdate()
     UpdateWalkmeshPosition();
     UpdateCollision(-1.0f, -1.0f);
     UpdateVisibility();
+}
+
+// PC 0x006B7590
+bool CCCreature::HandleMessage(const PlaySoundSetEntryMessage& a_Message)
+{
+    PlaySoundSetEntry(a_Message.m_nEntry, 1.0f, false);
+    return true;
+}
+
+// PC 0x006B75B0
+bool CCCreature::HandleMessage(const HideAbilityHeaderMessage& a_Message)
+{
+    if (a_Message.m_nAbilityType == ABILITY_TYPE_SKILL)
+    {
+        ShortAttribute attrHeader(a_Message.m_nHeader);
+        ECBase::ECDynArray<ShortAttribute>& aHeaders = m_attrMinimizedSkillHeaders.Get();
+        if (aHeaders.Find(attrHeader) == -1)
+        {
+            aHeaders.Add(attrHeader);
+        }
+    }
+    else
+    {
+        ShortAttribute attrHeader(a_Message.m_nHeader);
+        ECBase::ECDynArray<ShortAttribute>& aHeaders = m_attrMinimizedTalentHeaders.Get();
+        if (aHeaders.Find(attrHeader) == -1)
+        {
+            aHeaders.Add(attrHeader);
+        }
+    }
+    return true;
 }
 
 // PC 0x006B8450
@@ -379,4 +445,12 @@ void CCCreature::ClearAnimatePosition()
         m_bAnimatePosition = false;
         UpdateMovementController(false);
     }
+}
+
+// PC 0x006BE480
+bool CCCreature::HandleMessage(const SetSoundSetMessage& a_Message)
+{
+    LoadSoundSet(a_Message.m_sSoundSet, false);
+    m_sSoundSet = a_Message.m_sSoundSet;
+    return true;
 }
