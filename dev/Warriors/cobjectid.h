@@ -15,6 +15,8 @@
 #define OBJECT_TYPE_WAYPOINT            11
 #define OBJECT_TYPE_SOUND               12
 #define OBJECT_TYPE_CROWD               13
+#define OBJECT_TYPE_STORE               14
+#define OBJECT_TYPE_CAMERAWAYPOINT      15
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CObjectId
@@ -23,7 +25,7 @@
 //
 //      bits 27-31  object type
 //      bits 19-26  area
-//      bit  18     dynamic (created at run time, not from the area file)
+//      bit  18     deleted (the slot is free)
 //      bit  17     persistent (saved with the area)
 //      bits 14-16  wrap count of a non persistent index
 //      bits  0-16  index of a persistent object
@@ -34,16 +36,16 @@ class CObjectId
 {
 public:
     static const unsigned long INVALID_ID;
-    static const unsigned long EMPTY_ID;
-    static const unsigned long LAST_ID;
+    static const unsigned long MINOBJECTID;
+    static const unsigned long MAXOBJECTID;
     static const unsigned long MASK_OBJECTTYPE;
     static const unsigned long SHIFT_OBJECTTYPE;
     static const unsigned long MASK_AREA;
     static const unsigned long SHIFT_AREA;
-    static const unsigned long MASK_DYNAMIC;
-    static const unsigned long SHIFT_DYNAMIC;
-    static const unsigned long MASK_PERSISTENT;
-    static const unsigned long SHIFT_PERSISTENT;
+    static const unsigned long MASK_DELETED;
+    static const unsigned long SHIFT_DELETED;
+    static const unsigned long MASK_PERSISTANT;
+    static const unsigned long SHIFT_PERSISTANT;
     static const unsigned long MASK_NP_WRAP;
     static const unsigned long SHIFT_NP_WRAP;
     static const unsigned long MASK_NP_INDEX;
@@ -73,10 +75,10 @@ public:
         }
     }
 
-    CObjectId(unsigned long nArea, unsigned long nObjectType, unsigned long nIndex, int bDynamic, int bPersistent, unsigned long nWrap)
+    CObjectId(unsigned long nArea, unsigned long nObjectType, unsigned long nIndex, int bDeleted, int bPersistant, unsigned long nWrap)
     {
         m_nId = INVALID_ID;
-        Set(nArea, nObjectType, nIndex, bDynamic, bPersistent, nWrap);
+        Set(nArea, nObjectType, nIndex, bDeleted, bPersistant, nWrap);
     }
 
     CObjectId& operator=(const CObjectId& oid)
@@ -94,17 +96,24 @@ public:
 
     unsigned long GetObjectType() const { return (m_nId & MASK_OBJECTTYPE) >> SHIFT_OBJECTTYPE; }
     unsigned long GetArea() const { return (m_nId & MASK_AREA) >> SHIFT_AREA; }
-    int GetDynamic() const { return (m_nId & MASK_DYNAMIC) != 0; }
-    int GetPersistent() const { return (m_nId & MASK_PERSISTENT) != 0; }
-    unsigned long GetWrap() const { return (m_nId & MASK_NP_WRAP) >> SHIFT_NP_WRAP; }
+    int GetDeleted() const { return (m_nId & MASK_DELETED) != 0; }
+    int GetPersistant() const { return (m_nId & MASK_PERSISTANT) != 0; }
+    unsigned long GetWrap() const
+    {
+        if (m_nId & MASK_PERSISTANT)
+        {
+            return 0;
+        }
+        return (m_nId & MASK_NP_WRAP) >> SHIFT_NP_WRAP;
+    }
 
     unsigned long GetIndex() const
     {
-        if (m_nId & 0x20000)
+        if (m_nId & MASK_PERSISTANT)
         {
-            return m_nId & 0x1FFFF;
+            return (m_nId & MASK_P_INDEX) >> SHIFT_P_INDEX;
         }
-        return m_nId & 0x3FFF;
+        return (m_nId & MASK_NP_INDEX) >> SHIFT_NP_INDEX;
     }
 
     void SetArea(unsigned long nArea)
@@ -133,47 +142,47 @@ public:
         {
             m_nId = 0;
         }
-        if (m_nId & 0x20000)
+        if (m_nId & MASK_PERSISTANT)
         {
-            m_nId &= ~0x1FFFF;
-            m_nId |= nIndex & 0x1FFFF;
+            m_nId &= ~MASK_P_INDEX;
+            m_nId |= (nIndex << SHIFT_P_INDEX) & MASK_P_INDEX;
         }
         else
         {
-            m_nId &= ~0x3FFF;
-            m_nId |= nIndex & 0x3FFF;
+            m_nId &= ~MASK_NP_INDEX;
+            m_nId |= (nIndex << SHIFT_NP_INDEX) & MASK_NP_INDEX;
         }
     }
 
-    void SetDynamic(int bDynamic)
+    void SetDeleted(int bDeleted)
     {
         if (m_nId == INVALID_ID)
         {
             m_nId = 0;
         }
-        if (bDynamic)
+        if (bDeleted)
         {
-            m_nId |= MASK_DYNAMIC;
+            m_nId |= MASK_DELETED;
         }
         else
         {
-            m_nId &= ~MASK_DYNAMIC;
+            m_nId &= ~MASK_DELETED;
         }
     }
 
-    void SetPersistent(int bPersistent)
+    void SetPersistant(int bPersistant)
     {
         if (m_nId == INVALID_ID)
         {
             m_nId = 0;
         }
-        if (bPersistent)
+        if (bPersistant)
         {
-            m_nId |= MASK_PERSISTENT;
+            m_nId |= MASK_PERSISTANT;
         }
         else
         {
-            m_nId &= ~MASK_PERSISTENT;
+            m_nId &= ~MASK_PERSISTANT;
         }
     }
 
@@ -183,20 +192,20 @@ public:
         {
             m_nId = 0;
         }
-        if ((m_nId & MASK_PERSISTENT) == 0)
+        if ((m_nId & MASK_PERSISTANT) == 0)
         {
             m_nId &= ~MASK_NP_WRAP;
             m_nId |= (nWrap << SHIFT_NP_WRAP) & MASK_NP_WRAP;
         }
     }
 
-    void Set(unsigned long nArea, unsigned long nObjectType, unsigned long nIndex, int bDynamic, int bPersistent, unsigned long nWrap)
+    void Set(unsigned long nArea, unsigned long nObjectType, unsigned long nIndex, int bDeleted, int bPersistant, unsigned long nWrap)
     {
         SetArea(nArea);
         SetObjectType(nObjectType);
         SetIndex(nIndex);
-        SetDynamic(bDynamic);
-        SetPersistent(bPersistent);
+        SetDeleted(bDeleted);
+        SetPersistant(bPersistant);
         SetWrap(nWrap);
     }
 };

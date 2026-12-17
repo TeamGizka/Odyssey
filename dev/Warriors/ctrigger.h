@@ -37,6 +37,10 @@ public:
 class CTrigger : public CGameObject
 {
 public:
+    CTrigger();
+
+    virtual void CreateStaticCResObject();
+
     BOOL IsEnterable(const CObjectId& oidObject);
     BOOL IsExitable(const CObjectId& oidObject);
     BOOL InTrigger(const Vector& vPosition);

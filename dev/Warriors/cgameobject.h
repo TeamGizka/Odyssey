@@ -167,6 +167,7 @@ public:
 
     const CObjectId& GetId() const { return m_oidSelf; }
     const CResRef& GetResRef() const { return m_cResRef; }
+    void SetResRef(CResRef cResRef) { m_cResRef = cResRef; }
     const CExoString& GetTag() const { return m_sTag; }
     int GetRoom() const { return m_nRoom; }
 
@@ -180,7 +181,6 @@ public:
     int* m_pnLastDamageAmount;          // +52, GAMEOBJECT_NUM_DAMAGE_TYPES amounts
     int m_nRoom;                        // +56
     int m_bClearingEffects;             // +60
-    //
     //
     //
     //

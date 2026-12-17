@@ -17,6 +17,23 @@ class CArea;
 class CGameEffect;
 class CCreature;
 
+///////////////////////////////////////////////////////////////////////////////
+//  CCombatRetryData
+//
+//  The campaign and area saved in memory before a fight, for a retry.
+///////////////////////////////////////////////////////////////////////////////
+
+class CCombatRetryData
+{
+public:
+    ~CCombatRetryData();
+
+    void* m_pCampaignData;                  // +0
+    void* m_pAreaData;                      // +4
+    int m_nCampaignDataSize;                // +8
+    int m_nAreaDataSize;                    // +12
+};
+
 class CCampaign : public CObjectStorage
 {
 public:
@@ -40,7 +57,9 @@ public:
     int m_nReserved416;                     // +416, the chapter (GetChapter/SetChapter)
     unsigned char m_pReserved420[72];       // +420, not named yet
     unsigned long m_nHexGridSize;           // +492
-    unsigned char m_pReserved496[336];      // +496, not named yet
+    unsigned char m_pReserved496[292];      // +496, not named yet
+    CCombatRetryData* m_pCombatRetryData;   // +788
+    unsigned char m_pReserved792[40];       // +792, not named yet
     int m_nDialogShotConstraint;            // +832
 };
 

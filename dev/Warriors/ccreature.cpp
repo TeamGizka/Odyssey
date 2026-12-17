@@ -510,11 +510,11 @@ void CCreature::SetTimeFactorOverall(float fFactor)
 void CCreature::SetTimeFactorProjectiles(float fFactor)
 {
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
-    int nProjectiles = pCampaign->m_aLists[OBJECTSTORAGE_LIST_PROJECTILE].m_nNumPersistent;
+    int nProjectiles = pCampaign->m_lProjectiles.m_nDynamicList;
 
     for (int i = 0; i < nProjectiles; i++)
     {
-        CGameObject* pObject = pCampaign->m_aLists[OBJECTSTORAGE_LIST_PROJECTILE].GetElementAt(i);
+        CGameObject* pObject = pCampaign->m_lProjectiles.GetElementAt(i);
         if (pObject && pObject->AsCProjectile())
         {
             CProjectile* pProjectile = pObject->AsCProjectile();

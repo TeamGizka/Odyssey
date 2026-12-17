@@ -107,7 +107,7 @@ public:
 
     CJournal* WipeJournal();
     int ClearPassiveSelection(int);
-    CPlayerCreature* GetSelectedObjectId();
+    CObjectId GetSelectedObjectId();
     void OnExploreButtonAction();
     int RemoveBreadcrumbs();
     int ResetPhysicalStates();
@@ -270,7 +270,8 @@ public:
     unsigned char m_pReserved4548[80]; // +4548, not named yet
     int m_nBonusStyleType;              // +4628
     float m_fBonusStyleDamageModifier;  // +4632
-    unsigned char m_pReserved4636[24]; // +4636, not named yet
+    int m_bPlaceableInUseRange;         // +4636
+    unsigned char m_pReserved4640[20]; // +4640, not named yet
     CObjectId m_oidCurrentHenchman;     // +4660
     unsigned char m_pReserved4664[28]; // +4664, not named yet
     Vector m_vJitterPreviousMovement;   // +4692

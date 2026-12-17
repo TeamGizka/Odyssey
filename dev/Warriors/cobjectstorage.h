@@ -12,47 +12,76 @@ class CProjectile;
 class CArtPlaceable;
 class CResGFF;
 
-#define OBJECTSTORAGE_NUM_LISTS 11
-#define OBJECTSTORAGE_LIST_PROJECTILE 8
+// The most objects GetNearestList sorts
+#define OBJECTSTORAGE_MAX_NEAREST 31
+
+// The save type of SaveAreaSave that writes the area to the combat retry data
+#define AREASAVE_COMBAT_RETRY 3
+
+///////////////////////////////////////////////////////////////////////////////
+//  COIdAngle
+//
+//  An object id with its angle from a direction, sorted with qsort.
+///////////////////////////////////////////////////////////////////////////////
+
+class COIdAngle
+{
+public:
+    static int Compare(const void* pFirst, const void* pSecond);
+
+    CObjectId m_oid;                        // +0
+    float m_fAngle;                         // +4
+};
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CObjectStorageLists
 //
-//  The game objects of one object type.
+//  The game objects of one object type: a static list (loaded with the
+//  area) followed by a dynamic list (created at run time). A dynamic slot
+//  that is free has the deleted bit set in its object's id.
 ///////////////////////////////////////////////////////////////////////////////
 
 class CObjectStorageLists
 {
 public:
-    CObjectStorageLists();
-    CObjectStorageLists(unsigned long nObjectType, unsigned long nPersistent, unsigned long nNonPersistent, unsigned long nArea);
+    static const int USE_DEFAULT_DYNAMIC_LIST_SIZE;
+    static const int MINIMUM_DYNAMIC_LIST_SIZE;
+
+    CObjectStorageLists()
+    {
+        m_nStaticList = 0;
+        m_nDynamicList = 0;
+        m_pObjects = NULL;
+        m_pnUseStamp = NULL;
+        m_nUseStamp = 0;
+        m_pObjectIdList = NULL;
+    }
     ~CObjectStorageLists();
 
-    BOOL Init(unsigned long nObjectType, unsigned long nPersistent, unsigned long nNonPersistent, unsigned long nArea);
-    void Clean();
+    void Init(unsigned int nArea, unsigned int nObjectType, unsigned int nStaticListSize, unsigned int nDynamicListSize);
+    CGameObject* GetGameObject(unsigned int nIndex, BOOL bPersistant);
+    CGameObject* GetTotalGameObject(unsigned int nIndex);
     void Update();
     void CalculateRoom();
-    int GetNearestList(const Vector& vPosition, float fRange, CObjectId* pList, int nMax, int bSelectable);
-    int GetAllInRange(const Vector& vPosition, float fRange, CObjectId** ppList, int nMax, int bSelectable);
-    int GetAllInArc(const Vector& vPosition, const Vector& vDirection, float fRange, float fAngle, CObjectId** ppList);
-    CGameObject* GetFirst(unsigned long& nIterator);
-    CGameObject* GetNext(unsigned long& nIterator);
-    CGameObject* GetLast(unsigned long& nIterator);
-    CGameObject* GetPrev(unsigned long& nIterator);
-    CGameObject* GetElementAt(unsigned long nIndex);
+    void GetNearestList(const Vector& vPosition, float fRange, CObjectId* pList, int nMax, int bSelectable);
+    int GetAllInRange(const Vector& vPosition, float fRange, CObjectId** ppList, int bUpdateable, int bFlat);
+    CGameObject* GetNext(unsigned int& nIterator);
+    CGameObject* GetElementAt(unsigned int nIndex);
     unsigned char GetGameObject(const CObjectId& oid, CGameObject** ppObject);
-    CGameObject* GetGameObject(unsigned long nIndex, int bPersistent);
-    CGameObject* GetNearest(const Vector& vPosition, float fRange, unsigned char nFlags, int bSelectable);
+    CObjectId GetNearest(const Vector& vPosition, float fRange, unsigned char nNth, int bSelectable);
     CGameObject* GetNextAvailGameObject();
-    int GetTotalGameObject(unsigned long nArea);
     unsigned char DeleteGameObject(const CObjectId& oid);
+    CGameObject* GetFirst(unsigned int& nIterator);
 
-    CGameObject** m_pPersistent;            // +0
-    CGameObject** m_pNonPersistent;         // +4
-    unsigned long m_nNumPersistent;         // +8
-    unsigned long m_nNumNonPersistent;      // +12
-    unsigned long m_nObjectType;            // +16
-    unsigned long m_nArea;                  // +20
+    void Clean();
+
+
+    CGameObject** m_pObjects;               // +0
+    unsigned int m_nStaticList;             // +4
+    unsigned int m_nDynamicList;            // +8
+    unsigned int* m_pnUseStamp;             // +12, when each slot was last handed out
+    unsigned int m_nUseStamp;               // +16
+    CObjectId* m_pObjectIdList;             // +20, the result list of GetAllInRange
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -65,52 +94,57 @@ class CObjectStorage
 {
 public:
     static const unsigned char RC_SUCCESS;
-    static const unsigned char RC_UNKNOWN;
+    static const unsigned char RC_BADSTATICINDEX;
+    static const unsigned char RC_BADDYNAMICINDEX;
     static const unsigned char RC_DELETED;
     static const unsigned char RC_UNLOADED;
     static const unsigned char RC_UNKNOWNTYPE;
-    static const unsigned char RC_AREAMISMATCH;
     static const unsigned char RC_INDEXMISMATCH;
-    static const unsigned char RC_BADSTATICINDEX;
-    static const unsigned char RC_BADDYNAMICINDEX;
     static const unsigned char RC_PERSISTANTMISMATCH;
+    static const unsigned char RC_UNKNOWN;
+    static const unsigned char RC_AREAMISMATCH;
 
     CObjectStorage();
 
     void Clean();
-    BOOL SaveAreaSave(const CExoString& sArea, int bClear);
-    BOOL LoadAreaSave(CResGFF* pRes, const CExoString& sArea);
-    BOOL InitStorageList(unsigned long nObjectType, unsigned long nPersistent, unsigned long nNonPersistent, unsigned long nArea);
+    BOOL SaveAreaSave(const CExoString& sDirectory, int nSaveType);
+    CGameObject* GetGameObject(unsigned int nArea, unsigned int nObjectType, unsigned int nIndex, BOOL bPersistant);
+    CGameObject* GetTotalGameObject(unsigned int nArea, unsigned int nObjectType, unsigned int nIndex);
+    CGameObject* GetNext(unsigned int nArea, unsigned int nObjectType, unsigned int& nIterator);
+    CGameObject* GetElementAt(unsigned int nArea, unsigned int nObjectType, unsigned int nIndex);
+    unsigned int GetListSize(unsigned int nArea, unsigned int nObjectType, BOOL bPersistant);
+    unsigned int GetTotalListSize(unsigned int nArea, unsigned int nObjectType);
+    void Update(unsigned int nArea);
+    void CalculateRoom(unsigned int nArea);
+    int GetAllInRange(unsigned int nArea, const Vector& vPosition, unsigned int nObjectType, float fRange, CObjectId** ppList, int bUpdateable, int bFlat);
+    void InitStorageList(unsigned int nArea, unsigned int nObjectType, unsigned int nStaticListSize, unsigned int nDynamicListSize);
     void DestroyStorageLists();
-    void Update(unsigned long nObjectType);
-    void CalculateRoom(unsigned long nObjectType);
-
     unsigned char GetGameObject(const CObjectId& oid, CGameObject** ppObject);
-    CGameObject* GetGameObject(const CObjectId& oid);
-    CGameObject* GetGameObject(unsigned long nObjectType, unsigned long nArea, unsigned long nIndex, int bPersistent);
     CCreature* GetCreature(const CObjectId& oid);
-    CProjectile* GetProjectile(const CObjectId& oid);
-    CGameObject* GetObjectByTag(char* sTag, unsigned long nObjectType, unsigned long nNth);
-    CArtPlaceable* GetPlaceableByUniqueId(unsigned long nUniqueId);
-    int GetTotalGameObject(unsigned long nObjectType, unsigned long nArea, unsigned long nFlags);
-    CGameObject* GetFirst(unsigned long nObjectType, unsigned long nArea, unsigned long& nIterator);
-    CGameObject* GetNext(unsigned long nObjectType, unsigned long nArea, unsigned long& nIterator);
-    CGameObject* GetLast(unsigned long nObjectType, unsigned long nArea, unsigned long& nIterator);
-    CGameObject* GetPrev(unsigned long nObjectType, unsigned long nArea, unsigned long& nIterator);
-    CGameObject* GetElementAt(unsigned long nObjectType, unsigned long nArea, unsigned long nIndex);
-    int GetListSize(unsigned long nObjectType, unsigned long nArea, int bPersistent);
-    int GetTotalListSize(unsigned long nObjectType, unsigned long nArea);
-    int GetAllInRange(unsigned long nObjectType, const Vector& vPosition, unsigned long nArea, float fRange, CObjectId** ppList, int nMax, int bSelectable);
-    int GetAllInArc(unsigned long nObjectType, const Vector& vPosition, const Vector& vDirection, unsigned long nArea, float fRange, float fAngle, int nMax, CObjectId** ppList);
-    CGameObject* GetNearest(unsigned long nObjectType, const Vector& vPosition, unsigned long nArea, float fRange, unsigned char nFlags);
-    CGameObject* GetNearestSelectable(unsigned long nObjectType, const Vector& vPosition, float fRange, int& nCount, float fAngle, CObjectId oidExclude, int bHostile);
-    CGameObject* GetNextAvailGameObject(unsigned long nObjectType, unsigned long nArea);
+    CGameObject* GetFirst(unsigned int nArea, unsigned int nObjectType, unsigned int& nIterator);
+    CGameObject* GetObjectByTag(char* sTag, unsigned int nArea, unsigned int nObjectType);
+    CArtPlaceable* GetPlaceableByUniqueId(unsigned int nUniqueId);
+    CObjectId GetNearest(unsigned int nArea, const Vector& vPosition, unsigned int nObjectType, float fRange, unsigned char nNth);
+    CGameObject* GetNextAvailGameObject(unsigned int nArea, unsigned int nObjectType);
     unsigned char DeleteGameObject(const CObjectId& oid);
-    CGameObject* CreateDynamicGameObject(CResRef cResRef, unsigned long nObjectType);
+    CGameObject* CreateDynamicGameObject(CResRef cResRef, unsigned int nObjectType);
     CProjectile* CreateDynamicProjectile();
+    CGameObject* GetGameObject(const CObjectId& oid);
+    CObjectId GetNearestSelectable(unsigned int nObjectType, const Vector& vPosition, float fRange, int& nCount, float fAngle, CObjectId oidExclude, int bHostile);
+    BOOL LoadAreaSave(CResGFF* pRes, const CExoString& sArea);
 
-    unsigned long m_nReserved0;             // +0, not named yet
-    CObjectStorageLists m_aLists[OBJECTSTORAGE_NUM_LISTS];  // +4
+    CObjectStorageLists m_lPlayerCreatures; // +0
+    CObjectStorageLists m_lAreas;           // +24
+    unsigned int m_nNumAreas;               // +48
+    CObjectStorageLists m_lCreatures;       // +52
+    CObjectStorageLists m_lTriggers;        // +76
+    CObjectStorageLists m_lPlaceables;      // +100
+    CObjectStorageLists m_lWaypoints;       // +124
+    CObjectStorageLists m_lSoundObjects;    // +148
+    CObjectStorageLists m_lCrowdObjects;    // +172
+    CObjectStorageLists m_lProjectiles;     // +196
+    CObjectStorageLists m_lStores;          // +220
+    CObjectStorageLists m_lCameraWaypoints; // +244
 };
 
 #endif

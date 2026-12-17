@@ -137,6 +137,7 @@ public:
     int CreateGFFFile(CResStruct* pStructure, const CExoString& sFileType);
     int WriteGFFData(CExoFile& file, unsigned int& nSize);
     int WriteGFFFile(char* szFileName);
+    int WriteGFFToPointer(void** ppData, int& nSize);
     int GetTotalSize();
     unsigned int GetFieldByLabel(CResStruct* pStructure, char* szLabel);
     CResGFFField* AddField(CResStruct* pStructure, char* szLabel,
