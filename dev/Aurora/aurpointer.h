@@ -69,7 +69,7 @@ public:
 
 
 
-    __forceinline void SetPointer(T* pObject)
+    void SetPointer(T* pObject)
     {
 #ifdef _XBOX
         if (m_pObject) m_pObject->RemoveSafePointer(this);
