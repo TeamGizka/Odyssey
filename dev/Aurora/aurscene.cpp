@@ -11,6 +11,7 @@
 #include "aurparse.h"
 #include "aurtexman.h"
 #include "aurwindmanager.h"
+#include "aurlightmanager.h"
 
 char* firstword(char* sMessage);
 int Parse(char* sValue, int& nValue);
@@ -24,6 +25,8 @@ void AurTextureRelease(CAurTexture* pTexture);
 CAurTexture* AurTextureGet(char* sName);
 extern List<PartEmitter*> emitterbucket;
 extern List<Gob*> gobs;
+extern List<Gob*> g_blurbucket;
+int numgobs;
 int GobEmitterCompare(const void* pFirst, const void* pSecond);
 extern int g_nRenderedTriangles;
 extern int g_nRenderedParts;
@@ -204,6 +207,66 @@ int ISortEmittersContainerCompare(const void* pA, const void* pB)
         return 1;
     }
     return pContainerA->GetMemoryMarker() > pContainerB->GetMemoryMarker() ? -1 : 1;
+}
+// PC 0x005E6BE0
+int SingleEmitterCompare(const void* pA, const void* pB)
+{
+    PartEmitter* pEmitterA = *(PartEmitter**)pA;
+    PartEmitter* pEmitterB = *(PartEmitter**)pB;
+    if (pEmitterA->m_nBlendMode != PartEmitter::BLEND_OTHER && pEmitterB->m_nBlendMode == PartEmitter::BLEND_OTHER)
+    {
+        return -1;
+    }
+    if (pEmitterA->m_nBlendMode == PartEmitter::BLEND_OTHER && pEmitterB->m_nBlendMode != PartEmitter::BLEND_OTHER)
+    {
+        return 1;
+    }
+    return pEmitterA < pEmitterB ? -1 : 1;
+}
+// PC 0x005E6C30
+int GobEmitterCompare(const void* pA, const void* pB)
+{
+    PartEmitter* pEmitterA = *(PartEmitter**)pA;
+    PartEmitter* pEmitterB = *(PartEmitter**)pB;
+    MdlNodeEmitter* pNodeA = (MdlNodeEmitter*)pEmitterA->m_pNode;
+    MdlNodeEmitter* pNodeB = (MdlNodeEmitter*)pEmitterB->m_pNode;
+    if (pNodeA->m_nRenderOrder < pNodeB->m_nRenderOrder)
+    {
+        return -1;
+    }
+    if (pNodeA->m_nRenderOrder > pNodeB->m_nRenderOrder)
+    {
+        return 1;
+    }
+    if (pEmitterA->m_nBlendMode != PartEmitter::BLEND_OTHER && pEmitterB->m_nBlendMode == PartEmitter::BLEND_OTHER)
+    {
+        return -1;
+    }
+    if (pEmitterA->m_nBlendMode == PartEmitter::BLEND_OTHER && pEmitterB->m_nBlendMode != PartEmitter::BLEND_OTHER)
+    {
+        return 1;
+    }
+    return pEmitterA < pEmitterB ? -1 : 1;
+}
+// PC 0x005E6F40
+void Scene::Render()
+{
+    currentscene = this;
+    D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_DEPTHBIAS, 0);
+    if (m_nFrameCount == 0)
+    {
+        RunOneTimeInitializations();
+    }
+    AurTextureMakeCurrent();
+    SetupFrameCounters();
+    SetupRenderInvariants();
+    RunSceneManagement(0);
+    RunSceneManagement(1);
+    RenderPreAnimation();
+    RenderPostAnimation();
+    UnSetupRenderInvariants();
+    m_bRendered = true;
+    currentscene = 0;
 }
 // PC 0x005E7260
 void Scene::RenderStage(int nStage)
@@ -636,6 +699,16 @@ void Scene::DoPreRendering(List<int>* pVisible)
     for (i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
     {
         DoVisibilityTests(&sortedbuckets[i], pVisible[i]);
+    }
+}
+// PC 0x005E87E0
+void Scene::DoBlurBuckets()
+{
+    numgobs = g_blurbucket.m_nCount;
+    for (int i = 0; i < g_blurbucket.m_nCount; i++)
+    {
+        m_pLightManager->SetupRenderLights(g_blurbucket[i]->m_vPosition, g_blurbucket[i]->m_fReserved1E8, DeltaT, 3, 0, 0);
+        g_blurbucket[i]->RenderBlur();
     }
 }
 // PC 0x005E8850
