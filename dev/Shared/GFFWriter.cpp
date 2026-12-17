@@ -1,27 +1,18 @@
 #include <windows.h>
 #include <string.h>
 #include "GFFWriter.h"
+#include "BaseClasses/ByteSwap.h"
 
 using namespace ECBase;
 
 class Color4f;
 class Matrix4x4f;
 
-void SwapBytes(unsigned int* a_pValue);
-void SwapBytes(unsigned short* a_pValues, int a_nCount);
-void SwapBytes(short* a_pValues, int a_nCount);
-void SwapBytes(wchar_t* a_pValues, int a_nCount);
-void SwapBytes(unsigned int* a_pValues, int a_nCount);
-void SwapBytes(int* a_pValues, int a_nCount);
-void SwapBytes(float* a_pValues, int a_nCount);
-void SwapBytes(unsigned __int64* a_pValues, int a_nCount);
-void SwapBytes(__int64* a_pValues, int a_nCount);
-void SwapBytes(double* a_pValues, int a_nCount);
-void SwapBytes(Vector3* a_pValues, int a_nCount);
-void SwapBytes(Vector4* a_pValues, int a_nCount);
-void SwapBytes(Quaternion* a_pValues, int a_nCount);
-void SwapBytes(Color4f* a_pValues, int a_nCount);
-void SwapBytes(Matrix4x4f* a_pValues, int a_nCount);
+void ByteSwap(Vector3* a_pValues, int a_nCount);
+void ByteSwap(Vector4* a_pValues, int a_nCount);
+void ByteSwap(Quaternion* a_pValues, int a_nCount);
+void ByteSwap(Color4f* a_pValues, int a_nCount);
+void ByteSwap(Matrix4x4f* a_pValues, int a_nCount);
 
 static const unsigned int s_nNullReference = 0xFFFFFFFF;
 
@@ -61,49 +52,49 @@ void SwapBaseTypeData(unsigned int a_nBaseType, void* a_pData, int a_nCount)
     switch (a_nBaseType)
     {
     case GFF_TYPE_UINT16:
-        SwapBytes((unsigned short*)a_pData, a_nCount);
+        ByteSwap((unsigned short*)a_pData, a_nCount);
         break;
     case GFF_TYPE_INT16:
-        SwapBytes((short*)a_pData, a_nCount);
+        ByteSwap((short*)a_pData, a_nCount);
         break;
     case GFF_TYPE_UINT32:
-        SwapBytes((unsigned int*)a_pData, a_nCount);
+        ByteSwap((unsigned int*)a_pData, a_nCount);
         break;
     case GFF_TYPE_INT32:
-        SwapBytes((int*)a_pData, a_nCount);
+        ByteSwap((int*)a_pData, a_nCount);
         break;
     case GFF_TYPE_UINT64:
-        SwapBytes((unsigned __int64*)a_pData, a_nCount);
+        ByteSwap((unsigned __int64*)a_pData, a_nCount);
         break;
     case GFF_TYPE_INT64:
-        SwapBytes((__int64*)a_pData, a_nCount);
+        ByteSwap((__int64*)a_pData, a_nCount);
         break;
     case GFF_TYPE_FLOAT32:
-        SwapBytes((float*)a_pData, a_nCount);
+        ByteSwap((float*)a_pData, a_nCount);
         break;
     case GFF_TYPE_DOUBLE:
-        SwapBytes((double*)a_pData, a_nCount);
+        ByteSwap((double*)a_pData, a_nCount);
         break;
     case GFF_TYPE_VECTOR3:
-        SwapBytes((Vector3*)a_pData, a_nCount);
+        ByteSwap((Vector3*)a_pData, a_nCount);
         break;
     case GFF_TYPE_VECTOR4:
-        SwapBytes((Vector4*)a_pData, a_nCount);
+        ByteSwap((Vector4*)a_pData, a_nCount);
         break;
     case GFF_TYPE_QUATERNION:
-        SwapBytes((Quaternion*)a_pData, a_nCount);
+        ByteSwap((Quaternion*)a_pData, a_nCount);
         break;
     case GFF_TYPE_COLOR:
-        SwapBytes((Color4f*)a_pData, a_nCount);
+        ByteSwap((Color4f*)a_pData, a_nCount);
         break;
     case GFF_TYPE_MATRIX4X4:
-        SwapBytes((Matrix4x4f*)a_pData, a_nCount);
+        ByteSwap((Matrix4x4f*)a_pData, a_nCount);
         break;
     case GFF_TYPE_ECSTRING:
-        SwapBytes((unsigned int*)a_pData, a_nCount);
+        ByteSwap((unsigned int*)a_pData, a_nCount);
         break;
     case GFF_TYPE_TLKSTRING:
-        SwapBytes((unsigned int*)a_pData, a_nCount * 2);
+        ByteSwap((unsigned int*)a_pData, a_nCount * 2);
         break;
     }
 }
@@ -114,7 +105,7 @@ void GFFField::SwapByteOrder()
     unsigned int* pValue = (unsigned int*)this;
     for (int i = sizeof(GFFField) / sizeof(unsigned int); i != 0; --i)
     {
-        SwapBytes(pValue);
+        ByteSwap(pValue);
         ++pValue;
     }
 }
@@ -237,7 +228,7 @@ void GFFWriter::SwapByteOrder(GFFReader a_Reader, GFFFieldType a_Type, unsigned 
         {
             unsigned int nListOffset = *pData;
             GFFFieldType elementType(a_Type.m_nType & ~GFF_FIELD_TYPE_LIST);
-            SwapBytes(pData, 1);
+            ByteSwap(pData, 1);
             if (nListOffset != s_nNullReference)
             {
                 pBase = (char*)a_Reader.m_pBuffer + ((const GFFHeader*)a_Reader.m_pBuffer)->m_nDataOffset;
@@ -247,7 +238,7 @@ void GFFWriter::SwapByteOrder(GFFReader a_Reader, GFFFieldType a_Type, unsigned 
                 {
                     return;
                 }
-                SwapBytes(pList, 1);
+                ByteSwap(pList, 1);
                 a_abSwapped[nListOffset] = true;
                 if (a_Type.IsReference())
                 {
@@ -304,7 +295,7 @@ void GFFWriter::SwapByteOrder(GFFReader a_Reader, GFFFieldType a_Type, unsigned 
             {
                 nTargetType = *pData;
                 pReference = pData + 1;
-                SwapBytes(pData, 1);
+                ByteSwap(pData, 1);
                 nTargetOffset = a_nOffset + 4;
             }
             else
@@ -317,7 +308,7 @@ void GFFWriter::SwapByteOrder(GFFReader a_Reader, GFFFieldType a_Type, unsigned 
             if (targetType.IsStruct() || targetType.m_nBaseType != GFF_TYPE_ECSTRING)
             {
                 unsigned int nReference = *pReference;
-                SwapBytes(pReference, 1);
+                ByteSwap(pReference, 1);
                 if (nReference != s_nNullReference)
                 {
                     SwapByteOrder(a_Reader, nTargetType, nReference, a_abSwapped);
@@ -341,20 +332,20 @@ void GFFWriter::SwapByteOrder(GFFReader a_Reader, GFFFieldType a_Type, unsigned 
         else if (a_Type.m_nBaseType == GFF_TYPE_ECSTRING)
         {
             unsigned int nStringOffset = *pData;
-            SwapBytes(pData, 1);
+            ByteSwap(pData, 1);
             if (nStringOffset != s_nNullReference && !a_abSwapped[nStringOffset])
             {
                 pBase = (char*)a_Reader.m_pBuffer + ((const GFFHeader*)a_Reader.m_pBuffer)->m_nDataOffset;
                 unsigned int nLength = *(unsigned int*)(pBase + nStringOffset);
                 unsigned int* pString = (unsigned int*)(pBase + nStringOffset);
-                SwapBytes((wchar_t*)(pString + 1), nLength);
-                SwapBytes(pString, 1);
+                ByteSwap((wchar_t*)(pString + 1), nLength);
+                ByteSwap(pString, 1);
                 a_abSwapped[nStringOffset] = true;
             }
         }
         else if (a_Type.m_nBaseType == GFF_TYPE_TLKSTRING)
         {
-            SwapBytes(pData, 1);
+            ByteSwap(pData, 1);
             if (pData[1] != 0)
             {
                 SwapByteOrder(a_Reader, GFF_TYPE_ECSTRING, a_nOffset + 4, a_abSwapped);
@@ -415,12 +406,12 @@ void GFFWriter::SwapByteOrder(char* a_pBuffer, unsigned int a_nBufferSize)
             ((GFFField*)definition.GetFieldByIndex(j))->SwapByteOrder();
         }
         GFFStructDefinition* pDefinition = (GFFStructDefinition*)definition.m_pDefinition;
-        SwapBytes(&pDefinition->m_nFieldCount);
-        SwapBytes(&pDefinition->m_nFieldOffset);
-        SwapBytes(&pDefinition->m_nStructSize);
+        ByteSwap(&pDefinition->m_nFieldCount);
+        ByteSwap(&pDefinition->m_nFieldOffset);
+        ByteSwap(&pDefinition->m_nStructSize);
     }
-    SwapBytes(&pHeader->m_nStructCount);
-    SwapBytes(&pHeader->m_nDataOffset);
+    ByteSwap(&pHeader->m_nStructCount);
+    ByteSwap(&pHeader->m_nDataOffset);
 }
 
 // PC 0x00A2BB00
