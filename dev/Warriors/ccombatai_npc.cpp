@@ -350,13 +350,13 @@ int CCombatAI::DoFavoredMoveLookup(unsigned int nFavored)
     }
     return nResult;
 }
-
 // PC 0x004373D0
 void CCombatAI::QueueEvasion(int nDirection)
 {
     if (m_pCreature != NULL)
     {
         CCombatAnimationElement cElement;
+        cElement.m_bInputBased = FALSE;
         cElement.m_nType = COMBAT_ANIM_TYPE_EVADE;
         m_pCreature->SetStatus(STATUS_EVASION, FALSE, (unsigned int)-1, 2.0f);
         switch (nDirection)

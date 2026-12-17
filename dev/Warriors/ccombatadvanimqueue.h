@@ -17,6 +17,7 @@
 class CCombatAnimationElement
 {
 public:
+    // PC 0x00435AA0
     CCombatAnimationElement()
     {
         m_nAnimation = -1;
@@ -28,13 +29,13 @@ public:
         m_nTimeBuffer = 0;
         m_bHold = TRUE;
         m_nType = 0;
+        m_bInputBased = FALSE;
         m_bTransition = FALSE;
         m_nInput = 0;
         m_bCombo = FALSE;
         m_nReserved52 = 0;
         m_bFollowUp = FALSE;
         m_bRemoved = FALSE;
-        m_bInputBased = FALSE;
     }
 
     void SetRemoved(BOOL bRemoved)
