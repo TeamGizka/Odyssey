@@ -24,7 +24,6 @@ static inline void roundToInt(int& iResult, float fValue)
 }
 
 
-// PC 0x00423B70
 inline float AbsoluteValue(float fValue)
 {
     return fValue < 0.0f ? -fValue : fValue;
@@ -35,20 +34,18 @@ class Matrix;
 class Vector
 {
 public:
-    Vector()  // PC 0x00409E70
+    Vector()
     {
         m_fX = 0.0f;
         m_fY = 0.0f;
         m_fZ = 0.0f;
     }
-    // PC 0x00404AE0
     Vector(float fX, float fY, float fZ)
         : m_fX(fX),
           m_fY(fY),
           m_fZ(fZ)
     {
     }
-    // PC 0x0046A620  Xbox 0x0006C240
     int IsZero() const
     {
         return m_fX == 0.0f && m_fY == 0.0f && m_fZ == 0.0f;
@@ -58,6 +55,7 @@ public:
     Vector& operator-=(const Vector& other);
     Vector& operator*=(float fScale);
     Vector& operator/=(float fScale);
+    void FastNormalize();
     void Normalize();
 
 
@@ -85,7 +83,6 @@ public:
     }
 
     Quaternion(Vector vAxis, float fAngle);
-    // PC 0x0044F3D0
     Vector xdir() const
     {
         return Vector(1.0f - 2.0f * (m_fY * m_fY + m_fZ * m_fZ),
@@ -94,7 +91,7 @@ public:
     }
 
     Vector ydir() const;
-    Vector zdir() const  // PC 0x0043E250
+    Vector zdir() const
     {
         return Vector(2.0f * (m_fX * m_fZ + m_fY * m_fW),
                       2.0f * (m_fZ * m_fY - m_fW * m_fX),
@@ -155,10 +152,22 @@ public:
     float m_fDistance;
 };
 
+extern Vector xaxis;
+extern Vector yaxis;
 extern Vector zaxis;
 extern int quaternionidentityoptimization;
 
+double fastsqrt(double fValue);
+float fastmag(const Vector& vector);
 float magnitude(const Vector& vector);
+float magnitudesqr(const Vector& vector);
+Vector fastnormalize(const Vector& vector);
+float cross_z(const Vector& vFirst, const Vector& vSecond);
+int IsNan(float fValue);
+bool IsNan(const Vector& vector);
+float PlaneHeightAtPoint(const Vector& vNormal, const Vector& vOrigin,
+                         const Vector& vPoint);
+Vector Orth(const Vector& vector);
 int SphereIntersect(const Vector& vStart, const Vector& vEnd,
                     const Vector& vCenter, float fRadius);
 float DistanceBetweenLines(const Vector& vFirstPoint, const Vector& vFirstDirection,
@@ -188,8 +197,8 @@ float InterpolateBezier(float fStart, float fEnd, float fControl1,
 Vector InterpolateBezier(const Vector& vStart, const Vector& vEnd,
                          const Vector& vControl1, const Vector& vControl2,
                          float fPosition);
-Vector VectorMin(Vector vFirst, Vector vSecond);
-Vector VectorMax(Vector vFirst, Vector vSecond);
+Vector VectorMin(const Vector& vFirst, const Vector& vSecond);
+Vector VectorMax(const Vector& vFirst, const Vector& vSecond);
 Vector VectorMin(List<Vector>& vectors);
 Vector VectorMax(List<Vector>& vectors);
 Vector cross(const Vector& vLeft, const Vector& vRight);
@@ -231,43 +240,83 @@ int IntersectCircle2d(const Vector& vCenter, float fRadius,
 int equal(const Vector& vA, const Vector& vB);
 int IntersectLineSegments2d(const Vector& vStart, const Vector& vEnd,
                             const Vector& vSideStart, const Vector& vSideEnd,
-                            Vector& vIntersection);
+                            Vector& vIntersection, bool bInfiniteStart,
+                            bool bInfiniteEnd, bool bInfiniteSideStart,
+                            bool bInfiniteSideEnd);
 int operator!=(const Vector& vFirst, const Vector& vSecond);
 float* Homogenize(const Vector& vVector, const float& fValue);
+int CapsuleSphereIntersect(const Vector& vStart, const Vector& vEnd,
+                           const Vector& vDirection, float fRadius,
+                           const Vector& vCenter, float fSphereRadius);
+int CapsuleBoxIntersect(const Vector& vStart, const Vector& vEnd,
+                        const Vector& vDirection, float fRadius,
+                        const Vector& vMinimum, const Vector& vMaximum);
+bool CapsuleAABBIntersect(const Vector& vStart, const Vector& vEnd, float fRadius,
+                          const Vector& vMinimum, const Vector& vMaximum);
+float radiandifference(const Vector& vFirst, const Vector& vSecond,
+                       bool* pbDegenerate, float fEpsilon);
+float radiandifference_fast(const Vector& vFirst, const Vector& vSecond);
+int IsCounterClockwise(const Vector& vFirst, const Vector& vSecond,
+                       const Vector& vThird, const Vector& vNormal);
+Quaternion InterpolateBezier(const Quaternion& qStart, const Quaternion& qEnd,
+                             const Quaternion& qControl1,
+                             const Quaternion& qControl2, float fPosition);
+void SolveVandermonde(float* pX, float* pY, float* pCoefficients, int nCount,
+                      float* pWork);
+Vector PutPointInsideTriangle(const Vector& vPoint, const Vector* pTriangle,
+                              const Vector& vNormal);
+Vector RobustRotation(const Vector& vPoint, const Vector& vAxis, float fAngle);
+void GetRotatedAABB(const Matrix& matrix, const Vector& vMinimum,
+                    const Vector& vMaximum, Vector& vNewMinimum,
+                    Vector& vNewMaximum);
+Quaternion LocalYawPitchRoll(Quaternion quaternion, float fYaw, float fPitch,
+                             float fRoll);
+float RollWithRespectTo(Quaternion& qFirst, Quaternion& qSecond, Vector& vAxis);
+void BuildCubicSpline(int nPoints, const float* pValues, const float* pTimes,
+                      bool bStartTangent, float fStartTangent, bool bEndTangent,
+                      float fEndTangent, List<float>& lstA, List<float>& lstB,
+                      List<float>& lstC, List<float>& lstD);
+void BuildCubicSpline(int nPoints, const Vector* pValues, const float* pTimes,
+                      bool bStartTangent, Vector vStartTangent, bool bEndTangent,
+                      Vector vEndTangent, List<Vector>& lstA, List<Vector>& lstB,
+                      List<Vector>& lstC, List<Vector>& lstD);
+void GaussianElimination(bool* pbSingular, float* pResult, List<float*>& lstRows,
+                         const float* pMatrix, const float* pVector, int nRows,
+                         int nColumns);
+Vector GetBarycentrics(const Vector& vPoint, const Vector* pTriangle,
+                       const Vector& vNormal, bool bClamp);
+void AddGroup(const List<int>& lstGroup, List<Vector> lstPoints, float fTolerance,
+              List<Vector>& lstResult, List<int>& lstMap);
+void RemoveDuplicatePoints(const List<Vector>& lstPoints, float fTolerance,
+                           List<Vector>& lstResult, List<int>& lstMap);
 float cosineLUT(float fAngle);
 float sineLUT(float fAngle);
-// PC 0x0044F420
 inline Vector Quaternion::ydir() const
 {
     return Vector(2.0f * (m_fX * m_fY - m_fW * m_fZ),
                   1.0f - 2.0f * (m_fX * m_fX + m_fZ * m_fZ),
                   2.0f * (m_fY * m_fZ + m_fX * m_fW));
 }
-// PC 0x00423B90
 inline Vector operator+(const Vector& left, const Vector& right)
 {
     return Vector(left.m_fX + right.m_fX, left.m_fY + right.m_fY,
                   left.m_fZ + right.m_fZ);
 }
-// PC 0x00423BC0
 inline Vector operator-(const Vector& left, const Vector& right)
 {
     return Vector(left.m_fX - right.m_fX, left.m_fY - right.m_fY,
                   left.m_fZ - right.m_fZ);
 }
-// PC 0x00423BF0
 inline Vector operator*(const Vector& vector, float fScale)
 {
     return Vector(fScale * vector.m_fX, fScale * vector.m_fY,
                   fScale * vector.m_fZ);
 }
-// PC 0x00437A60
 inline Vector operator*(float fScale, const Vector& vector)
 {
     return Vector(fScale * vector.m_fX, fScale * vector.m_fY,
                   fScale * vector.m_fZ);
 }
-// PC 0x00437A90  Xbox 0x000934A0
 inline Vector operator/(const Vector& vector, float fScale)
 {
     if (fScale != 0.0f)
@@ -278,13 +327,72 @@ inline Vector operator/(const Vector& vector, float fScale)
     }
     return vector;
 }
-// PC 0x00423C20  Xbox 0x0001C3B0
 inline float operator*(const Vector& left, const Vector& right)
 {
     return left.m_fX * right.m_fX + left.m_fY * right.m_fY +
            left.m_fZ * right.m_fZ;
 }
-// PC 0x0046EEA0
+inline Vector& Vector::operator+=(const Vector& other)
+{
+    m_fX += other.m_fX;
+    m_fY += other.m_fY;
+    m_fZ += other.m_fZ;
+    return *this;
+}
+
+inline Quaternion operator*(const Quaternion& left, const Quaternion& right)
+{
+    return Quaternion(left.m_fW * right.m_fW - left.m_fX * right.m_fX -
+                          left.m_fY * right.m_fY - left.m_fZ * right.m_fZ,
+                      left.m_fW * right.m_fX + left.m_fX * right.m_fW +
+                          left.m_fY * right.m_fZ - left.m_fZ * right.m_fY,
+                      left.m_fW * right.m_fY - left.m_fX * right.m_fZ +
+                          left.m_fY * right.m_fW + left.m_fZ * right.m_fX,
+                      left.m_fW * right.m_fZ + left.m_fX * right.m_fY -
+                          left.m_fY * right.m_fX + left.m_fZ * right.m_fW);
+}
+inline Vector operator*(const Quaternion& quaternion, const Vector& vector)
+{
+    if (quaternionidentityoptimization &&
+        (quaternion.m_fW == 1.0f || quaternion.m_fW == -1.0f))
+    {
+        return vector;
+    }
+
+    float fXX = quaternion.m_fX * quaternion.m_fX;
+    float fYY = quaternion.m_fY * quaternion.m_fY;
+    float fZZ = quaternion.m_fZ * quaternion.m_fZ;
+    float fXY = quaternion.m_fY * quaternion.m_fX;
+    float fXZ = quaternion.m_fZ * quaternion.m_fX;
+    float fWX = quaternion.m_fX * quaternion.m_fW;
+    float fYZ = quaternion.m_fZ * quaternion.m_fY;
+    float fWY = quaternion.m_fY * quaternion.m_fW;
+    float fWZ = quaternion.m_fZ * quaternion.m_fW;
+
+    float fM00 = 1.0f - (fZZ + fYY) * 2.0f;
+    float fM01 = (fXY - fWZ) * 2.0f;
+    float fM02 = (fWY + fXZ) * 2.0f;
+    float fM10 = (fWZ + fXY) * 2.0f;
+    float fM11 = 1.0f - (fZZ + fXX) * 2.0f;
+    float fM12 = (fYZ - fWX) * 2.0f;
+    float fM20 = (fXZ - fWY) * 2.0f;
+    float fM21 = (fYZ + fWX) * 2.0f;
+    float fM22 = 1.0f - (fYY + fXX) * 2.0f;
+
+    return Vector(fM00 * vector.m_fX + fM01 * vector.m_fY + fM02 * vector.m_fZ,
+                  fM11 * vector.m_fY + fM10 * vector.m_fX + fM12 * vector.m_fZ,
+                  fM22 * vector.m_fZ + fM20 * vector.m_fX + fM21 * vector.m_fY);
+}
+inline Quaternion operator+(const Quaternion& left, const Quaternion& right)
+{
+    return Quaternion(left.m_fW + right.m_fW, left.m_fX + right.m_fX,
+                      left.m_fY + right.m_fY, left.m_fZ + right.m_fZ);
+}
+inline float quaternionDot(const Quaternion& left, const Quaternion& right)
+{
+    return left.m_fW * right.m_fW + left.m_fX * right.m_fX +
+           left.m_fY * right.m_fY + left.m_fZ * right.m_fZ;
+}
 inline Vector Interpolate(const Vector& vFirst, const Vector& vSecond, float fPosition)
 {
     return vFirst * (1.0f - fPosition) + vSecond * fPosition;
@@ -293,13 +401,12 @@ inline Vector Interpolate(const Vector& vFirst, const Vector& vSecond, float fPo
 class Matrix
 {
 public:
-    Matrix()  // PC 0x00437AF0  Xbox 0x00277690
+    Matrix()
     {
         m_vFirst = Vector(1.0f, 0.0f, 0.0f);
         m_vSecond = Vector(0.0f, 1.0f, 0.0f);
         m_vThird = Vector(0.0f, 0.0f, 1.0f);
     }
-    // PC 0x00437BA0
     Matrix(Vector vFirst, Vector vSecond, Vector vThird)
     {
         m_vFirst = vFirst;
@@ -312,7 +419,6 @@ public:
     Vector m_vThird;
     Quaternion getquaternion() const;
 };
-// PC 0x0044F470  Xbox 0x002A2A00
 inline Matrix Quaternion::getmatrix() const
 {
     return Matrix(xdir(), ydir(), zdir());
