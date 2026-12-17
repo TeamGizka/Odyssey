@@ -277,6 +277,7 @@ public:
     static void SetStencilMask(unsigned int nMask);
     static void SetStencilOp(Aurora::AuroraStencilOps nFail, Aurora::AuroraStencilOps nZFail, Aurora::AuroraStencilOps nPass);
     static void SetStencilFunc(Aurora::AuroraCompareFuncs nFunc, int nReference, unsigned int nMask);
+    static void SetAlphaFunc(Aurora::AuroraCompareFuncs nFunc, float fReference);
     static void RenderObjectsVC(Aurora::AuroraPrimitiveTypes nType, unsigned long nPool, int nCount);
     static void DrawCylinder(float fRadius, const Vector& vStart, const Vector& vEnd, const Vector& vColor,
                              Aurora::AuroraFillModes nFillMode);

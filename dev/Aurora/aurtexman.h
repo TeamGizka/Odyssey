@@ -56,6 +56,7 @@ void AurTextureAddRef(CAurTexture* pTexture);
 void AurTextureRelease(CAurTexture* pTexture);
 CAurTexture* AurTextureGet(const char* sName);
 unsigned int AurTextureGetTID(CAurTexture* pTexture);
+int AurTextureMessage(CAurTexture* pTexture, char* sMessage);
 CAurTexture* AurTextureGet(char* sName, CAurTexture* pReference, char* sExtra,
                            int* pTXI, int nNumTXI);
 char* AurTextureFind(char* sName, char* sExtra, int* pTXI, int nNumTXI);

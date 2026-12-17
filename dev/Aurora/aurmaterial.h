@@ -57,6 +57,8 @@ public:
     }
 
     void ClearTextures();
+    void Write(char* sBuffer);
+    void SetDownSampling(int nMax, int nTexture);
     void InitializeTextures(const char* sTexture0, const char* sTexture1,
                             const char* sTexture2, const char* sTexture3);
     void Copy(CBaseMaterial* pOther);
@@ -65,7 +67,7 @@ public:
     void SetTexture(int nTexture, const char* sName);
     void SetBumpMap(char* sName);
     void SetEnvMap(char* sName);
-    void BindTexture0();
+    int BindTexture0();
     void SetBlendingMode();
     void UnSetBlendingMode();
     bool HasBumpMap();
@@ -120,8 +122,8 @@ class CNodeMaterial : public CBaseMaterial
 public:
     CNodeMaterial();
     int ParseField(char* szField);
-    int Write(char* sFile);
-    int InitializeTextures();
+    void Write(char* sBuffer);
+    void InitializeTextures();
 
     char m_asTextures[6][32];
     unsigned int m_nMaterialID;
