@@ -14,6 +14,7 @@ set(CMAKE_EXE_LINKER_FLAGS "")
 set(CMAKE_EXE_LINKER_FLAGS_RELEASE "")
 
 include(cmake/platform/pc.cmake)
+include(cmake/PrecompiledHeaders.cmake)
 include(cmake/DragonAgeTargets.cmake)
 
 add_subdirectory(3rdparty)

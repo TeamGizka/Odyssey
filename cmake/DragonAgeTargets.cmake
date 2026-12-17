@@ -4,8 +4,13 @@
 # The sources are the files of the original project in the order of their objects in the executable, relative to the
 # project folder; a file that has not been written yet is skipped. Any other source file in the folder follows them
 # in alphabetical order: its name is not known from a build. A listed file may lie in a sister folder (../FMOD/...). Headers are found in the project folder and its include/,
-# in dev/include, and by their path below dev.
+# in dev/include, and by their path below dev. A project folder that holds stdafx.cpp gets one precompiled header for
+# all its sources (PrecompiledHeaders.cmake): stdafx.cpp creates it from stdafx.h, every other source uses it.
 function(da_library name)
+  set(pch_source "")
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/stdafx.cpp")
+    set(pch_source stdafx.cpp)
+  endif()
   set(sources "")
   foreach(source IN LISTS ARGN)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${source}")
@@ -17,7 +22,7 @@ function(da_library name)
   string(TOLOWER "${sources}" listed)
   foreach(source IN LISTS found)
     string(TOLOWER "${source}" lower)
-    if(NOT lower IN_LIST listed)
+    if(NOT lower IN_LIST listed AND NOT lower STREQUAL "stdafx.cpp")
       list(APPEND sources "${source}")
     endif()
   endforeach()
@@ -42,6 +47,9 @@ function(da_library name)
   target_compile_definitions(${target} PRIVATE ${DA_COMPILE_DEFINITIONS})
   target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${CMAKE_SOURCE_DIR}/dev/include" "${CMAKE_SOURCE_DIR}/dev")
+  if(pch_source)
+    da_project_pch(${target} HEADER stdafx.h SOURCE ${pch_source})
+  endif()
 endfunction()
 
 # da_unplaced_sources(): the source files under dev/ that lie in no project folder, as the library "unplaced".
