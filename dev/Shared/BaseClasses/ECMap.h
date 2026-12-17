@@ -35,6 +35,7 @@ public:
         return BaseMap::operator[](a_Key);
     }
     bool Exists(const K& a_Key);
+    void Delete(const K& a_Key);
     Position Find(const K& a_Key);
     Position Remove(Position& a_Position);
     void GetHeadPosition(Position& a_Position);
@@ -92,6 +93,17 @@ public:
     K m_DefaultKey;
     V m_DefaultValue;
 };
+
+template <class K, class V>
+void ECMap<K, V>::Delete(const K& a_Key)
+{
+    typename BaseMap::iterator it = this->find(a_Key);
+    if (it != this->end())
+    {
+        delete (*it).second;
+        this->erase(it);
+    }
+}
 
 template <class K, class V>
 const V& ECMap<K, V>::operator[](const K& a_Key) const

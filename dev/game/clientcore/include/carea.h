@@ -5,6 +5,7 @@
 #include "Message.h"
 #include "../Shared/BaseClasses/ECString.h"
 #include "../Shared/BaseClasses/ECDynArray.h"
+#include "../Shared/BaseClasses/ECMap.h"
 #include "../Shared/Math/Vector.h"
 #include "resare.h"
 #include "../SmartData/SmartObject.h"
@@ -129,6 +130,9 @@ public:
     float ComputeZValue(const Vector3& vPosition, int nFlags, Vector3& vNormal);
     CCRoom* GetRoomAt(const Vector3& vPosition);
     int UpdatePositionInObjectsArray(CGameObject* pObject);
+    typedef ECBase::ECMap<int, ECBase::ECDynArray<unsigned int>*> TeamMap;
+
+    TeamMap* GetTeams(int nObjectType);
     void AddObject(CCObject* pObject, int nTeamId);
     void RemoveObject(CCObject* pObject, int nTeamId);
     void UpdateObjectRoom(CCRoom* pRoom);
@@ -169,7 +173,9 @@ public:
 
     unsigned char m_aLoadState[84];
     ECBase::ECString m_sName;
-    unsigned char m_aLoadData[152];
+    unsigned char m_aLoadData[124];
+    ECBase::ECMap<int, TeamMap*> m_Teams;
+    unsigned char m_aTeamState[8];
     bool          m_bLoading;
     unsigned char m_aAreaState[43];
     AreaFlags     m_Flags;

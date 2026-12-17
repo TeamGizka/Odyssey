@@ -716,3 +716,49 @@ void CCArea::AddObjectToArea(unsigned int nId)
         }
     }
 }
+
+// PC 0x006863C0
+CCArea::TeamMap* CCArea::GetTeams(int nObjectType)
+{
+    TeamMap* pTeams = m_Teams[nObjectType];
+    if (pTeams == NULL)
+    {
+        pTeams = new TeamMap();
+        m_Teams.Add(nObjectType, pTeams);
+    }
+    return pTeams;
+}
+
+// PC 0x00687980
+void CCArea::AddObject(CCObject* pObject, int nTeamId)
+{
+    if (nTeamId != -1)
+    {
+        TeamMap* pTeams = GetTeams(pObject->m_nObjectType);
+        ECBase::ECDynArray<unsigned int>* pTeam = (*pTeams)[nTeamId];
+        if (pTeam == NULL)
+        {
+            pTeam = new ECBase::ECDynArray<unsigned int>(0);
+            pTeams->Add(nTeamId, pTeam);
+        }
+        pTeam->Add(pObject->m_idSelf.GetValue());
+    }
+}
+
+// PC 0x00687A50
+void CCArea::RemoveObject(CCObject* pObject, int nTeamId)
+{
+    if (nTeamId != -1)
+    {
+        TeamMap* pTeams = GetTeams(pObject->m_nObjectType);
+        ECBase::ECDynArray<unsigned int>* pTeam = (*pTeams)[nTeamId];
+        if (pTeam != NULL)
+        {
+            pTeam->Remove(pObject->m_idSelf.GetValue());
+            if (pTeam->IsEmpty())
+            {
+                pTeams->Delete(nTeamId);
+            }
+        }
+    }
+}
