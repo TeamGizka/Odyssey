@@ -1,0 +1,128 @@
+#ifndef NETLAYER_H
+#define NETLAYER_H
+
+#include "../Shared/BaseClasses/ECString.h"
+
+typedef int BOOL;
+
+class CClientExoApp;
+class CNetLayerPlayerInfo;
+class CNetLayerSessionInfo;
+struct hostent;
+
+class INetLayer
+{
+public:
+    virtual ~INetLayer()
+    {
+    }
+
+    virtual BOOL Initialize(CClientExoApp* pExoApp) = 0;
+    virtual CClientExoApp* GetExoApp() = 0;
+    virtual BOOL ShutDown() = 0;
+    virtual BOOL StartProtocol(unsigned long nProtocol, unsigned long nSendPort, unsigned long nReceivePort,
+                               unsigned long nProtocolOptions) = 0;
+    virtual BOOL EndProtocol(unsigned long nProtocol) = 0;
+    virtual BOOL StartServerMode(const ECBase::ECString& sSessionName, unsigned long nMaxPlayers) = 0;
+    virtual BOOL GetPasswordRequired() = 0;
+    virtual const ECBase::ECString& GetPlayerPassword() = 0;
+    virtual BOOL SetPlayerPassword(const ECBase::ECString& sPassword) = 0;
+    virtual const ECBase::ECString& GetGameMasterPassword() = 0;
+    virtual BOOL SetGameMasterPassword(const ECBase::ECString& sPassword) = 0;
+    virtual BOOL EndServerMode() = 0;
+    virtual BOOL GetServerConnected() = 0;
+    virtual CNetLayerPlayerInfo* GetPlayerInfo(unsigned long nPlayerId) = 0;
+    virtual const ECBase::ECString& GetPlayerAddress(unsigned long nPlayerId) = 0;
+    virtual BOOL DisconnectPlayer(unsigned long nPlayerId, unsigned long nStrRef, BOOL bNotifyPlayer,
+                                  BOOL bRemoveImmediately) = 0;
+    virtual unsigned long GetDisconnectStrref() = 0;
+    virtual void SetDisconnectStrref(unsigned long nStrRef) = 0;
+    virtual BOOL SetUpPlayBackConnection() = 0;
+    virtual BOOL StartInternetAddressTranslation(const ECBase::ECString& sInternetAddress, unsigned long nPort) = 0;
+    virtual unsigned long GetInternetAddressTranslationStatus(unsigned char* pAddress) = 0;
+    virtual BOOL EndInternetAddressTranslation() = 0;
+    virtual BOOL StartEnumerateSessions(unsigned long nProtocol, BOOL bConnectToIPAddress, unsigned char* pAddress,
+                                        unsigned short nPort, BOOL bListenForPings, unsigned short nScanPortStart,
+                                        ECBase::ECString* psPassword, unsigned short nScanPortEnd,
+                                        ECBase::ECString* psSessionName, unsigned short nRequestedSessions,
+                                        ECBase::ECString* psPlayerName) = 0;
+    virtual BOOL EnumerateSessionsLoop() = 0;
+    virtual BOOL EnumerateSessionsList(unsigned char nSessionType) = 0;
+    virtual BOOL GetAnySessionsEnumerated() = 0;
+    virtual BOOL EndEnumerateSessions() = 0;
+    virtual void CleanUpEnumerateSpecific() = 0;
+    virtual BOOL StartConnectToSession(unsigned long nSessionId, const ECBase::ECString& sPlayerName,
+                                       BOOL bGameMaster, BOOL bPlayBack, const ECBase::ECString& sPassword,
+                                       unsigned long nTimeOut, unsigned long nRetries,
+                                       const ECBase::ECString& sCDKey) = 0;
+    virtual BOOL StartPing(unsigned long nSessionId) = 0;
+    virtual BOOL EndPing(unsigned long nSessionId) = 0;
+    virtual unsigned long GetNumberLocalAdapters(unsigned long nProtocol) = 0;
+    virtual const ECBase::ECString& GetLocalAdapterString(unsigned long nProtocol, unsigned long nAdapter) = 0;
+    virtual BOOL GetPlayerConnected(unsigned long nPlayerId) = 0;
+    virtual void SetSessionInfoChanged(unsigned long nPlayerId, BOOL bChanged) = 0;
+    virtual BOOL GetSessionInfoChanged(unsigned long nPlayerId) = 0;
+    virtual void ClearSessionInfoChanged(unsigned long nPlayerId) = 0;
+    virtual unsigned long GetSessionMaxPlayers() = 0;
+    virtual void SetSessionMaxPlayers(unsigned long nMaxPlayers) = 0;
+    virtual const ECBase::ECString& GetSessionName() = 0;
+    virtual void SetSessionName(const ECBase::ECString& sSessionName) = 0;
+    virtual unsigned long GetUDPRecievePort() = 0;
+    virtual unsigned long GetPortBySessionId(unsigned long nSessionId) = 0;
+    virtual unsigned long SetNetworkAddressData(unsigned long nProtocol, unsigned char* pAddress,
+                                                unsigned char* pAddressExtra, unsigned long nPort) = 0;
+    virtual CNetLayerSessionInfo* GetSessionInfo(unsigned long nSessionId) = 0;
+    virtual BOOL EndConnectToSession() = 0;
+    virtual unsigned long GetConnectionError() = 0;
+    virtual BOOL GetClientConnected() = 0;
+    virtual unsigned long GetLocalPrivileges(unsigned long nPlayerId) = 0;
+    virtual BOOL DisconnectFromSession() = 0;
+    virtual BOOL DropConnectionToServer() = 0;
+    virtual BOOL IsConnectedToLocalhost() = 0;
+    virtual void ProcessReceivedFrames(BOOL bFrameTimeout) = 0;
+    virtual BOOL SendMessageToPlayer(unsigned long nPlayerId, unsigned char* pData, unsigned long nSize,
+                                     unsigned long nFlags) = 0;
+    virtual BOOL SendMessageToAddress(unsigned long nConnectionId, unsigned char* pData, unsigned long nSize,
+                                      unsigned long nProtocol, unsigned long nPort) = 0;
+    virtual BOOL UpdateStatusLoop(unsigned long nTimeOut) = 0;
+    virtual BOOL GetPlayerAddressData(unsigned long nConnectionId, unsigned long* pProtocol, unsigned char** pAddress,
+                                      unsigned char** pAddressExtra, unsigned long* pPort) = 0;
+    virtual void StoreMessage(unsigned char* pData, unsigned long nSize) = 0;
+    virtual BOOL GetGameMasterPermision() = 0;
+    virtual BOOL TranslateAddressFromString(char* pString, unsigned long* pProtocol, unsigned char* pAddress,
+                                            unsigned char* pAddressExtra, unsigned long* pPort) = 0;
+    virtual const ECBase::ECString& GetServerNetworkAddress() = 0;
+    virtual const ECBase::ECString& GetLocalHostAddress() = 0;
+    virtual unsigned long GetSendUDPSocket() = 0;
+    virtual void ShutDownClientInterfaceWithReason(unsigned long nStrRef) = 0;
+    virtual void SetServerLanguage(int nLanguage)
+    {
+    }
+    virtual void SetExpansionPackReqd(unsigned short nExpansionPack) = 0;
+    virtual unsigned short GetExpansionPackReqd() = 0;
+    virtual BOOL PlayerIdToConnectionId(unsigned long nPlayerId, unsigned long* pConnectionId) = 0;
+    virtual BOOL GetAnyWindowBehind() = 0;
+    virtual BOOL OpenStandardConnection(int nConnection, const ECBase::ECString& sAddress, int nPort) = 0;
+    virtual int GetMessageFromStandardConnection(int* pConnection, char** pData, int* pSize) = 0;
+    virtual BOOL SendMessageToStandardConnection(int nConnection, char* pData, int nSize) = 0;
+    virtual BOOL CloseStandardConnection(int nConnection) = 0;
+    virtual BOOL GetIPBySessionId(unsigned long nSessionId, ECBase::ECString* psAddress) = 0;
+    virtual unsigned long GetLocalPlayerId() = 0;
+    virtual BOOL InitializeProtocol(unsigned long nProtocol, unsigned long nSendPort, unsigned long nReceivePort,
+                                    unsigned long nProtocolOptions) = 0;
+    virtual BOOL ShutDownProtocol(unsigned long nProtocol) = 0;
+    virtual BOOL MessageArrived(unsigned long nProtocol, unsigned long nSocket, unsigned long nEvent,
+                                BOOL bRemoveMessage) = 0;
+    virtual void SetAddressTranslationResult(hostent* pHost) = 0;
+};
+
+class CNetLayer : public INetLayer
+{
+public:
+    static const unsigned long PROTOCOL_UDP;
+    static const unsigned long PROTOCOL_ADDRTRANSLATE;
+    static const unsigned long INSTANCE_CLIENT;
+    static const unsigned long INSTANCE_SERVER;
+};
+
+#endif

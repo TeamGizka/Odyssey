@@ -27,6 +27,7 @@ class CSAIMaster;
 class CCVisualEffectsManager;
 class CCPlayerList;
 class GameObjectArray;
+class INetLayer;
 
 namespace GUI
 {
@@ -114,7 +115,7 @@ public:
 
     unsigned char  m_aState[196];
     CAIMaster*     m_pAIMaster;
-    unsigned char  m_aAIState[4];
+    INetLayer*     m_pNetLayer;
     GameObjectArray* m_pObjectArray;
     CCPlayer*      m_pPlayer;
     unsigned char  m_aModuleState[4];

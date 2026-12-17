@@ -12,7 +12,9 @@ public:
         TASK_RESULT_CONTINUE = 0,
         TASK_RESULT_WAIT = 1,
         TASK_RESULT_FAILED = 2,
-        TASK_RESULT_COMPLETE = 3
+        TASK_RESULT_COMPLETE = 3,
+        TASK_RESULT_SHUTDOWN = 4,
+        TASK_RESULT_ABORTED = 5
     };
 
     Task(int a_nType);
@@ -45,7 +47,8 @@ class ThreadManager
 public:
     static ThreadManager* GetInstance();
 
-    void QueueTask(Task* a_pTask, int a_nThread);
+    bool QueueTask(Task* a_pTask, int a_nThread);
+    bool IsShutdown();
 };
 
 }

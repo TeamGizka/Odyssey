@@ -4,14 +4,14 @@
 #include "Synchronization/CriticalSection.h"
 #include "../include/exonet.h"
 
+#define CEXONETFRAMEBUFFER_SUB_BUFFERS 64
+#define CEXONETEXTENDABLEBUFFER_FRAME_BUFFERS 256
+
 class CExoNetFrameBuffer
 {
 public:
-    enum
-    {
-        INVALID_FRAME = 0xFF,
-        SUB_BUFFERS = 64
-    };
+    static const unsigned char INVALID_FRAME;
+    static const unsigned long SUB_BUFFERS;
 
     CExoNetFrameBuffer();
     ~CExoNetFrameBuffer() throw();
@@ -28,20 +28,17 @@ public:
 
     unsigned char m_nFirstUnusedFrame;
     unsigned char m_nUsedFrames;
-    unsigned long m_aConnectionId[SUB_BUFFERS];
-    unsigned long m_aRefCount[SUB_BUFFERS];
-    unsigned long m_aFrameSize[SUB_BUFFERS];
+    unsigned long m_aConnectionId[CEXONETFRAMEBUFFER_SUB_BUFFERS];
+    unsigned long m_aRefCount[CEXONETFRAMEBUFFER_SUB_BUFFERS];
+    unsigned long m_aFrameSize[CEXONETFRAMEBUFFER_SUB_BUFFERS];
     unsigned char* m_pFrameData;
 };
 
 class CExoNetExtendableBuffer
 {
 public:
-    enum
-    {
-        INVALID_FRAME = 0xFFFF,
-        FRAME_BUFFERS = 256
-    };
+    static const unsigned short INVALID_FRAME;
+    static const unsigned long FRAME_BUFFERS;
 
     CExoNetExtendableBuffer();
     ~CExoNetExtendableBuffer();
@@ -63,7 +60,7 @@ public:
     unsigned long m_nMaximumFrames;
     unsigned long m_nCurrentFrameBuffers;
     unsigned long m_nMaximumFrameBuffers;
-    CExoNetFrameBuffer* m_pFrameBuffers[FRAME_BUFFERS];
+    CExoNetFrameBuffer* m_pFrameBuffers[CEXONETEXTENDABLEBUFFER_FRAME_BUFFERS];
     Multithreading::CriticalSection m_cCriticalSection;
 };
 

@@ -3,6 +3,8 @@
 
 typedef int BOOL;
 
+#define CEXONET_MAX_MESSAGE_LENGTH 960
+
 class CExoNet
 {
 public:

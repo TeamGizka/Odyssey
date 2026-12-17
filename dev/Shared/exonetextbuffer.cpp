@@ -1,6 +1,11 @@
 #include <string.h>
 #include "exonetextbuffer.h"
 
+const unsigned short CExoNetExtendableBuffer::INVALID_FRAME = 0xFFFF;
+const unsigned char CExoNetFrameBuffer::INVALID_FRAME = 0xFF;
+const unsigned long CExoNetExtendableBuffer::FRAME_BUFFERS = 256;
+const unsigned long CExoNetFrameBuffer::SUB_BUFFERS = 64;
+
 // PC 0x00A42E70
 BOOL CExoNetExtendableBuffer::LockExtBufferInstance()
 {
