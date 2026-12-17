@@ -47,6 +47,7 @@ enum ExoResourceType
     RESTYPE_UTI = 2025,
 
     RESTYPE_DLG = 2029,
+    RESTYPE_TRG = 2031,
     RESTYPE_DDS = 2033,
     RESTYPE_SND = 2034,
     RESTYPE_LTR = 2036,

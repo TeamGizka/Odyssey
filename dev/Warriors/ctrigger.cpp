@@ -1,0 +1,1822 @@
+///////////////////////////////////////////////////////////////////////////////
+//  ctrigger.cpp
+//
+//  The triggers of an area: area transitions, traps and combat areas.
+///////////////////////////////////////////////////////////////////////////////
+
+#include <stdlib.h>
+#include "ctrigger.h"
+#include "CCreature.h"
+#include "cplayercreature.h"
+#include "cappbase.h"
+#include "ccampaign.h"
+#include "carea.h"
+#include "aimaster.h"
+#include "../script/script.h"
+#include "cscriptevent.h"
+#include "crules.h"
+#include "cguimanager.h"
+#include "cguiareatransition.h"
+#include "cpanelingameloop.h"
+#include "ccombat.h"
+#include "ccutscenemoves.h"
+#include "../Aurora/cdgeometry.h"
+#include "ctransformationlist.h"
+#include "../Aurora/aurscene.h"
+#include "../CommonInclude/exo2da.h"
+
+// The in game loop page that ends the demo
+#define INGAMELOOP_PAGE_DEMO_END 49
+
+// The area that ends the demo, and the waypoint an area transition uses when it names none
+CExoString g_sWorldMapArea("worldmap");
+CExoString g_sStartWaypoint("start");
+
+// PC 0x004FA9D0
+CTrigger::CTrigger()
+{
+    SetParents();
+    m_bHilited = FALSE;
+    m_pCombatAreaInfo = NULL;
+    if (GetCGameObject_AI())
+    {
+        GetCGameObject_AI()->m_nAILevel = AI_LEVEL_NORMAL;
+    }
+}
+
+// PC 0x004FCD10
+CTrigger::~CTrigger()
+{
+    Clean();
+}
+
+// PC 0x004FC9C0
+void CTrigger::Clean()
+{
+    CGameObject::Clean();
+    m_cGeometry.~CTriggerGeometry();
+    if (m_pCombatAreaInfo)
+    {
+        delete m_pCombatAreaInfo;
+    }
+    m_pCombatAreaInfo = NULL;
+}
+
+// PC 0x004FBFB0
+BOOL CTrigger::Load(CResGFF* pRes, CResStruct* pStruct)
+{
+    int bSuccess = TRUE;
+    if (!CGameObject::Load(pRes, pStruct))
+    {
+        return FALSE;
+    }
+    m_nRandomEncounter = pRes->ReadFieldINT(pStruct, "RandomEncounter", bSuccess, 0);
+    if (!m_cGeometry.Load(pRes, pStruct))
+    {
+        return FALSE;
+    }
+    if (pRes->ReadFieldBYTE(pStruct, "CombatArea", bSuccess, 0))
+    {
+        m_pCombatAreaInfo = new CCombatAreaInfo(m_oidSelf);
+        m_pCombatAreaInfo->m_bStartActive = pRes->ReadFieldBYTE(pStruct, "CombatActive", bSuccess, 0);
+        m_pCombatAreaInfo->m_nCombatMusicState = pRes->ReadFieldINT(pStruct, "CombatMusicState", bSuccess, 0);
+        CRandomRewards* pRewards = &m_pCombatAreaInfo->m_cRandomRewards;
+        pRewards->m_nXP = pRes->ReadFieldINT(pStruct, "RRewardXP", bSuccess, 0);
+        pRewards->m_nSilver = pRes->ReadFieldINT(pStruct, "RRewardSilver", bSuccess, 0);
+        pRewards->m_nTreasure = pRes->ReadFieldINT(pStruct, "RRewardTreasure", bSuccess, 0);
+        pRewards->m_nPowerUpChance = pRes->ReadFieldINT(pStruct, "RRewardPUpChance", bSuccess, 0);
+        pRewards->m_sPowerUpClass = pRes->ReadFieldCExoString(pStruct, "RRewardPUpClass", bSuccess, "");
+        pRewards->m_nWeight = pRes->ReadFieldINT(pStruct, "RRewardWeight", bSuccess, 0);
+        pRewards->m_nRefresh = pRes->ReadFieldINT(pStruct, "RRewardRefresh", bSuccess, 1);
+        pRewards->m_bWeightOverride = pRes->ReadFieldINT(pStruct, "RRewardWOver", bSuccess, 0);
+        pRewards->m_bActive = pRes->ReadFieldINT(pStruct, "RRewardActive", bSuccess, 1);
+        m_pCombatAreaInfo->m_fInitialCameraAngle = pRes->ReadFieldFLOAT(pStruct, "InitialCamAngle", bSuccess, 90.0f);
+        int bFlatCombat;
+        if (g_pRules->m_p2DArrays->Get2DA(TWODA_ISFLAT_COMBAT)->GetINTEntry(m_sTag, 0, &bFlatCombat))
+        {
+            m_pCombatAreaInfo->m_bFlatCombat = bFlatCombat;
+        }
+        else
+        {
+            m_pCombatAreaInfo->m_bFlatCombat = FALSE;
+        }
+    }
+    return TRUE;
+}
+
+// PC 0x004FAB00
+BOOL CTrigger::Save(CResGFF* pRes, CResStruct* pStruct)
+{
+    if (!CGameObject::Save(pRes, pStruct))
+    {
+        return FALSE;
+    }
+    if (m_nRandomEncounter)
+    {
+        pRes->WriteFieldINT(pStruct, m_nRandomEncounter, "RandomEncounter");
+    }
+    if (!m_cGeometry.Save(pRes, pStruct))
+    {
+        return FALSE;
+    }
+    BOOL bCombatArea = m_pCombatAreaInfo != NULL;
+    if (m_pCombatAreaInfo)
+    {
+        pRes->WriteFieldBYTE(pStruct, bCombatArea, "CombatArea");
+    }
+    if (bCombatArea)
+    {
+        CCombatAreaInfo* pInfo = m_pCombatAreaInfo;
+        int bActive = pInfo->m_bStartActive ? pInfo->m_bStartActive : pInfo->m_bActive;
+        if ((unsigned char)bActive)
+        {
+            pRes->WriteFieldBYTE(pStruct, bActive, "CombatActive");
+        }
+        pRes->WriteFieldINT(pStruct, m_pCombatAreaInfo->m_nCombatMusicState, "CombatMusicState");
+        CRandomRewards* pRewards = &m_pCombatAreaInfo->m_cRandomRewards;
+        if (pRewards->m_nXP)
+        {
+            pRes->WriteFieldINT(pStruct, pRewards->m_nXP, "RRewardXP");
+        }
+        if (pRewards->m_nSilver)
+        {
+            pRes->WriteFieldINT(pStruct, pRewards->m_nSilver, "RRewardSilver");
+        }
+        if (pRewards->m_nTreasure)
+        {
+            pRes->WriteFieldINT(pStruct, pRewards->m_nTreasure, "RRewardTreasure");
+        }
+        if (pRewards->m_nPowerUpChance)
+        {
+            pRes->WriteFieldINT(pStruct, pRewards->m_nPowerUpChance, "RRewardPUpChance");
+        }
+        pRes->WriteFieldCExoString(pStruct, pRewards->m_sPowerUpClass, "RRewardPUpClass", "");
+        if (pRewards->m_nWeight)
+        {
+            pRes->WriteFieldINT(pStruct, pRewards->m_nWeight, "RRewardWeight");
+        }
+        if (pRewards->m_nRefresh != 1)
+        {
+            pRes->WriteFieldINT(pStruct, pRewards->m_nRefresh, "RRewardRefresh");
+        }
+        if (pRewards->m_bWeightOverride)
+        {
+            pRes->WriteFieldINT(pStruct, pRewards->m_bWeightOverride, "RRewardWOver");
+        }
+        if (pRewards->m_bActive != 1)
+        {
+            pRes->WriteFieldINT(pStruct, pRewards->m_bActive, "RRewardActive");
+        }
+        float fCameraAngle = (float)(unsigned char)m_pCombatAreaInfo->m_fInitialCameraAngle;
+        if (fCameraAngle != 90.0f)
+        {
+            pRes->WriteFieldFLOAT(pStruct, fCameraAngle, "InitialCamAngle");
+        }
+    }
+    return TRUE;
+}
+
+// PC 0x004FAD30
+void CTrigger::CreateStaticCResObject()
+{
+    m_pStaticCResObject = g_pExoResMan->GetResObject(CResRef(m_cResRef.GetResRef()), RESTYPE_TRG);
+    if (!m_pStaticCResObject)
+    {
+        m_pStaticCResObject = new CResTrigger();
+        strncpy(((CResTrigger*)m_pStaticCResObject)->m_szFileType, "TRG ", 4);
+        g_pExoResMan->SetResObject(m_cResRef, RESTYPE_TRG, m_pStaticCResObject);
+    }
+    m_pStaticCResObject->Demand();
+}
+
+// PC 0x004FAE00
+void CTrigger::Activate()
+{
+    CGameObject::Activate();
+    if (m_pCombatAreaInfo)
+    {
+        m_pCombatAreaInfo->m_cRandomRewards.Load(this);
+    }
+}
+
+// PC 0x004FD620
+void CTrigger::Update()
+{
+    DefaultUpdate();
+    if (m_nRoom >= 0)
+    {
+        AddToRender();
+    }
+    else
+    {
+        m_cGeometry.RemoveFromRender();
+    }
+    if (m_pCombatAreaInfo && m_pCombatAreaInfo->m_bStartActive)
+    {
+        m_pCombatAreaInfo->SetActive(COMBATAREA_ACTIVATE);
+        m_pCombatAreaInfo->m_bStartActive = FALSE;
+    }
+}
+
+// PC 0x004FBEA0
+void CTrigger::AddToRender()
+{
+    if (m_pCombatAreaInfo)
+    {
+        m_cGeometry.AddToRender(GetArea()->m_pScene, 1.0f, 0.0f, 0.0f, 0.1f);
+    }
+    else
+    {
+        m_cGeometry.AddToRender(GetArea()->m_pScene, 1.0f, 1.0f, 1.0f, 0.1f);
+    }
+    UpdateTriggerColor();
+}
+
+// PC 0x004FD590
+void CCombatAreaInfo::SetActive(int nActive)
+{
+    int bSubCombat = m_bSubCombat;
+    int bActive = FALSE;
+    if (nActive == COMBATAREA_ACTIVATE)
+    {
+        bActive = TRUE;
+        m_bSubCombat = FALSE;
+    }
+    else if (nActive == COMBATAREA_ACTIVATE_SUBCOMBAT)
+    {
+        m_bSubCombat = TRUE;
+    }
+    else
+    {
+        m_bSubCombat = FALSE;
+    }
+    int bWasActive = m_bActive;
+    m_bActive = bActive;
+    if (!bWasActive)
+    {
+        if (bActive)
+        {
+            if (IsHostileInCombatArea(FALSE) || m_nCombatOverride)
+            {
+                RunCombatAreaScript(COMBATAREA_SCRIPT_ENTER);
+                ActivateSubCombatStart();
+            }
+        }
+        else if (bSubCombat && !m_bSubCombat)
+        {
+            m_bExitable = TRUE;
+        }
+    }
+    else if (!bActive)
+    {
+        RunCombatAreaScript(COMBATAREA_SCRIPT_EXIT);
+        ActivateSubCombatEnd();
+    }
+}
+
+// PC 0x004FD670
+void CTrigger::Deactivate(int bKeepActive)
+{
+    CGameObject::Deactivate(bKeepActive);
+    CCombatAreaInfo* pInfo = m_pCombatAreaInfo;
+    if (pInfo)
+    {
+        int bWasActive = pInfo->m_bActive;
+        int bSubCombat = pInfo->m_bSubCombat;
+        pInfo->m_bSubCombat = FALSE;
+        pInfo->m_bActive = FALSE;
+        if (bWasActive)
+        {
+            pInfo->RunCombatAreaScript(COMBATAREA_SCRIPT_EXIT);
+            pInfo->ActivateSubCombatEnd();
+        }
+        else if (bSubCombat)
+        {
+            pInfo->m_bExitable = TRUE;
+        }
+    }
+    m_cGeometry.RemoveFromRender();
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x004FD870
+void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay)
+{
+    CExoString sScript;
+    if (GetArea()->m_oidSelf != g_pAppBase->m_pCampaign->GetActiveArea()->m_oidSelf)
+    {
+        cData.Free();
+        return;
+    }
+    if (nEventId == CAIMaster::EVENT_TIMED_EVENT)
+    {
+        CVirtualMachineScript* pScript = cData.GetAsCVirtualMachineScript();
+        if (pScript)
+        {
+            g_pAppBase->m_pVirtualMachine->RunScriptSituation(pScript, m_oidSelf.m_nId, TRUE);
+            cData.SetNull();
+        }
+    }
+    if (nEventId == EVENT_DESTROY_OBJECT)
+    {
+        Deactivate(FALSE);
+        cData.Free();
+        return;
+    }
+    if (nEventId != CAIMaster::EVENT_SIGNAL_EVENT)
+    {
+        cData.Free();
+        return;
+    }
+
+    CScriptEvent* pEvent = cData.ReleaseAsCScriptEvent();
+    EXOASSERTMSG(pEvent, "CTrigger::EventHandler is processing an event without a CScriptEvent when one was expected.");
+    CResRef* pScript;
+    switch (pEvent->m_nType)
+    {
+    case SCRIPTEVENT_TYPE_SPAWN:
+        pScript = GetScript(SCRIPT_ONSPAWN);
+        if (pScript)
+        {
+            pScript->CopyToString(sScript);
+            g_pAppBase->m_pVirtualMachine->RunScript(&sScript, m_oidSelf.m_nId, TRUE);
+        }
+        GetCGameObject_AI()->m_nPriorActivation = TRUE;
+        delete pEvent;
+        break;
+    case SCRIPTEVENT_TYPE_ENTER:
+        m_oidLastEntered = pEvent->GetObjectID(0);
+        if (GetIsAreaTransition())
+        {
+            OnEnterAreaTransition();
+        }
+        else if (m_pCombatAreaInfo)
+        {
+            m_pCombatAreaInfo->AddParticipant(CObjectId(pEvent->GetObjectID(0)));
+        }
+        if (GetIsTrap())
+        {
+            OnEnterTrap(pEvent->GetInteger(0));
+        }
+        else
+        {
+            pScript = GetScript(SCRIPT_ONENTER);
+            if (pScript)
+            {
+                pScript->CopyToString(sScript);
+                g_pAppBase->m_pVirtualMachine->RunScript(&sScript, m_oidSelf.m_nId, TRUE);
+            }
+        }
+        if (GetIsOneShot())
+        {
+            CScriptEvent* pDestroy = new CScriptEvent();
+            pDestroy->m_nType = SCRIPTEVENT_TYPE_DESTROY;
+            pDestroy->SetObjectID(0, m_oidSelf.m_nId);
+            g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, EVENT_DESTROY_OBJECT, CAIVariantData(pDestroy));
+        }
+        delete pEvent;
+        break;
+    case SCRIPTEVENT_TYPE_EXIT:
+        if (IsActive())
+        {
+            m_oidLastExited = pEvent->GetObjectID(0);
+            if (GetIsTrap())
+            {
+                CObjectId oidExited(pEvent->GetObjectID(0));
+            }
+            pScript = GetScript(SCRIPT_ONEXIT);
+            if (pScript)
+            {
+                pScript->CopyToString(sScript);
+                g_pAppBase->m_pVirtualMachine->RunScript(&sScript, m_oidSelf.m_nId, TRUE);
+            }
+            if (m_pCombatAreaInfo)
+            {
+                m_pCombatAreaInfo->RemoveParticipant(CObjectId(pEvent->GetObjectID(0)));
+            }
+            delete pEvent;
+        }
+        break;
+    case SCRIPTEVENT_TYPE_USERDEFINED:
+        GetCGameObject_AI()->m_nUserDefinedEventNumber = pEvent->GetInteger(0);
+        pScript = GetScript(SCRIPT_ONUSERDEFINED);
+        if (pScript)
+        {
+            pScript->CopyToString(sScript);
+            g_pAppBase->m_pVirtualMachine->RunScript(&sScript, m_oidSelf.m_nId, TRUE);
+        }
+        delete pEvent;
+        break;
+    case SCRIPTEVENT_TYPE_DISARM:
+        m_oidLastDisarmed = oidCaller;
+        pScript = GetScript(SCRIPT_ONDISARM);
+        if (pScript)
+        {
+            pScript->CopyToString(sScript);
+            g_pAppBase->m_pVirtualMachine->RunScript(&sScript, m_oidSelf.m_nId, TRUE);
+        }
+        delete pEvent;
+        if (GetIsDisarmable())
+        {
+            CScriptEvent* pDestroy = new CScriptEvent();
+            pDestroy->m_nType = SCRIPTEVENT_TYPE_DESTROY;
+            pDestroy->SetObjectID(0, m_oidSelf.m_nId);
+            g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, EVENT_DESTROY_OBJECT, CAIVariantData(pDestroy));
+        }
+        break;
+    case SCRIPTEVENT_TYPE_CLICKED:
+        m_oidLastEntered = oidCaller;
+        pScript = GetScript(SCRIPT_ONCLICK);
+        if (pScript)
+        {
+            pScript->CopyToString(sScript);
+            g_pAppBase->m_pVirtualMachine->RunScript(&sScript, m_oidSelf.m_nId, TRUE);
+        }
+        delete pEvent;
+        if (GetIsDisarmable())
+        {
+            CScriptEvent* pDisarm = new CScriptEvent();
+            pDisarm->m_nType = SCRIPTEVENT_TYPE_DISARM;
+            pDisarm->SetObjectID(0, m_oidSelf.m_nId);
+            g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, EVENT_DESTROY_OBJECT, CAIVariantData(pDisarm));
+        }
+        break;
+    case SCRIPTEVENT_TYPE_TRAPTRIGGERED:
+        pScript = GetScript(SCRIPT_ONTRAPTRIGGERED);
+        if (pScript)
+        {
+            pScript->CopyToString(sScript);
+            g_pAppBase->m_pVirtualMachine->RunScript(&sScript, m_oidSelf.m_nId, TRUE);
+        }
+        delete pEvent;
+        break;
+    case SCRIPTEVENT_TYPE_SUBCOMBATSTART:
+        if (m_pCombatAreaInfo && m_pCombatAreaInfo->m_bActive)
+        {
+            m_pCombatAreaInfo->ActivateSubCombatStart();
+        }
+        delete pEvent;
+        break;
+    case SCRIPTEVENT_TYPE_STOPSUBCOMBAT:
+        if (m_pCombatAreaInfo)
+        {
+            m_pCombatAreaInfo->StopSubCombat();
+        }
+        delete pEvent;
+        break;
+    case SCRIPTEVENT_TYPE_SUBCOMBATEND:
+        if (m_pCombatAreaInfo)
+        {
+            m_pCombatAreaInfo->ActivateSubCombatEnd();
+        }
+        delete pEvent;
+        break;
+    case SCRIPTEVENT_TYPE_COMBATEND:
+        pScript = GetScript(SCRIPT_ONCOMBATEND);
+        if (pScript)
+        {
+            pScript->CopyToString(sScript);
+            g_pAppBase->m_pVirtualMachine->RunScript(&sScript, m_oidSelf.m_nId, TRUE);
+        }
+        delete pEvent;
+        break;
+    default:
+        delete pEvent;
+        break;
+    }
+    cData.Free();
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x004FB5B0
+void CTrigger::OnEnterAreaTransition()
+{
+    if (CObjectId(m_oidLastEntered).GetObjectType() != OBJECT_TYPE_PLAYERCREATURE)
+    {
+        return;
+    }
+    if (GetLinkedToArea() == g_sWorldMapArea)
+    {
+        if (!g_pAppBase->m_pGuiManager->GetPanel(PANEL_IN_GAME_LOOP))
+        {
+            g_pAppBase->m_pGuiManager->NewPanel(PANEL_IN_GAME_LOOP, 0);
+        }
+        ((CPanelInGameLoop*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_IN_GAME_LOOP))->SetActivePage(INGAMELOOP_PAGE_DEMO_END);
+        ((CPanelInGameLoop*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_IN_GAME_LOOP))->LockCurrentPage(TRUE);
+        return;
+    }
+    CExoString sWaypoint(GetLinkedToTag());
+    if (sWaypoint == "")
+    {
+        sWaypoint = g_sStartWaypoint;
+    }
+    if (m_nRandomEncounter)
+    {
+        if (rand() % 2)
+        {
+            CArea* pArea = g_pAppBase->m_pCampaign->GetActiveArea();
+            int nGroup = GetMissionGroup(pArea->m_sTag, GetLinkedToArea());
+            if (nGroup != -1)
+            {
+                g_pAppBase->DoMGEncounter(GetLinkedToArea(), sWaypoint, nGroup, this);
+                return;
+            }
+            EXOWARNING(FALSE, "CTrigger::OnEnterAreaTransition(): Couldn't find from-area/to-area combination in mgrandom.2da");
+        }
+    }
+    g_pAppBase->m_pCampaign->SetPendingNewArea(GetLinkedToArea(), sWaypoint);
+}
+
+// PC 0x004FAE20
+void CTrigger::OnEnterTrap(int bForce)
+{
+    CExoString sScript;
+    g_pAppBase->m_pCampaign->GetGameObject(m_oidLastEntered);
+    CResRef* pScript = GetScript(SCRIPT_ONTRAPTRIGGERED);
+    if (pScript)
+    {
+        pScript->CopyToString(sScript);
+        g_pAppBase->m_pVirtualMachine->RunScript(&sScript, m_oidSelf.m_nId, TRUE);
+    }
+}
+
+// PC 0x004FCF60
+void CCombatAreaInfo::ActivateSubCombatStart()
+{
+    ActivateParticipantsCombat();
+    if (m_bSubCombatActive)
+    {
+        return;
+    }
+    m_bSubCombatActive = TRUE;
+    m_bExitable = FALSE;
+    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(m_oidTrigger);
+    CResRef* pScript;
+    if (pObject && pObject->AsCTrigger() &&
+        (pScript = pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATSTART)) != NULL && pScript->IsValid())
+    {
+        SetParticipantsCombatAI(FALSE);
+        if (IsPlayerInCombatArea())
+        {
+            g_pAppBase->StopCombatInput(TRUE);
+        }
+        RunCombatAreaScript(COMBATAREA_SCRIPT_SUBCOMBATSTART);
+    }
+    else
+    {
+        StopSubCombat();
+    }
+}
+
+// PC 0x004FCDB0
+void CCombatAreaInfo::StopSubCombat()
+{
+    CGameObject* pObject;
+    CResRef* pScript;
+    if (m_bSubCombatActive &&
+        (pObject = g_pAppBase->m_pCampaign->GetGameObject(m_oidTrigger)) != NULL && pObject->AsCTrigger() &&
+        (pScript = pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATSTART)) != NULL && pScript->IsValid())
+    {
+        if (IsPlayerInCombatArea())
+        {
+            g_pAppBase->StopCombatInput(FALSE);
+        }
+        SetParticipantsCombatAI(TRUE);
+    }
+    else if (!m_bSubCombatActive)
+    {
+        pObject = g_pAppBase->m_pCampaign->GetGameObject(m_oidTrigger);
+        if (pObject && pObject->AsCTrigger() &&
+            (pScript = pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATEND)) != NULL && pScript->IsValid())
+        {
+            if (IsPlayerInCombatArea())
+            {
+                g_pAppBase->StopCombatInput(FALSE);
+            }
+            SetParticipantsCombatAI(TRUE);
+        }
+    }
+    if (m_bSubCombatActive)
+    {
+        CalculateCombatAreaRewards();
+        return;
+    }
+    DeactivateParticipantsCombat();
+    m_bExitable = !m_bSubCombat;
+    g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->m_lMoves.num = 0;
+    CScriptEvent* pEvent = new CScriptEvent();
+    pEvent->m_nType = SCRIPTEVENT_TYPE_COMBATEND;
+    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+}
+
+// TODO 0x004FD000 CCombatAreaInfo::ActivateSubCombatEnd
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x004FB050
+int CTrigger::GetMissionGroup(const CExoString& sFromArea, const CExoString& sToArea)
+{
+    CExoString sFrom;
+    int nRow = 0;
+    CExoString sTo;
+    C2DA* p2DA = new C2DA(CResRef("mgrandom"), FALSE);
+    int nGroup;
+    if (p2DA && p2DA->Load2DArray())
+    {
+        I2DAProducer* pTable = p2DA;
+        nGroup = -1;
+        if (pTable->GetNumRows() > 0)
+        {
+            do
+            {
+                if (nGroup != -1)
+                {
+                    break;
+                }
+                pTable->GetCExoStringEntry(nRow, 0, &sFrom);
+                if (sFromArea == sFrom)
+                {
+                    pTable->GetCExoStringEntry(nRow, 1, &sTo);
+                    if (sToArea == sTo && !p2DA->GetINTEntry(nRow, 3, &nGroup))
+                    {
+                        nGroup = -1;
+                    }
+                }
+                nRow++;
+            }
+            while (nRow < pTable->GetNumRows());
+        }
+    }
+    else
+    {
+        EXOWARNING(FALSE, "CTrigger::GetMissionRow(): Couldn't load mgrandom.2da");
+        nGroup = -1;
+    }
+    if (p2DA)
+    {
+        delete p2DA;
+    }
+    return nGroup;
+}
+
+// PC 0x004FB800
+void CTrigger::Hilite()
+{
+    BOOL bShowText = TRUE;
+    m_bHilited = TRUE;
+    UpdateTriggerColor();
+    if (GetAreaTransitionText().GetString(0) == "" || g_pAppBase->m_pCampaign->m_nHexGridSize)
+    {
+        bShowText = FALSE;
+    }
+    if (bShowText && !g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_TRANSITION))
+    {
+        g_pAppBase->m_pGuiManager->NewPanel(PANEL_AREA_TRANSITION, 0);
+        ((CGuiAreaTransition*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_TRANSITION))->SetAreaTransitionText(GetAreaTransitionText());
+        g_pAppBase->m_pGuiManager->SendPanelToBack(g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_TRANSITION));
+    }
+}
+
+// PC 0x004FB960
+void CTrigger::Unhilite()
+{
+    m_bHilited = FALSE;
+    UpdateTriggerColor();
+    BOOL bText = GetAreaTransitionText().GetString(0) != "";
+    if (bText && g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_TRANSITION))
+    {
+        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_AREA_TRANSITION);
+    }
+}
+
+// PC 0x004FC280
+BOOL CTrigger::IsExitable(const CObjectId& oidObject)
+{
+    return !m_pCombatAreaInfo || !m_pCombatAreaInfo->IsParticipant(oidObject) || m_pCombatAreaInfo->m_bExitable;
+}
+
+// PC 0x004FBAF0
+BOOL CCombatAreaInfo::IsParticipant(const CObjectId& oidObject)
+{
+    for (int i = 0; i < m_lParticipants.num; i++)
+    {
+        if (m_lParticipants[i] == oidObject)
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// PC 0x004FC2C0
+BOOL CTrigger::IsEnterable(const CObjectId& oidObject)
+{
+    return !m_pCombatAreaInfo || !m_pCombatAreaInfo->IsParticipant(oidObject) || m_pCombatAreaInfo->m_bEnterable;
+}
+
+// PC 0x004FAEC0
+Vector CTrigger::GetHenchmanTriggerLocation(CObjectId oidHenchman)
+{
+    Vector* pVertices = m_cGeometry.m_pVertices;
+    Vector vOrientation = normalize(g_pAppBase->m_pCampaign->GetPlayerCreature()->m_cPositional.m_vOrientation);
+    Vector vPosition = g_pAppBase->m_pCampaign->GetPlayerCreature()->m_cPositional.m_vPosition;
+    int nStart = 0;
+    int nEnd = 0;
+    float fClosest = FLT_MAX;
+    for (int i = 0; i < m_cGeometry.m_nVertices; i++)
+    {
+        int nNext = (i == m_cGeometry.m_nVertices - 1) ? 0 : i + 1;
+        float fDistance = DistPointSeg(vPosition, pVertices[i], pVertices[nNext], NULL);
+        if (fDistance < fClosest)
+        {
+            fClosest = fDistance;
+            nStart = i;
+            nEnd = nNext;
+        }
+    }
+    float fStart = (float)fabs(magnitude(vPosition - pVertices[nStart]));
+    if (fabs(magnitude(vPosition - pVertices[nEnd])) < fStart)
+    {
+        return pVertices[nStart];
+    }
+    return pVertices[nEnd];
+}
+
+// PC 0x004FB1E0
+CRandomRewards* CTrigger::GetRandomRewards()
+{
+    CRandomRewards* pRewards = NULL;
+    if (m_pCombatAreaInfo)
+    {
+        pRewards = &m_pCombatAreaInfo->m_cRandomRewards;
+    }
+    return pRewards;
+}
+
+// PC 0x004FD400
+void CCombatAreaInfo::AddParticipant(const CObjectId& oidParticipant)
+{
+    if (m_lParticipants.Contains(oidParticipant))
+    {
+        return;
+    }
+    m_lParticipants.Add(oidParticipant);
+    CCreature* pCreature = g_pAppBase->m_pCampaign->GetCreature(oidParticipant);
+    BOOL bQueued = FALSE;
+    AurPostString("PARTICIPANT ADDED", 5, 4, 3.0f);
+    if (pCreature && pCreature->AsCPlayerCreature())
+    {
+        m_bCutsceneMode = FALSE;
+        if (!m_bActive)
+        {
+            return;
+        }
+        if (IsHostileInCombatArea(FALSE) && !pCreature->m_nCombatState)
+        {
+            CScriptEvent* pEvent = new CScriptEvent();
+            pEvent->m_nType = SCRIPTEVENT_TYPE_SUBCOMBATSTART;
+            g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 500, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+            bQueued = TRUE;
+        }
+    }
+    if (m_bActive && IsHostileInCombatArea(FALSE))
+    {
+        m_bExitable = FALSE;
+        if (!bQueued)
+        {
+            if (!pCreature || !pCreature->GetIsSelectedHenchman() || g_pAppBase->m_pCampaign->m_nHexGridSize ||
+                m_bSubCombatActive || !g_pAppBase->m_pCampaign->GetPlayerCreature() ||
+                g_pAppBase->m_pCampaign->GetPlayerCreature()->m_nCombatState || IsPlayerInCombatArea())
+            {
+                ActivateSubCombatStart();
+            }
+        }
+    }
+}
+
+// PC 0x004FBB60
+BOOL CCombatAreaInfo::IsHostileInCombatArea(int bCheckTargets)
+{
+    if (m_lParticipants.num <= 1)
+    {
+        return FALSE;
+    }
+    for (int i = 0; i < m_lParticipants.num; i++)
+    {
+        CCreature* pCreature = g_pAppBase->m_pCampaign->GetCreature(GetParticipant(i));
+        if (!pCreature)
+        {
+            continue;
+        }
+        for (int j = i + 1; j < m_lParticipants.num; j++)
+        {
+            CCreature* pOther = g_pAppBase->m_pCampaign->GetCreature(GetParticipant(j));
+            if (!pOther)
+            {
+                continue;
+            }
+            int nValidity = pCreature->m_cTargetingSystem.GetCombatTargetValidity(pOther, FALSE);
+            if (!bCheckTargets || nValidity)
+            {
+                if (nValidity == TARGET_VALIDITY_VALID)
+                {
+                    return TRUE;
+                }
+            }
+            else if ((pCreature->GetStatus(STATUS_KNOCKED_DOWN) || pOther->GetStatus(STATUS_KNOCKED_DOWN)) &&
+                     pOther->IsActive() && pCreature->IsActive())
+            {
+                return TRUE;
+            }
+        }
+    }
+    return FALSE;
+}
+
+// PC 0x004FB1F0
+void CCombatAreaInfo::SetExitable(int bExitable)
+{
+    m_bExitable = m_bSubCombat ? FALSE : bExitable;
+}
+
+// PC 0x004FBA80
+BOOL CCombatAreaInfo::IsPlayerInCombatArea()
+{
+    for (int i = 0; i < m_lParticipants.num; i++)
+    {
+        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(m_lParticipants[i]);
+        if (pObject && pObject->AsCPlayerCreature())
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// PC 0x004FD6E0
+void CCombatAreaInfo::RemoveParticipant(const CObjectId& oidParticipant)
+{
+    if (!m_lParticipants.Contains(oidParticipant))
+    {
+        return;
+    }
+    AurPostString("PARTICIPANT REMOVED", 5, 5, 3.0f);
+    m_lParticipants.Remove(oidParticipant);
+    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidParticipant);
+    BOOL bCheckTargets = !g_pAppBase->m_pCampaign->GetPlayerCreature()->m_bIgnoreCombatEndTransition;
+    if (!IsHostileInCombatArea(bCheckTargets) && !m_nCombatOverride)
+    {
+        if (!pObject || !pObject->AsCCreature() || !pObject->AsCCreature()->GetStatus(STATUS_COMBAT_HOLD))
+        {
+            SetActive(FALSE);
+        }
+    }
+    if (pObject)
+    {
+        if (pObject->AsCCreature() && !pObject->AsCCreature()->m_pTriggerList->IsParticipant(TRUE))
+        {
+            pObject->AsCCreature()->EndCombatMode(TRUE);
+        }
+        if (pObject->AsCPlayerCreature())
+        {
+            m_bCutsceneMode = TRUE;
+        }
+    }
+}
+
+// PC 0x004FC300
+BOOL CCombatAreaInfo::ShouldBeInCombat()
+{
+    BOOL bCheckTargets = !g_pAppBase->m_pCampaign->GetPlayerCreature()->m_bIgnoreCombatEndTransition;
+    if (IsHostileInCombatArea(bCheckTargets) || m_nCombatOverride)
+    {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// PC 0x004FC790
+BOOL CTriggerList::IsParticipant(int bActiveOnly)
+{
+    for (int i = 0; i < m_lTriggers.num; i++)
+    {
+        CTrigger* pTrigger = GetCombatArea(i, bActiveOnly);
+        if (pTrigger && pTrigger->m_pCombatAreaInfo->IsParticipant(m_oidCurrentTrigger))
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// PC 0x004FD800
+void CCombatAreaInfo::SetCombatOverride(int bOverride)
+{
+    int bWasOverride = m_nCombatOverride;
+    m_nCombatOverride = bOverride;
+    if (bWasOverride && !bOverride && !ShouldBeInCombat())
+    {
+        SetActive(FALSE);
+    }
+}
+
+// PC 0x004FBA30
+CObjectId CCombatAreaInfo::GetParticipant(int nIndex)
+{
+    if (nIndex < m_lParticipants.num)
+    {
+        return m_lParticipants[nIndex];
+    }
+    return CObjectId::INVALID_OID;
+}
+
+// PC 0x004FB210
+void CCombatAreaInfo::RunCombatAreaScript(int nScript)
+{
+    CExoString sScript;
+    CGameObject* pObject;
+    switch (nScript)
+    {
+    case COMBATAREA_SCRIPT_ENTER:
+        m_cEnterScript.CopyToString(sScript);
+        break;
+    case COMBATAREA_SCRIPT_EXIT:
+        m_cExitScript.CopyToString(sScript);
+        break;
+    case COMBATAREA_SCRIPT_SUBCOMBATSTART:
+        pObject = g_pAppBase->m_pCampaign->GetGameObject(m_oidTrigger);
+        if (pObject && pObject->AsCTrigger())
+        {
+            pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATSTART)->CopyToString(sScript);
+        }
+        break;
+    case COMBATAREA_SCRIPT_SUBCOMBATEND:
+        pObject = g_pAppBase->m_pCampaign->GetGameObject(m_oidTrigger);
+        if (pObject && pObject->AsCTrigger())
+        {
+            pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATEND)->CopyToString(sScript);
+        }
+        break;
+    }
+    if (sScript.CStr() && sScript.CStr()[0])
+    {
+        g_pAppBase->m_pVirtualMachine->RunScript(&sScript, m_oidTrigger.m_nId, TRUE);
+    }
+}
+
+// PC 0x004FCAF0
+void CCombatAreaInfo::ActivateParticipantsCombat()
+{
+    BOOL bPlayer = IsParticipant(g_pAppBase->m_pCampaign->GetPlayerCreature()->m_oidSelf);
+    CExoArrayList<CObjectId> lParticipants(m_lParticipants);
+    for (int i = 0; i < lParticipants.num; i++)
+    {
+        CCreature* pCreature = g_pAppBase->m_pCampaign->GetCreature(lParticipants[i]);
+        if (pCreature)
+        {
+            pCreature->StartCombatMode();
+            pCreature->UpdateIsAllowedToFade(!bPlayer);
+        }
+    }
+}
+
+// PC 0x004FBCF0
+void CCombatAreaInfo::SetParticipantsCombatAI(int bEnable)
+{
+    for (int i = 0; i < m_lParticipants.num; i++)
+    {
+        CCreature* pCreature = g_pAppBase->m_pCampaign->GetCreature(GetParticipant(i));
+        if (pCreature)
+        {
+            pCreature->DisableCreatureCombatAI(!bEnable);
+        }
+    }
+}
+
+// PC 0x004FBD80
+void CCombatAreaInfo::CalculateCombatAreaRewards()
+{
+    CRandomRewards* pRewards = &m_cRandomRewards;
+    if (!m_cRandomRewards.m_bWeightOverride)
+    {
+        m_cRandomRewards.m_nWeight = 0;
+    }
+    for (int i = 0; i < m_lParticipants.num; i++)
+    {
+        CCreature* pCreature = g_pAppBase->m_pCampaign->GetCreature(GetParticipant(i));
+        if (pCreature)
+        {
+            unsigned long nFaction = pCreature->GetCGameObject_AI()->m_nFaction;
+            CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+            if (g_pRules->m_cFactions.GetReputation(nFaction, pPlayer->GetCGameObject_AI()->m_nFaction) < REPUTATION_NEUTRAL &&
+                !pRewards->m_bWeightOverride)
+            {
+                pRewards->m_nWeight++;
+            }
+        }
+    }
+    if (m_cRandomRewards.m_nRefresh)
+    {
+        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(m_oidTrigger);
+        if (pObject)
+        {
+            m_cRandomRewards.Load(pObject);
+        }
+    }
+}
+
+// PC 0x004FCA00
+void CCombatAreaInfo::DeactivateParticipantsCombat()
+{
+    CExoArrayList<CObjectId> lParticipants(m_lParticipants);
+    for (int i = 0; i < lParticipants.num; i++)
+    {
+        CCreature* pCreature = g_pAppBase->m_pCampaign->GetCreature(lParticipants[i]);
+        if (pCreature && pCreature->m_pTriggerList->GetCombatActiveAreaCount(m_oidTrigger) <= 0)
+        {
+            pCreature->EndCombatMode(FALSE);
+            pCreature->UpdateIsAllowedToFade(true);
+        }
+    }
+}
+
+// TODO 0x004FC340 CTriggerList::HandleSubAreaStateChanges
+
+// PC 0x004FCBE0
+void CTriggerList::AddToCombatAreas(int bActiveOnly)
+{
+    for (int i = 0; i < m_lTriggers.num; i++)
+    {
+        CTrigger* pTrigger = GetCombatArea(i, bActiveOnly);
+        if (pTrigger)
+        {
+            CScriptEvent* pEvent = new CScriptEvent();
+            pEvent->m_nType = SCRIPTEVENT_TYPE_ENTER;
+            pEvent->SetObjectID(0, m_oidCurrentTrigger.m_nId);
+            g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidCurrentTrigger, pTrigger->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+        }
+    }
+}
+
+// PC 0x004FC6B0
+CTrigger* CTriggerList::GetCombatArea(int nIndex, int bActiveOnly)
+{
+    if (nIndex >= m_lTriggers.num)
+    {
+        return NULL;
+    }
+    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(GetTriggerAtIndex(nIndex));
+    if (!pObject || !pObject->AsCTrigger() || !pObject->AsCTrigger()->m_pCombatAreaInfo)
+    {
+        return NULL;
+    }
+    CTrigger* pTrigger = pObject->AsCTrigger();
+    if (!bActiveOnly)
+    {
+        return pTrigger;
+    }
+    if (pTrigger->m_pCombatAreaInfo->m_bActive)
+    {
+        return pObject->AsCTrigger();
+    }
+    return NULL;
+}
+
+// PC 0x004FD830
+void CTriggerList::RemoveFromCombatAreas(int bActiveOnly)
+{
+    for (int i = 0; i < m_lTriggers.num; i++)
+    {
+        CTrigger* pTrigger = GetCombatArea(i, bActiveOnly);
+        if (pTrigger)
+        {
+            pTrigger->m_pCombatAreaInfo->RemoveParticipant(m_oidCurrentTrigger);
+        }
+    }
+}
+
+// PC 0x004FCCC0
+void CTriggerList::DoCombatAreaRewards(CGameObject* pObject, int bActiveOnly)
+{
+    for (int i = 0; i < m_lTriggers.num; i++)
+    {
+        CTrigger* pTrigger = GetCombatArea(i, bActiveOnly);
+        if (pTrigger)
+        {
+            pTrigger->m_pCombatAreaInfo->m_cRandomRewards.DoRewardPass(pObject, 1, 0);
+        }
+    }
+}
+
+// PC 0x004FBE70
+CObjectId CTriggerList::GetTriggerAtIndex(int nIndex)
+{
+    if (nIndex >= 0 && nIndex < m_lTriggers.num)
+    {
+        return m_lTriggers.element[nIndex];
+    }
+    return CObjectId::INVALID_ID;
+}
+
+// PC 0x004FC740
+CTrigger* CTriggerList::GetFirstCombatArea(int bActiveOnly)
+{
+    CTrigger* pTrigger = NULL;
+    for (int i = 0; i < m_lTriggers.num; i++)
+    {
+        pTrigger = GetCombatArea(i, bActiveOnly);
+        if (pTrigger)
+        {
+            break;
+        }
+    }
+    return pTrigger;
+}
+
+// PC 0x004FC770
+BOOL CTriggerList::IsInCombatArea(int bActiveOnly)
+{
+    BOOL bResult = FALSE;
+    if (GetCombatArea(0, bActiveOnly))
+    {
+        bResult = TRUE;
+    }
+    return bResult;
+}
+
+// PC 0x004FC7F0
+BOOL CTriggerList::IsInCombatAreaCutsceneMode(int bCheckAll)
+{
+    for (int i = 0; i < m_lTriggers.num; i++)
+    {
+        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(GetTriggerAtIndex(i));
+        if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->m_pCombatAreaInfo)
+        {
+            CTrigger* pTrigger = pObject->AsCTrigger();
+            if (pTrigger && (!bCheckAll || pTrigger->m_pCombatAreaInfo->m_bActive) &&
+                pTrigger->m_pCombatAreaInfo->m_bCutsceneMode)
+            {
+                return TRUE;
+            }
+        }
+    }
+    return FALSE;
+}
+
+// PC 0x004FC980
+int CTriggerList::GetCombatAreaCount(int bActiveOnly)
+{
+    int nCount = 0;
+    for (int i = 0; i < m_lTriggers.num; i++)
+    {
+        if (GetCombatArea(i, bActiveOnly))
+        {
+            nCount++;
+        }
+    }
+    return nCount;
+}
+
+// PC 0x004FC8B0
+int CTriggerList::GetCombatActiveAreaCount(CObjectId oidExclude)
+{
+    int nCount = 0;
+    for (int i = 0; i < m_lTriggers.num; i++)
+    {
+        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(GetTriggerAtIndex(i));
+        if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->m_pCombatAreaInfo &&
+            pObject->AsCTrigger()->m_pCombatAreaInfo->m_bActive)
+        {
+            CTrigger* pTrigger = pObject->AsCTrigger();
+            if (pTrigger && pTrigger->m_oidSelf != oidExclude &&
+                (pTrigger->m_pCombatAreaInfo->IsHostileInCombatArea(FALSE) || pTrigger->m_pCombatAreaInfo->m_nCombatOverride))
+            {
+                nCount++;
+            }
+        }
+    }
+    return nCount;
+}
+
+// PC 0x004FB340
+void CTriggerList::TimeStopAllCombatAreas(int bStop)
+{
+    float fFactor = 0.000001f;
+    if (!bStop)
+    {
+        fFactor = 1000000.0f;
+    }
+    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    unsigned long nArea = pCampaign->m_oidActiveArea.GetArea();
+    int nCreatures = pCampaign->GetListSize(nArea, OBJECT_TYPE_CREATURE, FALSE) + pCampaign->GetListSize(nArea, OBJECT_TYPE_CREATURE, TRUE);
+    for (int i = 0; i < nCreatures; i++)
+    {
+        CCreature* pCreature = g_pAppBase->m_pCampaign->GetTotalCreature(i);
+        pCreature->m_fTimeFactor = fFactor * pCreature->m_fTimeFactor;
+        pCreature->m_cAI.m_fTimeFactor = pCreature->m_fTimeFactor;
+    }
+    float fPlayerFactor = fFactor * g_pAppBase->m_pCampaign->GetPlayerCreature()->m_fTimeFactor;
+    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    pPlayer->m_cAI.m_fTimeFactor = fPlayerFactor;
+    pPlayer->m_fTimeFactor = fPlayerFactor;
+    g_pAppBase->m_pCampaign->GetPlayerCreature()->SetStatus(STATUS_TIME_STOPPED, bStop != 0, (unsigned int)-1, 2.0f);
+    g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->MultiplySceneSpeed(fFactor, 3, true);
+}
+
+// PC 0x004FBF10
+CCombatAreaInfo::CCombatAreaInfo(CObjectId oidTrigger)
+{
+    m_bEnterable = TRUE;
+    m_bExitable = TRUE;
+    m_bCutsceneMode = TRUE;
+    m_bActive = FALSE;
+    m_bSubCombatActive = FALSE;
+    m_bInvulnerable = FALSE;
+    m_oidTrigger = oidTrigger;
+    m_nCombatOverride = FALSE;
+    m_bStartActive = FALSE;
+    m_bSubCombat = FALSE;
+    m_fInitialCameraAngle = 0.0f;
+    m_nCombatMusicState = 0;
+    m_bFlatCombat = FALSE;
+}
+
+// PC 0x004FB480
+void CTrigger::UpdateTriggerColor()
+{
+    if (IsActive())
+    {
+        BOOL bAreaTransition = GetIsAreaTransition();
+        BOOL bTrap = GetIsTrap();
+        m_cGeometry.UpdateTriggerColor(m_bHilited, GetIsDetectable(), bTrap, bAreaTransition);
+    }
+}

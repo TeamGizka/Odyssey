@@ -4,6 +4,10 @@
 #include "exobase.h"
 #include "../Math3D/math3d.h"
 
+class CResGFF;
+class CResStruct;
+class CAurScene;
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CTriggerGeometry
 //
@@ -17,8 +21,16 @@ public:
     ~CTriggerGeometry();
 
     BOOL InTrigger(const Vector& vPosition);
+    BOOL Load(CResGFF* pRes, CResStruct* pStruct);
+    BOOL Save(CResGFF* pRes, CResStruct* pStruct);
+    void AddToRender(CAurScene* pScene, float fRed, float fGreen, float fBlue, float fAlpha);
+    void RemoveFromRender();
+    void UpdateTriggerColor(int bHilited, int bDetectable, int bTrap, int bAreaTransition);
 
-    unsigned char m_pReserved0[32];         // +0, not named yet
+    unsigned char m_pReserved0[4];          // +0, not named yet
+    Vector* m_pVertices;                    // +4
+    int m_nVertices;                        // +8
+    unsigned char m_pReserved12[20];        // +12, not named yet
 };
 
 #endif

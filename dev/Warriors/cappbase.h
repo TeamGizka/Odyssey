@@ -11,6 +11,7 @@ class CAIMaster;
 class CCombat;
 class CCombatLog;
 class CRebootInfo;
+class CTrigger;
 class CGameOptions;
 class CManagerWarriors;
 class CWorldTimer;
@@ -48,6 +49,8 @@ public:
     void SetGlobalSaturation(const Vector& vColor, float fSaturation);
     BOOL IsPlayerInCombatState();
     void DeactivatePlayerCombatAreas();
+    void StopCombatInput(int bStop);
+    void DoMGEncounter(CExoString& sArea, CExoString& sWaypoint, int nGroup, CTrigger* pTrigger);
     void DeactivateCombatMode(CObjectId oidCreature);
     const char* GetLastWorldMapDestination();
     BOOL TestAndSetCutscene(const CExoString& sCutscene);

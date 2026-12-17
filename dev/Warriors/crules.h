@@ -43,6 +43,7 @@
 #define TWODA_ALIGNMENT         164
 #define TWODA_GUISOUNDS         174
 #define TWODA_NAMELIST          178
+#define TWODA_ISFLAT_COMBAT     180
 
 class CTwoDimArrays
 {

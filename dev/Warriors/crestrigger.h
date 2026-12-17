@@ -6,7 +6,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  CResTrigger
 //
-//  The template resource of a trigger: the declaration the creature needs.
+//  The template resource of a trigger (TRG, 364 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 
 class CResTrigger : public CResStaticFile
@@ -17,8 +17,17 @@ public:
 
     virtual BOOL ParseFile(void* pData);
 
-    unsigned char m_pReserved160[8];        // +160, not named yet
+    int m_bOneShot;                         // +160
+    int m_bTrap;                            // +164
     int m_bAreaTransition;                  // +168
+    int m_bDetectable;                      // +172
+    int m_bDisarmable;                      // +176
+    unsigned char m_pReserved180[20];       // +180, not named yet
+    CExoString m_sLinkedToTag;              // +200
+    CExoString m_sLinkedToArea;             // +212
+    CExoLocString m_lsTransitionText;       // +224
+    unsigned char m_pReserved236[8];        // +236, not named yet
+    CResStaticScriptArray m_aScripts;       // +244
 };
 
 #endif

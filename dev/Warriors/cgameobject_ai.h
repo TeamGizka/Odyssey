@@ -17,6 +17,9 @@ class CResStruct;
 #define STANDARD_FACTION_NEUTRAL        5
 #define STANDARD_FACTION_LAST           8
 
+// How often an object runs its AI
+#define AI_LEVEL_NORMAL                 2
+
 // The number of object scripts (nwscript SCRIPT_*, the last is SCRIPT_ONSUBCOMBATEND 29)
 #define GAMEOBJECT_NUM_SCRIPTS          30
 
