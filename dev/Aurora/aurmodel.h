@@ -779,6 +779,7 @@ class MdlNodeCloth : public MdlNodeTriMesh
 public:
     struct ClothConstraint
     {
+        ClothConstraint() {}
         int m_nVertex1;
         int m_nVertex2;
         float m_fRestLength;

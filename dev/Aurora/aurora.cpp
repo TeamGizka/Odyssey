@@ -7,11 +7,11 @@
 #include "aurora.h"
 #include "aurmodel.h"
 #include "aurrenderdx.h"
-
+#include "aurtexman.h"
 class CAurTexture;
 void AurTextureRelease(CAurTexture* pTexture);
 void AurTextureAddRef(CAurTexture* pTexture);
-int AurTextureMakeCurrent();
+void AurTextureMakeCurrent();
 void AurTextureUpdateCurrentFrame();
 bool PostProcessedNormalsEqual(const Vector& vFirst, const Vector& vSecond);
 bool PostProcessedVertexAlphasEqual(const float& fFirst, const float& fSecond);
@@ -29,12 +29,12 @@ static int s_nDelayFreeFrame;
 static List<CAurTexture*> s_lstDelayFreedTextures[AUR_DELAY_FREE_FRAMES];
 
 // PC 0x005D4A60
-int AurMakeCurrent()
+void AurMakeCurrent()
 {
     MEMORYSTATUS cStatus;
     GlobalMemoryStatus(&cStatus);
     memoryfree = cStatus.dwAvailPhys / 1024.0f;
-    return AurTextureMakeCurrent();
+    AurTextureMakeCurrent();
 }
 // PC 0x005D4AA0
 CAurPathInfo::CAurPathInfo()
@@ -276,6 +276,21 @@ void safesprintf(char* sDest, int nSize, const char* sFormat, ...)
     {
         _vsnprintf(sDest, nSize, sFormat, args);
         sDest[nSize - 1] = 0;
+    }
+}
+// PC 0x005D5060
+void AurDumpDelayFreedTexture(char* sName)
+{
+    for (int nFrame = 0; nFrame < AUR_DELAY_FREE_FRAMES; nFrame++)
+    {
+        for (int i = s_lstDelayFreedTextures[nFrame].m_nCount - 1; i >= 0; i--)
+        {
+            if (_stricmp(sName, s_lstDelayFreedTextures[nFrame][i]->GetName()) == 0)
+            {
+                AurTextureRelease(s_lstDelayFreedTextures[nFrame][i]);
+                s_lstDelayFreedTextures[nFrame].DelIndex(i);
+            }
+        }
     }
 }
 // PC 0x005D50D0

@@ -3486,6 +3486,15 @@ Part* MdlNodeWeaponTrail::InternalCreateInstance()
     pPart->ResetDefaultValues();
     return pPart;
 }
+// PC 0x005B4260
+MdlNodeAABB::MdlNodeAABB(char* sName)
+    : MdlNodeTriMesh(sName)
+{
+    m_bRender = 0;
+    m_pAABBTree = 0;
+    m_nShadow = 0;
+    m_nNodeType = MDLNODE_AABB_ID;
+}
 // PC 0x005B4A40
 void Gob::SetObjectFlags(unsigned int nFlags)
 {
@@ -3822,6 +3831,15 @@ MdlNodeWeaponTrail::MdlNodeWeaponTrail(char* sName)
     m_fSegmentInterval = 0.007f;
     m_fSegmentLife = 0.2f;
     m_fMinDeltaT = 0.01f;
+}
+// PC 0x005B55A0
+MdlNodeCloth::MdlNodeCloth(char* sName)
+    : MdlNodeTriMesh(sName)
+{
+    m_nReserved1A4 = 0;
+    m_bReserved1A0 = 0;
+    m_nNodeType = MDLNODE_CLOTH_ID;
+    m_fWindMultiplier = 1.0f;
 }
 // PC 0x005B56C0
 Part* CreateInstanceTreeR(MdlNode* pNode)

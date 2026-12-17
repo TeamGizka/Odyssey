@@ -227,7 +227,7 @@ bool AurGetFaceMaterialFlag(int nMaterial, AuroraFaceMaterialProperty nProperty)
 void AurSetGobLODEnabled(bool bEnabled);
 bool AurGetGobLODEnabled();
 extern int g_nDefaultFaceMaterial;
-int AurMakeCurrent();
+void AurMakeCurrent();
 void AurInitExtensions();
 const char* AurGetVersionStringOfAurIOVersion(int nVersion);
 void AurEnableSpeedBlur();
