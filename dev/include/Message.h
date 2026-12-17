@@ -31,12 +31,24 @@ public:
     virtual ~Message();
     virtual bool IsDuplicate(const Message* a_pMessage) const { return false; }
 
+    static MessageType* GetStaticType()
+    {
+        return &s_Type;
+    }
+
     static int s_nMessageCount;
+    static MessageType s_Type;
 };
 
 class GameMessage : public Message
 {
 public:
+    static MessageType* GetStaticType()
+    {
+        static MessageType s_Type(Message::GetStaticType());
+        return &s_Type;
+    }
+
     virtual const ECBase::ECString& GetName() const = 0;
 };
 

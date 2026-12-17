@@ -35,6 +35,11 @@ typedef SmartData::Attribute<ECBase::ECDynArray<BoolAttribute>, SmartData::Index
 class HideAlertMessage : public Messages::Message
 {
 public:
+    static Messages::MessageType* GetStaticType()
+    {
+        static Messages::MessageType s_Type(Messages::Message::GetStaticType());
+        return &s_Type;
+    }
     HideAlertMessage(int a_nAlert) : m_nAlert(a_nAlert) {}
     virtual Messages::MessageType* GetType() const;
     virtual Messages::Message* Clone() const;
@@ -48,6 +53,11 @@ public:
 class HideUberAlertMessage : public Messages::Message
 {
 public:
+    static Messages::MessageType* GetStaticType()
+    {
+        static Messages::MessageType s_Type(Messages::Message::GetStaticType());
+        return &s_Type;
+    }
     virtual Messages::MessageType* GetType() const;
     virtual Messages::Message* Clone() const;
     virtual void RegisterType() const;
@@ -69,23 +79,87 @@ public:
 class SelectCharacterMessage : public Messages::GameMessage
 {
 public:
+    static Messages::MessageType* GetStaticType()
+    {
+        static Messages::MessageType s_Type(Messages::GameMessage::GetStaticType());
+        return &s_Type;
+    }
     unsigned int m_nId;
 };
 
-class SelectNextCharacterMessage;
-class SelectPreviousCharacterMessage;
+class SelectNextCharacterMessage : public Messages::GameMessage
+{
+public:
+    static Messages::MessageType* GetStaticType()
+    {
+        static Messages::MessageType s_Type(Messages::GameMessage::GetStaticType());
+        return &s_Type;
+    }
+};
+
+class SelectPreviousCharacterMessage : public Messages::GameMessage
+{
+public:
+    static Messages::MessageType* GetStaticType()
+    {
+        static Messages::MessageType s_Type(Messages::GameMessage::GetStaticType());
+        return &s_Type;
+    }
+};
+
 
 class SelectPartyMemberIndexMessage : public Messages::GameMessage
 {
 public:
+    static Messages::MessageType* GetStaticType()
+    {
+        static Messages::MessageType s_Type(Messages::GameMessage::GetStaticType());
+        return &s_Type;
+    }
     unsigned short m_nIndex;
     bool m_bAddToSelection;
 };
 
-class ToggleFullPartySelectMessage;
-class ToggleHoldPartyMessage;
-class ToggleRunWalkMessage;
-class ApplyPartyPickerChangesMessage;
+class ToggleFullPartySelectMessage : public Messages::GameMessage
+{
+public:
+    static Messages::MessageType* GetStaticType()
+    {
+        static Messages::MessageType s_Type(Messages::GameMessage::GetStaticType());
+        return &s_Type;
+    }
+};
+
+class ToggleHoldPartyMessage : public Messages::GameMessage
+{
+public:
+    static Messages::MessageType* GetStaticType()
+    {
+        static Messages::MessageType s_Type(Messages::GameMessage::GetStaticType());
+        return &s_Type;
+    }
+};
+
+class ToggleRunWalkMessage : public Messages::GameMessage
+{
+public:
+    static Messages::MessageType* GetStaticType()
+    {
+        static Messages::MessageType s_Type(Messages::GameMessage::GetStaticType());
+        return &s_Type;
+    }
+};
+
+class ApplyPartyPickerChangesMessage : public Messages::GameMessage
+{
+public:
+    static Messages::MessageType* GetStaticType()
+    {
+        static Messages::MessageType s_Type(Messages::GameMessage::GetStaticType());
+        return &s_Type;
+    }
+};
+
 
 class PartyMemberApproval : public SmartData::SmartObject
 {
@@ -206,11 +280,43 @@ const int PARTY_PICKER_COLUMN_TAG = 2;
 extern const ECBase::ECString g_sEmptyString;
 const int PARTY_PICKER_STATE_AVAILABLE = 2;
 
+enum
+{
+    GFF_FIELD_PARTY_MEMBER_LIST = 16204,
+    GFF_FIELD_PARTY_PLAYER = 16270,
+    GFF_FIELD_PARTY_PICKER_GUI_STATUS = 16274,
+    GFF_FIELD_PARTY_APPROVAL_LIST = 16275,
+    GFF_FIELD_PARTY_APPROVAL_OBJECT_ID = 16276,
+    GFF_FIELD_PARTY_APPROVAL = 16277,
+    GFF_FIELD_PARTY_LEADER = 16278,
+    GFF_FIELD_PARTY_STORED_ITEM_ID = 16284,
+    GFF_FIELD_PARTY_STORED_ITEM_OWNER = 16285,
+    GFF_FIELD_PARTY_STORED_ITEM_SLOT = 16286,
+    GFF_FIELD_PARTY_STORED_ITEM_SLOT_SET = 16287,
+    GFF_FIELD_PARTY_STORED_ITEM_LIST = 16288,
+    GFF_FIELD_PARTY_NEW_ITEM_ID = 16289,
+    GFF_FIELD_PARTY_NEW_ITEM_LIST = 16290,
+    GFF_FIELD_PARTY_AUTO_LEVEL_DEFAULT = 16291,
+    GFF_FIELD_PARTY_QUICKBAR_LOCKED = 16292,
+    GFF_FIELD_PARTY_HOLD_POSITIONS = 16293,
+    GFF_FIELD_PARTY_FIRST_UPDATE = 16294,
+    GFF_FIELD_PARTY_APPROVAL_DESC = 16297,
+    GFF_FIELD_PARTY_INVENTORY_STATE = 16299,
+    GFF_FIELD_PARTY_QUICKBAR_EXPAND_VALUE = 16310,
+    GFF_FIELD_PARTY_CAMP_MEMBER_LIST = 16503
+};
+
+const unsigned int GFF_STRUCT_PARTY = 0x59545250;
+const unsigned int GFF_STRUCT_PARTY_APPROVAL = 0x56525041;
+const unsigned int GFF_STRUCT_PARTY_STORED_ITEM = 0x54495450;
+const unsigned int GFF_STRUCT_PARTY_NEW_ITEM = 0x494E5450;
+
 class PartyGameData
 {
 public:
     PartyGameData();
     void LoadFromGFF(MutableGFFStructInstance& a_GFF);
+    static unsigned int DeclareGFFStruct(MutableGFF& a_GFF);
 };
 
 class CCPartyFollowing
@@ -340,6 +446,7 @@ public:
     bool IsInCamp() const;
     void MoveSelectedToLocation(const Vector3& a_vTarget, bool a_bRun);
     void PopulatePartyPicker();
+    static unsigned int DeclareGFFStruct(MutableGFF& a_GFF);
     void FlipFormation();
     const TrackedCreatureInfo& GetTrackedInfo(unsigned int a_nId) const
     {

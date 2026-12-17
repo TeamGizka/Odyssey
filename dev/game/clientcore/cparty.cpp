@@ -12,6 +12,7 @@
 #include "../SmartData/TokenManager.h"
 #include "DragonAgeGUISystem.h"
 #include "ctrigger.h"
+#include "../Shared/Messages/MessageHandler.h"
 
 // PC 0x0062F260
 void CCParty::FocusCameraOn(unsigned int a_nId)
@@ -1667,6 +1668,49 @@ int CCParty::RemoveMember(unsigned int a_nId, bool a_bForce)
     return 1;
 }
 
+// PC 0x006379B0
+unsigned int CCParty::DeclareGFFStruct(MutableGFF& a_GFF)
+{
+    GFFStructDefinitionEntry party;
+    party.m_nStructType = GFF_STRUCT_PARTY;
+    CGameObject::DeclareGFFFields(party, a_GFF);
+    party.AddField(GFF_FIELD_PARTY_MEMBER_LIST, GFF_FIELD_TYPE_LIST | GFF_FIELD_TYPE_STRUCT | CCCreature::DeclareGFFStruct(a_GFF));
+    party.AddField(GFF_FIELD_PARTY_GAME_DATA, GFF_FIELD_TYPE_STRUCT | PartyGameData::DeclareGFFStruct(a_GFF));
+    party.AddField(GFF_FIELD_PARTY_CAMP_MEMBER_LIST, GFF_FIELD_TYPE_LIST | GFF_TYPE_UINT32);
+    Inventory::DeclareGFFFields(party, a_GFF);
+    party.AddField(GFF_FIELD_PARTY_LEADER, GFF_TYPE_UINT32);
+    party.AddField(GFF_FIELD_PARTY_PLAYER, GFF_TYPE_UINT32);
+    party.AddField(GFF_FIELD_PARTY_AUTO_LEVEL_DEFAULT, GFF_TYPE_UINT8);
+    party.AddField(GFF_FIELD_PARTY_QUICKBAR_LOCKED, GFF_TYPE_UINT8);
+    party.AddField(GFF_FIELD_PARTY_HOLD_POSITIONS, GFF_TYPE_UINT8);
+    party.AddField(GFF_FIELD_PARTY_FIRST_UPDATE, GFF_TYPE_UINT8);
+    party.AddField(GFF_FIELD_PARTY_QUICKBAR_EXPAND_VALUE, GFF_TYPE_FLOAT32);
+    party.AddField(GFF_FIELD_PARTY_PICKER_GUI_STATUS, GFF_TYPE_UINT32);
+    party.AddField(GFF_FIELD_PARTY_INVENTORY_STATE, GFF_TYPE_UINT8);
+
+    GFFStructDefinitionEntry approval;
+    approval.m_nStructType = GFF_STRUCT_PARTY_APPROVAL;
+    approval.AddField(GFF_FIELD_PARTY_APPROVAL_OBJECT_ID, GFF_TYPE_UINT32);
+    approval.AddField(GFF_FIELD_PARTY_APPROVAL, GFF_TYPE_INT32);
+    approval.AddField(GFF_FIELD_PARTY_APPROVAL_DESC, GFF_TYPE_TLKSTRING);
+    party.AddField(GFF_FIELD_PARTY_APPROVAL_LIST, GFF_FIELD_TYPE_LIST | GFF_FIELD_TYPE_STRUCT | a_GFF.ChangeStruct(approval));
+
+    GFFStructDefinitionEntry storedItem;
+    storedItem.m_nStructType = GFF_STRUCT_PARTY_STORED_ITEM;
+    storedItem.AddField(GFF_FIELD_PARTY_STORED_ITEM_ID, GFF_TYPE_UINT32);
+    storedItem.AddField(GFF_FIELD_PARTY_STORED_ITEM_OWNER, GFF_TYPE_UINT32);
+    storedItem.AddField(GFF_FIELD_PARTY_STORED_ITEM_SLOT, GFF_TYPE_UINT32);
+    storedItem.AddField(GFF_FIELD_PARTY_STORED_ITEM_SLOT_SET, GFF_TYPE_UINT32);
+    party.AddField(GFF_FIELD_PARTY_STORED_ITEM_LIST, GFF_FIELD_TYPE_LIST | GFF_FIELD_TYPE_STRUCT | a_GFF.ChangeStruct(storedItem));
+
+    GFFStructDefinitionEntry newItem;
+    newItem.m_nStructType = GFF_STRUCT_PARTY_NEW_ITEM;
+    newItem.AddField(GFF_FIELD_PARTY_NEW_ITEM_ID, GFF_TYPE_UINT32);
+    party.AddField(GFF_FIELD_PARTY_NEW_ITEM_LIST, GFF_FIELD_TYPE_LIST | GFF_FIELD_TYPE_STRUCT | a_GFF.ChangeStruct(newItem));
+
+    return a_GFF.ChangeStruct(party);
+}
+
 // PC 0x00638560
 void CCParty::SelectPendingLeader()
 {
@@ -2101,6 +2145,21 @@ CCParty* CCParty::Clone() const
     return new CCParty(*this);
 }
 
+
+// PC 0x0063B830
+void CCParty::RegisterMessageHandlers()
+{
+    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, SelectCharacterMessage, &CCParty::HandleMessage>();
+    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, SelectNextCharacterMessage, &CCParty::HandleMessage>();
+    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, SelectPreviousCharacterMessage, &CCParty::HandleMessage>();
+    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, SelectPartyMemberIndexMessage, &CCParty::HandleMessage>();
+    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, ToggleFullPartySelectMessage, &CCParty::HandleMessage>();
+    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, ToggleHoldPartyMessage, &CCParty::HandleMessage>();
+    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, HideAlertMessage, &CCParty::HandleMessage>();
+    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, HideUberAlertMessage, &CCParty::HandleMessage>();
+    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, ApplyPartyPickerChangesMessage, &CCParty::HandleMessage>();
+    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, ToggleRunWalkMessage, &CCParty::HandleMessage>();
+}
 
 // PC 0x0063B8B0
 int CCParty::RemovePoolMember(unsigned int a_nId, bool a_bForce)

@@ -115,6 +115,7 @@ public:
     void UpdateInputState();
     bool IsPlayerCreature() const;
     bool IsStealthed() const;
+    static unsigned int DeclareGFFStruct(MutableGFF& a_GFF);
     void MoveToLocation(const Vector3& a_vTarget, bool a_bRun, float a_fRange, bool a_bClearQueue, int a_nDelay);
     int IsHostileTo(unsigned int a_nTarget) const;
     ECBase::ECDynArray<unsigned int> GetPerceivedCreatures(int a_nFilter) const;

@@ -8,6 +8,8 @@
 
 class CCItem;
 class MutableGFFStructInstance;
+class GFFStructDefinitionEntry;
+class MutableGFF;
 
 
 class ItemPossessor
@@ -182,6 +184,7 @@ class Equipment : public ItemLocation
 class Inventory : public ItemLocation
 {
 public:
+    static void DeclareGFFFields(GFFStructDefinitionEntry& a_Definition, MutableGFF& a_GFF);
     Inventory(unsigned int a_nOwnerId, int a_nBackpackSize, int a_nEquipSlots);
     virtual ~Inventory();
     virtual ItemLocationResult AddItem(CCItem* a_pItem, const ItemPosition& a_Position);
