@@ -23,6 +23,7 @@ public:
 
     int GetMoveCrustEffect(int nAnimation, unsigned int nStyle);
     void DisableCombatAI(int bDisable);
+    int GetMoveBlockAmount(int nAnimation, unsigned int nStyle);
 
     unsigned char m_pReserved0[8];          // +0, not named yet
     CCombatInput* m_pCombatInput;           // +8

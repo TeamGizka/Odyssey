@@ -2,6 +2,7 @@
 #define _CSTYLEDESCRIPTOR_H_
 
 #include "exobase.h"
+#include "cobjectid.h"
 
 #define STYLEMAPPING_NUM_SLOTS 10
 
@@ -78,6 +79,7 @@ public:
     CStyleDescriptor();
 
     void ModifyResistanceBasedOnAppearance(int nAppearance);
+    int GetResistances(unsigned int nEffectType, CObjectId oidCreator);
 
     unsigned char m_pReserved196[76];       // +196, not named yet
 };

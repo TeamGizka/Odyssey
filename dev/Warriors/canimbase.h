@@ -82,6 +82,7 @@ public:
 
 // The animation modifier flags of a creature
 #define ANIMMOD_FLAG_IDLE       0x0004
+#define ANIMMOD_FLAG_RUN_TRANSITION 0x0008
 #define ANIMMOD_FLAG_INJURED    0x0100
 #define ANIMMOD_FLAG_DRUNK      0x0800
 

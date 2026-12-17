@@ -13,6 +13,7 @@
 #define TWODA_APPEARANCE        3
 #define TWODA_ITEMS             12
 #define TWODA_STYLESUPERLIST    18
+#define TWODA_DEATH             52
 #define TWODA_STYLECOST         65
 #define TWODA_PAUSETYPES        163
 
@@ -21,6 +22,7 @@ class CTwoDimArrays
 public:
     C2DA* Get2DA(int n2DA);
     C2DA* GetItemsTable() { return m_l2DAs[TWODA_ITEMS]; }
+    C2DA* GetAppearanceTable() { return m_l2DAs[TWODA_APPEARANCE]; }
 
     unsigned long m_nReserved0;             // +0, not named yet
     CExoArrayList<C2DA*> m_l2DAs;           // +4

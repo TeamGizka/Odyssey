@@ -34,6 +34,9 @@ public:
 class CTrigger : public CGameObject
 {
 public:
+    BOOL IsEnterable(const CObjectId& oidObject);
+    BOOL IsExitable(const CObjectId& oidObject);
+
     unsigned char m_pReserved64[376];       // +64, not named yet
     CCombatAreaInfo* m_pCombatAreaInfo;     // +440
     unsigned char m_pReserved444[4];        // +444, not named yet

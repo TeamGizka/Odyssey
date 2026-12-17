@@ -10,6 +10,21 @@ class CCombat;
 class CGameOptions;
 class CManagerWarriors;
 class CWorldTimer;
+
+///////////////////////////////////////////////////////////////////////////////
+//  CDeathType
+//
+//  One row of death.2da: the effect a death of this type applies (24 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CDeathType
+{
+public:
+    unsigned char m_pReserved0[12];         // +0, not named yet
+    int m_nEffect;                          // +12
+    int m_nEffectParameter;                 // +16
+    unsigned char m_pReserved20[4];         // +20, not named yet
+};
 class CVirtualMachine;
 class CVirtualMachineCommands;
 
@@ -42,8 +57,18 @@ public:
     CWorldTimer* m_pWorldTimer;             // +208
     unsigned char m_pReserved212[60084];    // +212, not named yet
     CObjectId m_oidFocusCreature;           // +60296
+    int m_nNumDeathTypes;                   // +60300
+    CDeathType* m_pDeathTypes;              // +60304
 
     CObjectId GetFocusCreature() { return m_oidFocusCreature; }
+    CDeathType* GetDeathType(int nDeathType)
+    {
+        if (nDeathType >= 0 && nDeathType < m_nNumDeathTypes)
+        {
+            return &m_pDeathTypes[nDeathType];
+        }
+        return m_pDeathTypes;
+    }
 };
 
 extern CAppBase* g_pAppBase;

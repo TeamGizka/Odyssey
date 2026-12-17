@@ -31,7 +31,11 @@ public:
     CAnimBaseHead* m_pAnimBase;             // +0
     unsigned char m_pReserved4[16];         // +4, not named yet
     CResRef m_cSkeleton;                    // +20
-    unsigned char m_pReserved36[52];        // +36, not named yet
+    unsigned char m_pReserved36[16];        // +36, not named yet
+    float m_fRunSpeed;                      // +52
+    unsigned char m_pReserved56[16];        // +56, not named yet
+    float m_fInjuredSpeed;                  // +72
+    unsigned char m_pReserved76[12];        // +76, not named yet
     unsigned long m_nAnimModFlags;          // +88
     unsigned long m_nAnimGroupsBlocked;     // +92
     unsigned char m_pReserved96[8];         // +96, not named yet

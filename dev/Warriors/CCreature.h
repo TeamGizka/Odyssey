@@ -244,7 +244,7 @@ public:
     void SetChiMode(int);
     int GetChiModeCrustEffect();
     float GetFocusTimeRemaining();
-    int ResolveDamageAnimation(int, int, int, int, int*, int*);
+    void ResolveDamageAnimation(int nDamage, int nDamageType, int bKnockdown, int nDirection, int* pnAnimation, int* pnType);
     void RemoveNon2daStyles(int, C2DA*);
     void RemoveTemporaryStyle(int);
     int SetCombatForceAnimate(CCreature*, CCreature*);
@@ -254,9 +254,9 @@ public:
     void IlluminationSetR(Part*, Vector*, Vector*, unsigned int&);
     void IlluminationRestore();
     void IlluminationSet(Vector, float);
-    void NormalizeHeight(float);
+    void NormalizeHeight(float fHeight);
     int SetOrientation(Vector, int, int, float);
-    int RegisterSoundCallbacks();
+    void RegisterSoundCallbacks();
     unsigned char EquipWeapons(int);
     int LoadStyles(CResGFF*, CResStruct*);
     void SetAlignment(int);
@@ -274,10 +274,11 @@ public:
     void StartCharging();
     void StopCharging();
     int AcquireGem(int, int, int);
-    float GetMaxMovementSpeed(int);
+    float GetMaxMovementSpeed(int bRunning);
+    BOOL IsBadlyInjured();
     int DoEvasion(float, float, int);
     int AddStyleFrom2DA(int, C2DA*);
-    BOOL IsPointInActiveCombatAreas(Vector);
+    BOOL IsPointInActiveCombatAreas(Vector vPoint);
     int SetOverrideBodyMaterial(int);
     int SetOverrideHeadMaterial(int);
     int ApplyEffect(CGameEffect*, int, int);
@@ -285,7 +286,7 @@ public:
     void LoadSharedCombatStuntmodel();
     void CleanTemporaryStyle(int);
     void UpdateFloatyIcons();
-    int VerifyDyingIndex(CGameEffect*);
+    int VerifyDyingIndex(CGameEffect* pEffect);
     BOOL AttachAreaStuntModel();
     int SetPosition(Vector const&, int);
     int UpdateOrientation();
@@ -1031,7 +1032,6 @@ public:
 //
 //
 //
-//
 inline BOOL CCreature::GetIsStunnedOrKnockedDown() { if (GetStatus(STATUS_STUNNED)) { return TRUE; } if (GetStatus(STATUS_KNOCKED_DOWN)) { return TRUE; } return FALSE; }
 // The template values of a creature, from its static resource
 inline int CCreature::GetAppearanceType() { if (m_nAppearance < 0) { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetAppearanceType() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nAppearance; } return m_nAppearance; }
@@ -1092,5 +1092,6 @@ inline int CCreature::GetAutoBalance() { EXOASSERTMSG(m_pStaticCResObject, "CCre
 
 
 inline const CResRef& CCreature::GetConversation() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetConversation() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_cConversation; }
+inline BOOL CCreature::IsBadlyInjured() { return (float)(int)m_fHealth / GetHealthBase() < 0.3f; }
 
 #endif

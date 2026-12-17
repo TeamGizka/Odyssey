@@ -20,6 +20,8 @@ class CGameObject;
 #define EFFECT_TYPE_MOVEMENT_SPEED_INCREASE 10
 #define EFFECT_TYPE_MOVEMENT_SPEED_DECREASE 11
 #define EFFECT_TYPE_DYING           21
+#define EFFECT_TYPE_DEATH_ANIMATION 32
+#define EFFECT_TYPE_DEATH_ANIMATION_LOOP 33
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGameEffect

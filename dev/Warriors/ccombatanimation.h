@@ -20,6 +20,7 @@ public:
     int GetCurrentAnimationIndex();
     void PlayReadyAnimation(float fBlend);
     BOOL IsMovementAllowed();
+    void PlayDamageAnimation(int nAnimation, int nType, int bInstant, int bLoop);
 
     unsigned char m_pReserved0[824];        // +0, not named yet
     int m_nNeutralAnimation;                // +824

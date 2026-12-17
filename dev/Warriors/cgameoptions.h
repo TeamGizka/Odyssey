@@ -24,6 +24,8 @@ public:
     float m_afDamageGivenModifier[GAMEOPTIONS_NUM_DIFFICULTIES]; // +64
     unsigned char m_pReserved108[68];       // +108, not named yet
     unsigned long m_nCombatDifficulty;      // +176
+    unsigned char m_pReserved180[32];       // +180, not named yet
+    int m_bGore;                            // +212
 };
 
 #endif

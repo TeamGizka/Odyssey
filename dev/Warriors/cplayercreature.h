@@ -142,7 +142,7 @@ public:
     BOOL IsCurrentlySelectedHenchman(CCreature*);
     int GetHenchmanIndex(CCreature*);
     int GetHenchmanIndex(CExoString&);
-    int GetCombatForwardRunOverrideFactor();
+    float GetCombatForwardRunOverrideFactor();
     int GetHenchmanObject(int);
     int ControlPlayerAlpha();
     int GetAlignmentIdleEffect(int);
