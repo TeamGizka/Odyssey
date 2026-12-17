@@ -3,7 +3,7 @@
 # da_library(<name> <source>...): a project folder under dev/ as a library, compiled with the platform settings.
 # The sources are the files of the original project in the order of their objects in the executable, relative to the
 # project folder; a file that has not been written yet is skipped. Any other source file in the folder follows them
-# in alphabetical order: its name is not known from a build. Headers are found in the project folder and its include/,
+# in alphabetical order: its name is not known from a build. A listed file may lie in a sister folder (../FMOD/...). Headers are found in the project folder and its include/,
 # in dev/include, and by their path below dev.
 function(da_library name)
   set(sources "")
@@ -25,6 +25,10 @@ function(da_library name)
   if(NOT sources)
     return()
   endif()
+  foreach(source IN LISTS sources)
+    get_filename_component(full "${source}" ABSOLUTE)
+    set_property(GLOBAL APPEND PROPERTY DA_PLACED_SOURCES "${full}")
+  endforeach()
   add_library(${name} STATIC ${sources})
   target_compile_options(${name} PRIVATE ${DA_COMPILE_OPTIONS})
   target_compile_definitions(${name} PRIVATE ${DA_COMPILE_DEFINITIONS})
@@ -35,6 +39,7 @@ endfunction()
 # da_unplaced_sources(): the source files under dev/ that lie in no project folder, as the library "unplaced".
 function(da_unplaced_sources)
   get_property(project_dirs GLOBAL PROPERTY DA_PROJECT_DIRS)
+  get_property(placed_sources GLOBAL PROPERTY DA_PLACED_SOURCES)
   file(GLOB_RECURSE found CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
   list(SORT found)
   set(sources "")
@@ -46,6 +51,9 @@ function(da_unplaced_sources)
         set(placed TRUE)
       endif()
     endforeach()
+    if(source IN_LIST placed_sources)
+      set(placed TRUE)
+    endif()
     if(NOT placed)
       list(APPEND sources "${source}")
     endif()

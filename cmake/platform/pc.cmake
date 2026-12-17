@@ -9,5 +9,6 @@ set(DA_EXECUTABLE_KIND WIN32)
 
 # Each source is compiled from its project folder under the name the original build gave it: __FILE__ is "./File.cpp".
 foreach(lang C CXX)
-  set(CMAKE_${lang}_COMPILER_LAUNCHER "${CMAKE_COMMAND}" -P "${CMAKE_SOURCE_DIR}/cmake/SourceDirectoryCompile.cmake" --)
+  set(CMAKE_${lang}_COMPILER_LAUNCHER "${CMAKE_COMMAND}" "-DDA_SOURCE_DIR=${CMAKE_SOURCE_DIR}" "-DDA_BINARY_DIR=${CMAKE_BINARY_DIR}"
+    -P "${CMAKE_SOURCE_DIR}/cmake/SourceDirectoryCompile.cmake" --)
 endforeach()

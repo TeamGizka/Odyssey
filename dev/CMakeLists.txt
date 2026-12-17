@@ -7,9 +7,11 @@ set(DA_PROJECTS
   Graphics/Renderer
   OnlineFeatures
   Graphics/Material
+  GUI
   Graphics/GraphicsStructures
-  Audio
+  Audio/SoundEngine
   SmartData
+  game/Shared
   game/clientcore
   Graphics/Animation
   Physics

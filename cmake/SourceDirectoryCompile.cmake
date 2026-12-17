@@ -2,9 +2,10 @@
 # its path relative to that folder, the way the original build named it. The compiler's __FILE__ is the source name
 # as written on the command line, and the builds of the game keep "./ECWinApp.cpp" and, for a file in a subfolder
 # of its project, "./Builders/PrimitiveBuilder.cpp": so that is what the compiler is given, instead of the absolute
-# path a CMake build passes. The project folder is the nearest folder upward that holds a CMakeLists.txt.
+# path a CMake build passes. A file of a sister folder that the project compiles keeps its relative name
+# ("../FMOD/FMODInterface.cpp"). The project folder is the source folder of the target being built.
 #
-#   cmake -P SourceDirectoryCompile.cmake -- <compiler> <argument>...
+#   cmake -DDA_SOURCE_DIR=<tree> -DDA_BINARY_DIR=<build> -P SourceDirectoryCompile.cmake -- <compiler> <argument>...
 #
 # Arguments may come in response files (@file, the NMake generator's inline files). The outputs the build names
 # relative to its own directory (/Fo, /Fd) keep their places.
@@ -41,18 +42,19 @@ string(REPLACE "\"" "" source "${source_arg}")
 file(TO_CMAKE_PATH "${source}" source)
 get_filename_component(source_dir "${source}" DIRECTORY)
 get_filename_component(source_name "${source}" NAME)
-set(project_dir "${source_dir}")
-while(NOT EXISTS "${project_dir}/CMakeLists.txt")
-  get_filename_component(parent "${project_dir}" DIRECTORY)
-  if(parent STREQUAL project_dir)
-    message(FATAL_ERROR "SourceDirectoryCompile: no CMakeLists.txt above ${source}")
-  endif()
-  set(project_dir "${parent}")
-endwhile()
+# The project folder: the source folder that this build directory mirrors.
+file(RELATIVE_PATH project_rel "${DA_BINARY_DIR}" "${build_dir}")
+set(project_dir "${DA_SOURCE_DIR}/${project_rel}")
+if(NOT EXISTS "${project_dir}/CMakeLists.txt")
+  message(FATAL_ERROR "SourceDirectoryCompile: no project folder for ${build_dir}")
+endif()
 file(RELATIVE_PATH source_rel "${project_dir}" "${source}")
+if(NOT source_rel MATCHES "^\\.\\./")
+  set(source_rel "./${source_rel}")
+endif()
 string(FIND "${text}" "${source_arg}" at REVERSE)
 string(SUBSTRING "${text}" 0 ${at} text)
-string(APPEND text "./${source_rel}")
+string(APPEND text "${source_rel}")
 
 # Outputs named relative to the build directory.
 string(REGEX MATCHALL "[ \t]/F[od][^ \t\"]+" outputs "${text}")

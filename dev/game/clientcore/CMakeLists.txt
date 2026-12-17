@@ -1,6 +1,6 @@
 # clientcore: a project folder of the original build. The files are listed in the order of their objects in the executable;
 # a file that has not been written yet is skipped. A file marked "inferred" has its name or folder from the
-# engine build of the toolset or from its neighbours, not from a path that a build keeps.
+# engine build of the toolset, from its namespace or from its neighbours, not from a path that a build keeps.
 da_library(clientcore
   cexoapp.cpp
   coptions.cpp
@@ -17,6 +17,7 @@ da_library(clientcore
   PlayerGameData.cpp
   caimaster.cpp
   saimaster.cpp    # inferred
+  svmachinecommands.cpp
   carea.cpp
   GameModeDialog.cpp
   TutorialControl.cpp    # inferred
@@ -26,6 +27,7 @@ da_library(clientcore
   cgamecamera.cpp
   GameModeLoading.cpp
   LookatController.cpp
+  cvirtualmachinecommands.cpp
   Journal.cpp
   sarealist.cpp
   cambientdialogmanager.cpp
@@ -70,9 +72,7 @@ da_library(clientcore
   PoseOverlay.cpp    # inferred
   GameModeCutscene.cpp    # inferred
   InputMapper.cpp    # inferred
-  ItemIterator.cpp    # inferred
-  cvirtualmachinecommands.cpp
-  svmachinecommands.cpp)
+  ItemIterator.cpp)    # inferred
 
 # Headers of this folder that the builds name:
 #   include/cobject.h, include/CreaturePropertiesList.h, include/Inventory.h, include/ObjectIDLookupPolicies.h
