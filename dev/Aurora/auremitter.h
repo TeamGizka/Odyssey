@@ -4,6 +4,7 @@
 #include "../Math3D/math3d.h"
 #include "aurlist.h"
 #include "aurpointer.h"
+#include "aurmaterial.h"
 
 class Gob;
 class MaxTree;
@@ -40,6 +41,7 @@ class LightningEmitter;
 class CAurObject;
 class CAurShadowData;
 class Plane;
+class RenderParticle;
 
 extern int totalparticles;
 extern Scene* currentscene;
@@ -354,6 +356,92 @@ public:
     virtual int ISRIsEffect();
     virtual int ISRIsTransparent();
     virtual float ISRGetDistance();
+
+    enum BlendMode
+    {
+        BLEND_NORMAL = 0,
+        BLEND_PUNCH_THROUGH = 1,
+        BLEND_OTHER = 2
+    };
+
+    float m_fAlphaStart;
+    float m_fAlphaMid;
+    float m_fAlphaEnd;
+    float m_fXSizeStart;
+    float m_fXSizeMid;
+    float m_fXSizeEnd;
+    float m_fYSizeStart;
+    float m_fYSizeMid;
+    float m_fYSizeEnd;
+    float m_fPercentStart;
+    float m_fPercentMid;
+    float m_fPercentEnd;
+    Vector m_vColorStart;
+    Vector m_vColorEnd;
+    Vector m_vColorMid;
+    float m_fFrameStart;
+    float m_fFrameEnd;
+    float m_fBirthRate;
+    float m_fBounceCoefficient;
+    float m_fCombineTime;
+    float m_fDrag;
+    float m_fFramesPerSecond;
+    float m_fMass;
+    float m_fGravity;
+    float m_fLifeTime;
+    float m_fPointToPointBezier2;
+    float m_fPointToPointBezier3;
+    float m_fParticleRotation;
+    float m_fVelocityRandom;
+    float m_fSpread;
+    float m_fThreshold;
+    float m_fVelocity;
+    float m_fXSize;
+    float m_fYSize;
+    float m_fBlurLength;
+    float m_fLightningDelay;
+    float m_fLightningRadius;
+    float m_fLightningScale;
+    float m_fLightningSubDivisions;
+    float m_fLightningZigZag;
+    float m_fBirthRateRandom;
+    float m_fTargetSize;
+    float m_fNumControlPoints;
+    float m_fControlPointRadius;
+    float m_fControlPointDelay;
+    float m_fTangentSpread;
+    float m_fTangentLength;
+    char m_bDetonated;
+    float m_fBirthElapsed;
+    float m_fRadius;
+    float m_fLightningElapsed;
+    float m_fControlPointElapsed;
+    int m_nRenderMode;
+    int m_nUpdateMode;
+    int m_nBlendMode;
+    Vector m_vXAxis;
+    Vector m_vYAxis;
+    Vector m_vDirection;
+    Vector m_vSpawnRemainder;
+    Vector m_vInheritPosition;
+    Vector m_vLastInheritPosition;
+    Vector m_vOrigin;
+    Vector m_vLastOrigin;
+    Quaternion m_qOrientation;
+    Quaternion m_qLastOrientation;
+    SafePointer<WindManager> m_pWindManager;
+    List<Particle*> m_lstActive;
+    CBaseMaterial m_EmitterMaterial;
+    SafePointer<CAurObject> m_pTarget;
+    CHitInfo* m_pHitInfo;
+    CallBack* m_pEmitterTargetCallback;
+    char m_bStarted;
+    List<RenderParticle> m_lstRenderParticles;
+
+    static void* cm_pvParticlePoolBuffer;
+    static int cm_nPoolSize;
 };
+
+extern int totalemitters;
 
 #endif

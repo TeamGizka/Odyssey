@@ -20,6 +20,7 @@ extern CAurMaterialLibrary* g_pMaterialLibrary;
 class CBaseMaterial
 {
 public:
+    CBaseMaterial();
     ~CBaseMaterial()
     {
         ClearTextures();

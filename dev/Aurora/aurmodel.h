@@ -753,12 +753,14 @@ public:
 class CAurObjectLightContainer
 {
 public:
-    int m_nReserved0;
-    int m_nReserved4;
-    int m_nReserved8;
-    int m_nReservedC;
+    CAurObjectLightContainer();
+    virtual ~CAurObjectLightContainer();
+
+    SafePointer<PartLight>* m_pRenderLights;
+    float* m_pfRenderAlphas;
+    int m_nRenderLights;
     int m_nReserved10;
-    int m_nReserved14;
+    SafePointer<PartLight> m_pRimLight;
     int m_nReserved18;
 };
 
