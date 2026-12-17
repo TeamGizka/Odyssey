@@ -323,6 +323,7 @@ public:
 
     int LoadScriptSource(const ECBase::ECString& sFileName, const unsigned char** ppScriptSource,
                          unsigned int* pnScriptSourceSize, CVirtualMachine* pVMachine);
+    void UnloadScriptSource();
 };
 
 #define VM_DEBUG_MESSAGE_BUFFER_SIZE 4096
@@ -356,10 +357,16 @@ public:
                                                     ECBase::ECString* psTypeName);
     ECBase::ECString GenerateCallStackView(int nFunctionID, int nInstructionPointer, int nStackPointer);
     void SendCallStackWindowUpdateCommands();
+    void SendWatchWindowEntry(ECBase::ECString* psLineNumber, ECBase::ECString* psVariableName,
+                              ECBase::ECString* psVariableValue, ECBase::ECString* psTypeName, int nStackLocation);
+    void SendWatchWindowUpdateCommands(int nActiveCallStackEntry);
+    void SendLabelsAndKeywords();
+    void SendCodeWindowUpdateCommands(ECBase::ECString sDebugFileName, int nCodeLine);
     int GenerateDebugVariableLocationForParameter(int nFunctionID, int nParameter);
     int GetNextDebugVariable(int nFunctionID, int nInstructionPointer, int nStackLocationToExceed);
     void ToggleWatchWindowExpansion(ECBase::ECString sLineNumber);
     BOOL DebuggerSingleStep(BOOL bStepOver);
+    int FindEmptyWatchViewEntry();
     int FindWatchViewEntry(ECBase::ECString* psVariableName, ECBase::ECString* psTypeName, int nStackLocation);
     BOOL DebuggerDisplayCurrentLocation(int nActiveCallStackEntry, BOOL bInternalDebug);
 
@@ -504,6 +511,18 @@ public:
     BOOL StackPeekString(ECBase::ECString** ppsValue, int nDepth);
     void SetDebugGUIFlag(BOOL bValue);
     void Debugger(int* pnCurrentInstructionPointer);
+    int GetRecursionLevel()
+    {
+        return m_nRecursionLevel;
+    }
+    int GetInstructPtrLevel()
+    {
+        return m_nInstructPtrLevel;
+    }
+    CVirtualMachineCmdImplementer* GetCmdImplementer()
+    {
+        return m_pCmdImplementer;
+    }
     void SetCommandImplementer(CVirtualMachineCmdImplementer* pImplementer);
     BOOL StackPushInteger(int nValue);
     BOOL StackPushFloat(float fValue);
