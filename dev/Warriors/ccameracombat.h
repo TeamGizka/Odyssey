@@ -14,6 +14,7 @@ class CCameraCombat
 {
 public:
     void SetTargets(const CObjectId& oidTarget1, const CObjectId& oidTarget2, int bInstant);
+    void SetCombatCameraBehavior(int nBehavior, int bInstant);
 };
 
 #endif

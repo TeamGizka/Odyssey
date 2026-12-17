@@ -60,6 +60,7 @@ public:
     int GetAreaNumberByTag(const CExoString& sTag);
     BOOL Save(const CExoString& sName, int nSaveType);
     unsigned long FindObjectInTagLookup(const CExoString& sTag, unsigned long nNth, int nObjectType);
+    void AddObjectToTagLookup(const CExoString& sTag, unsigned long oidObject, int bUnique);
     void EndCutscene(int bClearActions, int bSkipFade, int bResumeConversation);
     void StartCutscene(CObjectId oidConversationOwner, int bWideScreen, int bFade, float fSnapAngle, float fSnapRange, int bEnableInput);
     CCutsceneCamera* GetCutsceneCameraBehavior();

@@ -9,6 +9,7 @@
 #include "camulet.h"
 #include "cplayerstats.h"
 #include "cjournal.h"
+#include "cgem.h"
 
 class CJournal;
 class CArea;
@@ -18,11 +19,41 @@ class CActionTrigger;
 class CGem;
 class CStyleDescriptor;
 class CCameraCombat;
+class CAurBehavior;
+class CInputTypeManager;
+class CCamTransitionManager;
 
 #define PLAYER_NUM_HENCHMEN 13
 
+// the player's own stats, after the creature's (STAT_)
+#define STAT_BODY       4
+#define STAT_MIND       5
+#define STAT_SPIRIT     6
+
+// the creature points one point of a player stat is worth
+#define PLAYER_STAT_POINTS 10.0f
+
+// the henchman whose quote depends on her form, and the quotes of her two forms
+#define HENCHMAN_WILD_FLOWER                10
+#define HENCHMAN_WILD_FLOWER_QUOTE          7
+#define HENCHMAN_WILD_FLOWER_ALTERNATE_QUOTE 8
+
+// the tags of the henchmen's store and of the copy the player trades with
+#define HENCHMAN_STORE_TAG          "j00h_henchstore"
+#define HENCHMAN_STORE_COPY_TAG     "j00h_henchstorea"
+
+// the camera behaviours the transition manager keeps
+#define BEHAVIOUR_TYPE_DIALOG_CAMERA            4205
+#define BEHAVIOUR_TYPE_EXPLORE_CAMERA           4206
+#define BEHAVIOUR_TYPE_COMBAT_CAMERA            4207
+#define BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA    4209
+#define BEHAVIOUR_TYPE_ORBIT_CAMERA             4210
+#define BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA      4211
+#define BEHAVIOUR_TYPE_FIXED_CAMERA             4212
+
 // the combat log line of experience a script gives
 #define COMBATLOG_MESSAGE_SCRIPT_EXPERIENCE 14
+#define COMBATLOG_MESSAGE_MONEY 15
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CHenchmanInfo
@@ -41,16 +72,25 @@ public:
     }
 
     CExoString m_sTag;                      // +0
-    unsigned char m_pReserved12[16];        // +12, not named yet
+    unsigned char m_pStates[4];             // +12, by henchman state type
+    int m_pAvailable[2];                    // +16
+    unsigned char m_nLevel;                 // +24
+    unsigned char m_pReserved25[3];         // +25, not named yet
     CExoString m_sName;                     // +28
-    unsigned char m_pReserved40[24];        // +40, not named yet
+    unsigned char m_pReserved40[4];         // +40, not named yet
+    int m_nCombatMode;                      // +44
+    int m_nCombatModeType;                  // +48
+    unsigned char m_pReserved52[12];        // +52, not named yet
     CObjectId m_oidHenchman;                // +64
     CResRef m_cTemplate;                    // +68
-    unsigned char m_pReserved84[12];        // +84, not named yet
+    int m_nPortraitType;                    // +84
+    int m_nDescription;                     // +88
+    unsigned long m_nLockStrRef;            // +92
     unsigned char m_nSubtype;               // +96
     unsigned char m_pReserved97[7];         // +97, not named yet
     CExoString m_sConversation;             // +104
-    unsigned char m_pReserved116[20];       // +116, not named yet
+    unsigned char m_pReserved116[16];       // +116, not named yet
+    int m_bFollowPlayer;                    // +132
     int m_nAppearance;                      // +136
 };
 
@@ -59,17 +99,34 @@ public:
 ///////////////////////////////////////////////////////////////////////////////
 
 ///////////////////////////////////////////////////////////////////////////////
-//  CPlayerCheats
+//  CCamTransitionManager
 //
-//  The debug switches of the player: the declaration the creature needs.
+//  The camera behaviours of the player and the moves between them.
 ///////////////////////////////////////////////////////////////////////////////
 
-class CPlayerCheats
+class CCamTransitionManager
 {
 public:
-    unsigned char m_pReserved0[16];         // +0, not named yet
+    CCamTransitionManager(CPlayerCreature* pPlayer);
+    ~CCamTransitionManager();
+
+    void CleanTransitionInput();
+    void CleanCameraPointer(int nType);
+    void NewCameraPointer(int nType);
+    void UpdateCameraPointers();
+    void CheckPlayerIdle();
+
+    int m_nCameraType;                      // +0, the BEHAVIOUR_TYPE_ in use
+    unsigned char m_pReserved4[12];         // +4, not named yet
     CCameraCombat* m_pCombatCamera;         // +16
-    unsigned char m_pReserved20[60];        // +20, not named yet
+    CAurBehavior* m_pExploreCamera;         // +20
+    CAurBehavior* m_pTrackFollowerCamera;   // +24
+    CAurBehavior* m_pDialogCamera;          // +28
+    CAurBehavior* m_pFirstPersonCamera;     // +32
+    CAurBehavior* m_pFixedCamera;           // +36
+    CAurBehavior* m_pOrbitCamera;           // +40
+    CInputTypeManager* m_pTransitionInput;  // +44
+    unsigned char m_pReserved48[32];        // +48, not named yet
     int m_bInvulnerable;                    // +80
     unsigned char m_pReserved84[4];         // +84, not named yet
     int m_bLockCamera;                      // +88
@@ -118,37 +175,37 @@ public:
     virtual void SetStuckThisFrame(int bStuck);
 
     CJournal* WipeJournal();
-    int ClearPassiveSelection(int);
+    void ClearPassiveSelection(int bUpdatePanel);
     CObjectId GetSelectedObjectId();
     void OnExploreButtonAction();
-    int RemoveBreadcrumbs();
-    int ResetPhysicalStates();
-    int GetMoney();
-    void SetMoney(unsigned long, int);
-    int AddMoney(unsigned long, int);
-    int SubtractMoney(unsigned long);
+    void RemoveBreadcrumbs();
+    void ResetPhysicalStates();
+    unsigned long GetMoney();
+    void SetMoney(unsigned long nMoney, int bFeedback);
+    void AddMoney(unsigned long nMoney, int bFeedback);
+    void SubtractMoney(unsigned long nMoney);
     BOOL IsLevelUpPending();
-    CPlayerCreature* GetHenchmanBaseResref(int);
-    CPlayerCreature* GetHenchmanResref(int);
+    CExoString GetHenchmanBaseResref(int nHenchman);
+    CExoString GetHenchmanResref(int nHenchman);
     int GetHenchmanAvailable(int, int);
-    int SetHenchmanLockStrRef(int, unsigned long);
+    void SetHenchmanLockStrRef(int nHenchman, unsigned long nStrRef);
     unsigned char GetHenchmanState(int, int);
-    int GetHenchmanQuote(int, int);
+    CExoString& GetHenchmanQuote(int nHenchman, int bAlternate);
     int GetHenchmanLevel(int);
     BOOL IsValidCombatMode(int, int);
     int GetHenchmanCombatModeType(int);
     int GetHenchmanCombatMode(int);
-    int SetHenchmanFollowPlayer(int, int);
+    void SetHenchmanFollowPlayer(int nHenchman, int bFollow);
     int GetHenchmanFollowPlayer(int);
     int PlayHenchmanSupportTransitionAnimation(int, CCreature*);
     int GetHenchmanPortrait(int, int);
-    int GetHenchmanDecription(int);
+    int GetHenchmanDecription(int nHenchman);
     CObjectId GetCurrentHenchmenObjectId();
-    int SetHenchmanPortraitType(int, int);
-    int AcquireHenchmanStore();
-    int SaveHenchmanStore(CResGFF*, CResStruct*);
-    int LoadHenchmanStore(CResGFF*, CResStruct*);
-    int SetCombatCameraBehavior(int);
+    void SetHenchmanPortraitType(int nHenchman, int nType);
+    BOOL AcquireHenchmanStore();
+    BOOL SaveHenchmanStore(CResGFF* pRes, CResStruct* pStruct);
+    BOOL LoadHenchmanStore(CResGFF* pRes, CResStruct* pStruct);
+    BOOL SetCombatCameraBehavior(int nBehavior);
     unsigned char SaveHenchmanData(CResGFF*, CResStruct*);
     int LoadHenchmanData(CResGFF*, CResStruct*);
     BOOL IsCurrentlySelectedHenchman(CCreature*);
@@ -161,7 +218,7 @@ public:
     int GetAlignmentGuiRoom(int);
     int GetAlignmentAnimation(int);
     unsigned char DoIdleEffect(int);
-    int SetTargetLock(int);
+    void SetTargetLock(int bLock);
     int EnableCamAutoOrbit(int);
     void UpdateHeartbeatFeedback();
     int StopHeartbeatFeedback();
@@ -171,11 +228,11 @@ public:
     CProjectile* DeactivateProjectiles();
     void DisplayRewards();
     int GetMostPopularStyleDescriptor(int);
-    int GetStyleIndexOfStyleID(unsigned long);
+    int GetStyleIndexOfStyleID(unsigned long nStyleID);
     int CountGemsOfType(int);
     int GetGemIdFromItemId(int);
-    int RemoveGemFromRepository(int);
-    int GetGemFromRepository(int);
+    CGem* RemoveGemFromRepository(int nIndex);
+    CGem* GetGemFromRepository(int nGemId);
     int GetIndexOfFirstGemFromRepository(int);
     BOOL IsGemRepositorySortedByPrice();
     BOOL CanEquipGem(int);
@@ -194,7 +251,7 @@ public:
     void StartCombatCameraTransition();
     void EndCombatCameraTransition();
     int PlayReadyToPauseAnimation();
-    int PlaySoundSetOnHenchman(int);
+    void PlaySoundSetOnHenchman(int nEntry);
     int HandleHenchmanResurrection(CCreature*);
     int AdvanceLevelIfPossible();
     int MoveGemFromAmuletToInventory(int);
@@ -236,20 +293,20 @@ public:
     int SetExploreCombatState(int);
     int SetHenchmanPortrait(int, CResRef);
     void SetHenchmanAppearance(int nHenchman, int nAppearance) { m_aHenchmen[nHenchman].m_nAppearance = nAppearance; }
-    int GetBody() { return m_nBody < 1 ? 1 : m_nBody; }
-    int GetMind() { return m_nMind < 1 ? 1 : m_nMind; }
-    int GetSpirit() { return m_nSpirit < 1 ? 1 : m_nSpirit; }
+    unsigned long GetBody() { return m_nBody < 1 ? 1 : m_nBody; }
+    unsigned long GetMind() { return m_nMind < 1 ? 1 : m_nMind; }
+    unsigned long GetSpirit() { return m_nSpirit < 1 ? 1 : m_nSpirit; }
     int UpdateCheckArea();
     void SetAppearance(int nAppearance) { m_nAppearance = nAppearance; }
     CQuest* GetQuestByResRef(CResRef& cResRef) { if (m_pJournal != NULL) { return m_pJournal->GetQuestByResRef(cResRef); } return NULL; }
 
-    CObjectId m_oidSelectedObject;      // +2024
-    unsigned char m_pReserved2028[4]; // +2028, not named yet
+    CObjectId m_oidReserved2024;        // +2024, not named yet
+    char* m_pReserved2028;              // +2028, not named yet
     CJournal* m_pJournal;               // +2032
     CExoString m_sFullName;             // +2036
     CObjectId m_oidPassiveSelection;    // +2048
     unsigned char m_pReserved2052[4]; // +2052, not named yet
-    int m_nExperience;                  // +2056
+    unsigned long m_nExperience;        // +2056
     unsigned char m_pReserved2060[4]; // +2060, not named yet
     CStyleMapping m_cStyleMapping;      // +2064
     int m_nCombatStylePoints;           // +2108
@@ -269,14 +326,19 @@ public:
     unsigned char m_nGender;            // +2396
     int m_nMoney;                       // +2400
     CExoString m_sSoundSet;             // +2404
-    unsigned char m_pReserved2416[8]; // +2416, not named yet
+    int m_nReserved2416;                // +2416, not named yet
+    int m_bTargetLock;                  // +2420
     CObjectId m_oidLastHenchman;        // +2424
-    unsigned char m_pReserved2428[28]; // +2428, not named yet
+    int m_pReserved2428[5];             // +2428, not named yet
+    unsigned char m_pReserved2448[8];   // +2448, not named yet
     CAmulet m_cAmulet;                  // +2456
     CExoString m_sPortrait;             // +2524
     CExoString m_sHeadModel;            // +2536
     CExoString m_sAreaFromTag;          // +2548
-    unsigned char m_pReserved2560[28]; // +2560, not named yet
+    unsigned char m_pReserved2560[8];   // +2560, not named yet
+    unsigned int m_nSelectionFloaty;    // +2568, the floaty element over the passive selection
+    int m_bSelectionFloaty;             // +2572
+    CExoArrayList<CGem*> m_lGemRepository; // +2576
     CExoArrayList<unsigned int> m_lKnownRecipes; // +2588
     CHenchmanInfo m_aHenchmen[PLAYER_NUM_HENCHMEN]; // +2600
     unsigned char m_nCurrentHenchman;   // +4420
@@ -285,15 +347,15 @@ public:
     unsigned char m_pReserved4436[28]; // +4436, not named yet
     int m_bLockCurrentHenchman;         // +4464
     unsigned char m_pReserved4468[8]; // +4468, not named yet
-    CPlayerCheats* m_pCheats;           // +4476
-    unsigned char m_pReserved4480[4]; // +4480, not named yet
+    CCamTransitionManager* m_pCamTransitionManager; // +4476
+    int m_nReserved4480;                // +4480, not named yet
     CPlayerStats m_cPlayerStats;        // +4484
     int m_bCombatRetry;                 // +4548
     Vector m_vCombatRetryPosition;      // +4552
     Vector m_vCombatRetryOrientation;   // +4564
     unsigned char m_pReserved4576[8]; // +4576, not named yet
     int m_nReserved4584;                // +4584, not named yet
-    int m_nReserved4588;                // +4588, not named yet
+    int m_nMoneyEarned;                 // +4588, the money gained outside the stores
     CExoArrayList<unsigned short> m_lAcquiredItems; // +4592, the items picked up since the last feedback
     CExoArrayList<unsigned short> m_lLostItems; // +4604, the items lost since the last feedback
     CExoArrayList<unsigned int> m_lNewStyles; // +4616, the styles learned since the last feedback
@@ -301,16 +363,22 @@ public:
     float m_fBonusStyleDamageModifier;  // +4632
     int m_bPlaceableInUseRange;         // +4636
     unsigned char m_pReserved4640[20]; // +4640, not named yet
-    CObjectId m_oidCurrentHenchman;     // +4660
-    unsigned char m_pReserved4664[28]; // +4664, not named yet
+    CObjectId m_oidSelectedObject;      // +4660
+    unsigned char m_pReserved4664[12];  // +4664, not named yet
+    int m_bSelectionChanged;            // +4676
+    unsigned char m_pReserved4680[4];   // +4680, not named yet
+    int m_nReserved4684;                // +4684, not named yet
+    int m_nReserved4688;                // +4688, not named yet
     Vector m_vJitterPreviousMovement;   // +4692
     Vector m_vJitterPreviousDesiredMovement; // +4704
     int m_nJitterFrameCount;            // +4716
     int m_bPreventJitter;               // +4720
     int m_nStuckFrames;                 // +4724
     int m_bStuckWarped;                 // +4728
-    CSoundCue m_cVoiceCue;              // +4732
-    unsigned char m_pReserved4824[12];    // +4824, not named yet
+    CSoundCue m_cHeartbeatCue;          // +4732
+    int m_nHeartbeatRumble;             // +4824
+    unsigned char m_pReserved4828[4];   // +4828, not named yet
+    int m_nReserved4832;                // +4832, not named yet
     int m_bIgnoreCombatEndTransition;   // +4836
     int m_nAppearance;                  // +4840
     unsigned char m_pReserved4844[4];     // +4844, not named yet

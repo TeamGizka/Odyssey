@@ -29,10 +29,14 @@
 #define TWODA_SCRIPTEDPROGRESS  55
 #define TWODA_STYLECOST         65
 #define TWODA_SOUNDSET          74
+#define TWODA_COMBATMODES       80
 #define TWODA_POWERUPS          81
+#define TWODA_HENCHMEN          84
 #define TWODA_POWERUPCHANCES    93
 #define TWODA_FOLLOWERROOMS     161
+#define TWODA_COMBATMODETYPES   159
 #define TWODA_PAUSETYPES        163
+#define TWODA_GUISOUNDS         174
 
 class CTwoDimArrays
 {
@@ -89,6 +93,7 @@ class CRules
 {
 public:
     int RollDice(unsigned char nNumDice, unsigned char nDieSize);
+    unsigned long GetXpNeededForLevel(unsigned char nLevel);
 
     CTwoDimArrays* m_p2DArrays;             // +0
     CFactions m_cFactions;                  // +4

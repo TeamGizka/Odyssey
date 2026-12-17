@@ -1219,8 +1219,8 @@ BOOL CCreature::IsInvulnerable(int bCheckMinimumHealth)
         GetBit(GAMEOBJECT_BIT_PLOT) ||
         (bCheckMinimumHealth && m_nMinimumHealth >= GetHealth()) ||
         ((AsCPlayerCreature() || (GetIsSelectedHenchman() && GetHealth() > 0)) &&
-         g_pAppBase->m_pCampaign->GetPlayerCreature()->m_pCheats &&
-         g_pAppBase->m_pCampaign->GetPlayerCreature()->m_pCheats->m_bInvulnerable))
+         g_pAppBase->m_pCampaign->GetPlayerCreature()->m_pCamTransitionManager &&
+         g_pAppBase->m_pCampaign->GetPlayerCreature()->m_pCamTransitionManager->m_bInvulnerable))
     {
         return TRUE;
     }

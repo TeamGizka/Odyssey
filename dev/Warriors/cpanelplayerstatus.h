@@ -9,7 +9,8 @@ class CManagerWarriors;
 enum ePlayerStatus
 {
     PLAYER_STATUS_JOURNAL_UPDATED = 1,
-    PLAYER_STATUS_QUEST_COMPLETE = 2
+    PLAYER_STATUS_QUEST_COMPLETE = 2,
+    PLAYER_STATUS_MONEY = 7
 };
 
 ///////////////////////////////////////////////////////////////////////////////

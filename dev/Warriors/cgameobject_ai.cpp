@@ -59,6 +59,10 @@
 #define ANIMATION_DURATION_LOOPING      30.0f
 #define ANIMATION_FLAG_SCRIPTED         0x800
 
+// The sound set entry a refused conversation plays, and the animation of the player who listens
+#define SOUNDSET_HELLO                  6
+#define ANIMATION_CONVERSATION_LISTEN   8
+
 // The drive states of a player
 #define PLAYER_DRIVE_NONE               0
 #define PLAYER_DRIVE_DRIVING            1
@@ -654,10 +658,6 @@ int CGameObject_AI::GetCurrentActionId()
     return nActionId;
 }
 
-//
-//
-//
-//
 //
 //
 //
@@ -3010,7 +3010,279 @@ BOOL CGameObject_AI::GetConversationAlienVOSkip()
     return FALSE;
 }
 
-// TODO 0x004DCC20 CGameObject_AI::StartConversation
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x004DCC20
+BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& cDialog, int bPlayHello, int bWideScreen)
+{
+    CResRef cResRef;
+    if (m_pConversation)
+    {
+        return FALSE;
+    }
+
+    m_nConversationEntry = 0;
+    m_nConversationReply = 0;
+    m_nConversationState = -1;
+    m_bConversationPaused = FALSE;
+    m_bInConversation = 0;
+
+    CGameObject* pTarget = g_pAppBase->m_pCampaign->GetGameObject(oidTarget);
+    if (pTarget == NULL)
+    {
+        return FALSE;
+    }
+    if (!pTarget->AsCPlayerCreature())
+    {
+        bPlayHello = FALSE;
+    }
+
+    if (cDialog == "")
+    {
+        EXOWARNING(FALSE, "CGameObject_AI::StartConversation() - No conversation resref specified");
+        cResRef = GetConversationResref();
+    }
+    else
+    {
+        cResRef = cDialog;
+    }
+    if (cResRef == "")
+    {
+        if (bPlayHello)
+        {
+            pTarget->SoundSource_PlaySoundSet(SOUNDSET_HELLO);
+        }
+        return FALSE;
+    }
+
+    CResGFF* pGFF = new CResGFF(RESTYPE_DLG, "DLG ", cResRef);
+    if (!pGFF->m_bLoaded)
+    {
+        delete pGFF;
+        return FALSE;
+    }
+
+    m_pConversation = new CConversation;
+    m_pConversation->m_cResRef = cResRef;
+    if (!m_pConversation->LoadConversation(pGFF, TRUE))
+    {
+        delete m_pConversation;
+        m_pConversation = NULL;
+        delete pGFF;
+        return FALSE;
+    }
+    delete pGFF;
+
+    if (pTarget->AsCPlayerCreature())
+    {
+        m_pConversation->m_nPlayerGender = pTarget->GetGender();
+        m_pConversation->m_oidPlayer = oidTarget;
+        g_pAppBase->m_pCampaign->StartCutscene(m_pParent->m_oidSelf, bWideScreen, FALSE, -1.0f, -1.0f, FALSE);
+    }
+    else
+    {
+        m_pConversation->m_oidPlayer = OBJECT_INVALID;
+        m_pConversation->m_nPlayerGender = 0;
+    }
+    m_pConversation->m_oidCurrentPlayer = oidTarget;
+    m_pConversation->m_nCurrentPlayerGender = pTarget->GetGender();
+    m_pConversation->m_bAutoFace = m_bConversationAutoFace;
+    m_bConversationAutoFace = TRUE;
+    m_pConversation->SetOwnerForCamera(m_oidOwnerForCamera);
+    m_oidOwnerForCamera = OBJECT_INVALID;
+    pTarget->AI_SetConversationOwner(m_pParent->m_oidSelf.m_nId);
+    m_oidConversationOwner = m_pParent->m_oidSelf;
+    if (pTarget->AsCPlayerCreature())
+    {
+        pTarget->AsCCreature()->SetAnimation(ANIMATION_CONVERSATION_LISTEN, 1.0f, 0, 0.0f, NULL);
+    }
+    m_pConversation->m_oidConversationOwner = m_pParent->m_oidSelf.m_nId;
+
+    BOOL bResult = SendConversationEntry(m_pConversation->GetStartEntry(m_pParent), bPlayHello);
+    if (!bResult && bPlayHello)
+    {
+        pTarget->SoundSource_PlaySoundSet(SOUNDSET_HELLO);
+    }
+    g_pAppBase->m_pCampaign->GetPlayerCreature()->SetStatus(STATUS_FOCUS_MODE, 0, (unsigned int)-1, 2.0f);
+    g_pAppBase->m_pCampaign->GetPlayerCreature()->SetHenchmanLocationOnConversation(CObjectId(m_oidOwnerForCamera) == CObjectId::INVALID_OID ? m_pParent->m_oidSelf : CObjectId(m_oidOwnerForCamera));
+    return bResult;
+}
 
 // PC 0x004DA1D0
 void CGameObject_AI::SetConversationOwner(unsigned long oidOwner)
@@ -3018,278 +3290,6 @@ void CGameObject_AI::SetConversationOwner(unsigned long oidOwner)
     m_oidConversationOwner = oidOwner;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

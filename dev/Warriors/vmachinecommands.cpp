@@ -17712,9 +17712,9 @@ int CVirtualMachineCommands::ExecuteCommandLockCombatTarget(int nCommandId, int 
             if (pTarget != NULL && pCreature->GetMainCombatTarget() != oidTarget && pCreature->IsValidCombatTarget(pTarget))
             {
                 pCreature->SetMainCombatTarget(CObjectId(oidTarget), TRUE);
-                if (pCreature->AsCPlayerCreature()->m_pCheats->m_pCombatCamera != NULL)
+                if (pCreature->AsCPlayerCreature()->m_pCamTransitionManager->m_pCombatCamera != NULL)
                 {
-                    pCreature->AsCPlayerCreature()->m_pCheats->m_pCombatCamera->SetTargets(CObjectId(oidCreature), CObjectId(oidTarget), TRUE);
+                    pCreature->AsCPlayerCreature()->m_pCamTransitionManager->m_pCombatCamera->SetTargets(CObjectId(oidCreature), CObjectId(oidTarget), TRUE);
                 }
                 bResult = TRUE;
             }
@@ -17724,9 +17724,9 @@ int CVirtualMachineCommands::ExecuteCommandLockCombatTarget(int nCommandId, int 
                 if (pObject != NULL && pObject->AsCArtPlaceable() != NULL && !pObject->AsCArtPlaceable()->GetBit(GAMEOBJECT_BIT_UNTARGETABLE))
                 {
                     pCreature->SetMainCombatTarget(CObjectId(oidTarget), TRUE);
-                    if (pCreature->AsCPlayerCreature()->m_pCheats->m_pCombatCamera != NULL)
+                    if (pCreature->AsCPlayerCreature()->m_pCamTransitionManager->m_pCombatCamera != NULL)
                     {
-                        pCreature->AsCPlayerCreature()->m_pCheats->m_pCombatCamera->SetTargets(CObjectId(oidCreature), CObjectId(oidTarget), TRUE);
+                        pCreature->AsCPlayerCreature()->m_pCamTransitionManager->m_pCombatCamera->SetTargets(CObjectId(oidCreature), CObjectId(oidTarget), TRUE);
                     }
                     bResult = TRUE;
                 }
@@ -22240,7 +22240,7 @@ int CVirtualMachineCommands::ExecuteCommandSetLockCamera(int nCommandId, int nPa
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
     {
-        pPlayer->m_pCheats->m_bLockCamera = bLockCamera;
+        pPlayer->m_pCamTransitionManager->m_bLockCamera = bLockCamera;
     }
     return 0;
 }
@@ -29960,7 +29960,7 @@ int CVirtualMachineCommands::ExecuteCommandShowAmuletGui(int nCommandId, int nPa
     if (pPlayer != NULL)
     {
         pPlayer->m_nReserved4584 = 0;
-        pPlayer->m_nReserved4588 = 0;
+        pPlayer->m_nMoneyEarned = 0;
         pPlayer->m_lAcquiredItems.num = 0;
         pPlayer->m_lNewStyles.num = 0;
         pPlayer->m_lLostItems.num = 0;

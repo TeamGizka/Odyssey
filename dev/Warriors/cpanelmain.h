@@ -6,6 +6,7 @@
 #include "cgamepause.h"
 
 class CManagerWarriors;
+class CGameObject;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  cpanelmain.h
@@ -169,6 +170,7 @@ public:
     virtual void Draw(float fElapsed);
 
     void Pulse();
+    void SetCurrentSelectedObject(CGameObject* pObject);
 
     CGuiLabel m_lblName;                    // +212, m_nUserData holds the object's id
     int m_bFadedOut;                        // +708

@@ -23,6 +23,7 @@ public:
     void Init(CCreature* pCreature);
     void UnlockTarget();
     CObjectId GetMainCombatTarget();
+    CObjectId GetBackgroundCombatTarget();
     int GetCombatTargetValidity(CCreature* pTarget, int bCheckRange);
     int LockTarget(CObjectId oidTarget);
     void SetMainCombatTarget(CObjectId oidTarget, int bForce);
