@@ -85,6 +85,7 @@ public:
     CJournal* GetJournal();
     bool IsObjectUpdating(unsigned int nId);
     CCArea* GetAreaById(unsigned int nId);
+    CCArea* GetCurrentArea();
     CCCreature* GetCreatureById(unsigned int nId);
     CCItem* GetItemById(unsigned int nId);
     unsigned int GetPlayerCreatureId();
