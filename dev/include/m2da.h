@@ -4,6 +4,7 @@
 #include "../Shared/BaseClasses/ECString.h"
 #include "../Shared/BaseClasses/ECDynArray.h"
 #include "../Shared/BaseClasses/ECLinkedList.h"
+#include "../Shared/BaseClasses/ECMap.h"
 #include "GFFReader.h"
 #include "../Shared/WorldDatabase/ResourceProxy.h"
 
@@ -17,6 +18,7 @@ enum
 };
 
 const int TWODA_COLUMN_ID = 0x66FBC936;
+const int TWODA_COLUMN_NAME = 0xABD5A48D;
 const int TWODA_COLUMN_SCRIPT = -214696439;
 const int TWODA_COLUMN_NAME_STRREF = 410244073;
 const int TWODA_COLUMN_PRIMARY_RANGE = 0x45BD822C;
@@ -190,8 +192,24 @@ public:
 class CTwoDimArrays
 {
 public:
+    CTwoDimArrays();
+    ~CTwoDimArrays();
+
+    bool GetTableId(int nIndex, int& nId);
+    bool GetTableName(int nIndex, ECBase::ECString& sName);
     C2DASource* Get2DA(int n2DA);
     C2DASource* Get2DA(const ECBase::ECString& sName);
+    int UnloadG2DAs();
+    void UnloadM2DAs();
+    void AddM2DA(int nIndex, const ECBase::ECString& sName, ECBase::ECLinkedList<ECBase::ECString>* pFiles);
+    void LoadM2DAs();
+    int LoadG2DAs();
+
+    ECBase::ECMap<unsigned int, C2DASource*> m_G2DAs;
+    ECBase::ECMap<unsigned int, C2DASource*> m_M2DAs;
+    C2DASource**                             m_ppTables;
+    int                                      m_nTableCount;
+    M2DA*                                    m_pTableList;
 };
 
 class CRules

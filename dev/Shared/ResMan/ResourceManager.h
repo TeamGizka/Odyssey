@@ -101,7 +101,7 @@ public:
     bool Lock(bool a_bTry);
     bool Unlock();
 
-    bool EnumerateResources(void* a_pCallback, const ECBase::ECString& a_sSource, void* a_pUserData, int a_nFlags, const ECBase::ECString& a_sExclude);
+    bool EnumerateResources(ECBase::ECLinkedList<ECBase::ECString>* a_pList, const ECBase::ECString& a_sSource, const ECBase::ECString& a_sType, int a_nFlags = 0, const ECBase::ECString& a_sExclude = ECBase::ECString::s_sEmptyString);
     void NotifyListeners(int a_nEvent, ECResMan::ResourceSource* a_pSource);
     bool GetFullPath(ECBase::ECString& a_sName);
     void ReloadRIMs();

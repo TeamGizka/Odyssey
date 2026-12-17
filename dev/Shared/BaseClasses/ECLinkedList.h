@@ -70,6 +70,13 @@ public:
         m_List.push_back(element);
     }
 
+    void Sort()
+    {
+        m_List.sort();
+    }
+
+    void AddHead(const T& a_Element);
+    void RemoveAll();
     T& First(Position& a_Position);
     T& Next(Position& a_Position);
     Position InsertBefore(const T& a_Element, const Position& a_Position);
@@ -90,6 +97,18 @@ template <class T>
 ECLinkedList<T>::ECLinkedList(T a_Invalid)
     : m_Invalid(a_Invalid)
 {
+}
+
+template <class T>
+void ECLinkedList<T>::AddHead(const T& a_Element)
+{
+    m_List.push_front(a_Element);
+}
+
+template <class T>
+void ECLinkedList<T>::RemoveAll()
+{
+    m_List.clear();
 }
 
 template <class T>

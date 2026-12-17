@@ -34,6 +34,7 @@ public:
     {
         return BaseMap::operator[](a_Key);
     }
+    bool Exists(const K& a_Key);
     Position Find(const K& a_Key);
     Position Remove(Position& a_Position);
     void GetHeadPosition(Position& a_Position);
@@ -115,6 +116,12 @@ void ECMap<K, V>::GetHeadPosition(Position& a_Position)
     {
         a_Position.m_bValid = false;
     }
+}
+
+template <class K, class V>
+bool ECMap<K, V>::Exists(const K& a_Key)
+{
+    return this->find(a_Key) != this->end();
 }
 
 template <class K, class V>

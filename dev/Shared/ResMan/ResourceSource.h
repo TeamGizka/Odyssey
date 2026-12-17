@@ -3,6 +3,7 @@
 
 #include "../BaseClasses/ECString.h"
 #include "../BaseClasses/ECDynArray.h"
+#include "../BaseClasses/ECLinkedList.h"
 #include "../BaseClasses/ECHashMap.h"
 #include "../Synchronization/CriticalSection.h"
 
@@ -29,7 +30,7 @@ public:
     virtual Resource* FindResource(const ECBase::ECString& a_sName);
     virtual bool Update(bool a_bForce, bool a_bFull) = 0;
     virtual bool LoadResource(Resource* a_pResource, int a_nPriority) = 0;
-    virtual bool EnumerateResources(void* a_pCallback, void* a_pUserData, int a_nFlags, bool a_bSingleSource);
+    virtual bool EnumerateResources(ECBase::ECLinkedList<ECBase::ECString>* a_pList, const ECBase::ECString& a_sType, int a_nFlags, bool a_bSingleSource);
     virtual bool CanReadResource(Resource* a_pResource, int a_nPriority);
     virtual void Unload();
     virtual int GetSourceType() = 0;

@@ -96,7 +96,7 @@ bool ResourceManager::IsValidResourceName(const ECString& a_sName, bool a_bSingl
 }
 
 // PC 0x004C56B0
-bool ResourceManager::EnumerateResources(void* a_pCallback, const ECString& a_sSource, void* a_pUserData, int a_nFlags, const ECString& a_sExclude)
+bool ResourceManager::EnumerateResources(ECLinkedList<ECString>* a_pList, const ECString& a_sSource, const ECString& a_sType, int a_nFlags, const ECString& a_sExclude)
 {
     bool bSingleSource = a_sSource.length() != 0;
     bool bResult = true;
@@ -114,7 +114,7 @@ bool ResourceManager::EnumerateResources(void* a_pCallback, const ECString& a_sS
             {
                 if (!bExclude || pSource->m_sName.Find(a_sExclude, 0) < 0)
                 {
-                    bResult = pSource->EnumerateResources(a_pCallback, a_pUserData, a_nFlags, bSingleSource);
+                    bResult = pSource->EnumerateResources(a_pList, a_sType, a_nFlags, bSingleSource);
                 }
                 if (bSingleSource == true)
                 {
