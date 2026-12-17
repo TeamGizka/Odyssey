@@ -269,6 +269,16 @@ public:
     IDirect3DVertexDeclaration9* m_pDeclaration;
 };
 
+// One pixel shader the renderer loads: the shader model 2 file, the shader model 1 file, the slot it fills.
+struct PixelShaderLoad
+{
+    const char* m_sFileName;
+    const char* m_sFileName1x;
+    IDirect3DPixelShader9** m_ppShader;
+};
+
+#define NUM_PIXEL_SHADER_FILES 56
+
 class D3DRender
 {
 public:
@@ -276,6 +286,7 @@ public:
     // Fewest quads the shared quad index buffer is built for.
     enum { MIN_QUAD_INDEX_COUNT = 0x4000 };
 
+    static void SetFilmNoiseTexture(CAurTexture* pTexture);
     static void SetShockDistortionTexture(CAurTexture* pTexture);
     static void SetAccumulationMaskTexture(CAurTexture* pTexture);
     static void EndFrameBufferModifications();
@@ -290,6 +301,7 @@ public:
     static void SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount);
     static void SetMipMapLODBias(int nStage, float fBias);
     static void SetCurrentStageTID(unsigned int nStage, unsigned int nTID);
+    static unsigned int GetCurrentTID();
     static void SetFrontFace(int nWinding);
     static void SetStencilMask(unsigned int nMask);
     static void SetStencilOp(Aurora::AuroraStencilOps nFail, Aurora::AuroraStencilOps nZFail, Aurora::AuroraStencilOps nPass);
@@ -314,6 +326,9 @@ public:
     static void InitRenderSystemForDevice();
     static void SetUpMatrixConstantsForShaders();
     static void RestoreVertexBuffer(unsigned int nPool);
+    static void BackUpGraphics();
+    static void RestoreGraphics();
+    static void RenderObjectsV(Aurora::AuroraPrimitiveTypes nType, unsigned int nPool, int nCount, int nStart);
     static IDirect3DVertexBuffer9* GetPool(unsigned int nPool);
     static void DeleteProgramsNV(unsigned int nCount, unsigned int* pnPrograms);
     static bool IsProgramNV(unsigned int nProgram);
@@ -331,10 +346,20 @@ public:
     static void DestroyClassTextures();
     static void InitBrightenCurves(bool bUseGamma);
     static void ShutdownBrightenCurves();
+    static unsigned char* cm_pRedBrightenCurveOld;
+    static unsigned char* cm_pGreenBrightenCurveOld;
+    static unsigned char* cm_pBlueBrightenCurveOld;
+    static unsigned char* cm_pInverseRedBrightenCurve;
+    static unsigned char* cm_pInverseGreenBrightenCurve;
+    static unsigned char* cm_pInverseBlueBrightenCurve;
+    static IDirect3DTexture9* cm_pBrightenRedTexture;
+    static IDirect3DTexture9* cm_pBrightenGreenTexture;
+    static IDirect3DTexture9* cm_pBrightenBlueTexture;
 
     static IDirect3DDevice9* cm_lpd3dDevice;
     static D3DCOLOR cm_pfClearColor;
     static DWORD cm_dwClearStencil;
+    static CAurTexture* m_pFilmNoiseTexture;
     static CAurTexture* m_pShockDistortionTexture;
     static CAurTexture* m_pAccumulationMaskTexture;
     static int cm_nResetAliasingMode;
@@ -410,6 +435,8 @@ public:
     }
     static void SetOrthoTransform(double fLeft, double fRight, double fBottom, double fTop,
                                   double fNear, double fFar);
+    static void SetPerspectiveTransform(double fFieldOfView, double fAspect, double fNearClip, double fFarClip);
+    static void SetViewTransform(const Vector& vPosition, const Quaternion& qOrientation);
     static void DrawGuiElement(bool bTextured, void* pVertices, int nPrimitives, CBaseMaterial* pMaterial,
                                CAurTexture* pTexture, unsigned long nColor, IDirect3DTexture9* pD3DTexture);
     static void SetViewPort(int nX, int nY, int nWidth, int nHeight);
@@ -420,6 +447,8 @@ public:
     static void DrawSphere(float fRadius, const Vector& vCenter, const Vector& vColor,
                            Aurora::AuroraFillModes nFillMode);
     static void InitExtensions();
+    static BOOL LoadPixelShaders();
+    static PixelShaderLoad PSLoad[NUM_PIXEL_SHADER_FILES];
     static void GetStencilBits(int* pnBits);
     static void DrawFromVerts(int nMode, List<Vector>& lstVertices);
     static void SetColorv(const float* pfColor);
@@ -433,6 +462,7 @@ public:
     static void Enable(Aurora::AuroraEnableEnums nCap);
     static void Disable(Aurora::AuroraEnableEnums nCap);
     static bool IsEnabled(Aurora::AuroraEnableEnums nCap);
+    static unsigned short cm_nRenderBits;
     static void EnableClientState(Aurora::AuroraClientStates nArray);
     static void DisableClientState(Aurora::AuroraClientStates nArray);
     static void EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pTexture0, CAurTexture* pTexture1,

@@ -854,6 +854,159 @@ HRESULT D3DRender::SetQuadIndexBuffer(int nQuads)
     IDirect3DIndexBuffer9* pIndexBuffer = (IDirect3DIndexBuffer9*)manRef->GetPool(m_nQuadIndexToken);
     return cm_lpd3dDevice->SetIndices(pIndexBuffer);
 }
+
+int AurTextureSizeofDXTXImage(int nWidth, int nHeight, int nBlockSize, int nMipMaps, bool bAlign);
+
+// PC 0x005C8660
+int GetContactSheetOffset(int nIndex, int nWidth, int nHeight, int nBytesPerPixel, int nMipMaps, bool bCompressed)
+{
+    int nSize = 0;
+    if (bCompressed)
+    {
+        nSize = AurTextureSizeofDXTXImage(nWidth, nHeight, nBytesPerPixel == 4 ? 16 : 8, nMipMaps, true);
+    }
+    else
+    {
+        if (nMipMaps == 0)
+        {
+            while (nWidth > 0 || nHeight > 0)
+            {
+                nWidth /= 2;
+                nHeight /= 2;
+                nMipMaps++;
+            }
+        }
+        for (int i = 0; i < nMipMaps; i++)
+        {
+            nSize += nWidth * nHeight * nBytesPerPixel;
+            nWidth /= 2;
+            nHeight /= 2;
+            if (nWidth < 1)
+                nWidth = 1;
+            if (nHeight < 1)
+                nHeight = 1;
+        }
+        nSize += (128 - nSize % 128) % 128;
+    }
+    return nSize * nIndex;
+}
+
+// PC 0x005C87F0
+void D3DRender::SetInterleavedBuffer(unsigned int nStride, int nFormat, unsigned long nPool, int nCount,
+                                     MdlNodeTriMesh* pNode, unsigned long nOffset, unsigned long nStream)
+{
+    Dx9State::SetStreamSource(nStream, GetPool(nPool), nOffset, nStride);
+}
+
+// PC 0x005C8840
+void D3DRender::EnableClientState(Aurora::AuroraClientStates nArray)
+{
+    switch (nArray)
+    {
+    case Aurora::CLIENT_STATE_TEXTURE_COORD:
+        switch (cm_uiCurrentStage)
+        {
+        case 3:
+            cm_nRenderBits |= 0x40;
+            break;
+        case 2:
+            cm_nRenderBits |= 0x20;
+            break;
+        case 1:
+            cm_nRenderBits |= 0x10;
+            break;
+        case 0:
+            cm_nRenderBits |= 8;
+            break;
+        }
+        break;
+    case Aurora::CLIENT_STATE_VERTEX:
+        cm_nRenderBits |= 1;
+        break;
+    case Aurora::CLIENT_STATE_COLOR:
+        cm_nRenderBits |= 4;
+        cm_lpd3dDevice->SetRenderState(D3DRS_COLORVERTEX, TRUE);
+        cm_lpd3dDevice->SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_COLOR1);
+        break;
+    case Aurora::CLIENT_STATE_NORMAL:
+        cm_nRenderBits |= 2;
+        break;
+    }
+}
+
+// PC 0x005C88F0
+void D3DRender::DisableClientState(Aurora::AuroraClientStates nArray)
+{
+    switch (nArray)
+    {
+    case Aurora::CLIENT_STATE_TEXTURE_COORD:
+        switch (cm_uiCurrentStage)
+        {
+        case 0:
+            cm_nRenderBits &= ~8;
+            break;
+        case 1:
+            cm_nRenderBits &= ~0x10;
+            break;
+        case 2:
+            cm_nRenderBits &= ~0x20;
+            break;
+        case 3:
+            cm_nRenderBits &= ~0x40;
+            break;
+        }
+        break;
+    case Aurora::CLIENT_STATE_VERTEX:
+        cm_nRenderBits &= ~1;
+        break;
+    case Aurora::CLIENT_STATE_COLOR:
+        cm_nRenderBits &= ~4;
+        cm_lpd3dDevice->SetRenderState(D3DRS_COLORVERTEX, FALSE);
+        cm_lpd3dDevice->SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, D3DMCS_MATERIAL);
+        break;
+    case Aurora::CLIENT_STATE_NORMAL:
+        cm_nRenderBits &= ~2;
+        break;
+    }
+}
+
+// PC 0x005C89B0
+void D3DRender::ShutdownBrightenCurves()
+{
+    if (!g_bDeviceResetting)
+    {
+        delete[] cm_pRedBrightenCurveOld;
+        delete[] cm_pGreenBrightenCurveOld;
+        delete[] cm_pBlueBrightenCurveOld;
+        cm_pRedBrightenCurveOld = 0;
+        cm_pBlueBrightenCurveOld = 0;
+        cm_pGreenBrightenCurveOld = 0;
+        delete[] cm_pInverseRedBrightenCurve;
+        delete[] cm_pInverseGreenBrightenCurve;
+        delete[] cm_pInverseBlueBrightenCurve;
+        cm_pInverseRedBrightenCurve = 0;
+        cm_pInverseGreenBrightenCurve = 0;
+        cm_pInverseBlueBrightenCurve = 0;
+    }
+    if (cm_pBrightenRedTexture != 0)
+    {
+        cm_pBrightenRedTexture->Release();
+        cm_pBrightenRedTexture = 0;
+    }
+    if (cm_pBrightenGreenTexture != 0)
+    {
+        cm_pBrightenGreenTexture->Release();
+        cm_pBrightenGreenTexture = 0;
+    }
+    if (cm_pBrightenBlueTexture != 0)
+    {
+        cm_pBrightenBlueTexture->Release();
+        cm_pBrightenBlueTexture = 0;
+    }
+}
+
+extern bool g_LogRenderPaths;
+
 //
 //
 //
@@ -6535,6 +6688,216 @@ HRESULT D3DRender::SetQuadIndexBuffer(int nQuads)
 //
 //
 //
+// PC 0x005C8A70
+void D3DRender::DrawLightmappedGrass(unsigned int nVertexPool, unsigned int nTexturePool, int nTextureStride,
+                                     int nQuads)
+{
+    IDirect3DVertexBuffer9* pVertexBuffer = GetPool(nVertexPool);
+    IDirect3DVertexBuffer9* pTextureBuffer = GetPool(nTexturePool);
+    if (g_LogRenderPaths)
+        RenderSystem::Log("  DrawLightmappedGrass()\n");
+    Dx9State::SetStreamSource(0, pVertexBuffer, 0, sizeof(Vector));
+    Dx9State::SetStreamSource(1, pTextureBuffer, 0, nTextureStride);
+    HRESULT hResult = cm_lpd3dDevice->DrawPrimitive(D3DPT_TRIANGLELIST, 0, nQuads * 2);
+    RenderSystem::LogError(hResult, __FILE__, __LINE__);
+    cm_lpd3dDevice->SetStreamSource(0, NULL, 0, 0);
+    cm_lpd3dDevice->SetStreamSource(1, NULL, 0, 0);
+}
+
+// PC 0x005C8B60
+void D3DRender::PushAttrib(unsigned int nMask)
+{
+    OutputDebugString("D3DRender::PushAttrib() is used!\n");
+}
+
+// PC 0x005C8B70
+void D3DRender::PopAttrib()
+{
+    OutputDebugString("D3DRender::PopAttrib() is used!\n");
+}
+
+// PC 0x005C8B80
+void D3DRender::SetInverseModelviewMatrix(int nRegister)
+{
+    D3DXMATRIX matModelView;
+    D3DXMatrixMultiply(&matModelView, cm_pWorldStack->GetTop(), cm_pViewStack->GetTop());
+    D3DXMatrixInverse(&matModelView, NULL, &matModelView);
+    D3DXMatrixTranspose(&matModelView, &matModelView);
+    cm_lpd3dDevice->SetVertexShaderConstantF(nRegister, (float*)&matModelView, 4);
+}
+
+// PC 0x005C8BE0
+void D3DRender::SetUpMatrixConstantsForShaders()
+{
+    D3DXMATRIX matModelView;
+    D3DXMATRIX matModelViewProjection;
+    D3DXMatrixMultiply(&matModelView, cm_pWorldStack->GetTop(), cm_pViewStack->GetTop());
+    D3DXMatrixMultiply(&matModelViewProjection, &matModelView, cm_pProjectionStack->GetTop());
+    D3DXMatrixTranspose(&matModelViewProjection, &matModelViewProjection);
+    D3DXMatrixTranspose(&matModelView, &matModelView);
+    cm_lpd3dDevice->SetVertexShaderConstantF(0, (float*)&matModelViewProjection, 4);
+    cm_lpd3dDevice->SetVertexShaderConstantF(8, (float*)&matModelView, 4);
+}
+
+extern int existingextensions;
+
+// PC 0x005C8C80
+void D3DRender::InitExtensions()
+{
+    // EXT_BGRA, ARB_MULTITEXTURE and EXT_TEXTURE_ENV_COMBINE are always there.
+    existingextensions |= 7;
+    D3DCAPS9 caps;
+    cm_lpd3dDevice->GetDeviceCaps(&caps);
+    if (caps.PixelShaderVersion >= 1)
+        existingextensions |= 8;
+    if (caps.TextureCaps & D3DPTEXTURECAPS_CUBEMAP)
+        existingextensions |= 0x10;
+    existingextensions |= 0x40;
+    if (caps.VertexShaderVersion >= D3DVS_VERSION(1, 1))
+        existingextensions |= 0x80;
+    if (caps.TextureFilterCaps & D3DPTFILTERCAPS_MINFANISOTROPIC)
+        existingextensions |= 0x100;
+    if (caps.PixelShaderVersion >= D3DPS_VERSION(1, 0))
+        existingextensions |= 0x400;
+    existingextensions |= 0xC000;
+}
+
+// PC 0x005C8D00
+BOOL D3DRender::LoadPixelShaders()
+{
+    bool bShaders2 = D3DSHADER_VERSION_MAJOR(RenderSystem::pCurDev->m_dwPixelShaderVersion) >= 2;
+    if (SettingsSerializer::GetSetting("Render", "ForceShader1", 0, false, true))
+        bShaders2 = false;
+    for (unsigned int i = 0; i < NUM_PIXEL_SHADER_FILES; i++)
+    {
+        const char* sFileName = bShaders2 ? PSLoad[i].m_sFileName : PSLoad[i].m_sFileName1x;
+        FILE* pFile = fopen(sFileName, "rb");
+        if (pFile == NULL)
+        {
+            OutputDebugString("LoadPixelShaders(): CAN'T OPEN A FILE: ");
+            OutputDebugString(sFileName);
+            OutputDebugString("\n");
+        }
+        else
+        {
+            fseek(pFile, 0, SEEK_END);
+            int nSize = ftell(pFile);
+            fseek(pFile, 0, SEEK_SET);
+            unsigned char* pData = new unsigned char[nSize];
+            fread(pData, nSize, 1, pFile);
+            fclose(pFile);
+            if (FAILED(cm_lpd3dDevice->CreatePixelShader((DWORD*)pData, PSLoad[i].m_ppShader)))
+            {
+                OutputDebugString("CreatePixelShader() fails: ");
+                OutputDebugString(sFileName);
+                OutputDebugString("\n");
+            }
+            delete[] pData;
+        }
+    }
+    return TRUE;
+}
+
+// PC 0x005C8E30
+void D3DRender::SetPerspectiveTransform(double fFieldOfView, double fAspect, double fNearClip, double fFarClip)
+{
+    if (cm_lpd3dDevice)
+    {
+        D3DXMATRIX mProjection;
+        D3DXMatrixPerspectiveFovRH(&mProjection, DegToRad((float)fFieldOfView), (float)fAspect, (float)fNearClip,
+                                   (float)fFarClip);
+        cm_lpd3dDevice->SetTransform(D3DTS_PROJECTION, &mProjection);
+        cm_pProjectionStack->LoadMatrix(&mProjection);
+    }
+}
+
+// PC 0x005C8EA0
+void D3DRender::SetViewTransform(const Vector& vPosition, const Quaternion& qOrientation)
+{
+    SetMatrixMode(1);
+    LoadMatrixIdentity();
+    Vector vOrigin;
+    float fMatrix[16];
+    MakeMatrix4x4(fMatrix, vOrigin, -qOrientation);
+    MultMatrix(fMatrix);
+    Translate(-vPosition.m_fX, -vPosition.m_fY, -vPosition.m_fZ);
+}
+
+int depthInMatrixStack;
+
+// PC 0x005C8F20
+void D3DRender::PushCurrentMatrix()
+{
+    depthInMatrixStack++;
+    switch (cm_dwCurrentTransformState)
+    {
+    case 0:
+        cm_pProjectionStack->Push();
+        break;
+    case 1:
+        cm_pViewStack->Push();
+        break;
+    case 2:
+        cm_pWorldStack->Push();
+        break;
+    case 3:
+        cm_pTextureStack->Push();
+        break;
+    }
+}
+
+// PC 0x005C8F80
+void D3DRender::SetCurrentStageTID(unsigned int nStage, unsigned int nTID)
+{
+    cm_nD3DCurrentTID[nStage] = nTID;
+}
+
+// PC 0x005C8F90
+unsigned int D3DRender::GetCurrentTID()
+{
+    return cm_nD3DCurrentTID[cm_uiCurrentStage];
+}
+
+// PC 0x005C8FA0
+void D3DRender::SetOrthoTransform(double fLeft, double fRight, double fBottom, double fTop, double fNear,
+                                  double fFar)
+{
+    if (cm_lpd3dDevice)
+    {
+        D3DXMATRIX mProjection;
+        D3DXMatrixOrthoOffCenterRH(&mProjection, (float)fLeft, (float)fRight, (float)fBottom, (float)fTop,
+                                   (float)fNear, (float)fFar);
+        cm_lpd3dDevice->SetTransform(D3DTS_PROJECTION, &mProjection);
+        cm_pProjectionStack->LoadMatrix(&mProjection);
+    }
+}
+
+int g_bBackUpGuard;
+
+// PC 0x005C9010
+void D3DRender::BackUpGraphics()
+{
+    if (g_bBackUpGuard++ == 0)
+    {
+        static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+        if (cm_lpd3dDevice)
+            manRef->BackUpBuffers();
+    }
+}
+
+// PC 0x005C9090
+void D3DRender::RestoreGraphics()
+{
+    if (--g_bBackUpGuard == 0)
+    {
+        static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+        if (cm_lpd3dDevice)
+            manRef->RestoreBuffers();
+    }
+}
+
+extern D3DPRIMITIVETYPE primTypeTranslationTable[];
+
 //
 //
 //
@@ -10939,399 +11302,36 @@ HRESULT D3DRender::SetQuadIndexBuffer(int nQuads)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x005C9100
+void D3DRender::RenderObjectsV(Aurora::AuroraPrimitiveTypes nType, unsigned int nPool, int nCount, int nStart)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    int nPrimitives = GetPrimitiveCount(nType, nCount);
+    SetUpMatrixConstantsForShaders();
+    IDirect3DVertexBuffer9* pVertexBuffer = manRef->GetPool(nPool);
+    if (g_LogRenderPaths)
+        RenderSystem::Log("  RenderObjectsV()\n");
+    Dx9State::SetStreamSource(0, pVertexBuffer, 0, sizeof(Vector));
+    HRESULT hResult = cm_lpd3dDevice->DrawPrimitive(primTypeTranslationTable[nType], nStart, nPrimitives);
+    RenderSystem::LogError(hResult, __FILE__, __LINE__);
+}
+
+// PC 0x005C9200
+void D3DRender::RestoreVertexBuffer(unsigned int nPool)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    manRef->UnlockPool(nPool);
+}
+
+// PC 0x005C98C0
+void D3DRender::SetFilmNoiseTexture(CAurTexture* pTexture)
+{
+    if (m_pFilmNoiseTexture != 0)
+        AurTextureRelease(m_pFilmNoiseTexture);
+    m_pFilmNoiseTexture = pTexture;
+    if (pTexture != 0)
+        AurTextureAddRef(pTexture);
+}
 //
 //
 //
@@ -14861,3 +14861,14 @@ Aurora::AuroraBlendModes D3DRender::cm_nPrevSrcBlendMode = (Aurora::AuroraBlendM
 Aurora::AuroraBlendModes D3DRender::cm_nPrevDstBlendMode = (Aurora::AuroraBlendModes)-1;
 D3DCOLORVALUE D3DRender::cm_matDiffuseColor;
 unsigned int D3DRender::m_nQuadIndexToken = D3DRender::INVALID_POOL;
+unsigned short D3DRender::cm_nRenderBits;
+unsigned char* D3DRender::cm_pRedBrightenCurveOld = 0;
+unsigned char* D3DRender::cm_pGreenBrightenCurveOld = 0;
+unsigned char* D3DRender::cm_pBlueBrightenCurveOld = 0;
+unsigned char* D3DRender::cm_pInverseRedBrightenCurve = 0;
+unsigned char* D3DRender::cm_pInverseGreenBrightenCurve = 0;
+unsigned char* D3DRender::cm_pInverseBlueBrightenCurve = 0;
+IDirect3DTexture9* D3DRender::cm_pBrightenRedTexture = 0;
+IDirect3DTexture9* D3DRender::cm_pBrightenGreenTexture = 0;
+IDirect3DTexture9* D3DRender::cm_pBrightenBlueTexture = 0;
+CAurTexture* D3DRender::m_pFilmNoiseTexture = 0;
