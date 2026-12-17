@@ -78,10 +78,43 @@ int CCCreature::GetLevelOfDetail() const
     return CCObject::GetLevelOfDetail();
 }
 
+// PC 0x0069F180
+bool CCCreature::SetLevelOfDetail(int nLevelOfDetail)
+{
+    bool bChanged;
+    if (m_pPendingAppearance != NULL)
+    {
+        bChanged = true;
+    }
+    else
+    {
+        bChanged = CCObject::SetLevelOfDetail(nLevelOfDetail);
+    }
+    if (bChanged)
+    {
+        UpdateVisibility();
+    }
+    return bChanged;
+}
+
 // PC 0x0069F1D0
 void CCCreature::SetWeaponState(int nWeaponState)
 {
     CCObject::SetWeaponState(nWeaponState);
+}
+
+// PC 0x0069F440
+void CCCreature::InitHeartbeat(float a_fInterval)
+{
+    m_fHeartbeatInterval = a_fInterval;
+    m_fHeartbeatTimer = 0.0f;
+}
+
+// PC 0x0069F460
+void CCCreature::EndHeartbeat()
+{
+    m_fHeartbeatInterval = 0.0f;
+    m_fHeartbeatTimer = 0.0f;
 }
 
 // PC 0x0069F590
@@ -106,6 +139,29 @@ CCCreatureStats* CCCreature::GetPlayerStats()
         return m_attrStats.GetValue();
     }
     return NULL;
+}
+
+// PC 0x0069FFB0
+void CCCreature::SetHighlightable(bool bHighlightable)
+{
+    CCObject::SetHighlightable(bHighlightable);
+    CCPlaceable* pPlaceable = g_pAppManager->GetPlaceableById(m_nLinkedPlaceableId);
+    if (pPlaceable != NULL && pPlaceable->m_bLinked)
+    {
+        pPlaceable->SetHighlightable(bHighlightable);
+    }
+}
+
+// PC 0x0069FFF0
+void CCCreature::SetHovered(bool bHovered)
+{
+    m_bHovered = bHovered;
+    UpdateHighlight();
+    CCPlaceable* pPlaceable = g_pAppManager->GetPlaceableById(m_nLinkedPlaceableId);
+    if (pPlaceable != NULL && pPlaceable->m_bLinked)
+    {
+        pPlaceable->SetHovered(bHovered);
+    }
 }
 
 // PC 0x006A0160
@@ -250,6 +306,38 @@ void CCCreature::DestroyVisualEffects()
 {
     SetGroundRing(0, false);
     CCObject::DestroyVisualEffects();
+}
+
+// PC 0x006AA890
+void CCCreature::SetInteractive(bool bInteractive)
+{
+    if (bInteractive != m_bInteractive)
+    {
+        CCObject::SetInteractive(bInteractive);
+        if (!bInteractive)
+        {
+            m_bSelectionPending = false;
+            m_fSelectionTimer = 0.0f;
+        }
+        else
+        {
+            m_fSelectionTimer = -1.0f;
+        }
+        UpdateVisibility();
+        UpdateFloatyPosition();
+        SetEquipmentEffectsActive(bInteractive);
+        RefreshMovementEnabled();
+        m_bInteractiveState = bInteractive;
+    }
+}
+
+// PC 0x006B3690
+void CCCreature::EndEffectUpdate()
+{
+    GetLookAtController()->Disable();
+    UpdateWalkmeshPosition();
+    UpdateCollision(-1.0f, -1.0f);
+    UpdateVisibility();
 }
 
 // PC 0x006B8450

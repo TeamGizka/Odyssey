@@ -47,7 +47,7 @@ public:
     virtual void SetAlpha(float fAlpha);
     virtual void SetRoom(CCRoom* pRoom);
     virtual int GetLevelOfDetail() const;
-    virtual int SetLevelOfDetail(int nLevelOfDetail, bool bForce);
+    virtual bool SetLevelOfDetail(int nLevelOfDetail, bool bForce);
     virtual void SetFacing(float fFacing);
     virtual void SetArea(CCArea* pArea);
     virtual void ClearAnimations();

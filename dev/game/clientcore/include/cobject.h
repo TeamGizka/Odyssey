@@ -230,7 +230,7 @@ public:
     virtual bool IsSelectable() const;
     virtual void SetInteractive(bool bInteractive);
     virtual void SetActive(bool bActive);
-    virtual void SetLevelOfDetail(int nLevelOfDetail);
+    virtual bool SetLevelOfDetail(int nLevelOfDetail);
     virtual void SetWeaponState(int nWeaponState);
     virtual int GetLevelOfDetail() const;
     virtual void SetScriptLock(int nLock);

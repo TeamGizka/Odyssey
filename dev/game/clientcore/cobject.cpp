@@ -764,8 +764,9 @@ int CCObject::GetAnimationLevelOfDetail() const
 }
 
 // PC 0x00695E00
-void CCObject::SetLevelOfDetail(int nLevelOfDetail)
+bool CCObject::SetLevelOfDetail(int nLevelOfDetail)
 {
+    bool bChanged = false;
     int nLevel;
     if (GetLodManager()->m_bForceLowDetail)
     {
@@ -778,9 +779,9 @@ void CCObject::SetLevelOfDetail(int nLevelOfDetail)
     AnimBase* pAnimBase = GetAnimBase();
     if (pAnimBase == 0)
     {
-        return;
+        return bChanged;
     }
-    pAnimBase->SetLevelOfDetail(nLevel, !g_pAppManager->m_pGameModeController->IsInCombat());
+    return pAnimBase->SetLevelOfDetail(nLevel, !g_pAppManager->m_pGameModeController->IsInCombat());
 }
 
 // PC 0x00695E70

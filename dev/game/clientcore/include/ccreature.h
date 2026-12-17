@@ -204,6 +204,17 @@ public:
     bool IsHumanoid() const;
     static bool IsHumanoidAppearance(unsigned short a_nAppearanceType);
     void ClearPerceptionList();
+    virtual void SetHighlightable(bool bHighlightable);
+    virtual void SetHovered(bool bHovered);
+    void InitHeartbeat(float a_fInterval);
+    void EndHeartbeat();
+    virtual void SetInteractive(bool bInteractive);
+    virtual void EndEffectUpdate();
+    virtual bool SetLevelOfDetail(int nLevelOfDetail);
+    void UpdateFloatyPosition();
+    void SetEquipmentEffectsActive(bool a_bActive);
+    void UpdateWalkmeshPosition();
+    void UpdateCollision(float a_fRadius, float a_fHeight);
 
     unsigned char m_aCreatureHeader[16];
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrDisplayTag;
@@ -218,16 +229,22 @@ public:
     CDriveController* m_pDriveController;
     unsigned char m_aMovementState[16];
     int           m_nMovementEnabled;
-    unsigned char m_aMovementData[52];
+    unsigned char m_aMovementData[20];
+    unsigned int  m_nLinkedPlaceableId;
+    unsigned char m_aLinkData[28];
     CreatureAppearance* m_pAppearance;
-    unsigned char m_aAppearanceState[16];
+    unsigned char m_aAppearanceState[8];
+    void*         m_pPendingAppearance;
+    unsigned char m_aAppearanceData[4];
     SmartData::Attribute<CCCreatureStats*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrStats;
     bool          m_bIsHero;
     unsigned char m_aCombatState[27];
     int           m_nStealthMode;
     unsigned char m_aStealthState[5];
     bool          m_bSelectable;
-    unsigned char m_aCommandState[838];
+    unsigned char m_aCommandState[682];
+    bool          m_bInteractiveState;
+    unsigned char m_aCommandData[155];
     bool          m_bTurnStateSet;
     bool          m_bTurning;
     unsigned char m_aTurnState[18];
@@ -251,9 +268,14 @@ public:
     Floaty*       m_pSelectionFloaty;
     unsigned char m_aFloatyState[4];
     Floaty*       m_pFloaty;
-    unsigned char m_aCreatureData[68];
+    unsigned char m_aCreatureData[40];
+    float         m_fHeartbeatInterval;
+    float         m_fHeartbeatTimer;
+    unsigned char m_aHeartbeatState[20];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowAsAllyOnMap;
-    unsigned char m_aCreatureTail[60];
+    unsigned char m_aCreatureTail[56];
+    bool          m_bSelectionPending;
+    unsigned char m_aSelectionTimerState[3];
     float         m_fSelectionTimer;
     unsigned char m_aCreatureEnd[28];
 };
@@ -277,7 +299,9 @@ public:
 class CCPlaceable : public CCObject, public ItemPossessor
 {
 public:
-    unsigned char m_aPlaceableState[564];
+    unsigned char m_aPlaceableState[444];
+    int           m_bLinked;
+    unsigned char m_aLinkState[116];
     SmartData::Attribute<ItemRepository*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrInventory;
     unsigned char m_aRoomState[32];
     int           m_nFrontRoomId;

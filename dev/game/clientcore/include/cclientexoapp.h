@@ -12,6 +12,7 @@ class CCCreature;
 class CCModule;
 class CCObject;
 class CCParty;
+class CCPlaceable;
 class CCProjectile;
 class CJournal;
 class CAIMaster;
@@ -88,6 +89,7 @@ public:
     CCArea* GetCurrentArea();
     CCCreature* GetCreatureById(unsigned int nId);
     CCItem* GetItemById(unsigned int nId);
+    CCPlaceable* GetPlaceableById(unsigned int nId);
     unsigned int GetPlayerCreatureId();
     CCCreature* GetPlayerCreature();
     CCModule* GetModule();
