@@ -62,8 +62,8 @@ enum ExoResourceType
     RESTYPE_4PC = 2059,
     RESTYPE_SSF = 2060,
 
-
     RESTYPE_NWM = 2062,
+    RESTYPE_NDB = 2065,
     RESTYPE_LYT = 3000,
     RESTYPE_VIS = 3001,
 

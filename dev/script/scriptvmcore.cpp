@@ -950,8 +950,8 @@ int CVirtualMachine::StackPopCommand_Internal(CVirtualMachineScript** ppCommand)
 void CVirtualMachine::Debugger(int* pnInstructionPtr)
 {
     CVirtualMachineDebuggerInstance* pDebugger = new CVirtualMachineDebuggerInstance;
-    pDebugger->m_pVirtualMachine = this;
-    pDebugger->m_pnInstructionPtr = pnInstructionPtr;
+    pDebugger->m_pVMachine = this;
+    pDebugger->m_pnInstructionPointer = pnInstructionPtr;
     if (pDebugger->SpawnDebugger() == 1)
     {
         while (pDebugger->DebuggerMainLoop() == 1)
@@ -959,8 +959,8 @@ void CVirtualMachine::Debugger(int* pnInstructionPtr)
         }
         pDebugger->ShutDownDebugger();
     }
-    pDebugger->m_pnInstructionPtr = 0;
-    pDebugger->m_pVirtualMachine = 0;
+    pDebugger->m_pnInstructionPointer = 0;
+    pDebugger->m_pVMachine = 0;
     delete pDebugger;
 }
 // PC 0x00695B20

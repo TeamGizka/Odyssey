@@ -208,18 +208,183 @@ public:
     CExoArrayList<CVirtualMachineFile*> m_lstFiles;
 };
 
+class CResNSS : public CRes
+{
+public:
+    CResNSS();
+    virtual ~CResNSS();
+    virtual BOOL OnResourceFreed();
+    virtual BOOL OnResourceServiced();
+
+    char* GetNSSDataPtr();
+    unsigned long GetNSSSize();
+    BOOL IsLoaded();
+
+    BOOL m_bServiced;
+    unsigned long m_nNSSSize;
+    unsigned char* m_pNSSData;
+};
+
+class CResNDB : public CRes
+{
+public:
+    CResNDB();
+    virtual ~CResNDB();
+    virtual BOOL OnResourceFreed();
+    virtual BOOL OnResourceServiced();
+
+    char* GetNDBDataPtr();
+    unsigned long GetNDBSize();
+    BOOL IsLoaded();
+
+    BOOL m_bServiced;
+    unsigned long m_nNDBSize;
+    unsigned char* m_pNDBData;
+};
+
+class CScriptSourceFile : public CResHelper<CResNSS, RESTYPE_NSS>
+{
+public:
+    CScriptSourceFile();
+    virtual ~CScriptSourceFile() {}
+    int LoadScript(const CExoString& sFileName, char** ppScript, unsigned int* pnScriptLength);
+    void UnloadScript();
+};
+
+class CVirtualMachineDebugLoader : public CResHelper<CResNDB, RESTYPE_NDB>
+{
+public:
+    CVirtualMachineDebugLoader()
+    {
+        m_bLoaded = FALSE;
+    }
+    virtual ~CVirtualMachineDebugLoader() {}
+    BOOL DemandDebugInfo(CExoString* psFileName);
+    BOOL ReleaseDebugInfo();
+    char* GetDebugInfoData()
+    {
+        if (m_bLoaded)
+        {
+            return m_pRes->GetNDBDataPtr();
+        }
+        return NULL;
+    }
+    unsigned long GetDebugInfoSize()
+    {
+        if (m_bLoaded)
+        {
+            return m_pRes->GetNDBSize();
+        }
+        return 0;
+    }
+
+    BOOL m_bLoaded;
+};
+
+class CVirtualMachineDebuggingContext
+{
+public:
+    CVirtualMachineDebuggingContext()
+    {
+        m_bStepInto = FALSE;
+        m_bStepOver = FALSE;
+        m_bRunToLineNumber = FALSE;
+        m_nLineNumberToRunTo = -1;
+        m_pDebuggerInstance = NULL;
+    }
+    BOOL m_bStepInto;
+    BOOL m_bStepOver;
+    BOOL m_bRunToLineNumber;
+    int m_nLineNumberToRunTo;
+    CVirtualMachineDebuggerInstance* m_pDebuggerInstance;
+};
+
+#define VM_NCS_CODE_START 13
+#define VM_DEBUG_MESSAGE_BUFFER_SIZE 0x1000
+#define VM_DEBUG_MAX_WATCH_SUBENTRIES 128
+
 class CVirtualMachineDebuggerInstance
 {
 public:
+    CVirtualMachine* m_pVMachine;
+    int* m_pnInstructionPointer;
+    char* m_pDebugInputMessageBuffer;
+    int m_nDebugInputMessageSize;
+    char* m_pDebugOutputMessageBuffer;
+    int m_nDebugOutputMessageSize;
+    int m_nDebugSourceFileNames;
+    CExoString* m_pDebugSourceFileNames;
+    int m_nDebugStructureDefines;
+    CExoString* m_pDebugStructureNames;
+    int* m_pDebugStructureFields;
+    CExoString** m_ppDebugStructureFieldNames;
+    CExoString** m_ppDebugStructureTypeNames;
+    int m_nDebugFunctionNames;
+    CExoString* m_pDebugFunctionNames;
+    int* m_pDebugFunctionBinaryStart;
+    int* m_pDebugFunctionBinaryEnd;
+    int* m_pDebugFunctionParameters;
+    CExoString* m_pDebugFunctionReturnTypeNames;
+    CExoString** m_ppDebugFunctionParamTypeNames;
+    int m_nDebugVariables;
+    int* m_pDebugVariableBinaryStart;
+    int* m_pDebugVariableBinaryEnd;
+    int* m_pDebugVariableStackLocation;
+    CExoString* m_pDebugVariableTypeNames;
+    CExoString* m_pDebugVariableNames;
+    int m_nDebugLineNumbers;
+    int* m_pDebugLineNumberFileName;
+    int* m_pDebugLineNumberCodeLine;
+    int* m_pDebugLineNumberBinaryStart;
+    int* m_pDebugLineNumberBinaryEnd;
+    int m_nDebugWatchViewArraySize;
+    BOOL* m_pDebugWatchViewEmpty;
+    BOOL* m_pDebugWatchViewTouched;
+    BOOL* m_pDebugWatchViewExpanded;
+    int* m_pDebugWatchViewStackLocations;
+    CExoString* m_pDebugWatchViewVariableNames;
+    CExoString* m_pDebugWatchViewTypeNames;
+    CExoString* m_pDebugWatchViewLineNumbers;
+    CExoString* m_pDebugWatchViewVariableValues;
+    CVirtualMachineDebugLoader m_cDebugLoader;
+    CExoString m_sCurrentSourceFileName;
+    CScriptSourceFile m_cCurrentSourceFile;
+    int m_nActiveCallStackEntry;
+
     CVirtualMachineDebuggerInstance();
     ~CVirtualMachineDebuggerInstance();
-    int SpawnDebugger();
-    int DebuggerMainLoop();
     void ShutDownDebugger();
-
-    CVirtualMachine* m_pVirtualMachine;
-    int* m_pnInstructionPtr;
-    char m_aDebugData[228];
+    BOOL ReadIntegerFromInput(int* pnSize, int* pnInteger);
+    BOOL ReadStringFromInput(int* pnSize, CExoString* psString);
+    void ToggleWatchWindowExpansion(CExoString sLineNumber);
+    char* LoadScriptLine(char* pResourceData, unsigned long nResourceSize, unsigned long nOffsetStart,
+                         unsigned long* pnOffsetEnd, BOOL bIncludeReturns);
+    char* LoadDebugInfoLine(char* pResourceData, unsigned long nResourceSize, unsigned long nOffsetStart,
+                            unsigned long* pnOffsetEnd);
+    BOOL LoadDebugInfo(CVirtualMachineDebugLoader* pDebugLoader);
+    int GenerateFunctionIDFromInstructionPointer(int nIP);
+    int GenerateLineNumberFromInstructionPointer(int nIP, BOOL bExactCheck = FALSE);
+    int GenerateTypeSize(CExoString* pNDBString);
+    CExoString GenerateTypeName(CExoString* pNDBString);
+    CExoString GenerateTypeValueFromStackLocation(int nStackLocation, CExoString* pTypeString);
+    int GenerateStackSizeAtInstructionPointer(int nFunctionID, int nIP);
+    int GetNextDebugVariable(int nFunctionID, int nIP, int nStackLocationToExceed);
+    int GenerateDebugVariableLocationForParameter(int nFunctionID, int nParameter);
+    CExoString GenerateCallStackParameterView(int nStackLocation, CExoString* sVariableName, CExoString* sTypeName);
+    CExoString GenerateCallStackView(int nFunctionID, int nInstructionPointer, int nStackPointer);
+    void SendCallStackWindowUpdateCommands();
+    int FindEmptyWatchViewEntry();
+    int FindWatchViewEntry(CExoString* psVariableName, CExoString* psTypeName, int nStackLocation);
+    void SendWatchWindowEntry(CExoString* psLineNumber, CExoString* psVariableName, CExoString* psVariableValue,
+                              CExoString* psTypeName, int nStackLocation);
+    void SendWatchWindowUpdateCommands(int nActiveCallStackEntry);
+    void SendLabelsAndKeywords();
+    void SendCodeWindowUpdateCommands(CExoString sDebugFileName, int nCodeLine);
+    BOOL DebuggerDisplayCurrentLocation(int nActiveCallStackEntry, BOOL bInternalDebug = FALSE);
+    int SpawnDebugger();
+    BOOL DebuggerSingleStep(BOOL bStepOver = FALSE);
+    BOOL ParseAndExecuteMessage(int* pnSize);
+    int DebuggerMainLoop();
 };
 
 class CVirtualMachineDebuggingContext;
