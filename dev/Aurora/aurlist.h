@@ -228,10 +228,7 @@ public:
 
     ~TightList()
     {
-        if (m_pList != 0)
-        {
-            delete[] m_pList;
-        }
+        delete[] m_pList;
     }
 
     void allocate(int nCount);

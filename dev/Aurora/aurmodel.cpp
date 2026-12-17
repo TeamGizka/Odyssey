@@ -1967,10 +1967,58 @@ Part* MdlNode::InternalCreateInstance()
     pPart->ResetDefaultValues();
     return pPart;
 }
+// PC 0x005AC640
+Part::~Part()
+{
+    for (int i = 0; i < m_lstChildren.m_nCount; i++)
+    {
+        delete m_lstChildren[i];
+    }
+    m_lstChildren.allocate(0);
+    --countpart;
+}
+// PC 0x005AC700
+PartTriMesh::PartTriMesh(MdlNode* pNode)
+    : Part(pNode)
+{
+    m_fAlpha = 1.0f;
+    m_fTextureAngle = 0.0f;
+    m_pLocalMaterial = 0;
+    m_bFog = 1;
+    m_fTextureWCoord = 0.0f;
+    Model* pModel = pNode->m_pModel->AsModel();
+    if (pModel)
+        m_bFog = pModel->m_bModelOptionEnabled;
+    counttrimesh++;
+
+    MdlNodeTriMesh* pMesh = pNode->AsMdlNodeTriMesh();
+    if (pMesh->m_sTexture1[0])
+        m_pTexture1 = AurTextureGet(pMesh->m_sTexture1);
+    else
+        m_pTexture1 = 0;
+}
 // PC 0x005AC800
 float PartTriMesh::GetTextureAngle()
 {
     return m_fTextureAngle;
+}
+// PC 0x005AC810
+PartTriMesh::~PartTriMesh()
+{
+    if (m_pLocalMaterial)
+    {
+        m_pLocalMaterial->m_nRefCount--;
+        if (m_pLocalMaterial->m_nRefCount == 0)
+        {
+            delete m_pLocalMaterial;
+        }
+    }
+    counttrimesh--;
+    if (m_pTexture1)
+    {
+        AurTextureRelease(m_pTexture1);
+        m_pTexture1 = 0;
+    }
 }
 // PC 0x005AC8B0
 void Part::ForEachDescendant(void (*pFunction)(Part*, void*), void* pData)
