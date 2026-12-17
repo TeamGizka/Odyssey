@@ -19,6 +19,23 @@ class CVirtualMachine;
 class CVirtualMachineFile;
 class CVirtualMachineArray;
 
+#define VM_ERROR_TOO_MANY_LEVELS_OF_RECURSION -633
+#define VM_ERROR_FILE_NOT_OPENED -634
+#define VM_ERROR_FILE_NOT_COMPILED_SUCCESSFULLY -635
+#define VM_ERROR_INVALID_AUX_CODE -636
+#define VM_ERROR_NULL_VIRTUAL_MACHINE_NODE -637
+#define VM_ERROR_STACK_OVERFLOW -638
+#define VM_ERROR_STACK_UNDERFLOW -639
+#define VM_ERROR_INVALID_OP_CODE -640
+#define VM_ERROR_INVALID_EXTRA_DATA_ON_OP_CODE -641
+#define VM_ERROR_INVALID_COMMAND -642
+#define VM_ERROR_FAKE_SHORTCUT_LOGICAL_OPERATION -643
+#define VM_ERROR_DIVIDE_BY_ZERO -644
+#define VM_ERROR_FAKE_ABORT_SCRIPT -645
+#define VM_ERROR_IP_OUT_OF_CODE_SEGMENT -646
+#define VM_ERROR_COMMAND_IMPLEMENTER_NOT_SET -647
+#define VM_ERROR_UNKNOWN_TYPE_ON_RUN_TIME_STACK -648
+
 #define VM_MAX_RECURSION_LEVEL 10
 #define VM_MAX_INSTRUCTION_PTR_LEVEL 128
 #define VM_STACK_ALLOCATION_INCREMENT 256
@@ -58,6 +75,15 @@ public:
 
     BOOL m_bValidObject;
     unsigned long m_oidObject;
+};
+
+class CVirtualMachineFile
+{
+public:
+    CVirtualMachineFile(const ECBase::ECString& sLanguageSource);
+    ~CVirtualMachineFile();
+
+    unsigned char m_aData[44];
 };
 
 union CVirtualMachineStackValue
@@ -127,6 +153,11 @@ public:
                     const ECBase::ECString& sOutputAlias);
     ~CVirtualMachine();
 
+    BOOL RunScript(ECBase::ECString* psScript, unsigned long oid, BOOL bOidValid, int nEventType);
+    BOOL RunScriptSituation(void* pScriptSituation, unsigned long oid, BOOL bOidValid);
+    int RunScriptFile(int nInstructionPtr, bool bSituation);
+    int ReadScriptFile(ECBase::ECString* psScript);
+    int SetUpScriptSituation(CVirtualMachineScript* pScript);
     BOOL PopInstructionPtr(int* pnInstructionPtr);
     BOOL PushInstructionPtr(int nInstructionPtr);
     BOOL GetRunScriptReturnValue(int* pnType, void** ppValue);

@@ -4,6 +4,7 @@
 #include "../Shared/BaseClasses/ECArray.h"
 #include "../Shared/BaseClasses/ECString.h"
 #include "../Shared/Math/Vector.h"
+#include "../Shared/Script/scriptvm.h"
 
 enum
 {
@@ -142,14 +143,6 @@ public:
     ECBase::ECString m_sScript;
     int              m_bHasScript;
     unsigned char    m_aEventData[12];
-};
-
-class CVirtualMachine
-{
-public:
-    int RunScript(int nScript, unsigned int nObject, int nType, int nEvent);
-    int RunScript(const ECBase::ECString& sScript, unsigned int nObject, int nType, int nEvent);
-    int RunScriptSituation(void* pSituation, unsigned int nObject, int nType);
 };
 
 extern CVirtualMachine* g_pVirtualMachine;

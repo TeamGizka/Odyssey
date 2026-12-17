@@ -1,5 +1,7 @@
 #include "scriptvm.h"
 #include "../Math/Vector.h"
+#include "../WorldDatabase/WorldDatabase.h"
+#include "../Utilities.h"
 #include <string.h>
 
 using ECBase::ECString;
@@ -333,6 +335,85 @@ BOOL CVirtualMachine::StackPushObject(unsigned long nValue)
     return TRUE;
 }
 
+// PC 0x00A2DC10
+int CVirtualMachine::ReadScriptFile(ECString* psScript)
+{
+    m_nRecursionLevel++;
+    if (m_nRecursionLevel >= VM_MAX_RECURSION_LEVEL)
+    {
+        int nLevel = m_nRecursionLevel - 1;
+        ECString sError;
+        sError.Format(L"%s", psScript->c_str());
+        for (; nLevel >= 0; --nLevel)
+        {
+            sError.Format(L"%s <- %s", sError.c_str(), m_aScripts[nLevel].m_sName.c_str());
+        }
+        m_nRecursionLevel--;
+        return VM_ERROR_TOO_MANY_LEVELS_OF_RECURSION;
+    }
+
+    ECString sFileName;
+    sFileName.Format(L"%ls%ls", psScript->c_str(), m_sLanguageSource.c_str());
+    ResourceProxy cResource = WorldDatabase::DemandResource(sFileName);
+    if (cResource.m_pResource == NULL)
+    {
+        m_nRecursionLevel--;
+        return VM_ERROR_FILE_NOT_OPENED;
+    }
+
+    m_aScripts[m_nRecursionLevel].m_sName = *psScript;
+    if (!m_aScripts[m_nRecursionLevel].InitializeScript(cResource))
+    {
+        m_nRecursionLevel--;
+        return VM_ERROR_FILE_NOT_COMPILED_SUCCESSFULLY;
+    }
+
+    return 0;
+}
+
+// PC 0x00A2DE20
+int CVirtualMachine::SetUpScriptSituation(CVirtualMachineScript* pScript)
+{
+    if (pScript->m_pCode == NULL)
+    {
+        int nResult = ReadScriptFile(&pScript->m_sName);
+        if (nResult != 0)
+        {
+            return nResult;
+        }
+    }
+    else
+    {
+        m_nRecursionLevel++;
+        if (m_nRecursionLevel >= VM_MAX_RECURSION_LEVEL)
+        {
+            m_nRecursionLevel--;
+            return VM_ERROR_TOO_MANY_LEVELS_OF_RECURSION;
+        }
+    }
+
+    m_aScripts[m_nRecursionLevel].m_sName = pScript->m_sName;
+    m_aScripts[m_nRecursionLevel].m_pStack = pScript->m_pStack;
+    m_aScripts[m_nRecursionLevel].m_nStackSize = pScript->m_nStackSize;
+    m_aScripts[m_nRecursionLevel].m_nInstructionPtr = pScript->m_nInstructionPtr;
+    m_aScripts[m_nRecursionLevel].m_nSecondaryPtr = pScript->m_nSecondaryPtr;
+    m_aScripts[m_nRecursionLevel].m_bLoaded = pScript->m_bLoaded;
+    for (int nLevel = 0; nLevel < VM_MAX_INSTRUCTION_PTR_LEVEL; nLevel++)
+    {
+        m_aScripts[m_nRecursionLevel].m_anReturnStack[nLevel] = pScript->m_anReturnStack[nLevel];
+    }
+    m_aScripts[m_nRecursionLevel].m_nObjectId = pScript->m_nObjectId;
+    if (pScript->m_pCode != NULL)
+    {
+        m_aScripts[m_nRecursionLevel].m_pCode = pScript->m_pCode;
+        m_aScripts[m_nRecursionLevel].m_nCodeSize = pScript->m_nCodeSize;
+    }
+
+    pScript->m_pStack = NULL;
+    pScript->m_pCode = NULL;
+    return 0;
+}
+
 // PC 0x00A2F300
 void CVirtualMachineStack::ClearLocation(int nLocation)
 {
@@ -591,6 +672,38 @@ CVirtualMachineScript::~CVirtualMachineScript()
     DeleteScript();
 }
 
+// PC 0x00A2FF60
+CVirtualMachine::CVirtualMachine(const ECString& sLanguageSource, const ECString& sScriptPath,
+                                 const ECString& sOutputAlias)
+{
+    m_nScriptParameter = 0;
+    m_nRecursionLevel = -1;
+    m_pCmdImplementer = NULL;
+    m_sLanguageSource = sLanguageSource;
+    m_sScriptPath = sScriptPath;
+    m_sOutputAlias = sOutputAlias;
+    m_cRunTimeStack.InitializeStack();
+    m_cRunTimeStack.m_pVirtualMachine = this;
+    m_bDebugGUIRequired = FALSE;
+    m_nScriptSituationCount = 0;
+    m_pScriptFile = new CVirtualMachineFile(sLanguageSource);
+}
+
+// PC 0x00A300A0
+CVirtualMachine::~CVirtualMachine()
+{
+    for (int nScript = 0; nScript < VM_MAX_RECURSION_LEVEL; nScript++)
+    {
+        m_aScripts[nScript].DeleteScript();
+    }
+
+    if (m_pScriptFile != NULL)
+    {
+        delete m_pScriptFile;
+        m_pScriptFile = NULL;
+    }
+}
+
 // PC 0x00A30190
 void CVirtualMachine::DeleteScriptSituation(void* pScript)
 {
@@ -598,4 +711,153 @@ void CVirtualMachine::DeleteScriptSituation(void* pScript)
     {
         delete (CVirtualMachineScript*)pScript;
     }
+}
+
+// PC 0x00A31E70
+BOOL CVirtualMachine::RunScript(ECString* psScript, unsigned long oid, BOOL bOidValid, int nEventType)
+{
+    if (psScript->IsEmpty())
+    {
+        return FALSE;
+    }
+
+    if (m_nRecursionLevel == -1)
+    {
+        Utilities::BeginProfile(8);
+        if (m_nRecursionLevel == -1)
+        {
+            m_cRunTimeStack.InitializeStack();
+            m_cRunTimeStack.m_pVirtualMachine = this;
+            m_nInstructionCount = 0;
+            m_nInstructPtrLevel = 0;
+        }
+    }
+
+    if (ReadScriptFile(psScript) != 0)
+    {
+        return FALSE;
+    }
+
+    if (m_nRecursionLevel != -1)
+    {
+        ECString sEventType;
+        if (nEventType >= 0)
+        {
+            sEventType.Format(L"[EventType: %i]", nEventType);
+        }
+    }
+
+    m_abValidObjectRunScript[m_nRecursionLevel] = bOidValid;
+    m_aoidObjectRunScript[m_nRecursionLevel] = oid;
+    if (m_pCmdImplementer != NULL)
+    {
+        m_pCmdImplementer->RunScriptCallback(psScript);
+        m_pCmdImplementer->m_bValidObject = m_abValidObjectRunScript[m_nRecursionLevel];
+        m_pCmdImplementer->m_oidObject = m_aoidObjectRunScript[m_nRecursionLevel];
+    }
+
+    int nSavedInstructPtrLevel = m_nSavedInstructPtrLevel;
+    m_nSavedInstructPtrLevel = m_nInstructPtrLevel;
+    int nStackPointer = m_cRunTimeStack.GetStackPointer();
+    Utilities::GetTimeStamp();
+    int nResult = RunScriptFile(0, false);
+    Utilities::GetTimeStamp();
+    m_aScripts[m_nRecursionLevel].DeleteScript();
+    m_nRecursionLevel--;
+    m_nSavedInstructPtrLevel = nSavedInstructPtrLevel;
+    if (m_nRecursionLevel != -1 && m_pCmdImplementer != NULL)
+    {
+        m_pCmdImplementer->m_bValidObject = m_abValidObjectRunScript[m_nRecursionLevel];
+        m_pCmdImplementer->m_oidObject = m_aoidObjectRunScript[m_nRecursionLevel];
+    }
+
+    if (nResult != 0)
+    {
+        return FALSE;
+    }
+
+    if (m_cRunTimeStack.GetStackPointer() == nStackPointer + 1)
+    {
+        if (m_cRunTimeStack.m_pTypes[nStackPointer] == VM_STACK_INTEGER)
+        {
+            m_nReturnType = VM_STACK_INTEGER;
+            m_nReturnValue = m_cRunTimeStack.m_pValues[nStackPointer].m_nInteger;
+        }
+        m_cRunTimeStack.SetStackPointer(nStackPointer);
+        if (m_nRecursionLevel == -1)
+        {
+            m_cRunTimeStack.InitializeStack();
+        }
+        return TRUE;
+    }
+
+    if (m_cRunTimeStack.GetStackPointer() == nStackPointer)
+    {
+        if (m_nRecursionLevel == -1)
+        {
+            m_cRunTimeStack.InitializeStack();
+        }
+        return TRUE;
+    }
+
+    m_cRunTimeStack.SetStackPointer(nStackPointer);
+    if (m_nRecursionLevel == -1)
+    {
+        m_cRunTimeStack.InitializeStack();
+    }
+    return FALSE;
+}
+
+// PC 0x00A320B0
+BOOL CVirtualMachine::RunScriptSituation(void* pScriptSituation, unsigned long oid, BOOL bOidValid)
+{
+    CVirtualMachineScript* pScript = (CVirtualMachineScript*)pScriptSituation;
+
+    m_cRunTimeStack.InitializeStack();
+    m_cRunTimeStack.m_nStackPointer = pScript->m_pStack->m_nStackPointer;
+    m_cRunTimeStack.m_nAllocated = pScript->m_pStack->m_nAllocated;
+    m_cRunTimeStack.m_pVirtualMachine = this;
+    m_cRunTimeStack.CopyFromStack(pScript->m_pStack, 0, 0);
+    if (pScript->m_pStack != NULL)
+    {
+        delete pScript->m_pStack;
+        pScript->m_pStack = NULL;
+    }
+
+    m_nInstructPtrLevel = 0;
+    m_nInstructionCount = 0;
+    if (SetUpScriptSituation(pScript) == 0)
+    {
+        m_nSavedInstructPtrLevel = m_aScripts[m_nRecursionLevel].m_bLoaded;
+        m_nInstructPtrLevel = m_aScripts[m_nRecursionLevel].m_nSecondaryPtr;
+        if (m_nInstructPtrLevel < 0)
+        {
+            m_nInstructPtrLevel = 0;
+        }
+        if (m_nInstructPtrLevel > VM_MAX_INSTRUCTION_PTR_LEVEL)
+        {
+            m_nInstructPtrLevel = VM_MAX_INSTRUCTION_PTR_LEVEL;
+        }
+        for (int nLevel = 0; nLevel < m_nInstructPtrLevel; nLevel++)
+        {
+            m_anRunTimeInstructPtr[nLevel] = m_aScripts[m_nRecursionLevel].m_anReturnStack[nLevel];
+        }
+
+        m_abValidObjectRunScript[m_nRecursionLevel] = bOidValid;
+        m_aoidObjectRunScript[m_nRecursionLevel] = oid;
+        if (m_pCmdImplementer != NULL)
+        {
+            m_pCmdImplementer->m_bValidObject = m_abValidObjectRunScript[m_nRecursionLevel];
+            m_pCmdImplementer->m_oidObject = m_aoidObjectRunScript[m_nRecursionLevel];
+        }
+
+        int nReturn = RunScriptFile(pScript->m_nInstructionPtr, true);
+        m_aScripts[m_nRecursionLevel].DeleteScript();
+        m_nRecursionLevel--;
+        delete pScript;
+        return nReturn == 0;
+    }
+
+    delete pScript;
+    return FALSE;
 }

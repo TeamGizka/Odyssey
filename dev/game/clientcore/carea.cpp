@@ -419,7 +419,7 @@ void CCArea::RunEventScript(CScriptEvent* pEvent, int nScript)
 {
     CScriptEvent* pPrevious = m_pCurrentEvent;
     m_pCurrentEvent = pEvent;
-    g_pVirtualMachine->RunScript(nScript, m_idSelf.GetValue(), 1, pEvent->m_nEventType);
+    g_pVirtualMachine->RunScript((ECBase::ECString*)nScript, m_idSelf.GetValue(), 1, pEvent->m_nEventType);
     CScriptEvent::OnEventProcessed(pEvent);
     delete pEvent;
     m_pCurrentEvent = pPrevious;

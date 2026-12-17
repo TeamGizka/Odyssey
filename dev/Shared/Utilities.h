@@ -35,6 +35,7 @@ public:
     static UniqueIDGenerator* GetUniqueIDGenerator();
     static ECLog* GetLog();
     static unsigned __int64 GetTimeStamp();
+    static void BeginProfile(int nCategory);
     static FileNameAliasing* GetFileNameAliasing();
     static CExoRandInternal* GetRandom();
 

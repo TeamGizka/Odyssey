@@ -1236,7 +1236,7 @@ int CCObject::RunEventScript(CScriptEvent* pEvent, int nScript)
 {
     CScriptEvent* pPrevious = m_pCurrentEvent;
     m_pCurrentEvent = pEvent;
-    int nResult = g_pVirtualMachine->RunScript(nScript, m_idSelf.GetValue(), 1, pEvent->m_nEventType);
+    int nResult = g_pVirtualMachine->RunScript((ECBase::ECString*)nScript, m_idSelf.GetValue(), 1, pEvent->m_nEventType);
     m_pCurrentEvent = pPrevious;
     return nResult;
 }
@@ -1753,7 +1753,7 @@ void CCObject::ProcessEventWithScript(CScriptEvent** ppEvent, const ECBase::ECSt
             (*ppEvent)->m_nTarget = m_idSelf.Get();
         }
         int nEventType = (*ppEvent)->m_nEventType;
-        g_pVirtualMachine->RunScript(sScript, m_idSelf.GetValue(), 1, nEventType);
+        g_pVirtualMachine->RunScript(const_cast<ECBase::ECString*>(&sScript), m_idSelf.GetValue(), 1, nEventType);
         CScriptEvent::OnEventProcessed(*ppEvent);
         ScriptEventListener* pListener = FindEventListener((*ppEvent)->m_nEventType);
         if (pListener)
@@ -1898,7 +1898,7 @@ void CCObject::HandleEvent(int nEvent, void* pSource, void* pData, int nParam1, 
     case EVENT_TYPE_HEARTBEAT:
         if (pData && ((CScriptEvent*)pData)->GetObject(0) == (unsigned int)pSource)
         {
-            g_pVirtualMachine->RunScript(((CScriptEvent*)pData)->GetInteger(0), m_idSelf.GetValue(), 1, -1);
+            g_pVirtualMachine->RunScript((ECBase::ECString*)((CScriptEvent*)pData)->GetInteger(0), m_idSelf.GetValue(), 1, -1);
         }
         break;
     case EVENT_TYPE_SET_CURRENT_EVENT:
