@@ -53,6 +53,22 @@ int AnimationParseField(void* pAnimation, char* sField)
     return ((Animation*)pAnimation)->InternalParseField(sField);
 }
 
+// PC 0x005FF9D0
+void AnimRun::StartFadingOut()
+{
+    switch (m_nState)
+    {
+    case STATE_FADING_IN:
+        m_nState = STATE_FADING_OUT;
+        break;
+    case STATE_PLAYING:
+        m_fBlendWeight = 1.0f;
+        m_fFadeTime = 0.0f;
+        m_nState = STATE_FADING_OUT;
+        break;
+    }
+}
+
 // PC 0x005FFA00
 void GenericController::GetKeyIndexAndAlpha(float fTime, MdlNodeAnim* pNode, int& nKey, float& fAlpha)
 {
@@ -465,7 +481,56 @@ void Gob::DoIDEvent(AuroraEvent nEvent, void* pData)
     }
 }
 
-// TODO 0x00603700 AnimateEvents
+// PC 0x00603700
+void AnimateEvents(Gob* pGob, Animation* pAnimation, float fPreviousTime, float fTime, int nFlags)
+{
+    if (nFlags & Animation::EVENT_ALL)
+    {
+        AnimateEvents(pGob, pAnimation, -ANIMATION_EVENT_TIME_LIMIT, ANIMATION_EVENT_TIME_LIMIT,
+                      nFlags & ~Animation::EVENT_ALL);
+    }
+    else
+    {
+        if (nFlags & Animation::EVENT_REVERSE)
+        {
+            if (fPreviousTime < fTime)
+            {
+                AnimateEvents(pGob, pAnimation, fPreviousTime, -ANIMATION_EVENT_TIME_LIMIT, nFlags);
+                AnimateEvents(pGob, pAnimation, ANIMATION_EVENT_TIME_LIMIT, fTime, nFlags);
+                return;
+            }
+        }
+        else
+        {
+            if (fPreviousTime > fTime)
+            {
+                AnimateEvents(pGob, pAnimation, fPreviousTime, ANIMATION_EVENT_TIME_LIMIT, nFlags);
+                AnimateEvents(pGob, pAnimation, -ANIMATION_EVENT_TIME_LIMIT, fTime, nFlags);
+                return;
+            }
+        }
+        if (nFlags & Animation::EVENT_REVERSE)
+        {
+            for (int nIndex = pAnimation->m_lEvents.m_nCount - 1; nIndex >= 0; --nIndex)
+            {
+                if (pAnimation->m_lEvents[nIndex].m_fTime >= fTime && pAnimation->m_lEvents[nIndex].m_fTime < fPreviousTime)
+                {
+                    pGob->DoStringEvent(pAnimation->m_lEvents[nIndex].m_sEvent, (void*)pAnimation->m_lEvents[nIndex].m_nFlags);
+                }
+            }
+        }
+        else
+        {
+            for (int nIndex = 0; nIndex < pAnimation->m_lEvents.m_nCount; ++nIndex)
+            {
+                if (pAnimation->m_lEvents[nIndex].m_fTime <= fTime && pAnimation->m_lEvents[nIndex].m_fTime > fPreviousTime)
+                {
+                    pGob->DoStringEvent(pAnimation->m_lEvents[nIndex].m_sEvent, (void*)pAnimation->m_lEvents[nIndex].m_nFlags);
+                }
+            }
+        }
+    }
+}
 
 // PC 0x00603C40
 int GenericController::GetFloatValue(float fTime, MdlNodeAnim* pNode, float& fValue)
@@ -965,4 +1030,1121 @@ bool Gob::GetAnimationInfo(char* sName, float* pfLength, const char** psModelNam
         *psModelName = ((Model*)pAnimation->m_pBinaryData)->m_sName;
     }
     return true;
+}
+
+// PC 0x00608040
+void* Gob::GetAnimation(char* sName, float* pfTime, float* pfLength)
+{
+    if (sName == 0 || this == 0)
+    {
+        *pfTime = ANIMATION_TIME_UNAVAILABLE;
+        *pfLength = ANIMATION_TIME_UNAVAILABLE;
+        return 0;
+    }
+
+    AnimRun* pRun = 0;
+    for (int nRun = 0; nRun < m_lstAnimRuns.m_nCount; ++nRun)
+    {
+        if (_stricmp(m_lstAnimRuns[nRun]->m_pAnimation->m_sName, sName) == 0)
+        {
+            pRun = m_lstAnimRuns[nRun];
+            break;
+        }
+    }
+
+    if (pRun != 0)
+    {
+        if (pfTime != 0)
+        {
+            *pfTime = pRun->m_fTime;
+        }
+        if (pfLength != 0)
+        {
+            *pfLength = pRun->m_pAnimation->m_fLength;
+        }
+    }
+    else
+    {
+        Animation* pAnimation = FindAnimation(this, sName, 0);
+        if (pfTime != 0)
+        {
+            *pfTime = ANIMATION_TIME_UNAVAILABLE;
+        }
+        if (pfLength != 0)
+        {
+            if (pAnimation != 0)
+            {
+                *pfLength = pAnimation->m_fLength;
+            }
+            else
+            {
+                *pfLength = ANIMATION_TIME_UNAVAILABLE;
+            }
+        }
+    }
+    return pRun;
+}
+
+// PC 0x00608130
+int Gob::GetAnimationState(int nIndex, char** psName, float* pfTime, float* pfLength, int* pnFlags, float* pfSpeed)
+{
+    if (nIndex < m_lstAnimRuns.m_nCount)
+    {
+        AnimRun* pRun = m_lstAnimRuns[nIndex];
+        *psName = pRun->m_pAnimation->m_sName;
+        *pfTime = pRun->m_fTime;
+        *pfLength = pRun->m_pAnimation->m_fLength;
+        *pnFlags = pRun->m_nFlags;
+        *pfSpeed = pRun->m_fSpeed;
+        return (int)pRun;
+    }
+    return 0;
+}
+
+// PC 0x00608180
+int Gob::GetCurrentAnimationState(char** psName, float* pfTime, float* pfLength, int* pnFlags, float* pfSpeed)
+{
+    AnimRun* pRun = 0;
+    for (int nIndex = m_lstAnimRuns.m_nCount - 1; nIndex >= 0; --nIndex)
+    {
+        if (m_lstAnimRuns[nIndex]->m_nFlags &
+            (AnimRun::FLAG_CURRENT_ANIMATION_PENDING | AnimRun::FLAG_CURRENT_ANIMATION_SUPPRESSED))
+        {
+            break;
+        }
+        pRun = m_lstAnimRuns[nIndex];
+        if (pRun->m_nState != AnimRun::STATE_FADING_OUT)
+        {
+            break;
+        }
+    }
+    if (pRun != 0)
+    {
+        *psName = pRun->m_pAnimation->m_sName;
+        *pfTime = pRun->m_fTime;
+        *pfLength = pRun->m_pAnimation->m_fLength;
+        *pnFlags = pRun->m_nFlags;
+        *pfSpeed = pRun->m_fSpeed;
+    }
+    return (int)pRun;
+}
+
+// PC 0x006081F0
+bool Gob::IsPlayingAnimatedGob()
+{
+    for (int nIndex = 0; nIndex < m_lstAnimRuns.m_nCount; ++nIndex)
+    {
+        AnimRun* pRun = m_lstAnimRuns[nIndex];
+        if (pRun->m_nState != AnimRun::STATE_DONE && pRun->m_nState != AnimRun::STATE_NONE &&
+            !(pRun->m_nFlags & AnimRun::FLAG_CURRENT_ANIMATION_SUPPRESSED) && pRun->m_pAnimation->m_sAnimRoot[0] != 0)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// PC 0x006082D0
+Animation::~Animation()
+{
+    if (m_nType != 0)
+    {
+        m_nType = 0;
+        if (m_lEvents.m_nCount != 0)
+        {
+            m_lEvents.SetSize(0);
+        }
+    }
+}
+
+// PC 0x00608360
+Animation::Animation(char* sName)
+    : MaxTree(sName), m_lEvents(0)
+{
+    m_pBinaryData = 0;
+    m_nType = MAXTREE_ANIMATION_ID;
+    m_sAnimRoot[0] = 0;
+    m_sAnimRoot[1] = 0;
+    m_sAnimRoot[2] = 0;
+    m_fLength = 1.0f;
+    m_fTransitionTime = 0.25f;
+    m_pfnParseField = AnimationParseField;
+}
+
+// PC 0x006083F0
+StringCallBack* Gob::RegisterStringCallBack(void (*pCallBack)(CAurObject*, char*, void*, void*), char* sEvent, void* pData, float fDelay, bool bRepeat)
+{
+    StringCallBack* pStringCallBack = new StringCallBack(pCallBack, sEvent, pData, fDelay, bRepeat);
+    m_lStringCallBacks.Add(pStringCallBack);
+    return pStringCallBack;
+}
+
+// PC 0x00608480
+IDCallBack* Gob::RegisterIDCallBack(void (*pCallBack)(CAurObject*, AuroraEvent, void*, void*), AuroraEvent nEvent, void* pData, float fDelay, bool bRepeat)
+{
+    IDCallBack* pIDCallBack = new IDCallBack(pCallBack, nEvent, pData, fDelay, bRepeat);
+    m_lIDCallBacks.Add(pIDCallBack);
+    return pIDCallBack;
+}
+
+// PC 0x00608500
+void GenericController::GetQuaternionsForKeyframe(int nKey, MdlNodeAnim* pNode, List<Quaternion>& lstQuaternions)
+{
+    unsigned char nFormat = m_nValueFormat;
+    int nType = nFormat & VALUE_TYPE_MASK;
+    int nValues = (nFormat & INTERPOLATION_MASK) == INTERPOLATION_BEZIER ? 3 : 1;
+    int nCount = ((nFormat & INTERPOLATION_MASK) == INTERPOLATION_BEZIER ? 3 : 1) + 1;
+    lstQuaternions.SetSize(nCount);
+    int nIndex = nKey - 1 < 0 ? 0 : nKey - 1;
+    int nQuaternion;
+    switch (nType)
+    {
+    case VALUE_TYPE_QUATERNION:
+        nIndex = m_nColumnIndex + 4 * nIndex * nValues;
+        for (nQuaternion = 0; nQuaternion < nCount; ++nQuaternion)
+        {
+            lstQuaternions[nQuaternion].m_fX = pNode->m_lControllerData.m_pList[nIndex++];
+            lstQuaternions[nQuaternion].m_fY = pNode->m_lControllerData.m_pList[nIndex++];
+            lstQuaternions[nQuaternion].m_fZ = pNode->m_lControllerData.m_pList[nIndex++];
+            lstQuaternions[nQuaternion].m_fW = pNode->m_lControllerData.m_pList[nIndex++];
+        }
+        break;
+    case VALUE_TYPE_COMPRESSED_QUATERNION:
+        nIndex = m_nColumnIndex + nIndex * nValues;
+        for (nQuaternion = 0; nQuaternion < nCount; ++nQuaternion)
+        {
+            lstQuaternions[nQuaternion] = UncompressQuaternion32Bit(pNode->m_lControllerData.m_pList[nIndex + nQuaternion]);
+        }
+        break;
+    case VALUE_TYPE_COMPRESSED_QUATERNION_64:
+        nIndex = m_nColumnIndex + 2 * nIndex * nValues;
+        for (nQuaternion = 0; nQuaternion < nCount; ++nQuaternion)
+        {
+            lstQuaternions[nQuaternion] = UncompressQuaternion64Bit(pNode->m_lControllerData.m_pList[nIndex + 2 * nQuaternion],
+                                                                    pNode->m_lControllerData.m_pList[nIndex + 2 * nQuaternion + 1]);
+        }
+        break;
+    }
+}
+
+// PC 0x00608810
+int GenericController::GetQuaternionValue(float fTime, MdlNodeAnim* pNode, Quaternion& qValue)
+{
+    unsigned char nFormat = m_nValueFormat;
+    int nInterpolation = nFormat & INTERPOLATION_MASK;
+    int nType = nFormat & VALUE_TYPE_MASK;
+    bool bBezier = nInterpolation == INTERPOLATION_BEZIER;
+    if ((nType != VALUE_TYPE_QUATERNION && nType != VALUE_TYPE_COMPRESSED_QUATERNION &&
+         nType != VALUE_TYPE_COMPRESSED_QUATERNION_64) ||
+        ((m_nValueFormat & INTERPOLATION_MASK) != 0 && (m_nValueFormat & INTERPOLATION_MASK) != INTERPOLATION_BEZIER))
+    {
+        return 0;
+    }
+
+    int nKey;
+    float fAlpha;
+    GetKeyIndexAndAlpha(fTime, pNode, nKey, fAlpha);
+    if (nKey != 0)
+    {
+        if (nKey == m_nRows)
+        {
+            GetQuaternionFromIndexLocation(m_nRows, pNode, qValue);
+        }
+        else if (bBezier)
+        {
+            List<Quaternion> lstQuaternions;
+            GetQuaternionsForKeyframe(nKey, pNode, lstQuaternions);
+            qValue = InterpolateBezier(lstQuaternions[0], lstQuaternions[3], lstQuaternions[1], lstQuaternions[2], fAlpha);
+        }
+        else
+        {
+            Quaternion qFirst;
+            Quaternion qSecond;
+            GetQuaternionFromIndexLocation(nKey - 1, pNode, qFirst);
+            GetQuaternionFromIndexLocation(nKey, pNode, qSecond);
+            qValue = Interpolate(qFirst, qSecond, fAlpha);
+        }
+    }
+    else
+    {
+        GetQuaternionFromIndexLocation(0, pNode, qValue);
+    }
+    return 1;
+}
+
+// TODO 0x00608A00 GenericController::GetWeightedQuaternionValue
+// PC 0x006090A0
+void GenericController::Control(Part* pPart, MdlNodeAnim* pNode, float fTime, float fPreviousTime, float fBlend)
+{
+    switch (m_nValueFormat & VALUE_TYPE_MASK)
+    {
+    case VALUE_TYPE_FLOAT:
+    {
+        float* pValue = (float*)((char*)pPart + m_nOffset);
+
+        static float value;
+        static float value0;
+        static float value_old;
+        value_old = *pValue;
+        GetFloatValue(fPreviousTime, pNode, value);
+        if (m_nNumKeys != NODE_OFFSET_NONE)
+        {
+            value += *(float*)((char*)pPart->m_pNode + m_nNumKeys);
+        }
+        if (fTime < ANIMATION_TRANSITION_TIME_LIMIT)
+        {
+            *pValue = (1.0f - fBlend) * value_old + value * fBlend;
+        }
+        else
+        {
+            if (fTime < 0.0f)
+            {
+                fTime = 0.0f;
+            }
+            else if (fTime > 256.0f)
+            {
+                fTime = 256.0f;
+            }
+            GetFloatValue(fTime, pNode, value0);
+            *pValue = (1.0f - fBlend) * value0 + value * fBlend;
+        }
+        break;
+    }
+    case VALUE_TYPE_VECTOR:
+    {
+        static Vector value0;
+        static Vector value;
+        Vector* pValue = (Vector*)((char*)pPart + m_nOffset);
+        GetVectorValue(fPreviousTime, pNode, value);
+        if (fTime < ANIMATION_TRANSITION_TIME_LIMIT)
+        {
+            if (m_nNumKeys != NODE_OFFSET_NONE)
+            {
+                value += *(Vector*)((char*)pPart->m_pNode + m_nNumKeys);
+            }
+            *pValue = Interpolate(*pValue, value, fBlend);
+        }
+        else
+        {
+            if (fTime < 0.0f)
+            {
+                fTime = 0.0f;
+            }
+            else if (fTime > 256.0f)
+            {
+                fTime = 256.0f;
+            }
+            GetVectorValue(fTime, pNode, value0);
+            if (m_nNumKeys != NODE_OFFSET_NONE)
+            {
+                Vector* pBaseValue = (Vector*)((char*)pPart->m_pNode + m_nNumKeys);
+                value += *pBaseValue;
+                value0 += *pBaseValue;
+            }
+            *pValue = Interpolate(value0, value, fBlend);
+        }
+        break;
+    }
+    case VALUE_TYPE_QUATERNION:
+    case VALUE_TYPE_COMPRESSED_QUATERNION:
+    case VALUE_TYPE_COMPRESSED_QUATERNION_64:
+    {
+        static Quaternion value0;
+        static Quaternion value;
+        Quaternion* pValue = (Quaternion*)((char*)pPart + m_nOffset);
+        GetQuaternionValue(fPreviousTime, pNode, value);
+        if (fTime < ANIMATION_TRANSITION_TIME_LIMIT)
+        {
+            *pValue = Interpolate(*pValue, value, fBlend);
+        }
+        else
+        {
+            if (fTime < 0.0f)
+            {
+                fTime = 0.0f;
+            }
+            else if (fTime > 256.0f)
+            {
+                fTime = 256.0f;
+            }
+            GetQuaternionValue(fTime, pNode, value0);
+            *pValue = Interpolate(value0, value, fBlend);
+        }
+        break;
+    }
+    }
+}
+// TODO 0x006094F0 GenericController::ControlWeighted
+
+// PC 0x0060A050
+void MdlNodeAnim::ControlWeighted(Part* pPart, unsigned char* pnWeights, unsigned char* pnParts, float fBlend, int nCount, int nFrame, int nBlendFrame, float fTime)
+{
+    for (int nController = 0; nController < m_lControllers.m_nCount; ++nController)
+    {
+        m_lControllers[nController].ControlWeighted(pPart, this, pnWeights, pnParts, fBlend, nCount, nFrame, nBlendFrame, fTime);
+    }
+}
+
+// TODO 0x0060A0B0 ProceduralAnimateHierarchy
+// TODO 0x0060A3E0 FindAnimationRoot
+// TODO 0x0060A690 WeightedAnimateHierarchyR
+
+// PC 0x0060AB40
+void PartCloth::AnimateFromBucket(float fTimeStep)
+{
+    if (currentscene != 0)
+    {
+        if (m_pAurObject->GetBaseAnimationSpeed() >= 0.05f)
+        {
+            AccumulateForces();
+            MoveVerts();
+        }
+        SatisfyConstraints();
+        DoCollisions();
+        CalculateNormals();
+        CalculateBounds();
+    }
+}
+
+// PC 0x0060ABA0
+void PartDanglyBone::GetPossibleColliders(List<PartCollision*>& lstColliders, const Vector& vPosition)
+{
+    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
+    lstColliders.m_nCount = 0;
+    lstColliders.allocate(100);
+    lstColliders.m_nCount = 0;
+    if (pNode->m_bLocalCollisions)
+    {
+        lstColliders.AddList(m_lColliders);
+    }
+}
+
+// PC 0x0060AC20
+void PartDanglyBone::FilterColliders(List<PartCollision*>& lstFiltered, const List<PartCollision*>& lstColliders, const Vector& vPosition, float fRadius)
+{
+    float fBoneRadius = ((MdlNodeDanglyBone*)m_pNode)->m_fRadius;
+    lstFiltered.EnsureCapacity(lstColliders.m_nCount);
+    lstFiltered.m_nCount = 0;
+    for (int nIndex = 0; nIndex < lstColliders.m_nCount; ++nIndex)
+    {
+        PartCollision* pCollider = lstColliders[nIndex];
+        if (pCollider->CollideSphere(vPosition, fBoneRadius, pCollider->GetClothRadius() - fRadius))
+        {
+            lstFiltered.Add(pCollider);
+        }
+    }
+}
+
+// PC 0x0060ACE0
+bool PartDanglyBone::CollisionOccurs(const Vector& vDirection, const Vector& vOrigin, float fRadius)
+{
+    float fLength = ((MdlNodeDanglyBone*)m_pNode)->m_fLength;
+    List<PartCollision*> lstPossible;
+    Vector vEnd = vDirection * fLength + vOrigin;
+    List<PartCollision*> lstFiltered;
+    GetPossibleColliders(lstPossible, vEnd);
+    FilterColliders(lstFiltered, lstPossible, vEnd, fRadius);
+    return lstFiltered.m_nCount > 0;
+}
+// TODO 0x0060ADE0 PartDanglyBone::CollisionConstraint
+
+// PC 0x0060B490
+void Gob::GetAddInAnimations(List<Model*>& lstModels) const
+{
+    lstModels.SetSize(m_lstAddInAnimations.m_nCount);
+    for (int nIndex = 0; nIndex < lstModels.m_nCount; ++nIndex)
+    {
+        lstModels[nIndex] = m_lstAddInAnimations[nIndex].m_pModel;
+    }
+}
+
+// TODO 0x0060B600 LookAtAnimation::BuildAnimation
+
+// PC 0x0060B8A0
+AnimRun::AnimRun(Animation* pAnimation)
+{
+    m_pAnimation = pAnimation;
+    m_fSpeed = 1.0f;
+    m_nFlags = 0;
+    m_fTime = 0.0f;
+    m_fPreviousTime = 0.0f;
+    m_fBlendWeight = 1.0f;
+    m_fTransitionTime = 0.0f;
+    m_nState = STATE_NONE;
+    m_fScale = 1.0f;
+    m_fFadeTime = 0.0f;
+}
+
+// PC 0x0060B8E0
+AnimRun::~AnimRun()
+{
+    m_nState = STATE_DELETED;
+}
+
+// PC 0x0060B8F0
+OOAnimRun::OOAnimRun(Animation* pAnimation, float* pKeyTimes, float* pValues, int nCount, float fBlendTime)
+    : AnimRun(pAnimation)
+{
+    m_pDeltaValues = new float[nCount];
+    m_pStartValues = new float[nCount];
+
+    int i;
+    for (i = 0; i < nCount; i++)
+    {
+        m_pDeltaValues[i] = pValues[i] * pAnimation->m_fLength;
+        m_pStartValues[i] = pKeyTimes[i];
+    }
+
+    m_nNumValues = nCount;
+    m_fBlendTime = fBlendTime;
+}
+
+// PC 0x0060BAB0
+OOAnimRun::~OOAnimRun()
+{
+    delete[] m_pDeltaValues;
+    delete[] m_pStartValues;
+    m_pDeltaValues = 0;
+    m_pStartValues = 0;
+    m_nState = STATE_DELETED;
+}
+
+// PC 0x0060BB30
+WeightedOOAnimRun::WeightedOOAnimRun(Animation* pAnimation, float* pfWeights, unsigned char* pnParts, float* pfTimes, int nCount, float fBlendTime, int nStride, int nEmotionalState, int nPreviousEmotionalState)
+    : OOAnimRun(pAnimation, pfWeights, (float*)pnParts, nCount, fBlendTime)
+{
+    int nIndex;
+    int nBytes = nCount * (nStride + 3);
+    m_pnParts = new unsigned char[nBytes];
+    for (nIndex = 0; nIndex < nBytes; ++nIndex)
+    {
+        m_pnParts[nIndex] = pnParts[nIndex];
+    }
+    m_pfTimes = new float[7 * nCount];
+    for (nIndex = 0; nIndex < 7 * nCount; ++nIndex)
+    {
+        m_pfTimes[nIndex] = pfTimes[nIndex];
+    }
+    m_nPreviousEmotionalState = nPreviousEmotionalState;
+    m_nStride = nStride;
+    m_nEmotionalState = nEmotionalState;
+}
+
+// PC 0x0060BC20
+WeightedOOAnimRun::~WeightedOOAnimRun()
+{
+    delete[] m_pnParts;
+    delete[] m_pfTimes;
+}
+
+// PC 0x0060BC80
+void GenericController::ReportKey(Part* pPart, MdlNodeAnim* pNode, int nKey, float fDelta)
+{
+    SWMGReportKeyData report;
+    report.m_fTime = fDelta;
+    report.m_pPosition = 0;
+    report.m_pOrientation = 0;
+    report.m_bPositionKey = true;
+    Gob* pObject = pPart->m_pAurObject;
+    float fTime = pNode->m_lControllerData.m_pList[nKey + m_nKeyIndex];
+
+    int nValueType = m_nValueFormat & VALUE_TYPE_MASK;
+    if (nValueType == VALUE_TYPE_FLOAT)
+    {
+        return;
+    }
+
+    if (nValueType == VALUE_TYPE_VECTOR)
+    {
+        Vector vPosition;
+        GetVectorValue(fTime, pNode, vPosition);
+        report.m_pPosition = &vPosition;
+        report.m_bPositionKey = true;
+
+        Quaternion qOrientation;
+        int bFound = 0;
+        for (int nController = 0; nController < pNode->m_lControllers.m_nCount; ++nController)
+        {
+            if (&pNode->m_lControllers[nController] != this &&
+                pNode->m_lControllers[nController].m_nOffset == OFFSET_ORIENTATION)
+            {
+                bFound = pNode->m_lControllers[nController].GetQuaternionValue(fTime, pNode, qOrientation);
+                if (bFound)
+                {
+                    break;
+                }
+            }
+        }
+        if (!bFound)
+        {
+            qOrientation = pPart->m_qOrientation;
+        }
+        report.m_pOrientation = &qOrientation;
+        pObject->DoIDEvent(AURORA_EVENT_REPORT_KEY, &report);
+    }
+    else if (nValueType == VALUE_TYPE_QUATERNION || nValueType == VALUE_TYPE_COMPRESSED_QUATERNION ||
+             nValueType == VALUE_TYPE_COMPRESSED_QUATERNION_64)
+    {
+        Quaternion qOrientation;
+        GetQuaternionValue(fTime, pNode, qOrientation);
+        report.m_pOrientation = &qOrientation;
+        report.m_bPositionKey = false;
+
+        Vector vPosition;
+        for (int nController = 0; nController < pNode->m_lControllers.m_nCount; ++nController)
+        {
+            GenericController* pController = &pNode->m_lControllers[nController];
+            if (pController != this && pController->m_nOffset == OFFSET_POSITION)
+            {
+                if (pController->GetVectorValue(fTime, pNode, vPosition))
+                {
+                    report.m_pPosition = &vPosition;
+                    break;
+                }
+            }
+        }
+        pObject->DoIDEvent(AURORA_EVENT_REPORT_KEY, &report);
+    }
+}
+
+// PC 0x0060BE50
+void WeightedAnimateHierarchy(Part* pPart, MdlNodeAnim* pNode, unsigned char* pnWeights, unsigned char* pnParts, float fBlend, int nCount, int nFrame, int nBlendFrame, float fTime)
+{
+    Part* pRootPart;
+    MdlNodeAnim* pRootNode;
+    if (FindAnimationRoot(pPart, pNode, &pRootPart, &pRootNode))
+    {
+        WeightedAnimateHierarchyR(pRootPart, pRootNode, pnWeights, pnParts, fBlend, nCount, nFrame, nBlendFrame, fTime);
+    }
+}
+
+// TODO 0x0060BEB0 PartDanglyBone::RotateInPlaneOfCollision
+
+// PC 0x0060C230
+int Gob::LoadAddInAnimations(char* sName, int nPriority)
+{
+    Model* pModel;
+    int nIndex = GetAddInAnimationIndex(sName);
+    if (nIndex == -1)
+    {
+        pModel = FindModel(sName);
+        if (pModel == 0)
+        {
+            char sMessage[256];
+            safesprintf(sMessage, 256, "Could not find requested add in animation model %s.mdl", sName);
+            return 0;
+        }
+        pModel->AddRef(this);
+    }
+    else
+    {
+        pModel = m_lstAddInAnimations[nIndex].m_pModel;
+        m_lstAddInAnimations.DelIndex(nIndex);
+    }
+
+    AddInAnimData cData;
+    cData.m_pModel = pModel;
+    cData.m_nFlags = nPriority;
+    int nInsert;
+    for (nInsert = 0; nInsert < m_lstAddInAnimations.m_nCount; ++nInsert)
+    {
+        if (m_lstAddInAnimations[nInsert].m_nFlags < nPriority)
+        {
+            break;
+        }
+    }
+    m_lstAddInAnimations.Insert(cData, nInsert);
+    return 1;
+}
+
+// PC 0x0060C3B0
+LookAtAnimation::LookAtAnimation(CAurObject* pTarget, Part* pPart, Gob* pGob,
+                                 Part* pHeadPart, float fHorizontalLimit,
+                                 float fVerticalLimit, float fDuration,
+                                 float fMaxDelta)
+    : m_pTarget()
+{
+    m_pTarget = pTarget;
+    m_pPart = pPart;
+    m_pGob = pGob;
+    m_pHeadPart = pHeadPart;
+    m_fYawLimit = (fHorizontalLimit < 0.0f ? -fHorizontalLimit : fHorizontalLimit) < LOOKAT_MAX_ANGLE_DEGREES
+        ? (fHorizontalLimit < 0.0f ? -fHorizontalLimit : fHorizontalLimit) : LOOKAT_MAX_ANGLE_DEGREES;
+    m_fPitchLimit = (fVerticalLimit < 0.0f ? -fVerticalLimit : fVerticalLimit) < LOOKAT_MAX_ANGLE_DEGREES
+        ? (fVerticalLimit < 0.0f ? -fVerticalLimit : fVerticalLimit) : LOOKAT_MAX_ANGLE_DEGREES;
+    m_fDuration = fDuration < 0.0f ? -fDuration : fDuration;
+    m_fMaxDistance = fMaxDelta < 0.0f ? -fMaxDelta : fMaxDelta;
+    m_pEndOrientation = 0;
+    m_pStartOrientation = 0;
+    m_bRestoringOrientation = 0;
+    BuildAnimation();
+}
+
+// PC 0x0060C500
+void Gob::PlayOutOfOrderAnimation(char* sName, float* pfWeights, float* pfTimes, int nCount, float fLength)
+{
+    Animation* pAnimation = FindAnimation(this, sName, 0);
+    if (pAnimation == 0)
+    {
+        return;
+    }
+
+    AnimRun* pRun = new OOAnimRun(pAnimation, pfWeights, pfTimes, nCount, fLength);
+    pRun->m_fTime = 0.0f;
+    pRun->m_fBlendWeight = 0.0f;
+    pRun->m_fTransitionTime = pAnimation->m_fTransitionTime;
+    pRun->m_nFlags = AnimRun::FLAG_OUT_OF_ORDER | AnimRun::FLAG_CURRENT_ANIMATION_PENDING | AnimRun::FLAG_SUPPRESS_KEY_REPORTS;
+    pRun->m_nState = AnimRun::STATE_FADING_IN;
+    m_lstAnimRuns.Insert(pRun, 0);
+}
+
+// PC 0x0060C5D0
+void Gob::PlayWeightedOutOfOrderAnimation(char* sName, float* pfWeights, unsigned char* pnParts, float* pfTimes, int nCount, float fLength, int nStride)
+{
+    Animation* pAnimation = FindAnimation(this, sName, 0);
+    if (pAnimation == 0)
+    {
+        return;
+    }
+
+    AnimRun* pRun = new WeightedOOAnimRun(pAnimation, pfWeights, pnParts, pfTimes, nCount, fLength, nStride,
+                                          GetEmotionalState(), m_nPreviousEmotionalState);
+    pRun->m_fTime = 0.0f;
+    pRun->m_fBlendWeight = 0.0f;
+    pRun->m_fTransitionTime = pAnimation->m_fTransitionTime;
+    pRun->m_nFlags = AnimRun::FLAG_OUT_OF_ORDER | AnimRun::FLAG_CURRENT_ANIMATION_PENDING | AnimRun::FLAG_SUPPRESS_KEY_REPORTS;
+    pRun->m_nState = AnimRun::STATE_FADING_IN;
+    m_lstAnimRuns.Insert(pRun, 0);
+}
+
+// PC 0x0060C6C0
+void DeleteAnimRun(AnimRun* pRun)
+{
+    if (pRun->m_nFlags & AnimRun::FLAG_OUT_OF_ORDER)
+    {
+        OOAnimRun* pOutOfOrderRun = (OOAnimRun*)pRun;
+        if (pOutOfOrderRun->IsWeightedOOAnimRun())
+        {
+            delete (WeightedOOAnimRun*)pOutOfOrderRun;
+        }
+        else
+        {
+            delete pOutOfOrderRun;
+        }
+    }
+    else
+    {
+        delete pRun;
+    }
+}
+
+// PC 0x0060C720
+void Gob::DoStringEvent(char* sEvent, void* pData)
+{
+    SafePointer<CAurObject> pThis(this);
+    int nIndex;
+    for (nIndex = m_lStringCallBacks.m_nCount - 1; nIndex >= 0; --nIndex)
+    {
+        m_lStringCallBacks[nIndex]->m_bPending = true;
+    }
+    for (nIndex = m_lStringCallBacks.m_nCount - 1; nIndex >= 0; --nIndex)
+    {
+        StringCallBack* pCallBack = m_lStringCallBacks[nIndex];
+        if (pCallBack->m_bPending)
+        {
+            pCallBack->m_bPending = false;
+            if (pCallBack->m_sEvent[0] == 0 || pCallBack->m_sEvent[0] == '*' || _stricmp(pCallBack->m_sEvent, sEvent) == 0)
+            {
+                pCallBack->m_pCallBack(this, sEvent, pCallBack->m_pData, pData);
+                if (pThis == 0)
+                {
+                    return;
+                }
+                if (nIndex > m_lStringCallBacks.m_nCount)
+                {
+                    nIndex = m_lStringCallBacks.m_nCount;
+                }
+            }
+        }
+    }
+}
+
+// PC 0x0060C870
+void GenericController::ReportKeys(Part* pPart, MdlNodeAnim* pNode, float fStartTime, float fEndTime)
+{
+    if (pPart->m_pAurObject == 0)
+    {
+        return;
+    }
+
+    int nKeyIndex = m_nKeyIndex;
+    if (fStartTime < 0.0f)
+    {
+        fStartTime = 0.0f;
+    }
+    if (fEndTime > AnimRun::m_AnimLength)
+    {
+        fEndTime = AnimRun::m_AnimLength;
+    }
+
+    SWMGReportKeyData report;
+    report.m_pPosition = 0;
+    report.m_pOrientation = 0;
+    report.m_bPositionKey = true;
+    float fDelta = 0.0f;
+    float fReportedTime = 0.0f;
+    int nStartKey = 0;
+    int nEndKey = 0;
+    for (; nStartKey < m_nRows; ++nStartKey)
+    {
+        if (!(fStartTime > pNode->m_lControllerData.m_pList[nStartKey + nKeyIndex]))
+        {
+            break;
+        }
+    }
+    for (; nEndKey < m_nRows; ++nEndKey)
+    {
+        if (!(fEndTime > pNode->m_lControllerData.m_pList[nEndKey + nKeyIndex]))
+        {
+            break;
+        }
+    }
+
+    if (!(AnimRun::m_AnimFlags & AnimRun::FLAG_SUPPRESS_KEY_REPORTS))
+    {
+        if (fStartTime < fEndTime)
+        {
+            for (int nKey = nStartKey; nKey < nEndKey; ++nKey)
+            {
+                if (nKey == nStartKey)
+                {
+                    fDelta = pNode->m_lControllerData.m_pList[nKey + nKeyIndex] - fStartTime;
+                }
+                else
+                {
+                    fDelta = pNode->m_lControllerData.m_pList[nKey + nKeyIndex] -
+                             pNode->m_lControllerData.m_pList[nKey + nKeyIndex - 1];
+                }
+                ReportKey(pPart, pNode, nKey, fDelta);
+                fReportedTime += fDelta;
+            }
+        }
+        else
+        {
+            float fWrapTime;
+            if (nStartKey == m_nRows)
+            {
+                fWrapTime = AnimRun::m_AnimLength - fStartTime;
+            }
+            else
+            {
+                fWrapTime = AnimRun::m_AnimLength - pNode->m_lControllerData.m_pList[m_nRows + nKeyIndex - 1];
+            }
+
+            for (int nKey = nStartKey; nKey < m_nRows; ++nKey)
+            {
+                if (nKey == nStartKey && nKey < m_nRows)
+                {
+                    fDelta = pNode->m_lControllerData.m_pList[nKey] - fStartTime;
+                }
+                else
+                {
+                    fDelta = pNode->m_lControllerData.m_pList[nKey + nKeyIndex] -
+                             pNode->m_lControllerData.m_pList[nKey + nKeyIndex - 1];
+                }
+                ReportKey(pPart, pNode, nKey, fDelta);
+                fReportedTime += fDelta;
+            }
+            for (int nKey = 0; nKey < nEndKey; ++nKey)
+            {
+                if (nKey == 0)
+                {
+                    fDelta = fWrapTime + pNode->m_lControllerData.m_pList[nKeyIndex];
+                }
+                else
+                {
+                    fDelta = pNode->m_lControllerData.m_pList[nKey + nKeyIndex] -
+                             pNode->m_lControllerData.m_pList[nKey + nKeyIndex - 1];
+                }
+                ReportKey(pPart, pNode, nKey, fDelta);
+                fReportedTime += fDelta;
+            }
+        }
+        report.m_pOrientation = 0;
+        report.m_pPosition = 0;
+        report.m_fTime = DeltaT - fReportedTime;
+        report.m_bPositionKey = (m_nValueFormat & VALUE_TYPE_MASK) == VALUE_TYPE_VECTOR;
+        pPart->m_pAurObject->DoIDEvent(AURORA_EVENT_REPORT_KEY, &report);
+    }
+}
+
+// PC 0x0060CBE0
+void MdlNodeAnim::ControlBase(Part* pPart, float fTime, float fPreviousTime, float fBlend)
+{
+    for (int nController = 0; nController < m_lControllers.m_nCount; ++nController)
+    {
+        m_lControllers[nController].Control(pPart, this, fTime, fPreviousTime, fBlend);
+        if (AnimRun::m_pTraceRun != 0)
+        {
+            if (fTime < ANIMATION_TRANSITION_TIME_LIMIT)
+            {
+                m_lControllers[nController].ReportKeys(pPart, this, ANIMATION_TRANSITION_TIME_ORIGIN - fTime, fPreviousTime);
+            }
+            else
+            {
+                m_lControllers[nController].ReportKeys(pPart, this, fTime, fPreviousTime);
+            }
+        }
+    }
+}
+
+// PC 0x0060CC70
+void MdlNodeAnim::ControlMdlNodeGob(Part* pPart, bool bReportKeys, float fTime, float fPreviousTime, float fBlend)
+{
+    Quaternion qPartOrientation = pPart->m_qOrientation;
+    Vector vPartPosition = pPart->m_vPosition;
+    Vector vGobPosition = pPart->m_pAurObject->m_vPosition;
+    ControlBase(pPart, fTime, fPreviousTime, fBlend);
+    if (pPart->AsPartGob()->m_bMoveGob)
+    {
+        pPart->m_pAurObject->SetPosition(Vector(0.0f, 0.0f, 0.0f));
+        pPart->m_pAurObject->SetOrientation(pPart->m_qOrientation * -qPartOrientation * pPart->m_pAurObject->m_qOrientation);
+        Vector vDelta = pPart->m_vPosition - vPartPosition;
+        pPart->m_pAurObject->SetPosition(vGobPosition + pPart->m_pAurObject->m_qOrientation * vDelta);
+    }
+}
+// TODO 0x0060CFE0 PartDanglyBone::SatisfyConstraints
+
+// PC 0x0060D1D0
+void Gob::DeleteAnimRun(AnimRun* pRun, bool bDeleteLookAt)
+{
+    SafePointer<CAurObject> pThis(this);
+    if (pRun->m_pAnimation != 0)
+    {
+        char sEvent[64];
+        safesprintf(sEvent, 64, "done%s", pRun->m_pAnimation->m_sName);
+        DoStringEvent(sEvent, 0);
+    }
+    if (pThis != 0 && bDeleteLookAt)
+    {
+        if (m_pLookAtAnimation != 0 && m_pLookAtAnimation->m_pOutOfOrderRun == pRun)
+        {
+            m_pLookAtAnimation->m_pOutOfOrderRun = 0;
+            delete m_pLookAtAnimation;
+            m_pLookAtAnimation = 0;
+        }
+    }
+    ::DeleteAnimRun(pRun);
+}
+
+// TODO 0x0060D2F0 Gob::PlayAnimation
+
+// PC 0x0060DA10
+LookAtAnimation::~LookAtAnimation()
+{
+    if (m_pOutOfOrderRun != 0)
+    {
+        int nIndex = m_pGob->m_lstAnimRuns.m_nCount;
+        while (nIndex != 0)
+        {
+            if (m_pGob->m_lstAnimRuns[--nIndex] == m_pOutOfOrderRun)
+            {
+                m_pGob->m_lstAnimRuns.DelIndex(nIndex);
+            }
+        }
+        DeleteAnimRun(m_pOutOfOrderRun);
+    }
+}
+
+// PC 0x0060DB00
+void Gob::BeginLookAtAnimate(CAurObject* pTarget, char* sTargetPart, char* sHeadPart, float fHorizontalLimit,
+                             float fVerticalLimit, float fDuration, float fMaxDelta)
+{
+    Part* pTargetPart = FindPart(((Gob*)pTarget)->m_pRootPart, sTargetPart);
+    Part* pHeadPart = FindPart(m_pRootPart, sHeadPart);
+    if (pTargetPart == 0 || pHeadPart == 0)
+    {
+        EndLookAtAnimate();
+        return;
+    }
+
+    if (m_pLookAtAnimation != 0)
+    {
+        AnimRun* pRun = m_pLookAtAnimation->m_pOutOfOrderRun;
+        if (pRun != 0)
+        {
+            m_lstAnimRuns.RemoveAny(pRun);
+            SafePointer<CAurObject> pThis(this);
+            m_pLookAtAnimation->m_pOutOfOrderRun = 0;
+            DeleteAnimRun(pRun, false);
+            if (pThis == 0)
+            {
+                return;
+            }
+        }
+        delete m_pLookAtAnimation;
+        m_pLookAtAnimation = 0;
+    }
+
+    m_pLookAtAnimation = new LookAtAnimation(pTarget, pTargetPart, this, pHeadPart, fHorizontalLimit, fVerticalLimit,
+                                             fDuration, fMaxDelta);
+    Animation* pAnimation = (Animation*)m_pLookAtAnimation->m_pTree;
+    AnimRun* pRun = new AnimRun(pAnimation);
+    pRun->m_fTime = 0.0f;
+    pRun->m_fBlendWeight = 0.0f;
+    pRun->m_fTransitionTime = pAnimation->m_fTransitionTime;
+    pRun->m_nFlags = AnimRun::FLAG_CURRENT_ANIMATION_PENDING;
+    pRun->m_nState = AnimRun::STATE_PLAYING;
+    m_lstAnimRuns.Insert(pRun, 0);
+    m_pLookAtAnimation->m_pOutOfOrderRun = pRun;
+}
+
+// PC 0x0060DCE0
+void MdlNodeAnim::Control(Part* pPart, bool bReportKeys, float fTime, float fPreviousTime, float fBlend)
+{
+    int nType = m_nAnimatedNodeType;
+    if (nType == (MDL_NODE_HEADER | MDL_NODE_GOB))
+    {
+        ControlMdlNodeGob(pPart, bReportKeys, fTime, fPreviousTime, fBlend);
+    }
+    else if (nType == (MDL_NODE_HEADER | MDL_NODE_EMITTER))
+    {
+        PartEmitter* pEmitter = pPart->AsPartEmitter();
+        ControlBase(pPart, fTime, fPreviousTime, fBlend);
+        pEmitter->CalculateRadius();
+    }
+    else
+    {
+        ControlBase(pPart, fTime, fPreviousTime, fBlend);
+    }
+}
+
+// PC 0x0060DD70
+void AnimateHierarchyR(Part* pPart, MdlNodeAnim* pNode, bool bReportKeys, float fTime, float fPreviousTime, float fBlend)
+{
+    if ((pPart->m_pAurObject->GetLODDistance() <= pPart->m_pNode->m_fReserved38 ||
+         !pPart->m_pAurObject->GetObjectFlags(Gob::GOB_FLAG_ANIMATION_LOD)) &&
+        pPart->m_nInstanceState == 0)
+    {
+        pNode->Control(pPart, bReportKeys, fTime, fPreviousTime, fBlend);
+    }
+
+    Part** ppParts = pPart->m_lstChildren.m_pList;
+    int nParts = pPart->m_lstChildren.m_nCount;
+    MdlNode** ppNodes = pNode->m_lChildren.m_pList;
+    int nNodes = pNode->m_lChildren.m_nCount;
+    int nNodeIndex = nNodes;
+    for (int nPart = 0; nPart < nParts; ++nPart)
+    {
+        Part* pChild = ppParts[nPart];
+        int nNodeID = pChild->m_pNode->m_nNodeID;
+        int nFound = -1;
+        int nIndex;
+        for (nIndex = nNodeIndex + 1; nIndex < nNodes; ++nIndex)
+        {
+            if (ppNodes[nIndex]->m_nNodeID == nNodeID)
+            {
+                nFound = nIndex;
+                break;
+            }
+        }
+        if (nFound == -1)
+        {
+            for (nIndex = 0; nIndex < nNodeIndex; ++nIndex)
+            {
+                if (ppNodes[nIndex]->m_nNodeID == nNodeID)
+                {
+                    nFound = nIndex;
+                    break;
+                }
+            }
+        }
+        if (nFound != -1)
+        {
+            nNodeIndex = nFound;
+            AnimateHierarchyR(pChild, (MdlNodeAnim*)ppNodes[nNodeIndex], bReportKeys, fTime, fPreviousTime, fBlend);
+        }
+    }
+}
+
+// TODO 0x0060E1D0 PartDanglyBone::AnimateDanglyBonePhysical
+
+// PC 0x0060E760
+void Gob::RemoveAddInAnimationModel(int nIndex)
+{
+    Model* pModel = m_lstAddInAnimations[nIndex].m_pModel;
+    m_lstAddInAnimations.DelIndex(nIndex);
+    if (pModel != 0)
+    {
+        SafePointer<CAurObject> pThis(this);
+        for (int nRun = m_lstAnimRuns.m_nCount - 1; nRun >= 0; --nRun)
+        {
+            AnimRun* pRun = m_lstAnimRuns[nRun];
+            if ((Model*)pRun->m_pAnimation->m_pBinaryData == pModel)
+            {
+                m_lstAnimRuns.DelIndex(nRun);
+                DeleteAnimRun(pRun, false);
+                if (pThis == 0)
+                {
+                    return;
+                }
+            }
+        }
+        pModel->DelRef(this);
+    }
+}
+
+// PC 0x0060E8F0
+void AnimateHierarchy(Part* pPart, MdlNodeAnim* pNode, bool bReportKeys, float fTime, float fPreviousTime, float fBlend)
+{
+    Part* pRootPart;
+    MdlNodeAnim* pRootNode;
+    if (FindAnimationRoot(pPart, pNode, &pRootPart, &pRootNode))
+    {
+        float fClampedTime;
+        if (fPreviousTime < 0.0f)
+        {
+            fClampedTime = 0.0f;
+        }
+        else if (fPreviousTime > 256.0f)
+        {
+            fClampedTime = 256.0f;
+        }
+        else
+        {
+            fClampedTime = fPreviousTime;
+        }
+        AnimateHierarchyR(pRootPart, pRootNode, bReportKeys, fTime, fClampedTime, fBlend);
+    }
+}
+
+// TODO 0x0060E980 PartDanglyBone::AnimateDanglyBone
+
+// PC 0x0060F720
+void Gob::RemoveAddInAnimations(char* sName)
+{
+    if (sName == 0)
+    {
+        for (int nIndex = m_lstAddInAnimations.m_nCount - 1; nIndex >= 0; --nIndex)
+        {
+            RemoveAddInAnimationModel(nIndex);
+        }
+    }
+    else
+    {
+        int nIndex = GetAddInAnimationIndex(sName);
+        if (nIndex != -1)
+        {
+            RemoveAddInAnimationModel(nIndex);
+        }
+    }
+}
+
+// TODO 0x0060F760 Gob::AnimateAnimRuns
+// TODO 0x00610BD0 Gob::Animate
+
+// PC 0x005FF880
+Quaternion Interpolate(const Quaternion& qFirst, const Quaternion& qSecond, float fPosition)
+{
+    return slerp(qFirst, qSecond, fPosition);
 }

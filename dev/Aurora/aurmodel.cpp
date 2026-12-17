@@ -1825,7 +1825,7 @@ PartGob::PartGob(MdlNode* pNode)
     m_fAccuracyMultiplier = 1.0f;
     m_fFrictionMultiplier = 1.0f;
     m_fGravityMultiplier = 1.0f;
-    m_bReserved50 = 1;
+    m_bMoveGob = 1;
 }
 // PC 0x005ACA20
 PartLight::PartLight(MdlNode* pNode)
@@ -2601,7 +2601,7 @@ MdlNodeAnim::MdlNodeAnim(char* sName)
     : MdlNode(sName)
 {
     m_nNodeType = MDLNODE_ANIM_ID;
-    m_nReserved3C = 1;
+    m_nAnimatedNodeType = 1;
     m_nReserved5C = 6;
 }
 // PC 0x005B3B80

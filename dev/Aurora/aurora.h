@@ -34,6 +34,7 @@ enum AuroraEvent
     AURORA_EVENT_MOD_ALPHA = 6,
     AURORA_EVENT_UPDATE_SCENE = 7,
     AURORA_EVENT_EMITTER_TARGET = 8,
+    AURORA_EVENT_REPORT_KEY = 9,
     AURORA_EVENT_DYING = 10,
     AURORA_EVENT_ALL = 11
 };
@@ -52,7 +53,7 @@ public:
                               float fBlend, float fStart, int* pnHandle) = 0;
     virtual bool GetAnimationInfo(char* sName, float* pfLength, const char** psModelName) = 0;
     virtual void SetAnimationFlag(const char* sName, int nFlag, bool bSet) = 0;
-    virtual OOAnimRun* GetAnimation(char* sName, float* pfTime, float* pfLength) = 0;
+    virtual void* GetAnimation(char* sName, float* pfTime, float* pfLength) = 0;
     virtual int LoadAddInAnimations(char* sName, int nFlags) = 0;
     virtual void RemoveAddInAnimations(char* sName) = 0;
     virtual int IsAddInAnimationLoaded(char* sName) const = 0;

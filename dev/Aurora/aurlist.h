@@ -1,6 +1,8 @@
 #ifndef MATH3D_AURLIST_H
 #define MATH3D_AURLIST_H
 
+#include <string.h>
+
 template <class T> class List
 {
 public:
@@ -42,6 +44,12 @@ public:
     void EnsureCapacity(int nCapacity);
     void SetSize(int nSize);
     void Add(const T& item);
+    void AddList(const List<T>& other)
+    {
+        EnsureCapacity(m_nCount + other.m_nCount);
+        memcpy(m_pList + m_nCount, other.m_pList, other.m_nCount * sizeof(T));
+        m_nCount += other.m_nCount;
+    }
     void AddUnique(const T& item);
     void Insert(const T& item, int nIndex);
     void Remove(const T& item);
