@@ -223,6 +223,8 @@ public:
 class TransitionSnap
 {
 public:
+    ~TransitionSnap() {}
+
     MdlNode* m_pFirstNode;
     MdlNode* m_pSecondNode;
     Vector m_vPosition;
@@ -743,7 +745,11 @@ public:
         m_nFaceIndex = INTERNAL_NODE;
         m_nSplitMask = 0;
     }
-    ~AABB();
+    ~AABB()
+    {
+        delete m_pLeftChild;
+        delete m_pRightChild;
+    }
 
     Vector m_vMinimum;
     Vector m_vMaximum;
@@ -856,6 +862,7 @@ class MdlNodeDanglyBone : public MdlNode
 public:
     MdlNodeDanglyBone(char* sName);
     ~MdlNodeDanglyBone();
+    void InternalDestructor() {}
     void InternalParseField(char* szField);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     Part* InternalCreateInstance();

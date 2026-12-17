@@ -1941,6 +1941,27 @@ void MaxTree::FreeTheFreeList()
     }
     m_lFreeTokens.SetSize(0);
 }
+// PC 0x005AB610
+Model::~Model()
+{
+    if (m_nType)
+    {
+        m_nType = 0;
+        int i = m_lAnimations.m_nCount;
+        while (i)
+        {
+            operator delete(m_lAnimations[--i]);
+            m_lAnimations.m_nCount = i;
+        }
+        m_nVertexPool = D3DRender::INVALID_POOL;
+        for (int j = 0; j < m_lNames.m_nCount; ++j)
+        {
+            delete[] m_lNames[j];
+        }
+        m_lNames.SetSize(0);
+        m_lTransitionSnaps.SetSize(0);
+    }
+}
 // PC 0x005AB7B0
 void MdlNode::AddToFreeList(MdlNode* pNode)
 {
@@ -1950,6 +1971,81 @@ void MdlNode::AddToFreeList(MdlNode* pNode)
 void MdlNode::AddToFreeTokenList(unsigned long nPool)
 {
     m_pModel->m_lFreeTokens.Add(nPool);
+}
+// PC 0x005AB830
+void MdlNode::DestructorDispatch()
+{
+    switch (m_nNodeType)
+    {
+    case MDLNODE_LIGHT_ID:
+        AsMdlNodeLight()->InternalDestructor();
+        break;
+    case MDLNODE_EMITTER_ID:
+        AsMdlNodeEmitter()->InternalDestructor();
+        break;
+    case MDLNODE_CAMERA_ID:
+        AsMdlNodeCamera()->InternalDestructor();
+        break;
+    case MDLNODE_REFERENCE_ID:
+        AsMdlNodeReference()->InternalDestructor();
+        break;
+    case MDLNODE_TRIMESH_ID:
+        AsMdlNodeTriMesh()->InternalDestructor();
+        break;
+    case MDLNODE_SKIN_ID:
+        AsMdlNodeSkin()->InternalDestructor();
+        break;
+    case MDLNODE_AABB_ID:
+        AsMdlNodeAABB()->InternalDestructor();
+        break;
+    case MDLNODE_TRIGGER_ID:
+        AsMdlNodeTrigger()->InternalDestructor();
+        break;
+    case MDLNODE_WEAPONTRAIL_ID:
+        AsMdlNodeWeaponTrail()->InternalDestructor();
+        break;
+    case MDLNODE_GOB_ID:
+        AsMdlNodeGob()->InternalDestructor();
+        break;
+    case MDLNODE_COLLISION_ID:
+        AsMdlNodeCollision()->InternalDestructor();
+        break;
+    case MDLNODE_CLOTH_ID:
+        AsMdlNodeCloth()->InternalDestructor();
+        break;
+    case MDLNODE_COLLISIONSPHERE_ID:
+        AsMdlNodeCollisionSphere()->InternalDestructor();
+        break;
+    case MDLNODE_COLLISIONCAPSULE_ID:
+        AsMdlNodeCollisionCapsule()->InternalDestructor();
+        break;
+    case MDLNODE_DANGLYBONE_ID:
+        AsMdlNodeDanglyBone()->InternalDestructor();
+        break;
+    case MDLNODE_COLLISIONLOZENGE_ID:
+        AsMdlNodeCollisionLozenge()->InternalDestructor();
+        break;
+    case MDLNODE_ANIM_ID:
+        AsMdlNodeAnim()->InternalDestructor();
+        break;
+    case MDLNODE_BASE_ID:
+        InternalDestructor();
+        break;
+    }
+}
+// PC 0x005ABCC0
+MdlNodeLight::~MdlNodeLight()
+{
+    if (m_nNodeType)
+    {
+        DestructorDispatch();
+    }
+    m_nNodeType = 0;
+    for (int i = 0; i < m_lstTextureNames.m_nCount; i++)
+    {
+        delete[] m_lstTextureNames[i];
+    }
+    m_lstTextureNames.m_nCount = 0;
 }
 // PC 0x005AC530
 MdlNodeAnim::~MdlNodeAnim()
@@ -2466,6 +2562,38 @@ PartReference::~PartReference()
 {
     delete m_pReferenceObject;
 }
+// PC 0x005B1F10
+MdlNodeTriMesh::~MdlNodeTriMesh()
+{
+    if (m_nNodeType)
+    {
+        DestructorDispatch();
+    }
+    m_nNodeType = 0;
+    delete m_pPostProcess;
+    if (m_nIndexPool != D3DRender::INVALID_POOL)
+    {
+        D3DRender::DeletePool(m_nIndexPool);
+        m_nIndexPool = D3DRender::INVALID_POOL;
+    }
+    g_pMaterialLibrary->Delete(m_pNodeMaterial);
+}
+// PC 0x005B1FE0
+MdlNodeSkin::~MdlNodeSkin()
+{
+    if (m_nNodeType)
+    {
+        DestructorDispatch();
+    }
+    m_nNodeType = 0;
+    if (m_pnBoneMap != 0)
+    {
+        delete[] m_pnBoneMap;
+        m_pnBoneMap = 0;
+    }
+    m_lstTBoneRefInv.SetSize(0);
+    m_lstQBoneRefInv.SetSize(0);
+}
 // PC 0x005B20E0
 MdlNodeWeaponTrail::~MdlNodeWeaponTrail()
 {
@@ -2519,6 +2647,16 @@ PartCloth::~PartCloth()
         pCloth->m_bReserved1A0 = 0;
     else
         D3DRender::DeletePool(m_nVertexPool);
+}
+// PC 0x005B2660
+MdlNodeAABB::~MdlNodeAABB()
+{
+    if (m_nNodeType)
+    {
+        DestructorDispatch();
+    }
+    m_nNodeType = 0;
+    delete m_pAABBTree;
 }
 // PC 0x005B2730
 Part* MdlNodeLight::InternalCreateInstance()
