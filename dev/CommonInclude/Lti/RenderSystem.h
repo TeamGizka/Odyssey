@@ -10,7 +10,11 @@ class RenderDevice
 public:
     unsigned char m_abReserved[0x510];
     DWORD m_nMaxSimultaneousTextures;
-    unsigned char m_abReserved514[0x568 - 0x514];
+    unsigned char m_abReserved514[0x540 - 0x514];
+    DWORD m_dwVertexShaderVersion;
+    unsigned char m_abReserved544[0x548 - 0x544];
+    DWORD m_dwPixelShaderVersion;
+    unsigned char m_abReserved54C[0x568 - 0x54C];
     DWORD m_dwDeclTypes;
     unsigned char m_abReserved56C[0x5E8 - 0x56C];
     IDirect3DDevice9* m_pD3DDevice;

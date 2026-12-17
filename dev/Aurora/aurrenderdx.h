@@ -313,6 +313,10 @@ public:
     static IDirect3DVertexBuffer9* GetPool(unsigned int nPool);
     static void DeleteProgramsNV(unsigned int nCount, unsigned int* pnPrograms);
     static bool IsProgramNV(unsigned int nProgram);
+    static void BindVertexProgram(int nProgram);
+    static bool LoadByteCodeProgramNV(unsigned int nProgram, void* pData, int nSize,
+                                      const D3DVERTEXELEMENT9* pDeclaration);
+    static void GenProgramsNV(unsigned int nCount, unsigned int* pnPrograms);
     static void SetFrameBufferTexturesLoaded(bool bLoaded);
     static void AllocateClassTextures(bool bLowRes);
     static void DestroyClassTextures();

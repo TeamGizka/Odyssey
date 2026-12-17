@@ -1,15 +1,45 @@
 #ifndef AURVERTEXPROG_H
 #define AURVERTEXPROG_H
 
+#include <d3d9.h>
+#include "aurlist.h"
+
+void TrackMatrices();
+
 class VertexProgram
 {
 public:
+    VertexProgram(char* sProgram, D3DVERTEXELEMENT9* pDeclaration, const char* sName, bool bLighting,
+                  bool bWorldSpaceLights, bool bFixedFunction);
+    ~VertexProgram()
+    {
+        DestroyDeviceShader();
+    }
+
     static void SetCacheDirty();
     static void EnableCache(bool bEnable);
     static void EnableNullShader();
     static int GetMaxNumBonesPerSkin();
     static int GetStartingConstantForBone(int nBone);
     void Enable();
+    bool CreateDeviceShaderFromAssembled(void* pData, int nSize);
+    void DestroyDeviceShader();
+
+    static bool cm_bScreenSpaceShaders;
+    static bool cm_bAllowVertexProgramCaching;
+    static VertexProgram* cm_pLastProg;
+
+    char* m_sProgram;
+    D3DVERTEXELEMENT9* m_pDeclaration;
+    int m_nReserved08;
+    int m_nReserved0C;
+    unsigned int m_nProgram;
+    int m_nNumLights;
+    bool m_bLighting;
+    bool m_bWorldSpaceLights;
+    bool m_bLoaded;
+    bool m_bFixedFunction;
+    char m_sName[64];
 };
 
 // The renderer's vertex programs, one slot per render path.
@@ -55,11 +85,43 @@ enum
     VERTEX_PROGRAM_IRRADIANCE_TANGENT = 37,
     VERTEX_PROGRAM_FABRIC_TANGENT = 38,
     VERTEX_PROGRAM_FABRIC_CLOTH_TANGENT = 39,
+    VERTEX_PROGRAM_SHADOW = 40,
     VERTEX_PROGRAM_SHADOW_VOLUME = 41,
+    VERTEX_PROGRAM_SKIN_SHADOW = 42,
+    VERTEX_PROGRAM_OCEAN_PLANE = 43,
+    VERTEX_PROGRAM_OCEAN_PLANE_2PASS = 44,
+    VERTEX_PROGRAM_LIGHTMAP_GRASS = 45,
+    VERTEX_PROGRAM_FF = 46,
+    VERTEX_PROGRAM_FF_TEX1 = 47,
+    VERTEX_PROGRAM_FF_TEX2 = 48,
+    VERTEX_PROGRAM_FF_TEX3 = 49,
+    VERTEX_PROGRAM_FF_TEX4 = 50,
+    VERTEX_PROGRAM_FF_DIFFUSE = 51,
+    VERTEX_PROGRAM_FF_DIFFUSE_TEX1 = 52,
+    VERTEX_PROGRAM_FF_DIFFUSE_TEX2 = 53,
+    VERTEX_PROGRAM_FF_DIFFUSE_TEX3 = 54,
+    VERTEX_PROGRAM_FF_DIFFUSE_TEX4 = 55,
+    VERTEX_PROGRAM_FF_LIT = 56,
+    VERTEX_PROGRAM_HEAT_DISTORTION = 57,
+    VERTEX_PROGRAM_FF_TEX4_PASS = 58,
     VERTEX_PROGRAM_FLAT_DECAL = 59,
     VERTEX_PROGRAM_OVERLAY_COLOR = 60,
     VERTEX_PROGRAM_IRRADIANCE_NO_TEXCOORD = 61,
-    NUM_VERTEX_PROGRAMS = 63
+    NUM_VERTEX_PROGRAMS = 62
+};
+
+// What a fixed-function stand-in program has to supply.
+enum
+{
+    FIXED_FUNCTION_DIFFUSE = 0x0001,
+    FIXED_FUNCTION_LIT = 0x0002,
+    FIXED_FUNCTION_POSITION = 0x0010,
+    FIXED_FUNCTION_TEX0 = 0x0800,
+    FIXED_FUNCTION_TEX1 = 0x1000,
+    FIXED_FUNCTION_TEX2 = 0x2000,
+    FIXED_FUNCTION_TEX3 = 0x4000,
+    FIXED_FUNCTION_TEX4 = 0x8000,
+    FIXED_FUNCTION_TEXTURES = FIXED_FUNCTION_TEX1 | FIXED_FUNCTION_TEX2 | FIXED_FUNCTION_TEX3 | FIXED_FUNCTION_TEX4
 };
 
 class MdlNodeTriMesh;
@@ -67,14 +129,21 @@ class MdlNodeTriMesh;
 class VertexProgramManager
 {
 public:
-    VertexProgram* GetFixedFunctionShader(MdlNodeTriMesh* pNode);
+    VertexProgramManager()
+    {
+        m_bInitialized = false;
+    }
+    ~VertexProgramManager();
+
+    VertexProgram* GetFixedFunctionShader(unsigned int nFlags, bool bAllowLit);
     void SetFFDiffuseColor(float fRed, float fGreen, float fBlue, float fAlpha);
+    VertexProgram* GetFixedFunctionShader(MdlNodeTriMesh* pNode);
+    void DestroyShaders();
+    void Initialize();
 
     VertexProgram* m_apPrograms[NUM_VERTEX_PROGRAMS];
-    bool m_bReservedFC;
-    int m_nReserved100;
-    int m_nReserved104;
-    int m_nReserved108;
+    bool m_bInitialized;
+    List<VertexProgram*> m_lPrograms;
 };
 
 #endif
