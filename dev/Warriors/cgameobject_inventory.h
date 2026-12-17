@@ -1,0 +1,87 @@
+#ifndef _CGAMEOBJECT_INVENTORY_H_
+#define _CGAMEOBJECT_INVENTORY_H_
+
+#include "exobase.h"
+
+class CGameObject;
+class CResGFF;
+class CResStruct;
+
+#define ITEM_TYPE_UNKNOWN       0
+#define ITEM_TYPE_GEM           1
+#define ITEM_TYPE_JADE          2
+#define ITEM_TYPE_SPIRIT        3
+#define ITEM_TYPE_POWERUP       4
+#define ITEM_TYPE_WEAPON        5
+#define ITEM_TYPE_PLOT_ITEM     6
+#define ITEM_TYPE_MGWEAPON      7
+#define ITEM_TYPE_IMPROVE       8
+
+///////////////////////////////////////////////////////////////////////////////
+//  CInventorySlot
+///////////////////////////////////////////////////////////////////////////////
+
+class CInventorySlot
+{
+public:
+    unsigned short m_nItemId;
+    unsigned char m_nType;
+    unsigned char m_nCount;
+    int m_nCondVariable;
+
+    CInventorySlot()
+    {
+        m_nItemId = 0;
+        m_nType = ITEM_TYPE_UNKNOWN;
+        m_nCount = 0;
+        m_nCondVariable = -1;
+    }
+
+    BOOL Load(CResGFF* pRes, CResStruct* pStruct);
+    BOOL Save(CResGFF* pRes, CResStruct* pStruct);
+    int GetNameStrRef() const;
+    int GetDescStrRef() const;
+    int GetCost(int* pCurrency) const;
+    unsigned char GetType();
+    void GetCountAndLabelString(CExoString* pString) const;
+    void GetLabel(CExoString* pString) const;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGameObject_Inventory
+//
+//  The inventory part of a game object.
+///////////////////////////////////////////////////////////////////////////////
+
+class CGameObject_Inventory
+{
+public:
+    CGameObject* m_pParent;
+    CExoArrayList<CInventorySlot> m_lSlots;
+    int m_nIterator;
+    int m_nReserved;    // +20, not read by the PC code
+
+    CGameObject_Inventory();
+    ~CGameObject_Inventory();
+
+    BOOL Load(CResGFF* pRes, CResStruct* pStruct);
+    BOOL Save(CResGFF* pRes, CResStruct* pStruct);
+
+    CInventorySlot* GetFirst();
+    CInventorySlot* GetNext();
+    void RemoveAll();
+    void RemoveItem(unsigned short nItemId, unsigned char nCount);
+    CInventorySlot* FindItem(unsigned short nItemId, int* pIndex);
+    unsigned short GetItemId(const CExoString& sTag);
+    BOOL GetItemActive(int nIndex) const;
+    BOOL Add(CInventorySlot& cSlot);
+    BOOL AddItem(CInventorySlot& cSlot);
+    BOOL AddItem(unsigned short nItemId, unsigned char nCount, int nCondVariable);
+    void MoveAllTo(CGameObject_Inventory* pInventory, int bPlotItems);
+    BOOL MoveItemTo(CGameObject_Inventory* pInventory, unsigned short nItemId, unsigned char nCount);
+    void CopyAllTo(CGameObject_Inventory* pInventory, int bPlotItems);
+    void DisplayInventory();
+    int GetNumOfType(unsigned char nType);
+};
+
+#endif

@@ -1,0 +1,115 @@
+#ifndef _CGAMEEFFECT_H_
+#define _CGAMEEFFECT_H_
+
+#include "exobase.h"
+#include "cobjectid.h"
+
+class CResGFF;
+class CResStruct;
+class CGameObject;
+
+#define GAMEEFFECT_NUM_INTEGERS     8
+#define GAMEEFFECT_NUM_FLOATS       4
+#define GAMEEFFECT_NUM_STRINGS      6
+#define GAMEEFFECT_NUM_OBJECTS      4
+
+#define EFFECT_TYPE_DEATH           4
+#define EFFECT_TYPE_DYING           21
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGameEffect
+///////////////////////////////////////////////////////////////////////////////
+
+class CGameEffect
+{
+public:
+    static const unsigned short DURATION_TYPE_INSTANTANEOUS;
+    static const unsigned short DURATION_TYPE_TEMPORARY;
+    static const unsigned short DURATION_TYPE_PERMANENT;
+    static const unsigned short DURATION_TYPE_EQUIPPED;
+    static const unsigned short DURATION_TYPE_INNATE;
+    static const unsigned short DURATION_TYPE_HEARTBEAT;
+    static const unsigned short DURATION_TYPE_TEMPORARY2;
+    static const unsigned short DURATION_TYPE_HEARTBEAT2;
+
+    enum
+    {
+        DURATION_MASK = 0x07,
+        SUBTYPE_MASK = 0x38
+    };
+
+    CGameEffect(BOOL bCreateNewID);
+    CGameEffect(CGameEffect* pParent, BOOL bCopyIconVisibility);
+    ~CGameEffect();
+
+    int operator==(const CGameEffect& cEffect) const;
+
+    int GetInteger(int nStorageLocation);
+    void SetInteger(int nStorageLocation, int nValue);
+    float GetFloat(int nStorageLocation);
+    void SetFloat(int nStorageLocation, float fValue);
+    const CObjectId& GetObjectID(int nStorageLocation);
+    void SetObjectID(int nStorageLocation, const CObjectId& oidValue);
+    const CExoString& GetString(int nStorageLocation);
+    void SetString(int nStorageLocation, const CExoString& sString);
+
+    void SetExpiryTime(unsigned long nCalendarDayExpiry, unsigned long nTimeOfDayExpiry);
+    void GetExpiryTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
+    void AddToExpiryTime(float fSeconds, int bFromNow);
+    void GetNextHeartbeatTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
+    void SetNextHeartbeatTime(unsigned long nCalendarDay, unsigned long nTimeOfDay);
+    void GetDelayTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
+    void SetDelayTime(unsigned long nCalendarDay, unsigned long nTimeOfDay);
+
+    void CopyEffect(const CGameEffect* pEffect, BOOL bIgnoreArrayLists);
+    void SetCreator(const CObjectId& oidCreator);
+    BOOL GetShowFloaties(CGameObject* pObject);
+    void SetLinked(CGameEffect* pLeft, CGameEffect* pRight);
+    void UpdateLinked();
+    void SaveGameEffect(CResGFF* pRes, CResStruct* pStruct);
+    void LoadGameEffect(CResGFF* pRes, CResStruct* pStruct);
+
+    unsigned __int64 GetID() const { return m_nID; }
+    unsigned short GetType() const { return m_nType; }
+    unsigned short GetDurationType() const { return m_nSubType & DURATION_MASK; }
+    unsigned short GetSubType() const { return m_nSubType & SUBTYPE_MASK; }
+    float GetDuration() const { return m_fDuration; }
+    const CObjectId& GetCreator() const { return m_oidCreator; }
+
+    unsigned __int64 m_nID;                             // +0
+    unsigned short m_nType;                             // +8
+    unsigned short m_nSubType;                          // +10
+    float m_fDuration;                                  // +12
+    unsigned long m_nExpiryCalendarDay;                 // +16
+    unsigned long m_nExpiryTimeOfDay;                   // +20
+    CObjectId m_oidCreator;                             // +24
+    unsigned long m_nSpellId;                           // +28
+    int m_nEffectiveDamage;                             // +32
+    BOOL m_bExpose;                                     // +36
+    BOOL m_bShowIcon;                                   // +40
+    BOOL m_bShowFloaties;                               // +44
+    CGameEffect* m_pLinkLeft;                           // +48
+    CGameEffect* m_pLinkRight;                          // +52
+    int m_nParamInteger[GAMEEFFECT_NUM_INTEGERS];       // +56
+    float m_fParamFloat[GAMEEFFECT_NUM_FLOATS];         // +88
+    CExoString m_sParamString[GAMEEFFECT_NUM_STRINGS];  // +104
+    CObjectId m_oidParamObjectID[GAMEEFFECT_NUM_OBJECTS];   // +176
+    BOOL m_bSkipOnLoad;                                 // +192
+    unsigned char m_pReserved196[16];                   // +196, not named yet
+    int m_n2DAEffect;                                   // +212
+    int m_nRowIndex;                                    // +216
+    int m_nReserved220;                                 // +220, not named yet
+    float m_fDelay;                                     // +224
+    unsigned long m_nDelayCalendarDay;                  // +228
+    unsigned long m_nDelayTimeOfDay;                    // +232
+    BOOL m_bScripted;                                   // +236
+    float m_fOverrideDuration;                          // +240
+    BOOL m_bImmediatePulse;                             // +244
+    unsigned long m_nManagedFloatyID;                   // +248
+    BOOL m_bKeepBlockEffect;                            // +252
+
+private:
+    static unsigned __int64 m_nNextID;
+};
+
+#endif

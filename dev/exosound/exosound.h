@@ -65,4 +65,51 @@ public:
     void UnacquireSoundSet(CSoundSet** ppSoundSet);
 };
 
+struct _PCSoundCue;
+class Vector;
+
+// A sound cue: the declaration the game objects need (92 bytes); members not declared yet.
+class CSoundCue
+{
+public:
+    CSoundCue();
+    ~CSoundCue();
+
+    unsigned char m_pData[92];
+};
+
+// A source of sounds in the world: the declaration the game objects need (48 bytes).
+class CSoundSource
+{
+public:
+    CSoundSource();
+
+    virtual void UpdateMaxDistance(float fMaxDistance);
+    virtual int AddSoundCue(CSoundCue* pCue);
+    virtual CSoundCue* GetSoundCue(unsigned long nCue);
+    virtual void RemoveSoundCue(unsigned long nCue);
+    virtual void StopAllCues(int bImmediate);
+    virtual ~CSoundSource();
+    virtual int HandleNotification(const _PCSoundCue* pCue, long nNotification);
+    virtual void HandleMute(int bMute);
+    virtual BOOL GetCuesOutOfRangeMuted();
+    virtual BOOL IsGameObject();
+    virtual void SlowModePitchShift();
+    virtual void Debug_NumberCuesPlaying(unsigned int* pPlaying, unsigned int* pTotal);
+
+    void ClearVoice(int bStop);
+    BOOL GetWithinRangeOfListener();
+    BOOL GetCueWithinRangeOfListener(CSoundCue* pCue);
+    void UpdatePosition(Vector vPosition);
+    void CleanUp();
+    void CalculateObstruction(int bForce);
+    BOOL AssignVoice();
+    BOOL PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nFlags, float fVolume, int bLoop);
+    void PlayOneShotCue(const CExoString& sCue, unsigned long nFlags);
+    void UnMuteSoundCue(CSoundCue* pCue);
+    void StopCue(CSoundCue* pCue, int bImmediate);
+
+    unsigned char m_pData[44];
+};
+
 #endif

@@ -1,0 +1,313 @@
+#ifndef _CGAMEOBJECT_H_
+#define _CGAMEOBJECT_H_
+
+#include "exobase.h"
+#include "exoresman.h"
+#include "../Math3D/math3d.h"
+#include "cobjectid.h"
+#include "aimaster.h"
+#include "cgameobject_positional.h"
+#include "cgameobject_inventory.h"
+#include "cgameobject_ai.h"
+#include "cgameobject_effects.h"
+#include "cgameobject_visualeffects.h"
+#include "cgameobject_soundsource.h"
+
+class CResGFF;
+class CResStruct;
+class CArea;
+class CContainer;
+class CCreature;
+class CProjectile;
+class CDoor;
+class CTrigger;
+class CPlayerCreature;
+class CWaypoint;
+class CSoundObject;
+class CCrowdObject;
+class CArtPlaceable;
+class CStore;
+class CCameraWaypoint;
+class CScriptLocation;
+class CVisualEffect;
+
+#define GAMEOBJECT_BIT_ACTIVE           0
+#define GAMEOBJECT_BIT_UNTARGETABLE     1
+#define GAMEOBJECT_BIT_UNSELECTABLE     2
+#define GAMEOBJECT_BIT_PLOT             5
+
+#define GAMEOBJECT_NUM_DAMAGE_TYPES     4
+
+#define GAMEOBJECT_ROOM_UNKNOWN         -1
+#define GAMEOBJECT_ROOM_NONE            -2
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGameObject
+//
+//  The base of every object of the game world. An object is made of parts
+//  (position, inventory, AI, effects, visual effects, sound) that the
+//  derived classes own; GetCGameObject_<part> returns the part or NULL.
+///////////////////////////////////////////////////////////////////////////////
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+class CGameObject
+{
+public:
+    enum
+    {
+        ACTION_COMPLETE = 0,
+        ACTION_IN_PROGRESS = 1,
+        ACTION_FAILED = 2
+    };
+
+    static CExoString BLANKNAME;
+
+    //
+    //
+
+    BOOL GetBit(unsigned long nBit) const { EXOASSERT(nBit < 32); return (m_aBitArray[nBit >> 5] >> (nBit & 31)) & 1; }
+    void SetBit(unsigned long nBit) { m_aBitArray[nBit >> 5] |= 1 << (nBit & 31); }
+    void ClearBit(unsigned long nBit) { m_aBitArray[nBit >> 5] &= ~(1 << (nBit & 31)); }
+
+    CGameObject();
+    virtual ~CGameObject();
+
+    virtual void Clean();
+    virtual void Init();
+    virtual void Update() { DefaultUpdate(); }
+    virtual BOOL AIUpdate() { return TRUE; }
+
+    virtual CContainer* AsCContainer() { return NULL; }
+    virtual CCreature* AsCCreature() { return NULL; }
+    virtual CProjectile* AsCProjectile() { return NULL; }
+    virtual CDoor* AsCDoor() { return NULL; }
+    virtual CTrigger* AsCTrigger() { return NULL; }
+    virtual CPlayerCreature* AsCPlayerCreature() { return NULL; }
+    virtual CArea* AsCArea() { return NULL; }
+    virtual CWaypoint* AsCWaypoint() { return NULL; }
+    virtual CSoundObject* AsCSoundObject() { return NULL; }
+    virtual CCrowdObject* AsCCrowdObject() { return NULL; }
+    virtual CArtPlaceable* AsCArtPlaceable() { return NULL; }
+    virtual CStore* AsCStore() { return NULL; }
+    virtual CCameraWaypoint* AsCCameraWaypoint() { return NULL; }
+
+    virtual const CExoString& GetFullName() { return BLANKNAME; }
+    virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct);
+    virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
+    virtual int GetEffectResistance(unsigned long nEffectType, int nAmount, unsigned long oidCreator, int& nResisted) { return 0; }
+    virtual void SetPositionFar(const Vector& vPosition, int bHeightCheck) {}
+
+    virtual BOOL GetPositional() { return GetCGameObject_Positional() != NULL; }
+    virtual BOOL GetInventory() { return GetCGameObject_Inventory() != NULL; }
+    virtual BOOL GetAI() { return GetCGameObject_AI() != NULL; }
+    virtual BOOL GetEffects() { return GetCGameObject_Effects() != NULL; }
+    virtual BOOL GetVisualEffects() { return GetCGameObject_VisualEffects() != NULL; }
+    virtual BOOL GetSoundSource() { return GetCGameObject_SoundSource() != NULL; }
+
+    virtual CGameObject_Positional* GetCGameObject_Positional() { return NULL; }
+    virtual CGameObject_Inventory* GetCGameObject_Inventory() { return NULL; }
+    virtual CGameObject_AI* GetCGameObject_AI() { return NULL; }
+    virtual CGameObject_Effects* GetCGameObject_Effects() { return NULL; }
+    virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects() { return NULL; }
+    virtual CGameObject_SoundSource* GetCGameObject_SoundSource() { return NULL; }
+
+    virtual BOOL CreateStaticCResObject() = 0;
+    virtual BOOL IsUpdateable() { return IsActive(); }
+    virtual BOOL IsActive() { return (m_aBitArray[0] >> GAMEOBJECT_BIT_ACTIVE) & 1; }
+    virtual void SetId(const CObjectId& oidSelf) { m_oidSelf.m_nId = oidSelf.m_nId; }
+    virtual void EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay) {}
+    virtual void DetermineRoom();
+    virtual BOOL GetDead() { return FALSE; }
+    virtual BOOL GetIsObjectValid() { return TRUE; }
+    virtual void Activate();
+    virtual void Deactivate(int bKeepActive);
+    virtual void Hilite() {}
+    virtual void Unhilite() {}
+    virtual BOOL GetActionPoint(int nAction, Vector& vPoint, Vector& vOrientation) { return FALSE; }
+    virtual CResRef* GetScript(int nScript) { return NULL; }
+    virtual unsigned char GetGender() { return 0; }
+    virtual void SetLastDamageAmount(int nDamageType, int nAmount);
+    virtual int GetAnimBase() { return 0; }
+    virtual unsigned long GetAnimModFlags() { return 0; }
+    virtual unsigned long GetAnimGroupsBlocked() { return 0; }
+    virtual BOOL HasCollisionVolume() { return FALSE; }
+    virtual float GetPersonalSpace() { return 0.1f; }
+
+    void SetParents();
+    CArea* GetArea();
+    void DefaultUpdate();
+    CScriptLocation GetScriptLocation();
+    int GetLastDamageAmountByType(int nDamageType);
+    static BOOL SameCombatArea(CObjectId oidFirst, CObjectId oidSecond);
+    void ClearAllEffects();
+    void NoSeriously_ClearALLEffects();
+    void DestroyStaticCResObject();
+
+    const CObjectId& GetId() const { return m_oidSelf; }
+    const CResRef& GetResRef() const { return m_cResRef; }
+    const CExoString& GetTag() const { return m_sTag; }
+    int GetRoom() const { return m_nRoom; }
+
+    unsigned long m_aBitArray[1];       // +4, the object bits (GAMEOBJECT_BIT_)
+    CObjectId m_oidSelf;                // +8
+    CResRef m_cResRef;                  // +12
+    CRes* m_pStaticCResObject;          // +28, the template resource of the object
+    CExoString m_sTag;                  // +32
+    CObjectId m_oidLastAttacker;        // +44
+    CObjectId m_oidLastTarget;          // +48
+    int* m_pnLastDamageAmount;          // +52, GAMEOBJECT_NUM_DAMAGE_TYPES amounts
+    int m_nRoom;                        // +56
+    int m_bClearingEffects;             // +60
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+
+    const Vector& GetPosition() { EXOASSERTMSG(GetCGameObject_Positional(), "CGameObject::GetPosition() Object does not have positional data"); return GetCGameObject_Positional()->m_vPosition; }
+    void SetPosition(const Vector& vPosition) { GetCGameObject_Positional()->SetPosition(vPosition); }
+    const Vector& GetOrientation() { EXOASSERTMSG(GetCGameObject_Positional(), "CGameObject::GetPosition() Object does not have positional data"); return GetCGameObject_Positional()->m_vOrientation; }
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+
+    void SoundObject_UpdateSoundSourcePosition() { EXOASSERTMSG(GetCGameObject_SoundSource(), "CGameObject::SoundObject_UpdateSoundSourcePosition() Object does not have soundobject data"); GetCGameObject_SoundSource()->UpdatePosition(); }
+    BOOL SoundSource_PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned long nFlags, float fVolume) { EXOASSERTMSG(GetCGameObject_SoundSource(), "CGameObject::SoundSource_PlayCue() Object does not have soundobject data"); return GetCGameObject_SoundSource()->PlayCue(pCue, sCue, nFlags, fVolume, FALSE); }
+    void SoundSource_PlayOneShotCue(const CExoString& sCue, unsigned long nFlags) { EXOASSERTMSG(GetCGameObject_SoundSource(), "CGameObject::SoundSource_PlayOneShotCue() Object does not have soundobject data"); GetCGameObject_SoundSource()->PlayOneShotCue(sCue, nFlags); }
+    BOOL SoundSource_SetSoundSet(const CExoString& sSoundSet) { EXOASSERTMSG(GetCGameObject_SoundSource(), "CGameObject::SoundSource_SetSoundSet() Object does not have soundobject data"); return GetCGameObject_SoundSource()->SetSoundSet(sSoundSet); }
+    void SoundSource_PlayStyleSwitchSound(const CExoString& sEntry) { EXOASSERTMSG(GetCGameObject_SoundSource(), "CGameObject::SoundSource_PlayStyleSwitchSound() Object does not have soundobject data"); GetCGameObject_SoundSource()->PlaySoundSet(sEntry, TRUE, 10); }
+    void SoundSource_PlaySoundSetEntry(const CExoString& sEntry) { EXOASSERTMSG(GetCGameObject_SoundSource(), "CGameObject::SoundSource_PlayStyleSwitchSound() Object does not have soundobject data"); GetCGameObject_SoundSource()->PlaySoundSet(sEntry, FALSE, 10); }
+    void SoundSource_PlaySoundSet(int nEntry) { EXOASSERTMSG(GetCGameObject_SoundSource(), "CGameObject::SoundSource_PlaySoundSet() Object does not have soundobject data"); GetCGameObject_SoundSource()->PlaySoundSet(nEntry); }
+    //
+    //
+    //
+    //
+    CVisualEffect* VisualEffect_Create(unsigned short nVisualEffect, int bOneShot, EffectLodability eLod, unsigned long nTarget, int nTargetNode, unsigned long nCreator, const CExoString& sNode, const CExoString& sTargetNode, const Vector& vOffset) { EXOASSERTMSG(GetCGameObject_VisualEffects(), "CGameObject::VisualEffect_Create() Object does not have visual effect data"); return GetCGameObject_VisualEffects()->Create(nVisualEffect, bOneShot, eLod, nTarget, nTargetNode, nCreator, sNode, sTargetNode, vOffset); }
+    CVisualEffect* VisualEffect_CreateInArea(unsigned short nVisualEffect, int bOneShot, EffectLodability eLod, const Vector& vPosition, unsigned long nCreator, int nParam) { EXOASSERTMSG(GetCGameObject_VisualEffects(), "CGameObject::VisualEffect_CreateInArea() Object does not have visual effect data"); return GetCGameObject_VisualEffects()->CreateInArea(nVisualEffect, bOneShot, eLod, vPosition, nCreator, nParam); }
+    void VisualEffect_Destroy(unsigned short nVisualEffect) { EXOASSERTMSG(GetCGameObject_VisualEffects(), "CGameObject::VisualEffect_Destroy() Object does not have visual effect data"); GetCGameObject_VisualEffects()->Destroy(nVisualEffect); }
+    void VisualEffect_DestroyAll() { EXOASSERTMSG(GetCGameObject_VisualEffects(), "CGameObject::VisualEffect_DestroyAll() Object does not have visual effect data"); GetCGameObject_VisualEffects()->KillAllVisualEffects(); }
+};
+
+#endif

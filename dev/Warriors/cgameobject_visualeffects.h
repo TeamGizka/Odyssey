@@ -1,0 +1,52 @@
+#ifndef _CGAMEOBJECT_VISUALEFFECTS_H_
+#define _CGAMEOBJECT_VISUALEFFECTS_H_
+
+#include "exobase.h"
+#include "../Math3D/math3d.h"
+
+class CGameObject;
+class CVisualEffect;
+class CResGFF;
+class CResStruct;
+class CResRef;
+
+enum EffectLodability
+{
+    EFFECT_LOD_NEVER = 0,
+    EFFECT_LOD_ALWAYS = 1
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGameObject_VisualEffects
+//
+//  The visual effects attached to a game object.
+///////////////////////////////////////////////////////////////////////////////
+
+class CGameObject_VisualEffects
+{
+public:
+    CGameObject* m_pParent;
+    CExoLinkedList m_lVisualEffects;
+
+    CGameObject_VisualEffects();
+    ~CGameObject_VisualEffects();
+
+    BOOL Load(CResGFF* pRes, CResStruct* pStruct);
+    BOOL Save(CResGFF* pRes, CResStruct* pStruct);
+
+    CVisualEffect* CreatePixelFlare(int nFlare);
+    CVisualEffect* CreateAmpEffect(int nAmp);
+    void KillAllVisualEffects();
+    void StopAllVisualEffects();
+    void ActivateHardCodedVisualWithHighestPriority(unsigned char nClass, CVisualEffect* pExclude);
+    BOOL DetachVisualEffectsMatchingHardCodedClass(CVisualEffect* pEffect);
+    BOOL HasVisualEffectApplied(unsigned long nVisualEffect);
+    CVisualEffect* Create(unsigned short nVisualEffect, int bOneShot, EffectLodability eLod, unsigned long nTarget, int nTargetNode, unsigned long nCreator, const CExoString& sNode, const CExoString& sTargetNode, const Vector& vOffset);
+    CVisualEffect* CreateInArea(unsigned short nVisualEffect, int bOneShot, EffectLodability eLod, const Vector& vPosition, unsigned long nCreator, int nParam);
+    void Destroy(unsigned short nVisualEffect);
+    void UpdateVisualEffectsList();
+    void RefreshVisualEffects(int bForce);
+    void FireAndForget(CResRef& cResRef, const Vector& vPosition);
+};
+
+#endif

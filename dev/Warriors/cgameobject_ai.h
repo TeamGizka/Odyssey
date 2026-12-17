@@ -1,0 +1,176 @@
+#ifndef _CGAMEOBJECT_AI_H_
+#define _CGAMEOBJECT_AI_H_
+
+#include "exobase.h"
+#include "exoresman.h"
+#include "../exosound/exosound.h"
+#include "../Math3D/math3d.h"
+#include "cobjectid.h"
+
+class CGameObject;
+class CResGFF;
+class CResStruct;
+
+#define ACTION_PARAMETER_TYPE_INT       1
+#define ACTION_PARAMETER_TYPE_FLOAT     2
+#define ACTION_PARAMETER_TYPE_DWORD     3
+#define ACTION_PARAMETER_TYPE_STRING    4
+#define ACTION_PARAMETER_TYPE_SCRIPT    5
+
+///////////////////////////////////////////////////////////////////////////////
+//  CAIActionNode
+///////////////////////////////////////////////////////////////////////////////
+
+class CAIActionNode
+{
+public:
+    CAIActionNode()
+    {
+        m_nNumParams = 0;
+    }
+    ~CAIActionNode();
+
+    enum { MAX_ACTION_PARAMETERS = 12 };
+
+    int m_nActionType;
+    int m_anParamType[MAX_ACTION_PARAMETERS];
+    void* m_apParam[MAX_ACTION_PARAMETERS];
+    unsigned short m_nGroupId;
+    unsigned short m_nNumParams;
+    int m_bInterruptable;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGameObject_AI
+//
+//  The action queue, conversation and floating text part of a game object.
+///////////////////////////////////////////////////////////////////////////////
+
+class CGameObject_AI
+{
+public:
+    CGameObject_AI();
+    ~CGameObject_AI();
+
+    BOOL Load(CResGFF* pRes, CResStruct* pStruct);
+    BOOL Save(CResGFF* pRes, CResStruct* pStruct);
+    BOOL LoadActionQueue(CResGFF* pRes, CResStruct* pStruct);
+    BOOL SaveActionQueue(CResGFF* pRes, CResStruct* pStruct);
+
+    void AddAction(
+        unsigned long nActionType, unsigned short nGroupId,
+        unsigned long nParamType1, void* pParameter1, unsigned long nParamType2,
+        void* pParameter2, unsigned long nParamType3, void* pParameter3,
+        unsigned long nParamType4, void* pParameter4, unsigned long nParamType5,
+        void* pParameter5, unsigned long nParamType6, void* pParameter6,
+        unsigned long nParamType7, void* pParameter7, unsigned long nParamType8,
+        void* pParameter8, unsigned long nParamType9, void* pParameter9,
+        unsigned long nParamType10, void* pParameter10, unsigned long nParamType11,
+        void* pParameter11, unsigned long nParamType12, void* pParameter12);
+    void AddActionToFront(
+        unsigned long nActionType, unsigned short nGroupId,
+        unsigned long nParamType1, void* pParameter1, unsigned long nParamType2,
+        void* pParameter2, unsigned long nParamType3, void* pParameter3,
+        unsigned long nParamType4, void* pParameter4, unsigned long nParamType5,
+        void* pParameter5, unsigned long nParamType6, void* pParameter6,
+        unsigned long nParamType7, void* pParameter7, unsigned long nParamType8,
+        void* pParameter8, unsigned long nParamType9, void* pParameter9,
+        unsigned long nParamType10, void* pParameter10, unsigned long nParamType11,
+        void* pParameter11, unsigned long nParamType12, void* pParameter12);
+    static void AddActionNodeParameter(CAIActionNode* pNode, unsigned long nParameter, unsigned long nParamType, void* pParameter);
+    unsigned short GetNewGroupID();
+    int GetCurrentActionId();
+    BOOL ClearAction(CAIActionNode* pNode, int bForceClear);
+    void ClearAllActions();
+    BOOL CancelAction(unsigned short nGroupId);
+    void TerminateAISliceAfterAction(unsigned long nActionId);
+    void TestActionList();
+    void RunActions(unsigned long nCalendarDay, unsigned long nTimeOfDay, unsigned __int64 nTimeAvailable);
+    BOOL AIUpdate();
+    void ActivateAI();
+    void DeactivateAI();
+    void UpdateObjectState(int nState, int bForce);
+    void SetLockOrientationToObject(unsigned long oidTarget);
+
+    unsigned long AIActionDoCommand(CAIActionNode* pNode);
+    unsigned long AIActionPauseConversation(CAIActionNode* pNode);
+    unsigned long AIActionPlaySound(CAIActionNode* pNode);
+    unsigned long AIActionResumeConversation(CAIActionNode* pNode);
+    unsigned long AIActionTakeItem(CAIActionNode* pNode);
+    unsigned long AIActionWait(CAIActionNode* pNode);
+    unsigned long AIActionCloseDoor(CAIActionNode* pNode);
+    unsigned long AIActionGiveItem(CAIActionNode* pNode);
+    unsigned long AIActionLock(CAIActionNode* pNode);
+    unsigned long AIActionOpenDoor(CAIActionNode* pNode);
+    unsigned long AIActionOpenLock(CAIActionNode* pNode);
+    unsigned long AIActionPlayAnimation(CAIActionNode* pNode);
+    unsigned long AIActionInteractObject(CAIActionNode* pNode);
+    unsigned long AIActionSpeakStrRef(CAIActionNode* pNode);
+    unsigned long AIActionStartConversation(CAIActionNode* pNode);
+    unsigned long AIActionPlayerCombat(CAIActionNode* pNode);
+
+    CExoString GetHeartbeatScriptName();
+    CResRef GetConversationResref();
+    void SetConversationDelay(float fDelay, unsigned long oidSpeaker);
+    BOOL GetConversationDelay();
+    BOOL GetConversationAlienVOSkip();
+    BOOL SendConversationEntry(unsigned long nEntry, int bOneLiner);
+    BOOL SendConversationReplies();
+    BOOL ReplyConversation(int nReply, unsigned long oidSpeaker, int bForce, unsigned long nFlags);
+    void SetConversationOwner(unsigned long oidOwner);
+    void SetFloatingTextDuration(float fDuration);
+    void UpdateFloatingTextDuration();
+    void SetPlayerReplyEmotion(unsigned long nEmotion);
+    void SetPlayerReplyAnimation(unsigned long nAnimation);
+    BOOL StartConversation(unsigned long oidTarget, const CResRef& cDialog, int bPrivate, int bOneLiner);
+    void StopConversation();
+    void RemoveObjectFromConversation(unsigned long oidObject);
+    BOOL RunConversationOneLiner(const CExoString& sDialog, unsigned long oidTarget, int bPlayAnimation);
+    void UpdateConversation();
+    void DisplayFloatingText(CExoLocString sText, unsigned long nColor, unsigned char nType, const CExoString& sSound, int bQueue, float& fDuration, int nParam1, int nParam2, int nParam3, int nParam4, int nParam5);
+
+    CGameObject* m_pParent;                 // +0
+    int m_nAILevel;                         // +4
+    int m_nFaction;                         // +8
+    unsigned long m_nPriorActivation;       // +12
+    int m_bTerminateAISlice;                // +16
+    CExoLinkedList m_lActionQueue;          // +20
+    unsigned short m_nNextGroupId;          // +32
+    unsigned short m_nCurrentGroupId;       // +34
+    unsigned long m_nStartActionCalendarDay;    // +36
+    unsigned long m_nStartActionTimeOfDay;      // +40
+    unsigned long m_nLastUpdateCalendarDay;     // +44
+    unsigned long m_nLastUpdateTimeOfDay;       // +48
+    float m_fAIUpdateTime;                  // +52
+    int m_nAnimation;                       // +56
+    int m_nAnimationLoops;                  // +60
+    Vector m_vLockOrientation;              // +64
+    unsigned char m_pReserved76[8];         // +76, not named yet
+    CObjectId m_oidLockOnTarget;            // +84
+    int m_bLockOrientation;                 // +88
+    CObjectId m_oidDelayedConversation;     // +92
+    CResRef m_cConversation;                // +96
+    unsigned char m_pReserved112[4];        // +112, not named yet
+    void* m_pConversation;                  // +116
+    CObjectId m_oidConversationOwner;       // +120
+    int m_nConversationEntry;               // +124
+    int m_nConversationReply;               // +128
+    int m_nConversationState;               // +132
+    int m_bConversationPaused;              // +136
+    int m_nConversationFlags;               // +140
+    int m_bInConversation;                  // +144
+    int m_bConversationPrivate;             // +148
+    int m_nPlayerReplyEmotion;              // +152
+    int m_nPlayerReplyAnimation;            // +156
+    unsigned long m_nFloatingTextCalendarDay;   // +160
+    unsigned long m_nFloatingTextTimeOfDay;     // +164
+    int m_bAIActive;                        // +168
+    CSoundCue m_cVoiceCue;                  // +172
+    unsigned char m_pReserved264[4];        // +264, not named yet
+    int m_bPlayerVisible;                   // +268
+    double m_fConversationDelay;            // +272
+    int m_bConversationDelayed;             // +280
+    unsigned char m_pReserved284[4];        // +284, not named yet
+};
+
+#endif
