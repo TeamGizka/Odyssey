@@ -1,3 +1,5 @@
-# The game tree. The folders of the Jade Empire source are added here as their files are carried over.
-# Each folder is one project of the original build; CommonInclude holds the headers they share.
-add_subdirectory(exobase)
+# The game tree. Each folder is one project of the original build; CommonInclude holds the headers they share.
+# A project is built as soon as it holds a source file.
+foreach(project Warriors script Aurora exobase AuroraInterface Math3D exoinput exosound exomovieplayer namegen minigame)
+  add_subdirectory(${project})
+endforeach()
