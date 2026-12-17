@@ -120,6 +120,22 @@ public:
     int ExecuteCommandGetGamePlotAssist(int nCommandId, int nParameters);
     int ExecuteCommandIsHero(int nCommandId, int nParameters);
     int ExecuteCommandIsHumanoid(int nCommandId, int nParameters);
+    int ExecuteCommandGetEventTarget(int nCommandId, int nParameters);
+    int ExecuteCommandIsPlot(int nCommandId, int nParameters);
+    int ExecuteCommandIsDead(int nCommandId, int nParameters);
+    int ExecuteCommandIsControlled(int nCommandId, int nParameters);
+    int ExecuteCommandGetFollowerApproval(int nCommandId, int nParameters);
+    int ExecuteCommandGetPlaceableAutoRemoveKey(int nCommandId, int nParameters);
+    int ExecuteCommandGetPlaceableKeyRequired(int nCommandId, int nParameters);
+    int ExecuteCommandGetPlaceablePickLockLevel(int nCommandId, int nParameters);
+    int ExecuteCommandGetPlaceableTreasureRank(int nCommandId, int nParameters);
+    int ExecuteCommandGetPlaceableTreasureCategory(int nCommandId, int nParameters);
+    int ExecuteCommandGetPlaceableAction(int nCommandId, int nParameters);
+    int ExecuteCommandGetPlaceableBaseType(int nCommandId, int nParameters);
+    int ExecuteCommandGetPlaceableState(int nCommandId, int nParameters);
+    int ExecuteCommandGetPackage(int nCommandId, int nParameters);
+    int ExecuteCommandGetPackageAI(int nCommandId, int nParameters);
+    int ExecuteCommandGetCreatureBodyBag(int nCommandId, int nParameters);
 
     CommandFunction* m_pCommands;
 };

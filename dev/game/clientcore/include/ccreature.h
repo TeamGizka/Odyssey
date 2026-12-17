@@ -407,7 +407,9 @@ public:
     unsigned char m_aAppearanceData[4];
     SmartData::Attribute<CCCreatureStats*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrStats;
     bool          m_bIsHero;
-    unsigned char m_aCombatState[27];
+    unsigned char m_aCombatState[19];
+    int           m_nPackage;
+    int           m_nPackageAI;
     int           m_nStealthMode;
     unsigned char m_aStealthState[5];
     bool          m_bSelectable;
@@ -489,16 +491,28 @@ class CCPlaceable : public CCObject, public ItemPossessor
 public:
     unsigned char m_aPlaceableState[172];
     unsigned short m_nSoundMaterial;
-    unsigned char m_aPlaceableData[250];
+    unsigned char m_aPlaceableData[238];
+    int           m_nPickLockLevel;
+    int           m_bKeyRequired;
+    int           m_bAutoRemoveKey;
     int           m_bHighlightAlways;
     unsigned char m_aPlaceableData2[16];
     int           m_bLinked;
-    unsigned char m_aLinkState[116];
+    unsigned char m_aLinkState[52];
+    unsigned char m_nBaseType;
+    unsigned char m_aBaseTypeState[31];
+    unsigned short m_nState;
+    unsigned char m_aStateData[30];
     SmartData::Attribute<ItemRepository*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrInventory;
-    unsigned char m_aRoomState[32];
+    unsigned char m_aRoomState[4];
+    unsigned short m_nAction;
+    unsigned char m_aActionState[26];
     int           m_nFrontRoomId;
     int           m_nBackRoomId;
-    unsigned char m_aPlaceableTail[64];
+    unsigned char m_aPlaceableTail[12];
+    int           m_nTreasureRank;
+    int           m_nTreasureCategory;
+    unsigned char m_aTreasureState[44];
 };
 
 enum

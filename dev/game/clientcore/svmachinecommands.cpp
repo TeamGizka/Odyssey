@@ -9,6 +9,7 @@
 #include "cclientexoapp.h"
 #include "ccreature.h"
 #include "cobject.h"
+#include "cparty.h"
 
 // PC 0x0064DF50
 int CVirtualMachineCommands::ExecuteCommandPrintInteger(int nCommandId, int nParameters)
@@ -1325,4 +1326,334 @@ void CVirtualMachineCommands::ReportError(ECBase::ECString& sError, int nError)
     {
         sTag = pObject->m_sTag;
     }
+}
+
+// PC 0x00659030
+int CVirtualMachineCommands::ExecuteCommandGetEventTarget(int nCommandId, int nParameters)
+{
+    CScriptEvent* pEvent;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EVENT, (void**)&pEvent))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    unsigned long oidTarget = pEvent->m_nTarget;
+    if (!g_pVirtualMachine->StackPushObject(oidTarget))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        delete pEvent;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00659B10
+int CVirtualMachineCommands::ExecuteCommandIsPlot(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    bool bPlot = false;
+    CCObject* pObject = g_pAppManager->GetObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        bPlot = pObject->m_bPlot;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(bPlot))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065A3A0
+int CVirtualMachineCommands::ExecuteCommandIsDead(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int bDead = FALSE;
+    CCObject* pObject = g_pAppManager->GetObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        bDead = pObject->HasNoPendingActions();
+    }
+    if (!g_pVirtualMachine->StackPushInteger(bDead))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00660C90
+int CVirtualMachineCommands::ExecuteCommandIsControlled(int nCommandId, int nParameters)
+{
+    unsigned long oidCreature;
+    if (!g_pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    BOOL bControlled = g_pAppManager->GetParty()->IsMemberId(oidCreature);
+    if (!g_pVirtualMachine->StackPushInteger(bControlled))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00661190
+int CVirtualMachineCommands::ExecuteCommandGetFollowerApproval(int nCommandId, int nParameters)
+{
+    unsigned long oidFollower;
+    if (!g_pVirtualMachine->StackPopObject(&oidFollower))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCParty* pParty = g_pAppManager->GetParty();
+    int nApproval = 0;
+    if (pParty != NULL)
+    {
+        nApproval = pParty->GetApproval(oidFollower);
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nApproval))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065F020
+int CVirtualMachineCommands::ExecuteCommandGetPlaceableAutoRemoveKey(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    int bAutoRemoveKey = FALSE;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCPlaceable* pPlaceable = g_pAppManager->GetPlaceableById(oidObject);
+    if (pPlaceable != NULL)
+    {
+        bAutoRemoveKey = pPlaceable->m_bAutoRemoveKey;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(bAutoRemoveKey))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065F080
+int CVirtualMachineCommands::ExecuteCommandGetPlaceableKeyRequired(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    int bKeyRequired = FALSE;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCPlaceable* pPlaceable = g_pAppManager->GetPlaceableById(oidObject);
+    if (pPlaceable != NULL)
+    {
+        bKeyRequired = pPlaceable->m_bKeyRequired;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(bKeyRequired))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065F1C0
+int CVirtualMachineCommands::ExecuteCommandGetPlaceablePickLockLevel(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    int nPickLockLevel = 0;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCPlaceable* pPlaceable = g_pAppManager->GetPlaceableById(oidObject);
+    if (pPlaceable != NULL)
+    {
+        nPickLockLevel = pPlaceable->m_nPickLockLevel;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nPickLockLevel))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065F220
+int CVirtualMachineCommands::ExecuteCommandGetPlaceableTreasureRank(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    int nTreasureRank = 0;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCPlaceable* pPlaceable = g_pAppManager->GetPlaceableById(oidObject);
+    if (pPlaceable != NULL)
+    {
+        nTreasureRank = pPlaceable->m_nTreasureRank;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nTreasureRank))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065F280
+int CVirtualMachineCommands::ExecuteCommandGetPlaceableTreasureCategory(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    int nTreasureCategory = 0;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCPlaceable* pPlaceable = g_pAppManager->GetPlaceableById(oidObject);
+    if (pPlaceable != NULL)
+    {
+        nTreasureCategory = pPlaceable->m_nTreasureCategory;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nTreasureCategory))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065EF60
+int CVirtualMachineCommands::ExecuteCommandGetPlaceableAction(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    int nAction = 0;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCPlaceable* pPlaceable = g_pAppManager->GetPlaceableById(oidObject);
+    if (pPlaceable != NULL)
+    {
+        nAction = pPlaceable->m_nAction;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nAction))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065EFC0
+int CVirtualMachineCommands::ExecuteCommandGetPlaceableBaseType(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    int nBaseType = 0;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCPlaceable* pPlaceable = g_pAppManager->GetPlaceableById(oidObject);
+    if (pPlaceable != NULL)
+    {
+        nBaseType = pPlaceable->m_nBaseType;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nBaseType))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065F590
+int CVirtualMachineCommands::ExecuteCommandGetPlaceableState(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    int nState = -1;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCPlaceable* pPlaceable = g_pAppManager->GetPlaceableById(oidObject);
+    if (pPlaceable != NULL)
+    {
+        nState = pPlaceable->m_nState;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nState))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00661430
+int CVirtualMachineCommands::ExecuteCommandGetPackage(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    int nPackage = 0;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCCreature* pCreature = g_pAppManager->GetCreatureById(oidObject);
+    if (pCreature != NULL)
+    {
+        nPackage = pCreature->m_nPackage;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nPackage))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00661490
+int CVirtualMachineCommands::ExecuteCommandGetPackageAI(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    int nPackageAI = 0;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCCreature* pCreature = g_pAppManager->GetCreatureById(oidObject);
+    if (pCreature != NULL)
+    {
+        nPackageAI = pCreature->m_nPackageAI;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nPackageAI))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065F3D0
+int CVirtualMachineCommands::ExecuteCommandGetCreatureBodyBag(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    unsigned long oidBodyBag = VM_OBJECT_INVALID;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCCreature* pCreature = g_pAppManager->GetCreatureById(oidObject);
+    if (pCreature != NULL)
+    {
+        oidBodyBag = pCreature->m_nLinkedPlaceableId;
+    }
+    if (!g_pVirtualMachine->StackPushObject(oidBodyBag))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
 }
