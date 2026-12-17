@@ -4,6 +4,8 @@
 #include "cclientexoapp.h"
 #include "MutableGFF.h"
 #include "m2da.h"
+#include "rules.h"
+#include "PlayerInput.h"
 #include "sscriptevent.h"
 #include "GameModeController.h"
 #include "../OnlineFeatures/OnlineFeatures.h"
@@ -2082,7 +2084,7 @@ void CCParty::PopulatePartyPicker()
         pEntry->m_attrCreature.Set(pHero);
         m_attrPartyPickerList.Get().Add(pEntry);
     }
-    ECBase::ECString sTable(g_sEmptyString);
+    ECBase::ECString sTable(ECBase::ECString::s_sEmptyString);
     if (g_pAppManager->GetModule() != 0)
     {
         sTable = g_pAppManager->GetModule()->GetPartyPickerTable();
@@ -2494,7 +2496,7 @@ CCParty* CCParty::Clone() const
 
 // PC 0x0063A3C0
 CCParty::CCParty(void* a_pOwner, unsigned int a_nId)
-    : CGameObject(OBJECT_TYPE_PARTY, a_nId)
+    : CGameObject(CGameObject::OBJECT_TYPE_PARTY, a_nId)
     , m_attrPartyPickerGUIStatus(0)
     , m_attrAutoLevelDefault(false)
     , m_attrQuickbarLocked(false)

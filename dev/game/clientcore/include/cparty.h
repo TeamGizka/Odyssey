@@ -267,14 +267,6 @@ struct SurvivalFlags
 
 const int BODY_TYPE_QUADRUPED = 2;
 
-class PlayerInput
-{
-public:
-    void SetQuadrupedControls(bool a_bQuadruped);
-};
-
-extern PlayerInput* g_pPlayerInput;
-
 const int PROPERTY_SIMPLE_EXPERIENCE = 19;
 const int APPROVAL_MIN = -100;
 const int APPROVAL_MAX = 100;
@@ -289,7 +281,6 @@ const int PARTY_PICKER_STATE_HERO = 7;
 const int PARTY_PICKER_GUI_STATUS_DEFAULT = 2;
 const int PARTY_PICKER_COLUMN_TAG = 2;
 
-extern const ECBase::ECString g_sEmptyString;
 const int PARTY_PICKER_STATE_AVAILABLE = 2;
 
 enum

@@ -14,6 +14,8 @@ public:
     static void DeleteObject(unsigned int nId, bool bDelete);
 
     static const unsigned char SUCCESS;
+    static const unsigned char BAD_ID;
+    static const unsigned long INVALIDOBJID;
 };
 
 #endif // GAMEOBJECTARRAY_H

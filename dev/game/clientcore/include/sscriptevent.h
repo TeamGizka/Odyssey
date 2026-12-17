@@ -145,6 +145,4 @@ public:
     unsigned char    m_aEventData[12];
 };
 
-extern CVirtualMachine* g_pVirtualMachine;
-
 #endif // SSCRIPTEVENT_H

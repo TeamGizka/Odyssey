@@ -3,6 +3,8 @@
 #include "FloatyManager.h"
 #include "cparty.h"
 #include "m2da.h"
+#include "rules.h"
+#include "coptions.h"
 
 // PC 0x0069E480
 void CCCreature::SetIsHero(bool a_bIsHero)

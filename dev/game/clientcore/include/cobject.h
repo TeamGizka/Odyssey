@@ -105,34 +105,6 @@ enum
     ANIMATION_TYPE_RECOVERY = 32
 };
 
-extern const unsigned char OBJECT_TYPE_MODULE;
-extern const unsigned char OBJECT_TYPE_AREA;
-extern const unsigned char OBJECT_TYPE_CREATURE;
-extern const unsigned char OBJECT_TYPE_ITEM;
-extern const unsigned char OBJECT_TYPE_TRIGGER;
-extern const unsigned char OBJECT_TYPE_PROJECTILE;
-extern const unsigned char OBJECT_TYPE_PLACEABLE;
-extern const unsigned char OBJECT_TYPE_AREAOFEFFECTOBJECT;
-extern const unsigned char OBJECT_TYPE_SOUND;
-extern const unsigned char OBJECT_TYPE_PARTY;
-extern const unsigned char OBJECT_TYPE_MAPLOCATION;
-extern const unsigned char OBJECT_TYPE_MAPOBJECT;
-
-enum GameObjectType
-{
-    GAME_OBJECT_TYPE_MODULE = 3,
-    GAME_OBJECT_TYPE_AREA = 4,
-    GAME_OBJECT_TYPE_STORE = 5,
-    GAME_OBJECT_TYPE_CREATURE = 6,
-    GAME_OBJECT_TYPE_ITEM = 7,
-    GAME_OBJECT_TYPE_TRIGGER = 8,
-    GAME_OBJECT_TYPE_PROJECTILE = 9,
-    GAME_OBJECT_TYPE_PLACEABLE = 10,
-    GAME_OBJECT_TYPE_AREAOFEFFECTOBJECT = 12,
-    GAME_OBJECT_TYPE_WAYPOINT = 13,
-    GAME_OBJECT_TYPE_SOUND = 15
-};
-
 struct AppearanceData
 {
     unsigned char m_aResource[38];
@@ -471,6 +443,23 @@ public:
     bool             m_bForceHighlight;
     bool             m_bRegisteredWithAI;
     void*            m_pGraphicsObject;
+};
+
+extern bool g_bHighlightAll;
+
+enum CObjectType
+{
+    C_OBJECT_TYPE_MODULE = 3,
+    C_OBJECT_TYPE_AREA = 4,
+    C_OBJECT_TYPE_STORE = 5,
+    C_OBJECT_TYPE_CREATURE = 6,
+    C_OBJECT_TYPE_ITEM = 7,
+    C_OBJECT_TYPE_TRIGGER = 8,
+    C_OBJECT_TYPE_PROJECTILE = 9,
+    C_OBJECT_TYPE_PLACEABLE = 10,
+    C_OBJECT_TYPE_AREA_OF_EFFECT = 12,
+    C_OBJECT_TYPE_WAYPOINT = 13,
+    C_OBJECT_TYPE_SOUND = 15
 };
 
 #endif // COBJECT_H

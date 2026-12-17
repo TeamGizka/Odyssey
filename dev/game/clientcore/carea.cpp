@@ -674,17 +674,17 @@ void CCArea::AddObjectToArea(unsigned int nId)
     {
         switch (pObject->m_nObjectType)
         {
-        case GAME_OBJECT_TYPE_STORE:
-        case GAME_OBJECT_TYPE_TRIGGER:
-        case GAME_OBJECT_TYPE_PLACEABLE:
-        case GAME_OBJECT_TYPE_AREAOFEFFECTOBJECT:
-        case GAME_OBJECT_TYPE_WAYPOINT:
-        case GAME_OBJECT_TYPE_SOUND:
+        case C_OBJECT_TYPE_STORE:
+        case C_OBJECT_TYPE_TRIGGER:
+        case C_OBJECT_TYPE_PLACEABLE:
+        case C_OBJECT_TYPE_AREA_OF_EFFECT:
+        case C_OBJECT_TYPE_WAYPOINT:
+        case C_OBJECT_TYPE_SOUND:
             AddOwnedObject(nId);
             break;
-        case GAME_OBJECT_TYPE_CREATURE:
-        case GAME_OBJECT_TYPE_ITEM:
-        case GAME_OBJECT_TYPE_PROJECTILE:
+        case C_OBJECT_TYPE_CREATURE:
+        case C_OBJECT_TYPE_ITEM:
+        case C_OBJECT_TYPE_PROJECTILE:
             AddAreaObject(nId);
             break;
         default:

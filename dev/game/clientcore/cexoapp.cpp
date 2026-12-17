@@ -43,7 +43,7 @@ CCItem* CClientExoApp::GetItemById(unsigned int nId)
     CGameObject* pObject = NULL;
     if (m_pObjectArray->GetGameObject(nId, &pObject) == GameObjectArray::SUCCESS)
     {
-        if (pObject != NULL && pObject->m_nObjectType == OBJECT_TYPE_ITEM)
+        if (pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_ITEM)
         {
             return pObject->AsItem();
         }
@@ -57,7 +57,7 @@ CCCreature* CClientExoApp::GetCreatureById(unsigned int nId)
     CGameObject* pObject = NULL;
     if (m_pObjectArray->GetGameObject(nId, &pObject) == GameObjectArray::SUCCESS)
     {
-        if (pObject != NULL && pObject->m_nObjectType == OBJECT_TYPE_CREATURE)
+        if (pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_CREATURE)
         {
             return pObject->AsCreature();
         }
@@ -71,7 +71,7 @@ CCModule* CClientExoApp::GetModuleById(unsigned int nId)
     CGameObject* pObject = NULL;
     if (m_pObjectArray->GetGameObject(nId, &pObject) == GameObjectArray::SUCCESS)
     {
-        if (pObject != NULL && pObject->m_nObjectType == OBJECT_TYPE_MODULE)
+        if (pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_MODULE)
         {
             return pObject->AsModule();
         }
@@ -85,7 +85,7 @@ CCArea* CClientExoApp::GetAreaById(unsigned int nId)
     CGameObject* pObject = NULL;
     if (m_pObjectArray->GetGameObject(nId, &pObject) == GameObjectArray::SUCCESS)
     {
-        if (pObject != NULL && pObject->m_nObjectType == OBJECT_TYPE_AREA)
+        if (pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_AREA)
         {
             return pObject->AsArea();
         }
@@ -99,7 +99,7 @@ CCSoundObject* CClientExoApp::GetSoundObjectById(unsigned int nId)
     CGameObject* pObject = NULL;
     if (m_pObjectArray->GetGameObject(nId, &pObject) == GameObjectArray::SUCCESS)
     {
-        if (pObject != NULL && pObject->m_nObjectType == OBJECT_TYPE_SOUND)
+        if (pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_SOUND)
         {
             return pObject->AsSoundObject();
         }
@@ -113,7 +113,7 @@ MapObject* CClientExoApp::GetMapObjectById(unsigned int nId)
     CGameObject* pObject = NULL;
     if (m_pObjectArray->GetGameObject(nId, &pObject) == GameObjectArray::SUCCESS)
     {
-        if (pObject != NULL && pObject->m_nObjectType == OBJECT_TYPE_MAPOBJECT)
+        if (pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_MAPOBJECT)
         {
             return pObject->AsMapObject();
         }
@@ -127,7 +127,7 @@ MapLocation* CClientExoApp::GetMapLocationById(unsigned int nId)
     CGameObject* pObject = NULL;
     if (m_pObjectArray->GetGameObject(nId, &pObject) == GameObjectArray::SUCCESS)
     {
-        if (pObject != NULL && pObject->m_nObjectType == OBJECT_TYPE_MAPLOCATION)
+        if (pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_MAPLOCATION)
         {
             return pObject->AsMapLocation();
         }
@@ -141,7 +141,7 @@ CCTrigger* CClientExoApp::GetTriggerById(unsigned int nId)
     CGameObject* pObject = NULL;
     if (m_pObjectArray->GetGameObject(nId, &pObject) == GameObjectArray::SUCCESS)
     {
-        if (pObject != NULL && pObject->m_nObjectType == OBJECT_TYPE_TRIGGER)
+        if (pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_TRIGGER)
         {
             return pObject->AsTrigger();
         }
@@ -155,7 +155,7 @@ CCProjectile* CClientExoApp::GetProjectileById(unsigned int nId)
     CGameObject* pObject = NULL;
     if (m_pObjectArray->GetGameObject(nId, &pObject) == GameObjectArray::SUCCESS)
     {
-        if (pObject != NULL && pObject->m_nObjectType == OBJECT_TYPE_PROJECTILE)
+        if (pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_PROJECTILE)
         {
             return pObject->AsProjectile();
         }
@@ -169,7 +169,7 @@ CCPlaceable* CClientExoApp::GetPlaceableById(unsigned int nId)
     CGameObject* pObject = NULL;
     if (m_pObjectArray->GetGameObject(nId, &pObject) == GameObjectArray::SUCCESS)
     {
-        if (pObject != NULL && pObject->m_nObjectType == OBJECT_TYPE_PLACEABLE)
+        if (pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_PLACEABLE)
         {
             return pObject->AsPlaceable();
         }
@@ -183,7 +183,7 @@ CCAreaOfEffectObject* CClientExoApp::GetAreaOfEffectObjectById(unsigned int nId)
     CGameObject* pObject = NULL;
     if (m_pObjectArray->GetGameObject(nId, &pObject) == GameObjectArray::SUCCESS)
     {
-        if (pObject != NULL && pObject->m_nObjectType == OBJECT_TYPE_AREAOFEFFECTOBJECT)
+        if (pObject != NULL && pObject->m_nObjectType == CGameObject::OBJECT_TYPE_AREAOFEFFECTOBJECT)
         {
             return pObject->AsAreaOfEffectObject();
         }

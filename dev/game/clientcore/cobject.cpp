@@ -391,7 +391,7 @@ void CCObject::OnOrientationChanged()
     AnimBase* pAnimBase = GetAnimBase();
     if (pAnimBase)
     {
-        pAnimBase->SetFacingSmooth(m_vOrientation, m_nObjectType == OBJECT_TYPE_CREATURE);
+        pAnimBase->SetFacingSmooth(m_vOrientation, m_nObjectType == CGameObject::OBJECT_TYPE_VISUALEFFECT);
     }
     m_attrFacing.Set(m_vOrientation.GetFacing());
 }
@@ -1780,14 +1780,14 @@ void CCObject::ProcessEventWithScript(CScriptEvent** ppEvent, const ECBase::ECSt
                                 pListenerObject->ProcessScriptEvent(&pCreated);
                                 pListenerObject->m_pCurrentItemEvent = 0;
                             }
-                            else if (pObject->m_nObjectType == GAME_OBJECT_TYPE_AREA)
+                            else if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
                             {
                                 CCArea* pArea = pObject->AsArea();
                                 pArea->m_pCurrentEvent = *ppEvent;
                                 pArea->ProcessScriptEvent(pCreated);
                                 pArea->m_pCurrentEvent = 0;
                             }
-                            else if (pObject->m_nObjectType == GAME_OBJECT_TYPE_MODULE)
+                            else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
                             {
                                 CCModule* pModule = pObject->AsModule();
                                 pModule->m_pCurrentEvent = *ppEvent;
@@ -2201,7 +2201,7 @@ CCObject::CCObject(unsigned char nObjectType, unsigned int nId)
     m_bSelectionLocked = true;
     m_nSelectionFlags = 0;
     m_bPositionUpdatePending = false;
-    m_nAreaId = (unsigned int)-1;
+    m_nAreaId = GameObjectArray::INVALIDOBJID;
     m_bAnimBaseCreated = false;
     m_bPlotDestination = false;
     m_bPlotGiver = false;

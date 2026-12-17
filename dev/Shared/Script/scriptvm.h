@@ -574,4 +574,6 @@ public:
     BOOL m_bProfileOpCodes;
 };
 
+extern CVirtualMachine* g_pVirtualMachine;
+
 #endif // SCRIPTVM_H

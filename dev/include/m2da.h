@@ -215,16 +215,6 @@ public:
     M2DA*                                    m_pTableList;
 };
 
-class CRules
-{
-public:
-    void*          m_pRulesData;
-    CTwoDimArrays* m_p2DArrays;
-
-    bool Get2DAFloat(int n2DA, int nRow, unsigned int nColumn, float& fValue);
-};
-
-extern CRules* g_pRules;
 extern CTwoDimArrays* g_pTwoDimArrays;
 
 #endif // M2DA_H

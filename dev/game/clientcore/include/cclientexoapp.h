@@ -71,10 +71,7 @@ public:
     unsigned int  m_nCreatureId;
 };
 
-class CPlotManager;
-extern CPlotManager* g_pPlotManager;
-extern bool g_bHighlightAll;
-extern const float GAME_SPEED_EVENT_DURATION;
+#define GAME_SPEED_EVENT_DURATION 0.1f
 
 class CAIMaster
 {
@@ -82,16 +79,6 @@ public:
     void RemoveObject(CCObject* pObject);
     void AddObject(CCObject* pObject);
 };
-
-class CClientOptions
-{
-public:
-    unsigned char m_aOptions[216];
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowPartyDamageNumbers;
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowHostileDamageNumbers;
-};
-
-extern CClientOptions* g_pClientOptions;
 
 class CClientExoApp
 {

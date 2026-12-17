@@ -10,4 +10,6 @@ public:
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification> m_attrEnabled;
 };
 
+extern CPlotManager* g_pPlotManager;
+
 #endif // SPLOTMANAGER_H

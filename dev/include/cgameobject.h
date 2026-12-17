@@ -34,6 +34,24 @@ struct CResStruct;
 class CGameObject
 {
 public:
+    static const unsigned char OBJECT_TYPE_GUI;
+    static const unsigned char OBJECT_TYPE_TILE;
+    static const unsigned char OBJECT_TYPE_MODULE;
+    static const unsigned char OBJECT_TYPE_AREA;
+    static const unsigned char OBJECT_TYPE_CREATURE;
+    static const unsigned char OBJECT_TYPE_ITEM;
+    static const unsigned char OBJECT_TYPE_TRIGGER;
+    static const unsigned char OBJECT_TYPE_PROJECTILE;
+    static const unsigned char OBJECT_TYPE_PLACEABLE;
+    static const unsigned char OBJECT_TYPE_AREAOFEFFECTOBJECT;
+    static const unsigned char OBJECT_TYPE_WAYPOINT;
+    static const unsigned char OBJECT_TYPE_STORE;
+    static const unsigned char OBJECT_TYPE_SOUND;
+    static const unsigned char OBJECT_TYPE_PARTY;
+    static const unsigned char OBJECT_TYPE_MAPLOCATION;
+    static const unsigned char OBJECT_TYPE_VISUALEFFECT;
+    static const unsigned char OBJECT_TYPE_MAPOBJECT;
+
     CGameObject(unsigned char nObjectType, unsigned int nId);
     virtual ~CGameObject();
     virtual void SetId(unsigned int nId) {}
