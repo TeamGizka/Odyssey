@@ -248,25 +248,25 @@ class AuroraShaderObject
 public:
     AuroraShaderObject()
     {
-        m_pVertexShader = 0;
         m_pDeclaration = 0;
+        m_pVertexShader = 0;
     }
     ~AuroraShaderObject()
     {
-        if (m_pVertexShader != 0)
-        {
-            m_pVertexShader->Release();
-            m_pVertexShader = 0;
-        }
         if (m_pDeclaration != 0)
         {
             m_pDeclaration->Release();
             m_pDeclaration = 0;
         }
+        if (m_pVertexShader != 0)
+        {
+            m_pVertexShader->Release();
+            m_pVertexShader = 0;
+        }
     }
 
-    IDirect3DVertexShader9* m_pVertexShader;
     IDirect3DVertexDeclaration9* m_pDeclaration;
+    IDirect3DVertexShader9* m_pVertexShader;
 };
 
 // One pixel shader the renderer loads: the shader model 2 file, the shader model 1 file, the slot it fills.
@@ -285,6 +285,8 @@ public:
     enum { INVALID_POOL = 0xFFFFFFFF };
     // Fewest quads the shared quad index buffer is built for.
     enum { MIN_QUAD_INDEX_COUNT = 0x4000 };
+    // Most vertices one quad draw call takes.
+    enum { MAX_QUAD_VERTICES = 60000 };
 
     static void SetFilmNoiseTexture(CAurTexture* pTexture);
     static void SetShockDistortionTexture(CAurTexture* pTexture);
@@ -319,7 +321,8 @@ public:
     static void* BeginSoftwareSkinning();
     static void EndSoftwareSkinning();
     static void SetMultiSampleType(D3DMULTISAMPLE_TYPE nType);
-    static void RenderObjectsVTCQuadUP(RenderVertexVTC* pVertices, int nQuads);
+    static void RenderObjectsVTCQuad(unsigned int nPool, int nVertices);
+    static void RenderObjectsVTCQuadUP(RenderVertexVTC* pVertices, int nVertices);
     static void ShutdownPool();
     static void SetD3DDevice(IDirect3DDevice9* pDevice);
     static void ShutdownForDevice();
@@ -369,6 +372,7 @@ public:
     static IDirect3DSurface9* cm_TextureDepthBuffer;
     static unsigned int cm_uiCurrentStage;
     static bool cm_bEnabledVertexProgram;
+    static int cm_bProgramLoaded;
     static VertexProgramManager cm_VertexProgramManager;
     static ImmRender* m_pImmRender;
     static IDirect3DVertexBuffer9* lpVbSkin;
@@ -483,6 +487,7 @@ public:
                                   const unsigned char* pBlue, float fFade);
     static float cm_fGamma;
     static float cm_fBrightenFadeTimeLeft;
+    static bool cm_bBrightenUseGamma;
     static unsigned char cm_rgRedBrightenCurve[256];
     static unsigned char cm_rgGreenBrightenCurve[256];
     static unsigned char cm_rgBlueBrightenCurve[256];
