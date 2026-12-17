@@ -2,6 +2,7 @@
 #define TLKSTRING_H
 
 #include "../Shared/BaseClasses/ECString.h"
+#include "../Shared/BaseClasses/ECMap.h"
 
 class TlkString
 {
@@ -51,5 +52,10 @@ public:
     bool             m_bValid;
     bool             m_bHasString;
 };
+
+static ECBase::ECMap<unsigned int, TlkString> s_mStrRefStrings;
+static ECBase::ECMap<unsigned int, TlkString> s_mStrRefOverrides;
+static ECBase::ECMap<unsigned int, TlkString> s_mStrRefFeminineStrings;
+static ECBase::ECMap<unsigned int, TlkString> s_mStrRefFeminineOverrides;
 
 #endif // TLKSTRING_H

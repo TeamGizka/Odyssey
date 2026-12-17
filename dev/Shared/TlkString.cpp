@@ -33,7 +33,7 @@ TlkString::TlkString()
 }
 
 // PC 0x004D1C30
-TlkString& TlkString::operator=(const ECString& a_sString)
+TlkString& TlkString::operator=(const ECBase::ECString& a_sString)
 {
     Reset();
     SetString(a_sString);

@@ -13,8 +13,8 @@ public:
     typedef std::map<K, V> BaseMap;
 
     ECMap(V a_DefaultValue = V())
-        : m_DefaultValue(a_DefaultValue)
     {
+        m_DefaultValue = a_DefaultValue;
     }
 
     class Position
