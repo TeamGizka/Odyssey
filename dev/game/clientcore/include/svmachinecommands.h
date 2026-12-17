@@ -118,6 +118,8 @@ public:
     int ExecuteCommandGetPCSpeaker(int nCommandId, int nParameters);
     int ExecuteCommandGetShowSpecialMoveFloaties(int nCommandId, int nParameters);
     int ExecuteCommandGetGamePlotAssist(int nCommandId, int nParameters);
+    int ExecuteCommandIsHero(int nCommandId, int nParameters);
+    int ExecuteCommandIsHumanoid(int nCommandId, int nParameters);
 
     CommandFunction* m_pCommands;
 };

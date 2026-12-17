@@ -7,6 +7,8 @@
 #include "coptions.h"
 #include "sscriptevent.h"
 #include "cclientexoapp.h"
+#include "ccreature.h"
+#include "cobject.h"
 
 // PC 0x0064DF50
 int CVirtualMachineCommands::ExecuteCommandPrintInteger(int nCommandId, int nParameters)
@@ -1269,4 +1271,58 @@ int CVirtualMachineCommands::ExecuteCommandGetGamePlotAssist(int nCommandId, int
         return VM_ERROR_STACK_OVERFLOW;
     }
     return VM_SUCCESS;
+}
+
+// PC 0x00660A20
+int CVirtualMachineCommands::ExecuteCommandIsHero(int nCommandId, int nParameters)
+{
+    unsigned long oidCreature;
+    if (!g_pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    BOOL bHero = FALSE;
+    CCObject* pObject = g_pAppManager->GetObjectById(oidCreature);
+    if (pObject != NULL && pObject->AsCreature() != NULL && pObject->AsCreature()->m_bIsHero == TRUE)
+    {
+        bHero = TRUE;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(bHero))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00666450
+int CVirtualMachineCommands::ExecuteCommandIsHumanoid(int nCommandId, int nParameters)
+{
+    unsigned long oidCreature;
+    if (!g_pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    bool bHumanoid = false;
+    CCObject* pObject = g_pAppManager->GetObjectById(oidCreature);
+    if (pObject != NULL && pObject->AsCreature() != NULL && pObject->AsCreature()->IsHumanoid())
+    {
+        bHumanoid = true;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(bHumanoid))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00652890
+void CVirtualMachineCommands::ReportError(ECBase::ECString& sError, int nError)
+{
+    ECBase::ECString sMessage;
+    ECBase::ECString sTag;
+    CCObject* pObject = g_pAppManager->GetObjectById(m_oidObject);
+    if (pObject != NULL)
+    {
+        sTag = pObject->m_sTag;
+    }
 }
