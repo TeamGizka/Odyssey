@@ -24,10 +24,9 @@ public:
     void SetNoScript(CResRef cNoScript);
     void SetMGData(int nGroupId, const CExoString& sArea, const CExoString& sWaypoint);
 
-    unsigned char m_pReserved212[1148];     // +212, not named yet
-    CGuiTextParams m_cYesText;              // +1360
-    unsigned char m_pReserved1416[652];     // +1416, not named yet
-    CGuiTextParams m_cNoText;               // +2068
+    unsigned char m_pReserved212[496];      // +212, not named yet
+    CGuiButton m_btnYes;                    // +708
+    CGuiButton m_btnNo;                     // +1416
     unsigned char m_pReserved2124[4];       // +2124, not named yet
     CResRef m_cNoScript;                    // +2128
     CExoString m_sMGArea;                   // +2144

@@ -133,6 +133,10 @@ public:
     void Play2DOneShotCue(const CExoString& sCue, unsigned long nFlags);
     void Play3DOneShotCue(const CExoString& sCue, Vector vPosition, unsigned long nFlags);
     void SetMusicState(unsigned short nState, int bImmediate, int bForce);
+    void SetSoundFXVolume(float fVolume);
+    void SetMusicVolume(float fVolume);
+    void SetSliderVolume(float fVolume);
+    void SetVoiceVolume(float fVolume);
 
     unsigned char m_pReserved0[608];        // +0, not named yet
     int m_bAudioStarted;                    // +608
@@ -225,5 +229,6 @@ public:
 };
 
 extern CExoSound* g_pExoSound;
+extern bool EnvironmentalFXEnabled;
 
 #endif

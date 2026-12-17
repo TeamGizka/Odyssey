@@ -435,6 +435,10 @@ public:
 
     void SetMaxValue(int nMaxValue);
     void SetCurValue(int nValue);
+    int GetCurValue()
+    {
+        return m_nCurValue;
+    }
     int GetValueFromPosition(int nPosition);
 
     int m_nMaxValue;

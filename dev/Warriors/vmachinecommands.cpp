@@ -29063,8 +29063,8 @@ int CVirtualMachineCommands::ExecuteCommandMGConfirmation(int nCommandId, int nP
         g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
         CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
         pConfirmation->SetTextLabel(nMessage);
-        pConfirmation->m_cYesText.SetStrRef(TLK_STRREF_MG_CONFIRMATION_YES);
-        pConfirmation->m_cNoText.SetStrRef(TLK_STRREF_MG_CONFIRMATION_NO);
+        pConfirmation->m_btnYes.m_cText.m_cParams.SetStrRef(TLK_STRREF_MG_CONFIRMATION_YES);
+        pConfirmation->m_btnNo.m_cText.m_cParams.SetStrRef(TLK_STRREF_MG_CONFIRMATION_NO);
         pConfirmation->SetNoScript(CResRef(sNoScript));
         pConfirmation->SetMGData(nGroupId, sArea, sWaypoint);
         nResult = 0;

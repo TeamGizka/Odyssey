@@ -71,10 +71,10 @@ public:
     float m_afDamageGivenModifier[GAMEOPTIONS_NUM_DIFFICULTIES];    // +64
     float m_afMinigameDamageModifier[GAMEOPTIONS_NUM_DIFFICULTIES]; // +84
     char* m_asButtonImages[GAMEOPTIONS_NUM_BUTTONS];                // +104
-    int m_nSoundFXVolume;                   // +144
-    int m_nMusicVolume;                     // +148
-    int m_nMovieVolume;                     // +152
-    int m_nVoiceVolume;                     // +156
+    unsigned int m_nSoundFXVolume;          // +144
+    unsigned int m_nMusicVolume;            // +148
+    unsigned int m_nMovieVolume;            // +152
+    unsigned int m_nVoiceVolume;            // +156
     int m_nReserved160;                     // +160, not named yet
     int m_nReserved164;                     // +164, not named yet
     int m_nReserved168;                     // +168, not named yet

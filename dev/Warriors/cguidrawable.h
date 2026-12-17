@@ -109,7 +109,7 @@ public:
     void SetColor(const Vector& vColor);
 
     CExoString m_sText;
-    int m_nStrRef;
+    unsigned int m_nStrRef;
     CResRef m_cFont;
     Vector m_vColor;
     float m_fAlpha;
