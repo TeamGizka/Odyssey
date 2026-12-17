@@ -3,6 +3,7 @@
 
 #include "cobject.h"
 #include "Inventory.h"
+#include "sscriptevent.h"
 
 class CCItem;
 class PartyTactics;
@@ -139,6 +140,17 @@ public:
     virtual int IsControlLocked() const;
     virtual int LoadFromTemplate(const CResRef& a_resTemplate, bool a_bLoadInventory, const ECBase::ECString* a_pTag);
     virtual void InitializeCreature(int a_nReason);
+    virtual void SetSelectable(bool bSelectable);
+    virtual void SetWeaponState(int nWeaponState);
+    virtual int GetLevelOfDetail() const;
+    virtual void SetGroupId(int nGroupId);
+    void SetIsHero(bool a_bIsHero);
+    void SetTurning(bool a_bTurning);
+    AttackImpactData* GetMainHandAttackImpact();
+    AttackImpactData* GetOffHandAttackImpact();
+    CommandEventData* GetCommandData();
+    virtual void OnOrientationChanged();
+    void OnGroupIdChanged(int a_nOldGroupId, int a_nNewGroupId);
 
     unsigned char m_aCreatureHeader[228];
     SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAttributes;
@@ -154,7 +166,12 @@ public:
     bool          m_bIsHero;
     unsigned char m_aCombatState[36];
     bool          m_bSelectable;
-    unsigned char m_aCommandState[886];
+    unsigned char m_aCommandState[838];
+    bool          m_bTurnStateSet;
+    bool          m_bTurning;
+    unsigned char m_aTurnState[18];
+    ScriptEventArray m_ScriptEvents;
+    unsigned char m_aScriptEventState[16];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrUserSelected;
     unsigned char m_aSelectionState[40];
     ECBase::ECDynArray<unsigned int> m_aTriggers;
@@ -165,6 +182,9 @@ public:
     SmartData::Attribute<PartyTactics*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrTactics;
     unsigned char m_aMapState[164];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowAsAllyOnMap;
+    unsigned char m_aCreatureTail[60];
+    float         m_fSelectionTimer;
+    unsigned char m_aCreatureEnd[28];
 };
 
 class CCItem : public CCObject
