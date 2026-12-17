@@ -1913,3 +1913,24 @@ int CVirtualMachineCommands::ExecuteCommandSetPlotGiver(int nCommandId, int nPar
     }
     return VM_SUCCESS;
 }
+
+// PC 0x00666550
+int CVirtualMachineCommands::ExecuteCommandIsMoving(int nCommandId, int nParameters)
+{
+    unsigned long oidCreature = VM_OBJECT_INVALID;
+    if (!g_pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    BOOL bMoving = FALSE;
+    CCCreature* pCreature = g_pAppManager->GetCreatureById(oidCreature);
+    if (pCreature != NULL)
+    {
+        bMoving = pCreature->m_bMoving != 0;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(bMoving))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}

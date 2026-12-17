@@ -148,6 +148,7 @@ public:
     int ExecuteCommandGetObjectType(int nCommandId, int nParameters);
     int ExecuteCommandSetPlot(int nCommandId, int nParameters);
     int ExecuteCommandSetPlotGiver(int nCommandId, int nParameters);
+    int ExecuteCommandIsMoving(int nCommandId, int nParameters);
 
     CommandFunction* m_pCommands;
 };

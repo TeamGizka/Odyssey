@@ -422,7 +422,9 @@ public:
     ECBase::ECString m_sSoundSet;
     unsigned char m_aSoundSetState[256];
     bool          m_bInteractiveState;
-    unsigned char m_aCommandData[155];
+    unsigned char m_aCommandData[123];
+    int           m_bMoving;
+    unsigned char m_aMovingState[28];
     bool          m_bTurnStateSet;
     bool          m_bTurning;
     unsigned char m_aTurnState[18];
