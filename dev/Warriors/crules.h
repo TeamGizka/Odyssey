@@ -32,8 +32,10 @@
 #define TWODA_HENCHSTATES       62
 #define TWODA_STYLECOST         65
 #define TWODA_SOUNDSET          74
+#define TWODA_STYLEDATA         77
 #define TWODA_COMBATMODES       80
 #define TWODA_POWERUPS          81
+#define TWODA_COMBATLOG         82
 #define TWODA_HENCHMEN          84
 #define TWODA_SPELLS            13
 #define TWODA_DIFFMODIFY        93

@@ -38,6 +38,7 @@ public:
     static void RestorePostponedEffects(CObjectId oidTarget);
     static void Clean();
     static CCrustEffect* Create(int nEffect, CObjectId oidTarget, EffectLodability nLod, int nDuration, int bLoop, int bInstant, int bAttach);
+    void SetDeletedByLod();
 };
 
 #endif

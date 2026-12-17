@@ -18,6 +18,7 @@ class CStyleGroup
 {
 public:
     CStyleGroup();
+    ~CStyleGroup() { Clean(); }
 
     void Load(int nStyleData, unsigned int nNameStrRef, unsigned int nDescriptionStrRef, const CResRef& cIcon,
               int nRows, int nWeaponCount, const CResRef& cWeapon, int nDuration, float fHealRate,
@@ -70,7 +71,7 @@ class CStyleTreeStorage
 {
 public:
     CStyleTreeStorage();
-    ~CStyleTreeStorage();
+    ~CStyleTreeStorage() { Clean(); }
 
     void Load();
     void Clean();

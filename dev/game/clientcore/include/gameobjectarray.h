@@ -71,7 +71,7 @@ public:
     virtual ~CGameObject()
     {
     }
-    // PC 0x0060E760
+    //
     virtual void SetId(unsigned long nId)
     {
     }

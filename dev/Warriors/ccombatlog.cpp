@@ -1,0 +1,55 @@
+///////////////////////////////////////////////////////////////////////////////
+//  ccombatlog.cpp
+//
+//  The combat log: one line per combat event, tagged from combatlog.2da.
+///////////////////////////////////////////////////////////////////////////////
+
+#include "ccombatlog.h"
+#include "crules.h"
+#include "cappbase.h"
+#include "ccampaign.h"
+#include "carea.h"
+
+extern int memoryused;
+
+// PC 0x0044AA10
+void CCombatLog::LogMessage(int nType, const CExoString& sMessage, const CExoString& sParam1, const CExoString& sParam2, const CExoString& sParam3)
+{
+    CExoString sLine;
+    CExoString sTag;
+
+    g_pRules->m_p2DArrays->Get2DA(TWODA_COMBATLOG)->GetCExoStringEntry(nType, "Tag", &sTag);
+    if (!sTag.IsEmpty())
+    {
+        sLine = sTag + ", ";
+    }
+    if (!sMessage.IsEmpty())
+    {
+        sLine = sLine + sMessage;
+    }
+    if (!sParam1.IsEmpty())
+    {
+        sLine = sLine + ", " + sParam1;
+    }
+    if (!sParam2.IsEmpty())
+    {
+        sLine = sLine + ", " + sParam2;
+    }
+    if (!sParam3.IsEmpty())
+    {
+        sLine = sLine + ", " + sParam3;
+    }
+
+    int nTimeStamp = 0;
+    g_pRules->m_p2DArrays->Get2DA(TWODA_COMBATLOG)->GetINTEntry(nType, "TimeStamp", &nTimeStamp);
+    g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat(sLine.CStr());
+}
+
+// PC 0x0044AD50
+void CCombatLog::LogMemory()
+{
+    CExoString sMessage;
+    CArea* pArea = g_pAppBase->m_pCampaign->GetActiveArea();
+    sMessage.Format(" Area: %s Memory: %5.2f", pArea->m_cResRef.GetResRefStr(), memoryused / 1024.0f);
+    LogMessage(0, sMessage, "", "", "");
+}
