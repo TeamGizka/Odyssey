@@ -153,8 +153,8 @@ bool CCObject::HasSkeleton() const
 int CCObject::GetBlendTime(int nDuration, float fBlendFlag)
 {
     int nPercent = 20;
-    if ((fBlendFlag + 0.000001f < -2.0f || fBlendFlag - 0.000001f > -2.0f) &&
-        fBlendFlag + 0.000001f >= -3.0f && fBlendFlag - 0.000001f <= -3.0f)
+    if ((fBlendFlag + 0.000001 < -2.0 || !(fBlendFlag - 0.000001 <= -2.0)) &&
+        !(fBlendFlag + 0.000001 < -3.0) && fBlendFlag - 0.000001 <= -3.0)
     {
         nPercent = 5;
     }
@@ -850,8 +850,8 @@ void CCObject::RemoveVisualEffects(CCEffect* pEffect)
 // PC 0x00696060
 int CCObject::GetNextLoopingAnimation(int nCurrent, int nAnimation)
 {
-    int nNext = nAnimation;
     int nGroup = AnimationTable::GetAnimationGroup(nCurrent);
+    int nNext = nAnimation;
     if (nGroup == AnimationTable::GetAnimationGroup(nAnimation) && nGroup != 0 && !IsLoopingAnimation(nAnimation))
     {
         for (int i = 0; i < 5; ++i)
@@ -1016,7 +1016,8 @@ void CCObject::UpdateAttachedObjects()
 {
     for (unsigned int i = 0; i < m_aAttachedObjects.GetSize(); ++i)
     {
-        CCObject* pObject = (CCObject*)GetObjectById(m_aAttachedObjects[i]);
+        unsigned int nId = m_aAttachedObjects[i];
+        CCObject* pObject = (CCObject*)GetObjectById(nId);
         if (pObject)
         {
             pObject->SetPos(m_vPosition, false);
@@ -1030,7 +1031,7 @@ void CCObject::DestroyObject(int nDelay)
     if (!m_bDestroyQueued)
     {
         m_bDestroyQueued = true;
-        g_pAppManager->m_pServerAIMaster->AddEventDeltaTime(0, nDelay, m_idSelf.Get(), m_idSelf.Get(), EVENT_TYPE_DESTROY, 0);
+        g_pAppManager->m_pServerAIMaster->AddEventDeltaTime(0, nDelay, m_idSelf.GetValue(), m_idSelf.GetValue(), EVENT_TYPE_DESTROY, 0);
     }
 }
 
@@ -1115,7 +1116,7 @@ bool CCObject::HandleGameSpeedEvent(AnimationEvent* pEvent)
     float fSpeed = sSpeed.AsFLOAT();
     if (fSpeed > 0.0f)
     {
-        g_pAppManager->SetGameSpeed(fSpeed, GameSpeedEventTransitionTime, m_idSelf.Get());
+        g_pAppManager->SetGameSpeed(fSpeed, GameSpeedEventTransitionTime, m_idSelf.GetValue());
     }
     return true;
 }
@@ -1133,7 +1134,7 @@ bool CCObject::HandleVFXInstantEvent(AnimationEvent* pEvent)
             pEffect->m_nEffectType = EFFECT_TYPE_VISUAL_EFFECT;
             pEffect->SetInteger(0, nVisualEffect);
             pEffect->m_nEffectId = 0;
-            pEffect->SetCreator(m_idSelf.Get());
+            pEffect->SetCreator(m_idSelf.GetValue());
             ApplyEffect(pEffect);
             return true;
         }
@@ -1185,8 +1186,8 @@ void CCObject::AddToArea(CCArea* pArea, const Vector3& vPosition, int nReason)
         SetPos(vPosition, true);
         if (bNewArea == 1)
         {
-            m_nAreaId = pArea->m_idSelf.Get();
-            CCArea::OnObjectAdded(m_idSelf.Get(), nReason != 1);
+            m_nAreaId = pArea->m_idSelf.GetValue();
+            CCArea::OnObjectAdded(m_idSelf.GetValue(), nReason != 1);
             if (IsActive() && m_bInteractive)
             {
                 SetAreaLighting(pArea->m_pAreaLighting);
@@ -1207,7 +1208,7 @@ void CCObject::RemoveFromArea()
         int nTeamId = m_nTeamId;
         m_nAreaId = (unsigned int)-1;
         pModule->RemoveObject(this, nTeamId);
-        CCArea::OnObjectRemoved(m_idSelf.Get());
+        CCArea::OnObjectRemoved(m_idSelf.GetValue());
         RefreshInWorld();
         UpdateVisibility();
     }
@@ -1327,7 +1328,7 @@ unsigned int CCObject::GetNearestObjectByTag(const ECBase::ECString& sTag, bool 
                     bActive = 1;
                 }
                 bool bMatch = false;
-                if (bActive == 1 && pObject->m_nAreaId == pModule->m_idSelf.Get() && pObject->m_sTag == sTag.CStr())
+                if (bActive == 1 && pObject->m_nAreaId == pModule->m_idSelf.GetValue() && pObject->m_sTag == sTag.CStr())
                 {
                     bMatch = true;
                 }
@@ -1345,7 +1346,7 @@ unsigned int CCObject::GetNearestObjectByTag(const ECBase::ECString& sTag, bool 
                         }
                     }
                     fNearest = (vObject - vPosition).Length();
-                    nNearest = pObject->m_idSelf.Get();
+                    nNearest = pObject->m_idSelf.GetValue();
                     bLimited = true;
                 }
             }
@@ -1369,7 +1370,7 @@ bool CCObject::StartConversation(unsigned int nTarget, const ECBase::ECString& s
         {
             sResource = sConversation;
         }
-        void* pConversation = CConversationManager::CreateConversation(m_idSelf.Get(), nTarget, sResource, 0);
+        void* pConversation = CConversationManager::CreateConversation(m_idSelf.GetValue(), nTarget, sResource, 0);
         if (pConversation)
         {
             GameModeController::PushMode(4, 1, pConversation);
@@ -1406,7 +1407,7 @@ int CCObject::HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTar
     {
         return nEffectId;
     }
-    ((CCEffectVisual*)pVisualEffect)->m_nOwner = m_idSelf.Get();
+    ((CCEffectVisual*)pVisualEffect)->m_nOwner = m_idSelf.GetValue();
     return CCVisualEffectsManager::GetInstance()->HandleNewVFX(pVisualEffect, nEffectId, nTarget, 0, 0, 0);
 }
 
@@ -1436,7 +1437,7 @@ void CCObject::ApplyVisualEffectsOnActivate()
 // PC 0x00697930
 void CCObject::OnRoomChanged()
 {
-    unsigned int nId = m_idSelf.Get();
+    unsigned int nId = m_idSelf.GetValue();
     if (nId == g_pAppManager->GetPlayerCreatureId())
     {
         if (GetCurrentArea())
@@ -1459,7 +1460,7 @@ void CCObject::UpdatePlotIcon()
     ECBase::ECString sIcon(L"Default");
     if (m_bInteractive && g_pPlotManager && g_pPlotManager->m_attrEnabled.Get() && g_pAppManager->IsPlotIconDisplayEnabled())
     {
-        if (g_pAppManager->GetParty()->IsMember(m_idSelf.Get()) == 0)
+        if (g_pAppManager->GetParty()->IsMember(m_idSelf.GetValue()) == 0)
         {
             if (m_bPlotDestination)
             {
@@ -1786,7 +1787,7 @@ void CCObject::ProcessEventWithScript(CScriptEvent** ppEvent, const ECBase::ECSt
         m_pCurrentEvent = pEvent;
         if ((*ppEvent)->m_nTarget == (unsigned int)-1)
         {
-            (*ppEvent)->m_nTarget = m_idSelf.Get();
+            (*ppEvent)->m_nTarget = m_idSelf.GetValue();
         }
         int nEventType = (*ppEvent)->m_nEventType;
         g_pVirtualMachine->RunScript(const_cast<ECBase::ECString*>(&sScript), m_idSelf.GetValue(), TRUE, nEventType);
@@ -1808,7 +1809,7 @@ void CCObject::ProcessEventWithScript(CScriptEvent** ppEvent, const ECBase::ECSt
                         {
                             pCreated = new CScriptEvent();
                             pCreated->m_nEventType = EVENT_TYPE_LISTENER;
-                            pCreated->m_nCaller = m_idSelf.Get();
+                            pCreated->m_nCaller = m_idSelf.GetValue();
                             if (pObject->AsObject())
                             {
                                 CCObject* pListenerObject = pObject->AsObject();
@@ -1973,7 +1974,7 @@ void CCObject::AddAttachedObject(unsigned int nId)
         CCObject* pObject = (CCObject*)GetObjectById(nId);
         if (pObject)
         {
-            pObject->m_nAttachParent = m_idSelf.Get();
+            pObject->m_nAttachParent = m_idSelf.GetValue();
         }
     }
 }
@@ -2004,7 +2005,7 @@ void CCObject::SetActive(bool bActive)
     UpdateVisibility();
     if (bActive)
     {
-        if (!m_bAlwaysUpdate || g_pAppManager->IsObjectUpdating(m_idSelf.Get()))
+        if (!m_bAlwaysUpdate || g_pAppManager->IsObjectUpdating(m_idSelf.GetValue()))
         {
             SetInteractive(true);
         }
@@ -2017,7 +2018,7 @@ void CCObject::SetActive(bool bActive)
     {
         if (bActive)
         {
-            unsigned int nId = m_idSelf.Get();
+            unsigned int nId = m_idSelf.GetValue();
             if (s_aAlwaysUpdateObjects.Find(nId) == -1)
             {
                 s_aAlwaysUpdateObjects.Add(nId);
@@ -2027,7 +2028,7 @@ void CCObject::SetActive(bool bActive)
         else
         {
             SetLevelOfDetail(3);
-            unsigned int nId = m_idSelf.Get();
+            unsigned int nId = m_idSelf.GetValue();
             s_aAlwaysUpdateObjects.Remove(nId);
         }
     }
@@ -2056,12 +2057,12 @@ void CCObject::SetAlwaysUpdate(bool bAlwaysUpdate)
     m_bAlwaysUpdate = bAlwaysUpdate;
     if (!bAlwaysUpdate || !IsActive())
     {
-        unsigned int nId = m_idSelf.Get();
+        unsigned int nId = m_idSelf.GetValue();
         s_aAlwaysUpdateObjects.Remove(nId);
     }
     else
     {
-        unsigned int nId = m_idSelf.Get();
+        unsigned int nId = m_idSelf.GetValue();
         if (s_aAlwaysUpdateObjects.Find(nId) == -1)
         {
             s_aAlwaysUpdateObjects.Add(nId);
@@ -2270,7 +2271,7 @@ CCObject::CCObject(unsigned char nObjectType, unsigned int nId)
     m_bAlwaysUpdate = false;
     m_nSelectionMode = 2;
     m_bDeactivatePending = false;
-    m_idSelf.Set(g_pAppManager->m_pObjectArray->AddObject(m_idSelf.Get(), this));
+    m_idSelf.Set(g_pAppManager->m_pObjectArray->AddObject(m_idSelf.GetValue(), this));
     m_bDestroyOnRemove = true;
     m_bDestroyQueued = false;
     m_nScriptLock = -1;
@@ -2541,7 +2542,7 @@ void CCObject::ReplayAnimationEvents(int nEvent)
 {
     static ECBase::ECDynArray<AnimationEvent*> s_aEvents;
     AnimationEventQueue* pQueue = AnimationEventQueue::GetInstance();
-    pQueue->GetEvents(m_idSelf.Get(), s_aEvents, true);
+    pQueue->GetEvents(m_idSelf.GetValue(), s_aEvents, true);
     for (unsigned int i = 0; i < s_aEvents.GetSize(); ++i)
     {
         HandleAnimationEvent(s_aEvents[i], nEvent != 0);
@@ -2582,7 +2583,7 @@ void CCObject::UpdateModelVisibility()
     ECBase::ECDynArray<Graphics::IModel*> aModels;
     GetModels(aModels);
     ECBase::ECDynArray<CCObject*> aEffects;
-    unsigned int nId = m_idSelf.Get();
+    unsigned int nId = m_idSelf.GetValue();
     CCVisualEffectsManager::GetInstance()->GetObjectEffects(nId, &aEffects);
     for (unsigned int i = 0; i < aEffects.GetSize(); ++i)
     {
@@ -2645,7 +2646,7 @@ void CCObject::SetInteractive(bool bInteractive)
         if (pArea)
         {
             SetAreaLighting(pArea->m_pAreaLighting);
-            if (!g_pAppManager->IsCreatureInParty(m_idSelf.Get()))
+            if (!g_pAppManager->IsCreatureInParty(m_idSelf.GetValue()))
             {
                 RemoveEffect(0, false);
             }

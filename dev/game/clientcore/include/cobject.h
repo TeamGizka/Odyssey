@@ -282,7 +282,7 @@ public:
     int GetAnimationLength(int nAnimation) const;
     bool IsAnimationLooping(int nAnimation) const;
     bool HasSkeleton() const;
-    static int GetBlendTime(int nDuration, float fBlendFlag);
+    int GetBlendTime(int nDuration, float fBlendFlag);
     void SetFade(float fAlpha, bool bPaused);
     bool ApplyFade(bool bForce);
     float GetFadeAlpha() const;
@@ -352,9 +352,9 @@ public:
 
 public:
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification> m_attrTag;
-    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification> m_attrPositionX;
-    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification> m_attrPositionY;
-    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification> m_attrFacing;
+    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrPositionX;
+    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrPositionY;
+    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrFacing;
     ECBase::ECString m_sTag;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification> m_attrName;
     unsigned char    m_aDisplayState[36];
@@ -403,7 +403,7 @@ public:
     bool             m_bAnimBaseCreated;
     bool             m_bPlotDestination;
     bool             m_bPlotGiver;
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification> m_attrVisible;
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrVisible;
     ECBase::ECString m_sScript;
     bool             m_bScriptSet;
     std::set<int>    m_setEnabledEvents;

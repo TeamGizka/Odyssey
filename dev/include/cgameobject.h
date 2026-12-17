@@ -87,7 +87,7 @@ public:
     unsigned int GetId() const { return m_idSelf.GetValue(); }
 
 public:
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification> m_idSelf;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_idSelf;
     unsigned char m_nObjectType;
 };
 

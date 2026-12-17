@@ -443,7 +443,7 @@ int CCArea::HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarge
     {
         return -1;
     }
-    ((CCEffectVisual*)pVisualEffect)->m_nOwner = m_idSelf.Get();
+    ((CCEffectVisual*)pVisualEffect)->m_nOwner = m_idSelf.GetValue();
     return CCVisualEffectsManager::GetInstance()->HandleNewVFX(pVisualEffect, nEffectId, nTarget, pSource, pTarget, 0);
 }
 
