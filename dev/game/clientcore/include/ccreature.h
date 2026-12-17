@@ -6,6 +6,7 @@
 #include "sscriptevent.h"
 #include "Message.h"
 #include "CreatureProperty.h"
+#include "PartyTactics.h"
 
 class CCItem;
 class CombatController;
@@ -18,7 +19,6 @@ enum
     FLOATY_TYPE_SELECTION = 1,
     FLOATY_TYPE_STATS = 5
 };
-class PartyTactics;
 
 class CDriveController
 {
@@ -32,6 +32,7 @@ public:
     bool HasAbility(int a_nAbility, const ECBase::ECString& a_sSourceTag, unsigned int a_nSourceId);
     bool HasAbility(int a_nAbility, int a_nType);
     int GetBackground() const;
+    int GetRace() const;
     void UpdateAbilities();
     void UpdateModifiers();
     void ClearPartyData();
@@ -52,7 +53,8 @@ class CreatureAppearance
 public:
     unsigned char m_aAppearanceData[80];
     unsigned char m_nBodyType;
-    unsigned char m_aAppearanceInfo[7];
+    unsigned char m_aAppearanceInfo[3];
+    int           m_nRacialType;
     unsigned short m_nAppearanceType;
     unsigned char m_aAppearanceFlags[6];
     float         m_fPersonalSpace;
@@ -246,6 +248,7 @@ public:
     AttackImpactData* GetOffHandAttackImpact();
     CommandEventData* GetCommandData();
     virtual void OnOrientationChanged();
+    virtual void HandleEvent(int nEvent, void* pSource, void* pData, int nParam1, int nParam2);
     void OnGroupIdChanged(int a_nOldGroupId, int a_nNewGroupId);
     virtual void OnEffectsChanged();
     virtual void EnableMovement(bool bEnable);
@@ -312,6 +315,8 @@ public:
     void OnEnterCombat();
     void OnExitCombat();
     BOOL LoadTemplate(const CResRef& a_resTemplate, int a_nReason, const ECBase::ECString* a_pTag);
+    bool IsPartyMember() const;
+    int GetRacialType() const;
 
     unsigned char m_aCreatureHeader[16];
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrDisplayTag;

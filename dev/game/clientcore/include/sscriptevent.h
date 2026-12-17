@@ -20,6 +20,8 @@ enum
     EVENT_TYPE_REMOVE_EFFECT = 14,
     EVENT_TYPE_HEARTBEAT = 19,
     EVENT_TYPE_LISTENER = 21,
+    EVENT_TYPE_SUMMON_CREATURE = 24,
+    EVENT_TYPE_DISCONNECT_PLAYER = 27,
     EVENT_TYPE_RUN_SITUATION_DELAYED = 28,
     EVENT_TYPE_SET_CURRENT_EVENT = 29,
     EVENT_TYPE_PARTYMEMBER_ADDED = 66,
@@ -137,6 +139,7 @@ public:
     void SetBool(unsigned int nIndex, int bValue);
     void SetObjectID(unsigned int nIndex, unsigned int oidObject);
     void SetString(unsigned int nIndex, const ECBase::ECString& sValue);
+    float GetFloat(int nIndex) const;
     unsigned int GetObjectID(int nIndex) const;
     int GetInteger(int nIndex) const;
 

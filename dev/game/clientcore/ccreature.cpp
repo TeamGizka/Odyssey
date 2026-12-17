@@ -5,6 +5,7 @@
 #include "m2da.h"
 #include "rules.h"
 #include "coptions.h"
+#include "netlayer.h"
 
 // PC 0x0069E480
 void CCCreature::SetIsHero(bool a_bIsHero)
@@ -306,6 +307,44 @@ bool CCCreature::IsHumanoid() const
     return bHumanoid;
 }
 
+// PC 0x006A25C0
+void CCCreature::HandleEvent(int nEvent, void* pSource, void* pData, int nParam1, int nParam2)
+{
+    if (nEvent == EVENT_TYPE_DISCONNECT_PLAYER)
+    {
+        g_pAppManager->m_pNetLayer->DisconnectPlayer(m_nPartyOwnerId, 63227, TRUE, TRUE);
+    }
+    else if (nEvent == EVENT_TYPE_DESTROY)
+    {
+        if (m_bIsHero != true)
+        {
+            CCObject::HandleEvent(nEvent, pSource, pData, nParam1, nParam2);
+        }
+    }
+    else if (nEvent == EVENT_TYPE_SUMMON_CREATURE)
+    {
+        CScriptEvent* pEvent = (CScriptEvent*)pData;
+        float fX = pEvent->GetFloat(0);
+        float fY = pEvent->GetFloat(1);
+        float fZ = pEvent->GetFloat(2);
+        CCCreature* pCreature = g_pAppManager->GetCreatureById(pEvent->GetObjectID(0));
+        CCArea* pArea = GetCurrentArea();
+        if (pCreature != NULL && pArea != NULL)
+        {
+            Vector3 vPosition(fX, fY, fZ);
+            pCreature->AddToArea(pArea, vPosition, 0);
+        }
+        if (pEvent != NULL)
+        {
+            delete pEvent;
+        }
+    }
+    else
+    {
+        CCObject::HandleEvent(nEvent, pSource, pData, nParam1, nParam2);
+    }
+}
+
 // PC 0x006A2900
 BOOL CCCreature::LoadTemplate(const CResRef& a_resTemplate, int a_nReason, const ECBase::ECString* a_pTag)
 {
@@ -330,6 +369,16 @@ CCParty* CCCreature::GetParty() const
         return pPlayer->m_pParty;
     }
     return NULL;
+}
+
+// PC 0x006A2CE0
+bool CCCreature::IsPartyMember() const
+{
+    if (GetParty() != NULL)
+    {
+        return GetParty()->IsMember(m_idSelf.GetValue()) == TRUE ? true : false;
+    }
+    return false;
 }
 
 // PC 0x006A2E60
@@ -375,6 +424,30 @@ void CCCreature::OnItemRemoved(CCItem* a_pItem)
 unsigned char CCCreature::GetGender() const
 {
     return m_pAppearance->m_nBodyType;
+}
+
+// PC 0x006A3660
+int CCCreature::IsControlLocked() const
+{
+    if (m_attrStats.GetValue() != NULL)
+    {
+        return GetCurrentHealth() <= 0;
+    }
+    return TRUE;
+}
+
+// PC 0x006A3710
+void CCCreature::ClearTactics()
+{
+    if (m_attrTactics.GetValue() != NULL)
+    {
+        PartyTactics* pTactics = m_attrTactics.GetValue();
+        if (pTactics != NULL)
+        {
+            delete pTactics;
+        }
+        m_attrTactics.Set(NULL);
+    }
 }
 
 // PC 0x006A3750
@@ -471,6 +544,20 @@ bool CCCreature::IsPlayerCreature() const
         return true;
     }
     return false;
+}
+
+// PC 0x006A7D90
+int CCCreature::GetRacialType() const
+{
+    if (m_attrStats.GetValue() != NULL)
+    {
+        return m_attrStats.GetValue()->GetRace();
+    }
+    if (m_pAppearance != NULL)
+    {
+        return m_pAppearance->m_nRacialType;
+    }
+    return -1;
 }
 
 // PC 0x006A7DD0
