@@ -1016,7 +1016,7 @@ void CCParty::SaveToSaveGame()
     {
         if (m_aMembers[i] != nHero)
         {
-            CGameObject* pObject = g_pAppManager->GetGameObject(m_aMembers[i]);
+            CGameObject* pObject = g_pAppManager->GetObjectById(m_aMembers[i]);
             if (pObject != 0)
             {
                 MutableGFFStructInstance member = members.GetElement(nIndex);
@@ -1032,7 +1032,7 @@ void CCParty::SaveToSaveGame()
     {
         if (aPool[i] != nHero && !m_aMembers.Contains(aPool[i]))
         {
-            CGameObject* pObject = g_pAppManager->GetGameObject(aPool[i]);
+            CGameObject* pObject = g_pAppManager->GetObjectById(aPool[i]);
             if (pObject != 0)
             {
                 MutableGFFStructInstance member = members.GetElement(nIndex);
@@ -2095,7 +2095,7 @@ void CCParty::PopulatePartyPicker()
                 for (unsigned int i = 0; i < nCount; i++)
                 {
                     unsigned int nId = aPool[i];
-                    CCCreature* pCreature = g_pAppManager->GetGameObject(nId)->AsCreature();
+                    CCCreature* pCreature = g_pAppManager->GetObjectById(nId)->AsCreature();
                     if (pCreature != 0 && pCreature->m_sTag == sTag)
                     {
                         PartyPickerEntry* pMember = new PartyPickerEntry();

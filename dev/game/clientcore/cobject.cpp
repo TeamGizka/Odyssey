@@ -682,7 +682,7 @@ void CCObject::SetFadeStateImmediate(unsigned char nFadeState)
 // PC 0x00695C80
 CGameObject* CCObject::GetObjectById(unsigned int nId) const
 {
-    return g_pAppManager->GetGameObject(nId);
+    return g_pAppManager->GetObjectById(nId);
 }
 
 // PC 0x00695C90
@@ -1282,7 +1282,7 @@ unsigned int CCObject::GetNearestObjectByTag(const ECBase::ECString& sTag, bool 
         do
         {
             CCObject* pObject;
-            if (!g_pAppManager->m_pObjectArray->GetGameObject(nId, (CGameObject**)&pObject))
+            if (g_pAppManager->m_pObjectArray->GetGameObject(nId, (CGameObject**)&pObject) == GameObjectArray::SUCCESS)
             {
                 Vector3 vObject = pObject->m_vPosition;
                 int bActive = pObject->IsActive();
@@ -1780,14 +1780,14 @@ void CCObject::ProcessEventWithScript(CScriptEvent** ppEvent, const ECBase::ECSt
                                 pListenerObject->ProcessScriptEvent(&pCreated);
                                 pListenerObject->m_pCurrentItemEvent = 0;
                             }
-                            else if (pObject->m_nObjectType == OBJECT_TYPE_AREA)
+                            else if (pObject->m_nObjectType == GAME_OBJECT_TYPE_AREA)
                             {
                                 CCArea* pArea = pObject->AsArea();
                                 pArea->m_pCurrentEvent = *ppEvent;
                                 pArea->ProcessScriptEvent(pCreated);
                                 pArea->m_pCurrentEvent = 0;
                             }
-                            else if (pObject->m_nObjectType == OBJECT_TYPE_MODULE)
+                            else if (pObject->m_nObjectType == GAME_OBJECT_TYPE_MODULE)
                             {
                                 CCModule* pModule = pObject->AsModule();
                                 pModule->m_pCurrentEvent = *ppEvent;

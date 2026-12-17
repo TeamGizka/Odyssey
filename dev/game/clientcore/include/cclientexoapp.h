@@ -14,6 +14,13 @@ class CCObject;
 class CCParty;
 class CCPlaceable;
 class CCProjectile;
+class CCTrigger;
+class CCWayPoint;
+class CCAreaOfEffectObject;
+class CCSoundObject;
+class ItemPossessor;
+class MapObject;
+class MapLocation;
 class CJournal;
 class CAIMaster;
 class CSAIMaster;
@@ -89,7 +96,6 @@ extern CClientOptions* g_pClientOptions;
 class CClientExoApp
 {
 public:
-    CGameObject* GetGameObject(unsigned int nId);
     CCObject* GetObjectById(unsigned int nId);
     CGameObject* GetGameObjectById(unsigned int nId);
     CCProjectile* GetProjectileById(unsigned int nId);
@@ -100,6 +106,15 @@ public:
     CCCreature* GetCreatureById(unsigned int nId);
     CCItem* GetItemById(unsigned int nId);
     CCPlaceable* GetPlaceableById(unsigned int nId);
+    CCModule* GetModuleById(unsigned int nId);
+    CCSoundObject* GetSoundObjectById(unsigned int nId);
+    MapObject* GetMapObjectById(unsigned int nId);
+    MapLocation* GetMapLocationById(unsigned int nId);
+    CCTrigger* GetTriggerById(unsigned int nId);
+    CCAreaOfEffectObject* GetAreaOfEffectObjectById(unsigned int nId);
+    ItemPossessor* GetItemPossessorById(unsigned int nId);
+    CCWayPoint* GetWayPointById(unsigned int nId);
+    unsigned int GetPlayerAreaId();
     unsigned int GetPlayerCreatureId();
     CCCreature* GetPlayerCreature();
     CCModule* GetModule();
@@ -129,6 +144,8 @@ public:
     GUI::DragonAgeGUISystem* m_pGUISystem;
     unsigned char  m_aSessionState[80];
     CSAIMaster*    m_pServerAIMaster;
+    unsigned char  m_aWorldState[264];
+    unsigned int   m_nModuleId;
 };
 
 class CJournal

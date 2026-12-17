@@ -105,17 +105,23 @@ enum
     ANIMATION_TYPE_RECOVERY = 32
 };
 
+extern const unsigned char OBJECT_TYPE_MODULE;
+extern const unsigned char OBJECT_TYPE_AREA;
 extern const unsigned char OBJECT_TYPE_CREATURE;
+extern const unsigned char OBJECT_TYPE_ITEM;
+extern const unsigned char OBJECT_TYPE_TRIGGER;
+extern const unsigned char OBJECT_TYPE_PROJECTILE;
+extern const unsigned char OBJECT_TYPE_PLACEABLE;
+extern const unsigned char OBJECT_TYPE_AREAOFEFFECTOBJECT;
+extern const unsigned char OBJECT_TYPE_SOUND;
 extern const unsigned char OBJECT_TYPE_PARTY;
-
-enum
-{
-    OBJECT_TYPE_MODULE = 3,
-    OBJECT_TYPE_AREA = 4
-};
+extern const unsigned char OBJECT_TYPE_MAPLOCATION;
+extern const unsigned char OBJECT_TYPE_MAPOBJECT;
 
 enum GameObjectType
 {
+    GAME_OBJECT_TYPE_MODULE = 3,
+    GAME_OBJECT_TYPE_AREA = 4,
     GAME_OBJECT_TYPE_STORE = 5,
     GAME_OBJECT_TYPE_CREATURE = 6,
     GAME_OBJECT_TYPE_ITEM = 7,
