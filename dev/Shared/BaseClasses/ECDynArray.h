@@ -44,6 +44,7 @@ public:
     }
 
     int Find(const T& a_Element) const;
+    bool Contains(const T& a_Element) const;
     void Remove(const T& a_Element);
     void RemoveAt(unsigned int a_nIndex);
     void InsertAt(const T& a_Element, unsigned int a_nIndex);
@@ -81,6 +82,12 @@ int ECDynArray<T>::Find(const T& a_Element) const
         return -1;
     }
     return (int)(it - this->begin());
+}
+
+template <class T>
+bool ECDynArray<T>::Contains(const T& a_Element) const
+{
+    return std::find(this->begin(), this->end(), a_Element) != this->end();
 }
 
 template <class T>

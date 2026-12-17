@@ -1,0 +1,45 @@
+#ifndef TASK_H
+#define TASK_H
+
+namespace Multithreading
+{
+
+class Task
+{
+public:
+    enum TaskResult
+    {
+        TASK_RESULT_CONTINUE = 0,
+        TASK_RESULT_WAIT = 1,
+        TASK_RESULT_FAILED = 2,
+        TASK_RESULT_COMPLETE = 3
+    };
+
+    Task(int a_nType);
+    virtual ~Task()
+    {
+    }
+
+    virtual int Run();
+    virtual int Execute(float a_fTimeSlice) = 0;
+    virtual void OnComplete(void* a_pThread);
+    virtual bool IsReady();
+
+    int          m_nPriority;
+    Task*        m_pNext;
+    int          m_nType;
+    unsigned int m_nCreationFrame;
+    unsigned int m_nCreationThread;
+};
+
+class ThreadManager
+{
+public:
+    static ThreadManager* GetInstance();
+
+    void QueueTask(Task* a_pTask, int a_nThread);
+};
+
+}
+
+#endif // TASK_H
