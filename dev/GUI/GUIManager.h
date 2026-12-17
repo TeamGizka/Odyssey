@@ -11,6 +11,7 @@ class GUIManager : public SmartData::SmartObject
 {
 public:
     static GUIManager* GetInstance();
+    void PlayGUIEvent(int a_nEvent, const ECBase::ECString& a_sLabel);
 };
 
 }

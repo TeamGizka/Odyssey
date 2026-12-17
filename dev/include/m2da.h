@@ -5,11 +5,21 @@
 
 enum
 {
-    TWODA_ENGINEEVENTS = 114
+    TWODA_SURVIVAL = 112,
+    TWODA_ENGINEEVENTS = 114,
+    TWODA_RANGES = 134
 };
 
 const int TWODA_COLUMN_SCRIPT = -214696439;
 const int TWODA_COLUMN_NAME_STRREF = 410244073;
+const int TWODA_COLUMN_PRIMARY_RANGE = 0x45BD822C;
+const int TWODA_COLUMN_RANGE = 0x81F2A384;
+const int TWODA_COLUMN_DETECT_LEVEL = 0xAFE43727;
+const int TWODA_COLUMN_HOSTILITY = 0x0E855E11;
+const int TWODA_COLUMN_RACE = 0x79E65274;
+const int TWODA_COLUMN_SUBTYPE = 0x59CC31ED;
+const int TWODA_COLUMN_LEVEL = 0xA891EF11;
+const int TWODA_COLUMN_STEALTH = 0x7D392386;
 
 class C2DA
 {
@@ -48,6 +58,8 @@ class CRules
 public:
     void*          m_pRulesData;
     CTwoDimArrays* m_p2DArrays;
+
+    bool Get2DAFloat(int n2DA, int nRow, unsigned int nColumn, float& fValue);
 };
 
 extern CRules* g_pRules;

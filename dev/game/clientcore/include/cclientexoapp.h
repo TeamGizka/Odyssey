@@ -3,6 +3,7 @@
 
 #include "../Shared/BaseClasses/ECString.h"
 #include "../include/Message.h"
+#include "../SmartData/Attribute.h"
 
 class CGameObject;
 class CCArea;
@@ -17,6 +18,11 @@ class CSAIMaster;
 class CCVisualEffectsManager;
 class CCPlayerList;
 class GameObjectArray;
+
+namespace GUI
+{
+class DragonAgeGUISystem;
+}
 
 
 class CSAIMaster
@@ -36,7 +42,7 @@ class ProgressDisplay
 {
 public:
     void Show();
-    void Update(float a_fDeltaTime, bool a_bForce);
+    void Update(CCParty* a_pParty, float a_fDeltaTime, bool a_bForce);
 
     unsigned char m_aDisplayData[56];
 };
@@ -81,7 +87,7 @@ public:
     bool IsPlotIconDisplayEnabled();
     bool IsObstructionFadeEnabled();
     bool IsCreatureInParty(unsigned int nId);
-    unsigned char GetGameMode();
+    int GetGameMode();
     void SetGameSpeed(float fSpeed, float fDuration, unsigned int nSource);
 
     unsigned char  m_aState[196];
@@ -89,12 +95,15 @@ public:
     unsigned char  m_aAIState[4];
     GameObjectArray* m_pObjectArray;
     CCPlayer*      m_pPlayer;
-    unsigned char  m_aModuleState[64];
+    unsigned char  m_aModuleState[4];
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrPaused;
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrUserPaused;
+    unsigned char  m_aGameState[28];
     GameModeController* m_pGameModeController;
     unsigned char  m_aLoadingState[4];
     ProgressDisplay m_ProgressDisplay;
     unsigned char  m_aDisplayState[4];
-    Messages::MessageReceiver* m_pGUIManager;
+    GUI::DragonAgeGUISystem* m_pGUISystem;
     unsigned char  m_aSessionState[80];
     CSAIMaster*    m_pServerAIMaster;
 };

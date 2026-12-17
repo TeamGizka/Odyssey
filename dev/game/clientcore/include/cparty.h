@@ -163,12 +163,12 @@ struct TrackedCreatureInfo
 
 struct SurvivalFlags
 {
-    unsigned char m_bShowHostiles : 1;
-    unsigned char m_bShowNeutrals : 1;
-    unsigned char m_bShowFriendlies : 1;
-    unsigned char m_bShowLevels : 1;
-    unsigned char m_bShowRanks : 1;
-    unsigned char m_bHasTracking : 1;
+    unsigned char m_bHostility : 1;
+    unsigned char m_bRace : 1;
+    unsigned char m_bSubtype : 1;
+    unsigned char m_bLevel : 1;
+    unsigned char m_bStealth : 1;
+    unsigned char m_bSenseDarkspawn : 1;
 };
 
 const int BODY_TYPE_QUADRUPED = 2;
@@ -183,6 +183,9 @@ extern PlayerInput* g_pPlayerInput;
 
 const int APPROVAL_MIN = -100;
 const int APPROVAL_MAX = 100;
+const int RANGE_SURVIVAL = 16;
+const int EVENT_TYPE_TRAINING_FOLLOWER_SELECTED = 1060;
+const int GUI_EVENT_CLICK = 43;
 
 class PartyGameData
 {
@@ -283,6 +286,7 @@ public:
     bool SelectRelativeCharacter(int a_nDirection);
     void SelectMember(unsigned int a_nId, bool a_bAddToSelection);
     void UpdatePartyState();
+    static ECBase::ECDynArray<unsigned int> GetIdDifference(const ECBase::ECDynArray<unsigned int>& a_aExclude, const ECBase::ECDynArray<unsigned int>& a_aIds);
     virtual ItemPossessor* AsItemPossessor();
     static Messages::MessageType* GetStaticType();
     void SelectAllMembers();
@@ -294,7 +298,7 @@ public:
     void GetSelectedWithoutFlags(int a_nFlags, ECBase::ECDynArray<CCCreature*>& a_aCreatures) const;
     void SetLeader(unsigned int a_nId);
     void UpdateMemberAttributes();
-    bool SelectCharacter(unsigned int a_nId, bool a_bExclusive, bool a_bFocus);
+    bool SelectCharacter(unsigned int a_nId, bool a_bPlaySound, bool a_bFocus);
     void SelectFirstAvailableMember();
     void SelectPendingLeader();
     bool RemoveFromSelection(unsigned int a_nId);
@@ -358,8 +362,8 @@ public:
     Notifications m_Notifications;
     int m_nSurvivalLevel;
     ObjectIDSet m_SurvivalTargets;
-    int m_nSurvivalRange;
-    float m_fSurvivalRadius;
+    int m_nDetectLevel;
+    float m_fDetectRange;
     SurvivalFlags m_SurvivalFlags;
     std::map<unsigned int, StoredItemInfo> m_mapStoredItems;
     ECBase::ECDynArray<unsigned int> m_aAlertQueue;

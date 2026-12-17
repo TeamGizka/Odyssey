@@ -21,7 +21,7 @@ public:
         {
             return s_Default;
         }
-        return this->_Myfirst[a_nIndex];
+        return std::vector<T>::operator[](a_nIndex);
     }
 
     const T& operator[](unsigned int a_nIndex) const
@@ -30,7 +30,7 @@ public:
         {
             return s_Default;
         }
-        return this->_Myfirst[a_nIndex];
+        return std::vector<T>::operator[](a_nIndex);
     }
 
     unsigned int GetSize() const

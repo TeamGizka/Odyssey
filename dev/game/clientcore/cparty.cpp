@@ -9,6 +9,9 @@
 #include "../OnlineFeatures/OnlineFeatures.h"
 #include "../GUI/GUIManager.h"
 #include "../GUI/GUIMessages.h"
+#include "../SmartData/TokenManager.h"
+#include "DragonAgeGUISystem.h"
+#include "ctrigger.h"
 
 // PC 0x0062F260
 void CCParty::FocusCameraOn(unsigned int a_nId)
@@ -206,7 +209,7 @@ void CCParty::RemoveItemFromMembers(CCItem* a_pItem)
                 pCreature->RevokeItemAbility(nAbility, a_pItem->m_sTag, bKeep);
             }
         }
-        Messages::Send(GUI::ForceInventoryRefreshMessage(), g_pAppManager->m_pGUIManager);
+        Messages::Send(GUI::ForceInventoryRefreshMessage(), g_pAppManager->m_pGUISystem);
     }
 }
 
@@ -431,7 +434,7 @@ void CCParty::Update(float a_fDeltaTime)
             }
         }
     }
-    g_pAppManager->m_ProgressDisplay.Update(a_fDeltaTime, false);
+    g_pAppManager->m_ProgressDisplay.Update(this, a_fDeltaTime, false);
 }
 
 // PC 0x006310C0
@@ -672,6 +675,96 @@ void CCParty::UpdateCampState()
     }
 }
 
+// PC 0x00631F30
+void CCParty::UpdateSurvival()
+{
+    int nSurvivalLevel = 0;
+    int nHighestLevel = 0;
+    bool bSenseDarkspawn = false;
+    for (unsigned int i = 0; i < m_aMembers.GetSize(); i++)
+    {
+        CCCreature* pCreature = g_pAppManager->GetCreatureById(m_aMembers[i]);
+        CCCreatureStats* pStats = pCreature->m_attrStats.GetValue();
+        if (pCreature != 0 && !pCreature->IsControlLocked())
+        {
+            int nLevel = 0;
+            for (int j = 0; j < 4; j++)
+            {
+                if (pStats->HasAbility(ABILITY_SKILL_SURVIVAL_4 - j, ABILITY_TYPE_SKILL))
+                {
+                    nLevel = 4 - j;
+                    break;
+                }
+            }
+            if (nLevel > nSurvivalLevel)
+            {
+                nSurvivalLevel = nLevel;
+            }
+            int nCreatureLevel = (int)pCreature->m_attrAttributes.Get()[PROPERTY_SIMPLE_LEVEL]->m_attrTotal.GetValue();
+            if (nCreatureLevel > nHighestLevel)
+            {
+                nHighestLevel = nCreatureLevel;
+            }
+            if (!bSenseDarkspawn)
+            {
+                bSenseDarkspawn = pStats->HasAbility(ABILITY_SKILL_SENSE_DARKSPAWN, ABILITY_TYPE_SKILL);
+            }
+        }
+    }
+    m_nSurvivalLevel = nSurvivalLevel;
+    m_attrSurvivalSkill.Set(nSurvivalLevel);
+    m_SurvivalFlags.m_bSenseDarkspawn = bSenseDarkspawn;
+    if (m_nSurvivalLevel <= 0)
+    {
+        m_fDetectRange = 0.0f;
+        m_nDetectLevel = -1;
+        m_SurvivalTargets.m_setObjects.clear();
+        m_SurvivalFlags.m_bHostility = false;
+        m_SurvivalFlags.m_bRace = false;
+        m_SurvivalFlags.m_bSubtype = false;
+        m_SurvivalFlags.m_bLevel = false;
+        m_SurvivalFlags.m_bStealth = false;
+        if (!m_SurvivalFlags.m_bSenseDarkspawn)
+        {
+            return;
+        }
+    }
+    float fPrimaryRange = 0.0f;
+    g_pRules->Get2DAFloat(TWODA_RANGES, RANGE_SURVIVAL, TWODA_COLUMN_PRIMARY_RANGE, fPrimaryRange);
+    C2DA* pSurvival = g_pRules->m_p2DArrays->Get2DA(TWODA_SURVIVAL);
+    int nRow = m_nSurvivalLevel;
+    if (nRow <= 0 && m_SurvivalFlags.m_bSenseDarkspawn)
+    {
+        int nRange;
+        pSurvival->GetInteger(1, TWODA_COLUMN_RANGE, nRange);
+        m_fDetectRange = (float)nRange * fPrimaryRange / 100.0f;
+    }
+    else
+    {
+        int nRange;
+        int nDetectLevel;
+        bool bHostility;
+        bool bRace;
+        bool bSubtype;
+        bool bLevel;
+        bool bStealth;
+        pSurvival->GetInteger(nRow, TWODA_COLUMN_RANGE, nRange);
+        pSurvival->GetInteger(nRow, TWODA_COLUMN_DETECT_LEVEL, nDetectLevel);
+        pSurvival->GetBool(nRow, TWODA_COLUMN_HOSTILITY, bHostility);
+        pSurvival->GetBool(nRow, TWODA_COLUMN_RACE, bRace);
+        pSurvival->GetBool(nRow, TWODA_COLUMN_SUBTYPE, bSubtype);
+        pSurvival->GetBool(nRow, TWODA_COLUMN_LEVEL, bLevel);
+        pSurvival->GetBool(nRow, TWODA_COLUMN_STEALTH, bStealth);
+        m_nDetectLevel = nHighestLevel + nDetectLevel;
+        m_SurvivalFlags.m_bHostility = bHostility;
+        m_SurvivalFlags.m_bRace = bRace;
+        m_SurvivalFlags.m_bSubtype = bSubtype;
+        m_SurvivalFlags.m_bLevel = bLevel;
+        m_SurvivalFlags.m_bStealth = bStealth;
+        m_fDetectRange = (float)nRange * fPrimaryRange / 100.0f;
+    }
+}
+
 // PC 0x00632640
 bool CCParty::GetFormationPosition(unsigned int a_nLeader, unsigned int a_nFollower, Vector3& a_vPosition)
 {
@@ -846,6 +939,29 @@ int CCParty::AddNonPartyMember(unsigned int a_nId)
     CCObject::s_fAlwaysUpdateTime = -1.0f;
     OnChanged();
     return true;
+}
+
+// PC 0x006353D0
+ECBase::ECDynArray<unsigned int> CCParty::GetIdDifference(const ECBase::ECDynArray<unsigned int>& a_aExclude, const ECBase::ECDynArray<unsigned int>& a_aIds)
+{
+    unsigned int i = 0;
+    ECBase::ECDynArray<unsigned int> aResult;
+    if (!a_aIds.IsEmpty())
+    {
+        aResult.reserve(a_aIds.size());
+        for (; i < a_aIds.GetCount(); i++)
+        {
+            if (!a_aExclude.Contains(a_aIds[i]))
+            {
+                const unsigned int& nId = a_aIds[i];
+                if (aResult.Find(nId) == -1)
+                {
+                    aResult.Add(nId);
+                }
+            }
+        }
+    }
+    return aResult;
 }
 
 // PC 0x006355A0
@@ -1050,6 +1166,77 @@ void CCParty::SetLeader(unsigned int a_nId)
     }
 }
 
+// PC 0x006368F0
+bool CCParty::SelectCharacter(unsigned int a_nId, bool a_bPlaySound, bool a_bFocus)
+{
+    bool bSelected = false;
+    if (m_aSelectionOrder.GetSize() != 0)
+    {
+        if (m_aSelectionOrder.GetSize() == 1 && m_aSelectionOrder[0] == a_nId)
+        {
+            return false;
+        }
+        CCCreature* pPrevious = g_pAppManager->GetCreatureById(m_aSelectionOrder[0]);
+        if (pPrevious != 0)
+        {
+            ECBase::ECDynArray<unsigned int>* pTriggers = &pPrevious->m_aTriggers;
+            if (pTriggers != 0)
+            {
+                for (unsigned int i = 0; i < pTriggers->GetCount(); i++)
+                {
+                    CCTrigger* pTrigger = (CCTrigger*)g_pAppManager->GetObjectById((*pTriggers)[i]);
+                    if (pTrigger != 0)
+                    {
+                        pTrigger->OnLeaderExit(true);
+                    }
+                }
+            }
+            if (m_aSelectionOrder[0] != a_nId)
+            {
+                pPrevious->m_pDriveController->Stop();
+                pPrevious->SetMoveDirection(0.0f, 0.0f);
+            }
+        }
+        m_aSelectionOrder.resize(0);
+    }
+    if (a_nId != INVALID_OBJECT_ID)
+    {
+        CCCreature* pCreature = g_pAppManager->GetCreatureById(a_nId);
+        if (pCreature != 0)
+        {
+            m_aSelectionOrder.Add(a_nId);
+            ECBase::ECDynArray<unsigned int>* pTriggers = &pCreature->m_aTriggers;
+            if (pTriggers != 0)
+            {
+                for (unsigned int i = 0; i < pTriggers->GetCount(); i++)
+                {
+                    CCTrigger* pTrigger = (CCTrigger*)g_pAppManager->GetObjectById((*pTriggers)[i]);
+                    if (pTrigger != 0)
+                    {
+                        pTrigger->OnLeaderEnter(true);
+                    }
+                }
+            }
+            bSelected = true;
+            pCreature->UpdateInputState();
+        }
+        if (a_nId != m_attrLeader.GetValue() && g_pAppManager->GetModule() != 0 && g_pAppManager->GetModule()->m_pTutorialControl != 0)
+        {
+            g_pAppManager->GetModule()->m_pTutorialControl->DispatchTutorialMessage(EVENT_TYPE_TRAINING_FOLLOWER_SELECTED, 0);
+        }
+    }
+    SetCreatures(m_attrSelectedCreatures, m_aSelectionOrder, false);
+    if (m_pFormation != 0)
+    {
+        m_pFormation->Update(this);
+    }
+    if (bSelected == true && a_bPlaySound == true)
+    {
+        GUI::GUIManager::GetInstance()->PlayGUIEvent(GUI_EVENT_CLICK, ECBase::ECString(L"Click"));
+    }
+    return bSelected;
+}
+
 // PC 0x00636C00
 void CCParty::SelectFirstAvailableMember()
 {
@@ -1139,6 +1326,57 @@ bool CCParty::HandleMessage(const ToggleFullPartySelectMessage& a_Message)
     }
     SelectCharacter(m_aSelectionOrder[0], false, true);
     return true;
+}
+
+// PC 0x00637220
+void CCParty::UpdatePartyState()
+{
+    GetObjectIDs(m_aSelectionOrder, m_attrSelectedCreatures);
+    const ECBase::ECDynArray<CCCreature*>& aSelected = m_attrSelectedCreatures.Get();
+    for (unsigned int i = 0; i < aSelected.size(); i++)
+    {
+        CCCreature* pCreature = aSelected[i];
+        if (pCreature != 0)
+        {
+            pCreature->UpdateCurrentRoom();
+            pCreature->m_attrUserSelected.Set(true);
+        }
+    }
+    ECBase::ECDynArray<unsigned int> aUnselected = GetIdDifference(m_aSelectionOrder, m_aMembers);
+    for (unsigned int i = 0; i < aUnselected.size(); i++)
+    {
+        CCCreature* pCreature = g_pAppManager->GetCreatureById(aUnselected[i]);
+        if (pCreature != 0)
+        {
+            pCreature->m_attrUserSelected.Set(false);
+        }
+    }
+    unsigned int nFocus = (unsigned int)-1;
+    if (!aSelected.IsEmpty() && aSelected[0] != 0)
+    {
+        nFocus = aSelected[0]->GetId();
+    }
+    FocusCameraOn(nFocus);
+    CClientExoApp* pApp = g_pAppManager;
+    if (pApp->m_attrPaused.GetValue())
+    {
+        int nGameMode = pApp->GetGameMode();
+        if (nGameMode == 0 || nGameMode == 1)
+        {
+            g_pAppManager->m_ProgressDisplay.Update(this, 0.0f, true);
+        }
+    }
+    UpdateMemberAttributes();
+    SmartData::TokenManager* pTokens = SmartData::TokenManager::GetInstance();
+    SmartData::IAttribute* pAttribute = pTokens->GetMember(pTokens->m_attrRoot.GetMemberKey(ECBase::ECString(L"SelectedChar")));
+    if (pAttribute != &SmartData::NullAttribute::s_Instance)
+    {
+        static_cast<ObjectIDAttribute*>(pAttribute)->Set(g_pAppManager != 0 ? g_pAppManager->GetPlayerCreatureId() : (unsigned int)-1);
+    }
+    if (g_pAppManager->m_pGUISystem != 0)
+    {
+        g_pAppManager->m_pGUISystem->SetSelectedChar(g_pAppManager->GetPlayerCreatureId());
+    }
 }
 
 // PC 0x00637460

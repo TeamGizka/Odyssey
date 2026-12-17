@@ -4,9 +4,14 @@
 #include "cobject.h"
 #include "Inventory.h"
 
-class CCreatureAttribute;
 class CCItem;
 class PartyTactics;
+
+class CDriveController
+{
+public:
+    void Stop();
+};
 
 class CCCreatureStats
 {
@@ -63,6 +68,19 @@ public:
 };
 
 const int ABILITY_INVALID = 200000;
+const int ABILITY_SKILL_SENSE_DARKSPAWN = 4050;
+const int ABILITY_SKILL_SURVIVAL_4 = 100054;
+const int ABILITY_TYPE_SKILL = 3;
+const int PROPERTY_SIMPLE_LEVEL = 15;
+
+class CCreatureAttribute : public SmartData::SmartObject
+{
+public:
+    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrBase;
+    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrCurrent;
+    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrTotal;
+    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrModifier;
+};
 
 class CCCreature : public CCObject, public ItemPossessor
 {
@@ -93,6 +111,8 @@ public:
     void CreateFloaty();
     void ReleaseFloaty();
     bool IsDisabled() const;
+    void SetMoveDirection(float a_fX, float a_fY);
+    void UpdateInputState();
     bool CanReachObject(unsigned int a_nTarget, int a_nFlags, bool a_bCheckRoom, CCArea* a_pArea, CCRoom* a_pRoom, const Vector3& a_vPosition, bool& a_bReachable);
     virtual Messages::MessageType* GetType() const;
     virtual CCCreature* Clone() const;
@@ -112,7 +132,9 @@ public:
     unsigned char m_aCreatureState[192];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIsSummonedCreature;
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrSummonedCreatureID;
-    unsigned char m_aActionState[408];
+    unsigned char m_aActionState[320];
+    CDriveController* m_pDriveController;
+    unsigned char m_aMovementState[84];
     CreatureAppearance* m_pAppearance;
     unsigned char m_aAppearanceState[4];
     SmartData::Attribute<CCCreatureStats*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrStats;
@@ -121,7 +143,9 @@ public:
     bool          m_bSelectable;
     unsigned char m_aCommandState[886];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrUserSelected;
-    unsigned char m_aSelectionState[92];
+    unsigned char m_aSelectionState[40];
+    ECBase::ECDynArray<unsigned int> m_aTriggers;
+    unsigned char m_aTriggerState[36];
     unsigned int  m_nPartyOwnerId;
     SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrEquipment;
     SmartData::Attribute<CreatureQuickbarSet*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrQuickbars;

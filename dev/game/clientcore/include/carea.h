@@ -63,6 +63,12 @@ public:
     void*         m_pAreaLighting;
 };
 
+class TutorialControl
+{
+public:
+    void DispatchTutorialMessage(int a_nEventType, int a_nParam);
+};
+
 class CCModule : public CGameObject
 {
 public:
@@ -74,6 +80,8 @@ public:
     void*         m_pSaveGame;
     unsigned char m_aEventState[792];
     void*         m_pCurrentEvent;
+    unsigned char m_aTutorialState[260];
+    TutorialControl* m_pTutorialControl;
 };
 
 #endif // CAREA_H

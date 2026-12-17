@@ -11,14 +11,14 @@ namespace SmartData
 class IAttribute
 {
 public:
-    virtual ~IAttribute() {}
-    virtual unsigned int GetNameHash() const = 0;
     virtual IAttribute* GetMember(unsigned int nNameHash) = 0;
+    virtual ~IAttribute() {}
+    virtual bool HasMember(unsigned int nNameHash) const = 0;
     virtual void AddMember(unsigned int nNameHash, IAttribute* pMember) = 0;
-    virtual const wchar_t* GetName() const = 0;
+    virtual void RemoveMember(unsigned int nNameHash) = 0;
     virtual void SetMemberName(const ECBase::ECString& sName, unsigned int nNameHash) = 0;
-    virtual int GetDataType() const = 0;
-    virtual const wchar_t* GetTypeName() const = 0;
+    virtual unsigned int GetMemberKey(const ECBase::ECString& sName) const = 0;
+    virtual ECBase::ECString GetMemberName(unsigned int nNameHash) const = 0;
     virtual unsigned int GetSize() const = 0;
     virtual void Notify() = 0;
     virtual bool IsReadOnly() const = 0;
@@ -32,6 +32,33 @@ public:
     virtual Messages::IObservable* GetObservable() = 0;
     virtual void Reset() = 0;
     virtual void* GetDataPointer() = 0;
+};
+
+class NullAttribute : public IAttribute
+{
+public:
+    virtual IAttribute* GetMember(unsigned int nNameHash);
+    virtual bool HasMember(unsigned int nNameHash) const;
+    virtual void AddMember(unsigned int nNameHash, IAttribute* pMember);
+    virtual void RemoveMember(unsigned int nNameHash);
+    virtual void SetMemberName(const ECBase::ECString& sName, unsigned int nNameHash);
+    virtual unsigned int GetMemberKey(const ECBase::ECString& sName) const;
+    virtual ECBase::ECString GetMemberName(unsigned int nNameHash) const;
+    virtual unsigned int GetSize() const;
+    virtual void Notify();
+    virtual bool IsReadOnly() const;
+    virtual bool IsSerialized() const;
+    virtual void SetFromString(const ECBase::ECString& sValue);
+    virtual ECBase::ECString GetAsString() const;
+    virtual ECBase::ECString& GetAsString(ECBase::ECString& sValue) const;
+    virtual void CopyFrom(const IAttribute* pOther);
+    virtual bool IsEqual(const IAttribute* pOther) const;
+    virtual unsigned int GetMemberCount() const;
+    virtual Messages::IObservable* GetObservable();
+    virtual void Reset();
+    virtual void* GetDataPointer();
+
+    static NullAttribute s_Instance;
 };
 
 class ObserverNotification : public Messages::Observable
@@ -100,13 +127,13 @@ public:
     const T& Get() const;
     T& Get();
     T GetValue() const;
-    virtual unsigned int GetNameHash() const;
     virtual IAttribute* GetMember(unsigned int nNameHash);
+    virtual bool HasMember(unsigned int nNameHash) const;
     virtual void AddMember(unsigned int nNameHash, IAttribute* pMember);
-    virtual const wchar_t* GetName() const;
+    virtual void RemoveMember(unsigned int nNameHash);
     virtual void SetMemberName(const ECBase::ECString& sName, unsigned int nNameHash);
-    virtual int GetDataType() const;
-    virtual const wchar_t* GetTypeName() const;
+    virtual unsigned int GetMemberKey(const ECBase::ECString& sName) const;
+    virtual ECBase::ECString GetMemberName(unsigned int nNameHash) const;
     virtual unsigned int GetSize() const;
     virtual void Notify();
     virtual bool IsReadOnly() const;
