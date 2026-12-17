@@ -2,11 +2,16 @@
 #include "Resource.h"
 #include "ResourceManager.h"
 #include "../Logging.h"
+#include "../BaseClasses/ECMap.h"
 
 using namespace ECBase;
 
 namespace ECResMan
 {
+
+typedef ECMap<ECString, ResourceCodec*> ResourceCodecMap;
+
+static ResourceCodecMap s_ResourceCodecs;
 
 // PC 0x004E6550
 bool ResourceSource::SetResourceData(Resource* a_pResource, unsigned int a_nSize, unsigned int a_nStoredSize, void* a_pData)
@@ -186,6 +191,37 @@ ResourceSource::~ResourceSource()
         m_Resources.GetNext(position);
     }
     m_Resources.clear();
+}
+
+// PC 0x004E6EE0
+ECString GetResourceExtension(const ECString& a_sName)
+{
+    int nPosition = a_sName.ReverseFind(L'.');
+    if (nPosition != -1)
+    {
+        return a_sName.SubString(nPosition + 1, ECString::npos);
+    }
+    return ECString::s_sEmptyString;
+}
+
+// PC 0x004E6F30
+ResourceCodec* GetResourceCodec(const ECString& a_sExtension)
+{
+    const ResourceCodecMap& codecs = s_ResourceCodecs;
+    return codecs[a_sExtension];
+}
+
+// PC 0x004E6FC0
+void RegisterResourceCodec(const ECString& a_sExtension, ResourceCodec* a_pCodec)
+{
+    if (s_ResourceCodecs.find(a_sExtension) != s_ResourceCodecs.end())
+    {
+        s_ResourceCodecs.Delete(a_sExtension);
+    }
+    if (a_pCodec != NULL)
+    {
+        s_ResourceCodecs.Insert(a_sExtension, a_pCodec);
+    }
 }
 
 }

@@ -15,3 +15,16 @@ Task::Task(int a_nType)
 }
 
 }
+
+namespace ECResMan
+{
+
+// PC 0x004C4DE0
+ReadRequest::ReadRequest(Resource* a_pResource)
+    : m_CriticalSection(true, 9)
+{
+    m_pResource = a_pResource;
+    m_eState = READ_STATE_IDLE;
+}
+
+}

@@ -2,10 +2,38 @@
 #define TASK_H
 
 #include <windows.h>
+#include "CriticalSection.h"
+
+class Resource;
 
 namespace ECResMan
 {
-class ReadRequest;
+
+class ReadRequest
+{
+public:
+    enum ReadState
+    {
+        READ_STATE_IDLE = 0,
+        READ_STATE_QUEUED = 1,
+        READ_STATE_READING = 2,
+        READ_STATE_COMPLETE = 3,
+        READ_STATE_CANCELLED = 4,
+        READ_STATE_FAILED = 5
+    };
+
+    ReadRequest(Resource* a_pResource);
+
+    bool Unlock()
+    {
+        return m_CriticalSection.Unlock();
+    }
+
+    Resource*                       m_pResource;
+    int                             m_eState;
+    Multithreading::CriticalSection m_CriticalSection;
+};
+
 }
 
 namespace Multithreading

@@ -34,6 +34,10 @@ public:
     {
         return BaseMap::operator[](a_Key);
     }
+    bool Insert(const K& a_Key, const V& a_Value)
+    {
+        return this->insert(typename BaseMap::value_type(a_Key, a_Value)).second;
+    }
     bool Exists(const K& a_Key);
     void Delete(const K& a_Key);
     Position Find(const K& a_Key);
