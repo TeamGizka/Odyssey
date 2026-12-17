@@ -2,11 +2,18 @@
 #define COPTIONS_H
 
 #include "../SmartData/Attribute.h"
+#include "../SmartData/SmartObject.h"
 
-class CClientOptions
+class CClientOptions : public SmartData::SmartObject
 {
 public:
-    unsigned char m_aObjectState[88];
+    virtual Messages::MessageType* GetType() const;
+    virtual Messages::MessageReceiver* Clone() const;
+    virtual void RegisterType();
+    virtual void RegisterMessageHandlers();
+    virtual ~CClientOptions();
+    virtual void Notify(Messages::Message* a_pMessage);
+
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIniVersion;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrDifficultyLevel;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrSubtitlesLevel;
