@@ -34,7 +34,9 @@
 #include "cgameobject_soundsource.h"
 #include "ccreatureappearance.h"
 #include "cgameoptions.h"
+#include "cprojectile.h"
 #include "../Aurora/aurmodel.h"
+#include "../script/script.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -43,6 +45,11 @@
 
 // Columns of modstatovertime.2da
 #define MODSTATOVERTIME_COLUMN_ADDITIONALSTATUS 14
+
+// Columns of statbattery.2da
+#define STATBATTERY_COLUMN_TARGETHEALTH          5
+#define STATBATTERY_COLUMN_DRAINERCHI            10
+#define STATBATTERY_NUM_STATS                    4
 
 // Columns of statmodifybase.2da
 #define STATMODIFYBASE_COLUMN_DURATION          1
@@ -146,13 +153,6 @@ int CEffectListHandler::OnRemoveEffectStatModify(CGameObject* pObject, CGameEffe
     return DELETE_EFFECT;
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -4437,7 +4437,75 @@ int CEffectListHandler::OnRemoveEffectStatBattery(CGameObject* pObject, CGameEff
     return DELETE_EFFECT;
 }
 
-// TODO 0x0050A3F0 OnApplyEffectStatBatteryProjectile
+// PC 0x0050A3F0
+int CEffectListHandler::OnApplyEffectStatBatteryProjectile(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    if (pObject != NULL && pObject->AsCCreature() != NULL && pEffect != NULL)
+    {
+        CCreature* pCreature = pObject->AsCCreature();
+        C2DA* pStatBattery = g_pRules->m_p2DArrays->Get2DA(TWODA_STATBATTERY);
+        int nRow = pEffect->m_nRowIndex;
+
+        int nAmount = 0;
+        for (int nStat = 0; nStat < STATBATTERY_NUM_STATS; nStat++)
+        {
+            pStatBattery->GetINTEntry(nRow, STATBATTERY_COLUMN_TARGETHEALTH + nStat, &nAmount);
+            if (nAmount > 0)
+            {
+                int n2DAEffect = 0;
+                switch (nStat)
+                {
+                    case 0:
+                        n2DAEffect = EFFECT_2DA_DAMAGEHEALTHNOANIM;
+                        break;
+                    case 1:
+                        n2DAEffect = EFFECT_2DA_DAMAGECHI;
+                        break;
+                    case 2:
+                        n2DAEffect = EFFECT_2DA_DAMAGEFOCUS;
+                        break;
+                    case 3:
+                        n2DAEffect = EFFECT_2DA_DAMAGEDRUNK;
+                        break;
+                }
+
+                CGameEffect* pDamage = g_pAppBase->m_pCampaign->Create2DAEffect(n2DAEffect, 0);
+                pDamage->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+                pDamage->SetCreator(pEffect->m_oidCreator);
+                pDamage->SetInteger(0, nAmount);
+                pCreature->ApplyEffect(pDamage, FALSE, FALSE);
+            }
+        }
+
+        CProjectile* pProjectile = g_pAppBase->m_pCampaign->CreateDynamicProjectile();
+        if (pProjectile != NULL)
+        {
+            pProjectile->m_oidCreator = pCreature->m_oidSelf;
+            pProjectile->m_oidTarget = pEffect->GetObjectID(1);
+            pProjectile->m_oidLastHit.m_nId = OBJECT_INVALID;
+            pProjectile->m_oidLastBounce.m_nId = OBJECT_INVALID;
+            pProjectile->m_oidHitObject.m_nId = OBJECT_INVALID;
+            if (pProjectile->ResolveBehaviors(PROJECTILE_BEHAVIOR_STAT_BATTERY, pCreature->m_oidSelf, pEffect->GetObjectID(1), 0.25f, 100.0f))
+            {
+                pProjectile->Activate();
+            }
+            else
+            {
+                g_pAppBase->m_pCampaign->DeleteGameObject(pProjectile->m_oidSelf);
+            }
+
+            CGameEffect* pDrain = g_pAppBase->m_pCampaign->Create2DAEffect(EFFECT_2DA_MODIFYCHI, 0);
+            pDrain->SetCreator(pEffect->GetObjectID(1));
+            pDrain->SetInteger(0, pStatBattery->GetINTEntry(nRow, STATBATTERY_COLUMN_DRAINERCHI, &nAmount) ? nAmount : 0);
+            pProjectile->m_pImpactEffect = pDrain;
+
+            float fPeriod = 0.0f;
+            pStatBattery->GetFLOATEntry(nRow, "Period", &fPeriod);
+            pCreature->m_cDurationStatusList.AddStatus(STATUS_STAT_BATTERY_PROJECTILE, fPeriod, (unsigned long)-1, (unsigned long)-1, FALSE);
+        }
+    }
+    return DELETE_EFFECT;
+}
 
 int CEffectListHandler::OnRemoveEffectStatBatteryProjectile(CGameObject* pObject, CGameEffect* pEffect)
 {
@@ -4677,74 +4745,6 @@ int CEffectListHandler::OnRemoveEffectModStatPercentageBased(CGameObject* pObjec
     return DELETE_EFFECT;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -5743,7 +5743,37 @@ int CEffectListHandler::OnRemoveEffectTimeStop(CGameObject* pObject, CGameEffect
     return DELETE_EFFECT;
 }
 
-// TODO 0x0050C9B0 OnApplyEffectHarmonicStart
+// PC 0x0050C9B0
+int CEffectListHandler::OnApplyEffectHarmonicStart(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    if (pObject != NULL && pObject->AsCCreature() != NULL && pEffect != NULL)
+    {
+        CCreature* pCreature = pObject->AsCCreature();
+        int nStatus = pEffect->m_nRowIndex;
+        float fDuration = 5.0f;
+
+        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        Vector vDistance = pPlayer->m_cPositional.m_vPosition - pCreature->m_cPositional.m_vPosition;
+        if (vDistance * vDistance <= 31.4721f)
+        {
+            pCreature->m_cDurationStatusList.ClearAllStatuses(FALSE);
+            pCreature->m_cDurationStatusList.AddStatus(nStatus, fDuration, (unsigned long)-1, (unsigned long)-1, FALSE);
+            CCrustEffect::Finish(pCreature->GetId(), CRUST_EFFECT_HARMONIC_START, TRUE);
+            CCrustEffect::Create(CRUST_EFFECT_HARMONIC_START, pCreature->GetId(), EFFECT_LOD_NEVER, 5000, TRUE, FALSE, TRUE);
+
+            if (g_bKiosk)
+            {
+                unsigned long oidCreature = pCreature->GetId().m_nId;
+                unsigned char nGender = pCreature->GetGender();
+                CExoLocString lsText;
+                lsText.m_dwStringRef = 117112;
+                lsText.m_sString = "";
+                g_pAppBase->m_pCampaign->GetPlayerCreature()->DisplayFloatingText(lsText, oidCreature, nGender, "", FALSE, fDuration, TRUE, FALSE, TRUE, TRUE, FALSE);
+            }
+        }
+    }
+    return DELETE_EFFECT;
+}
 
 int CEffectListHandler::OnRemoveEffectHarmonicStart(CGameObject* pObject, CGameEffect* pEffect)
 {

@@ -540,7 +540,7 @@ public:
     int m_bStyleRIMLoaded;               // +1652
     CStatusList m_cStatusList;          // +1656
     int m_bDisplayStatusFloaties;        // +1668
-    CExoArrayList<CGem*> m_lGems;       // +1672
+    CDurationStatusList m_cDurationStatusList; // +1672
     unsigned char m_pReserved1684[4]; // +1684, not named yet
     CTransformationList m_cTransformations; // +1688
     CSoundCue m_aSoundCues[1];          // +1700

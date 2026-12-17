@@ -50,6 +50,7 @@
 #define STATUS_NO_WEAPON_DRAIN  76
 #define STATUS_TRANSFORMATION_DONE 84
 #define STATUS_STAT_BATTERY     32
+#define STATUS_STAT_BATTERY_PROJECTILE 65
 #define STATUS_EVADING          47
 #define STATUS_EVASION          27
 #define STATUS_POISON_HEALTH    11
@@ -99,6 +100,13 @@ public:
     void NotifyFloatyManager(CStatus* pStatus);
 
     CExoArrayList<CStatus*> m_lStatuses;    // +0
+};
+
+class CDurationStatusList : public CStatusList
+{
+public:
+    void Update();
+    int AddStatus(unsigned short nStatus, float fDuration, unsigned long nFloatyElement, unsigned long nFlag, int bNotify);
 };
 
 #endif
