@@ -12,6 +12,7 @@
 //  creature needs.
 ///////////////////////////////////////////////////////////////////////////////
 
+#define CRUST_EFFECT_HEALING_DURATION 10
 #define CRUST_EFFECT_CHI_MODE       16
 #define CRUST_EFFECT_BLOCK          141
 #define CRUST_EFFECT_GENERIC_UNBLOCKABLE 142

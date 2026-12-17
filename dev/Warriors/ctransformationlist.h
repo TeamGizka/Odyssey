@@ -17,7 +17,9 @@ public:
     virtual void GetInfo(int& nStyle, unsigned __int64& nEndTime, int& nDuration, int& nLevel);
     virtual CTransformation* AsCTransformation() { return NULL; }
 
-    unsigned char m_pReserved4[16];         // +4, not named yet
+    unsigned char m_pReserved4[8];          // +4, not named yet
+    int m_nStyle;                           // +12
+    int m_nReserved16;                      // +16, not named yet
 };
 
 ///////////////////////////////////////////////////////////////////////////////

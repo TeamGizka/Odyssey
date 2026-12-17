@@ -18,6 +18,7 @@ public:
 
     void RemoveEntry(unsigned long nEntry);
     BOOL AddEntry(unsigned long nEntry, int nValue);
+    void IncrementDeathCounter(int nAppearance);
 
     unsigned char m_pData[60];
     int m_nRomance;                     // +60

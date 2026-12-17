@@ -29,7 +29,8 @@ public:
     float GetHeadHeightOffset();
 
     CAnimBaseHead* m_pAnimBase;             // +0
-    unsigned char m_pReserved4[16];         // +4, not named yet
+    int m_nAppearance;                      // +4
+    unsigned char m_pReserved8[12];         // +8, not named yet
     CResRef m_cSkeleton;                    // +20
     unsigned char m_pReserved36[16];        // +36, not named yet
     float m_fRunSpeed;                      // +52

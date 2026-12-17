@@ -55,6 +55,7 @@ class CCamTransitionManager;
 #define BEHAVIOUR_TYPE_FIXED_CAMERA             4212
 
 // the combat log line of experience a script gives
+#define COMBATLOG_MESSAGE_KILL_EXPERIENCE 13
 #define COMBATLOG_MESSAGE_SCRIPT_EXPERIENCE 14
 #define COMBATLOG_MESSAGE_MONEY 15
 
@@ -133,7 +134,9 @@ public:
     CAurBehavior* m_pFixedCamera;           // +36
     CAurBehavior* m_pOrbitCamera;           // +40
     CInputTypeManager* m_pTransitionInput;  // +44
-    unsigned char m_pReserved48[32];        // +48, not named yet
+    unsigned char m_pReserved48[24];        // +48, not named yet
+    float m_fPlayerAlpha;                   // +72
+    int m_nReserved76;                      // +76, not named yet
     int m_bInvulnerable;                    // +80
     int m_nReserved84;                      // +84, not named yet
     int m_bLockCamera;                      // +88

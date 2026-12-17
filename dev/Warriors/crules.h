@@ -51,6 +51,17 @@
 #define TWODA_MODSTATOVERTIME   86
 #define TWODA_STATTRANSFER      66
 #define TWODA_STATMODIFYBASE    72
+#define TWODA_EFFECTSOVERTIME   44
+#define TWODA_DECAPITATION      68
+#define TWODA_VIRAL             69
+#define TWODA_DELAYEDEFFECTS    98
+#define TWODA_STATBATTERY       49
+#define TWODA_EVADE             64
+#define TWODA_RELEASEPOWERUPS   90
+#define TWODA_MODSTYLETYPEDAM   89
+#define TWODA_STATSHIELD        160
+#define TWODA_DEBILITATION      61
+#define TWODA_STEALTH           94
 
 class CTwoDimArrays
 {

@@ -13,6 +13,8 @@ class CGameObject;
 
 #define FLOATY_TYPE_STATUS      18
 #define FLOATY_TYPE_ACQUIRE     3
+#define FLOATY_TYPE_CHI         14
+#define FLOATY_TYPE_FOCUS       15
 
 #define TLK_STRREF_JOURNAL_UPDATED  251
 

@@ -30,7 +30,7 @@ public:
 
     CObjectId m_oidTarget;                  // +0
     unsigned short m_nTargetType;           // +4
-    int m_nReserved8;                       // +8, not named yet
+    int m_bStealthed;                       // +8
     int m_nReserved12;                      // +12, not named yet
     int m_bTargetEffect;                    // +16
     int m_nReserved20;                      // +20, not named yet

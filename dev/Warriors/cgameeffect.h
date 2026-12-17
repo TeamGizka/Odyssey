@@ -31,6 +31,14 @@ class CGameObject;
 #define EFFECT_TYPE_RELEASEPOWERUP      34
 
 // Rows of effects.2da the script commands create
+#define EFFECT_2DA_MODIFYHEALTH     9
+#define EFFECT_2DA_MODIFYCHI        10
+#define EFFECT_2DA_MODIFYFOCUS      11
+#define EFFECT_2DA_MODIFYDRUNK      12
+#define EFFECT_2DA_DAMAGEHEALTHNOANIM 21
+#define EFFECT_2DA_DAMAGECHI        23
+#define EFFECT_2DA_DAMAGEFOCUS      24
+#define EFFECT_2DA_DAMAGEDRUNK      25
 #define EFFECT_2DA_STATMODIFY       27
 #define EFFECT_2DA_DEATH            32
 #define EFFECT_2DA_EVADE            57
