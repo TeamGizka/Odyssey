@@ -1,0 +1,237 @@
+#ifndef _CGUI_H_
+#define _CGUI_H_
+
+///////////////////////////////////////////////////////////////////////////////
+//  cgui.h
+//
+//  The interface manager, the panels it keeps and the mouse.
+///////////////////////////////////////////////////////////////////////////////
+
+#include "cguicontrol.h"
+
+class CGuiPanel;
+class CGuiManager;
+class CGuiLayoutLoader;
+class CInputTypeManager;
+class CActionTrigger;
+class CWarriorsGuiManager;
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiMouseInfo
+///////////////////////////////////////////////////////////////////////////////
+class CGuiMouseInfo
+{
+public:
+    CGuiMouseInfo();
+
+    short Update(const CActionTrigger* pTrigger);
+    void DoMouseEvents();
+    static void ReleaseMouse(CGuiObject* pObject);
+    void GetGUILocalCoords(CGuiObject* pObject, int& nX, int& nY);
+    static void ShowMouseCursor();
+    static void HideMouseCursor();
+
+    static CGuiObject* g_pMouseCapture;
+
+    int m_nX;
+    int m_nY;
+    int m_nScreenX;
+    int m_nScreenY;
+    int m_nLastX;
+    int m_nLastY;
+    int m_nDeltaX;
+    int m_nDeltaY;
+    int m_nCursor;
+    int m_nLastCursor;
+    CGuiObject* m_pMouseOver;
+    unsigned long m_bLeftClick : 1;
+    unsigned long m_bRightClick : 1;
+    unsigned long m_bMiddleClick : 1;
+    unsigned long m_bDoubleClick : 1;
+    unsigned long m_bWheelEvent : 1;
+    unsigned long m_nMouseFlagsUnused : 27;
+    int m_nLastButtons;
+    int m_nButtons;
+    int m_nWheel;
+    int m_nButtonEvent;
+    int m_nTagCount;
+    int m_nTagIndex;
+    int m_nTagLast;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiPanel
+///////////////////////////////////////////////////////////////////////////////
+class CGuiPanel : public CGuiObject
+{
+public:
+    CGuiPanel(CGuiManager* pManager);
+    virtual ~CGuiPanel();
+    virtual void SetExtent(const CGuiExtent& cExtent);
+    virtual void SetActiveControl(CGuiControl* pControl, int bPlaySound);
+    virtual CGuiPanel* AsCGuiPanel()
+    {
+        return this;
+    }
+    virtual void HandleInputEvent(int nEvent, long nParam);
+    virtual void CaptureMouse(CGuiObject* pObject)
+    {
+        m_pMouseCapture = pObject;
+        CGuiMouseInfo::g_pMouseCapture = this;
+    }
+    virtual void ReleaseMouse(CGuiObject* pObject)
+    {
+        m_pMouseCapture = NULL;
+        CGuiMouseInfo::ReleaseMouse(this);
+    }
+    virtual CGuiObject* HitCheckMouse(int nX, int nY);
+    virtual void PostCreation();
+    virtual void Draw(float fElapsed);
+    virtual void Update(float fElapsed);
+    virtual void OnPanelAdded()
+    {
+    }
+    virtual void OnPanelRemoved()
+    {
+    }
+    virtual void SetVisible(int bVisible);
+    virtual BOOL GetVisible()
+    {
+        return m_bVisible;
+    }
+    virtual void SetToBeDeleted(int bToBeDeleted)
+    {
+        m_bToBeDeleted = bToBeDeleted;
+        m_nExitState = m_nDefaultExitState;
+        StopGameDrawing();
+    }
+    virtual CExoString GetFullScreenBG();
+    virtual void DrawBeforeAllControls(float fElapsed)
+    {
+    }
+    virtual void DrawAfterAllControls(float fElapsed)
+    {
+    }
+
+    void StartLoadFromLayout(const CResRef& cLayout);
+    void StopLoadFromLayout();
+    void SetBackground(const CResRef& cBackground);
+    void StartGameDrawing();
+    void StopGameDrawing();
+    void GrabInput();
+    void ResChangeUpdate();
+    void ConnectControlMoves();
+    void InitControl(CGuiControl& cControl, const CExoString& sTag,
+                     int bAdd);
+    void AddControl(CGuiControl* pControl);
+    void RemoveControl(CGuiControl* pControl);
+    void BringControlToFront(CGuiControl* pControl);
+    void SendControlToBack(CGuiControl* pControl);
+    void AddEvent(int nEvent, CGuiObject* pObject, PFNGUIEVENT pHandler);
+
+    CGuiManager* GetManager()
+    {
+        return m_pManager;
+    }
+    CGuiControl* GetActiveControl()
+    {
+        return m_pActiveControl;
+    }
+
+    static const unsigned char m_nDefaultExitState;
+
+    CGuiManager* m_pManager;
+    CGuiControl* m_pActiveControl;
+    CExoArrayList<CGuiControl*> m_lControls;
+    CGuiLayoutLoader* m_pLoader;
+    int m_nDefaultControl;
+    int m_nCancelControl;
+    unsigned long m_bLoading : 1;
+    unsigned long m_bVisible : 1;
+    unsigned long m_bModal : 1;
+    unsigned long m_bDrawGame : 1;
+    unsigned long m_bCenter : 1;
+    unsigned long m_bOwnsControls : 1;
+    unsigned long m_bToBeDeleted : 1;
+    unsigned long m_nExitState : 2;
+    unsigned long m_bGrabsInput : 1;
+    unsigned long m_nPanelFlagsUnused : 22;
+    unsigned char m_nFullScreenBG;
+    float m_fAlpha;
+    int m_nOffsetX;
+    int m_nOffsetY;
+    int m_nLayer;
+    CGuiBorder* m_pBackground;
+    char m_nOpenSound;
+    CExoArrayList<CGuiControlEvent> m_lEvents;
+    float m_fDeleteTimer;
+    int m_bDrawControls;
+    unsigned int m_nTutorial;
+    CGuiEventScheduler m_cEventScheduler;
+    CGuiObject* m_pGameDrawing;
+    int m_bWantsGameDrawing;
+    CInputTypeManager* m_pInputTypeManager;
+    int m_bWantsInput;
+};
+
+#define GUI_FULLSCREEN_BG_COUNT 16
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiManager
+///////////////////////////////////////////////////////////////////////////////
+class CGuiManager
+{
+public:
+    CGuiManager();
+    virtual CWarriorsGuiManager* AsWarriorsManager()
+    {
+        return NULL;
+    }
+    virtual void DeletePanel(CGuiPanel* pPanel)
+    {
+    }
+    virtual void InputEventPassThrough(int nEvent, int nParam)
+    {
+    }
+    virtual void ClearSelfDestroyingPanels()
+    {
+    }
+    ~CGuiManager();
+
+    void LoadGuiSounds();
+    void PlayGuiSound(char nSound);
+    void DrawPCBG(float fElapsed);
+    int GetPosInModalStack(CGuiPanel* pPanel);
+    int GetPosInPanelList(CGuiPanel* pPanel);
+    BOOL HitCheckMouse(int nX, int nY, CGuiPanel** ppPanel);
+    void DetermineNeedToDraw();
+    void AddPanel(CGuiPanel* pPanel, int bModal, int bTop);
+    void BringPanelToFront(CGuiPanel* pPanel);
+    void SendPanelToBack(CGuiPanel* pPanel);
+    void PushModalPanel(CGuiPanel* pPanel);
+    void PopModalPanel();
+    void RemovePanel(CGuiPanel* pPanel);
+    int HandleInputEvent(const CActionTrigger* pTrigger);
+    void Draw(float fElapsed);
+
+    static CExoString FULLSCREEN_BGS[GUI_FULLSCREEN_BG_COUNT];
+    static CGuiMouseInfo m_MouseInfo;
+
+    int m_nUnused4;
+    int m_bNeedToDraw;
+    int m_nUnused12;
+    short m_nScreenWidth;
+    short m_nScreenHeight;
+    unsigned char m_bGameDrawing;
+    unsigned char m_bInputGrabbed;
+    CExoString m_sFullScreenBG;
+    CAurGUIImageInternal* m_pFullScreenBG;
+    int m_nFullScreenBGWidth;
+    int m_nFullScreenBGHeight;
+    CExoArrayList<CGuiPanel*> m_lPanels;
+    CExoArrayList<CGuiPanel*> m_lModalStack;
+    int m_nGuiSounds;
+    unsigned char m_bSoundsLoaded;
+};
+
+#endif

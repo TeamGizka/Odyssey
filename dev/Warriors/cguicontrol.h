@@ -1,0 +1,713 @@
+#ifndef _CGUICONTROL_H_
+#define _CGUICONTROL_H_
+
+///////////////////////////////////////////////////////////////////////////////
+//  cguicontrol.h
+//
+//  The interface objects and the controls the panels are built of: labels,
+//  buttons, toggles, sliders, progress bars, scroll bars, list boxes and the
+//  scene view.
+///////////////////////////////////////////////////////////////////////////////
+
+#include "cguidrawable.h"
+
+class CGuiObject;
+class CGuiControl;
+class CGuiNavigable;
+class CGuiLabel;
+class CGuiLabelHilight;
+class CGuiButton;
+class CGuiButtonToggle;
+class CGuiSlider;
+class CGuiProgressBar;
+class CGuiScrollBar;
+class CGuiListBox;
+class CGuiLabelScrolling;
+class CGuiTreeView;
+class CGuiPanel;
+class CGuiManager;
+class CResGFF;
+class CResList;
+class CResStruct;
+
+typedef void (CGuiObject::*PFNGUIEVENT)(CGuiControl* pControl, long nParam);
+
+///////////////////////////////////////////////////////////////////////////////
+//  Input events of the interface
+///////////////////////////////////////////////////////////////////////////////
+#define GUIEVENT_ACTIVATE           5
+#define GUIEVENT_MOUSE_CLICK        9
+#define GUIEVENT_DOWN               13
+#define GUIEVENT_LEFT               18
+#define GUIEVENT_RIGHT              22
+#define GUIEVENT_UP                 25
+#define GUIEVENT_ACTIVE_ON          29
+#define GUIEVENT_ACTIVE_OFF         30
+#define GUIEVENT_MOUSE_ENTER        33
+#define GUIEVENT_MOUSE_WHEEL        34
+#define GUIEVENT_MOUSE_DOWN         35
+#define GUIEVENT_MOUSE_UP           36
+#define GUIEVENT_MOUSE_MOVE         37
+#define GUIEVENT_MOUSE_FIRST        33
+#define GUIEVENT_MOUSE_LAST         40
+#define GUIEVENT_SELECT             41
+#define GUIEVENT_SLIDER_CHANGED     45
+
+#define GUI_NAVIGATE_UP             0
+#define GUI_NAVIGATE_LEFT           1
+#define GUI_NAVIGATE_DOWN           2
+#define GUI_NAVIGATE_RIGHT          3
+#define GUI_NAVIGATE_DIRECTIONS     4
+
+#define GUISOUND_NONE               ((char)0xff)
+
+// The tags of the objects under the mouse, kept while the debug view is on.
+extern CExoString* g_psDebugHitNames;
+extern int g_nDebugHitNames;
+extern int g_nMaxDebugHitNames;
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiObject
+///////////////////////////////////////////////////////////////////////////////
+class CGuiObject
+{
+public:
+    CGuiObject()
+        : m_pMouseCapture(NULL), m_pMouseOver(NULL)
+    {
+    }
+    virtual ~CGuiObject()
+    {
+    }
+    virtual void SetExtent(const CGuiExtent& cExtent)
+    {
+        m_cExtent = cExtent;
+    }
+    virtual void SetActiveControl(CGuiControl* pControl, int bPlaySound)
+    {
+    }
+    virtual CGuiPanel* AsCGuiPanel()
+    {
+        return NULL;
+    }
+    virtual CGuiListBox* AsCGuiListBox()
+    {
+        return NULL;
+    }
+    virtual CGuiControl* AsCGuiControl()
+    {
+        return NULL;
+    }
+    virtual void HandleInputEvent(int nEvent, long nParam)
+    {
+    }
+    virtual void CaptureMouse(CGuiObject* pObject)
+    {
+        m_pMouseCapture = pObject;
+    }
+    virtual void ReleaseMouse(CGuiObject* pObject);
+    virtual CGuiObject* HitCheckMouse(int nX, int nY);
+
+    CGuiExtent m_cExtent;
+    CGuiObject* m_pMouseCapture;
+    CGuiObject* m_pMouseOver;
+    CExoString m_sTag;
+};
+
+struct CGuiControlEvent
+{
+    CGuiObject* m_pObject;
+    PFNGUIEVENT m_pHandler;
+    int m_nEvent;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiControl
+///////////////////////////////////////////////////////////////////////////////
+class CGuiControl : public CGuiObject
+{
+public:
+    CGuiControl();
+    virtual ~CGuiControl();
+    virtual CGuiControl* AsCGuiControl()
+    {
+        return this;
+    }
+    virtual void HandleInputEvent(int nEvent, long nParam);
+    virtual void CaptureMouse(CGuiObject* pObject);
+    virtual void ReleaseMouse(CGuiObject* pObject);
+    virtual CGuiObject* HitCheckMouse(int nX, int nY);
+    virtual int GetIdealHeight()
+    {
+        return m_cExtent.m_nHeight;
+    }
+    virtual void Draw(float fElapsed);
+    virtual void Update(float fElapsed);
+    virtual void SetActive(int bActive)
+    {
+        m_bActive = bActive;
+    }
+    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual CGuiNavigable* AsNavigable()
+    {
+        return NULL;
+    }
+    virtual CGuiLabel* AsLabel()
+    {
+        return NULL;
+    }
+    virtual CGuiLabelHilight* AsLabelHilight()
+    {
+        return NULL;
+    }
+    virtual CGuiButton* AsButton()
+    {
+        return NULL;
+    }
+    virtual CGuiButtonToggle* AsButtonToggle()
+    {
+        return NULL;
+    }
+    virtual CGuiSlider* AsSlider()
+    {
+        return NULL;
+    }
+    virtual CGuiProgressBar* AsProgressBar()
+    {
+        return NULL;
+    }
+    virtual CGuiScrollBar* AsScrollBar()
+    {
+        return NULL;
+    }
+    virtual CGuiListBox* AsListBox()
+    {
+        return NULL;
+    }
+    virtual CGuiLabelScrolling* AsLabelScrolling()
+    {
+        return NULL;
+    }
+    virtual CGuiTreeView* AsTreeView()
+    {
+        return NULL;
+    }
+    virtual CGuiControl* GetNextValidControl(int nDirection)
+    {
+        return m_bEnabled ? this : NULL;
+    }
+
+    void AddEvent(int nEvent, CGuiObject* pObject, PFNGUIEVENT pHandler);
+    int GetEvent(int nEvent, CGuiObject** ppObject, PFNGUIEVENT* ppHandler);
+    void Load(CGuiObject* pParent, CResGFF* pGFF, CResStruct& cStruct,
+              const CExoString& sName);
+    void Load(CGuiObject* pParent, CResGFF* pGFF, CResList& lControls,
+              const CExoString& sName);
+
+    int GetID() const
+    {
+        return m_nID;
+    }
+
+    CGuiObject* m_pParent;
+    CExoArrayList<CGuiControlEvent> m_lEvents;
+    unsigned long m_bActive : 1;
+    unsigned long m_bEnabled : 1;
+    unsigned long m_bIgnoreMouse : 1;
+    unsigned long m_bMouseClicks : 1;
+    unsigned long m_bHilightOnOver : 1;
+    unsigned long m_bSelectable : 1;
+    unsigned long m_nControlFlagsUnused : 26;
+    int m_nEvent;
+    long m_nEventParam;
+    int m_nID;
+    char m_nClickSound;
+    char m_nFocusSound;
+    int m_nUserData;
+    int m_b6VertexPoly;
+    CGuiEventScheduler m_cEventScheduler;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGui3DSceneView
+///////////////////////////////////////////////////////////////////////////////
+class CGui3DSceneView : public CGuiControl
+{
+public:
+    CGui3DSceneView();
+    virtual ~CGui3DSceneView();
+    virtual void SetExtent(const CGuiExtent& cExtent);
+    virtual void Draw(float fElapsed);
+
+    CGuiScene m_cScene;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiNavigable
+///////////////////////////////////////////////////////////////////////////////
+class CGuiNavigable : public CGuiControl
+{
+public:
+    CGuiNavigable()
+    {
+        for (int nDirection = 0; nDirection < GUI_NAVIGATE_DIRECTIONS; ++nDirection)
+        {
+            m_apMoveToControl[nDirection] = NULL;
+        }
+    }
+    virtual ~CGuiNavigable()
+    {
+    }
+    virtual void HandleInputEvent(int nEvent, long nParam);
+    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual CGuiNavigable* AsNavigable()
+    {
+        return this;
+    }
+    virtual CGuiControl* GetNextValidControl(int nDirection);
+
+    void SetMoveToControl(int nDirection, CGuiControl* pControl)
+    {
+        m_apMoveToControl[nDirection] = pControl;
+    }
+    CGuiControl* GetMoveToControl(int nDirection)
+    {
+        return m_apMoveToControl[nDirection];
+    }
+
+    CGuiControl* m_apMoveToControl[GUI_NAVIGATE_DIRECTIONS];
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiLabel
+///////////////////////////////////////////////////////////////////////////////
+class CGuiLabel : public CGuiControl
+{
+public:
+    CGuiLabel()
+    {
+    }
+    virtual ~CGuiLabel()
+    {
+    }
+    virtual void SetExtent(const CGuiExtent& cExtent);
+    virtual void Draw(float fElapsed);
+    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual CGuiLabel* AsLabel()
+    {
+        return this;
+    }
+    virtual void Initialize(const CGuiExtent& cExtent,
+                            const CGuiTextParams& cText,
+                            const CGuiBorderParams& cBorder);
+    virtual void Initialize(const CGuiExtent& cExtent, CGuiLabel* pProto);
+
+    CGuiBorder m_cBorder;
+    CGuiText m_cText;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiLabelHilight
+///////////////////////////////////////////////////////////////////////////////
+class CGuiLabelHilight : public CGuiLabel
+{
+public:
+    virtual ~CGuiLabelHilight()
+    {
+    }
+    virtual void SetExtent(const CGuiExtent& cExtent);
+    virtual void Draw(float fElapsed);
+    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual CGuiLabelHilight* AsLabelHilight()
+    {
+        return this;
+    }
+    virtual void Initialize(const CGuiExtent& cExtent,
+                            const CGuiTextParams& cText,
+                            const CGuiBorderParams& cBorder,
+                            const CGuiBorderParams& cHilite);
+    virtual void Initialize(const CGuiExtent& cExtent,
+                            CGuiLabelHilight* pProto);
+
+    CGuiBorder m_cHilite;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiButton
+///////////////////////////////////////////////////////////////////////////////
+class CGuiButton : public CGuiNavigable
+{
+public:
+    CGuiButton()
+    {
+    }
+    virtual ~CGuiButton()
+    {
+    }
+    virtual void SetExtent(const CGuiExtent& cExtent);
+    virtual void HandleInputEvent(int nEvent, long nParam);
+    virtual void Draw(float fElapsed);
+    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual CGuiButton* AsButton()
+    {
+        return this;
+    }
+    virtual void Initialize(const CGuiExtent& cExtent,
+                            const CGuiTextParams& cText,
+                            const CGuiBorderParams& cBorder,
+                            const CGuiBorderParams& cHilite);
+    virtual void Initialize(const CGuiExtent& cExtent, CGuiButton* pProto);
+
+    CGuiBorder m_cBorder;
+    CGuiBorder m_cHilite;
+    CGuiText m_cText;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiButtonToggle
+///////////////////////////////////////////////////////////////////////////////
+class CGuiButtonToggle : public CGuiButton
+{
+public:
+    CGuiButtonToggle();
+    virtual ~CGuiButtonToggle()
+    {
+    }
+    virtual void SetExtent(const CGuiExtent& cExtent);
+    virtual void HandleInputEvent(int nEvent, long nParam);
+    virtual void Draw(float fElapsed);
+    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual CGuiButtonToggle* AsButtonToggle()
+    {
+        return this;
+    }
+    virtual void Initialize(const CGuiExtent& cExtent,
+                            const CGuiTextParams& cText,
+                            const CGuiBorderParams& cBorder,
+                            const CGuiBorderParams& cHilite,
+                            const CGuiBorderParams& cToggleBorder,
+                            const CGuiBorderParams& cToggleHilite);
+    virtual void Initialize(const CGuiExtent& cExtent,
+                            CGuiButtonToggle* pProto);
+
+    int m_nToggleEvent;
+    unsigned long m_bToggled : 1;
+    unsigned long m_nToggleFlagsUnused : 31;
+    CGuiBorder m_cToggleBorder;
+    CGuiBorder m_cToggleHilite;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiSlider
+///////////////////////////////////////////////////////////////////////////////
+class CGuiSlider : public CGuiNavigable
+{
+public:
+    CGuiSlider();
+    virtual ~CGuiSlider()
+    {
+    }
+    virtual void SetExtent(const CGuiExtent& cExtent);
+    virtual void HandleInputEvent(int nEvent, long nParam);
+    virtual void Draw(float fElapsed);
+    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual CGuiSlider* AsSlider()
+    {
+        return this;
+    }
+    virtual void Initialize(const CGuiExtent& cExtent,
+                            const CGuiBorderParams& cBorder,
+                            const CGuiBorderParams& cHilite,
+                            const CResRef& cThumb);
+    virtual void Initialize(const CGuiExtent& cExtent, CGuiSlider* pProto);
+
+    void SetMaxValue(int nMaxValue);
+    void SetCurValue(int nValue);
+    int GetValueFromPosition(int nPosition);
+
+    int m_nMaxValue;
+    int m_nCurValue;
+    char m_nSlideSound;
+    int m_nDragOffset;
+    int m_nDragStartValue;
+    CGuiBorder m_cBorder;
+    CGuiBorder m_cHilite;
+    CGuiImage m_cThumb;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiProgressBar
+///////////////////////////////////////////////////////////////////////////////
+class CGuiProgressBar : public CGuiControl
+{
+public:
+    CGuiProgressBar();
+    virtual ~CGuiProgressBar()
+    {
+    }
+    virtual void SetExtent(const CGuiExtent& cExtent);
+    virtual void Draw(float fElapsed);
+    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual CGuiProgressBar* AsProgressBar()
+    {
+        return this;
+    }
+    virtual void SetExtent(const CGuiExtent& cExtent, float fFraction);
+    virtual void Initialize(const CGuiExtent& cExtent,
+                            const CGuiBorderParams& cBorder,
+                            const CGuiBorderParams& cFill);
+    virtual void Initialize(const CGuiExtent& cExtent,
+                            CGuiProgressBar* pProto);
+
+    void SetMaxValue(int nMaxValue);
+    void SetCurValue(int nValue, float fTime);
+
+    int m_nMaxValue;
+    float m_fCurValue;
+    unsigned long m_bStartFromLeft : 1;
+    unsigned long m_nProgressFlagsUnused : 31;
+    CGuiBorder m_cBorder;
+    CGuiBorder m_cFill;
+};
+
+#define GUI_SCROLLBAR_MIN_THUMB_SIZE 4
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiScrollBar
+///////////////////////////////////////////////////////////////////////////////
+class CGuiScrollBar : public CGuiControl
+{
+public:
+
+    enum ScrollBarPart
+    {
+        SCROLLBAR_NONE = 0,
+        SCROLLBAR_TOP_ARROW = 1,
+        SCROLLBAR_BOTTOM_ARROW = 2,
+        SCROLLBAR_THUMB = 3,
+        SCROLLBAR_BEFORE_THUMB = 4,
+        SCROLLBAR_AFTER_THUMB = 5
+    };
+
+    CGuiScrollBar();
+    virtual ~CGuiScrollBar()
+    {
+    }
+    virtual void SetExtent(const CGuiExtent& cExtent);
+    virtual void HandleInputEvent(int nEvent, long nParam);
+    virtual void Draw(float fElapsed);
+    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual CGuiScrollBar* AsScrollBar()
+    {
+        return this;
+    }
+    virtual void Initialize(const CGuiExtent& cExtent,
+                            const CGuiBorderParams& cBorder,
+                            const CResRef& sArrow, const CResRef& sThumb);
+    virtual void Initialize(const CGuiExtent& cExtent,
+                            CGuiScrollBar* pProto);
+
+    void SetMaxValue(int nMaxValue, bool bExtendedRange);
+    void SetCurValue(int nValue);
+    void SetVisibleValue(int nValue);
+    int GetValueFromPosition(int nPosition);
+
+    int m_nMaxValue;
+    int m_nCurValue;
+    int m_nVisibleValue;
+    int m_nTopValue;
+    int m_nDragPart;
+    int m_nDragOffset;
+    unsigned long m_bDrawMode : 1;
+    unsigned long m_bExtendedRange : 1;
+    unsigned long m_nScrollFlagsUnused : 30;
+    CGuiBorder m_cBorder;
+    CGuiImage m_cThumb;
+    CGuiImage m_cArrow;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiListBox
+///////////////////////////////////////////////////////////////////////////////
+class CGuiListBox : public CGuiNavigable
+{
+public:
+
+    enum Event
+    {
+        EVENT_SELECTION_CHANGED = 504,
+        EVENT_DOUBLE_CLICK = 505
+    };
+
+    struct COrganizationInfo
+    {
+        short m_nSelectedItem;
+        short m_nTopVisibleItem;
+        short m_nBottomVisibleItem;
+        int m_bTopAnchored;
+    };
+
+    CGuiListBox();
+    virtual ~CGuiListBox();
+    virtual void SetExtent(const CGuiExtent& cExtent);
+    virtual void SetActiveControl(CGuiControl* pControl, int bPlaySound)
+    {
+        SetSelectedControl(pControl, bPlaySound);
+    }
+    virtual CGuiListBox* AsCGuiListBox()
+    {
+        return this;
+    }
+    virtual void HandleInputEvent(int nEvent, long nParam);
+    virtual CGuiObject* HitCheckMouse(int nX, int nY);
+    virtual void Draw(float fElapsed);
+    virtual void SetActive(int bActive);
+    virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
+    virtual CGuiListBox* AsListBox()
+    {
+        return this;
+    }
+    virtual CGuiListBox* AsSWGuiListBox()
+    {
+        return this;
+    }
+    virtual void Initialize(const CGuiExtent& cExtent,
+                            const CGuiBorderParams& cBorder, int nPadding);
+    virtual void Initialize(const CGuiExtent& cExtent, CGuiListBox* pProto);
+    virtual void InitializeScrollBar(CGuiExtent& cExtent,
+                                     const CGuiBorderParams& cBorder,
+                                     const CResRef& sUpArrow,
+                                     const CResRef& sDownArrow, int bLeft);
+
+    static void UpdateArrowPulsing(float fElapsed);
+    void SetScrollBarExtent(int nWidth, int bUpdate);
+    void SetScrollBarOnLeft(int bLeft);
+    int IsOversized()
+    {
+        return m_nContentHeight + m_nPadding > m_cExtent.m_nHeight &&
+               m_lItems.num > 0 && !m_bHideScrollIcon;
+    }
+    void OrganizeControls();
+    void OrganizeUnequal();
+    void OrganizeOversized();
+    short GetTopForVisibleUnequal(short nItem);
+    int IsControlFullyInView(CGuiControl* pControl);
+    void ClearAutoScroll();
+    COrganizationInfo GetOrganizationInfo();
+    void SetOrganizationInfo(COrganizationInfo cInfo);
+
+    static float m_fArrowAlpha;
+    static float m_fArrowAlphaPulseTime;
+    static bool m_bArrowAlphaPulseUp;
+
+    CGuiControl* GetControl(int nIndex)
+    {
+        if (nIndex < 0 || nIndex >= m_lItems.num)
+        {
+            return NULL;
+        }
+        return m_lItems[nIndex];
+    }
+    CGuiControl* GetSelectedControl();
+    void ClearItems();
+    void ClearItem(int nIndex);
+    void AddControls(CExoArrayList<CGuiControl*>& aControls, int nA,
+                     int nB, int nC, int nD);
+    void AddControls(CGuiControl** pControls, int nCount, int nA, int nB,
+                     int nC, int nD);
+    void SetSelectedControl(CGuiControl* pControl, int bPlaySound);
+    void SetSelectedControl(int nIndex, int bPlaySound);
+    void SetClickSelectItems(int bClickSelect);
+    int GetNumItems()
+    {
+        return m_lItems.num;
+    }
+    void SetTopVisible(short nTopItem, bool bOrganize);
+    int GetItemWidth()
+    {
+        return m_cItemExtent.m_nWidth - 2 * m_nPadding;
+    }
+    void SetPadding(int nPadding);
+    void LoadProtoItem(CResGFF* pGFF, CResStruct& cStruct);
+
+    int m_bMouseScrolling;
+    int m_bMouseSelecting;
+    CGuiBorder m_cBorder;
+    CGuiBorder m_cHilite;
+    CGuiScrollBar m_cScrollBar;
+    CGuiExtent m_cItemExtent;
+    CExoArrayList<CGuiControl*> m_lItems;
+    CExoArrayList<CGuiExtent> m_lItemExtents;
+    int m_nContentHeight;
+    int m_nScrollOffset;
+    float m_fScrollStep;
+    unsigned long m_bOwnsItems : 1;
+    unsigned long m_bRestoreExtents : 1;
+    unsigned long m_bOrganizePending : 1;
+    unsigned long m_bScrollBarOnLeft : 1;
+    unsigned long m_bShowScrollBar : 1;
+    unsigned long m_bLooping : 1;
+    unsigned long m_bTopAnchored : 1;
+    unsigned long m_bHideScrollIcon : 1;
+    unsigned long m_bScrollOnly : 1;
+    unsigned long m_bClipItems : 1;
+    unsigned long m_bPulseArrows : 1;
+    unsigned long m_nCONTROLTYPE : 4;
+    unsigned long m_bClickSelectItems : 1;
+    unsigned long m_bUnequalItems : 1;
+    unsigned long m_bOversizedItems : 1;
+    unsigned long m_nListFlagsUnused : 14;
+    unsigned char m_nPadding;
+    char m_nSelectSound;
+    short m_nScrollPosition;
+    short m_nVisibleItems;
+    short m_nSelectedItem;
+    short m_nTopVisibleItem;
+    short m_nBottomVisibleItem;
+    CGuiControl* m_pProtoItem;
+    CExoArrayList<int> m_lItemIDs;
+    float m_fAutoScrollTime;
+    float m_fAutoScrollDelay;
+    float m_fAutoScrollRepeat;
+    Vector m_vColor;
+    int m_nAutoScrollEvent;
+    int m_nAutoScrollCount;
+    unsigned char m_bAutoScrolling;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiLabelScrolling
+///////////////////////////////////////////////////////////////////////////////
+class CGuiLabelScrolling : public CGuiLabel
+{
+public:
+    CGuiLabelScrolling();
+    virtual ~CGuiLabelScrolling()
+    {
+    }
+    virtual void Draw(float fElapsed);
+    virtual CGuiLabelScrolling* AsLabelScrolling()
+    {
+        return this;
+    }
+    virtual void SetStrRef(unsigned int nStrRef);
+    virtual void SetString(const CExoString& sString);
+    virtual void SetViewPort(CGuiExtent& cViewPort);
+    virtual CGuiExtent* GetViewPort();
+
+    void AddEventDONESCROLL(CGuiObject* pObject, PFNGUIEVENT pHandler);
+    void OnDoneScroll();
+
+    CGuiExtent m_cViewPort;
+    float m_fScrollPosition;
+    float m_fScrollSpeed;
+    float m_fScrollDelay;
+    float m_fScrollTime;
+    int m_nTextHeight;
+    int m_bScrolling;
+    CGuiObject* m_pDoneObject;
+    PFNGUIEVENT m_pDoneHandler;
+    int m_bDone;
+};
+
+#endif

@@ -1,20 +1,14 @@
 #ifndef _CGUIMANAGER_H_
 #define _CGUIMANAGER_H_
 
-#include "exobase.h"
+#include "cgui.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiManager
 //
-//  The interface screens: the declaration the game objects need.
+//  The interface screens: the manager is declared with the panels in cgui.h.
 ///////////////////////////////////////////////////////////////////////////////
 
 #define GUI_SOUND_HEAL_DENIED   13
-
-class CGuiManager
-{
-public:
-    void PlayGuiSound(char nSound);
-};
 
 #endif
