@@ -3,6 +3,9 @@
 
 #include "../Shared/BaseClasses/ECString.h"
 #include "../Shared/Math/Vector.h"
+#include "../Shared/BaseClasses/ECDynArray.h"
+#include "../Shared/BaseClasses/ECMap.h"
+#include "GFFReader.h"
 
 enum
 {
@@ -28,49 +31,138 @@ enum
     GFF_FIELD_CURRENT_COMMAND = 16740
 };
 
-struct GFFField
-{
-    unsigned int m_nLabel;
-    unsigned int m_nType;
-    unsigned int m_nOffset;
-};
+class MutableGFF;
+class MutableGFFAllocation;
+class MutableGFFStructInstance;
 
-class GFFStructDefinitionReader
-{
-public:
-    GFFStructDefinitionReader(void* pDefinition);
-    const GFFField* GetFieldByLabel(unsigned int nLabel) const;
+bool CompareFieldsByLabel(const GFFField& a_Field1, const GFFField& a_Field2);
 
-    void* m_pDefinition;
-    void* m_pFields;
-};
-
-class MutableGFFAllocation
+class GFFStructDefinitionEntry : public GFFStructDefinition
 {
 public:
-    unsigned int m_nReserved;
-    char*        m_pData;
-    void*        m_pDefinition;
-    unsigned int m_nSize;
+    GFFStructDefinitionReader GetReader() const
+    {
+        const GFFField* pFields = NULL;
+        if (m_aFields.size() != 0)
+        {
+            pFields = &m_aFields.front();
+        }
+        return GFFStructDefinitionReader(this, pFields);
+    }
+
+    ECBase::ECDynArray<GFFField> m_aFields;
 };
 
 class MutableGFF
 {
 public:
-    bool HasField(unsigned int nLabel) const;
+    bool IsStructTypeCompatible(const MutableGFF* a_pOriginalGFF, GFFFieldType a_OriginalType,
+                                const MutableGFF* a_pNewGFF, GFFFieldType a_NewType) const;
+
+    GFFStructDefinitionReader GetStructDefinitionReader(unsigned int a_nStructIndex) const;
+    GFFStructDefinitionReader GetStructDefinition(unsigned int a_nStructIndex) const;
+    unsigned int GetFieldAlignment(GFFFieldType a_Type) const;
+    unsigned int GetFieldSize(GFFFieldType a_Type) const;
+    unsigned int GetStructAlignment(const GFFStructDefinitionReader& a_Definition) const;
+    unsigned int UpdateDataOffset();
+    bool WriteDefinitions(char* a_pBuffer) const;
+    int FindStructDefinition(unsigned int a_nStructType) const;
+
+    GFFHeader                                    m_Header;
+    ECBase::ECDynArray<GFFStructDefinitionEntry> m_aStructDefinitions;
+    MutableGFF*                                  m_pNewDefinition;
+    MutableGFFAllocation*                        m_pRootAllocation;
+};
+
+class MutableGFFAllocation
+{
+public:
+    bool GetReferencedAllocation(unsigned int a_nOffset, MutableGFFAllocation*& a_pAllocation);
+    bool GetReferencedAllocation(unsigned int a_nOffset, MutableGFFAllocation*& a_pAllocation) const;
+
+    MutableGFF*                                                  m_pGFF;
+    GFFFieldType                                                 m_Type;
+    char*                                                        m_pData;
+    unsigned int                                                 m_nSize;
+    char*                                                        m_pBlock;
+    ECBase::ECMap<unsigned int, MutableGFFAllocation*>*          m_pReferencedAllocations;
+};
+
+class MutableGFFGenericReference
+{
+public:
+    MutableGFFGenericReference()
+        : m_pAllocation(NULL)
+    {
+    }
+    MutableGFFGenericReference(MutableGFFAllocation* a_pAllocation, unsigned int a_nOffset)
+        : m_pAllocation(a_pAllocation)
+        , m_nOffset(a_nOffset)
+    {
+    }
+
+    MutableGFFAllocation* m_pAllocation;
+    unsigned int          m_nOffset;
+};
+
+template <class T>
+class MutableGFFList
+{
+public:
+    MutableGFFList()
+    {
+        m_pAllocation = NULL;
+        m_nOffset = 0;
+        m_Type.m_nType = 0;
+    }
+    MutableGFFList(MutableGFFAllocation* a_pAllocation, unsigned int a_nOffset, GFFFieldType a_Type)
+        : m_pAllocation(a_pAllocation)
+        , m_nOffset(a_nOffset)
+        , m_Type(a_Type)
+    {
+    }
+
+    bool IsValid() const { return m_pAllocation != 0; }
+    unsigned int GetListSize() const;
+    void SetListSize(unsigned int nSize);
+    T GetElement(unsigned int a_nIndex) const;
+
+    MutableGFFAllocation* m_pAllocation;
+    unsigned int          m_nOffset;
+    GFFFieldType          m_Type;
+};
+
+class MutableGFFStructInstance
+{
+public:
+    MutableGFFStructInstance()
+    {
+        m_pAllocation = NULL;
+        m_nOffset = 0;
+        m_Type.m_nType = 0;
+    }
+    MutableGFFStructInstance(MutableGFFAllocation* a_pAllocation, unsigned int a_nOffset, GFFFieldType a_Type)
+        : m_pAllocation(a_pAllocation)
+        , m_nOffset(a_nOffset)
+        , m_Type(a_Type)
+    {
+    }
+
+    unsigned int GetStructType() const;
     const GFFField* GetField(unsigned int nLabel) const;
+    bool HasField(unsigned int nLabel) const;
+    MutableGFFStructInstance GetStruct(unsigned int a_nLabel) const;
+    MutableGFFList<MutableGFFStructInstance> GetList(unsigned int a_nLabel) const;
+    MutableGFFGenericReference GetGenericReference(unsigned int a_nLabel) const;
+    MutableGFFList<MutableGFFGenericReference> GetGenericReferenceList(unsigned int a_nLabel) const;
+
     void WriteVector3(unsigned int nLabel, const Vector3& vValue);
     void WriteQuaternion(unsigned int nLabel, const Quaternion& qValue);
     void WriteByte(unsigned int nLabel, const unsigned char& nValue);
     void WriteInt(unsigned int nLabel, const int& nValue);
     void WriteString(unsigned int nLabel, const ECBase::ECString& sValue);
     void WriteResource(unsigned int nLabel, const void* pResource);
-    void GetList(MutableGFF& list, unsigned int nLabel);
-    void GetStruct(MutableGFF& gffStruct, unsigned int nLabel);
-    void SetListSize(unsigned int nSize);
-    void GetListElement(MutableGFF& element, unsigned int nIndex);
     bool IsValid() const { return m_pAllocation != 0; }
-    unsigned int GetListSize() const;
     unsigned char ReadByte(unsigned int nLabel, const unsigned char& nDefault);
     int ReadInt(unsigned int nLabel, const int& nDefault);
     float ReadFloat(unsigned int nLabel, const float& fDefault);
@@ -79,14 +171,17 @@ public:
     ECBase::ECString ReadResource(unsigned int nLabel, void* pResource);
 
     MutableGFFAllocation* m_pAllocation;
-    void*                 m_pStructDefinition;
     unsigned int          m_nOffset;
+    GFFFieldType          m_Type;
 };
+
+template <>
+MutableGFFGenericReference MutableGFFList<MutableGFFGenericReference>::GetElement(unsigned int a_nIndex) const;
 
 class MutableGFFStruct
 {
 public:
-    MutableGFFStruct(MutableGFF& gff);
+    MutableGFFStruct(MutableGFFStructInstance& gff);
 
     Vector3 GetVector3(unsigned int nLabel, const Vector3& vDefault) const;
     Quaternion GetQuaternion(unsigned int nLabel, const Quaternion& qDefault) const;

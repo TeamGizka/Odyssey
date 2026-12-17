@@ -47,4 +47,178 @@ public:
     bool GetListElement(CResStruct* pElement, CResList* pList, int nIndex);
 };
 
+enum
+{
+    GFF_TYPE_GENERIC = 0xFFFF
+};
+
+class GFFFieldType
+{
+public:
+    GFFFieldType()
+    {
+    }
+    GFFFieldType(const GFFFieldType& a_Type)
+        : m_nType(a_Type.m_nType)
+    {
+    }
+
+    bool IsList() const
+    {
+        return m_bIsList;
+    }
+    bool IsStruct() const
+    {
+        return m_bIsStruct;
+    }
+    bool IsReference() const
+    {
+        return m_bIsReference;
+    }
+
+    union
+    {
+        struct
+        {
+            unsigned int m_nBaseType : 16;
+            unsigned int m_nReserved : 13;
+            unsigned int m_bIsReference : 1;
+            unsigned int m_bIsStruct : 1;
+            unsigned int m_bIsList : 1;
+        };
+        unsigned int m_nType;
+    };
+};
+
+struct GFFField
+{
+    unsigned int m_nLabel;
+    GFFFieldType m_Type;
+    unsigned int m_nOffset;
+};
+
+bool operator==(const GFFField& a_Field1, const GFFField& a_Field2);
+
+unsigned int GetGFFBaseTypeSize(unsigned int a_nBaseType);
+unsigned int GetGFFBaseTypeAlignment(unsigned int a_nBaseType);
+
+struct GFFHeader
+{
+    unsigned int m_nMagic;
+    unsigned int m_nVersion;
+    unsigned int m_nPlatform;
+    unsigned int m_nFileType;
+    unsigned int m_nFileVersion;
+    unsigned int m_nStructCount;
+    unsigned int m_nDataOffset;
+};
+
+struct GFFStructDefinition
+{
+    unsigned int m_nStructType;
+    unsigned int m_nFieldCount;
+    unsigned int m_nFieldOffset;
+    unsigned int m_nStructSize;
+};
+
+class GFFStructDefinitionReader
+{
+public:
+    GFFStructDefinitionReader(const char* a_pBuffer, unsigned int a_nBufferSize,
+                              const GFFStructDefinition* a_pDefinition, const GFFField* a_pFields);
+    GFFStructDefinitionReader(const GFFStructDefinition* a_pDefinition, const GFFField* a_pFields)
+    {
+        m_pDefinition = a_pDefinition;
+        m_pFields = a_pFields;
+        m_pBuffer = NULL;
+        m_nBufferSize = 0;
+    }
+
+    unsigned int GetStructType() const;
+    unsigned int GetFieldCount() const;
+    unsigned int GetStructSize() const;
+    const GFFField* GetFieldByIndex(unsigned int a_nIndex) const;
+    const GFFField* GetFieldByLabel(unsigned int a_nLabel) const;
+
+    const char*                m_pBuffer;
+    unsigned int               m_nBufferSize;
+    const GFFStructDefinition* m_pDefinition;
+    const GFFField*            m_pFields;
+};
+
+class GFFStructReader
+{
+public:
+    GFFStructReader()
+    {
+        m_pData = NULL;
+        m_nBufferSize = 0;
+        m_pBuffer = NULL;
+    }
+    GFFStructReader(const char* a_pBuffer, unsigned int a_nBufferSize, unsigned int a_nStructIndex, const char* a_pData)
+        : m_pBuffer(a_pBuffer)
+        , m_nBufferSize(a_nBufferSize)
+        , m_nStructIndex(a_nStructIndex)
+        , m_pData(a_pData)
+    {
+        if (m_pData > m_pBuffer + m_nBufferSize || m_pData <= m_pBuffer)
+        {
+            m_pBuffer = NULL;
+            m_nBufferSize = 0;
+            m_pData = NULL;
+        }
+    }
+
+    GFFFieldType GetFieldType(const GFFField* a_pField) const;
+    unsigned int GetReferenceOffset(const GFFField* a_pField) const;
+    GFFStructReader GetStruct(const GFFField* a_pField) const;
+
+    const char*  m_pBuffer;
+    unsigned int m_nBufferSize;
+    unsigned int m_nStructIndex;
+    const char*  m_pData;
+};
+
+bool operator==(const GFFStructReader& a_Struct1, const GFFStructReader& a_Struct2);
+
+class GFFGenericReferenceReader
+{
+public:
+    GFFGenericReferenceReader(const char* a_pBuffer, unsigned int a_nBufferSize, unsigned int a_nOffset, unsigned int a_nStructIndex)
+        : m_pBuffer(a_pBuffer)
+        , m_nBufferSize(a_nBufferSize)
+        , m_nOffset(a_nOffset)
+        , m_nStructIndex(a_nStructIndex)
+    {
+    }
+
+    GFFStructReader GetStruct() const;
+
+    const char*  m_pBuffer;
+    unsigned int m_nBufferSize;
+    unsigned int m_nOffset;
+    unsigned int m_nStructIndex;
+};
+
+class GFFReferenceListReader
+{
+public:
+    GFFGenericReferenceReader GetElement(unsigned int a_nIndex) const;
+
+    const unsigned int* m_pList;
+    const char*         m_pBuffer;
+    unsigned int        m_nBufferSize;
+    unsigned int        m_nStructIndex;
+};
+
+class GFFReader
+{
+public:
+    GFFStructReader GetRootStruct() const;
+    GFFStructDefinitionReader GetStructDefinition(unsigned int a_nIndex) const;
+
+    const char*  m_pBuffer;
+    unsigned int m_nBufferSize;
+};
+
 #endif // GFFREADER_H

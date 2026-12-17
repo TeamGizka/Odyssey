@@ -25,20 +25,20 @@ enum
     EVENT_TYPE_QUICKBAR_CHANGED = 99
 };
 
-class MutableGFF;
+class MutableGFFStructInstance;
 class CResGFF;
 struct CResStruct;
 
 class CSAICommand
 {
 public:
-    void SaveToGFF(int nVersion, int nFlags, MutableGFF& gff);
-    static void SaveCurrentCommand(MutableGFF& gff);
-    static void LoadCurrentCommand(MutableGFF& gff);
+    void SaveToGFF(int nVersion, int nFlags, MutableGFFStructInstance& gff);
+    static void SaveCurrentCommand(MutableGFFStructInstance& gff);
+    static void LoadCurrentCommand(MutableGFFStructInstance& gff);
     static CSAICommand* Create(void* pFactory);
     static void Destroy(CSAICommand** ppCommand);
     static void ClearOwner(void** ppOwner);
-    bool LoadFromGFF(int nVersion, int nFlags, MutableGFF& gff);
+    bool LoadFromGFF(int nVersion, int nFlags, MutableGFFStructInstance& gff);
 };
 
 struct ScriptEventInfo
@@ -59,9 +59,9 @@ public:
 class CVariableTable
 {
 public:
-    static bool HasVariables(MutableGFF& gff);
-    static void SaveVariables(MutableGFF& gff);
-    static void LoadVariables(MutableGFF& gff, int nVersion, int nFlags);
+    static bool HasVariables(MutableGFFStructInstance& gff);
+    static void SaveVariables(MutableGFFStructInstance& gff);
+    static void LoadVariables(MutableGFFStructInstance& gff, int nVersion, int nFlags);
     static void ReadVariables(CResGFF* pGFF, CResStruct* pStruct, bool bClear);
 };
 

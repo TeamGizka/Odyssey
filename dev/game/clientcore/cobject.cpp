@@ -1450,7 +1450,7 @@ void CCObject::OnPositionChanged(const Vector3& vOldPosition, bool bTeleport)
 }
 
 // PC 0x00697B50
-bool CCObject::ReadDataFromGFF(MutableGFF& gff, int nVersion)
+bool CCObject::ReadDataFromGFF(MutableGFFStructInstance& gff, int nVersion)
 {
     MutableGFFStruct gffStruct(gff);
     SetPos(gffStruct.GetVector3(GFF_FIELD_POSITION, m_vPosition), false);
@@ -1529,7 +1529,7 @@ void CCObject::AnimationUpdate(float fDeltaTime)
 }
 
 // PC 0x00697EE0
-void CCObject::SaveDataToGFF(MutableGFF& gff)
+void CCObject::SaveDataToGFF(MutableGFFStructInstance& gff)
 {
     CGameObject::SaveDataToGFF(gff);
     gff.WriteVector3(GFF_FIELD_POSITION, m_vPosition);
@@ -1593,7 +1593,7 @@ void CCObject::SaveDataToGFF(MutableGFF& gff)
         const GFFField* pField = gff.GetField(GFF_FIELD_APPEARANCE);
         if (pField)
         {
-            if (pField->m_nType == GFF_TYPE_RESOURCE)
+            if (pField->m_Type.m_nType == GFF_TYPE_RESOURCE)
             {
                 const AppearanceData* pAppearance = (const AppearanceData*)m_attrName.GetDataPointer();
                 if (pAppearance->m_bHasResource)
@@ -1617,8 +1617,7 @@ void CCObject::SaveDataToGFF(MutableGFF& gff)
     {
         if (gff.HasField(GFF_FIELD_COMMAND_LIST))
         {
-            MutableGFF list;
-            gff.GetList(list, GFF_FIELD_COMMAND_LIST);
+            MutableGFFList<MutableGFFStructInstance> list = gff.GetList(GFF_FIELD_COMMAND_LIST);
             if (list.m_pAllocation)
             {
                 list.SetListSize(m_lstCommands.GetCount());
@@ -1627,8 +1626,7 @@ void CCObject::SaveDataToGFF(MutableGFF& gff)
                     for (ECBase::ECLinkedList<CSAICommand*>::Iterator it = m_lstCommands.Begin(); it != m_lstCommands.End(); ++nCommand)
                     {
                         CSAICommand* pCommand = *it;
-                        MutableGFF element;
-                        list.GetListElement(element, nCommand);
+                        MutableGFFStructInstance element = list.GetElement(nCommand);
                         if (pCommand && element.m_pAllocation)
                         {
                             pCommand->SaveToGFF(0, 0, element);
@@ -1640,8 +1638,7 @@ void CCObject::SaveDataToGFF(MutableGFF& gff)
         }
         if (gff.HasField(GFF_FIELD_CURRENT_COMMAND))
         {
-            MutableGFF current;
-            gff.GetStruct(current, GFF_FIELD_CURRENT_COMMAND);
+            MutableGFFStructInstance current = gff.GetStruct(GFF_FIELD_CURRENT_COMMAND);
             if (current.m_pAllocation)
             {
                 if (m_pMovementData)
@@ -1659,8 +1656,7 @@ void CCObject::SaveDataToGFF(MutableGFF& gff)
     {
         if (gff.HasField(GFF_FIELD_COMMAND_LIST))
         {
-            MutableGFF list;
-            gff.GetList(list, GFF_FIELD_COMMAND_LIST);
+            MutableGFFList<MutableGFFStructInstance> list = gff.GetList(GFF_FIELD_COMMAND_LIST);
             if (list.m_pAllocation)
             {
                 list.SetListSize(0);
@@ -1668,8 +1664,7 @@ void CCObject::SaveDataToGFF(MutableGFF& gff)
         }
         if (gff.HasField(GFF_FIELD_CURRENT_COMMAND))
         {
-            MutableGFF current;
-            gff.GetStruct(current, GFF_FIELD_CURRENT_COMMAND);
+            MutableGFFStructInstance current = gff.GetStruct(GFF_FIELD_CURRENT_COMMAND);
             if (current.m_pAllocation)
             {
                 CSAICommand::SaveCurrentCommand(current);
@@ -2035,7 +2030,7 @@ void CCObject::SetAlwaysUpdate(bool bAlwaysUpdate)
 }
 
 // PC 0x00698ED0
-bool CCObject::LoadDataFromGFF(MutableGFF& gff)
+bool CCObject::LoadDataFromGFF(MutableGFFStructInstance& gff)
 {
     if (gff.m_pAllocation == 0)
     {
@@ -2098,7 +2093,7 @@ bool CCObject::LoadDataFromGFF(MutableGFF& gff)
         const GFFField* pField = gff.GetField(GFF_FIELD_APPEARANCE);
         if (pField)
         {
-            if (pField->m_nType == GFF_TYPE_RESOURCE)
+            if (pField->m_Type.m_nType == GFF_TYPE_RESOURCE)
             {
                 ECBase::ECString sDefault(L"Default");
                 ECBase::ECString sName = gff.ReadString(GFF_FIELD_APPEARANCE, sDefault);
@@ -2141,15 +2136,13 @@ bool CCObject::LoadDataFromGFF(MutableGFF& gff)
     {
         if (gff.HasField(GFF_FIELD_COMMAND_LIST))
         {
-            MutableGFF list;
-            gff.GetList(list, GFF_FIELD_COMMAND_LIST);
+            MutableGFFList<MutableGFFStructInstance> list = gff.GetList(GFF_FIELD_COMMAND_LIST);
             if (list.m_pAllocation && list.GetListSize())
             {
                 void* pCommandFactory = g_pAppManager->m_pServerAIMaster->m_pCommandFactory;
                 for (unsigned int i = 0; i < list.GetListSize(); ++i)
                 {
-                    MutableGFF element;
-                    list.GetListElement(element, i);
+                    MutableGFFStructInstance element = list.GetElement(i);
                     if (element.m_pAllocation)
                     {
                         CSAICommand* pCommand = CSAICommand::Create(pCommandFactory);
@@ -2167,8 +2160,7 @@ bool CCObject::LoadDataFromGFF(MutableGFF& gff)
         }
         if (gff.HasField(GFF_FIELD_CURRENT_COMMAND) && m_pMovementData)
         {
-            MutableGFF current;
-            gff.GetStruct(current, GFF_FIELD_CURRENT_COMMAND);
+            MutableGFFStructInstance current = gff.GetStruct(GFF_FIELD_CURRENT_COMMAND);
             if (current.m_pAllocation)
             {
                 CSAICommand::LoadCurrentCommand(current);

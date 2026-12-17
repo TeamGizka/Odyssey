@@ -120,4 +120,8 @@ public:
     unsigned int                     m_nLastFlushTime;
 };
 
+// Asserts and checked log calls are compiled out of the shipped build.
+#define EC_ASSERT(a_bCondition, a_szMessage, ...)
+#define EC_LOG(a_eLogType, a_szMessage, ...)
+
 #endif // LOGGING_H

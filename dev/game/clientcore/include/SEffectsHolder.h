@@ -3,7 +3,7 @@
 
 class AnimBase;
 class CCEffect;
-class MutableGFF;
+class MutableGFFStructInstance;
 class CResGFF;
 struct CResStruct;
 
@@ -62,9 +62,9 @@ public:
     virtual void UpdateEffectDurations(float fDeltaTime);
 
     int GetDefaultAnimation();
-    bool HasEffectsToSave(MutableGFF& gff);
-    void SaveEffects(MutableGFF& gff);
-    void LoadEffects(int nVersion, int nFlags, MutableGFF& gff);
+    bool HasEffectsToSave(MutableGFFStructInstance& gff);
+    void SaveEffects(MutableGFFStructInstance& gff);
+    void LoadEffects(int nVersion, int nFlags, MutableGFFStructInstance& gff);
     void ReadEffects(CResGFF* pGFF, CResStruct* pStruct, int* pEffectData);
     void RefreshEffects();
     void HideEffects();

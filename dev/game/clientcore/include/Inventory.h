@@ -5,7 +5,7 @@
 #include "../Shared/BaseClasses/ECDynArray.h"
 
 class CCItem;
-class MutableGFF;
+class MutableGFFStructInstance;
 
 class ItemPossessor
 {
@@ -50,9 +50,9 @@ class Inventory
 public:
     Inventory(unsigned int a_nOwnerId, int a_nBackpackSize, int a_nEquipSlots);
     virtual ~Inventory();
-    virtual void LoadFromGFF(MutableGFF& a_GFF);
+    virtual void LoadFromGFF(MutableGFFStructInstance& a_GFF);
 
-    void SaveToGFF(MutableGFF& a_GFF);
+    void SaveToGFF(MutableGFFStructInstance& a_GFF);
     void SetOwnerId(unsigned int a_nOwnerId);
 
     unsigned char m_aInventoryHeader[4];

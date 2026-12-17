@@ -20,7 +20,7 @@ class CCEncounter;
 class CCMapNote;
 class CCStage;
 class CCPlayer;
-class MutableGFF;
+class MutableGFFStructInstance;
 class GFFStructDefinitionReader;
 class SEffectsHolder;
 class CResGFF;
@@ -51,8 +51,8 @@ public:
     virtual CCMapNote* AsMapNote() { return 0; }
     virtual CCStage* AsStage() { return 0; }
     virtual void* AsDialog() { return 0; }
-    virtual void SaveDataToGFF(MutableGFF& gff);
-    virtual bool ReadDataFromGFF(MutableGFF& gff, int nVersion);
+    virtual void SaveDataToGFF(MutableGFFStructInstance& gff);
+    virtual bool ReadDataFromGFF(MutableGFFStructInstance& gff, int nVersion);
     virtual bool ReadDataFromGFF(CResGFF* pGFF, CResStruct* pStruct, int nFlags);
     virtual void GetDebugString(ECBase::ECString& sDebug);
     virtual void OnChanged() {}

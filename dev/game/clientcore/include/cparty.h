@@ -19,7 +19,7 @@ class CCItem;
 class CCArea;
 class CCParty;
 class Alert;
-class MutableGFF;
+class MutableGFFStructInstance;
 class CResGFF;
 struct CResStruct;
 
@@ -170,7 +170,7 @@ class PartyGameData
 {
 public:
     PartyGameData();
-    void LoadFromGFF(MutableGFF& a_GFF);
+    void LoadFromGFF(MutableGFFStructInstance& a_GFF);
 };
 
 class PartyFormation
@@ -214,7 +214,7 @@ public:
     bool HandleMessage(const ApplyPartyPickerChangesMessage& a_Message);
 
     void FocusCameraOn(unsigned int a_nId);
-    void LoadFromGFF(MutableGFF& a_GFF);
+    void LoadFromGFF(MutableGFFStructInstance& a_GFF);
     void CreateGameData();
     unsigned int GetLeader() const;
     unsigned int GetHero() const;

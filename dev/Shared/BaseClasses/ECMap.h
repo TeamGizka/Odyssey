@@ -17,7 +17,25 @@ public:
     {
     }
 
+    class Position
+    {
+    public:
+        Position()
+            : m_bValid(false)
+        {
+        }
+
+        typename BaseMap::iterator m_It;
+        bool                       m_bValid;
+    };
+
     const V& operator[](const K& a_Key) const;
+    Position Find(const K& a_Key);
+
+    V& GetValue(Position& a_Position)
+    {
+        return (*a_Position.m_It).second;
+    }
 
     void Add(const K& a_Key, const V& a_Value)
     {
@@ -37,6 +55,19 @@ const V& ECMap<K, V>::operator[](const K& a_Key) const
         return m_DefaultValue;
     }
     return (*it).second;
+}
+
+template <class K, class V>
+typename ECMap<K, V>::Position ECMap<K, V>::Find(const K& a_Key)
+{
+    Position position;
+    typename BaseMap::iterator it = this->find(a_Key);
+    if (it != this->end())
+    {
+        position.m_bValid = true;
+        position.m_It = it;
+    }
+    return position;
 }
 
 }

@@ -26,12 +26,11 @@ void CCParty::FocusCameraOn(unsigned int a_nId)
 }
 
 // PC 0x0062F320
-void CCParty::LoadFromGFF(MutableGFF& a_GFF)
+void CCParty::LoadFromGFF(MutableGFFStructInstance& a_GFF)
 {
     if (a_GFF.IsValid())
     {
-        MutableGFF gameData;
-        a_GFF.GetStruct(gameData, GFF_FIELD_PARTY_GAME_DATA);
+        MutableGFFStructInstance gameData = a_GFF.GetStruct(GFF_FIELD_PARTY_GAME_DATA);
         if (gameData.IsValid())
         {
             CreateGameData();

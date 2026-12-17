@@ -123,7 +123,7 @@ struct AppearanceData
 class CScriptEvent;
 class CCEffect;
 class ECLinkedList;
-class MutableGFF;
+class MutableGFFStructInstance;
 class GFFStructDefinitionReader;
 
 namespace Graphics
@@ -159,8 +159,8 @@ public:
     virtual void SetId(unsigned int nId);
     virtual CCObject* AsObject() { return this; }
     virtual SEffectsHolder* AsEffectsHolder() { return this; }
-    virtual void SaveDataToGFF(MutableGFF& gff);
-    virtual bool ReadDataFromGFF(MutableGFF& gff, int nVersion);
+    virtual void SaveDataToGFF(MutableGFFStructInstance& gff);
+    virtual bool ReadDataFromGFF(MutableGFFStructInstance& gff, int nVersion);
     virtual bool ReadDataFromGFF(CResGFF* pGFF, CResStruct* pStruct, int nFlags);
     virtual void GetDebugString(ECBase::ECString& sDebug);
 
@@ -169,7 +169,7 @@ public:
     virtual void OnPositionChanged(const Vector3& vOldPosition, bool bTeleport);
     virtual void OnOrientationChanged();
     virtual bool CanBeAddedToArea(CCArea* pArea, int nReason) { return true; }
-    virtual bool LoadDataFromGFF(MutableGFF& gff);
+    virtual bool LoadDataFromGFF(MutableGFFStructInstance& gff);
     virtual void DestroyVisualEffects();
     virtual void OnRemovedFromWorld(int nReason) {}
     virtual bool IsDead() const { return false; }
