@@ -7,6 +7,7 @@
 
 class CPlayerCreature;
 class CArea;
+class CMiniGame;
 class CPathEngine;
 
 // What the campaign is loading
@@ -85,7 +86,7 @@ public:
     CScriptVarTable m_cVarTable;            // +268
     unsigned char m_pReserved280[4];        // +280, not named yet
     CObjectId m_oidActiveArea;              // +284
-    unsigned char m_pReserved288[4];        // +288, not named yet
+    CMiniGame* m_pMiniGame;                 // +288
     CAurCamera* m_pCamera;                  // +292
     unsigned char m_pReserved296[28];       // +296, not named yet
     int m_nLoadHintOverride;                // +324

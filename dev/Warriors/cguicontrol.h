@@ -37,6 +37,8 @@ typedef void (CGuiObject::*PFNGUIEVENT)(CGuiControl* pControl, long nParam);
 ///////////////////////////////////////////////////////////////////////////////
 #define GUIEVENT_NONE               0
 #define GUIEVENT_ACTIVATE           5
+#define GUIEVENT_BACK               6
+#define GUIEVENT_CANCEL             7
 #define GUIEVENT_MOUSE_CLICK        9
 #define GUIEVENT_DOWN               13
 #define GUIEVENT_RSTICK_DOWN        14

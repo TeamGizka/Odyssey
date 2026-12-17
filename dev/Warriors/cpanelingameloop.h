@@ -15,6 +15,7 @@ public:
     void SetActivePage(int nPage);
     void SetExitScript(CExoString sExitScript);
     void LockCurrentPage(int bLock);
+    void OnBackButton(CGuiControl* pControl, long nParam);
 };
 
 #endif
