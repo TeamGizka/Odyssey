@@ -13,8 +13,6 @@ using namespace ECBase;
 using namespace ECFileAccess;
 using namespace EC;
 
-bool IsToolset();
-
 static wchar_t s_szReportPath[MAX_PATH];
 static wchar_t s_szLogFilePath[MAX_PATH];
 
@@ -159,7 +157,7 @@ void ECLog::OpenLogFile()
 }
 
 // PC 0x004BF790
-void ECLog::WriteLine(const char* a_szFile, int a_nLine, short a_nLogType, const wchar_t* a_szMessage, bool a_bFlush)
+void ECLog::WriteLine(const wchar_t* a_szFile, int a_nLine, short a_nLogType, const wchar_t* a_szMessage, bool a_bFlush)
 {
     if (m_bEnabled && m_pFile != NULL)
     {
@@ -210,7 +208,7 @@ void ECLog::SetLogFile(const ECString& a_sName, unsigned char a_nMaxFiles, unsig
 }
 
 // PC 0x004BF9A0
-void ECLog::Write(const char* a_szFile, int a_nLine, unsigned short a_nLogType, const wchar_t* a_szFormat, ...)
+void ECLog::Write(const wchar_t* a_szFile, int a_nLine, unsigned short a_nLogType, const wchar_t* a_szFormat, ...)
 {
     if (a_nLogType <= LogType_All && m_abLogTypes[(short)a_nLogType])
     {
@@ -229,7 +227,7 @@ void ECLog::Write(const char* a_szFile, int a_nLine, unsigned short a_nLogType, 
 }
 
 // PC 0x004BFA20
-void ECLog::WriteNoFlush(const char* a_szFile, int a_nLine, unsigned short a_nLogType, const wchar_t* a_szFormat, ...)
+void ECLog::WriteNoFlush(const wchar_t* a_szFile, int a_nLine, unsigned short a_nLogType, const wchar_t* a_szFormat, ...)
 {
     if (a_nLogType <= LogType_All && m_abLogTypes[(short)a_nLogType])
     {
@@ -250,7 +248,7 @@ void ECLog::WriteNoFlush(const char* a_szFile, int a_nLine, unsigned short a_nLo
 // PC 0x004BFAA0
 void ECLog::ReadSettings()
 {
-    if (!IsToolset())
+    if (!Utilities::IsDejaConnected())
     {
         ECString sValue;
         IniFile iniFile;
@@ -286,7 +284,7 @@ ECLog::ECLog()
     m_bLogTime = false;
     m_bAnsi = false;
     memset(m_abLogTypes, true, LogType_Count);
-    if (!IsToolset())
+    if (!Utilities::IsDejaConnected())
     {
         m_abLogTypes[LogType_GamesideAnimation] = false;
         m_abLogTypes[LogType_Combat] = false;

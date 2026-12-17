@@ -53,6 +53,8 @@ public:
     bool StopThreads();
     bool Terminate();
 
+    static DWORD s_nRenderThreadId;
+
 protected:
     ECBase::ECDynArray<Thread*>    m_aThreads;
     ECBase::ECDynArray<TaskQueue*> m_aQueues;

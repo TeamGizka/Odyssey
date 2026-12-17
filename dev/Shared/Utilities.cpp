@@ -153,6 +153,11 @@ Utilities::~Utilities()
     }
 }
 
+bool Utilities::IsDejaConnected()
+{
+    return false;
+}
+
 // PC 0x004C0260
 void Utilities::LaunchApplication(const ECString& a_sApplication, const ECString& a_sCommandLine, bool a_bQuit)
 {

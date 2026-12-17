@@ -39,6 +39,7 @@ public:
     static void EndProfile(int nCategory);
     static FileNameAliasing* GetFileNameAliasing();
     static ECRandInternal* GetRandom();
+    static bool IsDejaConnected();
 
     UniqueIDGenerator* GetUniqueIDGeneratorInternal();
     ECLog* GetLogInternal();

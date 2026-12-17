@@ -196,6 +196,11 @@ public:
 
 }
 
+namespace Eclipse
+{
+void UseThreadedDriver(bool a_bUseThreadedDriver);
+}
+
 extern Graphics::IGraphics* g_pGraphics;
 
 inline Graphics::IGraphics* GetGraphics()

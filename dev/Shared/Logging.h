@@ -2,6 +2,7 @@
 #define LOGGING_H
 
 #include "BaseClasses/ECString.h"
+#include "Utilities.h"
 
 namespace ECFileAccess
 {
@@ -91,10 +92,10 @@ public:
     void DisableLogType(unsigned short a_nLogType);
     void SetReportPath(const ECBase::ECString& a_sPath);
     void OpenLogFile();
-    void WriteLine(const char* a_szFile, int a_nLine, short a_nLogType, const wchar_t* a_szMessage, bool a_bFlush);
+    void WriteLine(const wchar_t* a_szFile, int a_nLine, short a_nLogType, const wchar_t* a_szMessage, bool a_bFlush);
     void SetLogFile(const ECBase::ECString& a_sName, unsigned char a_nMaxFiles, unsigned int a_nMaxLines);
-    void Write(const char* a_szFile, int a_nLine, unsigned short a_nLogType, const wchar_t* a_szFormat, ...);
-    void WriteNoFlush(const char* a_szFile, int a_nLine, unsigned short a_nLogType, const wchar_t* a_szFormat, ...);
+    void Write(const wchar_t* a_szFile, int a_nLine, unsigned short a_nLogType, const wchar_t* a_szFormat, ...);
+    void WriteNoFlush(const wchar_t* a_szFile, int a_nLine, unsigned short a_nLogType, const wchar_t* a_szFormat, ...);
     void ReadSettings();
 
     static const wchar_t* s_aszLogTypeNames[EC::LogType_Count];
@@ -119,6 +120,16 @@ public:
     unsigned int                     m_nStartTime;
     unsigned int                     m_nLastFlushTime;
 };
+
+#define EC_SOURCE_FILE _CRT_WIDE(__FILE__)
+
+// The trace tool takes the message while it is connected; otherwise it goes to the log file.
+#define ECLOG(a_eLogType, a_szFormat, ...) \
+    if (Utilities::IsDejaConnected()) \
+    { \
+    } \
+    else if (Utilities::GetUtilities() != NULL) \
+        Utilities::GetLog()->Write(EC_SOURCE_FILE, __LINE__, a_eLogType, a_szFormat, __VA_ARGS__)
 
 // Asserts and checked log calls are compiled out of the shipped build.
 #define EC_ASSERT(a_bCondition, a_szMessage, ...)
