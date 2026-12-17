@@ -16,7 +16,7 @@ class Vector;
 class WindManager;
 #include "aurbehavior.h"
 #include "aurmodel.h"
-#include "math3d.h"
+#include "../Math3D/math3d.h"
 #include "aurscene.h"
 
 class CAurCamera
@@ -25,17 +25,21 @@ public:
     virtual ~CAurCamera();
     virtual CAurObject* AsCAurObject() = 0;
     virtual void RenderScene() = 0;
-    virtual void Animate(float fTimeStep) = 0;
+    virtual void RenderSceneStage(int nStage) = 0;
+    virtual void FinishMultistageRender() = 0;
+    virtual void AnimateExternal(float fTimeStep) = 0;
 
     virtual int PlayAnimation(const char* sName, float fSpeed, int nFlags,
                               float fBlend) = 0;
 
-    virtual int AttachToScene(CAurScene* pScene) = 0;
+    virtual int AttachToScene(CAurScene* pScene, int nFlags) = 0;
     virtual Vector SetPosition(Vector vPosition) = 0;
     virtual Quaternion SetOrientation(Quaternion qOrientation) = 0;
     virtual Vector GetPosition() = 0;
     virtual Quaternion GetOrientation() = 0;
     virtual Vector MapToScreen(Vector vPoint, bool bNormalize) = 0;
+    virtual Vector GetLookDir() = 0;
+    virtual Vector GetUpDir() = 0;
     virtual Vector MouseDir(int nX, int nY) = 0;
     virtual int HitCheck(int nX, int nY, Vector* pHit, CHitInfo* pInfo) = 0;
     virtual void SetViewPort(int nX, int nY, int nWidth, int nHeight) = 0;
@@ -58,18 +62,23 @@ public:
     virtual float GetYaw() = 0;
     virtual float GetPitch() = 0;
     virtual float GetDist() = 0;
-    virtual CAurCamera* AsAurCamera()  // PC 0x00641DB0
+    virtual CAurCamera* AsAurCamera()
     {
         return this;
     }
     virtual CAurBehavior* AttachToObject(CAurObject* pObject, char* sPart,
-                               int nFlags) = 0;
+                                         int nFlags, int nType) = 0;
     virtual CAurBehavior* AttachToPart(CAurObject* pObject, CAurPart* pPart,
-                             int nFlags) = 0;
-    virtual void SetBehavior(CAurBehavior* pBehavior) = 0;
+                                       int nFlags, int nType) = 0;
+    virtual void SetBehavior(CAurBehavior* pBehavior, bool bDelete) = 0;
     virtual CAurBehavior* GetBehavior(int nIndex) = 0;
     virtual int ViewVolumeSet() = 0;
     virtual Plane GetViewVolume(int nIndex) = 0;
+    virtual void DrawSphere(float fRadius, const Vector& vCenter,
+                            const Vector& vColor, bool bWireframe) = 0;
+
+    static Quaternion GetLookAtOrientation(const Vector& vDirection,
+                                           const Vector& vUp);
 };
 
 class ViewAngleAnimation
@@ -88,85 +97,108 @@ public:
     Camera(char* sName);
     virtual ~Camera();
 
-    virtual void Render(bool bRenderLast);
+    virtual void Render();
     virtual int PlayAnimation(const char* sName, float fSpeed, int nFlags,
                               float fBlend);
-    // PC 0x0045C430
-    virtual CAurCamera* AsCAurCamera()
+    // PC 0x005E0320
+    virtual CAurObject* AsCAurObject()
     {
         return this;
     }
-    virtual Camera* AsCamera()  // PC 0x0045C430
-    {
-        return this;
-    }
-    virtual CAurObject* AsCAurObject()  // PC 0x0045C440  Xbox 0x002BCDC0
-    {
-        return this;
-    }
-    virtual void GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum);
-    virtual void GetMinimumBoundingSphere(Vector& vPosition, float& fRadius)  // PC 0x005B5E90
-    {
-    }
-    virtual int AttachToScene(CAurScene* pScene);
-    virtual CAurBehavior* AttachToObject(CAurObject* pObject, char* sPart, int nFlags);
-    virtual CAurBehavior* AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags);
-    virtual void SetBehavior(CAurBehavior* pBehavior);
+    virtual void RenderScene();
+    virtual void RenderSceneStage(int nStage);
+    virtual void FinishMultistageRender();
+    virtual void AnimateExternal(float fTimeStep);
+    virtual int AttachToScene(CAurScene* pScene, int nFlags);
+    virtual CAurBehavior* AttachToObject(CAurObject* pObject, char* sPart,
+                                         int nFlags, int nType);
+    virtual CAurBehavior* AttachToPart(CAurObject* pObject, CAurPart* pPart,
+                                       int nFlags, int nType);
+    virtual void SetBehavior(CAurBehavior* pBehavior, bool bDelete);
     virtual Vector SetPosition(Vector vPosition);
     virtual Quaternion SetOrientation(Quaternion qOrientation);
-    virtual Vector GetPosition()  // PC 0x0045C450  Xbox 0x002BCDD0
+    // PC 0x005E0330
+    virtual Vector GetPosition()
     {
         return m_vPosition;
     }
-    virtual Quaternion GetOrientation()  // PC 0x0045C470  Xbox 0x002BCDF0
+    // PC 0x005E0350
+    virtual Quaternion GetOrientation()
     {
         return m_qOrientation;
+    }
+    // PC 0x005E0380
+    virtual Vector GetPreviousPosition()
+    {
+        return m_vPreviousPosition;
     }
     virtual void BehaviorMessage(char* sMessage);
     virtual CAurBehavior* GetBehavior(int nIndex);
     virtual void Animate(float fTimeStep);
 
-    Vector MouseDir(int nX, int nY);
-    int GetViewPortHeight()  // PC 0x0045C4A0  Xbox 0x002BCE20
+    virtual Vector MouseDir(int nX, int nY);
+    // PC 0x005E03B0
+    virtual int GetViewPortHeight()
     {
         return m_nViewPortHeight;
     }
-    void SetClipDist(float fNear, float fFar);
-    void GetClipDist(float& fNear, float& fFar)  // PC 0x0045C4B0  Xbox 0x002BCE30
+    virtual void SetClipDist(float fNear, float fFar);
+    // PC 0x005E03C0
+    virtual void GetClipDist(float& fNear, float& fFar)
     {
         fNear = m_fNearClip;
         fFar = m_fFarClip;
     }
-    void SetViewAngle(float fViewAngle);
-    float GetViewAngle()  // PC 0x0045C4D0  Xbox 0x002BCE50
+    virtual void SetViewAngle(float fViewAngle);
+    // PC 0x005E03E0
+    virtual float GetViewAngle()
     {
         return m_fViewAngle;
     }
-    void BeginViewAngleAnimation(float fTarget, float fDuration, int nType);
-    void EndViewAngleAnimation(bool bReset);
-    void SetViewPort(int nX, int nY, int nWidth, int nHeight);
+    virtual void BeginViewAngleAnimation(float fTarget, float fDuration, int nType);
+    virtual void EndViewAngleAnimation(bool bReset);
+    virtual void SetViewPort(int nX, int nY, int nWidth, int nHeight);
     virtual CAurObject* HitCheck(Vector vStart, Vector vEnd, Vector* pHit);
-    int HitCheck(int nX, int nY, Vector* pHit, CHitInfo* pInfo);
-    void SetFollow(CAurObject* pObject);
-    float GetYaw();
-    float GetPitch();
-    float GetDist();
-    virtual void SetFadePlanes(Plane& planeNear, Plane& planeFar)  // PC 0x0045C4E0  Xbox 0x002BCE60
+    virtual int HitCheck(int nX, int nY, Vector* pHit, CHitInfo* pInfo);
+    virtual void SetFollow(CAurObject* pObject);
+    virtual float GetYaw();
+    virtual float GetPitch();
+    virtual float GetDist();
+    // PC 0x005E03F0
+    virtual void SetFadePlanes(Plane& planeNear, Plane& planeFar)
     {
         m_planeFadeNear = planeNear;
         m_planeFadeFar = planeFar;
     }
-    int ViewVolumeSet()  // PC 0x0045C530  Xbox 0x002BCEC0
+    // PC 0x005E0440
+    virtual CAurCamera* AsCAurCamera()
+    {
+        return this;
+    }
+    virtual Camera* AsCamera()
+    {
+        return this;
+    }
+    // PC 0x005E0450
+    virtual int ViewVolumeSet()
     {
         return m_bViewVolumeSet;
     }
-    void RenderScene();
-    Vector MapToScreen(Vector vPoint, bool bNormalize);
-    float HitCheckViewVolumeNearest(const Vector& vStart, const Vector& vEnd,
-                                    Vector* pHit, int* pPlane);
-    int SceneBoundaryCheck(const Vector& vStart, const Vector& vEnd,
-                           const Plane& plane, Vector* pHit);
-    Plane GetViewVolume(int nIndex);
+    virtual void GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum)
+    {
+    }
+    virtual Vector MapToScreen(Vector vPoint, bool bNormalize);
+    virtual Vector GetLookDir();
+    virtual Vector GetUpDir();
+    virtual float HitCheckViewVolumeNearest(const Vector& vStart, const Vector& vEnd,
+                                            Vector* pHit, int* pPlane);
+    virtual int SceneBoundaryCheck(const Vector& vStart, const Vector& vEnd,
+                                   const Plane& plane, Vector* pHit);
+    virtual Plane GetViewVolume(int nIndex);
+    virtual void DrawSphere(float fRadius, const Vector& vCenter,
+                            const Vector& vColor, bool bWireframe);
+    virtual bool SetupRenderTransforms();
+    virtual void UnSetupRenderTransforms();
 
 public:
 
@@ -197,16 +229,13 @@ public:
     Plane m_planeFadePerpendicular;
     Plane m_planeFadeNear;
     Plane m_planeFadeFar;
+    bool m_bStageRenderSkipped;
+    int m_nRenderStage;
+    int m_anPreviousViewPort[4];
 };
 
 extern Camera* CurrentCamera;
-
-extern int overridecamera;
-extern int frustumpick;
-extern Vector frustumn;
-extern float frustumd;
-extern Vector cameraposition;
-extern Quaternion cameraorientation;
+extern Camera* g_pLastCamera;
 
 CAurCamera* NewCAurCamera(char* sName);
 

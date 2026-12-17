@@ -19,11 +19,36 @@ enum AuroraPrimitiveTypes
     PRIMITIVE_POLYGON = 8,
     PRIMITIVE_LINE_LOOP = 9
 };
+
+enum AuroraFillModes
+{
+    FILL_LINE = 1,
+    FILL_SOLID = 2
+};
+
+enum AuroraTransStates
+{
+    TRANSFORM_PERSPECTIVE = 0,
+    TRANSFORM_PROJECTION = 1,
+    TRANSFORM_MODELVIEW = 2,
+    TRANSFORM_TEXTURE = 3
+};
 }
+
+extern int rendervolumesassolids;
 
 class D3DRender
 {
 public:
+    static void SetMatrixMode(int nMode)
+    {
+        cm_dwCurrentTransformState = nMode;
+    }
+    static void PopCurrentMatrix();
+    static void GetViewPort(int* pViewPort);
+    static void SetViewPortLight(int nX, int nY, int nWidth, int nHeight);
+    static void DrawSphere(float fRadius, const Vector& vCenter, const Vector& vColor,
+                           Aurora::AuroraFillModes nFillMode);
     static void InitExtensions();
     static void GetStencilBits(int* pnBits);
     static void DrawFromVerts(int nMode, List<Vector>& lstVertices);
@@ -46,6 +71,7 @@ public:
     static bool m_bSaturationEnabled;
     static bool m_bScanNoiseEnabled;
     static bool m_bDepthOfFieldEnabled;
+    static unsigned long cm_dwCurrentTransformState;
 };
 
 #endif
