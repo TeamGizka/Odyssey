@@ -32,7 +32,8 @@ class WindManager;
 
 enum RoomAdjacencyType
 {
-    ROOM_ADJACENCY_LOCAL = 0
+    ROOM_ADJACENCY_LOCAL = 0,
+    ROOM_ADJACENCY_WALKABLE_VISIBLE = 3
 };
 
 class CHitInfo
@@ -438,7 +439,7 @@ public:
     char m_nLoadState;
     char m_bReservedF1;
     char m_bReservedF2;
-    char m_bReservedF3;
+    char m_bLocal;
 };
 
 class ISortEmittersContainer

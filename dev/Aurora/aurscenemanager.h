@@ -57,6 +57,7 @@ public:
     void ProcessLocalTrigger(PartTrigger* pTrigger, List<Plane>& lstPlanes);
     void ProcessLocalBin(List<CAurTriangleBin*>& lstBins, List<Plane>& lstPlanes, Vector& vPosition, float fRadius);
     void ProcessLocalGob(Gob* pGob, int nList, List<Plane>& lstPlanes, Vector& vPosition);
+    void ProcessNonLocalBin(List<CAurTriangleBin*>& lstBins);
 
     static List<CAurRoom*> cm_lstRoomsEmpty;
 

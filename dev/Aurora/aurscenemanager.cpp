@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 #include "aurscenemanager.h"
 #include "aurmodel.h"
@@ -9,6 +10,7 @@
 #include "aurmaterial.h"
 #include "aurtexman.h"
 #include "aurrenderdx.h"
+#include "aurconsole.h"
 
 // Set when the loaded rooms must be worked out again on the next frame.
 int nForceVGUpdate = 0;
@@ -845,9 +847,143 @@ void RoomSceneManager::RemoveGob(Gob* pGob)
     }
 }
 
-// TODO 0x00616B30 RoomSceneManager::SetupLocalNodes(SceneNode*)
+// Frames between two checks of the visible rooms still to load.
+#define AUR_LOCAL_NODE_FRAMES 10
+#define AUR_VISIBLE_ROOM_LOAD_FRAMES 5
+// The state AurResourceImageFileState gives for an image file that is ready to read.
+#define AUR_RESOURCE_IMAGE_FILE_READY 2
+
+inline void RoomSceneManager::ProcessNonLocalBin(List<CAurTriangleBin*>& lstBins)
+{
+    for (int i = 0; i < lstBins.m_nCount; i++)
+    {
+        lstBins[i]->DestroyGrassPolys();
+    }
+}
+
+// PC 0x00616B30
 void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
 {
+    CAurRoom* pRoom = (CAurRoom*)pNode;
+    if (pRoom == 0 || m_pLocalNode == 0 || pRoom != m_pLocalNode || !m_bNodeCullingEnabled || nForceVGUpdate != 0)
+    {
+        int i;
+        int j;
+        for (i = 0; i < m_plstRooms->m_nCount; i++)
+        {
+            (*m_plstRooms)[i]->m_bLocal = 0;
+        }
+
+        List<CAurRoom*> lstLocalRooms;
+        List<CAurRoom*> lstVisibleRooms;
+        nForceVGUpdate = 0;
+        if (pRoom == 0 ||
+            ((pRoom->m_vMinimum.m_fX >= pRoom->m_vMaximum.m_fX || pRoom->m_vMinimum.m_fY >= pRoom->m_vMaximum.m_fY) &&
+             (_stricmp(pRoom->m_sName, "a300_08") == 0 || _stricmp(pRoom->m_sName, "a412_27") == 0)) ||
+            !m_bNodeCullingEnabled)
+        {
+            lstLocalRooms = *m_plstRooms;
+        }
+        else
+        {
+            m_nLocalNodeFrames = AUR_LOCAL_NODE_FRAMES;
+            for (i = 0; i < pRoom->m_lstVisibleRooms.m_nCount; i++)
+            {
+                lstLocalRooms.AddUnique(pRoom->m_lstVisibleRooms[i]);
+            }
+            lstLocalRooms.AddUnique(pRoom);
+            for (i = 0; i < pRoom->m_lstWalkableRooms.m_nCount; i++)
+            {
+                m_pScene->LoadRoom(pRoom->m_lstWalkableRooms[i]);
+            }
+            if (m_pScene->GetNeedRoomType(ROOM_ADJACENCY_WALKABLE_VISIBLE))
+            {
+                for (i = 0; i < pRoom->m_lstWalkableRooms.m_nCount; i++)
+                {
+                    CAurRoom* pWalkableRoom = pRoom->m_lstWalkableRooms[i];
+                    for (j = 0; j < pWalkableRoom->m_lstVisibleRooms.m_nCount; j++)
+                    {
+                        CAurRoom* pVisibleRoom = pWalkableRoom->m_lstVisibleRooms[j];
+                        if (!lstLocalRooms.Contains(pVisibleRoom))
+                        {
+                            lstVisibleRooms.AddUnique(pVisibleRoom);
+                        }
+                    }
+                }
+            }
+        }
+
+        if (m_pScene->m_bAllowRoomLoading)
+        {
+            for (i = 0; i < m_lstLocalRooms.m_nCount; i++)
+            {
+                CAurRoom* pOldRoom = m_lstLocalRooms[i];
+                if (!lstLocalRooms.Contains(pOldRoom) && !lstVisibleRooms.Contains(pOldRoom) &&
+                    pOldRoom->m_nLoadState != CAurRoom::ROOM_UNLOADED)
+                {
+                    m_pScene->UnloadRoom(m_lstLocalRooms[i]);
+                }
+            }
+        }
+        for (i = 0; i < m_lstVisibleRooms.m_nCount; i++)
+        {
+            CAurRoom* pOldRoom = m_lstVisibleRooms[i];
+            if (!lstLocalRooms.Contains(pOldRoom) && !lstVisibleRooms.Contains(pOldRoom) &&
+                pOldRoom->m_nLoadState != CAurRoom::ROOM_UNLOADED)
+            {
+                m_pScene->UnloadRoom(m_lstVisibleRooms[i]);
+            }
+        }
+        for (i = 0; i < lstLocalRooms.m_nCount; i++)
+        {
+            CAurRoom* pLocalRoom = lstLocalRooms[i];
+            if (pLocalRoom->m_nLoadState != CAurRoom::ROOM_LOADED)
+            {
+                m_pScene->LoadRoom(lstLocalRooms[i]);
+            }
+            pLocalRoom->m_bLocal = 1;
+        }
+        if (lstVisibleRooms.m_nCount > 0)
+        {
+            m_nLocalNodeFrames = 1;
+        }
+        m_lstLocalRooms = lstLocalRooms;
+        m_lstVisibleRooms = lstVisibleRooms;
+        m_pLocalNode = pNode;
+        for (i = 0; i < m_plstRooms->m_nCount; i++)
+        {
+            CAurRoom* pOtherRoom = (*m_plstRooms)[i];
+            if (!pOtherRoom->m_bLocal)
+            {
+                ProcessNonLocalBin(pOtherRoom->m_lstBins);
+            }
+        }
+    }
+
+    if (--m_nLocalNodeFrames == 0)
+    {
+        m_nLocalNodeFrames = AUR_VISIBLE_ROOM_LOAD_FRAMES;
+        for (int i = 0; i < m_lstVisibleRooms.m_nCount; i++)
+        {
+            CAurRoom* pVisibleRoom = m_lstVisibleRooms[i];
+            if (pVisibleRoom->m_nLoadState == CAurRoom::ROOM_LOADING)
+            {
+                char sFileName[64];
+                sprintf(sFileName, "%s-a", pVisibleRoom->m_sName);
+                if (AurResourceImageFileState(sFileName) != AUR_RESOURCE_IMAGE_FILE_READY)
+                {
+                    return;
+                }
+                m_pScene->LoadRoom(pVisibleRoom);
+            }
+            if (pVisibleRoom->m_nLoadState == CAurRoom::ROOM_UNLOADED)
+            {
+                m_pScene->LoadRoomAsynch(pVisibleRoom);
+                return;
+            }
+        }
+        m_nLocalNodeFrames = AUR_LOCAL_NODE_FRAMES;
+    }
 }
 
 static void AurProcessActiveBins()

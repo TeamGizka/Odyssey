@@ -702,7 +702,7 @@ CAurRoom::CAurRoom(char* sName)
     m_nLoadState = ROOM_UNLOADED;
     m_pLoadedCallback = 0;
     m_bReservedF2 = 0;
-    m_bReservedF3 = 0;
+    m_bLocal = 0;
 }
 // PC 0x005EAE80
 CAurRoom::~CAurRoom()
