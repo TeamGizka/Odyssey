@@ -2,6 +2,7 @@
 #include "IAreaLayout.h"
 #include "ccreature.h"
 #include "cclientexoapp.h"
+#include "gameobjectarray.h"
 
 // PC 0x0067A270
 void KDCreatureTree::LinkNodes(KDCreatureNode** a_apNodes, unsigned int a_nCount, int a_bByX)
@@ -54,6 +55,28 @@ Messages::MessageType* OnMinimapScaleChangedMessage::GetType() const
 void OnMinimapScaleChangedMessage::RegisterType() const
 {
     GetStaticType();
+}
+
+// PC 0x0067AE60
+void CCArea::DestroyAreaObject(unsigned int nId)
+{
+    CCObject* pObject = g_pAppManager->GetObjectById(nId);
+    if (pObject != 0)
+    {
+        delete pObject;
+    }
+}
+
+// PC 0x0067AE90
+CCObject* CCArea::GetAreaObject(unsigned int nId)
+{
+    CGameObject* pGameObject;
+    g_pAppManager->m_pObjectArray->GetGameObject(nId, &pGameObject);
+    if (pGameObject != 0)
+    {
+        return pGameObject->AsObject();
+    }
+    return 0;
 }
 
 // PC 0x0067B3A0
@@ -130,7 +153,7 @@ bool CCArea::IsChunked() const
 }
 
 // PC 0x0067B4F0
-void KDCreatureTree::RemoveCreature(IKDNode* a_pNode, CCCreature* a_pCreature)
+void CCArea::RemoveCreature(IKDNode* a_pNode, CCCreature* a_pCreature)
 {
     IKDNode* pNode = a_pNode;
     while (pNode->IsBranch())
@@ -365,6 +388,91 @@ const ECBase::ECString& OnMinimapScaleChangedMessage::GetName() const
 }
 
 
+// PC 0x0067CBA0
+void CCArea::DestroyOwnedObjects()
+{
+    while (m_aOwnedObjects.GetSize() != 0)
+    {
+        DestroyAreaObject(m_aOwnedObjects[0]);
+    }
+}
+
+// PC 0x0067CC00
+int CCArea::GetFirstObjectInArea(unsigned int& nId)
+{
+    m_nPosGameObjects = 0;
+    if (m_aGameObjects.GetSize() == 0)
+    {
+        return 0;
+    }
+    nId = m_aGameObjects[0];
+    return 1;
+}
+
+// PC 0x0067CC80
+int CCArea::GetNextObjectInArea(unsigned int& nId)
+{
+    m_nPosGameObjects++;
+    if (m_nPosGameObjects < (int)m_aGameObjects.GetSize())
+    {
+        nId = m_aGameObjects[m_nPosGameObjects];
+        return 1;
+    }
+    return 0;
+}
+
+// PC 0x0067CD00
+int CCArea::GetFirstObjectIndiceByX(int* pnIndex, float fX)
+{
+    int nLast = m_aGameObjects.GetSize() - 1;
+    int nHigh = nLast;
+    int nLow = 0;
+    while (1)
+    {
+        if (nLow >= nHigh)
+        {
+            if (nLow != nLast)
+            {
+                break;
+            }
+        }
+        int nMid = (nLow + nHigh) >> 1;
+        CCObject* pObject = GetAreaObject(m_aGameObjects[nMid]);
+        if (pObject == 0)
+        {
+            return 0;
+        }
+        if (pObject->m_vPosition.x >= fX)
+        {
+            if (nMid == nHigh)
+            {
+                *pnIndex = nMid;
+                return 1;
+            }
+            nHigh = nMid;
+        }
+        else
+        {
+            nLow = nMid + 1;
+        }
+    }
+    if (nLow == nHigh)
+    {
+        *pnIndex = nLow;
+        return 1;
+    }
+    return 0;
+}
+
+// PC 0x0067D0F0
+void CCArea::RemoveCreatureFromTree(CCCreature* a_pCreature)
+{
+    if (m_pCreatureTree != 0)
+    {
+        RemoveCreature(m_pCreatureTree, a_pCreature);
+    }
+}
+
 // PC 0x0067E3B0
 KDCreatureBranch::KDCreatureBranch()
     : m_pLeft(0)
@@ -380,4 +488,74 @@ KDCreatureBranch::KDCreatureBranch()
     m_aMin[1] = 0;
     m_aMin[2] = 0;
     m_aMin[3] = 0;
+}
+
+// PC 0x0067FB20
+void CCArea::DeleteAreaObject(unsigned int nId)
+{
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(nId);
+    if (pObject != 0)
+    {
+        delete pObject;
+    }
+    if (m_aAreaObjects.Contains(nId))
+    {
+        m_aAreaObjects.Remove(nId);
+    }
+}
+
+// PC 0x0067FB70
+void CCArea::RemoveOwnedObject(unsigned int nId)
+{
+    m_aOwnedObjects.Remove(nId);
+}
+
+// PC 0x0067FB90
+void CCArea::DeleteAreaObjects()
+{
+    while (m_aAreaObjects.GetSize() != 0)
+    {
+        DeleteAreaObject(m_aAreaObjects[0]);
+    }
+}
+
+// PC 0x0067FBF0
+void CCArea::RemoveAreaObject(unsigned int nId)
+{
+    m_aAreaObjects.Remove(nId);
+}
+
+// PC 0x0067FC10
+void CCArea::RemoveObjectFromArea(unsigned int nId)
+{
+    if (m_aGameObjects.Contains(nId))
+    {
+        m_aGameObjects.Remove(nId);
+    }
+    if (m_aAreaObjects.Contains(nId))
+    {
+        RemoveAreaObject(nId);
+    }
+    if (m_aOwnedObjects.Contains(nId))
+    {
+        RemoveOwnedObject(nId);
+    }
+}
+
+// PC 0x006823F0
+void CCArea::AddOwnedObject(unsigned int nId)
+{
+    if (m_aOwnedObjects.Find(nId) == -1)
+    {
+        m_aOwnedObjects.Add(nId);
+    }
+}
+
+// PC 0x00682420
+void CCArea::AddAreaObject(unsigned int nId)
+{
+    if (m_aAreaObjects.Find(nId) == -1)
+    {
+        m_aAreaObjects.Add(nId);
+    }
 }

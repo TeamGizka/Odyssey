@@ -4,6 +4,7 @@
 #include "cgameobject.h"
 #include "Message.h"
 #include "../Shared/BaseClasses/ECString.h"
+#include "../Shared/BaseClasses/ECDynArray.h"
 #include "../Shared/Math/Vector.h"
 
 class CCObject;
@@ -68,7 +69,6 @@ class KDCreatureTree
 {
 public:
     static void LinkNodes(KDCreatureNode** a_apNodes, unsigned int a_nCount, int a_bByX);
-    void RemoveCreature(IKDNode* a_pNode, CCCreature* a_pCreature);
     static void PartitionList(KDCreatureList& a_List, int a_bByY, float a_fSplit, unsigned int a_nMaxLow, KDCreatureList& a_Low, KDCreatureList& a_High);
     static void SplitList(KDCreatureList& a_List, int a_bByY, KDCreatureList& a_Low, KDCreatureList& a_High);
 };
@@ -124,8 +124,6 @@ public:
     void UpdatePositionInObjectsArray(CCObject* pObject);
     void AddObject(CCObject* pObject, int nTeamId);
     void RemoveObject(CCObject* pObject, int nTeamId);
-    bool GetFirstObjectInArea(unsigned int& nId);
-    bool GetNextObjectInArea(unsigned int& nId);
     void UpdateObjectRoom(CCRoom* pRoom);
     static bool GetFirstObjectInModule(unsigned int& nId);
     static bool GetNextObjectInModule(unsigned int& nId);
@@ -140,6 +138,21 @@ public:
     int GetRoomCount();
     bool IsChunked() const;
     static bool IsCurrentAreaRoomBased();
+    void RemoveCreature(IKDNode* a_pNode, CCCreature* a_pCreature);
+    void RemoveCreatureFromTree(CCCreature* a_pCreature);
+    void DestroyAreaObject(unsigned int nId);
+    CCObject* GetAreaObject(unsigned int nId);
+    void DestroyOwnedObjects();
+    int GetFirstObjectInArea(unsigned int& nId);
+    int GetNextObjectInArea(unsigned int& nId);
+    int GetFirstObjectIndiceByX(int* pnIndex, float fX);
+    void DeleteAreaObject(unsigned int nId);
+    void RemoveOwnedObject(unsigned int nId);
+    void DeleteAreaObjects();
+    void RemoveAreaObject(unsigned int nId);
+    void RemoveObjectFromArea(unsigned int nId);
+    void AddOwnedObject(unsigned int nId);
+    void AddAreaObject(unsigned int nId);
 
     unsigned char m_aLoadState[360];
     ECBase::ECString m_sName;
@@ -151,10 +164,19 @@ public:
     void*         m_pCurrentEvent;
     unsigned char m_aLightingState[424];
     float         m_fMinimapScale;
-    unsigned char m_aMinimapState[180];
+    unsigned char m_aMinimapState[12];
+    IKDNode*      m_pCreatureTree;
+    unsigned char m_aMinimapData[164];
     void*         m_pAreaLighting;
     unsigned char m_aLayoutState[40];
     IAreaLayout*  m_pAreaLayout;
+    unsigned char m_aAreaObjectState[20];
+    ECBase::ECDynArray<unsigned int> m_aOwnedObjects;
+    ECBase::ECDynArray<unsigned int> m_aAreaObjects;
+    ECBase::ECDynArray<unsigned int> m_aGameObjects;
+    unsigned char m_aObjectListState[16];
+    int           m_nPosGameObjects;
+    unsigned char m_aAreaTail[36];
 };
 
 class TutorialControl
