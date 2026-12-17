@@ -16,12 +16,16 @@ CVOSoundBank::~CVOSoundBank()
 // PC 0x00677BD0
 void CExoSound::UnacquireVOSoundBank(CVOSoundBank** ppVOSoundBank)
 {
-    if (ppVOSoundBank != NULL && *ppVOSoundBank != NULL)
+    if (ppVOSoundBank != NULL)
     {
-        if ((*ppVOSoundBank)->m_nReferences != 0)
+        CVOSoundBank* pVOSoundBank = *ppVOSoundBank;
+        if (pVOSoundBank != NULL)
         {
-            (*ppVOSoundBank)->m_nReferences--;
+            if (pVOSoundBank->m_nReferences != 0)
+            {
+                pVOSoundBank->m_nReferences--;
+            }
+            *ppVOSoundBank = NULL;
         }
-        *ppVOSoundBank = NULL;
     }
 }
