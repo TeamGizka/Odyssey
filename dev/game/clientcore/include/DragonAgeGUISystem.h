@@ -14,6 +14,10 @@ public:
 
     unsigned char m_aGUIState[240];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrMinimapOpen;
+    // +0x158..+0x278: the SmartData fields SelectedChar, TooltipText, Dragging, DragData, GuiHighlights,
+    // ShowRawFormattingTags, AbilityScene, QuickbarXMax, ShowBookBack and the state between them;
+    // written with the constructor (0x00613B40)
+    unsigned char m_aGUIStateTail[288];
 };
 
 }

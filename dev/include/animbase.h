@@ -102,6 +102,9 @@ public:
     int                  m_nLoopingAnimation;
     unsigned char        m_aRoomState[12];
     int                  m_nLevelOfDetail;
+    // +0x154..+0x230: the members the constructor (0x00A60B50) builds after the level of detail:
+    // three ECStrings at +0x1B4, +0x1D0, +0x1EC; written with that constructor
+    unsigned char        m_aModelState[220];
 };
 
 class AnimationTable
