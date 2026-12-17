@@ -531,7 +531,7 @@ public:
     unsigned short m_nCombatTemplate;   // +1616
     unsigned char m_pReserved1618[2]; // +1618, not named yet
     int m_nPowerUpCount;                 // +1620
-    int m_nReserved1624;                 // +1624
+    int m_bUseAreaTransitions;           // +1624, area transition triggers move this creature
     int m_bDisableCombatAI;              // +1628
     int m_bDisableCombatAIFromScripting; // +1632
     int m_nReserved1636;                 // +1636

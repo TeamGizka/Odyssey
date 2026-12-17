@@ -19,7 +19,7 @@ public:
 
     unsigned char m_pReserved4[8];          // +4, not named yet
     int m_nStyle;                           // +12
-    int m_nReserved16;                      // +16, not named yet
+    unsigned __int64 m_nEffectId;           // +16, the effect that keeps the style on
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -34,7 +34,7 @@ class CTransformation : public CTemporaryStyle
 public:
     virtual CTransformation* AsCTransformation() { return this; }
 
-    unsigned char m_pReserved20[20];        // +20, not named yet
+    unsigned char m_pReserved24[16];        // +24, not named yet
     int m_nAppearance;                      // +40
 };
 

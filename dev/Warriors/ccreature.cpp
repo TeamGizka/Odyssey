@@ -16675,7 +16675,7 @@ CCreature::CCreature()
     m_pCombatCollisionActivationCallBack = NULL;
     m_pCombatCollisionDeactivationCallBack = NULL;
     m_nReserved884 = 0;
-    m_nReserved1624 = 1;
+    m_bUseAreaTransitions = 1;
 
     m_cAnimationController.Init(this);
     m_cTargetingSystem.Init(this);

@@ -22,6 +22,7 @@
 #include "ccutscenemoves.h"
 #include "../Aurora/cdgeometry.h"
 #include "ctransformationlist.h"
+#include "cgameeffect.h"
 #include "../Aurora/aurscene.h"
 #include "../CommonInclude/exo2da.h"
 
@@ -921,7 +922,104 @@ void CCombatAreaInfo::StopSubCombat()
     g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
 }
 
-// TODO 0x004FD000 CCombatAreaInfo::ActivateSubCombatEnd
+// PC 0x004FD000
+void CCombatAreaInfo::ActivateSubCombatEnd()
+{
+    if (!m_bSubCombatActive)
+    {
+        return;
+    }
+    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(m_oidTrigger);
+    CResRef* pScript;
+    CPlayerCreature* pPlayer;
+    if (pObject && pObject->AsCTrigger() &&
+        (pScript = pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATEND)) != NULL && pScript->IsValid())
+    {
+        m_bSubCombatActive = FALSE;
+        SetParticipantsCombatAI(FALSE);
+        if (IsPlayerInCombatArea())
+        {
+            g_pAppBase->StopCombatInput(TRUE);
+        }
+        pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        if (pPlayer->GetStatus(STATUS_TRANSFORMED))
+        {
+            // Turn the player back before the script plays
+            pPlayer->SetStatus(STATUS_TRANSFORMATION_DONE, TRUE, (unsigned int)-1, 2.0f);
+            m_bSubCombatActive = FALSE;
+            pPlayer->SetStatus(STATUS_TRANSFORMATION_PENDING, FALSE, (unsigned int)-1, 2.0f);
+            CScriptEvent* pEvent = new CScriptEvent();
+            pEvent->m_nType = SCRIPTEVENT_TYPE_SUBCOMBATENDSCRIPT;
+            g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 3000, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+            CTemporaryStyle* pStyle = pPlayer->m_cTransformations.GetCurrentTransformation();
+            if (pStyle && pStyle->AsCTransformation())
+            {
+                pPlayer->SetStatus(STATUS_TRANSFORMING, TRUE, 1, 2.0f);
+                if (pPlayer->GetCGameObject_Effects()->FindEffect(EFFECT_TYPE_TRANSFORMED, -1))
+                {
+                    pPlayer->GetCGameObject_Effects()->RemoveEffectById(pStyle->m_nEffectId, FALSE);
+                }
+                else
+                {
+                    pPlayer->StartStyleSwitch(pStyle->m_nStyle, FALSE, TRUE);
+                    pPlayer->SetStatus(STATUS_TRANSFORMING, FALSE, (unsigned int)-1, 2.0f);
+                }
+            }
+            return;
+        }
+        CExoString sScript;
+        pObject = g_pAppBase->m_pCampaign->GetGameObject(m_oidTrigger);
+        if (pObject && pObject->AsCTrigger())
+        {
+            pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATEND)->CopyToString(sScript);
+        }
+        if (!sScript.IsEmpty())
+        {
+            g_pAppBase->m_pVirtualMachine->RunScript(&sScript, m_oidTrigger.m_nId, TRUE);
+        }
+    }
+    else
+    {
+        pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        if (pPlayer->GetStatus(STATUS_NO_TRANSFORMATION))
+        {
+            pPlayer->SetStatus(STATUS_TRANSFORMATION_DONE, TRUE, (unsigned int)-1, 2.0f);
+            CScriptEvent* pEvent = new CScriptEvent();
+            pEvent->m_nType = SCRIPTEVENT_TYPE_SUBCOMBATEND;
+            g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 3000, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+            return;
+        }
+        if (!pPlayer->GetStatus(STATUS_TRANSFORMED) && !pPlayer->GetStatus(STATUS_TRANSFORMATION_PENDING))
+        {
+            m_bSubCombatActive = FALSE;
+            StopSubCombat();
+            return;
+        }
+        if (pPlayer->m_nCombatState)
+        {
+            pPlayer->SetStatus(STATUS_TRANSFORMATION_DONE, TRUE, (unsigned int)-1, 2.0f);
+        }
+        m_bSubCombatActive = FALSE;
+        pPlayer->SetStatus(STATUS_TRANSFORMATION_PENDING, FALSE, (unsigned int)-1, 2.0f);
+        CScriptEvent* pEvent = new CScriptEvent();
+        pEvent->m_nType = SCRIPTEVENT_TYPE_STOPSUBCOMBAT;
+        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 4500, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+        CTemporaryStyle* pStyle = pPlayer->m_cTransformations.GetCurrentTransformation();
+        if (pStyle && pStyle->AsCTransformation())
+        {
+            pPlayer->SetStatus(STATUS_TRANSFORMING, TRUE, 1, 2.0f);
+            if (pPlayer->GetCGameObject_Effects()->FindEffect(EFFECT_TYPE_TRANSFORMED, -1))
+            {
+                pPlayer->GetCGameObject_Effects()->RemoveEffectById(pStyle->m_nEffectId, FALSE);
+            }
+            else
+            {
+                pPlayer->StartStyleSwitch(pStyle->m_nStyle, FALSE, TRUE);
+                pPlayer->SetStatus(STATUS_TRANSFORMING, FALSE, (unsigned int)-1, 2.0f);
+            }
+        }
+    }
+}
 
 //
 //
@@ -1609,7 +1707,72 @@ void CCombatAreaInfo::DeactivateParticipantsCombat()
     }
 }
 
-// TODO 0x004FC340 CTriggerList::HandleSubAreaStateChanges
+// PC 0x004FC340
+int CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas, CExoArrayList<CObjectId>* plPrevious)
+{
+    CObjectId oidLeft;
+    int bChanged = FALSE;
+
+    // Whatever the creature is still in is not left
+    if (plSubAreas && plPrevious)
+    {
+        for (int i = 0; i < plSubAreas->num; i++)
+        {
+            CObjectId oidSubArea = plSubAreas->element[i];
+            if (plPrevious->IndexOf(oidSubArea) != -1)
+            {
+                plPrevious->Remove(oidSubArea);
+            }
+        }
+    }
+
+    if (plPrevious)
+    {
+        for (int i = 0; i < plPrevious->num; i++)
+        {
+            CScriptEvent* pEvent = new CScriptEvent();
+            pEvent->m_nType = SCRIPTEVENT_TYPE_EXIT;
+            pEvent->SetObjectID(0, m_oidCurrentTrigger.m_nId);
+            oidLeft = plPrevious->element[i];
+            g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidCurrentTrigger, oidLeft, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+            if (m_lTriggers.Contains(oidLeft))
+            {
+                m_lTriggers.Remove(oidLeft);
+            }
+            bChanged = TRUE;
+        }
+    }
+
+    int bUseAreaTransitions = FALSE;
+    CCreature* pCreature = g_pAppBase->m_pCampaign->GetCreature(m_oidCurrentTrigger);
+    if (pCreature)
+    {
+        bUseAreaTransitions = pCreature->m_bUseAreaTransitions;
+    }
+
+    if (plSubAreas)
+    {
+        for (int i = 0; i < plSubAreas->num; i++)
+        {
+            CObjectId oidSubArea = plSubAreas->element[i];
+            CTrigger* pTrigger = g_pAppBase->m_pCampaign->GetGameObject(oidSubArea)->AsCTrigger();
+            if (!bUseAreaTransitions || !pTrigger || !pTrigger->GetIsAreaTransition())
+            {
+                if (!pCreature || !pCreature->GetStatus(STATUS_DO_NOT_ENTER_COMBAT_AREAS) || !pTrigger->m_pCombatAreaInfo)
+                {
+                    CScriptEvent* pEvent = new CScriptEvent();
+                    pEvent->m_nType = SCRIPTEVENT_TYPE_ENTER;
+                    pEvent->SetObjectID(0, m_oidCurrentTrigger.m_nId);
+                    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidCurrentTrigger, oidSubArea, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                }
+                m_lTriggers.AddUnique(oidSubArea);
+                bChanged = TRUE;
+            }
+        }
+    }
+
+    return bChanged;
+}
 
 // PC 0x004FCBE0
 void CTriggerList::AddToCombatAreas(int bActiveOnly)
