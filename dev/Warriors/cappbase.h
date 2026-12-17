@@ -5,7 +5,7 @@
 
 class CCampaign;
 class CAIMaster;
-class CCombatCollisionManager;
+class CCombat;
 class CGameOptions;
 class CManagerWarriors;
 class CWorldTimer;
@@ -31,7 +31,7 @@ public:
     CCampaign* m_pCampaign;                 // +160
     unsigned char m_pReserved164[4];        // +164, not named yet
     CAIMaster* m_pAIMaster;                 // +168
-    CCombatCollisionManager* m_pCombatCollisionManager; // +172
+    CCombat* m_pCombat;                     // +172
     unsigned char m_pReserved176[4];        // +176, not named yet
     CManagerWarriors* m_pGuiManager;        // +180
     CGameOptions* m_pGameOptions;           // +184

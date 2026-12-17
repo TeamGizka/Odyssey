@@ -7,13 +7,14 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  CCombatCollisionManager
 //
-//  The weapon collision volumes of the creatures in combat: the declaration
-//  the creature needs. The first COMBATCOLLISION_PLAYER_ENTRIES entries are
-//  the player's.
+//  The weapon collision volumes of the creatures in combat (1760 bytes): the
+//  declaration the creature needs. The first COMBATCOLLISION_PLAYER_ENTRIES
+//  entries are the player's.
 ///////////////////////////////////////////////////////////////////////////////
 
 #define COMBATCOLLISION_PLAYER_ENTRIES  15
 #define COMBATCOLLISION_OTHER_ENTRIES   40
+#define COMBATCOLLISION_NUM_ENTRIES     (COMBATCOLLISION_PLAYER_ENTRIES + COMBATCOLLISION_OTHER_ENTRIES)
 
 class CCombatCollisionEntry
 {
@@ -27,12 +28,7 @@ public:
 class CCombatCollisionManager
 {
 public:
-    int GetMoveCrustEffect(int nAnimation, int nStyle);
-
-    unsigned char m_pReserved0[16];         // +0, not named yet
-    CCombatCollisionEntry* m_pEntries;      // +16
-    unsigned char m_pReserved20[24];        // +20, not named yet
-    int m_bSignalBlockBroken;               // +44
+    CCombatCollisionEntry m_aEntries[COMBATCOLLISION_NUM_ENTRIES]; // +0
 };
 
 #endif

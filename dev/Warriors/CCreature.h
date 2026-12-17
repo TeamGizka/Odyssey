@@ -13,13 +13,12 @@
 #include "canimationcontroller.h"
 #include "ctargetingsystem.h"
 #include "cstatuslist.h"
-
+#include "ctransformationlist.h"
 #define TEMPORARY_STYLE_EXPIRED -10
 
 class CAurObject;
 class CAurPart;
 class CReplayAnimState;
-
 // The stats of a creature, in the order of the damage types
 #define STAT_HEALTH     0
 #define STAT_CHI        1
@@ -42,6 +41,7 @@ class CCombatAI;
 class CCombatAnimation;
 class StringCallBack;
 class CTriggerList;
+class CCdFighter;
 
 enum ECreatureFootstep
 {
@@ -94,7 +94,7 @@ public:
     virtual CAnimBase* GetAnimBase() { return m_pAnimBase; }
     virtual unsigned long GetAnimModFlags();
     virtual unsigned long GetAnimGroupsBlocked();
-    virtual BOOL HasCollisionVolume() { return m_nCollisionVolume != 0; }
+    virtual BOOL HasCollisionVolume() { return m_pCdFighter != NULL; }
     virtual float GetPersonalSpace() { return m_fPersonalSpace; }
 
     virtual unsigned long GetHealthBase();
@@ -139,13 +139,13 @@ public:
     void SetOrientationFar(const Vector& vOrientation);
     void DeregisterCombatCallbacks();
     void SetAnimationSpeed(float, float);
-    int GetFootPosition(ECreatureFootstep);
+    Vector GetFootPosition(ECreatureFootstep eFootstep);
     int GetStat(int);
     BOOL IsStatChangeAllowed();
     static void CombatAnimationCallBack(CAurObject*, char*, void*, void*);
     void RemoveDyingEffect();
     void RemoveDeathEffect();
-    static void EyeGlowCallBack(CAurObject*, char*, void*, void*);
+    static void EyeGlowCallBack(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
     int GetUseRange(unsigned long, Vector&, float&);
     int SetAnimation(unsigned short, float, int, float, CAnimation*);
     int ForceMoveToPoint(CForcedAction*);
@@ -225,7 +225,7 @@ public:
     void ResolveSound(int);
     BOOL IsValidCombatTarget(CCreature*);
     int LookAtNearestObject();
-    int ModifyDamageHealthGiven(int);
+    int ModifyDamageHealthGiven(int nDamage);
     float ModifyDamageTaken(int, float, unsigned long, CObjectId, int, int, int&);
     BOOL GetHasStyle(int);
     int GetStyleIndex(int);
@@ -234,8 +234,8 @@ public:
     void SetCurrentStyle(int);
     int GetNumValidStyles();
     BOOL UpdateCombatPosition(float);
-    int SameCombatArea(CCreature*);
-    int SameCombatArea(CObjectId);
+    BOOL SameCombatArea(CCreature* pCreature);
+    BOOL SameCombatArea(CObjectId oidObject);
     void SetStatus(unsigned short, int, unsigned int, float);
     void ClearEffect(int);
     void SetPauseAnimation(int);
@@ -262,12 +262,12 @@ public:
     void SetAlignment(int);
     int UpdateSubareasOnJumpPosition(Vector, CObjectId);
     int UpdateSubareasOnMoveTo(Vector, Vector, int);
-    CCreature* GetClosestTarget();
-    int ResolveBlockEffects();
+    CObjectId GetClosestTarget();
+    void ResolveBlockEffects();
     void BreakBlock();
     void EndBlockEffects(int);
     int ResolveTextureReplace(int);
-    int ResolveTransformation(int, int);
+    int ResolveTransformation(int nStyle, int bStyleOnly);
     BOOL IsStuntModelValid(CExoString const&, CAurObject*, int);
     int AddStyle(int, unsigned char);
     unsigned char ReorientToCombatTarget(CGameObject*, int, int);
@@ -394,7 +394,7 @@ public:
     StringCallBack* m_pSlamVFXCallBack;  // +880
     int m_nReserved884;                  // +884
     unsigned char m_pReserved888[4]; // +888, not named yet
-    int m_nCollisionVolume;                  // +892
+    CCdFighter* m_pCdFighter;           // +892
     float m_fPersonalSpace;             // +896
     unsigned short m_nResistanceFlags;   // +900
     unsigned char m_pReserved902[2]; // +902, not named yet
@@ -525,7 +525,7 @@ public:
     int m_bDisplayStatusFloaties;        // +1668
     CExoArrayList<CGem*> m_lGems;       // +1672
     unsigned char m_pReserved1684[4]; // +1684, not named yet
-    CExoArrayList<CObjectId> m_lAttackers; // +1688
+    CTransformationList m_cTransformations; // +1688
     CSoundCue m_aSoundCues[1];          // +1700
     int m_nReserved1792;                 // +1792
     unsigned char m_pReserved1796[4]; // +1796, not named yet

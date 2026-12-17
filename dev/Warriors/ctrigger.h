@@ -3,13 +3,46 @@
 
 #include "exobase.h"
 #include "cobjectid.h"
+#include "cgameobject.h"
 
 class CTrigger;
 
 ///////////////////////////////////////////////////////////////////////////////
+//  CCombatAreaInfo
+//
+//  The combat state of a combat area trigger (164 bytes): the declaration the
+//  creature needs.
+///////////////////////////////////////////////////////////////////////////////
+
+class CCombatAreaInfo
+{
+public:
+    CObjectId GetParticipant(int nIndex);
+
+    int m_bActive;                          // +0
+    unsigned char m_pReserved4[36];         // +4, not named yet
+    CExoArrayList<CObjectId> m_lParticipants; // +40
+    unsigned char m_pReserved52[112];       // +52, not named yet
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CTrigger
+//
+//  A trigger of an area (448 bytes): the declaration the creature needs.
+///////////////////////////////////////////////////////////////////////////////
+
+class CTrigger : public CGameObject
+{
+public:
+    unsigned char m_pReserved64[376];       // +64, not named yet
+    CCombatAreaInfo* m_pCombatAreaInfo;     // +440
+    unsigned char m_pReserved444[4];        // +444, not named yet
+};
+
+///////////////////////////////////////////////////////////////////////////////
 //  CTriggerList
 //
-//  The triggers of an area: the declaration the creature needs.
+//  The triggers an object stands in: the declaration the creature needs.
 ///////////////////////////////////////////////////////////////////////////////
 
 class CTriggerList
@@ -17,9 +50,11 @@ class CTriggerList
 public:
     CTriggerList(CObjectId oidCurrentTrigger = CObjectId()) : m_oidCurrentTrigger(oidCurrentTrigger) {}
 
+    CObjectId GetTriggerAtIndex(int nIndex);
+    CTrigger* GetCombatArea(int nIndex, int bActiveOnly);
     BOOL IsInCombatAreaCutsceneMode(int bCheckAll);
 
-    CExoArrayList<CTrigger*> m_lTriggers;   // +0
+    CExoArrayList<CObjectId> m_lTriggers;   // +0
     CObjectId m_oidCurrentTrigger;          // +12
 };
 

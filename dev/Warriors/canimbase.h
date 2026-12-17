@@ -4,12 +4,12 @@
 #include "exobase.h"
 #include "exoresman.h"
 #include "../Math3D/math3d.h"
+#include "cobjectid.h"
 
 class CAurScene;
 class CResGFF;
 class CResStruct;
 class CReplayAnimState;
-class CObjectId;
 class Gob;
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -62,7 +62,8 @@ public:
     BOOL IsAnimationPlaying(unsigned short nAnimation);
 
     CResRef m_cResRef;                      // +4
-    unsigned char m_pReserved20[68];        // +20, not named yet
+    unsigned char m_pReserved20[64];        // +20, not named yet
+    CObjectId m_oidOwner;                   // +84
 };
 
 ///////////////////////////////////////////////////////////////////////////////

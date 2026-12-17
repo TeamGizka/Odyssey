@@ -33,6 +33,7 @@
 #include "cstyledescriptor.h"
 #include "ccrusteffect.h"
 #include "cscriptevent.h"
+#include "ccombat.h"
 #include "ccombatcollision.h"
 #include "../CommonInclude/exotlktable.h"
 
@@ -1172,12 +1173,12 @@ void CCreature::CombatCollisionActivationCallBack(CAurObject* pObject, char* szE
             int nEntries;
             if (oidCreature == g_pAppBase->m_pCampaign->GetPlayerCreature()->GetId())
             {
-                pEntries = g_pAppBase->m_pCombatCollisionManager->m_pEntries;
+                pEntries = g_pAppBase->m_pCombat->m_pCollisionManager->m_aEntries;
                 nEntries = COMBATCOLLISION_PLAYER_ENTRIES;
             }
             else
             {
-                pEntries = g_pAppBase->m_pCombatCollisionManager->m_pEntries + COMBATCOLLISION_PLAYER_ENTRIES;
+                pEntries = g_pAppBase->m_pCombat->m_pCollisionManager->m_aEntries + COMBATCOLLISION_PLAYER_ENTRIES;
                 nEntries = COMBATCOLLISION_OTHER_ENTRIES;
             }
 
@@ -1206,12 +1207,12 @@ void CCreature::CombatCollisionDeactivationCallBack(CAurObject* pObject, char* s
             int nEntries;
             if (oidCreature == g_pAppBase->m_pCampaign->GetPlayerCreature()->GetId())
             {
-                pEntries = g_pAppBase->m_pCombatCollisionManager->m_pEntries;
+                pEntries = g_pAppBase->m_pCombat->m_pCollisionManager->m_aEntries;
                 nEntries = COMBATCOLLISION_PLAYER_ENTRIES;
             }
             else
             {
-                pEntries = g_pAppBase->m_pCombatCollisionManager->m_pEntries + COMBATCOLLISION_PLAYER_ENTRIES;
+                pEntries = g_pAppBase->m_pCombat->m_pCollisionManager->m_aEntries + COMBATCOLLISION_PLAYER_ENTRIES;
                 nEntries = COMBATCOLLISION_OTHER_ENTRIES;
             }
 
@@ -1227,7 +1228,7 @@ void CCreature::CombatCollisionDeactivationCallBack(CAurObject* pObject, char* s
             if (pCreature->m_pCombatAnimation->GetCurrentAnimationIndex() >= 0)
             {
                 int nAnimation = pCreature->m_pCombatAnimation->GetCurrentAnimationIndex();
-                int nEffect = g_pAppBase->m_pCombatCollisionManager->GetMoveCrustEffect(nAnimation, pCreature->GetCurrentStyle());
+                int nEffect = g_pAppBase->m_pCombat->GetMoveCrustEffect(nAnimation, pCreature->GetCurrentStyle());
                 CCrustEffect::Finish(oidCreature, nEffect, FALSE);
             }
         }
@@ -1358,7 +1359,6 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
     return bValid;
 }
 
-//
 //
 //
 //
@@ -16096,7 +16096,7 @@ void CCreature::BreakBlock()
     m_pCombatAnimation->ResetExcludingMeta(TRUE, FALSE);
     SetStatus(STATUS_BLOCKING, FALSE, (unsigned int)-1, 2.0f);
 
-    if (g_pAppBase->m_pCombatCollisionManager->m_bSignalBlockBroken)
+    if (g_pAppBase->m_pCombat->m_bSignalBlockBroken)
     {
         CScriptEvent* pScriptEvent = new CScriptEvent();
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_COMBAT;
@@ -16229,7 +16229,7 @@ CCreature::CCreature()
 
     SetParents();
 
-    m_nCollisionVolume = 0;
+    m_pCdFighter = NULL;
     m_pAnimBase = NULL;
     m_pCombatAnimationCallBack = NULL;
     m_pCombatSpellAnimationCallBack = NULL;
