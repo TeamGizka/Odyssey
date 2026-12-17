@@ -157,13 +157,13 @@ int CEffectListHandler::OnRemoveEffectStatModify(CGameObject* pObject, CGameEffe
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
+// Columns of multipleeffects.2da: effect_N, parameter_N and overrideduration_N for five effects
+#define MULTIPLEEFFECTS_COLUMN_PARAMETER_1      2
+#define MULTIPLEEFFECTS_COLUMN_PARAMETER_5      14
+#define MULTIPLEEFFECTS_COLUMNS_PER_EFFECT      3
+
+// the managed floaty of an effect made of several effects
+#define FLOATY_TYPE_EFFECT                      12
 //
 //
 //
@@ -736,7 +736,7 @@ int CEffectListHandler::OnRemoveEffectDebilitation(CGameObject* pObject, CGameEf
     return DELETE_EFFECT;
 }
 
-// TODO 0x00506A60 OnApplyEffectMultipleEffect
+//
 
 int CEffectListHandler::OnRemoveEffectMultipleEffect(CGameObject* pObject, CGameEffect* pEffect)
 {
@@ -1127,87 +1127,87 @@ int CEffectListHandler::OnApplyEffectTransformed(CGameObject* pObject, CGameEffe
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00506A60
+int CEffectListHandler::OnApplyEffectMultipleEffect(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    if (pObject == NULL || pObject->AsCCreature() == NULL || pEffect == NULL)
+    {
+        return DELETE_EFFECT;
+    }
+
+    CCreature* pCreature = pObject->AsCCreature();
+    C2DA* pMultipleEffects = g_pRules->m_p2DArrays->Get2DA(TWODA_MULTIPLEEFFECTS);
+    int nRow = pEffect->m_nRowIndex;
+    unsigned int nFloatyID = 0;
+    BOOL bTimed = FALSE;
+    float fOverrideDuration = 0.0f;
+    BOOL bShowFloaty = CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->GetId()) || pCreature->GetIsSelectedHenchman();
+    int nFloatyStrRef = 0;
+    pMultipleEffects->GetINTEntry(nRow, "FloatyStrRef", &nFloatyStrRef);
+    if (bShowFloaty)
+    {
+        if (nFloatyStrRef <= 0)
+        {
+            bShowFloaty = FALSE;
+        }
+        else if (pCreature->GetIsSelectedHenchman())
+        {
+            if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN) != NULL)
+            {
+                ((CPanelCurrentSelectedHenchman*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetHenchmanStatus(nFloatyStrRef, TRUE);
+                nFloatyID = nFloatyStrRef;
+            }
+        }
+        else
+        {
+            nFloatyID = CFloatyManager().CreateFloatyTextManaged(pCreature, FLOATY_TYPE_EFFECT, nFloatyStrRef);
+        }
+    }
+
+    pCreature->GetCGameObject_Effects()->m_bEffectsChanged = TRUE;
+    for (int nColumn = MULTIPLEEFFECTS_COLUMN_PARAMETER_1; nColumn <= MULTIPLEEFFECTS_COLUMN_PARAMETER_5; nColumn += MULTIPLEEFFECTS_COLUMNS_PER_EFFECT)
+    {
+        int nEffect = 0;
+        int nParameter = 0;
+        pMultipleEffects->GetINTEntry(nRow, nColumn - 1, &nEffect);
+        if (nEffect > 0)
+        {
+            pMultipleEffects->GetINTEntry(nRow, nColumn, &nParameter);
+            CGameEffect* pNewEffect = g_pAppBase->m_pCampaign->Create2DAEffect(nEffect, nParameter);
+            pMultipleEffects->GetFLOATEntry(nRow, nColumn + 1, &fOverrideDuration);
+            if (fOverrideDuration <= 0.0f)
+            {
+                pNewEffect->m_fDuration = pEffect->m_fDuration;
+            }
+            else
+            {
+                pNewEffect->m_fOverrideDuration = fOverrideDuration;
+            }
+            if (bShowFloaty)
+            {
+                pNewEffect->m_bShowFloaties = FALSE;
+                pNewEffect->m_nManagedFloatyID = nFloatyID;
+                if (pNewEffect->m_fOverrideDuration > 0.0f || pNewEffect->m_fDuration > 0.0f)
+                {
+                    bTimed = TRUE;
+                }
+            }
+            pNewEffect->m_bScripted = pEffect->m_bScripted;
+            pNewEffect->m_nSpellId = pEffect->m_nSpellId;
+            pNewEffect->SetCreator(pEffect->m_oidCreator);
+            pNewEffect->SetObjectID(0, pEffect->GetObjectID(0));
+            pNewEffect->SetObjectID(1, pEffect->GetObjectID(1));
+            pCreature->ApplyEffect(pNewEffect, FALSE, FALSE);
+        }
+    }
+    pCreature->GetCGameObject_Effects()->m_bEffectsChanged = FALSE;
+
+    if (!bTimed && bShowFloaty)
+    {
+        CFloatyManager().KillElementManaged(nFloatyID, pCreature->GetId());
+    }
+    return DELETE_EFFECT;
+}
 //
 //
 //

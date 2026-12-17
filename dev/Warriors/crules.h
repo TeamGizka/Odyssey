@@ -59,6 +59,7 @@
 #define TWODA_DECAPITATION      68
 #define TWODA_VIRAL             69
 #define TWODA_DELAYEDEFFECTS    98
+#define TWODA_MULTIPLEEFFECTS   97
 #define TWODA_STATBATTERY       49
 #define TWODA_EVADE             64
 #define TWODA_RELEASEPOWERUPS   90
