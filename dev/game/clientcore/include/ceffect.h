@@ -21,7 +21,6 @@ public:
     void SetCreator(unsigned int nObjectId);
     int GetVisualEffectId() const;
     int GetDuration() const;
-    void GetVisualEffectTransform(Quaternion& qOrientation, int& nTarget) const;
     static bool IsEffectTypeActive(int nEffectType);
     static void ClearObjectEffects(int nType, int nReason);
 

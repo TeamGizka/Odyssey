@@ -28,6 +28,23 @@ private:
     unsigned int m_nEffectCount;
 };
 
+struct VisualEffectParameters
+{
+    VisualEffectParameters()
+        : m_nModel(0)
+        , m_nAttachPoint(-1)
+        , m_fScale(1.0f)
+        , m_pColor(0)
+    {
+    }
+    ~VisualEffectParameters();
+
+    int    m_nModel;
+    int    m_nAttachPoint;
+    float  m_fScale;
+    void*  m_pColor;
+};
+
 class SEffectsHolder : public EffectsHolder
 {
 public:
@@ -64,6 +81,7 @@ public:
     virtual void UpdateEffectDurations(float fDeltaTime);
 
     int GetDefaultAnimation();
+    void GetVisualEffectParameters(CCEffect* pEffect, VisualEffectParameters& Parameters, int& nTarget);
     bool HasEffectsToSave(MutableGFFStructInstance& gff);
     void SaveEffects(MutableGFFStructInstance& gff);
     void LoadEffects(int nVersion, int nFlags, MutableGFFStructInstance& gff);

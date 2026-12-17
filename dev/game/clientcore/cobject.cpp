@@ -786,10 +786,11 @@ void CCObject::SetLevelOfDetail(int nLevelOfDetail)
 // PC 0x00695E70
 int CCObject::ApplyVisualEffect(CCEffect* pEffect)
 {
-    Quaternion qOrientation(0.0f, 0.0f, 1.0f, 0.0f);
+    VisualEffectParameters Parameters;
     int nTarget;
-    pEffect->GetVisualEffectTransform(qOrientation, nTarget);
-    return HandleNewVisualEffect(&qOrientation, pEffect->m_nVisualEffectId, nTarget, 0, 0);
+    GetVisualEffectParameters(pEffect, Parameters, nTarget);
+    int nEffectId = pEffect->m_nVisualEffectId;
+    return HandleNewVisualEffect(&Parameters, nEffectId, nTarget, 0, 0);
 }
 
 // PC 0x00695F20
