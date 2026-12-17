@@ -25,12 +25,20 @@ public:
     virtual void OnComplete(void* a_pThread);
     virtual bool IsReady();
 
+    enum
+    {
+        DEFAULT_PRIORITY = 100
+    };
+
     int          m_nPriority;
     Task*        m_pNext;
     int          m_nType;
-    unsigned int m_nCreationFrame;
-    unsigned int m_nCreationThread;
+    unsigned int m_nOwnerThread;
+    unsigned int m_nAffinity;
 };
+
+unsigned int GetCurrentThreadIndex();
+unsigned int GetAnyThreadAffinity();
 
 class ThreadManager
 {

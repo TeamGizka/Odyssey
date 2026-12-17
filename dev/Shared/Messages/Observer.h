@@ -12,6 +12,8 @@ class IObservable;
 class Observer
 {
 public:
+    Observer();
+
     virtual void Notify(Message* a_pMessage) = 0;
     virtual void OnStopObserving(IObservable* a_pObservable);
     virtual ~Observer();

@@ -10,6 +10,11 @@ namespace Messages
 
 struct MessageType
 {
+    MessageType(MessageType* a_pBase = NULL)
+        : m_pBase(a_pBase)
+    {
+    }
+
     int          m_nId;
     MessageType* m_pBase;
 };

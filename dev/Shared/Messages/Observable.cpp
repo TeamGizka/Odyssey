@@ -1,5 +1,6 @@
 #include "Observable.h"
 #include "Observer.h"
+#include "../../include/Message.h"
 
 namespace Messages
 {
@@ -55,6 +56,42 @@ void Observable::AddObserver(Observer* a_pObserver)
             pObservers->push_back(a_pObserver);
         }
     }
+}
+
+// PC 0x004C5080
+MessageObserver::MessageObserver()
+{
+}
+
+// PC 0x004C50E0
+MessageObserver::~MessageObserver()
+{
+}
+
+// PC 0x004C5150
+void MessageObserver::Notify(Message* a_pMessage)
+{
+    Send(*a_pMessage, this);
+}
+
+// PC 0x004C5170
+MessageType* MessageObserver::GetType() const
+{
+    static MessageType s_Type(MessageReceiver::GetStaticType());
+    return &s_Type;
+}
+
+// PC 0x004C51F0
+MessageObserver::MessageObserver(const MessageObserver& a_Observer)
+    : MessageReceiver(a_Observer)
+    , Observer(a_Observer)
+{
+}
+
+// PC 0x004C5270
+MessageReceiver* MessageObserver::Clone() const
+{
+    return new MessageObserver(*this);
 }
 
 }

@@ -43,11 +43,21 @@ struct MessageType;
 class MessageReceiver
 {
 public:
+    MessageReceiver();
+    MessageReceiver(const MessageReceiver& a_Receiver);
+
     virtual MessageType* GetType() const;
     virtual MessageReceiver* Clone() const;
     virtual void RegisterType();
     virtual void RegisterMessageHandlers();
     virtual ~MessageReceiver();
+
+    static MessageType* GetStaticType()
+    {
+        return &s_Type;
+    }
+
+    static MessageType s_Type;
 
 private:
     void* m_pHandlers;
@@ -56,7 +66,12 @@ private:
 class MessageObserver : public MessageReceiver, public Observer
 {
 public:
+    MessageObserver();
+    MessageObserver(const MessageObserver& a_Observer);
     virtual ~MessageObserver();
+
+    virtual MessageType* GetType() const;
+    virtual MessageReceiver* Clone() const;
     virtual void Notify(Message* a_pMessage);
 };
 
