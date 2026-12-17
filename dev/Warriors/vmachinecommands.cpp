@@ -38,6 +38,7 @@
 #include "crules.h"
 #include "ctrigger.h"
 #include "ccombatai.h"
+#include "ccreatureappearance.h"
 #include "resartplaceable.h"
 #include "cfloatymanager.h"
 #include "cgameobject_soundsource.h"
@@ -52,7 +53,6 @@ CVirtualMachineCommands::~CVirtualMachineCommands()
     m_pCommands = NULL;
 }
 
-//
 //
 //
 //
@@ -7804,6 +7804,63 @@ int CVirtualMachineCommands::ExecuteCommandGetPlayerConversationOwner(int nComma
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     return pVirtualMachine->StackPushObject(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetConversationOwner()) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x00482A70
+int CVirtualMachineCommands::ExecuteCommandGetCreatureRank(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int nRank = 0;
+    unsigned int oidCreature;
+
+    if (!pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCreature);
+    if (pObject != NULL && pObject->AsCCreature() != NULL)
+    {
+        nRank = pObject->AsCCreature()->GetRank();
+    }
+    return pVirtualMachine->StackPushInteger(nRank) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x00482B00
+int CVirtualMachineCommands::ExecuteCommandGetCreatureSize(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    float fHeight = 0.0f;
+    unsigned int oidCreature;
+
+    if (!pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCreature);
+    if (pObject != NULL && pObject->AsCCreature() != NULL)
+    {
+        fHeight = pObject->AsCCreature()->m_pAppearance->GetHeight();
+    }
+    return pVirtualMachine->StackPushFloat(fHeight) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x00482C60
+int CVirtualMachineCommands::ExecuteCommandGetCurrentStyle(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int nStyle = 0;
+    unsigned int oidCreature;
+
+    if (!pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCreature);
+    if (pObject != NULL && pObject->AsCCreature() != NULL)
+    {
+        nStyle = pObject->AsCCreature()->GetCurrentStyle();
+    }
+    return pVirtualMachine->StackPushInteger(nStyle) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
 // PC 0x004A0E50
