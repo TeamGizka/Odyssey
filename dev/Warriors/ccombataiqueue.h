@@ -39,6 +39,7 @@ public:
     void RemoveAllOfType(int nType);
     void AddElement(int nMove, int nType, float fDistance, Vector vPosition);
     void CleanCombatQueue();
+    int CalculateDesiredPosition(CCreature* pCreature);
 
     CExoArrayList<CCombatAIElement> m_lElements;    // +0
     unsigned char m_pReserved12[8];         // +12, not named yet

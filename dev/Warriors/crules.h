@@ -65,6 +65,7 @@
 #define TWODA_STEALTH           94
 #define TWODA_POISON            14
 #define TWODA_TRANSFORMATION    47
+#define TWODA_ATTACKPATTERNS    63
 
 class CTwoDimArrays
 {
@@ -79,6 +80,7 @@ public:
     C2DA* GetLevelUpTable() { return m_l2DAs[TWODA_LEVELUP]; }
     C2DA* GetHenchStatesTable();
     C2DA* GetScoreboardTable() { return m_l2DAs[TWODA_SCOREBOARD]; }
+    C2DA* GetAttackPatternsTable() { return m_l2DAs[TWODA_ATTACKPATTERNS]; }
 
     unsigned long m_nReserved0;             // +0, not named yet
     CExoArrayList<C2DA*> m_l2DAs;           // +4

@@ -38,7 +38,7 @@ public:
     int SetAvoidState(int nState, int bAvoid);
     BOOL GetIsMoving(int bIncludeRotate);
     void CleanMovementVariables();
-    int FindTargetOrientation(Vector vTarget, Vector vPosition, int bReserved);
+    int FindTargetOrientation(Vector vTarget, Vector vPosition, int bSideOnly);
     void MoveCloser(float fDistance);
     void MoveAway(float fDistance);
     void Rotate(float fDistance, int bLeft);
@@ -63,7 +63,9 @@ public:
     void SetDamageRanges();
     void FindAttackingMoves();
     void MoveToPosition(Vector vPosition, int nMove);
-    int DoEvasion(int nDirection);
+    void DoEvasion(int nDirection);
+    void DoMove();
+    void HandleReflexiveNonTargetCombat();
     void QueueEvasion(int nDirection);
     int WaitForScriptedMoveReorientation();
     void OpponentChanged();
@@ -79,7 +81,8 @@ public:
     CCreature* m_pTarget;                   // +12
     int m_bInitial;                         // +16
     float m_fTargetDistance;                // +20
-    unsigned char m_pReserved24[24];        // +24, not named yet
+    CExoArrayList<int> m_lReserved24;       // +24, not named yet
+    CExoArrayList<int> m_lReserved36;       // +36, not named yet
     float m_fSlamPower;                     // +48
     unsigned char m_pReserved52[20];        // +52, not named yet
     float m_afStateProbabilities[6];        // +72
@@ -87,7 +90,7 @@ public:
     int m_nReserved120;                     // +120, not named yet
     int m_nAggressiveness;                  // +124
     CCombatAIQueue* m_pCombatQueue;         // +128
-    unsigned char m_pReserved132[12];       // +132, not named yet
+    CExoArrayList<CExoString> m_lReserved132; // +132, not named yet
     int m_nDamageRangeLow;                  // +144
     int m_nDamageRangeHigh;                 // +148
     float m_fMinAttackRange;                // +152
@@ -98,9 +101,12 @@ public:
     Vector m_vMovePosition;                 // +180
     int m_nMoveState;                       // +192
     int m_nCombatAIState;                   // +196
-    unsigned char m_pReserved200[16];       // +200, not named yet
+    int m_nReserved200;                     // +200, not named yet
+    int m_nReserved204;                     // +204, not named yet
+    int m_nReserved208;                     // +208, not named yet
+    int m_nReserved212;                     // +212, not named yet
     int m_bScriptedMove;                    // +216
-    unsigned char m_pReserved220[4];        // +220, not named yet
+    int m_nReserved220;                     // +220, not named yet
     int m_bStatusChanged;                   // +224
     float m_fReactionDelay;                 // +228
     int m_bRotating;                        // +232
@@ -112,16 +118,18 @@ public:
     int m_nMoveTime;                        // +256
     int m_nReserved260;                     // +260, not named yet
     int m_nAttackPattern;                   // +264
-    unsigned char m_pReserved268[12];       // +268, not named yet
-    int m_nReserved280;                     // +280, not named yet
+    CExoArrayList<int> m_lAttackPattern;    // +268
+    int m_nAttackPatternIndex;              // +280
     int m_nReserved284;                     // +284, not named yet
     unsigned char m_pReserved288[8];        // +288, not named yet
     CStatusList m_cNeutralStatusList;       // +296
-    unsigned char m_pReserved308[20];       // +308, not named yet
+    int m_nReserved308;                     // +308, not named yet
+    CExoArrayList<int> m_lReserved312;      // +312, not named yet
+    int m_nReserved324;                     // +324, not named yet
     int m_bFastAttackDisabled;              // +328
     int m_bFastBlockDisabled;               // +332
     int m_nReserved336;                     // +336, not named yet
-    unsigned char m_pReserved340[4];        // +340, not named yet
+    int m_nReserved340;                     // +340, not named yet
     int m_bBoss;                            // +344, rank.2da columns from here
     int m_bFocusMode;                       // +348
     int m_nEvasion;                         // +352
