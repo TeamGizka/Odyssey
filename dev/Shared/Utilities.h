@@ -36,6 +36,7 @@ public:
     static ECLog* GetLog();
     static unsigned __int64 GetTimeStamp();
     static void BeginProfile(int nCategory);
+    static void EndProfile(int nCategory);
     static FileNameAliasing* GetFileNameAliasing();
     static ECRandInternal* GetRandom();
 

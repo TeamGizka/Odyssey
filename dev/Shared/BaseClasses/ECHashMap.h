@@ -104,6 +104,7 @@ public:
             a_Position.m_bValid = true;
         }
     }
+    void GetFirstPosition(Position& a_Position);
 
     void GetTailPosition(Position& a_Position)
     {
@@ -179,6 +180,20 @@ public:
     K m_DefaultKey;
     V m_DefaultValue;
 };
+
+template <class K, class V, class P>
+void ECHashMap<K, V, P>::GetFirstPosition(Position& a_Position)
+{
+    if (this->size() != 0)
+    {
+        a_Position.m_It = this->begin();
+        a_Position.m_bValid = true;
+    }
+    else
+    {
+        a_Position.m_bValid = false;
+    }
+}
 
 template <class K, class V, class P>
 typename ECHashMap<K, V, P>::Position ECHashMap<K, V, P>::Find(const K& a_Key)

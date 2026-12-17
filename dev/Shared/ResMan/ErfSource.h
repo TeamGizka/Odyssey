@@ -87,7 +87,7 @@ public:
     bool ReadIndex(unsigned int a_nResourceCount, ECBase::ECString* a_pNames);
     bool ReloadIndex();
 
-    static ResourceSource* __stdcall Create(const ECBase::ECString& a_sName, int a_nPriority, bool a_bOverride, int a_nParam1, int a_nParam2);
+    static ResourceSource* __stdcall Create(const ECBase::ECString& a_sName, int a_nPriority, bool a_bOverride, bool a_bParam1, bool a_bParam2);
 
     int                           m_nVersion;
     unsigned int                  m_nFlags;
@@ -98,6 +98,18 @@ public:
     ECFileAccess::FileAccess*     m_pFile;
     ECBase::ECDynArray<Resource>  m_aResources;
     bool                          m_bModified;
+
+protected:
+    ErfSource()
+        : ResourceSource(ECBase::ECString(L""), 0, false)
+        , m_nVersion(ERF_VERSION_V20)
+        , m_nFlags(0)
+        , m_nModuleId(0)
+        , m_pCipher(NULL)
+        , m_nKey(0)
+        , m_aResources(0)
+    {
+    }
 };
 
 }

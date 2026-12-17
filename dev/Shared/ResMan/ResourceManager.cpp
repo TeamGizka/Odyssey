@@ -37,12 +37,12 @@ bool ResourceManager::Unlock()
 }
 
 // PC 0x004C5400
-RIMLoadTask::RIMLoadTask(RIMSource* a_pSource, int a_nPriority, int a_nFlags)
+RIMLoadTask::RIMLoadTask(RIMSource* a_pSource, Multithreading::Task* a_pTask, ReadRequest* a_pRequest)
     : Task(TASK_TYPE_RIM_LOAD)
 {
     m_pSource = a_pSource;
-    m_nPriority = a_nPriority;
-    m_nFlags = a_nFlags;
+    m_pTask = a_pTask;
+    m_pTaskRequest = a_pRequest;
 }
 
 // PC 0x004C5430
@@ -179,14 +179,14 @@ void ResourceManager::ReloadRIMs()
 }
 
 // PC 0x004C5BA0
-ResourceSource* ResourceManager::CreateResourceSource(const ECString& a_sName, SourceType a_eType, int a_nPriority, int a_nParam1, int a_nParam2)
+ResourceSource* ResourceManager::CreateResourceSource(const ECString& a_sName, SourceType a_eType, int a_nPriority, bool a_bParam1, bool a_bParam2)
 {
     if (a_sName.length() != 0)
     {
         SourceCreator pCreator = m_SourceCreators[a_eType];
         if (pCreator != NULL)
         {
-            ResourceSource* pSource = pCreator(a_sName, a_nPriority, false, a_nParam1, a_nParam2);
+            ResourceSource* pSource = pCreator(a_sName, a_nPriority, false, a_bParam1, a_bParam2);
             if (pSource != NULL)
             {
                 if (pSource->m_bInitialized)
@@ -641,7 +641,7 @@ void ResourceManager::AddSourceToBuckets(ResourceSource* a_pSource)
 }
 
 // PC 0x004C7EA0
-bool ResourceManager::AddResourceSource(const ECString& a_sName, SourceType a_eType, int a_nPriority, bool a_bOverride, ResourceSource** a_ppSource, int a_nParam1, int a_nParam2)
+bool ResourceManager::AddResourceSource(const ECString& a_sName, SourceType a_eType, int a_nPriority, bool a_bOverride, ResourceSource** a_ppSource, bool a_bParam1, bool a_bParam2)
 {
     if (a_sName.length() == 0)
     {
@@ -678,7 +678,7 @@ bool ResourceManager::AddResourceSource(const ECString& a_sName, SourceType a_eT
         }
         if (bCreate == true)
         {
-            pNewSource = pCreator(a_sName, a_nPriority, a_bOverride, a_nParam1, a_nParam2);
+            pNewSource = pCreator(a_sName, a_nPriority, a_bOverride, a_bParam1, a_bParam2);
         }
     }
     if (pNewSource == NULL)
@@ -759,7 +759,7 @@ bool ResourceManager::RemoveResourceSource(const ECString& a_sName)
 }
 
 // PC 0x004C8190
-bool ResourceManager::CompleteRIMLoad(RIMSource* a_pSource, int a_nPriority, int a_nFlags)
+bool ResourceManager::CompleteRIMLoad(RIMSource* a_pSource, Multithreading::Task* a_pTask, ReadRequest* a_pRequest)
 {
     bool bLoaded = false;
     if (a_pSource->Lock(false))
@@ -770,8 +770,8 @@ bool ResourceManager::CompleteRIMLoad(RIMSource* a_pSource, int a_nPriority, int
         }
         if (a_pSource->GetResourceCount() > 0)
         {
-            a_pSource->SetLoading(true);
-            if (a_pSource->ReadTableOfContents(false, a_nPriority, a_nFlags))
+            a_pSource->SetRIMStatus(RIM_STATUS_LOADING);
+            if (a_pSource->ReadTableOfContents(false, a_pTask, a_pRequest))
             {
                 a_pSource->FinishLoad();
                 bLoaded = true;
@@ -781,7 +781,7 @@ bool ResourceManager::CompleteRIMLoad(RIMSource* a_pSource, int a_nPriority, int
         if (bLoaded)
         {
             ResourceSource* pSource = a_pSource;
-            AddResourceSource(a_pSource->m_sName, (SourceType)a_pSource->GetSourceType(), a_pSource->ResourceSource::m_nPriority, false, &pSource, 0, 0);
+            AddResourceSource(a_pSource->m_sName, (SourceType)a_pSource->GetSourceType(), a_pSource->ResourceSource::m_nPriority, false, &pSource, false, false);
             ECString sName;
             a_pSource->GetRIMName().LowerCase(sName);
             m_RIMCriticalSection.Lock(INFINITE);
@@ -833,13 +833,13 @@ bool ResourceManager::UnloadRIM(const ECString& a_sName)
 int RIMLoadTask::Execute(float a_fTimeSlice)
 {
     ResourceManager* pManager = ResourceManager::GetInstance();
-    pManager->CompleteRIMLoad(m_pSource, m_nPriority, m_nFlags);
+    pManager->CompleteRIMLoad(m_pSource, m_pTask, m_pTaskRequest);
     delete this;
     return TASK_RESULT_COMPLETE;
 }
 
 // PC 0x004C8550
-bool ResourceManager::LoadRIM(const ECString& a_sName, bool a_bAsync, int a_nPriority, int a_nFlags, int a_nSourcePriority, RIMLoadCallback a_pfnCallback, void* a_pCallbackData)
+bool ResourceManager::LoadRIM(const ECString& a_sName, bool a_bAsync, Multithreading::Task* a_pTask, ReadRequest* a_pRequest, int a_nSourcePriority, unsigned int a_nMemoryPool, unsigned int a_nGPUMemoryPool)
 {
     ECString sName;
     a_sName.LowerCase(sName);
@@ -869,7 +869,7 @@ bool ResourceManager::LoadRIM(const ECString& a_sName, bool a_bAsync, int a_nPri
             ResourceSource* pSource = NULL;
             if (eStatus == RIM_STATUS_UNLOADED)
             {
-                pSource = CreateResourceSource(sPath, SOURCE_TYPE_RIM, nPriority, 0, 0);
+                pSource = CreateResourceSource(sPath, SOURCE_TYPE_RIM, nPriority, false, false);
             }
             else
             {
@@ -893,11 +893,11 @@ bool ResourceManager::LoadRIM(const ECString& a_sName, bool a_bAsync, int a_nPri
                 return false;
             }
             RIMSource* pRIMSource = (RIMSource*)pSource;
-            pRIMSource->m_pfnLoadCallback = a_pfnCallback;
-            pRIMSource->m_pLoadCallbackData = a_pCallbackData;
+            pRIMSource->m_nMemoryPool = a_nMemoryPool;
+            pRIMSource->m_nGPUMemoryPool = a_nGPUMemoryPool;
             if (a_bAsync && s_nMainThreadId != 0xFFFFFFFF && GetCurrentThreadId() != s_nMainThreadId)
             {
-                RIMLoadTask* pTask = new RIMLoadTask(pRIMSource, a_nPriority, a_nFlags);
+                RIMLoadTask* pTask = new RIMLoadTask(pRIMSource, a_pTask, a_pRequest);
                 if (pTask != NULL)
                 {
                     SetRIMStatus(a_sName, RIM_STATUS_LOADING);
@@ -905,7 +905,7 @@ bool ResourceManager::LoadRIM(const ECString& a_sName, bool a_bAsync, int a_nPri
                     return true;
                 }
             }
-            bool bLoaded = CompleteRIMLoad(pRIMSource, a_nPriority, a_nFlags);
+            bool bLoaded = CompleteRIMLoad(pRIMSource, a_pTask, a_pRequest);
             if (bLoaded && !a_bAsync)
             {
                 while (GetRIMStatus(a_sName) == RIM_STATUS_LOADING)
@@ -931,7 +931,7 @@ bool ResourceManager::LoadRIM(const ECString& a_sName, bool a_bAsync, int a_nPri
         RIMSource::GetGPURIMName(sGPUName);
         if (sGPUName.length() != 0)
         {
-            return LoadRIM(sGPUName, a_bAsync, a_nPriority, a_nFlags, a_nSourcePriority, a_pfnCallback, a_pCallbackData);
+            return LoadRIM(sGPUName, a_bAsync, a_pTask, a_pRequest, a_nSourcePriority, a_nMemoryPool, a_nGPUMemoryPool);
         }
     }
     return false;

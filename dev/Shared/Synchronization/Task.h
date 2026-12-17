@@ -34,6 +34,15 @@ public:
     virtual void OnComplete(void* a_pThread);
     virtual bool IsReady();
 
+    int GetPriority()
+    {
+        return m_nPriority;
+    }
+    void SetPriority(int a_nPriority)
+    {
+        m_nPriority = a_nPriority;
+    }
+
     enum
     {
         DEFAULT_PRIORITY = 100
@@ -42,7 +51,7 @@ public:
     int          m_nPriority;
     ECResMan::ReadRequest* m_pRequest;
     int          m_nType;
-    unsigned int m_nOwnerThread;
+    unsigned int m_nMemoryPool;
     unsigned int m_nAffinity;
 };
 

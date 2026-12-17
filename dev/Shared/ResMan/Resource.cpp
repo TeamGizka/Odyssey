@@ -340,3 +340,17 @@ void Resource::SetExternalData(void* a_pData, unsigned int a_nSize)
     Decode();
     m_pReadRequest = NULL;
 }
+
+// PC 0x004BF060
+void* Resource::GetData()
+{
+    if (GetStatus() == RESOURCE_STATUS_LOADED)
+    {
+        Decode();
+        if (GetStatus() == RESOURCE_STATUS_LOADED)
+        {
+            return m_pData;
+        }
+    }
+    return NULL;
+}

@@ -19,7 +19,7 @@ namespace ECResMan
 class ResourceSource;
 class RIMSource;
 
-typedef ResourceSource* (__stdcall *SourceCreator)(const ECBase::ECString& a_sName, int a_nPriority, bool a_bOverride, int a_nParam1, int a_nParam2);
+typedef ResourceSource* (__stdcall *SourceCreator)(const ECBase::ECString& a_sName, int a_nPriority, bool a_bOverride, bool a_bParam1, bool a_bParam2);
 typedef void (__stdcall *SourceListener)(int a_nEvent, ResourceSource* a_pSource);
 
 enum
@@ -31,13 +31,13 @@ enum
 class RIMLoadTask : public Multithreading::Task
 {
 public:
-    RIMLoadTask(RIMSource* a_pSource, int a_nPriority, int a_nFlags);
+    RIMLoadTask(RIMSource* a_pSource, Multithreading::Task* a_pTask, ReadRequest* a_pRequest);
 
     virtual int Execute(float a_fTimeSlice);
 
-    RIMSource* m_pSource;
-    int        m_nPriority;
-    int        m_nFlags;
+    RIMSource*            m_pSource;
+    Multithreading::Task* m_pTask;
+    ReadRequest*          m_pTaskRequest;
 };
 
 class DeleteSourceTask : public Multithreading::Task
@@ -64,7 +64,8 @@ public:
     {
         RIM_STATUS_UNLOADED = 0,
         RIM_STATUS_LOADING = 1,
-        RIM_STATUS_LOADED = 2
+        RIM_STATUS_LOADED = 2,
+        RIM_STATUS_REMOVED = 3
     };
 
     struct RIMEntry
@@ -110,7 +111,7 @@ public:
     void NotifyListeners(int a_nEvent, ECResMan::ResourceSource* a_pSource);
     bool GetFullPath(ECBase::ECString& a_sName);
     void ReloadRIMs();
-    ECResMan::ResourceSource* CreateResourceSource(const ECBase::ECString& a_sName, ECResMan::SourceType a_eType, int a_nPriority, int a_nParam1, int a_nParam2);
+    ECResMan::ResourceSource* CreateResourceSource(const ECBase::ECString& a_sName, ECResMan::SourceType a_eType, int a_nPriority, bool a_bParam1, bool a_bParam2);
     Resource* GetResource(const ECBase::ECString& a_sName, int a_nPriority, int a_nFlags, bool a_bBlocking);
     bool ResourceExists(const ECBase::ECString& a_sName);
     int GetRIMStatus(const ECBase::ECString& a_sName);
@@ -125,11 +126,11 @@ public:
     bool RemoveResourceSource(ECResMan::ResourceSource* a_pSource);
     bool RegisterRIM(ECResMan::ResourceSource* a_pOwner, const ECBase::ECString& a_sName, int a_nPriority, int a_nUserData);
     void AddSourceToBuckets(ECResMan::ResourceSource* a_pSource);
-    bool AddResourceSource(const ECBase::ECString& a_sName, ECResMan::SourceType a_eType, int a_nPriority, bool a_bOverride, ECResMan::ResourceSource** a_ppSource, int a_nParam1, int a_nParam2);
+    bool AddResourceSource(const ECBase::ECString& a_sName, ECResMan::SourceType a_eType, int a_nPriority, bool a_bOverride, ECResMan::ResourceSource** a_ppSource, bool a_bParam1, bool a_bParam2);
     bool RemoveResourceSource(const ECBase::ECString& a_sName);
-    bool CompleteRIMLoad(ECResMan::RIMSource* a_pSource, int a_nPriority, int a_nFlags);
+    bool CompleteRIMLoad(ECResMan::RIMSource* a_pSource, Multithreading::Task* a_pTask, ECResMan::ReadRequest* a_pRequest);
     bool UnloadRIM(const ECBase::ECString& a_sName);
-    bool LoadRIM(const ECBase::ECString& a_sName, bool a_bAsync, int a_nPriority, int a_nFlags, int a_nSourcePriority, ECResMan::RIMLoadCallback a_pfnCallback, void* a_pCallbackData);
+    bool LoadRIM(const ECBase::ECString& a_sName, bool a_bAsync, Multithreading::Task* a_pTask, ECResMan::ReadRequest* a_pRequest, int a_nSourcePriority, unsigned int a_nMemoryPool, unsigned int a_nGPUMemoryPool);
 
     static unsigned long s_nMainThreadId;
 

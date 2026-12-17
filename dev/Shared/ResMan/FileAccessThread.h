@@ -11,6 +11,8 @@ class FileAccess;
 namespace ECResMan
 {
 
+bool DecompressBuffer(const void* a_pSource, unsigned int a_nSourceSize, void* a_pDestination, unsigned int* a_pnDestinationSize);
+
 class ReadRequestTask : public Multithreading::Task
 {
 public:

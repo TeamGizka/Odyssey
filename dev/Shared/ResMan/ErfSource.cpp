@@ -513,9 +513,9 @@ ErfSource::ErfSource(const ECString& a_sName, int a_nPriority, bool a_bOverride)
 }
 
 // PC 0x004D1B00
-ResourceSource* __stdcall ErfSource::Create(const ECString& a_sName, int a_nPriority, bool a_bOverride, int a_nParam1, int a_nParam2)
+ResourceSource* __stdcall ErfSource::Create(const ECString& a_sName, int a_nPriority, bool a_bOverride, bool a_bParam1, bool a_bParam2)
 {
-    return new ErfSource(a_sName, a_nPriority, a_bOverride);
+    return new ErfSource(a_sName, a_nPriority, a_bParam2);
 }
 
 }

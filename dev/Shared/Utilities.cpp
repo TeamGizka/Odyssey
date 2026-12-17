@@ -198,3 +198,7 @@ FileNameAliasing* Utilities::GetFileNameAliasingInternal()
 void Utilities::BeginProfile(int nCategory)
 {
 }
+
+void Utilities::EndProfile(int nCategory)
+{
+}
