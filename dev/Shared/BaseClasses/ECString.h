@@ -32,6 +32,10 @@ public:
     ECString& operator=(float a_fValue);
 
     bool operator==(const ECString& a_sString) const;
+    bool operator<(const ECString& a_sString) const
+    {
+        return compare(a_sString) < 0;
+    }
     bool operator==(const wchar_t* a_szString) const;
     bool operator!=(const ECString& a_sString) const;
     bool operator!=(const wchar_t* a_szString) const;

@@ -39,6 +39,21 @@ public:
     }
 };
 
+template <>
+class ECHashParams<const ECString*> : public stdext::hash_compare<const ECString*>
+{
+public:
+    size_t operator()(const ECString* const& a_pKey) const
+    {
+        return ComputeCRC32(a_pKey->c_str(), a_pKey->length());
+    }
+
+    bool operator()(const ECString* const& a_pKey1, const ECString* const& a_pKey2) const
+    {
+        return a_pKey1->compare(*a_pKey2) < 0;
+    }
+};
+
 template <class K, class V, class P = ECHashParams<K> >
 class ECHashMap : public stdext::hash_map<K, V, P>
 {
@@ -51,6 +66,13 @@ public:
         Position()
             : m_bValid(false)
         {
+        }
+
+        Position& operator=(const Position& a_Position)
+        {
+            m_It = a_Position.m_It;
+            m_bValid = a_Position.m_bValid;
+            return *this;
         }
 
         typename BaseMap::iterator m_It;
@@ -72,6 +94,52 @@ public:
     {
         BaseMap::operator=(a_Other);
         return *this;
+    }
+
+    void GetHeadPosition(Position& a_Position)
+    {
+        if (!this->empty())
+        {
+            a_Position.m_It = this->begin();
+            a_Position.m_bValid = true;
+        }
+    }
+
+    void GetTailPosition(Position& a_Position)
+    {
+        if (!this->empty())
+        {
+            a_Position.m_It = this->end();
+            a_Position.m_bValid = true;
+        }
+        GetPrev(a_Position);
+    }
+
+    void GetNext(Position& a_Position)
+    {
+        if (a_Position.m_bValid)
+        {
+            ++a_Position.m_It;
+            if (a_Position.m_It == this->end())
+            {
+                a_Position.m_bValid = false;
+            }
+        }
+    }
+
+    void GetPrev(Position& a_Position)
+    {
+        if (a_Position.m_bValid)
+        {
+            if (a_Position.m_It == this->begin())
+            {
+                a_Position.m_bValid = false;
+            }
+            else
+            {
+                --a_Position.m_It;
+            }
+        }
     }
 
     Position Find(const K& a_Key);

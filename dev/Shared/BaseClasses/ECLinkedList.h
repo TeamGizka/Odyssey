@@ -2,6 +2,7 @@
 #define ECLINKEDLIST_H
 
 #include <list>
+#include <algorithm>
 
 namespace ECBase
 {
@@ -71,6 +72,8 @@ public:
     Position InsertBefore(const T& a_Element, const Position& a_Position);
     void Remove(const T& a_Element);
     Position RemoveAt(Position& a_Position);
+    bool Contains(const T& a_Element);
+    void Append(ECLinkedList<T>& a_List);
 
     std::list<T> m_List;
     T            m_Invalid;
@@ -180,6 +183,22 @@ typename ECLinkedList<T>::Position ECLinkedList<T>::RemoveAt(Position& a_Positio
         }
     }
     return position;
+}
+
+template <class T>
+bool ECLinkedList<T>::Contains(const T& a_Element)
+{
+    if (m_List.size() == 0)
+    {
+        return false;
+    }
+    return std::find(m_List.begin(), m_List.end(), a_Element) != m_List.end();
+}
+
+template <class T>
+void ECLinkedList<T>::Append(ECLinkedList<T>& a_List)
+{
+    m_List.splice(m_List.end(), a_List.m_List);
 }
 
 template <class T>

@@ -20,6 +20,7 @@ public:
 
     bool Lock(DWORD a_nTimeout);
     bool Unlock();
+    void SetProfileCategory(int a_nProfileCategory);
 
 private:
     CRITICAL_SECTION m_CriticalSection;

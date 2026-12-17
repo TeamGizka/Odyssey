@@ -7,6 +7,10 @@
 #include "../BaseClasses/ECHashMap.h"
 #include "../Synchronization/CriticalSection.h"
 
+#ifdef FindResource
+#undef FindResource
+#endif
+
 class Resource;
 
 namespace ECResMan
@@ -23,6 +27,8 @@ enum SourceType
 class ResourceSource
 {
 public:
+    typedef ECBase::ECHashMap<const ECBase::ECString*, Resource*> ResourceMap;
+
     ResourceSource(const ECBase::ECString& a_sName, int a_nPriority, bool a_bOverride);
     virtual ~ResourceSource();
 
@@ -30,22 +36,23 @@ public:
     virtual Resource* FindResource(const ECBase::ECString& a_sName);
     virtual bool Update(bool a_bForce, bool a_bFull) = 0;
     virtual bool LoadResource(Resource* a_pResource, int a_nPriority) = 0;
-    virtual bool EnumerateResources(ECBase::ECLinkedList<ECBase::ECString>* a_pList, const ECBase::ECString& a_sType, int a_nFlags, bool a_bSingleSource);
+    virtual bool EnumerateResources(ECBase::ECLinkedList<ECBase::ECString>* a_pList, const ECBase::ECString& a_sType, unsigned char a_nFlags, bool a_bSingleSource);
     virtual bool CanReadResource(Resource* a_pResource, int a_nPriority);
     virtual void Unload();
     virtual int GetSourceType() = 0;
 
+    bool SetResourceData(Resource* a_pResource, unsigned int a_nSize, unsigned int a_nStoredSize, void* a_pData);
     bool Lock(bool a_bTry);
     bool Unlock();
     void AddReference();
     void RemoveReference();
     int GetReferenceCount();
-    bool operator<(const ResourceSource& a_Source) const;
+    BOOL operator<(const ResourceSource& a_Source) const;
 
     ECBase::ECString                                  m_sName;
-    ECBase::ECHashMap<unsigned int, Resource*>        m_Resources;
+    ResourceMap                                       m_Resources;
     ECBase::ECDynArray<ECBase::ECString>              m_aResourceTypes;
-    int                                               m_nPriority;
+    unsigned int                                      m_nPriority;
     int                                               m_nReferences;
     bool                                              m_bRemoved;
     bool                                              m_bInitialized;

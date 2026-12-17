@@ -25,6 +25,7 @@ public:
     int GetStatus();
     void* GetData();
     void Load(int a_nPriority, int a_nFlags, bool a_bBlocking);
+    bool SetData(unsigned int a_nSize, unsigned int a_nStoredSize, void* a_pData);
 
     ECBase::ECString          m_sName;
     ECResMan::ResourceSource* m_pSource;
@@ -34,7 +35,11 @@ public:
     unsigned int              m_nStoredSize;
     unsigned int              m_nSize;
     int                       m_eStatus;
-    short                     m_nReferences;
+    unsigned short            m_nReferences;
+    bool                      m_bUnavailable;
+    bool                      m_bDataValid;
+    bool                      m_bLocked;
+    bool                      m_bReadFailed;
 };
 
 #endif // RESOURCE_H
