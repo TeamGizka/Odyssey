@@ -24,6 +24,8 @@ public:
     ECString(const char* a_szString, unsigned int a_nLength);
     ~ECString();
 
+    static const ECString s_sEmptyString;
+
     ECString& operator=(const ECString& a_sString);
     ECString& operator=(const wchar_t* a_szString);
     ECString& operator=(int a_nValue);

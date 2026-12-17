@@ -15,6 +15,8 @@ namespace ECBase
 
 static wchar_t s_szEmptyString[1];
 
+const ECString ECString::s_sEmptyString;
+
 // PC 0x004C0350
 bool CompareCharactersNoCase(const wchar_t* a_szFirst, const wchar_t* a_szSecond, unsigned int a_nCount)
 {
