@@ -1,6 +1,21 @@
 #ifndef _COBJECTID_H_
 #define _COBJECTID_H_
 
+// The object types of an object id (nwscript OBJECT_TYPE_*)
+#define OBJECT_TYPE_INVALID             0
+#define OBJECT_TYPE_CONTAINER           1
+#define OBJECT_TYPE_CREATURE            2
+#define OBJECT_TYPE_DOOR                3
+#define OBJECT_TYPE_TRIGGER             4
+#define OBJECT_TYPE_PLAYERCREATURE      5
+#define OBJECT_TYPE_AREA                7
+#define OBJECT_TYPE_PROJECTILE          8
+#define OBJECT_TYPE_PLACEABLE           9
+#define OBJECT_TYPE_AREAOFEFFECT        10
+#define OBJECT_TYPE_WAYPOINT            11
+#define OBJECT_TYPE_SOUND               12
+#define OBJECT_TYPE_CROWD               13
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CObjectId
 //

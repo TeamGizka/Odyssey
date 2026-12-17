@@ -73,6 +73,7 @@ public:
     unsigned short GetType() const { return m_nType; }
     unsigned short GetDurationType() const { return m_nSubType & DURATION_MASK; }
     unsigned short GetSubType() const { return m_nSubType & SUBTYPE_MASK; }
+    void SetDurationType(unsigned short nDurationType) { m_nSubType = nDurationType | (m_nSubType & ~DURATION_MASK); }
     float GetDuration() const { return m_fDuration; }
     const CObjectId& GetCreator() const { return m_oidCreator; }
 

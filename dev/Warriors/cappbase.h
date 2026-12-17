@@ -9,6 +9,8 @@ class CCombatCollisionManager;
 class CGameOptions;
 class CManagerWarriors;
 class CWorldTimer;
+class CVirtualMachine;
+class CVirtualMachineCommands;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CAppBase
@@ -20,8 +22,12 @@ class CAppBase
 {
 public:
     void UpdateGlobalSaturationSetting();
+    CVirtualMachine* GetVirtualMachine() { return m_pVirtualMachine; }
+    CCampaign* GetCampaign() { return m_pCampaign; }
 
-    unsigned char m_pReserved0[160];        // +0, not named yet
+    unsigned char m_pReserved0[152];        // +0, not named yet
+    CVirtualMachineCommands* m_pVirtualMachineCommands; // +152
+    CVirtualMachine* m_pVirtualMachine;     // +156
     CCampaign* m_pCampaign;                 // +160
     unsigned char m_pReserved164[4];        // +164, not named yet
     CAIMaster* m_pAIMaster;                 // +168

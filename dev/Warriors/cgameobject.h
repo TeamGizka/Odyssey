@@ -227,14 +227,14 @@ public:
     const Vector& GetPosition() { EXOASSERTMSG(GetCGameObject_Positional(), "CGameObject::GetPosition() Object does not have positional data"); return GetCGameObject_Positional()->m_vPosition; }
     void SetPosition(const Vector& vPosition) { GetCGameObject_Positional()->SetPosition(vPosition); }
     const Vector& GetOrientation() { EXOASSERTMSG(GetCGameObject_Positional(), "CGameObject::GetPosition() Object does not have positional data"); return GetCGameObject_Positional()->m_vOrientation; }
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
+    BOOL GetAIActive() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_bAIActive; } return FALSE; }
+    void AddAction(unsigned long nActionType, unsigned short nGroupId, unsigned long nParamType1 = 0, void* pParameter1 = NULL, unsigned long nParamType2 = 0, void* pParameter2 = NULL, unsigned long nParamType3 = 0, void* pParameter3 = NULL, unsigned long nParamType4 = 0, void* pParameter4 = NULL, unsigned long nParamType5 = 0, void* pParameter5 = NULL, unsigned long nParamType6 = 0, void* pParameter6 = NULL, unsigned long nParamType7 = 0, void* pParameter7 = NULL, unsigned long nParamType8 = 0, void* pParameter8 = NULL, unsigned long nParamType9 = 0, void* pParameter9 = NULL, unsigned long nParamType10 = 0, void* pParameter10 = NULL, unsigned long nParamType11 = 0, void* pParameter11 = NULL, unsigned long nParamType12 = 0, void* pParameter12 = NULL) { if (GetCGameObject_AI()) { GetCGameObject_AI()->AddAction(nActionType, nGroupId, nParamType1, pParameter1, nParamType2, pParameter2, nParamType3, pParameter3, nParamType4, pParameter4, nParamType5, pParameter5, nParamType6, pParameter6, nParamType7, pParameter7, nParamType8, pParameter8, nParamType9, pParameter9, nParamType10, pParameter10, nParamType11, pParameter11, nParamType12, pParameter12); } }
+    void AddActionToFront(unsigned long nActionType, unsigned short nGroupId, unsigned long nParamType1 = 0, void* pParameter1 = NULL, unsigned long nParamType2 = 0, void* pParameter2 = NULL, unsigned long nParamType3 = 0, void* pParameter3 = NULL, unsigned long nParamType4 = 0, void* pParameter4 = NULL, unsigned long nParamType5 = 0, void* pParameter5 = NULL, unsigned long nParamType6 = 0, void* pParameter6 = NULL, unsigned long nParamType7 = 0, void* pParameter7 = NULL, unsigned long nParamType8 = 0, void* pParameter8 = NULL, unsigned long nParamType9 = 0, void* pParameter9 = NULL, unsigned long nParamType10 = 0, void* pParameter10 = NULL, unsigned long nParamType11 = 0, void* pParameter11 = NULL, unsigned long nParamType12 = 0, void* pParameter12 = NULL) { if (GetCGameObject_AI()) { GetCGameObject_AI()->AddActionToFront(nActionType, nGroupId, nParamType1, pParameter1, nParamType2, pParameter2, nParamType3, pParameter3, nParamType4, pParameter4, nParamType5, pParameter5, nParamType6, pParameter6, nParamType7, pParameter7, nParamType8, pParameter8, nParamType9, pParameter9, nParamType10, pParameter10, nParamType11, pParameter11, nParamType12, pParameter12); } }
+    unsigned long GetConversationOwner() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_oidConversationOwner.m_nId; } return CObjectId::INVALID_ID; }
+    void SetConversationResumeCount(int nResumeCountRequired) { if (GetCGameObject_AI()) { GetCGameObject_AI()->m_bInConversation = nResumeCountRequired > 0 ? nResumeCountRequired : 0; } }
+    int GetAILevel() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_nAILevel; } return -1; }
+    void Effects_SetUpdatingEffects(int bUpdatingEffects) { if (GetCGameObject_Effects()) { GetCGameObject_Effects()->m_bUpdatingEffects = bUpdatingEffects; } }
+    BOOL Effects_ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bDelayed) { if (GetCGameObject_Effects()) { return GetCGameObject_Effects()->ApplyEffect(pEffect, bLoadingGame, bDelayed); } return FALSE; }
     //
     //
     //

@@ -68,6 +68,8 @@ public:
     void UnacquireSoundSet(CSoundSet** ppSoundSet);
     void ActivateSlowMode(float fPitch, int bFade, int bImmediate);
     void DeactivateSlowMode(int bFade, int bImmediate);
+    void Pause(int bAll);
+    void Resume();
 
     unsigned char m_pReserved0[1128];       // +0, not named yet
     CSoundLimiter m_cSoundLimiter;          // +1128

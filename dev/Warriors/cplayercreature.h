@@ -231,7 +231,8 @@ public:
     CObjectId m_oidPassiveSelection;    // +2048
     unsigned char m_pReserved2052[12]; // +2052, not named yet
     CStyleMapping m_cStyleMapping;      // +2064
-    unsigned char m_pReserved2108[268]; // +2108, not named yet
+    int m_nCombatStylePoints;           // +2108
+    unsigned char m_pReserved2112[264]; // +2112, not named yet
     int m_nHealthBase;                  // +2376
     int m_nChiBase;                     // +2380
     int m_nDrunkBase;                   // +2384

@@ -3,6 +3,9 @@
 
 #include "exobase.h"
 
+class CResGFF;
+class CResStruct;
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CScriptEvent
 //
@@ -20,7 +23,11 @@ public:
     CScriptEvent();
     ~CScriptEvent();
 
+    BOOL operator==(const CScriptEvent& cEvent) const;
     void SetInteger(int nIndex, int nValue);
+    void CopyScriptEvent(CScriptEvent* pEvent);
+    BOOL SaveEvent(CResGFF* pRes, CResStruct* pStruct);
+    BOOL LoadEvent(CResGFF* pRes, CResStruct* pStruct);
 
     unsigned short m_nType;                 // +0
     unsigned char m_pReserved2[50];         // +2, not named yet

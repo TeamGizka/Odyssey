@@ -5,6 +5,7 @@
 #include "cobjectstorage.h"
 
 class CPlayerCreature;
+class CArea;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CCampaign
@@ -16,6 +17,7 @@ class CCampaign : public CObjectStorage
 {
 public:
     CPlayerCreature* GetPlayerCreature();
+    CArea* GetActiveArea();
 
     unsigned char m_pReserved268[148];      // +268, not named yet
     int m_nReserved416;                     // +416, not named yet

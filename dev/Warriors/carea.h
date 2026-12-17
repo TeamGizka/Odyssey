@@ -1,0 +1,21 @@
+#ifndef _CAREA_H_
+#define _CAREA_H_
+
+#include "cgameobject.h"
+
+///////////////////////////////////////////////////////////////////////////////
+//  CArea
+//
+//  An area of the campaign (600 bytes): the declaration the script commands
+//  need.  The second base class (IRoomSettingsReader at +80) is not declared
+//  yet.
+///////////////////////////////////////////////////////////////////////////////
+
+class CArea : public CGameObject
+{
+public:
+    int GetAllInRange(const Vector& vPosition, unsigned long nObjectType, float fRange, CObjectId** ppList, int bSelectable);
+    Vector ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, float fPersonalSpace, unsigned long oidMover);
+};
+
+#endif

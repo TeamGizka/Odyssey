@@ -22,8 +22,43 @@ class CResStruct;
 #define ACTION_PARAMETER_TYPE_SCRIPT    5
 
 // The action ids (nwscript ACTION_*)
+#define ACTION_JUMPTOPOINT              1
+#define ACTION_PLAYERCOMBAT             2
+#define ACTION_CHECKMOVEAWAYFROMOBJECT  3
+#define ACTION_ZZFREEID1                4
 #define ACTION_MOVETOPOINT              5
 #define ACTION_PLAYANIMATION            6
+#define ACTION_ZZFREEID2                7
+#define ACTION_CHECKMOVETOOBJECTRADIUS  8
+#define ACTION_SETFACING                9
+#define ACTION_OPENDOOR                 10
+#define ACTION_CLOSEDOOR                11
+#define ACTION_PLAYSOUND                12
+#define ACTION_STARTCONVERSATION        13
+#define ACTION_WAIT                     14
+#define ACTION_PAUSECONVERSATION        15
+#define ACTION_RESUMECONVERSATION       16
+#define ACTION_SPEAKSTRREF              17
+#define ACTION_GIVEITEM                 18
+#define ACTION_TAKEITEM                 19
+#define ACTION_DOCOMMAND                20
+#define ACTION_OPENLOCK                 21
+#define ACTION_LOCK                     22
+#define ACTION_INTERACTOBJECT           23
+#define ACTION_CHECKMOVEAWAYFROMLOCATION 24
+#define ACTION_RANDOMWALK               25
+#define ACTION_JUMPTOOBJECT             26
+#define ACTION_CHANGEFACINGPOINT        27
+#define ACTION_DRIVE                    28
+#define ACTION_CASTSPELL                29
+#define ACTION_FOLLOWCREATURE           30
+#define ACTION_CHECKFOLLOWCREATURE      31
+#define ACTION_PUSHBACKTOPOINT          32
+#define ACTION_INVALID                  65535
+
+// A new action group, and the group of the action added last
+#define ACTION_GROUP_NEW                0xFFFF
+#define ACTION_GROUP_LAST               0xFFFE
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CAIActionNode
@@ -67,24 +102,24 @@ public:
 
     void AddAction(
         unsigned long nActionType, unsigned short nGroupId,
-        unsigned long nParamType1, void* pParameter1, unsigned long nParamType2,
-        void* pParameter2, unsigned long nParamType3, void* pParameter3,
-        unsigned long nParamType4, void* pParameter4, unsigned long nParamType5,
-        void* pParameter5, unsigned long nParamType6, void* pParameter6,
-        unsigned long nParamType7, void* pParameter7, unsigned long nParamType8,
-        void* pParameter8, unsigned long nParamType9, void* pParameter9,
-        unsigned long nParamType10, void* pParameter10, unsigned long nParamType11,
-        void* pParameter11, unsigned long nParamType12, void* pParameter12);
+        unsigned long nParamType1 = 0, void* pParameter1 = NULL, unsigned long nParamType2 = 0,
+        void* pParameter2 = NULL, unsigned long nParamType3 = 0, void* pParameter3 = NULL,
+        unsigned long nParamType4 = 0, void* pParameter4 = NULL, unsigned long nParamType5 = 0,
+        void* pParameter5 = NULL, unsigned long nParamType6 = 0, void* pParameter6 = NULL,
+        unsigned long nParamType7 = 0, void* pParameter7 = NULL, unsigned long nParamType8 = 0,
+        void* pParameter8 = NULL, unsigned long nParamType9 = 0, void* pParameter9 = NULL,
+        unsigned long nParamType10 = 0, void* pParameter10 = NULL, unsigned long nParamType11 = 0,
+        void* pParameter11 = NULL, unsigned long nParamType12 = 0, void* pParameter12 = NULL);
     void AddActionToFront(
         unsigned long nActionType, unsigned short nGroupId,
-        unsigned long nParamType1, void* pParameter1, unsigned long nParamType2,
-        void* pParameter2, unsigned long nParamType3, void* pParameter3,
-        unsigned long nParamType4, void* pParameter4, unsigned long nParamType5,
-        void* pParameter5, unsigned long nParamType6, void* pParameter6,
-        unsigned long nParamType7, void* pParameter7, unsigned long nParamType8,
-        void* pParameter8, unsigned long nParamType9, void* pParameter9,
-        unsigned long nParamType10, void* pParameter10, unsigned long nParamType11,
-        void* pParameter11, unsigned long nParamType12, void* pParameter12);
+        unsigned long nParamType1 = 0, void* pParameter1 = NULL, unsigned long nParamType2 = 0,
+        void* pParameter2 = NULL, unsigned long nParamType3 = 0, void* pParameter3 = NULL,
+        unsigned long nParamType4 = 0, void* pParameter4 = NULL, unsigned long nParamType5 = 0,
+        void* pParameter5 = NULL, unsigned long nParamType6 = 0, void* pParameter6 = NULL,
+        unsigned long nParamType7 = 0, void* pParameter7 = NULL, unsigned long nParamType8 = 0,
+        void* pParameter8 = NULL, unsigned long nParamType9 = 0, void* pParameter9 = NULL,
+        unsigned long nParamType10 = 0, void* pParameter10 = NULL, unsigned long nParamType11 = 0,
+        void* pParameter11 = NULL, unsigned long nParamType12 = 0, void* pParameter12 = NULL);
     static void AddActionNodeParameter(CAIActionNode* pNode, unsigned long nParameter, unsigned long nParamType, void* pParameter);
     unsigned short GetNewGroupID();
     int GetCurrentActionId();
