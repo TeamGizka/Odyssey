@@ -1,0 +1,27 @@
+#ifndef OBSERVER_H
+#define OBSERVER_H
+
+#include "../BaseClasses/ECDynArray.h"
+
+namespace Messages
+{
+
+class Message;
+class IObservable;
+
+class Observer
+{
+public:
+    virtual void Notify(Message* a_pMessage) = 0;
+    virtual void OnStopObserving(IObservable* a_pObservable);
+    virtual ~Observer();
+
+    void StopObserving(IObservable* a_pObservable);
+
+protected:
+    ECBase::ECDynArray<IObservable*> m_aObservables;
+};
+
+}
+
+#endif // OBSERVER_H

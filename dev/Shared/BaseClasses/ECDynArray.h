@@ -2,6 +2,7 @@
 #define ECDYNARRAY_H
 
 #include <vector>
+#include <algorithm>
 
 namespace ECBase
 {
@@ -10,22 +11,26 @@ template <class T>
 class ECDynArray : public std::vector<T>
 {
 public:
+    ECDynArray(unsigned int a_nSize = 0);
+    ECDynArray(const ECDynArray<T>& a_aArray);
+    ~ECDynArray();
+
     T& operator[](unsigned int a_nIndex)
     {
-        if (this->_Myfirst != NULL && a_nIndex < this->size())
+        if (this->_Myfirst == NULL || a_nIndex >= this->size())
         {
-            return this->_Myfirst[a_nIndex];
+            return s_Default;
         }
-        return s_Default;
+        return this->_Myfirst[a_nIndex];
     }
 
     const T& operator[](unsigned int a_nIndex) const
     {
-        if (this->_Myfirst != NULL && a_nIndex < this->size())
+        if (this->_Myfirst == NULL || a_nIndex >= this->size())
         {
-            return this->_Myfirst[a_nIndex];
+            return s_Default;
         }
-        return s_Default;
+        return this->_Myfirst[a_nIndex];
     }
 
     unsigned int GetSize() const
@@ -38,8 +43,48 @@ public:
         this->push_back(a_Element);
     }
 
+    int Find(const T& a_Element) const;
+    void Remove(const T& a_Element);
+
     static T s_Default;
 };
+
+template <class T>
+ECDynArray<T>::ECDynArray(unsigned int a_nSize)
+{
+    if (a_nSize != 0)
+    {
+        this->resize(a_nSize);
+    }
+}
+
+template <class T>
+ECDynArray<T>::ECDynArray(const ECDynArray<T>& a_aArray)
+{
+    std::vector<T>::operator=(a_aArray);
+}
+
+template <class T>
+ECDynArray<T>::~ECDynArray()
+{
+}
+
+template <class T>
+int ECDynArray<T>::Find(const T& a_Element) const
+{
+    typename std::vector<T>::const_iterator it = std::find(this->begin(), this->end(), a_Element);
+    if (it == this->end())
+    {
+        return -1;
+    }
+    return (int)(it - this->begin());
+}
+
+template <class T>
+void ECDynArray<T>::Remove(const T& a_Element)
+{
+    this->erase(std::remove(this->begin(), this->end(), a_Element), this->end());
+}
 
 template <class T>
 T ECDynArray<T>::s_Default;

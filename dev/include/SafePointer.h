@@ -11,8 +11,8 @@ public:
     ~SafePointer();
 
 private:
-    T*   m_pObject;     // [INFERRED]
-    bool m_bNotify;     // [INFERRED]
+    T*   m_pObject;
+    bool m_bNotify;
 };
 
 }

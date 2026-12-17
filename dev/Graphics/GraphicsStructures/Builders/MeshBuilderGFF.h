@@ -14,7 +14,7 @@ public:
     virtual ~MeshBuilderGFF();
 
 private:
-    General::SafePointer<Mesh> m_pMesh;     // [INFERRED]
+    General::SafePointer<Mesh> m_pMesh;
 };
 
 }
