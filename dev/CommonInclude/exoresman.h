@@ -18,7 +18,7 @@ enum ExoResourceType
     RESTYPE_TGA = 3,
     RESTYPE_WAV = 4,
     RESTYPE_PLT = 6,
-
+    RESTYPE_INI = 7,
     RESTYPE_MP3 = 8,
 
 
