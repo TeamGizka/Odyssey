@@ -2276,7 +2276,7 @@ int CVirtualMachineCommands::ExecuteCommandIsDead(int nCommandId, int nParameter
     CCObject* pObject = g_pAppManager->GetObjectById(oidObject);
     if (pObject != NULL)
     {
-        bDead = pObject->HasNoPendingActions();
+        bDead = pObject->IsDead();
     }
     if (!g_pVirtualMachine->StackPushInteger(bDead))
     {

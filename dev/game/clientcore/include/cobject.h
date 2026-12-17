@@ -154,7 +154,7 @@ public:
     virtual void DestroyVisualEffects();
     void ClearObjectEffects(int nType, int nReason);
     virtual void OnRemovedFromWorld(int nReason) {}
-    virtual bool IsDead() const { return false; }
+    virtual bool IsLootable() const { return false; }
     virtual bool GetAttachmentPosition(int nAttachment, Vector3& vPosition, int nBone, int nFlags, int nSpace) const;
     virtual float GetPersonalSpace() const { return 0.0f; }
     virtual CCArea* GetArea() const;
@@ -279,7 +279,7 @@ public:
     int GetWeaponState() const;
     void PushPreConversationLevelOfDetail();
     void PopPreConversationLevelOfDetail();
-    int HasNoPendingActions() const;
+    BOOL IsDead() const;
     int GetCurrentCommandType() const;
     void ClearCommands(bool bClearCombat, bool bKeepCurrent);
     static float GetCombinedPersonalSpace(CCObject* pFirst, CCObject* pSecond);

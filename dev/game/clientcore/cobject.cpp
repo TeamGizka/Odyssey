@@ -310,7 +310,7 @@ void CCObject::PopPreConversationLevelOfDetail()
 }
 
 // PC 0x00695300
-int CCObject::HasNoPendingActions() const
+BOOL CCObject::IsDead() const
 {
     return GetCurrentHealth() <= 0;
 }
@@ -1367,7 +1367,7 @@ unsigned int CCObject::GetNearestObjectByTag(const ECBase::ECString& sTag, bool 
 // PC 0x006976B0
 bool CCObject::StartConversation(unsigned int nTarget, const ECBase::ECString& sConversation)
 {
-    if (m_bActive && !HasNoPendingActions())
+    if (m_bActive && !IsDead())
     {
         ECBase::ECString sResource;
         if (sConversation.IsEmpty())
