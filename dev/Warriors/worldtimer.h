@@ -12,6 +12,10 @@
 class CWorldTimer
 {
 public:
+    static const unsigned long MILLISECONDS_PER_SECOND;
+
+    void GetWorldTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
+    void AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
     unsigned __int64 GetSnapshotTime();
     unsigned long GetCalendarDayFromSeconds(float fSeconds);
     unsigned long GetTimeOfDayFromSeconds(float fSeconds);

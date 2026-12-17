@@ -56,7 +56,8 @@ public:
     unsigned char m_pReserved176[4];        // +176, not named yet
     CManagerWarriors* m_pGuiManager;        // +180
     CGameOptions* m_pGameOptions;           // +184
-    unsigned char m_pReserved188[20];       // +188, not named yet
+    unsigned char m_pReserved188[16];       // +188, not named yet
+    CWorldTimer* m_pGameTimer;              // +204
     CWorldTimer* m_pWorldTimer;             // +208
     CWorldTimer* m_pPauseTimer;             // +212
     unsigned char m_pReserved216[60080];    // +216, not named yet

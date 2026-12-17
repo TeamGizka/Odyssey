@@ -61,7 +61,7 @@ public:
     const CExoString& GetString(int nStorageLocation);
     void SetString(int nStorageLocation, const CExoString& sString);
 
-    void SetExpiryTime(unsigned long nCalendarDayExpiry, unsigned long nTimeOfDayExpiry);
+    void SetExpiryTime(unsigned long nCalendarDayExpiry, unsigned long nTimeOfDayExpiry) { m_nExpiryCalendarDay = nCalendarDayExpiry; m_nExpiryTimeOfDay = nTimeOfDayExpiry; }
     void GetExpiryTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
     void AddToExpiryTime(float fSeconds, int bFromNow);
     void GetNextHeartbeatTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
@@ -104,7 +104,10 @@ public:
     CExoString m_sParamString[GAMEEFFECT_NUM_STRINGS];  // +104
     CObjectId m_oidParamObjectID[GAMEEFFECT_NUM_OBJECTS];   // +176
     BOOL m_bSkipOnLoad;                                 // +192
-    unsigned char m_pReserved196[16];                   // +196, not named yet
+    int m_nReserved196;                                 // +196, not named yet
+    int m_nReserved200;                                 // +200, not named yet
+    unsigned long m_nHeartbeatCalendarDay;              // +204
+    unsigned long m_nHeartbeatTimeOfDay;                // +208
     int m_n2DAEffect;                                   // +212
     int m_nRowIndex;                                    // +216
     int m_nReserved220;                                 // +220, not named yet
