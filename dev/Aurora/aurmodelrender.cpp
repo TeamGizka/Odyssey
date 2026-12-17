@@ -15,6 +15,7 @@
 
 #include <string.h>
 #include <math.h>
+#include <xmmintrin.h>
 
 #pragma inline_recursion(on)
 #pragma inline_depth(2)
@@ -37,6 +38,11 @@ unsigned long g_CurVertToken[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFF
 static Vector projectioncolor(1.0f, 1.0f, 1.0f);
 static float projectionalpha = 0.2f;
 Vector g_vZero;
+float fShadowRadiusHack;
+// Depth offsets of the front and back passes of a skin shadow volume.
+#define SKIN_SHADOW_FRONT_OFFSET 0.002f
+#define SKIN_SHADOW_BACK_OFFSET 0.004f
+extern __m128 g_vbones[SKIN_BONE_CONSTANT_COUNT];
 
 // PC 0x005F5800
 int countreset()
@@ -1921,6 +1927,94 @@ void PartTriMesh::Project(const Vector& vPoint, float fDistance, const Plane& cP
             D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP, Aurora::STENCIL_DECREMENT);
             RenderBase(this);
         }
+    }
+}
+// PC 0x005FA4B0
+void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlane, CAurShadowData* pShadowData)
+{
+    bool bSoftwareSkinning = RenderSystem::r_settings.m_bSoftwareSkinning;
+    if (!bSoftwareSkinning)
+    {
+        PartSkin* pSkin = 0;
+        if (m_pAurObject != 0 && m_pAurObject->m_pShadowGraft != 0)
+        {
+            Part* pShadowPart = m_pAurObject->m_pShadowGraft->GetShadowPart(m_pNode->m_nNodeID);
+            if (pShadowPart != 0)
+            {
+                pSkin = pShadowPart->AsPartSkin();
+            }
+        }
+        else
+        {
+            pSkin = this;
+        }
+        MdlNodeSkin* pNode = (MdlNodeSkin*)pSkin->m_pNode;
+
+        Part* pRoot = pSkin;
+        if (m_pAurObject->GetObjectFlags(GOB_FLAG_GATHER_BONES))
+        {
+            while (pRoot->m_pParent != 0)
+            {
+                pRoot = pRoot->m_pParent;
+            }
+            g_qbones.m_nCount = 0;
+            g_tbones.m_nCount = 0;
+            GatherBones(pRoot, g_tbones, g_qbones, Vector(), Quaternion());
+            m_pAurObject->ClearObjectFlags(GOB_FLAG_GATHER_BONES);
+        }
+
+        Part* pParent = pSkin;
+        Vector vTranslation = -pParent->m_qOrientation * -pParent->m_vPosition;
+        Quaternion qRotation = -pParent->m_qOrientation;
+        while (pParent->m_pParent != 0)
+        {
+            pParent = pParent->m_pParent;
+            vTranslation = vTranslation + qRotation * (-pParent->m_qOrientation * -pParent->m_vPosition);
+            qRotation = qRotation * -pParent->m_qOrientation;
+        }
+
+        for (int i = 0; i < pNode->m_nBoneMap; i++)
+        {
+            int nBone = pNode->m_pnBoneMap[i];
+            if (nBone != -1)
+            {
+                Vector vBone = vTranslation + qRotation * (g_tbones[i] + g_qbones[i] * pNode->m_lstTBoneRefInv[i]);
+                Quaternion qBone = qRotation * (g_qbones[i] * pNode->m_lstQBoneRefInv[i]);
+                Matrix mBone = qBone.getmatrix();
+                int nConstant = VertexProgram::GetStartingConstantForBone(nBone);
+                g_vbones[nConstant] = _mm_setr_ps(mBone.m_vFirst.m_fX, mBone.m_vSecond.m_fX, mBone.m_vThird.m_fX, vBone.m_fX);
+                g_vbones[nConstant + 1] = _mm_setr_ps(mBone.m_vFirst.m_fY, mBone.m_vSecond.m_fY, mBone.m_vThird.m_fY, vBone.m_fY);
+                g_vbones[nConstant + 2] = _mm_setr_ps(mBone.m_vFirst.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vThird.m_fZ, vBone.m_fZ);
+            }
+        }
+        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(SKIN_BONE_FIRST_REGISTER, (float*)g_vbones,
+                                                            SKIN_BONE_FIRST_COUNT);
+        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(SKIN_BONE_SECOND_REGISTER,
+                                                            (float*)&g_vbones[SKIN_BONE_FIRST_COUNT],
+                                                            SKIN_BONE_CONSTANT_COUNT - SKIN_BONE_FIRST_COUNT);
+
+        D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SHADOW_VOLUME]->Enable();
+        D3DRender::SetUpMatrixConstantsForShaders();
+        D3DRender::SetInverseModelviewMatrix(4);
+        float afConstant[4];
+        afConstant[0] = 1.0f;
+        afConstant[1] = 0.0f;
+        afConstant[2] = SKIN_SHADOW_FRONT_OFFSET;
+        afConstant[3] = fShadowRadiusHack;
+        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(13, afConstant, 1);
+        Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
+        D3DRender::SetStencilFunc(Aurora::CMP_ALWAYS, 127, 0xFFFFFFFF);
+        D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP, Aurora::STENCIL_INCREMENT);
+        RenderBase(pSkin);
+        afConstant[0] = 1.0f;
+        afConstant[1] = 0.0f;
+        afConstant[2] = SKIN_SHADOW_BACK_OFFSET;
+        afConstant[3] = fShadowRadiusHack;
+        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(13, afConstant, 1);
+        Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
+        D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP, Aurora::STENCIL_DECREMENT);
+        RenderBase(pSkin);
+        RenderSystem::r_settings.m_bSoftwareSkinning = bSoftwareSkinning;
     }
 }
 // PC 0x005FB1B0

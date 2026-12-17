@@ -677,6 +677,15 @@ extern List<Vector> g_tbones;
 
 #define MDL_MAX_SKIN_BONES 48
 
+// Three vertex shader constants per bone: the first 51 load at register 18, the rest at register 96.
+#define SKIN_BONE_CONSTANT_COUNT (MDL_MAX_SKIN_BONES * 3)
+#define SKIN_BONE_FIRST_REGISTER 18
+#define SKIN_BONE_FIRST_COUNT 51
+#define SKIN_BONE_SECOND_REGISTER 96
+
+// Set by the object when its skeleton moved: the next skin drawn gathers the bones again.
+#define GOB_FLAG_GATHER_BONES 0x200000
+
 class MdlNodeSkin : public MdlNodeTriMesh
 {
 public:

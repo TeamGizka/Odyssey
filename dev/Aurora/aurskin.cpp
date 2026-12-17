@@ -32,9 +32,6 @@ void RenderFlatNonTextured(PartTriMesh* pPart);
 void RenderFlatDecal(PartTriMesh* pPart);
 void RenderFabricLightMapped(PartTriMesh* pPart);
 
-// Set by the object when its skeleton moved: the next skin drawn gathers the bones again.
-#define GOB_FLAG_GATHER_BONES 0x200000
-
 // Skin drawing switches.
 int skipskinconstants = 0;
 int forceskindoublesided = 0;
@@ -43,11 +40,6 @@ int enableskindoublesided = 1;
 // The bones of the skin being drawn, shared with the shadow projection.
 List<Quaternion> g_qbones;
 List<Vector> g_tbones;
-// Three vertex shader constants per bone: the first 51 load at register 18, the rest at register 96.
-#define SKIN_BONE_CONSTANT_COUNT (MDL_MAX_SKIN_BONES * 3)
-#define SKIN_BONE_FIRST_REGISTER 18
-#define SKIN_BONE_FIRST_COUNT 51
-#define SKIN_BONE_SECOND_REGISTER 96
 __m128 g_vbones[SKIN_BONE_CONSTANT_COUNT];
 
 static inline unsigned long RequestSkinPool(unsigned long nSize, unsigned long* pnPool)
