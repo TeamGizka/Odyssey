@@ -17,7 +17,9 @@ class CCampaign : public CObjectStorage
 public:
     CPlayerCreature* GetPlayerCreature();
 
-    unsigned char m_pReserved268[224];      // +268, not named yet
+    unsigned char m_pReserved268[148];      // +268, not named yet
+    int m_nReserved416;                     // +416, not named yet
+    unsigned char m_pReserved420[72];       // +420, not named yet
     unsigned long m_nHexGridSize;           // +492
 };
 

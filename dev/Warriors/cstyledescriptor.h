@@ -26,12 +26,15 @@ public:
 //  One row of a style: the values that are copied between levels (196 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 
+#define STYLE_FLAG_INVALID      0x80000000
+
 class CStyleDescriptorSimple
 {
 public:
     CStyleDescriptorSimple();
 
     BOOL IsValid() { return ~((unsigned long)m_nStyle >> 31) & 1; }
+    void Invalidate() { m_nStyle |= STYLE_FLAG_INVALID; }
 
     int m_nStyle;                           // +0
     unsigned char m_nType;                  // +4

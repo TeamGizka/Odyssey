@@ -31,6 +31,8 @@ public:
 
     unsigned char m_pReserved0[16];         // +0, not named yet
     CCombatCollisionEntry* m_pEntries;      // +16
+    unsigned char m_pReserved20[24];        // +20, not named yet
+    int m_bSignalBlockBroken;               // +44
 };
 
 #endif

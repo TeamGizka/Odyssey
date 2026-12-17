@@ -14,6 +14,8 @@
 #include "ctargetingsystem.h"
 #include "cstatuslist.h"
 
+#define TEMPORARY_STYLE_EXPIRED -10
+
 class CAurObject;
 class CAurPart;
 class CReplayAnimState;
@@ -233,7 +235,7 @@ public:
     BOOL UpdateCombatPosition(float);
     int SameCombatArea(CCreature*);
     int SameCombatArea(CObjectId);
-    int SetStatus(unsigned short, int, unsigned long, float);
+    void SetStatus(unsigned short, int, unsigned int, float);
     void ClearEffect(int);
     void SetPauseAnimation(int);
     void AcquireMGWeapon(int, int, int);
@@ -243,20 +245,20 @@ public:
     float GetFocusTimeRemaining();
     int ResolveDamageAnimation(int, int, int, int, int*, int*);
     void RemoveNon2daStyles(int, C2DA*);
-    int RemoveTemporaryStyle(int);
+    void RemoveTemporaryStyle(int);
     int SetCombatForceAnimate(CCreature*, CCreature*);
     int SwitchToPreviousStyle();
-    static int IlluminationCountR(Part*);
-    static int IlluminationRestoreR(Part*, Vector*, unsigned long&);
-    static void IlluminationSetR(Part*, Vector*, Vector*, unsigned long&);
+    int IlluminationCountR(Part*);
+    void IlluminationRestoreR(Part*, Vector*, unsigned int&);
+    void IlluminationSetR(Part*, Vector*, Vector*, unsigned int&);
     void IlluminationRestore();
-    int IlluminationSet(Vector, float);
+    void IlluminationSet(Vector, float);
     void NormalizeHeight(float);
     int SetOrientation(Vector, int, int, float);
     int RegisterSoundCallbacks();
     unsigned char EquipWeapons(int);
     int LoadStyles(CResGFF*, CResStruct*);
-    int SetAlignment(int);
+    void SetAlignment(int);
     int UpdateSubareasOnJumpPosition(Vector, CObjectId);
     int UpdateSubareasOnMoveTo(Vector, Vector, int);
     CCreature* GetClosestTarget();
@@ -278,9 +280,9 @@ public:
     int SetOverrideBodyMaterial(int);
     int SetOverrideHeadMaterial(int);
     int ApplyEffect(CGameEffect*, int, int);
-    int DecrementTemporaryStyleDuration();
+    void DecrementTemporaryStyleDuration();
     void LoadSharedCombatStuntmodel();
-    int CleanTemporaryStyle(int);
+    void CleanTemporaryStyle(int);
     void UpdateFloatyIcons();
     int VerifyDyingIndex(CGameEffect*);
     BOOL AttachAreaStuntModel();
@@ -499,9 +501,9 @@ public:
     int m_bChiModeAllowed;               // +1564
     CCombatAI* m_pCombatAI;              // +1568
     int m_bCombatRemoved;                // +1572
-    unsigned char m_pReserved1576[4]; // +1576, not named yet
+    int m_nPreviousStyle;                // +1576
     int m_nTemporaryStyle;               // +1580
-    int m_nReserved1584;                 // +1584
+    int m_nTemporaryStyleDuration;       // +1584
     unsigned char m_pReserved1588[12]; // +1588, not named yet
     int m_bCombatCallbacks;              // +1600
     unsigned char m_pReserved1604[4]; // +1604, not named yet
@@ -519,7 +521,7 @@ public:
     int m_nReserved1648;                 // +1648
     int m_nReserved1652;                 // +1652
     CStatusList m_cStatusList;          // +1656
-    unsigned char m_pReserved1668[4]; // +1668, not named yet
+    int m_bDisplayStatusFloaties;        // +1668
     CExoArrayList<CGem*> m_lGems;       // +1672
     unsigned char m_pReserved1684[4]; // +1684, not named yet
     CExoArrayList<CObjectId> m_lAttackers; // +1688
@@ -579,8 +581,6 @@ public:
     unsigned char m_pReserved2008[16];    // +2008, not named yet
 };
 
-//
-//
 //
 //
 //

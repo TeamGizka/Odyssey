@@ -15,6 +15,7 @@ class CCombatAnimation
 {
 public:
     void NotifyAnimationDone(char* szAnimation, int bTransition);
+    void ResetExcludingMeta(int bResetQueue, int bResetMeta);
     int PlayGetUpAnimation(int bInstant, int nAnimation);
     int GetCurrentAnimationIndex();
     void PlayReadyAnimation(float fBlend);

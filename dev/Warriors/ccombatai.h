@@ -38,7 +38,9 @@ public:
 
     unsigned char m_pReserved0[124];        // +0, not named yet
     int m_nAggressiveness;                  // +124
-    unsigned char m_pReserved128[168];      // +128, not named yet
+    unsigned char m_pReserved128[96];       // +128, not named yet
+    int m_bStatusChanged;                   // +224
+    unsigned char m_pReserved228[68];       // +228, not named yet
     CStatusList m_cNeutralStatusList;       // +296
     unsigned char m_pReserved308[36];       // +308, not named yet
     int m_bBoss;                            // +344

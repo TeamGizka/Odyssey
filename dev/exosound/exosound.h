@@ -66,6 +66,8 @@ class CExoSound
 public:
     void UnacquireVOSoundBank(CVOSoundBank** ppVOSoundBank);
     void UnacquireSoundSet(CSoundSet** ppSoundSet);
+    void ActivateSlowMode(float fPitch, int bFade, int bImmediate);
+    void DeactivateSlowMode(int bFade, int bImmediate);
 
     unsigned char m_pReserved0[1128];       // +0, not named yet
     CSoundLimiter m_cSoundLimiter;          // +1128
