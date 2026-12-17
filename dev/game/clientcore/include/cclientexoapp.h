@@ -138,7 +138,10 @@ public:
     CSAIMaster*    m_pServerAIMaster;
     unsigned char  m_aWorldState[56];
     int            m_bApplicationIdsMatch;
-    unsigned char  m_aNetworkState[204];
+    unsigned char  m_aNetworkState[36];
+    int            m_nConversationEntryParameter;
+    bool           m_bConversationAmbient;
+    unsigned char  m_aConversationState[163];
     unsigned int   m_nModuleId;
     unsigned char  m_aExoAppTail[52];
 };

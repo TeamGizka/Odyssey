@@ -392,6 +392,7 @@ public:
     void CreateGameData();
     unsigned int GetLeader() const;
     unsigned int GetHero() const;
+    UIntAttribute& GetPartyPickerGUIStatus() { return m_attrPartyPickerGUIStatus; }
     int GetPoolMemberCount() const;
     const ECBase::ECDynArray<unsigned int>& GetPoolMembers() const
     {

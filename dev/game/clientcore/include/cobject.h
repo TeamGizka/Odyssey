@@ -404,8 +404,8 @@ public:
     ECBase::ECDynArray<ScriptEventListener*> m_aEventListeners;
     CScriptEvent*    m_pCurrentEvent;
     CScriptEvent*    m_pCurrentItemEvent;
-    int              m_nScriptLock;
-    int              m_nCurrentEventId;
+    int              m_nAILevel;
+    int              m_bAILevelOverridden;
     void*            m_pEffectContext;
     bool             m_bDestroyOnRemove;
     bool             m_bDestroyQueued;
@@ -425,7 +425,7 @@ public:
     int              m_nOriginalTeamId;
     float            m_fInteractRadius;
     int              m_nInteractionType;
-    unsigned int     m_nInteractionTarget;
+    unsigned int     m_nCommandResult;
     CResRef          m_resConversation;
     CCRoom*          m_pCurrentRoom;
     bool             m_bAnimatePosition;

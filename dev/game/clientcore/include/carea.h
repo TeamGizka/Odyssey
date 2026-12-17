@@ -216,7 +216,9 @@ public:
     bool          m_bLoadingSaveGame;
     unsigned char m_aSaveState[7];
     void*         m_pSaveGame;
-    unsigned char m_aEventState[792];
+    unsigned char m_aEventState[288];
+    bool          m_bScriptDebuggerEnabled;
+    unsigned char m_aDebuggerState[503];
     void*         m_pCurrentEvent;
     unsigned char m_aTutorialState[260];
     TutorialControl* m_pTutorialControl;

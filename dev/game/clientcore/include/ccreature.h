@@ -378,12 +378,15 @@ public:
 
     unsigned char m_aCreatureHeader[16];
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrDisplayTag;
-    unsigned char m_aCreatureInfo[108];
+    unsigned char m_aCreatureInfo[52];
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrRank;
+    unsigned char m_aRankState[40];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIsHostile;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIsInParty;
     unsigned char m_aPartyState[32];
     SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAttributes;
-    unsigned char m_aCreatureState[192];
+    unsigned char m_aCreatureState[176];
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrCanChangeEquipment;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIsSummonedCreature;
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrSummonedCreatureID;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrInCombat;
@@ -434,9 +437,14 @@ public:
     bool          m_bWeaponTrailEnabled;
     unsigned char m_aGroundState[2];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrUserSelected;
-    unsigned char m_aSelectionState[40];
+    unsigned char m_aSelectionState[4];
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrCanLevelUp;
+    unsigned char m_aLevelUpState[20];
     ECBase::ECDynArray<unsigned int> m_aTriggers;
-    unsigned char m_aTriggerState[36];
+    unsigned char m_aTriggerState[24];
+    int           m_nTreasureCategory;
+    int           m_nCombatant;
+    unsigned char m_aTreasureState[4];
     unsigned int  m_nPartyOwnerId;
     SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrEquipment;
     SmartData::Attribute<Inventory*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrInventory;
@@ -457,22 +465,69 @@ public:
     float         m_fHeartbeatTimer;
     unsigned char m_aHeartbeatState[20];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowAsAllyOnMap;
-    unsigned char m_aCreatureTail[56];
+    unsigned char m_aCreatureTail[28];
+    float         m_fRoamRadius;
+    unsigned char m_aRoamState[24];
     bool          m_bSelectionPending;
     unsigned char m_aSelectionTimerState[3];
     float         m_fSelectionTimer;
     unsigned char m_aCreatureEnd[28];
 };
 
-class CCItem : public CCObject
+class CItem
 {
 public:
-    unsigned char m_aItemState[480];
+    virtual ~CItem();
+    virtual void SetBaseItem(int nBaseItem);
+
+    unsigned char  m_aItemState[32];
+    unsigned short m_nBaseItem;
+    unsigned char  m_nBaseItemFlags;
+    int            m_nTintOverride;
+    unsigned char  m_nHeraldry;
+    unsigned char  m_aItemResources[59];
+};
+
+class CCItem : public CCObject, public CItem
+{
+public:
+    unsigned char m_aItemData[8];
+    unsigned char m_bDroppable;
+    unsigned char m_bStealable;
+    int           m_nBodyTintMask;
+    int           m_nBodyTint;
+    unsigned char m_aRuneSlots[28];
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrRuneSlotMask;
+    void*         m_pBaseItemData;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrBaseItemID;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrMaterialType;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrMaterialProgression;
+    SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrDescription;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrSizeX;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrSizeY;
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIcon;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrEquippableSlots;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrCost;
+    int           m_nCost;
+    int           m_nInvSubgroup;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrStoreFlag;
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrDefaultAmmo;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrDamaged;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrStackSize;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrStackingGroupID;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrUnique;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrNewlyAcquired;
-    unsigned char m_aItemFlags[48];
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIrremovable;
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIndestructible;
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrInfiniteStock;
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAbilityID;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrRecipeID;
-    unsigned char m_aItemTail[128];
+    unsigned char m_aProperties[28];
+    unsigned char m_aPropertyPowers[28];
+    unsigned char m_aItemTail[40];
+    int           m_nType;
+    int           m_nShowMaterial;
+    unsigned char m_aItemEnd[24];
 };
 
 class CCWayPoint : public CCObject
@@ -480,8 +535,7 @@ class CCWayPoint : public CCObject
 public:
     bool          m_bHasMapNote;
     unsigned char m_aHasMapNotePad[3];
-    bool          m_bMapNoteEnabled;
-    unsigned char m_aMapNoteEnabledPad[3];
+    BOOL          m_bMapNoteEnabled;
     int           m_nMapNoteType;
     SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrMapNote;
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIcon;

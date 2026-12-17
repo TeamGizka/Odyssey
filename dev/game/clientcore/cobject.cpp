@@ -2282,8 +2282,8 @@ CCObject::CCObject(unsigned char nObjectType, unsigned int nId)
     m_idSelf.Set(g_pAppManager->m_pObjectArray->AddObject(m_idSelf.GetValue(), this));
     m_bDestroyOnRemove = true;
     m_bDestroyQueued = false;
-    m_nScriptLock = -1;
-    m_nCurrentEventId = 0;
+    m_nAILevel = -1;
+    m_bAILevelOverridden = 0;
     m_nLastHostileActor = (unsigned int)-1;
     m_bPlot = false;
     m_pCurrentEvent = 0;
@@ -2295,7 +2295,7 @@ CCObject::CCObject(unsigned char nObjectType, unsigned int nId)
     m_nOriginalTeamId = -1;
     m_bImmortal = 0;
     m_pMovementData = new CMovementData();
-    m_nInteractionTarget = 0x80000000;
+    m_nCommandResult = 0x80000000;
     m_bActive = true;
     m_bActivating = false;
     m_nInteractionType = 0;
@@ -2362,7 +2362,7 @@ bool CCObject::IsActive() const
 // PC 0x00699FC0
 void CCObject::SetScriptLock(int nLock)
 {
-    m_nScriptLock = nLock;
+    m_nAILevel = nLock;
 }
 
 // PC 0x00699FD0
@@ -2772,11 +2772,11 @@ bool CCObject::ReadDataFromGFF(CResGFF* pGFF, CResStruct* pStruct, int nFlags)
     m_nGroupId = pGFF->ReadFieldDWORD(pStruct, "GroupId", bSuccess, m_nGroupId);
     m_nTeamId = pGFF->ReadFieldINT(pStruct, "TeamId", bSuccess, m_nTeamId);
     m_nOriginalTeamId = m_nTeamId;
-    int nAILevel = pGFF->ReadFieldINT(pStruct, "AILevel", bSuccess, m_nScriptLock);
+    int nAILevel = pGFF->ReadFieldINT(pStruct, "AILevel", bSuccess, m_nAILevel);
     if (bSuccess)
     {
         SetAILevel(nAILevel);
-        m_nCurrentEventId = 1;
+        m_bAILevelOverridden = 1;
     }
     m_fInteractRadius = pGFF->ReadFieldFLOAT(pStruct, "InteractRadius", bSuccess, m_fInteractRadius);
     int aEffectData[3] = { 0, 0, 0 };
