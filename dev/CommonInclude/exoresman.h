@@ -759,6 +759,43 @@ public:
     unsigned char* m_pDWKData;
 };
 
+class CResMAT : public CRes
+{
+public:
+    CResMAT();
+    virtual ~CResMAT();
+
+    virtual int OnResourceFreed();
+    virtual int OnResourceServiced();
+
+    unsigned char* GetMATDataPtr();
+    unsigned int GetMATSize();
+    int IsLoaded();
+
+    int m_bServiced;
+    unsigned int m_nMATSize;
+    unsigned char* m_pMATData;
+};
+
+class CResMAB : public CRes
+{
+public:
+    CResMAB();
+    virtual ~CResMAB();
+
+    virtual int OnResourceFreed();
+    virtual int OnResourceServiced();
+
+    unsigned char* GetMABDataPtr();
+    unsigned int GetMABSize();
+    int IsLoaded();
+
+    int m_bServiced;
+    unsigned int m_nMABSize;
+    unsigned char* m_pMABData;
+};
+
+
 
 
 
