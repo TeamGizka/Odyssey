@@ -18,6 +18,7 @@ class Vector3;
 class CVirtualMachine;
 class CVirtualMachineFile;
 class CVirtualMachineArray;
+class CVirtualMachineDebuggingContext;
 
 #define VM_ERROR_TOO_MANY_LEVELS_OF_RECURSION -633
 #define VM_ERROR_FILE_NOT_OPENED -634
@@ -39,6 +40,8 @@ class CVirtualMachineArray;
 #define VM_MAX_RECURSION_LEVEL 10
 #define VM_MAX_INSTRUCTION_PTR_LEVEL 128
 #define VM_STACK_ALLOCATION_INCREMENT 256
+#define VM_STACK_COPY_INCREMENT 16
+#define VM_STACK_MAX_COPY_ENTRIES 65536
 #define VM_NCS_CODE_START 13
 #define VM_OBJECT_INVALID 0xFFFFFFFF
 
@@ -86,6 +89,16 @@ public:
     unsigned char m_aData[44];
 };
 
+class CVirtualMachineArray
+{
+public:
+    CVirtualMachineArray(const CVirtualMachineArray* pSource);
+    ~CVirtualMachineArray();
+
+    int m_nType;
+    void* m_pData;
+};
+
 union CVirtualMachineStackValue
 {
     int m_nInteger;
@@ -114,6 +127,7 @@ public:
     void AddToTopOfStack(int nType);
     void ModifyIntegerAtLocation(int nLocation, int nValue);
     void AssignLocationToLocation(int nSource, int nDestination);
+    void CopyValue(int nType, CVirtualMachineStackValue* pSource, CVirtualMachineStackValue* pDestination);
     void CopyLocation(int nSource, int nDestination, CVirtualMachineStack* pSource);
     void ClearValue(int nType, CVirtualMachineStackValue* pValue);
     void ClearLocation(int nLocation);
@@ -136,9 +150,9 @@ public:
     CVirtualMachineStack* m_pStack;
     int m_nStackSize;
     int m_nInstructionPtr;
-    int m_nSecondaryPtr;
+    int m_nInstructPtrLevel;
     int m_anReturnStack[VM_MAX_INSTRUCTION_PTR_LEVEL];
-    int m_bLoaded;
+    int m_nSavedInstructPtrLevel;
     unsigned long m_nObjectId;
     char* m_pCode;
     int m_nCodeSize;
@@ -156,6 +170,8 @@ public:
     BOOL RunScript(ECBase::ECString* psScript, unsigned long oid, BOOL bOidValid, int nEventType);
     BOOL RunScriptSituation(void* pScriptSituation, unsigned long oid, BOOL bOidValid);
     int RunScriptFile(int nInstructionPtr, bool bSituation);
+    int ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSize,
+                    CVirtualMachineDebuggingContext* pDebuggingContext);
     int ReadScriptFile(ECBase::ECString* psScript);
     int SetUpScriptSituation(CVirtualMachineScript* pScript);
     BOOL PopInstructionPtr(int* pnInstructionPtr);
@@ -180,6 +196,7 @@ public:
     BOOL StackPopEngineStructure(int nType, void** ppValue);
     BOOL StackPopObject(unsigned long* pnValue);
     BOOL StackPopElements(int nCount);
+    BOOL StackPopCommand_Internal(CVirtualMachineScript** ppScript);
     void DeleteScriptSituation(void* pScript);
 
     int m_nScriptParameter;
@@ -196,7 +213,7 @@ public:
     CVirtualMachineStack m_cRunTimeStack;
     int m_nInstructPtrLevel;
     int m_nSavedInstructPtrLevel;
-    int m_nSavedStackPointer;
+    bool m_bValidateStack;
     int m_anRunTimeInstructPtr[VM_MAX_INSTRUCTION_PTR_LEVEL];
     int m_nSecondaryInstructionPointer;
     int m_nStackSizeToSave;
@@ -206,7 +223,7 @@ public:
     BOOL m_bDebuggerSpawned;
     CVirtualMachineFile* m_pScriptFile;
     ECBase::ECDynArray<void*> m_aScriptSituations;
-    int m_nScriptSituationCount;
+    CVirtualMachineDebuggingContext* m_pDebuggingContext;
 };
 
 #endif // SCRIPTVM_H

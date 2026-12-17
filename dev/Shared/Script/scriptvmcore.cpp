@@ -12,8 +12,8 @@ CVirtualMachineScript::CVirtualMachineScript()
     m_pStack = NULL;
     m_nStackSize = 0;
     m_nInstructionPtr = 0;
-    m_nSecondaryPtr = 0;
-    m_bLoaded = 0;
+    m_nInstructPtrLevel = 0;
+    m_nSavedInstructPtrLevel = 0;
     for (int nLevel = 0; nLevel < VM_MAX_INSTRUCTION_PTR_LEVEL; nLevel++)
     {
         m_anReturnStack[nLevel] = -1;
@@ -125,11 +125,8 @@ void CVirtualMachineStack::InitializeLocation(int nType, int nLocation)
     {
         m_pValues[nLocation].m_pEngineStructure = NULL;
     }
-    else if (nType >= VM_STACK_INTEGER_ARRAY && nType <= VM_STACK_ENGINE_STRUCTURE_ARRAY_LAST)
-    {
-        m_pValues[nLocation].m_pArray = NULL;
-    }
-    else if (nType == VM_STACK_RESOURCE_ARRAY)
+    else if ((nType >= VM_STACK_INTEGER_ARRAY && nType <= VM_STACK_ENGINE_STRUCTURE_ARRAY_LAST) ||
+             nType == VM_STACK_RESOURCE_ARRAY)
     {
         m_pValues[nLocation].m_pArray = NULL;
     }
@@ -257,6 +254,39 @@ void CVirtualMachineStack::AddToTopOfStack(int nType)
         InitializeLocation(nType, m_nStackPointer);
         m_nStackPointer++;
     }
+}
+
+// PC 0x00A2D4E0
+void CVirtualMachineStack::CopyValue(int nType, CVirtualMachineStackValue* pSource, CVirtualMachineStackValue* pDestination)
+{
+    if (nType == VM_STACK_STRING || nType == VM_STACK_RESOURCE)
+    {
+        pDestination->m_pString = new ECString(*pSource->m_pString);
+    }
+    else if (nType >= VM_STACK_ENGINE_STRUCTURE_FIRST && nType <= VM_STACK_ENGINE_STRUCTURE_LAST)
+    {
+        pDestination->m_pEngineStructure = m_pVirtualMachine->m_pCmdImplementer->CopyGameDefinedStructure(
+            nType - VM_STACK_ENGINE_STRUCTURE_FIRST, pSource->m_pEngineStructure);
+    }
+    else if ((nType >= VM_STACK_INTEGER_ARRAY && nType <= VM_STACK_ENGINE_STRUCTURE_ARRAY_LAST) ||
+             nType == VM_STACK_RESOURCE_ARRAY)
+    {
+        pDestination->m_pArray = new CVirtualMachineArray(pSource->m_pArray);
+    }
+    else
+    {
+        *pDestination = *pSource;
+    }
+}
+
+// PC 0x00A2D610
+void CVirtualMachineStack::CopyLocation(int nSource, int nDestination, CVirtualMachineStack* pSource)
+{
+    if (pSource == NULL)
+    {
+        pSource = this;
+    }
+    CopyValue(pSource->m_pTypes[nSource], &pSource->m_pValues[nSource], &m_pValues[nDestination]);
 }
 
 // PC 0x00A2D650
@@ -396,8 +426,8 @@ int CVirtualMachine::SetUpScriptSituation(CVirtualMachineScript* pScript)
     m_aScripts[m_nRecursionLevel].m_pStack = pScript->m_pStack;
     m_aScripts[m_nRecursionLevel].m_nStackSize = pScript->m_nStackSize;
     m_aScripts[m_nRecursionLevel].m_nInstructionPtr = pScript->m_nInstructionPtr;
-    m_aScripts[m_nRecursionLevel].m_nSecondaryPtr = pScript->m_nSecondaryPtr;
-    m_aScripts[m_nRecursionLevel].m_bLoaded = pScript->m_bLoaded;
+    m_aScripts[m_nRecursionLevel].m_nInstructPtrLevel = pScript->m_nInstructPtrLevel;
+    m_aScripts[m_nRecursionLevel].m_nSavedInstructPtrLevel = pScript->m_nSavedInstructPtrLevel;
     for (int nLevel = 0; nLevel < VM_MAX_INSTRUCTION_PTR_LEVEL; nLevel++)
     {
         m_aScripts[m_nRecursionLevel].m_anReturnStack[nLevel] = pScript->m_anReturnStack[nLevel];
@@ -642,6 +672,90 @@ void CVirtualMachineStack::AssignLocationToLocation(int nSource, int nDestinatio
     }
 }
 
+// PC 0x00A2FB90
+void CVirtualMachineStack::CopyFromStack(CVirtualMachineStack* pStack, int nStackSizeToSave, int nBaseStackSizeToSave)
+{
+    InitializeStack();
+    int nStackSize = nStackSizeToSave >> 2;
+    int nBaseSize = nBaseStackSizeToSave >> 2;
+    m_pTypes = NULL;
+    m_pValues = NULL;
+    m_nAllocated = 0;
+    m_nBasePointer = 0;
+    m_nStackPointer = 0;
+    if (nStackSize == 0 && nBaseSize == 0)
+    {
+        nStackSize = pStack->m_nStackPointer - pStack->m_nBasePointer;
+        nBaseSize = pStack->m_nBasePointer;
+    }
+
+    if (nBaseSize > VM_STACK_MAX_COPY_ENTRIES)
+    {
+        nBaseSize = VM_STACK_MAX_COPY_ENTRIES;
+    }
+    else if (nBaseSize < 0)
+    {
+        nBaseSize = 0;
+    }
+    if (pStack->m_nBasePointer < nBaseSize)
+    {
+        nBaseSize = pStack->m_nBasePointer;
+    }
+
+    if (nStackSize > VM_STACK_MAX_COPY_ENTRIES)
+    {
+        nStackSize = VM_STACK_MAX_COPY_ENTRIES;
+    }
+    else if (nStackSize < 0)
+    {
+        nStackSize = 0;
+    }
+    if (pStack->m_nBasePointer < nBaseSize)
+    {
+        nBaseSize = pStack->m_nBasePointer;
+    }
+
+    int nAllocated = nBaseSize + nStackSize;
+    if (nAllocated != 0)
+    {
+        m_pTypes = new int[nAllocated + VM_STACK_COPY_INCREMENT];
+        m_pValues = new CVirtualMachineStackValue[nAllocated + VM_STACK_COPY_INCREMENT];
+        m_nAllocated = nAllocated + VM_STACK_COPY_INCREMENT;
+        m_nStackPointer = nAllocated;
+        m_nBasePointer = nBaseSize;
+        memcpy(&m_pTypes[nBaseSize], &pStack->m_pTypes[pStack->m_nStackPointer - nStackSize], sizeof(int) * nStackSize);
+        memcpy(m_pTypes, &pStack->m_pTypes[pStack->m_nBasePointer - nBaseSize], sizeof(int) * nBaseSize);
+        for (int nLocation = 0; nLocation < nBaseSize; nLocation++)
+        {
+            CopyLocation(nLocation + pStack->m_nBasePointer - nBaseSize, nLocation, pStack);
+        }
+        for (int nLocation = 0; nLocation < nStackSize; nLocation++)
+        {
+            CopyLocation(nLocation + pStack->m_nStackPointer - nStackSize, nLocation + m_nBasePointer, pStack);
+        }
+    }
+}
+
+// PC 0x00A2FD10
+BOOL CVirtualMachine::StackPopCommand_Internal(CVirtualMachineScript** ppScript)
+{
+    *ppScript = new CVirtualMachineScript();
+    (*ppScript)->m_nObjectId = 0;
+    (*ppScript)->m_nInstructionPtr = m_nSecondaryInstructionPointer;
+    (*ppScript)->m_nStackSize = m_cRunTimeStack.GetStackPointer();
+    (*ppScript)->m_pStack = new CVirtualMachineStack();
+    (*ppScript)->m_pStack->m_pVirtualMachine = this;
+    (*ppScript)->m_pStack->CopyFromStack(&m_cRunTimeStack, m_nStackSizeToSave, m_nBaseStackSizeToSave);
+    (*ppScript)->m_sName = m_aScripts[m_nRecursionLevel].m_sName;
+    (*ppScript)->m_nSavedInstructPtrLevel = m_nSavedInstructPtrLevel;
+    (*ppScript)->m_nInstructPtrLevel = m_nInstructPtrLevel;
+    for (int nLevel = 0; nLevel < VM_MAX_INSTRUCTION_PTR_LEVEL; nLevel++)
+    {
+        (*ppScript)->m_anReturnStack[nLevel] = m_anRunTimeInstructPtr[nLevel];
+    }
+    return TRUE;
+}
+
 // PC 0x00A2FE90
 void CVirtualMachineScript::DeleteScript()
 {
@@ -685,7 +799,7 @@ CVirtualMachine::CVirtualMachine(const ECString& sLanguageSource, const ECString
     m_cRunTimeStack.InitializeStack();
     m_cRunTimeStack.m_pVirtualMachine = this;
     m_bDebugGUIRequired = FALSE;
-    m_nScriptSituationCount = 0;
+    m_pDebuggingContext = NULL;
     m_pScriptFile = new CVirtualMachineFile(sLanguageSource);
 }
 
@@ -711,6 +825,53 @@ void CVirtualMachine::DeleteScriptSituation(void* pScript)
     {
         delete (CVirtualMachineScript*)pScript;
     }
+}
+
+// PC 0x00A31D00
+int CVirtualMachine::RunScriptFile(int nInstructionPtr, bool bSituation)
+{
+    int nStackPointer = m_cRunTimeStack.GetStackPointer();
+    int nInstructPtrLevel = m_nInstructPtrLevel;
+    m_nReturnType = 0;
+    m_nReturnValue = 0;
+    m_bValidateStack = true;
+    if (!bSituation)
+    {
+        PushInstructionPtr(-1);
+    }
+
+    int nCurrentInstructionPtr = nInstructionPtr;
+    int nReturn = ExecuteCode(&nCurrentInstructionPtr, m_aScripts[m_nRecursionLevel].m_pCode,
+                              m_aScripts[m_nRecursionLevel].m_nCodeSize, NULL);
+    m_pDebuggingContext = NULL;
+    if (nReturn < 0 || (m_bValidateStack == true && m_nSavedInstructPtrLevel != m_nInstructPtrLevel))
+    {
+        ECString sScriptName(m_aScripts[m_nRecursionLevel].m_sName);
+        m_pCmdImplementer->ReportError(sScriptName, -nReturn);
+        if (m_cRunTimeStack.m_nStackPointer > nStackPointer)
+        {
+            m_cRunTimeStack.SetStackPointer(nStackPointer);
+        }
+        else
+        {
+            m_cRunTimeStack.m_nStackPointer = nStackPointer;
+        }
+        m_nInstructPtrLevel = nInstructPtrLevel;
+    }
+
+    if (m_bValidateStack == false)
+    {
+        if (m_cRunTimeStack.m_nStackPointer > nStackPointer)
+        {
+            m_cRunTimeStack.SetStackPointer(nStackPointer);
+        }
+        else
+        {
+            m_cRunTimeStack.m_nStackPointer = nStackPointer;
+        }
+        m_nInstructPtrLevel = nInstructPtrLevel;
+    }
+    return nReturn;
 }
 
 // PC 0x00A31E70
@@ -828,8 +989,8 @@ BOOL CVirtualMachine::RunScriptSituation(void* pScriptSituation, unsigned long o
     m_nInstructionCount = 0;
     if (SetUpScriptSituation(pScript) == 0)
     {
-        m_nSavedInstructPtrLevel = m_aScripts[m_nRecursionLevel].m_bLoaded;
-        m_nInstructPtrLevel = m_aScripts[m_nRecursionLevel].m_nSecondaryPtr;
+        m_nSavedInstructPtrLevel = m_aScripts[m_nRecursionLevel].m_nSavedInstructPtrLevel;
+        m_nInstructPtrLevel = m_aScripts[m_nRecursionLevel].m_nInstructPtrLevel;
         if (m_nInstructPtrLevel < 0)
         {
             m_nInstructPtrLevel = 0;
