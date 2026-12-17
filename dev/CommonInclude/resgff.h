@@ -13,12 +13,14 @@ class Quaternion;
 class CResStruct
 {
 public:
+    CResStruct() { m_nStructIndex = 0xFFFFFFFF; }
     unsigned int m_nStructIndex;
 };
 
 class CResList
 {
 public:
+    CResList() { m_nStructIndex = 0xFFFFFFFF; m_nFieldIndex = 0xFFFFFFFF; }
     unsigned int m_nStructIndex;
     unsigned int m_nFieldIndex;
 };

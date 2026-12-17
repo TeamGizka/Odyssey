@@ -826,23 +826,20 @@ template <class T, unsigned short nResType> inline CResHelper<T, nResType>::~CRe
 {
     if (m_pRes != NULL)
     {
-        if (m_cResRef != "")
+        if (m_bRequested)
         {
-            if (m_bRequested)
+            m_pRes->CancelRequest();
+            m_bRequested = 0;
+        }
+
+        if (g_pExoResMan->ReleaseResObject(m_pRes) == 0)
+        {
+            if (m_pRes != NULL)
             {
-                m_pRes->CancelRequest();
-                m_bRequested = 0;
+                delete m_pRes;
             }
 
-            if (g_pExoResMan->ReleaseResObject(m_pRes) == 0)
-            {
-                if (m_pRes != NULL)
-                {
-                    delete m_pRes;
-                }
-
-                m_pRes = NULL;
-            }
+            m_pRes = NULL;
         }
     }
 }

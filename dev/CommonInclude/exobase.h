@@ -1810,8 +1810,8 @@ public:
 
     ~CExoArrayList()
     {
-        delete[] element;
-        element = NULL;
+        if (element != NULL)
+            delete[] element;
     }
 
     CExoArrayList(const CExoArrayList<T>& list)
