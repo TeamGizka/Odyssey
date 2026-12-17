@@ -531,10 +531,6 @@ inline void D3DRender::Clear(DWORD nFlags)
 //
 //
 //
-//
-//
-//
-//
 // A capability with no Direct3D render state maps to D3DRS_FORCE_DWORD.
 inline void D3DRender::Enable(Aurora::AuroraEnableEnums nCap)
 {
@@ -543,6 +539,8 @@ inline void D3DRender::Enable(Aurora::AuroraEnableEnums nCap)
     {
         if (nCap == Aurora::ENABLE_VERTEX_PROGRAM)
             cm_bEnabledVertexProgram = true;
+        else if (nCap == Aurora::ENABLE_CULL_FACE)
+            Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
     }
     else
         Dx9State::SetRenderState(eState, TRUE);
@@ -560,6 +558,8 @@ inline void D3DRender::Disable(Aurora::AuroraEnableEnums nCap)
             cm_lpd3dDevice->SetTexture(cm_uiCurrentStage, NULL);
             SetCurrentStageTID(cm_uiCurrentStage, 0);
         }
+        else if (nCap == Aurora::ENABLE_CULL_FACE)
+            Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
     }
     else
         Dx9State::SetRenderState(eState, FALSE);

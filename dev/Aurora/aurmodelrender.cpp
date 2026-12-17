@@ -10,6 +10,8 @@
 #include "aurlightmanager.h"
 #include "aurrenderdx.h"
 #include "partcollision.h"
+#include "aurtexcontrol.h"
+#include "aurshadowmanager.h"
 
 #include <string.h>
 #include <math.h>
@@ -20,6 +22,7 @@
 extern int enablerender;
 extern int g_nRenderAABBs;
 extern int gpushadows;
+extern int wireframe;
 
 int counttrans = 0;
 int countgobs = 0;
@@ -1981,6 +1984,76 @@ bool PartDanglyBone::IsRenderable()
 {
     return g_nRenderDanglyBones != 0;
 }
+// PC 0x005FB320
+void Gob::Render()
+{
+    if (m_nMotionTrailFrame >= 0 && RenderSystem::r_settings.m_bMotionTrails)
+    {
+        Vector vDirection = m_vPreviousPosition - m_vPosition;
+        if (magnitudesqr(vDirection) > 0.0625f)
+        {
+            vDirection.FastNormalize();
+            int nFrame = 0;
+            do
+            {
+                m_vMotionTrailPosition[nFrame] = vDirection * ((float)nFrame * 0.25f) + m_vPosition;
+                m_qMotionTrailOrientation[nFrame] = m_qOrientation;
+                nFrame++;
+            } while (nFrame < 4);
+            m_nMotionTrailFrame = 3;
+        }
+        else
+        {
+            m_nMotionTrailFrame = 0;
+        }
+    }
+
+    if (m_pRootPart != 0 && GetObjectFlags(0x8000000) && GetTotalAlpha() != 0.0f)
+    {
+        ++countgobs;
+        SetObjectFlags(0x200000);
+        D3DRender::SetVertexShaderConstant(6, m_vRimLightColor.m_fX, m_vRimLightColor.m_fY, m_vRimLightColor.m_fZ, 1.0f);
+        D3DRender::SetVertexShaderConstant(7, m_vRimLightPosition.m_fX, m_vRimLightPosition.m_fY,
+                                           m_vRimLightPosition.m_fZ, 1.0f);
+        float fExternalSpeed = TextureController::externalspeed;
+        TextureController::externalspeed = m_fAnimationSpeed;
+        if (m_nMotionTrailFrame > 0)
+        {
+            float fModAlpha = m_fModAlpha;
+            Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+            for (int nFrame = m_nMotionTrailFrame; nFrame >= 0; nFrame--)
+            {
+                SetModAlpha(((float)(4 - nFrame) * 0.13f + 0.01f) * fModAlpha);
+                D3DRender::PushCurrentMatrix();
+                D3DRender::Transform(m_vMotionTrailPosition[nFrame], m_qMotionTrailOrientation[nFrame]);
+                if (m_fScale != 1.0f)
+                {
+                    D3DRender::Scale(m_fScale, m_fScale, m_fScale);
+                }
+                PartDraw(m_pRootPart, false, m_pRootPart->AsPartGob() != 0);
+                D3DRender::PopCurrentMatrix();
+            }
+            SetModAlpha(fModAlpha);
+            Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+        }
+        D3DRender::PushCurrentMatrix();
+        D3DRender::Transform(m_vPosition, m_qOrientation);
+        if (m_fScale != 1.0f)
+        {
+            D3DRender::Scale(m_fScale, m_fScale, m_fScale);
+        }
+        PartDraw(m_pRootPart, false, m_pRootPart->AsPartGob() != 0);
+        TextureController::externalspeed = fExternalSpeed;
+        m_vPreviousPosition = m_vPosition;
+        m_qPreviousOrientation = m_qOrientation;
+        D3DRender::PopCurrentMatrix();
+    }
+    else
+    {
+        m_vPreviousPosition = m_vPosition;
+        m_qPreviousOrientation = m_qOrientation;
+    }
+}
 // PC 0x005FB720
 void PartTriMesh::SetupVertexArrays()
 {
@@ -1996,5 +2069,385 @@ void PartTriMesh::SetupVertexArrays()
                                             g_CurVertToken[nStream], pNode->m_nVertexCount, pNode,
                                             pNode->m_pVertexData->m_anOffset[nStream], nStream);
         }
+    }
+}
+// PC 0x005FB7D0
+void RenderFabricLightMapped(PartTriMesh* pPart)
+{
+    if (currentscene == 0 || currentscene->m_pLightManager == 0)
+    {
+        RenderBase(pPart);
+    }
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pNode;
+    CBaseMaterial* pMaterial = pPart->m_pLocalMaterial;
+    if (pMaterial == 0)
+    {
+        pMaterial = pNode->m_pNodeMaterial;
+    }
+    D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
+    VertexProgram* pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FABRIC_LIGHTMAPPED];
+    if (pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR)
+    {
+        pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FABRIC_LIGHTMAPPED_COLOR];
+    }
+    pProgram->Enable();
+    currentscene->m_nShadowGobCount = 1;
+
+    float afConstant[4];
+    afConstant[0] = pPart->m_fTextureWCoord;
+    afConstant[1] = 0.0f;
+    afConstant[2] = 0.0f;
+    afConstant[3] = 0.0f;
+    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(14, afConstant, 1);
+    afConstant[0] = 0.0f;
+    afConstant[1] = 2.0f;
+    afConstant[2] = 0.5f;
+    afConstant[3] = 1.0f;
+    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(17, afConstant, 1);
+    currentscene->m_nShadowCount = 15;
+
+    CAurObjectLightContainer* pContainer = &currentscene->m_pLightManager->m_DynamicLightContainer;
+    PartLight* pFirstLight = 0;
+    if (pContainer->m_nRenderLights > 0)
+    {
+        pFirstLight = pContainer->m_pRenderLights[0];
+    }
+    PartLight* pLight = 0;
+    for (int nLight = 0; nLight < pContainer->m_nRenderLights; nLight++)
+    {
+        if (pContainer->m_pRenderLights[nLight]->m_nAffectType & 1)
+        {
+            pLight = pContainer->m_pRenderLights[nLight];
+            break;
+        }
+    }
+    if (pLight != 0)
+    {
+        afConstant[0] = pLight->m_vWorldPosition.m_fX;
+        afConstant[1] = pLight->m_vWorldPosition.m_fY;
+        afConstant[2] = pLight->m_vWorldPosition.m_fZ;
+        afConstant[3] = 0.0f;
+        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(18, afConstant, 1);
+        afConstant[0] = 1.0f;
+        afConstant[1] = 0.0f;
+    }
+    else if (pFirstLight != 0)
+    {
+        afConstant[0] = pFirstLight->m_vWorldPosition.m_fX;
+        afConstant[1] = pFirstLight->m_vWorldPosition.m_fY;
+        afConstant[2] = pFirstLight->m_vWorldPosition.m_fZ;
+        afConstant[3] = 0.0f;
+        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(18, afConstant, 1);
+        afConstant[0] = 1.0f;
+        afConstant[1] = 1.0f;
+    }
+    else
+    {
+        afConstant[0] = 0.0f;
+        afConstant[1] = 0.0f;
+    }
+    afConstant[2] = 0.0f;
+    afConstant[3] = 0.0f;
+    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(19, afConstant, 1);
+
+    int nShader;
+    if (pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR)
+    {
+        nShader = 7;
+        D3DRender::EnablePixelShaders(nShader, true, pMaterial->m_pTexture0, pMaterial->m_pTexture1,
+                                      pMaterial->m_pTexture2, 0);
+    }
+    else
+    {
+        D3DRender::cm_uiCurrentStage = 3;
+        D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
+        nShader = 6;
+        D3DRender::EnablePixelShaders(nShader, true, pMaterial->m_pTexture0, pMaterial->m_pTexture1,
+                                      pMaterial->m_pTexture2, pPart->m_pTexture1);
+    }
+
+    float fAlpha = pPart->m_fAlpha;
+    if (pPart->m_pAurObject != 0)
+    {
+        fAlpha *= pPart->m_pAurObject->GetTotalAlpha();
+    }
+    float afColor[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+    afColor[0] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
+    afColor[1] = (pMaterial->m_vDecalMultiplier.m_fY - 0.5f) * 2.0f;
+    afColor[2] = (pMaterial->m_vDecalMultiplier.m_fZ - 0.5f) * 2.0f;
+    afColor[3] = fAlpha;
+    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(1, afColor, 1);
+
+    ++countparts;
+    MdlNodeTriMesh* pMesh = (MdlNodeTriMesh*)pPart->m_pNode;
+    if (pMesh->m_nTextureCount < 1)
+    {
+        D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
+    }
+    pPart->PushPrimitives();
+    if (pMesh->m_nTextureCount < 1)
+    {
+        D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
+    }
+    D3DRender::EnablePixelShaders(nShader, false, 0, 0, 0, 0);
+    D3DRender::cm_uiCurrentStage = 3;
+    D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
+    D3DRender::cm_uiCurrentStage = 0;
+    D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
+}
+// PC 0x005FBBB0
+void PartTriMesh::Draw(bool bRenderChildren)
+{
+    if (m_pAurObject == 0)
+    {
+        if (!IsRenderable())
+        {
+            return;
+        }
+        D3DRender::PushCurrentMatrix();
+        TransformModelviewMatrix();
+    }
+    MdlNodeTriMesh* pNode = m_pNode->AsMdlNodeTriMesh();
+    CBaseMaterial* pMaterial = m_pLocalMaterial;
+    if (pMaterial == 0)
+    {
+        pMaterial = pNode->m_pNodeMaterial;
+    }
+    pNode->HasTangentBases();
+    TransformTextureMatrix();
+    if (pMaterial != 0 && pMaterial->m_bDoublesided)
+    {
+        D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
+    }
+    if (!bRenderChildren)
+    {
+        int nRenderPath = 1;
+        if (pMaterial != 0)
+        {
+            nRenderPath = pMaterial->m_nRenderPathID;
+        }
+        if (nRenderPath == g_OmitRenderPath)
+        {
+            return;
+        }
+        switch (nRenderPath)
+        {
+        case 1:
+            if (pMaterial != 0)
+            {
+                RenderFlatDecal(this);
+            }
+            else if (m_pTexture1 != 0)
+            {
+                currentscene->m_nShadowCount = 0;
+                currentscene->m_nShadowGobCount = 0;
+            }
+            else
+            {
+                RenderFlatNonTextured(this);
+            }
+            break;
+        case 7:
+            RenderEnvironmentMapped(this, false);
+            break;
+        case 8:
+        {
+            int nRimLighting = enablerimlighting;
+            enablerimlighting = 0;
+            RenderLightMapped(this);
+            enablerimlighting = nRimLighting;
+            break;
+        }
+        case 9:
+        {
+            int nRimLighting = enablerimlighting;
+            enablerimlighting = 0;
+            RenderOverlayLightMapped(this);
+            enablerimlighting = nRimLighting;
+            break;
+        }
+        case 10:
+            RenderIrradianceSphereMapped(this, false);
+            break;
+        case 11:
+        {
+            int nRimLighting = enablerimlighting;
+            enablerimlighting = 0;
+            RenderIrradianceSphereMappedLight(this, false);
+            enablerimlighting = nRimLighting;
+            break;
+        }
+        case 12:
+            D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
+            D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
+            RenderGlazeEnv(this, false);
+            Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+            D3DRender::SetStencilMask(0);
+            D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_DEPTHBIAS, nDepthBias);
+            D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_SLOPESCALEDEPTHBIAS, nScaledDepthBias);
+            RenderGlaze(this, false);
+            D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_DEPTHBIAS, 0);
+            D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_SLOPESCALEDEPTHBIAS, 0);
+            Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+            D3DRender::SetStencilMask(255);
+            D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
+            D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
+            break;
+        case 13:
+        {
+            D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
+            D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
+            int nRimLighting = enablerimlighting;
+            enablerimlighting = 0;
+            RenderGlazeLightMappedEnvPass(this, false);
+            Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+            D3DRender::SetStencilMask(0);
+            D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_DEPTHBIAS, nDepthBias);
+            D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_SLOPESCALEDEPTHBIAS, nScaledDepthBias);
+            RenderGlazeLightMapped(this, false);
+            D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_DEPTHBIAS, 0);
+            D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_SLOPESCALEDEPTHBIAS, 0);
+            Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+            D3DRender::SetStencilMask(255);
+            D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
+            enablerimlighting = nRimLighting;
+            D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
+            break;
+        }
+        case 14:
+            RenderFabric(this);
+            break;
+        case 15:
+        {
+            int nRimLighting = enablerimlighting;
+            enablerimlighting = 0;
+            RenderFabricLightMapped(this);
+            enablerimlighting = nRimLighting;
+            break;
+        }
+        case 16:
+        {
+            int nRimLighting = enablerimlighting;
+            enablerimlighting = 0;
+            RenderFresnelLightMapped(this);
+            enablerimlighting = nRimLighting;
+            break;
+        }
+        case 17:
+            RenderFlatRimLight(this);
+            break;
+        case 18:
+            RenderFlatRimLightTintMask(this);
+            break;
+        case 19:
+            RenderBumpedIrradiance(this);
+            break;
+        }
+    }
+    if (pMaterial != 0 && pMaterial->m_bDoublesided)
+    {
+        D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
+    }
+    RestoreTextureMatrix();
+    if (m_pAurObject == 0)
+    {
+        D3DRender::PopCurrentMatrix();
+    }
+}
+// PC 0x005FC260
+void PartCloth::DrawFromBucket(bool bRenderChildren)
+{
+    if (m_pAurObject != 0 && m_pAurObject->GetObjectFlags(0x80000))
+    {
+        LightManager* pLightManager = currentscene->m_pLightManager;
+        if (m_pAurObject == 0)
+        {
+            pLightManager->SetupRenderLights(m_pAurObject->m_vPosition, m_pAurObject->m_fReserved1E8, DeltaT, 3, 2,
+                                             m_pAurObject->m_pLightContainer);
+        }
+        else
+        {
+            pLightManager->SetupRenderLights(m_pAurObject->m_pLightContainer);
+        }
+        Dx9State::SetRenderState(D3DRS_FILLMODE, fillTranslationTable[wireframe ? Aurora::FILL_LINE : Aurora::FILL_SOLID]);
+        CBaseMaterial* pMaterial = m_pLocalMaterial;
+        if ((pMaterial != 0 || (pMaterial = ((MdlNodeTriMesh*)m_pNode)->m_pNodeMaterial) != 0) &&
+            pMaterial->m_nRenderPathID != 14)
+        {
+            m_pAurObject->m_pScene->m_pLightManager->m_fFadeRate = -1.0f;
+            D3DRender::SetFrontFace(0);
+            PartTriMesh::Mat();
+            PartTriMesh::Draw(bRenderChildren);
+            m_pAurObject->m_pScene->m_pLightManager->m_fFadeRate = 1.0f;
+            D3DRender::SetFrontFace(1);
+            PartTriMesh::Draw(bRenderChildren);
+            PartTriMesh::UnMat();
+        }
+        else
+        {
+            PartTriMesh::Mat();
+            D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
+            PartTriMesh::Draw(bRenderChildren);
+            PartTriMesh::UnMat();
+            D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
+        }
+    }
+}
+// PC 0x005FC440
+void Gob::PartVolumeProject(Part* pPart, Vector vPoint, float fDistance, Plane cPlane)
+{
+    MdlNodeTriMesh* pTriMesh = 0;
+    Part* pShadowPart;
+    if (m_pShadowGraft != 0)
+    {
+        pShadowPart = m_pShadowGraft->GetShadowPart(pPart->m_pNode->m_nNodeID);
+    }
+    else
+    {
+        pShadowPart = pPart;
+    }
+    if (pShadowPart == 0 ||
+        (pShadowPart->m_bIncludeChildBounds &&
+         (!pShadowPart->m_pNode->IsMdlNodeTriMesh() ||
+          (pTriMesh = (MdlNodeTriMesh*)pShadowPart->m_pNode)->m_nShadow != 1 || m_nShadowMode != 2)))
+    {
+        D3DRender::PushCurrentMatrix();
+        if (pPart == m_pRootPart)
+        {
+            D3DRender::Transform(m_vPosition, m_qOrientation);
+            if (m_fShadowScale * m_fScale != 1.0f)
+            {
+                float fScale = m_fShadowScale * m_fScale;
+                D3DRender::Scale(fScale, fScale, fScale);
+            }
+        }
+        Plane cPartPlane;
+        if (!pPart->m_pNode->IsMdlNodeGob())
+        {
+            D3DRender::Transform(pPart->m_vPosition, pPart->m_qOrientation);
+        }
+        ++counttrans;
+        if (pPart->m_fScale != 1.0f)
+        {
+            D3DRender::Scale(pPart->m_fScale, pPart->m_fScale, pPart->m_fScale);
+        }
+        if (!vPoint.IsZero())
+        {
+            if (pPart->AsPartTriMesh() != 0 && ((MdlNodeTriMesh*)pPart->m_pNode)->IsBeaming())
+            {
+                SetBeaming();
+            }
+            if (pTriMesh != 0 && pTriMesh->m_nShadow != 0 &&
+                (pTriMesh->m_nShadow == 3 || pTriMesh->m_nShadow == m_nShadowMode))
+            {
+                pShadowPart->Project(vPoint, fDistance, cPartPlane, 0);
+            }
+        }
+        for (int nChild = 0; nChild < pPart->m_lstChildren.m_nCount; nChild++)
+        {
+            PartVolumeProject(pPart->m_lstChildren[nChild], vPoint, fDistance, cPartPlane);
+        }
+        Dx9State::SetRenderState(D3DRS_STENCILENABLE, TRUE);
+        D3DRender::PopCurrentMatrix();
     }
 }

@@ -1218,9 +1218,9 @@ void Gob::SetMotionTrail(int bEnable)
 {
     if (bEnable && m_nMotionTrailFrame < 0)
     {
-        m_vMotionTrailPosition = m_vPosition;
+        m_vMotionTrailPosition[0] = m_vPosition;
         m_nMotionTrailFrame = 0;
-        m_qMotionTrailOrientation = m_qOrientation;
+        m_qMotionTrailOrientation[0] = m_qOrientation;
     }
     else
     {

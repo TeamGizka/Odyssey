@@ -26,7 +26,11 @@ struct RenderSettings
     bool m_bReserved15;
     bool m_bSoftwareSkinning;
     bool m_bReserved17;
-    int m_anReserved18[3];
+    int m_anReserved18[2];
+    bool m_bReserved20;
+    bool m_bReserved21;
+    bool m_bMotionTrails;
+    bool m_bReserved23;
 };
 
 class RenderSystem

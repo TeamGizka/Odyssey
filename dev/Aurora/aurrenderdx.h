@@ -224,6 +224,7 @@ extern DWORD nScaledDepthBias;
 extern bool bInD3dScene;
 extern bool g_bDxScreenshot;
 extern D3DRENDERSTATETYPE enableTranslationTable[];
+extern DWORD fillTranslationTable[];
 extern D3DSAMPLERSTATETYPE texParamTranslationTable[];
 
 class AuroraShaderObject
@@ -271,6 +272,8 @@ public:
     static void SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount);
     static void SetMipMapLODBias(int nStage, float fBias);
     static void SetCurrentStageTID(unsigned int nStage, unsigned int nTID);
+    static void SetFrontFace(int nWinding);
+    static void SetStencilMask(unsigned int nMask);
     static void SetStencilOp(Aurora::AuroraStencilOps nFail, Aurora::AuroraStencilOps nZFail, Aurora::AuroraStencilOps nPass);
     static void SetStencilFunc(Aurora::AuroraCompareFuncs nFunc, int nReference, unsigned int nMask);
     static void RenderObjectsVC(Aurora::AuroraPrimitiveTypes nType, unsigned long nPool, int nCount);
