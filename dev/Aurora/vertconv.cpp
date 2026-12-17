@@ -318,7 +318,7 @@ void GenericVertexConv(const unsigned char* pXbVertices, MdlNodeTriMesh* pNode)
 
     pNode->m_nPositionOffset = anPcOffset[0];
     pNode->m_nNormalOffset = anPcOffset[5];
-    pNode->m_nReservedC4 = anPcOffset[6];
+    pNode->m_nColorOffset = anPcOffset[6];
     pNode->m_nTexCoord0Offset = anPcOffset[1];
     pNode->m_nTexCoord1Offset = anPcOffset[2];
     pNode->m_nTexCoord2Offset = anPcOffset[3];

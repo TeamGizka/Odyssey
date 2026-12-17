@@ -10,6 +10,8 @@
 
 namespace Aurora
 {
+enum AuroraBufferRequestType { POOL_VERTEX = 0, POOL_INDEX = 1 };
+
 enum AuroraPrimitiveTypes
 {
     PRIMITIVE_POINTS = 0,
@@ -162,6 +164,17 @@ enum AuroraBlendModes
 extern int rendervolumesassolids;
 extern int g_nScreenWidth;
 extern int g_nScreenHeight;
+
+struct RenderVertexN
+{
+    Vector normal;
+};
+
+struct RenderVertexT
+{
+    float u;
+    float v;
+};
 
 struct RenderVertexVT
 {

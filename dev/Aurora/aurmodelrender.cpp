@@ -2053,7 +2053,7 @@ bool PartCollision::IsRenderable()
 // PC 0x005FB290
 bool PartAABB::IsRenderable()
 {
-    if (g_nRenderAABBs != 0 && m_pNode->AsMdlNodeAABB()->m_nReserved128 != 0 && m_fAlpha > 0.001f)
+    if (g_nRenderAABBs != 0 && m_pNode->AsMdlNodeAABB()->m_lVertices.m_nCount != 0 && m_fAlpha > 0.001f)
     {
         return true;
     }

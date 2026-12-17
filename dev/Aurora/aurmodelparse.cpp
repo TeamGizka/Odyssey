@@ -778,12 +778,12 @@ void ModelParsingFlags::Clear()
     m_pModel = 0;
     m_pNode = 0;
     m_pAnimation = 0;
-    m_bReserved10C = 0;
+    m_bMergeAsciiVertices = 0;
     m_nSensitive = -1;
     m_sNodeName[0] = 0;
-    m_sReserved48[0] = 0;
-    m_sReserved88[0] = 0;
-    m_sReservedC8[0] = 0;
+    m_sSkinStumpModel[0] = 0;
+    m_sSkinStumpNode[0] = 0;
+    m_sSkinStumpAttachNode[0] = 0;
     for (int i = 0; i < m_lTransitionSnaps.m_nCount; i++)
     {
         if (m_lTransitionSnaps[i] != 0)
@@ -1661,12 +1661,12 @@ void ModelParsingFlags::Copy(const ModelParsingFlags& other)
     m_pModel = other.m_pModel;
     m_pNode = other.m_pNode;
     m_pAnimation = other.m_pAnimation;
-    m_bReserved10C = other.m_bReserved10C;
+    m_bMergeAsciiVertices = other.m_bMergeAsciiVertices;
     m_nSensitive = other.m_nSensitive;
     memcpy(m_sNodeName, other.m_sNodeName, sizeof(m_sNodeName));
-    memcpy(m_sReserved48, other.m_sReserved48, sizeof(m_sReserved48));
-    memcpy(m_sReserved88, other.m_sReserved88, sizeof(m_sReserved88));
-    memcpy(m_sReservedC8, other.m_sReservedC8, sizeof(m_sReservedC8));
+    memcpy(m_sSkinStumpModel, other.m_sSkinStumpModel, sizeof(m_sSkinStumpModel));
+    memcpy(m_sSkinStumpNode, other.m_sSkinStumpNode, sizeof(m_sSkinStumpNode));
+    memcpy(m_sSkinStumpAttachNode, other.m_sSkinStumpAttachNode, sizeof(m_sSkinStumpAttachNode));
     int nCount = other.m_lTransitionSnaps.m_nCount;
     m_lTransitionSnaps.allocate(nCount);
     m_lTransitionSnaps.m_nCount = nCount;

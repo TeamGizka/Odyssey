@@ -197,6 +197,9 @@ enum MdlNodeType
     MDL_NODE_ANIM = 0x40000
 };
 
+// Two vertices of different meshes closer than this on every axis share one normal.
+#define MDL_SKIN_SEAM_TOLERANCE 0.001f
+
 class MdlNode
 {
 public:
@@ -265,7 +268,13 @@ public:
     Part* CreateInstanceDispatch();
     char* TranslateNodeName();
     void PostProcessDispatch(int nPass, MdlNode* pRoot);
+    float RecursiveGetMaxAnimDistance(Model* pSupermodel, MdlNode* pNode);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
+    int CreateSkinNodeList(List<MdlNodeTriMesh*>& lstNodes);
+    bool ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, const Vector& vPosition,
+                                  const Quaternion& qOrientation, const Vector& vPoint, Vector& vNormal,
+                                  bool bTransformPoint);
+    void ProcessSkinSeams();
     void ParseFieldDispatch(char* szField);
     void InternalParseField(char* szField);
     static void InternalParseControl(char* szField, List<GenericController>& lstControllers,

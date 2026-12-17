@@ -504,6 +504,8 @@ extern CHitInfo DefaultHitInfo;
 CAurScene* NewCAurScene(char* sName);
 Scene* FindScene(char* sName);
 void ProjectDynamicShadow(Gob* pGob, PartLight* pLight);
+bool IsNonShadowedRoomGobName(char* sGobName, char* sModelName);
+bool IsShadowedRoomGobName(char* sGobName, char* sModelName);
 MdlNode* findnode(MdlNode* pNode, char* sName);
 void ComputePartBBox(PartTriMesh* pTriMesh);
 bool AurSetGlobalWind(Vector vWind);

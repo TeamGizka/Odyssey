@@ -40,6 +40,7 @@ class AnimRun;
 
 class Animation;
 class VertexData;
+struct RenderVertexT;
 class CShadowGraft;
 class MdlNodeAnim;
 class PartCollision;
@@ -171,8 +172,8 @@ class TransitionSnap_PostProcess
 public:
     void ParseField(char* sField);
 
-    char m_sAnimation[64];
-    char m_sNode[64];
+    char m_sFirstNode[64];
+    char m_sSecondNode[64];
     Vector m_vPosition;
     Quaternion m_qOrientation;
 };
@@ -201,11 +202,11 @@ public:
     Model* m_pModel;
     MdlNode* m_pNode;
     char m_sNodeName[64];
-    char m_sReserved48[64];
-    char m_sReserved88[64];
-    char m_sReservedC8[64];
+    char m_sSkinStumpModel[64];
+    char m_sSkinStumpNode[64];
+    char m_sSkinStumpAttachNode[64];
     Animation* m_pAnimation;
-    char m_bReserved10C;
+    char m_bMergeAsciiVertices;
     int m_nSensitive;
     List<TransitionSnap_PostProcess*> m_lTransitionSnaps;
 };
@@ -222,8 +223,8 @@ public:
 class TransitionSnap
 {
 public:
-    int m_nAnimation;
-    int m_nNode;
+    MdlNode* m_pFirstNode;
+    MdlNode* m_pSecondNode;
     Vector m_vPosition;
     Quaternion m_qOrientation;
 };
@@ -256,7 +257,7 @@ public:
     int m_nVertexDataSize;
     void* m_pVertexResource;
     List<char*> m_lNames;
-    char m_bReservedCC;
+    char m_bAnimatedUVs;
     char m_bReservedCD;
     short m_nReservedCE;
     List<TransitionSnap> m_lTransitionSnaps;
@@ -601,8 +602,21 @@ public:
                                      TightList<unsigned short>& lstControllerKeys,
                                      TightList<float>& lstControllerData);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
+    bool InternalAsciiPositionsEqual(int nFirst, int nSecond);
+    void InternalUpdateIndicesForMergedAsciiPositions(const List<int>& lstMerged);
+    void CreateInterleavedData();
+    bool InternalVerifyValidTriMeshData();
+    void InternalCreateProcessedVertices();
+    bool AsciiPositionsEqualDispatch(int nFirst, int nSecond);
+    void UpdateIndicesForMergedAsciiPositionsDispatch(const List<int>& lstMerged);
+    void InternalCreateMergedAsciiPositions(const List<int>& lstMerged);
+    void AddShadowFins();
     bool VerifyValidTriMeshDataDispatch();
+    void InternalRemoveTemporaryArrays();
+    void CreateMergedAsciiPositionsDispatch(const List<int>& lstMerged);
+    void MergeAsciiVertices();
     void PostProcessAsciiVertices();
+    void OptimizeFacesForTriLists();
     void CreateProcessedVerticesDispatch();
     void BuildIndexArrays();
     void CalculatePlaneValues();
@@ -630,7 +644,7 @@ public:
     unsigned long m_nVertexFormat;
     int m_nPositionOffset;
     int m_nNormalOffset;
-    int m_nReservedC4;
+    int m_nColorOffset;
     int m_nTexCoord0Offset;
     int m_nTexCoord1Offset;
     int m_nTexCoord2Offset;
@@ -694,6 +708,9 @@ public:
     void InternalParseField(char* szField);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     void PostProcessBones(MdlNode* pAttachRoot);
+    bool InternalAsciiPositionsEqual(int nFirst, int nSecond);
+    bool InternalVerifyValidTriMeshData();
+    void InternalCreateMergedAsciiPositions(const List<int>& lstMerged);
     void InternalCreateProcessedVertices();
 
     List<SkinVertexWeight> m_lstSkinWeights;
@@ -743,14 +760,11 @@ public:
     Part* InternalCreateInstance();
     ~MdlNodeAABB();
     void InternalParseField(char* szField);
+    void CreateCPUData();
 
     AABB* m_pAABBTree;
-    Vector* m_pVertices;
-    int m_nReserved128;
-    int m_nReserved12C;
-    int m_nReserved130;
-    int m_nReserved134;
-    int m_nReserved138;
+    List<Vector> m_lVertices;
+    List<RenderVertexT> m_lTextureCoordinates;
     List<float> m_lPuddleFaces;
 };
 
@@ -771,10 +785,24 @@ public:
         char m_sPart[32];
     };
 
+    struct NormalCalc
+    {
+        int m_nVertex;
+        int m_nFirst;
+        int m_nSecond;
+
+        bool operator==(const NormalCalc& other) const
+        {
+            return m_nVertex == other.m_nVertex;
+        }
+    };
+
     MdlNodeCloth(char* sName);
     Part* InternalCreateInstance();
     ~MdlNodeCloth();
     void InternalParseField(char* szField);
+    void InternalUpdateIndicesForMergedAsciiPositions(const List<int>& lstMerged);
+    void InternalCreateProcessedVertices();
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     void GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset);
 
@@ -788,12 +816,8 @@ public:
     int m_nAccuracy;
     float m_fWindMultiplier;
     int m_nCenterVertex;
-    int m_nReserved178;
-    int m_nReserved17C;
-    int m_nReserved180;
-    int m_nReserved184;
-    int m_nReserved188;
-    int m_nReserved18C;
+    List<NormalCalc> m_lNormalCalcs;
+    List<Vector> m_lPreviousPositions;
     Vector* m_pVertexPositions;
     List<int> m_lBoundsVertices;
     char m_bReserved1A0;
@@ -810,6 +834,7 @@ public:
     Part* InternalCreateInstance();
     ~MdlNodeWeaponTrail();
     void InternalParseField(char* szField);
+    bool InternalVerifyValidTriMeshData();
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     void EnableAdditiveBlend(bool bEnable);
     void EnableSplines(bool bEnable);

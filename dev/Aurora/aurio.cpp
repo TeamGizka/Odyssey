@@ -429,21 +429,22 @@ void Input::InputBinary::ResetAABB(MdlNodeAABB* pNode,
                                    unsigned char* pModelData,
                                    unsigned char* pVertexData)
 {
-    if (pNode->m_nReserved128 != 0)
+    if (pNode->m_lVertices.m_nCount != 0)
     {
-        pNode->m_pVertices = (Vector*)(pModelData + (unsigned int)pNode->m_pVertices);
+        pNode->m_lVertices.m_pList = (Vector*)(pModelData + (unsigned int)pNode->m_lVertices.m_pList);
     }
     else
     {
-        pNode->m_pVertices = 0;
+        pNode->m_lVertices.m_pList = 0;
     }
-    if (pNode->m_nReserved134 != 0)
+    if (pNode->m_lTextureCoordinates.m_nCount != 0)
     {
-        pNode->m_nReserved130 += (int)pModelData;
+        pNode->m_lTextureCoordinates.m_pList =
+            (RenderVertexT*)(pModelData + (unsigned int)pNode->m_lTextureCoordinates.m_pList);
     }
     else
     {
-        pNode->m_nReserved130 = 0;
+        pNode->m_lTextureCoordinates.m_pList = 0;
     }
     if (pNode->m_lPuddleFaces.m_nCount != 0)
     {
@@ -584,21 +585,22 @@ void Input::InputBinary::ResetCloth(MdlNodeCloth* pNode,
     {
         pNode->m_lCollisionVolumes.m_pList = 0;
     }
-    if (pNode->m_nReserved17C != 0)
+    if (pNode->m_lNormalCalcs.m_nCount != 0)
     {
-        pNode->m_nReserved178 += (int)pModelData;
+        pNode->m_lNormalCalcs.m_pList =
+            (MdlNodeCloth::NormalCalc*)(pModelData + (unsigned int)pNode->m_lNormalCalcs.m_pList);
     }
     else
     {
-        pNode->m_nReserved178 = 0;
+        pNode->m_lNormalCalcs.m_pList = 0;
     }
-    if (pNode->m_nReserved188 != 0)
+    if (pNode->m_lPreviousPositions.m_nCount != 0)
     {
-        pNode->m_nReserved184 += (int)pModelData;
+        pNode->m_lPreviousPositions.m_pList = (Vector*)(pModelData + (unsigned int)pNode->m_lPreviousPositions.m_pList);
     }
     else
     {
-        pNode->m_nReserved184 = 0;
+        pNode->m_lPreviousPositions.m_pList = 0;
     }
     if (pNode->m_nVertexCount > 0)
     {
@@ -1159,8 +1161,10 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
     }
     for (i = 0; i < pModel->m_lTransitionSnaps.m_nCount; ++i)
     {
-        pModel->m_lTransitionSnaps.m_pList[i].m_nAnimation += (int)pModelData;
-        pModel->m_lTransitionSnaps.m_pList[i].m_nNode += (int)pModelData;
+        pModel->m_lTransitionSnaps.m_pList[i].m_pFirstNode =
+            (MdlNode*)((int)pModel->m_lTransitionSnaps.m_pList[i].m_pFirstNode + (int)pModelData);
+        pModel->m_lTransitionSnaps.m_pList[i].m_pSecondNode =
+            (MdlNode*)((int)pModel->m_lTransitionSnaps.m_pList[i].m_pSecondNode + (int)pModelData);
     }
 
     if (pModel->m_pBinaryData != 0)

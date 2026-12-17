@@ -1727,7 +1727,7 @@ void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled)
 // PC 0x005AB0D0
 Vector* PartAABB::GetVertex(int nIndex)
 {
-    return &((MdlNodeAABB*)m_pNode)->m_pVertices[nIndex];
+    return &((MdlNodeAABB*)m_pNode)->m_lVertices[nIndex];
 }
 // PC 0x005AB3C0
 char* Part::Name()
@@ -3174,5 +3174,5 @@ Model::Model(char* sName)
     m_nVertexDataSize = 0;
     m_pVertexResource = 0;
     m_lNames.m_nCount = 0;
-    m_bReservedCC = 0;
+    m_bAnimatedUVs = 0;
 }

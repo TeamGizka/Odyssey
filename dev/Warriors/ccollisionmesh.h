@@ -120,7 +120,7 @@ public:
     {
         if (m_pAurRoom && m_pAurRoom->m_pWalkMesh && m_pAurRoom->m_pWalkMesh->m_pNode)
         {
-            return ((MdlNodeAABB*)m_pAurRoom->m_pWalkMesh->m_pNode)->m_nReserved128;
+            return ((MdlNodeAABB*)m_pAurRoom->m_pWalkMesh->m_pNode)->m_lVertices.m_nCount;
         }
         return 0;
     }
