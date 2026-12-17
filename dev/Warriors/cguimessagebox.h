@@ -3,6 +3,10 @@
 
 #include "cgui.h"
 #include "cguidrawable.h"
+#include "cgamepause.h"
+
+class CTrigger;
+class CManagerWarriors;
 
 // The button labels of the minigame confirmation
 #define TLK_STRREF_MG_CONFIRMATION_YES  28504
@@ -17,6 +21,13 @@
 class CPanelConfirmation : public CGuiPanel
 {
 public:
+    CPanelConfirmation(CManagerWarriors* pManager);
+    virtual ~CPanelConfirmation();
+
+    void OnSelectButton(CGuiControl* pControl, long nParam);
+    void OnBackButton(CGuiControl* pControl, long nParam);
+    void InitSize();
+    void RecenterButtons();
     void HideCancelButton(int bHide);
     void DoAutoPause();
     void SetTextLabel(unsigned int nStrRef);
@@ -24,15 +35,15 @@ public:
     void SetNoScript(CResRef cNoScript);
     void SetMGData(int nGroupId, const CExoString& sArea, const CExoString& sWaypoint);
 
-    unsigned char m_pReserved212[496];      // +212, not named yet
+    CGuiLabel m_lblConfirmation;            // +212
     CGuiButton m_btnYes;                    // +708
     CGuiButton m_btnNo;                     // +1416
-    unsigned char m_pReserved2124[4];       // +2124, not named yet
+    CGamePause* m_pGamePause;               // +2124
     CResRef m_cNoScript;                    // +2128
     CExoString m_sMGArea;                   // +2144
     CExoString m_sMGWaypoint;               // +2156
     int m_nMGGroupId;                       // +2168
-    unsigned char m_pReserved2172[4];       // +2172, not named yet
+    CTrigger* m_pTransitionTrigger;         // +2172
     int m_bMGConfirmation;                  // +2176
 };
 

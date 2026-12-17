@@ -18,6 +18,10 @@ class CInputTypeManager;
 class CActionTrigger;
 class CManagerWarriors;
 
+// The size of the screen the layouts are made for.
+#define GUI_SCREEN_WIDTH            640
+#define GUI_SCREEN_HEIGHT           480
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiMouseInfo
 ///////////////////////////////////////////////////////////////////////////////
@@ -178,6 +182,13 @@ public:
     CGuiControl* GetActiveControl()
     {
         return m_pActiveControl;
+    }
+    void CenterPanel()
+    {
+        CGuiExtent cExtent = m_cExtent;
+        cExtent.m_nLeft = (GUI_SCREEN_WIDTH - cExtent.m_nWidth) / 2;
+        cExtent.m_nTop = (GUI_SCREEN_HEIGHT - cExtent.m_nHeight) / 2;
+        SetExtent(cExtent);
     }
     void SetAlpha(float fAlpha)
     {
