@@ -89,7 +89,9 @@ public:
     CExoString m_sReserved148;              // +148, not named yet
     int m_nReserved160;                     // +160, not named yet
     CExoString m_sReserved164;              // +164, not named yet
-    float m_afReserved176[3];               // +176, not named yet
+    float m_fReserved176;                   // +176, not named yet
+    float m_fRangeMod;                      // +180, scales the range of a move's spell
+    float m_fReserved184;                   // +184, not named yet
     int m_nReserved188;                     // +188, not named yet
     int m_nReserved192;                     // +192, not named yet
 };

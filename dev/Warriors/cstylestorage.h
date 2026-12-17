@@ -20,10 +20,10 @@ public:
     int m_nReserved12;                      // +12, not named yet
     int m_nInput;                           // +16, the button combination (0x100, 0x101...)
     int m_nReserved20;                      // +20, not named yet
-    int m_nReserved24;                      // +24, not named yet
-    int m_nReserved28;                      // +28, not named yet
+    int m_nHealthCost;                      // +24
+    int m_nChiCost;                         // +28
     int m_nReserved32;                      // +32, not named yet
-    int m_nReserved36;                      // +36, not named yet
+    int m_nDrunkCost;                       // +36
     int m_nReserved40;                      // +40, not named yet
     int m_nReserved44;                      // +44, not named yet
 };

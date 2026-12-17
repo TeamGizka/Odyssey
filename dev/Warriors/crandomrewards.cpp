@@ -223,7 +223,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
     }
 
     nDifficulty = g_pAppBase->m_pGameOptions->m_nCombatDifficulty;
-    C2DA* pChanceTable = g_pRules->m_p2DArrays->Get2DA(TWODA_POWERUPCHANCES);
+    C2DA* pChanceTable = g_pRules->m_p2DArrays->Get2DA(TWODA_DIFFMODIFY);
     CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
     int nHealthRoll = g_pExoBase->Random() % 100;
     int nMax;

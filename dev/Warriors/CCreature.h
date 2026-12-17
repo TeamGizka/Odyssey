@@ -211,6 +211,7 @@ public:
     BOOL GetIsHealthLow();
     int GetHealth();
     int GetChi();
+    int GetDrunk();
     void SetAILevel(int nAILevel) { if (GetCGameObject_AI()) { GetCGameObject_AI()->m_nAILevel = nAILevel; } }
     BOOL GetIsIncapacitated();
     void ControlCreatureAlpha();
@@ -599,8 +600,7 @@ public:
     unsigned char m_pReserved2008[16];    // +2008, not named yet
 };
 inline int CCreature::GetChi() { return (int)m_fChi; }
-//
-//
+inline int CCreature::GetDrunk() { return (int)m_fDrunk; }
 //
 //
 //

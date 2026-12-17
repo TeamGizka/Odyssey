@@ -77,6 +77,11 @@ public:
     int GetDamageRange(int nDamage);
     float GetSlamBreakChance();
     BOOL ThrowCoin(float fChance);
+    BOOL CheckLineOfSight();
+    CCreature* GetClosestCreature(float fDistance);
+    float GetCombatSpeed();
+    void AddTauntingAnimation();
+    BOOL CanExecuteMove(int nMove);
 
     CObjectId m_oidCreature;                // +0
     CCreature* m_pCreature;                 // +4
@@ -131,7 +136,7 @@ public:
     int m_nReserved324;                     // +324, not named yet
     int m_bFastAttackDisabled;              // +328
     int m_bFastBlockDisabled;               // +332
-    int m_nReserved336;                     // +336, not named yet
+    int m_bCheckLineOfSight;                // +336
     int m_nReserved340;                     // +340, not named yet
     int m_bBoss;                            // +344, rank.2da columns from here
     int m_bFocusMode;                       // +348

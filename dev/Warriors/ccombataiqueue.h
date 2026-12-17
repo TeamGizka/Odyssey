@@ -32,7 +32,7 @@ class CCombatAIQueue
 public:
     CCombatAIQueue();
 
-    int CheckClearEvasion(CCreature* pCreature, int bForce);
+    BOOL CheckClearEvasion(CCreature* pCreature, int nMove);
     int ValidOrientation(CCreature* pCreature);
     int GetMove(int nIndex);
     int GetType(int nIndex);
