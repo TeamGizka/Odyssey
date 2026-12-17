@@ -340,7 +340,7 @@ inline Vector& Vector::operator+=(const Vector& other)
     return *this;
 }
 
-inline Quaternion operator*(const Quaternion& left, const Quaternion& right)
+__forceinline Quaternion operator*(const Quaternion& left, const Quaternion& right)
 {
     return Quaternion(left.m_fW * right.m_fW - left.m_fX * right.m_fX -
                           left.m_fY * right.m_fY - left.m_fZ * right.m_fZ,

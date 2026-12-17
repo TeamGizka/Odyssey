@@ -1,12 +1,15 @@
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
 #include "auremitter.h"
 #include "aurmodel.h"
 #include "aurscene.h"
+#include "aurcamera.h"
 #include "aurmaterial.h"
 #include "aurwindmanager.h"
 #include "aurvertexprog.h"
+#include "Lti/Dx9_State.h"
 
 int totalparticles = 0;
 int totalemitters = 0;
@@ -24,6 +27,8 @@ List<Particle*> PartEmitter::cm_lstToBeDeletedParticles;
 #define EMITTER_MIN_DEAD_PARTICLES 100
 #define EMITTER_MAX_DEAD_PARTICLES 1000
 #define EMITTER_DEAD_POOL_SHRINK_SIZE 500
+
+CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
 // PC 0x0062FA40
 void Detonate(CAurObject* pObject, char* sEvent, void* pData, void* pUserData)
@@ -216,6 +221,121 @@ Particle::Particle(PartEmitter* pEmitter, float fTime)
     ++totalparticles;
 }
 
+// PC 0x0062FE70
+void RotateForDeadSpace(float fDeadSpace, Quaternion& qOrientation, Vector& vDirection)
+{
+    float fAngle = acos(vDirection * qOrientation.ydir());
+    float fLimit = HALF_PI - fDeadSpace;
+    if (fAngle > fLimit)
+    {
+        qOrientation = Quaternion(cross(vDirection, qOrientation.ydir()), -(fAngle - fLimit + 0.01f)) *
+                       qOrientation;
+    }
+}
+
+// PC 0x00630010
+void Particle::SetRandomDirection()
+{
+    float fSpread = m_pEmitter->m_fSpread;
+    float fRotation = (float)rand() * (1.0f / 32768.0f);
+    fRotation *= TWO_PI;
+    float fCos = cos(fRotation);
+    float fSin = sin(fRotation);
+    Vector vAxis = fCos * m_pEmitter->m_vXAxis + fSin * m_pEmitter->m_vYAxis;
+    float fAngle = (float)rand() * (1.0f / 32768.0f);
+    fAngle *= fSpread;
+    m_qOrientation = Quaternion(vAxis, fAngle) * m_qOrientation;
+
+    float fDeadSpace = static_cast<MdlNodeEmitter*>(m_pEmitter->m_pNode)->m_fDeadSpace;
+    if (fDeadSpace != 0.0f)
+    {
+        Vector vCameraDirection = normalize(m_vPosition - CurrentCamera->Gob::m_vPosition);
+        RotateForDeadSpace(fDeadSpace, m_qOrientation, vCameraDirection);
+    }
+    m_vHeading = m_qOrientation.zdir();
+}
+
+// PC 0x00630260
+void Particle::SetRandomPosition(float fWidth, float fHeight)
+{
+    float fX = ((float)rand() / 32767.0f - 0.5f) * fWidth;
+    float fY = ((float)rand() / 32767.0f - 0.5f) * fHeight;
+    m_vPosition = fX * 0.01f * m_pEmitter->m_vXAxis + m_pEmitter->m_vOrigin +
+                  fY * 0.01f * m_pEmitter->m_vYAxis;
+}
+
+// PC 0x00630360
+void Particle::inheritVelocity(float fTime)
+{
+    Quaternion& qOrientation = m_pEmitter->m_qLastOrientation;
+    Vector vForward = qOrientation.zdir();
+    Vector vTurn = m_pEmitter->m_vDirection - vForward;
+    Vector vOffset = m_pEmitter->m_vOrigin - m_vPosition;
+    float fScale;
+
+    if (fTime > 0.0f)
+    {
+        fScale = 1.0f / fTime;
+    }
+    else
+    {
+        fScale = 0.01f;
+    }
+
+    float fDistance = vOffset * vOffset;
+    Vector vSlide = vTurn * fDistance * fScale;
+    Vector vStep = (m_pEmitter->m_vOrigin - m_pEmitter->m_vLastOrigin) * fScale;
+
+    m_vDrift = vStep + vSlide;
+    m_fSpeed = m_vDrift * m_vDrift;
+
+    if (m_fSpeed != 0.0f)
+    {
+        m_vDrift *= 1.0f / m_fSpeed;
+    }
+    else
+    {
+        m_vDrift = Vector(0.0f, 0.0f, 0.0f);
+    }
+}
+
+// PC 0x006305A0
+ChunkyParticle::ChunkyParticle(PartEmitter* pEmitter, float fTime)
+    : Particle(pEmitter, fTime)
+{
+    if (pEmitter != 0)
+    {
+        char* sChunkName = static_cast<MdlNodeEmitter*>(pEmitter->m_pNode)->m_sChunkName;
+        if (sChunkName != 0)
+        {
+            m_pGob = static_cast<Gob*>(NewCAurObject(sChunkName, "", 0, 0, 0));
+        }
+        else
+        {
+            m_pGob = 0;
+            sChunkName = "";
+        }
+
+        if (m_pGob == 0)
+        {
+            char sMessage[256];
+            safesprintf(sMessage, sizeof(sMessage),
+                        "Chunky particle model %s is missing (used by emitter %s on model %s).",
+                        sChunkName, pEmitter->Name(), pEmitter->m_pNode->m_pModel->m_sName);
+        }
+    }
+}
+
+// PC 0x006306D0
+ChunkyParticle::~ChunkyParticle()
+{
+    if (m_pGob != 0)
+    {
+        delete m_pGob;
+        m_pGob = 0;
+    }
+}
+
 // PC 0x00630730
 void PartEmitter::OnStaticPartCreated()
 {
@@ -255,6 +375,91 @@ int PartEmitter::GetRenderType(const char* sRender)
     return InvalidRenderMode;
 }
 
+// PC 0x00630DA0
+void PartEmitter::moveParticleInheritPart(Particle* pParticle)
+{
+    Vector vOffset = m_vInheritPosition - m_vLastInheritPosition;
+    pParticle->m_vPosition += vOffset;
+    pParticle->m_vOrigin += vOffset;
+}
+
+// PC 0x00630ED0
+int PartEmitter::GetNextParticleFrame(int nFrame)
+{
+    if (m_fFrameStart != m_fFrameEnd)
+    {
+        if (m_fFrameEnd < m_fFrameStart)
+        {
+            int nPrev = nFrame - 1;
+            if (nPrev >= m_fFrameEnd)
+                return nPrev;
+        }
+        else
+        {
+            int nNext = nFrame + 1;
+            if (nNext <= m_fFrameEnd)
+                return nNext;
+        }
+    }
+    return -1;
+}
+
+// PC 0x00630F40
+int PartEmitter::GetPreviousParticleFrame(int nFrame)
+{
+    if (m_fFrameStart != m_fFrameEnd)
+    {
+        if (m_fFrameEnd < m_fFrameStart)
+        {
+            int nNext = nFrame + 1;
+            if (nNext <= m_fFrameStart)
+                return nNext;
+        }
+        else
+        {
+            int nPrev = nFrame - 1;
+            if (nPrev >= m_fFrameStart)
+                return nPrev;
+        }
+    }
+    return -1;
+}
+
+// PC 0x00632260
+void PartEmitter::StartEmitterLayer()
+{
+    D3DRender::Disable(Aurora::ENABLE_LIGHTING);
+    D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
+    D3DRender::EnableClientState(Aurora::CLIENT_STATE_COLOR);
+    D3DRender::DisableClientState(Aurora::CLIENT_STATE_NORMAL);
+    D3DRender::EnablePixelShaders(PIXEL_SHADER_EMITTER, true, 0, 0, 0, 0);
+}
+
+// PC 0x00632310
+void PartEmitter::StopEmitterLayer()
+{
+    Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+    D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+    D3DRender::EnablePixelShaders(PIXEL_SHADER_EMITTER, false, 0, 0, 0, 0);
+    D3DRender::EnableClientState(Aurora::CLIENT_STATE_NORMAL);
+    D3DRender::DisableClientState(Aurora::CLIENT_STATE_COLOR);
+    D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
+    D3DRender::Enable(Aurora::ENABLE_LIGHTING);
+}
+
+// PC 0x00632960
+void PartEmitter::chkRandom(Particle* pParticle)
+{
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+
+    if (pNode->IsRandom())
+    {
+        int nRange = abs((int)(m_fFrameEnd - m_fFrameStart) + 1);
+        if (nRange != 0)
+            pParticle->m_nFrame = (int)((float)(rand() % nRange) + m_fFrameStart);
+    }
+}
+
 // PC 0x00632B20
 RenderParticle::RenderParticle()
 {
@@ -285,6 +490,182 @@ void RenderParticle::ISRRender(Scene* pScene)
 float RenderParticle::ISRGetDistance()
 {
     return m_fDistance;
+}
+
+// PC 0x006331B0
+void Particle::initialize(PartEmitter* pEmitter, float fTime, float fScale)
+{
+    m_pEmitter = pEmitter;
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(pEmitter->m_pNode);
+
+    if ((pEmitter->m_fXSize == 0.0f && pEmitter->m_fYSize == 0.0f) ||
+        pEmitter->m_nRenderMode == PartEmitter::Linked)
+    {
+        m_vPosition = pEmitter->m_vOrigin;
+    }
+    else
+    {
+        SetRandomPosition(fScale * pEmitter->m_fXSize, fScale * pEmitter->m_fYSize);
+    }
+    m_vOrigin = m_vPosition;
+
+    m_fRotation = (float)rand() * (1.0f / 32768.0f) * pNode->m_fInitialRandomRotation * DEG_TO_RAD;
+    m_fSpeed = 0.0f;
+    m_vDrift = Vector(0.0f, 0.0f, 0.0f);
+    if (pNode->IsInheritingVelocity())
+    {
+        inheritVelocity(fTime);
+    }
+
+    m_qOrientation = m_pEmitter->m_qOrientation;
+    if (m_pEmitter->m_fSpread != 0.0f)
+    {
+        SetRandomDirection();
+    }
+    m_vHeading = m_qOrientation.zdir();
+
+    m_nFrame = (int)m_pEmitter->m_fFrameStart;
+    m_fFrameStartAge = 0.0f;
+    m_fFrameAge = 0.0f;
+
+    float fVelocity = ((float)rand() / 32767.0f - 0.5f) * m_pEmitter->m_fVelocityRandom;
+    m_vVelocity = m_vHeading * (fVelocity * 2.0f + m_pEmitter->m_fVelocity);
+    m_bSettled = 0;
+    m_fAge = 0.0f;
+}
+
+// PC 0x00633400
+void ChunkyParticle::initialize(PartEmitter* pEmitter, float fTime, float fScale)
+{
+    Particle::initialize(pEmitter, fTime, 1.0f);
+
+    if (m_pGob != 0)
+    {
+        m_pGob->AttachToScene(currentscene, 3);
+        m_pGob->SetObjectScale(fScale, true);
+        m_pGob->PlayAnimation("impact", 1.0f, 1, 0.0f, -1.0f, 0);
+        m_pGob->SetPosition(m_vPosition);
+        m_pGob->SetOrientation(Quaternion(m_vHeading, m_fRotation) * m_qOrientation);
+    }
+}
+
+// PC 0x00633770
+void LightningEmitter::CalculateRadius()
+{
+    if (m_pTarget == 0)
+    {
+        m_fRadius = 0.0f;
+    }
+    else
+    {
+        m_fRadius = magnitude(m_pTarget->GetPosition() - m_vOrigin);
+        float fSize = m_fXSizeStart > m_fXSizeMid ? m_fXSizeStart : m_fXSizeMid;
+        fSize = fSize > m_fXSizeEnd ? fSize : m_fXSizeEnd;
+        fSize = fSize > m_fYSizeStart ? fSize : m_fYSizeStart;
+        fSize = fSize > m_fYSizeMid ? fSize : m_fYSizeMid;
+        fSize = fSize > m_fYSizeEnd ? fSize : m_fYSizeEnd;
+        m_fRadius += fSize;
+    }
+}
+
+// PC 0x00633840
+void PartEmitter::CalculateRadius()
+{
+    if (m_lstActive.m_nCount == 0 && (m_fBirthRate == 0.0f || m_nUpdateMode == UPDATE_EXPLOSION) &&
+        (m_nUpdateMode != UPDATE_EXPLOSION || m_bDetonated != 1))
+    {
+        m_fRadius = 0.0f;
+        return;
+    }
+
+    float fLifeTime = m_fLifeTime;
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    if (!(fLifeTime < 0.0f))
+    {
+        float fXSize = m_fXSize * 0.01f;
+        float fYSize = m_fYSize * 0.01f;
+        m_fRadius = fXSize > fYSize ? fXSize : fYSize;
+
+        float fSpeed = m_fVelocity + m_fVelocityRandom;
+        if (currentscene != 0)
+        {
+            fSpeed += magnitude(currentscene->m_pWindManager->GetGlobalWindNoPoint(m_vOrigin, 1.0f, false));
+        }
+        m_fRadius += (fabs(m_fMass * -9.81f) * fLifeTime * 0.5f + fSpeed) * fLifeTime;
+
+        if (m_pTarget != 0)
+        {
+            m_fRadius += 2.0f * magnitude(m_pTarget->GetPosition() - m_vOrigin);
+        }
+
+        float fSize;
+        if (pNode->m_sChunkName[0] != 0)
+        {
+            if (m_lstActive.m_nCount == 0)
+            {
+                goto Scale;
+            }
+            fSize = static_cast<ChunkyParticle*>(m_lstActive[0])->m_pGob->m_fReserved1E8;
+        }
+        else
+        {
+            fSize = m_fXSizeStart > m_fXSizeMid * 0.5f ? m_fXSizeStart : m_fXSizeMid * 0.5f;
+            fSize = fSize > m_fXSizeEnd * 0.5f ? fSize : m_fXSizeEnd * 0.5f;
+            fSize = fSize > m_fYSizeStart * 0.5f ? fSize : m_fYSizeStart * 0.5f;
+            fSize = fSize > m_fYSizeMid * 0.5f ? fSize : m_fYSizeMid * 0.5f;
+            fSize = fSize > m_fYSizeEnd * 0.5f ? fSize : m_fYSizeEnd * 0.5f;
+        }
+        m_fRadius += fSize;
+Scale:
+        m_fRadius *= 1.25;
+        if (!(m_fRadius < 0.0f))
+        {
+            return;
+        }
+    }
+    m_fRadius = 100.0f;
+}
+
+// PC 0x00633FB0
+Particle* PartEmitter::GetNewParticle(float fTime, float fAge)
+{
+    Particle* pParticle;
+    float fScale = 1.0f;
+    if (static_cast<MdlNodeEmitter*>(m_pNode)->m_sChunkName[0] != 0)
+    {
+        fScale = m_fXSizeStart;
+        pParticle = new ChunkyParticle(this, fTime);
+    }
+    else if (cm_lstDeadParticles.m_nCount > 0)
+    {
+        pParticle = cm_lstDeadParticles[--cm_lstDeadParticles.m_nCount];
+    }
+    else
+    {
+        pParticle = new Particle(this, fTime);
+    }
+
+    if (pParticle != 0)
+    {
+        pParticle->initialize(this, fTime, fScale);
+        chkRandom(pParticle);
+    }
+    return pParticle;
+}
+
+// PC 0x00634090
+void PartEmitter::UpdateParticleOldPositions(float fTimeStep)
+{
+    if (m_nRenderMode == MotionBlurred)
+    {
+        float fBlend = 1.0f - (float)pow(2.0, (double)(m_fBlurLength * -0.5f));
+        float fKeep = 1.0f - fBlend;
+        for (int i = 0; i < m_lstActive.m_nCount; i++)
+        {
+            Particle* pParticle = m_lstActive[i];
+            pParticle->m_vOrigin = pParticle->m_vOrigin * fBlend + pParticle->m_vPosition * fKeep;
+        }
+    }
 }
 
 // PC 0x006351B0
@@ -345,6 +726,22 @@ void PartEmitter::CleanDeadParticles()
         delete cm_lstToBeDeletedParticles[i];
     cm_lstToBeDeletedParticles.allocate(0);
     cm_lstToBeDeletedParticles.m_nCount = 0;
+}
+
+// PC 0x0063A0E0
+void SetEmitterTarget(CAurObject* pObject, AuroraEvent nEvent, void* pData, void* pExtra)
+{
+    PartEmitter* pEmitter = (PartEmitter*)pData;
+    for (int i = 0; i < pEmitter->m_lstChildren.m_nCount; i++)
+    {
+        if (pEmitter->m_lstChildren[i]->AsPartReference() != 0)
+        {
+            pEmitter->m_pTarget = pEmitter->m_lstChildren[i]->AsPartReference()->m_pReferenceObject;
+            pEmitter->CalculateRadius();
+            return;
+        }
+    }
+    pEmitter->m_pAurObject->DeregisterIDCallback(pEmitter->m_pEmitterTargetCallback);
 }
 
 // PC 0x0063A1C0
@@ -500,6 +897,53 @@ LightningEmitter::~LightningEmitter()
     {
         delete (CAurObject*)m_lstBranches[i]->m_pTarget;
         delete m_lstBranches[i];
+    }
+}
+
+// PC 0x0063C7D0
+void LightningEmitter::InitializeBranch()
+{
+    PartEmitter::ResetDefaultValues();
+    PartEmitter::Initialize();
+    m_lstControlPoints.SetSize(2);
+    m_lstNextPoints.SetSize(2);
+    m_lstTangents.SetSize(2);
+    m_lstPreviousPoints.SetSize(2);
+    m_lstBranches.SetSize(0);
+    m_lstBranchIndices.SetSize(0);
+    m_nBranches = 0;
+    m_bBranch = 1;
+    m_pTarget = new Gob("_AUR_lightningbranch");
+    m_fYSize = 0.0f;
+    m_fXSize = 0.0f;
+    m_fTargetSize = 0.0f;
+    m_fLightningElapsed = m_fLightningDelay;
+    m_fControlPointElapsed = m_fControlPointDelay;
+}
+
+// PC 0x0063C970
+void LightningEmitter::Initialize()
+{
+    PartEmitter::Initialize();
+    m_fLifeTime = 1.0f;
+    if (m_pAurObject != 0)
+    {
+        m_pEmitterTargetCallback = m_pAurObject->RegisterIDCallBack(SetEmitterTarget, AURORA_EVENT_EMITTER_TARGET,
+                                                                    this, 10.0f, true);
+    }
+
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    m_lstBranches.SetSize(pNode->m_nNumBranches);
+    m_lstBranchIndices.SetSize(pNode->m_nNumBranches);
+    m_lstControlPoints.SetSize(0);
+    m_lstPreviousPoints.SetSize(0);
+    m_lstNextPoints.SetSize(0);
+    m_lstTangents.SetSize(0);
+    m_fControlPointElapsed = m_fControlPointDelay + 1.0f;
+    for (int i = 0; i < pNode->m_nNumBranches; i++)
+    {
+        m_lstBranches[i] = new LightningEmitter(m_pNode);
+        m_lstBranches[i]->InitializeBranch();
     }
 }
 

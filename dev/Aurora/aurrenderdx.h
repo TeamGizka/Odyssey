@@ -2,6 +2,7 @@
 #define AURRENDERDX_H
 
 #include <d3d9.h>
+#include "Lti/Dx9_State.h"
 #include "../Math3D/math3d.h"
 #include "aurlist.h"
 
@@ -87,7 +88,35 @@ enum AuroraTransStates
     TRANSFORM_MODELVIEW = 2,
     TRANSFORM_TEXTURE = 3
 };
+
+enum AuroraClientStates
+{
+    CLIENT_STATE_TEXTURE_COORD = 0,
+    CLIENT_STATE_NORMAL = 1,
+    CLIENT_STATE_COLOR = 2,
+    CLIENT_STATE_VERTEX = 3,
+    CLIENT_STATE_SKIN_WEIGHT = 4,
+    CLIENT_STATE_BONE_INDEX = 6,
+    CLIENT_STATE_LIGHT_VECTOR = 7,
+    CLIENT_STATE_TANGENT_BASIS0 = 8,
+    CLIENT_STATE_TANGENT_BASIS1 = 9,
+    CLIENT_STATE_TANGENT_BASIS2 = 10,
+    CLIENT_STATE_BUMP_FOG = 11
+};
+
+enum AuroraBlendModes
+{
+    BLEND_SRC_ALPHA = 0,
+    BLEND_ONE_MINUS_SRC_ALPHA = 1,
+    BLEND_ONE = 2,
+    BLEND_ZERO = 3,
+    BLEND_DST_COLOR = 5,
+    BLEND_ONE_MINUS_DST_ALPHA = 6
+};
 }
+
+// Pixel shader slot of the particle layer.
+#define PIXEL_SHADER_EMITTER 33
 
 extern int rendervolumesassolids;
 extern int g_nScreenWidth;
@@ -217,7 +246,13 @@ public:
     static void GetStencilBits(int* pnBits);
     static void DrawFromVerts(int nMode, List<Vector>& lstVertices);
     static void SetColorv(const float* pfColor);
-    static void SetBlendFunc(int nSource, int nDestination);
+    static void SetBlendFunc(Aurora::AuroraBlendModes nSource, Aurora::AuroraBlendModes nDestination);
+    static void Enable(Aurora::AuroraEnableEnums nCap);
+    static void Disable(Aurora::AuroraEnableEnums nCap);
+    static void EnableClientState(Aurora::AuroraClientStates nArray);
+    static void DisableClientState(Aurora::AuroraClientStates nArray);
+    static void EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pTexture0, CAurTexture* pTexture1,
+                                   CAurTexture* pTexture2, CAurTexture* pTexture3);
 
     static void EnableSpeedBlur();
     static void SetSaturationParams(const Vector& vColor, float fSaturation);
@@ -237,5 +272,20 @@ public:
     static bool m_bDepthOfFieldEnabled;
     static unsigned long cm_dwCurrentTransformState;
 };
+
+// A capability with no Direct3D render state maps to D3DRS_FORCE_DWORD.
+inline void D3DRender::Enable(Aurora::AuroraEnableEnums nCap)
+{
+    D3DRENDERSTATETYPE eState = enableTranslationTable[nCap];
+    if (eState != D3DRS_FORCE_DWORD)
+        Dx9State::SetRenderState(eState, TRUE);
+}
+
+inline void D3DRender::Disable(Aurora::AuroraEnableEnums nCap)
+{
+    D3DRENDERSTATETYPE eState = enableTranslationTable[nCap];
+    if (eState != D3DRS_FORCE_DWORD)
+        Dx9State::SetRenderState(eState, FALSE);
+}
 
 #endif

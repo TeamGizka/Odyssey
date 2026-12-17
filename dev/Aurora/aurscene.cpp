@@ -5,6 +5,7 @@
 #include <math.h>
 
 #include "aurscene.h"
+#include "Lti/RenderSystem.h"
 #include "aurmodel.h"
 #include "aurconsole.h"
 #include "aurparse.h"
@@ -19,11 +20,6 @@ Gob* FindGob(char* sName);
 extern List<ISortedRenderable*> sortedbuckets[Scene::NUM_RENDERABLE_BUCKETS];
 extern float DeltaT;
 
-class RenderSystem
-{
-public:
-    static void Log(const char* sFormat, ...);
-};
 void AurTextureRelease(CAurTexture* pTexture);
 CAurTexture* AurTextureGet(char* sName);
 extern List<PartEmitter*> emitterbucket;

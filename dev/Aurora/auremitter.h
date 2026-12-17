@@ -299,6 +299,8 @@ public:
     unsigned char IsAlwaysAnimating();
     unsigned char IsSortedAsRenderable();
     unsigned char IsSortedAsParticle();
+    unsigned char IsRandom() { return (unsigned char)m_EmitterFlags.m_bRandom; }
+    unsigned char IsInheritingVelocity() { return (unsigned char)m_EmitterFlags.m_bInheritingVelocity; }
     unsigned char IsInheritingLocal() { return (unsigned char)m_EmitterFlags.m_bInheritingLocal; }
     unsigned char IsInheritingPart() { return (unsigned char)m_EmitterFlags.m_bInheritingPart; }
 
@@ -453,7 +455,10 @@ class Particle
 {
 public:
     Particle(PartEmitter* pEmitter, float fTime);
-    virtual ~Particle();
+    virtual ~Particle()
+    {
+        --totalparticles;
+    }
     virtual Particle* AsChunkyParticle() { return 0; }
     virtual void initialize(PartEmitter* pEmitter, float fTime, float fScale);
     void SetRandomDirection();
@@ -474,6 +479,17 @@ public:
     Vector m_vVelocity;
     char m_bSettled;
     float m_fAge;
+};
+
+class ChunkyParticle : public Particle
+{
+public:
+    ChunkyParticle(PartEmitter* pEmitter, float fTime);
+    virtual ~ChunkyParticle();
+    virtual Particle* AsChunkyParticle() { return this; }
+    virtual void initialize(PartEmitter* pEmitter, float fTime, float fScale);
+
+    Gob* m_pGob;
 };
 
 class PartEmitter : public Part, public ISortedRenderable
@@ -498,6 +514,12 @@ public:
     void DoPostRendering();
     void RenderFunc();
     void AddDeadParticle(Particle* pParticle);
+    void moveParticleInheritPart(Particle* pParticle);
+    int GetNextParticleFrame(int nFrame);
+    int GetPreviousParticleFrame(int nFrame);
+    void chkRandom(Particle* pParticle);
+    Particle* GetNewParticle(float fTime, float fAge);
+    void UpdateParticleOldPositions(float fTimeStep);
     void SetupRenderProperties(bool* pbRestore);
     void RestoreRenderProperties(bool bRestore);
     static int GetRenderType(const char* sRender);
@@ -685,6 +707,7 @@ extern int countfaces;
 extern int enableemitters;
 extern int renderemitters;
 extern CHitInfo g_EmitterHitInfo;
+void RotateForDeadSpace(float fDeadSpace, Quaternion& qOrientation, Vector& vDirection);
 
 void Detonate(CAurObject* pObject, char* sEvent, void* pData, void* pUserData);
 void SetEmitterTarget(CAurObject* pObject, AuroraEvent nEvent, void* pData, void* pUserData);
