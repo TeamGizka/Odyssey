@@ -530,6 +530,12 @@ void CCArea::RemoveCreatureFromTree(CCCreature* a_pCreature)
     }
 }
 
+// PC 0x0067D6D0
+void CCArea::RunScript(CScriptEvent* pEvent)
+{
+    RunEventScript(pEvent, &m_sScript);
+}
+
 // PC 0x0067E3B0
 KDCreatureBranch::KDCreatureBranch()
     : m_pLeft(0)

@@ -162,6 +162,7 @@ public:
     void AddAreaObject(unsigned int nId);
     void AddObjectToArea(unsigned int nId);
     void RunEventScript(CScriptEvent* pEvent, ECBase::ECString* psScript);
+    void RunScript(CScriptEvent* pEvent);
     void ApplyObjectAppearances();
 
     unsigned char m_aLoadState[84];
@@ -170,7 +171,9 @@ public:
     bool          m_bLoading;
     unsigned char m_aAreaState[43];
     AreaFlags     m_Flags;
-    unsigned char m_aAreaData[340];
+    unsigned char m_aAreaData[284];
+    ECBase::ECString m_sScript;
+    unsigned char m_aScriptState[28];
     CScriptEvent* m_pCurrentEvent;
     unsigned char m_aLightingState[428];
     float         m_fMinimapScale;
