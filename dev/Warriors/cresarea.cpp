@@ -29,7 +29,7 @@ BOOL CResArea::ParseFile(void* pData)
     {
         return FALSE;
     }
-    m_cLayout = ReadFieldCResRef(&cTopLevel, "Layout", bSuccess, CResRef(""));
+    m_cLayout = ReadFieldCResRef(&cTopLevel, "Layout", bSuccess, "");
 
     if (!bSuccess || !GetStructFromStruct(&cScripts, &cTopLevel, "Scripts"))
     {
@@ -125,7 +125,7 @@ BOOL CResArea::ParseFile(void* pData)
 
     m_nAreaMapWidth = ReadFieldINT(&cTopLevel, "AreaMapWidth", bSuccess, 512);
     m_nAreaMapHeight = ReadFieldINT(&cTopLevel, "AreaMapHeight", bSuccess, 256);
-    m_cAreaMap = ReadFieldCResRef(&cTopLevel, "AreaMap", bSuccess, CResRef(""));
+    m_cAreaMap = ReadFieldCResRef(&cTopLevel, "AreaMap", bSuccess, "");
     return TRUE;
 }
 

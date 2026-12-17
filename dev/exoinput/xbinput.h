@@ -15,6 +15,7 @@ class CXbInput
 public:
     int GetGUIInput(int nGamepad);
     unsigned char GetControllerType(int nGamepad);
+    void SetRumble(unsigned char nMotor, float fMagnitude, unsigned long nDuration, int nGamepad);
 
     unsigned char m_pReserved0[1320];       // +0, not named yet
     InputSettings m_cInputSettings;         // +1320

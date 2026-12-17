@@ -86,7 +86,8 @@ public:
     CManagerWarriors* m_pGuiManager;        // +180
     CGameOptions* m_pGameOptions;           // +184
     CWarTlkTable* m_pTlkTable;              // +188
-    unsigned char m_pReserved192[8];        // +192, not named yet
+    unsigned char m_pReserved192[4];        // +192, not named yet
+    class CControllerRumble* m_pControllerRumble; // +196
     CCombatLog* m_pCombatLog;               // +200
     CWorldTimer* m_pGameTimer;              // +204
     CWorldTimer* m_pWorldTimer;             // +208
