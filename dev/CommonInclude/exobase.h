@@ -1,22 +1,205 @@
-#ifndef _EXOBASE_H_
-#define _EXOBASE_H_
+#ifndef __EXOBASE_H__
+#define __EXOBASE_H__
 
-class CExoDebug
-{
-public:
-    void Warning(int nLine, char* sFile, const char* sMessage);
-};
+#include <windows.h>
 
-class CExoBase
-{
-public:
-    void* m_pReserved0;
-    void* m_pReserved1;
-    CExoDebug* m_pExoDebug;
-};
+extern char g_szEmptyString[];
 
+class CExoDebug;
+class CExoBase;
 extern CExoBase* g_pExoBase;
 
+///////////////////////////////////////////////////////////////////////////////
+//  EXOASSERT
+//  Checked in the release build too: a failed test reports the line and file
+//  through CExoDebug::Assert.
+///////////////////////////////////////////////////////////////////////////////
+#define EXOASSERT(x) if (!(x)) g_pExoBase->m_pExoDebug->Assert(__LINE__, __FILE__, NULL)
+#define EXOASSERTMSG(x, msg) if (!(x)) g_pExoBase->m_pExoDebug->Assert(__LINE__, __FILE__, msg)
+
+///////////////////////////////////////////////////////////////////////////////
+//  CExoString
+///////////////////////////////////////////////////////////////////////////////
+#define EXOSTRING_MAX_USED_CHARS 19660800
+
+class CExoString
+{
+public:
+    char* m_sString;
+    unsigned long m_nBufferLength;
+    int m_nExoStringIndex;
+
+    static int m_nDynamicFlag;
+    static int m_nNextUnusedExoStringIndex;
+    static int m_nNumUsedChars;
+
+    static void InitExoString();
+
+    CExoString();
+    CExoString(const char* szString);
+    CExoString(const CExoString& sString);
+    CExoString(const char* szString, int nLength);
+    CExoString(int nValue);
+    CExoString(float fValue, int nDecimals);
+    ~CExoString();
+
+    CExoString& operator=(const CExoString& sString);
+    CExoString& operator=(const char* szString);
+
+    BOOL operator==(const CExoString& sString) const;
+    BOOL operator==(const char* szString) const;
+    BOOL operator!=(const CExoString& sString) const;
+    BOOL operator!=(const char* szString) const;
+    BOOL operator<(const CExoString& sString) const;
+    BOOL operator>(const CExoString& sString) const;
+    BOOL operator>(const char* szString) const;
+    BOOL operator<=(const CExoString& sString) const;
+    BOOL operator>=(const CExoString& sString) const;
+    char operator[](int nIndex) const;
+    CExoString operator+(const CExoString& sString) const;
+    CExoString& operator+=(const CExoString& sString);
+
+    int AsINT() const;
+    float AsFLOAT() const;
+    char* CStr() const;
+    void Format(char* szFormat, ...);
+    void DummyFormat(char* szFormat, ...);
+    int GetLength() const;
+    void Insert(const CExoString& sString, int nPosition);
+    BOOL IsEmpty() const;
+    BOOL CompareNoCase(const CExoString& sString) const;
+    BOOL ComparePrefixNoCase(const CExoString& sString, int nSize) const;
+    int Find(const CExoString& sString) const;
+    int Find(char cChar) const;
+    int FindNot(char cChar) const;
+    int FindReverse(char cChar) const;
+    CExoString Left(int nCount) const;
+    CExoString Right(int nCount) const;
+    CExoString SubString(int nStart, int nCount) const;
+    CExoString LowerCase() const;
+    CExoString UpperCase() const;
+    void PrintInfo();
+};
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+///////////////////////////////////////////////////////////////////////////////
+//  CExoLinkedList
+///////////////////////////////////////////////////////////////////////////////
 class CExoLinkedListNode
 {
 public:
@@ -35,19 +218,1967 @@ public:
 class CExoLinkedList
 {
 public:
+    CExoLinkedList()
+    {
+        m_pHead = 0;
+        m_pTail = 0;
+        m_nCount = 0;
+    }
     ~CExoLinkedList();
     CExoLinkedListNode* AddHead(void* pData);
     CExoLinkedListNode* AddTail(void* pData);
+    CExoLinkedListNode* AddAfter(void* pData, CExoLinkedListNode* pPosition);
     CExoLinkedListNode* AddBefore(void* pData, CExoLinkedListNode* pPosition);
     void* GetAtPos(CExoLinkedListNode* pPosition);
     void* GetNext(CExoLinkedListNode*& pPosition) const;
     void* GetPrev(CExoLinkedListNode*& pPosition);
     void* Remove(CExoLinkedListNode* pPosition);
     void* RemoveHead();
+    void* RemoveTail();
+
+    void* GetHead() const
+    {
+        if (m_pHead == 0)
+        {
+            return 0;
+        }
+        return m_pHead->m_pData;
+    }
+    void* GetTail() const
+    {
+        if (m_pTail == 0)
+        {
+            return 0;
+        }
+        return m_pTail->m_pData;
+    }
+    CExoLinkedListNode* GetHeadPos() const { return m_pHead; }
+    CExoLinkedListNode* GetTailPos() const { return m_pTail; }
+    unsigned long Count() const { return m_nCount; }
+    int IsEmpty() const { return m_nCount == 0; }
 
     CExoLinkedListNode* m_pHead;
     CExoLinkedListNode* m_pTail;
     unsigned long m_nCount;
+};
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+///////////////////////////////////////////////////////////////////////////////
+//  CExoStringList
+///////////////////////////////////////////////////////////////////////////////
+class CExoStringList
+{
+public:
+    CExoStringList();
+    CExoStringList(CExoStringList* pList);
+    CExoStringList(int nSortMode, int nDuplicateMode, int nSize);
+    ~CExoStringList();
+
+    void Add(CExoString* pString);
+    void AddSorted(CExoString* pString);
+    void Clear();
+    void Delete(CExoString* pString);
+    CExoString* GetString(int nIndex);
+    void Insert(CExoString* pString, int nPosition);
+    void Remove(int nIndex);
+    CExoStringList* Merge(CExoStringList* pList, int nSortMode,
+                          int nDuplicateMode);
+
+    int GetCount() { return m_nCount; }
+    CExoString* operator[](int nIndex) { return GetString(nIndex); }
+
+private:
+    void Introduce(CExoString* pString, int nPosition);
+
+public:
+    CExoString** m_pStrings;
+    int m_nCount;
+    int m_nDuplicateMode;
+    int m_nSortMode;
+    int m_nAllocated;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CExoCriticalSection
+///////////////////////////////////////////////////////////////////////////////
+class CExoCriticalSection
+{
+public:
+    CExoCriticalSection();
+    ~CExoCriticalSection();
+    void EnterCriticalSection();
+    void LeaveCriticalSection();
+
+    CRITICAL_SECTION m_CriticalSection;
+};
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+///////////////////////////////////////////////////////////////////////////////
+//  CExoFile
+///////////////////////////////////////////////////////////////////////////////
+struct CExoFileAsyncData;
+
+class CExoFile
+{
+public:
+    CExoFile(const CExoString& sFileName, unsigned short nResourceType,
+             unsigned int nAccess, int bSequential, int bAsync);
+    ~CExoFile();
+    int FileOpened() { return m_hFile != INVALID_HANDLE_VALUE; }
+    int Flush();
+    unsigned long GetOffset();
+    int GetSize();
+    int GetSizeSectorAligned();
+    unsigned int Read(void* pData, unsigned int nSize, unsigned int nCount);
+    unsigned long Read(CExoString& sText, unsigned long nCount);
+    void ReadAsync(void* pData);
+    void ReadAsync(void* pData, unsigned int nSize, unsigned int nCount);
+    int ReadAsyncComplete(int bWait);
+    void CloseAsync();
+    unsigned int Write(const void* pData, unsigned int nSize, unsigned int nCount);
+    unsigned long Write(const char* szText);
+    unsigned long Write(const CExoString& sText);
+    int Seek(__int64 nOffset, int nOrigin);
+    int SeekBeginning();
+    int SeekEnd();
+
+    int m_bReadOnly;
+    HANDLE m_hFile;
+    unsigned int m_nWriteAccess;
+    CExoFileAsyncData* m_pAsyncData;
+    CExoString m_sFileName;
+};
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+///////////////////////////////////////////////////////////////////////////////
+//  CExoLocString
+///////////////////////////////////////////////////////////////////////////////
+class CExoLocString
+{
+public:
+    CExoLocString()
+    {
+        m_dwStringRef = 0xFFFFFFFF;
+        m_nTlkFlags = 0;
+    }
+    ~CExoLocString() {}
+
+    int QuickCompare(const CExoLocString& lsString) const;
+    CExoString GetString(unsigned char nGender) const;
+    CExoString GetSound(unsigned char nGender) const;
+
+    CExoString m_sString;
+    unsigned long m_dwStringRef;
+    int m_nTlkFlags;
+};
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+///////////////////////////////////////////////////////////////////////////////
+//  CExoIni
+///////////////////////////////////////////////////////////////////////////////
+class CExoIni
+{
+public:
+    int ReadIniEntry(CExoString& sValue, const CExoString& sFile,
+                     const CExoString& sSection, const CExoString& sEntry,
+                     int bCreate);
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CExoTimers
+///////////////////////////////////////////////////////////////////////////////
+class CExoTimers
+{
+public:
+    CExoTimers();
+    unsigned long GetLowResolutionTimer();
+    unsigned __int64 GetHighResolutionTimer();
+
+    int m_bHighResolution;
+    int m_bLowFrequency;
+    __int64 m_nFrequency;
+    __int64 m_nFrequencyMHz;
+    double m_dMicrosecondsPerTick;
+};
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+///////////////////////////////////////////////////////////////////////////////
+//  CExoAliasList
+///////////////////////////////////////////////////////////////////////////////
+class CExoAlias;
+
+class CExoAliasList
+{
+public:
+    CExoAliasList();
+    ~CExoAliasList();
+    void Add(const CExoString& sAlias, const CExoString& sPath);
+    void Clear();
+    void Delete(const CExoString& sAlias);
+    const CExoString& GetAliasPath(const CExoString& sAlias, int nLength) const;
+    CExoString ResolveFileName(const CExoString& sAlias,
+                               unsigned short nResType, int bUseDefault) const;
+
+    CExoAlias* m_pAliases;
+    CExoString m_sDefaultPath;
+};
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+///////////////////////////////////////////////////////////////////////////////
+//  CExoArrayList
+///////////////////////////////////////////////////////////////////////////////
+#ifndef EXOARRAYLIST_INITIAL_ALLOCATION
+#define EXOARRAYLIST_INITIAL_ALLOCATION 16
+#endif
+
+template <class T> class CExoArrayList
+{
+public:
+    CExoArrayList(int nSize = 0)
+    {
+        num = 0;
+        array_size = 0;
+        element = NULL;
+        if (nSize != 0)
+        {
+            Allocate(nSize);
+        }
+    }
+
+    ~CExoArrayList()
+    {
+        delete[] element;
+        element = NULL;
+    }
+
+    CExoArrayList(const CExoArrayList<T>& list)
+    {
+        num = 0;
+        array_size = 0;
+        element = NULL;
+        for (int i = 0; i < list.num; i++)
+        {
+            Add(list[i]);
+        }
+    }
+
+//
+//
+//
+//
+//
+    T& operator[](int nIndex)
+    {
+        EXOASSERT(nIndex >= 0 && nIndex < num);
+        return element[nIndex];
+    }
+
+    const T& operator[](int nIndex) const
+    {
+        EXOASSERT(nIndex >= 0 && nIndex < num);
+        return element[nIndex];
+    }
+
+    CExoArrayList<T>& operator=(const CExoArrayList<T>& list)
+    {
+        num = 0;
+        for (int i = 0; i < list.num; i++)
+        {
+            Add(list[i]);
+        }
+        return *this;
+    }
+
+//
+    void Allocate(int nSize)
+    {
+        EXOASSERT(nSize > 0);
+        T* pOld = element;
+
+        array_size = nSize;
+        element = new T[nSize];
+        EXOASSERT(element != NULL);
+
+        int nCount = (array_size < num) ? array_size : num;
+        for (int i = 0; i < nCount; i++)
+        {
+            element[i] = pOld[i];
+        }
+
+        if (pOld != NULL)
+        {
+            delete[] pOld;
+        }
+    }
+
+//
+//
+//
+//
+//
+//
+//
+//
+    void SetSize(int nSize)
+    {
+        EXOASSERT(nSize >= 0);
+        if (nSize == 0)
+        {
+            if (element != NULL)
+            {
+                delete[] element;
+                element = NULL;
+                array_size = 0;
+            }
+        }
+        else
+        {
+            Allocate(nSize);
+        }
+
+        num = nSize;
+    }
+
+    void Pack()
+    {
+        Allocate(num);
+    }
+
+//
+//
+//
+//
+    void Add(const T& value)
+    {
+        EXOASSERT(num <= array_size);
+        if (num == array_size)
+        {
+            Allocate(array_size != 0 ? array_size * 2 : EXOARRAYLIST_INITIAL_ALLOCATION);
+        }
+        element[num++] = value;
+    }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+    void Add()
+    {
+        EXOASSERT(num <= array_size);
+        if (num == array_size)
+        {
+            Allocate(array_size > 0 ? array_size * 2 : EXOARRAYLIST_INITIAL_ALLOCATION);
+        }
+        num++;
+    }
+
+    void AddUnique(const T& value)
+    {
+        if (!Contains(value))
+        {
+            Add(value);
+        }
+    }
+
+    int Contains(const T& value) const
+    {
+        int nCount = 0;
+        for (int i = 0; i < num; i++)
+        {
+            if (element[i] == value)
+                nCount++;
+        }
+        return nCount;
+    }
+
+    int IndexOf(const T& value) const
+    {
+        for (int i = 0; i < num; i++)
+        {
+            if (element[i] == value)
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    int Difference(CExoArrayList<T>& lOther, CExoArrayList<T>& lResult)
+    {
+        for (int i = 0; i < num; i++)
+        {
+            T& value = element[i];
+            if (!lOther.Contains(value))
+            {
+                lResult.Add(value);
+            }
+        }
+        return lResult.num > 0;
+    }
+
+    void RemoveAll()
+    {
+        SetSize(0);
+    }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+    void DelIndex(int nIndex)
+    {
+        EXOASSERT(nIndex >= 0 && nIndex < num);
+        num--;
+        for (; nIndex < num; nIndex++)
+        {
+            element[nIndex] = element[nIndex + 1];
+        }
+
+        EXOASSERT(num >= 0);
+    }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+    void Remove(const T& value)
+    {
+        int nIndex;
+        for (nIndex = 0; nIndex < num; nIndex++)
+        {
+            if (element[nIndex] == value)
+                break;
+        }
+        EXOASSERT(nIndex < num);
+        DelIndex(nIndex);
+        for (int i = 0; i < num; i++)
+        {
+            EXOASSERT(!(element[i] == value));
+        }
+    }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+    void Insert(const T& value, int nIndex)
+    {
+        EXOASSERT(nIndex >= 0 && nIndex < num + 1);
+        int nCount = num;
+        Add(value);
+        for (; nCount > nIndex; nCount--)
+        {
+            element[nCount] = element[nCount - 1];
+        }
+
+        EXOASSERT(nCount == nIndex);
+        element[nIndex] = value;
+    }
+
+    int num;
+    int array_size;
+    T* element;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CExoDebug
+///////////////////////////////////////////////////////////////////////////////
+class CExoDebug
+{
+public:
+    CExoDebug();
+    ~CExoDebug();
+
+    void Assert(int nLine, char* sFile, const char* sMessage);
+    void Warning(int nLine, char* sFile, const char* sMessage);
+    void CloseLogFiles();
+    void FlushLogFile(int nFile);
+    void OpenLogFiles(const CExoString& sPath, int bAppend);
+    void WriteToLogFile(CExoString& sText, int nFile);
+    CExoString GetCurrentTimeStamp(const CExoString& sFormat);
+    unsigned long GetCurrentAllocatedMemory();
+    unsigned long GetCurrentMemoryAllocations();
+    unsigned long GetMaxAllocatedMemory();
+    unsigned long GetTotalMemoryAllocations();
+
+    CExoString m_sLogDirectory;
+    int m_bLogFilesOpen;
+    int m_bEnabled;
+    CExoArrayList<CExoFile*> m_aLogFiles;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CExoBase
+///////////////////////////////////////////////////////////////////////////////
+class CTlkTable;
+class CIniParser;
+class CFileInfo;
+
+class CExoBase
+{
+public:
+    CExoBase(CTlkTable* pTlkTable);
+    ~CExoBase();
+    void AddAlias(CIniParser& iniFile, const CExoString& sAlias);
+    void GetDirectoryList(CExoArrayList<CExoString>* pList,
+                          const CExoString& sPath, unsigned short nResType,
+                          int bDirectories, int nSortMode);
+    int GetAugmentedDirectoryList(CExoArrayList<CFileInfo>* pList, const CExoString& sDir, unsigned short nResType, int bSorted);
+    const CExoString& GetResourceExtension(unsigned short nResType);
+    unsigned short GetResTypeFromExtension(const CExoString& sExtension);
+    void LoadAliases(CIniParser& iniFile);
+
+    CExoIni* m_pExoIni;
+    CExoTimers* m_pExoTimers;
+    CExoDebug* m_pExoDebug;
+    CExoAliasList* m_pExoAliasList;
+    CTlkTable* m_pTlkTable;
+    void* m_pReserved;
+    int m_nResourceTypeCount;
+    unsigned short* m_pResourceTypes;
+    CExoString* m_pResourceExtensions;
+    unsigned long m_nStartTickCount;
+
+private:
+    void CreateResourceExtensionTable();
 };
 
 #endif
