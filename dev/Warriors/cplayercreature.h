@@ -256,7 +256,8 @@ public:
     unsigned char m_pReserved2112[6];   // +2112, not named yet
     unsigned char m_nLevel;             // +2118
     unsigned char m_nClass;             // +2119
-    unsigned char m_pReserved2120[244]; // +2120, not named yet
+    unsigned char m_nDriveState;        // +2120
+    unsigned char m_pReserved2121[243]; // +2121, not named yet
     int m_nBody;                        // +2364
     int m_nMind;                        // +2368
     int m_nSpirit;                      // +2372

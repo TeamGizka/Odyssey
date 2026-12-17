@@ -149,6 +149,7 @@ public:
     CGameObject* GetObject(CGameObject* pOwner, int nIndex, int bSpeaker);
     BOOL CheckScript(CGameObject* pObject, const CExoString& sScript, int bReverseCond, int nDesignerNumber);
     void RunScript(CGameObject* pObject, const CExoString& sScript);
+    void RunEndConversationScript(CGameObject* pOwner) { RunScript(pOwner, CExoString(m_cEndConversation.GetResRefStr())); }
     int GetStartEntry(CGameObject* pOwner);
     BOOL GetStartEntryOneLiner(CGameObject* pOwner, unsigned long& oidSpeaker, CExoLocString& lsText, CExoString& sVoiceOver, CExoString& sScriptEntry, CExoString& sScript, CConversationAnimation** ppAnimations, unsigned long& nAnimations);
     static float CalculateTextDuration(const CExoLocString& lsText, unsigned long oidSpeaker, unsigned char nGender, unsigned long nMinimum);

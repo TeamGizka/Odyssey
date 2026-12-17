@@ -74,6 +74,11 @@ class CAIActionNode
 public:
     CAIActionNode()
     {
+        for (int i = 0; i < MAX_ACTION_PARAMETERS; i++)
+        {
+            m_anParamType[i] = 0;
+            m_apParam[i] = NULL;
+        }
         m_nNumParams = 0;
     }
     ~CAIActionNode();
@@ -128,7 +133,7 @@ public:
         void* pParameter8 = NULL, unsigned long nParamType9 = 0, void* pParameter9 = NULL,
         unsigned long nParamType10 = 0, void* pParameter10 = NULL, unsigned long nParamType11 = 0,
         void* pParameter11 = NULL, unsigned long nParamType12 = 0, void* pParameter12 = NULL);
-    static void AddActionNodeParameter(CAIActionNode* pNode, unsigned long nParameter, unsigned long nParamType, void* pParameter);
+    void AddActionNodeParameter(CAIActionNode* pNode, unsigned long nParameter, unsigned long nParamType, void* pParameter);
     unsigned short GetNewGroupID();
     int GetCurrentActionId();
     BOOL ClearAction(CAIActionNode* pNode, int bForceClear);
@@ -145,6 +150,7 @@ public:
     CExoString GetCameraTagReplies();
     void SetFaction(int nFaction) { UpdateObjectState(m_nFaction, nFaction); m_nFaction = nFaction; }
     void SetLockOrientationToObject(unsigned long oidTarget);
+    CObjectId GetLockOnTarget() const { return m_oidLockOnTarget; }
 
     unsigned long AIActionDoCommand(CAIActionNode* pNode);
     unsigned long AIActionPauseConversation(CAIActionNode* pNode);
@@ -177,10 +183,10 @@ public:
     void SetPlayerReplyEmotion(unsigned long nEmotion);
     void SetPlayerReplyAnimation(unsigned long nAnimation);
     BOOL StartConversation(unsigned long oidTarget, const CResRef& cDialog, int bPrivate, int bOneLiner);
-    void StopConversation();
-    void RemoveObjectFromConversation(unsigned long oidObject);
+    BOOL StopConversation();
+    BOOL RemoveObjectFromConversation(unsigned long oidObject);
     BOOL RunConversationOneLiner(const CExoString& sDialog, unsigned long oidTarget, int bPlayAnimation);
-    void UpdateConversation();
+    BOOL UpdateConversation();
     void DisplayFloatingText(CExoLocString sText, unsigned long nColor, unsigned char nType, const CExoString& sSound, int bQueue, float& fDuration, int nParam1, int nParam2, int nParam3, int nParam4, int nParam5);
 
     CGameObject* m_pParent;                 // +0
@@ -213,7 +219,7 @@ public:
     int m_nConversationState;               // +132
     int m_bConversationPaused;              // +136
     int m_nConversationFlags;               // +140
-    int m_bInConversation;                  // +144
+    unsigned long m_bInConversation;        // +144
     int m_bConversationAutoFace;            // +148
     unsigned long m_oidOwnerForCamera;      // +152
     int m_nPlayerReplyAnimation;            // +156

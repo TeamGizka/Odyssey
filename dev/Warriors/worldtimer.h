@@ -21,6 +21,7 @@ public:
     int AddWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
     unsigned __int64 GetSnapshotTime();
     int CompareWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2);
+    int SubtractWorldTimes(unsigned long nCalendarDay1, unsigned long nTimeOfDay1, unsigned long nCalendarDay2, unsigned long nTimeOfDay2, unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
     unsigned long ConvertToCalendarDay(unsigned long nYear, unsigned long nMonth, unsigned long nDay);
     void SetWorldTime(unsigned long nCalendarDay, unsigned long nTimeOfDay, int bNotifyClients);
     void AdvanceToTime(int nHour, int nMinute, int nSecond, int nMillisecond);

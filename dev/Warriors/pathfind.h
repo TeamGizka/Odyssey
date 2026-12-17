@@ -22,4 +22,17 @@ public:
     CCreature* m_pCreature;                 // +72
 };
 
+///////////////////////////////////////////////////////////////////////////////
+//  CPathEngine
+//
+//  Finds the paths of the creatures over the grid of an area.
+///////////////////////////////////////////////////////////////////////////////
+
+class CPathEngine
+{
+public:
+    void ResetCreatureCosts();
+    void ClearPathInfo(CPathInfo* pPathInfo);
+};
+
 #endif

@@ -39,6 +39,7 @@ public:
 
     static void RelinquishInput();
     BOOL SameCombatArea(CObjectId oidObject);
+    const CResRef& GetConversation() { EXOASSERTMSG(m_pStaticCResObject, "CArtPlaceable::GetConversation(): m_pStaticCResObject == NULL"); return ((CResArtPlaceable*)m_pStaticCResObject)->m_cConversation; }
     int CanUse(int nDoorAction);
     int CanUse(char* sUse);
     const CExoString& GetState();

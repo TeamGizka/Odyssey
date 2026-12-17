@@ -7,6 +7,7 @@
 
 class CPlayerCreature;
 class CArea;
+class CPathEngine;
 
 // What the campaign is loading
 #define CAMPAIGN_LOAD_NORMAL        0
@@ -98,7 +99,9 @@ public:
     int m_nReserved416;                     // +416, the chapter (GetChapter/SetChapter)
     unsigned char m_pReserved420[28];       // +420, not named yet
     int m_bLoadedFromAreaTransition;        // +448
-    unsigned char m_pReserved452[40];       // +452, not named yet
+    unsigned char m_pReserved452[28];       // +452, not named yet
+    CPathEngine* m_pPathEngine;             // +480
+    unsigned char m_pReserved484[8];        // +484, not named yet
     unsigned long m_nHexGridSize;           // +492
     unsigned char m_pReserved496[4];        // +496, not named yet
     int m_nScriptCutscenes;                 // +500

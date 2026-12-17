@@ -49,6 +49,27 @@ public:
 };
 
 ///////////////////////////////////////////////////////////////////////////////
+//  CPanelFloatingText
+//
+//  The text spoken over the head of an object.
+///////////////////////////////////////////////////////////////////////////////
+class CPanelFloatingText : public CGuiPanel
+{
+public:
+    CPanelFloatingText(CManagerWarriors* pManager);
+    virtual ~CPanelFloatingText();
+
+    void SetText(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender, int bBark);
+    void ResizeForCurrentText();
+
+    CGuiLabel m_lblText;                    // +212
+    CGuiLabel m_lblTextShadow;              // +708
+    CGuiLabel m_lblName;                    // +1204
+    unsigned char m_pReserved1700[12];      // +1700, not named yet
+    unsigned long m_oidSpeaker;             // +1712
+};
+
+///////////////////////////////////////////////////////////////////////////////
 //  CPanelConversationEntry
 ///////////////////////////////////////////////////////////////////////////////
 class CPanelConversationEntry : public CGuiPanel
