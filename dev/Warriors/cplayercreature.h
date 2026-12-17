@@ -144,6 +144,20 @@ public:
     int m_bLockCamera;                      // +88
 };
 
+///////////////////////////////////////////////////////////////////////////////
+//  CFeedbackAccumulator
+//
+//  An amount gathered over several updates and shown in one floaty.
+///////////////////////////////////////////////////////////////////////////////
+
+class CFeedbackAccumulator
+{
+public:
+    void ProcessFeedback(CCreature* pCreature);
+
+    int m_nAmount;                          // +0
+};
+
 class CPlayerCreature : public CCreature
 {
 public:
@@ -217,7 +231,7 @@ public:
     int GetHenchmanCombatMode(int);
     void SetHenchmanFollowPlayer(int nHenchman, int bFollow);
     int GetHenchmanFollowPlayer(int);
-    int PlayHenchmanSupportTransitionAnimation(int, CCreature*);
+    void PlayHenchmanSupportTransitionAnimation(int bEnter, CCreature* pHenchman);
     int GetHenchmanPortrait(int, int);
     int GetHenchmanDecription(int nHenchman);
     CObjectId GetCurrentHenchmenObjectId();
@@ -376,7 +390,7 @@ public:
     int m_bCombatRetry;                 // +4548
     Vector m_vCombatRetryPosition;      // +4552
     Vector m_vCombatRetryOrientation;   // +4564
-    int m_nExperienceFeedback;          // +4576, the experience gained since the last feedback
+    CFeedbackAccumulator m_cExperienceFeedback; // +4576, the experience gained since the last feedback
     unsigned char m_pReserved4580[4];   // +4580, not named yet
     int m_nExperienceEarned;            // +4584, the experience gained since the amulet was last shown
     int m_nMoneyEarned;                 // +4588, the money gained outside the stores

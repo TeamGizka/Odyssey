@@ -46,7 +46,7 @@
 #include "cbehaviourcamera.h"
 #include "../exosound/exosound.h"
 #include "../script/script.h"
-
+#include "ccombatanimation.h"
 #define PLAYER_MAX_JITTER_FRAMES 30
 
 // the status that keeps the explore button from using the selection
@@ -250,7 +250,7 @@ void CPlayerCreature::OnExploreButtonAction()
 
 // TODO 0x004F2880 CPlayerCreature::Update()
 
-// TODO 0x004E9200 CFeedbackAccumulator::ProcessFeedback(CCreature*)
+//
 
 // PC 0x004E8FB0
 void CCamTransitionManager::UpdateCameraPointers()
@@ -359,59 +359,59 @@ void CPlayerCreature::DoIdleEffect(int nAnimation)
 //
 //
 //
+#define FLOATY_TYPE_EXPERIENCE              4
+#define TLK_STRREF_EXPERIENCE_GAINED        59187
+//
+// PC 0x004E9200
+void CFeedbackAccumulator::ProcessFeedback(CCreature* pCreature)
+{
+    if (m_nAmount > 0 && pCreature->m_nCombatState)
+    {
+        STR_RES strRes;
+        CExoString sAmount(m_nAmount);
+        g_pExoBase->m_pTlkTable->SetCustomToken(0, sAmount);
+        g_pExoBase->m_pTlkTable->Fetch(TLK_STRREF_EXPERIENCE_GAINED, strRes, 0, TRUE, TRUE);
+        CFloatyManager().CreateFloatyTextFireAndForget(pCreature, FLOATY_TYPE_EXPERIENCE, strRes.m_sString);
+        m_nAmount = 0;
+    }
+}
 //
 //
+#define ANIMATION_HENCHMAN_SUPPORT_ENTER    191
+#define ANIMATION_HENCHMAN_SUPPORT_EXIT     192
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x004E6D20
+void CPlayerCreature::PlayHenchmanSupportTransitionAnimation(int bEnter, CCreature* pHenchman)
+{
+    if (!pHenchman->GetStatus(STATUS_STUNNED) && !pHenchman->GetStatus(STATUS_KNOCKED_DOWN))
+    {
+        CCombatAnimationElement cElement;
+        int nAnimation = ANIMATION_HENCHMAN_SUPPORT_ENTER;
+        if (!bEnter)
+        {
+            nAnimation = ANIMATION_HENCHMAN_SUPPORT_EXIT;
+        }
+        float fSpeed = 1.5f;
+        if (!bEnter)
+        {
+            fSpeed = 2.5f;
+        }
+        cElement.m_nAnimation = nAnimation;
+        cElement.m_nStyle = pHenchman->GetCurrentStyle();
+        cElement.m_nStyleLevel = pHenchman->GetCurrentStyleLevel();
+        cElement.m_nType = 0;
+        cElement.m_fSpeed = fSpeed;
+        if (bEnter)
+        {
+            pHenchman->m_pCombatAnimation->Reset(FALSE, FALSE);
+        }
+        else
+        {
+            pHenchman->m_pCombatAnimation->m_nNeutralAnimation = 8;
+        }
+        pHenchman->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
+    }
+}
 //
 //
 //
@@ -2364,13 +2364,13 @@ void CPlayerCreature::AddCurrentExperience(unsigned long nExperience, int nLogTy
     }
     if (nExperience)
     {
-        if (m_nExperienceFeedback < 0)
+        if (m_cExperienceFeedback.m_nAmount < 0)
         {
-            m_nExperienceFeedback = nExperience;
+            m_cExperienceFeedback.m_nAmount = nExperience;
         }
         else
         {
-            m_nExperienceFeedback += nExperience;
+            m_cExperienceFeedback.m_nAmount += nExperience;
         }
         if (m_nExperienceEarned < 0)
         {
@@ -6131,7 +6131,7 @@ int CPlayerCreature::GetHenchmanFollowPlayer(int nHenchman)
     return nResult;
 }
 
-// TODO 0x004E6D20 CPlayerCreature::PlayHenchmanSupportTransitionAnimation(int, CCreature*)
+//
 
 // TODO 0x004F1890 CPlayerCreature::TransformHenchman(int, int)
 
