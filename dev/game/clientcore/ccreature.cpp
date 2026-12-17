@@ -347,6 +347,62 @@ void CCCreature::EnableWeaponTrail(bool a_bEnable)
     }
 }
 
+// PC 0x006A0480
+CCObject* CCCreature::GetAttackTarget(AttackImpactData* a_pImpact)
+{
+    if (a_pImpact == NULL)
+    {
+        return NULL;
+    }
+    return g_pAppManager->GetObjectById(a_pImpact->m_nTargetId);
+}
+
+// PC 0x006A04A0
+bool CCCreature::GetAttackImpactSoundParameters(AnimationEvent* a_pEvent, SoundEventParameters& a_Parameters)
+{
+    int nKey = 0;
+    int nValue = 0;
+    int nExtraValue = 0;
+    AttackImpactData* pImpact;
+    if (IsRightHandEvent(a_pEvent))
+    {
+        pImpact = GetMainHandAttackImpact();
+    }
+    else
+    {
+        pImpact = GetOffHandAttackImpact();
+    }
+    if (pImpact != NULL)
+    {
+        int nResult = pImpact->m_nAttackResult;
+        if (nResult == COMBAT_RESULT_INVALID || nResult == COMBAT_RESULT_MISS || nResult == COMBAT_RESULT_NO_IMPACT)
+        {
+            return true;
+        }
+        CCObject* pTarget = GetAttackTarget(pImpact);
+        if (pTarget != NULL)
+        {
+            if (pTarget->AsCreature() != NULL)
+            {
+                nValue = pTarget->AsCreature()->m_nArmorSoundType;
+                nKey = SOUND_IMPACT_CREATURE;
+                nExtraValue = GetWeaponSoundMaterial(a_pEvent, NULL);
+            }
+            else if (pTarget->AsPlaceable() != NULL)
+            {
+                nValue = GetWeaponSoundMaterial(a_pEvent, NULL);
+                nKey = SOUND_IMPACT_PLACEABLE;
+                nExtraValue = pTarget->AsPlaceable()->m_nSoundMaterial;
+            }
+        }
+    }
+    a_Parameters.m_nType = SOUND_PARAMETER_TYPE_IMPACT;
+    a_Parameters.m_nKey = nKey;
+    a_Parameters.m_nValue = nValue;
+    a_Parameters.m_nExtraValue = nExtraValue;
+    return true;
+}
+
 // PC 0x006A0590
 int CCCreature::GetGroundSoundMaterial() const
 {
@@ -626,6 +682,34 @@ bool CCCreature::GetBodyFallSoundParameters(SoundEventParameters& a_Parameters) 
     a_Parameters.m_nKey = m_nSoundMonsterSize;
     a_Parameters.m_nValue = GetGroundSoundMaterial();
     a_Parameters.m_nExtraValue = m_nArmorSoundType;
+    return true;
+}
+
+// PC 0x006A5B00
+bool CCCreature::GetCastImpactSoundParameters(AnimationEvent* a_pEvent, SoundEventParameters& a_Parameters)
+{
+    if (IsPlayHitEvent(a_pEvent))
+    {
+        int nValue = 0;
+        CommandEventData* pCommand = GetCommandData();
+        if (pCommand != NULL)
+        {
+            unsigned int nTarget = pCommand->m_nTarget;
+            if (m_idSelf.GetValue() == nTarget)
+            {
+                return true;
+            }
+            CCCreature* pTarget = g_pAppManager->GetCreatureById(nTarget);
+            if (pTarget != NULL)
+            {
+                nValue = pTarget->m_nArmorSoundType;
+            }
+        }
+        a_Parameters.m_nType = SOUND_PARAMETER_TYPE_IMPACT;
+        a_Parameters.m_nKey = SOUND_IMPACT_CREATURE;
+        a_Parameters.m_nValue = nValue;
+        a_Parameters.m_nExtraValue = GetWeaponSoundMaterial(a_pEvent, NULL);
+    }
     return true;
 }
 

@@ -76,13 +76,13 @@ struct AttackImpactData
 {
     AttackImpactData()
     {
-        m_nTarget = 0;
-        m_nImpactId = -1;
+        m_nAttackResult = 0;
+        m_nTargetId = 0xFFFFFFFF;
         m_nHand = -1;
     }
 
-    unsigned int m_nTarget;
-    int          m_nImpactId;
+    int          m_nAttackResult;
+    unsigned int m_nTargetId;
     int          m_nHand;
 };
 

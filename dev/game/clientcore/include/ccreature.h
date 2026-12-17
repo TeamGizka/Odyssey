@@ -93,6 +93,18 @@ enum
     COMBAT_STATE_COMBAT = 1
 };
 
+enum
+{
+    COMBAT_RESULT_INVALID = 0,
+    COMBAT_RESULT_HIT = 1,
+    COMBAT_RESULT_CRITICALHIT = 2,
+    COMBAT_RESULT_MISS = 3,
+    COMBAT_RESULT_DEATHBLOW = 4,
+    COMBAT_RESULT_BLOCKED = 5,
+    COMBAT_RESULT_NO_IMPACT = 8,
+    COMBAT_RESULT_BACKSTAB = 9
+};
+
 const int COMMAND_TYPE_ATTACK = 1;
 const int COMMAND_TYPE_USE_ABILITY = 25;
 const int COMMAND_TYPE_DEATHBLOW = 38;
@@ -170,11 +182,14 @@ struct SoundEventParameters
 enum
 {
     SOUND_PARAMETER_TYPE_BODY_FALL = 1,
-    SOUND_PARAMETER_TYPE_MATERIAL = 3
+    SOUND_PARAMETER_TYPE_MATERIAL = 3,
+    SOUND_PARAMETER_TYPE_IMPACT = 4
 };
 
 enum
 {
+    SOUND_IMPACT_PLACEABLE = 93,
+    SOUND_IMPACT_CREATURE = 154,
     SOUND_EVENT_LOAD = 0x5FF7E447,
     SOUND_EVENT_FIRE = 0x85E1DF32,
     SOUND_EVENT_SWISH = 0xA3347E2B,
@@ -344,9 +359,12 @@ public:
     bool IsPlayHitEvent(AnimationEvent* a_pEvent) const;
     int GetWeaponSoundMaterial(AnimationEvent* a_pEvent, const bool* a_pbRightHand) const;
     int GetGroundSoundMaterial() const;
+    CCObject* GetAttackTarget(AttackImpactData* a_pImpact);
+    bool GetAttackImpactSoundParameters(AnimationEvent* a_pEvent, SoundEventParameters& a_Parameters);
     void EnableWeaponTrail(bool a_bEnable);
     int GetGroundSoundVariant() const;
     bool GetBodyFallSoundParameters(SoundEventParameters& a_Parameters) const;
+    bool GetCastImpactSoundParameters(AnimationEvent* a_pEvent, SoundEventParameters& a_Parameters);
     bool GetLoadSoundParameters(AnimationEvent* a_pEvent, SoundEventParameters& a_Parameters) const;
     bool GetFireSoundParameters(AnimationEvent* a_pEvent, SoundEventParameters& a_Parameters) const;
     bool GetSwishSoundParameters(AnimationEvent* a_pEvent, SoundEventParameters& a_Parameters) const;
@@ -459,7 +477,9 @@ public:
 class CCPlaceable : public CCObject, public ItemPossessor
 {
 public:
-    unsigned char m_aPlaceableState[444];
+    unsigned char m_aPlaceableState[172];
+    unsigned short m_nSoundMaterial;
+    unsigned char m_aPlaceableData[270];
     int           m_bLinked;
     unsigned char m_aLinkState[116];
     SmartData::Attribute<ItemRepository*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrInventory;
