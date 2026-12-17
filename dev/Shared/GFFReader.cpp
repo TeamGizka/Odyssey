@@ -532,3 +532,34 @@ GFFStructReader GFFGenericReferenceReader::GetStruct() const
     const GFFHeader* pHeader = (const GFFHeader*)m_pBuffer;
     return GFFStructReader(m_pBuffer, m_nBufferSize, m_nStructIndex, m_pBuffer + m_nOffset + pHeader->m_nDataOffset);
 }
+
+GFFReader GFFStructReader::GetReader() const
+{
+    return GFFReader(m_pBuffer, m_nBufferSize);
+}
+
+// PC 0x004D5440
+GFFStructDefinitionReader GFFStructListReader::GetStructDefinition() const
+{
+    GFFReader reader(m_pBuffer, m_nBufferSize);
+    return reader.GetStructDefinition(m_nStructIndex);
+}
+
+// PC 0x004D5470
+GFFStructReader GFFStructListReader::GetElement(unsigned int a_nIndex) const
+{
+    return GFFStructReader(m_pBuffer, m_nBufferSize, m_nStructIndex,
+                           (const char*)m_pList + 4 + GetStructDefinition().GetStructSize() * a_nIndex);
+}
+
+// PC 0x004D54D0
+GFFStructDefinitionReader GFFStructReader::GetStructDefinition() const
+{
+    return GetReader().GetStructDefinition(m_nStructIndex);
+}
+
+// PC 0x004D5500
+bool GFFStructReader::HasField(unsigned int a_nLabel) const
+{
+    return GetStructDefinition().GetFieldByLabel(a_nLabel) != NULL;
+}

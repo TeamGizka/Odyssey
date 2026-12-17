@@ -53,7 +53,7 @@ DeleteSourceTask::DeleteSourceTask(ResourceSource* a_pSource)
 }
 
 // PC 0x004C5450
-void __stdcall ResourceManager::ReleaseResource(Resource* a_pResource)
+void ResourceManager::ReleaseResource(Resource* a_pResource)
 {
     if (a_pResource != NULL)
     {

@@ -23,15 +23,16 @@ public:
     void AddReference();
     void RemoveReference();
     int GetStatus();
+    void* GetData();
     void Load(int a_nPriority, int a_nFlags, bool a_bBlocking);
 
     ECBase::ECString          m_sName;
     ECResMan::ResourceSource* m_pSource;
-    unsigned int              m_nIndex;
-    ECResMan::ReadRequest*    m_pReadRequest;
     void*                     m_pData;
-    unsigned int              m_nSize;
+    ECResMan::ReadRequest*    m_pReadRequest;
     unsigned int              m_nOffset;
+    unsigned int              m_nStoredSize;
+    unsigned int              m_nSize;
     int                       m_eStatus;
     short                     m_nReferences;
 };

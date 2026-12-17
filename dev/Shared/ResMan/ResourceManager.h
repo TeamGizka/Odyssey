@@ -95,7 +95,7 @@ public:
     ResourceManager();
 
     static ResourceManager* GetInstance();
-    static void __stdcall ReleaseResource(Resource* a_pResource);
+    void ReleaseResource(Resource* a_pResource);
     static bool IsValidResourceName(const ECBase::ECString& a_sName, bool a_bSingleExtension);
 
     bool Lock(bool a_bTry);

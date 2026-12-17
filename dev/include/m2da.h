@@ -3,7 +3,9 @@
 
 #include "../Shared/BaseClasses/ECString.h"
 #include "../Shared/BaseClasses/ECDynArray.h"
+#include "../Shared/BaseClasses/ECLinkedList.h"
 #include "GFFReader.h"
+#include "../Shared/WorldDatabase/ResourceProxy.h"
 
 enum
 {
@@ -14,6 +16,7 @@ enum
     TWODA_EXPERIENCE = 164
 };
 
+const int TWODA_COLUMN_ID = 0x66FBC936;
 const int TWODA_COLUMN_SCRIPT = -214696439;
 const int TWODA_COLUMN_NAME_STRREF = 410244073;
 const int TWODA_COLUMN_PRIMARY_RANGE = 0x45BD822C;
@@ -26,6 +29,29 @@ const int TWODA_COLUMN_LEVEL = 0xA891EF11;
 const int TWODA_COLUMN_STEALTH = 0x7D392386;
 const int TWODA_COLUMN_MAX = 0x61D4DEBF;
 const int TWODA_COLUMN_XP = 0xA0F02E99;
+
+enum
+{
+    G2DA_COLUMN_NAME = 10000,
+    G2DA_COLUMN_HASH = 10001,
+    G2DA_COLUMN_LIST = 10002,
+    G2DA_ROW_LIST = 10003,
+    G2DA_COLUMN_1 = 10005,
+    G2DA_COLUMN_TYPE = 10999
+};
+
+enum
+{
+    G2DA_VERSION_0_2 = 0x322E3056
+};
+
+enum
+{
+    TWODA_TYPE_STRING = 0,
+    TWODA_TYPE_INT = 1,
+    TWODA_TYPE_FLOAT = 2,
+    TWODA_TYPE_BOOL = 3
+};
 
 class G2DA;
 
@@ -96,8 +122,17 @@ public:
     virtual bool GetColumnType(int nRowId, unsigned int nColumn, int& nType);
     virtual bool GetColumnTypeIndex(int nRow, int nColumn, int& nType);
 
+    M2DA(const wchar_t* szName);
+    M2DA(const ECBase::ECString& sName);
+
     bool GetIndices(int nRowId, unsigned int nColumn, int* pRow, int* pColumn);
+    void Reset();
     void Clear();
+    int AddRow(int nRowId);
+    bool MergeTable(G2DA* pTable);
+    bool LoadTable(G2DA* pTable, bool bRenumber);
+    bool AddTable(const ECBase::ECString& sName, bool bRenumber);
+    int AddTables(ECBase::ECLinkedList<ECBase::ECString>* pNames, bool bRenumber);
 
     ECBase::ECString                    m_sName;
     ECBase::ECDynArray<GFFStructReader> m_aRows;
@@ -114,10 +149,7 @@ public:
     virtual bool IsLoaded() const;
     virtual bool Load();
     virtual bool Unload();
-    virtual int GetColumnCount() const
-    {
-        return m_nColumnCount;
-    }
+    virtual int GetColumnCount() const;
     virtual int GetRowCount() const
     {
         return m_nRowCount;
@@ -139,14 +171,18 @@ public:
     virtual bool GetColumnType(int nRowId, unsigned int nColumn, int& nType);
     virtual bool GetColumnTypeIndex(int nRow, int nColumn, int& nType);
 
+    G2DA(const ECBase::ECString& sName);
+
     bool GetIndices(int nRowId, unsigned int nColumn, int* pRow, int* pColumn);
+    bool GetRow(int nRow, GFFStructReader& row);
+    bool RenumberRows(int nFirstRowId);
     void Reset();
     void Release();
 
     bool             m_bLoaded;
     ECBase::ECString m_sName;
-    void*            m_pResource;
-    char*            m_pData;
+    ResourceProxy    m_Resource;
+    GFFReader*       m_pReader;
     int              m_nColumnCount;
     int              m_nRowCount;
 };
