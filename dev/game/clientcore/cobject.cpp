@@ -814,7 +814,7 @@ bool CCObject::SetLevelOfDetail(int nLevelOfDetail)
 }
 
 // PC 0x00695E70
-int CCObject::ApplyVisualEffect(CCEffect* pEffect)
+int CCObject::ApplyVisualEffect(CGameEffect* pEffect)
 {
     VisualEffectParameters Parameters;
     int nTarget;
@@ -824,22 +824,22 @@ int CCObject::ApplyVisualEffect(CCEffect* pEffect)
 }
 
 // PC 0x00695F20
-void CCObject::ApplyEffectsVisual(CCEffect* pEffect)
+void CCObject::ApplyEffectsVisual(CGameEffect* pEffect)
 {
     CCEffectVisual* pVisual = new CCEffectVisual();
-    if (pEffect->m_nEffectType == EFFECT_TYPE_VISUAL_EFFECT)
+    if (pEffect->m_nDurationType == EFFECT_DURATION_TYPE_INSTANT)
     {
-        pVisual->SetInteger(1, pEffect->GetVisualEffectId());
-        pVisual->SetInteger(2, pEffect->GetDuration());
-        pVisual->SetObject(1, pEffect->m_nCreator);
+        pVisual->SetInteger(1, pEffect->GetAnimation());
+        pVisual->SetInteger(2, pEffect->GetPriority());
+        pVisual->SetObject(1, pEffect->m_oidCreator);
     }
     ApplyEffectToObject(EFFECT_DURATION_TEMPORARY, pVisual, 1, 1, 0, -1, 1);
 }
 
 // PC 0x00695FE0
-void CCObject::RemoveVisualEffects(CCEffect* pEffect)
+void CCObject::RemoveVisualEffects(CGameEffect* pEffect)
 {
-    int nEffectId = pEffect->m_nEffectId;
+    int nEffectId = pEffect->m_nDuration;
     int nFirst = pEffect->GetInteger(0);
     int nSecond = pEffect->GetInteger(1);
     int nThird = pEffect->GetInteger(2);
@@ -1129,12 +1129,12 @@ bool CCObject::HandleVFXInstantEvent(AnimationEvent* pEvent)
     int nVisualEffect = sVisualEffect.AsINT();
     if (nVisualEffect && CanShowVisualEffects())
     {
-        CCEffect* pEffect = new CCEffect(4);
+        CGameEffect* pEffect = new CGameEffect(EFFECT_TYPE_VISUAL_EFFECT);
         if (pEffect)
         {
-            pEffect->m_nEffectType = EFFECT_TYPE_VISUAL_EFFECT;
+            pEffect->m_nDurationType = EFFECT_DURATION_TYPE_INSTANT;
             pEffect->SetInteger(0, nVisualEffect);
-            pEffect->m_nEffectId = 0;
+            pEffect->m_nDuration = 0;
             pEffect->SetCreator(m_idSelf.GetValue());
             ApplyEffect(pEffect);
             return true;
@@ -1389,17 +1389,17 @@ bool CCObject::StartConversation(unsigned int nTarget, const ECBase::ECString& s
 }
 
 // PC 0x006977C0
-void CCObject::OnEffectApplied(CCEffect* pEffect)
+void CCObject::OnEffectApplied(CGameEffect* pEffect)
 {
     if (m_pEffectsList)
     {
-        CCEffect* pCurrent = GetCurrentVisualEffect();
+        CGameEffect* pCurrent = GetCurrentVisualEffect();
         int bReplace;
-        if (pCurrent == 0 || (bReplace = 1, pEffect->m_nEffectType != EFFECT_TYPE_VISUAL_EFFECT) || pEffect->GetDuration() < pCurrent->GetDuration())
+        if (pCurrent == 0 || (bReplace = 1, pEffect->m_nDurationType != EFFECT_DURATION_TYPE_INSTANT) || pEffect->GetPriority() < pCurrent->GetPriority())
         {
             bReplace = 0;
         }
-        if (pEffect->GetDuration() > 0 && (!CCEffect::IsEffectTypeActive(32) || bReplace))
+        if (pEffect->GetPriority() > 0 && (!CGameEffect::IsEffectTypeActive(32) || bReplace))
         {
             ApplyEffectsVisual(pEffect);
         }
@@ -1434,7 +1434,7 @@ void CCObject::ApplyVisualEffectsOnActivate()
     PlayIdleAnimation(false);
     if (m_pEffectsList)
     {
-        CCEffect* pCurrent = GetCurrentVisualEffect();
+        CGameEffect* pCurrent = GetCurrentVisualEffect();
         if (pCurrent)
         {
             ApplyEffectsVisual(pCurrent);
@@ -1957,7 +1957,7 @@ void CCObject::HandleEvent(int nEvent, void* pSource, void* pData, int nParam1, 
         }
         break;
     case EVENT_TYPE_APPLY_EFFECT:
-        ApplyEffect((CCEffect*)pData);
+        ApplyEffect((CGameEffect*)pData);
         break;
     case EVENT_TYPE_REMOVE_EFFECT:
         if (pData)

@@ -109,7 +109,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
 public:
     bool IsLoaded() const;
     virtual void GetDebugString(ECBase::ECString& sDebug);
-    virtual int ApplyVisualEffect(CCEffect* pEffect);
+    virtual int ApplyVisualEffect(CGameEffect* pEffect);
     virtual int HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Vector3* pSource, const Vector3* pTarget);
     CResRef GetResRef() const { return m_cResRef; }
     float ComputeZValue(const Vector3& vPosition, int nFlags, Vector3& vNormal);

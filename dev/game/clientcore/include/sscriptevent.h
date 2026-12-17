@@ -133,6 +133,7 @@ public:
     float GetFloat(int nIndex) const;
     unsigned int GetObjectID(int nIndex) const;
     int GetInteger(int nIndex) const;
+    const Vector3& GetVector(int nIndex) const;
 
     ECBase::ECDynArray<int>*              m_pParamInteger;
     ECBase::ECDynArray<float>*            m_pParamFloat;

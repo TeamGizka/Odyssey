@@ -99,7 +99,7 @@ enum
 };
 
 class CScriptEvent;
-class CCEffect;
+class CGameEffect;
 class ECLinkedList;
 class MutableGFFStructInstance;
 class GFFStructDefinitionReader;
@@ -233,16 +233,16 @@ public:
 
     virtual void* GetEffectsList() const;
     virtual void* GetEffectsList();
-    virtual void OnEffectApplied(CCEffect* pEffect);
+    virtual void OnEffectApplied(CGameEffect* pEffect);
     virtual unsigned int GetOwnerId() const;
     virtual SmartData::IAttribute* GetAttributes();
     virtual void ProcessScriptEvent(CScriptEvent* pEvent);
     virtual void* GetEffectContext() const;
     virtual void PlayEffectAnimation(int nAnimation);
-    virtual int ApplyVisualEffect(CCEffect* pEffect);
+    virtual int ApplyVisualEffect(CGameEffect* pEffect);
     virtual int HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Vector3* pSource, const Vector3* pTarget);
     virtual void RemoveVisualEffect(int nEffectId, int nTarget);
-    virtual void RemoveVisualEffects(CCEffect* pEffect);
+    virtual void RemoveVisualEffects(CGameEffect* pEffect);
     virtual void SetEffectsVisible(bool bVisible);
     virtual void SetAnimationSpeedScale(float fScale);
     virtual AnimBase* GetAnimBase() const;
@@ -255,11 +255,11 @@ public:
     int GetAppearanceClass() const;
     bool HasAnimationTree() const;
     bool IsEventOfType(ScriptEventData* pData, int nType);
-    void ApplyEffectsVisual(CCEffect* pEffect);
+    void ApplyEffectsVisual(CGameEffect* pEffect);
     void UpdateAttachedObjects();
     int GetNextLoopingAnimation(int nCurrent, int nAnimation);
     bool CanShowVisualEffects() const;
-    CCEffect* GetCurrentVisualEffect();
+    CGameEffect* GetCurrentVisualEffect();
     bool StartConversation(unsigned int nTarget, const ECBase::ECString& sConversation);
     void GetDefaultConversation(ECBase::ECString& sConversation);
     void SetVisibleAttribute(bool bVisible);

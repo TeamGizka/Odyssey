@@ -3,7 +3,7 @@
 
 class AnimBase;
 class Vector3;
-class CCEffect;
+class CGameEffect;
 class CScriptEvent;
 class MutableGFFStructInstance;
 class CResGFF;
@@ -20,7 +20,7 @@ public:
     virtual ~EffectsHolder();
     virtual void* GetEffectsList() const = 0;
     virtual void* GetEffectsList() = 0;
-    virtual CCEffect* GetEffectOwner() const;
+    virtual CGameEffect* GetEffectOwner() const;
 
     int GetEffectFlags() const;
 
@@ -49,11 +49,11 @@ class SEffectsHolder : public EffectsHolder
 {
 public:
     virtual ~SEffectsHolder();
-    virtual void ApplyEffect(CCEffect* pEffect);
-    virtual void RemoveEffect(CCEffect* pEffect);
-    virtual void RemoveAllEffects(CCEffect* pEffect);
+    virtual void ApplyEffect(CGameEffect* pEffect);
+    virtual void RemoveEffect(CGameEffect* pEffect);
+    virtual void RemoveAllEffects(CGameEffect* pEffect);
     void RemoveEffectsOnDestroy();
-    virtual void OnEffectApplied(CCEffect* pEffect);
+    virtual void OnEffectApplied(CGameEffect* pEffect);
     virtual unsigned int GetOwnerId() const = 0;
     virtual SmartData::IAttribute* GetAttributes() = 0;
     virtual void ProcessScriptEvent(CScriptEvent* pEvent) = 0;
@@ -61,14 +61,14 @@ public:
     virtual void PlayEffectAnimation(int nAnimation);
     virtual void OnEffectsChanged();
     virtual void EnableMovement(bool bEnable);
-    virtual int ApplyVisualEffect(CCEffect* pEffect);
+    virtual int ApplyVisualEffect(CGameEffect* pEffect);
     virtual int HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Vector3* pSource, const Vector3* pTarget);
     virtual void RemoveVisualEffect(int nEffectId, int nTarget);
-    virtual void RemoveVisualEffects(CCEffect* pEffect);
+    virtual void RemoveVisualEffects(CGameEffect* pEffect);
     virtual void SetEffectsVisible(bool bVisible);
     virtual void UpdateEffects(float fDeltaTime);
     virtual void ClearEffects();
-    virtual void OnEffectExpired(CCEffect* pEffect);
+    virtual void OnEffectExpired(CGameEffect* pEffect);
     virtual void SetAnimationSpeedScale(float fScale);
     virtual AnimBase* GetAnimBase() const;
     virtual int GetAnimationLevelOfDetail() const;
@@ -82,7 +82,7 @@ public:
     virtual void UpdateEffectDurations(float fDeltaTime);
 
     int GetDefaultAnimation();
-    void GetVisualEffectParameters(CCEffect* pEffect, VisualEffectParameters& Parameters, int& nTarget);
+    void GetVisualEffectParameters(CGameEffect* pEffect, VisualEffectParameters& Parameters, int& nTarget);
     bool HasEffectsToSave(MutableGFFStructInstance& gff);
     void SaveEffects(MutableGFFStructInstance& gff);
     void LoadEffects(int nVersion, int nFlags, MutableGFFStructInstance& gff);

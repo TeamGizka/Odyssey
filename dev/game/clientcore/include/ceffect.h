@@ -1,36 +1,51 @@
 #ifndef CEFFECT_H
 #define CEFFECT_H
 
-#include "../Shared/Math/Vector.h"
+#include "sscriptevent.h"
 
 enum
 {
-    EFFECT_TYPE_VISUAL_EFFECT = 1,
+    EFFECT_DURATION_TYPE_INVALID = 0,
+    EFFECT_DURATION_TYPE_INSTANT = 1,
+    EFFECT_DURATION_TYPE_TEMPORARY = 2,
+    EFFECT_DURATION_TYPE_PERMANENT = 3,
+    EFFECT_DURATION_TYPE_DEATH = 6,
     EFFECT_DURATION_TEMPORARY = 32
 };
 
-class CCEffect
+enum
+{
+    EFFECT_TYPE_INVALID = 0,
+    EFFECT_TYPE_VISUAL_EFFECT = 4
+};
+
+class CGameEffect : public CDataArrays
 {
 public:
-    CCEffect(int nParameterCount);
+    CGameEffect(int nType);
+    virtual ~CGameEffect();
 
-    int GetInteger(int nIndex) const;
-    const Vector3& GetVector(int nIndex) const;
-    void SetInteger(int nIndex, int nValue);
-    void SetObject(int nIndex, unsigned int nObjectId);
-    void SetCreator(unsigned int nObjectId);
-    int GetVisualEffectId() const;
-    int GetDuration() const;
+    void SetCreator(unsigned int oidCreator);
+    int GetAnimation() const;
+    int GetFlags() const;
+    int GetPriority() const;
     static bool IsEffectTypeActive(int nEffectType);
     static void ClearObjectEffects(int nType, int nReason);
 
-    unsigned char m_aParameters[40];
-    int           m_nEffectType;
-    int           m_nEffectId;
-    unsigned char m_aState[16];
-    unsigned int  m_nCreator;
-    unsigned char m_aVisualState[48];
+    unsigned int  m_nId;
+    int           m_nType;
+    int           m_nDurationType;
+    int           m_nDuration;
+    int           m_nTime;
+    int           m_nAnimation;
+    int           m_nPriority;
+    int           m_nFlags;
+    unsigned int  m_oidCreator;
+    int           m_nAbilityId;
+    unsigned char m_aEffectState[12];
+    CDataArrays   m_EngineParameters;
     int           m_nVisualEffectId;
+    unsigned char m_aVisualState[4];
 };
 
 class CCEffectVisual

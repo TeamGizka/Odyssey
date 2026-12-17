@@ -75,7 +75,7 @@ Messages::MessageType* CCArea::GetStaticType()
 }
 
 // PC 0x0067AB40
-int CCArea::ApplyVisualEffect(CCEffect* pEffect)
+int CCArea::ApplyVisualEffect(CGameEffect* pEffect)
 {
     VisualEffectParameters Parameters;
     int nTarget;
