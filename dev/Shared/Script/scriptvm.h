@@ -327,6 +327,7 @@ public:
 };
 
 #define VM_DEBUG_MESSAGE_BUFFER_SIZE 4096
+#define VM_DEBUG_MAX_WATCH_SUBENTRIES 32
 
 class CVirtualMachineDebuggerInstance
 {

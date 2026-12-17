@@ -842,6 +842,218 @@ void CVirtualMachineDebuggerInstance::SendCallStackWindowUpdateCommands()
     }
 }
 
+// PC 0x00A3EDB0
+void CVirtualMachineDebuggerInstance::SendWatchWindowEntry(ECString* psLineNumber, ECString* psVariableName,
+                                                           ECString* psVariableValue, ECString* psTypeName,
+                                                           int nStackLocation)
+{
+    int nExpandState = 0;
+    int nLength;
+    int nCount;
+    char cType;
+    int nEntry = FindWatchViewEntry(psVariableName, psTypeName, nStackLocation);
+    if (psTypeName != NULL && psTypeName->CStr() != NULL)
+    {
+        char szType[2];
+        WideCharToMultiByte(CP_ACP, 0, psTypeName->CStr(), 2, szType, 2, NULL, NULL);
+        cType = szType[0];
+        if (cType == 'o' || cType == 'e' || cType == 't')
+        {
+            nExpandState = 1;
+            if (nEntry != -1 && m_pDebugWatchViewExpanded[nEntry] == TRUE)
+            {
+                nExpandState = 2;
+            }
+        }
+    }
+
+    BOOL bValueChanged = FALSE;
+    if (nEntry != -1 && m_pDebugWatchViewVariableValues[nEntry] != *psVariableValue)
+    {
+        bValueChanged = TRUE;
+    }
+
+    m_pDebugOutputMessageBuffer[0] = 'G';
+    m_pDebugOutputMessageBuffer[1] = '3';
+    m_pDebugOutputMessageBuffer[2] = 'L';
+    int nSize = 3;
+    nLength = psLineNumber->GetLength();
+    m_pDebugOutputMessageBuffer[3] = 's';
+    m_pDebugOutputMessageBuffer[4] = (char)((nLength & 0xff000000) >> 24);
+    m_pDebugOutputMessageBuffer[5] = (char)((nLength >> 16) & 0xff);
+    m_pDebugOutputMessageBuffer[6] = (char)((nLength >> 8) & 0xff);
+    m_pDebugOutputMessageBuffer[7] = (char)(nLength & 0xff);
+    memcpy(&m_pDebugOutputMessageBuffer[8], psLineNumber->ToUTF8().c_str(), nLength);
+    nSize += nLength + 5;
+
+    m_pDebugOutputMessageBuffer[nSize] = 'i';
+    m_pDebugOutputMessageBuffer[nSize + 1] = (char)((nExpandState & 0xff000000) >> 24);
+    m_pDebugOutputMessageBuffer[nSize + 2] = (char)((nExpandState >> 16) & 0xff);
+    m_pDebugOutputMessageBuffer[nSize + 3] = (char)((nExpandState >> 8) & 0xff);
+    m_pDebugOutputMessageBuffer[nSize + 4] = (char)(nExpandState & 0xff);
+    nSize += 5;
+
+    std::string sVariableValue = psVariableValue->ToUTF8();
+    nLength = (int)sVariableValue.length();
+    m_pDebugOutputMessageBuffer[nSize] = 's';
+    m_pDebugOutputMessageBuffer[nSize + 1] = (char)((nLength & 0xff000000) >> 24);
+    m_pDebugOutputMessageBuffer[nSize + 2] = (char)((nLength >> 16) & 0xff);
+    m_pDebugOutputMessageBuffer[nSize + 3] = (char)((nLength >> 8) & 0xff);
+    m_pDebugOutputMessageBuffer[nSize + 4] = (char)(nLength & 0xff);
+    memcpy(m_pDebugOutputMessageBuffer + nSize + 5, sVariableValue.c_str(), nLength);
+    nSize += nLength + 5;
+
+    m_pDebugOutputMessageBuffer[nSize] = 'i';
+    m_pDebugOutputMessageBuffer[nSize + 1] = (char)((bValueChanged & 0xff000000) >> 24);
+    m_pDebugOutputMessageBuffer[nSize + 2] = (char)((bValueChanged >> 16) & 0xff);
+    m_pDebugOutputMessageBuffer[nSize + 3] = (char)((bValueChanged >> 8) & 0xff);
+    m_pDebugOutputMessageBuffer[nSize + 4] = (char)(bValueChanged & 0xff);
+    nSize += 5;
+
+    if (nLength >= VM_DEBUG_MESSAGE_BUFFER_SIZE - 6 - nSize)
+    {
+        nLength = VM_DEBUG_MESSAGE_BUFFER_SIZE - 6 - nSize;
+    }
+    m_pDebugOutputMessageBuffer[nSize] = 's';
+    m_pDebugOutputMessageBuffer[nSize + 1] = (char)((nLength & 0xff000000) >> 24);
+    m_pDebugOutputMessageBuffer[nSize + 2] = (char)((nLength >> 16) & 0xff);
+    m_pDebugOutputMessageBuffer[nSize + 3] = (char)((nLength >> 8) & 0xff);
+    m_pDebugOutputMessageBuffer[nSize + 4] = (char)(nLength & 0xff);
+    memcpy(m_pDebugOutputMessageBuffer + nSize + 5, sVariableValue.c_str(), nLength);
+    nSize += nLength + 5;
+
+    m_pDebugOutputMessageBuffer[nSize] = 'e';
+    nSize++;
+    m_nDebugOutputMessageSize = nSize;
+    GetVMachine()->m_pCmdImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer, m_nDebugOutputMessageSize);
+
+    if (nEntry == -1)
+    {
+        nEntry = FindEmptyWatchViewEntry();
+        m_pDebugWatchViewEmpty[nEntry] = FALSE;
+        m_pDebugWatchViewExpanded[nEntry] = FALSE;
+        m_pDebugWatchViewStackLocations[nEntry] = nStackLocation;
+        m_pDebugWatchViewVariableNames[nEntry] = *psVariableName;
+        m_pDebugWatchViewTypeNames[nEntry] = *psTypeName;
+        m_pDebugWatchViewLineNumbers[nEntry] = *psLineNumber;
+        m_pDebugWatchViewVariableValues[nEntry] = *psVariableValue;
+    }
+    else
+    {
+        m_pDebugWatchViewStackLocations[nEntry] = nStackLocation;
+        m_pDebugWatchViewVariableNames[nEntry] = *psVariableName;
+        m_pDebugWatchViewTypeNames[nEntry] = *psTypeName;
+        m_pDebugWatchViewLineNumbers[nEntry] = *psLineNumber;
+        m_pDebugWatchViewVariableValues[nEntry] = *psVariableValue;
+    }
+
+    if (psTypeName != NULL && psTypeName->CStr() != NULL)
+    {
+        char szType[2];
+        WideCharToMultiByte(CP_ACP, 0, psTypeName->CStr(), 2, szType, 2, NULL, NULL);
+        cType = szType[0];
+        if (cType == 'o' || cType == 'e')
+        {
+            int nEntries = VM_DEBUG_MAX_WATCH_SUBENTRIES;
+            ECString** ppNames = new ECString*[nEntries];
+            ECString** ppValues = new ECString*[nEntries];
+
+            if (cType == 'o')
+            {
+                if (m_pDebugWatchViewExpanded[nEntry] == TRUE)
+                {
+                    if (nStackLocation >= 0)
+                    {
+                        GetVMachine()->m_pCmdImplementer->GetObjectWatchView(
+                            GetVMachine()->m_cRunTimeStack.m_pValues[nStackLocation].m_oidObject, &nEntries, ppNames,
+                            ppValues);
+                    }
+                    else
+                    {
+                        unsigned long oidObject = 0;
+                        for (unsigned int nDigit = 0; nDigit < 8; nDigit++)
+                        {
+                            char cDigit = (char)psVariableValue->c_str()[nDigit];
+                            int nValue = 0;
+                            if (cDigit >= '0' && cDigit <= '9')
+                            {
+                                nValue = cDigit - '0';
+                            }
+                            else if (cDigit >= 'A' && cDigit <= 'F')
+                            {
+                                nValue = cDigit - 'A' + 10;
+                            }
+                            else if (cDigit >= 'a' && cDigit <= 'f')
+                            {
+                                nValue = cDigit - 'a' + 10;
+                            }
+                            oidObject = oidObject * 16 + nValue;
+                        }
+                        GetVMachine()->m_pCmdImplementer->GetObjectWatchView(oidObject, &nEntries, ppNames, ppValues);
+                    }
+
+                    for (nCount = 0; nCount < nEntries; nCount++)
+                    {
+                        ECString sSubLineNumber;
+                        sSubLineNumber.Format(L"%s.%d", psLineNumber->c_str(), nCount + 1);
+                        ECString sTypeName = L"s";
+                        SendWatchWindowEntry(&sSubLineNumber, ppNames[nCount], ppValues[nCount], &sTypeName, -1);
+                        delete ppNames[nCount];
+                        delete ppValues[nCount];
+                    }
+                }
+            }
+            else if (cType == 'e' && m_pDebugWatchViewExpanded[nEntry] == TRUE)
+            {
+                char szEngineType[3];
+                WideCharToMultiByte(CP_ACP, 0, psTypeName->CStr(), 3, szEngineType, 3, NULL, NULL);
+                GetVMachine()->m_pCmdImplementer->GetEngineStructureWatchView(
+                    szEngineType[1] - '0', GetVMachine()->m_cRunTimeStack.m_pValues[nStackLocation].m_pEngineStructure,
+                    &nEntries, ppNames, ppValues);
+
+                for (nCount = 0; nCount < nEntries; nCount++)
+                {
+                    ECString sSubLineNumber;
+                    sSubLineNumber.Format(L"%s.%d", psLineNumber->c_str(), nCount + 1);
+                    ECString sTypeName = L"s";
+                    SendWatchWindowEntry(&sSubLineNumber, ppNames[nCount], ppValues[nCount], &sTypeName, -1);
+                    delete ppNames[nCount];
+                    delete ppValues[nCount];
+                }
+            }
+
+            delete[] ppNames;
+            delete[] ppValues;
+        }
+    }
+
+    m_pDebugWatchViewTouched[nEntry] = TRUE;
+
+    if (psTypeName != NULL && psTypeName->CStr() != NULL)
+    {
+        char szType[2];
+        WideCharToMultiByte(CP_ACP, 0, psTypeName->CStr(), 2, szType, 2, NULL, NULL);
+        if (szType[0] == 't')
+        {
+            m_pDebugWatchViewExpanded[nEntry] = TRUE;
+            int nStructure = _wtol(psTypeName->CStr() + 1);
+            int nFields = m_pDebugStructureFields[nStructure];
+            int nOffset = 0;
+            for (nCount = 0; nCount < nFields; nCount++)
+            {
+                ECString sSubLineNumber;
+                sSubLineNumber.Format(L"%s.%d", psLineNumber->c_str(), nCount);
+                int nFieldStackLocation = nStackLocation + (nOffset >> 2);
+                ECString sValue = GenerateTypeValueFromStackLocation(nFieldStackLocation,
+                                                                     &m_ppDebugStructureTypeNames[nStructure][nCount]);
+                SendWatchWindowEntry(&sSubLineNumber, &m_ppDebugStructureFieldNames[nStructure][nCount], &sValue,
+                                     &m_ppDebugStructureTypeNames[nStructure][nCount], nFieldStackLocation);
+                nOffset += GenerateTypeSize(&m_ppDebugStructureTypeNames[nStructure][nCount]);
+            }
+        }
+    }
+}
+
 // PC 0x00A3F6F0
 void CVirtualMachineDebuggerInstance::SendWatchWindowUpdateCommands(int nActiveCallStackEntry)
 {
