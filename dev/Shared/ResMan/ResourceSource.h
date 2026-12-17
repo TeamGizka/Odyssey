@@ -32,12 +32,12 @@ public:
     ResourceSource(const ECBase::ECString& a_sName, int a_nPriority, bool a_bOverride);
     virtual ~ResourceSource();
 
-    virtual bool ReadResource(Resource* a_pResource) = 0;
+    virtual bool ReadResource(Resource* a_pResource, int a_nPriority, int a_nFlags, bool a_bBlocking) = 0;
     virtual Resource* FindResource(const ECBase::ECString& a_sName);
     virtual bool Update(bool a_bForce, bool a_bFull) = 0;
     virtual bool LoadResource(Resource* a_pResource, int a_nPriority) = 0;
     virtual bool EnumerateResources(ECBase::ECLinkedList<ECBase::ECString>* a_pList, const ECBase::ECString& a_sType, unsigned char a_nFlags, bool a_bSingleSource);
-    virtual bool CanReadResource(Resource* a_pResource, int a_nPriority);
+    virtual bool DecryptResource(void* a_pData, unsigned int a_nSize);
     virtual void Unload();
     virtual int GetSourceType() = 0;
 
