@@ -12,7 +12,7 @@
 #include "cgameobject_soundsource.h"
 #include "CCreature.h"
 #include "cplayercreature.h"
-#include "cartplaceable.h"
+#include "artplaceable.h"
 #include "cconversation.h"
 #include "cscriptevent.h"
 #include "cappbase.h"

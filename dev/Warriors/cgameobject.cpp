@@ -11,7 +11,7 @@
 #include "croom.h"
 #include "CCreature.h"
 #include "cplayercreature.h"
-#include "cartplaceable.h"
+#include "artplaceable.h"
 #include "cscriptlocation.h"
 #include "cstatuslist.h"
 #include "worldtimer.h"

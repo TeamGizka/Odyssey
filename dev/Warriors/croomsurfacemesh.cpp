@@ -9,7 +9,7 @@
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "carea.h"
-#include "cartplaceable.h"
+#include "artplaceable.h"
 #include "cobjectid.h"
 
 // PC 0x004691F0

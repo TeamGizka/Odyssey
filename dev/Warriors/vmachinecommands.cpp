@@ -23,7 +23,7 @@
 #include "cscriptevent.h"
 #include "cscriptlocation.h"
 #include "carea.h"
-#include "cartplaceable.h"
+#include "artplaceable.h"
 #include "ccombatanimation.h"
 #include "canimbase.h"
 #include "cgameobject_inventory.h"

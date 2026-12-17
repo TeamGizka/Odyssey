@@ -14,7 +14,7 @@
 #include "ctrigger.h"
 #include "carea.h"
 #include "cprojectile.h"
-#include "cartplaceable.h"
+#include "artplaceable.h"
 #include "cwaypoint.h"
 #include "csoundobject.h"
 #include "ccrowdobject.h"
