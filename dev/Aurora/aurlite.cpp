@@ -1,0 +1,374 @@
+#include <windows.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "aurora.h"
+#include "aurlist.h"
+
+class CAurInternal
+{
+public:
+    virtual ~CAurInternal();
+    virtual int FullScreen();
+    virtual int Initialize(HWND hApplicationWindow, HWND hRenderWindow,
+                           unsigned long nWidth, unsigned long nHeight,
+                           unsigned char nBitsPerPixel,
+                           unsigned long nRefreshRate, int bFullScreen,
+                           int nColorDepth, int nDepthBits) = 0;
+    virtual bool GetValidMode(unsigned long* pnWidth, unsigned long* pnHeight,
+                              unsigned char* pnBitsPerPixel,
+                              unsigned long* pnRefreshRate, bool bSetMode);
+    virtual int InitEditor(HWND hApplicationWindow, HWND hRenderWindow,
+                           unsigned long nWidth, unsigned long nHeight,
+                           unsigned char nBitsPerPixel,
+                           unsigned long nRefreshRate, int bFullScreen) = 0;
+    virtual void Reshape(int nWidth, int nHeight) = 0;
+    virtual void RestoreDesktopDisplayMode();
+    virtual void RestoreAuroraDisplayMode();
+    virtual void ShutDown(int bReleaseRenderer) = 0;
+};
+
+struct RenderSettings
+{
+    int m_nAdapter;
+    int m_nWidth;
+    int m_nHeight;
+    int m_nRefreshRate;
+    int m_nMultiSample;
+    bool m_bWindowed;
+};
+
+class RenderSystem
+{
+public:
+    static void Log(const char* sFormat, ...);
+    static RenderSettings r_settings;
+};
+
+CAurInternal* NewCAurora();
+void AurTextureRefreshAll();
+void SetJadeCursor();
+int GetPerfTime();
+
+extern bool bInD3dScene;
+extern int g_nScreenWidth;
+extern int g_nScreenHeight;
+
+float DeltaT = 0.1f;
+float FPS = 30.0f;
+float ViewAngle = 45.0f;
+int WindowActive = 1;
+
+char* g_pWindowTitle;
+int BindingActivated;
+HWND aurlitehwnd;
+CAurInternal* g_pLiteAurora;
+float GlobalTime;
+int MouseLeft;
+int MouseRight;
+HWND hWnd;
+HDC hDC;
+HINSTANCE g_hInstance;
+bool g_bReInitializing;
+int entertext;
+int aurlite;
+
+class Binding
+{
+public:
+    char m_cKey;
+    char m_sCommand[256];
+    int m_bRepeat;
+    int m_bDown;
+};
+
+class TimeTrigger;
+
+List<TimeTrigger*> timetriggers;
+List<Binding*> bindings;
+
+class TimeTrigger
+{
+public:
+    ~TimeTrigger()
+    {
+        timetriggers.Remove(this);
+    }
+
+    float m_fTime;
+    char m_sCommand[256];
+};
+// PC 0x005D9210
+void CalcFPSDeltaT()
+{
+    static int start2;
+    static int current;
+    static int frame2;
+    static int start;
+    static int last;
+    static int frame;
+    static int timeinit;
+
+    if (!timeinit)
+    {
+        frame = 0;
+        start = last = GetPerfTime();
+        timeinit = 1;
+    }
+    frame++;
+    frame2++;
+    current = GetPerfTime();
+
+    double fElapsed = (current - start) * 0.001;
+    double fFPS;
+    if (fElapsed != 0.0)
+    {
+        fFPS = frame / fElapsed;
+    }
+    else
+    {
+        fFPS = -1.0;
+    }
+    if (fElapsed < 0.0 || (fElapsed > 2.0 && frame > 10))
+    {
+        start = start2;
+        frame = frame2;
+        start2 = GetPerfTime();
+        frame2 = 0;
+    }
+
+    if (current == last)
+    {
+        DeltaT = 0.002f;
+    }
+    FPS = (float)fFPS;
+    last = current;
+    GlobalTime += DeltaT;
+}
+// PC 0x005D9320
+LRESULT CALLBACK AurWndProc(HWND hWindow, UINT nMsg, WPARAM wParam, LPARAM lParam)
+{
+    static PAINTSTRUCT ps;
+
+    switch (nMsg)
+    {
+    case WM_DESTROY:
+        if (g_bReInitializing)
+        {
+            g_bReInitializing = false;
+            return 0;
+        }
+        PostQuitMessage(0);
+    case WM_SIZE:
+        return 0;
+    case WM_ACTIVATE:
+        if (g_pLiteAurora != NULL)
+        {
+            if (wParam == 0)
+            {
+                WindowActive = 0;
+                RenderSystem::Log("aurlite.cpp NULL #1!!!\n");
+                ClipCursor(NULL);
+                if (g_pLiteAurora->FullScreen())
+                {
+                    g_pLiteAurora->RestoreDesktopDisplayMode();
+                    ShowWindow(hWindow, SW_MINIMIZE);
+                }
+            }
+            else
+            {
+                RECT rect;
+                WindowActive = 1;
+                rect.top = 0;
+                rect.left = 0;
+                rect.right = RenderSystem::r_settings.m_nWidth;
+                rect.bottom = RenderSystem::r_settings.m_nHeight;
+                if (bInD3dScene)
+                {
+                    RenderSystem::Log("aurlite.cpp SET #1!!!\n");
+                    if (!ClipCursor(&rect))
+                    {
+                        RenderSystem::Log("Unable to clip rect: (%i)\n", GetLastError());
+                    }
+                }
+                if (g_pLiteAurora->FullScreen())
+                {
+                    ShowWindow(hWindow, SW_SHOWNORMAL);
+                    g_pLiteAurora->RestoreAuroraDisplayMode();
+                }
+            }
+        }
+        return 0;
+    case WM_PAINT:
+        BeginPaint(hWindow, &ps);
+        EndPaint(hWindow, &ps);
+        return 0;
+    case WM_CLOSE:
+        exit(0);
+    case WM_CHAR:
+        return 0;
+    case WM_SYSKEYDOWN:
+        if (g_pLiteAurora != NULL && (lParam & 0x20000000) && wParam == VK_RETURN)
+        {
+            char bFullScreen = g_pLiteAurora->FullScreen();
+            g_bReInitializing = true;
+            ReleaseDC(hWindow, hDC);
+            g_pLiteAurora->ShutDown(1);
+            if (bFullScreen)
+            {
+                g_pLiteAurora->Initialize(hWindow, hWindow, g_nScreenWidth, g_nScreenHeight, 32, 60, 0, 32, 32);
+            }
+            else
+            {
+                g_pLiteAurora->Initialize(hWindow, hWindow, g_nScreenWidth, g_nScreenHeight, 32, 60, 1, 32, 32);
+            }
+            AurTextureRefreshAll();
+            hDC = GetDC(hWindow);
+            return 0;
+        }
+        break;
+    case WM_LBUTTONDOWN:
+        SetCapture(hWindow);
+        MouseLeft = 1;
+        return 0;
+    case WM_RBUTTONDOWN:
+        SetCapture(hWindow);
+        MouseRight = 1;
+        return 0;
+    case WM_LBUTTONUP:
+        MouseLeft = 0;
+        if (!MouseRight)
+        {
+            ReleaseCapture();
+        }
+        return 0;
+    case WM_RBUTTONUP:
+        MouseRight = 0;
+        if (!MouseLeft)
+        {
+            ReleaseCapture();
+        }
+        return 0;
+    case WM_MOUSEMOVE:
+        SetJadeCursor();
+        return 0;
+    }
+    return DefWindowProc(hWindow, nMsg, wParam, lParam);
+}
+// PC 0x005D9640
+HWND AurCreateWindow(char* sName, int nUnused, WNDPROC pWndProc)
+{
+    g_pWindowTitle = sName;
+    if (g_hInstance == NULL)
+    {
+        WNDCLASS wc;
+        g_hInstance = GetModuleHandle(NULL);
+        wc.style = CS_OWNDC;
+        wc.lpfnWndProc = pWndProc;
+        wc.cbClsExtra = 0;
+        wc.cbWndExtra = 0;
+        wc.hInstance = g_hInstance;
+        wc.hIcon = LoadIcon(g_hInstance, MAKEINTRESOURCE(101));
+        wc.hCursor = NULL;
+        wc.hbrBackground = NULL;
+        wc.lpszMenuName = NULL;
+        wc.lpszClassName = "JadeDirect3D";
+        if (!RegisterClass(&wc))
+        {
+            MessageBox(NULL, "RegisterClass() failed:  Cannot register window class.", "Error", 0);
+            return NULL;
+        }
+    }
+    if (RenderSystem::r_settings.m_bWindowed)
+    {
+        if (aurlitehwnd == NULL)
+        {
+            hWnd = CreateWindowEx(0, "JadeDirect3D", sName,
+                                  WS_OVERLAPPEDWINDOW | WS_CLIPSIBLINGS | WS_CLIPCHILDREN,
+                                  0, 0, g_nScreenWidth, g_nScreenHeight, NULL, NULL, g_hInstance, NULL);
+        }
+        else
+        {
+            hWnd = aurlitehwnd;
+        }
+    }
+    else
+    {
+        if (aurlitehwnd == NULL)
+        {
+            hWnd = CreateWindowEx(0, "JadeDirect3D", sName,
+                                  WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN,
+                                  0, 0, g_nScreenWidth, g_nScreenHeight, NULL, NULL, g_hInstance, NULL);
+        }
+        else
+        {
+            hWnd = aurlitehwnd;
+        }
+    }
+    if (hWnd == NULL)
+    {
+        MessageBox(NULL, "CreateWindow() failed:  Cannot create a window.", "Error", 0);
+        return NULL;
+    }
+    g_pLiteAurora = NewCAurora();
+    g_pLiteAurora->Initialize(hWnd, hWnd, g_nScreenWidth, g_nScreenHeight, 32, 60, 0, 32, 32);
+    hDC = GetDC(hWnd);
+    aurlite = 1;
+    return hWnd;
+}
+// PC 0x005D97B0
+void DoBindings()
+{
+    for (int i = 0; i < bindings.m_nCount; i++)
+    {
+        GetAsyncKeyState(bindings[i]->m_cKey);
+        if (GetAsyncKeyState(bindings[i]->m_cKey))
+        {
+            if (bindings[i]->m_bRepeat || !bindings[i]->m_bDown)
+            {
+                BindingActivated = 0;
+            }
+            bindings[i]->m_bDown = 1;
+        }
+        else
+        {
+            bindings[i]->m_bDown = 0;
+        }
+    }
+}
+// PC 0x005D9830
+void DoTimeTriggers()
+{
+    while (timetriggers.m_nCount && timetriggers[0]->m_fTime < GlobalTime)
+    {
+        TimeTrigger* pTrigger = timetriggers[0];
+        delete pTrigger;
+        timetriggers.DelIndex(0);
+    }
+}
+// PC 0x005D9900
+int AurWindowUp()
+{
+    MSG msg;
+
+    CalcFPSDeltaT();
+    if (aurlitehwnd == NULL && PeekMessage(&msg, hWnd, 0, 0, PM_NOREMOVE))
+    {
+        do
+        {
+            if (!GetMessage(&msg, hWnd, 0, 0))
+            {
+                return 0;
+            }
+            TranslateMessage(&msg);
+            DispatchMessage(&msg);
+        } while (PeekMessage(&msg, hWnd, 0, 0, PM_NOREMOVE));
+    }
+    DoTimeTriggers();
+    if (!entertext && WindowActive)
+    {
+        DoBindings();
+    }
+    return 1;
+}

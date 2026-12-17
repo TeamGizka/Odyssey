@@ -3,7 +3,7 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <aurlist.h>
+#include "aurlist.h"
 
 class Vector;
 int Parse(char* sText, Vector& vValue);

@@ -63,7 +63,9 @@ unsigned char ImageGetPerlinPixel(unsigned char** ppImages, int nRow, int nColum
                                   int nSize);
 float ImageGetAlphaMean(unsigned char* pImage, int nWidth, int nHeight, int nBPP);
 float ImageGetByteMean(unsigned char* pImage, int nWidth, int nHeight, int nBPP, int nPitch);
+void ImageLowpassLowQualityBlur(unsigned char* pImage, unsigned char* pSource, int nWidth, int nHeight, int nSection);
 void ImageLowpassLowQualityBlur2(unsigned char* pImage, int nWidth, int nHeight);
+void ImageLowpassBlur(unsigned char* pImage, int nWidth, int nHeight, int nBPP);
 unsigned char* ImageGetSubImage(unsigned char* pImage, int nWidth, int nHeight, int nBPP, int nX, int nY,
                                 int nSubWidth, int nSubHeight);
 void ImageFillAlpha(unsigned char* pImage, int nWidth, int nHeight, int nBPP, const Vector& vColor);

@@ -1,27 +1,24 @@
 #include <string.h>
 #include <math.h>
 #include <stdlib.h>
-#if defined(_WIN32) && !defined(_XBOX)
 #include <windows.h>
-#else
-#include "platform.h"
-#endif
 #include "aurlist.h"
 #include "aurtexcontrol.h"
 #include "aurtexman.h"
 #include "aurimage.h"
-#include "math3d.h"
+#include "../math3d/math3d.h"
 
 #include "aurparse.h"
 
 char* firstword(char* sMessage);
 int Parse(char* sText, int& nValue);
 int Parse(char* sValue, float& fValue);
+int Parse(char* sValue, bool& bValue);
 int rint(float fValue);
 int enablerandomimpulses = 1;
-int filterwater = 1;
-int lowqualityblur2 = 1;
-int lowqualityblur = 0;
+const int filterwater = 1;
+const int lowqualityblur2 = 1;
+const int lowqualityblur = 0;
 unsigned char* ImageBuildPerlin(int nSize, float fScale);
 unsigned char ImageGetPerlinPixel(unsigned char** ppImages, int nRow, int nColumn,
                         int nStart, int nLevels, int nSize);
@@ -31,93 +28,25 @@ float frequency1 = 60.0f;
 float frequency2 = 25.0f;
 float distortionspeed = 1.0f;
 const float PERLIN_SPEED = 4.0f;
+const float TEXTURE_MAX_DELTA_T = 1.0e10f;
+const float WATER_MAX_DELTA_T = 0.04f;
+float TextureController::externalspeed = 1.0f;
 
 const float WATER_FORCE_SCALE = 1.0f;
 const float WATER_DAMPING = 0.025f;
 const float WATER_DIRECTION_OFFSET = 0.0f;
 const float WATER_WAVE_HEIGHT_MARGIN = 40.0f;
 const float WATER_SPEED = 1.0f;
-// PC 0x00462A70  Xbox 0x002CFC90
-TextureController::TextureController(CAurTexture* pTexture)
-    : m_lstChannelScale(), m_lstChannelTranslate(0)
-{
-    m_pTexture = pTexture;
-    m_pImage = 0;
-    m_nLastUpdate = 0;
-    m_bDistort = 0;
-    m_nDistortAngle = 1;
-    m_fDistortAmplitude = 5.0f;
-    m_fDistortSpeed = 1.0f;
-}
-// PC 0x00460CF0  Xbox 0x002CE560
-TextureController::~TextureController()
-{
-    if (m_pImage != NULL)
-    {
-        delete[] m_pImage;
-    }
-}
-// PC 0x00460D70  Xbox 0x002CE5D0
-unsigned char* TextureController::Distort(unsigned char* pHeight)
-{
-    int nBPP = m_pTexture->GetBPP();
-    int nWidth = m_pTexture->GetWidth();
-    int nHeight = m_pTexture->GetHeight();
-    int i = 0;
-    int j;
-    int nOffsetY;
-    int nOffsetX;
-
-    if (m_nDistortAngle != 0)
-    {
-        for (i = 0; i < nHeight; i++)
-        {
-            int nRow = i * nWidth;
-            for (j = 0; j < nWidth; j++)
-            {
-                float fAngle = pHeight[nRow + j] * DISTORT_ANGLE_SCALE;
-                roundToInt(nOffsetY, cosineLUT(fAngle) * m_fDistortAmplitude - 0.5f);
-                roundToInt(nOffsetX, sineLUT(fAngle) * m_fDistortAmplitude - 0.5f);
-                memcpy(newimage + (nRow + j) * nBPP,
-                    m_pImage + (((i + nHeight + nOffsetY) & (nHeight - 1)) *
-                        nWidth + ((j + nOffsetX + nWidth) & (nWidth - 1))) * nBPP,
-                    nBPP);
-            }
-        }
-    }
-    else
-    {
-        for (i = 0; i < nHeight; i++)
-        {
-            int nRow = i * nWidth;
-            for (j = 0; j < nWidth; j++)
-            {
-                float fHeight = (pHeight[nRow + j] - DISTORT_HEIGHT_BIAS) *
-                    (1.0f / DISTORT_HEIGHT_RANGE);
-                roundToInt(nOffsetY, fHeight * m_fDistortAmplitude - 0.5f);
-                roundToInt(nOffsetX, fHeight * m_fDistortAmplitude - 0.5f);
-                memcpy(newimage + (nRow + j) * nBPP,
-                    m_pImage + (((i + nOffsetY) & (nHeight - 1)) * nWidth +
-                        ((nOffsetX + j) & (nWidth - 1))) * nBPP, nBPP);
-            }
-        }
-    }
-    return newimage;
-}
-
 struct WaterPoint
 {
     float fHeight;
     float fVelocity;
 };
-
 const float WAVE_SPEED = 1.0f;
 const float ARTURO_UPDATE_TIME = 0.03f;
-
 const float ARTURO_DAMPING = 0.0f;
-
 unsigned char TextureController::newimage[262144];
-// PC 0x0045FD70  Xbox 0x002CD330
+// PC 0x0061A320
 void TextureController::SetImage()
 {
     int nSize =
@@ -126,7 +55,7 @@ void TextureController::SetImage()
     m_pImage = new unsigned char[nSize];
     memcpy(m_pImage, m_pTexture->GetImage(), nSize);
 }
-// PC 0x0045FDD0  Xbox 0x002CD390
+// PC 0x0061A380
 void PerlinTextureController::Init()
 {
     int nSize;
@@ -143,7 +72,7 @@ void PerlinTextureController::Init()
     BuildPerlinImage(m_pPerlinImage, m_pTexture->GetWidth());
     BuildPerlinImage(m_pWorkImage, m_pTexture->GetWidth());
 }
-// PC 0x0045FE50  Xbox 0x002CD410
+// PC 0x0061A400
 void PerlinTextureController::BuildPerlinImage(unsigned char* pImage, int nSize)
 {
     int nImageSize = 4;
@@ -180,7 +109,7 @@ void PerlinTextureController::BuildPerlinImage(unsigned char* pImage, int nSize)
     }
     delete[] ppImages;
 }
-// PC 0x0045FF40  Xbox 0x002CD500
+// PC 0x0061A4F0
 void WaterTextureController::Init()
 {
     int nWidth = m_nWaterWidth;
@@ -214,7 +143,7 @@ void WaterTextureController::Init()
     m_fForceAngle = 0.0f;
     m_fWaveAngle = 0.0f;
 }
-// PC 0x00460000  Xbox 0x002CD660
+// PC 0x0061A650
 void WaveTextureController::Init()
 {
     int nWidth = m_pTexture->GetWidth();
@@ -250,7 +179,7 @@ void WaveTextureController::Init()
         }
     }
 }
-// PC 0x00460120  Xbox 0x002CD780
+// PC 0x0061A770
 void LifeTextureController::Init()
 {
     unsigned char aPixel[4] = {0, 0, 0, 255};
@@ -279,7 +208,7 @@ void LifeTextureController::Init()
         }
     }
 }
-// PC 0x00460250  Xbox 0x002CD8B0
+// PC 0x0061A890
 void LifeTextureController::Control()
 {
 
@@ -374,7 +303,7 @@ void LifeTextureController::Control()
         delete[] pOldState;
     }
 }
-// PC 0x00460560  Xbox 0x002CDB60
+// PC 0x0061AB00
 void ArturoTextureController::Init()
 {
     int nImageWidth = m_pTexture->GetWidth();
@@ -411,7 +340,7 @@ void ArturoTextureController::Init()
     BuildArturoImage();
     BuildArturoImage();
 }
-// PC 0x00460690  Xbox 0x002CDC90
+// PC 0x0061AC20
 void ArturoTextureController::BuildArturoImage()
 {
     int nWidth = m_nArturoWidth;
@@ -454,7 +383,6 @@ void ArturoTextureController::BuildArturoImage()
     memcpy(m_pfArturoPrevious, m_pfArturoCurrent, nPixels * sizeof(float));
     memcpy(m_pfArturoCurrent, m_pfArturoNext, nPixels * sizeof(float));
 }
-// PC 0x004608A0  Xbox 0x002CE470
 float FloatInterpolate(float* pfValues, float fX, float fY, int nWidth,
                        int nHeight)
 {
@@ -473,23 +401,30 @@ float FloatInterpolate(float* pfValues, float fX, float fY, int nWidth,
                ((1.0f - fColumnWeight) * pfValues[nNextRow * nWidth + nColumn] +
                 fColumnWeight * pfValues[nNextRow * nWidth + nNextColumn]);
 }
-// PC 0x00460970  Xbox 0x002CDE90
+// PC 0x0061AE20
 void CycleTIDTextureController::Control()
 {
-    if (m_nLastUpdate != texcurrentframe)
+    if (m_nLastUpdate != texcurrentframe && !m_bFinished)
     {
         m_nLastUpdate = texcurrentframe;
-        m_fElapsed += DeltaT;
+        m_fElapsed += min(DeltaT, TEXTURE_MAX_DELTA_T) * externalspeed;
         if (m_fElapsed > 1.0f / m_fCycleRate)
         {
             m_fElapsed = 0.0f;
             m_nLastTID = (m_nLastTID + 1) %
                          (m_pTexture->GetNumX() * m_pTexture->GetNumY());
-            m_pTexture->IncrementTIDIndex(m_nLastTID);
+            if (m_nLastTID != 0 || m_bLoop)
+            {
+                m_pTexture->SetTIDIndex(m_nLastTID);
+            }
+            else
+            {
+                m_bFinished = true;
+            }
         }
     }
 }
-// PC 0x004609F0  Xbox 0x002CDF10
+// PC 0x0061AEE0
 void RandomTextureController::Init()
 {
     int nWidth = m_pTexture->GetWidth();
@@ -504,96 +439,62 @@ void RandomTextureController::Init()
     m_pRandomImage = new unsigned char[nWidth * nHeight];
     m_pChannelImage = new unsigned char[nWidth * nHeight * nBPP];
 }
-// PC 0x00460A50  Xbox 0x002CDF70
-void RingDistortTextureController::Init()
+// PC 0x0061AF40
+TextureController::~TextureController()
 {
-    int nWidth = m_pTexture->GetWidth();
-    int nHeight = m_pTexture->GetHeight();
-    int nBPP = m_pTexture->GetBPP();
-
-    m_fAngle = 0.0f;
-    m_pRingImage = new unsigned char[nWidth * nHeight * nBPP];
-}
-// PC 0x00460A90  Xbox 0x002CDFB0
-void RingDistortTextureController::Control()
-{
-    if (m_nLastUpdate != texcurrentframe && m_pRingImage != NULL)
+    if (m_pImage != NULL)
     {
-        int nWidth;
-        int nHeight;
-        float fScale;
-        int i;
-        int j;
-        int nPixel;
-
-        m_nLastUpdate = texcurrentframe;
-        nWidth = m_pTexture->GetWidth();
-        nHeight = m_pTexture->GetHeight();
-        m_pTexture->GetBPP();
-#ifdef _XBOX
-        nPixel = 0;
-        fScale = 1.0f / nWidth;
-#else
-        fScale = 1.0f / nWidth;
-        nPixel = 0;
-#endif
-        for (i = 0; i < nHeight; i++)
-        {
-            float fY = ((float)i + 1.0f) * fScale;
-
-            for (j = 0; j < nWidth; j++)
-            {
-#ifdef _XBOX
-                float fX = ((float)j + 1.0f) * fScale - 0.5f;
-                float fDistance = sqrt(fX * fX + (fY - 0.5f) * (fY - 0.5f));
-                float fRed = cosineLUT(fDistance * frequency1 + m_fAngle * frequency2) * amplitude + 0.5f;
-                float fGreen = cosineLUT(fDistance * frequency1 + m_fAngle * frequency2) * amplitude + 0.5f;
-                int nRed;
-                int nGreen;
-
-                fRed = max(0.0f, min(255.0f, fRed * 255.0f));
-                fGreen = max(0.0f, min(255.0f, fGreen * 255.0f));
-                roundToInt(nRed, fRed);
-                roundToInt(nGreen, fGreen);
-                m_pRingImage[nPixel] = 255;
-                m_pRingImage[nPixel + 1] = (unsigned char)nGreen;
-                m_pRingImage[nPixel + 2] = (unsigned char)nRed;
-                m_pRingImage[nPixel + 3] = 255;
-                nPixel += 4;
-#else
-                float fX = ((float)j + 1.0f) * fScale;
-                float fDistance =
-                    (fX - 0.5f) * (fX - 0.5f) + (fY - 0.5f) * (fY - 0.5f);
-
-                fDistance = sqrt(fDistance);
-                float fRed =
-                    cosineLUT(fDistance * frequency1 + m_fAngle * frequency2) *
-                        amplitude +
-                    0.5f;
-                float fGreen =
-                    cosineLUT(fDistance * frequency1 + m_fAngle * frequency2) *
-                        amplitude +
-                    0.5f;
-
-                fRed = max(0.0f, min(255.0f, fRed * 255.0f));
-                fGreen = max(0.0f, min(255.0f, fGreen * 255.0f));
-                m_pRingImage[nPixel + 2] = 255;
-                m_pRingImage[nPixel + 1] = (unsigned char)fGreen;
-                m_pRingImage[nPixel] = (unsigned char)fRed;
-                m_pRingImage[nPixel + 3] = 255;
-                nPixel += 4;
-#endif
-            }
-        }
-        m_pTexture->glImage(true, m_pRingImage);
-        m_fAngle += distortionspeed * DeltaT;
-        while (m_fAngle > TWO_PI)
-        {
-            m_fAngle -= TWO_PI;
-        }
+        delete[] m_pImage;
     }
 }
-// PC 0x00461060  Xbox 0x002CE8B0
+// PC 0x0061AFC0
+unsigned char* TextureController::Distort(unsigned char* pHeight)
+{
+    int nBPP = m_pTexture->GetBPP();
+    int nWidth = m_pTexture->GetWidth();
+    int nHeight = m_pTexture->GetHeight();
+    int i = 0;
+    int j;
+    int nOffsetY;
+    int nOffsetX;
+
+    if (m_nDistortAngle != 0)
+    {
+        for (i = 0; i < nHeight; i++)
+        {
+            int nRow = i * nWidth;
+            for (j = 0; j < nWidth; j++)
+            {
+                float fAngle = pHeight[nRow + j] * DISTORT_ANGLE_SCALE;
+                roundToInt(nOffsetY, cosineLUT(fAngle) * m_fDistortAmplitude - 0.5f);
+                roundToInt(nOffsetX, sineLUT(fAngle) * m_fDistortAmplitude - 0.5f);
+                memcpy(newimage + (nRow + j) * nBPP,
+                    m_pImage + (((i + nHeight + nOffsetY) & (nHeight - 1)) *
+                        nWidth + ((j + nOffsetX + nWidth) & (nWidth - 1))) * nBPP,
+                    nBPP);
+            }
+        }
+    }
+    else
+    {
+        for (i = 0; i < nHeight; i++)
+        {
+            int nRow = i * nWidth;
+            for (j = 0; j < nWidth; j++)
+            {
+                float fHeight = (pHeight[nRow + j] - DISTORT_HEIGHT_BIAS) *
+                    (1.0f / DISTORT_HEIGHT_RANGE);
+                roundToInt(nOffsetY, fHeight * m_fDistortAmplitude - 0.5f);
+                roundToInt(nOffsetX, fHeight * m_fDistortAmplitude - 0.5f);
+                memcpy(newimage + (nRow + j) * nBPP,
+                    m_pImage + (((i + nOffsetY) & (nHeight - 1)) * nWidth +
+                        ((nOffsetX + j) & (nWidth - 1))) * nBPP, nBPP);
+            }
+        }
+    }
+    return newimage;
+}
+// PC 0x0061B290
 unsigned char* TextureController::Height2Channel(unsigned char* pHeight,
                                                 unsigned char* pImage)
 {
@@ -674,7 +575,7 @@ unsigned char* TextureController::Height2Channel(unsigned char* pHeight,
     }
     return pResult;
 }
-// PC 0x004615A0  Xbox 0x002CEBC0
+// PC 0x0061B550
 void PerlinTextureController::Control()
 {
     if (m_nLastUpdate != texcurrentframe)
@@ -687,7 +588,7 @@ void PerlinTextureController::Control()
 
         m_nLastUpdate = texcurrentframe;
         nSize = m_pTexture->GetWidth() * m_pTexture->GetWidth();
-        m_fElapsed += DeltaT * PERLIN_SPEED;
+        m_fElapsed += min(DeltaT, TEXTURE_MAX_DELTA_T) * externalspeed * PERLIN_SPEED;
         if (m_fElapsed > 1.0f)
         {
             memcpy(m_pPerlinImage, m_pWorkImage, nSize);
@@ -725,7 +626,7 @@ void PerlinTextureController::Control()
         }
     }
 }
-// PC 0x00461820  Xbox 0x002CED20
+// PC 0x0061B6C0
 void WaterTextureController::Control()
 {
     if (m_nLastUpdate == texcurrentframe)
@@ -748,7 +649,7 @@ void WaterTextureController::Control()
     m_nWaveType = (m_nWaveType + 1) % 3;
     if (m_nWaveType == 0 || lowqualityblur == 0)
     {
-        float fTime = (DeltaT < 0.04f ? DeltaT : 0.04f) * m_fDistortSpeed * WATER_SPEED;
+        float fTime = min(DeltaT, WATER_MAX_DELTA_T) * m_fDistortSpeed * externalspeed * WATER_SPEED;
         int nWidth = m_nWaterWidth;
         int nHeight = m_nWaterWidth;
         int x;
@@ -903,7 +804,7 @@ void WaterTextureController::Control()
         ++m_nUpdateCount;
     }
 }
-// PC 0x00462030  Xbox 0x002CF4C0
+// PC 0x0061BD70
 void WaveTextureController::Control()
 {
     if (m_nLastUpdate == texcurrentframe)
@@ -915,7 +816,7 @@ void WaveTextureController::Control()
     int nWidth = m_pTexture->GetWidth();
     int nHeight = m_pTexture->GetHeight();
     int x, y;
-    float fTime = ((DeltaT < 0.04f ? DeltaT : 0.04f) * WAVE_SPEED);
+    float fTime = min(DeltaT, WATER_MAX_DELTA_T) * externalspeed * WAVE_SPEED;
     float afKernel[3][3] = {
         {0.0f, 0.0f, 0.0f},
         {0.0f, 0.0f, 0.0f},
@@ -1003,14 +904,14 @@ void WaveTextureController::Control()
         delete[] pResult;
     }
 }
-// PC 0x00462520  Xbox 0x002CF8F0
+// PC 0x0061C1C0
 void ArturoTextureController::Control()
 {
 
     static float accumulatedtime = 0.0f;
     static int framemod = -1;
 
-    accumulatedtime += DeltaT;
+    accumulatedtime += min(DeltaT, TEXTURE_MAX_DELTA_T) * externalspeed;
     if (accumulatedtime > ARTURO_UPDATE_TIME)
     {
         accumulatedtime -= (float)floor(accumulatedtime / ARTURO_UPDATE_TIME) *
@@ -1024,7 +925,7 @@ void ArturoTextureController::Control()
 
             if (framemod == ARTURO_FIRST_HALF)
             {
-                m_fArturoFrame += DeltaT * m_fDistortSpeed * ARTURO_SPEED_SCALE;
+                m_fArturoFrame += min(DeltaT, TEXTURE_MAX_DELTA_T) * m_fDistortSpeed * externalspeed * ARTURO_SPEED_SCALE;
                 if (m_fArturoFrame > 1.0f)
                 {
                     BuildArturoImage();
@@ -1089,7 +990,7 @@ void ArturoTextureController::Control()
         }
     }
 }
-// PC 0x00462800  Xbox 0x002CFBD0
+// PC 0x0061C4C0
 void RandomTextureController::Control()
 {
     int nWidth;
@@ -1127,7 +1028,116 @@ void RandomTextureController::Control()
         }
     }
 }
-// PC 0x00462B00  Xbox 0x002CFD40
+// PC 0x0061C580
+void RingDistortTextureController::Control()
+{
+    if (m_nLastUpdate != texcurrentframe && m_pRingImage != NULL)
+    {
+        int nWidth;
+        int nHeight;
+        float fScale;
+        int i;
+        int j;
+        int nPixel;
+
+        m_nLastUpdate = texcurrentframe;
+        nWidth = m_pTexture->GetWidth();
+        nHeight = m_pTexture->GetHeight();
+        m_pTexture->GetBPP();
+        fScale = 1.0f / nWidth;
+        nPixel = 0;
+        for (i = 0; i < nHeight; i++)
+        {
+            float fY = ((float)i + 1.0f) * fScale;
+
+            for (j = 0; j < nWidth; j++)
+            {
+                float fX = ((float)j + 1.0f) * fScale;
+                float fDistance =
+                    (fX - 0.5f) * (fX - 0.5f) + (fY - 0.5f) * (fY - 0.5f);
+
+                fDistance = sqrt(fDistance);
+                float fRed =
+                    cosineLUT(fDistance * frequency1 + m_fAngle * frequency2) *
+                        amplitude +
+                    0.5f;
+                float fGreen =
+                    cosineLUT(fDistance * frequency1 + m_fAngle * frequency2) *
+                        amplitude +
+                    0.5f;
+
+                fRed = max(0.0f, min(255.0f, fRed * 255.0f));
+                fGreen = max(0.0f, min(255.0f, fGreen * 255.0f));
+                m_pRingImage[nPixel + 2] = 255;
+                m_pRingImage[nPixel + 1] = (unsigned char)fGreen;
+                m_pRingImage[nPixel] = (unsigned char)fRed;
+                m_pRingImage[nPixel + 3] = 255;
+                nPixel += 4;
+            }
+        }
+        m_pTexture->glImage(true, m_pRingImage);
+        m_fAngle += min(DeltaT, TEXTURE_MAX_DELTA_T) * externalspeed;
+        while (m_fAngle > TWO_PI)
+        {
+            m_fAngle -= TWO_PI;
+        }
+    }
+}
+// PC 0x0061C860
+TextureController::TextureController(CAurTexture* pTexture)
+    : m_lstChannelScale(), m_lstChannelTranslate(0)
+{
+    m_pTexture = pTexture;
+    m_pImage = 0;
+    m_nLastUpdate = 0;
+    m_bDistort = 0;
+    m_nDistortAngle = 1;
+    m_fDistortAmplitude = 5.0f;
+    m_fDistortSpeed = 1.0f;
+}
+// PC 0x0061C910
+WaterTextureController::WaterTextureController(CAurTexture* pTexture)
+    : TextureController(pTexture), m_fForceCycleSpeed(RAD_TO_DEG),
+      m_fAngleCycleSpeed(RAD_TO_DEG / 20.0f)
+{
+    m_pfHeight = 0;
+    m_pfVelocity = 0;
+    m_pfNextHeight = 0;
+    m_nWaterHeight = m_nWaterWidth = 31;
+    m_pWaterImage = 0;
+    m_pDistortImage = 0;
+    m_nWaveType = 2;
+}
+// PC 0x0061CA00
+WaveTextureController::WaveTextureController(CAurTexture* pTexture)
+    : TextureController(pTexture)
+{
+    m_pfWaveImage = 0;
+    m_pfOffsetImage = 0;
+}
+// PC 0x0061CAB0
+ArturoTextureController::ArturoTextureController(CAurTexture* pTexture)
+    : TextureController(pTexture)
+{
+    m_nArturoWidth = 15;
+    m_nArturoHeight = 15;
+    m_pArturoIndex = 0;
+    m_pfArturoNext = 0;
+    m_pfArturoCurrent = 0;
+    m_pfArturoPrevious = 0;
+    m_nLastUpdate = -1;
+}
+// PC 0x0061CB90
+CycleTIDTextureController::CycleTIDTextureController(CAurTexture* pTexture)
+    : TextureController(pTexture)
+{
+    m_nLastTID = 0;
+    m_fElapsed = 0.0f;
+    m_bFinished = false;
+    m_fCycleRate = 1.0f;
+    m_bLoop = true;
+}
+// PC 0x0061CBF0
 void TextureController::ParseField(char* sField)
 {
 
@@ -1316,20 +1326,7 @@ void TextureController::ParseField(char* sField)
         }
     }
 }
-// PC 0x004630B0  Xbox 0x002D0290
-WaterTextureController::WaterTextureController(CAurTexture* pTexture)
-    : TextureController(pTexture), m_fForceCycleSpeed(RAD_TO_DEG),
-      m_fAngleCycleSpeed(RAD_TO_DEG / 20.0f)
-{
-    m_pfHeight = 0;
-    m_pfVelocity = 0;
-    m_pfNextHeight = 0;
-    m_nWaterHeight = m_nWaterWidth = 31;
-    m_pWaterImage = 0;
-    m_pDistortImage = 0;
-    m_nWaveType = 2;
-}
-// PC 0x004631A0  Xbox 0x002D0390
+// PC 0x0061D0C0
 void WaterTextureController::ParseField(char* sField)
 {
     const char* sKeyword;
@@ -1356,31 +1353,7 @@ void WaterTextureController::ParseField(char* sField)
         Parse(sField + 11, m_nWaterHeight);
     }
 }
-// PC 0x00463260  Xbox 0x002D0450
-WaveTextureController::WaveTextureController(CAurTexture* pTexture)
-    : TextureController(pTexture)
-{
-    m_pfWaveImage = 0;
-    m_pfOffsetImage = 0;
-}
-// PC 0x00463310  Xbox 0x002D0500
-void WaveTextureController::ParseField(char* sField)
-{
-    TextureController::ParseField(sField);
-}
-// PC 0x00463320  Xbox 0x002D0510
-ArturoTextureController::ArturoTextureController(CAurTexture* pTexture)
-    : TextureController(pTexture)
-{
-    m_nArturoWidth = 15;
-    m_nArturoHeight = 15;
-    m_pArturoIndex = 0;
-    m_pfArturoNext = 0;
-    m_pfArturoCurrent = 0;
-    m_pfArturoPrevious = 0;
-    m_nLastUpdate = -1;
-}
-// PC 0x00463400  Xbox 0x002D05F0
+// PC 0x0061D190
 void ArturoTextureController::ParseField(char* sField)
 {
     const char* sKeyword;
@@ -1397,25 +1370,7 @@ void ArturoTextureController::ParseField(char* sField)
         Parse(sField + 12, m_nArturoHeight);
     }
 }
-// PC 0x00463470  Xbox 0x002D0660
-CycleTIDTextureController::CycleTIDTextureController(CAurTexture* pTexture)
-    : TextureController(pTexture)
-{
-#ifdef _XBOX
-    m_fCycleRate = 1.0f;
-    m_nLastTID = 0;
-    m_fElapsed = 0.0f;
-#else
-    m_nLastTID = 0;
-    m_fElapsed = 0.0f;
-    m_fCycleRate = 1.0f;
-#endif
-}
-// PC 0x004015A0
-void CycleTIDTextureController::Init()
-{
-}
-// PC 0x004634D0  Xbox 0x002D06D0
+// PC 0x0061D200
 void CycleTIDTextureController::ParseField(char* sField)
 {
     const char* sKeyword = firstword(sField);
@@ -1424,65 +1379,25 @@ void CycleTIDTextureController::ParseField(char* sField)
     {
         Parse(sField + 3, m_fCycleRate);
     }
+    if (stricmp("loop", firstword(sField)) == 0)
+    {
+        Parse(sField + 4, m_bLoop);
+    }
     TextureController::ParseField(sField);
 }
-
-#ifdef _XBOX
-
-void HeatDistortTextureController::Init()
+void RingDistortTextureController::Init()
 {
     int nWidth = m_pTexture->GetWidth();
     int nHeight = m_pTexture->GetHeight();
     int nBPP = m_pTexture->GetBPP();
 
     m_fAngle = 0.0f;
-    m_pHeatImage = new unsigned char[nWidth * nHeight * nBPP];
+    m_pRingImage = new unsigned char[nWidth * nHeight * nBPP];
 }
-// Xbox 0x002CE210
-void HeatDistortTextureController::Control()
+void WaveTextureController::ParseField(char* sField)
 {
-    if (m_nLastUpdate != texcurrentframe)
-    {
-        m_nLastUpdate = texcurrentframe;
-        if (m_pHeatImage != NULL)
-        {
-            int nWidth = m_pTexture->GetWidth();
-            int nHeight = m_pTexture->GetHeight();
-            int nPixel = 0;
-            float fScale = TWO_PI / nHeight;
-            float fPhase1 = m_fAngle * 2.67f;
-            float fPhase2 = m_fAngle * 1.98f;
-            float fPhase3 = m_fAngle * 0.9f;
-            int i;
-            int j;
-
-            for (i = 0; i < nHeight; i++)
-            {
-                for (j = 0; j < nWidth; j++)
-                {
-                    float fY = ((float)i + 1.0f) * fScale;
-                    float fWave1 = sineLUT(fY * 2.0f + fPhase1) * 0.021f;
-                    float fWave2 = sineLUT(fY * 3.2f + fPhase2) * 0.0096f;
-                    float fRed = fWave1 + fWave2 + 0.5f;
-                    float fGreen = sineLUT(fY * 1.3f + fPhase3) * 0.05f + 0.5f;
-                    int nRed;
-                    int nGreen;
-
-                    fRed = max(0.0f, min(255.0f, fRed * 255.0f));
-                    fGreen = max(0.0f, min(255.0f, fGreen * 255.0f));
-                    roundToInt(nRed, fRed);
-                    roundToInt(nGreen, fGreen);
-                    m_pHeatImage[nPixel] = 255;
-                    m_pHeatImage[nPixel + 1] = (unsigned char)nGreen;
-                    m_pHeatImage[nPixel + 2] = (unsigned char)nRed;
-                    m_pHeatImage[nPixel + 3] = 255;
-                    nPixel += 4;
-                }
-            }
-            m_pTexture->glImage(true, m_pHeatImage);
-            m_fAngle += DeltaT;
-        }
-    }
+    TextureController::ParseField(sField);
 }
-
-#endif
+void CycleTIDTextureController::Init()
+{
+}

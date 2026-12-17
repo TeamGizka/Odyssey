@@ -5,51 +5,51 @@ template <class T> class List
 {
 public:
 
-    enum { INITIAL_ALLOCATION = 16 };
+    enum { INITIAL_ALLOCATION = 8 };
 
-#ifdef _XBOX
-
-    List(int nAllocated = 0);
-#else
-    List(T* pList = 0)
-    {
-        m_nCount = 0;
-        m_nAllocated = 0;
-        m_pList = pList;
-    }
-
-    List(int nAllocated);
-#endif
-
-    ~List();
-
-#ifdef _XBOX
-    List(List<T>& other);
-#else
-    List(List<T>& other)
+    List(int nAllocated = 0)
     {
         m_nCount = 0;
         m_nAllocated = 0;
         m_pList = 0;
-        for (int i = 0; i < other.m_nCount; i++)
+        allocate(nAllocated);
+    }
+
+    List(const List<T>& other)
+    {
+        int nCount = other.m_nCount;
+
+        m_nCount = 0;
+        m_nAllocated = 0;
+        m_pList = 0;
+        allocate(nCount);
+        m_nCount = nCount;
+        for (int i = 0; i < nCount; i++)
         {
-            Add(other.m_pList[i]);
+            m_pList[i] = other.m_pList[i];
         }
     }
-#endif
-    void Remove(T item);
-    void allocate(int nAllocated);
-    void SetSize(int nSize);
-    void Add(T item);
-    List<T>& operator=(List<T>& other);
-    void AddUnique(T item);
-    void Insert(T item, int nIndex);
-    void DelIndex(int nIndex);
 
-#ifdef _XBOX
-    int IndexOf(T item);
-#else
-    int IndexOf(T item)
+    ~List()
+    {
+        if (m_pList != 0)
+        {
+            delete[] m_pList;
+        }
+    }
+
+    void allocate(int nAllocated);
+    void EnsureCapacity(int nCapacity);
+    void SetSize(int nSize);
+    void Add(const T& item);
+    void AddUnique(const T& item);
+    void Insert(const T& item, int nIndex);
+    void Remove(const T& item);
+    void RemoveAny(const T& item);
+    void DelIndex(int nIndex);
+    List<T>& operator=(const List<T>& other);
+
+    int IndexOf(const T& item) const
     {
         for (int i = 0; i < m_nCount; i++)
         {
@@ -58,20 +58,10 @@ public:
                 return i;
             }
         }
-
         return -1;
     }
-#endif
-    // PC 0x00437C40
-    T& operator[](int nIndex)
-    {
-        return m_pList[nIndex];
-    }
 
-#ifdef _XBOX
-    int Contains(T item);
-#else
-    int Contains(T item)
+    int Contains(const T& item) const
     {
         int nFound = 0;
         for (int i = 0; i < m_nCount; i++)
@@ -83,113 +73,76 @@ public:
         }
         return nFound;
     }
-#endif
+
+    T& operator[](int nIndex)
+    {
+        return m_pList[nIndex];
+    }
+
+    const T& operator[](int nIndex) const
+    {
+        return m_pList[nIndex];
+    }
 
     T* m_pList;
     int m_nCount;
     int m_nAllocated;
 };
 
-#ifdef _XBOX
-template <class T> List<T>::List(List<T>& other)
+template <class T> void List<T>::allocate(int nAllocated)
 {
-    m_nCount = 0;
-    m_nAllocated = 0;
-    m_pList = 0;
-    for (int i = 0; i < other.m_nCount; i++)
-    {
-        Add(other.m_pList[i]);
-    }
-}
+    T* pOldList = m_pList;
+    int nCopy = nAllocated < m_nCount ? nAllocated : m_nCount;
 
-template <class T> int List<T>::Contains(T item)
-{
-    int nFound = 0;
-    for (int i = 0; i < m_nCount; i++)
-    {
-        if (m_pList[i] == item)
-        {
-            nFound++;
-        }
-    }
-    return nFound;
-}
-
-template <class T> int List<T>::IndexOf(T item)
-{
-    for (int i = 0; i < m_nCount; i++)
-    {
-        if (m_pList[i] == item)
-        {
-            return i;
-        }
-    }
-
-    return -1;
-}
-#endif
-template <class T> List<T>::List(int nAllocated)  // PC 0x00421FC0
-{
-    m_nCount = 0;
-    m_nAllocated = 0;
-    m_pList = 0;
     if (nAllocated != 0)
     {
+        m_pList = new T[nAllocated];
+        if (m_pList != 0)
+        {
+            m_nAllocated = nAllocated;
+        }
+        else
+        {
+            m_pList = pOldList;
+            return;
+        }
+    }
+    else
+    {
+        m_nAllocated = 0;
+        m_pList = 0;
+    }
+    for (int i = 0; i < nCopy; i++)
+    {
+        m_pList[i] = pOldList[i];
+    }
+    if (pOldList != 0)
+    {
+        delete[] pOldList;
+    }
+}
+
+template <class T> void List<T>::EnsureCapacity(int nCapacity)
+{
+    if (m_nAllocated < nCapacity)
+    {
+        int nAllocated = m_nAllocated ? m_nAllocated * 2 : INITIAL_ALLOCATION;
+
+        while (nAllocated < nCapacity)
+        {
+            nAllocated *= 2;
+        }
         allocate(nAllocated);
     }
 }
 
-template <class T> List<T>::~List()
-{
-    if (m_pList != 0)
-    {
-        delete[] m_pList;
-    }
-}
-// PC 0x00445080
-template <class T> void List<T>::Remove(T item)
-{
-    int i;
-    for (i = m_nCount - 1; i >= 0; i--)
-    {
-        if (m_pList[i] == item)
-        {
-            break;
-        }
-    }
-    DelIndex(i);
-}
-
-template <class T> void List<T>::allocate(int nAllocated)
-{
-    T* pOldList = m_pList;
-    m_nAllocated = nAllocated;
-    m_pList = new T[nAllocated];
-    for (int i = 0; i < m_nCount; i++)
-        m_pList[i] = pOldList[i];
-    if (pOldList != 0)
-        delete[] pOldList;
-}
-
 template <class T> void List<T>::SetSize(int nSize)
 {
-    if (nSize == 0)
-    {
-        if (m_pList != 0)
-        {
-            delete[] m_pList;
-            m_pList = 0;
-        }
-        m_nAllocated = 0;
-    }
-    else
-    {
-        allocate(nSize);
-    }
+    allocate(nSize);
     m_nCount = nSize;
 }
 
-template <class T> void List<T>::Add(T item)
+template <class T> void List<T>::Add(const T& item)
 {
     if (m_nCount == m_nAllocated)
     {
@@ -197,48 +150,40 @@ template <class T> void List<T>::Add(T item)
     }
     m_pList[m_nCount++] = item;
 }
-// Xbox 0x002903D0
-template <class T> List<T>& List<T>::operator=(List<T>& other)
-{
-    m_nCount = 0;
-    for (int i = 0; i < other.m_nCount; i++)
-    {
-        Add(other.m_pList[i]);
-    }
-    return *this;
-}
 
-template <class T> void List<T>::AddUnique(T item)
+template <class T> void List<T>::AddUnique(const T& item)
 {
     if (!Contains(item))
     {
-#ifdef _XBOX
         Add(item);
-#else
-        if (m_nCount == m_nAllocated)
-        {
-            allocate(m_nAllocated ? m_nAllocated * 2 : INITIAL_ALLOCATION);
-        }
-        m_pList[m_nCount++] = item;
-#endif
     }
 }
 
-template <class T> void List<T>::Insert(T item, int nIndex)
+template <class T> void List<T>::Insert(const T& item, int nIndex)
 {
-    int nLast = m_nCount;
-#ifdef _XBOX
-    Add(item);
-#else
-    if (m_nCount == m_nAllocated)
-        allocate(m_nAllocated ? m_nAllocated * 2 : INITIAL_ALLOCATION);
-    m_pList[m_nCount++] = item;
-#endif
-    for (; nLast > nIndex; nLast--)
-        m_pList[nLast] = m_pList[nLast - 1];
+    EnsureCapacity(m_nCount + 1);
+    for (int i = m_nCount++; i > nIndex; i--)
+    {
+        m_pList[i] = m_pList[i - 1];
+    }
     m_pList[nIndex] = item;
 }
-// Xbox 0x0028F970
+
+template <class T> void List<T>::Remove(const T& item)
+{
+    DelIndex(IndexOf(item));
+}
+
+template <class T> void List<T>::RemoveAny(const T& item)
+{
+    int nIndex = IndexOf(item);
+
+    if (nIndex >= 0)
+    {
+        DelIndex(nIndex);
+    }
+}
+
 template <class T> void List<T>::DelIndex(int nIndex)
 {
     m_nCount--;
@@ -247,6 +192,20 @@ template <class T> void List<T>::DelIndex(int nIndex)
         m_pList[nIndex] = m_pList[nIndex + 1];
         nIndex++;
     }
+}
+
+template <class T> List<T>& List<T>::operator=(const List<T>& other)
+{
+    int nCount = other.m_nCount;
+
+    m_nCount = 0;
+    allocate(nCount);
+    m_nCount = nCount;
+    for (int i = 0; i < nCount; i++)
+    {
+        m_pList[i] = other.m_pList[i];
+    }
+    return *this;
 }
 
 #endif

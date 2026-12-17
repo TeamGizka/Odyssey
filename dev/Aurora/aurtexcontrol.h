@@ -1,7 +1,8 @@
 #ifndef AURTEXCONTROL_H
 #define AURTEXCONTROL_H
 
-#include <aurlist.h>
+#include <stddef.h>
+#include "aurlist.h"
 
 class CAurTexture;
 
@@ -15,12 +16,7 @@ public:
     virtual void Control() = 0;
     virtual void Init() = 0;
     virtual void ParseField(char* sField);
-#ifdef _XBOX
-
-    virtual bool IsLinear();
-#else
     virtual char IsLinear();
-#endif
     virtual unsigned char* Distort(unsigned char* pImage);
     virtual void SetImage();
 
@@ -55,12 +51,16 @@ public:
     List<float> m_lstChannelTranslate;
     unsigned char* m_pImage;
     static unsigned char newimage[262144];
+    static float externalspeed;
 };
 
 class LifeTextureController : public TextureController
 {
 public:
-    LifeTextureController(CAurTexture* pTexture);
+    LifeTextureController(CAurTexture* pTexture)
+        : TextureController(pTexture)
+    {
+    }
     virtual ~LifeTextureController();
     virtual void Control();
     virtual void Init();
@@ -80,7 +80,10 @@ public:
 class PerlinTextureController : public TextureController
 {
 public:
-    PerlinTextureController(CAurTexture* pTexture);
+    PerlinTextureController(CAurTexture* pTexture)
+        : TextureController(pTexture)
+    {
+    }
     virtual ~PerlinTextureController();
     virtual void Control();
     virtual void Init();
@@ -99,7 +102,12 @@ public:
 class RandomTextureController : public TextureController
 {
 public:
-    RandomTextureController(CAurTexture* pTexture);
+    RandomTextureController(CAurTexture* pTexture)
+        : TextureController(pTexture)
+    {
+        m_pRandomImage = NULL;
+        m_pChannelImage = NULL;
+    }
     virtual ~RandomTextureController();
     virtual void Control();
     virtual void Init();
@@ -111,15 +119,16 @@ public:
 class RingDistortTextureController : public TextureController
 {
 public:
-    RingDistortTextureController(CAurTexture* pTexture);
+    RingDistortTextureController(CAurTexture* pTexture)
+        : TextureController(pTexture)
+    {
+        m_pRingImage = NULL;
+        m_fAngle = 0.0f;
+    }
     virtual ~RingDistortTextureController();
     virtual void Control();
     virtual void Init();
-#ifdef _XBOX  // PC 0x005A4CF0  Xbox 0x0027E2B0
-    virtual bool IsLinear()
-#else
     virtual char IsLinear()
-#endif
     {
         return 1;
     }
@@ -128,30 +137,12 @@ public:
     float m_fAngle;
 };
 
-#ifdef _XBOX
-
-class HeatDistortTextureController : public TextureController
-{
-public:
-    HeatDistortTextureController(CAurTexture* pTexture);
-    virtual ~HeatDistortTextureController();
-    virtual void Control();
-    virtual void Init();
-    virtual bool IsLinear()
-    {
-        return 1;
-    }
-
-    unsigned char* m_pHeatImage;
-    float m_fAngle;
-};
-#endif
-
 class WaterTextureController : public TextureController
 {
 public:
     WaterTextureController(CAurTexture* pTexture);
-    virtual ~WaterTextureController()  // PC 0x00463120  Xbox 0x002D0310
+    // PC 0x0061C980
+    virtual ~WaterTextureController()
     {
         delete[] m_pfHeight;
         delete[] m_pfVelocity;
@@ -183,7 +174,8 @@ class WaveTextureController : public TextureController
 {
 public:
     WaveTextureController(CAurTexture* pTexture);
-    virtual ~WaveTextureController()  // PC 0x004632B0  Xbox 0x002D04A0
+    // PC 0x0061CA50
+    virtual ~WaveTextureController()
     {
         delete[] m_pfWaveImage;
         delete[] m_pfOffsetImage;
@@ -202,7 +194,8 @@ class ArturoTextureController : public TextureController
 {
 public:
     ArturoTextureController(CAurTexture* pTexture);
-    virtual ~ArturoTextureController()  // PC 0x00463380  Xbox 0x002D0570
+    // PC 0x0061CB10
+    virtual ~ArturoTextureController()
     {
         delete[] m_pfArturoCurrent;
         delete[] m_pfArturoPrevious;
@@ -240,16 +233,12 @@ class CycleTIDTextureController : public TextureController
 {
 public:
     CycleTIDTextureController(CAurTexture* pTexture);
-    virtual ~CycleTIDTextureController()  // PC 0x004634C0  Xbox 0x002D06C0
+    virtual ~CycleTIDTextureController()
     {
     }
     virtual void Control();
     virtual void Init();
-#ifdef _XBOX  // PC 0x0041F250
-    virtual bool IsLinear()
-#else
     virtual char IsLinear()
-#endif
     {
         return 0;
     }
@@ -258,6 +247,8 @@ public:
     float m_fCycleRate;
     int m_nLastTID;
     float m_fElapsed;
+    bool m_bLoop;
+    bool m_bFinished;
 };
 
 #endif
