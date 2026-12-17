@@ -376,6 +376,7 @@ public:
 
     CGuiText& operator=(CGuiText& cText);
     void Initialize(const CGuiExtent& cExtent, const CGuiTextParams& cParams);
+    void WrapString();
     int GetIdealHeight(int nWidth);
     int GetIdealWidth(int nWidth);
     int GetFontHeight();
@@ -416,19 +417,19 @@ public:
         return FALSE;
     }
 
-    static void DereferenceLayout(CExoString& sLayout);
+    void DereferenceLayout(CExoString& sLayout);
     CAurObject* AddModel(const CExoString& sModel, int nModel);
     int AddModel(CAurObject* pModel, int nModel, int bAttach);
     int RemoveModel(int nModel, int bDestroy);
-    static int FindLayout(CExoString& sLayout);
-    static void ReferenceLayout(CExoString& sLayout);
+    int FindLayout(CExoString& sLayout);
+    void ReferenceLayout(CExoString& sLayout);
     int LoadLayout(CExoString& sLayout);
     void ActivateCameraParms();
     void ActivateCameraParms(CRoom* pRoom);
     Vector GetModelAttachPoint(CRoom* pRoom);
     Quaternion GetModelOrientation(CRoom* pRoom);
-    void PointCameraAtPosition(Vector vPosition, float fDistance,
-                               Vector* pDirection);
+    void PointCameraAtPosition(Vector vPosition, float fHeight,
+                               Vector* pCameraPosition);
 
     CAurObject* GetModel(int nModel)
     {
@@ -439,7 +440,7 @@ public:
         return NULL;
     }
 
-    static CExoString m_sActiveLayouts[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
+    static CExoString m_szActiveLayouts[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
     static int m_nActiveLayoutRefCount[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
     static int m_nNumActiveLayouts;
 

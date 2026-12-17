@@ -14,7 +14,7 @@ class CGuiManager;
 class CGuiLayoutLoader;
 class CInputTypeManager;
 class CActionTrigger;
-class CWarriorsGuiManager;
+class CManagerWarriors;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiMouseInfo
@@ -183,7 +183,7 @@ class CGuiManager
 {
 public:
     CGuiManager();
-    virtual CWarriorsGuiManager* AsWarriorsManager()
+    virtual CManagerWarriors* AsWarriorsManager()
     {
         return NULL;
     }

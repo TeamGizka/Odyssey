@@ -2989,7 +2989,7 @@ void CGuiListBox::SetClickSelectItems(int bClickSelect)
         m_bClickSelectItems = bClickSelect;
     }
 }
-// PC 0x00521BD0
+//
 // GetControl is inline in cguicontrol.h.
 // PC 0x00521090
 short CGuiListBox::GetTopForVisibleUnequal(short nItem)
