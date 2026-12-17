@@ -73,6 +73,11 @@ void PartSetFog(Part* pPart, bool bFog);
 int PartSetCanDownSample(Part* pPart, char bCanDownSample);
 void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled);
 Model* FindModel(char* sName);
+void ChangePartTexturePrefix(Part* pPart, void* pData);
+bool TreeHasGeometry(Part* pPart);
+char TreeSetGeometryFlags(Part* pPart);
+void CreateReferenceObjects(Gob* pGob, Part* pPart);
+CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 Model* LoadModel(FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 void InsertModel(Model* pModel);
 void RemoveModel(Model* pModel);
@@ -1001,6 +1006,23 @@ void Gob::InheritExternal(CAurObject* pSource)
     m_pExternalData = pGob->m_pExternalData;
     m_nExternalDataType = pGob->m_nExternalDataType;
 }
+// PC 0x005A0C70
+void ChangePartTexturePrefix(Part* pPart, void* pData)
+{
+    PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
+    if (pTriMesh)
+    {
+        char sTexture[32];
+        safestrcpy(sTexture, pTriMesh->m_pNode->AsMdlNodeTriMesh()->m_sTexture1, 32);
+        memcpy(sTexture, pData, strlen((char*)pData));
+        if (pTriMesh->m_pTexture1)
+        {
+            AurTextureRelease(pTriMesh->m_pTexture1);
+            pTriMesh->m_pTexture1 = 0;
+        }
+        pTriMesh->m_pTexture1 = AurTextureGet(sTexture);
+    }
+}
 // PC 0x005A0D20
 int Gob::SetPartPosition(char* sPart, Vector vPosition,
                          Quaternion qOrientation)
@@ -1567,6 +1589,36 @@ int Gob::SetCanDownSample(char bCanDownSample)
     m_bCanDownSample = bCanDownSample;
     return PartSetCanDownSample(m_pRootPart, bCanDownSample);
 }
+// PC 0x005A93F0
+bool TreeHasGeometry(Part* pPart)
+{
+    PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
+    if (!pPart->m_pAurObject)
+        return false;
+    if (pTriMesh)
+        return true;
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    {
+        if (TreeHasGeometry(pPart->m_lstChildren[i]))
+            return true;
+    }
+    return false;
+}
+// PC 0x005A96D0
+char TreeSetGeometryFlags(Part* pPart)
+{
+    pPart->m_bIncludeChildBounds = 0;
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    {
+        if (TreeSetGeometryFlags(pPart->m_lstChildren[i]))
+            pPart->m_bIncludeChildBounds = 1;
+    }
+    if (pPart->AsPartTriMesh())
+        pPart->m_bIncludeChildBounds = 1;
+    if (pPart->AsPartEmitter())
+        pPart->m_bIncludeChildBounds = 1;
+    return pPart->m_bIncludeChildBounds;
+}
 // PC 0x005A9AC0
 bool Gob::SetObjectScale(float fScale, bool bBaseScale)
 {
@@ -1750,6 +1802,22 @@ float PartTriMesh::GetTextureAngle()
 {
     return m_fTextureAngle;
 }
+// PC 0x005AC8B0
+void Part::ForEachDescendant(void (*pFunction)(Part*, void*), void* pData)
+{
+    List<Part*> lstStack;
+    lstStack.Add(this);
+    while (lstStack.m_nCount)
+    {
+        Part* pPart = lstStack[--lstStack.m_nCount];
+        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        {
+            pFunction(pPart->m_lstChildren[i], pData);
+            Part*& pChild = pPart->m_lstChildren[i];
+            lstStack.Add(pChild);
+        }
+    }
+}
 // PC 0x005AC9B0
 PartGob::PartGob(MdlNode* pNode)
     : Part(pNode)
@@ -1771,7 +1839,7 @@ PartLight::PartLight(MdlNode* pNode)
     m_nReserved84 = 0;
     m_nReserved88 = 0;
     m_nReserved8C = 0;
-    m_nReserved78 = 0;
+    m_nPriority = 0;
     m_nReserved94 = 0;
     m_fReserved6C = 0.0f;
     m_fReserved7C = 1.0f;
@@ -1788,6 +1856,252 @@ void Gob::ResetPartGob()
         pPartGob->m_vPosition = Vector();
         pPartGob->m_qOrientation = Quaternion();
     }
+}
+// PC 0x005AD430
+static void findalllightparts(Part* pPart, List<PartLight*>& lLights)
+{
+    PartLight* pLight = pPart->AsPartLight();
+    if (pLight)
+        lLights.Add(pLight);
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        findalllightparts(pPart->m_lstChildren[i], lLights);
+}
+// PC 0x005ADE30
+void Gob::SetLightPriority(int nPriority)
+{
+    List<PartLight*> lLights;
+    findalllightparts(m_pRootPart, lLights);
+    for (int i = 0; i < lLights.m_nCount; i++)
+    {
+        lLights[i]->m_nPriority = nPriority;
+    }
+}
+// PC 0x005ADFB0
+static void findallmaterials(Part* pPart, List<CBaseMaterial*>& lMaterials)
+{
+    PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
+    if (pTriMesh)
+    {
+        CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial;
+        CBaseMaterial* pNodeMaterial = 0;
+        if (pTriMesh->m_pNode && pTriMesh->m_pNode->AsMdlNodeTriMesh())
+            pNodeMaterial = pTriMesh->m_pNode->AsMdlNodeTriMesh()->m_pNodeMaterial;
+        if (pMaterial || pNodeMaterial)
+        {
+            if (!pMaterial)
+            {
+                pMaterial = new CBaseMaterial();
+                pMaterial->Copy(pNodeMaterial);
+                pTriMesh->m_pLocalMaterial = pMaterial;
+                pMaterial->m_nRefCount++;
+            }
+            lMaterials.AddUnique(pMaterial);
+        }
+    }
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        findallmaterials(pPart->m_lstChildren[i], lMaterials);
+}
+// PC 0x005AE3A0
+static void findalldanglybones(Part* pPart, List<PartDanglyBone*>& lDanglyBones, bool bAll)
+{
+    PartDanglyBone* pDanglyBone = pPart->AsPartDanglyBone();
+    if (pDanglyBone && (bAll || !pDanglyBone->m_pParent || !pDanglyBone->m_pParent->AsPartDanglyBone()))
+        lDanglyBones.Add(pDanglyBone);
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        findalldanglybones(pPart->m_lstChildren[i], lDanglyBones, bAll);
+}
+// PC 0x005AE710
+static void findallclothparts(Part* pPart, List<PartCloth*>& lCloths)
+{
+    PartCloth* pCloth = pPart->AsPartCloth();
+    if (pCloth)
+        lCloths.Add(pCloth);
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        findallclothparts(pPart->m_lstChildren[i], lCloths);
+}
+// PC 0x005AEAA0
+static void findallcollisionparts(Part* pPart, List<PartCollision*>& lCollisions)
+{
+    PartCollision* pCollision = pPart->AsPartCollision();
+    if (pCollision)
+        lCollisions.Add(pCollision);
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        findallcollisionparts(pPart->m_lstChildren[i], lCollisions);
+}
+// PC 0x005AEE30
+static void findalltrimeshparts(Part* pPart, List<PartTriMesh*>& lParts)
+{
+    PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
+    if (pTriMesh)
+        lParts.Add(pTriMesh);
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        findalltrimeshparts(pPart->m_lstChildren[i], lParts);
+}
+// PC 0x005AF1C0
+int Gob::ReplaceAllTextures(char* sNew)
+{
+    List<CBaseMaterial*> lMaterials;
+    findallmaterials(m_pRootPart, lMaterials);
+    for (int i = 0; i < lMaterials.m_nCount; i++)
+    {
+        lMaterials[i]->ReplaceTexture0(sNew);
+    }
+    return 0;
+}
+// PC 0x005AF260
+int Gob::RestoreTexture()
+{
+    List<PartTriMesh*> lParts;
+    findalltrimeshparts(m_pRootPart, lParts);
+    for (int i = 0; i < lParts.m_nCount; i++)
+    {
+        PartTriMesh* pPart = lParts[i];
+        MdlNodeTriMesh* pNode = pPart->m_pNode->AsMdlNodeTriMesh();
+        if (pPart->m_pLocalMaterial)
+        {
+            pPart->m_pLocalMaterial->ReplaceTexture0(pNode->m_pNodeMaterial->m_asTextures[0]);
+        }
+    }
+    return 1;
+}
+// PC 0x005AF310
+int Gob::SetEnvironmentMap(char* sName)
+{
+    bool bClear = false;
+    if (!sName || !sName[0] || stricmp(sName, "NULL"))
+        bClear = true;
+    CAurTexture* pTexture = 0;
+    if (!bClear)
+    {
+        pTexture = AurTextureGet(sName);
+        if (!pTexture)
+            return 0;
+        if (pTexture->IsInvalid())
+        {
+            AurTextureRelease(pTexture);
+            return 0;
+        }
+    }
+
+    if (m_pEnvironmentMap)
+    {
+        AurTextureRelease(m_pEnvironmentMap);
+        m_pEnvironmentMap = 0;
+    }
+    m_pEnvironmentMap = pTexture;
+    if (pTexture)
+    {
+        List<CBaseMaterial*> lMaterials;
+        findallmaterials(m_pRootPart, lMaterials);
+        for (int i = 0; i < lMaterials.m_nCount; i++)
+            lMaterials[i]->m_pTexture0->SetIsEnvironmentMapped(true);
+    }
+    return 1;
+}
+// PC 0x005AF6A0
+void Gob::ProcessClothHookups()
+{
+    for (int i = 0; i < m_lstCloths.m_nCount; i++)
+    {
+        PartCloth* pCloth = m_lstCloths[i];
+        MdlNodeCloth* pNode = pCloth->m_pNode->AsMdlNodeCloth();
+        if (!pNode)
+            return;
+        int j;
+        for (j = 0; j < pNode->m_lCollisionVolumes.m_nCount; j++)
+        {
+            char* sName = pNode->m_lCollisionVolumes[j].m_sName;
+            Part* pPart = FindPart(m_pRootPart, sName);
+            PartCollision* pCollision = 0;
+            if (pPart)
+                pCollision = pPart->AsPartCollision();
+            if (pCollision)
+            {
+                pCloth->m_lColliders.Add(pCollision);
+            }
+            else
+            {
+                char sBuffer[256];
+                safesprintf(sBuffer, 256, "Couldn't find PartCollision %s, referenced by cloth %s.", sName, pNode->TranslateNodeName());
+            }
+        }
+        for (j = 0; j < pNode->m_lAttachments.m_nCount; j++)
+        {
+            MdlNodeCloth::tmpHardConstraint& attachment = pNode->m_lAttachments[j];
+            Part* pPart = FindPart(m_pRootPart, attachment.m_sPart);
+            if (!pPart)
+            {
+                char sBuffer[256];
+                safesprintf(sBuffer, 256, "Couldn't find PartCollision %s, referenced by cloth %s.", attachment.m_sPart, pNode->TranslateNodeName());
+            }
+            PartCloth::HardConstraint constraint;
+            constraint.m_pPart = pPart;
+            constraint.m_nVertex = attachment.m_nVertex;
+            constraint.m_vPosition = attachment.m_vPosition;
+            pCloth->m_lHardConstraints.Add(constraint);
+        }
+    }
+}
+// PC 0x005AF970
+void Gob::ProcessDanglyBones()
+{
+    List<PartDanglyBone*> lDanglyBones;
+    if (m_pRootPart)
+        findalldanglybones(m_pRootPart, lDanglyBones, true);
+    for (int i = 0; i < lDanglyBones.m_nCount; i++)
+    {
+        PartDanglyBone* pDanglyBone = lDanglyBones[i];
+        MdlNodeDanglyBone* pNode = pDanglyBone->m_pNode->AsMdlNodeDanglyBone();
+        if (!pNode)
+            break;
+        for (int j = 0; j < pNode->m_lCollisionVolumes.m_nCount; j++)
+        {
+            char* sName = pNode->m_lCollisionVolumes[j].m_sName;
+            Part* pPart = FindPart(m_pRootPart, sName);
+            PartCollision* pCollision = 0;
+            if (!pPart || (pCollision = pPart->AsPartCollision()) == 0)
+            {
+                char sBuffer[256];
+                safesprintf(sBuffer, 256, "Couldn't find PartCollision %s, referenced by cloth %s.", sName, pNode->TranslateNodeName());
+            }
+            pDanglyBone->m_lColliders.Add(pCollision);
+        }
+    }
+}
+// PC 0x005AFB50
+Gob* MdlNodeReference::CreateReferenceObject(MdlNode* pNode)
+{
+    MdlNodeReference* pReference = pNode->AsMdlNodeReference();
+    Gob* pGob = (Gob*)NewCAurObject(pReference->m_sRefModel, 0, 0, 0, 0);
+    if (pGob)
+    {
+        float fSpeed = 2.0f * (((float)rand() / RAND_MAX - 0.5f) * pReference->m_fRandomSpeed) + 1.0f;
+        float fStart = ((float)rand() / 32768.0f) * pReference->m_fRandomStartTime;
+        char* sAnimation = pReference->m_sStartAnimation[0] ? pReference->m_sStartAnimation : "default";
+        float fLength = 1.0f;
+        pGob->GetAnimationInfo(sAnimation, &fLength, 0);
+        pGob->PlayAnimation(sAnimation, fSpeed, 0, fLength * fStart, -1.0f, 0);
+        pGob->SetObjectScale(pGob->m_fBaseScale * pReference->m_fScale, true);
+        if (pReference->m_sLightmapPrefix[0])
+        {
+            ChangePartTexturePrefix(pGob->m_pRootPart, pReference->m_sLightmapPrefix);
+            pGob->m_pRootPart->ForEachDescendant(ChangePartTexturePrefix, pReference->m_sLightmapPrefix);
+        }
+    }
+    return pGob;
+}
+// PC 0x005AFC70
+void CreateReferenceObjects(Gob* pGob, Part* pPart)
+{
+    PartReference* pReference = pPart->AsPartReference();
+    if (pReference)
+    {
+        pReference->m_pReferenceObject = MdlNodeReference::CreateReferenceObject(pReference->m_pNode);
+        if (pReference->m_pReferenceObject)
+            pReference->m_pReferenceObject->AttachToObject(pGob, pReference->Name(), 0, 3);
+    }
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        CreateReferenceObjects(pGob, pPart->m_lstChildren[i]);
 }
 // PC 0x005B0380
 void Gob::CollectLights(List<PartLight*>& lstLights)
@@ -2092,6 +2406,88 @@ int Gob::SetTextureAttributes(char* sTexture, char* sAttributes)
         return 1;
     }
     return 0;
+}
+// PC 0x005B3030
+void PostProcessPartTree(Part* pPart, Gob* pGob, bool bRoot)
+{
+    if (pPart)
+    {
+        List<Part*> lstParts;
+        MakeInlinePartList(pPart, lstParts);
+        int i;
+        for (i = 0; i < lstParts.m_nCount; i++)
+            lstParts[i]->m_pAurObject = pGob;
+        for (i = 0; i < lstParts.m_nCount; i++)
+            lstParts[i]->OnGobCreated();
+        if (bRoot)
+        {
+            for (i = 0; i < lstParts.m_nCount; i++)
+            {
+                Part* pTrail = lstParts[i];
+                if (pTrail->AsPartWeaponTrail())
+                    pGob->m_lstWeaponTrails.Add(pTrail);
+            }
+            pGob->m_lstWeaponTrails.allocate(pGob->m_lstWeaponTrails.m_nCount);
+            findallclothparts(pPart, pGob->m_lstCloths);
+            findalldanglybones(pPart, pGob->m_lstDanglyBones, false);
+            findallcollisionparts(pPart, pGob->m_lstCollisions);
+        }
+        CreateReferenceObjects(pGob, pPart);
+        pGob->DoIDEvent(AURORA_EVENT_EMITTER_TARGET, 0);
+    }
+}
+// PC 0x005B31A0
+void PostProcessGob(Gob* pGob)
+{
+    PostProcessPartTree(pGob->m_pRootPart, pGob, true);
+    if (pGob->m_pRootPartX)
+        PostProcessPartTree(pGob->m_pRootPartX, pGob, false);
+    if (pGob->m_pRootPartZ)
+        PostProcessPartTree(pGob->m_pRootPartZ, pGob, false);
+    pGob->m_pPartGob = pGob->FindPartGob(pGob->m_pRootPart);
+    if (pGob->m_pModel)
+        pGob->m_nShadowMode = pGob->m_pModel->m_nShadowMode;
+    if (pGob->m_lstCollisions.m_nCount > 0)
+        pGob->SetObjectFlags(Gob::GOB_FLAG_HAS_COLLISIONS);
+    else
+        pGob->ClearObjectFlags(Gob::GOB_FLAG_HAS_COLLISIONS);
+    pGob->ProcessClothHookups();
+    pGob->ProcessDanglyBones();
+
+    List<Part*> lstParts;
+    for (int i = 0; i < pGob->m_lstDanglyBones.m_nCount; i++)
+    {
+        lstParts.m_nCount = 0;
+        MakeInlinePartList(pGob->m_lstDanglyBones[i], lstParts);
+        for (int j = 0; j < lstParts.m_nCount; j++)
+        {
+            if (lstParts[j]->AsPartDanglyBone())
+                lstParts[j]->AsPartDanglyBone()->Initialize();
+        }
+    }
+
+    if (pGob->m_pRootPart && TreeHasGeometry(pGob->m_pRootPart))
+        pGob->SetObjectFlags(Gob::GOB_FLAG_TEST_VISIBILITY);
+    else
+        pGob->ClearObjectFlags(Gob::GOB_FLAG_TEST_VISIBILITY);
+    if (pGob->m_pRootPart)
+        TreeSetGeometryFlags(pGob->m_pRootPart);
+
+    Vector vMinimum;
+    Vector vMaximum;
+    pGob->GetLooseBoundingBox(vMinimum, vMaximum);
+    pGob->m_vBoundingBoxMinimum = pGob->m_vLooseBoundingBoxMinimum;
+    pGob->m_vBoundingBoxMaximum = pGob->m_vLooseBoundingBoxMaximum;
+    pGob->SetObjectFlags(Gob::GOB_FLAG_PROCESS);
+    pGob->SetPositionFar(pGob->m_vPosition);
+    pGob->Animate(0.0f);
+    Vector vPosition;
+    Quaternion qOrientation;
+    for (int k = 0; k < pGob->m_lstCloths.m_nCount; k++)
+    {
+        pGob->m_lstCloths[k]->Part::GetWorld(vPosition, qOrientation);
+        pGob->m_lstCloths[k]->Move(vPosition, qOrientation);
+    }
 }
 // PC 0x005B3460
 Part* MdlNodeDanglyBone::InternalCreateInstance()
@@ -2767,7 +3163,7 @@ Model::Model(char* sName)
     m_fRadius = 7.0f;
     m_nReferenceCount = 0;
     m_fAnimationScale = 1.0f;
-    m_nReserved84 = 1;
+    m_nShadowMode = Gob::GOB_SHADOWS_FULL;
     InsertModel(this);
     m_sSuperModel[0] = 0;
     m_pfnDestructor = ModelDestructor;

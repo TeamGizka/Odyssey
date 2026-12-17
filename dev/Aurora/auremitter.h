@@ -143,6 +143,8 @@ public:
     virtual Part* GetBoundsReferenceFrame();
     virtual void ResetDefaultValues();
 
+    void ForEachDescendant(void (*pFunction)(Part*, void*), void* pData);
+
     MdlNode* m_pNode;
     Vector m_vPosition;
     Quaternion m_qOrientation;

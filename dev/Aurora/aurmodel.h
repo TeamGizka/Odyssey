@@ -119,7 +119,7 @@ public:
     Vector m_vBoundingMin;
     Vector m_vBoundingMax;
     float m_fRadius;
-    int m_nReserved84;
+    int m_nShadowMode;
     float m_fAnimationScale;
     char m_sSuperModel[32];
     void* m_pBinaryData;
@@ -158,6 +158,18 @@ public:
     List<EventKey> m_lEvents;
     unsigned char* m_pBinaryData;
 };
+
+inline char* MdlNode::TranslateNodeName()
+{
+    if (m_pModel->AsModel())
+    {
+        return m_pModel->AsModel()->m_lNames[m_nIndex];
+    }
+    else
+    {
+        return ((Model*)m_pModel->AsAnimation()->m_pBinaryData)->m_lNames[m_nIndex];
+    }
+}
 
 class MaxFace
 {
@@ -245,12 +257,7 @@ public:
     unsigned char m_bHasUVAnimInfo : 1; unsigned char m_bLightMapped : 1; unsigned char m_bBackground : 1; unsigned char m_bBeaming : 1; unsigned char m_bRender : 1;
     char m_bReserved75;
     short m_nReserved76;
-    char m_bReserved78;
-    char m_bReserved79;
-    short m_nReserved7A;
-    int m_nReserved7C;
-    Vector m_vDiffuse;
-    Vector m_vAmbient;
+    char m_sTexture1[32];
     int m_nReserved98;
     int m_nReserved9C;
     int m_nReservedA0;
@@ -362,6 +369,13 @@ public:
 class MdlNodeCloth : public MdlNodeTriMesh
 {
 public:
+    struct tmpHardConstraint
+    {
+        int m_nVertex;
+        Vector m_vPosition;
+        char m_sPart[32];
+    };
+
     MdlNodeCloth(char* sName);
     Part* InternalCreateInstance();
     ~MdlNodeCloth();
@@ -369,22 +383,16 @@ public:
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     void GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset);
 
-    float m_fReserved120;
-    int m_nReserved124;
-    int m_nReserved128;
-    int m_nReserved12C;
+    float m_fFriction;
+    Vector m_vGravity;
     int m_nReserved130;
     int m_nReserved134;
     int m_nReserved138;
-    int m_nReserved13C;
-    int m_nReserved140;
-    int m_nReserved144;
+    List<tmpHardConstraint> m_lAttachments;
     int m_nReserved148;
     int m_nReserved14C;
     int m_nReserved150;
-    int m_nReserved154;
-    int m_nReserved158;
-    int m_nReserved15C;
+    List<tmpCollider> m_lCollisionVolumes;
     int m_nReserved160;
     int m_nReserved164;
     int m_nReserved168;
@@ -513,7 +521,7 @@ public:
     MdlNodeReference(char* sName);
     void InternalParseField(char* szField);
     Part* InternalCreateInstance();
-    Gob* CreateReferenceObject(MdlNode* pNode);
+    static Gob* CreateReferenceObject(MdlNode* pNode);
 
     char m_sRefModel[32];
     int m_bReattachable;
@@ -594,7 +602,7 @@ public:
     float m_fAlpha;
     CBaseMaterial* m_pLocalMaterial;
     float m_fReserved74;
-    int m_nReserved78;
+    CAurTexture* m_pTexture1;
     float m_fTextureAngle;
 };
 
@@ -647,13 +655,14 @@ public:
     {
         int m_nVertex;
         Vector m_vPosition;
+        Part* m_pPart;
     };
 
     Vector* m_pPositions;
     Vector* m_pNormals;
     Vector* m_pOldPositions;
     List<HardConstraint> m_lHardConstraints;
-    List<int> m_lReserved98;
+    List<PartCollision*> m_lColliders;
     Vector m_vReservedA4;
     int m_nReservedB0;
     char m_bReservedB4;
@@ -685,7 +694,7 @@ public:
     float m_fReserved6C;
     int m_nReserved70;
     int m_nReserved74;
-    int m_nReserved78;
+    int m_nPriority;
     float m_fReserved7C;
     int m_nReserved80;
     int m_nReserved84;
@@ -804,6 +813,7 @@ public:
         GOB_FLAG_LOD_FADING = 0x00010000,
         GOB_FLAG_IN_VIEW_VOLUME = 0x00080000,
         GOB_FLAG_IN_CONSERVATIVE_VIEW_VOLUME = 0x00100000,
+        GOB_FLAG_HAS_COLLISIONS = 0x01000000,
         GOB_FLAG_WIND = 0x02000000,
         GOB_FLAG_PROCESS = 0x10000000,
         GOB_FLAG_TEST_VISIBILITY = 0x08000000,
@@ -998,6 +1008,8 @@ public:
     void EnumParts(Part* pPart, int (*pFilter)(CAurPart*), List<CAurPart*>* pParts);
     void SetupShadowGraftBones();
     void CollectLights(List<PartLight*>& lstLights);
+    void ProcessClothHookups();
+    void ProcessDanglyBones();
     void AddAttachment(Gob* pGob);
     void RemoveAttachment(Gob* pGob);
 
@@ -1060,13 +1072,9 @@ public:
     Vector m_vIllumination;
     List<Model*> m_lstAppendModels;
     List<Part*> m_lstAppendParts;
-    int m_nReserved170;
-    int m_nReserved174;
-    int m_nReserved178;
+    List<PartCollision*> m_lstCollisions;
     List<PartCloth*> m_lstCloths;
-    int m_nReserved188;
-    int m_nReserved18C;
-    int m_nReserved190;
+    List<PartDanglyBone*> m_lstDanglyBones;
     float m_fPersonalSpaceRadius;
     int m_nReserved198;
     CAurPathInfo m_PathInfo;
@@ -1097,7 +1105,7 @@ public:
     float m_fScale;
     float m_fBaseScale;
     List<Gob*> m_lstAttachments;
-    int m_nReserved24C;
+    PartGob* m_pPartGob;
     float m_fReserved250;
     float m_fReserved254;
     float m_fReserved258;
