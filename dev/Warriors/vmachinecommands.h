@@ -14,6 +14,24 @@ class CExoString;
 //  nwscript command, called through the command table.
 ///////////////////////////////////////////////////////////////////////////////
 
+extern int g_nE3Num;
+extern int g_bKiosk;
+extern int g_bCoverMount;
+extern int g_bPreOrder;
+
+#define COMBAT_PROBABILITY_ATTACK   0
+#define COMBAT_PROBABILITY_BLOCK    1
+#define COMBAT_PROBABILITY_HEAL     2
+#define COMBAT_PROBABILITY_MOVE     3
+#define COMBAT_PROBABILITY_SWITCH   4
+#define COMBAT_PROBABILITY_IDLE     5
+
+#define BUILDTYPE_NORMAL        0
+#define BUILDTYPE_E3            1
+#define BUILDTYPE_KIOSK         2
+#define BUILDTYPE_COVERMOUNT    3
+#define BUILDTYPE_PREORDER      4
+
 class CVirtualMachineCommands : public CVirtualMachineCmdImplementer
 {
 public:
@@ -22,6 +40,13 @@ public:
         STRUCTURE_EFFECT = 0,
         STRUCTURE_EVENT = 1,
         STRUCTURE_LOCATION = 2
+    };
+
+    enum
+    {
+        ABILITY_BODY = 0,
+        ABILITY_MIND = 1,
+        ABILITY_SPIRIT = 2
     };
 
     enum

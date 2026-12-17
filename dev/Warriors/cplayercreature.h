@@ -223,6 +223,9 @@ public:
     int RestorePrevCameraBehavior(CCameraParameters*);
     int SetExploreCombatState(int);
     int SetHenchmanPortrait(int, CResRef);
+    int GetBody() { return m_nBody < 1 ? 1 : m_nBody; }
+    int GetMind() { return m_nMind < 1 ? 1 : m_nMind; }
+    int GetSpirit() { return m_nSpirit < 1 ? 1 : m_nSpirit; }
     int UpdateCheckArea();
 
     CObjectId m_oidSelectedObject;      // +2024
@@ -233,7 +236,13 @@ public:
     unsigned char m_pReserved2052[12]; // +2052, not named yet
     CStyleMapping m_cStyleMapping;      // +2064
     int m_nCombatStylePoints;           // +2108
-    unsigned char m_pReserved2112[264]; // +2112, not named yet
+    unsigned char m_pReserved2112[6];   // +2112, not named yet
+    unsigned char m_nLevel;             // +2118
+    unsigned char m_nClass;             // +2119
+    unsigned char m_pReserved2120[244]; // +2120, not named yet
+    int m_nBody;                        // +2364
+    int m_nMind;                        // +2368
+    int m_nSpirit;                      // +2372
     int m_nHealthBase;                  // +2376
     int m_nChiBase;                     // +2380
     int m_nDrunkBase;                   // +2384

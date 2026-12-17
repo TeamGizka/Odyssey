@@ -133,6 +133,8 @@ public:
     void ActivateAI();
     void DeactivateAI();
     void UpdateObjectState(int nState, int bForce);
+    CExoString GetCameraTagEntry();
+    CExoString GetCameraTagReplies();
     void SetFaction(int nFaction) { UpdateObjectState(m_nFaction, nFaction); m_nFaction = nFaction; }
     void SetLockOrientationToObject(unsigned long oidTarget);
 

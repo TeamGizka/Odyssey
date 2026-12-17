@@ -22,6 +22,7 @@ class CCampaign : public CObjectStorage
 public:
     CPlayerCreature* GetPlayerCreature();
     CArea* GetActiveArea();
+    unsigned short GetAreaStateByTag(CExoString& sAreaTag);
     CCreature* GetTotalCreature(unsigned long nIndex);
     CGameEffect* Create2DAEffect(int n2DAEffect, int nRowIndex);
     CScriptVarTable* GetVarTable() { return &m_cVarTable; }
@@ -35,9 +36,11 @@ public:
     unsigned char m_pReserved376[4];        // +376, not named yet
     CExoLocString m_lsAutoSavePlotPointName;    // +380
     CResRef m_cAutoSaveImage;               // +396
-    int m_nReserved416;                     // +416, not named yet
+    int m_nReserved416;                     // +416, the chapter (GetChapter/SetChapter)
     unsigned char m_pReserved420[72];       // +420, not named yet
     unsigned long m_nHexGridSize;           // +492
+    unsigned char m_pReserved496[336];      // +496, not named yet
+    int m_nDialogShotConstraint;            // +832
 };
 
 #endif

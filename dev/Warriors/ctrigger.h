@@ -22,7 +22,9 @@ public:
     int m_bActive;                          // +0
     unsigned char m_pReserved4[36];         // +4, not named yet
     CExoArrayList<CObjectId> m_lParticipants; // +40
-    unsigned char m_pReserved52[112];       // +52, not named yet
+    unsigned char m_pReserved52[32];        // +52, not named yet
+    float m_fInitialCameraAngle;            // +84
+    unsigned char m_pReserved88[76];        // +88, not named yet
 };
 
 ///////////////////////////////////////////////////////////////////////////////

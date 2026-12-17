@@ -13,6 +13,7 @@
 #define TWODA_APPEARANCE        3
 #define TWODA_ITEMS             12
 #define TWODA_STYLESUPERLIST    18
+#define TWODA_SCRIPTLIST        23
 #define TWODA_DEATH             52
 #define TWODA_STYLECOST         65
 #define TWODA_PAUSETYPES        163

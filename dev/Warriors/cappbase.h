@@ -43,7 +43,8 @@ public:
     CVirtualMachine* GetVirtualMachine() { return m_pVirtualMachine; }
     CCampaign* GetCampaign() { return m_pCampaign; }
 
-    unsigned char m_pReserved0[152];        // +0, not named yet
+    int m_nBuildNumber;                     // +0
+    unsigned char m_pReserved4[148];        // +4, not named yet
     CVirtualMachineCommands* m_pVirtualMachineCommands; // +152
     CVirtualMachine* m_pVirtualMachine;     // +156
     CCampaign* m_pCampaign;                 // +160
