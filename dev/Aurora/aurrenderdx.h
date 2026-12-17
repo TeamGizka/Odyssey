@@ -473,12 +473,28 @@ public:
     static void GetSaturationParams(Vector* pColor, float* pfSaturation);
     static void SetSaturationParams(const Vector& vColor, float fSaturation,
                                     const Vector& vSecondColor, float fSecondSaturation);
-    static void SetDepthOfField(float fNear, float fFar);
+    static void SetDepthOfField(float fFocusCenter, float fFocusWidth);
     static void SetDepthOfFieldFuzzyness(int nFuzzyness);
     static void SetPixelFlareThreshhold(float fRed, float fGreen, float fBlue, float fAlpha);
     static void GetPixelFlareThreshhold(float* pfRed, float* pfGreen, float* pfBlue, float* pfAlpha);
     static void SetGamma(float fGamma);
     static float GetGamma();
+    static void SetBrightenCurves(const unsigned char* pRed, const unsigned char* pGreen,
+                                  const unsigned char* pBlue, float fFade);
+    static float cm_fGamma;
+    static float cm_fBrightenFadeTimeLeft;
+    static unsigned char cm_rgRedBrightenCurve[256];
+    static unsigned char cm_rgGreenBrightenCurve[256];
+    static unsigned char cm_rgBlueBrightenCurve[256];
+    static float cm_fPixelFlareThreshhold[4];
+    static Vector m_vSaturation0Multiplier;
+    static Vector m_vSaturation1Multiplier;
+    static float m_fSaturation0;
+    static float m_fSaturation1;
+    static float cm_fDepthOfFieldFocusCenter;
+    static float cm_fDepthOfFieldFocusWidth;
+    static int cm_nDepthOfFieldFuzzyness;
+    static bool cm_bInitSpeedBlur;
 
     static bool m_bSpeedBlurEnabled;
     static bool m_bSaturationEnabled;

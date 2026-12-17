@@ -11332,94 +11332,94 @@ void D3DRender::SetFilmNoiseTexture(CAurTexture* pTexture)
     if (pTexture != 0)
         AurTextureAddRef(pTexture);
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+// PC 0x005C9260
+void D3DRender::SetPixelFlareThreshhold(float fRed, float fGreen, float fBlue, float fAlpha)
+{
+    cm_fPixelFlareThreshhold[0] = fRed;
+    cm_fPixelFlareThreshhold[1] = fGreen;
+    cm_fPixelFlareThreshhold[2] = fBlue;
+    if (1.0f > fAlpha)
+        fAlpha = 1.0f;
+    cm_fPixelFlareThreshhold[3] = fAlpha;
+    cm_bPixelFlareThreshholdDirty = true;
+}
+
+// PC 0x005C92B0
+void D3DRender::GetPixelFlareThreshhold(float* pfRed, float* pfGreen, float* pfBlue, float* pfAlpha)
+{
+    *pfRed = cm_fPixelFlareThreshhold[0];
+    *pfGreen = cm_fPixelFlareThreshhold[1];
+    *pfBlue = cm_fPixelFlareThreshhold[2];
+    *pfAlpha = cm_fPixelFlareThreshhold[3];
+}
+
+// PC 0x005C92F0
+float D3DRender::GetGamma()
+{
+    return cm_fGamma;
+}
+
+// PC 0x005C9770
+void D3DRender::SetSaturationParams(const Vector& vColor, float fSaturation)
+{
+    m_vSaturation0Multiplier = vColor;
+    m_vSaturation1Multiplier = vColor;
+    m_fSaturation0 = fSaturation;
+    m_fSaturation1 = fSaturation;
+}
+
+// PC 0x005C97C0
+void D3DRender::GetSaturationParams(Vector* pColor, float* pfSaturation)
+{
+    if (pColor != NULL)
+        *pColor = m_vSaturation0Multiplier;
+    if (pfSaturation != NULL)
+        *pfSaturation = m_fSaturation0;
+}
+
+// PC 0x005C9800
+void D3DRender::SetSaturationParams(const Vector& vColor, float fSaturation, const Vector& vSecondColor,
+                                    float fSecondSaturation)
+{
+    m_vSaturation0Multiplier = vColor;
+    m_vSaturation1Multiplier = vSecondColor;
+    m_fSaturation0 = fSaturation;
+    m_fSaturation1 = fSecondSaturation;
+}
+
+// PC 0x005C9850
+void D3DRender::SetDepthOfField(float fFocusCenter, float fFocusWidth)
+{
+    if (0.1f > fFocusCenter)
+        fFocusCenter = 0.1f;
+    if (0.0f > fFocusWidth)
+        fFocusWidth = 0.0f;
+    cm_fDepthOfFieldFocusWidth = fFocusWidth;
+    cm_fDepthOfFieldFocusCenter = fFocusCenter;
+}
+
+// PC 0x005C98A0
+void D3DRender::SetDepthOfFieldFuzzyness(int nFuzzyness)
+{
+    cm_nDepthOfFieldFuzzyness = (nFuzzyness >= 3) ? 4 : 2;
+}
+
+// PC 0x005C9950
+void D3DRender::EnableSpeedBlur()
+{
+    if (!m_bSpeedBlurEnabled)
+        cm_bInitSpeedBlur = true;
+    m_bSpeedBlurEnabled = true;
+}
+
+// PC 0x005CCCD0
+void D3DRender::SetGamma(float fGamma)
+{
+    cm_fGamma = max(0.0f, fGamma);
+    SetBrightenCurves(cm_rgRedBrightenCurve, cm_rgGreenBrightenCurve, cm_rgBlueBrightenCurve, 1.0f);
+    cm_fBrightenFadeTimeLeft = 0.0f;
+}
 //
 //
 //
@@ -14872,3 +14872,17 @@ IDirect3DTexture9* D3DRender::cm_pBrightenRedTexture = 0;
 IDirect3DTexture9* D3DRender::cm_pBrightenGreenTexture = 0;
 IDirect3DTexture9* D3DRender::cm_pBrightenBlueTexture = 0;
 CAurTexture* D3DRender::m_pFilmNoiseTexture = 0;
+float D3DRender::cm_fPixelFlareThreshhold[4] = { 0.92f, 0.85f, 0.85f, 2.0f };
+Vector D3DRender::m_vSaturation0Multiplier(1.0f, 1.0f, 1.0f);
+Vector D3DRender::m_vSaturation1Multiplier(1.0f, 1.0f, 1.0f);
+float D3DRender::m_fSaturation0 = 0.0f;
+float D3DRender::m_fSaturation1 = 0.0f;
+float D3DRender::cm_fDepthOfFieldFocusCenter = 5.0f;
+float D3DRender::cm_fDepthOfFieldFocusWidth = 1.0f;
+int D3DRender::cm_nDepthOfFieldFuzzyness = 2;
+bool D3DRender::cm_bInitSpeedBlur = true;
+float D3DRender::cm_fGamma = 1.0f;
+float D3DRender::cm_fBrightenFadeTimeLeft = 0.0f;
+unsigned char D3DRender::cm_rgRedBrightenCurve[256];
+unsigned char D3DRender::cm_rgGreenBrightenCurve[256];
+unsigned char D3DRender::cm_rgBlueBrightenCurve[256];
