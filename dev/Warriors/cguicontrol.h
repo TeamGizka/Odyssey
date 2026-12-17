@@ -275,13 +275,13 @@ public:
 class CGuiNavigable : public CGuiControl
 {
 public:
-    CGuiNavigable()
-    {
-        for (int nDirection = 0; nDirection < GUI_NAVIGATE_DIRECTIONS; ++nDirection)
-        {
-            m_apMoveToControl[nDirection] = NULL;
-        }
-    }
+    CGuiNavigable();
+//
+//
+//
+//
+//
+//
     virtual void HandleInputEvent(int nEvent, long nParam);
     virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
     virtual CGuiNavigable* AsNavigable()

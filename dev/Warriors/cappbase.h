@@ -112,7 +112,8 @@ public:
     unsigned char m_pReserved60324[12];     // +60324, not named yet
     CInterpManager m_cInterpManager;        // +60336
     int m_nMiniGameStats[4];                // +60348, the statistics of the last minigame
-    unsigned char m_pReserved60364[88];     // +60364, not named yet
+    unsigned char m_pReserved60364[84];     // +60364, not named yet
+    int m_nStyleSortMode;                   // +60448, the order of the style page (STYLE_SORT_)
     CObjectId m_oidDepthOfFieldCenter;      // +60452
     float m_fDepthOfFieldWidth;             // +60456
     unsigned char m_pReserved60460[4];      // +60460, not named yet

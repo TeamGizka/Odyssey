@@ -330,7 +330,7 @@ public:
     unsigned long m_nExperience;        // +2056
     unsigned char m_pReserved2060[4]; // +2060, not named yet
     CStyleMapping m_cStyleMapping;      // +2064
-    int m_nCombatStylePoints;           // +2108
+    unsigned int m_nCombatStylePoints;  // +2108
     unsigned char m_pReserved2112[6];   // +2112, not named yet
     unsigned char m_nLevel;             // +2118
     unsigned char m_nClass;             // +2119

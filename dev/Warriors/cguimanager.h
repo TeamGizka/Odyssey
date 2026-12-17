@@ -116,6 +116,7 @@ class CGuiFade;
 class CRoom;
 class CManagerWarriors;
 class CStore;
+class CStyleDescriptorSimple;
 class CPanelCombatStyleSelector1;
 
 class CPanelSplashScreens : public CGuiPanel
@@ -175,6 +176,7 @@ public:
     void ShowWorldMap(CExoString sArea);
     void NewCombatStyleSelector();
     void NewCurrentSelectedObject();
+    void NewStyleLevelUp(CStyleDescriptorSimple* pStyle);
 
     CGuiFade* m_pFade;                      // +80
     CGuiPanel* m_pPanel84;                  // +84, not named yet

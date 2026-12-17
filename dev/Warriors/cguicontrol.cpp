@@ -535,14 +535,14 @@ void CGuiButton::Draw(float fElapsed)
     }
     m_cText.Draw(fElapsed);
 }
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00522D00
+CGuiNavigable::CGuiNavigable()
+{
+    for (int nDirection = 0; nDirection < GUI_NAVIGATE_DIRECTIONS; ++nDirection)
+    {
+        m_apMoveToControl[nDirection] = NULL;
+    }
+}
 //
 //
 //
