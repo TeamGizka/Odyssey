@@ -6,6 +6,19 @@
 
 const float VECTOR_EPSILON = 0.000001f;
 
+inline void SinCos(float fAngle, float* pfSin, float* pfCos)
+{
+    __asm
+    {
+        fld fAngle
+        fsincos
+        mov ebx, pfCos
+        fstp dword ptr [ebx]
+        mov ebx, pfSin
+        fstp dword ptr [ebx]
+    }
+}
+
 __declspec(align(16)) class Vector3
 {
 public:
@@ -15,6 +28,12 @@ public:
         x = fX;
         y = fY;
         z = fZ;
+    }
+
+    Vector3& operator=(const Vector3& vOther)
+    {
+        _mm_store_ps(&x, _mm_load_ps(&vOther.x));
+        return *this;
     }
 
     Vector3 operator+(const Vector3& vOther) const
