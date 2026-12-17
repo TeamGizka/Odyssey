@@ -1,5 +1,5 @@
 # AuroraInterface: a library project of the original build. The files are listed in the order of their objects in the executable.
-jade_library(aurorainterface "..\\commoninclude"
+jade_library(aurorainterface "..\\commoninclude" ""
   resmdl.cpp
   aurorainterface.cpp
   binarydataresource.cpp

@@ -1,6 +1,7 @@
 # PC: JadeEmpire.exe (Win32, Direct3D 9). Toolchain: cmake/toolchain-vc71.cmake.
-# /O2 /G7 /GS with C++ exceptions and the single-threaded static runtime (/ML), no link-time code generation.
-set(JADE_COMPILE_OPTIONS /nologo /W3 /ML /O2 /G7 /GS /EHsc)
+# /O2 /GS with C++ exceptions and the single-threaded static runtime (/ML), no link-time code generation.
+# The processor option differs by project (Pentium 4 or the default blend); each project directory names its own.
+set(JADE_COMPILE_OPTIONS /nologo /W3 /ML /O2 /GS /EHsc)
 set(JADE_COMPILE_DEFINITIONS WIN32 NDEBUG _WINDOWS)
 # /DEBUG alone turns folding off, so /OPT:REF /OPT:ICF are written out.
 set(JADE_LINK_OPTIONS /nologo /DEBUG /OPT:REF /OPT:ICF /SUBSYSTEM:WINDOWS /MACHINE:X86 /VERSION:0.90 /RELEASE)

@@ -1,5 +1,5 @@
 # Warriors: the game project of the original build. The files are listed in the order of their objects in the executable.
-jade_library(warriors "../commoninclude"
+jade_library(warriors "../commoninclude" "/G7"
   aimaster.cpp
   artplaceablemesh.cpp
   artplaceablemeshparser.cpp

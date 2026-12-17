@@ -1,5 +1,5 @@
 # Aurora: a library project of the original build. The files are listed in the order of their objects in the executable.
-jade_library(aurora "..\\commoninclude"
+jade_library(aurora "..\\commoninclude" "/G7"
   aurtexman.cpp
   aurmodel.cpp
   aurmodelparse.cpp

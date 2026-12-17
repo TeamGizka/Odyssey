@@ -1,5 +1,5 @@
 # exobase: a library project of the original build. The files are listed in the order of their objects in the executable.
-jade_library(exobase "..\\commoninclude"
+jade_library(exobase "..\\commoninclude" "/G7"
   exodebug.cpp
   resgff.cpp
   exotimers.cpp
