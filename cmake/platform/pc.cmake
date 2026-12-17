@@ -6,3 +6,8 @@ set(DA_COMPILE_OPTIONS ${DA_C_COMPILE_OPTIONS} /EHsc /GR)
 set(DA_COMPILE_DEFINITIONS WIN32 NDEBUG _WINDOWS)
 set(DA_LINK_OPTIONS /nologo /RELEASE /OPT:REF /OPT:ICF /SUBSYSTEM:WINDOWS /MACHINE:X86)
 set(DA_EXECUTABLE_KIND WIN32)
+
+# Each source is compiled from its project folder under the name the original build gave it: __FILE__ is "./File.cpp".
+foreach(lang C CXX)
+  set(CMAKE_${lang}_COMPILER_LAUNCHER "${CMAKE_COMMAND}" -P "${CMAKE_SOURCE_DIR}/cmake/SourceDirectoryCompile.cmake" --)
+endforeach()

@@ -1,10 +1,61 @@
 # Target helpers.
 
-# da_library(<name> <source>...): an engine or game library under dev/, compiled with the platform settings.
+# da_library(<name> <source>...): a project folder under dev/ as a library, compiled with the platform settings.
+# The sources are the files of the original project in the order of their objects in the executable, relative to the
+# project folder; a file that has not been written yet is skipped. Any other source file in the folder follows them
+# in alphabetical order: its name is not known from a build. Headers are found in the project folder and its include/,
+# in dev/include, and by their path below dev.
 function(da_library name)
-  add_library(${name} STATIC ${ARGN})
+  set(sources "")
+  foreach(source IN LISTS ARGN)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${source}")
+      list(APPEND sources "${source}")
+    endif()
+  endforeach()
+  file(GLOB_RECURSE found RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
+  list(SORT found)
+  string(TOLOWER "${sources}" listed)
+  foreach(source IN LISTS found)
+    string(TOLOWER "${source}" lower)
+    if(NOT lower IN_LIST listed)
+      list(APPEND sources "${source}")
+    endif()
+  endforeach()
+  set_property(GLOBAL APPEND PROPERTY DA_PROJECT_DIRS "${CMAKE_CURRENT_SOURCE_DIR}")
+  if(NOT sources)
+    return()
+  endif()
+  add_library(${name} STATIC ${sources})
   target_compile_options(${name} PRIVATE ${DA_COMPILE_OPTIONS})
   target_compile_definitions(${name} PRIVATE ${DA_COMPILE_DEFINITIONS})
+  target_include_directories(${name} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    "${CMAKE_SOURCE_DIR}/dev/include" "${CMAKE_SOURCE_DIR}/dev")
+endfunction()
+
+# da_unplaced_sources(): the source files under dev/ that lie in no project folder, as the library "unplaced".
+function(da_unplaced_sources)
+  get_property(project_dirs GLOBAL PROPERTY DA_PROJECT_DIRS)
+  file(GLOB_RECURSE found CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
+  list(SORT found)
+  set(sources "")
+  foreach(source IN LISTS found)
+    set(placed FALSE)
+    foreach(dir IN LISTS project_dirs)
+      string(FIND "${source}" "${dir}/" at)
+      if(at EQUAL 0)
+        set(placed TRUE)
+      endif()
+    endforeach()
+    if(NOT placed)
+      list(APPEND sources "${source}")
+    endif()
+  endforeach()
+  if(sources)
+    add_library(unplaced STATIC ${sources})
+    target_compile_options(unplaced PRIVATE ${DA_COMPILE_OPTIONS})
+    target_compile_definitions(unplaced PRIVATE ${DA_COMPILE_DEFINITIONS})
+    target_include_directories(unplaced PRIVATE "${CMAKE_SOURCE_DIR}/dev/include" "${CMAKE_SOURCE_DIR}/dev")
+  endif()
 endfunction()
 
 # da_c_library(<name> <source>...): a C library under 3rdparty/, compiled with the platform's C settings.
