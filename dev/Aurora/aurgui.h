@@ -99,6 +99,7 @@ public:
     virtual void Draw(const AurGUIDrawData& cData) = 0;
 
     static void FlushBuffer(float fAlpha);
+    static float m_fBufferAlpha;
 
     static CBaseMaterial* cm_pMaterial;
     static float cm_fAlpha;
@@ -416,6 +417,7 @@ CAurGUIBitfield* NewCAurGUIBitfield();
 CAurGUIStringInternal* NewCAurGUIString(char* sString, char* sFont, const Vector& vColor);
 void AurFinishGuiStringAsynchReads();
 void AurGUIPerFrameSetup();
+extern bool bWrapThatGui;
 void AurGUIStartLayer();
 void AurGUIStopLayer();
 void AurGUIRestoreSettings();

@@ -132,12 +132,30 @@ public:
 
     static const int ALIGNMENT_DEFAULT = 18;
 
+    enum
+    {
+        ALIGNMENT_LEFT = 1,
+        ALIGNMENT_HCENTER = 2,
+        ALIGNMENT_RIGHT = 4,
+        ALIGNMENT_HORIZONTAL = 7,
+        ALIGNMENT_TOP = 8,
+        ALIGNMENT_VCENTER = 16,
+        ALIGNMENT_BOTTOM = 32,
+        ALIGNMENT_VERTICAL = 0x38
+    };
+
     CGuiImageParams(const CResRef& cImage, int bTiled, int nDrawStyle,
                     float fRotation, int nAlignment, float fAlpha,
                     const Vector& vColor);
     CGuiImageParams& operator=(const CGuiImageParams& cParams);
     void SetImage(const CResRef& cImage, int bForceReload);
+    void SetImage(const CResRef& cImage)
+    {
+        SetImage(cImage, 0);
+    }
     void SetImageObject(CGuiImage* pImage);
+    void SetAlignment(int nAlignment);
+    void SetDrawStyle(int nDrawStyle);
 
     CResRef m_cImage;
     float m_fRotation;
@@ -169,13 +187,31 @@ public:
     int GetBorderDim() const;
     CGuiBorderParams& operator=(const CGuiBorderParams& cParams);
     void SetCornerImage(const CResRef& cImage, int bForceReload);
-    void SetCornerImage(const CResRef& cImage);
+    void SetCornerImage(const CResRef& cImage)
+    {
+        SetCornerImage(cImage, 0);
+    }
     void SetEdgeImage(const CResRef& cImage, int bForceReload);
-    void SetEdgeImage(const CResRef& cImage);
+    void SetEdgeImage(const CResRef& cImage)
+    {
+        SetEdgeImage(cImage, 0);
+    }
     void SetFillImage(const CResRef& cImage, int bForceReload);
-    void SetFillImage(const CResRef& cImage);
+    void SetFillImage(const CResRef& cImage)
+    {
+        SetFillImage(cImage, 0);
+    }
     void SetPulsingAlpha(int bPulsing, int bLowAlpha, int bHighAlpha);
-    void SetBorder(CGuiBorder* pBorder);
+    void SetBorder(CGuiBorder* pBorder)
+    {
+        m_pBorder = pBorder;
+        if (pBorder != NULL)
+        {
+            SetCornerImage(m_cCornerImage, 1);
+            SetEdgeImage(m_cEdgeImage, 1);
+            SetFillImage(m_cFillImage, 1);
+        }
+    }
 
     int GetInnerOffset() const { return m_nInnerOffset; }
     void SetColor(const Vector& vColor) { m_vColor = vColor; }
@@ -291,6 +327,35 @@ public:
     CAurGUIImageInternal* m_pImageObject;
     CGuiImageParams m_cParams;
 };
+
+inline void CGuiImageParams::SetAlignment(int nAlignment)
+{
+    m_nAlignment = nAlignment;
+    if (m_pImage != NULL)
+    {
+        m_pImage->SetExtent(m_pImage->m_cExtent);
+    }
+}
+
+inline void CGuiImageParams::SetDrawStyle(int nDrawStyle)
+{
+    m_bTiled = nDrawStyle;
+    if (m_pImage != NULL)
+    {
+        m_pImage->SetExtent(m_pImage->m_cExtent);
+    }
+}
+
+inline void CGuiImageParams::SetImageObject(CGuiImage* pImage)
+{
+    m_pImage = pImage;
+    if (m_pImage != NULL)
+    {
+        SetImage(m_cImage, 1);
+        SetAlignment(m_nAlignment);
+        SetDrawStyle(m_bTiled);
+    }
+}
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiText
