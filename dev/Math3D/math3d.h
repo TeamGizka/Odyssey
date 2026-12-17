@@ -319,7 +319,7 @@ inline Matrix Quaternion::getmatrix() const
 }
 
 
-#include "aurlist.h"
+#include "../Aurora/aurlist.h"
 #include "math3d.h"
 
 class nodedata;
