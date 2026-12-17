@@ -8,6 +8,7 @@
 
 #include "ECString.h"
 #include "CRC.h"
+#include "ECDynArray.h"
 
 namespace ECBase
 {
@@ -963,6 +964,24 @@ std::wistream& ECString::Read(std::wistream& a_Stream)
         assign(L"");
     }
     return a_Stream;
+}
+
+// PC 0x004C4C20
+void ECString::Split(const wchar_t* a_szDelimiters, ECDynArray<ECString>& a_aTokens) const
+{
+    unsigned int nStart = 0;
+    for (int nPosition = FindFirstOf(a_szDelimiters, 0); nPosition != -1; nPosition = FindFirstOf(a_szDelimiters, nPosition + 1))
+    {
+        if (nStart < (unsigned int)nPosition)
+        {
+            a_aTokens.push_back(SubString(nStart, nPosition - nStart));
+        }
+        nStart = nPosition + 1;
+    }
+    if (nStart < size())
+    {
+        a_aTokens.push_back(SubString(nStart, npos));
+    }
 }
 
 }

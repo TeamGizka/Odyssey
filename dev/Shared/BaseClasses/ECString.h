@@ -7,6 +7,8 @@
 namespace ECBase
 {
 
+template <class T> class ECDynArray;
+
 class ECString : public std::wstring
 {
 public:
@@ -110,6 +112,7 @@ public:
     bool StripNonAlphaNumeric(bool a_bLowerCase, bool a_bAllowEmail, bool a_bAllowPunctuation);
 
     void Resize(unsigned int a_nLength);
+    void Split(const wchar_t* a_szDelimiters, ECDynArray<ECString>& a_aTokens) const;
 
     std::wostream& Write(std::wostream& a_Stream) const;
     std::wistream& Read(std::wistream& a_Stream);
