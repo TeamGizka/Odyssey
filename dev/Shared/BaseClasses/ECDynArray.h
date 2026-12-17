@@ -72,6 +72,8 @@ public:
     void RemoveAt(unsigned int a_nIndex);
     void InsertAt(const T& a_Element, unsigned int a_nIndex);
     void DeleteAll(bool a_bRelease);
+    void DeleteAllPointers(bool a_bRelease);
+    void Reserve(unsigned int a_nSize);
 
     static T s_Default;
 };
@@ -160,6 +162,39 @@ T& ECDynArray<T>::GetAt(unsigned int a_nIndex)
         return s_Default;
     }
     return std::vector<T>::operator[](a_nIndex);
+}
+
+template <class T>
+void ECDynArray<T>::Reserve(unsigned int a_nSize)
+{
+    if (a_nSize > this->size())
+    {
+        this->reserve(a_nSize);
+    }
+}
+
+template <class T>
+void ECDynArray<T>::DeleteAllPointers(bool a_bRelease)
+{
+    unsigned int nCount = GetSize();
+    for (unsigned int nIndex = 0; nIndex < nCount; nIndex++)
+    {
+        T pElement = std::vector<T>::operator[](nIndex);
+        if (pElement != NULL)
+        {
+            delete pElement;
+        }
+    }
+    if (a_bRelease)
+    {
+        this->clear();
+        std::vector<T> aEmpty;
+        this->swap(aEmpty);
+    }
+    else
+    {
+        this->resize(0);
+    }
 }
 
 template <class T>

@@ -1,8 +1,13 @@
 #include "scriptvm.h"
 #include "../Math/Vector.h"
 #include "../WorldDatabase/WorldDatabase.h"
-#include "../Utilities.h"
+#include "../Utilities.h"
+#include "../Logging.h"
 #include <string.h>
+
+#define VM_CODE_INTEGER(p) ((((p)[0] << 24) & 0xff000000) + (((p)[1] << 16) & 0x00ff0000) + \
+                            (((p)[2] << 8) & 0x0000ff00) + ((p)[3] & 0x000000ff))
+#define VM_CODE_SHORT(p) ((short)((((p)[0] << 8) & 0xff00) + ((p)[1] & 0x00ff)))
 
 using ECBase::ECString;
 
@@ -217,6 +222,157 @@ void CVirtualMachine::SetCommandImplementer(CVirtualMachineCmdImplementer* pImpl
     }
 }
 
+// PC 0x00A2D260
+CVirtualMachineArray::CVirtualMachineArray(const CVirtualMachineArray* pSource)
+{
+    if (pSource == NULL)
+    {
+        m_nType = VM_STACK_INTEGER_ARRAY;
+        m_pIntegers = NULL;
+        return;
+    }
+
+    m_nType = pSource->m_nType;
+    switch (m_nType)
+    {
+    case VM_STACK_INTEGER_ARRAY:
+        if (pSource->m_pIntegers != NULL)
+        {
+            m_pIntegers = new CVirtualMachineArrayReference<CVirtualMachineIntegerArray>(*pSource->m_pIntegers);
+        }
+        else
+        {
+            m_pIntegers = NULL;
+        }
+        break;
+    case VM_STACK_FLOAT_ARRAY:
+        if (pSource->m_pFloats != NULL)
+        {
+            m_pFloats = new CVirtualMachineArrayReference<CVirtualMachineFloatArray>(*pSource->m_pFloats);
+        }
+        else
+        {
+            m_pFloats = NULL;
+        }
+        break;
+    case VM_STACK_OBJECT_ARRAY:
+        if (pSource->m_pObjects != NULL)
+        {
+            m_pObjects = new CVirtualMachineArrayReference<CVirtualMachineObjectArray>(*pSource->m_pObjects);
+        }
+        else
+        {
+            m_pObjects = NULL;
+        }
+        break;
+    case VM_STACK_STRING_ARRAY:
+        if (pSource->m_pStrings != NULL)
+        {
+            m_pStrings = new CVirtualMachineArrayReference<CVirtualMachineStringArray>(*pSource->m_pStrings);
+        }
+        else
+        {
+            m_pStrings = NULL;
+        }
+        break;
+    case VM_STACK_RESOURCE_ARRAY:
+        if (pSource->m_pResources != NULL)
+        {
+            m_pResources = new CVirtualMachineArrayReference<CVirtualMachineResourceArray>(*pSource->m_pResources);
+        }
+        else
+        {
+            m_pResources = NULL;
+        }
+        break;
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 1:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 2:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 3:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 4:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 5:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 6:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 7:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 8:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_LAST:
+        if (pSource->m_pEngineStructures != NULL)
+        {
+            m_pEngineStructures =
+                new CVirtualMachineArrayReference<CVirtualMachineEngineStructureArray>(*pSource->m_pEngineStructures);
+        }
+        else
+        {
+            m_pEngineStructures = NULL;
+        }
+        break;
+    }
+}
+
+// PC 0x00A2D330
+CVirtualMachineIntegerArray* CVirtualMachineArray::GetIntegerArray()
+{
+    if (m_nType == VM_STACK_INTEGER_ARRAY && m_pIntegers != NULL)
+    {
+        return m_pIntegers->m_pArray;
+    }
+    return NULL;
+}
+
+// PC 0x00A2D350
+CVirtualMachineFloatArray* CVirtualMachineArray::GetFloatArray()
+{
+    if (m_nType == VM_STACK_FLOAT_ARRAY && m_pFloats != NULL)
+    {
+        return m_pFloats->m_pArray;
+    }
+    return NULL;
+}
+
+// PC 0x00A2D370
+CVirtualMachineStringArray* CVirtualMachineArray::GetStringArray()
+{
+    if (m_nType == VM_STACK_STRING_ARRAY && m_pStrings != NULL)
+    {
+        return m_pStrings->m_pArray;
+    }
+    return NULL;
+}
+
+// PC 0x00A2D390
+CVirtualMachineResourceArray* CVirtualMachineArray::GetResourceArray()
+{
+    if (m_nType == VM_STACK_RESOURCE_ARRAY && m_pResources != NULL)
+    {
+        return m_pResources->m_pArray;
+    }
+    return NULL;
+}
+
+// PC 0x00A2D3B0
+CVirtualMachineObjectArray* CVirtualMachineArray::GetObjectArray()
+{
+    if (m_nType == VM_STACK_OBJECT_ARRAY && m_pObjects != NULL)
+    {
+        return m_pObjects->m_pArray;
+    }
+    return NULL;
+}
+
+// PC 0x00A2D3D0
+CVirtualMachineEngineStructureArray* CVirtualMachineArray::GetEngineStructureArray()
+{
+    if (m_pEngineStructures != NULL &&
+        (m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST || m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 1 ||
+         m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 2 || m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 3 ||
+         m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 4 || m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 5 ||
+         m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 6 || m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 7 ||
+         m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 8 || m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_LAST))
+    {
+        return m_pEngineStructures->m_pArray;
+    }
+    return NULL;
+}
+
 // PC 0x00A2D420
 void CVirtualMachineStack::AddToTopOfStack(int nType)
 {
@@ -376,12 +532,60 @@ BOOL CVirtualMachine::StackPushObject(unsigned long nValue)
     return TRUE;
 }
 
+// PC 0x00A2D9C0
+void CVirtualMachine::Debugger(int* pnCurrentInstructionPointer)
+{
+    CVirtualMachineDebuggerInstance* pDebugger = new CVirtualMachineDebuggerInstance();
+    pDebugger->m_pVMachine = this;
+    pDebugger->m_pnInstructionPointer = pnCurrentInstructionPointer;
+    if (pDebugger->SpawnDebugger() == TRUE)
+    {
+        while (pDebugger->DebuggerMainLoop() == TRUE)
+        {
+        }
+        pDebugger->ShutDownDebugger();
+    }
+    pDebugger->m_pnInstructionPointer = NULL;
+    pDebugger->m_pVMachine = NULL;
+    delete pDebugger;
+}
+
 // PC 0x00A2DB10
 void CVirtualMachineStackElement::SetValue(int nType, CVirtualMachineStackValue* pValue, CVirtualMachineStack* pStack)
 {
     m_nType = nType;
     m_pStack = pStack;
     pStack->CopyValue(nType, pValue, &m_cValue);
+}
+
+// PC 0x00A2DB80
+int CVirtualMachineArray::GetSize()
+{
+    switch (m_nType)
+    {
+    case VM_STACK_INTEGER_ARRAY:
+        return GetIntegerArray()->size();
+    case VM_STACK_FLOAT_ARRAY:
+        return GetFloatArray()->size();
+    case VM_STACK_STRING_ARRAY:
+        return GetStringArray()->size();
+    case VM_STACK_OBJECT_ARRAY:
+        return GetObjectArray()->size();
+    case VM_STACK_RESOURCE_ARRAY:
+        return GetResourceArray()->size();
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 1:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 2:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 3:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 4:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 5:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 6:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 7:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 8:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_LAST:
+        return GetEngineStructureArray()->size();
+    }
+    return 0;
 }
 
 // PC 0x00A2DC10
@@ -463,6 +667,282 @@ int CVirtualMachine::SetUpScriptSituation(CVirtualMachineScript* pScript)
     return 0;
 }
 
+// PC 0x00A2E3E0
+CVirtualMachineArray::CVirtualMachineArray(const CVirtualMachineIntegerArray& aIntegers)
+{
+    m_nType = VM_STACK_INTEGER_ARRAY;
+    m_pIntegers = new CVirtualMachineArrayReference<CVirtualMachineIntegerArray>(new CVirtualMachineIntegerArray(aIntegers));
+}
+
+// PC 0x00A2E490
+CVirtualMachineArray::CVirtualMachineArray(const CVirtualMachineObjectArray& aObjects)
+{
+    m_nType = VM_STACK_OBJECT_ARRAY;
+    m_pObjects = new CVirtualMachineArrayReference<CVirtualMachineObjectArray>(new CVirtualMachineObjectArray(aObjects));
+}
+
+// PC 0x00A2E5B0
+CVirtualMachineArray::CVirtualMachineArray(const CVirtualMachineStringArray& aStrings)
+{
+    m_nType = VM_STACK_STRING_ARRAY;
+    m_pStrings = new CVirtualMachineArrayReference<CVirtualMachineStringArray>(new CVirtualMachineStringArray(aStrings));
+}
+
+// PC 0x00A2E660
+CVirtualMachineArray::CVirtualMachineArray(int nEngineStructureType,
+                                           const CVirtualMachineEngineStructureArray& aEngineStructures)
+{
+    m_nType = nEngineStructureType + VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST;
+    m_pEngineStructures = new CVirtualMachineArrayReference<CVirtualMachineEngineStructureArray>(
+        new CVirtualMachineEngineStructureArray(aEngineStructures));
+}
+
+// PC 0x00A2E830
+CVirtualMachineArray::~CVirtualMachineArray()
+{
+    switch (m_nType)
+    {
+    case VM_STACK_INTEGER_ARRAY:
+        delete m_pIntegers;
+        break;
+    case VM_STACK_FLOAT_ARRAY:
+        delete m_pFloats;
+        break;
+    case VM_STACK_STRING_ARRAY:
+        if (m_pStrings != NULL)
+        {
+            if (*m_pStrings->m_pnReferences == 1)
+            {
+                m_pStrings->m_pArray->DeleteAllPointers(false);
+            }
+            delete m_pStrings;
+        }
+        break;
+    case VM_STACK_RESOURCE_ARRAY:
+        if (m_pResources != NULL)
+        {
+            if (*m_pResources->m_pnReferences == 1)
+            {
+                m_pResources->m_pArray->DeleteAllPointers(false);
+            }
+            delete m_pResources;
+        }
+        break;
+    case VM_STACK_OBJECT_ARRAY:
+        delete m_pObjects;
+        break;
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 1:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 2:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 3:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 4:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 5:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 6:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 7:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 8:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_LAST:
+        delete m_pEngineStructures;
+        break;
+    default:
+        EC_LOG(EC::LogType_FW_Script, L"Unable to delete array!");
+        break;
+    }
+}
+
+// PC 0x00A2E920
+CVirtualMachineArray::CVirtualMachineArray(int nType)
+{
+    m_nType = nType;
+    m_pIntegers = NULL;
+    switch (nType)
+    {
+    case VM_STACK_INTEGER_ARRAY:
+        m_pIntegers = new CVirtualMachineArrayReference<CVirtualMachineIntegerArray>(new CVirtualMachineIntegerArray());
+        break;
+    case VM_STACK_FLOAT_ARRAY:
+        m_pFloats = new CVirtualMachineArrayReference<CVirtualMachineFloatArray>(new CVirtualMachineFloatArray());
+        break;
+    case VM_STACK_STRING_ARRAY:
+        m_pStrings = new CVirtualMachineArrayReference<CVirtualMachineStringArray>(new CVirtualMachineStringArray());
+        break;
+    case VM_STACK_OBJECT_ARRAY:
+        m_pObjects = new CVirtualMachineArrayReference<CVirtualMachineObjectArray>(new CVirtualMachineObjectArray());
+        break;
+    case VM_STACK_RESOURCE_ARRAY:
+        m_pResources = new CVirtualMachineArrayReference<CVirtualMachineResourceArray>(new CVirtualMachineResourceArray());
+        break;
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 1:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 2:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 3:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 4:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 5:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 6:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 7:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 8:
+    case VM_STACK_ENGINE_STRUCTURE_ARRAY_LAST:
+        m_pEngineStructures = new CVirtualMachineArrayReference<CVirtualMachineEngineStructureArray>(
+            new CVirtualMachineEngineStructureArray());
+        break;
+    }
+}
+
+// PC 0x00A2EC20
+BOOL CVirtualMachineStack::AssignLocationToArrayElement(int nSourceLocation, int nArrayLocation, unsigned int nIndex, int nElementSize)
+{
+    if (nSourceLocation < 0 || nArrayLocation < 0)
+    {
+        return TRUE;
+    }
+
+    CVirtualMachine* pVMachine = m_pVirtualMachine;
+    if (pVMachine == NULL || nArrayLocation == m_nStackPointer)
+    {
+        return TRUE;
+    }
+
+    if (nIndex <= VM_MAX_ARRAY_INDEX)
+    {
+        CVirtualMachineArray* pArray = m_pValues[nArrayLocation].m_pArray;
+        int nSourceType = m_pTypes[nSourceLocation];
+        int nElementType = GetArrayElementType(m_pTypes[nArrayLocation]);
+        if (nSourceType == nElementType)
+        {
+            switch (nElementType)
+            {
+            case VM_STACK_INTEGER:
+            {
+                CVirtualMachineIntegerArray* pIntegers = pArray->GetIntegerArray();
+                if (pIntegers != NULL)
+                {
+                    if (nIndex >= pIntegers->GetCount())
+                    {
+                        pIntegers->SetSize(nIndex + 1);
+                    }
+                    (*pIntegers)[nIndex] = m_pValues[nSourceLocation].m_nInteger;
+                }
+                break;
+            }
+            case VM_STACK_FLOAT:
+            {
+                CVirtualMachineFloatArray* pFloats = pArray->GetFloatArray();
+                if (pFloats != NULL)
+                {
+                    if (nIndex >= pFloats->GetCount())
+                    {
+                        pFloats->SetSize(nIndex + 1);
+                    }
+                    (*pFloats)[nIndex] = m_pValues[nSourceLocation].m_fFloat;
+                }
+                break;
+            }
+            case VM_STACK_OBJECT:
+            {
+                CVirtualMachineObjectArray* pObjects = pArray->GetObjectArray();
+                if (pObjects != NULL)
+                {
+                    if (nIndex >= pObjects->GetCount())
+                    {
+                        pObjects->SetSize(nIndex + 1);
+                    }
+                    (*pObjects)[nIndex] = m_pValues[nSourceLocation].m_oidObject;
+                }
+                break;
+            }
+            case VM_STACK_STRING:
+            {
+                CVirtualMachineStringArray* pStrings = pArray->GetStringArray();
+                ECString* pString = NULL;
+                if (pStrings != NULL)
+                {
+                    pString = new ECString(*m_pValues[nSourceLocation].m_pString);
+                    if (nIndex >= pStrings->GetCount())
+                    {
+                        pStrings->SetSize(nIndex + 1);
+                    }
+                    if ((*pStrings)[nIndex] != NULL)
+                    {
+                        delete (*pStrings)[nIndex];
+                        (*pStrings)[nIndex] = NULL;
+                    }
+                    (*pStrings)[nIndex] = pString;
+                }
+                break;
+            }
+            case VM_STACK_RESOURCE:
+            {
+                CVirtualMachineResourceArray* pResources = pArray->GetResourceArray();
+                if (pResources != NULL)
+                {
+                    CVirtualMachineResource* pResource = new CVirtualMachineResource(*m_pValues[nSourceLocation].m_pString);
+                    if (nIndex >= pResources->GetCount())
+                    {
+                        pResources->SetSize(nIndex + 1);
+                    }
+                    if ((*pResources)[nIndex] != NULL)
+                    {
+                        delete (*pResources)[nIndex];
+                        (*pResources)[nIndex] = NULL;
+                    }
+                    (*pResources)[nIndex] = pResource;
+                }
+                break;
+            }
+            case VM_STACK_ENGINE_STRUCTURE_FIRST:
+            case VM_STACK_ENGINE_STRUCTURE_FIRST + 1:
+            case VM_STACK_ENGINE_STRUCTURE_FIRST + 2:
+            case VM_STACK_ENGINE_STRUCTURE_FIRST + 3:
+            case VM_STACK_ENGINE_STRUCTURE_FIRST + 4:
+            case VM_STACK_ENGINE_STRUCTURE_FIRST + 5:
+            case VM_STACK_ENGINE_STRUCTURE_FIRST + 6:
+            case VM_STACK_ENGINE_STRUCTURE_FIRST + 7:
+            case VM_STACK_ENGINE_STRUCTURE_FIRST + 8:
+            case VM_STACK_ENGINE_STRUCTURE_LAST:
+            {
+                CVirtualMachineEngineStructureArray* pEngineStructures = pArray->GetEngineStructureArray();
+                if (pEngineStructures != NULL)
+                {
+                    void* pEngineStructure = pVMachine->m_pCmdImplementer->CopyGameDefinedStructure(
+                        nElementType - VM_STACK_ENGINE_STRUCTURE_FIRST, m_pValues[nSourceLocation].m_pEngineStructure);
+                    if (nIndex >= pEngineStructures->GetCount())
+                    {
+                        pEngineStructures->SetSize(nIndex + 1);
+                    }
+                    (*pEngineStructures)[nIndex] = pEngineStructure;
+                }
+                break;
+            }
+            }
+        }
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// PC 0x00A2EFD0
+CVirtualMachineCache::CVirtualMachineCache(const ECString& sFileExtension)
+{
+    m_sFileExtension = sFileExtension;
+}
+
+// PC 0x00A2F040
+void CVirtualMachineCache::PrecacheFile(const ECString& sFileName)
+{
+    ECString sFile;
+    sFile.Format(L"%ls%ls", sFileName.c_str(), m_sFileExtension.c_str());
+    ResourceProxy cResource = WorldDatabase::DemandResource(sFile);
+    if (cResource.m_pResource != NULL)
+    {
+        m_aFiles.Add(cResource);
+    }
+}
+
+// PC 0x00A2F130
+void CVirtualMachineCache::ClearAllFiles()
+{
+    m_aFiles.DeleteAll(false);
+}
+
 // PC 0x00A2F140
 BOOL CVirtualMachine::StackPushNewArray(int nType)
 {
@@ -476,6 +956,12 @@ BOOL CVirtualMachine::StackPushNewArray(int nType)
 void CVirtualMachineStack::DeleteArray(CVirtualMachineArray* pArray)
 {
     delete pArray;
+}
+
+// PC 0x00A2F1F0
+CVirtualMachineCache::~CVirtualMachineCache()
+{
+    ClearAllFiles();
 }
 
 // PC 0x00A2F260
@@ -780,6 +1266,114 @@ void CVirtualMachineStack::AssignLocationToLocation(int nSource, int nDestinatio
     }
 }
 
+// PC 0x00A2F840
+BOOL CVirtualMachineStack::AssignArrayElementToLocation(int nArrayLocation, int nDestinationLocation, unsigned int nIndex, int nElementSize)
+{
+    if (nArrayLocation < 0 || nDestinationLocation < 0 || m_pVirtualMachine == NULL)
+    {
+        return TRUE;
+    }
+
+    CVirtualMachineArray* pArray = m_pValues[nArrayLocation].m_pArray;
+    int nElementType = GetArrayElementType(m_pTypes[nArrayLocation]);
+    if (nDestinationLocation == m_nStackPointer)
+    {
+        AddToTopOfStack(nElementType);
+    }
+    ClearLocation(nDestinationLocation);
+    InitializeLocation(nElementType, nDestinationLocation);
+    int nType = m_pTypes[nDestinationLocation];
+
+    if (nIndex <= VM_MAX_ARRAY_INDEX)
+    {
+        if (nType == nElementType)
+        {
+            switch (nType)
+            {
+            case VM_STACK_INTEGER:
+            {
+                CVirtualMachineIntegerArray* pIntegers = pArray->GetIntegerArray();
+                if (pIntegers != NULL && nIndex < pIntegers->GetCount())
+                {
+                    m_pValues[nDestinationLocation].m_nInteger = (*pIntegers)[nIndex];
+                }
+                break;
+            }
+            case VM_STACK_FLOAT:
+            {
+                CVirtualMachineFloatArray* pFloats = pArray->GetFloatArray();
+                if (pFloats != NULL && nIndex < pFloats->GetCount())
+                {
+                    m_pValues[nDestinationLocation].m_fFloat = (*pFloats)[nIndex];
+                }
+                break;
+            }
+            case VM_STACK_OBJECT:
+            {
+                CVirtualMachineObjectArray* pObjects = pArray->GetObjectArray();
+                if (pObjects != NULL && nIndex < pObjects->GetCount())
+                {
+                    m_pValues[nDestinationLocation].m_oidObject = (*pObjects)[nIndex];
+                }
+                break;
+            }
+            case VM_STACK_STRING:
+            {
+                CVirtualMachineStringArray* pStrings = pArray->GetStringArray();
+                if (pStrings != NULL && nIndex < pStrings->GetCount())
+                {
+                    m_pValues[nDestinationLocation].m_pString = new ECString(*(*pStrings)[nIndex]);
+                }
+                else
+                {
+                    m_pValues[nDestinationLocation].m_pString = new ECString("");
+                }
+                break;
+            }
+            case VM_STACK_RESOURCE:
+            {
+                CVirtualMachineResourceArray* pResources = pArray->GetResourceArray();
+                if (pResources != NULL && nIndex < pResources->GetCount())
+                {
+                    m_pValues[nDestinationLocation].m_pString = new CVirtualMachineResource(*(*pResources)[nIndex]);
+                }
+                else
+                {
+                    m_pValues[nDestinationLocation].m_pString = new ECString("");
+                }
+                break;
+            }
+            case VM_STACK_ENGINE_STRUCTURE_FIRST:
+            case VM_STACK_ENGINE_STRUCTURE_FIRST + 1:
+            case VM_STACK_ENGINE_STRUCTURE_FIRST + 2:
+            case VM_STACK_ENGINE_STRUCTURE_FIRST + 3:
+            case VM_STACK_ENGINE_STRUCTURE_FIRST + 4:
+            case VM_STACK_ENGINE_STRUCTURE_FIRST + 5:
+            case VM_STACK_ENGINE_STRUCTURE_FIRST + 6:
+            case VM_STACK_ENGINE_STRUCTURE_FIRST + 7:
+            case VM_STACK_ENGINE_STRUCTURE_FIRST + 8:
+            case VM_STACK_ENGINE_STRUCTURE_LAST:
+            {
+                CVirtualMachineEngineStructureArray* pEngineStructures = pArray->GetEngineStructureArray();
+                if (pEngineStructures != NULL)
+                {
+                    void* pEngineStructure = NULL;
+                    if (nIndex < pEngineStructures->GetCount())
+                    {
+                        pEngineStructure = m_pVirtualMachine->m_pCmdImplementer->CopyGameDefinedStructure(
+                            nType - VM_STACK_ENGINE_STRUCTURE_FIRST, (*pEngineStructures)[nIndex]);
+                    }
+                    m_pValues[nDestinationLocation].m_pEngineStructure = pEngineStructure;
+                }
+                break;
+            }
+            }
+        }
+        return TRUE;
+    }
+    return FALSE;
+}
+
 // PC 0x00A2FB90
 void CVirtualMachineStack::CopyFromStack(CVirtualMachineStack* pStack, int nStackSizeToSave, int nBaseStackSizeToSave)
 {
@@ -907,8 +1501,8 @@ CVirtualMachine::CVirtualMachine(const ECString& sLanguageSource, const ECString
     m_cRunTimeStack.InitializeStack();
     m_cRunTimeStack.m_pVirtualMachine = this;
     m_bDebugGUIRequired = FALSE;
-    m_pDebuggingContext = NULL;
-    m_pScriptFile = new CVirtualMachineFile(sLanguageSource);
+    m_bProfileOpCodes = FALSE;
+    m_pCache = new CVirtualMachineCache(sLanguageSource);
 }
 
 // PC 0x00A300A0
@@ -919,10 +1513,10 @@ CVirtualMachine::~CVirtualMachine()
         m_aScripts[nScript].DeleteScript();
     }
 
-    if (m_pScriptFile != NULL)
+    if (m_pCache != NULL)
     {
-        delete m_pScriptFile;
-        m_pScriptFile = NULL;
+        delete m_pCache;
+        m_pCache = NULL;
     }
 }
 
@@ -933,6 +1527,1130 @@ void CVirtualMachine::DeleteScriptSituation(void* pScript)
     {
         delete (CVirtualMachineScript*)pScript;
     }
+}
+
+// PC 0x00A301B0
+int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSize,
+                                 CVirtualMachineDebuggingContext* pDebuggingContext)
+{
+    int nDebugLineNumber = 0;
+    int nDebugInstructPtrLevel = 0;
+    if (pDebuggingContext != NULL && pDebuggingContext->m_pDebuggerInstance != NULL &&
+        (pDebuggingContext->m_bStepInto == TRUE || pDebuggingContext->m_bStepOver == TRUE))
+    {
+        nDebugLineNumber =
+            pDebuggingContext->m_pDebuggerInstance->GenerateLineNumberFromInstructionPointer(*pnInstructionPtr, FALSE);
+        nDebugInstructPtrLevel = m_nInstructPtrLevel;
+    }
+
+    for (;;)
+    {
+        if (*pnInstructionPtr == -1)
+        {
+            continue;
+        }
+
+        if (pDebuggingContext != NULL &&
+            (pDebuggingContext->m_bStepInto == TRUE || pDebuggingContext->m_bStepOver == TRUE))
+        {
+            int nLineNumber =
+                pDebuggingContext->m_pDebuggerInstance->GenerateLineNumberFromInstructionPointer(*pnInstructionPtr, TRUE);
+            if (nLineNumber != -1 && nDebugLineNumber != nLineNumber)
+            {
+                if (pDebuggingContext->m_bStepInto == TRUE)
+                {
+                    return 0;
+                }
+                if (pDebuggingContext->m_bStepOver == TRUE && nDebugInstructPtrLevel >= m_nInstructPtrLevel)
+                {
+                    return 0;
+                }
+            }
+        }
+
+        if (*pnInstructionPtr + 1 >= nCodeSize)
+        {
+            return VM_ERROR_IP_OUT_OF_CODE_SEGMENT;
+        }
+        if (++m_nInstructionCount >= VM_MAX_INSTRUCTIONS)
+        {
+            return VM_ERROR_TOO_MANY_INSTRUCTIONS;
+        }
+
+        int nOpCode = pCode[*pnInstructionPtr];
+        int nAuxCode = pCode[*pnInstructionPtr + 1];
+        if (m_bProfileOpCodes)
+        {
+            Utilities::GetTimeStamp();
+        }
+
+        switch (nOpCode)
+        {
+        case VM_CONST:
+            if (nAuxCode == VM_STACK_INTEGER)
+            {
+                if (!StackPushInteger(VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2)))
+                {
+                    return VM_ERROR_STACK_OVERFLOW;
+                }
+                *pnInstructionPtr += 6;
+            }
+            else if (nAuxCode == VM_STACK_OBJECT)
+            {
+                int nObject = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
+                unsigned long oidObject = VM_OBJECT_INVALID;
+                if (nObject == 1)
+                {
+                    oidObject = VM_OBJECT_INVALID;
+                }
+                else if (nObject == 0 && m_abValidObjectRunScript[m_nRecursionLevel] == TRUE)
+                {
+                    oidObject = m_aoidObjectRunScript[m_nRecursionLevel];
+                }
+                if (!StackPushObject(oidObject))
+                {
+                    return VM_ERROR_STACK_OVERFLOW;
+                }
+                *pnInstructionPtr += 6;
+            }
+            else if (nAuxCode == VM_STACK_FLOAT)
+            {
+                int nValue = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
+                if (!StackPushFloat(*(float*)&nValue))
+                {
+                    return VM_ERROR_STACK_OVERFLOW;
+                }
+                *pnInstructionPtr += 6;
+            }
+            else if (nAuxCode == VM_STACK_STRING || nAuxCode == VM_STACK_RESOURCE)
+            {
+                int nLength = VM_CODE_SHORT(pCode + *pnInstructionPtr + 2);
+                m_aStringBuffer.Reserve(nLength + 1);
+                if (m_aStringBuffer.GetSize() < (unsigned int)(nLength + 1))
+                {
+                    m_aStringBuffer.SetSize(nLength + 1);
+                }
+                int i;
+                for (i = 0; i < nLength; i++)
+                {
+                    m_aStringBuffer[i] = pCode[*pnInstructionPtr + i + 4];
+                }
+                m_aStringBuffer[nLength] = 0;
+                ECString sValue(&m_aStringBuffer[0]);
+                BOOL bPushed;
+                if (nAuxCode == VM_STACK_STRING)
+                {
+                    bPushed = StackPushString(sValue);
+                }
+                else
+                {
+                    bPushed = StackPushResource(sValue);
+                }
+                if (!bPushed)
+                {
+                    return VM_ERROR_STACK_OVERFLOW;
+                }
+                *pnInstructionPtr += i + 4;
+            }
+            else
+            {
+                return VM_ERROR_INVALID_AUX_CODE;
+            }
+            continue;
+        case VM_MOVSP:
+            {
+                int nOffset = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
+                m_cRunTimeStack.SetStackPointer(m_cRunTimeStack.m_nStackPointer - (-nOffset >> 2));
+            }
+            *pnInstructionPtr += 6;
+            continue;
+        case VM_CPDOWNSP:
+        case VM_CPDOWNBP:
+            {
+                int nOffset = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
+                short nSize = VM_CODE_SHORT(pCode + *pnInstructionPtr + 6);
+                int nDestination = 0;
+                if (nOpCode == VM_CPDOWNSP)
+                {
+                    nDestination = m_cRunTimeStack.m_nStackPointer - (-nOffset >> 2);
+                }
+                else if (nOpCode == VM_CPDOWNBP)
+                {
+                    nDestination = m_cRunTimeStack.m_nBasePointer - (-nOffset >> 2);
+                }
+                nSize >>= 2;
+                if (nDestination < 0)
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                for (int i = 0; i < nSize; i++)
+                {
+                    m_cRunTimeStack.AssignLocationToLocation(m_cRunTimeStack.m_nStackPointer - nSize + i,
+                                                             nDestination + i);
+                }
+                *pnInstructionPtr += 8;
+            }
+            continue;
+        case VM_CPDOWNSP_ARRAY:
+        case VM_CPDOWNBP_ARRAY:
+            {
+                int nOffset = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
+                short nSize = VM_CODE_SHORT(pCode + *pnInstructionPtr + 6);
+                int nDestination = 0;
+                if (nOpCode == VM_CPDOWNSP_ARRAY)
+                {
+                    nDestination = m_cRunTimeStack.m_nStackPointer - (-nOffset >> 2);
+                }
+                else if (nOpCode == VM_CPDOWNBP_ARRAY)
+                {
+                    nDestination = m_cRunTimeStack.m_nBasePointer - (-nOffset >> 2);
+                }
+                nSize >>= 2;
+                int nIndex;
+                if (nDestination < 0 ||
+                    m_cRunTimeStack.m_pTypes[m_cRunTimeStack.m_nStackPointer - 1] != VM_STACK_INTEGER ||
+                    !StackPopInteger(&nIndex))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                if (!m_cRunTimeStack.AssignLocationToArrayElement(m_cRunTimeStack.m_nStackPointer - nSize, nDestination,
+                                                                  nIndex, nSize))
+                {
+                    return VM_ERROR_ARRAY_ACCESS_OUT_OF_BOUNDS;
+                }
+                *pnInstructionPtr += 8;
+            }
+            continue;
+        case VM_RSADD:
+            if (nAuxCode == VM_STACK_INTEGER)
+            {
+                if (!StackPushInteger(0))
+                {
+                    return VM_ERROR_STACK_OVERFLOW;
+                }
+            }
+            else if (nAuxCode == VM_STACK_FLOAT)
+            {
+                if (!StackPushFloat(0.0f))
+                {
+                    return VM_ERROR_STACK_OVERFLOW;
+                }
+            }
+            else if (nAuxCode == VM_STACK_STRING)
+            {
+                ECString sValue(L"");
+                if (!StackPushString(sValue))
+                {
+                    return VM_ERROR_STACK_OVERFLOW;
+                }
+            }
+            else if (nAuxCode == VM_STACK_RESOURCE)
+            {
+                ECString sValue;
+                if (!StackPushResource(sValue))
+                {
+                    return VM_ERROR_STACK_OVERFLOW;
+                }
+            }
+            else if (nAuxCode == VM_STACK_OBJECT)
+            {
+                if (!StackPushObject(VM_OBJECT_INVALID))
+                {
+                    return VM_ERROR_STACK_OVERFLOW;
+                }
+            }
+            else if (nAuxCode >= VM_STACK_ENGINE_STRUCTURE_FIRST && nAuxCode <= VM_STACK_ENGINE_STRUCTURE_LAST)
+            {
+                if (!StackPushEngineStructure(nAuxCode - VM_STACK_ENGINE_STRUCTURE_FIRST, NULL))
+                {
+                    return VM_ERROR_STACK_OVERFLOW;
+                }
+            }
+            else if (VM_IS_ARRAY_TYPE(nAuxCode))
+            {
+                if (!StackPushNewArray(nAuxCode))
+                {
+                    return VM_ERROR_STACK_OVERFLOW;
+                }
+            }
+            else
+            {
+                return VM_ERROR_INVALID_AUX_CODE;
+            }
+            *pnInstructionPtr += 2;
+            continue;
+        case VM_CPTOPSP:
+        case VM_CPTOPBP:
+            {
+                int nOffset = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
+                short nSize = VM_CODE_SHORT(pCode + *pnInstructionPtr + 6);
+                int nSource = 0;
+                if (nOpCode == VM_CPTOPSP)
+                {
+                    nSource = m_cRunTimeStack.m_nStackPointer - (-nOffset >> 2);
+                }
+                else if (nOpCode == VM_CPTOPBP)
+                {
+                    nSource = m_cRunTimeStack.m_nBasePointer - (-nOffset >> 2);
+                }
+                nSize >>= 2;
+                if (nSource < 0)
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                int nDestination = m_cRunTimeStack.m_nStackPointer;
+                for (int i = 0; i < nSize; i++)
+                {
+                    m_cRunTimeStack.AssignLocationToLocation(nSource + i, nDestination + i);
+                }
+                *pnInstructionPtr += 8;
+            }
+            continue;
+        case VM_CPTOPSP_ARRAY:
+        case VM_CPTOPBP_ARRAY:
+            {
+                int nOffset = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
+                short nSize = VM_CODE_SHORT(pCode + *pnInstructionPtr + 6);
+                int nSource = 0;
+                if (nOpCode == VM_CPTOPSP_ARRAY)
+                {
+                    nSource = m_cRunTimeStack.m_nStackPointer - (-nOffset >> 2);
+                }
+                else if (nOpCode == VM_CPTOPBP_ARRAY)
+                {
+                    nSource = m_cRunTimeStack.m_nBasePointer - (-nOffset >> 2);
+                }
+                if (nSource < 0)
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                int nIndex;
+                if (m_cRunTimeStack.m_pTypes[m_cRunTimeStack.m_nStackPointer - 1] != VM_STACK_INTEGER ||
+                    !StackPopInteger(&nIndex))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                if (!m_cRunTimeStack.AssignArrayElementToLocation(nSource, m_cRunTimeStack.m_nStackPointer, nIndex,
+                                                                  nSize >> 2))
+                {
+                    return VM_ERROR_ARRAY_ACCESS_OUT_OF_BOUNDS;
+                }
+                *pnInstructionPtr += 8;
+            }
+            continue;
+        case VM_ACTION:
+            {
+                short nCommand = VM_CODE_SHORT(pCode + *pnInstructionPtr + 2);
+                unsigned char nArguments = pCode[*pnInstructionPtr + 4];
+                if (m_pCmdImplementer == NULL)
+                {
+                    return VM_ERROR_COMMAND_IMPLEMENTER_NOT_SET;
+                }
+                int nReturn = m_pCmdImplementer->ExecuteCommand(nCommand, nArguments);
+                if (nReturn < 0)
+                {
+                    return nReturn;
+                }
+                *pnInstructionPtr += 5;
+                if (m_bDebugGUIRequired == TRUE)
+                {
+                    m_bDebugGUIRequired = FALSE;
+                    if (pDebuggingContext != NULL)
+                    {
+                        return 0;
+                    }
+                    Debugger(pnInstructionPtr);
+                }
+            }
+            continue;
+        case VM_JZ:
+            {
+                int nValue;
+                if (!StackPopInteger(&nValue))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                if (nValue == 0)
+                {
+                    *pnInstructionPtr += VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
+                }
+                else
+                {
+                    *pnInstructionPtr += 6;
+                }
+            }
+            continue;
+        case VM_JMP:
+            *pnInstructionPtr += VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
+            continue;
+        case VM_RETN:
+            if (!PopInstructionPtr(pnInstructionPtr))
+            {
+                return VM_ERROR_STACK_UNDERFLOW;
+            }
+            continue;
+        case VM_JSR:
+            {
+                int nOffset = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
+                *pnInstructionPtr += 6;
+                if (!PushInstructionPtr(*pnInstructionPtr))
+                {
+                    return VM_ERROR_STACK_OVERFLOW;
+                }
+                *pnInstructionPtr += nOffset - 6;
+            }
+            continue;
+        case VM_EQUAL:
+        case VM_NEQUAL:
+            {
+                if (nAuxCode != VM_OPERAND_INTEGER_INTEGER && nAuxCode != VM_OPERAND_FLOAT_FLOAT &&
+                    nAuxCode != VM_OPERAND_OBJECT_OBJECT && nAuxCode != VM_OPERAND_STRING_STRING &&
+                    nAuxCode != VM_OPERAND_STRUCTURE_STRUCTURE &&
+                    !(nAuxCode >= VM_OPERAND_ENGINE_STRUCTURE_FIRST && nAuxCode <= VM_OPERAND_ENGINE_STRUCTURE_LAST))
+                {
+                    return VM_ERROR_INVALID_AUX_CODE;
+                }
+                short nSize = 4;
+                if (nAuxCode == VM_OPERAND_STRUCTURE_STRUCTURE)
+                {
+                    nSize = VM_CODE_SHORT(pCode + *pnInstructionPtr + 2);
+                }
+                bool bEqual = true;
+                int nTop = m_cRunTimeStack.GetStackPointer();
+                if (nTop < (nSize >> 1))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                nSize >>= 2;
+                for (int i = 0; bEqual == true && i < nSize; i++)
+                {
+                    --nTop;
+                    int nType = m_cRunTimeStack.m_pTypes[nTop];
+                    if (nType == VM_STACK_INTEGER)
+                    {
+                        bEqual = m_cRunTimeStack.m_pValues[nTop].m_nInteger ==
+                                 m_cRunTimeStack.m_pValues[nTop - nSize].m_nInteger;
+                    }
+                    else if (nType == VM_STACK_FLOAT)
+                    {
+                        bEqual = m_cRunTimeStack.m_pValues[nTop].m_fFloat ==
+                                 m_cRunTimeStack.m_pValues[nTop - nSize].m_fFloat;
+                    }
+                    else if (nType == VM_STACK_OBJECT)
+                    {
+                        bEqual = m_cRunTimeStack.m_pValues[nTop].m_oidObject ==
+                                 m_cRunTimeStack.m_pValues[nTop - nSize].m_oidObject;
+                    }
+                    else if (nType == VM_STACK_STRING || nType == VM_STACK_RESOURCE)
+                    {
+                        bEqual = m_cRunTimeStack.m_pValues[nTop].m_pString->CompareNoCase(
+                            *m_cRunTimeStack.m_pValues[nTop - nSize].m_pString);
+                    }
+                    else
+                    {
+                        if (nType < VM_STACK_ENGINE_STRUCTURE_FIRST || nType > VM_STACK_ENGINE_STRUCTURE_LAST)
+                        {
+                            return VM_ERROR_UNKNOWN_TYPE_ON_RUN_TIME_STACK;
+                        }
+                        int nStructure = nType - VM_STACK_ENGINE_STRUCTURE_FIRST;
+                        void* pStructure = m_cRunTimeStack.m_pValues[nTop].m_pEngineStructure;
+                        void* pOther = m_cRunTimeStack.m_pValues[nTop - nSize].m_pEngineStructure;
+                        if (m_pCmdImplementer == NULL)
+                        {
+                            return VM_ERROR_COMMAND_IMPLEMENTER_NOT_SET;
+                        }
+                        bEqual = m_pCmdImplementer->GetEqualGameDefinedStructure(nStructure, pStructure, pOther) != 0;
+                    }
+                }
+                m_cRunTimeStack.SetStackPointer(m_cRunTimeStack.GetStackPointer() - 2 * nSize);
+                StackPushInteger(nOpCode == VM_EQUAL ? bEqual : !bEqual);
+                if (nAuxCode == VM_OPERAND_STRUCTURE_STRUCTURE)
+                {
+                    *pnInstructionPtr += 4;
+                }
+                else
+                {
+                    *pnInstructionPtr += 2;
+                }
+            }
+            continue;
+        case VM_ADD:
+            if (nAuxCode == VM_OPERAND_INTEGER_INTEGER)
+            {
+                int nRight;
+                int nLeft;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                StackPushInteger(nRight + nLeft);
+                *pnInstructionPtr += 2;
+            }
+            else if (nAuxCode == VM_OPERAND_STRING_STRING)
+            {
+                ECString* psRight;
+                ECString* psLeft;
+                if (!StackPeekString(&psRight, 0) || !StackPeekString(&psLeft, 1))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                ECString sValue = *psLeft + *psRight;
+                StackPopElements(2);
+                StackPushString(sValue);
+                *pnInstructionPtr += 2;
+            }
+            else if (nAuxCode == VM_OPERAND_VECTOR_VECTOR)
+            {
+                Vector3 vRight(0.0f, 0.0f, 0.0f);
+                if (!StackPopVector(&vRight))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                Vector3 vLeft(0.0f, 0.0f, 0.0f);
+                if (!StackPopVector(&vLeft))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                StackPushVector(vLeft + vRight);
+                *pnInstructionPtr += 2;
+            }
+            else if (nAuxCode == VM_OPERAND_INTEGER_FLOAT || nAuxCode == VM_OPERAND_FLOAT_INTEGER ||
+                     nAuxCode == VM_OPERAND_FLOAT_FLOAT)
+            {
+                int nRight;
+                float fRight;
+                if (nAuxCode == VM_OPERAND_FLOAT_INTEGER)
+                {
+                    if (!StackPopInteger(&nRight))
+                    {
+                        return VM_ERROR_STACK_UNDERFLOW;
+                    }
+                    fRight = (float)nRight;
+                }
+                else if (!StackPopFloat(&fRight))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                int nLeft;
+                float fLeft;
+                if (nAuxCode == VM_OPERAND_INTEGER_FLOAT)
+                {
+                    if (!StackPopInteger(&nLeft))
+                    {
+                        return VM_ERROR_STACK_UNDERFLOW;
+                    }
+                    fLeft = (float)nLeft;
+                }
+                else if (!StackPopFloat(&fLeft))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                StackPushFloat(fLeft + fRight);
+                *pnInstructionPtr += 2;
+            }
+            else
+            {
+                return VM_ERROR_INVALID_AUX_CODE;
+            }
+            continue;
+        case VM_LOGAND:
+            {
+                if (nAuxCode != VM_OPERAND_INTEGER_INTEGER)
+                {
+                    return VM_ERROR_INVALID_AUX_CODE;
+                }
+                int nRight;
+                int nLeft;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                if (nLeft && nRight)
+                {
+                    StackPushInteger(TRUE);
+                }
+                else
+                {
+                    StackPushInteger(FALSE);
+                }
+                *pnInstructionPtr += 2;
+            }
+            continue;
+        case VM_LOGOR:
+            {
+                if (nAuxCode != VM_OPERAND_INTEGER_INTEGER)
+                {
+                    return VM_ERROR_INVALID_AUX_CODE;
+                }
+                int nRight;
+                int nLeft;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                if (nLeft || nRight)
+                {
+                    StackPushInteger(TRUE);
+                }
+                else
+                {
+                    StackPushInteger(FALSE);
+                }
+                *pnInstructionPtr += 2;
+            }
+            continue;
+        case VM_SAVEBP:
+            {
+                int nBasePointer = m_cRunTimeStack.m_nStackPointer;
+                StackPushInteger(m_cRunTimeStack.m_nBasePointer);
+                m_cRunTimeStack.m_nBasePointer = nBasePointer;
+                *pnInstructionPtr += 2;
+            }
+            continue;
+        case VM_RESTOREBP:
+            {
+                int nBasePointer;
+                if (!StackPopInteger(&nBasePointer))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                m_cRunTimeStack.m_nBasePointer = nBasePointer;
+                *pnInstructionPtr += 2;
+            }
+            continue;
+        case VM_INCOR:
+            {
+                if (nAuxCode != VM_OPERAND_INTEGER_INTEGER)
+                {
+                    return VM_ERROR_INVALID_AUX_CODE;
+                }
+                int nRight;
+                int nLeft;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                StackPushInteger(nRight | nLeft);
+                *pnInstructionPtr += 2;
+            }
+            continue;
+        case VM_EXCOR:
+            {
+                if (nAuxCode != VM_OPERAND_INTEGER_INTEGER)
+                {
+                    return VM_ERROR_INVALID_AUX_CODE;
+                }
+                int nRight;
+                int nLeft;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                StackPushInteger(nRight ^ nLeft);
+                *pnInstructionPtr += 2;
+            }
+            continue;
+        case VM_BOOLAND:
+            {
+                if (nAuxCode != VM_OPERAND_INTEGER_INTEGER)
+                {
+                    return VM_ERROR_INVALID_AUX_CODE;
+                }
+                int nRight;
+                int nLeft;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                StackPushInteger(nRight & nLeft);
+                *pnInstructionPtr += 2;
+            }
+            continue;
+        case VM_GEQ:
+        case VM_GT:
+        case VM_LT:
+        case VM_LEQ:
+            if (nAuxCode == VM_OPERAND_INTEGER_INTEGER)
+            {
+                int nRight;
+                int nLeft;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                if ((nOpCode == VM_GEQ && nLeft >= nRight) || (nOpCode == VM_LEQ && nLeft <= nRight) ||
+                    (nOpCode == VM_GT && nLeft > nRight) || (nOpCode == VM_LT && nLeft < nRight))
+                {
+                    StackPushInteger(TRUE);
+                }
+                else
+                {
+                    StackPushInteger(FALSE);
+                }
+                *pnInstructionPtr += 2;
+            }
+            else if (nAuxCode == VM_OPERAND_FLOAT_FLOAT)
+            {
+                float fRight;
+                float fLeft;
+                if (!StackPopFloat(&fRight) || !StackPopFloat(&fLeft))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                if ((nOpCode == VM_GEQ && fLeft >= fRight) || (nOpCode == VM_LEQ && fLeft <= fRight) ||
+                    (nOpCode == VM_GT && fLeft > fRight) || (nOpCode == VM_LT && fLeft < fRight))
+                {
+                    StackPushInteger(TRUE);
+                }
+                else
+                {
+                    StackPushInteger(FALSE);
+                }
+                *pnInstructionPtr += 2;
+            }
+            else
+            {
+                return VM_ERROR_INVALID_AUX_CODE;
+            }
+            continue;
+        case VM_SHLEFT:
+            {
+                if (nAuxCode != VM_OPERAND_INTEGER_INTEGER)
+                {
+                    return VM_ERROR_INVALID_AUX_CODE;
+                }
+                int nRight;
+                int nLeft;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                StackPushInteger(nLeft << nRight);
+                *pnInstructionPtr += 2;
+            }
+            continue;
+        case VM_SHRIGHT:
+            {
+                if (nAuxCode != VM_OPERAND_INTEGER_INTEGER)
+                {
+                    return VM_ERROR_INVALID_AUX_CODE;
+                }
+                int nRight;
+                int nLeft;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                if (nLeft < 0)
+                {
+                    StackPushInteger(-(-nLeft >> nRight));
+                }
+                else
+                {
+                    StackPushInteger(nLeft >> nRight);
+                }
+                *pnInstructionPtr += 2;
+            }
+            continue;
+        case VM_USHRIGHT:
+            {
+                if (nAuxCode != VM_OPERAND_INTEGER_INTEGER)
+                {
+                    return VM_ERROR_INVALID_AUX_CODE;
+                }
+                int nRight;
+                int nLeft;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                StackPushInteger(nLeft >> nRight);
+                *pnInstructionPtr += 2;
+            }
+            continue;
+        case VM_SUB:
+        case VM_MUL:
+        case VM_DIV:
+            if (nAuxCode == VM_OPERAND_INTEGER_INTEGER)
+            {
+                int nRight;
+                int nLeft;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                if (nOpCode == VM_SUB)
+                {
+                    StackPushInteger(nLeft - nRight);
+                }
+                else if (nOpCode == VM_MUL)
+                {
+                    StackPushInteger(nRight * nLeft);
+                }
+                else
+                {
+                    if (nRight == 0)
+                    {
+                        return VM_ERROR_DIVIDE_BY_ZERO;
+                    }
+                    StackPushInteger(nLeft / nRight);
+                }
+                *pnInstructionPtr += 2;
+            }
+            else if (nAuxCode == VM_OPERAND_INTEGER_FLOAT || nAuxCode == VM_OPERAND_FLOAT_INTEGER ||
+                     nAuxCode == VM_OPERAND_FLOAT_FLOAT)
+            {
+                int nRight;
+                float fRight;
+                if (nAuxCode == VM_OPERAND_FLOAT_INTEGER)
+                {
+                    if (!StackPopInteger(&nRight))
+                    {
+                        return VM_ERROR_STACK_UNDERFLOW;
+                    }
+                    fRight = (float)nRight;
+                }
+                else if (!StackPopFloat(&fRight))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                int nLeft;
+                float fLeft;
+                if (nAuxCode == VM_OPERAND_INTEGER_FLOAT)
+                {
+                    if (!StackPopInteger(&nLeft))
+                    {
+                        return VM_ERROR_STACK_UNDERFLOW;
+                    }
+                    fLeft = (float)nLeft;
+                }
+                else if (!StackPopFloat(&fLeft))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                if (nOpCode == VM_SUB)
+                {
+                    StackPushFloat(fLeft - fRight);
+                }
+                else if (nOpCode == VM_MUL)
+                {
+                    StackPushFloat(fLeft * fRight);
+                }
+                else
+                {
+                    if (fRight == 0.0f)
+                    {
+                        return VM_ERROR_DIVIDE_BY_ZERO;
+                    }
+                    StackPushFloat(fLeft / fRight);
+                }
+                *pnInstructionPtr += 2;
+            }
+            else if (nAuxCode == VM_OPERAND_VECTOR_VECTOR)
+            {
+                Vector3 vRight(0.0f, 0.0f, 0.0f);
+                if (!StackPopVector(&vRight))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                Vector3 vLeft(0.0f, 0.0f, 0.0f);
+                if (!StackPopVector(&vLeft))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                if (nOpCode == VM_SUB)
+                {
+                    StackPushVector(vLeft - vRight);
+                }
+                *pnInstructionPtr += 2;
+            }
+            else if (nAuxCode == VM_OPERAND_VECTOR_FLOAT || nAuxCode == VM_OPERAND_FLOAT_VECTOR)
+            {
+                float fValue = 0.0f;
+                Vector3 vValue(0.0f, 0.0f, 0.0f);
+                if (nAuxCode == VM_OPERAND_VECTOR_FLOAT)
+                {
+                    if (!StackPopFloat(&fValue) || !StackPopVector(&vValue))
+                    {
+                        return VM_ERROR_STACK_UNDERFLOW;
+                    }
+                }
+                else
+                {
+                    if (!StackPopVector(&vValue) || !StackPopFloat(&fValue))
+                    {
+                        return VM_ERROR_STACK_UNDERFLOW;
+                    }
+                }
+                if (nOpCode == VM_MUL)
+                {
+                    StackPushVector(vValue * fValue);
+                }
+                else if (nOpCode == VM_DIV)
+                {
+                    if (fValue == 0.0f)
+                    {
+                        return VM_ERROR_DIVIDE_BY_ZERO;
+                    }
+                    StackPushVector(vValue / fValue);
+                }
+                *pnInstructionPtr += 2;
+            }
+            else
+            {
+                return VM_ERROR_INVALID_AUX_CODE;
+            }
+            continue;
+        case VM_MOD:
+            {
+                if (nAuxCode != VM_OPERAND_INTEGER_INTEGER)
+                {
+                    return VM_ERROR_INVALID_AUX_CODE;
+                }
+                int nRight;
+                int nLeft;
+                if (!StackPopInteger(&nRight) || !StackPopInteger(&nLeft))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                if (nRight == 0)
+                {
+                    return VM_ERROR_DIVIDE_BY_ZERO;
+                }
+                StackPushInteger(nLeft % nRight);
+                *pnInstructionPtr += 2;
+            }
+            continue;
+        case VM_NEG:
+            if (nAuxCode == VM_STACK_INTEGER)
+            {
+                int nValue;
+                if (!StackPopInteger(&nValue))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                StackPushInteger(-nValue);
+                *pnInstructionPtr += 2;
+            }
+            else if (nAuxCode == VM_STACK_FLOAT)
+            {
+                float fValue;
+                if (!StackPopFloat(&fValue))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                StackPushFloat(-fValue);
+                *pnInstructionPtr += 2;
+            }
+            else
+            {
+                return VM_ERROR_INVALID_AUX_CODE;
+            }
+            continue;
+        case VM_COMP:
+            {
+                if (nAuxCode != VM_STACK_INTEGER)
+                {
+                    return VM_ERROR_INVALID_AUX_CODE;
+                }
+                int nValue;
+                if (!StackPopInteger(&nValue))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                StackPushInteger(~nValue);
+                *pnInstructionPtr += 2;
+            }
+            continue;
+        case VM_NOT:
+            {
+                if (nAuxCode != VM_STACK_INTEGER)
+                {
+                    return VM_ERROR_INVALID_AUX_CODE;
+                }
+                int nValue;
+                if (!StackPopInteger(&nValue))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                StackPushInteger(nValue == 0);
+                *pnInstructionPtr += 2;
+            }
+            continue;
+        case VM_STORE_STATEALL:
+        case VM_STORE_STATEALL_ARRAY:
+            m_nSecondaryInstructionPointer = *pnInstructionPtr + nAuxCode;
+            m_nBaseStackSizeToSave = 0;
+            m_nStackSizeToSave = 0;
+        case VM_NOP:
+            *pnInstructionPtr += 2;
+            continue;
+        case VM_STORE_STATE:
+            {
+                m_nSecondaryInstructionPointer = *pnInstructionPtr + nAuxCode;
+                int nBaseStackSize = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
+                int nStackSize = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 6);
+                m_nBaseStackSizeToSave = nBaseStackSize;
+                m_nStackSizeToSave = nStackSize;
+                *pnInstructionPtr += 10;
+            }
+            continue;
+        case VM_JNZ:
+            {
+                int nValue;
+                if (!StackPopInteger(&nValue))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                if (nValue != 0)
+                {
+                    *pnInstructionPtr += VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
+                }
+                else
+                {
+                    *pnInstructionPtr += 6;
+                }
+            }
+            continue;
+        case VM_DESTRUCT:
+            {
+                short nSize = VM_CODE_SHORT(pCode + *pnInstructionPtr + 2);
+                short nOffset = VM_CODE_SHORT(pCode + *pnInstructionPtr + 4);
+                short nSizeSaved = VM_CODE_SHORT(pCode + *pnInstructionPtr + 6);
+                nSize >>= 2;
+                nOffset >>= 2;
+                nSizeSaved >>= 2;
+                int nTop = m_cRunTimeStack.GetStackPointer();
+                if (nOffset + nSizeSaved < nSize)
+                {
+                    nTop = nTop - nSize + (nOffset + nSizeSaved);
+                    m_cRunTimeStack.SetStackPointer(nTop);
+                }
+                if (nOffset > 0)
+                {
+                    for (int nLocation = nTop - nSizeSaved - nOffset; nLocation < nTop - nOffset; nLocation++)
+                    {
+                        m_cRunTimeStack.AssignLocationToLocation(nLocation + nOffset, nLocation);
+                    }
+                    m_cRunTimeStack.SetStackPointer(m_cRunTimeStack.GetStackPointer() - nOffset);
+                }
+                *pnInstructionPtr += 8;
+            }
+            continue;
+        case VM_DECISP:
+        case VM_INCISP:
+        case VM_DECIBP:
+        case VM_INCIBP:
+            if (nAuxCode == VM_STACK_INTEGER)
+            {
+                int nOffset = VM_CODE_INTEGER(pCode + *pnInstructionPtr + 2);
+                int nLocation = 0;
+                if (nOpCode == VM_INCISP || nOpCode == VM_DECISP)
+                {
+                    nLocation = m_cRunTimeStack.m_nStackPointer - (-nOffset >> 2);
+                }
+                else if (nOpCode == VM_INCIBP || nOpCode == VM_DECIBP)
+                {
+                    nLocation = m_cRunTimeStack.m_nBasePointer - (-nOffset >> 2);
+                }
+                if (nLocation < 0)
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                if (nOpCode == VM_INCISP || nOpCode == VM_INCIBP)
+                {
+                    m_cRunTimeStack.ModifyIntegerAtLocation(nLocation, 1);
+                }
+                else
+                {
+                    m_cRunTimeStack.ModifyIntegerAtLocation(nLocation, -1);
+                }
+            }
+            *pnInstructionPtr += 6;
+            continue;
+        case VM_STORE_STATE_DELAYED:
+            {
+                float fDelay;
+                CVirtualMachineScript* pScript;
+                if (!StackPopFloat(&fDelay) || !StackPopCommand_Internal(&pScript))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                if (!m_pCmdImplementer->StoreDelayedCommand(pScript, fDelay))
+                {
+                    delete pScript;
+                }
+                else
+                {
+                    m_bValidateStack = false;
+                }
+                *pnInstructionPtr += 2;
+            }
+            continue;
+        case VM_STORE_STATE_TIMED:
+            {
+                int nTime;
+                if (!StackPopInteger(&nTime))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                nTime += m_pCmdImplementer->GetCommandTimeSlice();
+                if (!StackPushInteger(nTime))
+                {
+                    return VM_ERROR_STACK_OVERFLOW;
+                }
+                CVirtualMachineScript* pScript;
+                if (!StackPopCommand_Internal(&pScript))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                if (!m_pCmdImplementer->StoreTimedCommand(pScript, nTime))
+                {
+                    delete pScript;
+                    return 0;
+                }
+                if (!m_pCmdImplementer->IsCommandTimeSliceUsed())
+                {
+                    if (!StackPushInteger(FALSE))
+                    {
+                        return VM_ERROR_STACK_OVERFLOW;
+                    }
+                    m_bValidateStack = false;
+                }
+                else
+                {
+                    delete pScript;
+                    if (!StackPushInteger(TRUE))
+                    {
+                        return VM_ERROR_STACK_OVERFLOW;
+                    }
+                }
+                *pnInstructionPtr += 2;
+            }
+            continue;
+        case VM_STORE_STATE_TIMEOUT:
+            {
+                int nValue;
+                float fTimeout;
+                if (!StackPopInteger(&nValue) || !StackPopFloat(&fTimeout))
+                {
+                    return VM_ERROR_STACK_UNDERFLOW;
+                }
+                m_pCmdImplementer->SetCommandTimeout((int)(fTimeout * 1000.0f));
+                if (!StackPushInteger(nValue))
+                {
+                    return VM_ERROR_STACK_OVERFLOW;
+                }
+                *pnInstructionPtr += 2;
+            }
+            continue;
+        case VM_HALT:
+            return 0;
+        default:
+            return VM_ERROR_INVALID_OP_CODE;
+        }
+    }
+    return 0;
 }
 
 // PC 0x00A31D00
@@ -951,7 +2669,7 @@ int CVirtualMachine::RunScriptFile(int nInstructionPtr, bool bSituation)
     int nCurrentInstructionPtr = nInstructionPtr;
     int nReturn = ExecuteCode(&nCurrentInstructionPtr, m_aScripts[m_nRecursionLevel].m_pCode,
                               m_aScripts[m_nRecursionLevel].m_nCodeSize, NULL);
-    m_pDebuggingContext = NULL;
+    m_bProfileOpCodes = FALSE;
     if (nReturn < 0 || (m_bValidateStack == true && m_nSavedInstructPtrLevel != m_nInstructPtrLevel))
     {
         ECString sScriptName(m_aScripts[m_nRecursionLevel].m_sName);

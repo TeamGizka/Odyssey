@@ -42,6 +42,9 @@ public:
     float w;
 };
 
+Vector3 operator*(const Vector3& vVector, float fScale);
+Vector3 operator/(const Vector3& vVector, float fScale);
+
 __declspec(align(16)) class Vector4
 {
 public:

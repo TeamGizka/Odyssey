@@ -16,10 +16,13 @@ typedef int BOOL;
 
 class Vector3;
 class CVirtualMachine;
-class CVirtualMachineFile;
+class CVirtualMachineCache;
 class CVirtualMachineArray;
 class CVirtualMachineDebuggingContext;
+class CVirtualMachineDebuggerInstance;
+class CVirtualMachineScript;
 
+#define VM_ERROR_TOO_MANY_INSTRUCTIONS -632
 #define VM_ERROR_TOO_MANY_LEVELS_OF_RECURSION -633
 #define VM_ERROR_FILE_NOT_OPENED -634
 #define VM_ERROR_FILE_NOT_COMPILED_SUCCESSFULLY -635
@@ -36,13 +39,16 @@ class CVirtualMachineDebuggingContext;
 #define VM_ERROR_IP_OUT_OF_CODE_SEGMENT -646
 #define VM_ERROR_COMMAND_IMPLEMENTER_NOT_SET -647
 #define VM_ERROR_UNKNOWN_TYPE_ON_RUN_TIME_STACK -648
+#define VM_ERROR_ARRAY_ACCESS_OUT_OF_BOUNDS -649
 
 #define VM_MAX_RECURSION_LEVEL 10
 #define VM_MAX_INSTRUCTION_PTR_LEVEL 128
 #define VM_STACK_ALLOCATION_INCREMENT 256
 #define VM_STACK_COPY_INCREMENT 16
 #define VM_STACK_MAX_COPY_ENTRIES 65536
-#define VM_NCS_CODE_START 13
+#define VM_NCS_CODE_START 13
+#define VM_MAX_ARRAY_INDEX 1024
+#define VM_MAX_INSTRUCTIONS 0x20000
 #define VM_OBJECT_INVALID 0xFFFFFFFF
 
 enum VirtualMachineStackType
@@ -63,6 +69,80 @@ enum VirtualMachineStackType
     VM_STACK_RESOURCE = 96
 };
 
+enum VirtualMachineOpCode
+{
+    VM_CPDOWNSP = 1,
+    VM_RSADD = 2,
+    VM_CPTOPSP = 3,
+    VM_CONST = 4,
+    VM_ACTION = 5,
+    VM_LOGAND = 6,
+    VM_LOGOR = 7,
+    VM_INCOR = 8,
+    VM_EXCOR = 9,
+    VM_BOOLAND = 10,
+    VM_EQUAL = 11,
+    VM_NEQUAL = 12,
+    VM_GEQ = 13,
+    VM_GT = 14,
+    VM_LT = 15,
+    VM_LEQ = 16,
+    VM_SHLEFT = 17,
+    VM_SHRIGHT = 18,
+    VM_USHRIGHT = 19,
+    VM_ADD = 20,
+    VM_SUB = 21,
+    VM_MUL = 22,
+    VM_DIV = 23,
+    VM_MOD = 24,
+    VM_NEG = 25,
+    VM_COMP = 26,
+    VM_MOVSP = 27,
+    VM_STORE_STATEALL = 28,
+    VM_JMP = 29,
+    VM_JSR = 30,
+    VM_JZ = 31,
+    VM_RETN = 32,
+    VM_DESTRUCT = 33,
+    VM_NOT = 34,
+    VM_DECISP = 35,
+    VM_INCISP = 36,
+    VM_JNZ = 37,
+    VM_CPDOWNBP = 38,
+    VM_CPTOPBP = 39,
+    VM_DECIBP = 40,
+    VM_INCIBP = 41,
+    VM_SAVEBP = 42,
+    VM_RESTOREBP = 43,
+    VM_STORE_STATE = 44,
+    VM_NOP = 45,
+    VM_STORE_STATE_DELAYED = 46,
+    VM_STORE_STATE_TIMED = 47,
+    VM_CPDOWNSP_ARRAY = 48,
+    VM_CPDOWNBP_ARRAY = 49,
+    VM_CPTOPSP_ARRAY = 50,
+    VM_CPTOPBP_ARRAY = 51,
+    VM_STORE_STATEALL_ARRAY = 52,
+    VM_HALT = 53,
+    VM_STORE_STATE_TIMEOUT = 54
+};
+
+enum VirtualMachineAuxCode
+{
+    VM_OPERAND_INTEGER_INTEGER = 32,
+    VM_OPERAND_FLOAT_FLOAT = 33,
+    VM_OPERAND_OBJECT_OBJECT = 34,
+    VM_OPERAND_STRING_STRING = 35,
+    VM_OPERAND_STRUCTURE_STRUCTURE = 36,
+    VM_OPERAND_INTEGER_FLOAT = 37,
+    VM_OPERAND_FLOAT_INTEGER = 38,
+    VM_OPERAND_ENGINE_STRUCTURE_FIRST = 48,
+    VM_OPERAND_ENGINE_STRUCTURE_LAST = 57,
+    VM_OPERAND_VECTOR_VECTOR = 58,
+    VM_OPERAND_VECTOR_FLOAT = 59,
+    VM_OPERAND_FLOAT_VECTOR = 60
+};
+
 #define VM_IS_ARRAY_TYPE(nType)                                                                  \
     (((nType) >= VM_STACK_INTEGER_ARRAY && (nType) <= VM_STACK_ENGINE_STRUCTURE_ARRAY_LAST) || \
      (nType) == VM_STACK_RESOURCE_ARRAY)
@@ -79,29 +159,166 @@ public:
     virtual void DestroyGameDefinedStructure(int nType, void* pStructure) = 0;
     virtual int GetEqualGameDefinedStructure(int nType, void* pFirst, void* pSecond) = 0;
     virtual void* CopyGameDefinedStructure(int nType, void* pStructure) = 0;
+    virtual BOOL SaveGameDefinedStructure(int nType, void* pStructure, void* pRes, void* pStruct) = 0;
+    virtual BOOL LoadGameDefinedStructure(int nType, void** ppStructure, void* pRes, void* pStruct) = 0;
+    virtual BOOL StoreDelayedCommand(CVirtualMachineScript* pScript, float fDelay)
+    {
+        return FALSE;
+    }
+    virtual BOOL StoreTimedCommand(CVirtualMachineScript* pScript, int nTime)
+    {
+        return FALSE;
+    }
+    virtual int GetCommandTimeSlice()
+    {
+        return 500;
+    }
+    virtual int GetCommandTimeLimit()
+    {
+        return 30000;
+    }
+    virtual void SetCommandTimeout(int nMilliseconds)
+    {
+    }
+    virtual BOOL IsCommandTimeSliceUsed()
+    {
+        return FALSE;
+    }
+    virtual ECBase::ECString GetGameDefinedStructureName(int nType) = 0;
+    virtual ECBase::ECString GetDebuggerLabelName(int nLabel) = 0;
+    virtual void GetEngineStructureWatchView(int nType, void* pStructure, int* pnEntries, ECBase::ECString** ppNames,
+                                             ECBase::ECString** ppValues) = 0;
+    virtual void GetObjectWatchView(unsigned long oidObject, int* pnEntries, ECBase::ECString** ppNames,
+                                    ECBase::ECString** ppValues) = 0;
+    virtual int DebugGUIStart() = 0;
+    virtual void DebugGUIStop() = 0;
+    virtual void DebugGUISendMessageTo(char* pMessage, int nSize) = 0;
+    virtual int DebugGUIGetMessageFrom(char** ppMessage, int* pnSize) = 0;
+    virtual void DebugGUIUpdate() = 0;
 
     BOOL m_bValidObject;
     unsigned long m_oidObject;
 };
 
-class CVirtualMachineFile
+class CVirtualMachineCache
 {
 public:
-    CVirtualMachineFile(const ECBase::ECString& sLanguageSource);
-    ~CVirtualMachineFile();
+    CVirtualMachineCache(const ECBase::ECString& sFileExtension);
+    ~CVirtualMachineCache();
 
-    unsigned char m_aData[44];
+    void PrecacheFile(const ECBase::ECString& sFileName);
+    void ClearAllFiles();
+
+    ECBase::ECDynArray<ResourceProxy> m_aFiles;
+    ECBase::ECString m_sFileExtension;
 };
+
+class CVirtualMachineResource : public ECBase::ECString
+{
+public:
+    CVirtualMachineResource(const ECBase::ECString& sName);
+};
+
+template <class T>
+class CVirtualMachineArrayReference
+{
+public:
+    explicit CVirtualMachineArrayReference(T* pArray)
+        : m_pArray(pArray)
+    {
+        try
+        {
+            m_pnReferences = new int(1);
+        }
+        catch (...)
+        {
+            delete pArray;
+            throw;
+        }
+    }
+
+    CVirtualMachineArrayReference(const CVirtualMachineArrayReference<T>& cReference)
+        : m_pArray(cReference.m_pArray), m_pnReferences(cReference.m_pnReferences)
+    {
+        ++*m_pnReferences;
+    }
+
+    ~CVirtualMachineArrayReference()
+    {
+        --*m_pnReferences;
+        if (*m_pnReferences == 0)
+        {
+            delete m_pArray;
+            delete m_pnReferences;
+        }
+    }
+
+    T* m_pArray;
+    int* m_pnReferences;
+};
+
+typedef ECBase::ECDynArray<int> CVirtualMachineIntegerArray;
+typedef ECBase::ECDynArray<float> CVirtualMachineFloatArray;
+typedef ECBase::ECDynArray<ECBase::ECString*> CVirtualMachineStringArray;
+typedef ECBase::ECDynArray<CVirtualMachineResource*> CVirtualMachineResourceArray;
+typedef ECBase::ECDynArray<unsigned long> CVirtualMachineObjectArray;
+typedef ECBase::ECDynArray<void*> CVirtualMachineEngineStructureArray;
 
 class CVirtualMachineArray
 {
 public:
-    CVirtualMachineArray(int nType);
     CVirtualMachineArray(const CVirtualMachineArray* pSource);
+    CVirtualMachineArray(const CVirtualMachineIntegerArray& aIntegers);
+    CVirtualMachineArray(const CVirtualMachineObjectArray& aObjects);
+    CVirtualMachineArray(const CVirtualMachineStringArray& aStrings);
+    CVirtualMachineArray(int nEngineStructureType, const CVirtualMachineEngineStructureArray& aEngineStructures);
+    CVirtualMachineArray(int nType);
     ~CVirtualMachineArray();
 
+    CVirtualMachineIntegerArray* GetIntegerArray();
+    CVirtualMachineFloatArray* GetFloatArray();
+    CVirtualMachineStringArray* GetStringArray();
+    CVirtualMachineResourceArray* GetResourceArray();
+    CVirtualMachineObjectArray* GetObjectArray();
+    CVirtualMachineEngineStructureArray* GetEngineStructureArray();
+    int GetSize();
+
     int m_nType;
-    void* m_pData;
+    union
+    {
+        CVirtualMachineArrayReference<CVirtualMachineIntegerArray>* m_pIntegers;
+        CVirtualMachineArrayReference<CVirtualMachineFloatArray>* m_pFloats;
+        CVirtualMachineArrayReference<CVirtualMachineStringArray>* m_pStrings;
+        CVirtualMachineArrayReference<CVirtualMachineResourceArray>* m_pResources;
+        CVirtualMachineArrayReference<CVirtualMachineObjectArray>* m_pObjects;
+        CVirtualMachineArrayReference<CVirtualMachineEngineStructureArray>* m_pEngineStructures;
+    };
+};
+
+class CVirtualMachineDebuggingContext
+{
+public:
+    BOOL m_bStepInto;
+    BOOL m_bStepOver;
+    BOOL m_bRunToLineNumber;
+    int m_nLineNumberToRunTo;
+    CVirtualMachineDebuggerInstance* m_pDebuggerInstance;
+};
+
+class CVirtualMachineDebuggerInstance
+{
+public:
+    CVirtualMachineDebuggerInstance();
+    ~CVirtualMachineDebuggerInstance();
+
+    BOOL SpawnDebugger();
+    BOOL DebuggerMainLoop();
+    void ShutDownDebugger();
+    int GenerateLineNumberFromInstructionPointer(int nInstructionPointer, BOOL bExactCheck);
+
+    CVirtualMachine* m_pVMachine;
+    int* m_pnInstructionPointer;
+    unsigned char m_aDebuggerState[188];
 };
 
 union CVirtualMachineStackValue
@@ -141,7 +358,9 @@ public:
     void InitializeStack();
     int GetStackPointer();
     void SetStackPointer(int nStackPointer);
-    void CopyFromStack(CVirtualMachineStack* pStack, int nStackSize, int nBaseSize);
+    void CopyFromStack(CVirtualMachineStack* pStack, int nStackSize, int nBaseSize);
+    BOOL AssignLocationToArrayElement(int nSourceLocation, int nArrayLocation, unsigned int nIndex, int nElementSize);
+    BOOL AssignArrayElementToLocation(int nArrayLocation, int nDestinationLocation, unsigned int nIndex, int nElementSize);
 };
 
 class CVirtualMachineStackElement
@@ -196,7 +415,8 @@ public:
     BOOL PushInstructionPtr(int nInstructionPtr);
     BOOL GetRunScriptReturnValue(int* pnType, void** ppValue);
     BOOL StackPeekString(ECBase::ECString** ppsValue, int nDepth);
-    void SetDebugGUIFlag(BOOL bValue);
+    void SetDebugGUIFlag(BOOL bValue);
+    void Debugger(int* pnCurrentInstructionPointer);
     void SetCommandImplementer(CVirtualMachineCmdImplementer* pImplementer);
     BOOL StackPushInteger(int nValue);
     BOOL StackPushFloat(float fValue);
@@ -242,9 +462,9 @@ public:
     CVirtualMachineCmdImplementer* m_pCmdImplementer;
     BOOL m_bDebugGUIRequired;
     BOOL m_bDebuggerSpawned;
-    CVirtualMachineFile* m_pScriptFile;
-    ECBase::ECDynArray<void*> m_aScriptSituations;
-    CVirtualMachineDebuggingContext* m_pDebuggingContext;
+    CVirtualMachineCache* m_pCache;
+    ECBase::ECDynArray<char> m_aStringBuffer;
+    BOOL m_bProfileOpCodes;
 };
 
 #endif // SCRIPTVM_H
