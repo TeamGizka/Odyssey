@@ -4,6 +4,78 @@
 
 using ECBase::ECString;
 
+// PC 0x00A2CE80
+CVirtualMachineScript::CVirtualMachineScript()
+{
+    m_pStack = NULL;
+    m_nStackSize = 0;
+    m_nInstructionPtr = 0;
+    m_nSecondaryPtr = 0;
+    m_bLoaded = 0;
+    for (int nLevel = 0; nLevel < VM_MAX_INSTRUCTION_PTR_LEVEL; nLevel++)
+    {
+        m_anReturnStack[nLevel] = -1;
+    }
+    m_nObjectId = 0;
+    m_pCode = NULL;
+    m_nCodeSize = 0;
+}
+
+// PC 0x00A2CF10
+bool CVirtualMachineScript::InitializeScript(ResourceProxy& cResource)
+{
+    char* pNCSData;
+    int nNCSSize;
+    char cVersion;
+    char cRevision;
+    int nVersion;
+
+    pNCSData = (char*)cResource.GetData();
+    nNCSSize = cResource.GetSize();
+    if (pNCSData == NULL || nNCSSize < VM_NCS_CODE_START || pNCSData[0] != 'N' || pNCSData[1] != 'C' ||
+        pNCSData[2] != 'S' || pNCSData[3] != ' ' || pNCSData[4] != 'V' || pNCSData[6] != '.')
+    {
+        return false;
+    }
+
+    cVersion = pNCSData[5];
+    nVersion = 0;
+    if (cVersion >= '1' && cVersion <= '9')
+    {
+        nVersion = 10 * (cVersion - '0');
+    }
+
+    cRevision = pNCSData[7];
+    if (cRevision >= '1' && cRevision <= '9')
+    {
+        nVersion += cRevision - '0';
+    }
+
+    if (nVersion != 10 && pNCSData[8] != 'B')
+    {
+        return false;
+    }
+
+    m_pStack = NULL;
+    m_nStackSize = 0;
+    m_nInstructionPtr = VM_NCS_CODE_START;
+    m_nObjectId = 0;
+    m_cResource = cResource;
+    m_pCode = pNCSData + VM_NCS_CODE_START;
+    m_nCodeSize = nNCSSize + VM_NCS_CODE_START;
+    return true;
+}
+
+// PC 0x00A2CFF0
+CVirtualMachineStack::CVirtualMachineStack()
+{
+    m_nStackPointer = 0;
+    m_nBasePointer = 0;
+    m_nAllocated = 0;
+    m_pTypes = NULL;
+    m_pValues = NULL;
+}
+
 int CVirtualMachineStack::GetStackPointer()
 {
     return m_nStackPointer;
@@ -511,6 +583,12 @@ void CVirtualMachineScript::DeleteScript()
     m_nInstructionPtr = VM_NCS_CODE_START;
     m_nObjectId = 0;
     m_nCodeSize = 0;
+}
+
+// PC 0x00A2FEF0
+CVirtualMachineScript::~CVirtualMachineScript()
+{
+    DeleteScript();
 }
 
 // PC 0x00A30190

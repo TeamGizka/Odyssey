@@ -104,6 +104,7 @@ public:
     CVirtualMachineScript();
     ~CVirtualMachineScript();
 
+    bool InitializeScript(ResourceProxy& cResource);
     void DeleteScript();
 
     CVirtualMachineStack* m_pStack;
@@ -126,7 +127,6 @@ public:
                     const ECBase::ECString& sOutputAlias);
     ~CVirtualMachine();
 
-    BOOL InitializeScript(CVirtualMachineScript* pScript, ResourceProxy& cResource);
     BOOL PopInstructionPtr(int* pnInstructionPtr);
     BOOL PushInstructionPtr(int nInstructionPtr);
     BOOL GetRunScriptReturnValue(int* pnType, void** ppValue);
