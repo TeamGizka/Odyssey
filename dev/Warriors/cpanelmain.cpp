@@ -57,6 +57,18 @@ void CPanelConversationEntry::SetPanelSize(ePanelSize nPanelSize, float fScale)
     }
 }
 
+// PC 0x0055BF80
+CExoString CPanelConversationEntry::GetEntryText()
+{
+    CExoString sText;
+    CGuiLabel* pLabel = (CGuiLabel*)m_lbEntry.GetControl(0);
+    if (pLabel)
+    {
+        sText = pLabel->m_cText.m_cParams.m_sText;
+    }
+    return sText;
+}
+
 // PC 0x0055E770
 void CPanelConversationReply::OnRStickUp(CGuiControl* pControl, long nParam)
 {
@@ -279,6 +291,23 @@ void CPanelCharacterProgress::OnPageDown(CGuiControl* pControl, long nParam)
     {
         m_lbProgress.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
     }
+}
+
+// PC 0x0055D6C0
+void CPanelPaused::ResizeHorizontally()
+{
+    CGuiExtent cExtent = m_cExtent;
+    cExtent.m_nWidth = m_lblPaused.m_cText.GetIdealWidth(1) + 50;
+    cExtent.m_nHeight = m_lblPaused.m_cText.GetIdealHeight(-1) + 14;
+    cExtent.m_nLeft = (640 - cExtent.m_nWidth) / 2;
+    SetExtent(cExtent);
+
+    CGuiExtent cLabelExtent = m_lblPaused.m_cExtent;
+    cLabelExtent.m_nLeft = 0;
+    cLabelExtent.m_nTop = 0;
+    cLabelExtent.m_nWidth = cExtent.m_nWidth;
+    cLabelExtent.m_nHeight = cExtent.m_nHeight;
+    m_lblPaused.SetExtent(cLabelExtent);
 }
 
 // PC 0x0055D780

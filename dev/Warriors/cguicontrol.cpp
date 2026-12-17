@@ -2957,6 +2957,15 @@ void CGuiListBox::SetSelectedControl(CGuiControl* pControl, int bPlaySound)
 {
     SetSelectedControl(m_lItems.IndexOf(pControl), bPlaySound);
 }
+// PC 0x00521BD0
+CGuiControl* CGuiListBox::GetControl(int nIndex)
+{
+    if (nIndex < 0 || nIndex >= m_lItems.num)
+    {
+        return NULL;
+    }
+    return m_lItems[nIndex];
+}
 // PC 0x00521C00
 CGuiControl* CGuiListBox::GetSelectedControl()
 {
@@ -3349,15 +3358,6 @@ CGuiExtent* CGuiLabelScrolling::GetViewPort()
 {
     return &m_cViewPort;
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

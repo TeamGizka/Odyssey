@@ -651,14 +651,7 @@ public:
     static float m_fArrowAlphaPulseTime;
     static bool m_bArrowAlphaPulseUp;
 
-    CGuiControl* GetControl(int nIndex)
-    {
-        if (nIndex < 0 || nIndex >= m_lItems.num)
-        {
-            return NULL;
-        }
-        return m_lItems[nIndex];
-    }
+    CGuiControl* GetControl(int nIndex);
     CGuiControl* GetSelectedControl();
     void ClearItems();
     void ClearItem(int nIndex);

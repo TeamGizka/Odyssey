@@ -33,6 +33,7 @@ public:
     void OnRStickDown(CGuiControl* pControl, long nParam);
     void ResizePanel(float fScale);
     void SetPanelSize(ePanelSize nPanelSize, float fScale);
+    CExoString GetEntryText();
 
     CGuiListBox m_lbEntry;
     unsigned char m_pReserved1568[8];       // +1568, not named yet
@@ -174,6 +175,21 @@ public:
     CGuiListBox m_lbProgress;               // +1220
     CGuiNavigable m_cReserved2576;          // +2576, not named yet
     unsigned char m_pReserved2744[540];     // +2744, not named yet
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CPanelPaused
+///////////////////////////////////////////////////////////////////////////////
+class CPanelPaused : public CGuiPanel
+{
+public:
+    CPanelPaused(CManagerWarriors* pManager);
+    virtual ~CPanelPaused();
+
+    void ResizeHorizontally();
+
+    CGuiLabel m_lblPaused;                  // +212
+    unsigned char m_pReserved708[1988];     // +708, not named yet
 };
 
 #endif
