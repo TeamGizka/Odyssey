@@ -56,6 +56,8 @@ public:
     CTriggerList(CObjectId oidCurrentTrigger = CObjectId()) : m_oidCurrentTrigger(oidCurrentTrigger) {}
 
     CObjectId GetTriggerAtIndex(int nIndex);
+    int HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas, CExoArrayList<CObjectId>* plPrevious);
+    void SetTriggers(CExoArrayList<CObjectId> lTriggers) { m_lTriggers = lTriggers; }
     CTrigger* GetCombatArea(int nIndex, int bActiveOnly);
     BOOL IsInCombatAreaCutsceneMode(int bCheckAll);
 

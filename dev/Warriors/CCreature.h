@@ -260,15 +260,15 @@ public:
     unsigned char EquipWeapons(int);
     int LoadStyles(CResGFF*, CResStruct*);
     void SetAlignment(int);
-    int UpdateSubareasOnJumpPosition(Vector, CObjectId);
-    int UpdateSubareasOnMoveTo(Vector, Vector, int);
+    BOOL UpdateSubareasOnJumpPosition(Vector vPosition, CObjectId oidArea);
+    BOOL UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersect);
     CObjectId GetClosestTarget();
     void ResolveBlockEffects();
     void BreakBlock();
     void EndBlockEffects(int);
     int ResolveTextureReplace(int);
     int ResolveTransformation(int nStyle, int bStyleOnly);
-    BOOL IsStuntModelValid(CExoString const&, CAurObject*, int);
+    BOOL IsStuntModelValid(const CExoString& sStuntModel, CAurObject* pObject, int bReport);
     int AddStyle(int, unsigned char);
     unsigned char ReorientToCombatTarget(CGameObject*, int, int);
     void StartCharging();

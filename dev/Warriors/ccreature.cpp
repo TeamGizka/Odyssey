@@ -11075,6 +11075,94 @@ float CCreature::GetFocusTimeRemaining()
     return m_cFocus.m_fStatCur / m_cFocus.m_fStatMax * m_cFocus.GetPacketsMax() * 5.0f;
 }
 
+// PC 0x004BE9A0
+void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, int bAlternate, int nUnused, int* pnType, int* pnAnimation)
+{
+    if (m_cStatusList.HasStatus(STATUS_BLOCKING) && !nDamage)
+    {
+        BOOL bLarge = m_nResistanceFlags == 74;
+        if (g_pAppBase->m_oidFocusCreature == CObjectId::INVALID_OID || GetId() == g_pAppBase->GetFocusCreature())
+        {
+            *pnAnimation = (bLarge ? DAMAGE_ANIMATION_BLOCK_LARGE - DAMAGE_ANIMATION_BLOCK : 0) + DAMAGE_ANIMATION_BLOCK;
+            *pnType = DAMAGE_ANIMATION_TYPE_BLOCK;
+        }
+        else
+        {
+            *pnAnimation = (bLarge ? DAMAGE_ANIMATION_BLOCK_LARGE - DAMAGE_ANIMATION_BLOCK : 0) + DAMAGE_ANIMATION_BLOCK_FOCUS;
+            *pnType = DAMAGE_ANIMATION_TYPE_BLOCK;
+        }
+    }
+    else
+    {
+        BOOL bHeavy = nDamage / GetHealthBase() >= 0.2;
+        *pnType = DAMAGE_ANIMATION_TYPE_HIT;
+        switch (nDirection)
+        {
+        case 0:
+            *pnAnimation = bHeavy * DAMAGE_ANIMATION_HEAVY + DAMAGE_ANIMATION_FRONT;
+            break;
+        case 1:
+            *pnAnimation = bHeavy * DAMAGE_ANIMATION_HEAVY + DAMAGE_ANIMATION_BACK;
+            break;
+        case 2:
+            *pnAnimation = bHeavy * DAMAGE_ANIMATION_HEAVY + DAMAGE_ANIMATION_LEFT;
+            break;
+        case 3:
+            *pnAnimation = bHeavy * DAMAGE_ANIMATION_HEAVY + DAMAGE_ANIMATION_RIGHT;
+            break;
+        case 4:
+            *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN;
+            break;
+        case 5:
+            *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN;
+            *pnType = 0;
+            m_pKnockbackInfo->m_bApplyKnockback = FALSE;
+            break;
+        case 6:
+            *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN;
+            break;
+        case 7:
+            *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN_BACK;
+            *pnType = 0;
+            m_pKnockbackInfo->m_bApplyKnockback = FALSE;
+            break;
+        case 8:
+            if (bAlternate)
+            {
+                *pnAnimation = bHeavy * DAMAGE_ANIMATION_HEAVY + DAMAGE_ANIMATION_STAGGER;
+            }
+            else
+            {
+                *pnAnimation = DAMAGE_ANIMATION_RECOIL;
+            }
+            break;
+        case 9:
+            if (bAlternate == 1)
+            {
+                *pnAnimation = bHeavy ? DAMAGE_ANIMATION_HEAVY : 0;
+            }
+            else
+            {
+                *pnAnimation = DAMAGE_ANIMATION_RECOIL;
+            }
+            break;
+        case 10:
+            if (bAlternate)
+            {
+                *pnAnimation = bHeavy ? DAMAGE_ANIMATION_HEAVY : 0;
+            }
+            else
+            {
+                *pnAnimation = DAMAGE_ANIMATION_FLINCH;
+            }
+            break;
+        default:
+            *pnAnimation = 0;
+            break;
+        }
+    }
+}
+
 // PC 0x004BEC00
 void CCreature::RemoveNon2daStyles(int nRow, C2DA* p2DA)
 {
@@ -15894,94 +15982,6 @@ void CCreature::IlluminationRestore()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004BF220
 void CCreature::IlluminationSet(Vector vColor, float fDuration)
@@ -16164,6 +16164,88 @@ void CCreature::SetAlignment(int nAlignment)
     }
 }
 
+// PC 0x004C0640
+BOOL CCreature::UpdateSubareasOnJumpPosition(Vector vPosition, CObjectId oidArea)
+{
+    CExoArrayList<CObjectId> lSubAreas;
+    CArea* pArea;
+    if (oidArea.m_nId != 0xFFFFFFFF)
+    {
+        CGameObject* pObject;
+        g_pAppBase->m_pCampaign->GetGameObject(oidArea, &pObject);
+        pArea = pObject->AsCArea();
+    }
+    else
+    {
+        pArea = NULL;
+    }
+
+    BOOL bChanged = FALSE;
+    BOOL bInTriggers = m_pTriggerList->m_lTriggers.num > 0;
+    BOOL bInSubAreas;
+    if (pArea)
+    {
+        bInSubAreas = pArea->InSubAreas(vPosition, &lSubAreas, TRUE);
+    }
+    else
+    {
+        bInSubAreas = FALSE;
+    }
+
+    if ((bInTriggers || bInSubAreas) && m_pTriggerList->HandleSubAreaStateChanges(&lSubAreas, NULL) == 1)
+    {
+        m_pTriggerList->SetTriggers(lSubAreas);
+        bChanged = TRUE;
+    }
+
+    return bChanged;
+}
+
+// PC 0x004C0750
+BOOL CCreature::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersect)
+{
+    CArea* pArea = g_pAppBase->m_pCampaign->GetActiveArea();
+    if (pArea == NULL)
+    {
+        return FALSE;
+    }
+
+    CExoArrayList<CObjectId> lEntered;
+    CExoArrayList<CObjectId> lExited;
+    lExited = m_pTriggerList->m_lTriggers;
+
+    BOOL bAllowed = TRUE;
+    BOOL bTransition = pArea->ResolveSubAreaTransitions(vTo, &lExited, &lEntered);
+    if ((!bNoIntersect && pArea->ResolveSubAreaTransitionsIntersect(vFrom, vTo, &lExited, &lEntered)) || bTransition)
+    {
+        int i;
+        for (i = 0; i < lExited.num; i++)
+        {
+            if (g_pAppBase->m_pCampaign->GetGameObject(lExited[i]))
+            {
+                if (!g_pAppBase->m_pCampaign->GetGameObject(lExited[i])->AsCTrigger()->IsExitable(GetId()))
+                {
+                    bAllowed = FALSE;
+                }
+            }
+        }
+        for (i = 0; i < lEntered.num; i++)
+        {
+            if (!g_pAppBase->m_pCampaign->GetGameObject(lEntered[i])->AsCTrigger()->IsEnterable(GetId()))
+            {
+                bAllowed = FALSE;
+            }
+        }
+        if (bAllowed)
+        {
+            m_pTriggerList->HandleSubAreaStateChanges(&lEntered, &lExited);
+        }
+        return bAllowed;
+    }
+
+    return TRUE;
+}
+
 // PC 0x004C1BA0
 CObjectId CCreature::GetClosestTarget()
 {
@@ -16277,6 +16359,45 @@ int CCreature::ResolveTransformation(int nStyle, int bStyleOnly)
     return nTransformation;
 }
 
+// PC 0x004C2340
+BOOL CCreature::IsStuntModelValid(const CExoString& sStuntModel, CAurObject* pObject, int bReport)
+{
+    Model* pModel = FindModel(sStuntModel.CStr());
+    BOOL bValid = FALSE;
+    if (pModel == NULL)
+    {
+        return FALSE;
+    }
+
+    Model* pSupermodel = pModel->m_pSupermodel;
+    for (Model* pObjectSupermodel = ((Gob*)pObject)->m_pModel->m_pSupermodel; pObjectSupermodel; pObjectSupermodel = pObjectSupermodel->m_pSupermodel)
+    {
+        if (pObjectSupermodel == pSupermodel)
+        {
+            return TRUE;
+        }
+    }
+
+    if (!m_cStatusList.HasStatus(STATUS_NO_TRANSFORMATION))
+    {
+        SetStatus(STATUS_STUNT_MODEL_LOADED, FALSE, -1, 2.0f);
+    }
+
+    if (bReport)
+    {
+        AurPostString("**********************************************************************", 3, 4, 10.0f);
+        AurPostString("**********************************************************************", 3, 5, 10.0f);
+        CExoString sMessage;
+        sMessage.Format("HEAD %s loading stunt model %s. Supermodels don't match", m_sTag.CStr(), sStuntModel.CStr());
+        AurPostString(sMessage.CStr(), 3, 6, 10.0f);
+        g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat(sMessage.CStr());
+        AurPostString("**********************************************************************", 3, 7, 10.0f);
+        AurPostString("**********************************************************************", 3, 8, 10.0f);
+    }
+
+    return bValid;
+}
+
 // PC 0x004C2970
 void CCreature::StartCharging()
 {
@@ -16318,10 +16439,10 @@ int CCreature::GetEffectResistance(unsigned long nEffectType, int bIgnoreBlock, 
         int nBlock = pCombat->GetMoveBlockAmount(nAnimation, GetCurrentStyle());
         nResistances += (int)(nBlock * fModifier);
 
-        int nDamageAnimation;
         int nDamageType;
-        ResolveDamageAnimation(0, 0, 0, 0, &nDamageAnimation, &nDamageType);
-        m_pCombatAnimation->PlayDamageAnimation(nDamageType, nDamageAnimation, 0, 0);
+        int nDamageAnimation;
+        ResolveDamageAnimation(0, 0, 0, 0, &nDamageType, &nDamageAnimation);
+        m_pCombatAnimation->PlayDamageAnimation(nDamageAnimation, nDamageType, 0, 0);
         bBlocked = TRUE;
     }
 
