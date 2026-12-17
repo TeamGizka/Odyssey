@@ -1850,7 +1850,7 @@ void CCObject::ProcessScriptEvent(CScriptEvent** ppEvent)
         bool bFound = false;
         if (g_pTwoDimArrays)
         {
-            C2DA* pEngineEvents = g_pTwoDimArrays->Get2DA(TWODA_ENGINEEVENTS);
+            C2DASource* pEngineEvents = g_pTwoDimArrays->Get2DA(TWODA_ENGINEEVENTS);
             if (pEngineEvents)
             {
                 bFound = pEngineEvents->GetString((*ppEvent)->m_nEventType, TWODA_COLUMN_SCRIPT, sScript);

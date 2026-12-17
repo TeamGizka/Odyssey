@@ -734,7 +734,7 @@ void CCParty::UpdateSurvival()
     }
     float fPrimaryRange = 0.0f;
     g_pRules->Get2DAFloat(TWODA_RANGES, RANGE_SURVIVAL, TWODA_COLUMN_PRIMARY_RANGE, fPrimaryRange);
-    C2DA* pSurvival = g_pRules->m_p2DArrays->Get2DA(TWODA_SURVIVAL);
+    C2DASource* pSurvival = g_pRules->m_p2DArrays->Get2DA(TWODA_SURVIVAL);
     int nRow = m_nSurvivalLevel;
     if (nRow <= 0 && m_SurvivalFlags.m_bSenseDarkspawn)
     {
@@ -2078,7 +2078,7 @@ void CCParty::PopulatePartyPicker()
     {
         sTable = g_pAppManager->GetModule()->GetPartyPickerTable();
     }
-    C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(sTable);
+    C2DASource* pTable = g_pRules->m_p2DArrays->Get2DA(sTable);
     if (pTable != 0)
     {
         int nRows = pTable->GetRowCount();
