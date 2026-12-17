@@ -59,7 +59,7 @@ public:
     static void ForceAsynchReadsToFinish();
     bool CreateCFCString(bool bForce);
     int TextOutA(char* sText, int nLength, int nX, int nY);
-    bool CalculateVisibleStringLengthAndWidth(CStringItem* pItem, float fMaxWidth, bool bWrap);
+    void CalculateVisibleStringLengthAndWidth(CStringItem* pItem, float fMaxWidth, bool bWrap);
     void UpdateCaret(CCaret* pCaret, char* sText, float fPosition, bool bWrap);
 
     static List<CAurFont*> s_LoadedFontList;

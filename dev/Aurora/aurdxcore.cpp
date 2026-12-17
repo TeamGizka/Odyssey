@@ -44,7 +44,7 @@ IDirect3DTexture9* D3DRender::cm_PFRenderTarget = 0;
 IDirect3DTexture9* D3DRender::cm_PFHalfTarget = 0;
 IDirect3DTexture9* D3DRender::cm_PFQuarterTarget1 = 0;
 IDirect3DTexture9* D3DRender::cm_PFQuarterTarget2 = 0;
-
+bool bWrapThatGui;
 bool bInD3dScene = false;
 
 inline DWORD F2DW(float fValue)

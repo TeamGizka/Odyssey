@@ -99,7 +99,6 @@ public:
     virtual void Draw(const AurGUIDrawData& cData) = 0;
 
     static void FlushBuffer(float fAlpha);
-    static float m_fBufferAlpha;
 
     static CBaseMaterial* cm_pMaterial;
     static float cm_fAlpha;

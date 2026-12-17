@@ -738,7 +738,7 @@ void CGuiBorder::Draw(float fElapsed)
             }
         }
     }
-    CAurGUIImage::FlushBuffer(CAurGUIImage::m_fBufferAlpha);
+    CAurGUIImage::FlushBuffer(CAurGUIImage::cm_fAlpha);
 }
 // PC 0x00526EC0
 void CGuiBorder::FillTile(int nHeight, int nWidth, int nX, int nY,
