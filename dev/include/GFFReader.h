@@ -183,6 +183,7 @@ public:
     GFFStructListReader GetListByLabel(unsigned int a_nLabel) const;
     template <class T>
     T GetValue(const GFFField* a_pField, const T& a_Default) const;
+    // PC 0x004E4430
     template <class T>
     T GetValueByLabel(unsigned int a_nLabel, const T& a_Default) const
     {
@@ -318,6 +319,17 @@ ECBase::ECString GFFReadData<ECBase::ECString>(const char* a_pData, unsigned int
     return GFFReadString<ECBase::ECString>(a_pData, *(const unsigned int*)(a_pData + a_nOffset));
 }
 
+template <>
+const wchar_t* GFFReadData<const wchar_t*>(const char* a_pData, unsigned int a_nOffset)
+{
+    unsigned int nOffset = *(const unsigned int*)(a_pData + a_nOffset);
+    if (nOffset == 0xFFFFFFFF)
+    {
+        return L"";
+    }
+    return (const wchar_t*)(a_pData + nOffset + 4);
+}
+
 inline GFFStructListReader GFFStructReader::GetList(const GFFField* a_pField) const
 {
     if (a_pField != NULL)
@@ -338,6 +350,7 @@ inline GFFStructListReader GFFStructReader::GetListByLabel(unsigned int a_nLabel
     return GetList(GetStructDefinition().GetFieldByLabel(a_nLabel));
 }
 
+// PC 0x004E4300
 template <class T>
 T GFFStructReader::GetValue(const GFFField* a_pField, const T& a_Default) const
 {

@@ -85,6 +85,7 @@ public:
 // PC 0x005D27A0
 // PC 0x0040D610
 // PC 0x004D9100
+// PC 0x004E5670
 template <class T>
 ECDynArray<T>::ECDynArray(unsigned int a_nSize)
 {
@@ -94,6 +95,7 @@ ECDynArray<T>::ECDynArray(unsigned int a_nSize)
     }
 }
 
+// PC 0x004E5610
 template <class T>
 ECDynArray<T>::ECDynArray(const ECDynArray<T>& a_aArray)
 {
@@ -101,6 +103,7 @@ ECDynArray<T>::ECDynArray(const ECDynArray<T>& a_aArray)
 }
 
 // PC 0x0046C760
+// PC 0x004E4C90
 template <class T>
 ECDynArray<T>::~ECDynArray()
 {
@@ -165,7 +168,18 @@ void ECDynArray<T>::Remove(const T& a_Element)
     this->erase(std::remove(this->begin(), this->end(), a_Element), this->end());
 }
 
+// PC 0x004E4B10
+template <class T>
+void ECDynArray<T>::RemoveAt(unsigned int a_nIndex)
+{
+    if (this->_Myfirst != NULL && a_nIndex < this->size())
+    {
+        this->erase(this->begin() + a_nIndex, this->begin() + a_nIndex + 1);
+    }
+}
+
 // PC 0x006CE860
+// PC 0x004E56E0
 template <class T>
 void ECDynArray<T>::InsertAt(const T& a_Element, unsigned int a_nIndex)
 {

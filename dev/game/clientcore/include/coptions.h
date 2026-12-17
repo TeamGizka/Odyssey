@@ -9,7 +9,9 @@ public:
     unsigned char m_aOptions[216];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowPartyDamageNumbers;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowHostileDamageNumbers;
-    unsigned char m_aOptionsMiddle[1404];
+    unsigned char m_aOptionsMiddle[32];
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrLocale;
+    unsigned char m_aOptionsAfterLocale[1332];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowStrRefs;
     unsigned char m_aOptionsTail[700];
 };
