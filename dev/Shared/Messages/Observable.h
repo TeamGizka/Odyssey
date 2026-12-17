@@ -2,6 +2,7 @@
 #define OBSERVABLE_H
 
 #include "../BaseClasses/ECDynArray.h"
+#include "Observer.h"
 
 namespace Messages
 {
@@ -35,6 +36,26 @@ public:
 
 private:
     ECBase::ECDynArray<Observer*>* m_pObservers;
+};
+
+class MessageReceiver
+{
+public:
+    virtual ~MessageReceiver();
+    virtual bool ReceiveMessage(void* pMessage);
+    virtual bool HandleMessage(void* pMessage);
+    virtual void RegisterHandlers();
+    virtual void UnregisterHandlers();
+
+private:
+    void* m_pHandlers;
+};
+
+class MessageObserver : public MessageReceiver, public Observer
+{
+public:
+    virtual ~MessageObserver();
+    virtual void Notify(Message* a_pMessage);
 };
 
 }

@@ -45,6 +45,9 @@ public:
 
     int Find(const T& a_Element) const;
     void Remove(const T& a_Element);
+    void RemoveAt(unsigned int a_nIndex);
+    void InsertAt(const T& a_Element, unsigned int a_nIndex);
+    void DeleteAll(bool a_bRelease);
 
     static T s_Default;
 };

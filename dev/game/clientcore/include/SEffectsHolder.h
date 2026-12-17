@@ -1,0 +1,72 @@
+#ifndef SEFFECTSHOLDER_H
+#define SEFFECTSHOLDER_H
+
+class AnimBase;
+class CCEffect;
+class MutableGFF;
+class CResGFF;
+struct CResStruct;
+
+namespace SmartData
+{
+class IAttribute;
+}
+
+class EffectsHolder
+{
+public:
+    virtual ~EffectsHolder();
+    virtual void* GetEffectsList() const = 0;
+    virtual void* GetEffectsList() = 0;
+    virtual CCEffect* GetEffectOwner() const;
+
+private:
+    unsigned int m_nEffectCount;
+};
+
+class SEffectsHolder : public EffectsHolder
+{
+public:
+    virtual ~SEffectsHolder();
+    virtual void ApplyEffect(CCEffect* pEffect);
+    virtual void RemoveEffect(CCEffect* pEffect, bool bImmediate);
+    virtual void RemoveAllEffects(CCEffect* pEffect);
+    virtual void OnEffectApplied(CCEffect* pEffect);
+    virtual unsigned int GetOwnerId() const = 0;
+    virtual SmartData::IAttribute* GetAttributes() = 0;
+    virtual void ProcessScriptEvent(void* pEvent) = 0;
+    virtual void* GetEffectContext() const = 0;
+    virtual void PlayEffectAnimation(int nAnimation);
+    virtual void OnEffectsChanged();
+    virtual void OnEffectRemoved(CCEffect* pEffect);
+    virtual int ApplyVisualEffect(CCEffect* pEffect);
+    virtual int HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, int nDuration, int nFlags);
+    virtual void RemoveVisualEffect(int nEffectId, int nTarget);
+    virtual void RemoveVisualEffects(CCEffect* pEffect);
+    virtual void SetEffectsVisible(bool bVisible);
+    virtual void UpdateEffects(float fDeltaTime);
+    virtual void ClearEffects();
+    virtual void OnEffectExpired(CCEffect* pEffect);
+    virtual void SetAnimationSpeedScale(float fScale);
+    virtual AnimBase* GetAnimBase() const;
+    virtual int GetAnimationLevelOfDetail() const;
+    virtual bool CanReceiveEffects() const;
+    virtual bool IsActive() const;
+    virtual void OnEffectsLoaded(int nVersion);
+    virtual void OnEffectsSaved(int nVersion);
+    virtual void BeginEffectUpdate();
+    virtual void EndEffectUpdate();
+    virtual void OnEffectsCleared(int nReason);
+    virtual void UpdateEffectDurations(float fDeltaTime);
+
+    int GetDefaultAnimation();
+    bool HasEffectsToSave(MutableGFF& gff);
+    void SaveEffects(MutableGFF& gff);
+    void LoadEffects(int nVersion, int nFlags, MutableGFF& gff);
+    void ReadEffects(CResGFF* pGFF, CResStruct* pStruct, int* pEffectData);
+    void RefreshEffects();
+    void HideEffects();
+    void RemoveEffectById(int nEffectId);
+};
+
+#endif // SEFFECTSHOLDER_H
