@@ -1,0 +1,74 @@
+#ifndef _CPANELSTYLESELECTQUICK_H_
+#define _CPANELSTYLESELECTQUICK_H_
+
+#include "cgui.h"
+#include "cguicontrol.h"
+#include "cgamepause.h"
+
+class CManagerWarriors;
+
+///////////////////////////////////////////////////////////////////////////////
+//  cpanelstyleselectquick.h
+//
+//  The quick change list: the player picks the style to put in a style slot
+//  from a list of the styles they know, with the icons of the first four.
+///////////////////////////////////////////////////////////////////////////////
+
+// The icons shown beside the list, one for each of the first styles
+#define QUICKCHANGE_NUM_ICONS       4
+
+///////////////////////////////////////////////////////////////////////////////
+//  CQuickChangeData
+//
+//  One style of the list (528 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CQuickChangeData
+{
+public:
+    CQuickChangeData();
+
+    CExoString m_sName;                     // +0
+    CExoString m_sIcon;                     // +12
+    int m_nStyle;                           // +24
+    int m_nLevel;                           // +28
+    CGuiLabel m_lblReserved32;              // +32, not used
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CPanelStyleSelectQuick2
+///////////////////////////////////////////////////////////////////////////////
+
+class CPanelStyleSelectQuick2 : public CGuiPanel
+{
+public:
+    CPanelStyleSelectQuick2(CManagerWarriors* pManager);
+    virtual ~CPanelStyleSelectQuick2();
+    virtual void Draw(float fElapsed);
+
+    void OnEnter(CGuiControl* pControl, long nParam);
+    void OnB(CGuiControl* pControl, long nParam);
+    void OnA(CGuiControl* pControl, long nParam);
+    void OnUp(CGuiControl* pControl, long nParam);
+    void OnDown(CGuiControl* pControl, long nParam);
+    void SetOriginExtent(CGuiExtent cExtent);
+    BOOL SetCurrentStyleID(int nStyle);
+    void InitData();
+    void SortData();
+    void PurgeDataList();
+    void LoadListBox();
+    void ResyncIcons();
+
+    CGuiLabel m_lblTitle;                               // +212
+    CGuiListBox m_lbStyles;                             // +708
+    CGuiLabel m_lblIcons[QUICKCHANGE_NUM_ICONS];        // +2064
+    CGuiLabel m_lblLevels[QUICKCHANGE_NUM_ICONS];       // +4048
+    CGuiButton m_btnCancel;                             // +6032
+    CGamePause m_cGamePause;                            // +6740
+    CExoArrayList<CQuickChangeData*> m_lData;           // +6744
+    int m_nSlot;                                        // +6756, the style slot being changed
+    int m_bResync;                                      // +6760, ResyncIcons on the next Draw
+    int m_bFaded;                                       // +6764, the style selector was faded in
+};
+
+#endif

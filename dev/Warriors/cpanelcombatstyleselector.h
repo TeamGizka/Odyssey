@@ -19,6 +19,10 @@ public:
     virtual void OnStyleKey(CGuiControl* pControl, long nParam);
     virtual void SetupIcons(int bForce);
     virtual void SetToStyleId(unsigned int nStyleId, int bInstant);
+    virtual int SetActiveToFirst();
+    virtual void PerformAction(unsigned char nSlot, int bForce);
+    virtual CGuiExtent* GetStyleNameExtent();
+    virtual void ShowStyleName(int bShow);
 
     static int m_showingCross;
 };
