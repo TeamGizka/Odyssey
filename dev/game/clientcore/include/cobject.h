@@ -8,6 +8,7 @@
 #include "../Shared/BaseClasses/ECLinkedList.h"
 #include "../Shared/BaseClasses/ECString.h"
 #include "../Shared/TlkString.h"
+#include "../Input/include/TypeStringMap.h"
 #include "../Shared/Math/Vector.h"
 #include "SEffectsHolder.h"
 #include "sscriptevent.h"
