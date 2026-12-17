@@ -376,6 +376,14 @@ BOOL CVirtualMachine::StackPushObject(unsigned long nValue)
     return TRUE;
 }
 
+// PC 0x00A2DB10
+void CVirtualMachineStackElement::SetValue(int nType, CVirtualMachineStackValue* pValue, CVirtualMachineStack* pStack)
+{
+    m_nType = nType;
+    m_pStack = pStack;
+    pStack->CopyValue(nType, pValue, &m_cValue);
+}
+
 // PC 0x00A2DC10
 int CVirtualMachine::ReadScriptFile(ECString* psScript)
 {
@@ -710,6 +718,21 @@ BOOL CVirtualMachine::StackPopObject(unsigned long* pnValue)
     return TRUE;
 }
 
+// PC 0x00A2F720
+BOOL CVirtualMachine::StackPopElement(CVirtualMachineStackElement* pElement)
+{
+    int nStackPointer = m_cRunTimeStack.GetStackPointer();
+    if (nStackPointer <= 0)
+    {
+        return FALSE;
+    }
+
+    nStackPointer--;
+    pElement->SetValue(m_cRunTimeStack.m_pTypes[nStackPointer], &m_cRunTimeStack.m_pValues[nStackPointer], &m_cRunTimeStack);
+    m_cRunTimeStack.SetStackPointer(nStackPointer);
+    return TRUE;
+}
+
 // PC 0x00A2F780
 BOOL CVirtualMachine::StackPopElements(int nCount)
 {
@@ -720,6 +743,15 @@ BOOL CVirtualMachine::StackPopElements(int nCount)
     }
     m_cRunTimeStack.SetStackPointer(nStackPointer - nCount);
     return TRUE;
+}
+
+// PC 0x00A2F7C0
+CVirtualMachineStackElement::~CVirtualMachineStackElement()
+{
+    if (m_pStack != NULL)
+    {
+        m_pStack->ClearValue(m_nType, &m_cValue);
+    }
 }
 
 // PC 0x00A2F7E0

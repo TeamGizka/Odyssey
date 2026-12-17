@@ -144,6 +144,18 @@ public:
     void CopyFromStack(CVirtualMachineStack* pStack, int nStackSize, int nBaseSize);
 };
 
+class CVirtualMachineStackElement
+{
+public:
+    ~CVirtualMachineStackElement();
+
+    void SetValue(int nType, CVirtualMachineStackValue* pValue, CVirtualMachineStack* pStack);
+
+    int m_nType;
+    CVirtualMachineStackValue m_cValue;
+    CVirtualMachineStack* m_pStack;
+};
+
 class CVirtualMachineScript
 {
 public:
@@ -203,6 +215,7 @@ public:
     BOOL StackPopResource(ECBase::ECString* psValue);
     BOOL StackPopEngineStructure(int nType, void** ppValue);
     BOOL StackPopObject(unsigned long* pnValue);
+    BOOL StackPopElement(CVirtualMachineStackElement* pElement);
     BOOL StackPopElements(int nCount);
     BOOL StackPopCommand_Internal(CVirtualMachineScript** ppScript);
     void DeleteScriptSituation(void* pScript);
