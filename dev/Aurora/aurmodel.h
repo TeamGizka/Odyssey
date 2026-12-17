@@ -239,7 +239,7 @@ public:
     int DelRef(Gob* pGob);
     void InternalDestructor();
 
-    struct Classification { unsigned short m_bEmitterBounds : 1; unsigned short m_bSceneHitDisabled : 1; unsigned short m_bCharacter : 1; unsigned short m_bDoor : 1; unsigned short m_bRenderEarly : 1; unsigned short m_bAlternateShadowCaster : 1; unsigned short m_bSkipVisibilityCheck : 1; unsigned short m_bSceneHitExcluded : 1; unsigned short m_bAllRooms : 1; unsigned short m_bNoQuaternionCompression : 1; unsigned short m_bHitFilterOverride : 1; unsigned short : 3; unsigned short m_bSelector : 1; unsigned short : 1; } m_Classification;
+    struct Classification { unsigned short m_bEmitterBounds : 1; unsigned short m_bSceneHitDisabled : 1; unsigned short m_bCharacter : 1; unsigned short m_bDoor : 1; unsigned short m_bRenderEarly : 1; unsigned short m_bAlternateShadowCaster : 1; unsigned short m_bSkipVisibilityCheck : 1; unsigned short m_bSceneHitExcluded : 1; unsigned short m_bAllRooms : 1; unsigned short m_bNoQuaternionCompression : 1; unsigned short m_bHitFilterOverride : 1; unsigned short m_bNoSceneAmbient : 1; unsigned short : 2; unsigned short m_bSelector : 1; unsigned short : 1; } m_Classification;
     unsigned char m_bModelOptionEnabled;
     unsigned char m_nModelOptions;
     int m_nReferenceCount;
@@ -618,7 +618,7 @@ public:
     MdlNodeTriMesh_PostProcess* m_pPostProcess;
     float m_fUVDirectionX;
     float m_fUVDirectionY;
-    int m_nReservedB4;
+    int m_nVertexStride;
     unsigned long m_nVertexFormat;
     int m_nPositionOffset;
     int m_nNormalOffset;
@@ -634,7 +634,7 @@ public:
     int m_nReservedE8;
     short m_nVertexCount;
     short m_nTextureCount;
-    int m_nReservedF0;
+    int m_nVertexOffset;
     CNodeMaterial* m_pNodeMaterial;
     unsigned int m_nMaterialID;
     int m_nMaterialGroupID;
@@ -1384,6 +1384,8 @@ public:
     virtual void EnableInCutscene();
     virtual void DisableInCutscene();
     virtual void RenderBlur();
+    void PartDraw(Part* pPart, bool bRenderLast, bool bPartGob);
+    void PartVolumeProject(Part* pPart, Vector vPoint, float fDistance, Plane cPlane);
     virtual void EnableRenderBumpedOut(char* sTexture, float fHeight);
     virtual void DisableRenderBumpedOut();
     virtual void SetAnimationSpeed(float fSpeed);
@@ -1480,10 +1482,7 @@ public:
     Vector m_vPosition;
     Quaternion m_qOrientation;
     Vector m_vPreviousPosition;
-    int m_nReservedA0;
-    int m_nReservedA4;
-    int m_nReservedA8;
-    int m_nReservedAC;
+    Quaternion m_qPreviousOrientation;
     Vector m_vMotionTrailPosition;
     float m_fReservedBC;
     float m_fReservedC0;

@@ -122,6 +122,28 @@ enum AuroraTexCoordMappingModes
     TEXCOORD_MAPPING_SPHERE = 1
 };
 
+enum AuroraCompareFuncs
+{
+    CMP_NEVER = 0,
+    CMP_LESS = 1,
+    CMP_EQUAL = 2,
+    CMP_LEQUAL = 3,
+    CMP_GREATER = 4,
+    CMP_NOTEQUAL = 5,
+    CMP_GEQUAL = 6,
+    CMP_ALWAYS = 7
+};
+
+enum AuroraStencilOps
+{
+    STENCIL_KEEP = 0,
+    STENCIL_ZERO = 1,
+    STENCIL_REPLACE = 2,
+    STENCIL_INCREMENT = 3,
+    STENCIL_DECREMENT = 4,
+    STENCIL_INVERT = 5
+};
+
 enum AuroraBlendModes
 {
     BLEND_SRC_ALPHA = 0,
@@ -145,6 +167,12 @@ struct RenderVertexVT
     float position[3];
     float u;
     float v;
+};
+
+struct RenderVertexVC
+{
+    float position[3];
+    DWORD color;
 };
 
 struct RenderVertexVTC
@@ -243,6 +271,11 @@ public:
     static void SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount);
     static void SetMipMapLODBias(int nStage, float fBias);
     static void SetCurrentStageTID(unsigned int nStage, unsigned int nTID);
+    static void SetStencilOp(Aurora::AuroraStencilOps nFail, Aurora::AuroraStencilOps nZFail, Aurora::AuroraStencilOps nPass);
+    static void SetStencilFunc(Aurora::AuroraCompareFuncs nFunc, int nReference, unsigned int nMask);
+    static void RenderObjectsVC(Aurora::AuroraPrimitiveTypes nType, unsigned long nPool, int nCount);
+    static void DrawCylinder(float fRadius, const Vector& vStart, const Vector& vEnd, const Vector& vColor,
+                             Aurora::AuroraFillModes nFillMode);
     static void SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1);
     static void SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3);
     static void BeginImmediatePrimitive(Aurora::AuroraPrimitiveTypes nType);

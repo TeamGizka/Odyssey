@@ -2,7 +2,7 @@
 
 #include <math.h>
 #include <string.h>
-int g_nRenderCollisionParts = 0;
+
 // PC 0x005E1540
 const Vector& PartCollision::GetMovementDirection() const
 {
