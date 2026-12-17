@@ -12,7 +12,8 @@ class CAurTriangleListElem;
 class MaxFace;
 class MdlNodeTriMesh;
 class PartTriMesh;
-class WindManager;
+class PartAABB;
+class Scene;
 
 #define AUR_GRASS_MAX_WIND_MAGNITUDE 5.0f
 #define AUR_GRASS_WIND_MAX_TIMESTEP 0.1f
@@ -25,15 +26,49 @@ public:
     char m_szTextureName[32];
     float m_fDensity;
     float m_fQuadSize;
-    Vector m_vDiffuse;
     Vector m_vAmbient;
+    Vector m_vDiffuse;
     float m_afProbability[NUM_GRASS_PROBABILITIES];
-    char m_bInUse;
+    float m_fNearRadiusSquared;
+    float m_fFarRadiusSquared;
+    float m_fSizeVariation;
+    float m_fClumpDensity;
+    int m_nClumpSize;
+    float m_fClumpRadius;
+    bool m_bInUse;
     CAurGrassInfo();
 };
 
 extern List<CAurGrassInfo> g_GrassInfo;
+void AurGrassClearInfo();
+void AurGrassCleanInfo();
+bool AurGrassMaterialInUse(int nMaterial);
 void AurGrassAddInfo(int nMaterial, const CAurGrassInfo& info);
+
+class CAurTriangleListElem
+{
+public:
+    CAurTriangleListElem()
+    {
+        m_pFace = 0;
+        m_nBlades = 0;
+    }
+    CAurTriangleListElem(const float* pfVertices, const MaxFace* pFace, int nBlades)
+    {
+        memcpy(m_afVertices, pfVertices, sizeof(m_afVertices));
+        m_pFace = pFace;
+        m_nBlades = nBlades;
+    }
+    ~CAurTriangleListElem()
+    {
+        m_pFace = 0;
+        m_nBlades = 0;
+    }
+
+    float m_afVertices[9];
+    const MaxFace* m_pFace;
+    int m_nBlades;
+};
 
 class CAurTriangleBin
 {
@@ -51,51 +86,28 @@ public:
     Vector m_vBoundingBoxMinimum;
     Vector m_vBoundingBoxMaximum;
     Vector m_vCenter;
-
-    float* m_pVertices;
-    float* m_pCurrentVertices;
-    int m_nVertexOffset;
-    int m_nIndexOffset;
+    PartAABB* m_pAABB;
     List<CAurTriangleListElem> m_lstTriangles;
-    SafePointer<CAurTexture> m_pTexture;
-    List<int> m_lstTextureIndices;
-    List<SafePointer<CAurTexture> > m_lstTextures;
-    void FinishGeometry();
-    void UpdateGrassForWind(WindManager*);
-    void RenderGrassPolys(int nGrassInfo, const Vector& vPosition,
-                         WindManager* pWindManager);
+    CAurTexture* m_pTexture;
+    unsigned long m_nVertexPool;
+    unsigned long m_nTexturePool;
+    Vector* m_pVertices;
 
     static float m_fNearRadiusSquared;
     static float m_fFarRadiusSquared;
-    void AddTriangle(const MaxFace& face, PartTriMesh* pTriMesh,
-                    MdlNodeTriMesh* pNode);
-    CAurTriangleBin();
+
+    CAurTriangleBin(PartAABB* pAABB);
     ~CAurTriangleBin();
+    void FinishGeometry();
     void DestroyGrassPolys();
-
-    void SortTriangles();
-    void CreateArrays();
-    void BuildGrassPolys();
-    void ReloadColor();
+    static void SetupGrassRender();
+    static void UnSetupGrassRender();
     void SetMinDistanceSquared(float fDistanceSquared);
-};
-
-class CAurTriangleListElem
-{
-public:
-    List<float> m_lstVertices;
-    MaxFace* m_pFace;
-    PartTriMesh* m_pTriMesh;
-    int m_nTriangle;
-    CAurTriangleListElem();
-    CAurTriangleListElem(CAurTriangleListElem& other)
-        : m_lstVertices(other.m_lstVertices), m_pFace(other.m_pFace),
-          m_pTriMesh(other.m_pTriMesh), m_nTriangle(other.m_nTriangle)
-    {
-    }
-    CAurTriangleListElem(List<float> lstVertices, MaxFace* pFace,
-                         PartTriMesh* pTriMesh, int nTriangle);
-    ~CAurTriangleListElem();
+    void CreateArrays();
+    void UpdateGrassForWind(Scene* pScene);
+    void AddTriangle(const MaxFace& face, const Vector& vFirst, const Vector& vSecond, const Vector& vThird);
+    void BuildGrassPolys();
+    void RenderGrassPolys(const Vector& vPosition, Scene* pScene);
 };
 
 #endif

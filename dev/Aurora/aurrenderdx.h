@@ -160,6 +160,8 @@ enum AuroraBlendModes
 
 // Pixel shader slot of the particle layer.
 #define PIXEL_SHADER_EMITTER 33
+// Pixel shader slot of the lightmapped grass.
+#define PIXEL_SHADER_GRASS 14
 
 extern int rendervolumesassolids;
 extern int g_nScreenWidth;
@@ -317,6 +319,8 @@ public:
     static bool LoadByteCodeProgramNV(unsigned int nProgram, void* pData, int nSize,
                                       const D3DVERTEXELEMENT9* pDeclaration);
     static void GenProgramsNV(unsigned int nCount, unsigned int* pnPrograms);
+    static void DrawLightmappedGrass(unsigned int nVertexPool, unsigned int nTexturePool, int nTextureStride,
+                                     int nQuads);
     static void SetFrameBufferTexturesLoaded(bool bLoaded);
     static void AllocateClassTextures(bool bLowRes);
     static void DestroyClassTextures();
