@@ -44,6 +44,7 @@ public:
     }
 
     unsigned int GetCount() const;
+    bool IsEmpty() const;
     int Find(const T& a_Element) const;
     bool Contains(const T& a_Element) const;
     void Remove(const T& a_Element);
@@ -89,6 +90,12 @@ int ECDynArray<T>::Find(const T& a_Element) const
         return -1;
     }
     return (int)(it - this->begin());
+}
+
+template <class T>
+bool ECDynArray<T>::IsEmpty() const
+{
+    return this->size() == 0;
 }
 
 template <class T>

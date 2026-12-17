@@ -117,6 +117,7 @@ public:
     virtual ~Notifications();
     void Update(float a_fDeltaTime);
     void OnItemAcquired(CCItem* a_pItem);
+    void SetMemberAlert(unsigned int a_nId, bool a_bAlert);
 
     ECBase::ECDynArray<unsigned int> m_aPendingAlerts;
     SmartData::Attribute<ECBase::ECDynArray<Alert*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAlerts;
@@ -133,6 +134,15 @@ public:
 
     std::set<unsigned int> m_setObjects;
     int* m_pOwner;
+};
+
+struct PartyMemberStats
+{
+    PartyMemberStats(unsigned int a_nId);
+
+    unsigned int m_nCreatureId;
+    float m_fTotals[7];
+    unsigned char m_aReserved[8];
 };
 
 struct TrackedCreatureInfo
@@ -275,9 +285,17 @@ public:
     void ClearPartyPicker();
     void GetSelectedWithoutFlags(int a_nFlags, ECBase::ECDynArray<CCCreature*>& a_aCreatures) const;
     void SetLeader(unsigned int a_nId);
-    void UpdateLeader();
+    void UpdateMemberAttributes();
     bool SelectCharacter(unsigned int a_nId, bool a_bExclusive, bool a_bFocus);
     void SelectFirstAvailableMember();
+    void SelectPendingLeader();
+    bool RemoveFromSelection(unsigned int a_nId);
+    int RemovePoolMember(unsigned int a_nId, bool a_bForce);
+    bool IsInMemberRoom(CCObject* a_pObject);
+    int AddPoolMember(unsigned int a_nId, unsigned int a_nTrackedId);
+    int RemoveMember(unsigned int a_nId, bool a_bForce);
+    int AddMember(unsigned int a_nId);
+    bool IsInCamp() const;
 
 public:
     UIntAttribute m_attrPartyPickerGUIStatus;
@@ -299,14 +317,14 @@ public:
     UIntAttribute m_attrMaxMembers;
     IntAttribute m_attrSurvivalSkill;
     BoolAttribute m_attrCapturedOnDeath;
-    void* m_pOwner;
-    int m_nControlledIndex;
+    unsigned int m_nOwnerId;
+    int m_nGroupId;
     ObjectIDAttribute m_attrLeader;
     ObjectIDAttribute m_attrHero;
     unsigned int m_nPendingLeader;
     Inventory* m_pInventory;
     PartyGameData* m_pGameData;
-    ECBase::ECDynArray<CCCreature*> m_aCreatures;
+    ECBase::ECDynArray<PartyMemberStats*> m_aMemberStats;
     float m_fUpdateTimer;
     float m_fTotalTime;
     PartyFormation* m_pFormation;
@@ -337,7 +355,7 @@ public:
     bool m_bShowAlerts;
     ECBase::ECString m_sHeroName;
     ECBase::ECString m_sHeroBackground;
-    ECBase::ECString m_sUberAlertTitle;
+    ECBase::ECString m_sDogName;
     bool m_bFirstUpdate;
     bool m_bInventoryFull;
     bool m_bRegistered;

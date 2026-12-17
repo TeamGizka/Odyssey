@@ -27,6 +27,8 @@ class SEffectsHolder;
 class CResGFF;
 struct CResStruct;
 
+const unsigned int INVALID_OBJECT_ID = 0xFFFFFFFF;
+
 class CGameObject
 {
 public:
@@ -61,7 +63,7 @@ public:
     virtual void OnLoaded() {}
     virtual void SetDebugName(const wchar_t* sName) {}
 
-    unsigned int GetId() const { return m_idSelf.Get(); }
+    unsigned int GetId() const { return m_idSelf.GetValue(); }
 
 public:
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification> m_idSelf;

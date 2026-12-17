@@ -1842,9 +1842,8 @@ void CCObject::FireDamagedEvent(bool bCritical, int nDamage, int nSource, int nE
 }
 
 // PC 0x00698960
-void CCObject::ProcessScriptEvent(void* pEvent)
+void CCObject::ProcessScriptEvent(CScriptEvent** ppEvent)
 {
-    CScriptEvent** ppEvent = (CScriptEvent**)pEvent;
     if (*ppEvent)
     {
         ECBase::ECString sScript;
@@ -1891,7 +1890,7 @@ void CCObject::HandleEvent(int nEvent, void* pSource, void* pData, int nParam1, 
         HandleAnimationEvent((AnimationEvent*)pData, false);
         break;
     case EVENT_TYPE_SCRIPT:
-        ProcessScriptEvent(&pData);
+        ProcessScriptEvent((CScriptEvent**)&pData);
         break;
     case EVENT_TYPE_TIMER:
     case EVENT_TYPE_HEARTBEAT:

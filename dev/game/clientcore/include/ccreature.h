@@ -16,6 +16,12 @@ public:
     int GetBackground() const;
     void UpdateAbilities();
     void UpdateModifiers();
+    void ClearPartyData();
+    int GetAutoLevelMode();
+    void SetAutoLevel(int a_nAutoLevel);
+    void CreatePlayerStats();
+    void NotifyPartyChange(int a_nChange, CCCreature* a_pCreature);
+    void NotifyPartyRemove(int a_nChange, CCCreature* a_pCreature);
 };
 
 class CreatureQuickbar
@@ -78,6 +84,14 @@ public:
     bool IsSummoned() const;
     void OnRemovedFromParty();
     void OnAddedToParty();
+    void ClearTactics();
+    void ResetInventory();
+    void CreateTactics();
+    void SetInventory(Inventory* a_pInventory);
+    void CreateController();
+    void ReleaseController();
+    void CreateFloaty();
+    void ReleaseFloaty();
     bool IsDisabled() const;
     bool CanReachObject(unsigned int a_nTarget, int a_nFlags, bool a_bCheckRoom, CCArea* a_pArea, CCRoom* a_pRoom, const Vector3& a_vPosition, bool& a_bReachable);
     virtual Messages::MessageType* GetType() const;
@@ -95,7 +109,10 @@ public:
 
     unsigned char m_aCreatureHeader[228];
     SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAttributes;
-    unsigned char m_aCreatureState[632];
+    unsigned char m_aCreatureState[192];
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIsSummonedCreature;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrSummonedCreatureID;
+    unsigned char m_aActionState[408];
     CreatureAppearance* m_pAppearance;
     unsigned char m_aAppearanceState[4];
     SmartData::Attribute<CCCreatureStats*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrStats;
@@ -104,7 +121,9 @@ public:
     bool          m_bSelectable;
     unsigned char m_aCommandState[886];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrUserSelected;
-    unsigned char m_aSelectionState[112];
+    unsigned char m_aSelectionState[92];
+    unsigned int  m_nPartyOwnerId;
+    unsigned char m_aFollowState[16];
     SmartData::Attribute<CreatureQuickbarSet*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrQuickbars;
     SmartData::Attribute<PartyTactics*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrTactics;
     unsigned char m_aMapState[164];
@@ -129,6 +148,10 @@ public:
 
 class CCPlaceable : public CCObject
 {
+public:
+    unsigned char m_aPlaceableState[616];
+    int           m_nFrontRoomId;
+    int           m_nBackRoomId;
 };
 
 enum

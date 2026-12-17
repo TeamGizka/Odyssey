@@ -98,6 +98,7 @@ public:
     virtual ~Attribute() {}
 
     const T& Get() const;
+    T& Get();
     T GetValue() const;
     virtual unsigned int GetNameHash() const;
     virtual IAttribute* GetMember(unsigned int nNameHash);

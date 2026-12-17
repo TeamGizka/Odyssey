@@ -253,7 +253,7 @@ public:
     virtual void OnEffectApplied(CCEffect* pEffect);
     virtual unsigned int GetOwnerId() const;
     virtual SmartData::IAttribute* GetAttributes();
-    virtual void ProcessScriptEvent(void* pEvent);
+    virtual void ProcessScriptEvent(CScriptEvent* pEvent);
     virtual void* GetEffectContext() const;
     virtual void PlayEffectAnimation(int nAnimation);
     virtual int ApplyVisualEffect(CCEffect* pEffect);
@@ -320,7 +320,7 @@ public:
     void AddEventListener(unsigned int nListener, int nEventType);
     void SetAILevel(int nAILevel);
     void LoadAppearanceByName(const ECBase::ECString& sName);
-    void ProcessScriptEvent(CScriptEvent* pEvent);
+    void ProcessScriptEvent(CScriptEvent** ppEvent);
     float GetTargetFadeAlpha();
     void UpdateFade();
     void SetFadeState(unsigned char nFadeState);

@@ -3,6 +3,7 @@
 
 class AnimBase;
 class CCEffect;
+class CScriptEvent;
 class MutableGFFStructInstance;
 class CResGFF;
 struct CResStruct;
@@ -36,7 +37,7 @@ public:
     virtual void OnEffectApplied(CCEffect* pEffect);
     virtual unsigned int GetOwnerId() const = 0;
     virtual SmartData::IAttribute* GetAttributes() = 0;
-    virtual void ProcessScriptEvent(void* pEvent) = 0;
+    virtual void ProcessScriptEvent(CScriptEvent* pEvent) = 0;
     virtual void* GetEffectContext() const = 0;
     virtual void PlayEffectAnimation(int nAnimation);
     virtual void OnEffectsChanged();
