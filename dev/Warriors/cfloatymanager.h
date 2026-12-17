@@ -21,14 +21,14 @@ class CGameObject;
 class CFloatyConfigBase
 {
 public:
-    int m_nReserved0;                       // +0, not named yet
+    int m_nType;                            // +0, the kind of element (1, 2 labels, 3 progress bar)
     float m_fDuration;                      // +4
     float m_fScale;                         // +8
     float m_fHeight;                        // +12
     int m_nReserved16;                      // +16, not named yet
     int m_nReserved20;                      // +20, not named yet
     CGameObject* m_pObject;                 // +24
-    int m_nReserved28;                      // +28, not named yet
+    int m_nID;                              // +28
 };
 
 class CFloatyText : public CFloatyConfigBase
