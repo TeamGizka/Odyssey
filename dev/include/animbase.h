@@ -51,7 +51,7 @@ public:
     virtual void SetFacing(float fFacing);
     virtual void SetArea(CCArea* pArea);
     virtual void ClearAnimations();
-    virtual void QueueAnimation(int nAnimation);
+    virtual void EnableWeaponTrail(bool bEnable) {}
     virtual void PlayAnimation(int nAnimation, float fSpeed, float fBlendIn, float fWeight, float fLoops, int nFlags, bool bOverlay);
     virtual void PauseAnimation(int nAnimation);
     virtual void StopAnimation(int nAnimation);

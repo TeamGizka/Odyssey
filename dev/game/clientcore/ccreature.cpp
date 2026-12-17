@@ -86,6 +86,51 @@ int CCCreature::GetWeaponSoundMaterial(AnimationEvent* a_pEvent, const bool* a_p
     return m_nLeftHandSoundMaterial;
 }
 
+// PC 0x0069E8E0
+bool CCCreature::GetLoadSoundParameters(AnimationEvent* a_pEvent, SoundEventParameters& a_Parameters) const
+{
+    a_Parameters.m_nType = SOUND_PARAMETER_TYPE_MATERIAL;
+    a_Parameters.m_nKey = SOUND_EVENT_LOAD;
+    a_Parameters.m_nValue = GetWeaponSoundMaterial(a_pEvent, NULL);
+    return true;
+}
+
+// PC 0x0069E910
+bool CCCreature::GetFireSoundParameters(AnimationEvent* a_pEvent, SoundEventParameters& a_Parameters) const
+{
+    a_Parameters.m_nType = SOUND_PARAMETER_TYPE_MATERIAL;
+    a_Parameters.m_nKey = SOUND_EVENT_FIRE;
+    a_Parameters.m_nValue = GetWeaponSoundMaterial(a_pEvent, NULL);
+    return true;
+}
+
+// PC 0x0069E940
+bool CCCreature::GetSwishSoundParameters(AnimationEvent* a_pEvent, SoundEventParameters& a_Parameters) const
+{
+    a_Parameters.m_nType = SOUND_PARAMETER_TYPE_MATERIAL;
+    a_Parameters.m_nKey = SOUND_EVENT_SWISH;
+    a_Parameters.m_nValue = GetWeaponSoundMaterial(a_pEvent, NULL);
+    return true;
+}
+
+// PC 0x0069E970
+bool CCCreature::GetEquipSoundParameters(AnimationEvent* a_pEvent, SoundEventParameters& a_Parameters, bool a_bRightHand) const
+{
+    a_Parameters.m_nType = SOUND_PARAMETER_TYPE_MATERIAL;
+    a_Parameters.m_nKey = SOUND_EVENT_SHEATH;
+    a_Parameters.m_nValue = GetWeaponSoundMaterial(a_pEvent, &a_bRightHand);
+    return true;
+}
+
+// PC 0x0069E9A0
+bool CCCreature::GetUnequipSoundParameters(AnimationEvent* a_pEvent, SoundEventParameters& a_Parameters, bool a_bRightHand) const
+{
+    a_Parameters.m_nType = SOUND_PARAMETER_TYPE_MATERIAL;
+    a_Parameters.m_nKey = SOUND_EVENT_UNSHEATH;
+    a_Parameters.m_nValue = GetWeaponSoundMaterial(a_pEvent, &a_bRightHand);
+    return true;
+}
+
 // PC 0x0069E9D0
 PartLookAtController* CCCreature::GetLookAtController()
 {
@@ -289,6 +334,29 @@ void CCCreature::OnOrientationChanged()
 {
     CCObject::OnOrientationChanged();
     SetTurning(false);
+}
+
+// PC 0x006A01B0
+void CCCreature::EnableWeaponTrail(bool a_bEnable)
+{
+    AnimBase* pAnimBase = GetAnimBase();
+    if (pAnimBase != NULL)
+    {
+        m_bWeaponTrailEnabled = a_bEnable;
+        pAnimBase->EnableWeaponTrail(a_bEnable);
+    }
+}
+
+// PC 0x006A0590
+int CCCreature::GetGroundSoundMaterial() const
+{
+    return m_nGroundMaterial & 0x0F;
+}
+
+// PC 0x006A05A0
+int CCCreature::GetGroundSoundVariant() const
+{
+    return m_nGroundMaterial >> 4;
 }
 
 // PC 0x006A0E10
@@ -549,6 +617,16 @@ void CCCreature::ClearPositionUpdate()
 {
     CCObject::ClearPositionUpdate();
     RefreshLookAt();
+}
+
+// PC 0x006A5AD0
+bool CCCreature::GetBodyFallSoundParameters(SoundEventParameters& a_Parameters) const
+{
+    a_Parameters.m_nType = SOUND_PARAMETER_TYPE_BODY_FALL;
+    a_Parameters.m_nKey = m_nSoundMonsterSize;
+    a_Parameters.m_nValue = GetGroundSoundMaterial();
+    a_Parameters.m_nExtraValue = m_nArmorSoundType;
+    return true;
 }
 
 // PC 0x006A5F40

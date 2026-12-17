@@ -159,6 +159,29 @@ enum
 typedef SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ShortAttribute;
 typedef SmartData::Attribute<ECBase::ECDynArray<ShortAttribute>, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ShortArrayAttribute;
 
+struct SoundEventParameters
+{
+    int          m_nType;
+    unsigned int m_nKey;
+    int          m_nValue;
+    int          m_nExtraValue;
+};
+
+enum
+{
+    SOUND_PARAMETER_TYPE_BODY_FALL = 1,
+    SOUND_PARAMETER_TYPE_MATERIAL = 3
+};
+
+enum
+{
+    SOUND_EVENT_LOAD = 0x5FF7E447,
+    SOUND_EVENT_FIRE = 0x85E1DF32,
+    SOUND_EVENT_SWISH = 0xA3347E2B,
+    SOUND_EVENT_SHEATH = 0xF8EB75AB,
+    SOUND_EVENT_UNSHEATH = 0x8DFC4C37
+};
+
 class PartLookAtController
 {
 public:
@@ -320,6 +343,15 @@ public:
     bool IsRightHandEvent(AnimationEvent* a_pEvent) const;
     bool IsPlayHitEvent(AnimationEvent* a_pEvent) const;
     int GetWeaponSoundMaterial(AnimationEvent* a_pEvent, const bool* a_pbRightHand) const;
+    int GetGroundSoundMaterial() const;
+    void EnableWeaponTrail(bool a_bEnable);
+    int GetGroundSoundVariant() const;
+    bool GetBodyFallSoundParameters(SoundEventParameters& a_Parameters) const;
+    bool GetLoadSoundParameters(AnimationEvent* a_pEvent, SoundEventParameters& a_Parameters) const;
+    bool GetFireSoundParameters(AnimationEvent* a_pEvent, SoundEventParameters& a_Parameters) const;
+    bool GetSwishSoundParameters(AnimationEvent* a_pEvent, SoundEventParameters& a_Parameters) const;
+    bool GetEquipSoundParameters(AnimationEvent* a_pEvent, SoundEventParameters& a_Parameters, bool a_bRightHand) const;
+    bool GetUnequipSoundParameters(AnimationEvent* a_pEvent, SoundEventParameters& a_Parameters, bool a_bRightHand) const;
     bool UpdatePortrait();
     bool ReleasePortrait();
     int GetRacialType() const;
@@ -359,7 +391,9 @@ public:
     int           m_nStealthMode;
     unsigned char m_aStealthState[5];
     bool          m_bSelectable;
-    unsigned char m_aCommandState[318];
+    unsigned char m_aCommandState[310];
+    int           m_nArmorSoundType;
+    int           m_nSoundMonsterSize;
     int           m_nRightHandSoundMaterial;
     int           m_nLeftHandSoundMaterial;
     unsigned char m_aWeaponSoundState[72];
@@ -371,7 +405,10 @@ public:
     bool          m_bTurning;
     unsigned char m_aTurnState[18];
     ScriptEventArray m_ScriptEvents;
-    unsigned char m_aScriptEventState[16];
+    unsigned char m_aScriptEventState[12];
+    unsigned char m_nGroundMaterial;
+    bool          m_bWeaponTrailEnabled;
+    unsigned char m_aGroundState[2];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrUserSelected;
     unsigned char m_aSelectionState[40];
     ECBase::ECDynArray<unsigned int> m_aTriggers;
