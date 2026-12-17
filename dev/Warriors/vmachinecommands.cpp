@@ -29959,7 +29959,7 @@ int CVirtualMachineCommands::ExecuteCommandShowAmuletGui(int nCommandId, int nPa
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
     {
-        pPlayer->m_nReserved4584 = 0;
+        pPlayer->m_nExperienceEarned = 0;
         pPlayer->m_nMoneyEarned = 0;
         pPlayer->m_lAcquiredItems.num = 0;
         pPlayer->m_lNewStyles.num = 0;

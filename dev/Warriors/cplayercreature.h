@@ -87,7 +87,8 @@ public:
     int m_nDescription;                     // +88
     unsigned long m_nLockStrRef;            // +92
     unsigned char m_nSubtype;               // +96
-    unsigned char m_pReserved97[7];         // +97, not named yet
+    unsigned char m_pReserved97[3];         // +97, not named yet
+    int m_bLevelDataPending;                // +100, the level data waits for the end of the combat
     CExoString m_sConversation;             // +104
     unsigned char m_pReserved116[16];       // +116, not named yet
     int m_bFollowPlayer;                    // +132
@@ -115,6 +116,7 @@ public:
     void NewCameraPointer(int nType);
     void UpdateCameraPointers();
     void CheckPlayerIdle();
+    void InitiateTransition(int nType, CCameraParameters* pParameters);
 
     int m_nCameraType;                      // +0, the BEHAVIOUR_TYPE_ in use
     unsigned char m_pReserved4[12];         // +4, not named yet
@@ -210,22 +212,23 @@ public:
     int LoadHenchmanData(CResGFF*, CResStruct*);
     BOOL IsCurrentlySelectedHenchman(CCreature*);
     int GetHenchmanIndex(CCreature*);
-    int GetHenchmanIndex(CExoString&);
+    int GetHenchmanIndex(CExoString& sResRef);
     float GetCombatForwardRunOverrideFactor();
-    CCreature* GetHenchmanObject(int);
+    CCreature* GetHenchmanObject(int nHenchman);
     int ControlPlayerAlpha();
     int GetAlignmentIdleEffect(int);
-    int GetAlignmentGuiRoom(int);
+    CResRef GetAlignmentGuiRoom(int nAlignment);
     int GetAlignmentAnimation(int);
     unsigned char DoIdleEffect(int);
     void SetTargetLock(int bLock);
     int EnableCamAutoOrbit(int);
     void UpdateHeartbeatFeedback();
     int StopHeartbeatFeedback();
-    void LockCurrentHenchman(int);
+    void LockCurrentHenchman(int bLock);
+    void SetHenchmanLevelDataPending(unsigned char nHenchman, int bPending) { if (nHenchman != 255) { m_aHenchmen[nHenchman].m_bLevelDataPending = bPending; } }
     int DoPassiveSelection();
     unsigned char UpdateBreadcrumbs();
-    CProjectile* DeactivateProjectiles();
+    void DeactivateProjectiles();
     void DisplayRewards();
     int GetMostPopularStyleDescriptor(int);
     int GetStyleIndexOfStyleID(unsigned long nStyleID);
@@ -239,8 +242,8 @@ public:
     int GetGemAlignmentStrRef(int);
     void InitHenchmen();
     void LoadHenchmanLevelData(int, CCreature*, int);
-    void SetHenchmanLevel(int, int, int);
-    int RestoreHenchmanStats(int);
+    void SetHenchmanLevel(int nHenchman, int nLevel, int bFeedback);
+    void RestoreHenchmanStats(int nHenchman);
     int SetHenchmanLocationOnConversation(CObjectId);
     void OverrideAllCombatAreas();
     int GetNumberOfHostilesInCombatArea();
@@ -253,19 +256,19 @@ public:
     int PlayReadyToPauseAnimation();
     void PlaySoundSetOnHenchman(int nEntry);
     int HandleHenchmanResurrection(CCreature*);
-    int AdvanceLevelIfPossible();
-    int MoveGemFromAmuletToInventory(int);
-    int FeedbackLostItem(unsigned short, unsigned char); void AddAcquiredItem(int nItemId) { m_lAcquiredItems.Add(nItemId); }
+    BOOL AdvanceLevelIfPossible();
+    BOOL MoveGemFromAmuletToInventory(int nSlot);
+    void FeedbackLostItem(unsigned short nItem, unsigned char nCount); void AddAcquiredItem(int nItemId) { m_lAcquiredItems.Add(nItemId); }
     int ActivateHenchman(int, int, Vector&, Vector&, int, CObjectId, int, int);
     void CleanHenchmenCombatMode(int, int);
     void CheckLevelUp();
     unsigned char UpdateHenchman();
     void AddCurrentExperience(unsigned long, int);
-    int SetCurrentExperience(unsigned long);
+    void SetCurrentExperience(unsigned long nExperience);
     void SortGemRepositoryByPrice();
-    int MoveGemFromInventoryToAmulet(int, int);
-    int DeactivateHenchman(int);
-    int DeactivateAllHenchmen();
+    BOOL MoveGemFromInventoryToAmulet(int nIndex, int nSlot);
+    BOOL DeactivateHenchman(int nHenchman);
+    void DeactivateAllHenchmen();
     void ActivateHenchmenCombatMode(int);
     int TransformHenchman(int, int);
     int SetCameraBehavior(int, CCameraParameters*);
@@ -287,7 +290,7 @@ public:
     int GetHenchmanUnavailableMessage(int);
     int GetNumFollowersAttained();
     int GetValidStyleDescriptor(int);
-    int LogPlayerStat(CExoString const&, int);
+    void LogPlayerStat(const CExoString& sStat, int nValue) {}
     int RecommendedLevelUp(int);
     int RestorePrevCameraBehavior(CCameraParameters*);
     int SetExploreCombatState(int);
@@ -335,7 +338,8 @@ public:
     CExoString m_sPortrait;             // +2524
     CExoString m_sHeadModel;            // +2536
     CExoString m_sAreaFromTag;          // +2548
-    unsigned char m_pReserved2560[8];   // +2560, not named yet
+    int m_bLevelUpFeedback;             // +2560, the level up floaty is still to show
+    int m_bLevelUpPending;              // +2564
     unsigned int m_nSelectionFloaty;    // +2568, the floaty element over the passive selection
     int m_bSelectionFloaty;             // +2572
     CExoArrayList<CGem*> m_lGemRepository; // +2576
@@ -353,8 +357,9 @@ public:
     int m_bCombatRetry;                 // +4548
     Vector m_vCombatRetryPosition;      // +4552
     Vector m_vCombatRetryOrientation;   // +4564
-    unsigned char m_pReserved4576[8]; // +4576, not named yet
-    int m_nReserved4584;                // +4584, not named yet
+    int m_nExperienceFeedback;          // +4576, the experience gained since the last feedback
+    unsigned char m_pReserved4580[4];   // +4580, not named yet
+    int m_nExperienceEarned;            // +4584, the experience gained since the amulet was last shown
     int m_nMoneyEarned;                 // +4588, the money gained outside the stores
     CExoArrayList<unsigned short> m_lAcquiredItems; // +4592, the items picked up since the last feedback
     CExoArrayList<unsigned short> m_lLostItems; // +4604, the items lost since the last feedback
@@ -362,7 +367,8 @@ public:
     int m_nBonusStyleType;              // +4628
     float m_fBonusStyleDamageModifier;  // +4632
     int m_bPlaceableInUseRange;         // +4636
-    unsigned char m_pReserved4640[20]; // +4640, not named yet
+    unsigned char m_pReserved4640[16];  // +4640, not named yet
+    int m_bLevelUpDisabled;             // +4656
     CObjectId m_oidSelectedObject;      // +4660
     unsigned char m_pReserved4664[12];  // +4664, not named yet
     int m_bSelectionChanged;            // +4676

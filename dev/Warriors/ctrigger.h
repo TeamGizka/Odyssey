@@ -34,7 +34,7 @@ public:
     int m_bExitable;                        // +12
     int m_bInvulnerable;                    // +16
     int m_bCutsceneMode;                    // +20
-    unsigned char m_pReserved24[16];        // +24, not named yet
+    unsigned char m_pReserved24[4]; int m_nCombatOverride; unsigned char m_pReserved32[8]; // +24, +28, +32 not named yet
     CExoArrayList<CObjectId> m_lParticipants; // +40
     unsigned char m_pReserved52[32];        // +52, not named yet
     float m_fInitialCameraAngle;            // +84
@@ -91,7 +91,7 @@ public:
     void SetTriggers(CExoArrayList<CObjectId> lTriggers) { m_lTriggers = lTriggers; }
     CTrigger* GetCombatArea(int nIndex, int bActiveOnly);
     BOOL IsInCombatAreaCutsceneMode(int bCheckAll);
-    BOOL IsInCombatArea(int bActiveOnly);
+    BOOL IsInCombatArea(int bActiveOnly); int GetCombatAreaCount(int bActiveOnly);
 
     CExoArrayList<CObjectId> m_lTriggers;   // +0
     CObjectId m_oidCurrentTrigger;          // +12

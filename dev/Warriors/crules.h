@@ -17,6 +17,7 @@
 #define TWODA_STYLESUPERLIST    18
 #define TWODA_WORLDMAPINFO      20
 #define TWODA_GLOBALS           21
+#define TWODA_LEVELUP           28
 #define TWODA_SCRIPTLIST        23
 #define TWODA_CUTSCENEFLAGS     26
 #define TWODA_OVERMATERIALS     29
@@ -36,6 +37,7 @@
 #define TWODA_FOLLOWERROOMS     161
 #define TWODA_COMBATMODETYPES   159
 #define TWODA_PAUSETYPES        163
+#define TWODA_ALIGNMENT         164
 #define TWODA_GUISOUNDS         174
 
 class CTwoDimArrays
@@ -48,6 +50,7 @@ public:
     C2DA* GetWorldMapInfoTable() { return m_l2DAs[TWODA_WORLDMAPINFO]; }
     C2DA* GetGlobalsTable() { return m_l2DAs[TWODA_GLOBALS]; }
     C2DA* GetQuestXPTable() { return m_l2DAs[TWODA_QUESTXP]; }
+    C2DA* GetLevelUpTable() { return m_l2DAs[TWODA_LEVELUP]; }
     C2DA* GetScoreboardTable() { return m_l2DAs[TWODA_SCOREBOARD]; }
 
     unsigned long m_nReserved0;             // +0, not named yet

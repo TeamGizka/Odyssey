@@ -14,6 +14,8 @@ class CProjectile : public CGameObject
 public:
     CProjectile();
 
+    void EndCurrentBehavior();
+
     virtual void CreateStaticCResObject();
 
     unsigned char m_pReserved64[704];       // +64, not named yet

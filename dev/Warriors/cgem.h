@@ -21,12 +21,19 @@ public:
     CGem(int nGemId);
     virtual ~CGem();
 
+    BOOL IsCombatOnly();
+    int CheckIsUsed();
+    void OnEquip(CPlayerCreature* pPlayer, int nSlot);
+    void OnUnequip(CPlayerCreature* pPlayer, int nSlot);
+
     int m_nItemId;                          // +4
     int m_nGemId;                           // +8
-    unsigned char m_pReserved12[8];         // +12, not named yet
+    unsigned long m_nNameStrRef;            // +12
+    unsigned char m_pReserved16[4];         // +16, not named yet
     CResRef m_cModel;                       // +20
     CExoString m_sName;                     // +36
-    unsigned char m_pReserved48[44];        // +48, not named yet
+    int m_nPrice;                           // +48
+    unsigned char m_pReserved52[40];        // +52, not named yet
 };
 
 #endif

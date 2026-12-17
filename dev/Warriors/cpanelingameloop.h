@@ -16,6 +16,7 @@ public:
     void SetExitScript(CExoString sExitScript);
     void LockCurrentPage(int bLock);
     void OnBackButton(CGuiControl* pControl, long nParam);
+    static void SetCurrentTab(int nTab);
 };
 
 #endif

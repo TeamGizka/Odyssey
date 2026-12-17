@@ -23,6 +23,12 @@
 #include "cinputtypemanager.h"
 #include "ctargetingsystem.h"
 #include "cstatuslist.h"
+#include "ctrigger.h"
+#include "camulet.h"
+#include "cprojectile.h"
+#include "ccrusteffect.h"
+#include "cgameobject_inventory.h"
+#include "cpanelingameloop.h"
 #include "../Aurora/aurmodel.h"
 #include "../Aurora/aurbehavior.h"
 #include "../Aurora/aurcamera.h"
@@ -37,6 +43,34 @@
 
 // the row of the money sound in the gui sounds table
 #define GUISOUND_MONEY 10
+#define GUISOUND_LEVEL_UP 4
+
+// the text over a creature that gains a level
+#define TLK_STRREF_LEVEL_UP 6173
+
+// the status of the creatures of a combat area while the camera moves to or from the fight
+#define STATUS_CAMERA_TRANSITION 63
+
+// the rows of the alignment table
+#define ALIGNMENT_NUM_LEVELS 7
+
+// what a new level gives the player
+#define PLAYER_LEVEL_STAT_BONUS     10
+#define PLAYER_LEVEL_STYLE_POINTS   3
+
+// the stat that stops a style switch, when none does
+#define STYLE_SWITCH_STAT_NONE 4
+
+// the texts over the player who lacks the chi or the focus for a style
+#define FLOATY_TYPE_NO_CHI              14
+#define FLOATY_TYPE_NO_FOCUS            15
+#define TLK_STRREF_NOT_ENOUGH_CHI       113474
+#define TLK_STRREF_NOT_ENOUGH_FOCUS     75430
+
+// the special weapons of the inventory, and the one the player always has
+#define PLAYER_MAX_SPECIAL_WEAPONS      10
+#define INVENTORY_TYPE_SPECIAL_WEAPON   7
+#define SPECIAL_WEAPON_DEFAULT          12
 
 // TODO 0x004F0390 CPlayerCreature::CPlayerCreature()
 
@@ -99,7 +133,16 @@ void CPlayerCreature::Init()
 
 // TODO 0x004F4ED0 CCamTransitionManager::ReAttachPlayer()
 
-// TODO 0x004F1B40 CPlayerCreature::SetCameraBehavior(int, CCameraParameters*)
+// PC 0x004F1B40
+int CPlayerCreature::SetCameraBehavior(int nType, CCameraParameters* pParameters)
+{
+    if (g_pAppBase->m_pCampaign->m_nHexGridSize <= 0 || nType == BEHAVIOUR_TYPE_CUTSCENE_CAMERA || nType == BEHAVIOUR_TYPE_DIALOG_CAMERA)
+    {
+        m_nReserved4480 = TRUE;
+        m_pCamTransitionManager->InitiateTransition(nType, pParameters);
+    }
+    return 0;
+}
 
 // TODO 0x004F20D0 CPlayerCreature::Activate(CExoString const&)
 
@@ -249,7 +292,17 @@ void CCamTransitionManager::CleanTransitionInput()
 
 // TODO 0x004EEAE0 CPlayerCreature::HandleHenchmanResurrection(CCreature*)
 
-// TODO 0x004EC620 CPlayerCreature::RestoreHenchmanStats(int)
+// PC 0x004EC620
+void CPlayerCreature::RestoreHenchmanStats(int nHenchman)
+{
+    CCreature* pHenchman = GetHenchmanObject(nHenchman);
+    if (pHenchman)
+    {
+        pHenchman->SetHealth((float)pHenchman->GetHealthBase(), FALSE);
+        pHenchman->SetChi((float)pHenchman->GetChiBase(), FALSE);
+        pHenchman->SetFocus((float)pHenchman->GetFocusBase());
+    }
+}
 
 // PC 0x004E64C0
 void CPlayerCreature::RemoveBreadcrumbs()
@@ -335,7 +388,22 @@ void CPlayerCreature::PlaySoundSetOnHenchman(int nEntry)
 
 // TODO 0x004EF6F0 CPlayerCreature::CleanHenchmenCombatMode(int, int)
 
-// TODO 0x004EAB50 CPlayerCreature::DeactivateProjectiles()
+// PC 0x004EAB50
+void CPlayerCreature::DeactivateProjectiles()
+{
+    unsigned int nIndex = 0;
+    unsigned int nArea = g_pAppBase->m_pCampaign->m_oidActiveArea.GetIndex();
+    CGameObject* pObject;
+    for (pObject = g_pAppBase->m_pCampaign->GetGameObject(nArea, OBJECT_TYPE_PROJECTILE, 0, TRUE); pObject;
+         pObject = g_pAppBase->m_pCampaign->GetGameObject(nArea, OBJECT_TYPE_PROJECTILE, ++nIndex, TRUE))
+    {
+        if (pObject->IsActive())
+        {
+            ((CProjectile*)pObject)->EndCurrentBehavior();
+            pObject->Deactivate(FALSE);
+        }
+    }
+}
 
 // TODO 0x004F3600 CPlayerCreature::MovePlayer(float, float, CActionTrigger const*, int)
 
@@ -343,11 +411,87 @@ void CPlayerCreature::PlaySoundSetOnHenchman(int nEntry)
 
 // TODO 0x004F3B30 CPlayerCreature::HandleInputEvent(CActionTrigger*)
 
-// TODO 0x004F0B80 CPlayerCreature::AddCurrentExperience(unsigned int, int)
+// PC 0x004F0B80
+void CPlayerCreature::AddCurrentExperience(unsigned long nExperience, int nLogType)
+{
+    if (m_nExperience >= 0xFFFFFFFF - nExperience)
+    {
+        m_nExperience = 0xFFFFFFFF;
+    }
+    else
+    {
+        m_nExperience += nExperience;
+    }
+    if (nExperience)
+    {
+        if (m_nExperienceFeedback < 0)
+        {
+            m_nExperienceFeedback = nExperience;
+        }
+        else
+        {
+            m_nExperienceFeedback += nExperience;
+        }
+        if (m_nExperienceEarned < 0)
+        {
+            m_nExperienceEarned = nExperience;
+        }
+        else
+        {
+            m_nExperienceEarned += nExperience;
+        }
+        SetStatus(STATUS_ALIGNMENT_CHANGED, 1, (unsigned int)-1, 2.0f);
+    }
+    CExoString sMessage;
+    sMessage.Format("Add Experience %d", nExperience);
+    g_pAppBase->m_pCombatLog->LogMessage(nLogType, sMessage, CExoString(""), CExoString(""), CExoString(""));
+    CheckLevelUp();
+}
 
-// TODO 0x004EFAC0 CPlayerCreature::CheckLevelUp()
+// PC 0x004EFAC0
+void CPlayerCreature::CheckLevelUp()
+{
+    if (m_bLevelUpDisabled || g_pRules->GetXpNeededForLevel(m_nLevel + 1) > m_nExperience)
+    {
+        return;
+    }
+    while (AdvanceLevelIfPossible())
+    {
+    }
+    m_bLevelUpFeedback = TRUE;
+    m_bLevelUpPending = TRUE;
+    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))
+    {
+        ((CPanelPlayerStatus*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0, NULL, -1);
+    }
+    CExoString sSound;
+    if (g_pRules->m_p2DArrays->Get2DA(TWODA_GUISOUNDS)->GetCExoStringEntry(GUISOUND_LEVEL_UP, 4, &sSound))
+    {
+        g_pExoSound->Play2DOneShotCue(sSound, (unsigned long)-1);
+    }
+    if (!m_nCombatState && !g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY) &&
+        !g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_REPLY) && m_bLevelUpFeedback)
+    {
+        CFloatyText cFloaty;
+        cFloaty.m_pObject = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        cFloaty.m_fDuration = 2.0f;
+        cFloaty.m_fScale = 0.0f;
+        cFloaty.m_fHeight = 1.5f;
+        cFloaty.SetText(TLK_STRREF_LEVEL_UP);
+        cFloaty.m_nReserved20 = 1;
+        CFloatyManager().AddElementFireAndForget(cFloaty);
+        m_bLevelUpFeedback = FALSE;
+        CPanelInGameLoop::SetCurrentTab(0);
+    }
+}
 
-// TODO 0x004F0CF0 CPlayerCreature::SetCurrentExperience(unsigned int)
+// PC 0x004F0CF0
+void CPlayerCreature::SetCurrentExperience(unsigned long nExperience)
+{
+    LogPlayerStat("Experience", nExperience);
+    m_nExperience = nExperience;
+    CheckLevelUp();
+}
 
 // PC 0x004E6570
 int CPlayerCreature::GetStatBase(int nStat)
@@ -463,9 +607,68 @@ BOOL CPlayerCreature::IsLevelUpPending()
     return m_nExperience >= g_pRules->GetXpNeededForLevel(m_nLevel + 1);
 }
 
-// TODO 0x004EEC40 CPlayerCreature::AdvanceLevelIfPossible()
+// PC 0x004EEC40
+BOOL CPlayerCreature::AdvanceLevelIfPossible()
+{
+    if (g_pRules->GetXpNeededForLevel(m_nLevel + 1) > m_nExperience)
+    {
+        return FALSE;
+    }
+    m_nLevel++;
+    m_nBody++;
+    m_nMind++;
+    m_nSpirit++;
+    SetHealthBase(GetHealthBase() + PLAYER_LEVEL_STAT_BONUS);
+    SetHealth((float)((int)m_fHealth + PLAYER_LEVEL_STAT_BONUS), FALSE);
+    SetChiBase(GetChiBase() + PLAYER_LEVEL_STAT_BONUS);
+    SetChi((float)((int)m_fChi + PLAYER_LEVEL_STAT_BONUS), FALSE);
+    m_cFocus.SetStat(m_cFocus.m_fStatMax + 10.0f, TRUE);
+    m_nUnspentStylePoints += PLAYER_LEVEL_STYLE_POINTS;
+    int nLevel = m_nLevel;
+    if (nLevel >= g_pRules->m_p2DArrays->GetLevelUpTable()->GetNumRows() - 1)
+    {
+        nLevel = g_pRules->m_p2DArrays->GetLevelUpTable()->GetNumRows() - 1;
+    }
+    int nPoints;
+    g_pRules->m_p2DArrays->GetLevelUpTable()->GetINTEntry(nLevel, 0, &nPoints);
+    m_nCombatStylePoints += nPoints;
+    for (int nHenchman = 0; nHenchman < PLAYER_NUM_HENCHMEN; nHenchman++)
+    {
+        SetHenchmanLevel(nHenchman, m_nLevel, TRUE);
+    }
+    return TRUE;
+}
 
-// TODO 0x004EC500 CPlayerCreature::SetHenchmanLevel(int, int, int)
+// PC 0x004EC500
+void CPlayerCreature::SetHenchmanLevel(int nHenchman, int nLevel, int bFeedback)
+{
+    if (nHenchman < 0 || nHenchman >= PLAYER_NUM_HENCHMEN || m_aHenchmen[nHenchman].m_nLevel == (unsigned char)nLevel)
+    {
+        return;
+    }
+    m_aHenchmen[nHenchman].m_nLevel = nLevel;
+    CCreature* pHenchman = GetHenchmanObject(nHenchman);
+    if (pHenchman)
+    {
+        if (!pHenchman->m_nCombatState)
+        {
+            LoadHenchmanLevelData(nHenchman, pHenchman, bFeedback);
+            SetHenchmanLevelDataPending(nHenchman, FALSE);
+        }
+        else
+        {
+            SetHenchmanLevelDataPending(nHenchman, TRUE);
+        }
+        CFloatyText cFloaty;
+        cFloaty.m_pObject = pHenchman;
+        cFloaty.m_fDuration = 2.0f;
+        cFloaty.m_fScale = 0.0f;
+        cFloaty.m_fHeight = 1.5f;
+        cFloaty.SetText(TLK_STRREF_LEVEL_UP);
+        cFloaty.m_nReserved20 = 1;
+        CFloatyManager().AddElementFireAndForget(cFloaty);
+    }
+}
 
 // TODO 0x004EB4F0 CPlayerCreature::GetMostPopularStyleDescriptor(int)
 
@@ -537,11 +740,60 @@ int CPlayerCreature::GetIndexOfFirstGemFromRepository(int nGemId)
 
 // TODO 0x004EB950 CPlayerCreature::IsGemRepositorySortedByPrice()
 
-// TODO 0x004F1090 CPlayerCreature::MoveGemFromInventoryToAmulet(int, int)
+// PC 0x004F1090
+BOOL CPlayerCreature::MoveGemFromInventoryToAmulet(int nIndex, int nSlot)
+{
+    CGem* pGem = RemoveGemFromRepository(nIndex);
+    if (pGem == NULL)
+    {
+        return FALSE;
+    }
+    if (!MoveGemFromAmuletToInventory(nSlot))
+    {
+        m_lGemRepository.Add(pGem);
+        return FALSE;
+    }
+    if (!pGem->IsCombatOnly() || m_nCombatState)
+    {
+        pGem->OnEquip(this, nSlot);
+    }
+    m_cAmulet.SetGem(pGem, nSlot);
+    return TRUE;
+}
 
-// TODO 0x004EEE50 CPlayerCreature::MoveGemFromAmuletToInventory(int)
+// PC 0x004EEE50
+BOOL CPlayerCreature::MoveGemFromAmuletToInventory(int nSlot)
+{
+    CGem* pGem = m_cAmulet.m_pGems[nSlot];
+    if (pGem)
+    {
+        BOOL bEquipped = !pGem->IsCombatOnly() || m_nCombatState;
+        if (pGem->CheckIsUsed() == TRUE)
+        {
+            if (bEquipped)
+            {
+                pGem->OnUnequip(this, nSlot);
+            }
+            delete pGem;
+        }
+        else
+        {
+            if (bEquipped)
+            {
+                pGem->OnUnequip(this, -1);
+            }
+            m_lGemRepository.Add(pGem);
+        }
+        m_cAmulet.SetGem(NULL, nSlot);
+    }
+    return TRUE;
+}
 
-// TODO 0x004EEEE0 CPlayerCreature::FeedbackLostItem(unsigned short, unsigned char)
+// PC 0x004EEEE0
+void CPlayerCreature::FeedbackLostItem(unsigned short nItem, unsigned char nCount)
+{
+    m_lLostItems.Add((int)nItem);
+}
 
 // PC 0x004E6910
 CExoString CPlayerCreature::GetHenchmanBaseResref(int nHenchman)
@@ -5748,258 +6000,6 @@ unsigned char CPlayerCreature::GetHenchmanState(int nHenchman, int nType)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x004E6B00
 CExoString& CPlayerCreature::GetHenchmanQuote(int nHenchman, int bAlternate)
 {
@@ -6013,9 +6013,31 @@ CExoString& CPlayerCreature::GetHenchmanQuote(int nHenchman, int bAlternate)
 
 // TODO 0x004EEF00 CPlayerCreature::ActivateHenchman(int, int, Vector&, Vector&, int, CObjectId, int, int)
 
-// TODO 0x004F1140 CPlayerCreature::DeactivateHenchman(int)
+// PC 0x004F1140
+BOOL CPlayerCreature::DeactivateHenchman(int nHenchman)
+{
+    if (nHenchman < 0 || nHenchman >= PLAYER_NUM_HENCHMEN)
+    {
+        return FALSE;
+    }
+    CCreature* pHenchman = GetHenchmanObject(nHenchman);
+    if (pHenchman)
+    {
+        CleanHenchmenCombatMode(nHenchman, FALSE);
+        m_aHenchmen[nHenchman].m_oidHenchman = CObjectId::INVALID_OID;
+        pHenchman->Deactivate(FALSE);
+    }
+    return TRUE;
+}
 
-// TODO 0x004F11A0 CPlayerCreature::DeactivateAllHenchmen()
+// PC 0x004F11A0
+void CPlayerCreature::DeactivateAllHenchmen()
+{
+    for (int nHenchman = 0; nHenchman < PLAYER_NUM_HENCHMEN; nHenchman++)
+    {
+        DeactivateHenchman(nHenchman);
+    }
+}
 
 // PC 0x004E6B60
 int CPlayerCreature::GetHenchmanLevel(int nHenchman)
@@ -6071,7 +6093,20 @@ int CPlayerCreature::GetHenchmanCombatMode(int nHenchman)
     return m_aHenchmen[nHenchman].m_nCombatMode;
 }
 
-// TODO 0x004F4E80 CPlayerCreature::SetHenchmanCombatMode(int, int)
+// PC 0x004F4E80
+void CPlayerCreature::SetHenchmanCombatMode(int nHenchman, int nCombatMode)
+{
+    if (nHenchman < 0 || nHenchman >= PLAYER_NUM_HENCHMEN)
+    {
+        return;
+    }
+    if (m_aHenchmen[nHenchman].m_nCombatMode != (unsigned short)nCombatMode)
+    {
+        CleanHenchmenCombatMode(nHenchman, TRUE);
+        m_aHenchmen[nHenchman].m_nCombatMode = (unsigned short)nCombatMode;
+        ActivateHenchmenCombatMode(nHenchman);
+    }
+}
 
 // TODO 0x004F1200 CPlayerCreature::ActivateHenchmenCombatMode(int)
 
@@ -6156,7 +6191,48 @@ BOOL CPlayerCreature::AcquireHenchmanStore()
 
 // TODO 0x004F1B90 CPlayerCreature::RestoreDefRoomCameraBehavior()
 
-// TODO 0x004E7570 CPlayerCreature::CanAffordStyleSwitch(int, int)
+// PC 0x004E7570
+BOOL CPlayerCreature::CanAffordStyleSwitch(int nStyle, int bFeedback)
+{
+    BOOL bAfford = TRUE;
+    if (GetStatus(STATUS_STAY_TRANSFORMED))
+    {
+        return FALSE;
+    }
+    int nCrustEffect = 0;
+    int nShortStat = STYLE_SWITCH_STAT_NONE;
+    if (GetStat(STAT_CHI) < GetRequirementForStyle(nStyle, STAT_CHI, &nCrustEffect) && !GetStatus(STATUS_TRANSFORMED))
+    {
+        bAfford = FALSE;
+        nShortStat = STAT_CHI;
+    }
+    else if (GetStat(STAT_FOCUS) < GetRequirementForStyle(nStyle, STAT_FOCUS, &nCrustEffect))
+    {
+        bAfford = FALSE;
+        nShortStat = STAT_FOCUS;
+    }
+    else if (GetStat(STAT_HEALTH) < GetRequirementForStyle(nStyle, STAT_HEALTH, &nCrustEffect))
+    {
+        bAfford = FALSE;
+        nShortStat = STAT_HEALTH;
+    }
+    if (bFeedback && !bAfford)
+    {
+        CCrustEffect::Create(nCrustEffect, m_oidSelf, EFFECT_LOD_HIGH, -1, TRUE, FALSE, TRUE);
+        if (AsCPlayerCreature())
+        {
+            if (nShortStat == STAT_CHI)
+            {
+                CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_NO_CHI, TLK_STRREF_NOT_ENOUGH_CHI);
+            }
+            else if (nShortStat == STAT_FOCUS)
+            {
+                CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_NO_FOCUS, TLK_STRREF_NOT_ENOUGH_FOCUS);
+            }
+        }
+    }
+    return bAfford;
+}
 
 // PC 0x004E7700
 BOOL CPlayerCreature::SetCombatCameraBehavior(int nBehavior)
@@ -6169,9 +6245,48 @@ BOOL CPlayerCreature::SetCombatCameraBehavior(int nBehavior)
     return FALSE;
 }
 
-// TODO 0x004E7E00 CPlayerCreature::GetHenchmanIndex(CCreature*)
+// PC 0x004E7E00
+int CPlayerCreature::GetHenchmanIndex(CCreature* pCreature)
+{
+    CExoString sTemplate((char*)pCreature->m_cResRef.GetResRef());
+    int nIndex = 0;
+    CExoString sResRef;
+    CExoString sBase;
+    if (pCreature)
+    {
+        for (nIndex = 0; nIndex < PLAYER_NUM_HENCHMEN; nIndex++)
+        {
+            sResRef = GetHenchmanResref(nIndex);
+            sBase = sResRef.SubString(0, sResRef.GetLength() - 1);
+            if (sTemplate.CompareNoCase(sResRef) && sBase == sTemplate)
+            {
+                break;
+            }
+        }
+    }
+    return nIndex;
+}
 
-// TODO 0x004E7F50 CPlayerCreature::GetHenchmanIndex(CExoString&)
+// PC 0x004E7F50
+int CPlayerCreature::GetHenchmanIndex(CExoString& sResRef)
+{
+    CExoString sEntry;
+    int nRow = 0;
+    C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);
+    if (pTable)
+    {
+        int nColumn = pTable->GetColumnIndex(CExoString("BaseResRef"));
+        int nRows = pTable->GetNumRows();
+        for (nRow = 0; nRow < nRows; nRow++)
+        {
+            if (pTable->GetCExoStringEntry(nRow, nColumn, &sEntry) && sEntry.CompareNoCase(sResRef))
+            {
+                return nRow;
+            }
+        }
+    }
+    return -1;
+}
 
 // PC 0x004E8050
 BOOL CPlayerCreature::GetUseCombatWalk()
@@ -6188,29 +6303,2143 @@ BOOL CPlayerCreature::GetUseCombatWalk()
 
 // TODO 0x004EC6B0 CPlayerCreature::SetHenchmanLocationOnConversation(CObjectId)
 
-// TODO 0x004EC8C0 CPlayerCreature::OverrideAllCombatAreas()
+// PC 0x004EC8C0
+void CPlayerCreature::OverrideAllCombatAreas()
+{
+    for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.num; nArea++)
+    {
+        CTrigger* pArea = m_pTriggerList->GetCombatArea(nArea, TRUE);
+        if (pArea)
+        {
+            pArea->m_pCombatAreaInfo->SetCombatOverride(TRUE);
+        }
+    }
+}
 
-// TODO 0x004EC900 CPlayerCreature::GetNumberOfHostilesInCombatArea()
+// PC 0x004EC900
+int CPlayerCreature::GetNumberOfHostilesInCombatArea()
+{
+    int nHostiles = 0;
+    for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.num; nArea++)
+    {
+        CTrigger* pArea = m_pTriggerList->GetCombatArea(nArea, TRUE);
+        if (pArea && pArea->m_pCombatAreaInfo)
+        {
+            for (int nParticipant = 0; nParticipant < pArea->m_pCombatAreaInfo->m_lParticipants.num; nParticipant++)
+            {
+                CCreature* pCreature = g_pAppBase->m_pCampaign->GetCreature(pArea->m_pCombatAreaInfo->GetParticipant(nParticipant));
+                if (pCreature && IsValidCombatTarget(pCreature))
+                {
+                    nHostiles++;
+                }
+            }
+        }
+    }
+    return nHostiles;
+}
 
-// TODO 0x004EC9A0 CPlayerCreature::IsInCombatOverrideArea()
+// PC 0x004EC9A0
+BOOL CPlayerCreature::IsInCombatOverrideArea()
+{
+    BOOL bOverride = FALSE;
+    for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.num; nArea++)
+    {
+        CTrigger* pArea = m_pTriggerList->GetCombatArea(nArea, TRUE);
+        if (pArea && pArea->m_pCombatAreaInfo && pArea->m_pCombatAreaInfo->m_nCombatOverride)
+        {
+            bOverride = TRUE;
+        }
+    }
+    return bOverride;
+}
 
-// TODO 0x004E8220 CPlayerCreature::GetHenchmanObject(int)
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x004E8220
+CCreature* CPlayerCreature::GetHenchmanObject(int nHenchman)
+{
+    if (nHenchman < 0 || nHenchman >= PLAYER_NUM_HENCHMEN)
+    {
+        return NULL;
+    }
+    CCreature* pHenchman = g_pAppBase->m_pCampaign->GetCreature(m_aHenchmen[nHenchman].m_oidHenchman);
+    if (pHenchman && pHenchman->m_oidSelf.GetPersistant())
+    {
+        EXOWARNING(FALSE, "GetHenchmanObject: Trying to use a static creature with reserved henchman tag! Henchman should only be dynamic!");
+        return NULL;
+    }
+    return pHenchman;
+}
 
 // TODO 0x004EC9F0 CPlayerCreature::GetMaxDyingAnimLength()
 
-// TODO 0x004ECC70 CPlayerCreature::ShouldPlayCombatEndTransition()
+// PC 0x004ECC70
+BOOL CPlayerCreature::ShouldPlayCombatEndTransition()
+{
+    BOOL bPlay = FALSE;
+    if (m_pTriggerList && m_pTriggerList->GetCombatAreaCount(TRUE) > 0 && !GetNumberOfHostilesInCombatArea() && !IsInCombatOverrideArea())
+    {
+        bPlay = TRUE;
+    }
+    return bPlay;
+}
 
-// TODO 0x004ECCB0 CPlayerCreature::GetUnlockedSpecialWeapons(int*)
+// PC 0x004ECCB0
+int CPlayerCreature::GetUnlockedSpecialWeapons(int* pWeapons)
+{
+    int nCount = 0;
+    int nFound = 0;
+    CInventorySlot* pSlot = GetCGameObject_Inventory()->GetFirst();
+    while (pSlot && nCount < PLAYER_MAX_SPECIAL_WEAPONS)
+    {
+        if (pSlot->GetType() == INVENTORY_TYPE_SPECIAL_WEAPON)
+        {
+            int nWeapon;
+            g_pRules->m_p2DArrays->GetItemsTable()->GetINTEntry(pSlot->m_nItemId, 2, &nWeapon);
+            pWeapons[nCount++] = nWeapon;
+            nFound++;
+        }
+        pSlot = GetCGameObject_Inventory()->GetNext();
+    }
+    if (nCount < PLAYER_MAX_SPECIAL_WEAPONS)
+    {
+        memset(&pWeapons[nCount], 0xFF, (PLAYER_MAX_SPECIAL_WEAPONS - nCount) * sizeof(int));
+    }
+    if (pWeapons[0] == -1)
+    {
+        pWeapons[0] = SPECIAL_WEAPON_DEFAULT;
+    }
+    return nFound;
+}
 
-// TODO 0x004ECD90 CPlayerCreature::StartCombatCameraTransition()
+// PC 0x004ECD90
+void CPlayerCreature::StartCombatCameraTransition()
+{
+    for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.num; nArea++)
+    {
+        CTrigger* pArea = m_pTriggerList->GetCombatArea(nArea, TRUE);
+        if (pArea && pArea->m_pCombatAreaInfo)
+        {
+            for (int nParticipant = 0; nParticipant < pArea->m_pCombatAreaInfo->m_lParticipants.num; nParticipant++)
+            {
+                CCreature* pCreature = g_pAppBase->m_pCampaign->GetCreature(pArea->m_pCombatAreaInfo->GetParticipant(nParticipant));
+                if (pCreature)
+                {
+                    pCreature->SetStatus(STATUS_CAMERA_TRANSITION, TRUE, (unsigned int)-1, 2.0f);
+                }
+            }
+        }
+    }
+}
 
-// TODO 0x004ECE30 CPlayerCreature::EndCombatCameraTransition()
+// PC 0x004ECE30
+void CPlayerCreature::EndCombatCameraTransition()
+{
+    for (int nArea = 0; nArea < m_pTriggerList->m_lTriggers.num; nArea++)
+    {
+        CTrigger* pArea = m_pTriggerList->GetCombatArea(nArea, TRUE);
+        if (pArea && pArea->m_pCombatAreaInfo)
+        {
+            for (int nParticipant = 0; nParticipant < pArea->m_pCombatAreaInfo->m_lParticipants.num; nParticipant++)
+            {
+                CCreature* pCreature = g_pAppBase->m_pCampaign->GetCreature(pArea->m_pCombatAreaInfo->GetParticipant(nParticipant));
+                if (pCreature)
+                {
+                    pCreature->SetStatus(STATUS_CAMERA_TRANSITION, FALSE, (unsigned int)-1, 2.0f);
+                }
+            }
+        }
+    }
+}
 
-// TODO 0x004E8570 CPlayerCreature::GetAlignmentIdleEffect(int)
+// PC 0x004E8570
+int CPlayerCreature::GetAlignmentIdleEffect(int nAlignment)
+{
+    C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_ALIGNMENT);
+    if (pTable == NULL)
+    {
+        return 0;
+    }
+    for (int nRow = 0; nRow < ALIGNMENT_NUM_LEVELS; nRow++)
+    {
+        int nValue;
+        int nMin = pTable->GetINTEntry(nRow, 1, &nValue) ? nValue : 0;
+        int nMax = pTable->GetINTEntry(nRow, 2, &nValue) ? nValue : 0;
+        if (nAlignment >= nMin && nAlignment <= nMax)
+        {
+            return pTable->GetINTEntry(nRow, 3, &nValue) ? nValue : 0;
+        }
+    }
+    return 0;
+}
 
-// TODO 0x004E8600 CPlayerCreature::GetAlignmentGuiRoom(int)
+// PC 0x004E8600
+CResRef CPlayerCreature::GetAlignmentGuiRoom(int nAlignment)
+{
+    CResRef cRoom;
+    C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_ALIGNMENT);
+    int nRow = 0;
+    if (pTable)
+    {
+        CExoString sRoom;
+        for (nRow = 0; nRow < ALIGNMENT_NUM_LEVELS; nRow++)
+        {
+            int nValue;
+            int nMin = pTable->GetINTEntry(nRow, 1, &nValue) ? nValue : 0;
+            int nMax = pTable->GetINTEntry(nRow, 2, &nValue) ? nValue : 0;
+            if (nAlignment >= nMin && nAlignment <= nMax)
+            {
+                pTable->GetCExoStringEntry(nRow, 5, &sRoom);
+                cRoom = sRoom;
+                break;
+            }
+        }
+    }
+    return cRoom;
+}
 
-// TODO 0x004E8740 CPlayerCreature::GetAlignmentAnimation(int)
+// PC 0x004E8740
+int CPlayerCreature::GetAlignmentAnimation(int nAlignment)
+{
+    C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_ALIGNMENT);
+    if (pTable == NULL)
+    {
+        return 0;
+    }
+    for (int nRow = 0; nRow < ALIGNMENT_NUM_LEVELS; nRow++)
+    {
+        int nValue;
+        int nMin = pTable->GetINTEntry(nRow, 1, &nValue) ? nValue : 0;
+        int nMax = pTable->GetINTEntry(nRow, 2, &nValue) ? nValue : 0;
+        if (nAlignment >= nMin && nAlignment <= nMax)
+        {
+            return pTable->GetINTEntry(nRow, 6, &nValue) ? nValue : 0;
+        }
+    }
+    return 0;
+}
 
 // TODO 0x004ED1E0 CCamTransitionManager::CCamTransitionManager(CPlayerCreature*)
 
@@ -6300,7 +8529,21 @@ void CPlayerCreature::LockCurrentHenchman(int bLock)
     m_bLockCurrentHenchman = bLock;
 }
 
-// TODO 0x004ED730 CPlayerCreature::StyleSwitchProgression(int, unsigned int, int)
+// PC 0x004ED730
+BOOL CPlayerCreature::StyleSwitchProgression(int nStep, unsigned long nStyle, int bForce)
+{
+    BOOL bResult = CCreature::StyleSwitchProgression(nStep, nStyle, bForce);
+    if (m_nTemporaryStyle)
+    {
+        g_pAppBase->m_pGuiManager->NewPanel(PANEL_IMPROV_WEAPON, 0);
+        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_IMPROV_WEAPON))
+        {
+            return ((CPanelImprovWeapon*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_IMPROV_WEAPON))->InitWeapon(m_lStyles[nStep]->m_sReserved128.CStr(), m_lStyles[nStep]->m_nReserved120, m_nTemporaryStyleDuration);
+        }
+        return FALSE;
+    }
+    return bResult;
+}
 
 // PC 0x004EDAC0
 const CExoString& CPlayerCreature::GetFullName()

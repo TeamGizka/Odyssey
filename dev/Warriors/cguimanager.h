@@ -195,6 +195,7 @@ class CPanelImprovWeapon
 {
 public:
     void ModValue(int nValue);
+    BOOL InitWeapon(CResRef cModel, unsigned long nWeapon, int nDuration);
 };
 
 class CPanelStore : public CGuiPanel
