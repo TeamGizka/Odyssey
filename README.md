@@ -25,17 +25,20 @@ A file of the first game moves to its Jade Empire folder and name when it is car
 - Visual Studio .NET 2003 (Visual C++ 7.1, `cl` 13.10.3077) with its Platform SDK. Set the environment variable
   `VS2003_ROOT` to the `Microsoft Visual Studio .NET 2003` directory of that install (the one that holds `Vc7`
   and `Common7`); the preset takes the compiler, `nmake`, headers and libraries from there.
+- DirectX SDK, February 2006 (the release whose D3DX library is `d3dx9_29`). Set the environment variable
+  `DXSDK_DIR` to its directory (the one that holds `Include` and `Lib`), as the SDK's own installer does.
 
 ## Build
 
 ```
 set VS2003_ROOT=C:\path\to\Microsoft Visual Studio .NET 2003
+set DXSDK_DIR=C:\path\to\Microsoft DirectX SDK (February 2006)
 cmake --preset vc71
 cmake --build --preset vc71
 ```
 
 Each source is compiled in its own directory as `.\file.cpp`, the way the original project build named it, with
-`/O2 /G7 /GS /EHsc /ML`.
+`/O2 /GS /EHsc /ML`; projects built for the Pentium 4 add `/G7`.
 
 ## Source comments
 
