@@ -244,6 +244,20 @@ public:
     int ExecuteCommandSetLocationOrientation(int nCommandId, int nParameters);
     int ExecuteCommandIsObjectValid(int nCommandId, int nParameters);
     int ExecuteCommandGetAppearanceType(int nCommandId, int nParameters);
+    int ExecuteCommandGetStringLength(int nCommandId, int nParameters);
+    int ExecuteCommandIsStringEmpty(int nCommandId, int nParameters);
+    int ExecuteCommandCharToInt(int nCommandId, int nParameters);
+    int ExecuteCommandProbe(int nCommandId, int nParameters);
+    int ExecuteCommandDEBUG_SendRawInputEvent(int nCommandId, int nParameters);
+    int ExecuteCommandIsPRC(int nCommandId, int nParameters);
+    int ExecuteCommandDEBUG_PrintToScreen(int nCommandId, int nParameters);
+    int ExecuteCommandPrintToLogWindow(int nCommandId, int nParameters);
+    int ExecuteCommandPrintResource(int nCommandId, int nParameters);
+    int ExecuteCommandGetPlaceableKeyTag(int nCommandId, int nParameters);
+    int ExecuteCommandGetPlaceablePopupText(int nCommandId, int nParameters);
+    int ExecuteCommandSetLocName(int nCommandId, int nParameters);
+    int ExecuteCommandSetFollowerApprovalDescription(int nCommandId, int nParameters);
+    int ExecuteCommandResourceToString(int nCommandId, int nParameters);
 
     CommandFunction* m_pCommands;
 };

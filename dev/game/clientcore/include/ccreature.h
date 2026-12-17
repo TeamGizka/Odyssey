@@ -551,7 +551,10 @@ class CCPlaceable : public CCObject, public ItemPossessor
 public:
     unsigned char m_aPlaceableState[172];
     unsigned short m_nAppearanceType;
-    unsigned char m_aPlaceableData[238];
+    unsigned char m_aPlaceableData[130];
+    ECBase::ECString m_sKeyTag;
+    unsigned char m_aKeyState[40];
+    TlkString     m_sPopupText;
     int           m_nPickLockLevel;
     int           m_bKeyRequired;
     int           m_bAutoRemoveKey;

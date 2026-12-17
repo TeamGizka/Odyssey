@@ -3745,3 +3745,256 @@ int CVirtualMachineCommands::ExecuteCommandGetAppearanceType(int nCommandId, int
     }
     return VM_SUCCESS;
 }
+
+// PC 0x00657CC0
+int CVirtualMachineCommands::ExecuteCommandGetStringLength(int nCommandId, int nParameters)
+{
+    ECBase::ECString sString;
+    if (!g_pVirtualMachine->StackPopString(&sString))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(sString.GetLength()))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00657D80
+int CVirtualMachineCommands::ExecuteCommandIsStringEmpty(int nCommandId, int nParameters)
+{
+    ECBase::ECString sString;
+    if (!g_pVirtualMachine->StackPopString(&sString))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    BOOL bEmpty = sString.GetLength() == 0;
+    if (!g_pVirtualMachine->StackPushInteger(bEmpty))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x006692A0
+int CVirtualMachineCommands::ExecuteCommandCharToInt(int nCommandId, int nParameters)
+{
+    ECBase::ECString sString;
+    if (!g_pVirtualMachine->StackPopString(&sString))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int nChar = sString.CStr()[0];
+    if (!g_pVirtualMachine->StackPushInteger(nChar))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0064E8B0
+int CVirtualMachineCommands::ExecuteCommandProbe(int nCommandId, int nParameters)
+{
+    ECBase::ECString sOutput;
+    float fValue;
+    if (!g_pVirtualMachine->StackPopString(&sOutput))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopFloat(&fValue))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00651AD0
+int CVirtualMachineCommands::ExecuteCommandDEBUG_SendRawInputEvent(int nCommandId, int nParameters)
+{
+    int nFrameNumber = 0;
+    ECBase::ECString sRawEventName;
+    if (!g_pVirtualMachine->StackPopInteger(&nFrameNumber))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sRawEventName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00652260
+int CVirtualMachineCommands::ExecuteCommandIsPRC(int nCommandId, int nParameters)
+{
+    ECBase::ECString sDeprecated;
+    int nDeprecated = 0;
+    if (!g_pVirtualMachine->StackPopString(&sDeprecated))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nDeprecated))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(FALSE))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0064E290
+int CVirtualMachineCommands::ExecuteCommandDEBUG_PrintToScreen(int nCommandId, int nParameters)
+{
+    ECBase::ECString sString;
+    float fLife = 15.0f;
+    int nPosFromTop = 12;
+    if (!g_pVirtualMachine->StackPopString(&sString))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nPosFromTop))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopFloat(&fLife))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0064E370
+int CVirtualMachineCommands::ExecuteCommandPrintToLogWindow(int nCommandId, int nParameters)
+{
+    ECBase::ECString sString;
+    if (!g_pVirtualMachine->StackPopString(&sString))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    ECBase::ECString sLogType;
+    if (nParameters >= 2 && !g_pVirtualMachine->StackPopString(&sLogType))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00653650
+int CVirtualMachineCommands::ExecuteCommandPrintResource(int nCommandId, int nParameters)
+{
+    ECBase::ECString sResource;
+    int bPrepend;
+    if (!g_pVirtualMachine->StackPopResource(&sResource))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&bPrepend))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065F0E0
+int CVirtualMachineCommands::ExecuteCommandGetPlaceableKeyTag(int nCommandId, int nParameters)
+{
+    ECBase::ECString sKeyTag;
+    unsigned long oidPlaceable;
+    if (!g_pVirtualMachine->StackPopObject(&oidPlaceable))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCPlaceable* pPlaceable = g_pAppManager->GetPlaceableById(oidPlaceable);
+    if (pPlaceable != NULL)
+    {
+        sKeyTag = pPlaceable->m_sKeyTag;
+    }
+    if (!g_pVirtualMachine->StackPushString(sKeyTag))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065F2E0
+int CVirtualMachineCommands::ExecuteCommandGetPlaceablePopupText(int nCommandId, int nParameters)
+{
+    ECBase::ECString sPopupText;
+    unsigned long oidPlaceable;
+    if (!g_pVirtualMachine->StackPopObject(&oidPlaceable))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCPlaceable* pPlaceable = g_pAppManager->GetPlaceableById(oidPlaceable);
+    if (pPlaceable != NULL)
+    {
+        sPopupText = pPlaceable->m_sPopupText.GetString();
+    }
+    if (!g_pVirtualMachine->StackPushString(sPopupText))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00664440
+int CVirtualMachineCommands::ExecuteCommandSetLocName(int nCommandId, int nParameters)
+{
+    unsigned long oidObject = VM_OBJECT_INVALID;
+    int nStringIndex;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nStringIndex))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCObject* pObject = g_pAppManager->GetObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        pObject->SetName(TlkString(nStringIndex));
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00661250
+int CVirtualMachineCommands::ExecuteCommandSetFollowerApprovalDescription(int nCommandId, int nParameters)
+{
+    unsigned long oidFollower;
+    int nDescStrRef;
+    if (!g_pVirtualMachine->StackPopObject(&oidFollower))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nDescStrRef))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCParty* pParty = g_pAppManager->GetParty();
+    if (pParty != NULL)
+    {
+        pParty->SetApprovalDescription(oidFollower, TlkString(nDescStrRef));
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00655E90
+int CVirtualMachineCommands::ExecuteCommandResourceToString(int nCommandId, int nParameters)
+{
+    ECBase::ECString sResource;
+    ECBase::ECString sResult;
+    if (!g_pVirtualMachine->StackPopResource(&sResource))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    sResult = sResource;
+    if (!g_pVirtualMachine->StackPushString(sResult))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
