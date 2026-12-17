@@ -244,7 +244,7 @@ public:
     void ChangeApproval(unsigned int a_nId, int a_nChange);
     void SetApprovalDescription(unsigned int a_nId, const TlkString& a_Desc);
     int GetFollowerIndex(unsigned int a_nLeader, unsigned int a_nFollower);
-    bool RemoveNonPartyMember(unsigned int a_nId);
+    int RemoveNonPartyMember(unsigned int a_nId);
     void UpdateCampState();
     void UpdateSurvival();
     bool GetFormationPosition(unsigned int a_nLeader, unsigned int a_nFollower, Vector3& a_vPosition);
@@ -260,7 +260,7 @@ public:
     void UpdateTrackedCreatures(float a_fDeltaTime);
     int GetApproval(unsigned int a_nId);
     static void GetObjectIDs(ECBase::ECDynArray<unsigned int>& a_aIds, const SmartData::Attribute<ECBase::ECDynArray<CCCreature*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>& a_attrCreatures);
-    bool AddNonPartyMember(unsigned int a_nId);
+    int AddNonPartyMember(unsigned int a_nId);
     bool AddToSelection(unsigned int a_nId, bool a_bNotify);
     bool SelectRelativeCharacter(int a_nDirection);
     void SelectMember(unsigned int a_nId, bool a_bAddToSelection);

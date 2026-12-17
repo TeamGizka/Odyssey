@@ -63,7 +63,7 @@ public:
 
     int GetAnimationLength(int nAnimation) const;
     bool HasAnimation(int nAnimation) const;
-    bool IsAnimationLooping(int nAnimation) const;
+    int IsAnimationLooping(int nAnimation) const;
     int GetAnimationBlendType(int nAnimation) const;
     float GetAnimationTime(int nAnimation, int nTrack) const;
     void SetAnimationBlend(int nAnimation, float fBlendTime, float fWeight, int nFlags);
@@ -82,7 +82,6 @@ public:
     void* GetLighting() const;
     Quaternion GetOrientation() const;
 
-    unsigned char        m_aHeader[12];
     unsigned char        m_nAnimBaseFlags;
     void*                m_pSkeleton;
     AnimBaseModelHolder* m_pModelHolder;

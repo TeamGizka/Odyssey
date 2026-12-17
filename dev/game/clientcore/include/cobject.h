@@ -297,7 +297,7 @@ public:
     int GetWeaponState() const;
     void PushPreConversationLevelOfDetail();
     void PopPreConversationLevelOfDetail();
-    bool HasNoPendingActions() const;
+    int HasNoPendingActions() const;
     static float GetCombinedPersonalSpace(CCObject* pFirst, CCObject* pSecond);
     bool IsLoopingAnimation(int nAnimation) const;
     void UpdateGroundData();

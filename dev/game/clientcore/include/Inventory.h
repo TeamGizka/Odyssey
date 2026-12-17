@@ -3,6 +3,8 @@
 
 #include "../SmartData/Attribute.h"
 #include "../Shared/BaseClasses/ECDynArray.h"
+#include "../Shared/BaseClasses/ECString.h"
+#include "../Shared/Math/Vector.h"
 
 class CCItem;
 class MutableGFFStructInstance;
@@ -45,17 +47,95 @@ public:
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrOwner;
 };
 
-class Inventory
+struct ItemPosition
+{
+    int m_nX;
+    int m_nY;
+    int m_nSlot;
+    int m_nSlotSet;
+    int m_nLocationId;
+    int m_nPossessorId;
+};
+
+class ItemLocationResult
+{
+public:
+    ItemLocationResult();
+    ~ItemLocationResult();
+
+    bool                             m_bSuccess;
+    ItemPosition                     m_Position;
+    unsigned int                     m_nItemId;
+    ECBase::ECDynArray<unsigned int> m_aChangedItems;
+    bool                             m_bStacked;
+    int                              m_nStackSize;
+    ECBase::ECString                 m_sMessage;
+};
+
+class ItemIteratorImpl;
+
+class ItemLocation
+{
+public:
+    virtual ~ItemLocation();
+    virtual ItemLocationResult AddItem(CCItem* a_pItem, const ItemPosition& a_Position);
+    virtual ItemLocationResult RemoveItem(CCItem* a_pItem, int a_nCount);
+    virtual ItemLocationResult RemoveItemsByTag(const ECBase::ECString& a_sTag, int a_nCount);
+    virtual void SaveItems(MutableGFFStructInstance& a_GFF, int a_nVersion);
+    virtual void SaveEmptyItems(MutableGFFStructInstance& a_GFF, int a_nVersion);
+    virtual void LoadItems(MutableGFFStructInstance& a_GFF, int a_nVersion);
+    virtual bool IsSlotBased() const = 0;
+    virtual bool IsSamePosition(const ItemPosition& a_First, const ItemPosition& a_Second) const = 0;
+    virtual CCItem* GetItemAt(unsigned int a_nIndex) const = 0;
+    virtual void RefreshItem(CCItem* a_pItem) {}
+    virtual unsigned int GetOwnerId() const { return 0; }
+    virtual bool CanAddItem(CCItem* a_pItem, const ItemPosition& a_Position) const;
+    virtual bool CanRemoveItem(CCItem* a_pItem) const;
+    virtual void InsertItem(CCItem* a_pItem, const ItemPosition& a_Position) = 0;
+    virtual void EraseItem(CCItem* a_pItem) = 0;
+    virtual unsigned int GetItemCount() const = 0;
+    virtual bool ContainsItem(CCItem* a_pItem) const = 0;
+    virtual CCItem* GetItemAtPosition(const ItemPosition& a_Position) const = 0;
+    virtual ItemPosition GetItemPosition(CCItem* a_pItem) const = 0;
+    virtual ItemPosition GetAddPosition(CCItem* a_pItem) const = 0;
+    virtual void OnItemAdded(CCItem* a_pItem) {}
+    virtual void OnItemRemoved(CCItem* a_pItem) {}
+    virtual ItemIteratorImpl* CreateIterator() const = 0;
+    virtual ItemPosition GetPositionFromPoint(const Vector3& a_vPoint) const;
+    virtual Vector3 GetPointFromPosition(const ItemPosition& a_Position) const;
+
+    ItemLocationResult AddItem(CCItem* a_pItem);
+
+    unsigned int m_nOwnerId;
+};
+
+class Inventory : public ItemLocation
 {
 public:
     Inventory(unsigned int a_nOwnerId, int a_nBackpackSize, int a_nEquipSlots);
     virtual ~Inventory();
-    virtual void LoadFromGFF(MutableGFFStructInstance& a_GFF);
+    virtual ItemLocationResult AddItem(CCItem* a_pItem, const ItemPosition& a_Position);
+    virtual ItemLocationResult RemoveItem(CCItem* a_pItem, int a_nCount);
+    virtual ItemLocationResult RemoveItemsByTag(const ECBase::ECString& a_sTag, int a_nCount);
+    virtual bool IsSlotBased() const { return false; }
+    virtual bool IsSamePosition(const ItemPosition& a_First, const ItemPosition& a_Second) const;
+    virtual CCItem* GetItemAt(unsigned int a_nIndex) const;
+    virtual bool CanAddItem(CCItem* a_pItem, const ItemPosition& a_Position) const;
+    virtual bool CanRemoveItem(CCItem* a_pItem) const;
+    virtual void InsertItem(CCItem* a_pItem, const ItemPosition& a_Position) {}
+    virtual void EraseItem(CCItem* a_pItem) {}
+    virtual unsigned int GetItemCount() const;
+    virtual bool ContainsItem(CCItem* a_pItem) const;
+    virtual CCItem* GetItemAtPosition(const ItemPosition& a_Position) const;
+    virtual ItemPosition GetItemPosition(CCItem* a_pItem) const;
+    virtual ItemPosition GetAddPosition(CCItem* a_pItem) const;
+    virtual ItemIteratorImpl* CreateIterator() const;
+    virtual void SaveDataToGFF(MutableGFFStructInstance& a_GFF);
+    virtual void SaveEmptyDataToGFF(MutableGFFStructInstance& a_GFF);
+    virtual void LoadDataFromGFF(MutableGFFStructInstance& a_GFF);
 
-    void SaveToGFF(MutableGFFStructInstance& a_GFF);
     void SetOwnerId(unsigned int a_nOwnerId);
 
-    unsigned char m_aInventoryHeader[4];
     SmartData::Attribute<Backpack*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrBackpack;
 };
 

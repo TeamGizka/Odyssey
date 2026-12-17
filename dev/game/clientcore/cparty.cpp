@@ -41,7 +41,7 @@ void CCParty::LoadFromGFF(MutableGFFStructInstance& a_GFF)
         }
         if (m_pInventory != 0)
         {
-            m_pInventory->LoadFromGFF(a_GFF);
+            m_pInventory->LoadDataFromGFF(a_GFF);
         }
     }
     OnChanged();
@@ -628,7 +628,7 @@ int CCParty::GetFollowerIndex(unsigned int a_nLeader, unsigned int a_nFollower)
 }
 
 // PC 0x00631E00
-bool CCParty::RemoveNonPartyMember(unsigned int a_nId)
+int CCParty::RemoveNonPartyMember(unsigned int a_nId)
 {
     if (!m_aNonPartyMembers.Contains(a_nId))
     {
@@ -642,7 +642,7 @@ bool CCParty::RemoveNonPartyMember(unsigned int a_nId)
     CCCreature* pCreature = g_pAppManager->GetCreatureById(a_nId);
     if (pCreature != 0)
     {
-        pCreature->OnLeftParty();
+        pCreature->UpdateVisibility();
         pCreature->m_attrUserSelected.Set(false);
         pCreature->QueueWeaponState(0);
         pCreature->m_nSelectionMode = 1;
@@ -825,7 +825,7 @@ void CCParty::GetObjectIDs(ECBase::ECDynArray<unsigned int>& a_aIds, const Smart
 }
 
 // PC 0x006342E0
-bool CCParty::AddNonPartyMember(unsigned int a_nId)
+int CCParty::AddNonPartyMember(unsigned int a_nId)
 {
     CCCreature* pCreature = g_pAppManager->GetCreatureById(a_nId);
     if (pCreature == 0)
@@ -837,11 +837,11 @@ bool CCParty::AddNonPartyMember(unsigned int a_nId)
         return false;
     }
     m_aNonPartyMembers.Add(a_nId);
-    pCreature->OnJoinedParty();
+    pCreature->UpdateVisibility();
     pCreature->m_nSelectionMode = 0;
-    if (!pCreature->IsFollowing())
+    if (!pCreature->IsActive())
     {
-        pCreature->SetFollowing(true);
+        pCreature->SetActive(true);
     }
     CCObject::s_fAlwaysUpdateTime = -1.0f;
     OnChanged();

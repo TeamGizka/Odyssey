@@ -300,7 +300,7 @@ void CCObject::PopPreConversationLevelOfDetail()
 }
 
 // PC 0x00695300
-bool CCObject::HasNoPendingActions() const
+int CCObject::HasNoPendingActions() const
 {
     return GetPendingActionCount() <= 0;
 }
@@ -399,7 +399,11 @@ void CCObject::OnOrientationChanged()
 // PC 0x00695640
 bool CCObject::IsTargetable() const
 {
-    return m_bSelectable && IsActive() && m_bTargetable;
+    if (m_bSelectable && IsActive() && m_bTargetable)
+    {
+        return true;
+    }
+    return false;
 }
 
 // PC 0x00695670
@@ -943,10 +947,10 @@ void CCObject::UpdateHighlight()
         SetHighlightState(0);
         return;
     }
-    CCWaypoint* pWaypoint = AsWaypoint();
-    if (pWaypoint && pWaypoint->m_pMapNote)
+    CCWayPoint* pWayPoint = AsWayPoint();
+    if (pWayPoint && pWayPoint->m_pMapNote)
     {
-        pWaypoint->SetHighlightState(2);
+        pWayPoint->SetHighlightState(2);
         return;
     }
     if (g_bHighlightAll || m_bHovered || m_bForceHighlight)

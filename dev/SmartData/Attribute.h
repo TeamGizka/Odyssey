@@ -61,6 +61,34 @@ class NamedMemberLookup
 {
 };
 
+template <class T>
+struct AttributeParameter
+{
+    typedef const T& Type;
+};
+
+template <class T>
+struct AttributeParameter<T*>
+{
+    typedef T* Type;
+};
+
+#define SMARTDATA_PASS_BY_VALUE(T) template <> struct AttributeParameter<T> {     typedef T Type; };
+
+SMARTDATA_PASS_BY_VALUE(bool)
+SMARTDATA_PASS_BY_VALUE(char)
+SMARTDATA_PASS_BY_VALUE(unsigned char)
+SMARTDATA_PASS_BY_VALUE(short)
+SMARTDATA_PASS_BY_VALUE(unsigned short)
+SMARTDATA_PASS_BY_VALUE(int)
+SMARTDATA_PASS_BY_VALUE(unsigned int)
+SMARTDATA_PASS_BY_VALUE(long)
+SMARTDATA_PASS_BY_VALUE(unsigned long)
+SMARTDATA_PASS_BY_VALUE(float)
+SMARTDATA_PASS_BY_VALUE(double)
+
+#undef SMARTDATA_PASS_BY_VALUE
+
 template <class T, class Lookup, template <class> class Storage, class Notification>
 class Attribute : public IAttribute, public Notification, public Lookup, public Storage<T>
 {
@@ -92,7 +120,7 @@ public:
     virtual void Reset();
     virtual void* GetDataPointer();
     void SetDataPointer(void* pData);
-    virtual Attribute& Set(const T& value);
+    virtual Attribute& Set(typename AttributeParameter<T>::Type value);
 };
 
 template <class T, class Lookup, template <class> class Storage, class Notification>

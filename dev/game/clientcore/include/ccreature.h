@@ -75,16 +75,23 @@ public:
     void ShowWeapons();
     void HideWeapons();
     void UpdatePartyStatus();
-    void SetFollowing(bool a_bFollowing);
     bool IsSummoned() const;
     void OnRemovedFromParty();
     void OnAddedToParty();
     bool IsDisabled() const;
     bool CanReachObject(unsigned int a_nTarget, int a_nFlags, bool a_bCheckRoom, CCArea* a_pArea, CCRoom* a_pRoom, const Vector3& a_vPosition, bool& a_bReachable);
-    virtual void OnLeftParty();
-    virtual void OnJoinedParty();
-    virtual bool IsFollowing() const;
-    virtual bool IsControlLocked() const;
+    virtual Messages::MessageType* GetType() const;
+    virtual CCCreature* Clone() const;
+    virtual void RegisterType();
+    virtual void RegisterMessageHandlers();
+
+    virtual void SetTag(const ECBase::ECString& a_sTag);
+    virtual CCCreature* GetCreature() { return this; }
+    virtual int GetAbilityOverride(int a_nAbility, int a_nSource) const { return 0; }
+    virtual void ReleaseAppearance();
+    virtual int IsControlLocked() const;
+    virtual int LoadFromTemplate(const CResRef& a_resTemplate, bool a_bLoadInventory, const ECBase::ECString* a_pTag);
+    virtual void InitializeCreature(int a_nReason);
 
     unsigned char m_aCreatureHeader[228];
     SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAttributes;
@@ -113,7 +120,7 @@ public:
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAbilityID;
 };
 
-class CCWaypoint : public CCObject
+class CCWayPoint : public CCObject
 {
 public:
     unsigned char m_aWaypointState[428];

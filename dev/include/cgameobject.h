@@ -10,16 +10,17 @@ class CCModule;
 class CCObject;
 class CCPlaceable;
 class CCTrigger;
-class CCWaypoint;
-class CCStore;
-class CCSound;
+class CCWayPoint;
+class CCVisualEffect;
 class CCAreaOfEffectObject;
 class CCProjectile;
-class CCParty;
-class CCEncounter;
-class CCMapNote;
-class CCStage;
-class CCPlayer;
+class CCSoundObject;
+class CCSoundObjectPannable;
+class CCTile;
+class ItemPossessor;
+class MapObject;
+class MapLocation;
+class Store;
 class MutableGFFStructInstance;
 class GFFStructDefinitionReader;
 class SEffectsHolder;
@@ -31,34 +32,34 @@ class CGameObject
 public:
     CGameObject(unsigned int nId, unsigned char nObjectType);
     virtual ~CGameObject();
-    virtual void SetId(unsigned int nId);
+    virtual void SetId(unsigned int nId) {}
     virtual CCArea* AsArea() { return 0; }
-    virtual CCItem* AsItem() { return 0; }
+    virtual CCAreaOfEffectObject* AsAreaOfEffectObject() { return 0; }
     virtual CCCreature* AsCreature() { return 0; }
-    virtual CCPlaceable* AsPlaceable() { return 0; }
+    virtual CCItem* AsItem() { return 0; }
     virtual CCObject* AsObject() { return 0; }
     virtual CCModule* AsModule() { return 0; }
-    virtual CCTrigger* AsTrigger() { return 0; }
-    virtual CCWaypoint* AsWaypoint() { return 0; }
-    virtual CCStore* AsStore() { return 0; }
-    virtual CCSound* AsSound() { return 0; }
-    virtual CCAreaOfEffectObject* AsAreaOfEffectObject() { return 0; }
     virtual CCProjectile* AsProjectile() { return 0; }
-    virtual CCPlayer* AsPlayer() { return 0; }
+    virtual CCPlaceable* AsPlaceable() { return 0; }
+    virtual CCTrigger* AsTrigger() { return 0; }
+    virtual CCVisualEffect* AsVisualEffect() { return 0; }
+    virtual CCWayPoint* AsWayPoint() { return 0; }
+    virtual ItemPossessor* AsItemPossessor() { return 0; }
+    virtual CCTile* AsTile() { return 0; }
     virtual SEffectsHolder* AsEffectsHolder() { return 0; }
-    virtual CCParty* AsParty() { return 0; }
-    virtual CCEncounter* AsEncounter() { return 0; }
-    virtual CCMapNote* AsMapNote() { return 0; }
-    virtual CCStage* AsStage() { return 0; }
-    virtual void* AsDialog() { return 0; }
+    virtual CCSoundObject* AsSoundObject() { return 0; }
+    virtual CCSoundObjectPannable* AsSoundObjectPannable() { return 0; }
+    virtual MapObject* AsMapObject() { return 0; }
+    virtual MapLocation* AsMapLocation() { return 0; }
+    virtual Store* AsStore() { return 0; }
     virtual void SaveDataToGFF(MutableGFFStructInstance& gff);
-    virtual bool ReadDataFromGFF(MutableGFFStructInstance& gff, int nVersion);
+    virtual bool ReadDataFromGFF(MutableGFFStructInstance& gff, int nVersion) { return true; }
     virtual bool ReadDataFromGFF(CResGFF* pGFF, CResStruct* pStruct, int nFlags);
     virtual void GetDebugString(ECBase::ECString& sDebug);
     virtual void OnChanged() {}
     virtual void OnDestroyed() {}
     virtual void OnLoaded() {}
-    virtual void OnGameModeChanged(int nGameMode) {}
+    virtual void SetDebugName(const wchar_t* sName) {}
 
     unsigned int GetId() const { return m_idSelf.Get(); }
 
