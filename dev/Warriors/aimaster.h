@@ -20,6 +20,10 @@ class CResStruct;
 #define AIVARIANT_TYPE_FORCEDACTION         3
 #define AIVARIANT_TYPE_VIRTUALMACHINESCRIPT 4
 #define AIVARIANT_TYPE_NULL                 5
+#define AIVARIANT_TYPE_FREED                6
+
+// What a destroyed CAIVariantData points to, so that a use after free shows
+#define AIVARIANT_FREED_POINTER             ((void*)0xABACADAB)
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CAIVariantData
@@ -36,7 +40,6 @@ public:
     CAIVariantData(CGameEffect* pGameEffect);
     CAIVariantData(CForcedAction* pForcedAction);
     CAIVariantData(CVirtualMachineScript* pScript);
-    CAIVariantData(const CAIVariantData& cData) { m_nDataType = cData.m_nDataType; m_pData = cData.m_pData; }
     ~CAIVariantData();
 
     void SetNull();
@@ -45,10 +48,10 @@ public:
     int GetDataType() const { return m_nDataType; }
     BOOL IsNull() const { return m_nDataType == AIVARIANT_TYPE_NULL; }
 
-    CScriptEvent* GetAsCScriptEvent();
-    CResRef* GetAsCResRef();
-    CGameEffect* GetAsCGameEffect();
-    CForcedAction* GetAsCForcedAction();
+    CScriptEvent* GetAsCScriptEvent() { if (m_nDataType == AIVARIANT_TYPE_SCRIPTEVENT) { return (CScriptEvent*)m_pData; } else { return NULL; } }
+    CResRef* GetAsCResRef() { if (m_nDataType == AIVARIANT_TYPE_RESREF) { return (CResRef*)m_pData; } else { return NULL; } }
+    CGameEffect* GetAsCGameEffect() { if (m_nDataType == AIVARIANT_TYPE_GAMEEFFECT) { return (CGameEffect*)m_pData; } else { return NULL; } }
+    CForcedAction* GetAsCForcedAction() { if (m_nDataType == AIVARIANT_TYPE_FORCEDACTION) { return (CForcedAction*)m_pData; } else { return NULL; } }
     CVirtualMachineScript* GetAsCVirtualMachineScript();
 
     CScriptEvent* ReleaseAsCScriptEvent();
@@ -68,6 +71,14 @@ public:
 class CAIEventNode
 {
 public:
+    ~CAIEventNode();
+
+    BOOL SaveNode(CResGFF* pRes, CResStruct* pStruct);
+    BOOL LoadNode(CResGFF* pRes, CResStruct* pStruct);
+    CAIVariantData ReleaseVarData();
+    CAIVariantData GetVarData();
+    void SetVarData(CAIVariantData& cData);
+
     unsigned long m_nCalendarDay;
     unsigned long m_nTimeOfDay;
     CObjectId m_oidCaller;
@@ -88,6 +99,10 @@ public:
         m_nCurrent = 0;
     }
 
+    BOOL RemoveObject(const CObjectId& oidObject);
+    BOOL AddObject(const CObjectId& oidObject);
+    CGameObject* GetNextObject();
+
     int m_nCurrent;
 };
 
@@ -102,7 +117,14 @@ public:
 class CAIMaster
 {
 public:
+    static const unsigned __int64 AI_UPDATE_TIME_HI_RES;
+    static const unsigned long EVENT_TIMED_EVENT;
     static const unsigned long EVENT_SIGNAL_EVENT;
+    static const unsigned long EVENT_FORCED_ACTION;
+    static const unsigned long EVENT_REMOVE_EFFECT;
+    static const unsigned long EVENT_SPAWN_BODY_BAG;
+    static const unsigned long EVENT_CLOSE_OBJECT;
+    static const unsigned long EVENT_OPEN_OBJECT;
 
     CAIMaster();
     ~CAIMaster();
@@ -116,9 +138,9 @@ public:
     BOOL SaveEventQueue(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadEventQueue(CResGFF* pRes, CResStruct* pStruct);
     BOOL AddObject(CGameObject* pObject, int nAILevel);
-    void SetAILevel(CGameObject* pObject, int nAILevel);
-    void AddEventAbsoluteTime(unsigned long nCalendarDay, unsigned long nTimeOfDay, const CObjectId& oidCaller, const CObjectId& oidObject, unsigned long nEventId, CAIVariantData cData);
-    void AddEventDeltaTime(unsigned long nDaysFromNow, unsigned long nTimeFromNow, const CObjectId& oidCaller, const CObjectId& oidObject, unsigned long nEventId, CAIVariantData cData);
+    BOOL SetAILevel(CGameObject* pObject, int nAILevel);
+    BOOL AddEventAbsoluteTime(unsigned long nCalendarDay, unsigned long nTimeOfDay, const CObjectId& oidCaller, const CObjectId& oidObject, unsigned long nEventId, CAIVariantData cData);
+    BOOL AddEventDeltaTime(unsigned long nDaysFromNow, unsigned long nTimeFromNow, const CObjectId& oidCaller, const CObjectId& oidObject, unsigned long nEventId, CAIVariantData cData);
     BOOL GetPendingEvent(unsigned long* pCalendarDay, unsigned long* pTimeOfDay, CObjectId* pCaller, CObjectId* pObject, unsigned long* pEventId, CAIVariantData* pData);
     BOOL EventPending(unsigned long nCalendarDay, unsigned long nTimeOfDay);
     void ClearTimedEvents(const CObjectId& oidObject);
@@ -131,8 +153,8 @@ public:
     CExoLinkedList m_lEvents;                   // +80
     CEffectListHandler* m_pEffectHandler;       // +92
     int m_nReserved96;                          // +96, not named yet
-    unsigned long m_nOnClickDeadTime;           // +100
-    int m_nUpdateState;                         // +104
+    unsigned long m_nOnClickDeadCalendarDay;    // +100
+    unsigned long m_nOnClickDeadTimeOfDay;      // +104
 };
 
 #endif
