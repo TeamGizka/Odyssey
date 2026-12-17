@@ -36,6 +36,12 @@
 #include "ccombat.h"
 #include "ccombatcollision.h"
 #include "../CommonInclude/exotlktable.h"
+#include "artplaceable.h"
+#include "cdfighter.h"
+#include "canimbasehead.h"
+#include "ccombatstyles.h"
+#include "cstylestorage.h"
+#include "../Aurora/partcollision.h"
 
 // PC 0x004B6140
 BOOL CCreature::EnumWeapHooks(CAurPart* pPart)
@@ -257,6 +263,39 @@ void CCreature::CreateStaticCResObject()
     m_pStaticCResObject->Demand();
 }
 
+// PC 0x004B6950
+Vector CCreature::GetFootPosition(ECreatureFootstep eFootstep)
+{
+    int nPart;
+    if (eFootstep == CREATURE_FOOTSTEP_LEFT)
+    {
+        nPart = CDTREE_PART_FOOT_LEFT;
+    }
+    else if (eFootstep == CREATURE_FOOTSTEP_RIGHT)
+    {
+        nPart = CDTREE_PART_FOOT_RIGHT;
+    }
+    else
+    {
+        nPart = 0;
+    }
+
+    if (nPart != 0 && m_pCdFighter && m_pCdFighter->m_ppParts)
+    {
+        Part* pPart = m_pCdFighter->m_ppParts[nPart];
+        if (pPart)
+        {
+            PartCollisionCapsule* pCapsule = pPart->AsPartCollisionCapsule();
+            if (pCapsule)
+            {
+                return *pCapsule->GetEnd2();
+            }
+        }
+    }
+
+    return m_cPositional.m_vPosition + m_cPositional.m_vOrientation * 0.5f;
+}
+
 // PC 0x004B6A00
 void CCreature::Hilite()
 {
@@ -365,6 +404,40 @@ void CCreature::RemoveDeathEffect()
     if (pEffect)
     {
         m_cEffects.RemoveEffect(pEffect);
+    }
+}
+
+// PC 0x004B6D60
+void CCreature::EyeGlowCallBack(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData)
+{
+    CCreature* pCreature = (CCreature*)pUserData;
+    if (pCreature == NULL || pCreature->m_sTag.Find("wflower") == -1)
+    {
+        return;
+    }
+    {
+        if (strncmp(szEvent, "Talk_ChaiKaON", 13) == 0 &&
+            !CCrustEffect::IsEffectActive(pCreature->GetId(), CRUST_EFFECT_WFLOWER_CHAI_DIALOG, TRUE))
+        {
+            CCrustEffect::Create(CRUST_EFFECT_WFLOWER_CHAI_DIALOG, pCreature->GetId(), EFFECT_LOD_NEVER, -2, TRUE, FALSE, TRUE);
+        }
+        else if (strncmp(szEvent, "Talk_ChaiKaOFF", 14) == 0 ||
+                 (strncmp(szEvent, "done", 4) == 0 && strncmp(&szEvent[strlen(szEvent) - 13], "E_Talk_ChaiKa", 13) == 0) ||
+                 (strncmp(szEvent, "done", 4) == 0 && strncmp(&szEvent[strlen(szEvent) - 10], "faceslutty", 10) == 0))
+        {
+            CCrustEffect::Finish(pCreature->GetId(), CRUST_EFFECT_WFLOWER_CHAI_DIALOG, FALSE);
+        }
+        else if (strncmp(szEvent, "Talk_YaZehnON", 13) == 0 &&
+                 !CCrustEffect::IsEffectActive(pCreature->GetId(), CRUST_EFFECT_WFLOWER_YAHZ_DIALOG, TRUE))
+        {
+            CCrustEffect::Create(CRUST_EFFECT_WFLOWER_YAHZ_DIALOG, pCreature->GetId(), EFFECT_LOD_NEVER, -2, TRUE, FALSE, TRUE);
+        }
+        else if (strncmp(szEvent, "Talk_YaZehnOFF", 14) == 0 ||
+                 (strncmp(szEvent, "done", 4) == 0 && strncmp(&szEvent[strlen(szEvent) - 13], "E_Talk_YaZhen", 13) == 0) ||
+                 (strncmp(szEvent, "done", 4) == 0 && strncmp(&szEvent[strlen(szEvent) - 9], "faceangry", 9) == 0))
+        {
+            CCrustEffect::Finish(pCreature->GetId(), CRUST_EFFECT_WFLOWER_YAHZ_DIALOG, FALSE);
+        }
     }
 }
 
@@ -919,6 +992,43 @@ int CCreature::GetChiModeCrustEffect()
     }
 
     return CRUST_EFFECT_CHI_MODE;
+}
+
+// PC 0x004B8B70
+BOOL CCreature::RemoveStyleRIM(int nStyle)
+{
+    if (GetAnimBase() == NULL)
+    {
+        return FALSE;
+    }
+    if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) == NULL && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) == NULL)
+    {
+        return FALSE;
+    }
+
+    CStyleTreeStorage* pStyleTree = &g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree;
+    CExoString sModelRims(pStyleTree->m_pStyleGroups[nStyle].m_cModelRims.GetResRefStr());
+    CExoString sStuntModel(pStyleTree->m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr());
+    CExoString sFile("HD0:\\Data\\");
+    if (sModelRims != "")
+    {
+        sFile = sFile + sModelRims;
+        g_pExoResMan->RemoveResourceImageFile(sFile);
+        m_bStyleRIMLoaded = FALSE;
+    }
+
+    if (sStuntModel != "")
+    {
+        sModelRims = pStyleTree->m_pStyleGroups[nStyle].m_cVFXRims.GetResRefStr();
+        if (sModelRims != "")
+        {
+            sFile = "HD0:\\Data\\";
+            sFile = sFile + sModelRims;
+            g_pExoResMan->RemoveResourceImageFile(sFile);
+        }
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // PC 0x004B8DF0
@@ -9691,163 +9801,53 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+// PC 0x004BCC00
+int CCreature::ModifyDamageHealthGiven(int nDamage)
+{
+    int nModified = (int)(nDamage * GetCurrentStyleDescriptor()->m_fHealthDamageModifier);
+
+    if (m_cStatusList.HasStatus(STATUS_DAMAGE_BONUS))
+    {
+        int nBonus = -1;
+        CStatus* pStatus = m_cStatusList.GetStatus(STATUS_DAMAGE_BONUS);
+        if (pStatus)
+        {
+            nBonus = pStatus->m_nFlag;
+        }
+        nModified += nBonus;
+    }
+
+    if (g_pAppBase->GetFocusCreature() == GetId())
+    {
+        nModified = (int)(nModified * m_cFocus.m_fDamage);
+    }
+
+    if (AsCPlayerCreature() && nModified > 0)
+    {
+        CGameOptions* pOptions = g_pAppBase->m_pGameOptions;
+        nModified = (int)(nModified * pOptions->m_afDamageGivenModifier[pOptions->m_nCombatDifficulty]);
+        if (AsCPlayerCreature()->m_nBonusStyleType != -1)
+        {
+            CCombat* pCombat = g_pAppBase->m_pCombat;
+            CStyleGroup* pGroup = pCombat->m_pCombatStyles->m_cStyleTree.GetStyleGroup(GetCurrentStyle());
+            if (pGroup)
+            {
+                int nType = pGroup->m_nType;
+                if (nType == AsCPlayerCreature()->m_nBonusStyleType)
+                {
+                    nModified = (int)(nModified * AsCPlayerCreature()->m_fBonusStyleDamageModifier);
+                }
+            }
+        }
+        if (nModified <= 1)
+        {
+            nModified = 1;
+        }
+    }
+
+    return nModified;
+}
 
 // PC 0x004BD1C0
 int CCreature::GetCurrentStyle()
@@ -9861,61 +9861,61 @@ int CCreature::GetCurrentStyle()
     return m_lStyles[m_nCurrentStyleIndex]->m_nStyle;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x004BD240
 unsigned char CCreature::GetCurrentStyleLevel()
 {
@@ -10625,98 +10625,98 @@ BOOL CCreature::CanAffordStyleSwitch(int nStyle, int bForce)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x004BDAC0
 void CCreature::SetCurrentStyleLevel(unsigned char nLevel)
 {
@@ -10828,6 +10828,65 @@ BOOL CCreature::UpdateCombatPosition(float fDeltaTime)
 
     m_pCombatAI->UpdateCombatPosition(fDeltaTime);
     return TRUE;
+}
+
+// PC 0x004BDCE0
+BOOL CCreature::SameCombatArea(CCreature* pCreature)
+{
+    if (pCreature == NULL)
+    {
+        return FALSE;
+    }
+
+    for (int i = 0; i < m_pTriggerList->m_lTriggers.num; i++)
+    {
+        for (int j = 0; j < pCreature->m_pTriggerList->m_lTriggers.num; j++)
+        {
+            if (m_pTriggerList->GetTriggerAtIndex(i) == pCreature->m_pTriggerList->GetTriggerAtIndex(j))
+            {
+                CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(pCreature->m_pTriggerList->GetTriggerAtIndex(j));
+                if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->m_pCombatAreaInfo &&
+                    pObject->AsCTrigger()->m_pCombatAreaInfo->m_bActive)
+                {
+                    return TRUE;
+                }
+            }
+        }
+    }
+
+    return FALSE;
+}
+
+// PC 0x004BDDE0
+BOOL CCreature::SameCombatArea(CObjectId oidObject)
+{
+    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidObject);
+    if (pObject == NULL)
+    {
+        return FALSE;
+    }
+
+    if (pObject->AsCCreature())
+    {
+        return SameCombatArea(pObject->AsCCreature());
+    }
+
+    if (pObject->AsCArtPlaceable())
+    {
+        CTriggerList* pTriggers = ((CArtPlaceable*)pObject)->m_pTriggerList;
+        for (int i = 0; i < m_pTriggerList->m_lTriggers.num; i++)
+        {
+            for (int j = 0; j < pTriggers->m_lTriggers.num; j++)
+            {
+                if (m_pTriggerList->GetTriggerAtIndex(i) == pTriggers->GetTriggerAtIndex(j))
+                {
+                    return TRUE;
+                }
+            }
+        }
+    }
+
+    return FALSE;
 }
 
 // PC 0x004BE030
@@ -15923,65 +15982,6 @@ void CCreature::IlluminationRestore()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004BF220
 void CCreature::IlluminationSet(Vector vColor, float fDuration)
@@ -16054,6 +16054,25 @@ void FootstepEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pE
     }
 }
 
+// PC 0x004BFD90
+CCreatureAppearance* CCreature::LoadAnimBase(const CResRef& cResRef, unsigned char nAppearanceType)
+{
+    DeleteAnimBaseSafe();
+    delete m_pAppearance;
+    m_pAppearance = NULL;
+
+    m_pAnimBase = new CAnimBaseHead();
+    m_pAnimBase->m_oidOwner = CObjectId(GetId());
+    if (cResRef.IsValid())
+    {
+        m_pAnimBase->LoadModel(cResRef, nAppearanceType);
+        SetPauseAnimation(FALSE);
+    }
+
+    m_pAppearance = new CCreatureAppearance((CAnimBaseHead*)m_pAnimBase);
+    return m_pAppearance;
+}
+
 // PC 0x004C05C0
 void CCreature::SetAlignment(int nAlignment)
 {
@@ -16086,6 +16105,49 @@ void CCreature::SetAlignment(int nAlignment)
         }
 
         m_nAlignment = nAlignment;
+    }
+}
+
+// PC 0x004C1BA0
+CObjectId CCreature::GetClosestTarget()
+{
+    float fClosest = FLT_MAX;
+    CObjectId oidClosest;
+
+    for (int i = 0; i < m_pTriggerList->m_lTriggers.num; i++)
+    {
+        CTrigger* pArea = m_pTriggerList->GetCombatArea(i, TRUE);
+        if (pArea && pArea->m_pCombatAreaInfo)
+        {
+            for (int j = 0; j < pArea->m_pCombatAreaInfo->m_lParticipants.num; j++)
+            {
+                CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+                CCreature* pCreature = pCampaign->GetCreature(pArea->m_pCombatAreaInfo->GetParticipant(j));
+                if (pCreature && pCreature->GetId() != GetId() && IsValidCombatTarget(pCreature))
+                {
+                    float fDistance = fastmag(m_cPositional.m_vPosition - pCreature->m_cPositional.m_vPosition);
+                    if (fDistance < fClosest)
+                    {
+                        fClosest = fDistance;
+                        oidClosest = pCreature->GetId();
+                    }
+                }
+            }
+        }
+    }
+
+    return oidClosest;
+}
+
+// PC 0x004C1CD0
+void CCreature::ResolveBlockEffects()
+{
+    CStyleTreeStorage* pStyleTree = &g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree;
+    CStyleStorage* pStorage = pStyleTree->GetStyleStorage(GetCurrentStyle());
+    if (pStorage)
+    {
+        pStorage->GetNumMoves();
+        ResolveBlockVisualEffects();
     }
 }
 
@@ -16123,6 +16185,40 @@ void CCreature::EndBlockEffects(int bClearStatus)
     {
         CCrustEffect::Finish(GetId(), nEffect, FALSE);
     }
+}
+
+// PC 0x004C21E0
+int CCreature::ResolveTransformation(int nStyle, int bStyleOnly)
+{
+    int nTransformation = 0;
+    int nNone = 0;
+    g_pRules->m_p2DArrays->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, "Transformation", &nTransformation);
+    if (bStyleOnly)
+    {
+        return nTransformation;
+    }
+
+    if (m_cStatusList.HasStatus(STATUS_TRANSFORMED) && nTransformation == 0 &&
+        m_cTransformations.GetCurrentTransformation())
+    {
+        CTransformation* pTransformation = m_cTransformations.GetCurrentTransformation()->AsCTransformation();
+        if (pTransformation)
+        {
+            nTransformation = pTransformation->m_nAppearance;
+            if (!m_cStatusList.HasStatus(STATUS_TRANSFORMING) &&
+                !(m_cStatusList.HasStatus(STATUS_TRANSFORMING) && m_cStatusList.HasStatus(STATUS_TRANSFORMING, 2)))
+            {
+                m_cStatusList.AddStatus(STATUS_TRANSFORMING, -1, 2, FALSE);
+                m_pCombatAI->m_bStatusChanged = TRUE;
+            }
+        }
+    }
+
+    if (nTransformation <= 0 || m_cStatusList.HasStatus(STATUS_NO_TRANSFORMATION))
+    {
+        return nNone;
+    }
+    return nTransformation;
 }
 
 // PC 0x004C2970
@@ -16307,7 +16403,7 @@ CCreature::CCreature()
     m_nDrunkOverride = 0;
     m_nReserved2000 = 0;
     m_nReserved1792 = 0;
-    m_nReserved1652 = 0;
+    m_bStyleRIMLoaded = FALSE;
     m_fReserved1936 = 1.0f;
 }
 

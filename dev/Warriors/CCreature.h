@@ -189,7 +189,7 @@ public:
     BOOL GetIsSelectedHenchman();
     BOOL GetIsHenchman();
     BOOL CheckHexGrid();
-    int RemoveStyleRIM(int);
+    BOOL RemoveStyleRIM(int nStyle);
     int SetPlotGiver(int);
     void SetTravelGiver(int);
     BOOL IsBossCreature();
@@ -520,7 +520,7 @@ public:
     int m_bCombatAITargetted;            // +1640
     int m_nReserved1644;                 // +1644
     int m_nReserved1648;                 // +1648
-    int m_nReserved1652;                 // +1652
+    int m_bStyleRIMLoaded;               // +1652
     CStatusList m_cStatusList;          // +1656
     int m_bDisplayStatusFloaties;        // +1668
     CExoArrayList<CGem*> m_lGems;       // +1672

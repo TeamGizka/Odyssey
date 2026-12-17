@@ -2,6 +2,7 @@
 #define _CAPPBASE_H_
 
 #include "exobase.h"
+#include "cobjectid.h"
 
 class CCampaign;
 class CAIMaster;
@@ -37,6 +38,10 @@ public:
     CGameOptions* m_pGameOptions;           // +184
     unsigned char m_pReserved188[20];       // +188, not named yet
     CWorldTimer* m_pWorldTimer;             // +208
+    unsigned char m_pReserved212[60084];    // +212, not named yet
+    CObjectId m_oidFocusCreature;           // +60296
+
+    CObjectId GetFocusCreature() { return m_oidFocusCreature; }
 };
 
 extern CAppBase* g_pAppBase;

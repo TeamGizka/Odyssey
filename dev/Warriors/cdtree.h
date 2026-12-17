@@ -5,6 +5,10 @@
 
 class Part;
 
+// The collision parts of a creature
+#define CDTREE_PART_FOOT_LEFT   5
+#define CDTREE_PART_FOOT_RIGHT  7
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CCdTree
 //

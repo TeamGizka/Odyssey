@@ -5,6 +5,7 @@
 #include "exoresman.h"
 
 class CStyleStorage;
+class CStyleAnimStorage;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CStyleGroup
@@ -76,23 +77,25 @@ public:
 
     CStyleGroup* GetStyleGroup(unsigned int nStyle)
     {
-        if (nStyle < (unsigned int)m_lStyleGroups.num)
+        if (nStyle < (unsigned int)m_nNumStyleGroups)
         {
-            return &m_lStyleGroups.element[nStyle];
+            return &m_pStyleGroups[nStyle];
         }
         return NULL;
     }
 
     CStyleStorage* GetStyleStorage(unsigned int nStyle)
     {
-        if (nStyle < (unsigned int)m_lStyleGroups.num)
+        if (nStyle < (unsigned int)m_nNumStyleGroups)
         {
-            return m_lStyleGroups.element[nStyle].m_pStyleStorage;
+            return m_pStyleGroups[nStyle].m_pStyleStorage;
         }
         return NULL;
     }
 
-    CExoArrayList<CStyleGroup> m_lStyleGroups; // +0
+    CStyleGroup* m_pStyleGroups;            // +0
+    int m_nNumStyleGroups;                  // +4
+    CStyleAnimStorage* m_pSharedAnimStorage; // +8
 };
 
 #endif
