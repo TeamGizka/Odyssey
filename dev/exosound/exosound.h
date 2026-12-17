@@ -106,14 +106,14 @@ public:
     CExoString m_sName;                     // +16
     unsigned char m_pReserved28[8];         // +28, not named yet
 };
-
 void SoundLog(const char* szFormat, ...);
 void SOUNDAPI_SetNotification(unsigned long nNotification, int nType, _PCSoundCue* pCue, void* pUserData);
-
 class CWaveBank
 {
 public:
     ~CWaveBank();
+    unsigned char m_pReserved0[32];         // +0, not named yet
+    int m_bPrepared;                        // +32, the voice data is ready to play
 };
 
 // A cue of the sound banks by name

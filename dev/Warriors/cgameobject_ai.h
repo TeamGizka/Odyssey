@@ -190,6 +190,7 @@ public:
     BOOL StopConversation();
     BOOL RemoveObjectFromConversation(unsigned long oidObject);
     BOOL RunConversationOneLiner(const CExoString& sDialog, unsigned long oidTarget, int bPlayAnimation);
+    void SetConversation(const CResRef& cDialog) { m_cConversation = cDialog; }
     BOOL UpdateConversation();
     void DisplayFloatingText(CExoLocString sText, unsigned long nColor, unsigned char nType, const CExoString& sSound, int bQueue, float& fDuration, int nParam1, int nParam2, int nParam3, int nParam4, int nParam5);
 

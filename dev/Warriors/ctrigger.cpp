@@ -554,6 +554,77 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
         }
         delete pEvent;
         break;
+    case SCRIPTEVENT_TYPE_CONVERSATION:
+        {
+            // Wait for the voice of whoever speaks first
+            CGameObject* pCaller = g_pAppBase->m_pCampaign->GetGameObject(oidCaller);
+            if (pEvent->GetInteger(0))
+            {
+                if (pCaller && pCaller->GetCGameObject_AI()->m_pVOSoundBank &&
+                    (!pCaller->GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank || !pCaller->GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank->m_bPrepared))
+                {
+                    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                    break;
+                }
+            }
+            else if (GetCGameObject_AI()->m_pVOSoundBank &&
+                     (!GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank || !GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank->m_bPrepared))
+            {
+                g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                break;
+            }
+            SetLockOrientation(FALSE);
+            if (pCaller)
+            {
+                pCaller->SetLockOrientation(FALSE);
+            }
+            GetCGameObject_AI()->m_oidDelayedConversation = oidCaller;
+            GetCGameObject_AI()->SetConversation(CResRef(pEvent->GetString(0)));
+            GetCGameObject_AI()->m_bConversationOneLiner = pEvent->GetInteger(1);
+            pScript = GetScript(SCRIPT_ONDIALOGUE);
+            CExoString sDialogueScript;
+            if (pScript)
+            {
+                sDialogueScript = pScript->GetResRefStr();
+            }
+            if (sDialogueScript.IsEmpty())
+            {
+                sDialogueScript = "W_G0_Conversat";
+            }
+            g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.m_nId, sDialogueScript.CStr());
+            g_pAppBase->m_pVirtualMachine->RunScript(&sDialogueScript, m_oidSelf.m_nId, TRUE);
+            delete pEvent;
+        }
+        break;
+    case SCRIPTEVENT_TYPE_ONELINER:
+        if (!GetCGameObject_AI()->m_pVOSoundBank ||
+            (GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank && GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank->m_bPrepared))
+        {
+            SetLockOrientation(FALSE);
+            RunConversationOneLiner(pEvent->GetString(0), g_pAppBase->m_pCampaign->GetPlayerCreature()->m_oidSelf.m_nId, pEvent->GetInteger(0));
+            delete pEvent;
+        }
+        else
+        {
+            g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+        }
+        break;
+    case SCRIPTEVENT_TYPE_SUBCOMBATENDSCRIPT:
+        if (m_pCombatAreaInfo)
+        {
+            CExoString sEndScript;
+            CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(m_pCombatAreaInfo->m_oidTrigger);
+            if (pObject && pObject->AsCTrigger())
+            {
+                pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATEND)->CopyToString(sEndScript);
+            }
+            if (!sEndScript.IsEmpty())
+            {
+                g_pAppBase->m_pVirtualMachine->RunScript(&sEndScript, m_pCombatAreaInfo->m_oidTrigger.m_nId, TRUE);
+            }
+        }
+        delete pEvent;
+        break;
     case SCRIPTEVENT_TYPE_COMBATEND:
         pScript = GetScript(SCRIPT_ONCOMBATEND);
         if (pScript)
@@ -570,77 +641,6 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
     cData.Free();
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

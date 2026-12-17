@@ -12,7 +12,6 @@
 
 class CTrigger;
 class CScriptEvent;
-
 // The scripts of a trigger (nwscript SCRIPT_*).
 #define SCRIPT_ONENTER                  1
 #define SCRIPT_ONEXIT                   2
@@ -23,6 +22,7 @@ class CScriptEvent;
 #endif
 #define SCRIPT_ONTRAPTRIGGERED          8
 #define SCRIPT_ONSPAWN                  20
+#define SCRIPT_ONDIALOGUE               13
 #define SCRIPT_ONCOMBATEND              19
 #define SCRIPT_ONSUBCOMBATSTART         28
 #define SCRIPT_ONSUBCOMBATEND           29
