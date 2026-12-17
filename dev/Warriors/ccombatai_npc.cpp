@@ -16,6 +16,8 @@
 #include "ccampaign.h"
 #include "ccreatureappearance.h"
 #include "crules.h"
+#include "ccombat.h"
+#include "ccutscenemoves.h"
 #include "cgameobject.h"
 
 // The intelligence levels of rank.2da (the flags of STATUS_ATTACK_OPENING)
@@ -219,7 +221,7 @@ int CCombatAI::SelectIndexUsingCDF(float* pfCDF, int nCount)
 }
 
 // PC 0x00437620
-BOOL CCombatAI::RandomChance(float fChance)
+BOOL CCombatAI::ThrowCoin(float fChance)
 {
     if (rand() * RAND_SCALE <= fChance)
     {
@@ -246,12 +248,16 @@ float CCombatAI::GetSlamBreakChance()
 // PC 0x00437710
 BOOL CCombatAI::UseSlamAttack()
 {
-    if (m_pTarget->GetStatus(STATUS_BLOCKING) && m_fSlamPower > 0.0f && m_nCombatAIState != COMBATAI_STATE_NONE &&
-        RandomChance(m_nSlamChance * 0.01f))
+    BOOL bResult = FALSE;
+    if (m_pTarget->GetStatus(STATUS_BLOCKING) && m_fSlamPower > 0.0f && m_nCombatAIState != COMBATAI_STATE_NONE)
     {
-        return TRUE;
+        int nSlamChance = m_nSlamChance;
+        if (ThrowCoin(nSlamChance * 0.01f))
+        {
+            bResult = TRUE;
+        }
     }
-    return FALSE;
+    return bResult;
 }
 
 // TODO 0x00437770 CCombatAI::FindTargetOrientation(Vector,
@@ -261,23 +267,21 @@ BOOL CCombatAI::DoFastAttack()
 {
     BOOL bResult = FALSE;
     int nIntelligence = m_nIntelligence;
-    if (m_bFastAttackDisabled)
+    if (!m_bFastAttackDisabled)
     {
-        return bResult;
-    }
-
-    if (nIntelligence == COMBATAI_INTELLIGENCE_HIGH && m_pTarget->GetStatus(STATUS_ATTACK_OPENING, nIntelligence))
-    {
-        return TRUE;
-    }
-    if ((nIntelligence == COMBATAI_INTELLIGENCE_HIGH || nIntelligence == COMBATAI_INTELLIGENCE_MEDIUM) &&
-        m_pTarget->GetStatus(STATUS_ATTACK_OPENING, COMBATAI_INTELLIGENCE_MEDIUM))
-    {
-        return TRUE;
-    }
-    if (m_pTarget->GetStatus(STATUS_ATTACK_OPENING, COMBATAI_INTELLIGENCE_LOW))
-    {
-        return TRUE;
+        if (nIntelligence == COMBATAI_INTELLIGENCE_HIGH && m_pTarget->GetStatus(STATUS_ATTACK_OPENING, nIntelligence))
+        {
+            bResult = TRUE;
+        }
+        else if ((nIntelligence == COMBATAI_INTELLIGENCE_HIGH || nIntelligence == COMBATAI_INTELLIGENCE_MEDIUM) &&
+            m_pTarget->GetStatus(STATUS_ATTACK_OPENING, COMBATAI_INTELLIGENCE_MEDIUM))
+        {
+            bResult = TRUE;
+        }
+        else if (m_pTarget->GetStatus(STATUS_ATTACK_OPENING, COMBATAI_INTELLIGENCE_LOW))
+        {
+            bResult = TRUE;
+        }
     }
     return bResult;
 }
@@ -287,23 +291,21 @@ BOOL CCombatAI::DoFastBlock()
 {
     BOOL bResult = FALSE;
     int nIntelligence = m_nIntelligence;
-    if (m_bFastBlockDisabled)
+    if (!m_bFastBlockDisabled)
     {
-        return bResult;
-    }
-
-    if (nIntelligence == COMBATAI_INTELLIGENCE_HIGH && m_pTarget->GetStatus(STATUS_ATTACK_OPENING, nIntelligence))
-    {
-        return TRUE;
-    }
-    if ((nIntelligence == COMBATAI_INTELLIGENCE_HIGH || nIntelligence == COMBATAI_INTELLIGENCE_MEDIUM) &&
-        m_pTarget->GetStatus(STATUS_ATTACK_OPENING, COMBATAI_INTELLIGENCE_MEDIUM))
-    {
-        return TRUE;
-    }
-    if (m_pTarget->GetStatus(STATUS_ATTACK_OPENING, COMBATAI_INTELLIGENCE_LOW))
-    {
-        return TRUE;
+        if (nIntelligence == COMBATAI_INTELLIGENCE_HIGH && m_pTarget->GetStatus(STATUS_ATTACK_OPENING, nIntelligence))
+        {
+            bResult = TRUE;
+        }
+        else if ((nIntelligence == COMBATAI_INTELLIGENCE_HIGH || nIntelligence == COMBATAI_INTELLIGENCE_MEDIUM) &&
+            m_pTarget->GetStatus(STATUS_ATTACK_OPENING, COMBATAI_INTELLIGENCE_MEDIUM))
+        {
+            bResult = TRUE;
+        }
+        else if (m_pTarget->GetStatus(STATUS_ATTACK_OPENING, COMBATAI_INTELLIGENCE_LOW))
+        {
+            bResult = TRUE;
+        }
     }
     return bResult;
 }
@@ -336,15 +338,16 @@ BOOL CCombatAI::IAmBeingDamaged()
 // PC 0x00437B10
 BOOL CCombatAI::CheckOrientation()
 {
+    BOOL bResult = TRUE;
     Vector vOrientation = m_pCreature->m_cPositional.m_vOrientation;
     vOrientation.FastNormalize();
     m_vDesiredOrientation.FastNormalize();
     float fDot = vOrientation * m_vDesiredOrientation;
-    if (fDot >= 0.5f && fDot <= 1.001f)
+    if (fDot < 0.5f || fDot > 1.001f)
     {
-        return TRUE;
+        bResult = FALSE;
     }
-    return FALSE;
+    return bResult;
 }
 
 // TODO 0x00437B90 CCombatAI::AddTauntingAnimation()
@@ -377,8 +380,8 @@ void CCombatAI::CleanMovementVariables()
     m_bScriptedMove = FALSE;
     m_bMoving = FALSE;
     m_bRotating = FALSE;
-    m_fMoveDistance = 0.0f;
-    m_fRotateDistance = 0.0f;
+    m_vMovePosition.m_fX = 0.0f;
+    m_vMovePosition.m_fY = 0.0f;
     m_bMovingToPosition = FALSE;
     m_nMoveDirection = 0;
     m_nRotateDirection = 0;
@@ -503,7 +506,34 @@ BOOL CCombatAI::GetIdle()
     return FALSE;
 }
 
-// TODO 0x00438930 CCombatAI::WaitForScriptedMoveReorientation()
+// PC 0x00438930
+int CCombatAI::WaitForScriptedMoveReorientation()
+{
+    BOOL bWait = FALSE;
+    if (m_pCreature->m_bCombatAITargetted)
+    {
+        if (!m_pCreature->GetStatus(STATUS_SCRIPTED_MOVE_HOLD))
+        {
+            if (IAmBeingDamaged())
+            {
+                CleanMovementVariables();
+            }
+            else if (!m_bRotating)
+            {
+                g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->StartCreatureMovement(m_pCreature);
+            }
+            else if (m_nMoveState == 2 || m_nMoveState == 3)
+            {
+                g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->CalculateNewPosition(m_pCreature, m_nMoveState, m_vMovePosition);
+            }
+        }
+        else
+        {
+            bWait = TRUE;
+        }
+    }
+    return bWait;
+}
 
 // TODO 0x00438A00 CCombatAI::SetDamageRanges()
 
@@ -697,10 +727,14 @@ void CCombatAI::MoveCloser(float fDistance)
     if (m_pCreature->m_pAppearance != NULL && !(m_pCreature->m_pAppearance->m_fWalkSpeed * g_pAppBase->m_fFrameTime > fDistance))
     {
         if (m_pCreature->m_nReserved1636 == -1 && !m_pCreature->m_bCombatAITargetted && m_nAdvancedEvasionChance > 0.0f &&
-            fDistance > 5.0f && !m_pCreature->GetStatus(STATUS_EVASION) && RandomChance(m_nAdvancedEvasionChance * 0.01f))
+            fDistance > 5.0f && !m_pCreature->GetStatus(STATUS_EVASION))
         {
-            DoEvasion(-1);
-            return;
+            int nChance = m_nAdvancedEvasionChance;
+            if (ThrowCoin(nChance * 0.01f))
+            {
+                DoEvasion(COMBATAI_EVADE_FORWARD);
+                return;
+            }
         }
         m_pCombatQueue->AddElement(COMBATAI_MOVE_CLOSER, 0, fDistance, Vector(0.0f, 0.0f, 0.0f));
     }
@@ -732,7 +766,42 @@ void CCombatAI::Rotate(float fDistance, int bLeft)
 
 // TODO 0x0043BD30 CCombatAI::AvoidObstacle()
 
-// TODO 0x0043BFD0 CCombatAI::OpponentChanged()
+// PC 0x0043BFD0
+void CCombatAI::OpponentChanged()
+{
+    CCreature* pCreature = m_pCreature;
+    if (pCreature != NULL && !pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+    {
+        m_pCombatQueue->m_lElements.num = 0;
+        if (GetIsMoving(TRUE) && !m_pCreature->m_bCombatAITargetted)
+        {
+            CleanMovementVariables();
+        }
+
+        if (m_pCreature->GetStatus(STATUS_BLOCKING))
+        {
+            m_pCreature->m_nCombatModeState = TRUE;
+            if (!m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
+            {
+                m_pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+            }
+        }
+
+        if (GetIdle())
+        {
+            m_pCreature->m_nCombatModeTimer = TRUE;
+            if (!m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
+            {
+                m_pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+            }
+        }
+        else if (m_pCreature->GetStatus(STATUS_HEALING))
+        {
+            m_pCreature->m_nCombatModeTarget = 0;
+            m_pCreature->SetStatus(STATUS_HEALING, FALSE, (unsigned int)-1, 2.0f);
+        }
+    }
+}
 
 // TODO 0x0043C0D0 CCombatAIQueue::VerifyNextMovePosition(CCreature*)
 

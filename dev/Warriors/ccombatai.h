@@ -65,11 +65,13 @@ public:
     void MoveToPosition(Vector vPosition, int nMove);
     int DoEvasion(int nDirection);
     void QueueEvasion(int nDirection);
+    int WaitForScriptedMoveReorientation();
+    void OpponentChanged();
     int GetAvoidCombatState(int nState);
     void CleanAvoidStates();
     int GetDamageRange(int nDamage);
     float GetSlamBreakChance();
-    BOOL RandomChance(float fChance);
+    BOOL ThrowCoin(float fChance);
 
     CObjectId m_oidCreature;                // +0
     CCreature* m_pCreature;                 // +4
@@ -93,9 +95,8 @@ public:
     int m_nReserved160;                     // +160, not named yet
     int m_nReserved164;                     // +164, not named yet
     Vector m_vDesiredOrientation;           // +168
-    float m_fMoveDistance;                  // +180
-    float m_fRotateDistance;                // +184
-    unsigned char m_pReserved188[8];        // +188, not named yet
+    Vector m_vMovePosition;                 // +180
+    int m_nMoveState;                       // +192
     int m_nCombatAIState;                   // +196
     unsigned char m_pReserved200[16];       // +200, not named yet
     int m_bScriptedMove;                    // +216

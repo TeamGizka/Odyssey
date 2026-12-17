@@ -2,6 +2,7 @@
 #define _CCUTSCENEMOVES_H_
 
 #include "exobase.h"
+#include "../Math3D/math3d.h"
 
 class CCreature;
 
@@ -35,6 +36,8 @@ public:
     void RemoveCutsceneMove(int nIndex, int bResetCreatures, int bUnused);
     int ExecuteNextCutsceneMove(int nIndex, int bStart);
     void PostMessage(int nMessage, CCutsceneStyleMove* pMove);
+    void StartCreatureMovement(CCreature* pCreature);
+    void CalculateNewPosition(CCreature* pCreature, int nMoveState, Vector vPosition);
 
     CExoArrayList<CCutsceneStyleMove*> m_lMoves; // +0
 };
