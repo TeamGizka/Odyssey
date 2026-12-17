@@ -49,6 +49,10 @@ typedef void (CGuiObject::*PFNGUIEVENT)(CGuiControl* pControl, long nParam);
 #define GUIEVENT_MOUSE_DOWN         35
 #define GUIEVENT_MOUSE_UP           36
 #define GUIEVENT_MOUSE_MOVE         37
+#define GUIEVENT_MOUSE_MIDDLE_DOWN  37
+#define GUIEVENT_MOUSE_MIDDLE_UP    38
+#define GUIEVENT_MOUSE_RIGHT_DOWN   39
+#define GUIEVENT_MOUSE_RIGHT_UP     40
 #define GUIEVENT_MOUSE_FIRST        33
 #define GUIEVENT_MOUSE_LAST         40
 #define GUIEVENT_SELECT             41
@@ -276,14 +280,8 @@ public:
     }
     virtual CGuiControl* GetNextValidControl(int nDirection);
 
-    void SetMoveToControl(int nDirection, CGuiControl* pControl)
-    {
-        m_apMoveToControl[nDirection] = pControl;
-    }
-    CGuiControl* GetMoveToControl(int nDirection)
-    {
-        return m_apMoveToControl[nDirection];
-    }
+    void SetMoveToControl(int nDirection, CGuiControl* pControl);
+    int GetMoveToControl(int nDirection);
 
     CGuiControl* m_apMoveToControl[GUI_NAVIGATE_DIRECTIONS];
 };

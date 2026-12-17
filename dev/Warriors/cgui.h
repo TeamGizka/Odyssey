@@ -36,8 +36,8 @@ public:
 
     int m_nX;
     int m_nY;
-    int m_nScreenX;
-    int m_nScreenY;
+    unsigned long m_nClickTime;
+    int m_nClickCount;
     int m_nLastX;
     int m_nLastY;
     int m_nDeltaX;
@@ -50,14 +50,39 @@ public:
     unsigned long m_bMiddleClick : 1;
     unsigned long m_bDoubleClick : 1;
     unsigned long m_bWheelEvent : 1;
-    unsigned long m_nMouseFlagsUnused : 27;
-    int m_nLastButtons;
+    unsigned long m_bMouseEnter : 1;
+    unsigned long m_nMouseFlagsUnused : 26;
+    unsigned long m_bLeftRelease : 1;
+    unsigned long m_bRightRelease : 1;
+    unsigned long m_bMiddleRelease : 1;
+    unsigned long m_nReleaseFlagsUnused : 29;
     int m_nButtons;
     int m_nWheel;
     int m_nButtonEvent;
     int m_nTagCount;
     int m_nTagIndex;
     int m_nTagLast;
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiGameDrawBlock
+//
+//  Held by a panel that stops the game being drawn behind it; the count says
+//  whether any panel does.
+///////////////////////////////////////////////////////////////////////////////
+class CGuiGameDrawBlock
+{
+public:
+    CGuiGameDrawBlock()
+    {
+        ++m_nRequests;
+    }
+    virtual ~CGuiGameDrawBlock()
+    {
+        --m_nRequests;
+    }
+
+    static int m_nRequests;
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -166,11 +191,12 @@ public:
     unsigned long m_bModal : 1;
     unsigned long m_bDrawGame : 1;
     unsigned long m_bCenter : 1;
-    unsigned long m_bOwnsControls : 1;
+    unsigned long m_bNeedToDraw : 1;
     unsigned long m_bToBeDeleted : 1;
     unsigned long m_nExitState : 2;
     unsigned long m_bGrabsInput : 1;
-    unsigned long m_nPanelFlagsUnused : 22;
+    unsigned long m_bPassInputToControl : 1;
+    unsigned long m_nPanelFlagsUnused : 21;
     unsigned char m_nFullScreenBG;
     float m_fAlpha;
     Vector m_vColor;
@@ -181,8 +207,8 @@ public:
     int m_bDrawControls;
     unsigned int m_nTutorial;
     CGuiEventScheduler m_cEventScheduler;
-    CGuiObject* m_pGameDrawing;
-    int m_bWantsGameDrawing;
+    CGuiGameDrawBlock* m_pGameDrawBlock;
+    int m_bStopsGameDrawing;
     CInputTypeManager* m_pInputTypeManager;
     int m_bWantsInput;
 };
