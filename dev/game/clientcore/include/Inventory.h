@@ -206,6 +206,9 @@ public:
     unsigned int GetActiveWeaponSet() const;
     unsigned int GetWeaponSetCount() const;
     void SetActiveWeaponSet(unsigned int a_nWeaponSet);
+
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrActiveWeaponSet;
+    unsigned char m_aEquipmentState[56];
 };
 
 class Inventory : public ItemLocation

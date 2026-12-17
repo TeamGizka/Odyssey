@@ -461,7 +461,7 @@ void CCParty::Update(float a_fDeltaTime)
             }
         }
     }
-    g_pAppManager->m_ProgressDisplay.Update(this, a_fDeltaTime, false);
+    g_pAppManager->m_KeyboardLCD.Update(this, a_fDeltaTime, false);
 }
 
 // PC 0x006310C0
@@ -1688,7 +1688,7 @@ void CCParty::UpdatePartyState()
         int nGameMode = pApp->GetGameMode();
         if (nGameMode == 0 || nGameMode == 1)
         {
-            g_pAppManager->m_ProgressDisplay.Update(this, 0.0f, true);
+            g_pAppManager->m_KeyboardLCD.Update(this, 0.0f, true);
         }
     }
     UpdateMemberAttributes();
@@ -2607,7 +2607,7 @@ CCParty::CCParty(void* a_pOwner, unsigned int a_nId)
             m_nMaxLevel = i;
         }
     }
-    g_pAppManager->m_ProgressDisplay.Show();
+    g_pAppManager->m_KeyboardLCD.Show();
 }
 
 // PC 0x0063B830

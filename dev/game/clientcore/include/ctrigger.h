@@ -20,6 +20,8 @@ public:
     virtual CCTrigger* AsAreaTransition() { return 0; }
     virtual void OnLeaderEnter(bool a_bLeader) {}
     virtual void OnLeaderExit(bool a_bLeader) {}
+
+    unsigned char m_aTriggerState[208];
 };
 
 #endif // CTRIGGER_H

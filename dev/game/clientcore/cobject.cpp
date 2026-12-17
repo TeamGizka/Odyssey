@@ -978,13 +978,18 @@ void CCObject::UpdateHighlight()
         SetHighlightState(0);
         return;
     }
-    CCWayPoint* pWayPoint = AsWayPoint();
-    if (pWayPoint && pWayPoint->m_pMapNote)
+    CCPlaceable* pPlaceable = AsPlaceable();
+    if (pPlaceable && pPlaceable->m_bHighlightAlways)
     {
-        pWayPoint->SetHighlightState(2);
+        pPlaceable->SetHighlightState(2);
         return;
     }
-    if (g_bHighlightAll || m_bHovered || m_bForceHighlight)
+    if (g_bHighlightAll)
+    {
+        SetHighlightState(1);
+        return;
+    }
+    if (m_bHovered || m_bForceHighlight)
     {
         SetHighlightState(1);
         return;

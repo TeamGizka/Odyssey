@@ -47,6 +47,7 @@ public:
     unsigned char m_aStatsData[312];
     CreaturePropertyList m_Properties;
     void*         m_pPlayerStats;
+    unsigned char m_aStatsTail[8];
 };
 
 class CreatureAppearance
@@ -466,13 +467,21 @@ public:
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrNewlyAcquired;
     unsigned char m_aItemFlags[48];
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAbilityID;
+    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrRecipeID;
+    unsigned char m_aItemTail[128];
 };
 
 class CCWayPoint : public CCObject
 {
 public:
-    unsigned char m_aWaypointState[428];
-    void*         m_pMapNote;
+    bool          m_bHasMapNote;
+    unsigned char m_aHasMapNotePad[3];
+    bool          m_bMapNoteEnabled;
+    unsigned char m_aMapNoteEnabledPad[3];
+    int           m_nMapNoteType;
+    SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrMapNote;
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIcon;
+    unsigned char m_aWaypointTail[8];
 };
 
 class CCPlaceable : public CCObject, public ItemPossessor
@@ -480,13 +489,16 @@ class CCPlaceable : public CCObject, public ItemPossessor
 public:
     unsigned char m_aPlaceableState[172];
     unsigned short m_nSoundMaterial;
-    unsigned char m_aPlaceableData[270];
+    unsigned char m_aPlaceableData[250];
+    int           m_bHighlightAlways;
+    unsigned char m_aPlaceableData2[16];
     int           m_bLinked;
     unsigned char m_aLinkState[116];
     SmartData::Attribute<ItemRepository*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrInventory;
     unsigned char m_aRoomState[32];
     int           m_nFrontRoomId;
     int           m_nBackRoomId;
+    unsigned char m_aPlaceableTail[64];
 };
 
 enum

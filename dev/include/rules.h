@@ -6,8 +6,10 @@
 class CRules
 {
 public:
-    void*          m_pRulesData;
+    virtual ~CRules();
+
     CTwoDimArrays* m_p2DArrays;
+    void*          m_pRulesData;
 
     bool Get2DAFloat(int n2DA, int nRow, unsigned int nColumn, float& fValue);
 };

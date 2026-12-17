@@ -14,6 +14,7 @@ public:
     void**        m_pModes;
     unsigned char m_aModeState[4];
     void*         m_pCamera;
+    unsigned char m_aControllerTail[116];
 };
 
 class CConversationManager

@@ -191,7 +191,7 @@ public:
     ECBase::ECDynArray<unsigned int> m_aGameObjects;
     unsigned char m_aObjectListState[16];
     int           m_nPosGameObjects;
-    unsigned char m_aAreaTail[36];
+    unsigned char m_aAreaTail[52];
 };
 
 class TutorialControl

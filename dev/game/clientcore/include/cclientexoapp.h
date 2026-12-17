@@ -4,6 +4,7 @@
 #include "../Shared/BaseClasses/ECString.h"
 #include "../include/Message.h"
 #include "../SmartData/Attribute.h"
+#include "../SmartData/SmartObject.h"
 
 class CGameObject;
 class CCArea;
@@ -55,21 +56,25 @@ public:
     MutableGFFStructInstance GetPartyStruct();
 };
 
-class ProgressDisplay
+class CKeyboardLCD
 {
 public:
+    virtual ~CKeyboardLCD();
     void Show();
     void Update(CCParty* a_pParty, float a_fDeltaTime, bool a_bForce);
 
-    unsigned char m_aDisplayData[48];
+    unsigned char m_aDisplayData[44];
 };
 
-class CCPlayer
+class CCPlayer : public SmartData::SmartObject
 {
 public:
-    unsigned char m_aPlayerState[88];
     CCParty*      m_pParty;
     unsigned int  m_nCreatureId;
+    unsigned int  m_nPlayerState;
+    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrMapZoom;
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrLegendVisible;
+    unsigned char m_aPlayerTail[8];
 };
 
 class CAIMaster
@@ -125,7 +130,7 @@ public:
     unsigned char  m_aGameState[28];
     GameModeController* m_pGameModeController;
     unsigned char  m_aLoadingState[4];
-    ProgressDisplay m_ProgressDisplay;
+    CKeyboardLCD   m_KeyboardLCD;
     CCSaveGame*    m_pSaveGame;
     unsigned char  m_aDisplayState[8];
     GUI::DragonAgeGUISystem* m_pGUISystem;
@@ -135,6 +140,7 @@ public:
     int            m_bApplicationIdsMatch;
     unsigned char  m_aNetworkState[204];
     unsigned int   m_nModuleId;
+    unsigned char  m_aExoAppTail[52];
 };
 
 class CJournal
