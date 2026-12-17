@@ -813,7 +813,7 @@ void CTrigger::OnEnterAreaTransition()
         {
             g_pAppBase->m_pGuiManager->NewPanel(PANEL_IN_GAME_LOOP, 0);
         }
-        ((CPanelInGameLoop*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_IN_GAME_LOOP))->SetActivePage(INGAMELOOP_PAGE_DEMO_END);
+        ((CPanelInGameLoop*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_IN_GAME_LOOP))->SetActivePage(PANEL_WORLD_MAP);
         ((CPanelInGameLoop*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_IN_GAME_LOOP))->LockCurrentPage(TRUE);
         return;
     }

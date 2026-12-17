@@ -304,6 +304,10 @@ class CGuiLabel : public CGuiControl
 public:
     CGuiLabel()
     {
+        m_bIgnoreMouse = TRUE;
+        m_bMouseClicks = FALSE;
+        m_bHilightOnOver = FALSE;
+        m_bSelectable = FALSE;
     }
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);

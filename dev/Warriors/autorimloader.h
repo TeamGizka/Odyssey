@@ -15,6 +15,8 @@ public:
     CAutoFullscreenGuiRimLoader(int nFlags);
     ~CAutoFullscreenGuiRimLoader();
 
+    void CompleteLoad();
+
     CAutoRimLoader* m_pRimLoader;           // +0
 };
 

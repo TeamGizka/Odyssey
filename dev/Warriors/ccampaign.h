@@ -119,7 +119,9 @@ public:
     unsigned char m_pReserved784[4];        // +784, not named yet
     CCombatRetryData* m_pCombatRetryData;   // +788
     int m_bCombatStyleShoutOverride;        // +792
-    unsigned char m_pReserved796[36];       // +796, not named yet
+    unsigned char m_pReserved796[4];        // +796, not named yet
+    int m_nInGameLoopTab;                   // +800
+    unsigned char m_pReserved804[28];       // +804, not named yet
     int m_nDialogShotConstraint;            // +832
     unsigned char m_pReserved836[12];       // +836, not named yet
     int m_nLoadType;                        // +848, CAMPAIGN_LOAD_

@@ -3,6 +3,11 @@
 
 #include "../Warriors/Lti/inputsettings.h"
 
+struct _DIMOUSESTATE;
+
+// The state of the mouse read this frame
+extern _DIMOUSESTATE* g_MouseState;
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CXbInput
 //

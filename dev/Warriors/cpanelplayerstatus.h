@@ -29,6 +29,7 @@ public:
 
     void AddStatus(ePlayerStatus nStatus, float fDuration, int nValue, const char* szText, int nSound);
     void RemoveStatus(ePlayerStatus nStatus);
+    int IsStatusActive(ePlayerStatus nStatus);
 };
 
 #endif
