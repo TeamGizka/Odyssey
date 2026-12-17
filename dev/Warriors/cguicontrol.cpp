@@ -6,6 +6,7 @@
 
 #include "cgui.h"
 #include "resgff.h"
+#include "../Aurora/aurora.h"
 
 // PC 0x00521E70
 CGuiControl::CGuiControl()
@@ -228,6 +229,21 @@ void CGuiControl::Load(CResGFF* pGFF, CResStruct& cStruct)
     SetExtent(m_cExtent);
     m_nID = pGFF->ReadFieldINT(&cStruct, "ID", bSuccess, -1);
     m_b6VertexPoly = pGFF->ReadFieldBYTE(&cStruct, "Obj_6VertexPoly", bSuccess, 0);
+}
+// PC 0x00520810
+CGuiControl::~CGuiControl()
+{
+    if (m_pParent)
+    {
+        if (m_pParent->m_pMouseCapture == this)
+        {
+            m_pParent->ReleaseMouse(this);
+        }
+        if (m_pParent->m_pMouseOver == this)
+        {
+            m_pParent->m_pMouseOver = NULL;
+        }
+    }
 }
 // PC 0x00521F30
 void CGuiControl::AddEvent(int nEvent, CGuiObject* pObject,
@@ -1132,53 +1148,53 @@ void CGuiSlider::SetExtent(const CGuiExtent& cExtent)
     cThumb = m_cThumb.GetImageExtent();
     if (m_nMaxValue > 0)
     {
-        if (m_cExtent.m_nHeight <= m_cExtent.m_nWidth)
-        {
-            cThumb.m_nHeight = m_cExtent.m_nHeight;
-            cThumb.m_nTop = m_cExtent.m_nTop;
-            if (m_cExtent.m_nWidth <= cThumb.m_nWidth)
-            {
-                cThumb.m_nLeft = 0;
-                cThumb.m_nWidth = m_cExtent.m_nWidth;
-            }
-            else
-            {
-                cThumb.m_nLeft = m_cExtent.m_nLeft +
-                    m_nCurValue * (m_cExtent.m_nWidth - cThumb.m_nWidth) / m_nMaxValue;
-            }
-        }
-        else
+        if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
         {
             cThumb.m_nWidth = m_cExtent.m_nWidth;
             cThumb.m_nLeft = m_cExtent.m_nLeft;
-            if (m_cExtent.m_nHeight <= cThumb.m_nHeight)
+            if (m_cExtent.m_nHeight > cThumb.m_nHeight)
+            {
+                cThumb.m_nTop = m_cExtent.m_nTop +
+                    m_nCurValue * (m_cExtent.m_nHeight - cThumb.m_nHeight) / m_nMaxValue;
+            }
+            else
             {
                 cThumb.m_nTop = 0;
                 cThumb.m_nHeight = m_cExtent.m_nHeight;
             }
+        }
+        else
+        {
+            cThumb.m_nHeight = m_cExtent.m_nHeight;
+            cThumb.m_nTop = m_cExtent.m_nTop;
+            if (m_cExtent.m_nWidth > cThumb.m_nWidth)
+            {
+                cThumb.m_nLeft = m_cExtent.m_nLeft +
+                    m_nCurValue * (m_cExtent.m_nWidth - cThumb.m_nWidth) / m_nMaxValue;
+            }
             else
             {
-                cThumb.m_nTop = m_cExtent.m_nTop +
-                    m_nCurValue * (m_cExtent.m_nHeight - cThumb.m_nHeight) / m_nMaxValue;
+                cThumb.m_nLeft = 0;
+                cThumb.m_nWidth = m_cExtent.m_nWidth;
             }
         }
     }
     else
     {
-        if (m_cExtent.m_nHeight <= m_cExtent.m_nWidth)
-        {
-            cThumb.m_nHeight = m_cExtent.m_nHeight;
-            if (cThumb.m_nWidth >= m_cExtent.m_nWidth)
-            {
-                cThumb.m_nWidth = m_cExtent.m_nWidth;
-            }
-        }
-        else
+        if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
         {
             cThumb.m_nWidth = m_cExtent.m_nWidth;
             if (cThumb.m_nHeight >= m_cExtent.m_nHeight)
             {
                 cThumb.m_nHeight = m_cExtent.m_nHeight;
+            }
+        }
+        else
+        {
+            cThumb.m_nHeight = m_cExtent.m_nHeight;
+            if (cThumb.m_nWidth >= m_cExtent.m_nWidth)
+            {
+                cThumb.m_nWidth = m_cExtent.m_nWidth;
             }
         }
         cThumb.m_nLeft = m_cExtent.m_nLeft;
@@ -1231,12 +1247,15 @@ void CGuiSlider::Load(CResGFF* pGFF, CResStruct& cStruct)
 // PC 0x0051F610
 int CGuiSlider::GetValueFromPosition(int nPosition)
 {
+    CGuiExtent cExtent = m_cExtent;
+    CGuiExtent cThumb = m_cThumb.m_cExtent;
+
     if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
     {
-        int nOffset = nPosition - m_cExtent.m_nTop;
-        if (nOffset > 0 && m_cThumb.m_cExtent.m_nHeight < m_cExtent.m_nHeight)
+        int nOffset = nPosition - cExtent.m_nTop;
+        if (nOffset > 0 && cThumb.m_nHeight < cExtent.m_nHeight)
         {
-            int nRange = m_cExtent.m_nHeight - m_cThumb.m_cExtent.m_nHeight;
+            int nRange = cExtent.m_nHeight - cThumb.m_nHeight;
             if (nOffset < nRange)
             {
                 return nOffset * m_nMaxValue / nRange;
@@ -1245,10 +1264,10 @@ int CGuiSlider::GetValueFromPosition(int nPosition)
         }
         return 0;
     }
-    int nOffset = nPosition - m_cExtent.m_nLeft;
-    if (nOffset > 0 && m_cThumb.m_cExtent.m_nWidth < m_cExtent.m_nWidth)
+    int nOffset = nPosition - cExtent.m_nLeft;
+    if (nOffset > 0 && cThumb.m_nWidth < cExtent.m_nWidth)
     {
-        int nRange = m_cExtent.m_nWidth - m_cThumb.m_cExtent.m_nWidth;
+        int nRange = cExtent.m_nWidth - cThumb.m_nWidth;
         if (nOffset < nRange)
         {
             return nOffset * m_nMaxValue / nRange;
@@ -1426,4 +1445,398 @@ void CGuiSlider::HandleInputEvent(int nEvent, long nParam)
         }
     }
     CGuiNavigable::HandleInputEvent(nEvent, nParam);
+}
+// PC 0x00522080
+CGuiProgressBar::CGuiProgressBar()
+{
+    m_bStartFromLeft = TRUE;
+    m_nMaxValue = 0;
+    m_nCurValue = 0;
+}
+// PC 0x0051F6C0
+void CGuiProgressBar::Initialize(const CGuiExtent& cExtent,
+                                 const CGuiBorderParams& cBorder,
+                                 const CGuiBorderParams& cFill)
+{
+    m_cExtent = cExtent;
+    m_cBorder.Initialize(m_cExtent, cBorder);
+    m_cFill.Initialize(m_cExtent, cFill);
+    SetExtent(m_cExtent);
+    m_bIgnoreMouse = TRUE;
+    m_bMouseClicks = FALSE;
+    m_bHilightOnOver = FALSE;
+    m_bSelectable = FALSE;
+}
+// PC 0x0051F720
+void CGuiProgressBar::Initialize(const CGuiExtent& cExtent,
+                                 CGuiProgressBar* pProto)
+{
+    Initialize(cExtent, pProto->m_cBorder.m_cParams, pProto->m_cFill.m_cParams);
+}
+// PC 0x0051F740
+void CGuiProgressBar::SetExtent(const CGuiExtent& cExtent)
+{
+    SetExtent(cExtent, 0.0f);
+}
+// PC 0x0051F750
+void CGuiProgressBar::SetExtent(const CGuiExtent& cExtent, float fTime)
+{
+    m_cExtent = cExtent;
+    CGuiExtent cFill;
+    m_cBorder.SetExtent(m_cExtent);
+    cFill = m_cBorder.GetInnerExtent();
+    if (m_nMaxValue > 0)
+    {
+        if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
+        {
+            int nHeight = (int)((float)m_nCurValue / m_nMaxValue * cFill.m_nHeight);
+            if (!m_bStartFromLeft)
+            {
+                cFill.m_nTop += cFill.m_nHeight - nHeight;
+            }
+            cFill.m_nHeight = nHeight;
+        }
+        else
+        {
+            int nWidth = (int)((float)m_nCurValue / m_nMaxValue * cFill.m_nWidth);
+            if (!m_bStartFromLeft)
+            {
+                cFill.m_nLeft += cFill.m_nWidth - nWidth;
+            }
+            cFill.m_nWidth = nWidth;
+        }
+    }
+    if (fTime == 0.0f)
+    {
+        m_cFill.SetExtent(cFill);
+    }
+    else
+    {
+        m_cFill.m_cEventScheduler.AddEventMove(m_cFill.m_cExtent, cFill, fTime,
+                                               0.0f, GUI_EVENT_TYPE_APPEND);
+    }
+}
+// PC 0x0051F8B0
+void CGuiProgressBar::Draw(float fElapsed)
+{
+    Update(fElapsed);
+    m_cBorder.Draw(fElapsed);
+    m_cFill.Draw(fElapsed);
+}
+// PC 0x0051F8F0
+void CGuiProgressBar::SetMaxValue(int nMaxValue)
+{
+    if (m_nMaxValue != nMaxValue && nMaxValue >= 0)
+    {
+        m_nMaxValue = nMaxValue;
+        SetExtent(m_cExtent);
+    }
+}
+// PC 0x0051F920
+void CGuiProgressBar::SetCurValue(int nValue, float fTime)
+{
+    if (nValue < 0)
+    {
+        nValue = 0;
+    }
+    else if (nValue > m_nMaxValue)
+    {
+        nValue = m_nMaxValue;
+    }
+    if (m_nCurValue != nValue)
+    {
+        m_nCurValue = nValue;
+        SetExtent(m_cExtent, fTime);
+    }
+}
+// PC 0x00520CA0
+void CGuiProgressBar::Load(CResGFF* pGFF, CResStruct& cStruct)
+{
+    int bSuccess;
+
+    m_cBorder.Load(pGFF, cStruct, "BORDER");
+    m_cFill.Load(pGFF, cStruct, "PROGRESS");
+    SetMaxValue(pGFF->ReadFieldINT(&cStruct, "MAXVALUE", bSuccess, 0));
+    SetCurValue(pGFF->ReadFieldINT(&cStruct, "CURVALUE", bSuccess, 0), 0.0f);
+    SetStartFromLeft(pGFF->ReadFieldBYTE(&cStruct, "STARTFROMLEFT", bSuccess, 1));
+    CGuiControl::Load(pGFF, cStruct);
+}
+// PC 0x00522180
+CGuiScrollBar::CGuiScrollBar()
+{
+    m_bDrawMode = 0;
+    m_bHilightOnOver = FALSE;
+    m_nMaxValue = 0;
+    m_nCurValue = 0;
+    m_nVisibleValue = 0;
+    m_nTopValue = 0;
+}
+// PC 0x0051F960
+void CGuiScrollBar::SetExtent(const CGuiExtent& cExtent)
+{
+    m_cExtent = cExtent;
+    AurMakeCurrent();
+    CGuiExtent cArrow = m_cArrow.GetImageExtent();
+    CGuiExtent cBorder;
+    CGuiExtent cThumb;
+
+    int nArrowHeight = cArrow.m_nHeight < cExtent.m_nWidth ?
+                       cArrow.m_nHeight : cExtent.m_nWidth;
+    cArrow.m_nHeight = nArrowHeight;
+    if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
+    {
+        if (2 * cArrow.m_nHeight > m_cExtent.m_nHeight)
+        {
+            cArrow.m_nHeight = m_cExtent.m_nHeight / 2;
+        }
+        if (cArrow.m_nWidth < m_cExtent.m_nWidth)
+        {
+            cArrow.m_nLeft = m_cExtent.m_nLeft +
+                             (m_cExtent.m_nWidth - cArrow.m_nWidth) / 2;
+        }
+        else
+        {
+            cArrow.m_nLeft = m_cExtent.m_nLeft;
+            cArrow.m_nWidth = m_cExtent.m_nWidth;
+        }
+        m_cArrow.SetExtent(cArrow);
+        cBorder.m_nTop = cArrow.m_nHeight + m_cExtent.m_nTop;
+        cBorder.m_nHeight = m_cExtent.m_nHeight - 2 * cArrow.m_nHeight;
+        cBorder.m_nWidth = m_cExtent.m_nWidth / 3 + m_cExtent.m_nWidth / 5;
+        cBorder.m_nLeft = m_cExtent.m_nLeft + m_cExtent.m_nWidth / 2 -
+                          cBorder.m_nWidth / 2;
+    }
+    else
+    {
+        if (2 * cArrow.m_nWidth > m_cExtent.m_nWidth)
+        {
+            cArrow.m_nWidth = m_cExtent.m_nWidth / 2;
+        }
+        if (nArrowHeight < m_cExtent.m_nHeight)
+        {
+            cArrow.m_nTop = m_cExtent.m_nTop +
+                            (m_cExtent.m_nHeight - nArrowHeight) / 2;
+        }
+        else
+        {
+            cArrow.m_nTop = m_cExtent.m_nTop;
+            cArrow.m_nHeight = m_cExtent.m_nHeight;
+        }
+        m_cArrow.SetExtent(cArrow);
+        cBorder.m_nLeft = cArrow.m_nWidth + m_cExtent.m_nLeft;
+        cBorder.m_nTop = m_cExtent.m_nTop;
+        cBorder.m_nWidth = m_cExtent.m_nWidth - 2 * cArrow.m_nWidth;
+        cBorder.m_nHeight = m_cExtent.m_nHeight;
+    }
+    m_cBorder.SetExtent(cBorder);
+    CGuiExtent cInner = m_cBorder.GetInnerExtent();
+    if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
+    {
+        cThumb.m_nWidth = cInner.m_nWidth;
+        cThumb.m_nLeft = cInner.m_nLeft;
+        if (m_nMaxValue > 0)
+        {
+            cThumb.m_nHeight = (int)((float)m_nVisibleValue /
+                                     (m_nMaxValue + m_nVisibleValue) *
+                                     cInner.m_nHeight);
+            cThumb.m_nTop = cInner.m_nTop + m_nCurValue *
+                            (cInner.m_nHeight - cThumb.m_nHeight) / m_nMaxValue;
+        }
+        else
+        {
+            cThumb.m_nHeight = cInner.m_nHeight;
+            cThumb.m_nTop = cInner.m_nTop;
+        }
+    }
+    else
+    {
+        cThumb.m_nHeight = cInner.m_nHeight;
+        cThumb.m_nTop = cInner.m_nTop;
+        if (m_nMaxValue != 0)
+        {
+            cThumb.m_nWidth = (int)((float)m_nVisibleValue /
+                                    (m_nMaxValue + m_nVisibleValue) *
+                                    cInner.m_nWidth);
+            cThumb.m_nLeft = cInner.m_nLeft + m_nCurValue *
+                             (cInner.m_nWidth - cThumb.m_nWidth) / m_nMaxValue;
+        }
+        else
+        {
+            cThumb.m_nWidth = cInner.m_nWidth;
+            cThumb.m_nLeft = cInner.m_nLeft;
+        }
+    }
+    m_cThumb.SetExtent(cThumb);
+}
+// PC 0x0051FC80
+void CGuiScrollBar::Draw(float fElapsed)
+{
+    Update(fElapsed);
+
+    int bDrawTopArrow = FALSE;
+    int bDrawBottomArrow = FALSE;
+    switch (m_bDrawMode)
+    {
+    case 0:
+        m_cBorder.Draw(fElapsed);
+        m_cThumb.Draw(fElapsed);
+        bDrawTopArrow = TRUE;
+        bDrawBottomArrow = TRUE;
+        break;
+    case 1:
+        bDrawTopArrow = m_nMaxValue > 0 && m_nTopValue >= 1;
+        if (m_nMaxValue > 0 && m_nTopValue < m_nMaxValue)
+        {
+            bDrawBottomArrow = TRUE;
+        }
+        else
+        {
+            bDrawBottomArrow = FALSE;
+        }
+        break;
+    }
+
+    CGuiExtent cArrow = m_cArrow.m_cExtent;
+    if (bDrawTopArrow)
+    {
+        if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
+        {
+            cArrow.m_nTop = m_cExtent.m_nTop;
+        }
+        else
+        {
+            cArrow.m_nLeft = m_cExtent.m_nLeft;
+        }
+        m_cArrow.m_cParams.m_nDrawStyle = GUI_IMAGE_DRAW_STYLE_NORMAL;
+        m_cArrow.SetExtent(cArrow);
+        m_cArrow.Draw(fElapsed);
+    }
+    if (bDrawBottomArrow)
+    {
+        if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
+        {
+            cArrow.m_nTop = m_cExtent.GetBottom() - cArrow.m_nHeight;
+            m_cArrow.m_cParams.m_nDrawStyle = GUI_IMAGE_DRAW_STYLE_FLIP_VERTICAL;
+        }
+        else
+        {
+            cArrow.m_nLeft = m_cExtent.GetRight() - cArrow.m_nWidth;
+            m_cArrow.m_cParams.m_nDrawStyle = GUI_IMAGE_DRAW_STYLE_FLIP_HORIZONTAL;
+        }
+        m_cArrow.SetExtent(cArrow);
+        m_cArrow.Draw(fElapsed);
+    }
+}
+// PC 0x0051FE20
+void CGuiScrollBar::SetCurValue(int nValue)
+{
+    if (nValue < 0)
+    {
+        nValue = 0;
+    }
+    else if (nValue > m_nMaxValue)
+    {
+        nValue = m_nMaxValue;
+    }
+    m_nCurValue = nValue;
+    SetExtent(m_cExtent);
+}
+// PC 0x0051FE50
+void CGuiScrollBar::SetVisibleValue(int nValue)
+{
+    if (m_nVisibleValue != nValue)
+    {
+        if (nValue < 0 || (nValue == 0 && m_nMaxValue != 0))
+        {
+            m_nVisibleValue = 1;
+        }
+        else
+        {
+            m_nVisibleValue = nValue;
+        }
+    }
+    SetExtent(m_cExtent);
+}
+// PC 0x0051FE90
+void CGuiScrollBar::Load(CResGFF* pGFF, CResStruct& cStruct)
+{
+    int bSuccess;
+
+    m_cBorder.Load(pGFF, cStruct, "BORDER");
+    m_cArrow.Load(pGFF, cStruct, "DIR");
+    m_cThumb.Load(pGFF, cStruct, "THUMB");
+    SetMaxValue(pGFF->ReadFieldINT(&cStruct, "MAXVALUE", bSuccess, 0));
+    SetCurValue(pGFF->ReadFieldINT(&cStruct, "CURVALUE", bSuccess, 0));
+    SetVisibleValue(pGFF->ReadFieldINT(&cStruct, "VISIBLEVALUE", bSuccess, 0));
+    m_bDrawMode = pGFF->ReadFieldBYTE(&cStruct, "DRAWMODE", bSuccess, 0);
+    CGuiControl::Load(pGFF, cStruct);
+}
+// PC 0x00520060
+void CGuiScrollBar::Initialize(const CGuiExtent& cExtent,
+                               const CGuiBorderParams& cBorder,
+                               const CResRef& cArrow, const CResRef& cThumb)
+{
+    m_cExtent = cExtent;
+    m_cBorder.Initialize(m_cExtent, cBorder);
+    CGuiImageParams cParams(CResRef(), FALSE, 0, 0.0f,
+                            CGuiImageParams::ALIGNMENT_DEFAULT, 1.0f,
+                            Vector(1.0f, 1.0f, 1.0f));
+    cParams.SetImage(cArrow, FALSE);
+    m_cArrow.Initialize(m_cExtent, cParams);
+    cParams.SetImage(cThumb, FALSE);
+    m_cThumb.Initialize(m_cExtent, cParams);
+    SetExtent(m_cExtent);
+}
+// PC 0x00520140
+void CGuiScrollBar::Initialize(const CGuiExtent& cExtent,
+                               CGuiScrollBar* pProto)
+{
+    Initialize(cExtent, pProto->m_cBorder.m_cParams,
+               pProto->m_cArrow.m_cParams.m_cImage,
+               pProto->m_cThumb.m_cParams.m_cImage);
+}
+// PC 0x00520170
+int CGuiScrollBar::GetValueFromPosition(int nPosition)
+{
+    CGuiExtent cThumb = m_cThumb.m_cExtent;
+    CGuiExtent cArrow = m_cArrow.m_cExtent;
+    CGuiExtent cExtent = m_cExtent;
+
+    if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
+    {
+        int nStart = cExtent.m_nTop + cArrow.m_nHeight < 0 ?
+                     0 : cExtent.m_nTop + cArrow.m_nHeight;
+        int nRange = cExtent.m_nHeight - 2 * cArrow.m_nHeight - cThumb.m_nHeight;
+        if (nRange < 1)
+        {
+            nRange = 1;
+        }
+        int nOffset = nPosition - nStart;
+        if (nOffset > 0 && nRange > 1)
+        {
+            if (nOffset < nRange)
+            {
+                return nOffset * m_nMaxValue / nRange;
+            }
+            return m_nMaxValue;
+        }
+        return 0;
+    }
+    int nStart = cArrow.m_nWidth + cExtent.m_nLeft < 0 ?
+                 0 : cArrow.m_nWidth + cExtent.m_nLeft;
+    int nRange = cExtent.m_nWidth - 2 * cArrow.m_nWidth - cThumb.m_nWidth;
+    if (nRange < 1)
+    {
+        nRange = 1;
+    }
+    int nOffset = nPosition - nStart;
+    if (nOffset > 0 && nRange > 1)
+    {
+        if (nOffset < nRange)
+        {
+            return nOffset * m_nMaxValue / nRange;
+        }
+        return m_nMaxValue;
+    }
+    return 0;
 }

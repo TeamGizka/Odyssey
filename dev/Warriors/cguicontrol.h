@@ -462,8 +462,17 @@ public:
     void SetMaxValue(int nMaxValue);
     void SetCurValue(int nValue, float fTime);
 
+    void SetStartFromLeft(int bStartFromLeft)
+    {
+        if (m_bStartFromLeft != bStartFromLeft)
+        {
+            m_bStartFromLeft = bStartFromLeft;
+            SetExtent(m_cExtent);
+        }
+    }
+
     int m_nMaxValue;
-    float m_fCurValue;
+    int m_nCurValue;
     unsigned long m_bStartFromLeft : 1;
     unsigned long m_nProgressFlagsUnused : 31;
     CGuiBorder m_cBorder;
@@ -503,11 +512,19 @@ public:
     }
     virtual void Initialize(const CGuiExtent& cExtent,
                             const CGuiBorderParams& cBorder,
-                            const CResRef& sArrow, const CResRef& sThumb);
+                            const CResRef& cArrow, const CResRef& cThumb);
     virtual void Initialize(const CGuiExtent& cExtent,
                             CGuiScrollBar* pProto);
 
-    void SetMaxValue(int nMaxValue, bool bExtendedRange);
+    void SetMaxValue(int nMaxValue)
+    {
+        if (m_nMaxValue != nMaxValue && nMaxValue >= 0)
+        {
+            m_bScrolling = FALSE;
+            m_nMaxValue = nMaxValue;
+            SetExtent(m_cExtent);
+        }
+    }
     void SetCurValue(int nValue);
     void SetVisibleValue(int nValue);
     int GetValueFromPosition(int nPosition);
@@ -519,7 +536,7 @@ public:
     int m_nDragPart;
     int m_nDragOffset;
     unsigned long m_bDrawMode : 1;
-    unsigned long m_bExtendedRange : 1;
+    unsigned long m_bScrolling : 1;
     unsigned long m_nScrollFlagsUnused : 30;
     CGuiBorder m_cBorder;
     CGuiImage m_cThumb;
