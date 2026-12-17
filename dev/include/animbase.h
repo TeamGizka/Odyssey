@@ -56,6 +56,7 @@ public:
     virtual void PauseAnimation(int nAnimation);
     virtual void StopAnimation(int nAnimation);
 
+    bool HasSkeleton() const;
     static AnimBase* Create(int nAnimBaseType);
     static void ReleaseObject(void* pObject);
     static bool IsLoopingAnimation(int nAnimation);

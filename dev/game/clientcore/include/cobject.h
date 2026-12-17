@@ -142,6 +142,9 @@ struct ScriptEventListener
     ECBase::ECDynArray<unsigned int> m_aListeners;
 };
 
+class CCObject;
+float GetDistanceToCamera(const CCObject* a_pObject);
+
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder
 {
 public:
@@ -261,11 +264,10 @@ public:
     virtual bool IsActive() const;
 
     void SetOrientation(const Vector3& vOrientation);
-    float GetDistanceToCamera() const;
     CCArea* GetCurrentArea() const;
     int GetAppearanceClass() const;
     bool HasAnimationTree() const;
-    static bool IsEventOfType(ScriptEventData* pData, int nType);
+    bool IsEventOfType(ScriptEventData* pData, int nType);
     void ApplyEffectsVisual(CCEffect* pEffect);
     void UpdateAttachedObjects();
     int GetNextLoopingAnimation(int nCurrent, int nAnimation);

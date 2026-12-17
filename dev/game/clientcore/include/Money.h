@@ -18,6 +18,7 @@ public:
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrSilver;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrCopper;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrTotal;
+    unsigned char m_aMoneyData[4];
 };
 
 #endif // MONEY_H

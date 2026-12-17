@@ -139,6 +139,8 @@ public:
     static void OnObjectRemoved(unsigned int nId);
     void ProcessScriptEvent(void* pEvent);
     bool HandleMessage(const OnMinimapScaleChangedMessage& a_Message);
+    static Messages::MessageType* GetStaticType();
+    virtual void RegisterMessageHandlers();
     CCRoom* GetRoomWithID(int a_nRoomId);
     int GetRoomIdAt(const Vector3& vPosition);
     CCRoom* GetRoom(int a_nIndex);

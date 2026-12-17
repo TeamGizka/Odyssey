@@ -32,8 +32,8 @@ public:
     }
     float Length() const;
     Vector3 Normalize() const;
-    float GetFacing() const;
-    float GetPitch() const;
+    static float GetFacing(const Vector3& vVector);
+    static float GetPitch(const Vector3& vVector);
     static Vector3 Cross(const Vector3& vFirst, const Vector3& vSecond);
 
     // PC 0x00451A30

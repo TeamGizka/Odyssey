@@ -54,7 +54,11 @@ bool CCObject::CreateAnimBase(int nAnimBaseType)
 // PC 0x00694DF0
 bool CCObject::IsCloseToCamera() const
 {
-    return GetDistanceToCamera() <= 60.0f;
+    if (GetDistanceToCamera(this) > 60.0)
+    {
+        return false;
+    }
+    return true;
 }
 
 // PC 0x00694E10
@@ -138,7 +142,11 @@ bool CCObject::HandleAnimationEvent(AnimationEvent* pEvent, bool bSkip)
 bool CCObject::HasSkeleton() const
 {
     AnimBase* pAnimBase = m_pAnimBase;
-    return pAnimBase && pAnimBase->m_pSkeleton;
+    if (pAnimBase != NULL)
+    {
+        return pAnimBase->HasSkeleton();
+    }
+    return false;
 }
 
 // PC 0x00694FE0
@@ -265,12 +273,13 @@ void CCObject::QueueWeaponState(int nWeaponState)
 // PC 0x00695240
 int CCObject::GetWeaponState() const
 {
+    int nWeaponState = 0;
     AnimBase* pAnimBase = GetAnimBase();
     if (pAnimBase)
     {
-        return pAnimBase->GetWeaponState();
+        nWeaponState = pAnimBase->GetWeaponState();
     }
-    return 0;
+    return nWeaponState;
 }
 
 // PC 0x00695260
@@ -330,7 +339,8 @@ void CCObject::RemoveVisualEffect(int nEffectId, int nTarget)
 // PC 0x00695380
 void CCObject::SetEffectsVisible(bool bVisible)
 {
-    GetAnimBase()->SetEffectsVisible(bVisible);
+    AnimBase* pAnimBase = GetAnimBase();
+    pAnimBase->SetEffectsVisible(bVisible);
 }
 
 // PC 0x00695390
@@ -346,7 +356,11 @@ bool CCObject::IsLoopingAnimation(int nAnimation) const
 // PC 0x006953C0
 bool CCObject::CanReceiveEffects() const
 {
-    return GetAppearanceClass() != APPEARANCE_CLASS_NO_EFFECTS;
+    if (GetAppearanceClass() != APPEARANCE_CLASS_NO_EFFECTS)
+    {
+        return true;
+    }
+    return false;
 }
 
 // PC 0x006953E0
@@ -394,7 +408,7 @@ void CCObject::OnOrientationChanged()
     {
         pAnimBase->SetFacingSmooth(m_vOrientation, m_nObjectType == CGameObject::OBJECT_TYPE_VFX);
     }
-    m_attrFacing.Set(m_vOrientation.GetFacing());
+    m_attrFacing.Set(Vector3::GetFacing(m_vOrientation));
 }
 
 // PC 0x00695640
@@ -411,7 +425,11 @@ bool CCObject::IsTargetable() const
 bool CCObject::HasAnimationTree() const
 {
     AnimBase* pAnimBase = GetAnimBase();
-    return pAnimBase && pAnimBase->m_pAnimationTree;
+    if (pAnimBase != NULL)
+    {
+        return pAnimBase->m_pAnimationTree != NULL;
+    }
+    return false;
 }
 
 // PC 0x00695690
@@ -604,7 +622,11 @@ void CCObject::AnimatePositionAndOrientation(float fDeltaTime)
 // PC 0x00695A60
 float CCObject::GetTargetFadeAlpha()
 {
-    if ((AsCreature() && !g_pAppManager->IsObstructionFadeEnabled()) || m_nTargetFadeState == FADE_STATE_VISIBLE)
+    if (AsCreature() != NULL && g_pAppManager->GetPlayerCreature() == NULL)
+    {
+        return 1.0f;
+    }
+    if (m_nTargetFadeState == FADE_STATE_VISIBLE)
     {
         return 1.0f;
     }
@@ -711,9 +733,14 @@ void CCObject::SetObjectVisible(bool bVisible)
 CCArea* CCObject::GetArea() const
 {
     CGameObject* pArea = 0;
-    if (g_pAppManager->m_pObjectArray && (g_pAppManager->m_pObjectArray->GetGameObject(m_nAreaId, &pArea), pArea))
+    GameObjectArray* pObjectArray = g_pAppManager->m_pObjectArray;
+    if (pObjectArray != NULL)
     {
-        return pArea->AsArea();
+        pObjectArray->GetGameObject(m_nAreaId, &pArea);
+        if (pArea != NULL)
+        {
+            return pArea->AsArea();
+        }
     }
     return 0;
 }
@@ -757,9 +784,10 @@ void CCObject::UpdateCurrentRoom()
 int CCObject::GetAnimationLevelOfDetail() const
 {
     int nLevelOfDetail = -1;
-    if (m_pAnimBase)
+    AnimBase* pAnimBase = m_pAnimBase;
+    if (pAnimBase != NULL)
     {
-        return m_pAnimBase->m_nLevelOfDetail;
+        nLevelOfDetail = pAnimBase->m_nLevelOfDetail;
     }
     return nLevelOfDetail;
 }
@@ -1551,7 +1579,7 @@ void CCObject::SaveDataToGFF(MutableGFFStructInstance& gff)
         }
         else
         {
-            qOrientation = Quaternion::FromAngles(m_vOrientation.GetFacing(), m_vOrientation.GetPitch(), 0.0f);
+            qOrientation = Quaternion::FromAngles(Vector3::GetFacing(m_vOrientation), Vector3::GetPitch(m_vOrientation), 0.0f);
         }
         gff.WriteQuaternion(GFF_FIELD_ORIENTATION, qOrientation);
     }

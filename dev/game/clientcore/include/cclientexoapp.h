@@ -108,7 +108,6 @@ public:
     CCParty* GetParty();
     bool IsInConversation();
     bool IsPlotIconDisplayEnabled();
-    bool IsObstructionFadeEnabled();
     bool IsCreatureInParty(unsigned int nId);
     int GetGameMode();
     void SetGameSpeed(float fSpeed, float fDuration, unsigned int nSource);

@@ -5,6 +5,7 @@
 #include "gameobjectarray.h"
 #include "ceffect.h"
 #include "cvisualeffectsmanager.h"
+#include "../Shared/Messages/MessageHandler.h"
 
 // PC 0x0067A270
 void KDCreatureTree::LinkNodes(KDCreatureNode** a_apNodes, unsigned int a_nCount, int a_bByX)
@@ -64,6 +65,13 @@ Messages::MessageType* OnMinimapScaleChangedMessage::GetType() const
 void OnMinimapScaleChangedMessage::RegisterType() const
 {
     GetStaticType();
+}
+
+// PC 0x0067A5E0
+Messages::MessageType* CCArea::GetStaticType()
+{
+    static Messages::MessageType s_Type(SmartData::SmartObject::GetStaticType());
+    return &s_Type;
 }
 
 // PC 0x0067AB40
@@ -594,6 +602,12 @@ int CCArea::UpdatePositionInObjectsArray(CGameObject* pObject)
         }
     }
     return 1;
+}
+
+// PC 0x0067F9E0
+void CCArea::RegisterMessageHandlers()
+{
+    Messages::MessageDispatcher::GetInstance()->RegisterHandler<CCArea, OnMinimapScaleChangedMessage, &CCArea::HandleMessage>();
 }
 
 // PC 0x0067FB20
