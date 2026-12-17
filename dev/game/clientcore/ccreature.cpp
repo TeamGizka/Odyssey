@@ -332,6 +332,17 @@ CCParty* CCCreature::GetParty() const
     return NULL;
 }
 
+// PC 0x006A2E60
+CCItem* CCCreature::FindItemWithTag(const ECBase::ECString& a_sTag)
+{
+    CCItem* pItem = m_attrInventory.GetValue()->FindItemWithTag(a_sTag);
+    if (pItem == NULL)
+    {
+        pItem = m_attrEquipment.GetValue()->FindItemWithTag(a_sTag);
+    }
+    return pItem;
+}
+
 // PC 0x006A3650
 unsigned char CCCreature::GetGender() const
 {
@@ -650,6 +661,12 @@ void CCCreature::ClearPerceptionList()
 void CCCreature::EnableMovement(bool bEnable)
 {
     SetMovementEnabled(bEnable);
+}
+
+// PC 0x006BA800
+Inventory* CCCreature::GetInventory()
+{
+    return m_attrInventory.Get();
 }
 
 // PC 0x006BA810

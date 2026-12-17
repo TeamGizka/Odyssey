@@ -47,31 +47,6 @@ public:
     void*         m_pPlayerStats;
 };
 
-class CreatureQuickbar
-{
-public:
-    unsigned char m_aQuickbarData[76];
-    bool          m_bDirty;
-};
-
-class AbilityQuickbar
-{
-public:
-    unsigned char m_aQuickbarData[92];
-    bool          m_bDirty;
-    unsigned char m_aAbilityData[39];
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrOwner;
-};
-
-class CreatureQuickbarSet
-{
-public:
-    unsigned char m_aQuickbarHeader[8];
-    SmartData::Attribute<CreatureQuickbar*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrMainQuickbar;
-    SmartData::Attribute<CreatureQuickbar*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrCombatQuickbar;
-    SmartData::Attribute<AbilityQuickbar*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAbilityQuickbar;
-};
-
 class CreatureAppearance
 {
 public:
@@ -239,9 +214,9 @@ public:
     CCCreature(unsigned int a_nId, CCArea* a_pArea, bool a_bClientOnly);
     virtual void ApplyAppearance();
     virtual void LoadAppearance();
+    virtual CCItem* FindItemWithTag(const ECBase::ECString& a_sTag);
     virtual unsigned int GetPossessorId() const;
-    virtual bool IsPossessorValid() const;
-    virtual void OnInventoryChanged();
+    virtual Inventory* GetInventory();
     bool LoadFromGFF(CResGFF* a_pGFF, CResStruct* a_pStruct, MutableGFFStructInstance* a_pInstance, bool a_bLoadInventory);
     void MoveToLocation(const Vector3& a_vTarget, bool a_bRun, float a_fRange, bool a_bClearQueue, int a_nDelay);
     int IsHostileTo(unsigned int a_nTarget) const;
@@ -386,7 +361,7 @@ public:
     unsigned char m_aTriggerState[36];
     unsigned int  m_nPartyOwnerId;
     SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrEquipment;
-    SmartData::Attribute<CreatureQuickbarSet*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrQuickbars;
+    SmartData::Attribute<Inventory*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrInventory;
     SmartData::Attribute<PartyTactics*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrTactics;
     unsigned char m_aMapState[8];
     std::set<unsigned int> m_setPerceptionList;

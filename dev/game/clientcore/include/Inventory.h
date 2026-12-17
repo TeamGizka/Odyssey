@@ -5,8 +5,10 @@
 #include "../Shared/BaseClasses/ECDynArray.h"
 #include "../Shared/BaseClasses/ECString.h"
 #include "../Shared/Math/Vector.h"
+#include "DirtyFlaggable.h"
 
 class CCItem;
+class Inventory;
 class Money;
 class MutableGFFStructInstance;
 class GFFStructDefinitionEntry;
@@ -18,12 +20,12 @@ class ItemPossessor
 public:
     ItemPossessor();
     virtual ~ItemPossessor();
-    virtual unsigned int GetPossessorId() const = 0;
+    virtual CCItem* FindItemWithTag(const ECBase::ECString& a_sTag) = 0;
     virtual bool CanAddItem(CCItem* a_pItem) const;
     virtual bool CanRemoveItem(CCItem* a_pItem) const;
     virtual void OnItemAddFailed(const bool& a_bFull) {}
-    virtual bool IsPossessorValid() const = 0;
-    virtual void OnInventoryChanged() = 0;
+    virtual unsigned int GetPossessorId() const = 0;
+    virtual Inventory* GetInventory() = 0;
     virtual void OnItemAdded(CCItem* a_pItem);
     virtual void OnItemRemoved(CCItem* a_pItem);
     void NotifyItemAdded(CCItem* a_pItem);
@@ -151,6 +153,7 @@ public:
 
     ItemLocationResult AddItem(CCItem* a_pItem);
     unsigned int GetItemCount() const;
+    CCItem* FindItemWithTag(const ECBase::ECString& a_sTag) const;
 
     static ItemLocationResult MoveItem(CCItem* a_pItem, ItemLocation* a_pTarget);
     static ItemLocationResult MoveItem(CCItem* a_pItem, ItemLocation* a_pTarget, const ItemPosition& a_Position);
@@ -169,17 +172,17 @@ public:
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrOwner;
 };
 
-class Backpack : public ListItemLocation
+class Backpack : public ListItemLocation, public DirtyFlaggable
 {
 public:
     unsigned int GetUsedSlotCount() const;
 };
 
-class ItemRepository : public ListItemLocation
+class ItemRepository : public ListItemLocation, public DirtyFlaggable
 {
 };
 
-class Equipment : public ItemLocation
+class Equipment : public ItemLocation, public DirtyFlaggable
 {
 public:
     unsigned int GetActiveWeaponSet() const;

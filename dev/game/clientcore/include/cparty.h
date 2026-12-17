@@ -345,10 +345,10 @@ public:
     CCParty(void* a_pOwner, unsigned int a_nId);
     virtual ~CCParty();
 
-    virtual unsigned int GetPossessorId() const;
+    virtual CCItem* FindItemWithTag(const ECBase::ECString& a_sTag);
     virtual void OnItemAddFailed(const bool& a_bFull);
-    virtual bool IsPossessorValid() const;
-    virtual void OnInventoryChanged();
+    virtual unsigned int GetPossessorId() const;
+    virtual Inventory* GetInventory();
     virtual void OnItemAdded(CCItem* a_pItem);
     virtual void OnItemRemoved(CCItem* a_pItem);
     virtual void Notify(Messages::Message* a_pMessage);

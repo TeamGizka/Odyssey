@@ -17,6 +17,19 @@
 #include "../Shared/Messages/MessageHandler.h"
 #include "../Shared/BaseClasses/ECClassFactory.h"
 #include "gameobjectarray.h"
+#include "Money.h"
+
+// PC 0x0062EC80
+CCItem* CCParty::FindItemWithTag(const ECBase::ECString& a_sTag)
+{
+    return m_pInventory->FindItemWithTag(a_sTag);
+}
+
+// PC 0x0062EC90
+Inventory* CCParty::GetInventory()
+{
+    return m_pInventory;
+}
 
 // PC 0x0062EF80
 Messages::MessageType* CCParty::GetStaticType()
@@ -243,7 +256,7 @@ CCArea* CCParty::GetLeaderArea() const
 void CCParty::UpdateMemberStatus()
 {
     const ECBase::ECDynArray<unsigned int>& aMembers = m_attrInCamp.GetValue() ? m_attrPoolMembers.Get() : m_aMembers;
-    bool bQuickbarEventSent = false;
+    bool bMoneyEventSent = false;
     for (unsigned int i = 0; i < aMembers.GetSize(); i++)
     {
         CCCreature* pCreature = g_pAppManager->GetCreatureById(aMembers[i]);
@@ -254,34 +267,34 @@ void CCParty::UpdateMemberStatus()
         pCreature->m_attrStats.GetValue()->UpdateAbilities();
         pCreature->m_attrStats.GetValue()->UpdateModifiers();
         pCreature->UpdateQuickbars();
-        CreatureQuickbarSet* pQuickbars = pCreature->m_attrQuickbars.GetValue();
-        if (pQuickbars->m_attrMainQuickbar.GetValue()->m_bDirty)
+        Inventory* pInventory = pCreature->m_attrInventory.GetValue();
+        if (pInventory->m_attrBackpack.GetValue()->IsDirty())
         {
-            pQuickbars->m_attrMainQuickbar.Notify();
-            pQuickbars->m_attrMainQuickbar.GetValue()->m_bDirty = false;
+            pInventory->m_attrBackpack.Notify();
+            pInventory->m_attrBackpack.GetValue()->SetDirty(false);
         }
-        if (pQuickbars->m_attrCombatQuickbar.GetValue()->m_bDirty)
+        if (pInventory->m_attrPlotItems.GetValue()->IsDirty())
         {
-            pQuickbars->m_attrCombatQuickbar.Notify();
-            pQuickbars->m_attrCombatQuickbar.GetValue()->m_bDirty = false;
+            pInventory->m_attrPlotItems.Notify();
+            pInventory->m_attrPlotItems.GetValue()->SetDirty(false);
         }
-        if (pQuickbars->m_attrAbilityQuickbar.GetValue()->m_bDirty)
+        if (pInventory->m_attrMoney.GetValue()->IsDirty())
         {
-            pQuickbars->m_attrAbilityQuickbar.Notify();
-            pQuickbars->m_attrAbilityQuickbar.GetValue()->m_bDirty = false;
-            if (!bQuickbarEventSent && g_pAppManager != 0 && g_pAppManager->GetModule() != 0)
+            pInventory->m_attrMoney.Notify();
+            pInventory->m_attrMoney.GetValue()->SetDirty(false);
+            if (!bMoneyEventSent && g_pAppManager != 0 && g_pAppManager->GetModule() != 0)
             {
                 CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
                 if (pAIMaster != 0)
                 {
                     unsigned int nModule = g_pAppManager->GetModule()->GetId();
                     CScriptEvent* pEvent = new CScriptEvent();
-                    pEvent->m_nEventType = EVENT_TYPE_QUICKBAR_CHANGED;
+                    pEvent->m_nEventType = EVENT_TYPE_PARTY_MONEY_CHANGED;
                     pEvent->m_nCaller = nModule;
-                    pEvent->SetInteger(0, pQuickbars->m_attrAbilityQuickbar.GetValue()->m_attrOwner.GetValue());
+                    pEvent->SetInteger(0, pInventory->m_attrMoney.GetValue()->m_attrTotal.GetValue());
                     pAIMaster->AddEventDeltaTime(0, 0, nModule, nModule, EVENT_TYPE_SCRIPT, pEvent);
                 }
-                bQuickbarEventSent = true;
+                bMoneyEventSent = true;
             }
         }
         pCreature->UpdateTactics();
