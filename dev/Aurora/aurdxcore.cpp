@@ -520,340 +520,340 @@ void D3DRender::SetViewPort(int nX, int nY, int nWidth, int nHeight)
         cm_listViewPortStack.Add(viewport);
     }
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+extern int counttrans;
+extern DWORD blendTranslationTable[];
+
+// PC 0x005C7720
+Vector Quaternion::axis() const
+{
+    Vector vAxis(m_fX, m_fY, m_fZ);
+    double dAngle = atan2(sqrt(m_fX * m_fX + m_fY * m_fY + m_fZ * m_fZ), m_fW) * 2.0;
+    if (AbsoluteValue(dAngle) < 1e-7)
+    {
+        return Vector(1.0f, 0.0f, 0.0f);
+    }
+    double dScale = 1.0 / sin(dAngle * 0.5);
+    return Vector(vAxis.m_fX * dScale, vAxis.m_fY * dScale, vAxis.m_fZ * dScale);
+}
+
+// PC 0x005C7810
+void D3DRender::Rotate(float fAngle, float fX, float fY, float fZ)
+{
+    D3DXVECTOR3 vAxis(fX, fY, fZ);
+    switch (cm_dwCurrentTransformState)
+    {
+    case 1:
+        cm_pViewStack->RotateAxisLocal(&vAxis, fAngle);
+        break;
+    case 2:
+        cm_pWorldStack->RotateAxisLocal(&vAxis, fAngle);
+        break;
+    case 3:
+        cm_pTextureStack->RotateAxisLocal(&vAxis, fAngle);
+        break;
+    }
+}
+
+// PC 0x005C7890
+void D3DRender::Translate(float fX, float fY, float fZ)
+{
+    switch (cm_dwCurrentTransformState)
+    {
+    case 0:
+        cm_pProjectionStack->TranslateLocal(fX, fY, fZ);
+        break;
+    case 1:
+        cm_pViewStack->TranslateLocal(fX, fY, fZ);
+        break;
+    case 2:
+        cm_pWorldStack->TranslateLocal(fX, fY, fZ);
+        break;
+    case 3:
+        cm_pTextureStack->TranslateLocal(fX, fY, fZ);
+        break;
+    }
+}
+
+// PC 0x005C7920
+void D3DRender::MultMatrix(const float* pMatrix)
+{
+    D3DXMATRIX mMatrix(pMatrix);
+    switch (cm_dwCurrentTransformState)
+    {
+    case 0:
+        cm_pProjectionStack->MultMatrixLocal(&mMatrix);
+        break;
+    case 1:
+        cm_pViewStack->MultMatrixLocal(&mMatrix);
+        break;
+    case 2:
+        cm_pWorldStack->MultMatrixLocal(&mMatrix);
+        break;
+    case 3:
+        cm_pTextureStack->MultMatrixLocal(&mMatrix);
+        break;
+    }
+}
+
+// PC 0x005C79B0
+void D3DRender::Scale(float fX, float fY, float fZ)
+{
+    if (fX != 1.0f || fY != 1.0f || fZ != 1.0f)
+    {
+        switch (cm_dwCurrentTransformState)
+        {
+        case 0:
+            cm_pProjectionStack->ScaleLocal(fX, fY, fZ);
+            break;
+        case 1:
+            cm_pViewStack->ScaleLocal(fX, fY, fZ);
+            break;
+        case 2:
+            cm_pWorldStack->ScaleLocal(fX, fY, fZ);
+            break;
+        case 3:
+            cm_pTextureStack->ScaleLocal(fX, fY, fZ);
+            break;
+        }
+    }
+}
+
+// PC 0x005C7A80
+void D3DRender::SetBlendFunc(Aurora::AuroraBlendModes nSource, Aurora::AuroraBlendModes nDestination)
+{
+    if (nSource != cm_nPrevSrcBlendMode || nDestination != cm_nPrevDstBlendMode)
+    {
+        cm_nPrevSrcBlendMode = nSource;
+        cm_nPrevDstBlendMode = nDestination;
+        Dx9State::SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+        Dx9State::SetRenderState(D3DRS_SRCBLEND, blendTranslationTable[nSource]);
+        Dx9State::SetRenderState(D3DRS_DESTBLEND, blendTranslationTable[nDestination]);
+    }
+}
+
+// PC 0x005C7B50
+D3DXMATRIX* D3DRender::GetCurrentMatrix()
+{
+    switch (cm_dwCurrentTransformState)
+    {
+    case 0:
+        return cm_pProjectionStack->GetTop();
+    case 1:
+        return cm_pViewStack->GetTop();
+    case 2:
+        return cm_pWorldStack->GetTop();
+    case 3:
+        return cm_pTextureStack->GetTop();
+    }
+    return 0;
+}
+
+// PC 0x005C7BB0
+void D3DRender::LoadMatrix(const float* pMatrix)
+{
+    D3DXMATRIX mMatrix(pMatrix);
+    switch (cm_dwCurrentTransformState)
+    {
+    case 0:
+        cm_pProjectionStack->LoadMatrix(&mMatrix);
+        break;
+    case 1:
+        cm_pViewStack->LoadMatrix(&mMatrix);
+        break;
+    case 3:
+        cm_pTextureStack->LoadMatrix(&mMatrix);
+        break;
+    default:
+        cm_pWorldStack->LoadMatrix(&mMatrix);
+        break;
+    }
+}
+
+// PC 0x005C7C40
+unsigned int AurDirectX::D3DUsageConvert(unsigned int nUsage)
+{
+    unsigned int nD3DUsage = 0;
+    if (nUsage & 2)
+        nD3DUsage = D3DUSAGE_DYNAMIC;
+    if (nUsage & 8)
+        nD3DUsage |= D3DUSAGE_NPATCHES;
+    if (nUsage & AurDirectX::RequestPoolManager::POOL_COLOR)
+        nD3DUsage |= D3DUSAGE_WRITEONLY;
+    if (nUsage & AurDirectX::RequestPoolManager::POOL_NO_DEVICE_BUFFER)
+        nD3DUsage |= D3DUSAGE_DYNAMIC;
+    return nD3DUsage;
+}
+
+// PC 0x005C7C70
+int GetPrimitiveCount(Aurora::AuroraPrimitiveTypes nPrimitive, int nVertices)
+{
+    switch (nPrimitive)
+    {
+    case Aurora::PRIMITIVE_TRIANGLE_STRIP:
+    case Aurora::PRIMITIVE_TRIANGLE_FAN:
+        if (nVertices >= 3)
+            return nVertices - 2;
+        break;
+    case Aurora::PRIMITIVE_TRIANGLES:
+        return nVertices / 3;
+    case Aurora::PRIMITIVE_POINTS:
+        return nVertices;
+    case Aurora::PRIMITIVE_LINES:
+        return nVertices / 2;
+    case Aurora::PRIMITIVE_LINE_STRIP:
+        if (nVertices >= 2)
+            return nVertices - 1;
+        break;
+    case Aurora::PRIMITIVE_QUADS:
+        return nVertices / 4;
+    }
+    return 0;
+}
+
+// PC 0x005C7CF0
+void D3DRender::SetColor4f(float fRed, float fGreen, float fBlue, float fAlpha)
+{
+    cm_matDiffuseColor.r = fRed;
+    cm_matDiffuseColor.g = fGreen;
+    cm_matDiffuseColor.b = fBlue;
+    cm_matDiffuseColor.a = fAlpha;
+}
+
+// PC 0x005C7D20
+void D3DRender::SetColorv(const float* pfColor)
+{
+    SetColor4f(pfColor[0], pfColor[1], pfColor[2], pfColor[3]);
+}
+
+// PC 0x005C7DF0
+void D3DRender::Transform(const Vector& vPosition, const Quaternion& qOrientation)
+{
+    ++counttrans;
+    static D3DXMATRIX matMult;
+    MakeMatrix4x4((float*)&matMult, vPosition, qOrientation);
+    switch (cm_dwCurrentTransformState)
+    {
+    case 1:
+        cm_pViewStack->MultMatrixLocal(&matMult);
+        break;
+    case 2:
+        cm_pWorldStack->MultMatrixLocal(&matMult);
+        break;
+    case 3:
+        cm_pTextureStack->MultMatrixLocal(&matMult);
+        break;
+    }
+}
+
+static unsigned long TranslatePoolFormat(unsigned long nFormat)
+{
+    unsigned long nFVF = 0;
+    if (nFormat & 1)
+        nFVF = D3DFVF_DIFFUSE;
+    if (nFormat & 2)
+        nFVF |= D3DFVF_NORMAL;
+    if (nFormat & 8)
+        nFVF |= D3DFVF_SPECULAR;
+    if (nFormat & 0x10)
+        nFVF |= D3DFVF_XYZ;
+    if (nFormat & 0x1000)
+        nFVF |= D3DFVF_TEX1;
+    if (nFormat & 0x2000)
+        nFVF |= D3DFVF_TEX2;
+    if (nFormat & 0x4000)
+        nFVF |= D3DFVF_TEX3;
+    return nFVF;
+}
+
+// PC 0x005C7E70
+unsigned long D3DRender::RequestPool(int nType, unsigned long nSize, int nUsage, int nFlags, unsigned long* pnPool)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    if (nType == Aurora::POOL_VERTEX)
+    {
+        manRef->RequestVertexPool(nSize, nUsage, TranslatePoolFormat(nFlags), (unsigned int*)pnPool,
+                                  cm_lpd3dDevice);
+    }
+    else
+    {
+        manRef->RequestIndexPool(nSize, nUsage, D3DFMT_INDEX16, (unsigned int*)pnPool, cm_lpd3dDevice);
+    }
+    return *pnPool;
+}
+
+// PC 0x005C7F70
+void* D3DRender::LockPool(unsigned long nPool, unsigned long nOffset, unsigned long nSize, unsigned long nFlags)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    return manRef->LockPool(nPool, nOffset, nSize, nFlags);
+}
+
+// PC 0x005C7FE0
+IDirect3DVertexBuffer9* D3DRender::GetPool(unsigned int nPool)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    return manRef->GetPool(nPool);
+}
+
+// PC 0x005C8040
+void D3DRender::UnlockPool(unsigned long nPool)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    manRef->UnlockPool(nPool);
+}
+
+// PC 0x005C80A0
+void D3DRender::DeletePool(unsigned int nPool)
+{
+    if (nPool != INVALID_POOL)
+    {
+        static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+        manRef->DeletePool(nPool);
+    }
+}
+
+// PC 0x005C8110
+void D3DRender::ResizePool(unsigned int nPool, unsigned int nSize)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    manRef->ResizePool(nPool, nSize, cm_lpd3dDevice);
+}
+
+// PC 0x005C8180
+HRESULT D3DRender::SetQuadIndexBuffer(int nQuads)
+{
+    static AurDirectX::RequestPoolManager* manRef = AurDirectX::RequestPoolManager::GetRef();
+    int nCount = nQuads;
+    if (nCount <= MIN_QUAD_INDEX_COUNT)
+        nCount = MIN_QUAD_INDEX_COUNT;
+    unsigned int nSize = nCount * 6 * sizeof(unsigned short);
+    if (m_nQuadIndexToken == INVALID_POOL || manRef->GetPoolSize(m_nQuadIndexToken) < nSize)
+    {
+        if (m_nQuadIndexToken == INVALID_POOL)
+        {
+            manRef->RequestIndexPool(nSize, AurDirectX::RequestPoolManager::POOL_COLOR, D3DFMT_INDEX16,
+                                     &m_nQuadIndexToken, cm_lpd3dDevice);
+        }
+        else
+        {
+            manRef->ResizePool(m_nQuadIndexToken, nSize, cm_lpd3dDevice);
+        }
+        unsigned short* pIndices = (unsigned short*)manRef->LockPool(m_nQuadIndexToken, 0, 0, 0);
+        for (int i = 0; i < nCount; i++)
+        {
+            *pIndices++ = i * 4;
+            *pIndices++ = i * 4 + 1;
+            *pIndices++ = i * 4 + 2;
+            *pIndices++ = i * 4;
+            *pIndices++ = i * 4 + 2;
+            *pIndices++ = i * 4 + 3;
+        }
+        manRef->UnlockPool(m_nQuadIndexToken);
+    }
+    IDirect3DIndexBuffer9* pIndexBuffer = (IDirect3DIndexBuffer9*)manRef->GetPool(m_nQuadIndexToken);
+    return cm_lpd3dDevice->SetIndices(pIndexBuffer);
+}
 //
 //
 //
@@ -14856,3 +14856,8 @@ int totalvertexpool;
 int totalvertexpool4k;
 int totalindexpool;
 int totalindexpool4;
+
+Aurora::AuroraBlendModes D3DRender::cm_nPrevSrcBlendMode = (Aurora::AuroraBlendModes)-1;
+Aurora::AuroraBlendModes D3DRender::cm_nPrevDstBlendMode = (Aurora::AuroraBlendModes)-1;
+D3DCOLORVALUE D3DRender::cm_matDiffuseColor;
+unsigned int D3DRender::m_nQuadIndexToken = D3DRender::INVALID_POOL;

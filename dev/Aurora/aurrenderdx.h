@@ -273,6 +273,8 @@ class D3DRender
 {
 public:
     enum { INVALID_POOL = 0xFFFFFFFF };
+    // Fewest quads the shared quad index buffer is built for.
+    enum { MIN_QUAD_INDEX_COUNT = 0x4000 };
 
     static void SetShockDistortionTexture(CAurTexture* pTexture);
     static void SetAccumulationMaskTexture(CAurTexture* pTexture);
@@ -316,6 +318,7 @@ public:
     static void DeleteProgramsNV(unsigned int nCount, unsigned int* pnPrograms);
     static bool IsProgramNV(unsigned int nProgram);
     static HRESULT SetQuadIndexBuffer(int nQuads);
+    static unsigned int m_nQuadIndexToken;
     static void SetColorBuffer(unsigned int nStream, IDirect3DVertexBuffer9* pBuffer, unsigned long nOffset, int nStride);
     static void BindVertexProgram(int nProgram);
     static bool LoadByteCodeProgramNV(unsigned int nProgram, void* pData, int nSize,
@@ -381,6 +384,7 @@ public:
     static void Rotate(float fAngle, float fX, float fY, float fZ);
     static void Scale(float fX, float fY, float fZ);
     static void MultMatrix(const float* pMatrix);
+    static void LoadMatrix(const float* pMatrix);
     static void Transform(const Vector& vPosition, const Quaternion& qOrientation);
     static void TransformTextureMatrix(float fAngle)
     {
@@ -420,9 +424,12 @@ public:
     static void DrawFromVerts(int nMode, List<Vector>& lstVertices);
     static void SetColorv(const float* pfColor);
     static void SetColor4f(float fRed, float fGreen, float fBlue, float fAlpha);
+    static D3DCOLORVALUE cm_matDiffuseColor;
     static void PushAttrib(unsigned int nMask);
     static void PopAttrib();
     static void SetBlendFunc(Aurora::AuroraBlendModes nSource, Aurora::AuroraBlendModes nDestination);
+    static Aurora::AuroraBlendModes cm_nPrevSrcBlendMode;
+    static Aurora::AuroraBlendModes cm_nPrevDstBlendMode;
     static void Enable(Aurora::AuroraEnableEnums nCap);
     static void Disable(Aurora::AuroraEnableEnums nCap);
     static bool IsEnabled(Aurora::AuroraEnableEnums nCap);
