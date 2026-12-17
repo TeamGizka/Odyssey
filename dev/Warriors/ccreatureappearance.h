@@ -34,7 +34,8 @@ public:
     CResRef m_cSkeleton;                    // +20
     unsigned char m_pReserved36[16];        // +36, not named yet
     float m_fRunSpeed;                      // +52
-    unsigned char m_pReserved56[16];        // +56, not named yet
+    unsigned char m_pReserved56[12];        // +56, not named yet
+    float m_fWalkSpeed;                     // +68
     float m_fInjuredSpeed;                  // +72
     unsigned char m_pReserved76[12];        // +76, not named yet
     unsigned long m_nAnimModFlags;          // +88

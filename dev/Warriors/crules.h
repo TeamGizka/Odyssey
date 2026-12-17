@@ -36,6 +36,7 @@
 #define TWODA_POWERUPS          81
 #define TWODA_HENCHMEN          84
 #define TWODA_POWERUPCHANCES    93
+#define TWODA_RANK              96
 #define TWODA_EXTENDCHARS       95
 #define TWODA_OPTIONSCREENS     147
 #define TWODA_FOLLOWERROOMS     161

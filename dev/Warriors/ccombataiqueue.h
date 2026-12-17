@@ -2,6 +2,7 @@
 #define _CCOMBATAIQUEUE_H_
 
 #include "exobase.h"
+#include "../Math3D/math3d.h"
 
 class CCreature;
 
@@ -14,19 +15,10 @@ class CCreature;
 class CCombatAIElement
 {
 public:
-    CCombatAIElement()
-    {
-        m_nInput = 0;
-        m_bSent = 0;
-        m_nFlags = 0;
-    }
-
     int m_nMove;                            // +0
     int m_nType;                            // +4
-    int m_nTarget;                          // +8
-    int m_nInput;                           // +12
-    int m_bSent;                            // +16
-    int m_nFlags;                           // +20
+    float m_fDistance;                      // +8
+    Vector m_vPosition;                     // +12
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -45,7 +37,7 @@ public:
     int GetMove(int nIndex);
     int GetType(int nIndex);
     void RemoveAllOfType(int nType);
-    void AddElement(int nMove, int nType, int nTarget, int nInput, int bSent, int nFlags);
+    void AddElement(int nMove, int nType, float fDistance, Vector vPosition);
     void CleanCombatQueue();
 
     CExoArrayList<CCombatAIElement> m_lElements;    // +0

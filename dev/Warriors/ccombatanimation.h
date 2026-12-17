@@ -15,7 +15,25 @@ class CCreature;
 class CCombatAnimationElement
 {
 public:
-    CCombatAnimationElement();
+    CCombatAnimationElement()
+    {
+        m_nAnimation = -1;
+        m_nReserved4 = -1;
+        m_nStyle = 0;
+        m_nStyleLevel = 0;
+        m_fSpeed = 1.0f;
+        m_nReserved20 = 0;
+        m_nReserved24 = 0;
+        m_bHold = TRUE;
+        m_nType = 0;
+        m_nReserved40 = 0;
+        m_nReserved44 = 0;
+        m_nReserved48 = 0;
+        m_nReserved52 = 0;
+        m_nReserved56 = 0;
+        m_nReserved60 = 0;
+        m_nReserved36 = 0;
+    }
 
     int m_nAnimation;                       // +0
     int m_nReserved4;                       // +4, not named yet
