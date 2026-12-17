@@ -2165,7 +2165,7 @@ public:
     const CExoString& GetResourceExtension(unsigned short nResType);
     unsigned short GetResTypeFromExtension(const CExoString& sExtension);
     void LoadAliases(CIniParser& iniFile);
-
+    int Random() { unsigned long nSeed = m_nRandomSeed * 22695477 + 1; m_nRandomSeed = nSeed; return (nSeed >> 16) & 0x7FFF; }
     CExoIni* m_pExoIni;
     CExoTimers* m_pExoTimers;
     CExoDebug* m_pExoDebug;
@@ -2175,7 +2175,7 @@ public:
     int m_nResourceTypeCount;
     unsigned short* m_pResourceTypes;
     CExoString* m_pResourceExtensions;
-    unsigned long m_nStartTickCount;
+    unsigned long m_nRandomSeed;
 
 private:
     void CreateResourceExtensionTable();

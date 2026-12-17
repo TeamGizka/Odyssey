@@ -349,9 +349,9 @@ unsigned int CExoHash::Hash(const char* szData, unsigned int nLength)
 
 // PC 0x0065DB00
 CExoBase::CExoBase(CTlkTable* pTlkTable)
-    : m_nStartTickCount(1)
+    : m_nRandomSeed(1)
 {
-    m_nStartTickCount = GetTickCount();
+    m_nRandomSeed = GetTickCount();
     m_pExoDebug = new CExoDebug;
     m_pExoTimers = new CExoTimers;
     m_pExoAliasList = new CExoAliasList;
