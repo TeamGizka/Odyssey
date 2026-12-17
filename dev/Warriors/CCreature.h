@@ -146,7 +146,7 @@ public:
     void RemoveDyingEffect();
     void RemoveDeathEffect();
     static void EyeGlowCallBack(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
-    int GetUseRange(unsigned long, Vector&, float&);
+    BOOL GetUseRange(unsigned long oidObject, Vector& vUsePosition, float& fUseRange);
     int SetAnimation(unsigned short, float, int, float, CAnimation*);
     int ForceMoveToPoint(CForcedAction*);
     BOOL IsLarge();
@@ -218,7 +218,7 @@ public:
     void RemoveSlamVisualEffect();
     static void SlamVFXCallBack(CAurObject*, char*, void*, void*);
     BOOL SafePoint(Vector const&, int, unsigned long);
-    int GetIsInUseRange(unsigned long, float, int, int);
+    BOOL GetIsInUseRange(unsigned long oidObject, float fRange, int bUnused, int bNoLineOfSight);
     void ResolveBlockVisualEffects();
     void UpdateBlockVisualEffects();
     void ResolveBlockHitVisualEffect();

@@ -1393,6 +1393,54 @@ void CCreature::SlamVFXCallBack(CAurObject* pObject, char* szEvent, void* pUserD
     }
 }
 
+// PC 0x004BC330
+BOOL CCreature::GetIsInUseRange(unsigned long oidObject, float fRange, int bUnused, int bNoLineOfSight)
+{
+    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    CGameObject* pObject = pCampaign->GetGameObject(CObjectId(oidObject));
+    Vector vUsePosition;
+    float fUseRange = 0.0f;
+
+    if (pObject && pObject->GetArea())
+    {
+        if (GetArea()->GetId() == pObject->GetArea()->GetId())
+        {
+            fRange += 0.1f;
+            if (pObject->AsCTrigger() && pObject->AsCTrigger()->GetIsAreaTransition())
+            {
+                return pObject->AsCTrigger()->InTrigger(m_cPositional.m_vPosition);
+            }
+
+            GetUseRange(oidObject, vUsePosition, fUseRange);
+            Vector vStart = m_cPositional.m_vPosition;
+            Vector vEnd = vUsePosition;
+            vStart.m_fZ += 1.0f;
+            vEnd.m_fZ += 1.0f;
+            Vector vHit;
+            if (bNoLineOfSight || pObject->GetArea()->ClearLineOfSight(vStart, vEnd, &vHit))
+            {
+                vStart.m_fZ = 0.0f;
+                vEnd.m_fZ = 0.0f;
+                float fDistance = (vEnd.m_fX - vStart.m_fX) * (vEnd.m_fX - vStart.m_fX) + (vEnd.m_fY - vStart.m_fY) * (vEnd.m_fY - vStart.m_fY) + (vEnd.m_fZ - vStart.m_fZ) * (vEnd.m_fZ - vStart.m_fZ);
+                fRange = (fUseRange + fRange) * (fUseRange + fRange);
+                if (pObject->AsCCreature())
+                {
+                    if (fRange * 5.0f + 0.5f >= fDistance)
+                    {
+                        return TRUE;
+                    }
+                }
+                else if (fRange * 10.0f + 0.5f >= fDistance)
+                {
+                    return TRUE;
+                }
+            }
+        }
+    }
+
+    return FALSE;
+}
+
 // PC 0x004BC540
 void CCreature::ResolveBlockVisualEffects()
 {
@@ -1485,54 +1533,6 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
     return bValid;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
