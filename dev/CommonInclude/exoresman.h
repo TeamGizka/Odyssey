@@ -74,7 +74,7 @@ enum ExoResourceType
     RESTYPE_TPC = 3007,
     RESTYPE_MDX = 3008,
 
-    RESTYPE_BIF = 9998
+    RESTYPE_BIF = 9998, RESTYPE_KEY = 9999
 };
 
 
@@ -1101,14 +1101,14 @@ struct CExoKeyFileHeader
 };
 
 
-
+#pragma pack(push, 1)
 struct CExoKeyFileKeyEntry
 {
     unsigned char szResRef[16];
     unsigned short nType;
     unsigned int nId;
 };
-
+#pragma pack(pop)
 
 
 
@@ -1164,7 +1164,7 @@ public:
     CExoKeyTable();
     ~CExoKeyTable();
     int GetEntryCount(int bCountAll);
-    unsigned int GetTableIndex(unsigned int& nIndex, const CResRef& resRef,
+    BOOL GetTableIndex(unsigned int& nIndex, const CResRef& resRef,
                                 unsigned short nType);
     unsigned int Hash(const CResRef& resRef, unsigned short nType);
     CKeyTableEntry* AllocateTable(unsigned int nSize);
@@ -1178,33 +1178,33 @@ public:
                       unsigned short& nType);
     void DestroyTable();
     int LocateBifFile(const CExoString& sFileName);
-    int AddDirectoryContents(int bFlag);
-    int AddEncapsulatedContents(int bFlag);
-    int AddResourceImageContents(int bFlag, int bAutoRemove, int bReserved);
-    int FinishResourceImageContents(int bFlag);
-    int IsBackgroundLoadComplete();
-    int AddKeyTableContents(int bFlag);
-    int BuildNewTable(unsigned int nTableType, const CExoString& sName,
+    BOOL AddDirectoryContents(int bFlag);
+    BOOL AddEncapsulatedContents(int bFlag);
+    BOOL AddResourceImageContents(int bFlag, int bAutoRemove, int bReserved);
+    BOOL FinishResourceImageContents(int bFlag);
+    BOOL IsBackgroundLoadComplete();
+    BOOL AddKeyTableContents(int bFlag);
+    BOOL BuildNewTable(unsigned int nTableType, const CExoString& sName,
                       unsigned int nId, int bFlag, int bBackgroundLoad,
                       int bAutoRemove, int bReserved);
     void RebuildTable(int bBackgroundLoad, int bAutoRemove);
 
-    unsigned int m_nUnknown00;
-    int m_bBackgroundLoad;
+    BOOL m_bLoaded;
+    BOOL m_bBackgroundLoad;
     int m_nReferenceCount;
-    int m_bAutoRemove;
-    int m_bDestroying;
+    BOOL m_bAutoRemove;
+    BOOL m_bExcludeFromSearches;
     unsigned int m_nPriority;
-    unsigned int m_nTableSize;
-    CKeyTableEntry* m_pKeyTable;
-    unsigned int m_nCollisions;
-    unsigned int m_nUnknown18;
+    unsigned int m_nTableEntries;
+    CKeyTableEntry* m_pEntries;
+    unsigned int m_nSearchs;
+    unsigned int m_nWorstSearch;
     unsigned int m_nTableType;
-    CExoString m_sResourceName;
+    CExoString m_sName;
     CExoString m_sDirectory;
-    unsigned int m_nId;
-    unsigned int m_nPackedFileCount;
-    CExoPackedFile** m_pPackedFiles;
+    unsigned int m_nTableID;
+    unsigned int m_nNumPackedFiles;
+    CExoPackedFile** m_pExoPackedFile;
 
     static unsigned int m_nCRC32[256];
 };
@@ -1254,8 +1254,8 @@ public:
     virtual int UnloadHeader();
 
     CExoString m_sDescription;
-    CExoEncapsulatedFileHeader* m_pHeader;
-    CExoEncapsulatedFileResource* m_pResourceList;
+    CExoEncapsulatedFileHeader* m_pEncapsulatedHeader;
+    CExoEncapsulatedFileResource* m_pResListEntry;
 };
 
 

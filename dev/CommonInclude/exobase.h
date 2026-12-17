@@ -632,7 +632,7 @@ public:
     CExoFileAsyncData* m_pAsyncData;
     CExoString m_sFileName;
 };
-
+#define STRREF_INVALID 0xFFFFFFFF
 //
 //
 //
@@ -705,7 +705,7 @@ class CExoLocString
 public:
     CExoLocString()
     {
-        m_dwStringRef = 0xFFFFFFFF;
+        m_dwStringRef = STRREF_INVALID;
         m_nTlkFlags = 1;
     }
     ~CExoLocString() {}

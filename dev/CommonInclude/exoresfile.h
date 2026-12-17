@@ -8,7 +8,7 @@ class CExoPackedFile
 public:
     CExoPackedFile()
     {
-        m_bFileOpened = 0;
+        m_bLoaded = 0;
         m_bHeaderLoaded = 0;
     }
 
@@ -31,11 +31,11 @@ public:
     virtual int UnloadHeader() = 0;
 
     CExoString m_sFileName;
-    unsigned short m_nResourceType;
+    unsigned short m_wDrives;
     unsigned int m_nFileSize;
-    CExoFile* m_pFile;
+    CExoFile* m_pExoFile;
     int m_nRefCount;
-    int m_bFileOpened;
+    int m_bLoaded;
     int m_bHeaderLoaded;
 };
 
@@ -77,8 +77,8 @@ public:
     virtual int LoadHeader();
     virtual int UnloadHeader();
 
-    CExoResFileHeader* m_pHeader;
-    CExoResFileEntry* m_pResourceTable;
+    CExoResFileHeader* m_pBiffHeader;
+    CExoResFileEntry* m_pBiffVarResEntry;
 };
 
 #endif
