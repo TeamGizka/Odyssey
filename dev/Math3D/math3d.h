@@ -351,10 +351,9 @@ __forceinline Quaternion operator*(const Quaternion& left, const Quaternion& rig
                       left.m_fW * right.m_fZ + left.m_fX * right.m_fY -
                           left.m_fY * right.m_fX + left.m_fZ * right.m_fW);
 }
-inline Vector operator*(const Quaternion& quaternion, const Vector& vector)
+__forceinline Vector operator*(const Quaternion& quaternion, const Vector& vector)
 {
-    if (quaternionidentityoptimization &&
-        (quaternion.m_fW == 1.0f || quaternion.m_fW == -1.0f))
+    if (quaternion.m_fW == 1.0f || quaternion.m_fW == -1.0f)
     {
         return vector;
     }
@@ -368,20 +367,11 @@ inline Vector operator*(const Quaternion& quaternion, const Vector& vector)
     float fYZ = quaternion.m_fZ * quaternion.m_fY;
     float fWY = quaternion.m_fY * quaternion.m_fW;
     float fWZ = quaternion.m_fZ * quaternion.m_fW;
+    float fX = (fXY - fWZ) * vector.m_fY - (fYY + fZZ) * vector.m_fX + (fXZ + fWY) * vector.m_fZ;
+    float fY = (fYZ - fWX) * vector.m_fZ - (fXX + fZZ) * vector.m_fY + (fWZ + fXY) * vector.m_fX;
+    float fZ = (fYZ + fWX) * vector.m_fY - (fYY + fXX) * vector.m_fZ + (fXZ - fWY) * vector.m_fX;
 
-    float fM00 = 1.0f - (fZZ + fYY) * 2.0f;
-    float fM01 = (fXY - fWZ) * 2.0f;
-    float fM02 = (fWY + fXZ) * 2.0f;
-    float fM10 = (fWZ + fXY) * 2.0f;
-    float fM11 = 1.0f - (fZZ + fXX) * 2.0f;
-    float fM12 = (fYZ - fWX) * 2.0f;
-    float fM20 = (fXZ - fWY) * 2.0f;
-    float fM21 = (fYZ + fWX) * 2.0f;
-    float fM22 = 1.0f - (fYY + fXX) * 2.0f;
-
-    return Vector(fM00 * vector.m_fX + fM01 * vector.m_fY + fM02 * vector.m_fZ,
-                  fM11 * vector.m_fY + fM10 * vector.m_fX + fM12 * vector.m_fZ,
-                  fM22 * vector.m_fZ + fM20 * vector.m_fX + fM21 * vector.m_fY);
+    return Vector(vector.m_fX + 2.0f * fX, vector.m_fY + 2.0f * fY, vector.m_fZ + 2.0f * fZ);
 }
 inline Quaternion operator+(const Quaternion& left, const Quaternion& right)
 {
