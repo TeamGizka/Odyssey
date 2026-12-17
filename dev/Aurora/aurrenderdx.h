@@ -305,9 +305,13 @@ public:
     static void GetStencilBits(int* pnBits);
     static void DrawFromVerts(int nMode, List<Vector>& lstVertices);
     static void SetColorv(const float* pfColor);
+    static void SetColor4f(float fRed, float fGreen, float fBlue, float fAlpha);
+    static void PushAttrib(unsigned int nMask);
+    static void PopAttrib();
     static void SetBlendFunc(Aurora::AuroraBlendModes nSource, Aurora::AuroraBlendModes nDestination);
     static void Enable(Aurora::AuroraEnableEnums nCap);
     static void Disable(Aurora::AuroraEnableEnums nCap);
+    static bool IsEnabled(Aurora::AuroraEnableEnums nCap);
     static void EnableClientState(Aurora::AuroraClientStates nArray);
     static void DisableClientState(Aurora::AuroraClientStates nArray);
     static void EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pTexture0, CAurTexture* pTexture1,
@@ -363,6 +367,19 @@ inline void D3DRender::Disable(Aurora::AuroraEnableEnums nCap)
     D3DRENDERSTATETYPE eState = enableTranslationTable[nCap];
     if (eState != D3DRS_FORCE_DWORD)
         Dx9State::SetRenderState(eState, FALSE);
+}
+
+// The body is aurrenderdx.cpp text, inlined into its callers.
+#line 568 "aurrenderdx.cpp"
+inline bool D3DRender::IsEnabled(Aurora::AuroraEnableEnums nCap)
+{
+    D3DRENDERSTATETYPE eState = enableTranslationTable[nCap];
+    if (eState == D3DRS_FORCE_DWORD)
+        return true;
+    DWORD nValue;
+    HRESULT hResult = cm_lpd3dDevice->GetRenderState(eState, &nValue);
+    RenderSystem::LogError(hResult, __FILE__, __LINE__);
+    return nValue != 0;
 }
 
 #endif

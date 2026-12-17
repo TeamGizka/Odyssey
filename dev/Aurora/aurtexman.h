@@ -353,22 +353,6 @@ CAurTexture* AurTextureGetNormalizationCubeMap();
 TextureController* AurTextureGetController(CAurTexture* pTexture);
 struct CAurFontInfo;
 class CAurTexture;
-struct CStringColor
-{
-    CStringColor() {}
-    CStringColor(float fRed, float fGreen, float fBlue, float fAlpha)
-    {
-        m_fRed = fRed;
-        m_fGreen = fGreen;
-        m_fBlue = fBlue;
-        m_fAlpha = fAlpha;
-    }
-    float m_fRed;
-    float m_fGreen;
-    float m_fBlue;
-    float m_fAlpha;
-};
-
 struct FontVertex
 {
     float m_fX;
@@ -379,25 +363,6 @@ struct FontVertex
     float m_fV;
 };
 
-class CCacheFontManager;
-
-class CAurFont
-{
-public:
-    int ProcessTextMarkup(char* sText, CAurFont** ppFont, CStringColor& cColor);
-    int TextOutA(char* sText, int nLength);
-    ~CAurFont();
-
-    static List<CAurFont*> s_LoadedFontList;
-    static CCacheFontManager m_cCacheFontManager;
-
-    int m_nLoadedFontIndex;
-    char m_abReserved[20];
-    CAurFontInfo* m_pFontInfo;
-    CAurTexture* m_pTexture;
-};
-
-extern CStringColor g_cSavedCol;
 extern int countbinds;
 extern int currenttextime;
 extern int texcurrentframe;

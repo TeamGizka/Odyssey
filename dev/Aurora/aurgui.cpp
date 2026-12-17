@@ -4,6 +4,7 @@
 #include "aurgui.h"
 #include "aurrenderdx.h"
 #include "aurtexman.h"
+#include "aurstring.h"
 #include "aurvertexprog.h"
 #include "xfontmanager.h"
 #include "fontcache.h"
