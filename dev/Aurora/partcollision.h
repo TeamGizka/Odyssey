@@ -60,6 +60,8 @@ public:
     Vector m_vPointC;
 };
 
+extern int g_nRenderCollisionParts;
+
 class PartCollision : public Part
 {
 public:
@@ -75,7 +77,7 @@ public:
     virtual ~PartCollision();
 
     virtual PartCollision* AsPartCollision() { return this; }
-    virtual int IsRenderable() { return 0; }
+    virtual bool IsRenderable();
     virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum,
                                    float& fRadius, AuroraBoundsType nType);
     virtual Part* GetBoundsReferenceFrame();

@@ -18,6 +18,17 @@ public:
 
 extern bool g_bDeviceResetting;
 
+// The device settings the render paths read.
+struct RenderSettings
+{
+    int m_anReserved00[5];
+    bool m_bReserved14;
+    bool m_bReserved15;
+    bool m_bSoftwareSkinning;
+    bool m_bReserved17;
+    int m_anReserved18[3];
+};
+
 class RenderSystem
 {
 public:
@@ -26,6 +37,7 @@ public:
     static void Log(const char* sFormat, ...);
 
     static RenderDevice* pCurDev;
+    static RenderSettings r_settings;
 };
 
 #endif

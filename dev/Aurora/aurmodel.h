@@ -558,6 +558,25 @@ public:
     int m_nTexIndexFlags;
 };
 
+// Streams of an interleaved vertex (MdlNodeTriMesh::m_nVertexFormat).
+#define VERTEX_FORMAT_POSITION 0x0001
+#define VERTEX_FORMAT_TEXCOORD0 0x0002
+#define VERTEX_FORMAT_TEXCOORD1 0x0004
+#define VERTEX_FORMAT_TEXCOORD2 0x0008
+#define VERTEX_FORMAT_TEXCOORD3 0x0010
+#define VERTEX_FORMAT_NORMAL 0x0020
+#define VERTEX_FORMAT_COLOR 0x0040
+#define VERTEX_FORMAT_TANGENT_BASIS 0x0800
+
+// The interleaved vertex streams of a mesh: stream 0 is the mesh's own, 1 to 3 lie in the model's pools.
+struct VertexStreams
+{
+    unsigned long m_anOffset[4];
+    unsigned int m_anStride[4];
+    int m_anReserved20[4];
+    int m_anPoolIndex[4];
+};
+
 class MdlNodeTriMesh : public MdlNode
 {
 public:
@@ -592,19 +611,17 @@ public:
     char m_bReserved75;
     unsigned short m_nShadow;
     char m_sTexture1[32];
-    int m_nReserved98;
+    int m_nIndexCount;
     int m_nReserved9C;
-    int m_nReservedA0;
-    int m_nReservedA4;
+    unsigned long m_nIndexPool;
+    int m_nPrimitiveType;
     MdlNodeTriMesh_PostProcess* m_pPostProcess;
     float m_fUVDirectionX;
     float m_fUVDirectionY;
     int m_nReservedB4;
-    char m_bReservedB8;
-    char m_bReservedB9;
-    short m_nReservedBA;
-    int m_nReservedBC;
-    int m_nReservedC0;
+    unsigned long m_nVertexFormat;
+    int m_nPositionOffset;
+    int m_nNormalOffset;
     int m_nReservedC4;
     int m_nReservedC8;
     int m_nReservedCC;
@@ -624,7 +641,7 @@ public:
     Vector m_vSelfIllumColor;
     float m_fAlpha;
     float m_fTextureWCoord;
-    VertexData* m_pVertexData;
+    VertexStreams* m_pVertexData;
     int m_nReserved118;
     int m_nReserved11C;
 };
@@ -942,7 +959,7 @@ public:
     virtual void SetMaterialBumpCoordMultiplier(List<CBaseMaterial*>& lstMaterials, List<CNodeMaterial*>& lstNodeMaterials, float fMultiplier);
     virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pHitInfo, float fRadius);
     virtual PartTriMesh* AsPartTriMesh() { return this; }
-    virtual int IsRenderable();
+    virtual bool IsRenderable();
     virtual void Project(const Vector& vPoint, float fDistance, const Plane& cPlane, CAurShadowData* pShadowData);
     virtual void Mat();
     virtual void UnMat();
@@ -978,7 +995,7 @@ class PartSkin : public PartTriMesh
 public:
     virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pHitInfo, float fRadius);
     virtual PartSkin* AsPartSkin() { return this; }
-    virtual int IsRenderable();
+    virtual bool IsRenderable();
     virtual void Project(const Vector& vPoint, float fDistance, const Plane& cPlane, CAurShadowData* pShadowData);
     virtual void Draw(bool bRenderChildren);
     virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius, AuroraBoundsType nType);
@@ -993,7 +1010,7 @@ public:
     virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pHitInfo, float fRadius);
     virtual PartAABB* AsPartAABB() { return this; }
     Vector* GetVertex(int nIndex);
-    virtual int IsRenderable();
+    virtual bool IsRenderable();
     virtual void Draw(bool bRenderChildren);
     virtual void GetTrianglesInCapsule(const Vector& vStart, const Vector& vEnd, float fRadius, List<int>& lstTriangles);
 
@@ -1056,7 +1073,7 @@ public:
     virtual ~PartLight();
     virtual void OnGobCreated();
     virtual PartLight* AsPartLight() { return this; }
-    virtual int IsRenderable();
+    virtual bool IsRenderable();
     virtual void Mat();
     virtual void Draw(bool bRenderChildren);
     virtual void ResetDefaultValues();
@@ -1152,7 +1169,7 @@ public:
     PartDanglyBone(MdlNode* pNode);
     virtual ~PartDanglyBone();
     virtual PartDanglyBone* AsPartDanglyBone() { return this; }
-    virtual int IsRenderable();
+    virtual bool IsRenderable();
     virtual void Draw(bool bRenderChildren);
     void Initialize();
     void SetToDefaultPosition(const Vector& vPosition, const Quaternion& qOrientation);
@@ -1539,12 +1556,8 @@ public:
     float m_fBaseScale;
     List<Gob*> m_lstAttachments;
     PartGob* m_pPartGob;
-    float m_fReserved250;
-    float m_fReserved254;
-    float m_fReserved258;
-    float m_fReserved25C;
-    float m_fReserved260;
-    float m_fReserved264;
+    Vector m_vRimLightColor;
+    Vector m_vRimLightPosition;
     List<AnimRun*> m_lstAnimRuns;
     LookAtAnimation* m_pLookAtAnimation;
     float m_fAnimationSpeed;

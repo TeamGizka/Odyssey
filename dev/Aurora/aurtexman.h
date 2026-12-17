@@ -193,6 +193,8 @@ public:
     int m_nRefCount;
 };
 
+CAurTexture* AurTextureGetNULL();
+
 class CAurTextureBasic : public CAurTexture
 {
 public:

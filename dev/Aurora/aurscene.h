@@ -327,7 +327,7 @@ public:
     bool m_bDesignerCutScene;
     void* m_pReserved20;
     float m_fReserved24;
-    int m_nReserved28;
+    float m_fMipMapLODBias;
     CAurTexture* m_pFilmNoiseTexture;
     CAurTexture* m_pDistortionTexture;
     CAurTexture* m_pAccumMaskTexture;

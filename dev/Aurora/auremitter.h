@@ -126,7 +126,7 @@ public:
     virtual PartCollisionSphere* AsPartCollisionSphere();
     virtual PartCollisionCapsule* AsPartCollisionCapsule();
     virtual PartCollisionLozenge* AsPartCollisionLozenge();
-    virtual int IsRenderable();
+    virtual bool IsRenderable();
     virtual void Project(const Vector& vPoint, float fDistance,
                          const Plane& cPlane, CAurShadowData* pShadowData);
     virtual void TransformModelviewMatrix();
@@ -506,7 +506,7 @@ public:
     PartEmitter(MdlNode* pNode);
     virtual ~PartEmitter();
     virtual PartEmitter* AsPartEmitter() { return this; }
-    virtual int IsRenderable();
+    virtual bool IsRenderable();
     virtual void OnGobCreated();
     virtual void OnStaticPartCreated();
     virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum,

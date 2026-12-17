@@ -6,6 +6,7 @@
 #include "Lti/Dx9_State.h"
 #include "../Math3D/math3d.h"
 #include "aurlist.h"
+#include "aurvertexprog.h"
 
 namespace Aurora
 {
@@ -115,6 +116,12 @@ enum AuroraClientStates
     CLIENT_STATE_BUMP_FOG = 11
 };
 
+enum AuroraTexCoordMappingModes
+{
+    TEXCOORD_MAPPING_REFLECTION = 0,
+    TEXCOORD_MAPPING_SPHERE = 1
+};
+
 enum AuroraBlendModes
 {
     BLEND_SRC_ALPHA = 0,
@@ -151,6 +158,7 @@ struct RenderVertexVTC
 class CAurTexture;
 class CBaseMaterial;
 class ImmRender;
+class MdlNodeTriMesh;
 
 struct TextureInfo
 {
@@ -181,6 +189,10 @@ struct TextureInfo
 };
 
 extern int doframebuffer;
+extern bool bCareAboutLum;
+extern int enablerimlighting;
+extern DWORD nDepthBias;
+extern DWORD nScaledDepthBias;
 extern bool bInD3dScene;
 extern bool g_bDxScreenshot;
 extern D3DRENDERSTATETYPE enableTranslationTable[];
@@ -230,6 +242,7 @@ public:
     static void SetNormalBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount);
     static void SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount);
     static void SetMipMapLODBias(int nStage, float fBias);
+    static void SetCurrentStageTID(unsigned int nStage, unsigned int nTID);
     static void SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1);
     static void SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3);
     static void BeginImmediatePrimitive(Aurora::AuroraPrimitiveTypes nType);
@@ -266,6 +279,8 @@ public:
     static IDirect3DTexture9* cm_LowResFrameBufTargetTexture;
     static IDirect3DSurface9* cm_TextureDepthBuffer;
     static unsigned int cm_uiCurrentStage;
+    static bool cm_bEnabledVertexProgram;
+    static VertexProgramManager cm_VertexProgramManager;
     static ImmRender* m_pImmRender;
     static IDirect3DVertexBuffer9* lpVbSkin;
     static D3DMULTISAMPLE_TYPE cm_nMultiSampleType;
@@ -281,6 +296,18 @@ public:
 
     static unsigned long RequestPool(int nType, unsigned long nSize, int nUsage, int nFlags, unsigned long* pnPool);
     static void DeletePool(unsigned int nPool);
+    static void SetVertexShaderConstant(unsigned int nRegister, float fX, float fY, float fZ, float fW);
+    static void SetPixelShaderConstant(unsigned int nRegister, const float* pfConstant, unsigned int nCount);
+    static void ResetTextureStages();
+    static D3DXMATRIX* GetCurrentMatrix();
+    static void SaveTextureToFile(CAurTexture* pTexture);
+    static void SetInverseModelviewMatrix(int nRegister);
+    static void* LockPool(unsigned long nPool, unsigned long nOffset, unsigned long nSize, unsigned long nFlags);
+    static void UnlockPool(unsigned long nPool);
+    static void SetInterleavedBuffer(unsigned int nStride, int nFormat, unsigned long nPool, int nCount,
+                                     MdlNodeTriMesh* pNode, unsigned long nOffset, unsigned long nStream);
+    static void DrawElements(Aurora::AuroraPrimitiveTypes nType, unsigned int nCount, unsigned int nStart,
+                             unsigned long nIndexPool);
     static void SetMatrixMode(int nMode)
     {
         cm_dwCurrentTransformState = nMode;
@@ -291,6 +318,30 @@ public:
     static void Translate(float fX, float fY, float fZ);
     static void Rotate(float fAngle, float fX, float fY, float fZ);
     static void Scale(float fX, float fY, float fZ);
+    static void MultMatrix(const float* pMatrix);
+    static void Transform(const Vector& vPosition, const Quaternion& qOrientation);
+    static void TransformTextureMatrix(float fAngle)
+    {
+        if (fAngle != 0.0f)
+        {
+            int nMode = cm_dwCurrentTransformState;
+            SetMatrixMode(3);
+            PushCurrentMatrix();
+            LoadMatrixIdentity();
+            Rotate(fAngle, 0.0f, 0.0f, 1.0f);
+            SetMatrixMode(nMode);
+        }
+    }
+    static void RestoreTextureMatrix(float fAngle)
+    {
+        if (fAngle != 0.0f)
+        {
+            int nMode = cm_dwCurrentTransformState;
+            SetMatrixMode(3);
+            PopCurrentMatrix();
+            SetMatrixMode(nMode);
+        }
+    }
     static void SetOrthoTransform(double fLeft, double fRight, double fBottom, double fTop,
                                   double fNear, double fFar);
     static void DrawGuiElement(bool bTextured, void* pVertices, int nPrimitives, CBaseMaterial* pMaterial,
@@ -350,6 +401,8 @@ public:
     static unsigned int cm_nCurrentProcessingTextureIndex;
     static unsigned int cm_nD3DCurrentTID[8];
     static void BindTexture(Aurora::AuroraEnableEnums nTarget, unsigned int nTexture);
+    static void SetTextureCoordGenerationState(Aurora::AuroraTexCoordMappingModes nMode);
+    static void SetPixelShaderAmbientColor(Vector& vColor, float fAlpha);
     static void InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTexture, bool bClamp,
                                       Aurora::AuroraTexParamTargets nTarget);
     static List<D3DVIEWPORT9> cm_listViewPortStack;

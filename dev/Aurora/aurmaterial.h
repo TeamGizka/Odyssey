@@ -61,6 +61,7 @@ public:
                             const char* sTexture2, const char* sTexture3);
     void Copy(CBaseMaterial* pOther);
     void ReplaceTexture0(char* sName);
+    void BindTexture0();
 
     void SetCubeMultiplier(float fMultiplier)
     {
