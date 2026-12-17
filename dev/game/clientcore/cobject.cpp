@@ -2736,7 +2736,7 @@ bool CCObject::ReadDataFromGFF(CResGFF* pGFF, CResStruct* pStruct, int nFlags)
         resTemplate.GetString(m_sTemplateResRef);
     }
     CResRef resScript = pGFF->ReadFieldCResRef(pStruct, "EventScript", bSuccess, CResRef(""));
-    if (bSuccess && !resScript.IsBlank())
+    if (bSuccess && resScript.IsValid())
     {
         ECBase::ECString sScript;
         resScript.GetString(sScript);

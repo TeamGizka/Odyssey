@@ -66,6 +66,14 @@ public:
     {
         return (int)size();
     }
+    wchar_t GetAt(unsigned int a_nIndex) const
+    {
+        if (a_nIndex <= size())
+        {
+            return c_str()[a_nIndex];
+        }
+        return 0;
+    }
     bool IsEmpty() const
     {
         return empty();

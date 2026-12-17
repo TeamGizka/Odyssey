@@ -4,27 +4,13 @@
 #include "../Shared/BaseClasses/ECString.h"
 #include "../Shared/TlkString.h"
 #include "../Shared/WorldDatabase/ResourceProxy.h"
+#include "../Shared/ResMan/ResName.h"
 
 typedef int BOOL;
 #ifndef TRUE
 #define TRUE 1
 #define FALSE 0
 #endif
-
-class CResRef
-{
-public:
-    CResRef();
-    CResRef(const char* pName);
-    CResRef(const void* pData, unsigned char nLength);
-    bool IsBlank() const;
-    void GetString(ECBase::ECString& sValue) const;
-    char* GetResRefStr() const;
-    CResRef operator=(const CResRef& cResRef);
-
-    char m_resRefLowerCase[33];
-    char m_resRef[32];
-};
 
 struct CResStruct
 {

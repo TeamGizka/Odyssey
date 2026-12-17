@@ -31,7 +31,7 @@ public:
     ThreadManager();
     virtual ~ThreadManager();
     virtual Task* GetTask(unsigned int a_nThreadIndex);
-    virtual bool CreateThreads() = 0;
+    virtual void CreateThreads(bool a_bSingleThreaded) = 0;
     virtual bool IsMultithreaded()
     {
         return false;
