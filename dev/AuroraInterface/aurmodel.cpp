@@ -1,0 +1,42 @@
+#include "aurorainterface.h"
+
+// PC 0x0064FDA0
+BOOL CAuroraModel::LoadModel()
+{
+    if (!m_pRes->Demand())
+    {
+        return FALSE;
+    }
+    SResourceHelperInfo* pPrefix = (SResourceHelperInfo*)(m_pRes->GetMDLDataPtr() - sizeof(SResourceHelperInfo));
+    pPrefix->pOwner = this;
+    pPrefix->nType = RESTYPE_MDL;
+    m_bLoaded = TRUE;
+    return TRUE;
+}
+
+// PC 0x0064FDD0
+template CResHelper<CResMDL, 2002>::~CResHelper();
+
+// PC 0x0064FE20
+template void CResHelper<CResMDL, 2002>::SetResRef(const CResRef& cResRef, int bRequest);
+
+// PC 0x0064FFE0
+CAuroraModel::CAuroraModel(const CResRef& cResRef, BOOL bAutoRequest)
+{
+    m_bLoaded = FALSE;
+    SetResRef(cResRef, bAutoRequest);
+}
+
+CAuroraModel::~CAuroraModel()
+{
+    UnloadModel();
+}
+
+void CAuroraModel::UnloadModel()
+{
+    if (m_bLoaded)
+    {
+        m_pRes->Release();
+        m_bLoaded = FALSE;
+    }
+}

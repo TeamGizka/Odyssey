@@ -26,7 +26,7 @@ enum ExoResourceType
 
 
     RESTYPE_TXT = 10,
-
+    RESTYPE_PVD = 11,
 
     RESTYPE_MDL = 2002,
     RESTYPE_NSS = 2009,
@@ -66,14 +66,14 @@ enum ExoResourceType
     RESTYPE_NDB = 2065,
     RESTYPE_LYT = 3000,
     RESTYPE_VIS = 3001,
-
     RESTYPE_RIM = 3002,
-
     RESTYPE_PTH = 3003,
     RESTYPE_LIP = 3004,
     RESTYPE_TPC = 3007,
-    RESTYPE_MDX = 3008,
-
+    RESTYPE_MAT = 3010,
+    RESTYPE_MAB = 3011,
+    RESTYPE_MDX = 3016,
+    RESTYPE_TXB = 3017,
     RESTYPE_BIF = 9998, RESTYPE_KEY = 9999
 };
 

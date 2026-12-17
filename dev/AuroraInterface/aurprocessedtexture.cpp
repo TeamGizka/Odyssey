@@ -1,0 +1,171 @@
+#include "aurorainterface.h"
+
+// PC 0x00641240
+BOOL CAuroraProcessedTexture::GetProcessedTextureAttrib(int* pnWidth, int* pnHeight, char* pnEncoding,
+                                                        int* pnCompressedSize, int* pnDataSize, int* pnTXISize,
+                                                        int* pnTextureType, float* pfAlphaBlending,
+                                                        float* pfBumpMapScale, char* pnMipMapCount)
+{
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
+    {
+        return m_pRes->GetTXBAttrib(pnWidth, pnHeight, pnEncoding, pnCompressedSize, pnDataSize, pnTXISize,
+                                    pnTextureType, pfAlphaBlending, pfBumpMapScale, pnMipMapCount);
+    }
+    return FALSE;
+}
+
+// PC 0x006412A0
+unsigned char* CAuroraProcessedTexture::GetProcessedTextureDataPtr()
+{
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
+    {
+        return m_pRes->GetTXBDataPtr();
+    }
+    return NULL;
+}
+
+// PC 0x006412D0
+int CAuroraProcessedTexture::GetProcessedTextureDataSize()
+{
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
+    {
+        return m_pRes->GetTXBSize();
+    }
+    return 0;
+}
+
+// PC 0x00641300
+unsigned char* CAuroraProcessedTexture::GetProcessedTextureTXIPtr()
+{
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
+    {
+        return m_pRes->GetTXBTXIPtr();
+    }
+    return NULL;
+}
+
+// PC 0x00641330
+int CAuroraProcessedTexture::GetProcessedTextureTXISize()
+{
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
+    {
+        return m_pRes->GetTXBTXISize();
+    }
+    return 0;
+}
+
+// PC 0x00641360
+BOOL CAuroraProcessedTexture::LoadTexture()
+{
+    int nWidth;
+    int nHeight;
+    char nEncoding;
+    int nCompressedSize;
+    int nDataSize;
+    int nTXISize;
+    int nTextureType = 0;
+    float fAlphaBlending;
+    float fBumpMapScale;
+    char nMipMapCount;
+
+    if (!m_pRes->Demand())
+    {
+        return FALSE;
+    }
+    m_pRes->GetTXBAttrib(&nWidth, &nHeight, &nEncoding, &nCompressedSize, &nDataSize, &nTXISize, &nTextureType,
+                         &fAlphaBlending, &fBumpMapScale, &nMipMapCount);
+    if (nEncoding != 1 && nEncoding != 3 && nEncoding != 4)
+    {
+        m_pRes->Release();
+        return FALSE;
+    }
+    unsigned char* pData = m_pRes->GetTXBDataPtr();
+    if (pData == NULL)
+    {
+        m_pRes->Release();
+        return FALSE;
+    }
+    int nSize;
+    if (nCompressedSize != 0)
+    {
+        nSize = nCompressedSize;
+    }
+    else
+    {
+        nSize = nDataSize;
+    }
+    SResourceHelperInfo* pTrailer = (SResourceHelperInfo*)(pData + m_pRes->GetTXBTXISize() + nSize + 4);
+    pTrailer->pOwner = this;
+    pTrailer->nType = RESTYPE_TXB;
+    return TRUE;
+}
+
+// PC 0x00641430
+void CAuroraProcessedTexture::UnloadTexture()
+{
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
+    {
+        m_pRes->Release();
+    }
+}
+
+// PC 0x00641450
+BOOL CAuroraProcessedTexture::ReadProcessedTextureHeader(int* pnWidth, int* pnHeight, char* pnEncoding,
+                                                         int* pnCompressedSize, int* pnDataSize,
+                                                         float* pfAlphaBlending, float* pfBumpMapScale,
+                                                         char* pnMipMapCount)
+{
+    char pHeaderData[sizeof(TXBHeader)];
+
+    if (m_pRes == NULL)
+    {
+        return FALSE;
+    }
+    if (m_pRes->ReadRaw(sizeof(TXBHeader), pHeaderData) == 0)
+    {
+        return FALSE;
+    }
+    TXBHeader* pHeader = (TXBHeader*)pHeaderData;
+    *pnWidth = pHeader->m_nWidth;
+    *pnHeight = pHeader->m_nHeight;
+    *pfAlphaBlending = pHeader->m_fAlphaBlending;
+    *pfBumpMapScale = pHeader->m_fBumpMapScale;
+    *pnMipMapCount = pHeader->m_nMipMapCount;
+    if (pHeader->m_bEncodingGray)
+    {
+        *pnEncoding = 1;
+    }
+    else if (pHeader->m_bEncodingRGB)
+    {
+        *pnEncoding = 3;
+    }
+    else if (pHeader->m_bEncodingRGBA)
+    {
+        *pnEncoding = 4;
+    }
+    if (!pHeader->m_bCompressed)
+    {
+        *pnDataSize = pHeader->m_nDataSize;
+        *pnCompressedSize = 0;
+    }
+    else
+    {
+        *pnDataSize = 0;
+        *pnCompressedSize = pHeader->m_nDataSize;
+    }
+    return TRUE;
+}
+
+// PC 0x00641560
+CAuroraProcessedTexture::~CAuroraProcessedTexture()
+{
+}
+
+// PC 0x006415B0
+template void CResHelper<CResTXB, 3017>::SetResRef(const CResRef& cResRef, int bRequest);
+
+// PC 0x00641770
+CAuroraProcessedTexture::CAuroraProcessedTexture(CResRef cResRef, BOOL bAutoRequest)
+{
+    SetResRef(cResRef, bAutoRequest);
+}
