@@ -49,6 +49,7 @@ public:
 
 enum
 {
+    GFF_TYPE_ECSTRING = 14,
     GFF_TYPE_GENERIC = 0xFFFF
 };
 
@@ -56,6 +57,10 @@ class GFFFieldType
 {
 public:
     GFFFieldType()
+    {
+    }
+    GFFFieldType(unsigned int a_nType)
+        : m_nType(a_nType)
     {
     }
     GFFFieldType(const GFFFieldType& a_Type)

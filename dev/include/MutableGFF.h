@@ -67,6 +67,16 @@ public:
     unsigned int UpdateDataOffset();
     bool WriteDefinitions(char* a_pBuffer) const;
     int FindStructDefinition(unsigned int a_nStructType) const;
+    bool GetDefaultStructMatch(const MutableGFF* a_pOriginalGFF, GFFFieldType a_OriginalType, const MutableGFF* a_pNewGFF,
+                               GFFFieldType& a_NewType) const;
+    bool GetAllocationSize(const MutableGFF* a_pGFF, GFFFieldType a_Type, unsigned int a_nCount, unsigned int a_nOffset,
+                           unsigned int& a_nSize, unsigned int& a_nPadding, unsigned int& a_nAlignment) const;
+    MutableGFFAllocation* AllocateData(const MutableGFF* a_pGFF, GFFFieldType a_Type, unsigned int a_nCount, const void* a_pData);
+    MutableGFFStructInstance GetRootStruct() const;
+    int GetStructIndex(unsigned int a_nStructType) const;
+    unsigned int GetTypeAlignment(GFFFieldType a_Type) const;
+    unsigned int GetTypeSize(GFFFieldType a_Type) const;
+    bool CompareFieldsByAlignment(const GFFField& a_Field1, const GFFField& a_Field2) const;
 
     GFFHeader                                    m_Header;
     ECBase::ECDynArray<GFFStructDefinitionEntry> m_aStructDefinitions;
@@ -77,6 +87,8 @@ public:
 class MutableGFFAllocation
 {
 public:
+    MutableGFFAllocation(MutableGFF* a_pGFF, GFFFieldType a_Type, char* a_pData, unsigned int a_nSize, char* a_pBlock) throw();
+
     bool GetReferencedAllocation(unsigned int a_nOffset, MutableGFFAllocation*& a_pAllocation);
     bool GetReferencedAllocation(unsigned int a_nOffset, MutableGFFAllocation*& a_pAllocation) const;
 

@@ -4,6 +4,8 @@
 
 using namespace ECBase;
 
+void* ECAllocateAligned(unsigned int a_nAlignmentShift, unsigned int a_nSize);
+
 // PC 0x004D9680
 bool CompareFieldsByLabel(const GFFField& a_Field1, const GFFField& a_Field2)
 {
@@ -286,4 +288,140 @@ int MutableGFF::FindStructDefinition(unsigned int a_nStructType) const
         }
     }
     return -1;
+}
+
+// PC 0x004DA870
+bool MutableGFF::GetDefaultStructMatch(const MutableGFF* a_pOriginalGFF, GFFFieldType a_OriginalType,
+                                       const MutableGFF* a_pNewGFF, GFFFieldType& a_NewType) const
+{
+    EC_ASSERT(a_OriginalType.IsStruct(), L"The original type passed to MutableGFF::GetDefaultStructMatch was not a struct type");
+    bool bResult = true;
+    if (a_OriginalType.m_nBaseType == 0)
+    {
+        a_NewType = a_OriginalType;
+    }
+    else
+    {
+        GFFStructDefinitionReader definition = a_pOriginalGFF->GetStructDefinitionReader(a_OriginalType.m_nBaseType);
+        int nStructIndex = a_pNewGFF->FindStructDefinition(definition.GetStructType());
+        if (nStructIndex == -1)
+        {
+            return false;
+        }
+        a_NewType.m_nType = a_OriginalType.m_nType | (unsigned short)nStructIndex;
+    }
+    return bResult;
+}
+
+// PC 0x004DA8E0
+bool MutableGFF::GetAllocationSize(const MutableGFF* a_pGFF, GFFFieldType a_Type, unsigned int a_nCount, unsigned int a_nOffset,
+                                   unsigned int& a_nSize, unsigned int& a_nPadding, unsigned int& a_nAlignment) const
+{
+    unsigned int nPadding = 0;
+    unsigned int nAlignment = 0;
+    unsigned int nSize;
+    unsigned int nCountSize;
+    if (a_Type.m_nType == GFF_TYPE_ECSTRING || a_Type.IsList())
+    {
+        unsigned int nElementSize = 0;
+        nCountSize = 4;
+        if (a_Type.m_nType == GFF_TYPE_ECSTRING)
+        {
+            nElementSize = 2;
+            nAlignment = 2;
+        }
+        else if (a_Type.IsList())
+        {
+            GFFFieldType elementType = a_Type;
+            elementType.m_bIsList = false;
+            nElementSize = a_pGFF->GetFieldSize(elementType);
+            nAlignment = a_pGFF->GetFieldAlignment(elementType);
+        }
+        nSize = a_nCount * nElementSize + 4;
+        nPadding = (4 - a_nOffset % 4) % 4;
+    }
+    else
+    {
+        nSize = a_pGFF->GetFieldSize(a_Type);
+        nAlignment = a_pGFF->GetFieldAlignment(a_Type);
+        nCountSize = 0;
+    }
+    a_nSize = nSize;
+    a_nPadding = nPadding + (nAlignment - (a_nOffset + nPadding + nCountSize) % nAlignment) % nAlignment;
+    a_nAlignment = nAlignment;
+    return true;
+}
+
+// PC 0x004DA9B0
+MutableGFFAllocation* MutableGFF::AllocateData(const MutableGFF* a_pGFF, GFFFieldType a_Type, unsigned int a_nCount, const void* a_pData)
+{
+    unsigned int nSize = 0;
+    unsigned int nPadding = 0;
+    unsigned int nAlignment = 0;
+    GetAllocationSize(a_pGFF, a_Type, a_nCount, 0, nSize, nPadding, nAlignment);
+    unsigned int nTotalSize = nPadding + nSize;
+    unsigned int nAlignmentShift = 0;
+    if (nAlignment != 0)
+    {
+        for (unsigned int nValue = (int)nAlignment >> 1; (int)nValue > 0; nValue = (int)nValue >> 1)
+        {
+            ++nAlignmentShift;
+        }
+    }
+    char* pBlock = (char*)ECAllocateAligned(nAlignmentShift, nTotalSize);
+    char* pData = pBlock + nPadding;
+    memset(pBlock, 0xFF, nTotalSize);
+    MutableGFFAllocation* pAllocation = new MutableGFFAllocation(this, a_Type, pData, nSize, pBlock);
+    if (a_Type.IsList() || a_Type.m_nType == GFF_TYPE_ECSTRING)
+    {
+        *(unsigned int*)pData = a_nCount;
+        pData += 4;
+        nSize -= 4;
+    }
+    if (a_pData)
+    {
+        memcpy(pData, a_pData, nSize);
+    }
+    return pAllocation;
+}
+
+// PC 0x004DAAA0
+MutableGFFStructInstance MutableGFF::GetRootStruct() const
+{
+    GFFStructDefinitionReader definition = GetStructDefinition(0);
+    return MutableGFFStructInstance(m_pRootAllocation, 0, definition.GetStructType());
+}
+
+// PC 0x004DAAE0
+int MutableGFF::GetStructIndex(unsigned int a_nStructType) const
+{
+    return FindStructDefinition(a_nStructType);
+}
+
+// PC 0x004DAAF0
+unsigned int MutableGFF::GetTypeAlignment(GFFFieldType a_Type) const
+{
+    return GetFieldAlignment(a_Type);
+}
+
+// PC 0x004DAB10
+unsigned int MutableGFF::GetTypeSize(GFFFieldType a_Type) const
+{
+    return GetFieldSize(a_Type);
+}
+
+// PC 0x004DAB30
+bool MutableGFF::CompareFieldsByAlignment(const GFFField& a_Field1, const GFFField& a_Field2) const
+{
+    unsigned int nAlignment1 = GetFieldAlignment(a_Field1.m_Type);
+    unsigned int nAlignment2 = GetFieldAlignment(a_Field2.m_Type);
+    if (nAlignment1 > nAlignment2)
+    {
+        return true;
+    }
+    if (nAlignment1 < nAlignment2)
+    {
+        return false;
+    }
+    return a_Field1.m_nLabel < a_Field2.m_nLabel;
 }
