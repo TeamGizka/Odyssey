@@ -52,6 +52,7 @@ public:
     virtual void ApplyEffect(CCEffect* pEffect);
     virtual void RemoveEffect(CCEffect* pEffect, bool bImmediate);
     virtual void RemoveAllEffects(CCEffect* pEffect);
+    void RemoveEffectsOnDestroy();
     virtual void OnEffectApplied(CCEffect* pEffect);
     virtual unsigned int GetOwnerId() const = 0;
     virtual SmartData::IAttribute* GetAttributes() = 0;

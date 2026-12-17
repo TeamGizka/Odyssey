@@ -1408,8 +1408,8 @@ int CCObject::HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTar
 // PC 0x006978C0
 void CCObject::DestroyVisualEffects()
 {
-    RemoveAllEffects(0);
-    unsigned int nId = m_idSelf.Get();
+    RemoveEffectsOnDestroy();
+    unsigned int nId = m_idSelf.GetValue();
     CCVisualEffectsManager::GetInstance()->RemoveObjectEffects(nId, 0);
 }
 
@@ -1711,7 +1711,7 @@ void CCObject::SaveDataToGFF(MutableGFFStructInstance& gff)
 }
 
 // PC 0x006983A0
-void CCObject::RemoveEventListener(int nEventType, unsigned int nListener)
+void CCObject::RemoveEventListener(int nListener, int nEventType)
 {
     ScriptEventListener* pListener = FindEventListener(nEventType);
     if (pListener)
@@ -2394,13 +2394,9 @@ float CCObject::GetHeightOffset(int nSpace) const
 }
 
 // PC 0x0069A090
-Vector3 CCObject::GetPosition() const
+Vector3 CCObject::GetPosition(int nSpace) const
 {
-    Vector3 vPosition;
-    vPosition.x = m_vPosition.x;
-    vPosition.y = m_vPosition.y;
-    vPosition.z = m_vPosition.z;
-    return vPosition;
+    return Vector3(m_vPosition.x, m_vPosition.y, m_vPosition.z);
 }
 
 // PC 0x0069A0C0

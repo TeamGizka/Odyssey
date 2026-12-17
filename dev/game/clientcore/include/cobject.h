@@ -159,7 +159,7 @@ public:
     virtual bool ReadDataFromGFF(CResGFF* pGFF, CResStruct* pStruct, int nFlags);
     virtual void GetDebugString(ECBase::ECString& sDebug);
 
-    virtual Vector3 GetPosition() const;
+    virtual Vector3 GetPosition(int nSpace) const;
     virtual void SetFacing(float fFacing);
     virtual void OnPositionChanged(const Vector3& vOldPosition, bool bTeleport);
     virtual void OnOrientationChanged();
@@ -342,7 +342,7 @@ public:
     void SetAlwaysUpdate(bool bAlwaysUpdate);
     void ClearGraphicsObject(int nReason);
     ECBase::ECLinkedList<unsigned int>* GetProjectileQueue();
-    void RemoveEventListener(int nEventType, unsigned int nListener);
+    void RemoveEventListener(int nListener, int nEventType);
     void AddAttachedObject(unsigned int nId);
     void RemoveAttachedObject(unsigned int nId);
     void SetAsCameraTarget();
