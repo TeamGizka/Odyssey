@@ -61,6 +61,9 @@ public:
                             const char* sTexture2, const char* sTexture3);
     void Copy(CBaseMaterial* pOther);
     void ReplaceTexture0(char* sName);
+    void SetTexture(int nTexture, const char* sName);
+    void SetBumpMap(char* sName);
+    void SetEnvMap(char* sName);
     void BindTexture0();
     void SetBlendingMode();
     void UnSetBlendingMode();

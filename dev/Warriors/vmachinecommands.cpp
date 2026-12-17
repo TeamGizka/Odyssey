@@ -17908,7 +17908,69 @@ int CVirtualMachineCommands::ExecuteCommandObjectToString(int nCommandId, int nP
     return 0;
 }
 
-// TODO 0x0048F5C0 OceanEnable: needs CBaseMaterial::SetTexture/SetBumpMap/SetEnvMap (declaring them moves OOAnimRun::OOAnimRun)
+// PC 0x0048F5C0
+int CVirtualMachineCommands::ExecuteCommandOceanEnable(int nCommandId, int nParameters)
+{
+    int nState = 0;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nState))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign() != NULL && g_pAppBase->GetCampaign()->GetActiveArea() != NULL)
+    {
+        Scene* pScene = (Scene*)g_pAppBase->GetCampaign()->GetActiveArea()->GetScene();
+        pScene->m_bOceanEnabled = (nState == 1);
+        if (nState == 1)
+        {
+            char sNoTexture = '\0';
+            char sNoBumpMap = '\0';
+            char sNoCubeMap = '\0';
+            CBaseMaterial* pMaterial = new CBaseMaterial();
+            CRoom* pRoom = g_pAppBase->GetCampaign()->GetActiveArea()->GetRoom(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nRoom);
+
+            pScene->SetOceanFresnel(pRoom->m_fOceanFresnel);
+            pScene->SetOceanPlaneHeight(pRoom->m_fOceanHeight);
+            pScene->SetOceanClip(pRoom->m_fOceanClipNear, pRoom->m_fOceanClipFar);
+            pScene->SetOceanTiling(pRoom->m_fOceanTiling);
+
+            pMaterial->SetTexture(0, &sNoTexture);
+            char* sBumpMap = pRoom->m_cOceanBumpMap.GetResRefStr();
+            if (sBumpMap != NULL && strstr(sBumpMap, "NULL") == NULL)
+            {
+                pMaterial->SetBumpMap(sBumpMap);
+            }
+            else
+            {
+                pMaterial->SetBumpMap(&sNoBumpMap);
+            }
+            char* sCubeMap = pRoom->m_cOceanCubeMap.GetResRefStr();
+            if (sCubeMap != NULL && strstr(sCubeMap, "NULL") == NULL)
+            {
+                pMaterial->SetEnvMap(sCubeMap);
+            }
+            else
+            {
+                pMaterial->SetEnvMap(&sNoCubeMap);
+            }
+            pMaterial->m_vDecalMultiplier = pRoom->m_vOceanDiffuse;
+            pMaterial->m_vAmbient = pRoom->m_vOceanAmbient;
+
+            pScene->SetOceanWaveDirX(pRoom->m_afOceanWaveDirX[0], pRoom->m_afOceanWaveDirX[1], pRoom->m_afOceanWaveDirX[2], pRoom->m_afOceanWaveDirX[3]);
+            pScene->SetOceanWaveDirY(pRoom->m_afOceanWaveDirY[0], pRoom->m_afOceanWaveDirY[1], pRoom->m_afOceanWaveDirY[2], pRoom->m_afOceanWaveDirY[3]);
+            pScene->SetOceanWaveHeights(pRoom->m_afOceanWaveHeight[0], pRoom->m_afOceanWaveHeight[1], pRoom->m_afOceanWaveHeight[2], pRoom->m_afOceanWaveHeight[3]);
+            pScene->SetOceanWaveFreqs(pRoom->m_afOceanWaveFreq[0], pRoom->m_afOceanWaveFreq[1], pRoom->m_afOceanWaveFreq[2], pRoom->m_afOceanWaveFreq[3]);
+            pScene->SetOceanWaveOffsets(pRoom->m_afOceanWaveOffset[0], pRoom->m_afOceanWaveOffset[1], pRoom->m_afOceanWaveOffset[2], pRoom->m_afOceanWaveOffset[3]);
+            pScene->SetOceanMaterial(pMaterial);
+            pScene->m_fOceanUVDirY = pRoom->m_fOceanUVDirX;
+            pScene->m_fOceanUVDirX = pRoom->m_fOceanUVDirY;
+            pScene->m_fOceanUVSpeed = pRoom->m_fOceanUVSpeed;
+            pScene->SetOceanBounds(pRoom->m_vOceanMinimum, pRoom->m_vOceanMaximum);
+        }
+        g_pAppBase->GetCampaign()->GetActiveArea()->m_bOceanOverride = TRUE;
+    }
+    return 0;
+}
 
 // PC 0x0048F900
 int CVirtualMachineCommands::ExecuteCommandOpenStore(int nCommandId, int nParameters)
@@ -19059,68 +19121,6 @@ int CVirtualMachineCommands::ExecuteCommandCombatMoveCreature(int nCommandId, in
     return 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
