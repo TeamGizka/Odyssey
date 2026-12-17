@@ -1,3 +1,4 @@
+#include <string.h>
 #include "aurora.h"
 #include "aurmodel.h"
 #include "Lti/RenderSystem.h"
@@ -6,9 +7,23 @@
 #define VERT_FORMAT_COMPONENT_MASK 0x0FFF
 #define VERT_FORMAT_SKIN_WEIGHTS 0x3000
 #define VERT_FORMAT_SKIN_DYNAMIC 0x4000
-#define VERT_COMPONENT_COMPRESSED_NORMAL 7
+#define VERT_COMPONENT_NORMAL 5
+#define VERT_COMPONENT_TANGENT_BASIS 7
 #define VERT_COMPONENT_BONE_WEIGHTS 12
 #define VERT_COMPONENT_BONE_INDICES 13
+#define VERT_COMPONENT_PACKED_BONES 14
+
+// The node's stride field after conversion: the PC streams keep their own strides.
+#define VERT_STRIDE_CONVERTED -22222
+
+// Xbox normals pack 11:11:10 signed bits.
+#define VERT_NORMAL_XY_SCALE (1.0f / 1023.0f)
+#define VERT_NORMAL_Z_SCALE (1.0f / 511.0f)
+
+// Xbox bone indices name vertex shader registers; a negative index wraps past the second block.
+#define VERT_BONE_INDEX_WRAP 190
+#define VERT_BONE_INDEX_DYNAMIC_WRAP 145
+#define VERT_BONE_INDEX_DYNAMIC_BASE 18
 
 extern bool g_bUseVertexOpts;
 
@@ -27,6 +42,68 @@ static const int vertComponentOrder[VERT_COMPONENT_ORDER_COUNT][2] = {
 int pcVertComponentSize[VERT_COMPONENT_COUNT] = {
     12, 8, 8, 8, 8, 12, 4, 36, 12, 12, 4, 4, 16, 8, 8
 };
+
+unsigned int g_modelVertexDataCopied[MODEL_STREAM_COUNT][MODEL_STREAM_USAGES];
+unsigned char* g_modelVertexDataPtr[MODEL_STREAM_COUNT][MODEL_STREAM_USAGES];
+unsigned int g_modelVertexDataSize[MODEL_STREAM_COUNT][MODEL_STREAM_USAGES];
+
+// PC 0x006188B0
+unsigned __int64 copyBoneData(const short* pnXbIndices, const float* pfXbWeights, short* pnPcIndices,
+                              float* pfPcWeights, int bDynamic)
+{
+    unsigned __int64 nPacked = 0;
+    bool bByteIndices = g_bUseVertexOpts &&
+                        (RenderSystem::pCurDev->m_dwDeclTypes & (D3DDTCAPS_UBYTE4 | D3DDTCAPS_SHORT2N)) != 0 &&
+                        !bDynamic;
+    bool bShortWeights = g_bUseVertexOpts &&
+                         (RenderSystem::pCurDev->m_dwDeclTypes & (D3DDTCAPS_UBYTE4N | D3DDTCAPS_SHORT4N)) != 0;
+    unsigned char* pnPcByteIndices = (unsigned char*)pnPcIndices;
+    for (int i = 0; i < 4; i++)
+    {
+        if (bShortWeights)
+        {
+            ((short*)pfPcWeights)[i] = (short)(pfXbWeights[i] * 32767.0f);
+        }
+        else
+        {
+            pfPcWeights[i] = pfXbWeights[i];
+        }
+        short nIndex = pnXbIndices[i];
+        if (nIndex < 0)
+        {
+            if (bDynamic)
+            {
+                pnPcIndices[i] = nIndex + VERT_BONE_INDEX_DYNAMIC_WRAP;
+            }
+            else if (bByteIndices)
+            {
+                pnPcByteIndices[i] = (unsigned char)(nIndex + VERT_BONE_INDEX_WRAP);
+            }
+            else
+            {
+                pnPcIndices[i] = nIndex + VERT_BONE_INDEX_WRAP;
+            }
+        }
+        else
+        {
+            if (bByteIndices)
+            {
+                pnPcByteIndices[i] = (unsigned char)nIndex;
+            }
+            else
+            {
+                pnPcIndices[i] = nIndex;
+            }
+            if (bDynamic)
+            {
+                pnPcIndices[i] -= VERT_BONE_INDEX_DYNAMIC_BASE;
+            }
+        }
+        nPacked |= (unsigned __int64)(unsigned char)(pfXbWeights[i] * 255.0f) << (i * 8 + 32);
+        nPacked |= (unsigned __int64)(bByteIndices ? pnPcByteIndices[i] : (unsigned char)pnPcIndices[i]) << (i * 8);
+    }
+    return nPacked;
+}
 
 // PC 0x00618A10
 int GetPcSize(MdlNodeTriMesh* pNode, eModelStream eStream)
@@ -92,7 +169,7 @@ void InitVertexConv()
         if ((RenderSystem::pCurDev->m_dwDeclTypes & (D3DDTCAPS_UBYTE4N | D3DDTCAPS_SHORT4N)) != 0)
         {
             pcVertComponentSize[VERT_COMPONENT_BONE_WEIGHTS] = 8;
-            pcVertComponentSize[VERT_COMPONENT_COMPRESSED_NORMAL] = 24;
+            pcVertComponentSize[VERT_COMPONENT_TANGENT_BASIS] = 24;
         }
     }
 }
@@ -118,5 +195,154 @@ void nodeSetup(MdlNodeTriMesh* pNode, unsigned long nXbSize)
     pNode->m_nVertexOffset = pNode->m_pVertexData->m_anOffset[0];
 }
 
-// TODO 0x00618D60 GenericVertexConv (1724 bytes): Xbox packed normals (11:11:10 at 1/1023 and 1/511) and
-// bone weights to the PC streams; the Mac text pseudo/mac/Z17GenericVertexConvPKhP14MdlNodeTriMesh.c
+// PC 0x00618D60
+void GenericVertexConv(const unsigned char* pXbVertices, MdlNodeTriMesh* pNode)
+{
+    int nXbStride = 0;
+    MdlNodeSkin* pSkin = pNode->AsMdlNodeSkin();
+    unsigned long nFormat = (pNode->m_nVertexFormat & VERT_FORMAT_COMPONENT_MASK) |
+                            (pSkin != NULL ? VERT_FORMAT_SKIN_WEIGHTS : 0);
+    int bDynamicSkin;
+    if (pSkin != NULL && RenderSystem::r_settings.m_bMotionTrails)
+    {
+        nFormat |= VERT_FORMAT_SKIN_DYNAMIC;
+        bDynamicSkin = 1;
+    }
+    else
+    {
+        bDynamicSkin = 0;
+    }
+    nodeSetup(pNode, GetXbSize(pNode));
+
+    int anPcOffset[VERT_COMPONENT_COUNT + 1];
+    int anXbOffset[VERT_COMPONENT_COUNT];
+    int anStride[MODEL_STREAM_COUNT];
+    memset(anPcOffset, 0, VERT_COMPONENT_COUNT * sizeof(int));
+    memset(anXbOffset, 0, sizeof(anXbOffset));
+    anStride[MODEL_STREAM_3] = 0;
+    anStride[MODEL_STREAM_MESH] = 0;
+    anStride[MODEL_STREAM_1] = 0;
+    anStride[MODEL_STREAM_2] = 0;
+
+    int i;
+    for (i = 0; i < VERT_COMPONENT_ORDER_COUNT; i++)
+    {
+        int nXbComponent = vertComponentOrder[i][0];
+        if (((1 << nXbComponent) & nFormat) != 0)
+        {
+            anXbOffset[nXbComponent] = nXbStride;
+            nXbStride += xbVertComponentSize[nXbComponent];
+        }
+        int nPcComponent = vertComponentOrder[i][1];
+        int nStream = vertModelStream[nPcComponent];
+        if (((1 << nPcComponent) & nFormat) != 0)
+        {
+            anPcOffset[nPcComponent] = anStride[nStream];
+            anStride[nStream] += pcVertComponentSize[nPcComponent];
+        }
+    }
+
+    const unsigned char* pXbWeights = NULL;
+    unsigned char* pPcWeights = NULL;
+    for (int nVertex = 0; nVertex < pNode->m_nVertexCount; nVertex++)
+    {
+        for (i = 0; i < VERT_COMPONENT_ORDER_COUNT - 1; i++)
+        {
+            int nComponent = vertComponentOrder[i][0];
+            int nStream = vertModelStream[nComponent];
+            int nUsage = pNode->m_pVertexData->m_anPoolIndex[nStream];
+            if (((1 << nComponent) & nFormat) != 0)
+            {
+                const int* pnSource = (const int*)(pXbVertices + nVertex * nXbStride + anXbOffset[nComponent]);
+                float* pfDest = (float*)(g_modelVertexDataPtr[nStream][nUsage] + nVertex * anStride[nStream] +
+                                         anPcOffset[nComponent]);
+                switch (nComponent)
+                {
+                case VERT_COMPONENT_NORMAL:
+                    pfDest[0] = (float)((pnSource[0] << 21) >> 21) * VERT_NORMAL_XY_SCALE;
+                    pfDest[1] = (float)((pnSource[0] << 10) >> 21) * VERT_NORMAL_XY_SCALE;
+                    pfDest[2] = (float)(pnSource[0] >> 22) * VERT_NORMAL_Z_SCALE;
+                    break;
+                case VERT_COMPONENT_TANGENT_BASIS:
+                    if (g_bUseVertexOpts)
+                    {
+                        short* pnDest = (short*)pfDest;
+                        for (int j = 0; j < 3; j++)
+                        {
+                            int nPacked = pnSource[j];
+                            float fX = (float)((nPacked << 21) >> 21) * VERT_NORMAL_XY_SCALE;
+                            float fY = (float)((nPacked << 10) >> 21) * VERT_NORMAL_XY_SCALE;
+                            float fZ = (float)(nPacked >> 22) * VERT_NORMAL_Z_SCALE;
+                            pnDest[0] = (short)(fX * 32767.0f);
+                            pnDest[1] = (short)(fY * 32767.0f);
+                            *(unsigned int*)&pnDest[2] = (unsigned short)(fZ * 32767.0f);
+                            pnDest += 4;
+                        }
+                    }
+                    else
+                    {
+                        pfDest[0] = (float)((pnSource[0] << 21) >> 21) * VERT_NORMAL_XY_SCALE;
+                        pfDest[1] = (float)((pnSource[0] << 10) >> 21) * VERT_NORMAL_XY_SCALE;
+                        pfDest[2] = (float)(pnSource[0] >> 22) * VERT_NORMAL_Z_SCALE;
+                        pfDest[3] = (float)((pnSource[1] << 21) >> 21) * VERT_NORMAL_XY_SCALE;
+                        pfDest[4] = (float)((pnSource[1] << 10) >> 21) * VERT_NORMAL_XY_SCALE;
+                        pfDest[5] = (float)(pnSource[1] >> 22) * VERT_NORMAL_Z_SCALE;
+                        pfDest[6] = (float)((pnSource[2] << 21) >> 21) * VERT_NORMAL_XY_SCALE;
+                        pfDest[7] = (float)((pnSource[2] << 10) >> 21) * VERT_NORMAL_XY_SCALE;
+                        pfDest[8] = (float)(pnSource[2] >> 22) * VERT_NORMAL_Z_SCALE;
+                    }
+                    break;
+                case VERT_COMPONENT_BONE_WEIGHTS:
+                    pXbWeights = pXbVertices + nVertex * nXbStride + anXbOffset[VERT_COMPONENT_BONE_WEIGHTS];
+                    pPcWeights = (unsigned char*)pfDest;
+                    break;
+                case VERT_COMPONENT_BONE_INDICES:
+                {
+                    unsigned __int64 nPacked = copyBoneData((const short*)pnSource, (const float*)pXbWeights,
+                                                            (short*)pfDest, (float*)pPcWeights, bDynamicSkin);
+                    if (bDynamicSkin)
+                    {
+                        *(unsigned __int64*)(g_modelVertexDataPtr[MODEL_STREAM_1][nUsage] +
+                                             nVertex * anStride[MODEL_STREAM_1] +
+                                             anPcOffset[VERT_COMPONENT_PACKED_BONES]) = nPacked;
+                    }
+                    break;
+                }
+                default:
+                    memcpy(pfDest, pnSource, xbVertComponentSize[nComponent]);
+                    break;
+                }
+            }
+        }
+    }
+
+    pNode->m_nPositionOffset = anPcOffset[0];
+    pNode->m_nNormalOffset = anPcOffset[5];
+    pNode->m_nReservedC4 = anPcOffset[6];
+    pNode->m_nTexCoord0Offset = anPcOffset[1];
+    pNode->m_nTexCoord1Offset = anPcOffset[2];
+    pNode->m_nTexCoord2Offset = anPcOffset[3];
+    pNode->m_nTexCoord3Offset = anPcOffset[4];
+    pNode->m_TangentBases = anPcOffset[7];
+    pNode->m_nReservedDC = anPcOffset[8];
+    pNode->m_nReservedE0 = anPcOffset[9];
+    pNode->m_nReservedE4 = anPcOffset[10];
+    pNode->m_nAlphaOffset = anPcOffset[11];
+    pNode->m_nVertexStride = VERT_STRIDE_CONVERTED;
+    if (pSkin != NULL)
+    {
+        pSkin->m_nSkinWeightOffset = anPcOffset[12];
+        pSkin->m_nBoneIndexOffset = anPcOffset[13];
+    }
+    for (i = 0; i < MODEL_STREAM_COUNT; i++)
+    {
+        int nUsage = pNode->m_pVertexData->m_anPoolIndex[i];
+        g_modelVertexDataPtr[i][nUsage] += anStride[i] * pNode->m_nVertexCount;
+        g_modelVertexDataCopied[i][nUsage] += anStride[i] * pNode->m_nVertexCount;
+        if (i == MODEL_STREAM_2 && nUsage == 1 && (pNode->m_nVertexCount & 1) != 0)
+        {
+            g_modelVertexDataPtr[MODEL_STREAM_2][1] += anStride[i];
+            g_modelVertexDataCopied[MODEL_STREAM_2][1] += anStride[i];
+        }
+    }
+}
