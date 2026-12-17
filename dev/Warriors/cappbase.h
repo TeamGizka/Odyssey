@@ -58,7 +58,9 @@ public:
     CCampaign* GetCampaign() { return m_pCampaign; }
 
     int m_nBuildNumber;                     // +0
-    unsigned char m_pReserved4[56];         // +4, not named yet
+    unsigned char m_pReserved4[28];         // +4, not named yet
+    float m_fFrameTime;                     // +32, the seconds of the frame
+    unsigned char m_pReserved36[24];        // +36, not named yet
     int m_bGamePaused;                      // +60
     int m_bPauseRequested;                  // +64
     int m_bUnpauseRequested;                // +68

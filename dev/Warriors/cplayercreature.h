@@ -93,7 +93,8 @@ public:
     unsigned char m_pReserved97[3];         // +97, not named yet
     int m_bLevelDataPending;                // +100, the level data waits for the end of the combat
     CExoString m_sConversation;             // +104
-    unsigned char m_pReserved116[16];       // +116, not named yet
+    unsigned char m_pReserved116[12];       // +116, not named yet
+    int m_bDead;                            // +128, the henchman fell and waits to be raised
     int m_bFollowPlayer;                    // +132
     int m_nAppearance;                      // +136
 };
@@ -140,6 +141,8 @@ public:
 class CPlayerCreature : public CCreature
 {
 public:
+    static const float IDLE_EFFECT_DELAY;   // the seconds the player idles before the alignment idle plays
+
     CPlayerCreature();
     virtual ~CPlayerCreature();
 
@@ -222,7 +225,7 @@ public:
     int GetAlignmentIdleEffect(int);
     CResRef GetAlignmentGuiRoom(int nAlignment);
     int GetAlignmentAnimation(int);
-    unsigned char DoIdleEffect(int);
+    void DoIdleEffect(int nAnimation);
     void SetTargetLock(int bLock);
     int EnableCamAutoOrbit(int);
     void UpdateHeartbeatFeedback();
@@ -258,7 +261,7 @@ public:
     void EndCombatCameraTransition();
     int PlayReadyToPauseAnimation();
     void PlaySoundSetOnHenchman(int nEntry);
-    int HandleHenchmanResurrection(CCreature*);
+    BOOL HandleHenchmanResurrection(CCreature* pHenchman);
     BOOL AdvanceLevelIfPossible();
     BOOL MoveGemFromAmuletToInventory(int nSlot);
     void FeedbackLostItem(unsigned short nItem, unsigned char nCount); void AddAcquiredItem(int nItemId) { m_lAcquiredItems.Add(nItemId); }
@@ -376,8 +379,8 @@ public:
     unsigned char m_pReserved4664[12];  // +4664, not named yet
     int m_bSelectionChanged;            // +4676
     unsigned char m_pReserved4680[4];   // +4680, not named yet
-    int m_nReserved4684;                // +4684, not named yet
-    int m_nReserved4688;                // +4688, not named yet
+    int m_nIdleEffect;                  // +4684, the crust effect of the alignment idle
+    int m_nIdleAnimation;               // +4688
     Vector m_vJitterPreviousMovement;   // +4692
     Vector m_vJitterPreviousDesiredMovement; // +4704
     int m_nJitterFrameCount;            // +4716
