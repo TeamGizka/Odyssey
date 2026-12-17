@@ -380,6 +380,37 @@ public:
 };
 
 ///////////////////////////////////////////////////////////////////////////////
+//  CGuiIconTextButton
+//
+//  A button with an icon beside its text (1300 bytes).
+///////////////////////////////////////////////////////////////////////////////
+class CGuiIconTextButton : public CGuiButton
+{
+public:
+    CGuiIconTextButton();
+    virtual ~CGuiIconTextButton();
+    virtual void SetExtent(const CGuiExtent& cExtent);
+    virtual void Draw(float fElapsed);
+    virtual void Initialize(const CGuiExtent& cExtent, CGuiButton* pProto);
+    virtual void Initialize(const CGuiExtent& cExtent,
+                            const CGuiTextParams& cText,
+                            const CGuiBorderParams& cBorder,
+                            const CGuiBorderParams& cHilite);
+    virtual void Initialize(CGuiText& cText, CGuiBorder& cBorder,
+                            CGuiBorder& cHilite, int nWidth, int nIconSize,
+                            int nIconOffset);
+
+    void InitializeIcon(CExoString sIcon, CExoString sIconHilite, int bDimmed);
+    void InitializeIcon(CResRef cIcon, CResRef cIconHilite, CResRef cIconDimmed,
+                        int nIconSize, int bDimmed);
+
+    CGuiBorder m_cIcon;                     // +708
+    CGuiBorder m_cIconHilite;               // +904
+    CGuiBorder m_cIconDimmed;               // +1100
+    int m_nReserved1296;                    // +1296, not named yet
+};
+
+///////////////////////////////////////////////////////////////////////////////
 //  CGuiButtonToggle
 ///////////////////////////////////////////////////////////////////////////////
 class CGuiButtonToggle : public CGuiButton

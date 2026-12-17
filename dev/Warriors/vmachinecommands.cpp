@@ -34,6 +34,7 @@
 #include "worldtimer.h"
 #include "ccombat.h"
 #include "cguimanager.h"
+#include "cpanelstore.h"
 #include "cjournal.h"
 #include "crules.h"
 #include "ctrigger.h"
@@ -93,7 +94,6 @@ CVirtualMachineCommands::~CVirtualMachineCommands()
 }
 
 int g_nRunScriptVar = 0;
-//
 //
 //
 //

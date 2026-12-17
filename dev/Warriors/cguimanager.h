@@ -198,14 +198,6 @@ public:
     BOOL InitWeapon(CResRef cModel, unsigned long nWeapon, int nDuration);
 };
 
-class CPanelStore : public CGuiPanel
-{
-public:
-    void SetStore(CStore* pStore);
-    void SetPlayerInventoryItems();
-    void SetStoreItems();
-};
-
 inline void CManagerWarriors::ShowSplashScreens(const CResRef& c2DA)
 {
     m_pSplashScreens = new CPanelSplashScreens(this, c2DA);

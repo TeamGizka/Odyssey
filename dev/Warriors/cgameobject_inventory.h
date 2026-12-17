@@ -39,6 +39,7 @@ public:
 
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
+    unsigned short GetItemId() const { return m_nItemId; }
     int GetNameStrRef() const;
     int GetDescStrRef() const;
     int GetCost(int* pCurrency) const;

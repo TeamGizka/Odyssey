@@ -10,13 +10,13 @@
 #include "aimaster.h"
 #include "cscriptevent.h"
 #include "cguimanager.h"
+#include "cpanelstore.h"
 #include "cfloatymanager.h"
 #include "cresstore.h"
 #include "resgff.h"
 #include "../script/script.h"
 
 #undef EVENT_DESTROY_OBJECT
-
 // Why the in-game panels and floaty texts are hidden while a store is open.
 #define STORE_HIDE_REASON           4
 

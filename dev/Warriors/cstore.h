@@ -60,6 +60,8 @@ public:
     int GetSellCost(int nIndex, int* pnCost);
     void CopyStore(CStore* pStore);
 
+    float GetMarkUp() { return m_fMarkUp; }
+    float GetMarkDown() { return m_fMarkDown; }
     CExoArrayList<CPriceOverride> GetBuyPriceOverrides() { return m_lBuyPriceOverrides; }
     CExoArrayList<CPriceOverride> GetSellPriceOverrides() { return m_lSellPriceOverrides; }
 
@@ -70,8 +72,6 @@ public:
     CGameObject_Positional m_cPositional;   // +96
     CGameObject_Inventory m_cInventory;     // +136
 };
-//
-//
 //
 //
 //

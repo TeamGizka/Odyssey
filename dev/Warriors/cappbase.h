@@ -18,6 +18,7 @@ class CWorldTimer;
 class CWarTlkTable;
 class CAnimationSystem;
 class CExoMoviePlayer;
+class CGemRepository;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CDeathType
@@ -85,7 +86,7 @@ public:
     CWorldTimer* m_pGameTimer;              // +204
     CWorldTimer* m_pWorldTimer;             // +208
     CWorldTimer* m_pPauseTimer;             // +212
-    unsigned char m_pReserved216[4];        // +216, not named yet
+    CGemRepository* m_pGemRepository;       // +216
     CXbInput m_cXbInput;                    // +220
     CObjectId m_oidFocusCreature;           // +60296
     int m_nNumDeathTypes;                   // +60300
