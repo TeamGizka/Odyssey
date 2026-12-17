@@ -124,6 +124,7 @@ public:
     const T& Get() const;
     T& Get();
     ParameterType GetValue() const;
+    Attribute& operator=(ParameterType value) { return Set(value); }
     virtual IAttribute* GetMember(unsigned int nKey);
     virtual bool HasMember(unsigned int nKey) const;
     virtual void AddMember(unsigned int nKey, IAttribute* pMember);

@@ -77,7 +77,11 @@ const int PROPERTY_DEPLETABLE_HEALTH = 7;
 class CombatController
 {
 public:
-    int m_nCombatState;
+    int           m_nCombatState;
+    unsigned int  m_nAttackTarget;
+    unsigned char m_aCombatData[88];
+    int           m_nAimLoopDuration;
+    int           m_nAttackDuration;
 };
 
 enum
@@ -444,7 +448,7 @@ public:
     unsigned char m_aTriggerState[24];
     int           m_nTreasureCategory;
     int           m_nCombatant;
-    unsigned char m_aTreasureState[4];
+    BOOL          m_bNoPermDeath;
     unsigned int  m_nPartyOwnerId;
     SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrEquipment;
     SmartData::Attribute<Inventory*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrInventory;
@@ -546,7 +550,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
 {
 public:
     unsigned char m_aPlaceableState[172];
-    unsigned short m_nSoundMaterial;
+    unsigned short m_nAppearanceType;
     unsigned char m_aPlaceableData[238];
     int           m_nPickLockLevel;
     int           m_bKeyRequired;

@@ -392,7 +392,6 @@ public:
     void CreateGameData();
     unsigned int GetLeader() const;
     unsigned int GetHero() const;
-    UIntAttribute& GetPartyPickerGUIStatus() { return m_attrPartyPickerGUIStatus; }
     int GetPoolMemberCount() const;
     const ECBase::ECDynArray<unsigned int>& GetPoolMembers() const
     {
@@ -412,7 +411,7 @@ public:
     void SetInventoryOwner(unsigned int a_nId);
     int GetApprovalLevel() const;
     int IsMember(unsigned int a_nId) const;
-    bool IsPoolMember(unsigned int a_nId) const;
+    BOOL IsPoolMember(unsigned int a_nId) const;
     void ShowMemberWeapons();
     void HideMemberWeapons();
     bool IsMemberId(unsigned int a_nId) const;

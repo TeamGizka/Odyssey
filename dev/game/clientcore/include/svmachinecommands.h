@@ -9,6 +9,15 @@
 
 #define VM_SUCCESS 0
 
+enum
+{
+    VMCOMMAND_GETAREA = 223,
+    VMCOMMAND_SETATTACKDURATION = 353,
+    VMCOMMAND_SETAIMLOOPDURATION = 394,
+    VMCOMMAND_GETATTACKTARGET = 522,
+    VMCOMMAND_SETCREATURESGLOBALMAXTIMEBEFOREDECAY = 702
+};
+
 #define ENGINE_STRUCTURE_EVENT 0
 #define ENGINE_STRUCTURE_LOCATION 1
 #define ENGINE_STRUCTURE_COMMAND 2
@@ -205,6 +214,36 @@ public:
     int ExecuteCommandSetReactionOverride(int nCommandId, int nParameters);
     int ExecuteCommandGetM2DAColumns(int nCommandId, int nParameters);
     int ExecuteCommandGetCreatureGender(int nCommandId, int nParameters);
+    int ExecuteCommandSetCanChangeEquipment(int nCommandId, int nParameters);
+    int ExecuteCommandGetStoreMaxBuyPrice(int nCommandId, int nParameters);
+    int ExecuteCommandGetStoreMoney(int nCommandId, int nParameters);
+    int ExecuteCommandGetStoreMarkUp(int nCommandId, int nParameters);
+    int ExecuteCommandSetStoreMaxBuyPrice(int nCommandId, int nParameters);
+    int ExecuteCommandSetStoreMarkDown(int nCommandId, int nParameters);
+    int ExecuteCommandSetStoreMarkUp(int nCommandId, int nParameters);
+    int ExecuteCommandEnableWeaponTrail(int nCommandId, int nParameters);
+    int ExecuteCommandSetCreatureRank(int nCommandId, int nParameters);
+    int ExecuteCommandGetCreatureMoney(int nCommandId, int nParameters);
+    int ExecuteCommandSetFollowerLocked(int nCommandId, int nParameters);
+    int ExecuteCommandInitHeartbeat(int nCommandId, int nParameters);
+    int ExecuteCommandShowAsAllyOnMap(int nCommandId, int nParameters);
+    int ExecuteCommandSetPrimaryControlled(int nCommandId, int nParameters);
+    int ExecuteCommandRestoreFollowerInventory(int nCommandId, int nParameters);
+    int ExecuteCommandStoreFollowerInventory(int nCommandId, int nParameters);
+    int ExecuteCommandSetTeamId(int nCommandId, int nParameters);
+    int ExecuteCommandGetCanDiePermanently(int nCommandId, int nParameters);
+    int ExecuteCommandSetAimLoopDuration(int nCommandId, int nParameters);
+    int ExecuteCommandWarning(int nCommandId, int nParameters);
+    int ExecuteCommandGetAttackTarget(int nCommandId, int nParameters);
+    int ExecuteCommandGetPosition(int nCommandId, int nParameters);
+    int ExecuteCommandGetOrientation(int nCommandId, int nParameters);
+    int ExecuteCommandSetOrientation(int nCommandId, int nParameters);
+    int ExecuteCommandSetLocationPosition(int nCommandId, int nParameters);
+    int ExecuteCommandGetPositionFromLocation(int nCommandId, int nParameters);
+    int ExecuteCommandGetOrientationFromLocation(int nCommandId, int nParameters);
+    int ExecuteCommandSetLocationOrientation(int nCommandId, int nParameters);
+    int ExecuteCommandIsObjectValid(int nCommandId, int nParameters);
+    int ExecuteCommandGetAppearanceType(int nCommandId, int nParameters);
 
     CommandFunction* m_pCommands;
 };

@@ -576,7 +576,7 @@ bool CCParty::IsMemberId(unsigned int a_nId) const
 }
 
 // PC 0x006316F0
-bool CCParty::IsPoolMember(unsigned int a_nId) const
+BOOL CCParty::IsPoolMember(unsigned int a_nId) const
 {
     return m_attrPoolMembers.Get().Contains(a_nId);
 }

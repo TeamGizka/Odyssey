@@ -402,7 +402,7 @@ bool CCCreature::GetAttackImpactSoundParameters(AnimationEvent* a_pEvent, SoundE
             {
                 nValue = GetWeaponSoundMaterial(a_pEvent, NULL);
                 nKey = SOUND_IMPACT_PLACEABLE;
-                nExtraValue = pTarget->AsPlaceable()->m_nSoundMaterial;
+                nExtraValue = pTarget->AsPlaceable()->m_nAppearanceType;
             }
         }
     }
