@@ -133,6 +133,8 @@ public:
     void Play2DOneShotCue(const CExoString& sCue, unsigned long nFlags);
     void Play3DOneShotCue(const CExoString& sCue, Vector vPosition, unsigned long nFlags);
     void SetMusicState(unsigned short nState, int bImmediate, int bForce);
+    void SetNormalMusicState(unsigned short nState);
+    void SetEnvironment(int nEnvironment);
     void SetSoundFXVolume(float fVolume);
     void SetMusicVolume(float fVolume);
     void SetSliderVolume(float fVolume);

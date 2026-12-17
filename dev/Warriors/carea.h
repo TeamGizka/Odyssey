@@ -2,10 +2,22 @@
 #define _CAREA_H_
 
 #include "cgameobject.h"
+#include "cgameobject_ai.h"
+#include "cgameobject_visualeffects.h"
+#include "cguidrawable.h"
 #include "croom.h"
+#include "cresarea.h"
+#include "pathfind.h"
 
 class CAurScene;
 class CAurRoom;
+class CIniParser;
+class CAreaAmbients;
+class CGroundPile;
+class CPathInfo;
+class CWalkHitInfo;
+class CRoomSurfaceMeshHitInfo;
+class C2DA;
 
 // The shapes of GetFirstObjectInShape (nwscript SHAPE_*)
 #define SHAPE_SPELLCYLINDER             0
@@ -18,48 +30,143 @@ class CAurRoom;
 #define SHAPE_DIRECTION_EPSILON_SQUARED 1.0e-8f
 #define SHAPE_SPELLCONE_COSINE          0.866f
 
+// The scripts of an area (the index into its script array)
+#define SCRIPT_AREA_ON_HEARTBEAT        0
+#define SCRIPT_AREA_ON_USER_DEFINED     3
+#define SCRIPT_AREA_ON_CREATE           23
+
+// m_nAreaState
+#define AREA_STATE_INACTIVE             0
+#define AREA_STATE_ACTIVE               1
+
+// The fog of war: one bit per cell, a row of 32 cells per unsigned long
+#define FOG_OF_WAR_CELLS_PER_LONG       32
+#define FOG_OF_WAR_REVEAL_RADIUS        8.0f
+#define FOG_OF_WAR_MAP_WIDTH            512.0f
+#define FOG_OF_WAR_MAP_HEIGHT           256.0f
+
+///////////////////////////////////////////////////////////////////////////////
+//  CVisibilityGraph
+//
+//  The rooms visible and walkable from the room the area was saved in.
+///////////////////////////////////////////////////////////////////////////////
+
+class CVisibilityGraph
+{
+public:
+    CExoArrayList<CAurRoom*> m_lVisibleRooms;   // +0
+    CExoArrayList<CAurRoom*> m_lWalkableRooms;  // +12
+    int m_nRoom;                                // +24
+};
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CArea
 //
-//  An area of the campaign (600 bytes): the declaration the script commands
-//  need.  The second base class (IRoomSettingsReader at +80) is not declared
-//  yet.
+//  An area of the campaign (600 bytes): its rooms, objects, hex grid and
+//  fog of war.
 ///////////////////////////////////////////////////////////////////////////////
 
-class C2DA;
-
-class CArea : public CGameObject
+class CArea : public CGameObject, public IRoomSettingsReader
 {
 public:
     CArea();
 
+    virtual void Clean();
+    virtual void Init();
+    virtual void Update();
+    virtual CArea* AsCArea() { return this; }
+    virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
+    virtual CGameObject_AI* GetCGameObject_AI();
+    virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects() { return &m_cVisualEffects; }
     virtual void CreateStaticCResObject();
+    virtual void EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay);
+    virtual CResRef* GetScript(int nScript);
 
-    void SetAllFOWExplored();
+    // PC 0x004ADF30
+    virtual CAurScene* RSRGetScene() { return m_pScene; }
+    // PC 0x004ADF40
+    virtual CAurCamera* RSRGetCamera();
+    // PC 0x004ADF60
+    virtual CPlayerCreature* RSRGetPlayerCreature();
+    // PC 0x004ADF70
+    virtual BOOL RSRAllowFadingSettings() { return m_bAllowFadingSettings != 0; }
+
+    void DeactivateArea();
+    void DeallocFogOfWar();
+    void DeactivateObjects(unsigned long nObjectType, int bKeepActive);
+    BOOL ActivateArea(CAurScene* pScene, const CExoString& sWaypoint);
+    BOOL LoadGlobalPerformanceSettings(const CExoString& sAreaTag);
+    BOOL LoadRooms(const CResRef& cLayout);
+    BOOL LoadHexGrid();
+    BOOL ActivateAreaObjects(CAurScene* pScene, const CExoString& sWaypoint);
+    void ActivateObjects(unsigned long nObjectType, int bActivate);
+    void InitFogOfWar();
     void ShowAllGroundPiles(int bShow);
-    int UnloadRoom(CResRef& cRoom);
-    void ClearFOWCellWorldSpace(Vector& vPosition);
-    void SetFOWCellWorldSpace(Vector& vPosition);
-    BOOL SaveVisibilityGraph();
-    BOOL RestoreVisibilityGraph();
-    void EnableHalfShadowsAllCreatures();
-    void OverrideMainAreaMusic(unsigned short nState);
-    void SetFogColour(Vector vColour);
-    CAurScene* GetScene() { return m_pScene; }
-    int GetAllInRange(const Vector& vPosition, unsigned long nObjectType, float fRange, CObjectId** ppList, int bSelectable);
+    void UnloadRooms();
+    void DotArtLoadScene(CIniParser& cParser);
+    void DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom);
+    BOOL ClearLineOfSight(const Vector& vStart, const Vector& vEnd, Vector* pvHit);
+    int GetRoomIndex(const Vector& vPosition);
+    BOOL Load(CResGFF* pRes, CResStruct* pStruct, const CExoString& sAreaTag);
+    BOOL LoadObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, unsigned long nObjectType);
+    void LoadFogOfWar(CResStruct* pStruct, CResGFF* pRes);
+    void PreLoadVOBanks();
+    BOOL SaveObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, unsigned long nObjectType);
+    void SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes);
+    BOOL ShouldCutsceneUpdateRooms();
+    void OnEnterNewRoom(CRoom* pPreviousRoom, CRoom* pRoom, int bFade);
+    void CalculateRoom();
     CObjectId GetNearest(const Vector& vPosition, unsigned long nObjectType, float fRange, unsigned char nNth);
+    int GetAllInRange(const Vector& vPosition, unsigned long nObjectType, float fRange, CObjectId** ppList, int bSelectable);
+    CObjectId GetNearestSelectable(const Vector& vPosition, float fRange, int& nCount, float fAngle, CObjectId oidExclude, int bHostile);
     CGameObject* GetFirstObject(unsigned long nObjectFilter, unsigned long& nIterator);
     CGameObject* GetNextObject(unsigned long nObjectFilter, unsigned long& nIterator);
-    BOOL ClearLineOfSight(const Vector& vStart, const Vector& vEnd, Vector* pvHit);
+    void OnCreate();
+    BOOL ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& vEnd, float fWidth);
+    void EnableHalfShadowsAllCreatures();
+    void AllocFogOfWar();
+    BOOL GetFOWCellByCellIndex(int nX, int nY);
+    BOOL GetFOWCellWorldSpace(Vector& vPosition);
+    void ClearFOWCellWorldSpace(Vector& vPosition);
+    void AddFogOfWarDirtyRect(int nLeft, int nTop, int nRight, int nBottom);
+    void SetFOWCellWorldSpace(Vector& vPosition);
+    void GetFogOfWarDirtyRect(int& nLeft, int& nTop, int& nRight, int& nBottom);
+    // PC 0x004AE130
+    void ClearFogOfWarDirtyRect()
+    {
+        m_nFogOfWarDirtyLeft = 1;
+        m_nFogOfWarDirtyTop = 1;
+        m_nFogOfWarDirtyRight = 0;
+        m_nFogOfWarDirtyBottom = 0;
+    }
+    void SetAllFOWExplored();
+    void StopAllRoomAnimations();
+    void StartAllRoomAnimations();
+    void ChangeSoundEnvironment(int nEnvironment);
+    void OverrideMainAreaMusic(unsigned short nState);
+    BOOL SaveVisibilityGraph();
+    BOOL RestoreVisibilityGraph();
+    BOOL PreloadRoom(CResRef& cRoom);
+    BOOL UnloadRoom(CResRef& cRoom);
+    void HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom);
+
+    BOOL NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, CObjectId oidIgnore, int bIgnorePlayer, int bIgnoreHenchmen, CObjectId* pBlocker, int bTestOnly, CWalkHitInfo* pHitInfo);
+    CRoom* GetRoom(const Vector& vPosition, CRoomSurfaceMeshHitInfo* pHitInfo, CRoom* pHint);
+    BOOL NoTriggersOnLine(const Vector& vStart, const Vector& vEnd, CObjectId oidIgnore, CWalkHitInfo* pHitInfo);
+    BOOL NoPlaceablesOnLine(Vector& vStart, Vector& vEnd, float fWidth, CWalkHitInfo* pHitInfo, int bTestOnly, CObjectId oidIgnore);
+    float ComputeHeight(Vector vPosition, int bWalkable, int bDrivable);
+    BOOL TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom* pRoom, CWalkHitInfo* pHitInfo, int bWalkable, int bDrivable, int bCreatures);
+    BOOL ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPathInfo, int bTestCreatures, Vector* pvSafe, CWalkHitInfo* pHitInfo, int bWalkable, int bDrivable, int bCreatures);
     BOOL InSubAreas(Vector vPosition, CExoArrayList<CObjectId>* plSubAreas, int bAll);
+    BOOL IntersectSubAreas(Vector vStart, Vector vEnd, CExoArrayList<CObjectId>* plSubAreas, int bAll);
+    BOOL TestDirectLine(const Vector& vStart, const Vector& vEnd, const float& fWidth, float fHeight, CWalkHitInfo* pHitInfo, CObjectId oidIgnore, int bTestOnly);
+    Vector ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, float fPersonalSpace, unsigned long oidMover);
+    BOOL ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, float fRadius, CPathInfo* pPathInfo, int bTestCreatures, Vector* pvSafe, CWalkHitInfo* pHitInfo, int bWalkable, int bDrivable, int bCreatures);
     BOOL ResolveSubAreaTransitions(const Vector& vPosition, CExoArrayList<CObjectId>* plExited, CExoArrayList<CObjectId>* plEntered);
     BOOL ResolveSubAreaTransitionsIntersect(const Vector& vFrom, const Vector& vTo, CExoArrayList<CObjectId>* plExited, CExoArrayList<CObjectId>* plEntered);
-    Vector ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, float fPersonalSpace, unsigned long oidMover);
 
-    int GetRoomIndex(const Vector& vPosition);
-    float ComputeHeight(Vector vPosition, int bWalkable, int bDrivable);
-    int PreloadRoom(CResRef& cRoom);
-    void HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom);
+    void SetFogColour(Vector vColour);
+    CAurScene* GetScene() { return m_pScene; }
     CRoom* GetRoom(int nRoom)
     {
         if (nRoom >= 0 && nRoom < m_nRooms)
@@ -69,19 +176,152 @@ public:
         return NULL;
     }
 
-    unsigned char m_pReserved64[388];       // +64, not named yet
+    CResRef* GetLayout();
+    CResRef* GetOnCreateScript();
+    CResRef* GetMapImage();
+    int GetMapImageHeight();
+    int GetMapImageWidth();
+    CSoundEnvironment* GetSoundEnvironment(int nEnvironment);
+    int GetNumberEnvironments();
+    CSoundEnvironmentTrigger* GetSoundEnvironmentTriggers(int nTrigger);
+    int GetNumberEnvironmentTriggerss();
+
+    CGameObject_VisualEffects m_cVisualEffects;     // +68
+    CGameObject_AI m_cAI;                           // +88
+    float m_fFogOfWarScaleX;                // +376, map pixels per world unit
+    float m_fFogOfWarScaleY;                // +380
+    float m_fWorldWidth;                    // +384
+    float m_fWorldHeight;                   // +388
+    float m_fWorldLeft;                     // +392
+    float m_fWorldBottom;                   // +396
+    unsigned long** m_ppFogOfWar;           // +400, a row of bits per cell row
+    int m_nFogOfWarWidth;                   // +404
+    int m_nFogOfWarHeight;                  // +408
+    int m_nFogOfWarDirtyLeft;               // +412
+    int m_nFogOfWarDirtyTop;                // +416
+    int m_nFogOfWarDirtyRight;              // +420
+    int m_nFogOfWarDirtyBottom;             // +424
+    CVisibilityGraph* m_pVisibilityGraph;   // +428
+    CExoLocString m_lsName;                 // +432
     CRoom* m_pRooms;                        // +452
     CAurScene* m_pScene;                    // +456
-    unsigned char m_pReserved460[4];        // +460, not named yet
+    int m_nAreaState;                       // +460, AREA_STATE_
     Vector m_vFogColour;                    // +464
-    unsigned char m_pReserved476[48];       // +476, not named yet
+    CGrid m_cGrid;                          // +476
     int m_nRooms;                           // +524
-    unsigned char m_pReserved528[8];        // +528, not named yet
+    int m_nReserved528;                     // +528, not named yet
+    int m_nReserved532;                     // +532, not named yet
     int m_bOceanOverride;                   // +536
-    unsigned char m_pReserved540[44];       // +540, not named yet
+    Vector m_vReserved540;                  // +540, not named yet
+    int m_bAllowFadingSettings;             // +552
+    CExoArrayList<CGroundPile*> m_lGroundPiles; // +556
+    CExoArrayList<CObjectId> m_lReserved568;    // +568, not named yet
+    CAreaAmbients* m_pAreaAmbients;         // +580
     C2DA* m_pRewardsTable;                  // +584
     C2DA* m_pTreasureTable;                 // +588
-    unsigned char m_pReserved592[8];        // +592, not named yet
+    int m_bMusicOverride;                   // +592
+    unsigned short m_nMusicOverride;        // +596
 };
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+inline CResRef* CArea::GetLayout() { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetLayout() Static CResObject NULL"); return &((CResArea*)m_pStaticCResObject)->m_cLayout; }
+//
+//
+//
+//
+inline CResRef* CArea::GetOnCreateScript() { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetOnCreateScript() Static CResObject NULL"); return ((CResArea*)m_pStaticCResObject)->m_cScripts.m_apScripts[SCRIPT_AREA_ON_CREATE]; }
+inline CResRef* CArea::GetMapImage() { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetMapImage() Static CResObject NULL"); return &((CResArea*)m_pStaticCResObject)->m_cAreaMap; }
+inline int CArea::GetMapImageHeight() { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetMapImageHeight() Static INT NULL"); return ((CResArea*)m_pStaticCResObject)->m_nAreaMapHeight; }
+inline int CArea::GetMapImageWidth() { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetMapImageWidth() Static INT NULL"); return ((CResArea*)m_pStaticCResObject)->m_nAreaMapWidth; }
+inline CResRef* CArea::GetScript(int nScript) { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetScript() Static CResObject NULL"); return ((CResArea*)m_pStaticCResObject)->m_cScripts.m_apScripts[nScript]; }
+inline CSoundEnvironment* CArea::GetSoundEnvironment(int nEnvironment) { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetSoundEnvironment() Static CResObject NULL"); CResArea* pRes = (CResArea*)m_pStaticCResObject; if (nEnvironment >= 0 && nEnvironment < pRes->m_nSoundEnvironments) { return &pRes->m_pSoundEnvironments[nEnvironment]; } return NULL; }
+inline int CArea::GetNumberEnvironments() { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetNumberEnvironments() Static CResObject NULL"); return ((CResArea*)m_pStaticCResObject)->m_nSoundEnvironments; }
+inline CSoundEnvironmentTrigger* CArea::GetSoundEnvironmentTriggers(int nTrigger) { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetSoundEnvironmentTriggers() Static CResObject NULL"); if (nTrigger < ((CResArea*)m_pStaticCResObject)->m_nEnvironmentTriggers) { return &((CResArea*)m_pStaticCResObject)->m_pEnvironmentTriggers[nTrigger]; } return NULL; }
+inline int CArea::GetNumberEnvironmentTriggerss() { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetNumberEnvironmentTriggerss() Static CResObject NULL"); return ((CResArea*)m_pStaticCResObject)->m_nEnvironmentTriggers; }
 
 #endif

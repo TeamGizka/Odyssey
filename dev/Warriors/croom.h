@@ -34,6 +34,7 @@ public:
     void FakePreDestruct();
     CRoom** GetListOfIntersectingRooms(Vector& vMin, Vector& vMax);
     int IsBaseCamp(CExoString& sRoomName);
+    CAurRoom* GetAuroraRoom() { return m_pAuroraRoom; }
     void PlayLoopingAnimations();
     void StopLoopingAnimations();
     int LoadWalkMesh();

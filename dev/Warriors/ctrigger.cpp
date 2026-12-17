@@ -38,12 +38,12 @@ CTrigger::CTrigger()
     SetParents();
     m_bHilited = FALSE;
     m_pCombatAreaInfo = NULL;
-    if (GetCGameObject_AI())
+    CGameObject* pObject = this;
+    if (pObject->GetCGameObject_AI())
     {
-        GetCGameObject_AI()->m_nAILevel = AI_LEVEL_NORMAL;
+        pObject->GetCGameObject_AI()->m_nAILevel = AI_LEVEL_NORMAL;
     }
 }
-
 // PC 0x004FCD10
 CTrigger::~CTrigger()
 {
