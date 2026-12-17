@@ -4,6 +4,7 @@
 #include "cgui.h"
 #include "cguicontrol.h"
 #include "cgamepause.h"
+#include "Lti/inputsettings.h"
 
 class CManagerWarriors;
 
@@ -114,7 +115,9 @@ public:
     void OnSaveAndExit(CGuiControl* pControl, long nParam);
     void OnExitNoSave(CGuiControl* pControl, long nParam);
     void OnControlSelect(CGuiControl* pControl, long nParam);
-    void OnSelectButton(CGuiControl* pControl, long nParam);
+    void OnSelectButton(CGuiControl* pControl, long nParam)
+    {
+    }
     void OnDefault(CGuiControl* pControl, long nParam);
     void OnLeft(CGuiControl* pControl, long nParam);
     void OnRight(CGuiControl* pControl, long nParam);
@@ -148,6 +151,13 @@ public:
 ///////////////////////////////////////////////////////////////////////////////
 //  CPanelOptionsDifficulty
 ///////////////////////////////////////////////////////////////////////////////
+#define NUM_DIFFICULTY_OPTIONS      2
+#define NUM_DIFFICULTY_SETTINGS     4
+
+#define STRREF_JADE_MASTER_LOCKED   0x1FC9A
+#define STRREF_JADE_MASTER_ACTIVE   0x1FCEA
+#define STRREF_JADE_MASTER_SAVED    0x1FCEB
+
 class CPanelOptionsDifficulty : public CGuiPanel
 {
 public:
@@ -158,6 +168,9 @@ public:
     void OnSaveAndExit(CGuiControl* pControl, long nParam);
     void OnExitNoSave(CGuiControl* pControl, long nParam);
     void OnEnter(CGuiControl* pControl, long nParam);
+    void OnExit(CGuiControl* pControl, long nParam)
+    {
+    }
     void OnLeft(CGuiControl* pControl, long nParam);
     void OnRight(CGuiControl* pControl, long nParam);
     void OnMouseWheel(CGuiControl* pControl, long nParam);
@@ -168,6 +181,10 @@ public:
     void ShowMessage(unsigned int nStrRef);
     void ConfirmSaveChanges();
     void WriteOptions();
+
+    static const unsigned int aStrRefDifficulty[NUM_DIFFICULTY_SETTINGS];
+    static const unsigned int aButtonStrRefLabels[NUM_DIFFICULTY_OPTIONS];
+    static const unsigned int aButtonStrRefDescriptions[NUM_DIFFICULTY_OPTIONS * NUM_DIFFICULTY_SETTINGS];
 
     CGuiButton m_btnAccept;                 // +212
     CGuiButton m_btnCancel;                 // +920
@@ -180,12 +197,15 @@ public:
     CGuiLabel m_lblDescription;             // +6536
     CGuiLabel m_lblLegend;                  // +7032
     CGamePause m_cGamePause;                // +7528
-    unsigned char m_pReserved7532[8];       // +7532, not named yet
+    int m_bDifficultyLocked;                // +7532
+    int m_bDebugJadeMaster;                 // +7536
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CPanelOptionsFeedback
 ///////////////////////////////////////////////////////////////////////////////
+#define NUM_FEEDBACK_OPTIONS        3
+
 class CPanelOptionsFeedback : public CGuiPanel
 {
 public:
@@ -197,7 +217,9 @@ public:
     void OnExitNoSave(CGuiControl* pControl, long nParam);
     void OnDefaultButton(CGuiControl* pControl, long nParam);
     void OnEnter(CGuiControl* pControl, long nParam);
-    void OnExit(CGuiControl* pControl, long nParam);
+    void OnExit(CGuiControl* pControl, long nParam)
+    {
+    }
     void OnLeft(CGuiControl* pControl, long nParam);
     void OnRight(CGuiControl* pControl, long nParam);
     void OnListUp(CGuiControl* pControl, long nParam);
@@ -205,6 +227,9 @@ public:
     void ModSubtitleText(int nAmount);
     void ConfirmSaveChanges();
     void WriteOptions();
+
+    static const unsigned int aButtonStrRefLabels[NUM_FEEDBACK_OPTIONS];
+    static const unsigned int aButtonStrRefDescriptions[NUM_FEEDBACK_OPTIONS];
 
     CGuiButton m_btnAccept;                 // +212
     CGuiButton m_btnCancel;                 // +920
@@ -223,6 +248,8 @@ public:
 ///////////////////////////////////////////////////////////////////////////////
 //  CPanelOptionsControl
 ///////////////////////////////////////////////////////////////////////////////
+#define NUM_CONTROL_OPTIONS         5
+
 class CPanelOptionsControl : public CGuiPanel
 {
 public:
@@ -243,20 +270,23 @@ public:
     void GetOptionText(int nOption, char* pText);
     void ConfirmSaveChanges();
 
+    static const unsigned int aButtonStrRefLabels[NUM_CONTROL_OPTIONS];
+    static const unsigned int aButtonStrRefDescriptions[NUM_CONTROL_OPTIONS];
+
     CGuiLabel m_lblTitle;                   // +212
     CGuiListBox m_lbToggle;                 // +708
     CGuiListBox m_lbLabels;                 // +2064
     CGuiLabel m_lblDescription;             // +3420
-    CGuiLabel m_lblArrowLeft;               // +3916
+    CGuiLabel m_lblLegend;                  // +3916
     CGuiLabel m_lblArrowRight;              // +4412
-    CGuiLabel m_lblLegend;                  // +4908
+    CGuiLabel m_lblArrowLeft;               // +4908
     CGuiButton m_btnCancel;                 // +5404
     CGuiButton m_btnAccept;                 // +6112
     CGuiButton m_btnDefault;                // +6820
-    CGuiButton m_btnCont;                   // +7528
-    CGuiButton m_btnKBMS;                   // +8236
+    CGuiButton m_btnKBMS;                   // +7528
+    CGuiButton m_btnCont;                   // +8236
     CGamePause m_cGamePause;                // +8944
-    unsigned char m_pReserved8948[12960];   // +8948, not named yet
+    InputSettings m_cInputSettings;         // +8948
 };
 
 #endif

@@ -4,6 +4,7 @@
 #include "exobase.h"
 #include "cobjectid.h"
 #include "fafinterp.h"
+#include "../exoinput/xbinput.h"
 
 class CCampaign;
 class CAIMaster;
@@ -79,7 +80,8 @@ public:
     CWorldTimer* m_pGameTimer;              // +204
     CWorldTimer* m_pWorldTimer;             // +208
     CWorldTimer* m_pPauseTimer;             // +212
-    unsigned char m_pReserved216[60080];    // +216, not named yet
+    unsigned char m_pReserved216[4];        // +216, not named yet
+    CXbInput m_cXbInput;                    // +220
     CObjectId m_oidFocusCreature;           // +60296
     int m_nNumDeathTypes;                   // +60300
     CDeathType* m_pDeathTypes;              // +60304
@@ -93,7 +95,10 @@ public:
     float m_fDepthOfFieldWidth;             // +60456
     unsigned char m_pReserved60460[4];      // +60460, not named yet
     int m_bSepiaEffect;                     // +60464
-    unsigned char m_pReserved60468[288];    // +60468, not named yet
+    unsigned char m_pReserved60468[276];    // +60468, not named yet
+    int m_bPlayingMovie;                    // +60744
+    int m_bJadeMasterSaveExists;            // +60748
+    int m_bJadeMasterMode;                  // +60752
     int m_bIsInPOPBattle2;                  // +60756
 
     CObjectId GetFocusCreature() { return m_oidFocusCreature; }
@@ -108,6 +113,8 @@ public:
 };
 
 extern CAppBase* g_pAppBase;
+extern int E3;
+extern int Kiosk;
 
 void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, int bUnused);
 

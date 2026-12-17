@@ -4,17 +4,18 @@
 #include "exobase.h"
 
 #define REBOOT_TYPE_END_GAME    1
+#define REBOOT_TYPE_AUTO_LOAD   7
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CRebootInfo
 //
-//  What the game does after a reboot of the application (108 bytes).
+//  What the game does after a reboot of the application (100 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 
 class CRebootInfo
 {
 public:
-    CRebootInfo()
+    CRebootInfo(int nType)
     {
         m_nReserved16 = -1;
         m_nReserved20 = 0;
@@ -25,9 +26,7 @@ public:
         m_nReserved8 = -1;
         m_nReserved12 = 0;
         m_nMovieIndex = -1;
-        m_nType = REBOOT_TYPE_END_GAME;
-        m_nReserved100 = 0;
-        m_nReserved104 = 0;
+        m_nType = nType;
     }
 
     int m_nType;                            // +0
@@ -41,7 +40,25 @@ public:
     unsigned char m_bReserved32;            // +32, not named yet
     unsigned char m_pReserved33[63];        // +33, not named yet
     int m_nMovieIndex;                      // +96
-    int m_nReserved100;                     // +100, not named yet
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CRebootInfoEndGame
+//
+//  A reboot to the end of the game or to the title screen (108 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CRebootInfoEndGame : public CRebootInfo
+{
+public:
+    CRebootInfoEndGame()
+        : CRebootInfo(REBOOT_TYPE_END_GAME)
+    {
+        m_bFromMiniGame = 0;
+        m_nReserved104 = 0;
+    }
+
+    int m_bFromMiniGame;                    // +100
     int m_nReserved104;                     // +104, not named yet
 };
 

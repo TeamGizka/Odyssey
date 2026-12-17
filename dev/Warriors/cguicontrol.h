@@ -40,6 +40,8 @@ typedef void (CGuiObject::*PFNGUIEVENT)(CGuiControl* pControl, long nParam);
 #define GUIEVENT_BACK               6
 #define GUIEVENT_CANCEL             7
 #define GUIEVENT_MOUSE_CLICK        9
+#define GUIEVENT_X                  11
+#define GUIEVENT_Y                  12
 #define GUIEVENT_DOWN               13
 #define GUIEVENT_RSTICK_DOWN        14
 #define GUIEVENT_LEFT               18
@@ -435,6 +437,10 @@ public:
 
     void SetMaxValue(int nMaxValue);
     void SetCurValue(int nValue);
+    int GetMaxValue()
+    {
+        return m_nMaxValue;
+    }
     int GetCurValue()
     {
         return m_nCurValue;

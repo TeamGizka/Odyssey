@@ -30317,7 +30317,7 @@ int CVirtualMachineCommands::ExecuteCommandEndGame(int nCommandId, int nParamete
         int nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
         int nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
         UpdateScreen(FALSE, TRUE);
-        CRebootInfo* pRebootInfo = new CRebootInfo;
+        CRebootInfo* pRebootInfo = new CRebootInfoEndGame;
         pRebootInfo->m_nScreenIndex = nScreenIndex;
         pRebootInfo->m_nMovieIndex = nMovieIndex;
         g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);

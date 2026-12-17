@@ -56,6 +56,7 @@ public:
     CCreature* GetTotalCreature(unsigned long nIndex);
     CGameEffect* Create2DAEffect(int n2DAEffect, int nRowIndex);
     void RunRegisteredScript();
+    void OnDifficultyChange(unsigned int nDifficulty);
     unsigned __int64 GetPlayedTime();
     int GetAreaNumberByTag(const CExoString& sTag);
     BOOL Save(const CExoString& sName, int nSaveType);
