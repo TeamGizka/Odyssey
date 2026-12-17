@@ -14,6 +14,7 @@ public:
     void SetPlotIcon(CCObject* pObject, const ECBase::ECString& sIcon);
     Floaty* CreateFloaty(CCObject* pObject, int nFloatyType);
     void RemoveFloaty(Floaty* pFloaty);
+    void DisplayFloatyMessage(CCObject* pObject, const ECBase::ECString& sText, int nType, int nColour, float fDuration);
 };
 
 #endif // FLOATYMANAGER_H

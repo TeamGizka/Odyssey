@@ -1,6 +1,8 @@
 #include "ccreature.h"
 #include "cclientexoapp.h"
 #include "FloatyManager.h"
+#include "cparty.h"
+#include "m2da.h"
 
 // PC 0x0069E480
 void CCCreature::SetIsHero(bool a_bIsHero)
@@ -46,6 +48,23 @@ void CCCreature::ReleaseSelectionFloaty()
     }
 }
 
+// PC 0x0069EA50
+void CCCreature::SetLookAtEnabled(bool a_bEnabled)
+{
+    if (m_bLookAtEnabled)
+    {
+        if (!a_bEnabled && GetLookAtController() != NULL)
+        {
+            GetLookAtController()->Clear();
+        }
+        m_bLookAtEnabled = a_bEnabled;
+    }
+    else
+    {
+        m_bLookAtEnabled = a_bEnabled;
+    }
+}
+
 // PC 0x0069EB30
 void CCCreature::OnEffectsChanged()
 {
@@ -63,6 +82,12 @@ void CCCreature::SetMovementEnabled(bool a_bEnabled)
 void CCCreature::RefreshMovementEnabled()
 {
     UpdateMovementEnabled(m_nMovementEnabled > 0);
+}
+
+// PC 0x0069EE10
+float CCCreature::GetControllerHeight() const
+{
+    return GetHeightOffset(0) < 1.7f ? GetHeightOffset(0) : 1.7f;
 }
 
 // PC 0x0069EE60
@@ -250,7 +275,8 @@ bool CCCreature::IsHumanoid() const
     bool bHumanoid = false;
     if (m_pAppearance != NULL)
     {
-        bHumanoid = IsHumanoidAppearance(m_pAppearance->m_nAppearanceType);
+        unsigned short nAppearanceType = m_pAppearance->m_nAppearanceType;
+        bHumanoid = IsHumanoidAppearance(nAppearanceType);
     }
     return bHumanoid;
 }
@@ -279,11 +305,73 @@ BOOL CCCreature::IsImmortal() const
     return m_bImmortal != FALSE || bDeathBlow;
 }
 
+// PC 0x006A3A30
+BOOL CCCreature::CanBleed() const
+{
+    C2DASource* pAppearance = g_pRules->m_p2DArrays->Get2DA(TWODA_APPEARANCE);
+    unsigned short nAppearanceType = m_pAppearance->m_nAppearanceType;
+    int bCanBleed = TRUE;
+    pAppearance->GetInteger(nAppearanceType, TWODA_COLUMN_CAN_BLEED, bCanBleed);
+    return bCanBleed != FALSE;
+}
+
+// PC 0x006A3A80
+int CCCreature::GetDecayBehaviour() const
+{
+    C2DASource* pAppearance = g_pRules->m_p2DArrays->Get2DA(TWODA_APPEARANCE);
+    unsigned short nAppearanceType = m_pAppearance->m_nAppearanceType;
+    int nDecayBehaviour = 0;
+    pAppearance->GetInteger(nAppearanceType, TWODA_COLUMN_DECAY_BEHAVIOUR, nDecayBehaviour);
+    return nDecayBehaviour;
+}
+
 // PC 0x006A53D0
 void CCCreature::ClearPositionUpdate()
 {
     CCObject::ClearPositionUpdate();
     RefreshLookAt();
+}
+
+// PC 0x006A5F40
+void CCCreature::SetControllable(bool a_bControllable)
+{
+    m_bSelectable = a_bControllable;
+    if (!a_bControllable)
+    {
+        CCParty* pParty = GetParty();
+        if (pParty != NULL)
+        {
+            pParty->RemoveFromSelection(GetId());
+            if (g_pAppManager == NULL || g_pAppManager->GetPlayerCreatureId() == INVALID_OBJECT_ID)
+            {
+                pParty->SelectFirstAvailableMember();
+            }
+        }
+    }
+}
+
+// PC 0x006A73E0
+bool CCCreature::HandleMessage(const DisplayFloatyMessage& a_Message)
+{
+    CCParty* pParty = g_pAppManager->GetParty();
+    if (pParty == NULL)
+    {
+        return false;
+    }
+    bool bPartyMember = pParty->IsMember(GetId()) == 1;
+    int nFloatyType = a_Message.m_nFloatyType;
+    if (nFloatyType == FLOATY_MESSAGE_TYPE_DAMAGE || nFloatyType == FLOATY_MESSAGE_TYPE_CRITICAL_DAMAGE)
+    {
+        CClientOptions* pOptions = g_pClientOptions;
+        if ((bPartyMember && pOptions->m_attrShowPartyDamageNumbers.GetValue()) ||
+            (m_attrIsHostile.GetValue() && pOptions->m_attrShowHostileDamageNumbers.GetValue()))
+        {
+            FloatyManager::GetInstance()->DisplayFloatyMessage(this, a_Message.m_sText, nFloatyType, a_Message.m_nColour, a_Message.m_fDuration);
+        }
+        return true;
+    }
+    FloatyManager::GetInstance()->DisplayFloatyMessage(this, a_Message.m_sText, nFloatyType, a_Message.m_nColour, a_Message.m_fDuration);
+    return true;
 }
 
 // PC 0x006A7D30

@@ -137,6 +137,22 @@ public:
     unsigned char m_nAbilityType;
 };
 
+class DisplayFloatyMessage : public Messages::Message
+{
+public:
+    unsigned int     m_nTargetId;
+    ECBase::ECString m_sText;
+    int              m_nFloatyType;
+    int              m_nColour;
+    float            m_fDuration;
+};
+
+enum
+{
+    FLOATY_MESSAGE_TYPE_DAMAGE = 1,
+    FLOATY_MESSAGE_TYPE_CRITICAL_DAMAGE = 2
+};
+
 typedef SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ShortAttribute;
 typedef SmartData::Attribute<ECBase::ECDynArray<ShortAttribute>, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ShortArrayAttribute;
 
@@ -145,6 +161,7 @@ class PartLookAtController
 public:
     void Enable();
     void Disable();
+    void Clear();
 };
 
 class CCreatureAttribute : public SmartData::SmartObject
@@ -250,7 +267,7 @@ public:
     void ReleaseSelectionFloaty();
     CCCreatureStats* GetPlayerStats();
     bool IsHumanoid() const;
-    static bool IsHumanoidAppearance(unsigned short a_nAppearanceType);
+    static bool IsHumanoidAppearance(int a_nAppearanceType);
     void ClearPerceptionList();
     virtual void SetHighlightable(bool bHighlightable);
     virtual void SetHovered(bool bHovered);
@@ -269,13 +286,20 @@ public:
     bool HandleMessage(const SwitchWeaponSetNowMessage& a_Message);
     bool HandleMessage(const ShowAbilityHeaderMessage& a_Message);
     bool HandleMessage(const HideAbilityHeaderMessage& a_Message);
+    bool HandleMessage(const DisplayFloatyMessage& a_Message);
     void PlaySoundSetEntry(int a_nEntry, float a_fVolume, bool a_bForce);
     void LoadSoundSet(const ECBase::ECString& a_sSoundSet, bool a_bForce);
     void SwitchWeaponSet(int a_nWeaponSet);
+    int GetDecayBehaviour() const;
+    BOOL CanBleed() const;
+    void SetLookAtEnabled(bool a_bEnabled);
+    float GetControllerHeight() const;
+    void SetControllable(bool a_bControllable);
 
     unsigned char m_aCreatureHeader[16];
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrDisplayTag;
-    unsigned char m_aCreatureInfo[124];
+    unsigned char m_aCreatureInfo[108];
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIsHostile;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIsInParty;
     unsigned char m_aPartyState[32];
     SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAttributes;
@@ -287,7 +311,9 @@ public:
     ShortArrayAttribute m_attrMinimizedTalentHeaders;
     unsigned char m_aHeaderState[32];
     CDriveController* m_pDriveController;
-    unsigned char m_aMovementState[16];
+    unsigned char m_aMovementState[4];
+    bool          m_bLookAtEnabled;
+    unsigned char m_aLookAtState[11];
     int           m_nMovementEnabled;
     unsigned char m_aMovementData[20];
     unsigned int  m_nLinkedPlaceableId;

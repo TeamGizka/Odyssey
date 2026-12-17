@@ -76,6 +76,16 @@ public:
     void AddObject(CCObject* pObject);
 };
 
+class CClientOptions
+{
+public:
+    unsigned char m_aOptions[216];
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowPartyDamageNumbers;
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowHostileDamageNumbers;
+};
+
+extern CClientOptions* g_pClientOptions;
+
 class CClientExoApp
 {
 public:
