@@ -2984,6 +2984,27 @@ MdlNodeCamera::MdlNodeCamera(char* sName)
 {
     m_nNodeType = MDLNODE_CAMERA_ID;
 }
+// PC 0x005B3E70
+MdlNodeLight::MdlNodeLight(char* sName)
+    : MdlNode(sName)
+{
+    m_bAmbientOnly = 0;
+    m_fFlareRadius = 0.0f;
+    m_bSceneAmbientOnly = 0;
+    m_fRadius = 0.0f;
+    m_fVerticalDisplacement = 0.0f;
+    m_fMultiplier = 1.0f;
+    m_fShadowFadeEnd = 1.0f;
+    m_bShadow = 1;
+    m_bFlareHitCheck = 1;
+    m_bFadingLight = 1;
+    m_nNodeType = MDLNODE_LIGHT_ID;
+    m_nAffectType = 2;
+    m_nPriority = 5;
+    m_fShadowRadius = -1.0f;
+    m_fShadowFadeStart = 0.3f;
+    m_fShadowAlpha = 0.65f;
+}
 // PC 0x005B3FC0
 MdlNodeReference::MdlNodeReference(char* sName)
     : MdlNode(sName)
@@ -2995,6 +3016,52 @@ MdlNodeReference::MdlNodeReference(char* sName)
     m_fScale = 1.0f;
     m_sLightmapPrefix[0] = 0;
     safestrcpy(m_sRefModel, "", 32);
+}
+// PC 0x005B4100
+MdlNodeTriMesh::MdlNodeTriMesh(char* sName)
+    : MdlNode(sName), m_lFaces(0)
+{
+    m_nVertexStride = -1;
+    m_nPositionOffset = -1;
+    m_nNormalOffset = -1;
+    m_nColorOffset = -1;
+    m_nTexCoord0Offset = -1;
+    m_nTexCoord1Offset = -1;
+    m_nTexCoord2Offset = -1;
+    m_nTexCoord3Offset = -1;
+    m_TangentBases = -1;
+    m_nReservedDC = -1;
+    m_nReservedE0 = -1;
+    m_nReservedE4 = -1;
+    m_nAlphaOffset = -1;
+    m_nIndexPool = D3DRender::INVALID_POOL;
+    m_nMaterialID = 0xFFFFFFFF;
+    m_nVertexFormat = 0;
+    m_nTransparencyHint = 0;
+    m_nShadow = 0;
+    m_sTexture1[0] = 0;
+    m_nVertexCount = 0;
+    m_nTextureCount = 0;
+    m_fSphereRadius = 0.0f;
+    m_nIndexCount = 0;
+    m_nIndexOffset = 0;
+    m_pPostProcess = 0;
+    m_nVertexOffset = 0;
+    m_pNodeMaterial = 0;
+    m_fTextureWCoord = 0.0f;
+    m_nMaterialGroupID = 0;
+    m_pVertexData = 0;
+    m_nPushBufferOffset = 0;
+    m_nPushBufferSize = 0;
+    m_nNodeType = MDLNODE_TRIMESH_ID;
+    m_nPrimitiveType = 3;
+    m_fAlpha = 1.0f;
+    m_bHasUVAnimInfo = 0;
+    m_bLightMapped = 0;
+    m_bBackground = 0;
+    m_bBeaming = 0;
+    m_bRender = 1;
+    m_bReserved75 = 0;
 }
 // PC 0x005B4050
 Part* MdlNodeWeaponTrail::InternalCreateInstance()
