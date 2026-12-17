@@ -1,8 +1,8 @@
 #include "scriptvm.h"
 #include "../Math/Vector.h"
 #include "../WorldDatabase/WorldDatabase.h"
-#include "../Utilities.h"
-#include "../Logging.h"
+#include "../Utilities.h"
+#include "../Logging.h"
 #include <string.h>
 
 #define VM_CODE_INTEGER(p) ((((p)[0] << 24) & 0xff000000) + (((p)[1] << 16) & 0x00ff0000) + \

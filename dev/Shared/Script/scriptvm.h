@@ -22,6 +22,7 @@ class CVirtualMachineDebuggingContext;
 class CVirtualMachineDebuggerInstance;
 class CVirtualMachineScript;
 
+#define VM_ERROR_SCRIPT_SOURCE_NOT_FOUND -603
 #define VM_ERROR_TOO_MANY_INSTRUCTIONS -632
 #define VM_ERROR_TOO_MANY_LEVELS_OF_RECURSION -633
 #define VM_ERROR_FILE_NOT_OPENED -634
@@ -298,12 +299,33 @@ public:
 class CVirtualMachineDebuggingContext
 {
 public:
+    CVirtualMachineDebuggingContext()
+    {
+        m_bStepInto = FALSE;
+        m_bStepOver = FALSE;
+        m_bRunToLineNumber = FALSE;
+        m_nLineNumberToRunTo = -1;
+        m_pDebuggerInstance = NULL;
+    }
+
     BOOL m_bStepInto;
     BOOL m_bStepOver;
     BOOL m_bRunToLineNumber;
     int m_nLineNumberToRunTo;
     CVirtualMachineDebuggerInstance* m_pDebuggerInstance;
 };
+
+class CVirtualMachineScriptSource : public ResourceProxy
+{
+public:
+    CVirtualMachineScriptSource();
+    ~CVirtualMachineScriptSource();
+
+    int LoadScriptSource(const ECBase::ECString& sFileName, const unsigned char** ppScriptSource,
+                         unsigned int* pnScriptSourceSize, CVirtualMachine* pVMachine);
+};
+
+#define VM_DEBUG_MESSAGE_BUFFER_SIZE 4096
 
 class CVirtualMachineDebuggerInstance
 {
@@ -315,10 +337,75 @@ public:
     BOOL DebuggerMainLoop();
     void ShutDownDebugger();
     int GenerateLineNumberFromInstructionPointer(int nInstructionPointer, BOOL bExactCheck);
+    CVirtualMachine* GetVMachine()
+    {
+        return m_pVMachine;
+    }
+
+    BOOL ReadIntegerFromInput(int* pnSize, int* pnInteger);
+    BOOL ReadStringFromInput(int* pnSize, ECBase::ECString* psString);
+    BOOL ParseAndExecuteMessage(int* pnSize);
+    const char* LoadScriptLine(const unsigned char* pResourceData, unsigned int nResourceSize, unsigned int nOffsetStart,
+                               unsigned int* pnOffsetEnd, BOOL bIncludeReturns);
+    int GenerateFunctionIDFromInstructionPointer(int nInstructionPointer);
+    int GenerateTypeSize(ECBase::ECString* pNDBString);
+    ECBase::ECString GenerateTypeName(ECBase::ECString* pNDBString);
+    ECBase::ECString GenerateTypeValueFromStackLocation(int nStackLocation, ECBase::ECString* pTypeString);
+    int GenerateStackSizeAtInstructionPointer(int nFunctionID, int nInstructionPointer);
+    ECBase::ECString GenerateCallStackParameterView(int nStackLocation, ECBase::ECString* psVariableName,
+                                                    ECBase::ECString* psTypeName);
+    ECBase::ECString GenerateCallStackView(int nFunctionID, int nInstructionPointer, int nStackPointer);
+    void SendCallStackWindowUpdateCommands();
+    int GenerateDebugVariableLocationForParameter(int nFunctionID, int nParameter);
+    int GetNextDebugVariable(int nFunctionID, int nInstructionPointer, int nStackLocationToExceed);
+    void ToggleWatchWindowExpansion(ECBase::ECString sLineNumber);
+    BOOL DebuggerSingleStep(BOOL bStepOver);
+    int FindWatchViewEntry(ECBase::ECString* psVariableName, ECBase::ECString* psTypeName, int nStackLocation);
+    BOOL DebuggerDisplayCurrentLocation(int nActiveCallStackEntry, BOOL bInternalDebug);
 
     CVirtualMachine* m_pVMachine;
     int* m_pnInstructionPointer;
-    unsigned char m_aDebuggerState[188];
+    char* m_pDebugInputMessageBuffer;
+    int m_nDebugInputMessageSize;
+    char* m_pDebugOutputMessageBuffer;
+    int m_nDebugOutputMessageSize;
+    int m_nDebugSourceFileNames;
+    ECBase::ECString* m_pDebugSourceFileNames;
+    int m_nDebugStructureDefines;
+    ECBase::ECString* m_pDebugStructureNames;
+    int* m_pDebugStructureFields;
+    ECBase::ECString** m_ppDebugStructureFieldNames;
+    ECBase::ECString** m_ppDebugStructureTypeNames;
+    int m_nDebugFunctionNames;
+    ECBase::ECString* m_pDebugFunctionNames;
+    int* m_pDebugFunctionBinaryStart;
+    int* m_pDebugFunctionBinaryEnd;
+    int* m_pDebugFunctionParameters;
+    ECBase::ECString* m_pDebugFunctionReturnTypeNames;
+    ECBase::ECString** m_ppDebugFunctionParamTypeNames;
+    int m_nDebugVariables;
+    int* m_pDebugVariableBinaryStart;
+    int* m_pDebugVariableBinaryEnd;
+    int* m_pDebugVariableStackLocation;
+    ECBase::ECString* m_pDebugVariableTypeNames;
+    ECBase::ECString* m_pDebugVariableNames;
+    int m_nDebugLineNumbers;
+    int* m_pDebugLineNumberFileName;
+    int* m_pDebugLineNumberCodeLine;
+    int* m_pDebugLineNumberBinaryStart;
+    int* m_pDebugLineNumberBinaryEnd;
+    int m_nDebugWatchViewArraySize;
+    BOOL* m_pDebugWatchViewEmpty;
+    BOOL* m_pDebugWatchViewTouched;
+    BOOL* m_pDebugWatchViewExpanded;
+    int* m_pDebugWatchViewStackLocations;
+    ECBase::ECString* m_pDebugWatchViewVariableNames;
+    ECBase::ECString* m_pDebugWatchViewTypeNames;
+    ECBase::ECString* m_pDebugWatchViewLineNumbers;
+    ECBase::ECString* m_pDebugWatchViewVariableValues;
+    ECBase::ECString m_sCurrentSourceFileName;
+    CVirtualMachineScriptSource m_cCurrentSourceScriptSource;
+    int m_nActiveCallStackEntry;
 };
 
 union CVirtualMachineStackValue

@@ -43,6 +43,7 @@ da_library(Shared
   CSoundEngineHelper.cpp
   rules.cpp    # inferred
   Script/scriptvmcore.cpp
+  Script/scriptvmdebug.cpp
   resgff.cpp
   Math/NormalLUT.cpp
   # not located in the executable yet
