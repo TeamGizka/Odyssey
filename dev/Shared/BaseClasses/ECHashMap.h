@@ -76,6 +76,13 @@ public:
         (*this)[a_Key] = a_Value;
     }
 
+    void Insert(const K& a_Key, const V& a_Value)
+    {
+        this->insert(typename BaseMap::value_type(a_Key, a_Value));
+    }
+
+    const V& Get(const K& a_Key) const;
+
     K m_DefaultKey;
     V m_DefaultValue;
 };
@@ -91,6 +98,21 @@ typename ECHashMap<K, V, P>::Position ECHashMap<K, V, P>::Find(const K& a_Key)
         position.m_It = it;
     }
     return position;
+}
+
+template <class K, class V, class P>
+const V& ECHashMap<K, V, P>::Get(const K& a_Key) const
+{
+    if (this->size() == 0)
+    {
+        return m_DefaultValue;
+    }
+    typename BaseMap::const_iterator it = this->find(a_Key);
+    if (it == this->end())
+    {
+        return m_DefaultValue;
+    }
+    return (*it).second;
 }
 
 template <class K, class V, class P>

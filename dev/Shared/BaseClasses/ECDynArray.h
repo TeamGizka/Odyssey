@@ -38,6 +38,19 @@ public:
         return (const std::vector<T>&)*this == (const std::vector<T>&)a_aArray;
     }
 
+    T* GetData()
+    {
+        T* pData;
+        if (!this->empty())
+        {
+            pData = &this->front();
+        }
+        else
+        {
+            pData = NULL;
+        }
+        return pData;
+    }
     unsigned int GetSize() const
     {
         return this->size();
@@ -120,6 +133,21 @@ template <class T>
 void ECDynArray<T>::Remove(const T& a_Element)
 {
     this->erase(std::remove(this->begin(), this->end(), a_Element), this->end());
+}
+
+template <class T>
+void ECDynArray<T>::DeleteAll(bool a_bRelease)
+{
+    if (a_bRelease)
+    {
+        this->clear();
+        std::vector<T> aEmpty;
+        this->swap(aEmpty);
+    }
+    else if (this->size() != 0)
+    {
+        this->resize(0);
+    }
 }
 
 template <class T>

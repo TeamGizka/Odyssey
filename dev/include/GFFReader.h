@@ -50,10 +50,20 @@ public:
 enum
 {
     GFF_TYPE_UINT8 = 0,
+    GFF_TYPE_UINT16 = 2,
+    GFF_TYPE_INT16 = 3,
     GFF_TYPE_UINT32 = 4,
     GFF_TYPE_INT32 = 5,
+    GFF_TYPE_UINT64 = 6,
+    GFF_TYPE_INT64 = 7,
     GFF_TYPE_FLOAT32 = 8,
+    GFF_TYPE_DOUBLE = 9,
+    GFF_TYPE_VECTOR3 = 10,
+    GFF_TYPE_VECTOR4 = 12,
+    GFF_TYPE_QUATERNION = 13,
     GFF_TYPE_ECSTRING = 14,
+    GFF_TYPE_COLOR = 15,
+    GFF_TYPE_MATRIX4X4 = 16,
     GFF_TYPE_TLKSTRING = 17,
     GFF_TYPE_GENERIC = 0xFFFF
 };
@@ -121,6 +131,8 @@ public:
 
 struct GFFField
 {
+    void SwapByteOrder();
+
     unsigned int m_nLabel;
     GFFFieldType m_Type;
     unsigned int m_nOffset;
@@ -203,6 +215,7 @@ public:
     GFFFieldType GetFieldType(const GFFField* a_pField) const;
     unsigned int GetReferenceOffset(const GFFField* a_pField) const;
     GFFStructReader GetStruct(const GFFField* a_pField) const;
+    GFFStructDefinitionReader GetStructDefinition() const;
 
     const char*  m_pBuffer;
     unsigned int m_nBufferSize;
