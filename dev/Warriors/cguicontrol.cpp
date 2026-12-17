@@ -7,6 +7,8 @@
 #include "cgui.h"
 #include "resgff.h"
 #include "../Aurora/aurora.h"
+#include "../Aurora/aurgui.h"
+#include "Lti/RenderSystem.h"
 
 // PC 0x00521E70
 CGuiControl::CGuiControl()
@@ -529,24 +531,6 @@ void CGuiButton::Draw(float fElapsed)
     }
     m_cText.Draw(fElapsed);
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1839,4 +1823,2363 @@ int CGuiScrollBar::GetValueFromPosition(int nPosition)
         return m_nMaxValue;
     }
     return 0;
+}
+// PC 0x005231A0
+void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
+{
+    if (!m_bEnabled)
+    {
+        return;
+    }
+
+    int bTopArrow = m_bDrawMode == 0 || (m_nMaxValue > 0 && m_nTopValue >= 1);
+    int bHandled = FALSE;
+    int bBottomArrow = m_bDrawMode == 0 ||
+                       (m_nMaxValue > 0 && m_nTopValue < m_nMaxValue);
+    CGuiExtent cArrow = m_cArrow.m_cExtent;
+    CGuiExtent cThumb = m_cThumb.m_cExtent;
+
+    if ((unsigned int)nEvent <= 4)
+    {
+        int nX = CGuiManager::m_MouseInfo.m_nX;
+        int nY = CGuiManager::m_MouseInfo.m_nY;
+        CGuiManager::m_MouseInfo.GetGUILocalCoords(
+            m_pParent->AsCGuiControl()->m_pParent, nX, nY);
+        if (bTopArrow)
+        {
+            if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
+            {
+                cArrow.m_nTop = m_cExtent.m_nTop;
+            }
+            else
+            {
+                cArrow.m_nLeft = m_cExtent.m_nLeft;
+            }
+            if (cArrow.Contains(nX, nY))
+            {
+                m_pParent->HandleInputEvent(GUIEVENT_UP, nParam);
+                bHandled = TRUE;
+            }
+        }
+        if (bBottomArrow && !bHandled)
+        {
+            cArrow = m_cArrow.m_cExtent;
+            if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
+            {
+                cArrow.m_nTop = m_cExtent.GetBottom() - cArrow.m_nHeight;
+            }
+            else
+            {
+                cArrow.m_nLeft = m_cExtent.GetRight() - cArrow.m_nWidth;
+            }
+            if (cArrow.Contains(nX, nY))
+            {
+                m_pParent->HandleInputEvent(GUIEVENT_DOWN, nParam);
+            }
+        }
+    }
+    else if (nEvent >= GUIEVENT_MOUSE_FIRST && nEvent <= GUIEVENT_MOUSE_LAST &&
+             m_bDrawMode == 0)
+    {
+        CGuiMouseInfo* pMouse = (CGuiMouseInfo*)nParam;
+        int nY = pMouse->m_nY;
+        int nX = pMouse->m_nX;
+        CGuiObject* pFrame;
+        if (m_pParent->AsCGuiControl())
+        {
+            pFrame = m_pParent->AsCGuiControl()->m_pParent;
+        }
+        else
+        {
+            pFrame = m_pParent;
+        }
+        pMouse->GetGUILocalCoords(pFrame, nX, nY);
+
+        CGuiObject* pCapture = m_pParent->m_pMouseCapture;
+        if (pCapture && pCapture->AsCGuiControl() && m_nDragOffset >= 0)
+        {
+            if (nEvent == GUIEVENT_MOUSE_ENTER)
+            {
+                int nValue = m_nCurValue;
+                int nNewValue;
+                if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
+                {
+                    if (nX >= m_cExtent.m_nLeft - 30 &&
+                        nX <= m_cExtent.m_nLeft + m_cExtent.m_nWidth + 30)
+                    {
+                        nNewValue = GetValueFromPosition(nY - m_nDragOffset);
+                    }
+                    else
+                    {
+                        nNewValue = m_nDragStartValue;
+                    }
+                }
+                else
+                {
+                    if (nY >= m_cExtent.m_nTop - 30 &&
+                        nY <= m_cExtent.m_nTop + m_cExtent.m_nHeight + 30)
+                    {
+                        nNewValue = GetValueFromPosition(nX - m_nDragOffset);
+                    }
+                    else
+                    {
+                        nNewValue = m_nDragStartValue;
+                    }
+                }
+                if (nValue != nNewValue)
+                {
+                    SetCurValue(nNewValue);
+                }
+                if (m_nCurValue != nValue)
+                {
+                    m_pParent->HandleInputEvent(GUIEVENT_SLIDER_CHANGED, m_nCurValue);
+                }
+            }
+            else if (nEvent == GUIEVENT_MOUSE_UP)
+            {
+                m_nDragOffset = -1;
+            }
+        }
+        else if (m_cThumb.m_cExtent.Contains(nX, nY) &&
+                 nEvent == GUIEVENT_MOUSE_DOWN)
+        {
+            m_nDragStartValue = m_nCurValue;
+            if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
+            {
+                m_nDragOffset = nY - m_cThumb.m_cExtent.m_nTop;
+            }
+            else
+            {
+                m_nDragOffset = nX - m_cThumb.m_cExtent.m_nLeft;
+            }
+            pMouse->m_bLeftClick = FALSE;
+        }
+    }
+    else if (nEvent == GUIEVENT_SELECT)
+    {
+        CGuiMouseInfo* pMouse = (CGuiMouseInfo*)nParam;
+        int nX = pMouse->m_nX;
+        int nY = pMouse->m_nY;
+        pMouse->GetGUILocalCoords(m_pParent->AsCGuiControl()->m_pParent, nX, nY);
+        if (bTopArrow)
+        {
+            if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
+            {
+                cArrow.m_nTop = m_cExtent.m_nTop;
+            }
+            else
+            {
+                cArrow.m_nLeft = m_cExtent.m_nLeft;
+            }
+            if (cArrow.Contains(nX, nY))
+            {
+                if (!m_pParent->AsCGuiListBox())
+                {
+                    m_pParent->HandleInputEvent(GUIEVENT_SCROLL_UP, 1);
+                }
+                bHandled = TRUE;
+            }
+            else if (m_bDrawMode == 0)
+            {
+                if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
+                {
+                    int nHeight = cThumb.m_nTop - (cArrow.m_nHeight + cArrow.m_nTop);
+                    cArrow.m_nTop += cArrow.m_nHeight;
+                    cArrow.m_nHeight = nHeight;
+                }
+                else
+                {
+                    int nWidth = cThumb.m_nLeft - (cArrow.m_nWidth + cArrow.m_nLeft);
+                    cArrow.m_nLeft += cArrow.m_nWidth;
+                    cArrow.m_nWidth = nWidth;
+                }
+                if (cArrow.Contains(nX, nY))
+                {
+                    m_pParent->HandleInputEvent(GUIEVENT_PAGE_UP, 1);
+                    bHandled = TRUE;
+                }
+            }
+        }
+        if (bBottomArrow && !bHandled)
+        {
+            cArrow = m_cArrow.m_cExtent;
+            if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
+            {
+                cArrow.m_nTop = m_cExtent.GetBottom() - cArrow.m_nHeight;
+            }
+            else
+            {
+                cArrow.m_nLeft = m_cExtent.GetRight() - cArrow.m_nWidth;
+            }
+            if (cArrow.Contains(nX, nY))
+            {
+                if (!m_pParent->AsCGuiListBox())
+                {
+                    m_pParent->HandleInputEvent(GUIEVENT_SCROLL_DOWN, 1);
+                }
+            }
+            else if (m_bDrawMode == 0)
+            {
+                if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
+                {
+                    cArrow.m_nTop = cThumb.m_nHeight + cThumb.m_nTop;
+                    cArrow.m_nHeight = m_cExtent.GetBottom() - (cThumb.m_nHeight + cThumb.m_nTop);
+                }
+                else
+                {
+                    cArrow.m_nLeft = cThumb.m_nWidth + cThumb.m_nLeft;
+                    cArrow.m_nWidth = m_cExtent.GetRight() - (cThumb.m_nWidth + cThumb.m_nLeft);
+                }
+                if (cArrow.Contains(nX, nY))
+                {
+                    m_pParent->HandleInputEvent(GUIEVENT_PAGE_DOWN, 1);
+                }
+            }
+        }
+    }
+    CGuiControl::HandleInputEvent(nEvent, nParam);
+}
+// PC 0x005236E0
+CGuiListBox::CGuiListBox()
+{
+    m_bHilightOnOver = FALSE;
+    m_nSelectedItem = -1;
+    m_nSelectSound = -1;
+    m_fAutoScrollRepeat = 0.2f;
+    m_fAutoScrollDelay = 0.2f;
+    m_nScrollPosition = 1;
+    m_fScrollStep = 1.0f;
+    m_nPadding = 0;
+    m_pProtoItem = NULL;
+    m_bOwnsItems = TRUE;
+    m_bRestoreExtents = FALSE;
+    m_bOrganizePending = TRUE;
+    m_bScrollBarOnLeft = TRUE;
+    m_bShowScrollBar = TRUE;
+    m_bLooping = FALSE;
+    m_bUnequalItems = FALSE;
+    m_bScrollOnly = FALSE;
+    m_bClipItems = FALSE;
+    m_bPulseArrows = TRUE;
+    m_bClickSelectItems = FALSE;
+    m_bActivateSelection = TRUE;
+    m_bMouseScrolling = FALSE;
+    m_bMouseSelecting = FALSE;
+    m_fAutoScrollTime = -1.0f;
+    m_fAutoScrollStartSpeed = 1.0f;
+    m_fAutoScrollSpeed = 1.0f;
+    m_fAutoScrollMaxSpeed = 1.0f;
+    m_cHilite.m_cParams.SetFillImage(CResRef("ui_button_ra"), FALSE);
+    m_bItemsOversized = FALSE;
+}
+// PC 0x00523870
+CGuiListBox::~CGuiListBox()
+{
+    if (m_pProtoItem)
+    {
+        delete m_pProtoItem;
+        m_pProtoItem = NULL;
+    }
+    ClearItems();
+}
+// PC 0x00522230
+void CGuiListBox::ClearItems()
+{
+    if (m_pMouseCapture)
+    {
+        ReleaseCapture();
+    }
+    m_pMouseOver = NULL;
+    for (int i = 0; i < m_lItems.num; i++)
+    {
+        ClearItem(i);
+    }
+    m_lItems.num = 0;
+    m_lItemExtents.num = 0;
+    m_nSelectedItem = -1;
+    m_nScrollPosition = 1;
+    m_bItemsOversized = FALSE;
+    m_cScrollBar.SetMaxValue(0);
+    m_cScrollBar.SetCurValue(0);
+    m_cScrollBar.SetVisibleValue(1);
+    m_cScrollBar.m_nTopValue = 0;
+}
+// PC 0x00520E80
+void CGuiListBox::ClearItem(int nIndex)
+{
+    if (m_bOwnsItems)
+    {
+        delete m_lItems[nIndex];
+        m_lItems[nIndex] = NULL;
+    }
+    else
+    {
+        if (m_bRestoreExtents)
+        {
+            m_lItems[nIndex]->SetExtent(m_lItemExtents[nIndex]);
+        }
+        m_lItems[nIndex]->m_pParent = NULL;
+    }
+}
+// PC 0x005247E0
+void CGuiListBox::Initialize(const CGuiExtent& cExtent,
+                             const CGuiBorderParams& cBorder, int nPadding)
+{
+    m_cExtent = cExtent;
+    CGuiExtent cBorderExtent = cExtent;
+    CGuiExtent cScrollBar = m_cScrollBar.m_cExtent;
+    if (m_bScrollBarOnLeft)
+    {
+        cBorderExtent.m_nLeft += cScrollBar.m_nWidth;
+    }
+    cBorderExtent.m_nWidth = cExtent.m_nWidth - cScrollBar.m_nWidth;
+    m_cBorder.Initialize(cBorderExtent, cBorder);
+    m_cItemExtent = m_cBorder.GetInnerExtent();
+    SetPadding(nPadding);
+}
+// PC 0x00520280
+void CGuiListBox::Initialize(const CGuiExtent& cExtent, CGuiListBox* pProto)
+{
+    Initialize(cExtent, pProto->m_cBorder.m_cParams, pProto->m_nPadding);
+    m_cScrollBar.Initialize(pProto->m_cScrollBar.m_cExtent,
+                            &pProto->m_cScrollBar);
+}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00520FB0
+void CGuiListBox::InitializeScrollBar(CGuiExtent& cExtent,
+                                      const CGuiBorderParams& cBorder,
+                                      const CResRef& cArrow,
+                                      const CResRef& cThumb, int bLeft)
+{
+    m_bScrollBarOnLeft = bLeft;
+    if (cExtent.m_nWidth > m_cExtent.m_nWidth)
+    {
+        EXOWARNING(FALSE, "CGuiListBox::InitializeScrollbar - the scroll bar really can't be wider than the list box");
+        cExtent.m_nWidth = m_cExtent.m_nWidth;
+    }
+    cExtent.m_nTop = m_cExtent.m_nTop;
+    cExtent.m_nHeight = m_cExtent.m_nHeight;
+    if (m_bScrollBarOnLeft)
+    {
+        cExtent.m_nLeft = m_cExtent.m_nLeft;
+    }
+    else
+    {
+        cExtent.m_nLeft = m_cExtent.m_nWidth + m_cExtent.m_nLeft - cExtent.m_nWidth;
+    }
+    m_cScrollBar.Initialize(cExtent, cBorder, cArrow, cThumb);
+    m_cScrollBar.SetMaxValue(m_lItems.num);
+    SetExtent(m_cExtent);
+}
+// PC 0x00523940
+void CGuiListBox::SetExtent(const CGuiExtent& cExtent)
+{
+    m_cExtent = cExtent;
+    int nScrollBarWidth = m_cScrollBar.m_cExtent.m_nWidth;
+    CGuiExtent cBorderExtent = cExtent;
+    if (m_bScrollBarOnLeft)
+    {
+        cBorderExtent.m_nLeft += nScrollBarWidth;
+    }
+    cBorderExtent.m_nWidth = cExtent.m_nWidth - nScrollBarWidth;
+    m_cBorder.SetExtent(cBorderExtent);
+    m_cItemExtent = m_cBorder.GetInnerExtent();
+    SetScrollBarExtent(nScrollBarWidth, FALSE);
+    m_bOrganizePending = TRUE;
+    OrganizeControls();
+    m_cHilite.SetExtent(CGuiExtent(m_cScrollBar.m_cExtent.m_nLeft + (nScrollBarWidth >> 1) - 16,
+                                   (cBorderExtent.m_nHeight >> 1) + cBorderExtent.m_nTop - 16,
+                                   32, 32));
+}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x005202D0
+void CGuiListBox::SetScrollBarExtent(int nWidth, int bUpdate)
+{
+    if (m_cExtent.m_nWidth)
+    {
+        CGuiExtent cScrollBar;
+        if (nWidth > m_cExtent.m_nWidth)
+        {
+            EXOWARNING(FALSE, "CGuiListBox::SetScrollBarExtent - the scroll bar really can't be wider than the list box");
+            nWidth = m_cExtent.m_nWidth;
+        }
+        cScrollBar.m_nTop = m_cExtent.m_nTop;
+        cScrollBar.m_nWidth = nWidth;
+        cScrollBar.m_nHeight = m_cExtent.m_nHeight;
+        if (m_bScrollBarOnLeft)
+        {
+            cScrollBar.m_nLeft = m_cExtent.m_nLeft;
+        }
+        else
+        {
+            cScrollBar.m_nLeft = m_cExtent.m_nLeft + m_cExtent.m_nWidth - nWidth;
+        }
+        m_cScrollBar.SetExtent(cScrollBar);
+        if (bUpdate)
+        {
+            SetExtent(m_cExtent);
+        }
+    }
+}
+// PC 0x00523B90
+void CGuiListBox::SetSelectedControl(CGuiControl* pControl, int bPlaySound)
+{
+    SetSelectedControl(m_lItems.IndexOf(pControl), bPlaySound);
+}
+// PC 0x00521C00
+CGuiControl* CGuiListBox::GetSelectedControl()
+{
+    return GetControl(m_nSelectedItem);
+}
+// PC 0x005224B0
+void CGuiListBox::SetClickSelectItems(int bClickSelect)
+{
+    if (bClickSelect != m_bClickSelectItems)
+    {
+        int nCount = m_lItems.num;
+        for (int i = 0; i < nCount; i++)
+        {
+            if (bClickSelect)
+            {
+                CGuiControl* pItem = m_lItems[i];
+                pItem->m_bIgnoreMouse = FALSE;
+                pItem->m_bMouseClicks = TRUE;
+                pItem->m_bHilightOnOver = FALSE;
+                pItem->m_bSelectable = TRUE;
+            }
+            else
+            {
+                CGuiControl* pItem = m_lItems[i];
+                pItem->m_bIgnoreMouse = FALSE;
+                pItem->m_bHilightOnOver = TRUE;
+                pItem->m_bSelectable = FALSE;
+            }
+        }
+        m_bClickSelectItems = bClickSelect;
+    }
+}
+// PC 0x00521BD0
+// GetControl is inline in cguicontrol.h.
+// PC 0x00521090
+short CGuiListBox::GetTopForVisibleUnequal(short nItem)
+{
+    short nTop = nItem;
+    int nSpace = m_cItemExtent.m_nHeight - m_nPadding + 2;
+    if (nTop >= 0)
+    {
+        while (TRUE)
+        {
+            nSpace -= m_nPadding + m_lItems[nTop]->m_cExtent.m_nHeight;
+            if (nSpace <= -5)
+            {
+                break;
+            }
+            if (nTop == 0)
+            {
+                return nTop;
+            }
+            if (--nTop < 0)
+            {
+                return nTop;
+            }
+        }
+        if (m_bClipItems && nTop < nItem)
+        {
+            nTop++;
+        }
+    }
+    return nTop;
+}
+// PC 0x00520380
+void CGuiListBox::ClearAutoScroll()
+{
+    m_fAutoScrollTime = -1.0f;
+    m_fAutoScrollDelay = m_fAutoScrollRepeat;
+    m_fAutoScrollSpeed = m_fAutoScrollStartSpeed;
+}
+// PC 0x005203B0
+void CGuiListBox::UpdateArrowPulsing(float fElapsed)
+{
+    m_fArrowAlphaPulseTime -= fElapsed;
+    if (m_fArrowAlphaPulseTime <= 0.0f)
+    {
+        m_fArrowAlphaPulseTime = 0.75f;
+        m_bArrowAlphaPulseUp = !m_bArrowAlphaPulseUp;
+    }
+    float fTo;
+    float fFrom;
+    if (m_bArrowAlphaPulseUp)
+    {
+        fTo = 1.0f;
+        fFrom = 0.2f;
+    }
+    else
+    {
+        fTo = 0.2f;
+        fFrom = 1.0f;
+    }
+    m_fArrowAlpha = (0.75f - m_fArrowAlphaPulseTime) / 0.75f * (fTo - fFrom) + fFrom;
+}
+// PC 0x00520430
+CGuiListBox::COrganizationInfo CGuiListBox::GetOrganizationInfo()
+{
+    COrganizationInfo cInfo;
+    cInfo.m_nSelectedItem = m_nSelectedItem;
+    cInfo.m_nTopVisibleItem = m_nTopVisibleItem;
+    cInfo.m_nBottomVisibleItem = m_nBottomVisibleItem;
+    cInfo.m_bTopAnchored = m_bTopAnchored;
+    return cInfo;
+}
+// PC 0x00523FD0
+void CGuiListBox::SetOrganizationInfo(COrganizationInfo cInfo)
+{
+    SetSelectedControl(cInfo.m_nSelectedItem, FALSE);
+    m_nTopVisibleItem = cInfo.m_nTopVisibleItem;
+    m_bTopAnchored = cInfo.m_bTopAnchored;
+    m_nBottomVisibleItem = cInfo.m_nBottomVisibleItem;
+    OrganizeControls();
+}
+// PC 0x00523F40
+void CGuiListBox::SetActive(int bActive)
+{
+    m_bActive = bActive;
+    if (m_bActive)
+    {
+        if (m_nSelectedItem != -1 || m_bScrollOnly)
+        {
+            OrganizeControls();
+        }
+        else
+        {
+            SetSelectedControl(0, FALSE);
+        }
+    }
+    else if (m_bActivateSelection && GetControl(m_nSelectedItem))
+    {
+        GetSelectedControl()->SetActive(TRUE);
+    }
+}
+// PC 0x00524020
+CGuiLabelScrolling::CGuiLabelScrolling()
+{
+    m_bIgnoreMouse = FALSE;
+    m_bMouseClicks = FALSE;
+    m_bHilightOnOver = FALSE;
+    m_bSelectable = FALSE;
+    m_fScrollSpeed = 0.0f;
+    m_fScrollPosition = 0.0f;
+    m_fScrollDelay = 0.0f;
+    m_nLineHeight = 0;
+    m_nScrollDirection = 0;
+    m_nLines = 0;
+    m_pDoneHandler = NULL;
+    m_pDoneObject = NULL;
+}
+// PC 0x00521C30
+void CGuiLabelScrolling::Draw(float fElapsed)
+{
+    Update(fElapsed);
+    if (m_fScrollDelay > 0.0f)
+    {
+        m_fScrollDelay -= fElapsed;
+    }
+    else
+    {
+        int bScroll;
+        if (m_cExtent.m_nHeight <= m_cViewPort.m_nHeight)
+        {
+            bScroll = m_cExtent.m_nTop >= 0;
+        }
+        else if (m_nScrollDirection > 0)
+        {
+            bScroll = m_cExtent.m_nTop < 0;
+        }
+        else
+        {
+            bScroll = m_cExtent.m_nTop + m_cExtent.m_nHeight >= m_cViewPort.m_nHeight;
+        }
+        if (bScroll)
+        {
+            m_fScrollPosition += m_nLineHeight * m_fScrollSpeed * fElapsed;
+            if (m_fScrollPosition > 1.0f)
+            {
+                m_cExtent.m_nTop += m_nScrollDirection * (int)m_fScrollPosition;
+                SetExtent(m_cExtent);
+                m_fScrollPosition -= (int)m_fScrollPosition;
+            }
+        }
+        else if (m_nScrollDirection)
+        {
+            m_nScrollDirection = 0;
+            if (m_pDoneObject && m_pDoneHandler)
+            {
+                (m_pDoneObject->*m_pDoneHandler)(this, TRUE);
+            }
+        }
+    }
+    if (AurGUISetupViewport(m_cViewPort.m_nLeft, m_cViewPort.m_nTop,
+                            m_cViewPort.m_nWidth, m_cViewPort.m_nHeight,
+                            Vector(-1.0f, -1.0f, -1.0f), FALSE, 1.0f))
+    {
+        m_cBorder.Draw(fElapsed);
+        m_cText.Draw(fElapsed);
+        AurGUICloseViewport();
+    }
+}
+// PC 0x00520480
+void CGuiLabelScrolling::SetStrRef(unsigned int nStrRef)
+{
+    m_cText.m_cParams.SetStrRef(nStrRef);
+    m_cExtent.m_nHeight = m_cText.GetIdealHeight(-1);
+    m_cExtent.m_nTop = 0;
+    m_cExtent.m_nLeft = 0;
+    SetExtent(m_cExtent);
+    m_nLineHeight = m_cText.m_pString->GetFontPixelHeight();
+    m_nLines = m_cExtent.m_nHeight / m_nLineHeight;
+}
+// PC 0x005204E0
+void CGuiLabelScrolling::SetString(const CExoString& sString)
+{
+    m_cText.m_cParams.SetText(sString);
+    m_cExtent.m_nHeight = m_cText.GetIdealHeight(-1);
+    m_cExtent.m_nTop = 0;
+    m_cExtent.m_nLeft = 0;
+    SetExtent(m_cExtent);
+    m_nLineHeight = m_cText.m_pString->GetFontPixelHeight();
+    m_nLines = m_cExtent.m_nHeight / m_nLineHeight;
+}
+// PC 0x00520540
+void CGuiLabelScrolling::AddEventDONESCROLL(CGuiObject* pObject, PFNGUIEVENT pHandler)
+{
+    m_pDoneHandler = pHandler;
+    m_pDoneObject = pObject;
+}
+// PC 0x00520560
+void CGui3DSceneView::SetExtent(const CGuiExtent& cExtent)
+{
+    m_pScene->SetExtent(cExtent);
+    m_cExtent = cExtent;
+}
+// PC 0x005240B0
+void CGuiLabelScrolling::SetViewPort(CGuiExtent& cViewPort)
+{
+    m_cViewPort = cViewPort;
+}
+// PC 0x005240E0
+CGuiExtent* CGuiLabelScrolling::GetViewPort()
+{
+    return &m_cViewPort;
+}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00523BD0
+void CGuiListBox::SetPadding(int nPadding)
+{
+    if (m_nPadding > m_cItemExtent.m_nWidth / 2 ||
+        m_nPadding > m_cItemExtent.m_nHeight / 2)
+    {
+        EXOWARNING(FALSE, "CGuiListBox::SetPadding - uh, where is the control going to go exactly?");
+        return;
+    }
+    m_bOrganizePending = TRUE;
+    m_nPadding = nPadding;
+    OrganizeControls();
+}
+// PC 0x00523A40
+void CGuiListBox::SetSelectedControl(int nIndex, int bPlaySound)
+{
+    if (m_nSelectedItem == nIndex &&
+        (nIndex < 0 ||
+         (!m_lItems[nIndex]->m_bSelectable && m_lItems[nIndex]->m_bActive)))
+    {
+        return;
+    }
+    if (m_nSelectedItem != -1)
+    {
+        m_lItems[m_nSelectedItem]->HandleInputEvent(GUIEVENT_ACTIVE_OFF, 1);
+    }
+    if (nIndex >= 0 && nIndex < m_lItems.num)
+    {
+        m_nSelectedItem = nIndex;
+        if (!m_bUnequalItems && !m_bScrollOnly)
+        {
+            m_cScrollBar.SetCurValue(m_nSelectedItem + 1);
+        }
+        m_lItems[m_nSelectedItem]->HandleInputEvent(GUIEVENT_ACTIVE_ON, 1);
+        if (bPlaySound)
+        {
+            ((CGuiPanel*)m_pParent)->GetManager()->PlayGuiSound(
+                m_lItems[m_nSelectedItem]->m_nFocusSound);
+            OrganizeControls();
+            return;
+        }
+    }
+    else
+    {
+        m_nSelectedItem = -1;
+    }
+    OrganizeControls();
+}
+// PC 0x00522300
+CGuiObject* CGuiListBox::HitCheckMouse(int nX, int nY)
+{
+    CGuiObject* pHit = CGuiControl::HitCheckMouse(nX, nY);
+    if (pHit)
+    {
+        int nLocalX = nX - m_cExtent.m_nLeft;
+        int nLocalY = nY - m_cExtent.m_nTop;
+        if (m_bScrollBarOnLeft)
+        {
+            nLocalX -= m_cScrollBar.m_cExtent.m_nWidth;
+        }
+        int nCheckX = nLocalX;
+        int nCheckY = nLocalY;
+        if (m_pMouseOver == &m_cScrollBar)
+        {
+            nCheckX = nX;
+            nCheckY = nY;
+        }
+        else
+        {
+            m_pMouseOver = GetSelectedControl();
+        }
+        if (m_pMouseOver && m_pMouseOver->HitCheckMouse(nCheckX, nCheckY))
+        {
+            return pHit;
+        }
+        m_pMouseOver = m_cScrollBar.HitCheckMouse(nX, nY);
+        if (m_pMouseOver)
+        {
+            return pHit;
+        }
+        int i;
+        for (i = 0; i < m_lItems.num; i++)
+        {
+            if (i != m_nSelectedItem &&
+                m_lItems[i]->HitCheckMouse(nLocalX, nLocalY))
+            {
+                m_pMouseOver = m_lItems[i];
+                break;
+            }
+        }
+        if (i == m_lItems.num)
+        {
+            m_pMouseOver = NULL;
+        }
+    }
+    return pHit;
+}
+// PC 0x005219F0
+void CGuiListBox::Draw(float fElapsed)
+{
+    Update(fElapsed);
+    int nCount = m_lItems.num;
+    if (m_fAutoScrollTime > 0.0f)
+    {
+        m_fAutoScrollTime -= fElapsed;
+        if (m_fAutoScrollTime < 0.0f)
+        {
+            m_fAutoScrollTime = 0.0f;
+        }
+    }
+    if (m_bShowScrollBar)
+    {
+        if (m_bPulseArrows)
+        {
+            m_cScrollBar.m_cArrow.m_cParams.m_fAlpha = m_fArrowAlpha;
+        }
+        m_cScrollBar.Draw(fElapsed);
+    }
+    m_cBorder.Draw(fElapsed);
+    if (AurGUISetupViewport(m_cItemExtent.m_nLeft, m_cItemExtent.m_nTop,
+                            m_cItemExtent.m_nWidth, m_cItemExtent.m_nHeight,
+                            m_vColor, FALSE, 1.0f))
+    {
+        if (m_nItemHeight + m_nPadding <= m_cItemExtent.m_nHeight ||
+            m_lItems.num <= 0 || m_bUnequalItems)
+        {
+            for (int i = 0; i < nCount; i++)
+            {
+                int nTop = m_lItems[i]->m_cExtent.m_nTop;
+                if (m_lItems[i]->m_cExtent.GetBottom() > 0 &&
+                    nTop < m_cItemExtent.m_nHeight &&
+                    (!m_bClipItems || nTop >= 0))
+                {
+                    m_lItems[i]->Draw(fElapsed);
+                }
+            }
+        }
+        else
+        {
+            m_lItems[0]->Draw(fElapsed);
+        }
+        AurGUICloseViewport();
+    }
+}
+// PC 0x00522610
+void CGuiListBox::OrganizeControls()
+{
+    int nCount = m_lItems.num;
+    m_bShowScrollBar = FALSE;
+    m_cScrollBar.m_bEnabled = FALSE;
+    if (nCount == 0)
+    {
+        if (m_bOrganizePending)
+        {
+            m_cScrollBar.SetMaxValue(0);
+            m_cScrollBar.SetCurValue(0);
+            m_cScrollBar.SetVisibleValue(1);
+            m_bOrganizePending = FALSE;
+            m_cScrollBar.m_nTopValue = 0;
+        }
+        return;
+    }
+    if (m_bUnequalItems)
+    {
+        OrganizeUnequal();
+        return;
+    }
+
+    int nItemSpace = m_nItemHeight + m_nPadding;
+    if (m_bOrganizePending)
+    {
+        m_nItemHeight = 0;
+        for (int nItem = 0; nItem < nCount; nItem++)
+        {
+            m_lItems[nItem]->SetExtent(m_lItemExtents[nItem]);
+            int nHeight = m_lItems[nItem]->GetIdealHeight();
+            if (nHeight > m_nItemHeight)
+            {
+                m_nItemHeight = nHeight;
+            }
+        }
+        m_nTopVisibleItem = 0;
+        if (m_nItemHeight == 0)
+        {
+            m_cScrollBar.SetMaxValue(0);
+            m_cScrollBar.SetCurValue(0);
+            m_cScrollBar.SetVisibleValue(1);
+            m_cScrollBar.m_nTopValue = 0;
+            return;
+        }
+        nItemSpace = m_nItemHeight + m_nPadding;
+        m_nVisibleItems = (m_cItemExtent.m_nHeight - m_nPadding) / nItemSpace;
+        if (!IsOversized())
+        {
+            if (m_bScrollOnly)
+            {
+                int nMax = nCount - m_nVisibleItems;
+                if (nMax <= 1)
+                {
+                    nMax = 1;
+                }
+                m_cScrollBar.SetMaxValue(nMax);
+                m_cScrollBar.SetVisibleValue(1);
+            }
+            else
+            {
+                m_cScrollBar.SetMaxValue(nCount - m_nVisibleItems);
+                m_cScrollBar.SetVisibleValue(m_nVisibleItems < nCount ?
+                                             m_nVisibleItems : nCount);
+            }
+        }
+        else
+        {
+            CGuiLabel* pLabel = m_lItems[0]->AsLabel();
+            if (pLabel)
+            {
+                int nFontHeight = pLabel->m_cText.GetFontHeight();
+                if (nFontHeight)
+                {
+                    m_nVisibleHeight = nFontHeight * (m_cItemExtent.m_nHeight / nFontHeight);
+                    m_nItemHeight = nFontHeight * ((m_nItemHeight + nFontHeight - 1) / nFontHeight);
+                    m_fScrollStep = (float)m_nVisibleHeight / nFontHeight;
+                    m_cScrollBar.SetMaxValue(m_nItemHeight - m_nVisibleHeight);
+                    m_cScrollBar.SetVisibleValue(m_nVisibleHeight);
+                }
+                else
+                {
+                    RenderSystem::Log("!!! An oversized label without font height!\n");
+                    m_fScrollStep = 1.0f;
+                }
+            }
+            else
+            {
+                RenderSystem::Log("!!! An oversized control that doesn't use a label!!");
+                m_fScrollStep = 1.0f;
+            }
+            if (m_fScrollStep == 1.0f)
+            {
+                m_cScrollBar.SetMaxValue(m_nItemHeight);
+                m_cScrollBar.SetVisibleValue(m_cItemExtent.m_nHeight);
+            }
+        }
+        m_bOrganizePending = FALSE;
+    }
+
+    if (IsOversized())
+    {
+        OrganizeOversized();
+        return;
+    }
+
+    if (m_nSelectedItem != -1)
+    {
+        if (m_nSelectedItem < m_nTopVisibleItem)
+        {
+            m_nTopVisibleItem = m_nSelectedItem;
+        }
+        else if (m_nSelectedItem >= m_nTopVisibleItem + m_nVisibleItems)
+        {
+            short nTop = m_nSelectedItem - m_nVisibleItems + 1;
+            m_nTopVisibleItem = nTop < 0 ? 0 : nTop;
+        }
+    }
+    m_cScrollBar.m_nTopValue = m_nTopVisibleItem;
+    m_cScrollBar.SetCurValue(m_nTopVisibleItem);
+    if ((m_cScrollBar.m_nMaxValue > 0 && m_cScrollBar.m_nTopValue >= 1) ||
+        (m_cScrollBar.m_nMaxValue > 0 &&
+         m_cScrollBar.m_nTopValue < m_cScrollBar.m_nMaxValue))
+    {
+        m_bShowScrollBar = TRUE;
+        m_cScrollBar.m_bEnabled = TRUE;
+    }
+
+    int nExtra = m_cItemExtent.m_nHeight - nItemSpace * m_nVisibleItems - m_nPadding;
+    int nGap = nExtra / m_nVisibleItems;
+    int nRemainder = nExtra % m_nVisibleItems;
+    CGuiExtent cItem(m_nPadding, 0, m_cItemExtent.m_nWidth - 2 * m_nPadding,
+                     m_nItemHeight);
+    int nTop = m_nPadding - nItemSpace * m_nTopVisibleItem;
+    int nItem;
+    for (nItem = 0; nItem < m_nTopVisibleItem; nItem++)
+    {
+        cItem.m_nTop = nTop;
+        m_lItems[nItem]->SetExtent(cItem);
+        nTop += nItemSpace;
+    }
+    int nLast = m_nVisibleItems + m_nTopVisibleItem < nCount ?
+                m_nVisibleItems + m_nTopVisibleItem : nCount;
+    int nHeight = nGap + m_nItemHeight;
+    for (nItem = m_nTopVisibleItem; nItem < nLast; nItem++)
+    {
+        cItem.m_nHeight = nHeight;
+        cItem.m_nTop = nTop;
+        if (nRemainder)
+        {
+            nTop++;
+            cItem.m_nHeight = nHeight + 1;
+            nRemainder--;
+        }
+        m_lItems[nItem]->SetExtent(cItem);
+        nTop += nHeight + m_nPadding;
+    }
+    cItem.m_nHeight = m_nItemHeight;
+    for (nItem = m_nTopVisibleItem + m_nVisibleItems; nItem < nCount; nItem++)
+    {
+        cItem.m_nTop = nTop;
+        m_lItems[nItem]->SetExtent(cItem);
+        nTop += nItemSpace;
+    }
+}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x005217E0
+void CGuiListBox::OrganizeOversized()
+{
+    if (m_lItems.num > 1)
+    {
+        EXOWARNING(FALSE, "CGuiListBox::OrganizeOversized - this is not intended to be used with more than one control at this point");
+    }
+    m_bShowScrollBar = TRUE;
+    m_cScrollBar.m_bEnabled = TRUE;
+    CGuiScrollBar* pScrollBar = &m_cScrollBar;
+    CGuiExtent cItem(m_nPadding, 0, m_cItemExtent.m_nWidth - 2 * m_nPadding,
+                     m_nItemHeight);
+    int nPositions = GetScrollPositions();
+    if (m_nScrollPosition == nPositions)
+    {
+        cItem.m_nTop = m_cItemExtent.m_nHeight - m_nItemHeight - m_nPadding;
+        pScrollBar->SetCurValue(pScrollBar->m_nMaxValue);
+        pScrollBar->m_nTopValue = pScrollBar->m_nMaxValue;
+    }
+    else
+    {
+        int nTop = m_nPadding -
+                   (int)((m_nScrollPosition - 1) * m_nVisibleHeight / m_fScrollStep);
+        if (m_nScrollPosition == 1)
+        {
+            pScrollBar->SetCurValue(0);
+            pScrollBar->m_nTopValue = 0;
+        }
+        else
+        {
+            float fFraction;
+            if (nPositions <= 1)
+            {
+                fFraction = 0.0f;
+            }
+            else
+            {
+                fFraction = (float)(m_nScrollPosition - 1) / (nPositions - 1);
+            }
+            cItem.m_nTop = nTop;
+            int nValue = (int)((m_nItemHeight - m_nVisibleHeight) * fFraction);
+            pScrollBar->SetCurValue(nValue);
+            pScrollBar->m_nTopValue = nValue;
+        }
+    }
+    m_lItems[0]->SetExtent(cItem);
 }

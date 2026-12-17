@@ -51,7 +51,11 @@ typedef void (CGuiObject::*PFNGUIEVENT)(CGuiControl* pControl, long nParam);
 #define GUIEVENT_MOUSE_FIRST        33
 #define GUIEVENT_MOUSE_LAST         40
 #define GUIEVENT_SELECT             41
+#define GUIEVENT_SCROLL_UP          43
+#define GUIEVENT_SCROLL_DOWN        44
 #define GUIEVENT_SLIDER_CHANGED     45
+#define GUIEVENT_PAGE_UP            46
+#define GUIEVENT_PAGE_DOWN          47
 
 #define GUI_NAVIGATE_UP             0
 #define GUI_NAVIGATE_LEFT           1
@@ -239,7 +243,7 @@ public:
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
 
-    CGuiScene m_cScene;
+    CGuiScene* m_pScene;
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -254,9 +258,6 @@ public:
         {
             m_apMoveToControl[nDirection] = NULL;
         }
-    }
-    virtual ~CGuiNavigable()
-    {
     }
     virtual void HandleInputEvent(int nEvent, long nParam);
     virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
@@ -533,8 +534,8 @@ public:
     int m_nCurValue;
     int m_nVisibleValue;
     int m_nTopValue;
-    int m_nDragPart;
     int m_nDragOffset;
+    int m_nDragStartValue;
     unsigned long m_bDrawMode : 1;
     unsigned long m_bScrolling : 1;
     unsigned long m_nScrollFlagsUnused : 30;
@@ -599,10 +600,19 @@ public:
     static void UpdateArrowPulsing(float fElapsed);
     void SetScrollBarExtent(int nWidth, int bUpdate);
     void SetScrollBarOnLeft(int bLeft);
+    int GetScrollPositions()
+    {
+        if (m_cItemExtent.m_nHeight == 0)
+        {
+            return 1;
+        }
+        return (int)(m_nItemHeight * m_fScrollStep / m_nVisibleHeight + 0.9999f) -
+               (int)m_fScrollStep + 1;
+    }
     int IsOversized()
     {
-        return m_nContentHeight + m_nPadding > m_cExtent.m_nHeight &&
-               m_lItems.num > 0 && !m_bHideScrollIcon;
+        return m_nItemHeight + m_nPadding > m_cItemExtent.m_nHeight &&
+               m_lItems.num > 0 && !m_bUnequalItems;
     }
     void OrganizeControls();
     void OrganizeUnequal();
@@ -655,8 +665,8 @@ public:
     CGuiExtent m_cItemExtent;
     CExoArrayList<CGuiControl*> m_lItems;
     CExoArrayList<CGuiExtent> m_lItemExtents;
-    int m_nContentHeight;
-    int m_nScrollOffset;
+    int m_nVisibleHeight;
+    int m_nItemHeight;
     float m_fScrollStep;
     unsigned long m_bOwnsItems : 1;
     unsigned long m_bRestoreExtents : 1;
@@ -665,15 +675,17 @@ public:
     unsigned long m_bShowScrollBar : 1;
     unsigned long m_bLooping : 1;
     unsigned long m_bTopAnchored : 1;
-    unsigned long m_bHideScrollIcon : 1;
+    unsigned long m_bUnequalItems : 1;
     unsigned long m_bScrollOnly : 1;
     unsigned long m_bClipItems : 1;
     unsigned long m_bPulseArrows : 1;
     unsigned long m_nCONTROLTYPE : 4;
+    unsigned long m_bItemsOversized : 1;
     unsigned long m_bClickSelectItems : 1;
-    unsigned long m_bUnequalItems : 1;
+    unsigned long m_bActivateSelection : 1;
+    unsigned long m_bHideScrollIcon : 1;
     unsigned long m_bOversizedItems : 1;
-    unsigned long m_nListFlagsUnused : 14;
+    unsigned long m_nListFlagsUnused : 12;
     unsigned char m_nPadding;
     char m_nSelectSound;
     short m_nScrollPosition;
@@ -682,11 +694,13 @@ public:
     short m_nTopVisibleItem;
     short m_nBottomVisibleItem;
     CGuiControl* m_pProtoItem;
-    CExoArrayList<int> m_lItemIDs;
+    Vector m_vColor;
     float m_fAutoScrollTime;
     float m_fAutoScrollDelay;
     float m_fAutoScrollRepeat;
-    Vector m_vColor;
+    float m_fAutoScrollSpeed;
+    float m_fAutoScrollStartSpeed;
+    float m_fAutoScrollMaxSpeed;
     int m_nAutoScrollEvent;
     int m_nAutoScrollCount;
     unsigned char m_bAutoScrolling;
@@ -716,15 +730,14 @@ public:
     void OnDoneScroll();
 
     CGuiExtent m_cViewPort;
-    float m_fScrollPosition;
     float m_fScrollSpeed;
+    float m_fScrollPosition;
     float m_fScrollDelay;
-    float m_fScrollTime;
-    int m_nTextHeight;
-    int m_bScrolling;
-    CGuiObject* m_pDoneObject;
+    unsigned int m_nLineHeight;
+    int m_nScrollDirection;
+    int m_nLines;
     PFNGUIEVENT m_pDoneHandler;
-    int m_bDone;
+    CGuiObject* m_pDoneObject;
 };
 
 #endif
