@@ -50,6 +50,19 @@ public:
 //  CPlayerCreature
 ///////////////////////////////////////////////////////////////////////////////
 
+///////////////////////////////////////////////////////////////////////////////
+//  CPlayerCheats
+//
+//  The debug switches of the player: the declaration the creature needs.
+///////////////////////////////////////////////////////////////////////////////
+
+class CPlayerCheats
+{
+public:
+    unsigned char m_pReserved0[80];         // +0, not named yet
+    int m_bInvulnerable;                    // +80
+};
+
 class CPlayerCreature : public CCreature
 {
 public:
@@ -66,8 +79,8 @@ public:
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     virtual void Deactivate(int bKeepActive);
     virtual unsigned char GetGender();
-    virtual int GetHealthBase();
-    virtual int GetChiBase();
+    virtual unsigned long GetHealthBase();
+    virtual unsigned long GetChiBase();
     virtual void SetHealthBase(unsigned long nHealth);
     virtual void SetChiBase(unsigned long nChi);
     virtual void SetDrunkBase(unsigned long nDrunk);
@@ -118,7 +131,7 @@ public:
     int PlayHenchmanSupportTransitionAnimation(int, CCreature*);
     int GetHenchmanPortrait(int, int);
     int GetHenchmanDecription(int);
-    CPlayerCreature* GetCurrentHenchmenObjectId();
+    CObjectId GetCurrentHenchmenObjectId();
     int SetHenchmanPortraitType(int, int);
     int AcquireHenchmanStore();
     int SaveHenchmanStore(CResGFF*, CResStruct*);
@@ -239,7 +252,9 @@ public:
     CExoLinkedList m_lFeedback;         // +4424
     unsigned char m_pReserved4436[28]; // +4436, not named yet
     int m_bLockCurrentHenchman;         // +4464
-    unsigned char m_pReserved4468[16]; // +4468, not named yet
+    unsigned char m_pReserved4468[8]; // +4468, not named yet
+    CPlayerCheats* m_pCheats;           // +4476
+    unsigned char m_pReserved4480[4]; // +4480, not named yet
     CPlayerStats m_cPlayerStats;        // +4484
     unsigned char m_pReserved4548[112]; // +4548, not named yet
     CObjectId m_oidCurrentHenchman;     // +4660

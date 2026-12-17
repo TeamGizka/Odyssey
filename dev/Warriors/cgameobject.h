@@ -30,14 +30,14 @@ class CStore;
 class CCameraWaypoint;
 class CScriptLocation;
 class CVisualEffect;
-
+class CAnimBase;
 #define GAMEOBJECT_BIT_ACTIVE           0
 #define GAMEOBJECT_BIT_UNTARGETABLE     1
 #define GAMEOBJECT_BIT_UNSELECTABLE     2
 #define GAMEOBJECT_BIT_PLOT             5
-
+#define GAMEOBJECT_BIT_ANIMATION_LOCKED 3
+#define GAMEOBJECT_BIT_SCRIPTED_ANIMATION 4
 #define GAMEOBJECT_NUM_DAMAGE_TYPES     4
-
 #define GAMEOBJECT_ROOM_UNKNOWN         -1
 #define GAMEOBJECT_ROOM_NONE            -2
 
@@ -149,7 +149,7 @@ public:
     virtual CResRef* GetScript(int nScript) { return NULL; }
     virtual unsigned char GetGender() { return 0; }
     virtual void SetLastDamageAmount(int nDamageType, int nAmount);
-    virtual int GetAnimBase() { return 0; }
+    virtual CAnimBase* GetAnimBase() { return NULL; }
     virtual unsigned long GetAnimModFlags() { return 0; }
     virtual unsigned long GetAnimGroupsBlocked() { return 0; }
     virtual BOOL HasCollisionVolume() { return FALSE; }

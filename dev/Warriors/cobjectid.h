@@ -52,7 +52,10 @@ public:
 
     CObjectId(const CObjectId& oid)
     {
-        m_nId = oid.m_nId;
+        if (this != &oid)
+        {
+            m_nId = oid.m_nId;
+        }
     }
 
     CObjectId(unsigned long nArea, unsigned long nObjectType, unsigned long nIndex, int bDynamic, int bPersistent, unsigned long nWrap)
@@ -63,10 +66,7 @@ public:
 
     CObjectId& operator=(const CObjectId& oid)
     {
-        if (this != &oid)
-        {
-            m_nId = oid.m_nId;
-        }
+        m_nId = oid.m_nId;
         return *this;
     }
 

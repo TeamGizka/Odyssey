@@ -20,4 +20,59 @@ public:
     int m_nCurrentSlot;                     // +40
 };
 
+///////////////////////////////////////////////////////////////////////////////
+//  CStyleDescriptorSimple
+//
+//  One row of a style: the values that are copied between levels (196 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CStyleDescriptorSimple
+{
+public:
+    CStyleDescriptorSimple();
+
+    int m_nStyle;                           // +0
+    unsigned char m_nLevel;                 // +4
+    unsigned char m_nType;                  // +5
+    int m_nReserved8;                       // +8, not named yet
+    int m_nReserved12;                      // +12, not named yet
+    int m_nReserved16;                      // +16, not named yet
+    float m_afReserved20[5];                // +20, not named yet
+    float m_fHealthDamageModifier;          // +40
+    float m_fChiDamageModifier;             // +44
+    float m_fFocusDamageModifier;           // +48
+    float m_fDrunkDamageModifier;           // +52
+    float m_fEffectDamageModifier;          // +56
+    float m_afReserved60[5];                // +60, not named yet
+    int m_nReserved80;                      // +80, not named yet
+    CExoString m_sReserved84;               // +84, not named yet
+    int m_nReserved96;                      // +96, not named yet
+    float m_afReserved100[5];               // +100, not named yet
+    int m_nReserved120;                     // +120, not named yet
+    int m_nReserved124;                     // +124, not named yet
+    CExoString m_sReserved128;              // +128, not named yet
+    int m_nReserved140;                     // +140, not named yet
+    int m_nReserved144;                     // +144, not named yet
+    CExoString m_sReserved148;              // +148, not named yet
+    int m_nReserved160;                     // +160, not named yet
+    CExoString m_sReserved164;              // +164, not named yet
+    float m_afReserved176[3];               // +176, not named yet
+    int m_nReserved188;                     // +188, not named yet
+    int m_nReserved192;                     // +192, not named yet
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CStyleDescriptor
+//
+//  A style a creature knows (272 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CStyleDescriptor : public CStyleDescriptorSimple
+{
+public:
+    CStyleDescriptor();
+
+    unsigned char m_pReserved196[76];       // +196, not named yet
+};
+
 #endif

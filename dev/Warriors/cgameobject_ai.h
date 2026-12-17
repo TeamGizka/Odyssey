@@ -21,6 +21,10 @@ class CResStruct;
 #define ACTION_PARAMETER_TYPE_STRING    4
 #define ACTION_PARAMETER_TYPE_SCRIPT    5
 
+// The action ids (nwscript ACTION_*)
+#define ACTION_MOVETOPOINT              5
+#define ACTION_PLAYANIMATION            6
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CAIActionNode
 ///////////////////////////////////////////////////////////////////////////////
@@ -172,7 +176,7 @@ public:
     CSoundCue m_cVoiceCue;                  // +172
     unsigned char m_pReserved264[4];        // +264, not named yet
     int m_bPlayerVisible;                   // +268
-    double m_fConversationDelay;            // +272
+    double m_fTimeFactor;                   // +272
     int m_bConversationDelayed;             // +280
     unsigned char m_pReserved284[4];        // +284, not named yet
 };

@@ -1,0 +1,28 @@
+#ifndef _CCRUSTEFFECT_H_
+#define _CCRUSTEFFECT_H_
+
+#include "exobase.h"
+#include "cobjectid.h"
+#include "cgameobject_visualeffects.h"
+
+///////////////////////////////////////////////////////////////////////////////
+//  CCrustEffect
+//
+//  An effect drawn as a crust over a creature's model: the declaration the
+//  creature needs.
+///////////////////////////////////////////////////////////////////////////////
+
+#define CRUST_EFFECT_SLAM           182
+#define CRUST_EFFECT_SLAM_LARGE     191
+
+class CCrustEffect
+{
+public:
+    static BOOL IsEffectActive(CObjectId oidTarget, int nEffect, int bAny);
+    static BOOL IsEffectActive(CObjectId oidTarget, CCrustEffect* pEffect);
+    static void Finish(CObjectId oidTarget, int nEffect, int bInstant);
+    static void Finish(CCrustEffect* pEffect, int bInstant);
+    static CCrustEffect* Create(int nEffect, CObjectId oidTarget, EffectLodability nLod, int nDuration, int bLoop, int bInstant, int bAttach);
+};
+
+#endif

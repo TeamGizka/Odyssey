@@ -1,0 +1,18 @@
+#ifndef _CTRIGGER_H_
+#define _CTRIGGER_H_
+
+#include "exobase.h"
+
+///////////////////////////////////////////////////////////////////////////////
+//  CTriggerList
+//
+//  The triggers of an area: the declaration the creature needs.
+///////////////////////////////////////////////////////////////////////////////
+
+class CTriggerList
+{
+public:
+    BOOL IsInCombatAreaCutsceneMode(int bCheckAll);
+};
+
+#endif

@@ -13,6 +13,7 @@ class CArtPlaceable;
 class CResGFF;
 
 #define OBJECTSTORAGE_NUM_LISTS 11
+#define OBJECTSTORAGE_LIST_PROJECTILE 8
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CObjectStorageLists
@@ -104,7 +105,8 @@ public:
     CGameObject* CreateDynamicGameObject(CResRef cResRef, unsigned long nObjectType);
     CProjectile* CreateDynamicProjectile();
 
-    CObjectStorageLists m_aLists[OBJECTSTORAGE_NUM_LISTS];  // +0
+    unsigned long m_nReserved0;             // +0, not named yet
+    CObjectStorageLists m_aLists[OBJECTSTORAGE_NUM_LISTS];  // +4
 };
 
 #endif

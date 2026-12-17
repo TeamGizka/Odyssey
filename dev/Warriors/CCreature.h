@@ -11,6 +11,7 @@
 #include "cfocus.h"
 #include "canimationcontroller.h"
 #include "ctargetingsystem.h"
+#include "cstatuslist.h"
 
 class CAurObject;
 class CAurPart;
@@ -33,6 +34,11 @@ class CStyleDescriptorSimple;
 class CCreatureAppearance;
 class CGem;
 class CGroundPile;
+class CKnockbackInfo;
+class CCombatAI;
+class CCombatAnimation;
+class StringCallBack;
+class CTriggerList;
 
 enum ECreatureFootstep
 {
@@ -82,16 +88,16 @@ public:
     virtual void Unhilite();
     virtual CResRef* GetScript(int nScript);
     virtual unsigned char GetGender();
-    virtual int GetAnimBase();
+    virtual CAnimBase* GetAnimBase() { return m_pAnimBase; }
     virtual unsigned long GetAnimModFlags();
     virtual unsigned long GetAnimGroupsBlocked();
     virtual BOOL HasCollisionVolume();
     virtual float GetPersonalSpace();
 
-    virtual int GetHealthBase();
-    virtual int GetChiBase();
-    virtual int GetFocusBase();
-    virtual int GetDrunkBase();
+    virtual unsigned long GetHealthBase();
+    virtual unsigned long GetChiBase();
+    virtual unsigned long GetFocusBase();
+    virtual unsigned long GetDrunkBase();
     virtual void SetHealthBase(unsigned long nHealth);
     virtual void SetChiBase(unsigned long nChi);
     virtual void SetFocusBase(unsigned long nFocus);
@@ -128,7 +134,7 @@ public:
     const Vector& GetDecalTint();
     void DeleteReplayModelAnimState();
     void SetOrientationFar(const Vector& vOrientation);
-    int DeregisterCombatCallbacks();
+    void DeregisterCombatCallbacks();
     void SetAnimationSpeed(float, float);
     int GetFootPosition(ECreatureFootstep);
     int GetStat(int);
@@ -144,7 +150,7 @@ public:
     void SetTimeFactorOverall(float);
     void SetTimeFactorProjectiles(float);
     BOOL IsTargetInYawRange(CGameObject*, int);
-    int EndLookAt();
+    void EndLookAt();
     int LookAt(unsigned long, float, int);
     int ModifyDamageChiGiven(int);
     int ModifyDamageFocusGiven(int);
@@ -152,41 +158,43 @@ public:
     int ModifyDamageEffectGiven(int);
     int GetCurrentAnimation();
     int GetRequirementForStyle(int, int, int*);
-    int DisableCreatureCombatAI(int);
-    int DisableCreatureCombatAIFromScripting(int);
+    void DisableCreatureCombatAI(int);
+    void DisableCreatureCombatAIFromScripting(int);
     float GetCombatProbabilities(int);
     void SetCombatProbabilities(float* pProbabilities);
     static int CompAurPart(void const*, void const*);
     int StopLipSync();
-    int GetStatus(unsigned short);
-    int GetStatus(unsigned short, unsigned long);
+    BOOL GetStatus(unsigned short);
+    BOOL GetStatus(unsigned short, unsigned long);
     int GetStatusFlag(unsigned short);
-    int SetAggressivenessValue(unsigned short);
-    int SetWalkAnimation();
-    int AcquireWeapon(int, int, int);
+    void SetAggressivenessValue(unsigned short);
+    void SetWalkAnimation();
+    void AcquireWeapon(int, int, int);
     int GetFocusTimeMax();
     float GetFocusPacketsRemaining();
-    int HealFocusToFull();
-    int PlayHealSound();
-    int PlayAttackSound();
+    void HealFocusToFull();
+    void PlayHealSound();
+    void PlayAttackSound();
     int SetEmotion(ECreatureEmotions, int, float);
     int DeleteAnimBaseSafe();
     void ResetAppearanceType();
-    int SetCombatTemplate(unsigned short);
+    void SetCombatTemplate(unsigned short);
     BOOL GetIsNeutral();
-    int DeactivateNeutralBehavior();
+    void DeactivateNeutralBehavior();
     BOOL GetNeutralCombatWalk();
     BOOL GetIsSelectedHenchman();
     BOOL GetIsHenchman();
-    int CheckHexGrid();
+    BOOL CheckHexGrid();
     int RemoveStyleRIM(int);
     int SetPlotGiver(int);
     void SetTravelGiver(int);
     BOOL IsBossCreature();
     void ApplyPauseType();
     BOOL IsMoving();
+    BOOL GetIsHealthLow();
+    int GetHealth();
     void ControlCreatureAlpha();
-    int ResetHeight();
+    void ResetHeight();
     int PlayAnimationBySpeed(int, int);
     int UnEquipWeapons();
     void ToggleWeaponStreak(int);
@@ -196,13 +204,13 @@ public:
     void HandleFootsteps(ECreatureFootstep, CAurObject*);
     BOOL IsInvulnerable(int);
     void SetChi(float, int);
-    int SetFocus(float);
-    int SetDrunk(float);
+    void SetFocus(float);
+    void SetDrunk(float);
     int CheckPowerUps();
     static void CombatCollisionActivationCallBack(CAurObject*, char*, void*, void*);
     static void CombatCollisionDeactivationCallBack(CAurObject*, char*, void*, void*);
-    int RemoveSlamVisualEffect();
-    static int SlamVFXCallBack(CAurObject*, char*, void*, void*);
+    void RemoveSlamVisualEffect();
+    static void SlamVFXCallBack(CAurObject*, char*, void*, void*);
     BOOL SafePoint(Vector const&, int, unsigned long);
     int GetIsInUseRange(unsigned long, float, int, int);
     int ResolveBlockVisualEffects();
@@ -306,9 +314,9 @@ public:
     int SurrenderToEnemies();
     int ApplyStyleLevelUp(CStyleDescriptorSimple*, CStyleDescriptorSimple*, C2DA*, int);
     void CheckForStyleInitialization();
-    static int CombatSpellAnimationCallBack(CAurObject*, char*, void*, void*);
+    static void CombatSpellAnimationCallBack(CAurObject*, char*, void*, void*);
     int CheckStyleList();
-    int RegisterCombatCallbacks();
+    void RegisterCombatCallbacks();
     int AddCastSpellActions(unsigned long, unsigned long, unsigned char);
     int AddMoveToPointAction(unsigned short, Vector, unsigned long, int, float, float, int, int);
     int AddMoveToPointActionToFront(unsigned short, Vector, unsigned long, int, float, float, int, int);
@@ -370,18 +378,36 @@ public:
     CGameObject_Effects m_cEffects;     // +416
     CGameObject_VisualEffects m_cVisualEffects; // +488
     CGameObject_SoundSource m_cSoundSource; // +504
-    unsigned char m_pReserved856[40]; // +856, not named yet
+    CCombatAnimation* m_pCombatAnimation;                   // +856
+    StringCallBack* m_pCombatAnimationCallBack; // +860
+    StringCallBack* m_pCombatSpellAnimationCallBack; // +864
+    StringCallBack* m_pCombatCollisionActivationCallBack; // +868
+    StringCallBack* m_pCombatCollisionDeactivationCallBack; // +872
+    StringCallBack* m_pSlamCallBack;     // +876
+    StringCallBack* m_pSlamVFXCallBack;  // +880
+    unsigned char m_pReserved884[12]; // +884, not named yet
     float m_fPersonalSpace;             // +896
-    unsigned char m_pReserved900[24]; // +900, not named yet
+    unsigned short m_nResistanceFlags;   // +900
+    unsigned char m_pReserved902[22]; // +902, not named yet
     CRandomRewards m_cRandomRewards;    // +924
-    unsigned char m_pReserved992[12]; // +992, not named yet
+    int m_bIlluminated;                  // +992
+    Vector* m_pBodyModelPartIllumination; // +996
+    Vector* m_pHeadModelPartIllumination; // +1000
     float m_fIlluminationDuration;      // +1004
     Vector m_vIlluminationColor;        // +1008
     unsigned char m_pReserved1020[4]; // +1020, not named yet
     CPathInfo m_cPathInfo;              // +1024
-    unsigned char m_pReserved1100[24]; // +1100, not named yet
+    unsigned char m_pReserved1100[4]; // +1100, not named yet
+    float m_fAnimationSpeed;             // +1104
+    float m_fAnimationSpeedTarget;       // +1108
+    float m_fAnimationSpeedRate;         // +1112
+    unsigned char m_pReserved1116[8]; // +1116, not named yet
     CExoArrayList<CStyleDescriptor*> m_lStyles; // +1124
-    unsigned char m_pReserved1136[20]; // +1136, not named yet
+    float m_fHealth;                     // +1136
+    float m_fHealthMax;                  // +1140
+    float m_fChi;                        // +1144
+    float m_fDrunk;                      // +1148
+    float m_fDamageScale;                // +1152
     CFocus m_cFocus;                    // +1156
     Vector m_vFarPosition;              // +1208
     unsigned char m_pReserved1220[4]; // +1220, not named yet
@@ -394,7 +420,7 @@ public:
     int m_nOverrideBody;                // +1248
     int m_nOverrideHead;                // +1252
     int m_nAlignment;                   // +1256
-    unsigned char m_pReserved1260[4]; // +1260, not named yet
+    int m_nLastDamageTaken;              // +1260
     unsigned short m_nAggressiveness;   // +1264
     unsigned short m_nCombatTeam;       // +1266
     unsigned short m_nRecoveryTime;     // +1268
@@ -408,32 +434,59 @@ public:
     float m_fProbabilitySwitchStyle;    // +1292
     float m_fProbabilityIdle;           // +1296
     unsigned char m_pReserved1300[12]; // +1300, not named yet
-    int m_nAnimBase;                    // +1312
-    unsigned char m_pReserved1316[4]; // +1316, not named yet
+    CAnimBase* m_pAnimBase;             // +1312
+    CCreatureAppearance* m_pAppearance;            // +1316
     CAnimationController m_cAnimationController; // +1320
-    unsigned char m_pReserved1328[16]; // +1328, not named yet
+    unsigned long m_nAnimModFlags;       // +1328
+    unsigned long m_nAnimGroupsToggled;  // +1332
+    float m_fAnimModTimer;               // +1336
+    float m_fAnimModTime;                // +1340
     int m_nPauseType;                   // +1344
-    unsigned char m_pReserved1348[8]; // +1348, not named yet
+    float m_fStateTimer;                 // +1348
+    float m_fStateTime;                  // +1352
     CReplayAnimState* m_pReplayModelAnimState; // +1356
-    unsigned char m_pReserved1360[4]; // +1360, not named yet
+    CTriggerList* m_pTriggerList;        // +1360
     CObjectId m_oidLookAtTarget;        // +1364
-    unsigned char m_pReserved1368[12]; // +1368, not named yet
+    unsigned char m_pReserved1368[4]; // +1368, not named yet
+    float m_fLookAtYawRange;             // +1372
+    unsigned char m_pReserved1376[4]; // +1376, not named yet
     CExoString m_sLookAtNode;           // +1380
-    unsigned char m_pReserved1392[20]; // +1392, not named yet
+    float m_fTimeFactor;                 // +1392
+    CKnockbackInfo* m_pKnockbackInfo;    // +1396
+    CCreatureCollision* m_pCollision;    // +1400
+    unsigned char m_pReserved1404[8]; // +1404, not named yet
     int m_nCurrentStyleIndex;           // +1412
     int m_nCombatState;                 // +1416
     CTargetingSystem m_cTargetingSystem; // +1420
-    unsigned char m_pReserved1464[16]; // +1464, not named yet
+    int m_nCombatModeState;              // +1464
+    int m_nCombatModeTarget;             // +1468
+    int m_nCombatModeTimer;              // +1472
+    int m_nCombatModeRound;              // +1476
     CObjectId m_oidLastAttacker;        // +1480
     CObjectId m_oidLastTarget;          // +1484
-    unsigned char m_pReserved1488[120]; // +1488, not named yet
+    unsigned char m_pReserved1488[68]; // +1488, not named yet
+    float m_fChiModeTime;                // +1556
+    unsigned char m_pReserved1560[4]; // +1560, not named yet
+    int m_bChiModeAllowed;               // +1564
+    CCombatAI* m_pCombatAI;              // +1568
+    int m_bCombatRemoved;                // +1572
+    unsigned char m_pReserved1576[4]; // +1576, not named yet
+    int m_nTemporaryStyle;               // +1580
+    unsigned char m_pReserved1584[16]; // +1584, not named yet
+    int m_bCombatCallbacks;              // +1600
+    unsigned char m_pReserved1604[4]; // +1604, not named yet
     int m_bObtainPowerUp;               // +1608
     int m_bUseDefaultStyleAI;           // +1612
     unsigned short m_nCombatTemplate;   // +1616
-    unsigned char m_pReserved1618[14]; // +1618, not named yet
-    int m_bDisableCombatAI;             // +1632
-    unsigned char m_pReserved1636[20]; // +1636, not named yet
-    CExoArrayList<CGroundPile*> m_lGroundPiles; // +1656
+    unsigned char m_pReserved1618[2]; // +1618, not named yet
+    int m_nPowerUpCount;                 // +1620
+    unsigned char m_pReserved1624[4]; // +1624, not named yet
+    int m_bDisableCombatAI;              // +1628
+    int m_bDisableCombatAIFromScripting; // +1632
+    unsigned char m_pReserved1636[4]; // +1636, not named yet
+    int m_bCombatAITargetted;            // +1640
+    unsigned char m_pReserved1644[12]; // +1644, not named yet
+    CStatusList m_cStatusList;          // +1656
     unsigned char m_pReserved1668[4]; // +1668, not named yet
     CExoArrayList<CGem*> m_lGems;       // +1672
     unsigned char m_pReserved1684[4]; // +1684, not named yet
@@ -445,12 +498,24 @@ public:
     int m_nIntuition;                   // +1808
     unsigned char m_pReserved1812[8]; // +1812, not named yet
     int m_bHilited;                     // +1820
-    unsigned char m_pReserved1824[96]; // +1824, not named yet
+    int m_nAttackSoundDelay;             // +1824
+    unsigned long m_nLastHealSoundTime;  // +1828
+    unsigned char m_pReserved1832[4]; // +1832, not named yet
+    int m_bLipSyncing;                   // +1836
+    unsigned char m_pReserved1840[40]; // +1840, not named yet
+    Vector m_vDesiredOrientation;        // +1880
+    Vector m_vTargetOrientation;         // +1892
+    unsigned short m_nTurnAnimation;     // +1904
+    unsigned char m_pReserved1906[10]; // +1906, not named yet
+    CObjectId m_oidLastCombatTarget;     // +1916
     int m_nNeutralBehavior;             // +1920
     unsigned char m_pReserved1924[16]; // +1924, not named yet
     int m_bUseDefaultDeath;             // +1940
     int m_bIsHenchman;                  // +1944
-    unsigned char m_pReserved1948[20]; // +1948, not named yet
+    int m_bSelectedHenchman;             // +1948
+    int m_nHenchmanState;                // +1952
+    unsigned char m_pReserved1956[8]; // +1956, not named yet
+    int m_bHexGridValid;                 // +1964
     int m_bHealthOverride;              // +1968
     int m_nHealthOverride;              // +1972
     int m_bChiOverride;                 // +1976
@@ -967,71 +1032,6 @@ public:
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // The template values of a creature, from its static resource
 //
 inline int CCreature::GetAppearanceType() { if (m_nAppearance < 0) { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetAppearanceType() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nAppearance; } return m_nAppearance; }
@@ -1041,10 +1041,10 @@ inline int CCreature::GetHeadType() { if (m_nHeadType < 0) { EXOASSERTMSG(m_pSta
 inline const Vector& CCreature::GetDecalTint() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetDecalTint() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_vDecalTint; }
 inline unsigned char CCreature::GetGender() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetGender() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nGender; }
 
-inline int CCreature::GetHealthBase() { if (m_bHealthOverride) return m_nHealthOverride; EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetHealthBase() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nHealth; }
-inline int CCreature::GetChiBase() { if (m_bChiOverride) return m_nChiOverride; EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetChiBase() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nChi; }
-inline int CCreature::GetFocusBase() { if (m_bFocusOverride) return m_nFocusOverride; EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetFocusBase() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nFocus; }
-inline int CCreature::GetDrunkBase() { if (m_bDrunkOverride) return m_nDrunkOverride; EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetDrunkBase() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nDrunk; }
+inline unsigned long CCreature::GetHealthBase() { if (m_bHealthOverride) return m_nHealthOverride; EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetHealthBase() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nHealth; }
+inline unsigned long CCreature::GetChiBase() { if (m_bChiOverride) return m_nChiOverride; EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetChiBase() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nChi; }
+inline unsigned long CCreature::GetFocusBase() { if (m_bFocusOverride) return m_nFocusOverride; EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetFocusBase() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nFocus; }
+inline unsigned long CCreature::GetDrunkBase() { if (m_bDrunkOverride) return m_nDrunkOverride; EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetDrunkBase() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nDrunk; }
 
 
 

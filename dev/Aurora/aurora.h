@@ -286,4 +286,6 @@ public:
     unsigned char m_nTextureFlags;
 };
 
+void AurPostString(char* szString, int nColumn, int nRow, float fDuration);
+
 #endif

@@ -4,8 +4,10 @@
 #include "exobase.h"
 
 #define SOUND_LIMITER_CATEGORIES 5
+#define SOUND_LIMITER_ATTACK 1
 
 class CSoundBank;
+class CCreature;
 class CWaveBank;
 
 struct CSoundLimiterCategory
@@ -22,6 +24,7 @@ class CSoundLimiter
 public:
     void Update();
     void Increment(unsigned int nCategory);
+    BOOL UnderLimit_WithCreatureCheck(unsigned int nCategory, CCreature* pCreature);
 
     CSoundLimiterCategory m_aCategories[SOUND_LIMITER_CATEGORIES];
 };
@@ -63,6 +66,9 @@ class CExoSound
 public:
     void UnacquireVOSoundBank(CVOSoundBank** ppVOSoundBank);
     void UnacquireSoundSet(CSoundSet** ppSoundSet);
+
+    unsigned char m_pReserved0[1128];       // +0, not named yet
+    CSoundLimiter m_cSoundLimiter;          // +1128
 };
 
 struct _PCSoundCue;
@@ -111,5 +117,7 @@ public:
 
     unsigned char m_pData[44];
 };
+
+extern CExoSound* g_pExoSound;
 
 #endif
