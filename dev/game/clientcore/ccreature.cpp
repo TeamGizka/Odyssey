@@ -425,7 +425,11 @@ bool CCCreature::HandleMessage(const DisplayFloatyMessage& a_Message)
 // PC 0x006A7D30
 bool CCCreature::IsPlayerCreature() const
 {
-    return m_idSelf.GetValue() == g_pAppManager->GetPlayerCreatureId();
+    if (m_idSelf.GetValue() == g_pAppManager->GetPlayerCreatureId())
+    {
+        return true;
+    }
+    return false;
 }
 
 // PC 0x006A7DD0
@@ -542,7 +546,8 @@ void CCCreature::SetImmortal(int bImmortal)
 void CCCreature::SetPlot(bool bPlot)
 {
     m_bPlot = bPlot;
-    m_attrStats.GetValue()->m_Properties.SetOption(PROPERTY_DEPLETABLE_HEALTH, PROPERTY_OPTION_PLOT, bPlot);
+    int nPlot = bPlot;
+    m_attrStats.GetValue()->m_Properties.SetOption(PROPERTY_DEPLETABLE_HEALTH, PROPERTY_OPTION_PLOT, nPlot);
 }
 
 // PC 0x006AE0A0

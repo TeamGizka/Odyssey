@@ -16,6 +16,13 @@
 #include "../Shared/BaseClasses/ECClassFactory.h"
 #include "gameobjectarray.h"
 
+// PC 0x0062EF80
+Messages::MessageType* CCParty::GetStaticType()
+{
+    static Messages::MessageType s_Type(SmartData::SmartObject::GetStaticType());
+    return &s_Type;
+}
+
 // PC 0x0062F260
 void CCParty::FocusCameraOn(unsigned int a_nId)
 {

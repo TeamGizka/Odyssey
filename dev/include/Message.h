@@ -19,6 +19,22 @@ struct MessageType
     MessageType* m_pBase;
 };
 
+inline MessageType* MessageObserver::GetStaticType()
+{
+    static MessageType s_Type(MessageReceiver::GetStaticType());
+    return &s_Type;
+}
+
+// PC 0x00402A90
+inline void MessageObserver::RegisterType()
+{
+    if (GetStaticType()->m_nId == -1)
+    {
+        MessageReceiver::RegisterType();
+        MessageObserver::RegisterMessageHandlers();
+    }
+}
+
 class Message
 {
 public:

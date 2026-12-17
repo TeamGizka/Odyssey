@@ -47,9 +47,9 @@ public:
     MessageReceiver(const MessageReceiver& a_Receiver);
 
     virtual MessageType* GetType() const;
-    virtual MessageReceiver* Clone() const;
-    virtual void RegisterType();
-    virtual void RegisterMessageHandlers();
+    virtual MessageReceiver* Clone() const = 0;
+    virtual void RegisterType() {}
+    virtual void RegisterMessageHandlers() {}
     virtual ~MessageReceiver();
 
     static MessageType* GetStaticType()
@@ -75,8 +75,11 @@ public:
     MessageObserver(const MessageObserver& a_Observer);
     virtual ~MessageObserver();
 
+    static MessageType* GetStaticType();
+
     virtual MessageType* GetType() const;
     virtual MessageReceiver* Clone() const;
+    virtual void RegisterType();
     virtual void Notify(Message* a_pMessage);
 };
 

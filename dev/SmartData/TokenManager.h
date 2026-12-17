@@ -13,6 +13,7 @@ public:
     TokenManager();
     virtual ~TokenManager();
 
+    // PC 0x00455BF0
     static TokenManager* GetInstance()
     {
         if (s_pInstance == NULL)
@@ -23,6 +24,8 @@ public:
     }
 
     IAttribute* GetMember(unsigned int nToken);
+    int GetPublishedToken(const SmartObject* a_pObject);
+    void Unpublish(int a_nToken);
     void AddMember(unsigned int nToken, IAttribute* pAttribute);
     void RegisterMember(const ECBase::ECString& sName, IAttribute* pAttribute)
     {

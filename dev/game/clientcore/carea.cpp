@@ -174,8 +174,11 @@ int CCArea::GetRoomCount()
 // PC 0x0067B4D0
 bool CCArea::IsChunked() const
 {
-    IAreaLayout* pLayout = m_pAreaLayout;
-    return pLayout != 0 ? pLayout->m_nLayoutType == AREA_LAYOUT_CHUNKED : false;
+    if (m_pAreaLayout != NULL)
+    {
+        return m_pAreaLayout->m_nLayoutType == AREA_LAYOUT_CHUNKED ? true : false;
+    }
+    return false;
 }
 
 // PC 0x0067B4F0

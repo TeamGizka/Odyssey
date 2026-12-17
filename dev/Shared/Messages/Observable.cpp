@@ -77,8 +77,7 @@ void MessageObserver::Notify(Message* a_pMessage)
 // PC 0x004C5170
 MessageType* MessageObserver::GetType() const
 {
-    static MessageType s_Type(MessageReceiver::GetStaticType());
-    return &s_Type;
+    return GetStaticType();
 }
 
 // PC 0x004C51F0
