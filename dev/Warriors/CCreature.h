@@ -492,7 +492,7 @@ public:
     CTargetingSystem m_cTargetingSystem; // +1420
     int m_nCombatModeState;              // +1464
     int m_nCombatModeTarget;             // +1468
-    int m_nCombatModeTimer;              // +1472
+    unsigned long m_nCombatModeTimer;    // +1472
     int m_nCombatModeRound;              // +1476
     CObjectId m_oidLastAttacker;        // +1480
     CObjectId m_oidLastTarget;          // +1484

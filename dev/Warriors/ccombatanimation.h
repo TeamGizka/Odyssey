@@ -2,6 +2,7 @@
 #define _CCOMBATANIMATION_H_
 
 #include "exobase.h"
+#include "ccombatadvanimqueue.h"
 
 class CCreature;
 
@@ -55,7 +56,9 @@ public:
     BOOL IsMovementAllowed();
     void PlayDamageAnimation(int nAnimation, int nType, int bInstant, int bLoop);
 
-    unsigned char m_pReserved0[824];        // +0, not named yet
+    unsigned char m_pReserved0[20];         // +0, not named yet
+    CCombatAdvAnimQueue m_cAdvAnimQueue;    // +20
+    unsigned char m_pReserved732[92];       // +732, not named yet
     int m_nNeutralAnimation;                // +824
 };
 
