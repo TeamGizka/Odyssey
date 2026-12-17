@@ -301,7 +301,7 @@ public:
 
 #define VM_NCS_CODE_START 13
 #define VM_DEBUG_MESSAGE_BUFFER_SIZE 0x1000
-#define VM_DEBUG_MAX_WATCH_SUBENTRIES 128
+#define VM_DEBUG_MAX_WATCH_SUBENTRIES 32
 
 class CVirtualMachineDebuggerInstance
 {

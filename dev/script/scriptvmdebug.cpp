@@ -23,6 +23,7 @@ void CVirtualMachineDebuggerInstance::ShutDownDebugger()
 // PC 0x00697C40
 BOOL CVirtualMachineDebuggerInstance::ReadIntegerFromInput(int* pnSize, int* pnInteger)
 {
+    BOOL bResult = FALSE;
     if (m_pDebugInputMessageBuffer[*pnSize] == 'i')
     {
         *pnInteger = ((m_pDebugInputMessageBuffer[*pnSize + 1] << 24) & 0xff000000) +
@@ -30,9 +31,9 @@ BOOL CVirtualMachineDebuggerInstance::ReadIntegerFromInput(int* pnSize, int* pnI
                      ((m_pDebugInputMessageBuffer[*pnSize + 3] << 8) & 0x0000ff00) +
                      (m_pDebugInputMessageBuffer[*pnSize + 4] & 0x000000ff);
         *pnSize += 5;
-        return TRUE;
+        bResult = TRUE;
     }
-    return FALSE;
+    return bResult;
 }
 
 // PC 0x00697CB0
@@ -621,11 +622,11 @@ CExoString CVirtualMachineDebuggerInstance::GenerateTypeValueFromStackLocation(i
     {
         sValue.Format("%f", m_pVMachine->m_cStack.m_pValues[nStackLocation].m_fFloat);
     }
-    if (cType == 'o')
+    else if (cType == 'o')
     {
         sValue.Format("%08x", m_pVMachine->m_cStack.m_pValues[nStackLocation].m_oidObject);
     }
-    if (cType == 's')
+    else if (cType == 's')
     {
         sValue.Format("%c%s%c", '"', m_pVMachine->m_cStack.m_pValues[nStackLocation].m_pString->CStr(), '"');
     }
@@ -1027,7 +1028,8 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowEntry(CExoString* psLineNum
     nSize += nLength + 5;
 
     m_pDebugOutputMessageBuffer[nSize] = 'e';
-    m_nDebugOutputMessageSize = nSize + 1;
+    nSize++;
+    m_nDebugOutputMessageSize = nSize;
     m_pVMachine->m_pCommandImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
                                                               m_nDebugOutputMessageSize);
 
@@ -1051,45 +1053,65 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowEntry(CExoString* psLineNum
         m_pDebugWatchViewVariableValues[nEntry] = *psVariableValue;
     }
 
-    cType = psTypeName->CStr()[0];
-    if (cType == 'o' || cType == 'e')
+    if (psTypeName != NULL && psTypeName->CStr() != NULL)
     {
-        int nEntries = VM_DEBUG_MAX_WATCH_SUBENTRIES;
-        CExoString** ppNames = new CExoString*[VM_DEBUG_MAX_WATCH_SUBENTRIES];
-        CExoString** ppValues = new CExoString*[nEntries];
-
-        if (cType == 'o')
+        cType = psTypeName->CStr()[0];
+        if (cType == 'o' || cType == 'e')
         {
-            if (m_pDebugWatchViewExpanded[nEntry] == TRUE)
+            int nEntries = VM_DEBUG_MAX_WATCH_SUBENTRIES;
+            CExoString** ppNames = new CExoString*[VM_DEBUG_MAX_WATCH_SUBENTRIES];
+            CExoString** ppValues = new CExoString*[nEntries];
+
+            if (cType == 'o')
             {
-                if (nStackLocation >= 0)
+                if (m_pDebugWatchViewExpanded[nEntry] == TRUE)
                 {
-                    m_pVMachine->m_pCommandImplementer->GetObjectWatchView(
-                        m_pVMachine->m_cStack.m_pValues[nStackLocation].m_oidObject, &nEntries, ppNames, ppValues);
-                }
-                else
-                {
-                    unsigned int oidObject = 0;
-                    for (int nDigit = 0; nDigit < 8; nDigit++)
+                    if (nStackLocation >= 0)
                     {
-                        char cDigit = psVariableValue->CStr()[nDigit];
-                        int nValue = 0;
-                        if (cDigit >= '0' && cDigit <= '9')
-                        {
-                            nValue = cDigit - '0';
-                        }
-                        else if (cDigit >= 'A' && cDigit <= 'F')
-                        {
-                            nValue = cDigit - 'A' + 10;
-                        }
-                        else if (cDigit >= 'a' && cDigit <= 'f')
-                        {
-                            nValue = cDigit - 'a' + 10;
-                        }
-                        oidObject = oidObject * 16 + nValue;
+                        m_pVMachine->m_pCommandImplementer->GetObjectWatchView(
+                            m_pVMachine->m_cStack.m_pValues[nStackLocation].m_oidObject, &nEntries, ppNames, ppValues);
                     }
-                    m_pVMachine->m_pCommandImplementer->GetObjectWatchView(oidObject, &nEntries, ppNames, ppValues);
+                    else
+                    {
+                        unsigned int oidObject = 0;
+                        for (unsigned int nDigit = 0; nDigit < 8; nDigit++)
+                        {
+                            char cDigit = psVariableValue->CStr()[nDigit];
+                            int nValue = 0;
+                            if (cDigit >= '0' && cDigit <= '9')
+                            {
+                                nValue = cDigit - '0';
+                            }
+                            else if (cDigit >= 'A' && cDigit <= 'F')
+                            {
+                                nValue = cDigit - 'A' + 10;
+                            }
+                            else if (cDigit >= 'a' && cDigit <= 'f')
+                            {
+                                nValue = cDigit - 'a' + 10;
+                            }
+                            oidObject = oidObject * 16 + nValue;
+                        }
+                        m_pVMachine->m_pCommandImplementer->GetObjectWatchView(oidObject, &nEntries, ppNames, ppValues);
+                    }
+
+                    for (nCount = 0; nCount < nEntries; nCount++)
+                    {
+                        CExoString sSubLineNumber;
+                        sSubLineNumber.Format("%s.%d", psLineNumber->CStr(), nCount + 1);
+                        CExoString sTypeName = "s";
+                        SendWatchWindowEntry(&sSubLineNumber, ppNames[nCount], ppValues[nCount], &sTypeName, -1);
+                        delete ppNames[nCount];
+                        delete ppValues[nCount];
+                    }
                 }
+            }
+            else if (cType == 'e' && m_pDebugWatchViewExpanded[nEntry] == TRUE)
+            {
+                char cEngineStructure = psTypeName->CStr()[1];
+                m_pVMachine->m_pCommandImplementer->GetEngineStructureWatchView(
+                    cEngineStructure - '0', m_pVMachine->m_cStack.m_pValues[nStackLocation].m_pEngineStructure,
+                    &nEntries, ppNames, ppValues);
 
                 for (nCount = 0; nCount < nEntries; nCount++)
                 {
@@ -1101,33 +1123,15 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowEntry(CExoString* psLineNum
                     delete ppValues[nCount];
                 }
             }
-        }
-        else if (cType == 'e' && m_pDebugWatchViewExpanded[nEntry] == TRUE)
-        {
-            char cEngineStructure = psTypeName->CStr()[1];
-            m_pVMachine->m_pCommandImplementer->GetEngineStructureWatchView(
-                cEngineStructure - '0', m_pVMachine->m_cStack.m_pValues[nStackLocation].m_pEngineStructure,
-                &nEntries, ppNames, ppValues);
 
-            for (nCount = 0; nCount < nEntries; nCount++)
-            {
-                CExoString sSubLineNumber;
-                sSubLineNumber.Format("%s.%d", psLineNumber->CStr(), nCount + 1);
-                CExoString sTypeName = "s";
-                SendWatchWindowEntry(&sSubLineNumber, ppNames[nCount], ppValues[nCount], &sTypeName, -1);
-                delete ppNames[nCount];
-                delete ppValues[nCount];
-            }
+            delete[] ppNames;
+            delete[] ppValues;
         }
-
-        delete[] ppNames;
-        delete[] ppValues;
     }
 
     m_pDebugWatchViewTouched[nEntry] = TRUE;
 
-    cType = psTypeName->CStr()[0];
-    if (cType == 't')
+    if (psTypeName != NULL && psTypeName->CStr() != NULL && psTypeName->CStr()[0] == 't')
     {
         m_pDebugWatchViewExpanded[nEntry] = TRUE;
         int nStructure = atoi(psTypeName->CStr() + 1);
@@ -1174,10 +1178,9 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowUpdateCommands(int nActiveC
         {
             return;
         }
-        int nInstructPtrLevel = m_pVMachine->m_nReturnStackPointer;
-        if (nActiveCallStackEntry <= nInstructPtrLevel - 1)
+        if (nActiveCallStackEntry <= m_pVMachine->m_nReturnStackPointer - 1)
         {
-            nInstructionPointer = m_pVMachine->m_anReturnStack[nInstructPtrLevel - nActiveCallStackEntry];
+            nInstructionPointer = m_pVMachine->m_anReturnStack[m_pVMachine->m_nReturnStackPointer - nActiveCallStackEntry];
         }
         else
         {
