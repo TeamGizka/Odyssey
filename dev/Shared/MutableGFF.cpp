@@ -6,6 +6,8 @@ using namespace ECBase;
 
 void* ECAllocateAligned(unsigned int a_nAlignmentShift, unsigned int a_nSize);
 
+static const unsigned int s_nNullReference = 0xFFFFFFFF;
+
 // PC 0x004D9680
 bool CompareFieldsByLabel(const GFFField& a_Field1, const GFFField& a_Field2)
 {
@@ -424,4 +426,210 @@ bool MutableGFF::CompareFieldsByAlignment(const GFFField& a_Field1, const GFFFie
         return false;
     }
     return a_Field1.m_nLabel < a_Field2.m_nLabel;
+}
+
+// PC 0x004DACD0
+bool MutableGFFAllocation::IsDataUnset(unsigned int a_nOffset, GFFFieldType a_Type)
+{
+    unsigned int nSize = m_pGFF->GetTypeSize(a_Type);
+    if (m_pData)
+    {
+        const unsigned char* pData = (const unsigned char*)m_pData + a_nOffset;
+        for (unsigned int i = 0; i < nSize; ++i)
+        {
+            if (*pData != 0xFF)
+            {
+                return false;
+            }
+            ++pData;
+        }
+    }
+    if (m_pReferencedAllocations)
+    {
+        for (ECMap<unsigned int, MutableGFFAllocation*>::Position position = m_pReferencedAllocations->GetHeadPosition();
+             position.m_bValid; m_pReferencedAllocations->GetNext(position))
+        {
+            unsigned int nReferenceOffset = m_pReferencedAllocations->GetKey(position);
+            if (nReferenceOffset >= a_nOffset && nReferenceOffset < a_nOffset + nSize)
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+// PC 0x004DADD0
+bool MutableGFF::WriteAllocation(MutableGFFAllocation* a_pAllocation, unsigned int a_nOffset, char* a_pBuffer,
+                                 unsigned int a_nBufferSize) const
+{
+    unsigned int nSize = a_pAllocation->m_nSize;
+    if (a_nOffset > a_nBufferSize)
+    {
+        EC_ASSERT(false, L"Can not write allocation because the offset given is larger than the allocated buffer.");
+        return false;
+    }
+    if (a_nOffset + nSize > a_nBufferSize)
+    {
+        EC_ASSERT(false, L"Can not write allocation because the offset given and allocation size extends past the allocated buffer.");
+        return false;
+    }
+    memcpy(a_pBuffer + a_nOffset, a_pAllocation->m_pData, nSize);
+    ECMap<unsigned int, MutableGFFAllocation*>* pReferences = a_pAllocation->m_pReferencedAllocations;
+    if (pReferences)
+    {
+        for (ECMap<unsigned int, MutableGFFAllocation*>::Position position = pReferences->GetHeadPosition();
+             position.m_bValid; pReferences->GetNext(position))
+        {
+            MutableGFFAllocation* pReference = pReferences->GetValue(position);
+            if (pReference)
+            {
+                unsigned int nReferenceOffset = a_pAllocation->GetData<unsigned int>(pReferences->GetKey(position), GFF_TYPE_UINT32);
+                if (!WriteAllocation(pReference, nReferenceOffset, a_pBuffer, a_nBufferSize))
+                {
+                    return false;
+                }
+            }
+        }
+    }
+    return true;
+}
+
+// PC 0x004DAF10
+bool MutableGFF::LayoutAllocation(MutableGFFAllocation* a_pAllocation, unsigned int& a_nDataOffset, unsigned int& a_nOffset) const
+{
+    unsigned int nOffset = a_nOffset;
+    GFFFieldType type = a_pAllocation->m_Type;
+    unsigned int nCount = 0;
+    if (type.m_nType == GFF_TYPE_ECSTRING || type.IsList())
+    {
+        nCount = a_pAllocation->GetData<unsigned int>(0, GFF_TYPE_UINT32);
+    }
+    unsigned int nSize = 0;
+    unsigned int nPadding = 0;
+    unsigned int nAlignment;
+    GetAllocationSize(this, type, nCount, nOffset, nSize, nPadding, nAlignment);
+    a_nDataOffset = nOffset + nPadding;
+    a_nOffset = nSize + nOffset + nPadding;
+    ECMap<unsigned int, MutableGFFAllocation*>* pReferences = a_pAllocation->m_pReferencedAllocations;
+    if (pReferences)
+    {
+        for (ECMap<unsigned int, MutableGFFAllocation*>::Position position = pReferences->GetHeadPosition();
+             position.m_bValid; pReferences->GetNext(position))
+        {
+            unsigned int nReferenceOffset = (*position.m_It).first;
+            MutableGFFAllocation* pReference = pReferences->GetValue(position);
+            if (pReference)
+            {
+                unsigned int nDataOffset = 0;
+                if (!LayoutAllocation(pReference, nDataOffset, a_nOffset))
+                {
+                    return false;
+                }
+                a_pAllocation->SetData(nReferenceOffset, nDataOffset);
+            }
+            else
+            {
+                a_pAllocation->SetData(nReferenceOffset, s_nNullReference);
+            }
+        }
+    }
+    return true;
+}
+
+// PC 0x004DB0B0
+bool MutableGFF::GetAllocationSize(GFFFieldType a_Type, unsigned int a_nCount, unsigned int a_nOffset, unsigned int& a_nSize,
+                                   unsigned int& a_nPadding, unsigned int& a_nAlignment) const
+{
+    return GetAllocationSize(this, a_Type, a_nCount, a_nOffset, a_nSize, a_nPadding, a_nAlignment);
+}
+
+// PC 0x004DB0E0
+MutableGFFAllocation* MutableGFF::AllocateData(GFFFieldType a_Type, unsigned int a_nCount, const void* a_pData)
+{
+    return AllocateData(this, a_Type, a_nCount, a_pData);
+}
+
+// PC 0x004DB100
+bool MutableGFF::ValidateAllocation(const MutableGFFAllocation* a_pAllocation) const
+{
+    GFFFieldType type = a_pAllocation->m_Type;
+    unsigned int nSize;
+    if (type.m_nType == GFF_TYPE_ECSTRING)
+    {
+        nSize = a_pAllocation->GetData<unsigned int>(0, GFF_TYPE_UINT32) * 2 + 4;
+    }
+    else if (type.IsList())
+    {
+        type.m_bIsList = false;
+        nSize = a_pAllocation->GetData<unsigned int>(0, GFF_TYPE_UINT32) * GetTypeSize(type) + 4;
+    }
+    else
+    {
+        nSize = GetTypeSize(type);
+    }
+    unsigned int nAlignment = GetTypeAlignment(type);
+    EC_ASSERT((a_pAllocation->m_pData - a_pAllocation->m_pBlock) % nAlignment == 0, L"Allocation is not aligned");
+    if (nSize != a_pAllocation->m_nSize)
+    {
+        return false;
+    }
+    ECMap<unsigned int, MutableGFFAllocation*>* pReferences = a_pAllocation->m_pReferencedAllocations;
+    if (pReferences)
+    {
+        for (ECMap<unsigned int, MutableGFFAllocation*>::Position position = pReferences->GetHeadPosition();
+             position.m_bValid; pReferences->GetNext(position))
+        {
+            MutableGFFAllocation* pReference = (*position.m_It).second;
+            if (pReference && !ValidateAllocation(pReference))
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+// PC 0x004DB240
+bool MutableGFFStructInstance::IsFieldUnset(unsigned int a_nLabel) const
+{
+    GFFStructDefinitionReader definition = m_pAllocation->m_pGFF->GetStructDefinition(m_Type.m_nType);
+    const GFFField* pField = definition.GetFieldByLabel(a_nLabel);
+    if (pField)
+    {
+        return m_pAllocation->IsDataUnset(m_nOffset + pField->m_nOffset, pField->m_Type);
+    }
+    return true;
+}
+
+// PC 0x004DB2A0
+template <>
+unsigned int MutableGFFList<MutableGFFStructInstance>::GetListSize() const
+{
+    MutableGFFAllocation* pAllocation = NULL;
+    if (m_pAllocation->GetReferencedAllocation(m_nOffset, pAllocation))
+    {
+        return pAllocation->GetData<unsigned int>(0, GFF_TYPE_UINT32);
+    }
+    return 0;
+}
+
+// PC 0x004DB2E0
+template <>
+MutableGFFStructInstance MutableGFFList<MutableGFFStructInstance>::GetElement(unsigned int a_nIndex) const
+{
+    MutableGFFAllocation* pAllocation = NULL;
+    if (m_pAllocation->GetReferencedAllocation(m_nOffset, pAllocation))
+    {
+        GFFFieldType type = m_Type;
+        type.m_bIsStruct = false;
+        return MutableGFFStructInstance(pAllocation, a_nIndex * m_pAllocation->m_pGFF->GetTypeSize(m_Type) + 4, type);
+    }
+    return MutableGFFStructInstance();
+}
+
+// PC 0x004DB360
+GFFFieldType MutableGFFGenericReference::GetTargetType() const
+{
+    return GFFFieldType(m_pAllocation->GetData<unsigned int>(m_nOffset, GFF_TYPE_UINT32));
 }

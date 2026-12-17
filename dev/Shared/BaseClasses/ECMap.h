@@ -32,9 +32,45 @@ public:
     const V& operator[](const K& a_Key) const;
     Position Find(const K& a_Key);
 
+    Position GetHeadPosition()
+    {
+        Position position;
+        if (this->size() != 0)
+        {
+            position.m_It = this->begin();
+            position.m_bValid = true;
+        }
+        return position;
+    }
+
+    void GetNext(Position& a_Position)
+    {
+        if (a_Position.m_bValid)
+        {
+            ++a_Position.m_It;
+            if (a_Position.m_It == this->end())
+            {
+                a_Position.m_bValid = false;
+            }
+        }
+    }
+
+    const K& GetKey(Position& a_Position)
+    {
+        if (a_Position.m_bValid)
+        {
+            return (*a_Position.m_It).first;
+        }
+        return m_DefaultKey;
+    }
+
     V& GetValue(Position& a_Position)
     {
-        return (*a_Position.m_It).second;
+        if (a_Position.m_bValid)
+        {
+            return (*a_Position.m_It).second;
+        }
+        return m_DefaultValue;
     }
 
     void Add(const K& a_Key, const V& a_Value)

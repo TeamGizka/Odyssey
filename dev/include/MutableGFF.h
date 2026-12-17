@@ -77,6 +77,12 @@ public:
     unsigned int GetTypeAlignment(GFFFieldType a_Type) const;
     unsigned int GetTypeSize(GFFFieldType a_Type) const;
     bool CompareFieldsByAlignment(const GFFField& a_Field1, const GFFField& a_Field2) const;
+    bool GetAllocationSize(GFFFieldType a_Type, unsigned int a_nCount, unsigned int a_nOffset, unsigned int& a_nSize,
+                           unsigned int& a_nPadding, unsigned int& a_nAlignment) const;
+    MutableGFFAllocation* AllocateData(GFFFieldType a_Type, unsigned int a_nCount, const void* a_pData);
+    bool LayoutAllocation(MutableGFFAllocation* a_pAllocation, unsigned int& a_nDataOffset, unsigned int& a_nOffset) const;
+    bool ValidateAllocation(const MutableGFFAllocation* a_pAllocation) const;
+    bool WriteAllocation(MutableGFFAllocation* a_pAllocation, unsigned int a_nOffset, char* a_pBuffer, unsigned int a_nBufferSize) const;
 
     GFFHeader                                    m_Header;
     ECBase::ECDynArray<GFFStructDefinitionEntry> m_aStructDefinitions;
@@ -91,6 +97,12 @@ public:
 
     bool GetReferencedAllocation(unsigned int a_nOffset, MutableGFFAllocation*& a_pAllocation);
     bool GetReferencedAllocation(unsigned int a_nOffset, MutableGFFAllocation*& a_pAllocation) const;
+    bool IsDataUnset(unsigned int a_nOffset, GFFFieldType a_Type);
+
+    template <class T>
+    T GetData(unsigned int a_nOffset, GFFFieldType a_Type) const;
+    template <class T>
+    void SetData(unsigned int a_nOffset, const T& a_Value);
 
     MutableGFF*                                                  m_pGFF;
     GFFFieldType                                                 m_Type;
@@ -112,6 +124,8 @@ public:
         , m_nOffset(a_nOffset)
     {
     }
+
+    GFFFieldType GetTargetType() const;
 
     MutableGFFAllocation* m_pAllocation;
     unsigned int          m_nOffset;
@@ -167,6 +181,7 @@ public:
     MutableGFFList<MutableGFFStructInstance> GetList(unsigned int a_nLabel) const;
     MutableGFFGenericReference GetGenericReference(unsigned int a_nLabel) const;
     MutableGFFList<MutableGFFGenericReference> GetGenericReferenceList(unsigned int a_nLabel) const;
+    bool IsFieldUnset(unsigned int a_nLabel) const;
 
     void WriteVector3(unsigned int nLabel, const Vector3& vValue);
     void WriteQuaternion(unsigned int nLabel, const Quaternion& qValue);
@@ -189,6 +204,10 @@ public:
 
 template <>
 MutableGFFGenericReference MutableGFFList<MutableGFFGenericReference>::GetElement(unsigned int a_nIndex) const;
+template <>
+MutableGFFStructInstance MutableGFFList<MutableGFFStructInstance>::GetElement(unsigned int a_nIndex) const;
+template <>
+unsigned int MutableGFFList<MutableGFFStructInstance>::GetListSize() const;
 
 class MutableGFFStruct
 {

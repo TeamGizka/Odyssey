@@ -49,6 +49,7 @@ public:
 
 enum
 {
+    GFF_TYPE_UINT32 = 4,
     GFF_TYPE_ECSTRING = 14,
     GFF_TYPE_GENERIC = 0xFFFF
 };
