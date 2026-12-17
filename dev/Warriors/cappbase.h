@@ -44,7 +44,9 @@ public:
     CCampaign* GetCampaign() { return m_pCampaign; }
 
     int m_nBuildNumber;                     // +0
-    unsigned char m_pReserved4[148];        // +4, not named yet
+    unsigned char m_pReserved4[76];         // +4, not named yet
+    unsigned __int64 m_nFadeEndTime;        // +80
+    unsigned char m_pReserved88[64];        // +88, not named yet
     CVirtualMachineCommands* m_pVirtualMachineCommands; // +152
     CVirtualMachine* m_pVirtualMachine;     // +156
     CCampaign* m_pCampaign;                 // +160
@@ -56,7 +58,8 @@ public:
     CGameOptions* m_pGameOptions;           // +184
     unsigned char m_pReserved188[20];       // +188, not named yet
     CWorldTimer* m_pWorldTimer;             // +208
-    unsigned char m_pReserved212[60084];    // +212, not named yet
+    CWorldTimer* m_pPauseTimer;             // +212
+    unsigned char m_pReserved216[60080];    // +216, not named yet
     CObjectId m_oidFocusCreature;           // +60296
     int m_nNumDeathTypes;                   // +60300
     CDeathType* m_pDeathTypes;              // +60304

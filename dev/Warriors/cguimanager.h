@@ -21,8 +21,91 @@ class CGuiPanel;
 
 enum ePanelTypes
 {
-    PANEL_FOCUS_MODE = 79,
-    PANEL_IMPROV_WEAPON = 89
+    PANEL_NONE = 0,
+    PANEL_MENU = 2,
+    PANEL_LOAD,
+    PANEL_SAVE,
+    PANEL_CHARACTER_SELECT,
+    PANEL_CHARACTER_MODEL_SELECT,
+    PANEL_CONFIRMATION,
+    PANEL_OPTIONS,
+    PANEL_OPTIONS_AUDIO,
+    PANEL_OPTIONS_VIDEO,
+    PANEL_OPTIONS_DIFFICULTY,
+    PANEL_OPTIONS_FEEDBACK,
+    PANEL_OPTIONS_CONTROL,
+    PANEL_OPTIONS_CONTROLLER,
+    PANEL_KEYBOARD_SYMBOLS = 18,
+    PANEL_JOURNAL,
+    PANEL_INPUT_PANIC = 21,
+    PANEL_CONVERSATION_ENTRY,
+    PANEL_CONVERSATION_REPLY,
+    PANEL_FLOATING_TEXT,
+    PANEL_INVENTORY,
+    PANEL_STYLE_INFO,
+    PANEL_STYLE,
+    PANEL_AREA_MAP = 29,
+    PANEL_AREA_MINI_MAP,
+    PANEL_SAVE_IN_PROGRESS,
+    PANEL_CURRENT_SELECTED_HENCHMAN = 33,
+    PANEL_CHARACTER_RECORD = 35,
+    PANEL_CHARACTER_LEVEL_UP,
+    PANEL_CHARACTER_PROGRESS,
+    PANEL_COMBAT_HEALTH = 39,
+    PANEL_PC_STYLE_MAP = 43,
+    PANEL_IN_GAME_LOOP,
+    PANEL_STORE = 48,
+    PANEL_WORLD_MAP,
+    PANEL_AMULET = 55,
+    PANEL_STYLE_TRAINING,
+    PANEL_STYLE_TRAINING_POPUP,
+    PANEL_MINIGAME,
+    PANEL_AMULET_STATS,
+    PANEL_PAUSED = 61,
+    PANEL_STYLE_SWITCH_BIG = 63,
+    PANEL_PLAYER_DEATH,
+    PANEL_LOADING_SCREEN,
+    PANEL_AREA_TRANSITION,
+    PANEL_REWARD,
+    PANEL_PLAYER_STATUS,
+    PANEL_RING_SCROLLING,
+    PANEL_CHAR_SUMMARY,
+    PANEL_FOCUS_TIME,
+    PANEL_START_SCENE,
+    PANEL_E3_START = 74,
+    PANEL_E3_DISABLED,
+    PANEL_HINT,
+    PANEL_E3_QUIT_GAME = 78,
+    PANEL_FOCUS_MODE,
+    PANEL_TUTORIAL,
+    PANEL_STYLE_SELECT_QUICK,
+    PANEL_STYLE_MAPPER,
+    PANEL_HENCHMEN,
+    PANEL_AREA_SELECT,
+    PANEL_STATIC,
+    PANEL_STATIC_FULL_SCREEN,
+    PANEL_MG_SPECIAL_SELECT,
+    PANEL_STYLE_FLASH,
+    PANEL_IMPROV_WEAPON,
+    PANEL_MG_SPECIALS,
+    PANEL_CONTROL_DISPLAY,
+    PANEL_TEXT_AND_IMAGES,
+    PANEL_CUTSCENE_SKIP,
+    PANEL_FOCUS_STATS,
+    PANEL_MODEL_VIEW,
+    PANEL_CUSTOM_STATS,
+    PANEL_CUSTOM_STYLE,
+    PANEL_CONVERSATION_STATS,
+    PANEL_ESRB,
+    PANEL_MAP_LEGEND,
+    PANEL_FREE_TARGET_MODE,
+    PANEL_HENCHMAN_MODE,
+    PANEL_HIDE_LOAD,
+    PANEL_MG_DEATH,
+    PANEL_CUSTOM_VIDEO,
+    PANEL_HELP_BAR,
+    PANEL_CONTROLLER_DISPLAY,
+    PANEL_MASTER
 };
 
 #define NUM_PANEL_TYPES 109
@@ -48,7 +131,30 @@ public:
     CGuiPanel* NewPanel(ePanelTypes nPanel, unsigned int nFlags);
     CGuiPanel* GetPanel(ePanelTypes nPanel);
     void DeletePanel(ePanelTypes nPanel);
-    void SetFade(int bFadeIn, float fFadeDelay, float fFadeLength, Vector vFadeColor);
+    ePanelTypes GetPanelType(CGuiPanel* pPanel)
+    {
+        if (pPanel == NULL)
+        {
+            return PANEL_NONE;
+        }
+        int nType = PANEL_NONE;
+        for (int nPanel = 1; nPanel != NUM_PANEL_TYPES; nPanel++)
+        {
+            if (m_pPanels[nPanel] == pPanel)
+            {
+                nType = nPanel;
+                break;
+            }
+        }
+        return (ePanelTypes)nType;
+    }
+    void ClearPanelsTransition();
+    void SetFade(int bFadeIn, float fFadeStart, float fFadeLength, Vector vColor);
+    int IsFadeDone();
+    void EndFade();
+    void RestoreGameScene();
+    void SetHelpBarText(const CExoString& sText);
+    void SetHelpBarText(unsigned int nStrRef);
 
     CGuiFade* m_pFade;                      // +80
     CGuiPanel* m_pPanel84;                  // +84, not named yet

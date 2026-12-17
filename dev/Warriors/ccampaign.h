@@ -25,6 +25,7 @@ public:
     unsigned short GetAreaStateByTag(CExoString& sAreaTag);
     CCreature* GetTotalCreature(unsigned long nIndex);
     CGameEffect* Create2DAEffect(int n2DAEffect, int nRowIndex);
+    void RunRegisteredScript();
     CScriptVarTable* GetVarTable() { return &m_cVarTable; }
 
     CScriptVarTable m_cVarTable;            // +268
