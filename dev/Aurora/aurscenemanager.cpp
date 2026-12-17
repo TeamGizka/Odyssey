@@ -1,0 +1,961 @@
+#include <string.h>
+#include "aurscenemanager.h"
+#include "aurmodel.h"
+#include "auremitter.h"
+#include "aurtrigger.h"
+#include "aurgrass.h"
+#include "aurcamera.h"
+#include "aurlightmanager.h"
+#include "aurmaterial.h"
+#include "aurtexman.h"
+#include "aurrenderdx.h"
+
+// Set when the loaded rooms must be worked out again on the next frame.
+int nForceVGUpdate = 0;
+int hit_ground_zero = 0;
+List<PartEmitter*> g_emitterbucket;
+List<CAurRoom*> RoomSceneManager::cm_lstRoomsEmpty;
+List<PartLight*> g_lightbucket;
+List<PartCloth*> g_clothbucket;
+List<CAurTriangleBin*> g_binbucket;
+List<Gob*> g_blurbucket;
+List<ISortedRenderable*> g_sortedrenderbuckets[AUR_NUM_SORTED_RENDER_BUCKETS];
+List<PartTrigger*> g_triggerbucket;
+List<PartTriMesh*> g_meshbuckets[AUR_MAX_MESH_BUCKETS];
+List<PartTriMesh*> g_backgroundbucket;
+
+// The render bucket of the particles and emitters sorted with the other renderables.
+#define AUR_SORTED_BUCKET_PARTICLES 3
+
+// PC 0x00613EF0
+void AurForceLoadedRoomsUpdate()
+{
+    nForceVGUpdate = 1;
+}
+
+// PC 0x00613F00
+void RoomSceneManager::SetupLocalParts(List<Plane>& lstPlanes)
+{
+    SetupLocalStaticParts(lstPlanes);
+    SetupLocalDynamicParts(lstPlanes);
+}
+
+// PC 0x00613F20
+void RoomSceneManager::ClearBuckets(Scene* pScene)
+{
+    g_backgroundbucket.m_nCount = 0;
+    int nMaxTexID = pScene ? AurTextureGetMaxTexID() : AUR_MAX_MESH_BUCKETS - 1;
+    for (int i = 0; i <= nMaxTexID; i++)
+    {
+        g_meshbuckets[i].m_nCount = 0;
+    }
+    g_binbucket.m_nCount = 0;
+    g_emitterbucket.m_nCount = 0;
+    g_lightbucket.m_nCount = 0;
+    g_clothbucket.m_nCount = 0;
+    for (int nBucket = 0; nBucket < AUR_NUM_SORTED_RENDER_BUCKETS; nBucket++)
+    {
+        g_sortedrenderbuckets[nBucket].m_nCount = 0;
+    }
+    g_blurbucket.m_nCount = 0;
+    g_triggerbucket.m_nCount = 0;
+}
+
+// PC 0x00613FB0
+int PartOutside(PartTriMesh* pTriMesh, List<Plane>& lstPlanes)
+{
+    static int lastClipped = 0;
+
+    if (lastClipped >= lstPlanes.m_nCount)
+    {
+        lastClipped = 0;
+    }
+    int i;
+    for (i = lastClipped; i < lstPlanes.m_nCount; i++)
+    {
+        if (BoxAbovePlane(pTriMesh->m_vMinimum, pTriMesh->m_vMaximum, lstPlanes[i]) > 0.0f)
+        {
+            lastClipped = i;
+            return 1;
+        }
+    }
+    for (i = 0; i < lastClipped; i++)
+    {
+        if (BoxAbovePlane(pTriMesh->m_vMinimum, pTriMesh->m_vMaximum, lstPlanes[i]) > 0.0f)
+        {
+            lastClipped = i;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// PC 0x00614070
+int GobInViewVolume(Gob* pGob, List<Plane>& lstPlanes)
+{
+    if (pGob->GetObjectFlags(Gob::GOB_FLAG_IN_CONSERVATIVE_VIEW_VOLUME))
+    {
+        return (pGob->GetObjectFlags(Gob::GOB_FLAG_IN_VIEW_VOLUME) ? 1 : 0) + 1;
+    }
+
+    Vector vMinimum;
+    Vector vMaximum;
+    pGob->GetLooseBoundingBox(vMinimum, vMaximum);
+    for (int i = 0; i < lstPlanes.m_nCount; i++)
+    {
+        if (BoxAbovePlane(vMinimum, vMaximum, lstPlanes[i]) > 0.0f)
+        {
+            return 0;
+        }
+    }
+    return 2;
+}
+
+// PC 0x00614140
+void RoomSceneManager::SetScene(Scene* pScene)
+{
+    ClearAll();
+    m_plstRooms = &pScene->m_lstRooms;
+    m_pScene = pScene;
+    m_lstLocalRooms.m_nCount = 0;
+    m_lstVisibleRooms.m_nCount = 0;
+    m_pLocalNode = 0;
+    for (int nList = 0; nList < Scene::NUM_OBJECT_LISTS; nList++)
+    {
+        for (int i = 0; i < pScene->m_alstObjects[nList].m_nCount; i++)
+        {
+            AddGob(pScene->m_alstObjects[nList][i]);
+        }
+    }
+}
+
+// PC 0x006141A0
+bool RoomSceneManager::ClothInLocalRoom(PartCloth* pCloth)
+{
+    if (pCloth->m_pAurObject == 0)
+    {
+        return false;
+    }
+
+    Vector vPosition;
+    Quaternion qOrientation;
+    pCloth->GetWorld(vPosition, qOrientation);
+    for (int i = 0; i < m_lstLocalRooms.m_nCount; i++)
+    {
+        CAurRoom* pRoom = m_lstLocalRooms[i];
+        if (vPosition.m_fX >= pRoom->m_vMinimum.m_fX && vPosition.m_fY >= pRoom->m_vMinimum.m_fY &&
+            vPosition.m_fX <= pRoom->m_vMaximum.m_fX && vPosition.m_fY <= pRoom->m_vMaximum.m_fY)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// PC 0x00614270
+bool RoomSceneManager::RoomGobInLocalRoom(Gob* pGob)
+{
+    for (int i = 0; i < m_lstLocalRooms.m_nCount; i++)
+    {
+        CAurRoom* pRoom = m_lstLocalRooms[i];
+        if (pRoom->m_lstNonShadowedGobs.Contains(pGob) || pRoom->m_lstShadowedGobs.Contains(pGob))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// PC 0x00614310
+bool RoomSceneManager::GobInLocalRoom(Gob* pGob)
+{
+    Vector vPosition;
+    Model* pModel = pGob->m_pModel;
+
+    if (pGob->IsAllRooms())
+    {
+        return RoomGobInLocalRoom(pGob);
+    }
+    if (pModel != 0 && (pModel->m_Classification.m_bCharacter || pModel->m_Classification.m_bHitFilterOverride ||
+                        pModel->m_Classification.m_bNoSceneAmbient))
+    {
+        vPosition = pGob->m_vPosition;
+    }
+    else
+    {
+        vPosition = pGob->m_vPosition +
+                    pGob->m_qOrientation * ((pGob->m_vBoundingBoxMinimum + pGob->m_vBoundingBoxMaximum) / 2.0f);
+    }
+
+    for (int i = 0; i < m_lstLocalRooms.m_nCount; i++)
+    {
+        CAurRoom* pRoom = m_lstLocalRooms[i];
+        if (vPosition.m_fX >= pRoom->m_vMinimum.m_fX && vPosition.m_fY >= pRoom->m_vMinimum.m_fY &&
+            vPosition.m_fX <= pRoom->m_vMaximum.m_fX && vPosition.m_fY <= pRoom->m_vMaximum.m_fY)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// PC 0x006145A0
+SceneNode::~SceneNode()
+{
+}
+
+// PC 0x00614650
+int HitPartOnSceneNode(SceneNode* pNode, Vector vStart, Vector vEnd, Vector& vHit, CHitInfo& hitInfo)
+{
+    hit_ground_zero = 0;
+    if (pNode->m_pWalkMesh != 0 && pNode->m_pWalkMesh->HitCheck(vStart, vEnd, &vHit, &hitInfo, 1.0f) != 0)
+    {
+        return 1;
+    }
+    if (hitInfo.m_bSkipStatic)
+    {
+        return 0;
+    }
+    for (int i = 0; i < pNode->m_lstTriggers.m_nCount; i++)
+    {
+        PartTrigger* pTrigger = pNode->m_lstTriggers[i];
+        if (BoxIntersect(vStart, vEnd, pTrigger->m_vMinimum, pTrigger->m_vMaximum) &&
+            pTrigger->HitCheck(vStart, vEnd, &vHit, &hitInfo, 1.0f) != 0)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// PC 0x00614750
+int SphereOutside(const Vector& vCenter, float fRadius, const List<Plane>& lstPlanes)
+{
+    for (int i = 0; i < lstPlanes.m_nCount; i++)
+    {
+        if (SphereAbovePlane(vCenter, fRadius, lstPlanes[i]) > 0.0f)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// PC 0x006147B0
+int PartOutside(PartEmitter* pEmitter, List<Plane>& lstPlanes)
+{
+    Vector vPosition;
+    Quaternion qOrientation;
+
+    pEmitter->GetWorld(vPosition, qOrientation);
+
+    for (int i = 0; i < lstPlanes.m_nCount; i++)
+    {
+        if (SphereAbovePlane(vPosition, pEmitter->m_fRadius, lstPlanes[i]) > 0.0f)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+// PC 0x00614860
+int PartOutside(PartCloth* pCloth, List<Plane>& lstPlanes)
+{
+    Vector vPosition;
+    Quaternion qOrientation;
+
+    pCloth->GetWorld(vPosition, qOrientation);
+
+    for (int i = 0; i < lstPlanes.m_nCount; i++)
+    {
+        if (SphereAbovePlane(vPosition, pCloth->m_pNode->AsMdlNodeTriMesh()->m_fSphereRadius, lstPlanes[i]) > 0.0f)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+// PC 0x00614910
+int PartOutside(PartTrigger* pTrigger, List<Plane>& lstPlanes)
+{
+    static int lastClipped = 0;
+    for (int i = 0; i < lstPlanes.m_nCount; i++)
+    {
+        int nPlane = (i + lastClipped) % lstPlanes.m_nCount;
+        if (BoxAbovePlane(pTrigger->m_vMinimum, pTrigger->m_vMaximum,
+                          lstPlanes[nPlane]) > 0.0f)
+        {
+            lastClipped = i;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// PC 0x00614980
+int BinOutside(CAurTriangleBin* pBin, List<Plane>& lstPlanes)
+{
+    for (int i = 0; i < lstPlanes.m_nCount; i++)
+    {
+        if (SphereAbovePlane(pBin->m_vCenter, pBin->m_fRadius,
+                             lstPlanes[i]) > 0.0f)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// PC 0x00614A40
+RoomSceneManager::RoomSceneManager()
+{
+    m_pScene = 0;
+    m_pLocalNode = 0;
+    m_nLocalNodeFrames = -1;
+    m_plstRooms = &cm_lstRoomsEmpty;
+    m_bNodeCullingEnabled = true;
+}
+
+// PC 0x00614AC0
+bool RoomSceneManager::GetNodeCullingEnabled()
+{
+    return m_bNodeCullingEnabled;
+}
+
+// PC 0x00614AD0
+void RoomSceneManager::SetNodeCullingEnabled(bool bEnabled)
+{
+    m_bNodeCullingEnabled = bEnabled;
+}
+
+// PC 0x00614AE0
+void RoomSceneManager::GetDynamicEmitters(List<PartEmitter*>& lstEmitters)
+{
+    lstEmitters = m_lstDynamicEmitters;
+}
+
+// PC 0x00614B30
+void RoomSceneManager::GetDynamicLights(List<PartLight*>& lstLights)
+{
+    lstLights = m_lstDynamicLights;
+}
+
+// PC 0x00614B40
+void RoomSceneManager::GetDynamicCloths(List<PartCloth*>& lstCloths)
+{
+    lstCloths = m_lstDynamicCloths;
+}
+
+// PC 0x00614B50
+void RoomSceneManager::ClearAll()
+{
+    ClearBuckets(m_pScene);
+    g_backgroundbucket.SetSize(0);
+    g_binbucket.SetSize(0);
+    g_emitterbucket.SetSize(0);
+    g_lightbucket.SetSize(0);
+    g_clothbucket.SetSize(0);
+    g_triggerbucket.SetSize(0);
+    g_blurbucket.SetSize(0);
+    for (int i = 0; i < AUR_MAX_MESH_BUCKETS; i++)
+    {
+        g_meshbuckets[i].SetSize(0);
+    }
+    for (int nBucket = 0; nBucket < AUR_NUM_SORTED_RENDER_BUCKETS; nBucket++)
+    {
+        g_sortedrenderbuckets[nBucket].SetSize(0);
+    }
+    m_lstDynamicLights.SetSize(0);
+    m_lstDynamicEmitters.SetSize(0);
+    m_lstDynamicCloths.SetSize(0);
+    m_lstLocalRooms.SetSize(0);
+    m_lstVisibleRooms.SetSize(0);
+    m_pLocalNode = 0;
+    if (m_pScene != 0)
+    {
+        for (int i = 0; i < m_plstRooms->m_nCount; i++)
+        {
+            m_pScene->UnloadRoom((*m_plstRooms)[i]);
+        }
+    }
+    m_plstRooms = &cm_lstRoomsEmpty;
+    m_pScene = 0;
+    g_qbones.SetSize(0);
+    g_tbones.SetSize(0);
+}
+
+// PC 0x00614FE0
+void RoomSceneManager::AddStaticPart(Part* pPart)
+{
+    PartTrigger* pTrigger = pPart->AsPartTrigger();
+    for (int i = 0; i < m_plstRooms->m_nCount; i++)
+    {
+        CAurRoom* pRoom = (*m_plstRooms)[i];
+        if (pTrigger != 0)
+        {
+            Vector vCenter = (pTrigger->m_vMaximum + pTrigger->m_vMinimum) * 0.5f;
+            if (vCenter.m_fX >= pRoom->m_vMinimum.m_fX && vCenter.m_fY >= pRoom->m_vMinimum.m_fY &&
+                vCenter.m_fX <= pRoom->m_vMaximum.m_fX && vCenter.m_fY <= pRoom->m_vMaximum.m_fY)
+            {
+                pRoom->m_lstTriggers.Add(pTrigger);
+            }
+        }
+    }
+}
+
+// PC 0x006150D0
+void RoomSceneManager::RemoveStaticPart(Part* pPart)
+{
+    PartTrigger* pTrigger = pPart->AsPartTrigger();
+    for (int i = 0; i < m_plstRooms->m_nCount; i++)
+    {
+        CAurRoom* pRoom = (*m_plstRooms)[i];
+        if (pTrigger != 0 && pRoom->m_lstTriggers.Contains(pTrigger))
+        {
+            pRoom->m_lstTriggers.Remove(pTrigger);
+        }
+    }
+}
+
+// PC 0x00615170
+void RoomSceneManager::AddSpecialDynamicPart(Part* pPart)
+{
+    PartEmitter* pEmitter = pPart->AsPartEmitter();
+    PartLight* pLight = pPart->AsPartLight();
+    PartCloth* pCloth = pPart->AsPartCloth();
+
+    if (pEmitter != 0)
+    {
+        m_lstDynamicEmitters.Add(pEmitter);
+    }
+    else if (pLight != 0)
+    {
+        m_lstDynamicLights.Add(pLight);
+    }
+    else if (pCloth != 0)
+    {
+        m_lstDynamicCloths.Add(pCloth);
+    }
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    {
+        AddSpecialDynamicPart(pPart->m_lstChildren[i]);
+    }
+}
+
+// PC 0x00615550
+void RoomSceneManager::RemoveSpecialDynamicPart(Part* pPart)
+{
+    PartEmitter* pEmitter = pPart->AsPartEmitter();
+    PartLight* pLight = pPart->AsPartLight();
+    PartCloth* pCloth = pPart->AsPartCloth();
+
+    if (pEmitter != 0)
+    {
+        m_lstDynamicEmitters.RemoveAny(pEmitter);
+    }
+    else if (pLight != 0)
+    {
+        if (m_pScene != 0)
+        {
+            m_pScene->m_pLightManager->RemoveLight(pLight, 0);
+        }
+        m_lstDynamicLights.RemoveAny(pLight);
+    }
+    else if (pCloth != 0)
+    {
+        m_lstDynamicCloths.RemoveAny(pCloth);
+    }
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    {
+        RemoveSpecialDynamicPart(pPart->m_lstChildren[i]);
+    }
+}
+
+// PC 0x00615990
+void RoomSceneManager::GetAllEmitters(List<PartEmitter*>& lstEmitters)
+{
+    lstEmitters.m_nCount = 0;
+    for (int i = 0; i < m_plstRooms->m_nCount; i++)
+    {
+        CAurRoom* pRoom = (*m_plstRooms)[i];
+        for (int j = 0; j < pRoom->m_lstEmitters.m_nCount; j++)
+        {
+            lstEmitters.Add(pRoom->m_lstEmitters[j]);
+        }
+    }
+    for (int j = 0; j < m_lstDynamicEmitters.m_nCount; j++)
+    {
+        lstEmitters.Add(m_lstDynamicEmitters[j]);
+    }
+}
+
+// PC 0x00615A70
+void RoomSceneManager::GetAllLights(List<PartLight*>& lstLights)
+{
+    lstLights.m_nCount = 0;
+    for (int i = 0; i < m_plstRooms->m_nCount; i++)
+    {
+        CAurRoom* pRoom = (*m_plstRooms)[i];
+        for (int j = 0; j < pRoom->m_lstLights.m_nCount; j++)
+        {
+            lstLights.Add(pRoom->m_lstLights[j]);
+        }
+    }
+    for (int j = 0; j < m_lstDynamicLights.m_nCount; j++)
+    {
+        lstLights.Add(m_lstDynamicLights[j]);
+    }
+}
+
+// PC 0x00615B50
+void RoomSceneManager::GetAllCloths(List<PartCloth*>& lstCloths)
+{
+    lstCloths.m_nCount = 0;
+    for (int i = 0; i < m_plstRooms->m_nCount; i++)
+    {
+        CAurRoom* pRoom = (*m_plstRooms)[i];
+        for (int j = 0; j < pRoom->m_lstCloths.m_nCount; j++)
+        {
+            lstCloths.Add(pRoom->m_lstCloths[j]);
+        }
+    }
+    for (int j = 0; j < m_lstDynamicCloths.m_nCount; j++)
+    {
+        lstCloths.Add(m_lstDynamicCloths[j]);
+    }
+}
+
+// PC 0x00615C30
+int RoomSceneManager::StaticGeometryHitCheck(Vector& vStart, Vector& vEnd, SceneNode** ppNode, Vector* pHit, CHitInfo& hitInfo)
+{
+    Vector vHit;
+    for (int i = 0; i < m_plstRooms->m_nCount; i++)
+    {
+        CAurRoom* pRoom = (*m_plstRooms)[i];
+        if (BoxIntersect(vStart, vEnd, pRoom->m_vMinimum, pRoom->m_vMaximum) &&
+            HitPartOnSceneNode(pRoom, vStart, vEnd, vHit, hitInfo))
+        {
+            hitInfo.m_nOutputFlags = CHitInfo::HIT_STATIC;
+            hitInfo.m_vOutputPosition = vHit;
+            if (pHit != 0)
+            {
+                *pHit = vHit;
+            }
+            *ppNode = pRoom;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// PC 0x00615D30
+bool RoomSceneManager::PartInLocalRoom(Part* pPart)
+{
+    Gob* pGob = pPart->m_pAurObject;
+    if (pGob == 0)
+    {
+        return false;
+    }
+    if (pGob->IsAllRooms())
+    {
+        return RoomGobInLocalRoom(pGob);
+    }
+    for (int i = 0; i < m_lstLocalRooms.m_nCount; i++)
+    {
+        CAurRoom* pRoom = m_lstLocalRooms[i];
+        if (pGob->m_vPosition.m_fX >= pRoom->m_vMinimum.m_fX && pGob->m_vPosition.m_fY >= pRoom->m_vMinimum.m_fY &&
+            pGob->m_vPosition.m_fX <= pRoom->m_vMaximum.m_fX && pGob->m_vPosition.m_fY <= pRoom->m_vMaximum.m_fY)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// PC 0x00615DC0
+void RoomSceneManager::ProcessLocalTriMesh(PartTriMesh* pTriMesh, List<Plane>& lstPlanes)
+{
+    if (!PartOutside(pTriMesh, lstPlanes) || pTriMesh->AsPartAABB() != 0)
+    {
+        MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pTriMesh->m_pNode;
+        if (pNode->IsBackgroundGeometry())
+        {
+            g_backgroundbucket.Add(pTriMesh);
+        }
+        else
+        {
+            CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial;
+            if (pMaterial != 0 || (pMaterial = pNode->m_pNodeMaterial) != 0)
+            {
+                g_meshbuckets[pMaterial->GetTextureTID()].Add(pTriMesh);
+            }
+            else
+            {
+                g_meshbuckets[0].Add(pTriMesh);
+            }
+        }
+    }
+}
+
+// PC 0x00615EB0
+void RoomSceneManager::ProcessLocalEmitter(PartEmitter* pEmitter, List<Plane>& lstPlanes)
+{
+    if (pEmitter->m_pAurObject == 0 || pEmitter->m_pAurObject->GetTotalAlpha() != 0.0f)
+    {
+        MdlNodeEmitter* pNode = (MdlNodeEmitter*)pEmitter->m_pNode;
+        if (((Model*)pNode->m_pModel)->m_Classification.m_bEmitterBounds ||
+            (pEmitter->m_pAurObject != 0 && pEmitter->m_pAurObject->IsAlwaysRendering()) ||
+            !PartOutside(pEmitter, lstPlanes))
+        {
+            if (pNode->IsSortedAsParticle())
+            {
+                pEmitter->DoPreRendering(m_pScene, DeltaT);
+                pEmitter->RenderFunc();
+                pEmitter->DoPostRendering();
+                Vector vCenter;
+                float fRadius;
+                for (int i = 0; i < pEmitter->m_lstRenderParticles.m_nCount; i++)
+                {
+                    RenderParticle* pParticle = &pEmitter->m_lstRenderParticles[i];
+                    pParticle->m_bBoundsValid = false;
+                    pParticle->ISRDoPreRendering(m_pScene, DeltaT);
+                    pParticle->GetSphere(vCenter, fRadius);
+                    if (!SphereOutside(vCenter, fRadius, lstPlanes))
+                    {
+                        g_sortedrenderbuckets[AUR_SORTED_BUCKET_PARTICLES].Add(pParticle);
+                    }
+                }
+            }
+            else if (pNode->IsSortedAsRenderable())
+            {
+                g_sortedrenderbuckets[AUR_SORTED_BUCKET_PARTICLES].Add(pEmitter);
+            }
+            else
+            {
+                g_emitterbucket.Add(pEmitter);
+            }
+        }
+        else if (pNode->IsAlwaysAnimating() || ((Model*)pNode->m_pModel)->m_Classification.m_bSelector)
+        {
+            pEmitter->DoPreRendering(m_pScene, DeltaT);
+        }
+    }
+}
+
+// PC 0x006160A0
+void RoomSceneManager::ProcessGlobalCloth(PartCloth* pCloth, List<Plane>& lstPlanes)
+{
+    Vector vPosition;
+    Quaternion qOrientation;
+
+    if (((m_pLocalNode == 0 || ClothInLocalRoom(pCloth)) && !PartOutside(pCloth, lstPlanes)) ||
+        pCloth->m_pAurObject->GetObjectFlags(Gob::GOB_FLAG_IN_VIEW_VOLUME))
+    {
+        if (!pCloth->m_bWorldSpace)
+        {
+            pCloth->Part::GetWorld(vPosition, qOrientation);
+            pCloth->MoveToWorldSpace(vPosition, qOrientation);
+        }
+        pCloth->m_bWorldSpace = 1;
+        if (!g_clothbucket.Contains(pCloth))
+        {
+            g_clothbucket.Add(pCloth);
+        }
+    }
+    else
+    {
+        if (pCloth->m_bWorldSpace)
+        {
+            pCloth->Part::GetWorld(vPosition, qOrientation);
+            pCloth->MoveToPartSpace(vPosition, qOrientation);
+        }
+        pCloth->m_bWorldSpace = 0;
+    }
+}
+
+// PC 0x006161F0
+void RoomSceneManager::ProcessLocalTrigger(PartTrigger* pTrigger, List<Plane>& lstPlanes)
+{
+    if (!PartOutside(pTrigger, lstPlanes))
+    {
+        if (!g_triggerbucket.Contains(pTrigger))
+        {
+            g_triggerbucket.Add(pTrigger);
+        }
+    }
+}
+
+// PC 0x00616270
+void RoomSceneManager::ProcessLocalBin(List<CAurTriangleBin*>& lstBins, List<Plane>& lstPlanes, Vector& vPosition, float fRadius)
+{
+    for (int i = 0; i < lstBins.m_nCount; i++)
+    {
+        CAurTriangleBin* pBin = lstBins[i];
+        Vector vDelta = vPosition - pBin->m_vCenter;
+        float fDistanceSquared = vDelta * vDelta;
+        float fRange = fRadius + pBin->m_fRadius;
+        if (fDistanceSquared <= fRange * fRange)
+        {
+            if (!BinOutside(pBin, lstPlanes))
+            {
+                float fDistance = (float)fastsqrt(fDistanceSquared) - pBin->m_fRadius;
+                if (fDistance < 0.0f)
+                {
+                    fDistance = 0.0f;
+                }
+                pBin->SetMinDistanceSquared(fDistance * fDistance);
+                g_binbucket.Add(pBin);
+            }
+        }
+        else if (fDistanceSquared > 2.25f * (fRange * fRange))
+        {
+            pBin->DestroyGrassPolys();
+        }
+    }
+}
+
+// PC 0x006163E0
+void RoomSceneManager::ProcessLocalGob(Gob* pGob, int nList, List<Plane>& lstPlanes, Vector& vPosition)
+{
+    bool bFocus = false;
+    bool bVisible = false;
+    if (pGob == &m_pScene->m_FocusGob)
+    {
+        bVisible = true;
+        bFocus = true;
+    }
+    char bSkipVisibilityCheck = pGob->m_pModel->m_Classification.m_bSkipVisibilityCheck;
+    if (bSkipVisibilityCheck || pGob->IsAlwaysRendering())
+    {
+        bVisible = true;
+    }
+    if (!bFocus)
+    {
+        int nInView = GobInViewVolume(pGob, lstPlanes);
+        if (nInView == 1)
+        {
+            pGob->EnableInConservativeViewVolume();
+        }
+        else if (nInView == 2)
+        {
+            pGob->EnableInConservativeViewVolume();
+            if (!pGob->GetObjectFlags(Gob::GOB_FLAG_IN_VIEW_VOLUME))
+            {
+                pGob->EnableInViewVolume();
+            }
+            bVisible = true;
+        }
+    }
+    if (bVisible)
+    {
+        int nBucket = nList;
+        if (nList == 1)
+        {
+            if (pGob->ISRIsTransparent())
+            {
+                char bTransparentLast = pGob->m_pModel->m_Classification.m_bTransparentLast;
+                if (pGob->m_fModAlpha < 0.7f || bTransparentLast)
+                {
+                    nBucket = 4;
+                }
+                else
+                {
+                    nBucket = _strnicmp(pGob->m_sName, "CrustEffect", 11) ? 3 : 4;
+                }
+            }
+            else
+            {
+                nBucket = 2;
+            }
+        }
+        if (pGob->IsSelector())
+        {
+            nBucket = 1;
+        }
+        Model::Classification classification = pGob->m_pModel->m_Classification;
+        if (classification.m_bRenderAsScenery)
+        {
+            nBucket = 0;
+        }
+        if (classification.m_bCharacter && D3DRender::m_bDepthOfFieldEnabled)
+        {
+            nBucket = 4;
+        }
+        g_sortedrenderbuckets[nBucket].Add(pGob);
+        pGob->OnAddedToRenderBucket();
+    }
+}
+
+// PC 0x00616580
+SceneManager* CreateSceneManager()
+{
+    return new RoomSceneManager;
+}
+
+// PC 0x006165E0
+SceneNode::SceneNode()
+{
+    m_pWalkMesh = 0;
+}
+
+// PC 0x00616650
+RoomSceneManager::~RoomSceneManager()
+{
+    ClearAll();
+    m_lstDynamicLights.SetSize(0);
+    m_lstDynamicEmitters.SetSize(0);
+    m_lstDynamicCloths.SetSize(0);
+    m_lstLocalRooms.SetSize(0);
+    m_lstVisibleRooms.SetSize(0);
+    g_backgroundbucket.SetSize(0);
+    for (int i = 0; i < AUR_MAX_MESH_BUCKETS; i++)
+    {
+        g_meshbuckets[i].SetSize(0);
+    }
+    g_binbucket.SetSize(0);
+    g_emitterbucket.SetSize(0);
+    g_lightbucket.SetSize(0);
+    g_clothbucket.SetSize(0);
+    for (int nBucket = 0; nBucket < AUR_NUM_SORTED_RENDER_BUCKETS; nBucket++)
+    {
+        g_sortedrenderbuckets[nBucket].SetSize(0);
+    }
+    g_blurbucket.SetSize(0);
+}
+
+// PC 0x00616AF0
+void RoomSceneManager::AddGob(Gob* pGob)
+{
+    if (pGob->m_pRootPart != 0)
+    {
+        AddSpecialDynamicPart(pGob->m_pRootPart);
+    }
+}
+
+// PC 0x00616B10
+void RoomSceneManager::RemoveGob(Gob* pGob)
+{
+    if (pGob->m_pRootPart != 0)
+    {
+        RemoveSpecialDynamicPart(pGob->m_pRootPart);
+    }
+}
+
+// TODO 0x00616B30 RoomSceneManager::SetupLocalNodes(SceneNode*)
+void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
+{
+}
+
+static void AurProcessActiveBins()
+{
+    for (int i = 0; i < g_binbucket.m_nCount; i++)
+    {
+        g_binbucket[i]->BuildGrassPolys();
+    }
+}
+
+// PC 0x00617070
+void RoomSceneManager::SetupLocalStaticParts(List<Plane>& lstPlanes)
+{
+    ClearBuckets(m_pScene);
+    float fFarRadius = (float)fastsqrt(CAurTriangleBin::m_fFarRadiusSquared);
+    for (int i = 0; i < m_lstLocalRooms.m_nCount; i++)
+    {
+        CAurRoom* pRoom = m_lstLocalRooms[i];
+        int j;
+        for (j = 0; j < pRoom->m_lstTriMeshes.m_nCount; j++)
+        {
+            ProcessLocalTriMesh(pRoom->m_lstTriMeshes[j], lstPlanes);
+        }
+        for (j = 0; j < pRoom->m_lstEmitters.m_nCount; j++)
+        {
+            ProcessLocalEmitter(pRoom->m_lstEmitters[j], lstPlanes);
+        }
+        for (j = 0; j < pRoom->m_lstLights.m_nCount; j++)
+        {
+            g_lightbucket.Add(pRoom->m_lstLights[j]);
+        }
+        for (j = 0; j < pRoom->m_lstCloths.m_nCount; j++)
+        {
+            ProcessGlobalCloth(pRoom->m_lstCloths[j], lstPlanes);
+        }
+        for (j = 0; j < pRoom->m_lstTriggers.m_nCount; j++)
+        {
+            ProcessLocalTrigger(pRoom->m_lstTriggers[j], lstPlanes);
+        }
+        if (CurrentCamera != 0)
+        {
+            ProcessLocalBin(pRoom->m_lstBins, lstPlanes, CurrentCamera->m_vPosition, fFarRadius);
+        }
+    }
+    AurProcessActiveBins();
+
+    Quaternion qOrientation;
+    int i;
+    for (i = 0; i < m_lstDynamicLights.m_nCount; i++)
+    {
+        PartLight* pLight = m_lstDynamicLights[i];
+        pLight->GetWorld(pLight->m_vWorldPosition, qOrientation);
+    }
+    for (i = 0; i < m_lstDynamicLights.m_nCount; i++)
+    {
+        PartLight* pLight = m_lstDynamicLights[i];
+        if (m_pLocalNode == 0 || PartInLocalRoom(pLight))
+        {
+            g_lightbucket.Add(pLight);
+        }
+    }
+}
+
+// PC 0x006172A0
+void RoomSceneManager::SetupLocalDynamicParts(List<Plane>& lstPlanes)
+{
+    if (m_pScene == 0)
+    {
+        return;
+    }
+
+    int nList;
+    int i;
+    for (nList = 0; nList < Scene::NUM_OBJECT_LISTS; nList++)
+    {
+        for (i = 0; i < m_pScene->m_alstObjects[nList].m_nCount; i++)
+        {
+            m_pScene->m_alstObjects[nList][i]->DisableInConservativeViewVolume();
+            m_pScene->m_alstObjects[nList][i]->DisableInViewVolume();
+        }
+    }
+    for (nList = 0; nList < Scene::NUM_OBJECT_LISTS; nList++)
+    {
+        for (i = 0; i < m_pScene->m_alstObjects[nList].m_nCount; i++)
+        {
+            Gob* pGob = m_pScene->m_alstObjects[nList][i];
+            pGob->CalculateDistance(CurrentCamera);
+            pGob->CalculateLOD();
+            if (pGob->m_pModel != 0 &&
+                (m_pLocalNode == 0 || pGob->IsAlwaysRendering() ||
+                 pGob->m_pModel->m_Classification.m_bSkipVisibilityCheck || GobInLocalRoom(pGob)))
+            {
+                ProcessLocalGob(pGob, nList, lstPlanes, CurrentCamera->m_vPosition);
+            }
+        }
+    }
+    ((Gob*)CurrentCamera)->EnableInViewVolume();
+    for (i = 0; i < m_lstDynamicEmitters.m_nCount; i++)
+    {
+        PartEmitter* pEmitter = m_lstDynamicEmitters[i];
+        if (m_pLocalNode == 0 || PartInLocalRoom(pEmitter) ||
+            (pEmitter->m_pAurObject != 0 && pEmitter->m_pAurObject->IsAlwaysRendering()))
+        {
+            ProcessLocalEmitter(pEmitter, lstPlanes);
+        }
+    }
+    for (i = 0; i < m_lstDynamicCloths.m_nCount; i++)
+    {
+        ProcessGlobalCloth(m_lstDynamicCloths[i], lstPlanes);
+    }
+}

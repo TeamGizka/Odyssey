@@ -1,9 +1,9 @@
 #ifndef __AURGRASS_H__
 #define __AURGRASS_H__
 
-#include <aurlist.h>
-#include <aurpointer.h>
-#include "../math3d/math3d.h"
+#include "aurlist.h"
+#include "aurpointer.h"
+#include "../Math3D/math3d.h"
 #include "exobase.h"
 
 class CAurTexture;
@@ -50,7 +50,7 @@ public:
     int m_nGrassInfo;
     Vector m_vBoundingBoxMinimum;
     Vector m_vBoundingBoxMaximum;
-    Vector m_vMaximum;
+    Vector m_vCenter;
 
     float* m_pVertices;
     float* m_pCurrentVertices;

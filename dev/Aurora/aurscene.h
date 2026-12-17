@@ -24,6 +24,7 @@ class PartCloth;
 class PartEmitter;
 class PartLight;
 class PartTriMesh;
+class PartTrigger;
 class Plane;
 class Scene;
 class SceneNode;
@@ -395,7 +396,12 @@ public:
     SceneNode();
     ~SceneNode();
 
-    int m_anReserved00[18];
+    List<PartTriMesh*> m_lstTriMeshes;
+    List<PartEmitter*> m_lstEmitters;
+    List<PartLight*> m_lstLights;
+    List<PartCloth*> m_lstCloths;
+    List<PartTrigger*> m_lstTriggers;
+    List<CAurTriangleBin*> m_lstBins;
     PartAABB* m_pWalkMesh;                  // +72
 };
 

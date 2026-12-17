@@ -252,6 +252,19 @@ public:
         return -1;
     }
 
+    int Contains(const T& item) const
+    {
+        int nFound = 0;
+        for (int i = 0; i < m_nCount; i++)
+        {
+            if (m_pList[i] == item)
+            {
+                nFound++;
+            }
+        }
+        return nFound;
+    }
+
     T& operator[](int nIndex)
     {
         return m_pList[nIndex];

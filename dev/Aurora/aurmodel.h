@@ -238,7 +238,7 @@ public:
     int DelRef(Gob* pGob);
     void InternalDestructor();
 
-    struct Classification { unsigned short m_bEmitterBounds : 1; unsigned short m_bSceneHitDisabled : 1; unsigned short m_bCharacter : 1; unsigned short m_bDoor : 1; unsigned short m_bRenderEarly : 1; unsigned short m_bAlternateShadowCaster : 1; unsigned short m_bSkipVisibilityCheck : 1; unsigned short m_bSceneHitExcluded : 1; unsigned short m_bAllRooms : 1; unsigned short m_bNoQuaternionCompression : 1; unsigned short m_bHitFilterOverride : 1; unsigned short m_bNoSceneAmbient : 1; unsigned short : 2; unsigned short m_bSelector : 1; unsigned short : 1; } m_Classification;
+    struct Classification { unsigned short m_bEmitterBounds : 1; unsigned short m_bSceneHitDisabled : 1; unsigned short m_bCharacter : 1; unsigned short m_bDoor : 1; unsigned short m_bRenderEarly : 1; unsigned short m_bAlternateShadowCaster : 1; unsigned short m_bSkipVisibilityCheck : 1; unsigned short m_bSceneHitExcluded : 1; unsigned short m_bAllRooms : 1; unsigned short m_bNoQuaternionCompression : 1; unsigned short m_bHitFilterOverride : 1; unsigned short m_bNoSceneAmbient : 1; unsigned short : 1; unsigned short m_bRenderAsScenery : 1; unsigned short m_bSelector : 1; unsigned short m_bTransparentLast : 1; } m_Classification;
     unsigned char m_bModelOptionEnabled;
     unsigned char m_nModelOptions;
     int m_nReferenceCount;
@@ -1064,7 +1064,7 @@ public:
     List<PartCollision*> m_lColliders;
     Vector m_vReservedA4;
     int m_nReservedB0;
-    char m_bReservedB4;
+    char m_bWorldSpace;
     char m_bReservedB5;
     short m_nReservedB6;
     unsigned int m_nVertexPool;

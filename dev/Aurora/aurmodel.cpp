@@ -2288,7 +2288,7 @@ PartCloth::PartCloth(MdlNode* pNode)
     }
     pCloth->GetVertexBuffer(&m_nVertexPool, &m_nVertexOffset);
     m_nReservedC0 = 0;
-    m_bReservedB4 = 1;
+    m_bWorldSpace = 1;
 }
 // PC 0x005B2570
 PartCloth::~PartCloth()

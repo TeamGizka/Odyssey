@@ -457,6 +457,7 @@ public:
     Vector m_vMinimum;
     Vector m_vMaximum;
     float m_fDistance;
+    int m_nReserved88;
 };
 
 class Particle

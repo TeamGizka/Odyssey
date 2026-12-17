@@ -29,6 +29,9 @@ int usesupermodels = 1;
 #define AURIO_BINARY_VERSION 7
 #define AURIO_PLATFORM_PC 1
 
+namespace
+{
+
 class Input
 {
 public:
@@ -635,6 +638,8 @@ void Input::InputBinary::ResetCloth(MdlNodeCloth* pNode,
     pNode->m_bReserved1A0 = 0;
 }
 
+}
+
 // PC 0x00628120
 IODispatcher::~IODispatcher()
 {
@@ -660,6 +665,10 @@ IODispatcher* IODispatcher::GetRef()
     }
     return g_pIODispatcher;
 }
+
+namespace
+{
+
 // PC 0x00628260
 void Input::InputBinary::ResetMdlNode(MdlNode* pNode,
                                       unsigned char* pModelData,
@@ -1033,6 +1042,8 @@ void Input::InputBinary::ResetTriMeshPartsLite(MdlNodeTriMesh* pNode,
     }
 }
 
+}
+
 // PC 0x00628860
 void IODispatcher::Clean()
 {
@@ -1042,6 +1053,10 @@ void IODispatcher::Clean()
         g_pIODispatcher = 0;
     }
 }
+
+namespace
+{
+
 // PC 0x00628890
 void Input::InputBinary::ResetAnimation(Animation* pAnimation,
                                         unsigned char* pModelData,
@@ -1300,6 +1315,8 @@ MaxTree* Input::InputBinary::Read(void* pModelResource, void* pVertexResource,
     AurResRemove(pVertexResource);
     delete[] pVertexData;
     return pTree;
+}
+
 }
 
 // PC 0x00628F60
