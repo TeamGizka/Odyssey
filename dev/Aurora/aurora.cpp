@@ -19,7 +19,7 @@ bool PostProcessedVertexAlphasEqual(const float& fFirst, const float& fSecond);
 float memoryfree = 0.0f;
 float CAurRenderOptions::m_fAccumulationRatio;
 
-static bool* s_pFaceMaterials = 0;
+bool* g_rgbFaceMaterialsTable = 0;
 static int s_nFaceMaterials = 0;
 int g_nDefaultFaceMaterial;
 bool g_bGobLODEnabled;
@@ -221,8 +221,8 @@ float AurGetGamma()
 void AurSetFaceMaterials(int nCount, int nDefault, bool* pbWalkable, bool* pbHitCheck,
                          bool* pbCamera, bool* pbGrass, bool* pbFootsteps)
 {
-    delete[] s_pFaceMaterials;
-    s_pFaceMaterials = new bool[nCount * AURORA_FACE_MATERIAL_PROPERTIES];
+    delete[] g_rgbFaceMaterialsTable;
+    g_rgbFaceMaterialsTable = new bool[nCount * AURORA_FACE_MATERIAL_PROPERTIES];
     s_nFaceMaterials = nCount;
     for (int i = 0; i < nCount; i++)
     {
@@ -231,20 +231,20 @@ void AurSetFaceMaterials(int nCount, int nDefault, bool* pbWalkable, bool* pbHit
         bool bCamera = pbCamera ? pbCamera[i] : true;
         bool bGrass = pbGrass ? pbGrass[i] : false;
         bool bFootsteps = pbFootsteps ? pbFootsteps[i] : false;
-        s_pFaceMaterials[i * AURORA_FACE_MATERIAL_PROPERTIES + AURORA_FACE_MATERIAL_WALKABLE] = bWalkable;
-        s_pFaceMaterials[i * AURORA_FACE_MATERIAL_PROPERTIES + AURORA_FACE_MATERIAL_HITCHECK] = bHitCheck;
-        s_pFaceMaterials[i * AURORA_FACE_MATERIAL_PROPERTIES + AURORA_FACE_MATERIAL_CAMERA] = bCamera;
-        s_pFaceMaterials[i * AURORA_FACE_MATERIAL_PROPERTIES + AURORA_FACE_MATERIAL_GRASS] = bGrass;
-        s_pFaceMaterials[i * AURORA_FACE_MATERIAL_PROPERTIES + AURORA_FACE_MATERIAL_FOOTSTEPS] = bFootsteps;
+        g_rgbFaceMaterialsTable[i * AURORA_FACE_MATERIAL_PROPERTIES + AURORA_FACE_MATERIAL_WALKABLE] = bWalkable;
+        g_rgbFaceMaterialsTable[i * AURORA_FACE_MATERIAL_PROPERTIES + AURORA_FACE_MATERIAL_HITCHECK] = bHitCheck;
+        g_rgbFaceMaterialsTable[i * AURORA_FACE_MATERIAL_PROPERTIES + AURORA_FACE_MATERIAL_CAMERA] = bCamera;
+        g_rgbFaceMaterialsTable[i * AURORA_FACE_MATERIAL_PROPERTIES + AURORA_FACE_MATERIAL_GRASS] = bGrass;
+        g_rgbFaceMaterialsTable[i * AURORA_FACE_MATERIAL_PROPERTIES + AURORA_FACE_MATERIAL_FOOTSTEPS] = bFootsteps;
     }
     g_nDefaultFaceMaterial = nDefault;
 }
 // PC 0x005D4FB0
 bool AurGetFaceMaterialFlag(int nMaterial, AuroraFaceMaterialProperty nProperty)
 {
-    if (s_pFaceMaterials != 0 && nMaterial >= 0 && nMaterial < s_nFaceMaterials)
+    if (g_rgbFaceMaterialsTable != 0 && nMaterial >= 0 && nMaterial < s_nFaceMaterials)
     {
-        return s_pFaceMaterials[nMaterial * AURORA_FACE_MATERIAL_PROPERTIES + nProperty];
+        return g_rgbFaceMaterialsTable[nMaterial * AURORA_FACE_MATERIAL_PROPERTIES + nProperty];
     }
     return false;
 }

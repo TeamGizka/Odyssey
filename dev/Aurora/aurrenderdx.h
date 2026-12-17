@@ -36,6 +36,8 @@ enum AuroraTransStates
 }
 
 extern int rendervolumesassolids;
+extern int g_nScreenWidth;
+extern int g_nScreenHeight;
 
 class D3DRender
 {
@@ -45,6 +47,8 @@ public:
         cm_dwCurrentTransformState = nMode;
     }
     static void PopCurrentMatrix();
+    static void SetViewPort(int nX, int nY, int nWidth, int nHeight);
+    static void Shutdown(int bReleaseRenderer);
     static void GetViewPort(int* pViewPort);
     static void SetViewPortLight(int nX, int nY, int nWidth, int nHeight);
     static void DrawSphere(float fRadius, const Vector& vCenter, const Vector& vColor,
