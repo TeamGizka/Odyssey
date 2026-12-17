@@ -5870,6 +5870,16 @@ void TakeScreenshotMessage::RegisterType() const
     }
 }
 
+// PC 0x00650E00
+void TakeScreenshotMessage::ReadDataFromStream(Messages::DataStream& a_Stream)
+{
+    a_Stream.ReadBool(m_bHideInterface);
+    a_Stream.ReadString(m_sTitle);
+    a_Stream.ReadString(m_sDescription);
+    a_Stream.ReadString(m_sCategory);
+    a_Stream.ReadString(m_sId);
+}
+
 // PC 0x00658C50
 Messages::Message* TakeScreenshotMessage::Clone() const
 {
@@ -5896,6 +5906,16 @@ void DisplayFloatyMessage::RegisterType() const
     {
         Messages::GameMessage::RegisterType();
     }
+}
+
+// PC 0x0064F6F0
+void DisplayFloatyMessage::ReadDataFromStream(Messages::DataStream& a_Stream)
+{
+    a_Stream.ReadUnsignedInt(m_nTargetId);
+    a_Stream.ReadString(m_sText);
+    a_Stream.ReadUnsignedInt(m_nFloatyType);
+    a_Stream.ReadUnsignedInt(m_nColour);
+    a_Stream.ReadFloat(m_fDuration);
 }
 
 // PC 0x00655D90

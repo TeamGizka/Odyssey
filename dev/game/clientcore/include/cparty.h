@@ -8,6 +8,7 @@
 #include "cgameobject.h"
 #include "Inventory.h"
 #include "Message.h"
+#include "../Shared/Messages/DataStream.h"
 #include "ObjectIDLookupPolicies.h"
 #include "../SmartData/SmartObject.h"
 #include "../Shared/BaseClasses/ECDynArray.h"
@@ -45,7 +46,7 @@ public:
     virtual Messages::MessageType* GetType() const;
     virtual Messages::Message* Clone() const;
     virtual void RegisterType() const;
-    virtual bool IsDuplicate(const Messages::Message* a_pMessage) const;
+    virtual void ReadDataFromStream(Messages::DataStream& a_Stream) { a_Stream.ReadInt(m_nAlert); }
     virtual const ECBase::ECString& GetName() const;
 
     int m_nAlert;

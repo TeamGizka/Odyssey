@@ -169,12 +169,13 @@ public:
     virtual Messages::MessageType* GetType() const;
     virtual Messages::Message* Clone() const;
     virtual void RegisterType() const;
+    virtual void ReadDataFromStream(Messages::DataStream& a_Stream);
     virtual const ECBase::ECString& GetName() const;
 
     unsigned int     m_nTargetId;
     ECBase::ECString m_sText;
-    int              m_nFloatyType;
-    int              m_nColour;
+    unsigned int     m_nFloatyType;
+    unsigned int     m_nColour;
     float            m_fDuration;
 };
 

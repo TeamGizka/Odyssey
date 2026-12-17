@@ -7,6 +7,7 @@
 namespace Messages
 {
 
+class DataStream;
 
 struct MessageType
 {
@@ -45,7 +46,7 @@ public:
     virtual void RegisterType() const {}
     virtual void OnDispatched() {}
     virtual ~Message();
-    virtual bool IsDuplicate(const Message* a_pMessage) const { return false; }
+    virtual void ReadDataFromStream(DataStream& a_Stream) {}
 
     static MessageType* GetStaticType()
     {

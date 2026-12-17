@@ -910,6 +910,7 @@ public:
     virtual Messages::MessageType* GetType() const;
     virtual Messages::Message* Clone() const;
     virtual void RegisterType() const;
+    virtual void ReadDataFromStream(Messages::DataStream& a_Stream);
     virtual const ECBase::ECString& GetName() const;
 
     bool             m_bHideInterface;
