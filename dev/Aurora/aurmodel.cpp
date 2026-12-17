@@ -18,6 +18,8 @@
 #include <math.h>
 #include <xmmintrin.h>
 
+bool TreeHasTransparency(Part* pPart);
+
 #define AURMODEL_DEBUG 0
 
 int countmaxfaces = 0;
@@ -1858,6 +1860,39 @@ void Gob::CalculateLOD()
     {
         m_fLODAlpha = (characterfadefar - fDistance) / (characterfadefar - characterfadenear);
     }
+}
+// PC 0x005AAE70
+void Gob::ISRDoPreRendering(Scene* pScene, float fDistance)
+{
+    if (GetObjectFlags(GOB_FLAG_PROCESS))
+    {
+        if (TreeHasTransparency(m_pRootPart))
+        {
+            SetObjectFlags(GOB_FLAG_TRANSPARENT);
+        }
+        else
+        {
+            ClearObjectFlags(GOB_FLAG_TRANSPARENT);
+        }
+        ClearObjectFlags(GOB_FLAG_PROCESS);
+    }
+    if (m_pPartGob != 0 && m_pPartGob->m_pNode->AsMdlNodeGob()->m_bBillBoardGob)
+    {
+        BillBoard(CurrentCamera);
+    }
+    int nAffectType;
+    if ((m_pModel != 0 && (char)m_pModel->m_Classification.m_bNoSceneAmbient) || IsShadowedRoomGob())
+    {
+        nAffectType = 1;
+    }
+    else
+    {
+        nAffectType = 2;
+    }
+    pScene->m_pLightManager->SetupVolumeAffectingLights(m_vPosition, m_fReserved1E8);
+    pScene->m_pLightManager->SortAndPrioritizeLights(m_vPosition);
+    pScene->m_pLightManager->FadeIlluminationLightsInOut(fDistance, 3, nAffectType, m_pLightContainer);
+    SetupRimLighting(pScene->m_pLightManager);
 }
 // PC 0x005AAF80
 bool Gob::GetAnimatedGobPositionOffset(Vector* pOffset)

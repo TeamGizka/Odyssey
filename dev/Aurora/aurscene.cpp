@@ -1348,6 +1348,37 @@ int CAurRoom::PlayAnimation(char* sAnimation, float fSpeed, int nFlags, float fB
     return bPlayed;
 }
 //
+// PC 0x005EB640
+CAurObject* Scene::GetClosestVisibleObjectToObject(CAurObject* pObject)
+{
+    Gob* pClosest = 0;
+    float fClosest = -1.0f;
+    bool bFirst = true;
+    Vector vPosition = pObject->GetPosition();
+    for (int i = 0; i < NUM_OBJECT_LISTS; i++)
+    {
+        for (int j = 0; j < m_alstObjects[i].m_nCount; j++)
+        {
+            Gob* pGob = m_alstObjects[i][j];
+            if (pGob->m_pModel != 0 && pGob->AsCamera() == 0 && pGob != &m_FocusGob)
+            {
+                if (!pGob->IsAllRooms() && !(char)pGob->m_pModel->m_Classification.m_bNoSceneAmbient)
+                {
+                    Vector vDelta;
+                    vDelta = pGob->m_vPosition - vPosition;
+                    float fDistance = vDelta.m_fX * vDelta.m_fX + vDelta.m_fY * vDelta.m_fY + vDelta.m_fZ * vDelta.m_fZ;
+                    if (bFirst || fDistance < fClosest)
+                    {
+                        fClosest = fDistance;
+                        bFirst = false;
+                        pClosest = pGob;
+                    }
+                }
+            }
+        }
+    }
+    return pClosest;
+}
 // PC 0x005EB7F0
 void Scene::ChildAdd(Gob* pGob, int nList, int nFlags)
 {

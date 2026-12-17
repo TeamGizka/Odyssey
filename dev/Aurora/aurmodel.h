@@ -1481,6 +1481,7 @@ public:
     virtual int ISRIsGob();
 
     void SetScene(Scene* pScene, int nBucket, int nFlags);
+    void BillBoard(Camera* pCamera);
     bool IsInCutscene();
     void SetMotionTrail(int bEnable);
     bool IsSelector();

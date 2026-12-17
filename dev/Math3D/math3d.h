@@ -368,7 +368,7 @@ __forceinline Vector operator*(const Quaternion& quaternion, const Vector& vecto
     float fYZ = quaternion.m_fZ * quaternion.m_fY;
     float fWY = quaternion.m_fY * quaternion.m_fW;
     float fWZ = quaternion.m_fZ * quaternion.m_fW;
-    float fX = (fXY - fWZ) * vector.m_fY - (fYY + fZZ) * vector.m_fX + (fXZ + fWY) * vector.m_fZ;
+    float fX = -(fYY + fZZ) * vector.m_fX + (fXY - fWZ) * vector.m_fY + (fXZ + fWY) * vector.m_fZ;
     float fY = (fYZ - fWX) * vector.m_fZ - (fXX + fZZ) * vector.m_fY + (fWZ + fXY) * vector.m_fX;
     float fZ = (fYZ + fWX) * vector.m_fY - (fYY + fXX) * vector.m_fZ + (fXZ - fWY) * vector.m_fX;
 
