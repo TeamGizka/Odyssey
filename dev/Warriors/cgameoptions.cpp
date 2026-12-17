@@ -278,8 +278,8 @@ void CGameOptions::SetDefaults()
     m_nMiniMapMode = 1;
     m_bGore = g_pExoBase->m_pTlkTable->m_pTlkFile[0] && g_pExoBase->m_pTlkTable->m_pTlkFile[0]->m_header.LanguageType == 0;
     m_nReserved220 = 0;
-    m_nReserved384 = 0;
-    m_nReserved388 = 0;
+    m_nCombatControlScheme = 0;
+    m_nExploreControlScheme = 0;
     m_nReserved224 = 0;
     m_nReserved228 = 0;
 

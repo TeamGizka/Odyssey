@@ -97,8 +97,8 @@ public:
     int m_anButtonActions0[GAMEOPTIONS_NUM_BUTTONS];    // +272
     int m_anActionButtons1[GAMEOPTIONS_NUM_ACTIONS];    // +312
     int m_anActionButtons0[GAMEOPTIONS_NUM_BUTTONS];    // +344
-    int m_nReserved384;                     // +384, not named yet
-    int m_nReserved388;                     // +388, not named yet
+    int m_nCombatControlScheme;             // +384
+    int m_nExploreControlScheme;            // +388
     int m_nReserved392;                     // +392, not named yet
     int m_nShellChapter;                    // +396
     int m_bSaveGameSortAscending;           // +400

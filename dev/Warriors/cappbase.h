@@ -59,6 +59,7 @@ public:
     void PlayBlockingMovie(const CExoString& sMovie, const CExoString& sSecondMovie);
     void SetRebootInfo(CRebootInfo* pRebootInfo, int bImmediate);
     void SetGamePaused(int bPaused, int bCombatPause);
+    int SetEventDescriptions();
     CVirtualMachine* GetVirtualMachine() { return m_pVirtualMachine; }
     CCampaign* GetCampaign() { return m_pCampaign; }
 
