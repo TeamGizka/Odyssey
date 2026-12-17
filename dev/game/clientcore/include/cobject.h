@@ -166,6 +166,7 @@ public:
     virtual bool CanBeAddedToArea(CCArea* pArea, int nReason) { return true; }
     virtual bool LoadDataFromGFF(MutableGFFStructInstance& gff);
     virtual void DestroyVisualEffects();
+    void ClearObjectEffects(int nType, int nReason);
     virtual void OnRemovedFromWorld(int nReason) {}
     virtual bool IsDead() const { return false; }
     virtual bool GetAttachmentPosition(int nAttachment, Vector3& vPosition, int nBone, int nFlags, int nSpace) const;
@@ -313,7 +314,7 @@ public:
     void QueueFireAndForgetOverlay(int nAnimation, int nDuration, float fSpeed, int nFlags);
     void UpdateModelVisibility();
     void SetAIUpdate(bool bUpdate);
-    void ReplayAnimationEvents(int nEvent);
+    void ReplayAnimationEvents(bool bSkip);
     void AddEventListener(unsigned int nListener, int nEventType);
     void SetAILevel(int nAILevel);
     void LoadAppearanceByName(const ECBase::ECString& sName);

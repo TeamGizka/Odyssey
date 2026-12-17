@@ -50,7 +50,7 @@ class SEffectsHolder : public EffectsHolder
 public:
     virtual ~SEffectsHolder();
     virtual void ApplyEffect(CCEffect* pEffect);
-    virtual void RemoveEffect(CCEffect* pEffect, bool bImmediate);
+    virtual void RemoveEffect(CCEffect* pEffect);
     virtual void RemoveAllEffects(CCEffect* pEffect);
     void RemoveEffectsOnDestroy();
     virtual void OnEffectApplied(CCEffect* pEffect);

@@ -134,9 +134,9 @@ public:
     void UpdateObjectRoom(CCRoom* pRoom);
     static bool GetFirstObjectInModule(unsigned int& nId);
     static bool GetNextObjectInModule(unsigned int& nId);
-    static void UpdatePlayerRoom(CCRoom* pRoom);
-    static void OnObjectAdded(unsigned int nId, bool bNotify);
-    static void OnObjectRemoved(unsigned int nId);
+    void UpdatePlayerRoom(CCRoom* pRoom);
+    void OnObjectAdded(unsigned int nId, bool bNotify);
+    void OnObjectRemoved(unsigned int nId);
     void ProcessScriptEvent(void* pEvent);
     bool HandleMessage(const OnMinimapScaleChangedMessage& a_Message);
     static Messages::MessageType* GetStaticType();

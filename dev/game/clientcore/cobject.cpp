@@ -325,7 +325,7 @@ float CCObject::GetCombinedPersonalSpace(CCObject* pFirst, CCObject* pSecond)
     }
     if (pSecond)
     {
-        return pSecond->GetPersonalSpace() + fSpace;
+        fSpace += pSecond->GetPersonalSpace();
     }
     return fSpace;
 }
@@ -1187,7 +1187,14 @@ void CCObject::AddToArea(CCArea* pArea, const Vector3& vPosition, int nReason)
         if (bNewArea == 1)
         {
             m_nAreaId = pArea->m_idSelf.GetValue();
-            CCArea::OnObjectAdded(m_idSelf.GetValue(), nReason != 1);
+            if (nReason == 1)
+            {
+                pArea->OnObjectAdded(m_idSelf.GetValue(), false);
+            }
+            else
+            {
+                pArea->OnObjectAdded(m_idSelf.GetValue(), true);
+            }
             if (IsActive() && m_bInteractive)
             {
                 SetAreaLighting(pArea->m_pAreaLighting);
@@ -1195,7 +1202,7 @@ void CCObject::AddToArea(CCArea* pArea, const Vector3& vPosition, int nReason)
         }
         pArea->AddObject(this, m_nTeamId);
         UpdateVisibility();
-        RemoveEffect(0, false);
+        RemoveEffect(0);
     }
 }
 
@@ -1208,7 +1215,7 @@ void CCObject::RemoveFromArea()
         int nTeamId = m_nTeamId;
         m_nAreaId = (unsigned int)-1;
         pModule->RemoveObject(this, nTeamId);
-        CCArea::OnObjectRemoved(m_idSelf.GetValue());
+        pModule->OnObjectRemoved(m_idSelf.GetValue());
         RefreshInWorld();
         UpdateVisibility();
     }
@@ -1422,7 +1429,7 @@ void CCObject::DestroyVisualEffects()
 // PC 0x006978F0
 void CCObject::ApplyVisualEffectsOnActivate()
 {
-    RemoveEffect(0, false);
+    RemoveEffect(0);
     PlayIdleAnimation(false);
     if (m_pEffectsList)
     {
@@ -1440,9 +1447,10 @@ void CCObject::OnRoomChanged()
     unsigned int nId = m_idSelf.GetValue();
     if (nId == g_pAppManager->GetPlayerCreatureId())
     {
-        if (GetCurrentArea())
+        CCArea* pArea = GetCurrentArea();
+        if (pArea)
         {
-            CCArea::UpdatePlayerRoom(m_pCurrentRoom);
+            pArea->UpdatePlayerRoom(m_pCurrentRoom);
         }
     }
 }
@@ -1994,12 +2002,11 @@ void CCObject::SetActive(bool bActive)
     {
         if (m_bPlotDestination)
         {
-            g_pAppManager->GetJournal();
-            CJournal::RefreshPlotDestinations();
+            g_pAppManager->GetJournal()->RefreshPlotDestinations();
         }
         if (m_bPlotGiver)
         {
-            CJournal::RefreshPlotGivers(g_pAppManager->GetJournal());
+            g_pAppManager->GetJournal()->RefreshPlotGivers();
         }
     }
     UpdateVisibility();
@@ -2046,7 +2053,7 @@ void CCObject::SetActive(bool bActive)
         {
             DestroyVisualEffects();
             SEffectsHolder::HideEffects();
-            CCEffect::ClearObjectEffects(1, 1);
+            ClearObjectEffects(1, 1);
         }
     }
 }
@@ -2538,14 +2545,14 @@ CCObject::~CCObject()
 }
 
 // PC 0x0069A600
-void CCObject::ReplayAnimationEvents(int nEvent)
+void CCObject::ReplayAnimationEvents(bool bSkip)
 {
     static ECBase::ECDynArray<AnimationEvent*> s_aEvents;
     AnimationEventQueue* pQueue = AnimationEventQueue::GetInstance();
     pQueue->GetEvents(m_idSelf.GetValue(), s_aEvents, true);
     for (unsigned int i = 0; i < s_aEvents.GetSize(); ++i)
     {
-        HandleAnimationEvent(s_aEvents[i], nEvent != 0);
+        HandleAnimationEvent(s_aEvents[i], bSkip);
     }
     s_aEvents.DeleteAll(false);
 }
@@ -2648,7 +2655,7 @@ void CCObject::SetInteractive(bool bInteractive)
             SetAreaLighting(pArea->m_pAreaLighting);
             if (!g_pAppManager->IsCreatureInParty(m_idSelf.GetValue()))
             {
-                RemoveEffect(0, false);
+                RemoveEffect(0);
             }
             nFadeState = FADE_STATE_VISIBLE;
             if (bImmediate)

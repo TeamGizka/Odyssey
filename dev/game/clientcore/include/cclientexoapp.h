@@ -146,8 +146,8 @@ public:
 class CJournal
 {
 public:
-    static void RefreshPlotDestinations();
-    static void RefreshPlotGivers(CJournal* pJournal);
+    void RefreshPlotDestinations();
+    void RefreshPlotGivers();
 };
 
 extern CClientExoApp* g_pAppManager;
