@@ -163,8 +163,8 @@ public:
     unsigned int     m_nCaller;
     unsigned int     m_nTarget;
     ECBase::ECString m_sScript;
-    int              m_bHasScript;
-    int              m_nEventData;
+    ECBase::ECDynArray<ECBase::ECString>* m_pParamResource;
+    ECBase::ECDynArray<void*>*            m_pParamDataPointer;
 
     static bool s_bStaticsInitialized;
 };

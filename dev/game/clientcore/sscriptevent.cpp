@@ -16,8 +16,8 @@ CScriptEvent::CScriptEvent()
     : m_nEventType(0)
     , m_nCaller(0xFFFFFFFF)
     , m_nTarget(0xFFFFFFFF)
-    , m_bHasScript(0)
-    , m_nEventData(0)
+    , m_pParamResource(NULL)
+    , m_pParamDataPointer(NULL)
 {
     InitializeStatics();
 }
@@ -38,4 +38,19 @@ int CScriptEvent::IsEqual(const CScriptEvent* pOther) const
         return FALSE;
     }
     return CDataArrays::IsEqual(pOther);
+}
+
+// PC 0x0069C720
+CScriptEvent::~CScriptEvent()
+{
+    if (m_pParamDataPointer != NULL)
+    {
+        delete m_pParamDataPointer;
+        m_pParamDataPointer = NULL;
+    }
+    if (m_pParamResource != NULL)
+    {
+        delete m_pParamResource;
+        m_pParamResource = NULL;
+    }
 }

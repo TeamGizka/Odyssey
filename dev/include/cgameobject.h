@@ -49,7 +49,7 @@ public:
     static const unsigned char OBJECT_TYPE_SOUND;
     static const unsigned char OBJECT_TYPE_PARTY;
     static const unsigned char OBJECT_TYPE_MAPLOCATION;
-    static const unsigned char OBJECT_TYPE_VISUALEFFECT;
+    static const unsigned char OBJECT_TYPE_VFX;
     static const unsigned char OBJECT_TYPE_MAPOBJECT;
 
     CGameObject(unsigned char nObjectType, unsigned int nId);

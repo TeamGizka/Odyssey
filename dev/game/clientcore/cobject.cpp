@@ -17,6 +17,7 @@
 #include "splotmanager.h"
 #include "GameModeController.h"
 #include "m2da.h"
+#include "rules.h"
 
 // PC 0x00694CD0
 void CCObject::SetId(unsigned int nId)
@@ -391,7 +392,7 @@ void CCObject::OnOrientationChanged()
     AnimBase* pAnimBase = GetAnimBase();
     if (pAnimBase)
     {
-        pAnimBase->SetFacingSmooth(m_vOrientation, m_nObjectType == CGameObject::OBJECT_TYPE_VISUALEFFECT);
+        pAnimBase->SetFacingSmooth(m_vOrientation, m_nObjectType == CGameObject::OBJECT_TYPE_VFX);
     }
     m_attrFacing.Set(m_vOrientation.GetFacing());
 }
@@ -1072,6 +1073,8 @@ bool CCObject::HandleAnimDoneEvent(AnimationEvent* pEvent)
     return true;
 }
 
+float GameSpeedEventTransitionTime = 0.1f;
+
 // PC 0x00696D20
 bool CCObject::HandleGameSpeedEvent(AnimationEvent* pEvent)
 {
@@ -1079,7 +1082,7 @@ bool CCObject::HandleGameSpeedEvent(AnimationEvent* pEvent)
     float fSpeed = sSpeed.AsFLOAT();
     if (fSpeed > 0.0f)
     {
-        g_pAppManager->SetGameSpeed(fSpeed, GAME_SPEED_EVENT_DURATION, m_idSelf.Get());
+        g_pAppManager->SetGameSpeed(fSpeed, GameSpeedEventTransitionTime, m_idSelf.Get());
     }
     return true;
 }
@@ -1849,24 +1852,23 @@ void CCObject::ProcessScriptEvent(CScriptEvent** ppEvent)
     if (*ppEvent)
     {
         ECBase::ECString sScript;
-        bool bFound = false;
-        if (g_pTwoDimArrays)
+        if (g_pRules)
         {
-            C2DASource* pEngineEvents = g_pTwoDimArrays->Get2DA(TWODA_ENGINEEVENTS);
+            C2DASource* pEngineEvents = g_pRules->m_p2DArrays->Get2DA(TWODA_ENGINEEVENTS);
             if (pEngineEvents)
             {
-                bFound = pEngineEvents->GetString((*ppEvent)->m_nEventType, TWODA_COLUMN_SCRIPT, sScript);
+                pEngineEvents->GetString((*ppEvent)->m_nEventType, TWODA_COLUMN_SCRIPT, sScript);
             }
         }
-        if (!bFound)
+        if (sScript.IsEmpty())
         {
-            if ((*ppEvent)->m_bHasScript)
+            if ((*ppEvent)->m_sScript.IsEmpty())
             {
-                sScript = (*ppEvent)->m_sScript;
+                sScript = m_sScript;
             }
             else
             {
-                sScript = m_sScript;
+                sScript = (*ppEvent)->m_sScript;
             }
         }
         ProcessEventWithScript(ppEvent, sScript);

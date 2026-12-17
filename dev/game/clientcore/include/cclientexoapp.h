@@ -71,8 +71,6 @@ public:
     unsigned int  m_nCreatureId;
 };
 
-#define GAME_SPEED_EVENT_DURATION 0.1f
-
 class CAIMaster
 {
 public:

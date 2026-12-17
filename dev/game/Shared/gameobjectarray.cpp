@@ -16,7 +16,7 @@ const unsigned char CGameObject::OBJECT_TYPE_STORE = 5;
 const unsigned char CGameObject::OBJECT_TYPE_SOUND = 15;
 const unsigned char CGameObject::OBJECT_TYPE_PARTY = 16;
 const unsigned char CGameObject::OBJECT_TYPE_MAPLOCATION = 17;
-const unsigned char CGameObject::OBJECT_TYPE_VISUALEFFECT = 18;
+const unsigned char CGameObject::OBJECT_TYPE_VFX = 18;
 const unsigned char CGameObject::OBJECT_TYPE_MAPOBJECT = 19;
 
 const unsigned char GameObjectArray::SUCCESS = 0;
