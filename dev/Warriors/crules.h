@@ -31,6 +31,7 @@
 #define TWODA_SOUNDSET          74
 #define TWODA_POWERUPS          81
 #define TWODA_POWERUPCHANCES    93
+#define TWODA_FOLLOWERROOMS     161
 #define TWODA_PAUSETYPES        163
 
 class CTwoDimArrays

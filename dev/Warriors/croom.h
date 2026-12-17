@@ -5,11 +5,24 @@
 #include "exoresman.h"
 #include "../Math3D/math3d.h"
 
+class CAurRoom;
+class CAurScene;
+class CAurObject;
+class CRoomSurfaceMesh;
+class CRoomSurfaceMeshHitInfo;
+class CWalkHitInfo;
+class CCameraParameters;
+class IRoomSettingsReader;
+
+// The most rooms GetListOfIntersectingRooms returns
+#define MAX_INTERSECTING_ROOMS 64
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CRoom
 //
-//  A room of an area (436 bytes): the render settings the script commands
-//  restore.
+//  A room of an area (436 bytes): its Aurora room, its walk mesh and the
+//  render settings (fog, wind, pixel flare, ocean) the area applies when the
+//  player enters it.
 ///////////////////////////////////////////////////////////////////////////////
 
 class CRoom
@@ -18,19 +31,47 @@ public:
     CRoom();
     virtual ~CRoom();
 
-    int FakePreDestruct();
+    void FakePreDestruct();
+    CRoom** GetListOfIntersectingRooms(Vector& vMin, Vector& vMax);
+    int IsBaseCamp(CExoString& sRoomName);
+    void PlayLoopingAnimations();
+    void StopLoopingAnimations();
+    int LoadWalkMesh();
+    int CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo);
+    int CheckAABBWalkable(Vector vStart, Vector vEnd, CRoomSurfaceMeshHitInfo& hitInfo,
+                          int bWalkable, int bDrivable);
+    int NoNonWalkPolysOnRoom(const Vector& vStart, const Vector& vEnd,
+                             const float& fMinHeight, const float& fMaxHeight,
+                             const float& fRadius, CWalkHitInfo* pHitInfo);
+    void TransformToWorld();
     BOOL IsLoaded();
     BOOL IsLoading();
+    BOOL ClearLineOfSight(Vector vStart, Vector vEnd, Vector* pvHit);
+    float ComputeHeight(Vector vPosition, int bWalkable, int bDrivable);
+    void CalculateBoundingBox();
+    void CalculateBoundingData();
+    void OnRoomLoadStateChange(CAurRoom* pAuroraRoom);
+    void SpawnRoom(const CResRef& cResRef, const Vector& vPosition, CAurScene* pScene);
+    void SetRoomSettings(IRoomSettingsReader* pReader, const CRoom* pPreviousRoom,
+                         int bCamera, int bFade) const;
 
-    unsigned char m_pReserved4[92];         // +4, not named yet
+    Vector m_vPosition;                     // +4
+    Quaternion m_qOrientation;              // +16
+    CResRef m_cResRef;                      // +32
+    CAurRoom* m_pAuroraRoom;                // +48
+    CRoomSurfaceMesh* m_pWalkMesh;          // +52
+    unsigned char m_pReserved56[12];        // +56, not named yet
+    CAurRoom* m_pWalkMeshRoom;              // +68, the Aurora room whose walk mesh it uses
+    Vector m_vBoundingBoxMin;               // +72
+    Vector m_vBoundingBoxMax;               // +84
     float m_fFogNear;                       // +96
     float m_fFogFar;                        // +100
     Vector m_vFogColour;                    // +104
-    unsigned char m_pReserved116[4];        // +116, not named yet
+    int m_bFog;                             // +116
     Vector m_vWindDirection;                // +120
     float m_fPixelFlareThresholdAlpha;      // +132
     Vector m_vPixelFlareThreshold;          // +136
-    unsigned char m_pReserved148[4];        // +148, not named yet
+    BOOL m_bOcean;                          // +148
     float m_fOceanHeight;                   // +152
     float m_fOceanClipNear;                 // +156
     float m_fOceanClipFar;                  // +160
@@ -52,7 +93,15 @@ public:
     Vector m_vOceanMaximum;                 // +332
     float m_fWindMaximumDeviation;          // +344
     float m_fWindVariation;                 // +348
-    unsigned char m_pReserved352[84];       // +352, not named yet
+    float m_fWindUpdate;                    // +352
+    float m_fWindGustMax;                   // +356
+    float m_fFadeTime;                      // +360
+    CResRef m_cAmpFile;                     // +364
+    CResRef m_cReserved380;                 // +380, not named yet
+    CResRef m_cReserved396;                 // +396, not named yet
+    CCameraParameters* m_pCameraParameters; // +412
+    CResRef m_cEnvironmentModel;            // +416
+    CAurObject* m_pEnvironmentModel;        // +432
 };
 
 #endif

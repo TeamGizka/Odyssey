@@ -407,6 +407,7 @@ public:
     enum
     {
         ROOM_UNLOADED = 0,
+        ROOM_LOADED = 1,
         ROOM_LOADING = 3
     };
 

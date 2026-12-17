@@ -5,6 +5,7 @@
 #include "croom.h"
 
 class CAurScene;
+class CAurRoom;
 
 // The shapes of GetFirstObjectInShape (nwscript SHAPE_*)
 #define SHAPE_SPELLCYLINDER             0
@@ -57,6 +58,7 @@ public:
 
     int GetRoomIndex(const Vector& vPosition);
     int PreloadRoom(CResRef& cRoom);
+    void HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom);
     CRoom* GetRoom(int nRoom)
     {
         if (nRoom >= 0 && nRoom < m_nRooms)

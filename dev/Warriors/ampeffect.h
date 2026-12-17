@@ -13,6 +13,7 @@ class CAmpEffect
 {
 public:
     static int Create(const CResRef& cResRef, float fBlendTime);
+    static void Remove(CResRef& cResRef);
     static void RemoveTop();
 };
 

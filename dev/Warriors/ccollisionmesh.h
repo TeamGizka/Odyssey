@@ -169,6 +169,7 @@ public:
                                              float fRadius, float fLength, Vector& vDirection,
                                              float& fT, Vector* pvNormal, Vector* pvPoint);
 
+    int LoadMesh(int nType);
     CResRef GetTriangleFootstepVisualEffect(int nTriangle);
     int NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, const Vector& vMin,
                        const Vector& vMax, float fRadius, CWalkHitInfo* pHitInfo);

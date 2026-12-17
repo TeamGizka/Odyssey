@@ -1238,3 +1238,9 @@ int CCollisionMesh::SaveBinaryMesh(const CExoString& sFileName)
 void CCollisionMesh::TransformToWorld(const Vector& vPosition)
 {
 }
+
+// The folded twin of SaveBinaryMesh above
+int CCollisionMesh::LoadMesh(int nType)
+{
+    return 1;
+}
