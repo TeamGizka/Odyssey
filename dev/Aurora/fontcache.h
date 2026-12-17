@@ -179,17 +179,8 @@ public:
 class CMetaFont
 {
 public:
-    int IsEaChar(wchar_t wChar) const
-    {
-        return wChar >= FONTCACHE_EA_CHAR_FIRST;
-    }
-
-    unsigned char GetFontID(wchar_t wChar) const
-    {
-        if (wChar < FONTCACHE_EA_CHAR_FIRST)
-            return m_nFontID;
-        return m_nEaFontID;
-    }
+    int IsEaChar(wchar_t wChar) const;
+    unsigned char GetFontID(wchar_t wChar) const;
 
     float GetHeight() const;
 

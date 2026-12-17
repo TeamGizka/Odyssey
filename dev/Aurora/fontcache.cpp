@@ -22,6 +22,12 @@ static void FontFileError(const char* sFileName)
 {
 }
 
+// PC 0x00642A90
+int CMetaFont::IsEaChar(wchar_t wChar) const
+{
+    return wChar >= FONTCACHE_EA_CHAR_FIRST;
+}
+
 // PC 0x00642AA0
 static char* NextLine(char* pText)
 {
@@ -55,6 +61,14 @@ CExoString FixFontFileSpecifier(const char* sFileName)
 VOID CALLBACK IODone(DWORD dwErrorCode, DWORD dwNumberOfBytesTransfered, LPOVERLAPPED lpOverlapped)
 {
     lpOverlapped->hEvent = (HANDLE)1;
+}
+
+// PC 0x00642FC0
+unsigned char CMetaFont::GetFontID(wchar_t wChar) const
+{
+    if (wChar < FONTCACHE_EA_CHAR_FIRST)
+        return m_nFontID;
+    return m_nEaFontID;
 }
 
 // PC 0x00643A10

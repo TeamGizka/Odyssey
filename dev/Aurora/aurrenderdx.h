@@ -315,6 +315,8 @@ public:
     static IDirect3DVertexBuffer9* GetPool(unsigned int nPool);
     static void DeleteProgramsNV(unsigned int nCount, unsigned int* pnPrograms);
     static bool IsProgramNV(unsigned int nProgram);
+    static HRESULT SetQuadIndexBuffer(int nQuads);
+    static void SetColorBuffer(unsigned int nStream, IDirect3DVertexBuffer9* pBuffer, unsigned long nOffset, int nStride);
     static void BindVertexProgram(int nProgram);
     static bool LoadByteCodeProgramNV(unsigned int nProgram, void* pData, int nSize,
                                       const D3DVERTEXELEMENT9* pDeclaration);
