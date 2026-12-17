@@ -62,7 +62,7 @@ public:
     int m_nStyle;                           // +0
     unsigned char m_nType;                  // +4
     unsigned char m_nLevel;                 // +5
-    int m_nReserved8;                       // +8, not named yet
+    unsigned long m_nMovesLearned;          // +8, the moves bought at level up
     int m_nReserved12;                      // +12, not named yet
     CStyleLevelInfo m_cLevelInfo;           // +16, GFF StyleLevelInfo
     float m_fHealthMod;                     // +24, GFF StyleHealthMod

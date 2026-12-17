@@ -35,7 +35,7 @@ public:
     int m_nSpellId;                         // +80, spellid
     CResRef m_cImpactScript;                // +84, impactscript
     CExoString m_sReserved100;              // +100, not named yet
-    int m_nReserved112;                     // +112, not named yet
+    int m_nNextMove;                        // +112, -1 when the move ends a chain
     int m_nReserved116;                     // +116, not named yet
     int m_nReserved120;                     // +120, not named yet
     int m_nReserved124;                     // +124, not named yet

@@ -66,6 +66,8 @@ public:
     int DoIdle();
     void FleeFromClosestCreature();
     BOOL CheckAdvancedEvasionRules();
+    int DoAttack(int nMove);
+    void TakeCombatDecision();
     void UpdateCreatureRankVariables();
     void SetDamageRanges();
     void FindAttackingMoves();
@@ -123,7 +125,7 @@ public:
     int m_anFavoredInputs[4];               // +200, the button combination of each favored move
 
     int m_bScriptedMove;                    // +216
-    int m_nReserved220;                     // +220, not named yet
+    int m_nForcedState;                     // +220
     int m_bStatusChanged;                   // +224
     float m_fReactionDelay;                 // +228
     int m_bRotating;                        // +232
@@ -136,8 +138,8 @@ public:
     int m_nReserved260;                     // +260, not named yet
     int m_nAttackPattern;                   // +264
     CExoArrayList<int> m_lAttackPattern;    // +268
-    int m_nAttackPatternIndex;              // +280
-    int m_nReserved284;                     // +284, not named yet
+    int m_nAttackPatternCount;              // +280
+    int m_nAttackPatternIndex;              // +284
     unsigned char m_pReserved288[8];        // +288, not named yet
     CStatusList m_cNeutralStatusList;       // +296
     int m_nReserved308;                     // +308, not named yet

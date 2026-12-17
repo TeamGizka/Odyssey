@@ -318,7 +318,7 @@ int CCombatAI::DoFavoredMoveLookup(unsigned int nFavored)
             nType = 0;
         }
         if (nType == AIMOVETYPE_ATTACK_QUICK || nType == AIMOVETYPE_ATTACK_POWER ||
-            nType == AIMOVETYPE_ATTACK_AREA || nType == AIMOVETYPE_CHI || m_nReserved220)
+            nType == AIMOVETYPE_ATTACK_AREA || nType == AIMOVETYPE_CHI || m_nForcedState)
         {
             if (pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nInput == nInput)
             {
@@ -996,7 +996,121 @@ int CCombatAI::WaitForScriptedMoveReorientation()
     return bWait;
 }
 
-// TODO 0x00438A00 CCombatAI::SetDamageRanges()
+// PC 0x00438A00
+void CCombatAI::SetDamageRanges()
+{
+    int nMinDamage = 100000;
+    int nMaxDamage = -100000;
+    float fTotalRange = 0.0f;
+    int nRanges = 0;
+    int nStyle = m_pCreature->GetCurrentStyle();
+    if (nStyle < 0)
+    {
+        m_nChiThreshold = 0;
+        m_nDamageRangeLow = 0;
+        m_nDamageRangeHigh = 0;
+        m_fMinAttackRange = 0.0f;
+        m_fMaxAttackRange = 0.0f;
+        return;
+    }
+    CStyleTreeStorage* pStyleTree = &g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree;
+    int nNumMoves = pStyleTree->GetStyleStorage(nStyle)->m_nNumMoves;
+    unsigned long nMovesLearned = m_pCreature->GetCurrentStyleDescriptor()->m_nMovesLearned;
+    m_bCheckChi = FALSE;
+    m_nChiThreshold = 0x7FFFFFFF;
+    for (int nMove = 0; nMove < nNumMoves; nMove++)
+    {
+        if (pStyleTree->GetStyleStorage(nStyle)->GetMoveExists(nMove))
+        {
+            int nAnimation = g_pAppBase->m_pCombat->m_pCombatStyles->GetMoveAnimation(nMove, nStyle);
+            if (pStyleTree->GetStyleStorage(nStyle)->m_bUseDefault)
+            {
+                nAnimation += pStyleTree->m_pSharedAnimStorage->m_nNumMoves;
+            }
+            int nDamage;
+            if (g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
+            {
+                nDamage = g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nHealthDamage;
+            }
+            else
+            {
+                nDamage = 0;
+            }
+            int nNextMove;
+            if (g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
+            {
+                nNextMove = g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nNextMove;
+            }
+            else
+            {
+                nNextMove = 0;
+            }
+            int nType;
+            if (g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
+            {
+                nType = g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nAIMoveType;
+            }
+            else
+            {
+                nType = 0;
+            }
+            int nUnlockLevel = pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nUnlockLevel;
+            if ((nType == AIMOVETYPE_ATTACK_QUICK || nType == AIMOVETYPE_ATTACK_POWER ||
+                 nType == AIMOVETYPE_ATTACK_AREA || nType == AIMOVETYPE_CHI) &&
+                (nMovesLearned & pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nMoveFlag) == pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nMoveFlag &&
+                nUnlockLevel <= 0)
+            {
+                if (nNextMove == -1)
+                {
+                    if (nDamage < nMinDamage)
+                    {
+                        nMinDamage = nDamage;
+                    }
+                    if (nDamage > nMaxDamage)
+                    {
+                        nMaxDamage = nDamage;
+                    }
+                }
+                if (nType == AIMOVETYPE_CHI)
+                {
+                    m_bCheckChi = TRUE;
+                }
+                int nChiCost = pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nChiCost;
+                if (nChiCost > 0 && nChiCost < m_nChiThreshold)
+                {
+                    m_nChiThreshold = nChiCost;
+                }
+                if (nType != AIMOVETYPE_CHI)
+                {
+                    if (pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nInput != COMBATAI_INPUT_EVADE ||
+                        m_nIntelligence == COMBATAI_INTELLIGENCE_HIGH)
+                    {
+                        nRanges++;
+                        fTotalRange += GetMoveMaxRange(nAnimation, nStyle);
+                    }
+                }
+            }
+        }
+    }
+    if (m_nChiThreshold == 0x7FFFFFFF)
+    {
+        m_nChiThreshold = 0;
+    }
+    if (nMinDamage == 100000 && nMaxDamage == -100000)
+    {
+        nMaxDamage = 0;
+        nMinDamage = 0;
+    }
+    int nBand = (int)((abs(nMaxDamage) - abs(nMinDamage)) * 0.33333334f);
+    m_nDamageRangeLow = nBand + nMinDamage;
+    m_nDamageRangeHigh = nBand + nMinDamage + nBand + 1;
+    if (nRanges < 1)
+    {
+        nRanges = 1;
+    }
+    m_fMinAttackRange = fTotalRange / nRanges;
+    m_fMaxAttackRange = m_fMinAttackRange + 1.0f;
+}
 
 // PC 0x00438EB0
 BOOL CCombatAI::GetIsMoving(int bIncludeRotate)
@@ -1130,8 +1244,8 @@ void CCombatAI::Init()
     m_bStatusChanged = FALSE;
     m_fTargetDistance = 0.0f;
     m_nReserved260 = 0;
+    m_nAttackPatternCount = 0;
     m_nAttackPatternIndex = 0;
-    m_nReserved284 = 0;
     m_bCheckChi = 0;
     m_nChiThreshold = 0;
     m_bFastBlockDisabled = FALSE;
@@ -1186,8 +1300,8 @@ int CCombatAI::SetAttackPattern(int nPattern)
         m_nAttackPattern = 0;
         bResult = FALSE;
     }
+    m_nAttackPatternCount = 0;
     m_nAttackPatternIndex = 0;
-    m_nReserved284 = 0;
     return bResult;
 }
 
@@ -1564,7 +1678,7 @@ int CCombatAI::DoBlock(int bMoveAway)
         }
         if (!bSkipBlock)
         {
-            if (!m_nReserved220 && bMoveAway && ThrowCoin(0.3f) && m_fTargetDistance < 3.0f && m_afBaseProbabilities[1] <= 0.98f)
+            if (!m_nForcedState && bMoveAway && ThrowCoin(0.3f) && m_fTargetDistance < 3.0f && m_afBaseProbabilities[1] <= 0.98f)
             {
                 MoveAway(1.0f);
             }
@@ -1693,7 +1807,7 @@ int CCombatAI::DoIdle()
             nAnimation = m_lIdleAnimations[rand() % nCount];
         }
         int nDuration;
-        if (!m_bInitial || m_nReserved220 == 6)
+        if (!m_bInitial || m_nForcedState == 6)
         {
             nDuration = rand() % 60 + 20;
         }
@@ -1858,7 +1972,7 @@ CCombatAI::CCombatAI()
     m_nAggressiveness = 5;
     m_fMinAttackRange = 0.0f;
     m_fMaxAttackRange = 0.0f;
-    m_nReserved220 = 0;
+    m_nForcedState = 0;
     m_bStatusChanged = FALSE;
     m_fTargetDistance = 0.0f;
     m_bCheckChi = 0;
@@ -1907,7 +2021,89 @@ void CCombatAI::Initialize(CObjectId oidCreature)
     FindAttackingMoves();
 }
 
-// TODO 0x0043DDE0 CCombatAI::TakeCombatDecision()
+// PC 0x0043DDE0
+void CCombatAI::TakeCombatDecision()
+{
+    if (m_pCreature == NULL || m_pTarget == NULL)
+    {
+        return;
+    }
+    if (m_nForcedState == 0)
+    {
+        if (m_nAttackPattern > 0 && m_bInitial == TRUE && m_lAttackPattern.num > 0)
+        {
+            if (m_nAttackPatternCount >= m_lAttackPattern[m_nAttackPatternIndex])
+            {
+                m_nAttackPatternCount = 0;
+                int nDuration = m_lAttackPattern[m_nAttackPatternIndex + 1];
+                m_nAttackPatternIndex += 2;
+                if (m_nAttackPatternIndex >= m_lAttackPattern.num)
+                {
+                    m_nAttackPatternIndex = 0;
+                }
+                if (m_afBaseProbabilities[1] == 1.0f)
+                {
+                    DoBlock(TRUE);
+                }
+                else
+                {
+                    InsertPatternIdle(nDuration);
+                }
+                return;
+            }
+            m_nAttackPatternCount++;
+        }
+        else
+        {
+            m_nAttackPatternCount = 0;
+            m_nAttackPatternIndex = 0;
+        }
+        switch (SelectState())
+        {
+        case 0:
+            DoAttack(-1);
+            break;
+        case 1:
+            DoBlock(TRUE);
+            break;
+        case 2:
+            if (m_bInitial == TRUE)
+            {
+                DoHeal();
+            }
+            break;
+        case 3:
+            DoMove();
+            break;
+        case 4:
+            DoSwitchStyle();
+            break;
+        case 5:
+            DoIdle();
+            break;
+        }
+    }
+    else
+    {
+        switch (m_nForcedState)
+        {
+        case 1:
+        case 2:
+        case 3:
+            DoAttack(-1);
+            break;
+        case 4:
+            DoBlock(TRUE);
+            break;
+        case 5:
+            DoMove();
+            break;
+        case 6:
+            DoIdle();
+            break;
+        }
+    }
+}
 
 // TODO 0x0043DF70 CCombatAIQueue::CanQueueMove(CCreature*)
 

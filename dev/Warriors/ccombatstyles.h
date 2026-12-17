@@ -3,6 +3,7 @@
 
 #include "exobase.h"
 #include "cstyletreestorage.h"
+#include "cstylestorage.h"
 
 class CCombat;
 class CCreature;
@@ -20,6 +21,16 @@ public:
     CCombatStyles(CCombat* pCombat);
 
     void ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature);
+
+    // PC 0x00436740
+    int GetMoveAnimation(int nMove, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle) != NULL)
+        {
+            return m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nAnimation;
+        }
+        return 0;
+    }
 
     unsigned char m_pReserved0[76];         // +0, not named yet
     CStyleTreeStorage m_cStyleTree;         // +76
