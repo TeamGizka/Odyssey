@@ -16,6 +16,8 @@
 #include "aurcamera.h"
 #include "aurglext.h"
 #include "aurgrass.h"
+#include "aurshadowmanager.h"
+#include "aurtrigger.h"
 
 char* firstword(char* sMessage);
 int Parse(char* sValue, int& nValue);
@@ -513,6 +515,35 @@ int Scene::SpawnRooms(char* sName)
     return m_lstRooms.m_nCount;
 }
 //
+// PC 0x005E7C40
+void RegisterStaticMaterials(PartTriMesh* pTriMesh)
+{
+    CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial ? pTriMesh->m_pLocalMaterial :
+                               ((MdlNodeTriMesh*)pTriMesh->m_pNode)->m_pNodeMaterial;
+    if (pMaterial)
+    {
+        if (pMaterial->m_pTexture0 && pMaterial->m_pTexture0->IsDynamic())
+        {
+            pMaterial->m_pTexture0->SetIsDynamic(false);
+        }
+        if (pMaterial->m_pTexture1 && pMaterial->m_pTexture1->IsDynamic())
+        {
+            pMaterial->m_pTexture1->SetIsDynamic(false);
+        }
+        if (pMaterial->m_pTexture2 && pMaterial->m_pTexture2->IsDynamic())
+        {
+            pMaterial->m_pTexture2->SetIsDynamic(false);
+        }
+        if (pMaterial->m_pTexture3 && pMaterial->m_pTexture3->IsDynamic())
+        {
+            pMaterial->m_pTexture3->SetIsDynamic(false);
+        }
+    }
+    if (pTriMesh->m_pTexture1 && pTriMesh->m_pTexture1->IsDynamic())
+    {
+        pTriMesh->m_pTexture1->SetIsDynamic(false);
+    }
+}
 // PC 0x005E7CF0
 int CAurRoom::RoomGobCount()
 {
@@ -734,6 +765,79 @@ CAurObject* Scene::HitCheckVisibleGob(Vector vStart, Vector vEnd, Vector* pHit, 
     return pHitObject;
 }
 //
+// PC 0x005E83F0
+void ProjectDynamicShadow(Gob* pGob, PartLight* pLight)
+{
+    CAurObject* pShadowObject = pGob->m_pShadowGraft ? pGob->m_pShadowGraft->m_pObject : 0;
+    if (pShadowObject)
+    {
+        pShadowObject->SetObjectFlags(GOB_FLAG_GATHER_BONES);
+        pGob->SetupShadowGraftBones();
+    }
+    else
+    {
+        pGob->SetObjectFlags(GOB_FLAG_GATHER_BONES);
+    }
+    pGob->PartVolumeProject(pGob->m_pRootPart, pLight->m_vWorldPosition, pLight->m_fRadius, Plane());
+}
+// PC 0x005E84A0
+void Scene::DoMeshBuckets()
+{
+    int i;
+    int j;
+    for (i = 0; i < g_backgroundbucket.m_nCount; i++)
+    {
+        PartTriMesh* pTriMesh = g_backgroundbucket[i];
+        MdlNodeTriMesh* pNode = pTriMesh->m_pNode->AsMdlNodeTriMesh();
+        CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial ? pTriMesh->m_pLocalMaterial : pNode->m_pNodeMaterial;
+        if (pMaterial)
+        {
+            pMaterial->BindTexture0();
+            pMaterial->SetBlendingMode();
+        }
+        pTriMesh->Mat();
+        pTriMesh->Draw(false);
+        pTriMesh->UnMat();
+        if (pMaterial)
+        {
+            pMaterial->UnSetBlendingMode();
+        }
+    }
+    List<int>* pOrdering = AurTextureGetOrdering();
+    for (i = 0; i < pOrdering->m_nCount; i++)
+    {
+        int nTexture = (*pOrdering)[i];
+        if (g_meshbuckets[nTexture].m_nCount != 0)
+        {
+            PartTriMesh* pFirst = g_meshbuckets[nTexture][0];
+            MdlNodeTriMesh* pNode = pFirst->m_pNode->AsMdlNodeTriMesh();
+            CBaseMaterial* pMaterial = pFirst->m_pLocalMaterial ? pFirst->m_pLocalMaterial : pNode->m_pNodeMaterial;
+            if (pMaterial)
+            {
+                for (j = 0; j < g_meshbuckets[nTexture].m_nCount; j++)
+                {
+                    PartTriMesh* pTriMesh = g_meshbuckets[nTexture][j];
+                    pTriMesh->Mat();
+                    pTriMesh->Draw(false);
+                    pTriMesh->UnMat();
+                }
+            }
+        }
+    }
+    for (j = 0; j < g_meshbuckets[0].m_nCount; j++)
+    {
+        PartTriMesh* pTriMesh = g_meshbuckets[0][j];
+        MdlNodeTriMesh* pNode = pTriMesh->m_pNode->AsMdlNodeTriMesh();
+        CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial ? pTriMesh->m_pLocalMaterial : pNode->m_pNodeMaterial;
+        if (pMaterial && j == 0)
+        {
+            pMaterial->BindTexture0();
+        }
+        pTriMesh->Mat();
+        pTriMesh->Draw(false);
+        pTriMesh->UnMat();
+    }
+}
 // PC 0x005E8620
 void Scene::DoBinBucket()
 {
@@ -834,6 +938,39 @@ void Scene::DoPostRendering()
         emitterbucket[i]->DoPostRendering();
     }
 }
+// PC 0x005E9950
+void Scene::DoClothBucket()
+{
+    bool bAnimating = IsAnimating();
+    for (int i = 0; i < g_clothbucket.m_nCount; i++)
+    {
+        if (bAnimating && !m_bRendered)
+        {
+            if (g_clothbucket[i]->m_pAurObject->m_fLODDistance < g_fClothLODFar)
+            {
+                g_clothbucket[i]->AnimateFromBucket(DeltaT);
+            }
+            else
+            {
+                Vector vPosition;
+                Quaternion qOrientation;
+                g_clothbucket[i]->Part::GetWorld(vPosition, qOrientation);
+                g_clothbucket[i]->Move(vPosition, qOrientation);
+            }
+        }
+        Gob* pGob = g_clothbucket[i]->m_pAurObject;
+        if (pGob)
+        {
+            D3DXVECTOR4 vRimLightColor(pGob->m_vRimLightColor.m_fX, pGob->m_vRimLightColor.m_fY,
+                                       pGob->m_vRimLightColor.m_fZ, 1.0f);
+            D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(6, vRimLightColor, 1);
+            D3DXVECTOR4 vRimLightPosition(pGob->m_vRimLightPosition.m_fX, pGob->m_vRimLightPosition.m_fY,
+                                          pGob->m_vRimLightPosition.m_fZ, 1.0f);
+            D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(7, vRimLightPosition, 1);
+        }
+        g_clothbucket[i]->DrawFromBucket(false);
+    }
+}
 // PC 0x005E9AD0
 void Scene::DoEmitterBucket()
 {
@@ -850,6 +987,24 @@ void Scene::DoEmitterBucket()
         }
         PartEmitter::StopEmitterLayer();
     }
+}
+// PC 0x005E9B90
+void Scene::DoTriggerBucket()
+{
+    D3DRender::Disable(Aurora::ENABLE_BLEND);
+    D3DRender::Disable(Aurora::ENABLE_TEXTURE_2D);
+    D3DRender::Disable(Aurora::ENABLE_LIGHTING);
+    for (int i = 0; i < g_triggerbucket.m_nCount; i++)
+    {
+        PartTrigger* pTrigger = g_triggerbucket[i];
+        if (!pTrigger->m_bHighlighted)
+        {
+            pTrigger->Draw(false);
+        }
+    }
+    D3DRender::Enable(Aurora::ENABLE_BLEND);
+    D3DRender::Enable(Aurora::ENABLE_TEXTURE_2D);
+    D3DRender::Enable(Aurora::ENABLE_LIGHTING);
 }
 // PC 0x005E9D80
 void Scene::AnimateCameras(float fTimeStep)
@@ -1075,14 +1230,33 @@ bool AurSetGlobalWindNoiseInterval(float fInterval)
     {
         pScene = FindScene("scene");
     }
+    if (pScene)
+    {
+        pScene->m_pWindManager->m_fNoiseInterval = fInterval;
+        return true;
+    }
+    return false;
+}
+// PC 0x005EB370
+bool AurSetGlobalWindGustMax(float fGustMax)
+{
+    Scene* pScene = currentscene;
+
     if (pScene == 0)
     {
-        return false;
+        pScene = FindScene("mainscene");
     }
-    pScene->m_pWindManager->m_fNoiseInterval = fInterval;
-    return true;
+    if (pScene == 0)
+    {
+        pScene = FindScene("scene");
+    }
+    if (pScene)
+    {
+        pScene->m_pWindManager->SetGustInterval(fGustMax);
+        return true;
+    }
+    return false;
 }
-//
 // PC 0x005EB3C0
 void Scene::SetSceneSpeed(float fSpeed, int nChannel, bool bImmediate)
 {

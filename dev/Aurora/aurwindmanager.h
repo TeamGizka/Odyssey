@@ -40,6 +40,7 @@ public:
     void updateTimer(float fTime);
     void SetMaximumDeviation(float fMaximumDeviation, float fVariation);
     void SetGlobalWind(const Vector& vWind);
+    void SetGustInterval(float fInterval);
 
     Vector GetBaseWind() { return m_vGlobalWind; }
     Vector GetGlobalWindNoPoint(const Vector& vPosition, float fScale, bool bFlat);
