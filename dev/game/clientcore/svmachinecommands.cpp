@@ -5937,3 +5937,22 @@ int CVirtualMachineCommands::ExecuteCommandShowPartyPickerGUI(int nCommandId, in
     Messages::Send(ShowPartyPickerMessage(), g_pAppManager->m_pGameModeController->m_pModes[0]);
     return VM_SUCCESS;
 }
+
+// PC 0x006580D0
+int CVirtualMachineCommands::ExecuteCommandEvent(int nCommandId, int nParameters)
+{
+    int nEventType;
+    if (!g_pVirtualMachine->StackPopInteger(&nEventType))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptEvent* pEvent = new CScriptEvent();
+    pEvent->m_nEventType = nEventType;
+    pEvent->m_nCaller = m_oidObject;
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_EVENT, pEvent))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    delete pEvent;
+    return VM_SUCCESS;
+}
