@@ -325,6 +325,7 @@ public:
     static void RenderObjectsVTCQuadUP(RenderVertexVTC* pVertices, int nVertices);
     static void ShutdownPool();
     static void SetD3DDevice(IDirect3DDevice9* pDevice);
+    static void InitRenderSystem();
     static void ShutdownForDevice();
     static void InitRenderSystemForDevice();
     static void SetUpMatrixConstantsForShaders();

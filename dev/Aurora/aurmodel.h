@@ -183,7 +183,7 @@ class IODispatcher
 public:
     ~IODispatcher();
     static IODispatcher* GetRef();
-    void Clean();
+    static void Clean();
     MaxTree* ReadSync(char* sFileName);
     MaxTree* ReadSync(FILE* pModelFile, FILE* pVertexFile, FILE* pMaterialFile);
 

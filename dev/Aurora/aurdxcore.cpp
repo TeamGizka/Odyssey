@@ -8,7 +8,7 @@
 #include "Lti/Dx9_State.h"
 #include "Lti/ImmRender.h"
 #include "Lti/SettingsSerializer.h"
-
+#include "aurmodel.h"
 IDirect3DDevice9* D3DRender::cm_lpd3dDevice = 0;
 CAurTexture* D3DRender::m_pShockDistortionTexture = 0;
 CAurTexture* D3DRender::m_pAccumulationMaskTexture = 0;
@@ -11473,91 +11473,91 @@ void D3DRender::PopCurrentMatrix()
         break;
     }
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+void AurGrassCleanInfo();
+bool hasShutdown = false;
+
+// PC 0x005D4740
+void D3DRender::Shutdown(int bReleaseRenderer)
+{
+    if (bReleaseRenderer && hasShutdown != true)
+    {
+        hasShutdown = true;
+        AurGrassCleanInfo();
+        IODispatcher::Clean();
+        if (cm_lpd3dDevice)
+            ShutdownForDevice();
+        if (cm_pWorldStack != 0)
+        {
+            cm_pWorldStack->Release();
+            cm_pWorldStack = 0;
+        }
+        if (cm_pViewStack != 0)
+        {
+            cm_pViewStack->Release();
+            cm_pViewStack = 0;
+        }
+        if (cm_pProjectionStack != 0)
+        {
+            cm_pProjectionStack->Release();
+            cm_pProjectionStack = 0;
+        }
+        if (cm_pTextureStack != 0)
+        {
+            cm_pTextureStack->Release();
+            cm_pTextureStack = 0;
+        }
+        ShutdownPool();
+        for (int i = 0; i < cm_listTextureList.m_nCount; i++)
+        {
+            if (cm_listTextureList[i] != 0)
+            {
+                cm_listTextureList[i]->Release();
+                cm_listTextureList[i] = 0;
+            }
+            if (cm_listTextureInfo[i] != 0)
+            {
+                delete cm_listTextureInfo[i];
+                cm_listTextureInfo[i] = 0;
+            }
+        }
+        for (int j = 0; j < cm_listShaderObjects.m_nCount; j++)
+        {
+            if (cm_listShaderObjects[j] != 0)
+                delete cm_listShaderObjects[j];
+            cm_listShaderObjects[j] = 0;
+        }
+        RenderSystem::Shutdown();
+    }
+}
+
+// PC 0x005D2430
+void D3DRender::InitRenderSystem()
+{
+    if (SUCCEEDED(D3DXCreateMatrixStack(0, &cm_pWorldStack)) && SUCCEEDED(D3DXCreateMatrixStack(0, &cm_pViewStack)) &&
+        SUCCEEDED(D3DXCreateMatrixStack(0, &cm_pProjectionStack)) &&
+        SUCCEEDED(D3DXCreateMatrixStack(0, &cm_pTextureStack)))
+    {
+        cm_pWorldStack->LoadIdentity();
+        cm_pViewStack->LoadIdentity();
+        cm_pProjectionStack->LoadIdentity();
+        cm_pTextureStack->LoadIdentity();
+        cm_matDiffuseColor.r = 0.8f;
+        cm_matDiffuseColor.g = 0.8f;
+        cm_matDiffuseColor.b = 0.8f;
+        cm_matDiffuseColor.a = 1.0f;
+        cm_listTextureInfo.SetSize(0);
+        cm_listTextureList.SetSize(0);
+        cm_listShaderObjects.SetSize(0);
+        // The first texture names and shader objects start out empty.
+        for (int i = 0; i < 16; i++)
+        {
+            cm_listTextureList.Add(NULL);
+            cm_listTextureInfo.Add(NULL);
+            cm_listShaderObjects.Add(NULL);
+        }
+    }
+}
 //
 //
 //

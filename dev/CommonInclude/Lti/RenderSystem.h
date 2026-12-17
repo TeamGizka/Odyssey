@@ -45,6 +45,7 @@ public:
     static bool CheckDevice();
     static bool LogError(HRESULT hResult, const char* sFile, int nLine);
     static void Log(const char* sFormat, ...);
+    static void Shutdown();
 
     static RenderDevice* pCurDev;
     static RenderSettings r_settings;
