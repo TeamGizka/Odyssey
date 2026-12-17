@@ -1547,7 +1547,7 @@ int CVirtualMachine::ExecuteCode(int* pnInstructionPtr, char* pCode, int nCodeSi
     {
         if (*pnInstructionPtr == -1)
         {
-            continue;
+            return 0;
         }
 
         if (pDebuggingContext != NULL &&

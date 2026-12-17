@@ -50,7 +50,7 @@ DWORD FileAccess::GetSize()
 // PC 0x004C8A50
 int FileAccess::SetEndOfFile()
 {
-    int nResult = INVALID_SET_FILE_POINTER;
+    DWORD nResult = INVALID_SET_FILE_POINTER;
     if (m_hFile != INVALID_HANDLE_VALUE)
     {
         nResult = ::SetEndOfFile(m_hFile);
