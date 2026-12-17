@@ -5,6 +5,7 @@
 #include "Inventory.h"
 #include "sscriptevent.h"
 #include "Message.h"
+#include "CreatureProperty.h"
 
 class CCItem;
 class CombatController;
@@ -40,7 +41,8 @@ public:
     void NotifyPartyChange(int a_nChange, CCCreature* a_pCreature);
     void NotifyPartyRemove(int a_nChange, CCCreature* a_pCreature);
 
-    unsigned char m_aStatsData[436];
+    unsigned char m_aStatsData[400];
+    CreaturePropertyList m_Properties;
     void*         m_pPlayerStats;
 };
 
@@ -272,6 +274,11 @@ public:
     virtual bool IsTargetableFlagSet() const;
     virtual void SetCurrentHealth(int nHealth, bool bNotify);
     virtual BOOL IsImmortal() const;
+    virtual void SetPlot(bool bPlot);
+    virtual void SetImmortal(int bImmortal);
+    virtual int GetCurrentHealth() const;
+    virtual int GetMaxHealth() const;
+    virtual void ForceCurrentHealth(int nHealth);
     virtual void SetEffectsVisible(bool bVisible);
     void UpdateMovementEnabled(bool a_bEnabled);
     void SetMovementEnabled(bool a_bEnabled);

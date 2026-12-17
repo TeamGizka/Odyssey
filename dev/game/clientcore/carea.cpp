@@ -415,11 +415,11 @@ const ECBase::ECString& OnMinimapScaleChangedMessage::GetName() const
 
 
 // PC 0x0067BFB0
-void CCArea::RunEventScript(CScriptEvent* pEvent, int nScript)
+void CCArea::RunEventScript(CScriptEvent* pEvent, ECBase::ECString* psScript)
 {
     CScriptEvent* pPrevious = m_pCurrentEvent;
     m_pCurrentEvent = pEvent;
-    g_pVirtualMachine->RunScript((ECBase::ECString*)nScript, m_idSelf.GetValue(), 1, pEvent->m_nEventType);
+    g_pVirtualMachine->RunScript(psScript, m_idSelf.GetValue(), TRUE, pEvent->m_nEventType);
     CScriptEvent::OnEventProcessed(pEvent);
     delete pEvent;
     m_pCurrentEvent = pPrevious;

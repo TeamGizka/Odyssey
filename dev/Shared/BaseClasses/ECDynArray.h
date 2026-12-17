@@ -56,6 +56,8 @@ public:
         return this->size();
     }
 
+    T& GetAt(unsigned int a_nIndex);
+
     void Add(const T& a_Element)
     {
         this->push_back(a_Element);
@@ -148,6 +150,16 @@ void ECDynArray<T>::DeleteAll(bool a_bRelease)
     {
         this->resize(0);
     }
+}
+
+template <class T>
+T& ECDynArray<T>::GetAt(unsigned int a_nIndex)
+{
+    if (this->_Myfirst == NULL || a_nIndex >= this->size())
+    {
+        return s_Default;
+    }
+    return std::vector<T>::operator[](a_nIndex);
 }
 
 template <class T>

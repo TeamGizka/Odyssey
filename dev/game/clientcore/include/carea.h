@@ -161,7 +161,7 @@ public:
     void AddOwnedObject(unsigned int nId);
     void AddAreaObject(unsigned int nId);
     void AddObjectToArea(unsigned int nId);
-    void RunEventScript(CScriptEvent* pEvent, int nScript);
+    void RunEventScript(CScriptEvent* pEvent, ECBase::ECString* psScript);
     void ApplyObjectAppearances();
 
     unsigned char m_aLoadState[84];

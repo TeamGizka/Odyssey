@@ -302,7 +302,7 @@ void CCObject::PopPreConversationLevelOfDetail()
 // PC 0x00695300
 int CCObject::HasNoPendingActions() const
 {
-    return GetPendingActionCount() <= 0;
+    return GetCurrentHealth() <= 0;
 }
 
 // PC 0x00695320
@@ -1232,11 +1232,11 @@ CommandEventData* ScriptEventArray::GetCommandData()
 }
 
 // PC 0x00697310
-int CCObject::RunEventScript(CScriptEvent* pEvent, int nScript)
+int CCObject::RunEventScript(CScriptEvent* pEvent, ECBase::ECString* psScript)
 {
     CScriptEvent* pPrevious = m_pCurrentEvent;
     m_pCurrentEvent = pEvent;
-    int nResult = g_pVirtualMachine->RunScript((ECBase::ECString*)nScript, m_idSelf.GetValue(), 1, pEvent->m_nEventType);
+    int nResult = g_pVirtualMachine->RunScript(psScript, m_idSelf.GetValue(), TRUE, pEvent->m_nEventType);
     m_pCurrentEvent = pPrevious;
     return nResult;
 }
@@ -1753,7 +1753,7 @@ void CCObject::ProcessEventWithScript(CScriptEvent** ppEvent, const ECBase::ECSt
             (*ppEvent)->m_nTarget = m_idSelf.Get();
         }
         int nEventType = (*ppEvent)->m_nEventType;
-        g_pVirtualMachine->RunScript(const_cast<ECBase::ECString*>(&sScript), m_idSelf.GetValue(), 1, nEventType);
+        g_pVirtualMachine->RunScript(const_cast<ECBase::ECString*>(&sScript), m_idSelf.GetValue(), TRUE, nEventType);
         CScriptEvent::OnEventProcessed(*ppEvent);
         ScriptEventListener* pListener = FindEventListener((*ppEvent)->m_nEventType);
         if (pListener)
@@ -1882,7 +1882,7 @@ void CCObject::HandleEvent(int nEvent, void* pSource, void* pData, int nParam1, 
     case EVENT_TYPE_RUN_SITUATION_DELAYED:
         if (pData)
         {
-            g_pVirtualMachine->RunScriptSituation(pData, m_idSelf.GetValue(), 1);
+            g_pVirtualMachine->RunScriptSituation(pData, m_idSelf.GetValue(), TRUE);
         }
         break;
     case EVENT_TYPE_PLAY_ANIMATION:
@@ -1898,7 +1898,7 @@ void CCObject::HandleEvent(int nEvent, void* pSource, void* pData, int nParam1, 
     case EVENT_TYPE_HEARTBEAT:
         if (pData && ((CScriptEvent*)pData)->GetObject(0) == (unsigned int)pSource)
         {
-            g_pVirtualMachine->RunScript((ECBase::ECString*)((CScriptEvent*)pData)->GetInteger(0), m_idSelf.GetValue(), 1, -1);
+            g_pVirtualMachine->RunScript((ECBase::ECString*)((CScriptEvent*)pData)->GetInteger(0), m_idSelf.GetValue(), TRUE, -1);
         }
         break;
     case EVENT_TYPE_SET_CURRENT_EVENT:

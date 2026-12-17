@@ -221,10 +221,10 @@ public:
     virtual void ClearPositionUpdate();
     virtual void AnimatePositionAndOrientation(float fDeltaTime);
     virtual void OnAnimatedMove(float fDeltaTime, const Vector3& vPosition, void* pMotion) {}
-    virtual int GetPendingActionCount() const { return -1; }
+    virtual int GetCurrentHealth() const { return -1; }
     virtual void SetCurrentHealth(int nHealth, bool bNotify) {}
-    virtual int GetAttackTarget() const { return -1; }
-    virtual void OnCombatStateChanged(int nState) {}
+    virtual int GetMaxHealth() const { return -1; }
+    virtual void ForceCurrentHealth(int nHealth) {}
     virtual void SetName(const ECBase::ECString& sName);
     virtual void SetSelectable(bool bSelectable);
     virtual bool IsSelectable() const;
@@ -352,7 +352,7 @@ public:
     void ResetAnimationBlends();
     void QueueOverlayAnimation(int nAnimation, bool bForce, float fSpeed);
     unsigned int GetNearestObjectByTag(const ECBase::ECString& sTag, bool bInactive, float fRange, bool* pFound);
-    int RunEventScript(CScriptEvent* pEvent, int nScript);
+    int RunEventScript(CScriptEvent* pEvent, ECBase::ECString* psScript);
     ScriptEventListener* FindEventListener(int nEventType);
     void ApplyVisualEffectsOnActivate();
     void ClearLookAt();

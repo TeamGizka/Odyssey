@@ -484,6 +484,50 @@ bool CCCreature::HandleMessage(const SwitchWeaponSetNowMessage& a_Message)
     return HandleMessage(SwitchWeaponSetMessage());
 }
 
+// PC 0x006AB4B0
+int CCCreature::GetCurrentHealth() const
+{
+    if (m_attrStats.GetValue() != NULL)
+    {
+        return (int)m_attrStats.GetValue()->m_Properties.GetCurrentValue(PROPERTY_DEPLETABLE_HEALTH);
+    }
+    return 0;
+}
+
+// PC 0x006AB530
+int CCCreature::GetMaxHealth() const
+{
+    if (m_attrStats.GetValue() != NULL)
+    {
+        return (int)m_attrStats.GetValue()->m_Properties.GetTotalValue(PROPERTY_DEPLETABLE_HEALTH);
+    }
+    return 0;
+}
+
+// PC 0x006AB5B0
+void CCCreature::ForceCurrentHealth(int nHealth)
+{
+    if (m_attrStats.GetValue() != NULL)
+    {
+        float fHealth = (float)nHealth;
+        m_attrStats.Get()->m_Properties.SetCurrentValue(PROPERTY_DEPLETABLE_HEALTH, fHealth);
+    }
+}
+
+// PC 0x006AD130
+void CCCreature::SetImmortal(int bImmortal)
+{
+    m_bImmortal = bImmortal;
+    m_attrStats.GetValue()->m_Properties.SetMinimumValue(PROPERTY_DEPLETABLE_HEALTH, bImmortal ? 1.0f : 0.0f);
+}
+
+// PC 0x006AD1A0
+void CCCreature::SetPlot(bool bPlot)
+{
+    m_bPlot = bPlot;
+    m_attrStats.GetValue()->m_Properties.SetOption(PROPERTY_DEPLETABLE_HEALTH, PROPERTY_OPTION_PLOT, bPlot);
+}
+
 // PC 0x006AE0A0
 void CCCreature::SetCombatState(int a_nCombatState)
 {
