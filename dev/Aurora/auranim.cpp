@@ -1139,7 +1139,7 @@ bool Gob::IsPlayingAnimatedGob()
     {
         AnimRun* pRun = m_lstAnimRuns[nIndex];
         if (pRun->m_nState != AnimRun::STATE_DONE && pRun->m_nState != AnimRun::STATE_NONE &&
-            !(pRun->m_nFlags & AnimRun::FLAG_CURRENT_ANIMATION_SUPPRESSED) && pRun->m_pAnimation->m_sAnimRoot[0] != 0)
+            !(pRun->m_nFlags & AnimRun::FLAG_CURRENT_ANIMATION_SUPPRESSED) && pRun->m_pAnimation->m_bGobAnimation)
         {
             return true;
         }
@@ -1166,9 +1166,9 @@ Animation::Animation(char* sName)
 {
     m_pBinaryData = 0;
     m_nType = MAXTREE_ANIMATION_ID;
+    m_bGobAnimation = false;
+    m_bSensitive = false;
     m_sAnimRoot[0] = 0;
-    m_sAnimRoot[1] = 0;
-    m_sAnimRoot[2] = 0;
     m_fLength = 1.0f;
     m_fTransitionTime = 0.25f;
     m_pfnParseField = AnimationParseField;
@@ -1401,7 +1401,7 @@ void ProceduralAnimateHierarchy(Part* pPart, float fTimeStep)
             if (nOffset != -1 && (currentscene == 0 || !currentscene->m_lstAnimatedMeshes.Contains(pNode)))
             {
                 F32vec4* pTexCoords = (F32vec4*)(&g_pAnimTexData[nOffset + *(int*)((char*)pNode->m_pVertexData + 8)]);
-                F32vec4 vDirection(pNode->m_fReservedAC, pNode->m_fReservedB0, pNode->m_fReservedAC, pNode->m_fReservedB0);
+                F32vec4 vDirection(pNode->m_fUVDirectionX, pNode->m_fUVDirectionY, pNode->m_fUVDirectionX, pNode->m_fUVDirectionY);
                 for (int nCount = (pNode->m_nVertexCount + 1) >> 1; nCount > 0; --nCount)
                 {
                     *pTexCoords = *pTexCoords + vDirection;
@@ -2412,7 +2412,7 @@ void MdlNodeAnim::Control(Part* pPart, bool bReportKeys, float fTime, float fPre
 // PC 0x0060DD70
 void AnimateHierarchyR(Part* pPart, MdlNodeAnim* pNode, bool bReportKeys, float fTime, float fPreviousTime, float fBlend)
 {
-    if ((pPart->m_pAurObject->GetLODDistance() <= pPart->m_pNode->m_fReserved38 ||
+    if ((pPart->m_pAurObject->GetLODDistance() <= pPart->m_pNode->m_fMaxAnimDistance ||
          !pPart->m_pAurObject->GetObjectFlags(Gob::GOB_FLAG_ANIMATION_LOD)) &&
         pPart->m_nInstanceState == 0)
     {

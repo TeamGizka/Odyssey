@@ -132,6 +132,88 @@ public:
     unsigned char m_anReserved[3];
 };
 
+class AurGenericKey
+{
+public:
+    enum
+    {
+        SINGLE_AXIS_ANGLE_FIELD_COUNT = 4,
+        AXIS_ANGLE_FIELD_COUNT = 5,
+        BEZIER_AXIS_ANGLE_FIELD_COUNT = 13
+    };
+
+    enum
+    {
+        COMPRESSED_QUATERNION_FIELD_COUNT = 2,
+        COMPRESSED_QUATERNION_64_FIELD_COUNT = 3,
+        QUATERNION_XY_BITS = 11,
+        QUATERNION_XY_MASK = 0x7ff,
+        QUATERNION_XY_SCALE = 1023,
+        QUATERNION_XY_MAX = 2046,
+        QUATERNION_Z_SCALE = 511,
+        QUATERNION_Z_MAX = 1022,
+        QUATERNION64_XY_BITS = 21,
+        QUATERNION64_XY_MASK = 0x1fffff,
+        QUATERNION64_Y_HIGH_MASK = 0x3ff,
+        QUATERNION64_XY_SCALE = 1048576,
+        QUATERNION64_XY_MAX = 2097152,
+        QUATERNION64_Z_SCALE = 2097152,
+        QUATERNION64_Z_MAX = 4194304
+    };
+
+    float m_fTime;
+    float m_afValues[12];
+    int m_nValues;
+};
+
+class TransitionSnap_PostProcess
+{
+public:
+    void ParseField(char* sField);
+
+    char m_sAnimation[64];
+    char m_sNode[64];
+    Vector m_vPosition;
+    Quaternion m_qOrientation;
+};
+
+class IODispatcher
+{
+public:
+    IODispatcher();
+    ~IODispatcher();
+    static IODispatcher* GetRef();
+    void Clean();
+    MaxTree* ReadSync(char* sFileName);
+    MaxTree* ReadSync(FILE* pModelFile, FILE* pVertexFile, FILE* pExtraFile);
+
+    List<int> m_lDispatchEntries;
+};
+
+class ModelParsingFlags
+{
+public:
+    ModelParsingFlags();
+    ModelParsingFlags(const ModelParsingFlags& other);
+    ~ModelParsingFlags();
+    void Clear();
+    void Copy(const ModelParsingFlags& other);
+
+    Model* m_pModel;
+    MdlNode* m_pNode;
+    char m_sNodeName[64];
+    char m_sReserved48[64];
+    char m_sReserved88[64];
+    char m_sReservedC8[64];
+    Animation* m_pAnimation;
+    char m_bReserved10C;
+    int m_nSensitive;
+    List<TransitionSnap_PostProcess*> m_lTransitionSnaps;
+};
+
+extern ModelParsingFlags g_ModelParsingFlags;
+extern bool disablepostprocessing;
+
 class tmpCollider
 {
 public:
@@ -206,8 +288,9 @@ public:
 
     float m_fLength;
     float m_fTransitionTime;
+    bool m_bGobAnimation;
+    bool m_bSensitive;
     char m_sAnimRoot[32];
-    int m_nReserved78;
     List<EventKey> m_lEvents;
     unsigned char* m_pBinaryData;
 };
@@ -226,6 +309,8 @@ public:
 #define LOOKAT_KEY_END_TIME 0.25f
 
 #define ANIMATION_KEY_TIME_SCALE 256.0f
+
+#define ANIMATION_KEY_TIME_LIMIT 256.0f
 
 class StringCallBack
 {
@@ -394,6 +479,10 @@ void WeightedAnimateHierarchyR(Part* pPart, MdlNodeAnim* pNode, unsigned char* p
 void AnimateHierarchyR(Part* pPart, MdlNodeAnim* pNode, bool bReportKeys, float fTime, float fPreviousTime, float fBlend);
 Part* FindPart(Part* pPart, char* sName);
 Model* FindModel(char* sName);
+Model* LoadModel(FILE* pModelFile, FILE* pVertexFile, FILE* pExtraFile);
+void InsertModel(Model* pModel);
+void RemoveModel(Model* pModel);
+void PostProcessModel(Model* pModel);
 void WeightedAnimateHierarchy(Part* pPart, MdlNodeAnim* pNode, unsigned char* pnWeights, unsigned char* pnParts, float fBlend, int nCount, int nFrame, int nBlendFrame, float fTime);
 void AnimateHierarchy(Part* pPart, MdlNodeAnim* pNode, bool bReportKeys, float fTime, float fPreviousTime, float fBlend);
 void normalizedcross(Vector& vResult, const Vector& vFirst, const Vector& vSecond);
@@ -459,13 +548,13 @@ public:
     List<Vector> m_lTextureCoordinates2;
     List<Vector> m_lTextureCoordinates3;
     List<Vector> m_lColors;
+    List<float> m_lVertexAlphas;
     List<MaxFace_PostProcess> m_lFaces;
+    List<Vector> m_lTexIndices1;
+    List<Vector> m_lTexIndices2;
+    List<Vector> m_lTexIndices3;
     List<Vector> m_lNormals;
     List<NodeVertex*> m_lstVertices;
-    List<int> m_lReserved6C;
-    List<int> m_lReserved78;
-    List<int> m_lReserved84;
-    List<int> m_lReserved90;
     int m_nTexIndexFlags;
 };
 
@@ -488,6 +577,9 @@ public:
     void InternalDestructor();
     PartTriMesh* InternalCreateInstance();
     void InternalParseField(char* szField);
+    static void InternalParseControl(char* szField, List<GenericController>& lstControllers,
+                                     TightList<unsigned short>& lstControllerKeys,
+                                     TightList<float>& lstControllerData);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
 
     List<MaxFace> m_lFaces;
@@ -498,15 +590,15 @@ public:
     int m_nTransparencyHint;
     unsigned char m_bHasUVAnimInfo : 1; unsigned char m_bLightMapped : 1; unsigned char m_bBackground : 1; unsigned char m_bBeaming : 1; unsigned char m_bRender : 1;
     char m_bReserved75;
-    short m_nReserved76;
+    unsigned short m_nShadow;
     char m_sTexture1[32];
     int m_nReserved98;
     int m_nReserved9C;
     int m_nReservedA0;
     int m_nReservedA4;
-    int m_nReservedA8;
-    float m_fReservedAC;
-    float m_fReservedB0;
+    MdlNodeTriMesh_PostProcess* m_pPostProcess;
+    float m_fUVDirectionX;
+    float m_fUVDirectionY;
     int m_nReservedB4;
     char m_bReservedB8;
     char m_bReservedB9;
@@ -527,11 +619,11 @@ public:
     short m_nTextureCount;
     int m_nReservedF0;
     CNodeMaterial* m_pNodeMaterial;
-    int m_nReservedF8;
-    int m_nReservedFC;
-    Vector m_vReserved100;
-    float m_fReserved10C;
-    float m_fReserved110;
+    unsigned int m_nMaterialID;
+    int m_nMaterialGroupID;
+    Vector m_vSelfIllumColor;
+    float m_fAlpha;
+    float m_fTextureWCoord;
     VertexData* m_pVertexData;
     int m_nReserved118;
     int m_nReserved11C;
@@ -540,6 +632,11 @@ public:
 class SkinVertexWeight
 {
 public:
+    SkinVertexWeight();
+    ~SkinVertexWeight();
+    SkinVertexWeight& operator=(const SkinVertexWeight& other);
+    int CopyStrings(const char* sBone0, const char* sBone1, const char* sBone2, const char* sBone3);
+
     char* m_apBones[4];
     float m_afWeights[4];
     int m_anBoneIndices[4];
@@ -588,6 +685,35 @@ public:
     int m_nReserved1BC;
 };
 
+#define AABB_BOUNDING_TOLERANCE 0.01f
+
+class AABB
+{
+public:
+    enum
+    {
+        INTERNAL_NODE = -1,
+        POSITIVE_X = 0, POSITIVE_Y = 1, POSITIVE_Z = 2,
+        NEGATIVE_X = 3, NEGATIVE_Y = 4, NEGATIVE_Z = 5
+    };
+
+    AABB()
+    {
+        m_pRightChild = 0;
+        m_pLeftChild = 0;
+        m_nFaceIndex = INTERNAL_NODE;
+        m_nSplitMask = 0;
+    }
+    ~AABB();
+
+    Vector m_vMinimum;
+    Vector m_vMaximum;
+    AABB* m_pLeftChild;
+    AABB* m_pRightChild;
+    int m_nFaceIndex;
+    int m_nSplitMask;
+};
+
 class MdlNodeAABB : public MdlNodeTriMesh
 {
 public:
@@ -596,21 +722,26 @@ public:
     ~MdlNodeAABB();
     void InternalParseField(char* szField);
 
-    int m_nReserved120;
+    AABB* m_pAABBTree;
     Vector* m_pVertices;
     int m_nReserved128;
     int m_nReserved12C;
     int m_nReserved130;
     int m_nReserved134;
     int m_nReserved138;
-    int m_nReserved13C;
-    int m_nReserved140;
-    int m_nReserved144;
+    List<float> m_lPuddleFaces;
 };
 
 class MdlNodeCloth : public MdlNodeTriMesh
 {
 public:
+    struct ClothConstraint
+    {
+        int m_nVertex1;
+        int m_nVertex2;
+        float m_fRestLength;
+    };
+
     struct tmpHardConstraint
     {
         int m_nVertex;
@@ -627,17 +758,13 @@ public:
 
     float m_fFriction;
     Vector m_vGravity;
-    int m_nReserved130;
-    int m_nReserved134;
-    int m_nReserved138;
+    List<ClothConstraint> m_lMovableConstraints;
     List<tmpHardConstraint> m_lAttachments;
-    int m_nReserved148;
-    int m_nReserved14C;
-    int m_nReserved150;
+    List<ClothConstraint> m_lFixedConstraints;
     List<tmpCollider> m_lCollisionVolumes;
     List<List<int> > m_lVertexFaces;
-    int m_nReserved16C;
-    float m_fReserved170;
+    int m_nAccuracy;
+    float m_fWindMultiplier;
     int m_nCenterVertex;
     int m_nReserved178;
     int m_nReserved17C;
@@ -671,10 +798,10 @@ public:
     int m_nReserved124;
     int m_nReserved128;
     int m_nTrailFlags;
-    float m_fReserved130;
-    float m_fReserved134;
-    float m_fReserved138;
-    float m_fReserved13C;
+    float m_fTaper;
+    float m_fSegmentInterval;
+    float m_fSegmentLife;
+    float m_fMinDeltaT;
 };
 
 class MdlNodeDanglyBone : public MdlNode
@@ -694,7 +821,7 @@ public:
     float m_fConstraintRadius;
     float m_fDampeningVariance;
     float m_fInverseMass;
-    char m_bLocalCollisions;
+    bool m_bLocalCollisions;
     Vector m_vLocalGravity;
     Vector m_vGlobalGravity;
     List<tmpCollider> m_lCollisionVolumes;
@@ -707,11 +834,14 @@ public:
     Part* InternalCreateInstance();
     ~MdlNodeLight();
     void InternalParseField(char* szField);
+    static void InternalParseControl(char* szField, List<GenericController>& lstControllers,
+                                     TightList<unsigned short>& lstControllerKeys,
+                                     TightList<float>& lstControllerData);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     void InternalDestructor();
     void BinaryInternalDestructor();
 
-    int m_nReserved3C;
+    float m_fFlareRadius;
     List<CAurTexture*> m_lstTextures;
     List<float> m_lstFlareSizes;
     List<float> m_lstFlarePositions;
@@ -768,9 +898,12 @@ public:
     MdlNodeGob(char* sName);
     Part* InternalCreateInstance();
     void InternalParseField(char* szField);
+    static void InternalParseControl(char* szField, List<GenericController>& lstControllers,
+                                     TightList<unsigned short>& lstControllerKeys,
+                                     TightList<float>& lstControllerData);
 
-    char m_bMoveGob;
-    char m_bBillBoardGob;
+    bool m_bMoveGob;
+    bool m_bBillBoardGob;
     Vector m_vBillBoardAxis;
     float m_fFrictionMultiplier;
     float m_fAccuracyMultiplier;
@@ -792,7 +925,7 @@ public:
     List<GenericController> m_lControllers;
     TightList<unsigned short> m_lControllerKeys;
     TightList<float> m_lControllerData;
-    int m_nReserved5C;
+    int m_nVisemeIndex;
 };
 
 class PartTriMesh : public Part
@@ -835,7 +968,7 @@ public:
     short m_nReserved6A;
     float m_fAlpha;
     CBaseMaterial* m_pLocalMaterial;
-    float m_fReserved74;
+    float m_fTextureWCoord;
     CAurTexture* m_pTexture1;
     float m_fTextureAngle;
 };

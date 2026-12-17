@@ -45,16 +45,16 @@ const char MaxTree::MAXTREE_MODEL_ID = 2;
 const char MaxTree::MAXTREE_ANIMATION_ID = 5;
 
 const int MdlNode::MDLNODE_BASE_ID = 0x00001;
-const int MdlNode::MDLNODE_EMITTER_ID = 0x00005;
 const int MdlNode::MDLNODE_LIGHT_ID = 0x00003;
-const int MdlNode::MDLNODE_TRIMESH_ID = 0x00021;
-const int MdlNode::MDLNODE_GOB_ID = 0x01001;
-const int MdlNode::MDLNODE_SKIN_ID = 0x00061;
-const int MdlNode::MDLNODE_AABB_ID = 0x00221;
+const int MdlNode::MDLNODE_EMITTER_ID = 0x00005;
 const int MdlNode::MDLNODE_CAMERA_ID = 0x00009;
 const int MdlNode::MDLNODE_REFERENCE_ID = 0x00011;
+const int MdlNode::MDLNODE_TRIMESH_ID = 0x00021;
+const int MdlNode::MDLNODE_SKIN_ID = 0x00061;
+const int MdlNode::MDLNODE_AABB_ID = 0x00221;
 const int MdlNode::MDLNODE_TRIGGER_ID = 0x00401;
 const int MdlNode::MDLNODE_WEAPONTRAIL_ID = 0x00821;
+const int MdlNode::MDLNODE_GOB_ID = 0x01001;
 const int MdlNode::MDLNODE_COLLISION_ID = 0x02001;
 const int MdlNode::MDLNODE_COLLISIONSPHERE_ID = 0x06001;
 const int MdlNode::MDLNODE_COLLISIONCAPSULE_ID = 0x0a001;
@@ -611,9 +611,9 @@ void PartGob::ResetDefaultValues()
 void PartTriMesh::ResetDefaultValues()
 {
     MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
-    m_fAlpha = pNode->m_fReserved10C;
-    m_vReserved5C = pNode->m_vReserved100;
-    m_fReserved74 = pNode->m_fReserved110;
+    m_fAlpha = pNode->m_fAlpha;
+    m_vReserved5C = pNode->m_vSelfIllumColor;
+    m_fTextureWCoord = pNode->m_fTextureWCoord;
     Part::ResetDefaultValues();
 }
 // PC 0x0059E170
@@ -1288,7 +1288,7 @@ MdlNode::MdlNode(char* sName)
     m_vPosition = Vector();
     m_qOrientation = Quaternion();
     m_fScale = 1.0f;
-    m_fReserved38 = 1.0e10f;
+    m_fMaxAnimDistance = 1.0e10f;
     ++countmodelnodes;
 }
 // PC 0x005A27E0
@@ -2602,7 +2602,7 @@ MdlNodeAnim::MdlNodeAnim(char* sName)
 {
     m_nNodeType = MDLNODE_ANIM_ID;
     m_nAnimatedNodeType = 1;
-    m_nReserved5C = 6;
+    m_nVisemeIndex = 6;
 }
 // PC 0x005B3B80
 MdlNodeCollisionSphere::MdlNodeCollisionSphere(char* sName)
@@ -2979,10 +2979,10 @@ MdlNodeWeaponTrail::MdlNodeWeaponTrail(char* sName)
 {
     m_nNodeType = MDLNODE_WEAPONTRAIL_ID;
     m_nTrailFlags = WEAPONTRAIL_SPLINES;
-    m_fReserved130 = 0.4f;
-    m_fReserved134 = 0.007f;
-    m_fReserved138 = 0.2f;
-    m_fReserved13C = 0.01f;
+    m_fTaper = 0.4f;
+    m_fSegmentInterval = 0.007f;
+    m_fSegmentLife = 0.2f;
+    m_fMinDeltaT = 0.01f;
 }
 // PC 0x005B56C0
 Part* CreateInstanceTreeR(MdlNode* pNode)

@@ -13,6 +13,7 @@ class CAurMaterialLibrary
 {
 public:
     CBaseMaterial* LoadLocalMaterial(char* sName);
+    CNodeMaterial* GetLocalMaterial(unsigned int nID);
     void Delete(CNodeMaterial* pMaterial);
     int FindMaterial(CNodeMaterial* pMaterial, bool& bFound);
     int FindMaterialByID(CNodeMaterial* pMaterial, bool& bFound, bool& bInMaterials);
@@ -38,6 +39,13 @@ public:
 int DefaultCompareNodeMaterial(const CNodeMaterial* pFirst, const CNodeMaterial* pSecond);
 
 extern CAurMaterialLibrary* g_pMaterialLibrary;
+
+enum
+{
+    MATERIAL_BLENDING_NORMAL = 0,
+    MATERIAL_BLENDING_ADDITIVE = 1,
+    MATERIAL_BLENDING_PUNCHTHROUGH = 2
+};
 
 class CBaseMaterial
 {
@@ -72,16 +80,18 @@ public:
             m_fFalloff = fFalloff;
     }
 
-    int m_nReserved0;
-    int m_nReserved4;
-    int m_nReserved8;
+    int ParseField(char* szField);
+
+    int m_nRenderPathID;
+    int m_nOpacity1;
+    int m_nOpacity2;
     float m_fCubeMultiplier;
     float m_fBumpCoordMultiplier;
-    float m_fReserved14;
+    float m_fTerrainCoordMultiplier;
     float m_fFalloff;
-    float m_fReserved1C;
-    char m_bReserved20;
-    char m_bDoublesided;
+    float m_fWaterAlpha;
+    bool m_bBumpMapIsSpecular;
+    bool m_bDoublesided;
     short m_nReserved22;
     Vector m_vDecalMultiplier;
     Vector m_vAmbient;
@@ -91,8 +101,8 @@ public:
     CAurTexture* m_pTexture3;
     CAurTexture* m_pBumpMap;
     CAurTexture* m_pEnvMap;
-    int m_nReserved54;
-    int m_nReserved58;
+    int m_nSourceBlend;
+    int m_nDestBlend;
     int m_nRefCount;
 };
 

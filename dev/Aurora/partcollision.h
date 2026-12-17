@@ -20,15 +20,15 @@ public:
     MdlNodeCollision(char* sName)
         : MdlNode(sName)
     {
-        m_bClothOnly = 0;
-        m_bEnabled = 1;
+        m_bCollideWithRoomsOnly = 0;
+        m_bBlockLensFlares = 1;
     }
     void InternalParseField(char* szField) {}
-    Vector m_vPoint1;
+    Vector m_vPointA;
     float m_fRadius;
     float m_fClothRadius;
-    char m_bClothOnly;
-    char m_bEnabled;
+    bool m_bCollideWithRoomsOnly;
+    bool m_bBlockLensFlares;
 };
 
 class MdlNodeCollisionSphere : public MdlNodeCollision
@@ -46,7 +46,7 @@ public:
     void InternalParseField(char* szField);
     Part* InternalCreateInstance();
 
-    Vector m_vPoint2;
+    Vector m_vPointB;
 };
 
 class MdlNodeCollisionLozenge : public MdlNodeCollision
@@ -56,8 +56,8 @@ public:
     void InternalParseField(char* szField);
     Part* InternalCreateInstance();
 
-    Vector m_vPoint2;
-    Vector m_vPoint3;
+    Vector m_vPointB;
+    Vector m_vPointC;
 };
 
 class PartCollision : public Part

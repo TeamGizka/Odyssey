@@ -158,6 +158,7 @@ public:
 };
 
 class MdlNodeEmitter;
+class GenericController;
 class MdlNodeLight;
 class MdlNodeCamera;
 class MdlNodeReference;
@@ -267,6 +268,9 @@ public:
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     void ParseFieldDispatch(char* szField);
     void InternalParseField(char* szField);
+    static void InternalParseControl(char* szField, List<GenericController>& lstControllers,
+                                     TightList<unsigned short>& lstControllerKeys,
+                                     TightList<float>& lstControllerData);
     void InternalDestructor();
     void DestructorDispatch();
     void AddToFreeList(MdlNode* pNode);
@@ -282,7 +286,7 @@ public:
     Quaternion m_qOrientation;
     TightList<MdlNode*> m_lChildren;
     float m_fScale;
-    float m_fReserved38;
+    float m_fMaxAnimDistance;
 };
 
 class MdlNodeEmitter : public MdlNode
@@ -293,6 +297,9 @@ public:
 
     MdlNodeEmitter(char* sName);
     void InternalParseField(char* szField);
+    static void InternalParseControl(char* szField, List<GenericController>& lstControllers,
+                                     TightList<unsigned short>& lstControllerKeys,
+                                     TightList<float>& lstControllerData);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     Part* InternalCreateInstance();
 
@@ -388,7 +395,7 @@ public:
     float m_fControlPointDelay;
     float m_fTangentSpread;
     float m_fTangentLength;
-    char m_bDetonate;
+    bool m_bDetonate;
     List<Vector> m_lstBatchPositions;
 
     struct EmitterFlags
