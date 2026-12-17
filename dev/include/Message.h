@@ -65,6 +65,13 @@ public:
         return &s_Type;
     }
 
+    virtual void RegisterType() const
+    {
+        if (GetStaticType()->m_nId == -1)
+        {
+            Message::RegisterType();
+        }
+    }
     virtual const ECBase::ECString& GetName() const = 0;
 };
 

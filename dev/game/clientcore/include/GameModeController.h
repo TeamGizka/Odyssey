@@ -2,6 +2,11 @@
 #define GAMEMODECONTROLLER_H
 
 #include "../include/Message.h"
+#include "../SmartData/SmartObject.h"
+
+class GameMode : public SmartData::SmartObject
+{
+};
 
 class GameModeController : public Messages::MessageReceiver
 {
@@ -11,7 +16,7 @@ public:
     bool IsInCombat() const;
 
     unsigned char m_aControllerState[80];
-    void**        m_pModes;
+    GameMode**    m_pModes;
     unsigned char m_aModeState[4];
     void*         m_pCamera;
     unsigned char m_aControllerTail[116];

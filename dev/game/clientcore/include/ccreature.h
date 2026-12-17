@@ -158,9 +158,19 @@ public:
     unsigned char m_nAbilityType;
 };
 
-class DisplayFloatyMessage : public Messages::Message
+class DisplayFloatyMessage : public Messages::GameMessage
 {
 public:
+    static Messages::MessageType* GetStaticType()
+    {
+        static Messages::MessageType s_Type(Messages::GameMessage::GetStaticType());
+        return &s_Type;
+    }
+    virtual Messages::MessageType* GetType() const;
+    virtual Messages::Message* Clone() const;
+    virtual void RegisterType() const;
+    virtual const ECBase::ECString& GetName() const;
+
     unsigned int     m_nTargetId;
     ECBase::ECString m_sText;
     int              m_nFloatyType;

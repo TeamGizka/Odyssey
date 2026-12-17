@@ -14,6 +14,897 @@
 #include "rules.h"
 #include "m2da.h"
 #include "Store.h"
+#include "GameModeController.h"
+
+// PC 0x0064DD40
+void CVirtualMachineCommands::SetCommand(int nCommandId, CommandFunction pCommand, const char* szCommandName)
+{
+    m_pCommands[nCommandId] = pCommand;
+}
+
+// PC 0x0064DD60
+int CVirtualMachineCommands::ExecuteCommand(int nCommandId, int nParameters)
+{
+    if (nCommandId >= COMMAND_NUM_COMMANDS)
+    {
+        return VM_ERROR_INVALID_COMMAND;
+    }
+    if (m_pCommands[nCommandId] != NULL)
+    {
+        return (this->*m_pCommands[nCommandId])(nCommandId, nParameters);
+    }
+    return VM_ERROR_INVALID_COMMAND;
+}
+
+// PC 0x0064DDD0
+ECBase::ECString CVirtualMachineCommands::GetGameDefinedStructureName(int nType)
+{
+    if (nType == ENGINE_STRUCTURE_EVENT)
+    {
+        return "event";
+    }
+    if (nType == ENGINE_STRUCTURE_LOCATION)
+    {
+        return "location";
+    }
+    if (nType == ENGINE_STRUCTURE_COMMAND)
+    {
+        return "command";
+    }
+    if (nType == ENGINE_STRUCTURE_EFFECT)
+    {
+        return "effect";
+    }
+    if (nType == ENGINE_STRUCTURE_ITEMPROPERTY)
+    {
+        return "itemproperty";
+    }
+    if (nType == ENGINE_STRUCTURE_PLAYER)
+    {
+        return "player";
+    }
+    return "";
+}
+
+#define SET_COMMAND(nCommandId, pCommand) SetCommand(nCommandId, pCommand, #nCommandId)
+
+// PC 0x00675210
+void CVirtualMachineCommands::InitializeCommands()
+{
+    m_pCommands = new CommandFunction[COMMAND_NUM_COMMANDS];
+    for (int nCommand = 0; nCommand < COMMAND_NUM_COMMANDS; nCommand++)
+    {
+        m_pCommands[nCommand] = NULL;
+    }
+
+    SET_COMMAND(COMMAND_PRINTINTEGER, &CVirtualMachineCommands::ExecuteCommandPrintInteger);
+    SET_COMMAND(COMMAND_PRINTFLOAT, &CVirtualMachineCommands::ExecuteCommandPrintFloat);
+    SET_COMMAND(COMMAND_PRINTSTRING, &CVirtualMachineCommands::ExecuteCommandPrintString);
+    SET_COMMAND(COMMAND_PRINTOBJECT, &CVirtualMachineCommands::ExecuteCommandPrintObject);
+    SET_COMMAND(COMMAND_PRINTVECTOR, &CVirtualMachineCommands::ExecuteCommandPrintVector);
+    SET_COMMAND(COMMAND_PRINTTOLOG, &CVirtualMachineCommands::ExecuteCommandPrintToLog);
+    SET_COMMAND(COMMAND_LOGTRACE, &CVirtualMachineCommands::ExecuteCommandLogTrace);
+    SET_COMMAND(COMMAND_PRINTTOLOGANDFLUSH, &CVirtualMachineCommands::ExecuteCommandPrintToLogAndFlush);
+    SET_COMMAND(COMMAND_WARNING, &CVirtualMachineCommands::ExecuteCommandWarning);
+    SET_COMMAND(COMMAND_PROBE, &CVirtualMachineCommands::ExecuteCommandProbe);
+    SET_COMMAND(COMMAND_GETTIME, &CVirtualMachineCommands::ExecuteCommandGetTime);
+    SET_COMMAND(COMMAND_GETLOWRESTIMER, &CVirtualMachineCommands::ExecuteCommandGetLowResTimer);
+    SET_COMMAND(COMMAND_PRINTTOSCREEN, &CVirtualMachineCommands::ExecuteCommandDEBUG_PrintToScreen);
+    SET_COMMAND(COMMAND_PRINTTOLOGWINDOW, &CVirtualMachineCommands::ExecuteCommandPrintToLogWindow);
+    SET_COMMAND(COMMAND_PRINTRESOURCE, &CVirtualMachineCommands::ExecuteCommandPrintResource);
+    SET_COMMAND(COMMAND_SENDTORUNDB, &CVirtualMachineCommands::ExecuteCommandWarning);
+    SET_COMMAND(COMMAND_SENDGAMEEVENTTORUNDB, &CVirtualMachineCommands::ExecuteCommandSendGameEventRunDatabase);
+    SET_COMMAND(COMMAND_TAKESCREENSHOT, &CVirtualMachineCommands::ExecuteCommandTakeScreenshot);
+    SET_COMMAND(COMMAND_SCREENSHOT, &CVirtualMachineCommands::ExecuteCommandScreenshot);
+    SET_COMMAND(COMMAND_GETDEBUGHELPERSENABLED, &CVirtualMachineCommands::ExecuteCommandGetDebugHelpersEnabled);
+    SET_COMMAND(COMMAND_ASSIGNFUNCTION, &CVirtualMachineCommands::ExecuteCommandAssignFunction);
+    SET_COMMAND(COMMAND_DELAYFUNCTION, &CVirtualMachineCommands::ExecuteCommandDelayFunction);
+    SET_COMMAND(COMMAND_EXECUTESCRIPT, &CVirtualMachineCommands::ExecuteCommandDeprecated_ExecuteScript);
+    SET_COMMAND(COMMAND_GETM2DASTRING, &CVirtualMachineCommands::ExecuteCommandGetM2DAString);
+    SET_COMMAND(COMMAND_GETM2DARESOURCE, &CVirtualMachineCommands::ExecuteCommandGetM2DAResource);
+    SET_COMMAND(COMMAND_GETM2DAINT, &CVirtualMachineCommands::ExecuteCommandGetM2DAInt);
+    SET_COMMAND(COMMAND_GETM2DAFLOAT, &CVirtualMachineCommands::ExecuteCommandGetM2DAFloat);
+    SET_COMMAND(COMMAND_GETM2DAROWS, &CVirtualMachineCommands::ExecuteCommandGetM2DARows);
+    SET_COMMAND(COMMAND_GETM2DACOLUMNS, &CVirtualMachineCommands::ExecuteCommandGetM2DAColumns);
+    SET_COMMAND(COMMAND_GETTLKTABLESTRING, &CVirtualMachineCommands::ExecuteCommandGetTlkTableString);
+    SET_COMMAND(COMMAND_GETGAMEDIFFICULTY, &CVirtualMachineCommands::ExecuteCommandGetGameDifficulty);
+    SET_COMMAND(COMMAND_GETGRAPHICSDETAILLEVEL, &CVirtualMachineCommands::ExecuteCommandGetGraphicsDetailLevel);
+    SET_COMMAND(COMMAND_DEBUGSPAWNDEBUGGER, &CVirtualMachineCommands::ExecuteCommandDebugSpawnScriptDebugger);
+    SET_COMMAND(COMMAND_CONSOLECOMMAND, &CVirtualMachineCommands::ExecuteCommandDEBUG_ConsoleCommand);
+    SET_COMMAND(COMMAND_GETCURRENTSCRIPTNAME, &CVirtualMachineCommands::ExecuteCommandGetCurrentScriptName);
+    SET_COMMAND(COMMAND_GETCURRENTSCRIPTRESOURCE, &CVirtualMachineCommands::ExecuteCommandGetCurrentScriptResource);
+    SET_COMMAND(COMMAND_GETGAMEPLOTASSIST, &CVirtualMachineCommands::ExecuteCommandGetGamePlotAssist);
+    SET_COMMAND(COMMAND_GETHASHEDM2DAINT, &CVirtualMachineCommands::ExecuteCommandGetHashedM2DAInt);
+    SET_COMMAND(COMMAND_GETM2DAROWIDFROMROWINDEX, &CVirtualMachineCommands::ExecuteCommandGetM2DARowIdFromRowIndex);
+    SET_COMMAND(COMMAND_GETFACING, &CVirtualMachineCommands::ExecuteCommandGetFacing);
+    SET_COMMAND(COMMAND_SETFACING, &CVirtualMachineCommands::ExecuteCommandSetFacing);
+    SET_COMMAND(COMMAND_GETORIENTATION, &CVirtualMachineCommands::ExecuteCommandGetOrientation);
+    SET_COMMAND(COMMAND_SETORIENTATION, &CVirtualMachineCommands::ExecuteCommandSetOrientation);
+    SET_COMMAND(COMMAND_GETPOSITION, &CVirtualMachineCommands::ExecuteCommandGetPosition);
+    SET_COMMAND(COMMAND_SETPOSITION, &CVirtualMachineCommands::ExecuteCommandSetPosition);
+    SET_COMMAND(COMMAND_SETFACINGPOSITION, &CVirtualMachineCommands::ExecuteCommandSetFacingPosition);
+    SET_COMMAND(COMMAND_SETFACINGOBJECT, &CVirtualMachineCommands::ExecuteCommandSetFacingObject);
+    SET_COMMAND(COMMAND_GETANGLEBETWEENOBJECTS, &CVirtualMachineCommands::ExecuteCommandGetAngleBetweenObjects);
+    SET_COMMAND(COMMAND_RANDOM, &CVirtualMachineCommands::ExecuteCommandRandom);
+    SET_COMMAND(COMMAND_RANDOMFLOAT, &CVirtualMachineCommands::ExecuteCommandRandomFloat);
+    SET_COMMAND(COMMAND_ABS, &CVirtualMachineCommands::ExecuteCommandAbs);
+    SET_COMMAND(COMMAND_FABS, &CVirtualMachineCommands::ExecuteCommandFabs);
+    SET_COMMAND(COMMAND_COS, &CVirtualMachineCommands::ExecuteCommandCos);
+    SET_COMMAND(COMMAND_SIN, &CVirtualMachineCommands::ExecuteCommandSin);
+    SET_COMMAND(COMMAND_TAN, &CVirtualMachineCommands::ExecuteCommandTan);
+    SET_COMMAND(COMMAND_ACOS, &CVirtualMachineCommands::ExecuteCommandAcos);
+    SET_COMMAND(COMMAND_ASIN, &CVirtualMachineCommands::ExecuteCommandAsin);
+    SET_COMMAND(COMMAND_ATAN, &CVirtualMachineCommands::ExecuteCommandAtan);
+    SET_COMMAND(COMMAND_LOG, &CVirtualMachineCommands::ExecuteCommandLog);
+    SET_COMMAND(COMMAND_POW, &CVirtualMachineCommands::ExecuteCommandPow);
+    SET_COMMAND(COMMAND_SQRT, &CVirtualMachineCommands::ExecuteCommandSqrt);
+    SET_COMMAND(COMMAND_GETDISTANCEBETWEENOBJECTS, &CVirtualMachineCommands::ExecuteCommandGetDistanceBetween);
+    SET_COMMAND(COMMAND_GETDISTANCEBETWEENLOCATIONS, &CVirtualMachineCommands::ExecuteCommandGetDistanceBetweenLocations);
+    SET_COMMAND(COMMAND_INTRIGGER, &CVirtualMachineCommands::ExecuteCommandIsInTrigger);
+    SET_COMMAND(COMMAND_ISVECTOREMPTY, &CVirtualMachineCommands::ExecuteCommandIsVectorEmpty);
+    SET_COMMAND(COMMAND_VECTOR, &CVirtualMachineCommands::ExecuteCommandVector);
+    SET_COMMAND(COMMAND_GETVECTORMAGNITUDE, &CVirtualMachineCommands::ExecuteCommandGetVectorMagnitude);
+    SET_COMMAND(COMMAND_GETVECTORNORMALIZE, &CVirtualMachineCommands::ExecuteCommandGetVectorNormalize);
+    SET_COMMAND(COMMAND_ANGLETOVECTOR, &CVirtualMachineCommands::ExecuteCommandAngleToVector);
+    SET_COMMAND(COMMAND_VECTORTOANGLE, &CVirtualMachineCommands::ExecuteCommandVectorToAngle);
+    SET_COMMAND(COMMAND_CHECKLINEOFSIGHTOBJECT, &CVirtualMachineCommands::ExecuteCommandCheckLineOfSightObject);
+    SET_COMMAND(COMMAND_CHECKLINEOFSIGHTPOSITION, &CVirtualMachineCommands::ExecuteCommandCheckLineOfSightVector);
+    SET_COMMAND(COMMAND_INTTOFLOAT, &CVirtualMachineCommands::ExecuteCommandIntToFloat);
+    SET_COMMAND(COMMAND_FLOATTOINT, &CVirtualMachineCommands::ExecuteCommandFloatToInt);
+    SET_COMMAND(COMMAND_INTTOSTRING, &CVirtualMachineCommands::ExecuteCommandIntToString);
+    SET_COMMAND(COMMAND_TOSTRING, &CVirtualMachineCommands::ExecuteCommandToString);
+    SET_COMMAND(COMMAND_STRINGTOINT, &CVirtualMachineCommands::ExecuteCommandHexStringToInt);
+    SET_COMMAND(COMMAND_FLOATTOSTRING, &CVirtualMachineCommands::ExecuteCommandFloatToString);
+    SET_COMMAND(COMMAND_STRINGTOFLOAT, &CVirtualMachineCommands::ExecuteCommandStringToFloat);
+    SET_COMMAND(COMMAND_OBJECTTOSTRING, &CVirtualMachineCommands::ExecuteCommandObjectToString);
+    SET_COMMAND(COMMAND_VECTORTOSTRING, &CVirtualMachineCommands::ExecuteCommandVectorToString);
+    SET_COMMAND(COMMAND_STRINGTOVECTOR, &CVirtualMachineCommands::ExecuteCommandStringToVector);
+    SET_COMMAND(COMMAND_INTTOHEXSTRING, &CVirtualMachineCommands::ExecuteCommandIntToHexString);
+    SET_COMMAND(COMMAND_HEXSTRINGTOINT, &CVirtualMachineCommands::ExecuteCommandHexStringToInt);
+    SET_COMMAND(COMMAND_CHARTOINT, &CVirtualMachineCommands::ExecuteCommandCharToInt);
+    SET_COMMAND(COMMAND_INTTOCHAR, &CVirtualMachineCommands::ExecuteCommandIntToChar);
+    SET_COMMAND(COMMAND_FEETTOMETERS, &CVirtualMachineCommands::ExecuteCommandFeetToMeters);
+    SET_COMMAND(COMMAND_YARDSTOMETERS, &CVirtualMachineCommands::ExecuteCommandYardsToMeters);
+    SET_COMMAND(COMMAND_RESOURCETOSTRING, &CVirtualMachineCommands::ExecuteCommandResourceToString);
+    SET_COMMAND(COMMAND_SPLITSTRING, &CVirtualMachineCommands::ExecuteCommandECSplitString);
+    SET_COMMAND(COMMAND_GETLOCALINT, &CVirtualMachineCommands::ExecuteCommandGetLocalInt);
+    SET_COMMAND(COMMAND_SETLOCALINT, &CVirtualMachineCommands::ExecuteCommandSetLocalInt);
+    SET_COMMAND(COMMAND_GETLOCALFLOAT, &CVirtualMachineCommands::ExecuteCommandGetLocalFloat);
+    SET_COMMAND(COMMAND_SETLOCALFLOAT, &CVirtualMachineCommands::ExecuteCommandSetLocalFloat);
+    SET_COMMAND(COMMAND_GETLOCALSTRING, &CVirtualMachineCommands::ExecuteCommandGetLocalString);
+    SET_COMMAND(COMMAND_SETLOCALSTRING, &CVirtualMachineCommands::ExecuteCommandSetLocalString);
+    SET_COMMAND(COMMAND_GETLOCALOBJECT, &CVirtualMachineCommands::ExecuteCommandGetLocalObject);
+    SET_COMMAND(COMMAND_SETLOCALOBJECT, &CVirtualMachineCommands::ExecuteCommandSetLocalObject);
+    SET_COMMAND(COMMAND_GETLOCALLOCATION, &CVirtualMachineCommands::ExecuteCommandGetLocalLocation);
+    SET_COMMAND(COMMAND_SETLOCALLOCATION, &CVirtualMachineCommands::ExecuteCommandSetLocalLocation);
+    SET_COMMAND(COMMAND_GETLOCALPLAYER, &CVirtualMachineCommands::ExecuteCommandGetLocalPlayer);
+    SET_COMMAND(COMMAND_SETLOCALPLAYER, &CVirtualMachineCommands::ExecuteCommandSetLocalPlayer);
+    SET_COMMAND(COMMAND_GETLOCALEVENT, &CVirtualMachineCommands::ExecuteCommandGetLocalEvent);
+    SET_COMMAND(COMMAND_SETLOCALEVENT, &CVirtualMachineCommands::ExecuteCommandSetLocalEvent);
+    SET_COMMAND(COMMAND_GETLOCALCOMMAND, &CVirtualMachineCommands::ExecuteCommandGetLocalCommand);
+    SET_COMMAND(COMMAND_SETLOCALCOMMAND, &CVirtualMachineCommands::ExecuteCommandSetLocalCommand);
+    SET_COMMAND(COMMAND_GETLOCALEFFECT, &CVirtualMachineCommands::ExecuteCommandGetLocalEffect);
+    SET_COMMAND(COMMAND_SETLOCALEFFECT, &CVirtualMachineCommands::ExecuteCommandSetLocalEffect);
+    SET_COMMAND(COMMAND_GETLOCALITEMPROPERTY, NULL);
+    SET_COMMAND(COMMAND_SETLOCALITEMPROPERTY, NULL);
+    SET_COMMAND(COMMAND_GETLOCALRESOURCE, &CVirtualMachineCommands::ExecuteCommandGetLocalResource);
+    SET_COMMAND(COMMAND_SETLOCALRESOURCE, &CVirtualMachineCommands::ExecuteCommandSetLocalResource);
+    SET_COMMAND(COMMAND_GETSTRINGLENGTH, &CVirtualMachineCommands::ExecuteCommandGetStringLength);
+    SET_COMMAND(COMMAND_STRINGUPPERCASE, &CVirtualMachineCommands::ExecuteCommandStringUpperCase);
+    SET_COMMAND(COMMAND_STRINGLOWERCASE, &CVirtualMachineCommands::ExecuteCommandStringLowerCase);
+    SET_COMMAND(COMMAND_STRINGRIGHT, &CVirtualMachineCommands::ExecuteCommandStringRight);
+    SET_COMMAND(COMMAND_STRINGLEFT, &CVirtualMachineCommands::ExecuteCommandStringLeft);
+    SET_COMMAND(COMMAND_INSERTSTRING, &CVirtualMachineCommands::ExecuteCommandInsertString);
+    SET_COMMAND(COMMAND_SUBSTRING, &CVirtualMachineCommands::ExecuteCommandSubString);
+    SET_COMMAND(COMMAND_FINDSUBSTRING, &CVirtualMachineCommands::ExecuteCommandFindSubString);
+    SET_COMMAND(COMMAND_ISSTRINGEMPTY, &CVirtualMachineCommands::ExecuteCommandIsStringEmpty);
+    SET_COMMAND(COMMAND_GETSTRINGBYSTRID, &CVirtualMachineCommands::ExecuteCommandGetStringByStringId);
+    SET_COMMAND(COMMAND_SIGNALEVENT, &CVirtualMachineCommands::ExecuteCommandSignalEvent);
+    SET_COMMAND(COMMAND_EVENT, &CVirtualMachineCommands::ExecuteCommandEvent);
+    SET_COMMAND(COMMAND_ISEVENTVALID, &CVirtualMachineCommands::ExecuteCommandIsEventValid);
+    SET_COMMAND(COMMAND_GETCURRENTEVENT, &CVirtualMachineCommands::ExecuteCommandGetCurrentEvent);
+    SET_COMMAND(COMMAND_GETEVENTCREATOR, &CVirtualMachineCommands::ExecuteCommandGetEventCreator);
+    SET_COMMAND(COMMAND_SETEVENTCREATOR, &CVirtualMachineCommands::ExecuteCommandSetEventCreator);
+    SET_COMMAND(COMMAND_GETEVENTTYPE, &CVirtualMachineCommands::ExecuteCommandGetEventType);
+    SET_COMMAND(COMMAND_SETEVENTTYPE, &CVirtualMachineCommands::ExecuteCommandSetEventType);
+    SET_COMMAND(COMMAND_GETEVENTINTEGER, &CVirtualMachineCommands::ExecuteCommandGetEventInteger);
+    SET_COMMAND(COMMAND_SETEVENTINTEGER, &CVirtualMachineCommands::ExecuteCommandSetEventInteger);
+    SET_COMMAND(COMMAND_GETEVENTFLOAT, &CVirtualMachineCommands::ExecuteCommandGetEventFloat);
+    SET_COMMAND(COMMAND_SETEVENTFLOAT, &CVirtualMachineCommands::ExecuteCommandSetEventFloat);
+    SET_COMMAND(COMMAND_GETEVENTOBJECT, &CVirtualMachineCommands::ExecuteCommandGetEventObject);
+    SET_COMMAND(COMMAND_SETEVENTOBJECT, &CVirtualMachineCommands::ExecuteCommandSetEventObject);
+    SET_COMMAND(COMMAND_GETEVENTSTRING, &CVirtualMachineCommands::ExecuteCommandGetEventString);
+    SET_COMMAND(COMMAND_SETEVENTSTRING, &CVirtualMachineCommands::ExecuteCommandSetEventString);
+    SET_COMMAND(COMMAND_GETEVENTLOCATION, &CVirtualMachineCommands::ExecuteCommandGetEventLocation);
+    SET_COMMAND(COMMAND_SETEVENTLOCATION, &CVirtualMachineCommands::ExecuteCommandSetEventLocation);
+    SET_COMMAND(COMMAND_GETEVENTRESOURCE, &CVirtualMachineCommands::ExecuteCommandGetEventResource);
+    SET_COMMAND(COMMAND_SETEVENTRESOURCE, &CVirtualMachineCommands::ExecuteCommandSetEventResource);
+    SET_COMMAND(COMMAND_HANDLEEVENT, &CVirtualMachineCommands::ExecuteCommandHandleEvent);
+    SET_COMMAND(COMMAND_SETEVENTSCRIPT, &CVirtualMachineCommands::ExecuteCommandSetEventScript);
+    SET_COMMAND(COMMAND_ENABLEEVENT, &CVirtualMachineCommands::ExecuteCommandEnablevEvent);
+    SET_COMMAND(COMMAND_REGISTEREVENTLISTENER, &CVirtualMachineCommands::ExecuteCommandRegisterEventListener);
+    SET_COMMAND(COMMAND_UNREGISTEREVENTLISTENER, &CVirtualMachineCommands::ExecuteCommandUnregisterEventListener);
+    SET_COMMAND(COMMAND_GETEVENTTARGET, &CVirtualMachineCommands::ExecuteCommandGetEventTarget);
+    SET_COMMAND(COMMAND_DELAYEVENT, &CVirtualMachineCommands::ExecuteCommandDelayEvent);
+    SET_COMMAND(COMMAND_HANDLEEVENT_STRING, &CVirtualMachineCommands::ExecuteCommandHandleEvent_String);
+    SET_COMMAND(COMMAND_ISOBJECTVALID, &CVirtualMachineCommands::ExecuteCommandIsObjectValid);
+    SET_COMMAND(COMMAND_GETOBJECTTYPE, &CVirtualMachineCommands::ExecuteCommandGetObjectType);
+    SET_COMMAND(COMMAND_GETRESREF, &CVirtualMachineCommands::ExecuteCommandGetResRef);
+    SET_COMMAND(COMMAND_GETNAMESTRREF, &CVirtualMachineCommands::ExecuteCommandGetNameStrref);
+    SET_COMMAND(COMMAND_GETTAG, &CVirtualMachineCommands::ExecuteCommandGetTag);
+    SET_COMMAND(COMMAND_SETTAG, &CVirtualMachineCommands::ExecuteCommandSetTag);
+    SET_COMMAND(COMMAND_CREATEOBJECT, &CVirtualMachineCommands::ExecuteCommandCreateObject);
+    SET_COMMAND(COMMAND_GETOBJECTBYTAG, &CVirtualMachineCommands::ExecuteCommandGetObjectByTag);
+    SET_COMMAND(COMMAND_CREATEITEMONOBJECT, &CVirtualMachineCommands::ExecuteCommandCreateItemOnObject);
+    SET_COMMAND(COMMAND_CREATEPOOL, &CVirtualMachineCommands::ExecuteCommandCreatePool);
+    SET_COMMAND(COMMAND_DESTROYOBJECT, &CVirtualMachineCommands::ExecuteCommandDestroyObject);
+    SET_COMMAND(COMMAND_ISDESTROYABLE, &CVirtualMachineCommands::ExecuteCommandIsDestroyable);
+    SET_COMMAND(COMMAND_SETDESTROYABLE, &CVirtualMachineCommands::ExecuteCommandSetDestroyable);
+    SET_COMMAND(COMMAND_ISPLOT, &CVirtualMachineCommands::ExecuteCommandIsPlot);
+    SET_COMMAND(COMMAND_SETPLOT, &CVirtualMachineCommands::ExecuteCommandSetPlot);
+    SET_COMMAND(COMMAND_ISIMMORTAL, &CVirtualMachineCommands::ExecuteCommandIsImmortal);
+    SET_COMMAND(COMMAND_SETIMMORTAL, &CVirtualMachineCommands::ExecuteCommandEngine_SetImmortal);
+    SET_COMMAND(COMMAND_GETAILEVEL, &CVirtualMachineCommands::ExecuteCommandGetAILevel);
+    SET_COMMAND(COMMAND_SETAILEVEL, &CVirtualMachineCommands::ExecuteCommandSetAILevel);
+    SET_COMMAND(COMMAND_GETAREA, &CVirtualMachineCommands::ExecuteCommandGetAttackTarget);
+    SET_COMMAND(COMMAND_GETMODULE, &CVirtualMachineCommands::ExecuteCommandGetModule);
+    SET_COMMAND(COMMAND_ISITEMIDENTIFIED, &CVirtualMachineCommands::ExecuteCommandIsItemIdentified);
+    SET_COMMAND(COMMAND_SETITEMIDENTIFIED, &CVirtualMachineCommands::ExecuteCommandIsItemIdentified);
+    SET_COMMAND(COMMAND_GETITEMIDENTIFYLOREDIFFICULTY, &CVirtualMachineCommands::ExecuteCommandIsItemIdentified);
+    SET_COMMAND(COMMAND_SETITEMIDENTIFYLOREDIFFICULTY, &CVirtualMachineCommands::ExecuteCommandIsItemIdentified);
+    SET_COMMAND(COMMAND_RESTOREOBJECT, &CVirtualMachineCommands::ExecuteCommandIsItemIdentified);
+    SET_COMMAND(COMMAND_GETCREATURESTEALTHMODE, &CVirtualMachineCommands::ExecuteCommandIsItemIdentified);
+    SET_COMMAND(COMMAND_ISCREATURESKILLSUCCESSFUL, &CVirtualMachineCommands::ExecuteCommandIsItemIdentified);
+    SET_COMMAND(COMMAND_ISCONJURING, &CVirtualMachineCommands::ExecuteCommandIsConjuring);
+    SET_COMMAND(COMMAND_GETACTIVE, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_SETACTIVE, &CVirtualMachineCommands::ExecuteCommandSetObjectActive);
+    SET_COMMAND(COMMAND_SETAIMLOOPDURATION, &CVirtualMachineCommands::ExecuteCommandSetAimLoopDuration);
+    SET_COMMAND(COMMAND_SETATTACKDURATION, &CVirtualMachineCommands::ExecuteCommandSetAimLoopDuration);
+    SET_COMMAND(COMMAND_GETALLOBJECTSINSHAPE, &CVirtualMachineCommands::ExecuteCommandGetObjectsInShape);
+    SET_COMMAND(COMMAND_FILTEROBJECTSINSHAPE, &CVirtualMachineCommands::ExecuteCommandGetObjectsInShape);
+    SET_COMMAND(COMMAND_GETCREATURESINMELEERING, &CVirtualMachineCommands::ExecuteCommandGetCreaturesInMeleeRing);
+    SET_COMMAND(COMMAND_GETMELEERINGPOSITION, &CVirtualMachineCommands::ExecuteCommandGetMeleeRingPosition);
+    SET_COMMAND(COMMAND_PLAYOVERLAYANIMATION, &CVirtualMachineCommands::ExecuteCommandPlayAdditiveAnimation);
+    SET_COMMAND(COMMAND_SETFORCEVISIBLE, &CVirtualMachineCommands::ExecuteCommandSetObjectAlwaysVisible);
+    SET_COMMAND(COMMAND_FIREPROJECTILE, &CVirtualMachineCommands::ExecuteCommandFireProjectile);
+    SET_COMMAND(COMMAND_FIREHOMINGPROJECTILE, &CVirtualMachineCommands::ExecuteCommandFireProjectile);
+    SET_COMMAND(COMMAND_SETPROJECTILEIMPACTEVENT, &CVirtualMachineCommands::ExecuteCommandSetProjectileImpactEvent);
+    SET_COMMAND(COMMAND_SETINTERACTIVE, &CVirtualMachineCommands::ExecuteCommandSetObjectInteractive);
+    SET_COMMAND(COMMAND_GETINTERACTIVE, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_GETISHUMANOID, &CVirtualMachineCommands::ExecuteCommandIsHumanoid);
+    SET_COMMAND(COMMAND_SCALEEQUIPPEDITEMS, &CVirtualMachineCommands::ExecuteCommandScaleEquippedItems);
+    SET_COMMAND(COMMAND_ISMOVING, &CVirtualMachineCommands::ExecuteCommandIsMoving);
+    SET_COMMAND(COMMAND_UPDATETHREATTABLE, &CVirtualMachineCommands::ExecuteCommandUpdateThreatTable);
+    SET_COMMAND(COMMAND_CLEARENEMYTHREAT, &CVirtualMachineCommands::ExecuteCommandClearEnemyThreat);
+    SET_COMMAND(COMMAND_CLEARTHREATTABLE, &CVirtualMachineCommands::ExecuteCommandClearThreatTable);
+    SET_COMMAND(COMMAND_GETTHREATTABLESIZE, &CVirtualMachineCommands::ExecuteCommandGetThreatTableSize);
+    SET_COMMAND(COMMAND_GETTHREATENEMY, &CVirtualMachineCommands::ExecuteCommandGetThreatEnemy);
+    SET_COMMAND(COMMAND_GETTHREATVALUEBYINDEX, &CVirtualMachineCommands::ExecuteCommandGetThreatValueByIndex);
+    SET_COMMAND(COMMAND_GETTHREATVALUEBYOBJECTID, &CVirtualMachineCommands::ExecuteCommandGetThreatValueByObjectID);
+    SET_COMMAND(COMMAND_GETHEALTH, &CVirtualMachineCommands::ExecuteCommandGetHealth);
+    SET_COMMAND(COMMAND_SETHEALTH, &CVirtualMachineCommands::ExecuteCommandSetPlaceableHealth);
+    SET_COMMAND(COMMAND_GETMAXHEALTH, &CVirtualMachineCommands::ExecuteCommandDeprecated_GetMaxHealth);
+    SET_COMMAND(COMMAND_SETMAXHEALTH, &CVirtualMachineCommands::ExecuteCommandSetMaxHealth);
+    SET_COMMAND(COMMAND_ISDEAD, &CVirtualMachineCommands::ExecuteCommandIsDead);
+    SET_COMMAND(COMMAND_HASDEATHEFFECT, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_GETCREATURESTAMINA, &CVirtualMachineCommands::ExecuteCommandGetCreatureMana);
+    SET_COMMAND(COMMAND_SETCREATURESTAMINA, &CVirtualMachineCommands::ExecuteCommandSetCreatureMana);
+    SET_COMMAND(COMMAND_GETCREATUREMAXSTAMINA, &CVirtualMachineCommands::ExecuteCommandGetCreatureMaxMana);
+    SET_COMMAND(COMMAND_SETCREATUREMAXSTAMINA, &CVirtualMachineCommands::ExecuteCommandSetCreatureMaxMana);
+    SET_COMMAND(COMMAND_GETCREATUREMANA, &CVirtualMachineCommands::ExecuteCommandGetCreatureMana);
+    SET_COMMAND(COMMAND_SETCREATUREMANA, &CVirtualMachineCommands::ExecuteCommandSetCreatureMana);
+    SET_COMMAND(COMMAND_GETCREATUREMAXMANA, &CVirtualMachineCommands::ExecuteCommandGetCreatureMaxMana);
+    SET_COMMAND(COMMAND_SETCREATUREMAXMANA, &CVirtualMachineCommands::ExecuteCommandSetCreatureMaxMana);
+    SET_COMMAND(COMMAND_GETCREATUREATTRIBUTE, &CVirtualMachineCommands::ExecuteCommandGetCreatureAttribute);
+    SET_COMMAND(COMMAND_GETCREATUREPROPERTY, &CVirtualMachineCommands::ExecuteCommandGetCreatureProperty);
+    SET_COMMAND(COMMAND_GETCREATUREPROPERTYTYPE, &CVirtualMachineCommands::ExecuteCommandGetCreaturePropertyType);
+    SET_COMMAND(COMMAND_SETCREATUREPROPERTY, &CVirtualMachineCommands::ExecuteCommandSetCreatureProperty);
+    SET_COMMAND(COMMAND_UPDATECREATUREPROPERTY, &CVirtualMachineCommands::ExecuteCommandUpdateCreatureProperty);
+    SET_COMMAND(COMMAND_HASSPELL, NULL);
+    SET_COMMAND(COMMAND_ADDSPELL, NULL);
+    SET_COMMAND(COMMAND_REMOVESPELL, NULL);
+    SET_COMMAND(COMMAND_GETHASABILITY, &CVirtualMachineCommands::ExecuteCommandHasAbility);
+    SET_COMMAND(COMMAND_ISABILITYAVAILABLE, &CVirtualMachineCommands::ExecuteCommandIsAbilityAvailable);
+    SET_COMMAND(COMMAND_ADDABILITY, &CVirtualMachineCommands::ExecuteCommandHasAbility);
+    SET_COMMAND(COMMAND_REMOVEABILITY, &CVirtualMachineCommands::ExecuteCommandHasAbility);
+    SET_COMMAND(COMMAND_GETABILITYCOUNT, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_GETABILITYLIST, &CVirtualMachineCommands::ExecuteCommandGetAbilityList);
+    SET_COMMAND(COMMAND_GETCREATURESKILLRANK, NULL);
+    SET_COMMAND(COMMAND_SETCREATURESKILLRANK, NULL);
+    SET_COMMAND(COMMAND_SETCREATUREXP, NULL);
+    SET_COMMAND(COMMAND_GETCREATUREXP, NULL);
+    SET_COMMAND(COMMAND_ADDCREATUREXP, NULL);
+    SET_COMMAND(COMMAND_REMOVECREATUREXP, NULL);
+    SET_COMMAND(COMMAND_GETCREATUREALIGNMENT, NULL);
+    SET_COMMAND(COMMAND_SETCREATUREALIGNMENT, NULL);
+    SET_COMMAND(COMMAND_GETCREATURERANK, &CVirtualMachineCommands::ExecuteCommandGetCreatureRank);
+    SET_COMMAND(COMMAND_SETCREATURERANK, &CVirtualMachineCommands::ExecuteCommandSetCreatureRank);
+    SET_COMMAND(COMMAND_GETCANDIEPERMANENTLY, &CVirtualMachineCommands::ExecuteCommandGetCanDiePermanently);
+    SET_COMMAND(COMMAND_GETCOMBATANTTYPE, &CVirtualMachineCommands::ExecuteCommandGetCombatantType);
+    SET_COMMAND(COMMAND_GETCREATURETREASURECATEGORY, &CVirtualMachineCommands::ExecuteCommandGetCreatureTreasureCategory);
+    SET_COMMAND(COMMAND_SETCLASSRANK, &CVirtualMachineCommands::ExecuteCommandSetClassRank);
+    SET_COMMAND(COMMAND_GETCLASSRANK, &CVirtualMachineCommands::ExecuteCommandGetClassRank);
+    SET_COMMAND(COMMAND_SHOWASALLYONMAP, &CVirtualMachineCommands::ExecuteCommandShowAsAllyOnMap);
+    SET_COMMAND(COMMAND_BACKGROUNDDEFAULTSINDEX, &CVirtualMachineCommands::ExecuteCommandGetBackgroundDefaultsIndex);
+    SET_COMMAND(COMMAND_GETCREATUREGENDER, &CVirtualMachineCommands::ExecuteCommandGetCreatureGender);
+    SET_COMMAND(COMMAND_SETCREATUREGENDER, &CVirtualMachineCommands::ExecuteCommandSetCreatureGender);
+    SET_COMMAND(COMMAND_GETCREATURESIZE, NULL);
+    SET_COMMAND(COMMAND_SETCREATURESIZE, NULL);
+    SET_COMMAND(COMMAND_GETCREATURESPEED, NULL);
+    SET_COMMAND(COMMAND_SETCREATURESPEED, NULL);
+    SET_COMMAND(COMMAND_GETCREATURERACIALTYPE, &CVirtualMachineCommands::ExecuteCommandGetCreatureRacialType);
+    SET_COMMAND(COMMAND_SETCREATURERACIALTYPE, &CVirtualMachineCommands::ExecuteCommandSetCreatureRacialType);
+    SET_COMMAND(COMMAND_GETCREATUREAGE, NULL);
+    SET_COMMAND(COMMAND_SETCREATUREAGE, NULL);
+    SET_COMMAND(COMMAND_SETCREATUREAPPEARANCE, NULL);
+    SET_COMMAND(COMMAND_GETNAME, &CVirtualMachineCommands::ExecuteCommandGetName);
+    SET_COMMAND(COMMAND_SETNAME, &CVirtualMachineCommands::ExecuteCommandSetName);
+    SET_COMMAND(COMMAND_SETLOCNAME, &CVirtualMachineCommands::ExecuteCommandSetLocName);
+    SET_COMMAND(COMMAND_GETRANDOMNAME, NULL);
+    SET_COMMAND(COMMAND_GETCREATUREGORELEVEL, &CVirtualMachineCommands::ExecuteCommandGetCreatureGoreLevel);
+    SET_COMMAND(COMMAND_SETCREATUREGORELEVEL, &CVirtualMachineCommands::ExecuteCommandSetCreatureGoreLevel);
+    SET_COMMAND(COMMAND_GETAPPEARANCETYPE, &CVirtualMachineCommands::ExecuteCommandGetAppearanceType);
+    SET_COMMAND(COMMAND_SETAPPEARANCETYPE, &CVirtualMachineCommands::ExecuteCommandSetAppearanceType);
+    SET_COMMAND(COMMAND_GETITEMHERALDRY, &CVirtualMachineCommands::ExecuteCommandGetItemHeraldry);
+    SET_COMMAND(COMMAND_SETITEMHERALDRY, &CVirtualMachineCommands::ExecuteCommandSetItemHeraldry);
+    SET_COMMAND(COMMAND_SETCREATUREISGHOST, &CVirtualMachineCommands::ExecuteCommandSetObjectInteractive);
+    SET_COMMAND(COMMAND_SETCREATUREISSTATUE, &CVirtualMachineCommands::ExecuteCommandSetObjectInteractive);
+    SET_COMMAND(COMMAND_SETCREATURES_TIME_BEFORE_DECAY, &CVirtualMachineCommands::ExecuteCommandSetCreaturesGlobalMaxTimeBeforeDecay);
+    SET_COMMAND(COMMAND_SETBODYBAG_DECAY_DELAY, &CVirtualMachineCommands::ExecuteCommandSetObjectInteractive);
+    SET_COMMAND(COMMAND_GETAREAPROPERTIES, NULL);
+    SET_COMMAND(COMMAND_SETAREAPROPERTIES, NULL);
+    SET_COMMAND(COMMAND_GETOBJECTSINAREA, &CVirtualMachineCommands::ExecuteCommandGetObjectsInArea);
+    SET_COMMAND(COMMAND_DOAREATRANSITION, &CVirtualMachineCommands::ExecuteCommandDoAreaTransition);
+    SET_COMMAND(COMMAND_LINKAREAMINIMAPS, &CVirtualMachineCommands::ExecuteCommandLinkAreaMiniMaps);
+    SET_COMMAND(COMMAND_SETSHAREDCHARAREANAME, &CVirtualMachineCommands::ExecuteCommandSetPartyPickerStage);
+    SET_COMMAND(COMMAND_GETAREAOFEFFECTCREATOR, NULL);
+    SET_COMMAND(COMMAND_GETCLUSTERCENTER, &CVirtualMachineCommands::ExecuteCommandGetClusterCenter);
+    SET_COMMAND(COMMAND_GETAOEFLAGS, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_SETAOEFLAGS, &CVirtualMachineCommands::ExecuteCommandSetObjectInteractive);
+    SET_COMMAND(COMMAND_ISINAOE, &CVirtualMachineCommands::ExecuteCommandIsInAOE);
+    SET_COMMAND(COMMAND_GETCREATURESINAOE, &CVirtualMachineCommands::ExecuteCommandGetObjectsInArea);
+    SET_COMMAND(COMMAND_GETABILITIESDUETOAOES, &CVirtualMachineCommands::ExecuteCommandGetAbilitiesDueToAOEs);
+    SET_COMMAND(COMMAND_SETINDIVIDUALIMPACTAOEEVENT, &CVirtualMachineCommands::ExecuteCommandSetIndividualImpactAOEEvent);
+    SET_COMMAND(COMMAND_GETOPENSTATE, NULL);
+    SET_COMMAND(COMMAND_ISUSEABLE, NULL);
+    SET_COMMAND(COMMAND_SETUSEABLE, NULL);
+    SET_COMMAND(COMMAND_ISCONTAINER, NULL);
+    SET_COMMAND(COMMAND_SETCONTAINER, NULL);
+    SET_COMMAND(COMMAND_GETPLACEABLESTATE, &CVirtualMachineCommands::ExecuteCommandGetPlaceableState);
+    SET_COMMAND(COMMAND_SETPLACEABLESTATE, &CVirtualMachineCommands::ExecuteCommandSetPlaceableState);
+    SET_COMMAND(COMMAND_GETTRANSITIONTARGET, NULL);
+    SET_COMMAND(COMMAND_SETTRANSITIONTARGET, NULL);
+    SET_COMMAND(COMMAND_ISDOORCOMMANDPOSSIBLE, NULL);
+    SET_COMMAND(COMMAND_SETPLACEABLEACTIONRESULT, &CVirtualMachineCommands::ExecuteCommandSetPlaceableActionResult);
+    SET_COMMAND(COMMAND_GETPLACEABLEACTION, &CVirtualMachineCommands::ExecuteCommandGetPlaceableAction);
+    SET_COMMAND(COMMAND_GETPLACEABLEBASETYPE, &CVirtualMachineCommands::ExecuteCommandGetPlaceableBaseType);
+    SET_COMMAND(COMMAND_GETPLACEABLEAUTOREMOVEKEY, &CVirtualMachineCommands::ExecuteCommandGetPlaceableAutoRemoveKey);
+    SET_COMMAND(COMMAND_GETPLACEABLEKEYREQUIRED, &CVirtualMachineCommands::ExecuteCommandGetPlaceableKeyRequired);
+    SET_COMMAND(COMMAND_GETPLACEABLEKEYTAG, &CVirtualMachineCommands::ExecuteCommandGetPlaceableKeyTag);
+    SET_COMMAND(COMMAND_GETPLACEABLEPICKLOCKLEVEL, &CVirtualMachineCommands::ExecuteCommandGetPlaceablePickLockLevel);
+    SET_COMMAND(COMMAND_GETPLACEABLETREASURERANK, &CVirtualMachineCommands::ExecuteCommandGetPlaceableTreasureRank);
+    SET_COMMAND(COMMAND_GETPLACEABLETREASURECATEGORY, &CVirtualMachineCommands::ExecuteCommandGetPlaceableTreasureCategory);
+    SET_COMMAND(COMMAND_GETPLACEABLEPOPUPTEXT, &CVirtualMachineCommands::ExecuteCommandGetPlaceablePopupText);
+    SET_COMMAND(COMMAND_GETCREATUREBODYBAG, &CVirtualMachineCommands::ExecuteCommandGetCreatureBodyBag);
+    SET_COMMAND(COMMAND_GETITEMVALUE, &CVirtualMachineCommands::ExecuteCommandGetItemValue);
+    SET_COMMAND(COMMAND_GETITEMTYPE, NULL);
+    SET_COMMAND(COMMAND_GETITEMDEFENSEVALUE, NULL);
+    SET_COMMAND(COMMAND_ISWEAPONRANGED, NULL);
+    SET_COMMAND(COMMAND_ISITEMDROPPABLE, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_SETITEMDROPPABLE, &CVirtualMachineCommands::ExecuteCommandSetObjectInteractive);
+    SET_COMMAND(COMMAND_ISITEMSTOLEN, NULL);
+    SET_COMMAND(COMMAND_SETITEMSTOLEN, NULL);
+    SET_COMMAND(COMMAND_GETMAXITEMSTACKSIZE, &CVirtualMachineCommands::ExecuteCommandGetMaxItemStackSize);
+    SET_COMMAND(COMMAND_SETMAXITEMSTACKSIZE, NULL);
+    SET_COMMAND(COMMAND_GETITEMSTACKSIZE, &CVirtualMachineCommands::ExecuteCommandGetMaxItemStackSize);
+    SET_COMMAND(COMMAND_SETITEMSTACKSIZE, &CVirtualMachineCommands::ExecuteCommandSetItemStackSize);
+    SET_COMMAND(COMMAND_HASITEMPROPERTY, NULL);
+    SET_COMMAND(COMMAND_GETITEMATTACKRATING, &CVirtualMachineCommands::ExecuteCommandGetItemAttackRating);
+    SET_COMMAND(COMMAND_GETBASEITEMTYPE, &CVirtualMachineCommands::ExecuteCommandGetBaseItemType);
+    SET_COMMAND(COMMAND_GETITEMMATERIALTYPE, &CVirtualMachineCommands::ExecuteCommandGetItemMaterialType);
+    SET_COMMAND(COMMAND_SETITEMMATERIALTYPE, &CVirtualMachineCommands::ExecuteCommandSetItemMaterialType);
+    SET_COMMAND(COMMAND_GETITEMMATERIALPROGRESSION, &CVirtualMachineCommands::ExecuteCommandGetItemMaterialProgression);
+    SET_COMMAND(COMMAND_GETITEMSININVENTORY, &CVirtualMachineCommands::ExecuteCommandGetItemsInInventory);
+    SET_COMMAND(COMMAND_GETITEMABILITYID, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_SETITEMABILITYID, &CVirtualMachineCommands::ExecuteCommandSetItemAbilityId);
+    SET_COMMAND(COMMAND_GETITEMSTAT, &CVirtualMachineCommands::ExecuteCommandGetItemStat);
+    SET_COMMAND(COMMAND_CANUSEITEM, &CVirtualMachineCommands::ExecuteCommandCanUseItem);
+    SET_COMMAND(COMMAND_SETCRREATURECANUSEITEM, &CVirtualMachineCommands::ExecuteCommandSetObjectInteractive);
+    SET_COMMAND(COMMAND_SETITEMDAMAGED, &CVirtualMachineCommands::ExecuteCommandSetObjectInteractive);
+    SET_COMMAND(COMMAND_GETITEMDAMAGED, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_ISITEMSTEALABLE, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_GETITEMUNIQUE, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_GETITEMSUBITEMS, &CVirtualMachineCommands::ExecuteCommandGetItemSubItems);
+    SET_COMMAND(COMMAND_ADDITEMSUBITEM, &CVirtualMachineCommands::ExecuteCommandAddItemSubItem);
+    SET_COMMAND(COMMAND_REMOVEITEMSUBITEM, &CVirtualMachineCommands::ExecuteCommandRemoveItemSubItem);
+    SET_COMMAND(COMMAND_LOADITEMSFROMTEMPLATE, &CVirtualMachineCommands::ExecuteCommandLoadItemsFromTemplate);
+    SET_COMMAND(COMMAND_GETITEMEQUIPSLOT, &CVirtualMachineCommands::ExecuteCommandGetItemEquipSlot);
+    SET_COMMAND(COMMAND_SETITEMIRREMOVABLE, &CVirtualMachineCommands::ExecuteCommandSetItemIrremovable);
+    SET_COMMAND(COMMAND_ISITEMIRREMOVABLE, &CVirtualMachineCommands::ExecuteCommandIsItemIrremovable);
+    SET_COMMAND(COMMAND_SETITEMINDESTRUCTIBLE, &CVirtualMachineCommands::ExecuteCommandSetItemIndestructible);
+    SET_COMMAND(COMMAND_ISITEMINDESTRUCTIBLE, &CVirtualMachineCommands::ExecuteCommandIsItemIndestructible);
+    SET_COMMAND(COMMAND_ADDITEMPROPERTY, &CVirtualMachineCommands::ExecuteCommandAddItemProperty);
+    SET_COMMAND(COMMAND_REMOVEITEMPROPERTY, &CVirtualMachineCommands::ExecuteCommandRemoveItemProperty);
+    SET_COMMAND(COMMAND_GETITEMPROPERTIES, &CVirtualMachineCommands::ExecuteCommandGetItemProperties);
+    SET_COMMAND(COMMAND_GETITEMPROPERTYPOWER, &CVirtualMachineCommands::ExecuteCommandGetItemPropertyPower);
+    SET_COMMAND(COMMAND_GETPARTYPOOLLIST, &CVirtualMachineCommands::ExecuteCommandGetPartyPoolList);
+    SET_COMMAND(COMMAND_ADDTOPARTY, &CVirtualMachineCommands::ExecuteCommandAddToParty);
+    SET_COMMAND(COMMAND_REMOVEFROMPARTY, &CVirtualMachineCommands::ExecuteCommandRemoveFromParty);
+    SET_COMMAND(COMMAND_GETPARTYSIZE, &CVirtualMachineCommands::ExecuteCommandGetPartySize);
+    SET_COMMAND(COMMAND_GETPARTYLIST, &CVirtualMachineCommands::ExecuteCommandGetPartyList);
+    SET_COMMAND(COMMAND_GETFOLLOWERSTATE, &CVirtualMachineCommands::ExecuteCommandGetFollowerState);
+    SET_COMMAND(COMMAND_SETFOLLOWERSTATE, &CVirtualMachineCommands::ExecuteCommandSetFollowerState);
+    SET_COMMAND(COMMAND_GETFOLLOWERSUBSTATE, &CVirtualMachineCommands::ExecuteCommandGetFollowerSubState);
+    SET_COMMAND(COMMAND_SETFOLLOWERSUBSTATE, &CVirtualMachineCommands::ExecuteCommandSetFollowerSubState);
+    SET_COMMAND(COMMAND_ISFOLLOWERLOCKED, &CVirtualMachineCommands::ExecuteCommandIsFollowerLocked);
+    SET_COMMAND(COMMAND_SETFOLLOWERLOCKED, &CVirtualMachineCommands::ExecuteCommandSetFollowerLocked);
+    SET_COMMAND(COMMAND_GETFOLLOWPARTYLEADER, &CVirtualMachineCommands::ExecuteCommandGetFollowPartyLeader);
+    SET_COMMAND(COMMAND_SETFOLLOWPARTYLEADER, &CVirtualMachineCommands::ExecuteCommandSetFollowPartyLeader);
+    SET_COMMAND(COMMAND_ISFOLLOWER, &CVirtualMachineCommands::ExecuteCommandIsFollower);
+    SET_COMMAND(COMMAND_ISCONTROLLED, &CVirtualMachineCommands::ExecuteCommandIsControlled);
+    SET_COMMAND(COMMAND_SHOWDEATHSCREEN, &CVirtualMachineCommands::ExecuteCommandShowDeathScreen);
+    SET_COMMAND(COMMAND_SETDEATHHINT, &CVirtualMachineCommands::ExecuteCommandSetDeathHint);
+    SET_COMMAND(COMMAND_SETLOADHINT, &CVirtualMachineCommands::ExecuteCommandSetLoadHint);
+    SET_COMMAND(COMMAND_SETLOADIMAGE, &CVirtualMachineCommands::ExecuteCommandWarning);
+    SET_COMMAND(COMMAND_SETCONTROLLABLE, &CVirtualMachineCommands::ExecuteCommandSetControllable);
+    SET_COMMAND(COMMAND_SETPRIMARYCONTROLLED, &CVirtualMachineCommands::ExecuteCommandSetPrimaryControlled);
+    SET_COMMAND(COMMAND_ADJUSTFOLLOWERAPPROVAL, &CVirtualMachineCommands::ExecuteCommandAdjustFollowerApproval);
+    SET_COMMAND(COMMAND_GETFOLLOWERAPPROVAL, &CVirtualMachineCommands::ExecuteCommandGetFollowerApproval);
+    SET_COMMAND(COMMAND_SETFOLLOWERAPPROVALENABLED, &CVirtualMachineCommands::ExecuteCommandSetFollowerApprovalEnabled);
+    SET_COMMAND(COMMAND_SETFOLLOWERAPPROVALDESCRIPTION, &CVirtualMachineCommands::ExecuteCommandSetFollowerApprovalDescription);
+    SET_COMMAND(COMMAND_GETPARTYLEADER, &CVirtualMachineCommands::ExecuteCommandGetPartyLeader);
+    SET_COMMAND(COMMAND_SETPARTYLEADER, &CVirtualMachineCommands::ExecuteCommandSetPartyLeader);
+    SET_COMMAND(COMMAND_ADDNONPARTYFOLLOWER, &CVirtualMachineCommands::ExecuteCommandAddNonPartyFollower);
+    SET_COMMAND(COMMAND_REMOVENONPARTYFOLLOWER, &CVirtualMachineCommands::ExecuteCommandRemoveNonPartyFollower);
+    SET_COMMAND(COMMAND_GETFOLLOWERWOULDBELOCATION, &CVirtualMachineCommands::ExecuteCommandGetFollowerWouldBeLocation);
+    SET_COMMAND(COMMAND_SETCAMERAZOOM, &CVirtualMachineCommands::ExecuteCommandSetZoomLevel);
+    SET_COMMAND(COMMAND_GETPACKAGE, &CVirtualMachineCommands::ExecuteCommandGetPackage);
+    SET_COMMAND(COMMAND_GETPACKAGEAI, &CVirtualMachineCommands::ExecuteCommandGetPackageAI);
+    SET_COMMAND(COMMAND_ISPARTYAIENABLED, &CVirtualMachineCommands::ExecuteCommandIsPartyAIEnabled);
+    SET_COMMAND(COMMAND_GETNUMTACTICS, &CVirtualMachineCommands::ExecuteCommandGetNumTactics);
+    SET_COMMAND(COMMAND_SETNUMTACTICS, &CVirtualMachineCommands::ExecuteCommandSetNumTactics);
+    SET_COMMAND(COMMAND_ISTACTICENABLED, &CVirtualMachineCommands::ExecuteCommandIsTacticEnabled);
+    SET_COMMAND(COMMAND_GETTACTICTARGETTYPE, &CVirtualMachineCommands::ExecuteCommandGetTacticTargetType);
+    SET_COMMAND(COMMAND_GETTACTICTARGETOBJECT, &CVirtualMachineCommands::ExecuteCommandGetTacticTargetObject);
+    SET_COMMAND(COMMAND_GETTACTICCONDITION, &CVirtualMachineCommands::ExecuteCommandGetTacticCondition);
+    SET_COMMAND(COMMAND_GETTACTICCONDITIONOBJECT, &CVirtualMachineCommands::ExecuteCommandGetTacticConditionObject);
+    SET_COMMAND(COMMAND_GETTACTICCOMMAND, &CVirtualMachineCommands::ExecuteCommandGetTacticCommand);
+    SET_COMMAND(COMMAND_GETTACTICCOMMANDPARAM, &CVirtualMachineCommands::ExecuteCommandGetTacticCommandParam);
+    SET_COMMAND(COMMAND_GETTACTICCOMMANDITEM, &CVirtualMachineCommands::ExecuteCommandGetTacticCommandItemTag);
+    SET_COMMAND(COMMAND_SETTACTICENTRY, &CVirtualMachineCommands::ExecuteCommandSetTacticEntry);
+    SET_COMMAND(COMMAND_GETTACTICPRESETID, &CVirtualMachineCommands::ExecuteCommandGetTacticPresetID);
+    SET_COMMAND(COMMAND_SETTACTICPRESETID, &CVirtualMachineCommands::ExecuteCommandSetTacticPresetID);
+    SET_COMMAND(COMMAND_ADDTACTICPRESETID, &CVirtualMachineCommands::ExecuteCommandAddTacticPresetID);
+    SET_COMMAND(COMMAND_GETITEMINEQUIPSLOT, &CVirtualMachineCommands::ExecuteCommandGetItemInEquipSlot);
+    SET_COMMAND(COMMAND_ADDITEMTOINVENTORY, NULL);
+    SET_COMMAND(COMMAND_REMOVEITEMFROMINVENTORY, &CVirtualMachineCommands::ExecuteCommandRemoveItem);
+    SET_COMMAND(COMMAND_REMOVEITEMSBYTAG, &CVirtualMachineCommands::ExecuteCommandRemoveItemsByTag);
+    SET_COMMAND(COMMAND_COUNTITEMSBYTAG, &CVirtualMachineCommands::ExecuteCommandCountItemsByTag);
+    SET_COMMAND(COMMAND_ADDGOLD, &CVirtualMachineCommands::ExecuteCommandAddCreatureMoney);
+    SET_COMMAND(COMMAND_REMOVEGOLD, NULL);
+    SET_COMMAND(COMMAND_GETGOLD, &CVirtualMachineCommands::ExecuteCommandGetCreatureMoney);
+    SET_COMMAND(COMMAND_SETGOLD, &CVirtualMachineCommands::ExecuteCommandSetCreatureMoney);
+    SET_COMMAND(COMMAND_OPENINVENTORY, &CVirtualMachineCommands::ExecuteCommandOpenInventory);
+    SET_COMMAND(COMMAND_GETITEMPOSSESSEDBY, &CVirtualMachineCommands::ExecuteCommandGetItemPossessedBy);
+    SET_COMMAND(COMMAND_SWITCHWEAPONSET, &CVirtualMachineCommands::ExecuteCommandSwitchWeaponSet);
+    SET_COMMAND(COMMAND_GETACTIVEWEAPONSET, &CVirtualMachineCommands::ExecuteCommandGetActiveWeaponSet);
+    SET_COMMAND(COMMAND_EQUIPITEM, &CVirtualMachineCommands::ExecuteCommandEquipItem);
+    SET_COMMAND(COMMAND_UNEQUIPITEM, &CVirtualMachineCommands::ExecuteCommandEquipItem);
+    SET_COMMAND(COMMAND_GETWEAPONSUNSHEATHEDSTATUS, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_SETCANCHANGEEQUIPMENT, &CVirtualMachineCommands::ExecuteCommandSetCanChangeEquipment);
+    SET_COMMAND(COMMAND_GETMAXINVENTORYSIZE, &CVirtualMachineCommands::ExecuteCommandGetMaxInventorySize);
+    SET_COMMAND(COMMAND_SETMAXINVENTORYSIZE, &CVirtualMachineCommands::ExecuteCommandSetMaxInventorySize);
+    SET_COMMAND(COMMAND_STOREPARTYINVENTORY, &CVirtualMachineCommands::ExecuteCommandStorePartyInventory);
+    SET_COMMAND(COMMAND_STOREFOLLOWERINVENTORY, &CVirtualMachineCommands::ExecuteCommandStoreFollowerInventory);
+    SET_COMMAND(COMMAND_RESTOREPARTYINVENTORY, &CVirtualMachineCommands::ExecuteCommandRestorePartyInventory);
+    SET_COMMAND(COMMAND_RESTOREFOLLOWERINVENTORY, &CVirtualMachineCommands::ExecuteCommandRestoreFollowerInventory);
+    SET_COMMAND(COMMAND_MOVEITEM, &CVirtualMachineCommands::ExecuteCommandMoveItem);
+    SET_COMMAND(COMMAND_MOVEALLITEMS, &CVirtualMachineCommands::ExecuteCommandMoveAllItems);
+    SET_COMMAND(COMMAND_GETTRAPDETECTIONDIFFICULTY, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_SETTRAPDETECTIONDIFFICULTY, NULL);
+    SET_COMMAND(COMMAND_GETTRAPDISARMDIFFICULTY, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_SETTRAPDISARMDIFFICULTY, NULL);
+    SET_COMMAND(COMMAND_ISTRAPDETECTED, NULL);
+    SET_COMMAND(COMMAND_SETTRAPDETECTED, &CVirtualMachineCommands::ExecuteCommandSetTrapDetected);
+    SET_COMMAND(COMMAND_ISTRAPDISARMED, NULL);
+    SET_COMMAND(COMMAND_SETTRAPDISARMED, NULL);
+    SET_COMMAND(COMMAND_ISTRAPPED, NULL);
+    SET_COMMAND(COMMAND_SETTRAPPED, NULL);
+    SET_COMMAND(COMMAND_ISLOCKED, NULL);
+    SET_COMMAND(COMMAND_SETLOCKED, NULL);
+    SET_COMMAND(COMMAND_GETUNLOCKDIFFICULTY, NULL);
+    SET_COMMAND(COMMAND_SETUNLOCKDIFFICULTY, NULL);
+    SET_COMMAND(COMMAND_ISKEYREQUIRED, NULL);
+    SET_COMMAND(COMMAND_SETKEYREQUIRED, NULL);
+    SET_COMMAND(COMMAND_ISREMOVEKEYAFTERUSE, NULL);
+    SET_COMMAND(COMMAND_SETREMOVEKEYAFTERUSE, NULL);
+    SET_COMMAND(COMMAND_GETUNLOCKKEYTAG, NULL);
+    SET_COMMAND(COMMAND_SETUNLOCKKEYTAG, NULL);
+    SET_COMMAND(COMMAND_GETTRAPCREATOR, NULL);
+    SET_COMMAND(COMMAND_SETTRAPCREATOR, NULL);
+    SET_COMMAND(COMMAND_GETNEARESTOBJECT, &CVirtualMachineCommands::ExecuteCommandGetNearestObject);
+    SET_COMMAND(COMMAND_GETNEARESTOBJECTTOLOCATION, &CVirtualMachineCommands::ExecuteCommandGetNearestObject);
+    SET_COMMAND(COMMAND_GETNEARESTOBJECTBYTAG, &CVirtualMachineCommands::ExecuteCommandGetNearestObject);
+    SET_COMMAND(COMMAND_GETNEARESTOBJECTBYGROUP, &CVirtualMachineCommands::ExecuteCommandGetNearestObject);
+    SET_COMMAND(COMMAND_GETNEARESTOBJECTBYHOSTILITY, &CVirtualMachineCommands::ExecuteCommandGetNearestObject);
+    SET_COMMAND(COMMAND_GETSINGLENEARESTOBJECTBYTAG, &CVirtualMachineCommands::ExecuteCommandUT_GetNearestObjectByTag);
+    SET_COMMAND(COMMAND_ISPERCEIVINGHOSTILE, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_ISPARTYPERCEIVINGHOSTILE, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_TRIGGERPERCEPTION, &CVirtualMachineCommands::ExecuteCommandTriggerPerception);
+    SET_COMMAND(COMMAND_GETPERCEIVEDCREATURELIST, &CVirtualMachineCommands::ExecuteCommandGetPerceivedCreatureList);
+    SET_COMMAND(COMMAND_ISPERCEIVING, &CVirtualMachineCommands::ExecuteCommandIsInAOE);
+    SET_COMMAND(COMMAND_CLEARPERCEPTIONLIST, &CVirtualMachineCommands::ExecuteCommandClearPerceptionList);
+    SET_COMMAND(COMMAND_SPEAKONELINERCONVERSATION, NULL);
+    SET_COMMAND(COMMAND_GETPCSPEAKER, &CVirtualMachineCommands::ExecuteCommandGetPCSpeaker);
+    SET_COMMAND(COMMAND_GETLASTSPEAKER, NULL);
+    SET_COMMAND(COMMAND_BEGINCONVERSATION, &CVirtualMachineCommands::ExecuteCommandBeginConversation);
+    SET_COMMAND(COMMAND_SETCUSTOMTOKEN, NULL);
+    SET_COMMAND(COMMAND_INCONVERSATION, NULL);
+    SET_COMMAND(COMMAND_GETCONVERSATIONENTRYPARAMETER, &CVirtualMachineCommands::ExecuteCommandGetConversationEntryParameter);
+    SET_COMMAND(COMMAND_HASCONVERSATION, &CVirtualMachineCommands::ExecuteCommandHasConversation);
+    SET_COMMAND(COMMAND_DIALOGISAMBIENT, &CVirtualMachineCommands::ExecuteCommandDialogIsAmbient);
+    SET_COMMAND(COMMAND_BEGINSLIDESHOW, &CVirtualMachineCommands::ExecuteCommandBeginSlideshow);
+    SET_COMMAND(COMMAND_CLEARAMBIENTDIALOGS, &CVirtualMachineCommands::ExecuteCommandClearAmbientDialogs);
+    SET_COMMAND(COMMAND_OPENSTORE, &CVirtualMachineCommands::ExecuteCommandOpenStore);
+    SET_COMMAND(COMMAND_STOREGETMONEY, &CVirtualMachineCommands::ExecuteCommandGetStoreMoney);
+    SET_COMMAND(COMMAND_STORESETMONEY, &CVirtualMachineCommands::ExecuteCommandGetStoreMoney);
+    SET_COMMAND(COMMAND_STOREGETMAXBUYPRICE, &CVirtualMachineCommands::ExecuteCommandGetStoreMaxBuyPrice);
+    SET_COMMAND(COMMAND_STORESETMAXBUYPRICE, &CVirtualMachineCommands::ExecuteCommandSetStoreMaxBuyPrice);
+    SET_COMMAND(COMMAND_STOREGETMARKUP, &CVirtualMachineCommands::ExecuteCommandGetStoreMarkUp);
+    SET_COMMAND(COMMAND_STORESETMARKUP, &CVirtualMachineCommands::ExecuteCommandSetStoreMarkUp);
+    SET_COMMAND(COMMAND_STOREGETMARKDOWN, &CVirtualMachineCommands::ExecuteCommandGetStoreMarkUp);
+    SET_COMMAND(COMMAND_STORESETMARKDOWN, &CVirtualMachineCommands::ExecuteCommandSetStoreMarkDown);
+    SET_COMMAND(COMMAND_OPENITEMUPGRADEGUI, &CVirtualMachineCommands::ExecuteCommandOpenItemUpgradeGUI);
+    SET_COMMAND(COMMAND_LOCATION, &CVirtualMachineCommands::ExecuteCommandLocation);
+    SET_COMMAND(COMMAND_ISLOCATIONVALID, &CVirtualMachineCommands::ExecuteCommandIsLocationValid);
+    SET_COMMAND(COMMAND_ISLOCATIONSAFE, &CVirtualMachineCommands::ExecuteCommandIsLocationSafe);
+    SET_COMMAND(COMMAND_GETSAFELOCATION, &CVirtualMachineCommands::ExecuteCommandGetSafeLocation);
+    SET_COMMAND(COMMAND_GETLOCATION, &CVirtualMachineCommands::ExecuteCommandGetLocation);
+    SET_COMMAND(COMMAND_SETLOCATION, &CVirtualMachineCommands::ExecuteCommandSetLocation);
+    SET_COMMAND(COMMAND_GETPOSITIONFROMLOCATION, &CVirtualMachineCommands::ExecuteCommandGetPositionFromLocation);
+    SET_COMMAND(COMMAND_SETLOCATIONPOSITION, &CVirtualMachineCommands::ExecuteCommandSetLocationPosition);
+    SET_COMMAND(COMMAND_GETAREAFROMLOCATION, &CVirtualMachineCommands::ExecuteCommandGetAreaFromLocation);
+    SET_COMMAND(COMMAND_SETLOCATIONAREA, &CVirtualMachineCommands::ExecuteCommandSetLocationArea);
+    SET_COMMAND(COMMAND_GETFACINGFROMLOCATION, &CVirtualMachineCommands::ExecuteCommandGetFacingFromLocation);
+    SET_COMMAND(COMMAND_SETLOCATIONFACING, &CVirtualMachineCommands::ExecuteCommandSetLocationFacing);
+    SET_COMMAND(COMMAND_GETORIENTATIONFROMLOCATION, &CVirtualMachineCommands::ExecuteCommandGetOrientationFromLocation);
+    SET_COMMAND(COMMAND_SETLOCATIONORIENTATION, &CVirtualMachineCommands::ExecuteCommandSetLocationOrientation);
+    SET_COMMAND(COMMAND_GETGROUPHOSTILITY, &CVirtualMachineCommands::ExecuteCommandGetGroupHostility);
+    SET_COMMAND(COMMAND_SETGROUPHOSTILITY, &CVirtualMachineCommands::ExecuteCommandSetGroupHostility);
+    SET_COMMAND(COMMAND_ISHOSTILE, &CVirtualMachineCommands::ExecuteCommandIsObjectHostile);
+    SET_COMMAND(COMMAND_GETGROUPID, &CVirtualMachineCommands::ExecuteCommandGetGroupId);
+    SET_COMMAND(COMMAND_SETGROUPID, &CVirtualMachineCommands::ExecuteCommandSetGroupId);
+    SET_COMMAND(COMMAND_SETREACTIONOVERRIDE, &CVirtualMachineCommands::ExecuteCommandSetReactionOverride);
+    SET_COMMAND(COMMAND_RESETREACTION, &CVirtualMachineCommands::ExecuteCommandResetReaction);
+    SET_COMMAND(COMMAND_SETTEAMID, &CVirtualMachineCommands::ExecuteCommandSetTeamId);
+    SET_COMMAND(COMMAND_GETTEAMID, &CVirtualMachineCommands::ExecuteCommandGetTeamId);
+    SET_COMMAND(COMMAND_GETTEAM, &CVirtualMachineCommands::ExecuteCommandGetTeam);
+    SET_COMMAND(COMMAND_SENDMESSAGETOPLAYER, NULL);
+    SET_COMMAND(COMMAND_SENDMESSAGETOPLAYERBYSTRREF, NULL);
+    SET_COMMAND(COMMAND_SENDMESSAGETOGM, NULL);
+    SET_COMMAND(COMMAND_SENDFEEDBACKTOPLAYER, NULL);
+    SET_COMMAND(COMMAND_SENDFEEDBACKTOPLAYERBYSTRREF, NULL);
+    SET_COMMAND(COMMAND_PLAYSOUND, &CVirtualMachineCommands::ExecuteCommandPlaySound);
+    SET_COMMAND(COMMAND_STOPSOUND, &CVirtualMachineCommands::ExecuteCommandStopSound);
+    SET_COMMAND(COMMAND_PLAYSOUNDSET, &CVirtualMachineCommands::ExecuteCommandPlaySoundSet);
+    SET_COMMAND(COMMAND_SOUNDOBJECTPLAY, &CVirtualMachineCommands::ExecuteCommandPlaySoundObject);
+    SET_COMMAND(COMMAND_SOUNDOBJECTSTOP, &CVirtualMachineCommands::ExecuteCommandStopSoundObject);
+    SET_COMMAND(COMMAND_SOUND_NOTUSED1, NULL);
+    SET_COMMAND(COMMAND_SOUND_NOTUSED2, NULL);
+    SET_COMMAND(COMMAND_PLAYMUSIC, &CVirtualMachineCommands::ExecuteCommandPlayMusic);
+    SET_COMMAND(COMMAND_STOPMUSIC, &CVirtualMachineCommands::ExecuteCommandPlayMusic);
+    SET_COMMAND(COMMAND_MUSIC_SETINTENSITY, &CVirtualMachineCommands::ExecuteCommandSetMusicIntensity);
+    SET_COMMAND(COMMAND_ACTIVATE_SOUND_BY_TAG, &CVirtualMachineCommands::ExecuteCommandActivateSoundByTag);
+    SET_COMMAND(COMMAND_SET_MUSIC_VOLUME_STATE_BY_TAG, &CVirtualMachineCommands::ExecuteCommandSetMusicVolumeStateByTag);
+    SET_COMMAND(COMMAND_SOUND_NOTUSED5, NULL);
+    SET_COMMAND(COMMAND_SOUND_NOTUSED6, NULL);
+    SET_COMMAND(COMMAND_SOUND_NOTUSED7, NULL);
+    SET_COMMAND(COMMAND_SOUND_NOTUSED8, NULL);
+    SET_COMMAND(COMMAND_SOUND_NOTUSED9, NULL);
+    SET_COMMAND(COMMAND_SOUND_NOTUSED10, NULL);
+    SET_COMMAND(COMMAND_SETSOUNDSET, &CVirtualMachineCommands::ExecuteCommandSetSoundSet);
+    SET_COMMAND(COMMAND_SETTIME, NULL);
+    SET_COMMAND(COMMAND_GETTIMEHOUR, NULL);
+    SET_COMMAND(COMMAND_GETTIMEMINUTE, NULL);
+    SET_COMMAND(COMMAND_GETTIMESECOND, NULL);
+    SET_COMMAND(COMMAND_GETTIMEMILLISECOND, NULL);
+    SET_COMMAND(COMMAND_GETTIMEPLAYEDSECOND, &CVirtualMachineCommands::ExecuteCommandGetPlayTime);
+    SET_COMMAND(COMMAND_ISHERO, &CVirtualMachineCommands::ExecuteCommandIsHero);
+    SET_COMMAND(COMMAND_ISGM, NULL);
+    SET_COMMAND(COMMAND_GETHERO, &CVirtualMachineCommands::ExecuteCommandGetHero);
+    SET_COMMAND(COMMAND_GETCONTROLLED, &CVirtualMachineCommands::ExecuteCommandGetMainControlled);
+    SET_COMMAND(COMMAND_ISPLAYERVALID, NULL);
+    SET_COMMAND(COMMAND_GETPARTY, &CVirtualMachineCommands::ExecuteCommandGetParty);
+    SET_COMMAND(COMMAND_GETPLAYERPUBLICCDKEY, NULL);
+    SET_COMMAND(COMMAND_GETPLAYERIPADDRESS, NULL);
+    SET_COMMAND(COMMAND_GETPLAYERNAME, NULL);
+    SET_COMMAND(COMMAND_GETSTARTLOCATION, NULL);
+    SET_COMMAND(COMMAND_KICKPLAYER, NULL);
+    SET_COMMAND(COMMAND_BANPLAYER, NULL);
+    SET_COMMAND(COMMAND_UNBANPLAYER, NULL);
+    SET_COMMAND(COMMAND_ENDGAME, NULL);
+    SET_COMMAND(COMMAND_AUTOSAVE, &CVirtualMachineCommands::ExecuteCommandDoAutoSave);
+    SET_COMMAND(COMMAND_SAVEGAME, NULL);
+    SET_COMMAND(COMMAND_EXPORTCHARACTER, NULL);
+    SET_COMMAND(COMMAND_EXPORTALLCHARACTERS, NULL);
+    SET_COMMAND(COMMAND_EXPLOREAREA, NULL);
+    SET_COMMAND(COMMAND_UNEXPLOREAREA, NULL);
+    SET_COMMAND(COMMAND_DISABLEMINIMAP, NULL);
+    SET_COMMAND(COMMAND_EXPLOREOBJECTRADIUS, NULL);
+    SET_COMMAND(COMMAND_UNEXPLOREOBJECTRADIUS, NULL);
+    SET_COMMAND(COMMAND_SAVEGAMEPOSTCAMPAIGN, &CVirtualMachineCommands::ExecuteCommandSaveGamePostCampaign);
+    SET_COMMAND(COMMAND_SETWORLDMAPGUISTATUS, &CVirtualMachineCommands::ExecuteCommandSetWorldMapGuiStatus);
+    SET_COMMAND(COMMAND_SETWORLDMAPLOCATIONSTATUS, &CVirtualMachineCommands::ExecuteCommandSetWorldMapLocationStatus);
+    SET_COMMAND(COMMAND_SETWORLDMAPPLAYERLOCATION, &CVirtualMachineCommands::ExecuteCommandSetWorldMapPlayerLocation);
+    SET_COMMAND(COMMAND_SETWORLDMAPPRIMARY, &CVirtualMachineCommands::ExecuteCommandSetWorldMapPrimary);
+    SET_COMMAND(COMMAND_SETWORLDMAPSECONDARY, &CVirtualMachineCommands::ExecuteCommandSetWorldMapSecondary);
+    SET_COMMAND(COMMAND_OPENPRIMARYWORLDMAP, &CVirtualMachineCommands::ExecuteCommandOpenPrimaryWorldMap);
+    SET_COMMAND(COMMAND_CLOSEPRIMARYWORLDMAP, &CVirtualMachineCommands::ExecuteCommandClosePrimaryWorldMap);
+    SET_COMMAND(COMMAND_OPENFADEMAP, &CVirtualMachineCommands::ExecuteCommandOpenFadeMap);
+    SET_COMMAND(COMMAND_REVEALCURRENTMAP, &CVirtualMachineCommands::ExecuteCommandRevealCurrentMap);
+    SET_COMMAND(COMMAND_WORLDMAPSTARTTRAVELLING, &CVirtualMachineCommands::ExecuteCommandWorldMapStartTravelling);
+    SET_COMMAND(COMMAND_WORLDMAPCOMPLETERANDOMENCOUNTER, &CVirtualMachineCommands::ExecuteCommandWorldMapCompleteRandomEncounter);
+    SET_COMMAND(COMMAND_SETWORLDMAPLOCATIONLOCNAME, &CVirtualMachineCommands::ExecuteCommandSetWorldMapLocationLocName);
+    SET_COMMAND(COMMAND_GETSPELLTARGETOBJECT, NULL);
+    SET_COMMAND(COMMAND_GETSPELLTARGETLOCATION, NULL);
+    SET_COMMAND(COMMAND_GETATTACKTARGET, &CVirtualMachineCommands::ExecuteCommandGetAttackTarget);
+    SET_COMMAND(COMMAND_SETCOMBATSTATE, &CVirtualMachineCommands::ExecuteCommandSetCombatState);
+    SET_COMMAND(COMMAND_GETCOMBATSTATE, &CVirtualMachineCommands::ExecuteCommandGetCombatState);
+    SET_COMMAND(COMMAND_SETMODALABILITY, &CVirtualMachineCommands::ExecuteCommandEngine_SetModalAbilityGUI);
+    SET_COMMAND(COMMAND_ISMODALABILITYACTIVE, &CVirtualMachineCommands::ExecuteCommandIsModalAbilityActive);
+    SET_COMMAND(COMMAND_GETWEAPONATTACKRATING, &CVirtualMachineCommands::ExecuteCommandGetWeaponAttackRating);
+    SET_COMMAND(COMMAND_GETWEAPONBASEDAMAGE, &CVirtualMachineCommands::ExecuteCommandGetWeaponAttackRating);
+    SET_COMMAND(COMMAND_GETCREATURESTRENGTHMODIFIER, &CVirtualMachineCommands::ExecuteCommandGetWeaponAttackRating);
+    SET_COMMAND(COMMAND_GETWEAPONSTRENGTHMODIFIER, &CVirtualMachineCommands::ExecuteCommandGetWeaponAttackRating);
+    SET_COMMAND(COMMAND_GETWEAPONARMOURPENETRATION, &CVirtualMachineCommands::ExecuteCommandGetWeaponAttackRating);
+    SET_COMMAND(COMMAND_SETATTACKRESULT, &CVirtualMachineCommands::ExecuteCommandSetAttackResult);
+    SET_COMMAND(COMMAND_SETABILITYRESULT, &CVirtualMachineCommands::ExecuteCommandSetAbilityResult);
+    SET_COMMAND(COMMAND_RETRIEVEATTACKIMPACTDAMAGEEFFECT, &CVirtualMachineCommands::ExecuteCommandGetAttackImpactDamageEffect);
+    SET_COMMAND(COMMAND_SPAWNBODYBAG, &CVirtualMachineCommands::ExecuteCommandSpawnBodyBag);
+    SET_COMMAND(COMMAND_ENABLEWEAPONTRAIL, &CVirtualMachineCommands::ExecuteCommandEnableWeaponTrail);
+    SET_COMMAND(COMMAND_SETCOOLDOWN, &CVirtualMachineCommands::ExecuteCommandSetCooldown);
+    SET_COMMAND(COMMAND_GETREMAININGCOOLDOWN, &CVirtualMachineCommands::ExecuteCommandGetRemainingCooldown);
+    SET_COMMAND(COMMAND_GETCONDITIONEDABILITIES, &CVirtualMachineCommands::ExecuteCommandGetConditionedAbilities);
+    SET_COMMAND(COMMAND_CANUSECONDITIONEDABILITY, &CVirtualMachineCommands::ExecuteCommandCanUseConditionedAbility);
+    SET_COMMAND(COMMAND_CLEARABILITYLIST, &CVirtualMachineCommands::ExecuteCommandCharGen_ClearAbilityList);
+    SET_COMMAND(COMMAND_GETWEAPONSTYLE, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_GETGAMEMODE, &CVirtualMachineCommands::ExecuteCommandGetGameMode);
+    SET_COMMAND(COMMAND_SETGAMEMODE, &CVirtualMachineCommands::ExecuteCommandSetGameMode);
+    SET_COMMAND(COMMAND_SHOWSTARTMENU, &CVirtualMachineCommands::ExecuteCommandShowStartMenu);
+    SET_COMMAND(COMMAND_TOGGLEGAMEPAUSE, &CVirtualMachineCommands::ExecuteCommandToggleGamePause);
+    SET_COMMAND(COMMAND_GETAUTOPAUSECOMBATSTATUS, &CVirtualMachineCommands::ExecuteCommandGetAutoPauseCombatStatus);
+    SET_COMMAND(COMMAND_COMMAND, NULL);
+    SET_COMMAND(COMMAND_ISCOMMANDVALID, NULL);
+    SET_COMMAND(COMMAND_ADDCOMMAND, &CVirtualMachineCommands::ExecuteCommandAddCommand);
+    SET_COMMAND(COMMAND_ISCOMMANDPLAYERISSUED, &CVirtualMachineCommands::ExecuteCommandGetCommandIsPlayerIssued);
+    SET_COMMAND(COMMAND_REMOVECOMMANDBYINDEX, &CVirtualMachineCommands::ExecuteCommandRemoveCommandByIndex);
+    SET_COMMAND(COMMAND_REMOVECOMMAND, &CVirtualMachineCommands::ExecuteCommandRemoveCommand);
+    SET_COMMAND(COMMAND_INSERTCOMMAND, NULL);
+    SET_COMMAND(COMMAND_CLEARALLCOMMANDS, &CVirtualMachineCommands::ExecuteCommandClearAllCommands);
+    SET_COMMAND(COMMAND_GETPREVIOUSCOMMAND, &CVirtualMachineCommands::ExecuteCommandGetPreviousCommand);
+    SET_COMMAND(COMMAND_GETCURRENTCOMMAND, &CVirtualMachineCommands::ExecuteCommandGetCurrentCommand);
+    SET_COMMAND(COMMAND_CLEARCURRENTCOMMAND, &CVirtualMachineCommands::ExecuteCommandClearCurrentCommand);
+    SET_COMMAND(COMMAND_GETCOMMANDBYINDEX, &CVirtualMachineCommands::ExecuteCommandGetCommandByIndex);
+    SET_COMMAND(COMMAND_GETCOMMANDQUEUESIZE, &CVirtualMachineCommands::ExecuteCommandGetCommandQueueSize);
+    SET_COMMAND(COMMAND_GETCOMMANDTYPE, &CVirtualMachineCommands::ExecuteCommandGetCommandType);
+    SET_COMMAND(COMMAND_SETCOMMANDTYPE, NULL);
+    SET_COMMAND(COMMAND_GETCOMMANDPRIORITY, &CVirtualMachineCommands::ExecuteCommandGetCommandPriority);
+    SET_COMMAND(COMMAND_GETCOMMANDID, NULL);
+    SET_COMMAND(COMMAND_GETCOMMANDINT, &CVirtualMachineCommands::ExecuteCommandGetCommandInt);
+    SET_COMMAND(COMMAND_SETCOMMANDINT, &CVirtualMachineCommands::ExecuteCommandSetCommandInt);
+    SET_COMMAND(COMMAND_GETCOMMANDFLOAT, &CVirtualMachineCommands::ExecuteCommandGetCommandFloat);
+    SET_COMMAND(COMMAND_SETCOMMANDFLOAT, &CVirtualMachineCommands::ExecuteCommandSetCommandFloat);
+    SET_COMMAND(COMMAND_GETCOMMANDBOOL, NULL);
+    SET_COMMAND(COMMAND_SETCOMMANDBOOL, NULL);
+    SET_COMMAND(COMMAND_GETCOMMANDOBJECT, &CVirtualMachineCommands::ExecuteCommandGetCommandObject);
+    SET_COMMAND(COMMAND_SETCOMMANDOBJECT, &CVirtualMachineCommands::ExecuteCommandSetCommandObject);
+    SET_COMMAND(COMMAND_GETCOMMANDSTRING, NULL);
+    SET_COMMAND(COMMAND_SETCOMMANDSTRING, NULL);
+    SET_COMMAND(COMMAND_GETCOMMANDVECTOR, NULL);
+    SET_COMMAND(COMMAND_SETCOMMANDVECTOR, NULL);
+    SET_COMMAND(COMMAND_COMMANDRANDOMWALK, NULL);
+    SET_COMMAND(COMMAND_COMMANDMOVETOLOCATION, &CVirtualMachineCommands::ExecuteCommandCommandMoveToLocation);
+    SET_COMMAND(COMMAND_COMMANDMOVETOMULTILOCATIONS, &CVirtualMachineCommands::ExecuteCommandCommandMoveToMultiLocations);
+    SET_COMMAND(COMMAND_COMMANDMOVETOOBJECT, &CVirtualMachineCommands::ExecuteCommandCommandMoveToObject);
+    SET_COMMAND(COMMAND_COMMANDMOVEAWAYFROMOBJECT, &CVirtualMachineCommands::ExecuteCommandCommandMoveAwayFromObject);
+    SET_COMMAND(COMMAND_COMMANDFLY, &CVirtualMachineCommands::ExecuteCommandCommandFly);
+    SET_COMMAND(COMMAND_COMMANDEQUIPITEM, &CVirtualMachineCommands::ExecuteCommandCommandEquipItem);
+    SET_COMMAND(COMMAND_COMMANDUNEQUIPITEM, &CVirtualMachineCommands::ExecuteCommandCommandEquipItem);
+    SET_COMMAND(COMMAND_COMMANDPICKUPITEM, NULL);
+    SET_COMMAND(COMMAND_COMMANDPUTDOWNITEM, NULL);
+    SET_COMMAND(COMMAND_COMMANDSHEATHEWEAPONS, &CVirtualMachineCommands::ExecuteCommandCommandSheatheWeapons);
+    SET_COMMAND(COMMAND_COMMANDUNSHEATHEWEAPONS, &CVirtualMachineCommands::ExecuteCommandCommandSheatheWeapons);
+    SET_COMMAND(COMMAND_COMMANDSWITCHWEAPONSET, &CVirtualMachineCommands::ExecuteCommandCommandSwitchWeaponSet);
+    SET_COMMAND(COMMAND_COMMANDATTACK, &CVirtualMachineCommands::ExecuteCommandCommandAttack);
+    SET_COMMAND(COMMAND_COMMANDSPEAKSTRING, NULL);
+    SET_COMMAND(COMMAND_COMMANDSPEAKSTRINGBYSTRREF, NULL);
+    SET_COMMAND(COMMAND_COMMANDPLAYANIMATION, &CVirtualMachineCommands::ExecuteCommandCommandPlayAnimation);
+    SET_COMMAND(COMMAND_COMMANDOPENDOOR, NULL);
+    SET_COMMAND(COMMAND_COMMANDCLOSEDOOR, NULL);
+    SET_COMMAND(COMMAND_COMMANDUNLOCK, NULL);
+    SET_COMMAND(COMMAND_COMMANDLOCK, NULL);
+    SET_COMMAND(COMMAND_COMMANDCASTSPELLATOBJECT, NULL);
+    SET_COMMAND(COMMAND_COMMANDCASTSPELLATLOCATION, NULL);
+    SET_COMMAND(COMMAND_COMMANDGIVEITEM, NULL);
+    SET_COMMAND(COMMAND_COMMANDTAKEITEM, NULL);
+    SET_COMMAND(COMMAND_COMMANDWAIT, &CVirtualMachineCommands::ExecuteCommandCommandWait);
+    SET_COMMAND(COMMAND_COMMANDSTARTCONVERSATION, &CVirtualMachineCommands::ExecuteCommandCommandStartConversation);
+    SET_COMMAND(COMMAND_COMMANDJUMPTOOBJECT, &CVirtualMachineCommands::ExecuteCommandCommandJumpToObject);
+    SET_COMMAND(COMMAND_COMMANDJUMPTOLOCATION, &CVirtualMachineCommands::ExecuteCommandCommandJumpToLocation);
+    SET_COMMAND(COMMAND_COMMANDUSEABILITY, &CVirtualMachineCommands::ExecuteCommandCommandUseAbility);
+    SET_COMMAND(COMMAND_COMMANDUSESKILL, NULL);
+    SET_COMMAND(COMMAND_COMMANDUSEITEM, NULL);
+    SET_COMMAND(COMMAND_COMMANDDOFUNCTION, &CVirtualMachineCommands::ExecuteCommandCommandDoFunction);
+    SET_COMMAND(COMMAND_COMMANDUSEOBJECT, &CVirtualMachineCommands::ExecuteCommandCommandUseObject);
+    SET_COMMAND(COMMAND_COMMANDMOVEAWAYFROMLOCATION, NULL);
+    SET_COMMAND(COMMAND_COMMANDFORCEMOVETOLOCATION, NULL);
+    SET_COMMAND(COMMAND_COMMANDFORCEMOVETOOBJECT, NULL);
+    SET_COMMAND(COMMAND_COMMANDFORCEFOLLOWOBJECT, NULL);
+    SET_COMMAND(COMMAND_COMMANDEXAMINE, NULL);
+    SET_COMMAND(COMMAND_SETCOMMANDRESULT, &CVirtualMachineCommands::ExecuteCommandSetCommandResult);
+    SET_COMMAND(COMMAND_COMMANDDOEVENT, &CVirtualMachineCommands::ExecuteCommandCommandDoEvent);
+    SET_COMMAND(COMMAND_COMMANDDEATHBLOW, &CVirtualMachineCommands::ExecuteCommandCommandDeathBlow);
+    SET_COMMAND(COMMAND_COMMANDTURN, &CVirtualMachineCommands::ExecuteCommandCommandTurn);
+    SET_COMMAND(COMMAND_SETROAMLOCATION, &CVirtualMachineCommands::ExecuteCommandSetRoamLocation);
+    SET_COMMAND(COMMAND_SETROAMRADIUS, &CVirtualMachineCommands::ExecuteCommandSetRoamRadius);
+    SET_COMMAND(COMMAND_GETROAMLOCATION, &CVirtualMachineCommands::ExecuteCommandGetRoamLocation);
+    SET_COMMAND(COMMAND_INTERACTWITHOBJECT, &CVirtualMachineCommands::ExecuteCommandInteractWithObject);
+    SET_COMMAND(COMMAND_EFFECT, &CVirtualMachineCommands::ExecuteCommandEffect);
+    SET_COMMAND(COMMAND_GETEFFECTVALID, &CVirtualMachineCommands::ExecuteCommandIsEffectValid);
+    SET_COMMAND(COMMAND_APPLYEFFECTATLOCATION, &CVirtualMachineCommands::ExecuteCommandEngine_ApplyEffectAtLocation);
+    SET_COMMAND(COMMAND_APPLYEFFECTONOBJECT, &CVirtualMachineCommands::ExecuteCommandEngine_ApplyEffectOnObject);
+    SET_COMMAND(COMMAND_APPLYEFFECTONPARTY, &CVirtualMachineCommands::ExecuteCommandEngine_ApplyEffectOnParty);
+    SET_COMMAND(COMMAND_REMOVEEFFECT, &CVirtualMachineCommands::ExecuteCommandRemoveEffect);
+    SET_COMMAND(COMMAND_REMOVEEFFECTSBYPARAMETERS, &CVirtualMachineCommands::ExecuteCommandRemoveEffectsByParameters);
+    SET_COMMAND(COMMAND_REMOVEALLEFFECTS, &CVirtualMachineCommands::ExecuteCommandRemoveAllEffects);
+    SET_COMMAND(COMMAND_REMOVEEFFECTSBYCREATOR, &CVirtualMachineCommands::ExecuteCommandRemoveEffectsByCreator);
+    SET_COMMAND(COMMAND_GETEFFECTTYPE, &CVirtualMachineCommands::ExecuteCommandGetEffectType);
+    SET_COMMAND(COMMAND_GETEFFECTDURATIONTYPE, &CVirtualMachineCommands::ExecuteCommandGetEffectType);
+    SET_COMMAND(COMMAND_GETEFFECTCREATOR, &CVirtualMachineCommands::ExecuteCommandGetEffectType);
+    SET_COMMAND(COMMAND_SETEFFECTCREATOR, &CVirtualMachineCommands::ExecuteCommandSetEffectCreator);
+    SET_COMMAND(COMMAND_GETEFFECTID, &CVirtualMachineCommands::ExecuteCommandGetEffectType);
+    SET_COMMAND(COMMAND_GETEFFECTFLAGS, &CVirtualMachineCommands::ExecuteCommandGetEffectType);
+    SET_COMMAND(COMMAND_GETEFFECTANIMATION, &CVirtualMachineCommands::ExecuteCommandGetEffectType);
+    SET_COMMAND(COMMAND_GETEFFECTABILITYID, &CVirtualMachineCommands::ExecuteCommandGetEffectType);
+    SET_COMMAND(COMMAND_SETEFFECTABILITYID, &CVirtualMachineCommands::ExecuteCommandSetEffectCreator);
+    SET_COMMAND(COMMAND_SETEFFECTFLAGS, &CVirtualMachineCommands::ExecuteCommandSetEffectCreator);
+    SET_COMMAND(COMMAND_SETEFFECTANIMATION, &CVirtualMachineCommands::ExecuteCommandSetEffectCreator);
+    SET_COMMAND(COMMAND_GETCURRENTEFFECT, &CVirtualMachineCommands::ExecuteCommandGetCurrentEffect);
+    SET_COMMAND(COMMAND_SETISCURRENTEFFECTVALID, &CVirtualMachineCommands::ExecuteCommandSetIsCurrentEffectValid);
+    SET_COMMAND(COMMAND_GETEFFECTINTEGER, &CVirtualMachineCommands::ExecuteCommandGetEffectInteger);
+    SET_COMMAND(COMMAND_GETEFFECTFLOAT, &CVirtualMachineCommands::ExecuteCommandGetEffectInteger);
+    SET_COMMAND(COMMAND_GETEFFECTOBJECT, &CVirtualMachineCommands::ExecuteCommandGetEffectInteger);
+    SET_COMMAND(COMMAND_GETEFFECTSTRING, &CVirtualMachineCommands::ExecuteCommandGetEffectInteger);
+    SET_COMMAND(COMMAND_SETEFFECTINTEGER, &CVirtualMachineCommands::ExecuteCommandSetEffectInteger);
+    SET_COMMAND(COMMAND_SETEFFECTFLOAT, &CVirtualMachineCommands::ExecuteCommandSetEffectInteger);
+    SET_COMMAND(COMMAND_SETEFFECTOBJECT, &CVirtualMachineCommands::ExecuteCommandSetEffectInteger);
+    SET_COMMAND(COMMAND_SETEFFECTSTRING, &CVirtualMachineCommands::ExecuteCommandSetEffectInteger);
+    SET_COMMAND(COMMAND_GETEFFECTS, &CVirtualMachineCommands::ExecuteCommandGetEffects);
+    SET_COMMAND(COMMAND_GETEFFECTSFLAGS, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_GETHASEFFECT, &CVirtualMachineCommands::ExecuteCommandGetEffects);
+    SET_COMMAND(COMMAND_GETEFFECTSBYCREATOR, &CVirtualMachineCommands::ExecuteCommandGetEffectsByCreator);
+    SET_COMMAND(COMMAND_GETVISUALEFFECTLOCATION, &CVirtualMachineCommands::ExecuteCommandGetVisualEffectLocation);
+    SET_COMMAND(COMMAND_SETEFFECTENGINEFLOAT, &CVirtualMachineCommands::ExecuteCommandSetEffectEngineFloat);
+    SET_COMMAND(COMMAND_SETEFFECTENGINEINTEGER, &CVirtualMachineCommands::ExecuteCommandSetEffectEngineFloat);
+    SET_COMMAND(COMMAND_SETEFFECTENGINEOBJECT, &CVirtualMachineCommands::ExecuteCommandSetEffectEngineFloat);
+    SET_COMMAND(COMMAND_SETEFFECTENGINEVECTOR, &CVirtualMachineCommands::ExecuteCommandSetEffectEngineFloat);
+    SET_COMMAND(COMMAND_EFFECTAREAOFEFFECT, &CVirtualMachineCommands::ExecuteCommandEffectAreaOfEffect);
+    SET_COMMAND(COMMAND_EFFECTVISUALEFFECT, &CVirtualMachineCommands::ExecuteCommandApplyEffectVisualEffect);
+    SET_COMMAND(COMMAND_ADDITEMVFX, &CVirtualMachineCommands::ExecuteCommandAddItemVisualEffect);
+    SET_COMMAND(COMMAND_GETITEMVFXS, &CVirtualMachineCommands::ExecuteCommandGetItemVisualEffectsIDs);
+    SET_COMMAND(COMMAND_REMOVEITEMVFX, &CVirtualMachineCommands::ExecuteCommandRemoveItemVisualEffect);
+    SET_COMMAND(COMMAND_REMOVEALLITEMVFXS, &CVirtualMachineCommands::ExecuteCommandRemoveAllItemVisualEffects);
+    SET_COMMAND(COMMAND_EFFECTDAMAGE, &CVirtualMachineCommands::ExecuteCommandEffectDamage);
+    SET_COMMAND(COMMAND_EFFECTIMPACT, &CVirtualMachineCommands::ExecuteCommandEffectImpact);
+    SET_COMMAND(COMMAND_EFFECTMODIFYPROPERTY, &CVirtualMachineCommands::ExecuteCommandEffectModifyProperty);
+    SET_COMMAND(COMMAND_SETPHYSICSCONTROLLER, &CVirtualMachineCommands::ExecuteCommandSetObjectInteractive);
+    SET_COMMAND(COMMAND_EFFECTMODIFYPROPERTYHOSTILE, &CVirtualMachineCommands::ExecuteCommandEffectModifyProperty);
+    SET_COMMAND(COMMAND_APPLYEFFECTMODIFYPROPERTY, &CVirtualMachineCommands::ExecuteCommandApplyEffectModifyProperty);
+    SET_COMMAND(COMMAND_REMOVEEFFECTMODIFYPROPERTY, &CVirtualMachineCommands::ExecuteCommandApplyEffectModifyProperty);
+    SET_COMMAND(COMMAND_LOADCUTSCENE, &CVirtualMachineCommands::ExecuteCommandLoadCutscene);
+    SET_COMMAND(COMMAND_PLAYCUTSCENE, &CVirtualMachineCommands::ExecuteCommandPlayCutscene);
+    SET_COMMAND(COMMAND_PLAYMOVIE, &CVirtualMachineCommands::ExecuteCommandPlayMovie);
+    SET_COMMAND(COMMAND_SETMAPPINSTATE, &CVirtualMachineCommands::ExecuteCommandSetMapPinState);
+    SET_COMMAND(COMMAND_GETMAPPINSTATE, &CVirtualMachineCommands::ExecuteCommandGetMapPinState);
+    SET_COMMAND(COMMAND_GETPARTYPLOTFLAG, &CVirtualMachineCommands::ExecuteCommandGetPartyPlotFlag);
+    SET_COMMAND(COMMAND_SETPARTYPLOTFLAG, &CVirtualMachineCommands::ExecuteCommandSetPartyPlotFlag);
+    SET_COMMAND(COMMAND_GETPARTYPLOTVAR, &CVirtualMachineCommands::ExecuteCommandGetPartyPlotFlag);
+    SET_COMMAND(COMMAND_SETPARTYPLOTVAR, &CVirtualMachineCommands::ExecuteCommandSetPartyPlotFlag);
+    SET_COMMAND(COMMAND_GETPLOTRESREF, &CVirtualMachineCommands::ExecuteCommandGetPlotResRef);
+    SET_COMMAND(COMMAND_GETPLOTGUID, &CVirtualMachineCommands::ExecuteCommandGetPlotGUID);
+    SET_COMMAND(COMMAND_GETPLOTFLAGNAME, &CVirtualMachineCommands::ExecuteCommandGetPlotFlagName);
+    SET_COMMAND(COMMAND_GETPLOTREWARDID, &CVirtualMachineCommands::ExecuteCommandGetPlotFlagRewardId);
+    SET_COMMAND(COMMAND_SETSTORYPLOT, &CVirtualMachineCommands::ExecuteCommandSetStoryPlot);
+    SET_COMMAND(COMMAND_SETPLOTGIVER, &CVirtualMachineCommands::ExecuteCommandSetPlotGiver);
+    SET_COMMAND(COMMAND_GETPLOTSUMMARY, &CVirtualMachineCommands::ExecuteCommandGetPlotSummary);
+    SET_COMMAND(COMMAND_GETPLOTENTRY2DA, NULL);
+    SET_COMMAND(COMMAND_GETPLOTNAME, &CVirtualMachineCommands::ExecuteCommandGetPlotEntryName);
+    SET_COMMAND(COMMAND_GETPLOTPRIORITY, NULL);
+    SET_COMMAND(COMMAND_CLOSEQUESTGROUP, &CVirtualMachineCommands::ExecuteCommandCloseQuestGroup);
+    SET_COMMAND(COMMAND_REMOVEQUEST, &CVirtualMachineCommands::ExecuteCommandRemoveQuest);
+    SET_COMMAND(COMMAND_GETARRAYSIZE, &CVirtualMachineCommands::ExecuteCommandGetArraySize);
+    SET_COMMAND(COMMAND_DISPLAYPORTRAITMESSAGE, &CVirtualMachineCommands::ExecuteCommandDisplayPortraitMessage);
+    SET_COMMAND(COMMAND_DISPLAYFLOATYMESSAGE, &CVirtualMachineCommands::ExecuteCommandDisplayFloatyMessage);
+    SET_COMMAND(COMMAND_SIGNALDAMAGE, &CVirtualMachineCommands::ExecuteCommandSignalDamage);
+    SET_COMMAND(COMMAND_STARTCHARGEN, &CVirtualMachineCommands::ExecuteCommandStartCharGen);
+    SET_COMMAND(COMMAND_PRELOADCHARGEN, &CVirtualMachineCommands::ExecuteCommandPreloadCharGen);
+    SET_COMMAND(COMMAND_DISPLAYSTATUSMESSAGE, &CVirtualMachineCommands::ExecuteCommandDisplayStatusMessage);
+    SET_COMMAND(COMMAND_SETQUICKSLOT, &CVirtualMachineCommands::ExecuteCommandSetQuickslot);
+    SET_COMMAND(COMMAND_GETQUICKSLOT, &CVirtualMachineCommands::ExecuteCommandGetQuickslot);
+    SET_COMMAND(COMMAND_SETQUICKSLOTBAR, &CVirtualMachineCommands::ExecuteCommandSetObjectInteractive);
+    SET_COMMAND(COMMAND_LOCKQUICKSLOTBAR, &CVirtualMachineCommands::ExecuteCommandSetObjectInteractive);
+    SET_COMMAND(COMMAND_SHOWFLOATYICON, &CVirtualMachineCommands::ExecuteCommandShowFloatyIcon);
+    SET_COMMAND(COMMAND_SETCANLEVELUP, &CVirtualMachineCommands::ExecuteCommandSetCanLevelUp);
+    SET_COMMAND(COMMAND_GETCANLEVELUP, &CVirtualMachineCommands::ExecuteCommandGetCanLevelUp);
+    SET_COMMAND(COMMAND_SETAUTOLEVELUP, &CVirtualMachineCommands::ExecuteCommandSetAutoLevelUp);
+    SET_COMMAND(COMMAND_GETAUTOLEVELUP, &CVirtualMachineCommands::ExecuteCommandGetAutoLevelUp);
+    SET_COMMAND(COMMAND_GETMAXLEVEL, &CVirtualMachineCommands::ExecuteCommandGetMaxLevel);
+    SET_COMMAND(COMMAND_CLEARPROPERTIES, &CVirtualMachineCommands::ExecuteCommandSetObjectInteractive);
+    SET_COMMAND(COMMAND_OPENCHANTERSGUI, &CVirtualMachineCommands::ExecuteCommandShowChantersGUI);
+    SET_COMMAND(COMMAND_SHOWGENERALSCOREBOARDGUI, &CVirtualMachineCommands::ExecuteCommandShowGeneralScoreboardGUI);
+    SET_COMMAND(COMMAND_SHOWCHAMPIONSHIPSCOREBOARDGUI, &CVirtualMachineCommands::ExecuteCommandShowChampionshipScoreboardGUI);
+    SET_COMMAND(COMMAND_SHOWTOURNAMENTSCOREBOARDGUI, &CVirtualMachineCommands::ExecuteCommandShowTournamentScoreboardGUI);
+    SET_COMMAND(COMMAND_ADDGENERALSCOREBOARDENTRY, &CVirtualMachineCommands::ExecuteCommandAddGeneralScoreboardEntry);
+    SET_COMMAND(COMMAND_SETCHAMPIONSHIPSCOREBOARDENTRY, &CVirtualMachineCommands::ExecuteCommandSetChampionshipScoreboardEntry);
+    SET_COMMAND(COMMAND_SETTOURNAMENTSCOREBOARDENTRY, &CVirtualMachineCommands::ExecuteCommandSetTournamentScoreboardEntry);
+    SET_COMMAND(COMMAND_SHOWPARTYPICKERGUI, &CVirtualMachineCommands::ExecuteCommandShowPartyPickerGUI);
+    SET_COMMAND(COMMAND_SETPARTYPICKERGUISTATUS, &CVirtualMachineCommands::ExecuteCommandSetPartyPickerGUIStatus);
+    SET_COMMAND(COMMAND_GETPARTYPICKERGUISTATUS, &CVirtualMachineCommands::ExecuteCommandGetPartyPickerGUIStatus);
+    SET_COMMAND(COMMAND_SHOWTUTORIAL, &CVirtualMachineCommands::ExecuteCommandShowTutorial);
+    SET_COMMAND(COMMAND_SETTRAININGMODE, &CVirtualMachineCommands::ExecuteCommandSetTrainingMode);
+    SET_COMMAND(COMMAND_BEGINTRAININGSTEP, &CVirtualMachineCommands::ExecuteCommandBeginTrainingStep);
+    SET_COMMAND(COMMAND_SHOWPOPUP, &CVirtualMachineCommands::ExecuteCommandShowPopup);
+    SET_COMMAND(COMMAND_SHOWCRAFTINGGUI, &CVirtualMachineCommands::ExecuteCommandShowCraftingGUI);
+    SET_COMMAND(COMMAND_SHOWSPECUNLOCKEDNOTIFICATION, &CVirtualMachineCommands::ExecuteCommandShowSpecUnlockedNotification);
+    SET_COMMAND(COMMAND_SHOWAREAUNLOCKEDNOTIFICATION, &CVirtualMachineCommands::ExecuteCommandShowAreaUnlockedNotification);
+    SET_COMMAND(COMMAND_SETGAMECOMPLETIONPERCENTAGE, &CVirtualMachineCommands::ExecuteCommandSetGameCompletionPercentage);
+    SET_COMMAND(COMMAND_HIGHLIGHTGUIELEMENT, &CVirtualMachineCommands::ExecuteCommandHighlightGuiElement);
+    SET_COMMAND(COMMAND_REQUESTTARGET, &CVirtualMachineCommands::ExecuteCommandRequestTarget);
+    SET_COMMAND(COMMAND_SETATMOSPHERE, &CVirtualMachineCommands::ExecuteCommandSetAtmosphere);
+    SET_COMMAND(COMMAND_SETATMOSPHERE_RGB, &CVirtualMachineCommands::ExecuteCommandSetAtmosphereRGB);
+    SET_COMMAND(COMMAND_RESETATMOSPHERE, &CVirtualMachineCommands::ExecuteCommandResetAtmosphere);
+    SET_COMMAND(COMMAND_FB_SETEFFECTRESOURCE, &CVirtualMachineCommands::ExecuteCommandFB_SetEffectResource);
+    SET_COMMAND(COMMAND_FB_SETEFFECTENABLED, &CVirtualMachineCommands::ExecuteCommandFB_SetEffectEnabled);
+    SET_COMMAND(COMMAND_SETLOOKATENABLED, &CVirtualMachineCommands::ExecuteCommandSetObjectInteractive);
+    SET_COMMAND(COMMAND_SETSTEALTHENABLED, &CVirtualMachineCommands::ExecuteCommandSetObjectInteractive);
+    SET_COMMAND(COMMAND_GETSTEALTHENABLED, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_READINIENTRY, &CVirtualMachineCommands::ExecuteCommandReadIniEntry);
+    SET_COMMAND(COMMAND_GETPLATFORM, &CVirtualMachineCommands::ExecuteCommandGetPlatform);
+    SET_COMMAND(COMMAND_SETCHEATUSEDFLAG, &CVirtualMachineCommands::ExecuteCommandSetCheatUsedFlag);
+    SET_COMMAND(COMMAND_SHOWALLCODEXENTRIES, &CVirtualMachineCommands::ExecuteCommandShowAllCodexEntries);
+    SET_COMMAND(COMMAND_ISPACKAGELOADED, &CVirtualMachineCommands::ExecuteCommandIsPackageLoaded);
+    SET_COMMAND(COMMAND_SETCREATURECANBETRACKED, &CVirtualMachineCommands::ExecuteCommandSetObjectInteractive);
+    SET_COMMAND(COMMAND_GETCREATURECANBETRACKED, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
+    SET_COMMAND(COMMAND_SETPLOTACTIONSET, &CVirtualMachineCommands::ExecuteCommandSetPlotActionSet);
+    SET_COMMAND(COMMAND_SETPLOTACTIONSENABLED, &CVirtualMachineCommands::ExecuteCommandSetPlotActionsEnabled);
+    SET_COMMAND(COMMAND_SETPLOTACTIONSTATE, &CVirtualMachineCommands::ExecuteCommandSetPlotActionState);
+    SET_COMMAND(COMMAND_GETPLOTACTIONSTATE, &CVirtualMachineCommands::ExecuteCommandGetPlotActionState);
+    SET_COMMAND(COMMAND_SETPLOTACTIONCOUNT, &CVirtualMachineCommands::ExecuteCommandSetPlotActionCount);
+    SET_COMMAND(COMMAND_GETPLOTACTIONCOUNT, &CVirtualMachineCommands::ExecuteCommandGetPlotActionCount);
+    SET_COMMAND(COMMAND_SETPLOTACTIONCOOLDOWN, &CVirtualMachineCommands::ExecuteCommandSetPlotActionCooldown);
+    SET_COMMAND(COMMAND_DEBUGSENDRAWINPUTEVENT, &CVirtualMachineCommands::ExecuteCommandDEBUG_SendRawInputEvent);
+    SET_COMMAND(COMMAND_DEBUGSETCURSORPOSITION, &CVirtualMachineCommands::ExecuteCommandDEBUG_SetCursorPosition);
+    SET_COMMAND(COMMAND_GETAUTOLEVELFOLLOWERS, &CVirtualMachineCommands::ExecuteCommandGetAutoLevelFollowers);
+    SET_COMMAND(COMMAND_GETSHOWSPECIALMOVEFLOATIES, &CVirtualMachineCommands::ExecuteCommandGetShowSpecialMoveFloaties);
+    SET_COMMAND(COMMAND_INITHEARTBEAT, &CVirtualMachineCommands::ExecuteCommandInitHeartbeat);
+    SET_COMMAND(COMMAND_ENDHEARTBEAT, &CVirtualMachineCommands::ExecuteCommandEndHeartbeat);
+    SET_COMMAND(COMMAND_UNLOCKACHIEVEMENT, &CVirtualMachineCommands::ExecuteCommandUnlockAchievement);
+    SET_COMMAND(COMMAND_UNLOCKACHIEVEMENTBYID, &CVirtualMachineCommands::ExecuteCommandUnlockAchievement);
+    SET_COMMAND(COMMAND_GETHASACHIEVEMENT, &CVirtualMachineCommands::ExecuteCommandGetHasAchievement);
+    SET_COMMAND(COMMAND_GETHASACHIEVEMENTBYID, &CVirtualMachineCommands::ExecuteCommandGetHasAchievement);
+    SET_COMMAND(COMMAND_GETACHIEVEMENTCOUNT, &CVirtualMachineCommands::ExecuteCommandGetAchievementCountByID);
+    SET_COMMAND(COMMAND_INCREMENTACHIEVEMENTCOUNT, &CVirtualMachineCommands::ExecuteCommandIncrementAchievementCountByID);
+    SET_COMMAND(COMMAND_UPDATESTAT, &CVirtualMachineCommands::ExecuteCommandUpdateOnlineStatistic);
+    SET_COMMAND(COMMAND_GETSTAT, &CVirtualMachineCommands::ExecuteCommandGetOnlineStatistic);
+    SET_COMMAND(COMMAND_SENDTELEMTRY, &CVirtualMachineCommands::ExecuteCommandSendOnlineTelemetry);
+    SET_COMMAND(COMMAND_UPLOADSCREENSHOT, &CVirtualMachineCommands::ExecuteCommandSendOnlineScreenShot);
+    SET_COMMAND(COMMAND_LOGSTORYEVENT, &CVirtualMachineCommands::ExecuteCommandLogStoryEvent);
+    SET_COMMAND(COMMAND_GETPRCENABLED, &CVirtualMachineCommands::ExecuteCommandGetPRCEnabled);
+    SET_COMMAND(COMMAND_BUYDOWNLOAD, &CVirtualMachineCommands::ExecuteCommandBuyDownload);
+    SET_COMMAND(COMMAND_ISPRCAVAILABLE, &CVirtualMachineCommands::ExecuteCommandIsPRCAvailable);
+    SET_COMMAND(COMMAND_OPENJOURNALPRCTAB, &CVirtualMachineCommands::ExecuteCommandOpenJournalPRCTab);
+    SET_COMMAND(COMMAND_ISPRC, &CVirtualMachineCommands::ExecuteCommandIsPRC);
+}
 
 // PC 0x0064DF50
 int CVirtualMachineCommands::ExecuteCommandPrintInteger(int nCommandId, int nParameters)
@@ -3440,10 +4331,10 @@ int CVirtualMachineCommands::ExecuteCommandSetAimLoopDuration(int nCommandId, in
     {
         switch (nCommandId)
         {
-        case VMCOMMAND_SETAIMLOOPDURATION:
+        case COMMAND_SETAIMLOOPDURATION:
             pCreature->m_pCombatController->m_nAimLoopDuration = nDuration;
             break;
-        case VMCOMMAND_SETATTACKDURATION:
+        case COMMAND_SETATTACKDURATION:
             pCreature->m_pCombatController->m_nAttackDuration = nDuration;
             break;
         }
@@ -3474,12 +4365,12 @@ int CVirtualMachineCommands::ExecuteCommandGetAttackTarget(int nCommandId, int n
     CCObject* pObject = g_pAppManager->GetObjectById(oidCreature);
     if (pObject != NULL)
     {
-        if (nCommandId == VMCOMMAND_GETAREA)
+        if (nCommandId == COMMAND_GETAREA)
         {
             oidResult = pObject->m_nAreaId;
         }
         CCCreature* pCreature = pObject->AsCreature();
-        if (pCreature != NULL && nCommandId == VMCOMMAND_GETATTACKTARGET)
+        if (pCreature != NULL && nCommandId == COMMAND_GETATTACKTARGET)
         {
             CombatController* pCombat = pCreature->m_pCombatController;
             if (pCombat != NULL)
@@ -4877,5 +5768,172 @@ int CVirtualMachineCommands::ExecuteCommandGetHashedM2DAInt(int nCommandId, int 
     {
         return VM_ERROR_STACK_OVERFLOW;
     }
+    return VM_SUCCESS;
+}
+
+// PC 0x0064DC50
+Messages::MessageType* AutoLevelUpMessage::GetType() const
+{
+    return GetStaticType();
+}
+
+// PC 0x0064DC90
+void AutoLevelUpMessage::RegisterType() const
+{
+    if (GetStaticType()->m_nId == -1)
+    {
+        Messages::GameMessage::RegisterType();
+    }
+}
+
+// PC 0x00652650
+Messages::Message* AutoLevelUpMessage::Clone() const
+{
+    return new AutoLevelUpMessage(*this);
+}
+
+// PC 0x006526C0
+const ECBase::ECString& AutoLevelUpMessage::GetName() const
+{
+    static ECBase::ECString s_sName(L"AutoLevelUpMessage");
+    return s_sName;
+}
+
+// PC 0x0064DCF0
+Messages::MessageType* OpenStoreMessage::GetType() const
+{
+    return GetStaticType();
+}
+
+// PC 0x0064DD20
+void OpenStoreMessage::RegisterType() const
+{
+    if (GetStaticType()->m_nId == -1)
+    {
+        Messages::Message::RegisterType();
+    }
+}
+
+// PC 0x00652780
+Messages::Message* OpenStoreMessage::Clone() const
+{
+    return new OpenStoreMessage(*this);
+}
+
+// PC 0x006527F0
+const ECBase::ECString& OpenStoreMessage::GetName() const
+{
+    static ECBase::ECString s_sName(L"OpenStoreMessage");
+    return s_sName;
+}
+
+// PC 0x0064DEA0
+Messages::MessageType* ShowPartyPickerMessage::GetType() const
+{
+    return GetStaticType();
+}
+
+// PC 0x0064DEE0
+void ShowPartyPickerMessage::RegisterType() const
+{
+    if (GetStaticType()->m_nId == -1)
+    {
+        Messages::GameMessage::RegisterType();
+    }
+}
+
+// PC 0x006533D0
+Messages::Message* ShowPartyPickerMessage::Clone() const
+{
+    return new ShowPartyPickerMessage(*this);
+}
+
+// PC 0x00653520
+const ECBase::ECString& ShowPartyPickerMessage::GetName() const
+{
+    static ECBase::ECString s_sName(L"ShowPartyPickerMessage");
+    return s_sName;
+}
+
+// PC 0x00650D60
+Messages::MessageType* TakeScreenshotMessage::GetType() const
+{
+    return GetStaticType();
+}
+
+// PC 0x00650DA0
+void TakeScreenshotMessage::RegisterType() const
+{
+    if (GetStaticType()->m_nId == -1)
+    {
+        Messages::GameMessage::RegisterType();
+    }
+}
+
+// PC 0x00658C50
+Messages::Message* TakeScreenshotMessage::Clone() const
+{
+    return new TakeScreenshotMessage(*this);
+}
+
+// PC 0x00658EB0
+const ECBase::ECString& TakeScreenshotMessage::GetName() const
+{
+    static ECBase::ECString s_sName(L"TakeScreenshotMessage");
+    return s_sName;
+}
+
+// PC 0x0064F650
+Messages::MessageType* DisplayFloatyMessage::GetType() const
+{
+    return GetStaticType();
+}
+
+// PC 0x0064F690
+void DisplayFloatyMessage::RegisterType() const
+{
+    if (GetStaticType()->m_nId == -1)
+    {
+        Messages::GameMessage::RegisterType();
+    }
+}
+
+// PC 0x00655D90
+Messages::Message* DisplayFloatyMessage::Clone() const
+{
+    return new DisplayFloatyMessage(*this);
+}
+
+// PC 0x00655E00
+const ECBase::ECString& DisplayFloatyMessage::GetName() const
+{
+    static ECBase::ECString s_sName(L"DisplayFloatyMessage");
+    return s_sName;
+}
+
+// PC 0x0065A8B0
+int CVirtualMachineCommands::ExecuteCommandOpenStore(int nCommandId, int nParameters)
+{
+    unsigned long oidStore;
+    if (!g_pVirtualMachine->StackPopObject(&oidStore))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCObject* pObject = g_pAppManager->GetObjectById(oidStore);
+    if (pObject != NULL)
+    {
+        Store* pStore = pObject->AsStore();
+        if (pStore != NULL)
+        {
+            Messages::Send(OpenStoreMessage(), pStore);
+        }
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x006635E0
+int CVirtualMachineCommands::ExecuteCommandShowPartyPickerGUI(int nCommandId, int nParameters)
+{
+    Messages::Send(ShowPartyPickerMessage(), g_pAppManager->m_pGameModeController->m_pModes[0]);
     return VM_SUCCESS;
 }
