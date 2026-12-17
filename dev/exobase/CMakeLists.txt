@@ -9,6 +9,7 @@ jade_library(exobase "..\\commoninclude" "/G7"
   exo2da.cpp
   exotlktable.cpp
   exofile.cpp
+  xbox_port/iniparser.cpp
   exobase.cpp
   twodimarrays.cpp
   res2da.cpp

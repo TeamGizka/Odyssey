@@ -106,10 +106,12 @@ jade_library(warriors "../commoninclude" "/G7"
   cgem.cpp
   cplayercreature.cpp
   cprojectile.cpp
+  cressoundobject.cpp
   csoundobject.cpp
   cstore.cpp
   ctrigger.cpp
   ctriggergeometry.cpp
+  creswaypoint.cpp
   cwaypoint.cpp
   canimbase.cpp
   canimbasecreature.cpp
