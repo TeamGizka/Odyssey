@@ -291,6 +291,29 @@ public:
     unsigned char m_nTextureFlags;
 };
 
+class PostedString
+{
+public:
+    char m_szString[1024];
+    int m_nLength;
+    float m_fTimeRemaining;
+    float m_fDuration;
+    float m_fStartRed;
+    float m_fStartGreen;
+    float m_fStartBlue;
+    float m_fStartAlpha;
+    float m_fEndRed;
+    float m_fEndGreen;
+    float m_fEndBlue;
+    float m_fEndAlpha;
+    int m_nColumn;
+    int m_nRow;
+
+    void Post();
+    PostedString(char* szString, int nColumn, int nRow, float fDuration);
+};
+
+void AurPrintString(char* szString, int nColumn, int nRow);
 void AurPostString(char* szString, int nColumn, int nRow, float fDuration);
 
 #endif
