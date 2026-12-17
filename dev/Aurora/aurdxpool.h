@@ -9,6 +9,11 @@
 #define AUR_POOL_NONE 0xFFFFFFFF
 #define AUR_MAX_POOLS 50
 
+extern int totalvertexpool;
+extern int totalvertexpool4k;
+extern int totalindexpool;
+extern int totalindexpool4;
+
 struct sPoolLock
 {
     unsigned int m_nPool;
@@ -21,9 +26,25 @@ extern List<sPoolLock> g_listPoolLock;
 
 namespace AurDirectX
 {
+unsigned int D3DUsageConvert(unsigned int nUsage);
+
 class RequestPoolManager
 {
 public:
+
+    enum PoolUsage
+    {
+        POOL_COLOR = 0x40,
+        POOL_NO_DEVICE_BUFFER = 0x80
+    };
+
+    enum
+    {
+        POOL_PAGE_ROUNDING = 4095,
+        POOL_PAGE_MASK = 0xFFFFF000,
+        POOL_INDEX_ROUNDING = 3,
+        POOL_INDEX_ROUND_MASK = 0xFFFFFFFC
+    };
     RequestPoolManager();
     ~RequestPoolManager();
 
@@ -60,8 +81,8 @@ public:
     unsigned int* m_pnMinIndex;
     unsigned int* m_pnNumVertices;
     unsigned short** m_ppIndexPoolData;
-    void* m_pReserved48;
-    void* m_pReserved4C;
+    D3DVERTEXBUFFER_DESC* m_pVertexBufferDescs;
+    D3DINDEXBUFFER_DESC* m_pIndexBufferDescs;
 };
 }
 

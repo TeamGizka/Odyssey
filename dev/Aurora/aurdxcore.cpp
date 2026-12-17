@@ -14851,3 +14851,8 @@ void* D3DRender::BeginSoftwareSkinning()
     }
     return pData;
 }
+
+int totalvertexpool;
+int totalvertexpool4k;
+int totalindexpool;
+int totalindexpool4;
