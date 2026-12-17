@@ -120,8 +120,7 @@ template <class T, class Lookup, template <class> class Storage, class Notificat
 class Attribute : public IAttribute, public Notification, public Lookup, public Storage<T>
 {
 public:
-    Attribute() {}
-    explicit Attribute(const T& value);
+    explicit Attribute(const T& value = T());
     virtual ~Attribute() {}
 
     const T& Get() const;

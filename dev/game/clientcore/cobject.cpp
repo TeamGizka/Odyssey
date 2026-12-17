@@ -2174,8 +2174,8 @@ bool CCObject::LoadDataFromGFF(MutableGFFStructInstance& gff)
 }
 
 // PC 0x00699670
-CCObject::CCObject(unsigned int nId, unsigned char nObjectType)
-    : CGameObject(nId, nObjectType)
+CCObject::CCObject(unsigned char nObjectType, unsigned int nId)
+    : CGameObject(nObjectType, nId)
     , m_nCurrentRoomId(-1)
     , m_pAnimBase(0)
     , m_pEffectsList(0)
@@ -2233,7 +2233,7 @@ CCObject::CCObject(unsigned int nId, unsigned char nObjectType)
     m_bAlwaysUpdate = false;
     m_nSelectionMode = 2;
     m_bDeactivatePending = false;
-    m_idSelf.Set(GameObjectArray::AddObject(m_idSelf.Get(), this));
+    m_idSelf.Set(g_pAppManager->m_pObjectArray->AddObject(m_idSelf.Get(), this));
     m_bDestroyOnRemove = true;
     m_bDestroyQueued = false;
     m_nScriptLock = -1;

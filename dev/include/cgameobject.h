@@ -29,12 +29,12 @@ class SEffectsHolder;
 class CResGFF;
 struct CResStruct;
 
-const unsigned int INVALID_OBJECT_ID = 0xFFFFFFFF;
+#define INVALID_OBJECT_ID 0xFFFFFFFF
 
 class CGameObject
 {
 public:
-    CGameObject(unsigned int nId, unsigned char nObjectType);
+    CGameObject(unsigned char nObjectType, unsigned int nId);
     virtual ~CGameObject();
     virtual void SetId(unsigned int nId) {}
     virtual CCArea* AsArea() { return 0; }

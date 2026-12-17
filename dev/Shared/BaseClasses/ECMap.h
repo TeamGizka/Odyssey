@@ -30,6 +30,10 @@ public:
     };
 
     const V& operator[](const K& a_Key) const;
+    V& operator[](const K& a_Key)
+    {
+        return BaseMap::operator[](a_Key);
+    }
     Position Find(const K& a_Key);
     Position Remove(Position& a_Position);
     void GetHeadPosition(Position& a_Position);

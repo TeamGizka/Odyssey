@@ -106,6 +106,7 @@ enum
 };
 
 extern const unsigned char OBJECT_TYPE_CREATURE;
+extern const unsigned char OBJECT_TYPE_PARTY;
 
 enum
 {
@@ -153,7 +154,7 @@ struct ScriptEventListener
 class CCObject : public CGameObject, public SmartData::SmartObject, public SEffectsHolder
 {
 public:
-    CCObject(unsigned int nId, unsigned char nObjectType);
+    CCObject(unsigned char nObjectType, unsigned int nId);
     virtual ~CCObject();
 
     virtual void SetId(unsigned int nId);

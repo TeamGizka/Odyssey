@@ -9,6 +9,7 @@ class ExternalStorage
 {
 public:
     ExternalStorage() : m_pData(0) {}
+    explicit ExternalStorage(const T& data) : m_pData(0) {}
 
     const T& GetData() const;
     void SetData(const T& data);

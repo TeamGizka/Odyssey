@@ -12,6 +12,8 @@
 #include "../SmartData/SmartObject.h"
 #include "../Shared/BaseClasses/ECDynArray.h"
 #include "../Shared/BaseClasses/ECString.h"
+#include "../Shared/BaseClasses/ECHashMap.h"
+#include "../Shared/BaseClasses/ECMap.h"
 #include "../Shared/TlkString.h"
 #include "../Shared/Math/Vector.h"
 
@@ -40,7 +42,7 @@ public:
         static Messages::MessageType s_Type(Messages::Message::GetStaticType());
         return &s_Type;
     }
-    HideAlertMessage(int a_nAlert) : m_nAlert(a_nAlert) {}
+    HideAlertMessage(int a_nAlert = 0) : m_nAlert(a_nAlert) {}
     virtual Messages::MessageType* GetType() const;
     virtual Messages::Message* Clone() const;
     virtual void RegisterType() const;
@@ -211,7 +213,7 @@ public:
         bool m_bValid;
     };
 
-    ObjectIDSet(int a_nOwner);
+    ObjectIDSet(int a_nOwner = 0);
     ~ObjectIDSet();
     void Clear();
     const unsigned int& GetFirst(Position& a_Position) const;
@@ -239,6 +241,14 @@ struct StoredItemInfo
 
 struct TrackedCreatureInfo
 {
+    TrackedCreatureInfo()
+        : m_nCreatureId(0)
+        , m_nDistance(0)
+        , m_bTracked(false)
+        , m_bHostile(true)
+    {
+    }
+
     unsigned int m_nCreatureId;
     int m_nDistance;
     bool m_bTracked;
@@ -265,6 +275,7 @@ public:
 
 extern PlayerInput* g_pPlayerInput;
 
+const int PROPERTY_SIMPLE_EXPERIENCE = 19;
 const int APPROVAL_MIN = -100;
 const int APPROVAL_MAX = 100;
 const int RANGE_SURVIVAL = 16;
@@ -456,13 +467,13 @@ public:
     {
         if (m_mapTrackedCreatures.size() != 0)
         {
-            stdext::hash_map<unsigned int, TrackedCreatureInfo>::const_iterator it = m_mapTrackedCreatures.find(a_nId);
+            ECBase::ECHashMap<unsigned int, TrackedCreatureInfo>::const_iterator it = m_mapTrackedCreatures.find(a_nId);
             if (it != m_mapTrackedCreatures.end())
             {
                 return it->second;
             }
         }
-        return m_DefaultTrackedInfo;
+        return m_mapTrackedCreatures.m_DefaultValue;
     }
 
 public:
@@ -502,9 +513,7 @@ public:
     ECBase::ECDynArray<unsigned int> m_aNonPartyMembers;
     SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrPartyPickerList;
     ObjectIDArrayAttribute m_attrTrackedCreatures;
-    stdext::hash_map<unsigned int, TrackedCreatureInfo> m_mapTrackedCreatures;
-    float m_fTrackingTimer;
-    TrackedCreatureInfo m_DefaultTrackedInfo;
+    ECBase::ECHashMap<unsigned int, TrackedCreatureInfo> m_mapTrackedCreatures;
     BoolAttribute m_attrInCamp;
     ECBase::ECDynArray<unsigned int> m_aCampMembers;
     SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrApproval;
@@ -515,8 +524,7 @@ public:
     int m_nDetectLevel;
     float m_fDetectRange;
     SurvivalFlags m_SurvivalFlags;
-    std::map<unsigned int, StoredItemInfo> m_mapStoredItems;
-    ECBase::ECDynArray<unsigned int> m_aAlertQueue;
+    ECBase::ECMap<unsigned int, StoredItemInfo> m_mapStoredItems;
     bool m_bShowAlerts;
     ECBase::ECString m_sHeroName;
     ECBase::ECString m_sHeroBackground;

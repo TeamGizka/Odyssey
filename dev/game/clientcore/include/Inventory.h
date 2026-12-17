@@ -7,6 +7,7 @@
 #include "../Shared/Math/Vector.h"
 
 class CCItem;
+class Money;
 class MutableGFFStructInstance;
 class GFFStructDefinitionEntry;
 class MutableGFF;
@@ -212,6 +213,8 @@ public:
 
     SmartData::Attribute<Backpack*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrBackpack;
     SmartData::Attribute<Backpack*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrPlotItems;
+    SmartData::Attribute<Money*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrMoney;
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrRecipes;
 };
 
 #endif // INVENTORY_H

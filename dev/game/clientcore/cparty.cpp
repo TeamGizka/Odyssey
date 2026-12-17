@@ -13,6 +13,8 @@
 #include "DragonAgeGUISystem.h"
 #include "ctrigger.h"
 #include "../Shared/Messages/MessageHandler.h"
+#include "../Shared/BaseClasses/ECClassFactory.h"
+#include "gameobjectarray.h"
 
 // PC 0x0062F260
 void CCParty::FocusCameraOn(unsigned int a_nId)
@@ -2482,6 +2484,119 @@ CCParty* CCParty::Clone() const
     return new CCParty(*this);
 }
 
+
+// PC 0x0063A3C0
+CCParty::CCParty(void* a_pOwner, unsigned int a_nId)
+    : CGameObject(OBJECT_TYPE_PARTY, a_nId)
+    , m_attrPartyPickerGUIStatus(0)
+    , m_attrAutoLevelDefault(false)
+    , m_attrQuickbarLocked(false)
+    , m_attrHoldPositions(false)
+    , m_attrQuickbarExpandValue(0.0f)
+    , m_nMaxLevel(0)
+    , m_attrMembers(ECBase::ECDynArray<unsigned int>())
+    , m_attrMemberSelected(ECBase::ECDynArray<BoolAttribute>())
+    , m_attrSummons(ECBase::ECDynArray<unsigned int>())
+    , m_attrSummonSelected(ECBase::ECDynArray<BoolAttribute>())
+    , m_attrFollowers(ECBase::ECDynArray<unsigned int>())
+    , m_attrSelectableMemberCount(0)
+    , m_attrSelectedCount(0)
+    , m_attrSelectedChar(INVALID_OBJECT_ID)
+    , m_attrSelectedCreatures(ECBase::ECDynArray<CCCreature*>())
+    , m_attrMaxMembers(4)
+    , m_attrSurvivalSkill(0)
+    , m_attrCapturedOnDeath(false)
+    , m_attrLeader(0)
+    , m_attrHero(0)
+    , m_nPendingLeader(INVALID_OBJECT_ID)
+    , m_fTotalTime(0.0f)
+    , m_attrPoolMembers(ECBase::ECDynArray<unsigned int>())
+    , m_attrPartyPickerList(ECBase::ECDynArray<PartyPickerEntry*>())
+    , m_attrTrackedCreatures(ECBase::ECDynArray<unsigned int>())
+    , m_attrInCamp(false)
+    , m_attrApproval(ECBase::ECDynArray<PartyMemberApproval*>())
+    , m_vLastLeaderPosition(0.0f, 0.0f, 0.0f)
+    , m_SurvivalTargets(0)
+    , m_bShowAlerts(true)
+    , m_bFirstUpdate(true)
+    , m_bInventoryFull(false)
+    , m_bBackpackFullReported(false)
+{
+    GameObjectArray* pObjectArray = g_pAppManager->m_pObjectArray;
+    m_idSelf.Set(pObjectArray->AddObject(m_idSelf.GetValue(), this));
+    m_nGroupId = 0;
+    m_attrLeader.Set(INVALID_OBJECT_ID);
+    m_attrHero.Set(INVALID_OBJECT_ID);
+    m_pGameData = 0;
+    m_pFormation = new PartyFormation();
+    m_fUpdateTimer = 0.0f;
+    m_nOwnerId = (unsigned int)a_pOwner;
+    m_pInventory = new Inventory(m_idSelf.GetValue(), 9, 12);
+
+    RegisterMember(L"Leader", &m_attrLeader);
+    RegisterMember(L"Hero", &m_attrHero);
+    RegisterMember(L"Members", &m_attrMembers);
+    RegisterMember(L"MemberSelected", &m_attrMemberSelected);
+    RegisterMember(L"Summons", &m_attrSummons);
+    RegisterMember(L"SummonSelected", &m_attrSummonSelected);
+    RegisterMember(L"PoolMembers", &m_attrPoolMembers);
+    RegisterMember(L"SelectableMemberCount", &m_attrSelectableMemberCount);
+    RegisterMember(L"SelectedCount", &m_attrSelectedCount);
+    RegisterMember(L"InCamp", &m_attrInCamp);
+
+    m_attrMembers.Get().resize(4);
+    m_attrMemberSelected.Get().resize(4);
+    m_attrSummons.Get().resize(4);
+    m_attrSummonSelected.Get().resize(4);
+
+    RegisterMember(L"Backpack", &m_pInventory->m_attrBackpack);
+    RegisterMember(L"BackpackSize", &m_pInventory->m_attrBackpack.GetValue()->m_attrSize);
+    RegisterMember(L"BackpackMaxSize", &m_pInventory->m_attrBackpack.GetValue()->m_attrMaxSize);
+    RegisterMember(L"BackpackSort", &m_pInventory->m_attrBackpack.GetValue()->m_attrOwner);
+    RegisterMember(L"PlotItems", &m_pInventory->m_attrPlotItems);
+    RegisterMember(L"Money", &m_pInventory->m_attrMoney);
+    RegisterMember(L"TrackedCreatures", &m_attrTrackedCreatures);
+    RegisterMember(L"Alerts", &m_Notifications.m_attrAlerts);
+    RegisterMember(L"UberAlerts", &m_Notifications.m_attrUberAlerts);
+    RegisterMember(L"CapturedOnDeath", &m_attrCapturedOnDeath);
+    RegisterMember(L"AutoLevelDefault", &m_attrAutoLevelDefault);
+    RegisterMember(L"QuickbarLocked", &m_attrQuickbarLocked);
+    RegisterMember(L"HoldPositions", &m_attrHoldPositions);
+    RegisterMember(L"QuickbarExpandValue", &m_attrQuickbarExpandValue);
+    RegisterMember(L"PartyPickerList", &m_attrPartyPickerList);
+    RegisterMember(L"PartyPickerGUIStatus", &m_attrPartyPickerGUIStatus);
+    RegisterMember(L"MaxMembers", &m_attrMaxMembers);
+    RegisterMember(L"SurvivalSkill", &m_attrSurvivalSkill);
+    RegisterMember(L"Approval", &m_attrApproval);
+    SmartData::TokenManager::GetInstance()->RegisterMember(L"SelectedChar", &m_attrSelectedChar);
+
+    ECBase::ECClassFactory<Messages::Message>::GetInstance()->Register<HideAlertMessage>(L"HideAlertMessage");
+    ECBase::ECClassFactory<Messages::Message>::GetInstance()->Register<HideUberAlertMessage>(L"HideUberAlertMessage");
+
+    m_bRegistered = true;
+
+    C2DASource* pProperties = g_pRules->m_p2DArrays->Get2DA(TWODA_PROPERTIES);
+    C2DASource* pExperience = g_pRules->m_p2DArrays->Get2DA(TWODA_EXPERIENCE);
+    float fMaxExperience;
+    if (pProperties != 0 && pExperience != 0 && pProperties->GetFloat(PROPERTY_SIMPLE_EXPERIENCE, TWODA_COLUMN_MAX, fMaxExperience))
+    {
+        int nRows = pExperience->GetRowCount();
+        for (int i = 0; i < nRows; ++i)
+        {
+            int nExperience;
+            if (!pExperience->GetIntegerByRowId(i, TWODA_COLUMN_XP, nExperience))
+            {
+                break;
+            }
+            if (nExperience > (int)fMaxExperience)
+            {
+                break;
+            }
+            m_nMaxLevel = i;
+        }
+    }
+    g_pAppManager->m_ProgressDisplay.Show();
+}
 
 // PC 0x0063B830
 void CCParty::RegisterMessageHandlers()

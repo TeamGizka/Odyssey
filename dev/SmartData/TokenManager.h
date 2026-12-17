@@ -23,6 +23,13 @@ public:
     }
 
     IAttribute* GetMember(unsigned int nToken);
+    void AddMember(unsigned int nToken, IAttribute* pAttribute);
+    void RegisterMember(const ECBase::ECString& sName, IAttribute* pAttribute)
+    {
+        unsigned int nNameHash = ECBase::ComputeCRC32(sName.c_str(), sName.size());
+        AddMember(nNameHash, pAttribute);
+        m_attrRoot.SetMemberName(sName, nNameHash);
+    }
 
     Attribute<AttributeMap, NamedMemberLookup<AttributeMap>, InternalStorage, ObserverNotification> m_attrRoot;
     ECBase::ECDynArray<IAttribute*> m_aScopes;
