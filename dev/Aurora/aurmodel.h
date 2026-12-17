@@ -1225,9 +1225,9 @@ public:
     void GetPossibleColliders(List<PartCollision*>& lstColliders, const Vector& vPosition);
     void FilterColliders(List<PartCollision*>& lstFiltered, const List<PartCollision*>& lstColliders, const Vector& vPosition, float fRadius);
     bool CollisionOccurs(const Vector& vStart, const Vector& vEnd, float fRadius);
-    bool CollisionConstraint(Vector& vDirection, Vector& vVelocity, float* pfAngle, const Vector& vPosition, const Vector& vOrigin);
+    int CollisionConstraint(Vector& vDirection, Vector& vVelocity, float* pfAngle, const Vector& vPosition, const Vector& vOrigin);
     void RotateInPlaneOfCollision(Vector& vDirection, Vector& vVelocity, float& fAngle, const Vector& vNormal, float fLength, const Vector& vPosition);
-    bool SatisfyConstraints(const Vector& vPosition, const Quaternion& qOrientation, const Vector& vOrigin, Vector& vDirection, Vector& vVelocity, float& fAngle, bool* pbCollided, float fTimeStep);
+    int SatisfyConstraints(const Vector& vPosition, const Quaternion& qOrientation, const Vector& vOrigin, Vector& vDirection, Vector& vVelocity, float& fAngle, bool* pbCollided, float fTimeStep);
     void AnimateDanglyBonePhysical(const Vector& vPosition, const Quaternion& qOrientation, bool* pbCollided, bool* pbMoved, float fTimeStep);
     void AnimateDanglyBone(const Vector& vPosition, const Quaternion& qOrientation, bool bForce);
     static void AnimateDanglyBones(Part* pPart, const Vector& vPosition, const Quaternion& qOrientation);

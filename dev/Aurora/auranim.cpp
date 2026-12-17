@@ -188,9 +188,88 @@ void normalizedcross(Vector& vResult, const Vector& vFirst, const Vector& vSecon
     }
 }
 
-// TODO 0x00600800 PartDanglyBone::CalculateForce
-// TODO 0x00600B00 PartDanglyBone::ConeConstraint
-// TODO 0x00600EF0 DCTestLozengeCollide
+// PC 0x00600800
+Vector PartDanglyBone::CalculateForce(const Quaternion& qOrientation, float fTimeStep, const Vector& vWind)
+{
+    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
+    float fGravityMultiplier = 1.0f;
+    WindManager* pWindManager = 0;
+    if (m_pAurObject->m_pScene != 0)
+    {
+        pWindManager = m_pAurObject->m_pScene->m_pWindManager;
+    }
+    if (m_pAurObject->m_pPartGob != 0)
+    {
+        fGravityMultiplier = m_pAurObject->m_pPartGob->m_fGravityMultiplier;
+    }
+    Vector vLocalGravity = qOrientation * (pNode->m_qOrientation * pNode->m_vLocalGravity);
+    float fMass = fGravityMultiplier * pNode->m_fMass;
+    Vector vForce = pNode->m_vGlobalGravity * fMass + vLocalGravity * fMass;
+    if (pWindManager != 0)
+    {
+        vForce += pWindManager->GetGlobalWindNoPoint(vWind, fTimeStep, false);
+    }
+    return vForce;
+}
+// PC 0x00600B00
+void PartDanglyBone::ConeConstraint(Vector& vDirection, const Quaternion& qOrientation)
+{
+    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
+    float fConstraintAngle = pNode->m_fConstraintAngle;
+    if (fConstraintAngle != -1.0f)
+    {
+        Vector vAxis = pNode->m_vLocalGravity;
+        if (vAxis.m_fX != 0.0f || vAxis.m_fY != 0.0f || vAxis.m_fZ != 0.0f)
+        {
+            vAxis = (qOrientation * pNode->m_qOrientation) * vAxis;
+            vAxis.Normalize();
+            if (vAxis * vDirection < fConstraintAngle)
+            {
+                Quaternion qRotation(cross(vAxis, vDirection), acos(fConstraintAngle));
+                vDirection = qRotation * vAxis;
+            }
+        }
+    }
+}
+// PC 0x00600EF0
+bool DCTestLozengeCollide(float fAngle, float* pfOffsets, float fOffset, float* pfCos, float fCos,
+                          float* pfSin, float fSin, float fLength, float fHalfHeight, float fRadiusSq,
+                          const Vector& vPosition, Vector* pvCorners, const Vector& vCosAxis,
+                          const Vector& vSinAxis)
+{
+    float fAngleCos = cos(fAngle);
+    float fAngleSin = sin(fAngle);
+    float fHeight = (fAngleCos * fCos + fAngleSin * fSin) * fLength + fOffset;
+    if (fabs(fHeight) >= fHalfHeight)
+    {
+        return false;
+    }
+    float afDistances[4];
+    int i;
+    for (i = 0; i < 4; i++)
+    {
+        afDistances[i] = (fAngleCos * pfCos[i] + fAngleSin * pfSin[i]) * fLength + pfOffsets[i];
+        if (afDistances[i] >= 0.0f && afDistances[i] * afDistances[i] + fHeight * fHeight >= fRadiusSq)
+        {
+            return false;
+        }
+    }
+    for (i = 0; i < 4; i++)
+    {
+        int nNext = (i + 1) & 3;
+        if (afDistances[i] >= 0.0f && afDistances[nNext] >= 0.0f)
+        {
+            float fDeltaX = (fAngleCos * vCosAxis.m_fX + fAngleSin * vSinAxis.m_fX) * fLength + (vPosition.m_fX - pvCorners[nNext].m_fX);
+            float fDeltaY = (fAngleSin * vSinAxis.m_fY + fAngleCos * vCosAxis.m_fY) * fLength + (vPosition.m_fY - pvCorners[nNext].m_fY);
+            float fDeltaZ = (fAngleSin * vSinAxis.m_fZ + fAngleCos * vCosAxis.m_fZ) * fLength + (vPosition.m_fZ - pvCorners[nNext].m_fZ);
+            if (fDeltaZ * fDeltaZ + fDeltaY * fDeltaY + fDeltaX * fDeltaX >= fRadiusSq)
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
 // TODO 0x00601090 PartDanglyBone::RotateOutOfCollisionSphere
 // TODO 0x00601950 PartDanglyBone::RotateOutOfCollisionCapsule
 // TODO 0x00601EF0 PartDanglyBone::RotateOutOfCollisionLozenge
@@ -2094,7 +2173,28 @@ void MdlNodeAnim::ControlMdlNodeGob(Part* pPart, bool bReportKeys, float fTime, 
         pPart->m_pAurObject->SetPosition(vGobPosition + pPart->m_pAurObject->m_qOrientation * vDelta);
     }
 }
-// TODO 0x0060CFE0 PartDanglyBone::SatisfyConstraints
+// PC 0x0060CFE0
+int PartDanglyBone::SatisfyConstraints(const Vector& vPosition, const Quaternion& qOrientation, const Vector& vOrigin, Vector& vDirection, Vector& vVelocity, float& fAngle, bool* pbCollided, float fTimeStep)
+{
+    Vector vBonePosition = qOrientation * m_vPosition + vPosition;
+    Vector vNormal(0.0f, 0.0f, 0.0f);
+    ConeConstraint(vDirection, qOrientation);
+    Vector vNewDirection = vDirection;
+    float fCollisionAngle;
+    int nResult = CollisionConstraint(vNewDirection, vNormal, &fCollisionAngle, vBonePosition, vOrigin);
+    if (nResult == 0)
+    {
+        return 0;
+    }
+    if (nResult == 1)
+    {
+        vDirection = vNewDirection;
+        vNormal.Normalize();
+        RotateInPlaneOfCollision(vDirection, vVelocity, fAngle, vNormal, (1.0f - fCollisionAngle) * fTimeStep, vBonePosition);
+        return 0;
+    }
+    return 1;
+}
 
 // PC 0x0060D1D0
 void Gob::DeleteAnimRun(AnimRun* pRun, bool bDeleteLookAt)
