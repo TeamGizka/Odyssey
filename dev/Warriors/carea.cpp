@@ -1136,7 +1136,7 @@ void CArea::LoadRooms(const CResRef& cLayout)
         sRoomFile = sPath + CExoString(m_pRooms[nRoom].m_cResRef.GetResRefStr());
         if (sRoomFile.Right(1) != "_")
         {
-            sRoomFile = sRoomFile + CExoString("-a");
+            sRoomFile = sRoomFile + "-a";
         }
     }
 
@@ -1332,7 +1332,7 @@ void CArea::ActivateObjects(unsigned long nObjectType, int bSleep)
             else
             {
                 CExoString sSoundSet;
-                g_pRules->m_p2DArrays->GetAppearanceTable()->GetCExoStringEntry(pObject->AsCCreature()->GetAppearanceType(), CExoString("DefaultSoundSet"), &sSoundSet);
+                g_pRules->m_p2DArrays->GetAppearanceTable()->GetCExoStringEntry(pObject->AsCCreature()->GetAppearanceType(), "DefaultSoundSet", &sSoundSet);
                 pObject->AsCCreature()->SoundSource_SetSoundSet(sSoundSet);
             }
         }
@@ -1380,13 +1380,13 @@ void CArea::InitFogOfWar()
     CExoString sTag;
     for (nRow = 0; nRow < pWorldMapInfo->GetNumRows(); nRow++)
     {
-        BOOL bTag = pWorldMapInfo->GetCExoStringEntry(nRow, CExoString("Tag"), &sTag);
+        BOOL bTag = pWorldMapInfo->GetCExoStringEntry(nRow, "Tag", &sTag);
         if (bTag && sTag.CompareNoCase(sAreaTag))
         {
-            pWorldMapInfo->GetFLOATEntry(nRow, CExoString("Top"), &fTop);
-            pWorldMapInfo->GetFLOATEntry(nRow, CExoString("Bottom"), &m_fWorldBottom);
-            pWorldMapInfo->GetFLOATEntry(nRow, CExoString("Right"), &fRight);
-            pWorldMapInfo->GetFLOATEntry(nRow, CExoString("Left"), &m_fWorldLeft);
+            pWorldMapInfo->GetFLOATEntry(nRow, "Top", &fTop);
+            pWorldMapInfo->GetFLOATEntry(nRow, "Bottom", &m_fWorldBottom);
+            pWorldMapInfo->GetFLOATEntry(nRow, "Right", &fRight);
+            pWorldMapInfo->GetFLOATEntry(nRow, "Left", &m_fWorldLeft);
             break;
         }
     }
@@ -1922,7 +1922,7 @@ void CArea::PreLoadVOBanks()
     CResList cList;
     CExoString sUnused;
     CVOSoundBank* pVOSoundBank = NULL;
-    CResGFF* pGFF = new CResGFF(RESTYPE_GFF, "GFF ", CResRef("voperarea"));
+    CResGFF* pGFF = new CResGFF(RESTYPE_GFF, "GFF ", "voperarea");
     if (!pGFF->m_bLoaded)
     {
         delete pGFF;
@@ -2152,7 +2152,9 @@ void CArea::DotArtLoadScene(CIniParser& cParser)
             {
                 if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
                 {
-                    cGrassInfo.m_vDiffuse = Vector(fX, fY, fZ);
+                    cGrassInfo.m_vAmbient.m_fX = fX;
+                    cGrassInfo.m_vAmbient.m_fY = fY;
+                    cGrassInfo.m_vAmbient.m_fZ = fZ;
                 }
             }
             sEntry = "grassambient";
@@ -2160,7 +2162,9 @@ void CArea::DotArtLoadScene(CIniParser& cParser)
             {
                 if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
                 {
-                    cGrassInfo.m_vAmbient = Vector(fX, fY, fZ);
+                    cGrassInfo.m_vDiffuse.m_fX = fX;
+                    cGrassInfo.m_vDiffuse.m_fY = fY;
+                    cGrassInfo.m_vDiffuse.m_fZ = fZ;
                 }
             }
             sEntry = "grasssize";
@@ -2310,7 +2314,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
     Vector vCreature(0.0f, 0.0f, 0.0f);
     Vector vAway(0.0f, 0.0f, 0.0f);
     Vector vSafe(0.0f, 0.0f, 0.0f);
-    if (g_pAppBase->m_pCampaign->m_nHexGridSize)
+    if (g_pAppBase->m_pCampaign->m_nHexGridSize > 0)
     {
         return FALSE;
     }
@@ -2371,10 +2375,6 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
     return TRUE;
 }
 
-//
-//
-//
-//
 //
 //
 //
@@ -3828,22 +3828,22 @@ BOOL CArea::HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom)
         return FALSE;
     }
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
-    if (pCampaign != NULL && pCampaign->m_nHexGridSize)
+    if (pCampaign != NULL && pCampaign->m_nHexGridSize > 0)
     {
         return FALSE;
     }
 
     CExoString sPath("HD0:\\Data\\");
-    sPath = sPath + CExoString("h_");
-    CCreature* pHenchman = g_pAppBase->m_pCampaign->GetCreature(pPlayer->GetCurrentHenchmenObjectId());
+    sPath = sPath + "h_";
+    pCampaign = g_pAppBase->m_pCampaign;
+    CCreature* pHenchman = pCampaign->GetCreature(pPlayer->GetCurrentHenchmenObjectId());
     if (pHenchman != NULL)
     {
         pPlayer->GetHenchmanIndex(pHenchman);
     }
     if (pAuroraRoom != NULL)
     {
-        g_pAppBase->m_nRimBaseCamp = nBaseCamp;
-        g_pAppBase->m_nRimState = nState;
+        g_pAppBase->SetHenchmenRims(nBaseCamp, nState);
         g_pAppBase->HideLoad(3.0f, TRUE, TRUE);
         return TRUE;
     }
@@ -3859,8 +3859,9 @@ BOOL CArea::HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom)
         {
             pFollowerRooms->GetColumnLabel(nColumn, &sHenchman);
             sRim = sPath + sHenchman;
-            sRim = sRim + CExoString("-a");
-            CExoString sTag = CExoString("j00h_") + sHenchman;
+            sRim = sRim + "-a";
+            CExoString sTag("j00h_");
+            sTag = sTag + sHenchman;
             CCreature* pFollower = pPlayer->GetHenchmanObject(pPlayer->GetHenchmanIndex(sTag));
             if (pFollower != NULL && nState == 2 && pFollower->m_bSelectedHenchman != 2)
             {

@@ -62,6 +62,7 @@ public:
     void ActivateAttractMode();
     int SetEventDescriptions();
     void HideLoad(float fTime, int bFadeIn, int bShowLoadScreen);
+    void SetHenchmenRims(int nBaseCamp, int nState) { m_nRimBaseCamp = nBaseCamp; m_nRimState = nState; }
     CVirtualMachine* GetVirtualMachine() { return m_pVirtualMachine; }
     CCampaign* GetCampaign() { return m_pCampaign; }
 
