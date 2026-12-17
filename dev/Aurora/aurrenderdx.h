@@ -522,6 +522,7 @@ public:
     static unsigned int cm_nCurrentProcessingTextureIndex;
     static unsigned int cm_nD3DCurrentTID[8];
     static void BindTexture(Aurora::AuroraEnableEnums nTarget, unsigned int nTexture);
+    static void DeleteTextures(unsigned int nCount, const unsigned int* pTextures);
     static void SetTextureCoordGenerationState(Aurora::AuroraTexCoordMappingModes nMode);
     static void SetPixelShaderAmbientColor(Vector& vColor, float fAlpha);
     static void InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTexture, bool bClamp,
