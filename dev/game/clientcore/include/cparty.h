@@ -384,6 +384,10 @@ public:
     unsigned int GetLeader() const;
     unsigned int GetHero() const;
     int GetPoolMemberCount() const;
+    const ECBase::ECDynArray<unsigned int>& GetPoolMembers() const
+    {
+        return m_attrPoolMembers.Get();
+    }
     int GetPartySize() const;
     bool IsPerceivingHostiles() const;
     void AddItemToMembers(CCItem* a_pItem);

@@ -11,7 +11,8 @@ public:
     ExternalStorage() : m_pData(0) {}
     explicit ExternalStorage(const T& data) : m_pData(0) {}
 
-    const T& GetData() const;
+    const T& GetData() const { return *m_pData; }
+    T& GetData() { return *m_pData; }
     void SetData(const T& data);
     bool IsDifferent(const T& data) const;
 
@@ -23,7 +24,8 @@ template <class T>
 class InternalStorage
 {
 public:
-    const T& GetData() const;
+    const T& GetData() const { return m_Data; }
+    T& GetData() { return m_Data; }
 
 protected:
     InternalStorage() : m_Data() {}

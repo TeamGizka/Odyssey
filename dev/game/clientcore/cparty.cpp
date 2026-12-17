@@ -2601,22 +2601,22 @@ CCParty::CCParty(void* a_pOwner, unsigned int a_nId)
 // PC 0x0063B830
 void CCParty::RegisterMessageHandlers()
 {
-    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, SelectCharacterMessage, &CCParty::HandleMessage>();
-    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, SelectNextCharacterMessage, &CCParty::HandleMessage>();
-    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, SelectPreviousCharacterMessage, &CCParty::HandleMessage>();
-    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, SelectPartyMemberIndexMessage, &CCParty::HandleMessage>();
-    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, ToggleFullPartySelectMessage, &CCParty::HandleMessage>();
-    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, ToggleHoldPartyMessage, &CCParty::HandleMessage>();
-    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, HideAlertMessage, &CCParty::HandleMessage>();
-    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, HideUberAlertMessage, &CCParty::HandleMessage>();
-    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, ApplyPartyPickerChangesMessage, &CCParty::HandleMessage>();
-    Messages::Private::MessageHandlerTable::GetInstance()->RegisterHandler<CCParty, ToggleRunWalkMessage, &CCParty::HandleMessage>();
+    Messages::MessageDispatcher::GetInstance()->RegisterHandler<CCParty, SelectCharacterMessage, &CCParty::HandleMessage>();
+    Messages::MessageDispatcher::GetInstance()->RegisterHandler<CCParty, SelectNextCharacterMessage, &CCParty::HandleMessage>();
+    Messages::MessageDispatcher::GetInstance()->RegisterHandler<CCParty, SelectPreviousCharacterMessage, &CCParty::HandleMessage>();
+    Messages::MessageDispatcher::GetInstance()->RegisterHandler<CCParty, SelectPartyMemberIndexMessage, &CCParty::HandleMessage>();
+    Messages::MessageDispatcher::GetInstance()->RegisterHandler<CCParty, ToggleFullPartySelectMessage, &CCParty::HandleMessage>();
+    Messages::MessageDispatcher::GetInstance()->RegisterHandler<CCParty, ToggleHoldPartyMessage, &CCParty::HandleMessage>();
+    Messages::MessageDispatcher::GetInstance()->RegisterHandler<CCParty, HideAlertMessage, &CCParty::HandleMessage>();
+    Messages::MessageDispatcher::GetInstance()->RegisterHandler<CCParty, HideUberAlertMessage, &CCParty::HandleMessage>();
+    Messages::MessageDispatcher::GetInstance()->RegisterHandler<CCParty, ApplyPartyPickerChangesMessage, &CCParty::HandleMessage>();
+    Messages::MessageDispatcher::GetInstance()->RegisterHandler<CCParty, ToggleRunWalkMessage, &CCParty::HandleMessage>();
 }
 
 // PC 0x0063B8B0
 int CCParty::RemovePoolMember(unsigned int a_nId, bool a_bForce)
 {
-    ECBase::ECDynArray<unsigned int>& aPoolMembers = m_attrPoolMembers.Get();
+    const ECBase::ECDynArray<unsigned int>& aPoolMembers = GetPoolMembers();
     if (!aPoolMembers.Contains(a_nId))
     {
         return 0;

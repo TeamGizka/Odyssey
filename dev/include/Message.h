@@ -26,7 +26,7 @@ public:
     Message(const Message& a_Message);
     virtual MessageType* GetType() const;
     virtual Message* Clone() const = 0;
-    virtual void RegisterType() const;
+    virtual void RegisterType() const {}
     virtual void OnDispatched() {}
     virtual ~Message();
     virtual bool IsDuplicate(const Message* a_pMessage) const { return false; }

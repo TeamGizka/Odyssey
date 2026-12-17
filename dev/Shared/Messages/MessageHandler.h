@@ -36,36 +36,10 @@ public:
     bool (T::*m_pFunction)(const M&);
 };
 
-class MessageHandlerTable
-{
-public:
-    MessageHandlerTable();
-
-    static MessageHandlerTable* GetInstance()
-    {
-        if (s_pInstance == NULL)
-        {
-            s_pInstance = new MessageHandlerTable();
-        }
-        return s_pInstance;
-    }
-
-    void AddHandler(MessageType* a_pReceiverType, MessageType* a_pMessageType, MessageHandler* a_pHandler);
-
-    template <class T, class M, bool (T::*F)(const M&)>
-    void RegisterHandler()
-    {
-        MessageHandler* pHandler = new MemberFunctionMessageHandler<T, M, F>();
-        AddHandler(T::GetStaticType(), M::GetStaticType(), pHandler);
-    }
-
-    unsigned char m_aTableData[40];
-
-    static MessageHandlerTable* s_pInstance;
-};
-
 }
 
 }
+
+#include "MessageDispatcher.h"
 
 #endif // MESSAGEHANDLER_H

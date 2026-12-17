@@ -78,10 +78,13 @@ public:
     static T s_Default;
 };
 
+// PC 0x005D27A0
+// PC 0x0040D610
+// PC 0x004D9100
 template <class T>
 ECDynArray<T>::ECDynArray(unsigned int a_nSize)
 {
-    if (a_nSize != 0)
+    if (a_nSize > 0)
     {
         this->resize(a_nSize);
     }
@@ -93,17 +96,20 @@ ECDynArray<T>::ECDynArray(const ECDynArray<T>& a_aArray)
     std::vector<T>::operator=(a_aArray);
 }
 
+// PC 0x0046C760
 template <class T>
 ECDynArray<T>::~ECDynArray()
 {
 }
 
+// PC 0x0067D390
 template <class T>
 unsigned int ECDynArray<T>::GetCount() const
 {
     return (unsigned int)this->size();
 }
 
+// PC 0x0063C4B0
 template <class T>
 int ECDynArray<T>::Find(const T& a_Element) const
 {
@@ -133,10 +139,25 @@ bool ECDynArray<T>::Contains(const T& a_Element) const
     return std::find(this->begin(), this->end(), a_Element) != this->end();
 }
 
+// PC 0x004E9640
 template <class T>
 void ECDynArray<T>::Remove(const T& a_Element)
 {
     this->erase(std::remove(this->begin(), this->end(), a_Element), this->end());
+}
+
+// PC 0x006CE860
+template <class T>
+void ECDynArray<T>::InsertAt(const T& a_Element, unsigned int a_nIndex)
+{
+    if (this->_Myfirst != NULL && a_nIndex < this->size())
+    {
+        this->insert(this->begin() + a_nIndex, a_Element);
+    }
+    else
+    {
+        this->push_back(a_Element);
+    }
 }
 
 template <class T>
@@ -154,6 +175,9 @@ void ECDynArray<T>::DeleteAll(bool a_bRelease)
     }
 }
 
+// PC 0x00642E20
+// PC 0x004D7F40
+// PC 0x004D7F80
 template <class T>
 T& ECDynArray<T>::GetAt(unsigned int a_nIndex)
 {

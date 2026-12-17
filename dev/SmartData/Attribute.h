@@ -164,4 +164,6 @@ bool operator==(const Attribute<T, Lookup, Storage, Notification>& a_First, cons
 
 }
 
+#include "../SmartData/Attribute.inl"
+
 #endif // ATTRIBUTE_H

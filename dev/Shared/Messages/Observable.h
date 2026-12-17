@@ -57,10 +57,15 @@ public:
         return &s_Type;
     }
 
+    bool IsEnabled() const
+    {
+        return m_bEnabled;
+    }
+
     static MessageType s_Type;
 
 private:
-    void* m_pHandlers;
+    bool m_bEnabled;
 };
 
 class MessageObserver : public MessageReceiver, public Observer
