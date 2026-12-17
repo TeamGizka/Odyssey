@@ -63,7 +63,9 @@ public:
     CObjectId GetListener();
 
     CAurCamera* m_pCamera;                  // +56
-    unsigned char m_pReserved60[388];       // +60, not named yet
+    unsigned char m_pReserved60[360];       // +60, not named yet
+    float m_fViewAngle;                     // +420, the view angle the cutscene restores
+    unsigned char m_pReserved424[24];       // +424, not named yet
     int m_nCameraMode;                      // +448
     unsigned char m_pReserved452[76];       // +452, not named yet
     int m_nDialogSide;                      // +528

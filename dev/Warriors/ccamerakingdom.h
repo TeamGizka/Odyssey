@@ -10,6 +10,8 @@
 class CCameraKingdom
 {
 public:
+    float GetDesiredCameraHeight(Vector vPosition, int bForce);
+
     unsigned char m_pReserved0[168];        // +0, not named yet
     float m_fFollowDelay;                   // +168
 };

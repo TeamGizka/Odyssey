@@ -165,7 +165,7 @@ public:
     void CutsceneWaitOnSoundReady(int bWait);
     int GetAreaNumberByTag(const CExoString& sTag);
     void EndCutscene(int bClearActions, int bConversation, int bKeepCamera);
-    int SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, unsigned int nStrRef);
+    void SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, unsigned int nStrRef);
     unsigned long GetHintsUsedByTag(const CExoString& sTag);
     void CreateStaticCResObjects(unsigned int nObjectType);
     void SetAreaVisitedByTag(const CExoString& sTag, unsigned long nVisits);

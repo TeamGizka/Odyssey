@@ -139,7 +139,7 @@ public:
     void DoXACTWork();
     void ActivateUpdateThread();
     void DeactivateUpdateThread();
-    void SetListenerPosition(float fX, float fY, float fZ);
+    void SetListenerPosition(Vector vPosition);
     void SetListenerVolume(float fVolume);
     CSoundCueBank* GetSoundCueBank(const CExoString& sCue);
     void SetParameter(CSoundCue* pCue, CExoString sParameter, float fValue, unsigned short nTime);

@@ -8,6 +8,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <math.h>
+#include <float.h>
 #include "ccampaign.h"
 #include "cappbase.h"
 #include "carea.h"
@@ -39,6 +40,8 @@
 #include "canimbase.h"
 #include "cstatuslist.h"
 #include "ccombat.h"
+#include "ccombatinput.h"
+#include "ccamerakingdom.h"
 #include "cstyleanimstorage.h"
 #include "cgameeffect.h"
 #include "../minigame/cminigame.h"
@@ -54,6 +57,12 @@
 
 // The scene the areas render into
 extern CAurScene* g_pScene;
+
+// The Aurora object factory
+CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
+
+// The animated camera's script events
+static void CutsceneCameraScriptEvent(CAurObject* pObject, char* sEvent, void* pCampaign, void* pUnused);
 
 // The time of the current update
 extern unsigned __int64 g_nCurrentUpdate;
@@ -1704,15 +1713,6 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00427720
 BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
 {
@@ -2100,10 +2100,7 @@ void CCampaign::UpdateCamera()
                 if (m_pConversationObject)
                 {
                     CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
-                    if (pAI->m_bInConversation > 0)
-                    {
-                        pAI->m_bInConversation--;
-                    }
+                    pAI->m_bInConversation -= min(pAI->m_bInConversation, 1);
                 }
             }
             m_fAnimatedCameraTime = 0.0f;
@@ -2124,10 +2121,7 @@ void CCampaign::CutsceneUnloadAnimatedCamera()
         if (m_bAnimatedCameraPausedConversation && m_pConversationObject)
         {
             CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
-            if (pAI->m_bInConversation > 0)
-            {
-                pAI->m_bInConversation--;
-            }
+            pAI->m_bInConversation -= min(pAI->m_bInConversation, 1);
         }
         m_pCamera->AttachToObject(NULL, NULL, 0, 3);
         m_pAnimatedCamera->DisableInCutscene();
@@ -2194,10 +2188,7 @@ void CCampaign::CutsceneWaitOnSoundReady(int bWait)
     {
         m_bWaitOnSoundReady = FALSE;
         CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
-        if (pAI->m_bInConversation > 0)
-        {
-            pAI->m_bInConversation--;
-        }
+        pAI->m_bInConversation -= min(pAI->m_bInConversation, 1);
     }
 }
 
@@ -2331,7 +2322,175 @@ void CCampaign::EndCutscene(int bClearActions, int bConversation, int bKeepCamer
     }
 }
 
-// TODO 0x0042E8A0 CCampaign::SetActiveArea
+// PC 0x0042E8A0
+void CCampaign::SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, unsigned int nStrRef)
+{
+    CObjectId oidArea;
+    CGameObject* pObject = NULL;
+
+    DeactivateCurrentArea();
+    DeactivateMiniGame();
+    if (m_pCamera)
+    {
+        Vector vPosition = m_pCamera->GetPosition();
+        g_pExoSound->SetListenerPosition(vPosition);
+    }
+
+    if (!g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))
+    {
+        g_pAppBase->m_pGuiManager->NewPanel(PANEL_LOADING_SCREEN, 0);
+        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(30);
+        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(3);
+        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(m_nLoadScreenIndex);
+        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(nStrRef, FALSE);
+    }
+    if (m_nAreaTransitionMovie >= 0)
+    {
+        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetMovieIndex(m_nAreaTransitionMovie, TRUE);
+    }
+    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))
+    {
+        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
+    }
+    UpdateScreen(FALSE, TRUE);
+
+    oidArea.Set(nArea, OBJECT_TYPE_AREA, nArea, FALSE, TRUE, 1);
+    m_oidActiveArea = oidArea;
+    if (GetGameObject(oidArea, &pObject) == RC_SUCCESS)
+    {
+        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))
+        {
+            ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
+            UpdateScreen(FALSE, TRUE);
+        }
+
+        // The player models and the henchmen's bips stay loaded in every area
+        CExoString sBips;
+        sBips.Format("HD0:Data\\Bips\\%s", pObject->m_cResRef.GetResRefStr());
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\players", 2);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\alien", 2);
+        g_pExoResMan->AddEncapsulatedResourceFile(sBips, 2);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_abbot0", 2);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_bwind0", 2);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_dhand0", 2);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_dstar0", 2);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_ho0", 2);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_kang0", 2);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_sfox0", 2);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_sky0", 2);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_wflower0", 2);
+        g_pExoResMan->AddEncapsulatedResourceFile("HD0:Data\\bips\\j00h_zu0", 2);
+    }
+    if (m_nAreaTransitionMovie >= 0)
+    {
+        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->StartThreadedMovie();
+    }
+
+    if (!g_pScene)
+    {
+        g_pScene = NewCAurScene("scene");
+    }
+
+    if (pObject)
+    {
+        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))
+        {
+            ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
+            UpdateScreen(FALSE, TRUE);
+        }
+        CArea* pArea = pObject->AsCArea();
+        if (pArea)
+        {
+            unsigned long nHintsUsed = g_pAppBase->m_pCampaign->GetHintsUsedByTag(pArea->m_sTag);
+            ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->m_nHintsUsed = nHintsUsed;
+            ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->m_sAreaTag = pArea->m_sTag;
+            if (g_pScene)
+            {
+                CExoString sImage;
+                pArea->CreateStaticCResObject();
+                RenderSystem::Log("******\nCCampaign::SetActiveArea:\n");
+                RenderSystem::Log("  Area:%s RRS:%s\n******\n", pArea->m_sTag.CStr(), pArea->m_cResRef.GetResRefStr());
+
+                // The area's own resource image, then the one of its layout
+                sImage = "HD0:\\Data\\";
+                sImage = sImage + pArea->m_cResRef.GetResRefStr();
+                sImage = sImage + "\\";
+                sImage = sImage + pArea->GetLayout()->GetResRefStr();
+                if (!g_pExoResMan->AddResourceImageFile(sImage, TRUE, FALSE, TRUE))
+                {
+                    sImage = "HD0:\\Data\\";
+                    sImage = sImage + pArea->GetLayout()->GetResRefStr();
+                    g_pExoResMan->AddResourceImageFile(sImage, TRUE, FALSE, TRUE);
+                }
+                if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))
+                {
+                    ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
+                    UpdateScreen(FALSE, TRUE);
+                }
+                g_pExoResMan->AddResourceImageFile(sImage, FALSE, FALSE, TRUE);
+
+                sImage = "HD0:\\Data\\";
+                sImage = sImage + pArea->m_cResRef.GetResRefStr();
+                sImage = sImage + "\\";
+                sImage = sImage + pArea->GetLayout()->GetResRefStr();
+                sImage = sImage + "-a";
+                if (!g_pExoResMan->AddResourceImageFile(sImage, TRUE, FALSE, TRUE))
+                {
+                    sImage = "HD0:\\Data\\";
+                    sImage = sImage + pArea->GetLayout()->GetResRefStr();
+                    sImage = sImage + "-a";
+                    g_pExoResMan->AddResourceImageFile(sImage, TRUE, FALSE, TRUE);
+                }
+                if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))
+                {
+                    ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
+                    UpdateScreen(FALSE, TRUE);
+                }
+                g_pExoResMan->AddResourceImageFile(sImage, FALSE, FALSE, TRUE);
+
+                CreateStaticCResObjects(OBJECT_TYPE_CREATURE);
+                Sleep(0);
+                CreateStaticCResObjects(OBJECT_TYPE_TRIGGER);
+                Sleep(0);
+                CreateStaticCResObjects(OBJECT_TYPE_SOUND);
+                Sleep(0);
+                CreateStaticCResObjects(OBJECT_TYPE_CROWD);
+                Sleep(0);
+                CreateStaticCResObjects(OBJECT_TYPE_PLACEABLE);
+                Sleep(0);
+                CreateStaticCResObjects(OBJECT_TYPE_WAYPOINT);
+                Sleep(0);
+                CreateStaticCResObjects(OBJECT_TYPE_PROJECTILE);
+                Sleep(0);
+                CreateStaticCResObjects(OBJECT_TYPE_STORE);
+                Sleep(0);
+                CreateStaticCResObjects(OBJECT_TYPE_CAMERAWAYPOINT);
+                Sleep(0);
+
+                g_pAppBase->m_pCampaign->SetAreaVisitedByTag(pArea->m_sTag, nHintsUsed + 1);
+                pArea->ActivateArea(g_pScene, sWaypoint);
+                pArea->ActivateAreaObjects(g_pScene, sWaypoint);
+                if (!g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_MINI_MAP))
+                {
+                    g_pAppBase->m_pGuiManager->NewPanel(PANEL_AREA_MINI_MAP, 0);
+                }
+                ((CPanelAreaMiniMap*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_MINI_MAP))->SetArea(pArea->m_sTag);
+            }
+        }
+    }
+
+    m_nAreaTransitionMovie = -1;
+    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_LOADING_SCREEN);
+    g_pAppBase->m_pGuiManager->SetFade(FALSE, 0.0f, 0.0f, Vector(0.0f, 0.0f, 0.0f));
+    g_pAppBase->m_pGuiManager->SetFade(TRUE, 10.0f, 1.0f, Vector(0.0f, 0.0f, 0.0f));
+    if (pObject && pObject->AsCArea())
+    {
+        pObject->AsCArea()->OnCreate();
+    }
+    m_sPendingAreaTag = "";
+    m_sPendingWayPoint = "";
+    m_nPendingArea = -1;
+}
 
 // PC 0x004298A0
 unsigned long CCampaign::GetHintsUsedByTag(const CExoString& sTag)
@@ -2471,165 +2630,6 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -4039,14 +4039,620 @@ unsigned long CCampaign::FindObjectInTagLookup(const CExoString& sTag, unsigned 
 }
 
 //
-// TODO 0x0042A3B0 CCampaign::StartCutscene
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x0042A3B0
+void CCampaign::StartCutscene(CObjectId oidConversationOwner, int bConversation, int bScript, float fSnapAngle, float fSnapRange, int bEnableInput)
+{
+    m_pConversationObject = GetGameObject(oidConversationOwner);
+    g_pAppBase->m_pCampaign->GetPlayerCreature()->ResetPhysicalStates();
+    if (!g_pAppBase->m_pGuiManager->GetPanel(PANEL_STORE))
+    {
+        CGuiManager::m_MouseInfo.HideMouseCursor();
+    }
+
+    // Turn the camera toward the snap angle when it looks too far away from it
+    if (fSnapAngle != -1.0f && fSnapRange != -1.0f)
+    {
+        Vector vToCamera = normalize(m_pCamera->GetPosition() - g_pAppBase->m_pCampaign->GetPlayerCreature()->m_cPositional.m_vPosition);
+        fSnapAngle = fSnapAngle * DEG_TO_RAD;
+        Vector vSnap = normalize(Vector((float)cos(fSnapAngle), (float)sin(fSnapAngle), 0.0f));
+        fSnapAngle = vSnap * vToCamera;
+        if (fabs(acos(fSnapAngle) * RAD_TO_DEG) >= fSnapRange * 0.5f)
+        {
+            vSnap *= fastmag(m_pCamera->GetPosition() - g_pAppBase->m_pCampaign->GetPlayerCreature()->m_cPositional.m_vPosition);
+            Vector vCamera = vSnap + g_pAppBase->m_pCampaign->GetPlayerCreature()->m_cPositional.m_vPosition;
+            float fHeight;
+            if (m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
+            {
+                fHeight = ((CCameraKingdom*)m_pCamera->GetBehavior(-1))->GetDesiredCameraHeight(vCamera, FALSE);
+            }
+            else if (g_pAppBase->m_pCampaign->GetActiveArea()->ComputeHeight(vCamera, FALSE, FALSE) == -9.0f)
+            {
+                fHeight = g_pAppBase->m_pCampaign->GetPlayerCreature()->m_cPositional.m_vPosition.m_fZ + 1.3f;
+            }
+            else
+            {
+                fHeight = m_pCamera->GetPosition().m_fZ;
+            }
+            Vector vDirection = g_pAppBase->m_pCampaign->GetPlayerCreature()->m_cPositional.m_vPosition - Vector(vCamera.m_fX, vCamera.m_fY, fHeight);
+            m_pCamera->SetPosition(Vector(vCamera.m_fX, vCamera.m_fY, fHeight));
+            m_pCamera->SetOrientation(YawPitchRoll(Yaw(normalize(vDirection)), 90.0f, 0.0f));
+        }
+    }
+
+    GetPlayerCreature()->SetCameraBehavior(BEHAVIOUR_TYPE_CUTSCENE_CAMERA, NULL);
+    GetPlayerCreature()->SetStatus(STATUS_FOCUS_MODE, FALSE, OBJECT_INVALID, 2.0f);
+    GetPlayerCreature()->SetStatus(STATUS_HEALING, FALSE, OBJECT_INVALID, 2.0f);
+    if (m_nHexGridSize <= 0)
+    {
+        GetPlayerCreature()->StopHeartbeatFeedback();
+        m_fViewAngle = m_pCamera->GetViewAngle();
+        GetPlayerCreature()->RemoveBreadcrumbs();
+        if (!bConversation && !bEnableInput)
+        {
+            m_pCutsceneInput = new CInputTypeManager(INPUT_TYPE_GUI);
+            GetPlayerCreature()->SetStatus(40, FALSE, OBJECT_INVALID, 2.0f);
+            g_pAppBase->m_pCombat->m_pCombatInput->m_nMoveX = 0;
+            g_pAppBase->m_pCombat->m_pCombatInput->m_nMoveY = 0;
+            g_pAppBase->EnableCombatInput(FALSE);
+        }
+
+        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        if (pPlayer->GetCGameObject_AI())
+        {
+            pPlayer->GetCGameObject_AI()->ClearAllActions();
+        }
+        char* pBreadcrumbs = g_pAppBase->m_pCampaign->GetPlayerCreature()->m_pReserved2028;
+        if (pBreadcrumbs)
+        {
+            *(int*)(pBreadcrumbs + 160) = TRUE;
+        }
+        g_pAppBase->m_pCampaign->GetPlayerCreature()->ClearPassiveSelection(TRUE);
+
+        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_FLOATING_TEXT))
+        {
+            g_pAppBase->m_pGuiManager->DeletePanel(PANEL_FLOATING_TEXT);
+        }
+        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY))
+        {
+            EXOWARNING(FALSE, "Why is this panel up without setting the cutscene counter?");
+            g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONVERSATION_ENTRY);
+        }
+        g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONVERSATION_ENTRY, 0);
+        if (!bEnableInput)
+        {
+            CGuiPanel* pPanel = g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY);
+            pPanel->m_bWantsInput = TRUE;
+            pPanel->SetVisible(pPanel->m_bVisible);
+        }
+        if (!bConversation)
+        {
+            ((CPanelConversationEntry*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY))->SetPanelSize(CPanelConversationEntry::PANEL_SIZE_MEDIUM, 0.25f);
+        }
+        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_REPLY))
+        {
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+            EXOWARNING(FALSE, "Why is this panel up without setting the cutscene counter?");
+            g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONVERSATION_REPLY);
+        }
+        g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONVERSATION_REPLY, 0);
+        if (!bEnableInput)
+        {
+            CGuiPanel* pPanel = g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY);
+            pPanel->m_bWantsInput = TRUE;
+            pPanel->SetVisible(pPanel->m_bVisible);
+        }
+        if (!bConversation)
+        {
+            ((CPanelConversationReply*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_REPLY))->SetPanelSize((CPanelConversationReply::ePanelSize)1, 0.25f);
+        }
+
+        if (g_pAppBase->m_oidFocusCreature != CObjectId::INVALID_ID)
+        {
+            g_pAppBase->DeactivateFocusMode(TRUE, FALSE);
+        }
+        g_pAppBase->m_pGuiManager->ShowAllInGameGUIs(FALSE, 2);
+        CFloatyManager().ShowAllElements(FALSE, 2);
+        if (g_pAppBase->m_pCampaign->GetActiveArea()->m_sTag != "j04_city_core")
+        {
+            AurSetGobLODEnabled(false);
+        }
+        AurSetRimLightFadeEnabled(false);
+    }
+
+    m_nHexGridSize++;
+    if (bScript)
+    {
+        m_nScriptCutscenes++;
+    }
+    if (bConversation)
+    {
+        if (!m_nConversationCutscenes)
+        {
+            ((CPanelConversationEntry*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY))->SetPanelSize(CPanelConversationEntry::PANEL_SIZE_LARGE, 0.25f);
+            ((CPanelConversationReply*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_REPLY))->SetPanelSize((CPanelConversationReply::ePanelSize)2, 0.25f);
+            CConversation::ModifyNonConversationGUIs(FALSE);
+        }
+        m_nConversationCutscenes++;
+    }
+
+    if (m_pStuntModelManager)
+    {
+        m_pStuntModelManager->Clean(m_pConversationObject);
+    }
+    else
+    {
+        m_pStuntModelManager = new CCutsceneStuntModelManager();
+    }
+
+    GetPlayerCreature()->SetStatus(STATUS_ALIGNMENT_CHANGED, FALSE, OBJECT_INVALID, 2.0f);
+    GetCutsceneCameraBehavior()->m_fViewAngle = m_fViewAngle;
+    GetActiveArea()->ShowAllGroundPiles(FALSE);
+
+    int nCreatures = GetTotalCreatureCount();
+    for (int nIndex = 0; nIndex < nCreatures; nIndex++)
+    {
+        CCreature* pCreature = GetTotalCreature(nIndex);
+        if (pCreature)
+        {
+            pCreature->GetCGameObject_SoundSource()->DisableSoundSet(31);
+            if (pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+            {
+                pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->EnableControllingFrom("headbone", true);
+                if (pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                {
+                    pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->EnableControllingFrom("headbone", true);
+                }
+            }
+        }
+    }
+
+    if (GetPlayerCreature()->GetAnimBase() && GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+    {
+        GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->EnableControllingFrom("headbone", true);
+        if (GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+        {
+            GetPlayerCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->EnableControllingFrom("headbone", true);
+        }
+    }
+}
 
 // PC 0x004248E0
 CCutsceneCamera* CCampaign::GetCutsceneCameraBehavior()
 {
-    if (g_pAppBase->m_pCampaign->GetPlayerCreature())
+    if (GetPlayerCreature())
     {
-        return (CCutsceneCamera*)g_pAppBase->m_pCampaign->GetPlayerCreature()->m_pCamTransitionManager->m_pDialogCamera;
+        return (CCutsceneCamera*)GetPlayerCreature()->m_pCamTransitionManager->m_pDialogCamera;
     }
     return NULL;
 }
@@ -4072,7 +4678,391 @@ void CCampaign::CutscenePauseConversation()
 }
 
 //
-// TODO 0x0042B3C0 CCampaign::CutsceneCameraAnimation
+// PC 0x0042B3C0
+void CCampaign::CutsceneCameraAnimation(CExoString& sModel, CExoString& sAnimation, float fFOV, bool bLoopingAnimation, bool bPauseConversation)
+{
+    if (m_nHexGridSize <= 0)
+    {
+        return;
+    }
+
+    if (!m_pAnimatedCamera && sModel != "")
+    {
+        m_pAnimatedCamera = NewCAurObject(sModel.CStr(), "", NULL, NULL, NULL);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+        EXOASSERTMSG(m_pAnimatedCamera, "CCampaign:CutsceneCameraAnimation could not load animated camera model.");
+        m_pAnimatedCamera->RegisterStringCallBack(CutsceneCameraScriptEvent, "*", this, 10.0f, true);
+    }
+    else if (m_pAnimatedCamera && sModel != m_sAnimatedCameraModel)
+    {
+        if (m_bAnimatedCameraPausedConversation)
+        {
+            m_bAnimatedCameraPausedConversation = FALSE;
+            if (m_pConversationObject)
+            {
+                CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
+                pAI->m_bInConversation -= min(pAI->m_bInConversation, 1);
+            }
+        }
+        if (m_pAnimatedCamera)
+        {
+            delete m_pAnimatedCamera;
+        }
+        m_pAnimatedCamera = NewCAurObject(sModel.CStr(), "", NULL, NULL, NULL);
+//
+//
+//
+//
+        EXOASSERTMSG(m_pAnimatedCamera, "CCampaign:CutsceneCameraAnimation could not load animated camera model.");
+        m_pAnimatedCamera->RegisterStringCallBack(CutsceneCameraScriptEvent, "*", this, 10.0f, true);
+    }
+
+    if (m_pConversationObject && bPauseConversation)
+    {
+        m_bAnimatedCameraPausedConversation = TRUE;
+        CutscenePauseConversation();
+    }
+
+    m_pAnimatedCamera->AttachToScene(g_pScene, 3);
+    m_pAnimatedCamera->SetPosition(Vector(0.0f, 0.0f, 0.0f));
+    m_pAnimatedCamera->SetOrientation(YawPitchRoll(-Yaw(m_pAnimatedCamera->GetOrientation()),
+                                                   -Pitch(m_pAnimatedCamera->GetOrientation()),
+                                                   Roll(m_pAnimatedCamera->GetOrientation())));
+    m_pCamera->AttachToObject(m_pAnimatedCamera, "camerahook", 0, 3);
+    m_pAnimatedCameraHook = m_pAnimatedCamera->GetPart("fov");
+    m_pAnimatedCamera->EnableAlwaysRender();
+    m_pAnimatedCamera->EnableInCutscene();
+
+    float fStart = 0.0f;
+    m_pAnimatedCamera->GetAnimation(sAnimation.CStr(), &fStart, &m_fAnimatedCameraTime);
+    m_fAnimatedCameraTime -= 0.00033333333f;
+    if (m_fAnimatedCameraTime < 0.0f)
+    {
+        m_fAnimatedCameraTime = 0.0f;
+    }
+    else if (bLoopingAnimation)
+    {
+        m_fAnimatedCameraTime = FLT_MAX;
+    }
+
+    if (bLoopingAnimation)
+    {
+        m_pAnimatedCamera->PlayAnimation(sAnimation.CStr(), 1.0f, 2, 0.0f, -1.0f, NULL);
+    }
+    else
+    {
+        m_pAnimatedCamera->PlayAnimation(sAnimation.CStr(), 1.0f, 3, 0.0f, -1.0f, NULL);
+    }
+
+    if (fFOV > 0.0f)
+    {
+        m_pCamera->SetViewAngle(fFOV);
+    }
+}
 
 // PC 0x00424A40
 void CCampaign::CutsceneStuntModelAnimation(CObjectId& oidTarget, CExoString& sModel, CExoString& sAnimation, bool bLoopingAnimation, bool bMoveToOrigin, bool bPauseConversation, float fTargetScale)
@@ -4154,996 +5144,6 @@ CGameEffect* CCampaign::Create2DAEffect(int n2DAEffect, int nRowIndex)
     return pEffect;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

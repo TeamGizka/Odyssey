@@ -21,6 +21,7 @@ public:
     void SetScreenIndex(int nScreenIndex);
     void SetMovieIndex(int nMovieIndex, int bThreaded);
     void UpdateLabel(unsigned int nStrRef, int bForce);
+    void StartThreadedMovie();
     void AddMovie(const CExoString& sMovie)
     {
         m_lMovies.Add(CResRef(sMovie));
@@ -32,6 +33,9 @@ public:
     int m_nScreenIndex;                     // +4248
     int m_nMovieIndex;                      // +4252
     CExoArrayList<CResRef> m_lMovies;       // +4256
+    unsigned char m_pReserved4268[12];      // +4268, not named yet
+    unsigned long m_nHintsUsed;             // +4280
+    CExoString m_sAreaTag;                  // +4284
 };
 
 void UpdateScreen(int bClear, int bPresent);
