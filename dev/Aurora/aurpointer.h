@@ -1,7 +1,7 @@
 #ifndef SAFEPOINTER_H
 #define SAFEPOINTER_H
 
-#include <aurlist.h>
+#include "aurlist.h"
 
 template <class T> class SafePointer
 {
@@ -145,7 +145,7 @@ template <class T> SafePointerList<T>::~SafePointerList()
 {
     for (int i = m_lstSafePointers.m_nCount - 1; i >= 0; i--)
     {
-        ClearSafePointer(m_lstSafePointers[i]);
+        m_lstSafePointers[i]->m_pObject = 0;
     }
     m_lstSafePointers.SetSize(0);
 }

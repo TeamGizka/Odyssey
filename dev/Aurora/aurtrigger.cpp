@@ -1,69 +1,26 @@
-#include <windows.h>
-#include <GL/gl.h>
+#include <string.h>
 
 #include "aurtrigger.h"
 #include "aurscene.h"
-#include "aurscenemanager.h"
-#include "aurrendergl.h"
-
-float parttriggeralpha;
+#include "aurrenderdx.h"
 
 MdlNodeTrigger global_nodetrigger("trigger");
-// PC 0x0060E760
-void MdlNodeTrigger::InternalParseField(char* sField)
-{
-}
-// PC 0x0063E7C0
-Part* MdlNodeTrigger::InternalCreateInstance(Gob* pGob)
-{
-    return 0;
-}
-// PC 0x0049D7B0  Xbox 0x002C7560
+
 MdlNodeTrigger::MdlNodeTrigger(char* sName)
     : MdlNode(sName)
 {
-    m_nNodeType = MdlNode::MDLNODE_TRIGGER_ID;
+    m_nNodeType = MDLNODE_TRIGGER_ID;
 }
-// Dead code: not in the PC executable
-// Xbox 0x002C7580
-void AurPartTriggerSetColor(PartTrigger* pTrigger, float* pfColor)
-{
-    memcpy(&pTrigger->m_fColorRed, pfColor, 4 * sizeof(float));
-}
-// PC 0x0049D7D0  Xbox 0x002C75B0
-#ifdef _XBOX
+// PC 0x006174A0
 void AurPartTriggerDelete(CAurScene* pScene, PartTrigger* pTrigger)
-#else
-void AurPartTriggerDelete(CAurScene* pScene, PartTrigger* pTrigger,
-                          bool bDelete)
-#endif
 {
-    if (((Scene*)pScene)->m_pBSPRoot != 0)
-    {
-        SceneBSPRemovePart((Scene*)pScene, pTrigger);
-    }
-    else
-    {
-        SceneRemovePartFromRooms((Scene*)pScene, pTrigger);
-    }
-
-#ifndef _XBOX
-    if (bDelete && pTrigger != 0)
-    {
-        delete pTrigger;
-    }
-#endif
+    ((Scene*)pScene)->m_pSceneManager->RemoveStaticPart(pTrigger);
 }
-// PC 0x00670B20
-void AurPartTriggerReleaseMemory(PartTrigger* pTrigger)
-{
-    delete pTrigger;
-}
-// PC 0x0049D810  Xbox 0x002C7600
+// PC 0x006174C0
 int PartTrigger::HitCheckGeom(const Vector& vStart, Vector& vEnd,
                               Vector* pHit, CHitInfo* pHitInfo, float fRadius)
 {
-    if (!(pHitInfo->m_nFlags & CHitInfo::HIT_TRIGGER))
+    if (!pHitInfo->MatchesMaterialRequirements(g_nDefaultFaceMaterial))
     {
         return 0;
     }
@@ -83,7 +40,7 @@ int PartTrigger::HitCheckGeom(const Vector& vStart, Vector& vEnd,
             {
                 *pHit = vEnd;
                 pHitInfo->m_pOutputHitData = m_pHitData;
-                pHitInfo->m_nOutputIndex = CHitInfo::HIT_TRIGGER;
+                pHitInfo->m_nOutputMaterial = g_nDefaultFaceMaterial;
             }
             return nHit;
         }
@@ -91,7 +48,33 @@ int PartTrigger::HitCheckGeom(const Vector& vStart, Vector& vEnd,
 
     return 0;
 }
-// PC 0x0049DB30  Xbox 0x002C78C0
+// PC 0x006175A0
+void PartTrigger::DrawVolume()
+{
+    D3DRender::DrawFromVerts(Aurora::PRIMITIVE_TRIANGLE_STRIP, m_lstHighlightTop);
+    D3DRender::DrawFromVerts(Aurora::PRIMITIVE_POLYGON, m_lstHighlightBottom);
+    D3DRender::DrawFromVerts(Aurora::PRIMITIVE_POLYGON, m_lstHighlightSide);
+}
+// PC 0x00617870
+PartTrigger::~PartTrigger()
+{
+}
+// PC 0x00617930
+PartTrigger* AurPartTriggerSetHighlightParams(PartTrigger* pTrigger,
+                                              const Vector& vColor,
+                                              float fAlpha, bool bColor,
+                                              float fBlend, bool bAdditive)
+{
+    pTrigger->m_fHighlightColorRed = vColor.m_fX;
+    pTrigger->m_fHighlightColorGreen = vColor.m_fY;
+    pTrigger->m_fHighlightColorBlue = vColor.m_fZ;
+    pTrigger->m_fHighlightAlpha = fAlpha;
+    pTrigger->m_bHighlightColor = bColor;
+    pTrigger->m_fHighlightBlend = fBlend;
+    pTrigger->m_bAdditiveBlend = bAdditive;
+    return pTrigger;
+}
+// PC 0x00617980
 PartTrigger::PartTrigger(MdlNode* pNode)
     : Part(pNode), m_lstVertices(0), m_lstHighlightTop(0),
       m_lstHighlightBottom(0), m_lstHighlightSide(0),
@@ -107,92 +90,11 @@ PartTrigger::PartTrigger(MdlNode* pNode)
     m_fHighlightBlend = 1.0f;
     m_bAdditiveBlend = false;
 }
-// PC 0x0049D8E0  Xbox 0x002C76D0
-PartTrigger::~PartTrigger()
-{
-    Scene::RemoveFromSceneManager(this);
-}
-
-#ifdef _XBOX
-// Xbox 0x002C75D0
-void PartTrigger::SetHighlightColor(const Vector& vColor, float fAlpha)
-{
-    m_fHighlightColorRed = vColor.m_fX;
-    m_fHighlightColorGreen = vColor.m_fY;
-    m_fHighlightColorBlue = vColor.m_fZ;
-    m_fHighlightAlpha = fAlpha;
-}
-// Xbox 0x002C7770
-void AurPartTriggerSetHighlightParams(PartTrigger* pTrigger,
-                                      const Vector& vColor,
-                                      float fAlpha, bool bColor,
-                                      float fBlend, bool bAdditive)
-{
-    pTrigger->SetHighlightColor(vColor, fAlpha);
-    pTrigger->m_bHighlightColor = bColor;
-    pTrigger->m_fHighlightBlend = fBlend;
-    pTrigger->m_bAdditiveBlend = bAdditive;
-}
-#else
-PartTrigger* AurPartTriggerSetHighlightParams(PartTrigger* pTrigger,  // PC 0x0049D9B0
-                                              const Vector& vColor,
-                                              float fAlpha, bool bColor,
-                                              float fBlend, bool bAdditive)
-{
-    pTrigger->m_fHighlightColorRed = vColor.m_fX;
-    pTrigger->m_fHighlightColorGreen = vColor.m_fY;
-    pTrigger->m_fHighlightColorBlue = vColor.m_fZ;
-    pTrigger->m_fHighlightAlpha = fAlpha;
-    pTrigger->m_bHighlightColor = bColor;
-    pTrigger->m_fHighlightBlend = fBlend;
-    pTrigger->m_bAdditiveBlend = bAdditive;
-    return pTrigger;
-}
-#endif
-// PC 0x0049DA00  Xbox 0x002C77B0
-void PartTrigger::DrawVolume()
-{
-    GLRender::DrawFromVerts(Aurora::PRIMITIVE_TRIANGLE_STRIP, m_lstHighlightTop);
-    GLRender::DrawFromVerts(Aurora::PRIMITIVE_POLYGON, m_lstHighlightBottom);
-    GLRender::DrawFromVerts(Aurora::PRIMITIVE_POLYGON, m_lstHighlightSide);
-}
-// PC 0x0049DA40  Xbox 0x002C77F0
-void PartTrigger::Draw(bool bRenderLast)
-{
-    float afColor[4];
-    afColor[0] = m_fColorRed;
-    afColor[1] = m_fColorGreen;
-    afColor[2] = m_fColorBlue;
-    afColor[3] = m_fAlpha + parttriggeralpha;
-
-    if (afColor[3] == 0.0f)
-    {
-        return;
-    }
-
-    GLRender_PushAttrib(GL_TEXTURE_BIT | GL_LIGHTING_BIT);
-    GLRender_Disable(ENABLE_BLEND);
-    GLRender_Disable(ENABLE_TEXTURE_2D);
-    GLRender_Disable(ENABLE_LIGHTING);
-    GLRender_SetColorv(afColor);
-    GLRender::DrawFromVerts(Aurora::PRIMITIVE_LINE_LOOP, m_lstVertices);
-    GLRender_Enable(ENABLE_BLEND);
-    if (m_bAdditiveBlend)
-    {
-        GLRender_SetBlendFunc(BLEND_ONE, BLEND_ONE);
-    }
-    else
-    {
-        GLRender_SetBlendFunc(BLEND_SRC_ALPHA, BLEND_ONE_MINUS_SRC_ALPHA);
-    }
-    GLRender::DrawFromVerts(Aurora::PRIMITIVE_TRIANGLES, m_lstTriangles);
-    GLRender_PopAttrib();
-}
-// PC 0x0049DC10  Xbox 0x002C79D0
+// PC 0x00617AB0
 void PartTrigger::SetHighlighted(bool bHighlighted, float fOffset, bool bReverse)
 {
-    m_bHighlighted = bHighlighted;
     m_bHighlightReverse = bReverse;
+    m_bHighlighted = bHighlighted;
     m_fHighlightOffset = fOffset < 0.0f ? -fOffset : fOffset;
 
     if (m_lstVertices.m_nCount >= 2 && bHighlighted)
@@ -224,7 +126,13 @@ void PartTrigger::SetHighlighted(bool bHighlighted, float fOffset, bool bReverse
         m_vMaximum = VectorMax(m_lstHighlightTop);
     }
 }
-// PC 0x0049DF10  Xbox 0x002C7C00
+// PC 0x00617E00
+void AurPartTriggerSetHighlight(PartTrigger* pTrigger, bool bHighlighted,
+                               float fOffset, bool bReverse)
+{
+    pTrigger->SetHighlighted(bHighlighted, fOffset, bReverse);
+}
+// PC 0x00617E20
 void PartTrigger::Decompose(List<int> lstIndices)
 {
     while (lstIndices.m_nCount > 2)
@@ -245,7 +153,7 @@ void PartTrigger::Decompose(List<int> lstIndices)
         int nFirst = lstIndices[nPrevious];
         int nCorner = lstIndices[nLeftmost];
         int nLast = lstIndices[nNext];
-        List<Vector> lstTriangle(0);
+        List<Vector> lstTriangle;
         lstTriangle.Add(m_lstVertices[nFirst]);
         lstTriangle.Add(m_lstVertices[nCorner]);
         lstTriangle.Add(m_lstVertices[nLast]);
@@ -304,7 +212,7 @@ void PartTrigger::Decompose(List<int> lstIndices)
             {
                 if (lstIndices[nSplit] == nSplitVertex)
                 {
-                    List<int> lstSplit(0);
+                    List<int> lstSplit;
                     int nRemove = nSplit + 1;
                     int nVertex;
                     do
@@ -321,36 +229,30 @@ void PartTrigger::Decompose(List<int> lstIndices)
         }
     }
 }
-// PC 0x0049E610  Xbox 0x002C8430
-void AurPartTriggerSetHighlight(PartTrigger* pTrigger, bool bHighlighted,
-                               float fOffset, bool bReverse)
-{
-    pTrigger->SetHighlighted(bHighlighted, fOffset, bReverse);
-}
-// PC 0x0049E630  Xbox 0x002C8010
+// PC 0x00618420
 PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
                                   int nVertices, int bHitCheck, float* pfColor,
                                   void* pHitData)
 {
     PartTrigger* pTrigger = new PartTrigger(&global_nodetrigger);
-    CHitInfo* pHitInfo = new CHitInfo(0, CHitInfo::HIT_ALL_NON_TRIGGER, 0);
+    CHitInfo hitInfo(0, 0);
+    hitInfo.m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
+    hitInfo.SetMaterialRequirement(AURORA_FACE_MATERIAL_CAMERA, false);
     for (int i = 0; i < nVertices; ++i)
     {
         if (bHitCheck == 0)
         {
             Vector vStart = pVertices[i];
+            Vector vEnd = pVertices[i];
             vStart.m_fZ = TRIGGER_PROJECT_TOP;
-            Vector vEnd = vStart;
             vEnd.m_fZ = TRIGGER_PROJECT_BOTTOM;
-            pHitInfo->ClearOutput();
-            pHitInfo->m_nType = CHitInfo::HIT_TYPE_VISUAL_EFFECT_GROUND;
-            int bHit = pScene->HitCheck(vStart, vEnd, &pVertices[i], pHitInfo);
-            if (!bHit)
+            hitInfo.ClearOutput();
+            Vector vOffset(TRIGGER_PROJECT_OFFSET, TRIGGER_PROJECT_OFFSET, 0.0f);
+            if (pScene->HitCheck(vStart, vEnd, &pVertices[i], &hitInfo) ||
+                pScene->HitCheck(vStart + vOffset, vEnd + vOffset, &pVertices[i], &hitInfo))
             {
-                Vector vOffset(TRIGGER_PROJECT_OFFSET, TRIGGER_PROJECT_OFFSET, 0.0f);
-                pScene->HitCheck(vStart + vOffset, vEnd + vOffset, &pVertices[i], pHitInfo);
+                pVertices[i].m_fZ += TRIGGER_PROJECT_OFFSET;
             }
-            pVertices[i].m_fZ += TRIGGER_PROJECT_OFFSET;
         }
         pTrigger->m_lstVertices.Add(pVertices[i]);
     }
@@ -359,31 +261,20 @@ PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
                                  -TRIGGER_BOUNDS_LIMIT);
     pTrigger->m_vMinimum = Vector(TRIGGER_BOUNDS_LIMIT, TRIGGER_BOUNDS_LIMIT,
                                  TRIGGER_BOUNDS_LIMIT);
-    List<Vector>& lstVertices = pTrigger->m_lstVertices;
-    for (int i = 0; i < lstVertices.m_nCount; ++i)
+    for (int i = 0; i < pTrigger->m_lstVertices.m_nCount; ++i)
     {
-        pTrigger->m_vMinimum = VectorMin(pTrigger->m_vMinimum, lstVertices[i]);
-        pTrigger->m_vMaximum = VectorMax(pTrigger->m_vMaximum, lstVertices[i]);
+        pTrigger->m_vMinimum = VectorMin(pTrigger->m_vMinimum, pTrigger->m_lstVertices[i]);
+        pTrigger->m_vMaximum = VectorMax(pTrigger->m_vMaximum, pTrigger->m_lstVertices[i]);
     }
     memcpy(&pTrigger->m_fColorRed, pfColor, 4 * sizeof(float));
     pTrigger->m_pHitData = pHitData;
 
-    List<int> lstIndices(0);
+    List<int> lstIndices;
     for (int i = 0; i < nVertices; ++i)
     {
         lstIndices.Add(i);
     }
     pTrigger->Decompose(lstIndices);
-    if (((Scene*)pScene)->m_pBSPRoot != 0)
-    {
-        SceneBSPAddPart((Scene*)pScene, pTrigger, 0);
-    }
-    else
-    {
-        SceneAddPartToRooms((Scene*)pScene, pTrigger);
-    }
-#ifndef _XBOX
-    delete pHitInfo;
-#endif
+    ((Scene*)pScene)->m_pSceneManager->AddStaticPart(pTrigger);
     return pTrigger;
 }

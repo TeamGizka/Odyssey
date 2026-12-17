@@ -2,23 +2,17 @@
 #define AURWINDMANAGER_H
 
 class PartEmitter;
-class Vector;
-#include "auremitter.h"
-#include <aurlist.h>
-#include <aurpointer.h>
-#include "math3d.h"
+#include "aurlist.h"
+#include "aurpointer.h"
+#include "../Math3D/math3d.h"
 
 class PointSourceWind
 {
 public:
-    PointSourceWind();
-    ~PointSourceWind();
+    PointSourceWind() {}
+    ~PointSourceWind() {}
 
-#ifdef _XBOX
-    PointSourceWind(Vector vPosition, float fParameter0, float fParameter1,
-                    float fParameter2);
-#else
-    PointSourceWind(Vector vPosition, float fParameter0, float fParameter1,  // Xbox 0x002F5C50
+    PointSourceWind(const Vector& vPosition, float fParameter0, float fParameter1,
                     float fParameter2)
         : m_vPosition(vPosition),
           m_fParameter0(fParameter0),
@@ -26,7 +20,6 @@ public:
           m_fParameter2(fParameter2)
     {
     }
-#endif
 
 private:
     friend class WindManager;
@@ -46,16 +39,16 @@ public:
     void fillNoiseField(float fField[16][16]);
     void updateTimer(float fTime);
     void SetMaximumDeviation(float fMaximumDeviation, float fVariation);
-    void SetGlobalWind(Vector vWind);
+    void SetGlobalWind(const Vector& vWind);
 
     Vector GetBaseWind() { return m_vGlobalWind; }
-    Vector GetGlobalWindNoPoint(const Vector& vPosition, float fScale);
-    Vector GetGlobalWind(Vector vPosition, float fScale);
+    Vector GetGlobalWindNoPoint(const Vector& vPosition, float fScale, bool bFlat);
+    Vector GetGlobalWind(const Vector& vPosition, float fScale);
     void RegisterWindyEmitter(PartEmitter* pEmitter);
     void DeregisterWindyEmitter(PartEmitter* pEmitter);
-    void AddPointSourceWind(Vector vPosition, float fParameter0,
+    void AddPointSourceWind(const Vector& vPosition, float fParameter0,
                            float fParameter1, float fParameter2);
-    Vector pointSourceWindVector(Vector vPosition);
+    Vector pointSourceWindVector(const Vector& vPosition);
     Vector GetGlobalPointWind(const Vector& vPosition, float fTime);
 
 private:
@@ -64,14 +57,19 @@ private:
     List<PointSourceWind> m_lstPointSourceWinds;
     Vector m_vGlobalWind;
     Vector m_vWindVelocity;
+    Vector m_vWindDirection;
     float m_fNoiseFields[2][16][16];
     float (*m_pCurrentNoiseField)[16];
     float (*m_pNextNoiseField)[16];
     float m_fMaximumDeviation;
     float m_fMaximumDeviationVariation;
     float m_fNoiseInterpolation;
+    float m_fGustInterpolation;
     float m_fNoiseTimer;
+    float m_fGustTimer;
     float m_fNoiseInterval;
+    float m_fWindStrength;
+    float m_fGustInterval;
     List<PartEmitter*> m_lstWindyEmitters;
 };
 

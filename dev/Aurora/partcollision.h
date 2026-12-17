@@ -1,0 +1,173 @@
+#ifndef PARTCOLLISION_H
+#define PARTCOLLISION_H
+
+#include "auremitter.h"
+#include "aurmodel.h"
+#include "cdgeometry.h"
+
+enum
+{
+    MDL_NODE_COLLISION_SPHERE = 0x6001,
+    MDL_NODE_COLLISION_CAPSULE = 0xA001,
+    MDL_NODE_COLLISION_LOZENGE = 0x22001
+};
+
+#define COLLISION_PUSH_OUT_SCALE 1.001f
+
+class MdlNodeCollision : public MdlNode
+{
+public:
+    Vector m_vPoint1;
+    float m_fRadius;
+    float m_fClothRadius;
+    int m_nCollisionFlags;
+};
+
+class MdlNodeCollisionSphere : public MdlNodeCollision
+{
+public:
+    Part* InternalCreateInstance();
+};
+
+class MdlNodeCollisionCapsule : public MdlNodeCollision
+{
+public:
+    Part* InternalCreateInstance();
+
+    Vector m_vPoint2;
+};
+
+class MdlNodeCollisionLozenge : public MdlNodeCollision
+{
+public:
+    Part* InternalCreateInstance();
+
+    Vector m_vPoint2;
+    Vector m_vPoint3;
+};
+
+class PartCollision : public Part
+{
+public:
+    enum CollisionState
+    {
+        COLLISION_STATE_NONE = 0,
+        COLLISION_STATE_CHARACTER = 1,
+        COLLISION_STATE_CLOTH = 2,
+        COLLISION_STATE_ALL = 3
+    };
+
+    PartCollision(MdlNode* pNode) : Part(pNode), m_nState(COLLISION_STATE_NONE) {}
+    virtual ~PartCollision();
+
+    virtual PartCollision* AsPartCollision() { return this; }
+    virtual int IsRenderable() { return 0; }
+    virtual void GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum,
+                                   float& fRadius, AuroraBoundsType nType);
+    virtual Part* GetBoundsReferenceFrame();
+
+    virtual Vector GetCenter() const = 0;
+    virtual const Vector& GetMovementDirection() const;
+    virtual void GetCollisionBox(Vector& vMinimum, Vector& vMaximum, float fRadius) const = 0;
+    virtual bool CollideSegment(Vector& vStart, Vector& vEnd, Vector& vPushOut, bool bCharacter) const = 0;
+    virtual bool CollidePoint(Vector& vPoint, Vector& vPushOut) const = 0;
+    virtual bool CollideSphere(const Vector& vCenter, float fRadius) const;
+    virtual bool CollideSphere(const Vector& vCenter, float fRadius, float fOwnRadius) const = 0;
+    virtual float DistanceToPoint(const Vector& vPoint, float fRadius) const = 0;
+    virtual Vector NormalAtPoint(const Vector& vPoint) const = 0;
+    virtual void UpdatePos() = 0;
+
+    float GetObjectScale() const
+    {
+        return m_pAurObject ? m_pAurObject->m_fScale : 1.0f;
+    }
+    float GetRadius() const;
+    float GetClothRadius() const;
+    int SetState(char nState);
+    int AddState(char nState);
+    bool Intersect(PartCollision* pOther, float fRadius, float fOtherRadius);
+
+    static Vector CalculateMedialToMedialIntersectionWithEdge(const Vector& vFrom,
+                                                             const Vector& vTo,
+                                                             float fRadius);
+
+    Vector m_vCenter;
+    Vector m_vMovementDirection;
+    char m_nState;
+    Vector m_vIntersectionPoint;
+};
+
+class PartCollisionSphere : public PartCollision
+{
+public:
+    PartCollisionSphere(MdlNode* pNode) : PartCollision(pNode) {}
+
+    virtual PartCollisionSphere* AsPartCollisionSphere() { return this; }
+    virtual void ResetDefaultValues();
+    virtual Vector GetCenter() const;
+    virtual void GetCollisionBox(Vector& vMinimum, Vector& vMaximum, float fRadius) const;
+    virtual bool CollideSegment(Vector& vStart, Vector& vEnd, Vector& vPushOut, bool bCharacter) const;
+    virtual bool CollidePoint(Vector& vPoint, Vector& vPushOut) const;
+    virtual bool CollideSphere(const Vector& vCenter, float fRadius, float fOwnRadius) const;
+    virtual float DistanceToPoint(const Vector& vPoint, float fRadius) const;
+    virtual Vector NormalAtPoint(const Vector& vPoint) const;
+    virtual void UpdatePos();
+
+    static bool IntersectSphereSphere(PartCollisionSphere* pSphere1, float fRadius1,
+                                      PartCollisionSphere* pSphere2, float fRadius2);
+};
+
+class PartCollisionCapsule : public PartCollision
+{
+public:
+    PartCollisionCapsule(MdlNode* pNode);
+
+    virtual PartCollisionCapsule* AsPartCollisionCapsule() { return this; }
+    virtual void ResetDefaultValues();
+    virtual Vector GetCenter() const;
+    virtual void GetCollisionBox(Vector& vMinimum, Vector& vMaximum, float fRadius) const;
+    virtual bool CollideSegment(Vector& vStart, Vector& vEnd, Vector& vPushOut, bool bCharacter) const;
+    virtual bool CollidePoint(Vector& vPoint, Vector& vPushOut) const;
+    virtual bool CollideSphere(const Vector& vCenter, float fRadius, float fOwnRadius) const;
+    virtual float DistanceToPoint(const Vector& vPoint, float fRadius) const;
+    virtual Vector NormalAtPoint(const Vector& vPoint) const;
+    virtual void UpdatePos();
+
+    Vector* GetEnd2();
+
+    static bool IntersectCapsuleCapsule(PartCollisionCapsule* pCapsule1, float fRadius1,
+                                        PartCollisionCapsule* pCapsule2, float fRadius2);
+    static bool IntersectSphereCapsule(PartCollisionSphere* pSphere, float fSphereRadius,
+                                       PartCollisionCapsule* pCapsule, float fCapsuleRadius);
+
+    Vector m_vEnd2;
+};
+
+class PartCollisionLozenge : public PartCollision
+{
+public:
+    PartCollisionLozenge(MdlNode* pNode);
+
+    virtual PartCollisionLozenge* AsPartCollisionLozenge() { return this; }
+    virtual void ResetDefaultValues();
+    virtual Vector GetCenter() const;
+    virtual void GetCollisionBox(Vector& vMinimum, Vector& vMaximum, float fRadius) const;
+    virtual bool CollideSegment(Vector& vStart, Vector& vEnd, Vector& vPushOut, bool bCharacter) const;
+    virtual bool CollidePoint(Vector& vPoint, Vector& vPushOut) const;
+    virtual bool CollideSphere(const Vector& vCenter, float fRadius, float fOwnRadius) const;
+    virtual float DistanceToPoint(const Vector& vPoint, float fRadius) const;
+    virtual Vector NormalAtPoint(const Vector& vPoint) const;
+    virtual void UpdatePos();
+
+    const Vector* GetNormal() const;
+
+    static bool IntersectCapsuleLozenge(PartCollisionCapsule* pCapsule, float fCapsuleRadius,
+                                        PartCollisionLozenge* pLozenge, float fLozengeRadius);
+    static bool IntersectSphereLozenge(PartCollisionSphere* pSphere, float fSphereRadius,
+                                       PartCollisionLozenge* pLozenge, float fLozengeRadius);
+
+    CCdParallelogram m_Parallelogram;
+    Vector m_vNormal;
+};
+
+#endif

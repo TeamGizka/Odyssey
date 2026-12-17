@@ -1,0 +1,167 @@
+#include <string.h>
+
+#include "aurshadowmanager.h"
+#include "aurmodel.h"
+
+CAurObject* NewCAurObject(char* sName, char* sTexture, FILE* pModelFile,
+                          FILE* pTextureFile, FILE* pAnimationFile);
+
+CAurShadowGraftManager* CAurShadowGraftManager::ShadowGraftManagerInstance = 0;
+
+// PC 0x0062F550
+bool CAurShadowGraftManager::VerifyCommonSupermodel(Model* pFirst, Model* pSecond)
+{
+    Model* pFirstSuper = pFirst->m_pSupermodel;
+    bool bFound = false;
+    do
+    {
+        if (pFirstSuper == 0)
+        {
+            break;
+        }
+        for (Model* pSecondSuper = pSecond->m_pSupermodel; pSecondSuper != 0;
+             pSecondSuper = pSecondSuper->m_pSupermodel)
+        {
+            if (pSecondSuper == pFirstSuper)
+            {
+                bFound = true;
+                break;
+            }
+        }
+        pFirstSuper = pFirstSuper->m_pSupermodel;
+    }
+    while (!bFound);
+    return bFound;
+}
+// PC 0x0062F590
+CShadowGraft::~CShadowGraft()
+{
+    delete m_pObject;
+    m_pObject = 0;
+}
+// PC 0x0062F5F0
+Part* CShadowGraft::GetShadowPart(int nNodeID)
+{
+    if (nNodeID < m_lstShadowParts.m_nCount)
+    {
+        return m_lstShadowParts[nNodeID];
+    }
+    return 0;
+}
+// PC 0x0062F610
+int CAurShadowGraftManager::FindShadowGraft(char* sName)
+{
+    for (int i = 0; i < m_lstShadowGrafts.m_nCount; i++)
+    {
+        Gob* pGob = (Gob*)m_lstShadowGrafts[i]->m_pObject;
+        if (pGob != 0 && stricmp(sName, pGob->m_pModel->m_sName) == 0)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+// PC 0x0062F660
+void CShadowGraft::CreateInlineList()
+{
+    List<Part*> lstParts;
+    Gob* pGob = (Gob*)m_pObject;
+    if (pGob != 0)
+    {
+        lstParts.Add(pGob->m_pRootPart);
+        int nParts = lstParts.m_nCount;
+        while (nParts != 0)
+        {
+            Part* pPart = lstParts[0];
+            int nNodeID = pPart->m_pNode->m_nNodeID;
+            int nCount = m_lstShadowParts.m_nCount;
+            if (nNodeID >= nCount)
+            {
+                m_lstShadowParts.SetSize(nNodeID + 8);
+                for (int i = nCount; i < m_lstShadowParts.m_nCount; i++)
+                {
+                    m_lstShadowParts[i] = 0;
+                }
+            }
+            m_lstShadowParts[nNodeID] = pPart;
+            for (int nChild = 0; nChild < pPart->m_nNumChildren; nChild++)
+            {
+                lstParts.Add(pPart->m_pChildren[nChild]);
+            }
+            lstParts.DelIndex(0);
+            nParts = lstParts.m_nCount;
+        }
+    }
+}
+// PC 0x0062F7E0
+CAurShadowGraftManager* CAurShadowGraftManager::CreateCAurShadowGraftManager()
+{
+    if (ShadowGraftManagerInstance == 0)
+    {
+        ShadowGraftManagerInstance = new CAurShadowGraftManager;
+    }
+    return ShadowGraftManagerInstance;
+}
+// PC 0x0062F850
+void CAurShadowGraftManager::DeleteReference(CShadowGraft* pGraft)
+{
+    if (pGraft != 0)
+    {
+        if (--pGraft->m_nReferences == 0)
+        {
+            for (int i = m_lstShadowGrafts.m_nCount - 1; i >= 0; i--)
+            {
+                if (pGraft == m_lstShadowGrafts[i])
+                {
+                    m_lstShadowGrafts.DelIndex(i);
+                }
+            }
+            delete pGraft;
+            if (m_lstShadowGrafts.m_nCount == 0)
+            {
+                m_lstShadowGrafts.SetSize(0);
+            }
+        }
+    }
+}
+// PC 0x0062F8E0
+CShadowGraft::CShadowGraft(char* sName)
+{
+    m_pObject = NewCAurObject(sName, "", 0, 0, 0);
+    m_lstShadowParts.m_nCount = 0;
+    m_nReferences = 0;
+    CreateInlineList();
+}
+// PC 0x0062F950
+CShadowGraft* CAurShadowGraftManager::GetShadowGraft(Gob* pGob, char* sName)
+{
+    CShadowGraft* pGraft;
+    int nIndex = FindShadowGraft(sName);
+    if (nIndex != -1)
+    {
+        pGraft = m_lstShadowGrafts[nIndex];
+    }
+    else
+    {
+        pGraft = new CShadowGraft(sName);
+        if (pGraft == 0)
+        {
+            return 0;
+        }
+        if (pGraft->m_pObject == 0)
+        {
+            delete pGraft;
+            return 0;
+        }
+        m_lstShadowGrafts.Add(pGraft);
+    }
+    if (pGraft != 0 && pGraft->m_pObject != 0)
+    {
+        if (!VerifyCommonSupermodel(pGob->m_pModel, ((Gob*)pGraft->m_pObject)->m_pModel))
+        {
+            return 0;
+        }
+        pGraft->m_nReferences++;
+    }
+    return pGraft;
+}
