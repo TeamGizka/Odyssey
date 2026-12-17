@@ -40,6 +40,16 @@ extern unsigned int g_nInventoryFlags;
 
 struct ItemPosition
 {
+    ItemPosition()
+        : m_nX(0)
+        , m_nY(0)
+        , m_nSlot(255)
+        , m_nSlotSet(-1)
+        , m_nLocationId(-1)
+        , m_nPossessorId(-1)
+    {
+    }
+
     int m_nX;
     int m_nY;
     int m_nSlot;
@@ -140,6 +150,7 @@ public:
     unsigned int GetItemCount() const;
 
     static ItemLocationResult MoveItem(CCItem* a_pItem, ItemLocation* a_pTarget);
+    static ItemLocationResult MoveItem(CCItem* a_pItem, ItemLocation* a_pTarget, const ItemPosition& a_Position);
     static ItemLocationResult MoveAllItems(ItemLocation* a_pSource, ItemLocation* a_pTarget);
 
     unsigned int m_nOwnerId;

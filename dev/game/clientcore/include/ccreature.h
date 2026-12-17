@@ -113,6 +113,11 @@ public:
     bool IsDisabled() const;
     void SetMoveDirection(float a_fX, float a_fY);
     void UpdateInputState();
+    bool IsPlayerCreature() const;
+    bool IsStealthed() const;
+    void MoveToLocation(const Vector3& a_vTarget, bool a_bRun, float a_fRange, bool a_bClearQueue, int a_nDelay);
+    int IsHostileTo(unsigned int a_nTarget) const;
+    ECBase::ECDynArray<unsigned int> GetPerceivedCreatures(int a_nFilter) const;
     bool CanReachObject(unsigned int a_nTarget, int a_nFlags, bool a_bCheckRoom, CCArea* a_pArea, CCRoom* a_pRoom, const Vector3& a_vPosition, bool& a_bReachable);
     virtual Messages::MessageType* GetType() const;
     virtual CCCreature* Clone() const;

@@ -129,9 +129,19 @@ public:
 class ObjectIDSet
 {
 public:
+    struct Position
+    {
+        Position() : m_bValid(false) {}
+
+        std::set<unsigned int>::const_iterator m_it;
+        bool m_bValid;
+    };
+
     ObjectIDSet(int a_nOwner);
     ~ObjectIDSet();
     void Clear();
+    const unsigned int& GetFirst(Position& a_Position) const;
+    const unsigned int& GetNext(Position& a_Position) const;
 
     std::set<unsigned int> m_setObjects;
     int* m_pOwner;
@@ -186,12 +196,27 @@ const int APPROVAL_MAX = 100;
 const int RANGE_SURVIVAL = 16;
 const int EVENT_TYPE_TRAINING_FOLLOWER_SELECTED = 1060;
 const int GUI_EVENT_CLICK = 43;
+const int PARTY_PICKER_STATE_IN_PARTY = 1;
+const int MINIMAP_UPDATE_TRACKED = 42;
+const int MOVE_EXCLUDED_EFFECT_FLAGS = 129;
+const int MOVE_FOLLOWER_DELAY = 300;
+const int PARTY_PICKER_STATE_HERO = 7;
+const int PARTY_PICKER_COLUMN_TAG = 2;
+
+extern const ECBase::ECString g_sEmptyString;
+const int PARTY_PICKER_STATE_AVAILABLE = 2;
 
 class PartyGameData
 {
 public:
     PartyGameData();
     void LoadFromGFF(MutableGFFStructInstance& a_GFF);
+};
+
+class CCPartyFollowing
+{
+public:
+    static void ComputeFormationPosition(unsigned int a_nLeader, const Vector3& a_vTarget, const Vector3& a_vFacing, int a_nIndex, CCCreature* a_pFollower, CCArea* a_pArea, Vector3& a_vPosition, int a_nFlags);
 };
 
 class PartyFormation
@@ -283,6 +308,7 @@ public:
     static void GetObjectIDs(ECBase::ECDynArray<unsigned int>& a_aIds, const SmartData::Attribute<ECBase::ECDynArray<CCCreature*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>& a_attrCreatures);
     int AddNonPartyMember(unsigned int a_nId);
     bool AddToSelection(unsigned int a_nId, bool a_bNotify);
+    bool SetSelection(const ECBase::ECDynArray<unsigned int>& a_aIds, bool a_bReplace);
     bool SelectRelativeCharacter(int a_nDirection);
     void SelectMember(unsigned int a_nId, bool a_bAddToSelection);
     void UpdatePartyState();
@@ -310,7 +336,23 @@ public:
     void StorePartyItems(CCPlaceable* a_pStorage);
     void StoreMemberEquipment(CCCreature* a_pCreature, CCPlaceable* a_pStorage);
     void RetrievePartyItems(CCPlaceable* a_pStorage);
+    void RetrieveMemberEquipment(CCCreature* a_pCreature, CCPlaceable* a_pStorage);
     bool IsInCamp() const;
+    void MoveSelectedToLocation(const Vector3& a_vTarget, bool a_bRun);
+    void PopulatePartyPicker();
+    void FlipFormation();
+    const TrackedCreatureInfo& GetTrackedInfo(unsigned int a_nId) const
+    {
+        if (m_mapTrackedCreatures.size() != 0)
+        {
+            stdext::hash_map<unsigned int, TrackedCreatureInfo>::const_iterator it = m_mapTrackedCreatures.find(a_nId);
+            if (it != m_mapTrackedCreatures.end())
+            {
+                return it->second;
+            }
+        }
+        return m_DefaultTrackedInfo;
+    }
 
 public:
     UIntAttribute m_attrPartyPickerGUIStatus;
@@ -351,10 +393,7 @@ public:
     ObjectIDArrayAttribute m_attrTrackedCreatures;
     stdext::hash_map<unsigned int, TrackedCreatureInfo> m_mapTrackedCreatures;
     float m_fTrackingTimer;
-    unsigned int m_nTrackingIndex;
-    unsigned int m_nTrackingCount;
-    bool m_bTrackingDirty;
-    bool m_bTrackingEnabled;
+    TrackedCreatureInfo m_DefaultTrackedInfo;
     BoolAttribute m_attrInCamp;
     ECBase::ECDynArray<unsigned int> m_aCampMembers;
     SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrApproval;

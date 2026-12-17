@@ -73,6 +73,7 @@ class CCModule : public CGameObject
 {
 public:
     void ProcessScriptEvent(void* pEvent);
+    ECBase::ECString GetPartyPickerTable() const;
 
     unsigned char m_aModuleState[80];
     bool          m_bLoadingSaveGame;

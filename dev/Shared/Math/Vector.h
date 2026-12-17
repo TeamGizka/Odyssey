@@ -1,6 +1,8 @@
 #ifndef VECTOR_H
 #define VECTOR_H
 
+#include <xmmintrin.h>
+
 __declspec(align(16)) class Vector3
 {
 public:
@@ -12,13 +14,25 @@ public:
         z = fZ;
     }
 
-    Vector3 operator+(const Vector3& vOther) const;
-    Vector3 operator-(const Vector3& vOther) const;
+    Vector3 operator+(const Vector3& vOther) const
+    {
+        Vector3 vResult;
+        _mm_store_ps(&vResult.x, _mm_add_ps(_mm_load_ps(&x), _mm_load_ps(&vOther.x)));
+        return vResult;
+    }
+
+    Vector3 operator-(const Vector3& vOther) const
+    {
+        Vector3 vResult;
+        _mm_store_ps(&vResult.x, _mm_sub_ps(_mm_load_ps(&x), _mm_load_ps(&vOther.x)));
+        return vResult;
+    }
     float Length() const;
     Vector3 Normalize() const;
     float GetFacing() const;
     float GetPitch() const;
     static Vector3 Cross(const Vector3& vFirst, const Vector3& vSecond);
+    static Vector3 Normalize(const Vector3& vVector);
     static float Distance(const Vector3& vFirst, const Vector3& vSecond);
     bool IsEqual(const Vector3& vOther) const;
 
