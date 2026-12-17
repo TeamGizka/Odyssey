@@ -2990,7 +2990,7 @@ BOOL CResGFF::WriteFieldVector(CResStruct* pStructure, const Vector& vValue,
 // PC 0x00652E70
 int CResGFF::WriteGFFFile(const CExoString& sFileName, unsigned short nResType)
 {
-    CExoFile file(sFileName, nResType, GENERIC_WRITE, FALSE, FALSE);
+    CExoFile file(sFileName, nResType, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
     if (!file.FileOpened())
     {
         return 0;

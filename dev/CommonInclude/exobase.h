@@ -82,7 +82,7 @@ public:
     void DummyFormat(char* szFormat, ...);
     int GetLength() const;
     void Insert(const CExoString& sString, int nPosition);
-    BOOL IsEmpty() const;
+    BOOL IsEmpty() const { if (m_sString == NULL || m_sString[0] == '\0') return TRUE; return FALSE; }
     BOOL CompareNoCase(const CExoString& sString) const;
     BOOL ComparePrefixNoCase(const CExoString& sString, int nSize) const;
     int Find(const CExoString& sString) const;
@@ -626,6 +626,11 @@ public:
     int SeekBeginning();
     int SeekEnd();
 
+    static const int ACCESSMODE_READ;
+    static const int ACCESSMODE_WRITE;
+    static const int ACCESSMODE_WRITEAPPEND;
+    static const int ACCESSMODE_READWRITE;
+
     int m_bReadOnly;
     HANDLE m_hFile;
     unsigned int m_nWriteAccess;
@@ -633,11 +638,6 @@ public:
     CExoString m_sFileName;
 };
 #define STRREF_INVALID 0xFFFFFFFF
-//
-//
-//
-//
-//
 //
 //
 //

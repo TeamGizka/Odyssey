@@ -4308,7 +4308,7 @@ int CExoResMan::ServiceFromDirectory(CRes* pRes, int bAsync)
             sFullPath = pTable->m_sName + "\\" + sResRef;
 
             CExoFile* pFile = new CExoFile(sFullPath, pRes->m_pKeyEntry->m_nType,
-                                           GENERIC_READ, TRUE, FALSE);
+                                           CExoFile::ACCESSMODE_READ, TRUE, FALSE);
 
             if (pFile == NULL)
             {
@@ -5214,7 +5214,7 @@ int CExoResMan::ServiceFromDirectoryRaw(CRes* pRes, int nSize, char* pBuffer)
             sFullPath = pTable->m_sName + "\\" + sResRef;
 
             CExoFile* pFile = new CExoFile(sFullPath, pRes->m_pKeyEntry->m_nType,
-                                           GENERIC_READ, TRUE, FALSE);
+                                           CExoFile::ACCESSMODE_READ, TRUE, FALSE);
 
             if (pFile == NULL)
             {

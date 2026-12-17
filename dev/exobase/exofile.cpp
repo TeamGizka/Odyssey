@@ -352,11 +352,11 @@ int CExoFile::GetSize()
     return GetFileSize(m_hFile, NULL);
 }
 
-//
-//
-//
-//
-//
+const int CExoFile::ACCESSMODE_READ = GENERIC_READ;
+const int CExoFile::ACCESSMODE_WRITE = GENERIC_WRITE;
+const int CExoFile::ACCESSMODE_WRITEAPPEND = -1;
+const int CExoFile::ACCESSMODE_READWRITE = GENERIC_READ | GENERIC_WRITE;
+
 //
 //
 //
@@ -388,9 +388,9 @@ CExoFile::CExoFile(const CExoString& sFileName, unsigned short nResourceType,
     BOOL bAppend = FALSE;
     m_pAsyncData = NULL;
 
-    if (nAccess == 0xFFFFFFFF)
+    if (nAccess == ACCESSMODE_WRITEAPPEND)
     {
-        nAccess = GENERIC_READ | GENERIC_WRITE;
+        nAccess = ACCESSMODE_READWRITE;
         bAppend = TRUE;
     }
 

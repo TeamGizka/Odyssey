@@ -310,7 +310,7 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bPopulateTable)
 
     EXOWARNING(g_pExoBase != NULL, NULL);
 
-    CExoFile* pFile = new CExoFile(m_sName, RESTYPE_MOD, GENERIC_READ, TRUE, FALSE);
+    CExoFile* pFile = new CExoFile(m_sName, RESTYPE_MOD, CExoFile::ACCESSMODE_READ, TRUE, FALSE);
 
     if (pFile == NULL)
     {
@@ -1232,7 +1232,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
 
     EXOWARNING(g_pExoBase != NULL, NULL);
 
-    CExoFile* pFile = new CExoFile(m_sName, RESTYPE_KEY, GENERIC_READ, TRUE, FALSE);
+    CExoFile* pFile = new CExoFile(m_sName, RESTYPE_KEY, CExoFile::ACCESSMODE_READ, TRUE, FALSE);
 
     if (pFile == NULL)
     {
@@ -2545,7 +2545,7 @@ BOOL CExoResFile::OpenFile()
         return TRUE;
     }
 
-    m_pExoFile = new CExoFile(m_sFileName, RESTYPE_BIF, GENERIC_READ, FALSE, FALSE);
+    m_pExoFile = new CExoFile(m_sFileName, RESTYPE_BIF, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
 
     if (m_pExoFile == NULL)
     {
@@ -3047,7 +3047,7 @@ BOOL CExoEncapsulatedFile::OpenFile()
         return TRUE;
     }
 
-    m_pExoFile = new CExoFile(m_sFileName, RESTYPE_MOD, GENERIC_READ, FALSE, FALSE);
+    m_pExoFile = new CExoFile(m_sFileName, RESTYPE_MOD, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
 
     if (m_pExoFile == NULL)
     {
@@ -3859,7 +3859,7 @@ BOOL CExoResourceImageFile::OpenFileBackgroundLoad(BOOL bFlag)
 
     if (m_pExoFile == NULL)
     {
-        m_pExoFile = new CExoFile(m_sFileName, RESTYPE_RIM, GENERIC_READ, TRUE, TRUE);
+        m_pExoFile = new CExoFile(m_sFileName, RESTYPE_RIM, CExoFile::ACCESSMODE_READ, TRUE, TRUE);
     }
 
     if (m_pExoFile == NULL)
@@ -3970,7 +3970,7 @@ BOOL CExoResourceImageFile::OpenFile()
         return TRUE;
     }
 
-    m_pExoFile = new CExoFile(m_sFileName, RESTYPE_RIM, GENERIC_READ, TRUE, FALSE);
+    m_pExoFile = new CExoFile(m_sFileName, RESTYPE_RIM, CExoFile::ACCESSMODE_READ, TRUE, FALSE);
 
     if (m_pExoFile == NULL)
     {

@@ -25,11 +25,11 @@ public:
     unsigned int m_nFieldIndex;
 };
 
-class CResGFFFieldIDHash
+class CExoHash
 {
 public:
     static void Initialize();
-    static unsigned int Hash(const char *szLabel, unsigned int nLength);
+    static unsigned int Hash(const char* szData, unsigned int nLength);
 
     static unsigned int m_nCRC32[256];
 };

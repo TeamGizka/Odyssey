@@ -1,9 +1,18 @@
 #ifndef __EXOTLKTABLE_H__
 #define __EXOTLKTABLE_H__
 
-class CExoFile;
 #include "exobase.h"
 #include "exoresman.h"
+
+#define TLK_CUSTOMTOKEN_PREFIX     "CUSTOM"
+#define TLK_CUSTOMTOKEN_PREFIX_LEN 6
+#define TLK_CUSTOMTOKEN_INVALID    0xFFFFFFFF
+
+// A talk table has a male and a female file.
+#define TLK_NUM_GENDERS 2
+
+// Number of cache entries added at a time when a gender's string cache is full.
+#define TLK_CACHE_GROW_SIZE 50
 
 struct STR_RES
 {
@@ -11,56 +20,64 @@ struct STR_RES
     int m_nSound;
 };
 
+struct TLK_FILE_HEADER
+{
+    unsigned int fileType;
+    unsigned int versionNum;
+    unsigned int LanguageType;
+    unsigned int nStrEntries;
+    unsigned int strEntriesOffset;
+    unsigned int nReserved[3];
+};
+
+#pragma pack(push, 2)
+// One string entry of a Jade talk table file: the sound is a number, the text an offset
+// from the start of the file.
+struct STR_RES_HEADER
+{
+    int nSound;
+    unsigned int offsetToStr;
+    unsigned short strSize;
+};
+
+// A string kept in memory after its first fetch, sorted by string reference.
+struct STR_RES_CACHE
+{
+    unsigned int nStrRef;
+    int nSound;
+    char* pText;
+    unsigned short nLength;
+};
+#pragma pack(pop)
+
 class CTlkFile : public CExoFile
 {
 public:
-    CTlkFile(const CExoString& sResRef);
-    int ReadHeader();
-
-    static const unsigned long TLK_FILE_TYPE;
+    CTlkFile(const CExoString& sFileName);
+    BOOL ReadHeader();
 
     static const char* TLK_FILE_VERSION;
+    static const unsigned int TLK_FILE_TYPE;
 
-    struct StringEntry
-    {
-        unsigned long m_nFlags;
-        unsigned char m_resSound[16];
-        unsigned long m_nVolumeVariance;
-        unsigned long m_nPitchVariance;
-        unsigned long m_nOffset;
-        unsigned long m_nLength;
-        float m_fSoundLength;
-    };
-
-    unsigned long m_nFileType;
-    unsigned long m_nFileVersion;
-    unsigned long m_nLanguageID;
-    unsigned long m_nStringCount;
-    unsigned long m_nStringEntriesOffset;
+    TLK_FILE_HEADER m_header;
+    unsigned int m_nFileSize;
 };
 
 class CTlkTableToken
 {
 public:
-
-    enum Type
-    {
-        GUI_STRING = 0, GENDER_STRING = 1, FULL_NAME = 2,
-        FIRST_NAME = 3, LAST_NAME = 4, RACE_NAME = 5,
-        RACE_NAME_LOWER = 6, SUBRACE_NAME = 7, CLASS_NAME = 8,
-        CLASS_NAME_LOWER = 9, CLASS_LEVEL = 10, ALIGNMENT_NAME = 11,
-        ALIGNMENT_NAME_LOWER = 12, ALIGNMENT_STRING = 14,
-        YEAR = 15, HOUR = 16, MONTH = 17, TIME_OF_DAY = 18,
-        PARSE_BEGIN = 19, PARSE_SKIP = 20, PARSE_EMPTY = 21,
-        PARSE_END = 22, PLAYER_NAME = 23, CHARACTER = 24,
-        INPUT_CONTROL = 25, MOUSE_BUTTON = 26
-    };
-    unsigned long m_nHash;
+    unsigned int m_nHash;
     CExoString m_sToken;
-    int m_nType;
-    unsigned long m_nStringRefs[4];
-    unsigned long m_nTokenValue;
+    unsigned int m_nActionCode;
+    unsigned int m_nStrRef[4];
+    unsigned int m_nStrRefDefault;
+};
 
+class CTlkTableTokenCustom
+{
+public:
+    unsigned int m_nNumber;
+    CExoString m_sValue;
 };
 
 class CIniParser;
@@ -74,38 +91,56 @@ public:
         INPUT_DEVICE_GAMEPAD = 1
     };
 
+    static const unsigned char GENDER_MALE;
+    static const unsigned char GENDER_FEMALE;
+    static const unsigned int STRING_ID_MASK;
+    static const int CUSTOMTOKEN_RESERVED_END;
+    static int STRREF_ON;
+
+    CTlkFile* m_pTlkFile[TLK_NUM_GENDERS];
+    unsigned char m_currentGender;
+    CTlkTableToken* m_pTokens;
+    unsigned int m_nTokens;
+    CTlkTableTokenCustom* m_pTokensCustom;
+    unsigned int m_nTokensCustom;
+    BOOL m_bRemove;
+    STR_RES_CACHE* m_pCache[TLK_NUM_GENDERS];
+    unsigned short m_nCacheEntries[TLK_NUM_GENDERS];
+    unsigned short m_nCacheSize[TLK_NUM_GENDERS];
+    unsigned int m_nLastStrRef;
+    int m_nLastSound;
+    CExoString m_sLastString;
+    int m_nEvade;
+    eInputDevice m_nDevice;
+
     CTlkTable(CIniParser& iniFile);
-    virtual ~CTlkTable();
-    int OpenFile(const CExoString& sFileName);
-    CExoString GetSimpleString(unsigned int nStrRef, int bParseTokens, unsigned char nGender);
+
+protected:
+    virtual void GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoString& sToken) {}
+    virtual unsigned int GetGameVersion() { return 0; }
+    virtual BOOL GetCombatStatus() { return FALSE; }
+    virtual const char* GetAreaName() { return NULL; }
+    virtual unsigned int GetAreaId() { return 0; }
+    virtual int GetInputClass() { return 0; }
+
+public:
+    ~CTlkTable();
+    BOOL OpenFile(const CExoString& sFileName);
+    void SetCustomToken(int nCustomTokenNumber, const CExoString& sValue);
     void ClearCustomTokens();
-    void SetCustomToken(int nToken, const CExoString& sValue);
-    void SetEvade(int bEvade);
-    void SetDevice(eInputDevice nDevice);
-    int GetOverrideString(unsigned int nStrRef, CExoString& sString);
-    void ParseStrInternal(CExoString& sText);
+    void SetEvade(int nEvade);
+    void SetDevice(eInputDevice nDevice) { m_nDevice = nDevice; }
     void ResetCache();
-    int FetchInternal(unsigned int nStrRef, STR_RES& strRes, int bParseTokens, int nFlags);
-    int Fetch(unsigned int nStrRef, STR_RES& strRes, int bParseTokens, int nFlags, unsigned char nGender)
+    void ParseStrInternal(CExoString& sText);
+    CExoString GetSimpleString(unsigned int strId, BOOL bCache, unsigned char nGender);
+
+    BOOL Fetch(unsigned int strId, STR_RES& strRes, unsigned char nGender, BOOL bParse, BOOL bCache)
     {
-        m_nCurGender = nGender;
-        return FetchInternal(nStrRef, strRes, bParseTokens, nFlags);
+        m_currentGender = nGender;
+        return FetchInternal(strId, strRes, bParse, bCache);
     }
 
-    void* m_pReserved04;
-    void* m_pReserved08;
-    unsigned char m_nCurGender;
-    void* m_pCustomTokens;
-    int m_nCustomTokenCount;
-    int m_nReserved18;
-    int m_nReserved1C;
-    int m_nReserved20;
-    CTlkFile* m_aFiles[2];
-    unsigned short m_aFileFlags[2];
-    unsigned short m_aFileLanguages[2];
-    int m_nEvade;
-    int m_nDevice;
-    CExoString m_sFileName;
+    BOOL FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, BOOL bCache);
 };
 
 extern CTlkTable* g_pTlkTable;

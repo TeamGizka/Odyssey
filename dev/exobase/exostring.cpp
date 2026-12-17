@@ -773,7 +773,7 @@ CExoString CExoLocString::GetSound(unsigned char nGender) const
     {
         STR_RES strRes;
         CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
-        pTlkTable->m_nCurGender = nGender;
+        pTlkTable->m_currentGender = nGender;
         pTlkTable->FetchInternal(m_dwStringRef, strRes, FALSE, m_nTlkFlags);
         if (strRes.m_nSound != -1)
         {
@@ -790,7 +790,7 @@ CExoString CExoLocString::GetString(unsigned char nGender) const
     {
         STR_RES strRes;
         CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
-        pTlkTable->m_nCurGender = nGender;
+        pTlkTable->m_currentGender = nGender;
         pTlkTable->FetchInternal(m_dwStringRef, strRes, TRUE, m_nTlkFlags);
         return strRes.m_sString;
     }

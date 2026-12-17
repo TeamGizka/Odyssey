@@ -1,0 +1,1439 @@
+#include "exotlktable.h"
+#include "exoresman.h"
+#include "exo2da.h"
+#include "resgff.h"
+
+#include <string.h>
+
+const unsigned int CTlkFile::TLK_FILE_TYPE = 0x204B4C54;
+const char* CTlkFile::TLK_FILE_VERSION = "V4.0";
+
+const unsigned char CTlkTable::GENDER_MALE = 0;
+const unsigned char CTlkTable::GENDER_FEMALE = 1;
+const unsigned int CTlkTable::STRING_ID_MASK = 0x00FFFFFF;
+const int CTlkTable::CUSTOMTOKEN_RESERVED_END = 9;
+int CTlkTable::STRREF_ON = FALSE;
+
+// The string the key of the evade command reads; its text depends on the evade setting.
+#define TLK_STRREF_EVADE_KEY 95746
+#define TLK_STRREF_EVADE_TAP 130677
+#define TLK_STRREF_EVADE_HOLD 130678
+#define TLK_STRREF_EVADE_OFF 130679
+
+// PC 0x00659C00
+CTlkFile::CTlkFile(const CExoString& sFileName)
+    : CExoFile(sFileName, RESTYPE_TLK, ACCESSMODE_READ, FALSE, FALSE)
+{
+    memset(&m_header, 0, sizeof(m_header));
+    m_nFileSize = GetSize();
+}
+
+// PC 0x00659C80
+void CTlkTable::SetEvade(int nEvade)
+{
+    m_nEvade = nEvade;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00659C90
+BOOL CTlkFile::ReadHeader()
+{
+    SeekBeginning();
+    if (Read(&m_header, 1, sizeof(m_header)) != sizeof(m_header))
+    {
+        EXOASSERT(FALSE);
+        return FALSE;
+    }
+    if (m_header.fileType != TLK_FILE_TYPE)
+    {
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        EXOASSERT(FALSE);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// PC 0x00659D00
+CTlkTable::CTlkTable(CIniParser& iniFile)
+{
+    m_currentGender = GENDER_MALE;
+    m_pTlkFile[0] = NULL;
+    m_pTlkFile[1] = NULL;
+    m_pTokens = NULL;
+    m_nTokens = 0;
+    m_pTokensCustom = NULL;
+    m_nTokensCustom = 0;
+    for (int i = 0; i < TLK_NUM_GENDERS; i++)
+    {
+        m_pCache[i] = NULL;
+        m_nCacheEntries[i] = 0;
+        m_nCacheSize[i] = 0;
+    }
+    m_nLastStrRef = STRREF_INVALID;
+    m_nLastSound = -1;
+}
+
+// PC 0x00659D80
+void CTlkTable::ParseStrInternal(CExoString& sText)
+{
+    CExoString sParsed;
+    CExoString sValue;
+    m_bRemove = FALSE;
+    int nStart = 0;
+    const char* pText = sText.CStr();
+    int nPos = 0;
+    while (pText[nPos] != '\0')
+    {
+        if (pText[nPos] == '<')
+        {
+            if (pText[nPos + 1] == '<')
+            {
+                ++nPos;
+                int bRemove = m_bRemove;
+                if (!bRemove)
+                {
+                    sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
+                }
+                nStart = nPos + 1;
+            }
+            else
+            {
+                int bRemove = m_bRemove;
+                if (!bRemove)
+                {
+                    sParsed = sParsed + CExoString(pText + nStart, nPos - nStart);
+                }
+                sValue = "<UNRECOGNIZED TOKEN>";
+                int nTokenStart = nPos + 1;
+                for (++nPos; ; ++nPos)
+                {
+                    if (pText[nPos] == '\0')
+                    {
+                        goto TokenDone;
+                    }
+                    if (pText[nPos] == '>')
+                    {
+                        break;
+                    }
+                }
+                if (nTokenStart < nPos)
+                {
+                    unsigned int nLength = nPos - nTokenStart;
+                    if (nLength >= sizeof(TLK_CUSTOMTOKEN_PREFIX) &&
+                        memcmp(&pText[nTokenStart], TLK_CUSTOMTOKEN_PREFIX, TLK_CUSTOMTOKEN_PREFIX_LEN) == 0)
+                    {
+                        unsigned int nToken = 0;
+                        int nMultiplier = 1;
+                        for (int nDigit = nPos - 1; nDigit >= nTokenStart + TLK_CUSTOMTOKEN_PREFIX_LEN; --nDigit)
+                        {
+                            if (pText[nDigit] < '0' || pText[nDigit] > '9')
+                            {
+                                goto TokenDone;
+                            }
+                            nToken += (pText[nDigit] - '0') * nMultiplier;
+                            nMultiplier *= 10;
+                        }
+                        if (nToken == TLK_CUSTOMTOKEN_INVALID)
+                        {
+                            goto TokenDone;
+                        }
+                        unsigned int nLow = 0;
+                        unsigned int nHigh = m_nTokensCustom;
+                        while (nHigh > nLow)
+                        {
+                            unsigned int nMiddle = (nHigh + nLow) / 2;
+                            if (m_pTokensCustom[nMiddle].m_nNumber > nToken)
+                            {
+                                nHigh = nMiddle;
+                            }
+                            else if (m_pTokensCustom[nMiddle].m_nNumber < nToken)
+                            {
+                                nLow = nMiddle + 1;
+                            }
+                            else
+                            {
+                                sValue = m_pTokensCustom[nMiddle].m_sValue;
+                                break;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        const char* pToken = &pText[nTokenStart];
+                        unsigned int nHash = CExoHash::Hash(pToken, nLength);
+                        unsigned int nLow = 0;
+                        unsigned int nHigh = m_nTokens;
+                        while (nHigh > nLow)
+                        {
+                            unsigned int nMiddle = (nHigh + nLow) / 2;
+                            if (m_pTokens[nMiddle].m_nHash > nHash)
+                            {
+                                nHigh = nMiddle;
+                            }
+                            else if (m_pTokens[nMiddle].m_nHash < nHash)
+                            {
+                                nLow = nMiddle + 1;
+                            }
+                            else
+                            {
+                                if (m_pTokens[nMiddle].m_sToken.GetLength() == nLength &&
+                                    strncmp(m_pTokens[nMiddle].m_sToken.CStr(), pToken, nLength) == 0)
+                                {
+                                    GetTokenValue(m_pTokens[nMiddle], sValue);
+                                }
+                                break;
+                            }
+                        }
+                    }
+                }
+TokenDone:
+                nStart = nPos + 1;
+                sParsed = sParsed + sValue;
+            }
+        }
+        ++nPos;
+    }
+    if (nStart > 0)
+    {
+        if (nStart < nPos && !m_bRemove)
+        {
+            pText += nStart;
+            sParsed = sParsed + CExoString(pText);
+        }
+        sText = sParsed;
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x0065A180
+BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, BOOL bCache)
+{
+    CExoString sText;
+    CExoString sError;
+    sError.Format("Invalid STRREF %d passed to Fetch", strId);
+
+    if (strId == STRREF_INVALID || m_currentGender >= TLK_NUM_GENDERS)
+    {
+        strRes.m_sString = "";
+        strRes.m_nSound = -1;
+        EXOWARNING(m_currentGender < TLK_NUM_GENDERS, NULL);
+        return TRUE;
+    }
+
+    CTlkFile* pTlkFile = m_pTlkFile[m_currentGender];
+
+    if (pTlkFile == NULL)
+    {
+        strRes.m_sString = "";
+        strRes.m_nSound = -1;
+        EXOWARNING(FALSE, "No talk table loaded for that gender");
+        return FALSE;
+    }
+    unsigned int nVersion = pTlkFile->m_header.versionNum;
+    if (nVersion != ((unsigned char)CTlkFile::TLK_FILE_VERSION[0] | ((unsigned char)CTlkFile::TLK_FILE_VERSION[1] << 8) | ((unsigned char)CTlkFile::TLK_FILE_VERSION[2] << 16) | ((unsigned char)CTlkFile::TLK_FILE_VERSION[3] << 24)))
+    {
+        strRes.m_sString = "";
+        strRes.m_nSound = -1;
+        EXOWARNING(FALSE, NULL);
+        return FALSE;
+    }
+
+    if (pTlkFile->m_header.strEntriesOffset + strId * sizeof(STR_RES_HEADER) > pTlkFile->m_nFileSize)
+    {
+        if (m_currentGender == GENDER_FEMALE)
+        {
+            return Fetch(strId, strRes, GENDER_MALE, bParse, bCache);
+        }
+        strRes.m_sString = "";
+        strRes.m_nSound = -1;
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        EXOWARNING(FALSE, (CExoString("Invalid strref passed to talk table fetch: ") + CExoString(strId)).CStr());
+        return FALSE;
+    }
+
+    if (bCache && m_pCache[m_currentGender] != NULL)
+    {
+        unsigned short nLow = 0;
+        unsigned short nHigh = m_nCacheEntries[m_currentGender];
+        while (nHigh > nLow)
+        {
+            unsigned short nMiddle = (nLow + nHigh) >> 1;
+            if (m_pCache[m_currentGender][nMiddle].nStrRef > strId)
+            {
+                nHigh = nMiddle;
+            }
+            else if (m_pCache[m_currentGender][nMiddle].nStrRef < strId)
+            {
+                nLow = nMiddle + 1;
+            }
+            else
+            {
+                sText = CExoString(m_pCache[m_currentGender][nMiddle].pText, m_pCache[m_currentGender][nMiddle].nLength);
+                if (bParse)
+                {
+                    ParseStrInternal(sText);
+                }
+                if (STRREF_ON && !sText.IsEmpty())
+                {
+                    CExoString sNumbered;
+                    sNumbered.Format("%ld : %s", strId, sText.CStr());
+                    sText = sNumbered;
+                }
+                strRes.m_sString = sText;
+                strRes.m_nSound = m_pCache[m_currentGender][nMiddle].nSound;
+                return TRUE;
+            }
+        }
+    }
+
+    if (strId == m_nLastStrRef)
+    {
+        strRes.m_nSound = m_nLastSound;
+        strRes.m_sString = m_sLastString;
+        if (STRREF_ON && !strRes.m_sString.IsEmpty())
+        {
+            CExoString sNumbered;
+            sNumbered.Format("%ld : %s", strId, strRes.m_sString.CStr());
+            strRes.m_sString = sNumbered;
+        }
+        if (bParse)
+        {
+            ParseStrInternal(strRes.m_sString);
+        }
+        return TRUE;
+    }
+
+    if (!pTlkFile->Seek(pTlkFile->m_header.strEntriesOffset + (unsigned __int64)strId * sizeof(STR_RES_HEADER), FILE_BEGIN))
+    {
+        if (m_currentGender == GENDER_FEMALE)
+        {
+            return Fetch(strId, strRes, GENDER_MALE, bParse, bCache);
+        }
+        strRes.m_sString = "";
+        strRes.m_nSound = -1;
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        EXOWARNING(FALSE, "Invalid strref passed to talk table fetch");
+        return FALSE;
+    }
+
+    STR_RES_HEADER header;
+    if (pTlkFile->Read(&header, 1, sizeof(STR_RES_HEADER)) != sizeof(STR_RES_HEADER))
+    {
+        if (m_currentGender == GENDER_FEMALE)
+        {
+            return Fetch(strId, strRes, GENDER_MALE, bParse, bCache);
+        }
+        strRes.m_sString = "";
+        strRes.m_nSound = -1;
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        EXOWARNING(FALSE, "Invalid strref passed to talk table fetch");
+        return FALSE;
+    }
+
+    strRes.m_nSound = header.nSound;
+    if (header.strSize > 0)
+    {
+        if (header.offsetToStr > pTlkFile->m_nFileSize)
+        {
+            strRes.m_sString = "";
+            strRes.m_nSound = -1;
+            //
+            //
+            //
+            //
+            //
+            //
+            //
+            //
+            //
+            //
+            //
+            //
+            //
+            EXOWARNING(FALSE, sError.CStr());
+            return FALSE;
+        }
+        if (!pTlkFile->Seek(header.offsetToStr, FILE_BEGIN))
+        {
+            strRes.m_sString = "";
+            strRes.m_nSound = -1;
+            //
+            EXOWARNING(FALSE, sError.CStr());
+            return FALSE;
+        }
+        char* pBuffer = new char[header.strSize];
+        unsigned int nRead = pTlkFile->Read(pBuffer, 1, header.strSize);
+        sText = CExoString(pBuffer, header.strSize);
+        delete[] pBuffer;
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        EXOWARNING(nRead == header.strSize, sError.CStr());
+    }
+
+    if (strId == TLK_STRREF_EVADE_KEY)
+    {
+        unsigned int nEvadeStrRef;
+        if (m_nEvade == 0)
+        {
+            nEvadeStrRef = TLK_STRREF_EVADE_OFF;
+        }
+        else if (m_nEvade == 1)
+        {
+            nEvadeStrRef = TLK_STRREF_EVADE_TAP;
+        }
+        else
+        {
+            nEvadeStrRef = TLK_STRREF_EVADE_HOLD;
+        }
+        STR_RES strEvade;
+        g_pExoBase->m_pTlkTable->Fetch(nEvadeStrRef, strEvade, GENDER_MALE, FALSE, TRUE);
+        sText = strEvade.m_sString.CStr();
+    }
+
+    if (bCache && m_pCache[m_currentGender] != NULL)
+    {
+        unsigned short nLow = 0;
+        unsigned short nHigh = m_nCacheEntries[m_currentGender];
+        while (nHigh > nLow)
+        {
+            unsigned short nMiddle = (nLow + nHigh) >> 1;
+            if (m_pCache[m_currentGender][nMiddle].nStrRef > strId)
+            {
+                nHigh = nMiddle;
+            }
+            else if (m_pCache[m_currentGender][nMiddle].nStrRef < strId)
+            {
+                nLow = nMiddle + 1;
+            }
+            else
+            {
+                return TRUE;
+            }
+        }
+
+        m_nCacheEntries[m_currentGender]++;
+        STR_RES_CACHE* pCache;
+        if (m_nCacheSize[m_currentGender] < m_nCacheEntries[m_currentGender])
+        {
+            m_nCacheSize[m_currentGender] += TLK_CACHE_GROW_SIZE;
+            pCache = new STR_RES_CACHE[m_nCacheSize[m_currentGender]];
+            memcpy(pCache, m_pCache[m_currentGender], nLow * sizeof(STR_RES_CACHE));
+            memcpy(&pCache[nLow + 1], &m_pCache[m_currentGender][nLow],
+                   (m_nCacheEntries[m_currentGender] - nLow - 1) * sizeof(STR_RES_CACHE));
+        }
+        else
+        {
+            memmove(&m_pCache[m_currentGender][nLow + 1], &m_pCache[m_currentGender][nLow],
+                    (m_nCacheEntries[m_currentGender] - nLow - 1) * sizeof(STR_RES_CACHE));
+            pCache = m_pCache[m_currentGender];
+        }
+        pCache[nLow].nStrRef = strId;
+        pCache[nLow].nLength = sText.GetLength();
+        pCache[nLow].nSound = header.nSound;
+        if (pCache[nLow].nLength > 0)
+        {
+            pCache[nLow].pText = new char[pCache[nLow].nLength];
+            memcpy(pCache[nLow].pText, sText.CStr(), pCache[nLow].nLength);
+        }
+        else
+        {
+            pCache[nLow].pText = NULL;
+        }
+        if (pCache != m_pCache[m_currentGender])
+        {
+            delete[] m_pCache[m_currentGender];
+            m_pCache[m_currentGender] = pCache;
+        }
+    }
+    else
+    {
+        m_nLastStrRef = strId;
+        m_nLastSound = strRes.m_nSound;
+        m_sLastString = sText;
+    }
+
+    if (bParse && !sText.IsEmpty())
+    {
+        ParseStrInternal(sText);
+    }
+    if (STRREF_ON && !sText.IsEmpty())
+    {
+        CExoString sNumbered;
+        sNumbered.Format("%ld : %s", strId, sText.CStr());
+        sText = sNumbered;
+    }
+    strRes.m_sString = sText;
+    return TRUE;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x0065AC30
+BOOL CTlkTable::OpenFile(const CExoString& sFileName)
+{
+    if (m_pTlkFile[1] == m_pTlkFile[0])
+    {
+        m_pTlkFile[1] = NULL;
+    }
+    delete m_pTlkFile[1];
+    delete m_pTlkFile[0];
+
+    m_pTlkFile[0] = new CTlkFile(sFileName);
+    if (!m_pTlkFile[0]->FileOpened())
+    {
+        return FALSE;
+    }
+    if (!m_pTlkFile[0]->ReadHeader())
+    {
+        delete m_pTlkFile[0];
+        m_pTlkFile[0] = NULL;
+        return FALSE;
+    }
+
+    m_pTlkFile[1] = new CTlkFile(sFileName + "F");
+    if (!m_pTlkFile[1]->FileOpened())
+    {
+        delete m_pTlkFile[1];
+        m_pTlkFile[1] = m_pTlkFile[0];
+    }
+    else if (!m_pTlkFile[1]->ReadHeader())
+    {
+        delete m_pTlkFile[0];
+        m_pTlkFile[0] = NULL;
+        delete m_pTlkFile[1];
+        m_pTlkFile[1] = NULL;
+        return FALSE;
+    }
+
+    delete[] m_pTokens;
+
+    int nValue;
+    CTlkTableToken token;
+    C2DA c2DA("StringTokens", FALSE);
+
+    if (!c2DA.Load2DArray())
+    {
+        EXOASSERTMSG(FALSE, "CExoApp::Initialize: Can't load StringTokens 2DA file");
+    }
+    m_nTokens = c2DA.m_nNumRows;
+    m_pTokens = new CTlkTableToken[m_nTokens];
+    for (unsigned int nRow = 0; nRow < m_nTokens; nRow++)
+    {
+        c2DA.GetCExoStringEntry(nRow, 0, &m_pTokens[nRow].m_sToken);
+        c2DA.GetINTEntry(nRow, 1, &nValue);
+        m_pTokens[nRow].m_nActionCode = nValue;
+        c2DA.GetINTEntry(nRow, 2, &nValue);
+        m_pTokens[nRow].m_nStrRefDefault = nValue;
+        for (unsigned int nCol = 0; nCol < 4; nCol++)
+        {
+            c2DA.GetINTEntry(nRow, nCol + 3, &nValue);
+            m_pTokens[nRow].m_nStrRef[nCol] = nValue;
+        }
+        m_pTokens[nRow].m_nHash = CExoHash::Hash(m_pTokens[nRow].m_sToken.CStr(), m_pTokens[nRow].m_sToken.GetLength());
+        unsigned int nSortIdx = nRow;
+        while (nSortIdx > 0)
+        {
+            if (m_pTokens[nSortIdx].m_nHash >= m_pTokens[nSortIdx - 1].m_nHash)
+            {
+                //
+                EXOASSERTMSG(m_pTokens[nSortIdx].m_nHash > m_pTokens[nSortIdx - 1].m_nHash, "Token hash value matches another token hash value, lookup will not work");
+                break;
+            }
+            token = m_pTokens[nSortIdx - 1];
+            m_pTokens[nSortIdx - 1] = m_pTokens[nSortIdx];
+            m_pTokens[nSortIdx] = token;
+            nSortIdx--;
+        }
+    }
+
+    return TRUE;
+}
+
+// PC 0x0065B170
+void CTlkTable::SetCustomToken(int nCustomTokenNumber, const CExoString& sValue)
+{
+    if (nCustomTokenNumber < 0)
+    {
+        return;
+    }
+
+    unsigned int nToken = nCustomTokenNumber;
+    unsigned int nLow = 0;
+    unsigned int nHigh = m_nTokensCustom;
+    while (nHigh > nLow)
+    {
+        unsigned int nMiddle = (nLow + nHigh) / 2;
+        if (m_pTokensCustom[nMiddle].m_nNumber > nToken)
+        {
+            nHigh = nMiddle;
+        }
+        else if (m_pTokensCustom[nMiddle].m_nNumber < nToken)
+        {
+            nLow = nMiddle + 1;
+        }
+        else
+        {
+            m_pTokensCustom[nMiddle].m_sValue = sValue;
+            return;
+        }
+    }
+
+    CTlkTableTokenCustom* pTokens = new CTlkTableTokenCustom[m_nTokensCustom + 1];
+    unsigned int i;
+    for (i = 0; i < nLow; i++)
+    {
+        pTokens[i] = m_pTokensCustom[i];
+    }
+    pTokens[i].m_nNumber = nToken;
+    pTokens[i].m_sValue = sValue;
+    for (; i < m_nTokensCustom; i++)
+    {
+        pTokens[i + 1] = m_pTokensCustom[i];
+    }
+
+    delete[] m_pTokensCustom;
+    m_pTokensCustom = pTokens;
+    m_nTokensCustom++;
+}
+
+// PC 0x0065B310
+CExoString CTlkTable::GetSimpleString(unsigned int strId, BOOL bCache, unsigned char nGender)
+{
+    STR_RES strRes;
+    Fetch(strId, strRes, nGender, FALSE, bCache);
+    return strRes.m_sString;
+}
