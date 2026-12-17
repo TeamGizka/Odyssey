@@ -350,7 +350,11 @@ bool ResourceManager::IsRIMRegistered(const ECString& a_sName)
     a_sName.LowerCase(sName);
     if (m_RIMCriticalSection.Lock(INFINITE) == true)
     {
-        bRegistered = m_RIMs.Find(sName).m_bValid == true;
+        RIMMap::Position position = m_RIMs.Find(sName);
+        if (position.m_bValid == true)
+        {
+            bRegistered = true;
+        }
         m_RIMCriticalSection.Unlock();
     }
     return bRegistered;
@@ -502,15 +506,15 @@ ECDynArray<ECString>* ResourceManager::RefreshResources(const ECDynArray<ECStrin
 
 // PC 0x004C7880
 ResourceManager::ResourceManager()
-    : m_lSources(NULL)
+    : m_nPauseCount(0)
+    , m_lSources(NULL)
     , m_Buckets(NULL)
     , m_CriticalSection(true, 0)
     , m_RIMCriticalSection(true, 0)
+    , m_pRefreshedSources(NULL)
     , m_RefreshCriticalSection(true, 0)
     , m_aListeners(0)
 {
-    m_nPauseCount = 0;
-    m_pRefreshedSources = NULL;
 }
 
 // PC 0x004C7990
@@ -563,16 +567,16 @@ bool ResourceManager::RegisterRIM(ResourceSource* a_pOwner, const ECString& a_sN
     if (m_RIMCriticalSection.Lock(INFINITE))
     {
         RIMMap::Position position = m_RIMs.Find(sName);
-        bool bRegister = true;
         if (position.m_bValid == true)
         {
             RIMEntry& entry = m_RIMs.GetValue(position);
-            if (*a_pOwner < *entry.m_pOwner || entry.m_eStatus == RIM_STATUS_LOADED || entry.m_eStatus == RIM_STATUS_LOADING)
+            if (!(*a_pOwner < *entry.m_pOwner) && entry.m_eStatus != RIM_STATUS_LOADED && entry.m_eStatus != RIM_STATUS_LOADING)
             {
-                bRegister = false;
+                m_RIMs[sName] = RIMEntry(a_pOwner, a_nPriority, a_nUserData);
+                bResult = true;
             }
         }
-        if (bRegister)
+        else
         {
             m_RIMs[sName] = RIMEntry(a_pOwner, a_nPriority, a_nUserData);
             bResult = true;

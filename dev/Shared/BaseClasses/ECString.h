@@ -41,6 +41,12 @@ public:
     ECString operator+(const wchar_t* a_szString) const;
     ECString operator+(int a_nValue) const;
     ECString operator+(unsigned int a_nValue) const;
+    ECString operator+(wchar_t a_cChar) const
+    {
+        ECString sResult(*this);
+        sResult.append(1, a_cChar);
+        return sResult;
+    }
     friend ECString operator+(const wchar_t* a_szLeft, const ECString& a_sRight);
 
     ECString& operator+=(const ECString& a_sString);

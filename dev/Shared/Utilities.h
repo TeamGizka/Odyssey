@@ -72,16 +72,6 @@ private:
     unsigned int m_nNextID;
 };
 
-class ECLog
-{
-public:
-    ECLog();
-    ~ECLog();
-
-private:
-    unsigned char m_aData[2192];
-};
-
 class Random
 {
 public:

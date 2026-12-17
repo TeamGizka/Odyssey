@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include "Utilities.h"
+#include "Logging.h"
 #include "BaseClasses/FileNameAliasing.h"
 #include "Synchronization/CriticalSection.h"
 
