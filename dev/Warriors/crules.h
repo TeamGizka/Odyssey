@@ -3,6 +3,7 @@
 
 #include "exobase.h"
 #include "exo2da.h"
+#include "cfactions.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CTwoDimArrays
@@ -61,21 +62,6 @@ public:
 
     unsigned long m_nReserved0;             // +0, not named yet
     CExoArrayList<C2DA*> m_l2DAs;           // +4
-};
-
-///////////////////////////////////////////////////////////////////////////////
-//  CFactions
-//
-//  The reputations between the factions (20 bytes).
-///////////////////////////////////////////////////////////////////////////////
-
-class CFactions
-{
-public:
-    unsigned char GetReputation(int nFaction, int nOtherFaction) const;
-    void SetReputation(int nFaction, int nOtherFaction, unsigned char nReputation);
-
-    unsigned char m_pReserved0[20];         // +0, not named yet
 };
 
 ///////////////////////////////////////////////////////////////////////////////

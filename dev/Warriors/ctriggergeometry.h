@@ -30,7 +30,11 @@ public:
     unsigned char m_pReserved0[4];          // +0, not named yet
     Vector* m_pVertices;                    // +4
     int m_nVertices;                        // +8
-    unsigned char m_pReserved12[20];        // +12, not named yet
+    float m_fMinX;                          // +12, the bounding box of the outline
+    float m_fMaxX;                          // +16
+    float m_fMinY;                          // +20
+    float m_fMaxY;                          // +24
+    unsigned char m_pReserved28[4];         // +28, not named yet
 };
 
 #endif

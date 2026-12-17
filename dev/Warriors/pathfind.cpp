@@ -1,0 +1,3099 @@
+///////////////////////////////////////////////////////////////////////////////
+//  pathfind.cpp
+//
+//  The hex grid of an area and the path finding of the creatures over it.
+///////////////////////////////////////////////////////////////////////////////
+
+#include <float.h>
+#include "pathfind.h"
+#include "cappbase.h"
+#include "ccampaign.h"
+#include "carea.h"
+#include "CCreature.h"
+#include "cplayercreature.h"
+#include "ctrigger.h"
+
+// PC 0x00475C90
+static BOOL SameSide(const Vector& vPoint1, const Vector& vPoint2, const Vector& vLineStart, const Vector& vLineEnd)
+{
+    Vector vLine(vLineEnd.m_fX - vLineStart.m_fX, vLineEnd.m_fY - vLineStart.m_fY, 0.0f);
+    Vector vToPoint1(vPoint1.m_fX - vLineStart.m_fX, vPoint1.m_fY - vLineStart.m_fY, 0.0f);
+    Vector vToPoint2(vPoint2.m_fX - vLineStart.m_fX, vPoint2.m_fY - vLineStart.m_fY, 0.0f);
+    Vector vCross1 = cross(vLine, vToPoint1);
+    Vector vCross2 = cross(vLine, vToPoint2);
+    return vCross1 * vCross2 >= 0.0f;
+}
+
+static BOOL PointInTriangle(const Vector& vPoint, const Vector& vA, const Vector& vB, const Vector& vC)
+{
+    BOOL bSideA = SameSide(vPoint, vA, vB, vC);
+    BOOL bSideB = SameSide(vPoint, vB, vA, vC);
+    BOOL bSideC = SameSide(vPoint, vC, vA, vB);
+    return bSideA == bSideB && bSideB == bSideC;
+}
+
+// PC 0x00475D80
+CGrid::CGrid()
+{
+    m_nRows = 0;
+    m_nColumns = 0;
+    m_fWidth = 0.0f;
+    m_fHeight = 0.0f;
+    m_nCells = 0;
+    m_pCosts = NULL;
+    m_pBlocked = NULL;
+    m_fCellSize = 0.0f;
+    m_fHalfCellSize = 0.0f;
+    m_fHalfCellWidth = 0.0f;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00475DB0
+BOOL CGrid::Init(int nRows, int nColumns, float fCellSize, float fOriginX, float fOriginY, unsigned char* pCosts)
+{
+    if (nRows <= 0 || nColumns <= 0)
+    {
+        return FALSE;
+    }
+
+    m_nCells = nRows * nColumns;
+    m_pCosts = new unsigned char[m_nCells];
+    if (m_pCosts == NULL)
+    {
+        m_nRows = 0;
+        m_nColumns = 0;
+        m_pBlocked = NULL;
+        m_fWidth = 0.0f;
+        m_fHeight = 0.0f;
+        m_nCells = 0;
+        m_fCellSize = 0.0f;
+        m_fHalfCellSize = 0.0f;
+        m_fHalfCellWidth = 0.0f;
+        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CGrid::CGrid():  Could not allocate memory for cell list.");
+        return FALSE;
+    }
+
+    m_nRows = nRows;
+    m_nColumns = nColumns;
+    m_pBlocked = new unsigned long[(m_nCells + 31) >> 5];
+    memset(m_pBlocked, 0, ((m_nCells + 31) >> 5) * sizeof(unsigned long));
+
+    float fCellWidth = fCellSize * 1.7320508f;
+    m_fCellSize = fCellSize;
+    m_fWidth = (m_nColumns + 0.5f) * fCellWidth;
+    m_fOriginX = fOriginX;
+    m_fOriginY = fOriginY;
+    m_fHeight = (m_nRows * 1.5f + 0.5f) * fCellSize;
+    m_fHalfCellWidth = fCellWidth * 0.5f;
+    m_fHalfCellSize = fCellSize * 0.5f;
+
+    for (int nRow = 0; nRow < m_nRows; nRow++)
+    {
+        for (int nColumn = 0; nColumn < m_nColumns; nColumn++)
+        {
+            int nCell = nColumn + nRow * m_nColumns;
+            unsigned char nCost = pCosts[nCell];
+            if (nCost < PATH_COST_MAX)
+            {
+                nCost++;
+            }
+            m_pCosts[nCell] = nCost;
+        }
+    }
+    return TRUE;
+}
+
+// PC 0x00475F30
+CGrid::~CGrid()
+{
+    delete[] m_pCosts;
+    delete[] m_pBlocked;
+}
+
+// PC 0x00475F50
+unsigned short CGrid::EstimateCost(unsigned long nFromCell, unsigned long nToCell)
+{
+    int nFromRow = nFromCell / m_nColumns;
+    int nFromColumn = nFromCell % m_nColumns;
+    int nToRow = nToCell / m_nColumns;
+    int nToColumn = nToCell % m_nColumns;
+    int nColumns = nFromColumn - nToColumn;
+    if (nColumns < 0)
+    {
+        nColumns = -nColumns;
+    }
+    int nRows = nFromRow - nToRow;
+    if (nRows < 0)
+    {
+        nRows = -nRows;
+    }
+    return nRows + nColumns;
+}
+
+void CGrid::DebugRender()
+{
+}
+
+// PC 0x00475F80
+Vector CGrid::GetCenterOfCell(unsigned long nCell)
+{
+    unsigned long nColumn = nCell % m_nColumns;
+    unsigned long nRow = (int)((float)nCell / m_nColumns);
+    float fX;
+    if (nRow & 1)
+    {
+        fX = ((float)nColumn + nColumn + 1.0f) * m_fHalfCellWidth;
+    }
+    else
+    {
+        fX = nColumn * m_fHalfCellWidth + nColumn * m_fHalfCellWidth;
+    }
+    fX += m_fOriginX;
+    return Vector(fX, nRow * m_fCellSize * 1.5f + m_fOriginY, 0.0f);
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00476040
+Vector CGrid::GetVertexOfCell(unsigned long nCell, int nVertex)
+{
+    Vector vCenter = GetCenterOfCell(nCell);
+    Vector vVertex = vCenter;
+    switch (nVertex)
+    {
+    case 0:
+        vVertex.m_fY = vCenter.m_fY + m_fCellSize;
+        break;
+    case 1:
+        vVertex.m_fX = vCenter.m_fX + m_fHalfCellWidth;
+        vVertex.m_fY = vCenter.m_fY + m_fHalfCellSize;
+        break;
+    case 2:
+        vVertex.m_fX = vCenter.m_fX + m_fHalfCellWidth;
+        vVertex.m_fY = vCenter.m_fY - m_fHalfCellSize;
+        break;
+    case 3:
+        vVertex.m_fY = vCenter.m_fY - m_fCellSize;
+        break;
+    case 4:
+        vVertex.m_fX = vCenter.m_fX - m_fHalfCellWidth;
+        vVertex.m_fY = vCenter.m_fY - m_fHalfCellSize;
+        break;
+    case 5:
+        vVertex.m_fX = vCenter.m_fX - m_fHalfCellWidth;
+        vVertex.m_fY = vCenter.m_fY + m_fHalfCellSize;
+        break;
+    default:
+        EXOASSERTMSG(nVertex < 6, "Bad Vertex in GetVertexOfCell");
+        break;
+    }
+    return vVertex;
+}
+
+// PC 0x00476160
+BOOL CGrid::CellContainsPoint(unsigned long nCell, float fX, float fY)
+{
+    Vector vPoint;
+    if (nCell == (unsigned long)-1)
+    {
+        return FALSE;
+    }
+
+    Vector vCenter = GetCenterOfCell(nCell);
+    if ((fX - vCenter.m_fX) * (fX - vCenter.m_fX) + (fY - vCenter.m_fY) * (fY - vCenter.m_fY) > m_fCellSize)
+    {
+        return FALSE;
+    }
+
+    vPoint.m_fX = fX;
+    vPoint.m_fY = fY;
+    vPoint.m_fZ = 0.0f;
+    for (int nVertex = 0; nVertex < 6; nVertex++)
+    {
+        int nNextVertex = nVertex + 1;
+        if (nVertex == 5)
+        {
+            nNextVertex = 0;
+        }
+        Vector vNextVertex = GetVertexOfCell(nCell, nNextVertex);
+        Vector vVertex = GetVertexOfCell(nCell, nVertex);
+        if (PointInTriangle(vPoint, vVertex, vNextVertex, vCenter))
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// PC 0x00476B60
+unsigned long CGrid::GetCellAtPoint(float fX, float fY, int bClamp)
+{
+    BOOL bOnRowEdge = FALSE;
+    if (m_nCells == 0)
+    {
+        return (unsigned long)-1;
+    }
+
+    if (bClamp)
+    {
+        if (fX <= m_fOriginX)
+        {
+            fX = m_fOriginX;
+        }
+        if (fX >= m_fOriginX + m_fWidth)
+        {
+            fX = m_fOriginX + m_fWidth;
+        }
+        if (fY <= m_fOriginY)
+        {
+            fY = m_fOriginY;
+        }
+        if (fY >= m_fHeight + m_fOriginY)
+        {
+            fY = m_fHeight + m_fOriginY;
+        }
+    }
+
+    float fGridX = fX - m_fOriginX;
+    float fGridY = (fY - m_fOriginY) / m_fCellSize - 0.5;
+    int nRow;
+    if (fGridY < 0.0f)
+    {
+        nRow = 0;
+    }
+    else
+    {
+        int nThirds = (int)(fGridY + fGridY);
+        if (nThirds % 3)
+        {
+            nRow = 1 - (int)(fGridY * -2.0f) / 3;
+        }
+        else
+        {
+            nRow = nThirds / 3;
+            bOnRowEdge = TRUE;
+        }
+    }
+    if (nRow % 2)
+    {
+        fGridX = fGridX - m_fHalfCellWidth;
+    }
+
+    int nColumn = (int)(fGridX / (m_fHalfCellWidth + m_fHalfCellWidth));
+    unsigned long nCell = nColumn + nRow * m_nColumns;
+    if (bOnRowEdge)
+    {
+        if (!CellContainsPoint(nCell, fX, fY))
+        {
+            int nDirection;
+            for (nDirection = 0; nDirection < 6; nDirection++)
+            {
+                if (CellContainsPoint(GetNeighbourOfCell(nCell, nDirection), fX, fY) == TRUE)
+                {
+                    return GetNeighbourOfCell(nCell, nDirection);
+                }
+            }
+
+            if (nColumn % 2 == 0)
+            {
+                nCell = GetNeighbourOfCell(nCell, 5);
+            }
+            else
+            {
+                nCell = GetNeighbourOfCell(nCell, 0);
+            }
+
+            if (!CellContainsPoint(nCell, fX, fY))
+            {
+                for (nDirection = 0; nDirection < 6; nDirection++)
+                {
+                    if (CellContainsPoint(GetNeighbourOfCell(nCell, nDirection), fX, fY) == TRUE)
+                    {
+                        return GetNeighbourOfCell(nCell, nDirection);
+                    }
+                }
+            }
+        }
+        return nCell;
+    }
+
+    if (CellContainsPoint(nCell, fX, fY))
+    {
+        return nCell;
+    }
+    for (int nDirection = 0; nDirection < 6; nDirection++)
+    {
+        if (CellContainsPoint(GetNeighbourOfCell(nCell, nDirection), fX, fY) == TRUE)
+        {
+            return GetNeighbourOfCell(nCell, nDirection);
+        }
+    }
+    return nCell;
+}
+
+// PC 0x004762B0
+unsigned long CGrid::GetNeighbourOfCell(unsigned long nCell, int nDirection)
+{
+    unsigned long nNeighbour = (unsigned long)-1;
+    if (nCell == (unsigned long)-1)
+    {
+        return nNeighbour;
+    }
+
+    int nRows = m_nRows;
+    int nColumns = m_nColumns;
+    int nRow = nCell / nColumns;
+    int nColumn = nCell % nColumns;
+    switch (nDirection)
+    {
+    case 0:
+        if (nColumn != nColumns - 1)
+        {
+            if (nRow < nRows - 1)
+            {
+                if (nRow % 2)
+                {
+                    nNeighbour = nCell + nColumns + 1;
+                }
+                else
+                {
+                    nNeighbour = nCell + nColumns;
+                }
+            }
+        }
+        else if (nRow % 2 == 0 && nRow < nRows - 1)
+        {
+            nNeighbour = nCell + nColumns;
+        }
+        break;
+    case 1:
+        if (nColumn != nColumns - 1)
+        {
+            nNeighbour = nCell + 1;
+        }
+        break;
+    case 2:
+        if (nRow > 0)
+        {
+            if (nColumn != nColumns - 1)
+            {
+                if ((nRow & 1) == 0)
+                {
+                    nNeighbour = nCell - nColumns;
+                }
+                else
+                {
+                    nNeighbour = nCell - nColumns + 1;
+                }
+            }
+            else if ((nRow & 1) == 0)
+            {
+                nNeighbour = nCell - nColumns;
+            }
+        }
+        break;
+    case 3:
+        if (nColumn > 0)
+        {
+            if (nRow > 0)
+            {
+                if (nRow & 1)
+                {
+                    nNeighbour = nCell - nColumns;
+                }
+                else
+                {
+                    nNeighbour = nCell - nColumns - 1;
+                }
+            }
+        }
+        else if (nRow % 2)
+        {
+            nNeighbour = nCell - nColumns;
+        }
+        break;
+    case 4:
+        if (nColumn > 0)
+        {
+            nNeighbour = nCell - 1;
+        }
+        break;
+    case 5:
+        if (nColumn > 0)
+        {
+            if (nRow < nRows - 1)
+            {
+                if (nRow % 2 == 0)
+                {
+                    nNeighbour = nCell + nColumns - 1;
+                }
+                else
+                {
+                    nNeighbour = nCell + nColumns;
+                }
+            }
+        }
+        else if (nRow % 2 && nRow < nRows - 1)
+        {
+            nNeighbour = nCell + nColumns;
+        }
+        break;
+    }
+    return nNeighbour;
+}
+
+// PC 0x00476450
+BOOL CGrid::IsNeighbour(unsigned long nCell, unsigned long nOtherCell)
+{
+    if (nCell == (unsigned long)-1 || nOtherCell == (unsigned long)-1)
+    {
+        return FALSE;
+    }
+    for (int nDirection = 0; nDirection < 6; nDirection++)
+    {
+        if (GetNeighbourOfCell(nCell, nDirection) == nOtherCell)
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// PC 0x00476F00
+int CGrid::ApplyGridPatch(CGridPatch* pPatch)
+{
+    int nRow = 0;
+    int nColumn = 0;
+    int nFirstCell = pPatch->m_nFirstCell;
+    for (int nPatchCell = 0; nPatchCell < pPatch->m_nCells; nPatchCell++)
+    {
+        unsigned char nCost;
+        if (pPatch->m_pCosts)
+        {
+            nCost = pPatch->m_pCosts[nPatchCell];
+            if (nCost == 0)
+            {
+                nCost = 1;
+            }
+        }
+        else
+        {
+            nCost = PATH_COST_INVALID;
+        }
+
+        int nCell = nFirstCell + nColumn + nRow * m_nColumns;
+        if (nCost != PATH_COST_BLOCKED || m_pCosts[nCell] != PATH_COST_CREATURE)
+        {
+            m_pCosts[nCell] = nCost;
+        }
+
+        nColumn++;
+        if (nColumn >= pPatch->m_nWidth)
+        {
+            nColumn = 0;
+            nRow++;
+        }
+    }
+    return 0;
+}
+
+// PC 0x004764B0
+CGridPatch::CGridPatch()
+{
+    m_nCells = 0;
+    m_nWidth = 0;
+    m_nFirstCell = -1;
+    m_pCosts = NULL;
+}
+
+// PC 0x0055A820
+CGridPatch::~CGridPatch()
+{
+    if (m_pCosts)
+    {
+        delete[] m_pCosts;
+    }
+}
+
+// PC 0x004764D0
+BOOL CGridPatch::Init(int nCells, int nWidth, int nFirstCell)
+{
+    m_pCosts = new unsigned char[nCells];
+    if (m_pCosts)
+    {
+        m_nCells = nCells;
+        m_nWidth = nWidth;
+        m_nFirstCell = nFirstCell;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// PC 0x00476530
+void CPathList::AddNode(CPathNode* pNode, int bAtHead)
+{
+    m_nNodes++;
+    if (m_pHead && !bAtHead && (unsigned short)(pNode->m_nCost + pNode->m_nEstimate) > m_pHead->m_nCost + m_pHead->m_nEstimate)
+    {
+        CPathNode* pPrevious = m_pHead;
+        CPathNode* pNext;
+        for (pNext = m_pHead->m_pNext; pNext != NULL; pNext = pNext->m_pNext)
+        {
+            if ((unsigned short)(pNode->m_nCost + pNode->m_nEstimate) <= pNext->m_nCost + pNext->m_nEstimate)
+            {
+                break;
+            }
+            pPrevious = pNext;
+        }
+        pNode->m_pNext = pNext;
+        pPrevious->m_pNext = pNode;
+    }
+    else
+    {
+        pNode->m_pNext = m_pHead;
+        m_pHead = pNode;
+    }
+}
+
+// PC 0x004765A0
+void CPathList::RemoveNode(unsigned long nCell)
+{
+    if (m_pHead)
+    {
+        if (m_pHead->m_nCell != nCell)
+        {
+            CPathNode* pPrevious = m_pHead;
+            for (CPathNode* pNode = m_pHead->m_pNext; pNode != NULL; pNode = pNode->m_pNext)
+            {
+                if (pNode->m_nCell == nCell)
+                {
+                    pPrevious->m_pNext = pNode->m_pNext;
+                    m_nNodes--;
+                    return;
+                }
+                pPrevious = pNode;
+            }
+        }
+        else
+        {
+            m_pHead = m_pHead->m_pNext;
+            m_nNodes--;
+        }
+    }
+}
+
+// PC 0x00476620
+CPathNode* CPathList::PopNode()
+{
+    CPathNode* pNode = m_pHead;
+    if (pNode)
+    {
+        m_pHead = m_pHead->m_pNext;
+        m_nNodes--;
+    }
+    return pNode;
+}
+
+// PC 0x00476630
+CPathNodePool::CPathNodePool(unsigned long nNodes)
+{
+    m_pNodes = new CPathNode[nNodes];
+    m_nNodes = nNodes;
+    m_nUsedNodes = 0;
+    m_pFreeNodes = m_pNodes;
+    for (unsigned long nNode = 0; nNode < nNodes; nNode++)
+    {
+        CPathNode* pNode = &m_pNodes[nNode];
+        pNode->m_pParent = NULL;
+        pNode->m_nCell = (unsigned long)-1;
+        if (nNode < nNodes - 1)
+        {
+            pNode->m_pNext = &m_pNodes[nNode + 1];
+        }
+    }
+}
+
+// PC 0x00476710
+void CPathNodePool::ReturnNode(CPathNode* pNode)
+{
+    pNode->m_pParent = NULL;
+    pNode->m_pNext = m_pFreeNodes;
+    m_nUsedNodes--;
+    m_pFreeNodes = pNode;
+}
+
+// PC 0x00476730
+CPathInfo::CPathInfo()
+{
+    m_pOpenList = new CPathList();
+    m_pClosedList = new CPathList();
+    m_pPath = new CPathList();
+    m_nStartCell = (unsigned long)-1;
+    m_nEndCell = (unsigned long)-1;
+    m_nMaxNodes = (unsigned long)-1;
+    m_nTimeLimit = (unsigned long)-1;
+    m_bInitialised = FALSE;
+    m_bPathFound = FALSE;
+    m_nReserved60 = 0;
+    m_nReserved64 = 0;
+    m_pCreature = NULL;
+    m_bSearching = TRUE;
+    m_fArriveDistance = 0.5f;
+    m_fRepathTime = 0.025f;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00476F80
+void CPathInfo::SetNonSearchDestination(Vector& vDestination)
+{
+    if (g_pAppBase->m_pCampaign->m_pPathEngine->m_pGrid->GetCellAtPoint(vDestination.m_fX, vDestination.m_fY, FALSE) != (unsigned long)-1)
+    {
+        g_pAppBase->m_pCampaign->m_pPathEngine->ClearPathInfo(this);
+        vDestination.m_fZ = g_pAppBase->m_pCampaign->GetActiveArea()->ComputeHeight(vDestination, FALSE, FALSE);
+        m_vDestination = vDestination;
+    }
+    else
+    {
+        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "Trying to set an invalid NonSearch Destination.");
+    }
+}
+
+// PC 0x00476840
+void CPathEngine::ClearPathInfo(CPathInfo* pPathInfo)
+{
+    CPathList* pList;
+    pList = pPathInfo->m_pOpenList;
+    while (pList->m_pHead)
+    {
+        m_pNodePool->ReturnNode(pList->PopNode());
+    }
+    pList = pPathInfo->m_pClosedList;
+    while (pList->m_pHead)
+    {
+        m_pNodePool->ReturnNode(pList->PopNode());
+    }
+    pList = pPathInfo->m_pPath;
+    while (pList->m_pHead)
+    {
+        m_pNodePool->ReturnNode(pList->PopNode());
+    }
+    pPathInfo->m_pPath->Reset();
+    pPathInfo->m_nMaxNodes = (unsigned long)-1;
+    pPathInfo->m_nTimeLimit = (unsigned long)-1;
+    pPathInfo->m_bInitialised = FALSE;
+    pPathInfo->m_bPathFound = FALSE;
+    pPathInfo->m_bSearching = TRUE;
+}
+
+// PC 0x00477040
+CPathInfo::~CPathInfo()
+{
+    if (m_pOpenList)
+    {
+        delete m_pOpenList;
+    }
+    if (m_pClosedList)
+    {
+        delete m_pClosedList;
+    }
+    if (m_pPath)
+    {
+        delete m_pPath;
+    }
+}
+
+// PC 0x004767D0
+CPathEngine::CPathEngine()
+{
+    m_pNodePool = new CPathNodePool(PATH_NODE_POOL_SIZE);
+    m_pCostChanges = NULL;
+    m_nMaxCostChanges = 0;
+    m_nCostChanges = 0;
+    m_pGrid = NULL;
+}
+
+// PC 0x00477080
+CPathEngine::~CPathEngine()
+{
+    delete[] m_pCostChanges;
+    delete m_pNodePool;
+}
+
+// PC 0x00476900
+void CPathEngine::ClearLists(CPathInfo* pPathInfo)
+{
+    CPathList* pList;
+    pList = pPathInfo->m_pOpenList;
+    while (pList->m_pHead)
+    {
+        m_pNodePool->ReturnNode(pList->PopNode());
+    }
+    pList = pPathInfo->m_pClosedList;
+    while (pList->m_pHead)
+    {
+        m_pNodePool->ReturnNode(pList->PopNode());
+    }
+}
+
+// PC 0x004770D0
+BOOL CPathEngine::InitPathInfo(unsigned long nStartCell, unsigned long nEndCell, Vector& vDestination, CObjectId oidIgnore, CPathInfo* pPathInfo, unsigned long nMaxNodes, unsigned long nTimeLimit)
+{
+    ResetCreatureCosts();
+    ClearPathInfo(pPathInfo);
+    pPathInfo->m_nMaxNodes = nMaxNodes;
+    pPathInfo->m_nStartCell = nStartCell;
+    pPathInfo->m_nEndCell = nEndCell;
+    pPathInfo->m_nTimeLimit = nTimeLimit;
+    pPathInfo->m_bPathFound = FALSE;
+    pPathInfo->m_bSearching = TRUE;
+    if (nStartCell == (unsigned long)-1 || nEndCell == (unsigned long)-1)
+    {
+        return FALSE;
+    }
+
+    CPathNode* pNode = m_pNodePool->GetNode();
+    pNode->m_nCost = 0;
+    pNode->m_nEstimate = m_pGrid->EstimateCost(nStartCell, nEndCell);
+    pNode->m_nCell = nStartCell;
+    pPathInfo->m_pOpenList->AddNode(pNode, FALSE);
+    pPathInfo->m_bInitialised = TRUE;
+
+    vDestination.m_fZ = g_pAppBase->m_pCampaign->GetActiveArea()->ComputeHeight(vDestination, FALSE, FALSE);
+    pPathInfo->m_vDestination = vDestination;
+    pPathInfo->m_oidIgnore = oidIgnore;
+
+    CObjectStorageLists* pCreatures = &g_pAppBase->m_pCampaign->m_lCreatures;
+    if (pCreatures)
+    {
+        int nCostChanges = 7 * (pCreatures->m_nStaticList + pCreatures->m_nDynamicList);
+        if (nCostChanges > m_nMaxCostChanges)
+        {
+            delete[] m_pCostChanges;
+            m_pCostChanges = new CPathCostChange[nCostChanges];
+            m_nMaxCostChanges = nCostChanges;
+        }
+    }
+    return TRUE;
+}
+
+// PC 0x00476AA0
+void CPathEngine::ResetCreatureCosts()
+{
+    m_pGrid->SetAllBlocked(0);
+    for (int nChange = m_nCostChanges - 1; nChange >= 0; nChange--)
+    {
+        if (m_pCostChanges[nChange].m_nCell != (unsigned long)-1)
+        {
+            m_pGrid->m_pCosts[m_pCostChanges[nChange].m_nCell] = m_pCostChanges[nChange].m_nCost;
+        }
+        m_pCostChanges[nChange].m_nCell = (unsigned long)-1;
+    }
+    m_nCostChanges = 0;
+}
+
+// PC 0x00477B90
+unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
+{
+    CPathNode* pNode = NULL;
+    BOOL bTimeLimit = FALSE;
+    unsigned char nResult = PATHFIND_FAILED;
+    CExoString sDebug;
+    unsigned __int64 nEndTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    if (pPathInfo->m_nTimeLimit != (unsigned long)-1)
+    {
+        nEndTime += 1000 * pPathInfo->m_nTimeLimit;
+        bTimeLimit = TRUE;
+    }
+
+    if (!pPathInfo->m_pCreature->AsCCreature() || pPathInfo->m_pCreature->AsCCreature()->CheckHexGrid())
+    {
+        ComputeCreatureCosts(pPathInfo);
+        unsigned char nEndCost = m_pGrid->GetCost(pPathInfo->m_nEndCell);
+        if (nEndCost == PATH_COST_BLOCKED || nEndCost == PATH_COST_INVALID)
+        {
+            pPathInfo->m_bSearching = FALSE;
+        }
+        if (pPathInfo->m_bSearching)
+        {
+            CObjectId oidIgnore = pPathInfo->m_oidIgnore;
+            Vector vDestination = pPathInfo->m_vDestination;
+            if (IsLineWalkable(pPathInfo->m_pCreature->GetPosition(), vDestination, pPathInfo, 1, oidIgnore.m_nId))
+            {
+                pPathInfo->m_bPathFound = TRUE;
+            }
+        }
+    }
+    else
+    {
+        pPathInfo->m_bPathFound = TRUE;
+    }
+
+    while (!pPathInfo->m_bPathFound && pPathInfo->m_bSearching)
+    {
+        pNode = pPathInfo->m_pOpenList->PopNode();
+        if (pNode == NULL)
+        {
+            pPathInfo->m_bSearching = FALSE;
+            break;
+        }
+        if (pNode->m_nCell == pPathInfo->m_nEndCell)
+        {
+            pPathInfo->m_bPathFound = TRUE;
+            break;
+        }
+        if (m_pGrid->GetCost(pNode->m_nCell) == PATH_COST_CREATURE && pNode->m_nCell != pPathInfo->m_nStartCell)
+        {
+            m_pNodePool->ReturnNode(pNode);
+            continue;
+        }
+
+        for (int nDirection = 0; nDirection < 6; nDirection++)
+        {
+            unsigned long nCell = m_pGrid->GetNeighbourOfCell(pNode->m_nCell, nDirection);
+            if (nCell == (unsigned long)-1)
+            {
+                continue;
+            }
+            unsigned short nCost = m_pGrid->GetCost(nCell);
+            if (nCost == PATH_COST_BLOCKED || nCost == PATH_COST_INVALID)
+            {
+                continue;
+            }
+
+            BOOL bOpen = TRUE;
+            CPathNode* pNeighbour = pPathInfo->m_pOpenList->GetNode(nCell);
+            if (pNeighbour == NULL)
+            {
+                bOpen = FALSE;
+                pNeighbour = pPathInfo->m_pClosedList->GetNode(nCell);
+            }
+            if (pNeighbour)
+            {
+                unsigned short nNewCost = pNode->m_nCost + nCost;
+                if (nNewCost < pNeighbour->m_nCost)
+                {
+                    pNeighbour->m_nCost = nNewCost;
+                    pNeighbour->m_pParent = pNode;
+                    pNeighbour->m_nEstimate = m_pGrid->EstimateCost(nCell, pPathInfo->m_nEndCell);
+                    if (bOpen)
+                    {
+                        pPathInfo->m_pOpenList->RemoveNode(nCell);
+                    }
+                    else
+                    {
+                        pPathInfo->m_pClosedList->RemoveNode(nCell);
+                    }
+                    pPathInfo->m_pOpenList->AddNode(pNeighbour, FALSE);
+                }
+            }
+            else
+            {
+                pNeighbour = m_pNodePool->GetNode();
+                if (pNeighbour == NULL)
+                {
+                    pPathInfo->m_bSearching = FALSE;
+                    break;
+                }
+                if (m_pNodePool->m_nUsedNodes == pPathInfo->m_nMaxNodes)
+                {
+                    pPathInfo->m_bSearching = FALSE;
+                }
+                pNeighbour->m_nCell = nCell;
+                pNeighbour->m_pParent = pNode;
+                if (nCost == PATH_COST_CREATURE)
+                {
+                    pNeighbour->m_nCost = pNode->m_nCost + 1;
+                }
+                else
+                {
+                    pNeighbour->m_nCost = pNode->m_nCost + nCost;
+                }
+                pNeighbour->m_nEstimate = m_pGrid->EstimateCost(nCell, pPathInfo->m_nEndCell);
+                pPathInfo->m_pOpenList->AddNode(pNeighbour, FALSE);
+            }
+        }
+
+        pPathInfo->m_pClosedList->AddNode(pNode, FALSE);
+        if (bTimeLimit && g_pExoBase->m_pExoTimers->GetHighResolutionTimer() >= nEndTime)
+        {
+            pPathInfo->m_bPathFound = TRUE;
+            nResult = PATHFIND_TIMEOUT;
+            break;
+        }
+    }
+
+    if (pPathInfo->m_bPathFound == TRUE)
+    {
+        for (CPathNode* pPathNode = pNode; pPathNode != NULL; pPathNode = pPathNode->m_pParent)
+        {
+            pPathInfo->m_pOpenList->RemoveNode(pPathNode->m_nCell);
+            pPathInfo->m_pClosedList->RemoveNode(pPathNode->m_nCell);
+            pPathInfo->m_pPath->AddNode(pPathNode, TRUE);
+        }
+        if (pNode)
+        {
+            SmoothPath(pPathInfo);
+        }
+        ClearLists(pPathInfo);
+        if (nResult != PATHFIND_TIMEOUT)
+        {
+            nResult = PATHFIND_SUCCESS;
+        }
+        return nResult;
+    }
+
+    ResetCreatureCosts();
+    ClearPathInfo(pPathInfo);
+    return PATHFIND_FAILED;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x004773A0
+void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
+{
+    ResetCreatureCosts();
+
+    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    if (pPlayer && !pPathInfo->m_pCreature->AsCPlayerCreature() && pPathInfo->m_oidIgnore != pPlayer->m_oidSelf)
+    {
+        if (pPlayer->GetCGameObject_AI()->GetCurrentActionId() != ACTION_MOVETOPOINT &&
+            pPlayer->GetCGameObject_AI()->GetCurrentActionId() != ACTION_JUMPTOPOINT &&
+            pPlayer->GetCGameObject_AI()->GetCurrentActionId() != ACTION_DRIVE)
+        {
+            AddObjectToCosts(m_pGrid->GetCellAtPoint(pPlayer->m_cPositional.m_vPosition.m_fX, pPlayer->m_cPositional.m_vPosition.m_fY, FALSE), PATH_COST_CREATURE, PATH_COST_PLAYER_NEIGHBOUR);
+        }
+    }
+
+    unsigned int nIterator = 0;
+    CGameObject* pObject = g_pAppBase->m_pCampaign->m_lCreatures.GetFirst(nIterator);
+    if (pObject)
+    {
+        for (CCreature* pCreature = pObject->AsCCreature(); pCreature; pCreature = pObject->AsCCreature())
+        {
+            EXOASSERTMSG(!pCreature->AsCPlayerCreature(), "Why is the player on the creature list?");
+            if (pCreature != pPathInfo->m_pCreature && pCreature->m_oidSelf != pPathInfo->m_oidIgnore &&
+                pCreature->IsActive() && !pCreature->GetIsStunnedOrKnockedDown())
+            {
+                if (pCreature->GetCGameObject_AI()->GetCurrentActionId() != ACTION_MOVETOPOINT &&
+                    pCreature->GetCGameObject_AI()->GetCurrentActionId() != ACTION_JUMPTOPOINT &&
+                    !pCreature->GetBit(GAMEOBJECT_BIT_NO_COLLIDE))
+                {
+                    AddObjectToCosts(m_pGrid->GetCellAtPoint(pCreature->m_cPositional.m_vPosition.m_fX, pCreature->m_cPositional.m_vPosition.m_fY, FALSE), PATH_COST_CREATURE_CELL, PATH_COST_CREATURE_NEIGHBOUR);
+                }
+            }
+            pObject = g_pAppBase->m_pCampaign->m_lCreatures.GetNext(nIterator);
+            if (pObject == NULL)
+            {
+                break;
+            }
+        }
+    }
+
+    if (pPathInfo->m_pCreature->AsCCreature())
+    {
+        CCreature* pCreature = pPathInfo->m_pCreature->AsCCreature();
+        BOOL bInCombatArea = FALSE;
+        unsigned long nStartColumn = 1;
+        unsigned long nEndColumn = 0;
+        unsigned long nStartRow = 1;
+        unsigned long nEndRow = 0;
+        unsigned long nColumns = m_pGrid->m_nColumns;
+        Vector vCenter;
+        float fMinX = -FLT_MAX;
+        float fMaxX = FLT_MAX;
+        float fMinY = -FLT_MAX;
+        float fMaxY = FLT_MAX;
+        unsigned long nCell;
+        int nArea;
+
+        for (nArea = 0; nArea < pCreature->m_pTriggerList->m_lTriggers.num; nArea++)
+        {
+            CTrigger* pArea = pCreature->m_pTriggerList->GetCombatArea(nArea, TRUE);
+            if (pArea && pArea->m_pCombatAreaInfo && pCreature->m_nCombatState && !pArea->m_pCombatAreaInfo->m_bExitable)
+            {
+                if (!bInCombatArea)
+                {
+                    bInCombatArea = TRUE;
+                    m_pGrid->SetAllBlocked(0xFF);
+                }
+                if (fMinX <= pArea->m_cGeometry.m_fMinX)
+                {
+                    fMinX = pArea->m_cGeometry.m_fMinX;
+                }
+                if (fMinY <= pArea->m_cGeometry.m_fMinY)
+                {
+                    fMinY = pArea->m_cGeometry.m_fMinY;
+                }
+                if (fMaxX >= pArea->m_cGeometry.m_fMaxX)
+                {
+                    fMaxX = pArea->m_cGeometry.m_fMaxX;
+                }
+                if (fMaxY >= pArea->m_cGeometry.m_fMaxY)
+                {
+                    fMaxY = pArea->m_cGeometry.m_fMaxY;
+                }
+            }
+        }
+
+        if (bInCombatArea)
+        {
+            nCell = m_pGrid->GetCellAtPoint(fMaxX + 0.1f, fMaxY, TRUE);
+            if (nCell != (unsigned long)-1)
+            {
+                nEndColumn = nCell % nColumns;
+                nEndRow = nCell / nColumns;
+            }
+            nCell = m_pGrid->GetCellAtPoint(fMinX - 0.1f, fMinY, TRUE);
+            if (nCell != (unsigned long)-1)
+            {
+                nStartColumn = nCell % nColumns;
+                nStartRow = nCell / nColumns;
+            }
+
+            for (unsigned long nRow = nStartRow; nRow <= nEndRow; nRow++)
+            {
+                for (unsigned long nColumn = nStartColumn; nColumn <= nEndColumn; nColumn++)
+                {
+                    vCenter = m_pGrid->GetCenterOfCell(nCell);
+                    BOOL bInside = TRUE;
+                    for (nArea = 0; nArea < pCreature->m_pTriggerList->m_lTriggers.num; nArea++)
+                    {
+                        CTrigger* pArea = pCreature->m_pTriggerList->GetCombatArea(nArea, TRUE);
+                        if (pArea && pArea->m_pCombatAreaInfo && pCreature->m_nCombatState &&
+                            !pArea->m_pCombatAreaInfo->m_bExitable && !pArea->InTrigger(vCenter))
+                        {
+                            bInside = FALSE;
+                        }
+                    }
+                    if (bInside)
+                    {
+                        m_pGrid->ClearBlocked(nCell);
+                    }
+                    nCell++;
+                }
+                nCell += nColumns - (nEndColumn - nStartColumn) - 1;
+            }
+        }
+        else
+        {
+            unsigned int nTrigger;
+            for (CTrigger* pTrigger = (CTrigger*)g_pAppBase->m_pCampaign->GetFirst(0, OBJECT_TYPE_TRIGGER, nTrigger); pTrigger;
+                 pTrigger = (CTrigger*)g_pAppBase->m_pCampaign->GetNext(0, OBJECT_TYPE_TRIGGER, nTrigger))
+            {
+                if (pTrigger->IsActive() && pTrigger->m_pCombatAreaInfo && !pTrigger->m_pCombatAreaInfo->m_bEnterable)
+                {
+                    nCell = m_pGrid->GetCellAtPoint(pTrigger->m_cGeometry.m_fMaxX + 0.1f, pTrigger->m_cGeometry.m_fMaxY, FALSE);
+                    if (nCell != (unsigned long)-1)
+                    {
+                        nEndColumn = nCell % nColumns;
+                        nEndRow = nCell / nColumns;
+                    }
+                    nCell = m_pGrid->GetCellAtPoint(pTrigger->m_cGeometry.m_fMinX - 0.1f, pTrigger->m_cGeometry.m_fMinY, FALSE);
+                    if (nCell != (unsigned long)-1)
+                    {
+                        nStartColumn = nCell % nColumns;
+                        nStartRow = nCell / nColumns;
+                    }
+
+                    for (unsigned long nRow = nStartRow; nRow <= nEndRow; nRow++)
+                    {
+                        for (unsigned long nColumn = nStartColumn; nColumn <= nEndColumn; nColumn++)
+                        {
+                            if (pTrigger->InTrigger(m_pGrid->GetCenterOfCell(nCell)))
+                            {
+                                m_pGrid->SetBlocked(nCell);
+                            }
+                            nCell++;
+                        }
+                        nCell += nColumns - (nEndColumn - nStartColumn) - 1;
+                    }
+                }
+            }
+        }
+
+        m_pGrid->ClearBlocked(pPathInfo->m_nStartCell);
+    }
+}
+
+// PC 0x00477230
+BOOL CPathEngine::IsLineWalkable(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, unsigned char nCost, unsigned long oidIgnore)
+{
+    float fX = vStart.m_fX;
+    float fY = vStart.m_fY;
+    Vector vStep = vEnd - vStart;
+    float fStep = 0.0f;
+    float fFraction = m_pGrid->m_fCellSize / magnitude(vStep);
+    vStep.m_fX = (fFraction * vEnd.m_fX + (1.0f - fFraction) * vStart.m_fX) - vStart.m_fX;
+    vStep.m_fY = ((1.0f - fFraction) * vStart.m_fY + fFraction * vEnd.m_fY) - vStart.m_fY;
+    if (fFraction * fStep > 1.0f)
+    {
+        return TRUE;
+    }
+
+    while (TRUE)
+    {
+        unsigned long nCell = m_pGrid->GetCellAtPoint(fX, fY, FALSE);
+        if (nCell == (unsigned long)-1)
+        {
+            break;
+        }
+        unsigned char nCellCost = m_pGrid->GetCost(nCell);
+        if (nCellCost > PATH_COST_CREATURE || nCellCost != nCost)
+        {
+            break;
+        }
+        fX = fX + vStep.m_fX;
+        fY = fY + vStep.m_fY;
+        fStep = fStep + 1.0f;
+        if (fStep * fFraction > 1.0f)
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// PC 0x00477B00
+void CPathEngine::SmoothPath(CPathInfo* pPathInfo)
+{
+    if (!pPathInfo->m_bPathFound)
+    {
+        return;
+    }
+
+    CPathNode* pFirst = pPathInfo->m_pPath->m_pHead;
+    CPathNode* pNode = pFirst->m_pNext;
+    if (pNode == NULL)
+    {
+        return;
+    }
+    pPathInfo->m_pPath->m_pHead = pNode;
+    m_pNodePool->ReturnNode(pFirst);
+
+    CPathNode* pFrom = pNode;
+    CPathNode* pVia = pNode->m_pNext;
+    while (pVia && pVia->m_pNext)
+    {
+        if (IsWalkable(pFrom, pVia->m_pNext, pPathInfo))
+        {
+            pFrom->m_pNext = pVia->m_pNext;
+            CPathNode* pNext = pVia->m_pNext;
+            m_pNodePool->ReturnNode(pVia);
+            pVia = pNext;
+        }
+        else
+        {
+            pFrom = pVia;
+            pVia = pVia->m_pNext;
+        }
+    }
+}
+
+// PC 0x00477A00
+BOOL CPathEngine::IsWalkable(CPathNode* pFrom, CPathNode* pTo, CPathInfo* pPathInfo)
+{
+    unsigned char nCost = m_pGrid->GetCost(pFrom->m_nCell);
+    if (m_pGrid->GetCost(pTo->m_nCell) != nCost)
+    {
+        return FALSE;
+    }
+    Vector vFrom = m_pGrid->GetCenterOfCell(pFrom->m_nCell);
+    Vector vTo = m_pGrid->GetCenterOfCell(pTo->m_nCell);
+    return IsLineWalkable(vFrom, vTo, pPathInfo, nCost, (unsigned long)-1);
+}
+
+// PC 0x00476970
+void CPathEngine::AddObjectToCosts(unsigned long nCell, unsigned char nCost, unsigned char nNeighbourCost)
+{
+    if (nCell == (unsigned long)-1)
+    {
+        return;
+    }
+
+    m_pCostChanges[m_nCostChanges].m_nCell = nCell;
+    m_pCostChanges[m_nCostChanges].m_nCost = m_pGrid->m_pCosts[nCell];
+    unsigned char nOldCost = m_pCostChanges[m_nCostChanges].m_nCost;
+    if (nOldCost < PATH_COST_CREATURE)
+    {
+        m_nCostChanges++;
+        if (nCost == PATH_COST_CREATURE)
+        {
+            m_pGrid->m_pCosts[nCell] = PATH_COST_CREATURE;
+        }
+        else if (nOldCost < PATH_COST_CREATURE - nCost)
+        {
+            m_pGrid->m_pCosts[nCell] = nCost + nOldCost;
+        }
+        else
+        {
+            m_pGrid->m_pCosts[nCell] = PATH_COST_MAX;
+        }
+    }
+
+    for (int nDirection = 0; nDirection < 6; nDirection++)
+    {
+        unsigned long nNeighbour = m_pGrid->GetNeighbourOfCell(nCell, nDirection);
+        if (nNeighbour != (unsigned long)-1)
+        {
+            m_pCostChanges[m_nCostChanges].m_nCell = nNeighbour;
+            m_pCostChanges[m_nCostChanges].m_nCost = m_pGrid->m_pCosts[nNeighbour];
+            nOldCost = m_pCostChanges[m_nCostChanges].m_nCost;
+            if (nOldCost < PATH_COST_CREATURE)
+            {
+                m_nCostChanges++;
+                if (nNeighbourCost == PATH_COST_CREATURE)
+                {
+                    m_pGrid->m_pCosts[nNeighbour] = PATH_COST_CREATURE;
+                }
+                if (nOldCost < PATH_COST_CREATURE - nNeighbourCost)
+                {
+                    m_pGrid->m_pCosts[nNeighbour] = nNeighbourCost + nOldCost;
+                }
+                else
+                {
+                    m_pGrid->m_pCosts[nNeighbour] = PATH_COST_MAX;
+                }
+            }
+        }
+    }
+}

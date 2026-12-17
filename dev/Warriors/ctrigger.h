@@ -37,12 +37,6 @@ class CScriptEvent;
 #define COMBATAREA_ACTIVATE             1
 #define COMBATAREA_ACTIVATE_SUBCOMBAT   2
 
-// A reputation below this is hostile
-#define REPUTATION_NEUTRAL              50
-
-// Holds a combat area active while its last participant leaves
-#define STATUS_COMBAT_HOLD              97
-
 ///////////////////////////////////////////////////////////////////////////////
 //  CCombatAreaInfo
 //
@@ -186,6 +180,12 @@ public:
     CExoArrayList<CObjectId> m_lTriggers;   // +0
     CObjectId m_oidCurrentTrigger;          // +12
 };
+//
+//
+//
+//
+//
+//
 //
 //
 //

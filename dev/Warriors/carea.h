@@ -57,6 +57,7 @@ public:
     Vector ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, float fPersonalSpace, unsigned long oidMover);
 
     int GetRoomIndex(const Vector& vPosition);
+    float ComputeHeight(Vector vPosition, int bWalkable, int bDrivable);
     int PreloadRoom(CResRef& cRoom);
     void HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom);
     CRoom* GetRoom(int nRoom)
