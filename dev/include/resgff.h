@@ -19,7 +19,8 @@ public:
     CResRef(const void* pData, unsigned char nLength);
     bool IsBlank() const;
     void GetString(ECBase::ECString& sValue) const;
-    char* GetResRefStr();
+    char* GetResRefStr() const;
+    CResRef operator=(const CResRef& cResRef);
 
     char m_resRefLowerCase[33];
     char m_resRef[32];
@@ -109,8 +110,9 @@ public:
     static const int DATAFIELD_STARTSIZE;
     static const int DATALAYOUTFIELD_STARTSIZE;
     static const int DATALAYOUTLIST_STARTSIZE;
+    static char* VERSION;
 
-    CResGFF(unsigned short nResType, const char* szFileType, const CResRef& cResRef);
+    CResGFF(unsigned short nResType, const ECBase::ECString& sFileType, const CResRef& cResRef);
     virtual ~CResGFF();
 
     CResGFFStruct* GetStruct(CResStruct* pStructure);

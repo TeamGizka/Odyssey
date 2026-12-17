@@ -15,6 +15,7 @@ public:
     ECBase::ECString ResolveAlias(const ECBase::ECString& a_sFileName) const;
     const ECBase::ECString& GetAlias(const ECBase::ECString& a_sAlias) const;
     bool HasExtension(const ECBase::ECString& a_sFileName) const;
+    ECBase::ECString GetResourceExtension(const unsigned int& a_nResType);
 
 private:
     struct Alias

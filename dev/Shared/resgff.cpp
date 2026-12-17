@@ -1,5 +1,18 @@
 #include "../include/resgff.h"
+#include "Utilities.h"
+#include "Logging.h"
+#include "BaseClasses/FileNameAliasing.h"
+#include "WorldDatabase/WorldDatabase.h"
 #include <string.h>
+
+// A file type or version of four characters read as the first word of a GFF header.
+#define RESGFF_FOURCC(a_szType) \
+    ((unsigned char)(a_szType)[0] | (((unsigned char)(a_szType)[1] | (((unsigned char)(a_szType)[2] | ((unsigned char)(a_szType)[3] << 8)) << 8)) << 8))
+
+enum
+{
+    RESGFF_BLANK_FILE_TYPE = 0x20202020
+};
 
 using namespace ECBase;
 
@@ -1235,4 +1248,86 @@ BOOL CResGFF::WriteFieldCExoString(CResStruct* pStructure, const ECString& sValu
     *pData = nLength;
     memcpy(pData + 1, sValue.ToAnsi().c_str(), nLength);
     return TRUE;
+}
+
+// PC 0x00A37AB0
+CResGFF::CResGFF(unsigned short nResType, const ECString& sFileType, const CResRef& cResRef)
+{
+    if (Utilities::GetUtilities() != NULL)
+    {
+        Utilities::GetLog()->DisableLogType(EC::LogType_FW_GFF);
+    }
+    m_pHeader = NULL;
+    m_pStructs = NULL;
+    m_nStructsAlloc = 0;
+    m_pFields = NULL;
+    m_nFieldsAlloc = 0;
+    m_pLabels = NULL;
+    m_nLabelsAlloc = 0;
+    m_pFieldData = NULL;
+    m_nFieldDataAlloc = 0;
+    m_pFieldIndices = NULL;
+    m_nFieldIndicesAlloc = 0;
+    m_nFieldIndicesLost = 0;
+    m_pListIndices = NULL;
+    m_nListIndicesAlloc = 0;
+    m_nListIndicesLost = 0;
+    m_nStructAllocInc = STRUCT_STARTSIZE;
+    m_nFieldAllocInc = FIELD_STARTSIZE;
+    m_nLabelAllocInc = LABEL_STARTSIZE;
+    m_nFieldDataAllocInc = DATAFIELD_STARTSIZE;
+    m_nFieldIndicesAllocInc = DATALAYOUTFIELD_STARTSIZE;
+    m_nListIndicesAllocInc = DATALAYOUTLIST_STARTSIZE;
+    m_bLoaded = FALSE;
+    m_bResourceLoaded = FALSE;
+    m_bSelfDemanded = FALSE;
+    m_bReplaceExistingFields = FALSE;
+    *(unsigned long*)m_szFileType = RESGFF_BLANK_FILE_TYPE;
+    strncpy(m_szFileType, sFileType.ToAnsi().c_str(), 3);
+    m_cResRef = cResRef;
+    ECString sName(cResRef.GetResRefStr());
+    if (Utilities::GetFileNameAliasing()->HasExtension(sName) == false)
+    {
+        sName.append(1, L'.');
+        sName += Utilities::GetFileNameAliasing()->GetResourceExtension(nResType);
+    }
+    m_Resource = WorldDatabase::DemandResource(sName);
+    if (m_Resource.m_pResource != NULL)
+    {
+        m_pHeader = (CResGFFHeader*)m_Resource.GetData();
+        if (m_pHeader->m_nFileType != RESGFF_FOURCC(m_szFileType) || m_pHeader->m_nVersion != RESGFF_FOURCC(VERSION))
+        {
+            m_pHeader = NULL;
+        }
+        else
+        {
+            if (m_pHeader->m_nStructCount != 0)
+            {
+                m_pStructs = (CResGFFStruct*)(m_pHeader->m_nStructOffset + (unsigned char*)m_Resource.GetData());
+            }
+            if (m_pHeader->m_nFieldCount != 0)
+            {
+                m_pFields = (CResGFFField*)(m_pHeader->m_nFieldOffset + (unsigned char*)m_Resource.GetData());
+            }
+            if (m_pHeader->m_nLabelCount != 0)
+            {
+                m_pLabels = (CResGFFLabel*)(m_pHeader->m_nLabelOffset + (unsigned char*)m_Resource.GetData());
+            }
+            if (m_pHeader->m_nFieldDataCount != 0)
+            {
+                m_pFieldData = m_pHeader->m_nFieldDataOffset + (unsigned char*)m_Resource.GetData();
+            }
+            if (m_pHeader->m_nFieldIndicesCount != 0)
+            {
+                m_pFieldIndices = m_pHeader->m_nFieldIndicesOffset + (unsigned char*)m_Resource.GetData();
+            }
+            if (m_pHeader->m_nListIndicesCount != 0)
+            {
+                m_pListIndices = m_pHeader->m_nListIndicesOffset + (unsigned char*)m_Resource.GetData();
+            }
+            m_bResourceLoaded = TRUE;
+            m_bLoaded = TRUE;
+            m_bSelfDemanded = TRUE;
+        }
+    }
 }
