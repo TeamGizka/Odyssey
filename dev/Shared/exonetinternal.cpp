@@ -553,3 +553,8 @@ AddressTranslationTask::AddressTranslationTask(CClientExoApp* pExoApp, const std
     m_pExoApp = pExoApp;
     m_sHostName = sHostName;
 }
+
+SOCKET CExoNetInternal::GetSendUDPSocket()
+{
+    return m_aSockets[SOCKET_SENDUDP];
+}

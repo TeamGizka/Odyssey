@@ -75,6 +75,7 @@ public:
     static void ReportWinSockError();
     BOOL OpenTCPConnection(unsigned long nConnection, const ECBase::ECString& sAddress, int nPort);
     void SetAddressTranslationResult(hostent* pHost);
+    SOCKET GetSendUDPSocket();
 
     BOOL m_bWinSockInitialized;
     SOCKET m_aSockets[CEXONETINTERNAL_MAX_SOCKETS];
@@ -101,7 +102,8 @@ public:
     BOOL m_bAddressTranslationComplete;
     BOOL m_bAddressTranslationSucceeded;
     sockaddr_in m_cTranslatedAddress;
-    char m_szTranslationHostName[20];
+    sockaddr_in m_cSpecificInternetAddress;
+    unsigned short m_nSpecificInternetPort;
     CClientExoApp* m_pExoApp;
     SOCKET m_aTCPSockets[TCP_CONNECTIONS];
     BOOL m_aTCPConnected[TCP_CONNECTIONS];

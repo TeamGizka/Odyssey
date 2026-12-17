@@ -111,6 +111,8 @@ public:
     bool IsCreatureInParty(unsigned int nId);
     int GetGameMode();
     void SetGameSpeed(float fSpeed, float fDuration, unsigned int nSource);
+    int HandleMessage(unsigned long nPlayerId, unsigned char* pMessage, unsigned long nSize, int bGuaranteed);
+    void ShutDownToMainMenu(int bShowMainMenu);
 
     unsigned char  m_aState[196];
     CAIMaster*     m_pAIMaster;
@@ -129,7 +131,9 @@ public:
     GUI::DragonAgeGUISystem* m_pGUISystem;
     unsigned char  m_aSessionState[80];
     CSAIMaster*    m_pServerAIMaster;
-    unsigned char  m_aWorldState[264];
+    unsigned char  m_aWorldState[56];
+    int            m_bApplicationIdsMatch;
+    unsigned char  m_aNetworkState[204];
     unsigned int   m_nModuleId;
 };
 
