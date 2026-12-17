@@ -169,6 +169,8 @@ public:
     void ShowScoreBoard(int nBoard);
     void ShowChapterScreen(unsigned long nTitle, unsigned long nText, const CExoString& sSound, float fScrollSpeed, int bSkippable, CResRef cBackground, int bOverrideTitleColor, const Vector& vTitleColor, int bOverrideTextColor, const Vector& vTextColor, int bOverrideGUI, CResRef cGui);
     void ShowWorldMap(CExoString sArea);
+    void NewCombatStyleSelector();
+    void NewCurrentSelectedObject();
 
     CGuiFade* m_pFade;                      // +80
     CGuiPanel* m_pPanel84;                  // +84, not named yet

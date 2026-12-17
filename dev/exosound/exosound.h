@@ -126,7 +126,11 @@ public:
     void UnacquireSoundSet(CSoundSet** ppSoundSet);
     BOOL AcquireSoundSet(const CExoString& sSoundSet, CSoundSet** ppSoundSet);
     void DoXACTWork();
+    void SetListenerVolume(float fVolume);
+    void LoadCutsceneLipList(const CExoString& sArea);
     void ActivateSlowMode(float fPitch, int bFade, int bImmediate);
+    BOOL ActivateSoundBank(const CExoString& sBank, int bActivate);
+    BOOL ActivateWaveBank(const CExoString& sBank, int bActivate);
     void DeactivateSlowMode(int bFade, int bImmediate);
     void Pause(int bAll);
     void Resume();
@@ -142,7 +146,9 @@ public:
 
     unsigned char m_pReserved0[608];        // +0, not named yet
     int m_bAudioStarted;                    // +608
-    unsigned char m_pReserved612[112];      // +612, not named yet
+    unsigned char m_pReserved612[68];       // +612, not named yet
+    unsigned short m_nNormalMusicState;     // +680
+    unsigned char m_pReserved682[42];       // +682, not named yet
     int m_bObstruction;                     // +724
     unsigned char m_pReserved728[12];       // +728, not named yet
     float m_fSlowModePitch;                 // +740

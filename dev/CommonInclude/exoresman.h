@@ -51,6 +51,7 @@ enum ExoResourceType
     RESTYPE_DDS = 2033,
     RESTYPE_SND = 2034,
     RESTYPE_LTR = 2036,
+    RESTYPE_GFF = 2037,
 
     RESTYPE_FAC = 2038,
 

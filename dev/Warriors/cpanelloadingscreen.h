@@ -16,6 +16,7 @@ class CPanelLoadingScreen : public CGuiPanel
 public:
     void SetSteps(int nSteps);
     void SetCurrentStep(int nStep);
+    void IncrementStep();
     void SetScreenSet(int nScreenSet);
     void UpdateLabel(unsigned int nStrRef, int bForce);
     void AddMovie(const CExoString& sMovie)

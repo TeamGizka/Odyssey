@@ -105,7 +105,8 @@ public:
     int m_bLoadedFromAreaTransition;        // +448
     unsigned char m_pReserved452[28];       // +452, not named yet
     CPathEngine* m_pPathEngine;             // +480
-    unsigned char m_pReserved484[8];        // +484, not named yet
+    CGameObject* m_pConversationObject;     // +484, the object whose conversation runs
+    unsigned char m_pReserved488[4];        // +488, not named yet
     unsigned long m_nHexGridSize;           // +492
     unsigned char m_pReserved496[4];        // +496, not named yet
     int m_nScriptCutscenes;                 // +500

@@ -18,6 +18,7 @@ class CPathInfo;
 class CWalkHitInfo;
 class CRoomSurfaceMeshHitInfo;
 class C2DA;
+class CEngineAnimation;
 
 // The shapes of GetFirstObjectInShape (nwscript SHAPE_*)
 #define SHAPE_SPELLCYLINDER             0
@@ -34,10 +35,6 @@ class C2DA;
 #define SCRIPT_AREA_ON_HEARTBEAT        0
 #define SCRIPT_AREA_ON_USER_DEFINED     3
 #define SCRIPT_AREA_ON_CREATE           23
-
-// m_nAreaState
-#define AREA_STATE_INACTIVE             0
-#define AREA_STATE_ACTIVE               1
 
 // The fog of war: one bit per cell, a row of 32 cells per unsigned long
 #define FOG_OF_WAR_CELLS_PER_LONG       32
@@ -89,16 +86,16 @@ public:
     // PC 0x004ADF60
     virtual CPlayerCreature* RSRGetPlayerCreature();
     // PC 0x004ADF70
-    virtual BOOL RSRAllowFadingSettings() { return m_bAllowFadingSettings != 0; }
+    virtual BOOL RSRAllowFadingSettings() { return m_pCurrentRoom != NULL; }
 
     void DeactivateArea();
     void DeallocFogOfWar();
     void DeactivateObjects(unsigned long nObjectType, int bKeepActive);
-    BOOL ActivateArea(CAurScene* pScene, const CExoString& sWaypoint);
-    BOOL LoadGlobalPerformanceSettings(const CExoString& sAreaTag);
-    BOOL LoadRooms(const CResRef& cLayout);
+    void ActivateArea(CAurScene* pScene, const CExoString& sWaypoint);
+    static void LoadGlobalPerformanceSettings(const CExoString& sAreaTag);
+    void LoadRooms(const CResRef& cLayout);
     BOOL LoadHexGrid();
-    BOOL ActivateAreaObjects(CAurScene* pScene, const CExoString& sWaypoint);
+    void ActivateAreaObjects(CAurScene* pScene, const CExoString& sWaypoint);
     void ActivateObjects(unsigned long nObjectType, int bActivate);
     void InitFogOfWar();
     void ShowAllGroundPiles(int bShow);
@@ -205,23 +202,26 @@ public:
     CExoLocString m_lsName;                 // +432
     CRoom* m_pRooms;                        // +452
     CAurScene* m_pScene;                    // +456
-    int m_nAreaState;                       // +460, AREA_STATE_
+    int m_bArtSettingsLoaded;               // +460, the layout's .art file gave the room settings
     Vector m_vFogColour;                    // +464
     CGrid m_cGrid;                          // +476
     int m_nRooms;                           // +524
     int m_nReserved528;                     // +528, not named yet
     int m_nReserved532;                     // +532, not named yet
     int m_bOceanOverride;                   // +536
-    Vector m_vReserved540;                  // +540, not named yet
-    int m_bAllowFadingSettings;             // +552
+    Vector m_vLastPosition;                 // +540, the listener position of the last update
+    CRoom* m_pCurrentRoom;                  // +552, the room of the listener
     CExoArrayList<CGroundPile*> m_lGroundPiles; // +556
-    CExoArrayList<CObjectId> m_lReserved568;    // +568, not named yet
+    CExoArrayList<CEngineAnimation*> m_lEngineAnimations; // +568
     CAreaAmbients* m_pAreaAmbients;         // +580
     C2DA* m_pRewardsTable;                  // +584
     C2DA* m_pTreasureTable;                 // +588
     int m_bMusicOverride;                   // +592
     unsigned short m_nMusicOverride;        // +596
 };
+//
+//
+//
 //
 //
 //

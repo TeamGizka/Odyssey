@@ -19,10 +19,39 @@
 #include "cscriptevent.h"
 #include "hexgridparser.h"
 #include "aimaster.h"
+#include "cengineanimation.h"
 #include "../script/script.h"
 #include "../exosound/exosound.h"
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurscene.h"
+#include "../Aurora/auremitter.h"
+#include "../Aurora/aurcamera.h"
+#include "../exobase/xbox_port/iniparser.h"
+#include "cpanelloadingscreen.h"
+#include <stdio.h>
+
+// The area performance settings, a section per area tag
+extern char* szGlobalPerformanceINI;
+
+// The layout an artist loads in place of the area's own
+extern int g_bArtistOverride;
+extern CResRef g_cOverrideLayout;
+extern CExoString g_strArtOverrideINI;
+extern int g_bOverrideStartPosition;
+extern Vector g_vPlayerStartPosition;
+
+// The trace of the area loading steps (empty in this build)
+static void AreaTrace(const char* szAreaName)
+{
+}
+
+// One step of the loading screen's progress, when it is up
+#define LOADING_SCREEN_STEP() \
+    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN)) \
+    { \
+        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep(); \
+        UpdateScreen(FALSE, TRUE); \
+    }
 
 // PC 0x004B2B20
 CArea::CArea()
@@ -43,7 +72,7 @@ CArea::CArea()
 void CArea::Clean()
 {
     CGameObject::Clean();
-    m_nAreaState = AREA_STATE_INACTIVE;
+    m_bArtSettingsLoaded = FALSE;
     while (m_lGroundPiles.num)
     {
         delete m_lGroundPiles[0];
@@ -57,7 +86,7 @@ void CArea::Clean()
 void CArea::Init()
 {
     CGameObject::Init();
-    m_bAllowFadingSettings = FALSE;
+    m_pCurrentRoom = NULL;
     m_pAreaAmbients = NULL;
     m_bOceanOverride = FALSE;
     m_bMusicOverride = FALSE;
@@ -123,9 +152,1048 @@ void CArea::DeactivateObjects(unsigned long nObjectType, int bKeepActive)
     }
 }
 
-// TODO 0x004B51C0 CArea::ActivateArea
-// TODO 0x004ACF30 CArea::LoadGlobalPerformanceSettings
-// TODO 0x004B3610 CArea::LoadRooms
+// PC 0x004B51C0
+void CArea::ActivateArea(CAurScene* pScene, const CExoString& sWaypoint)
+{
+    CMiniGame* pMiniGame = g_pAppBase->m_pCampaign->m_pMiniGame;
+    if (pMiniGame == NULL)
+    {
+        AreaTrace(m_sTag.CStr());
+        LOADING_SCREEN_STEP();
+
+        delete m_pVisibilityGraph;
+        m_pVisibilityGraph = NULL;
+
+        CGameObject::Activate();
+        m_pScene = pScene;
+        LOADING_SCREEN_STEP();
+
+        LoadGlobalPerformanceSettings(m_sTag);
+        LoadRooms(g_bArtistOverride ? g_cOverrideLayout : *GetLayout());
+        LoadHexGrid();
+        LOADING_SCREEN_STEP();
+
+        g_pAppBase->m_pCampaign->m_pPathEngine->m_pGrid = &m_cGrid;
+        LOADING_SCREEN_STEP();
+
+        // The sound sets every area needs at once
+        CSoundSet* pSoundSet;
+        g_pExoSound->AcquireSoundSet("SS_J0S_DMNTOAD", &pSoundSet);
+        g_pExoSound->AcquireSoundSet("SS_J0S_DMNHORSE", &pSoundSet);
+        g_pExoSound->AcquireSoundSet("SS_J0S_JADE_GOLUM", &pSoundSet);
+
+        CExoString sTag = m_sTag;
+        if (sTag == "j07_outercourt")
+        {
+            CSoundSet* pAreaSoundSet;
+            g_pExoSound->AcquireSoundSet("SS_J0S_JADE_GOLUM", &pAreaSoundSet);
+        }
+        else if (sTag == "j07_templecourt")
+        {
+            CSoundSet* pAreaSoundSet;
+            g_pExoSound->AcquireSoundSet("SS_J0S_SCHOLARLING", &pAreaSoundSet);
+            g_pExoSound->AcquireSoundSet("SS_J0S_WULOTUS", &pAreaSoundSet);
+        }
+
+        g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("---Done Activating Area (%s)---\n", m_sTag.CStr());
+    }
+}
+
+// PC 0x004ACF30
+void CArea::LoadGlobalPerformanceSettings(const CExoString& sAreaTag)
+{
+    char* szSection = sAreaTag.CStr();
+    CIniParser cParser;
+    cParser.LoadFile(szGlobalPerformanceINI);
+
+    char szValue[512];
+    float fValue;
+    int nValue;
+
+    float fGrassBinSize = CAurRenderOptions::GetGrassBinSizeDefault();
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "grassbinsize", 0, 0) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    {
+        fGrassBinSize = fValue;
+    }
+    CAurRenderOptions::SetGrassBinSize(fGrassBinSize);
+
+    int b2PassOcean = CAurRenderOptions::Get2PassOceanDefault();
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "use2passocean", 0, 0) == 1 && sscanf(szValue, "%d", &nValue) == 1)
+    {
+        b2PassOcean = nValue;
+    }
+    CAurRenderOptions::Set2PassOcean(b2PassOcean);
+
+    float fShadowLODFar = CAurRenderOptions::GetShadowLODFarDefault();
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "shadowlodfar", 0, 0) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    {
+        fShadowLODFar = fValue;
+    }
+    CAurRenderOptions::SetShadowLODFar(fShadowLODFar);
+
+    float fAnimateHierarchyLODFar = CAurRenderOptions::GetAnimateHierarchyLODFarDefault();
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "animatehierarchylodfar", 0, 0) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    {
+        fAnimateHierarchyLODFar = fValue;
+    }
+    CAurRenderOptions::SetAnimateHierarchyLODFar(fAnimateHierarchyLODFar);
+
+    float fClothLODFar = CAurRenderOptions::GetClothLODFarDefault();
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "clothlodfar", 0, 0) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    {
+        fClothLODFar = fValue;
+    }
+    CAurRenderOptions::SetClothLODFar(fClothLODFar);
+
+    float fWindUpdateLODFar = CAurRenderOptions::GetWindUpdateLODFarDefault();
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "windupdatelodfar", 0, 0) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    {
+        fWindUpdateLODFar = fValue;
+    }
+    CAurRenderOptions::SetWindUpdateLODFar(fWindUpdateLODFar);
+
+    float fDanglyBoneLODFar = CAurRenderOptions::GetDanglyBoneLODFarDefault();
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "danglybonelodfar", 0, 0) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    {
+        fDanglyBoneLODFar = fValue;
+    }
+    CAurRenderOptions::SetDanglyBoneLODFar(fDanglyBoneLODFar);
+
+    float fFadeNear;
+    float fFadeFar;
+    CAurRenderOptions::GetCharacterFadeDistanceDefault(&fFadeNear, &fFadeFar);
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "characterfadefar", 0, 0) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    {
+        fFadeFar = fValue;
+    }
+    if (cParser.ReadIniEntry(szValue, NULL, szSection, "characterfadenear", 0, 0) == 1 && sscanf(szValue, "%f", &fValue) == 1)
+    {
+        fFadeNear = fValue;
+    }
+    CAurRenderOptions::SetCharacterFadeDistance(fFadeNear, fFadeFar);
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x004B3610
+void CArea::LoadRooms(const CResRef& cLayout)
+{
+    CLYT* pLayout = new CLYT();
+    CExoString sLayout;
+    CExoString sValue;
+    CExoString sSection;
+    CExoString sEntry;
+    if (g_bArtistOverride == TRUE)
+    {
+        sSection = "autoload";
+        sEntry = "StartPosition";
+        if (CExoIni::ReadIniEntry(sValue, g_strArtOverrideINI.CStr(), sSection, sEntry, FALSE) == 1)
+        {
+            g_bOverrideStartPosition = TRUE;
+            float fX;
+            float fY;
+            float fZ;
+            if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
+            {
+                g_vPlayerStartPosition = Vector(fX, fY, fZ);
+            }
+        }
+        g_cOverrideLayout.CopyToString(sLayout);
+    }
+    else
+    {
+        cLayout.CopyToString(sLayout);
+    }
+    pLayout->LoadLayout(sLayout);
+
+    CIniParser cParser;
+    m_bArtSettingsLoaded = cParser.LoadResource(sLayout.CStr(), RESTYPE_ART) != NULL;
+    if (m_bArtSettingsLoaded)
+    {
+        DotArtLoadScene(cParser);
+    }
+
+    int nRooms = pLayout->GetRoomCount();
+    m_pRooms = new CRoom[nRooms];
+    m_nRooms = nRooms;
+
+    int nRoom;
+    CExoString sPath("HD0:\\Data\\");
+    CExoString sRoomFile;
+    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    {
+        m_pRooms[nRoom].m_cResRef = pLayout->GetRoomName(nRoom);
+        m_pRooms[nRoom].m_vPosition = pLayout->GetRoomPosition(nRoom);
+        EXOASSERT(m_pRooms[nRoom].LoadWalkMesh() == 1);
+        m_pRooms[nRoom].TransformToWorld();
+        m_pRooms[nRoom].SpawnRoom(pLayout->GetRoomName(nRoom), pLayout->GetRoomPosition(nRoom), m_pScene);
+        if (m_bArtSettingsLoaded)
+        {
+            DotArtLoadRoom(cParser, m_pRooms[nRoom]);
+        }
+        sRoomFile = sPath + CExoString(m_pRooms[nRoom].m_cResRef.GetResRefStr());
+        if (sRoomFile.Right(1) != "_")
+        {
+            sRoomFile = sRoomFile + CExoString("-a");
+        }
+    }
+
+    // A room whose name ends in '_' holds the walk mesh of the rooms named
+    // like it
+    CExoString sRoomName;
+    CExoString sOtherName;
+    int nOther;
+    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    {
+        m_pRooms[nRoom].m_cResRef.CopyToString(sRoomName);
+        if (sRoomName.Right(1) == "_")
+        {
+            m_pRooms[nRoom].m_pWalkMeshRoom = m_pRooms[nRoom].m_pAuroraRoom;
+            m_pRooms[nRoom].m_pWalkMesh->SetAurRoom(m_pRooms[nRoom].m_pWalkMeshRoom);
+        }
+        else
+        {
+            for (nOther = 0; nOther < nRooms; nOther++)
+            {
+                m_pRooms[nOther].m_cResRef.CopyToString(sOtherName);
+                if (sOtherName.Right(1) != "_" || sOtherName.Find(sRoomName) < 0)
+                {
+                    continue;
+                }
+                m_pRooms[nRoom].m_pWalkMeshRoom = m_pRooms[nOther].m_pAuroraRoom;
+                m_pRooms[nRoom].m_pWalkMesh->SetAurRoom(m_pRooms[nRoom].m_pWalkMeshRoom);
+                break;
+            }
+        }
+    }
+
+    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    {
+        for (nOther = 0; nOther < nRooms; nOther++)
+        {
+            m_pRooms[nOther].m_cResRef.CopyToString(sOtherName);
+            if (sOtherName.Right(1) == "_")
+            {
+                ((Scene*)m_pScene)->LoadRoom(m_pRooms[nOther].m_pAuroraRoom);
+                m_pRooms[nRoom].m_pAuroraRoom->m_lstVisibleRooms.AddUnique(m_pRooms[nOther].m_pAuroraRoom);
+                m_pRooms[nOther].m_pAuroraRoom->m_bReservedF2 = TRUE;
+            }
+        }
+        m_pRooms[nRoom].m_cResRef.CopyToString(sRoomName);
+        m_pRooms[nRoom].m_pWalkMesh->SetTriangleCount(m_pRooms[nRoom].m_pWalkMesh->GetNumTriangles());
+        m_pRooms[nRoom].m_pWalkMesh->CreateNewMaterialIDs();
+    }
+
+    for (nRoom = 0; nRoom < nRooms; nRoom++)
+    {
+        m_pRooms[nRoom].CalculateBoundingData();
+    }
+
+    pLayout->UnloadLayout();
+    delete pLayout;
+}
 // PC 0x004AD2D0
 BOOL CArea::LoadHexGrid()
 {
@@ -146,8 +1214,156 @@ BOOL CArea::LoadHexGrid()
     g_pExoResMan->ReleaseResObject(&cRes);
     return bLoaded;
 }
-// TODO 0x004B2DC0 CArea::ActivateAreaObjects
-// TODO 0x004AF6A0 CArea::ActivateObjects
+// PC 0x004B2DC0
+void CArea::ActivateAreaObjects(CAurScene* pScene, const CExoString& sWaypoint)
+{
+    if (g_bArtistOverride)
+    {
+        DeactivateObjects(OBJECT_TYPE_TRIGGER, FALSE);
+        DeactivateObjects(OBJECT_TYPE_PROJECTILE, FALSE);
+        DeactivateObjects(OBJECT_TYPE_PLACEABLE, FALSE);
+        DeactivateObjects(OBJECT_TYPE_WAYPOINT, FALSE);
+        DeactivateObjects(OBJECT_TYPE_SOUND, FALSE);
+        DeactivateObjects(OBJECT_TYPE_CROWD, FALSE);
+        DeactivateObjects(OBJECT_TYPE_STORE, FALSE);
+        DeactivateObjects(OBJECT_TYPE_CAMERAWAYPOINT, FALSE);
+        DeactivateObjects(OBJECT_TYPE_CREATURE, FALSE);
+    }
+    else
+    {
+        ActivateObjects(OBJECT_TYPE_TRIGGER, TRUE);
+        LOADING_SCREEN_STEP();
+        ActivateObjects(OBJECT_TYPE_PROJECTILE, TRUE);
+        LOADING_SCREEN_STEP();
+        ActivateObjects(OBJECT_TYPE_PLACEABLE, TRUE);
+        LOADING_SCREEN_STEP();
+        ActivateObjects(OBJECT_TYPE_WAYPOINT, TRUE);
+        LOADING_SCREEN_STEP();
+        ActivateObjects(OBJECT_TYPE_SOUND, TRUE);
+        LOADING_SCREEN_STEP();
+        ActivateObjects(OBJECT_TYPE_CROWD, TRUE);
+        LOADING_SCREEN_STEP();
+        ActivateObjects(OBJECT_TYPE_STORE, TRUE);
+        LOADING_SCREEN_STEP();
+        ActivateObjects(OBJECT_TYPE_CAMERAWAYPOINT, TRUE);
+        LOADING_SCREEN_STEP();
+        ActivateObjects(OBJECT_TYPE_CREATURE, TRUE);
+        LOADING_SCREEN_STEP();
+    }
+
+    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    pPlayer->Activate(sWaypoint);
+    g_pAppBase->m_pCampaign->AddObjectToTagLookup(pPlayer->m_sTag, pPlayer->m_oidSelf.m_nId, TRUE);
+    g_pAppBase->m_pCampaign->AddObjectToTagLookup(m_sTag, m_oidSelf.m_nId, TRUE);
+    InitFogOfWar();
+    m_pAreaAmbients = new CAreaAmbients(this);
+    LOADING_SCREEN_STEP();
+
+    Sleep(0);
+    g_pAppBase->m_pGuiManager->NewPanel(PANEL_COMBAT_HEALTH, 0);
+    g_pAppBase->m_pGuiManager->NewPanel(PANEL_PLAYER_STATUS, 0);
+    g_pAppBase->m_pGuiManager->NewCombatStyleSelector();
+    g_pAppBase->m_pGuiManager->NewCurrentSelectedObject();
+    g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH)->SetVisible(TRUE);
+    if (!g_pAppBase->m_pGuiManager->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
+    {
+        g_pAppBase->m_pGuiManager->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN, 0);
+    }
+    g_pExoSound->SetListenerVolume(0.9f);
+
+    CExoString sPath;
+    sPath.Format("HD0:\\Data\\%s\\", m_cResRef.GetResRefStr());
+    g_pExoResMan->m_sResourceImagePath = sPath;
+    LOADING_SCREEN_STEP();
+
+    g_pExoSound->ActivateWaveBank("FOOTSTEPS", TRUE);
+    g_pExoSound->ActivateSoundBank("FOOTSTEPS", TRUE);
+    g_pExoSound->ActivateWaveBank("BODYFALLS", TRUE);
+    g_pExoSound->ActivateSoundBank("BODYFALLS", TRUE);
+    g_pExoSound->ActivateWaveBank("AMBIENTCREATURE", TRUE);
+    g_pExoSound->ActivateSoundBank("AMBIENTCREATURE", TRUE);
+
+    // The banks of the areas with their own creatures
+    CExoString sTag = m_sTag;
+    if (sTag == "j04_scholar" || sTag == "j05_throne")
+    {
+        g_pExoSound->ActivateWaveBank("J05PLCE", TRUE);
+        g_pExoSound->ActivateSoundBank("J05PLCE", TRUE);
+    }
+    else if (sTag == "j04_arena_silv")
+    {
+        g_pExoSound->ActivateWaveBank("J04ARENABRNZ", TRUE);
+        g_pExoSound->ActivateSoundBank("J04ARENABRNZ", TRUE);
+    }
+    else if (sTag == "j04_lotus" || sTag == "j06_outercourt")
+    {
+        g_pExoSound->ActivateWaveBank("J04NECRP", TRUE);
+        g_pExoSound->ActivateSoundBank("J04NECRP", TRUE);
+    }
+    else if (sTag == "j04_necropolis")
+    {
+        g_pExoSound->ActivateWaveBank("J04LOTUS", TRUE);
+        g_pExoSound->ActivateSoundBank("J04LOTUS", TRUE);
+    }
+    LOADING_SCREEN_STEP();
+}
+
+// PC 0x004AF6A0
+void CArea::ActivateObjects(unsigned long nObjectType, int bSleep)
+{
+    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    unsigned long nArea = m_oidSelf.GetArea();
+    unsigned long nObject;
+    unsigned long nObjects = pCampaign->GetListSize(nArea, nObjectType, TRUE);
+    for (nObject = 0; nObject < nObjects; nObject++)
+    {
+        CGameObject* pObject = pCampaign->GetGameObject(nArea, nObjectType, nObject, TRUE);
+        if (pObject->m_oidSelf.GetDeleted())
+        {
+            continue;
+        }
+        g_pAppBase->m_pCampaign->AddObjectToTagLookup(pObject->m_sTag, pObject->m_oidSelf.m_nId, nObjects - nObject);
+        if (pObject->AsCCreature())
+        {
+            if (!pObject->AsCCreature()->GetSoundSet().IsEmpty())
+            {
+                pObject->GetCGameObject_SoundSource()->SetSoundSet(pObject->AsCCreature()->GetSoundSet());
+            }
+            else
+            {
+                CExoString sSoundSet;
+                g_pRules->m_p2DArrays->GetAppearanceTable()->GetCExoStringEntry(pObject->AsCCreature()->GetAppearanceType(), CExoString("DefaultSoundSet"), &sSoundSet);
+                pObject->AsCCreature()->SoundSource_SetSoundSet(sSoundSet);
+            }
+        }
+        if (pObject->IsUpdateable())
+        {
+            pObject->Activate();
+            if (bSleep)
+            {
+                Sleep(10);
+            }
+        }
+    }
+    nObjects = pCampaign->GetListSize(nArea, nObjectType, FALSE);
+    for (nObject = 0; nObject < nObjects; nObject++)
+    {
+        CGameObject* pObject = pCampaign->GetGameObject(nArea, nObjectType, nObject, FALSE);
+        if (pObject->m_oidSelf.GetDeleted())
+        {
+            continue;
+        }
+        g_pAppBase->m_pCampaign->AddObjectToTagLookup(pObject->m_sTag, pObject->m_oidSelf.m_nId, nObjects - nObject);
+        if (pObject->IsUpdateable())
+        {
+            pObject->Activate();
+            if (bSleep)
+            {
+                Sleep(10);
+            }
+        }
+    }
+}
 
 // PC 0x004B2120
 void CArea::InitFogOfWar()
@@ -273,9 +1489,141 @@ int CArea::GetRoomIndex(const Vector& vPosition)
     return -1;
 }
 
-// TODO 0x004B3F20 CArea::Load
-// TODO 0x004AFA20 CArea::LoadObjectList
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x004B3F20
+BOOL CArea::Load(CResGFF* pRes, CResStruct* pStruct, const CExoString& sAreaTag)
+{
+    g_pExoSound->SetListenerVolume(0.0f);
+    if (!CGameObject::Load(pRes, pStruct))
+    {
+        return FALSE;
+    }
 
+    AreaTrace(sAreaTag.CStr());
+    m_sTag = sAreaTag;
+    if (!LoadObjectList(pRes, pStruct, "CrowdList", OBJECT_TYPE_CROWD))
+    {
+        EXOASSERTMSG(FALSE, "Failed to load crowd object list.");
+    }
+    if (!LoadObjectList(pRes, pStruct, "CreatureList", OBJECT_TYPE_CREATURE))
+    {
+        EXOASSERTMSG(FALSE, "Failed to load creature object list.");
+    }
+    if (!LoadObjectList(pRes, pStruct, "TriggerList", OBJECT_TYPE_TRIGGER))
+    {
+        EXOASSERTMSG(FALSE, "Failed to load trigger object list.");
+    }
+    if (!LoadObjectList(pRes, pStruct, "PlaceableList", OBJECT_TYPE_PLACEABLE))
+    {
+        EXOASSERTMSG(FALSE, "Failed to load placeable object list.");
+    }
+    if (!LoadObjectList(pRes, pStruct, "WaypointList", OBJECT_TYPE_WAYPOINT))
+    {
+        EXOASSERTMSG(FALSE, "Failed to load waypoint object list.");
+    }
+    if (!LoadObjectList(pRes, pStruct, "SoundList", OBJECT_TYPE_SOUND))
+    {
+        EXOASSERTMSG(FALSE, "Failed to load sound object list.");
+    }
+    if (!LoadObjectList(pRes, pStruct, "ProjectileList", OBJECT_TYPE_PROJECTILE))
+    {
+        EXOASSERTMSG(FALSE, "Failed to load projectile object list.");
+    }
+    //
+    //
+    //
+    //
+    //
+    if (!LoadObjectList(pRes, pStruct, "StoreList", OBJECT_TYPE_STORE))
+    {
+        EXOASSERTMSG(FALSE, "Failed to load store object list.");
+    }
+    LoadObjectList(pRes, pStruct, "CameraList", OBJECT_TYPE_CAMERAWAYPOINT);
+
+    int bSuccess;
+    m_lsName = pRes->ReadFieldCExoLocString(pStruct, "AreaName", bSuccess, CExoLocString());
+    m_bOceanOverride = pRes->ReadFieldINT(pStruct, "OceanOverride", bSuccess, 0);
+
+    Scene* pScene = (Scene*)m_pScene;
+    if (pScene == NULL)
+    {
+        pScene = currentscene;
+    }
+    if (pScene != NULL && m_bOceanOverride)
+    {
+        Vector vOceanMinimum(0.0f, 0.0f, 0.0f);
+        Vector vOceanMaximum(0.0f, 0.0f, 0.0f);
+        pScene->SetOceanPlaneHeight(pRes->ReadFieldFLOAT(pStruct, "OceanHeight", bSuccess, 0.0f));
+        pScene->SetOceanFresnel(pRes->ReadFieldFLOAT(pStruct, "OceanFresnel", bSuccess, 0.0f));
+        pScene->m_bOceanEnabled = pRes->ReadFieldINT(pStruct, "OceanEnabled", bSuccess, 0) != 0;
+        float fUVDirX = pRes->ReadFieldFLOAT(pStruct, "OceanUVDirX", bSuccess, 0.0f);
+        float fUVDirY = pRes->ReadFieldFLOAT(pStruct, "OceanUVDirY", bSuccess, 0.0f);
+        pScene->m_fOceanUVDirX = fUVDirX;
+        pScene->m_fOceanUVDirY = fUVDirY;
+        vOceanMinimum = pRes->ReadFieldVector(pStruct, "OceanMin", bSuccess, Vector());
+        vOceanMaximum = pRes->ReadFieldVector(pStruct, "OceanMax", bSuccess, Vector());
+        pScene->SetOceanBounds(vOceanMinimum, vOceanMaximum);
+        float fClipNear = pRes->ReadFieldFLOAT(pStruct, "OceanClipMin", bSuccess, 0.0f);
+        float fClipFar = pRes->ReadFieldFLOAT(pStruct, "OceanClipMax", bSuccess, 0.0f);
+        pScene->GetOceanClip(fClipNear, fClipNear);
+        pScene->SetOceanTiling(pRes->ReadFieldFLOAT(pStruct, "OceanTiling", bSuccess, 0.0f));
+        pScene->m_fOceanUVSpeed = pRes->ReadFieldFLOAT(pStruct, "OceanUVSpeed", bSuccess, 0.0f);
+        float afWave[4];
+        pRes->ReadFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveX", bSuccess, NULL);
+        pScene->SetOceanWaveDirX(afWave[0], afWave[1], afWave[2], afWave[3]);
+        pRes->ReadFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveY", bSuccess, NULL);
+        pScene->SetOceanWaveDirY(afWave[0], afWave[1], afWave[2], afWave[3]);
+        pRes->ReadFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveFreq", bSuccess, NULL);
+        pScene->SetOceanWaveFreqs(afWave[0], afWave[1], afWave[2], afWave[3]);
+        pRes->ReadFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveHeight", bSuccess, NULL);
+        pScene->SetOceanWaveHeights(afWave[0], afWave[1], afWave[2], afWave[3]);
+        pRes->ReadFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveOffset", bSuccess, NULL);
+        pScene->SetOceanWaveOffsets(afWave[0], afWave[1], afWave[2], afWave[3]);
+    }
+
+    LoadFogOfWar(pStruct, pRes);
+    bSuccess = g_pAppBase->m_pAIMaster->LoadEventQueue(pRes, pStruct);
+    unsigned short nMusic = pRes->ReadFieldWORD(pStruct, "CurrentMusic", bSuccess, 0);
+    if (bSuccess)
+    {
+        m_bMusicOverride = TRUE;
+        g_pExoSound->SetNormalMusicState(nMusic);
+    }
+    m_nMusicOverride = pRes->ReadFieldWORD(pStruct, "OverrideMusic", bSuccess, 0xFFFF);
+    PreLoadVOBanks();
+    g_pExoSound->LoadCutsceneLipList(m_sTag);
+    AreaTrace(sAreaTag.CStr());
+    return TRUE;
+}
 // PC 0x004B2950
 void CArea::LoadFogOfWar(CResStruct* pStruct, CResGFF* pRes)
 {
@@ -304,9 +1652,338 @@ void CArea::LoadFogOfWar(CResStruct* pStruct, CResGFF* pRes)
     m_nFogOfWarDirtyBottom = m_nFogOfWarHeight;
 }
 
-// TODO 0x004AE9C0 CArea::PreLoadVOBanks
-// TODO 0x004B45D0 CArea::Save
-// TODO 0x004AFD90 CArea::SaveObjectList
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x004B45D0
+BOOL CArea::Save(CResGFF* pRes, CResStruct* pStruct)
+{
+    if (!CGameObject::Save(pRes, pStruct))
+    {
+        return FALSE;
+    }
+
+    if (!SaveObjectList(pRes, pStruct, "CrowdList", OBJECT_TYPE_CROWD))
+    {
+        EXOASSERTMSG(FALSE, "Failed to save crowd object list.");
+    }
+    if (!SaveObjectList(pRes, pStruct, "CreatureList", OBJECT_TYPE_CREATURE))
+    {
+        EXOASSERTMSG(FALSE, "Failed to save creature object list.");
+    }
+    if (!SaveObjectList(pRes, pStruct, "TriggerList", OBJECT_TYPE_TRIGGER))
+    {
+        EXOASSERTMSG(FALSE, "Failed to save trigger object list.");
+    }
+    if (!SaveObjectList(pRes, pStruct, "PlaceableList", OBJECT_TYPE_PLACEABLE))
+    {
+        EXOASSERTMSG(FALSE, "Failed to save placeable object list.");
+    }
+    if (!SaveObjectList(pRes, pStruct, "WaypointList", OBJECT_TYPE_WAYPOINT))
+    {
+        EXOASSERTMSG(FALSE, "Failed to save waypoint object list.");
+    }
+    if (!SaveObjectList(pRes, pStruct, "SoundList", OBJECT_TYPE_SOUND))
+    {
+        EXOASSERTMSG(FALSE, "Failed to save sound object list.");
+    }
+    if (!SaveObjectList(pRes, pStruct, "ProjectileList", OBJECT_TYPE_PROJECTILE))
+    {
+        EXOASSERTMSG(FALSE, "Failed to save projectile object list.");
+    }
+    //
+    //
+    //
+    //
+    //
+    if (!SaveObjectList(pRes, pStruct, "StoreList", OBJECT_TYPE_STORE))
+    {
+        EXOASSERTMSG(FALSE, "Failed to save store object list.");
+    }
+    if (!SaveObjectList(pRes, pStruct, "CameraList", OBJECT_TYPE_CAMERAWAYPOINT))
+    {
+        EXOASSERTMSG(FALSE, "Failed to save camera waypoint object list.");
+    }
+
+    if (m_bOceanOverride)
+    {
+        pRes->WriteFieldINT(pStruct, m_bOceanOverride, "OceanOverride");
+    }
+    Scene* pScene = (Scene*)m_pScene;
+    if (pScene != NULL)
+    {
+        float fHeight = pScene->GetOceanPlaneHeight();
+        if (fHeight != 0.0f)
+        {
+            pRes->WriteFieldFLOAT(pStruct, fHeight, "OceanHeight");
+        }
+        float fFresnel = pScene->GetOceanFresnel();
+        if (fFresnel != 0.0f)
+        {
+            pRes->WriteFieldFLOAT(pStruct, fFresnel, "OceanFresnel");
+        }
+        if (pScene->m_bOceanEnabled)
+        {
+            pRes->WriteFieldINT(pStruct, pScene->m_bOceanEnabled, "OceanEnabled");
+        }
+        float fUVDirX = pScene->m_fOceanUVDirX;
+        float fUVDirY = pScene->m_fOceanUVDirY;
+        if (fUVDirX != 0.0f)
+        {
+            pRes->WriteFieldFLOAT(pStruct, fUVDirX, "OceanUVDirX");
+        }
+        if (fUVDirY != 0.0f)
+        {
+            pRes->WriteFieldFLOAT(pStruct, fUVDirY, "OceanUVDirY");
+        }
+        Vector vOceanMinimum;
+        Vector vOceanMaximum;
+        pScene->GetOceanBounds(&vOceanMinimum, &vOceanMaximum);
+        if (!equal(vOceanMinimum, Vector(0.0f, 0.0f, 0.0f)))
+        {
+            pRes->WriteFieldVector(pStruct, vOceanMinimum, "OceanMin");
+        }
+        if (!equal(vOceanMaximum, Vector(0.0f, 0.0f, 0.0f)))
+        {
+            pRes->WriteFieldVector(pStruct, vOceanMaximum, "OceanMax");
+        }
+        float fClipNear;
+        float fClipFar;
+        pScene->GetOceanClip(fClipNear, fClipFar);
+        if (fClipNear != 0.0f)
+        {
+            pRes->WriteFieldFLOAT(pStruct, fClipNear, "OceanClipMin");
+        }
+        if (fClipFar != 0.0f)
+        {
+            pRes->WriteFieldFLOAT(pStruct, fClipFar, "OceanClipMax");
+        }
+        float fTiling = pScene->GetOceanTiling();
+        if (fTiling != 0.0f)
+        {
+            pRes->WriteFieldFLOAT(pStruct, fTiling, "OceanTiling");
+        }
+        if (pScene->m_fOceanUVSpeed != 0.0f)
+        {
+            pRes->WriteFieldFLOAT(pStruct, pScene->m_fOceanUVSpeed, "OceanUVSpeed");
+        }
+        float afWave[4];
+        pScene->GetOceanWaveDirX(afWave[0], afWave[1], afWave[2], afWave[3]);
+        pRes->WriteFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveX");
+        pScene->GetOceanWaveDirY(afWave[0], afWave[1], afWave[2], afWave[3]);
+        pRes->WriteFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveY");
+        pScene->GetOceanWaveFreqs(afWave[0], afWave[1], afWave[2], afWave[3]);
+        pRes->WriteFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveFreq");
+        pScene->GetOceanWaveHeights(afWave[0], afWave[1], afWave[2], afWave[3]);
+        pRes->WriteFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveHeight");
+        pScene->GetOceanWaveOffsets(afWave[0], afWave[1], afWave[2], afWave[3]);
+        pRes->WriteFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveOffset");
+    }
+
+    if (m_ppFogOfWar)
+    {
+        SaveFogOfWar(pStruct, pRes);
+    }
+    g_pAppBase->m_pAIMaster->SaveEventQueue(pRes, pStruct);
+    pRes->WriteFieldWORD(pStruct, g_pExoSound->m_nNormalMusicState, "CurrentMusic");
+    pRes->WriteFieldWORD(pStruct, m_nMusicOverride, "OverrideMusic");
+    return TRUE;
+}
+// PC 0x004AFD90
+BOOL CArea::SaveObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, unsigned long nObjectType)
+{
+    CResStruct cListStruct;
+    CResList cStaticList;
+    CResList cDynamicList;
+    if (!pRes->AddStructToStruct(&cListStruct, pStruct, szList, 0) ||
+        !pRes->AddList(&cStaticList, &cListStruct, "StaticList") ||
+        !pRes->AddList(&cDynamicList, &cListStruct, "DynamicList"))
+    {
+        return FALSE;
+    }
+
+    CResStruct cElement;
+    unsigned long nObject;
+    for (nObject = 0; nObject < g_pAppBase->m_pCampaign->GetListSize(m_oidSelf.GetArea(), nObjectType, TRUE); nObject++)
+    {
+        if (!pRes->AddListElement(&cElement, &cStaticList, 0))
+        {
+            return FALSE;
+        }
+        CObjectId oidObject;
+        oidObject.Set(m_oidSelf.GetIndex(), nObjectType, nObject, FALSE, TRUE, 1);
+        if (g_pAppBase->m_pCampaign->GetGameObject(oidObject) == NULL)
+        {
+            oidObject.SetDeleted(TRUE);
+        }
+        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidObject);
+        if (pObject == NULL || !pObject->Save(pRes, &cElement))
+        {
+            return FALSE;
+        }
+    }
+
+    for (nObject = 0; nObject < g_pAppBase->m_pCampaign->GetListSize(m_oidSelf.GetArea(), nObjectType, FALSE); nObject++)
+    {
+        if (!pRes->AddListElement(&cElement, &cDynamicList, 0))
+        {
+            return FALSE;
+        }
+        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(m_oidSelf.GetIndex(), nObjectType, nObject, FALSE);
+        if (pObject == NULL || !pObject->Save(pRes, &cElement))
+        {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+// PC 0x004AFA20
+BOOL CArea::LoadObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, unsigned long nObjectType)
+{
+    CResStruct cListStruct;
+    CResList cStaticList;
+    CResList cDynamicList;
+    if (!pRes->GetStructFromStruct(&cListStruct, pStruct, szList) ||
+        !pRes->GetList(&cStaticList, &cListStruct, "StaticList") ||
+        !pRes->GetList(&cDynamicList, &cListStruct, "DynamicList"))
+    {
+        return FALSE;
+    }
+
+    unsigned long nStatic = pRes->GetListCount(&cStaticList);
+    unsigned long nDynamic = pRes->GetListCount(&cDynamicList);
+    g_pAppBase->m_pCampaign->InitStorageList(m_oidSelf.GetArea(), nObjectType, nStatic, nDynamic);
+
+    CResStruct cElement;
+    unsigned long nObject;
+    for (nObject = 0; nObject < nStatic; nObject++)
+    {
+        if (!pRes->GetListElement(&cElement, &cStaticList, nObject))
+        {
+            return FALSE;
+        }
+        CObjectId oidObject;
+        oidObject.Set(g_pAppBase->m_pCampaign->GetAreaNumberByTag(m_sTag), nObjectType, nObject, FALSE, TRUE, 1);
+        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidObject);
+        pObject->SetId(oidObject);
+        if (!pObject->Load(pRes, &cElement))
+        {
+            return FALSE;
+        }
+    }
+
+    if (nDynamic > g_pAppBase->m_pCampaign->GetListSize(m_oidSelf.GetIndex(), nObjectType, FALSE))
+    {
+        nDynamic = g_pAppBase->m_pCampaign->GetListSize(m_oidSelf.GetIndex(), nObjectType, FALSE);
+    }
+    for (nObject = 0; nObject < nDynamic; nObject++)
+    {
+        if (!pRes->GetListElement(&cElement, &cDynamicList, nObject))
+        {
+            return FALSE;
+        }
+        CObjectId oidObject;
+        oidObject.SetArea(g_pAppBase->m_pCampaign->GetAreaNumberByTag(m_sTag));
+        oidObject.SetObjectType(nObjectType);
+        oidObject.SetIndex(nObject);
+        oidObject.SetDeleted(FALSE);
+        oidObject.SetPersistant(FALSE);
+        oidObject.SetWrap(1);
+        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidObject);
+        if (pObject == NULL)
+        {
+            return FALSE;
+        }
+        oidObject.SetDeleted(TRUE);
+        pObject->SetId(oidObject);
+        if (!pObject->Load(pRes, &cElement))
+        {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+// PC 0x004AE9C0
+void CArea::PreLoadVOBanks()
+{
+    CResList cList;
+    CExoString sUnused;
+    CVOSoundBank* pVOSoundBank = NULL;
+    CResGFF* pGFF = new CResGFF(RESTYPE_GFF, "GFF ", CResRef("voperarea"));
+    if (!pGFF->m_bLoaded)
+    {
+        delete pGFF;
+        return;
+    }
+
+    CResStruct cTopLevel;
+    if (!pGFF->GetTopLevelStruct(&cTopLevel))
+    {
+        delete pGFF;
+        return;
+    }
+
+    // The banks of the henchmen, wherever the player is
+    CExoString sBank;
+    if (!pGFF->GetList(&cList, &cTopLevel, "HenchMen"))
+    {
+        delete pGFF;
+        return;
+    }
+    CResStruct cElement;
+    int bSuccess;
+    unsigned long nEntry;
+    for (nEntry = 0; nEntry < pGFF->GetListCount(&cList); nEntry++)
+    {
+        if (!pGFF->GetListElement(&cElement, &cList, nEntry))
+        {
+            delete pGFF;
+            return;
+        }
+        sBank = pGFF->ReadFieldCExoString(&cElement, CExoString((int)nEntry).CStr(), bSuccess, "");
+        if (bSuccess)
+        {
+            g_pExoSound->AcquireVOSoundBank(sBank, &pVOSoundBank);
+        }
+    }
+    LOADING_SCREEN_STEP();
+
+    // The banks of this area
+    CExoString sArea;
+    sArea = CExoString(m_sTag).LowerCase();
+    if (!pGFF->GetList(&cList, &cTopLevel, sArea.CStr()))
+    {
+        delete pGFF;
+        return;
+    }
+    for (nEntry = 0; nEntry < pGFF->GetListCount(&cList); nEntry++)
+    {
+        if (!pGFF->GetListElement(&cElement, &cList, nEntry))
+        {
+            delete pGFF;
+            return;
+        }
+        sBank = pGFF->ReadFieldCExoString(&cElement, CExoString((int)nEntry).CStr(), bSuccess, "");
+        if (bSuccess)
+        {
+            g_pExoSound->AcquireVOSoundBank(sBank, &pVOSoundBank);
+        }
+    }
+    delete pGFF;
+}
 
 // PC 0x004AE210
 void CArea::SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes)
@@ -332,15 +2009,105 @@ void CArea::SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes)
     delete[] pFogOfWar;
 }
 
-// TODO 0x004B0030 CArea::Update
-// TODO 0x004AEE00 CArea::ShouldCutsceneUpdateRooms
+// PC 0x004B0030
+void CArea::Update()
+{
+    g_pAppBase->m_cInterpManager.Update(g_pAppBase->m_fFrameTime);
+    if (GetCGameObject_VisualEffects())
+    {
+        GetCGameObject_VisualEffects()->UpdateVisualEffectsList();
+    }
+
+    int nIndex;
+    for (nIndex = 0; nIndex < m_lGroundPiles.num; nIndex++)
+    {
+        m_lGroundPiles[nIndex]->Update();
+    }
+    for (nIndex = 0; nIndex < m_lEngineAnimations.num; nIndex++)
+    {
+        m_lEngineAnimations[nIndex]->Update();
+        if (m_lEngineAnimations[nIndex]->m_bFinished)
+        {
+            CEngineAnimation* pAnimation = m_lEngineAnimations[nIndex];
+            m_lEngineAnimations.DelIndex(nIndex);
+            delete pAnimation;
+        }
+    }
+
+    g_pAppBase->m_pCampaign->Update(m_oidSelf.GetArea());
+
+    // The rooms follow the listener: the camera or the player
+    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    Vector vPosition = g_pAppBase->m_pCampaign->m_nHexGridSize ? g_pAppBase->m_pCampaign->m_pCamera->GetPosition() : pPlayer->m_cPositional.m_vPosition;
+    Vector vMoved = m_vLastPosition - vPosition;
+    if ((m_pCurrentRoom == NULL || vMoved * vMoved >= 0.0025f) && ShouldCutsceneUpdateRooms() && pPlayer->m_nCombatState == 0)
+    {
+        int nRoom = GetRoomIndex(vPosition);
+        CRoom* pRoom = GetRoom(nRoom);
+        m_nRoom = nRoom;
+        if (pRoom)
+        {
+            if (pRoom != m_pCurrentRoom)
+            {
+                if (m_bArtSettingsLoaded == TRUE)
+                {
+                    pRoom->SetRoomSettings(this, m_pCurrentRoom, TRUE, FALSE);
+                }
+                m_pCurrentRoom = pRoom;
+            }
+            if (m_pCurrentRoom->m_pEnvironmentModel)
+            {
+                m_pCurrentRoom->m_pEnvironmentModel->SetPosition(g_pAppBase->m_pCampaign->m_pCamera->GetPosition());
+            }
+        }
+    }
+    m_vLastPosition = vPosition;
+}
+// PC 0x004AEE00
+BOOL CArea::ShouldCutsceneUpdateRooms()
+{
+    BOOL bUpdate = TRUE;
+    if (g_pAppBase->m_pCampaign->m_nHexGridSize <= 0)
+    {
+        return bUpdate;
+    }
+
+    // The cutscenes that move the camera through rooms the player is not in
+    CGameObject* pObject = g_pAppBase->m_pCampaign->m_pConversationObject;
+    CExoString sConversation;
+    if (pObject && pObject->GetCGameObject_AI())
+    {
+        sConversation = g_pAppBase->m_pCampaign->GetPlayerCreature()->GetConversationResRef().GetResRefStr();
+        if (sConversation.CompareNoCase("j01_cut_trn_end") ||
+            sConversation.CompareNoCase("j02_ac_orphan") ||
+            sConversation.CompareNoCase("j02_ac_sfintroa") ||
+            sConversation.CompareNoCase("j02_ac_sfintroc") ||
+            sConversation.CompareNoCase("j02_ac_sfintroa") ||
+            sConversation.CompareNoCase("j03_ac_foxattack") ||
+            sConversation.CompareNoCase("j03_ac_momintro") ||
+            sConversation.CompareNoCase("j05_ac_li04") ||
+            sConversation.CompareNoCase("j05_ac_end01") ||
+            sConversation.CompareNoCase("j05_ac_end02") ||
+            sConversation.CompareNoCase("j07_ac_skykiss") ||
+            sConversation.CompareNoCase("j07_ac_silkkissn") ||
+            sConversation.CompareNoCase("j07_ac_dawnkissn") ||
+            sConversation.CompareNoCase("j07_ac_silkkissm") ||
+            sConversation.CompareNoCase("j07_ac_dawnkissm") ||
+            sConversation.CompareNoCase("j08_ac_wdgood") ||
+            sConversation.CompareNoCase("j08_ac_wdevil"))
+        {
+            bUpdate = FALSE;
+        }
+    }
+    return bUpdate;
+}
 // TODO 0x004AD960 CArea::DotArtLoadScene
 // TODO 0x004B03E0 CArea::DotArtLoadRoom
 
 // PC 0x004ADF00
 void CArea::OnEnterNewRoom(CRoom* pPreviousRoom, CRoom* pRoom, int bFade)
 {
-    if (m_nAreaState == AREA_STATE_ACTIVE)
+    if (m_bArtSettingsLoaded == TRUE)
     {
         pRoom->SetRoomSettings(this, pPreviousRoom, TRUE, bFade);
     }
@@ -423,1773 +2190,6 @@ void CArea::OnCreate()
 
 // TODO 0x004B1BB0 CArea::ClearCreaturesFromPath
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

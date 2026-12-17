@@ -255,10 +255,15 @@ public:
     static float GetAccumulationRatio();
     static void SetPixelFlareThreshhold(float fRed, float fGreen, float fBlue, float fAlpha);
     static void GetPixelFlareThreshhold(float* pfRed, float* pfGreen, float* pfBlue, float* pfAlpha);
+    static float GetShadowLODFarDefault();
     static void SetShadowLODFar(float fDistance);
+    static int Get2PassOceanDefault();
     static void Set2PassOcean(int bTwoPass);
+    static float GetClothLODFarDefault();
     static void SetClothLODFar(float fDistance);
+    static float GetAnimateHierarchyLODFarDefault();
     static void SetAnimateHierarchyLODFar(float fDistance);
+    static float GetDanglyBoneLODFarDefault();
     static void SetDanglyBoneLODFar(float fDistance);
     static float GetWindUpdateLODFarDefault();
     static void SetWindUpdateLODFar(float fDistance);
