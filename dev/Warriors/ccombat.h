@@ -66,6 +66,30 @@ public:
         }
         return 0.0f;
     }
+    float GetMoveAnimSpeed(int nAnimation, unsigned int nStyle)
+    {
+        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
+        {
+            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_fAnimSpeed;
+        }
+        return 0.0f;
+    }
+    int GetMoveRefractTime(int nAnimation, unsigned int nStyle)
+    {
+        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
+        {
+            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nRefractTime;
+        }
+        return 0;
+    }
+    int GetMoveTimeBuffer(int nAnimation, unsigned int nStyle)
+    {
+        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
+        {
+            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nTimeBuffer;
+        }
+        return 0;
+    }
     int GetMove2DAEffect(int nAnimation, unsigned int nStyle)
     {
         if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)

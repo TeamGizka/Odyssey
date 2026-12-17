@@ -1,19 +1,113 @@
 #ifndef _CCOMBATADVANIMQUEUE_H_
 #define _CCOMBATADVANIMQUEUE_H_
 
+#include "exobase.h"
+
+#define COMBAT_ANIM_QUEUE_SIZE          10
+
+#define COMBAT_ANIM_TYPE_BLOCK          2
+#define COMBAT_ANIM_TYPE_TRANSITION     14
+
+///////////////////////////////////////////////////////////////////////////////
+//  CCombatAnimationElement
+//
+//  One combat animation of the queue of a creature (64 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CCombatAnimationElement
+{
+public:
+    CCombatAnimationElement()
+    {
+        m_nAnimation = -1;
+        m_nReserved4 = -1;
+        m_nStyle = 0;
+        m_nStyleLevel = 0;
+        m_fSpeed = 1.0f;
+        m_nRefractTime = 0;
+        m_nTimeBuffer = 0;
+        m_bHold = TRUE;
+        m_nType = 0;
+        m_bTransition = FALSE;
+        m_nInput = 0;
+        m_bCombo = FALSE;
+        m_nReserved52 = 0;
+        m_bFollowUp = FALSE;
+        m_bRemoved = FALSE;
+        m_bInputBased = FALSE;
+    }
+
+    void SetRemoved(BOOL bRemoved)
+    {
+        if (m_nAnimation != -1)
+        {
+            m_bRemoved = bRemoved;
+        }
+    }
+
+    int m_nAnimation;                       // +0
+    int m_nReserved4;                       // +4, not named yet
+    int m_nStyle;                           // +8
+    unsigned char m_nStyleLevel;            // +12
+    float m_fSpeed;                         // +16
+    int m_nRefractTime;                     // +20
+    int m_nTimeBuffer;                      // +24
+    int m_bHold;                            // +28
+    int m_nType;                            // +32
+    int m_bInputBased;                      // +36
+    int m_bTransition;                      // +40
+    int m_nInput;                           // +44
+    int m_bCombo;                           // +48
+    int m_nReserved52;                      // +52, not named yet
+    int m_bFollowUp;                        // +56
+    int m_bRemoved;                         // +60
+};
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CCombatAdvAnimQueue
 //
-//  The queue of combat animations ahead of the one playing (712 bytes): the
-//  declaration the combat AI needs.
+//  The ring of combat animations queued for a creature (712 bytes). The slot
+//  after the ring holds a copy of the animation at its head.
 ///////////////////////////////////////////////////////////////////////////////
 
 class CCombatAdvAnimQueue
 {
 public:
+    void RemoveElement(int nIndex);
+    int NumberOfAnimsPlaying();
+    int NumberOfInputBasedMovesOnQueue();
     int GetTypeOnQueue(int nType);
+    int GetInputOfLastInputBasedMove();
+    void Reset();
+    void AdvanceQueue();
+    void AddToQueue(const CCombatAnimationElement& cElement);
+    void RemoveAllExceptHead(int bTransitions);
+    void RemoveAllExceptHeadAndFollowUps(int bTransitions, int bUnused);
+    void RemoveAllOfTypeButHead(int nType);
+    void RemoveAllNotOfType(int nType, int bAdvance, int bKeepFollowUps, int bKeepTransitions);
+    void RemoveAllNonComboNonBlockExceptHead();
+    BOOL RemoveLastInputBasedMoveAndFollowUpButNotHead();
+    void RemoveAllButFirstInputBasedMoveAndFollowUp();
+    void AddTransitionAnimationsToEndOfQueue(unsigned long nStyle, unsigned char nStyleLevel);
+    void RecalculateEndOfQueue();
+    BOOL ResynchAnimQueue();
 
-    unsigned char m_pReserved0[712];        // +0, not named yet
+    static int WrapIndex(int nIndex)
+    {
+        if (nIndex < 0)
+        {
+            nIndex = COMBAT_ANIM_QUEUE_SIZE - 1;
+        }
+        else if (nIndex >= COMBAT_ANIM_QUEUE_SIZE)
+        {
+            nIndex = 0;
+        }
+        return nIndex;
+    }
+
+    CCombatAnimationElement m_aQueue[COMBAT_ANIM_QUEUE_SIZE + 1];   // +0
+    int m_nTail;                            // +704
+    int m_nHead;                            // +708
 };
 
 #endif

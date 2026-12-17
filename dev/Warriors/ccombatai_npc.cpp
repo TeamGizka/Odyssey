@@ -641,7 +641,7 @@ void CCombatAI::AddTauntingAnimation()
             cElement.m_nAnimation = ANIMATION_TAUNT;
             cElement.m_nStyle = m_pCreature->GetCurrentStyle();
             cElement.m_nStyleLevel = m_pCreature->GetCurrentStyleLevel();
-            cElement.m_nReserved48 = 1;
+            cElement.m_bCombo = TRUE;
             cElement.m_nType = 0;
             m_pCreature->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
         }

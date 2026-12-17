@@ -4322,7 +4322,7 @@ int CEffectListHandler::OnApplyEffectEvade(CGameObject* pObject, CGameEffect* pE
                     CCombatAnimationElement cElement;
                     cElement.m_nAnimation = nAnimation;
                     cElement.m_nType = COMBAT_ANIMATION_TYPE_EVADE;
-                    cElement.m_nReserved36 = 0;
+                    cElement.m_bInputBased = FALSE;
                     if (pCreature->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE))
                     {
                         pCreature->SetStatus(STATUS_EVASION, TRUE, (unsigned long)-1, 2.0f);
@@ -4625,7 +4625,7 @@ int CEffectListHandler::OnPulseEffectModStatOverTime(CGameObject* pObject, CGame
                 CCombatAnimationElement cElement;
                 cElement.m_nAnimation = nHeartbeatAnim;
                 cElement.m_nType = COMBAT_ANIMATION_TYPE_POWER_UP;
-                cElement.m_nReserved36 = 0;
+                cElement.m_bInputBased = FALSE;
                 cElement.m_bHold = FALSE;
                 pCreature->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
             }
@@ -5308,7 +5308,7 @@ int CEffectListHandler::OnApplyEffectModStyleTypeDamage(CGameObject* pObject, CG
         CCombatAnimationElement cElement;
         cElement.m_nAnimation = nAnimation;
         cElement.m_nType = COMBAT_ANIMATION_TYPE_POWER_UP;
-        cElement.m_nReserved36 = 0;
+        cElement.m_bInputBased = FALSE;
         cElement.m_bHold = FALSE;
         pCreator->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
     }
