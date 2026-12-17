@@ -186,7 +186,7 @@ int Resource::GetStatus()
 }
 
 // PC 0x004BECD0
-void Resource::Load(int a_nPriority, int a_nFlags, bool a_bBlocking)
+void Resource::Load(int a_nPriority, Multithreading::Task* a_pCompletionTask, bool a_bBlocking)
 {
     ResourceSource* pSource = m_pSource;
     if (!pSource->m_bRemoved && m_eStatus != RESOURCE_STATUS_LOADING && m_eStatus != RESOURCE_STATUS_LOADED && m_nSize > 0)
@@ -194,7 +194,7 @@ void Resource::Load(int a_nPriority, int a_nFlags, bool a_bBlocking)
         m_eStatus = RESOURCE_STATUS_LOADING;
         if (m_nOffset != 0xFFFFFFFF)
         {
-            if (pSource->ReadResource(this, a_nPriority, a_nFlags, a_bBlocking) != true)
+            if (pSource->ReadResource(this, a_nPriority, a_pCompletionTask, a_bBlocking) != true)
             {
                 m_eStatus = RESOURCE_STATUS_FAILED;
             }

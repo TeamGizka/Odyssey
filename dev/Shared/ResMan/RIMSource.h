@@ -28,7 +28,7 @@ public:
     RIMSource(const ECBase::ECString& a_sName, int a_nPriority, bool a_bOverride);
     virtual ~RIMSource();
 
-    virtual bool ReadResource(Resource* a_pResource, int a_nPriority, int a_nFlags, bool a_bBlocking);
+    virtual bool ReadResource(Resource* a_pResource, int a_nPriority, Multithreading::Task* a_pCompletionTask, bool a_bBlocking);
     virtual bool AddResource(const ECBase::ECString& a_sName, unsigned int a_nSize)
     {
         return false;

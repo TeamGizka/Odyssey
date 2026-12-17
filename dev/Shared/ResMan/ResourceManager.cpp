@@ -202,7 +202,7 @@ ResourceSource* ResourceManager::CreateResourceSource(const ECString& a_sName, S
 }
 
 // PC 0x004C5C80
-Resource* ResourceManager::GetResource(const ECString& a_sName, int a_nPriority, int a_nFlags, bool a_bBlocking)
+Resource* ResourceManager::GetResource(const ECString& a_sName, int a_nPriority, Multithreading::Task* a_pCompletionTask, bool a_bBlocking)
 {
     SourceList::Position position;
     Resource* pResource = NULL;
@@ -242,7 +242,7 @@ Resource* ResourceManager::GetResource(const ECString& a_sName, int a_nPriority,
             {
                 if (pResource->GetStatus() == Resource::RESOURCE_STATUS_UNLOADED)
                 {
-                    pResource->Load(a_nPriority, a_nFlags, a_bBlocking);
+                    pResource->Load(a_nPriority, a_pCompletionTask, a_bBlocking);
                 }
                 pResource->m_pSource->Unlock();
             }

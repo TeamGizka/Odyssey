@@ -43,7 +43,7 @@ unsigned int RIMSource::GetResourceCount()
 }
 
 // PC 0x004CC1B0
-bool RIMSource::ReadResource(Resource* a_pResource, int a_nPriority, int a_nFlags, bool a_bBlocking)
+bool RIMSource::ReadResource(Resource* a_pResource, int a_nPriority, Multithreading::Task* a_pCompletionTask, bool a_bBlocking)
 {
     bool bResult = false;
     if (Lock(false))

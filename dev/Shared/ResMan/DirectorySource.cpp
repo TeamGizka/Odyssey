@@ -14,7 +14,7 @@ namespace ECResMan
 {
 
 // PC 0x004CEC00
-bool DirectorySource::ReadResource(Resource* a_pResource, int a_nPriority, int a_nFlags, bool a_bBlocking)
+bool DirectorySource::ReadResource(Resource* a_pResource, int a_nPriority, Multithreading::Task* a_pCompletionTask, bool a_bBlocking)
 {
     bool bResult = false;
     if (Lock(false))
@@ -24,7 +24,7 @@ bool DirectorySource::ReadResource(Resource* a_pResource, int a_nPriority, int a
             ECString sFileName = m_sResolvedAliasCache + a_pResource->m_sName;
             if (!m_bRemoved && m_bInitialized)
             {
-                ReadRequestTask* pTask = ReadRequestTask::Create(sFileName, a_nPriority, 0, a_nFlags);
+                ReadRequestTask* pTask = ReadRequestTask::Create(sFileName, a_nPriority, AccessPattern_Sequential, a_pCompletionTask);
                 ReadRequest* pRequest = a_pResource->GetReadRequest();
                 if (a_bBlocking)
                 {

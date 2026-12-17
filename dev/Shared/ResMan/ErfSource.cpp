@@ -151,14 +151,14 @@ bool ErfSource::Initialize()
 }
 
 // PC 0x004D0930
-bool ErfSource::ReadResource(Resource* a_pResource, int a_nPriority, int a_nFlags, bool a_bBlocking)
+bool ErfSource::ReadResource(Resource* a_pResource, int a_nPriority, Multithreading::Task* a_pCompletionTask, bool a_bBlocking)
 {
     bool bResult = false;
     if (Lock(false))
     {
         if (a_pResource != NULL && !m_bRemoved && m_bInitialized && m_pFile != NULL)
         {
-            ReadRequestTask* pTask = ReadRequestTask::Create(m_pFile, a_nPriority, 1, a_nFlags);
+            ReadRequestTask* pTask = ReadRequestTask::Create(m_pFile, a_nPriority, AccessPattern_Random, a_pCompletionTask);
             ReadRequest* pRequest = a_pResource->GetReadRequest();
             if (a_bBlocking)
             {

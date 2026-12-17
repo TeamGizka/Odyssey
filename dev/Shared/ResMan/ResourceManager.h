@@ -112,7 +112,7 @@ public:
     bool GetFullPath(ECBase::ECString& a_sName);
     void ReloadRIMs();
     ECResMan::ResourceSource* CreateResourceSource(const ECBase::ECString& a_sName, ECResMan::SourceType a_eType, int a_nPriority, bool a_bDetectChanges, bool a_bOverride);
-    Resource* GetResource(const ECBase::ECString& a_sName, int a_nPriority, int a_nFlags, bool a_bBlocking);
+    Resource* GetResource(const ECBase::ECString& a_sName, int a_nPriority, Multithreading::Task* a_pCompletionTask, bool a_bBlocking);
     bool ResourceExists(const ECBase::ECString& a_sName);
     int GetRIMStatus(const ECBase::ECString& a_sName);
     int GetRIMUserData(const ECBase::ECString& a_sName, bool a_bDefaultZero);

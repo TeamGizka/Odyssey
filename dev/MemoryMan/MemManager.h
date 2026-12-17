@@ -34,7 +34,7 @@ public:
     ECMemoryPoolScope(unsigned int a_nPool)
         : m_nPool(a_nPool)
     {
-        ECPushMemoryPool(a_nPool);
+        ECPushMemoryPool(m_nPool);
     }
     // PC 0x004136F0
     ~ECMemoryPoolScope()

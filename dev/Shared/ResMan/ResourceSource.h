@@ -7,6 +7,11 @@
 #include "../BaseClasses/ECHashMap.h"
 #include "../Synchronization/CriticalSection.h"
 
+namespace Multithreading
+{
+class Task;
+}
+
 #ifdef FindResource
 #undef FindResource
 #endif
@@ -32,7 +37,7 @@ public:
     ResourceSource(const ECBase::ECString& a_sName, int a_nPriority, bool a_bOverride);
     virtual ~ResourceSource();
 
-    virtual bool ReadResource(Resource* a_pResource, int a_nPriority, int a_nFlags, bool a_bBlocking) = 0;
+    virtual bool ReadResource(Resource* a_pResource, int a_nPriority, Multithreading::Task* a_pCompletionTask, bool a_bBlocking) = 0;
     virtual Resource* FindResource(const ECBase::ECString& a_sName);
     virtual bool Update(bool a_bForce, bool a_bFull) = 0;
     virtual bool AddResource(const ECBase::ECString& a_sName, unsigned int a_nSize) = 0;

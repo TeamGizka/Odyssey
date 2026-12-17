@@ -44,7 +44,7 @@ public:
     void Decode();
     void DeleteReadRequest();
     int GetStatus();
-    void Load(int a_nPriority, int a_nFlags, bool a_bBlocking);
+    void Load(int a_nPriority, Multithreading::Task* a_pCompletionTask, bool a_bBlocking);
     bool Unload();
     bool SetData(unsigned int a_nSize, unsigned int a_nStoredSize, void* a_pData);
     void RemoveReference();

@@ -71,7 +71,7 @@ public:
     ErfSource(const ECBase::ECString& a_sName, int a_nPriority, bool a_bOverride);
     virtual ~ErfSource();
 
-    virtual bool ReadResource(Resource* a_pResource, int a_nPriority, int a_nFlags, bool a_bBlocking);
+    virtual bool ReadResource(Resource* a_pResource, int a_nPriority, Multithreading::Task* a_pCompletionTask, bool a_bBlocking);
     virtual bool Update(bool a_bForce, bool a_bFull);
     virtual bool AddResource(const ECBase::ECString& a_sName, unsigned int a_nSize);
     virtual bool DecryptResource(void* a_pData, unsigned int a_nSize);

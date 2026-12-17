@@ -17,7 +17,7 @@ public:
     DirectorySource(const ECBase::ECString& a_sName, bool a_bRecursive, int a_nPriority, const ECBase::ECDynArray<ECBase::ECString>* a_pExclusionList, bool a_bDetectChanges, bool a_bOverride);
     virtual ~DirectorySource();
 
-    virtual bool ReadResource(Resource* a_pResource, int a_nPriority, int a_nFlags, bool a_bBlocking);
+    virtual bool ReadResource(Resource* a_pResource, int a_nPriority, Multithreading::Task* a_pCompletionTask, bool a_bBlocking);
     virtual Resource* FindResource(const ECBase::ECString& a_sName);
     virtual bool Update(bool a_bForce, bool a_bFull);
     virtual bool AddResource(const ECBase::ECString& a_sName, unsigned int a_nSize);
