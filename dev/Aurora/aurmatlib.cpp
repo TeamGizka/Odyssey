@@ -1,6 +1,9 @@
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
 #include "aurmaterial.h"
+#include "aurconsole.h"
+#include "aurmodel.h"
 
 #define AUR_MATERIAL_ID_NONE 0xFFFFFFFF
 
@@ -15,8 +18,116 @@ inline int CompareMaterialID(unsigned int nFirst, unsigned int nSecond)
     return nFirst - nSecond;
 }
 
-// TODO 0x005D7FC0 DefaultCompareNodeMaterial
-// TODO 0x005D8270 CAurMaterialLibrary::LoadLocalASCIIMaterial
+#define MATERIAL_COMPARE_TOLERANCE 0.0000000025f
+
+bool (*GetLocalBinarizeID)(unsigned int* pID, char* sMaterial);
+
+// PC 0x005D7ED0
+static bool FloatsDiffer(float fFirst, float fSecond)
+{
+    if ((fFirst < 0.0f) != (fSecond < 0.0f))
+        return true;
+    if (fFirst == 0.0f && fSecond == 0.0f)
+        return false;
+    float fDiff = fFirst - fSecond;
+    float fSum = fFirst + fSecond;
+    return fDiff * fDiff > fSum * fSum * MATERIAL_COMPARE_TOLERANCE;
+}
+
+// PC 0x005D7F70
+static bool VectorsDiffer(const Vector& vFirst, const Vector& vSecond)
+{
+    return FloatsDiffer(vFirst.m_fX, vSecond.m_fX) || FloatsDiffer(vFirst.m_fY, vSecond.m_fY) ||
+           FloatsDiffer(vFirst.m_fZ, vSecond.m_fZ);
+}
+
+// PC 0x005D7FC0
+int DefaultCompareNodeMaterial(const CNodeMaterial* pFirst, const CNodeMaterial* pSecond)
+{
+    if (pFirst->m_nMaterialID != pSecond->m_nMaterialID && !g_pMaterialLibrary->m_bBinarize)
+        return pFirst->m_nMaterialID - pSecond->m_nMaterialID;
+    if (pFirst->m_nRenderPathID != pSecond->m_nRenderPathID)
+        return pFirst->m_nRenderPathID - pSecond->m_nRenderPathID;
+    if (pFirst->m_bBumpMapIsSpecular != pSecond->m_bBumpMapIsSpecular)
+        return pFirst->m_bBumpMapIsSpecular ? 1 : -1;
+    if (FloatsDiffer(pFirst->m_fCubeMultiplier, pSecond->m_fCubeMultiplier))
+        return (pFirst->m_fCubeMultiplier - pSecond->m_fCubeMultiplier < 0.0f) ? -1 : 1;
+    if (FloatsDiffer(pFirst->m_fWaterAlpha, pSecond->m_fWaterAlpha))
+        return (pFirst->m_fWaterAlpha - pSecond->m_fWaterAlpha < 0.0f) ? -1 : 1;
+    if (FloatsDiffer(pFirst->m_fFalloff, pSecond->m_fFalloff))
+        return (pFirst->m_fFalloff - pSecond->m_fFalloff < 0.0f) ? -1 : 1;
+    if (pFirst->m_nOpacity1 != pSecond->m_nOpacity1)
+        return (pFirst->m_nOpacity1 - pSecond->m_nOpacity1 < 0) ? -1 : 1;
+    if (pFirst->m_nOpacity2 != pSecond->m_nOpacity2)
+        return (pFirst->m_nOpacity2 - pSecond->m_nOpacity2 < 0) ? -1 : 1;
+    if (FloatsDiffer(pFirst->m_fBumpCoordMultiplier, pSecond->m_fBumpCoordMultiplier))
+        return (pFirst->m_fBumpCoordMultiplier - pSecond->m_fBumpCoordMultiplier < 0.0f) ? -1 : 1;
+    if (VectorsDiffer(pFirst->m_vDecalMultiplier, pSecond->m_vDecalMultiplier))
+        return (pFirst->m_vDecalMultiplier * pFirst->m_vDecalMultiplier -
+                pSecond->m_vDecalMultiplier * pSecond->m_vDecalMultiplier < 0.0f) ? -1 : 1;
+    if (VectorsDiffer(pFirst->m_vAmbient, pSecond->m_vAmbient))
+        return (pFirst->m_vAmbient * pFirst->m_vAmbient -
+                pSecond->m_vAmbient * pSecond->m_vAmbient < 0.0f) ? -1 : 1;
+    if (pFirst->m_bDoublesided != pSecond->m_bDoublesided)
+        return pFirst->m_bDoublesided ? 1 : -1;
+    if (FloatsDiffer(pFirst->m_fTerrainCoordMultiplier, pSecond->m_fTerrainCoordMultiplier))
+        return (pFirst->m_fTerrainCoordMultiplier - pSecond->m_fTerrainCoordMultiplier < 0.0f) ? -1 : 1;
+
+    int nResult = _stricmp(pFirst->m_asTextures[0], pSecond->m_asTextures[0]);
+    if (nResult != 0)
+        return nResult;
+    nResult = _stricmp(pFirst->m_asTextures[1], pSecond->m_asTextures[1]);
+    if (nResult != 0)
+        return nResult;
+    nResult = _stricmp(pFirst->m_asTextures[2], pSecond->m_asTextures[2]);
+    if (nResult != 0)
+        return nResult;
+    nResult = _stricmp(pFirst->m_asTextures[3], pSecond->m_asTextures[3]);
+    if (nResult != 0)
+        return nResult;
+    nResult = _stricmp(pFirst->m_asTextures[4], pSecond->m_asTextures[4]);
+    if (nResult != 0)
+        return nResult;
+    return _stricmp(pFirst->m_asTextures[5], pSecond->m_asTextures[5]);
+}
+
+// PC 0x005D8270
+CNodeMaterial* CAurMaterialLibrary::LoadLocalASCIIMaterial(char* sName)
+{
+    void* pResource = AurResGet(sName, ".mat", 0, true);
+    if (pResource == 0)
+        return 0;
+    CNodeMaterial* pMaterial = new CNodeMaterial;
+    for (;;)
+    {
+        char* pLine = AurResGetNextLine(pResource);
+        if (pLine == 0)
+        {
+            break;
+        }
+        while (*pLine == ' ' || *pLine == '\t')
+        {
+            ++pLine;
+        }
+        if (*pLine != 0 && *pLine != '#')
+        {
+            char* pEnd = pLine + strlen(pLine) - 1;
+            for (; (ptrdiff_t)pEnd >= (ptrdiff_t)pLine; pEnd--)
+            {
+                if (*pEnd != '\n' && *pEnd != '\r' &&
+                    *pEnd != '\t' && *pEnd != ' ')
+                {
+                    break;
+                }
+                *pEnd = 0;
+            }
+            pMaterial->ParseField(pLine);
+        }
+    }
+    AurResFree(pResource, 0);
+    pMaterial->InitializeTextures();
+    return pMaterial;
+}
 // PC 0x005D8390
 int CAurMaterialLibrary::FindMaterial(CNodeMaterial* pMaterial, bool& bFound)
 {
@@ -174,7 +285,53 @@ void CAurMaterialLibrary::Delete(CNodeMaterial* pMaterial)
     }
     delete pFound;
 }
-// TODO 0x005D8690 CAurMaterialLibrary::LoadLocalMaterial
+// PC 0x005D8690
+CBaseMaterial* CAurMaterialLibrary::LoadLocalMaterial(char* sName)
+{
+    CNodeMaterial* pMaterial = 0;
+    void* pResource = AurResGet(sName, ".mab", 0, true);
+    if (pResource == 0)
+        return LoadLocalASCIIMaterial(sName);
+    unsigned char* pData = AurResGetDataBytes(sizeof(unsigned int), pResource);
+    if (pData != 0)
+    {
+        unsigned int nSize = *(unsigned int*)pData;
+        AurResFreeDataBytes(pResource, pData);
+        if (nSize != sizeof(CNodeMaterial))
+        {
+            char sError[256];
+            safesprintf(sError, 256, "Bad binary material %s.mab.  Size is %d, but engine expects size %d",
+                        sName, nSize, sizeof(CNodeMaterial));
+            AurResFree(pResource, 0);
+            return 0;
+        }
+        pData = AurResGetDataBytes(sizeof(CNodeMaterial), pResource);
+    }
+    if (pData == 0)
+    {
+        AurResFree(pResource, 0);
+        return 0;
+    }
+    unsigned char* pBuffer = new unsigned char[sizeof(CNodeMaterial)];
+    memcpy(pBuffer, pData, sizeof(CNodeMaterial));
+    pMaterial = new CNodeMaterial;
+    memcpy(pMaterial, pBuffer, sizeof(CNodeMaterial));
+    delete[] pBuffer;
+    AurResFreeDataBytes(pResource, pData);
+    AurResFree(pResource, 0);
+    pMaterial->InitializeTextures();
+    return pMaterial;
+}
+
+// PC 0x005D8810
+CAurMaterialLibrary::CAurMaterialLibrary()
+{
+    m_nReserved4 = 0;
+    m_bReserved44 = false;
+    m_nReserved48 = 0;
+    m_bBinarize = false;
+    GetLocalBinarizeID = 0;
+}
 // PC 0x005D8880
 void CAurMaterialLibrary::AddASCIIList()
 {
@@ -258,4 +415,148 @@ CNodeMaterial* CAurMaterialLibrary::Add(CNodeMaterial* pMaterial)
     pNew->m_nRefCount++;
     pNew->InitializeTextures();
     return pNew;
+}
+// PC 0x005D8CD0
+CNodeMaterial* CAurMaterialLibrary::AddByID(CNodeMaterial* pMaterial, unsigned int nID)
+{
+    int nIndex = 0;
+    bool bFound = false;
+    bool bInMaterials = false;
+    if (m_lstMaterialsByID.m_nCount > 0)
+    {
+        if (pMaterial == 0)
+        {
+            CNodeMaterial* pSearch = new CNodeMaterial;
+            pSearch->m_nMaterialID = nID;
+            nIndex = FindMaterialByID(pSearch, bFound, bInMaterials);
+            delete pSearch;
+        }
+        else
+        {
+            nIndex = FindMaterialByID(pMaterial, bFound, bInMaterials);
+        }
+        if (bFound)
+        {
+            if (!bInMaterials)
+            {
+                m_lstMaterialsByID[nIndex]->m_nRefCount++;
+                return m_lstMaterialsByID[nIndex];
+            }
+            m_lstMaterials[nIndex]->m_nRefCount++;
+            return m_lstMaterials[nIndex];
+        }
+    }
+    CNodeMaterial* pNew;
+    if (pMaterial != 0)
+    {
+        pNew = new CNodeMaterial;
+        *pNew = *pMaterial;
+        pNew->m_nMaterialID = nID;
+    }
+    else
+    {
+        char sName[32];
+        safesprintf(sName, 32, "%d", nID);
+        void* pResource = AurResGet(sName, ".mab", 0, true);
+        if (pResource == 0)
+            return 0;
+        unsigned char* pSize = AurResGetDataBytes(sizeof(unsigned int), pResource);
+        if (pSize == 0)
+        {
+            AurResFree(pResource, 0);
+            return 0;
+        }
+        unsigned int nSize = *(unsigned int*)pSize;
+        AurResFreeDataBytes(pResource, pSize);
+        unsigned char* pData = AurResGetDataBytes(nSize, pResource);
+        if (pData == 0)
+        {
+            AurResFree(pResource, 0);
+            return 0;
+        }
+        unsigned char* pBuffer = new unsigned char[nSize];
+        memcpy(pBuffer, pData, nSize);
+        AurResFreeDataBytes(pResource, pData);
+        AurResFree(pResource, 0);
+        if (nSize != sizeof(CNodeMaterial))
+        {
+            char sError[256];
+            safesprintf(sError, 256, "Bad binary material %s.mab.  Size is %d, but engine expects %d.",
+                        sName, nSize, sizeof(CNodeMaterial));
+            delete[] pBuffer;
+            return 0;
+        }
+        pNew = new CNodeMaterial;
+        memcpy(pNew, pBuffer, sizeof(CNodeMaterial));
+        delete[] pBuffer;
+    }
+    m_lstMaterialsByID.Insert(pNew, nIndex);
+    AddSorted(pNew);
+    m_lstCustomMaterials.Add(pNew);
+    pNew->m_nRefCount = 1;
+    pNew->InitializeTextures();
+    return pNew;
+}
+
+// PC 0x005D8FF0
+CNodeMaterial* CAurMaterialLibrary::AddNewMaterialToBinarize(CNodeMaterial* pMaterial)
+{
+    CNodeMaterial* pExisting = Exists(pMaterial);
+    CNodeMaterial* pNew = 0;
+    CNodeMaterial* pAdded = 0;
+    if (pExisting == 0)
+    {
+        pNew = new CNodeMaterial;
+        *pNew = *pMaterial;
+        if (GetLocalBinarizeID == 0)
+        {
+            unsigned int nID = m_lstMaterialsByID.m_nCount;
+            pNew->m_nMaterialID = nID;
+            pAdded = AddByID(pNew, nID);
+        }
+        else
+        {
+            unsigned int nID = 0;
+            char sMaterial[2048];
+            sMaterial[0] = 0;
+            pNew->Write(sMaterial);
+            if (GetLocalBinarizeID(&nID, sMaterial))
+            {
+                pNew->m_nMaterialID = nID;
+                pAdded = AddByID(pNew, nID);
+            }
+            else
+            {
+                delete pNew;
+            }
+        }
+        delete pNew;
+        pAdded->m_nRefCount = 2;
+        pAdded->InitializeTextures();
+        return pAdded;
+    }
+    pExisting->m_nRefCount++;
+    return pExisting;
+}
+
+// PC 0x005D9140
+CNodeMaterial* CAurMaterialLibrary::GetLocalMaterial(unsigned int nID)
+{
+    List<CNodeMaterial*>* pList = m_lstASCIILists[m_lstASCIILists.m_nCount - 1];
+    if (pList == 0)
+        return 0;
+    if ((unsigned int)pList->m_nCount <= nID)
+    {
+        char sError[512];
+        safesprintf(sError, 512, "Node %s references materialid %d, which was not found in the .mat file.",
+                    g_ModelParsingFlags.m_sNodeName, nID);
+        return 0;
+    }
+    CNodeMaterial* pMaterial = (*pList)[nID];
+    pMaterial->m_nMaterialID = AUR_MATERIAL_ID_NONE;
+    if (!m_bBinarize)
+        return Add(pMaterial);
+    CNodeMaterial* pResult = AddNewMaterialToBinarize(pMaterial);
+    m_lstBinarizeMaterials.AddUnique(pResult);
+    return pResult;
 }

@@ -84,7 +84,8 @@ public:
     virtual void GetWorld(Vector& vPosition, Quaternion& qOrientation);
     virtual Part** GetChildren();
     virtual int GetNumChildren();
-    virtual Part* GetParent();
+    // PC 0x005A3270
+    virtual Part* GetParent() { return m_pParent; }
     virtual CAurObject* GetAurObject();
     virtual CAurPart* HitCheck(Vector vStart, Vector vEnd, Vector* pHit,
                                CHitInfo* pInfo, float fRadius);

@@ -28,6 +28,32 @@ void AurFreeFont();
 void AurInitFont();
 
 #define TEXTURE_HASH_PRIME 65101
+
+// PC 0x00598A60
+inline LifeTextureController::~LifeTextureController()
+{
+    delete[] m_pState;
+}
+
+// PC 0x00598AE0
+inline PerlinTextureController::~PerlinTextureController()
+{
+    delete[] m_pPerlinImage;
+    delete[] m_pWorkImage;
+}
+
+// PC 0x00598B60
+inline RandomTextureController::~RandomTextureController()
+{
+    delete[] m_pRandomImage;
+    delete[] m_pChannelImage;
+}
+
+// PC 0x00598BE0
+inline RingDistortTextureController::~RingDistortTextureController()
+{
+    delete[] m_pRingImage;
+}
 #define TEXTURE_DXT_ALIGNMENT 128
 
 extern int initialized;

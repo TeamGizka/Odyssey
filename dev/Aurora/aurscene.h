@@ -445,6 +445,7 @@ public:
 class ISortEmittersContainer
 {
 public:
+    // PC 0x005E6AD0
     virtual ~ISortEmittersContainer() {}
     virtual const Vector& GetPosition() const = 0;
     virtual PartEmitter** GetEmitterList() = 0;
@@ -457,6 +458,7 @@ class SingleEmitterContainer : public ISortEmittersContainer
 {
 public:
     SingleEmitterContainer(PartEmitter* pEmitter);
+    // PC 0x005E6A90
     virtual const Vector& GetPosition() const { return m_vPosition; }
     virtual PartEmitter** GetEmitterList();
     virtual int GetNumEmitters() const { return 1; }

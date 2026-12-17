@@ -121,6 +121,7 @@ public:
     virtual int GetNumX();
     virtual int GetNumY();
     virtual int GetImageTID();
+    // PC 0x005DC730
     virtual void Draw(float fAlpha)
     {
         AurGUIDrawData cData;
@@ -181,7 +182,7 @@ public:
         m_nArrayWidth = 0;
         m_nArrayHeight = 0;
     }
-
+    // PC 0x005DC6C0
     virtual ~CAurGUIBitfieldInternal()
     {
         if (m_pTexture)
@@ -304,6 +305,7 @@ public:
     {
         m_fScale = fScale;
     }
+    // PC 0x005DBF60
     virtual float GetScale()
     {
         return m_fScale;

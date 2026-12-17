@@ -12,7 +12,10 @@ class CBaseMaterial;
 class CAurMaterialLibrary
 {
 public:
+    CAurMaterialLibrary();
+    CNodeMaterial* LoadLocalASCIIMaterial(char* sName);
     CBaseMaterial* LoadLocalMaterial(char* sName);
+    CNodeMaterial* AddNewMaterialToBinarize(CNodeMaterial* pMaterial);
     CNodeMaterial* GetLocalMaterial(unsigned int nID);
     void Delete(CNodeMaterial* pMaterial);
     int FindMaterial(CNodeMaterial* pMaterial, bool& bFound);
