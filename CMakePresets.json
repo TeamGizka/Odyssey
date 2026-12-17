@@ -1,0 +1,22 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "vc80",
+      "displayName": "PC, Visual C++ 2005 SP1",
+      "generator": "NMake Makefiles",
+      "binaryDir": "${sourceDir}/build",
+      "toolchainFile": "${sourceDir}/cmake/toolchain-vc80.cmake",
+      "environment": {
+        "PATH": "$penv{VC80_ROOT}/bin;$penv{PATH}",
+        "INCLUDE": "$penv{VC80_ROOT}/include;$penv{WINSDK_ROOT}/Include",
+        "LIB": "$penv{VC80_ROOT}/lib;$penv{WINSDK_ROOT}/Lib"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [ { "name": "vc80", "configurePreset": "vc80" } ]
+}
