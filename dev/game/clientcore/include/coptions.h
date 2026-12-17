@@ -9,7 +9,9 @@ public:
     unsigned char m_aOptions[216];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowPartyDamageNumbers;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowHostileDamageNumbers;
-    unsigned char m_aOptionsTail[2120];
+    unsigned char m_aOptionsMiddle[1404];
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowStrRefs;
+    unsigned char m_aOptionsTail[700];
 };
 
 extern CClientOptions* g_pClientOptions;
