@@ -10,6 +10,9 @@ class CResGFF;
 class CResStruct;
 class CResRef;
 
+// The visual effects the game code names, rows of visualeffects.2da
+#define VFX_SELECTED_AIOPPONENT     8016
+
 enum EffectLodability
 {
     EFFECT_LOD_NEVER = 0,

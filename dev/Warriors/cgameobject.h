@@ -133,7 +133,7 @@ public:
     virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects() { return NULL; }
     virtual CGameObject_SoundSource* GetCGameObject_SoundSource() { return NULL; }
 
-    virtual BOOL CreateStaticCResObject() = 0;
+    virtual void CreateStaticCResObject() = 0;
     virtual BOOL IsUpdateable() { return IsActive(); }
     virtual BOOL IsActive() { return (m_aBitArray[0] >> GAMEOBJECT_BIT_ACTIVE) & 1; }
     virtual void SetId(const CObjectId& oidSelf) { m_oidSelf.m_nId = oidSelf.m_nId; }

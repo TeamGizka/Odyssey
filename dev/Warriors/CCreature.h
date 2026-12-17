@@ -14,6 +14,13 @@
 
 class CAurObject;
 class CAurPart;
+class CReplayAnimState;
+
+// The stats of a creature, in the order of the damage types
+#define STAT_HEALTH     0
+#define STAT_CHI        1
+#define STAT_FOCUS      2
+#define STAT_DRUNK      3
 class Part;
 class CGameEffect;
 class CForcedAction;
@@ -63,7 +70,7 @@ public:
     virtual CGameObject_Effects* GetCGameObject_Effects() { return &m_cEffects; }
     virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects() { return &m_cVisualEffects; }
     virtual CGameObject_SoundSource* GetCGameObject_SoundSource() { return &m_cSoundSource; }
-    virtual BOOL CreateStaticCResObject();
+    virtual void CreateStaticCResObject();
     virtual BOOL IsUpdateable();
     virtual BOOL IsActive();
     virtual void SetId(const CObjectId& oidSelf);
@@ -120,7 +127,7 @@ public:
     void PlayLoopingSound(unsigned long, int);
     const Vector& GetDecalTint();
     void DeleteReplayModelAnimState();
-    int SetOrientationFar(Vector const&);
+    void SetOrientationFar(const Vector& vOrientation);
     int DeregisterCombatCallbacks();
     void SetAnimationSpeed(float, float);
     int GetFootPosition(ECreatureFootstep);
@@ -406,7 +413,9 @@ public:
     CAnimationController m_cAnimationController; // +1320
     unsigned char m_pReserved1328[16]; // +1328, not named yet
     int m_nPauseType;                   // +1344
-    unsigned char m_pReserved1348[16]; // +1348, not named yet
+    unsigned char m_pReserved1348[8]; // +1348, not named yet
+    CReplayAnimState* m_pReplayModelAnimState; // +1356
+    unsigned char m_pReserved1360[4]; // +1360, not named yet
     CObjectId m_oidLookAtTarget;        // +1364
     unsigned char m_pReserved1368[12]; // +1368, not named yet
     CExoString m_sLookAtNode;           // +1380
@@ -434,7 +443,9 @@ public:
     int m_nCharm;                       // +1800
     int m_nIntimidate;                  // +1804
     int m_nIntuition;                   // +1808
-    unsigned char m_pReserved1812[108]; // +1812, not named yet
+    unsigned char m_pReserved1812[8]; // +1812, not named yet
+    int m_bHilited;                     // +1820
+    unsigned char m_pReserved1824[96]; // +1824, not named yet
     int m_nNeutralBehavior;             // +1920
     unsigned char m_pReserved1924[16]; // +1924, not named yet
     int m_bUseDefaultDeath;             // +1940
@@ -453,17 +464,6 @@ public:
     unsigned char m_pReserved2008[16];    // +2008, not named yet
 };
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
