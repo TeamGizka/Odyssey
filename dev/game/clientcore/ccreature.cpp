@@ -232,6 +232,16 @@ void CCCreature::SetWeaponState(int nWeaponState)
     CCObject::SetWeaponState(nWeaponState);
 }
 
+// PC 0x0069F1E0
+void CCCreature::SetPlotDestination(bool a_bPlotDestination)
+{
+    if (m_bPlotDestination != a_bPlotDestination)
+    {
+        m_bPlotDestination = a_bPlotDestination;
+        UpdatePlotIcon();
+    }
+}
+
 // PC 0x0069F440
 void CCCreature::InitHeartbeat(float a_fInterval)
 {

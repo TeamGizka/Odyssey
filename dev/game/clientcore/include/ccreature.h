@@ -300,6 +300,7 @@ public:
     virtual void SetCurrentHealth(int nHealth, bool bNotify);
     virtual BOOL IsImmortal() const;
     virtual void SetPlot(bool bPlot);
+    virtual void SetPlotDestination(bool a_bPlotDestination);
     virtual void SetImmortal(int bImmortal);
     virtual int GetCurrentHealth() const;
     virtual int GetMaxHealth() const;

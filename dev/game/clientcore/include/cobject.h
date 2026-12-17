@@ -224,8 +224,8 @@ public:
     virtual void ClearAnimatePosition();
     virtual void FireDamagedEvent(bool bCritical, int nDamage, int nSource, int nEffect, bool bImmediate);
     virtual bool CanTalk(int nSpeaker) const { return false; }
-    virtual void OnConversationStarted(int nConversation) {}
-    virtual void OnConversationEnded(int nConversation) {}
+    virtual void SetPlotDestination(bool a_bPlotDestination) {}
+    virtual void SetPlotGiver(bool a_bPlotGiver) {}
     virtual void UpdatePlotIcon();
     virtual bool IsTargetableFlagSet() const;
     virtual bool IsInteractableFlagSet() const;
