@@ -275,7 +275,8 @@ public:
     CExoString m_sPortrait;             // +2524
     CExoString m_sHeadModel;            // +2536
     CExoString m_sAreaFromTag;          // +2548
-    unsigned char m_pReserved2560[40]; // +2560, not named yet
+    unsigned char m_pReserved2560[28]; // +2560, not named yet
+    CExoArrayList<unsigned int> m_lKnownRecipes; // +2588
     CHenchmanInfo m_aHenchmen[PLAYER_NUM_HENCHMEN]; // +2600
     unsigned char m_nCurrentHenchman;   // +4420
     unsigned char m_pReserved4421[3]; // +4421, not named yet
@@ -289,9 +290,12 @@ public:
     int m_bCombatRetry;                 // +4548
     Vector m_vCombatRetryPosition;      // +4552
     Vector m_vCombatRetryOrientation;   // +4564
-    unsigned char m_pReserved4576[16]; // +4576, not named yet
+    unsigned char m_pReserved4576[8]; // +4576, not named yet
+    int m_nReserved4584;                // +4584, not named yet
+    int m_nReserved4588;                // +4588, not named yet
     CExoArrayList<unsigned short> m_lAcquiredItems; // +4592, the items picked up since the last feedback
-    unsigned char m_pReserved4604[24]; // +4604, not named yet
+    CExoArrayList<unsigned short> m_lLostItems; // +4604, the items lost since the last feedback
+    CExoArrayList<unsigned int> m_lNewStyles; // +4616, the styles learned since the last feedback
     int m_nBonusStyleType;              // +4628
     float m_fBonusStyleDamageModifier;  // +4632
     int m_bPlaceableInUseRange;         // +4636

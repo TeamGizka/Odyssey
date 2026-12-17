@@ -49,6 +49,8 @@ public:
     static const unsigned short DURATION_TYPE_HEARTBEAT;
     static const unsigned short DURATION_TYPE_TEMPORARY2;
     static const unsigned short DURATION_TYPE_HEARTBEAT2;
+    static const int TYPE_INVALIDEFFECT;
+    static const int TYPE_EFFECT_ICON;
 
     enum
     {

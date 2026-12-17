@@ -6,6 +6,11 @@
 
 #define STYLEMAPPING_NUM_SLOTS 10
 
+// The style mapping a script asks for (STYLEMAP_ in nwscript)
+#define STYLEMAP_NONE           0
+#define STYLEMAP_AUTO           1
+#define STYLEMAP_1              2
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CStyleMapping
 //

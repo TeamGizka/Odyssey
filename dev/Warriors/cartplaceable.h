@@ -48,6 +48,7 @@ public:
     void CastSpell(int nSpellId, Vector vSourcePosition, CObjectId oidTarget, int nEffect, int nEffectParameter);
     CWalkToPoint* GetNearestWalkTo(Vector vPosition);
     void SetLocked(BOOL bLocked) { m_bLocked = bLocked; }
+    CObjectId GetOwner() { return m_oidOwner; }
     void SetIlluminated(BOOL bIlluminated) {}
     int ToggleHexGridPatch(int nToggle);
 

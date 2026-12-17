@@ -69,6 +69,8 @@
 #include "cpanelplayerstatus.h"
 #include "cguiareatransition.h"
 #include "csoundobject.h"
+#include "canimationsystem.h"
+#include "ccamerawaypoint.h"
 
 // PC 0x0047A480
 CVirtualMachineCommands::~CVirtualMachineCommands()
@@ -78,8 +80,6 @@ CVirtualMachineCommands::~CVirtualMachineCommands()
 }
 
 int g_nRunScriptVar = 0;
-//
-//
 //
 //
 //
@@ -18146,6 +18146,101 @@ int CVirtualMachineCommands::ExecuteCommandGetItemPrice(int nCommandId, int nPar
     return pVirtualMachine->StackPushInteger(nPrice) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
+// PC 0x0048FF20
+int CVirtualMachineCommands::ExecuteCommandPlayCombatAnimation(int nCommandId, int nParameters)
+{
+    int nAnimIndex = 0;
+    int nStyleSpecific = 0;
+    int bQueue = 0;
+    int nNumberOfFrames = -1;
+    unsigned int oidCreature;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    BOOL bResult = FALSE;
+    if (!pVirtualMachine->StackPopObject(&oidCreature) ||
+        !pVirtualMachine->StackPopInteger(&nStyleSpecific) ||
+        !pVirtualMachine->StackPopInteger(&nAnimIndex) ||
+        !pVirtualMachine->StackPopInteger(&bQueue) ||
+        !pVirtualMachine->StackPopInteger(&nNumberOfFrames))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidCreature);
+    if (pCreature != NULL && pCreature->m_nCombatState != 0 && pCreature->m_pCombatAnimation != NULL)
+    {
+        if (!bQueue)
+        {
+            pCreature->m_nCombatModeRound = 0;
+            pCreature->m_pCombatAnimation->Reset(FALSE, FALSE);
+        }
+        bResult = TRUE;
+        if (nStyleSpecific)
+        {
+            g_pAppBase->m_pCombat->m_pCombatStyles->ExecuteMoveByLineNumber(nAnimIndex, pCreature);
+        }
+        else
+        {
+            CCombatAnimationElement cElement;
+            int nStyle = pCreature->GetCurrentStyle();
+            int nType;
+            switch (g_pAppBase->m_pCombat->GetMoveType(nAnimIndex, nStyle))
+            {
+            case 4:
+                nType = 2;
+                break;
+            case 0:
+                nType = 4;
+                break;
+            case 1:
+            case 2:
+            case 3:
+                nType = 1;
+                break;
+            case 14:
+                nType = 6;
+                break;
+            case 15:
+                nType = 10;
+                break;
+            case 16:
+                nType = 11;
+                break;
+            case 6:
+                nType = 3;
+                break;
+            case 17:
+                nType = 0;
+                break;
+            default:
+                nType = 0;
+                break;
+            }
+            cElement.m_nAnimation = nAnimIndex;
+            cElement.m_nStyle = nStyle;
+            cElement.m_nStyleLevel = pCreature->GetCurrentStyleLevel();
+            cElement.m_nType = nType;
+            cElement.m_fSpeed = 1.0f;
+            if (nNumberOfFrames == -1)
+            {
+                pCreature->m_nCombatModeRound = nNumberOfFrames;
+                cElement.m_bHold = TRUE;
+            }
+            else if (nNumberOfFrames > 0)
+            {
+                pCreature->m_nCombatModeRound = nNumberOfFrames;
+                cElement.m_bHold = TRUE;
+            }
+            else
+            {
+                pCreature->m_nCombatModeRound = 0;
+            }
+            *(CCombatAnimationElement*)&pCreature->m_oidLastAttacker = cElement;
+            pCreature->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
+        }
+    }
+    return pVirtualMachine->StackPushInteger(bResult) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
 // PC 0x00490190
 int CVirtualMachineCommands::ExecuteCommandPlaySound2D(int nCommandId, int nParameters)
 {
@@ -18964,101 +19059,6 @@ int CVirtualMachineCommands::ExecuteCommandCombatMoveCreature(int nCommandId, in
     return 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -25185,6 +25185,2723 @@ int CVirtualMachineCommands::ExecuteCommandSpeedBlur(int nCommandId, int nParame
         AurDisableSpeedBlur();
     }
     return 0;
+}
+
+// PC 0x00497F90
+int CVirtualMachineCommands::ExecuteCommandStartCutscene(int nCommandId, int nParameters)
+{
+    int bWideScreen = TRUE;
+    int bEnableInput = FALSE;
+    unsigned int oidConversationOwner;
+    float fSnapAngle;
+    float fSnapRange;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopObject(&oidConversationOwner) ||
+        (nParameters > 1 && !pVirtualMachine->StackPopInteger(&bWideScreen)))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    fSnapAngle = -1.0f;
+    fSnapRange = -1.0f;
+    if (nParameters > 2 && (!pVirtualMachine->StackPopFloat(&fSnapAngle) || !pVirtualMachine->StackPopFloat(&fSnapRange)))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (nParameters > 4 && !pVirtualMachine->StackPopInteger(&bEnableInput))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    g_pAppBase->GetCampaign()->StartCutscene(oidConversationOwner, bWideScreen, TRUE, fSnapAngle, fSnapRange, bEnableInput);
+    return 0;
+}
+
+// PC 0x00498070
+int CVirtualMachineCommands::ExecuteCommandStartCutsceneAudio(int nCommandId, int nParameters)
+{
+    CExoString sSoundCue;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopString(&sSoundCue))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    g_pExoSound->PlayCutsceneAudio(sSoundCue);
+    return 0;
+}
+
+// PC 0x00498110
+int CVirtualMachineCommands::ExecuteCommandEndCutscene(int nCommandId, int nParameters)
+{
+    int bWideScreen = TRUE;
+    int bResetCamPos = TRUE;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (nParameters > 0 && (!pVirtualMachine->StackPopInteger(&bWideScreen) ||
+        (nParameters > 1 && !pVirtualMachine->StackPopInteger(&bResetCamPos))))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    g_pAppBase->GetCampaign()->EndCutscene(bWideScreen, TRUE, bResetCamPos);
+    return 0;
+}
+
+// PC 0x004981A0
+int CVirtualMachineCommands::ExecuteCommandCutsceneTargetPosition(int nCommandId, int nParameters)
+{
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    float fTime;
+    int bPauseConversation = FALSE;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopVector(&vPosition) ||
+        !pVirtualMachine->StackPopFloat(&fTime) ||
+        !pVirtualMachine->StackPopInteger(&bPauseConversation))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->TargetPosition(vPosition, fTime, bPauseConversation != 0);
+    }
+    return 0;
+}
+
+// PC 0x00498260
+int CVirtualMachineCommands::ExecuteCommandCutsceneTargetMidpoint(int nCommandId, int nParameters)
+{
+    unsigned int oidTarget;
+    unsigned int oidTarget2;
+    float fTime;
+    int bPauseConversation = FALSE;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopObject(&oidTarget) ||
+        !pVirtualMachine->StackPopObject(&oidTarget2) ||
+        !pVirtualMachine->StackPopFloat(&fTime) ||
+        !pVirtualMachine->StackPopInteger(&bPauseConversation))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->TargetMidpoint(oidTarget, oidTarget2, fTime, bPauseConversation != 0);
+    }
+    return 0;
+}
+
+// PC 0x00498320
+int CVirtualMachineCommands::ExecuteCommandCutsceneTargetObject(int nCommandId, int nParameters)
+{
+    unsigned int oidTarget;
+    float fTime;
+    float fOffset = 0.0f;
+    int bPauseConversation = FALSE;
+    int nTrackStyle = 0;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (nParameters == 3)
+    {
+        if (!pVirtualMachine->StackPopObject(&oidTarget) ||
+            !pVirtualMachine->StackPopFloat(&fTime) ||
+            !pVirtualMachine->StackPopInteger(&bPauseConversation))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+    }
+    else if (!pVirtualMachine->StackPopObject(&oidTarget) ||
+             !pVirtualMachine->StackPopFloat(&fTime) ||
+             !pVirtualMachine->StackPopFloat(&fOffset) ||
+             !pVirtualMachine->StackPopInteger(&nTrackStyle) ||
+             !pVirtualMachine->StackPopInteger(&bPauseConversation))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->TargetObject(oidTarget, fTime, fOffset, nTrackStyle, bPauseConversation != 0);
+    }
+    return 0;
+}
+
+// PC 0x00498430
+int CVirtualMachineCommands::ExecuteCommandCutsceneMoveToPosition(int nCommandId, int nParameters)
+{
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    float fOffset;
+    float fTime;
+    int bPauseConversation = FALSE;
+    int bSmooth = FALSE;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopVector(&vPosition) ||
+        !pVirtualMachine->StackPopFloat(&fOffset) ||
+        !pVirtualMachine->StackPopFloat(&fTime) ||
+        !pVirtualMachine->StackPopInteger(&bPauseConversation) ||
+        (nParameters == 5 && !pVirtualMachine->StackPopInteger(&bSmooth)))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->MoveToPosition(vPosition, fOffset, fTime, bPauseConversation != 0, bSmooth != 0);
+    }
+    return 0;
+}
+
+// PC 0x00498540
+int CVirtualMachineCommands::ExecuteCommandCutsceneMoveToObject(int nCommandId, int nParameters)
+{
+    unsigned int oidTarget;
+    float fOffset;
+    float fTime;
+    int bPauseConversation = FALSE;
+    int bSmooth = FALSE;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopObject(&oidTarget) ||
+        !pVirtualMachine->StackPopFloat(&fOffset) ||
+        !pVirtualMachine->StackPopFloat(&fTime) ||
+        !pVirtualMachine->StackPopInteger(&bPauseConversation) ||
+        (nParameters == 5 && !pVirtualMachine->StackPopInteger(&bSmooth)))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->MoveToObject(oidTarget, fOffset, fTime, bPauseConversation != 0, bSmooth != 0);
+    }
+    return 0;
+}
+
+// PC 0x00498630
+int CVirtualMachineCommands::ExecuteCommandCutsceneOrbitPosition(int nCommandId, int nParameters)
+{
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    float fSpeed;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopVector(&vPosition) || !pVirtualMachine->StackPopFloat(&fSpeed))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->OrbitPosition(vPosition, fSpeed);
+    }
+    return 0;
+}
+
+// PC 0x004986D0
+int CVirtualMachineCommands::ExecuteCommandCutsceneOrbitObject(int nCommandId, int nParameters)
+{
+    unsigned int oidTarget;
+    float fSpeed;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopObject(&oidTarget) || !pVirtualMachine->StackPopFloat(&fSpeed))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->OrbitObject(oidTarget, fSpeed);
+    }
+    return 0;
+}
+
+// PC 0x00498750
+int CVirtualMachineCommands::ExecuteCommandCutsceneWaitOnSoundReady(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int bPause = FALSE;
+
+    if (!pVirtualMachine->StackPopInteger(&bPause))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->CutsceneWaitOnSoundReady(bPause != 0);
+    }
+    return 0;
+}
+
+// PC 0x004987B0
+int CVirtualMachineCommands::ExecuteCommandCutscenePlayAnimation(int nCommandId, int nParameters)
+{
+    CExoString sModel;
+    CExoString sAnimation;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopString(&sModel) || !pVirtualMachine->StackPopString(&sAnimation))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    return 0;
+}
+
+// PC 0x00498880
+int CVirtualMachineCommands::ExecuteCommandCutscenePropAttach(int nCommandId, int nParameters)
+{
+    CExoString sPropTag;
+    CExoString sAttachTarget;
+    CExoString sPart;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopString(&sPropTag) ||
+        !pVirtualMachine->StackPopString(&sAttachTarget) ||
+        !pVirtualMachine->StackPopString(&sPart))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->CutscenePropAttach(sPropTag, sAttachTarget, sPart);
+    }
+    return 0;
+}
+
+// PC 0x004989C0
+int CVirtualMachineCommands::ExecuteCommandCutscenePropDetach(int nCommandId, int nParameters)
+{
+    CExoString sPropTag;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopString(&sPropTag))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->CutscenePropDetach(sPropTag);
+    }
+    return 0;
+}
+
+// PC 0x00498A70
+int CVirtualMachineCommands::ExecuteCommandCutscenePropLoad(int nCommandId, int nParameters)
+{
+    CExoString sResRef;
+    CExoString sPropTag;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopString(&sResRef) || !pVirtualMachine->StackPopString(&sPropTag))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        CResRef cResRef(sResRef.CStr());
+        g_pAppBase->GetCampaign()->CutscenePropLoad(cResRef, sPropTag);
+    }
+    return 0;
+}
+
+// PC 0x00498B80
+int CVirtualMachineCommands::ExecuteCommandCutscenePropPlayAnimation(int nCommandId, int nParameters)
+{
+    CExoString sPropTag;
+    CExoString sAnimation;
+    int bLooping = FALSE;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopString(&sPropTag) ||
+        !pVirtualMachine->StackPopString(&sAnimation) ||
+        !pVirtualMachine->StackPopInteger(&bLooping))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->CutscenePropPlayAnimation(sPropTag, sAnimation, bLooping != 0);
+    }
+    return 0;
+}
+
+// PC 0x00498C90
+int CVirtualMachineCommands::ExecuteCommandCutscenePropSetPosition(int nCommandId, int nParameters)
+{
+    CExoString sPropTag;
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopString(&sPropTag) || !pVirtualMachine->StackPopVector(&vPosition))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->CutscenePropSetPosition(sPropTag, vPosition);
+    }
+    return 0;
+}
+
+// PC 0x00498D90
+int CVirtualMachineCommands::ExecuteCommandCutscenePropSetOrientation(int nCommandId, int nParameters)
+{
+    CExoString sPropTag;
+    Vector vOrientation(0.0f, 0.0f, 0.0f);
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopString(&sPropTag) || !pVirtualMachine->StackPopVector(&vOrientation))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        Quaternion qOrientation = YawPitchRoll(vOrientation.m_fX, vOrientation.m_fY, vOrientation.m_fZ);
+        g_pAppBase->GetCampaign()->CutscenePropSetOrientation(sPropTag, qOrientation);
+    }
+    return 0;
+}
+
+// PC 0x00498EA0
+int CVirtualMachineCommands::ExecuteCommandCutscenePropUnload(int nCommandId, int nParameters)
+{
+    CExoString sPropTag;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopString(&sPropTag))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->CutscenePropUnload(sPropTag);
+    }
+    return 0;
+}
+
+// PC 0x00498F50
+int CVirtualMachineCommands::ExecuteCommandCutsceneTruck(int nCommandId, int nParameters)
+{
+    float fDistance;
+    float fTime;
+    int bPauseConversation = FALSE;
+    int bSmooth = FALSE;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopFloat(&fDistance) ||
+        !pVirtualMachine->StackPopFloat(&fTime) ||
+        !pVirtualMachine->StackPopInteger(&bPauseConversation) ||
+        (nParameters == 4 && !pVirtualMachine->StackPopInteger(&bSmooth)))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->Truck(fDistance, fTime, bPauseConversation != 0, bSmooth != 0);
+    }
+    return 0;
+}
+
+// PC 0x00499010
+int CVirtualMachineCommands::ExecuteCommandCutsceneDolly(int nCommandId, int nParameters)
+{
+    float fDistance;
+    float fTime;
+    int bPauseConversation = FALSE;
+    int bSmooth = FALSE;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopFloat(&fDistance) ||
+        !pVirtualMachine->StackPopFloat(&fTime) ||
+        !pVirtualMachine->StackPopInteger(&bPauseConversation) ||
+        (nParameters == 4 && !pVirtualMachine->StackPopInteger(&bSmooth)))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->Dolly(fDistance, fTime, bPauseConversation != 0, bSmooth != 0);
+    }
+    return 0;
+}
+
+// PC 0x004990D0
+int CVirtualMachineCommands::ExecuteCommandCutsceneEnableAllTriggers(int nCommandId, int nParameters)
+{
+    int bEnable;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&bEnable))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    g_pAppBase->GetCampaign()->CutsceneEnableAllTriggers(bEnable);
+    return 0;
+}
+
+// PC 0x00499110
+int CVirtualMachineCommands::ExecuteCommandCutsceneForceAnimation(int nCommandId, int nParameters)
+{
+    unsigned int oidTarget;
+    int bForce;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopObject(&oidTarget) || !pVirtualMachine->StackPopInteger(&bForce))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
+        if (pObject != NULL)
+        {
+            if (bForce)
+            {
+                if (pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL)
+                {
+                    pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->EnableInCutscene();
+                }
+                if (pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) != NULL)
+                {
+                    pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->EnableInCutscene();
+                }
+            }
+            else
+            {
+                if (pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL)
+                {
+                    pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->DisableInCutscene();
+                }
+                if (pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) != NULL)
+                {
+                    pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->DisableInCutscene();
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+// PC 0x00499290
+int CVirtualMachineCommands::ExecuteCommandCutsceneGetObjectHeight(int nCommandId, int nParameters)
+{
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    Quaternion qOrientation;
+    unsigned int oidTarget;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
+        if (pObject != NULL && pObject->GetAnimBase() != NULL)
+        {
+            if (pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL)
+            {
+                pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition("camerahook", &vPosition, &qOrientation);
+                if (pObject->GetCGameObject_Positional() != NULL)
+                {
+                    vPosition.m_fZ -= pObject->GetCGameObject_Positional()->GetPosition().m_fZ;
+                }
+            }
+        }
+    }
+    return pVirtualMachine->StackPushFloat(vPosition.m_fZ) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x004993C0
+int CVirtualMachineCommands::ExecuteCommandCutsceneGetDialogSide(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int nSide = 0;
+
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        nSide = g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->m_nDialogSide;
+    }
+    return pVirtualMachine->StackPushInteger(nSide) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x00499400
+int CVirtualMachineCommands::ExecuteCommandCutsceneGetPositionOrientation(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    Vector vResult(0.0f, 0.0f, 0.0f);
+
+    if (pCampaign->m_nHexGridSize > 0)
+    {
+        if (nCommandId == COMMAND_CUTSCENE_GET_POSITION)
+        {
+            vResult = pCampaign->GetCutsceneCameraBehavior()->m_pCamera->GetPosition();
+        }
+        else
+        {
+            vResult = pCampaign->GetCutsceneCameraBehavior()->GetYawPitchRoll();
+        }
+    }
+    return pVirtualMachine->StackPushVector(vResult) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x004994B0
+int CVirtualMachineCommands::ExecuteCommandCutsceneGetSpeakerListener(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CObjectId oidResult;
+
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        if (nCommandId == COMMAND_CUTSCENE_GET_SPEAKER)
+        {
+            oidResult = g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->GetSpeaker();
+        }
+        else
+        {
+            oidResult = g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->GetListener();
+        }
+    }
+    return pVirtualMachine->StackPushObject(oidResult.m_nId) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00499520
+int CVirtualMachineCommands::ExecuteCommandCutsceneGetObjectAnim(int nCommandId, int nParameters)
+{
+    int nAnimation = 0;
+    unsigned int oidTarget;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
+        if (pObject != NULL)
+        {
+            CAnimationSystem* pAnimationSystem = g_pAppBase->m_pAnimationSystem;
+            EXOASSERT(pAnimationSystem);
+            CAnimation* pAnimation = pAnimationSystem->GetCurrentAnimation(pObject);
+            if (pAnimation != NULL)
+            {
+                nAnimation = pAnimation->m_nAnimation;
+            }
+        }
+    }
+    return pVirtualMachine->StackPushInteger(nAnimation) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x004995E0
+int CVirtualMachineCommands::ExecuteCommandCutsceneBoom(int nCommandId, int nParameters)
+{
+    float fDistance;
+    float fTime;
+    int bPauseConversation = FALSE;
+    int bSmooth = FALSE;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopFloat(&fDistance) ||
+        !pVirtualMachine->StackPopFloat(&fTime) ||
+        !pVirtualMachine->StackPopInteger(&bPauseConversation) ||
+        (nParameters == 4 && !pVirtualMachine->StackPopInteger(&bSmooth)))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->Boom(fDistance, fTime, bPauseConversation != 0, bSmooth != 0);
+    }
+    return 0;
+}
+
+// PC 0x004996A0
+int CVirtualMachineCommands::ExecuteCommandCutscenePan(int nCommandId, int nParameters)
+{
+    float fDegrees;
+    float fTime;
+    int bPauseConversation = FALSE;
+    int bSmooth = FALSE;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopFloat(&fDegrees) ||
+        !pVirtualMachine->StackPopFloat(&fTime) ||
+        !pVirtualMachine->StackPopInteger(&bPauseConversation) ||
+        (nParameters == 4 && !pVirtualMachine->StackPopInteger(&bSmooth)))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->Pan(fDegrees, fTime, bPauseConversation != 0, FALSE, bSmooth != 0);
+    }
+    return 0;
+}
+
+// PC 0x00499760
+int CVirtualMachineCommands::ExecuteCommandCutsceneTilt(int nCommandId, int nParameters)
+{
+    float fDegrees;
+    float fTime;
+    int bPauseConversation = FALSE;
+    int bSmooth = FALSE;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopFloat(&fDegrees) ||
+        !pVirtualMachine->StackPopFloat(&fTime) ||
+        !pVirtualMachine->StackPopInteger(&bPauseConversation) ||
+        (nParameters == 4 && !pVirtualMachine->StackPopInteger(&bSmooth)))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->Tilt(fDegrees, fTime, bPauseConversation != 0, bSmooth != 0);
+    }
+    return 0;
+}
+
+// PC 0x00499820
+int CVirtualMachineCommands::ExecuteCommandCutsceneRoll(int nCommandId, int nParameters)
+{
+    float fDegrees;
+    float fTime;
+    int bPauseConversation = FALSE;
+    int bSmooth = FALSE;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopFloat(&fDegrees) ||
+        !pVirtualMachine->StackPopFloat(&fTime) ||
+        !pVirtualMachine->StackPopInteger(&bPauseConversation) ||
+        (nParameters == 4 && !pVirtualMachine->StackPopInteger(&bSmooth)))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->Bank(fDegrees, fTime, bPauseConversation != 0, bSmooth != 0);
+    }
+    return 0;
+}
+
+// PC 0x004998E0
+int CVirtualMachineCommands::ExecuteCommandCutsceneResetZoomOnConversation(int nCommandId, int nParameters)
+{
+    int bReset = FALSE;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&bReset))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    return 0;
+}
+
+// PC 0x00499910
+int CVirtualMachineCommands::ExecuteCommandCutsceneZoom(int nCommandId, int nParameters)
+{
+    float fAmount;
+    float fTime;
+    int bPauseConversation = FALSE;
+    int bSmooth = FALSE;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopFloat(&fAmount) ||
+        !pVirtualMachine->StackPopFloat(&fTime) ||
+        !pVirtualMachine->StackPopInteger(&bPauseConversation) ||
+        (nParameters == 4 && !pVirtualMachine->StackPopInteger(&bSmooth)))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->Zoom(fAmount, fTime, bPauseConversation != 0, bSmooth != 0);
+    }
+    return 0;
+}
+
+// PC 0x004999D0
+int CVirtualMachineCommands::ExecuteCommandCutsceneWaypointOrientation(int nCommandId, int nParameters)
+{
+    Vector vOrientation(0.0f, 0.0f, 0.0f);
+    unsigned int oidCameraWaypoint;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopObject(&oidCameraWaypoint))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject;
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0 &&
+        (pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCameraWaypoint)) != NULL &&
+        pObject->AsCCameraWaypoint() != NULL)
+    {
+        vOrientation = ((CCameraWaypoint*)pObject)->m_vOrientation;
+    }
+    return pVirtualMachine->StackPushVector(vOrientation) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x00499A90
+int CVirtualMachineCommands::ExecuteCommandCutsceneClearTarget(int nCommandId, int nParameters)
+{
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->ClearTarget(FALSE);
+    }
+    return 0;
+}
+
+// PC 0x00499AC0
+int CVirtualMachineCommands::ExecuteCommandCutsceneStopOrbit(int nCommandId, int nParameters)
+{
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->StopOrbit();
+    }
+    return 0;
+}
+
+// PC 0x00499AF0
+int CVirtualMachineCommands::ExecuteCommandCutsceneStop(int nCommandId, int nParameters)
+{
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->Stop();
+    }
+    return 0;
+}
+
+// PC 0x00499B20
+int CVirtualMachineCommands::ExecuteCommandCutsceneSetZoom(int nCommandId, int nParameters)
+{
+    float fValue;
+    float fTime;
+    int bPauseConversation = FALSE;
+    int bSmooth = FALSE;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopFloat(&fValue) ||
+        !pVirtualMachine->StackPopFloat(&fTime) ||
+        !pVirtualMachine->StackPopInteger(&bPauseConversation) ||
+        (nParameters == 4 && !pVirtualMachine->StackPopInteger(&bSmooth)))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->SetZoom(fValue, fTime, bPauseConversation != 0, bSmooth != 0);
+    }
+    return 0;
+}
+
+// PC 0x00499BE0
+int CVirtualMachineCommands::ExecuteCommandCutsceneLoadWaypoint(int nCommandId, int nParameters)
+{
+    float fTime = 0.0f;
+    int bQueued = FALSE;
+    int bSmooth = FALSE;
+    unsigned int oidCameraWaypoint;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (nParameters == 2)
+    {
+        if (!pVirtualMachine->StackPopObject(&oidCameraWaypoint) || !pVirtualMachine->StackPopFloat(&fTime))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+        bQueued = FALSE;
+    }
+    else if (nParameters == 3)
+    {
+        if (!pVirtualMachine->StackPopObject(&oidCameraWaypoint) ||
+            !pVirtualMachine->StackPopFloat(&fTime) ||
+            !pVirtualMachine->StackPopInteger(&bQueued))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+    }
+    else
+    {
+        if (!pVirtualMachine->StackPopObject(&oidCameraWaypoint) ||
+            !pVirtualMachine->StackPopFloat(&fTime) ||
+            !pVirtualMachine->StackPopInteger(&bQueued) ||
+            !pVirtualMachine->StackPopInteger(&bSmooth))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0 && oidCameraWaypoint != CObjectId::INVALID_ID)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->LoadCameraWaypoint(oidCameraWaypoint, fTime, bQueued, bSmooth);
+    }
+    return 0;
+}
+
+// PC 0x00499D10
+int CVirtualMachineCommands::ExecuteCommandConsoleCommand(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CExoString sCommand;
+
+    if (!pVirtualMachine->StackPopString(&sCommand))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    return 0;
+}
+
+// PC 0x00499DA0
+int CVirtualMachineCommands::ExecuteCommandCutsceneSetOrientation(int nCommandId, int nParameters)
+{
+    Vector vYawPitchRoll(0.0f, 0.0f, 0.0f);
+    float fTime;
+    int bPauseConversation;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopVector(&vYawPitchRoll) ||
+        !pVirtualMachine->StackPopFloat(&fTime) ||
+        !pVirtualMachine->StackPopInteger(&bPauseConversation))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->SetOrientation(CAurCamera::GetLookAtOrientation(vYawPitchRoll, zaxis), fTime, FALSE);
+    }
+    return 0;
+}
+
+// PC 0x00499E70
+int CVirtualMachineCommands::ExecuteCommandCutsceneCameraAnimation(int nCommandId, int nParameters)
+{
+    CExoString sModel;
+    CExoString sAnimation;
+    float fFOV;
+    int bLoopingAnimation;
+    int bPauseConversation;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopString(&sModel) ||
+        !pVirtualMachine->StackPopString(&sAnimation) ||
+        !pVirtualMachine->StackPopFloat(&fFOV) ||
+        !pVirtualMachine->StackPopInteger(&bLoopingAnimation) ||
+        !pVirtualMachine->StackPopInteger(&bPauseConversation))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->CutsceneCameraAnimation(sModel, sAnimation, fFOV, bLoopingAnimation != 0, bPauseConversation != 0);
+    }
+    return 0;
+}
+
+// PC 0x00499FC0
+int CVirtualMachineCommands::ExecuteCommandCutsceneStuntAnimation(int nCommandId, int nParameters)
+{
+    CObjectId oidTarget;
+    CExoString sModel;
+    CExoString sAnimation;
+    int bLoopingAnimation;
+    int bMoveToOrigin;
+    int bPauseConversation;
+    float fTargetScale = 1.0f;
+    float fUnused = 1.0f;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopObject((unsigned int*)&oidTarget.m_nId) ||
+        !pVirtualMachine->StackPopString(&sModel) ||
+        !pVirtualMachine->StackPopString(&sAnimation) ||
+        !pVirtualMachine->StackPopInteger(&bLoopingAnimation) ||
+        !pVirtualMachine->StackPopInteger(&bMoveToOrigin) ||
+        !pVirtualMachine->StackPopInteger(&bPauseConversation))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (nParameters > 6)
+    {
+        if (!pVirtualMachine->StackPopFloat(&fTargetScale))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+        if (nParameters > 7 && !pVirtualMachine->StackPopFloat(&fUnused))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->GetCampaign()->CutsceneStuntModelAnimation(oidTarget, sModel, sAnimation, bLoopingAnimation != 0, bMoveToOrigin != 0, bPauseConversation != 0, fTargetScale);
+    }
+    return 0;
+}
+
+// PC 0x0049A1B0
+int CVirtualMachineCommands::ExecuteCommandCutsceneSetStuntPosition(int nCommandId, int nParameters)
+{
+    CObjectId oidTarget;
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopObject((unsigned int*)&oidTarget.m_nId) || !pVirtualMachine->StackPopVector(&vPosition))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
+        if (pObject != NULL)
+        {
+            pObject->SetPositionFar(vPosition, FALSE);
+        }
+    }
+    return 0;
+}
+
+// PC 0x0049A250
+int CVirtualMachineCommands::ExecuteCommandCutsceneAnimScale(int nCommandId, int nParameters)
+{
+    CObjectId oidTarget;
+    float fScale = 0.0f;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopObject((unsigned int*)&oidTarget.m_nId) || !pVirtualMachine->StackPopFloat(&fScale))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
+        if (pObject != NULL)
+        {
+            pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetOverrideAnimScale(fScale);
+        }
+    }
+    return 0;
+}
+
+// PC 0x0049A2F0
+int CVirtualMachineCommands::ExecuteCommandCutsceneSetStuntOrientation(int nCommandId, int nParameters)
+{
+    CObjectId oidTarget;
+    Vector vOrientation(0.0f, 0.0f, 0.0f);
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopObject((unsigned int*)&oidTarget.m_nId) || !pVirtualMachine->StackPopVector(&vOrientation))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
+        if (pObject != NULL)
+        {
+            if (pObject->AsCCreature() != NULL)
+            {
+                ((CCreature*)pObject)->SetOrientation(vOrientation, TRUE, FALSE, 360.0f);
+            }
+            else if (pObject->GetCGameObject_Positional() != NULL)
+            {
+                pObject->GetCGameObject_Positional()->SetOrientation(vOrientation);
+            }
+        }
+    }
+    return 0;
+}
+
+// PC 0x0049A3E0
+int CVirtualMachineCommands::ExecuteCommandCutsceneDialogShot(int nCommandId, int nParameters)
+{
+    int nShotType;
+    int nShotLength;
+    int nEmphasis;
+    float fHeight;
+    int bReactive;
+    unsigned int oidSpeaker = CObjectId::INVALID_ID;
+    unsigned int oidListener = CObjectId::INVALID_ID;
+    int nMode;
+    int nSide;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopInteger(&nShotType) ||
+        !pVirtualMachine->StackPopInteger(&nShotLength) ||
+        !pVirtualMachine->StackPopInteger(&nEmphasis) ||
+        !pVirtualMachine->StackPopFloat(&fHeight) ||
+        !pVirtualMachine->StackPopInteger(&bReactive) ||
+        (nParameters >= 7 && (!pVirtualMachine->StackPopObject(&oidSpeaker) || !pVirtualMachine->StackPopObject(&oidListener))))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    nMode = 0;
+    if (nParameters >= 8 && !pVirtualMachine->StackPopInteger(&nMode))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    nSide = 0;
+    if (nParameters == 9 && !pVirtualMachine->StackPopInteger(&nSide))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    int nResult = 0;
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        nResult = g_pAppBase->GetCampaign()->GetCutsceneCameraBehavior()->DialogShotCamera(nShotType, nShotLength, nEmphasis, fHeight, bReactive != 0, oidSpeaker, oidListener, nMode, nSide);
+    }
+    if (nCommandId == COMMAND_CUTSCENE_DIALOG_SHOT_VERIFIED && !pVirtualMachine->StackPushInteger(nResult))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
+// PC 0x0049A580
+int CVirtualMachineCommands::ExecuteCommandGetOwner(int nCommandId, int nParameters)
+{
+    unsigned int oidObjectToCheck;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopObject(&oidObjectToCheck))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObjectToCheck);
+    unsigned int oidOwner = (pObject != NULL && pObject->AsCArtPlaceable() != NULL) ? pObject->AsCArtPlaceable()->GetOwner().m_nId : CObjectId::INVALID_ID;
+    return pVirtualMachine->StackPushObject(oidOwner) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x0049A620
+int CVirtualMachineCommands::ExecuteCommandGetPCAlignment(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    EXOWARNING(FALSE, "GetPCAlignment command should not be used! Use GetGoodEvilValue instead.");
+    return pVirtualMachine->StackPushInteger(127) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x0049A660
+int CVirtualMachineCommands::ExecuteCommandGetIsTimeOfDay(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CWorldTimer* pWorldTimer = g_pAppBase->m_pWorldTimer;
+    BOOL bResult = FALSE;
+
+    if (pWorldTimer != NULL)
+    {
+        switch (nCommandId)
+        {
+        case COMMAND_GET_IS_DAY:
+            if (pWorldTimer->IsDay())
+            {
+                bResult = TRUE;
+            }
+            break;
+        case COMMAND_GET_IS_NIGHT:
+            if (pWorldTimer->IsNight())
+            {
+                bResult = TRUE;
+            }
+            break;
+        case COMMAND_GET_IS_DAWN:
+            if (pWorldTimer->IsDawn())
+            {
+                bResult = TRUE;
+            }
+            break;
+        case COMMAND_GET_IS_DUSK:
+            if (pWorldTimer->IsDusk())
+            {
+                bResult = TRUE;
+            }
+            break;
+        default:
+            EXOWARNING(FALSE, "Invalid command");
+            break;
+        }
+    }
+    return pVirtualMachine->StackPushInteger(bResult) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x0049A720
+int CVirtualMachineCommands::ExecuteCommandSetCreatureFullShadow(int nCommandId, int nParameters)
+{
+    unsigned int oidCreature;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidCreature);
+    if (pCreature != NULL && pCreature->m_pAppearance != NULL)
+    {
+        pCreature->m_pAppearance->EnableFullShadows();
+    }
+    return 0;
+}
+
+// PC 0x0049A780
+int CVirtualMachineCommands::ExecuteCommandSetCreatureHalfShadow(int nCommandId, int nParameters)
+{
+    unsigned int oidCreature;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidCreature);
+    if (pCreature != NULL && pCreature->m_pAppearance != NULL)
+    {
+        pCreature->m_pAppearance->EnableHalfShadows();
+    }
+    return 0;
+}
+
+// PC 0x0049A7E0
+int CVirtualMachineCommands::ExecuteCommandSetCreatureIllumination(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    unsigned int oidCreature;
+    float fDuration;
+    Vector vColor(0.0f, 0.0f, 0.0f);
+
+    if (!pVirtualMachine->StackPopObject(&oidCreature) ||
+        !pVirtualMachine->StackPopVector(&vColor) ||
+        !pVirtualMachine->StackPopFloat(&fDuration))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    CCreature* pCreature = pCampaign->GetCreature(oidCreature);
+    if (pCreature == NULL && pCampaign->GetPlayerCreature()->m_oidSelf.m_nId == oidCreature)
+    {
+        pCreature = pCampaign->GetPlayerCreature();
+    }
+    if (pCreature != NULL)
+    {
+        pCreature->IlluminationSet(vColor, fDuration);
+    }
+    return 0;
+}
+
+// PC 0x0049A8B0
+int CVirtualMachineCommands::ExecuteCommandSetCreatureStatus(int nCommandId, int nParameters)
+{
+    int nUnused;
+
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (nCommandId == COMMAND_EFFECT_SLOWED && !pVirtualMachine->StackPopInteger(&nUnused))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    CGameEffect cEffect(TRUE);
+    return pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, &cEffect) ? 0 : VM_ERROR_STACK_PUSH;
+}
+
+// PC 0x0049A970
+int CVirtualMachineCommands::ExecuteCommandSetCombatAreaActive(int nCommandId, int nParameters)
+{
+    unsigned int oidCombatArea = OBJECT_INVALID;
+    int nActive = 0;
+    int nResult = 0;
+
+    if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCombatArea) && g_pAppBase->GetVirtualMachine()->StackPopInteger(&nActive))
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCombatArea);
+        if (pObject != NULL && pObject->AsCTrigger() != NULL && pObject->AsCTrigger()->m_pCombatAreaInfo != NULL)
+        {
+            CTrigger* pTrigger = pObject->AsCTrigger();
+            pTrigger->m_pCombatAreaInfo->SetActive(nActive);
+        }
+    }
+    else
+    {
+        nResult = VM_ERROR_STACK_POP;
+    }
+    return nResult;
+}
+
+// PC 0x0049AA20
+int CVirtualMachineCommands::ExecuteCommandSetCombatAreaEnterable(int nCommandId, int nParameters)
+{
+    unsigned int oidCombatArea = OBJECT_INVALID;
+    int bEnterable = FALSE;
+    int nResult = 0;
+
+    if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCombatArea) && g_pAppBase->GetVirtualMachine()->StackPopInteger(&bEnterable))
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCombatArea);
+        if (pObject != NULL && pObject->AsCTrigger() != NULL && pObject->AsCTrigger()->m_pCombatAreaInfo != NULL)
+        {
+            pObject->AsCTrigger()->m_pCombatAreaInfo->m_bEnterable = bEnterable;
+        }
+    }
+    else
+    {
+        nResult = VM_ERROR_STACK_POP;
+    }
+    return nResult;
+}
+
+// PC 0x0049AAD0
+int CVirtualMachineCommands::ExecuteCommandSetCombatAreaExitable(int nCommandId, int nParameters)
+{
+    unsigned int oidCombatArea = OBJECT_INVALID;
+    int bExitable = FALSE;
+    int nResult = 0;
+
+    if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCombatArea) && g_pAppBase->GetVirtualMachine()->StackPopInteger(&bExitable))
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCombatArea);
+        if (pObject != NULL && pObject->AsCTrigger() != NULL && pObject->AsCTrigger()->m_pCombatAreaInfo != NULL)
+        {
+            CTrigger* pTrigger = pObject->AsCTrigger();
+            pTrigger->m_pCombatAreaInfo->SetExitable(bExitable);
+        }
+    }
+    else
+    {
+        nResult = VM_ERROR_STACK_POP;
+    }
+    return nResult;
+}
+
+// PC 0x0049AB80
+int CVirtualMachineCommands::ExecuteCommandAddCombatAreaParticipant(int nCommandId, int nParameters)
+{
+    unsigned int oidCombatArea = OBJECT_INVALID;
+    unsigned int oidParticipant = OBJECT_INVALID;
+    int nResult = 0;
+
+    if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCombatArea) && g_pAppBase->GetVirtualMachine()->StackPopObject(&oidParticipant))
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCombatArea);
+        if (pObject != NULL && pObject->AsCTrigger() != NULL && pObject->AsCTrigger()->m_pCombatAreaInfo != NULL)
+        {
+            if (g_pAppBase->GetCampaign()->GetGameObject(oidParticipant) != NULL)
+            {
+                CObjectId oidObject(oidParticipant);
+                CTrigger* pTrigger = pObject->AsCTrigger();
+                pTrigger->m_pCombatAreaInfo->AddParticipant(oidObject);
+            }
+        }
+    }
+    else
+    {
+        nResult = VM_ERROR_STACK_POP;
+    }
+    return nResult;
+}
+
+// PC 0x0049AC60
+int CVirtualMachineCommands::ExecuteCommandRemoveCombatAreaParticipant(int nCommandId, int nParameters)
+{
+    unsigned int oidCombatArea = OBJECT_INVALID;
+    unsigned int oidParticipant = OBJECT_INVALID;
+    int nResult = 0;
+
+    if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCombatArea) && g_pAppBase->GetVirtualMachine()->StackPopObject(&oidParticipant))
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCombatArea);
+        if (pObject != NULL && pObject->AsCTrigger() != NULL && pObject->AsCTrigger()->m_pCombatAreaInfo != NULL)
+        {
+            CObjectId oidObject(oidParticipant);
+            CTrigger* pTrigger = pObject->AsCTrigger();
+            pTrigger->m_pCombatAreaInfo->RemoveParticipant(oidObject);
+        }
+    }
+    else
+    {
+        nResult = VM_ERROR_STACK_POP;
+    }
+    return nResult;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x0049AD20
+int CVirtualMachineCommands::ExecuteCommandRemoveCombatStyle(int nCommandId, int nParameters)
+{
+    unsigned int oidTarget = OBJECT_INVALID;
+    int nResult = 0;
+
+    if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidTarget))
+    {
+        nResult = VM_ERROR_STACK_POP;
+    }
+    int nStyleIndex = -1;
+    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nStyleIndex))
+    {
+        nResult = VM_ERROR_STACK_POP;
+    }
+    if (oidTarget != OBJECT_INVALID)
+    {
+        CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
+        if (pCreature != NULL)
+        {
+            EXOWARNING(!pCreature->m_nCombatState, "Can not remove temporary style from a creature while it is in combat");
+            if (!pCreature->m_nCombatState)
+            {
+                if (nStyleIndex >= 0)
+                {
+                    pCreature->RemoveStyle(nStyleIndex);
+                }
+            }
+        }
+    }
+    return nResult;
+}
+
+// PC 0x0049ADE0
+int CVirtualMachineCommands::ExecuteCommandSetCombatAreaInvulnerable(int nCommandId, int nParameters)
+{
+    unsigned int oidCombatArea = OBJECT_INVALID;
+    int bInvulnerable = FALSE;
+    int nResult = 0;
+
+    if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCombatArea) && g_pAppBase->GetVirtualMachine()->StackPopInteger(&bInvulnerable))
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCombatArea);
+        if (pObject != NULL && pObject->AsCTrigger() != NULL && pObject->AsCTrigger()->m_pCombatAreaInfo != NULL)
+        {
+            pObject->AsCTrigger()->m_pCombatAreaInfo->m_bInvulnerable = bInvulnerable;
+        }
+    }
+    else
+    {
+        nResult = VM_ERROR_STACK_POP;
+    }
+    return nResult;
+}
+
+// PC 0x0049AE90
+int CVirtualMachineCommands::ExecuteCommandSetCombatAreaCutsceneMode(int nCommandId, int nParameters)
+{
+    unsigned int oidCombatArea = OBJECT_INVALID;
+    int bCutsceneMode = FALSE;
+    int nResult = 0;
+
+    if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCombatArea) && g_pAppBase->GetVirtualMachine()->StackPopInteger(&bCutsceneMode))
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCombatArea);
+        if (pObject != NULL && pObject->AsCTrigger() != NULL && pObject->AsCTrigger()->m_pCombatAreaInfo != NULL)
+        {
+            pObject->AsCTrigger()->m_pCombatAreaInfo->m_bCutsceneMode = bCutsceneMode;
+        }
+    }
+    else
+    {
+        nResult = VM_ERROR_STACK_POP;
+    }
+    return nResult;
+}
+
+// PC 0x0049AF40
+int CVirtualMachineCommands::ExecuteCommandGetIsObjectInCombatArea(int nCommandId, int nParameters)
+{
+    unsigned int oidTarget = OBJECT_INVALID;
+    int nResult = 0;
+    BOOL bInCombatArea = FALSE;
+
+    if (g_pAppBase->GetVirtualMachine()->StackPopObject(&oidTarget))
+    {
+        CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
+        if (pCreature != NULL)
+        {
+            CTriggerList* pTriggerList = pCreature->m_pTriggerList;
+            bInCombatArea = pTriggerList->IsInCombatArea(FALSE);
+        }
+    }
+    else
+    {
+        nResult = VM_ERROR_STACK_POP;
+    }
+    if (!g_pAppBase->GetVirtualMachine()->StackPushInteger(bInCombatArea))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return nResult;
 }
 
 // PC 0x0049C980

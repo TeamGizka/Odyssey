@@ -14,6 +14,8 @@ class CGameObject;
 #define FLOATY_TYPE_STATUS      18
 #define FLOATY_TYPE_ACQUIRE     3
 
+#define TLK_STRREF_JOURNAL_UPDATED  251
+
 class CFloatyConfigBase
 {
 public:
@@ -31,6 +33,8 @@ class CFloatyText : public CFloatyConfigBase
 {
 public:
     CFloatyText();
+
+    void SetText(unsigned int nStrRef);
 
     CExoString m_sFont;                     // +32
     int m_nReserved44;                      // +44, not named yet

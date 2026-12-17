@@ -1,0 +1,109 @@
+#ifndef _FAFINTERP_H_
+#define _FAFINTERP_H_
+
+#include "exobase.h"
+
+///////////////////////////////////////////////////////////////////////////////
+//  CInterpNodeBase
+//
+//  A value interpolated over time and handed to a set function each update.
+///////////////////////////////////////////////////////////////////////////////
+
+class CInterpNodeBase
+{
+public:
+    virtual ~CInterpNodeBase() {}
+    virtual float Update(float fDeltaTime) = 0;
+    virtual void* GetDataPointer() = 0;
+    virtual void* GetSetFunction() = 0;
+    virtual Vector Interp(Vector& vStart, Vector& vEnd, float fT);
+    virtual float Interp(float& fStart, float& fEnd, float fT);
+    virtual int Interp(int& nStart, int& nEnd, float fT);
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CInterpNode
+//
+//  An interpolated value of type T for an object of type O (32 bytes for a
+//  float).
+///////////////////////////////////////////////////////////////////////////////
+
+template <class T, class O>
+class CInterpNode : public CInterpNodeBase
+{
+public:
+    typedef void (*SetFunction)(T tValue, O* pObject);
+    typedef T (*InterpFunction)(T* pStart, T* pEnd, float fT);
+
+    CInterpNode(T tStart, T tEnd, float fDuration, SetFunction pSetFunction, O* pObject, InterpFunction pInterpFunction)
+    {
+        m_tStart = tStart;
+        m_tEnd = tEnd;
+        m_fElapsed = 0.0f;
+        m_fInvDuration = fDuration == 0.0f ? 0.0f : 1.0f / fDuration;
+        m_pObject = pObject;
+        m_pInterpFunction = pInterpFunction;
+        m_pSetFunction = pSetFunction;
+    }
+
+    virtual float Update(float fDeltaTime)
+    {
+        m_fElapsed += fDeltaTime;
+        float fT;
+        if (m_fInvDuration == 0.0f)
+        {
+            fT = 1.0f;
+        }
+        else
+        {
+            fT = m_fElapsed * m_fInvDuration;
+            if (fT < 0.0f)
+            {
+                fT = 0.0f;
+            }
+            else if (fT > 1.0f)
+            {
+                fT = 1.0f;
+            }
+        }
+        if (m_pInterpFunction != NULL)
+        {
+            m_pSetFunction(m_pInterpFunction(&m_tStart, &m_tEnd, fT), m_pObject);
+        }
+        else
+        {
+            m_pSetFunction(Interp(m_tStart, m_tEnd, fT), m_pObject);
+        }
+        return fT;
+    }
+    virtual void* GetDataPointer() { return m_pObject; }
+    virtual void* GetSetFunction() { return m_pSetFunction; }
+
+    T m_tStart;                             // +4
+    T m_tEnd;                               // +8
+    float m_fElapsed;                       // +12
+    float m_fInvDuration;                   // +16
+    SetFunction m_pSetFunction;             // +20
+    InterpFunction m_pInterpFunction;       // +24
+    O* m_pObject;                           // +28
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CInterpManager
+//
+//  The interpolations running in the game (12 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CInterpManager
+{
+public:
+    void AddOrReplace(CInterpNodeBase* pNode);
+    void Update(float fDeltaTime);
+    void Clean();
+
+    CExoArrayList<CInterpNodeBase*> m_lNodes;   // +0
+};
+
+void FadeSaturation(float fSaturation, void* pData);
+
+#endif

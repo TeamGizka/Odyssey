@@ -18,6 +18,10 @@
 #define TWODA_SCRIPTLIST        23
 #define TWODA_CUTSCENEFLAGS     26
 #define TWODA_OVERMATERIALS     29
+#define TWODA_SCOREBOARD        30
+
+// What a script command returns for a name missing from globals.2da
+#define GLOBALS_ERROR_NOT_FOUND -17389
 #define TWODA_QUESTXP           34
 #define TWODA_DEATH             52
 #define TWODA_SCRIPTEDPROGRESS  55
@@ -35,6 +39,7 @@ public:
     C2DA* GetAppearanceTable() { return m_l2DAs[TWODA_APPEARANCE]; }
     C2DA* GetGlobalsTable() { return m_l2DAs[TWODA_GLOBALS]; }
     C2DA* GetQuestXPTable() { return m_l2DAs[TWODA_QUESTXP]; }
+    C2DA* GetScoreboardTable() { return m_l2DAs[TWODA_SCOREBOARD]; }
 
     unsigned long m_nReserved0;             // +0, not named yet
     CExoArrayList<C2DA*> m_l2DAs;           // +4

@@ -3,11 +3,13 @@
 
 #include "exobase.h"
 #include "cobjectid.h"
+#include "fafinterp.h"
 
 class CCampaign;
 class CAIMaster;
 class CCombat;
 class CCombatLog;
+class CRebootInfo;
 class CGameOptions;
 class CManagerWarriors;
 class CWorldTimer;
@@ -49,6 +51,7 @@ public:
     const char* GetLastWorldMapDestination();
     BOOL TestAndSetCutscene(const CExoString& sCutscene);
     void PlayBlockingMovie(const CExoString& sMovie, const CExoString& sSecondMovie);
+    void SetRebootInfo(CRebootInfo* pRebootInfo, int bImmediate);
     CVirtualMachine* GetVirtualMachine() { return m_pVirtualMachine; }
     CCampaign* GetCampaign() { return m_pCampaign; }
 
@@ -80,7 +83,8 @@ public:
     CDeathType* m_pDeathTypes;              // +60304
     unsigned char m_pReserved60308[12];     // +60308, not named yet
     CAnimationSystem* m_pAnimationSystem;   // +60320
-    unsigned char m_pReserved60324[24];     // +60324, not named yet
+    unsigned char m_pReserved60324[12];     // +60324, not named yet
+    CInterpManager m_cInterpManager;        // +60336
     int m_nMiniGameStats[4];                // +60348, the statistics of the last minigame
     unsigned char m_pReserved60364[88];     // +60364, not named yet
     CObjectId m_oidDepthOfFieldCenter;      // +60452
