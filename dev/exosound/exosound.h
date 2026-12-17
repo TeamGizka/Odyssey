@@ -2,6 +2,8 @@
 #define _EXOSOUND_H_
 
 #include "exobase.h"
+#include "../Math3D/math3d.h"
+#include <string.h>
 
 #define SOUND_LIMITER_CATEGORIES 5
 #define SOUND_LIMITER_ATTACK 1
@@ -49,11 +51,62 @@ public:
     unsigned __int64 m_nLastUsed;
 };
 
+struct _PCSoundCue;
+class CSoundSource;
+
+// What a cue of a sound bank is: its name
+struct CSoundCueData
+{
+    unsigned char m_pReserved0[40];         // +0, not named yet
+    CExoString m_sName;                     // +40
+};
+
+struct _PCSoundCue
+{
+    CSoundCueData* m_pCueData;              // +0
+    unsigned char m_pReserved4[8];          // +4, not named yet
+    unsigned long m_nNotification;          // +12
+};
+
+// The cues a sound bank holds
+struct CSoundBankData
+{
+    unsigned char m_pReserved0[56];         // +0, not named yet
+    CExoArrayList<_PCSoundCue*> m_lCues;    // +56
+};
+
 class CSoundBank
 {
 public:
     ~CSoundBank();
+
+    BOOL ActivateSoundAndWaveBanks();
+    BOOL SelectSoundVariation(unsigned int nCue, unsigned int nVariation);
+    BOOL PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue** ppCue, int bPaused, int bObstruction, unsigned int& nResult);
+
+    // The index of the cue of this name, -1 when the bank has none
+    int GetCueIndex(const CExoString& sCue)
+    {
+        for (int i = 0; i < m_pData->m_lCues.num; i++)
+        {
+            if (!_stricmp(m_pData->m_lCues[i]->m_pCueData->m_sName.CStr(), sCue.CStr()))
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    void* m_pXACTSoundBank;                 // +0
+    unsigned char m_pReserved4[4];          // +4, not named yet
+    CSoundBankData* m_pData;                // +8
+    unsigned char m_pReserved12[4];         // +12, not named yet
+    CExoString m_sName;                     // +16
+    unsigned char m_pReserved28[8];         // +28, not named yet
 };
+
+void SoundLog(const char* szFormat, ...);
+void SOUNDAPI_SetNotification(unsigned long nNotification, int nType, _PCSoundCue* pCue, void* pUserData);
 
 class CWaveBank
 {
@@ -66,31 +119,59 @@ class CExoSound
 public:
     void UnacquireVOSoundBank(CVOSoundBank** ppVOSoundBank);
     void UnacquireSoundSet(CSoundSet** ppSoundSet);
+    BOOL AcquireSoundSet(const CExoString& sSoundSet, CSoundSet** ppSoundSet);
+    void DoXACTWork();
     void ActivateSlowMode(float fPitch, int bFade, int bImmediate);
     void DeactivateSlowMode(int bFade, int bImmediate);
     void Pause(int bAll);
     void Resume();
     void Play2DOneShotCue(const CExoString& sCue, unsigned long nFlags);
 
-    unsigned char m_pReserved0[780];        // +0, not named yet
+    unsigned char m_pReserved0[608];        // +0, not named yet
+    int m_bAudioStarted;                    // +608
+    unsigned char m_pReserved612[112];      // +612, not named yet
+    int m_bObstruction;                     // +724
+    unsigned char m_pReserved728[12];       // +728, not named yet
+    float m_fSlowModePitch;                 // +740
+    unsigned char m_pReserved744[36];       // +744, not named yet
     int m_bDisableMusicStateChanges;        // +780
     unsigned char m_pReserved784[344];      // +784, not named yet
     CSoundLimiter m_cSoundLimiter;          // +1128
 };
 
 struct _PCSoundCue;
-class Vector;
 
-// A sound cue: the declaration the game objects need (92 bytes); members not declared yet.
+
+// A sound cue: the declaration the game objects need (92 bytes).
 class CSoundCue
 {
 public:
     CSoundCue();
     ~CSoundCue();
 
-    unsigned char m_pReserved0[24];         // +0, not named yet
+    void Init();
+    void Stop(int bImmediate);
+    float GetMaxDistance(int* pOutOfRange);
+    void Mute();
+
+    CSoundSource* m_pSource;                // +0
+    CSoundBank* m_pSoundBank;               // +4
+    _PCSoundCue* m_pCue;                    // +8
+    unsigned int m_nCue;                    // +12
+    unsigned char m_pReserved16[4];         // +16, not named yet
+    int m_bMuted;                           // +20
     int m_bPlaying;                         // +24
-    unsigned char m_pReserved28[64];        // +28, not named yet
+    unsigned int m_nSourceIndex;            // +28, its place in the cues of its source
+    CVOSoundBank* m_pVOSoundBank;           // +32
+    unsigned char m_pReserved36[4];         // +36, not named yet
+    unsigned int m_nVariation;              // +40
+    unsigned char m_pReserved44[48];        // +44, not named yet
+};
+
+// The voice a source plays through
+struct CSoundVoice
+{
+    CSoundSource* m_pSoundSource;           // +0
 };
 
 // A source of sounds in the world: the declaration the game objects need (48 bytes).
@@ -100,7 +181,7 @@ public:
     CSoundSource();
 
     virtual void UpdateMaxDistance(float fMaxDistance);
-    virtual int AddSoundCue(CSoundCue* pCue);
+    virtual void AddSoundCue(CSoundCue* pCue);
     virtual CSoundCue* GetSoundCue(unsigned long nCue);
     virtual void RemoveSoundCue(unsigned long nCue);
     virtual void StopAllCues(int bImmediate);
@@ -115,6 +196,8 @@ public:
     void ClearVoice(int bStop);
     BOOL GetWithinRangeOfListener();
     BOOL GetCueWithinRangeOfListener(CSoundCue* pCue);
+    BOOL CheckNotication(const _PCSoundCue* pCue, long nNotification, CSoundCue* pSoundCue);
+    void SetParameterControl(CSoundCue* pCue, CExoString sParameter, float fValue);
     void UpdatePosition(Vector vPosition);
     void CleanUp();
     void CalculateObstruction(int bForce);
@@ -124,7 +207,12 @@ public:
     void UnMuteSoundCue(CSoundCue* pCue);
     void StopCue(CSoundCue* pCue, int bImmediate);
 
-    unsigned char m_pData[44];
+    int m_bMuted;                           // +4
+    CSoundVoice* m_pVoice;                  // +8
+    float m_fMaxDistance;                   // +12
+    int m_nVoice;                           // +16
+    Vector m_vPosition;                     // +20
+    unsigned char m_pReserved32[16];        // +32, not named yet
 };
 
 extern CExoSound* g_pExoSound;

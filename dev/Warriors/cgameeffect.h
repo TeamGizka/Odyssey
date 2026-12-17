@@ -91,7 +91,7 @@ public:
     unsigned short GetDurationType() const { return m_nSubType & DURATION_MASK; }
     unsigned short GetSubType() const { return m_nSubType & SUBTYPE_MASK; }
     void SetDurationType(unsigned short nDurationType) { m_nSubType = nDurationType | (m_nSubType & ~DURATION_MASK); }
-    float GetDuration() const { return m_fDuration; }
+    float GetDuration() const { return m_fDuration; } float GetDelay() const { return m_fDelay; } float GetHeartbeatInterval() const { return m_fHeartbeatInterval; }
     const CObjectId& GetCreator() const { return m_oidCreator; }
 
     unsigned __int64 m_nID;                             // +0

@@ -51,13 +51,13 @@ public:
     CGameObject_SoundSource();
 
     virtual void UpdateMaxDistance(float fMaxDistance);
-    virtual int AddSoundCue(CSoundCue* pCue);
+    virtual void AddSoundCue(CSoundCue* pCue);
     virtual CSoundCue* GetSoundCue(unsigned long nCue);
     virtual void RemoveSoundCue(unsigned long nCue);
-    virtual void StopAllCues(int bImmediate);
+    virtual void StopAllCues(int bFade);
     virtual ~CGameObject_SoundSource();
     virtual int HandleNotification(const _PCSoundCue* pCue, long nNotification);
-    virtual void HandleMute(int bMute);
+    virtual void HandleMute(int bUnmute);
     virtual BOOL GetCuesOutOfRangeMuted();
     virtual void SlowModePitchShift();
     virtual void Debug_NumberCuesPlaying(unsigned int* pPlaying, unsigned int* pTotal);
@@ -84,8 +84,8 @@ public:
     CSoundCue m_cSoundSetCue;
     CSoundCue m_cVoiceCue;
     CSoundCue m_cOneShotCue;
-    int m_nSoundSetDisabled;
-    int m_nLastSoundSetEntry;
+    int m_nSoundSetPriority;                // +344, of the sound set entry playing
+    int m_nSoundSetMask;                    // +348, the sound set entries allowed, one bit each
 };
 
 #endif

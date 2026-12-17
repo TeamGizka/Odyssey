@@ -17,6 +17,7 @@
 #define TWODA_SCRIPTLIST        23
 #define TWODA_DEATH             52
 #define TWODA_STYLECOST         65
+#define TWODA_SOUNDSET          74
 #define TWODA_PAUSETYPES        163
 
 class CTwoDimArrays

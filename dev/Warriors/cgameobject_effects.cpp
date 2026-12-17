@@ -250,8 +250,8 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
                 unsigned long nIntervalTimeOfDay = 0;
                 if (!pEffect->m_bImmediatePulse)
                 {
-                    nIntervalCalendarDay = pTimer->GetCalendarDayFromSeconds(pEffect->m_fHeartbeatInterval);
-                    nIntervalTimeOfDay = pTimer->GetTimeOfDayFromSeconds(pEffect->m_fHeartbeatInterval);
+                    nIntervalCalendarDay = pTimer->GetCalendarDayFromSeconds(pEffect->GetHeartbeatInterval());
+                    nIntervalTimeOfDay = pTimer->GetTimeOfDayFromSeconds(pEffect->GetHeartbeatInterval());
                 }
                 pTimer->AddWorldTimes(nCalendarDay, nTimeOfDay, nIntervalCalendarDay, nIntervalTimeOfDay, &nExpiryCalendarDay, &nExpiryTimeOfDay);
                 pEffect->SetNextHeartbeatTime(nExpiryCalendarDay, nExpiryTimeOfDay);
@@ -373,12 +373,12 @@ void CGameObject_Effects::DelayEffect(CGameEffect* pEffect)
             pTimer = g_pAppBase->m_pGameTimer;
         }
 
-        unsigned long nCalendarDay = 0;
         unsigned long nTimeOfDay = 0;
+        unsigned long nCalendarDay = 0;
         pTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
 
-        unsigned long nAddCalendarDay = pTimer->GetCalendarDayFromSeconds(pEffect->m_fDelay);
-        unsigned long nAddTimeOfDay = pTimer->GetTimeOfDayFromSeconds(pEffect->m_fDelay);
+        unsigned long nAddCalendarDay = pTimer->GetCalendarDayFromSeconds(pEffect->GetDelay());
+        unsigned long nAddTimeOfDay = pTimer->GetTimeOfDayFromSeconds(pEffect->GetDelay());
         unsigned long nDelayCalendarDay = 0;
         unsigned long nDelayTimeOfDay = 0;
         pTimer->AddWorldTimes(nCalendarDay, nTimeOfDay, nAddCalendarDay, nAddTimeOfDay, &nDelayCalendarDay, &nDelayTimeOfDay);
@@ -541,40 +541,35 @@ BOOL CGameObject_Effects::UpdateHeartbeatEffect(CGameEffect* pEffect)
     if (HasEffectExpired(pEffect))
     {
         RemoveEffectById(pEffect->m_nID, FALSE);
-        return bPulse;
     }
+    else if (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT || pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT2)
+    {
+        CWorldTimer* pTimer;
+        if (pEffect->m_bScripted)
+        {
+            pTimer = g_pAppBase->m_pWorldTimer;
+        }
+        else
+        {
+            pTimer = g_pAppBase->m_pGameTimer;
+        }
 
-    unsigned short nDurationType = pEffect->m_nSubType & CGameEffect::DURATION_MASK;
-    if (nDurationType != CGameEffect::DURATION_TYPE_HEARTBEAT && nDurationType != CGameEffect::DURATION_TYPE_HEARTBEAT2)
-    {
-        return bPulse;
-    }
-
-    CWorldTimer* pTimer;
-    if (pEffect->m_bScripted)
-    {
-        pTimer = g_pAppBase->m_pWorldTimer;
-    }
-    else
-    {
-        pTimer = g_pAppBase->m_pGameTimer;
-    }
-
-    unsigned long nCalendarDay = 0;
-    unsigned long nTimeOfDay = 0;
-    unsigned long nHeartbeatCalendarDay = 0;
-    unsigned long nHeartbeatTimeOfDay = 0;
-    pTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    pEffect->GetNextHeartbeatTime(&nHeartbeatCalendarDay, &nHeartbeatTimeOfDay);
-    if (pTimer->CompareWorldTimes(nCalendarDay, nTimeOfDay, nHeartbeatCalendarDay, nHeartbeatTimeOfDay) == 1)
-    {
-        bPulse = TRUE;
-        unsigned long nNextCalendarDay = 0;
-        unsigned long nNextTimeOfDay = 0;
-        unsigned long nAddCalendarDay = pTimer->GetCalendarDayFromSeconds(pEffect->m_fHeartbeatInterval);
-        unsigned long nAddTimeOfDay = pTimer->GetTimeOfDayFromSeconds(pEffect->m_fHeartbeatInterval);
-        pTimer->AddWorldTimes(nCalendarDay, nTimeOfDay, nAddCalendarDay, nAddTimeOfDay, &nNextCalendarDay, &nNextTimeOfDay);
-        pEffect->SetNextHeartbeatTime(nNextCalendarDay, nNextTimeOfDay);
+        unsigned long nCalendarDay = 0;
+        unsigned long nTimeOfDay = 0;
+        unsigned long nHeartbeatCalendarDay = 0;
+        unsigned long nHeartbeatTimeOfDay = 0;
+        pTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+        pEffect->GetNextHeartbeatTime(&nHeartbeatCalendarDay, &nHeartbeatTimeOfDay);
+        bPulse = pTimer->CompareWorldTimes(nCalendarDay, nTimeOfDay, nHeartbeatCalendarDay, nHeartbeatTimeOfDay) == 1;
+        if (bPulse)
+        {
+            unsigned long nNextCalendarDay = 0;
+            unsigned long nNextTimeOfDay = 0;
+            unsigned long nAddCalendarDay = pTimer->GetCalendarDayFromSeconds(pEffect->GetHeartbeatInterval());
+            unsigned long nAddTimeOfDay = pTimer->GetTimeOfDayFromSeconds(pEffect->GetHeartbeatInterval());
+            pTimer->AddWorldTimes(nCalendarDay, nTimeOfDay, nAddCalendarDay, nAddTimeOfDay, &nNextCalendarDay, &nNextTimeOfDay);
+            pEffect->SetNextHeartbeatTime(nNextCalendarDay, nNextTimeOfDay);
+        }
     }
     return bPulse;
 }
