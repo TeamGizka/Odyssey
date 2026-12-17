@@ -16,7 +16,9 @@ class CResRef;
 enum EffectLodability
 {
     EFFECT_LOD_NEVER = 0,
-    EFFECT_LOD_ALWAYS = 1
+    EFFECT_LOD_ALWAYS = 1,
+    EFFECT_LOD_LOW = 2,
+    EFFECT_LOD_HIGH = 3
 };
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -23,6 +23,13 @@ class CGameObject;
 #define EFFECT_TYPE_DEATH_ANIMATION 32
 #define EFFECT_TYPE_DEATH_ANIMATION_LOOP 33
 
+// The effect ids of the effect list handler
+#define EFFECT_TYPE_KNOCKBACK           8
+#define EFFECT_TYPE_RESURRECTION        11
+#define EFFECT_TYPE_MODSTATOVERTIME     30
+#define EFFECT_TYPE_MODSTYLETYPEDAMAGE  33
+#define EFFECT_TYPE_RELEASEPOWERUP      34
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CGameEffect
 ///////////////////////////////////////////////////////////////////////////////
@@ -43,6 +50,7 @@ public:
     {
         DURATION_MASK = 0x07,
         SUBTYPE_MASK = 0x38,
+        SUBTYPE_MAGICAL = 0x20,
         SUBTYPE_EXTRAORDINARY = 0x18
     };
 
@@ -61,7 +69,7 @@ public:
     const CExoString& GetString(int nStorageLocation);
     void SetString(int nStorageLocation, const CExoString& sString);
 
-    void SetExpiryTime(unsigned long nCalendarDayExpiry, unsigned long nTimeOfDayExpiry) { m_nExpiryCalendarDay = nCalendarDayExpiry; m_nExpiryTimeOfDay = nTimeOfDayExpiry; }
+    void SetExpiryTime(unsigned long nCalendarDayExpiry, unsigned long nTimeOfDayExpiry);
     void GetExpiryTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
     void AddToExpiryTime(float fSeconds, int bFromNow);
     void GetNextHeartbeatTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay);
@@ -74,6 +82,7 @@ public:
     BOOL GetShowFloaties(CGameObject* pObject);
     void SetLinked(CGameEffect* pLeft, CGameEffect* pRight);
     void UpdateLinked();
+    BOOL HasExpiryTime();
     void SaveGameEffect(CResGFF* pRes, CResStruct* pStruct);
     void LoadGameEffect(CResGFF* pRes, CResStruct* pStruct);
 
@@ -104,8 +113,8 @@ public:
     CExoString m_sParamString[GAMEEFFECT_NUM_STRINGS];  // +104
     CObjectId m_oidParamObjectID[GAMEEFFECT_NUM_OBJECTS];   // +176
     BOOL m_bSkipOnLoad;                                 // +192
-    int m_nReserved196;                                 // +196, not named yet
-    int m_nReserved200;                                 // +200, not named yet
+    BOOL m_bBeingRemoved;                               // +196
+    float m_fHeartbeatInterval;                         // +200
     unsigned long m_nHeartbeatCalendarDay;              // +204
     unsigned long m_nHeartbeatTimeOfDay;                // +208
     int m_n2DAEffect;                                   // +212

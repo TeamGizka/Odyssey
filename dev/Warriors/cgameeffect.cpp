@@ -48,7 +48,7 @@ CGameEffect::CGameEffect(BOOL bCreateNewID)
     m_bShowFloaties = TRUE;
     m_pLinkLeft = NULL;
     m_pLinkRight = NULL;
-    m_nReserved196 = 0;
+    m_bBeingRemoved = FALSE;
     m_nEffectiveDamage = 0;
 
     memset(m_nParamInteger, 0, sizeof(m_nParamInteger));
@@ -64,7 +64,7 @@ CGameEffect::CGameEffect(BOOL bCreateNewID)
         m_oidParamObjectID[nLocation] = CObjectId::INVALID_ID;
     }
 
-    m_nReserved200 = 0;
+    m_fHeartbeatInterval = 0.0f;
     m_nHeartbeatCalendarDay = 0;
     m_nHeartbeatTimeOfDay = 0;
     m_fDelay = 0.0f;
@@ -425,6 +425,13 @@ void CGameEffect::SetString(int nStorageLocation, const CExoString& sString)
     m_sParamString[nStorageLocation] = sString;
 }
 
+// PC 0x0050FA80
+void CGameEffect::SetExpiryTime(unsigned long nCalendarDayExpiry, unsigned long nTimeOfDayExpiry)
+{
+    m_nExpiryCalendarDay = nCalendarDayExpiry;
+    m_nExpiryTimeOfDay = nTimeOfDayExpiry;
+}
+
 // PC 0x0050FAA0
 void CGameEffect::GetExpiryTime(unsigned long* pCalendarDay, unsigned long* pTimeOfDay)
 {
@@ -523,7 +530,7 @@ void CGameEffect::CopyEffect(const CGameEffect* pEffect, BOOL bIgnoreArrayLists)
         m_bScripted = pEffect->m_bScripted;
         m_bImmediatePulse = pEffect->m_bImmediatePulse;
         m_bKeepBlockEffect = pEffect->m_bKeepBlockEffect;
-        m_nReserved200 = pEffect->m_nReserved200;
+        m_fHeartbeatInterval = pEffect->m_fHeartbeatInterval;
         m_nHeartbeatCalendarDay = pEffect->m_nHeartbeatCalendarDay;
         m_nHeartbeatTimeOfDay = pEffect->m_nHeartbeatTimeOfDay;
         m_n2DAEffect = pEffect->m_n2DAEffect;

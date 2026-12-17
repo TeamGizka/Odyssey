@@ -1420,21 +1420,21 @@ BOOL CAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
 }
 
 // PC 0x00401260
-void CAIMaster::OnEffectApplied(CGameObject* pObject, CGameEffect* pEffect, int bLoadingGame)
+BOOL CAIMaster::OnEffectApplied(CGameObject* pObject, CGameEffect* pEffect, int bLoadingGame)
 {
-    m_pEffectHandler->OnEffectApplied(pObject, pEffect, bLoadingGame);
+    return m_pEffectHandler->OnEffectApplied(pObject, pEffect, bLoadingGame);
 }
 
 // PC 0x00401270
-void CAIMaster::OnEffectRemoved(CGameObject* pObject, CGameEffect* pEffect)
+BOOL CAIMaster::OnEffectRemoved(CGameObject* pObject, CGameEffect* pEffect)
 {
-    m_pEffectHandler->OnEffectRemoved(pObject, pEffect);
+    return m_pEffectHandler->OnEffectRemoved(pObject, pEffect);
 }
 
 // PC 0x00401280
-void CAIMaster::OnEffectPulsed(CGameObject* pObject, CGameEffect* pEffect)
+BOOL CAIMaster::OnEffectPulsed(CGameObject* pObject, CGameEffect* pEffect)
 {
-    m_pEffectHandler->OnEffectPulsed(pObject, pEffect);
+    return m_pEffectHandler->OnEffectPulsed(pObject, pEffect);
 }
 
 // PC 0x004012C0

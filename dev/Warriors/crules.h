@@ -11,6 +11,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #define TWODA_APPEARANCE        3
+#define TWODA_EFFECTS           6
 #define TWODA_ITEMS             12
 #define TWODA_STYLESUPERLIST    18
 #define TWODA_SCRIPTLIST        23

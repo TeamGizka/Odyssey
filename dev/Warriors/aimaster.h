@@ -131,9 +131,9 @@ public:
 
     void SetOnClickDeadTime(unsigned long nTime);
     void ClearDelayedConversation(CAIEventNode* pNode, CScriptEvent* pEvent);
-    void OnEffectApplied(CGameObject* pObject, CGameEffect* pEffect, int bLoadingGame);
-    void OnEffectRemoved(CGameObject* pObject, CGameEffect* pEffect);
-    void OnEffectPulsed(CGameObject* pObject, CGameEffect* pEffect);
+    BOOL OnEffectApplied(CGameObject* pObject, CGameEffect* pEffect, int bLoadingGame);
+    BOOL OnEffectRemoved(CGameObject* pObject, CGameEffect* pEffect);
+    BOOL OnEffectPulsed(CGameObject* pObject, CGameEffect* pEffect);
     BOOL RemoveObject(CGameObject* pObject);
     BOOL SaveEventQueue(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadEventQueue(CResGFF* pRes, CResStruct* pStruct);

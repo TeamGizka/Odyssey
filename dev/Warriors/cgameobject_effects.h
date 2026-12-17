@@ -44,6 +44,7 @@ public:
     void DelayEffect(CGameEffect* pEffect);
     void RemoveDelayedEffect(int nIndex);
     void RemoveEffectTarget(unsigned long nTarget);
+    void AddEffectTarget(unsigned long nTarget);
     void RemoveEffect(CGameEffect* pEffect);
     BOOL RemoveEffectById(unsigned __int64 nID, int bRemoveLinked);
     void RemoveEffectByCreator(unsigned long nCreator);
@@ -51,7 +52,7 @@ public:
     void ClearSpellEffectsOnOthers();
     BOOL UpdateHeartbeatEffect(CGameEffect* pEffect);
     void PulseHeartbeatEffect(CGameEffect* pEffect);
-    BOOL ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bDelayed);
+    BOOL ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bLinked);
     void UpdateEffectList(unsigned long nCalendarDay, unsigned long nTimeOfDay);
     void Activate();
 };
