@@ -69,6 +69,7 @@ public:
     void RemoveAll();
     T& First(Position& a_Position);
     T& Next(Position& a_Position);
+    T& GetAt(Position& a_Position);
     Position InsertBefore(const T& a_Element, const Position& a_Position);
     void Remove(const T& a_Element);
     Position RemoveAt(Position& a_Position);
@@ -145,6 +146,16 @@ T& ECLinkedList<T>::Next(Position& a_Position)
     if (a_Position.m_It == m_List.end())
     {
         a_Position.m_bValid = false;
+        return m_Invalid;
+    }
+    return *a_Position.m_It;
+}
+
+template <class T>
+T& ECLinkedList<T>::GetAt(Position& a_Position)
+{
+    if (!a_Position.m_bValid)
+    {
         return m_Invalid;
     }
     return *a_Position.m_It;

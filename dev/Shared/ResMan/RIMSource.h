@@ -55,7 +55,7 @@ public:
 
     static bool IsGPURIM(const ECBase::ECString& a_sName);
     static void GetGPURIMName(ECBase::ECString& a_sName);
-    static ResourceSource* __stdcall Create(const ECBase::ECString& a_sName, int a_nPriority, bool a_bOverride, bool a_bParam1, bool a_bParam2);
+    static ResourceSource* __stdcall Create(const ECBase::ECString& a_sName, int a_nPriority, const ECBase::ECDynArray<ECBase::ECString>* a_pExclusionList, bool a_bDetectChanges, bool a_bOverride);
 
     unsigned int GetResourceCount();
     ECBase::ECString GetRIMName();
@@ -88,12 +88,6 @@ public:
     bool                    m_bReportStatus;
     unsigned int            m_nMemoryPool;
     unsigned int            m_nGPUMemoryPool;
-};
-
-class DirectorySource : public ResourceSource
-{
-public:
-    void Refresh();
 };
 
 }

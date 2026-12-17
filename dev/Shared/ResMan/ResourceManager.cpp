@@ -2,6 +2,7 @@
 #include "Resource.h"
 #include "ResourceSource.h"
 #include "RIMSource.h"
+#include "DirectorySource.h"
 
 using namespace ECBase;
 using namespace ECResMan;
@@ -96,7 +97,7 @@ bool ResourceManager::IsValidResourceName(const ECString& a_sName, bool a_bSingl
 }
 
 // PC 0x004C56B0
-bool ResourceManager::EnumerateResources(ECLinkedList<ECString>* a_pList, const ECString& a_sSource, const ECString& a_sType, int a_nFlags, const ECString& a_sExclude)
+bool ResourceManager::EnumerateResources(ECLinkedList<ECString>* a_pList, const ECString& a_sSource, const ECString& a_sType, unsigned char a_nFlags, const ECString& a_sExclude)
 {
     bool bSingleSource = a_sSource.length() != 0;
     bool bResult = true;
@@ -179,14 +180,14 @@ void ResourceManager::ReloadRIMs()
 }
 
 // PC 0x004C5BA0
-ResourceSource* ResourceManager::CreateResourceSource(const ECString& a_sName, SourceType a_eType, int a_nPriority, bool a_bParam1, bool a_bParam2)
+ResourceSource* ResourceManager::CreateResourceSource(const ECString& a_sName, SourceType a_eType, int a_nPriority, bool a_bDetectChanges, bool a_bOverride)
 {
     if (a_sName.length() != 0)
     {
         SourceCreator pCreator = m_SourceCreators[a_eType];
         if (pCreator != NULL)
         {
-            ResourceSource* pSource = pCreator(a_sName, a_nPriority, false, a_bParam1, a_bParam2);
+            ResourceSource* pSource = pCreator(a_sName, a_nPriority, NULL, a_bDetectChanges, a_bOverride);
             if (pSource != NULL)
             {
                 if (pSource->m_bInitialized)
@@ -493,7 +494,7 @@ ECDynArray<ECString>* ResourceManager::RefreshResources(const ECDynArray<ECStrin
                     (pSource->GetSourceType() == SOURCE_TYPE_DIRECTORY || pSource->GetSourceType() == SOURCE_TYPE_DIRECTORY_TREE) &&
                     a_aSources.Contains(pSource->m_sName) == true)
                 {
-                    ((DirectorySource*)pSource)->Refresh();
+                    ((DirectorySource*)pSource)->RebuildTable();
                 }
             }
             pRefreshed = m_pRefreshedSources;
@@ -641,7 +642,7 @@ void ResourceManager::AddSourceToBuckets(ResourceSource* a_pSource)
 }
 
 // PC 0x004C7EA0
-bool ResourceManager::AddResourceSource(const ECString& a_sName, SourceType a_eType, int a_nPriority, bool a_bOverride, ResourceSource** a_ppSource, bool a_bParam1, bool a_bParam2)
+bool ResourceManager::AddResourceSource(const ECString& a_sName, SourceType a_eType, int a_nPriority, const ECDynArray<ECString>* a_pExclusionList, ResourceSource** a_ppSource, bool a_bDetectChanges, bool a_bOverride)
 {
     if (a_sName.length() == 0)
     {
@@ -678,7 +679,7 @@ bool ResourceManager::AddResourceSource(const ECString& a_sName, SourceType a_eT
         }
         if (bCreate == true)
         {
-            pNewSource = pCreator(a_sName, a_nPriority, a_bOverride, a_bParam1, a_bParam2);
+            pNewSource = pCreator(a_sName, a_nPriority, a_pExclusionList, a_bDetectChanges, a_bOverride);
         }
     }
     if (pNewSource == NULL)
@@ -781,7 +782,7 @@ bool ResourceManager::CompleteRIMLoad(RIMSource* a_pSource, Multithreading::Task
         if (bLoaded)
         {
             ResourceSource* pSource = a_pSource;
-            AddResourceSource(a_pSource->m_sName, (SourceType)a_pSource->GetSourceType(), a_pSource->ResourceSource::m_nPriority, false, &pSource, false, false);
+            AddResourceSource(a_pSource->m_sName, (SourceType)a_pSource->GetSourceType(), a_pSource->ResourceSource::m_nPriority, NULL, &pSource, false, false);
             ECString sName;
             a_pSource->GetRIMName().LowerCase(sName);
             m_RIMCriticalSection.Lock(INFINITE);

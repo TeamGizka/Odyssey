@@ -383,9 +383,9 @@ RIMSource::RIMSource(const ECString& a_sName, int a_nPriority, bool a_bOverride)
 }
 
 // PC 0x004CE370
-ResourceSource* __stdcall RIMSource::Create(const ECString& a_sName, int a_nPriority, bool a_bOverride, bool a_bParam1, bool a_bParam2)
+ResourceSource* __stdcall RIMSource::Create(const ECString& a_sName, int a_nPriority, const ECDynArray<ECString>* a_pExclusionList, bool a_bDetectChanges, bool a_bOverride)
 {
-    return new RIMSource(a_sName, a_nPriority, a_bParam2);
+    return new RIMSource(a_sName, a_nPriority, a_bOverride);
 }
 
 // PC 0x004CE5B0

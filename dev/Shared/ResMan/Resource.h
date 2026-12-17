@@ -50,7 +50,11 @@ public:
     void RemoveReference();
     void SetExternalData(void* a_pData, unsigned int a_nSize);
     void* GetData();
-    void SetName(const ECBase::ECString& a_sName);
+
+    void SetName(const ECBase::ECString& a_sName)
+    {
+        m_sName = a_sName.LowerCase();
+    }
 
     unsigned int GetSize() const
     {

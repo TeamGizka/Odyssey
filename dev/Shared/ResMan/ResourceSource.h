@@ -47,6 +47,7 @@ public:
     void AddReference();
     void RemoveReference();
     int GetReferenceCount();
+    bool IsValid() const { return m_bInitialized; }
     BOOL operator<(const ResourceSource& a_Source) const;
 
     ECBase::ECString                                  m_sName;

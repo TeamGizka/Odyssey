@@ -146,6 +146,7 @@ public:
     Position Find(const K& a_Key);
     void Next(Position& a_Position);
     Position Remove(Position& a_Position);
+    void Delete(const K& a_Key);
 
     const K& GetKey(const Position& a_Position) const
     {
@@ -217,6 +218,21 @@ void ECHashMap<K, V, P>::Next(Position& a_Position)
         if (a_Position.m_It == this->end())
         {
             a_Position.m_bValid = false;
+        }
+    }
+}
+
+template <class K, class V, class P>
+void ECHashMap<K, V, P>::Delete(const K& a_Key)
+{
+    if (this->size() != 0)
+    {
+        typename BaseMap::iterator it = this->find(a_Key);
+        if (it != this->end())
+        {
+            V value = (*it).second;
+            this->erase(it);
+            delete value;
         }
     }
 }

@@ -87,7 +87,7 @@ public:
     bool ReadIndex(unsigned int a_nResourceCount, ECBase::ECString* a_pNames);
     bool ReloadIndex();
 
-    static ResourceSource* __stdcall Create(const ECBase::ECString& a_sName, int a_nPriority, bool a_bOverride, bool a_bParam1, bool a_bParam2);
+    static ResourceSource* __stdcall Create(const ECBase::ECString& a_sName, int a_nPriority, const ECBase::ECDynArray<ECBase::ECString>* a_pExclusionList, bool a_bDetectChanges, bool a_bOverride);
 
     int                           m_nVersion;
     unsigned int                  m_nFlags;

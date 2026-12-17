@@ -325,7 +325,7 @@ bool ErfSource::ReadIndex(unsigned int a_nResourceCount, ECString* a_pNames)
                             {
                                 *pName++ = m_aResources.GetAt(nIndex).m_sName;
                             }
-                            pManager->RegisterResource(&m_aResources[nIndex]);
+                            pManager->RegisterResource(&m_aResources[nIndex].m_sName);
                             m_aResourceTypes.AddUnique(sName.Right(3).LowerCase());
                         }
                         else
@@ -362,7 +362,7 @@ bool ErfSource::ReadIndex(unsigned int a_nResourceCount, ECString* a_pNames)
                             {
                                 *pName++ = m_aResources.GetAt(nIndex).m_sName;
                             }
-                            pManager->RegisterResource(&m_aResources[nIndex]);
+                            pManager->RegisterResource(&m_aResources[nIndex].m_sName);
                             m_aResourceTypes.AddUnique(sName.Right(3).LowerCase());
                         }
                         else
@@ -513,9 +513,9 @@ ErfSource::ErfSource(const ECString& a_sName, int a_nPriority, bool a_bOverride)
 }
 
 // PC 0x004D1B00
-ResourceSource* __stdcall ErfSource::Create(const ECString& a_sName, int a_nPriority, bool a_bOverride, bool a_bParam1, bool a_bParam2)
+ResourceSource* __stdcall ErfSource::Create(const ECString& a_sName, int a_nPriority, const ECDynArray<ECString>* a_pExclusionList, bool a_bDetectChanges, bool a_bOverride)
 {
-    return new ErfSource(a_sName, a_nPriority, a_bParam2);
+    return new ErfSource(a_sName, a_nPriority, a_bOverride);
 }
 
 }

@@ -17,20 +17,20 @@ public:
 
     T& operator[](unsigned int a_nIndex)
     {
-        if (this->_Myfirst == NULL || a_nIndex >= this->size())
+        if (a_nIndex < this->size())
         {
-            return s_Default;
+            return std::vector<T>::operator[](a_nIndex);
         }
-        return std::vector<T>::operator[](a_nIndex);
+        return s_Default;
     }
 
     const T& operator[](unsigned int a_nIndex) const
     {
-        if (this->_Myfirst == NULL || a_nIndex >= this->size())
+        if (a_nIndex < this->size())
         {
-            return s_Default;
+            return std::vector<T>::operator[](a_nIndex);
         }
-        return std::vector<T>::operator[](a_nIndex);
+        return s_Default;
     }
 
     ECDynArray<T>& operator=(const ECDynArray<T>& a_aArray);
