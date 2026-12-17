@@ -618,7 +618,7 @@ public:
     void ReadAsync(void* pData);
     void ReadAsync(void* pData, unsigned int nSize, unsigned int nCount);
     int ReadAsyncComplete(int bWait);
-    void CloseAsync();
+    int CloseAsync();
     unsigned int Write(const void* pData, unsigned int nSize, unsigned int nCount);
     unsigned long Write(const char* szText);
     unsigned long Write(const CExoString& sText);
@@ -803,7 +803,7 @@ public:
 class CExoIni
 {
 public:
-    int ReadIniEntry(CExoString& sValue, const CExoString& sFile,
+    static int ReadIniEntry(CExoString& sValue, const CExoString& sFile,
                      const CExoString& sSection, const CExoString& sEntry,
                      int bCreate);
 };
@@ -820,8 +820,8 @@ public:
 
     int m_bHighResolution;
     int m_bLowFrequency;
-    __int64 m_nFrequency;
-    __int64 m_nFrequencyMHz;
+    unsigned __int64 m_nFrequency;
+    unsigned __int64 m_nFrequencyMHz;
     double m_dMicrosecondsPerTick;
 };
 
