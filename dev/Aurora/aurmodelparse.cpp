@@ -188,7 +188,7 @@ void Parse(char* sText, AurGenericKey& key)
     }
 }
 // PC 0x005B6A20
-int Parse(char* sText, SkinVertexWeight& weight)
+void Parse(char* sText, SkinVertexWeight& weight)
 {
     char sBone0[32];
     char sBone1[32];
@@ -209,7 +209,7 @@ int Parse(char* sText, SkinVertexWeight& weight)
                         2;
     weight.m_anBoneIndices[1] = -1;
     weight.m_anBoneIndices[0] = -1;
-    return weight.CopyStrings(sBone0, sBone1, sBone2, sBone3);
+    weight.CopyStrings(sBone0, sBone1, sBone2, sBone3);
 }
 // PC 0x005B6B00
 void Parse(char* sText, AABB*& pAABB)
@@ -1878,9 +1878,9 @@ void MdlNodeSkin::InternalParseField(char* sField)
     if (disablepostprocessing == 0)
     {
         if (stricmp("weights", firstword(sField)) == 0)
-            Parse<SkinVertexWeight>(sField + 7, m_lVertexWeights);
+            Parse<SkinVertexWeight>(sField + 7, m_lstSkinWeights);
         if (stricmp("boneconstantindices", firstword(sField)) == 0)
-            Parse<int>(sField + 19, m_lBoneIndices);
+            Parse<int>(sField + 19, m_lstBoneConstantIndices);
     }
     MdlNodeTriMesh::InternalParseField(sField);
 }

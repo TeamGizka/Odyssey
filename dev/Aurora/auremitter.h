@@ -721,7 +721,6 @@ extern int countfaces;
 extern int enableemitters;
 extern int renderemitters;
 extern CHitInfo g_EmitterHitInfo;
-void RotateForDeadSpace(float fDeadSpace, Quaternion& qOrientation, Vector& vDirection);
 
 void Detonate(CAurObject* pObject, char* sEvent, void* pData, void* pUserData);
 void SetEmitterTarget(CAurObject* pObject, AuroraEvent nEvent, void* pData, void* pUserData);

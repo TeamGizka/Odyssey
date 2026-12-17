@@ -39,7 +39,7 @@ class LightManager;
 class AnimRun;
 
 class Animation;
-class NodeVertex;
+class VertexData;
 class CShadowGraft;
 class MdlNodeAnim;
 class PartCollision;
@@ -554,7 +554,7 @@ public:
     List<Vector> m_lTexIndices2;
     List<Vector> m_lTexIndices3;
     List<Vector> m_lNormals;
-    List<NodeVertex*> m_lstVertices;
+    List<VertexData*> m_lstVertices;
     int m_nTexIndexFlags;
 };
 
@@ -566,6 +566,8 @@ public:
 #define VERTEX_FORMAT_TEXCOORD3 0x0010
 #define VERTEX_FORMAT_NORMAL 0x0020
 #define VERTEX_FORMAT_COLOR 0x0040
+#define VERTEX_FORMAT_TANGENT_SPACE 0x0080
+#define VERTEX_FORMAT_ALPHA 0x0800
 #define VERTEX_FORMAT_TANGENT_BASIS 0x0800
 
 // The interleaved vertex streams of a mesh: stream 0 is the mesh's own, 1 to 3 lie in the model's pools.
@@ -600,6 +602,13 @@ public:
                                      TightList<unsigned short>& lstControllerKeys,
                                      TightList<float>& lstControllerData);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
+    bool VerifyValidTriMeshDataDispatch();
+    void PostProcessAsciiVertices();
+    void CreateProcessedVerticesDispatch();
+    void BuildIndexArrays();
+    void CalculatePlaneValues();
+    void CalculateTangentSpaceBasis();
+    void RemoveTemporaryArraysDispatch();
 
     List<MaxFace> m_lFaces;
     Vector m_vMinimum;
@@ -623,15 +632,15 @@ public:
     int m_nPositionOffset;
     int m_nNormalOffset;
     int m_nReservedC4;
-    int m_nReservedC8;
-    int m_nReservedCC;
-    int m_nReservedD0;
-    int m_nReservedD4;
+    int m_nTexCoord0Offset;
+    int m_nTexCoord1Offset;
+    int m_nTexCoord2Offset;
+    int m_nTexCoord3Offset;
     int m_TangentBases;
     int m_nReservedDC;
     int m_nReservedE0;
     int m_nReservedE4;
-    int m_nReservedE8;
+    int m_nAlphaOffset;
     short m_nVertexCount;
     short m_nTextureCount;
     int m_nVertexOffset;
@@ -652,7 +661,7 @@ public:
     SkinVertexWeight();
     ~SkinVertexWeight();
     SkinVertexWeight& operator=(const SkinVertexWeight& other);
-    int CopyStrings(const char* sBone0, const char* sBone1, const char* sBone2, const char* sBone3);
+    void CopyStrings(const char* sBone0, const char* sBone1, const char* sBone2, const char* sBone3);
 
     char* m_apBones[4];
     float m_afWeights[4];
@@ -660,46 +669,34 @@ public:
     int m_nWeights;
 };
 
+void GatherBones(Part* pPart, List<Vector>& tbones, List<Quaternion>& qbones,
+                 const Vector& vTranslation, const Quaternion& qRotation);
+
+extern List<Quaternion> g_qbones;
+extern List<Vector> g_tbones;
+
+#define MDL_MAX_SKIN_BONES 48
+
 class MdlNodeSkin : public MdlNodeTriMesh
 {
 public:
     MdlNodeSkin(char* sName);
     ~MdlNodeSkin();
+    Part* InternalCreateInstance();
     void InternalParseField(char* szField);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
+    void PostProcessBones(MdlNode* pAttachRoot);
+    void InternalCreateProcessedVertices();
 
-    List<SkinVertexWeight> m_lVertexWeights;
-    int m_nReserved12C;
-    int m_nReserved130;
-    int m_nReserved134;
-    int m_nReserved138;
-    List<Quaternion> m_lBoneOrientations;
-    List<Vector> m_lBonePositions;
-    List<int> m_lBoneIndices;
-    int m_nReserved160;
-    int m_nReserved164;
-    int m_nReserved168;
-    int m_nReserved16C;
-    int m_nReserved170;
-    int m_nReserved174;
-    int m_nReserved178;
-    int m_nReserved17C;
-    int m_nReserved180;
-    int m_nReserved184;
-    int m_nReserved188;
-    int m_nReserved18C;
-    int m_nReserved190;
-    int m_nReserved194;
-    int m_nReserved198;
-    int m_nReserved19C;
-    int m_nReserved1A0;
-    int m_nReserved1A4;
-    int m_nReserved1A8;
-    int m_nReserved1AC;
-    int m_nReserved1B0;
-    int m_nReserved1B4;
-    int m_nReserved1B8;
-    int m_nReserved1BC;
+    List<SkinVertexWeight> m_lstSkinWeights;
+    int m_nSkinWeightOffset;
+    int m_nBoneIndexOffset;
+    short* m_pnBoneMap;
+    int m_nBoneMap;
+    List<Quaternion> m_lstQBoneRefInv;
+    List<Vector> m_lstTBoneRefInv;
+    List<int> m_lstBoneConstantIndices;
+    short m_anBoneRemap[MDL_MAX_SKIN_BONES];
 };
 
 #define AABB_BOUNDING_TOLERANCE 0.01f
@@ -993,6 +990,7 @@ public:
 class PartSkin : public PartTriMesh
 {
 public:
+    PartSkin(MdlNode* pNode) : PartTriMesh(pNode) {}
     virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pHitInfo, float fRadius);
     virtual PartSkin* AsPartSkin() { return this; }
     virtual bool IsRenderable();

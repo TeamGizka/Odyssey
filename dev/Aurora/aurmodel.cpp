@@ -2967,10 +2967,10 @@ Part* MdlNode::CreateInstanceDispatch()
 MdlNodeSkin::MdlNodeSkin(char* sName)
     : MdlNodeTriMesh(sName)
 {
-    m_nReserved138 = 0;
-    m_nReserved134 = 0;
-    m_nReserved12C = -1;
-    m_nReserved130 = -1;
+    m_nBoneMap = 0;
+    m_pnBoneMap = 0;
+    m_nSkinWeightOffset = -1;
+    m_nBoneIndexOffset = -1;
     m_nNodeType = MDLNODE_SKIN_ID;
 }
 // PC 0x005B5550

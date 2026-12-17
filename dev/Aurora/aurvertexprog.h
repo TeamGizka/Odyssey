@@ -7,6 +7,8 @@ public:
     static void SetCacheDirty();
     static void EnableCache(bool bEnable);
     static void EnableNullShader();
+    static int GetMaxNumBonesPerSkin();
+    static int GetStartingConstantForBone(int nBone);
     void Enable();
 };
 

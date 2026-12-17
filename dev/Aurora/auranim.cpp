@@ -1397,7 +1397,7 @@ void ProceduralAnimateHierarchy(Part* pPart, float fTimeStep)
         MdlNodeTriMesh* pNode = pMesh->m_pNode->AsMdlNodeTriMesh();
         if (pNode != 0 && pNode->HasUVAnimInfo())
         {
-            int nOffset = pNode->m_nReservedC8;
+            int nOffset = pNode->m_nTexCoord0Offset;
             if (nOffset != -1 && (currentscene == 0 || !currentscene->m_lstAnimatedMeshes.Contains(pNode)))
             {
                 F32vec4* pTexCoords = (F32vec4*)(&g_pAnimTexData[nOffset + *(int*)((char*)pNode->m_pVertexData + 8)]);

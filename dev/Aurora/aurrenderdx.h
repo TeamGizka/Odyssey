@@ -108,6 +108,7 @@ enum AuroraClientStates
     CLIENT_STATE_COLOR = 2,
     CLIENT_STATE_VERTEX = 3,
     CLIENT_STATE_SKIN_WEIGHT = 4,
+    CLIENT_STATE_SKIN_INDEX = 5,
     CLIENT_STATE_BONE_INDEX = 6,
     CLIENT_STATE_LIGHT_VECTOR = 7,
     CLIENT_STATE_TANGENT_BASIS0 = 8,
@@ -332,6 +333,7 @@ public:
 
     static unsigned long RequestPool(int nType, unsigned long nSize, int nUsage, int nFlags, unsigned long* pnPool);
     static void DeletePool(unsigned int nPool);
+    static void ResizePool(unsigned int nPool, unsigned int nSize);
     static void SetVertexShaderConstant(unsigned int nRegister, float fX, float fY, float fZ, float fW);
     static void SetPixelShaderConstant(unsigned int nRegister, const float* pfConstant, unsigned int nCount);
     static void ResetTextureStages();

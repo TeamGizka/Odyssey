@@ -64,6 +64,8 @@ public:
     void BindTexture0();
     void SetBlendingMode();
     void UnSetBlendingMode();
+    bool HasBumpMap();
+    bool HasEnvMap();
 
     void SetCubeMultiplier(float fMultiplier)
     {
