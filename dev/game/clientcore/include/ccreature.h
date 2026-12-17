@@ -7,6 +7,7 @@
 #include "Message.h"
 
 class CCItem;
+class CombatController;
 class CCParty;
 class Floaty;
 
@@ -91,6 +92,26 @@ const int ABILITY_SKILL_SURVIVAL_4 = 100054;
 const int ABILITY_TYPE_SKILL = 3;
 const int PROPERTY_SIMPLE_LEVEL = 15;
 const int PROPERTY_DEPLETABLE_HEALTH = 7;
+class CombatController
+{
+public:
+    int m_nCombatState;
+};
+
+enum
+{
+    MAP_PIN_FLAG_HOSTILE = 0x01,
+    MAP_PIN_FLAG_PARTY = 0x02,
+    MAP_PIN_FLAG_ALLY = 0x04,
+    MAP_PIN_FLAG_PLAYER = 0x08
+};
+
+enum
+{
+    COMBAT_STATE_NONE = 0,
+    COMBAT_STATE_COMBAT = 1
+};
+
 const int COMMAND_TYPE_ATTACK = 1;
 const int COMMAND_TYPE_USE_ABILITY = 25;
 const int COMMAND_TYPE_DEATHBLOW = 38;
@@ -295,6 +316,12 @@ public:
     void SetLookAtEnabled(bool a_bEnabled);
     float GetControllerHeight() const;
     void SetControllable(bool a_bControllable);
+    bool IsInCombat() const;
+    void SetCombatState(int a_nCombatState);
+    int GetMapPinFlags() const;
+    void OnEnterCombat();
+    void OnExitCombat();
+    BOOL LoadTemplate(const CResRef& a_resTemplate, int a_nReason, const ECBase::ECString* a_pTag);
 
     unsigned char m_aCreatureHeader[16];
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrDisplayTag;
@@ -306,7 +333,8 @@ public:
     unsigned char m_aCreatureState[192];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIsSummonedCreature;
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrSummonedCreatureID;
-    unsigned char m_aActionState[232];
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrInCombat;
+    unsigned char m_aActionState[216];
     ShortArrayAttribute m_attrMinimizedSkillHeaders;
     ShortArrayAttribute m_attrMinimizedTalentHeaders;
     unsigned char m_aHeaderState[32];
@@ -319,7 +347,8 @@ public:
     unsigned int  m_nLinkedPlaceableId;
     unsigned char m_aLinkData[28];
     CreatureAppearance* m_pAppearance;
-    unsigned char m_aAppearanceState[8];
+    bool          m_bApplyAppearance;
+    unsigned char m_aAppearanceState[7];
     void*         m_pPendingAppearance;
     unsigned char m_aAppearanceData[4];
     SmartData::Attribute<CCCreatureStats*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrStats;
@@ -352,7 +381,8 @@ public:
     ECBase::ECDynArray<unsigned int> m_aPerceptionList;
     unsigned char m_aPerceptionData[5];
     bool          m_bEffectsChanged;
-    unsigned char m_aMapData[38];
+    unsigned char m_aMapData[34];
+    CombatController* m_pCombatController;
     Floaty*       m_pSelectionFloaty;
     unsigned char m_aFloatyState[4];
     Floaty*       m_pFloaty;

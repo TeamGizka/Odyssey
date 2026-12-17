@@ -181,6 +181,10 @@ class ItemRepository : public ListItemLocation
 
 class Equipment : public ItemLocation
 {
+public:
+    unsigned int GetActiveWeaponSet() const;
+    unsigned int GetWeaponSetCount() const;
+    void SetActiveWeaponSet(unsigned int a_nWeaponSet);
 };
 
 class Inventory : public ItemLocation

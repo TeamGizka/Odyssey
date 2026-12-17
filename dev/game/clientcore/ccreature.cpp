@@ -269,6 +269,12 @@ float CCCreature::GetPersonalSpace() const
     return 0.0f;
 }
 
+// PC 0x006A2580
+bool CCCreature::IsInCombat() const
+{
+    return m_pCombatController->m_nCombatState == COMBAT_STATE_COMBAT;
+}
+
 // PC 0x006A25A0
 bool CCCreature::IsHumanoid() const
 {
@@ -279,6 +285,21 @@ bool CCCreature::IsHumanoid() const
         bHumanoid = IsHumanoidAppearance(nAppearanceType);
     }
     return bHumanoid;
+}
+
+// PC 0x006A2900
+BOOL CCCreature::LoadTemplate(const CResRef& a_resTemplate, int a_nReason, const ECBase::ECString* a_pTag)
+{
+    bool bApplyAppearance = m_bApplyAppearance;
+    m_bApplyAppearance = false;
+    int bLoaded = LoadFromTemplate(a_resTemplate, false, a_pTag);
+    m_bApplyAppearance = bApplyAppearance;
+    if (bLoaded)
+    {
+        InitializeCreature(a_nReason);
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // PC 0x006A2CC0
@@ -323,6 +344,16 @@ int CCCreature::GetDecayBehaviour() const
     int nDecayBehaviour = 0;
     pAppearance->GetInteger(nAppearanceType, TWODA_COLUMN_DECAY_BEHAVIOUR, nDecayBehaviour);
     return nDecayBehaviour;
+}
+
+// PC 0x006A4270
+int CCCreature::GetMapPinFlags() const
+{
+    unsigned int nPlayerId = g_pAppManager == NULL ? INVALID_OBJECT_ID : g_pAppManager->GetPlayerCreatureId();
+    int nFlags = nPlayerId == GetId() ? MAP_PIN_FLAG_PLAYER : 0;
+    return nFlags + (m_attrShowAsAllyOnMap.GetValue() ? MAP_PIN_FLAG_ALLY : 0) +
+        (m_attrIsInParty.GetValue() ? MAP_PIN_FLAG_PARTY : 0) +
+        (m_attrIsHostile.GetValue() ? MAP_PIN_FLAG_HOSTILE : 0);
 }
 
 // PC 0x006A53D0
@@ -389,6 +420,21 @@ void CCCreature::SetCurrentHealth(int nHealth, bool bNotify)
     }
 }
 
+// PC 0x006A8FA0
+void CCCreature::SwitchWeaponSet(int a_nWeaponSet)
+{
+    Equipment* pEquipment = m_attrEquipment.Get();
+    if (a_nWeaponSet == -1)
+    {
+        a_nWeaponSet = (pEquipment->GetActiveWeaponSet() + 1) % pEquipment->GetWeaponSetCount();
+    }
+    if ((unsigned int)a_nWeaponSet < pEquipment->GetWeaponSetCount())
+    {
+        pEquipment->SetActiveWeaponSet(a_nWeaponSet);
+        SetAnimationRoom();
+    }
+}
+
 // PC 0x006A9460
 void CCCreature::DestroyVisualEffects()
 {
@@ -436,6 +482,25 @@ bool CCCreature::HandleMessage(const SwitchWeaponSetMessage& a_Message)
 bool CCCreature::HandleMessage(const SwitchWeaponSetNowMessage& a_Message)
 {
     return HandleMessage(SwitchWeaponSetMessage());
+}
+
+// PC 0x006AE0A0
+void CCCreature::SetCombatState(int a_nCombatState)
+{
+    if (m_pCombatController->m_nCombatState != a_nCombatState)
+    {
+        m_pCombatController->m_nCombatState = a_nCombatState;
+        if (a_nCombatState == COMBAT_STATE_COMBAT)
+        {
+            OnEnterCombat();
+        }
+        else
+        {
+            OnExitCombat();
+        }
+        UpdateVisibility();
+        m_attrInCombat.Set(a_nCombatState == COMBAT_STATE_COMBAT);
+    }
 }
 
 // PC 0x006B0980
