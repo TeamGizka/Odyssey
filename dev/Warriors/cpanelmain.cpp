@@ -17,6 +17,8 @@
 #include "ccampaign.h"
 #include "croom.h"
 #include "cguiareatransition.h"
+#include "cwartlktable.h"
+#include "cobjectid.h"
 #include "../Aurora/aurgui.h"
 #include "../Aurora/aurrenderdx.h"
 
@@ -128,6 +130,78 @@ void CPanelConversationEntry::Draw(float fElapsed)
     m_lbEntry.m_bEnabled = bEnabled;
 }
 
+// PC 0x00560540
+void CPanelConversationEntry::SetEntry(const CExoLocString& lsText, unsigned long oidSpeaker, unsigned char nGender)
+{
+    CGuiManager::m_MouseInfo.HideMouseCursor();
+
+    CExoString sText;
+    sText = lsText.GetString(nGender);
+
+    CGameObject* pSpeaker = g_pAppBase->m_pCampaign->GetGameObject(oidSpeaker);
+    CWarTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
+    pTlkTable->m_pObject = pSpeaker;
+    pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
+    pTlkTable->m_bUseObject = FALSE;
+    pTlkTable->m_nReserved88 = 0;
+    pTlkTable->ParseStrInternal(sText);
+
+    CGuiControl* pProto = m_lbEntry.m_pProtoItem;
+    CGuiLabel* pLabel = new CGuiLabel();
+    pLabel->Initialize(pProto->m_cExtent, (CGuiLabel*)pProto);
+    pLabel->m_cText.m_cParams.SetText(sText);
+    CGuiExtent cExtent = pLabel->m_cExtent;
+    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+    pLabel->SetExtent(cExtent);
+    m_lbEntry.AddControls((CGuiControl**)&pLabel, 1, TRUE, FALSE, FALSE, TRUE);
+    ResizePanel(0.0f);
+}
+
+// PC 0x0055E260
+void CPanelConversationEntry::ResizePanel(float fDuration)
+{
+    CGuiControl* pControl = m_lbEntry.GetControl(0);
+    if (pControl != NULL)
+    {
+        int nIdealHeight = ((CGuiLabel*)pControl)->m_cText.GetIdealHeight(-1);
+        int nHeight = m_lbEntry.m_bEnabled ? nIdealHeight : 0;
+        if (nHeight > 0)
+        {
+            nHeight += m_nListTop + m_nListBottomMargin;
+        }
+        int nPanelHeight = GetPanelSizeHeight();
+        CGuiExtent cPanelExtent = m_cExtent;
+        CGuiExtent cListExtent = m_lbEntry.m_cExtent;
+        if (nHeight <= nPanelHeight || nHeight >= nPanelHeight + (nPanelHeight >> 2))
+        {
+            nHeight = GetPanelSizeHeight();
+        }
+        cPanelExtent.m_nHeight = nHeight;
+        cListExtent.m_nHeight = nHeight - m_nListBottomMargin - m_nListTop;
+        if (nIdealHeight < cListExtent.m_nHeight)
+        {
+            nIdealHeight = cListExtent.m_nHeight;
+        }
+
+        CGuiExtent cItemExtent = pControl->m_cExtent;
+        cItemExtent.m_nHeight = nIdealHeight;
+        pControl->SetExtent(cItemExtent);
+        m_lbEntry.m_bItemsOversized = nIdealHeight > cListExtent.m_nHeight;
+
+        m_cEventScheduler.AddEventMove(m_cExtent, cPanelExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
+        m_lbEntry.m_cEventScheduler.AddEventMove(m_lbEntry.m_cExtent, cListExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    }
+    else
+    {
+        CGuiExtent cPanelExtent = m_cExtent;
+        CGuiExtent cListExtent = m_lbEntry.m_cExtent;
+        cPanelExtent.m_nHeight = GetPanelSizeHeight();
+        cListExtent.m_nHeight = cPanelExtent.m_nHeight - cListExtent.m_nTop;
+        m_cEventScheduler.AddEventMove(m_cExtent, cPanelExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
+        m_lbEntry.m_cEventScheduler.AddEventMove(m_lbEntry.m_cExtent, cListExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    }
+}
+
 // PC 0x0055E4A0
 void CPanelConversationEntry::SetPanelSize(ePanelSize nPanelSize, float fScale)
 {
@@ -148,6 +222,37 @@ CExoString CPanelConversationEntry::GetEntryText()
         sText = pLabel->m_cText.m_cParams.m_sText;
     }
     return sText;
+}
+
+// PC 0x005606D0
+CPanelConversationReply::CPanelConversationReply(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    m_bNoReplies = TRUE;
+    m_oidPlayer = CObjectId::INVALID_ID;
+    m_oidOwner = (unsigned long)-1;
+    m_nSelectedReply = -1;
+    StartLoadFromLayout("lti_convorep");
+    InitControl(m_lbReplies, "ListBoxReply", TRUE);
+    InitControl(m_lblArrowLeft, "LabelArrowLeft", TRUE);
+    InitControl(m_lblArrowRight, "LabelArrowRight", TRUE);
+    AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelConversationReply::OnRStickUp);
+    AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelConversationReply::OnRStickDown);
+    StopLoadFromLayout();
+    SetActiveControl(&m_lbReplies, FALSE);
+    m_lblArrowLeft.m_bEnabled = FALSE;
+    m_lblArrowRight.m_bEnabled = FALSE;
+
+    m_nListTop = m_lbReplies.m_cExtent.m_nTop;
+    m_nListBottomMargin = m_cExtent.m_nHeight - m_lbReplies.m_cExtent.m_nHeight - m_nListTop;
+    m_lbReplies.m_bClipItems = TRUE;
+
+    CGuiExtent cExtent = m_cExtent;
+    cExtent.m_nTop += cExtent.m_nHeight;
+    cExtent.m_nHeight = 0;
+    SetExtent(cExtent);
+    m_bReplying = FALSE;
+    m_lbReplies.m_bMouseScrolling = TRUE;
 }
 
 // PC 0x0055E770
@@ -173,6 +278,30 @@ CGuiObject* CPanelConversationReply::HitCheckMouse(int nX, int nY)
 {
     CGuiPanel::HitCheckMouse(nX, nY);
     return this;
+}
+
+// PC 0x0055E4C0
+void CPanelConversationReply::HandleInputEvent(int nEvent, long nParam)
+{
+    if (m_bReplying)
+    {
+        if (nEvent == GUIEVENT_MOUSE_DOWN)
+        {
+            if (m_lbReplies.GetSelectedControl() != NULL)
+            {
+                OnSelectButton(m_lbReplies.GetSelectedControl(), 1);
+            }
+            return;
+        }
+        CGuiPanel::HandleInputEvent(nEvent, nParam);
+        return;
+    }
+
+    if (!m_bNoReplies && m_lbReplies.GetNumItems() > 0)
+    {
+        CGuiManager::m_MouseInfo.ShowMouseCursor();
+    }
+    CGuiPanel::HandleInputEvent(nEvent, nParam);
 }
 
 // PC 0x0055E540
@@ -217,6 +346,32 @@ void CPanelConversationReply::OnExitButton(CGuiControl* pControl, long nParam)
     {
         pLabel->m_cText.m_cParams.SetColor(Vector(0.91f, 0.91f, 0.91f));
     }
+}
+
+// PC 0x0055C2A0
+CPanelFloatingText::CPanelFloatingText(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    StartLoadFromLayout("floatingtext");
+    InitControl(m_lblText, "LabelFloatingText", TRUE);
+    InitControl(m_lblClose, "LabelClose", TRUE);
+
+    CExoString sClose = m_lblClose.m_cText.m_cParams.m_sText;
+    CWarTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
+    pTlkTable->m_pObject = NULL;
+    pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
+    pTlkTable->m_bUseObject = TRUE;
+    pTlkTable->m_nReserved88 = 0;
+    pTlkTable->ParseStrInternal(sClose);
+    CAurGUIStringInternal* pString = m_lblClose.m_cText.m_pString;
+    pString->SetString(sClose.CStr());
+
+    StopLoadFromLayout();
+    SetActiveControl(&m_lblText, FALSE);
+    m_nRight = m_cExtent.m_nLeft + m_cExtent.m_nWidth;
+    m_nBottom = m_cExtent.m_nTop + m_cExtent.m_nHeight;
+    m_nWidth = m_cExtent.m_nWidth;
+    m_oidSpeaker = (unsigned long)-1;
 }
 
 // PC 0x0055D840
@@ -720,7 +875,6 @@ void CManagerWarriors::SetHelpBarText(const CExoString& sText)
         pHelpBar->SetHelpText(sText);
     }
 }
-
 
 // PC 0x0055BC70
 CPanelStatic::CPanelStatic(CGuiManager* pManager)

@@ -49,27 +49,6 @@ public:
 };
 
 ///////////////////////////////////////////////////////////////////////////////
-//  CPanelFloatingText
-//
-//  The text spoken over the head of an object.
-///////////////////////////////////////////////////////////////////////////////
-class CPanelFloatingText : public CGuiPanel
-{
-public:
-    CPanelFloatingText(CManagerWarriors* pManager);
-    virtual ~CPanelFloatingText();
-
-    void SetText(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender, int bBark);
-    void ResizeForCurrentText();
-
-    CGuiLabel m_lblText;                    // +212
-    CGuiLabel m_lblTextShadow;              // +708
-    CGuiLabel m_lblName;                    // +1204
-    unsigned char m_pReserved1700[12];      // +1700, not named yet
-    unsigned long m_oidSpeaker;             // +1712
-};
-
-///////////////////////////////////////////////////////////////////////////////
 //  CPanelConversationEntry
 ///////////////////////////////////////////////////////////////////////////////
 class CPanelConversationEntry : public CGuiPanel
@@ -77,7 +56,9 @@ class CPanelConversationEntry : public CGuiPanel
 public:
     enum ePanelSize
     {
-        PANEL_SIZE_SMALL = 0
+        PANEL_SIZE_SMALL = 0,
+        PANEL_SIZE_MEDIUM,
+        PANEL_SIZE_LARGE
     };
 
     CPanelConversationEntry(CManagerWarriors* pManager);
@@ -89,6 +70,23 @@ public:
     void ResizePanel(float fScale);
     void SetPanelSize(ePanelSize nPanelSize, float fScale);
     CExoString GetEntryText();
+    int GetPanelSizeHeight()
+    {
+        int nHeight = 0;
+        switch (m_nPanelSize)
+        {
+        case PANEL_SIZE_SMALL:
+            nHeight = 0;
+            break;
+        case PANEL_SIZE_MEDIUM:
+            nHeight = 81;
+            break;
+        case PANEL_SIZE_LARGE:
+            nHeight = 121;
+            break;
+        }
+        return nHeight;
+    }
 
     CGuiListBox m_lbEntry;
     int m_nListTop;                         // +1568
@@ -124,12 +122,40 @@ public:
     void SetPanelSize(ePanelSize nPanelSize, float fScale);
 
     CGuiListBox m_lbReplies;
-    CGuiLabel m_lblTop;                     // +1568, not named yet
-    CGuiLabel m_lblBottom;                  // +2064, not named yet
-    int m_nReserved2560;                    // +2560, not named yet
-    unsigned char m_pReserved2564[28];      // +2564, not named yet
+    CGuiLabel m_lblArrowLeft;               // +1568
+    CGuiLabel m_lblArrowRight;              // +2064
+    int m_bNoReplies;                       // +2560
+    unsigned long m_oidOwner;               // +2564
+    unsigned long m_oidPlayer;              // +2568
+    unsigned long m_nEntry;                 // +2572
+    int m_bEndOfConversation;               // +2576
+    int m_nSelectedReply;                   // +2580
+    int m_nListTop;                         // +2584
+    int m_nListBottomMargin;                // +2588
     ePanelSize m_nPanelSize;                // +2592
     int m_bReplying;                        // +2596
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CPanelFloatingText
+//
+//  The text spoken over the head of an object, with a close label below it.
+///////////////////////////////////////////////////////////////////////////////
+class CPanelFloatingText : public CGuiPanel
+{
+public:
+    CPanelFloatingText(CManagerWarriors* pManager);
+
+    void ResizeForCurrentText();
+    void SetText(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender, int bBark);
+
+    CGuiLabel m_lblText;                    // +212
+    CGuiLabel m_lblClose;                   // +708
+    CGuiLabel m_lblIcon;                    // +1204
+    int m_nRight;                           // +1700
+    int m_nBottom;                          // +1704
+    int m_nWidth;                           // +1708
+    unsigned long m_oidSpeaker;             // +1712
 };
 
 ///////////////////////////////////////////////////////////////////////////////

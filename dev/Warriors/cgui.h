@@ -30,8 +30,8 @@ public:
     void DoMouseEvents();
     static void ReleaseMouse(CGuiObject* pObject);
     void GetGUILocalCoords(CGuiObject* pObject, int& nX, int& nY);
-    static void ShowMouseCursor();
-    static void HideMouseCursor();
+    void ShowMouseCursor();
+    void HideMouseCursor();
 
     static CGuiObject* g_pMouseCapture;
     static CGuiBorder* g_pCursor;
