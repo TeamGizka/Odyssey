@@ -1,6 +1,7 @@
 #ifndef AURRENDERDX_H
 #define AURRENDERDX_H
 
+#include <d3d9.h>
 #include "../Math3D/math3d.h"
 #include "aurlist.h"
 
@@ -18,6 +19,59 @@ enum AuroraPrimitiveTypes
     PRIMITIVE_QUAD_STRIP = 7,
     PRIMITIVE_POLYGON = 8,
     PRIMITIVE_LINE_LOOP = 9
+};
+
+enum AuroraStreamMode
+{
+    STREAM_POSITION = 0,
+    STREAM_TEXCOORD = 1,
+    STREAM_COLOR = 2,
+    STREAM_NORMAL = 3
+};
+
+enum AuroraEnableEnums
+{
+    ENABLE_BLEND = 0,
+    ENABLE_ALPHA_TEST = 1,
+    ENABLE_FOG = 2,
+    ENABLE_CULL_FACE = 3,
+    ENABLE_TEXTURE_2D = 4,
+    ENABLE_LIGHTING = 5,
+    ENABLE_TEXTURE_GEN_S = 6,
+    ENABLE_TEXTURE_GEN_T = 7,
+    ENABLE_TEXTURE_GEN_R = 8,
+    ENABLE_VERTEX_PROGRAM = 9,
+    ENABLE_STENCIL_TEST = 10,
+    ENABLE_DEPTH_TEST = 11,
+    ENABLE_TEXTURE_CUBE_MAP = 12,
+    ENABLE_NORMALIZE = 13,
+    FOG_START = 15,
+    FOG_END = 16,
+    FOG_DENSITY = 17,
+    FOG_COLOR = 18
+};
+
+enum AuroraFogModes
+{
+    FOG_LINEAR = 0
+};
+
+enum AuroraTexParamTargets
+{
+    TEXPARAM_TARGET_2D = 0
+};
+
+enum AuroraTexParamModes
+{
+    TEXPARAM_NONE = 0,
+    TEXPARAM_CLAMP = 1,
+    TEXPARAM_CLAMP_TO_EDGE = 2,
+    TEXPARAM_REPEAT = 3,
+    TEXPARAM_WRAP = 4,
+    TEXPARAM_MIRROR = 5,
+    TEXPARAM_LINEAR_MIPMAP_LINEAR = 6,
+    TEXPARAM_LINEAR_MIPMAP_NEAREST = 7,
+    TEXPARAM_LINEAR_MIPMAP_NONE = 8
 };
 
 enum AuroraFillModes
@@ -39,10 +93,103 @@ extern int rendervolumesassolids;
 extern int g_nScreenWidth;
 extern int g_nScreenHeight;
 
+class CAurTexture;
+class ImmRender;
+
+extern int doframebuffer;
+extern bool bInD3dScene;
+extern D3DRENDERSTATETYPE enableTranslationTable[];
+extern D3DSAMPLERSTATETYPE texParamTranslationTable[];
+
+class AuroraShaderObject
+{
+public:
+    AuroraShaderObject()
+    {
+        m_pVertexShader = 0;
+        m_pDeclaration = 0;
+    }
+    ~AuroraShaderObject()
+    {
+        if (m_pVertexShader != 0)
+        {
+            m_pVertexShader->Release();
+            m_pVertexShader = 0;
+        }
+        if (m_pDeclaration != 0)
+        {
+            m_pDeclaration->Release();
+            m_pDeclaration = 0;
+        }
+    }
+
+    IDirect3DVertexShader9* m_pVertexShader;
+    IDirect3DVertexDeclaration9* m_pDeclaration;
+};
+
 class D3DRender
 {
 public:
     enum { INVALID_POOL = 0xFFFFFFFF };
+
+    static void SetShockDistortionTexture(CAurTexture* pTexture);
+    static void SetAccumulationMaskTexture(CAurTexture* pTexture);
+    static void EndFrameBufferModifications();
+    static void ResetAntiAliasingFrameBuffer(int nMode);
+    static void SetFogMode(Aurora::AuroraFogModes nMode);
+    static void SetFogModef(Aurora::AuroraEnableEnums nMode, float fValue);
+    static void SetFogModev(Aurora::AuroraEnableEnums nMode, const Vector& vValue);
+    static void SetTextureParameteri(Aurora::AuroraTexParamTargets nTarget,
+                                     Aurora::AuroraTexParamModes nMode, int nValue);
+    static void SetVertexBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount);
+    static void SetNormalBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount);
+    static void SetTexCoordBuffer(unsigned int nStride, unsigned int nOffset, unsigned int nPool, int nCount);
+    static void SetMipMapLODBias(int nStage, float fBias);
+    static void SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1);
+    static void SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3);
+    static void BeginImmediatePrimitive(Aurora::AuroraPrimitiveTypes nType);
+    static void EndImmediatePrimitive(unsigned int nFlags);
+    static void BeginScene();
+    static void EndScene(int bPresent);
+    static void* BeginSoftwareSkinning();
+    static void EndSoftwareSkinning();
+    static void SetMultiSampleType(D3DMULTISAMPLE_TYPE nType);
+    static void ShutdownPool();
+    static void SetD3DDevice(IDirect3DDevice9* pDevice);
+    static void ShutdownForDevice();
+    static void InitRenderSystemForDevice();
+    static void SetUpMatrixConstantsForShaders();
+    static void RestoreVertexBuffer(unsigned int nPool);
+    static IDirect3DVertexBuffer9* GetPool(unsigned int nPool);
+    static void DeleteProgramsNV(unsigned int nCount, unsigned int* pnPrograms);
+    static bool IsProgramNV(unsigned int nProgram);
+    static void SetFrameBufferTexturesLoaded(bool bLoaded);
+    static void AllocateClassTextures(bool bLowRes);
+    static void DestroyClassTextures();
+    static void InitBrightenCurves(bool bUseGamma);
+    static void ShutdownBrightenCurves();
+
+    static IDirect3DDevice9* cm_lpd3dDevice;
+    static CAurTexture* m_pShockDistortionTexture;
+    static CAurTexture* m_pAccumulationMaskTexture;
+    static int cm_nResetAliasingMode;
+    static int cm_nAliasingMode;
+    static IDirect3DTexture9* cm_FrameBufTargetTexture;
+    static IDirect3DTexture9* cm_LowResFrameBufTargetTexture;
+    static IDirect3DSurface9* cm_TextureDepthBuffer;
+    static unsigned int cm_uiCurrentStage;
+    static ImmRender* m_pImmRender;
+    static IDirect3DVertexBuffer9* lpVbSkin;
+    static D3DMULTISAMPLE_TYPE cm_nMultiSampleType;
+    static List<AuroraShaderObject*> cm_listShaderObjects;
+    static bool cm_bPixelFlareThreshholdDirty;
+    static IDirect3DTexture9* cm_PFRedTextureF;
+    static IDirect3DTexture9* cm_PFGreenTextureF;
+    static IDirect3DTexture9* cm_PFBlueTextureF;
+    static IDirect3DTexture9* cm_PFRenderTarget;
+    static IDirect3DTexture9* cm_PFHalfTarget;
+    static IDirect3DTexture9* cm_PFQuarterTarget1;
+    static IDirect3DTexture9* cm_PFQuarterTarget2;
 
     static void DeletePool(unsigned int nPool);
     static void SetMatrixMode(int nMode)

@@ -52,6 +52,7 @@ void AurTextureEnableLowEndEnvMapping(Vector vColor);
 void AurTextureDisableLowEndEnvMapping();
 void AurTextureForceControllerUpdate();
 
+void AurTextureAddRef(CAurTexture* pTexture);
 void AurTextureRelease(CAurTexture* pTexture);
 CAurTexture* AurTextureGet(char* sName, CAurTexture* pReference, char* sExtra,
                            int* pTXI, int nNumTXI);
