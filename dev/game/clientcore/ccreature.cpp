@@ -1,9 +1,29 @@
 #include "ccreature.h"
+#include "cclientexoapp.h"
 
 // PC 0x0069E480
 void CCCreature::SetIsHero(bool a_bIsHero)
 {
     m_bIsHero = a_bIsHero;
+}
+
+// PC 0x0069EB30
+void CCCreature::OnEffectsChanged()
+{
+    m_bEffectsChanged = true;
+}
+
+// PC 0x0069EBB0
+void CCCreature::SetMovementEnabled(bool a_bEnabled)
+{
+    m_nMovementEnabled = a_bEnabled;
+    UpdateMovementEnabled(a_bEnabled);
+}
+
+// PC 0x0069EBD0
+void CCCreature::RefreshMovementEnabled()
+{
+    UpdateMovementEnabled(m_nMovementEnabled > 0);
 }
 
 // PC 0x0069EE60
@@ -23,6 +43,20 @@ int CCCreature::GetLevelOfDetail() const
 void CCCreature::SetWeaponState(int nWeaponState)
 {
     CCObject::SetWeaponState(nWeaponState);
+}
+
+// PC 0x0069F590
+void CCCreature::SetEffectsVisible(bool bVisible)
+{
+    CCObject::SetEffectsVisible(bVisible);
+    if (bVisible)
+    {
+        GetLookAtController()->Enable();
+    }
+    else
+    {
+        GetLookAtController()->Disable();
+    }
 }
 
 // PC 0x006A0160
@@ -50,6 +84,31 @@ void CCCreature::OnOrientationChanged()
     SetTurning(false);
 }
 
+// PC 0x006A0E10
+void CCCreature::OnAnimatedMoveEnd()
+{
+    SetMovementEnabled(true);
+    ClearAnimatePosition();
+}
+
+// PC 0x006A0E30
+void CCCreature::AdjustMovementEnabled(bool a_bEnable)
+{
+    bool bWasEnabled = m_nMovementEnabled > 0;
+    m_nMovementEnabled += a_bEnable ? 1 : -1;
+    bool bEnabled = m_nMovementEnabled > 0;
+    if (bWasEnabled != bEnabled)
+    {
+        UpdateMovementEnabled(bEnabled);
+    }
+}
+
+// PC 0x006A0E70
+bool CCCreature::IsSelectable() const
+{
+    return CCObject::IsSelectable() && (m_attrIsInParty.GetValue() || m_nStealthMode == 0);
+}
+
 // PC 0x006A0EA0
 void CCCreature::SetSelectable(bool bSelectable)
 {
@@ -63,6 +122,63 @@ void CCCreature::SetSelectable(bool bSelectable)
     }
 }
 
+// PC 0x006A21A0
+float CCCreature::GetPersonalSpace() const
+{
+    if (m_pAppearance != NULL)
+    {
+        return m_pAppearance->m_fPersonalSpace;
+    }
+    return 0.0f;
+}
+
+// PC 0x006A2CC0
+CCParty* CCCreature::GetParty() const
+{
+    CCPlayer* pPlayer = g_pAppManager->m_pPlayer;
+    if (pPlayer != NULL)
+    {
+        return pPlayer->m_pParty;
+    }
+    return NULL;
+}
+
+// PC 0x006A3650
+unsigned char CCCreature::GetGender() const
+{
+    return m_pAppearance->m_nBodyType;
+}
+
+// PC 0x006A3750
+BOOL CCCreature::IsImmortal() const
+{
+    bool bDeathBlow = GetCurrentCommandType() == COMMAND_TYPE_DEATHBLOW;
+    return m_bImmortal != FALSE || bDeathBlow;
+}
+
+// PC 0x006A53D0
+void CCCreature::ClearPositionUpdate()
+{
+    CCObject::ClearPositionUpdate();
+    RefreshLookAt();
+}
+
+// PC 0x006A7DD0
+void CCCreature::SetCurrentHealth(int nHealth, bool bNotify)
+{
+    if (m_attrStats.GetValue() != NULL)
+    {
+        m_attrStats.Get()->SetCurrentValue(PROPERTY_DEPLETABLE_HEALTH, (float)nHealth, bNotify);
+    }
+}
+
+// PC 0x006A9460
+void CCCreature::DestroyVisualEffects()
+{
+    SetGroundRing(0, false);
+    CCObject::DestroyVisualEffects();
+}
+
 // PC 0x006B8450
 void CCCreature::SetGroupId(int nGroupId)
 {
@@ -71,5 +187,28 @@ void CCCreature::SetGroupId(int nGroupId)
     {
         m_nGroupId = nGroupId;
         OnGroupIdChanged(nOldGroupId, nGroupId);
+    }
+}
+
+
+// PC 0x006BA790
+void CCCreature::EnableMovement(bool bEnable)
+{
+    SetMovementEnabled(bEnable);
+}
+
+// PC 0x006BA810
+bool CCCreature::IsTargetableFlagSet() const
+{
+    return (m_bTargetable && m_nStealthMode == 0) || m_attrIsInParty.GetValue();
+}
+
+// PC 0x006BA870
+void CCCreature::ClearAnimatePosition()
+{
+    if (m_bAnimatePosition)
+    {
+        m_bAnimatePosition = false;
+        UpdateMovementController(false);
     }
 }

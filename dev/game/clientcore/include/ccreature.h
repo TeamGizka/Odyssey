@@ -6,6 +6,7 @@
 #include "sscriptevent.h"
 
 class CCItem;
+class CCParty;
 class PartyTactics;
 
 class CDriveController
@@ -25,6 +26,7 @@ public:
     void ClearPartyData();
     int GetAutoLevelMode();
     void SetAutoLevel(int a_nAutoLevel);
+    void SetCurrentValue(int a_nProperty, float a_fValue, bool a_bNotify);
     void CreatePlayerStats();
     void NotifyPartyChange(int a_nChange, CCCreature* a_pCreature);
     void NotifyPartyRemove(int a_nChange, CCCreature* a_pCreature);
@@ -60,6 +62,8 @@ class CreatureAppearance
 public:
     unsigned char m_aAppearanceData[80];
     unsigned char m_nBodyType;
+    unsigned char m_aAppearanceInfo[15];
+    float         m_fPersonalSpace;
 };
 
 class CreatureController
@@ -73,6 +77,15 @@ const int ABILITY_SKILL_SENSE_DARKSPAWN = 4050;
 const int ABILITY_SKILL_SURVIVAL_4 = 100054;
 const int ABILITY_TYPE_SKILL = 3;
 const int PROPERTY_SIMPLE_LEVEL = 15;
+const int PROPERTY_DEPLETABLE_HEALTH = 7;
+const int COMMAND_TYPE_DEATHBLOW = 38;
+
+class PartLookAtController
+{
+public:
+    void Enable();
+    void Disable();
+};
 
 class CCreatureAttribute : public SmartData::SmartObject
 {
@@ -151,20 +164,48 @@ public:
     CommandEventData* GetCommandData();
     virtual void OnOrientationChanged();
     void OnGroupIdChanged(int a_nOldGroupId, int a_nNewGroupId);
+    virtual void OnEffectsChanged();
+    virtual void EnableMovement(bool bEnable);
+    virtual void ClearPositionUpdate();
+    virtual void DestroyVisualEffects();
+    virtual void ClearAnimatePosition();
+    virtual float GetPersonalSpace() const;
+    virtual bool IsSelectable() const;
+    virtual bool IsTargetableFlagSet() const;
+    virtual void SetCurrentHealth(int nHealth, bool bNotify);
+    virtual BOOL IsImmortal() const;
+    virtual void SetEffectsVisible(bool bVisible);
+    void UpdateMovementEnabled(bool a_bEnabled);
+    void SetMovementEnabled(bool a_bEnabled);
+    void RefreshMovementEnabled();
+    void AdjustMovementEnabled(bool a_bEnable);
+    void OnAnimatedMoveEnd();
+    void SetGroundRing(int a_nEffect, bool a_bForce);
+    void RefreshLookAt();
+    PartLookAtController* GetLookAtController();
+    void UpdateMovementController(bool a_bAnimated);
+    CCParty* GetParty() const;
+    unsigned char GetGender() const;
 
-    unsigned char m_aCreatureHeader[228];
+    unsigned char m_aCreatureHeader[180];
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIsInParty;
+    unsigned char m_aPartyState[32];
     SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAttributes;
     unsigned char m_aCreatureState[192];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIsSummonedCreature;
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrSummonedCreatureID;
     unsigned char m_aActionState[320];
     CDriveController* m_pDriveController;
-    unsigned char m_aMovementState[84];
+    unsigned char m_aMovementState[16];
+    int           m_nMovementEnabled;
+    unsigned char m_aMovementData[52];
     CreatureAppearance* m_pAppearance;
-    unsigned char m_aAppearanceState[4];
+    unsigned char m_aAppearanceState[16];
     SmartData::Attribute<CCCreatureStats*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrStats;
     bool          m_bIsHero;
-    unsigned char m_aCombatState[36];
+    unsigned char m_aCombatState[27];
+    int           m_nStealthMode;
+    unsigned char m_aStealthState[5];
     bool          m_bSelectable;
     unsigned char m_aCommandState[838];
     bool          m_bTurnStateSet;
@@ -180,7 +221,9 @@ public:
     SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrEquipment;
     SmartData::Attribute<CreatureQuickbarSet*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrQuickbars;
     SmartData::Attribute<PartyTactics*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrTactics;
-    unsigned char m_aMapState[164];
+    unsigned char m_aMapState[45];
+    bool          m_bEffectsChanged;
+    unsigned char m_aMapData[118];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowAsAllyOnMap;
     unsigned char m_aCreatureTail[60];
     float         m_fSelectionTimer;

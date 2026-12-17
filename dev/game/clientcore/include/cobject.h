@@ -222,7 +222,7 @@ public:
     virtual void AnimatePositionAndOrientation(float fDeltaTime);
     virtual void OnAnimatedMove(float fDeltaTime, const Vector3& vPosition, void* pMotion) {}
     virtual int GetPendingActionCount() const { return -1; }
-    virtual void OnTargetChanged(int nTarget, int nReason) {}
+    virtual void SetCurrentHealth(int nHealth, bool bNotify) {}
     virtual int GetAttackTarget() const { return -1; }
     virtual void OnCombatStateChanged(int nState) {}
     virtual void SetName(const ECBase::ECString& sName);
@@ -239,7 +239,7 @@ public:
     virtual void LoadAppearance() = 0;
     virtual void OnAppearanceLoaded(int nAppearance) {}
     virtual void SetPlot(bool bPlot);
-    virtual int GetCurrentEventId() const;
+    virtual BOOL IsImmortal() const { return m_bImmortal; }
     virtual void SetImmortal(int bImmortal);
     virtual void SetGroupId(int nGroupId);
     virtual bool IsHostile() const { return false; }
@@ -313,6 +313,7 @@ public:
     void PushPreConversationLevelOfDetail();
     void PopPreConversationLevelOfDetail();
     int HasNoPendingActions() const;
+    int GetCurrentCommandType() const;
     static float GetCombinedPersonalSpace(CCObject* pFirst, CCObject* pSecond);
     bool IsLoopingAnimation(int nAnimation) const;
     void UpdateGroundData();

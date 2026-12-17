@@ -59,7 +59,7 @@ public:
     virtual void* GetEffectContext() const = 0;
     virtual void PlayEffectAnimation(int nAnimation);
     virtual void OnEffectsChanged();
-    virtual void OnEffectRemoved(CCEffect* pEffect);
+    virtual void EnableMovement(bool bEnable);
     virtual int ApplyVisualEffect(CCEffect* pEffect);
     virtual int HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Vector3* pSource, const Vector3* pTarget);
     virtual void RemoveVisualEffect(int nEffectId, int nTarget);
