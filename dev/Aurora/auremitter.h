@@ -44,6 +44,9 @@ class Plane;
 extern int totalparticles;
 extern Scene* currentscene;
 extern float birth;
+extern int totalrenderedparticles;
+extern int totalanimatedparticles;
+extern int totaldeferedparticles;
 
 enum AuroraBoundsType
 {
@@ -338,6 +341,10 @@ public:
     virtual void Update(float fTimeStep) = 0;
     virtual void CalculateRadius();
     virtual LightningEmitter* AsLightningEmitter() { return 0; }
+
+    void AnimateParticles(float fTimeStep);
+    void DoPreRendering(Scene* pScene, float fTimeStep);
+    void DoPostRendering();
 
     virtual void ISRDoPreRendering(Scene* pScene, float fDistance);
     virtual int ISRShouldTestVisibility();

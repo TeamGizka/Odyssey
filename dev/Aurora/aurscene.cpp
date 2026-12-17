@@ -168,6 +168,20 @@ void CAurRenderOptions::SetClothLODFar(float fDistance)
     g_fClothLODFar = fDistance;
 }
 //
+// PC 0x005E69E0
+SingleEmitterContainer::SingleEmitterContainer(PartEmitter* pEmitter)
+{
+    m_pEmitter = pEmitter;
+    if (pEmitter->m_pAurObject == 0)
+    {
+        m_vPosition = pEmitter->m_vPosition;
+    }
+    else
+    {
+        Quaternion qOrientation;
+        pEmitter->GetWorld(m_vPosition, qOrientation);
+    }
+}
 // PC 0x005E6AA0
 PartEmitter** SingleEmitterContainer::GetEmitterList()
 {
@@ -595,6 +609,57 @@ void Scene::EnableDesignerCutScene(bool bEnable)
         }
     }
 }
+// PC 0x005E8700
+void Scene::DoPreRendering(List<int>* pVisible)
+{
+    int i;
+
+    totalrenderedparticles = 0;
+    totalanimatedparticles = 0;
+    totaldeferedparticles = 0;
+
+    for (i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
+    {
+        for (int j = 0; j < sortedbuckets[i].m_nCount; j++)
+        {
+            sortedbuckets[i][j]->ISRDoPreRendering(this, DeltaT);
+        }
+    }
+
+    for (i = 0; i < emitterbucket.m_nCount; i++)
+    {
+        emitterbucket[i]->DoPreRendering(this, DeltaT);
+    }
+
+    for (i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
+    {
+        qsort(sortedbuckets[i].m_pList, sortedbuckets[i].m_nCount,
+              sizeof(ISortedRenderable*), SortedRenderableCmp);
+    }
+
+    for (i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
+    {
+        DoVisibilityTests(&sortedbuckets[i], pVisible[i]);
+    }
+}
+// PC 0x005E8850
+void Scene::DoPostRendering()
+{
+    int i;
+
+    for (i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
+    {
+        for (int j = 0; j < sortedbuckets[i].m_nCount; j++)
+        {
+            sortedbuckets[i][j]->ISRDoPostRendering();
+        }
+    }
+
+    for (i = 0; i < emitterbucket.m_nCount; i++)
+    {
+        emitterbucket[i]->DoPostRendering();
+    }
+}
 // PC 0x005E9D80
 void Scene::AnimateCameras(float fTimeStep)
 {
@@ -1015,6 +1080,19 @@ const Vector& GobEmitterContainer::GetPosition() const
 void GobEmitterContainer::SortInternal()
 {
     qsort(m_lstEmitters.m_pList, m_lstEmitters.m_nCount, sizeof(PartEmitter*), GobEmitterCompare);
+}
+// PC 0x005ECEB0
+void Scene::UpdateEmitters()
+{
+    List<PartEmitter*> lstEmitters;
+    m_pSceneManager->GetAllEmitters(lstEmitters);
+    for (int i = 0; i < lstEmitters.m_nCount; i++)
+    {
+        for (int j = 0; j < 100; j++)
+        {
+            lstEmitters[i]->AnimateParticles(0.1f);
+        }
+    }
 }
 // PC 0x005ED8C0
 void Scene::ClearWalkability()
