@@ -2188,13 +2188,13 @@ bool CCObject::LoadDataFromGFF(MutableGFFStructInstance& gff)
             MutableGFFList<MutableGFFStructInstance> list = gff.GetList(GFF_FIELD_COMMAND_LIST);
             if (list.m_pAllocation && list.GetListSize())
             {
-                void* pCommandFactory = g_pAppManager->m_pServerAIMaster->m_pCommandFactory;
+                CSCommandHandler* pCommandHandler = g_pAppManager->m_pServerAIMaster->m_pCommandHandler;
                 for (unsigned int i = 0; i < list.GetListSize(); ++i)
                 {
                     MutableGFFStructInstance element = list.GetElement(i);
                     if (element.m_pAllocation)
                     {
-                        CSAICommand* pCommand = CSAICommand::Create(pCommandFactory);
+                        CSAICommand* pCommand = CSAICommand::Create(pCommandHandler);
                         if (pCommand->LoadFromGFF(0, 0, element))
                         {
                             m_lstCommands.AddTail(pCommand);

@@ -5976,3 +5976,1042 @@ int CVirtualMachineCommands::ExecuteCommandEvent(int nCommandId, int nParameters
     delete pEvent;
     return VM_SUCCESS;
 }
+
+// PC 0x0066E3A0
+void CVirtualMachineCommands::FreeCommand(CSAICommand*& pCommand)
+{
+    if (pCommand != NULL)
+    {
+        g_pAppManager->m_pServerAIMaster->m_pCommandHandler->m_Commands.Free(pCommand);
+    }
+}
+
+// PC 0x0066EB20
+int CVirtualMachineCommands::ExecuteCommandRemoveCommand(int nCommandId, int nParameters)
+{
+    CSAICommand* pCommand;
+    unsigned long oidObject;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_COMMAND, (void**)&pCommand))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCObject* pObject = g_pAppManager->GetObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        pObject->RemoveCommand(pCommand->m_nId);
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066EBA0
+int CVirtualMachineCommands::ExecuteCommandGetCommandType(int nCommandId, int nParameters)
+{
+    unsigned char nCommandType = COMMAND_TYPE_INVALID;
+    CSAICommand* pCommand = NULL;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_COMMAND, (void**)&pCommand))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pCommand != NULL)
+    {
+        nCommandType = pCommand->m_nCommandId;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nCommandType))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066EC10
+int CVirtualMachineCommands::ExecuteCommandGetCommandPriority(int nCommandId, int nParameters)
+{
+    CSAICommand* pCommand = NULL;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_COMMAND, (void**)&pCommand))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(0))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066EC70
+int CVirtualMachineCommands::ExecuteCommandGetCommandInt(int nCommandId, int nParameters)
+{
+    int nResult = 0;
+    CSAICommand* pCommand = NULL;
+    int nIndex = 0;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_COMMAND, (void**)&pCommand))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nIndex))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pCommand != NULL)
+    {
+        nResult = pCommand->m_pParameters->GetInteger(nIndex);
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nResult))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066ED10
+int CVirtualMachineCommands::ExecuteCommandSetCommandInt(int nCommandId, int nParameters)
+{
+    CSAICommand* pCommand = NULL;
+    int nIndex = 0;
+    int nValue = 0;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_COMMAND, (void**)&pCommand))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nValue))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nIndex))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pCommand != NULL)
+    {
+        pCommand->m_pParameters->SetInteger(nIndex, nValue);
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066EDB0
+int CVirtualMachineCommands::ExecuteCommandGetCommandFloat(int nCommandId, int nParameters)
+{
+    float fResult = 0.0f;
+    CSAICommand* pCommand = NULL;
+    int nIndex = 0;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_COMMAND, (void**)&pCommand))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nIndex))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pCommand != NULL)
+    {
+        fResult = pCommand->m_pParameters->GetFloat(nIndex);
+    }
+    if (!g_pVirtualMachine->StackPushFloat(fResult))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066EE60
+int CVirtualMachineCommands::ExecuteCommandSetCommandFloat(int nCommandId, int nParameters)
+{
+    float fValue = 0.0f;
+    CSAICommand* pCommand = NULL;
+    int nIndex = 0;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_COMMAND, (void**)&pCommand))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopFloat(&fValue))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nIndex))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pCommand != NULL)
+    {
+        pCommand->m_pParameters->SetFloat(nIndex, fValue);
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066EF20
+int CVirtualMachineCommands::ExecuteCommandGetCommandObject(int nCommandId, int nParameters)
+{
+    CSAICommand* pCommand = NULL;
+    int nIndex = 0;
+    unsigned long oidResult = VM_OBJECT_INVALID;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_COMMAND, (void**)&pCommand))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nIndex))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pCommand != NULL)
+    {
+        oidResult = pCommand->m_pParameters->GetObjectID(nIndex);
+    }
+    if (!g_pVirtualMachine->StackPushObject(oidResult))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066EFC0
+int CVirtualMachineCommands::ExecuteCommandSetCommandObject(int nCommandId, int nParameters)
+{
+    CSAICommand* pCommand = NULL;
+    int nIndex = 0;
+    unsigned long oidValue = VM_OBJECT_INVALID;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_COMMAND, (void**)&pCommand))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopObject(&oidValue))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nIndex))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pCommand != NULL)
+    {
+        pCommand->m_pParameters->SetObjectID(nIndex, oidValue);
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066E710
+int CVirtualMachineCommands::ExecuteCommandCommandAttack(int nCommandId, int nParameters)
+{
+    CSAICommand* pCommand = NULL;
+    unsigned long oidTarget;
+    if (!g_pVirtualMachine->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int nForcedResult = COMBAT_RESULT_INVALID;
+    if (nParameters > 1 && !g_pVirtualMachine->StackPopInteger(&nForcedResult))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    if (pAIMaster->m_pCommandHandler != NULL)
+    {
+        pCommand = pAIMaster->m_pCommandHandler->NewCommand();
+        if (pCommand != NULL)
+        {
+            CDataArrays* pParameters = new CDataArrays();
+            pParameters->SetObjectID(0, oidTarget);
+            pParameters->SetInteger(2, nForcedResult);
+            pCommand->SetCommandId(COMMAND_TYPE_ATTACK);
+            pCommand->m_pParameters = pParameters;
+        }
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066FDB0
+int CVirtualMachineCommands::ExecuteCommandCommandWait(int nCommandId, int nParameters)
+{
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    CSCommandHandler* pCommandHandler = pAIMaster->m_pCommandHandler;
+    CSAICommand* pCommand = NULL;
+    float fSeconds;
+    if (!g_pVirtualMachine->StackPopFloat(&fSeconds))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pCommandHandler != NULL)
+    {
+        pCommand = pCommandHandler->NewCommand();
+        CDataArrays* pParameters = new CDataArrays();
+        if (fSeconds <= 0.0f)
+        {
+            fSeconds = 0.0f;
+        }
+        pParameters->SetInteger(0, (int)(fSeconds * 1000.0f));
+        pCommand->SetCommandId(COMMAND_TYPE_WAIT);
+        pCommand->m_pParameters = pParameters;
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x00651150
+bool CVirtualMachineCommands::PopEquipParameters(int* pnSlot, int* pnWeaponSet)
+{
+    if (!g_pVirtualMachine->StackPopInteger(pnSlot))
+    {
+        return false;
+    }
+    return g_pVirtualMachine->StackPopInteger(pnWeaponSet) ? true : false;
+}
+
+// PC 0x0066E3F0
+int CVirtualMachineCommands::ExecuteCommandSetLocalCommand(int nCommandId, int nParameters)
+{
+    ECBase::ECString sVarName;
+    unsigned long oidObject;
+    CSAICommand* pCommand;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sVarName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_COMMAND, (void**)&pCommand))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptVarTable* pVarTable = NULL;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nObjectType == C_OBJECT_TYPE_AREA)
+        {
+            pVarTable = &pObject->AsArea()->m_ScriptVars;
+        }
+        else if (pObject->m_nObjectType == C_OBJECT_TYPE_MODULE)
+        {
+            pVarTable = &pObject->AsModule()->m_ScriptVars;
+        }
+        else if (pObject->AsObject() != NULL)
+        {
+            pVarTable = &pObject->AsObject()->m_ScriptVars;
+        }
+    }
+    if (pVarTable != NULL)
+    {
+        ECBase::ECIndexedString sName(g_pVirtualMachine->GetIndexedStringTable(), sVarName, 1);
+        pVarTable->SetCommand(sName, pCommand, false, true);
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066E860
+int CVirtualMachineCommands::ExecuteCommandCommandDeathBlow(int nCommandId, int nParameters)
+{
+    int nDeathType = 0;
+    unsigned long oidTarget = VM_OBJECT_INVALID;
+    if (!g_pVirtualMachine->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nDeathType))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (nParameters > 2 && !g_pVirtualMachine->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    CSCommandHandler* pCommandHandler = pAIMaster->m_pCommandHandler;
+    CSAICommand* pCommand = NULL;
+    if (pCommandHandler != NULL)
+    {
+        pCommand = pCommandHandler->NewCommand();
+        if (pCommand != NULL)
+        {
+            CDataArrays* pParameters = new CDataArrays();
+            pParameters->SetInteger(0, nDeathType);
+            pParameters->SetObjectID(0, oidTarget);
+            pCommand->m_pParameters = pParameters;
+            pCommand->SetCommandId(COMMAND_TYPE_DEATHBLOW);
+            pCommand->m_bStatic = TRUE;
+        }
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066F080
+int CVirtualMachineCommands::ExecuteCommandCommandMoveToLocation(int nCommandId, int nParameters)
+{
+    CSAICommand* pCommand = NULL;
+    int bRunToLocation = TRUE;
+    int bDeactivateAtEnd = FALSE;
+    CScriptLocation* pLocation;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_LOCATION, (void**)&pLocation))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&bRunToLocation))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (nParameters > 2 && !g_pVirtualMachine->StackPopInteger(&bDeactivateAtEnd))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    if (pAIMaster->m_pCommandHandler != NULL)
+    {
+        pCommand = pAIMaster->m_pCommandHandler->NewCommand();
+        CDataArrays* pParameters = new CDataArrays();
+        pParameters->SetBool(1, bRunToLocation);
+        pParameters->SetBool(10, bDeactivateAtEnd);
+        Vector3 vPosition;
+        vPosition.x = pLocation->m_vPosition.x;
+        vPosition.y = pLocation->m_vPosition.y;
+        vPosition.z = pLocation->m_vPosition.z;
+        pParameters->SetVector(0, vPosition);
+        Vector3 vOrientation;
+        vOrientation.x = pLocation->m_vOrientation.x;
+        vOrientation.y = pLocation->m_vOrientation.y;
+        vOrientation.z = pLocation->m_vOrientation.z;
+        pParameters->SetVector(1, vOrientation);
+        pCommand->SetCommandId(COMMAND_TYPE_MOVE_TO_LOCATION);
+        pCommand->m_pParameters = pParameters;
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pLocation != NULL)
+    {
+        delete pLocation;
+        pLocation = NULL;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066F260
+int CVirtualMachineCommands::ExecuteCommandCommandMoveToObject(int nCommandId, int nParameters)
+{
+    CSAICommand* pCommand = NULL;
+    unsigned long oidTarget;
+    int bRunToLocation;
+    float fMinRange;
+    int bUseOriginalPosition;
+    if (!g_pVirtualMachine->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&bRunToLocation))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopFloat(&fMinRange))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&bUseOriginalPosition))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    float fMaxRange = 0.0f;
+    if (!g_pVirtualMachine->StackPopFloat(&fMaxRange))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (fMaxRange < fMinRange)
+    {
+        fMaxRange = fMinRange;
+    }
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    if (pAIMaster->m_pCommandHandler != NULL)
+    {
+        pCommand = pAIMaster->m_pCommandHandler->NewCommand();
+        CDataArrays* pParameters = new CDataArrays();
+        pParameters->SetObjectID(0, oidTarget);
+        pParameters->SetBool(1, bRunToLocation);
+        pParameters->SetFloat(0, fMaxRange);
+        pParameters->SetFloat(1, fMinRange);
+        pParameters->SetBool(5, bUseOriginalPosition);
+        pCommand->SetCommandId(COMMAND_TYPE_MOVE_TO_OBJECT);
+        pCommand->m_pParameters = pParameters;
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066F430
+int CVirtualMachineCommands::ExecuteCommandCommandMoveAwayFromObject(int nCommandId, int nParameters)
+{
+    unsigned long oidTarget;
+    int bRunToLocation;
+    if (!g_pVirtualMachine->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    float fAwayDistance = 0.0f;
+    if (!g_pVirtualMachine->StackPopFloat(&fAwayDistance))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&bRunToLocation))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    CSCommandHandler* pCommandHandler = pAIMaster->m_pCommandHandler;
+    CSAICommand* pCommand = NULL;
+    if (pCommandHandler != NULL)
+    {
+        pCommand = pCommandHandler->NewCommand();
+        CDataArrays* pParameters = new CDataArrays();
+        pParameters->SetObjectID(0, oidTarget);
+        pParameters->SetBool(1, bRunToLocation);
+        pParameters->SetFloat(0, 0.5f);
+        pParameters->SetFloat(1, 0.0f);
+        pParameters->SetFloat(4, fAwayDistance);
+        pParameters->SetBool(5, TRUE);
+        pCommand->SetCommandId(COMMAND_TYPE_MOVE_TO_OBJECT);
+        pCommand->m_pParameters = pParameters;
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066F5C0
+int CVirtualMachineCommands::ExecuteCommandCommandFly(int nCommandId, int nParameters)
+{
+    CScriptLocation* pLocation = NULL;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_LOCATION, (void**)&pLocation))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int bIgnorePathing = FALSE;
+    if (nParameters > 1 && !g_pVirtualMachine->StackPopInteger(&bIgnorePathing))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    CSAICommand* pCommand = pAIMaster->m_pCommandHandler->NewCommand();
+    pCommand->SetCommandId(COMMAND_TYPE_FLY);
+    pCommand->m_bStatic = TRUE;
+    CDataArrays* pParameters = new CDataArrays();
+    Vector3 vPosition;
+    vPosition.x = pLocation->m_vPosition.x;
+    vPosition.y = pLocation->m_vPosition.y;
+    vPosition.z = pLocation->m_vPosition.z;
+    pParameters->SetVector(0, vPosition);
+    Vector3 vOrientation;
+    vOrientation.x = pLocation->m_vOrientation.x;
+    vOrientation.y = pLocation->m_vOrientation.y;
+    vOrientation.z = pLocation->m_vOrientation.z;
+    pParameters->SetVector(1, vOrientation);
+    pParameters->SetBool(0, bIgnorePathing != FALSE);
+    pCommand->m_pParameters = pParameters;
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pLocation != NULL)
+    {
+        delete pLocation;
+        pLocation = NULL;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066F770
+int CVirtualMachineCommands::ExecuteCommandCommandUseObject(int nCommandId, int nParameters)
+{
+    unsigned long oidTarget;
+    int nAction;
+    if (!g_pVirtualMachine->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nAction))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    CSCommandHandler* pCommandHandler = pAIMaster->m_pCommandHandler;
+    CSAICommand* pCommand = NULL;
+    if (pCommandHandler != NULL)
+    {
+        pCommand = pCommandHandler->NewCommand();
+        CDataArrays* pParameters = new CDataArrays();
+        pParameters->SetObjectID(0, oidTarget);
+        pParameters->SetInteger(0, nAction);
+        pCommand->SetCommandId(COMMAND_TYPE_USE_OBJECT);
+        pCommand->m_pParameters = pParameters;
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066F8B0
+int CVirtualMachineCommands::ExecuteCommandCommandEquipItem(int nCommandId, int nParameters)
+{
+    unsigned long oidItem;
+    if (!g_pVirtualMachine->StackPopObject(&oidItem))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    CSCommandHandler* pCommandHandler = pAIMaster->m_pCommandHandler;
+    CSAICommand* pCommand = NULL;
+    if (pCommandHandler != NULL)
+    {
+        pCommand = pCommandHandler->NewCommand();
+        CDataArrays* pParameters = new CDataArrays();
+        pParameters->SetObjectID(0, oidItem);
+        if (nCommandId == COMMAND_COMMANDEQUIPITEM)
+        {
+            int nSlot = 0;
+            int nWeaponSet = -1;
+            if (!PopEquipParameters(&nSlot, &nWeaponSet))
+            {
+                return VM_ERROR_STACK_UNDERFLOW;
+            }
+            pParameters->SetInteger(0, nSlot);
+            pParameters->SetInteger(1, nWeaponSet);
+            pCommand->SetCommandId(COMMAND_TYPE_EQUIP_ITEM);
+        }
+        else
+        {
+            pCommand->SetCommandId(COMMAND_TYPE_UNEQUIP_ITEM);
+        }
+        pCommand->m_pParameters = pParameters;
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066FA20
+int CVirtualMachineCommands::ExecuteCommandCommandSwitchWeaponSet(int nCommandId, int nParameters)
+{
+    int nWeaponSet;
+    if (!g_pVirtualMachine->StackPopInteger(&nWeaponSet))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    CSCommandHandler* pCommandHandler = pAIMaster->m_pCommandHandler;
+    CSAICommand* pCommand = pCommandHandler->NewCommand();
+    CDataArrays* pParameters = new CDataArrays();
+    pParameters->SetInteger(0, nWeaponSet);
+    pCommand->SetCommandId(COMMAND_TYPE_SWITCH_WEAPON_SETS);
+    pCommand->m_pParameters = pParameters;
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066FB30
+int CVirtualMachineCommands::ExecuteCommandCommandSheatheWeapons(int nCommandId, int nParameters)
+{
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    CSAICommand* pCommand = pAIMaster->m_pCommandHandler->NewCommand();
+    CDataArrays* pParameters = new CDataArrays();
+    if (nCommandId == COMMAND_COMMANDSHEATHEWEAPONS)
+    {
+        pParameters->SetInteger(0, 0);
+    }
+    else
+    {
+        pParameters->SetInteger(0, 1);
+    }
+    pCommand->SetCommandId(COMMAND_TYPE_SHEATHING);
+    pCommand->m_pParameters = pParameters;
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066FC20
+int CVirtualMachineCommands::ExecuteCommandCommandPlayAnimation(int nCommandId, int nParameters)
+{
+    int nAnimation = 0;
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    CSCommandHandler* pCommandHandler = pAIMaster->m_pCommandHandler;
+    CSAICommand* pCommand = NULL;
+    if (!g_pVirtualMachine->StackPopInteger(&nAnimation))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int nLoops = 0;
+    if (nParameters > 1 && !g_pVirtualMachine->StackPopInteger(&nLoops))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int bPlayNext = FALSE;
+    if (nParameters > 2 && !g_pVirtualMachine->StackPopInteger(&bPlayNext))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int bBlendIn = TRUE;
+    if (nParameters > 3 && !g_pVirtualMachine->StackPopInteger(&bBlendIn))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pCommandHandler != NULL)
+    {
+        pCommand = pCommandHandler->NewCommand();
+        CDataArrays* pParameters = new CDataArrays();
+        int nBlendMode = 0;
+        if (bBlendIn == FALSE)
+        {
+            nBlendMode = 2;
+        }
+        pParameters->SetInteger(0, nAnimation);
+        pParameters->SetInteger(2, nLoops);
+        pParameters->SetInteger(7, nBlendMode);
+        pParameters->SetBool(4, bPlayNext);
+        pCommand->SetCommandId(COMMAND_TYPE_PLAY_ANIMATION);
+        pCommand->m_pParameters = pParameters;
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066FEF0
+int CVirtualMachineCommands::ExecuteCommandCommandJumpToObject(int nCommandId, int nParameters)
+{
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    CSCommandHandler* pCommandHandler = pAIMaster->m_pCommandHandler;
+    CSAICommand* pCommand = NULL;
+    unsigned long oidTarget;
+    if (!g_pVirtualMachine->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pCommandHandler != NULL)
+    {
+        pCommand = pCommandHandler->NewCommand();
+        CDataArrays* pParameters = new CDataArrays();
+        pParameters->SetObjectID(0, oidTarget);
+        pCommand->SetCommandId(COMMAND_TYPE_JUMP_TO_OBJECT);
+        pCommand->m_pParameters = pParameters;
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x00670010
+int CVirtualMachineCommands::ExecuteCommandCommandJumpToLocation(int nCommandId, int nParameters)
+{
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    CSCommandHandler* pCommandHandler = pAIMaster->m_pCommandHandler;
+    CSAICommand* pCommand = NULL;
+    CScriptLocation* pLocation;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_LOCATION, (void**)&pLocation))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pCommandHandler != NULL)
+    {
+        pCommand = pCommandHandler->NewCommand();
+        CDataArrays* pParameters = new CDataArrays();
+        Vector3 vPosition;
+        vPosition.x = pLocation->m_vPosition.x;
+        vPosition.y = pLocation->m_vPosition.y;
+        vPosition.z = pLocation->m_vPosition.z;
+        pParameters->SetVector(0, vPosition);
+        Vector3 vOrientation;
+        vOrientation.x = pLocation->m_vOrientation.x;
+        vOrientation.y = pLocation->m_vOrientation.y;
+        vOrientation.z = pLocation->m_vOrientation.z;
+        pParameters->SetVector(1, vOrientation);
+        pParameters->SetBool(0, TRUE);
+        pParameters->SetObjectID(0, pLocation->m_oidArea);
+        pCommand->SetCommandId(COMMAND_TYPE_JUMP_TO_LOCATION);
+        pCommand->m_pParameters = pParameters;
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pLocation != NULL)
+    {
+        delete pLocation;
+        pLocation = NULL;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x006701B0
+int CVirtualMachineCommands::ExecuteCommandCommandUseAbility(int nCommandId, int nParameters)
+{
+    Vector3 vTarget(0.0f, 0.0f, 0.0f);
+    int nAbilityId = 0;
+    unsigned long oidTarget = VM_OBJECT_INVALID;
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    CSCommandHandler* pCommandHandler = pAIMaster->m_pCommandHandler;
+    CSAICommand* pCommand = NULL;
+    if (!g_pVirtualMachine->StackPopInteger(&nAbilityId))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopObject(&oidTarget))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopVector(&vTarget))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    float fConjureTime = -1.0f;
+    if (!g_pVirtualMachine->StackPopFloat(&fConjureTime))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    ECBase::ECString sAbilitySourceItemTag;
+    if (!g_pVirtualMachine->StackPopString(&sAbilitySourceItemTag))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pCommandHandler != NULL)
+    {
+        pCommand = pCommandHandler->NewCommand();
+        CDataArrays* pParameters = new CDataArrays();
+        pParameters->SetInteger(0, nAbilityId);
+        pParameters->SetObjectID(0, oidTarget);
+        pParameters->SetVector(0, vTarget);
+        pParameters->SetFloat(0, fConjureTime);
+        pParameters->SetObjectID(1, VM_OBJECT_INVALID);
+        pParameters->SetString(0, sAbilitySourceItemTag);
+        pCommand->SetCommandId(COMMAND_TYPE_USE_ABILITY);
+        pCommand->m_pParameters = pParameters;
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x006704D0
+int CVirtualMachineCommands::ExecuteCommandCommandDoEvent(int nCommandId, int nParameters)
+{
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    CSCommandHandler* pCommandHandler = pAIMaster->m_pCommandHandler;
+    CSAICommand* pCommand = NULL;
+    CScriptEvent* pEvent;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EVENT, (void**)&pEvent))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pEvent != NULL)
+    {
+        delete pEvent;
+        pEvent = NULL;
+    }
+    if (pCommandHandler != NULL)
+    {
+        pCommand = pCommandHandler->NewCommand();
+        CDataArrays* pParameters = new CDataArrays();
+        pCommand->SetCommandId(COMMAND_TYPE_DO_EVENT);
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x0066E9D0
+int CVirtualMachineCommands::ExecuteCommandCommandTurn(int nCommandId, int nParameters)
+{
+    float fFacingDirection = 0.0f;
+    if (!g_pVirtualMachine->StackPopFloat(&fFacingDirection))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    CSCommandHandler* pCommandHandler = pAIMaster->m_pCommandHandler;
+    CSAICommand* pCommand = NULL;
+    if (pCommandHandler != NULL)
+    {
+        pCommand = pCommandHandler->NewCommand();
+        if (pCommand != NULL)
+        {
+            CDataArrays* pParameters = new CDataArrays();
+            Vector3 vFacing = AngleToVector(fFacingDirection);
+            vFacing.y = vFacing.y * -1.0;
+            pParameters->SetVector(0, vFacing);
+            pCommand->m_pParameters = pParameters;
+            pCommand->SetCommandId(COMMAND_TYPE_TURN);
+            pCommand->m_bStatic = FALSE;
+        }
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x006703C0
+int CVirtualMachineCommands::ExecuteCommandCommandDoFunction(int nCommandId, int nParameters)
+{
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    CSCommandHandler* pCommandHandler = pAIMaster->m_pCommandHandler;
+    CSAICommand* pCommand = NULL;
+    CVirtualMachineScript* pScript;
+    if (!g_pVirtualMachine->StackPopCommand_Internal(&pScript))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (pCommandHandler != NULL)
+    {
+        pCommand = pCommandHandler->NewCommand();
+        CDataArrays* pParameters = new CDataArrays();
+        pCommand->SetCommandId(COMMAND_TYPE_DO_FUNCTION);
+        pCommand->m_pParameters = pParameters;
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pCommand != NULL)
+    {
+        FreeCommand(pCommand);
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00673280
+int CVirtualMachineCommands::ExecuteCommandCommandMoveToMultiLocations(int nCommandId, int nParameters)
+{
+    CDataArrays* pParameters = NULL;
+    CVirtualMachineArray* pLocations = NULL;
+    if (!g_pVirtualMachine->StackPopArray(&pLocations))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int bRunToLocation;
+    if (!g_pVirtualMachine->StackPopInteger(&bRunToLocation))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int nStartingWP;
+    if (!g_pVirtualMachine->StackPopInteger(&nStartingWP))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int bLoop = FALSE;
+    if (!g_pVirtualMachine->StackPopInteger(&bLoop))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int nLocations = pLocations->GetSize();
+    CVirtualMachineEngineStructureArray* pStructures = pLocations->GetEngineStructureArray();
+    CSAICommand* pCommand = NULL;
+    CSAIMaster* pAIMaster = g_pAppManager->m_pServerAIMaster;
+    if (pAIMaster->m_pCommandHandler != NULL)
+    {
+        pCommand = pAIMaster->m_pCommandHandler->NewCommand();
+        pParameters = new CDataArrays();
+        pCommand->SetCommandId(COMMAND_TYPE_RECOVER);
+        pCommand->m_pParameters = pParameters;
+        for (int nLocation = 0; nLocation < nLocations; nLocation++)
+        {
+            CScriptLocation* pLocation = (CScriptLocation*)pStructures->GetAt(nLocation);
+            if (pLocation != NULL)
+            {
+                pParameters->SetVector(nLocation + 5, Vector3(pLocation->m_vPosition.x, pLocation->m_vPosition.y, pLocation->m_vPosition.z));
+            }
+        }
+        pParameters->SetInteger(4, nLocations);
+        if (nStartingWP >= nLocations)
+        {
+            nStartingWP = nLocations - 1;
+        }
+        pParameters->SetInteger(5, nStartingWP);
+        pParameters->SetInteger(6, nStartingWP);
+        pParameters->SetBool(1, bRunToLocation);
+        pParameters->SetBool(15, bLoop);
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_COMMAND, pCommand))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pStructures != NULL)
+    {
+        pStructures->DeleteAllPointers(false);
+    }
+    if (pLocations != NULL)
+    {
+        delete pLocations;
+        pLocations = NULL;
+    }
+    FreeCommand(pCommand);
+    return VM_SUCCESS;
+}

@@ -6,6 +6,8 @@
 #include "../Shared/TlkString.h"
 #include "Message.h"
 
+class CSAICommand;
+
 #define PI 3.14159f
 
 #define VM_SUCCESS 0
@@ -1548,6 +1550,9 @@ public:
     int ExecuteCommandSetAppearanceType(int nCommandId, int nParameters);
     int ExecuteCommandReadIniEntry(int nCommandId, int nParameters);
     int ExecuteCommandIsItemIdentified(int nCommandId, int nParameters);
+
+    bool PopEquipParameters(int* pnSlot, int* pnWeaponSet);
+    void FreeCommand(CSAICommand*& pCommand);
 
     CommandFunction* m_pCommands;
 };

@@ -281,6 +281,7 @@ public:
     void PopPreConversationLevelOfDetail();
     BOOL IsDead() const;
     int GetCurrentCommandType() const;
+    void RemoveCommand(unsigned short nCommandId);
     void ClearCommands(bool bClearCombat, bool bKeepCurrent);
     static float GetCombinedPersonalSpace(CCObject* pFirst, CCObject* pSecond);
     bool IsLoopingAnimation(int nAnimation) const;

@@ -79,6 +79,7 @@ public:
 
 Vector3 operator*(const Vector3& vVector, float fScale);
 Vector3 operator/(const Vector3& vVector, float fScale);
+Vector3 AngleToVector(float fAngle);
 
 __declspec(align(16)) class Vector4
 {

@@ -4,6 +4,7 @@
 #include "cobject.h"
 #include "Inventory.h"
 #include "sscriptevent.h"
+#include "saicommand.h"
 #include "Message.h"
 #include "CreatureProperty.h"
 #include "PartyTactics.h"
@@ -111,9 +112,6 @@ enum
     COMBAT_RESULT_BACKSTAB = 9
 };
 
-const int COMMAND_TYPE_ATTACK = 1;
-const int COMMAND_TYPE_USE_ABILITY = 25;
-const int COMMAND_TYPE_DEATHBLOW = 38;
 
 class PlaySoundSetEntryMessage : public Messages::Message
 {

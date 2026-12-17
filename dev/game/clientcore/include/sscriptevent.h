@@ -36,17 +36,7 @@ class MutableGFFStructInstance;
 class CResGFF;
 struct CResStruct;
 
-class CSAICommand
-{
-public:
-    void SaveToGFF(int nVersion, int nFlags, MutableGFFStructInstance& gff);
-    static void SaveCurrentCommand(MutableGFFStructInstance& gff);
-    static void LoadCurrentCommand(MutableGFFStructInstance& gff);
-    static CSAICommand* Create(void* pFactory);
-    static void Destroy(CSAICommand** ppCommand);
-    static void ClearOwner(void** ppOwner);
-    bool LoadFromGFF(int nVersion, int nFlags, MutableGFFStructInstance& gff);
-};
+class CSAICommand;
 
 struct ScriptEventInfo
 {
@@ -139,6 +129,7 @@ public:
     void SetBool(unsigned int nIndex, int bValue);
     void SetObjectID(unsigned int nIndex, unsigned int oidObject);
     void SetString(unsigned int nIndex, const ECBase::ECString& sValue);
+    void SetVector(unsigned int nIndex, const Vector3& vValue);
     float GetFloat(int nIndex) const;
     unsigned int GetObjectID(int nIndex) const;
     int GetInteger(int nIndex) const;

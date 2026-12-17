@@ -25,6 +25,7 @@ class MapLocation;
 class CJournal;
 class CAIMaster;
 class CSAIMaster;
+class CSCommandHandler;
 class CCVisualEffectsManager;
 class CCPlayerList;
 class GameObjectArray;
@@ -40,7 +41,7 @@ class CSAIMaster
 {
 public:
     unsigned char m_aMasterState[108];
-    void*         m_pCommandFactory;
+    CSCommandHandler* m_pCommandHandler;
 
     void RemoveObject(CCObject* pObject);
     void AddEvent(unsigned int nSource, unsigned int nTarget, int nEventType, void* pEvent);
