@@ -82,6 +82,8 @@ public:
     MutableGFFAllocation* AllocateData(GFFFieldType a_Type, unsigned int a_nCount, const void* a_pData);
     bool LayoutAllocation(MutableGFFAllocation* a_pAllocation, unsigned int& a_nDataOffset, unsigned int& a_nOffset) const;
     bool ValidateAllocation(const MutableGFFAllocation* a_pAllocation) const;
+    bool Validate() const;
+    bool WriteToBuffer(ECBase::ECDynArray<unsigned char>& a_aBuffer);
     bool WriteAllocation(MutableGFFAllocation* a_pAllocation, unsigned int a_nOffset, char* a_pBuffer, unsigned int a_nBufferSize) const;
 
     GFFHeader                                    m_Header;
@@ -97,7 +99,10 @@ public:
 
     bool GetReferencedAllocation(unsigned int a_nOffset, MutableGFFAllocation*& a_pAllocation);
     bool GetReferencedAllocation(unsigned int a_nOffset, MutableGFFAllocation*& a_pAllocation) const;
+    ~MutableGFFAllocation();
+
     bool IsDataUnset(unsigned int a_nOffset, GFFFieldType a_Type);
+    bool RemoveReference(unsigned int a_nOffset, MutableGFFAllocation*& a_pAllocation);
 
     template <class T>
     T GetData(unsigned int a_nOffset, GFFFieldType a_Type) const;

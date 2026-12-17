@@ -633,3 +633,64 @@ GFFFieldType MutableGFFGenericReference::GetTargetType() const
 {
     return GFFFieldType(m_pAllocation->GetData<unsigned int>(m_nOffset, GFF_TYPE_UINT32));
 }
+
+// PC 0x004DB5B0
+bool MutableGFF::Validate() const
+{
+    return ValidateAllocation(m_pRootAllocation);
+}
+
+// PC 0x004DBF40
+bool MutableGFF::WriteToBuffer(ECDynArray<unsigned char>& a_aBuffer)
+{
+    unsigned int nDataOffset = UpdateDataOffset();
+    unsigned int nRootOffset;
+    unsigned int nDataSize = 0;
+    LayoutAllocation(m_pRootAllocation, nRootOffset, nDataSize);
+    a_aBuffer.resize(nDataOffset + nDataSize, 0xFF);
+    WriteDefinitions(a_aBuffer.empty() ? NULL : (char*)&a_aBuffer.front());
+    char* pData = a_aBuffer.empty() ? NULL : (char*)&a_aBuffer.front();
+    WriteAllocation(m_pRootAllocation, 0, pData + nDataOffset, nDataSize);
+    return true;
+}
+
+// PC 0x004DC210
+bool MutableGFFAllocation::RemoveReference(unsigned int a_nOffset, MutableGFFAllocation*& a_pAllocation)
+{
+    a_pAllocation = NULL;
+    if (m_pReferencedAllocations)
+    {
+        ECMap<unsigned int, MutableGFFAllocation*>::Position position = m_pReferencedAllocations->Find(a_nOffset);
+        if (position.m_bValid)
+        {
+            a_pAllocation = (*position.m_It).second;
+            m_pReferencedAllocations->Remove(position);
+        }
+        if (m_pReferencedAllocations->size() == 0)
+        {
+            delete m_pReferencedAllocations;
+            m_pReferencedAllocations = NULL;
+        }
+    }
+    SetData(a_nOffset, s_nNullReference);
+    return true;
+}
+
+// PC 0x004DC430
+MutableGFFAllocation::~MutableGFFAllocation()
+{
+    if (m_pReferencedAllocations)
+    {
+        ECMap<unsigned int, MutableGFFAllocation*>::Position position = m_pReferencedAllocations->GetHeadPosition();
+        while (position.m_bValid)
+        {
+            delete m_pReferencedAllocations->GetValue(position);
+            m_pReferencedAllocations->GetNext(position);
+        }
+        delete m_pReferencedAllocations;
+        m_pReferencedAllocations = NULL;
+    }
+    delete[] m_pBlock;
+    m_pBlock = NULL;
+    m_pData = NULL;
+}

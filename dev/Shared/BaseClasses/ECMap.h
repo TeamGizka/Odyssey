@@ -31,6 +31,7 @@ public:
 
     const V& operator[](const K& a_Key) const;
     Position Find(const K& a_Key);
+    Position Remove(Position& a_Position);
 
     Position GetHeadPosition()
     {
@@ -102,6 +103,23 @@ typename ECMap<K, V>::Position ECMap<K, V>::Find(const K& a_Key)
     {
         position.m_bValid = true;
         position.m_It = it;
+    }
+    return position;
+}
+
+template <class K, class V>
+typename ECMap<K, V>::Position ECMap<K, V>::Remove(Position& a_Position)
+{
+    Position position;
+    if (a_Position.m_bValid)
+    {
+        typename BaseMap::iterator it = a_Position.m_It;
+        a_Position.m_bValid = false;
+        position.m_It = this->erase(it);
+        if (position.m_It != this->end())
+        {
+            position.m_bValid = true;
+        }
     }
     return position;
 }
