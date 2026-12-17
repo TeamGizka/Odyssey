@@ -10,6 +10,7 @@
 class CCItem;
 class CombatController;
 class CCParty;
+class CCCreature;
 class Floaty;
 
 enum
@@ -137,6 +138,7 @@ public:
     virtual Messages::MessageType* GetType() const;
     virtual Messages::Message* Clone() const;
     virtual void RegisterType() const;
+    virtual const ECBase::ECString& GetName() const;
 
     int m_nWeaponSet;
 };
@@ -182,9 +184,13 @@ typedef SmartData::Attribute<ECBase::ECDynArray<ShortAttribute>, SmartData::Inde
 class PartLookAtController
 {
 public:
+    PartLookAtController(CCCreature* a_pCreature);
+    virtual ~PartLookAtController();
     void Enable();
     void Disable();
     void Clear();
+
+    unsigned char m_aControllerData[364];
 };
 
 class CCreatureAttribute : public SmartData::SmartObject
@@ -346,7 +352,7 @@ public:
     ShortArrayAttribute m_attrMinimizedTalentHeaders;
     unsigned char m_aHeaderState[32];
     CDriveController* m_pDriveController;
-    unsigned char m_aMovementState[4];
+    PartLookAtController* m_pLookAtController;
     bool          m_bLookAtEnabled;
     unsigned char m_aLookAtState[11];
     int           m_nMovementEnabled;

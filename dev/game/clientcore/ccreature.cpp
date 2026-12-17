@@ -48,6 +48,16 @@ void CCCreature::ReleaseSelectionFloaty()
     }
 }
 
+// PC 0x0069E9D0
+PartLookAtController* CCCreature::GetLookAtController()
+{
+    if (m_pLookAtController == NULL)
+    {
+        m_pLookAtController = new PartLookAtController(this);
+    }
+    return m_pLookAtController;
+}
+
 // PC 0x0069EA50
 void CCCreature::SetLookAtEnabled(bool a_bEnabled)
 {
@@ -154,6 +164,13 @@ void CCCreature::SetEffectsVisible(bool bVisible)
     {
         GetLookAtController()->Disable();
     }
+}
+
+// PC 0x0069FDB0
+const ECBase::ECString& SwitchWeaponSetMessage::GetName() const
+{
+    static ECBase::ECString s_sName(L"SwitchWeaponSetMessage");
+    return s_sName;
 }
 
 // PC 0x0069FE20
