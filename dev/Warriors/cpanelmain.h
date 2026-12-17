@@ -13,6 +13,26 @@ class CManagerWarriors;
 ///////////////////////////////////////////////////////////////////////////////
 
 ///////////////////////////////////////////////////////////////////////////////
+//  CPanelStatic
+//
+//  A full screen of static, a random image of NUM_STATIC_IMAGES each time.
+///////////////////////////////////////////////////////////////////////////////
+#define NUM_STATIC_IMAGES 7
+
+class CPanelStatic : public CGuiPanel
+{
+public:
+    CPanelStatic(CGuiManager* pManager);
+    virtual ~CPanelStatic()
+    {
+    }
+
+    void SetRandomStaticImage();
+
+    int m_abImageShown[NUM_STATIC_IMAGES];  // +212
+};
+
+///////////////////////////////////////////////////////////////////////////////
 //  CPanelConversationEntry
 ///////////////////////////////////////////////////////////////////////////////
 class CPanelConversationEntry : public CGuiPanel
@@ -175,6 +195,20 @@ public:
     CGuiListBox m_lbProgress;               // +1220
     CGuiNavigable m_cReserved2576;          // +2576, not named yet
     unsigned char m_pReserved2744[540];     // +2744, not named yet
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CPanelStyleTraining
+///////////////////////////////////////////////////////////////////////////////
+class CPanelStyleTraining : public CGuiPanel
+{
+public:
+    CPanelStyleTraining(CManagerWarriors* pManager);
+    virtual ~CPanelStyleTraining()
+    {
+    }
+
+    CGuiLabel m_lblText;                    // +212
 };
 
 ///////////////////////////////////////////////////////////////////////////////

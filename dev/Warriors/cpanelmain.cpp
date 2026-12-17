@@ -17,6 +17,15 @@
 #include "ccampaign.h"
 #include "croom.h"
 
+// PC 0x0055BC70
+CPanelStatic::CPanelStatic(CGuiManager* pManager)
+    : CGuiPanel(pManager)
+{
+    memset(m_abImageShown, 0, sizeof(m_abImageShown));
+    StartLoadFromLayout("staticpanel");
+    StopLoadFromLayout();
+}
+
 // PC 0x0055BF20
 void CPanelConversationEntry::OnRStickUp(CGuiControl* pControl, long nParam)
 {
@@ -291,6 +300,15 @@ void CPanelCharacterProgress::OnPageDown(CGuiControl* pControl, long nParam)
     {
         m_lbProgress.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
     }
+}
+
+// PC 0x0055D600
+CPanelStyleTraining::CPanelStyleTraining(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    StartLoadFromLayout("styletrain");
+    InitControl(m_lblText, "LabelText", TRUE);
+    StopLoadFromLayout();
 }
 
 // PC 0x0055D6C0
