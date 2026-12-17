@@ -36,6 +36,10 @@
 #include "ccrusteffect.h"
 #include "cgameobject_inventory.h"
 #include "cpanelingameloop.h"
+#include "controllerrumble.h"
+#include "carea.h"
+#include "croom.h"
+#include "cameraparameters.h"
 #include "../Aurora/aurmodel.h"
 #include "../Aurora/aurbehavior.h"
 #include "../Aurora/aurcamera.h"
@@ -138,13 +142,13 @@ void CPlayerCreature::Init()
 
 // TODO 0x004E79D0 CPlayerCreature::LoadHenchmanData(CResGFF*, CResStruct*)
 
-// TODO 0x004E74A0 CPlayerCreature::LoadHenchmanStore(CResGFF*, CResStruct*)
+//
 
 // TODO 0x004E98D0 CPlayerCreature::Save(CResGFF*, CResStruct*)
 
 // TODO 0x004E7750 CPlayerCreature::SaveHenchmanData(CResGFF*, CResStruct*)
 
-// TODO 0x004E73F0 CPlayerCreature::SaveHenchmanStore(CResGFF*, CResStruct*)
+//
 
 // TODO 0x004F4F80 CPlayerCreature::Transform(int, int)
 
@@ -165,9 +169,9 @@ int CPlayerCreature::SetCameraBehavior(int nType, CCameraParameters* pParameters
 
 // TODO 0x004E9410 CPlayerCreature::UpdateHeartbeatFeedback()
 
-// TODO 0x004EA470 CPlayerCreature::Deactivate(int)
+//
 
-// TODO 0x004E9610 CPlayerCreature::StopHeartbeatFeedback()
+//
 
 // PC 0x004E62B0
 void CPlayerCreature::ClearPassiveSelection(int bUpdatePanel)
@@ -352,10 +356,6 @@ void CPlayerCreature::DoIdleEffect(int nAnimation)
     }
 }
 
-//
-//
-//
-//
 //
 //
 //
@@ -6189,7 +6189,7 @@ BOOL CPlayerCreature::AcquireHenchmanStore()
     return TRUE;
 }
 
-// TODO 0x004F1B90 CPlayerCreature::RestoreDefRoomCameraBehavior()
+//
 
 // PC 0x004E7570
 BOOL CPlayerCreature::CanAffordStyleSwitch(int nStyle, int bFeedback)
@@ -7417,6 +7417,73 @@ BOOL CPlayerCreature::IsInCombatOverrideArea()
 //
 //
 //
+// PC 0x004E9610
+void CPlayerCreature::StopHeartbeatFeedback()
+{
+    m_cHeartbeatCue.Stop(TRUE);
+    if (m_nHeartbeatRumble >= 0)
+    {
+        g_pAppBase->m_pControllerRumble->StopRumblePattern(m_nHeartbeatRumble);
+        m_nHeartbeatRumble = -1;
+    }
+}
+
+// PC 0x004EA470
+void CPlayerCreature::Deactivate(int bKeepActive)
+{
+    StopHeartbeatFeedback();
+    ClearPassiveSelection(TRUE);
+    GetArea()->m_pCurrentRoom = NULL;
+    CCreature::Deactivate(bKeepActive);
+    if (m_pAnimBase)
+    {
+        m_pAnimBase->UnloadModel(ANIMBASE_MODEL_HEAD);
+    }
+    delete m_pAnimBase;
+    m_pAnimBase = NULL;
+    if (m_pCamTransitionManager)
+    {
+        delete m_pCamTransitionManager;
+        m_pCamTransitionManager = NULL;
+    }
+}
+
+// PC 0x004E73F0
+BOOL CPlayerCreature::SaveHenchmanStore(CResGFF* pRes, CResStruct* pStruct)
+{
+    BOOL bResult = FALSE;
+    CObjectId oidStore = g_pAppBase->m_pCampaign->FindObjectInTagLookup(HENCHMAN_STORE_COPY_TAG, 0, 0);
+    CGameObject* pStore = g_pAppBase->m_pCampaign->GetGameObject(oidStore);
+    if (pStore)
+    {
+        pStore->Save(pRes, pStruct);
+        bResult = TRUE;
+    }
+    return bResult;
+}
+// PC 0x004E74A0
+BOOL CPlayerCreature::LoadHenchmanStore(CResGFF* pRes, CResStruct* pStruct)
+{
+    BOOL bResult = FALSE;
+    unsigned int nIterator;
+    CGameObject* pObject = g_pAppBase->m_pCampaign->GetFirst(0, OBJECT_TYPE_STORE, nIterator);
+    while (pObject)
+    {
+        if (pObject->m_sTag == HENCHMAN_STORE_COPY_TAG)
+        {
+            g_pAppBase->m_pCampaign->DeleteGameObject(pObject->m_oidSelf);
+        }
+        pObject = g_pAppBase->m_pCampaign->GetNext(0, OBJECT_TYPE_STORE, nIterator);
+    }
+    CGameObject* pStore = g_pAppBase->m_pCampaign->CreateDynamicGameObject("", OBJECT_TYPE_STORE);
+    if (pStore)
+    {
+        pStore->Load(pRes, pStruct);
+        g_pAppBase->m_pCampaign->AddObjectToTagLookup(pStore->m_sTag, pStore->m_oidSelf.m_nId, TRUE);
+        bResult = TRUE;
+    }
+    return bResult;
+}
 //
 //
 //
@@ -7531,6 +7598,87 @@ BOOL CPlayerCreature::IsInCombatOverrideArea()
 //
 //
 //
+// PC 0x004F1B90
+int CPlayerCreature::RestoreDefRoomCameraBehavior()
+{
+    m_nReserved4480 = TRUE;
+    CRoom* pRoom = g_pAppBase->m_pCampaign->GetActiveArea()->GetRoom(m_cPositional.m_vPosition, NULL, NULL);
+    if (pRoom == NULL)
+    {
+        EXOWARNING(FALSE, "RestoreDefRoomCameraBehavior: No room found when trying to restore default camera behavior");
+        return 0;
+    }
+
+    CCameraParameters* pParameters = pRoom->m_pCameraParameters;
+    if (pParameters != NULL && pParameters->m_pBezierTrack != NULL)
+    {
+        m_pCamTransitionManager->InitiateTransition(BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA, pParameters);
+        return 0;
+    }
+    if (m_bInDialog)
+    {
+        m_bRestoreCameraPending = TRUE;
+    }
+    else
+    {
+        m_pCamTransitionManager->InitiateTransition(BEHAVIOUR_TYPE_EXPLORE_CAMERA, pParameters);
+    }
+    return 0;
+}
+
+// PC 0x004ED540
+void CPlayerCreature::SetStuckThisFrame(int bStuck)
+{
+    if (bStuck)
+    {
+        float fRadius = 0.0f;
+        if (!m_bStuckWarped)
+        {
+            if (m_nStuckFrames >= 30)
+            {
+                if (m_nStuckFrames < 60)
+                {
+                    fRadius = GetPersonalSpace();
+                }
+                else if (m_nStuckFrames < 120)
+                {
+                    fRadius = GetPersonalSpace() * 2.0f;
+                }
+                else if (m_nStuckFrames < 240)
+                {
+                    fRadius = GetPersonalSpace() * 5.0f;
+                }
+                else
+                {
+                    m_bStuckWarped = TRUE;
+                    fRadius = 1000.0f;
+                }
+            }
+        }
+        else if (m_nStuckFrames % 60 == 0)
+        {
+            fRadius = 1000.0f;
+        }
+        if (fRadius > 0.0f)
+        {
+            fRadius = fRadius > 1.0f ? fRadius : 1.0f;
+            CWalkHitInfo cHitInfo;
+            cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_DRIVABLE;
+            Vector vSafe(0.0f, 0.0f, 0.0f);
+            if (GetArea()->ComputeSafeLocation(m_cPositional.m_vPosition, fRadius, &m_cPathInfo, FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE))
+            {
+                SetPosition(vSafe, TRUE);
+                m_nStuckFrames = 0;
+                m_bStuckWarped = FALSE;
+                return;
+            }
+        }
+        m_nStuckFrames++;
+        return;
+    }
+    m_nStuckFrames = 0;
+    m_bStuckWarped = FALSE;
+}
 //
 //
 //
@@ -7549,166 +7697,18 @@ BOOL CPlayerCreature::IsInCombatOverrideArea()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x004E9040
+void CCamTransitionManager::SetPreviousPosition()
+{
+    if (!equal(m_vPreviousCameraPosition, Vector(0.0f, 0.0f, 0.0f)))
+    {
+        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        Vector vMoved = pPlayer->m_cPositional.m_vPosition - m_vPreviousPlayerPosition;
+        g_pAppBase->m_pCampaign->m_pCamera->SetPosition(m_vPreviousCameraPosition + vMoved);
+    }
+    m_vPreviousCameraPosition = Vector(0.0f, 0.0f, 0.0f);
+    m_vPreviousPlayerPosition = Vector(0.0f, 0.0f, 0.0f);
+}
 //
 //
 //
@@ -8452,7 +8452,7 @@ int CPlayerCreature::GetAlignmentAnimation(int nAlignment)
 
 // TODO 0x004ED480 CCamTransitionManager::CheckCombatCamera(int, CPlayerCreature*)
 
-// TODO 0x004E9040 CCamTransitionManager::SetPreviousPosition()
+//
 
 // PC 0x004ED3C0
 void CCamTransitionManager::StartCombatEndTransition(CPlayerCreature* pPlayer)
@@ -8548,7 +8548,7 @@ void CPlayerCreature::SetJittering(const Vector& vMovement, const Vector& vDesir
     }
 }
 
-// TODO 0x004ED540 CPlayerCreature::SetStuckThisFrame(int)
+//
 
 // PC 0x004E9650
 void CPlayerCreature::SetHealthBase(unsigned int nHealth)

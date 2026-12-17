@@ -123,6 +123,7 @@ public:
     void CheckPlayerIdle();
     void InitiateTransition(int nType, CCameraParameters* pParameters);
     void StartCombatEndTransition(CPlayerCreature* pPlayer);
+    void SetPreviousPosition();
 
     int m_nCameraType;                      // +0, the BEHAVIOUR_TYPE_ in use
     unsigned char m_pReserved4[12];         // +4, not named yet
@@ -134,7 +135,8 @@ public:
     CAurBehavior* m_pFixedCamera;           // +36
     CAurBehavior* m_pOrbitCamera;           // +40
     CInputTypeManager* m_pTransitionInput;  // +44
-    unsigned char m_pReserved48[24];        // +48, not named yet
+    Vector m_vPreviousCameraPosition;       // +48
+    Vector m_vPreviousPlayerPosition;       // +60
     float m_fPlayerAlpha;                   // +72
     int m_nReserved76;                      // +76, not named yet
     int m_bInvulnerable;                    // +80
@@ -239,7 +241,7 @@ public:
     void SetTargetLock(int bLock);
     int EnableCamAutoOrbit(int);
     void UpdateHeartbeatFeedback();
-    int StopHeartbeatFeedback();
+    void StopHeartbeatFeedback();
     void LockCurrentHenchman(int bLock);
     void SetHenchmanLevelDataPending(unsigned char nHenchman, int bPending) { if (nHenchman != 255) { m_aHenchmen[nHenchman].m_bLevelDataPending = bPending; } }
     int DoPassiveSelection();
@@ -349,7 +351,8 @@ public:
     int m_bTargetLock;                  // +2420
     CObjectId m_oidLastHenchman;        // +2424
     int m_pReserved2428[5];             // +2428, not named yet
-    unsigned char m_pReserved2448[8];   // +2448, not named yet
+    int m_bInDialog;                    // +2448
+    int m_bRestoreCameraPending;        // +2452
     CAmulet m_cAmulet;                  // +2456
     CExoString m_sPortrait;             // +2524
     CExoString m_sHeadModel;            // +2536
