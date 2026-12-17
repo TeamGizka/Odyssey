@@ -45,6 +45,11 @@ ECString::ECString()
 {
 }
 
+// PC 0x004C0DB0
+ECString::~ECString()
+{
+}
+
 // PC 0x004C2480
 ECString::ECString(const wchar_t* a_szString)
 {
@@ -75,21 +80,20 @@ ECString::ECString(const ECString& a_sString)
 // PC 0x004C2540
 ECString::ECString(const wchar_t* a_szString, unsigned int a_nLength)
 {
-    const wchar_t* szString = a_szString;
-    if (szString == NULL)
+    if (a_szString == NULL)
     {
-        szString = s_szEmptyString;
+        a_szString = s_szEmptyString;
     }
     unsigned int nLength = a_nLength;
     for (unsigned int i = 0; i < a_nLength; i++)
     {
-        if (szString[i] == 0)
+        if (a_szString[i] == 0)
         {
             nLength = i;
             break;
         }
     }
-    assign(szString, nLength);
+    assign(a_szString, nLength);
 }
 
 // PC 0x004C42B0
@@ -331,122 +335,128 @@ bool ECString::CompareNoCase(const ECString& a_sString) const
 // PC 0x004C0AA0
 bool ECString::CompareNoCase(const wchar_t* a_szString) const
 {
-    const wchar_t* szString = a_szString;
-    if (szString == NULL)
+    if (a_szString == NULL)
     {
-        szString = s_szEmptyString;
+        a_szString = s_szEmptyString;
     }
-    if (size() != wcslen(szString))
+    if (size() != wcslen(a_szString))
     {
         return false;
     }
-    return CompareCharactersNoCase(c_str(), szString, size());
+    return CompareCharactersNoCase(c_str(), a_szString, size());
 }
 
 // PC 0x004C0B00
 bool ECString::ComparePrefixNoCase(const ECString& a_sString, unsigned int a_nSize) const
 {
-    unsigned int nSize = a_nSize;
     if (size() < a_nSize)
     {
-        if (size() != a_sString.size())
+        if (size() == a_sString.size())
+        {
+            a_nSize = size();
+        }
+        else
         {
             return false;
         }
-        nSize = size();
     }
     else if (a_sString.size() < a_nSize)
     {
         return false;
     }
-    return CompareCharactersNoCase(c_str(), a_sString.c_str(), nSize);
+    return CompareCharactersNoCase(c_str(), a_sString.c_str(), a_nSize);
 }
 
 // PC 0x004C0B60
 bool ECString::ComparePrefixNoCase(const wchar_t* a_szString, unsigned int a_nSize) const
 {
-    const wchar_t* szString = a_szString;
-    if (szString == NULL)
+    if (a_szString == NULL)
     {
-        szString = s_szEmptyString;
+        a_szString = s_szEmptyString;
     }
-    unsigned int nSize = a_nSize;
     if (size() < a_nSize)
     {
-        if (size() != wcslen(szString))
+        if (size() == wcslen(a_szString))
+        {
+            a_nSize = size();
+        }
+        else
         {
             return false;
         }
-        nSize = size();
     }
-    else if (wcslen(szString) < a_nSize)
+    else if (wcslen(a_szString) < a_nSize)
     {
         return false;
     }
-    return CompareCharactersNoCase(c_str(), szString, nSize);
+    return CompareCharactersNoCase(c_str(), a_szString, a_nSize);
 }
 
 // PC 0x004C2E50
 bool ECString::ComparePrefix(const wchar_t* a_szString, unsigned int a_nSize) const
 {
-    const wchar_t* szString = a_szString;
-    if (szString == NULL)
+    if (a_szString == NULL)
     {
-        szString = s_szEmptyString;
+        a_szString = s_szEmptyString;
     }
-    unsigned int nSize = a_nSize;
     if (size() < a_nSize)
     {
-        if (size() != wcslen(szString))
+        if (size() == wcslen(a_szString))
+        {
+            a_nSize = size();
+        }
+        else
         {
             return false;
         }
-        nSize = size();
     }
-    else if (wcslen(szString) < a_nSize)
+    else if (wcslen(a_szString) < a_nSize)
     {
         return false;
     }
-    std::wstring sString(szString);
-    return compare(0, nSize, sString, 0, nSize) == 0;
+    return compare(0, a_nSize, std::wstring(a_szString), 0, a_nSize) == 0;
 }
 
 // PC 0x004C0EC0
 bool ECString::ComparePostfix(const ECString& a_sString, unsigned int a_nSize) const
 {
-    unsigned int nSize = a_nSize;
     if (size() < a_nSize)
     {
-        if (size() != a_sString.size())
+        if (size() == a_sString.size())
+        {
+            a_nSize = size();
+        }
+        else
         {
             return false;
         }
-        nSize = size();
     }
     else if (a_sString.size() < a_nSize)
     {
         return false;
     }
-    return compare(size() - nSize, nSize, a_sString, a_sString.size() - nSize, nSize) == 0;
+    return compare(size() - a_nSize, a_nSize, a_sString, a_sString.size() - a_nSize, a_nSize) == 0;
 }
 
 // PC 0x004C0F10
 bool ECString::ComparePostfixNoCase(const ECString& a_sString, unsigned int a_nSize) const
 {
-    unsigned int nSize = a_nSize;
     if (size() < a_nSize)
     {
-        if (size() != a_sString.size())
+        if (size() == a_sString.size())
+        {
+            a_nSize = size();
+        }
+        else
         {
             return false;
         }
-        nSize = size();
     }
     else if (a_sString.size() < a_nSize)
     {
         return false;
     }
-    return CompareCharactersNoCase(c_str() + size() - nSize, a_sString.c_str() + a_sString.size() - nSize, nSize);
+    return CompareCharactersNoCase(c_str() + size() - a_nSize, a_sString.c_str() + a_sString.size() - a_nSize, a_nSize);
 }
 
 // PC 0x004C0DE0
@@ -581,22 +591,28 @@ void ECString::Replace(unsigned int a_nStart, unsigned int a_nCount, const ECStr
 int ECString::Replace(const ECString& a_sFind, const ECString& a_sReplace, unsigned int a_nStart)
 {
     int nPosition = Find(a_sFind, a_nStart);
-    if (nPosition == -1)
+    if (nPosition != -1)
     {
-        return -1;
+        Replace(nPosition, a_sFind.size(), a_sReplace);
+        return nPosition;
     }
-    Replace(nPosition, a_sFind.size(), a_sReplace);
-    return nPosition;
+    return -1;
 }
 
 // PC 0x004C3000
 void ECString::ReplaceAll(const ECString& a_sFind, const ECString& a_sReplace)
 {
-    int nPosition = 0;
-    while ((nPosition = Replace(a_sFind, a_sReplace, nPosition)) != -1)
+    unsigned int nStart = 0;
+    int nPosition;
+    do
     {
-        nPosition += a_sReplace.size();
+        nPosition = Replace(a_sFind, a_sReplace, nStart);
+        if (nPosition != -1)
+        {
+            nStart = nPosition + a_sReplace.size();
+        }
     }
+    while (nPosition != -1);
 }
 
 // PC 0x004C3030
@@ -642,12 +658,13 @@ ECString ECString::Left(unsigned int a_nCount) const
 ECString ECString::Right(unsigned int a_nCount) const
 {
     ECString sResult;
+    unsigned int nSize = size();
     unsigned int nCount = a_nCount;
-    if (nCount >= size())
+    if (nCount >= nSize)
     {
-        nCount = size();
+        nCount = nSize;
     }
-    sResult.assign(substr(size() - nCount));
+    sResult.assign(substr(nSize - nCount));
     return sResult;
 }
 
@@ -657,12 +674,11 @@ ECString ECString::SubString(unsigned int a_nStart, unsigned int a_nCount) const
     ECString sResult;
     if (a_nStart <= size())
     {
-        unsigned int nCount = a_nCount;
-        if (nCount > size() - a_nStart)
+        if (a_nCount > size() - a_nStart)
         {
-            nCount = size() - a_nStart;
+            a_nCount = size() - a_nStart;
         }
-        sResult.assign(substr(a_nStart, nCount));
+        sResult.assign(substr(a_nStart, a_nCount));
     }
     return sResult;
 }
@@ -688,15 +704,15 @@ ECString ECString::operator+(const ECString& a_sString) const
 // PC 0x004C3420
 ECString ECString::operator+(const wchar_t* a_szString) const
 {
-    const wchar_t* szString = a_szString;
-    if (szString == NULL)
+    if (a_szString == NULL)
     {
-        szString = s_szEmptyString;
+        a_szString = s_szEmptyString;
     }
+    unsigned int nLength = wcslen(a_szString);
     ECString sResult;
-    sResult.reserve(size() + wcslen(szString));
+    sResult.reserve(size() + nLength);
     sResult.assign(*this);
-    sResult.append(szString);
+    sResult.append(a_szString);
     return sResult;
 }
 
@@ -715,13 +731,12 @@ ECString ECString::operator+(unsigned int a_nValue) const
 // PC 0x004C35F0
 ECString operator+(const wchar_t* a_szLeft, const ECString& a_sRight)
 {
-    const wchar_t* szLeft = a_szLeft;
-    if (szLeft == NULL)
+    if (a_szLeft == NULL)
     {
-        szLeft = s_szEmptyString;
+        a_szLeft = s_szEmptyString;
     }
     ECString sResult;
-    sResult.assign(szLeft + (const std::wstring&)a_sRight);
+    sResult.assign(a_szLeft + (const std::wstring&)a_sRight);
     return sResult;
 }
 
@@ -770,13 +785,15 @@ ECString& ECString::operator+=(const wchar_t* a_szString)
 // PC 0x004C3700
 ECString& ECString::operator+=(int a_nValue)
 {
-    return *this += ECString(a_nValue);
+    ECString sValue(a_nValue);
+    return *this += sValue;
 }
 
 // PC 0x004C3780
 ECString& ECString::operator+=(unsigned int a_nValue)
 {
-    return *this += ECString(a_nValue);
+    ECString sValue(a_nValue);
+    return *this += sValue;
 }
 
 // PC 0x004C3800
@@ -786,7 +803,7 @@ ECString ECString::UpperCase() const
     sResult.resize(size());
     for (unsigned int i = 0; i < size(); i++)
     {
-        wchar_t cChar = c_str()[i];
+        wchar_t cChar = (*this)[i];
         if (cChar >= L'a' && cChar <= L'z')
         {
             cChar -= 32;
@@ -797,18 +814,19 @@ ECString ECString::UpperCase() const
 }
 
 // PC 0x004C38E0
-void ECString::UpperCase(ECString& a_sResult) const
+ECString& ECString::UpperCase(ECString& a_sResult) const
 {
     a_sResult.resize(size());
     for (unsigned int i = 0; i < size(); i++)
     {
-        wchar_t cChar = c_str()[i];
+        wchar_t cChar = (*this)[i];
         if (cChar >= L'a' && cChar <= L'z')
         {
             cChar -= 32;
         }
         a_sResult[i] = cChar;
     }
+    return a_sResult;
 }
 
 // PC 0x004C3970
@@ -818,7 +836,7 @@ ECString ECString::LowerCase() const
     sResult.resize(size());
     for (unsigned int i = 0; i < size(); i++)
     {
-        wchar_t cChar = c_str()[i];
+        wchar_t cChar = (*this)[i];
         if (cChar >= L'A' && cChar <= L'Z')
         {
             cChar += 32;
@@ -829,18 +847,19 @@ ECString ECString::LowerCase() const
 }
 
 // PC 0x004C3A50
-void ECString::LowerCase(ECString& a_sResult) const
+ECString& ECString::LowerCase(ECString& a_sResult) const
 {
     a_sResult.resize(size());
     for (unsigned int i = 0; i < size(); i++)
     {
-        wchar_t cChar = c_str()[i];
+        wchar_t cChar = (*this)[i];
         if (cChar >= L'A' && cChar <= L'Z')
         {
             cChar += 32;
         }
         a_sResult[i] = cChar;
     }
+    return a_sResult;
 }
 
 // PC 0x004C3BC0
@@ -872,12 +891,12 @@ bool ECString::StripNonAlphaNumeric(bool a_bLowerCase, bool a_bAllowEmail, bool 
     wchar_t szValid[128];
     bool bChanged = false;
 
-    unsigned int nLength = size();
-    if (nLength == 0)
+    if (size() == 0)
     {
         return false;
     }
 
+    unsigned int nLength = size();
     if (a_bLowerCase)
     {
         wcscpy(szValid, L"abcdefghijklmnopqrstuvwxyz0123456789'_-");
@@ -939,8 +958,7 @@ std::wostream& ECString::Write(std::wostream& a_Stream) const
 // PC 0x004C4BE0
 std::wistream& ECString::Read(std::wistream& a_Stream)
 {
-    a_Stream >> (std::wstring&)*this;
-    if (a_Stream.fail())
+    if ((a_Stream >> (std::wstring&)*this).fail())
     {
         assign(L"");
     }

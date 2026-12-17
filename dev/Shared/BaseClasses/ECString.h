@@ -20,6 +20,7 @@ public:
     ECString(double a_dValue, const wchar_t* a_szFormat = NULL);
     ECString(const char* a_szString);
     ECString(const char* a_szString, unsigned int a_nLength);
+    ~ECString();
 
     ECString& operator=(const ECString& a_sString);
     ECString& operator=(const wchar_t* a_szString);
@@ -96,9 +97,9 @@ public:
     ECString Trim(const wchar_t* a_szCharacters) const;
 
     ECString UpperCase() const;
-    void UpperCase(ECString& a_sResult) const;
+    ECString& UpperCase(ECString& a_sResult) const;
     ECString LowerCase() const;
-    void LowerCase(ECString& a_sResult) const;
+    ECString& LowerCase(ECString& a_sResult) const;
 
     void FromUTF8(const char* a_szString);
     std::string ToUTF8() const;
