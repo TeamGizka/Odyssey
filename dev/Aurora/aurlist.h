@@ -264,9 +264,16 @@ public:
 template <class T> void TightList<T>::allocate(int nCount)
 {
     T* pOldList = m_pList;
-    int nCopy = m_nCount > nCount ? nCount : m_nCount;
+    int nCopy = nCount < m_nCount ? nCount : m_nCount;
     m_nCount = nCount;
-    m_pList = nCount != 0 ? new T[nCount] : 0;
+    if (nCount != 0)
+    {
+        m_pList = new T[nCount];
+    }
+    else
+    {
+        m_pList = 0;
+    }
     for (int i = 0; i < nCopy; i++)
     {
         m_pList[i] = pOldList[i];

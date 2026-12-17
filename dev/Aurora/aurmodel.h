@@ -225,6 +225,8 @@ public:
 
 #define LOOKAT_KEY_END_TIME 0.25f
 
+#define ANIMATION_KEY_TIME_SCALE 256.0f
+
 class StringCallBack
 {
 public:
@@ -1115,6 +1117,7 @@ public:
     static const int ANIMATION_FLAG_STOP = 0x80;
     static const int ANIMATION_FLAG_STOP_OUT_OF_ORDER = 0x400;
     static const int ANIMATION_FLAG_FORCE_ANIMATE = 0x800;
+    static const int ANIMATION_FLAG_REMOVE_QUEUED = 0x1000;
     static const int ANIMATION_FLAG_SETTABLE = 0x2000;
 
     Gob(char* sName);

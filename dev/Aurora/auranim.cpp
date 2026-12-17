@@ -11,15 +11,18 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
+#include <fvec.h>
 
 #define AURANIM_DEBUG 0
 
 #pragma inline_recursion(on)
 #pragma inline_depth(10)
 
+unsigned char* g_pAnimTexData = 0;
 int AnimRun::m_AnimFlags = 0;
 AnimRun* AnimRun::m_pTraceRun = 0;
 float AnimRun::m_AnimLength = 0;
+bool g_bPlayAnimationNullCalled = false;
 
 float position_scale_factor = 1.0f;
 float animatehierarchylodfar = 48.0f;
@@ -73,7 +76,7 @@ void AnimRun::StartFadingOut()
 void GenericController::GetKeyIndexAndAlpha(float fTime, MdlNodeAnim* pNode, int& nKey, float& fAlpha)
 {
     unsigned short* pKeys = &pNode->m_lControllerKeys.m_pList[m_nKeyIndex];
-    unsigned short nTime = (unsigned short)((fTime - 0.00001f) * 256.0f);
+    unsigned short nTime = (unsigned short)((fTime - 0.00001f) * ANIMATION_KEY_TIME_SCALE);
     unsigned short nRows = m_nRows;
 
     if (nRows != 0 && pKeys[0] < nTime)
@@ -1385,8 +1388,140 @@ void MdlNodeAnim::ControlWeighted(Part* pPart, unsigned char* pnWeights, unsigne
     }
 }
 
-// TODO 0x0060A0B0 ProceduralAnimateHierarchy
-// TODO 0x0060A3E0 FindAnimationRoot
+// PC 0x0060A0B0
+void ProceduralAnimateHierarchy(Part* pPart, float fTimeStep)
+{
+    PartTriMesh* pMesh = pPart->AsPartTriMesh();
+    if (pMesh != 0)
+    {
+        MdlNodeTriMesh* pNode = pMesh->m_pNode->AsMdlNodeTriMesh();
+        if (pNode != 0 && pNode->HasUVAnimInfo())
+        {
+            int nOffset = pNode->m_nReservedC8;
+            if (nOffset != -1 && (currentscene == 0 || !currentscene->m_lstAnimatedMeshes.Contains(pNode)))
+            {
+                F32vec4* pTexCoords = (F32vec4*)(&g_pAnimTexData[nOffset + *(int*)((char*)pNode->m_pVertexData + 8)]);
+                F32vec4 vDirection(pNode->m_fReservedAC, pNode->m_fReservedB0, pNode->m_fReservedAC, pNode->m_fReservedB0);
+                for (int nCount = (pNode->m_nVertexCount + 1) >> 1; nCount > 0; --nCount)
+                {
+                    *pTexCoords = *pTexCoords + vDirection;
+                    ++pTexCoords;
+                }
+                if (currentscene != 0)
+                {
+                    currentscene->m_lstAnimatedMeshes.Add(pNode);
+                }
+            }
+        }
+    }
+    for (int nChild = 0; nChild < pPart->m_lstChildren.m_nCount; ++nChild)
+    {
+        ProceduralAnimateHierarchy(pPart->m_lstChildren[nChild], fTimeStep);
+    }
+}
+// PC 0x0060A3E0
+bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNodeAnim** ppRootNode)
+{
+    *ppRootPart = 0;
+    *ppRootNode = 0;
+    if (pPart == 0 || pNode == 0)
+    {
+        return false;
+    }
+
+    Part* pStartPart = pPart;
+    MdlNodeAnim* pStartNode = pNode;
+    while (pStartNode->m_lChildren.m_nCount == 1 && pStartNode->m_lControllers.m_nCount == 0)
+    {
+        int nChild;
+        for (nChild = 0; nChild < pStartPart->m_lstChildren.m_nCount; ++nChild)
+        {
+            if (pStartPart->m_lstChildren[nChild]->m_pNode->m_nNodeID == pStartNode->m_lChildren[0]->m_nNodeID)
+            {
+                pStartPart = pStartPart->m_lstChildren[nChild];
+                pStartNode = (MdlNodeAnim*)pStartNode->m_lChildren[0];
+                break;
+            }
+        }
+        if (nChild == pStartPart->m_lstChildren.m_nCount)
+        {
+            return false;
+        }
+    }
+
+    Model* pModel = pPart->m_pNode->m_pModel->AsModel();
+    MdlNode* pAnimationRoot = (MdlNode*)pModel->m_pBinaryData;
+    if (pAnimationRoot == 0)
+    {
+        return false;
+    }
+    if (pAnimationRoot == pModel->m_pRootNode)
+    {
+        *ppRootPart = pStartPart;
+        *ppRootNode = pStartNode;
+        return true;
+    }
+    for (Part* pParent = pStartPart; pParent != 0; pParent = pParent->m_pParent)
+    {
+        if (pParent->m_pNode == pAnimationRoot)
+        {
+            *ppRootPart = pStartPart;
+            *ppRootNode = pStartNode;
+            return true;
+        }
+    }
+
+    List<int> lstPath;
+    MdlNode* pStartPartNode = pStartPart->m_pNode;
+    MdlNode* pPathNode = pAnimationRoot;
+    while (pPathNode->m_pParentNode != 0)
+    {
+        MdlNode* pParentNode = pPathNode->m_pParentNode;
+        for (int nChild = 0; nChild < pParentNode->m_lChildren.m_nCount; ++nChild)
+        {
+            if (pParentNode->m_lChildren[nChild] == pPathNode)
+            {
+                lstPath.Add(nChild);
+                break;
+            }
+        }
+        if (pParentNode == pStartPartNode)
+        {
+            break;
+        }
+        pPathNode = pParentNode;
+    }
+    if (pPathNode->m_pParentNode == 0)
+    {
+        return false;
+    }
+
+    Part* pRootPart = pStartPart;
+    MdlNodeAnim* pRootNode = pStartNode;
+    for (int nStep = lstPath.m_nCount - 1; nStep >= 0; --nStep)
+    {
+        int nChild = lstPath[nStep];
+        pRootPart = pRootPart->m_lstChildren[nChild];
+        int nCount = pRootNode->m_lChildren.m_nCount;
+        int nTry;
+        for (nTry = 0; nTry < nCount; ++nTry)
+        {
+            int nIndex = (nTry + nChild) % nCount;
+            if (pRootPart->m_pNode->m_nNodeID == pRootNode->m_lChildren[nIndex]->m_nNodeID)
+            {
+                pRootNode = (MdlNodeAnim*)pRootNode->m_lChildren[nIndex];
+                break;
+            }
+        }
+        if (nTry == nCount)
+        {
+            return false;
+        }
+    }
+    *ppRootPart = pRootPart;
+    *ppRootNode = pRootNode;
+    return true;
+}
 // TODO 0x0060A690 WeightedAnimateHierarchyR
 
 // PC 0x0060AB40
@@ -1458,7 +1593,53 @@ void Gob::GetAddInAnimations(List<Model*>& lstModels) const
     }
 }
 
-// TODO 0x0060B600 LookAtAnimation::BuildAnimation
+// PC 0x0060B600
+void LookAtAnimation::BuildAnimation()
+{
+    m_pTree = new Animation("LookAtAnimation");
+    MdlNodeAnim* pLooking = new MdlNodeAnim("looking");
+    pLooking->m_nNodeID = m_pHeadPart->m_pNode->m_nNodeID;
+    MdlNode* pRoot = pLooking;
+    Part* pPart = m_pHeadPart;
+    while (pPart->m_pParent != 0)
+    {
+        pPart = pPart->m_pParent;
+        MdlNodeAnim* pParent = new MdlNodeAnim("lookingParent");
+        pParent->m_lChildren.Add(pRoot);
+        pParent->m_nNodeID = pPart->m_pNode->m_nNodeID;
+        pRoot->m_pParentNode = pParent;
+        pRoot->m_pModel = m_pTree;
+        pRoot = pParent;
+    }
+    pRoot->m_pParentNode = 0;
+    pRoot->m_pModel = m_pTree;
+    m_pTree->m_pRootNode = pRoot;
+
+    pLooking->m_lControllers.SetSize(1);
+    GenericController& cController = pLooking->m_lControllers[0];
+    cController.m_nKeyIndex = pLooking->m_lControllerKeys.m_nCount;
+    pLooking->m_lControllerKeys.allocate(pLooking->m_lControllerKeys.m_nCount + 2);
+    pLooking->m_lControllerKeys[cController.m_nKeyIndex] = 0;
+    pLooking->m_lControllerKeys[cController.m_nKeyIndex + 1] = (unsigned short)(LOOKAT_KEY_END_TIME * ANIMATION_KEY_TIME_SCALE);
+    cController.m_nColumnIndex = pLooking->m_lControllerData.m_nCount;
+    pLooking->m_lControllerData.allocate(pLooking->m_lControllerData.m_nCount + 8);
+    pLooking->m_lControllerData[cController.m_nColumnIndex] = 0.0f;
+    pLooking->m_lControllerData[cController.m_nColumnIndex + 1] = 0.0f;
+    pLooking->m_lControllerData[cController.m_nColumnIndex + 2] = 0.0f;
+    pLooking->m_lControllerData[cController.m_nColumnIndex + 3] = 1.0f;
+    pLooking->m_lControllerData[cController.m_nColumnIndex + 4] = 0.0f;
+    pLooking->m_lControllerData[cController.m_nColumnIndex + 5] = 0.0f;
+    pLooking->m_lControllerData[cController.m_nColumnIndex + 6] = 0.0f;
+    pLooking->m_lControllerData[cController.m_nColumnIndex + 7] = 1.0f;
+    cController.m_nValueFormat = GenericController::VALUE_TYPE_QUATERNION;
+    cController.m_nRows = 2;
+    cController.m_nOffset = GenericController::OFFSET_ORIENTATION;
+    cController.m_nNumKeys = GenericController::NODE_OFFSET_NONE;
+    m_pStartOrientation = &pLooking->m_lControllerData[cController.m_nColumnIndex];
+    m_pEndOrientation = &pLooking->m_lControllerData[cController.m_nColumnIndex + 4];
+    ((Animation*)m_pTree)->m_fLength = m_fDuration;
+    ((Animation*)m_pTree)->m_fTransitionTime = m_fDuration;
+}
 
 // PC 0x0060B8A0
 AnimRun::AnimRun(Animation* pAnimation)
@@ -1937,7 +2118,216 @@ void Gob::DeleteAnimRun(AnimRun* pRun, bool bDeleteLookAt)
     ::DeleteAnimRun(pRun);
 }
 
-// TODO 0x0060D2F0 Gob::PlayAnimation
+// PC 0x0060D2F0
+int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, float fStart, int* pnHandle)
+{
+    nFlags &= ~AnimRun::FLAG_OUT_OF_ORDER;
+    if ((nFlags & ANIMATION_FLAG_REMOVE_QUEUED) || (nFlags & ANIMATION_FLAG_STOP))
+    {
+        int bStop = nFlags & ANIMATION_FLAG_STOP;
+        if (!bStop || (sName != 0 && *sName != 0))
+        {
+            SafePointer<CAurObject> pThis(this);
+            bool bNullCalled = g_bPlayAnimationNullCalled;
+            g_bPlayAnimationNullCalled = true;
+            for (int nIndex = m_lstAnimRuns.m_nCount - 1; pThis != 0 && nIndex >= 0; --nIndex)
+            {
+                while (nIndex >= m_lstAnimRuns.m_nCount)
+                {
+                }
+                AnimRun* pRun = m_lstAnimRuns[nIndex];
+                if ((bStop || (pRun->m_nFlags & ANIMATION_FLAG_QUEUE)) &&
+                    (sName == 0 || *sName == 0 || _stricmp(pRun->m_pAnimation->m_sName, sName) == 0))
+                {
+                    m_lstAnimRuns.DelIndex(nIndex);
+                    DeleteAnimRun(pRun, true);
+                }
+            }
+            g_bPlayAnimationNullCalled = bNullCalled;
+        }
+        return 1;
+    }
+
+    if (sName == 0 || *sName == 0 || _stricmp("NULL", sName) == 0)
+    {
+        bool bNullCalled = g_bPlayAnimationNullCalled;
+        g_bPlayAnimationNullCalled = true;
+        SafePointer<CAurObject> pThis(this);
+        while (pThis != 0 && m_lstAnimRuns.m_nCount != 0)
+        {
+            AnimRun* pRun = m_lstAnimRuns[m_lstAnimRuns.m_nCount - 1];
+            m_lstAnimRuns.m_nCount--;
+            DeleteAnimRun(pRun, true);
+        }
+        g_bPlayAnimationNullCalled = bNullCalled;
+        return 1;
+    }
+
+    if (g_bPlayAnimationNullCalled)
+    {
+        return 1;
+    }
+
+    bool bFound = false;
+    SafePointer<AnimRun> pRun;
+    if (!(nFlags & ANIMATION_FLAG_RESTART))
+    {
+        for (int nIndex = m_lstAnimRuns.m_nCount - 1; nIndex >= 0; --nIndex)
+        {
+            if (_stricmp(m_lstAnimRuns[nIndex]->m_pAnimation->m_sName, sName) == 0)
+            {
+                pRun = m_lstAnimRuns[nIndex];
+                if (nFlags & ANIMATION_FLAG_STOP_OUT_OF_ORDER)
+                {
+                    pRun->m_nFlags |= ANIMATION_FLAG_STOP_OUT_OF_ORDER | ANIMATION_FLAG_NO_LOOP;
+                    return 1;
+                }
+                bFound = true;
+                break;
+            }
+        }
+    }
+    if (_stricmp(sName, "current") == 0)
+    {
+        pRun = CurrentAnimation(this);
+    }
+
+    Model* pModel = 0;
+    Animation* pAnimation = FindAnimation(this, sName, &pModel);
+    if (fBlend < 0.0f)
+    {
+        fBlend = 0.0f;
+    }
+    if (pAnimation != 0)
+    {
+        while (fBlend > pAnimation->m_fLength)
+        {
+            fBlend -= pAnimation->m_fLength;
+        }
+    }
+    if (pAnimation == 0)
+    {
+        if (pnHandle != 0)
+        {
+            *pnHandle = 1;
+        }
+        return 0;
+    }
+
+    pRun = new AnimRun(pAnimation);
+    if (fSpeed == 0.0f)
+    {
+        pRun->m_fTime = 0.0f;
+    }
+    if (fSpeed < 0.0f)
+    {
+        pRun->m_fTime = pAnimation->m_fLength + ANIMATION_EVENT_TIME_EPSILON;
+    }
+    if (fSpeed > 0.0f)
+    {
+        pRun->m_fTime = -ANIMATION_EVENT_TIME_EPSILON;
+    }
+    if (fBlend != 0.0f)
+    {
+        pRun->m_fTime = fBlend;
+    }
+    if (nFlags & ANIMATION_FLAG_OUT_OF_PLACE)
+    {
+        pRun->m_fBlendWeight = 1.0f;
+        pRun->m_nState = AnimRun::STATE_PLAYING;
+        pRun->m_fFadeTime = 0.0f;
+    }
+    else
+    {
+        if (fStart == -1.0f)
+        {
+            pRun->m_fTransitionTime = pRun->m_pAnimation->m_fTransitionTime;
+        }
+        else
+        {
+            pRun->m_fTransitionTime = fStart;
+        }
+        pRun->m_fBlendWeight = 0.0f;
+        pRun->m_nState = AnimRun::STATE_FADING_IN;
+        pRun->m_fFadeTime = 0.0f;
+    }
+    pRun->m_fScale = FindAnimScale(this, m_pModel, pAnimation, pModel);
+    pRun->m_fSpeed = fSpeed;
+    pRun->m_nFlags = nFlags;
+    pRun->m_fTransitionLength = fBlend;
+
+    int nRunFlags = pRun->m_nFlags;
+    int nIndex = 0;
+    if (nRunFlags & AnimRun::FLAG_CURRENT_ANIMATION_PENDING)
+    {
+        while (nIndex < m_lstAnimRuns.m_nCount)
+        {
+            if (!(m_lstAnimRuns[nIndex]->m_nFlags & AnimRun::FLAG_OUT_OF_ORDER))
+            {
+                break;
+            }
+            ++nIndex;
+        }
+    }
+    else
+    {
+        while (nIndex < m_lstAnimRuns.m_nCount)
+        {
+            int nOtherFlags = m_lstAnimRuns[nIndex]->m_nFlags;
+            if (!(nOtherFlags & AnimRun::FLAG_CURRENT_ANIMATION_PENDING) &&
+                ((nRunFlags & ANIMATION_FLAG_QUEUE) || !(nOtherFlags & ANIMATION_FLAG_QUEUE)))
+            {
+                break;
+            }
+            ++nIndex;
+        }
+    }
+    m_lstAnimRuns.Insert(pRun, nIndex);
+
+    if ((nFlags & ANIMATION_FLAG_SYNCHRONIZE) && m_lstAnimRuns.m_nCount > nIndex + 1)
+    {
+        pRun->m_fTime = m_lstAnimRuns[nIndex + 1]->m_fTime;
+    }
+    else if (!(nFlags & (AnimRun::FLAG_CURRENT_ANIMATION_PENDING | ANIMATION_FLAG_QUEUE)))
+    {
+        SafePointer<CAurObject> pThis(this);
+        while (m_lstAnimRuns.m_nCount > nIndex + 1)
+        {
+            AnimRun* pOldRun = m_lstAnimRuns[m_lstAnimRuns.m_nCount - 1];
+            m_lstAnimRuns.m_nCount--;
+            DeleteAnimRun(pOldRun, true);
+            if (pRun == 0 || pThis == 0)
+            {
+                if (pnHandle != 0)
+                {
+                    *pnHandle = (pRun != 0) + 2;
+                }
+                return 0;
+            }
+        }
+        if (!bFound)
+        {
+            StartAnimRun(pRun);
+        }
+    }
+
+    if ((nFlags & AnimRun::FLAG_CURRENT_ANIMATION_PENDING) && pRun->m_nState == AnimRun::STATE_PLAYING)
+    {
+        for (int nNext = nIndex + 1; nNext < m_lstAnimRuns.m_nCount; ++nNext)
+        {
+            AnimRun* pNextRun = m_lstAnimRuns[nIndex];
+            if (!(pNextRun->m_nFlags & AnimRun::FLAG_CURRENT_ANIMATION_PENDING))
+            {
+                break;
+            }
+            if (pNextRun->m_nFlags & ANIMATION_FLAG_SETTABLE)
+            {
+                pNextRun->m_nState = AnimRun::STATE_DONE;
+            }
+        }
+    }
+    return 1;
+}
 
 // PC 0x0060DA10
 LookAtAnimation::~LookAtAnimation()
