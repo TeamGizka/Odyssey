@@ -4,7 +4,7 @@
 #include "BaseClasses/ECString.h"
 
 class ECLog;
-class Random;
+class CExoRandInternal;
 class UniqueIDGenerator;
 class FileNameAliasing;
 
@@ -36,11 +36,11 @@ public:
     static ECLog* GetLog();
     static unsigned __int64 GetTimeStamp();
     static FileNameAliasing* GetFileNameAliasing();
-    static Random* GetRandom();
+    static CExoRandInternal* GetRandom();
 
     UniqueIDGenerator* GetUniqueIDGeneratorInternal();
     ECLog* GetLogInternal();
-    Random* GetRandomInternal();
+    CExoRandInternal* GetRandomInternal();
     FileNameAliasing* GetFileNameAliasingInternal();
     unsigned __int64 GetTimeStampInternal();
     bool IsShuttingDown();
@@ -55,7 +55,7 @@ private:
 
     UniqueIDGenerator*               m_pUniqueIDGenerator;
     ECLog*                           m_pLog;
-    Random*                          m_pRandom;
+    CExoRandInternal*                m_pRandom;
     unsigned __int64                 m_nTimerFrequency;
     FileNameAliasing*                m_pFileNameAliasing;
     StringEntry*                     m_apStringTable[StringTable_Count];
@@ -70,16 +70,6 @@ public:
 
 private:
     unsigned int m_nNextID;
-};
-
-class Random
-{
-public:
-    Random();
-    ~Random();
-
-private:
-    unsigned char m_aData[152];
 };
 
 #endif // UTILITIES_H

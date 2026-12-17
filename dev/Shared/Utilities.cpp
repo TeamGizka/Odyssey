@@ -3,6 +3,7 @@
 #include "Utilities.h"
 #include "Logging.h"
 #include "BaseClasses/FileNameAliasing.h"
+#include "BaseClasses/exorandinternal.h"
 #include "Synchronization/CriticalSection.h"
 
 using ECBase::ECString;
@@ -83,7 +84,7 @@ FileNameAliasing* Utilities::GetFileNameAliasing()
 }
 
 // PC 0x004C0030
-Random* Utilities::GetRandom()
+CExoRandInternal* Utilities::GetRandom()
 {
     if (s_pUtilities != NULL)
     {
@@ -105,7 +106,7 @@ Utilities::Utilities()
     {
         m_apStringTable[i] = NULL;
     }
-    m_pRandom = new Random();
+    m_pRandom = new CExoRandInternal();
     m_pCriticalSection = new Multithreading::CriticalSection(true, 0);
 }
 
@@ -178,7 +179,7 @@ ECLog* Utilities::GetLogInternal()
 }
 
 // PC 0x007B51E0
-Random* Utilities::GetRandomInternal()
+CExoRandInternal* Utilities::GetRandomInternal()
 {
     return m_pRandom;
 }
