@@ -13,10 +13,10 @@ class CGridPatch;
 class CHexGridParser
 {
 public:
-    static int GetHexGridCosts(const char* pStart, const char* pEnd, unsigned char* pCosts, int nCells);
-    static int LoadStatePatch(const char* pStart, const char* pEnd, int& nPatch, CGridPatch* pPatch);
-    static int GetHexGridPatches(const char* pStart, const char* pEnd);
-    static int LoadHexGrid(CGrid* pGrid, const char* pStart, const char* pEnd);
+    int GetHexGridCosts(const char* pStart, const char* pEnd, unsigned char* pCosts, int nCells);
+    int LoadStatePatch(const char* pStart, const char* pEnd, int& nPatch, CGridPatch* pPatch);
+    int GetHexGridPatches(const char* pStart, const char* pEnd);
+    int LoadHexGrid(CGrid* pGrid, const char* pStart, const char* pEnd);
 };
 
 #endif

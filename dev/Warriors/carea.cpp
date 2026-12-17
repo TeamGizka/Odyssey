@@ -133,9 +133,10 @@ BOOL CArea::LoadHexGrid()
     BOOL bLoaded;
     g_pExoResMan->SetResObject(m_cResRef, RESTYPE_HEX, &cRes);
     char* pData = (char*)cRes.Demand();
-    if (pData && cRes.GetSize() > 0)
+    if (pData && (int)cRes.GetSize() > 0)
     {
-        bLoaded = CHexGridParser::LoadHexGrid(&m_cGrid, pData, pData + cRes.GetSize());
+        CHexGridParser cParser;
+        bLoaded = cParser.LoadHexGrid(&m_cGrid, pData, pData + cRes.GetSize());
     }
     else
     {
@@ -422,7 +423,6 @@ void CArea::OnCreate()
 
 // TODO 0x004B1BB0 CArea::ClearCreaturesFromPath
 
-//
 //
 //
 //
