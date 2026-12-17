@@ -1,0 +1,146 @@
+///////////////////////////////////////////////////////////////////////////////
+//  csoundobject.cpp
+//
+//  The sound objects of an area: a sound cue placed in the world.
+///////////////////////////////////////////////////////////////////////////////
+
+#include "csoundobject.h"
+#include "cressoundobject.h"
+#include "artplaceable.h"
+#include "aimaster.h"
+
+// PC 0x004F95D0
+CSoundObject::CSoundObject()
+{
+    SetParents();
+}
+
+// PC 0x004F9650
+CSoundObject::~CSoundObject()
+{
+}
+
+// PC 0x004F96D0
+void CSoundObject::Clean()
+{
+    CGameObject::Clean();
+    if (m_pDebugModel != NULL)
+    {
+        delete m_pDebugModel;
+        m_pDebugModel = NULL;
+    }
+}
+
+// PC 0x004F9700
+void CSoundObject::Init()
+{
+    CGameObject::Init();
+    m_bActive = TRUE;
+    m_pDebugModel = NULL;
+    m_fVolume = -1.0f;
+    m_bShowDebugModel = FALSE;
+}
+
+// PC 0x004F9730
+void CSoundObject::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData,
+                                unsigned long nCalendarDay, unsigned long nTimeOfDay)
+{
+    cData.Free();
+}
+
+// PC 0x004F9780
+void CSoundObject::SetPosition(const Vector& vPosition)
+{
+    m_cPositional.SetPosition(vPosition);
+    if (m_bShowDebugModel && m_pDebugModel != NULL)
+    {
+        m_pDebugModel->SetPosition(vPosition);
+    }
+}
+
+// PC 0x004F97B0
+BOOL CSoundObject::Load(CResGFF* pRes, CResStruct* pStruct)
+{
+    int bSuccess = TRUE;
+    if (!CGameObject::Load(pRes, pStruct))
+    {
+        return FALSE;
+    }
+    m_sSoundCue = pRes->ReadFieldCExoString(pStruct, "SoundCue", bSuccess, "");
+    m_fVolume = pRes->ReadFieldFLOAT(pStruct, "Volume", bSuccess, -1.0f);
+    m_bActive = pRes->ReadFieldBYTE(pStruct, "Active", bSuccess, 0);
+    return TRUE;
+}
+
+// PC 0x004F98C0
+BOOL CSoundObject::Save(CResGFF* pRes, CResStruct* pStruct)
+{
+    if (!CGameObject::Save(pRes, pStruct))
+    {
+        return FALSE;
+    }
+    {
+        CExoString sDefault("");
+        if (!(m_sSoundCue == sDefault))
+        {
+            pRes->WriteFieldCExoString(pStruct, m_sSoundCue, "SoundCue");
+        }
+    }
+    float fVolume = m_fVolume;
+    if (fVolume != -1.0f)
+    {
+        pRes->WriteFieldFLOAT(pStruct, fVolume, "Volume");
+    }
+    int bActive = m_bActive;
+    if ((unsigned char)bActive)
+    {
+        pRes->WriteFieldBYTE(pStruct, bActive, "Active");
+    }
+    return TRUE;
+}
+
+// PC 0x004F99B0
+void CSoundObject::Activate()
+{
+    if (!m_cSoundCue.m_bPlaying)
+    {
+        m_cSoundCue.Stop(TRUE);
+        SoundSource_PlayCue(&m_cSoundCue, m_sSoundCue, 0xFFFFFFFF, m_fVolume);
+        m_bActive = TRUE;
+    }
+}
+
+// PC 0x004F9A00
+void CSoundObject::Stop()
+{
+    m_cSoundCue.Stop(TRUE);
+    m_bActive = FALSE;
+    if (m_bShowDebugModel)
+    {
+        CResRef("VCO_ATO2RED");
+    }
+}
+
+// PC 0x004F9A40
+void CSoundObject::Update()
+{
+    DefaultUpdate();
+    if (m_nRoom >= 0)
+    {
+        m_bActive = TRUE;
+        AIUpdate();
+    }
+}
+
+// PC 0x004F9AC0
+void CSoundObject::CreateStaticCResObject()
+{
+    m_pStaticCResObject = g_pExoResMan->GetResObject(m_cResRef, RESTYPE_SND);
+    if (!m_pStaticCResObject)
+    {
+        m_pStaticCResObject = new CResSoundObject();
+        strncpy(((CResSoundObject*)m_pStaticCResObject)->m_szFileType, "SND ", 4);
+        g_pExoResMan->SetResObject(m_cResRef, RESTYPE_SND, m_pStaticCResObject);
+    }
+    m_pStaticCResObject->Demand();
+}
