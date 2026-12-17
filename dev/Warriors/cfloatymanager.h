@@ -58,6 +58,7 @@ public:
     void KillElementManaged(unsigned int nElement, CObjectId oidObject);
     void CreateFloatyTextFireAndForget(CGameObject* pObject, int nType, const CExoString& sText);
     void CreateFloatyTextFireAndForget(CGameObject* pObject, int nType, unsigned long nStrRef);
+    BOOL ResolveFloatyDisplayed(const CObjectId& oidSource, const CObjectId& oidTarget);
     void AddElementFireAndForget(CFloatyConfigBase& cConfig);
     void ShowAllElements(int bShow, int nReason);
 };

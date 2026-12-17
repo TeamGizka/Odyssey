@@ -85,6 +85,7 @@ class CStyleDescriptor : public CStyleDescriptorSimple
 public:
     CStyleDescriptor();
 
+    void ModStat(int nStat, float fAmount, int bBase);
     void ModifyResistanceBasedOnAppearance(int nAppearance);
     int GetResistances(unsigned int nEffectType, CObjectId oidCreator);
     void LoadWeaponDefinition();

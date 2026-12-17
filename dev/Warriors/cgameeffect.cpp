@@ -77,7 +77,7 @@ CGameEffect::CGameEffect(BOOL bCreateNewID)
     m_bKeepBlockEffect = FALSE;
     m_n2DAEffect = -1;
     m_nRowIndex = -1;
-    m_nReserved220 = -1;
+    m_nGemSlot = -1;
 }
 
 // PC 0x0050F630

@@ -14,6 +14,8 @@
 
 #define CRUST_EFFECT_CHI_MODE       16
 #define CRUST_EFFECT_BLOCK          141
+#define CRUST_EFFECT_GENERIC_UNBLOCKABLE 142
+#define CRUST_EFFECT_UNBLOCKABLE_STATUS 174
 #define CRUST_EFFECT_SLAM           182
 #define CRUST_EFFECT_BLOCK_HIT      183
 #define CRUST_EFFECT_BLOCK_HIT_LARGE 189
@@ -30,6 +32,7 @@ public:
     static void Finish(CObjectId oidTarget, int nEffect, int bInstant);
     static void Finish(CCrustEffect* pEffect, int bInstant);
     static void FinishWithAnimation(CObjectId oidTarget, int nEffect, CExoString& sAnimation, int bInstant);
+    static void RestorePostponedEffects(CObjectId oidTarget);
     static CCrustEffect* Create(int nEffect, CObjectId oidTarget, EffectLodability nLod, int nDuration, int bLoop, int bInstant, int bAttach);
 };
 

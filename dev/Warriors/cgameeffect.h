@@ -31,8 +31,10 @@ class CGameObject;
 #define EFFECT_TYPE_RELEASEPOWERUP      34
 
 // Rows of effects.2da the script commands create
+#define EFFECT_2DA_STATMODIFY       27
 #define EFFECT_2DA_DEATH            32
 #define EFFECT_2DA_EVADE            57
+#define EFFECT_2DA_PROJECTILE       63
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CGameEffect
@@ -130,7 +132,7 @@ public:
     unsigned long m_nHeartbeatTimeOfDay;                // +208
     int m_n2DAEffect;                                   // +212
     int m_nRowIndex;                                    // +216
-    int m_nReserved220;                                 // +220, not named yet
+    int m_nGemSlot;                                     // +220, the amulet slot of the gem that gave the effect
     float m_fDelay;                                     // +224
     unsigned long m_nDelayCalendarDay;                  // +228
     unsigned long m_nDelayTimeOfDay;                    // +232

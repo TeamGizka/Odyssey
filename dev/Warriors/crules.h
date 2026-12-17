@@ -45,6 +45,11 @@
 #define TWODA_GUISOUNDS         174
 #define TWODA_NAMELIST          178
 #define TWODA_ISFLAT_COMBAT     180
+#define TWODA_DAMAGEARMOR       51
+#define TWODA_STATMODIFY        58
+#define TWODA_MODSTATOVERTIME   86
+#define TWODA_STATTRANSFER      66
+#define TWODA_STATMODIFYBASE    72
 
 class CTwoDimArrays
 {
