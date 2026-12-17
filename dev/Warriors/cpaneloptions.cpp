@@ -2439,3 +2439,181 @@ void CPanelOptionsControl::OnExitNoSave(CGuiControl* pControl, long nParam)
         g_pAppBase->m_pGuiManager->NewPanel(PANEL_OPTIONS, 0);
     }
 }
+
+// PC 0x005724D0
+void CPanelOptionsDifficulty::OnListUp(CGuiControl* pControl, long nParam)
+{
+    CGuiListBox* pList = pControl->AsListBox();
+    if (pList == NULL)
+    {
+        pList = pControl->m_pParent->AsCGuiListBox();
+    }
+    if (nParam == 1 || nParam == 3)
+    {
+        m_bPassInputToControl = FALSE;
+        if (pList == NULL)
+        {
+            if (nParam == 1)
+            {
+                m_lbLabels.SetSelectedControl(m_lbLabels.GetNumItems() - 1, FALSE);
+                SetActiveControl(&m_lbLabels, FALSE);
+            }
+        }
+        else if (m_lbLabels.m_nSelectedItem == 0)
+        {
+            if (nParam == 1)
+            {
+                SetActiveControl(&m_btnAccept, FALSE);
+            }
+        }
+        else
+        {
+            m_bPassInputToControl = TRUE;
+        }
+    }
+}
+
+// PC 0x00572560
+void CPanelOptionsDifficulty::OnListDown(CGuiControl* pControl, long nParam)
+{
+    CGuiListBox* pList = pControl->AsListBox();
+    if (pList == NULL)
+    {
+        pList = pControl->m_pParent->AsCGuiListBox();
+    }
+    if (nParam == -1 || nParam == -3)
+    {
+        m_bPassInputToControl = FALSE;
+        if (pList == NULL)
+        {
+            if (nParam == -1)
+            {
+                m_lbLabels.SetSelectedControl(0, FALSE);
+                SetActiveControl(&m_lbLabels, FALSE);
+            }
+        }
+        else if (m_lbLabels.m_nSelectedItem == m_lbLabels.GetNumItems() - 1)
+        {
+            if (nParam == -1)
+            {
+                SetActiveControl(&m_btnAccept, FALSE);
+            }
+        }
+        else
+        {
+            m_bPassInputToControl = TRUE;
+        }
+    }
+}
+
+// PC 0x005728F0
+void CPanelOptionsFeedback::OnListUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == 3)
+    {
+        m_bPassInputToControl = FALSE;
+        if (m_pActiveControl == &m_lbLabels)
+        {
+            if (m_lbLabels.m_nSelectedItem == 0)
+            {
+                if (nParam == 1)
+                {
+                    SetActiveControl(&m_btnAccept, FALSE);
+                }
+            }
+            else
+            {
+                m_bPassInputToControl = TRUE;
+            }
+        }
+        else if (nParam == 1)
+        {
+            m_lbLabels.SetSelectedControl(m_lbLabels.GetNumItems() - 1, FALSE);
+            SetActiveControl(&m_lbLabels, FALSE);
+        }
+    }
+}
+
+// PC 0x00572970
+void CPanelOptionsFeedback::OnListDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1 || nParam == -3)
+    {
+        m_bPassInputToControl = FALSE;
+        if (m_pActiveControl == &m_lbLabels)
+        {
+            if (m_lbLabels.m_nSelectedItem == m_lbLabels.GetNumItems() - 1)
+            {
+                if (nParam == -1)
+                {
+                    SetActiveControl(&m_btnAccept, FALSE);
+                }
+            }
+            else
+            {
+                m_bPassInputToControl = TRUE;
+            }
+        }
+        else if (nParam == -1)
+        {
+            m_lbLabels.SetSelectedControl(0, FALSE);
+            SetActiveControl(&m_lbLabels, FALSE);
+        }
+    }
+}
+
+// PC 0x005730E0
+void CPanelOptionsControl::OnUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == 3)
+    {
+        if (m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
+        {
+            m_bPassInputToControl = FALSE;
+            if (m_lbLabels.m_nSelectedItem == 0)
+            {
+                if (nParam == 1)
+                {
+                    SetActiveControl(&m_btnAccept, FALSE);
+                }
+            }
+            else
+            {
+                m_bPassInputToControl = TRUE;
+            }
+        }
+        else if (nParam == 1 && m_pActiveControl == &m_btnCont)
+        {
+            m_lbLabels.SetSelectedControl(m_lbLabels.GetNumItems() - 1, TRUE);
+            SetActiveControl(&m_lbLabels, FALSE);
+        }
+    }
+}
+
+// PC 0x00573170
+void CPanelOptionsControl::OnDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1 || nParam == -3)
+    {
+        if (m_pActiveControl != NULL && m_pActiveControl->AsCGuiListBox() != NULL)
+        {
+            m_bPassInputToControl = FALSE;
+            if (m_lbLabels.m_nSelectedItem == m_lbLabels.GetNumItems() - 1)
+            {
+                if (nParam == -1)
+                {
+                    SetActiveControl(&m_btnCont, FALSE);
+                }
+            }
+            else
+            {
+                m_bPassInputToControl = TRUE;
+            }
+        }
+        else if (nParam == -1 && m_pActiveControl != &m_btnCont && m_pActiveControl != &m_btnKBMS)
+        {
+            m_lbLabels.SetSelectedControl(0, TRUE);
+            SetActiveControl(&m_lbLabels, FALSE);
+        }
+    }
+}
