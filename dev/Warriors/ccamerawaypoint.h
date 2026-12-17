@@ -16,7 +16,9 @@ public:
 
     virtual void CreateStaticCResObject();
 
-    unsigned char m_pReserved64[48];       // +64, not named yet
+    unsigned char m_pReserved64[24];       // +64, not named yet
+    Vector m_vOrientation;                 // +88
+    unsigned char m_pReserved100[12];      // +100, not named yet
 };
 
 #endif

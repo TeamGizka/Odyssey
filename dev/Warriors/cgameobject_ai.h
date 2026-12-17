@@ -8,12 +8,17 @@
 #include "cobjectid.h"
 
 class CGameObject;
+class CConversation;
+class CVOSoundBank;
 class CResGFF;
 class CResStruct;
 
 // The standard factions (nwscript STANDARD_FACTION_*); factions past the last standard one are neutral
 #define STANDARD_FACTION_NEUTRAL        5
 #define STANDARD_FACTION_LAST           8
+
+// The number of object scripts (nwscript SCRIPT_*, the last is SCRIPT_ONSUBCOMBATEND 29)
+#define GAMEOBJECT_NUM_SCRIPTS          30
 
 #define ACTION_PARAMETER_TYPE_INT       1
 #define ACTION_PARAMETER_TYPE_FLOAT     2
@@ -98,7 +103,10 @@ public:
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadActionQueue(CResGFF* pRes, CResStruct* pStruct);
+    void SignalWait(int nSemaphoreCount);
+    void AcquireVOSoundBank(const CExoString& sConversation) { g_pExoSound->AcquireVOSoundBank(sConversation, &m_pVOSoundBank); }
     BOOL SaveActionQueue(CResGFF* pRes, CResStruct* pStruct);
+    void SetUserDefinedEventNumber(int nEventNumber) { m_nUserDefinedEventNumber = nEventNumber; }
 
     void AddAction(
         unsigned long nActionType, unsigned short nGroupId,
@@ -191,13 +199,14 @@ public:
     int m_nAnimation;                       // +56
     int m_nAnimationLoops;                  // +60
     Vector m_vLockOrientation;              // +64
-    unsigned char m_pReserved76[8];         // +76, not named yet
+    CObjectId m_oidSpellTarget;             // +76
+    int m_nSpellId;                         // +80
     CObjectId m_oidLockOnTarget;            // +84
     int m_bLockOrientation;                 // +88
     CObjectId m_oidDelayedConversation;     // +92
     CResRef m_cConversation;                // +96
     int m_bConversationOneLiner;            // +112
-    void* m_pConversation;                  // +116
+    CConversation* m_pConversation;         // +116
     CObjectId m_oidConversationOwner;       // +120
     int m_nConversationEntry;               // +124
     int m_nConversationReply;               // +128
@@ -205,17 +214,17 @@ public:
     int m_bConversationPaused;              // +136
     int m_nConversationFlags;               // +140
     int m_bInConversation;                  // +144
-    int m_bConversationPrivate;             // +148
-    int m_nPlayerReplyEmotion;              // +152
+    int m_bConversationAutoFace;            // +148
+    unsigned long m_oidOwnerForCamera;      // +152
     int m_nPlayerReplyAnimation;            // +156
     unsigned long m_nFloatingTextCalendarDay;   // +160
     unsigned long m_nFloatingTextTimeOfDay;     // +164
     int m_bAIActive;                        // +168
     CSoundCue m_cVoiceCue;                  // +172
-    unsigned char m_pReserved264[4];        // +264, not named yet
+    int m_nUserDefinedEventNumber;          // +264
     int m_bPlayerVisible;                   // +268
     double m_fTimeFactor;                   // +272
-    int m_bConversationDelayed;             // +280
+    CVOSoundBank* m_pVOSoundBank;           // +280
     unsigned char m_pReserved284[4];        // +284, not named yet
 };
 

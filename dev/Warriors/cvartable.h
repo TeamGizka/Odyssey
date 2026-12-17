@@ -2,6 +2,7 @@
 #define _CVARTABLE_H_
 
 #include "exobase.h"
+#include "cobjectid.h"
 
 class CResGFF;
 class CResStruct;
@@ -45,7 +46,7 @@ public:
     int GetInt(unsigned long oidObject, unsigned short nIndex);
     float GetFloat(unsigned long oidObject, unsigned short nIndex);
     CExoString GetString(unsigned long oidObject, unsigned short nIndex);
-    unsigned long GetObject(unsigned long oidObject, unsigned short nIndex);
+    CObjectId GetObjectA(unsigned long oidObject, unsigned short nIndex);
     CScriptLocation GetLocation(unsigned long oidObject, unsigned short nIndex);
     void SetInt(unsigned long oidObject, unsigned short nIndex, int nValue);
     void SetFloat(unsigned long oidObject, unsigned short nIndex, float fValue);

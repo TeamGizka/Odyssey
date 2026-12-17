@@ -1,0 +1,25 @@
+#ifndef _CWARTLKTABLE_H_
+#define _CWARTLKTABLE_H_
+
+#include "exobase.h"
+#include "exotlktable.h"
+
+class CGameObject;
+
+///////////////////////////////////////////////////////////////////////////////
+//  CWarTlkTable
+//
+//  The game's talk table: the tokens of the game, for the object that speaks.
+///////////////////////////////////////////////////////////////////////////////
+
+class CWarTlkTable : public CTlkTable
+{
+public:
+    unsigned char GetObjectGender();
+
+    CGameObject* m_pObject;                 // +80
+    int m_bUseObject;                       // +84, not named yet
+    int m_nReserved88;                      // +88, not named yet
+};
+
+#endif

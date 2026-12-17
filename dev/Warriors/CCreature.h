@@ -5,6 +5,7 @@
 #include "exoresman.h"
 #include "../Math3D/math3d.h"
 #include "../Aurora/aurlist.h"
+#include "../Aurora/aurora.h"
 #include "cgameobject.h"
 #include "crescreature.h"
 #include "crandomrewards.h"
@@ -24,6 +25,10 @@ class CReplayAnimState;
 #define STAT_CHI        1
 #define STAT_FOCUS      2
 #define STAT_DRUNK      3
+// The favored moves of a creature (m_nFavoredMove): none, attack, slam, clear
+#define FAVORED_MOVE_COUNT  4
+// The spawn and despawn animation SetObjectActive gives when the script names none
+#define CREATURE_SPAWN_ANIMATION_DEFAULT    37
 class Part;
 class CGameEffect;
 class CForcedAction;
@@ -135,6 +140,14 @@ public:
     static BOOL EnumWeapHooks(CAurPart*);
     void PlayLoopingSound(unsigned long, int);
     const Vector& GetDecalTint();
+    void SetFavoredMove(unsigned short nFavoredMove) { m_nFavoredMove = nFavoredMove; }
+    void SetRecoveryTime(unsigned short nRecoveryTime) { m_nRecoveryTime = nRecoveryTime; }
+    void SetMinimumHealth(int nMinimumHealth);
+    void SetObtainPowerUp(BOOL bObtainPowerUp) { m_bObtainPowerUp = bObtainPowerUp; }
+    void SetUseDefaultStyleAI(BOOL bUseDefaultStyleAI) { m_bUseDefaultStyleAI = bUseDefaultStyleAI; }
+    void SetUseDefaultDeath(BOOL bUseDefaultDeath) { m_bUseDefaultDeath = bUseDefaultDeath; }
+    void SetSpawnAnimation(unsigned short nAnimation) { m_nReserved1848 = nAnimation; }
+    void SetDespawnAnimation(unsigned short nAnimation) { m_nReserved1850 = nAnimation; }
     void DeleteReplayModelAnimState();
     void SetOrientationFar(const Vector& vOrientation);
     void DeregisterCombatCallbacks();
@@ -197,6 +210,7 @@ public:
     BOOL IsMoving();
     BOOL GetIsHealthLow();
     int GetHealth();
+    int GetChi();
     void SetAILevel(int nAILevel) { if (GetCGameObject_AI()) { GetCGameObject_AI()->m_nAILevel = nAILevel; } }
     BOOL GetIsIncapacitated();
     void ControlCreatureAlpha();
@@ -224,6 +238,8 @@ public:
     void ResolveBlockHitVisualEffect();
     void ResolveSound(int);
     BOOL IsValidCombatTarget(CCreature*);
+    CObjectId GetMainCombatTarget() { return m_cTargetingSystem.GetMainCombatTarget(); }
+    void SetMainCombatTarget(CObjectId oidTarget, int bForce) { m_cTargetingSystem.SetMainCombatTarget(oidTarget, bForce); }
     int LookAtNearestObject();
     int ModifyDamageHealthGiven(int nDamage);
     float ModifyDamageTaken(int, float, unsigned long, CObjectId, int, int, int&);
@@ -271,6 +287,7 @@ public:
     BOOL IsStuntModelValid(const CExoString& sStuntModel, CAurObject* pObject, int bReport);
     int AddStyle(int, unsigned char);
     unsigned char ReorientToCombatTarget(CGameObject*, int, int);
+    BOOL GetCombatAIDisabled();
     void StartCharging();
     void StopCharging();
     int AcquireGem(int, int, int);
@@ -379,7 +396,6 @@ public:
     int SetAnimModBit(int, int);
     int SetJogAnimation();
     int UpdateStatusOnEffectRemoval(CGameEffect*, unsigned short);
-
     CGameObject_Positional m_cPositional; // +64
     CGameObject_Inventory m_cInventory; // +104
     CGameObject_AI m_cAI;               // +128
@@ -529,7 +545,7 @@ public:
     CTransformationList m_cTransformations; // +1688
     CSoundCue m_aSoundCues[1];          // +1700
     int m_nReserved1792;                 // +1792
-    unsigned char m_pReserved1796[4]; // +1796, not named yet
+    int m_bItemAcquired;                // +1796
     int m_nCharm;                       // +1800
     int m_nIntimidate;                  // +1804
     int m_nIntuition;                   // +1808
@@ -582,23 +598,7 @@ public:
     int m_bEnableOrientationChange;     // +2004
     unsigned char m_pReserved2008[16];    // +2008, not named yet
 };
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+inline int CCreature::GetChi() { return (int)m_fChi; }
 //
 //
 //
@@ -1037,7 +1037,7 @@ inline BOOL CCreature::GetIsStunnedOrKnockedDown() { if (GetStatus(STATUS_STUNNE
 inline int CCreature::GetAppearanceType() { if (m_nAppearance < 0) { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetAppearanceType() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nAppearance; } return m_nAppearance; }
 
 inline int CCreature::GetHeadType() { if (m_nHeadType < 0) { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetHeadType() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nHeadType; } return m_nHeadType; }
-
+inline void CCreature::SetMinimumHealth(int nMinimumHealth) { AurPostString("Setting Min Health", 6, 6, 3.0f); m_nMinimumHealth = nMinimumHealth; }
 inline const Vector& CCreature::GetDecalTint() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetDecalTint() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_vDecalTint; }
 inline unsigned char CCreature::GetGender() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetGender() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nGender; }
 

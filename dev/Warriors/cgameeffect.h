@@ -30,6 +30,10 @@ class CGameObject;
 #define EFFECT_TYPE_MODSTYLETYPEDAMAGE  33
 #define EFFECT_TYPE_RELEASEPOWERUP      34
 
+// Rows of effects.2da the script commands create
+#define EFFECT_2DA_DEATH            32
+#define EFFECT_2DA_EVADE            57
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CGameEffect
 ///////////////////////////////////////////////////////////////////////////////
@@ -49,7 +53,7 @@ public:
     enum
     {
         DURATION_MASK = 0x07,
-        SUBTYPE_MASK = 0x38,
+        SUBTYPE_MASK = 0x18,
         SUBTYPE_MAGICAL = 0x20,
         SUBTYPE_EXTRAORDINARY = 0x18
     };
@@ -91,6 +95,11 @@ public:
     unsigned short GetDurationType() const { return m_nSubType & DURATION_MASK; }
     unsigned short GetSubType() const { return m_nSubType & SUBTYPE_MASK; }
     void SetDurationType(unsigned short nDurationType) { m_nSubType = nDurationType | (m_nSubType & ~DURATION_MASK); }
+    BOOL IsTemporaryDuration() const
+    {
+        unsigned short nDurationType = m_nSubType & DURATION_MASK;
+        return nDurationType == DURATION_TYPE_TEMPORARY || nDurationType == DURATION_TYPE_TEMPORARY2 || nDurationType == DURATION_TYPE_HEARTBEAT || nDurationType == DURATION_TYPE_HEARTBEAT2;
+    }
     float GetDuration() const { return m_fDuration; } float GetDelay() const { return m_fDelay; } float GetHeartbeatInterval() const { return m_fHeartbeatInterval; }
     const CObjectId& GetCreator() const { return m_oidCreator; }
 

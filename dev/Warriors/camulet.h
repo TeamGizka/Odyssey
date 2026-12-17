@@ -18,6 +18,9 @@ public:
     CAmulet();
     virtual ~CAmulet();
 
+    void SetState(int nState);
+    int GetGemCount(int nGem);
+
     unsigned char m_pData[64];
 };
 

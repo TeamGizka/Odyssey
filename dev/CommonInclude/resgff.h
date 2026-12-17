@@ -208,6 +208,56 @@ public:
                               char* szLabel);
     BOOL WriteFieldCExoLocString(CResStruct* pStructure,
                                  const CExoLocString& lsValue, char* szLabel);
+    BOOL WriteFieldWORD(CResStruct* pStructure, unsigned short wValue,
+                        char* szLabel, unsigned short wDefault)
+    {
+        if (wValue == wDefault)
+            return TRUE;
+        return WriteFieldWORD(pStructure, wValue, szLabel);
+    }
+    BOOL WriteFieldDWORD(CResStruct* pStructure, unsigned int lValue,
+                         char* szLabel, unsigned int lDefault)
+    {
+        if (lValue == lDefault)
+            return TRUE;
+        return WriteFieldDWORD(pStructure, lValue, szLabel);
+    }
+    BOOL WriteFieldINT(CResStruct* pStructure, int nValue, char* szLabel,
+                       int nDefault)
+    {
+        if (nValue == nDefault)
+            return TRUE;
+        return WriteFieldINT(pStructure, nValue, szLabel);
+    }
+    BOOL WriteFieldFLOAT(CResStruct* pStructure, float fValue, char* szLabel,
+                         float fDefault)
+    {
+        if (fValue == fDefault)
+            return TRUE;
+        return WriteFieldFLOAT(pStructure, fValue, szLabel);
+    }
+    BOOL WriteFieldCResRef(CResStruct* pStructure, const CResRef& cValue,
+                           char* szLabel, const CResRef& cDefault)
+    {
+        if (cValue == cDefault)
+            return TRUE;
+        return WriteFieldCResRef(pStructure, cValue, szLabel);
+    }
+    BOOL WriteFieldCExoString(CResStruct* pStructure, const CExoString& sValue,
+                              char* szLabel, const CExoString& sDefault)
+    {
+        if (sValue == sDefault)
+            return TRUE;
+        return WriteFieldCExoString(pStructure, sValue, szLabel);
+    }
+    BOOL WriteFieldCExoLocString(CResStruct* pStructure,
+                                 const CExoLocString& lsValue, char* szLabel,
+                                 const CExoLocString& lsDefault)
+    {
+        if (lsValue.QuickCompare(lsDefault))
+            return TRUE;
+        return WriteFieldCExoLocString(pStructure, lsValue, szLabel);
+    }
     BOOL WriteFieldVOID(CResStruct* pStructure, const void* pData,
                         unsigned int nSize, char* szLabel);
     BOOL WriteFieldQuaternion(CResStruct* pStructure, const Quaternion& qValue,

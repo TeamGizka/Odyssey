@@ -9,6 +9,9 @@ class CCombat;
 #define COMBATINPUT_EVENT_BLOCK         21
 #define COMBATINPUT_MOVE_BLOCK_HIT      1066
 
+// The combat buttons of the combat input
+#define COMBAT_BUTTON_COUNT             14
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CCombatInput
 //
@@ -22,6 +25,8 @@ public:
     CCombatInput(CCombat* pCombat);
 
     void FireMonitoredButtonEvent(int nEvent, int nMove);
+    void Reset();
+    void SetButtonActiveState(int nButton, int bActive);
 
     unsigned char m_pReserved0[156];        // +0, not named yet
 };

@@ -5,6 +5,7 @@
 #include "cstyletreestorage.h"
 
 class CCombat;
+class CCreature;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CCombatStyles
@@ -17,6 +18,8 @@ class CCombatStyles
 {
 public:
     CCombatStyles(CCombat* pCombat);
+
+    void ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature);
 
     unsigned char m_pReserved0[76];         // +0, not named yet
     CStyleTreeStorage m_cStyleTree;         // +76

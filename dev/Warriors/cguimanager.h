@@ -112,6 +112,15 @@ enum ePanelTypes
 
 class CGuiFade;
 class CRoom;
+class CManagerWarriors;
+class CStore;
+class CPanelCombatStyleSelector1;
+
+class CPanelSplashScreens : public CGuiPanel
+{
+public:
+    CPanelSplashScreens(CManagerWarriors* pManager, const CResRef& c2DA);
+};
 
 class CManagerWarriors : public CGuiManager
 {
@@ -155,15 +164,20 @@ public:
     void RestoreGameScene();
     void SetHelpBarText(const CExoString& sText);
     void SetHelpBarText(unsigned int nStrRef);
+    void ShowAllInGameGUIs(int bShow, int nReason);
+    void ShowSplashScreens(const CResRef& c2DA);
+    void ShowScoreBoard(int nBoard);
+    void ShowChapterScreen(unsigned long nTitle, unsigned long nText, const CExoString& sSound, float fScrollSpeed, int bSkippable, CResRef cBackground, int bOverrideTitleColor, const Vector& vTitleColor, int bOverrideTextColor, const Vector& vTextColor, int bOverrideGUI, CResRef cGui);
+    void ShowWorldMap(CExoString sArea);
 
     CGuiFade* m_pFade;                      // +80
     CGuiPanel* m_pPanel84;                  // +84, not named yet
     CGuiPanel* m_pChapterScreen;            // +88
-    unsigned char m_pReserved92[4];         // +92, not named yet
+    CPanelSplashScreens* m_pSplashScreens;  // +92
     CGuiPanel* m_pPanel96;                  // +96, not named yet
     CGuiPanel* m_pPanel100;                 // +100, not named yet
     CGuiPanel* m_pPanel104;                 // +104, not named yet
-    CGuiPanel* m_pPanel108;                 // +108, not named yet
+    CGuiPanel* m_pPanel108;                 // +108, the combat style selector (CPanelCombatStyleSelector1)
     CGuiPanel* m_pPanel112;                 // +112, not named yet
     CGuiPanel* m_pPanel116;                 // +116, not named yet
     CGuiPanel* m_pPanel120;                 // +120, not named yet
@@ -182,5 +196,19 @@ class CPanelImprovWeapon
 public:
     void ModValue(int nValue);
 };
+
+class CPanelStore : public CGuiPanel
+{
+public:
+    void SetStore(CStore* pStore);
+    void SetPlayerInventoryItems();
+    void SetStoreItems();
+};
+
+inline void CManagerWarriors::ShowSplashScreens(const CResRef& c2DA)
+{
+    m_pSplashScreens = new CPanelSplashScreens(this, c2DA);
+    AddPanel(m_pSplashScreens, TRUE, TRUE);
+}
 
 #endif

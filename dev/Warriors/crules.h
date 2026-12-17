@@ -15,9 +15,14 @@
 #define TWODA_ITEMS             12
 #define TWODA_STYLESUPERLIST    18
 #define TWODA_SCRIPTLIST        23
+#define TWODA_CUTSCENEFLAGS     26
+#define TWODA_OVERMATERIALS     29
 #define TWODA_DEATH             52
+#define TWODA_SCRIPTEDPROGRESS  55
 #define TWODA_STYLECOST         65
 #define TWODA_SOUNDSET          74
+#define TWODA_POWERUPS          81
+#define TWODA_POWERUPCHANCES    93
 #define TWODA_PAUSETYPES        163
 
 class CTwoDimArrays
@@ -32,13 +37,31 @@ public:
 };
 
 ///////////////////////////////////////////////////////////////////////////////
+//  CFactions
+//
+//  The reputations between the factions (20 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CFactions
+{
+public:
+    unsigned char GetReputation(int nFaction, int nOtherFaction) const;
+    void SetReputation(int nFaction, int nOtherFaction, unsigned char nReputation);
+
+    unsigned char m_pReserved0[20];         // +0, not named yet
+};
+
+///////////////////////////////////////////////////////////////////////////////
 //  CRules
 ///////////////////////////////////////////////////////////////////////////////
 
 class CRules
 {
 public:
+    int RollDice(unsigned char nNumDice, unsigned char nDieSize);
+
     CTwoDimArrays* m_p2DArrays;             // +0
+    CFactions m_cFactions;                  // +4
 };
 
 extern CRules* g_pRules;

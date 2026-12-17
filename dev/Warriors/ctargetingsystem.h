@@ -21,7 +21,11 @@ public:
     CTargetingSystem();
 
     void Init(CCreature* pCreature);
+    void UnlockTarget();
+    CObjectId GetMainCombatTarget();
     int GetCombatTargetValidity(CCreature* pTarget, int bCheckRange);
+    int LockTarget(CObjectId oidTarget);
+    void SetMainCombatTarget(CObjectId oidTarget, int bForce);
 
     CObjectId m_oidTarget;                  // +0
     unsigned short m_nTargetType;           // +4

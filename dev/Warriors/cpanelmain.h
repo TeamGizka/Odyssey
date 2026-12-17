@@ -51,6 +51,7 @@ public:
 
     void OnRStickUp(CGuiControl* pControl, long nParam);
     void OnRStickDown(CGuiControl* pControl, long nParam);
+    void SetEntry(const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender);
     void ResizePanel(float fScale);
     void SetPanelSize(ePanelSize nPanelSize, float fScale);
     CExoString GetEntryText();
@@ -85,6 +86,8 @@ public:
     void OnExitButton(CGuiControl* pControl, long nParam);
     void OnRStickUp(CGuiControl* pControl, long nParam);
     void OnRStickDown(CGuiControl* pControl, long nParam);
+    void SetEntry(const CExoString& sEntry, unsigned long oidOwner);
+    void SetReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, unsigned long oidPlayer, unsigned long oidOwner, unsigned long nEntry, int bEndOfConversation);
     void ResizePanel(float fScale);
     void SetPanelSize(ePanelSize nPanelSize, float fScale);
 

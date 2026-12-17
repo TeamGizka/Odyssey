@@ -21,4 +21,25 @@ public:
     virtual BOOL ParseFile(void* pData) = 0;
 };
 
+#ifndef GAMEOBJECT_NUM_SCRIPTS
+#define GAMEOBJECT_NUM_SCRIPTS          30
+#endif
+
+///////////////////////////////////////////////////////////////////////////////
+//  CResStaticScriptArray
+//
+//  The scripts named in the template of an object.
+///////////////////////////////////////////////////////////////////////////////
+
+class CResStaticScriptArray
+{
+public:
+    CResStaticScriptArray();
+    ~CResStaticScriptArray();
+
+    void SetScript(int nScript, CResGFF* pRes, CResStruct* pStruct, char* szLabel);
+
+    CResRef* m_apScripts[GAMEOBJECT_NUM_SCRIPTS];
+};
+
 #endif

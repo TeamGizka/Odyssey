@@ -3,6 +3,9 @@
 
 #include "exobase.h"
 
+class C2DA;
+class CGameObject;
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CRandomRewards
 //
@@ -14,11 +17,19 @@ class CRandomRewards
 public:
     CRandomRewards();
 
+    int GivePlayerSilver(int nWeight);
+    int GivePlayerXP(int nWeight);
+    void Load(C2DA* p2DA, const CExoString& sRow);
+    int CreateTreasure(int nWeight, CGameObject* pObject);
+    void CreatePowerup(CGameObject* pObject);
+    void DoRewardPass(CGameObject* pObject, int nWeight, int nReserved);
+    void Load(CGameObject* pObject);
+
     CExoString m_sTreasureTable;            // +0
     int m_nXP;                              // +12
     int m_nSilver;                          // +16
     int m_nTreasure;                        // +20
-    int m_nReserved24;                      // +24, not named yet
+    int m_nMaxItem;                         // +24
     CExoString m_sPowerUpClass;             // +28
     int m_nPowerUpChance;                   // +40
     int m_nWeight;                          // +44

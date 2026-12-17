@@ -5,6 +5,8 @@
 #include "cobjectid.h"
 #include "cgameobject.h"
 #include "crestrigger.h"
+#include "crandomrewards.h"
+#include "ctriggergeometry.h"
 
 class CTrigger;
 
@@ -19,13 +21,25 @@ class CCombatAreaInfo
 {
 public:
     CObjectId GetParticipant(int nIndex);
+    void StopSubCombat();
+    void SetActive(int bActive);
+    void SetExitable(int bExitable);
+    void AddParticipant(const CObjectId& oidParticipant);
+    void RemoveParticipant(const CObjectId& oidParticipant);
+    void SetCombatOverride(int nOverride);
 
     int m_bActive;                          // +0
-    unsigned char m_pReserved4[36];         // +4, not named yet
+    unsigned char m_pReserved4[4];          // +4, not named yet
+    int m_bEnterable;                       // +8
+    int m_bExitable;                        // +12
+    int m_bInvulnerable;                    // +16
+    int m_bCutsceneMode;                    // +20
+    unsigned char m_pReserved24[16];        // +24, not named yet
     CExoArrayList<CObjectId> m_lParticipants; // +40
     unsigned char m_pReserved52[32];        // +52, not named yet
     float m_fInitialCameraAngle;            // +84
-    unsigned char m_pReserved88[76];        // +88, not named yet
+    CRandomRewards m_cRandomRewards;        // +88
+    unsigned char m_pReserved156[8];        // +156, not named yet
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -43,10 +57,20 @@ public:
 
     BOOL IsEnterable(const CObjectId& oidObject);
     BOOL IsExitable(const CObjectId& oidObject);
-    BOOL InTrigger(const Vector& vPosition);
     BOOL GetIsAreaTransition();
+    CRandomRewards* GetRandomRewards();
 
-    unsigned char m_pReserved64[376];       // +64, not named yet
+    CObjectId GetLastEntered() { return m_oidLastEntered; }
+    CObjectId GetLastExited() { return m_oidLastExited; }
+    CObjectId GetLastDisarmed() { return m_oidLastDisarmed; }
+    BOOL InTrigger(const Vector& vPosition) { return IsActive() && m_cGeometry.InTrigger(vPosition); }
+
+    unsigned char m_pReserved64[328];       // +64, not named yet
+    CObjectId m_oidLastEntered;             // +392
+    CObjectId m_oidLastExited;              // +396
+    CObjectId m_oidLastDisarmed;            // +400
+    unsigned char m_pReserved404[4];        // +404, not named yet
+    CTriggerGeometry m_cGeometry;           // +408
     CCombatAreaInfo* m_pCombatAreaInfo;     // +440
     unsigned char m_pReserved444[4];        // +444, not named yet
 };
@@ -67,36 +91,12 @@ public:
     void SetTriggers(CExoArrayList<CObjectId> lTriggers) { m_lTriggers = lTriggers; }
     CTrigger* GetCombatArea(int nIndex, int bActiveOnly);
     BOOL IsInCombatAreaCutsceneMode(int bCheckAll);
+    BOOL IsInCombatArea(int bActiveOnly);
 
     CExoArrayList<CObjectId> m_lTriggers;   // +0
     CObjectId m_oidCurrentTrigger;          // +12
 };
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

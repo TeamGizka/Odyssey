@@ -9,8 +9,10 @@
 #define SOUND_LIMITER_ATTACK 1
 
 class CSoundBank;
+class CSoundCue;
 class CCreature;
 class CWaveBank;
+class Vector;
 
 struct CSoundLimiterCategory
 {
@@ -117,7 +119,10 @@ public:
 class CExoSound
 {
 public:
+    void AcquireVOSoundBank(const CExoString& sConversation, CVOSoundBank** ppVOSoundBank);
     void UnacquireVOSoundBank(CVOSoundBank** ppVOSoundBank);
+    void PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* pSoundCue, const CExoString& sVoiceOver);
+    void PlayCutsceneAudio(const CExoString& sSoundCue);
     void UnacquireSoundSet(CSoundSet** ppSoundSet);
     BOOL AcquireSoundSet(const CExoString& sSoundSet, CSoundSet** ppSoundSet);
     void DoXACTWork();
@@ -126,6 +131,8 @@ public:
     void Pause(int bAll);
     void Resume();
     void Play2DOneShotCue(const CExoString& sCue, unsigned long nFlags);
+    void Play3DOneShotCue(const CExoString& sCue, Vector vPosition, unsigned long nFlags);
+    void SetMusicState(unsigned short nState, int bImmediate, int bForce);
 
     unsigned char m_pReserved0[608];        // +0, not named yet
     int m_bAudioStarted;                    // +608
@@ -133,7 +140,9 @@ public:
     int m_bObstruction;                     // +724
     unsigned char m_pReserved728[12];       // +728, not named yet
     float m_fSlowModePitch;                 // +740
-    unsigned char m_pReserved744[36];       // +744, not named yet
+    unsigned char m_pReserved744[8];        // +744, not named yet
+    unsigned short m_nMusicState;           // +752
+    unsigned char m_pReserved754[26];       // +754, not named yet
     int m_bDisableMusicStateChanges;        // +780
     unsigned char m_pReserved784[344];      // +784, not named yet
     CSoundLimiter m_cSoundLimiter;          // +1128

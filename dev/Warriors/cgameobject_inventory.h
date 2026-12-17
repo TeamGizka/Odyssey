@@ -72,6 +72,7 @@ public:
     void RemoveAll();
     void RemoveItem(unsigned short nItemId, unsigned char nCount);
     BOOL FindItem(unsigned short nItemId, int* pIndex);
+    const CInventorySlot* GetSlot(int nIndex) const { if (nIndex >= m_lSlots.num || nIndex < 0) return NULL; return &m_lSlots[nIndex]; }
     static unsigned short GetItemId(const CExoString& sTag);
     BOOL GetItemActive(int nIndex) const;
     void Add(CInventorySlot& cSlot);

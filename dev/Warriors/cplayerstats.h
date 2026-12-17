@@ -16,7 +16,11 @@ public:
     CPlayerStats();
     ~CPlayerStats();
 
-    unsigned char m_pData[64];
+    void RemoveEntry(unsigned long nEntry);
+    BOOL AddEntry(unsigned long nEntry, int nValue);
+
+    unsigned char m_pData[60];
+    int m_nRomance;                     // +60
 };
 
 #endif

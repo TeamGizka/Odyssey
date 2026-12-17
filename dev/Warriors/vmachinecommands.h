@@ -1131,7 +1131,7 @@ public:
 
     typedef int (CVirtualMachineCommands::*CommandFunction)(int, int);
 
-    unsigned char m_pReserved12[4];         // +12, not named yet
+    unsigned long m_nObjectIterator;        // +12
     CommandFunction* m_pCommands;           // +16
     unsigned char m_pReserved20[4];         // +20, not named yet
 

@@ -1396,7 +1396,7 @@ public:
     virtual void SetLocalMaterialProperty(int nProperty, Vector& vValue);
     virtual void DeleteLocalMaterial();
     virtual void GetMaterialsList(List<unsigned int>& lstMaterials);
-    virtual void SetLocalMaterial(char* sMaterial);
+    virtual bool SetLocalMaterial(char* sMaterial);
     virtual void SetLocalMaterial(unsigned int nMaterial);
     virtual void SetLocalMaterials(List<unsigned int>& lstParts, List<char*>& lstMaterials);
     virtual bool SetPartLocalMaterial(char* sPart, char* sMaterial);

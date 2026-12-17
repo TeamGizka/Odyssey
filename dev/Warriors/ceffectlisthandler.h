@@ -36,6 +36,7 @@ public:
     // What a handler tells its caller to do with the effect
     static const int STORE_EFFECT;
     static const int DELETE_EFFECT;
+    static const int EFFECT_INVALIDEFFECT;
 
     CEffectListHandler() {}
     virtual ~CEffectListHandler();

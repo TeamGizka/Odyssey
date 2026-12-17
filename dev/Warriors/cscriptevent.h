@@ -17,6 +17,12 @@ class CResStruct;
 #define SCRIPTEVENT_TYPE_CONVERSATION   7
 #define SCRIPTEVENT_TYPE_COMBAT         11
 #define SCRIPTEVENT_TYPE_USERDEFINED    11
+#define SCRIPTEVENT_TYPE_OPENSTORE     22
+#define SCRIPTEVENT_TYPE_CLOSESTORE    23
+#define SCRIPTEVENT_TYPE_LOCKED        28
+#define SCRIPTEVENT_TYPE_UNLOCKED      29
+#define SCRIPTEVENT_TYPE_CLICKED       30
+#define SCRIPTEVENT_TYPE_ONELINER      44
 #define SCRIPTEVENT_COMBAT_CHI_EMPTY    1022
 #define SCRIPTEVENT_COMBAT_BLOCK_BROKEN 1067
 
@@ -26,9 +32,13 @@ public:
     CScriptEvent();
     ~CScriptEvent();
 
+    int GetInteger(int nIndex);
+    unsigned long GetObjectID(int nIndex);
+    CExoString GetString(int nIndex);
     BOOL operator==(const CScriptEvent& cEvent) const;
     void SetInteger(int nIndex, int nValue);
     void SetObjectID(int nIndex, unsigned long oidValue);
+    void SetString(int nIndex, const CExoString& sValue);
     void CopyScriptEvent(CScriptEvent* pEvent);
     BOOL SaveEvent(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadEvent(CResGFF* pRes, CResStruct* pStruct);

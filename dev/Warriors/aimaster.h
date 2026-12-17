@@ -112,8 +112,6 @@ public:
 
 #define AIMASTER_NUM_LISTS 5
 
-#define EVENT_DESTROY_OBJECT 3
-
 class CAIMaster
 {
 public:
@@ -125,6 +123,7 @@ public:
     static const unsigned long EVENT_SPAWN_BODY_BAG;
     static const unsigned long EVENT_CLOSE_OBJECT;
     static const unsigned long EVENT_OPEN_OBJECT;
+    static const unsigned long EVENT_DESTROY_OBJECT;
 
     CAIMaster();
     ~CAIMaster();
@@ -156,5 +155,8 @@ public:
     unsigned long m_nOnClickDeadCalendarDay;    // +100
     unsigned long m_nOnClickDeadTimeOfDay;      // +104
 };
+
+// The value of CAIMaster::EVENT_DESTROY_OBJECT, for the callers that name it bare.
+#define EVENT_DESTROY_OBJECT 3
 
 #endif

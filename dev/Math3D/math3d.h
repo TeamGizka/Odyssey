@@ -8,6 +8,7 @@
 #define TWO_PI 6.2831855f
 #define DEG_TO_RAD 0.017453292f
 #define RAD_TO_DEG 57.29578f
+#define DEGREES_TO_RADIANS (3.14159265358979323846 / 180.0)
 
 template <class T> class List;
 

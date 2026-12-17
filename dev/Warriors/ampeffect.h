@@ -1,6 +1,8 @@
 #ifndef _AMPEFFECT_H_
 #define _AMPEFFECT_H_
 
+class CResRef;
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CAmpEffect
 //
@@ -10,6 +12,7 @@
 class CAmpEffect
 {
 public:
+    static int Create(const CResRef& cResRef, float fBlendTime);
     static void RemoveTop();
 };
 

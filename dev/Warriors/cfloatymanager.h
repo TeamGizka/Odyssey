@@ -14,6 +14,34 @@ class CGameObject;
 #define FLOATY_TYPE_STATUS      18
 #define FLOATY_TYPE_ACQUIRE     3
 
+class CFloatyConfigBase
+{
+public:
+    int m_nReserved0;                       // +0, not named yet
+    float m_fDuration;                      // +4
+    float m_fScale;                         // +8
+    float m_fHeight;                        // +12
+    int m_nReserved16;                      // +16, not named yet
+    int m_nReserved20;                      // +20, not named yet
+    CGameObject* m_pObject;                 // +24
+    int m_nReserved28;                      // +28, not named yet
+};
+
+class CFloatyText : public CFloatyConfigBase
+{
+public:
+    CFloatyText();
+
+    CExoString m_sFont;                     // +32
+    int m_nReserved44;                      // +44, not named yet
+    CExoString m_sText;                     // +48
+    CExoString m_sSound;                    // +60
+    int m_nReserved72;                      // +72, not named yet
+    float m_fRed;                           // +76
+    float m_fGreen;                         // +80
+    float m_fBlue;                          // +84
+};
+
 class CFloatyManager
 {
 public:
@@ -26,6 +54,8 @@ public:
     void KillElementManaged(unsigned int nElement, CObjectId oidObject);
     void CreateFloatyTextFireAndForget(CGameObject* pObject, int nType, const CExoString& sText);
     void CreateFloatyTextFireAndForget(CGameObject* pObject, int nType, unsigned long nStrRef);
+    void AddElementFireAndForget(CFloatyConfigBase& cConfig);
+    void ShowAllElements(int bShow, int nReason);
 };
 
 #endif

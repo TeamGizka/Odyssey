@@ -7,9 +7,13 @@
 class CCampaign;
 class CAIMaster;
 class CCombat;
+class CCombatLog;
 class CGameOptions;
 class CManagerWarriors;
 class CWorldTimer;
+class CWarTlkTable;
+class CAnimationSystem;
+class CExoMoviePlayer;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CDeathType
@@ -38,13 +42,21 @@ class CAppBase
 {
 public:
     void UpdateGlobalSaturationSetting();
+    void SetGlobalSaturation(const Vector& vColor, float fSaturation);
     BOOL IsPlayerInCombatState();
     void DeactivatePlayerCombatAreas();
+    void DeactivateCombatMode(CObjectId oidCreature);
+    const char* GetLastWorldMapDestination();
+    BOOL TestAndSetCutscene(const CExoString& sCutscene);
+    void PlayBlockingMovie(const CExoString& sMovie, const CExoString& sSecondMovie);
     CVirtualMachine* GetVirtualMachine() { return m_pVirtualMachine; }
     CCampaign* GetCampaign() { return m_pCampaign; }
 
     int m_nBuildNumber;                     // +0
-    unsigned char m_pReserved4[76];         // +4, not named yet
+    unsigned char m_pReserved4[60];         // +4, not named yet
+    int m_bPauseRequested;                  // +64
+    int m_bUnpauseRequested;                // +68
+    unsigned char m_pReserved72[8];         // +72, not named yet
     unsigned __int64 m_nFadeEndTime;        // +80
     unsigned char m_pReserved88[64];        // +88, not named yet
     CVirtualMachineCommands* m_pVirtualMachineCommands; // +152
@@ -53,10 +65,12 @@ public:
     unsigned char m_pReserved164[4];        // +164, not named yet
     CAIMaster* m_pAIMaster;                 // +168
     CCombat* m_pCombat;                     // +172
-    unsigned char m_pReserved176[4];        // +176, not named yet
+    CExoMoviePlayer* m_pMoviePlayer;        // +176
     CManagerWarriors* m_pGuiManager;        // +180
     CGameOptions* m_pGameOptions;           // +184
-    unsigned char m_pReserved188[16];       // +188, not named yet
+    CWarTlkTable* m_pTlkTable;              // +188
+    unsigned char m_pReserved192[8];        // +192, not named yet
+    CCombatLog* m_pCombatLog;               // +200
     CWorldTimer* m_pGameTimer;              // +204
     CWorldTimer* m_pWorldTimer;             // +208
     CWorldTimer* m_pPauseTimer;             // +212
@@ -64,6 +78,17 @@ public:
     CObjectId m_oidFocusCreature;           // +60296
     int m_nNumDeathTypes;                   // +60300
     CDeathType* m_pDeathTypes;              // +60304
+    unsigned char m_pReserved60308[12];     // +60308, not named yet
+    CAnimationSystem* m_pAnimationSystem;   // +60320
+    unsigned char m_pReserved60324[24];     // +60324, not named yet
+    int m_nMiniGameStats[4];                // +60348, the statistics of the last minigame
+    unsigned char m_pReserved60364[88];     // +60364, not named yet
+    CObjectId m_oidDepthOfFieldCenter;      // +60452
+    float m_fDepthOfFieldWidth;             // +60456
+    unsigned char m_pReserved60460[4];      // +60460, not named yet
+    int m_bSepiaEffect;                     // +60464
+    unsigned char m_pReserved60468[288];    // +60468, not named yet
+    int m_bIsInPOPBattle2;                  // +60756
 
     CObjectId GetFocusCreature() { return m_oidFocusCreature; }
     CDeathType* GetDeathType(int nDeathType)
@@ -77,5 +102,7 @@ public:
 };
 
 extern CAppBase* g_pAppBase;
+
+void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, int bUnused);
 
 #endif

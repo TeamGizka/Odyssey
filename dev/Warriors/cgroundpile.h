@@ -22,7 +22,7 @@ public:
     void Init(int nItem, int nCount, const Vector& vPosition, const Vector& vOrientation, unsigned char nCondition, unsigned int nTimeout);
     void Activate();
 
-    unsigned char m_pReserved80[56];        // +80, not named yet
+    unsigned char m_pReserved64[72];        // +64, not named yet
 };
 
 #endif

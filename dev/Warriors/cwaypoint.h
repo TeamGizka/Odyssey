@@ -6,7 +6,8 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  CWaypoint
 //
-//  A waypoint (136 bytes): the declaration the object storage needs.
+//  A waypoint of an area, with its map note (136 bytes): the declaration the
+//  script commands need.
 ///////////////////////////////////////////////////////////////////////////////
 
 class CWaypoint : public CGameObject
@@ -16,7 +17,14 @@ public:
 
     virtual void CreateStaticCResObject();
 
-    unsigned char m_pReserved64[72];       // +64, not named yet
+    void SetMapNoteDisplay(BOOL bDisplay) { m_bMapNoteDisplay = bDisplay; }
+
+    CExoString m_sReserved64;               // +64, not named yet
+    unsigned char m_pReserved76[8];         // +76, not named yet
+    BOOL m_bMapNoteEnabled;                 // +84
+    BOOL m_bMapNoteDisplay;                 // +88
+    int m_nMapNoteType;                     // +92
+    CGameObject_Positional m_cPositional;   // +96
 };
 
 #endif

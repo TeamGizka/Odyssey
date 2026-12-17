@@ -80,6 +80,7 @@ public:
 
     void ModifyResistanceBasedOnAppearance(int nAppearance);
     int GetResistances(unsigned int nEffectType, CObjectId oidCreator);
+    void LoadWeaponDefinition();
 
     unsigned char m_pReserved196[76];       // +196, not named yet
 };
