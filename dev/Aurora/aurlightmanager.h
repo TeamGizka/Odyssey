@@ -32,17 +32,17 @@ public:
     virtual void SetSceneLocalLights(List<PartLight*>& lstLights);
     virtual void UpdateOncePerSceneLights(const Vector& vPosition, float fTimeStep, float fRadius);
     virtual void SetupRenderLights(const Vector& vPosition, float fRadius, float fTimeStep,
-                                   int nMaxLights, int bDynamicOnly,
+                                   int nMaxLights, int nAffectType,
                                    CAurObjectLightContainer* pContainer);
     virtual PartLight* DetermineRimLightForThisPosition(const Vector& vPosition);
     virtual void SetupVolumeAffectingLights(const Vector& vPosition, float fRadius);
     virtual void SortAndPrioritizeLights(const Vector& vPosition);
-    virtual void FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, int bDynamicOnly,
+    virtual void FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, int nAffectType,
                                              CAurObjectLightContainer* pContainer);
     virtual void SetupRenderLights(CAurObjectLightContainer* pContainer);
     virtual void SetupRenderLights(SafePointer<PartLight>* pLights, float* pfAlphas, int nLights);
-    virtual int EnableThisLight(PartLight* pLight);
-    virtual int DisableThisLight(PartLight* pLight);
+    virtual void EnableThisLight(PartLight* pLight);
+    virtual void DisableThisLight(PartLight* pLight);
     virtual void EnableBumpMapLights();
     virtual void DisableBumpMapLights();
     virtual void RefreshRenderLights();
@@ -61,21 +61,23 @@ public:
     float m_fFadeRate;
     bool m_bChanged;
     List<PartLight*> m_lstSceneLocalLights;
-    List<PartLight*> m_lstStaticLights;
-    List<PartLight*> m_lstDynamicLights;
-    List<PartLight*> m_lstNearbyLights;
+    List<PartLight*> m_lstVolumeLights;
+    List<PartLight*> m_lstIlluminationLights;
+    List<PartLight*> m_lstAmbientLights;
+    List<PartLight*> m_lstShadowLights;
     List<PartLight*> m_lstRenderLights;
-    List<PartLight*> m_lstFadingLights;
-    List<float> m_lstFadingAlphas;
-    List<bool> m_lstFadingIn;
+    List<float> m_lstRenderAlphas;
+    List<bool> m_lstRenderEnabled;
     List<PartLight*> m_lstLensFlareLights;
     PartLight* m_pSceneAmbientLight;
-    Vector m_vLastPosition;
+    Vector m_vAmbient;
     CAurObjectLightContainer m_StaticLightContainer;
     CAurObjectLightContainer m_DynamicLightContainer;
 };
 
 int lightcmp(const void* pFirst, const void* pSecond);
+int ambientlightcmp(const void* pFirst, const void* pSecond);
+int rimlightcmp(const void* pFirst, const void* pSecond);
 void SetLightGL(int nLight, const Vector& vPosition, const Vector& vColor,
                 const float& fRadius, const int& bAmbientOnly);
 

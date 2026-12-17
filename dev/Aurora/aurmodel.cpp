@@ -582,20 +582,20 @@ void PartLight::OnGobCreated()
 void PartLight::ResetDefaultValues()
 {
     MdlNodeLight* pNode = (MdlNodeLight*)m_pNode;
-    m_bShadow = pNode->m_nReserved88;
-    m_nReserved74 = pNode->m_nReserved84;
-    m_nReserved70 = pNode->m_nReserved80;
-    m_nReserved94 = pNode->m_nReserved94;
+    m_bShadow = pNode->m_bShadow;
+    m_nAffectType = pNode->m_nAffectType;
+    m_bAmbientOnly = pNode->m_bAmbientOnly;
+    m_bSceneAmbientOnly = pNode->m_bSceneAmbientOnly;
     m_vColor = pNode->m_vColor;
-    m_vReserved5C = pNode->m_vReservedA4;
-    m_vReservedA4 = pNode->m_vReservedB0;
-    m_fRadius = pNode->m_fReservedBC;
-    m_fShadowRadius = pNode->m_fReservedC0;
-    m_fReserved6C = pNode->m_fReservedC4;
-    m_fReserved90 = pNode->m_fReservedC8;
-    m_fReservedB0 = pNode->m_fReservedCC;
-    m_fReservedB4 = pNode->m_fReservedD0;
-    m_fReserved68 = pNode->m_fReservedD4;
+    m_vShadowColor = pNode->m_vShadowColor;
+    m_vRimLightColor = pNode->m_vRimLightColor;
+    m_fRadius = pNode->m_fRadius;
+    m_fShadowRadius = pNode->m_fShadowRadius;
+    m_fVerticalDisplacement = pNode->m_fVerticalDisplacement;
+    m_fMultiplier = pNode->m_fMultiplier;
+    m_fShadowFadeStart = pNode->m_fShadowFadeStart;
+    m_fShadowFadeEnd = pNode->m_fShadowFadeEnd;
+    m_fShadowAlpha = pNode->m_fShadowAlpha;
     Part::ResetDefaultValues();
 }
 // PC 0x0059E0A0
@@ -1832,20 +1832,20 @@ PartLight::PartLight(MdlNode* pNode)
     : Part(pNode)
 {
     m_bShadow = 0;
-    m_nReserved70 = 0;
-    m_nReserved74 = 0;
+    m_bAmbientOnly = 0;
+    m_nAffectType = 0;
     m_fRadius = 0.0f;
     m_nReserved80 = 0;
-    m_nReserved84 = 0;
+    m_fPriorityValue = 0.0f;
     m_nReserved88 = 0;
     m_nReserved8C = 0;
     m_nPriority = 0;
-    m_nReserved94 = 0;
-    m_fReserved6C = 0.0f;
-    m_fReserved7C = 1.0f;
-    m_fReserved90 = 1.0f;
+    m_bSceneAmbientOnly = 0;
+    m_fVerticalDisplacement = 0.0f;
+    m_fFadeAlpha = 1.0f;
+    m_fMultiplier = 1.0f;
     m_fShadowRadius = -1.0f;
-    m_fReserved68 = 1.0f;
+    m_fShadowAlpha = 1.0f;
 }
 // PC 0x005ACB30
 void Gob::ResetPartGob()
@@ -2502,9 +2502,9 @@ CAurObjectLightContainer::CAurObjectLightContainer()
     m_pfRenderAlphas = 0;
     m_pRenderLights = 0;
     m_nRenderLights = 0;
-    m_nReserved10 = 0;
-    m_pRimLight = 0;
-    m_nReserved18 = 0;
+    m_nAllocatedLights = 0;
+    m_pShadowLight = 0;
+    m_fShadowAlpha = 0.0f;
 }
 // PC 0x005B3560
 void Gob::GetMaterialsList(List<unsigned int>& lstMaterials)
