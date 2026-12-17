@@ -14,9 +14,11 @@
 #define TWODA_EFFECTS           6
 #define TWODA_ITEMS             12
 #define TWODA_STYLESUPERLIST    18
+#define TWODA_GLOBALS           21
 #define TWODA_SCRIPTLIST        23
 #define TWODA_CUTSCENEFLAGS     26
 #define TWODA_OVERMATERIALS     29
+#define TWODA_QUESTXP           34
 #define TWODA_DEATH             52
 #define TWODA_SCRIPTEDPROGRESS  55
 #define TWODA_STYLECOST         65
@@ -31,6 +33,8 @@ public:
     C2DA* Get2DA(int n2DA);
     C2DA* GetItemsTable() { return m_l2DAs[TWODA_ITEMS]; }
     C2DA* GetAppearanceTable() { return m_l2DAs[TWODA_APPEARANCE]; }
+    C2DA* GetGlobalsTable() { return m_l2DAs[TWODA_GLOBALS]; }
+    C2DA* GetQuestXPTable() { return m_l2DAs[TWODA_QUESTXP]; }
 
     unsigned long m_nReserved0;             // +0, not named yet
     CExoArrayList<C2DA*> m_l2DAs;           // +4
