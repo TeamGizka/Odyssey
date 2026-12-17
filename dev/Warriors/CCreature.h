@@ -80,11 +80,11 @@ public:
     virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects() { return &m_cVisualEffects; }
     virtual CGameObject_SoundSource* GetCGameObject_SoundSource() { return &m_cSoundSource; }
     virtual void CreateStaticCResObject();
-    virtual BOOL IsUpdateable();
-    virtual BOOL IsActive();
+    virtual BOOL IsUpdateable() { return GetBit(GAMEOBJECT_BIT_ACTIVE) != 0; }
+    virtual BOOL IsActive() { return GetBit(GAMEOBJECT_BIT_ACTIVE) && m_pAnimBase; }
     virtual void SetId(const CObjectId& oidSelf);
     virtual void EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay);
-    virtual BOOL GetDead();
+    virtual BOOL GetDead() { return m_cStatusList.HasStatus(STATUS_STUNNED); }
     virtual void Activate();
     virtual void Deactivate(int bKeepActive);
     virtual void Hilite();
@@ -94,26 +94,26 @@ public:
     virtual CAnimBase* GetAnimBase() { return m_pAnimBase; }
     virtual unsigned long GetAnimModFlags();
     virtual unsigned long GetAnimGroupsBlocked();
-    virtual BOOL HasCollisionVolume();
-    virtual float GetPersonalSpace();
+    virtual BOOL HasCollisionVolume() { return m_nCollisionVolume != 0; }
+    virtual float GetPersonalSpace() { return m_fPersonalSpace; }
 
     virtual unsigned long GetHealthBase();
     virtual unsigned long GetChiBase();
     virtual unsigned long GetFocusBase();
     virtual unsigned long GetDrunkBase();
-    virtual void SetHealthBase(unsigned long nHealth);
-    virtual void SetChiBase(unsigned long nChi);
-    virtual void SetFocusBase(unsigned long nFocus);
-    virtual void SetDrunkBase(unsigned long nDrunk);
+    virtual void SetHealthBase(unsigned int nHealth);
+    virtual void SetChiBase(unsigned int nChi);
+    virtual void SetFocusBase(unsigned int nFocus);
+    virtual void SetDrunkBase(unsigned int nDrunk);
     virtual const CExoString& GetSoundSet();
     virtual void Transform(int nAppearance, int bInstant);
     virtual CCreatureAppearance* LoadAnimBase(const CResRef& cResRef, unsigned char nAppearanceType);
     virtual int GetStatBase(int nStat);
     virtual void ModifyStatBase(int nStat, int nAmount, int bForce);
-    virtual void SetCombatState(int nCombatState);
-    virtual BOOL GetUseCombatWalk();
+    virtual void SetCombatState(int nCombatState) { m_nCombatState = nCombatState; }
+    virtual BOOL GetUseCombatWalk() { return m_nCombatState && !m_cStatusList.HasStatus(STATUS_NO_COMBAT_WALK) && GetNeutralCombatWalk(); }
     virtual int GetCurrentStyle();
-    virtual int GetCurrentStyleIndex();
+    virtual int GetCurrentStyleIndex() { return m_nCurrentStyleIndex; }
     virtual unsigned char GetCurrentStyleLevel();
     virtual BOOL StartStyleSwitch(unsigned long nStyle, int bInstant, int bForce);
     virtual void FinishStyleSwitch(unsigned long nStyle);
@@ -123,9 +123,9 @@ public:
     virtual CStyleDescriptor* GetCurrentStyleDescriptor();
     virtual void StartCombatMode();
     virtual BOOL LipSync(CLIP** ppLip, CBIP** ppBip);
-    virtual int GetCharm();
-    virtual int GetIntimidate();
-    virtual int GetIntuition();
+    virtual int GetCharm() { return m_nCharm; }
+    virtual int GetIntimidate() { return m_nIntimidate; }
+    virtual int GetIntuition() { return m_nIntuition; }
     virtual void UpdateIsAllowedToFade(bool bAllowed);
 
     int GetAppearanceType();
@@ -393,7 +393,7 @@ public:
     StringCallBack* m_pSlamVFXCallBack;  // +880
     int m_nReserved884;                  // +884
     unsigned char m_pReserved888[4]; // +888, not named yet
-    int m_nReserved892;                  // +892
+    int m_nCollisionVolume;                  // +892
     float m_fPersonalSpace;             // +896
     unsigned short m_nResistanceFlags;   // +900
     unsigned char m_pReserved902[2]; // +902, not named yet
@@ -1050,10 +1050,10 @@ inline unsigned long CCreature::GetDrunkBase() { if (m_bDrunkOverride) return m_
 
 
 
-inline void CCreature::SetHealthBase(unsigned long nHealth) { m_bHealthOverride = TRUE; m_nHealthOverride = nHealth; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetHealthBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nHealth = nHealth; }
-inline void CCreature::SetChiBase(unsigned long nChi) { m_bChiOverride = TRUE; m_nChiOverride = nChi; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetChiBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nChi = nChi; }
-inline void CCreature::SetFocusBase(unsigned long nFocus) { m_bFocusOverride = TRUE; m_nFocusOverride = nFocus; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetFocusBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nFocus = nFocus; }
-inline void CCreature::SetDrunkBase(unsigned long nDrunk) { m_bDrunkOverride = TRUE; m_nDrunkOverride = nDrunk; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetDrunkBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nDrunk = nDrunk; }
+inline void CCreature::SetHealthBase(unsigned int nHealth) { m_bHealthOverride = TRUE; m_nHealthOverride = nHealth; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetHealthBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nHealth = nHealth; }
+inline void CCreature::SetChiBase(unsigned int nChi) { m_bChiOverride = TRUE; m_nChiOverride = nChi; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetChiBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nChi = nChi; }
+inline void CCreature::SetFocusBase(unsigned int nFocus) { m_bFocusOverride = TRUE; m_nFocusOverride = nFocus; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetFocusBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nFocus = nFocus; }
+inline void CCreature::SetDrunkBase(unsigned int nDrunk) { m_bDrunkOverride = TRUE; m_nDrunkOverride = nDrunk; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetDrunkBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nDrunk = nDrunk; }
 
 inline const CExoString& CCreature::GetFullName() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetFullName() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_sFullName; }
 inline CResRef* CCreature::GetScript(int nScript) { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetScript() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_apScripts[nScript]; }

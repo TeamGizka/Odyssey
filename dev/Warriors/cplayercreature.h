@@ -81,9 +81,9 @@ public:
     virtual unsigned char GetGender();
     virtual unsigned long GetHealthBase();
     virtual unsigned long GetChiBase();
-    virtual void SetHealthBase(unsigned long nHealth);
-    virtual void SetChiBase(unsigned long nChi);
-    virtual void SetDrunkBase(unsigned long nDrunk);
+    virtual void SetHealthBase(unsigned int nHealth);
+    virtual void SetChiBase(unsigned int nChi);
+    virtual void SetDrunkBase(unsigned int nDrunk);
     virtual const CExoString& GetSoundSet();
     virtual void Transform(int nAppearance, int bInstant);
     virtual int GetStatBase(int nStat);

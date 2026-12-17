@@ -12,6 +12,8 @@
 
 #define TWODA_APPEARANCE        3
 #define TWODA_ITEMS             12
+#define TWODA_STYLESUPERLIST    18
+#define TWODA_STYLECOST         65
 #define TWODA_PAUSETYPES        163
 
 class CTwoDimArrays

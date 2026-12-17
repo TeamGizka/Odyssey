@@ -571,6 +571,34 @@ int CCreature::GetCurrentAnimation()
     return m_pCombatAnimation->GetCurrentAnimationIndex();
 }
 
+// PC 0x004B7EA0
+int CCreature::GetRequirementForStyle(int nStyle, int nStat, int* pNoStat)
+{
+    int nCondition = 0;
+    int nStyleCost = 0;
+    g_pRules->m_p2DArrays->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, CExoString("StyleCost"), &nStyleCost);
+    if (nStyleCost <= 0)
+    {
+        return nCondition;
+    }
+
+    C2DA* pStyleCost = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLECOST);
+    nStyle = 0;
+    pStyleCost->GetINTEntry(nStyleCost, CExoString("Stat"), &nStyle);
+    if (nStyle != nStat)
+    {
+        return nCondition;
+    }
+
+    pStyleCost->GetINTEntry(nStyleCost, CExoString("Condition"), &nCondition);
+    if (pNoStat)
+    {
+        pStyleCost->GetINTEntry(nStyleCost, CExoString("NoStat"), pNoStat);
+    }
+
+    return nCondition;
+}
+
 // PC 0x004B8030
 void CCreature::DisableCreatureCombatAI(int bDisable)
 {
@@ -9820,34 +9848,6 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
 
 // PC 0x004BD1C0
 int CCreature::GetCurrentStyle()
@@ -11054,7 +11054,7 @@ void CCreature::RemoveTemporaryStyle(int nIndex)
 // PC 0x004BED30
 BOOL CCreature::SetCombatForceAnimate(CCreature* pAttacker, CCreature* pTarget)
 {
-    BOOL bForceAnimate = TRUE;
+    bool bForceAnimate = true;
     CCreature* pOther = pAttacker;
     if (!pOther)
     {
@@ -11068,21 +11068,29 @@ BOOL CCreature::SetCombatForceAnimate(CCreature* pAttacker, CCreature* pTarget)
             Gob* pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
             if (!pModel->IsInViewVolume() || pModel->GetLODAlpha() == 0.0f)
             {
-                if (GetIsSelectedHenchman() || (pOther && (pOther->AsCPlayerCreature() || pOther->GetIsSelectedHenchman() || pOther->GetIsIncapacitated())))
+                if (GetIsSelectedHenchman())
                 {
-                    bForceAnimate = TRUE;
+                    bForceAnimate = true;
+                }
+                else if (!pOther)
+                {
+                    bForceAnimate = false;
+                }
+                else if (pOther->AsCPlayerCreature() || pOther->GetIsSelectedHenchman() || pOther->GetIsIncapacitated())
+                {
+                    bForceAnimate = true;
                 }
                 else
                 {
-                    bForceAnimate = FALSE;
+                    bForceAnimate = false;
                 }
             }
         }
 
-        GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(bForceAnimate != FALSE);
+        GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(bForceAnimate);
         if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
         {
-            GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(bForceAnimate != FALSE);
+            GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(bForceAnimate);
         }
     }
 
@@ -11202,14 +11210,6 @@ void CCreature::IlluminationRestore()
     m_vIlluminationColor = Vector(0.0f, 0.0f, 0.0f);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -16229,7 +16229,7 @@ CCreature::CCreature()
 
     SetParents();
 
-    m_nReserved892 = 0;
+    m_nCollisionVolume = 0;
     m_pAnimBase = NULL;
     m_pCombatAnimationCallBack = NULL;
     m_pCombatSpellAnimationCallBack = NULL;
