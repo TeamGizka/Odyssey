@@ -145,4 +145,51 @@ public:
     void UnloadModel();
 };
 
+class CAuroraInterface
+{
+public:
+    static CExoLinkedList m_lstRequestedModel;
+
+    static unsigned char* GetRaster(char* szName, int* pnWidth, int* pnHeight, int* pnBytesPerPixel);
+    static void ReleaseRaster(void* pRaster, int nDataSize, int nTXISize, bool bProcessed, bool bCompressed,
+                              bool b16Bit);
+    static int ReadRasterHeader(char* szName, int* pnWidth, int* pnHeight, int* pnBytesPerPixel);
+    static int ReadProcessedRasterHeader(char* szName, int* pnWidth, int* pnHeight, char* pnEncoding,
+                                         int* pnCompressedSize, int* pnDataSize, float* pfAlphaBlending,
+                                         float* pfBumpMapScale, char* pnMipMapCount);
+    static int GetResourceImageFileState(char* szFileName);
+    static int ResourceImageFileExists(char* szFileName);
+    static int RemoveResourceImageFile(char* szFileName);
+    static int AddResourceImageFile(char* szFileName, int bBackgroundLoad);
+    static unsigned int GetResourceImageFileSize(char* szFileName);
+    static unsigned char* GetProcessedRaster(char* szName, int* pnWidth, int* pnHeight, char* pnEncoding,
+                                             int* pnCompressedSize, int* pnDataSize, int* pnTXISize,
+                                             int* pnTextureType, float* pfAlphaBlending, float* pfBumpMapScale,
+                                             char* pnMipMapCount);
+    static void* GetResource(char* szName, char* szExtension, int* pnSize, unsigned short* pnType);
+    static void ReleaseResource(void* pResource, int nSize, unsigned short nType);
+    CAuroraInterface();
+};
+
+extern "C"
+{
+extern char* (*AurGetResourceImagePath)();
+extern int (*AurAddResourceImageFile)(char*, int);
+extern int (*AurRemoveResourceImageFile)(char*);
+extern int (*AurGetResourceImageFileState)(char*);
+extern int (*AurResourceImageFileExists)(char*);
+extern unsigned int (*AurGetResourceImageFileSize)(char*);
+extern void* (*AurGetResource)(char*, char*, int*, unsigned short*);
+extern void (*AurReleaseResource)(void*, int, unsigned short);
+extern unsigned char* (*AurGetRaster)(char*, int*, int*, int*);
+extern void (*AurReleaseRaster)(void*, int, int, bool, bool, bool);
+extern int (*AurGetRasterHeader)(char*, int*, int*, int*);
+extern unsigned char* (*AurGetProcessedRaster)(char*, int*, int*, char*, int*, int*, int*, int*, float*, float*,
+                                               char*);
+extern int (*AurGetProcessedRasterHeader)(char*, int*, int*, char*, int*, int*, float*, float*, char*);
+}
+
+int AurTextureSetDim(int nWidth, int nHeight);
+int AurTextureSetMem(int nMem);
+
 #endif

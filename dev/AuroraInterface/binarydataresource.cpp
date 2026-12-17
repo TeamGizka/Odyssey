@@ -22,6 +22,8 @@ CResPVD::~CResPVD()
 //
 //
 //
+//
+//
 // PC 0x005F5300
 BOOL BinaryDataResource::LoadBytes()
 {
@@ -34,16 +36,16 @@ BOOL BinaryDataResource::LoadBytes()
         return TRUE;
     }
     unsigned char* pData = (unsigned char*)m_pRes->Demand();
-    if (pData == NULL)
+    if (pData != NULL)
     {
-        return FALSE;
+        EXOASSERT(m_pRes->GetDemands() == 1);
+        SResourceHelperInfo* pPrefix = (SResourceHelperInfo*)(pData - sizeof(SResourceHelperInfo));
+        pPrefix->nType = RESTYPE_PVD;
+        pPrefix->pOwner = this;
+        m_bLoaded = TRUE;
+        return TRUE;
     }
-    EXOASSERT(m_pRes->GetDemands() == 1);
-    SResourceHelperInfo* pPrefix = (SResourceHelperInfo*)(pData - sizeof(SResourceHelperInfo));
-    pPrefix->nType = RESTYPE_PVD;
-    pPrefix->pOwner = this;
-    m_bLoaded = TRUE;
-    return TRUE;
+    return FALSE;
 }
 
 // PC 0x005F5370

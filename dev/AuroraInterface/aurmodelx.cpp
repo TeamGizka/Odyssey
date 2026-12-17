@@ -1,5 +1,25 @@
 #include "aurorainterface.h"
 
+// PC 0x00642690
+unsigned int CAuroraModelX::GetModelDataSize()
+{
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
+    {
+        return m_pRes->GetMDXSize();
+    }
+    return 0;
+}
+
+// PC 0x006426C0
+unsigned char* CAuroraModelX::GetModelDataPtr()
+{
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
+    {
+        return m_pRes->GetMDXDataPtr();
+    }
+    return NULL;
+}
+
 // PC 0x006426F0
 BOOL CAuroraModelX::Load()
 {
@@ -12,6 +32,14 @@ BOOL CAuroraModelX::Load()
     pTrailer->pOwner = this;
     pTrailer->nType = RESTYPE_MDX;
     return TRUE;
+}
+
+void CAuroraModelX::Unload()
+{
+    if (m_pRes != NULL && m_pRes->GetDemands() >= 1)
+    {
+        m_pRes->Release();
+    }
 }
 
 // PC 0x00642730

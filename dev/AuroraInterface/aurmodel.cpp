@@ -1,5 +1,23 @@
 #include "aurorainterface.h"
 
+unsigned int CAuroraModel::GetModelDataSize()
+{
+    if (!m_bLoaded)
+    {
+        return 0;
+    }
+    return m_pRes->GetMDLSize();
+}
+
+unsigned char* CAuroraModel::GetModelDataPtr()
+{
+    if (!m_bLoaded)
+    {
+        return NULL;
+    }
+    return m_pRes->GetMDLDataPtr();
+}
+
 // PC 0x0064FDA0
 BOOL CAuroraModel::LoadModel()
 {
