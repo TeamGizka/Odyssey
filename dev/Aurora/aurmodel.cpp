@@ -9,6 +9,8 @@
 #include "aurtrigger.h"
 #include "aurrenderdx.h"
 #include "partcollision.h"
+#include "aurcamera.h"
+#include "aurlightmanager.h"
 
 #include <string.h>
 #include <stdlib.h>
@@ -707,6 +709,26 @@ void Gob::GetBoundingBox(Vector& vMinimum, Vector& vMaximum)
     vMinimum = m_vBoundingBoxMinimum;
     vMaximum = m_vBoundingBoxMaximum;
 }
+// PC 0x0059EB90
+bool Gob::CheckPositionInView(const Vector& vPosition, CAurCamera* pCamera)
+{
+    Vector vMinimum(0.0f, 0.0f, 0.0f);
+    Vector vMaximum(0.0f, 0.0f, 0.0f);
+    Camera* pView = (Camera*)pCamera;
+    GetLooseBoundingBox(vMinimum, vMaximum);
+    Vector vOffset;
+    vOffset = vPosition - m_vPosition;
+    vMinimum += vOffset;
+    vMaximum += vOffset;
+    for (int i = 0; i < pView->m_lstViewVolume.m_nCount; i++)
+    {
+        if (BoxAbovePlane(vMinimum, vMaximum, pView->m_lstViewVolume[i]) > 0.0f)
+        {
+            return false;
+        }
+    }
+    return true;
+}
 // PC 0x0059ECC0
 void Gob::EnableInConservativeViewVolume()
 {
@@ -1257,6 +1279,21 @@ void Gob::ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum)
 {
     GetLooseBoundingBox(vMinimum, vMaximum);
 }
+// PC 0x005A18C0
+void Gob::ISRRender(Scene* pScene)
+{
+    pScene->m_pLightManager->SetupRenderLights(m_pLightContainer);
+    if (m_pModel && IsSelector())
+    {
+        D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
+    }
+    Render();
+    if (m_pModel && IsSelector())
+    {
+        D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
+    }
+    m_vPreviousPosition = m_vPosition;
+}
 // PC 0x005A19C0
 int Gob::ISRIsEffect()
 {
@@ -1758,6 +1795,44 @@ bool Gob::SetPartLocalMaterial(char* sPart, char* sMaterial)
     CBaseMaterial* pMaterial = g_pMaterialLibrary->LoadLocalMaterial(sMaterial);
     pMesh->SetLocalMaterial(pMaterial);
     return true;
+}
+// PC 0x005AACF0
+void Gob::CalculateLOD()
+{
+    if (!AurGetGobLODEnabled())
+    {
+        m_fLODDistance = 0.0f;
+        m_fLODAlpha = 1.0f;
+        return;
+    }
+    if (m_pBehavior && m_pBehavior->AsBehaviorAttach())
+    {
+        Gob* pParent = (Gob*)m_pBehavior->AsBehaviorAttach()->m_pParent.m_pObject;
+        pParent->CalculateLOD();
+        m_fLODDistance = pParent->m_fLODDistance;
+        m_fLODAlpha = pParent->m_fLODAlpha;
+        return;
+    }
+    float fDistance;
+    fDistance = m_fLODDistance = m_fDistance;
+    float fSize = magnitude(m_vLooseBoundingBoxMaximum - m_vLooseBoundingBoxMinimum);
+    if (fSize > 3.52f)
+    {
+        m_fLODDistance /= fSize / 3.52f;
+    }
+    if (!(IsCharacter() || IsAlternateShadowCaster()) ||
+        !GetLODFadingEnabled() || fDistance < characterfadenear)
+    {
+        m_fLODAlpha = 1.0f;
+    }
+    else if (fDistance > characterfadefar)
+    {
+        m_fLODAlpha = 0.0f;
+    }
+    else
+    {
+        m_fLODAlpha = (characterfadefar - fDistance) / (characterfadefar - characterfadenear);
+    }
 }
 // PC 0x005AAF80
 bool Gob::GetAnimatedGobPositionOffset(Vector* pOffset)

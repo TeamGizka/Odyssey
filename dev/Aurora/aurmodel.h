@@ -1478,6 +1478,7 @@ public:
     bool IsSelector();
     bool IsAllRooms();
     bool IsAlternateShadowCaster();
+    bool IsCharacter();
     int GetSceneBucket();
     PartGob* FindPartGob(Part* pPart);
     void ResetPartGob();
@@ -1596,6 +1597,16 @@ inline bool Gob::IsAlternateShadowCaster()
     if (m_pModel)
     {
         char bFlag = m_pModel->m_Classification.m_bAlternateShadowCaster;
+        return bFlag;
+    }
+    return false;
+}
+
+inline bool Gob::IsCharacter()
+{
+    if (m_pModel)
+    {
+        char bFlag = m_pModel->m_Classification.m_bCharacter;
         return bFlag;
     }
     return false;
