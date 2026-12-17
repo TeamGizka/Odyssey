@@ -2569,7 +2569,7 @@ int CVirtualMachineCommands::ExecuteCommandSetFollowPartyLeader(int nCommandId, 
     CCPlayer* pPlayer = g_pAppManager->m_pPlayer;
     if (pPlayer != NULL && pPlayer->m_pParty != NULL)
     {
-        pPlayer->m_pParty->SetTrackedHostile(oidFollower, nValue != 0);
+        pPlayer->m_pParty->SetFollowPartyLeader(oidFollower, nValue != 0);
     }
     return VM_SUCCESS;
 }
@@ -2586,7 +2586,7 @@ int CVirtualMachineCommands::ExecuteCommandGetFollowPartyLeader(int nCommandId, 
     CCPlayer* pPlayer = g_pAppManager->m_pPlayer;
     if (pPlayer != NULL && pPlayer->m_pParty != NULL)
     {
-        nResult = pPlayer->m_pParty->IsTrackedHostile(oidFollower);
+        nResult = pPlayer->m_pParty->GetFollowPartyLeader(oidFollower);
     }
     if (!g_pVirtualMachine->StackPushInteger(nResult))
     {
@@ -2607,7 +2607,7 @@ int CVirtualMachineCommands::ExecuteCommandIsFollowerLocked(int nCommandId, int 
     CCPlayer* pPlayer = g_pAppManager->m_pPlayer;
     if (pPlayer != NULL && pPlayer->m_pParty != NULL)
     {
-        nResult = pPlayer->m_pParty->IsTracked(oidFollower);
+        nResult = pPlayer->m_pParty->IsFollowerLocked(oidFollower);
     }
     if (!g_pVirtualMachine->StackPushInteger(nResult))
     {
@@ -2628,7 +2628,7 @@ int CVirtualMachineCommands::ExecuteCommandGetFollowerSubState(int nCommandId, i
     CCPlayer* pPlayer = g_pAppManager->m_pPlayer;
     if (pPlayer != NULL && pPlayer->m_pParty != NULL)
     {
-        nResult = pPlayer->m_pParty->GetTrackedDistance(oidFollower);
+        nResult = pPlayer->m_pParty->GetFollowerSubState(oidFollower);
     }
     if (!g_pVirtualMachine->StackPushInteger(nResult))
     {
@@ -2649,7 +2649,7 @@ int CVirtualMachineCommands::ExecuteCommandGetFollowerState(int nCommandId, int 
     CCPlayer* pPlayer = g_pAppManager->m_pPlayer;
     if (pPlayer != NULL && pPlayer->m_pParty != NULL)
     {
-        nResult = pPlayer->m_pParty->GetTrackedCreatureId(oidFollower);
+        nResult = pPlayer->m_pParty->GetFollowerState(oidFollower);
     }
     if (!g_pVirtualMachine->StackPushInteger(nResult))
     {
@@ -2674,7 +2674,7 @@ int CVirtualMachineCommands::ExecuteCommandSetFollowerSubState(int nCommandId, i
     CCPlayer* pPlayer = g_pAppManager->m_pPlayer;
     if (pPlayer != NULL && pPlayer->m_pParty != NULL)
     {
-        pPlayer->m_pParty->SetTrackedDistance(oidFollower, nValue);
+        pPlayer->m_pParty->SetFollowerSubState(oidFollower, nValue);
     }
     return VM_SUCCESS;
 }
@@ -4142,7 +4142,7 @@ int CVirtualMachineCommands::ExecuteCommandSetFollowerLocked(int nCommandId, int
     CCPlayer* pPlayer = g_pAppManager->m_pPlayer;
     if (pPlayer != NULL && pPlayer->m_pParty != NULL)
     {
-        pPlayer->m_pParty->SetTracked(oidCreature, bLocked != 0);
+        pPlayer->m_pParty->SetFollowerLocked(oidCreature, bLocked != 0);
     }
     return VM_SUCCESS;
 }

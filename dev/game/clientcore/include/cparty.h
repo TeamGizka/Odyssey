@@ -257,20 +257,20 @@ struct StoredItemInfo
     int m_nSlotSet;
 };
 
-struct TrackedCreatureInfo
+struct FollowerInfo
 {
-    TrackedCreatureInfo()
-        : m_nCreatureId(0)
-        , m_nDistance(0)
-        , m_bTracked(false)
-        , m_bHostile(true)
+    FollowerInfo()
+        : m_nState(0)
+        , m_nSubState(0)
+        , m_bLocked(false)
+        , m_bFollowPartyLeader(true)
     {
     }
 
-    unsigned int m_nCreatureId;
-    int m_nDistance;
-    bool m_bTracked;
-    bool m_bHostile;
+    unsigned int m_nState;
+    int m_nSubState;
+    bool m_bLocked;
+    bool m_bFollowPartyLeader;
 };
 
 struct SurvivalFlags
@@ -427,13 +427,13 @@ public:
     void UpdateSurvival();
     bool GetFormationPosition(unsigned int a_nLeader, unsigned int a_nFollower, Vector3& a_vPosition);
     void MoveFollowersToLeader();
-    unsigned int GetTrackedCreatureId(unsigned int a_nId);
-    void SetTrackedDistance(unsigned int a_nId, int a_nDistance);
-    int GetTrackedDistance(unsigned int a_nId);
-    void SetTracked(unsigned int a_nId, bool a_bTracked);
-    bool IsTracked(unsigned int a_nId);
-    void SetTrackedHostile(unsigned int a_nId, bool a_bHostile);
-    bool IsTrackedHostile(unsigned int a_nId);
+    unsigned int GetFollowerState(unsigned int a_nId);
+    void SetFollowerSubState(unsigned int a_nId, int a_nSubState);
+    int GetFollowerSubState(unsigned int a_nId);
+    void SetFollowerLocked(unsigned int a_nId, bool a_bLocked);
+    bool IsFollowerLocked(unsigned int a_nId);
+    void SetFollowPartyLeader(unsigned int a_nId, bool a_bFollowPartyLeader);
+    bool GetFollowPartyLeader(unsigned int a_nId);
     bool GetPlayerFormationPosition(unsigned int a_nLeader, Vector3& a_vPosition);
     void UpdateTrackedCreatures(float a_fDeltaTime);
     int GetApproval(unsigned int a_nId);
@@ -462,7 +462,7 @@ public:
     bool RemoveFromSelection(unsigned int a_nId);
     int RemovePoolMember(unsigned int a_nId, bool a_bForce);
     bool IsInMemberRoom(CCObject* a_pObject);
-    int AddPoolMember(unsigned int a_nId, unsigned int a_nTrackedId);
+    int AddPoolMember(unsigned int a_nId, unsigned int a_nState);
     int RemoveMember(unsigned int a_nId, bool a_bForce);
     int AddMember(unsigned int a_nId);
     void StorePartyItems(CCPlaceable* a_pStorage);
@@ -476,17 +476,17 @@ public:
     void LoadFromSaveGame();
     void SaveToSaveGame();
     void FlipFormation();
-    const TrackedCreatureInfo& GetTrackedInfo(unsigned int a_nId) const
+    const FollowerInfo& GetFollowerInfo(unsigned int a_nId) const
     {
-        if (m_mapTrackedCreatures.size() != 0)
+        if (m_mapFollowers.size() != 0)
         {
-            ECBase::ECHashMap<unsigned int, TrackedCreatureInfo>::const_iterator it = m_mapTrackedCreatures.find(a_nId);
-            if (it != m_mapTrackedCreatures.end())
+            ECBase::ECHashMap<unsigned int, FollowerInfo>::const_iterator it = m_mapFollowers.find(a_nId);
+            if (it != m_mapFollowers.end())
             {
                 return it->second;
             }
         }
-        return m_mapTrackedCreatures.m_DefaultValue;
+        return m_mapFollowers.m_DefaultValue;
     }
 
 public:
@@ -526,7 +526,7 @@ public:
     ECBase::ECDynArray<unsigned int> m_aNonPartyMembers;
     SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrPartyPickerList;
     ObjectIDArrayAttribute m_attrTrackedCreatures;
-    ECBase::ECHashMap<unsigned int, TrackedCreatureInfo> m_mapTrackedCreatures;
+    ECBase::ECHashMap<unsigned int, FollowerInfo> m_mapFollowers;
     BoolAttribute m_attrInCamp;
     ECBase::ECDynArray<unsigned int> m_aCampMembers;
     SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrApproval;

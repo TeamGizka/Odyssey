@@ -843,71 +843,71 @@ void CCParty::MoveFollowersToLeader()
 }
 
 // PC 0x00632810
-unsigned int CCParty::GetTrackedCreatureId(unsigned int a_nId)
+unsigned int CCParty::GetFollowerState(unsigned int a_nId)
 {
-    unsigned int nCreatureId = 0;
-    if (m_mapTrackedCreatures.size() != 0 && m_mapTrackedCreatures.find(a_nId) != m_mapTrackedCreatures.end())
+    unsigned int nState = 0;
+    if (m_mapFollowers.size() != 0 && m_mapFollowers.find(a_nId) != m_mapFollowers.end())
     {
-        nCreatureId = m_mapTrackedCreatures[a_nId].m_nCreatureId;
+        nState = m_mapFollowers[a_nId].m_nState;
     }
-    return nCreatureId;
+    return nState;
 }
 
 // PC 0x00632880
-void CCParty::SetTrackedDistance(unsigned int a_nId, int a_nDistance)
+void CCParty::SetFollowerSubState(unsigned int a_nId, int a_nSubState)
 {
-    if (!m_mapTrackedCreatures.empty() && m_mapTrackedCreatures.find(a_nId) != m_mapTrackedCreatures.end())
+    if (!m_mapFollowers.empty() && m_mapFollowers.find(a_nId) != m_mapFollowers.end())
     {
-        m_mapTrackedCreatures[a_nId].m_nDistance = a_nDistance;
+        m_mapFollowers[a_nId].m_nSubState = a_nSubState;
     }
 }
 
 // PC 0x006328E0
-int CCParty::GetTrackedDistance(unsigned int a_nId)
+int CCParty::GetFollowerSubState(unsigned int a_nId)
 {
-    if (m_mapTrackedCreatures.empty() || m_mapTrackedCreatures.find(a_nId) == m_mapTrackedCreatures.end())
+    if (m_mapFollowers.empty() || m_mapFollowers.find(a_nId) == m_mapFollowers.end())
     {
         return 0;
     }
-    return m_mapTrackedCreatures[a_nId].m_nDistance;
+    return m_mapFollowers[a_nId].m_nSubState;
 }
 
 // PC 0x00632950
-void CCParty::SetTracked(unsigned int a_nId, bool a_bTracked)
+void CCParty::SetFollowerLocked(unsigned int a_nId, bool a_bLocked)
 {
-    if (!m_mapTrackedCreatures.empty() && m_mapTrackedCreatures.find(a_nId) != m_mapTrackedCreatures.end())
+    if (!m_mapFollowers.empty() && m_mapFollowers.find(a_nId) != m_mapFollowers.end())
     {
-        m_mapTrackedCreatures[a_nId].m_bTracked = a_bTracked;
+        m_mapFollowers[a_nId].m_bLocked = a_bLocked;
     }
 }
 
 // PC 0x006329B0
-bool CCParty::IsTracked(unsigned int a_nId)
+bool CCParty::IsFollowerLocked(unsigned int a_nId)
 {
-    if (m_mapTrackedCreatures.empty() || m_mapTrackedCreatures.find(a_nId) == m_mapTrackedCreatures.end())
+    if (m_mapFollowers.empty() || m_mapFollowers.find(a_nId) == m_mapFollowers.end())
     {
         return false;
     }
-    return m_mapTrackedCreatures[a_nId].m_bTracked;
+    return m_mapFollowers[a_nId].m_bLocked;
 }
 
 // PC 0x00632A20
-void CCParty::SetTrackedHostile(unsigned int a_nId, bool a_bHostile)
+void CCParty::SetFollowPartyLeader(unsigned int a_nId, bool a_bFollowPartyLeader)
 {
-    if (!m_mapTrackedCreatures.empty() && m_mapTrackedCreatures.find(a_nId) != m_mapTrackedCreatures.end())
+    if (!m_mapFollowers.empty() && m_mapFollowers.find(a_nId) != m_mapFollowers.end())
     {
-        m_mapTrackedCreatures[a_nId].m_bHostile = a_bHostile;
+        m_mapFollowers[a_nId].m_bFollowPartyLeader = a_bFollowPartyLeader;
     }
 }
 
 // PC 0x00632A80
-bool CCParty::IsTrackedHostile(unsigned int a_nId)
+bool CCParty::GetFollowPartyLeader(unsigned int a_nId)
 {
-    if (m_mapTrackedCreatures.empty() || m_mapTrackedCreatures.find(a_nId) == m_mapTrackedCreatures.end())
+    if (m_mapFollowers.empty() || m_mapFollowers.find(a_nId) == m_mapFollowers.end())
     {
         return true;
     }
-    return m_mapTrackedCreatures[a_nId].m_bHostile;
+    return m_mapFollowers[a_nId].m_bFollowPartyLeader;
 }
 
 // PC 0x00632BB0
@@ -1623,7 +1623,7 @@ bool CCParty::HandleMessage(const ApplyPartyPickerChangesMessage& a_Message)
     {
         unsigned int nId = aEntries[i]->m_attrObjectID.GetValue();
         int nState = aEntries[i]->m_attrState.GetValue();
-        int nOldState = GetTrackedInfo(nId).m_nCreatureId;
+        int nOldState = GetFollowerInfo(nId).m_nState;
         if (nState == nOldState || g_pAppManager->GetCreatureById(nId) == 0)
         {
             continue;
@@ -2127,7 +2127,7 @@ void CCParty::PopulatePartyPicker()
                             bFound = true;
                             pMember->m_attrObjectID.Set(nId);
                             pMember->m_attrTag.Set(sTag);
-                            pMember->m_attrState.Set(m_mapTrackedCreatures[nId].m_nCreatureId);
+                            pMember->m_attrState.Set(m_mapFollowers[nId].m_nState);
                             pMember->m_attrName.Set(pCreature->m_attrName.Get());
                             pMember->m_attrCreature.Set(pCreature);
                             m_attrPartyPickerList.Get().Add(pMember);
@@ -2444,11 +2444,11 @@ bool CCParty::HandleMessage(const SelectPartyMemberIndexMessage& a_Message)
 }
 
 // PC 0x0063A020
-int CCParty::AddPoolMember(unsigned int a_nId, unsigned int a_nTrackedId)
+int CCParty::AddPoolMember(unsigned int a_nId, unsigned int a_nState)
 {
     if (m_attrPoolMembers.Get().Contains(a_nId))
     {
-        m_mapTrackedCreatures[a_nId].m_nCreatureId = a_nTrackedId;
+        m_mapFollowers[a_nId].m_nState = a_nState;
         OnChanged();
         return 1;
     }
@@ -2467,12 +2467,12 @@ int CCParty::AddPoolMember(unsigned int a_nId, unsigned int a_nTrackedId)
         bool bAutoLevel = m_attrAutoLevelDefault.GetValue();
         pCreature->m_attrStats.GetValue()->SetAutoLevel(bAutoLevel);
     }
-    TrackedCreatureInfo info;
-    info.m_nCreatureId = a_nTrackedId;
-    info.m_nDistance = 0;
-    info.m_bTracked = false;
-    info.m_bHostile = true;
-    m_mapTrackedCreatures.insert(std::pair<const unsigned int, TrackedCreatureInfo>(a_nId, info));
+    FollowerInfo info;
+    info.m_nState = a_nState;
+    info.m_nSubState = 0;
+    info.m_bLocked = false;
+    info.m_bFollowPartyLeader = true;
+    m_mapFollowers.insert(std::pair<const unsigned int, FollowerInfo>(a_nId, info));
     pCreature->CreateTactics();
     pCreature->SetInventory(m_pInventory);
     pCreature->m_attrStats.GetValue()->CreatePlayerStats();
@@ -2645,7 +2645,7 @@ int CCParty::RemovePoolMember(unsigned int a_nId, bool a_bForce)
         }
     }
     m_attrPoolMembers.Get().Remove(a_nId);
-    m_mapTrackedCreatures.erase(a_nId);
+    m_mapFollowers.erase(a_nId);
     if (pCreature != 0)
     {
         pCreature->ClearTactics();
