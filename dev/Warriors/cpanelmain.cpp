@@ -9,12 +9,277 @@
 #include "exobase.h"
 #include "exoresman.h"
 #include "cguimanager.h"
+#include "cpanelmain.h"
 #include "cguifade.h"
 #include "cpanelhelpbar.h"
 #include "cinputtypemanager.h"
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "croom.h"
+
+// PC 0x0055BF20
+void CPanelConversationEntry::OnRStickUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == 3)
+    {
+        m_lbEntry.HandleInputEvent(GUIEVENT_UP, 1);
+    }
+}
+
+// PC 0x0055BF50
+void CPanelConversationEntry::OnRStickDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1 || nParam == -3)
+    {
+        m_lbEntry.HandleInputEvent(GUIEVENT_DOWN, 1);
+    }
+}
+
+// PC 0x0055BED0
+void CPanelConversationEntry::Draw(float fElapsed)
+{
+    int bEnabled = m_lbEntry.m_bEnabled;
+    if (m_cEventScheduler.GetNumPendingEvents())
+    {
+        m_lbEntry.m_bEnabled = FALSE;
+    }
+    CGuiPanel::Draw(fElapsed);
+    m_lbEntry.m_bEnabled = bEnabled;
+}
+
+// PC 0x0055E4A0
+void CPanelConversationEntry::SetPanelSize(ePanelSize nPanelSize, float fScale)
+{
+    if (nPanelSize != m_nPanelSize)
+    {
+        m_nPanelSize = nPanelSize;
+        ResizePanel(fScale);
+    }
+}
+
+// PC 0x0055E770
+void CPanelConversationReply::OnRStickUp(CGuiControl* pControl, long nParam)
+{
+    if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CONVERSATION_ENTRY])
+    {
+        m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CONVERSATION_ENTRY]->HandleInputEvent(GUIEVENT_RSTICK_UP, nParam);
+    }
+}
+
+// PC 0x0055E7B0
+void CPanelConversationReply::OnRStickDown(CGuiControl* pControl, long nParam)
+{
+    if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CONVERSATION_ENTRY])
+    {
+        m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CONVERSATION_ENTRY]->HandleInputEvent(GUIEVENT_RSTICK_DOWN, nParam);
+    }
+}
+
+// PC 0x0055C010
+CGuiObject* CPanelConversationReply::HitCheckMouse(int nX, int nY)
+{
+    CGuiPanel::HitCheckMouse(nX, nY);
+    return this;
+}
+
+// PC 0x0055E540
+void CPanelConversationReply::SetExtent(const CGuiExtent& cExtent)
+{
+    CGuiPanel::SetExtent(cExtent);
+    CGuiPanel* pPanel = m_pManager->AsWarriorsManager()->m_pPanels[PANEL_CUTSCENE_SKIP];
+    if (pPanel)
+    {
+        CGuiExtent cPanelExtent = pPanel->m_cExtent;
+        cPanelExtent.m_nTop = m_cExtent.m_nTop - cPanelExtent.m_nHeight;
+        pPanel->SetExtent(cPanelExtent);
+    }
+}
+
+// PC 0x00560B90
+void CPanelConversationReply::SetPanelSize(ePanelSize nPanelSize, float fScale)
+{
+    if (nPanelSize != m_nPanelSize)
+    {
+        m_nPanelSize = nPanelSize;
+        ResizePanel(fScale);
+    }
+}
+
+// PC 0x0055C260
+void CPanelConversationReply::OnExitButton(CGuiControl* pControl, long nParam)
+{
+    CGuiLabelHilight* pLabel = pControl->AsLabelHilight();
+    if (pLabel)
+    {
+        pLabel->m_cText.m_cParams.SetColor(Vector(0.91f, 0.91f, 0.91f));
+    }
+}
+
+// PC 0x0055CD00
+void CPanelCurrentSelectedObject::SetExtent(const CGuiExtent& cExtent)
+{
+    CGuiPanel::SetExtent(cExtent);
+    m_lblName.SetExtent(CGuiExtent(0, 0, cExtent.m_nWidth, cExtent.m_nHeight));
+}
+
+// PC 0x0055EC80
+void CPanelCurrentSelectedObject::Draw(float fElapsed)
+{
+    if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_FLOATING_TEXT] == NULL)
+    {
+        CGuiPanel::Draw(fElapsed);
+    }
+}
+
+// PC 0x0055CF80
+void CPanelCharacterRecord::OnY(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONVERSATION_STATS, 0);
+    }
+}
+
+// PC 0x0055CF10
+void CPanelCharacterRecord::OnProgressButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->m_pGuiManager->NewPanel(PANEL_CHARACTER_PROGRESS, 0);
+    }
+}
+
+// PC 0x0055CF50
+void CPanelCharacterRecord::OnLevelUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_CHARACTER_LEVEL_UP, 0);
+    }
+}
+
+// PC 0x00560C50
+void CPanelCharacterRecord::SetExtent(const CGuiExtent& cExtent)
+{
+    CGuiPanel::SetExtent(cExtent);
+    PlaceModelView();
+}
+
+// PC 0x00563550
+void CPanelCharacterLevelUp::OnRightControl(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 && !pControl->AsButton() && m_nPointsRemaining > 0)
+    {
+        AdjustCurrent(1);
+        if (m_nPointsRemaining <= 0)
+        {
+            m_fAddPointAlpha = 1.0f;
+        }
+        else
+        {
+            m_fAddPointAlpha = 0.3f;
+        }
+    }
+}
+
+// PC 0x00563520
+void CPanelCharacterLevelUp::OnLeftControl(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1 && !pControl->AsButton())
+    {
+        AdjustCurrent(-1);
+        m_fAddPointAlpha = 0.3f;
+    }
+}
+
+// PC 0x00560E90
+void CPanelCharacterLevelUp::OnRecommendedConfirmed(CGuiControl* pControl, long nParam)
+{
+    DoRecommended();
+}
+
+// PC 0x00560E70
+void CPanelCharacterLevelUp::OnRemovePoint(CGuiControl* pControl, long nParam)
+{
+    AdjustCurrent(-1);
+    m_fAddPointAlpha = 0.3f;
+}
+
+// PC 0x00560E30
+void CPanelCharacterLevelUp::OnAddPoint(CGuiControl* pControl, long nParam)
+{
+    if (m_nPointsRemaining > 0)
+    {
+        AdjustCurrent(1);
+        if (m_nPointsRemaining <= 0)
+        {
+            m_fAddPointAlpha = 1.0f;
+        }
+        else
+        {
+            m_fAddPointAlpha = 0.3f;
+        }
+    }
+}
+
+// PC 0x00560E10
+void CPanelCharacterLevelUp::SetExtent(const CGuiExtent& cExtent)
+{
+    CGuiPanel::SetExtent(cExtent);
+    PlaceModelView();
+}
+
+// PC 0x005634F0
+void CPanelCharacterLevelUp::OnAbortAccept(CGuiControl* pControl, long nParam)
+{
+    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CHARACTER_LEVEL_UP);
+    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONFIRMATION);
+}
+
+// PC 0x00563600
+void CPanelCharacterProgress::OnBackButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
+    {
+        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CHARACTER_PROGRESS);
+    }
+}
+
+// PC 0x0055D540
+void CPanelCharacterProgress::OnUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == 3)
+    {
+        m_lbProgress.HandleInputEvent(GUIEVENT_SCROLL_UP, nParam);
+    }
+}
+
+// PC 0x0055D570
+void CPanelCharacterProgress::OnDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1 || nParam == -3)
+    {
+        m_lbProgress.HandleInputEvent(GUIEVENT_SCROLL_DOWN, nParam);
+    }
+}
+
+// PC 0x0055D5A0
+void CPanelCharacterProgress::OnPageUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == 3)
+    {
+        m_lbProgress.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
+    }
+}
+
+// PC 0x0055D5D0
+void CPanelCharacterProgress::OnPageDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == 3)
+    {
+        m_lbProgress.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
+    }
+}
 
 // PC 0x0055D780
 CManagerWarriors::CManagerWarriors()

@@ -39,9 +39,11 @@ typedef void (CGuiObject::*PFNGUIEVENT)(CGuiControl* pControl, long nParam);
 #define GUIEVENT_ACTIVATE           5
 #define GUIEVENT_MOUSE_CLICK        9
 #define GUIEVENT_DOWN               13
+#define GUIEVENT_RSTICK_DOWN        14
 #define GUIEVENT_LEFT               18
 #define GUIEVENT_RIGHT              22
 #define GUIEVENT_UP                 25
+#define GUIEVENT_RSTICK_UP          26
 #define GUIEVENT_ACTIVE_ON          29
 #define GUIEVENT_ACTIVE_OFF         30
 #define GUIEVENT_MOUSE_ENTER        33
@@ -725,9 +727,6 @@ public:
     float m_fAutoScrollSpeed;
     float m_fAutoScrollStartSpeed;
     float m_fAutoScrollMaxSpeed;
-    int m_nAutoScrollEvent;
-    int m_nAutoScrollCount;
-    unsigned char m_bAutoScrolling;
 };
 
 ///////////////////////////////////////////////////////////////////////////////
