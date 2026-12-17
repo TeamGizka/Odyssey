@@ -180,14 +180,13 @@ public:
 class IODispatcher
 {
 public:
-    IODispatcher();
     ~IODispatcher();
     static IODispatcher* GetRef();
     void Clean();
     MaxTree* ReadSync(char* sFileName);
-    MaxTree* ReadSync(FILE* pModelFile, FILE* pVertexFile, FILE* pExtraFile);
+    MaxTree* ReadSync(FILE* pModelFile, FILE* pVertexFile, FILE* pMaterialFile);
 
-    List<int> m_lDispatchEntries;
+    List<void*> m_lDispatchEntries;
 };
 
 class ModelParsingFlags
@@ -253,7 +252,7 @@ public:
     char m_sSuperModel[32];
     void* m_pBinaryData;
     unsigned long m_nVertexPool;
-    unsigned char* m_pVertexData;
+    unsigned long* m_pnVertexPools;
     int m_nVertexDataSize;
     void* m_pVertexResource;
     List<char*> m_lNames;
@@ -575,7 +574,7 @@ struct VertexStreams
 {
     unsigned long m_anOffset[4];
     unsigned int m_anStride[4];
-    int m_anReserved20[4];
+    int m_anSize[4];
     int m_anPoolIndex[4];
 };
 
@@ -621,7 +620,7 @@ public:
     unsigned short m_nShadow;
     char m_sTexture1[32];
     int m_nIndexCount;
-    int m_nReserved9C;
+    int m_nIndexOffset;
     unsigned long m_nIndexPool;
     int m_nPrimitiveType;
     MdlNodeTriMesh_PostProcess* m_pPostProcess;
@@ -651,8 +650,8 @@ public:
     float m_fAlpha;
     float m_fTextureWCoord;
     VertexStreams* m_pVertexData;
-    int m_nReserved118;
-    int m_nReserved11C;
+    int m_nPushBufferOffset;
+    int m_nPushBufferSize;
 };
 
 class SkinVertexWeight
@@ -817,9 +816,9 @@ public:
     int IsAdditiveBlend();
     int IsSplines();
 
-    int m_nReserved120;
-    int m_nReserved124;
-    int m_nReserved128;
+    Vector* m_pVertexPositions;
+    float* m_pTextureCoordinates;
+    Vector* m_pVertexNormals;
     int m_nTrailFlags;
     float m_fTaper;
     float m_fSegmentInterval;

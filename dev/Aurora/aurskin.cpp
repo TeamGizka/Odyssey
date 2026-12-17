@@ -397,7 +397,7 @@ void RenderSkinnedVP(PartSkin* pPart)
     }
     else
     {
-        unsigned long* pPools = (unsigned long*)pNode->m_pModel->AsModel()->m_pVertexData;
+        unsigned long* pPools = pNode->m_pModel->AsModel()->m_pnVertexPools;
         VertexStreams* pStreams = pNode->m_pVertexData;
         float* pVertices = (float*)D3DRender::LockPool(pPools[2], pStreams->m_anOffset[0],
                                                        pStreams->m_anStride[0] * pNode->m_nVertexCount, D3DLOCK_READONLY);

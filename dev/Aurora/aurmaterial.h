@@ -24,6 +24,7 @@ public:
     void AddSorted(CNodeMaterial* pMaterial);
     void AddSortedByID(CNodeMaterial* pMaterial);
     CNodeMaterial* Add(CNodeMaterial* pMaterial);
+    CNodeMaterial* AddByID(CNodeMaterial* pMaterial, unsigned int nID);
 
     bool m_bBinarize;
     int m_nReserved4;

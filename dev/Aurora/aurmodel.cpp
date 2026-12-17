@@ -2297,7 +2297,7 @@ PartCloth::~PartCloth()
     delete[] m_pNormals;
     delete[] m_pOldPositions;
     MdlNodeCloth* pCloth = (MdlNodeCloth*)m_pNode;
-    if (m_nVertexPool == *(unsigned int*)(pCloth->m_pModel->AsModel()->m_pVertexData + 4))
+    if (m_nVertexPool == pCloth->m_pModel->AsModel()->m_pnVertexPools[1])
         pCloth->m_bReserved1A0 = 0;
     else
         D3DRender::DeletePool(m_nVertexPool);
@@ -3135,10 +3135,10 @@ void Model::InternalDestructor()
         m_lAnimations[i]->m_pfnDestructor(m_lAnimations[i]);
     }
 
-    if (m_pVertexData)
+    if (m_pnVertexPools)
     {
-        delete[] m_pVertexData;
-        m_pVertexData = 0;
+        delete[] m_pnVertexPools;
+        m_pnVertexPools = 0;
     }
 
     if (m_pRootNode)
@@ -3170,7 +3170,7 @@ Model::Model(char* sName)
     m_pfnParseField = ModelParseField;
     m_nVertexPool = D3DRender::INVALID_POOL;
     m_nVertexPool = D3DRender::RequestPool(0, 1, 2, 0, &m_nVertexPool);
-    m_pVertexData = 0;
+    m_pnVertexPools = 0;
     m_nVertexDataSize = 0;
     m_pVertexResource = 0;
     m_lNames.m_nCount = 0;

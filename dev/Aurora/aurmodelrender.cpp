@@ -155,7 +155,7 @@ void PartCloth::SetupVertexArrays()
         if (nStream != 0)
         {
             D3DRender::SetInterleavedBuffer(pNode->m_pVertexData->m_anStride[nStream], 0,
-                                            ((unsigned int*)pModel->m_pVertexData)[nStream * 3 + pNode->m_pVertexData->m_anPoolIndex[nStream]],
+                                            pModel->m_pnVertexPools[nStream * 3 + pNode->m_pVertexData->m_anPoolIndex[nStream]],
                                             pNode->m_nVertexCount, pNode, pNode->m_pVertexData->m_anOffset[nStream], nStream);
         }
     }
@@ -2152,7 +2152,7 @@ void Gob::Render()
 void PartTriMesh::SetupVertexArrays()
 {
     MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
-    unsigned long* pnPools = (unsigned long*)pNode->m_pModel->AsModel()->m_pVertexData;
+    unsigned long* pnPools = pNode->m_pModel->AsModel()->m_pnVertexPools;
     for (int nStream = 0; nStream < 4; nStream++)
     {
         int nPool = pNode->m_pVertexData->m_anPoolIndex[nStream];
