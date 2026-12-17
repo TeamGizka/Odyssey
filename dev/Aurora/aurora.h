@@ -133,7 +133,7 @@ public:
     virtual void TurnOffShadows() = 0;
     virtual void TurnOnFullShadows() = 0;
     virtual void TurnOnHalfShadows() = 0;
-    virtual int GraftShadowModel(char* sModel) = 0;
+    virtual void GraftShadowModel(char* sModel) = 0;
     virtual void SetShadowScale(float fScale) = 0;
     virtual float GetLODAlpha() = 0;
     virtual void SetLightPriority(int nPriority) = 0;
@@ -171,7 +171,7 @@ public:
                                                  int nCount, float fLength, int nFlags) = 0;
     virtual void AddAnimationFlag(int nFlag) = 0;
     virtual void RemoveAnimationFlag(int nFlag) = 0;
-    virtual void EnableControllingFrom(char* sPart, bool bEnable) = 0;
+    virtual bool EnableControllingFrom(char* sPart, bool bEnable) = 0;
     virtual void EnableAlwaysRender() = 0;
     virtual void DisableAlwaysRender() = 0;
     virtual void EnableInCutscene() = 0;
@@ -192,7 +192,7 @@ public:
     virtual void SetLocalMaterials(List<unsigned int>& lstParts, List<char*>& lstMaterials) = 0;
     virtual bool SetPartLocalMaterial(char* sPart, char* sMaterial) = 0;
     virtual void SetPartLocalMaterial(char* sPart, unsigned int nMaterial) = 0;
-    virtual void SetOverrideMaterials(List<unsigned int>& lstParts, List<char*>& lstMaterials) = 0;
+    virtual bool SetOverrideMaterials(List<unsigned int>& lstParts, List<char*>& lstMaterials) = 0;
     virtual void SetEmotionalState(int nState) = 0;
     virtual int GetEmotionalState() = 0;
     virtual void SetOverrideAnimScale(float fScale) = 0;
@@ -209,6 +209,16 @@ enum AuroraFaceMaterialProperty
     AURORA_FACE_MATERIAL_GRASS = 3,
     AURORA_FACE_MATERIAL_FOOTSTEPS = 4,
     AURORA_FACE_MATERIAL_PROPERTIES = 5
+};
+
+// Gob::SetLocalMaterialProperty
+enum
+{
+    AURORA_MATERIAL_PROPERTY_AMBIENT = 0,
+    AURORA_MATERIAL_PROPERTY_DECAL_MULTIPLIER = 1,
+    AURORA_MATERIAL_PROPERTY_CUBE_MULTIPLIER = 2,
+    AURORA_MATERIAL_PROPERTY_BUMP_COORD_MULTIPLIER = 3,
+    AURORA_MATERIAL_PROPERTY_FRESNEL = 4
 };
 
 void AurSetFaceMaterials(int nCount, int nDefault, bool* pbWalkable, bool* pbHitCheck,

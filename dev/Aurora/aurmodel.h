@@ -1386,7 +1386,7 @@ public:
     virtual void TurnOffShadows();
     virtual void TurnOnFullShadows();
     virtual void TurnOnHalfShadows();
-    virtual int GraftShadowModel(char* sModel);
+    virtual void GraftShadowModel(char* sModel);
     virtual void SetShadowScale(float fScale);
     virtual float GetLODAlpha();
     virtual void SetLightPriority(int nPriority);
@@ -1416,7 +1416,7 @@ public:
     virtual void PlayWeightedOutOfOrderAnimation(char* sName, float* pfWeights, unsigned char* pnParts, float* pfTimes, int nCount, float fLength, int nStride);
     virtual void AddAnimationFlag(int nFlag);
     virtual void RemoveAnimationFlag(int nFlag);
-    virtual void EnableControllingFrom(char* sPart, bool bEnable);
+    virtual bool EnableControllingFrom(char* sPart, bool bEnable);
     virtual void EnableAlwaysRender();
     virtual void DisableAlwaysRender();
     virtual void EnableInCutscene();
@@ -1439,7 +1439,7 @@ public:
     virtual void SetLocalMaterials(List<unsigned int>& lstParts, List<char*>& lstMaterials);
     virtual bool SetPartLocalMaterial(char* sPart, char* sMaterial);
     virtual void SetPartLocalMaterial(char* sPart, unsigned int nMaterial);
-    virtual void SetOverrideMaterials(List<unsigned int>& lstParts, List<char*>& lstMaterials);
+    virtual bool SetOverrideMaterials(List<unsigned int>& lstParts, List<char*>& lstMaterials);
     virtual void SetEmotionalState(int nState);
     virtual int GetEmotionalState();
     virtual void SetOverrideAnimScale(float fScale);

@@ -11,6 +11,7 @@
 #include "partcollision.h"
 #include "aurcamera.h"
 #include "aurlightmanager.h"
+#include "aurshadowmanager.h"
 
 #include <string.h>
 #include <stdlib.h>
@@ -762,11 +763,10 @@ void Gob::EnableRenderGobBBox(const Vector& vBoundingBox)
 // PC 0x0059F320
 bool PartTriMesh::SetLocalMaterial(CBaseMaterial* pMaterial)
 {
-    CBaseMaterial* pOldMaterial = m_pLocalMaterial;
-    if (pOldMaterial)
+    if (m_pLocalMaterial)
     {
-        pOldMaterial->m_nRefCount--;
-        if (pOldMaterial->m_nRefCount == 0)
+        m_pLocalMaterial->m_nRefCount--;
+        if (m_pLocalMaterial->m_nRefCount == 0)
         {
             delete m_pLocalMaterial;
         }
@@ -783,55 +783,80 @@ void PartTriMesh::SetMaterialAmbient(List<CBaseMaterial*>& lstMaterials,
                                      List<CNodeMaterial*>& lstNodeMaterials,
                                      Vector& vAmbient)
 {
-    if (m_pLocalMaterial == 0 && !CreateLocalMaterial(lstMaterials, lstNodeMaterials))
+    CBaseMaterial* pMaterial = m_pLocalMaterial;
+    if (pMaterial == 0)
     {
-        return;
+        if (!CreateLocalMaterial(lstMaterials, lstNodeMaterials))
+        {
+            return;
+        }
+        pMaterial = m_pLocalMaterial;
     }
-    m_pLocalMaterial->m_vAmbient = vAmbient;
+    pMaterial->m_vAmbient = vAmbient;
 }
 // PC 0x0059F3D0
 void PartTriMesh::SetMaterialCubeMultiplier(List<CBaseMaterial*>& lstMaterials,
                                             List<CNodeMaterial*>& lstNodeMaterials,
                                             float fMultiplier)
 {
-    if (m_pLocalMaterial == 0 && !CreateLocalMaterial(lstMaterials, lstNodeMaterials))
+    CBaseMaterial* pMaterial = m_pLocalMaterial;
+    if (pMaterial == 0)
     {
-        return;
+        if (!CreateLocalMaterial(lstMaterials, lstNodeMaterials))
+        {
+            return;
+        }
+        pMaterial = m_pLocalMaterial;
     }
-    m_pLocalMaterial->SetCubeMultiplier(fMultiplier);
+    pMaterial->SetCubeMultiplier(fMultiplier);
 }
 // PC 0x0059F450
 void PartTriMesh::SetMaterialDecalMultiplier(List<CBaseMaterial*>& lstMaterials,
                                              List<CNodeMaterial*>& lstNodeMaterials,
                                              Vector& vMultiplier)
 {
-    if (m_pLocalMaterial == 0 && !CreateLocalMaterial(lstMaterials, lstNodeMaterials))
+    CBaseMaterial* pMaterial = m_pLocalMaterial;
+    if (pMaterial == 0)
     {
-        return;
+        if (!CreateLocalMaterial(lstMaterials, lstNodeMaterials))
+        {
+            return;
+        }
+        pMaterial = m_pLocalMaterial;
     }
-    m_pLocalMaterial->m_vDecalMultiplier = vMultiplier;
+    pMaterial->m_vDecalMultiplier = vMultiplier;
 }
 // PC 0x0059F4B0
 void PartTriMesh::SetMaterialFresnel(List<CBaseMaterial*>& lstMaterials,
                                      List<CNodeMaterial*>& lstNodeMaterials,
                                      float fFresnel)
 {
-    if (m_pLocalMaterial == 0 && !CreateLocalMaterial(lstMaterials, lstNodeMaterials))
+    CBaseMaterial* pMaterial = m_pLocalMaterial;
+    if (pMaterial == 0)
     {
-        return;
+        if (!CreateLocalMaterial(lstMaterials, lstNodeMaterials))
+        {
+            return;
+        }
+        pMaterial = m_pLocalMaterial;
     }
-    m_pLocalMaterial->SetFalloff(fFresnel);
+    pMaterial->SetFalloff(fFresnel);
 }
 // PC 0x0059F520
 void PartTriMesh::SetMaterialBumpCoordMultiplier(List<CBaseMaterial*>& lstMaterials,
                                                  List<CNodeMaterial*>& lstNodeMaterials,
                                                  float fMultiplier)
 {
-    if (m_pLocalMaterial == 0 && !CreateLocalMaterial(lstMaterials, lstNodeMaterials))
+    CBaseMaterial* pMaterial = m_pLocalMaterial;
+    if (pMaterial == 0)
     {
-        return;
+        if (!CreateLocalMaterial(lstMaterials, lstNodeMaterials))
+        {
+            return;
+        }
+        pMaterial = m_pLocalMaterial;
     }
-    m_pLocalMaterial->SetBumpCoordMultiplier(fMultiplier);
+    pMaterial->SetBumpCoordMultiplier(fMultiplier);
 }
 // PC 0x0059F590
 void Gob::SetColorShifting(Vector vColor, float fAlpha, int nFlags)
@@ -2047,6 +2072,11 @@ MdlNodeLight::~MdlNodeLight()
     }
     m_lstTextureNames.m_nCount = 0;
 }
+// PC 0x005ABDB0
+MdlNodeTriMesh_PostProcess::MdlNodeTriMesh_PostProcess()
+{
+    m_nTexIndexFlags = 0;
+}
 // PC 0x005AC530
 MdlNodeAnim::~MdlNodeAnim()
 {
@@ -2179,6 +2209,116 @@ static void findalllightparts(Part* pPart, List<PartLight*>& lLights)
         lLights.Add(pLight);
     for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
         findalllightparts(pPart->m_lstChildren[i], lLights);
+}
+// PC 0x005AD7C0
+bool PartTriMesh::CreateLocalMaterial(List<CBaseMaterial*>& lstMaterials,
+                                      List<CNodeMaterial*>& lstNodeMaterials)
+{
+    CNodeMaterial* pNodeMaterial = m_pNode->AsMdlNodeTriMesh()->m_pNodeMaterial;
+    bool bFound = false;
+    if (pNodeMaterial)
+    {
+        for (int i = 0; i < lstNodeMaterials.m_nCount && !bFound; i++)
+        {
+            if (pNodeMaterial->m_nMaterialID == lstNodeMaterials[i]->m_nMaterialID)
+            {
+                m_pLocalMaterial = lstMaterials[i];
+                m_pLocalMaterial->m_nRefCount++;
+                bFound = true;
+            }
+        }
+        if (!bFound)
+        {
+            m_pLocalMaterial = new CBaseMaterial;
+            m_pLocalMaterial->m_nRefCount++;
+            m_pLocalMaterial->Copy(pNodeMaterial);
+            lstMaterials.Add(m_pLocalMaterial);
+            lstNodeMaterials.Add(pNodeMaterial);
+        }
+        return true;
+    }
+    return bFound;
+}
+// PC 0x005AD910
+void Gob::SetLocalMaterialProperty(int nProperty, float fValue)
+{
+    List<Part*> lstParts(36);
+    List<CBaseMaterial*> lstMaterials;
+    List<CNodeMaterial*> lstNodeMaterials;
+    lstParts.Add(m_pRootPart);
+    while (lstParts.m_nCount)
+    {
+        Part* pPart = lstParts[0];
+        lstParts.DelIndex(0);
+        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        {
+            lstParts.Add(pPart->m_lstChildren[i]);
+        }
+        switch (nProperty)
+        {
+        case AURORA_MATERIAL_PROPERTY_CUBE_MULTIPLIER:
+            pPart->SetMaterialCubeMultiplier(lstMaterials, lstNodeMaterials, fValue);
+            break;
+        case AURORA_MATERIAL_PROPERTY_BUMP_COORD_MULTIPLIER:
+            pPart->SetMaterialBumpCoordMultiplier(lstMaterials, lstNodeMaterials, fValue);
+            break;
+        case AURORA_MATERIAL_PROPERTY_FRESNEL:
+            pPart->SetMaterialFresnel(lstMaterials, lstNodeMaterials, fValue);
+            break;
+        }
+    }
+}
+// PC 0x005ADAE0
+void Gob::SetLocalMaterialProperty(int nProperty, Vector& vValue)
+{
+    List<Part*> lstParts(36);
+    List<CBaseMaterial*> lstMaterials;
+    List<CNodeMaterial*> lstNodeMaterials;
+    lstParts.Add(m_pRootPart);
+    while (lstParts.m_nCount)
+    {
+        Part* pPart = lstParts[0];
+        lstParts.DelIndex(0);
+        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        {
+            lstParts.Add(pPart->m_lstChildren[i]);
+        }
+        switch (nProperty)
+        {
+        case AURORA_MATERIAL_PROPERTY_AMBIENT:
+            pPart->SetMaterialAmbient(lstMaterials, lstNodeMaterials, vValue);
+            break;
+        case AURORA_MATERIAL_PROPERTY_DECAL_MULTIPLIER:
+            pPart->SetMaterialDecalMultiplier(lstMaterials, lstNodeMaterials, vValue);
+            break;
+        }
+    }
+}
+// PC 0x005ADC90
+void Gob::DeleteLocalMaterial()
+{
+    List<Part*> lstParts(36);
+    List<CBaseMaterial*> lstMaterials;
+    lstParts.Add(m_pRootPart);
+    while (lstParts.m_nCount)
+    {
+        Part* pPart = lstParts[0];
+        lstParts.DelIndex(0);
+        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        {
+            lstParts.Add(pPart->m_lstChildren[i]);
+        }
+        PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
+        if (pTriMesh && pTriMesh->m_pLocalMaterial)
+        {
+            lstMaterials.AddUnique(pTriMesh->m_pLocalMaterial);
+            pTriMesh->m_pLocalMaterial = 0;
+        }
+    }
+    for (int i = 0; i < lstMaterials.m_nCount; i++)
+    {
+        delete lstMaterials[i];
+    }
 }
 // PC 0x005ADE30
 void Gob::SetLightPriority(int nPriority)
@@ -2453,6 +2593,39 @@ void Gob::RemoveAttachment(Gob* pAttachment)
         m_lstAttachments.Remove(pAttachment);
     }
 }
+// PC 0x005B0580
+bool Gob::EnableControllingFrom(char* sPart, bool bEnable)
+{
+    Part* pPart = FindPart(m_pRootPart, sPart);
+    if (pPart)
+    {
+        List<Part*> lstParts;
+        int i;
+        for (i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        {
+            lstParts.Add(pPart->m_lstChildren[i]);
+        }
+        while (lstParts.m_nCount > 0)
+        {
+            Part* pChild = lstParts[0];
+            if (!bEnable)
+            {
+                pChild->m_nInstanceState = pChild->m_nInstanceState + 1 < 2 ? pChild->m_nInstanceState + 1 : 2;
+            }
+            else
+            {
+                pChild->m_nInstanceState = pChild->m_nInstanceState - 1 > 0 ? pChild->m_nInstanceState - 1 : 0;
+            }
+            lstParts.DelIndex(0);
+            for (i = 0; i < pChild->m_lstChildren.m_nCount; i++)
+            {
+                lstParts.Add(pChild->m_lstChildren[i]);
+            }
+        }
+        return true;
+    }
+    return false;
+}
 // PC 0x005B0700
 void Gob::EnumParts(Part* pPart, int (*pFilter)(CAurPart*), List<CAurPart*>* pParts)
 {
@@ -2526,6 +2699,166 @@ void MakeInlineNodeList(MdlNode* pNode, List<MdlNode*>& lstNodes)
     for (int i = 0; i < pNode->m_lChildren.m_nCount; i++)
     {
         MakeInlineNodeList(pNode->m_lChildren[i], lstNodes);
+    }
+}
+// PC 0x005B1410
+void Gob::SetLocalMaterials(List<unsigned int>& lstParts, List<char*>& lstMaterials)
+{
+    List<Part*> lstAllParts;
+    List<CBaseMaterial*> lstLoaded;
+    MakeInlinePartList(m_pRootPart, lstAllParts);
+    lstLoaded.SetSize(lstMaterials.m_nCount);
+    int i;
+    for (i = 0; i < lstMaterials.m_nCount; i++)
+    {
+        lstLoaded[i] = 0;
+    }
+    for (i = 0; i < lstAllParts.m_nCount; i++)
+    {
+        PartTriMesh* pMesh = lstAllParts[i]->AsPartTriMesh();
+        if (pMesh == 0)
+        {
+            continue;
+        }
+        CNodeMaterial* pNodeMaterial = ((MdlNodeTriMesh*)pMesh->m_pNode)->m_pNodeMaterial;
+        if (pNodeMaterial == 0)
+        {
+            continue;
+        }
+        int nIndex = lstParts.IndexOf(pNodeMaterial->m_nMaterialID);
+        if (nIndex != -1 && nIndex < lstMaterials.m_nCount)
+        {
+            if (lstLoaded[nIndex])
+            {
+                pMesh->SetLocalMaterial(lstLoaded[nIndex]);
+            }
+            else if (lstMaterials[nIndex])
+            {
+                lstLoaded[nIndex] = g_pMaterialLibrary->LoadLocalMaterial(lstMaterials[nIndex]);
+                pMesh->SetLocalMaterial(lstLoaded[nIndex]);
+            }
+        }
+    }
+}
+// PC 0x005B1580
+bool Gob::SetOverrideMaterials(List<unsigned int>& lstParts, List<char*>& lstMaterials)
+{
+    bool bResult = true;
+    if (lstParts.m_nCount)
+    {
+        List<Part*> lstAllParts;
+        List<CBaseMaterial*> lstLoaded;
+        MakeInlinePartList(m_pRootPart, lstAllParts);
+        int i;
+        for (i = 0; i < lstMaterials.m_nCount; i++)
+        {
+            if (lstMaterials[i])
+            {
+                CBaseMaterial* pMaterial = g_pMaterialLibrary->LoadLocalMaterial(lstMaterials[i]);
+                if (pMaterial == 0)
+                {
+                    bResult = false;
+                }
+                lstLoaded.Add(pMaterial);
+            }
+            else
+            {
+                lstLoaded.Add(0);
+            }
+        }
+        for (i = 0; i < lstAllParts.m_nCount; i++)
+        {
+            PartTriMesh* pMesh = lstAllParts[i]->AsPartTriMesh();
+            if (pMesh == 0)
+            {
+                continue;
+            }
+            MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pMesh->m_pNode;
+            int nIndex = -1;
+            for (int j = 0; j < lstParts.m_nCount; j++)
+            {
+                if (pNode->m_nMaterialGroupID == lstParts[j])
+                {
+                    nIndex = j;
+                }
+            }
+            if (nIndex != -1)
+            {
+                if (pMesh->m_pLocalMaterial)
+                {
+                    pMesh->m_pLocalMaterial->m_nRefCount--;
+                    if (pMesh->m_pLocalMaterial->m_nRefCount == 0)
+                    {
+                        delete pMesh->m_pLocalMaterial;
+                    }
+                }
+                CBaseMaterial* pMaterial = lstLoaded[nIndex];
+                pMesh->m_pLocalMaterial = pMaterial;
+                if (pMaterial)
+                {
+                    pMaterial->m_nRefCount++;
+                }
+            }
+        }
+    }
+    return bResult;
+}
+// PC 0x005B1770
+bool Gob::SetLocalMaterial(char* sMaterial)
+{
+    DeleteLocalMaterial();
+    CBaseMaterial* pMaterial = g_pMaterialLibrary->LoadLocalMaterial(sMaterial);
+    if (pMaterial == 0)
+    {
+        return false;
+    }
+    List<Part*> lstParts(36);
+    lstParts.Add(m_pRootPart);
+    while (lstParts.m_nCount)
+    {
+        Part* pPart = lstParts[0];
+        lstParts.DelIndex(0);
+        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        {
+            lstParts.Add(pPart->m_lstChildren[i]);
+        }
+        pPart->SetLocalMaterial(pMaterial);
+    }
+    return true;
+}
+// PC 0x005B18E0
+void Gob::GraftShadowModel(char* sModel)
+{
+    List<Part*> lstParts;
+    MakeInlinePartList(m_pRootPart, lstParts);
+    if (m_pShadowGraft)
+    {
+        CAurShadowGraftManager::ShadowGraftManagerInstance->DeleteReference(m_pShadowGraft);
+    }
+    if (sModel && _stricmp(sModel, "NULL") && strlen(sModel))
+    {
+        m_pShadowGraft = CAurShadowGraftManager::ShadowGraftManagerInstance->GetShadowGraft(this, sModel);
+        if (m_pShadowGraft)
+        {
+            for (int i = 0; i < lstParts.m_nCount; i++)
+            {
+                Part* pPart = lstParts[i];
+                pPart->m_pShadowPart = m_pShadowGraft->GetShadowPart(pPart->m_pNode->m_nNodeID);
+                if (pPart->m_pShadowPart &&
+                    _stricmp(pPart->m_pNode->TranslateNodeName(), pPart->m_pShadowPart->m_pNode->TranslateNodeName()))
+                {
+                    pPart->m_pShadowPart = 0;
+                }
+            }
+        }
+    }
+    else
+    {
+        m_pShadowGraft = 0;
+        for (int i = 0; i < lstParts.m_nCount; i++)
+        {
+            lstParts[i]->m_pShadowPart = 0;
+        }
     }
 }
 // PC 0x005B1A40
@@ -2617,6 +2950,16 @@ PartWeaponTrail::~PartWeaponTrail()
     m_nSegments = 0;
     m_nFirstSegment = 0;
     m_nNextSegment = 0;
+}
+// PC 0x005B2210
+MdlNodeCloth::~MdlNodeCloth()
+{
+    if (m_nNodeType)
+    {
+        DestructorDispatch();
+    }
+    m_nNodeType = 0;
+    delete[] m_pVertexPositions;
 }
 // PC 0x005B2350
 PartCloth::PartCloth(MdlNode* pNode)
@@ -2983,6 +3326,79 @@ MdlNodeCamera::MdlNodeCamera(char* sName)
     : MdlNode(sName)
 {
     m_nNodeType = MDLNODE_CAMERA_ID;
+}
+// PC 0x005B3C50
+MdlNodeEmitter::MdlNodeEmitter(char* sName)
+    : MdlNode(sName)
+{
+    m_nNodeType = MDLNODE_EMITTER_ID;
+    m_nLoop = 0;
+    memset(m_sChunkName, 0, sizeof(m_sChunkName));
+    m_nSpawnType = 0;
+    m_fDeadSpace = 0.0f;
+    m_nTwoSidedTex = 0;
+    m_fBlastRadius = 0.0f;
+    m_fBlastLength = 0.0f;
+    m_bFrameBlending = 0;
+    m_nNumBranches = 0;
+    EmitterFlags flags = { 0 };
+    m_EmitterFlags = flags;
+    m_nRenderOrder = 0;
+    m_nControlPointSmoothing = 0;
+    m_nXGrid = 0;
+    m_nYGrid = 0;
+    m_sUpdate[0] = 0;
+    m_sRender[0] = 0;
+    m_sBlend[0] = 0;
+    m_sTexture[0] = 0;
+    m_sChunkName[0] = 0;
+    m_fInitialRandomRotation = 0.0f;
+    m_nDetonateCode = -1;
+    m_fAlphaStart = 0.0f;
+    m_fAlphaMid = 0.0f;
+    m_fAlphaEnd = 0.0f;
+    m_fXSizeStart = 0.0f;
+    m_fXSizeMid = 0.0f;
+    m_fXSizeEnd = 0.0f;
+    m_fYSizeStart = 0.0f;
+    m_fYSizeMid = 0.0f;
+    m_fYSizeEnd = 0.0f;
+    m_fPercentStart = 255.0f;
+    m_fPercentMid = 255.0f;
+    m_fPercentEnd = 255.0f;
+    m_fFrameStart = 0.0f;
+    m_fFrameEnd = 0.0f;
+    m_fBirthRate = 0.0f;
+    m_fBounceCoefficient = 0.0f;
+    m_fCombineTime = 0.0f;
+    m_fDrag = 0.0f;
+    m_fFramesPerSecond = 0.0f;
+    m_fMass = 0.0f;
+    m_fGravity = 0.0f;
+    m_fLifeTime = 0.0f;
+    m_fPointToPointBezier2 = 0.0f;
+    m_fPointToPointBezier3 = 0.0f;
+    m_fParticleRotation = 0.0f;
+    m_fVelocityRandom = 0.0f;
+    m_fSpread = 0.0f;
+    m_fThreshold = 0.0f;
+    m_fVelocity = 0.0f;
+    m_fXSize = 0.0f;
+    m_fYSize = 0.0f;
+    m_fBlurLength = 1.0f;
+    m_fLightningDelay = 0.0f;
+    m_fLightningRadius = 0.0f;
+    m_fLightningScale = 0.0f;
+    m_fLightningSubDivisions = 0.0f;
+    m_fLightningZigZag = 0.0f;
+    m_fBirthRateRandom = 0.0f;
+    m_fTargetSize = 0.0f;
+    m_fNumControlPoints = 1.0f;
+    m_fControlPointRadius = 0.0f;
+    m_fControlPointDelay = 0.0f;
+    m_fTangentSpread = 0.0f;
+    m_fTangentLength = 0.0f;
+    m_bDetonate = 0;
 }
 // PC 0x005B3E70
 MdlNodeLight::MdlNodeLight(char* sName)
