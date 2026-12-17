@@ -694,3 +694,60 @@ MutableGFFAllocation::~MutableGFFAllocation()
     m_pBlock = NULL;
     m_pData = NULL;
 }
+
+// PC 0x004DC530
+bool MutableGFFAllocation::SetReference(unsigned int a_nOffset, MutableGFFAllocation* a_pAllocation)
+{
+    if (a_pAllocation && m_pReferencedAllocations == NULL)
+    {
+        m_pReferencedAllocations = new ECMap<unsigned int, MutableGFFAllocation*>(NULL);
+    }
+    if (m_pReferencedAllocations)
+    {
+        ECMap<unsigned int, MutableGFFAllocation*>::Position position = m_pReferencedAllocations->Find(a_nOffset);
+        if (position.m_bValid)
+        {
+            delete (*position.m_It).second;
+            if (a_pAllocation)
+            {
+                (*position.m_It).second = a_pAllocation;
+            }
+            else
+            {
+                m_pReferencedAllocations->Remove(position);
+                if (m_pReferencedAllocations->size() == 0)
+                {
+                    delete m_pReferencedAllocations;
+                    m_pReferencedAllocations = NULL;
+                }
+            }
+        }
+        else if (a_pAllocation)
+        {
+            m_pReferencedAllocations->Add(a_nOffset, a_pAllocation);
+        }
+    }
+    SetData(a_nOffset, s_nNullReference);
+    return true;
+}
+
+// PC 0x004DC680
+bool MutableGFFAllocation::DeleteReference(unsigned int a_nOffset)
+{
+    if (m_pReferencedAllocations)
+    {
+        ECMap<unsigned int, MutableGFFAllocation*>::Position position = m_pReferencedAllocations->Find(a_nOffset);
+        if (position.m_bValid)
+        {
+            delete (*position.m_It).second;
+            m_pReferencedAllocations->Remove(position);
+        }
+        if (m_pReferencedAllocations->size() == 0)
+        {
+            delete m_pReferencedAllocations;
+            m_pReferencedAllocations = NULL;
+        }
+    }
+    SetData(a_nOffset, s_nNullReference);
+    return true;
+}

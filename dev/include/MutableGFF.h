@@ -103,6 +103,8 @@ public:
 
     bool IsDataUnset(unsigned int a_nOffset, GFFFieldType a_Type);
     bool RemoveReference(unsigned int a_nOffset, MutableGFFAllocation*& a_pAllocation);
+    bool SetReference(unsigned int a_nOffset, MutableGFFAllocation* a_pAllocation);
+    bool DeleteReference(unsigned int a_nOffset);
 
     template <class T>
     T GetData(unsigned int a_nOffset, GFFFieldType a_Type) const;
