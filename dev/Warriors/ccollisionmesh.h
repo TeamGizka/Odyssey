@@ -1,6 +1,7 @@
 #ifndef _CCOLLISIONMESH_H_
 #define _CCOLLISIONMESH_H_
 
+#include <float.h>
 #include "exobase.h"
 #include "exoresman.h"
 #include "../Math3D/math3d.h"
@@ -34,6 +35,20 @@ public:
         CHECK_NOT_LINE_OF_SIGHT = 7
     };
 
+    // PC 0x0040F6E0
+    CWalkHitInfo()
+    {
+        m_nFailureReason = 0;
+        m_nIntersectionType = 0;
+        m_nFace = -1;
+        m_oidBlocker = 0xFFFFFFFF;
+        m_bIgnoreHeight = 0;
+        m_fHitDistance = FLT_MAX;
+        m_nCheckType = -1;
+        m_nReserved100 = 0;
+        m_nReserved104 = 0;
+    }
+
     // PC 0x0040ECE0
     void SetHitInfo(int nFailureReason, Vector vHitPosition, Vector vNormal,
                     Vector vVertex1, Vector vVertex2, int nIntersectionType,
@@ -61,6 +76,8 @@ public:
     int m_bIgnoreHeight;                    // +88
     float m_fHitDistance;                   // +92
     int m_nCheckType;                       // +96
+    int m_nReserved100;                     // +100, not named yet
+    int m_nReserved104;                     // +104, not named yet
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -109,9 +126,8 @@ public:
     }
     // PC 0x004F5440
     virtual int LoadDefaultMesh() { return 1; }
-    // PC 0x0041FE70
-    virtual int SaveBinaryMesh(const CExoString& sFileName) { return 1; }
-    virtual void TransformToWorld(const Vector& vPosition) {}
+    virtual int SaveBinaryMesh(const CExoString& sFileName);
+    virtual void TransformToWorld(const Vector& vPosition);
     // PC 0x004031B0
     virtual void GetResourceForBinaryWalkMesh(CResRef& cResRef) { cResRef = m_cResRef; }
     virtual void GetResourceForTextWalkMesh(CResRef& cResRef) { cResRef = m_cResRef; }

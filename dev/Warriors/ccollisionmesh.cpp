@@ -1228,3 +1228,13 @@ int CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd,
     }
     return 0;
 }
+
+// PC 0x0041FE70
+int CCollisionMesh::SaveBinaryMesh(const CExoString& sFileName)
+{
+    return 1;
+}
+
+void CCollisionMesh::TransformToWorld(const Vector& vPosition)
+{
+}
