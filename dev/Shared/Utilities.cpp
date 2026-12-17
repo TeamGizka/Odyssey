@@ -10,6 +10,11 @@ using ECBase::ECString;
 
 Utilities* Utilities::s_pUtilities = NULL;
 
+DWORD ECBase::GetTickCount()
+{
+    return ::GetTickCount();
+}
+
 // PC 0x004BFF10
 void Utilities::InitializeTimer()
 {

@@ -271,7 +271,7 @@ void ECLog::ReadSettings()
 // PC 0x004BFD00
 ECLog::ECLog()
 {
-    m_nStartTime = GetTickCount();
+    m_nStartTime = ECBase::GetTickCount();
     m_nMaxLines = DEFAULT_MAX_LINES;
     m_nLineCount = 0;
     m_nFileIndex = 0;

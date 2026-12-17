@@ -6,9 +6,35 @@
 typedef int BOOL;
 
 class CClientExoApp;
-class CNetLayerPlayerInfo;
 class CNetLayerSessionInfo;
 struct hostent;
+
+class CNetLayerPlayerInfo
+{
+public:
+    CNetLayerPlayerInfo();
+    void Initialize();
+
+    BOOL m_bPlayerInUse;
+    ECBase::ECString m_sPlayerName;
+    int m_nPlayerLanguage;
+    unsigned long m_nSlidingWindowId;
+    BOOL m_bPlayerPrivileges;
+    BOOL m_bGameMasterPrivileges;
+    ECBase::ECString m_szMstServerChallenge;
+    unsigned __int64 m_nMstServerTimeout;
+    unsigned __int64 m_nMstServerTimeStamp;
+    ECBase::ECString m_sGamePasswordChallenge;
+    ECBase::ECString m_sCDKeyChallenge;
+    ECBase::ECString m_sMstPasswordChallenge;
+    unsigned char m_nConnectionType;
+    BOOL m_bIsPrimaryPlayer;
+    ECBase::ECString m_sCDKey;
+    ECBase::ECString m_sMstPasswordResponse;
+    BOOL m_bCDKeyAuthorized;
+    BOOL m_bMstPasswordAuthorized;
+    unsigned short m_nExpansionPacks;
+};
 
 class INetLayer
 {
@@ -114,15 +140,6 @@ public:
     virtual BOOL MessageArrived(unsigned long nProtocol, unsigned long nSocket, unsigned long nEvent,
                                 BOOL bRemoveMessage) = 0;
     virtual void SetAddressTranslationResult(hostent* pHost) = 0;
-};
-
-class CNetLayer : public INetLayer
-{
-public:
-    static const unsigned long PROTOCOL_UDP;
-    static const unsigned long PROTOCOL_ADDRTRANSLATE;
-    static const unsigned long INSTANCE_CLIENT;
-    static const unsigned long INSTANCE_SERVER;
 };
 
 #endif

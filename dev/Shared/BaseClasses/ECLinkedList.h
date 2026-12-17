@@ -24,7 +24,10 @@ public:
     ECLinkedList();
     ECLinkedList(T a_Invalid);
 
-    unsigned int GetCount() const;
+    unsigned int GetCount() const
+    {
+        return (unsigned int)m_List.size();
+    }
 
     Iterator Begin()
     {
@@ -46,17 +49,6 @@ public:
         m_List.erase(m_List.begin());
     }
 
-    T PopHead()
-    {
-        T head = (T)-1;
-        if (GetCount())
-        {
-            head = GetHead();
-            RemoveHead();
-        }
-        return head;
-    }
-
     void Clear()
     {
         while (m_List.size())
@@ -65,17 +57,14 @@ public:
         }
     }
 
-    void AddTail(const T& element)
-    {
-        m_List.push_back(element);
-    }
-
     void Sort()
     {
         m_List.sort();
     }
 
     void AddHead(const T& a_Element);
+    void AddTail(const T& a_Element);
+    T PopHead();
     void RemoveAll();
     T& First(Position& a_Position);
     T& Next(Position& a_Position);
@@ -103,6 +92,24 @@ template <class T>
 void ECLinkedList<T>::AddHead(const T& a_Element)
 {
     m_List.push_front(a_Element);
+}
+
+template <class T>
+void ECLinkedList<T>::AddTail(const T& a_Element)
+{
+    m_List.push_back(a_Element);
+}
+
+template <class T>
+T ECLinkedList<T>::PopHead()
+{
+    if (m_List.size() == 0)
+    {
+        return m_Invalid;
+    }
+    T head = m_List.front();
+    m_List.pop_front();
+    return head;
 }
 
 template <class T>

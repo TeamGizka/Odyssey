@@ -3,6 +3,13 @@
 
 #include <windows.h>
 
+namespace ECBase
+{
+DWORD GetTickCount();
+}
+
+extern "C" BOOL WINAPI SwitchToThread(void);
+
 namespace Multithreading
 {
 

@@ -2,7 +2,7 @@
 #include "exonetextbuffer.h"
 #include "Utilities.h"
 #include "BaseClasses/exorandinternal.h"
-#include "../include/netlayer.h"
+#include "../include/netlayerinternal.h"
 #include "../game/clientcore/include/cclientexoapp.h"
 
 const unsigned long CExoNetInternal::MAX_SOCKETS = 8;
@@ -348,7 +348,7 @@ BOOL CExoNetInternal::SetConnectionIdTimer(unsigned long nConnectionId)
 {
     if (nConnectionId < m_nNetworkAddresses && m_pNetworkAddressInUse[nConnectionId] != ADDRESSTYPE_NONE)
     {
-        m_pNetworkAddressTimers[nConnectionId] = GetTickCount();
+        m_pNetworkAddressTimers[nConnectionId] = ECBase::GetTickCount();
         return TRUE;
     }
     return FALSE;
@@ -394,7 +394,7 @@ void CExoNetInternal::ClearUnusedNetworkAddresses(unsigned long nSeconds)
     {
         if (m_pNetworkAddressInUse[nConnectionId] != ADDRESSTYPE_NONE &&
             m_pNetworkAddressProtected[nConnectionId] == FALSE &&
-            GetTickCount() - m_pNetworkAddressTimers[nConnectionId] >= nMilliseconds)
+            ECBase::GetTickCount() - m_pNetworkAddressTimers[nConnectionId] >= nMilliseconds)
         {
             m_pNetworkAddressInUse[nConnectionId] = ADDRESSTYPE_NONE;
             m_pNetworkAddressTimers[nConnectionId] = 0;

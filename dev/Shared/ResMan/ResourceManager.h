@@ -10,6 +10,8 @@
 #include "../Synchronization/Task.h"
 #include "RIMSource.h"
 
+extern "C" DWORD WINAPI GetCurrentThreadId(void);
+
 class Resource;
 
 namespace ECResMan
