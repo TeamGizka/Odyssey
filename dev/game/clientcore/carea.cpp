@@ -3,6 +3,8 @@
 #include "ccreature.h"
 #include "cclientexoapp.h"
 #include "gameobjectarray.h"
+#include "ceffect.h"
+#include "cvisualeffectsmanager.h"
 
 // PC 0x0067A270
 void KDCreatureTree::LinkNodes(KDCreatureNode** a_apNodes, unsigned int a_nCount, int a_bByX)
@@ -45,6 +47,13 @@ bool CCArea::HandleMessage(const OnMinimapScaleChangedMessage& a_Message)
     return true;
 }
 
+// PC 0x0067A4C0
+CResARE::CResARE(const CResRef& cResRef)
+    : CResGFF(RESTYPE_ARE, L"ARE ", cResRef)
+{
+    strncpy(m_szFileType, "ARE ", 4);
+}
+
 // PC 0x0067A570
 Messages::MessageType* OnMinimapScaleChangedMessage::GetType() const
 {
@@ -55,6 +64,15 @@ Messages::MessageType* OnMinimapScaleChangedMessage::GetType() const
 void OnMinimapScaleChangedMessage::RegisterType() const
 {
     GetStaticType();
+}
+
+// PC 0x0067AB40
+int CCArea::ApplyVisualEffect(CCEffect* pEffect)
+{
+    Quaternion qOrientation(0.0f, 0.0f, 1.0f, 0.0f);
+    int nTarget;
+    pEffect->GetVisualEffectTransform(qOrientation, nTarget);
+    return HandleNewVisualEffect(&qOrientation, pEffect->m_nVisualEffectId, nTarget, &pEffect->GetVector(0), &pEffect->GetVector(1));
 }
 
 // PC 0x0067AE60
@@ -77,6 +95,13 @@ CCObject* CCArea::GetAreaObject(unsigned int nId)
         return pGameObject->AsObject();
     }
     return 0;
+}
+
+// PC 0x0067AED0
+void CCArea::GetDebugString(ECBase::ECString& sDebug)
+{
+    CGameObject::GetDebugString(sDebug);
+    sDebug = sDebug + L" ResRef:" + ECBase::ECString(GetResRef().GetResRefStr());
 }
 
 // PC 0x0067B3A0
@@ -388,6 +413,17 @@ const ECBase::ECString& OnMinimapScaleChangedMessage::GetName() const
 }
 
 
+// PC 0x0067C070
+int CCArea::HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Vector3* pSource, const Vector3* pTarget)
+{
+    if (g_pAppManager->GetModule() == 0)
+    {
+        return -1;
+    }
+    ((CCEffectVisual*)pVisualEffect)->m_nOwner = m_idSelf.Get();
+    return CCVisualEffectsManager::GetInstance()->HandleNewVFX(pVisualEffect, nEffectId, nTarget, pSource, pTarget, 0);
+}
+
 // PC 0x0067CBA0
 void CCArea::DestroyOwnedObjects()
 {
@@ -490,6 +526,46 @@ KDCreatureBranch::KDCreatureBranch()
     m_aMin[3] = 0;
 }
 
+// PC 0x0067F660
+int CCArea::UpdatePositionInObjectsArray(CGameObject* pObject)
+{
+    int nIndex = m_aGameObjects.Find(pObject->GetId());
+    int nObjects = m_aGameObjects.GetSize();
+    if (nIndex >= 0 && nIndex < nObjects)
+    {
+        CCObject* pAreaObject = pObject->AsObject();
+        float fX = pObject->AsObject()->m_vPosition.x;
+        CCObject* pNeighbour;
+        if (nIndex + 1 != nObjects &&
+            ((pNeighbour = GetAreaObject(m_aGameObjects[nIndex + 1])) == 0 || !(pNeighbour->m_vPosition.x >= fX)))
+        {
+            while (nIndex + 1 != nObjects &&
+                   (pNeighbour = GetAreaObject(m_aGameObjects[nIndex + 1])) != 0 &&
+                   pNeighbour->m_vPosition.x < fX)
+            {
+                unsigned int nSwap = m_aGameObjects[nIndex + 1];
+                m_aGameObjects[nIndex + 1] = m_aGameObjects[nIndex];
+                m_aGameObjects[nIndex] = nSwap;
+                nIndex++;
+            }
+        }
+        else if (nIndex != 0 &&
+                 ((pNeighbour = GetAreaObject(m_aGameObjects[nIndex - 1])) == 0 || !(pNeighbour->m_vPosition.x <= fX)))
+        {
+            while (nIndex != 0 &&
+                   (pNeighbour = GetAreaObject(m_aGameObjects[nIndex - 1])) != 0 &&
+                   pNeighbour->m_vPosition.x > fX)
+            {
+                unsigned int nSwap = m_aGameObjects[nIndex - 1];
+                m_aGameObjects[nIndex - 1] = m_aGameObjects[nIndex];
+                m_aGameObjects[nIndex] = nSwap;
+                nIndex--;
+            }
+        }
+    }
+    return 1;
+}
+
 // PC 0x0067FB20
 void CCArea::DeleteAreaObject(unsigned int nId)
 {
@@ -557,5 +633,42 @@ void CCArea::AddAreaObject(unsigned int nId)
     if (m_aAreaObjects.Find(nId) == -1)
     {
         m_aAreaObjects.Add(nId);
+    }
+}
+
+// PC 0x00682450
+void CCArea::AddObjectToArea(unsigned int nId)
+{
+    CCObject* pObject = GetAreaObject(nId);
+    if (pObject != 0)
+    {
+        switch (pObject->m_nObjectType)
+        {
+        case GAME_OBJECT_TYPE_STORE:
+        case GAME_OBJECT_TYPE_TRIGGER:
+        case GAME_OBJECT_TYPE_PLACEABLE:
+        case GAME_OBJECT_TYPE_AREAOFEFFECTOBJECT:
+        case GAME_OBJECT_TYPE_WAYPOINT:
+        case GAME_OBJECT_TYPE_SOUND:
+            AddOwnedObject(nId);
+            break;
+        case GAME_OBJECT_TYPE_CREATURE:
+        case GAME_OBJECT_TYPE_ITEM:
+        case GAME_OBJECT_TYPE_PROJECTILE:
+            AddAreaObject(nId);
+            break;
+        default:
+            break;
+        }
+        float fX = pObject->m_vPosition.x;
+        int nIndex;
+        if (GetFirstObjectIndiceByX(&nIndex, fX))
+        {
+            m_aGameObjects.InsertAt(nId, nIndex);
+        }
+        else
+        {
+            m_aGameObjects.Add(nId);
+        }
     }
 }

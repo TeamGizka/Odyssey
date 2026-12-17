@@ -15,6 +15,7 @@ public:
     CCEffect(int nParameterCount);
 
     int GetInteger(int nIndex) const;
+    const Vector3& GetVector(int nIndex) const;
     void SetInteger(int nIndex, int nValue);
     void SetObject(int nIndex, unsigned int nObjectId);
     void SetCreator(unsigned int nObjectId);

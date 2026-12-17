@@ -114,6 +114,19 @@ enum
     OBJECT_TYPE_AREA = 4
 };
 
+enum GameObjectType
+{
+    GAME_OBJECT_TYPE_STORE = 5,
+    GAME_OBJECT_TYPE_CREATURE = 6,
+    GAME_OBJECT_TYPE_ITEM = 7,
+    GAME_OBJECT_TYPE_TRIGGER = 8,
+    GAME_OBJECT_TYPE_PROJECTILE = 9,
+    GAME_OBJECT_TYPE_PLACEABLE = 10,
+    GAME_OBJECT_TYPE_AREAOFEFFECTOBJECT = 12,
+    GAME_OBJECT_TYPE_WAYPOINT = 13,
+    GAME_OBJECT_TYPE_SOUND = 15
+};
+
 struct AppearanceData
 {
     unsigned char m_aResource[38];
@@ -259,7 +272,7 @@ public:
     virtual void* GetEffectContext() const;
     virtual void PlayEffectAnimation(int nAnimation);
     virtual int ApplyVisualEffect(CCEffect* pEffect);
-    virtual int HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, int nDuration, int nFlags);
+    virtual int HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Vector3* pSource, const Vector3* pTarget);
     virtual void RemoveVisualEffect(int nEffectId, int nTarget);
     virtual void RemoveVisualEffects(CCEffect* pEffect);
     virtual void SetEffectsVisible(bool bVisible);

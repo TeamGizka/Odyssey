@@ -1360,7 +1360,7 @@ void CCObject::OnEffectApplied(CCEffect* pEffect)
 }
 
 // PC 0x00697830
-int CCObject::HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, int nDuration, int nFlags)
+int CCObject::HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Vector3* pSource, const Vector3* pTarget)
 {
     CCArea* pArea = GetArea();
     bool bVisible = HasSkeleton() || AsPlaceable();

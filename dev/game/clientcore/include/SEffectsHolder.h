@@ -2,6 +2,7 @@
 #define SEFFECTSHOLDER_H
 
 class AnimBase;
+class Vector3;
 class CCEffect;
 class CScriptEvent;
 class MutableGFFStructInstance;
@@ -43,7 +44,7 @@ public:
     virtual void OnEffectsChanged();
     virtual void OnEffectRemoved(CCEffect* pEffect);
     virtual int ApplyVisualEffect(CCEffect* pEffect);
-    virtual int HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, int nDuration, int nFlags);
+    virtual int HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Vector3* pSource, const Vector3* pTarget);
     virtual void RemoveVisualEffect(int nEffectId, int nTarget);
     virtual void RemoveVisualEffects(CCEffect* pEffect);
     virtual void SetEffectsVisible(bool bVisible);

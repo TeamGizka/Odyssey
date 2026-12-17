@@ -6,6 +6,9 @@
 #include "../Shared/BaseClasses/ECString.h"
 #include "../Shared/BaseClasses/ECDynArray.h"
 #include "../Shared/Math/Vector.h"
+#include "resare.h"
+#include "../SmartData/SmartObject.h"
+#include "SEffectsHolder.h"
 
 class CCObject;
 class IAreaLayout;
@@ -115,13 +118,17 @@ public:
     unsigned char m_aFlagData[16];
 };
 
-class CCArea : public CGameObject
+class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public SmartData::SmartObject
 {
 public:
     bool IsLoaded() const;
+    virtual void GetDebugString(ECBase::ECString& sDebug);
+    virtual int ApplyVisualEffect(CCEffect* pEffect);
+    virtual int HandleNewVisualEffect(void* pVisualEffect, int nEffectId, int nTarget, const Vector3* pSource, const Vector3* pTarget);
+    CResRef GetResRef() const { return m_cResRef; }
     float ComputeZValue(const Vector3& vPosition, int nFlags, Vector3& vNormal);
     CCRoom* GetRoomAt(const Vector3& vPosition);
-    void UpdatePositionInObjectsArray(CCObject* pObject);
+    int UpdatePositionInObjectsArray(CGameObject* pObject);
     void AddObject(CCObject* pObject, int nTeamId);
     void RemoveObject(CCObject* pObject, int nTeamId);
     void UpdateObjectRoom(CCRoom* pRoom);
@@ -153,8 +160,9 @@ public:
     void RemoveObjectFromArea(unsigned int nId);
     void AddOwnedObject(unsigned int nId);
     void AddAreaObject(unsigned int nId);
+    void AddObjectToArea(unsigned int nId);
 
-    unsigned char m_aLoadState[360];
+    unsigned char m_aLoadState[84];
     ECBase::ECString m_sName;
     unsigned char m_aLoadData[152];
     bool          m_bLoading;
