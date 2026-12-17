@@ -8,6 +8,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "cguicontrol.h"
+#include "resgff.h"
 
 class CGuiPanel;
 class CGuiManager;
@@ -137,15 +138,29 @@ public:
     {
         return m_pActiveControl;
     }
+    void SetAlpha(float fAlpha)
+    {
+        if (fAlpha >= 1.0f)
+        {
+            m_fAlpha = 1.0f;
+        }
+        else if (fAlpha <= 0.0f)
+        {
+            m_fAlpha = 0.0f;
+        }
+        else
+        {
+            m_fAlpha = fAlpha;
+        }
+    }
 
     static const unsigned char m_nDefaultExitState;
 
     CGuiManager* m_pManager;
     CGuiControl* m_pActiveControl;
     CExoArrayList<CGuiControl*> m_lControls;
-    CGuiLayoutLoader* m_pLoader;
-    int m_nDefaultControl;
-    int m_nCancelControl;
+    CResGFF* m_pLayout;
+    CResList m_lLayoutControls;
     unsigned long m_bLoading : 1;
     unsigned long m_bVisible : 1;
     unsigned long m_bModal : 1;
@@ -158,9 +173,7 @@ public:
     unsigned long m_nPanelFlagsUnused : 22;
     unsigned char m_nFullScreenBG;
     float m_fAlpha;
-    int m_nOffsetX;
-    int m_nOffsetY;
-    int m_nLayer;
+    Vector m_vColor;
     CGuiBorder* m_pBackground;
     char m_nOpenSound;
     CExoArrayList<CGuiControlEvent> m_lEvents;
@@ -198,7 +211,7 @@ public:
     }
     ~CGuiManager();
 
-    void LoadGuiSounds();
+    int LoadGuiSounds();
     void PlayGuiSound(char nSound);
     void DrawPCBG(float fElapsed);
     int GetPosInModalStack(CGuiPanel* pPanel);
@@ -230,8 +243,8 @@ public:
     int m_nFullScreenBGHeight;
     CExoArrayList<CGuiPanel*> m_lPanels;
     CExoArrayList<CGuiPanel*> m_lModalStack;
-    int m_nGuiSounds;
-    unsigned char m_bSoundsLoaded;
+    CExoString* m_psGuiSounds;
+    char m_nGuiSounds;
 };
 
 #endif

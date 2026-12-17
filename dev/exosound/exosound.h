@@ -70,6 +70,7 @@ public:
     void DeactivateSlowMode(int bFade, int bImmediate);
     void Pause(int bAll);
     void Resume();
+    void Play2DOneShotCue(const CExoString& sCue, unsigned long nFlags);
 
     unsigned char m_pReserved0[780];        // +0, not named yet
     int m_bDisableMusicStateChanges;        // +780
