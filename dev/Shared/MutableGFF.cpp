@@ -15,7 +15,7 @@ bool CompareFieldsByLabel(const GFFField& a_Field1, const GFFField& a_Field2)
 }
 
 // PC 0x004D96A0
-unsigned int MutableGFF::GetStructAlignment(const GFFStructDefinitionReader& a_Definition) const
+unsigned int MutableGFFDefinition::GetStructAlignment(const GFFStructDefinitionReader& a_Definition) const
 {
     unsigned int nFieldCount = a_Definition.GetFieldCount();
     if (nFieldCount != 0)
@@ -33,7 +33,7 @@ unsigned int MutableGFF::GetStructAlignment(const GFFStructDefinitionReader& a_D
 }
 
 // PC 0x004D9D50
-GFFStructDefinitionReader MutableGFF::GetStructDefinitionReader(unsigned int a_nStructIndex) const
+GFFStructDefinitionReader MutableGFFDefinition::GetStructDefinitionReader(unsigned int a_nStructIndex) const
 {
     GFFStructDefinitionReader reader = m_aStructDefinitions[a_nStructIndex].GetReader();
     return reader;
@@ -72,8 +72,8 @@ bool MutableGFFAllocation::GetReferencedAllocation(unsigned int a_nOffset, Mutab
 }
 
 // PC 0x004D9E70
-bool MutableGFF::IsStructTypeCompatible(const MutableGFF* a_pOriginalGFF, GFFFieldType a_OriginalType,
-                                        const MutableGFF* a_pNewGFF, GFFFieldType a_NewType) const
+bool MutableGFFDefinition::IsStructTypeCompatible(const MutableGFFDefinition* a_pOriginalGFF, GFFFieldType a_OriginalType,
+                                        const MutableGFFDefinition* a_pNewGFF, GFFFieldType a_NewType) const
 {
     EC_ASSERT(a_OriginalType.IsStruct(), L"The original type passed to MutableGFF::IsStructTypeCompatible was not a struct type");
     EC_ASSERT(a_NewType.IsStruct(), L"The new type passed to MutableGFF::IsStructTypeCompatible was not a struct type");
@@ -100,7 +100,7 @@ bool MutableGFF::IsStructTypeCompatible(const MutableGFF* a_pOriginalGFF, GFFFie
 }
 
 // PC 0x004D9F10
-GFFStructDefinitionReader MutableGFF::GetStructDefinition(unsigned int a_nStructIndex) const
+GFFStructDefinitionReader MutableGFFDefinition::GetStructDefinition(unsigned int a_nStructIndex) const
 {
     return GetStructDefinitionReader(a_nStructIndex);
 }
@@ -108,28 +108,28 @@ GFFStructDefinitionReader MutableGFF::GetStructDefinition(unsigned int a_nStruct
 // PC 0x004D9F30
 unsigned int MutableGFFStructInstance::GetStructType() const
 {
-    const MutableGFF* pGFF = m_pAllocation->m_pGFF;
+    const MutableGFFDefinition* pGFF = m_pAllocation->m_pGFF;
     return pGFF->GetStructDefinition(m_Type.m_nType).GetStructType();
 }
 
 // PC 0x004D9F60
 const GFFField* MutableGFFStructInstance::GetField(unsigned int nLabel) const
 {
-    const MutableGFF* pGFF = m_pAllocation->m_pGFF;
+    const MutableGFFDefinition* pGFF = m_pAllocation->m_pGFF;
     return pGFF->GetStructDefinition(m_Type.m_nType).GetFieldByLabel(nLabel);
 }
 
 // PC 0x004D9F90
 bool MutableGFFStructInstance::HasField(unsigned int nLabel) const
 {
-    const MutableGFF* pGFF = m_pAllocation->m_pGFF;
+    const MutableGFFDefinition* pGFF = m_pAllocation->m_pGFF;
     return pGFF->GetStructDefinition(m_Type.m_nType).GetFieldByLabel(nLabel) != NULL;
 }
 
 // PC 0x004D9FC0
 MutableGFFStructInstance MutableGFFStructInstance::GetStruct(unsigned int a_nLabel) const
 {
-    const MutableGFF* pGFF = m_pAllocation->m_pGFF;
+    const MutableGFFDefinition* pGFF = m_pAllocation->m_pGFF;
     const GFFField* pField = pGFF->GetStructDefinition(m_Type.m_nType).GetFieldByLabel(a_nLabel);
     if (pField)
     {
@@ -146,7 +146,7 @@ MutableGFFStructInstance MutableGFFStructInstance::GetStruct(unsigned int a_nLab
 // PC 0x004DA040
 MutableGFFList<MutableGFFStructInstance> MutableGFFStructInstance::GetList(unsigned int a_nLabel) const
 {
-    const MutableGFF* pGFF = m_pAllocation->m_pGFF;
+    const MutableGFFDefinition* pGFF = m_pAllocation->m_pGFF;
     const GFFField* pField = pGFF->GetStructDefinition(m_Type.m_nType).GetFieldByLabel(a_nLabel);
     if (pField)
     {
@@ -163,7 +163,7 @@ MutableGFFList<MutableGFFStructInstance> MutableGFFStructInstance::GetList(unsig
 // PC 0x004DA0C0
 MutableGFFGenericReference MutableGFFStructInstance::GetGenericReference(unsigned int a_nLabel) const
 {
-    const MutableGFF* pGFF = m_pAllocation->m_pGFF;
+    const MutableGFFDefinition* pGFF = m_pAllocation->m_pGFF;
     const GFFField* pField = pGFF->GetStructDefinition(m_Type.m_nType).GetFieldByLabel(a_nLabel);
     if (pField && pField->m_Type.IsReference() && pField->m_Type.m_nBaseType == GFF_TYPE_GENERIC)
     {
@@ -175,7 +175,7 @@ MutableGFFGenericReference MutableGFFStructInstance::GetGenericReference(unsigne
 // PC 0x004DA130
 MutableGFFList<MutableGFFGenericReference> MutableGFFStructInstance::GetGenericReferenceList(unsigned int a_nLabel) const
 {
-    const MutableGFF* pGFF = m_pAllocation->m_pGFF;
+    const MutableGFFDefinition* pGFF = m_pAllocation->m_pGFF;
     const GFFField* pField = pGFF->GetStructDefinition(m_Type.m_nType).GetFieldByLabel(a_nLabel);
     if (pField)
     {
@@ -202,7 +202,7 @@ MutableGFFGenericReference MutableGFFList<MutableGFFGenericReference>::GetElemen
 }
 
 // PC 0x004DA210
-unsigned int MutableGFF::UpdateDataOffset()
+unsigned int MutableGFFDefinition::UpdateDataOffset()
 {
     unsigned int nFieldCount = 0;
     unsigned int nStructCount = m_aStructDefinitions.size();
@@ -223,7 +223,7 @@ unsigned int MutableGFF::UpdateDataOffset()
 }
 
 // PC 0x004DA480
-bool MutableGFF::WriteDefinitions(char* a_pBuffer) const
+bool MutableGFFDefinition::WriteDefinitions(char* a_pBuffer) const
 {
     unsigned int nStructCount = m_aStructDefinitions.size();
     *(GFFHeader*)a_pBuffer = m_Header;
@@ -247,7 +247,7 @@ bool MutableGFF::WriteDefinitions(char* a_pBuffer) const
 }
 
 // PC 0x004DA5C0
-unsigned int MutableGFF::GetFieldAlignment(GFFFieldType a_Type) const
+unsigned int MutableGFFDefinition::GetFieldAlignment(GFFFieldType a_Type) const
 {
     if (a_Type.IsList() || a_Type.IsReference())
     {
@@ -261,7 +261,7 @@ unsigned int MutableGFF::GetFieldAlignment(GFFFieldType a_Type) const
 }
 
 // PC 0x004DA630
-unsigned int MutableGFF::GetFieldSize(GFFFieldType a_Type) const
+unsigned int MutableGFFDefinition::GetFieldSize(GFFFieldType a_Type) const
 {
     if (a_Type.IsList())
     {
@@ -279,7 +279,7 @@ unsigned int MutableGFF::GetFieldSize(GFFFieldType a_Type) const
 }
 
 // PC 0x004DA6B0
-int MutableGFF::FindStructDefinition(unsigned int a_nStructType) const
+int MutableGFFDefinition::FindStructDefinition(unsigned int a_nStructType) const
 {
     unsigned int nStructCount = m_aStructDefinitions.size();
     for (unsigned int i = 0; i < nStructCount; ++i)
@@ -293,8 +293,8 @@ int MutableGFF::FindStructDefinition(unsigned int a_nStructType) const
 }
 
 // PC 0x004DA870
-bool MutableGFF::GetDefaultStructMatch(const MutableGFF* a_pOriginalGFF, GFFFieldType a_OriginalType,
-                                       const MutableGFF* a_pNewGFF, GFFFieldType& a_NewType) const
+bool MutableGFFDefinition::GetDefaultStructMatch(const MutableGFFDefinition* a_pOriginalGFF, GFFFieldType a_OriginalType,
+                                       const MutableGFFDefinition* a_pNewGFF, GFFFieldType& a_NewType) const
 {
     EC_ASSERT(a_OriginalType.IsStruct(), L"The original type passed to MutableGFF::GetDefaultStructMatch was not a struct type");
     bool bResult = true;
@@ -316,7 +316,7 @@ bool MutableGFF::GetDefaultStructMatch(const MutableGFF* a_pOriginalGFF, GFFFiel
 }
 
 // PC 0x004DA8E0
-bool MutableGFF::GetAllocationSize(const MutableGFF* a_pGFF, GFFFieldType a_Type, unsigned int a_nCount, unsigned int a_nOffset,
+bool MutableGFFDefinition::GetAllocationSize(const MutableGFFDefinition* a_pGFF, GFFFieldType a_Type, unsigned int a_nCount, unsigned int a_nOffset,
                                    unsigned int& a_nSize, unsigned int& a_nPadding, unsigned int& a_nAlignment) const
 {
     unsigned int nPadding = 0;
@@ -355,7 +355,7 @@ bool MutableGFF::GetAllocationSize(const MutableGFF* a_pGFF, GFFFieldType a_Type
 }
 
 // PC 0x004DA9B0
-MutableGFFAllocation* MutableGFF::AllocateData(const MutableGFF* a_pGFF, GFFFieldType a_Type, unsigned int a_nCount, const void* a_pData)
+MutableGFFAllocation* MutableGFF::AllocateData(const MutableGFFDefinition* a_pGFF, GFFFieldType a_Type, unsigned int a_nCount, const void* a_pData)
 {
     unsigned int nSize = 0;
     unsigned int nPadding = 0;
@@ -395,25 +395,25 @@ MutableGFFStructInstance MutableGFF::GetRootStruct() const
 }
 
 // PC 0x004DAAE0
-int MutableGFF::GetStructIndex(unsigned int a_nStructType) const
+int MutableGFFDefinition::GetStructIndex(unsigned int a_nStructType) const
 {
     return FindStructDefinition(a_nStructType);
 }
 
 // PC 0x004DAAF0
-unsigned int MutableGFF::GetTypeAlignment(GFFFieldType a_Type) const
+unsigned int MutableGFFDefinition::GetTypeAlignment(GFFFieldType a_Type) const
 {
     return GetFieldAlignment(a_Type);
 }
 
 // PC 0x004DAB10
-unsigned int MutableGFF::GetTypeSize(GFFFieldType a_Type) const
+unsigned int MutableGFFDefinition::GetTypeSize(GFFFieldType a_Type) const
 {
     return GetFieldSize(a_Type);
 }
 
 // PC 0x004DAB30
-bool MutableGFF::CompareFieldsByAlignment(const GFFField& a_Field1, const GFFField& a_Field2) const
+bool MutableGFFDefinition::CompareFieldsByAlignment(const GFFField& a_Field1, const GFFField& a_Field2) const
 {
     unsigned int nAlignment1 = GetFieldAlignment(a_Field1.m_Type);
     unsigned int nAlignment2 = GetFieldAlignment(a_Field2.m_Type);
@@ -538,7 +538,7 @@ bool MutableGFF::LayoutAllocation(MutableGFFAllocation* a_pAllocation, unsigned 
 }
 
 // PC 0x004DB0B0
-bool MutableGFF::GetAllocationSize(GFFFieldType a_Type, unsigned int a_nCount, unsigned int a_nOffset, unsigned int& a_nSize,
+bool MutableGFFDefinition::GetAllocationSize(GFFFieldType a_Type, unsigned int a_nCount, unsigned int a_nOffset, unsigned int& a_nSize,
                                    unsigned int& a_nPadding, unsigned int& a_nAlignment) const
 {
     return GetAllocationSize(this, a_Type, a_nCount, a_nOffset, a_nSize, a_nPadding, a_nAlignment);
@@ -889,8 +889,8 @@ bool MutableGFFAllocation::ShiftData(unsigned int a_nOffset, int a_nShift)
 }
 
 // PC 0x004DCB70
-bool MutableGFF::RestructureAllocation(MutableGFFAllocation* a_pAllocation, const MutableGFF* a_pOriginalGFF, GFFFieldType a_NewType,
-                                       const MutableGFF* a_pNewGFF, MutableGFFAllocation*& a_pNewAllocation)
+bool MutableGFF::RestructureAllocation(MutableGFFAllocation* a_pAllocation, const MutableGFFDefinition* a_pOriginalGFF, GFFFieldType a_NewType,
+                                       const MutableGFFDefinition* a_pNewGFF, MutableGFFAllocation*& a_pNewAllocation)
 {
     a_pNewAllocation = NULL;
     if (a_pAllocation == NULL)
@@ -976,8 +976,8 @@ bool MutableGFF::RestructureAllocation(MutableGFFAllocation* a_pAllocation, cons
 }
 
 // PC 0x004DCF00
-bool MutableGFF::RestructureAllocationData(const MutableGFF* a_pOriginalGFF, MutableGFFAllocation* a_pAllocation, unsigned int a_nOffset,
-                                           GFFFieldType a_Type, const MutableGFF* a_pNewGFF, MutableGFFAllocation* a_pNewAllocation,
+bool MutableGFF::RestructureAllocationData(const MutableGFFDefinition* a_pOriginalGFF, MutableGFFAllocation* a_pAllocation, unsigned int a_nOffset,
+                                           GFFFieldType a_Type, const MutableGFFDefinition* a_pNewGFF, MutableGFFAllocation* a_pNewAllocation,
                                            unsigned int a_nNewOffset, GFFFieldType a_NewType)
 {
     bool bList = a_Type.IsList();
@@ -1310,4 +1310,271 @@ void MutableGFFGenericReference::SetTargetStruct(GFFFieldType a_Type)
     a_Type.m_bIsStruct = true;
     m_pAllocation->SetReference(m_nOffset + 4, m_pAllocation->m_pGFF->AllocateData(a_Type, 0, NULL));
     m_pAllocation->SetData(m_nOffset, a_Type.m_nType);
+}
+
+class FieldAlignmentCompare
+{
+public:
+    FieldAlignmentCompare(const MutableGFFDefinition* a_pDefinition)
+        : m_pDefinition(a_pDefinition)
+    {
+    }
+
+    bool operator()(const GFFField& a_Field1, const GFFField& a_Field2) const
+    {
+        return m_pDefinition->CompareFieldsByAlignment(a_Field1, a_Field2);
+    }
+
+    const MutableGFFDefinition* m_pDefinition;
+};
+
+// PC 0x004DDE40
+GFFStructDefinitionEntry MutableGFFDefinition::LayoutStructDefinition(GFFStructDefinitionEntry a_Definition) const
+{
+    std::sort(a_Definition.m_aFields.begin(), a_Definition.m_aFields.end(), FieldAlignmentCompare(this));
+    unsigned int nOffset = 0;
+    for (unsigned int i = 0; i < a_Definition.m_nFieldCount; ++i)
+    {
+        GFFField& field = a_Definition.m_aFields[i];
+        unsigned int nAlignment = GetFieldAlignment(field.m_Type);
+        field.m_nOffset = (nAlignment - nOffset % nAlignment) % nAlignment + nOffset;
+        nOffset = GetFieldSize(field.m_Type) + field.m_nOffset;
+    }
+    if (a_Definition.m_nFieldCount != 0)
+    {
+        unsigned int nAlignment = GetFieldAlignment(a_Definition.m_aFields[0].m_Type);
+        nOffset += (nAlignment - nOffset % nAlignment) % nAlignment;
+    }
+    GFFStructDefinitionReader reader = a_Definition.GetReader();
+    GFFStructDefinitionEntry definition;
+    definition.m_nStructType = reader.GetStructType();
+    definition.m_nStructSize = nOffset;
+    for (unsigned int i = 0; i < reader.GetFieldCount(); ++i)
+    {
+        definition.m_aFields.Add(*reader.GetFieldByIndex(i));
+        definition.m_nFieldCount = definition.m_aFields.GetSize();
+    }
+    return definition;
+}
+
+// PC 0x004DE0D0
+bool MutableGFFDefinition::UpdateStructDefinitions(unsigned int a_nStructIndex)
+{
+    unsigned int nCount = m_aStructDefinitions.GetSize();
+    for (unsigned int i = 0; i < nCount; ++i)
+    {
+        GFFStructDefinitionReader reader = m_aStructDefinitions[i].GetReader();
+        unsigned int nFieldCount = reader.GetFieldCount();
+        for (unsigned int j = 0; j < nFieldCount; ++j)
+        {
+            const GFFField* pField = reader.GetFieldByIndex(j);
+            if (pField->m_Type.m_nBaseType == a_nStructIndex && pField->m_Type.IsStruct() && !pField->m_Type.IsReference() &&
+                !pField->m_Type.IsList())
+            {
+                GFFStructDefinitionEntry definition;
+                definition.m_nStructType = reader.GetStructType();
+                for (unsigned int k = 0; k < nFieldCount; ++k)
+                {
+                    const GFFField* pDefinitionField = reader.GetFieldByIndex(k);
+                    definition.AddField(pDefinitionField->m_nLabel, pDefinitionField->m_Type);
+                }
+                m_aStructDefinitions[i] = SortStructDefinition(LayoutStructDefinition(definition));
+                UpdateStructDefinitions(i);
+                break;
+            }
+        }
+    }
+    return true;
+}
+
+// PC 0x004DE780
+unsigned int MutableGFFDefinition::SetTopLevelStructDefinition(const GFFStructDefinitionEntry& a_Definition)
+{
+    m_aStructDefinitions[0] = SortStructDefinition(a_Definition);
+    UpdateStructDefinitions(0);
+    return 0;
+}
+
+// PC 0x004DEA20
+unsigned int MutableGFFDefinition::DefineTopLevelStruct(const GFFStructDefinitionEntry& a_Definition)
+{
+    return SetTopLevelStructDefinition(LayoutStructDefinition(a_Definition));
+}
+
+// PC 0x004DEAC0
+unsigned int MutableGFF::ChangeTopLevelStruct(const GFFStructDefinitionEntry& a_Definition)
+{
+    if (m_pNewDefinition == NULL)
+    {
+        m_pNewDefinition = new MutableGFFDefinition(*this);
+    }
+    return m_pNewDefinition->DefineTopLevelStruct(a_Definition);
+}
+
+// PC 0x004DEB60
+bool MutableGFF::ApplyStructDefinitionChanges()
+{
+    if (m_pNewDefinition)
+    {
+        if (m_pRootAllocation)
+        {
+            MutableGFFAllocation* pRootAllocation = NULL;
+            bool bResult = RestructureAllocation(m_pRootAllocation, this, GFF_FIELD_TYPE_STRUCT, m_pNewDefinition, pRootAllocation);
+            m_pRootAllocation = pRootAllocation;
+            MutableGFFDefinition::operator=(*m_pNewDefinition);
+            delete m_pNewDefinition;
+            m_pNewDefinition = NULL;
+            return bResult;
+        }
+        MutableGFFDefinition::operator=(*m_pNewDefinition);
+        delete m_pNewDefinition;
+        m_pNewDefinition = NULL;
+        m_pRootAllocation = AllocateData(this, GFF_FIELD_TYPE_STRUCT, 0, NULL);
+        return true;
+    }
+    return false;
+}
+
+// PC 0x004DEE40
+MutableGFFDefinition::MutableGFFDefinition()
+    : m_Header()
+{
+    m_Header.m_nMagic = GFF_MAGIC;
+    m_Header.m_nVersion = GFF_VERSION_4_0;
+    m_Header.m_nPlatform = GFF_PLATFORM_PC;
+    GFFStructDefinitionEntry definition;
+    definition.m_nStructSize = 0xFFFFFFFF;
+    m_aStructDefinitions.Add(definition);
+}
+
+// PC 0x004DEF00
+void MutableGFFDefinition::Clear()
+{
+    m_Header.m_nStructCount = 0;
+    m_Header.m_nDataOffset = 0;
+    m_aStructDefinitions.DeleteAll(false);
+}
+
+// PC 0x004DEF20
+bool MutableGFFDefinition::ReadDefinitions(const char* a_pBuffer, unsigned int a_nBufferSize)
+{
+    GFFReader reader;
+    reader.m_pBuffer = a_pBuffer;
+    reader.m_nBufferSize = a_nBufferSize;
+    memcpy(&m_Header, a_pBuffer, sizeof(GFFHeader));
+    unsigned int nCount = ((const GFFHeader*)a_pBuffer)->m_nStructCount;
+    m_aStructDefinitions.reserve(nCount);
+    for (unsigned int i = 0; i < nCount; ++i)
+    {
+        GFFStructDefinitionReader definitionReader = reader.GetStructDefinition(i);
+        GFFStructDefinitionEntry definition;
+        definition.m_nStructType = definitionReader.GetStructType();
+        definition.m_nStructSize = definitionReader.GetStructSize();
+        unsigned int nFieldCount = definitionReader.GetFieldCount();
+        for (unsigned int j = 0; j < nFieldCount; ++j)
+        {
+            definition.m_aFields.Add(*definitionReader.GetFieldByIndex(j));
+            definition.m_nFieldCount = definition.m_aFields.GetSize();
+        }
+        m_aStructDefinitions.Add(definition);
+    }
+    return true;
+}
+
+// PC 0x004DF060
+unsigned int MutableGFFDefinition::AddStructDefinition(const GFFStructDefinitionEntry& a_Definition)
+{
+    GFFStructDefinitionEntry definition = SortStructDefinition(a_Definition);
+    if (definition.m_nStructType != 0)
+    {
+        unsigned int nCount = m_aStructDefinitions.GetSize();
+        for (unsigned int i = 0; i < nCount; ++i)
+        {
+            if (m_aStructDefinitions[i].m_nStructType == definition.m_nStructType)
+            {
+                m_aStructDefinitions[i] = definition;
+                UpdateStructDefinitions(i);
+                return i;
+            }
+        }
+    }
+    unsigned int nIndex;
+    {
+        GFFStructDefinitionEntry newDefinition = SortStructDefinition(a_Definition);
+        nIndex = m_aStructDefinitions.Find(newDefinition);
+        if (nIndex == -1)
+        {
+            nIndex = m_aStructDefinitions.GetSize();
+            m_aStructDefinitions.Add(newDefinition);
+        }
+    }
+    UpdateStructDefinitions(nIndex);
+    return nIndex;
+}
+
+// PC 0x004DF230
+unsigned int MutableGFFDefinition::DefineStruct(const GFFStructDefinitionEntry& a_Definition)
+{
+    return AddStructDefinition(LayoutStructDefinition(a_Definition));
+}
+
+// PC 0x004DF2D0
+MutableGFF::MutableGFF()
+{
+    m_pNewDefinition = NULL;
+    m_pRootAllocation = NULL;
+}
+
+// PC 0x004DF2F0
+unsigned int MutableGFF::ChangeStruct(const GFFStructDefinitionEntry& a_Definition)
+{
+    if (m_pNewDefinition == NULL)
+    {
+        m_pNewDefinition = new MutableGFFDefinition(*this);
+    }
+    return m_pNewDefinition->DefineStruct(a_Definition);
+}
+
+// PC 0x004DF390
+void MutableGFF::Clear()
+{
+    MutableGFFDefinition::Clear();
+    delete m_pNewDefinition;
+    m_pNewDefinition = NULL;
+    delete m_pRootAllocation;
+    m_pRootAllocation = NULL;
+}
+
+// PC 0x004DF3E0
+bool MutableGFF::ReadFromBuffer(const char* a_pBuffer, unsigned int a_nBufferSize)
+{
+    GFFReader reader;
+    reader.m_pBuffer = a_pBuffer;
+    reader.m_nBufferSize = a_nBufferSize;
+    if (a_pBuffer == NULL || a_nBufferSize <= sizeof(GFFHeader) || ((const GFFHeader*)a_pBuffer)->m_nMagic != GFF_MAGIC ||
+        ((const GFFHeader*)a_pBuffer)->m_nVersion != GFF_VERSION_4_0)
+    {
+        return false;
+    }
+    Clear();
+    bool bResult = ReadDefinitions(a_pBuffer, a_nBufferSize);
+    MutableGFFAllocation* pRootAllocation = NULL;
+    if (bResult)
+    {
+        unsigned int nDataOffset = ((const GFFHeader*)reader.m_pBuffer)->m_nDataOffset;
+        GFFFieldType rootType = reader.GetStructDefinition(0).GetStructType();
+        rootType.m_bIsStruct = true;
+        bResult = ReadAllocation(a_pBuffer + nDataOffset, a_nBufferSize - nDataOffset, 0, rootType, pRootAllocation);
+        if (bResult)
+        {
+            m_pRootAllocation = pRootAllocation;
+        }
+    }
+    return bResult;
+}
+
+// PC 0x004DF490
+MutableGFF::~MutableGFF()
+{
+    Clear();
 }

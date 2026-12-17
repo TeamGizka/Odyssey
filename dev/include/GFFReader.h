@@ -55,6 +55,20 @@ enum
     GFF_TYPE_GENERIC = 0xFFFF
 };
 
+enum
+{
+    GFF_FIELD_TYPE_REFERENCE = 0x20000000,
+    GFF_FIELD_TYPE_STRUCT = 0x40000000,
+    GFF_FIELD_TYPE_LIST = 0x80000000
+};
+
+enum
+{
+    GFF_MAGIC = 0x20464647,
+    GFF_VERSION_4_0 = 0x302E3456,
+    GFF_PLATFORM_PC = 0x20204350
+};
+
 class GFFFieldType
 {
 public:
@@ -132,6 +146,8 @@ struct GFFStructDefinition
     unsigned int m_nFieldOffset;
     unsigned int m_nStructSize;
 };
+
+bool operator==(const GFFStructDefinition& a_Definition1, const GFFStructDefinition& a_Definition2);
 
 class GFFStructDefinitionReader
 {

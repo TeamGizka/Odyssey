@@ -31,6 +31,7 @@ enum
     GFF_FIELD_CURRENT_COMMAND = 16740
 };
 
+class MutableGFFDefinition;
 class MutableGFF;
 class MutableGFFAllocation;
 class MutableGFFStructInstance;
@@ -40,6 +41,29 @@ bool CompareFieldsByLabel(const GFFField& a_Field1, const GFFField& a_Field2);
 class GFFStructDefinitionEntry : public GFFStructDefinition
 {
 public:
+    GFFStructDefinitionEntry()
+        : GFFStructDefinition()
+    {
+    }
+
+    void AddField(unsigned int a_nLabel, GFFFieldType a_Type)
+    {
+        if (a_Type.m_nBaseType != GFF_TYPE_GENERIC || a_Type.IsReference())
+        {
+            GFFField field;
+            field.m_nLabel = a_nLabel;
+            field.m_Type = a_Type;
+            field.m_nOffset = 0;
+            m_aFields.Add(field);
+            m_nFieldCount = m_aFields.GetSize();
+        }
+    }
+
+    bool operator==(const GFFStructDefinitionEntry& a_Definition) const
+    {
+        return (const GFFStructDefinition&)*this == (const GFFStructDefinition&)a_Definition && m_aFields == a_Definition.m_aFields;
+    }
+
     GFFStructDefinitionReader GetReader() const
     {
         const GFFField* pFields = NULL;
@@ -53,12 +77,31 @@ public:
     ECBase::ECDynArray<GFFField> m_aFields;
 };
 
-class MutableGFF
+class MutableGFFDefinition
 {
 public:
-    bool IsStructTypeCompatible(const MutableGFF* a_pOriginalGFF, GFFFieldType a_OriginalType,
-                                const MutableGFF* a_pNewGFF, GFFFieldType a_NewType) const;
+    MutableGFFDefinition();
 
+    void Clear();
+    bool ReadDefinitions(const char* a_pBuffer, unsigned int a_nBufferSize);
+    GFFStructDefinitionEntry LayoutStructDefinition(GFFStructDefinitionEntry a_Definition) const;
+    bool UpdateStructDefinitions(unsigned int a_nStructIndex);
+    unsigned int SetTopLevelStructDefinition(const GFFStructDefinitionEntry& a_Definition);
+    unsigned int DefineTopLevelStruct(const GFFStructDefinitionEntry& a_Definition);
+    unsigned int AddStructDefinition(const GFFStructDefinitionEntry& a_Definition);
+    unsigned int DefineStruct(const GFFStructDefinitionEntry& a_Definition);
+
+    GFFStructDefinitionEntry SortStructDefinition(GFFStructDefinitionEntry a_Definition) const
+    {
+        std::sort(a_Definition.m_aFields.begin(), a_Definition.m_aFields.end(), CompareFieldsByLabel);
+        if (a_Definition.m_nStructSize == 0)
+        {
+            a_Definition.m_nStructSize = 1;
+        }
+        return a_Definition;
+    }
+    bool IsStructTypeCompatible(const MutableGFFDefinition* a_pOriginalGFF, GFFFieldType a_OriginalType,
+                                const MutableGFFDefinition* a_pNewGFF, GFFFieldType a_NewType) const;
     GFFStructDefinitionReader GetStructDefinitionReader(unsigned int a_nStructIndex) const;
     GFFStructDefinitionReader GetStructDefinition(unsigned int a_nStructIndex) const;
     unsigned int GetFieldAlignment(GFFFieldType a_Type) const;
@@ -67,37 +110,51 @@ public:
     unsigned int UpdateDataOffset();
     bool WriteDefinitions(char* a_pBuffer) const;
     int FindStructDefinition(unsigned int a_nStructType) const;
-    bool GetDefaultStructMatch(const MutableGFF* a_pOriginalGFF, GFFFieldType a_OriginalType, const MutableGFF* a_pNewGFF,
+    bool GetDefaultStructMatch(const MutableGFFDefinition* a_pOriginalGFF, GFFFieldType a_OriginalType, const MutableGFFDefinition* a_pNewGFF,
                                GFFFieldType& a_NewType) const;
-    bool GetAllocationSize(const MutableGFF* a_pGFF, GFFFieldType a_Type, unsigned int a_nCount, unsigned int a_nOffset,
+    bool GetAllocationSize(const MutableGFFDefinition* a_pGFF, GFFFieldType a_Type, unsigned int a_nCount, unsigned int a_nOffset,
                            unsigned int& a_nSize, unsigned int& a_nPadding, unsigned int& a_nAlignment) const;
-    MutableGFFAllocation* AllocateData(const MutableGFF* a_pGFF, GFFFieldType a_Type, unsigned int a_nCount, const void* a_pData);
-    MutableGFFStructInstance GetRootStruct() const;
     int GetStructIndex(unsigned int a_nStructType) const;
     unsigned int GetTypeAlignment(GFFFieldType a_Type) const;
     unsigned int GetTypeSize(GFFFieldType a_Type) const;
     bool CompareFieldsByAlignment(const GFFField& a_Field1, const GFFField& a_Field2) const;
     bool GetAllocationSize(GFFFieldType a_Type, unsigned int a_nCount, unsigned int a_nOffset, unsigned int& a_nSize,
                            unsigned int& a_nPadding, unsigned int& a_nAlignment) const;
+
+    GFFHeader                                    m_Header;
+    ECBase::ECDynArray<GFFStructDefinitionEntry> m_aStructDefinitions;
+};
+
+class MutableGFF : public MutableGFFDefinition
+{
+public:
+    MutableGFF();
+    ~MutableGFF();
+
+    void Clear();
+    bool ReadFromBuffer(const char* a_pBuffer, unsigned int a_nBufferSize);
+    unsigned int ChangeTopLevelStruct(const GFFStructDefinitionEntry& a_Definition);
+    unsigned int ChangeStruct(const GFFStructDefinitionEntry& a_Definition);
+    bool ApplyStructDefinitionChanges();
+    MutableGFFAllocation* AllocateData(const MutableGFFDefinition* a_pGFF, GFFFieldType a_Type, unsigned int a_nCount, const void* a_pData);
+    MutableGFFStructInstance GetRootStruct() const;
     MutableGFFAllocation* AllocateData(GFFFieldType a_Type, unsigned int a_nCount, const void* a_pData);
     bool LayoutAllocation(MutableGFFAllocation* a_pAllocation, unsigned int& a_nDataOffset, unsigned int& a_nOffset) const;
     bool ValidateAllocation(const MutableGFFAllocation* a_pAllocation) const;
     bool Validate() const;
     bool WriteToBuffer(ECBase::ECDynArray<unsigned char>& a_aBuffer);
     bool WriteAllocation(MutableGFFAllocation* a_pAllocation, unsigned int a_nOffset, char* a_pBuffer, unsigned int a_nBufferSize) const;
-    bool RestructureAllocation(MutableGFFAllocation* a_pAllocation, const MutableGFF* a_pOriginalGFF, GFFFieldType a_NewType,
-                               const MutableGFF* a_pNewGFF, MutableGFFAllocation*& a_pNewAllocation);
-    bool RestructureAllocationData(const MutableGFF* a_pOriginalGFF, MutableGFFAllocation* a_pAllocation, unsigned int a_nOffset,
-                                   GFFFieldType a_Type, const MutableGFF* a_pNewGFF, MutableGFFAllocation* a_pNewAllocation,
+    bool RestructureAllocation(MutableGFFAllocation* a_pAllocation, const MutableGFFDefinition* a_pOriginalGFF, GFFFieldType a_NewType,
+                               const MutableGFFDefinition* a_pNewGFF, MutableGFFAllocation*& a_pNewAllocation);
+    bool RestructureAllocationData(const MutableGFFDefinition* a_pOriginalGFF, MutableGFFAllocation* a_pAllocation, unsigned int a_nOffset,
+                                   GFFFieldType a_Type, const MutableGFFDefinition* a_pNewGFF, MutableGFFAllocation* a_pNewAllocation,
                                    unsigned int a_nNewOffset, GFFFieldType a_NewType);
     bool ReadAllocation(const char* a_pBuffer, unsigned int a_nBufferSize, unsigned int a_nOffset, GFFFieldType a_Type,
                         MutableGFFAllocation*& a_pAllocation);
     bool ReadAllocationData(const char* a_pBuffer, unsigned int a_nBufferSize, MutableGFFAllocation* a_pAllocation, unsigned int a_nOffset,
                             GFFFieldType a_Type);
 
-    GFFHeader                                    m_Header;
-    ECBase::ECDynArray<GFFStructDefinitionEntry> m_aStructDefinitions;
-    MutableGFF*                                  m_pNewDefinition;
+    MutableGFFDefinition*                        m_pNewDefinition;
     MutableGFFAllocation*                        m_pRootAllocation;
 };
 

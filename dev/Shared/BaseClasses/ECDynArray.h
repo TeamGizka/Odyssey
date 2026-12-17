@@ -33,6 +33,11 @@ public:
         return std::vector<T>::operator[](a_nIndex);
     }
 
+    bool operator==(const ECDynArray<T>& a_aArray) const
+    {
+        return (const std::vector<T>&)*this == (const std::vector<T>&)a_aArray;
+    }
+
     unsigned int GetSize() const
     {
         return this->size();
