@@ -1,0 +1,1230 @@
+#include <d3d9.h>
+#include <string.h>
+#include "aurgui.h"
+#include "aurrenderdx.h"
+#include "aurtexman.h"
+#include "aurvertexprog.h"
+#include "xfontmanager.h"
+#include "fontcache.h"
+#include "exosynch.h"
+#include "Lti/RenderSystem.h"
+#include "Lti/Dx9_State.h"
+
+extern float g_ScrXScale;
+extern float g_ScrYScale;
+extern int g_nAntiAliasEnabled;
+float LTI_GetFontScale();
+
+short AurGUIGlobals::cm_nCurrentViewport;
+short AurGUIGlobals::cm_nViewportStack[AURGUI_MAX_VIEWPORTS][5];
+float AurGUIGlobals::cm_fViewportAlpha[AURGUI_MAX_VIEWPORTS];
+
+float CAurGUIImage::cm_fGUIBuffer[2048];
+int CAurGUIImage::cm_nGUIBufferSizeUsed = 0;
+int CAurGUIImage::cm_nGUITID = 0;
+CBaseMaterial* CAurGUIImage::cm_pMaterial = 0;
+bool CAurGUIImage::cm_bIsVTC = false;
+float CAurGUIImage::cm_fAlpha = 1.0f;
+
+bool g_bGUIRenderViewportSet = false;
+int g_rgnGUIRenderOldViewport[4];
+void* g_csForceLoad = 0;
+
+CCacheFontManager* CAurGUIStringInternal::m_cCacheFontManager = &CAurFont::m_cCacheFontManager;
+
+// PC 0x005DA140
+static void AurGUIViewport(int nX, int nY, int nWidth, int nHeight)
+{
+    if (nX < 0)
+    {
+        nWidth += nX;
+        nX = 0;
+    }
+    else if (nX + nWidth >= g_nScreenWidth)
+    {
+        nWidth = g_nScreenWidth - nX;
+    }
+    if (nY < 0)
+    {
+        nHeight += nY;
+        nY = 0;
+    }
+    else if (nY + nHeight >= g_nScreenHeight)
+    {
+        nHeight = g_nScreenHeight - nY;
+    }
+
+    D3DVIEWPORT9 viewport;
+    viewport.X = nX;
+    viewport.Y = nY;
+    viewport.Width = nWidth;
+    viewport.Height = nHeight;
+    viewport.MinZ = 0.0f;
+    viewport.MaxZ = 1.0f;
+    D3DRender::cm_lpd3dDevice->SetViewport(&viewport);
+    D3DRender::SetMatrixMode(1);
+    D3DRender::LoadMatrixIdentity();
+}
+
+// PC 0x005DA1E0
+static float GetViewportAlpha()
+{
+    float fAlpha = 1.0f;
+    for (int i = 0; i <= AurGUIGlobals::cm_nCurrentViewport; i++)
+        fAlpha *= AurGUIGlobals::cm_fViewportAlpha[i];
+    return fAlpha;
+}
+
+// PC 0x005DA240
+void AurGUIPerFrameSetup()
+{
+    int aViewport[4];
+
+    D3DRender::GetViewPort(aViewport);
+    AurGUIGlobals::cm_nViewportStack[0][VIEWPORT_X] = aViewport[0];
+    AurGUIGlobals::cm_nViewportStack[0][VIEWPORT_Y] = aViewport[1];
+    AurGUIGlobals::cm_nViewportStack[0][VIEWPORT_WIDTH] = aViewport[2];
+    AurGUIGlobals::cm_nViewportStack[0][VIEWPORT_HEIGHT] = aViewport[3];
+    AurGUIGlobals::cm_nViewportStack[0][VIEWPORT_SCISSOR] = 0;
+    AurGUIGlobals::cm_fViewportAlpha[AurGUIGlobals::cm_nCurrentViewport] = 1.0f;
+    VertexProgram::EnableCache(false);
+    VertexProgram::EnableNullShader();
+}
+
+// PC 0x005DA2B0
+void AurGUIStartLayer()
+{
+    D3DRender::Disable(Aurora::ENABLE_LIGHTING);
+    D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
+    D3DRender::SetMatrixMode(0);
+    D3DRender::PushCurrentMatrix();
+    D3DRender::LoadMatrixIdentity();
+    D3DRender::SetOrthoTransform(0.0, 1.0, 0.0, 1.0, -1.0, 1.0);
+    D3DRender::SetTransform(Aurora::TRANSFORM_PERSPECTIVE);
+    D3DRender::SetMatrixMode(1);
+    D3DRender::LoadMatrixIdentity();
+    D3DRender::SetTransform(Aurora::TRANSFORM_PROJECTION);
+    D3DRender::SetMatrixMode(2);
+    D3DRender::LoadMatrixIdentity();
+    D3DRender::SetTransform(Aurora::TRANSFORM_MODELVIEW);
+    D3DRender::Enable(Aurora::ENABLE_BLEND);
+    D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+}
+
+// PC 0x005DA410
+void AurGUIStopLayer()
+{
+    D3DRender::SetMatrixMode(0);
+    D3DRender::PopCurrentMatrix();
+    D3DRender::SetMatrixMode(2);
+    D3DRender::Enable(Aurora::ENABLE_LIGHTING);
+    D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
+}
+
+// PC 0x005DA4B0
+void AurGUIRestoreSettings()
+{
+    D3DRender::Disable(Aurora::ENABLE_LIGHTING);
+    D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
+    D3DRender::Enable(Aurora::ENABLE_BLEND);
+    D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+}
+
+// PC 0x005DA590
+int AurGUISetupViewport(int nX, int nY, int nWidth, int nHeight,
+                        const Vector& vColor, bool bScissor, float fAlpha)
+{
+    if (nWidth <= 0 || nHeight <= 0)
+    {
+        return 0;
+    }
+
+    short nViewportX = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_X] + (int)(nX * g_ScrXScale);
+    short nViewportY = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y] + (int)(nY * g_ScrYScale);
+    AurGUIGlobals::cm_nCurrentViewport++;
+    AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_X] = nViewportX;
+    AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y] = nViewportY;
+    AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH] = (int)(nWidth * g_ScrXScale);
+    AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT] = (int)(nHeight * g_ScrYScale);
+    AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_SCISSOR] = bScissor;
+    AurGUIGlobals::cm_fViewportAlpha[AurGUIGlobals::cm_nCurrentViewport] = fAlpha;
+
+    if (!equal(vColor, Vector(-1.0f, -1.0f, -1.0f)))
+    {
+        int nRed;
+        int nGreen;
+        int nBlue;
+        int nAlpha;
+        roundToInt(nRed, vColor.m_fX * 255.0f);
+        roundToInt(nGreen, vColor.m_fY * 255.0f);
+        roundToInt(nBlue, vColor.m_fZ * 255.0f);
+        roundToInt(nAlpha, fAlpha * 255.0f);
+        int nColor = nBlue | ((nGreen | ((nRed | (nAlpha << 8)) << 8)) << 8);
+
+        RenderVertexVTC aVertices[4];
+        aVertices[0].position[0] = 0.0f;
+        aVertices[0].position[1] = 0.0f;
+        aVertices[0].position[2] = 0.0f;
+        *(int*)aVertices[0].color = nColor;
+        aVertices[1].position[0] = 1.0f;
+        aVertices[1].position[1] = 0.0f;
+        aVertices[1].position[2] = 0.0f;
+        *(int*)aVertices[1].color = nColor;
+        aVertices[2].position[0] = 1.0f;
+        aVertices[2].position[1] = 1.0f;
+        aVertices[2].position[2] = 0.0f;
+        *(int*)aVertices[2].color = nColor;
+        aVertices[3].position[0] = 0.0f;
+        aVertices[3].position[1] = 1.0f;
+        aVertices[3].position[2] = 0.0f;
+        *(int*)aVertices[3].color = nColor;
+        D3DRender::DrawGuiElement(true, aVertices, 4, NULL, NULL, 0, NULL);
+    }
+
+    if (bScissor)
+    {
+        HRESULT hResult = D3DRender::cm_lpd3dDevice->Clear(0, NULL, D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
+    }
+
+    return 1;
+}
+
+// PC 0x005DA890
+void AurGUICloseViewport()
+{
+    AurGUIGlobals::cm_nCurrentViewport--;
+    if (AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_SCISSOR] != 0)
+    {
+        D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
+    }
+    else
+    {
+        D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
+    }
+}
+
+// PC 0x005DA940
+bool AurGUISetupRenderViewport()
+{
+    int nX = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_X];
+    int nY = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y];
+    int nWidth = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
+    int nHeight = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
+
+    if (nX > g_nScreenWidth || nY > g_nScreenHeight || nX + nWidth < 0 || nY + nHeight < 0)
+    {
+        return false;
+    }
+
+    g_bGUIRenderViewportSet = true;
+    D3DRender::GetViewPort(g_rgnGUIRenderOldViewport);
+    AurGUIViewport(nX, nY, nWidth, nHeight);
+    return true;
+}
+
+// PC 0x005DA9C0
+void AurGUICloseRenderViewport()
+{
+    g_bGUIRenderViewportSet = false;
+    AurGUIViewport(g_rgnGUIRenderOldViewport[0], g_rgnGUIRenderOldViewport[1],
+                   g_rgnGUIRenderOldViewport[2], g_rgnGUIRenderOldViewport[3]);
+}
+
+// PC 0x005DA9F0
+void CAurGUIStringInternal::CleanFontManager()
+{
+    if (g_csForceLoad)
+        FreeCriticalSection(&g_csForceLoad);
+}
+
+// PC 0x005DAA10
+void CAurGUIStringInternal::ForceAsynchReadsToFinish()
+{
+    CreateCriticalSection(&g_csForceLoad);
+    LockCriticalSection(&g_csForceLoad);
+
+    for (int i = 0; i < m_cCacheFontManager->m_nNumFonts; i++)
+    {
+        m_cCacheFontManager->CreateInstance(i);
+        if (m_cCacheFontManager->GetFontCache(i))
+        {
+            m_cCacheFontManager->GetMetaFont(i);
+            m_cCacheFontManager->GetFontCache(i);
+            while (CFontCache::m_iOutstandingResourceRequests > 0)
+            {
+                CResourceLoader::ProcessRequests();
+                SleepEx(1, TRUE);
+            }
+        }
+    }
+
+    UnlockCriticalSection(&g_csForceLoad);
+}
+
+// PC 0x005DAAB0
+char* CAurGUIStringInternal::GetFontTexture()
+{
+    return m_cCacheFontManager->GetFontName(m_nFont);
+}
+
+// PC 0x005DAAC0
+void CAurGUIStringInternal::SetFontTexture(char* sFont)
+{
+    int nFont = m_cCacheFontManager->LoadFont(sFont);
+    if (m_nFont != nFont)
+    {
+        m_nFont = nFont;
+        m_lstLineWidth.m_nCount = 0;
+        m_lstLineLength.m_nCount = 0;
+    }
+}
+
+// PC 0x005DAAF0
+int CAurGUIStringInternal::GetFontPixelHeight()
+{
+    float fHeight = m_cCacheFontManager->GetMetaFont(m_nFont)->GetHeight();
+    return (int)(LTI_GetFontScale() * fHeight);
+}
+
+// PC 0x005DAB40
+void CAurGUIStringInternal::SetStringSize(short nSize)
+{
+    if (nSize > (short)m_nStringSize)
+    {
+        wchar_t* sNew = new wchar_t[nSize + 1];
+        wcscpy(sNew, m_sString);
+        delete[] m_sString;
+        m_sString = sNew;
+    }
+    else
+    {
+        m_sString[nSize] = 0;
+    }
+    m_nStringSize = wcslen(m_sString);
+    m_lstLineWidth.m_nCount = 0;
+    m_lstLineLength.m_nCount = 0;
+}
+
+// PC 0x005DABB0
+void CAurGUIStringInternal::SetString(char* sString)
+{
+    int nLength = MultiByteToWideChar(CP_UTF8, 0, sString, -1, m_sString, 0);
+    if (nLength > m_nStringSize)
+    {
+        delete[] m_sString;
+        m_sString = new wchar_t[nLength];
+    }
+    MultiByteToWideChar(CP_UTF8, 0, sString, -1, m_sString, nLength);
+    m_nStringSize = nLength;
+    m_sString[nLength - 1] = 0;
+    m_cCacheFontManager->CreateInstance(m_nFont);
+    m_lstLineWidth.m_nCount = 0;
+    m_lstLineLength.m_nCount = 0;
+}
+
+// PC 0x005DAC30
+void CAurGUIStringInternal::GetPositionBoundingRect(float& fX, float& fY)
+{
+    fX = (float)m_nPositionX /
+         AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
+    fY = (float)m_nPositionY /
+         AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
+}
+
+// PC 0x005DAC80
+void CAurGUIStringInternal::SetPositionBoundingRect(float fX, float fY)
+{
+    m_nPositionX =
+        (int)(AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH] * fX);
+    m_nPositionY =
+        (int)(AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT] * fY);
+}
+
+// PC 0x005DAD00
+void CAurGUIStringInternal::GetSizeBoundingRect(float& fWidth, float& fHeight)
+{
+    fWidth = (float)m_nWidth /
+             AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
+    fHeight = (float)m_nHeight /
+              AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
+}
+
+// PC 0x005DAD50
+void CAurGUIStringInternal::SetSizeBoundingRect(float fWidth, float fHeight)
+{
+    m_nWidth =
+        (int)(AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH] * fWidth);
+    m_nHeight =
+        (int)(AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT] * fHeight);
+}
+
+// PC 0x005DADD0
+bool CAurGUIStringInternal::ForceLoad()
+{
+    CreateCriticalSection(&g_csForceLoad);
+    bool bLoaded = false;
+    LockCriticalSection(&g_csForceLoad);
+
+    CFontCache* pFontCache = m_cCacheFontManager->GetFontCache(m_nFont);
+    if (pFontCache)
+    {
+        bLoaded = true;
+        CMetaFont* pMetaFont = m_cCacheFontManager->GetMetaFont(m_nFont);
+        while (pFontCache->PreloadChars(m_sString, pMetaFont))
+        {
+            CResourceLoader::ProcessRequests();
+            if (CFontCache::m_iOutstandingResourceRequests > 0)
+                SleepEx(1, TRUE);
+        }
+    }
+
+    UnlockCriticalSection(&g_csForceLoad);
+    return bLoaded;
+}
+
+// PC 0x005DAE70
+CAurGUIImageInternal::CAurGUIImageInternal()
+{
+    m_nImageTID = -1;
+    m_nNumY = -1;
+    m_nNumX = -1;
+    m_nImageWidth = -1;
+    m_nImageHeight = -1;
+}
+
+// PC 0x005DAED0
+int* CAurGUIImageInternal::SetupDrawingTransforms(int* pnCorners, float fX, float fY,
+                                                  float fWidth, float fHeight, int nMapping,
+                                                  float fRotation, bool bRotateCentered)
+{
+    if (fRotation < 0.0f)
+        fRotation += 360.0f;
+
+    D3DRender::SetMatrixMode(2);
+    D3DRender::PushCurrentMatrix();
+    D3DRender::LoadMatrixIdentity();
+
+    int nTopLeft;
+    int nTopRight;
+    int nBottomRight;
+    int nBottomLeft;
+    switch (nMapping & GUI_IMAGE_MAPPING_MASK)
+    {
+    case GUI_IMAGE_MAPPING_NORMAL:
+        nTopLeft = 0;
+        nTopRight = 1;
+        nBottomRight = 2;
+        nBottomLeft = 3;
+        break;
+    case GUI_IMAGE_MAPPING_MIRRORED:
+        nTopLeft = 1;
+        nTopRight = 0;
+        nBottomRight = 3;
+        nBottomLeft = 2;
+        break;
+    case GUI_IMAGE_MAPPING_REVERSED:
+        nTopLeft = 3;
+        nTopRight = 2;
+        nBottomRight = 1;
+        nBottomLeft = 0;
+        break;
+    default:
+        nTopLeft = 2;
+        nTopRight = 3;
+        nBottomRight = 0;
+        nBottomLeft = 1;
+        break;
+    }
+
+    if (!bRotateCentered)
+    {
+        if (fRotation == 0.0f)
+        {
+            pnCorners[0] = nTopLeft;
+            pnCorners[1] = nTopRight;
+            pnCorners[2] = nBottomRight;
+            pnCorners[3] = nBottomLeft;
+            return pnCorners;
+        }
+        if (fRotation == 90.0f)
+        {
+            pnCorners[nTopLeft] = 1;
+            pnCorners[nTopRight] = 2;
+            pnCorners[nBottomRight] = 3;
+            pnCorners[nBottomLeft] = 0;
+            return pnCorners;
+        }
+        if (fRotation == 180.0f)
+        {
+            pnCorners[nTopLeft] = 2;
+            pnCorners[nTopRight] = 3;
+            pnCorners[nBottomRight] = 0;
+            pnCorners[nBottomLeft] = 1;
+            return pnCorners;
+        }
+        if (fRotation == 270.0f)
+        {
+            pnCorners[nTopLeft] = 3;
+            pnCorners[nTopRight] = 0;
+            pnCorners[nBottomRight] = 1;
+            pnCorners[nBottomLeft] = 2;
+            return pnCorners;
+        }
+    }
+
+    pnCorners[0] = nTopLeft;
+    pnCorners[1] = nTopRight;
+    pnCorners[2] = nBottomRight;
+    pnCorners[3] = nBottomLeft;
+
+    int nViewportWidth = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
+    int nViewportHeight = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
+
+    float fCenterX;
+    float fCenterY;
+    if (bRotateCentered)
+    {
+        fCenterX = 0.5f;
+        fCenterY = 0.5f;
+    }
+    else
+    {
+        fCenterX = fWidth * 0.5f + fX;
+        fCenterY = 1.0f - (fHeight * 0.5f + fY);
+    }
+
+    D3DRender::Translate(fCenterX, fCenterY, 0.0f);
+    float fScaleX = (float)nViewportWidth;
+    float fScaleY = (float)nViewportHeight;
+    D3DRender::Scale(1.0f / fScaleX, 1.0f / fScaleY, 1.0f);
+    D3DRender::Rotate(fRotation * 0.017453292f, 0.0f, 0.0f, 1.0f);
+    D3DRender::Scale(fScaleX, fScaleY, 1.0f);
+    D3DRender::Translate(-fCenterX, -fCenterY, 0.0f);
+    return pnCorners;
+}
+
+// PC 0x005DB170
+void CAurGUIImageInternal::SetupDrawingVertices(RenderVertexVT* pVertices, int& nVertices,
+                                                int* pnCorners, float fX, float fY,
+                                                float fWidth, float fHeight,
+                                                float fTilesX, float fTilesY,
+                                                bool bSplitHalves, bool bSmooth)
+{
+    float fHalfTexelU = 0.5f / GetImageWidth();
+    float fHalfTexelV = 0.5f / GetImageHeight();
+
+    pVertices[pnCorners[0]].u = 0.0f;
+    pVertices[pnCorners[0]].v = fTilesY;
+    pVertices[pnCorners[1]].u = 0.0f;
+    pVertices[pnCorners[1]].v = 0.0f;
+    pVertices[pnCorners[2]].u = fTilesX;
+    pVertices[pnCorners[2]].v = 0.0f;
+    pVertices[pnCorners[3]].u = fTilesX;
+    pVertices[pnCorners[3]].v = fTilesY;
+
+    if (bSplitHalves)
+    {
+        nVertices = 8;
+        pVertices[4].u = pVertices[3].u;
+        pVertices[4].v = pVertices[3].v;
+        pVertices[5].u = pVertices[2].u;
+        pVertices[5].v = pVertices[2].v;
+        pVertices[6].u = pVertices[1].u;
+        pVertices[6].v = pVertices[1].v;
+        pVertices[7].u = pVertices[0].u;
+        pVertices[7].v = pVertices[0].v;
+    }
+    else
+    {
+        nVertices = 4;
+    }
+
+    if (pVertices[3].u < pVertices[0].u || pVertices[1].u < pVertices[0].u)
+        fHalfTexelU = -fHalfTexelU;
+    if (pVertices[3].v < pVertices[0].v || pVertices[1].v < pVertices[0].v)
+        fHalfTexelV = -fHalfTexelV;
+
+    for (int i = 0; i < nVertices; i++)
+    {
+        pVertices[i].u += fHalfTexelU;
+        pVertices[i].v += fHalfTexelV;
+    }
+
+    float fTop = 1.0f - fY;
+    float fBottom = 1.0f - (fY + fHeight);
+    pVertices[0].position[0] = fX;
+    pVertices[0].position[1] = fTop;
+    pVertices[0].position[2] = 0.0f;
+    pVertices[1].position[0] = fX;
+    pVertices[1].position[1] = fBottom;
+    pVertices[1].position[2] = 0.0f;
+    if (bSplitHalves)
+    {
+        float fMiddle = fWidth * 0.5f + fX;
+        pVertices[2].position[0] = fMiddle;
+        pVertices[2].position[1] = fBottom;
+        pVertices[2].position[2] = 0.0f;
+        pVertices[3].position[0] = fMiddle;
+        pVertices[3].position[1] = fTop;
+        pVertices[3].position[2] = 0.0f;
+        pVertices[4].position[0] = fMiddle;
+        pVertices[4].position[1] = fTop;
+        pVertices[4].position[2] = 0.0f;
+        pVertices[5].position[0] = fMiddle;
+        pVertices[5].position[1] = fBottom;
+        pVertices[5].position[2] = 0.0f;
+        float fRight = fX + fWidth;
+        pVertices[6].position[0] = fRight;
+        pVertices[6].position[1] = fBottom;
+        pVertices[6].position[2] = 0.0f;
+        pVertices[7].position[0] = fRight;
+        pVertices[7].position[1] = fTop;
+    }
+    else
+    {
+        float fRight = fX + fWidth;
+        pVertices[2].position[0] = fRight;
+        pVertices[2].position[1] = fBottom;
+        pVertices[2].position[2] = 0.0f;
+        pVertices[3].position[0] = fRight;
+        pVertices[3].position[1] = fTop;
+    }
+}
+
+// PC 0x005DB380
+int CAurGUIBitfieldInternal::GetArrayHeight()
+{
+    return m_nArrayHeight;
+}
+
+// PC 0x005DB390
+void CAurGUIBitfieldInternal::GetBits(int* pBits)
+{
+    IDirect3DTexture9* pTexture = m_pTexture;
+    if (pTexture)
+    {
+        D3DLOCKED_RECT rect;
+        pTexture->LockRect(0, &rect, NULL, 0);
+        int nPitch = rect.Pitch >> 1;
+        unsigned short* pData = (unsigned short*)rect.pBits;
+        for (int y = 0; y < m_nArrayHeight; y++)
+        {
+            for (int x = 0; x < m_nArrayWidth; x++)
+            {
+                pBits[x + y * m_nArrayWidth] = pData[x + nPitch * y] != 0;
+            }
+        }
+        pTexture->UnlockRect(0);
+    }
+}
+
+// PC 0x005DB420
+void CAurGUIBitfieldInternal::ResizeArray(int nWidth, int nHeight)
+{
+    IDirect3DTexture9* pTexture = m_pTexture;
+    if (pTexture)
+    {
+        pTexture->Release();
+        m_pTexture = NULL;
+        m_nArrayWidth = 0;
+        m_nArrayHeight = 0;
+    }
+    if (nWidth > 0 && nHeight > 0)
+    {
+        m_nArrayWidth = nWidth;
+        m_nArrayHeight = nHeight;
+        D3DRender::cm_lpd3dDevice->CreateTexture(nWidth, nHeight, 1, 0, D3DFMT_A1R5G5B5,
+                                                 D3DPOOL_MANAGED, &pTexture, NULL);
+        m_pTexture = pTexture;
+    }
+}
+
+// PC 0x005DB490
+void CAurGUIBitfieldInternal::SetBits(int* pBits)
+{
+    IDirect3DTexture9* pTexture = m_pTexture;
+    if (pTexture)
+    {
+        D3DLOCKED_RECT rect;
+        pTexture->LockRect(0, &rect, NULL, 0);
+        rect.Pitch >>= 1;
+        unsigned short* pData = (unsigned short*)rect.pBits;
+        for (int y = 0; y < m_nArrayHeight; y++)
+        {
+            for (int x = 0; x < m_nArrayWidth; x++)
+            {
+                pData[x + rect.Pitch * y] = -(pBits[x + y * m_nArrayWidth] != 0);
+            }
+        }
+        pTexture->UnlockRect(0);
+    }
+}
+
+// PC 0x005DB520
+void CAurGUIBitfieldInternal::SetBitsFromBitfield(unsigned int** ppBitfield)
+{
+    SetBitsFromBitfield(ppBitfield, 0, 0, m_nArrayWidth, m_nArrayHeight);
+}
+
+// PC 0x005DB540
+void CAurGUIBitfieldInternal::SetBitsFromBitfield(unsigned int** ppBitfield, int nX, int nY,
+                                                  int nWidth, int nHeight)
+{
+    IDirect3DTexture9* pTexture = m_pTexture;
+    if (pTexture)
+    {
+        D3DLOCKED_RECT rect;
+        pTexture->LockRect(0, &rect, NULL, 0);
+        rect.Pitch >>= 1;
+        unsigned short* pData = (unsigned short*)rect.pBits;
+        int nStartX = nX < 0 ? 0 : nX;
+        int nStartY = nY < 0 ? 0 : nY;
+        int nEndX = m_nArrayWidth < nWidth ? m_nArrayWidth : nWidth;
+        int nEndY = m_nArrayHeight < nHeight ? m_nArrayHeight : nHeight;
+        for (int y = nStartY; y < nEndY; y++)
+        {
+            for (int x = nStartX; x < nEndX; x++)
+            {
+                pData[x + rect.Pitch * y] = ((ppBitfield[y][x >> 5] & (1 << (x & 31))) != 0) - 1;
+            }
+        }
+        pTexture->UnlockRect(0);
+    }
+}
+
+// PC 0x005DB640
+void CAurGUIBitfieldInternal::GetBitsToBitfield(unsigned int** ppBitfield)
+{
+    IDirect3DTexture9* pTexture = m_pTexture;
+    if (pTexture)
+    {
+        D3DLOCKED_RECT rect;
+        pTexture->LockRect(0, &rect, NULL, 0);
+        rect.Pitch >>= 1;
+        unsigned short* pData = (unsigned short*)rect.pBits;
+        for (int y = 0; y < m_nArrayHeight; y++)
+        {
+            for (int x = 0; x < m_nArrayWidth; x++)
+            {
+                if (pData[x + rect.Pitch * y])
+                    ppBitfield[y][x >> 5] &= ~(1 << (x & 31));
+                else
+                    ppBitfield[y][x >> 5] |= 1 << (x & 31);
+            }
+        }
+        pTexture->UnlockRect(0);
+    }
+}
+
+// PC 0x005DB700
+void CAurGUIBitfieldInternal::DrawUnbuffered(const AurGUIDrawData& cData)
+{
+    if (m_nArrayWidth > 0 && m_nArrayHeight > 0)
+    {
+        float fViewportWidth = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
+        float fViewportHeight = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
+        float fX = cData.m_nX / fViewportWidth;
+        float fY = cData.m_nY / fViewportHeight;
+        float fWidth = cData.m_nWidth / fViewportWidth;
+        float fHeight = cData.m_nHeight / fViewportHeight;
+
+        int anCorners[4];
+        SetupDrawingTransforms(anCorners, fX, fY, fWidth, fHeight, cData.m_nMapping,
+                               cData.m_fRotation, cData.m_bRotateCentered);
+        RenderVertexVT aVertices[8];
+        int nVertices;
+        SetupDrawingVertices(aVertices, nVertices, anCorners, fX, fY, fWidth, fHeight,
+                             cData.m_fTilesX, cData.m_fTilesY, cData.m_bSplitHalves, cData.m_bSmooth);
+
+        int nColor;
+        if (equal(cData.m_vColor, Vector(-1.0f, -1.0f, -1.0f)))
+        {
+            nColor = ((int)(GetViewportAlpha() * cData.m_fAlpha * 255.0f) << 24) | 0xFFFFFF;
+        }
+        else
+        {
+            int nRed;
+            int nGreen;
+            int nBlue;
+            int nAlpha;
+            roundToInt(nRed, cData.m_vColor.m_fX * 255.0f);
+            roundToInt(nGreen, cData.m_vColor.m_fY * 255.0f);
+            roundToInt(nBlue, cData.m_vColor.m_fZ * 255.0f);
+            roundToInt(nAlpha, GetViewportAlpha() * cData.m_fAlpha * 255.0f);
+            nColor = nBlue | ((nGreen | ((nRed | (nAlpha << 8)) << 8)) << 8);
+        }
+
+        D3DRender::DrawGuiElement(false, aVertices, nVertices, NULL, NULL, nColor, m_pTexture);
+        D3DRender::SetMatrixMode(2);
+        D3DRender::PopCurrentMatrix();
+    }
+}
+
+// PC 0x005DB920
+void CAurGUIImageInternal::Draw(const AurGUIDrawData& cData)
+{
+    if (g_nAntiAliasEnabled)
+        Dx9State::SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, FALSE);
+
+    if (cData.m_bBuffered)
+        DrawBuffered(cData);
+    else
+        DrawUnbuffered(cData);
+
+    if (g_nAntiAliasEnabled)
+        Dx9State::SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, TRUE);
+}
+
+// PC 0x005DB9C0
+void CAurGUIImageInternal::DrawUnbuffered(const AurGUIDrawData& cData)
+{
+    float fViewportWidth = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
+    float fViewportHeight = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
+    float fX = cData.m_nX / fViewportWidth;
+    float fY = cData.m_nY / fViewportHeight;
+    float fWidth = cData.m_nWidth / fViewportWidth;
+    float fHeight = cData.m_nHeight / fViewportHeight;
+
+    int anCorners[4];
+    SetupDrawingTransforms(anCorners, fX, fY, fWidth, fHeight, cData.m_nMapping,
+                           cData.m_fRotation, cData.m_bRotateCentered);
+    RenderVertexVT aVertices[8];
+    int nVertices;
+    SetupDrawingVertices(aVertices, nVertices, anCorners, fX, fY, fWidth, fHeight,
+                         cData.m_fTilesX, cData.m_fTilesY, cData.m_bSplitHalves, cData.m_bSmooth);
+
+    int nColor;
+    if (equal(cData.m_vColor, Vector(-1.0f, -1.0f, -1.0f)))
+    {
+        nColor = ((int)(GetViewportAlpha() * cData.m_fAlpha * 255.0f) << 24) | 0xFFFFFF;
+    }
+    else
+    {
+        int nRed;
+        int nGreen;
+        int nBlue;
+        int nAlpha;
+        roundToInt(nRed, cData.m_vColor.m_fX * 255.0f);
+        roundToInt(nGreen, cData.m_vColor.m_fY * 255.0f);
+        roundToInt(nBlue, cData.m_vColor.m_fZ * 255.0f);
+        roundToInt(nAlpha, GetViewportAlpha() * cData.m_fAlpha * 255.0f);
+        nColor = nBlue | ((nGreen | ((nRed | (nAlpha << 8)) << 8)) << 8);
+    }
+
+    D3DRender::DrawGuiElement(false, aVertices, nVertices, &m_cMaterial, NULL, nColor, NULL);
+    D3DRender::SetMatrixMode(2);
+    D3DRender::PopCurrentMatrix();
+}
+
+// PC 0x005DBBD0
+void CAurGUIImage::FlushBuffer(float fAlpha)
+{
+    if (cm_nGUIBufferSizeUsed > 0)
+    {
+        AurTextureMakeCurrent();
+        if (cm_bIsVTC)
+        {
+            D3DRender::DrawGuiElement(true, cm_fGUIBuffer, cm_nGUIBufferSizeUsed / 6, cm_pMaterial, NULL, 0, NULL);
+        }
+        else
+        {
+            unsigned int nColor = ((int)(GetViewportAlpha() * fAlpha * 255.0f) << 24) | 0xFFFFFF;
+            D3DRender::DrawGuiElement(false, cm_fGUIBuffer, cm_nGUIBufferSizeUsed / 5, cm_pMaterial, NULL, nColor, NULL);
+        }
+    }
+    cm_nGUIBufferSizeUsed = 0;
+}
+
+// PC 0x005DBC90
+int CAurGUIImageInternal::GetImageHeight()
+{
+    int nHeight = m_nImageHeight;
+    if (nHeight == -1)
+    {
+        unsigned char bLoaded = m_cMaterial.m_pTexture0->IsFullyLoaded();
+        nHeight = m_cMaterial.m_pTexture0->GetHeight();
+        if (bLoaded)
+            m_nImageHeight = nHeight;
+    }
+    return nHeight;
+}
+
+// PC 0x005DBCC0
+int CAurGUIImageInternal::GetImageWidth()
+{
+    int nWidth = m_nImageWidth;
+    if (nWidth == -1)
+    {
+        unsigned char bLoaded = m_cMaterial.m_pTexture0->IsFullyLoaded();
+        nWidth = m_cMaterial.m_pTexture0->GetWidth();
+        if (bLoaded)
+            m_nImageWidth = nWidth;
+    }
+    return nWidth;
+}
+
+// PC 0x005DBCF0
+int CAurGUIImageInternal::GetNumX()
+{
+    int nNumX = m_nNumX;
+    if (nNumX == -1)
+    {
+        unsigned char bLoaded = m_cMaterial.m_pTexture0->IsFullyLoaded();
+        nNumX = m_cMaterial.m_pTexture0->GetNumX();
+        if (bLoaded)
+            m_nNumX = nNumX;
+    }
+    return nNumX;
+}
+
+// PC 0x005DBD20
+int CAurGUIImageInternal::GetNumY()
+{
+    int nNumY = m_nNumY;
+    if (nNumY == -1)
+    {
+        unsigned char bLoaded = m_cMaterial.m_pTexture0->IsFullyLoaded();
+        nNumY = m_cMaterial.m_pTexture0->GetNumY();
+        if (bLoaded)
+            m_nNumY = nNumY;
+    }
+    return nNumY;
+}
+
+// PC 0x005DBD50
+int CAurGUIImageInternal::GetImageTID()
+{
+    return m_nImageTID;
+}
+
+// PC 0x005DBD60
+AurGUIDrawData::AurGUIDrawData()
+{
+    m_nX = 0;
+    m_nY = 0;
+    m_nWidth = 0;
+    m_nHeight = 0;
+    m_nMapping = 0;
+    m_fRotation = 0.0f;
+    m_bRotateCentered = false;
+    m_vColor = Vector(-1.0f, -1.0f, -1.0f);
+    m_fAlpha = 1.0f;
+    m_fTilesX = 1.0f;
+    m_fTilesY = 1.0f;
+    m_bBuffered = false;
+    m_bSplitHalves = false;
+}
+
+// PC 0x005DBDB0
+void AurGUIDrawData::SetExtent(int nX, int nY, int nWidth, int nHeight)
+{
+    m_nX = (int)(nX * g_ScrXScale);
+    m_nY = (int)(nY * g_ScrYScale);
+    m_nWidth = (int)(nWidth * g_ScrXScale);
+    m_nHeight = (int)(nHeight * g_ScrYScale);
+}
+
+// PC 0x005DBE50
+void AurGUIDrawData::SetTiles(float fTilesX, float fTilesY)
+{
+    m_fTilesX = fTilesX;
+    m_fTilesY = fTilesY;
+}
+
+// PC 0x005DBE70
+void AurGUIDrawData::SetTransforms(unsigned char nMapping, float fRotation, bool bRotateCentered)
+{
+    m_nMapping = nMapping;
+    m_fRotation = fRotation;
+    m_bRotateCentered = bRotateCentered;
+}
+
+// PC 0x005DBE90
+void AurGUIDrawData::SetColor(const Vector& vColor, float fAlpha)
+{
+    m_vColor = vColor;
+    m_fAlpha = fAlpha;
+}
+
+// PC 0x005DBED0
+CAurGUIStringInternal::~CAurGUIStringInternal()
+{
+    delete[] m_sString;
+    m_sString = 0;
+    m_nPositionX = 0;
+    m_nPositionY = 0;
+    m_nWidth = 0;
+    m_nHeight = 0;
+}
+
+// TODO 0x005DC0B0 CAurGUIStringInternal::Draw(float)
+
+// PC 0x005DC580
+CAurGUIImageInternal::~CAurGUIImageInternal()
+{
+    if (cm_pMaterial == &m_cMaterial)
+    {
+        FlushBuffer(cm_fAlpha);
+        cm_nGUITID = 0;
+        cm_pMaterial = 0;
+    }
+    ClearTextures();
+}
+
+// PC 0x005DC7D0
+void CAurGUIImageInternal::DrawBuffered(const AurGUIDrawData& cData)
+{
+    float fViewportWidth = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
+    float fViewportHeight = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
+    float fX = cData.m_nX / fViewportWidth;
+    float fY = cData.m_nY / fViewportHeight;
+    float fWidth = cData.m_nWidth / fViewportWidth;
+    float fHeight = cData.m_nHeight / fViewportHeight;
+    bool bColored = cData.m_vColor.m_fX != -1.0f || cData.m_vColor.m_fY != -1.0f ||
+                    cData.m_vColor.m_fZ != -1.0f;
+
+    if (m_nImageTID == -1)
+        m_nImageTID = AurTextureGetTID(m_cMaterial.m_pTexture0);
+    int nTID = m_nImageTID;
+
+    int nFloats = (bColored ? 6 : 4) * (cData.m_bSplitHalves ? 8 : 4);
+    if (nTID != cm_nGUITID || bColored != cm_bIsVTC || cData.m_fAlpha != cm_fAlpha ||
+        cm_nGUIBufferSizeUsed + nFloats >= 2048)
+    {
+        FlushBuffer(cm_fAlpha);
+        cm_nGUITID = nTID;
+        cm_pMaterial = &m_cMaterial;
+        cm_bIsVTC = bColored;
+        cm_fAlpha = cData.m_fAlpha;
+    }
+
+    int anCorners[4];
+    SetupDrawingTransforms(anCorners, fX, fY, fWidth, fHeight, cData.m_nMapping,
+                           cData.m_fRotation, cData.m_bRotateCentered);
+    RenderVertexVT aVertices[8];
+    int nVertices;
+    SetupDrawingVertices(aVertices, nVertices, anCorners, fX, fY, fWidth, fHeight,
+                         cData.m_fTilesX, cData.m_fTilesY, cData.m_bSplitHalves, cData.m_bSmooth);
+
+    float* pBuffer = &cm_fGUIBuffer[cm_nGUIBufferSizeUsed];
+    if (bColored)
+    {
+        unsigned int nColor = (int)(cData.m_vColor.m_fZ * 255.0f) |
+                              (((int)(cData.m_vColor.m_fY * 255.0f) |
+                                (((int)(cData.m_vColor.m_fX * 255.0f) |
+                                  ((int)(GetViewportAlpha() * cData.m_fAlpha * 255.0f) << 8)) << 8)) << 8);
+        RenderVertexVTC* pVertex = (RenderVertexVTC*)pBuffer;
+        for (int i = 0; i < nVertices; i++)
+        {
+            pVertex->position[0] = aVertices[i].position[0];
+            pVertex->position[1] = aVertices[i].position[1];
+            pVertex->position[2] = aVertices[i].position[2];
+            pVertex->u = aVertices[i].u;
+            *(unsigned int*)pVertex->color = nColor;
+            pVertex->v = aVertices[i].v;
+            pVertex++;
+        }
+    }
+    else
+    {
+        RenderVertexVT* pVertex = (RenderVertexVT*)pBuffer;
+        for (int i = 0; i < nVertices; i++)
+        {
+            pVertex->position[0] = aVertices[i].position[0];
+            pVertex->position[1] = aVertices[i].position[1];
+            pVertex->position[2] = aVertices[i].position[2];
+            pVertex->u = aVertices[i].u;
+            pVertex->v = aVertices[i].v;
+            pVertex++;
+        }
+    }
+    cm_nGUIBufferSizeUsed += nFloats;
+
+    D3DRender::SetMatrixMode(2);
+    D3DRender::PopCurrentMatrix();
+}
+
+// PC 0x005DCAD0
+void CAurGUIImageInternal::SetTexture(char* sTexture)
+{
+    ClearTextures();
+    m_cMaterial.InitializeTextures(sTexture, NULL, NULL, NULL);
+    m_nImageTID = -1;
+    m_nNumY = -1;
+    m_nNumX = -1;
+    m_nImageWidth = -1;
+    m_nImageHeight = -1;
+}
+
+// PC 0x005DCB20
+CAurGUIBitfield* NewCAurGUIBitfield()
+{
+    return new CAurGUIBitfieldInternal();
+}
+
+// PC 0x005DCBD0
+CAurGUIStringInternal::CAurGUIStringInternal(char* sString, char* sFont, Vector vColor)
+{
+    if (sFont)
+        m_nFont = m_cCacheFontManager->LoadFont(sFont);
+    else
+        m_nFont = -1;
+
+    m_nStringSize = MultiByteToWideChar(CP_UTF8, 0, sString, -1, m_sString, 0);
+    m_sString = new wchar_t[m_nStringSize];
+    MultiByteToWideChar(CP_UTF8, 0, sString, -1, m_sString, m_nStringSize);
+    m_sString[m_nStringSize - 1] = 0;
+    m_vColor = vColor;
+    m_nCursorIndex = -1;
+    m_nAlignmentBits = ALIGNMENT_LEFT | ALIGNMENT_TOP;
+    m_nPositionX = 0;
+    m_nPositionY = 0;
+    m_nWidth = 0;
+    m_nHeight = 0;
+    m_fScale = LTI_GetFontScale();
+    m_cCacheFontManager->CreateInstance(m_nFont);
+    m_lstLineWidth.m_nCount = 0;
+    m_lstLineLength.m_nCount = 0;
+}
+
+// PC 0x005DCD10
+void CAurGUIStringInternal::WrapStrings(int nWidth)
+{
+    int nBreak = 0;
+    if (m_nPositionX != 0 || m_nWidth != 0)
+    {
+        wchar_t* pChar = m_sString;
+        if (pChar && *pChar)
+        {
+            m_lstLineWidth.m_nCount = 0;
+            m_lstLineLength.m_nCount = 0;
+            if (ForceLoad())
+            {
+                CMetaFont* pMetaFont = m_cCacheFontManager->GetMetaFont(m_nFont);
+                CFontCache* pFontCache = m_cCacheFontManager->GetFontCache(m_nFont);
+                int nLastBreak = 0;
+                int nIndex = 0;
+                float fLineWidth = 0.0f;
+                float fWordWidth = 0.0f;
+                float fMaxWidth = 0.0f;
+                if (nWidth < 0)
+                    nWidth = m_nWidth;
+                float fWidth = (float)nWidth;
+                float fHeight = pMetaFont->GetHeight();
+                int nStart = 0;
+                m_lstLineLength.Add(nStart);
+                do
+                {
+                    if (*pChar == 0)
+                        break;
+
+                    CharPair cPair;
+                    cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
+                    cPair.m_wChar = *pChar;
+                    CharInfo* pInfo = pFontCache->GetChar(cPair);
+                    if (pInfo == NULL || pInfo->m_nCacheState == 0xFF)
+                        return;
+
+                    float fFontScale;
+                    if (pMetaFont->IsEaChar(cPair.m_wChar))
+                        fFontScale = pMetaFont->m_fEaScale;
+                    else
+                        fFontScale = pMetaFont->m_fScale;
+                    int nABCWidth = pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC;
+                    float fCharWidth = nABCWidth * m_fScale * fFontScale;
+                    if (fCharWidth == 0.0f)
+                        fCharWidth = fHeight * 0.5f;
+
+                    bool bNewLine = *pChar == L'\n';
+                    if (bNewLine ||
+                        WordWrap_CanBreakLineAt(pChar, m_sString + m_lstLineLength[m_lstLineLength.m_nCount - 1]))
+                    {
+                        nBreak = nIndex;
+                        nLastBreak = nIndex;
+                        fWordWidth = 0.0f;
+                        if (bNewLine && pChar[1] == 0)
+                            break;
+                    }
+
+                    if (fWidth - 6.0f <= fCharWidth + fLineWidth || bNewLine)
+                    {
+                        if (nBreak != 0)
+                        {
+                            wchar_t wBreak = m_sString[nBreak];
+                            if (wBreak == L'\t' || wBreak == L'\r' || wBreak == L' ' || wBreak == 0x3000)
+                                m_lstLineLength.Add(nBreak + 1);
+                            else
+                                m_lstLineLength.Add(nLastBreak);
+                            nLastBreak = (int)(fLineWidth - fWordWidth);
+                            m_lstLineWidth.Add(nLastBreak);
+                            nBreak = 0;
+                        }
+                        else
+                        {
+                            m_lstLineLength.Add(nIndex + bNewLine);
+                            nLastBreak = (int)fLineWidth;
+                            m_lstLineWidth.Add(nLastBreak);
+                            nBreak = nIndex;
+                            fWordWidth = 0.0f;
+                        }
+                        nLastBreak = nBreak;
+                        if (fLineWidth > fMaxWidth)
+                            fMaxWidth = fLineWidth;
+                        fLineWidth = fWordWidth;
+
+                        int nSkipped = 0;
+                        do
+                        {
+                            wchar_t wSpace = *pChar;
+                            if (wSpace != L'\t' && wSpace != L'\r' && wSpace != L' ' && wSpace != 0x3000)
+                                break;
+                            pChar++;
+                            nSkipped++;
+                        } while (pChar);
+                        if (nSkipped > 0)
+                        {
+                            nIndex += nSkipped - 1;
+                            pChar--;
+                        }
+                    }
+
+                    fLineWidth += fCharWidth;
+                    fWordWidth += fCharWidth;
+                    if (!pChar)
+                        break;
+                    nIndex++;
+                    pChar++;
+                } while (pChar);
+
+                int nLineWidth = (int)fLineWidth;
+                m_lstLineWidth.Add(nLineWidth);
+            }
+        }
+    }
+}
+
+// TODO 0x005DD130 CAurGUIStringInternal::GetIdealPixelHeight(int)
+
+// TODO 0x005DD300 CAurGUIStringInternal::GetIdealPixelWidth(int)
+
+// PC 0x005DD6C0
+CAurGUIImageInternal::CAurGUIImageInternal(char* sTexture)
+{
+    SetTexture(sTexture);
+}
+
+// PC 0x005DD770
+CAurGUIImageInternal* NewCAurGUIImage(char* sTexture)
+{
+    if (sTexture == NULL)
+        return new CAurGUIImageInternal();
+    return new CAurGUIImageInternal(sTexture);
+}
+
+// PC 0x005DD800
+CAurGUIStringInternal* NewCAurGUIString(char* sString, char* sFont, const Vector& vColor)
+{
+    return new CAurGUIStringInternal(sString, sFont, vColor);
+}

@@ -133,6 +133,13 @@ extern int rendervolumesassolids;
 extern int g_nScreenWidth;
 extern int g_nScreenHeight;
 
+struct RenderVertexVT
+{
+    float position[3];
+    float u;
+    float v;
+};
+
 struct RenderVertexVTC
 {
     float position[3];
@@ -142,6 +149,7 @@ struct RenderVertexVTC
 };
 
 class CAurTexture;
+class CBaseMaterial;
 class ImmRender;
 
 struct TextureInfo
@@ -248,6 +256,8 @@ public:
     static void ShutdownBrightenCurves();
 
     static IDirect3DDevice9* cm_lpd3dDevice;
+    static D3DCOLOR cm_pfClearColor;
+    static DWORD cm_dwClearStencil;
     static CAurTexture* m_pShockDistortionTexture;
     static CAurTexture* m_pAccumulationMaskTexture;
     static int cm_nResetAliasingMode;
@@ -275,7 +285,16 @@ public:
     {
         cm_dwCurrentTransformState = nMode;
     }
+    static void PushCurrentMatrix();
     static void PopCurrentMatrix();
+    static void LoadMatrixIdentity();
+    static void Translate(float fX, float fY, float fZ);
+    static void Rotate(float fAngle, float fX, float fY, float fZ);
+    static void Scale(float fX, float fY, float fZ);
+    static void SetOrthoTransform(double fLeft, double fRight, double fBottom, double fTop,
+                                  double fNear, double fFar);
+    static void DrawGuiElement(bool bTextured, void* pVertices, int nPrimitives, CBaseMaterial* pMaterial,
+                               CAurTexture* pTexture, unsigned long nColor, IDirect3DTexture9* pD3DTexture);
     static void SetViewPort(int nX, int nY, int nWidth, int nHeight);
     static void Shutdown(int bReleaseRenderer);
     static void GetViewPort(int* pViewPort);

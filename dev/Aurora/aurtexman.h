@@ -55,6 +55,7 @@ void AurTextureForceControllerUpdate();
 void AurTextureAddRef(CAurTexture* pTexture);
 void AurTextureRelease(CAurTexture* pTexture);
 CAurTexture* AurTextureGet(const char* sName);
+unsigned int AurTextureGetTID(CAurTexture* pTexture);
 CAurTexture* AurTextureGet(char* sName, CAurTexture* pReference, char* sExtra,
                            int* pTXI, int nNumTXI);
 char* AurTextureFind(char* sName, char* sExtra, int* pTXI, int nNumTXI);
@@ -378,6 +379,8 @@ struct FontVertex
     float m_fV;
 };
 
+class CCacheFontManager;
+
 class CAurFont
 {
 public:
@@ -386,6 +389,7 @@ public:
     ~CAurFont();
 
     static List<CAurFont*> s_LoadedFontList;
+    static CCacheFontManager m_cCacheFontManager;
 
     int m_nLoadedFontIndex;
     char m_abReserved[20];
