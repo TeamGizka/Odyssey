@@ -38,14 +38,16 @@ private:
     ECBase::ECDynArray<Observer*>* m_pObservers;
 };
 
+struct MessageType;
+
 class MessageReceiver
 {
 public:
+    virtual MessageType* GetType() const;
+    virtual MessageReceiver* Clone() const;
+    virtual void RegisterType();
+    virtual void RegisterMessageHandlers();
     virtual ~MessageReceiver();
-    virtual bool ReceiveMessage(void* pMessage);
-    virtual bool HandleMessage(void* pMessage);
-    virtual void RegisterHandlers();
-    virtual void UnregisterHandlers();
 
 private:
     void* m_pHandlers;

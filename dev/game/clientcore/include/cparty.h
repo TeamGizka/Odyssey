@@ -1,19 +1,308 @@
 #ifndef CPARTY_H
 #define CPARTY_H
 
-class CCParty
+#include <set>
+#include <hash_map>
+
+#include "cgameobject.h"
+#include "Inventory.h"
+#include "Message.h"
+#include "ObjectIDLookupPolicies.h"
+#include "../SmartData/SmartObject.h"
+#include "../Shared/BaseClasses/ECDynArray.h"
+#include "../Shared/BaseClasses/ECString.h"
+#include "../Shared/TlkString.h"
+#include "../Shared/Math/Vector.h"
+
+class CCCreature;
+class CCItem;
+class CCArea;
+class CCParty;
+class Alert;
+class MutableGFF;
+class CResGFF;
+struct CResStruct;
+
+typedef SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> BoolAttribute;
+typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> IntAttribute;
+typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> UIntAttribute;
+typedef SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> FloatAttribute;
+typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ObjectIDAttribute;
+typedef SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> ObjectIDArrayAttribute;
+typedef SmartData::Attribute<ECBase::ECDynArray<BoolAttribute>, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> BoolArrayAttribute;
+
+class HideAlertMessage : public Messages::Message
 {
 public:
-    bool IsInCombat() const;
-    static int GetControlledIndex();
-    static int IsPartyMember(unsigned int nId);
-    int GetSelectedCount() const;
-    unsigned int GetSelectedCreature() const;
+    HideAlertMessage(int a_nAlert) : m_nAlert(a_nAlert) {}
+    virtual Messages::MessageType* GetType() const;
+    virtual Messages::Message* Clone() const;
+    virtual void RegisterType() const;
+    virtual bool IsDuplicate(const Messages::Message* a_pMessage) const;
+    virtual const ECBase::ECString& GetName() const;
 
-    unsigned char  m_aPartyState[88];
-    unsigned int*  m_pMembers;
-    unsigned char  m_aSelectionState[4];
-    void*          m_pFollowing;
+    int m_nAlert;
+};
+
+class HideUberAlertMessage : public Messages::Message
+{
+public:
+    virtual Messages::MessageType* GetType() const;
+    virtual Messages::Message* Clone() const;
+    virtual void RegisterType() const;
+    virtual const ECBase::ECString& GetName() const;
+};
+
+class FocusCameraOnObject : public Messages::GameMessage
+{
+public:
+    FocusCameraOnObject(unsigned int a_nObjectId) : m_nObjectId(a_nObjectId) {}
+    virtual Messages::MessageType* GetType() const;
+    virtual Messages::Message* Clone() const;
+    virtual void RegisterType() const;
+    virtual const ECBase::ECString& GetName() const;
+
+    unsigned int m_nObjectId;
+};
+
+class SelectCharacterMessage;
+class SelectNextCharacterMessage;
+class SelectPreviousCharacterMessage;
+class SelectPartyMemberIndexMessage;
+class ToggleFullPartySelectMessage;
+class ToggleHoldPartyMessage;
+class ToggleRunWalkMessage;
+class ApplyPartyPickerChangesMessage;
+
+class PartyMemberApproval : public SmartData::SmartObject
+{
+public:
+    PartyMemberApproval();
+    virtual ~PartyMemberApproval();
+
+    ObjectIDAttribute m_attrObjectID;
+    IntAttribute m_attrApproval;
+    SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrDesc;
+};
+
+class PartyPickerEntry : public SmartData::SmartObject
+{
+public:
+    PartyPickerEntry();
+    virtual ~PartyPickerEntry();
+
+    UIntAttribute m_attrObjectID;
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrTag;
+    IntAttribute m_attrState;
+    SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrName;
+    SmartData::Attribute<CCCreature*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrCreature;
+};
+
+class Notifications : public SmartData::SmartObject
+{
+public:
+    Notifications();
+    virtual ~Notifications();
+    void Update(float a_fDeltaTime);
+    void OnItemAcquired(CCItem* a_pItem);
+
+    ECBase::ECDynArray<unsigned int> m_aPendingAlerts;
+    SmartData::Attribute<ECBase::ECDynArray<Alert*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAlerts;
+    SmartData::Attribute<ECBase::ECDynArray<Alert*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrUberAlerts;
+    unsigned char m_aNotificationState[68];
+};
+
+class ObjectIDSet
+{
+public:
+    ObjectIDSet(int a_nOwner);
+    ~ObjectIDSet();
+    void Clear();
+
+    std::set<unsigned int> m_setObjects;
+    int* m_pOwner;
+};
+
+struct TrackedCreatureInfo
+{
+    unsigned int m_nTracker;
+    int m_nDistance;
+    bool m_bTracked;
+    bool m_bHostile;
+};
+
+struct SurvivalFlags
+{
+    unsigned char m_bShowHostiles : 1;
+    unsigned char m_bShowNeutrals : 1;
+    unsigned char m_bShowFriendlies : 1;
+    unsigned char m_bShowLevels : 1;
+    unsigned char m_bShowRanks : 1;
+    unsigned char m_bHasTracking : 1;
+};
+
+const int APPROVAL_MIN = -100;
+const int APPROVAL_MAX = 100;
+
+class PartyGameData
+{
+public:
+    PartyGameData();
+    void LoadFromGFF(MutableGFF& a_GFF);
+};
+
+class PartyFormation
+{
+public:
+    PartyFormation();
+    void Update(CCParty* a_pParty);
+    static bool GetFollowerPosition(unsigned int a_nLeader, int a_nFollowerIndex, Vector3& a_vPosition);
+
+    float m_aFormationData[11];
+};
+
+class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPossessor
+{
+public:
+    CCParty(void* a_pOwner, unsigned int a_nId);
+    virtual ~CCParty();
+
+    virtual unsigned int GetPossessorId() const;
+    virtual void OnItemAddFailed(const bool& a_bFull);
+    virtual bool IsPossessorValid() const;
+    virtual void OnInventoryChanged();
+    virtual void OnItemAdded(CCItem* a_pItem);
+    virtual void OnItemRemoved(CCItem* a_pItem);
+    virtual void Notify(Messages::Message* a_pMessage);
+
+    virtual Messages::MessageType* GetType() const;
+    virtual CCParty* Clone() const;
+    virtual void RegisterType();
+    virtual void RegisterMessageHandlers();
+
+    bool HandleMessage(const SelectCharacterMessage& a_Message);
+    bool HandleMessage(const SelectNextCharacterMessage& a_Message);
+    bool HandleMessage(const SelectPreviousCharacterMessage& a_Message);
+    bool HandleMessage(const SelectPartyMemberIndexMessage& a_Message);
+    bool HandleMessage(const ToggleFullPartySelectMessage& a_Message);
+    bool HandleMessage(const ToggleHoldPartyMessage& a_Message);
+    bool HandleMessage(const ToggleRunWalkMessage& a_Message);
+    bool HandleMessage(const HideAlertMessage& a_Message);
+    bool HandleMessage(const HideUberAlertMessage& a_Message);
+    bool HandleMessage(const ApplyPartyPickerChangesMessage& a_Message);
+
+    void FocusCameraOn(unsigned int a_nId);
+    void LoadFromGFF(MutableGFF& a_GFF);
+    void CreateGameData();
+    unsigned int GetLeader() const;
+    unsigned int GetHero() const;
+    int GetPoolMemberCount() const;
+    int GetPartySize() const;
+    bool IsPerceivingHostiles() const;
+    void AddItemToMembers(CCItem* a_pItem);
+    void RemoveItemFromMembers(CCItem* a_pItem);
+    CCArea* GetLeaderArea() const;
+    void UpdateMemberStatus();
+    int GetSelectedMask() const;
+    void ApplyMemberQuickbars();
+    void ClearMemberQuickbars();
+    bool GetMemberNear(const Vector3& a_vPosition, float a_fRangeSquared, unsigned int& a_nId) const;
+    void SetHero(CCCreature* a_pHero);
+    void SetInventoryOwner(unsigned int a_nId);
+    int GetApprovalLevel() const;
+    int IsMember(unsigned int a_nId) const;
+    bool IsPoolMember(unsigned int a_nId) const;
+    void ShowMemberWeapons();
+    void HideMemberWeapons();
+    bool IsMemberId(unsigned int a_nId) const;
+    int FindMember(unsigned int a_nId) const;
+    int IsNonPartyMember(unsigned int a_nId) const;
+    void Update(float a_fDeltaTime);
+    void RegisterWithGUI();
+    void ChangeApproval(unsigned int a_nId, int a_nChange);
+    void SetApprovalDescription(unsigned int a_nId, const TlkString& a_Desc);
+    int GetFollowerIndex(unsigned int a_nLeader, unsigned int a_nFollower);
+    bool RemoveNonPartyMember(unsigned int a_nId);
+    void UpdateCampState();
+    void UpdateSurvival();
+    static bool GetFormationPosition(unsigned int a_nLeader, unsigned int a_nFollower, Vector3& a_vPosition);
+    void MoveFollowersToLeader();
+    unsigned int GetTrackedTracker(unsigned int a_nId);
+    void SetTrackedTracker(unsigned int a_nId, unsigned int a_nTracker);
+    int GetTrackedDistance(unsigned int a_nId);
+    void SetTrackedDistance(unsigned int a_nId, bool a_bTracked);
+    bool IsTracked(unsigned int a_nId);
+    void SetTrackedHostile(unsigned int a_nId, bool a_bHostile);
+    bool IsTrackedHostile(unsigned int a_nId);
+    static bool GetFormationPositionFromPlayer(unsigned int a_nFollower, Vector3& a_vPosition);
+    void UpdateTrackedCreatures(float a_fDeltaTime);
+    int GetApproval(unsigned int a_nId);
+    static void GetObjectIDs(ECBase::ECDynArray<unsigned int>& a_aIds, const ECBase::ECDynArray<CCObject*>& a_aObjects);
+    bool AddNonPartyMember(unsigned int a_nId);
+
+public:
+    UIntAttribute m_attrPartyPickerGUIStatus;
+    BoolAttribute m_attrAutoLevelDefault;
+    BoolAttribute m_attrQuickbarLocked;
+    BoolAttribute m_attrHoldPositions;
+    FloatAttribute m_attrQuickbarExpandValue;
+    int m_nMaxLevel;
+    ObjectIDArrayAttribute m_attrMembers;
+    BoolArrayAttribute m_attrMemberSelected;
+    ObjectIDArrayAttribute m_attrSummons;
+    BoolArrayAttribute m_attrSummonSelected;
+    ObjectIDArrayAttribute m_attrFollowers;
+    IntAttribute m_attrSelectableMemberCount;
+    IntAttribute m_attrSelectedCount;
+    ObjectIDAttribute m_attrSelectedChar;
+    ECBase::ECDynArray<unsigned int> m_aSelectionOrder;
+    SmartData::Attribute<ECBase::ECDynArray<CCCreature*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrSelectedCreatures;
+    UIntAttribute m_attrMaxMembers;
+    IntAttribute m_attrSurvivalSkill;
+    BoolAttribute m_attrCapturedOnDeath;
+    void* m_pOwner;
+    int m_nControlledIndex;
+    ObjectIDAttribute m_attrLeader;
+    ObjectIDAttribute m_attrHero;
+    unsigned int m_nPendingLeader;
+    Inventory* m_pInventory;
+    PartyGameData* m_pGameData;
+    ECBase::ECDynArray<CCCreature*> m_aCreatures;
+    float m_fUpdateTimer;
+    float m_fTotalTime;
+    PartyFormation* m_pFormation;
+    unsigned int m_nLastLeader;
+    ECBase::ECDynArray<unsigned int> m_aMembers;
+    ObjectIDArrayAttribute m_attrPoolMembers;
+    ECBase::ECDynArray<unsigned int> m_aNonPartyMembers;
+    SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrPartyPickerList;
+    ObjectIDArrayAttribute m_attrTrackedCreatures;
+    stdext::hash_map<unsigned int, TrackedCreatureInfo> m_mapTrackedCreatures;
+    float m_fTrackingTimer;
+    unsigned int m_nTrackingIndex;
+    unsigned int m_nTrackingCount;
+    bool m_bTrackingDirty;
+    bool m_bTrackingEnabled;
+    BoolAttribute m_attrInCamp;
+    ECBase::ECDynArray<unsigned int> m_aCampMembers;
+    SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrApproval;
+    Vector3 m_vLastLeaderPosition;
+    Notifications m_Notifications;
+    int m_nSurvivalLevel;
+    ObjectIDSet m_SurvivalTargets;
+    int m_nSurvivalRange;
+    float m_fSurvivalRadius;
+    SurvivalFlags m_SurvivalFlags;
+    std::set<unsigned int> m_setPerceived;
+    ECBase::ECDynArray<unsigned int> m_aAlertQueue;
+    bool m_bShowAlerts;
+    ECBase::ECString m_sHeroName;
+    ECBase::ECString m_sHeroBackground;
+    ECBase::ECString m_sUberAlertTitle;
+    bool m_bFirstUpdate;
+    bool m_bInventoryFull;
+    bool m_bRegistered;
+    bool m_bBackpackFullReported;
 };
 
 #endif // CPARTY_H

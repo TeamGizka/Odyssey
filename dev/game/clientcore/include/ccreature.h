@@ -2,15 +2,101 @@
 #define CCREATURE_H
 
 #include "cobject.h"
+#include "Inventory.h"
 
-class CCCreature : public CCObject
+class CCreatureAttribute;
+class CCItem;
+class PartyTactics;
+
+class CCCreatureStats
+{
+public:
+    bool HasAbility(int a_nAbility, const ECBase::ECString& a_sSourceTag, unsigned int a_nSourceId);
+    bool HasAbility(int a_nAbility, int a_nType);
+    int GetBackground() const;
+    void UpdateAbilities();
+    void UpdateModifiers();
+};
+
+class CreatureQuickbar
+{
+public:
+    unsigned char m_aQuickbarData[76];
+    bool          m_bDirty;
+};
+
+class AbilityQuickbar
+{
+public:
+    unsigned char m_aQuickbarData[92];
+    bool          m_bDirty;
+    unsigned char m_aAbilityData[39];
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrOwner;
+};
+
+class CreatureQuickbarSet
+{
+public:
+    unsigned char m_aQuickbarHeader[8];
+    SmartData::Attribute<CreatureQuickbar*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrMainQuickbar;
+    SmartData::Attribute<CreatureQuickbar*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrCombatQuickbar;
+    SmartData::Attribute<AbilityQuickbar*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAbilityQuickbar;
+};
+
+class CreatureController
+{
+public:
+    void Refresh();
+};
+
+const int ABILITY_INVALID = 200000;
+
+class CCCreature : public CCObject, public ItemPossessor
 {
 public:
     int GetAttackRecoveryAnimation();
     int GetRecoveryAnimation();
+    bool IsPerceivingHostiles() const;
+    void GrantItemAbility(int a_nAbility, CCItem* a_pItem);
+    void RevokeItemAbility(int a_nAbility, const ECBase::ECString& a_sSourceTag, bool a_bKeep);
+    CCItem* FindAbilityItem(int a_nAbility, const ECBase::ECString& a_sSourceTag, bool a_bEquippedOnly);
+    void UpdateQuickbars();
+    void RefreshAbilities();
+    CreatureController* GetController() const;
+    void UpdateTactics();
+    int GetEffectMask() const;
+    void RefreshQuickbar();
+    void ShowWeapons();
+    void HideWeapons();
+    void UpdatePartyStatus();
+    void SetFollowing(bool a_bFollowing);
+    bool IsSummoned() const;
+    void OnRemovedFromParty();
+    void OnAddedToParty();
+    bool IsDisabled() const;
+    virtual void OnLeftParty();
 
-    unsigned char m_aCreatureState[916];
+    unsigned char m_aCreatureHeader[228];
+    SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAttributes;
+    unsigned char m_aCreatureState[640];
+    SmartData::Attribute<CCCreatureStats*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrStats;
     bool          m_bIsHero;
+    unsigned char m_aCombatState[923];
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrUserSelected;
+    unsigned char m_aSelectionState[112];
+    SmartData::Attribute<CreatureQuickbarSet*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrQuickbars;
+    SmartData::Attribute<PartyTactics*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrTactics;
+    unsigned char m_aMapState[164];
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowAsAllyOnMap;
+};
+
+class CCItem : public CCObject
+{
+public:
+    unsigned char m_aItemState[480];
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrNewlyAcquired;
+    unsigned char m_aItemFlags[48];
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAbilityID;
 };
 
 class CCWaypoint : public CCObject

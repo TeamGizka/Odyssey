@@ -16,6 +16,7 @@ public:
     virtual void OnStopObserving(IObservable* a_pObservable);
     virtual ~Observer();
 
+    void Observe(IObservable* a_pObservable);
     void StopObserving(IObservable* a_pObservable);
 
 protected:

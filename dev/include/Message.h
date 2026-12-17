@@ -1,0 +1,42 @@
+#ifndef MESSAGE_H
+#define MESSAGE_H
+
+#include "../Shared/BaseClasses/ECString.h"
+#include "../Shared/Messages/Observable.h"
+
+namespace Messages
+{
+
+
+struct MessageType
+{
+    int          m_nId;
+    MessageType* m_pBase;
+};
+
+class Message
+{
+public:
+    Message();
+    Message(const Message& a_Message);
+    virtual MessageType* GetType() const;
+    virtual Message* Clone() const = 0;
+    virtual void RegisterType() const;
+    virtual void OnDispatched() {}
+    virtual ~Message();
+    virtual bool IsDuplicate(const Message* a_pMessage) const { return false; }
+
+    static int s_nMessageCount;
+};
+
+class GameMessage : public Message
+{
+public:
+    virtual const ECBase::ECString& GetName() const = 0;
+};
+
+bool Send(const Message& a_Message, MessageReceiver* a_pReceiver);
+
+}
+
+#endif // MESSAGE_H

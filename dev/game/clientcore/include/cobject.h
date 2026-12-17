@@ -348,6 +348,7 @@ public:
     void RemoveEventListener(int nEventType, unsigned int nListener);
     void AddAttachedObject(unsigned int nId);
     void RemoveAttachedObject(unsigned int nId);
+    void SetAsCameraTarget();
 
     static ECBase::ECDynArray<unsigned int> s_aAlwaysUpdateObjects;
     static float s_fAlwaysUpdateTime;

@@ -25,6 +25,10 @@ public:
     const T& GetData() const;
 
 protected:
+    InternalStorage() : m_Data() {}
+    explicit InternalStorage(const T& data) : m_Data(data) {}
+
+protected:
     T m_Data;
 };
 

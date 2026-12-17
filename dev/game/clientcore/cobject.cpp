@@ -776,7 +776,7 @@ void CCObject::SetLevelOfDetail(int nLevelOfDetail)
     {
         return;
     }
-    pAnimBase->SetLevelOfDetail(nLevel, !g_pAppManager->m_pParty->IsInCombat());
+    pAnimBase->SetLevelOfDetail(nLevel, !g_pAppManager->m_pGameModeController->IsInCombat());
 }
 
 // PC 0x00695E70
@@ -848,17 +848,17 @@ void CCObject::SnapToWalkmesh(int nSearchType, int nFlags)
     vPoint.z = GetHeightOffset(0) + vPoint.z;
     bool bFound;
     pWalkmesh->SnapPoint(vPoint, nSearchType, nFlags, bFound);
-    if (g_pAppManager == 0 || g_pAppManager->m_pParty == 0)
+    if (g_pAppManager == 0 || g_pAppManager->m_pGameModeController == 0)
     {
         return;
     }
-    CCParty* pParty = g_pAppManager->m_pParty;
-    int nIndex = CCParty::GetControlledIndex();
-    if (pParty->m_pMembers[nIndex] == 0 || pParty->m_pFollowing == 0)
+    int nIndex = g_pAppManager->m_pGameModeController->GetCurrentModeIndex();
+    GameModeController* pController = g_pAppManager->m_pGameModeController;
+    if (pController->m_pModes[nIndex] == 0 || pController->m_pCamera == 0)
     {
         return;
     }
-    Graphics::ICamera* pCamera = (Graphics::ICamera*)pParty->m_pFollowing;
+    Graphics::ICamera* pCamera = (Graphics::ICamera*)pController->m_pCamera;
     Vector3 vCamera(0.0f, 0.0f, 0.0f);
     if (pCamera)
     {
@@ -1417,7 +1417,7 @@ void CCObject::UpdatePlotIcon()
     ECBase::ECString sIcon(L"Default");
     if (m_bInteractive && g_pPlotManager && g_pPlotManager->m_attrEnabled.Get() && g_pAppManager->IsPlotIconDisplayEnabled())
     {
-        if (CCParty::IsPartyMember(m_idSelf.Get()) == 0)
+        if (g_pAppManager->GetParty()->IsMember(m_idSelf.Get()) == 0)
         {
             if (m_bPlotDestination)
             {
@@ -2419,7 +2419,7 @@ CCObject::~CCObject()
 {
     CCVisualEffectsManager::GetInstance()->RemoveObjectEffects(m_idSelf.Get(), 1);
     AnimBase::ReleaseObject(this);
-    if (g_pAppManager && g_pAppManager->m_pSessionManager)
+    if (g_pAppManager && g_pAppManager->m_pServerAIMaster)
     {
         m_lstCommands.Clear();
         if (m_pCommandOwner)
@@ -2427,7 +2427,7 @@ CCObject::~CCObject()
             CSAICommand::ClearOwner(&m_pCommandOwner);
         }
     }
-    if (m_pMovementData && g_pAppManager && g_pAppManager->m_pSessionManager)
+    if (m_pMovementData && g_pAppManager && g_pAppManager->m_pServerAIMaster)
     {
         delete (CMovementData*)m_pMovementData;
         m_pMovementData = 0;
@@ -2478,7 +2478,7 @@ CCObject::~CCObject()
             pChild->m_nAttachParent = (unsigned int)-1;
         }
     }
-    if (g_pAppManager && g_pAppManager->m_pSessionManager)
+    if (g_pAppManager && g_pAppManager->m_pServerAIMaster)
     {
         if (m_bRegisteredWithAI)
         {

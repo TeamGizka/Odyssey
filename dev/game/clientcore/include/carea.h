@@ -2,6 +2,7 @@
 #define CAREA_H
 
 #include "cgameobject.h"
+#include "../Shared/BaseClasses/ECString.h"
 #include "../Shared/Math/Vector.h"
 
 class CCObject;
@@ -11,6 +12,24 @@ class CCRoom
 public:
     unsigned char m_aRoomData[20];
     int           m_nRoomId;
+};
+
+struct AreaFlag
+{
+    AreaFlag(int a_nGroup, int a_nFlag) : m_nGroup(a_nGroup), m_nFlag(a_nFlag) {}
+
+    int m_nGroup;
+    int m_nFlag;
+};
+
+const int AREA_FLAG_CAMP = 5;
+
+class AreaFlags
+{
+public:
+    bool IsSet(const AreaFlag& a_Flag) const;
+
+    unsigned char m_aFlagData[16];
 };
 
 class CCArea : public CGameObject
@@ -32,9 +51,13 @@ public:
     static void OnObjectRemoved(unsigned int nId);
     void ProcessScriptEvent(void* pEvent);
 
-    unsigned char m_aLoadState[540];
+    unsigned char m_aLoadState[360];
+    ECBase::ECString m_sName;
+    unsigned char m_aLoadData[152];
     bool          m_bLoading;
-    unsigned char m_aAreaState[403];
+    unsigned char m_aAreaState[43];
+    AreaFlags     m_Flags;
+    unsigned char m_aAreaData[344];
     void*         m_pCurrentEvent;
     unsigned char m_aLightingState[608];
     void*         m_pAreaLighting;

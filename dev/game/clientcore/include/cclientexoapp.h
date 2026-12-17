@@ -2,6 +2,7 @@
 #define CCLIENTEXOAPP_H
 
 #include "../Shared/BaseClasses/ECString.h"
+#include "../include/Message.h"
 
 class CGameObject;
 class CCArea;
@@ -25,7 +26,27 @@ public:
     void*         m_pCommandFactory;
 
     void RemoveObject(CCObject* pObject);
+    void AddEvent(unsigned int nSource, unsigned int nTarget, int nEventType, void* pEvent);
     void AddEventDeltaTime(int nDelay, int nParam, unsigned int nSource, unsigned int nTarget, int nEventType, void* pEvent);
+};
+
+class GameModeController;
+
+class ProgressDisplay
+{
+public:
+    void Show();
+    void Update(float a_fDeltaTime, bool a_bForce);
+
+    unsigned char m_aDisplayData[56];
+};
+
+class CCPlayer
+{
+public:
+    unsigned char m_aPlayerState[88];
+    CCParty*      m_pParty;
+    unsigned int  m_nCreatureId;
 };
 
 class CPlotManager;
@@ -54,6 +75,7 @@ public:
     unsigned int GetPlayerCreatureId();
     CCCreature* GetPlayerCreature();
     CCModule* GetModule();
+    bool IsInCombatMode();
     CCParty* GetParty();
     bool IsInConversation();
     bool IsPlotIconDisplayEnabled();
@@ -64,12 +86,17 @@ public:
 
     unsigned char  m_aState[196];
     CAIMaster*     m_pAIMaster;
-    CSAIMaster*    m_pServerAIMaster;
+    unsigned char  m_aAIState[4];
     GameObjectArray* m_pObjectArray;
-    unsigned char  m_aModuleState[68];
-    CCParty*       m_pParty;
-    unsigned char  m_aSessionState[148];
-    void*          m_pSessionManager;
+    CCPlayer*      m_pPlayer;
+    unsigned char  m_aModuleState[64];
+    GameModeController* m_pGameModeController;
+    unsigned char  m_aLoadingState[4];
+    ProgressDisplay m_ProgressDisplay;
+    unsigned char  m_aDisplayState[4];
+    Messages::MessageReceiver* m_pGUIManager;
+    unsigned char  m_aSessionState[80];
+    CSAIMaster*    m_pServerAIMaster;
 };
 
 class CJournal

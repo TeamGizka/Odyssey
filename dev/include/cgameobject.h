@@ -55,7 +55,7 @@ public:
     virtual bool ReadDataFromGFF(MutableGFF& gff, int nVersion);
     virtual bool ReadDataFromGFF(CResGFF* pGFF, CResStruct* pStruct, int nFlags);
     virtual void GetDebugString(ECBase::ECString& sDebug);
-    virtual void OnCreated() {}
+    virtual void OnChanged() {}
     virtual void OnDestroyed() {}
     virtual void OnLoaded() {}
     virtual void OnGameModeChanged(int nGameMode) {}

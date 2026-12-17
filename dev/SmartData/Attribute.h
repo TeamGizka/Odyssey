@@ -13,25 +13,25 @@ class IAttribute
 public:
     virtual ~IAttribute() {}
     virtual unsigned int GetNameHash() const = 0;
+    virtual IAttribute* GetMember(unsigned int nNameHash) = 0;
+    virtual void AddMember(unsigned int nNameHash, IAttribute* pMember) = 0;
     virtual const wchar_t* GetName() const = 0;
-    virtual int GetType() const = 0;
+    virtual void SetMemberName(const ECBase::ECString& sName, unsigned int nNameHash) = 0;
+    virtual int GetDataType() const = 0;
     virtual const wchar_t* GetTypeName() const = 0;
     virtual unsigned int GetSize() const = 0;
+    virtual void Notify() = 0;
     virtual bool IsReadOnly() const = 0;
     virtual bool IsSerialized() const = 0;
-    virtual IAttribute* GetMember(unsigned int nNameHash) = 0;
-    virtual unsigned int GetMemberCount() const = 0;
     virtual void SetFromString(const ECBase::ECString& sValue) = 0;
     virtual ECBase::ECString GetAsString() const = 0;
     virtual ECBase::ECString& GetAsString(ECBase::ECString& sValue) const = 0;
     virtual void CopyFrom(const IAttribute* pOther) = 0;
     virtual bool IsEqual(const IAttribute* pOther) const = 0;
+    virtual unsigned int GetMemberCount() const = 0;
+    virtual Messages::IObservable* GetObservable() = 0;
     virtual void Reset() = 0;
     virtual void* GetDataPointer() = 0;
-    virtual void SetDataPointer(void* pData) = 0;
-    virtual void Lock() = 0;
-    virtual void Unlock() = 0;
-    virtual void Notify() = 0;
 };
 
 class ObserverNotification : public Messages::Observable
@@ -44,6 +44,18 @@ class NoMemberLookup
 {
 };
 
+class PointerMemberLookup
+{
+};
+
+class IndexedMemberLookup
+{
+};
+
+class IndexedPointerMemberLookup
+{
+};
+
 template <class T>
 class NamedMemberLookup
 {
@@ -53,31 +65,41 @@ template <class T, class Lookup, template <class> class Storage, class Notificat
 class Attribute : public IAttribute, public Notification, public Lookup, public Storage<T>
 {
 public:
+    Attribute() {}
+    explicit Attribute(const T& value);
     virtual ~Attribute() {}
 
     const T& Get() const;
+    T GetValue() const;
     virtual unsigned int GetNameHash() const;
+    virtual IAttribute* GetMember(unsigned int nNameHash);
+    virtual void AddMember(unsigned int nNameHash, IAttribute* pMember);
     virtual const wchar_t* GetName() const;
-    virtual int GetType() const;
+    virtual void SetMemberName(const ECBase::ECString& sName, unsigned int nNameHash);
+    virtual int GetDataType() const;
     virtual const wchar_t* GetTypeName() const;
     virtual unsigned int GetSize() const;
+    virtual void Notify();
     virtual bool IsReadOnly() const;
     virtual bool IsSerialized() const;
-    virtual IAttribute* GetMember(unsigned int nNameHash);
-    virtual unsigned int GetMemberCount() const;
     virtual void SetFromString(const ECBase::ECString& sValue);
     virtual ECBase::ECString GetAsString() const;
     virtual ECBase::ECString& GetAsString(ECBase::ECString& sValue) const;
     virtual void CopyFrom(const IAttribute* pOther);
     virtual bool IsEqual(const IAttribute* pOther) const;
+    virtual unsigned int GetMemberCount() const;
+    virtual Messages::IObservable* GetObservable();
     virtual void Reset();
     virtual void* GetDataPointer();
-    virtual void SetDataPointer(void* pData);
-    virtual void Lock();
-    virtual void Unlock();
-    virtual void Notify();
+    void SetDataPointer(void* pData);
     virtual Attribute& Set(const T& value);
 };
+
+template <class T, class Lookup, template <class> class Storage, class Notification>
+Attribute<T, Lookup, Storage, Notification>::Attribute(const T& value)
+    : Storage<T>(value)
+{
+}
 
 }
 

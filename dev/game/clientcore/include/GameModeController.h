@@ -1,10 +1,19 @@
 #ifndef GAMEMODECONTROLLER_H
 #define GAMEMODECONTROLLER_H
 
-class GameModeController
+#include "../include/Message.h"
+
+class GameModeController : public Messages::MessageReceiver
 {
 public:
     static void PushMode(int nMode, int nFlags, void* pData);
+    int GetCurrentModeIndex() const;
+    bool IsInCombat() const;
+
+    unsigned char m_aControllerState[80];
+    void**        m_pModes;
+    unsigned char m_aModeState[4];
+    void*         m_pCamera;
 };
 
 class CConversationManager
