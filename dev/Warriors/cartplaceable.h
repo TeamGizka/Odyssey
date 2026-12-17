@@ -5,24 +5,13 @@
 #include "canimbase.h"
 #include "resartplaceable.h"
 #include "cresfsm.h"
+#include "artplaceablemesh.h"
 
 // The door actions (nwscript DOOR_ACTION_*)
 #define DOOR_ACTION_OPEN                0
 #define DOOR_ACTION_UNLOCK              1
 #define DOOR_ACTION_BASH                2
 #define DOOR_ACTION_IGNORE              3
-
-///////////////////////////////////////////////////////////////////////////////
-//  CWalkToPoint
-//
-//  A point of a placeable a creature walks to before it uses it.
-///////////////////////////////////////////////////////////////////////////////
-
-class CWalkToPoint
-{
-public:
-    Vector GetWorldPosition(Vector vPosition, Quaternion qOrientation);
-};
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CArtPlaceable

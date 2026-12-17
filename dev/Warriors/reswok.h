@@ -41,8 +41,8 @@ public:
     virtual int OnResourceFreed();
     virtual int OnResourceServiced();
 
-    unsigned char* GetWOKDataPtr() { return m_pWOKData; }
-    unsigned long GetWOKSize() { return m_nWOKSize; }
+    unsigned char* GetWOKDataPtr();
+    unsigned long GetWOKSize();
     Vector GetRelativeUsePoint(int nIndex)
     {
         return m_pWOKHeader ? m_pWOKHeader->m_avRelativeUsePoints[nIndex]
