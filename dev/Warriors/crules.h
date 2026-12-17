@@ -35,12 +35,14 @@
 #define TWODA_POWERUPS          81
 #define TWODA_HENCHMEN          84
 #define TWODA_POWERUPCHANCES    93
+#define TWODA_EXTENDCHARS       95
 #define TWODA_OPTIONSCREENS     147
 #define TWODA_FOLLOWERROOMS     161
 #define TWODA_COMBATMODETYPES   159
 #define TWODA_PAUSETYPES        163
 #define TWODA_ALIGNMENT         164
 #define TWODA_GUISOUNDS         174
+#define TWODA_NAMELIST          178
 
 class CTwoDimArrays
 {

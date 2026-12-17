@@ -45,7 +45,9 @@ typedef void (CGuiObject::*PFNGUIEVENT)(CGuiControl* pControl, long nParam);
 #define GUIEVENT_DOWN               13
 #define GUIEVENT_RSTICK_DOWN        14
 #define GUIEVENT_LEFT               18
+#define GUIEVENT_LTRIGGER           20
 #define GUIEVENT_RIGHT              22
+#define GUIEVENT_RTRIGGER           24
 #define GUIEVENT_UP                 25
 #define GUIEVENT_RSTICK_UP          26
 #define GUIEVENT_ACTIVE_ON          29
