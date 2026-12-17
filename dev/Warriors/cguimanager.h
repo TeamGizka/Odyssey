@@ -166,6 +166,7 @@ public:
     void SetHelpBarText(unsigned int nStrRef);
     void ShowAllInGameGUIs(int bShow, int nReason);
     void ShowSplashScreens(const CResRef& c2DA);
+    void ShowMessagePanel();
     void ShowScoreBoard(int nBoard);
     void ShowChapterScreen(unsigned long nTitle, unsigned long nText, const CExoString& sSound, float fScrollSpeed, int bSkippable, CResRef cBackground, int bOverrideTitleColor, const Vector& vTitleColor, int bOverrideTextColor, const Vector& vTextColor, int bOverrideGUI, CResRef cGui);
     void ShowWorldMap(CExoString sArea);

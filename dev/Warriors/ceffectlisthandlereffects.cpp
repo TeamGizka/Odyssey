@@ -1541,7 +1541,7 @@ int CEffectListHandler::OnPulseEffectTransformed(CGameObject* pObject, CGameEffe
             pHeartbeat->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
             pHeartbeat->m_bKeepBlockEffect = TRUE;
             pHeartbeat->SetInteger(0, nParameter);
-            pHeartbeat->SetFloat(0, pCreature->GetCurrentStyleDescriptor()->m_afReserved20[2]);
+            pHeartbeat->SetFloat(0, pCreature->GetCurrentStyleDescriptor()->m_fChiMod);
             pHeartbeat->SetCreator(pCreature->GetId());
             pCreature->ApplyEffect(pHeartbeat, FALSE, FALSE);
         }

@@ -29,8 +29,25 @@ public:
 ///////////////////////////////////////////////////////////////////////////////
 //  CStyleDescriptorSimple
 //
-//  One row of a style: the values that are copied between levels (196 bytes).
+//  One row of a style: the values that are copied between levels (200 bytes).
 ///////////////////////////////////////////////////////////////////////////////
+
+///////////////////////////////////////////////////////////////////////////////
+//  CStyleLevelInfo
+//
+//  The choices the player made at each level of a style: five bits a level.
+///////////////////////////////////////////////////////////////////////////////
+
+#define STYLE_MAX_LEVELS            12
+#define STYLE_CHOICES_PER_LEVEL     5
+
+class CStyleLevelInfo
+{
+public:
+    BOOL IsChoiceMade(unsigned int nLevel, int nChoice);
+
+    unsigned __int64 m_nChoices;
+};
 
 #define STYLE_FLAG_INVALID      0x80000000
 
@@ -47,8 +64,11 @@ public:
     unsigned char m_nLevel;                 // +5
     int m_nReserved8;                       // +8, not named yet
     int m_nReserved12;                      // +12, not named yet
-    int m_nReserved16;                      // +16, not named yet
-    float m_afReserved20[5];                // +20, not named yet
+    CStyleLevelInfo m_cLevelInfo;           // +16, GFF StyleLevelInfo
+    float m_fHealthMod;                     // +24, GFF StyleHealthMod
+    float m_fChiMod;                        // +28, GFF StyleChiMod
+    float m_fFocusMod;                      // +32, GFF StyleFocusMod
+    float m_fDrunkMod;                      // +36, GFF StyleDrunkMod
     float m_fHealthDamageModifier;          // +40
     float m_fChiDamageModifier;             // +44
     float m_fFocusDamageModifier;           // +48
@@ -90,7 +110,7 @@ public:
     int GetResistances(unsigned int nEffectType, CObjectId oidCreator);
     void LoadWeaponDefinition();
 
-    unsigned char m_pReserved196[76];       // +196, not named yet
+    unsigned char m_pReserved200[72];       // +200, not named yet
 };
 
 #endif

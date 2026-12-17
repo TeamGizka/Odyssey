@@ -28,6 +28,7 @@ public:
     virtual ~CPanelPlayerStatus();
 
     void AddStatus(ePlayerStatus nStatus, float fDuration, int nValue, const char* szText, int nSound);
+    void RemoveStatus(ePlayerStatus nStatus);
 };
 
 #endif

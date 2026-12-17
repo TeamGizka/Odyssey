@@ -1,0 +1,1303 @@
+///////////////////////////////////////////////////////////////////////////////
+//  cguijournal.cpp
+//  The journal: the quests of the player and the tasks of each quest.
+///////////////////////////////////////////////////////////////////////////////
+
+#include "exobase.h"
+#include "exoresman.h"
+#include "cguimanager.h"
+#include "cguijournal.h"
+#include "cpanelingameloop.h"
+#include "cpanelinventory.h"
+#include "cpanelmessage.h"
+#include "cpanelplayerstatus.h"
+#include "cappbase.h"
+#include "ccampaign.h"
+#include "cplayercreature.h"
+#include "cjournal.h"
+
+// PC 0x0052D460
+void CGuiJournal::OnEnter(CGuiControl* pControl, long nParam)
+{
+    if (pControl == &m_btnFilter)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130128);
+    }
+    else if (pControl == &m_btnReview)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130129);
+    }
+    else if (pControl == &m_btnPlot)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130130);
+    }
+    else if (pControl == &m_btnExit)
+    {
+        m_pManager->AsWarriorsManager()->SetHelpBarText(130131);
+    }
+    else
+    {
+        CExoString sEmpty("");
+        m_pManager->AsWarriorsManager()->SetHelpBarText(sEmpty);
+    }
+}
+
+// PC 0x0052D590
+void CGuiJournal::OnExit(CGuiControl* pControl, long nParam)
+{
+    CExoString sEmpty("");
+    m_pManager->AsWarriorsManager()->SetHelpBarText(sEmpty);
+}
+
+// PC 0x0052D600
+void CGuiJournal::SelectFilterButton()
+{
+    m_btnFilter.SetActive(TRUE);
+    SetActiveControl(&m_btnFilter, TRUE);
+}
+
+// PC 0x0052D630
+void CGuiJournal::OnPageUp(CGuiControl* pControl, long nParam)
+{
+    m_bPassInputToControl = FALSE;
+    if (!m_lbQuests.m_bActive && m_lbTasks.m_bActive)
+    {
+        m_lbTasks.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
+    }
+    else
+    {
+        m_lbQuests.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
+    }
+}
+
+// PC 0x0052D680
+void CGuiJournal::OnPageDown(CGuiControl* pControl, long nParam)
+{
+    m_bPassInputToControl = FALSE;
+    if (!m_lbQuests.m_bActive && m_lbTasks.m_bActive)
+    {
+        m_lbTasks.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
+    }
+    else
+    {
+        m_lbQuests.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
+    }
+}
+
+// PC 0x0052D6D0
+void CGuiJournal::OnPanelAdded()
+{
+    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS) != NULL)
+    {
+        ((CPanelPlayerStatus*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_JOURNAL_UPDATED);
+        ((CPanelPlayerStatus*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_QUEST_COMPLETE);
+    }
+}
+
+// PC 0x0052D720
+void CGuiJournal::Update(float fElapsed)
+{
+    CGuiPanel::Update(fElapsed);
+    if (m_bTasksChanged)
+    {
+        m_bTasksChanged = FALSE;
+        m_lbQuests.GetSelectedControl();
+    }
+}
+
+// PC 0x0052D750
+void CGuiJournal::OnMessageButton(CGuiControl* pControl, long nParam)
+{
+    if ((nParam < -1 || nParam > 1 || nParam > 0) && E3 != 1)
+    {
+        g_pAppBase->m_pGuiManager->ShowMessagePanel();
+    }
+}
+
+// PC 0x0052D780
+void CGuiJournal::OnPlotButton(CGuiControl* pControl, long nParam)
+{
+    if (nParam < -1 || nParam > 1 || nParam > 0)
+    {
+        m_pManager->AsWarriorsManager()->NewPanel(PANEL_INVENTORY, 0);
+        CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+        ((CPanelInventory*)pManager->GetPanel(PANEL_INVENTORY))->AddFilter(CPanelInventory::FILTER_PLOT);
+        pManager = m_pManager->AsWarriorsManager();
+        ((CPanelInventory*)pManager->GetPanel(PANEL_INVENTORY))->SetTitle(128067);
+    }
+}
+
+// PC 0x0052D7E0
+void CGuiJournal::OnRStickUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1 || nParam == 3)
+    {
+        m_lbDesc.HandleInputEvent(GUIEVENT_UP, 1);
+    }
+}
+
+// PC 0x0052D810
+void CGuiJournal::OnRStickDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -1 || nParam == -3)
+    {
+        m_lbDesc.HandleInputEvent(GUIEVENT_DOWN, 1);
+    }
+}
+
+// PC 0x0052D840
+void CGuiJournal::SetText(CExoString sText)
+{
+    m_lbDesc.ClearItems();
+    CGuiExtent cExtent = m_lbDesc.m_cExtent;
+    cExtent.m_nWidth -= m_lbDesc.m_cScrollBar.m_cExtent.m_nWidth;
+    m_lblDescription.SetExtent(cExtent);
+    m_lblDescription.m_cText.m_cParams.SetText(sText);
+    int nHeight = m_lblDescription.m_cText.GetIdealHeight(-1) + 2;
+    if (nHeight == 0)
+    {
+        nHeight = 1;
+    }
+    cExtent.m_nHeight = nHeight;
+    m_lblDescription.SetExtent(cExtent);
+    CGuiControl* pControl = &m_lblDescription;
+    m_lbDesc.AddControls(&pControl, 1, FALSE, FALSE, FALSE, TRUE);
+}
+
+// PC 0x0052D930
+void CGuiJournal::FlagCurrentQuestAsViewed()
+{
+    if (m_lbQuests.m_bActive)
+    {
+        CGuiControl* pControl = m_lbQuests.GetSelectedControl();
+        if (pControl != NULL)
+        {
+            CGuiLabelHilight* pLabel = pControl->AsLabelHilight();
+            if (pLabel != NULL)
+            {
+                pLabel->m_cText.m_cParams.m_bHilightText = FALSE;
+                CQuest* pQuest = m_pJournal->GetQuest(pLabel->m_nUserData, TRUE);
+                if (pQuest != NULL)
+                {
+                    pQuest->m_bUpdated = FALSE;
+                }
+            }
+        }
+    }
+}
+
+// PC 0x0052D980
+void CGuiJournal::OnListUp(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 2 || nParam == 3)
+    {
+        return;
+    }
+
+    int nFocus = 0;
+    if (!m_lbQuests.m_bActive)
+    {
+        if (m_lbTasks.m_bActive)
+        {
+            nFocus = 1;
+        }
+        else if (m_btnFilter.m_bActive)
+        {
+            nFocus = JOURNAL_BUTTON_FILTER;
+        }
+        else if (m_btnReview.m_bActive)
+        {
+            nFocus = JOURNAL_BUTTON_REVIEW;
+        }
+        else if (m_btnPlot.m_bActive)
+        {
+            nFocus = JOURNAL_BUTTON_PLOT;
+        }
+        else if (m_btnExit.m_bActive)
+        {
+            nFocus = JOURNAL_BUTTON_EXIT;
+        }
+    }
+
+    m_lbQuests.SetActive(FALSE);
+    m_lbTasks.SetActive(FALSE);
+    m_btnFilter.SetActive(FALSE);
+    m_btnReview.SetActive(FALSE);
+    m_btnPlot.SetActive(FALSE);
+    m_btnExit.SetActive(FALSE);
+
+    if (nFocus == 1)
+    {
+        m_bPassInputToControl = FALSE;
+        if (m_lbTasks.m_nSelectedItem > 0)
+        {
+            m_lbTasks.SetActive(TRUE);
+            m_bPassInputToControl = TRUE;
+        }
+        else
+        {
+            SelectFilterButton();
+        }
+    }
+    else if (nFocus == 0)
+    {
+        m_bPassInputToControl = FALSE;
+        if (m_lbQuests.m_nSelectedItem > 0)
+        {
+            m_lbQuests.SetActive(TRUE);
+            m_bPassInputToControl = TRUE;
+        }
+        else
+        {
+            SelectFilterButton();
+        }
+    }
+    else if (nFocus == JOURNAL_BUTTON_FILTER || nFocus == JOURNAL_BUTTON_REVIEW)
+    {
+        if (m_lbQuests.GetNumItems() == 0)
+        {
+            SetActiveControl(&m_lbTasks, TRUE);
+            m_lbTasks.SetActive(TRUE);
+        }
+        else
+        {
+            SetActiveControl(&m_lbQuests, TRUE);
+            m_lbQuests.SetActive(TRUE);
+        }
+    }
+    else if (nFocus == JOURNAL_BUTTON_PLOT)
+    {
+        SetActiveControl(&m_lbTasks, TRUE);
+        m_lbTasks.SetActive(TRUE);
+    }
+    else if (nFocus == JOURNAL_BUTTON_EXIT)
+    {
+        SetActiveControl(&m_lbTasks, TRUE);
+        m_lbTasks.SetActive(TRUE);
+    }
+}
+
+// PC 0x0052DB20
+void CGuiJournal::OnListDown(CGuiControl* pControl, long nParam)
+{
+    if (nParam == -2 || nParam == -3)
+    {
+        return;
+    }
+
+    int nFocus = 0;
+    if (!m_lbQuests.m_bActive)
+    {
+        if (m_lbTasks.m_bActive)
+        {
+            nFocus = 1;
+        }
+        else if (m_btnFilter.m_bActive)
+        {
+            nFocus = JOURNAL_BUTTON_FILTER;
+        }
+        else if (m_btnReview.m_bActive)
+        {
+            nFocus = JOURNAL_BUTTON_REVIEW;
+        }
+        else if (m_btnPlot.m_bActive)
+        {
+            nFocus = JOURNAL_BUTTON_PLOT;
+        }
+        else if (m_btnExit.m_bActive)
+        {
+            nFocus = JOURNAL_BUTTON_EXIT;
+        }
+    }
+
+    m_lbQuests.SetActive(FALSE);
+    m_lbTasks.SetActive(FALSE);
+    m_btnFilter.SetActive(FALSE);
+    m_btnReview.SetActive(FALSE);
+    m_btnPlot.SetActive(FALSE);
+    m_btnExit.SetActive(FALSE);
+
+    if (nFocus == 1)
+    {
+        m_bPassInputToControl = FALSE;
+        if (m_lbTasks.m_nSelectedItem < m_lbTasks.GetNumItems() - 1)
+        {
+            m_lbTasks.SetActive(TRUE);
+            m_bPassInputToControl = TRUE;
+        }
+        else
+        {
+            SelectFilterButton();
+        }
+    }
+    else if (nFocus == 0)
+    {
+        m_bPassInputToControl = FALSE;
+        if (m_lbQuests.m_nSelectedItem < m_lbQuests.GetNumItems() - 1)
+        {
+            m_lbQuests.SetActive(TRUE);
+            m_bPassInputToControl = TRUE;
+        }
+        else
+        {
+            SelectFilterButton();
+        }
+    }
+    else if (nFocus == JOURNAL_BUTTON_FILTER || nFocus == JOURNAL_BUTTON_REVIEW)
+    {
+        if (m_lbQuests.GetNumItems() == 0)
+        {
+            m_lbTasks.SetSelectedControl(0, TRUE);
+            SetActiveControl(&m_lbTasks, FALSE);
+            m_lbTasks.SetActive(TRUE);
+        }
+        else
+        {
+            m_lbQuests.SetSelectedControl(0, TRUE);
+            SetActiveControl(&m_lbQuests, FALSE);
+            m_lbQuests.SetActive(TRUE);
+        }
+    }
+    else if (nFocus == JOURNAL_BUTTON_PLOT)
+    {
+        m_lbTasks.SetSelectedControl(0, TRUE);
+        SetActiveControl(&m_lbTasks, TRUE);
+        m_lbTasks.SetActive(TRUE);
+    }
+    else if (nFocus == JOURNAL_BUTTON_EXIT)
+    {
+        m_lbTasks.SetSelectedControl(0, TRUE);
+        SetActiveControl(&m_lbTasks, TRUE);
+        m_lbTasks.SetActive(TRUE);
+    }
+}
+
+// PC 0x0052DD00
+CGuiJournal::~CGuiJournal()
+{
+    if (m_pJournal != NULL)
+    {
+        int nViewed = m_lViewedQuests.num;
+        for (int nQuest = 0; nQuest < nViewed; nQuest++)
+        {
+            CQuest* pQuest = m_pJournal->GetQuest(m_lViewedQuests[nQuest], TRUE);
+            if (pQuest != NULL)
+            {
+                pQuest->m_bUpdated = FALSE;
+            }
+        }
+    }
+}
+
+// PC 0x0052DFA0
+void CGuiJournal::OnLeftRightButton(CGuiControl* pControl, long nParam)
+{
+    int nFocus = 0;
+    if (m_lbQuests.m_bActive)
+    {
+        nFocus = 0;
+    }
+    else if (m_lbTasks.m_bActive)
+    {
+        nFocus = 1;
+    }
+    else if (m_btnFilter.m_bActive)
+    {
+        nFocus = JOURNAL_BUTTON_FILTER;
+    }
+    else if (m_btnReview.m_bActive)
+    {
+        nFocus = JOURNAL_BUTTON_REVIEW;
+    }
+    else if (m_btnPlot.m_bActive)
+    {
+        nFocus = JOURNAL_BUTTON_PLOT;
+    }
+    else if (m_btnExit.m_bActive)
+    {
+        nFocus = JOURNAL_BUTTON_EXIT;
+    }
+
+    if (nParam == 1)
+    {
+        m_lbQuests.SetActive(FALSE);
+        m_lbTasks.SetActive(FALSE);
+        m_btnFilter.SetActive(FALSE);
+        m_btnReview.SetActive(FALSE);
+        m_btnPlot.SetActive(FALSE);
+        m_btnExit.SetActive(FALSE);
+        switch (nFocus)
+        {
+            case 0:
+                if (m_nFilter == JOURNAL_FILTER_COMPLETE)
+                {
+                    m_btnFilter.SetActive(TRUE);
+                    SetActiveControl(&m_btnFilter, TRUE);
+                }
+                else
+                {
+                    FlagCurrentQuestAsViewed();
+                    m_lbTasks.SetActive(TRUE);
+                    SetActiveControl(&m_lbTasks, TRUE);
+                }
+                break;
+            case 1:
+                m_lbTasks.SetActive(TRUE);
+                break;
+            case JOURNAL_BUTTON_FILTER:
+                m_nActiveButton = JOURNAL_BUTTON_REVIEW;
+                m_btnReview.SetActive(TRUE);
+                SetActiveControl(&m_btnReview, TRUE);
+                break;
+            case JOURNAL_BUTTON_REVIEW:
+                m_nActiveButton = JOURNAL_BUTTON_PLOT;
+                m_btnPlot.SetActive(TRUE);
+                SetActiveControl(&m_btnPlot, TRUE);
+                break;
+            case JOURNAL_BUTTON_PLOT:
+                m_nActiveButton = JOURNAL_BUTTON_EXIT;
+                m_btnExit.SetActive(TRUE);
+                SetActiveControl(&m_btnExit, TRUE);
+                break;
+            default:
+                m_nActiveButton = JOURNAL_BUTTON_FILTER;
+                m_btnFilter.SetActive(TRUE);
+                SetActiveControl(&m_btnFilter, TRUE);
+                break;
+        }
+    }
+    else if (nParam == -1)
+    {
+        m_lbQuests.SetActive(FALSE);
+        m_lbTasks.SetActive(FALSE);
+        m_btnFilter.SetActive(FALSE);
+        m_btnReview.SetActive(FALSE);
+        m_btnPlot.SetActive(FALSE);
+        m_btnExit.SetActive(FALSE);
+        switch (nFocus)
+        {
+            case 0:
+                m_lbQuests.SetActive(TRUE);
+                break;
+            case 1:
+                m_lbQuests.SetActive(TRUE);
+                SetActiveControl(&m_lbQuests, TRUE);
+                break;
+            case JOURNAL_BUTTON_FILTER:
+                m_nActiveButton = JOURNAL_BUTTON_EXIT;
+                m_btnExit.SetActive(TRUE);
+                SetActiveControl(&m_btnExit, TRUE);
+                break;
+            case JOURNAL_BUTTON_REVIEW:
+                m_nActiveButton = JOURNAL_BUTTON_FILTER;
+                m_btnFilter.SetActive(TRUE);
+                SetActiveControl(&m_btnFilter, TRUE);
+                break;
+            case JOURNAL_BUTTON_PLOT:
+                m_nActiveButton = JOURNAL_BUTTON_REVIEW;
+                m_btnReview.SetActive(TRUE);
+                SetActiveControl(&m_btnReview, TRUE);
+                break;
+            default:
+                m_nActiveButton = JOURNAL_BUTTON_PLOT;
+                m_btnPlot.SetActive(TRUE);
+                SetActiveControl(&m_btnPlot, TRUE);
+                break;
+        }
+    }
+}
+
+// PC 0x0052E2A0
+void CGuiJournal::OnMouseMove(CGuiControl* pControl, long nParam)
+{
+    if (pControl != NULL)
+    {
+        CGuiListBox* pListBox = pControl->AsCGuiListBox();
+        if (pListBox != NULL && pListBox != m_pActiveControl && pControl != &m_lbQuests && pControl == &m_lbTasks)
+        {
+            FlagCurrentQuestAsViewed();
+        }
+    }
+}
+
+// PC 0x0052E2E0
+void CGuiJournal::OnTaskSelect(CGuiControl* pControl, long nParam)
+{
+    if (nParam > 0)
+    {
+        CExoLocString lsTask;
+        CExoLocString lsSeparator;
+        CGuiLabel* pLabel = (CGuiLabel*)m_lbTasks.GetSelectedControl();
+        int nSelected = m_lbTasks.m_nSelectedItem;
+        lsTask.m_dwStringRef = STRREF_INVALID;
+        lsTask.m_sString = pLabel->m_cText.m_cParams.m_sText;
+        lsSeparator.m_dwStringRef = 2090;
+        lsSeparator.m_sString = "";
+        if (lsTask.GetString(m_nGender) == lsSeparator.GetString(0))
+        {
+            int nItem;
+            if (m_nSelectedTask > nSelected)
+            {
+                nItem = nSelected - 1;
+            }
+            else
+            {
+                nItem = nSelected + 1;
+            }
+            m_lbTasks.SetSelectedControl(nItem, FALSE);
+        }
+        else
+        {
+            m_nSelectedTask = nSelected;
+            CExoLocString lsQuest;
+            if (m_lbQuests.GetSelectedControl() != NULL)
+            {
+                lsQuest.m_dwStringRef = STRREF_INVALID;
+                lsQuest.m_sString = ((CGuiLabel*)m_lbQuests.GetSelectedControl())->m_cText.m_cParams.m_sText;
+            }
+            CQuest* pQuest = m_pJournal->GetQuestByName(lsQuest);
+            if (pQuest != NULL)
+            {
+                for (int nGroup = 0; nGroup < pQuest->m_lstTaskGroups.num; nGroup++)
+                {
+                    CTaskGroup* pGroup = pQuest->GetTaskGroup(nGroup);
+                    if (pGroup != NULL && pGroup->m_bActive)
+                    {
+                        for (int nTask = 0; nTask < pGroup->m_lstTasks.num; nTask++)
+                        {
+                            CTask* pTask = pGroup->GetTask(nTask);
+                            if (pTask != NULL && pTask->m_lsName.GetString(m_nGender) == lsTask.GetString(m_nGender))
+                            {
+                                SetText(pTask->m_lsSummary.GetString(m_nGender));
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x0052E680
+void CGuiJournal::OnQuestSelect(CGuiControl* pControl, long nParam)
+{
+    if (nParam == 1)
+    {
+        CExoArrayList<CGuiControl*> lControls;
+        CExoLocString lsQuest;
+        CGuiExtent cExtent;
+        CExoArrayList<CGuiControl*> lSeparators;
+        if (m_pJournal == NULL)
+        {
+            return;
+        }
+
+        lsQuest.m_dwStringRef = STRREF_INVALID;
+        lsQuest.m_sString = ((CGuiLabel*)m_lbQuests.GetSelectedControl())->m_cText.m_cParams.m_sText;
+        CQuest* pQuest = m_pJournal->GetQuestByName(lsQuest);
+        if (pQuest == NULL)
+        {
+            CExoString sError;
+            sError.Format("Could not find quest %s.  Bad label on button!", lsQuest.GetString(m_nGender).CStr());
+            g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, sError.CStr());
+            return;
+        }
+
+        m_nSelectedTask = 0;
+        m_lbTasks.ClearItems();
+        cExtent = m_lbTasks.m_cItemExtent;
+        cExtent.m_nHeight = 25;
+        int nGroups = pQuest->m_lstTaskGroups.num;
+        CGuiLabelHilight* pProto = (CGuiLabelHilight*)m_lbTasks.m_pProtoItem;
+        lControls.SetSize(0);
+        if (m_nFilter != JOURNAL_FILTER_COMPLETE)
+        {
+            for (int nGroup = 0; nGroup < nGroups; nGroup++)
+            {
+                CTaskGroup* pGroup = pQuest->GetTaskGroup(nGroup);
+                if (pGroup->m_bActive && pGroup->IsComplete() != TRUE)
+                {
+                    int nTasks = pGroup->m_lstTasks.num;
+                    int nCompleteTask = -1;
+                    if (!pGroup->m_bANDGroup)
+                    {
+                        for (int nTask = 0; nTask < nTasks; nTask++)
+                        {
+                            if (pGroup->GetTask(nTask)->m_bComplete)
+                            {
+                                nCompleteTask = nTask;
+                                break;
+                            }
+                        }
+                    }
+                    for (int nTask = 0; nTask < nTasks; nTask++)
+                    {
+                        if (nCompleteTask < 0 || nCompleteTask == nTask)
+                        {
+                            CTask* pTask = pGroup->GetTask(nTask);
+                            if (!pTask->m_bComplete)
+                            {
+                                cExtent.m_nHeight = 25;
+                                CGuiLabelHilight* pLabel = new CGuiLabelHilight();
+                                pLabel->Initialize(cExtent, pProto);
+                                pLabel->m_cText.m_cParams.SetText(pTask->m_lsName.GetString(m_nGender));
+                                cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+                                if (pTask->m_bComplete)
+                                {
+                                    pLabel->m_cText.m_cParams.SetColor(Vector(0.0f, 0.0f, 1.0f));
+                                }
+                                pLabel->SetExtent(cExtent);
+                                pLabel->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiJournal::OnTaskSelect);
+                                lControls.Add(pLabel);
+                                if (!pGroup->m_bANDGroup && nTask != nTasks - 1)
+                                {
+                                    CGuiLabelHilight* pSeparator = new CGuiLabelHilight();
+                                    pSeparator->Initialize(cExtent, pProto);
+                                    pSeparator->m_cText.m_cParams.SetStrRef(2090);
+                                    pSeparator->m_cText.m_cParams.SetAlignment(CGuiTextParams::ALIGNMENT_CENTER);
+                                    cExtent.m_nHeight = pSeparator->m_cText.GetIdealHeight(-1);
+                                    pSeparator->SetExtent(cExtent);
+                                    pSeparator->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiJournal::OnTaskSelect);
+                                    lSeparators.Add(pSeparator);
+                                    lControls.Add(pSeparator);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        SetText(pQuest->m_lsDescription.GetString(m_nGender));
+        m_lbTasks.AddControls(lControls, TRUE, FALSE, TRUE, TRUE);
+        for (int nSeparator = 0; nSeparator < lSeparators.num; nSeparator++)
+        {
+            CGuiControl* pSeparator = lSeparators[nSeparator];
+            pSeparator->m_bIgnoreMouse = TRUE;
+            pSeparator->m_bMouseClicks = FALSE;
+            pSeparator->m_bHilightOnOver = FALSE;
+            pSeparator->m_bSelectable = FALSE;
+        }
+        m_bTasksChanged = TRUE;
+    }
+}
+
+// PC 0x0052EC10
+void CGuiJournal::LoadJournal()
+{
+    CExoArrayList<CGuiControl*> lControls;
+    CGuiExtent cExtent;
+    m_pJournal = g_pAppBase->m_pCampaign->GetPlayerCreature()->m_pJournal;
+    if (m_pJournal == NULL)
+    {
+        return;
+    }
+
+    SetText(CExoString());
+    unsigned int nStrRef;
+    switch (m_nFilter)
+    {
+        case JOURNAL_FILTER_SIDE:
+            nStrRef = 27364;
+            break;
+        case JOURNAL_FILTER_MAIN:
+            nStrRef = 27370;
+            break;
+        case JOURNAL_FILTER_COMPLETE:
+            nStrRef = 35742;
+            break;
+        default:
+            nStrRef = 20461;
+            break;
+    }
+    m_lblFilter.m_cText.m_cParams.SetStrRef(nStrRef);
+
+    m_lbQuests.ClearItems();
+    m_lbTasks.ClearItems();
+    cExtent = m_lbQuests.m_cItemExtent;
+    cExtent.m_nHeight = 25;
+    int nQuests = m_pJournal->m_lstQuests.num;
+    CGuiLabelHilight* pProto = (CGuiLabelHilight*)m_lbQuests.m_pProtoItem;
+    lControls.SetSize(0);
+    for (int nQuest = nQuests - 1; nQuest >= 0; nQuest--)
+    {
+        CQuest* pQuest = m_pJournal->GetQuest(nQuest, TRUE);
+        BOOL bShow;
+        switch (m_nFilter)
+        {
+            case JOURNAL_FILTER_SIDE:
+                bShow = pQuest->m_bActive && !pQuest->m_bComplete && !pQuest->m_bMainQuest;
+                break;
+            case JOURNAL_FILTER_MAIN:
+                bShow = pQuest->m_bActive && !pQuest->m_bComplete && pQuest->m_bMainQuest;
+                break;
+            case JOURNAL_FILTER_COMPLETE:
+                bShow = pQuest->m_bComplete;
+                break;
+            default:
+                bShow = pQuest->m_bActive && !pQuest->m_bComplete;
+                break;
+        }
+        if (bShow)
+        {
+            CExoString sName = pQuest->m_lsName.GetString(m_nGender);
+            if (sName > NULL)
+            {
+                CGuiLabelHilight* pLabel = new CGuiLabelHilight();
+                pLabel->Initialize(cExtent, pProto);
+                pLabel->m_nUserData = nQuest;
+                pLabel->m_cText.m_cParams.SetText(sName);
+                cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
+                if (pQuest->m_bUpdated && !pQuest->m_bComplete)
+                {
+                    pLabel->m_cText.m_cParams.m_bHilightText = TRUE;
+                }
+                pLabel->SetExtent(cExtent);
+                pLabel->SetExtent(cExtent);
+                pLabel->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiJournal::OnQuestSelect);
+                lControls.Add(pLabel);
+            }
+        }
+    }
+    m_lbQuests.AddControls(lControls, TRUE, FALSE, TRUE, TRUE);
+    m_lbQuests.SetSelectedControl(0, FALSE);
+}
+
+// PC 0x0052EF50
+void CGuiJournal::OnFilterChange(CGuiControl* pControl, long nParam)
+{
+    if (nParam != 1 && nParam != 3 && E3 != 1)
+    {
+        m_nFilter = (m_nFilter + 1) % JOURNAL_NUM_FILTERS;
+        LoadJournal();
+    }
+}
+
+// PC 0x0052EF90
+CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
+    : CGuiPanel(pManager),
+      m_cRimLoader(0)
+{
+    m_nFilter = JOURNAL_FILTER_ACTIVE;
+    m_pJournal = NULL;
+    m_bTasksChanged = FALSE;
+
+    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    m_pJournal = pPlayer->m_pJournal;
+    if (m_pJournal == NULL)
+    {
+        pManager->DeletePanel(PANEL_JOURNAL);
+        return;
+    }
+
+    m_nGender = pPlayer->GetGender();
+    AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CGuiJournal::OnRStickUp);
+    AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CGuiJournal::OnRStickDown);
+    AddEvent(GUIEVENT_MOUSE_ENTER, this, (PFNGUIEVENT)&CGuiJournal::OnMouseMove);
+
+    StartLoadFromLayout("lti_journal");
+    InitControl(m_btnFilter, "ButtonFilter", TRUE);
+    InitControl(m_btnReview, "ButtonReview", TRUE);
+    InitControl(m_btnPlot, "ButtonPlot", TRUE);
+    InitControl(m_btnExit, "ButtonExit", TRUE);
+    if (g_pAppBase->m_pGuiManager->m_bGameSceneSaved)
+    {
+        m_btnExit.AsButton()->m_cText.m_cParams.SetStrRef(115254);
+    }
+
+    if (!Kiosk)
+    {
+        m_btnFilter.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CGuiJournal::OnFilterChange);
+        m_btnFilter.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CGuiJournal::OnFilterChange);
+        m_btnFilter.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiJournal::OnEnter);
+        m_btnFilter.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiJournal::OnExit);
+        if (!pPlayer->m_bLevelUpDisabled)
+        {
+            m_btnReview.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CGuiJournal::OnMessageButton);
+            m_btnReview.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CGuiJournal::OnMessageButton);
+            m_btnReview.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiJournal::OnEnter);
+            m_btnReview.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiJournal::OnExit);
+            m_btnPlot.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CGuiJournal::OnPlotButton);
+            m_btnPlot.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CGuiJournal::OnPlotButton);
+            m_btnPlot.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiJournal::OnEnter);
+            m_btnPlot.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiJournal::OnExit);
+        }
+    }
+    m_btnExit.AddEvent(GUIEVENT_ACTIVATE, pManager->GetPanel(PANEL_IN_GAME_LOOP), (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
+    m_btnExit.AddEvent(GUIEVENT_SELECT, pManager->GetPanel(PANEL_IN_GAME_LOOP), (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
+    m_btnExit.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiJournal::OnEnter);
+    m_btnExit.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiJournal::OnExit);
+
+    m_lbTasks.m_bActivateSelection = FALSE;
+    m_lbTasks.SetClickSelectItems(TRUE);
+    m_lbQuests.SetClickSelectItems(TRUE);
+    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CGuiJournal::OnListUp);
+    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CGuiJournal::OnListDown);
+    AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CGuiJournal::OnPageUp);
+    AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CGuiJournal::OnPageDown);
+    pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR)->SetVisible(TRUE);
+    AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, pManager->GetPanel(PANEL_IN_GAME_LOOP), (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
+    m_pManager->AsWarriorsManager()->SetHelpBarText(130268);
+
+    InitControl(m_lbQuests, "ListBoxQuests", TRUE);
+    InitControl(m_lbTasks, "ListBoxTasks", TRUE);
+    InitControl(m_lblDescription, "LabelDescription", TRUE);
+    InitControl(m_lbDesc, "ListboxDesc", TRUE);
+    InitControl(m_lblFilter, "LabelFilter", TRUE);
+    InitControl(m_lblLegend, "Llegend", TRUE);
+    InitControl(m_lblJournal, "Ljou", TRUE);
+    if (Kiosk)
+    {
+        m_btnFilter.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnReview.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnPlot.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    }
+    else if (pPlayer->m_bLevelUpDisabled)
+    {
+        m_btnReview.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        m_btnPlot.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    }
+    StopLoadFromLayout();
+
+    m_lblDescription.m_bEnabled = FALSE;
+    AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CGuiJournal::OnLeftRightButton);
+    AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CGuiJournal::OnLeftRightButton);
+    m_bLoaded = TRUE;
+    LoadJournal();
+    SetActiveControl(&m_lbQuests, FALSE);
+    m_lbQuests.SetActive(TRUE);
+}

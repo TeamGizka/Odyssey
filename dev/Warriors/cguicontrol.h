@@ -305,9 +305,6 @@ public:
     CGuiLabel()
     {
     }
-    virtual ~CGuiLabel()
-    {
-    }
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
     virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
