@@ -156,10 +156,33 @@ void CCreature::RemoveDeathEffect()
     }
 }
 
+// PC 0x004B8130
+void CCreature::SetCombatProbabilities(float* pProbabilities)
+{
+    m_fProbabilityAttack = pProbabilities[0];
+    m_fProbabilityBlock = pProbabilities[1];
+    m_fProbabilityHeal = pProbabilities[2];
+    m_fProbabilityMove = pProbabilities[3];
+    m_fProbabilitySwitchStyle = pProbabilities[4];
+    m_fProbabilityIdle = pProbabilities[5];
+}
+
 // PC 0x004B87E0
 void CCreature::ResetAppearanceType()
 {
     m_nAppearance = ((CResCreature*)m_pStaticCResObject)->m_nAppearance;
+}
+
+// PC 0x004B8840
+BOOL CCreature::GetIsNeutral()
+{
+    BOOL bNeutral = FALSE;
+    int nFaction = GetCGameObject_AI()->m_nFaction;
+    if (nFaction == STANDARD_FACTION_NEUTRAL || nFaction < 0 || nFaction > STANDARD_FACTION_LAST)
+    {
+        bNeutral = TRUE;
+    }
+    return bNeutral;
 }
 
 // PC 0x004B8960

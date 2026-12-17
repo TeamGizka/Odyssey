@@ -11,6 +11,10 @@ class CGameObject;
 class CResGFF;
 class CResStruct;
 
+// The standard factions (nwscript STANDARD_FACTION_*); factions past the last standard one are neutral
+#define STANDARD_FACTION_NEUTRAL        5
+#define STANDARD_FACTION_LAST           8
+
 #define ACTION_PARAMETER_TYPE_INT       1
 #define ACTION_PARAMETER_TYPE_FLOAT     2
 #define ACTION_PARAMETER_TYPE_DWORD     3

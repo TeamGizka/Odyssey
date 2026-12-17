@@ -155,7 +155,7 @@ public:
     int DisableCreatureCombatAI(int);
     int DisableCreatureCombatAIFromScripting(int);
     float GetCombatProbabilities(int);
-    int SetCombatProbabilities(float*);
+    void SetCombatProbabilities(float* pProbabilities);
     static int CompAurPart(void const*, void const*);
     int StopLipSync();
     int GetStatus(unsigned short);
@@ -173,7 +173,7 @@ public:
     int DeleteAnimBaseSafe();
     void ResetAppearanceType();
     int SetCombatTemplate(unsigned short);
-    int GetIsNeutral();
+    BOOL GetIsNeutral();
     int DeactivateNeutralBehavior();
     BOOL GetNeutralCombatWalk();
     BOOL GetIsSelectedHenchman();
