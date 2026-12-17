@@ -3440,7 +3440,7 @@ int CVirtualMachineCommands::ExecuteCommandSetObjectAlwaysVisible(int nCommandId
     CCObject* pObject = g_pAppManager->GetObjectById(oidObject);
     if (pObject != NULL)
     {
-        pObject->m_bActivating = bAlwaysVisible != 0;
+        pObject->m_bForceVisible = bAlwaysVisible != 0;
     }
     return VM_SUCCESS;
 }

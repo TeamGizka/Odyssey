@@ -404,7 +404,7 @@ public:
     int              m_bImmortal;
     bool             m_bPlot;
     bool             m_bActive;
-    bool             m_bActivating;
+    bool             m_bForceVisible;
     void*            m_pCommandOwner;
     ECBase::ECLinkedList<CSAICommand*> m_lstCommands;
     void*            m_pMovementData;

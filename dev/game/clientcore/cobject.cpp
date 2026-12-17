@@ -2297,7 +2297,7 @@ CCObject::CCObject(unsigned char nObjectType, unsigned int nId)
     m_pMovementData = new CMovementData();
     m_nCommandResult = 0x80000000;
     m_bActive = true;
-    m_bActivating = false;
+    m_bForceVisible = false;
     m_nInteractionType = 0;
     m_attrVisible.Set(false);
     m_bScriptSet = false;
