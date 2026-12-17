@@ -16,6 +16,7 @@ class CGameOptions
 public:
     CGameOptions();
 
+    void AddMGWeapon(int nWeapon);
     void SetCombatDifficulty(unsigned int nDifficulty);
     void RestoreCombatDifficulty();
 

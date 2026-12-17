@@ -99,6 +99,8 @@ public:
 class CAIMaster
 {
 public:
+    static const unsigned long EVENT_SIGNAL_EVENT;
+
     CAIMaster();
     ~CAIMaster();
 

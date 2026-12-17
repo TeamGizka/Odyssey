@@ -3,6 +3,8 @@
 
 #include "exobase.h"
 
+class CCreature;
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CPathInfo
 //
@@ -16,7 +18,8 @@ public:
     CPathInfo();
     ~CPathInfo();
 
-    unsigned char m_pData[76];
+    unsigned char m_pData[72];
+    CCreature* m_pCreature;                 // +72
 };
 
 #endif

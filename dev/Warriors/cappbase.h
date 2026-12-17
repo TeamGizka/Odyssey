@@ -4,6 +4,8 @@
 #include "exobase.h"
 
 class CCampaign;
+class CAIMaster;
+class CCombatCollisionManager;
 class CGameOptions;
 class CGuiManager;
 class CWorldTimer;
@@ -19,7 +21,10 @@ class CAppBase
 public:
     unsigned char m_pReserved0[160];        // +0, not named yet
     CCampaign* m_pCampaign;                 // +160
-    unsigned char m_pReserved164[16];       // +164, not named yet
+    unsigned char m_pReserved164[4];        // +164, not named yet
+    CAIMaster* m_pAIMaster;                 // +168
+    CCombatCollisionManager* m_pCombatCollisionManager; // +172
+    unsigned char m_pReserved176[4];        // +176, not named yet
     CGuiManager* m_pGuiManager;             // +180
     CGameOptions* m_pGameOptions;           // +184
     unsigned char m_pReserved188[20];       // +188, not named yet

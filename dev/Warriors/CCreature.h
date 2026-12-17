@@ -4,6 +4,7 @@
 #include "exobase.h"
 #include "exoresman.h"
 #include "../Math3D/math3d.h"
+#include "../Aurora/aurlist.h"
 #include "cgameobject.h"
 #include "crescreature.h"
 #include "crandomrewards.h"
@@ -193,6 +194,8 @@ public:
     BOOL IsMoving();
     BOOL GetIsHealthLow();
     int GetHealth();
+    void SetAILevel(int nAILevel) { if (GetCGameObject_AI()) { GetCGameObject_AI()->m_nAILevel = nAILevel; } }
+    BOOL GetIsIncapacitated();
     void ControlCreatureAlpha();
     void ResetHeight();
     int PlayAnimationBySpeed(int, int);
@@ -200,7 +203,7 @@ public:
     void ToggleWeaponStreak(int);
     void ModifyStyleResistanceBasedOnApperance();
     int LoadModelAnimState(CResGFF*, CResStruct*);
-    int HandleLandingEvent();
+    void HandleLandingEvent();
     void HandleFootsteps(ECreatureFootstep, CAurObject*);
     BOOL IsInvulnerable(int);
     void SetChi(float, int);
@@ -213,29 +216,30 @@ public:
     static void SlamVFXCallBack(CAurObject*, char*, void*, void*);
     BOOL SafePoint(Vector const&, int, unsigned long);
     int GetIsInUseRange(unsigned long, float, int, int);
-    int ResolveBlockVisualEffects();
+    void ResolveBlockVisualEffects();
     void UpdateBlockVisualEffects();
-    int ResolveBlockHitVisualEffect();
-    int ResolveSound(int);
+    void ResolveBlockHitVisualEffect();
+    void ResolveSound(int);
     BOOL IsValidCombatTarget(CCreature*);
     int LookAtNearestObject();
     int ModifyDamageHealthGiven(int);
     float ModifyDamageTaken(int, float, unsigned long, CObjectId, int, int, int&);
-    int GetHasStyle(int);
+    BOOL GetHasStyle(int);
     int GetStyleIndex(int);
     int GetStyle(int);
     int RemoveStyle(int);
     void SetCurrentStyle(int);
     int GetNumValidStyles();
-    int UpdateCombatPosition(float);
+    BOOL UpdateCombatPosition(float);
     int SameCombatArea(CCreature*);
     int SameCombatArea(CObjectId);
     int SetStatus(unsigned short, int, unsigned long, float);
     void ClearEffect(int);
-    int SetPauseAnimation(int);
-    int AcquireMGWeapon(int, int, int);
+    void SetPauseAnimation(int);
+    void AcquireMGWeapon(int, int, int);
     void AcquirePowerUp(int, int);
-    int SetChiMode(int);
+    void SetChiMode(int);
+    int GetChiModeCrustEffect();
     float GetFocusTimeRemaining();
     int ResolveDamageAnimation(int, int, int, int, int*, int*);
     void RemoveNon2daStyles(int, C2DA*);
@@ -258,14 +262,14 @@ public:
     CCreature* GetClosestTarget();
     int ResolveBlockEffects();
     void BreakBlock();
-    int EndBlockEffects(int);
+    void EndBlockEffects(int);
     int ResolveTextureReplace(int);
     int ResolveTransformation(int, int);
     BOOL IsStuntModelValid(CExoString const&, CAurObject*, int);
     int AddStyle(int, unsigned char);
     unsigned char ReorientToCombatTarget(CGameObject*, int, int);
     void StartCharging();
-    int StopCharging();
+    void StopCharging();
     int AcquireGem(int, int, int);
     float GetMaxMovementSpeed(int);
     int DoEvasion(float, float, int);
@@ -385,10 +389,14 @@ public:
     StringCallBack* m_pCombatCollisionDeactivationCallBack; // +872
     StringCallBack* m_pSlamCallBack;     // +876
     StringCallBack* m_pSlamVFXCallBack;  // +880
-    unsigned char m_pReserved884[12]; // +884, not named yet
+    int m_nReserved884;                  // +884
+    unsigned char m_pReserved888[4]; // +888, not named yet
+    int m_nReserved892;                  // +892
     float m_fPersonalSpace;             // +896
     unsigned short m_nResistanceFlags;   // +900
-    unsigned char m_pReserved902[22]; // +902, not named yet
+    unsigned char m_pReserved902[2]; // +902, not named yet
+    List<CAurPart*> m_lReserved904;      // +904
+    unsigned char m_pReserved916[8]; // +916, not named yet
     CRandomRewards m_cRandomRewards;    // +924
     int m_bIlluminated;                  // +992
     Vector* m_pBodyModelPartIllumination; // +996
@@ -409,6 +417,7 @@ public:
     float m_fDrunk;                      // +1148
     float m_fDamageScale;                // +1152
     CFocus m_cFocus;                    // +1156
+    int m_nChiMode;                     // +1204
     Vector m_vFarPosition;              // +1208
     unsigned char m_pReserved1220[4]; // +1220, not named yet
     int m_nMinimumHealth;               // +1224
@@ -433,7 +442,9 @@ public:
     float m_fProbabilityMove;           // +1288
     float m_fProbabilitySwitchStyle;    // +1292
     float m_fProbabilityIdle;           // +1296
-    unsigned char m_pReserved1300[12]; // +1300, not named yet
+    unsigned char m_pReserved1300[4]; // +1300, not named yet
+    int m_nReserved1304;                 // +1304
+    int m_bChiModeEffect;                // +1308
     CAnimBase* m_pAnimBase;             // +1312
     CCreatureAppearance* m_pAppearance;            // +1316
     CAnimationController m_cAnimationController; // +1320
@@ -454,7 +465,8 @@ public:
     float m_fTimeFactor;                 // +1392
     CKnockbackInfo* m_pKnockbackInfo;    // +1396
     CCreatureCollision* m_pCollision;    // +1400
-    unsigned char m_pReserved1404[8]; // +1404, not named yet
+    int m_nReserved1404;                 // +1404
+    unsigned char m_pReserved1408[4]; // +1408, not named yet
     int m_nCurrentStyleIndex;           // +1412
     int m_nCombatState;                 // +1416
     CTargetingSystem m_cTargetingSystem; // +1420
@@ -464,15 +476,33 @@ public:
     int m_nCombatModeRound;              // +1476
     CObjectId m_oidLastAttacker;        // +1480
     CObjectId m_oidLastTarget;          // +1484
-    unsigned char m_pReserved1488[68]; // +1488, not named yet
-    float m_fChiModeTime;                // +1556
-    unsigned char m_pReserved1560[4]; // +1560, not named yet
+    int m_nReserved1488;                 // +1488
+    unsigned char m_nReserved1492;       // +1492
+    unsigned char m_pReserved1493[3]; // +1493, not named yet
+    float m_fReserved1496;               // +1496
+    int m_nReserved1500;                 // +1500
+    int m_nReserved1504;                 // +1504
+    int m_nReserved1508;                 // +1508
+    int m_nReserved1512;                 // +1512
+    int m_nReserved1516;                 // +1516
+    int m_nReserved1520;                 // +1520
+    int m_nReserved1524;                 // +1524
+    int m_nReserved1528;                 // +1528
+    int m_nReserved1532;                 // +1532
+    int m_nReserved1536;                 // +1536
+    int m_nReserved1540;                 // +1540
+    int m_nReserved1544;                 // +1544
+    int m_nReserved1548;                 // +1548
+    int m_nReserved1552;                 // +1552
+    float m_fChiCharge;                  // +1556
+    float m_fChiChargeTime;              // +1560
     int m_bChiModeAllowed;               // +1564
     CCombatAI* m_pCombatAI;              // +1568
     int m_bCombatRemoved;                // +1572
     unsigned char m_pReserved1576[4]; // +1576, not named yet
     int m_nTemporaryStyle;               // +1580
-    unsigned char m_pReserved1584[16]; // +1584, not named yet
+    int m_nReserved1584;                 // +1584
+    unsigned char m_pReserved1588[12]; // +1588, not named yet
     int m_bCombatCallbacks;              // +1600
     unsigned char m_pReserved1604[4]; // +1604, not named yet
     int m_bObtainPowerUp;               // +1608
@@ -480,41 +510,61 @@ public:
     unsigned short m_nCombatTemplate;   // +1616
     unsigned char m_pReserved1618[2]; // +1618, not named yet
     int m_nPowerUpCount;                 // +1620
-    unsigned char m_pReserved1624[4]; // +1624, not named yet
+    int m_nReserved1624;                 // +1624
     int m_bDisableCombatAI;              // +1628
     int m_bDisableCombatAIFromScripting; // +1632
-    unsigned char m_pReserved1636[4]; // +1636, not named yet
+    int m_nReserved1636;                 // +1636
     int m_bCombatAITargetted;            // +1640
-    unsigned char m_pReserved1644[12]; // +1644, not named yet
+    int m_nReserved1644;                 // +1644
+    int m_nReserved1648;                 // +1648
+    int m_nReserved1652;                 // +1652
     CStatusList m_cStatusList;          // +1656
     unsigned char m_pReserved1668[4]; // +1668, not named yet
     CExoArrayList<CGem*> m_lGems;       // +1672
     unsigned char m_pReserved1684[4]; // +1684, not named yet
     CExoArrayList<CObjectId> m_lAttackers; // +1688
     CSoundCue m_aSoundCues[1];          // +1700
-    unsigned char m_pReserved1792[8]; // +1792, not named yet
+    int m_nReserved1792;                 // +1792
+    unsigned char m_pReserved1796[4]; // +1796, not named yet
     int m_nCharm;                       // +1800
     int m_nIntimidate;                  // +1804
     int m_nIntuition;                   // +1808
-    unsigned char m_pReserved1812[8]; // +1812, not named yet
+    int m_nReserved1812;                 // +1812
+    int m_nReserved1816;                 // +1816
     int m_bHilited;                     // +1820
     int m_nAttackSoundDelay;             // +1824
     unsigned long m_nLastHealSoundTime;  // +1828
     unsigned char m_pReserved1832[4]; // +1832, not named yet
     int m_bLipSyncing;                   // +1836
-    unsigned char m_pReserved1840[40]; // +1840, not named yet
+    int m_nReserved1840;                 // +1840
+    int m_nReserved1844;                 // +1844
+    unsigned short m_nReserved1848;      // +1848
+    unsigned short m_nReserved1850;      // +1850
+    int m_nReserved1852;                 // +1852
+    int m_nReserved1856;                 // +1856
+    float m_fReserved1860;               // +1860
+    int m_nReserved1864;                 // +1864
+    int m_nReserved1868;                 // +1868
+    int m_nReserved1872;                 // +1872
+    int m_nReserved1876;                 // +1876
     Vector m_vDesiredOrientation;        // +1880
     Vector m_vTargetOrientation;         // +1892
     unsigned short m_nTurnAnimation;     // +1904
-    unsigned char m_pReserved1906[10]; // +1906, not named yet
+    unsigned char m_pReserved1906[2]; // +1906, not named yet
+    float m_fReserved1908;               // +1908
+    int m_nReserved1912;                 // +1912
     CObjectId m_oidLastCombatTarget;     // +1916
     int m_nNeutralBehavior;             // +1920
-    unsigned char m_pReserved1924[16]; // +1924, not named yet
+    unsigned char m_pReserved1924[4]; // +1924, not named yet
+    int m_nReserved1928;                 // +1928
+    int m_nReserved1932;                 // +1932
+    float m_fReserved1936;               // +1936
     int m_bUseDefaultDeath;             // +1940
     int m_bIsHenchman;                  // +1944
     int m_bSelectedHenchman;             // +1948
     int m_nHenchmanState;                // +1952
-    unsigned char m_pReserved1956[8]; // +1956, not named yet
+    int m_nReserved1956;                 // +1956
+    int m_nReserved1960;                 // +1960
     int m_bHexGridValid;                 // +1964
     int m_bHealthOverride;              // +1968
     int m_nHealthOverride;              // +1972
@@ -524,61 +574,11 @@ public:
     int m_nFocusOverride;               // +1988
     int m_bDrunkOverride;               // +1992
     int m_nDrunkOverride;               // +1996
-    unsigned char m_pReserved2000[4]; // +2000, not named yet
+    int m_nReserved2000;                 // +2000
     int m_bEnableOrientationChange;     // +2004
     unsigned char m_pReserved2008[16];    // +2008, not named yet
 };
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

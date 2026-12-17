@@ -13,13 +13,15 @@ class CGameObject;
 //  The target a creature has selected and the visual effect that marks it.
 ///////////////////////////////////////////////////////////////////////////////
 
+#define TARGET_VALIDITY_VALID   2
+
 class CTargetingSystem
 {
 public:
     CTargetingSystem();
-    ~CTargetingSystem();
 
     void Init(CCreature* pCreature);
+    int GetCombatTargetValidity(CCreature* pTarget, int bCheckRange);
 
     CObjectId m_oidTarget;                  // +0
     unsigned short m_nTargetType;           // +4

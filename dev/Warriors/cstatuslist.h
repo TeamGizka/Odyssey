@@ -11,6 +11,13 @@
 
 #define STATUS_KNOCKED_DOWN     8
 #define STATUS_STUNNED          9
+#define STATUS_BLOCKING         17
+#define STATUS_CHARGING         22
+#define STATUS_CHI_MODE         23
+#define STATUS_NO_PAIN_SOUND    39
+#define STATUS_CHI_LOCKED       46
+#define STATUS_NO_COLLISION     55
+#define STATUS_SILENT           56
 #define STATUS_DRUNK            36
 #define STATUS_NO_SLAM_EFFECT   89
 

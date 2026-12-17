@@ -12,7 +12,12 @@
 //  creature needs.
 ///////////////////////////////////////////////////////////////////////////////
 
+#define CRUST_EFFECT_CHI_MODE       16
+#define CRUST_EFFECT_BLOCK          141
 #define CRUST_EFFECT_SLAM           182
+#define CRUST_EFFECT_BLOCK_HIT      183
+#define CRUST_EFFECT_BLOCK_HIT_LARGE 189
+#define CRUST_EFFECT_BLOCK_LARGE    190
 #define CRUST_EFFECT_SLAM_LARGE     191
 
 class CCrustEffect
@@ -22,6 +27,7 @@ public:
     static BOOL IsEffectActive(CObjectId oidTarget, CCrustEffect* pEffect);
     static void Finish(CObjectId oidTarget, int nEffect, int bInstant);
     static void Finish(CCrustEffect* pEffect, int bInstant);
+    static void FinishWithAnimation(CObjectId oidTarget, int nEffect, CExoString& sAnimation, int bInstant);
     static CCrustEffect* Create(int nEffect, CObjectId oidTarget, EffectLodability nLod, int nDuration, int bLoop, int bInstant, int bAttach);
 };
 

@@ -25,6 +25,8 @@ public:
     CCombatAI();
     ~CCombatAI();
 
+    void UpdateCombatPosition(float fDeltaTime);
+
     void StopBlocking();
     void Reset();
     void Initialize(CObjectId oidCreature);

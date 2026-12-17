@@ -31,9 +31,11 @@ class CStyleDescriptorSimple
 public:
     CStyleDescriptorSimple();
 
+    BOOL IsValid() { return ~((unsigned long)m_nStyle >> 31) & 1; }
+
     int m_nStyle;                           // +0
-    unsigned char m_nLevel;                 // +4
-    unsigned char m_nType;                  // +5
+    unsigned char m_nType;                  // +4
+    unsigned char m_nLevel;                 // +5
     int m_nReserved8;                       // +8, not named yet
     int m_nReserved12;                      // +12, not named yet
     int m_nReserved16;                      // +16, not named yet
@@ -71,6 +73,8 @@ class CStyleDescriptor : public CStyleDescriptorSimple
 {
 public:
     CStyleDescriptor();
+
+    void ModifyResistanceBasedOnAppearance(int nAppearance);
 
     unsigned char m_pReserved196[76];       // +196, not named yet
 };

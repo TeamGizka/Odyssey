@@ -10,20 +10,14 @@ class CAnimation;
 //  CAnimationController
 ///////////////////////////////////////////////////////////////////////////////
 
+#define ANIMATION_PAUSE         8
+
 class CAnimationController
 {
 public:
-    CAnimationController()
-    {
-        m_pCreature = NULL;
-        m_nCurrentAnimation = -1;
-    }
+    CAnimationController();
 
-    void Init(CCreature* pCreature)
-    {
-        m_pCreature = pCreature;
-        m_nCurrentAnimation = -1;
-    }
+    void Init(CCreature* pCreature);
 
     int SetAnimation(unsigned short nAnimation, float fSpeed, int bLoop, float fBlend, CAnimation* pAnimation);
     int PlayAnimationBySpeed(int nAnimation, int bLoop);

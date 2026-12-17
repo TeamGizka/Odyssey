@@ -18,10 +18,9 @@ class CFocusInternal
 {
 public:
     CFocusInternal();
-    virtual ~CFocusInternal();
 
     void SetStatCur(float fStat);
-    void SetStatMax(float fStat);
+    virtual void SetStatMax(float fStat);
     void SetPacketsMax(int nPackets);
     void RemovePackets(float fPackets);
     void Resync();
@@ -39,7 +38,7 @@ public:
 ///////////////////////////////////////////////////////////////////////////////
 //  CFocus
 //
-//  The focus (slow time) state of a creature (52 bytes).
+//  The focus (slow time) state of a creature (48 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 
 class CFocus : public CFocusInternal
@@ -51,14 +50,19 @@ public:
 
     void LowerTimeRemaining(float fTime, int bForce);
     void SetStat(float fStat, int bForce);
-    void SetStatMax(float fStat);
+    virtual void SetStatMax(float fStat);
     CCreature* GetParentCreature();
     void RemoveSwingCost(int nCost);
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
 
     CObjectId m_oidOwner;                   // +20
-    unsigned char m_pReserved24[28];        // +24, not named yet
+    float m_fTimeFactor;                    // +24
+    float m_fDamage;                        // +28
+    float m_fSwing;                         // +32
+    float m_fDazed;                         // +36
+    int m_bInvulnerable;                    // +40
+    int m_bVulnerable;                      // +44
 };
 
 #endif

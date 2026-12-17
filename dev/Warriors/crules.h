@@ -11,12 +11,17 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #define TWODA_APPEARANCE        3
+#define TWODA_ITEMS             12
 #define TWODA_PAUSETYPES        163
 
 class CTwoDimArrays
 {
 public:
     C2DA* Get2DA(int n2DA);
+    C2DA* GetItemsTable() { return m_l2DAs[TWODA_ITEMS]; }
+
+    unsigned long m_nReserved0;             // +0, not named yet
+    CExoArrayList<C2DA*> m_l2DAs;           // +4
 };
 
 ///////////////////////////////////////////////////////////////////////////////
