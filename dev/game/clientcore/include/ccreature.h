@@ -7,6 +7,13 @@
 
 class CCItem;
 class CCParty;
+class Floaty;
+
+enum
+{
+    FLOATY_TYPE_SELECTION = 1,
+    FLOATY_TYPE_STATS = 5
+};
 class PartyTactics;
 
 class CDriveController
@@ -30,6 +37,9 @@ public:
     void CreatePlayerStats();
     void NotifyPartyChange(int a_nChange, CCCreature* a_pCreature);
     void NotifyPartyRemove(int a_nChange, CCCreature* a_pCreature);
+
+    unsigned char m_aStatsData[436];
+    void*         m_pPlayerStats;
 };
 
 class CreatureQuickbar
@@ -62,7 +72,9 @@ class CreatureAppearance
 public:
     unsigned char m_aAppearanceData[80];
     unsigned char m_nBodyType;
-    unsigned char m_aAppearanceInfo[15];
+    unsigned char m_aAppearanceInfo[7];
+    unsigned short m_nAppearanceType;
+    unsigned char m_aAppearanceFlags[6];
     float         m_fPersonalSpace;
 };
 
@@ -186,8 +198,16 @@ public:
     void UpdateMovementController(bool a_bAnimated);
     CCParty* GetParty() const;
     unsigned char GetGender() const;
+    void CreateSelectionFloaty();
+    void ReleaseSelectionFloaty();
+    CCCreatureStats* GetPlayerStats();
+    bool IsHumanoid() const;
+    static bool IsHumanoidAppearance(unsigned short a_nAppearanceType);
+    void ClearPerceptionList();
 
-    unsigned char m_aCreatureHeader[180];
+    unsigned char m_aCreatureHeader[16];
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrDisplayTag;
+    unsigned char m_aCreatureInfo[124];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrIsInParty;
     unsigned char m_aPartyState[32];
     SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrAttributes;
@@ -221,9 +241,17 @@ public:
     SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrEquipment;
     SmartData::Attribute<CreatureQuickbarSet*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrQuickbars;
     SmartData::Attribute<PartyTactics*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrTactics;
-    unsigned char m_aMapState[45];
+    unsigned char m_aMapState[8];
+    std::set<unsigned int> m_setPerceptionList;
+    unsigned char m_aPerceptionState[4];
+    ECBase::ECDynArray<unsigned int> m_aPerceptionList;
+    unsigned char m_aPerceptionData[5];
     bool          m_bEffectsChanged;
-    unsigned char m_aMapData[118];
+    unsigned char m_aMapData[38];
+    Floaty*       m_pSelectionFloaty;
+    unsigned char m_aFloatyState[4];
+    Floaty*       m_pFloaty;
+    unsigned char m_aCreatureData[68];
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrShowAsAllyOnMap;
     unsigned char m_aCreatureTail[60];
     float         m_fSelectionTimer;

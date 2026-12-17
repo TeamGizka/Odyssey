@@ -1,10 +1,49 @@
 #include "ccreature.h"
 #include "cclientexoapp.h"
+#include "FloatyManager.h"
 
 // PC 0x0069E480
 void CCCreature::SetIsHero(bool a_bIsHero)
 {
     m_bIsHero = a_bIsHero;
+}
+
+// PC 0x0069E490
+void CCCreature::CreateFloaty()
+{
+    if (m_pFloaty == NULL)
+    {
+        m_pFloaty = FloatyManager::GetInstance()->CreateFloaty(this, FLOATY_TYPE_STATS);
+    }
+}
+
+// PC 0x0069E4C0
+void CCCreature::ReleaseFloaty()
+{
+    if (m_pFloaty != NULL)
+    {
+        FloatyManager::GetInstance()->RemoveFloaty(m_pFloaty);
+        m_pFloaty = NULL;
+    }
+}
+
+// PC 0x0069E4F0
+void CCCreature::CreateSelectionFloaty()
+{
+    if (m_pSelectionFloaty == NULL)
+    {
+        m_pSelectionFloaty = FloatyManager::GetInstance()->CreateFloaty(this, FLOATY_TYPE_SELECTION);
+    }
+}
+
+// PC 0x0069E520
+void CCCreature::ReleaseSelectionFloaty()
+{
+    if (m_pSelectionFloaty != NULL)
+    {
+        FloatyManager::GetInstance()->RemoveFloaty(m_pSelectionFloaty);
+        m_pSelectionFloaty = NULL;
+    }
 }
 
 // PC 0x0069EB30
@@ -57,6 +96,16 @@ void CCCreature::SetEffectsVisible(bool bVisible)
     {
         GetLookAtController()->Disable();
     }
+}
+
+// PC 0x0069FE20
+CCCreatureStats* CCCreature::GetPlayerStats()
+{
+    if (m_attrStats.GetValue()->m_pPlayerStats != NULL)
+    {
+        return m_attrStats.GetValue();
+    }
+    return NULL;
 }
 
 // PC 0x006A0160
@@ -122,6 +171,13 @@ void CCCreature::SetSelectable(bool bSelectable)
     }
 }
 
+// PC 0x006A2170
+void CCCreature::SetTag(const ECBase::ECString& a_sTag)
+{
+    CCObject::SetTag(a_sTag);
+    m_attrDisplayTag.Set(m_sTag);
+}
+
 // PC 0x006A21A0
 float CCCreature::GetPersonalSpace() const
 {
@@ -130,6 +186,17 @@ float CCCreature::GetPersonalSpace() const
         return m_pAppearance->m_fPersonalSpace;
     }
     return 0.0f;
+}
+
+// PC 0x006A25A0
+bool CCCreature::IsHumanoid() const
+{
+    bool bHumanoid = false;
+    if (m_pAppearance != NULL)
+    {
+        bHumanoid = IsHumanoidAppearance(m_pAppearance->m_nAppearanceType);
+    }
+    return bHumanoid;
 }
 
 // PC 0x006A2CC0
@@ -163,6 +230,12 @@ void CCCreature::ClearPositionUpdate()
     RefreshLookAt();
 }
 
+// PC 0x006A7D30
+bool CCCreature::IsPlayerCreature() const
+{
+    return m_idSelf.GetValue() == g_pAppManager->GetPlayerCreatureId();
+}
+
 // PC 0x006A7DD0
 void CCCreature::SetCurrentHealth(int nHealth, bool bNotify)
 {
@@ -190,6 +263,13 @@ void CCCreature::SetGroupId(int nGroupId)
     }
 }
 
+
+// PC 0x006B8D20
+void CCCreature::ClearPerceptionList()
+{
+    m_setPerceptionList.clear();
+    m_aPerceptionList.SetSize(0);
+}
 
 // PC 0x006BA790
 void CCCreature::EnableMovement(bool bEnable)
