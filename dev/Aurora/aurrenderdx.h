@@ -93,6 +93,14 @@ extern int rendervolumesassolids;
 extern int g_nScreenWidth;
 extern int g_nScreenHeight;
 
+struct RenderVertexVTC
+{
+    float position[3];
+    unsigned char color[4];
+    float u;
+    float v;
+};
+
 class CAurTexture;
 class ImmRender;
 
@@ -154,6 +162,7 @@ public:
     static void* BeginSoftwareSkinning();
     static void EndSoftwareSkinning();
     static void SetMultiSampleType(D3DMULTISAMPLE_TYPE nType);
+    static void RenderObjectsVTCQuadUP(RenderVertexVTC* pVertices, int nQuads);
     static void ShutdownPool();
     static void SetD3DDevice(IDirect3DDevice9* pDevice);
     static void ShutdownForDevice();

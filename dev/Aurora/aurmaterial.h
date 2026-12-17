@@ -27,6 +27,8 @@ public:
     }
 
     void ClearTextures();
+    void InitializeTextures(const char* sTexture0, const char* sTexture1,
+                            const char* sTexture2, const char* sTexture3);
 
     void SetCubeMultiplier(float fMultiplier)
     {

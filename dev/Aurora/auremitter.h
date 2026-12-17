@@ -5,12 +5,15 @@
 #include "aurlist.h"
 #include "aurpointer.h"
 #include "aurmaterial.h"
+#include "aurora.h"
+#include "aurrenderdx.h"
 
 class Gob;
 class MaxTree;
 class MdlNodeTriMesh;
 class Scene;
 class CallBack;
+class IDCallBack;
 class MdlNode;
 class Part;
 class WindManager;
@@ -283,8 +286,127 @@ public:
 class MdlNodeEmitter : public MdlNode
 {
 public:
+    enum RandomFlags { RANDOM_ENABLED = 1, RANDOM_ORDER = 2 };
+    enum { POINT_TO_POINT_SELECTED = 1 };
+
+    MdlNodeEmitter(char* sName);
     void InternalParseField(char* szField);
     void InternalPostProcess(int nPass, MdlNode* pRoot);
+    Part* InternalCreateInstance();
+
+    unsigned char IsAlwaysAnimating();
+    unsigned char IsSortedAsRenderable();
+    unsigned char IsSortedAsParticle();
+    unsigned char IsInheritingLocal() { return (unsigned char)m_EmitterFlags.m_bInheritingLocal; }
+    unsigned char IsInheritingPart() { return (unsigned char)m_EmitterFlags.m_bInheritingPart; }
+
+    void EnablePointToPoint();
+    void EnablePointToPointSel();
+    void EnableAffectedByWind();
+    void EnableTinted();
+    void EnableBouncing();
+    void EnableRandom();
+    void EnableRandomOrder();
+    void EnableInheriting();
+    void EnableInheritingLocal();
+    void EnableInheritingPart();
+    void EnableInheritingVelocity();
+    void EnableSplat();
+    void EnableDistortion();
+    void EnableAlwaysAnimating();
+    void EnableSortedAsRenderable(bool bEnable);
+    void EnableSortedAsParticle(bool bEnable);
+
+    float m_fDeadSpace;
+    float m_fBlastRadius;
+    float m_fBlastLength;
+    int m_nNumBranches;
+    int m_nControlPointSmoothing;
+    int m_nXGrid;
+    int m_nYGrid;
+    int m_nSpawnType;
+    char m_sUpdate[32];
+    char m_sRender[32];
+    char m_sBlend[32];
+    char m_sTexture[32];
+    char m_sChunkName[16];
+    int m_nTwoSidedTex;
+    int m_nLoop;
+    short m_nRenderOrder;
+    bool m_bFrameBlending;
+    int m_nDetonateCode;
+    float m_fInitialRandomRotation;
+    float m_fAlphaStart;
+    float m_fAlphaMid;
+    float m_fAlphaEnd;
+    float m_fXSizeStart;
+    float m_fXSizeMid;
+    float m_fXSizeEnd;
+    float m_fYSizeStart;
+    float m_fYSizeMid;
+    float m_fYSizeEnd;
+    float m_fPercentStart;
+    float m_fPercentMid;
+    float m_fPercentEnd;
+    Vector m_vColorStart;
+    Vector m_vColorEnd;
+    Vector m_vColorMid;
+    float m_fFrameStart;
+    float m_fFrameEnd;
+    float m_fBirthRate;
+    float m_fBounceCoefficient;
+    float m_fCombineTime;
+    float m_fDrag;
+    float m_fFramesPerSecond;
+    float m_fMass;
+    float m_fGravity;
+    float m_fLifeTime;
+    float m_fPointToPointBezier2;
+    float m_fPointToPointBezier3;
+    float m_fParticleRotation;
+    float m_fVelocityRandom;
+    float m_fSpread;
+    float m_fThreshold;
+    float m_fVelocity;
+    float m_fXSize;
+    float m_fYSize;
+    float m_fBlurLength;
+    float m_fLightningDelay;
+    float m_fLightningRadius;
+    float m_fLightningScale;
+    float m_fLightningSubDivisions;
+    float m_fLightningZigZag;
+    float m_fBirthRateRandom;
+    float m_fTargetSize;
+    float m_fNumControlPoints;
+    float m_fControlPointRadius;
+    float m_fControlPointDelay;
+    float m_fTangentSpread;
+    float m_fTangentLength;
+    char m_bDetonate;
+    List<Vector> m_lstBatchPositions;
+
+    struct EmitterFlags
+    {
+        unsigned long m_bPointToPoint : 1;
+        unsigned long m_bPointToPointSel : 1;
+        unsigned long m_bAffectedByWind : 1;
+        unsigned long m_bTinted : 1;
+        unsigned long m_bBouncing : 1;
+        unsigned long m_bRandom : 1;
+        unsigned long m_bInheriting : 1;
+        unsigned long m_bInheritingVelocity : 1;
+        unsigned long m_bInheritingLocal : 1;
+        unsigned long m_bSplat : 1;
+        unsigned long m_bInheritingPart : 1;
+        unsigned long m_bDepthTexture : 1;
+        unsigned long m_bRandomOrder : 1;
+        unsigned long m_bDistortion : 1;
+        unsigned long m_bAlwaysAnimating : 1;
+        unsigned long m_bSortedAsRenderable : 1;
+        unsigned long m_bSortedAsParticle : 1;
+        unsigned long m_nFlagsUnused : 15;
+    } m_EmitterFlags;
 };
 
 class ISortedRenderable
@@ -302,6 +424,29 @@ public:
     virtual int ISRIsGob() { return 0; }
 };
 
+class RenderParticle : public ISortedRenderable
+{
+public:
+    RenderParticle();
+    virtual ~RenderParticle() {}
+    virtual void ISRDoPreRendering(Scene* pScene, float fDistance);
+    virtual int ISRShouldTestVisibility() { return 0; }
+    virtual void ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum);
+    virtual void ISRRender(Scene* pScene);
+    virtual void ISRDoPostRendering() {}
+    virtual int ISRIsEffect() { return 0; }
+    virtual int ISRIsTransparent() { return 1; }
+    virtual float ISRGetDistance();
+    void GetSphere(Vector& vCenter, float& fRadius) const;
+
+    PartEmitter* m_pEmitter;
+    RenderVertexVTC m_aVertices[4];
+    bool m_bBoundsValid;
+    Vector m_vMinimum;
+    Vector m_vMaximum;
+    float m_fDistance;
+};
+
 class Particle
 {
 public:
@@ -309,20 +454,22 @@ public:
     virtual ~Particle();
     virtual Particle* AsChunkyParticle() { return 0; }
     virtual void initialize(PartEmitter* pEmitter, float fTime, float fScale);
+    void SetRandomDirection();
+    void SetRandomPosition(float fWidth, float fHeight);
+    void inheritVelocity(float fTime);
 
     PartEmitter* m_pEmitter;
     Vector m_vPosition;
+    Vector m_vOrigin;
     float m_fRotation;
     float m_fSpeed;
-    Vector m_vVelocity;
-    float m_fSize;
+    Vector m_vDrift;
     Quaternion m_qOrientation;
+    Vector m_vHeading;
     int m_nFrame;
     float m_fFrameStartAge;
     float m_fFrameAge;
-    Vector m_vHeading;
-    Vector m_vDrift;
-    Vector m_vOrigin;
+    Vector m_vVelocity;
     char m_bSettled;
     float m_fAge;
 };
@@ -347,6 +494,15 @@ public:
     void AnimateParticles(float fTimeStep);
     void DoPreRendering(Scene* pScene, float fTimeStep);
     void DoPostRendering();
+    void RenderFunc();
+    void AddDeadParticle(Particle* pParticle);
+    void SetupRenderProperties(bool* pbRestore);
+    void RestoreRenderProperties(bool bRestore);
+    static int GetRenderType(const char* sRender);
+    static void StartEmitterLayer();
+    static void StopEmitterLayer();
+    static void ClearDeadPool();
+    static void CleanDeadParticles();
 
     virtual void ISRDoPreRendering(Scene* pScene, float fDistance);
     virtual int ISRShouldTestVisibility();
@@ -362,6 +518,24 @@ public:
         BLEND_NORMAL = 0,
         BLEND_PUNCH_THROUGH = 1,
         BLEND_OTHER = 2
+    };
+    enum RenderMode
+    {
+        NORMAL = 0,
+        LocalZ = 1,
+        WorldZ = 2,
+        Linked = 3,
+        Aligned = 4,
+        AlignedToParticleDir = 5,
+        MotionBlurred = 6,
+        InvalidRenderMode = 7
+    };
+    enum UpdateMode
+    {
+        UPDATE_FOUNTAIN = 0,
+        UPDATE_EXPLOSION = 1,
+        UPDATE_SINGLE = 2,
+        UPDATE_LIGHTNING = 3
     };
 
     float m_fAlphaStart;
@@ -434,14 +608,83 @@ public:
     CBaseMaterial m_EmitterMaterial;
     SafePointer<CAurObject> m_pTarget;
     CHitInfo* m_pHitInfo;
-    CallBack* m_pEmitterTargetCallback;
+    IDCallBack* m_pEmitterTargetCallback;
     char m_bStarted;
     List<RenderParticle> m_lstRenderParticles;
 
     static void* cm_pvParticlePoolBuffer;
     static int cm_nPoolSize;
+    static List<Particle*> cm_lstDeadParticles;
+    static List<Particle*> cm_lstToBeDeletedParticles;
+};
+
+class FountainEmitter : public PartEmitter
+{
+public:
+    FountainEmitter(MdlNode* pNode)
+        : PartEmitter(pNode)
+    {
+        m_nUpdateMode = UPDATE_FOUNTAIN;
+    }
+    virtual void Update(float fTimeStep);
+};
+
+class ExplosionEmitter : public PartEmitter
+{
+public:
+    ExplosionEmitter(MdlNode* pNode);
+    virtual void Update(float fTimeStep);
+};
+
+class SingleEmitter : public PartEmitter
+{
+public:
+    SingleEmitter(MdlNode* pNode);
+    virtual void Update(float fTimeStep);
+};
+
+class LightningEmitter : public PartEmitter
+{
+public:
+    LightningEmitter(MdlNode* pNode);
+    virtual ~LightningEmitter();
+    virtual void Initialize();
+    virtual void Update(float fTimeStep);
+    virtual void CalculateRadius();
+    virtual LightningEmitter* AsLightningEmitter() { return this; }
+    void InitializeBranch();
+    void UpdateBranches();
+    void UpdateEndControlPoints();
+    void UpdateControlPoints();
+    void UpdateParticlePositions(float fTimeStep, float fScale);
+
+    Vector m_vTargetDirection;
+    Vector m_vStart;
+    List<Vector> m_lstControlPoints;
+    List<Vector> m_lstPreviousPoints;
+    List<Vector> m_lstNextPoints;
+    List<Vector> m_lstTangents;
+    List<LightningEmitter*> m_lstBranches;
+    List<int> m_lstBranchIndices;
+    int m_nBranches;
+    char m_bBranch;
+};
+
+// One slot of the shared particle pool.
+struct ParticlePoolSlot
+{
+    ParticlePoolSlot() {}
+
+    void* m_apReserved[6];
 };
 
 extern int totalemitters;
+extern int countfaces;
+extern int enableemitters;
+extern int renderemitters;
+extern CHitInfo g_EmitterHitInfo;
+
+void Detonate(CAurObject* pObject, char* sEvent, void* pData, void* pUserData);
+void SetEmitterTarget(CAurObject* pObject, AuroraEvent nEvent, void* pData, void* pUserData);
 
 #endif
