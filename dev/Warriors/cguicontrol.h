@@ -35,6 +35,7 @@ typedef void (CGuiObject::*PFNGUIEVENT)(CGuiControl* pControl, long nParam);
 ///////////////////////////////////////////////////////////////////////////////
 //  Input events of the interface
 ///////////////////////////////////////////////////////////////////////////////
+#define GUIEVENT_NONE               0
 #define GUIEVENT_ACTIVATE           5
 #define GUIEVENT_MOUSE_CLICK        9
 #define GUIEVENT_DOWN               13
@@ -51,11 +52,19 @@ typedef void (CGuiObject::*PFNGUIEVENT)(CGuiControl* pControl, long nParam);
 #define GUIEVENT_MOUSE_FIRST        33
 #define GUIEVENT_MOUSE_LAST         40
 #define GUIEVENT_SELECT             41
+#define GUIEVENT_SELECT_UP          42
 #define GUIEVENT_SCROLL_UP          43
 #define GUIEVENT_SCROLL_DOWN        44
 #define GUIEVENT_SLIDER_CHANGED     45
 #define GUIEVENT_PAGE_UP            46
 #define GUIEVENT_PAGE_DOWN          47
+
+#define CONTROL_NONE                0
+#define CONTROL_LABEL               4
+#define CONTROL_LABEL_HILIGHT       5
+#define CONTROL_BUTTON              6
+#define CONTROL_BUTTON_TOGGLE       7
+#define CONTROL_SLIDER              8
 
 #define GUI_NAVIGATE_UP             0
 #define GUI_NAVIGATE_LEFT           1
@@ -517,6 +526,14 @@ public:
     virtual void Initialize(const CGuiExtent& cExtent,
                             CGuiScrollBar* pProto);
 
+    int CanScrollUp()
+    {
+        return m_nMaxValue > 0 && m_nTopValue >= 1;
+    }
+    int CanScrollDown()
+    {
+        return m_nMaxValue > 0 && m_nTopValue < m_nMaxValue;
+    }
     void SetMaxValue(int nMaxValue)
     {
         if (m_nMaxValue != nMaxValue && nMaxValue >= 0)
@@ -599,8 +616,15 @@ public:
 
     static void UpdateArrowPulsing(float fElapsed);
     void SetScrollBarExtent(int nWidth, int bUpdate);
-    void SetScrollBarOnLeft(int bLeft);
-    int GetScrollPositions()
+    void SetScrollBarOnLeft(int bLeft)
+    {
+        if (m_bScrollBarOnLeft != bLeft)
+        {
+            m_bScrollBarOnLeft = bLeft;
+            SetScrollBarExtent(m_cScrollBar.m_cExtent.m_nWidth, TRUE);
+        }
+    }
+    int GetNumSegments()
     {
         if (m_cItemExtent.m_nHeight == 0)
         {
@@ -638,10 +662,12 @@ public:
     CGuiControl* GetSelectedControl();
     void ClearItems();
     void ClearItem(int nIndex);
-    void AddControls(CExoArrayList<CGuiControl*>& aControls, int nA,
-                     int nB, int nC, int nD);
-    void AddControls(CGuiControl** pControls, int nCount, int nA, int nB,
-                     int nC, int nD);
+    void AddControls(CExoArrayList<CGuiControl*>& lControls, int bOwnsItems,
+                     int bRestoreExtents, int bUnequalItems,
+                     int bCheckDuplicates);
+    void AddControls(CGuiControl** pControls, int nCount, int bOwnsItems,
+                     int bRestoreExtents, int bUnequalItems,
+                     int bCheckDuplicates);
     void SetSelectedControl(CGuiControl* pControl, int bPlaySound);
     void SetSelectedControl(int nIndex, int bPlaySound);
     void SetClickSelectItems(int bClickSelect);
