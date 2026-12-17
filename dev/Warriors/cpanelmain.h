@@ -3,6 +3,7 @@
 
 #include "cgui.h"
 #include "cguicontrol.h"
+#include "cgamepause.h"
 
 class CManagerWarriors;
 
@@ -23,13 +24,28 @@ class CPanelStatic : public CGuiPanel
 {
 public:
     CPanelStatic(CGuiManager* pManager);
-    virtual ~CPanelStatic()
-    {
-    }
 
     void SetRandomStaticImage();
 
     int m_abImageShown[NUM_STATIC_IMAGES];  // +212
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiInputPanic
+//
+//  Shown when the gamepad in use is lost: pauses the game until a button is
+//  pressed.
+///////////////////////////////////////////////////////////////////////////////
+class CGuiInputPanic : public CGuiPanel
+{
+public:
+    CGuiInputPanic(CManagerWarriors* pManager);
+
+    void OnButton(CGuiControl* pControl, long nParam);
+    void ResizeToFit();
+
+    CGuiLabel m_lblPanic;                   // +212
+    int m_bWasPaused;                       // +708
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -44,9 +60,6 @@ public:
     };
 
     CPanelConversationEntry(CManagerWarriors* pManager);
-    virtual ~CPanelConversationEntry()
-    {
-    }
     virtual void Draw(float fElapsed);
 
     void OnRStickUp(CGuiControl* pControl, long nParam);
@@ -57,7 +70,8 @@ public:
     CExoString GetEntryText();
 
     CGuiListBox m_lbEntry;
-    unsigned char m_pReserved1568[8];       // +1568, not named yet
+    int m_nListTop;                         // +1568
+    int m_nListBottomMargin;                // +1572
     ePanelSize m_nPanelSize;                // +1576
 };
 
@@ -73,9 +87,6 @@ public:
     };
 
     CPanelConversationReply(CManagerWarriors* pManager);
-    virtual ~CPanelConversationReply()
-    {
-    }
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void HandleInputEvent(int nEvent, long nParam);
     virtual CGuiObject* HitCheckMouse(int nX, int nY);
@@ -107,16 +118,32 @@ class CPanelCurrentSelectedObject : public CGuiPanel
 {
 public:
     CPanelCurrentSelectedObject(CManagerWarriors* pManager);
-    virtual ~CPanelCurrentSelectedObject()
-    {
-    }
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
 
     void Pulse();
 
-    CGuiLabel m_lblName;                    // +212
-    int m_nReserved708;                     // +708, not named yet
+    CGuiLabel m_lblName;                    // +212, m_nUserData holds the object's id
+    int m_bFadedOut;                        // +708
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CPanelSaveInProgress
+//
+//  Shown while the game saves: the save itself runs a few frames after the
+//  panel first draws.
+///////////////////////////////////////////////////////////////////////////////
+class CPanelSaveInProgress : public CGuiPanel
+{
+public:
+    CPanelSaveInProgress(CManagerWarriors* pManager);
+    virtual void Draw(float fElapsed);
+
+    CGuiLabel m_lblSaveInProgress;          // +212
+    int m_nFrames;                          // +708
+    bool m_bSaved;                          // +712
+    float m_fTimeLeft;                      // +716
+    CExoString m_sSaveName;                 // +720
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -126,9 +153,6 @@ class CPanelCharacterRecord : public CGuiPanel
 {
 public:
     CPanelCharacterRecord(CManagerWarriors* pManager);
-    virtual ~CPanelCharacterRecord()
-    {
-    }
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
 
@@ -150,9 +174,6 @@ class CPanelCharacterLevelUp : public CGuiPanel
 {
 public:
     CPanelCharacterLevelUp(CManagerWarriors* pManager);
-    virtual ~CPanelCharacterLevelUp()
-    {
-    }
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
 
@@ -180,9 +201,6 @@ class CPanelCharacterProgress : public CGuiPanel
 {
 public:
     CPanelCharacterProgress(CManagerWarriors* pManager);
-    virtual ~CPanelCharacterProgress()
-    {
-    }
 
     void OnBackButton(CGuiControl* pControl, long nParam);
     void OnEnter(CGuiControl* pControl, long nParam);
@@ -207,9 +225,6 @@ class CPanelStyleTraining : public CGuiPanel
 {
 public:
     CPanelStyleTraining(CManagerWarriors* pManager);
-    virtual ~CPanelStyleTraining()
-    {
-    }
 
     CGuiLabel m_lblText;                    // +212
 };
@@ -221,12 +236,15 @@ class CPanelPaused : public CGuiPanel
 {
 public:
     CPanelPaused(CManagerWarriors* pManager);
-    virtual ~CPanelPaused();
 
     void ResizeHorizontally();
 
     CGuiLabel m_lblPaused;                  // +212
-    unsigned char m_pReserved708[1988];     // +708, not named yet
+    CGuiLabel m_lblLabel2;                  // +708
+    CGuiLabel m_lblLabel3;                  // +1204
+    CGuiLabel m_lblLabel4;                  // +1700
+    CGuiLabel m_lblLabel5;                  // +2196
+    CGamePause m_cGamePause;                // +2692
 };
 
 #endif

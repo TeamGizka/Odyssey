@@ -52,11 +52,13 @@ public:
     BOOL TestAndSetCutscene(const CExoString& sCutscene);
     void PlayBlockingMovie(const CExoString& sMovie, const CExoString& sSecondMovie);
     void SetRebootInfo(CRebootInfo* pRebootInfo, int bImmediate);
+    void SetGamePaused(int bPaused, int bCombatPause);
     CVirtualMachine* GetVirtualMachine() { return m_pVirtualMachine; }
     CCampaign* GetCampaign() { return m_pCampaign; }
 
     int m_nBuildNumber;                     // +0
-    unsigned char m_pReserved4[60];         // +4, not named yet
+    unsigned char m_pReserved4[56];         // +4, not named yet
+    int m_bGamePaused;                      // +60
     int m_bPauseRequested;                  // +64
     int m_bUnpauseRequested;                // +68
     unsigned char m_pReserved72[8];         // +72, not named yet

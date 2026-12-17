@@ -16,14 +16,86 @@
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "croom.h"
+#include "cguiareatransition.h"
+#include "../Aurora/aurgui.h"
+#include "../Aurora/aurrenderdx.h"
 
-// PC 0x0055BC70
-CPanelStatic::CPanelStatic(CGuiManager* pManager)
+// PC 0x00563630
+CGuiInputPanic::CGuiInputPanic(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
 {
-    memset(m_abImageShown, 0, sizeof(m_abImageShown));
-    StartLoadFromLayout("staticpanel");
+    StartLoadFromLayout("inputpanic");
+    InitControl(m_lblPanic, "LabelPanic", TRUE);
+    AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CGuiInputPanic::OnButton);
+    AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CGuiInputPanic::OnButton);
     StopLoadFromLayout();
+
+    m_bWasPaused = g_pAppBase->m_bGamePaused;
+    g_pAppBase->SetGamePaused(TRUE, FALSE);
+    ResizeToFit();
+}
+
+// TODO 0x005616E0 CGuiInputPanic::OnButton (L210): needs CXbInput in CAppBase
+
+// PC 0x0055BD00
+void CGuiInputPanic::ResizeToFit()
+{
+    int nMaxWidth = 2 * g_nScreenWidth / 3;
+    int nWidth = g_nScreenWidth + 1;
+    int nLines = 0;
+    while (nWidth > nMaxWidth)
+    {
+        nLines++;
+        nWidth = m_lblPanic.m_cText.GetIdealWidth(nLines);
+    }
+
+    CGuiExtent cExtent = m_lblPanic.m_cExtent;
+    cExtent.m_nWidth = nWidth;
+    m_lblPanic.SetExtent(cExtent);
+
+    int nHeight = m_lblPanic.m_cText.GetIdealHeight(-1);
+    cExtent.m_nLeft = 16;
+    cExtent.m_nTop = 16;
+    cExtent.m_nHeight = nHeight;
+    m_lblPanic.SetExtent(cExtent);
+
+    CGuiExtent cPanelExtent = m_cExtent;
+    cPanelExtent.m_nLeft = (640 - cExtent.m_nWidth) / 2;
+    cPanelExtent.m_nTop = (480 - cExtent.m_nHeight) / 2;
+    cPanelExtent.m_nWidth = nWidth + 32;
+    cPanelExtent.m_nHeight = nHeight + 32;
+    SetExtent(cPanelExtent);
+}
+
+// PC 0x0055BE10
+CGuiAreaTransition::CGuiAreaTransition(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    StartLoadFromLayout("areatrans");
+    InitControl(m_lblAreaTrans, "LabelAreaTrans", TRUE);
+    StopLoadFromLayout();
+    SetActiveControl(&m_lblAreaTrans, FALSE);
+}
+
+// PC 0x0055E0A0
+CPanelConversationEntry::CPanelConversationEntry(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    m_nPanelSize = PANEL_SIZE_SMALL;
+    StartLoadFromLayout("lti_convoent");
+    InitControl(m_lbEntry, "lbMain", TRUE);
+    AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelConversationEntry::OnRStickUp);
+    AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelConversationEntry::OnRStickDown);
+    StopLoadFromLayout();
+    SetActiveControl(&m_lbEntry, FALSE);
+
+    CGuiExtent cListExtent = m_lbEntry.m_cExtent;
+    m_nListTop = cListExtent.m_nTop;
+    m_nListBottomMargin = m_cExtent.m_nHeight - cListExtent.m_nHeight - cListExtent.m_nTop;
+
+    CGuiExtent cExtent = m_cExtent;
+    cExtent.m_nHeight = 0;
+    SetExtent(cExtent);
 }
 
 // PC 0x0055BF20
@@ -116,6 +188,17 @@ void CPanelConversationReply::SetExtent(const CGuiExtent& cExtent)
     }
 }
 
+// PC 0x0055D9F0
+CGuiPanel* CManagerWarriors::GetPanel(ePanelTypes nPanel)
+{
+    CGuiPanel* pPanel = NULL;
+    if (nPanel != NUM_PANEL_TYPES)
+    {
+        pPanel = m_pPanels[nPanel];
+    }
+    return pPanel;
+}
+
 // PC 0x00560B90
 void CPanelConversationReply::SetPanelSize(ePanelSize nPanelSize, float fScale)
 {
@@ -136,6 +219,65 @@ void CPanelConversationReply::OnExitButton(CGuiControl* pControl, long nParam)
     }
 }
 
+// PC 0x0055D840
+void CManagerWarriors::SetFade(int bFadeIn, float fFadeStart, float fFadeLength, Vector vColor)
+{
+    if (m_pFade == NULL)
+    {
+        m_pFade = new CGuiFade(this);
+        AddPanel(m_pFade, TRUE, TRUE);
+        if (m_pInputTypeManager == NULL)
+        {
+            m_pInputTypeManager = new CInputTypeManager(INPUT_TYPE_GUI);
+        }
+    }
+    m_pFade->SetFade(bFadeIn, fFadeStart, fFadeLength, vColor);
+}
+
+// PC 0x00560520
+void CManagerWarriors::SetHelpBarText(unsigned int nStrRef)
+{
+    CPanelHelpBar* pHelpBar = (CPanelHelpBar*)m_pPanels[PANEL_HELP_BAR];
+    if (pHelpBar)
+    {
+        pHelpBar->SetHelpText(nStrRef);
+    }
+}
+
+// PC 0x0055C8D0
+CPanelCurrentSelectedObject::CPanelCurrentSelectedObject(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    StartLoadFromLayout("lti_curselobj");
+    InitControl(m_lblName, "LabelCurSelObj", TRUE);
+    StopLoadFromLayout();
+    {
+        CExoString sText("");
+        CGuiLabel* pLabel = m_lblName.AsLabel();
+        pLabel->m_cText.m_cParams.SetText(sText);
+    }
+    m_cEventScheduler.AddEventFade(0.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+    m_bFadedOut = FALSE;
+}
+
+// PC 0x0055CC10
+void CPanelCurrentSelectedObject::Pulse()
+{
+    CExoString sText = m_lblName.AsLabel()->m_cText.m_cParams.m_sText;
+    if (sText.GetLength() > 0)
+    {
+        float fAlpha = m_lblName.m_cBorder.m_cParams.m_fHilightAlpha;
+        GuiEventType nType = GUI_EVENT_TYPE_REPLACE;
+        if (fAlpha < 1.0f)
+        {
+            float fDelay = (1.0f - fAlpha) * 0.125f;
+            m_lblName.m_cEventScheduler.AddEventFade(fAlpha, 1.0f, 0.1f, fDelay, 0.0f, nType);
+            nType = GUI_EVENT_TYPE_APPEND;
+        }
+        m_lblName.m_cEventScheduler.AddEventFade(1.0f, 0.7f, 0.1f, 0.125f, 5.0f, nType);
+    }
+}
+
 // PC 0x0055CD00
 void CPanelCurrentSelectedObject::SetExtent(const CGuiExtent& cExtent)
 {
@@ -150,6 +292,39 @@ void CPanelCurrentSelectedObject::Draw(float fElapsed)
     {
         CGuiPanel::Draw(fElapsed);
     }
+}
+
+// PC 0x0055CD50
+CPanelSaveInProgress::CPanelSaveInProgress(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    StartLoadFromLayout("saveinprog");
+    InitControl(m_lblSaveInProgress, "LabelSaveInProgress", TRUE);
+    StopLoadFromLayout();
+    m_nFrames = 0;
+    m_bSaved = false;
+    m_fTimeLeft = 3.0f;
+}
+
+// PC 0x00561C10
+void CPanelSaveInProgress::Draw(float fElapsed)
+{
+    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    CGuiPanel::Draw(fElapsed);
+    if (!m_bSaved && m_nFrames > 1)
+    {
+        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_IN_GAME_LOOP);
+        AurGUIStopLayer();
+        pCampaign->Save(m_sSaveName, 0);
+        AurGUIStartLayer();
+        m_bSaved = true;
+    }
+    if (m_bSaved && m_nFrames > 15 && m_fTimeLeft < 0.0f)
+    {
+        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_SAVE_IN_PROGRESS);
+    }
+    m_nFrames++;
+    m_fTimeLeft -= fElapsed;
 }
 
 // PC 0x0055CF80
@@ -309,6 +484,19 @@ CPanelStyleTraining::CPanelStyleTraining(CManagerWarriors* pManager)
     StartLoadFromLayout("styletrain");
     InitControl(m_lblText, "LabelText", TRUE);
     StopLoadFromLayout();
+}
+
+// PC 0x0055F9A0
+CPanelPaused::CPanelPaused(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    StartLoadFromLayout("paused");
+    InitControl(m_lblPaused, "Label1", TRUE);
+    StopLoadFromLayout();
+    m_bWantsInput = FALSE;
+    m_fAlpha = 0.0f;
+    m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.02f, 0.75f, 0.0f, GUI_EVENT_TYPE_APPEND);
+    ResizeHorizontally();
 }
 
 // PC 0x0055D6C0
@@ -533,38 +721,12 @@ void CManagerWarriors::SetHelpBarText(const CExoString& sText)
     }
 }
 
-// PC 0x00560520
-void CManagerWarriors::SetHelpBarText(unsigned int nStrRef)
-{
-    CPanelHelpBar* pHelpBar = (CPanelHelpBar*)m_pPanels[PANEL_HELP_BAR];
-    if (pHelpBar)
-    {
-        pHelpBar->SetHelpText(nStrRef);
-    }
-}
 
-// PC 0x0055D840
-void CManagerWarriors::SetFade(int bFadeIn, float fFadeStart, float fFadeLength, Vector vColor)
+// PC 0x0055BC70
+CPanelStatic::CPanelStatic(CGuiManager* pManager)
+    : CGuiPanel(pManager)
 {
-    if (m_pFade == NULL)
-    {
-        m_pFade = new CGuiFade(this);
-        AddPanel(m_pFade, TRUE, TRUE);
-        if (m_pInputTypeManager == NULL)
-        {
-            m_pInputTypeManager = new CInputTypeManager(INPUT_TYPE_GUI);
-        }
-    }
-    m_pFade->SetFade(bFadeIn, fFadeStart, fFadeLength, vColor);
-}
-
-// PC 0x0055D9F0
-CGuiPanel* CManagerWarriors::GetPanel(ePanelTypes nPanel)
-{
-    CGuiPanel* pPanel = NULL;
-    if (nPanel != NUM_PANEL_TYPES)
-    {
-        pPanel = m_pPanels[nPanel];
-    }
-    return pPanel;
+    memset(m_abImageShown, 0, sizeof(m_abImageShown));
+    StartLoadFromLayout("staticpanel");
+    StopLoadFromLayout();
 }

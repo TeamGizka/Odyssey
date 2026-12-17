@@ -2,6 +2,7 @@
 #define _CGUIAREATRANSITION_H_
 
 #include "cgui.h"
+#include "cguicontrol.h"
 
 class CManagerWarriors;
 
@@ -18,6 +19,8 @@ public:
     virtual ~CGuiAreaTransition();
 
     void SetAreaTransitionText(CExoLocString& lsText);
+
+    CGuiLabel m_lblAreaTrans;               // +212
 };
 
 #endif
