@@ -35,7 +35,7 @@ public:
     virtual bool ReadResource(Resource* a_pResource, int a_nPriority, int a_nFlags, bool a_bBlocking) = 0;
     virtual Resource* FindResource(const ECBase::ECString& a_sName);
     virtual bool Update(bool a_bForce, bool a_bFull) = 0;
-    virtual bool LoadResource(Resource* a_pResource, int a_nPriority) = 0;
+    virtual bool AddResource(const ECBase::ECString& a_sName, unsigned int a_nSize) = 0;
     virtual bool EnumerateResources(ECBase::ECLinkedList<ECBase::ECString>* a_pList, const ECBase::ECString& a_sType, unsigned char a_nFlags, bool a_bSingleSource);
     virtual bool DecryptResource(void* a_pData, unsigned int a_nSize);
     virtual void Unload();

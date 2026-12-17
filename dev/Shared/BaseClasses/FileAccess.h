@@ -75,6 +75,18 @@ public:
     static bool GetDirectoryListingWildcard(const ECString& a_sDirectory, const ECString& a_sWildcard, DirectoryListing& a_lEntries, bool a_bSort);
     static bool GetDirectoryListing(const ECString& a_sDirectory, DirectoryListing& a_lEntries, bool a_bSort);
 
+    static const AccessType ACCESS_WRITE;
+    static const AccessType ACCESS_READ;
+    static const AccessType ACCESS_READ_WRITE;
+    static const AccessType ACCESS_POLL_DIRECTORY;
+    static const DWORD CREATION_CREATE_NEW;
+    static const DWORD CREATION_CREATE_ALWAYS;
+    static const DWORD CREATION_OPEN_EXISTING;
+    static const DWORD CREATION_OPEN_ALWAYS;
+    static const unsigned char MOVE_BEGIN;
+    static const unsigned char MOVE_CURRENT;
+    static const unsigned char MOVE_END;
+
     static unsigned __int64 s_nBytesRead;
     static unsigned __int64 s_nReadTime;
     static unsigned __int64 s_nBytesWritten;

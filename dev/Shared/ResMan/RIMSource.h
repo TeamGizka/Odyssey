@@ -1,7 +1,7 @@
 #ifndef RIMSOURCE_H
 #define RIMSOURCE_H
 
-#include "ResourceSource.h"
+#include "ErfSource.h"
 #include "../Synchronization/Task.h"
 
 namespace ECFileAccess
@@ -13,27 +13,6 @@ namespace ECResMan
 {
 
 class RIMSource;
-
-class ErfSource : public ResourceSource
-{
-public:
-    bool Initialize();
-
-    ECFileAccess::FileAccess*             m_pFile;
-    void*                             m_pKeyTable;
-    unsigned int                      m_nKeyCount;
-    unsigned int                      m_nVersion;
-    unsigned int                      m_nBuildYear;
-    unsigned int                      m_nBuildDay;
-    unsigned int                      m_nDescription;
-    void*                             m_pResourceTable;
-    unsigned int                      m_nResourceCount;
-    void*                             m_pFileData;
-    unsigned int                      m_nFileSize;
-    ECBase::ECDynArray<unsigned int>  m_aPendingReads;
-    unsigned int                      m_nDataOffset;
-    unsigned int                      m_nDataSize;
-};
 
 typedef void (__stdcall *RIMLoadCallback)(void* a_pUserData, RIMSource* a_pSource);
 

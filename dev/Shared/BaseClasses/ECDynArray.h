@@ -71,6 +71,7 @@ public:
     void SetSize(unsigned int a_nSize);
     bool IsEmpty() const;
     int Find(const T& a_Element) const;
+    int AddUnique(const T& a_Element);
     bool Contains(const T& a_Element) const;
     void Remove(const T& a_Element);
     void RemoveAt(unsigned int a_nIndex);
@@ -141,6 +142,18 @@ int ECDynArray<T>::Find(const T& a_Element) const
         return -1;
     }
     return (int)(it - this->begin());
+}
+
+template <class T>
+int ECDynArray<T>::AddUnique(const T& a_Element)
+{
+    int nIndex = Find(a_Element);
+    if (nIndex == -1)
+    {
+        nIndex = (int)this->size();
+        this->push_back(a_Element);
+    }
+    return nIndex;
 }
 
 template <class T>

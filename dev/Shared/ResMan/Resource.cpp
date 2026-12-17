@@ -201,7 +201,7 @@ void Resource::Load(int a_nPriority, int a_nFlags, bool a_bBlocking)
         }
         else
         {
-            Resource* pOverride = ResourceManager::GetInstance()->FindOverride(this, pSource->m_sName, a_nPriority, 0);
+            Resource* pOverride = ResourceManager::GetInstance()->FindOverride(m_sName, pSource->m_sName, a_nPriority, 0);
             if (pOverride != this && pOverride != NULL)
             {
                 while (pOverride->GetStatus() == RESOURCE_STATUS_LOADING)

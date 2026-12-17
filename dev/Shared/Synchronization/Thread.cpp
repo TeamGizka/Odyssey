@@ -100,7 +100,7 @@ int Thread::Run()
         }
         if (pTask->Execute(1.0f / 60.0f) == Task::TASK_RESULT_FAILED)
         {
-            ThreadManager::GetInstance()->QueueTask(pTask, pTask->m_pNext);
+            ThreadManager::GetInstance()->QueueTask(pTask, pTask->m_pRequest);
         }
     }
     if (m_bRunFinalTask == true)

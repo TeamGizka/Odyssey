@@ -73,6 +73,17 @@ public:
     void RemoveReference();
     void SetExternalData(void* a_pData, unsigned int a_nSize);
     void* GetData();
+    void SetName(const ECBase::ECString& a_sName);
+
+    unsigned int GetSize() const
+    {
+        return m_nSize;
+    }
+
+    unsigned int GetStoredSize() const
+    {
+        return m_nStoredSize;
+    }
 
     ECBase::ECString          m_sName;
     ECResMan::ResourceSource* m_pSource;

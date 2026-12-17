@@ -3,6 +3,11 @@
 
 #include <windows.h>
 
+namespace ECResMan
+{
+class ReadRequest;
+}
+
 namespace Multithreading
 {
 
@@ -35,7 +40,7 @@ public:
     };
 
     int          m_nPriority;
-    Task*        m_pNext;
+    ECResMan::ReadRequest* m_pRequest;
     int          m_nType;
     unsigned int m_nOwnerThread;
     unsigned int m_nAffinity;
@@ -52,7 +57,7 @@ public:
 
     static ThreadManager* GetInstance();
 
-    bool QueueTask(Task* a_pTask, Task* a_pNext);
+    bool QueueTask(Task* a_pTask, ECResMan::ReadRequest* a_pRequest);
     bool IsShutdown();
     void SetThreadName(DWORD a_nThreadId, const char* a_szName);
 };

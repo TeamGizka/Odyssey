@@ -99,7 +99,8 @@ public:
     static ResourceManager* GetInstance();
     void ReleaseResource(Resource* a_pResource);
     void UnregisterResource(const ECBase::ECString* a_pName);
-    Resource* FindOverride(Resource* a_pResource, const ECBase::ECString& a_sSourceName, int a_nPriority, int a_nFlags);
+    void RegisterResource(Resource* a_pResource);
+    Resource* FindOverride(const ECBase::ECString& a_sName, const ECBase::ECString& a_sSourceName, int a_nPriority, int a_nFlags);
     static bool IsValidResourceName(const ECBase::ECString& a_sName, bool a_bSingleExtension);
 
     bool Lock(bool a_bTry);

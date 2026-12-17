@@ -7,6 +7,18 @@
 namespace ECFileAccess
 {
 
+const AccessType FileAccess::ACCESS_WRITE = AccessType_Write;
+const AccessType FileAccess::ACCESS_READ = AccessType_Read;
+const AccessType FileAccess::ACCESS_READ_WRITE = AccessType_ReadWrite;
+const AccessType FileAccess::ACCESS_POLL_DIRECTORY = AccessType_PollDirectory;
+const DWORD FileAccess::CREATION_CREATE_NEW = CREATE_NEW;
+const DWORD FileAccess::CREATION_CREATE_ALWAYS = CREATE_ALWAYS;
+const DWORD FileAccess::CREATION_OPEN_EXISTING = OPEN_EXISTING;
+const DWORD FileAccess::CREATION_OPEN_ALWAYS = OPEN_ALWAYS;
+const unsigned char FileAccess::MOVE_BEGIN = FILE_BEGIN;
+const unsigned char FileAccess::MOVE_CURRENT = FILE_CURRENT;
+const unsigned char FileAccess::MOVE_END = FILE_END;
+
 unsigned __int64 FileAccess::s_nBytesRead;
 unsigned __int64 FileAccess::s_nReadTime;
 unsigned __int64 FileAccess::s_nBytesWritten;

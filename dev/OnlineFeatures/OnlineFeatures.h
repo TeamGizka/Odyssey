@@ -12,11 +12,23 @@ public:
     void SendEvent(unsigned int a_nCategory, unsigned int a_nEvent, const ECBase::ECString& a_sData, int a_nFlags);
 };
 
+namespace ECResMan
+{
+class ErfSource;
+}
+
+class PRCContentManager
+{
+public:
+    bool CanOpenERF(ECResMan::ErfSource* a_pSource);
+};
+
 class OnlineFeatures
 {
 public:
     static OnlineFeatures* GetInstance();
     Telemetry* GetTelemetry();
+    PRCContentManager* GetContentManager();
 };
 
 #endif // ONLINEFEATURES_H
