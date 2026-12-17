@@ -525,7 +525,7 @@ public:
     void AgeParticles(float fTimeStep);
     void updateParticleFrame(float fTimeStep);
     void moveParticleWind(Particle* pParticle, int& nCounter, Vector& vWind, float fTimeStep, bool& bChanged);
-    Particle* GetNewParticle(float fTime, float fAge);
+    Particle* GetNewParticle(float fTime, float fObjectScale);
     void UpdateParticleOldPositions(float fTimeStep);
     void SetupRenderProperties(bool* pbRestore);
     void RestoreRenderProperties(bool bRestore);

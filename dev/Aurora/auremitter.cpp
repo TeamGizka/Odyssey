@@ -713,7 +713,7 @@ Scale:
 }
 
 // PC 0x00633FB0
-Particle* PartEmitter::GetNewParticle(float fTime, float fAge)
+Particle* PartEmitter::GetNewParticle(float fTime, float fObjectScale)
 {
     Particle* pParticle;
     float fScale = 1.0f;
@@ -841,12 +841,11 @@ void PartEmitter::CleanDeadParticles()
 void ExplosionEmitter::Update(float fTimeStep)
 {
     MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
-    Gob* pGob = m_pAurObject;
     int nParticles = (int)m_fBirthRate;
     float fScale;
-    if (pGob != 0)
+    if (m_pAurObject != 0)
     {
-        fScale = pGob->m_fScale;
+        fScale = m_pAurObject->m_fScale;
     }
     else
     {
