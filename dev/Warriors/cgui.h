@@ -9,6 +9,7 @@
 
 #include "cguicontrol.h"
 #include "resgff.h"
+#include "cinputtypemanager.h"
 
 class CGuiPanel;
 class CGuiManager;
@@ -33,6 +34,7 @@ public:
     static void HideMouseCursor();
 
     static CGuiObject* g_pMouseCapture;
+    static CGuiBorder* g_pCursor;
 
     int m_nX;
     int m_nY;
@@ -91,6 +93,12 @@ public:
 class CGuiPanel : public CGuiObject
 {
 public:
+    enum
+    {
+        EXITSTATE_REMOVE = 1,
+        EXITSTATE_DELETE = 2
+    };
+
     CGuiPanel(CGuiManager* pManager);
     virtual ~CGuiPanel();
     virtual void SetExtent(const CGuiExtent& cExtent);
@@ -145,6 +153,14 @@ public:
     void StartGameDrawing();
     void StopGameDrawing();
     void GrabInput();
+    void ReleaseInput()
+    {
+        if (m_pInputTypeManager != NULL)
+        {
+            delete m_pInputTypeManager;
+            m_pInputTypeManager = NULL;
+        }
+    }
     void ResChangeUpdate();
     void ConnectControlMoves();
     void InitControl(CGuiControl& cControl, const CExoString& sTag,
@@ -215,6 +231,9 @@ public:
 
 #define GUI_FULLSCREEN_BG_COUNT 16
 
+#define GUI_PANEL_FLAG_PUSH_MODAL   1
+#define GUI_PANEL_FLAG_MODAL        2
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiManager
 ///////////////////////////////////////////////////////////////////////////////
@@ -244,12 +263,21 @@ public:
     int GetPosInPanelList(CGuiPanel* pPanel);
     BOOL HitCheckMouse(int nX, int nY, CGuiPanel** ppPanel);
     void DetermineNeedToDraw();
-    void AddPanel(CGuiPanel* pPanel, int bModal, int bTop);
+    void AddPanel(CGuiPanel* pPanel, int nFlags, int bPlaySound);
     void BringPanelToFront(CGuiPanel* pPanel);
     void SendPanelToBack(CGuiPanel* pPanel);
-    void PushModalPanel(CGuiPanel* pPanel);
-    void PopModalPanel();
-    void RemovePanel(CGuiPanel* pPanel);
+    int PushModalPanel(CGuiPanel* pPanel);
+    CGuiPanel* PopModalPanel();
+    int RemovePanel(CGuiPanel* pPanel);
+    void UnloadGuiSounds()
+    {
+        if (m_psGuiSounds != NULL)
+        {
+            delete[] m_psGuiSounds;
+            m_psGuiSounds = NULL;
+        }
+        m_nGuiSounds = 0;
+    }
     int HandleInputEvent(const CActionTrigger* pTrigger);
     void Draw(float fElapsed);
 
@@ -261,12 +289,12 @@ public:
     int m_nUnused12;
     short m_nScreenWidth;
     short m_nScreenHeight;
-    unsigned char m_bGameDrawing;
+    unsigned char m_nBackgroundPanels;
     unsigned char m_bInputGrabbed;
     CExoString m_sFullScreenBG;
-    CAurGUIImageInternal* m_pFullScreenBG;
-    int m_nFullScreenBGWidth;
-    int m_nFullScreenBGHeight;
+    CGuiLabel* m_pFullScreenBG;
+    CGuiControl* m_pControl40;              // +40, not named yet
+    CGuiControl* m_pControl44;              // +44, not named yet
     CExoArrayList<CGuiPanel*> m_lPanels;
     CExoArrayList<CGuiPanel*> m_lModalStack;
     CExoString* m_psGuiSounds;
