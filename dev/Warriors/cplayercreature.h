@@ -121,6 +121,7 @@ public:
     void UpdateCameraPointers();
     void CheckPlayerIdle();
     void InitiateTransition(int nType, CCameraParameters* pParameters);
+    void StartCombatEndTransition(CPlayerCreature* pPlayer);
 
     int m_nCameraType;                      // +0, the BEHAVIOUR_TYPE_ in use
     unsigned char m_pReserved4[12];         // +4, not named yet
@@ -134,7 +135,7 @@ public:
     CInputTypeManager* m_pTransitionInput;  // +44
     unsigned char m_pReserved48[32];        // +48, not named yet
     int m_bInvulnerable;                    // +80
-    unsigned char m_pReserved84[4];         // +84, not named yet
+    int m_nReserved84;                      // +84, not named yet
     int m_bLockCamera;                      // +88
 };
 

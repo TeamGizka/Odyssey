@@ -10,7 +10,8 @@
 
 enum eInputType
 {
-    INPUT_TYPE_GUI = 0
+    INPUT_TYPE_GUI = 0,
+    INPUT_TYPE_TRANSITION = 6           // inferred: the camera transitions hold the input
 };
 
 class CInputTypeManager

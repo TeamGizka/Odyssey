@@ -32,6 +32,7 @@
 #include "artplaceable.h"
 #include "ccombat.h"
 #include "ccombatstyles.h"
+#include "ccombatinput.h"
 #include "ccrusteffect.h"
 #include "cgameobject_inventory.h"
 #include "cpanelingameloop.h"
@@ -351,7 +352,6 @@ void CPlayerCreature::DoIdleEffect(int nAnimation)
     }
 }
 
-//
 //
 //
 //
@@ -8454,7 +8454,23 @@ int CPlayerCreature::GetAlignmentAnimation(int nAlignment)
 
 // TODO 0x004E9040 CCamTransitionManager::SetPreviousPosition()
 
-// TODO 0x004ED3C0 CCamTransitionManager::StartCombatEndTransition(CPlayerCreature*)
+// PC 0x004ED3C0
+void CCamTransitionManager::StartCombatEndTransition(CPlayerCreature* pPlayer)
+{
+    m_bInvulnerable = TRUE;
+    m_nReserved84 = 0;
+    pPlayer->CleanTemporaryStyle(FALSE);
+    pPlayer->DeactivateProjectiles();
+    if (pPlayer->m_bIgnoreCombatEndTransition)
+    {
+        g_pAppBase->m_pCombat->DeactivatePlayerCombatAreas(TRUE);
+    }
+    else
+    {
+        g_pAppBase->m_pCombat->m_pCombatInput->Reset();
+        m_pTransitionInput = new CInputTypeManager(INPUT_TYPE_TRANSITION);
+    }
+}
 
 // PC 0x004E8C80
 void CCamTransitionManager::CleanCameraPointer(int nType)
