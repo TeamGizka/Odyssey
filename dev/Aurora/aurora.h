@@ -243,6 +243,10 @@ class CAurRenderOptions
 {
 public:
     virtual ~CAurRenderOptions() {}
+    virtual void SetBrightenEnabled(bool bEnabled) = 0;
+    virtual bool GetBrightenEnabled() = 0;
+    virtual void SetFilmNoiseTexture(const char* sTexture) = 0;
+    virtual const char* GetFilmNoiseTexture() const = 0;
 
     static void SetAccumulationRatio(float fRatio);
     static float GetAccumulationRatio();

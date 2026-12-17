@@ -54,6 +54,8 @@ public:
 private:
 
     friend class CAurTriangleBin;
+    friend Vector AurGetGlobalWindVariation();
+    friend bool AurSetGlobalWindNoiseInterval(float fInterval);
     List<PointSourceWind> m_lstPointSourceWinds;
     Vector m_vGlobalWind;
     Vector m_vWindVelocity;

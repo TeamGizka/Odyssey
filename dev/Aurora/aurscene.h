@@ -4,23 +4,30 @@
 #include "aurora.h"
 #include "aurlist.h"
 #include "aurpointer.h"
+#include "aurmodel.h"
 #include "../Math3D/math3d.h"
 
 class CAurObject;
 class CAurRoom;
 class CAurRenderOptions;
+class CAurTexture;
 class CAurTriangleBin;
 class CBaseMaterial;
 class Gob;
+class LightManager;
+class MdlNode;
+class MdlNodeTriMesh;
 class ISortedRenderable;
 class Part;
 class PartAABB;
 class PartCloth;
 class PartEmitter;
 class PartLight;
+class PartTriMesh;
 class Plane;
 class Scene;
 class SceneNode;
+class WindManager;
 
 enum RoomAdjacencyType
 {
@@ -32,6 +39,7 @@ class CHitInfo
 public:
     enum { MAX_MATERIAL_REQUIREMENTS = 8 };
     enum HitType { HIT_TYPE_VISUAL_EFFECT_GROUND = 1 };
+    enum HitCategory { HIT_STATIC = 1, HIT_GOB = 2 };
 
     CHitInfo(int nType, int nFlags);
     ~CHitInfo() {}
@@ -60,13 +68,13 @@ public:
     void* m_pOutputHitData;
     CAurRoom* m_pOutputRoom;
     int m_nResult;
+    unsigned char m_bIgnoreCutSceneObjects;
     unsigned char m_bIgnoreCharacters;
     unsigned char m_bIgnoreFaded;
     unsigned char m_bUseIgnoreHitCheck;
     unsigned char m_bSkipStatic;
+    unsigned char m_bVisibleObjectsOnly;
     unsigned char m_bHitEmitterBounds;
-    unsigned char m_bReservedA5;
-    unsigned char m_bReservedA6;
     unsigned char m_bReservedA7;
     unsigned char m_bReservedA8;
     unsigned char m_bReservedA9;
@@ -100,6 +108,13 @@ public:
 class CAurScene : public SafePointerList<CAurScene>
 {
 public:
+    enum
+    {
+        ENABLE_FADE = 1,
+        DISABLE_FADE = 2,
+        ALWAYS_FADE = 4
+    };
+
     virtual ~CAurScene() {}
     virtual CAurRenderOptions* GetRenderOptions() = 0;
     virtual void SetFog(int bFog) = 0;
@@ -117,7 +132,7 @@ public:
     virtual void GetFogRange(float& fNear, float& fFar) = 0;
     virtual void SetFogRange(float fNear, float fFar) = 0;
     virtual void SetSceneFocus(Vector vFocus) = 0;
-    virtual void SetGeomFadeProperties(int nFade) = 0;
+    virtual unsigned char SetGeomFadeProperties(int nFade) = 0;
     virtual bool IsGeomFadeEnabled() = 0;
     virtual int GetObjectCount() = 0;
     virtual int GetNumRooms() = 0;
@@ -133,7 +148,7 @@ public:
     virtual void SetCurrentRoom(CAurRoom* pRoom) = 0;
     virtual void SetCurrentRoom(int nRoom) = 0;
     virtual int GetIgnoreVisibilityGraph() = 0;
-    virtual void EnableVisibilityGraph() = 0;
+    virtual int EnableVisibilityGraph() = 0;
     virtual void DisableVisibilityGraph() = 0;
     virtual int SaveVisibility(char* sName, char* sPath) = 0;
     virtual int LoadVisibility(char* sName) = 0;
@@ -168,10 +183,90 @@ public:
     virtual bool GetNeedRoomType(RoomAdjacencyType nType) const = 0;
 };
 
+class RenderOptions : public CAurRenderOptions
+{
+public:
+    virtual ~RenderOptions() {}
+    virtual void SetBrightenEnabled(bool bEnabled);
+    virtual bool GetBrightenEnabled();
+    virtual void SetFilmNoiseTexture(const char* sTexture);
+    virtual const char* GetFilmNoiseTexture() const;
+    virtual Scene* GetScene() { return m_pScene; }
+    virtual void SetScene(Scene* pScene) { m_pScene = pScene; }
+
+    Scene* m_pScene;
+    bool m_bBrightenEnabled;
+};
+
 class Scene : public CAurScene
 {
 public:
     virtual ~Scene();
+    virtual CAurRenderOptions* GetRenderOptions();
+    virtual void SetFog(int bFog);
+    virtual Vector GetFogColor();
+    virtual void SetFogColor(const Vector& vColor);
+    virtual CAurObject* GetObjectA(char* sName);
+    virtual void SetObjectScale(CAurObject* pObject, float fScale);
+    virtual float GetObjectScale(CAurObject* pObject);
+    virtual void Render();
+    virtual void RenderStage(int nStage);
+    virtual void FinishMultistageRender(int nStage);
+    virtual void AnimateCameras(float fTimeStep);
+    virtual int Animate(float fTimeStep, bool bCameras);
+    virtual int HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo);
+    virtual void GetFogRange(float& fNear, float& fFar);
+    virtual void SetFogRange(float fNear, float fFar);
+    virtual void SetSceneFocus(Vector vFocus);
+    virtual unsigned char SetGeomFadeProperties(int nFade);
+    virtual bool IsGeomFadeEnabled();
+    virtual int GetObjectCount();
+    virtual int GetNumRooms();
+    virtual void EnableAnimations();
+    virtual void DisableAnimations();
+    virtual bool IsAnimating();
+    virtual void EnableDesignerCutScene(bool bEnable);
+    virtual CAurObject* GetClosestVisibleObjectToObject(CAurObject* pObject);
+    virtual int SpawnRooms(char* sLayout);
+    virtual CAurRoom* SpawnRoom(char* sName, const Vector& vPosition, const Quaternion& qOrientation);
+    virtual CAurRoom* FindRoom(char* sName);
+    virtual CAurRoom* GetRoom(int nRoom);
+    virtual void SetCurrentRoom(CAurRoom* pRoom);
+    virtual void SetCurrentRoom(int nRoom);
+    virtual int GetIgnoreVisibilityGraph();
+    virtual int EnableVisibilityGraph();
+    virtual void DisableVisibilityGraph();
+    virtual int SaveVisibility(char* sName, char* sPath);
+    virtual int LoadVisibility(char* sName);
+    virtual void AllowRoomLoading(bool bAllow);
+    virtual void GetOceanWaveHeights(float& f0, float& f1, float& f2, float& f3);
+    virtual void GetOceanWaveOffsets(float& f0, float& f1, float& f2, float& f3);
+    virtual void GetOceanWaveFreqs(float& f0, float& f1, float& f2, float& f3);
+    virtual void GetOceanWaveDirX(float& f0, float& f1, float& f2, float& f3);
+    virtual void GetOceanWaveDirY(float& f0, float& f1, float& f2, float& f3);
+    virtual void GetOceanClip(float& fNear, float& fFar);
+    virtual float GetOceanPlaneHeight();
+    virtual float GetOceanFresnel();
+    virtual float GetOceanTiling();
+    virtual void GetOceanBounds(Vector* pMinimum, Vector* pMaximum);
+    virtual void SetOceanWaveHeights(float f0, float f1, float f2, float f3);
+    virtual void SetOceanWaveOffsets(float f0, float f1, float f2, float f3);
+    virtual void SetOceanWaveFreqs(float f0, float f1, float f2, float f3);
+    virtual void SetOceanWaveDirX(float f0, float f1, float f2, float f3);
+    virtual void SetOceanWaveDirY(float f0, float f1, float f2, float f3);
+    virtual void SetOceanClip(float fNear, float fFar);
+    virtual void SetOceanPlaneHeight(float fHeight);
+    virtual void SetOceanFresnel(float fFresnel);
+    virtual void SetOceanMaterial(CBaseMaterial* pMaterial);
+    virtual void SetOceanTiling(float fTiling);
+    virtual void SetOceanBounds(const Vector& vMinimum, const Vector& vMaximum);
+    virtual void SetSceneSpeed(float fSpeed, int nChannel, bool bImmediate);
+    virtual void MultiplySceneSpeed(float fMultiplier, int nChannel, bool bImmediate);
+    virtual float GetSceneSpeed();
+    virtual void SetEnvironmentSpeed(float fSpeed);
+    virtual float GetEnvironmentSpeed();
+    virtual void SetNeedRoomType(RoomAdjacencyType nType, bool bNeed);
+    virtual bool GetNeedRoomType(RoomAdjacencyType nType) const;
     virtual void DoVisibilityTests(List<ISortedRenderable*>* pRenderables, List<int>& lstVisible);
     virtual void AddObject(CAurObject* pObject);
     virtual void ChildAdd(Gob* pGob, int nType, int nFlags);
@@ -207,314 +302,231 @@ public:
     virtual void RunSceneManagement(int nStage);
     virtual void RenderPreAnimation();
     virtual void RenderPostAnimation();
-    int m_nReserved10;
-    int m_nReserved14;
-    char m_bReserved18;
-    char m_abReserved19[3];
-    char m_bReserved1C;
-    char m_bReserved1D;
-    char m_abReserved1E[2];
-    int m_nReserved20;
-    int m_nReserved24;
-    float m_fReserved28;
-    int m_nReserved2C;
-    int m_nReserved30;
-    int m_nReserved34;
+    Scene(char* sName);
+    void UpdateEmitters();
+    CAurObject* HitCheckGob(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo);
+    CAurObject* HitCheckVisibleGob(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo);
+    void LoadRoomAsynch(CAurRoom* pRoom);
+    void LoadRoom(CAurRoom* pRoom);
+    void UnloadRoom(CAurRoom* pRoom);
+    void ClearWalkability();
+    void ClearVisibility();
+    void SetVisibility(CAurRoom* pRoom, CAurRoom* pVisibleRoom, int bVisible);
+    void SetWalkability(CAurRoom* pRoom, CAurRoom* pWalkableRoom, int bWalkable);
+    void SetupOceanVerts();
+
+    enum { NUM_RENDERABLE_BUCKETS = 5 };
+    enum { NUM_OBJECT_LISTS = 2 };
+
+    static int geomFadeEnabled;
+
+    RenderOptions m_RenderOptions;
+    bool m_bAnimating;
+    bool m_bDesignerCutScene;
+    void* m_pReserved20;
+    float m_fReserved24;
+    int m_nReserved28;
+    CAurTexture* m_pFilmNoiseTexture;
+    CAurTexture* m_pDistortionTexture;
+    CAurTexture* m_pAccumMaskTexture;
     int m_nReserved38;
-    int m_nReserved3C;
-    int m_nReserved40;
-    int m_nReserved44;
-    int m_nReserved48;
-    int m_nReserved4C;
-    int m_nReserved50;
-    int m_nReserved54;
-    int m_nReserved58;
-    int m_nReserved5C;
-    int m_nReserved60;
-    int m_nReserved64;
-    int m_nReserved68;
-    int m_nReserved6C;
-    int m_nReserved70;
-    int m_nReserved74;
-    int m_nReserved78;
-    int m_nReserved7C;
-    int m_nReserved80;
-    int m_nReserved84;
-    int m_nReserved88;
-    int m_nReserved8C;
-    int m_nReserved90;
-    int m_nReserved94;
-    int m_nReserved98;
-    int m_nReserved9C;
-    int m_nReservedA0;
-    int m_nReservedA4;
-    int m_nReservedA8;
-    int m_nReservedAC;
-    int m_nReservedB0;
-    int m_nReservedB4;
-    int m_nReservedB8;
-    int m_nReservedBC;
-    int m_nReservedC0;
-    int m_nReservedC4;
-    int m_nReservedC8;
-    int m_nReservedCC;
-    int m_nReservedD0;
-    int m_nReservedD4;
-    int m_nReservedD8;
-    int m_nReservedDC;
-    int m_nReservedE0;
-    int m_nReservedE4;
-    int m_nReservedE8;
-    int m_nReservedEC;
-    int m_nReservedF0;
-    int m_nReservedF4;
-    int m_nReservedF8;
-    int m_nReservedFC;
-    int m_nReserved100;
-    int m_nReserved104;
-    int m_nReserved108;
-    int m_nReserved10C;
-    int m_nReserved110;
-    int m_nReserved114;
-    int m_nReserved118;
-    int m_nReserved11C;
-    int m_nReserved120;
-    int m_nReserved124;
-    int m_nReserved128;
-    int m_nReserved12C;
-    int m_nReserved130;
-    int m_nReserved134;
-    int m_nReserved138;
-    int m_nReserved13C;
-    int m_nReserved140;
-    int m_nReserved144;
-    int m_nReserved148;
-    int m_nReserved14C;
-    int m_nReserved150;
-    int m_nReserved154;
-    int m_nReserved158;
-    int m_nReserved15C;
-    int m_nReserved160;
-    int m_nReserved164;
-    int m_nReserved168;
-    int m_nReserved16C;
-    int m_nReserved170;
-    int m_nReserved174;
-    int m_nReserved178;
-    int m_nReserved17C;
-    int m_nReserved180;
-    int m_nReserved184;
-    int m_nReserved188;
-    int m_nReserved18C;
-    int m_nReserved190;
-    int m_nReserved194;
-    int m_nReserved198;
-    int m_nReserved19C;
-    int m_nReserved1A0;
-    int m_nReserved1A4;
-    int m_nReserved1A8;
-    int m_nReserved1AC;
-    int m_nReserved1B0;
-    int m_nReserved1B4;
-    int m_nReserved1B8;
-    int m_nReserved1BC;
-    int m_nReserved1C0;
-    int m_nReserved1C4;
-    int m_nReserved1C8;
-    int m_nReserved1CC;
-    int m_nReserved1D0;
-    int m_nReserved1D4;
-    int m_nReserved1D8;
-    int m_nReserved1DC;
-    int m_nReserved1E0;
-    int m_nReserved1E4;
-    int m_nReserved1E8;
-    int m_nReserved1EC;
-    int m_nReserved1F0;
-    int m_nReserved1F4;
-    int m_nReserved1F8;
-    int m_nReserved1FC;
-    int m_nReserved200;
-    int m_nReserved204;
-    int m_nReserved208;
-    int m_nReserved20C;
-    int m_nReserved210;
-    int m_nReserved214;
-    int m_nReserved218;
-    int m_nReserved21C;
-    int m_nReserved220;
-    int m_nReserved224;
-    int m_nReserved228;
-    int m_nReserved22C;
-    int m_nReserved230;
-    int m_nReserved234;
-    int m_nReserved238;
-    int m_nReserved23C;
-    int m_nReserved240;
-    int m_nReserved244;
-    int m_nReserved248;
-    int m_nReserved24C;
-    int m_nReserved250;
-    int m_nReserved254;
-    int m_nReserved258;
-    int m_nReserved25C;
-    int m_nReserved260;
-    int m_nReserved264;
-    int m_nReserved268;
-    int m_nReserved26C;
-    int m_nReserved270;
-    int m_nReserved274;
-    int m_nReserved278;
-    int m_nReserved27C;
-    int m_nReserved280;
-    int m_nReserved284;
-    int m_nReserved288;
-    int m_nReserved28C;
-    int m_nReserved290;
-    int m_nReserved294;
-    int m_nReserved298;
-    int m_nReserved29C;
-    int m_nReserved2A0;
-    int m_nReserved2A4;
-    int m_nReserved2A8;
-    int m_nReserved2AC;
-    int m_nReserved2B0;
-    int m_nReserved2B4;
-    int m_nReserved2B8;
-    int m_nReserved2BC;
-    int m_nReserved2C0;
-    int m_nReserved2C4;
-    int m_nReserved2C8;
-    int m_nReserved2CC;
-    int m_nReserved2D0;
-    int m_nReserved2D4;
-    int m_nReserved2D8;
-    int m_nReserved2DC;
-    int m_nReserved2E0;
-    int m_nReserved2E4;
-    int m_nReserved2E8;
-    int m_nReserved2EC;
-    int m_nReserved2F0;
-    int m_nReserved2F4;
-    int m_nReserved2F8;
-    int m_nReserved2FC;
-    int m_nReserved300;
-    int m_nReserved304;
-    int m_nReserved308;
-    int m_nReserved30C;
-    int m_nReserved310;
-    int m_nReserved314;
-    int m_nReserved318;
-    int m_nReserved31C;
-    float m_fReserved320;
-    float m_fReserved324;
-    float m_fReserved328;
-    float m_fReserved32C;
-    float m_fReserved330;
-    float m_fReserved334;
-    float m_fReserved338;
-    float m_fReserved33C;
-    float m_fReserved340;
-    float m_fReserved344;
-    float m_fReserved348;
-    float m_fReserved34C;
-    float m_fReserved350;
-    float m_fReserved354;
-    float m_fReserved358;
-    float m_fReserved35C;
-    float m_fReserved360;
-    float m_fReserved364;
-    float m_fReserved368;
-    float m_fReserved36C;
-    float m_fReserved370;
-    float m_fReserved374;
-    int m_nReserved378;
-    float m_fReserved37C;
-    float m_fReserved380;
-    float m_fReserved384;
-    float m_fReserved388;
-    float m_fReserved38C;
-    float m_fReserved390;
-    float m_fReserved394;
-    float m_fReserved398;
-    int m_nReserved39C;
-    float m_fReserved3A0;
-    float m_fReserved3A4;
-    int m_nReserved3A8;
-    char m_bReserved3AC;
-    char m_bReserved3AD;
-    char m_abReserved3AE[2];
-    int m_nReserved3B0;
-    int m_nReserved3B4;
-    int m_nReserved3B8;
-    int m_nReserved3BC;
-    char m_bReserved3C0;
-    char m_bReserved3C1;
-    char m_abReserved3C2[2];
-    int m_nReserved3C4;
-    int m_nReserved3C8;
-    int m_nReserved3CC;
-    int m_nReserved3D0;
-    int m_nReserved3D4;
-    int m_nReserved3D8;
-    int m_nReserved3DC;
-    int m_nReserved3E0;
-    int m_nReserved3E4;
-    int m_nReserved3E8;
-    int m_nReserved3EC;
-    int m_nReserved3F0;
-    int m_nReserved3F4;
-    int m_nReserved3F8;
-    int m_nReserved3FC;
-    int m_nReserved400;
-    int m_nReserved404;
-    int m_nReserved408;
-    int m_nReserved40C;
-    int m_nReserved410;
-    int m_nReserved414;
-    int m_nReserved418;
-    int m_nReserved41C;
-    int m_nReserved420;
-    float m_fReserved424;
-    float m_fReserved428;
-    int m_nReserved42C;
-    float m_fReserved430;
-    int m_nReserved434;
-    int m_nReserved438;
-    int m_nReserved43C;
-    int m_nReserved440;
-    int m_nReserved444;
+    List<Gob*> m_lstCameras;
+    List<int> m_alstVisible[NUM_RENDERABLE_BUCKETS];
+    Gob m_FocusGob;
+    float m_afOceanWaveHeights[4];
+    float m_afOceanWaveOffsets[4];
+    float m_afOceanWaveFreqs[4];
+    float m_afOceanWaveDirX[4];
+    float m_afOceanWaveDirY[4];
+    float m_fOceanReflection;
+    float m_fOceanRefraction;
+    CBaseMaterial* m_pOceanMaterial;
+    float m_fOceanClipNear;
+    float m_fOceanClipFar;
+    float m_fOceanPlaneHeight;
+    float m_fOceanFresnel;
+    float m_fOceanTiling;
+    float m_fOceanBumpScale;
+    Vector m_vOceanMinimum;
+    Vector m_vOceanMaximum;
+    bool m_bOceanVertsValid;
+    bool m_bRendered;
+    int m_nOceanGridWidth;
+    int m_nOceanGridHeight;
+    int m_nOceanVertexCount;
+    int m_nOceanIndexCount;
+    bool m_bOceanEnabled;
+    char m_sName[64];
+    int m_nFrameCount;
+    List<Gob*> m_alstObjects[NUM_OBJECT_LISTS];
+    int m_bFog;
+    float m_fFogNear;
+    float m_fFogFar;
+    int m_nFogMode;
+    float m_fFogDensity;
+    Vector m_vFogColor;
+    LightManager* m_pLightManager;
+    WindManager* m_pWindManager;
     SceneManager* m_pSceneManager;
-    int m_nReserved44C;
-    int m_nReserved450;
-    int m_nReserved454;
-    int m_nReserved458;
-    int m_nReserved45C;
-    int m_nReserved460;
-    int m_nReserved464;
-    int m_nReserved468;
-    int m_nReserved46C;
-    int m_nReserved470;
-    int m_nReserved474;
-    int m_nReserved478;
-    float m_fReserved47C;
-    float m_fReserved480;
-    float m_fReserved484;
+    Vector m_vAmbient;
+    List<PartEmitter*> m_lstEmitters;
+    List<PartCloth*> m_lstCloths;
+    CAurTexture* m_pNormalizationCubeMap;
+    CAurTexture* m_pRimLightMap;
+    Vector m_vSceneFocus;
+    float m_fHighlightTime;
     int m_nReserved488;
-    int m_nReserved48C;
-    int m_nReserved490;
-    int m_nReserved494;
-    int m_nReserved498;
-    int m_nReserved49C;
-    int m_nReserved4A0;
-    int m_nReserved4A4;
-    int m_nReserved4A8;
-    char m_bReserved4AC;
-    char m_abReserved4AD[3];
-    float m_fReserved4B0;
-    float m_fReserved4B4;
-    int m_nReserved4B8;
-    int m_nReserved4BC;
+    List<CAurRoom*> m_lstRooms;
+    CAurRoom* m_pCurrentRoom;
+    int m_nNeedRoomTypes;
+    List<MdlNodeTriMesh*> m_lstAnimatedMeshes;
+    bool m_bAllowRoomLoading;
+    float m_fEnvironmentSpeed;
+    float m_fSceneSpeed;
+    int m_nShadowCount;
+    int m_nShadowGobCount;
 };
+
+class SceneNode
+{
+public:
+    SceneNode();
+    ~SceneNode();
+
+    int m_anReserved00[19];
+};
+
+template <class T> class TightList
+{
+public:
+    TightList()
+    {
+        m_pList = 0;
+        m_nCount = 0;
+    }
+    ~TightList()
+    {
+        if (m_pList != 0)
+        {
+            delete[] m_pList;
+        }
+    }
+
+    void AddUnique(const T& item);
+
+    T& operator[](int nIndex)
+    {
+        return m_pList[nIndex];
+    }
+
+    T* m_pList;
+    int m_nCount;
+};
+
+class CAurRoom : public SceneNode
+{
+public:
+    typedef void (CAurRoom::*LoadedCallback)(CAurRoom* pRoom);
+
+    enum
+    {
+        ROOM_UNLOADED = 0,
+        ROOM_LOADING = 3
+    };
+
+    CAurRoom(char* sName);
+    ~CAurRoom();
+    int RoomGobCount();
+    Gob* GetRoomGob(int nIndex);
+    int PlayAnimation(char* sAnimation, float fSpeed, int nFlags, float fBlend, float fStart);
+
+    Vector m_vMinimum;
+    Vector m_vMaximum;
+    TightList<CAurRoom*> m_lstVisibleRooms;
+    TightList<CAurRoom*> m_lstWalkableRooms;
+    TightList<Gob*> m_lstAnimatedObjects;
+    TightList<Gob*> m_lstShadowedGobs;
+    TightList<Gob*> m_lstNonShadowedGobs;
+    int m_nReserved8C;
+    Quaternion m_qOrientation;
+    Vector m_vPosition;
+    LoadedCallback m_pLoadedCallback;
+    char m_sName[64];
+    char m_nLoadState;
+    char m_bReservedF1;
+    char m_bReservedF2;
+    char m_bReservedF3;
+};
+
+class ISortEmittersContainer
+{
+public:
+    virtual ~ISortEmittersContainer() {}
+    virtual const Vector& GetPosition() const = 0;
+    virtual PartEmitter** GetEmitterList() = 0;
+    virtual int GetNumEmitters() const = 0;
+    virtual void SortInternal() = 0;
+    virtual unsigned int GetMemoryMarker() = 0;
+};
+
+class SingleEmitterContainer : public ISortEmittersContainer
+{
+public:
+    SingleEmitterContainer(PartEmitter* pEmitter);
+    virtual const Vector& GetPosition() const { return m_vPosition; }
+    virtual PartEmitter** GetEmitterList();
+    virtual int GetNumEmitters() const { return 1; }
+    virtual void SortInternal() {}
+    virtual unsigned int GetMemoryMarker() { return (unsigned int)m_pEmitter; }
+
+    PartEmitter* m_pEmitter;
+    Vector m_vPosition;
+};
+
+class MultipleSingleEmitterContainer : public ISortEmittersContainer
+{
+public:
+    virtual const Vector& GetPosition() const { return m_vPosition; }
+    virtual PartEmitter** GetEmitterList() { return m_lstEmitters.m_pList; }
+    virtual int GetNumEmitters() const { return m_lstEmitters.m_nCount; }
+    virtual void SortInternal();
+    virtual unsigned int GetMemoryMarker();
+    virtual void AddEmitter(PartEmitter* pEmitter) { m_lstEmitters.Add(pEmitter); }
+
+    List<PartEmitter*> m_lstEmitters;
+    Vector m_vPosition;
+};
+
+class GobEmitterContainer : public ISortEmittersContainer
+{
+public:
+    virtual const Vector& GetPosition() const;
+    virtual PartEmitter** GetEmitterList() { return m_lstEmitters.m_pList; }
+    virtual int GetNumEmitters() const { return m_lstEmitters.m_nCount; }
+    virtual void SortInternal();
+    virtual unsigned int GetMemoryMarker() { return (unsigned int)m_pGob; }
+    virtual void AddEmitter(PartEmitter* pEmitter);
+    virtual Gob* GetGob() { return m_pGob; }
+
+    List<PartEmitter*> m_lstEmitters;
+    Gob* m_pGob;
+    Vector m_vPosition;
+    bool m_bPositionValid;
+};
+
+extern List<Scene*> Scenes;
+extern CHitInfo DefaultHitInfo;
+
+CAurScene* NewCAurScene(char* sName);
+Scene* FindScene(char* sName);
+void ProjectDynamicShadow(Gob* pGob, PartLight* pLight);
+MdlNode* findnode(MdlNode* pNode, char* sName);
+void ComputePartBBox(PartTriMesh* pTriMesh);
+bool AurSetGlobalWind(Vector vWind);
+Vector AurGetGlobalWind();
+bool AurSetGlobalWindVariation(float fMaximumDeviation, float fVariation);
+Vector AurGetGlobalWindVariation();
+bool AurSetGlobalWindNoiseInterval(float fInterval);
+void AurSetRimLightFadeEnabled(bool bEnabled);
 
 #endif
