@@ -2,6 +2,7 @@
 #define AURMODEL_H
 
 #include <stdio.h>
+#include <string.h>
 
 #include "../Math3D/math3d.h"
 #include "aurlist.h"
@@ -73,15 +74,59 @@ public:
     static const char MAXTREE_MODEL_ID;
     static const char MAXTREE_ANIMATION_ID;
 };
+struct SWMGReportKeyData
+{
+    float m_fTime;
+    Vector* m_pPosition;
+    Quaternion* m_pOrientation;
+    unsigned char m_bPositionKey;
+};
+
 class GenericController
 {
 public:
-    int m_nType;
-    short m_nReserved4;
-    short m_nRowCount;
-    short m_nTimeKeyIndex;
-    short m_nDataIndex;
-    unsigned char m_nColumnCount;
+    enum
+    {
+        VALUE_TYPE_MASK = 0x0f,
+        VALUE_TYPE_FLOAT = 1,
+        VALUE_TYPE_VECTOR = 2,
+        VALUE_TYPE_QUATERNION = 3,
+        VALUE_TYPE_COMPRESSED_QUATERNION = 4,
+        VALUE_TYPE_COMPRESSED_QUATERNION_64 = 5
+    };
+
+    enum
+    {
+        INTERPOLATION_MASK = 0x30,
+        INTERPOLATION_BEZIER = 0x10
+    };
+
+    enum
+    {
+        OFFSET_POSITION = 0x08,
+        OFFSET_ORIENTATION = 0x14
+    };
+
+    void GetKeyIndexAndAlpha(float fTime, MdlNodeAnim* pNode, int& nKey, float& fAlpha);
+    void GetQuaternionFromIndexLocation(int nIndex, MdlNodeAnim* pNode, Quaternion& qValue);
+    int GetFloatValue(float fTime, MdlNodeAnim* pNode, float& fValue);
+    int GetWeightedFloatValue(unsigned char* pnWeights, MdlNodeAnim* pNode, int nCount, int nFrame, int nBlendFrame, float& fValue, float fBlend);
+    int GetVectorValue(float fTime, MdlNodeAnim* pNode, Vector& vValue);
+    int GetWeightedVectorValue(unsigned char* pnWeights, MdlNodeAnim* pNode, int nCount, int nFrame, int nBlendFrame, Vector& vValue, float fBlend);
+    void GetQuaternionsForKeyframe(int nKey, MdlNodeAnim* pNode, List<Quaternion>& lstQuaternions);
+    int GetQuaternionValue(float fTime, MdlNodeAnim* pNode, Quaternion& qValue);
+    int GetWeightedQuaternionValue(unsigned char* pnWeights, MdlNodeAnim* pNode, int nCount, int nFrame, int nBlendFrame, Quaternion& qValue, float fBlend);
+    void Control(Part* pPart, MdlNodeAnim* pNode, float fTime, float fPreviousTime, float fBlend);
+    void ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigned char* pnWeights, unsigned char* pnParts, float fBlend, int nStart, int nEnd, int nStride, float fTime);
+    void ReportKey(Part* pPart, MdlNodeAnim* pNode, int nKey, float fDelta);
+    void ReportKeys(Part* pPart, MdlNodeAnim* pNode, float fStartTime, float fEndTime);
+
+    int m_nOffset;
+    short m_nNumKeys;
+    unsigned short m_nRows;
+    unsigned short m_nKeyIndex;
+    unsigned short m_nColumnIndex;
+    unsigned char m_nValueFormat;
     unsigned char m_anReserved[3];
 };
 
@@ -159,6 +204,207 @@ public:
     unsigned char* m_pBinaryData;
 };
 
+#define ANIMATION_EVENT_TIME_EPSILON 0.0000001f
+
+#define LOOKAT_MAX_ANGLE_DEGREES 89.0f
+
+#define LOOKAT_KEY_END_TIME 0.25f
+
+class StringCallBack
+{
+public:
+    StringCallBack(void (*pCallBack)(CAurObject*, char*, void*, void*), char* sEvent, void* pData, float fDelay, bool bRepeat)
+    {
+        m_pCallBack = pCallBack;
+        if (sEvent == 0)
+        {
+            sEvent = "";
+        }
+        strncpy(m_sEvent, sEvent, 31);
+        m_pData = pData;
+        m_fDelay = fDelay;
+        m_bRepeat = bRepeat;
+        m_bFired = false;
+    }
+
+    char m_sEvent[32];
+    void (*m_pCallBack)(CAurObject*, char*, void*, void*);
+    void* m_pData;
+    float m_fDelay;
+    bool m_bRepeat;
+    bool m_bFired;
+};
+
+class IDCallBack
+{
+public:
+    IDCallBack(void (*pCallBack)(CAurObject*, AuroraEvent, void*, void*), AuroraEvent nEvent, void* pData, float fDelay, bool bRepeat)
+    {
+        m_pCallBack = pCallBack;
+        m_nEvent = nEvent;
+        m_pData = pData;
+        m_fDelay = fDelay;
+        m_bRepeat = bRepeat;
+    }
+
+    AuroraEvent m_nEvent;
+    void (*m_pCallBack)(CAurObject*, AuroraEvent, void*, void*);
+    void* m_pData;
+    float m_fDelay;
+    bool m_bRepeat;
+};
+
+class AnimRun : public SafePointerList<AnimRun>
+{
+public:
+    static AnimRun* m_pTraceRun;
+    static float m_AnimLength;
+    static int m_AnimFlags;
+
+    static const int FLAG_SUPPRESS_KEY_REPORTS = 0x1;
+    static const int FLAG_CURRENT_ANIMATION_PENDING = 0x8;
+    static const int FLAG_CURRENT_ANIMATION_SUPPRESSED = 0x20;
+    static const int FLAG_OUT_OF_ORDER = 0x200;
+    static const int FLAG_NO_PART_GOB_RESET = 0x4000;
+
+    enum AnimRunState
+    {
+        STATE_NONE = 0,
+        STATE_FADING_IN = 1,
+        STATE_PLAYING = 2,
+        STATE_FADING_OUT = 3,
+        STATE_DONE = 4,
+        STATE_DELETED = 5
+    };
+
+    AnimRun(Animation* pAnimation)
+    {
+        m_pAnimation = pAnimation;
+        m_fSpeed = 1.0f;
+        m_nFlags = 0;
+        m_fTime = 0.0f;
+        m_fPreviousTime = 0.0f;
+        m_fBlendWeight = 1.0f;
+        m_fTransitionTime = 0.0f;
+        m_nState = STATE_NONE;
+        m_fScale = 1.0f;
+        m_fFadeTime = 0.0f;
+    }
+    ~AnimRun()
+    {
+        m_nState = STATE_DELETED;
+    }
+    void StartFadingOut()
+    {
+        if (m_nState == STATE_FADING_IN || m_nState == STATE_PLAYING)
+        {
+            if (m_nState == STATE_PLAYING)
+            {
+                m_fBlendWeight = 1.0f;
+                m_fFadeTime = 0.0f;
+            }
+            m_nState = STATE_FADING_OUT;
+        }
+    }
+
+    Animation* m_pAnimation;
+    float m_fSpeed;
+    int m_nFlags;
+    float m_fPreviousTime;
+    float m_fTime;
+    float m_fBlendWeight;
+    float m_fTransitionTime;
+    float m_fTransitionLength;
+    float m_fScale;
+    int m_nState;
+    float m_fFadeTime;
+};
+
+class OOAnimRun : public AnimRun
+{
+public:
+    OOAnimRun(Animation* pAnimation, float* pKeyTimes, float* pValues, int nCount, float fBlendTime);
+    ~OOAnimRun();
+    virtual bool IsWeightedOOAnimRun() { return false; }
+
+    float m_fBlendTime;
+    float* m_pDeltaValues;
+    float* m_pStartValues;
+    int m_nNumValues;
+};
+
+class WeightedOOAnimRun : public OOAnimRun
+{
+public:
+    WeightedOOAnimRun(Animation* pAnimation, float* pKeyTimes, unsigned char* pnWeights, float* pValues, int nCount, float fBlendTime, int nParts, int nStride, int nFlags);
+    ~WeightedOOAnimRun();
+    virtual bool IsWeightedOOAnimRun() { return true; }
+
+    unsigned char* m_pnWeights;
+    float* m_pfValues;
+    int m_nParts;
+    int m_nStride;
+    int m_nWeightFlags;
+};
+
+class CustomAnimation
+{
+public:
+    CustomAnimation()
+    {
+        m_pTree = 0;
+        m_pOutOfOrderRun = 0;
+        m_bDeactivated = 0;
+    }
+    virtual ~CustomAnimation();
+    virtual bool IsActive() = 0;
+    virtual void Deactivate() = 0;
+    virtual void Control() = 0;
+
+    char m_bDeactivated;
+    MaxTree* m_pTree;
+    AnimRun* m_pOutOfOrderRun;
+};
+
+class LookAtAnimation : public CustomAnimation
+{
+public:
+    LookAtAnimation(CAurObject* pTarget, Part* pPart, Gob* pGob, Part* pHeadPart, float fYawLimit, float fPitchLimit, float fDuration, float fMaxDistance);
+    virtual ~LookAtAnimation();
+    virtual bool IsActive();
+    virtual void Deactivate();
+    virtual void Control();
+    virtual void BuildAnimation();
+
+    SafePointer<CAurObject> m_pTarget;
+    Gob* m_pGob;
+    Part* m_pPart;
+    Part* m_pHeadPart;
+    float m_fYawLimit;
+    float m_fPitchLimit;
+    float m_fDuration;
+    float m_fMaxDistance;
+    float* m_pEndOrientation;
+    float* m_pStartOrientation;
+    char m_bRestoringOrientation;
+};
+
+extern float position_scale_factor;
+int AnimationParseField(void* pAnimation, char* sField);
+Animation* FindRegularAnimation(Model* pModel, char* sName, bool bSearchSupermodels);
+Animation* FindAnimation(Gob* pGob, char* sName, Model** ppModel);
+AnimRun* CurrentAnimation(Gob* pGob);
+float FindAnimScale(Gob* pGob, Model* pModel, Animation* pAnimation, Model* pAnimationModel);
+void DeleteAnimRun(AnimRun* pRun);
+void AnimateEvents(Gob* pGob, Animation* pAnimation, float fPreviousTime, float fTime, int nFlags);
+void ProceduralAnimateHierarchy(Part* pPart, float fTimeStep);
+void FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNodeAnim** ppRootNode);
+void WeightedAnimateHierarchy(Part* pPart, MdlNodeAnim* pNode, unsigned char* pnWeights, unsigned char* pnParts, float fBlend, int nCount, int nFrame, int nBlendFrame, float fTime);
+void AnimateHierarchy(Part* pPart, MdlNodeAnim* pNode, bool bReportKeys, float fTime, float fPreviousTime, float fBlend);
+void normalizedcross(Vector& vResult, const Vector& vFirst, const Vector& vSecond);
+Quaternion UncompressQuaternion32Bit(float fPacked);
+Quaternion UncompressQuaternion64Bit(float fPackedLow, float fPackedHigh);
+
 inline char* MdlNode::TranslateNodeName()
 {
     if (m_pModel->AsModel())
@@ -178,8 +424,8 @@ public:
     Vector m_vNormal;
     float m_fDistance;
     int m_nSurfaceType;
-    short m_anAdjacentFaces[3];
     short m_anVertexIndices[3];
+    short m_nReserved1A;
     MaxFace();
     ~MaxFace();
 };
@@ -393,9 +639,7 @@ public:
     int m_nReserved14C;
     int m_nReserved150;
     List<tmpCollider> m_lCollisionVolumes;
-    int m_nReserved160;
-    int m_nReserved164;
-    int m_nReserved168;
+    List<List<int> > m_lVertexFaces;
     int m_nReserved16C;
     float m_fReserved170;
     int m_nCenterVertex;
@@ -406,9 +650,7 @@ public:
     int m_nReserved188;
     int m_nReserved18C;
     Vector* m_pVertexPositions;
-    int m_nReserved194;
-    int m_nReserved198;
-    int m_nReserved19C;
+    List<int> m_lBoundsVertices;
     char m_bReserved1A0;
     char m_bReserved1A1;
     short m_nReserved1A2;
@@ -553,6 +795,10 @@ public:
     MdlNodeAnim(char* sName);
     ~MdlNodeAnim();
     void InternalParseField(char* szField);
+    void ControlWeighted(Part* pPart, unsigned char* pnWeights, unsigned char* pnParts, float fBlend, int nStart, int nEnd, int nStride, float fTime);
+    void ControlBase(Part* pPart, float fTime, float fPreviousTime, float fBlend);
+    void ControlMdlNodeGob(Part* pPart, bool bReportKeys, float fTime, float fPreviousTime, float fBlend);
+    void Control(Part* pPart, bool bReportKeys, float fTime, float fPreviousTime, float fBlend);
 
     int m_nReserved3C;
     List<GenericController> m_lControllers;
@@ -647,6 +893,15 @@ public:
     virtual void PushPrimitives();
     virtual void UnSetupVertexArrays();
     void SetNewAnimationSpeed(float fNewSpeed, float fOldSpeed);
+    void AccumulateForces();
+    void MoveVerts();
+    void SatisfyConstraints();
+    bool DoCollisions();
+    Vector GetFaceNormal(const Vector& vSecond, const Vector& vThird, const Vector& vFirst);
+    void CalculateNormals();
+    void CalculateBounds();
+    void AnimateFromBucket(float fTimeStep);
+    void DrawFromBucket(bool bRenderChildren);
     void Move(Vector& vPosition, Quaternion& qOrientation);
     void Translate(Vector& vOffset);
     void MoveToPartSpace(Vector& vPosition, Quaternion& qOrientation);
@@ -716,6 +971,9 @@ public:
     PartWeaponTrail(MdlNode* pNode);
     virtual ~PartWeaponTrail();
     virtual PartWeaponTrail* AsPartWeaponTrail() { return this; }
+    virtual void Draw(bool bRenderChildren);
+    virtual void Animate(float fTimeStep);
+    virtual void ClearPoses();
 
     float m_afSegmentAge[SEGMENT_CAPACITY];
     Vector m_avSegmentPosition[SEGMENT_CAPACITY];
@@ -760,6 +1018,13 @@ public:
     Gob* m_pReferenceObject;
 };
 
+enum DanglyBoneAnimationState
+{
+    DANGLY_BONE_STATE_NONE = 0,
+    DANGLY_BONE_STATE_PHYSICAL = 1,
+    DANGLY_BONE_STATE_INTERPOLATE_TO_NORMAL = 2
+};
+
 class PartDanglyBone : public Part
 {
 public:
@@ -770,6 +1035,25 @@ public:
     virtual void Draw(bool bRenderChildren);
     void Initialize();
     void SetToDefaultPosition(const Vector& vPosition, const Quaternion& qOrientation);
+    Vector CalculateForce(const Quaternion& qOrientation, float fTimeStep, const Vector& vWind);
+    void ConeConstraint(Vector& vDirection, const Quaternion& qOrientation);
+    int RotateOutOfCollisionSphere(PartCollision* pCollision, const Vector& vPosition, const Vector& vStart, const Vector& vEnd, float fLength, float* pfAngle);
+    int RotateOutOfCollisionCapsule(PartCollisionCapsule* pCollision, const Vector& vPosition, const Vector& vStart, const Vector& vEnd, float fLength, float* pfAngle);
+    int RotateOutOfCollisionLozenge(PartCollisionLozenge* pCollision, const Vector& vPosition, const Vector& vStart, const Vector& vEnd, float fLength, float* pfAngle);
+    void SetupAnimationState(DanglyBoneAnimationState nState, const Vector& vPosition, const Quaternion& qOrientation, bool bReset);
+    void AnimateDanglyBoneInterpolateToNormal(const Vector& vPosition, const Quaternion& qOrientation, bool* pbCollided, bool* pbMoved, float fTimeStep);
+    void Integrate(const Vector& vPosition, const Quaternion& qOrientation, Vector& vDirection, Vector& vVelocity, float& fAngle, bool bCollide, float fTimeStep);
+    PartCollision* GetTopCollider(const List<PartCollision*>& lstColliders, const Vector& vPosition);
+    int RotateOutOfCollisionVolume(PartCollision* pCollision, const Vector& vPosition, const Vector& vStart, const Vector& vEnd, float fLength, float* pfAngle);
+    void GetPossibleColliders(List<PartCollision*>& lstColliders, const Vector& vPosition);
+    void FilterColliders(List<PartCollision*>& lstFiltered, const List<PartCollision*>& lstColliders, const Vector& vPosition, float fRadius);
+    bool CollisionOccurs(const Vector& vStart, const Vector& vEnd, float fRadius);
+    bool CollisionConstraint(Vector& vDirection, Vector& vVelocity, float* pfAngle, const Vector& vPosition, const Vector& vOrigin);
+    void RotateInPlaneOfCollision(Vector& vDirection, Vector& vVelocity, float& fAngle, const Vector& vNormal, float fLength, const Vector& vPosition);
+    bool SatisfyConstraints(const Vector& vPosition, const Quaternion& qOrientation, const Vector& vOrigin, Vector& vDirection, Vector& vVelocity, float& fAngle, bool* pbCollided, float fTimeStep);
+    void AnimateDanglyBonePhysical(const Vector& vPosition, const Quaternion& qOrientation, bool* pbCollided, bool* pbMoved, float fTimeStep);
+    void AnimateDanglyBone(const Vector& vPosition, const Quaternion& qOrientation, bool bForce);
+    static void AnimateDanglyBones(Part* pPart, const Vector& vPosition, const Quaternion& qOrientation);
 
     List<PartCollision*> m_lColliders;
     float m_fDampening;
@@ -798,6 +1082,13 @@ public:
 };
 
 
+class AddInAnimData
+{
+public:
+    Model* m_pModel;
+    int m_nFlags;
+};
+
 class Gob : public CAurObject, public ISortedRenderable
 {
 public:
@@ -811,8 +1102,10 @@ public:
         GOB_FLAG_CUTSCENE_ACTOR = 0x00000020,
         GOB_FLAG_SINGLE_FRAME_ANIMATE = 0x00008000,
         GOB_FLAG_LOD_FADING = 0x00010000,
+        GOB_FLAG_SPECIAL_ANIM_RESET = 0x00040000,
         GOB_FLAG_IN_VIEW_VOLUME = 0x00080000,
         GOB_FLAG_IN_CONSERVATIVE_VIEW_VOLUME = 0x00100000,
+        GOB_FLAG_ANIMATE_ALWAYS = 0x00800000,
         GOB_FLAG_HAS_COLLISIONS = 0x01000000,
         GOB_FLAG_WIND = 0x02000000,
         GOB_FLAG_PROCESS = 0x10000000,
@@ -827,6 +1120,16 @@ public:
         GOB_SHADOWS_HALF = 2
     };
 
+    static const int ANIMATION_FLAG_NO_LOOP = 0x1;
+    static const int ANIMATION_FLAG_OUT_OF_PLACE = 0x2;
+    static const int ANIMATION_FLAG_SYNCHRONIZE = 0x10;
+    static const int ANIMATION_FLAG_QUEUE = 0x20;
+    static const int ANIMATION_FLAG_RESTART = 0x40;
+    static const int ANIMATION_FLAG_STOP = 0x80;
+    static const int ANIMATION_FLAG_STOP_OUT_OF_ORDER = 0x400;
+    static const int ANIMATION_FLAG_FORCE_ANIMATE = 0x800;
+    static const int ANIMATION_FLAG_SETTABLE = 0x2000;
+
     Gob(char* sName);
     virtual ~Gob();
     virtual CAurCamera* AsCAurCamera();
@@ -835,7 +1138,7 @@ public:
     virtual void Render();
     virtual void AnimateExternal(float fTimeStep);
     virtual int PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, float fStart, int* pnHandle);
-    virtual int GetAnimationInfo(char* sName, float* pfLength, const char** psEvents);
+    virtual bool GetAnimationInfo(char* sName, float* pfLength, const char** psModelName);
     virtual void SetAnimationFlag(const char* sName, int nFlag, bool bSet);
     virtual OOAnimRun* GetAnimation(char* sName, float* pfTime, float* pfLength);
     virtual int LoadAddInAnimations(char* sName, int nFlags);
@@ -1012,6 +1315,13 @@ public:
     void ProcessDanglyBones();
     void AddAttachment(Gob* pGob);
     void RemoveAttachment(Gob* pGob);
+    bool NeedToAnimate(float fTimeStep, bool& bAnimateRuns, bool& bAnimatePhysics, bool& bBehavior, bool& bAnimateHierarchy);
+    void UpdateWind();
+    void StartAnimRun(AnimRun* pRun);
+    int GetAddInAnimationIndex(char* sName) const;
+    void DeleteAnimRun(AnimRun* pRun, bool bReport);
+    void RemoveAddInAnimationModel(int nIndex);
+    void AnimateAnimRuns(float fTimeStep, bool bAnimateRuns, bool bAnimateHierarchy);
 
     unsigned int m_nObjectFlags;
     float m_fDistance;
@@ -1021,7 +1331,7 @@ public:
     Model* m_pModel;
     Model* m_pModelX;
     Model* m_pModelZ;
-    List<Model*> m_lstAddInAnimations;
+    List<AddInAnimData> m_lstAddInAnimations;
     List<Part*> m_lstWeaponTrails;
     Scene* m_pScene;
     Part* m_pRootPart;
@@ -1068,7 +1378,7 @@ public:
     float m_fAlpha;
     float m_fModAlpha;
     float m_fLODAlpha;
-    float m_fReserved148;
+    float m_fOverrideAnimScale;
     Vector m_vIllumination;
     List<Model*> m_lstAppendModels;
     List<Part*> m_lstAppendParts;
@@ -1113,7 +1423,7 @@ public:
     float m_fReserved260;
     float m_fReserved264;
     List<AnimRun*> m_lstAnimRuns;
-    int m_nReserved274;
+    LookAtAnimation* m_pLookAtAnimation;
     float m_fAnimationSpeed;
     float m_fBaseAnimationSpeed;
     CShadowGraft* m_pShadowGraft;

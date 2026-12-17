@@ -50,7 +50,7 @@ public:
     virtual void AnimateExternal(float fTimeStep) = 0;
     virtual int PlayAnimation(char* sName, float fSpeed, int nFlags,
                               float fBlend, float fStart, int* pnHandle) = 0;
-    virtual int GetAnimationInfo(char* sName, float* pfLength, const char** psEvents) = 0;
+    virtual bool GetAnimationInfo(char* sName, float* pfLength, const char** psModelName) = 0;
     virtual void SetAnimationFlag(const char* sName, int nFlag, bool bSet) = 0;
     virtual OOAnimRun* GetAnimation(char* sName, float* pfTime, float* pfLength) = 0;
     virtual int LoadAddInAnimations(char* sName, int nFlags) = 0;
@@ -257,6 +257,10 @@ public:
     static void SetShadowLODFar(float fDistance);
     static void Set2PassOcean(int bTwoPass);
     static void SetClothLODFar(float fDistance);
+    static void SetAnimateHierarchyLODFar(float fDistance);
+    static void SetDanglyBoneLODFar(float fDistance);
+    static float GetWindUpdateLODFarDefault();
+    static void SetWindUpdateLODFar(float fDistance);
     static float GetGrassBinSizeDefault();
     static void SetGrassBinSize(float fSize);
 
