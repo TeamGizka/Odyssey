@@ -89,10 +89,10 @@ inline void D3DRender::Clear(DWORD nFlags)
     RenderSystem::LogError(hResult, __FILE__, __LINE__);
 }
 //
-//
-//
-//
-//
+inline void D3DRender::SetStencilMask(unsigned int nMask)
+{
+    Dx9State::SetRenderState(D3DRS_STENCILWRITEMASK, nMask);
+}
 //
 //
 //

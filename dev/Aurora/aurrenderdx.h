@@ -50,15 +50,17 @@ enum AuroraEnableEnums
     ENABLE_DEPTH_TEST = 11,
     ENABLE_TEXTURE_CUBE_MAP = 12,
     ENABLE_NORMALIZE = 13,
-    FOG_START = 15,
-    FOG_END = 16,
-    FOG_DENSITY = 17,
-    FOG_COLOR = 18
+    FOG_START = 14,
+    FOG_END = 15,
+    FOG_DENSITY = 16,
+    FOG_COLOR = 17
 };
 
 enum AuroraFogModes
 {
-    FOG_LINEAR = 0
+    FOG_LINEAR = 0,
+    FOG_EXP = 1,
+    FOG_EXP2 = 2
 };
 
 enum AuroraTexParamTargets

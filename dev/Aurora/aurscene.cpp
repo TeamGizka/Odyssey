@@ -12,6 +12,10 @@
 #include "aurtexman.h"
 #include "aurwindmanager.h"
 #include "aurlightmanager.h"
+#include "aurscenemanager.h"
+#include "aurcamera.h"
+#include "aurglext.h"
+#include "aurgrass.h"
 
 char* firstword(char* sMessage);
 int Parse(char* sValue, int& nValue);
@@ -20,6 +24,8 @@ Gob* FindGob(char* sName);
 
 extern List<ISortedRenderable*> sortedbuckets[Scene::NUM_RENDERABLE_BUCKETS];
 extern float DeltaT;
+extern float alphatest;
+extern int enableemitters;
 
 void AurTextureRelease(CAurTexture* pTexture);
 CAurTexture* AurTextureGet(char* sName);
@@ -248,6 +254,56 @@ int GobEmitterCompare(const void* pA, const void* pB)
     }
     return pEmitterA < pEmitterB ? -1 : 1;
 }
+// PC 0x005E6CA0
+void SetShadowStencilBuffer()
+{
+    int nStencilBits = AurGetAvailableStencilBits();
+    if (nStencilBits)
+    {
+        D3DRender::cm_dwClearStencil = (1 << (nStencilBits - 1)) - 1;
+    }
+    D3DRender::SetStencilMask(255);
+    D3DRender::Clear(D3DCLEAR_STENCIL);
+}
+// PC 0x005E6D30
+void Scene::RenderMotionBlur()
+{
+    D3DRender::EnableClientState(Aurora::CLIENT_STATE_COLOR);
+    Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+    D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+    DoBlurBuckets();
+    Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+    D3DRender::DisableClientState(Aurora::CLIENT_STATE_COLOR);
+}
+// PC 0x005E6DC0
+void Scene::RenderStaticGeometry()
+{
+    m_pLightManager->SetupVolumeAffectingLights(m_vSceneFocus, CurrentCamera->m_fFarClip);
+    m_pLightManager->SortAndPrioritizeLights(m_vSceneFocus);
+    m_pLightManager->FadeIlluminationLightsInOut(DeltaT, 3, 1, &m_pLightManager->m_StaticLightContainer);
+    m_pLightManager->FadeIlluminationLightsInOut(DeltaT, 3, 0, &m_pLightManager->m_DynamicLightContainer);
+    m_pLightManager->SetupRenderLights(&m_pLightManager->m_StaticLightContainer);
+    DoMeshBuckets();
+    DoBinBucket();
+}
+// PC 0x005E6E50
+void Scene::DoFog()
+{
+    if (m_bFog)
+    {
+        D3DRender::Enable(Aurora::ENABLE_FOG);
+        D3DRender::SetFogMode(m_nFogMode == Aurora::FOG_LINEAR ? Aurora::FOG_LINEAR :
+                              m_nFogMode == Aurora::FOG_EXP ? Aurora::FOG_EXP : Aurora::FOG_EXP2);
+        D3DRender::SetFogModev(Aurora::FOG_COLOR, m_vFogColor);
+        D3DRender::SetFogModef(Aurora::FOG_START, m_fFogNear);
+        D3DRender::SetFogModef(Aurora::FOG_END, m_fFogFar);
+        D3DRender::SetFogModef(Aurora::FOG_DENSITY, m_fFogDensity);
+    }
+    else
+    {
+        D3DRender::Disable(Aurora::ENABLE_FOG);
+    }
+}
 // PC 0x005E6F40
 void Scene::Render()
 {
@@ -267,6 +323,36 @@ void Scene::Render()
     UnSetupRenderInvariants();
     m_bRendered = true;
     currentscene = 0;
+}
+// PC 0x005E6FE0
+void Scene::RenderPreAnimation()
+{
+    VertexProgram::EnableCache(true);
+    RenderStaticGeometry();
+    if (g_b2PassOcean)
+    {
+        Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+        RenderOceanPlane();
+        Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+    }
+    VertexProgram::EnableCache(false);
+    Homogenize(m_vAmbient, 1.0f);
+}
+// PC 0x005E7370
+void Scene::RunSceneManagement(int nStage)
+{
+    if (nStage == 0)
+    {
+        m_pSceneManager->SetupLocalNodes(m_pCurrentRoom);
+        AurTextureMakeCurrent();
+        m_pSceneManager->SetupLocalStaticParts(CurrentCamera->m_lstViewVolume);
+        m_pLightManager->SetSceneLocalLights(g_lightbucket);
+        m_pLightManager->UpdateOncePerSceneLights(m_vSceneFocus, CurrentCamera->m_fFarClip, DeltaT);
+    }
+    else
+    {
+        m_pSceneManager->SetupLocalDynamicParts(CurrentCamera->m_lstViewVolume);
+    }
 }
 // PC 0x005E7260
 void Scene::RenderStage(int nStage)
@@ -301,9 +387,11 @@ void Scene::RenderStage(int nStage)
 // PC 0x005E7310
 void Scene::FinishMultistageRender(int nStage)
 {
-    if (nStage == 2)
+    switch (nStage)
     {
+    case 2:
         UnSetupRenderInvariants();
+        break;
     }
 }
 // PC 0x005E7330
@@ -646,6 +734,23 @@ CAurObject* Scene::HitCheckVisibleGob(Vector vStart, Vector vEnd, Vector* pHit, 
     return pHitObject;
 }
 //
+// PC 0x005E8620
+void Scene::DoBinBucket()
+{
+    D3DRender::SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ZERO);
+    D3DRender::SetAlphaFunc(Aurora::CMP_GREATER, 0.4f);
+    CAurTriangleBin::SetupGrassRender();
+    for (int i = 0; i < g_binbucket.m_nCount; i++)
+    {
+        CAurTriangleBin* pBin = g_binbucket[i];
+        if (AurGrassMaterialInUse(pBin->m_nGrassInfo))
+        {
+            pBin->RenderGrassPolys(CurrentCamera->Gob::m_vPosition, this);
+        }
+    }
+    CAurTriangleBin::UnSetupGrassRender();
+    D3DRender::SetAlphaFunc(Aurora::CMP_GREATER, alphatest);
+}
 // PC 0x005E86A0
 void Scene::EnableDesignerCutScene(bool bEnable)
 {
@@ -727,6 +832,23 @@ void Scene::DoPostRendering()
     for (i = 0; i < emitterbucket.m_nCount; i++)
     {
         emitterbucket[i]->DoPostRendering();
+    }
+}
+// PC 0x005E9AD0
+void Scene::DoEmitterBucket()
+{
+    D3DRender::cm_dwClearStencil = 0;
+    D3DRender::SetStencilMask(255);
+    D3DRender::Clear(D3DCLEAR_STENCIL);
+    if (enableemitters)
+    {
+        SortEmitters(emitterbucket);
+        PartEmitter::StartEmitterLayer();
+        for (int i = 0; i < emitterbucket.m_nCount; i++)
+        {
+            emitterbucket[i]->RenderFunc();
+        }
+        PartEmitter::StopEmitterLayer();
     }
 }
 // PC 0x005E9D80
