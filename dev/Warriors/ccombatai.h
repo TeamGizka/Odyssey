@@ -62,12 +62,16 @@ public:
     int SelectState();
     void GetStateProbabilities(float* pfProbabilities);
     void UpdateProbabilities(float* pfProbabilities);
+    int DoBlock(int bMoveAway);
+    int DoIdle();
+    void FleeFromClosestCreature();
+    BOOL CheckAdvancedEvasionRules();
     void UpdateCreatureRankVariables();
     void SetDamageRanges();
     void FindAttackingMoves();
     void MoveToPosition(Vector vPosition, int nMove);
     void DoEvasion(int nDirection);
-    void DoMove();
+    int DoMove();
     void HandleReflexiveNonTargetCombat();
     BOOL DoQuickAttackToBreakSlam();
     float GetMoveMinRange(int nAnimation, int nStyle);

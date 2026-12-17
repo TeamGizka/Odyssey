@@ -45,7 +45,7 @@ public:
     unsigned long m_nAnimGroupsBlocked;     // +92
     unsigned char m_pReserved96[8];         // +96, not named yet
     CExoString m_sSkeletonType;             // +104
-    unsigned char m_pReserved116[4];        // +116, not named yet
+    int m_bCanSkipBlock;                    // +116
 };
 
 #endif

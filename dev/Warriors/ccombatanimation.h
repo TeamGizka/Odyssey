@@ -69,6 +69,8 @@ public:
     BOOL IsAnimationPlaying();
     int PlayGetUpAnimation(int bInstant, int nAnimation);
     int GetCurrentAnimationIndex();
+    int GetCurrentAnimationType();
+    int GetCurrentMoveIndex();
     void PlayReadyAnimation(float fBlend);
     void SoftReset();
     BOOL IsMovementAllowed();

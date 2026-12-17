@@ -26,6 +26,7 @@
 #include "cplayercreature.h"
 #include "ccollisionmesh.h"
 #include "ccrusteffect.h"
+#include "ccombatdamage.h"
 
 // The intelligence levels of rank.2da (the flags of STATUS_ATTACK_OPENING)
 #define COMBATAI_INTELLIGENCE_LOW       3
@@ -85,12 +86,15 @@
 
 // The types of the elements of the combat AI queue
 #define COMBATAI_ELEMENT_MOVE           0
+#define COMBATAI_ELEMENT_BLOCK          1
 #define COMBATAI_ELEMENT_IDLE           2
 #define COMBATAI_ELEMENT_HEAL           3
 #define COMBATAI_ELEMENT_ATTACK         5
 
 // The animation types on the advanced animation queue
+#define COMBAT_ANIM_TYPE_ATTACK         0
 #define COMBAT_ANIM_TYPE_BLOCK          2
+#define COMBAT_ANIM_TYPE_KNOCKBACK      10
 #define COMBAT_ANIM_TYPE_EVADE          11
 #define COMBAT_ANIM_TYPE_BLOCK_HIT      13
 
@@ -107,6 +111,8 @@
 #define ANIMATION_EVADE_LEFT            91
 #define ANIMATION_EVADE_FORWARD_LONG    183
 #define ANIMATION_TAUNT                 102
+#define ANIMATION_BLOCK                 74
+#define ANIMATION_IDLE_WOUNDED          116
 
 // The AI move types of animation moves (aimovetype of the *as.2da tables)
 #define AIMOVETYPE_ATTACK_QUICK         11
@@ -120,8 +126,18 @@
 // The type of a style group (stylesuperlist.2da) that costs chi
 #define STYLE_TYPE_MAGIC                2
 
-// The statuses that keep a creature in its style
-#define STATUS_STYLE_LOCKED             24
+// The status of a creature thrown back by a hit
+#define STATUS_KNOCKED_BACK             24
+
+// The damage types of GetLastDamageAmountByType (DAMAGE_TYPE_ in nwscript)
+#define DAMAGE_TYPE_HEALTH              0
+#define DAMAGE_TYPE_CHI                 1
+
+// The status of a creature that runs from its enemies
+#define STATUS_AFRAID                   2
+
+// The status of a creature that idles wounded
+#define STATUS_WOUNDED                  50
 
 // The most styles the combat AI chooses between
 #define COMBATAI_MAX_STYLE_CHOICES      10
@@ -1227,7 +1243,7 @@ int CCombatAI::DoSwitchStyle()
     if (m_bInitial && m_pCreature != NULL && m_pTarget != NULL &&
         !m_pCreature->GetStatus(STATUS_STUNT_MODEL_LOADED) &&
         !m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) &&
-        !m_pCreature->GetStatus(STATUS_STYLE_LOCKED) &&
+        !m_pCreature->GetStatus(STATUS_KNOCKED_BACK) &&
         !bLockStyle)
     {
         int nChoices = 0;
@@ -1526,13 +1542,261 @@ void CCombatAI::GetStateProbabilities(float* pfProbabilities)
     }
 }
 
-// TODO 0x0043C870 CCombatAI::DoBlock(int)
+// PC 0x0043C870
+int CCombatAI::DoBlock(int bMoveAway)
+{
+    if (!m_pCreature->GetStatus(STATUS_BLOCKING) &&
+        m_pCombatQueue->GetType(m_pCombatQueue->m_lElements.num - 1) != COMBATAI_ELEMENT_BLOCK)
+    {
+        BOOL bSkipBlock;
+        if (m_afBaseProbabilities[1] == 1.0f || !m_pCreature->m_pAppearance->m_bCanSkipBlock)
+        {
+            bSkipBlock = FALSE;
+        }
+        else
+        {
+            bSkipBlock = ThrowCoin(0.2f);
+        }
+        if (m_nEvasion && (IAmBeingDamaged() || m_fTargetDistance < 1.0f) && ThrowCoin(0.4f))
+        {
+            DoEvasion(0);
+            return 0;
+        }
+        if (!bSkipBlock)
+        {
+            if (!m_nReserved220 && bMoveAway && ThrowCoin(0.3f) && m_fTargetDistance < 3.0f && m_afBaseProbabilities[1] <= 0.98f)
+            {
+                MoveAway(1.0f);
+            }
+            int nHealthBase = m_pCreature->GetHealthBase();
+            int nChiBase = m_pCreature->GetChiBase();
+            if (nHealthBase == 0)
+            {
+                nHealthBase = 1;
+            }
+            if (nChiBase == 0)
+            {
+                nChiBase = 1;
+            }
+            float fHealthDamage = abs(m_pCreature->GetLastDamageAmountByType(DAMAGE_TYPE_HEALTH)) / (float)nHealthBase * 100.0f;
+            float fChiDamage = abs(m_pCreature->GetLastDamageAmountByType(DAMAGE_TYPE_CHI)) / (float)nChiBase * 100.0f;
+            int nDuration = (int)((fChiDamage + 1.0f) * (fHealthDamage + 1.0f) / (m_nAggressiveness + 1) + 1.0f) * (rand() % 45 + 45);
+            if (nDuration <= 0)
+            {
+                nDuration = 45;
+            }
+            if (nDuration > 150)
+            {
+                nDuration = 150;
+            }
+            if (nDuration >= 45)
+            {
+                if (!m_bInitial)
+                {
+                    nDuration = 25;
+                }
+                m_pCombatQueue->AddElement(ANIMATION_BLOCK, COMBATAI_ELEMENT_BLOCK, (float)nDuration, Vector(0.0f, 0.0f, 0.0f));
+            }
+        }
+    }
+    return 0;
+}
 
-// TODO 0x0043CB00 CCombatAI::DoMove()
+// PC 0x0043CB00
+int CCombatAI::DoMove()
+{
+    float fDistance;
+    if (!m_pCreature->GetStatus(STATUS_REFLEXIVE_MOVE) && !m_pCreature->GetStatus(STATUS_AFRAID))
+    {
+        if (m_bInitial == TRUE)
+        {
+            if (m_fTargetDistance > m_fMinAttackRange && ThrowCoin(0.7f))
+            {
+                MoveCloser(rand() * RAND_SCALE * (m_fTargetDistance - m_fMinAttackRange));
+                return 0;
+            }
+            fDistance = (float)(rand() % 5) + 1.0f;
+            if (ThrowCoin(0.7f))
+            {
+                Rotate(fDistance, TRUE);
+            }
+            else
+            {
+                Rotate(fDistance, FALSE);
+            }
+            return 0;
+        }
+        if (rand() * RAND_SCALE <= 0.6f)
+        {
+            fDistance = (float)(rand() % 3) + 1.0f;
+            if (ThrowCoin(0.7f))
+            {
+                Rotate(fDistance, TRUE);
+            }
+            else
+            {
+                Rotate(fDistance, FALSE);
+            }
+            return 0;
+        }
+        if (ThrowCoin(0.3f))
+        {
+            MoveAway(m_pCreature->GetPersonalSpace() + 0.5f);
+            return 0;
+        }
+        if (ThrowCoin(0.1f))
+        {
+            MoveCloser(m_pCreature->GetPersonalSpace() + 0.5f);
+            return 0;
+        }
+    }
+    else if (!m_nMoveDirection)
+    {
+        FleeFromClosestCreature();
+        if (!m_nMoveDirection && !m_pCreature->GetIsNeutral())
+        {
+            fDistance = (float)(rand() % 5) + 1.0f;
+            if (rand() * RAND_SCALE <= 0.05f)
+            {
+                Rotate(fDistance, TRUE);
+            }
+            else if (ThrowCoin(0.05f))
+            {
+                Rotate(fDistance, FALSE);
+            }
+            else if (ThrowCoin(0.05f))
+            {
+                MoveAway(fDistance);
+            }
+        }
+    }
+    return 0;
+}
 
-// TODO 0x0043CD50 CCombatAI::DoIdle()
+// PC 0x0043CD50
+int CCombatAI::DoIdle()
+{
+    if (!m_bInitial || !(m_fTargetDistance < 1.0f))
+    {
+        int nAnimation;
+        if (m_pCreature->GetStatus(STATUS_WOUNDED))
+        {
+            nAnimation = ANIMATION_IDLE_WOUNDED;
+        }
+        else if (m_pCreature->GetStatus(STATUS_HELPLESS) || rand() * RAND_SCALE <= 0.5f)
+        {
+            nAnimation = m_lIdleAnimations[0];
+        }
+        else
+        {
+            int nCount = m_lIdleAnimations.num;
+            nAnimation = m_lIdleAnimations[rand() % nCount];
+        }
+        int nDuration;
+        if (!m_bInitial || m_nReserved220 == 6)
+        {
+            nDuration = rand() % 60 + 20;
+        }
+        else
+        {
+            nDuration = rand() % 30 + 5;
+        }
+        m_pCombatQueue->AddElement(nAnimation, COMBATAI_ELEMENT_IDLE, (float)nDuration, Vector(0.0f, 0.0f, 0.0f));
+        if (!m_bInitial && m_fMaxAttackRange - 1.0f > m_fTargetDistance)
+        {
+            MoveAway(m_fMaxAttackRange - m_fTargetDistance);
+        }
+    }
+    return 0;
+}
 
-// TODO 0x0043CEC0 CCombatAI::CheckAdvancedEvasionRules()
+// PC 0x0043CEC0
+BOOL CCombatAI::CheckAdvancedEvasionRules()
+{
+    BOOL bResult = FALSE;
+    if (m_nAdvancedEvasionChance > 0 && m_afStateProbabilities[1] > 0.0f && m_pTarget != NULL)
+    {
+        if (!m_pCreature->GetStatus(STATUS_EVASION) &&
+            m_pTarget->GetStatus(STATUS_BLOCKING) &&
+            !GetIsMoving(TRUE) &&
+            !m_pCreature->m_pCombatAnimation->IsAnimationPlaying())
+        {
+            int nChance = m_nAdvancedEvasionChance;
+            if (ThrowCoin(nChance * 0.01f))
+            {
+                if (ThrowCoin(0.5f))
+                {
+                    DoEvasion(COMBATAI_EVADE_LEFT);
+                }
+                else
+                {
+                    DoEvasion(COMBATAI_EVADE_RIGHT);
+                }
+                bResult = TRUE;
+            }
+        }
+        else if (m_pCreature->m_pCombatAnimation->GetCurrentAnimationType() == COMBAT_ANIM_TYPE_KNOCKBACK &&
+                 m_pCreature->m_pKnockbackInfo->m_bMoving)
+        {
+            int nChance = m_nAdvancedEvasionChance;
+            if (ThrowCoin(nChance * 0.01f))
+            {
+                m_pCombatQueue->m_lElements.num = 0;
+                m_pCreature->SetStatus(STATUS_KNOCKED_BACK, FALSE, (unsigned int)-1, 2.0f);
+                m_pCreature->m_pCombatAnimation->Reset(FALSE, FALSE);
+                if (ThrowCoin(0.5f))
+                {
+                    DoEvasion(COMBATAI_EVADE_LEFT);
+                }
+                else
+                {
+                    DoEvasion(COMBATAI_EVADE_RIGHT);
+                }
+                bResult = TRUE;
+            }
+            else
+            {
+                m_pCreature->m_pKnockbackInfo->m_bMoving = FALSE;
+            }
+        }
+        else if (m_pTarget->m_pCombatAnimation->IsAnimationPlaying() &&
+                 m_pTarget->m_pCombatAnimation->GetCurrentAnimationType() == COMBAT_ANIM_TYPE_ATTACK)
+        {
+            int nMove = m_pTarget->m_pCombatAnimation->GetCurrentMoveIndex();
+            CStyleTreeStorage* pStyleTree = &g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree;
+            if (nMove >= 0 &&
+                nMove < pStyleTree->GetStyleStorage(m_pTarget->GetCurrentStyle())->m_nNumMoves &&
+                pStyleTree->GetStyleStorage(m_pTarget->GetCurrentStyle())->GetMove(nMove)->m_nInput == COMBATAI_INPUT_EVADE)
+            {
+                int nChance = m_nAdvancedEvasionChance;
+                float fChance = nChance * 0.01f;
+                if (ThrowCoin(fChance))
+                {
+                    if (m_fTargetDistance < 5.0f)
+                    {
+                        if (!m_pCreature->GetStatus(STATUS_EVASION) && ThrowCoin(fChance))
+                        {
+                            m_pCombatQueue->m_lElements.num = 0;
+                            DoEvasion(COMBATAI_EVADE_BACK);
+                        }
+                    }
+                    else if (m_fTargetDistance < 7.0f)
+                    {
+                        m_pCombatQueue->m_lElements.num = 0;
+                        MoveAway(3.0f);
+                    }
+                    else if (m_nCombatAIState != COMBATAI_STATE_IDLE)
+                    {
+                        m_pCombatQueue->m_lElements.num = 0;
+                        DoIdle();
+                    }
+                    bResult = TRUE;
+                }
+            }
+        }
+    }
+    return bResult;
+}
 
 // PC 0x0043D180
 void CCombatAI::HandleReflexiveNonTargetCombat()
