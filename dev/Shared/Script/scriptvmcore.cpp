@@ -125,8 +125,7 @@ void CVirtualMachineStack::InitializeLocation(int nType, int nLocation)
     {
         m_pValues[nLocation].m_pEngineStructure = NULL;
     }
-    else if ((nType >= VM_STACK_INTEGER_ARRAY && nType <= VM_STACK_ENGINE_STRUCTURE_ARRAY_LAST) ||
-             nType == VM_STACK_RESOURCE_ARRAY)
+    else if (VM_IS_ARRAY_TYPE(nType))
     {
         m_pValues[nLocation].m_pArray = NULL;
     }
@@ -268,8 +267,7 @@ void CVirtualMachineStack::CopyValue(int nType, CVirtualMachineStackValue* pSour
         pDestination->m_pEngineStructure = m_pVirtualMachine->m_pCmdImplementer->CopyGameDefinedStructure(
             nType - VM_STACK_ENGINE_STRUCTURE_FIRST, pSource->m_pEngineStructure);
     }
-    else if ((nType >= VM_STACK_INTEGER_ARRAY && nType <= VM_STACK_ENGINE_STRUCTURE_ARRAY_LAST) ||
-             nType == VM_STACK_RESOURCE_ARRAY)
+    else if (VM_IS_ARRAY_TYPE(nType))
     {
         pDestination->m_pArray = new CVirtualMachineArray(pSource->m_pArray);
     }
@@ -332,6 +330,19 @@ BOOL CVirtualMachine::StackPushString(const ECString& sValue)
     int nStackPointer = m_cRunTimeStack.GetStackPointer();
     m_cRunTimeStack.m_pValues[nStackPointer - 1].m_pString = new ECString(sValue);
     return TRUE;
+}
+
+// PC 0x00A2D7C0
+BOOL CVirtualMachine::StackPushArray(CVirtualMachineArray* pArray)
+{
+    if (pArray != NULL)
+    {
+        m_cRunTimeStack.AddToTopOfStack(pArray->m_nType);
+        int nStackPointer = m_cRunTimeStack.GetStackPointer();
+        m_cRunTimeStack.m_pValues[nStackPointer - 1].m_pArray = new CVirtualMachineArray(pArray);
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // PC 0x00A2D890
@@ -442,6 +453,51 @@ int CVirtualMachine::SetUpScriptSituation(CVirtualMachineScript* pScript)
     pScript->m_pStack = NULL;
     pScript->m_pCode = NULL;
     return 0;
+}
+
+// PC 0x00A2F140
+BOOL CVirtualMachine::StackPushNewArray(int nType)
+{
+    m_cRunTimeStack.AddToTopOfStack(nType);
+    int nStackPointer = m_cRunTimeStack.GetStackPointer();
+    m_cRunTimeStack.m_pValues[nStackPointer - 1].m_pArray = new CVirtualMachineArray(nType);
+    return TRUE;
+}
+
+// PC 0x00A2F1D0
+void CVirtualMachineStack::DeleteArray(CVirtualMachineArray* pArray)
+{
+    delete pArray;
+}
+
+// PC 0x00A2F260
+void CVirtualMachineStack::ClearValue(int nType, CVirtualMachineStackValue* pValue)
+{
+    if (nType == VM_STACK_STRING || nType == VM_STACK_RESOURCE)
+    {
+        if (pValue->m_pString != NULL)
+        {
+            delete pValue->m_pString;
+            pValue->m_pString = NULL;
+        }
+    }
+    else if (nType >= VM_STACK_ENGINE_STRUCTURE_FIRST && nType <= VM_STACK_ENGINE_STRUCTURE_LAST)
+    {
+        if (pValue->m_pEngineStructure != NULL)
+        {
+            m_pVirtualMachine->m_pCmdImplementer->DestroyGameDefinedStructure(nType - VM_STACK_ENGINE_STRUCTURE_FIRST,
+                                                                              pValue->m_pEngineStructure);
+        }
+        pValue->m_pEngineStructure = NULL;
+    }
+    else if (VM_IS_ARRAY_TYPE(nType))
+    {
+        if (pValue->m_pArray != NULL)
+        {
+            DeleteArray(pValue->m_pArray);
+        }
+        pValue->m_pArray = NULL;
+    }
 }
 
 // PC 0x00A2F300
@@ -563,6 +619,26 @@ BOOL CVirtualMachine::StackPopString(ECString* psValue)
         return FALSE;
     }
     *psValue = *m_cRunTimeStack.m_pValues[nStackPointer].m_pString;
+    m_cRunTimeStack.SetStackPointer(nStackPointer);
+    return TRUE;
+}
+
+// PC 0x00A2F520
+BOOL CVirtualMachine::StackPopArray(CVirtualMachineArray** ppArray)
+{
+    int nStackPointer = m_cRunTimeStack.GetStackPointer();
+    if (nStackPointer <= 0)
+    {
+        return FALSE;
+    }
+
+    nStackPointer--;
+    if (!VM_IS_ARRAY_TYPE(m_cRunTimeStack.m_pTypes[nStackPointer]))
+    {
+        return FALSE;
+    }
+
+    *ppArray = new CVirtualMachineArray(m_cRunTimeStack.m_pValues[nStackPointer].m_pArray);
     m_cRunTimeStack.SetStackPointer(nStackPointer);
     return TRUE;
 }

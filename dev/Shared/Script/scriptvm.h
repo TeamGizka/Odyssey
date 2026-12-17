@@ -63,6 +63,10 @@ enum VirtualMachineStackType
     VM_STACK_RESOURCE = 96
 };
 
+#define VM_IS_ARRAY_TYPE(nType)                                                                  \
+    (((nType) >= VM_STACK_INTEGER_ARRAY && (nType) <= VM_STACK_ENGINE_STRUCTURE_ARRAY_LAST) || \
+     (nType) == VM_STACK_RESOURCE_ARRAY)
+
 class CVirtualMachineCmdImplementer
 {
 public:
@@ -92,6 +96,7 @@ public:
 class CVirtualMachineArray
 {
 public:
+    CVirtualMachineArray(int nType);
     CVirtualMachineArray(const CVirtualMachineArray* pSource);
     ~CVirtualMachineArray();
 
@@ -129,6 +134,7 @@ public:
     void AssignLocationToLocation(int nSource, int nDestination);
     void CopyValue(int nType, CVirtualMachineStackValue* pSource, CVirtualMachineStackValue* pDestination);
     void CopyLocation(int nSource, int nDestination, CVirtualMachineStack* pSource);
+    void DeleteArray(CVirtualMachineArray* pArray);
     void ClearValue(int nType, CVirtualMachineStackValue* pValue);
     void ClearLocation(int nLocation);
     void ClearStack();
@@ -185,6 +191,7 @@ public:
     BOOL StackPushVector(const Vector3& vValue);
     BOOL StackPushString(const ECBase::ECString& sValue);
     BOOL StackPushArray(CVirtualMachineArray* pArray);
+    BOOL StackPushNewArray(int nType);
     BOOL StackPushResource(const ECBase::ECString& sValue);
     BOOL StackPushEngineStructure(int nType, void* pValue);
     BOOL StackPushObject(unsigned long nValue);
@@ -192,6 +199,7 @@ public:
     BOOL StackPopFloat(float* pfValue);
     BOOL StackPopVector(Vector3* pvValue);
     BOOL StackPopString(ECBase::ECString* psValue);
+    BOOL StackPopArray(CVirtualMachineArray** ppArray);
     BOOL StackPopResource(ECBase::ECString* psValue);
     BOOL StackPopEngineStructure(int nType, void** ppValue);
     BOOL StackPopObject(unsigned long* pnValue);
