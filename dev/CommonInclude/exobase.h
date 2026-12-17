@@ -16,7 +16,7 @@ extern CExoBase* g_pExoBase;
 ///////////////////////////////////////////////////////////////////////////////
 #define EXOASSERT(x) if (!(x)) g_pExoBase->m_pExoDebug->Assert(__LINE__, __FILE__, NULL)
 #define EXOASSERTMSG(x, msg) if (!(x)) g_pExoBase->m_pExoDebug->Assert(__LINE__, __FILE__, msg)
-
+#define EXOWARNING(x, msg) if (!(x)) g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, msg)
 ///////////////////////////////////////////////////////////////////////////////
 //  CExoString
 ///////////////////////////////////////////////////////////////////////////////

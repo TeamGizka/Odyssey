@@ -611,6 +611,57 @@ public:
     unsigned char* m_pEnd;
 };
 
+#pragma pack(push, 1)
+struct TXBHeader
+{
+    unsigned int m_nDataSize;
+    float m_fAlphaBlending;
+    unsigned short m_nWidth;
+    unsigned short m_nHeight;
+    unsigned char m_bEncodingGray : 1;
+    unsigned char m_bEncodingRGB : 1;
+    unsigned char m_bEncodingRGBA : 1;
+    unsigned char m_nFormatUnused : 5;
+    unsigned char m_nMipMapCount;
+    unsigned char m_nTextureType;
+    unsigned char m_bCompressed;
+    float m_fBumpMapScale;
+    unsigned char m_aReserved[108];
+};
+#pragma pack(pop)
+
+class CResTXB : public CRes
+{
+public:
+    CResTXB();
+    virtual ~CResTXB();
+
+    virtual int OnResourceFreed();
+    virtual int OnResourceServiced();
+
+    int GetTXBAttrib(int* pnWidth, int* pnHeight, char* pnFormat,
+                     int* pnCompressedSize, int* pnUncompressedSize,
+                     int* pnRemainingSize, int* pnTextureType,
+                     float* pfAlphaBlending, float* pfBumpMapScale,
+                     char* pnMipMapCount);
+    unsigned char* GetTXBDataPtr();
+    TXBHeader* GetTXBHeaderPtr();
+    int GetTXBSize();
+    unsigned char* GetTXBTXIPtr();
+    int GetTXBTXISize();
+    int IsCompressed();
+    int IsLoaded();
+
+    int m_bCompressed;
+    int m_bServiced;
+    int m_nUncompressedSize;
+    int m_nCompressedSize;
+    int m_nRemainingSize;
+    unsigned char* m_pData;
+    TXBHeader* m_pHeader;
+    unsigned char* m_pEnd;
+};
+
 class CResTXI : public CRes
 {
 public:
