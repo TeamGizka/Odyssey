@@ -2,6 +2,7 @@
 #define AURMATERIAL_H
 
 #include "../Math3D/math3d.h"
+#include "aurlist.h"
 
 class CAurTexture;
 
@@ -13,7 +14,28 @@ class CAurMaterialLibrary
 public:
     CBaseMaterial* LoadLocalMaterial(char* sName);
     void Delete(CNodeMaterial* pMaterial);
+    int FindMaterial(CNodeMaterial* pMaterial, bool& bFound);
+    int FindMaterialByID(CNodeMaterial* pMaterial, bool& bFound, bool& bInMaterials);
+    CNodeMaterial* Exists(CNodeMaterial* pMaterial);
+    void AddASCIIList();
+    void ClearTempASCIIMaterials();
+    void RemoveASCIIList();
+    void AddSorted(CNodeMaterial* pMaterial);
+    void AddSortedByID(CNodeMaterial* pMaterial);
+    CNodeMaterial* Add(CNodeMaterial* pMaterial);
+
+    bool m_bBinarize;
+    int m_nReserved4;
+    List<CNodeMaterial*> m_lstMaterials;
+    List<CNodeMaterial*> m_lstMaterialsByID;
+    List<CNodeMaterial*> m_lstCustomMaterials;
+    List<CNodeMaterial*> m_lstBinarizeMaterials;
+    List<List<CNodeMaterial*>*> m_lstASCIILists;
+    bool m_bReserved44;
+    int m_nReserved48;
 };
+
+int DefaultCompareNodeMaterial(const CNodeMaterial* pFirst, const CNodeMaterial* pSecond);
 
 extern CAurMaterialLibrary* g_pMaterialLibrary;
 
