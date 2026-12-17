@@ -1657,3 +1657,259 @@ int CVirtualMachineCommands::ExecuteCommandGetCreatureBodyBag(int nCommandId, in
     }
     return VM_SUCCESS;
 }
+
+// PC 0x0065EC30
+int CVirtualMachineCommands::ExecuteCommandSetFollowPartyLeader(int nCommandId, int nParameters)
+{
+    unsigned long oidFollower = VM_OBJECT_INVALID;
+    int nValue = 0;
+    if (!g_pVirtualMachine->StackPopObject(&oidFollower))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nValue))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCPlayer* pPlayer = g_pAppManager->m_pPlayer;
+    if (pPlayer != NULL && pPlayer->m_pParty != NULL)
+    {
+        pPlayer->m_pParty->SetTrackedHostile(oidFollower, nValue != 0);
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065EBC0
+int CVirtualMachineCommands::ExecuteCommandGetFollowPartyLeader(int nCommandId, int nParameters)
+{
+    unsigned long oidFollower = VM_OBJECT_INVALID;
+    int nResult = 0;
+    if (!g_pVirtualMachine->StackPopObject(&oidFollower))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCPlayer* pPlayer = g_pAppManager->m_pPlayer;
+    if (pPlayer != NULL && pPlayer->m_pParty != NULL)
+    {
+        nResult = pPlayer->m_pParty->IsTrackedHostile(oidFollower);
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nResult))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065EAD0
+int CVirtualMachineCommands::ExecuteCommandIsFollowerLocked(int nCommandId, int nParameters)
+{
+    unsigned long oidFollower = VM_OBJECT_INVALID;
+    int nResult = 0;
+    if (!g_pVirtualMachine->StackPopObject(&oidFollower))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCPlayer* pPlayer = g_pAppManager->m_pPlayer;
+    if (pPlayer != NULL && pPlayer->m_pParty != NULL)
+    {
+        nResult = pPlayer->m_pParty->IsTracked(oidFollower);
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nResult))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065E9E0
+int CVirtualMachineCommands::ExecuteCommandGetFollowerSubState(int nCommandId, int nParameters)
+{
+    unsigned long oidFollower = VM_OBJECT_INVALID;
+    int nResult = 0;
+    if (!g_pVirtualMachine->StackPopObject(&oidFollower))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCPlayer* pPlayer = g_pAppManager->m_pPlayer;
+    if (pPlayer != NULL && pPlayer->m_pParty != NULL)
+    {
+        nResult = pPlayer->m_pParty->GetTrackedDistance(oidFollower);
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nResult))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065E670
+int CVirtualMachineCommands::ExecuteCommandGetFollowerState(int nCommandId, int nParameters)
+{
+    unsigned long oidFollower = VM_OBJECT_INVALID;
+    int nResult = 0;
+    if (!g_pVirtualMachine->StackPopObject(&oidFollower))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCPlayer* pPlayer = g_pAppManager->m_pPlayer;
+    if (pPlayer != NULL && pPlayer->m_pParty != NULL)
+    {
+        nResult = pPlayer->m_pParty->GetTrackedCreatureId(oidFollower);
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nResult))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065EA50
+int CVirtualMachineCommands::ExecuteCommandSetFollowerSubState(int nCommandId, int nParameters)
+{
+    unsigned long oidFollower = VM_OBJECT_INVALID;
+    int nValue = 0;
+    if (!g_pVirtualMachine->StackPopObject(&oidFollower))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nValue))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCPlayer* pPlayer = g_pAppManager->m_pPlayer;
+    if (pPlayer != NULL && pPlayer->m_pParty != NULL)
+    {
+        pPlayer->m_pParty->SetTrackedDistance(oidFollower, nValue);
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00660CF0
+int CVirtualMachineCommands::ExecuteCommandIsFollower(int nCommandId, int nParameters)
+{
+    int bFollower = FALSE;
+    unsigned long oidFollower;
+    if (!g_pVirtualMachine->StackPopObject(&oidFollower))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCPlayer* pPlayer = g_pAppManager->m_pPlayer;
+    if (pPlayer != NULL && pPlayer->m_pParty != NULL)
+    {
+        bFollower = pPlayer->m_pParty->IsMember(oidFollower);
+    }
+    if (!g_pVirtualMachine->StackPushInteger(bFollower))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00661370
+int CVirtualMachineCommands::ExecuteCommandAddNonPartyFollower(int nCommandId, int nParameters)
+{
+    unsigned long oidFollower = VM_OBJECT_INVALID;
+    int bAdded = FALSE;
+    if (!g_pVirtualMachine->StackPopObject(&oidFollower))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCParty* pParty = g_pAppManager->GetParty();
+    if (pParty != NULL)
+    {
+        bAdded = pParty->AddNonPartyMember(oidFollower);
+    }
+    if (!g_pVirtualMachine->StackPushInteger(bAdded))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065A590
+int CVirtualMachineCommands::ExecuteCommandGetCreatureRacialType(int nCommandId, int nParameters)
+{
+    int nRacialType = -1;
+    unsigned long oidCreature;
+    if (!g_pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidCreature);
+    if (pObject != NULL)
+    {
+        CCCreature* pCreature = pObject->AsCreature();
+        if (pCreature != NULL)
+        {
+            nRacialType = pCreature->GetRacialType();
+        }
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nRacialType))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00659470
+int CVirtualMachineCommands::ExecuteCommandGetObjectType(int nCommandId, int nParameters)
+{
+    unsigned long oidObject = VM_OBJECT_INVALID;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int nObjectType = 0;
+    CGameObject* pObject = g_pAppManager->GetGameObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        nObjectType = 1 << (pObject->m_nObjectType - 1);
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nObjectType))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00659B70
+int CVirtualMachineCommands::ExecuteCommandSetPlot(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    int bPlot;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&bPlot))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCObject* pObject = g_pAppManager->GetObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        pObject->SetPlot(bPlot != 0);
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00663E90
+int CVirtualMachineCommands::ExecuteCommandSetPlotGiver(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    int bPlotGiver;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&bPlotGiver))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCObject* pObject = g_pAppManager->GetObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        pObject->SetPlotGiver(bPlotGiver != 0);
+    }
+    return VM_SUCCESS;
+}

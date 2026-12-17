@@ -136,6 +136,18 @@ public:
     int ExecuteCommandGetPackage(int nCommandId, int nParameters);
     int ExecuteCommandGetPackageAI(int nCommandId, int nParameters);
     int ExecuteCommandGetCreatureBodyBag(int nCommandId, int nParameters);
+    int ExecuteCommandSetFollowPartyLeader(int nCommandId, int nParameters);
+    int ExecuteCommandGetFollowPartyLeader(int nCommandId, int nParameters);
+    int ExecuteCommandIsFollowerLocked(int nCommandId, int nParameters);
+    int ExecuteCommandGetFollowerSubState(int nCommandId, int nParameters);
+    int ExecuteCommandGetFollowerState(int nCommandId, int nParameters);
+    int ExecuteCommandSetFollowerSubState(int nCommandId, int nParameters);
+    int ExecuteCommandIsFollower(int nCommandId, int nParameters);
+    int ExecuteCommandAddNonPartyFollower(int nCommandId, int nParameters);
+    int ExecuteCommandGetCreatureRacialType(int nCommandId, int nParameters);
+    int ExecuteCommandGetObjectType(int nCommandId, int nParameters);
+    int ExecuteCommandSetPlot(int nCommandId, int nParameters);
+    int ExecuteCommandSetPlotGiver(int nCommandId, int nParameters);
 
     CommandFunction* m_pCommands;
 };
