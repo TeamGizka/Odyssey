@@ -7,7 +7,7 @@
 #include "cgameobject_inventory.h"
 #include "cresstore.h"
 
-#define RESTYPE_STO                     3013
+//
 
 // The template scripts of a store (nwscript SCRIPT_*).
 #ifndef SCRIPT_ONCLICK

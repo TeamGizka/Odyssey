@@ -710,6 +710,14 @@ public:
     }
     ~CExoLocString() {}
 
+    CExoLocString& operator=(const CExoLocString& lsOther)
+    {
+        m_dwStringRef = lsOther.m_dwStringRef;
+        m_sString = lsOther.m_sString;
+        m_nTlkFlags = lsOther.m_nTlkFlags;
+        return *this;
+    }
+
     int QuickCompare(const CExoLocString& lsString) const;
     CExoString GetString(unsigned char nGender) const;
     CExoString GetSound(unsigned char nGender) const;
@@ -719,14 +727,6 @@ public:
     int m_nTlkFlags;
 };
 
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

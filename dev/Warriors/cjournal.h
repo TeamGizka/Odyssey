@@ -16,16 +16,6 @@ class CTaskGroup;
 //  The quests of the player and their journal entries.
 ///////////////////////////////////////////////////////////////////////////////
 
-#define RESTYPE_QST                         3012
-
-// A CExoLocString copied the way the journal copies it: string reference first.
-inline void CopyLocString(CExoLocString& lsTo, const CExoLocString& lsFrom)
-{
-    lsTo.m_dwStringRef = lsFrom.m_dwStringRef;
-    lsTo.m_sString = lsFrom.m_sString;
-    lsTo.m_nTlkFlags = lsFrom.m_nTlkFlags;
-}
-
 #define CJOURNAL_NEXT_TASKGROUP_NONE        -1
 #define CJOURNAL_NEXT_TASKGROUP_COMPLETE    -2
 
@@ -97,7 +87,7 @@ public:
 
     void SetDescription(const CExoLocString& lsDescription)
     {
-        CopyLocString(m_lsDescription, lsDescription);
+        m_lsDescription = lsDescription;
     }
     void SetComplete()
     {

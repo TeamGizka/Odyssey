@@ -175,7 +175,7 @@ CTask* CQuest::AddTask(CExoLocString& lsName)
 {
     CTask* pTask = new CTask();
     pTask->SetComplete(FALSE);
-    CopyLocString(pTask->m_lsName, lsName);
+    pTask->m_lsName = lsName;
     pTask->m_nIndex = (char)m_lstTasks.num;
     pTask->m_nQuestIndex = (char)m_nIndex;
     m_lstTasks.Add(pTask);
@@ -762,10 +762,10 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
     pQuest = new CQuest();
     pQuest->m_nIndex = m_lstQuests.num;
     pQuest->m_bMainQuest = pGFF->ReadFieldINT(pStruct, "QuestType", bSuccess, 0);
-    CopyLocString(lsText, pGFF->ReadFieldCExoLocString(pStruct, "QuestName", bSuccess, CExoLocString()));
-    CopyLocString(pQuest->m_lsName, lsText);
-    CopyLocString(lsText, pGFF->ReadFieldCExoLocString(pStruct, "QuestDescription", bSuccess, CExoLocString()));
-    CopyLocString(pQuest->m_lsDescription, lsText);
+    lsText = pGFF->ReadFieldCExoLocString(pStruct, "QuestName", bSuccess, CExoLocString());
+    pQuest->m_lsName = lsText;
+    lsText = pGFF->ReadFieldCExoLocString(pStruct, "QuestDescription", bSuccess, CExoLocString());
+    pQuest->m_lsDescription = lsText;
     cResRef = pGFF->ReadFieldCResRef(pStruct, "QuestResRef", bSuccess, CResRef(""));
     pQuest->m_cResRef = cResRef;
     pQuest->m_bActive = pGFF->ReadFieldINT(pStruct, "QuestActive", bSuccess, 0);
@@ -784,7 +784,7 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
         {
             pGFF->GetListElement(&cTaskStruct, &lTaskList, nIndex);
 
-            CopyLocString(lsText, pGFF->ReadFieldCExoLocString(&cTaskStruct, "TaskName", bSuccess, CExoLocString()));
+            lsText = pGFF->ReadFieldCExoLocString(&cTaskStruct, "TaskName", bSuccess, CExoLocString());
             CTask* pTask = pQuest->AddTask(lsText);
             if (pTask == NULL)
             {
@@ -792,14 +792,14 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
                 return NULL;
             }
 
-            CopyLocString(lsText, pGFF->ReadFieldCExoLocString(&cTaskStruct, "TaskSummary", bSuccess, CExoLocString()));
-            CopyLocString(pTask->m_lsSummary, lsText);
+            lsText = pGFF->ReadFieldCExoLocString(&cTaskStruct, "TaskSummary", bSuccess, CExoLocString());
+            pTask->m_lsSummary = lsText;
 
-            CopyLocString(lsText, pGFF->ReadFieldCExoLocString(&cTaskStruct, "QuestSummaryPost", bSuccess, CExoLocString()));
-            CopyLocString(pTask->m_lsQuestSummaryPost, lsText);
+            lsText = pGFF->ReadFieldCExoLocString(&cTaskStruct, "QuestSummaryPost", bSuccess, CExoLocString());
+            pTask->m_lsQuestSummaryPost = lsText;
 
-            CopyLocString(lsText, pGFF->ReadFieldCExoLocString(&cTaskStruct, "QuestSummaryPre", bSuccess, CExoLocString()));
-            CopyLocString(pTask->m_lsQuestSummaryPre, lsText);
+            lsText = pGFF->ReadFieldCExoLocString(&cTaskStruct, "QuestSummaryPre", bSuccess, CExoLocString());
+            pTask->m_lsQuestSummaryPre = lsText;
 
             pTask->SetComplete(pGFF->ReadFieldINT(&cTaskStruct, "Complete", bSuccess, 0));
             pTask->m_nNextTaskGroup = (char)pGFF->ReadFieldINT(&cTaskStruct, "NextTaskGroup", bSuccess, 0);
