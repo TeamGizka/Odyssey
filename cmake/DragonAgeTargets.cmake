@@ -29,10 +29,18 @@ function(da_library name)
     get_filename_component(full "${source}" ABSOLUTE)
     set_property(GLOBAL APPEND PROPERTY DA_PLACED_SOURCES "${full}")
   endforeach()
-  add_library(${name} STATIC ${sources})
-  target_compile_options(${name} PRIVATE ${DA_COMPILE_OPTIONS})
-  target_compile_definitions(${name} PRIVATE ${DA_COMPILE_DEFINITIONS})
-  target_include_directories(${name} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/include"
+  # Two project folders may carry one name (Shared and game/Shared): the library keeps the folder's name in its own
+  # build folder, the target of the second takes the folder's path.
+  set(target ${name})
+  if(TARGET ${target})
+    file(RELATIVE_PATH target "${CMAKE_SOURCE_DIR}/dev" "${CMAKE_CURRENT_SOURCE_DIR}")
+    string(REPLACE "/" "_" target "${target}")
+  endif()
+  add_library(${target} STATIC ${sources})
+  set_target_properties(${target} PROPERTIES OUTPUT_NAME ${name})
+  target_compile_options(${target} PRIVATE ${DA_COMPILE_OPTIONS})
+  target_compile_definitions(${target} PRIVATE ${DA_COMPILE_DEFINITIONS})
+  target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${CMAKE_SOURCE_DIR}/dev/include" "${CMAKE_SOURCE_DIR}/dev")
 endfunction()
 
