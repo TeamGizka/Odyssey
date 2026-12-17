@@ -19,6 +19,8 @@ public:
     virtual ~CRoom();
 
     int FakePreDestruct();
+    BOOL IsLoaded();
+    BOOL IsLoading();
 
     unsigned char m_pReserved4[92];         // +4, not named yet
     float m_fFogNear;                       // +96

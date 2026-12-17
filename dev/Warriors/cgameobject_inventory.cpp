@@ -163,7 +163,7 @@ BOOL CGameObject_Inventory::Load(CResGFF* pRes, CResStruct* pStruct)
                 CInventorySlot cSlot;
                 cSlot.Load(pRes, &cItem);
                 if (m_pParent == NULL || m_pParent->AsCPlayerCreature() == NULL ||
-                    g_pAppBase->m_pCampaign->m_bJadeMaster != TRUE || cSlot.GetType() != ITEM_TYPE_PLOT_ITEM)
+                    g_pAppBase->m_pCampaign->m_nLoadType != CAMPAIGN_LOAD_JADEMASTER || cSlot.GetType() != ITEM_TYPE_PLOT_ITEM)
                 {
                     Add(cSlot);
                 }
@@ -202,17 +202,18 @@ void CGameObject_Inventory::Add(CInventorySlot& cSlot)
 }
 
 // PC 0x004E1B10
-void CGameObject_Inventory::Save(CResGFF* pRes, CResStruct* pStruct)
+BOOL CGameObject_Inventory::Save(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList cItemList;
     CResStruct cItem;
 
-    pRes->AddList(&cItemList, pStruct, "ItemList");
+    BOOL bSuccess = pRes->AddList(&cItemList, pStruct, "ItemList");
     for (int i = 0; i < m_lSlots.num; i++)
     {
         pRes->AddListElement(&cItem, &cItemList, 0);
-        m_lSlots[i].Save(pRes, &cItem);
+        bSuccess = m_lSlots[i].Save(pRes, &cItem);
     }
+    return bSuccess;
 }
 
 // PC 0x004E1BA0

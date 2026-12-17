@@ -38,6 +38,7 @@ public:
     virtual void CreateStaticCResObject();
 
     static void RelinquishInput();
+    BOOL SameCombatArea(CObjectId oidObject);
     int CanUse(int nDoorAction);
     int CanUse(char* sUse);
     const CExoString& GetState();

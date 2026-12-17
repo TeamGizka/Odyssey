@@ -162,10 +162,10 @@ public:
     int GetLastDamageAmountByType(int nDamageType);
     static BOOL SameCombatArea(CObjectId oidFirst, CObjectId oidSecond);
     void ClearAllEffects();
-    void NoSeriously_ClearALLEffects();
-    void DestroyStaticCResObject();
+    void NoSeriously_ClearALLEffects() { if (GetCGameObject_Effects()) { ClearAllEffects(); GetCGameObject_Effects()->Clean(); } }
+    void DestroyStaticCResObject() { if (m_pStaticCResObject) { m_pStaticCResObject->Release(); if (!g_pExoResMan->ReleaseResObject(m_pStaticCResObject)) { if (m_pStaticCResObject) { delete m_pStaticCResObject; } } m_pStaticCResObject = NULL; } }
 
-    const CObjectId& GetId() const { return m_oidSelf; }
+    const CObjectId& GetId() const { return m_oidSelf; } CObjectId GetAreaId() const { CObjectId oidSelf(m_oidSelf); return CObjectId(oidSelf.GetArea(), OBJECT_TYPE_AREA, oidSelf.GetArea(), FALSE, TRUE, 1); }
     const CResRef& GetResRef() const { return m_cResRef; }
     void SetResRef(CResRef cResRef) { m_cResRef = cResRef; }
     const CExoString& GetTag() const { return m_sTag; }

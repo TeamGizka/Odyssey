@@ -65,7 +65,7 @@ public:
     ~CGameObject_Inventory();
 
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
-    void Save(CResGFF* pRes, CResStruct* pStruct);
+    BOOL Save(CResGFF* pRes, CResStruct* pStruct);
 
     CInventorySlot* GetFirst();
     CInventorySlot* GetNext();

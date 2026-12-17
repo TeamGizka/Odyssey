@@ -8,6 +8,11 @@
 class CPlayerCreature;
 class CArea;
 
+// What the campaign is loading
+#define CAMPAIGN_LOAD_NORMAL        0
+#define CAMPAIGN_LOAD_JADEMASTER    1
+#define CAMPAIGN_LOAD_NEW           2
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CCampaign
 //
@@ -109,7 +114,7 @@ public:
     unsigned char m_pReserved796[36];       // +796, not named yet
     int m_nDialogShotConstraint;            // +832
     unsigned char m_pReserved836[12];       // +836, not named yet
-    int m_bJadeMaster;                      // +848, set by LoadJadeMaster
+    int m_nLoadType;                        // +848, CAMPAIGN_LOAD_
 };
 
 extern int g_bInHenchmanPolymorph;
