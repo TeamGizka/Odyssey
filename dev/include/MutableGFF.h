@@ -85,6 +85,15 @@ public:
     bool Validate() const;
     bool WriteToBuffer(ECBase::ECDynArray<unsigned char>& a_aBuffer);
     bool WriteAllocation(MutableGFFAllocation* a_pAllocation, unsigned int a_nOffset, char* a_pBuffer, unsigned int a_nBufferSize) const;
+    bool RestructureAllocation(MutableGFFAllocation* a_pAllocation, const MutableGFF* a_pOriginalGFF, GFFFieldType a_NewType,
+                               const MutableGFF* a_pNewGFF, MutableGFFAllocation*& a_pNewAllocation);
+    bool RestructureAllocationData(const MutableGFF* a_pOriginalGFF, MutableGFFAllocation* a_pAllocation, unsigned int a_nOffset,
+                                   GFFFieldType a_Type, const MutableGFF* a_pNewGFF, MutableGFFAllocation* a_pNewAllocation,
+                                   unsigned int a_nNewOffset, GFFFieldType a_NewType);
+    bool ReadAllocation(const char* a_pBuffer, unsigned int a_nBufferSize, unsigned int a_nOffset, GFFFieldType a_Type,
+                        MutableGFFAllocation*& a_pAllocation);
+    bool ReadAllocationData(const char* a_pBuffer, unsigned int a_nBufferSize, MutableGFFAllocation* a_pAllocation, unsigned int a_nOffset,
+                            GFFFieldType a_Type);
 
     GFFHeader                                    m_Header;
     ECBase::ECDynArray<GFFStructDefinitionEntry> m_aStructDefinitions;
@@ -105,6 +114,8 @@ public:
     bool RemoveReference(unsigned int a_nOffset, MutableGFFAllocation*& a_pAllocation);
     bool SetReference(unsigned int a_nOffset, MutableGFFAllocation* a_pAllocation);
     bool DeleteReference(unsigned int a_nOffset);
+    bool Resize(unsigned int a_nSize, unsigned int a_nPadding, unsigned int a_nAlignment);
+    bool ShiftData(unsigned int a_nOffset, int a_nShift);
 
     template <class T>
     T GetData(unsigned int a_nOffset, GFFFieldType a_Type) const;
@@ -133,6 +144,7 @@ public:
     }
 
     GFFFieldType GetTargetType() const;
+    void SetTargetStruct(GFFFieldType a_Type);
 
     MutableGFFAllocation* m_pAllocation;
     unsigned int          m_nOffset;
@@ -159,6 +171,8 @@ public:
     unsigned int GetListSize() const;
     void SetListSize(unsigned int nSize);
     T GetElement(unsigned int a_nIndex) const;
+    bool RemoveElement(unsigned int a_nIndex);
+    T AddListElement();
 
     MutableGFFAllocation* m_pAllocation;
     unsigned int          m_nOffset;
@@ -215,6 +229,12 @@ template <>
 MutableGFFStructInstance MutableGFFList<MutableGFFStructInstance>::GetElement(unsigned int a_nIndex) const;
 template <>
 unsigned int MutableGFFList<MutableGFFStructInstance>::GetListSize() const;
+template <>
+void MutableGFFList<MutableGFFStructInstance>::SetListSize(unsigned int a_nSize);
+template <>
+bool MutableGFFList<MutableGFFStructInstance>::RemoveElement(unsigned int a_nIndex);
+template <>
+MutableGFFStructInstance MutableGFFList<MutableGFFStructInstance>::AddListElement();
 
 class MutableGFFStruct
 {

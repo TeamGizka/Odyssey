@@ -51,6 +51,7 @@ enum
 {
     GFF_TYPE_UINT32 = 4,
     GFF_TYPE_ECSTRING = 14,
+    GFF_TYPE_TLKSTRING = 17,
     GFF_TYPE_GENERIC = 0xFFFF
 };
 
@@ -77,6 +78,11 @@ public:
     {
         return m_bIsStruct;
     }
+    int IsGenericReference() const
+    {
+        return IsReference() && m_nBaseType == GFF_TYPE_GENERIC;
+    }
+
     bool IsReference() const
     {
         return m_bIsReference;

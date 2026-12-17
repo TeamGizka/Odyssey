@@ -32,6 +32,7 @@ public:
     const V& operator[](const K& a_Key) const;
     Position Find(const K& a_Key);
     Position Remove(Position& a_Position);
+    void GetHeadPosition(Position& a_Position);
 
     Position GetHeadPosition()
     {
@@ -40,6 +41,10 @@ public:
         {
             position.m_It = this->begin();
             position.m_bValid = true;
+        }
+        else
+        {
+            position.m_bValid = false;
         }
         return position;
     }
@@ -74,9 +79,9 @@ public:
         return m_DefaultValue;
     }
 
-    void Add(const K& a_Key, const V& a_Value)
+    bool Add(const K& a_Key, const V& a_Value)
     {
-        this->insert(typename BaseMap::value_type(a_Key, a_Value));
+        return this->insert(typename BaseMap::value_type(a_Key, a_Value)).second;
     }
 
     K m_DefaultKey;
@@ -92,6 +97,20 @@ const V& ECMap<K, V>::operator[](const K& a_Key) const
         return m_DefaultValue;
     }
     return (*it).second;
+}
+
+template <class K, class V>
+void ECMap<K, V>::GetHeadPosition(Position& a_Position)
+{
+    if (this->size() != 0)
+    {
+        a_Position.m_It = this->begin();
+        a_Position.m_bValid = true;
+    }
+    else
+    {
+        a_Position.m_bValid = false;
+    }
 }
 
 template <class K, class V>
