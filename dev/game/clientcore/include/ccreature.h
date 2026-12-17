@@ -27,7 +27,7 @@ public:
     void Stop();
 };
 
-class CCCreatureStats
+class CCCreatureStats : public SmartData::SmartObject
 {
 public:
     bool HasAbility(int a_nAbility, const ECBase::ECString& a_sSourceTag, unsigned int a_nSourceId);
@@ -44,7 +44,7 @@ public:
     void NotifyPartyChange(int a_nChange, CCCreature* a_pCreature);
     void NotifyPartyRemove(int a_nChange, CCCreature* a_pCreature);
 
-    unsigned char m_aStatsData[400];
+    unsigned char m_aStatsData[312];
     CreaturePropertyList m_Properties;
     void*         m_pPlayerStats;
 };
@@ -434,7 +434,7 @@ public:
     unsigned char m_aTriggerState[36];
     unsigned int  m_nPartyOwnerId;
     SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrEquipment;
-    SmartData::Attribute<Inventory*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrInventory;
+    SmartData::Attribute<Inventory*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrInventory;
     SmartData::Attribute<PartyTactics*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrTactics;
     unsigned char m_aMapState[8];
     std::set<unsigned int> m_setPerceptionList;
@@ -483,7 +483,7 @@ public:
     unsigned char m_aPlaceableData[270];
     int           m_bLinked;
     unsigned char m_aLinkState[116];
-    SmartData::Attribute<ItemRepository*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrInventory;
+    SmartData::Attribute<ItemRepository*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrInventory;
     unsigned char m_aRoomState[32];
     int           m_nFrontRoomId;
     int           m_nBackRoomId;

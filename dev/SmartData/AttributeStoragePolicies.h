@@ -26,6 +26,8 @@ class InternalStorage
 public:
     const T& GetData() const { return m_Data; }
     T& GetData() { return m_Data; }
+    void SetData(const T& data) { m_Data = data; }
+    bool IsDifferent(const T& data) const { return m_Data != data; }
 
 protected:
     InternalStorage() : m_Data() {}

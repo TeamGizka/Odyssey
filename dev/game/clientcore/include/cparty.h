@@ -21,7 +21,6 @@ class CCCreature;
 class CCItem;
 class CCArea;
 class CCParty;
-class Alert;
 class MutableGFFStructInstance;
 class CResGFF;
 struct CResStruct;
@@ -185,6 +184,25 @@ public:
     IntAttribute m_attrState;
     SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrName;
     SmartData::Attribute<CCCreature*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrCreature;
+};
+
+class Alert : public SmartData::SmartObject
+{
+public:
+    Alert();
+    virtual ~Alert();
+
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>     m_attrType;
+    SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>          m_attrObjectID;
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrPortrait;
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrQuestResRef;
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrQuestName;
+    BoolAttribute                                                                                                                  m_attrQuestCompleted;
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrCustomText;
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrCustomIcon;
+    BoolAttribute                                                                                                                  m_attrNew;
+    IntAttribute                                                                                                                   m_attrIntegerArg;
+    BoolAttribute                                                                                                                  m_attrWasUber;
 };
 
 class Notifications : public SmartData::SmartObject

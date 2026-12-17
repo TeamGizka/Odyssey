@@ -29,6 +29,8 @@ public:
         return *this;
     }
 
+    bool operator!=(const TlkString& a_Other) const;
+
     bool Reset();
     void SetStrRef(unsigned int a_nStrRef);
     void SetString(const ECBase::ECString& a_sString);

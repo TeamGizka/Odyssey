@@ -6,10 +6,10 @@
 #include "../Shared/BaseClasses/ECString.h"
 #include "../Shared/Math/Vector.h"
 #include "DirtyFlaggable.h"
+#include "Money.h"
 
 class CCItem;
 class Inventory;
-class Money;
 class MutableGFFStructInstance;
 class GFFStructDefinitionEntry;
 class MutableGFF;
@@ -169,6 +169,8 @@ public:
 
     ItemLocationResult AddItem(CCItem* a_pItem);
     unsigned int GetItemCount() const;
+    unsigned int GetSize() const;
+    SmartData::IAttribute* operator[](unsigned int a_nIndex) const;
     CCItem* FindItemWithTag(const ECBase::ECString& a_sTag) const;
 
     static ItemLocationResult MoveItem(CCItem* a_pItem, ItemLocation* a_pTarget);
@@ -234,8 +236,8 @@ public:
 
     void SetOwnerId(unsigned int a_nOwnerId);
 
-    SmartData::Attribute<Backpack*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrBackpack;
-    SmartData::Attribute<Backpack*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrPlotItems;
+    SmartData::Attribute<Backpack*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrBackpack;
+    SmartData::Attribute<Backpack*, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrPlotItems;
     SmartData::Attribute<Money*, SmartData::PointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrMoney;
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrRecipes;
 };

@@ -33,10 +33,14 @@ public:
         return std::vector<T>::operator[](a_nIndex);
     }
 
+    ECDynArray<T>& operator=(const ECDynArray<T>& a_aArray);
+
     bool operator==(const ECDynArray<T>& a_aArray) const
     {
         return (const std::vector<T>&)*this == (const std::vector<T>&)a_aArray;
     }
+
+    bool operator!=(const ECDynArray<T>& a_aArray) const;
 
     T* GetData()
     {
@@ -100,6 +104,21 @@ ECDynArray<T>::ECDynArray(const ECDynArray<T>& a_aArray)
 template <class T>
 ECDynArray<T>::~ECDynArray()
 {
+}
+
+// PC 0x0072BC30
+template <class T>
+ECDynArray<T>& ECDynArray<T>::operator=(const ECDynArray<T>& a_aArray)
+{
+    std::vector<T>::operator=(a_aArray);
+    return *this;
+}
+
+// PC 0x00633160
+template <class T>
+bool ECDynArray<T>::operator!=(const ECDynArray<T>& a_aArray) const
+{
+    return !(*this == a_aArray);
 }
 
 // PC 0x0067D390
