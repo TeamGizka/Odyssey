@@ -277,7 +277,7 @@ public:
     void LoadHenchmanLevelData(int, CCreature*, int);
     void SetHenchmanLevel(int nHenchman, int nLevel, int bFeedback);
     void RestoreHenchmanStats(int nHenchman);
-    int SetHenchmanLocationOnConversation(CObjectId);
+    void SetHenchmanLocationOnConversation(CObjectId oidSpeaker);
     void OverrideAllCombatAreas();
     int GetNumberOfHostilesInCombatArea();
     BOOL IsInCombatOverrideArea();

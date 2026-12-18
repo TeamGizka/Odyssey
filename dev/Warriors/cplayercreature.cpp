@@ -777,48 +777,48 @@ void CPlayerCreature::LoadHenchmanData(CResGFF* pRes, CResStruct* pStruct)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// the range of the henchman triggers searched around the player
+#define HENCHMAN_TRIGGER_RANGE      100.0f
+
+// PC 0x004EC6B0
+void CPlayerCreature::SetHenchmanLocationOnConversation(CObjectId oidSpeaker)
+{
+    if (m_nCurrentHenchman == 255)
+    {
+        return;
+    }
+    CObjectId oidTrigger;
+    CTrigger* pTrigger = NULL;
+    unsigned char nNth = 0;
+    oidTrigger = g_pAppBase->m_pCampaign->GetActiveArea()->GetNearest(m_cPositional.m_vPosition, OBJECT_TYPE_TRIGGER, HENCHMAN_TRIGGER_RANGE, nNth);
+    if (oidTrigger == CObjectId::INVALID_OID)
+    {
+        return;
+    }
+    while (TRUE)
+    {
+        pTrigger = g_pAppBase->m_pCampaign->GetGameObject(oidTrigger)->AsCTrigger();
+        if (pTrigger && pTrigger->GetIsHenchmanData() && pTrigger->InTrigger(m_cPositional.m_vPosition))
+        {
+            break;
+        }
+        oidTrigger = g_pAppBase->m_pCampaign->GetActiveArea()->GetNearest(m_cPositional.m_vPosition, OBJECT_TYPE_TRIGGER, HENCHMAN_TRIGGER_RANGE, ++nNth);
+        if (oidTrigger == CObjectId::INVALID_OID)
+        {
+            return;
+        }
+    }
+    Vector vLocation;
+    vLocation = pTrigger->GetHenchmanTriggerLocation(oidSpeaker);
+    Vector vDirection = g_pAppBase->m_pCampaign->GetGameObject(oidSpeaker)->GetCGameObject_Positional()->m_vPosition - vLocation;
+    CCreature* pHenchman = GetHenchmanObject(m_nCurrentHenchman);
+    if (pHenchman)
+    {
+        pHenchman->SetPosition(vLocation, TRUE);
+        pHenchman->SetOrientation(vDirection, TRUE, FALSE, 360.0f);
+    }
+    RemoveBreadcrumbs();
+}
 //
 //
 //
@@ -6301,7 +6301,7 @@ BOOL CPlayerCreature::GetUseCombatWalk()
 
 //
 
-// TODO 0x004EC6B0 CPlayerCreature::SetHenchmanLocationOnConversation(CObjectId)
+//
 
 // PC 0x004EC8C0
 void CPlayerCreature::OverrideAllCombatAreas()

@@ -139,6 +139,7 @@ public:
     BOOL GetIsAreaTransition();
     BOOL GetIsDetectable();
     BOOL GetIsDisarmable();
+    BOOL GetIsHenchmanData();
 
     CGameObject_AI m_cAI;                   // +64
     CGameObject_Positional m_cPositional;   // +352
@@ -334,7 +335,6 @@ public:
 //
 //
 //
-//
 inline CExoString& CTrigger::GetLinkedToTag() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetLinkedToTag() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_sLinkedToTag; }
 inline CExoString& CTrigger::GetLinkedToArea() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetLinkedToArea() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_sLinkedToArea; }
 inline CExoLocString& CTrigger::GetAreaTransitionText() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetAreaTransitionText() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_lsTransitionText; }
@@ -354,5 +354,9 @@ inline BOOL CTrigger::GetIsAreaTransition() { EXOASSERTMSG(m_pStaticCResObject, 
 inline BOOL CTrigger::GetIsDetectable() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetIsDetectable() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_bDetectable; }
 //
 inline BOOL CTrigger::GetIsDisarmable() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetIsDisarmable() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_bDisarmable; }
+//
+//
+//
+inline BOOL CTrigger::GetIsHenchmanData() { EXOASSERTMSG(m_pStaticCResObject, "CTrigger::GetIsHenchmanData() Static CResObject NULL"); return ((CResTrigger*)m_pStaticCResObject)->m_bHenchmanData; }
 
 #endif

@@ -22,7 +22,9 @@ public:
     int m_bAreaTransition;                  // +168
     int m_bDetectable;                      // +172
     int m_bDisarmable;                      // +176
-    unsigned char m_pReserved180[20];       // +180, not named yet
+    unsigned char m_pReserved180[12];       // +180, not named yet
+    int m_bHenchmanData;                    // +192, the trigger places the henchmen in conversations
+    unsigned char m_pReserved196[4];        // +196, not named yet
     CExoString m_sLinkedToTag;              // +200
     CExoString m_sLinkedToArea;             // +212
     CExoLocString m_lsTransitionText;       // +224
