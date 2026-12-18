@@ -48,6 +48,7 @@
 #include "../script/script.h"
 #include "ccombatanimation.h"
 #include "cguifade.h"
+#include "cpanelcurrenthenchman.h"
 #define PLAYER_MAX_JITTER_FRAMES 30
 
 // the status that keeps the explore button from using the selection
@@ -141,13 +142,13 @@ void CPlayerCreature::Init()
 
 // TODO 0x004EDCF0 CPlayerCreature::Load(CResGFF*, CResStruct*)
 
-// TODO 0x004E79D0 CPlayerCreature::LoadHenchmanData(CResGFF*, CResStruct*)
+//
 
 //
 
 // TODO 0x004E98D0 CPlayerCreature::Save(CResGFF*, CResStruct*)
 
-// TODO 0x004E7750 CPlayerCreature::SaveHenchmanData(CResGFF*, CResStruct*)
+//
 
 //
 
@@ -637,139 +638,138 @@ void CPlayerCreature::UpdateHeartbeatFeedback()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x004E7750
+void CPlayerCreature::SaveHenchmanData(CResGFF* pRes, CResStruct* pStruct)
+{
+    CResList cHenchList;
+    CResStruct cHenchStruct;
+    if (pRes->AddList(&cHenchList, pStruct, "HenchList"))
+    {
+        for (int nHenchman = 0; nHenchman < PLAYER_NUM_HENCHMEN; nHenchman++)
+        {
+            pRes->AddListElement(&cHenchStruct, &cHenchList, 0);
+            pRes->WriteFieldCExoString(&cHenchStruct, m_aHenchmen[nHenchman].m_sTag, "BaseResref");
+            unsigned char nState = m_aHenchmen[nHenchman].m_pStates[0];
+            if (nState)
+            {
+                pRes->WriteFieldBYTE(&cHenchStruct, nState, "State");
+            }
+            unsigned char nState2 = m_aHenchmen[nHenchman].m_pStates[1];
+            if (nState2)
+            {
+                pRes->WriteFieldBYTE(&cHenchStruct, nState2, "State2");
+            }
+            if (m_aHenchmen[nHenchman].m_pAvailable[0])
+            {
+                pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_pAvailable[0], "Available");
+            }
+            if (m_aHenchmen[nHenchman].m_pAvailable[1])
+            {
+                pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_pAvailable[1], "Available2");
+            }
+            unsigned char nLevel = m_aHenchmen[nHenchman].m_nLevel;
+            if (nLevel)
+            {
+                pRes->WriteFieldBYTE(&cHenchStruct, nLevel, "Level");
+            }
+            if (!(m_aHenchmen[nHenchman].m_sCombatScript == CExoString("")))
+            {
+                pRes->WriteFieldCExoString(&cHenchStruct, m_aHenchmen[nHenchman].m_sCombatScript, "CombatScript");
+            }
+            if (m_aHenchmen[nHenchman].m_fCombatTime != 0.0f)
+            {
+                pRes->WriteFieldFLOAT(&cHenchStruct, m_aHenchmen[nHenchman].m_fCombatTime, "CombatTime");
+            }
+            pRes->WriteFieldDWORD(&cHenchStruct, m_aHenchmen[nHenchman].m_nCombatMode, "CombatMode");
+            pRes->WriteFieldDWORD(&cHenchStruct, m_aHenchmen[nHenchman].m_nCombatModeType, "CombatModeType");
+            if (m_aHenchmen[nHenchman].m_nPortraitType)
+            {
+                pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_nPortraitType, "HmPortType");
+            }
+            if (m_aHenchmen[nHenchman].m_nSubtype)
+            {
+                pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_nSubtype, "CurSubtype");
+            }
+            if (m_aHenchmen[nHenchman].m_bFollowPlayer)
+            {
+                pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_bFollowPlayer, "FollowPlayer");
+            }
+            if (m_aHenchmen[nHenchman].m_nAppearance != -1)
+            {
+                pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_nAppearance, "CurrAppearance");
+            }
+        }
+    }
+    if (m_nCurrentHenchman)
+    {
+        pRes->WriteFieldBYTE(pStruct, m_nCurrentHenchman, "Selected");
+    }
+}
+//
+//
+//
+//
+// the columns of henchmen.2da with the default combat mode and its type
+#define HENCHMEN_COLUMN_COMBAT_MODE         2
+#define HENCHMEN_COLUMN_COMBAT_MODE_TYPE    9
+
+// PC 0x004E79D0
+void CPlayerCreature::LoadHenchmanData(CResGFF* pRes, CResStruct* pStruct)
+{
+    int bSuccess;
+    CResList cHenchList;
+    CResStruct cHenchStruct;
+    if (pRes->GetList(&cHenchList, pStruct, "HenchList"))
+    {
+        for (int nHenchman = 0; nHenchman < PLAYER_NUM_HENCHMEN; nHenchman++)
+        {
+            pRes->GetListElement(&cHenchStruct, &cHenchList, nHenchman);
+            m_aHenchmen[nHenchman].m_sTag = pRes->ReadFieldCExoString(&cHenchStruct, "BaseResref", bSuccess, GetHenchmanBaseResref(nHenchman));
+            m_aHenchmen[nHenchman].m_pStates[0] = pRes->ReadFieldBYTE(&cHenchStruct, "State", bSuccess, 0);
+            m_aHenchmen[nHenchman].m_pStates[1] = pRes->ReadFieldBYTE(&cHenchStruct, "State2", bSuccess, 0);
+            m_aHenchmen[nHenchman].m_pAvailable[0] = pRes->ReadFieldINT(&cHenchStruct, "Available", bSuccess, 0);
+            m_aHenchmen[nHenchman].m_pAvailable[1] = pRes->ReadFieldINT(&cHenchStruct, "Available2", bSuccess, 0);
+            m_aHenchmen[nHenchman].m_nLevel = pRes->ReadFieldBYTE(&cHenchStruct, "Level", bSuccess, 0);
+            m_aHenchmen[nHenchman].m_sCombatScript = pRes->ReadFieldCExoString(&cHenchStruct, "CombatScript", bSuccess, "");
+            m_aHenchmen[nHenchman].m_nSubtype = (unsigned char)pRes->ReadFieldINT(&cHenchStruct, "CurSubtype", bSuccess, 0);
+            if (pRes->GetFieldType(&cHenchStruct, "CombatTime", 0) == CResGFF::FIELD_DWORD)
+            {
+                m_aHenchmen[nHenchman].m_fCombatTime = (float)pRes->ReadFieldDWORD(&cHenchStruct, "CombatTime", bSuccess, 0);
+            }
+            else
+            {
+                m_aHenchmen[nHenchman].m_fCombatTime = pRes->ReadFieldFLOAT(&cHenchStruct, "CombatTime", bSuccess, 0.0f);
+            }
+            int nCombatMode = 0;
+            C2DA* pHenchmen = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);
+            pHenchmen->GetINTEntry(nHenchman, HENCHMEN_COLUMN_COMBAT_MODE, &nCombatMode);
+            m_aHenchmen[nHenchman].m_nCombatMode = pRes->ReadFieldDWORD(&cHenchStruct, "CombatMode", bSuccess, nCombatMode);
+            if (!IsValidCombatMode(nHenchman, m_aHenchmen[nHenchman].m_nCombatMode))
+            {
+                nCombatMode = 0;
+                pHenchmen = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);
+                pHenchmen->GetINTEntry(nHenchman, HENCHMEN_COLUMN_COMBAT_MODE, &nCombatMode);
+                m_aHenchmen[nHenchman].m_nCombatMode = nCombatMode;
+            }
+            int nCombatModeType = 0;
+            pHenchmen = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);
+            pHenchmen->GetINTEntry(nHenchman, HENCHMEN_COLUMN_COMBAT_MODE_TYPE, &nCombatModeType);
+            m_aHenchmen[nHenchman].m_nCombatModeType = pRes->ReadFieldDWORD(&cHenchStruct, "CombatModeType", bSuccess, nCombatModeType);
+            m_aHenchmen[nHenchman].m_nPortraitType = pRes->ReadFieldINT(&cHenchStruct, "HmPortType", bSuccess, 0);
+            m_aHenchmen[nHenchman].m_bFollowPlayer = pRes->ReadFieldINT(&cHenchStruct, "FollowPlayer", bSuccess, 0);
+            m_aHenchmen[nHenchman].m_nAppearance = pRes->ReadFieldINT(&cHenchStruct, "CurrAppearance", bSuccess, -1);
+        }
+    }
+    m_nCurrentHenchman = pRes->ReadFieldBYTE(pStruct, "Selected", bSuccess, 0);
+    if (m_nCurrentHenchman != 255)
+    {
+        if (!g_pAppBase->m_pGuiManager->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
+        {
+            g_pAppBase->m_pGuiManager->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN, 0);
+        }
+        ((CPanelCurrentSelectedHenchman*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetCurrentSelectedHenchman(m_nCurrentHenchman, m_aHenchmen[m_nCurrentHenchman].m_nSubtype);
+    }
+}
 //
 //
 //

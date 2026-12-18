@@ -18,6 +18,7 @@ public:
     virtual ~CPanelCurrentSelectedHenchman();
 
     void SetHenchmanStatus(unsigned int nStatus, int bAdd);
+    void SetCurrentSelectedHenchman(unsigned char nHenchman, unsigned char nSubtype);
 };
 
 #endif

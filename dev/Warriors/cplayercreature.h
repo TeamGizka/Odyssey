@@ -80,8 +80,8 @@ public:
     int m_pAvailable[2];                    // +16
     unsigned char m_nLevel;                 // +24
     unsigned char m_pReserved25[3];         // +25, not named yet
-    CExoString m_sName;                     // +28
-    unsigned char m_pReserved40[4];         // +40, not named yet
+    CExoString m_sCombatScript;             // +28
+    float m_fCombatTime;                    // +40
     int m_nCombatMode;                      // +44
     int m_nCombatModeType;                  // +48
     unsigned char m_pReserved52[12];        // +52, not named yet
@@ -241,8 +241,8 @@ public:
     BOOL SaveHenchmanStore(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadHenchmanStore(CResGFF* pRes, CResStruct* pStruct);
     BOOL SetCombatCameraBehavior(int nBehavior);
-    unsigned char SaveHenchmanData(CResGFF*, CResStruct*);
-    int LoadHenchmanData(CResGFF*, CResStruct*);
+    void SaveHenchmanData(CResGFF* pRes, CResStruct* pStruct);
+    void LoadHenchmanData(CResGFF* pRes, CResStruct* pStruct);
     BOOL IsCurrentlySelectedHenchman(CCreature*);
     int GetHenchmanIndex(CCreature*);
     int GetHenchmanIndex(CExoString& sResRef);
