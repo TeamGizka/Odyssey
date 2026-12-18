@@ -18,6 +18,8 @@ public:
     CPanelCombatHealth(CManagerWarriors* pManager);
     virtual ~CPanelCombatHealth();
 
+    void UpdateStats();
+
     unsigned char m_pReserved212[552];      // +212, not named yet
     unsigned long m_bReserved764 : 1;       // +764, not named yet
     unsigned long m_bCombatCounterOn : 1;

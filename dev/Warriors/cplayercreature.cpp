@@ -47,6 +47,7 @@
 #include "../exosound/exosound.h"
 #include "../script/script.h"
 #include "ccombatanimation.h"
+#include "cguifade.h"
 #define PLAYER_MAX_JITTER_FRAMES 30
 
 // the status that keeps the explore button from using the selection
@@ -150,7 +151,7 @@ void CPlayerCreature::Init()
 
 //
 
-// TODO 0x004F4F80 CPlayerCreature::Transform(int, int)
+//
 
 // TODO 0x004F4ED0 CCamTransitionManager::ReAttachPlayer()
 
@@ -167,7 +168,7 @@ int CPlayerCreature::SetCameraBehavior(int nType, CCameraParameters* pParameters
 
 // TODO 0x004F20D0 CPlayerCreature::Activate(CExoString const&)
 
-// TODO 0x004E9410 CPlayerCreature::UpdateHeartbeatFeedback()
+//
 
 //
 
@@ -305,7 +306,7 @@ void CCamTransitionManager::CleanTransitionInput()
 
 // TODO 0x004EABF0 CPlayerCreature::DisplayRewards()
 
-// TODO 0x004EA980 CPlayerCreature::UpdateBreadcrumbs()
+//
 
 // TODO 0x004F0760 CPlayerCreature::UpdateHenchman()
 
@@ -417,213 +418,212 @@ void CPlayerCreature::PlayHenchmanSupportTransitionAnimation(int bEnter, CCreatu
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x004F4F80
+void CPlayerCreature::Transform(int nAppearance, int bInstant)
+{
+    CCreature::Transform(nAppearance, bInstant);
+    if (AsCPlayerCreature())
+    {
+        CAurCamera* pCamera = g_pAppBase->m_pCampaign->m_pCamera;
+        CAurScene* pScene = GetArea()->m_pScene;
+        pCamera->AttachToScene(pScene, 3);
+        g_pAppBase->AttachPlayerCreatureToArea(pCamera);
+        m_pCamTransitionManager->ReAttachPlayer();
+        CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH);
+        if (pPanel)
+        {
+            pPanel->UpdateStats();
+        }
+        if (g_pAppBase->m_pCampaign->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
+        {
+            if (g_pAppBase->m_pCampaign->m_nHexGridSize <= 0)
+            {
+                m_nReserved4480 = TRUE;
+                m_pCamTransitionManager->InitiateTransition(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
+            }
+        }
+        else if (g_pAppBase->m_pCampaign->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_COMBAT_CAMERA)
+        {
+            m_pCamTransitionManager->m_pCombatCamera->SetCombatCameraBehavior(5, FALSE);
+            CObjectId oidTarget = m_cTargetingSystem.GetMainCombatTarget();
+            m_pCamTransitionManager->m_pCombatCamera->SetTargets(m_oidSelf, oidTarget, TRUE);
+        }
+    }
+}
+//
+//
+//
+//
+//
+//
+//
+//
+// the combat movement state kept by cmovedata_creature.cpp
+extern float g_fTimeInCombatDirectionForward;
+extern int g_nLastCombatMoveDirection;
+
+#define COMBAT_RUN_OVERRIDE_MIN_DISTANCE    2.0f
+#define COMBAT_RUN_OVERRIDE_MAX_DISTANCE    2.5f
+
+// PC 0x004E80D0
+float CPlayerCreature::GetCombatForwardRunOverrideFactor()
+{
+    float fFactor = 1.0f;
+    if (GetStatus(STATUS_TRANSFORMED) || g_fTimeInCombatDirectionForward > 0.0f || g_nLastCombatMoveDirection != 0)
+    {
+        return 0.0f;
+    }
+    if (g_fTimeInCombatDirectionForward > -0.25f)
+    {
+        fFactor = -(g_fTimeInCombatDirectionForward * 4.0f);
+    }
+    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(pPlayer->m_cTargetingSystem.GetMainCombatTarget());
+    if (pObject == NULL)
+    {
+        return fFactor;
+    }
+    CCreature* pTarget = pObject->AsCCreature();
+    if (pTarget == NULL)
+    {
+        return fFactor;
+    }
+    Vector vTarget = pTarget->m_cPositional.m_vPosition;
+    Vector vDifference = vTarget - m_cPositional.m_vPosition;
+    float fDistance = fastmag(vDifference);
+    if (fDistance < COMBAT_RUN_OVERRIDE_MIN_DISTANCE)
+    {
+        return 0.0f;
+    }
+    if (fDistance < COMBAT_RUN_OVERRIDE_MAX_DISTANCE)
+    {
+        float fRamp = (fDistance - COMBAT_RUN_OVERRIDE_MIN_DISTANCE) * 2.0f;
+        if (fFactor > fRamp)
+        {
+            fFactor = fRamp;
+        }
+    }
+    return fFactor;
+}
+//
+//
+//
+//
+//
+//
+//
+//
+// the update counter of the main loop (WinMain.cpp)
+extern unsigned __int64 g_nCurrentUpdate;
+
+// the updates between two breadcrumbs, and the distance a new one must lie from the last
+#define BREADCRUMB_INTERVAL             30
+#define BREADCRUMB_INTERVAL_COMBAT      10
+#define BREADCRUMB_MAX                  4
+#define BREADCRUMB_MIN_DISTANCE         1.0f
+
+// PC 0x004EA980
+void CPlayerCreature::UpdateBreadcrumbs()
+{
+    CCreature* pHenchman = GetHenchmanObject(m_nCurrentHenchman);
+    if (m_nCurrentHenchman == 255 ||
+        !m_aHenchmen[m_nCurrentHenchman].m_pStates[m_aHenchmen[m_nCurrentHenchman].m_nSubtype] ||
+        pHenchman == NULL || !pHenchman->IsActive())
+    {
+        return;
+    }
+    if (pHenchman->m_nCombatState && !m_aHenchmen[m_nCurrentHenchman].m_bFollowPlayer)
+    {
+        RemoveBreadcrumbs();
+        return;
+    }
+    if (g_pAppBase->m_pCampaign->m_nHexGridSize > 0)
+    {
+        return;
+    }
+    int nInterval = BREADCRUMB_INTERVAL;
+    if (m_nCombatState)
+    {
+        nInterval = BREADCRUMB_INTERVAL_COMBAT;
+    }
+    if (m_nLastBreadcrumbUpdate + nInterval >= g_nCurrentUpdate)
+    {
+        return;
+    }
+    if (m_lBreadcrumbs.Count() > BREADCRUMB_MAX)
+    {
+        delete (Vector*)m_lBreadcrumbs.GetHead();
+        m_lBreadcrumbs.RemoveHead();
+    }
+    Vector* pBreadcrumb = new Vector;
+    *pBreadcrumb = m_cPositional.m_vPosition;
+    if (m_lBreadcrumbs.GetHeadPos() == NULL)
+    {
+        m_lBreadcrumbs.AddTail(pBreadcrumb);
+    }
+    else if (fastmag(*(Vector*)m_lBreadcrumbs.GetTail() - m_cPositional.m_vPosition) > BREADCRUMB_MIN_DISTANCE)
+    {
+        m_lBreadcrumbs.AddTail(pBreadcrumb);
+    }
+    else
+    {
+        delete pBreadcrumb;
+    }
+    m_nLastBreadcrumbUpdate = g_nCurrentUpdate;
+}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// the health ratio under which the heartbeat plays, and the rumble patterns it runs through
+#define HEARTBEAT_HEALTH_RATIO          0.3f
+#define HEARTBEAT_RUMBLE_PATTERN_LAST   27
+
+// PC 0x004E9410
+void CPlayerCreature::UpdateHeartbeatFeedback()
+{
+    if (g_pAppBase->m_pCampaign->m_nHexGridSize > 0 || !m_nCombatState ||
+        (g_pAppBase->m_pGuiManager->m_pFade && !g_pAppBase->m_pGuiManager->m_pFade->m_bFadeIn))
+    {
+        return;
+    }
+    float fRatio = (float)GetHealth() / GetHealthBase();
+    if (fRatio < HEARTBEAT_HEALTH_RATIO)
+    {
+        if (!m_cHeartbeatCue.m_bPlaying)
+        {
+            g_pExoSound->Play2DCue(&m_cHeartbeatCue, "gui_heartbeat", 0xFFFFFFFF, FALSE, FALSE);
+        }
+        g_pExoSound->SetParameter(&m_cHeartbeatCue, "health", fRatio, 0);
+        if (m_nHeartbeatRumble >= 0)
+        {
+            g_pAppBase->m_pControllerRumble->StopRumblePattern(m_nHeartbeatRumble);
+        }
+        m_nHeartbeatRumble = HEARTBEAT_RUMBLE_PATTERN_LAST - (int)(fRatio * -10.0f);
+        g_pAppBase->m_pControllerRumble->PlayRumblePattern(m_nHeartbeatRumble, FALSE, TRUE);
+    }
+    else
+    {
+        m_cHeartbeatCue.Stop(TRUE);
+        if (m_nHeartbeatRumble >= 0)
+        {
+            g_pAppBase->m_pControllerRumble->StopRumblePattern(m_nHeartbeatRumble);
+            m_nHeartbeatRumble = -1;
+        }
+    }
+}
 //
 //
 //
@@ -2247,10 +2247,10 @@ void CPlayerCreature::RestoreHenchmanStats(int nHenchman)
 // PC 0x004E64C0
 void CPlayerCreature::RemoveBreadcrumbs()
 {
-    while (m_lFeedback.GetHeadPos())
+    while (m_lBreadcrumbs.GetHeadPos())
     {
-        delete (Vector*)m_lFeedback.GetHead();
-        m_lFeedback.RemoveHead();
+        delete (Vector*)m_lBreadcrumbs.GetHead();
+        m_lBreadcrumbs.RemoveHead();
     }
 }
 
@@ -6299,7 +6299,7 @@ BOOL CPlayerCreature::GetUseCombatWalk()
            !GetStatus(STATUS_NO_COMBAT_WALK);
 }
 
-// TODO 0x004E80D0 CPlayerCreature::GetCombatForwardRunOverrideFactor()
+//
 
 // TODO 0x004EC6B0 CPlayerCreature::SetHenchmanLocationOnConversation(CObjectId)
 

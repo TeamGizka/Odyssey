@@ -16,6 +16,7 @@ class CGameOptions;
 class CManagerWarriors;
 class CWorldTimer;
 class CWarTlkTable;
+class CAurCamera;
 class CAnimationSystem;
 class CExoMoviePlayer;
 class CGemRepository;
@@ -50,6 +51,7 @@ public:
     void SetGlobalSaturation(const Vector& vColor, float fSaturation);
     BOOL IsPlayerInCombatState();
     void DeactivatePlayerCombatAreas();
+    void AttachPlayerCreatureToArea(CAurCamera* pCamera);
     void StopCombatInput(int bStop);
     void DoMGEncounter(CExoString& sArea, CExoString& sWaypoint, int nGroup, CTrigger* pTrigger);
     void DeactivateCombatMode(CObjectId oidCreature);

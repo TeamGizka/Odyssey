@@ -124,6 +124,7 @@ public:
     void InitiateTransition(int nType, CCameraParameters* pParameters);
     void StartCombatEndTransition(CPlayerCreature* pPlayer);
     void SetPreviousPosition();
+    void ReAttachPlayer();
 
     int m_nCameraType;                      // +0, the BEHAVIOUR_TYPE_ in use
     unsigned char m_pReserved4[12];         // +4, not named yet
@@ -259,7 +260,7 @@ public:
     void LockCurrentHenchman(int bLock);
     void SetHenchmanLevelDataPending(unsigned char nHenchman, int bPending) { if (nHenchman != 255) { m_aHenchmen[nHenchman].m_bLevelDataPending = bPending; } }
     int DoPassiveSelection();
-    unsigned char UpdateBreadcrumbs();
+    void UpdateBreadcrumbs();
     void DeactivateProjectiles();
     void DisplayRewards();
     CStyleDescriptor* GetMostPopularStyleDescriptor(int nType);
@@ -380,8 +381,10 @@ public:
     CHenchmanInfo m_aHenchmen[PLAYER_NUM_HENCHMEN]; // +2600
     unsigned char m_nCurrentHenchman;   // +4420
     unsigned char m_pReserved4421[3]; // +4421, not named yet
-    CExoLinkedList m_lFeedback;         // +4424
-    unsigned char m_pReserved4436[28]; // +4436, not named yet
+    CExoLinkedList m_lBreadcrumbs;      // +4424, the positions the henchman follows (Vector*)
+    unsigned char m_pReserved4436[4];  // +4436, not named yet
+    unsigned __int64 m_nLastBreadcrumbUpdate; // +4440
+    unsigned char m_pReserved4448[16]; // +4448, not named yet
     int m_bLockCurrentHenchman;         // +4464
     unsigned char m_pReserved4468[8]; // +4468, not named yet
     CCamTransitionManager* m_pCamTransitionManager; // +4476
