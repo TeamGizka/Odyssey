@@ -60,6 +60,7 @@ public:
     void EnableCombatInput(int bEnable);
     void DeactivateFocusMode(int bInstant, int bForce);
     const char* GetLastWorldMapDestination();
+    void SetLastWorldMapDestination(CExoString sDestination);
     BOOL TestAndSetCutscene(const CExoString& sCutscene);
     void PlayBlockingMovie(const CExoString& sMovie, const CExoString& sSecondMovie);
     void SetRebootInfo(CRebootInfo* pRebootInfo, int bImmediate);
