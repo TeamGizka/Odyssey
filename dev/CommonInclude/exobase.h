@@ -709,7 +709,15 @@ public:
         m_nTlkFlags = 1;
     }
     ~CExoLocString() {}
+    // PC 0x004238C0
+    CExoLocString(const CExoLocString& lsOther)
+    {
+        m_dwStringRef = lsOther.m_dwStringRef;
+        m_sString = lsOther.m_sString;
+        m_nTlkFlags = lsOther.m_nTlkFlags;
+    }
 
+    // PC 0x00423920
     CExoLocString& operator=(const CExoLocString& lsOther)
     {
         m_dwStringRef = lsOther.m_dwStringRef;
@@ -727,14 +735,6 @@ public:
     int m_nTlkFlags;
 };
 
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
