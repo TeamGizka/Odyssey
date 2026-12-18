@@ -4,6 +4,7 @@
 #include "exobase.h"
 
 class Part;
+class Gob;
 
 // The collision parts of a creature
 #define CDTREE_PART_FOOT_LEFT   5
@@ -21,6 +22,8 @@ class CCdTree
 public:
     CCdTree();
     virtual ~CCdTree();
+
+    int BuildUnknown(Gob* pGob, int nFlags);
 
     unsigned char m_pReserved4[16];         // +4, not named yet
     Part** m_ppParts;                       // +20

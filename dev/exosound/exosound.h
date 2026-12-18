@@ -145,6 +145,7 @@ public:
     void SetParameter(CSoundCue* pCue, CExoString sParameter, float fValue, unsigned short nTime);
     CSoundBank* GetSoundBank(unsigned int nSoundBank);
     BOOL Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned int nFlags, int bPaused, int bLooping);
+    BOOL Play3DCue(CSoundCue* pCue, const CExoString& sCue, Vector vPosition, unsigned int nFlags);
     void LoadCutsceneLipList(const CExoString& sArea);
     void ActivateSlowMode(float fPitch, int bFade, int bImmediate);
     BOOL ActivateSoundBank(const CExoString& sBank, int bActivate);
