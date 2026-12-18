@@ -249,6 +249,7 @@ float AurGetGamma();
 void AurAddTextureToDelayFree(class CAurTexture* pTexture);
 void AurUpdateDelayFreedTextures();
 void AurDumpAllDelayFreedTextures();
+void AurTextureSetFrame(char* sName, int nFrame, int nMode);
 extern bool* g_rgbFaceMaterialsTable;
 void AurIncrementGlobalFrameCounter();
 

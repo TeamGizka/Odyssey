@@ -27,15 +27,16 @@ enum GuiEventType
 #define GUI_EVENT_LIST_FADE     0x04
 #define GUI_EVENT_LIST_ROTATE   0x08
 #define GUI_EVENT_LIST_SOUND    0x10
-#define GUI_EVENT_LIST_ALL      0xFF
+#define GUI_EVENT_LIST_UPDATED  0xFF
+#define GUI_EVENT_LIST_ALL      0xFFFF
 
 #define GUI_EVENT_TIME_FOREVER  3.4028235e38f
 
-struct CGuiEventMove;
-struct CGuiEventAnimate;
-struct CGuiEventFade;
-struct CGuiEventRotate;
-struct CGuiEventSound;
+struct CGuiEventScheduleMoveData;
+struct CGuiEventScheduleAnimateImage;
+struct CGuiEventScheduleAlphaData;
+struct CGuiEventScheduleRotateImage;
+struct CGuiEventScheduleSound;
 
 class CGuiEventScheduler
 {
@@ -46,8 +47,8 @@ public:
     void CleanLists(unsigned short nLists, float fTime);
     void AddEventMove(const CGuiExtent& cFrom, const CGuiExtent& cTo,
                       float fDuration, float fDelay, GuiEventType nType);
-    void AddEventFade(float fFrom, float fTo, float fDuration, float fDelay,
-                      float fUnused, GuiEventType nType);
+    void AddEventFade(float fFrom, float fTo, float fStep, float fDuration,
+                      float fDelay, GuiEventType nType);
     void AddEventSound(const CExoString& sSound, float fDelay,
                        GuiEventType nType);
     int GetNumPendingEvents();
@@ -59,11 +60,11 @@ public:
     void Update(CGuiPanel* pPanel, float fElapsed);
 
     float m_fTime;
-    CExoArrayList<CGuiEventMove*> m_lMoveEvents;
-    CExoArrayList<CGuiEventAnimate*> m_lAnimateEvents;
-    CExoArrayList<CGuiEventFade*> m_lFadeEvents;
-    CExoArrayList<CGuiEventRotate*> m_lRotateEvents;
-    CExoArrayList<CGuiEventSound*> m_lSoundEvents;
+    CExoArrayList<CGuiEventScheduleMoveData*> m_lMoveEvents;
+    CExoArrayList<CGuiEventScheduleAnimateImage*> m_lAnimateEvents;
+    CExoArrayList<CGuiEventScheduleAlphaData*> m_lFadeEvents;
+    CExoArrayList<CGuiEventScheduleRotateImage*> m_lRotateEvents;
+    CExoArrayList<CGuiEventScheduleSound*> m_lSoundEvents;
 };
 
 #endif

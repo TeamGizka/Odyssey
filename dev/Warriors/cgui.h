@@ -192,18 +192,7 @@ public:
     }
     void SetAlpha(float fAlpha)
     {
-        if (fAlpha >= 1.0f)
-        {
-            m_fAlpha = 1.0f;
-        }
-        else if (fAlpha <= 0.0f)
-        {
-            m_fAlpha = 0.0f;
-        }
-        else
-        {
-            m_fAlpha = fAlpha;
-        }
+        m_fAlpha = max(min(fAlpha, 1.0f), 0.0f);
     }
 
     static const unsigned char m_nDefaultExitState;

@@ -804,4 +804,16 @@ public:
     CGuiObject* m_pDoneObject;
 };
 
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiTreeView
+//
+//  Only the members the event scheduler reaches are declared yet.
+///////////////////////////////////////////////////////////////////////////////
+class CGuiTreeView : public CGuiNavigable
+{
+public:
+    unsigned char m_pReserved168[204];      // +168, not declared yet
+    CGuiBorder m_cBorder;                   // +372
+};
+
 #endif
