@@ -293,6 +293,19 @@ public:
     static void SetFilmNoiseTexture(CAurTexture* pTexture);
     static void SetShockDistortionTexture(CAurTexture* pTexture);
     static void SetAccumulationMaskTexture(CAurTexture* pTexture);
+    enum
+    {
+        FRAMEBUFFER_OVERBRIGHTEN = 1,
+        FRAMEBUFFER_CONVOLUTION = 2,
+        FRAMEBUFFER_NOISE = 4,
+        FRAMEBUFFER_SATURATION = 8,
+        FRAMEBUFFER_SPEED_BLUR = 16,
+        FRAMEBUFFER_FORCE_DISTORTION = 32,
+        FRAMEBUFFER_FLASH = 128,
+        FRAMEBUFFER_DEPTH_OF_FIELD = 256
+    };
+    static void BeginFrameBufferModifications();
+    static void FrameBufferModifications(unsigned long nFlags);
     static void EndFrameBufferModifications();
     static void ResetAntiAliasingFrameBuffer(int nMode);
     static void SetFogMode(Aurora::AuroraFogModes nMode);

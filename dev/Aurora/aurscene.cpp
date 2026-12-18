@@ -50,6 +50,8 @@ float g_fGrassBinSize;
 float g_fClothLODFar;
 int g_b2PassOcean;
 int g_FocusModelCount = 0;
+int enableshadows = 1;
+bool g_bNeedDistortion;
 
 typedef int (*RoomLoadFunction)(char* sName, int bAsynch);
 extern RoomLoadFunction g_pRoomLoadFunction;
@@ -339,6 +341,60 @@ void Scene::RenderPreAnimation()
     }
     VertexProgram::EnableCache(false);
     Homogenize(m_vAmbient, 1.0f);
+}
+// PC 0x005E70A0
+void Scene::RenderPostAnimation()
+{
+    VertexProgram::EnableCache(true);
+    DoPreRendering(&m_alstVisible[0]);
+    DoRenderableBuckets(0, m_alstVisible[0]);
+    VertexProgram::EnableCache(false);
+    if (enableshadows)
+    {
+        RenderShadows();
+    }
+    VertexProgram::EnableCache(true);
+    DoRenderableBuckets(1, m_alstVisible[1]);
+    DoRenderableBuckets(2, m_alstVisible[2]);
+    DoClothBucket();
+    if (!g_b2PassOcean)
+    {
+        RenderOceanPlane();
+    }
+    DoRenderableBuckets(3, m_alstVisible[3]);
+    VertexProgram::EnableCache(false);
+    D3DRender::SetFilmNoiseTexture(m_pFilmNoiseTexture);
+    D3DRender::SetShockDistortionTexture(m_pDistortionTexture);
+    D3DRender::SetAccumulationMaskTexture(m_pAccumMaskTexture);
+    D3DRender::BeginFrameBufferModifications();
+    DoEmitterBucket();
+    D3DRender::FrameBufferModifications(D3DRender::FRAMEBUFFER_DEPTH_OF_FIELD);
+    D3DRender::EndFrameBufferModifications();
+    VertexProgram::EnableCache(true);
+    DoRenderableBuckets(4, m_alstVisible[4]);
+    VertexProgram::EnableCache(false);
+    if (g_b2PassOcean)
+    {
+        RenderOceanPlane();
+    }
+    RenderMotionBlur();
+    DoDistortionBuckets();
+    D3DRender::FrameBufferModifications(D3DRender::FRAMEBUFFER_CONVOLUTION | D3DRender::FRAMEBUFFER_SPEED_BLUR);
+    D3DRender::Disable(Aurora::ENABLE_FOG);
+    RenderLensFlares();
+    unsigned long nFlags = D3DRender::FRAMEBUFFER_NOISE | D3DRender::FRAMEBUFFER_SATURATION | D3DRender::FRAMEBUFFER_FLASH;
+    if (m_RenderOptions.GetBrightenEnabled())
+    {
+        nFlags |= D3DRender::FRAMEBUFFER_OVERBRIGHTEN;
+    }
+    if (g_bNeedDistortion)
+    {
+        nFlags |= D3DRender::FRAMEBUFFER_FORCE_DISTORTION;
+        g_bNeedDistortion = false;
+    }
+    D3DRender::FrameBufferModifications(nFlags);
+    D3DRender::EndFrameBufferModifications();
+    IsAnimating();
 }
 // PC 0x005E7370
 void Scene::RunSceneManagement(int nStage)
