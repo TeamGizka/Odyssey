@@ -4,24 +4,27 @@
 #include "cgui.h"
 #include "cguimanager.h"
 
+#define MGSTATS_MAX_SHIPS       2
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CPanelMGInGameStats
 //
-//  The health, the chi and the lives of the ship in the mini-game: the
-//  declaration the ship needs.
+//  The health, the chi and the lives of the ship in the mini-game.
 ///////////////////////////////////////////////////////////////////////////////
 
 class CPanelMGInGameStats : public CGuiPanel
 {
 public:
     CPanelMGInGameStats(CManagerWarriors* pManager);
-    virtual ~CPanelMGInGameStats();
+    virtual ~CPanelMGInGameStats() {}
 
     void UpdateStats(int nChi, int nHealth);
     void SetLives(int nLives);
     void SetChiIsPulsing(int bPulsing);
 
-    unsigned char m_pReserved212[2104];     // +212, not named yet (2316 bytes)
+    CGuiLabel m_albShip[MGSTATS_MAX_SHIPS]; // +212, the ships left
+    CGuiProgressBar m_pbHealth;             // +1204
+    CGuiProgressBar m_pbChi;                // +1760 (2316 bytes)
 };
 
 // PC 0x00681910

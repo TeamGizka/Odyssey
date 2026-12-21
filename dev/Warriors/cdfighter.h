@@ -3,6 +3,10 @@
 
 #include "cdtree.h"
 
+class CCreature;
+
+#define CDFIGHTER_MAX_PARTS     14
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CCdFighter
 //
@@ -12,9 +16,11 @@
 class CCdFighter : public CCdTree
 {
 public:
-    int AttachWeapons(CCdTree* pRight, int nRight, CCdTree* pLeft, int nLeft);
+    CCdFighter(CCreature* pCreature, int nSkeleton);
 
-    unsigned char m_pReserved44[56];        // +44, not named yet
+    void AttachWeapons(CCdTree* pRight, int nRight, CCdTree* pLeft, int nLeft);
+
+    PartCollision* m_apFighterParts[CDFIGHTER_MAX_PARTS]; // +44
 };
 
 #endif

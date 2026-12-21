@@ -28,7 +28,6 @@ public:
     CExoString m_sLinkedToTag;              // +200
     CExoString m_sLinkedToArea;             // +212
     CExoLocString m_lsTransitionText;       // +224
-    unsigned char m_pReserved236[8];        // +236, not named yet
     CResStaticScriptArray m_aScripts;       // +244
 };
 

@@ -1,0 +1,19 @@
+///////////////////////////////////////////////////////////////////////////////
+//  crestrigger.cpp
+//
+//  The template resource of a trigger.
+///////////////////////////////////////////////////////////////////////////////
+
+#include "crestrigger.h"
+
+// PC 0x004A7440
+CResTrigger::~CResTrigger()
+{
+}
+
+// TODO 0x004A74D0 CResTrigger::ParseFile(void*)
+
+// PC 0x004A78F0
+CResTrigger::CResTrigger()
+{
+}

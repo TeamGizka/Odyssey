@@ -54,7 +54,7 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
 {
     float fRoot = AREA_LINE_NO_ROOT;
     float fRadius;
-    CCreature* pCreature = g_pAppBase->m_pCampaign->GetCreature(oidIgnore);
+    CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidIgnore);
     if (pCreature)
     {
         fRadius = pCreature->GetPersonalSpace();
@@ -205,7 +205,7 @@ CRoom* CArea::GetRoom(const Vector& vPosition, CRoomSurfaceMeshHitInfo* pHitInfo
 // PC 0x0040F770
 BOOL CArea::NoTriggersOnLine(const Vector& vStart, const Vector& vEnd, CObjectId oidIgnore, CWalkHitInfo* pHitInfo)
 {
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     unsigned int nArea = pCampaign->m_oidActiveArea.GetIndex();
     BOOL bClear = TRUE;
     float fMinX = min(vStart.m_fX, vEnd.m_fX) - AREA_LINE_BOX_MARGIN;
@@ -438,7 +438,7 @@ BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom*
         return TRUE;
     if (pPathInfo->m_pCreature->AsCCreature() && !pPathInfo->m_pCreature->AsCCreature()->CheckHexGrid())
         return TRUE;
-    CGrid* pGrid = &g_pAppBase->m_pCampaign->GetActiveArea()->m_cGrid;
+    CGrid* pGrid = &g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid;
     if (pGrid)
     {
         int nCell = pGrid->GetCellAtPoint(vPosition.m_fX, vPosition.m_fY, FALSE);
@@ -522,7 +522,7 @@ BOOL CArea::ComputeSafeLocation(Vector vPosition, float fRadius, CPathInfo* pPat
 // PC 0x00410A70
 BOOL CArea::InSubAreas(Vector vPosition, CExoArrayList<CObjectId>* plSubAreas, int bAll)
 {
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     BOOL bInSubArea = FALSE;
     unsigned int nArea = pCampaign->m_oidActiveArea.GetIndex();
     for (unsigned int i = 0; i < pCampaign->GetTotalListSize(nArea, OBJECT_TYPE_TRIGGER); i++)
@@ -541,7 +541,7 @@ BOOL CArea::InSubAreas(Vector vPosition, CExoArrayList<CObjectId>* plSubAreas, i
 // PC 0x00410B60
 BOOL CArea::IntersectSubAreas(Vector vStart, Vector vEnd, CExoArrayList<CObjectId>* plSubAreas, int bAll)
 {
-    CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     BOOL bIntersect = FALSE;
     unsigned int nArea = pCampaign->m_oidActiveArea.GetIndex();
     float fMinX = min(vStart.m_fX, vEnd.m_fX) - AREA_LINE_BOX_MARGIN;
@@ -580,7 +580,7 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
     CRoom* pStartRoom = pRoom;
     float fMinHeight = 0.0f;
     float fMaxHeight = 0.0f;
-    CCreature* pCreature = g_pAppBase->m_pCampaign->GetCreature(oidIgnore);
+    CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidIgnore);
     if (pCreature && pCreature->GetStatus(STATUS_EVADING))
         return DIRECT_LINE_CLEAR;
 
@@ -613,7 +613,7 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
     }
     else
     {
-        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidIgnore);
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidIgnore);
         if (pObject == NULL || !pObject->AsCCreature() || (pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_NO_COLLIDE)) || bTestOnly ||
             (pObject->AsCCreature()->GetStatusFlag(STATUS_EVASION) != 2 && pObject->AsCCreature()->GetStatus(STATUS_EVASION) &&
              pObject->AsCCreature()->m_nCombatState))
@@ -711,7 +711,7 @@ BOOL CArea::TestDirectLine(const Vector& vStart, const Vector& vEnd, const float
 // PC 0x00411380
 Vector CArea::ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, float fPersonalSpace, unsigned long oidMover)
 {
-    CGrid* pGrid = &g_pAppBase->m_pCampaign->GetActiveArea()->m_cGrid;
+    CGrid* pGrid = &g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid;
     Vector vDifference = vAwayFrom - vStart;
     float fOriginalDistance = magnitude(vDifference);
     vDifference.m_fZ = 0.0f;

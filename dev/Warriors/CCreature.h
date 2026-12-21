@@ -1056,7 +1056,7 @@ inline void CCreature::SetFocusBase(unsigned int nFocus) { m_bFocusOverride = TR
 inline void CCreature::SetDrunkBase(unsigned int nDrunk) { m_bDrunkOverride = TRUE; m_nDrunkOverride = nDrunk; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetDrunkBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nDrunk = nDrunk; }
 // PC 0x004C6670
 inline const CExoLocString& CCreature::GetFullName() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetFullName() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_lsFullName; }
-inline CResRef* CCreature::GetScript(int nScript) { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetScript() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_apScripts[nScript]; }
+inline CResRef* CCreature::GetScript(int nScript) { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetScript() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_aScripts.m_apScripts[nScript]; }
 
 inline const CExoString& CCreature::GetSoundSet() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetSoundset() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->GetSoundSet(); }
 

@@ -32,6 +32,8 @@ public:
     int BuildUnknown(Gob* pModel, int bSort);
     int BuildUnknown(CAnimBase* pAnimBase, int bSort);
     void FreeWeapons();
+    void SetAppendages(CCdTree* pTrees, int nTrees);
+    void AddAppendages(CCdTree* pTrees, int nTrees);
     int Attack(CCdTree& cOther, unsigned int nParts, float fRange);
     int AttackViciously(CCdTree& cOther, float fRange);
     PartCollision* FindCollider(Gob* pModel, char* szName);

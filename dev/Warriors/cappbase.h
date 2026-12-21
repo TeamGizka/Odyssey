@@ -30,10 +30,10 @@ class CGemRepository;
 class CDeathType
 {
 public:
-    unsigned char m_pReserved0[12];         // +0, not named yet
+    int m_bKeepBody; int m_nFadeStart; int m_nFadeTime; // +0, the columns of the table
     int m_nEffect;                          // +12
     int m_nEffectParameter;                 // +16
-    unsigned char m_pReserved20[4];         // +20, not named yet
+    int m_nOnDie;                           // +20
 };
 class CVirtualMachine;
 class CVirtualMachineCommands;

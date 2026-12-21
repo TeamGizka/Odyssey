@@ -6,7 +6,28 @@
 #include "../Math3D/math3d.h"
 #include "cresstaticfile.h"
 
-#define CREATURE_NUM_SCRIPTS 130
+#define CREATURE_MAX_STYLES 50
+
+///////////////////////////////////////////////////////////////////////////////
+//  CResCreatureStyle
+//
+//  A combat style a creature starts with (8 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CResCreatureStyle
+{
+public:
+    CResCreatureStyle()
+    {
+        m_nLevel = 0;
+        m_bActive = 0;
+        m_nStyle = 0;
+    }
+
+    int m_nStyle;                           // +0
+    unsigned char m_bActive;                // +4
+    unsigned char m_nLevel;                 // +5
+};
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CResCreature
@@ -19,10 +40,10 @@ class CResCreature : public CResStaticFile
 {
 public:
     CResCreature();
-    virtual ~CResCreature();
+    virtual ~CResCreature() {}
 
     virtual BOOL ParseFile(void* pData);
-    virtual const CExoString& GetSoundSet() { return m_sSoundSet; }
+    virtual const CExoString& GetSoundSet();
 
     int GetTrainingBonus(int nStat);
 
@@ -43,7 +64,8 @@ public:
     CExoString m_sSoundSet;                 // +264
     int m_nExperienceValue;                 // +276
     int m_nReserved280;                     // +280, not named yet
-    CResRef* m_apScripts[CREATURE_NUM_SCRIPTS]; // +284
+    CResStaticScriptArray m_aScripts;       // +284
+    CResCreatureStyle m_aStyles[CREATURE_MAX_STYLES]; // +404
     int m_nAutoBalance;                     // +804
 };
 
