@@ -5,12 +5,12 @@
 #include "aurmodel.h"
 #include "cdgeometry.h"
 
-enum
-{
-    MDL_NODE_COLLISION_SPHERE = 0x6001,
-    MDL_NODE_COLLISION_CAPSULE = 0xA001,
-    MDL_NODE_COLLISION_LOZENGE = 0x22001
-};
+//
+//
+//
+//
+//
+//
 
 #define COLLISION_PUSH_OUT_SCALE 1.001f
 

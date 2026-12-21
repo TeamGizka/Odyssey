@@ -138,7 +138,7 @@ public:
         m_cMaterial.ClearTextures();
     }
 
-    static int* SetupDrawingTransforms(int* pnCorners, float fX, float fY, float fWidth, float fHeight,
+    void SetupDrawingTransforms(int* pnCorners, float fX, float fY, float fWidth, float fHeight,
                                 int nMapping, float fRotation, bool bRotateCentered);
     void SetupDrawingVertices(RenderVertexVT* pVertices, int& nVertices, int* pnCorners,
                               float fX, float fY, float fWidth, float fHeight,

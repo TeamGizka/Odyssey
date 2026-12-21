@@ -115,7 +115,6 @@ bool PartCollisionSphere::CollideSegment(Vector& vStart, Vector& vEnd, Vector& v
     }
     return false;
 }
-//
 // PC 0x005E1A10
 bool PartCollisionSphere::CollidePoint(Vector& vPoint, Vector& vPushOut) const
 {
@@ -510,7 +509,9 @@ void PartCollisionLozenge::UpdatePos()
     m_Parallelogram.Init(vCorner, vSide1, vSide2);
     m_vNormal = cross(vSide1 - vCorner, vSide2 - vCorner);
     m_vNormal.Normalize();
-    m_vMovementDirection = ((vSide1 + vCorner) - vOldCenter) * 0.5f;
+    Vector vNewCenter;
+    vNewCenter = vSide1 + vCorner;
+    m_vMovementDirection = (vNewCenter - vOldCenter) * 0.5f;
 }
 // PC 0x005E3B60
 Vector* PartCollisionCapsule::GetEnd2()
@@ -580,30 +581,30 @@ int PartCollision::Intersect(PartCollision* pOther, float fRadius, float fOtherR
         return FALSE;
     }
 
-    if (m_pNode->AsMdlNodeCollision()->m_nNodeType == MDL_NODE_COLLISION_SPHERE)
+    if (m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONSPHERE_ID)
     {
-        if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MDL_NODE_COLLISION_SPHERE)
-            return PartCollisionSphere::IntersectSphereSphere((PartCollisionSphere*)this, fRadius, (PartCollisionSphere*)pOther, fOtherRadius);
-        if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MDL_NODE_COLLISION_CAPSULE)
-            return PartCollisionCapsule::IntersectSphereCapsule((PartCollisionSphere*)this, fRadius, (PartCollisionCapsule*)pOther, fOtherRadius);
-        if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MDL_NODE_COLLISION_LOZENGE)
-            return PartCollisionLozenge::IntersectSphereLozenge((PartCollisionSphere*)this, fRadius, (PartCollisionLozenge*)pOther, fOtherRadius);
+        if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONSPHERE_ID)
+            bResult = PartCollisionSphere::IntersectSphereSphere((PartCollisionSphere*)this, fRadius, (PartCollisionSphere*)pOther, fOtherRadius);
+        else if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONCAPSULE_ID)
+            bResult = PartCollisionCapsule::IntersectSphereCapsule((PartCollisionSphere*)this, fRadius, (PartCollisionCapsule*)pOther, fOtherRadius);
+        else if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONLOZENGE_ID)
+            bResult = PartCollisionLozenge::IntersectSphereLozenge((PartCollisionSphere*)this, fRadius, (PartCollisionLozenge*)pOther, fOtherRadius);
     }
-    else if (m_pNode->AsMdlNodeCollision()->m_nNodeType == MDL_NODE_COLLISION_CAPSULE)
+    else if (m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONCAPSULE_ID)
     {
-        if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MDL_NODE_COLLISION_SPHERE)
-            return PartCollisionCapsule::IntersectSphereCapsule((PartCollisionSphere*)pOther, fOtherRadius, (PartCollisionCapsule*)this, fRadius);
-        if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MDL_NODE_COLLISION_CAPSULE)
-            return PartCollisionCapsule::IntersectCapsuleCapsule((PartCollisionCapsule*)this, fRadius, (PartCollisionCapsule*)pOther, fOtherRadius);
-        if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MDL_NODE_COLLISION_LOZENGE)
-            return PartCollisionLozenge::IntersectCapsuleLozenge((PartCollisionCapsule*)this, fRadius, (PartCollisionLozenge*)pOther, fOtherRadius);
+        if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONSPHERE_ID)
+            bResult = PartCollisionCapsule::IntersectSphereCapsule((PartCollisionSphere*)pOther, fOtherRadius, (PartCollisionCapsule*)this, fRadius);
+        else if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONCAPSULE_ID)
+            bResult = PartCollisionCapsule::IntersectCapsuleCapsule((PartCollisionCapsule*)this, fRadius, (PartCollisionCapsule*)pOther, fOtherRadius);
+        else if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONLOZENGE_ID)
+            bResult = PartCollisionLozenge::IntersectCapsuleLozenge((PartCollisionCapsule*)this, fRadius, (PartCollisionLozenge*)pOther, fOtherRadius);
     }
-    else if (m_pNode->AsMdlNodeCollision()->m_nNodeType == MDL_NODE_COLLISION_LOZENGE)
+    else if (m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONLOZENGE_ID)
     {
-        if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MDL_NODE_COLLISION_SPHERE)
-            return PartCollisionLozenge::IntersectSphereLozenge((PartCollisionSphere*)pOther, fOtherRadius, (PartCollisionLozenge*)this, fRadius);
-        if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MDL_NODE_COLLISION_CAPSULE)
-            return PartCollisionLozenge::IntersectCapsuleLozenge((PartCollisionCapsule*)pOther, fOtherRadius, (PartCollisionLozenge*)this, fRadius);
+        if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONSPHERE_ID)
+            bResult = PartCollisionLozenge::IntersectSphereLozenge((PartCollisionSphere*)pOther, fOtherRadius, (PartCollisionLozenge*)this, fRadius);
+        else if (pOther->m_pNode->AsMdlNodeCollision()->m_nNodeType == MdlNode::MDLNODE_COLLISIONCAPSULE_ID)
+            bResult = PartCollisionLozenge::IntersectCapsuleLozenge((PartCollisionCapsule*)pOther, fOtherRadius, (PartCollisionLozenge*)this, fRadius);
     }
     return bResult;
 }

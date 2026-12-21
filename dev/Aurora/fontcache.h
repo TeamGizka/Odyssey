@@ -225,17 +225,23 @@ public:
 
     static char* GetFontInfoLocation(const CharPair& cPair)
     {
-        FontInfo* pInfo = GetFontInfo(cPair.m_nFontID);
-        if (pInfo != NULL)
-            return pInfo->m_szFontInfoFile;
+        if (ms_pmapRegisteredFonts != NULL)
+        {
+            RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->find(cPair.m_nFontID);
+            if (it != ms_pmapRegisteredFonts->end())
+                return it->second.m_szFontInfoFile;
+        }
         return NULL;
     }
 
     static char* GetFontBitmapLocation(const CharPair& cPair)
     {
-        FontInfo* pInfo = GetFontInfo(cPair.m_nFontID);
-        if (pInfo != NULL)
-            return pInfo->m_szBitmapFile;
+        if (ms_pmapRegisteredFonts != NULL)
+        {
+            RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->find(cPair.m_nFontID);
+            if (it != ms_pmapRegisteredFonts->end())
+                return it->second.m_szBitmapFile;
+        }
         return NULL;
     }
 

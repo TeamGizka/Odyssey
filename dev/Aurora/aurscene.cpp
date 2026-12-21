@@ -359,7 +359,7 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
     float fDistance2;
     bool bSameObject;
 
-    if (pEmitter1->m_pAurObject && pEmitter2->m_pAurObject && pEmitter1->m_pAurObject == pEmitter2->m_pAurObject)
+    if (pEmitter1->m_pAurObject && pEmitter1->m_pAurObject == pEmitter2->m_pAurObject)
     {
         bSameObject = true;
     }
@@ -367,7 +367,6 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
     {
         bSameObject = false;
         Vector vPosition1;
-        Vector vPosition2;
         if (pEmitter1->m_pAurObject)
         {
             vPosition1 = pEmitter1->m_pAurObject->m_vPosition;
@@ -376,14 +375,7 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
         {
             vPosition1 = pEmitter1->m_vPosition;
         }
-        if (pEmitter2->m_pAurObject)
-        {
-            vPosition2 = pEmitter2->m_pAurObject->m_vPosition;
-        }
-        else
-        {
-            vPosition2 = pEmitter2->m_vPosition;
-        }
+        Vector vPosition2 = pEmitter2->m_pAurObject ? pEmitter2->m_pAurObject->m_vPosition : pEmitter2->m_vPosition;
         Vector vOffset1 = vPosition1 - CurrentCamera->m_vPosition;
         Vector vOffset2 = vPosition2 - CurrentCamera->m_vPosition;
         Vector vForward = -CurrentCamera->m_qOrientation.zdir();
@@ -397,9 +389,39 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
         }
     }
 
-    if (!pEmitter1->m_pAurObject)
+    if (pEmitter1->m_pAurObject && !pEmitter2->m_pAurObject)
     {
-        if (pEmitter2->m_pAurObject)
+        return 1;
+    }
+    if (!pEmitter1->m_pAurObject && pEmitter2->m_pAurObject)
+    {
+        return -1;
+    }
+    if (pEmitter1->m_pAurObject)
+    {
+        if (!bSameObject)
+        {
+            if (fDistance1 > fDistance2)
+            {
+                return -1;
+            }
+            if (fDistance1 < fDistance2)
+            {
+                return 1;
+            }
+            return pEmitter1->m_pAurObject > pEmitter2->m_pAurObject ? -1 : 1;
+        }
+        MdlNodeEmitter* pNode1 = pEmitter1->m_pNode->AsMdlNodeEmitter();
+        MdlNodeEmitter* pNode2 = pEmitter2->m_pNode->AsMdlNodeEmitter();
+        if (pNode1->m_nRenderOrder < pNode2->m_nRenderOrder)
+        {
+            return -1;
+        }
+        if (pNode1->m_nRenderOrder > pNode2->m_nRenderOrder)
+        {
+            return 1;
+        }
+        if (pEmitter1->m_nBlendMode != PartEmitter::BLEND_OTHER && pEmitter2->m_nBlendMode == PartEmitter::BLEND_OTHER)
         {
             return -1;
         }
@@ -407,9 +429,17 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
         {
             return 1;
         }
+        return pEmitter1 > pEmitter2 ? -1 : 1;
+    }
+    else
+    {
         if (pEmitter1->m_nBlendMode != PartEmitter::BLEND_OTHER && pEmitter2->m_nBlendMode == PartEmitter::BLEND_OTHER)
         {
             return -1;
+        }
+        if (pEmitter1->m_nBlendMode == PartEmitter::BLEND_OTHER && pEmitter2->m_nBlendMode != PartEmitter::BLEND_OTHER)
+        {
+            return 1;
         }
         float fDifference = fDistance1 - fDistance2;
         if (fabs(fDifference) >= 0.01f)
@@ -418,42 +448,12 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
         }
         return pEmitter1 > pEmitter2 ? -1 : 1;
     }
-    if (!pEmitter2->m_pAurObject)
-    {
-        return 1;
-    }
-    if (!bSameObject)
-    {
-        if (fDistance1 > fDistance2)
-        {
-            return -1;
-        }
-        if (fDistance1 < fDistance2)
-        {
-            return 1;
-        }
-        return pEmitter1->m_pAurObject > pEmitter2->m_pAurObject ? -1 : 1;
-    }
-    MdlNodeEmitter* pNode1 = pEmitter1->m_pNode->AsMdlNodeEmitter();
-    MdlNodeEmitter* pNode2 = pEmitter2->m_pNode->AsMdlNodeEmitter();
-    if (pNode1->m_nRenderOrder < pNode2->m_nRenderOrder)
-    {
-        return -1;
-    }
-    if (pNode1->m_nRenderOrder > pNode2->m_nRenderOrder)
-    {
-        return 1;
-    }
-    if (pEmitter1->m_nBlendMode == PartEmitter::BLEND_OTHER && pEmitter2->m_nBlendMode != PartEmitter::BLEND_OTHER)
-    {
-        return 1;
-    }
-    if (pEmitter1->m_nBlendMode != PartEmitter::BLEND_OTHER && pEmitter2->m_nBlendMode == PartEmitter::BLEND_OTHER)
-    {
-        return -1;
-    }
-    return pEmitter1 > pEmitter2 ? -1 : 1;
 }
+//
+//
+//
+//
+//
 // PC 0x005E69E0
 SingleEmitterContainer::SingleEmitterContainer(PartEmitter* pEmitter)
 {

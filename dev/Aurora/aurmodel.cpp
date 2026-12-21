@@ -3565,7 +3565,6 @@ static void findalldanglybones(Part* pPart, List<PartDanglyBone*>& lDanglyBones,
 }
 //
 //
-//
 // PC 0x005AE710
 static void findallclothparts(Part* pPart, List<PartCloth*>& lCloths)
 {
@@ -4525,39 +4524,40 @@ MdlNode::~MdlNode()
     {
         MdlNode* pChild = m_lChildren[--i];
         if (pChild->AsMdlNodeLight())
-            delete pChild->AsMdlNodeLight();
+            delete m_lChildren[i]->AsMdlNodeLight();
         else if (pChild->AsMdlNodeCamera())
-            delete pChild->AsMdlNodeCamera();
+            delete m_lChildren[i]->AsMdlNodeCamera();
         else if (pChild->AsMdlNodeEmitter())
-            delete pChild->AsMdlNodeEmitter();
+            delete m_lChildren[i]->AsMdlNodeEmitter();
         else if (pChild->AsMdlNodeReference())
-            delete pChild->AsMdlNodeReference();
+            delete m_lChildren[i]->AsMdlNodeReference();
         else if (pChild->AsMdlNodeAABB())
-            delete pChild->AsMdlNodeAABB();
+            delete m_lChildren[i]->AsMdlNodeAABB();
         else if (pChild->AsMdlNodeSkin())
-            delete pChild->AsMdlNodeSkin();
+            delete m_lChildren[i]->AsMdlNodeSkin();
         else if (pChild->AsMdlNodeTrigger())
-            delete pChild->AsMdlNodeTrigger();
+            delete m_lChildren[i]->AsMdlNodeTrigger();
         else if (pChild->AsMdlNodeWeaponTrail())
-            delete pChild->AsMdlNodeWeaponTrail();
+            delete m_lChildren[i]->AsMdlNodeWeaponTrail();
         else if (pChild->AsMdlNodeTriMesh())
-            delete pChild->AsMdlNodeTriMesh();
+            delete m_lChildren[i]->AsMdlNodeTriMesh();
         else if (pChild->AsMdlNodeGob())
-            delete pChild->AsMdlNodeGob();
+            delete m_lChildren[i]->AsMdlNodeGob();
         else if (pChild->AsMdlNodeCollisionSphere())
-            delete pChild->AsMdlNodeCollisionSphere();
+            delete m_lChildren[i]->AsMdlNodeCollisionSphere();
         else if (pChild->AsMdlNodeCollisionCapsule())
-            delete pChild->AsMdlNodeCollisionCapsule();
+            delete m_lChildren[i]->AsMdlNodeCollisionCapsule();
         else if (pChild->AsMdlNodeCollisionLozenge())
-            delete pChild->AsMdlNodeCollisionLozenge();
+            delete m_lChildren[i]->AsMdlNodeCollisionLozenge();
         else if (pChild->AsMdlNodeAnim())
-            delete pChild->AsMdlNodeAnim();
+            delete m_lChildren[i]->AsMdlNodeAnim();
         else
-            delete pChild;
+            delete m_lChildren[i];
     }
     m_lChildren.allocate(0);
     countmodelnodes--;
 }
+//
 // PC 0x005B3AA0
 MdlNodeGob::MdlNodeGob(char* sName)
     : MdlNode(sName)

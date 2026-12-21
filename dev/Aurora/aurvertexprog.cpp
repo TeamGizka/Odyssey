@@ -2240,15 +2240,20 @@ VertexProgram::VertexProgram(char* sProgram, D3DVERTEXELEMENT9* pDeclaration, co
 VertexProgram* VertexProgramManager::GetFixedFunctionShader(MdlNodeTriMesh* pNode)
 {
     unsigned int nFormat = pNode->m_nVertexFormat;
-    int nTextures = ((nFormat & VERTEX_FORMAT_TEXCOORD0) != 0) + ((nFormat & VERTEX_FORMAT_TEXCOORD1) != 0) +
-                    ((nFormat & VERTEX_FORMAT_TEXCOORD2) != 0) + ((nFormat & VERTEX_FORMAT_TEXCOORD3) != 0);
+    int nTextures = ((nFormat & VERTEX_FORMAT_TEXCOORD3) != 0) + ((nFormat & VERTEX_FORMAT_TEXCOORD2) != 0) +
+                    ((nFormat & VERTEX_FORMAT_TEXCOORD1) != 0) + ((nFormat & VERTEX_FORMAT_TEXCOORD0) != 0);
     bool bNormals = (nFormat & VERTEX_FORMAT_NORMAL) != 0;
     bool bColors = (nFormat & VERTEX_FORMAT_COLOR) != 0;
-    if ((nFormat & VERTEX_FORMAT_TANGENT_SPACE) || (nFormat & 0x100) || (nFormat & 0x200) || (nFormat & 0x400) ||
-        (nFormat & VERTEX_FORMAT_ALPHA))
-    {
+    if (nFormat & VERTEX_FORMAT_TANGENT_SPACE)
         return 0;
-    }
+    if (nFormat & 0x100)
+        return 0;
+    if (nFormat & 0x200)
+        return 0;
+    if (nFormat & 0x400)
+        return 0;
+    if (nFormat & VERTEX_FORMAT_ALPHA)
+        return 0;
     unsigned int nFlags = 0;
     if (pNode->m_nVertexFormat & VERTEX_FORMAT_POSITION)
     {
@@ -2518,9 +2523,6 @@ void VertexProgramManager::Initialize()
         m_bInitialized = true;
     }
 }
-//
-//
-//
 
 // PC 0x00640410
 VertexProgramManager::~VertexProgramManager()

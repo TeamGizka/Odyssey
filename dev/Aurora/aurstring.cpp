@@ -801,10 +801,11 @@ void StringGob::RecalcDisplayData()
 // PC 0x0064A660
 int StringGob::WrapLines(int nLine)
 {
+    int nLength;
     for (;;)
     {
         char* sString = m_lstStrings[nLine]->m_sString;
-        int nLength = strlen(sString);
+        nLength = strlen(sString);
         m_pFont->CalculateVisibleStringLengthAndWidth(m_lstStrings[nLine], m_DisplayInfo.m_fWidth, m_bTextWrapping);
         int nBreak = m_lstStrings[nLine]->m_nVisibleLength;
         if (sString[nBreak] == ' ')
@@ -817,11 +818,7 @@ int StringGob::WrapLines(int nLine)
         }
         if (nBreak == 0)
         {
-            if (nLength != 0)
-            {
-                return -1;
-            }
-            return 0;
+            break;
         }
         if (nBreak == nLength || m_lstStrings.m_nCount == m_nMaxLength || !m_bTextWrapping)
         {
@@ -842,8 +839,8 @@ int StringGob::WrapLines(int nLine)
         {
             CStringItem* pNext = m_lstStrings[nNext];
             char* sOld = pNext->m_sString;
-            int nOldLength = strlen(sOld);
             int nCount = nLength - nBreak;
+            int nOldLength = strlen(sOld);
             pNext->m_sString = new char[nOldLength + nCount + 1];
             pNext->m_sString[nOldLength + nCount] = 0;
             strncpy(pNext->m_sString, &sString[nBreak], nCount);
@@ -856,6 +853,11 @@ int StringGob::WrapLines(int nLine)
         m_lstStrings[nLine]->SetString(sString, nBreak);
         nLine = nNext;
     }
+    if (nLength == 0)
+    {
+        return 0;
+    }
+    return -1;
 }
 
 // PC 0x0064A8D0

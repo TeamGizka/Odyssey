@@ -196,10 +196,13 @@ void RenderLightMapped(PartTriMesh* pPart)
         RenderBase(pPart);
         return;
     }
-
     MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pPart->m_pNode;
-    CBaseMaterial* pMaterial = pPart->m_pLocalMaterial;
-    if (pMaterial == 0)
+    CBaseMaterial* pMaterial;
+    if (pPart->m_pLocalMaterial != 0)
+    {
+        pMaterial = pPart->m_pLocalMaterial;
+    }
+    else
     {
         pMaterial = pNode->m_pNodeMaterial;
     }
@@ -212,29 +215,27 @@ void RenderLightMapped(PartTriMesh* pPart)
     {
         pTexture = AurTextureGetNULL();
     }
-
     PartSkin* pSkin = pPart->AsPartSkin();
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != 0)
     {
         fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
     }
-
     if (pSkin == 0 || RenderSystem::r_settings.m_bSoftwareSkinning)
     {
         D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
         VertexProgram* pProgram;
-        if (pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR)
-        {
-            pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_LIGHTMAPPED_COLOR];
-        }
-        else
+        if (!(pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR))
         {
             if (_stricmp(pTexture->GetName(), "L12_misc01") == 0 && pMaterial->m_vDecalMultiplier.m_fX == 0.5f)
             {
                 Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
             }
             pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_LIGHTMAPPED];
+        }
+        else
+        {
+            pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_LIGHTMAPPED_COLOR];
         }
         pProgram->Enable();
         currentscene->m_nShadowGobCount = 1;
@@ -245,7 +246,6 @@ void RenderLightMapped(PartTriMesh* pPart)
         D3DRender::SetVertexShaderConstant(17, 0.0f, 0.0f, 0.0f, fAlpha);
         currentscene->m_nShadowGobCount = 2;
     }
-
     D3DRender::SetVertexShaderConstant(14, pPart->m_fTextureWCoord, 0.0f, 0.0f, 0.0f);
     currentscene->m_nShadowCount = 8;
 
@@ -253,10 +253,14 @@ void RenderLightMapped(PartTriMesh* pPart)
     CAurTexture* pLightMap;
     if (pTexture->IsNull())
     {
-        nShader = 16;
-        pLightMap = 0;
-        if ((pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR) == 0)
+        if (pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR)
         {
+            nShader = 16;
+            pLightMap = 0;
+        }
+        else
+        {
+            nShader = 15;
             pLightMap = pPart->m_pTexture1;
             if (pLightMap == 0)
             {
@@ -265,15 +269,18 @@ void RenderLightMapped(PartTriMesh* pPart)
             D3DRender::SetActiveTexture(1);
             D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
             D3DRender::SetActiveTexture(0);
-            nShader = 15;
         }
     }
     else
     {
-        nShader = 17;
-        pLightMap = 0;
-        if ((pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR) == 0)
+        if (pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR)
         {
+            nShader = 17;
+            pLightMap = 0;
+        }
+        else
+        {
+            nShader = 13;
             pLightMap = pPart->m_pTexture1;
             if (pLightMap == 0)
             {
@@ -282,7 +289,6 @@ void RenderLightMapped(PartTriMesh* pPart)
             D3DRender::SetActiveTexture(1);
             D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
             D3DRender::SetActiveTexture(0);
-            nShader = 13;
         }
     }
     D3DRender::EnablePixelShaders(nShader, true, pTexture, pLightMap, 0, 0);
@@ -469,7 +475,6 @@ void RenderFresnelLightMapped(PartTriMesh* pPart)
     D3DRender::EnablePixelShaders(nShader, false, 0, 0, 0, 0);
     D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
 }
-//
 // PC 0x005F6510
 void RenderGlazeEnv(PartTriMesh* pPart, bool bLightMapped)
 {
@@ -1579,9 +1584,9 @@ void PartTriMesh::DrawNormals()
         (unsigned char*)D3DRender::LockPool(m_pNode->m_pModel->AsModel()->m_nVertexPool, 0, 0, 16);
     for (int nVertex = 0; nVertex < pNode->m_nVertexCount; nVertex++)
     {
-        unsigned char* pVertex = pData + pNode->m_nVertexOffset + nVertex * pNode->m_nVertexStride;
-        Vector vPosition = *(Vector*)(pVertex + pNode->m_nPositionOffset);
-        Vector vNormal = *(Vector*)(pVertex + pNode->m_nNormalOffset);
+        int nOffset = nVertex * pNode->m_nVertexStride + pNode->m_nVertexOffset;
+        Vector vPosition = *(Vector*)(pData + (pNode->m_nPositionOffset + nOffset));
+        Vector vNormal = *(Vector*)(pData + (pNode->m_nNormalOffset + nOffset));
         Vector vEnd = vPosition + vNormal;
         RenderVertexVC* pLine = &pVertices[nVertex * 2];
         *(Vector*)pLine[0].position = vPosition;
@@ -1916,11 +1921,6 @@ bool PartSkin::IsRenderable()
 {
     return RENDER_SKINS && PartTriMesh::IsRenderable();
 }
-//
-//
-//
-//
-//
 // PC 0x005FB310
 bool PartDanglyBone::IsRenderable()
 {

@@ -398,7 +398,7 @@ CAurGUIImageInternal::CAurGUIImageInternal()
 }
 
 // PC 0x005DAED0
-int* CAurGUIImageInternal::SetupDrawingTransforms(int* pnCorners, float fX, float fY,
+void CAurGUIImageInternal::SetupDrawingTransforms(int* pnCorners, float fX, float fY,
                                                   float fWidth, float fHeight, int nMapping,
                                                   float fRotation, bool bRotateCentered)
 {
@@ -449,7 +449,7 @@ int* CAurGUIImageInternal::SetupDrawingTransforms(int* pnCorners, float fX, floa
             pnCorners[1] = nTopRight;
             pnCorners[2] = nBottomRight;
             pnCorners[3] = nBottomLeft;
-            return pnCorners;
+            return;
         }
         if (fRotation == 90.0f)
         {
@@ -457,7 +457,7 @@ int* CAurGUIImageInternal::SetupDrawingTransforms(int* pnCorners, float fX, floa
             pnCorners[nTopRight] = 2;
             pnCorners[nBottomRight] = 3;
             pnCorners[nBottomLeft] = 0;
-            return pnCorners;
+            return;
         }
         if (fRotation == 180.0f)
         {
@@ -465,7 +465,7 @@ int* CAurGUIImageInternal::SetupDrawingTransforms(int* pnCorners, float fX, floa
             pnCorners[nTopRight] = 3;
             pnCorners[nBottomRight] = 0;
             pnCorners[nBottomLeft] = 1;
-            return pnCorners;
+            return;
         }
         if (fRotation == 270.0f)
         {
@@ -473,7 +473,7 @@ int* CAurGUIImageInternal::SetupDrawingTransforms(int* pnCorners, float fX, floa
             pnCorners[nTopRight] = 0;
             pnCorners[nBottomRight] = 1;
             pnCorners[nBottomLeft] = 2;
-            return pnCorners;
+            return;
         }
     }
 
@@ -487,15 +487,15 @@ int* CAurGUIImageInternal::SetupDrawingTransforms(int* pnCorners, float fX, floa
 
     float fCenterX;
     float fCenterY;
-    if (bRotateCentered)
-    {
-        fCenterX = 0.5f;
-        fCenterY = 0.5f;
-    }
-    else
+    if (!bRotateCentered)
     {
         fCenterX = fWidth * 0.5f + fX;
         fCenterY = 1.0f - (fHeight * 0.5f + fY);
+    }
+    else
+    {
+        fCenterX = 0.5f;
+        fCenterY = 0.5f;
     }
 
     D3DRender::Translate(fCenterX, fCenterY, 0.0f);
@@ -505,7 +505,6 @@ int* CAurGUIImageInternal::SetupDrawingTransforms(int* pnCorners, float fX, floa
     D3DRender::Rotate(fRotation * 0.017453292f, 0.0f, 0.0f, 1.0f);
     D3DRender::Scale(fScaleX, fScaleY, 1.0f);
     D3DRender::Translate(-fCenterX, -fCenterY, 0.0f);
-    return pnCorners;
 }
 
 // PC 0x005DB170
@@ -730,12 +729,10 @@ void CAurGUIBitfieldInternal::DrawUnbuffered(const AurGUIDrawData& cData)
 {
     if (m_nArrayWidth > 0 && m_nArrayHeight > 0)
     {
-        float fViewportWidth = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
-        float fViewportHeight = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
-        float fX = cData.m_nX / fViewportWidth;
-        float fY = cData.m_nY / fViewportHeight;
-        float fWidth = cData.m_nWidth / fViewportWidth;
-        float fHeight = cData.m_nHeight / fViewportHeight;
+        float fX = cData.m_nX / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
+        float fY = cData.m_nY / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
+        float fWidth = cData.m_nWidth / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
+        float fHeight = cData.m_nHeight / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
 
         int anCorners[4];
         SetupDrawingTransforms(anCorners, fX, fY, fWidth, fHeight, cData.m_nMapping,
@@ -748,7 +745,8 @@ void CAurGUIBitfieldInternal::DrawUnbuffered(const AurGUIDrawData& cData)
         int nColor;
         if (equal(cData.m_vColor, Vector(-1.0f, -1.0f, -1.0f)))
         {
-            nColor = ((int)(GetViewportAlpha() * cData.m_fAlpha * 255.0f) << 24) | 0xFFFFFF;
+            float fAlpha = GetViewportAlpha() * cData.m_fAlpha;
+            nColor = ((int)(fAlpha * 255.0f) << 24) | 0xFFFFFF;
         }
         else
         {
@@ -768,6 +766,8 @@ void CAurGUIBitfieldInternal::DrawUnbuffered(const AurGUIDrawData& cData)
         D3DRender::PopCurrentMatrix();
     }
 }
+//
+//
 
 // PC 0x005DB920
 void CAurGUIImageInternal::Draw(const AurGUIDrawData& cData)
@@ -787,13 +787,10 @@ void CAurGUIImageInternal::Draw(const AurGUIDrawData& cData)
 // PC 0x005DB9C0
 void CAurGUIImageInternal::DrawUnbuffered(const AurGUIDrawData& cData)
 {
-    float fViewportWidth = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
-    float fViewportHeight = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
-    float fX = cData.m_nX / fViewportWidth;
-    float fY = cData.m_nY / fViewportHeight;
-    float fWidth = cData.m_nWidth / fViewportWidth;
-    float fHeight = cData.m_nHeight / fViewportHeight;
-
+    float fX = cData.m_nX / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
+    float fY = cData.m_nY / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
+    float fWidth = cData.m_nWidth / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
+    float fHeight = cData.m_nHeight / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
     int anCorners[4];
     SetupDrawingTransforms(anCorners, fX, fY, fWidth, fHeight, cData.m_nMapping,
                            cData.m_fRotation, cData.m_bRotateCentered);
@@ -805,7 +802,8 @@ void CAurGUIImageInternal::DrawUnbuffered(const AurGUIDrawData& cData)
     int nColor;
     if (equal(cData.m_vColor, Vector(-1.0f, -1.0f, -1.0f)))
     {
-        nColor = ((int)(GetViewportAlpha() * cData.m_fAlpha * 255.0f) << 24) | 0xFFFFFF;
+        float fAlpha = GetViewportAlpha() * cData.m_fAlpha;
+        nColor = ((int)(fAlpha * 255.0f) << 24) | 0xFFFFFF;
     }
     else
     {
@@ -824,6 +822,8 @@ void CAurGUIImageInternal::DrawUnbuffered(const AurGUIDrawData& cData)
     D3DRender::SetMatrixMode(2);
     D3DRender::PopCurrentMatrix();
 }
+//
+//
 
 // PC 0x005DBBD0
 void CAurGUIImage::FlushBuffer(float fAlpha)
@@ -1115,12 +1115,10 @@ void CAurGUIImageInternal::Draw(float fAlpha)
 // PC 0x005DC7D0
 void CAurGUIImageInternal::DrawBuffered(const AurGUIDrawData& cData)
 {
-    float fViewportWidth = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
-    float fViewportHeight = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
-    float fX = cData.m_nX / fViewportWidth;
-    float fY = cData.m_nY / fViewportHeight;
-    float fWidth = cData.m_nWidth / fViewportWidth;
-    float fHeight = cData.m_nHeight / fViewportHeight;
+    float fX = cData.m_nX / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
+    float fY = cData.m_nY / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
+    float fWidth = cData.m_nWidth / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
+    float fHeight = cData.m_nHeight / (float)AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
     bool bColored = cData.m_vColor.m_fX != -1.0f || cData.m_vColor.m_fY != -1.0f ||
                     cData.m_vColor.m_fZ != -1.0f;
 
@@ -1148,33 +1146,30 @@ void CAurGUIImageInternal::DrawBuffered(const AurGUIDrawData& cData)
                          cData.m_fTilesX, cData.m_fTilesY, cData.m_bSplitHalves, cData.m_bSmooth);
 
     float* pBuffer = &cm_fGUIBuffer[cm_nGUIBufferSizeUsed];
-    if (bColored)
+    if (!bColored)
     {
-        unsigned int nColor = (int)(cData.m_vColor.m_fZ * 255.0f) |
-                              (((int)(cData.m_vColor.m_fY * 255.0f) |
-                                (((int)(cData.m_vColor.m_fX * 255.0f) |
-                                  ((int)(GetViewportAlpha() * cData.m_fAlpha * 255.0f) << 8)) << 8)) << 8);
-        RenderVertexVTC* pVertex = (RenderVertexVTC*)pBuffer;
+        RenderVertexVT* pVertex = (RenderVertexVT*)pBuffer;
         for (int i = 0; i < nVertices; i++)
         {
-            pVertex->position[0] = aVertices[i].position[0];
-            pVertex->position[1] = aVertices[i].position[1];
-            pVertex->position[2] = aVertices[i].position[2];
+            *(Vector*)pVertex->position = *(Vector*)aVertices[i].position;
             pVertex->u = aVertices[i].u;
-            pVertex->color = nColor;
             pVertex->v = aVertices[i].v;
             pVertex++;
         }
     }
     else
     {
-        RenderVertexVT* pVertex = (RenderVertexVT*)pBuffer;
+        float fAlpha = GetViewportAlpha() * cData.m_fAlpha;
+        unsigned int nColor = (int)(cData.m_vColor.m_fZ * 255.0f) |
+                              (((int)(cData.m_vColor.m_fY * 255.0f) |
+                                (((int)(cData.m_vColor.m_fX * 255.0f) |
+                                  ((int)(fAlpha * 255.0f) << 8)) << 8)) << 8);
+        RenderVertexVTC* pVertex = (RenderVertexVTC*)pBuffer;
         for (int i = 0; i < nVertices; i++)
         {
-            pVertex->position[0] = aVertices[i].position[0];
-            pVertex->position[1] = aVertices[i].position[1];
-            pVertex->position[2] = aVertices[i].position[2];
+            *(Vector*)pVertex->position = *(Vector*)aVertices[i].position;
             pVertex->u = aVertices[i].u;
+            pVertex->color = nColor;
             pVertex->v = aVertices[i].v;
             pVertex++;
         }
@@ -1184,6 +1179,11 @@ void CAurGUIImageInternal::DrawBuffered(const AurGUIDrawData& cData)
     D3DRender::SetMatrixMode(2);
     D3DRender::PopCurrentMatrix();
 }
+//
+//
+//
+//
+//
 
 // PC 0x005DCAD0
 void CAurGUIImageInternal::SetTexture(char* sTexture)

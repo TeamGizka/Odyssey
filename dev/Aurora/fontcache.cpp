@@ -29,7 +29,7 @@ int CMetaFont::IsEaChar(wchar_t wChar) const
 }
 
 // PC 0x00642AA0
-static char* NextLine(char* pText)
+char* NextLine(char* pText)
 {
     char* pLine = strchr(pText, '\n');
     if (pLine == NULL)
@@ -481,7 +481,7 @@ void CResourceLoader::ProcessRequests()
         return;
 
     ResourceMap::iterator it = m_pResourceMap->begin();
-    while (it != m_pResourceMap->end())
+    while (m_pResourceMap->end() != it)
     {
         if (CFontCache::m_iOutstandingResourceRequests >= m_iMaxLoad)
             break;
@@ -690,11 +690,7 @@ int MetaFontCollection::Init(char* sFileName, int nMetaFontID)
             CExoString sBitmap = FixFontFileSpecifier(sBitmapFile);
             HANDLE hFont = CreateFileA(sFontFile.CStr(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                                        FILE_FLAG_RANDOM_ACCESS, NULL);
-            if (hFont == INVALID_HANDLE_VALUE)
-            {
-                FontFileError(sFontFile.CStr());
-            }
-            else
+            if (hFont != INVALID_HANDLE_VALUE)
             {
                 unsigned char nHeight;
                 DWORD nHeightRead;
@@ -717,6 +713,10 @@ int MetaFontCollection::Init(char* sFileName, int nMetaFontID)
                     FontFileError(sFontFile.CStr());
                 }
                 CloseHandle(hFont);
+            }
+            else
+            {
+                FontFileError(sFontFile.CStr());
             }
         }
 

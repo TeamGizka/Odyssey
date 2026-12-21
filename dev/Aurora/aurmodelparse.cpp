@@ -256,7 +256,8 @@ void Parse(char* sText, AABB*& pAABB)
             Vector vDelta = vRight - vLeft;
             if (AbsoluteValue(vDelta.m_fX) > AbsoluteValue(vDelta.m_fY) &&
                 AbsoluteValue(vDelta.m_fX) > AbsoluteValue(vDelta.m_fZ))
-                pAABB->m_nSplitMask = vDelta.m_fX > 0.0f ? 1 << AABB::POSITIVE_X : 1 << AABB::NEGATIVE_X;
+                pAABB->m_nSplitMask = 1 << (vDelta.m_fX > 0.0f ?
+                    AABB::POSITIVE_X : AABB::NEGATIVE_X);
             else if (AbsoluteValue(vDelta.m_fY) > AbsoluteValue(vDelta.m_fZ))
                 pAABB->m_nSplitMask = 1 << (vDelta.m_fY > 0.0f ?
                     AABB::POSITIVE_Y : AABB::NEGATIVE_Y);
@@ -676,7 +677,6 @@ void MdlNode::InternalParseField(char* sField)
         }
     }
 }
-//
 //
 //
 //
