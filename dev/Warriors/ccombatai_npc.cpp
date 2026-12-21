@@ -1162,6 +1162,12 @@ void CCombatAIQueue::AddElement(int nMove, int nType, float fDistance, Vector vP
     m_lElements.Add(cElement);
 }
 
+// PC 0x00439080
+void CCombatAIQueue::RemoveAll()
+{
+    m_lElements.num = 0;
+}
+
 // PC 0x00439090
 void CCombatAIQueue::RemoveAllOfType(int nType)
 {

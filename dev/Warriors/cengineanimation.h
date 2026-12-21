@@ -44,6 +44,12 @@
 #define ENGINEANIMATION_TYPE_WIND_DIRECTION         103
 #define ENGINEANIMATION_TYPE_WIND_VARIATION         104
 
+// how the value moves over the time
+#define ENGINEANIMATION_BLEND_LINEAR        0
+#define ENGINEANIMATION_BLEND_SQUARE        1
+#define ENGINEANIMATION_BLEND_SQUARE_ROOT   2
+#define ENGINEANIMATION_BLEND_SINE          3
+
 class CEngineAnimation
 {
 public:
@@ -52,7 +58,7 @@ public:
 
     virtual void Update();
 
-    int AddToCurrentArea();
+    void AddToCurrentArea();
 
     unsigned char m_nBlendType;             // +4
     unsigned long m_nStartCalendarDay;      // +8
@@ -71,11 +77,13 @@ public:
     virtual void Update();
 
     float GetTheFloat();
-    int SetTheFloat(float fValue);
+    void SetTheFloat(float fValue);
     float DoInterpolation();
+    float GetStartValue() { return m_fStartValue; }
+    float GetEndValue() { return m_fEndValue; }
 
-    float m_fCurrentValue;                  // +32
-    float m_fStartValue;                    // +36
+    float m_fStartValue;                    // +32
+    float m_fCurrentValue;                  // +36
     float m_fEndValue;                      // +40
 };
 
@@ -87,11 +95,13 @@ public:
     virtual void Update();
 
     Vector GetTheVector();
-    int SetTheVector(Vector& vValue);
+    void SetTheVector(Vector& vValue);
     Vector DoInterpolation();
+    Vector GetStartValue() { return m_vStartValue; }
+    Vector GetEndValue() { return m_vEndValue; }
 
-    Vector m_vCurrentValue;                 // +32
-    Vector m_vStartValue;                   // +44
+    Vector m_vStartValue;                   // +32
+    Vector m_vCurrentValue;                 // +44
     Vector m_vEndValue;                     // +56
 };
 

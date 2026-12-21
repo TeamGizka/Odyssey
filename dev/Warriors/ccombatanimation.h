@@ -27,6 +27,7 @@ public:
     int GetCurrentAnimationType();
     int GetCurrentMoveIndex();
     void PlayReadyAnimation(float fBlend);
+    void RemoveAllOfType(int nType, int bUnused);
     void SoftReset();
     BOOL IsMovementAllowed();
     void PlayDamageAnimation(int nAnimation, int nType, int bInstant, int bLoop);

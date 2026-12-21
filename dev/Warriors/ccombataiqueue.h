@@ -36,6 +36,7 @@ public:
     int ValidOrientation(CCreature* pCreature);
     int GetMove(int nIndex);
     int GetType(int nIndex);
+    void RemoveAll();
     void RemoveAllOfType(int nType);
     void AddElement(int nMove, int nType, float fDistance, Vector vPosition);
     void CleanCombatQueue();
