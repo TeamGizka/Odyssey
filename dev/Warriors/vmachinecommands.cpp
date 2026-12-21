@@ -18165,7 +18165,7 @@ int CVirtualMachineCommands::ExecuteCommandSplashScreens(int nCommandId, int nPa
     {
         return VM_ERROR_STACK_POP;
     }
-    g_pAppBase->m_pGuiManager->ShowSplashScreens(s2DA);
+    g_pAppBase->GetGuiManager()->ShowSplashScreens(s2DA);
     return 0;
 }
 
@@ -18472,10 +18472,10 @@ int CVirtualMachineCommands::ExecuteCommandPrintFloat(int nCommandId, int nParam
             sFormat.Format("PRINTFLOAT: %%%1d.%02df\n", nWidth, nDecimals);
         }
     }
-    CExoString* pLog = &g_pExoBase->m_pExoDebug->m_sLogDirectory;
+    CExoString* pLog = &g_pExoBase->GetExoDebug()->m_sLogDirectory;
     pLog->DummyFormat(sFormat.CStr(), fFloat);
-    g_pExoBase->m_pExoDebug->WriteToLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory, g_nScriptLogFile);
-    g_pExoBase->m_pExoDebug->FlushLogFile(g_nScriptLogFile);
+    g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
+    g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
     return 0;
 }
 
@@ -18518,11 +18518,11 @@ int CVirtualMachineCommands::ExecuteCommandPrintLogEntry(int nCommandId, int nPa
     {
         return VM_ERROR_STACK_POP;
     }
-    CExoString sTimeStamp = g_pExoBase->m_pExoDebug->GetCurrentTimeStamp(": ");
-    CExoString* pLog = &g_pExoBase->m_pExoDebug->m_sLogDirectory;
+    CExoString sTimeStamp = g_pExoBase->GetExoDebug()->GetCurrentTimeStamp(": ");
+    CExoString* pLog = &g_pExoBase->GetExoDebug()->m_sLogDirectory;
     pLog->DummyFormat("%s %s\n", sTimeStamp.CStr(), sLogEntry.CStr());
-    g_pExoBase->m_pExoDebug->WriteToLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory, g_nScriptLogFile);
-    g_pExoBase->m_pExoDebug->FlushLogFile(g_nScriptLogFile);
+    g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
+    g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
     return 0;
 }
 
@@ -18572,7 +18572,7 @@ int CVirtualMachineCommands::ExecuteCommandPrintString(int nCommandId, int nPara
         return VM_ERROR_STACK_POP;
     }
     AurPostString(sString.CStr(), 5, 24, 1.0f);
-    CExoString* pLog = &g_pExoBase->m_pExoDebug->m_sLogDirectory;
+    CExoString* pLog = &g_pExoBase->GetExoDebug()->m_sLogDirectory;
     if (bPrepend == TRUE)
     {
         pLog->DummyFormat("PRINTSTRING: %s\n", sString.CStr());
@@ -18581,8 +18581,8 @@ int CVirtualMachineCommands::ExecuteCommandPrintString(int nCommandId, int nPara
     {
         pLog->DummyFormat("%s\n", sString.CStr());
     }
-    g_pExoBase->m_pExoDebug->WriteToLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory, g_nScriptLogFile);
-    g_pExoBase->m_pExoDebug->FlushLogFile(g_nScriptLogFile);
+    g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
+    g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
     return 0;
 }
 
@@ -22222,7 +22222,7 @@ int CVirtualMachineCommands::ExecuteCommandSetLocked(int nCommandId, int nParame
         }
         CScriptEvent* pScriptEvent = new CScriptEvent;
         pScriptEvent->m_nType = bLocked ? SCRIPTEVENT_TYPE_LOCKED : SCRIPTEVENT_TYPE_UNLOCKED;
-        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidObjectRunScript, pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidObjectRunScript, pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
     }
     return 0;
 }
@@ -24127,14 +24127,14 @@ int CVirtualMachineCommands::ExecuteCommandShowAreaTransGui(int nCommandId, int 
     }
     if (bDestroy)
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_AREA_TRANSITION);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_AREA_TRANSITION);
     }
     lsText.m_dwStringRef = nStrRef;
     lsText.m_sString = "";
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_TRANSITION) == NULL)
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION) == NULL)
     {
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_AREA_TRANSITION, 0);
-        ((CGuiAreaTransition*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_TRANSITION))->SetAreaTransitionText(lsText);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_TRANSITION, 0);
+        ((CGuiAreaTransition*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))->SetAreaTransitionText(lsText);
     }
     return 0;
 }
@@ -24229,7 +24229,7 @@ int CVirtualMachineCommands::ExecuteCommandSignalEvent(int nCommandId, int nPara
     CGameObject* pObject;
     if (g_pAppBase->GetCampaign()->GetGameObject(oidObject, &pObject) == CObjectStorage::RC_SUCCESS)
     {
-        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, oidCaller, oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, oidCaller, oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
     }
     return 0;
 }
@@ -24374,7 +24374,7 @@ int CVirtualMachineCommands::ExecuteCommandSpeakOneLinerConversation(int nComman
                 pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ONELINER;
                 pScriptEvent->SetString(0, sDialogResRef);
                 pScriptEvent->SetInteger(0, bShowText);
-                g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidObjectRunScript, m_oidObjectRunScript, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidObjectRunScript, m_oidObjectRunScript, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
             }
         }
     }

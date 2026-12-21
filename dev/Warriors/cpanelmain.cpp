@@ -138,7 +138,7 @@ void CPanelConversationEntry::SetEntry(const CExoLocString& lsText, unsigned lon
     CExoString sText;
     sText = lsText.GetString(nGender);
 
-    CGameObject* pSpeaker = g_pAppBase->m_pCampaign->GetGameObject(oidSpeaker);
+    CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker);
     CWarTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
     pTlkTable->m_pObject = pSpeaker;
     pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
@@ -798,7 +798,7 @@ void CManagerWarriors::ClearPanelsTransition()
     while (nPanel < m_lPanels.num)
     {
         CGuiPanel* pPanel = m_lPanels[nPanel];
-        ePanelTypes nType = g_pAppBase->m_pGuiManager->GetPanelType(pPanel);
+        ePanelTypes nType = g_pAppBase->GetGuiManager()->GetPanelType(pPanel);
         if (nType != PANEL_LOADING_SCREEN && nType != 16 && nType != PANEL_NONE)
         {
             RemovePanel(pPanel);

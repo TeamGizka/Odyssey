@@ -166,22 +166,22 @@ void CPanelOptions::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->m_pGuiManager->PlayGuiSound(1);
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_OPTIONS);
-        if (g_pAppBase->m_pCampaign->m_pMiniGame == NULL)
+        g_pAppBase->GetGuiManager()->PlayGuiSound(1);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS);
+        if (g_pAppBase->GetCampaign()->m_pMiniGame == NULL)
         {
-            if (!g_pAppBase->m_pGuiManager->m_bGameSceneSaved)
+            if (!g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
             {
-                g_pAppBase->m_pGuiManager->NewPanel(PANEL_MENU, 0);
-                g_pAppBase->m_pGuiManager->GetPanel(PANEL_MENU)->SetVisible(TRUE);
-                ((CPanelMenu*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_MENU))->ShowMenu(TRUE, 0.0f);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU, 0);
+                g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU)->SetVisible(TRUE);
+                ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowMenu(TRUE, 0.0f);
             }
         }
         else
         {
-            if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_PAUSED) != NULL)
+            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PAUSED) != NULL)
             {
-                g_pAppBase->m_pGuiManager->GetPanel(PANEL_PAUSED)->SetVisible(TRUE);
+                g_pAppBase->GetGuiManager()->GetPanel(PANEL_PAUSED)->SetVisible(TRUE);
             }
             CGuiManager::m_MouseInfo.HideMouseCursor();
         }
@@ -6073,8 +6073,8 @@ void CPanelOptionsControl::ConfirmSaveChanges()
     }
     if (bChanged)
     {
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
         EXOASSERT(pConfirm);
         pConfirm->SetTextLabel(0x1FCB7);
         pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(0x8980);
@@ -6087,10 +6087,10 @@ void CPanelOptionsControl::ConfirmSaveChanges()
         CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
     CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
         pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_OPTIONS_CONTROL);
-        if (!g_pAppBase->m_pGuiManager->m_bGameSceneSaved)
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS_CONTROL);
+        if (!g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
         {
-            g_pAppBase->m_pGuiManager->NewPanel(PANEL_OPTIONS, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
         }
     }
 }

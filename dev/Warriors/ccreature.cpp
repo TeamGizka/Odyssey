@@ -1331,14 +1331,14 @@ void CCreature::CombatCollisionDeactivationCallBack(CAurObject* pObject, char* s
         {
             CCombatCollisionEntry* pEntries;
             int nEntries;
-            if (oidCreature == g_pAppBase->m_pCampaign->GetPlayerCreature()->GetId())
+            if (oidCreature == g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId())
             {
-                pEntries = g_pAppBase->m_pCombat->m_pCollisionManager->m_aEntries;
+                pEntries = g_pAppBase->GetCombat()->m_pCollisionManager->m_aEntries;
                 nEntries = COMBATCOLLISION_PLAYER_ENTRIES;
             }
             else
             {
-                pEntries = g_pAppBase->m_pCombat->m_pCollisionManager->m_aEntries + COMBATCOLLISION_PLAYER_ENTRIES;
+                pEntries = g_pAppBase->GetCombat()->m_pCollisionManager->m_aEntries + COMBATCOLLISION_PLAYER_ENTRIES;
                 nEntries = COMBATCOLLISION_OTHER_ENTRIES;
             }
 
@@ -1354,7 +1354,7 @@ void CCreature::CombatCollisionDeactivationCallBack(CAurObject* pObject, char* s
             if (pCreature->m_pCombatAnimation->GetCurrentAnimationIndex() >= 0)
             {
                 int nAnimation = pCreature->m_pCombatAnimation->GetCurrentAnimationIndex();
-                int nEffect = g_pAppBase->m_pCombat->GetMoveCrustEffect(nAnimation, pCreature->GetCurrentStyle());
+                int nEffect = g_pAppBase->GetCombat()->GetMoveCrustEffect(nAnimation, pCreature->GetCurrentStyle());
                 CCrustEffect::Finish(oidCreature, nEffect, FALSE);
             }
         }

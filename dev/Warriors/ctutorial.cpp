@@ -60,8 +60,8 @@ void CTutorial::ShowTutorial_GUI(unsigned int nStrRef)
 // PC 0x004710F0
 void CTutorial::ShowTutorial_General_Text(unsigned int nStrRef)
 {
-    unsigned long oidPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature()->GetId().m_nId;
-    unsigned char nGender = g_pAppBase->m_pCampaign->GetPlayerCreature()->GetGender();
+    unsigned long oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().m_nId;
+    unsigned char nGender = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender();
     float fDuration = TUTORIAL_TEXT_DURATION;
 
     CExoLocString lsText;
@@ -69,25 +69,25 @@ void CTutorial::ShowTutorial_General_Text(unsigned int nStrRef)
     lsText.m_sString = "";
     lsText.m_nTlkFlags = 0;
     CExoString sSound("");
-    g_pAppBase->m_pCampaign->GetPlayerCreature()->DisplayFloatingText(lsText, oidPlayer, nGender, sSound, FALSE, fDuration, TRUE, FALSE, TRUE, TRUE, FALSE);
+    g_pAppBase->GetCampaign()->GetPlayerCreature()->DisplayFloatingText(lsText, oidPlayer, nGender, sSound, FALSE, fDuration, TRUE, FALSE, TRUE, TRUE, FALSE);
 }
 
 // PC 0x00471200
 void CTutorial::ShowTutorial_ImageText(CExoString sImage, unsigned int nStrRef)
 {
-    g_pAppBase->m_pGuiManager->NewPanel(PANEL_TEXT_AND_IMAGES, 0);
-    CPanelTextAndImages* pPanel = (CPanelTextAndImages*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_TEXT_AND_IMAGES);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_TEXT_AND_IMAGES, 0);
+    CPanelTextAndImages* pPanel = (CPanelTextAndImages*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TEXT_AND_IMAGES);
 
     CExoLocString lsText;
     lsText.m_dwStringRef = nStrRef;
     lsText.m_sString = "";
     lsText.m_nTlkFlags = 0;
-    pPanel->SetText(lsText.GetString(g_pAppBase->m_pCampaign->GetPlayerCreature()->GetGender()), TRUE);
+    pPanel->SetText(lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender()), TRUE);
 
     CGuiExtent cExtent = pPanel->m_cExtent;
     if (!CPanelCombatStyleSelector1::m_showingCross)
     {
-        cExtent.m_nLeft = (g_pAppBase->m_pGuiManager->m_nScreenWidth - cExtent.m_nWidth) / 2;
+        cExtent.m_nLeft = (g_pAppBase->GetGuiManager()->m_nScreenWidth - cExtent.m_nWidth) / 2;
     }
     pPanel->SetExtent(cExtent);
     pPanel->m_fDeleteTimer = TUTORIAL_TEXT_DURATION;
@@ -96,17 +96,17 @@ void CTutorial::ShowTutorial_ImageText(CExoString sImage, unsigned int nStrRef)
 // PC 0x00471340
 void CTutorial::ShowTutorial_TwoImageText(CExoString sImage1, CExoString sImage2, unsigned int nStrRef)
 {
-    g_pAppBase->m_pGuiManager->NewPanel(PANEL_TEXT_AND_IMAGES, 0);
-    CPanelTextAndImages* pPanel = (CPanelTextAndImages*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_TEXT_AND_IMAGES);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_TEXT_AND_IMAGES, 0);
+    CPanelTextAndImages* pPanel = (CPanelTextAndImages*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TEXT_AND_IMAGES);
 
     CExoLocString lsText;
     lsText.m_dwStringRef = nStrRef;
     lsText.m_sString = "";
     lsText.m_nTlkFlags = 0;
-    pPanel->SetText(lsText.GetString(g_pAppBase->m_pCampaign->GetPlayerCreature()->GetGender()), TRUE);
+    pPanel->SetText(lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender()), TRUE);
 
     CGuiExtent cExtent = pPanel->m_cExtent;
-    cExtent.m_nLeft = (g_pAppBase->m_pGuiManager->m_nScreenWidth - cExtent.m_nWidth) / 2;
+    cExtent.m_nLeft = (g_pAppBase->GetGuiManager()->m_nScreenWidth - cExtent.m_nWidth) / 2;
     pPanel->SetExtent(cExtent);
     pPanel->m_fDeleteTimer = TUTORIAL_TEXT_DURATION;
 }

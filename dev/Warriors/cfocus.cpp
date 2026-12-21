@@ -22,7 +22,7 @@
 
 inline CCreature* CFocus::GetParentCreature()
 {
-    return g_pAppBase->m_pCampaign->GetCreature(m_oidOwner);
+    return g_pAppBase->GetCampaign()->GetCreature(m_oidOwner);
 }
 
 // PC 0x00456290
@@ -177,8 +177,8 @@ void CFocus::SetStatMax(float fStat)
     CFocusInternal::SetStatMax(fStat);
 
     CCreature* pCreature = GetParentCreature();
-    if (pCreature && pCreature->AsCPlayerCreature() && g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))
+    if (pCreature && pCreature->AsCPlayerCreature() && g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))
     {
-        ((CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))->m_bStatsChanged = TRUE;
+        ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_bStatsChanged = TRUE;
     }
 }

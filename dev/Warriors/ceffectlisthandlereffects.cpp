@@ -836,7 +836,7 @@ int CEffectListHandler::OnPulseEffectDamageOverTime(CGameObject* pObject, CGameE
                             break;
                     }
 
-                    CGameEffect* pDamage = g_pAppBase->m_pCampaign->Create2DAEffect(n2DAEffect, nAmount);
+                    CGameEffect* pDamage = g_pAppBase->GetCampaign()->Create2DAEffect(n2DAEffect, nAmount);
                     pDamage->SetCreator(pEffect->m_oidCreator);
                     pDamage->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
                     pDamage->m_bKeepBlockEffect = TRUE;
@@ -1607,7 +1607,7 @@ int CEffectListHandler::OnApplyEffectViralEffect(CGameObject* pObject, CGameEffe
             {
                 int nHostParameter = 0;
                 pViral->GetINTEntry(nRow, "HostParameter", &nHostParameter);
-                CGameEffect* pHostEffect = g_pAppBase->m_pCampaign->Create2DAEffect(nHostEffect, nHostParameter);
+                CGameEffect* pHostEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nHostEffect, nHostParameter);
                 pHostEffect->SetCreator(pCreature->GetId());
                 pCreature->ApplyEffect(pHostEffect, FALSE, FALSE);
                 pCreature->SetStatus(STATUS_VIRAL, TRUE, nRow, 2.0f);
@@ -5606,7 +5606,7 @@ int CEffectListHandler::OnApplyEffectSignalEvent(CGameObject* pObject, CGameEffe
         CScriptEvent* pScriptEvent = new CScriptEvent();
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_USERDEFINED;
         pScriptEvent->SetInteger(0, nEventNumber);
-        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, pEffect->m_oidCreator, pEffect->m_oidCreator, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pEffect->m_oidCreator, pEffect->m_oidCreator, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
     }
     return DELETE_EFFECT;
 }
@@ -5752,7 +5752,7 @@ int CEffectListHandler::OnApplyEffectHarmonicStart(CGameObject* pObject, CGameEf
         int nStatus = pEffect->m_nRowIndex;
         float fDuration = 5.0f;
 
-        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         Vector vDistance = pPlayer->m_cPositional.m_vPosition - pCreature->m_cPositional.m_vPosition;
         if (vDistance * vDistance <= 31.4721f)
         {
@@ -5768,7 +5768,7 @@ int CEffectListHandler::OnApplyEffectHarmonicStart(CGameObject* pObject, CGameEf
                 CExoLocString lsText;
                 lsText.m_dwStringRef = 117112;
                 lsText.m_sString = "";
-                g_pAppBase->m_pCampaign->GetPlayerCreature()->DisplayFloatingText(lsText, oidCreature, nGender, "", FALSE, fDuration, TRUE, FALSE, TRUE, TRUE, FALSE);
+                g_pAppBase->GetCampaign()->GetPlayerCreature()->DisplayFloatingText(lsText, oidCreature, nGender, "", FALSE, fDuration, TRUE, FALSE, TRUE, TRUE, FALSE);
             }
         }
     }

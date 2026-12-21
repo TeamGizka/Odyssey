@@ -222,11 +222,11 @@ void CCutsceneMoveSystem::ExecuteNextCutsceneMove(int nIndex, int bInterruptible
             }
             else if (!bInterruptible)
             {
-                g_pAppBase->m_pCombat->m_pCombatStyles->ExecuteCutSceneMoveByLineNumber(pMove->m_nMove, pMove->m_pPerformer, pMove->m_pTarget, FALSE);
+                g_pAppBase->GetCombat()->m_pCombatStyles->ExecuteCutSceneMoveByLineNumber(pMove->m_nMove, pMove->m_pPerformer, pMove->m_pTarget, FALSE);
             }
             else
             {
-                g_pAppBase->m_pCombat->m_pCombatStyles->ExecuteCutSceneMoveByLineNumber(pMove->m_nMove, pMove->m_pPerformer, pMove->m_pTarget, pMove->m_bInterruptible);
+                g_pAppBase->GetCombat()->m_pCombatStyles->ExecuteCutSceneMoveByLineNumber(pMove->m_nMove, pMove->m_pPerformer, pMove->m_pTarget, pMove->m_bInterruptible);
             }
         }
     }
@@ -277,7 +277,7 @@ void CCutsceneMoveSystem::SelectNextMove()
         {
             bContinue = FALSE;
         }
-        pMove->m_nStartTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+        pMove->m_nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
         ExecuteNextCutsceneMove(i, TRUE);
     }
 }

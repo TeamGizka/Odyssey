@@ -845,7 +845,7 @@ BOOL C2DA::SkipNewLines(char** ppData, unsigned int* pnSize)
 BOOL C2DA::Load2DArray(const CExoString& sFileName, const CExoString& sSheetName)
 {
     CExoString sFile = CExoString("Override4:\\") + sFileName;
-    CExoString sResolvedFile = g_pExoBase->m_pExoAliasList->ResolveFileName(sFile, RESTYPE_XLS, FALSE);
+    CExoString sResolvedFile = g_pExoBase->GetExoAliasList()->ResolveFileName(sFile, RESTYPE_XLS, FALSE);
     CExcelReader* pReader = new CExcelReader(sResolvedFile.CStr());
 
     if (!pReader->FileIsOpen())

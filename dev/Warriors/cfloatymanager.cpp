@@ -191,7 +191,7 @@ CFloatyText CFloatyManager::CreateFloatyText(CGameObject* pObject, int nType, co
     cText.SetImage(sImage);
 
     float fDuration = 0.0f;
-    if (g_pAppBase->m_pCampaign->m_nConversationCutscenes > 0)
+    if (g_pAppBase->GetCampaign()->m_nConversationCutscenes > 0)
     {
         p2DA->GetFLOATEntry(nType, "DurationWidescreen", &fDuration);
     }
@@ -217,7 +217,7 @@ void CFloatyManager::CreateFloatyTextFireAndForget(CGameObject* pObject, int nTy
     CFloatyText cText = CreateFloatyText(pObject, nType, sText);
     C2DA* p2DA = g_pRules->m_p2DArrays->Get2DA(TWODA_FLOATY);
     float fDuration = 0.0f;
-    if (g_pAppBase->m_pCampaign->m_nConversationCutscenes > 0)
+    if (g_pAppBase->GetCampaign()->m_nConversationCutscenes > 0)
     {
         p2DA->GetFLOATEntry(nType, "DurationWidescreen", &fDuration);
     }

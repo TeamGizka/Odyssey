@@ -200,7 +200,7 @@ int CCampaign::Load(const CExoString& sName)
 
     CExoString sFileName;
     sFileName.Format("SCRATCH:\\%s\\save.sav", CAMPAIGN_INPROGRESS);
-    sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(sFileName, 0xFFFF, FALSE);
+    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, 0xFFFF, FALSE);
 
     CResGFF* pGFF = new CResGFF();
     int nResult = pGFF->GetFileData(sFileName.CStr());
@@ -211,9 +211,9 @@ int CCampaign::Load(const CExoString& sName)
         return nResult;
     }
 
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
     {
-        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
         UpdateScreen(FALSE, TRUE);
     }
 
@@ -1882,13 +1882,13 @@ BOOL CCampaign::Delete(const wchar_t* sName)
     char sMultiByteName[128];
     sMultiByteName[WideCharToMultiByte(CP_UTF8, 0, sName, wcslen(sName), sMultiByteName, 128, NULL, NULL)] = 0;
     sFileName.Format("SAVE:%s\\SaveImage.tga", sMultiByteName);
-    sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(sFileName, 0xFFFF, FALSE);
+    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, 0xFFFF, FALSE);
     DeleteFile(sFileName.CStr());
     sFileName.Format("SAVE:%s\\save.sac", sMultiByteName);
-    sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(sFileName, 0xFFFF, FALSE);
+    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, 0xFFFF, FALSE);
     DeleteFile(sFileName.CStr());
     sFileName.Format("SAVE:%s", sMultiByteName);
-    sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(sFileName, 0xFFFF, FALSE);
+    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, 0xFFFF, FALSE);
     RemoveDirectory(sFileName.CStr());
     return TRUE;
 }

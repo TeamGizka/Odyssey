@@ -71,7 +71,7 @@ CConversation::CConversation()
 // PC 0x0044D130
 void CConversation::ClearConversationOwnerInObject(unsigned long oidObject)
 {
-    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidObject);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject && pObject->GetConversationOwner() == m_oidConversationOwner)
     {
         pObject->SetConversationOwner(OBJECT_INVALID);
@@ -386,7 +386,7 @@ void CConversation::SetOwnerForCamera(unsigned long oidOwner)
 {
     m_oidOwnerForCamera = oidOwner;
 
-    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidOwner);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidOwner);
     if (pObject)
     {
         pObject->ClearAllActions();

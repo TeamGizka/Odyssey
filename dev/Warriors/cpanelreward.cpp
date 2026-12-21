@@ -246,7 +246,7 @@ void CPanelReward::AddDescLabel(CExoString sText, CExoString sIcon)
 void CPanelReward::AddRewardXP(int nXP)
 {
     CExoString sText;
-    CExoString sFormat = g_pAppBase->m_pTlkTable->GetSimpleString(46320, TRUE, 0);
+    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(46320, TRUE, 0);
     sText.Format(sFormat.CStr(), nXP);
     AddDescLabel(sText, "ui_ex_xpoints");
 }
@@ -255,7 +255,7 @@ void CPanelReward::AddRewardXP(int nXP)
 void CPanelReward::AddRewardSilver(int nSilver)
 {
     CExoString sText;
-    CExoString sFormat = g_pAppBase->m_pTlkTable->GetSimpleString(46321, TRUE, 0);
+    CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(46321, TRUE, 0);
     sText.Format(sFormat.CStr(), nSilver);
     AddDescLabel(sText, "ui_i_money");
 }
@@ -265,7 +265,7 @@ void CPanelReward::AddRewardItem(int nItem)
 {
     int nStrRef = GetItemStrRefFromIndex(nItem);
     CExoString sIcon = GetItemIconFromIndex(nItem);
-    CExoString sText = g_pAppBase->m_pTlkTable->GetSimpleString(nStrRef, TRUE, 0);
+    CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStrRef, TRUE, 0);
     AddButtonToArray(sText, sIcon, &m_lRewards);
 }
 
@@ -277,8 +277,8 @@ void CPanelReward::AddRewardStyle(unsigned int nStyle)
     {
         unsigned int nNameStrRef = pCombat->GetStyleNameStrRef(nStyle);
         CExoString sIcon(pCombat->GetStyleIcon(nStyle).GetResRefStr());
-        CExoString sText = g_pAppBase->m_pTlkTable->GetSimpleString(129030, TRUE, 0);
-        sText = sText + g_pAppBase->m_pTlkTable->GetSimpleString(nNameStrRef, TRUE, 0);
+        CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(129030, TRUE, 0);
+        sText = sText + g_pAppBase->GetTlkTable()->GetSimpleString(nNameStrRef, TRUE, 0);
         AddDescLabel(sText, sIcon);
     }
 }
@@ -288,13 +288,13 @@ void CPanelReward::RemoveItem(int nItem)
 {
     int nStrRef = GetItemStrRefFromIndex(nItem);
     CExoString sIcon = GetItemIconFromIndex(nItem);
-    CExoString sText = g_pAppBase->m_pTlkTable->GetSimpleString(nStrRef, TRUE, 0);
+    CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStrRef, TRUE, 0);
     AddButtonToArray(sText, sIcon, &m_lRemoved);
 }
 
 // PC 0x00580DA0
 void CPanelReward::AddText(int nStrRef, CExoString sIcon)
 {
-    CExoString sText = g_pAppBase->m_pTlkTable->GetSimpleString(nStrRef, TRUE, 0);
+    CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStrRef, TRUE, 0);
     AddButtonToArray(sText, sIcon, &m_lRewards);
 }

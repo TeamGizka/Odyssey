@@ -33,12 +33,12 @@ CExoString CAttractMode::GetLoadMovie()
 BOOL CAttractMode::BeginAttractMode()
 {
     g_pAppBase->m_cXbInput.SetActiveGamepad(-1, 0);
-    g_pAppBase->m_pGuiManager->NewPanel(PANEL_LOADING_SCREEN, 0);
-    ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->AddMovie(GetLoadMovie());
-    ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->m_bThreadedMovie = FALSE;
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->AddMovie(GetLoadMovie());
+    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_bThreadedMovie = FALSE;
     g_pAppBase->m_bPlayingMovie = TRUE;
     UpdateScreen(FALSE, TRUE);
-    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_LOADING_SCREEN);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
     g_pAppBase->m_bPlayingMovie = FALSE;
     CGuiManager::m_MouseInfo.ShowMouseCursor();
     g_pAppBase->DeactivateAttractMode();

@@ -863,7 +863,7 @@ void CCombatAreaInfo::ActivateSubCombatStart()
     }
     m_bSubCombatActive = TRUE;
     m_bExitable = FALSE;
-    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(m_oidTrigger);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidTrigger);
     CResRef* pScript;
     if (pObject && pObject->AsCTrigger() &&
         (pScript = pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATSTART)) != NULL && pScript->IsValid())

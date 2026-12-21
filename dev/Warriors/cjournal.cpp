@@ -967,7 +967,7 @@ CQuest* CJournal::GetQuestByName(CExoLocString& lsName)
     char sBuffer[80];
     _snprintf(sBuffer, 80, "GetQuestByName(): Quest \"%s\" Not Found!\n", lsName.GetString(0).CStr());
     sBuffer[79] = 0;
-    g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, sBuffer);
+    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
     return NULL;
 }
 

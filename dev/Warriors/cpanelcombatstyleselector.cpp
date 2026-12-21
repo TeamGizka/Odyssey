@@ -1030,7 +1030,7 @@ CPanelCombatStyleSelector1::CPanelCombatStyleSelector1(CManagerWarriors* pManage
     SetupIcons(TRUE);
 
     int bFound = FALSE;
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
     {
         int nStyle = pPlayer->m_cStyleMapping.m_nCurrentSlot;

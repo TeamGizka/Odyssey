@@ -3002,7 +3002,7 @@ BOOL CGameObject_AI::GetConversationAlienVOSkip()
 {
     CGameObject* pSpeaker;
     if ((unsigned long)m_nConversationEntry == CONVERSATION_DELAY_SKIP_VO && (unsigned long)m_nConversationReply == CONVERSATION_DELAY_SKIP_VO &&
-        (pSpeaker = g_pAppBase->m_pCampaign->GetGameObject((unsigned long)m_nConversationState)) != NULL &&
+        (pSpeaker = g_pAppBase->GetCampaign()->GetGameObject((unsigned long)m_nConversationState)) != NULL &&
         pSpeaker->GetCGameObject_AI())
     {
         return !pSpeaker->GetCGameObject_AI()->m_cVoiceCue.m_bPlaying;

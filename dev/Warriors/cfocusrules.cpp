@@ -32,7 +32,7 @@ BOOL CFocusRules::ApplyEffects(CCreature* pCreature, int nOldFocus, int nNewFocu
         {
             m_bApplyingEffects = TRUE;
             int nEffect = m_lEffects[i].m_nEffect;
-            CGameEffect* pEffect = g_pAppBase->m_pCampaign->Create2DAEffect(nEffect, 0);
+            CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, 0);
             pEffect->SetFloat(0, m_lEffects[i].m_fMagnitude);
             pCreature->ApplyEffect(pEffect, FALSE, FALSE);
             m_bApplyingEffects = FALSE;

@@ -77,6 +77,14 @@ public:
     CVirtualMachine* GetVirtualMachine() { return m_pVirtualMachine; }
     CCampaign* GetCampaign() { return m_pCampaign; }
     CManagerWarriors* GetGuiManager() { return m_pGuiManager; }
+    CGameOptions* GetGameOptions() { return m_pGameOptions; }
+    CCombat* GetCombat() { return m_pCombat; }
+    CWorldTimer* GetWorldTimer() { return m_pWorldTimer; }
+    CAIMaster* GetAIMaster() { return m_pAIMaster; }
+    CWarTlkTable* GetTlkTable() { return m_pTlkTable; }
+    CWorldTimer* GetPauseTimer() { return m_pPauseTimer; }
+    class CControllerRumble* GetControllerRumble() { return m_pControllerRumble; }
+    CWorldTimer* GetGameTimer() { return m_pGameTimer; }
 
     int m_nBuildNumber;                     // +0
     unsigned long m_nVersion;               // +4, the version saved with the game

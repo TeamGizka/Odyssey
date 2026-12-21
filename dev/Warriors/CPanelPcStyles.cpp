@@ -271,8 +271,8 @@ void CPanelStyle::ReportStylePoints()
     {
         m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
         CExoString sText;
-        int nPoints = g_pAppBase->m_pCampaign->GetPlayerCreature()->m_nCombatStylePoints;
-        CExoString sFormat = g_pAppBase->m_pTlkTable->GetSimpleString(30195, TRUE, 0);
+        int nPoints = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatStylePoints;
+        CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(30195, TRUE, 0);
         sText.Format(sFormat.CStr(), nPoints);
         pManager = m_pManager->AsWarriorsManager();
         CPanelConfirmation* pConfirmation = (CPanelConfirmation*)pManager->GetPanel(PANEL_CONFIRMATION);
@@ -357,7 +357,7 @@ void CPanelStyle::SortListBySchool()
         CTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
         for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
         {
-            CStyleGroup* pGroup = g_pAppBase->m_pCombat->GetStyleGroup(m_lStyles[nStyle]->m_nStyle);
+            CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(m_lStyles[nStyle]->m_nStyle);
             int nType = 0;
             if (pGroup)
             {

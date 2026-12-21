@@ -129,7 +129,7 @@ CArea* CGameObject::GetArea()
 {
     CObjectId oidArea = GetAreaId();
     CGameObject* pArea;
-    if (g_pAppBase->m_pCampaign->GetGameObject(oidArea, &pArea) == CObjectStorage::RC_SUCCESS)
+    if (g_pAppBase->GetCampaign()->GetGameObject(oidArea, &pArea) == CObjectStorage::RC_SUCCESS)
     {
         return (CArea*)pArea;
     }
@@ -167,15 +167,15 @@ void CGameObject::DefaultUpdate()
 // PC 0x004D82B0
 void CGameObject::DetermineRoom()
 {
-    if (GetPositional() && g_pAppBase->m_pCampaign && g_pAppBase->m_pCampaign->GetActiveArea())
+    if (GetPositional() && g_pAppBase->m_pCampaign && g_pAppBase->GetCampaign()->GetActiveArea())
     {
         if (!equal(GetCGameObject_Positional()->GetPosition(), GetCGameObject_Positional()->GetLastPosition()) ||
             m_nRoom == GAMEOBJECT_ROOM_UNKNOWN || m_nRoom == GAMEOBJECT_ROOM_NONE)
         {
-            m_nRoom = g_pAppBase->m_pCampaign->GetActiveArea()->GetRoomIndex(GetCGameObject_Positional()->GetPosition());
+            m_nRoom = g_pAppBase->GetCampaign()->GetActiveArea()->GetRoomIndex(GetCGameObject_Positional()->GetPosition());
             if (m_nRoom >= 0)
             {
-                CRoom* pRoom = g_pAppBase->m_pCampaign->GetActiveArea()->GetRoom(m_nRoom);
+                CRoom* pRoom = g_pAppBase->GetCampaign()->GetActiveArea()->GetRoom(m_nRoom);
                 if (!pRoom->IsLoaded() && !pRoom->IsLoading())
                 {
                     m_nRoom = GAMEOBJECT_ROOM_UNLOADED - m_nRoom;
@@ -195,7 +195,7 @@ void CGameObject::DetermineRoom()
             }
             if (nRoom >= 0)
             {
-                CRoom* pRoom = g_pAppBase->m_pCampaign->GetActiveArea()->GetRoom(nRoom);
+                CRoom* pRoom = g_pAppBase->GetCampaign()->GetActiveArea()->GetRoom(nRoom);
                 if (pRoom == NULL || pRoom->IsLoaded() || pRoom->IsLoading())
                 {
                     m_nRoom = nRoom;
@@ -721,7 +721,7 @@ void CGameObject::SetLastDamageAmount(int nDamageType, int nAmount)
 // PC 0x004D8B20
 BOOL CGameObject::SameCombatArea(CObjectId oidFirst, CObjectId oidSecond)
 {
-    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidFirst);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidFirst);
     if (pObject->AsCCreature())
     {
         return ((CCreature*)pObject)->SameCombatArea(oidSecond);

@@ -19,10 +19,10 @@
 CEngineAnimation::CEngineAnimation(int nBlendType, float fTime)
 {
     m_nBlendType = nBlendType;
-    g_pAppBase->m_pWorldTimer->GetWorldTime(&m_nStartCalendarDay, &m_nStartTimeOfDay);
-    unsigned long nCalendarDay = g_pAppBase->m_pWorldTimer->GetCalendarDayFromSeconds(fTime);
-    unsigned long nTimeOfDay = g_pAppBase->m_pWorldTimer->GetTimeOfDayFromSeconds(fTime);
-    g_pAppBase->m_pWorldTimer->AddWorldTimes(m_nStartCalendarDay, m_nStartTimeOfDay, nCalendarDay, nTimeOfDay,
+    g_pAppBase->GetWorldTimer()->GetWorldTime(&m_nStartCalendarDay, &m_nStartTimeOfDay);
+    unsigned long nCalendarDay = g_pAppBase->GetWorldTimer()->GetCalendarDayFromSeconds(fTime);
+    unsigned long nTimeOfDay = g_pAppBase->GetWorldTimer()->GetTimeOfDayFromSeconds(fTime);
+    g_pAppBase->GetWorldTimer()->AddWorldTimes(m_nStartCalendarDay, m_nStartTimeOfDay, nCalendarDay, nTimeOfDay,
                                              &m_nEndCalendarDay, &m_nEndTimeOfDay);
     m_bFinished = FALSE;
 }
@@ -484,14 +484,14 @@ float CAnimateFloat::DoInterpolation()
     unsigned long nPassedTimeOfDay;
     float fRatio;
 
-    g_pAppBase->m_pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    g_pAppBase->m_pWorldTimer->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nStartCalendarDay, m_nStartTimeOfDay,
+    g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    g_pAppBase->GetWorldTimer()->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nStartCalendarDay, m_nStartTimeOfDay,
                                                   &nPassedCalendarDay, &nPassedTimeOfDay);
-    g_pAppBase->m_pWorldTimer->SubtractWorldTimes(m_nEndCalendarDay, m_nEndTimeOfDay, m_nStartCalendarDay, m_nStartTimeOfDay,
+    g_pAppBase->GetWorldTimer()->SubtractWorldTimes(m_nEndCalendarDay, m_nEndTimeOfDay, m_nStartCalendarDay, m_nStartTimeOfDay,
                                                   &nTotalCalendarDay, &nTotalTimeOfDay);
-    unsigned long nTotalTime = nTotalCalendarDay * g_pAppBase->m_pWorldTimer->m_nMillisecondsPerDay + nTotalTimeOfDay;
+    unsigned long nTotalTime = nTotalCalendarDay * g_pAppBase->GetWorldTimer()->m_nMillisecondsPerDay + nTotalTimeOfDay;
     if (nTotalTime == 0 ||
-        (fRatio = (float)(nPassedCalendarDay * g_pAppBase->m_pWorldTimer->m_nMillisecondsPerDay + nPassedTimeOfDay) / (float)nTotalTime) >= 1.0f)
+        (fRatio = (float)(nPassedCalendarDay * g_pAppBase->GetWorldTimer()->m_nMillisecondsPerDay + nPassedTimeOfDay) / (float)nTotalTime) >= 1.0f)
     {
         fRatio = 1.0f;
         m_bFinished = TRUE;
@@ -691,14 +691,14 @@ Vector CAnimateVector::DoInterpolation()
     unsigned long nPassedTimeOfDay;
     float fRatio;
 
-    g_pAppBase->m_pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    g_pAppBase->m_pWorldTimer->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nStartCalendarDay, m_nStartTimeOfDay,
+    g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    g_pAppBase->GetWorldTimer()->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nStartCalendarDay, m_nStartTimeOfDay,
                                                   &nPassedCalendarDay, &nPassedTimeOfDay);
-    g_pAppBase->m_pWorldTimer->SubtractWorldTimes(m_nEndCalendarDay, m_nEndTimeOfDay, m_nStartCalendarDay, m_nStartTimeOfDay,
+    g_pAppBase->GetWorldTimer()->SubtractWorldTimes(m_nEndCalendarDay, m_nEndTimeOfDay, m_nStartCalendarDay, m_nStartTimeOfDay,
                                                   &nTotalCalendarDay, &nTotalTimeOfDay);
-    unsigned long nTotalTime = nTotalCalendarDay * g_pAppBase->m_pWorldTimer->m_nMillisecondsPerDay + nTotalTimeOfDay;
+    unsigned long nTotalTime = nTotalCalendarDay * g_pAppBase->GetWorldTimer()->m_nMillisecondsPerDay + nTotalTimeOfDay;
     if (nTotalTime == 0 ||
-        (fRatio = (float)(nPassedCalendarDay * g_pAppBase->m_pWorldTimer->m_nMillisecondsPerDay + nPassedTimeOfDay) / (float)nTotalTime) >= 1.0f)
+        (fRatio = (float)(nPassedCalendarDay * g_pAppBase->GetWorldTimer()->m_nMillisecondsPerDay + nPassedTimeOfDay) / (float)nTotalTime) >= 1.0f)
     {
         fRatio = 1.0f;
         m_bFinished = TRUE;

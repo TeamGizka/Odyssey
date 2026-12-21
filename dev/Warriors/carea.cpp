@@ -2264,7 +2264,7 @@ int CArea::GetAllInRange(const Vector& vPosition, unsigned long nObjectType, flo
 // PC 0x004AD7B0
 CObjectId CArea::GetNearestSelectable(const Vector& vPosition, float fRange, int& nCount, float fAngle, CObjectId oidExclude, int bHostile)
 {
-    return g_pAppBase->m_pCampaign->GetNearestSelectable(m_oidSelf.GetArea(), vPosition, fRange, nCount, fAngle, oidExclude, bHostile);
+    return g_pAppBase->GetCampaign()->GetNearestSelectable(m_oidSelf.GetArea(), vPosition, fRange, nCount, fAngle, oidExclude, bHostile);
 }
 
 // PC 0x004AD810
@@ -3162,8 +3162,8 @@ void CArea::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariant
 void CArea::EnableHalfShadowsAllCreatures()
 {
     unsigned int nIterator;
-    for (CGameObject* pObject = g_pAppBase->m_pCampaign->m_lCreatures.GetFirst(nIterator); pObject;
-         pObject = g_pAppBase->m_pCampaign->m_lCreatures.GetNext(nIterator))
+    for (CGameObject* pObject = g_pAppBase->GetCampaign()->m_lCreatures.GetFirst(nIterator); pObject;
+         pObject = g_pAppBase->GetCampaign()->m_lCreatures.GetNext(nIterator))
     {
         CCreatureAppearance* pAppearance = ((CCreature*)pObject)->m_pAppearance;
         if (pAppearance)

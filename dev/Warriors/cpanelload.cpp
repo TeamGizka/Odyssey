@@ -346,29 +346,29 @@ void CPanelSave::OnSaveGameConfirmation(CGuiControl* pControl, long nParam)
         {
             pCampaign->Delete(m_sFileName);
         }
-        g_pAppBase->m_pGuiManager->GetPanel(PANEL_IN_GAME_LOOP)->SetVisible(FALSE);
-        g_pAppBase->m_pGuiManager->GetPanel(PANEL_SAVE)->SetVisible(FALSE);
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONFIRMATION);
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_IN_GAME_LOOP);
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_LOADING_SCREEN, 0);
-        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(20);
-        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
-        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(0);
-        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_SAVING, FALSE);
-        unsigned __int64 nStart = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP)->SetVisible(FALSE);
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_SAVE)->SetVisible(FALSE);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(20);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(0);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(STRREF_SAVING, FALSE);
+        unsigned __int64 nStart = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
         UpdateScreen(FALSE, bPresent);
         pCampaign->Save(m_sNewSaveName, 0);
-        int nWait = SAVE_SCREEN_TIME - (int)((g_pExoBase->m_pExoTimers->GetHighResolutionTimer() - nStart) / 1000);
+        int nWait = SAVE_SCREEN_TIME - (int)((g_pExoBase->GetExoTimers()->GetHighResolutionTimer() - nStart) / 1000);
         nWait = max(nWait, 0);
         for (int nStep = SAVE_SCREEN_STEPS; nStep > 0; nStep--)
         {
-            ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
+            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
             UpdateScreen(FALSE, bPresent);
             int nSleep = nWait / nStep;
             Sleep(nSleep);
             nWait -= nSleep;
         }
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_LOADING_SCREEN);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
         if (g_pExoSound != NULL)
         {
             OutputDebugString("My Resume\n");
@@ -526,29 +526,29 @@ int CPanelSave::ValidateFile(const CExoString& sFileName, int bWriteImage)
 // PC 0x00556D50
 void CPanelLoad::DisplayErrorMessage(unsigned int nError, const CExoString& sSaveName)
 {
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION) != NULL)
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION) != NULL)
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
     }
-    g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
-    CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
     if (pPanel != NULL)
     {
         STR_RES cMessage;
-        g_pExoBase->m_pTlkTable->SetCustomToken(0, sSaveName);
+        g_pExoBase->GetTlkTable()->SetCustomToken(0, sSaveName);
         switch (nError)
         {
             case 1:
-                g_pExoBase->m_pTlkTable->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
                 break;
             case 2:
-                g_pExoBase->m_pTlkTable->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
                 break;
             case 3:
-                g_pExoBase->m_pTlkTable->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
                 break;
             case 4:
-                g_pExoBase->m_pTlkTable->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
+                g_pExoBase->GetTlkTable()->Fetch(STRREF_SAVE_DAMAGED, cMessage, 0, TRUE, TRUE);
                 break;
         }
         pPanel->SetTextLabel(cMessage.m_sString);
@@ -571,7 +571,7 @@ void CPanelLoad::OnEnterButton(CGuiControl* pControl, long nParam)
     CExoString sSaveName = ((CSaveGameButton*)pControl->AsButton())->m_sSaveName;
     CExoString sImage;
     sImage.Format("SAVE:%s\\SaveImage", sSaveName.CStr());
-    sImage = g_pExoBase->m_pExoAliasList->ResolveFileName(sImage, RESTYPE_TGA, FALSE);
+    sImage = g_pExoBase->GetExoAliasList()->ResolveFileName(sImage, RESTYPE_TGA, FALSE);
     if (CPanelSave::ValidateFile(sImage, TRUE) == SAVE_ERROR_NONE)
     {
         m_lblPicture.m_cBorder.m_cParams.SetFillImage("", FALSE);
@@ -607,7 +607,7 @@ void CPanelLoad::Update(float fElapsed)
 // PC 0x00557120
 CPanelSave::~CPanelSave()
 {
-    g_pAppBase->m_pGameOptions->m_bSaveGameSortAscending = m_bSortAscending;
+    g_pAppBase->GetGameOptions()->m_bSaveGameSortAscending = m_bSortAscending;
 }
 
 // PC 0x00557240
@@ -902,9 +902,9 @@ void CPanelSave::OnDeleteButton(CGuiControl* pControl, long nParam)
             m_sFileName = pButton->m_sFileName;
             if (!m_sOldSaveName.IsEmpty())
             {
-                g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
-                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
-                g_pExoBase->m_pTlkTable->SetCustomToken(0, pButton->m_cText.m_cParams.m_sText);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                g_pExoBase->GetTlkTable()->SetCustomToken(0, pButton->m_cText.m_cParams.m_sText);
                 pPanel->SetTextLabel(STRREF_DELETE_CONFIRM);
                 pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnDeleteGameConfirmation);
                 pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelSave::OnDeleteGameConfirmation);
@@ -1312,9 +1312,9 @@ void CPanelLoad::OnDeleteButton(CGuiControl* pControl, long nParam)
             {
                 CSaveGameButton* pButton = (CSaveGameButton*)pControl;
                 m_sFileName = pButton->m_sFileName;
-                g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
-                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
-                g_pExoBase->m_pTlkTable->SetCustomToken(0, pButton->m_cText.m_cParams.m_sText);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                g_pExoBase->GetTlkTable()->SetCustomToken(0, pButton->m_cText.m_cParams.m_sText);
                 pPanel->SetTextLabel(STRREF_DELETE_CONFIRM);
                 pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelLoad::OnDeleteGameConfirmation);
                 pPanel->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnDeleteGameConfirmation);

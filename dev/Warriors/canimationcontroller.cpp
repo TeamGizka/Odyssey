@@ -185,7 +185,7 @@ int CAnimationController::GetAnimationBySpeed(int nDirection, int bLoop, float& 
     BOOL bCombatWalk = m_pCreature->GetUseCombatWalk();
     if (bCombatWalk)
     {
-        CStyleTreeStorage* pStyleTree = &g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree;
+        CStyleTreeStorage* pStyleTree = &g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
         fWalkSpeed = pStyleTree->GetStyleGroup(m_pCreature->GetCurrentStyle())->m_fCombatWalkSpeed;
     }
     if (fSpeed <= 0.0f)

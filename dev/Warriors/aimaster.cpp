@@ -69,7 +69,7 @@ CGameObject* CAIList::GetNextObject()
     }
 
     CObjectId oidObject = (*this)[m_nCurrent];
-    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidObject);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject && pObject->GetIsObjectValid() == TRUE)
     {
         return pObject;
@@ -1028,13 +1028,13 @@ void CAIMaster::ClearDelayedConversation(CAIEventNode* pNode, CScriptEvent* pEve
 {
     if (pNode->m_nEventId == EVENT_SIGNAL_EVENT && pEvent && pEvent->m_nType == SCRIPTEVENT_TYPE_CONVERSATION)
     {
-        CGameObject* pCaller = g_pAppBase->m_pCampaign->GetGameObject(pNode->m_oidCaller);
+        CGameObject* pCaller = g_pAppBase->GetCampaign()->GetGameObject(pNode->m_oidCaller);
         if (pCaller && pCaller->GetCGameObject_AI())
         {
             pCaller->GetCGameObject_AI()->m_bLockOrientation = FALSE;
         }
 
-        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(pNode->m_oidObject);
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(pNode->m_oidObject);
         if (pObject && pObject->GetCGameObject_AI())
         {
             pObject->GetCGameObject_AI()->m_bLockOrientation = FALSE;
@@ -1043,7 +1043,7 @@ void CAIMaster::ClearDelayedConversation(CAIEventNode* pNode, CScriptEvent* pEve
 
     if (pNode->m_nEventId == EVENT_SIGNAL_EVENT && pEvent && pEvent->m_nType == SCRIPTEVENT_TYPE_CONVERSATION_END)
     {
-        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(pNode->m_oidObject);
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(pNode->m_oidObject);
         if (pObject && pObject->GetCGameObject_AI())
         {
             pObject->GetCGameObject_AI()->m_bLockOrientation = FALSE;

@@ -151,11 +151,11 @@ int bLockStyle;
 // PC 0x00436A60
 int CCombatAI::SetCreatureVariables(CObjectId oidCreature, CObjectId oidTarget, int bInitial)
 {
-    CGameObject* pCreatureObject = g_pAppBase->m_pCampaign->GetGameObject(oidCreature);
+    CGameObject* pCreatureObject = g_pAppBase->GetCampaign()->GetGameObject(oidCreature);
     if (pCreatureObject != NULL && pCreatureObject->AsCCreature() != NULL)
     {
         m_pCreature = pCreatureObject->AsCCreature();
-        CGameObject* pTargetObject = g_pAppBase->m_pCampaign->GetGameObject(oidTarget);
+        CGameObject* pTargetObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
         if (pTargetObject != NULL && pTargetObject->AsCCreature() != NULL)
         {
             m_pTarget = pTargetObject->AsCCreature();
@@ -453,7 +453,7 @@ BOOL CCombatAI::DoQuickAttackToBreakSlam()
     {
         int nAnimation = m_pTarget->m_pCombatAnimation->GetCurrentAnimationIndex();
         int nStyle = m_pTarget->GetCurrentStyle();
-        if (nAnimation != -1 && g_pAppBase->m_pCombat->GetMoveBreaksSlam(nAnimation, nStyle))
+        if (nAnimation != -1 && g_pAppBase->GetCombat()->GetMoveBreaksSlam(nAnimation, nStyle))
         {
             float fChance = GetSlamBreakChance();
             if (ThrowCoin(fChance))
@@ -700,7 +700,7 @@ BOOL CCombatAI::CanExecuteMove(int nMove)
 {
     BOOL bResult = TRUE;
     unsigned int nStyle = m_pCreature->GetCurrentStyle();
-    CStyleTreeStorage* pStyleTree = &g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree;
+    CStyleTreeStorage* pStyleTree = &g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
     if (pStyleTree == NULL)
     {
         return FALSE;
@@ -842,7 +842,7 @@ BOOL CCombatAIQueue::CheckClearEvasion(CCreature* pCreature, int nMove)
 int CCombatAIQueue::ValidOrientation(CCreature* pCreature)
 {
     CObjectId oidTarget = pCreature->GetMainCombatTarget();
-    CCreature* pTarget = g_pAppBase->m_pCampaign->GetCreature(oidTarget);
+    CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
     if (pTarget != NULL && pTarget->AsCPlayerCreature() == NULL)
     {
         Vector vOrientation = pCreature->m_cPositional.m_vOrientation;
@@ -913,7 +913,7 @@ BOOL CCombatAI::CheckLineOfSight()
         cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_LINE_OF_SIGHT;
         cHitInfo.m_bIgnoreHeight = FALSE;
         float fWidth = m_pCreature->GetPersonalSpace();
-        if (g_pAppBase->m_pCampaign->GetActiveArea()->TestDirectLine(vStart, vEnd, fWidth, fHeight, &cHitInfo, m_pCreature->m_oidSelf, FALSE) == 1)
+        if (g_pAppBase->GetCampaign()->GetActiveArea()->TestDirectLine(vStart, vEnd, fWidth, fHeight, &cHitInfo, m_pCreature->m_oidSelf, FALSE) == 1)
         {
             bResult = TRUE;
         }

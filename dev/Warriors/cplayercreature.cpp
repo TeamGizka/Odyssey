@@ -239,13 +239,13 @@ void CPlayerCreature::OnExploreButtonAction()
 {
     if (m_oidSelectedObject != CObjectId::INVALID_OID && !GetStatus(STATUS_EXPLORE_DISABLED))
     {
-        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(m_oidSelectedObject);
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidSelectedObject);
         if (pObject)
         {
             CScriptEvent* pScriptEvent = new CScriptEvent;
             pScriptEvent->m_nType = SCRIPTEVENT_TYPE_CLICKED;
             pScriptEvent->SetObjectID(0, m_oidSelf.m_nId);
-            g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidSelf, pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
         }
     }
 }
@@ -371,8 +371,8 @@ void CFeedbackAccumulator::ProcessFeedback(CCreature* pCreature)
     {
         STR_RES strRes;
         CExoString sAmount(m_nAmount);
-        g_pExoBase->m_pTlkTable->SetCustomToken(0, sAmount);
-        g_pExoBase->m_pTlkTable->Fetch(TLK_STRREF_EXPERIENCE_GAINED, strRes, 0, TRUE, TRUE);
+        g_pExoBase->GetTlkTable()->SetCustomToken(0, sAmount);
+        g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_EXPERIENCE_GAINED, strRes, 0, TRUE, TRUE);
         CFloatyManager().CreateFloatyTextFireAndForget(pCreature, FLOATY_TYPE_EXPERIENCE, strRes.m_sString);
         m_nAmount = 0;
     }
@@ -790,19 +790,19 @@ void CPlayerCreature::SetHenchmanLocationOnConversation(CObjectId oidSpeaker)
     CObjectId oidTrigger;
     CTrigger* pTrigger = NULL;
     unsigned char nNth = 0;
-    oidTrigger = g_pAppBase->m_pCampaign->GetActiveArea()->GetNearest(m_cPositional.m_vPosition, OBJECT_TYPE_TRIGGER, HENCHMAN_TRIGGER_RANGE, nNth);
+    oidTrigger = g_pAppBase->GetCampaign()->GetActiveArea()->GetNearest(m_cPositional.m_vPosition, OBJECT_TYPE_TRIGGER, HENCHMAN_TRIGGER_RANGE, nNth);
     if (oidTrigger == CObjectId::INVALID_OID)
     {
         return;
     }
     while (TRUE)
     {
-        pTrigger = g_pAppBase->m_pCampaign->GetGameObject(oidTrigger)->AsCTrigger();
+        pTrigger = g_pAppBase->GetCampaign()->GetGameObject(oidTrigger)->AsCTrigger();
         if (pTrigger && pTrigger->GetIsHenchmanData() && pTrigger->InTrigger(m_cPositional.m_vPosition))
         {
             break;
         }
-        oidTrigger = g_pAppBase->m_pCampaign->GetActiveArea()->GetNearest(m_cPositional.m_vPosition, OBJECT_TYPE_TRIGGER, HENCHMAN_TRIGGER_RANGE, ++nNth);
+        oidTrigger = g_pAppBase->GetCampaign()->GetActiveArea()->GetNearest(m_cPositional.m_vPosition, OBJECT_TYPE_TRIGGER, HENCHMAN_TRIGGER_RANGE, ++nNth);
         if (oidTrigger == CObjectId::INVALID_OID)
         {
             return;
@@ -810,7 +810,7 @@ void CPlayerCreature::SetHenchmanLocationOnConversation(CObjectId oidSpeaker)
     }
     Vector vLocation;
     vLocation = pTrigger->GetHenchmanTriggerLocation(oidSpeaker);
-    Vector vDirection = g_pAppBase->m_pCampaign->GetGameObject(oidSpeaker)->GetCGameObject_Positional()->m_vPosition - vLocation;
+    Vector vDirection = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker)->GetCGameObject_Positional()->m_vPosition - vLocation;
     CCreature* pHenchman = GetHenchmanObject(m_nCurrentHenchman);
     if (pHenchman)
     {
@@ -2279,23 +2279,23 @@ void CPlayerCreature::SetTargetLock(int bLock)
         return;
     }
     m_bTargetLock = bLock;
-    if (!bLock && !g_pAppBase->m_pGuiManager->GetPanel(PANEL_FREE_TARGET_MODE))
+    if (!bLock && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_FREE_TARGET_MODE))
     {
-        if (g_pAppBase->m_pCampaign->m_nReserved416 <= 1)
+        if (g_pAppBase->GetCampaign()->m_nReserved416 <= 1)
         {
-            g_pAppBase->m_pGuiManager->NewPanel(PANEL_FREE_TARGET_MODE, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_FREE_TARGET_MODE, 0);
         }
-        if (g_pAppBase->m_pGuiManager->m_pPanel100)
+        if (g_pAppBase->GetGuiManager()->m_pPanel100)
         {
-            g_pAppBase->m_pGuiManager->m_pPanel100->SetVisible(FALSE);
+            g_pAppBase->GetGuiManager()->m_pPanel100->SetVisible(FALSE);
         }
     }
-    else if (m_bTargetLock && g_pAppBase->m_pGuiManager->GetPanel(PANEL_FREE_TARGET_MODE))
+    else if (m_bTargetLock && g_pAppBase->GetGuiManager()->GetPanel(PANEL_FREE_TARGET_MODE))
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_FREE_TARGET_MODE);
-        if (g_pAppBase->m_pGuiManager->m_pPanel100)
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FREE_TARGET_MODE);
+        if (g_pAppBase->GetGuiManager()->m_pPanel100)
         {
-            g_pAppBase->m_pGuiManager->m_pPanel100->SetVisible(TRUE);
+            g_pAppBase->GetGuiManager()->m_pPanel100->SetVisible(TRUE);
         }
     }
 }
@@ -6327,7 +6327,7 @@ int CPlayerCreature::GetNumberOfHostilesInCombatArea()
         {
             for (int nParticipant = 0; nParticipant < pArea->m_pCombatAreaInfo->m_lParticipants.num; nParticipant++)
             {
-                CCreature* pCreature = g_pAppBase->m_pCampaign->GetCreature(pArea->m_pCombatAreaInfo->GetParticipant(nParticipant));
+                CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(pArea->m_pCombatAreaInfo->GetParticipant(nParticipant));
                 if (pCreature && IsValidCombatTarget(pCreature))
                 {
                     nHostiles++;
@@ -7452,8 +7452,8 @@ void CPlayerCreature::Deactivate(int bKeepActive)
 BOOL CPlayerCreature::SaveHenchmanStore(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bResult = FALSE;
-    CObjectId oidStore = g_pAppBase->m_pCampaign->FindObjectInTagLookup(HENCHMAN_STORE_COPY_TAG, 0, 0);
-    CGameObject* pStore = g_pAppBase->m_pCampaign->GetGameObject(oidStore);
+    CObjectId oidStore = g_pAppBase->GetCampaign()->FindObjectInTagLookup(HENCHMAN_STORE_COPY_TAG, 0, 0);
+    CGameObject* pStore = g_pAppBase->GetCampaign()->GetGameObject(oidStore);
     if (pStore)
     {
         pStore->Save(pRes, pStruct);
@@ -7466,20 +7466,20 @@ BOOL CPlayerCreature::LoadHenchmanStore(CResGFF* pRes, CResStruct* pStruct)
 {
     BOOL bResult = FALSE;
     unsigned int nIterator;
-    CGameObject* pObject = g_pAppBase->m_pCampaign->GetFirst(0, OBJECT_TYPE_STORE, nIterator);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetFirst(0, OBJECT_TYPE_STORE, nIterator);
     while (pObject)
     {
         if (pObject->m_sTag == HENCHMAN_STORE_COPY_TAG)
         {
-            g_pAppBase->m_pCampaign->DeleteGameObject(pObject->m_oidSelf);
+            g_pAppBase->GetCampaign()->DeleteGameObject(pObject->m_oidSelf);
         }
-        pObject = g_pAppBase->m_pCampaign->GetNext(0, OBJECT_TYPE_STORE, nIterator);
+        pObject = g_pAppBase->GetCampaign()->GetNext(0, OBJECT_TYPE_STORE, nIterator);
     }
-    CGameObject* pStore = g_pAppBase->m_pCampaign->CreateDynamicGameObject("", OBJECT_TYPE_STORE);
+    CGameObject* pStore = g_pAppBase->GetCampaign()->CreateDynamicGameObject("", OBJECT_TYPE_STORE);
     if (pStore)
     {
         pStore->Load(pRes, pStruct);
-        g_pAppBase->m_pCampaign->AddObjectToTagLookup(pStore->m_sTag, pStore->m_oidSelf.m_nId, TRUE);
+        g_pAppBase->GetCampaign()->AddObjectToTagLookup(pStore->m_sTag, pStore->m_oidSelf.m_nId, TRUE);
         bResult = TRUE;
     }
     return bResult;
@@ -7602,7 +7602,7 @@ BOOL CPlayerCreature::LoadHenchmanStore(CResGFF* pRes, CResStruct* pStruct)
 int CPlayerCreature::RestoreDefRoomCameraBehavior()
 {
     m_nReserved4480 = TRUE;
-    CRoom* pRoom = g_pAppBase->m_pCampaign->GetActiveArea()->GetRoom(m_cPositional.m_vPosition, NULL, NULL);
+    CRoom* pRoom = g_pAppBase->GetCampaign()->GetActiveArea()->GetRoom(m_cPositional.m_vPosition, NULL, NULL);
     if (pRoom == NULL)
     {
         EXOWARNING(FALSE, "RestoreDefRoomCameraBehavior: No room found when trying to restore default camera behavior");
@@ -8284,7 +8284,7 @@ CCreature* CPlayerCreature::GetHenchmanObject(int nHenchman)
     {
         return NULL;
     }
-    CCreature* pHenchman = g_pAppBase->m_pCampaign->GetCreature(m_aHenchmen[nHenchman].m_oidHenchman);
+    CCreature* pHenchman = g_pAppBase->GetCampaign()->GetCreature(m_aHenchmen[nHenchman].m_oidHenchman);
     if (pHenchman && pHenchman->m_oidSelf.GetPersistant())
     {
         EXOWARNING(FALSE, "GetHenchmanObject: Trying to use a static creature with reserved henchman tag! Henchman should only be dynamic!");
@@ -8344,7 +8344,7 @@ void CPlayerCreature::StartCombatCameraTransition()
         {
             for (int nParticipant = 0; nParticipant < pArea->m_pCombatAreaInfo->m_lParticipants.num; nParticipant++)
             {
-                CCreature* pCreature = g_pAppBase->m_pCampaign->GetCreature(pArea->m_pCombatAreaInfo->GetParticipant(nParticipant));
+                CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(pArea->m_pCombatAreaInfo->GetParticipant(nParticipant));
                 if (pCreature)
                 {
                     pCreature->SetStatus(STATUS_CAMERA_TRANSITION, TRUE, (unsigned int)-1, 2.0f);
@@ -8364,7 +8364,7 @@ void CPlayerCreature::EndCombatCameraTransition()
         {
             for (int nParticipant = 0; nParticipant < pArea->m_pCombatAreaInfo->m_lParticipants.num; nParticipant++)
             {
-                CCreature* pCreature = g_pAppBase->m_pCampaign->GetCreature(pArea->m_pCombatAreaInfo->GetParticipant(nParticipant));
+                CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(pArea->m_pCombatAreaInfo->GetParticipant(nParticipant));
                 if (pCreature)
                 {
                     pCreature->SetStatus(STATUS_CAMERA_TRANSITION, FALSE, (unsigned int)-1, 2.0f);
@@ -8463,11 +8463,11 @@ void CCamTransitionManager::StartCombatEndTransition(CPlayerCreature* pPlayer)
     pPlayer->DeactivateProjectiles();
     if (pPlayer->m_bIgnoreCombatEndTransition)
     {
-        g_pAppBase->m_pCombat->DeactivatePlayerCombatAreas(TRUE);
+        g_pAppBase->GetCombat()->DeactivatePlayerCombatAreas(TRUE);
     }
     else
     {
-        g_pAppBase->m_pCombat->m_pCombatInput->Reset();
+        g_pAppBase->GetCombat()->m_pCombatInput->Reset();
         m_pTransitionInput = new CInputTypeManager(INPUT_TYPE_TRANSITION);
     }
 }

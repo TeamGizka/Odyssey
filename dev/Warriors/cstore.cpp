@@ -50,44 +50,44 @@ BOOL CStore::Save(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004F9C70
 void CStore::OpenStore()
 {
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_STORE))
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STORE))
     {
         return;
     }
 
-    g_pAppBase->m_pGuiManager->ShowAllInGameGUIs(FALSE, STORE_HIDE_REASON);
+    g_pAppBase->GetGuiManager()->ShowAllInGameGUIs(FALSE, STORE_HIDE_REASON);
     CFloatyManager().ShowAllElements(FALSE, STORE_HIDE_REASON);
     //
 
-    g_pAppBase->m_pGuiManager->NewPanel(PANEL_STORE, 0);
-    ((CPanelStore*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_STORE))->SetStore(this);
-    ((CPanelStore*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_STORE))->SetPlayerInventoryItems();
-    ((CPanelStore*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_STORE))->SetStoreItems();
-    g_pAppBase->m_pGuiManager->GetPanel(PANEL_STORE)->SetVisible(TRUE);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_STORE, 0);
+    ((CPanelStore*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STORE))->SetStore(this);
+    ((CPanelStore*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STORE))->SetPlayerInventoryItems();
+    ((CPanelStore*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STORE))->SetStoreItems();
+    g_pAppBase->GetGuiManager()->GetPanel(PANEL_STORE)->SetVisible(TRUE);
 
     CScriptEvent* pScriptEvent = new CScriptEvent;
     pScriptEvent->m_nType = SCRIPTEVENT_TYPE_OPENSTORE;
     pScriptEvent->SetObjectID(0, m_oidSelf.m_nId);
-    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
 }
 
 // PC 0x004F9DF0
 void CStore::CloseStore()
 {
-    if (!g_pAppBase->m_pGuiManager->GetPanel(PANEL_STORE))
+    if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_STORE))
     {
         return;
     }
 
-    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_STORE);
-    g_pAppBase->m_pGuiManager->ShowAllInGameGUIs(TRUE, STORE_HIDE_REASON);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_STORE);
+    g_pAppBase->GetGuiManager()->ShowAllInGameGUIs(TRUE, STORE_HIDE_REASON);
     CFloatyManager().ShowAllElements(TRUE, STORE_HIDE_REASON);
     //
 
     CScriptEvent* pScriptEvent = new CScriptEvent;
     pScriptEvent->m_nType = SCRIPTEVENT_TYPE_CLOSESTORE;
     pScriptEvent->SetObjectID(0, m_oidSelf.m_nId);
-    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
 }
 
 // PC 0x004F9FA0
