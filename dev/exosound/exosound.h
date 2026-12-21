@@ -15,6 +15,10 @@ class CAurCamera;
 #define SOUND_VOLUME_BOOST              600
 #define SOUND_FADE_STEPS                5
 #define SOUND_LOOP_FOREVER              0xFFFF
+#define SOUND_INVALID                   0xFFFFFFFF
+
+// The bank of the music
+#define SOUND_BANK_MUSIC                54
 
 // The parameters of a playing cue
 #define SOUND_PARAM_VOLUME              1
@@ -101,12 +105,24 @@ struct CSoundProperties
     bool m_b3D;                             // +345, name inferred: the distance counts only then
 };
 
+// How the music changes from one variation to another (24 bytes)
+struct CSoundTransition
+{
+    int m_nFromVariation;                   // +0
+    int m_nToVariation;                     // +4
+    int m_nVariation;                       // +8, played between the two, -1 when there is none
+    unsigned char m_pReserved12[4];         // +12, not named yet
+    unsigned long m_nFadeInTime;            // +16, in milliseconds
+    unsigned long m_nFadeOutTime;           // +20
+};
+
 // One of the variations of a cue (48 bytes)
 struct CSoundVariation
 {
     unsigned char m_pReserved0[36];         // +0, not named yet
     CSoundProperties* m_pProperties;        // +36
-    unsigned char m_pReserved40[8];         // +40, not named yet
+    int m_nMaxValue;                        // +40, the values of the music state that select it
+    int m_nMinValue;                        // +44
 };
 
 // A cue of the sound banks: its variations and its name (60 bytes)
@@ -122,8 +138,8 @@ public:
     int m_nNumVariations;                   // +20
     CSoundVariation* m_pVariations;         // +24
     unsigned char m_pReserved28[4];         // +28, not named yet
-    int m_nNumTracks;                       // +32, name inferred: an owned array like the variations
-    void* m_pTracks;                        // +36
+    unsigned int m_nNumTransitions;         // +32
+    CSoundTransition* m_pTransitions;       // +36, between the variations of the music
     CExoString m_sName;                     // +40
     float m_fMaxDistance;                   // +52
     int m_bLooping;                         // +56
@@ -187,7 +203,7 @@ struct CWaveBankData
     unsigned char m_pReserved0[32];         // +0, not named yet
     unsigned int m_nNumWaves;               // +32
     struct CWaveData* m_pWaves;             // +36
-    bool m_bReserved40;                     // +40, not named yet
+    bool m_bStreamed;                       // +40, the waves are read from the file while they play
     bool m_bReserved41;                     // +41, not named yet
 };
 
@@ -321,7 +337,7 @@ void SoundLog(const char* szFormat, ...);
 bool SOUNDAPI_SetNotification(unsigned long nNotification, int nType, _PCSoundCue* pCue, void* pUserData);
 unsigned int SOUNDAPI_GetParam(unsigned long nSound, int nParam);
 void SOUNDAPI_SetParam(unsigned long nSound, int nParam, int nValue);
-void SOUNDAPI_Stop(unsigned long nSound); void SOUNDAPI_StopAll();
+void SOUNDAPI_Stop(unsigned long nSound); void SOUNDAPI_StopAll(); void SOUNDAPI_SetNoSound(int bNoSound);
 void SOUNDAPI_Unload(unsigned long nSound);
 void SOUNDAPI_PauseAll(bool bPause);
 void SOUNDAPI_Pause(unsigned long nSound, bool bPause);
@@ -343,6 +359,8 @@ void SOUNDAPI_Set3DParam(unsigned long nSound, int nParam, float fX, float fY, f
 // The voice a source plays through
 struct CSoundVoice
 {
+    CSoundVoice() { m_pSoundSource = NULL; }
+
     CSoundSource* m_pSoundSource;           // +0
 };
 
@@ -446,6 +464,8 @@ struct CEnvironmentalAudioPreset
 class CExoSound
 {
 public:
+    CExoSound();
+    BOOL LoadSoundCueList();
     BOOL AcquireVOSoundBank(const CExoString& sConversation, CVOSoundBank** ppVOSoundBank);
     void UnacquireVOSoundBank(CVOSoundBank** ppVOSoundBank);
     BOOL PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* pSoundCue, const CExoString& sVoiceOver);
@@ -473,6 +493,7 @@ public:
     void Resume();
     BOOL Play2DOneShotCue(const CExoString& sCue, unsigned long nFlags);
     void Play3DOneShotCue(const CExoString& sCue, Vector vPosition, unsigned long nFlags);
+    void SetMusicVariation(int nVariation) { m_nMusicVariation = nVariation; }
     void SetMusicState(unsigned short nState, int bImmediate, int bForce);
     void SetNormalMusicState(unsigned short nState);
     void SetCombatMusicState(unsigned short nState);
@@ -517,9 +538,9 @@ public:
     CExoArrayList<CSoundDelay*> m_lInterruptedCues; // +528, name inferred: played again when the audio starts
     bool m_bRestartCues;                    // +540
     CExoArrayList<CSoundDelay*> m_lDelayedCues; // +544
-    unsigned char m_pReserved556[4];        // +556, not named yet
+    int m_nReserved556;                     // +556, not named yet
     CExoArrayList<_PCSoundCue*> m_lReserved560; // +560, not named yet: these cues are not freed when they stop
-    unsigned char m_pReserved572[12];       // +572, not named yet
+    CExoArrayList<CSoundBank*> m_lReserved572; // +572, not named yet: the banks of the cues in m_lReserved560
     CExoArrayList<CSoundSource*> m_lOneShotSources; // +584
     CExoArrayList<CSoundFade*> m_lSoundFades; // +596
     int m_bAudioStarted;                    // +608
@@ -536,12 +557,12 @@ public:
     float m_fMusicVolumeSetting;            // +676, as it was set, before it is scaled
     unsigned short m_nNormalMusicState;     // +680
     unsigned short m_nNextMusicState;       // +682
-    unsigned char m_pReserved684[4];        // +684, not named yet
+    int m_nReserved684;                     // +684, not named yet
     CSoundCueBank* m_pSoundCues;            // +688
     int m_nNumSoundCues;                    // +692
     CSoundBank* m_pSoundBanks;              // +696
     CWaveBank* m_pWaveBanks;                // +700
-    unsigned char m_pReserved704[4];        // +704, not named yet
+    CWaveBank* m_pBlankWaveBank;            // +704
     unsigned int m_nNumSoundBanks;          // +708
     unsigned int m_nNumWaveBanks;           // +712
     int m_bSlowModeStarting;                // +716
@@ -555,22 +576,37 @@ public:
     int m_bSlowModeFade;                    // +748
     unsigned short m_nMusicState;           // +752
     unsigned short m_nCombatMusicState;     // +754
-    unsigned char m_pReserved756[8];        // +756, not named yet
+    int m_nMusicVariation;                  // +756
+    unsigned char m_pReserved760[4];        // +760, not named yet
     int m_nPauseCount;                      // +764
     int m_bAmbientPaused;                   // +768
     int m_nMusicPauseCount;                 // +772
     int m_bForceMusicState;                 // +776
     int m_bDisableMusicStateChanges;        // +780
     int m_nEnvironment;                     // +784
-    unsigned char m_pReserved788[24];       // +788, not named yet
+    int m_nAreaEnvironment;                 // +788, of the trigger the player stands in
+    int m_nReserved792;                     // +792, not named yet
+    int m_nReserved796;                     // +796, not named yet
+    float m_fReserved800;                   // +800, not named yet
+    float m_fReserved804;                   // +804, not named yet
+    float m_fReserved808;                   // +808, not named yet
     int m_nObstructionVolume;               // +812
-    unsigned char m_pReserved816[12];       // +816, not named yet
+    float m_fReserved816;                   // +816, not named yet
+    unsigned int m_nObstructionTime;        // +820, spent on the obstruction in this update
+    unsigned int m_nObstructionVoice;       // +824, the voice the next update starts with
     int m_nObstructionStep;                 // +828
     int m_bReserved832;                     // +832, not named yet: the sounds stay paused while it is set
     CExoArrayList<CSoundCue*> m_l2DSoundCues; // +836
-    unsigned char m_pReserved848[8];        // +848, not named yet
-    _PCSoundCue* m_pMusicCue;               // +856
-    unsigned char m_pReserved860[116];      // +860, not named yet
+    CSoundCue m_cMusicCue;                  // +848
+    unsigned long m_nFadeOutSound;          // +940, the music that fades out
+    unsigned long m_nTransitionSound;       // +944, the music whose end the next variation waits for
+    CSoundTransition* m_pMusicTransition;   // +948
+    bool m_bFadeOut;                        // +952
+    unsigned long m_nFadeOutStart;          // +956
+    unsigned long m_nFadeOutEnd;            // +960
+    bool m_bFadeIn;                         // +964
+    unsigned long m_nFadeInStart;           // +968
+    unsigned long m_nFadeInEnd;             // +972
     CSoundCue m_cCutsceneCue;               // +976
     unsigned int m_nNumCutsceneLipLists;    // +1068
     int m_bCutsceneSoundReady;              // +1072
@@ -582,7 +618,7 @@ public:
     CEnvironmentalAudioPreset* m_pEnvironment; // +1096
     CExoArrayList<CSoundSet*> m_lSoundSets; // +1100
     CExoArrayList<CVOSoundBank*> m_lVOSoundBanks; // +1112
-    unsigned char m_pReserved1124[4];       // +1124, not named yet
+    int m_nReserved1124;                    // +1124, not named yet
     CSoundLimiter m_cSoundLimiter;          // +1128
 };
 

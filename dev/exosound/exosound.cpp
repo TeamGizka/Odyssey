@@ -7,13 +7,19 @@
 #include "../Warriors/cgameobject_soundsource.h"
 #include "../Warriors/worldtimer.h"
 #include "../Warriors/cgameoptions.h"
+#include "../CommonInclude/Lti/SettingsSerializer.h"
+#include <windows.h>
+#include <objbase.h>
+#include <float.h>
 #include <math.h>
 #include <stdlib.h>
 
 // The states of the music
 #define MUSIC_STATE_FOCUS           3100
+#define MUSIC_STATE_COMBAT          3300
 #define MUSIC_STATE_COMBAT_END      5100
 #define MUSIC_STATE_CUTSCENE        9400
+#define MUSIC_STATE_DEFAULT         9450
 
 // How long the change to the slow mode takes, in milliseconds
 #define SLOWMODE_CHANGE_TIME        500
@@ -24,14 +30,131 @@
 // The number of digits in the name of the lip data
 #define LIP_NAME_LENGTH             6
 
+// The window of the game and whether it is active
+extern HWND g_hWnd;
+extern int WindowActive;
+
+// Starts the sound output
+void SOUNDAPI_Init(HWND hWindow, bool bPriority);
+
 bool g_bMuteAllSounds = false;
 static bool g_bOutOfVoices = false;
 
 // Set while the cues that were interrupted are played again
-bool g_bRestartingCues = false;
+bool bPlayingWaitSounds = false;
 int g_bAudioEnabled = TRUE;
+
+// Set while a transition of the music is prepared
+bool bSettingUpTransition = false;
 bool EnvironmentalFXEnabled = true;
-// TODO 0x0066C0B0 CExoSound::CExoSound()
+// PC 0x0066C0B0
+CExoSound::CExoSound()
+{
+    m_bAudioStarted = FALSE;
+    m_fListenerVolume = 1.0f;
+    m_fMusicVolume = 1.0f;
+    m_fSliderVolume = 1.0f;
+    m_bRestartCues = true;
+    m_lInterruptedCues.RemoveAll();
+    m_lDelayedCues.RemoveAll();
+    m_lReserved560.RemoveAll();
+    m_lReserved572.RemoveAll();
+    m_lOneShotSources.RemoveAll();
+    m_cMusicCue.Init();
+    m_cCutsceneCue.Init();
+    m_nFadeOutSound = SOUND_INVALID;
+    m_nTransitionSound = SOUND_INVALID;
+    m_pMusicTransition = NULL;
+    m_bFadeOut = false;
+    m_nFadeOutStart = 0;
+    m_nFadeOutEnd = 0;
+    m_bFadeIn = false;
+    m_nFadeInStart = 0;
+    m_nFadeInEnd = 0;
+    EnvironmentalFXEnabled = SettingsSerializer::GetSetting("Sound", "EnviroFX", 1, false, true) != 0;
+    m_nNextMusicState = 0;
+    m_nNormalMusicState = 0;
+    m_bDisableMusicStateChanges = FALSE;
+    m_pSoundCues = NULL;
+    m_pSoundBanks = NULL;
+    m_pWaveBanks = NULL;
+    m_pBlankWaveBank = NULL;
+    m_nNumSoundBanks = 0;
+    m_nNumWaveBanks = 0;
+    m_pEnvironments = NULL;
+    m_nNumEnvironments = 0;
+    m_pEnvironment = NULL;
+    m_nAreaEnvironment = -1;
+    m_nMusicState = 0;
+    m_nCombatMusicState = MUSIC_STATE_COMBAT;
+    m_fMicDistance = 0.0f;
+    m_nReserved684 = 0;
+    m_nPauseCount = 0;
+    m_bAmbientPaused = FALSE;
+    m_nMusicPauseCount = 0;
+    m_bForceMusicState = TRUE;
+    m_nEnvironment = 0;
+    m_nSlowModeTimeOfDay = 0;
+    m_nSlowModeCalendarDay = 0;
+    m_bSlowModeStarting = FALSE;
+    m_bSlowModeEnding = FALSE;
+    m_bSlowMode = FALSE;
+    m_nSlowModeTime = SLOWMODE_CHANGE_TIME;
+    m_fSlowModePitch = 0.0f;
+    m_fReserved800 = 0.1f;
+    m_fReserved804 = 0.1f;
+    m_fReserved808 = 0.1f;
+    m_nObstructionVolume = -1000;
+    m_fReserved816 = 0.3f;
+    m_nObstructionTime = 0;
+    m_nObstructionVoice = 0;
+    m_nObstructionStep = -1500;
+    m_nReserved792 = 0;
+    m_nReserved796 = 0;
+    m_nReserved1124 = -1;
+    m_bUpdateThreadStopped = TRUE;
+    m_bReserved832 = FALSE;
+    m_nNumCutsceneLipLists = 0;
+    m_pCutsceneLipLists = NULL;
+    m_pCutsceneLipList = NULL;
+    m_bCutsceneSoundReady = FALSE;
+    if (!LoadSoundCueList())
+        return;
+    if (FAILED(CoInitialize(NULL)))
+        return;
+
+    if (SettingsSerializer::GetSetting("Sound", "NoSound", 0, false, true))
+    {
+        g_bMuteAllSounds = true;
+        SOUNDAPI_SetNoSound(TRUE);
+    }
+    SOUNDAPI_Init(g_hWnd, true);
+    SetListenerVolume(0.9f);
+    m_nReserved556 = 0;
+    memset(m_aVoices, 0, sizeof(m_aVoices));
+    LoadEnvironmentalAudioPresets();
+    m_bAudioStarted = TRUE;
+    g_pExoSound = this;
+
+    m_pBlankWaveBank = new CWaveBank;
+    if (m_pBlankWaveBank != NULL)
+    {
+        m_pBlankWaveBank->SetName("Blank");
+        m_pBlankWaveBank->Activate(FALSE, "", FALSE);
+    }
+    ActivateWaveBank("GUI", FALSE);
+    ActivateSoundBank("GUI", FALSE);
+    ActivateWaveBank("GUISTREAM", TRUE);
+    ActivateSoundBank("GUISTREAM", TRUE);
+    ActivateWaveBank("COMBATBANK", TRUE);
+    ActivateSoundBank("COMBATBANK", TRUE);
+    ActivateWaveBank("VFX", TRUE);
+    ActivateSoundBank("VFX", TRUE);
+    ActivateWaveBank("MUSICBANK", TRUE);
+    ActivateSoundBank("MUSICBANK", TRUE);
+    SetEnvironment(0);
+}
+
 // TODO 0x0066A950 CExoSound::LoadSoundCueList()
 
 // PC 0x006695B0
@@ -134,7 +257,7 @@ void CExoSound::StartAudio()
         {
             int nNumCues = g_pExoSound->m_lInterruptedCues.num;
             int i;
-            g_bRestartingCues = true;
+            bPlayingWaitSounds = true;
             for (i = 0; i < nNumCues; i++)
             {
                 CSoundDelay* pInterrupted = g_pExoSound->m_lInterruptedCues[i];
@@ -152,7 +275,7 @@ void CExoSound::StartAudio()
                     }
                 }
             }
-            g_bRestartingCues = false;
+            bPlayingWaitSounds = false;
             for (i = 0; i < nNumCues; i++)
             {
                 delete m_lInterruptedCues[i];
@@ -206,7 +329,7 @@ void CExoSound::SetMusicVolume(float fVolume)
         }
         if (!bTurnedOff)
         {
-            _PCSoundCue* pCue = m_pMusicCue;
+            _PCSoundCue* pCue = m_cMusicCue.m_pCue;
             if (pCue != NULL && pCue->m_nNotification != -1)
             {
                 if (g_bMuteAllSounds)
@@ -232,7 +355,188 @@ void CExoSound::ActivateUpdateThread()
     m_bUpdateThreadStopped = FALSE;
 }
 
-// TODO 0x0066E0C0 CExoSound::InitMusic(int)
+// PC 0x0066E0C0
+void CExoSound::InitMusic(int bMiniGame)
+{
+    bool bTransition = false;
+    if (!m_bAudioStarted)
+        return;
+    bool bSetVolume = true;
+    bool bRestartCues = m_bRestartCues;
+    SetMusicVolume(g_pAppBase->GetGameOptions()->GetMusicVolume() * 0.01f);
+    m_bRestartCues = false;
+    if (bMiniGame)
+    {
+        _PCSoundCue* pCue = m_cMusicCue.m_pCue;
+        if (pCue != NULL && pCue->m_nNotification != SOUND_INVALID)
+        {
+            SOUNDAPI_Stop(pCue->m_nNotification);
+            if (m_cMusicCue.m_pSoundBank != NULL && m_cMusicCue.m_pSoundBank->m_pData != NULL && m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData != NULL)
+            {
+                if (m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData->m_bStreamed && pCue->m_nNotification != SOUND_INVALID)
+                {
+                    SOUNDAPI_Stop(pCue->m_nNotification);
+                    SOUNDAPI_Unload(pCue->m_nNotification);
+                }
+                pCue->m_nNotification = SOUND_INVALID;
+                pCue->m_pWave->m_nSound = SOUND_INVALID;
+                delete pCue;
+                m_cMusicCue.m_pCue = NULL;
+            }
+        }
+        SetMusicVariation(0);
+        Play2DCue(&m_cMusicCue, "mg_music", -1, TRUE, FALSE);
+    }
+    else
+    {
+        if (m_nNormalMusicState == 0 && m_nNextMusicState == 0 && m_nMusicState == 0)
+        {
+            m_nNormalMusicState = MUSIC_STATE_DEFAULT;
+            m_nNextMusicState = MUSIC_STATE_DEFAULT;
+        }
+        if (m_nMusicState != 0)
+        {
+            SetInteractiveAudioVariable(0, m_nMusicState);
+        }
+        else
+        {
+            CSoundBankData* pMusicBank = m_pSoundBanks[SOUND_BANK_MUSIC].m_pData;
+            _PCSoundCue* pMusic = pMusicBank->m_lCues[0];
+            CSoundCueBank* pCueBank = pMusic->m_pCueData;
+            for (unsigned int j = 0; j < pCueBank->m_nNumTransitions; j++)
+            {
+                CSoundTransition* pTransition = &pCueBank->m_pTransitions[j];
+                if (pTransition->m_nFromVariation == -1 && pTransition->m_nToVariation == 0)
+                {
+                    bTransition = true;
+                    m_pMusicTransition = pTransition;
+                    bSettingUpTransition = true;
+                    break;
+                }
+            }
+
+            // End what is left of the last transition
+            if (m_nTransitionSound != SOUND_INVALID)
+                m_nTransitionSound = SOUND_INVALID;
+            if (m_bFadeOut)
+            {
+                if (m_nFadeOutSound != SOUND_INVALID)
+                {
+                    SOUNDAPI_Stop(m_nFadeOutSound);
+                    SOUNDAPI_Unload(m_nFadeOutSound);
+                    m_nFadeOutSound = SOUND_INVALID;
+                }
+                m_bFadeOut = false;
+            }
+            if (m_bFadeIn)
+                m_bFadeIn = false;
+
+            // The music that plays fades out or stops
+            if (bTransition && m_pMusicTransition->m_nFadeOutTime != 0)
+            {
+                if (m_cMusicCue.m_pCue != NULL)
+                {
+                    m_nFadeOutSound = m_cMusicCue.m_pCue->m_nNotification;
+                    m_nFadeOutStart = GetTickCount();
+                    m_nFadeOutEnd = m_nFadeOutStart + m_pMusicTransition->m_nFadeOutTime;
+                    m_cMusicCue.m_pCue->m_nNotification = SOUND_INVALID;
+                    m_bFadeOut = true;
+                }
+            }
+            else
+            {
+                _PCSoundCue* pCue = m_cMusicCue.m_pCue;
+                if (pCue != NULL && pCue->m_nNotification != SOUND_INVALID)
+                {
+                    SOUNDAPI_Stop(pCue->m_nNotification);
+                    if (m_cMusicCue.m_pSoundBank != NULL && m_cMusicCue.m_pSoundBank->m_pData != NULL && m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData != NULL)
+                    {
+                        if (m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData->m_bStreamed && pCue->m_nNotification != SOUND_INVALID)
+                        {
+                            SOUNDAPI_Stop(pCue->m_nNotification);
+                            SOUNDAPI_Unload(pCue->m_nNotification);
+                        }
+                        pCue->m_nNotification = SOUND_INVALID;
+                        pCue->m_pWave->m_nSound = SOUND_INVALID;
+                        delete pCue;
+                        m_cMusicCue.m_pCue = NULL;
+                    }
+                }
+            }
+
+            if (bTransition && m_pMusicTransition->m_nVariation != -1)
+            {
+                if (pMusic->m_pCueData != NULL)
+                    pMusic->m_pCueData->m_bLooping = pMusic->m_pCueData->m_pVariations[m_pMusicTransition->m_nVariation].m_pProperties->m_nLoopCount == SOUND_LOOP_FOREVER;
+                SetMusicVariation(m_pMusicTransition->m_nVariation);
+                Play2DCue(&m_cMusicCue, "music", -1, TRUE, FALSE);
+                SetMusicVariation(m_pMusicTransition->m_nToVariation);
+                _PCSoundCue* pCue = m_cMusicCue.m_pCue;
+                if (pCue->m_nNotification != SOUND_INVALID)
+                {
+                    m_nTransitionSound = pCue->m_nNotification;
+                    SOUNDAPI_SetNotification(pCue->m_nNotification, -1, pCue, &m_pSoundBanks[SOUND_BANK_MUSIC]);
+                }
+            }
+            else
+            {
+                if (pMusic->m_pCueData != NULL && pMusic->m_pCueData->m_pVariations[0].m_pProperties->m_nLoopCount == SOUND_LOOP_FOREVER)
+                    pMusic->m_pCueData->m_bLooping = TRUE;
+                SetMusicVariation(0);
+                Play2DCue(&m_cMusicCue, "music", -1, TRUE, FALSE);
+            }
+            if (bTransition && m_pMusicTransition->m_nFadeInTime != 0 && m_pMusicTransition->m_nVariation == -1)
+            {
+                if (m_cMusicCue.m_pCue == NULL)
+                    return;
+                if (m_cMusicCue.m_pCue->m_nNotification != SOUND_INVALID)
+                    SOUNDAPI_SetParam(m_cMusicCue.m_pCue->m_nNotification, SOUND_PARAM_VOLUME, SOUND_VOLUME_MUTE);
+                m_nFadeInStart = GetTickCount();
+                m_nFadeInEnd = m_nFadeInStart + m_pMusicTransition->m_nFadeInTime;
+                m_bFadeIn = true;
+                bSetVolume = false;
+            }
+        }
+    }
+    if (bSetVolume)
+        SetMusicVolume(m_fMusicVolumeSetting);
+    bSettingUpTransition = false;
+    m_bRestartCues = true;
+    if (WindowActive)
+    {
+        m_bRestartCues = false;
+        if (bRestartCues)
+        {
+            int nNumCues = g_pExoSound->m_lInterruptedCues.num;
+            int i;
+            bPlayingWaitSounds = true;
+            for (i = 0; i < nNumCues; i++)
+            {
+                CSoundDelay* pInterrupted = g_pExoSound->m_lInterruptedCues[i];
+                if (pInterrupted != NULL)
+                {
+                    unsigned int nResult = 0;
+                    _PCSoundCue* pCue = pInterrupted->m_pCue;
+                    if (pCue != NULL)
+                    {
+                        pCue->m_pCueData->m_sName.CStr();
+                        if (pInterrupted->m_pSoundBank->PlayCue(pInterrupted->m_pSource, pCue->m_pCueData->m_nCue, &pCue, FALSE, FALSE, nResult) && !pCue->m_pCueData->m_bLooping)
+                        {
+                            SOUNDAPI_SetNotification(pCue->m_nNotification, -1, pCue, pInterrupted->m_pSoundBank);
+                        }
+                    }
+                }
+            }
+            bPlayingWaitSounds = false;
+            for (i = 0; i < nNumCues; i++)
+            {
+                delete m_lInterruptedCues[i];
+                m_lInterruptedCues[i] = NULL;
+            }
+            m_lInterruptedCues.RemoveAll();
+        }
+    }
+}
 
 // PC 0x0066CB10
 BOOL CExoSound::Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned int nVariation, int bPaused, int bCutscene)
@@ -315,7 +619,139 @@ BOOL CExoSound::Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned int 
     return nResult;
 }
 
-// TODO 0x0066CFA0 CExoSound::SetInteractiveAudioVariable(unsigned int, unsigned short)
+// PC 0x0066CFA0
+void CExoSound::SetInteractiveAudioVariable(unsigned int nVariable, unsigned short nValue)
+{
+    if (!IsAudioStarted() || nVariable > 0xFFFE)
+        return;
+    if ((float)nValue > FLT_MAX || nVariable != 0)
+        return;
+
+    int nVariation = -1;
+    bool bTransition = false;
+    CSoundBankData* pMusicBank = m_pSoundBanks[SOUND_BANK_MUSIC].m_pData;
+    _PCSoundCue* pMusic = pMusicBank->m_lCues[0];
+    CSoundCueBank* pCueBank = pMusic->m_pCueData;
+    int nNumVariations = pCueBank->m_nNumVariations;
+    if (nValue != 0)
+    {
+        for (int i = 0; i < nNumVariations; i++)
+        {
+            CSoundVariation* pVariation = &pCueBank->m_pVariations[i];
+            if (pVariation == NULL)
+                return;
+            if (nValue <= pVariation->m_nMaxValue && nValue >= pVariation->m_nMinValue)
+            {
+                nVariation = i;
+                break;
+            }
+        }
+    }
+    for (unsigned int j = 0; j < pCueBank->m_nNumTransitions; j++)
+    {
+        CSoundTransition* pTransition = &pCueBank->m_pTransitions[j];
+        if (pTransition->m_nFromVariation == m_nMusicVariation && pTransition->m_nToVariation == nVariation)
+        {
+            bTransition = true;
+            m_pMusicTransition = pTransition;
+            bSettingUpTransition = true;
+            break;
+        }
+    }
+
+    // End what is left of the last transition
+    if (m_nTransitionSound != SOUND_INVALID)
+        m_nTransitionSound = SOUND_INVALID;
+    if (m_bFadeOut)
+    {
+        if (m_nFadeOutSound != SOUND_INVALID)
+        {
+            SOUNDAPI_Stop(m_nFadeOutSound);
+            SOUNDAPI_Unload(m_nFadeOutSound);
+            m_nFadeOutSound = SOUND_INVALID;
+        }
+        m_bFadeOut = false;
+    }
+    if (m_bFadeIn)
+        m_bFadeIn = false;
+
+    // The music that plays fades out or stops
+    if (bTransition && m_pMusicTransition->m_nFadeOutTime != 0)
+    {
+        if (m_cMusicCue.m_pCue != NULL)
+        {
+            m_nFadeOutSound = m_cMusicCue.m_pCue->m_nNotification;
+            m_nFadeOutStart = GetTickCount();
+            m_nFadeOutEnd = m_nFadeOutStart + m_pMusicTransition->m_nFadeOutTime;
+            m_cMusicCue.m_pCue->m_nNotification = SOUND_INVALID;
+            m_bFadeOut = true;
+        }
+    }
+    else
+    {
+        _PCSoundCue* pCue = m_cMusicCue.m_pCue;
+        if (pCue != NULL && pCue->m_nNotification != SOUND_INVALID)
+        {
+            SOUNDAPI_Stop(pCue->m_nNotification);
+            if (m_cMusicCue.m_pSoundBank != NULL && m_cMusicCue.m_pSoundBank->m_pData != NULL && m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData != NULL)
+            {
+                if (m_cMusicCue.m_pSoundBank->m_pData->m_pWaveBankData->m_bStreamed)
+                {
+                    SOUNDAPI_Stop(pCue->m_nNotification);
+                    SOUNDAPI_Unload(pCue->m_nNotification);
+                }
+                pCue->m_nNotification = SOUND_INVALID;
+                pCue->m_pWave->m_nSound = SOUND_INVALID;
+                delete pCue;
+                m_cMusicCue.m_pCue = NULL;
+            }
+        }
+    }
+
+    if (nValue == 0)
+    {
+        SetMusicVariation(-1);
+    }
+    else if (nVariation != -1)
+    {
+        if (bTransition && m_pMusicTransition->m_nVariation != -1)
+        {
+            if (pMusic->m_pCueData != NULL)
+                pMusic->m_pCueData->m_bLooping = pMusic->m_pCueData->m_pVariations[m_pMusicTransition->m_nVariation].m_pProperties->m_nLoopCount == SOUND_LOOP_FOREVER;
+            SetMusicVariation(m_pMusicTransition->m_nVariation);
+            Play2DCue(&m_cMusicCue, "music", -1, TRUE, FALSE);
+            SetMusicVariation(m_pMusicTransition->m_nToVariation);
+            _PCSoundCue* pCue = m_cMusicCue.m_pCue;
+            if (pCue != NULL && pCue->m_nNotification != SOUND_INVALID)
+            {
+                m_nTransitionSound = pCue->m_nNotification;
+                SOUNDAPI_SetNotification(pCue->m_nNotification, -1, pCue, &m_pSoundBanks[SOUND_BANK_MUSIC]);
+            }
+        }
+        else
+        {
+            if (pMusic->m_pCueData != NULL && pMusic->m_pCueData->m_pVariations[nVariation].m_pProperties->m_nLoopCount == SOUND_LOOP_FOREVER)
+                pMusic->m_pCueData->m_bLooping = TRUE;
+            SetMusicVariation(nVariation);
+            Play2DCue(&m_cMusicCue, pMusic->m_pCueData->m_sName, -1, TRUE, FALSE);
+        }
+        if (bTransition && m_pMusicTransition->m_nFadeInTime != 0 && m_pMusicTransition->m_nVariation == -1)
+        {
+            if (m_cMusicCue.m_pCue == NULL)
+                return;
+            if (m_cMusicCue.m_pCue->m_nNotification != SOUND_INVALID)
+                SOUNDAPI_SetParam(m_cMusicCue.m_pCue->m_nNotification, SOUND_PARAM_VOLUME, SOUND_VOLUME_MUTE);
+            m_nFadeInStart = GetTickCount();
+            m_nFadeInEnd = m_nFadeInStart + m_pMusicTransition->m_nFadeInTime;
+            m_bFadeIn = true;
+        }
+        else
+        {
+            SetMusicVolume(m_fMusicVolumeSetting);
+        }
+    }
+    bSettingUpTransition = false;
+}
 
 // PC 0x00669280
 void CExoSound::SetMusicState(unsigned short nState, int bImmediate, int bForce)
@@ -414,7 +850,7 @@ void CExoSound::Pause(int bMusic)
 {
     if (m_bAudioStarted)
     {
-        _PCSoundCue* pMusicCue = m_pMusicCue;
+        _PCSoundCue* pMusicCue = m_cMusicCue.m_pCue;
         if (m_nPauseCount == 0)
         {
             SOUNDAPI_PauseAll(true);
@@ -1053,442 +1489,6 @@ void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -6709,14 +6709,14 @@ CSoundCueBank::~CSoundCueBank()
         }
         m_nNumVariations = 0;
     }
-    if (m_nNumTracks != 0)
+    if (m_nNumTransitions != 0)
     {
-        if (m_pTracks != NULL)
+        if (m_pTransitions != NULL)
         {
-            delete[] (char*)m_pTracks;
-            m_pTracks = NULL;
+            delete[] (char*)m_pTransitions;
+            m_pTransitions = NULL;
         }
-        m_nNumTracks = 0;
+        m_nNumTransitions = 0;
     }
 }
 
