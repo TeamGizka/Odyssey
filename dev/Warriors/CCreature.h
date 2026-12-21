@@ -15,6 +15,7 @@
 #include "ctargetingsystem.h"
 #include "cstatuslist.h"
 #include "ctransformationlist.h"
+#include "ccombatadvanimqueue.h"
 #define TEMPORARY_STYLE_EXPIRED -10
 
 class CAurObject;
@@ -138,7 +139,7 @@ public:
     int GetHeadType();
     int GetAutoBalance();
     static BOOL EnumWeapHooks(CAurPart*);
-    void PlayLoopingSound(unsigned long, int);
+    void PlayLoopingSound(CSoundCue* pCue, const CExoString& sCue, unsigned long nFlags);
     const Vector& GetDecalTint();
     void SetFavoredMove(unsigned short nFavoredMove) { m_nFavoredMove = nFavoredMove; }
     void SetRecoveryTime(unsigned short nRecoveryTime) { m_nRecoveryTime = nRecoveryTime; }
@@ -151,7 +152,7 @@ public:
     void DeleteReplayModelAnimState();
     void SetOrientationFar(const Vector& vOrientation);
     void DeregisterCombatCallbacks();
-    void SetAnimationSpeed(float, float);
+    void SetAnimationSpeed(float fTarget, float fSpeed);
     Vector GetFootPosition(ECreatureFootstep eFootstep);
     int GetStat(int);
     BOOL IsStatChangeAllowed();
@@ -193,7 +194,7 @@ public:
     void PlayHealSound();
     void PlayAttackSound();
     int SetEmotion(ECreatureEmotions, int, float);
-    int DeleteAnimBaseSafe();
+    void DeleteAnimBaseSafe();
     void ResetAppearanceType();
     void SetCombatTemplate(unsigned short);
     BOOL GetIsNeutral();
@@ -203,7 +204,7 @@ public:
     BOOL GetIsHenchman();
     BOOL CheckHexGrid();
     BOOL RemoveStyleRIM(int nStyle);
-    int SetPlotGiver(int);
+    void SetPlotGiver(int);
     void SetTravelGiver(int);
     BOOL IsBossCreature();
     void ApplyPauseType();
@@ -311,19 +312,19 @@ public:
     int SetPrecalculatedPosition(Vector const&, Vector*);
     int SaveStyles(CResGFF*, CResStruct*);
     void AnimateGob();
-    int CheckScriptedAnimation();
+    void CheckScriptedAnimation();
     int SetHealth(float, int);
-    int UpdateHenchmanHealth(float);
-    int DoDeath();
+    void UpdateHenchmanHealth(float fHealth);
+    void DoDeath();
     static void EvasionCallBack(CAurObject*, char*, void*, void*);
     static void SlamCallBack(CAurObject*, char*, void*, void*);
     int WalkUpdateLocation();
-    int RemoveCombatStatus();
-    int ExecuteScriptedMoveEffect();
+    void RemoveCombatStatus();
+    BOOL ExecuteScriptedMoveEffect();
     int ResolveHarmonicCombos(CObjectId const&, int, int);
     void DoTargettedCombatAI(CCreature*);
     void DoBackgroundCombatAI(CCreature*);
-    CGameObject* DoNonTargetAI();
+    void DoNonTargetAI();
     void AcquireImprovement(int, int, int);
     void ApplyStyleLevelUpRow(CStyleDescriptorSimple*, int);
     int ActivateNeutralBehavior();
@@ -332,16 +333,16 @@ public:
     int DoDying(int, int, int);
     void EndCombatMode(int);
     void ResolveCastSpellEffects(int, CObjectId, int, int);
-    BOOL CancelCombat(int);
+    void CancelCombat(int bForce);
     void DoCombatAI();
     void AcquireItem(int, int, int);
     void SetCombatNeutralBehavior(int);
     void CastSpell(int, CObjectId, int, int, float);
-    int SurrenderToEnemies();
-    int ApplyStyleLevelUp(CStyleDescriptorSimple*, CStyleDescriptorSimple*, C2DA*, int);
+    void SurrenderToEnemies();
+    void ApplyStyleLevelUp(CStyleDescriptorSimple*, CStyleDescriptorSimple*, C2DA*, int);
     void CheckForStyleInitialization();
     static void CombatSpellAnimationCallBack(CAurObject*, char*, void*, void*);
-    int CheckStyleList();
+    void CheckStyleList();
     void RegisterCombatCallbacks();
     int AddCastSpellActions(unsigned long, unsigned long, unsigned char);
     int AddMoveToPointAction(unsigned short, Vector, unsigned long, int, float, float, int, int);
@@ -366,7 +367,6 @@ public:
     int AcquireSpirit(int, int, int);
     int ApplyKnockbackInRadius(float, int, int);
     int ApplyStyleLevelUpChoice(CStyleDescriptorSimple*, int, int, C2DA*);
-    int CastSpell(char*, CObjectId);
     int ClearAllStatusesWithReason(unsigned short);
     int CreateKnockbackEffect(int, CObjectId const&, int);
     int DestroyGem(int, int);
@@ -411,8 +411,8 @@ public:
     StringCallBack* m_pCombatCollisionDeactivationCallBack; // +872
     StringCallBack* m_pSlamCallBack;     // +876
     StringCallBack* m_pSlamVFXCallBack;  // +880
-    int m_nReserved884;                  // +884
-    unsigned char m_pReserved888[4]; // +888, not named yet
+    StringCallBack* m_pReserved884;                 // +884, not named yet
+    StringCallBack* m_pReserved888; // +888, not named yet
     CCdFighter* m_pCdFighter;           // +892
     float m_fPersonalSpace;             // +896
     unsigned short m_nBlockAnimation;    // +900
@@ -492,30 +492,15 @@ public:
     int m_nCurrentStyleIndex;           // +1412
     int m_nCombatState;                 // +1416
     CTargetingSystem m_cTargetingSystem; // +1420
-    int m_nCombatModeState;              // +1464
-    int m_nCombatModeTarget;             // +1468
+    unsigned int m_nCombatModeState;              // +1464
+    unsigned int m_nCombatModeTarget;             // +1468
     unsigned long m_nCombatModeTimer;    // +1472
-    int m_nCombatModeRound;              // +1476
-    CObjectId m_oidLastAttacker;        // +1480
-    CObjectId m_oidLastTarget;          // +1484
-    int m_nReserved1488;                 // +1488
-    unsigned char m_nReserved1492;       // +1492
-    unsigned char m_pReserved1493[3]; // +1493, not named yet
-    float m_fReserved1496;               // +1496
-    int m_nReserved1500;                 // +1500
-    int m_nReserved1504;                 // +1504
-    int m_nReserved1508;                 // +1508
-    int m_nReserved1512;                 // +1512
-    int m_nReserved1516;                 // +1516
-    int m_nReserved1520;                 // +1520
-    int m_nReserved1524;                 // +1524
-    int m_nReserved1528;                 // +1528
-    int m_nReserved1532;                 // +1532
-    int m_nReserved1536;                 // +1536
-    int m_nReserved1540;                 // +1540
-    int m_nReserved1544;                 // +1544
-    int m_nReserved1548;                 // +1548
-    int m_nReserved1552;                 // +1552
+    unsigned int m_nCombatModeRound;              // +1476
+    CCombatAnimationElement m_cScriptedAnimation; // +1480, the animation a script holds the creature in
+    Vector m_vLastHitPosition;           // +1544
+    void SetLastCombatTarget(CObjectId oidTarget) { m_oidLastCombatTarget = oidTarget; }
+    // PC 0x00444BC0
+    void SetLastHitPosition(const Vector& vPosition) { m_vLastHitPosition = vPosition; }
     float m_fChiCharge;                  // +1556
     float m_fChiChargeTime;              // +1560
     int m_bChiModeAllowed;               // +1564
@@ -563,7 +548,7 @@ public:
     unsigned short m_nReserved1848;      // +1848
     unsigned short m_nReserved1850;      // +1850
     int m_nReserved1852;                 // +1852
-    int m_nReserved1856;                 // +1856
+    StringCallBack* m_pDeathCallBack;                 // +1856
     float m_fReserved1860;               // +1860
     int m_nReserved1864;                 // +1864
     int m_nReserved1868;                 // +1868
@@ -574,7 +559,7 @@ public:
     unsigned short m_nTurnAnimation;     // +1904
     unsigned char m_pReserved1906[2]; // +1906, not named yet
     float m_fReserved1908;               // +1908
-    int m_nReserved1912;                 // +1912
+    int m_nLastHitStyle;                 // +1912
     CObjectId m_oidLastCombatTarget;     // +1916
     int m_nNeutralBehavior;             // +1920
     unsigned char m_pReserved1924[4]; // +1924, not named yet
@@ -603,6 +588,21 @@ public:
 inline int CCreature::GetChi() { return (int)m_fChi; }
 inline int CCreature::GetDrunk() { return (int)m_fDrunk; }
 inline int CCreature::GetHealth() { return (int)m_fHealth; }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

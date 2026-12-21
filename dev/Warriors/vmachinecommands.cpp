@@ -65,7 +65,7 @@
 #include "../Aurora/aurcamera.h"
 #include "ccombatinput.h"
 #include "ccombataiqueue.h"
-#include "ccombatcollision.h"
+#include "ccombatcd.h"
 #include "cwaypoint.h"
 #include "cpanelplayerstatus.h"
 #include "cguiareatransition.h"
@@ -18296,7 +18296,7 @@ int CVirtualMachineCommands::ExecuteCommandPlayCombatAnimation(int nCommandId, i
             {
                 pCreature->m_nCombatModeRound = 0;
             }
-            *(CCombatAnimationElement*)&pCreature->m_oidLastAttacker = cElement;
+            pCreature->m_cScriptedAnimation = cElement;
             pCreature->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
         }
     }
@@ -21667,27 +21667,27 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCollision(int nCommandId, in
     {
         return 0;
     }
-    CCombatCollisionEntry* pEntries;
+    CCombatCDElement* pElements;
     int nEntries;
     if (!bCollision)
     {
         pCreature->SetStatus(STATUS_NO_COLLISION, TRUE, 0xFFFFFFFF, 2.0f);
         if (oidCreature == g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId)
         {
-            pEntries = g_pAppBase->GetCombat()->m_pCollisionManager->m_aEntries;
-            nEntries = COMBATCOLLISION_PLAYER_ENTRIES;
+            pElements = g_pAppBase->GetCombat()->m_pCombatCD->m_aPlayerElements;
+            nEntries = COMBATCD_PLAYER_ENTRIES;
         }
         else
         {
-            pEntries = g_pAppBase->GetCombat()->m_pCollisionManager->m_aEntries + COMBATCOLLISION_PLAYER_ENTRIES;
-            nEntries = COMBATCOLLISION_OTHER_ENTRIES;
+            pElements = g_pAppBase->GetCombat()->m_pCombatCD->m_aOtherElements;
+            nEntries = COMBATCD_OTHER_ENTRIES;
         }
         for (int i = 0; i < nEntries; i++)
         {
-            if (pEntries[i].m_oidOwner.m_nId == oidCreature)
+            if (pElements[i].m_oidAttacker.m_nId == oidCreature)
             {
-                pEntries[i].m_bActive = FALSE;
-                pEntries[i].m_bEnabled = FALSE;
+                pElements[i].m_bActive = FALSE;
+                pElements[i].m_bEnabled = FALSE;
             }
         }
     }
@@ -21696,20 +21696,20 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCollision(int nCommandId, in
         pCreature->SetStatus(STATUS_NO_COLLISION, FALSE, 0xFFFFFFFF, 2.0f);
         if (oidCreature == g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId)
         {
-            pEntries = g_pAppBase->GetCombat()->m_pCollisionManager->m_aEntries;
-            nEntries = COMBATCOLLISION_PLAYER_ENTRIES;
+            pElements = g_pAppBase->GetCombat()->m_pCombatCD->m_aPlayerElements;
+            nEntries = COMBATCD_PLAYER_ENTRIES;
         }
         else
         {
-            pEntries = g_pAppBase->GetCombat()->m_pCollisionManager->m_aEntries + COMBATCOLLISION_PLAYER_ENTRIES;
-            nEntries = COMBATCOLLISION_OTHER_ENTRIES;
+            pElements = g_pAppBase->GetCombat()->m_pCombatCD->m_aOtherElements;
+            nEntries = COMBATCD_OTHER_ENTRIES;
         }
         for (int i = 0; i < nEntries; i++)
         {
-            if (pEntries[i].m_oidOwner.m_nId == oidCreature)
+            if (pElements[i].m_oidAttacker.m_nId == oidCreature)
             {
-                pEntries[i].m_bActive = TRUE;
-                pEntries[i].m_bEnabled = TRUE;
+                pElements[i].m_bActive = TRUE;
+                pElements[i].m_bEnabled = TRUE;
             }
         }
     }
@@ -28286,7 +28286,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastDamagerStyle(int nCommandId, i
     CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidCreature);
     if (pCreature != NULL)
     {
-        nStyle = pCreature->m_nReserved1912;
+        nStyle = pCreature->m_nLastHitStyle;
     }
     return g_pAppBase->GetVirtualMachine()->StackPushInteger(nStyle) ? 0 : VM_ERROR_STACK_PUSH;
 }

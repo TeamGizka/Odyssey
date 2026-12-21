@@ -34,7 +34,7 @@ public:
 
     BOOL CheckClearEvasion(CCreature* pCreature, int nMove);
     int ValidOrientation(CCreature* pCreature);
-    int GetMove(int nIndex);
+    int GetMove(int nIndex); void SendNextElementToCombatAnimationSystem(CCreature* pCreature);
     int GetType(int nIndex);
     void RemoveAll();
     void RemoveAllOfType(int nType);

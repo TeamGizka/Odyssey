@@ -202,7 +202,8 @@ public:
     CAnimBase m_cAnimBase;                  // +564
     int m_nState;                           // +652
     CArtPlaceableMesh* m_pPlaceableMesh;   // +656, the walk meshes of its states
-    unsigned char m_pReserved660[304];      // +660, not named yet
+    unsigned char m_pReserved660[300];      // +660, not named yet
+    class CCdTree* m_pCdTree;               // +960
     CObjectId m_oidLastUsedBy;              // +964
     unsigned char m_pReserved968[4];        // +968, not named yet
     CResArtPlaceable* m_pResArtPlaceable;   // +972, the state machine resource GetIsOpen reads

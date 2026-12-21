@@ -8,7 +8,7 @@
 
 class CCombatInput;
 class CCombatStyles;
-class CCombatCollisionManager;
+class CCombatCD;
 class CCutsceneMoveSystem;
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -33,97 +33,53 @@ public:
     // PC 0x004367B0
     int GetMoveAIMoveType(int nAnimation, unsigned int nStyle)
     {
-        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
-        {
-            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nAIMoveType;
-        }
-        return 0;
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nAIMoveType : 0;
     }
     // PC 0x00436800
     int GetMoveHealthDamage(int nAnimation, unsigned int nStyle)
     {
-        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
-        {
-            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nHealthDamage;
-        }
-        return 0;
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nHealthDamage : 0;
     }
     // PC 0x00436850
     float GetMoveMinRange(int nAnimation, unsigned int nStyle)
     {
-        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
-        {
-            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_fMinRange;
-        }
-        return 0.0f;
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_fMinRange : 0.0f;
     }
     // PC 0x004368B0
     float GetMoveMaxRange(int nAnimation, unsigned int nStyle)
     {
-        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
-        {
-            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_fMaxRange;
-        }
-        return 0.0f;
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_fMaxRange : 0.0f;
     }
     float GetMoveAnimSpeed(int nAnimation, unsigned int nStyle)
     {
-        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
-        {
-            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_fAnimSpeed;
-        }
-        return 0.0f;
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_fAnimSpeed : 0.0f;
     }
     int GetMoveRefractTime(int nAnimation, unsigned int nStyle)
     {
-        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
-        {
-            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nRefractTime;
-        }
-        return 0;
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nRefractTime : 0;
     }
     int GetMoveTimeBuffer(int nAnimation, unsigned int nStyle)
     {
-        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
-        {
-            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nTimeBuffer;
-        }
-        return 0;
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nTimeBuffer : 0;
     }
     int GetMove2DAEffect(int nAnimation, unsigned int nStyle)
     {
-        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
-        {
-            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nNextMove;
-        }
-        return 0;
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nNextMove : 0;
     }
     // PC 0x00423C10
     float GetMoveEffectDuration(int nAnimation, unsigned int nStyle)
     {
-        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
-        {
-            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_fEffectDuration;
-        }
-        return 0.0f;
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_fEffectDuration : 0.0f;
     }
     // PC 0x00423C70
     int GetMoveEffectParameter(int nAnimation, unsigned int nStyle)
     {
-        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
-        {
-            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nEffectParameter;
-        }
-        return 0;
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nEffectParameter : 0;
     }
     // PC 0x00423CC0
     int GetMoveBreaksSlam(int nAnimation, unsigned int nStyle)
     {
-        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
-        {
-            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_bBreaksSlam;
-        }
-        return 0;
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_bBreaksSlam : 0;
     }
     // PC 0x00436910
     CStyleGroup* GetStyleGroup(unsigned int nStyle)
@@ -161,17 +117,66 @@ public:
     // PC 0x00436940
     int GetMoveSpellId(int nAnimation, unsigned int nStyle)
     {
-        if (m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
-        {
-            return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nSpellId;
-        }
-        return 0;
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nSpellId : 0;
+    }
+    // PC 0x00444BE0
+    int GetMoveChiDamage(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nChiDamage : 0;
+    }
+    // PC 0x00444C30
+    int GetMoveFocusDamage(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nFocusDamage : 0;
+    }
+    // PC 0x00444C80
+    int GetMoveDrunkDamage(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nDrunkDamage : 0;
+    }
+    // PC 0x00444CD0
+    int GetMoveEnergyDamage(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nEnergyDamage : 0;
+    }
+    // PC 0x00444D20
+    int GetMoveHitSound(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nHitSound : 0;
+    }
+    // PC 0x00444D70
+    int GetMoveImpactEffect(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nImpactEffect : 0;
+    }
+    // PC 0x00444DC0
+    int GetMoveImpactCrust(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nImpactCrust : 0;
+    }
+    // PC 0x00444E10
+    int GetMoveActiveParts(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nActiveParts : 0;
+    }
+    int GetMoveDamageReaction(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nDamageReaction : 0;
+    }
+    int GetMoveKnockback(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nKnockback : 0;
+    }
+    // PC 0x00444E60
+    const char* GetMoveImpactScript(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_cImpactScript.GetResRefStr() : NULL;
     }
 
     unsigned char m_pReserved0[8];          // +0, not named yet
     CCombatInput* m_pCombatInput;           // +8
     CCombatStyles* m_pCombatStyles;         // +12
-    CCombatCollisionManager* m_pCollisionManager; // +16
+    CCombatCD* m_pCombatCD;                 // +16
     CCutsceneMoveSystem* m_pCutsceneMoveSystem; // +20
     CExoString m_sReserved24;               // +24, not named yet
     unsigned char m_pReserved36[4];         // +36, not named yet

@@ -30,7 +30,7 @@ CAnimMoveStorage::CAnimMoveStorage()
     m_cImpactScript = "";
     m_nNextMove = -1;
     m_nEffectParameter = 0;
-    m_nReserved124 = -1;
+    m_nImpactEffect = -1;
     m_nReserved132 = -1;
     m_bBreaksSlam = FALSE;
     m_nReserved140 = 0;

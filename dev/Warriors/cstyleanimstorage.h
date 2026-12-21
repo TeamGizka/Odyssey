@@ -38,15 +38,17 @@ public:
     int m_nNextMove;                        // +112, -1 when the move ends a chain
     float m_fEffectDuration;                // +116
     int m_nEffectParameter;                 // +120
-    int m_nReserved124;                     // +124, not named yet
-    int m_nReserved128;                     // +128, not named yet
+    int m_nImpactEffect;                    // +124
+    int m_nImpactCrust;                     // +128
     int m_nReserved132;                     // +132, not named yet
     int m_bBreaksSlam;                      // +136
     int m_nReserved140;                     // +140, not named yet
     float m_fReserved144;                   // +144, not named yet
     int m_nReserved148;                     // +148, not named yet
     int m_nReserved152;                     // +152, not named yet
-    unsigned char m_pReserved156[48];       // +156, not named yet
+    unsigned char m_pReserved156[40];       // +156, not named yet
+    int m_nDamageReaction;                  // +196
+    int m_nKnockback;                       // +200
 };
 
 ///////////////////////////////////////////////////////////////////////////////

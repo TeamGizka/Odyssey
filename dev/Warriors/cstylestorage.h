@@ -585,7 +585,7 @@ public:
 //
 //
 //
-//
+    CStyleAnimStorage* GetAnimStorage() { return m_pAnimStorage; }
     int GetNumMoves() { return m_nNumMoves; }
     // PC 0x00436700
     CMoveStorage* GetMove(int nMove)

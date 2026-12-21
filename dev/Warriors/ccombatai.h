@@ -74,7 +74,7 @@ public:
     void MoveToPosition(Vector vPosition, int nMove);
     void DoEvasion(int nDirection);
     int DoMove();
-    void HandleReflexiveNonTargetCombat();
+    void HandleReflexiveBGCombat(); void HandleReflexiveTargetCombat(); void HandleReflexiveNonTargetCombat();
     BOOL DoQuickAttackToBreakSlam();
     float GetMoveMinRange(int nAnimation, int nStyle);
     float GetMoveMaxRange(int nAnimation, int nStyle);
