@@ -31,7 +31,7 @@ enum AuroraStreamMode
     STREAM_POSITION = 0,
     STREAM_TEXCOORD = 1,
     STREAM_COLOR = 2,
-    STREAM_NORMAL = 3
+    STREAM_NORMAL = 3, STREAM_TEXCOORD1 = 4, STREAM_TEXCOORD2 = 5, STREAM_TEXCOORD3 = 6
 };
 
 enum AuroraEnableEnums
@@ -219,10 +219,10 @@ struct TextureInfo
 {
     TextureInfo()
     {
-        m_nReserved0 = 0;
-        m_nReserved4 = 0;
+        m_nComponents = 0;
+        m_nType = 0;
         m_nTarget = 0;
-        m_nReservedC = 0;
+        m_bVolume = 0;
         m_nWrapS = Aurora::TEXPARAM_REPEAT;
         m_nWrapT = Aurora::TEXPARAM_REPEAT;
         m_nWrapR = Aurora::TEXPARAM_REPEAT;
@@ -231,10 +231,10 @@ struct TextureInfo
         m_nMagFilter = Aurora::TEXPARAM_LINEAR;
     }
 
-    int m_nReserved0;
-    int m_nReserved4;
+    int m_nComponents;
+    int m_nType;
     int m_nTarget;
-    int m_nReservedC;
+    int m_bVolume;
     int m_nWrapS;
     int m_nWrapT;
     int m_nWrapR;
@@ -314,7 +314,12 @@ public:
         FRAMEBUFFER_DEPTH_OF_FIELD = 256
     };
     static void BeginFrameBufferModifications();
-    static void FrameBufferModifications(unsigned long nFlags);
+    static void FrameBufferModifications(unsigned long nFlags); static bool cm_bEnableFlash;
+    static void RenderSaturationAdjustment(IDirect3DTexture9* pTexture);
+    static void RenderAccumulationBlur(IDirect3DTexture9* pFrame, IDirect3DTexture9* pAccumulation);
+    static void RenderDepthOfField(IDirect3DTexture9* pTexture, const float* pView, const float* pProjection);
+    static void RenderOverlayOverbrighten(IDirect3DTexture9* pTexture);
+    static void RenderOverlayConvolution(IDirect3DTexture9* pTexture);
     static void EndFrameBufferModifications();
     static void ResetAntiAliasingFrameBuffer(int nMode);
     static void SetFogMode(Aurora::AuroraFogModes nMode);
@@ -493,7 +498,7 @@ public:
     static BOOL LoadPixelShaders();
     static PixelShaderLoad PSLoad[NUM_PIXEL_SHADER_FILES];
     static void GetStencilBits(int* pnBits);
-    static void DrawFromVerts(int nMode, List<Vector>& lstVertices);
+    static void DrawFromVerts(Aurora::AuroraPrimitiveTypes nMode, List<Vector>& lstVertices);
     static void SetColorv(const float* pfColor);
     static void SetColor4f(float fRed, float fGreen, float fBlue, float fAlpha);
     static D3DCOLORVALUE cm_matDiffuseColor;
@@ -525,6 +530,7 @@ public:
     static void SetBrightenCurves(const unsigned char* pRed, const unsigned char* pGreen,
                                   const unsigned char* pBlue, float fFade);
     static float cm_fGamma;
+    static float cm_fBrightenFadeTime;
     static float cm_fBrightenFadeTimeLeft;
     static bool cm_bBrightenUseGamma;
     static unsigned char cm_rgRedBrightenCurve[256];
@@ -563,12 +569,12 @@ public:
     static void DeleteTextures(unsigned int nCount, const unsigned int* pTextures);
     static void GenTextures(unsigned int nCount, unsigned int* pTextures);
     static void MakeNormalizationCubeMap(int nSize);
-    static void CreateTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex, bool bDynamic);
-    static void CreateProcessedTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex, bool bDynamic);
-    static void CreateCubeTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex);
-    static void CreateProcessedCubeTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex);
-    static void Create3DTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex);
-    static void CreateProcessed3DTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex);
+    static void CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex, bool bLinear);
+    static void CreateProcessedTexture(CAurTexture* pTexture, bool bSubImage, int nIndex, bool bLinear);
+    static void CreateCubeTexture(CAurTexture* pTexture, bool bSubImage, int nIndex);
+    static void CreateProcessedCubeTexture(CAurTexture* pTexture, bool bSubImage, int nIndex);
+    static void Create3DTexture(CAurTexture* pTexture, bool bSubImage, int nIndex);
+    static void CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, int nIndex);
     static void SetTextureCoordGenerationState(Aurora::AuroraTexCoordMappingModes nMode);
     static void SetPixelShaderAmbientColor(Vector& vColor, float fAlpha);
     static void InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTexture, bool bClamp,

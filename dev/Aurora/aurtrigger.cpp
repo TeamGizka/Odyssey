@@ -60,6 +60,40 @@ void PartTrigger::DrawVolume()
     D3DRender::DrawFromVerts(Aurora::PRIMITIVE_POLYGON, m_lstHighlightBottom);
     D3DRender::DrawFromVerts(Aurora::PRIMITIVE_POLYGON, m_lstHighlightSide);
 }
+
+// PC 0x006175D0
+void PartTrigger::Draw(bool bRenderLast)
+{
+    float afColor[4];
+    afColor[0] = m_fColorRed;
+    afColor[1] = m_fColorGreen;
+    afColor[2] = m_fColorBlue;
+    afColor[3] = m_fAlpha;
+
+    if (afColor[3] == 0.0f)
+    {
+        return;
+    }
+
+    D3DRender::Disable(Aurora::ENABLE_BLEND);
+    D3DRender::Disable(Aurora::ENABLE_TEXTURE_2D);
+    D3DRender::Disable(Aurora::ENABLE_LIGHTING);
+    D3DRender::SetColorv(afColor);
+    D3DRender::DrawFromVerts(Aurora::PRIMITIVE_LINE_LOOP, m_lstVertices);
+    D3DRender::Enable(Aurora::ENABLE_TEXTURE_2D);
+    D3DRender::Enable(Aurora::ENABLE_BLEND);
+    if (m_bAdditiveBlend)
+    {
+        D3DRender::SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ONE);
+    }
+    else
+    {
+        D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+    }
+    D3DRender::DrawFromVerts(Aurora::PRIMITIVE_TRIANGLES, m_lstTriangles);
+    D3DRender::Enable(Aurora::ENABLE_LIGHTING);
+    D3DRender::Enable(Aurora::ENABLE_TEXTURE_2D);
+}
 // PC 0x00617870
 PartTrigger::~PartTrigger()
 {

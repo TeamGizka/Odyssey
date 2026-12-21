@@ -7,6 +7,7 @@ Camera* CurrentCamera = 0;
 extern const int wireframe = 0;
 int rendervolumesassolids = 1;
 Camera* g_pLastCamera = 0;
+#define AUR_VIEW_PLANE_PIXEL_SIZE 0.01f
 inline CAurCamera::~CAurCamera()
 {
 }
@@ -575,6 +576,97 @@ Camera::Camera(char* sName)
     lstViewVolume.m_nCount = 6;
     m_nRenderStage = 0;
     m_bStageRenderSkipped = false;
+}
+
+// PC 0x005E0CF0
+bool Camera::SetupRenderTransforms()
+{
+    D3DRender::SetPolygonRenderMode(0, Aurora::FILL_SOLID);
+
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
+    D3DRender::PushCurrentMatrix();
+    D3DRender::LoadMatrixIdentity();
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_PROJECTION);
+    D3DRender::PushCurrentMatrix();
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
+    D3DRender::PushCurrentMatrix();
+
+    D3DRender::GetViewPort(m_anPreviousViewPort);
+
+    float fWidth;
+    float fHeight;
+    if (m_nViewPortWidth != 0 || m_nViewPortHeight != 0)
+    {
+        if (m_nViewPortX >= g_nScreenWidth || m_nViewPortX + m_nViewPortWidth < 0 ||
+            m_nViewPortY >= g_nScreenHeight || m_nViewPortY + m_nViewPortHeight < 0)
+        {
+            return false;
+        }
+        D3DRender::SetViewPortLight(m_nViewPortX, m_nViewPortY, m_nViewPortWidth, m_nViewPortHeight);
+        fHeight = (float)m_nViewPortHeight;
+        fWidth = (float)m_nViewPortWidth;
+    }
+    else
+    {
+        fHeight = (float)m_anPreviousViewPort[3];
+        fWidth = (float)m_anPreviousViewPort[2];
+    }
+    float fAspect = fWidth / fHeight;
+    m_fViewPlaneScale = fHeight * AUR_VIEW_PLANE_PIXEL_SIZE;
+
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
+    D3DRender::LoadMatrixIdentity();
+
+    m_lstViewVolume[VIEW_PLANE_NEAR] = Plane(Vector(0.0f, 0.0f, 1.0f), m_fNearClip);
+    m_lstViewVolume[VIEW_PLANE_FAR] = Plane(Vector(0.0f, 0.0f, -1.0f), -m_fFarClip);
+
+    if (m_fViewAngle > 0.0f)
+    {
+        D3DRender::SetPerspectiveTransform(m_fViewAngle, fAspect, m_fNearClip, m_fFarClip);
+
+        float fLeft = -tan(DegToRad(m_fViewAngle * 0.5f)) * fAspect;
+        float fRight = tan(DegToRad(m_fViewAngle * 0.5f)) * fAspect;
+        float fBottom = -tan(DegToRad(m_fViewAngle * 0.5f));
+        float fTop = tan(DegToRad(m_fViewAngle * 0.5f));
+
+        m_lstViewVolume[VIEW_PLANE_LEFT] = Plane(NormalOf(Vector(0.0f, 0.0f, 0.0f),
+                                                          Vector(fLeft, fTop, -1.0f),
+                                                          Vector(fLeft, fBottom, -1.0f)), 0.0f);
+        m_lstViewVolume[VIEW_PLANE_RIGHT] = Plane(NormalOf(Vector(0.0f, 0.0f, 0.0f),
+                                                           Vector(fRight, fBottom, -1.0f),
+                                                           Vector(fRight, fTop, -1.0f)), 0.0f);
+        m_lstViewVolume[VIEW_PLANE_TOP] = Plane(NormalOf(Vector(0.0f, 0.0f, 0.0f),
+                                                         Vector(fRight, fTop, -1.0f),
+                                                         Vector(fLeft, fTop, -1.0f)), 0.0f);
+        m_lstViewVolume[VIEW_PLANE_BOTTOM] = Plane(NormalOf(Vector(0.0f, 0.0f, 0.0f),
+                                                            Vector(fLeft, fBottom, -1.0f),
+                                                            Vector(fRight, fBottom, -1.0f)), 0.0f);
+    }
+    else
+    {
+        D3DRender::SetOrthoTransform(0.0f, fAspect * m_fViewPlaneScale, 0.0f, m_fViewPlaneScale,
+                                     m_fNearClip, m_fFarClip);
+
+        m_lstViewVolume[VIEW_PLANE_LEFT] = Plane(Vector(-1.0f, 0.0f, 0.0f), 0.0f);
+        m_lstViewVolume[VIEW_PLANE_RIGHT] = Plane(Vector(1.0f, 0.0f, 0.0f), -(fAspect * m_fViewPlaneScale));
+        m_lstViewVolume[VIEW_PLANE_TOP] = Plane(Vector(0.0f, -1.0f, 0.0f), 0.0f);
+        m_lstViewVolume[VIEW_PLANE_BOTTOM] = Plane(Vector(0.0f, 1.0f, 0.0f), -m_fViewPlaneScale);
+    }
+
+    D3DRender::SetViewTransform(m_vPosition, m_qOrientation);
+
+    for (int nPlane = 0; nPlane < VIEW_PLANE_COUNT; ++nPlane)
+    {
+        m_lstViewVolume[nPlane].m_vNormal = m_qOrientation * m_lstViewVolume[nPlane].m_vNormal;
+        m_lstViewVolume[nPlane].m_fDistance = m_lstViewVolume[nPlane].m_fDistance -
+                                              m_lstViewVolume[nPlane].m_vNormal.m_fZ * m_vPosition.m_fZ -
+                                              m_lstViewVolume[nPlane].m_vNormal.m_fY * m_vPosition.m_fY -
+                                              m_lstViewVolume[nPlane].m_vNormal.m_fX * m_vPosition.m_fX;
+    }
+
+    m_bViewVolumeSet = true;
+    D3DRender::SetMatrixMode(Aurora::TRANSFORM_MODELVIEW);
+    return true;
 }
 // PC 0x005E1470
 void Camera::UnSetupRenderTransforms()
