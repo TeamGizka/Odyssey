@@ -88,6 +88,7 @@ public:
     void SetScreenIndex(int nScreenIndex) { m_nScreenIndex = nScreenIndex; }
     void SetMovieIndex(int nMovieIndex) { m_nMovieIndex = nMovieIndex; }
 
+    int GetType() { return m_nType; }
     int m_nType;                            // +0
     int m_nScreenIndex;                     // +4
     int m_nLoadMovie;                       // +8, the load movie shown behind the reboot
@@ -132,6 +133,17 @@ public:
     }
 
     void SetGamepad(int nGamepad) { m_nGamepad = nGamepad; }
+    int GetBody() { return m_nBody; }
+    int GetMind() { return m_nMind; }
+    int GetSpirit() { return m_nSpirit; }
+    int GetHealth() { return m_nHealth; }
+    int GetFocus() { return m_nFocus; }
+    int GetChi() { return m_nChi; }
+    int GetStyle1() { return m_nStyle1; }
+    int GetStyle2() { return m_nStyle2; }
+    int GetBuildType() { return m_nBuildType; }
+    int GetGamepad() { return m_nGamepad; }
+    const CExoString& GetName() { return m_sName; }
     int m_nGamepad;                         // +100
     int m_nBody;                            // +104
     int m_nMind;                            // +108
@@ -160,6 +172,8 @@ public:
         m_nType = REBOOT_TYPE_NEW_GAME;
     }
 
+    int GetAppearance() { return m_nAppearance; }
+    unsigned char GetGender() { return m_nGender; }
     int m_nAppearance;                      // +152
     unsigned char m_nGender;                // +156
 };
@@ -253,7 +267,7 @@ public:
         m_nMissionGroup = -1;
         m_nReserved104 = -1;
         m_nReserved108 = -1;
-        m_bReserved112 = FALSE;
+        m_bReserved112 = false;
         m_bFromMenu = false;
         m_bReturnToGame = false;
         memset(m_sScratchPath, 0, sizeof(m_sScratchPath));
@@ -265,7 +279,7 @@ public:
     int m_nMissionGroup;                    // +100
     int m_nReserved104;                     // +104, not named yet
     int m_nReserved108;                     // +108, not named yet
-    unsigned char m_bReserved112;           // +112, not named yet
+    bool m_bReserved112;                    // +112, not named yet
     bool m_bFromMenu;                       // +113
     char m_sScratchPath[64];                // +114
     int m_nWeapon1;                         // +180

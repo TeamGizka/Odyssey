@@ -56,7 +56,7 @@ public:
     void AddMGWeapon(int nWeapon);
     BOOL GetMGUnlocked(int nMission);
     void SetDefaults();
-    void SaveToDisk();
+    unsigned int GetMusicVolume() { return m_nMusicVolume; } void SaveToDisk();
     void LoadFromDisk();
     int GetInputIDForAction(unsigned int nType, int nAction);
     BOOL SetMGHighScore(int nMinigame, int nScore);

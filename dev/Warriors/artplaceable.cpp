@@ -29,6 +29,8 @@
 #include "cfloatymanager.h"
 #include "cguimanager.h"
 #include "cinputtypemanager.h"
+#include "cguiareatransition.h"
+#include "cfloatystorageelement.h"
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurmodel.h"
 
@@ -60,6 +62,12 @@
 #define STATE_TAG_LENGTH            32
 
 // How long the script waits for the lock to turn, in milliseconds
+// The images over a hilited placeable
+#define FLOATY_ID_NONE              -1
+#define PLACEABLE_FLOATY_HEIGHT     1.8f
+#define PLACEABLE_FLOATY_SIZE       32
+#define CAN_ACTIVATE_NOT_SET        50
+
 #define LOCK_EVENT_DELAY            500
 #define STATE_TAG_OFFSET            4
 
@@ -67,14 +75,6 @@ CArtPlaceable* CArtPlaceable::m_pInputPlaceable = NULL;
 CInputTypeManager* CArtPlaceable::m_pInputType = NULL;
 static CExoString s_sTag;
 
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1563,201 +1563,201 @@ void CArtPlaceable::RelinquishInput()
     m_pInputPlaceable = NULL;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x004AAB60
+CArtPlaceable::CArtPlaceable()
+{
+    SetParents();
+    m_pPlaceableMesh = NULL;
+    m_pPatches = NULL;
+    m_nPatches = 0;
+    m_pCdTree = NULL;
+    m_pResArtPlaceable = NULL;
+    m_nState = 0;
+    m_oidReserved1052 = CObjectId::INVALID_ID;
+    m_oidReserved1056 = CObjectId::INVALID_ID;
+    m_oidLastDisarmed = CObjectId::INVALID_ID;
+    m_oidReserved1064 = CObjectId::INVALID_ID;
+    m_bTrapped = FALSE;
+    m_bHasPowerUps = TRUE;
+    m_oidLastUsedBy = CObjectId::INVALID_ID;
+    m_nGold = 0;
+    m_nUniqueId = -1;
+    m_nKeyItemId = 0;
+    m_bLocked = FALSE;
+    m_oidLastLockedBy = CObjectId::INVALID_ID;
+    m_oidLastUnlockedBy = CObjectId::INVALID_ID;
+    m_oidOwner = CObjectId::INVALID_ID;
+    m_bPowerUpsSpawned = FALSE;
+    m_nHealth = 1;
+    m_pPowerUpCallBack = NULL;
+    m_pTransitionCallBack = NULL;
+    m_nNameFloaty = FLOATY_ID_NONE;
+    m_bTransparent = FALSE;
+    m_bBlocksLine = FALSE;
+    m_pTriggerList = new CTriggerList();
+    m_pWalkToPoint = NULL;
+    m_bHilited = false;
+    m_fReserved1304 = -1.0f;
+    SetAILevel(1);
+    m_bInUseRange = FALSE;
+    m_nReserved1324 = 1;
+    m_vReserved1312.m_fX = 0.0f;
+    m_vReserved1312.m_fY = 0.0f;
+    m_vReserved1312.m_fZ = 0.0f;
+    m_pBackupPatch = NULL;
+    m_nReserved1332 = 0;
+    m_lsAreaTransition.SetString("");
+    m_nReserved1432 = 0;
+    m_fDefaultAlpha = 1.0f;
+    m_pCrustEffect = NULL;
+    m_nHiliteFloaty = FLOATY_ID_NONE;
+    m_nCanActivate = FALSE;
+}
+
+// PC 0x004AA280
+BOOL CArtPlaceable::LabelCanActivate(int bCanActivate)
+{
+    BOOL bChanged = m_nCanActivate != bCanActivate;
+    if (bChanged)
+    {
+        CFloatyStorageElement* pElement = CFloatyManager().GetElementManaged(m_nHiliteFloaty, m_oidSelf);
+        if (pElement)
+        {
+            pElement->m_bPreventOverlaps = FALSE;
+            CGuiExtent cExtent;
+            if (bCanActivate)
+            {
+                for (int i = 0; i < pElement->m_lObjects.num; i++)
+                {
+                    if (pElement->m_lObjects[i]->m_nID == m_nHiliteFloaty)
+                    {
+                        pElement->m_lObjects[i]->SetVisible(TRUE);
+                        pElement->m_lObjects[i]->SetExtent(cExtent);
+                    }
+                    else if (pElement->m_lObjects[i]->m_nID == m_nNameFloaty)
+                    {
+                        pElement->m_lObjects[i]->SetVisible(FALSE);
+                        cExtent = pElement->m_lObjects[i]->GetExtent();
+                    }
+                }
+            }
+            else
+            {
+                for (int i = 0; i < pElement->m_lObjects.num; i++)
+                {
+                    if (pElement->m_lObjects[i]->m_nID == m_nHiliteFloaty)
+                        pElement->m_lObjects[i]->SetVisible(FALSE);
+                    else if (pElement->m_lObjects[i]->m_nID == m_nNameFloaty)
+                        pElement->m_lObjects[i]->SetVisible(TRUE);
+                }
+            }
+            m_nCanActivate = bCanActivate;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// PC 0x004AB200
+void CArtPlaceable::HandleOnUse()
+{
+    if (GetFSM().GetInputLeft() != -1 || GetFSM().GetInputRight() != -1
+        || GetFSM().GetInputUp() != -1 || GetFSM().GetInputDown() != -1)
+    {
+        GetFSM().SetState(m_nState);
+        if (GetFSM().Feed(GetFSM().GetInputLeft()) != -1
+            || GetFSM().Feed(GetFSM().GetInputRight()) != -1
+            || GetFSM().Feed(GetFSM().GetInputUp()) != -1
+            || GetFSM().Feed(GetFSM().GetInputDown()) != -1)
+        {
+            m_pInputType = new CInputTypeManager(INPUT_TYPE_RESERVED5);
+            m_pInputPlaceable = this;
+            return;
+        }
+    }
+
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidLastUsedBy);
+    CCreature* pCreature = pObject ? pObject->AsCCreature() : NULL;
+    if (pCreature)
+        GetNearestWalkTo(pCreature->m_cPositional.m_vPosition);
+
+    int nUse;
+    GetFSM().SetState(m_nState);
+    if (GetFSM().Feed(PLACEABLE_USE_FIRST) != -1)
+    {
+        nUse = PLACEABLE_USE_FIRST;
+        Use("open", CObjectId::INVALID_ID, FALSE);
+    }
+    else if (GetFSM().Feed(PLACEABLE_USE_SECOND) != -1)
+    {
+        nUse = PLACEABLE_USE_SECOND;
+        Use("closed", CObjectId::INVALID_ID, FALSE);
+    }
+    else if (GetFSM().Feed(PLACEABLE_USE_THIRD) != -1 && !(m_aBitArray[0] & (1 << GAMEOBJECT_BIT_PLOT))
+             && !((CResArtPlaceable*)m_pStaticCResObject)->m_bIndestructible)
+    {
+        nUse = PLACEABLE_USE_THIRD;
+    }
+    else
+    {
+        nUse = -1;
+    }
+    if (pCreature && nUse != -1)
+        AnimateCreature(pCreature, nUse);
+}
+
+// PC 0x004AB540
+void CArtPlaceable::Hilite()
+{
+    if (!m_bHilited)
+    {
+        if (m_lsAreaTransition.GetString(0) != "" && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
+        {
+            if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))
+            {
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_TRANSITION, 0);
+                ((CGuiAreaTransition*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))->SetAreaTransitionText(m_lsAreaTransition);
+                CManagerWarriors* pGuiManager = g_pAppBase->GetGuiManager();
+                pGuiManager->SendPanelToBack(pGuiManager->GetPanel(PANEL_AREA_TRANSITION));
+            }
+        }
+
+        {
+            CFloatyImage cImage;
+            CResRef cResRef("ui_select_a");
+            cImage.m_cImage = cResRef;
+            cImage.m_fScale = PLACEABLE_FLOATY_HEIGHT;
+            cImage.m_fHeight = PLACEABLE_FLOATY_HEIGHT;
+            cImage.m_pObject = this;
+            cImage.m_nHeight = PLACEABLE_FLOATY_SIZE;
+            cImage.m_nWidth = PLACEABLE_FLOATY_SIZE;
+            if (m_nNameFloaty != FLOATY_ID_NONE)
+            {
+                CFloatyManager().KillElementManaged(m_nNameFloaty, CObjectId::INVALID_OID);
+                m_nNameFloaty = FLOATY_ID_NONE;
+            }
+            m_nNameFloaty = CFloatyManager().AddElementManaged(cImage);
+
+            CFloatyImage cActivateImage;
+            CResRef cActivateResRef("ui_select_ad");
+            cActivateImage.m_cImage = cActivateResRef;
+            cActivateImage.m_fScale = PLACEABLE_FLOATY_HEIGHT;
+            cActivateImage.m_fHeight = PLACEABLE_FLOATY_HEIGHT;
+            cActivateImage.m_pObject = this;
+            cActivateImage.m_nHeight = PLACEABLE_FLOATY_SIZE;
+            cActivateImage.m_nWidth = PLACEABLE_FLOATY_SIZE;
+            if (m_nHiliteFloaty != FLOATY_ID_NONE)
+            {
+                CFloatyManager().KillElementManaged(m_nHiliteFloaty, CObjectId::INVALID_OID);
+                m_nHiliteFloaty = FLOATY_ID_NONE;
+            }
+            m_nHiliteFloaty = CFloatyManager().AddElementManaged(cActivateImage);
+            m_nCanActivate = CAN_ACTIVATE_NOT_SET;
+        }
+        m_bHilited = true;
+    }
+}
+
 //
 //
 //

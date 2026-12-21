@@ -134,7 +134,6 @@ CExoResMan* g_pExoResMan = NULL;
 int E3 = 0;
 int Kiosk = 0;
 int CoverMount = 0;
-int Preorder = 0;
 int gUsingDVD = 0;
 int g_bPreOrder = 0;
 char g_szRootPath[MAX_PATH];
@@ -2891,116 +2890,116 @@ void CAppBase::DeactivateFocusMode(int bInstant, int bForce)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x0040D010
+void CAppBase::SetEventDescriptions()
+{
+    m_cXbInput.m_cMovieInput.MapControl(CONTROL_START, 0, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cMovieInput.MapControl(CONTROL_A, 1, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cMovieInput.MapControl(CONTROL_B, 1, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_THUMB_LY, MGACTION_MOVE_Y, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_DPAD_UP, MGACTION_MOVE_Y, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_DPAD_DOWN, MGACTION_MOVE_Y, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_THUMB_LX, MGACTION_MOVE_X, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_DPAD_LEFT, MGACTION_MOVE_X, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_DPAD_RIGHT, MGACTION_MOVE_X, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_A, 0, INPUT_MODE_STATE);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_X, 7, INPUT_MODE_STATE);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_Y, 8, INPUT_MODE_STATE);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_BACK, 4, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_START, 9, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_LEFT_TRIGGER, 3, INPUT_MODE_STATE);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_RIGHT_TRIGGER, 6, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_THUMB_LY, 10, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_DPAD_UP, 24, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_DPAD_DOWN, 20, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_THUMB_LX, 17, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_DPAD_LEFT, 21, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_DPAD_RIGHT, 22, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_DPAD_UP, 23, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_DPAD_DOWN, 20, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_DPAD_LEFT, 21, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_DPAD_RIGHT, 23, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_THUMB_RY, 3, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_THUMB_RX, 2, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(0, 0), 0, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(0, 2), 13, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(0, 9), 19, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(0, 7), 18, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_START, 16, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(0, 1), 7, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_RIGHT_THUMB, 6, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_QUICK_1, 34, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_QUICK_4, 35, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_11, 36, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_12, 37, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_13, 38, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_14, 39, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_15, 40, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_1, 24, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_2, 25, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_3, 26, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_4, 27, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_5, 28, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_6, 29, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_7, 30, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_8, 31, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_9, 32, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_10, 33, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(0, 5), 15, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(0, 6), 14, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_BACK, 11, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_THUMB_LY, 15, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_THUMB_LX, 19, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(1, 0), 17, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(1, 2), 0, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(1, 1), 14, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(1, 5), 11, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_START, 18, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(1, 3), 13, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(1, 4), 3, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(1, 6), 25, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(1, 7), 26, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_THUMB_RY, 1, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_THUMB_RX, 2, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_BACK, 16, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_14, 41, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_1, 28, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_2, 29, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_3, 30, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_4, 31, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_5, 32, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_6, 33, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_7, 34, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_8, 35, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_9, 36, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_10, 37, INPUT_MODE_STATE);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_THUMB_LY, 27, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_THUMB_LX, 15, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_THUMB_RY, 28, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_THUMB_RX, 16, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_A, GUIACTION_SELECT, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_B, 6, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_X, 11, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_Y, 12, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_START, GUIACTION_START, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_BACK, 7, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_LEFT_TRIGGER, 20, INPUT_MODE_STATE);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_RIGHT_TRIGGER, 24, INPUT_MODE_STATE);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_WHITE, 10, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_BLACK, 8, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_MOUSE_LEFT, 0, INPUT_MODE_STATE);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_MOUSE_MIDDLE, 1, INPUT_MODE_STATE);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_MOUSE_RIGHT, 2, INPUT_MODE_STATE);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_WHEEL_UP, 3, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_WHEEL_DOWN, 4, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_THUMB_LY, 2, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_THUMB_LX, 1, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_THUMB_RY, 5, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_THUMB_RX, 4, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_B, 0, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_BACK, 3, INPUT_MODE_BUTTON);
+}
+
 //
 //
 //
@@ -4240,7 +4239,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
         return FALSE;
 
     g_bRebootRecovery = true;
-    if (m_pRebootInfo->m_nType != REBOOT_TYPE_AUTO_LOAD)
+    if (m_pRebootInfo->GetType() != REBOOT_TYPE_AUTO_LOAD)
     {
         PostRebootInitialize();
         m_pGuiManager->EndFade();
@@ -4252,7 +4251,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
     }
 
     BOOL bDeleteInfo = TRUE;
-    switch (m_pRebootInfo->m_nType)
+    switch (m_pRebootInfo->GetType())
     {
         case REBOOT_TYPE_END_GAME:
         {
@@ -4293,7 +4292,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
             CCampaign* pCampaign = m_pCampaign;
             pCampaign->m_nLoadScreenIndex = pStartGame->m_nScreenIndex;
             pCampaign->m_nAreaTransitionMovie = pStartGame->m_nLoadMovie;
-            switch (m_pRebootInfo->m_nType)
+            switch (m_pRebootInfo->GetType())
             {
                 case REBOOT_TYPE_NEW_GAME:
                 {
@@ -4312,32 +4311,32 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                         return FALSE;
                     }
                     CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
-                    pPlayer->CCreature::m_nAppearance = pNewGame->m_nAppearance;
-                    pPlayer->m_nAppearance = pNewGame->m_nAppearance;
-                    pPlayer->m_nGender = pNewGame->m_nGender;
-                    pPlayer->m_nBody = pNewGame->m_nBody;
-                    pPlayer->m_nMind = pNewGame->m_nMind;
-                    pPlayer->m_nSpirit = pNewGame->m_nSpirit;
-                    pPlayer->SetHealthBase(pNewGame->m_nHealth);
-                    pPlayer->SetFocusBase(pNewGame->m_nFocus);
-                    pPlayer->SetChiBase(pNewGame->m_nChi);
-                    pPlayer->SetHealth((float)pNewGame->m_nHealth, FALSE);
-                    pPlayer->SetFocus((float)pNewGame->m_nFocus);
-                    pPlayer->SetChi((float)pNewGame->m_nChi, FALSE);
-                    pPlayer->m_lsFullName.SetString(pNewGame->m_sName);
+                    pPlayer->CCreature::m_nAppearance = pNewGame->GetAppearance();
+                    pPlayer->m_nAppearance = pNewGame->GetAppearance();
+                    pPlayer->m_nGender = pNewGame->GetGender();
+                    pPlayer->m_nBody = pNewGame->GetBody();
+                    pPlayer->m_nMind = pNewGame->GetMind();
+                    pPlayer->m_nSpirit = pNewGame->GetSpirit();
+                    pPlayer->SetHealthBase(pNewGame->GetHealth());
+                    pPlayer->SetFocusBase(pNewGame->GetFocus());
+                    pPlayer->SetChiBase(pNewGame->GetChi());
+                    pPlayer->SetHealth((float)pNewGame->GetHealth(), FALSE);
+                    pPlayer->SetFocus((float)pNewGame->GetFocus());
+                    pPlayer->SetChi((float)pNewGame->GetChi(), FALSE);
+                    pPlayer->m_lsFullName.SetString(pNewGame->GetName());
                     pPlayer->m_lStyles.SetSize(0);
                     pPlayer->m_lStyles.Add(new CStyleDescriptor);
                     pPlayer->m_lStyles.Add(new CStyleDescriptor);
-                    pPlayer->m_lStyles[0]->Init(pNewGame->m_nStyle1, 1, 0, pPlayer->GetAppearanceType());
-                    pPlayer->m_lStyles[1]->Init(pNewGame->m_nStyle2, 1, 0, pPlayer->GetAppearanceType());
+                    pPlayer->m_lStyles[0]->Init(pNewGame->GetStyle1(), 1, 0, pPlayer->GetAppearanceType());
+                    pPlayer->m_lStyles[1]->Init(pNewGame->GetStyle2(), 1, 0, pPlayer->GetAppearanceType());
                     pPlayer->m_cStyleMapping.Clear();
-                    pPlayer->m_cStyleMapping.m_anStyle[0] = pNewGame->m_nStyle1;
-                    pPlayer->m_cStyleMapping.m_anStyle[1] = pNewGame->m_nStyle2;
+                    pPlayer->m_cStyleMapping.m_anStyle[0] = pNewGame->GetStyle1();
+                    pPlayer->m_cStyleMapping.m_anStyle[1] = pNewGame->GetStyle2();
                     pPlayer->m_cStyleMapping.m_nCurrentSlot = 0;
                     CExoString sSoundSet;
-                    g_pRules->m_p2DArrays->GetAppearanceTable()->GetCExoStringEntry(pPlayer->GetAppearanceType(), "DefaultSoundSet", &sSoundSet);
+                    g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(pPlayer->GetAppearanceType(), "DefaultSoundSet", &sSoundSet);
                     pPlayer->m_sSoundSet = sSoundSet;
-                    E3 = pNewGame->m_nBuildType;
+                    E3 = pNewGame->GetBuildType();
                     break;
                 }
                 case REBOOT_TYPE_LOAD_GAME:
@@ -4364,7 +4363,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
 //
                     CRebootInfoLoadGame* pLoadGame = (CRebootInfoLoadGame*)m_pRebootInfo;
                     EXOASSERT(pLoadGame);
-                    E3 = pLoadGame->m_nBuildType;
+                    E3 = pLoadGame->GetBuildType();
                     if (pLoadGame->m_bJadeMaster)
                     {
                         if (pCampaign->LoadJadeMaster(pLoadGame->GetSaveName()))
@@ -4427,29 +4426,29 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                         return FALSE;
                     }
                     CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
-                    pPlayer->CCreature::m_nAppearance = pQuickStart->m_nAppearance;
-                    pPlayer->m_nGender = pQuickStart->m_nGender;
-                    pPlayer->m_nBody = pQuickStart->m_nBody;
-                    pPlayer->m_nMind = pQuickStart->m_nMind;
-                    pPlayer->m_nSpirit = pQuickStart->m_nSpirit;
-                    pPlayer->SetHealthBase(pQuickStart->m_nHealth);
-                    pPlayer->SetFocusBase(pQuickStart->m_nFocus);
-                    pPlayer->SetChiBase(pQuickStart->m_nChi);
-                    pPlayer->SetHealth((float)pQuickStart->m_nHealth, FALSE);
-                    pPlayer->SetFocus((float)pQuickStart->m_nFocus);
-                    pPlayer->SetChi((float)pQuickStart->m_nChi, FALSE);
-                    pPlayer->m_lsFullName.SetString(pQuickStart->m_sName);
+                    pPlayer->CCreature::m_nAppearance = pQuickStart->GetAppearance();
+                    pPlayer->m_nGender = pQuickStart->GetGender();
+                    pPlayer->m_nBody = pQuickStart->GetBody();
+                    pPlayer->m_nMind = pQuickStart->GetMind();
+                    pPlayer->m_nSpirit = pQuickStart->GetSpirit();
+                    pPlayer->SetHealthBase(pQuickStart->GetHealth());
+                    pPlayer->SetFocusBase(pQuickStart->GetFocus());
+                    pPlayer->SetChiBase(pQuickStart->GetChi());
+                    pPlayer->SetHealth((float)pQuickStart->GetHealth(), FALSE);
+                    pPlayer->SetFocus((float)pQuickStart->GetFocus());
+                    pPlayer->SetChi((float)pQuickStart->GetChi(), FALSE);
+                    pPlayer->m_lsFullName.SetString(pQuickStart->GetName());
                     pPlayer->m_lStyles.SetSize(0);
                     pPlayer->m_lStyles.Add(new CStyleDescriptor);
                     pPlayer->m_lStyles.Add(new CStyleDescriptor);
-                    pPlayer->m_lStyles[0]->Init(pQuickStart->m_nStyle1, 1, 0, pPlayer->GetAppearanceType());
-                    pPlayer->m_lStyles[1]->Init(pQuickStart->m_nStyle2, 1, 0, pPlayer->GetAppearanceType());
+                    pPlayer->m_lStyles[0]->Init(pQuickStart->GetStyle1(), 1, 0, pPlayer->GetAppearanceType());
+                    pPlayer->m_lStyles[1]->Init(pQuickStart->GetStyle2(), 1, 0, pPlayer->GetAppearanceType());
                     pPlayer->m_cStyleMapping.Clear();
-                    pPlayer->m_cStyleMapping.m_anStyle[0] = pQuickStart->m_nStyle1;
-                    pPlayer->m_cStyleMapping.m_anStyle[1] = pQuickStart->m_nStyle2;
+                    pPlayer->m_cStyleMapping.m_anStyle[0] = pQuickStart->GetStyle1();
+                    pPlayer->m_cStyleMapping.m_anStyle[1] = pQuickStart->GetStyle2();
                     pPlayer->m_cStyleMapping.m_nCurrentSlot = 0;
                     CExoString sSoundSet;
-                    g_pRules->m_p2DArrays->GetAppearanceTable()->GetCExoStringEntry(pPlayer->GetAppearanceType(), "DefaultSoundSet", &sSoundSet);
+                    g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(pPlayer->GetAppearanceType(), "DefaultSoundSet", &sSoundSet);
                     pPlayer->m_sSoundSet = sSoundSet;
                     E3 = pQuickStart->m_nReserved172;
                     break;
@@ -4459,7 +4458,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
             m_pGuiManager->m_bGameSceneSaved = TRUE;
             if (!m_pGameInput)
                 m_pGameInput = new CInputTypeManager((eInputType)2);
-            m_cXbInput.SetActiveGamepad(pStartGame->m_nGamepad, 0);
+            m_cXbInput.SetActiveGamepad(pStartGame->GetGamepad(), 0);
             CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
             CExoString sWaypoint;
             if (pPlayer->m_sMiniGameAreaTag != "")
@@ -4478,7 +4477,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
                     sWaypoint = "start";
                 pCampaign->SetActiveArea(pPlayer->m_oidSelf.GetArea(), sWaypoint.LowerCase(), pStartGame->m_nMovieIndex);
             }
-            g_pExoSound->SetMusicVolume(g_pAppBase->GetGameOptions()->m_nMusicVolume * 0.01f);
+            g_pExoSound->SetMusicVolume(g_pAppBase->GetGameOptions()->GetMusicVolume() * 0.01f);
             break;
         }
         case REBOOT_TYPE_MINIGAME:
@@ -4506,7 +4505,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
         }
     }
 
-    if (g_pAppBase->m_pRebootInfo->m_nType != REBOOT_TYPE_AUTO_LOAD)
+    if (g_pAppBase->m_pRebootInfo->GetType() != REBOOT_TYPE_AUTO_LOAD)
     {
         // The window keeps answering while the disc settles
         Sleep(REBOOT_WAIT_TIME);
@@ -4528,7 +4527,7 @@ BOOL CAppBase::HandlePotentialRebootRecovery()
             CExoString("minigame");
             g_pExoSound->InitMusic(TRUE);
         }
-        else if (g_pAppBase->m_pRebootInfo && g_pAppBase->m_pRebootInfo->m_nType == REBOOT_TYPE_END_GAME)
+        else if (g_pAppBase->m_pRebootInfo && g_pAppBase->m_pRebootInfo->GetType() == REBOOT_TYPE_END_GAME)
         {
             g_pExoSound->InitMusic(FALSE);
         }

@@ -22,6 +22,7 @@ public:
     ~CFSM();
 
     int* Init(int nNumStates, int nNumInputs);
+    int GetInputLeft() { return m_nInputLeft; } int GetInputRight() { return m_nInputRight; } int GetInputUp() { return m_nInputUp; } int GetInputDown() { return m_nInputDown; }
     BOOL SetTransition(int nState, int nInput, int nNextState);
     BOOL SetState(int nState);
     int Feed(int nInput);

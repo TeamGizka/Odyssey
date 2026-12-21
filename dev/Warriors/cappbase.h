@@ -64,7 +64,7 @@ public:
     void ResetIdleTime() { m_nFadeEndTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer(); }
     void DeactivateAttractMode();
     void SetInputClass(int nInputClass);
-    int SetEventDescriptions(); void LoadResources(); void ActivateCombatGUI(); void DeactivateCombatGUI(); void HandleInputPanic(); void ProcessInput();
+    void SetEventDescriptions(); void LoadResources(); void ActivateCombatGUI(); void DeactivateCombatGUI(); void HandleInputPanic(); void ProcessInput();
     int HandlePotentialRebootLoadScreen(); void UpdateGamePaused(); void UpdateCombatPaused(); void HideLoad(float fTime, int bFadeIn, int bShowLoadScreen);
     void SetHenchmenRims(int nBaseCamp, int nState) { m_nRimBaseCamp = nBaseCamp; m_nRimState = nState; }
     CVirtualMachine* GetVirtualMachine() { return m_pVirtualMachine; }
