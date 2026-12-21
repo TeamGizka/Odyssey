@@ -156,7 +156,7 @@ void CBaseMaterial::SetBlendingMode()
     D3DRender::SetBlendFunc((Aurora::AuroraBlendModes)m_nSourceBlend, (Aurora::AuroraBlendModes)m_nDestBlend);
     if (m_nSourceBlend == Aurora::BLEND_SRC_ALPHA && m_nDestBlend == Aurora::BLEND_ONE)
     {
-        Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+        D3DRender::SetDepthMask(FALSE);
     }
     if (m_nSourceBlend == Aurora::BLEND_ONE && m_nDestBlend == Aurora::BLEND_ZERO)
     {
@@ -170,7 +170,7 @@ void CBaseMaterial::UnSetBlendingMode()
     D3DRender::SetAlphaFunc(Aurora::CMP_GREATER, alphatest);
     if (m_nSourceBlend == Aurora::BLEND_SRC_ALPHA && m_nDestBlend == Aurora::BLEND_ONE)
     {
-        Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+        D3DRender::SetDepthMask(TRUE);
     }
 }
 

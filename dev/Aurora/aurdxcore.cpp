@@ -3993,14 +3993,14 @@ void D3DRender::CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, 
                 }
                 pRow += nWidth;
             }
-            delete[] pUntwiddled;
+            delete pUntwiddled;
         }
         else if (nFormat == Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA ||
                  nFormat == Aurora::TEXTURE_FORMAT_ALPHA_LUMINANCE || nFormat == Aurora::TEXTURE_FORMAT_RGBA4)
         {
             unsigned short* pUntwiddled = PVR_ConvertTwiddledToBMP16(nWidth, nHeight, (const char*)pImage, false);
             memcpy(pBits, pUntwiddled, nBytes);
-            delete[] pUntwiddled;
+            delete pUntwiddled;
         }
         else if (nFormat == Aurora::TEXTURE_FORMAT_RGB)
         {
@@ -4010,7 +4010,7 @@ void D3DRender::CreateProcessed3DTexture(CAurTexture* pTexture, bool bSubImage, 
         {
             unsigned int* pUntwiddled = PVR_ConvertTwiddledToBMP32(nWidth, nHeight, (const char*)pImage, false);
             memcpy(pBits, pUntwiddled, nBytes);
-            delete[] pUntwiddled;
+            delete pUntwiddled;
         }
         else
         {
@@ -4272,7 +4272,7 @@ void D3DRender::FrameBufferModifications(unsigned long nFlags)
     Dx9State::SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
     Dx9State::SetRenderState(D3DRS_ZENABLE, FALSE);
     Dx9State::SetRenderState(D3DRS_LIGHTING, FALSE);
-    Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+    D3DRender::SetDepthMask(FALSE);
     Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
     Dx9State::SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
     Dx9State::SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
@@ -4331,7 +4331,7 @@ void D3DRender::FrameBufferModifications(unsigned long nFlags)
     Dx9State::SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
     Dx9State::SetRenderState(D3DRS_ZENABLE, TRUE);
     Dx9State::SetRenderState(D3DRS_LIGHTING, TRUE);
-    Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+    D3DRender::SetDepthMask(TRUE);
     SetMatrixMode(Aurora::TRANSFORM_PERSPECTIVE);
     PopCurrentMatrix();
     SetMatrixMode(Aurora::TRANSFORM_PROJECTION);

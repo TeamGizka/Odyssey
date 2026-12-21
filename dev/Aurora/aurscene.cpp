@@ -592,10 +592,10 @@ void SetShadowStencilBuffer()
 void Scene::RenderMotionBlur()
 {
     D3DRender::EnableClientState(Aurora::CLIENT_STATE_COLOR);
-    Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+    D3DRender::SetDepthMask(FALSE);
     D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
     DoBlurBuckets();
-    Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+    D3DRender::SetDepthMask(TRUE);
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_COLOR);
 }
 // PC 0x005E6DC0
@@ -654,9 +654,9 @@ void Scene::RenderPreAnimation()
     RenderStaticGeometry();
     if (g_b2PassOcean)
     {
-        Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+        D3DRender::SetDepthMask(FALSE);
         RenderOceanPlane();
-        Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+        D3DRender::SetDepthMask(TRUE);
     }
     VertexProgram::EnableCache(false);
     Homogenize(m_vAmbient, 1.0f);

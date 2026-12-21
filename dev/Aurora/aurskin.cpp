@@ -500,14 +500,14 @@ void RenderSkinnedVP(PartSkin* pPart)
     case 12:
         D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
         RenderGlazeEnv(pPart, true);
-        Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+        D3DRender::SetDepthMask(FALSE);
         D3DRender::SetStencilMask(0);
         D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_DEPTHBIAS, nDepthBias);
         D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_SLOPESCALEDEPTHBIAS, nScaledDepthBias);
         RenderGlaze(pPart, true);
         D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_DEPTHBIAS, 0);
         D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_SLOPESCALEDEPTHBIAS, 0);
-        Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+        D3DRender::SetDepthMask(TRUE);
         D3DRender::SetStencilMask(255);
         D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
         D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
@@ -521,14 +521,14 @@ void RenderSkinnedVP(PartSkin* pPart)
         int nRimLighting = enablerimlighting;
         enablerimlighting = 0;
         RenderGlazeLightMappedEnvPass(pPart, true);
-        Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+        D3DRender::SetDepthMask(FALSE);
         D3DRender::SetStencilMask(0);
         D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_DEPTHBIAS, nDepthBias);
         D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_SLOPESCALEDEPTHBIAS, nScaledDepthBias);
         RenderGlazeLightMapped(pPart, true);
         D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_DEPTHBIAS, 0);
         D3DRender::cm_lpd3dDevice->SetRenderState(D3DRS_SLOPESCALEDEPTHBIAS, 0);
-        Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+        D3DRender::SetDepthMask(TRUE);
         D3DRender::SetStencilMask(255);
         D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
         D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);

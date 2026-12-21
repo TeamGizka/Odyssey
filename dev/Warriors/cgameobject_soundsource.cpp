@@ -370,7 +370,7 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, int bInterr
             {
                 Vector vPosition = m_vPosition;
                 pSource = this;
-                SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
+                SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
             }
 
             CSoundBank* pSoundBank = pCue->m_pSoundBank;

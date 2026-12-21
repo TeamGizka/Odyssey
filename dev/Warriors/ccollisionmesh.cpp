@@ -284,7 +284,7 @@ int PointOnSegment(const Vector& vStart, const Vector& vEnd, const Vector& vPoin
     Vector vClosest = vSegment * fT * fLength + vStart;
     float fPoint = magnitude(vPoint);
     float fDistance = magnitude(vClosest - vPoint);
-    if (fPoint * 0.000001f > fDistance)
+    if (fDistance < fPoint * 0.000001f)
     {
         return TRUE;
     }

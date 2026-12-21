@@ -183,7 +183,7 @@ inline void D3DRender::SetDepthFunc(Aurora::AuroraCompareFuncs nFunc)
     Dx9State::SetRenderState(D3DRS_ZFUNC, cmpTranslationTable[nFunc]);
 }
 //
-inline void D3DRender::SetDepthMask(int bWrite)
+__forceinline void D3DRender::SetDepthMask(int bWrite)
 {
     Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, bWrite);
 }
@@ -532,7 +532,7 @@ inline void D3DRender::SetDepthMask(int bWrite)
 //
 //
 // A capability with no Direct3D render state maps to D3DRS_FORCE_DWORD.
-inline void D3DRender::Enable(Aurora::AuroraEnableEnums nCap)
+__forceinline void D3DRender::Enable(Aurora::AuroraEnableEnums nCap)
 {
     D3DRENDERSTATETYPE eState = enableTranslationTable[nCap];
     if (eState == D3DRS_FORCE_DWORD)
@@ -546,7 +546,7 @@ inline void D3DRender::Enable(Aurora::AuroraEnableEnums nCap)
         Dx9State::SetRenderState(eState, TRUE);
 }
 
-inline void D3DRender::Disable(Aurora::AuroraEnableEnums nCap)
+__forceinline void D3DRender::Disable(Aurora::AuroraEnableEnums nCap)
 {
     D3DRENDERSTATETYPE eState = enableTranslationTable[nCap];
     if (eState == D3DRS_FORCE_DWORD)
@@ -565,7 +565,7 @@ inline void D3DRender::Disable(Aurora::AuroraEnableEnums nCap)
         Dx9State::SetRenderState(eState, FALSE);
 }
 
-inline bool D3DRender::IsEnabled(Aurora::AuroraEnableEnums nCap)
+__forceinline bool D3DRender::IsEnabled(Aurora::AuroraEnableEnums nCap)
 {
     D3DRENDERSTATETYPE eState = enableTranslationTable[nCap];
     if (eState == D3DRS_FORCE_DWORD)

@@ -793,7 +793,7 @@ void PartEmitter::StartEmitterLayer()
 // PC 0x00632310
 void PartEmitter::StopEmitterLayer()
 {
-    Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+    D3DRender::SetDepthMask(TRUE);
     D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
     D3DRender::EnablePixelShaders(PIXEL_SHADER_EMITTER, false, 0, 0, 0, 0);
     D3DRender::EnableClientState(Aurora::CLIENT_STATE_NORMAL);
