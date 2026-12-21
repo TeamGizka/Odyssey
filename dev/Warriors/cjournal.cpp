@@ -102,7 +102,8 @@ BOOL CTaskGroup::IsComplete()
 
     for (int nTask = 0; nTask < m_lstTasks.num; nTask++)
     {
-        if (m_pQuest->GetTask(m_lstTasks[nTask])->m_bComplete != !m_bANDGroup)
+        CTask* pTask = m_pQuest->GetTask(m_lstTasks[nTask]);
+        if (pTask->m_bComplete != !m_bANDGroup)
         {
             continue;
         }
@@ -113,7 +114,6 @@ BOOL CTaskGroup::IsComplete()
     SetComplete(m_bANDGroup);
     return m_bComplete;
 }
-
 // PC 0x0045A230
 CTask* CTaskGroup::GetTask(int nTask)
 {

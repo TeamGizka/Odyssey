@@ -1188,11 +1188,11 @@ Vector Orth(const Vector& vector)
 {
     float fY = yaxis * vector;
     float fX = xaxis * vector;
-    if (fY * fY > fX * fX)
+    if (fY * fY <= fX * fX)
     {
-        return normalize(cross(vector, xaxis));
+        return normalize(cross(vector, yaxis));
     }
-    return normalize(cross(vector, yaxis));
+    return normalize(cross(vector, xaxis));
 }
 // PC 0x005C43B0
 Vector VectorMax(List<Vector>& vectors)

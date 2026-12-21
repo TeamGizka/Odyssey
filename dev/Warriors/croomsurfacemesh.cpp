@@ -14,9 +14,9 @@
 // PC 0x004691F0
 void CRoomSurfaceMeshHitInfo::ClearAll(unsigned int nMask, RequirementListCombinationType nCombination)
 {
+    m_nHitFace = -1;
     m_nMaterialMask = nMask & 0xF;
     m_nCombination = nCombination;
-    m_nHitFace = -1;
     m_nTraversalMask = 0;
     m_bHit = 0;
     m_nHitMaterialMask = 0;

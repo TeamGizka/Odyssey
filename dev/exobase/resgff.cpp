@@ -2045,20 +2045,18 @@ CResRef CResGFF::ReadFieldCResRef(CResStruct* pStructure, char* szLabel,
                     bSuccess = 1;
                     return CResRef(pData + 1, nLength);
                 }
+                bSuccess = 0;
+                return cDefault;
             }
-            else
-            {
-                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL); } } bSuccess = 0; return cDefault; }
-                        bSuccess = 0;
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
+        }
+        bSuccess = 0;
+        return cDefault;
+    }
+    bSuccess = 0;
     return cDefault;
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -2088,26 +2086,28 @@ CExoString CResGFF::ReadFieldCExoString(CResStruct* pStructure, char* szLabel,
                 if (pData != NULL && nSize >= 4)
                 {
                     unsigned int nLength = *pData;
-                    if (nSize >= nLength + 4)
+                    if (nSize < nLength + 4)
                     {
-                        bSuccess = 1;
-                        pData++;
-                        return CExoString((char*)pData, nLength);
-                    }
-                }
-            }
-            else
-            {
-                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL); } } bSuccess = 0; return sDefault; }
                         bSuccess = 0;
+                        return sDefault;
+                    }
+                    bSuccess = 1;
+                    pData++;
+                    return CExoString((char*)pData, nLength);
+                }
+                bSuccess = 0;
+                return sDefault;
+            }
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
+        }
+        bSuccess = 0;
+        return sDefault;
+    }
+    bSuccess = 0;
     return sDefault;
 }
-
-//
 // PC 0x00651F80
-CExoLocString CResGFF::ReadFieldCExoLocString(CResStruct* pStructure,
-                                              char* szLabel, int& bSuccess,
-                                              const CExoLocString& lsDefault)
+CExoLocString CResGFF::ReadFieldCExoLocString(CResStruct* pStructure, char* szLabel, int& bSuccess, const CExoLocString& lsDefault)
 {
     CExoLocString lsValue;
 

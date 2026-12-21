@@ -536,11 +536,12 @@ void CAurTextureBasic::FreeImage()
 {
     if (m_pImage != NULL)
     {
+        char& bRasterAllocated = m_bRasterAllocated;
         m_nTxiLoaded = TXI_NOT_LOADED;
-        if (m_bRasterAllocated)
+        if (bRasterAllocated)
         {
             AurReleaseRaster(m_pImage, m_nCompressedSize, m_nTxiSize, m_bProcessed, m_bCompressed, m_nBPP == 2);
-            m_bRasterAllocated = 0;
+            bRasterAllocated = 0;
         }
         else
         {
