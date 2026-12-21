@@ -17,6 +17,7 @@ class CArtPlaceableMeshParser : public CGenParser
 public:
     int LoadMeshText(CArtPlaceableMesh* pMesh, unsigned char* pData, unsigned long nDataSize);
     int LoadStates(const char* pStart, const char* pEnd);
+    const char* LoadWalkToPoints(const char* pLine, const char* pEnd, int& nLength, int nState);
 
     CArtPlaceableMesh* m_pMesh;             // +0
 };

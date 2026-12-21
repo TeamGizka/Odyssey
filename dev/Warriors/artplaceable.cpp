@@ -13,6 +13,7 @@
 #include "artplaceablemesh.h"
 #include "resartplaceable.h"
 #include "cresfsm.h"
+#include "exoresman.h"
 #include "pathfind.h"
 #include "cappbase.h"
 #include "ccampaign.h"
@@ -75,6 +76,48 @@ CArtPlaceable* CArtPlaceable::m_pInputPlaceable = NULL;
 CInputTypeManager* CArtPlaceable::m_pInputType = NULL;
 static CExoString s_sTag;
 
+// PC 0x004A7E90
+BOOL CArtPlaceable::Load(CResGFF* pRes, CResStruct* pStruct)
+{
+    BOOL bFound;
+    BOOL bSuccess = CGameObject::Load(pRes, pStruct);
+    if (bSuccess)
+    {
+        m_cReserved1020 = pRes->ReadFieldCResRef(pStruct, "Appearance", bFound, "");
+        bSuccess = bFound != 0;
+        m_cReserved1036 = pRes->ReadFieldCResRef(pStruct, "Reference", bFound, "");
+        bSuccess = bSuccess && bFound;
+        m_lsFullName = pRes->ReadFieldCExoLocString(pStruct, "Name", bFound, CExoLocString());
+        bSuccess = bSuccess && bFound;
+        m_oidLastDamager = pRes->ReadFieldDWORD(pStruct, "LastDamager", bFound, CObjectId::INVALID_OID.m_nId);
+        m_oidLastHostile = pRes->ReadFieldDWORD(pStruct, "LastHostile", bFound, CObjectId::INVALID_OID.m_nId);
+        m_oidLastDisarmed = pRes->ReadFieldDWORD(pStruct, "LastDisarmer", bFound, CObjectId::INVALID_OID.m_nId);
+        m_oidKiller = pRes->ReadFieldDWORD(pStruct, "Killer", bFound, CObjectId::INVALID_OID.m_nId);
+        m_bTrapped = pRes->ReadFieldBYTE(pStruct, "IsTrapped", bFound, 0);
+        m_bHasPowerUps = pRes->ReadFieldBYTE(pStruct, "DeleteOnKill", bFound, 0);
+        m_oidLastUsedBy = pRes->ReadFieldDWORD(pStruct, "LastTriggered", bFound, CObjectId::INVALID_OID.m_nId);
+        m_nGold = pRes->ReadFieldDWORD(pStruct, "Gold", bFound, 0);
+        m_nUniqueId = pRes->ReadFieldDWORD(pStruct, "UniqueId", bFound, 0);
+        bSuccess = bSuccess && bFound;
+        m_cFSM = pRes->ReadFieldCResRef(pStruct, "FSM", bFound, "");
+        bSuccess = bSuccess && bFound;
+        m_bLocked = pRes->ReadFieldBYTE(pStruct, "Locked", bFound, 0);
+        m_nKeyItemId = pRes->ReadFieldINT(pStruct, "KeyName", bFound, 0);
+        if (m_bLocked)
+            bSuccess = bSuccess && bFound;
+        m_nHealth = pRes->ReadFieldINT(pStruct, "HitPoints", bFound, 1);
+        m_bTransparent = pRes->ReadFieldBYTE(pStruct, "Transparent", bFound, 1);
+        m_cInventory.Load(pRes, pStruct);
+        m_nState = pRes->ReadFieldINT(pStruct, "State", bFound, 0);
+        m_nPreviousState = pRes->ReadFieldINT(pStruct, "PreviousState", bFound, m_nState);
+        m_sReserved1152 = pRes->ReadFieldCExoString(pStruct, "SoundCue", bFound, "");
+        m_lsAreaTransition = pRes->ReadFieldCExoLocString(pStruct, "TransitionText", bFound, CExoLocString());
+        m_bFlashOnSelected = pRes->ReadFieldBYTE(pStruct, "FlashOnSelected", bFound, 1);
+        m_bStatueEye = stricmp(m_sTag.CStr(), "j08p_righteye") == 0 || stricmp(m_sTag.CStr(), "j08p_lefteye") == 0;
+    }
+    return bSuccess;
+}
+
 //
 //
 //
@@ -257,99 +300,56 @@ static CExoString s_sTag;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x004A8410
+BOOL CArtPlaceable::Save(CResGFF* pRes, CResStruct* pStruct)
+{
+    unsigned char nValue;
+    BOOL bSuccess = CGameObject::Save(pRes, pStruct)
+        && pRes->WriteFieldCResRef(pStruct, m_cReserved1020, "Appearance")
+        && pRes->WriteFieldCResRef(pStruct, m_cReserved1036, "Reference")
+        && pRes->WriteFieldCExoLocString(pStruct, m_lsFullName, "Name")
+        && (m_oidLastDamager.m_nId == CObjectId::INVALID_OID.m_nId ? TRUE : pRes->WriteFieldDWORD(pStruct, m_oidLastDamager.m_nId, "LastDamager"))
+        && (m_oidLastHostile.m_nId == CObjectId::INVALID_OID.m_nId ? TRUE : pRes->WriteFieldDWORD(pStruct, m_oidLastHostile.m_nId, "LastHostile"))
+        && (m_oidLastDisarmed.m_nId == CObjectId::INVALID_OID.m_nId ? TRUE : pRes->WriteFieldDWORD(pStruct, m_oidLastDisarmed.m_nId, "LastDisarmer"))
+        && (m_oidKiller.m_nId == CObjectId::INVALID_OID.m_nId ? TRUE : pRes->WriteFieldDWORD(pStruct, m_oidKiller.m_nId, "Killer"))
+        && ((nValue = (unsigned char)m_bTrapped) == 0 ? TRUE : pRes->WriteFieldBYTE(pStruct, nValue, "IsTrapped"))
+        && ((nValue = (unsigned char)m_bHasPowerUps) == 0 ? TRUE : pRes->WriteFieldBYTE(pStruct, nValue, "DeleteOnKill"))
+        && (m_oidLastUsedBy.m_nId == CObjectId::INVALID_OID.m_nId ? TRUE : pRes->WriteFieldDWORD(pStruct, m_oidLastUsedBy.m_nId, "LastTriggered"))
+        && (m_nGold == 0 ? TRUE : pRes->WriteFieldDWORD(pStruct, m_nGold, "Gold"))
+        && pRes->WriteFieldDWORD(pStruct, m_nUniqueId, "UniqueId")
+        && pRes->WriteFieldCResRef(pStruct, m_cFSM, "FSM")
+        && ((nValue = (unsigned char)m_bLocked) == 0 ? TRUE : pRes->WriteFieldBYTE(pStruct, nValue, "Locked"))
+        && pRes->WriteFieldINT(pStruct, m_nKeyItemId, "KeyName")
+        && ((nValue = (unsigned char)m_bFlashOnSelected) == 1 ? TRUE : pRes->WriteFieldBYTE(pStruct, nValue, "FlashOnSelected"));
+
+    // The state a chain of automatic transitions ends in
+    int nState = m_nState;
+    if (IsActive())
+    {
+        int nInputAuto = GetFSM().m_nInputAuto;
+        if (nInputAuto != -1)
+        {
+            int i = 0;
+            GetFSM().SetState(nState);
+            while (GetFSM().IsTransitional(nState) && i < GetFSM().m_nNumStates)
+            {
+                nState = GetFSM().Feed(nInputAuto);
+                i++;
+            }
+            EXOWARNING(i < GetFSM().m_nNumStates, "CArtPlaceable::Save(): Placeable with infinite auto transitions");
+        }
+    }
+
+    bSuccess = bSuccess
+        && (nState == 0 ? TRUE : pRes->WriteFieldINT(pStruct, nState, "State"))
+        && pRes->WriteFieldINT(pStruct, m_nPreviousState, "PreviousState")
+        && (m_nHealth == 1 ? TRUE : pRes->WriteFieldINT(pStruct, m_nHealth, "HitPoints"))
+        && ((nValue = (unsigned char)m_bTransparent) == 1 ? TRUE : pRes->WriteFieldBYTE(pStruct, nValue, "Transparent"))
+        && pRes->WriteFieldCExoString(pStruct, m_sReserved1152, "SoundCue")
+        && (m_lsAreaTransition.QuickCompare(CExoLocString()) || pRes->WriteFieldCExoLocString(pStruct, m_lsAreaTransition, "TransitionText"));
+    return bSuccess && m_cInventory.Save(pRes, pStruct);
+}
+
 //
 //
 //
@@ -1573,10 +1573,10 @@ CArtPlaceable::CArtPlaceable()
     m_pCdTree = NULL;
     m_pResArtPlaceable = NULL;
     m_nState = 0;
-    m_oidReserved1052 = CObjectId::INVALID_ID;
-    m_oidReserved1056 = CObjectId::INVALID_ID;
+    m_oidLastDamager = CObjectId::INVALID_ID;
+    m_oidLastHostile = CObjectId::INVALID_ID;
     m_oidLastDisarmed = CObjectId::INVALID_ID;
-    m_oidReserved1064 = CObjectId::INVALID_ID;
+    m_oidKiller = CObjectId::INVALID_ID;
     m_bTrapped = FALSE;
     m_bHasPowerUps = TRUE;
     m_oidLastUsedBy = CObjectId::INVALID_ID;
@@ -1607,7 +1607,7 @@ CArtPlaceable::CArtPlaceable()
     m_pBackupPatch = NULL;
     m_nReserved1332 = 0;
     m_lsAreaTransition.SetString("");
-    m_nReserved1432 = 0;
+    m_bStatueEye = 0;
     m_fDefaultAlpha = 1.0f;
     m_pCrustEffect = NULL;
     m_nHiliteFloaty = FLOATY_ID_NONE;

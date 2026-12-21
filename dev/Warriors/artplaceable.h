@@ -167,7 +167,7 @@ public:
     CArtPlaceable(); virtual ~CArtPlaceable();
 
     virtual void CreateStaticCResObject();
-    virtual BOOL LabelCanActivate(int bCanActivate); virtual void Hilite(); virtual void Deactivate(int bKeepActive); virtual void Unhilite(); virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects(); virtual CGameObject_Effects* GetCGameObject_Effects(); virtual const CExoLocString& GetFullName(); virtual CGameObject_AI* GetCGameObject_AI(); virtual BOOL HasCollisionVolume(); virtual CAnimBase* GetAnimBase(); virtual CResRef* GetScript(int nScript);
+    virtual BOOL LabelCanActivate(int bCanActivate); virtual void Hilite(); virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct); virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct); virtual void Deactivate(int bKeepActive); virtual void Unhilite(); virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects(); virtual CGameObject_Effects* GetCGameObject_Effects(); virtual const CExoLocString& GetFullName(); virtual CGameObject_AI* GetCGameObject_AI(); virtual BOOL HasCollisionVolume(); virtual CAnimBase* GetAnimBase(); virtual CResRef* GetScript(int nScript);
 
     static void RelinquishInput(); static CArtPlaceable* m_pInputPlaceable; static class CInputTypeManager* m_pInputType;
     void SetPosition(const Vector& vPosition);
@@ -226,10 +226,10 @@ public:
     int m_nNameFloaty;                      // +1016
     CResRef m_cReserved1020;                // +1020, not named yet
     CResRef m_cReserved1036;                // +1036, not named yet
-    CObjectId m_oidReserved1052;            // +1052, not named yet
-    CObjectId m_oidReserved1056;            // +1056, not named yet
+    CObjectId m_oidLastDamager;             // +1052
+    CObjectId m_oidLastHostile;             // +1056
     CObjectId m_oidLastDisarmed;            // +1060
-    CObjectId m_oidReserved1064;            // +1064, not named yet
+    CObjectId m_oidKiller;                  // +1064
     int m_bHasPowerUps;                     // +1068
     int m_nGold;                            // +1072
     unsigned int m_nUniqueId;               // +1076
@@ -249,7 +249,8 @@ public:
     CTriggerList* m_pTriggerList;           // +1276
     int m_bTransparent;                     // +1280
     int m_bBlocksLine;                      // +1284, a transparent placeable that stands in a tested line
-    unsigned char m_pReserved1288[8];       // +1288, not named yet
+    int m_bFlashOnSelected;                 // +1288
+    unsigned char m_pReserved1292[4];       // +1292, not named yet
     int m_nPreviousState;                   // +1296
     bool m_bHilited;                        // +1300
     float m_fReserved1304;                  // +1304, not named yet
@@ -260,7 +261,7 @@ public:
     int m_nReserved1332;                    // +1332, not named yet
     unsigned char m_pReserved1336[4];       // +1336, not named yet
     CSoundCue m_cLockedSound;               // +1340
-    float GetDefaultAlpha() { return m_fDefaultAlpha; } void StoreAlpha() { if (m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)) { m_fDefaultAlpha = m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha(); } } int m_nReserved1432;                    // +1432, not named yet
+    float GetDefaultAlpha() { return m_fDefaultAlpha; } void StoreAlpha() { if (m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)) { m_fDefaultAlpha = m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha(); } } int m_bStatueEye;                       // +1432, the tag is j08p_righteye or j08p_lefteye
     float m_fDefaultAlpha;                  // +1436
     CCrustEffect* m_pCrustEffect;           // +1440
     unsigned char m_pReserved1444[4];       // +1444, not named yet
