@@ -131,6 +131,8 @@ public:
     CObjectId GetLastDisarmed() { return m_oidLastDisarmed; }
     // PC 0x0040EE10
     BOOL InTrigger(const Vector& vPosition) { if (!IsActive()) { return FALSE; } return m_cGeometry.InTrigger(vPosition); }
+    // PC 0x004B60B0
+    BOOL CalculateNearestPoint(Vector vPoint, Vector* pvNearest) { return m_cGeometry.CalculateNearestPoint(vPoint, pvNearest); }
     BOOL IntersectTrigger(const Vector& vStart, const Vector& vEnd, Vector* pvIntersection, Vector* pvNormal) { if (!IsActive()) { return FALSE; } return m_cGeometry.IntersectTrigger(vStart, vEnd, pvIntersection, pvNormal); }
     CExoString& GetLinkedToTag();
     CExoString& GetLinkedToArea();
@@ -182,8 +184,6 @@ public:
     CExoArrayList<CObjectId> m_lTriggers;   // +0
     CObjectId m_oidCurrentTrigger;          // +12
 };
-//
-//
 //
 //
 //

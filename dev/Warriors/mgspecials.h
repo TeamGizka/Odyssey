@@ -16,6 +16,8 @@
 class CMGSpecials : public CGuiPanel
 {
 public:
+    CMGSpecials(CGuiManager* pManager);
+
     void Cycle(int nDirection);
     void SetIndices(int* pnIndices);
     void SetScore(int nScore);
@@ -23,8 +25,8 @@ public:
 
     CGuiLabel m_albSpecial[MGSPECIALS_NUM]; // +212
     CGuiLabel m_lblName;                    // +1700, of the current special
-    CGuiLabel m_lblReserved2196;            // +2196, not named yet
-    CGuiLabel m_lblReserved2692;            // +2692, not named yet
+    CGuiLabel m_lblHighScoreTitle;          // +2196
+    CGuiLabel m_lblHighScoreTitleShadow;    // +2692
     CGuiLabel m_lblHighScore;               // +3188
     CGuiLabel m_lblHighScoreShadow;         // +3684
     CGuiLabel m_lblScore;                   // +4180

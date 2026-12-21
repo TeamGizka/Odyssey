@@ -51,6 +51,7 @@
 #define TWODA_SPELLS            13
 #define TWODA_CREATUREHOOKS     25
 #define TWODA_DIFFMODIFY        93
+#define TWODA_COMBATNEUTRALS    91
 #define TWODA_RANK              96
 #define TWODA_EXTENDCHARS       95
 #define TWODA_OPTIONSCREENS     147

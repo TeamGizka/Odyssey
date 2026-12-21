@@ -33,6 +33,13 @@ CTriggerGeometry::CTriggerGeometry()
     m_fMaxY = -FLT_MAX;
 }
 
+// PC 0x004FE860
+BOOL CTriggerGeometry::CalculateNearestPoint(Vector vPoint, Vector* pvNearest)
+{
+    *pvNearest = m_pVertices[0];
+    return TRUE;
+}
+
 // PC 0x004FE880
 CTriggerGeometry::~CTriggerGeometry()
 {

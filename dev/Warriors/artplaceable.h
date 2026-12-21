@@ -193,6 +193,8 @@ public:
 
     BOOL GetIsOpen() { return strstr(((CResFSM*)m_pResArtPlaceable)->m_cFSM.GetStateTag(m_nState), "OPEN") != NULL; }
     int GetKeyItemId() { return m_nKeyItemId; }
+    // PC 0x0045EB80
+    Quaternion GetAuroraOrientation() { return m_cAnimBase.GetModel(255)->GetOrientation(); }
     CObjectId GetLastUsedBy() { return m_oidLastUsedBy; }
     CObjectId GetLastDisarmed() { return m_oidLastDisarmed; }
     CObjectId GetLastLockedBy() { return m_oidLastLockedBy; }

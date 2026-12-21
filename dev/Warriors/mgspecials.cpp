@@ -6,6 +6,8 @@
 
 #include "exobase.h"
 #include "mgspecials.h"
+#include "cappbase.h"
+#include "ccampaign.h"
 #include "../minigame/cminigame.h"
 
 #define MGSPECIALS_NO_WEAPON        -1
@@ -14,6 +16,40 @@
 #define MGSPECIALS_CYCLE_TIME       0.2f
 #define MGSPECIALS_FADE_STEP        0.1f
 #define MGSPECIALS_ALPHA_OTHERS     0.4f
+
+// PC 0x00590D80
+CMGSpecials::CMGSpecials(CGuiManager* pManager) : CGuiPanel(pManager)
+{
+    char szLabel[] = "LabelSpecial0";
+    StartLoadFromLayout("lti_mgspecials");
+    for (int i = 0; i < MGSPECIALS_NUM; i++)
+    {
+        szLabel[12] = '0' + i;
+        InitControl(m_albSpecial[i], szLabel, TRUE);
+        m_acExtent[i] = m_albSpecial[i].m_cExtent;
+        m_anPositions[i] = i;
+        if (i != 0)
+        {
+            float fAlpha = m_albSpecial[i].m_cBorder.m_cParams.m_fHilightAlpha;
+            m_albSpecial[i].m_cEventScheduler.AddEventFade(fAlpha, MGSPECIALS_ALPHA_OTHERS, -MGSPECIALS_FADE_STEP, MGSPECIALS_CYCLE_TIME, 0.0f, GUI_EVENT_TYPE_APPEND);
+        }
+    }
+    InitControl(m_lblName, "LabelName", TRUE);
+    CMiniGame* pMiniGame = g_pAppBase->GetCampaign()->m_pMiniGame;
+    if (pMiniGame && pMiniGame->m_bFromMenu)
+    {
+        InitControl(m_lblHighScoreTitle, "LabelHigh", TRUE);
+        InitControl(m_lblHighScoreTitleShadow, "LabelHighS", TRUE);
+        InitControl(m_lblHighScore, "LabelScoreH", TRUE);
+        InitControl(m_lblHighScoreShadow, "LabelScoreHS", TRUE);
+        InitControl(m_lblScore, "LabelScore", TRUE);
+        InitControl(m_lblScoreShadow, "LabelScoreS", TRUE);
+    }
+    m_nCurrent = -1;
+    m_nNumSpecials = 0;
+    m_nHighScore = -1;
+    StopLoadFromLayout();
+}
 
 // PC 0x00591170
 void CMGSpecials::Cycle(int nDirection)

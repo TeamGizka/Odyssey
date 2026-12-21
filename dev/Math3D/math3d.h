@@ -245,7 +245,6 @@ int IntersectLineSegments2d(const Vector& vStart, const Vector& vEnd,
                             Vector& vIntersection, bool bInfiniteStart,
                             bool bInfiniteEnd, bool bInfiniteSideStart,
                             bool bInfiniteSideEnd);
-int operator!=(const Vector& vFirst, const Vector& vSecond);
 float* Homogenize(const Vector& vVector, const float& fValue);
 int CapsuleSphereIntersect(const Vector& vStart, const Vector& vEnd,
                            const Vector& vDirection, float fRadius,
@@ -345,6 +344,12 @@ inline Vector operator*(const Vector& vector, float fScale)
     return Vector(fScale * vector.m_fX, fScale * vector.m_fY,
                   fScale * vector.m_fZ);
 }
+// PC 0x0040EB80
+inline int operator!=(const Vector& vFirst, const Vector& vSecond)
+{
+    return !equal(vFirst, vSecond);
+}
+
 // PC 0x0040EB50
 inline Vector operator*(float fScale, const Vector& vector)
 {

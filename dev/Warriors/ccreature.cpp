@@ -490,6 +490,53 @@ void CCreature::EyeGlowCallBack(CAurObject* pObject, char* szEvent, void* pUserD
     }
 }
 
+// PC 0x004B7050
+BOOL CCreature::GetUseRange(unsigned long oidObject, Vector& vUsePosition, float& fUseRange)
+{
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
+    fUseRange = GetPersonalSpace();
+    if (pObject && pObject->GetArea())
+    {
+        switch (pObject->GetId().GetObjectType())
+        {
+        case OBJECT_TYPE_CREATURE:
+        case OBJECT_TYPE_PLAYERCREATURE:
+            fUseRange = CREATURE_USE_RANGE;
+            vUsePosition = pObject->GetPosition();
+            fUseRange += CREATURE_USE_RANGE_EXTRA;
+            return TRUE;
+        case OBJECT_TYPE_PLACEABLE:
+        {
+            CWalkToPoint* pWalkTo = pObject->AsCArtPlaceable()->GetNearestWalkTo(GetPosition());
+            if (pWalkTo)
+            {
+                CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
+                vUsePosition = pWalkTo->GetWorldPosition(pPlaceable->m_cPositional.m_vPosition, pObject->AsCArtPlaceable()->GetAuroraOrientation());
+                return TRUE;
+            }
+            vUsePosition = pObject->AsCArtPlaceable()->m_cPositional.m_vPosition;
+            return TRUE;
+        }
+        case OBJECT_TYPE_TRIGGER:
+        {
+            CTrigger* pTrigger = pObject->AsCTrigger();
+            if (pTrigger->GetIsAreaTransition())
+            {
+                vUsePosition = pTrigger->GetPosition();
+                return TRUE;
+            }
+            pTrigger->CalculateNearestPoint(GetPosition(), &vUsePosition);
+            fUseRange += TRIGGER_USE_RANGE_EXTRA;
+            return TRUE;
+        }
+        default:
+            vUsePosition = pObject->GetPosition();
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 // PC 0x004B72A0
 int CCreature::SetAnimation(unsigned short nAnimation, float fSpeed, int bLoop, float fBlend, CAnimation* pAnimation)
 {
@@ -9754,53 +9801,6 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004BCC00
 int CCreature::ModifyDamageHealthGiven(int nDamage)
@@ -10734,43 +10734,43 @@ void CCreature::SetCurrentStyleLevel(unsigned char nLevel)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x004BDED0
+BOOL CCreature::LipSync(CLIP** ppLip, CBIP** ppBip)
+{
+    if (!*ppLip && !*ppBip)
+    {
+        return FALSE;
+    }
+    int nVisemes = *ppLip ? (*ppLip)->GetNumVisemes() : (*ppBip)->GetNumVisemes();
+    float fVisemes = (float)(unsigned int)nVisemes;
+    float fLength = fVisemes * LIPSYNC_VISEME_TIME;
+    float* pfWeights = new float[nVisemes];
+    float* pfTimes = new float[nVisemes];
+    BOOL bResult = FALSE;
+    for (int i = 0; i < nVisemes; i++)
+    {
+        pfWeights[i] = (float)((double)i / fVisemes);
+    }
+    pfWeights[nVisemes - 1] = 1.0f;
+    StopLipSync();
+    if (GetAnimBase())
+    {
+        float* pfHeadMoves = *ppLip ? (*ppLip)->m_pHeadMoves : (*ppBip)->m_pHeadMoves;
+        unsigned char* pnVisemes = *ppLip ? (*ppLip)->m_pVisemes : (*ppBip)->m_pVisemes;
+        bResult = GetAnimBase()->SetAnimationVisemes(pfWeights, pnVisemes, pfHeadMoves, nVisemes, fLength, GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED));
+    }
+    if (pfWeights)
+    {
+        delete[] pfWeights;
+    }
+    if (pfTimes)
+    {
+        delete[] pfTimes;
+    }
+    return bResult;
+}
+
 // PC 0x004C6820
 CStyleDescriptor* CCreature::GetCurrentStyleDescriptor()
 {
@@ -16990,6 +16990,61 @@ void CCreature::DoNonTargetAI()
             {
                 ReorientToCombatTarget(pTarget, TRUE, FALSE);
             }
+        }
+    }
+}
+
+// PC 0x004CAF70
+void CCreature::ActivateNeutralBehavior()
+{
+    int nFaction = GetCGameObject_AI()->m_nFaction;
+    if (nFaction == STANDARD_FACTION_NEUTRAL || nFaction < 0 || nFaction > STANDARD_FACTION_LAST)
+    {
+        C2DA* pNeutral2DA = g_pRules->m_p2DArrays->Get2DA(TWODA_COMBATNEUTRALS);
+        int nRow = m_nNeutralBehavior;
+        int nValue;
+        pNeutral2DA->GetINTEntry(nRow, COMBATNEUTRALS_COLUMN_WALK, &nValue);
+        if (nValue == 0)
+        {
+            int nAnimation = 0;
+            pNeutral2DA->GetINTEntry(nRow, COMBATNEUTRALS_COLUMN_ANIMATION, &nAnimation);
+            if (nAnimation <= 0)
+            {
+                nAnimation = NEUTRAL_ANIMATION_DEFAULT;
+            }
+            m_pCombatAnimation->m_nNeutralAnimation = nAnimation;
+            m_pCombatAI->SetNeutralStatus(NEUTRAL_STATUS_COMBAT_WALK, TRUE, nAnimation);
+        }
+        pNeutral2DA->GetINTEntry(nRow, COMBATNEUTRALS_COLUMN_VULNERABLE, &nValue);
+        if (nValue == 0)
+        {
+            m_pCombatAI->SetNeutralStatus(NEUTRAL_STATUS_INVULNERABLE, TRUE, -1);
+        }
+        pNeutral2DA->GetINTEntry(nRow, COMBATNEUTRALS_COLUMN_READY, &nValue);
+        if (nValue == 0)
+        {
+            m_pCombatAI->SetNeutralStatus(NEUTRAL_STATUS_NO_READY, TRUE, -1);
+        }
+        int nEffect = -1;
+        int nEffectIndex = 0;
+        pNeutral2DA->GetINTEntry(nRow, COMBATNEUTRALS_COLUMN_EFFECT, &nEffect);
+        pNeutral2DA->GetINTEntry(nRow, COMBATNEUTRALS_COLUMN_EFFECT_INDEX, &nEffectIndex);
+        if (nEffect > 0)
+        {
+            CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, nEffectIndex);
+            if (pEffect)
+            {
+                unsigned long nEffectId = pEffect->m_nID;
+                if (ApplyEffect(pEffect, FALSE, FALSE))
+                {
+                    m_pCombatAI->SetNeutralStatus(NEUTRAL_STATUS_BEHAVIOR, TRUE, nEffectId);
+                }
+            }
+        }
+        pNeutral2DA->GetINTEntry(nRow, COMBATNEUTRALS_COLUMN_ORIENT, &nValue);
+        if (nValue == 0)
+        {
+            m_pCombatAI->SetNeutralStatus(NEUTRAL_STATUS_NO_ORIENT, TRUE, -1);
         }
     }
 }

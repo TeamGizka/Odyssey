@@ -18,7 +18,7 @@ public:
     virtual void* Demand();
     virtual int OnResourceServiced();
     virtual int Release();
-    virtual BOOL ParseFile(void* pData) = 0;
+    virtual BOOL ParseFile(void* pData);
 };
 
 #ifndef GAMEOBJECT_NUM_SCRIPTS

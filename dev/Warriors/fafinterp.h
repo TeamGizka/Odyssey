@@ -15,9 +15,10 @@ class CInterpNodeBase
 {
 public:
     virtual ~CInterpNodeBase() {}
-    virtual float Update(float fDeltaTime) = 0;
-    virtual void* GetDataPointer() = 0;
-    virtual void* GetSetFunction() = 0;
+    // PC 0x00467700
+    virtual float Update(float fDeltaTime) { return 1.0f; }
+    virtual void* GetDataPointer() { return NULL; }
+    virtual void* GetSetFunction() { return NULL; }
     // PC 0x00467770
     virtual Vector Interp(Vector& vStart, Vector& vEnd, float fT) { return vStart + (vEnd - vStart) * fT; }
     // PC 0x00467750

@@ -692,7 +692,7 @@ void CPanelLoadingScreen::UpdateThreadedMovie(float fElapsed)
 {
     if (!m_pMoviePlayer->IsMoviePlaying())
     {
-        int nError = m_pMoviePlayer->StartMovie(m_lMovies[0]);
+        int nError = m_pMoviePlayer->StartMovie(GetMovie(0));
         if (nError != -1)
         {
             if (nError != 0)
@@ -704,12 +704,12 @@ void CPanelLoadingScreen::UpdateThreadedMovie(float fElapsed)
                 pPanel->DoAutoPause();
             }
             CExoString sMessage;
-            sMessage.Format("Movie %s not found or other error occured.", m_lMovies[0].GetResRefStr());
+            sMessage.Format("Movie %s not found or other error occured.", GetMovie(0).GetResRefStr());
             EXOWARNING(FALSE, sMessage.CStr());
-            if (m_lMovies[0] != MOVIE_FALLBACK)
+            if (GetMovie(0) != MOVIE_FALLBACK)
             {
                 m_lMovies.DelIndex(0);
-                m_lMovies.Add(CResRef(MOVIE_FALLBACK));
+                m_lMovies.Add(MOVIE_FALLBACK);
                 UpdateThreadedMovie(fElapsed);
             }
             else
@@ -733,7 +733,7 @@ void CPanelLoadingScreen::UpdateThreadedMovie(float fElapsed)
         }
         else
         {
-            if (m_lMovies[0] != MOVIE_CREDITS && m_pMoviePlayer->CanSkip())
+            if (GetMovie(0) != MOVIE_CREDITS && m_pMoviePlayer->CanSkip())
             {
                 m_lblSkip.m_bEnabled = TRUE;
                 m_lblReserved2752.m_bEnabled = TRUE;

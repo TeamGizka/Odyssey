@@ -6,6 +6,15 @@
 
 #include "cresstaticfile.h"
 
+// PC 0x004A7100
+BOOL CResStaticFile::ParseFile(void* pData)
+{
+    CResStruct cTopLevel;
+    if (!m_bLoaded)
+        return FALSE;
+    return GetTopLevelStruct(&cTopLevel) != FALSE;
+}
+
 // PC 0x004A7130
 int CResStaticFile::OnResourceServiced()
 {

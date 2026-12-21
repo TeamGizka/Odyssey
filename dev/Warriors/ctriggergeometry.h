@@ -27,6 +27,7 @@ public:
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     void AddToRender(CAurScene* pScene, float fRed, float fGreen, float fBlue, float fAlpha);
     void RemoveFromRender();
+    BOOL CalculateNearestPoint(Vector vPoint, Vector* pvNearest);
     void UpdateTriggerColor(int bHilited, int bDetectable, int bTrap, int bAreaTransition);
 
     PartTrigger* m_pPartTrigger;            // +0

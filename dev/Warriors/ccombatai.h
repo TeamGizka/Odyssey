@@ -13,7 +13,20 @@ class CCombatAIQueue;
 // The neutral statuses of a creature's combat AI
 #define NEUTRAL_STATUS_COMBAT_WALK      1
 #define NEUTRAL_STATUS_INVULNERABLE     2
+#define NEUTRAL_STATUS_NO_READY         3
+#define NEUTRAL_STATUS_NO_ORIENT        4
 #define NEUTRAL_STATUS_BEHAVIOR         5
+
+// The columns of combatneutrals.2da
+#define COMBATNEUTRALS_COLUMN_WALK             1
+#define COMBATNEUTRALS_COLUMN_VULNERABLE       2
+#define COMBATNEUTRALS_COLUMN_READY            3
+#define COMBATNEUTRALS_COLUMN_ORIENT           4
+#define COMBATNEUTRALS_COLUMN_ANIMATION        5
+#define COMBATNEUTRALS_COLUMN_EFFECT           6
+#define COMBATNEUTRALS_COLUMN_EFFECT_INDEX     7
+
+#define NEUTRAL_ANIMATION_DEFAULT       8
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CCombatAI

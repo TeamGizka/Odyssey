@@ -118,7 +118,7 @@ inline void Dx9State::SetRenderState(D3DRENDERSTATETYPE eState, DWORD nValue)
 //
 //
 //
-
+// PC 0x00597590
 inline void Dx9State::SetTextureStageState(DWORD nStage, D3DTEXTURESTAGESTATETYPE eState, DWORD nValue)
 {
     HRESULT hResult = RenderSystem::pCurDev->m_pD3DDevice->SetTextureStageState(nStage, eState, nValue);

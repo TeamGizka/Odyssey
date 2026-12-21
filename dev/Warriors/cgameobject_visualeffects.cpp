@@ -130,6 +130,22 @@ void CGameObject_VisualEffects::DetachVisualEffectsMatchingHardCodedClass(CVisua
     }
 }
 
+// PC 0x004E3D10
+BOOL CGameObject_VisualEffects::HasVisualEffectApplied(unsigned long nVisualEffect)
+{
+    CExoLinkedListNode* pPosition = m_lVisualEffects.GetTailPos();
+    CVisualEffect* pEffect = (CVisualEffect*)m_lVisualEffects.GetTail();
+    while (pPosition)
+    {
+        if (pEffect->m_nVisualEffect == nVisualEffect)
+        {
+            return TRUE;
+        }
+        pEffect = (CVisualEffect*)m_lVisualEffects.GetPrev(pPosition);
+    }
+    return FALSE;
+}
+
 // PC 0x004E3D60
 CGameObject_VisualEffects::~CGameObject_VisualEffects()
 {

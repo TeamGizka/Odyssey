@@ -60,6 +60,11 @@ enum ECreatureEmotions
     CREATURE_EMOTION_NONE = 0
 };
 
+#define CREATURE_USE_RANGE              0.6f
+#define CREATURE_USE_RANGE_EXTRA        0.9f
+#define TRIGGER_USE_RANGE_EXTRA         0.5f
+#define LIPSYNC_VISEME_TIME             (1.0f / 30.0f)
+
 #define COMBAT_PROBABILITY_ATTACK   0
 #define COMBAT_PROBABILITY_BLOCK    1
 #define COMBAT_PROBABILITY_HEAL     2
@@ -89,6 +94,7 @@ public:
     virtual void SetPositionFar(const Vector& vPosition, int bHeightCheck);
     virtual CGameObject_Positional* GetCGameObject_Positional() { return &m_cPositional; }
     virtual CGameObject_Inventory* GetCGameObject_Inventory() { return &m_cInventory; }
+    // PC 0x004633A0
     virtual CGameObject_AI* GetCGameObject_AI() { return &m_cAI; }
     virtual CGameObject_Effects* GetCGameObject_Effects() { return &m_cEffects; }
     virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects() { return &m_cVisualEffects; }
@@ -337,7 +343,7 @@ public:
     void DoNonTargetAI();
     void AcquireImprovement(int, int, int);
     void ApplyStyleLevelUpRow(CStyleDescriptorSimple*, int);
-    int ActivateNeutralBehavior();
+    void ActivateNeutralBehavior();
     int ModifyStat(int, float);
     int UpdateState();
     int DoDying(int, int, int);
@@ -595,12 +601,6 @@ inline int CCreature::GetChi() { return (int)m_fChi; }
 inline int CCreature::GetDrunk() { return (int)m_fDrunk; }
 // PC 0x00404E40
 inline int CCreature::GetHealth() { return (int)m_fHealth; }
-//
-//
-//
-//
-//
-//
 //
 //
 //

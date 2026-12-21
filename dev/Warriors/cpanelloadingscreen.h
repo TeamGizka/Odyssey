@@ -43,6 +43,8 @@ public:
     void FinishThreadedMovie();
     void UpdateThreadedMovie(float fElapsed);
     void UpdateBackground();
+    // PC 0x004265F0
+    const CResRef& GetMovie(int nMovie) { return m_lMovies[nMovie]; }
     void AddMovie(const CExoString& sMovie)
     {
         m_lMovies.Add(sMovie);
