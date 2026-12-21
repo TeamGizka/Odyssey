@@ -3321,7 +3321,6 @@ unsigned long SOUNDAPI_Duplicate(unsigned long nSound, int nNewFlags, int nDupli
         HRESULT hResult;
         if ((nFlags & SOUNDFLAG_STEREO_PAIR) && pSource->m_nNumBuffers > 1)
         {
-            IDirectSoundBuffer* pDuplicate;
             int nDuplicate = -1;
             if (pSource->m_nNumDuplicates != 0)
             {
@@ -3342,6 +3341,7 @@ unsigned long SOUNDAPI_Duplicate(unsigned long nSound, int nNewFlags, int nDupli
             }
             else
             {
+                IDirectSoundBuffer* pDuplicate;
                 hResult = s_pDirectSound->DuplicateSoundBuffer(pSource->m_ppBuffers[0], &pDuplicate);
                 if (hResult != DS_OK)
                     DSoundError(hResult, __FILE__, __LINE__);
@@ -3567,12 +3567,12 @@ unsigned long SOUNDAPI_Duplicate(unsigned long nSound, int nNewFlags, int nDupli
             }
             if (!bShared)
             {
+                IDirectSoundBuffer* pDuplicate;
                 for (i = 0; i < pSample->m_nNumBuffers; i++)
                 {
                     IDirectSoundBuffer* pDuplicate;
                     hResult = s_pDirectSound->DuplicateSoundBuffer(pSource->m_ppBuffers[i], &pDuplicate);
                     if (hResult != DS_OK)
-
 
 
 

@@ -63,9 +63,9 @@ int CMGMosquitoShip::FireAir()
 
         if (pProjectile != NULL)
         {
-            CAurObject* pModel = pProjectile->m_pModel;
 
             pProjectile->m_vVelocity = vLeft;
+            CAurObject* pModel = pProjectile->m_pModel;
             pModel->SetOrientation(YawPitchRoll(MGSPREAD_ANGLE, 0.0f, 0.0f));
             pProjectile->CompensateScrollSpeed(true);
             pProjectile->SetOwner(this, NULL);

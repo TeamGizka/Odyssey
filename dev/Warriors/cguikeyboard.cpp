@@ -460,7 +460,6 @@ void CGuiKeyBoard::OnBackSpace(CGuiControl* pControl, long nParam)
         {
             return;
         }
-        int nPosition = nLength - 1;
         if (!(sEnd.CStr()[nLength - 1] & 0x80))
         {
             nCharacterLength = 1;
@@ -469,6 +468,7 @@ void CGuiKeyBoard::OnBackSpace(CGuiControl* pControl, long nParam)
         {
             if (nLength > 1)
             {
+                int nPosition = nLength - 1;
                 do
                 {
                     if (sEnd.CStr()[nPosition] & 0x80)
@@ -550,7 +550,6 @@ void CGuiKeyBoardSymbols::OnBackSpace(CGuiControl* pControl, long nParam)
         {
             return;
         }
-        int nPosition = nLength - 1;
         if (!(sEnd.CStr()[nLength - 1] & 0x80))
         {
             nCharacterLength = 1;
@@ -559,6 +558,7 @@ void CGuiKeyBoardSymbols::OnBackSpace(CGuiControl* pControl, long nParam)
         {
             if (nLength > 1)
             {
+                int nPosition = nLength - 1;
                 do
                 {
                     if (sEnd.CStr()[nPosition] & 0x80)

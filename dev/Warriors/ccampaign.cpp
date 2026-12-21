@@ -3996,8 +3996,8 @@ unsigned long CCampaign::FindObjectInTagLookup(const CExoString& sTag, unsigned 
     }
 
     unsigned long nHash = CExoHash::Hash(sTag.CStr(), (unsigned int)-1);
-    unsigned long nHigh = m_nTagLookupSize;
     unsigned long nLow = 0;
+    unsigned long nHigh = m_nTagLookupSize;
     while (nHigh > nLow)
     {
         unsigned long nMiddle = (nLow + nHigh) >> 1;
