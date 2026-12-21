@@ -8,6 +8,7 @@
 #include "exobase.h"
 #include "exotlktable.h"
 #include "cguimanager.h"
+#include "cpanelstylelevelup.h"
 #include "cguimessagebox.h"
 #include "cpanelmgspecialselect.h"
 #include "cappbase.h"
@@ -212,4 +213,14 @@ void CPanelConfirmation::DoAutoPause()
     {
         m_pGamePause = new CGamePause();
     }
+}
+
+// PC 0x00533C80
+void CManagerWarriors::NewStyleLevelUp(CStyleDescriptorSimple* pStyle)
+{
+    m_pPanel112 = new CPanelStyleLevelUp(this, pStyle);
+    AddPanel(m_pPanel112, TRUE, TRUE);
+    CGuiPanel* pPanel = m_pPanel112;
+    pPanel->m_bWantsInput = TRUE;
+    pPanel->SetVisible(pPanel->m_bVisible);
 }
