@@ -68,10 +68,7 @@ CPanelModelView::CPanelModelView(CManagerWarriors* pManager)
     InitControl(m_lblLevelUp, "lLevelUp", TRUE);
     InitControl(m_lblAlignment, "lAlignment", TRUE);
     InitControl(m_slAlignment, "slAlignment", TRUE);
-    m_slAlignment.m_bIgnoreMouse = TRUE;
-    m_slAlignment.m_bMouseClicks = FALSE;
-    m_slAlignment.m_bHilightOnOver = FALSE;
-    m_slAlignment.m_bSelectable = FALSE;
+    m_slAlignment.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
     InitControl(m_lblDisable, "lDisable", TRUE);
     m_lblDisable.SetEnabledFlag(FALSE);
     InitControl(m_lblDisableText, "disabletext", TRUE);
@@ -87,6 +84,9 @@ CPanelModelView::CPanelModelView(CManagerWarriors* pManager)
     m_pRoom = NULL;
     g_pAppBase->GetGuiManager()->SaveGameScene();
 }
+
+
+
 
 // PC 0x0056E6A0
 CPanelModelView::~CPanelModelView()

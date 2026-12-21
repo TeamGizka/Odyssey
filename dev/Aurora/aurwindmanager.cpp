@@ -146,7 +146,8 @@ void WindManager::updateTimer(float fTime)
         m_fNoiseTimer -= m_fNoiseInterval;
     }
 
-    float fGustInterval = m_fNoiseInterval / s_fGustFrequency;
+    float fNoiseInterval = m_fNoiseInterval;
+    float fGustInterval = fNoiseInterval / s_fGustFrequency;
     if (m_fGustTimer > fGustInterval)
     {
         m_fGustTimer -= fGustInterval;

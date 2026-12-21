@@ -50,10 +50,7 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     {
         m_btnToggle.m_cBorder.m_cParams.m_fHilightAlpha = 0.3f;
         m_nViewMode = WORLDMAP_VIEW_AREA;
-        m_btnToggle.m_bIgnoreMouse = TRUE;
-        m_btnToggle.m_bMouseClicks = FALSE;
-        m_btnToggle.m_bHilightOnOver = FALSE;
-        m_btnToggle.m_bSelectable = FALSE;
+        m_btnToggle.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
     }
     else
     {
@@ -80,10 +77,7 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     else
     {
         m_btnBack.m_cBorder.m_cParams.m_fHilightAlpha = 0.3f;
-        m_btnBack.m_bIgnoreMouse = TRUE;
-        m_btnBack.m_bMouseClicks = FALSE;
-        m_btnBack.m_bHilightOnOver = FALSE;
-        m_btnBack.m_bSelectable = FALSE;
+        m_btnBack.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
     }
     m_btnLegend.AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetDefaultArea);
     m_btnLegend.AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetDefaultArea);
@@ -153,6 +147,12 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     CGuiManager::m_MouseInfo.ShowMouseCursor();
     BringControlToFront(&m_lblText);
 }
+
+
+
+
+
+
 
 // PC 0x0058BF60
 void CPanelWorldMap::OnLegend(CGuiControl* pControl, long nParam)
@@ -1178,10 +1178,7 @@ void CPanelWorldMap::DisplayWorldMap(int bShow, int bAnimate)
         m_nPlayerY = nY;
         m_bUpdateSelection = TRUE;
         m_btnLegend.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnLegend.m_bIgnoreMouse = TRUE;
-        m_btnLegend.m_bMouseClicks = FALSE;
-        m_btnLegend.m_bHilightOnOver = FALSE;
-        m_btnLegend.m_bSelectable = FALSE;
+        m_btnLegend.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
         m_btnToggle.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnBack);
         m_btnToggle.SetMoveToControl(GUI_NAVIGATE_RIGHT, &m_btnBack);
         m_btnBack.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnToggle);
@@ -1196,6 +1193,9 @@ void CPanelWorldMap::DisplayWorldMap(int bShow, int bAnimate)
         m_lblMapImage.m_cEventScheduler.AddEventMove(cExtent, CGuiExtent(-640, -480, 1920, 1440), fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
 }
+
+
+
 
 // PC 0x0058BFD0
 void CPanelWorldMap::MovePlayerIcon(int nX, int nY, int bAbsolute)

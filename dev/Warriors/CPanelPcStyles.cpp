@@ -35,14 +35,8 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, int bInGame)
     {
         m_btnInfo.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnRemap.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnInfo.m_bIgnoreMouse = TRUE;
-        m_btnInfo.m_bMouseClicks = FALSE;
-        m_btnInfo.m_bHilightOnOver = FALSE;
-        m_btnInfo.m_bSelectable = FALSE;
-        m_btnRemap.m_bIgnoreMouse = TRUE;
-        m_btnRemap.m_bMouseClicks = FALSE;
-        m_btnRemap.m_bHilightOnOver = FALSE;
-        m_btnRemap.m_bSelectable = FALSE;
+        m_btnInfo.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
+        m_btnRemap.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
     }
     else
     {
@@ -88,6 +82,12 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, int bInGame)
     SetActiveControl(pPlayer->GetLevelUpDisabled() ? &m_btnBack : &m_btnInfo, FALSE);
     LoadPage();
 }
+
+
+
+
+
+
 // PC 0x0057B670
 void CPanelStyle::OnActionButton(CGuiControl* pControl, long nParam)
 {

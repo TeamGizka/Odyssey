@@ -1407,15 +1407,9 @@ CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     if (m_lbGames.GetNumItems() <= 0)
     {
         m_btnDelete.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 1.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnDelete.m_bIgnoreMouse = TRUE;
-        m_btnDelete.m_bMouseClicks = FALSE;
-        m_btnDelete.m_bHilightOnOver = FALSE;
-        m_btnDelete.m_bSelectable = FALSE;
+        m_btnDelete.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
         m_btnLoad.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 1.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnLoad.m_bIgnoreMouse = TRUE;
-        m_btnLoad.m_bMouseClicks = FALSE;
-        m_btnLoad.m_bHilightOnOver = FALSE;
-        m_btnLoad.m_bSelectable = FALSE;
+        m_btnLoad.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
         SetActiveControl(&m_btnBack, FALSE);
     }
     else

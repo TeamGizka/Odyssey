@@ -2683,5 +2683,6 @@ void CArtPlaceable::Activate()
         m_pTransitionCallBack = m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->RegisterStringCallBack(AutoTransition, "*", this, 10.0f, true);
         m_bSignalStateChange = false;
     }
-    m_cSoundSource.PlayCue(&m_cStateSound, m_sSoundCue, m_nState, -1.0f, TRUE);
+    int nState = m_nState;
+    m_cSoundSource.PlayCue(&m_cStateSound, m_sSoundCue, nState, -1.0f, TRUE);
 }

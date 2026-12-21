@@ -1434,7 +1434,8 @@ void CCameraTransition::Activate(Vector vPosition, CCameraParameters* pParameter
     }
     if (m_pTrack)
     {
-        m_vPosition = m_pTrack->m_vPathOffset + m_vPosition;
+        const Vector& vPathOffset = m_pTrack->m_vPathOffset;
+        m_vPosition = vPathOffset + m_vPosition;
     }
     if (m_fDuration > 0.0f)
     {

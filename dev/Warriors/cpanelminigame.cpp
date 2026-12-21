@@ -132,15 +132,15 @@ CPanelMinigame::CPanelMinigame(CManagerWarriors* pManager)
     CGuiPanel::SetActiveControl(&m_btnSelect, FALSE);
     m_lbScore.AddControls(lScores, TRUE, FALSE, FALSE, TRUE);
     m_lbScore.SetSelectedControl(-1, FALSE);
-    m_lbScore.m_bIgnoreMouse = TRUE;
-    m_lbScore.m_bMouseClicks = FALSE;
-    m_lbScore.m_bHilightOnOver = FALSE;
-    m_lbScore.m_bSelectable = FALSE;
+    m_lbScore.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
     if (m_nMissions > 0)
     {
         OnChangeItem(&m_lbMinigames, -1);
     }
 }
+
+
+
 
 // PC 0x0056C2D0
 void CPanelMinigame::OnBackButton(CGuiControl* pControl, long nParam)

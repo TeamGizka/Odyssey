@@ -1307,7 +1307,8 @@ void Scene::DoBinBucket()
     for (int i = 0; i < g_binbucket.m_nCount; i++)
     {
         CAurTriangleBin* pBin = g_binbucket[i];
-        if (AurGrassMaterialInUse(pBin->m_nGrassInfo))
+        int nGrassInfo = pBin->m_nGrassInfo;
+        if (AurGrassMaterialInUse(nGrassInfo))
         {
             pBin->RenderGrassPolys(CurrentCamera->Gob::m_vPosition, this);
         }

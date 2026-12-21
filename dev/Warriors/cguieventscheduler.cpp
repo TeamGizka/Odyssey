@@ -449,7 +449,7 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
             }
         }
     }
-    CleanLists(GUI_EVENT_LIST_UPDATED, fTime);
+    CleanLists(GUI_EVENT_LIST_ALL, fTime);
 }
 
 ///
