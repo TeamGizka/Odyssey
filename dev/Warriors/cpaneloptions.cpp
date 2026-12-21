@@ -5346,7 +5346,7 @@ void CPanelOptionsControl::OnLeft(CGuiControl* pControl, long nParam)
     if ((nParam == -1 || nParam == (long)&CGuiManager::m_MouseInfo) && GetActiveControl() == &m_lbLabels)
     {
         int nSelected = m_lbLabels.m_nSelectedItem;
-        if (nSelected >= 0 && nSelected < NUM_CONTROL_OPTIONS)
+        if (nSelected >= 0 && nSelected <= NUM_CONTROL_OPTIONS - 1)
         {
             if (--m_cInputSettings.m_anOptions[nSelected] < g_aInputOptions[nSelected].m_nMin)
             {
@@ -5356,7 +5356,7 @@ void CPanelOptionsControl::OnLeft(CGuiControl* pControl, long nParam)
         char sText[128];
         memset(sText, 0, sizeof(sText));
         GetOptionText(m_lbLabels.m_nSelectedItem, sText);
-        m_lbToggle.GetControl(nSelected)->AsLabel()->m_cText.m_cParams.SetText(sText);
+        m_lbToggle.GetControl(nSelected)->AsLabel()->m_cText.SetText(sText);
     }
 }
 
@@ -5366,7 +5366,7 @@ void CPanelOptionsControl::OnRight(CGuiControl* pControl, long nParam)
     if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && GetActiveControl() == &m_lbLabels)
     {
         int nSelected = m_lbLabels.m_nSelectedItem;
-        if (nSelected >= 0 && nSelected < NUM_CONTROL_OPTIONS)
+        if (nSelected >= 0 && nSelected <= NUM_CONTROL_OPTIONS - 1)
         {
             if (++m_cInputSettings.m_anOptions[nSelected] > g_aInputOptions[nSelected].m_nMax)
             {
@@ -5376,7 +5376,7 @@ void CPanelOptionsControl::OnRight(CGuiControl* pControl, long nParam)
         char sText[128];
         memset(sText, 0, sizeof(sText));
         GetOptionText(m_lbLabels.m_nSelectedItem, sText);
-        m_lbToggle.GetControl(nSelected)->AsLabel()->m_cText.m_cParams.SetText(sText);
+        m_lbToggle.GetControl(nSelected)->AsLabel()->m_cText.SetText(sText);
     }
 }
 

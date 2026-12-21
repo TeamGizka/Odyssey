@@ -379,7 +379,7 @@ public:
     {
         return this;
     }
-    void SetStrRef(unsigned int nStrRef) { m_cParams.SetStrRef(nStrRef); }
+    void SetStrRef(unsigned int nStrRef) { m_cParams.SetStrRef(nStrRef); } void SetText(const CExoString& sText) { m_cParams.SetText(sText); }
     void SetAlignment(int nAlignment) { m_cParams.SetAlignment(nAlignment); }
     CGuiText& operator=(CGuiText& cText);
     void Initialize(const CGuiExtent& cExtent, const CGuiTextParams& cParams);

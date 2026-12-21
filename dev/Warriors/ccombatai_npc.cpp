@@ -1516,7 +1516,7 @@ void CCombatAI::UpdateProbabilities(float* pfProbabilities)
     CProbabilityModifiers* pModifiers = &g_pAppBase->GetCombat()->m_cProbabilityModifiers;
     float fHealth = (float)(int)m_pCreature->m_fHealth / (float)(unsigned int)m_pCreature->GetHealthBase();
     int nTargetStyle = m_pTarget->GetCurrentStyle();
-    for (int nState = 0; nState < PROBABILITY_MODIFIER_STATES; nState++)
+    for (int nState = 0; nState <= PROBABILITY_MODIFIER_STATES - 1; nState++)
     {
         int nRows = (pModifiers->m_lModifiers[nState].num + 1) / 7;
         for (int nRow = 0; nRow < nRows; nRow++)
@@ -1595,43 +1595,43 @@ void CCombatAI::UpdateProbabilities(float* pfProbabilities)
     float fTaken = 0.0f;
     if (afModifiers[0] < 0.0f)
     {
-        float fTake = -0.01f * afModifiers[0] * pfProbabilities[0];
-        fTake = min(fTake, pfProbabilities[0]);
+        float fTake = afModifiers[0] * -0.01f * pfProbabilities[0];
+        fTake = min(pfProbabilities[0], fTake);
         pfProbabilities[0] -= fTake;
         fTaken += fTake;
     }
     if (afModifiers[1] < 0.0f)
     {
-        float fTake = -0.01f * afModifiers[1] * pfProbabilities[1];
-        fTake = min(fTake, pfProbabilities[1]);
+        float fTake = afModifiers[1] * -0.01f * pfProbabilities[1];
+        fTake = min(pfProbabilities[1], fTake);
         pfProbabilities[1] -= fTake;
         fTaken += fTake;
     }
     if (afModifiers[2] < 0.0f)
     {
-        float fTake = -0.01f * afModifiers[2] * pfProbabilities[2];
-        fTake = min(fTake, pfProbabilities[2]);
+        float fTake = afModifiers[2] * -0.01f * pfProbabilities[2];
+        fTake = min(pfProbabilities[2], fTake);
         pfProbabilities[2] -= fTake;
         fTaken += fTake;
     }
     if (afModifiers[3] < 0.0f)
     {
-        float fTake = -0.01f * afModifiers[3] * pfProbabilities[3];
-        fTake = min(fTake, pfProbabilities[3]);
+        float fTake = afModifiers[3] * -0.01f * pfProbabilities[3];
+        fTake = min(pfProbabilities[3], fTake);
         pfProbabilities[3] -= fTake;
         fTaken += fTake;
     }
     if (afModifiers[4] < 0.0f)
     {
-        float fTake = -0.01f * afModifiers[4] * pfProbabilities[4];
-        fTake = min(fTake, pfProbabilities[4]);
+        float fTake = afModifiers[4] * -0.01f * pfProbabilities[4];
+        fTake = min(pfProbabilities[4], fTake);
         pfProbabilities[4] -= fTake;
         fTaken += fTake;
     }
     if (afModifiers[5] < 0.0f)
     {
-        float fTake = -0.01f * afModifiers[5] * pfProbabilities[5];
-        fTake = min(fTake, pfProbabilities[5]);
+        float fTake = afModifiers[5] * -0.01f * pfProbabilities[5];
+        fTake = min(pfProbabilities[5], fTake);
         pfProbabilities[5] -= fTake;
         fTaken += fTake;
     }

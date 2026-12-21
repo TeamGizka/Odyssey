@@ -1019,6 +1019,6 @@ void CJournal::Sort(int nSortType)
     }
     else if (nSortType == CJOURNAL_SORT_TIMESTAMP)
     {
-        qsort(&m_lstSortedQuests.element[0], m_lstQuests.GetSize(), sizeof(CQuest*), QuestCompTimestamp);
+        qsort(&m_lstSortedQuests[0], m_lstQuests.GetSize(), sizeof(CQuest*), QuestCompTimestamp);
     }
 }
