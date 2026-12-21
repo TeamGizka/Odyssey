@@ -528,7 +528,7 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
         {
             for (int i = 0; i < pSoundBank->m_pData->m_lCues.num; i++)
             {
-                if (!_stricmp(pSoundBank->m_pData->m_lCues.element[i]->m_pCueData->m_sName.CStr(), (sCueName + CExoString("f")).CStr()))
+                if (!_stricmp((sCueName + CExoString("f")).CStr(), pSoundBank->m_pData->m_lCues[i]->m_pCueData->m_sName.CStr()))
                 {
                     nCue = i;
                     break;
@@ -537,7 +537,14 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
         }
         if (nCue == -1)
         {
-            nCue = pSoundBank->GetCueIndex(sCueName);
+            for (int i = 0; i < pSoundBank->m_pData->m_lCues.num; i++)
+            {
+                if (!_stricmp(pSoundBank->m_pData->m_lCues[i]->m_pCueData->m_sName.CStr(), sCueName.CStr()))
+                {
+                    nCue = i;
+                    break;
+                }
+            }
         }
 
         if (nCue != -1 && pSoundBank->SelectSoundVariation(nCue, -1))

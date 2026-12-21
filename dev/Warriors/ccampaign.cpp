@@ -769,18 +769,18 @@ void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocStr
     }
 
     lsText.m_nTlkFlags = 0;
+    BOOL bFound = FALSE;
     if (lsSpeaker.m_dwStringRef == TUTORIAL_SPEAKER_STRREF)
     {
-        BOOL bFound = FALSE;
         for (int nEntry = 0; nEntry < m_aConversationHistory.num && !bFound; nEntry++)
         {
-            bFound = m_aConversationHistory[nEntry]->m_lsSpeaker.m_dwStringRef == TUTORIAL_SPEAKER_STRREF &&
-                     m_aConversationHistory[nEntry]->m_lsText.m_dwStringRef == lsText.m_dwStringRef;
+            CConversationHistoryEntry* pHistory = m_aConversationHistory[nEntry];
+            bFound = pHistory->m_lsSpeaker.m_dwStringRef == TUTORIAL_SPEAKER_STRREF && pHistory->m_lsText.m_dwStringRef == lsText.m_dwStringRef;
         }
-        if (bFound)
-        {
-            return;
-        }
+    }
+    if (bFound)
+    {
+        return;
     }
 
     if (m_aConversationHistory.num >= CAMPAIGN_MAX_CONVERSATION_HISTORY)
