@@ -24,7 +24,7 @@ int totaldeferedparticles = 0;
 int enableemitters = 1;
 
 void* PartEmitter::cm_pvParticlePoolBuffer = 0;
-int PartEmitter::cm_nPoolSize = 0;
+unsigned int PartEmitter::cm_nPoolSize = 0;
 List<Particle*> PartEmitter::cm_lstDeadParticles;
 List<Particle*> PartEmitter::cm_lstToBeDeletedParticles;
 
@@ -37,120 +37,138 @@ List<Particle*> PartEmitter::cm_lstToBeDeletedParticles;
 #define EMITTER_BOUNCE_FRICTION 0.75f
 #define EMITTER_SETTLED_SPEED_SQUARED 0.5f
 #define EMITTER_SETTLED_OFFSET 0.02f
+#define EMITTER_MAX_RENDERED_PARTICLES 2000
+#define LINKED_PLANE_TOLERANCE 0.001f
+#define LINKED_SIDE_OFFSET 0.01f
+#define LINKED_MIN_LENGTH 0.001f
+#define BLURRED_MIN_LENGTH 0.0000001f
+extern int countfaces;
+
+static const float g_fColorScale = 255.0f;
+
+// Packs four floats from 0 to 1 into a vertex color
+static inline DWORD PackColor(float fRed, float fGreen, float fBlue, float fAlpha)
+{
+    DWORD nColor;
+    __asm
+    {
+        movss xmm0, fRed
+        mulss xmm0, g_fColorScale
+        movss xmm1, fGreen
+        mulss xmm1, g_fColorScale
+        movss xmm2, fBlue
+        mulss xmm2, g_fColorScale
+        movss xmm3, fAlpha
+        mulss xmm3, g_fColorScale
+        cvttss2si eax, xmm0
+        cvttss2si ebx, xmm1
+        cvttss2si ecx, xmm2
+        cvttss2si edx, xmm3
+        shl ebx, 8
+        shl eax, 16
+        shl edx, 24
+        or eax, ebx
+        or ecx, edx
+        or eax, ecx
+        mov nColor, eax
+    }
+    return nColor;
+}
 
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
-
 // PC 0x0062FA40
 void Detonate(CAurObject* pObject, char* sEvent, void* pData, void* pUserData)
 {
     static_cast<PartEmitter*>(pData)->m_bDetonated = 1;
 }
-
 // PC 0x0062FA50
 unsigned char MdlNodeEmitter::IsAlwaysAnimating()
 {
     unsigned char bbAlwaysAnimating = (unsigned char)m_EmitterFlags.m_bAlwaysAnimating;
     return bbAlwaysAnimating;
 }
-
 // PC 0x0062FA60
 unsigned char MdlNodeEmitter::IsSortedAsRenderable()
 {
     unsigned char bbSortedAsRenderable = (unsigned char)m_EmitterFlags.m_bSortedAsRenderable;
     return bbSortedAsRenderable;
 }
-
 // PC 0x0062FA70
 unsigned char MdlNodeEmitter::IsSortedAsParticle()
 {
     unsigned char bbSortedAsParticle = (unsigned char)m_EmitterFlags.m_bSortedAsParticle;
     return bbSortedAsParticle;
 }
-
 // PC 0x0062FA80
 void MdlNodeEmitter::EnablePointToPoint()
 {
     m_EmitterFlags.m_bPointToPoint = 1;
 }
-
 // PC 0x0062FA90
 void MdlNodeEmitter::EnablePointToPointSel()
 {
     m_EmitterFlags.m_bPointToPointSel = 1;
 }
-
 // PC 0x0062FAA0
 void MdlNodeEmitter::EnableAffectedByWind()
 {
     m_EmitterFlags.m_bAffectedByWind = 1;
 }
-
 // PC 0x0062FAB0
 void MdlNodeEmitter::EnableTinted()
 {
     m_EmitterFlags.m_bTinted = 1;
 }
-
 // PC 0x0062FAC0
 void MdlNodeEmitter::EnableBouncing()
 {
     m_EmitterFlags.m_bBouncing = 1;
 }
-
 // PC 0x0062FAD0
 void MdlNodeEmitter::EnableRandom()
 {
     m_EmitterFlags.m_bRandom = 1;
 }
-
 // PC 0x0062FAE0
 void MdlNodeEmitter::EnableRandomOrder()
 {
     m_EmitterFlags.m_bRandomOrder = 1;
 }
-
 // PC 0x0062FAF0
 void MdlNodeEmitter::EnableInheriting()
 {
     m_EmitterFlags.m_bInheriting = 1;
 }
-
 // PC 0x0062FB00
 void MdlNodeEmitter::EnableInheritingLocal()
 {
     m_EmitterFlags.m_bInheritingLocal = 1;
 }
-
 // PC 0x0062FB10
 void MdlNodeEmitter::EnableInheritingPart()
 {
     m_EmitterFlags.m_bInheritingPart = 1;
 }
-
 // PC 0x0062FB20
 void MdlNodeEmitter::EnableInheritingVelocity()
 {
     m_EmitterFlags.m_bInheritingVelocity = 1;
 }
-
 // PC 0x0062FB30
 void MdlNodeEmitter::EnableSplat()
 {
     m_EmitterFlags.m_bSplat = 1;
 }
-
 // PC 0x0062FB40
 void MdlNodeEmitter::EnableDistortion()
 {
     m_EmitterFlags.m_bDistortion = 1;
 }
-
 // PC 0x0062FB50
 void MdlNodeEmitter::EnableAlwaysAnimating()
 {
     m_EmitterFlags.m_bAlwaysAnimating = 1;
 }
-
 // PC 0x0062FB60
 void MdlNodeEmitter::EnableSortedAsRenderable(bool bEnable)
 {
@@ -159,7 +177,6 @@ void MdlNodeEmitter::EnableSortedAsRenderable(bool bEnable)
     else
         m_EmitterFlags.m_bSortedAsRenderable = 0;
 }
-
 // PC 0x0062FB80
 void MdlNodeEmitter::EnableSortedAsParticle(bool bEnable)
 {
@@ -168,7 +185,6 @@ void MdlNodeEmitter::EnableSortedAsParticle(bool bEnable)
     else
         m_EmitterFlags.m_bSortedAsParticle = 0;
 }
-
 // PC 0x0062FBA0
 void PartEmitter::ResetDefaultValues()
 {
@@ -223,14 +239,12 @@ void PartEmitter::ResetDefaultValues()
     m_bDetonated = pNode->m_bDetonate;
     Part::ResetDefaultValues();
 }
-
 // PC 0x0062FE00
 Particle::Particle(PartEmitter* pEmitter, float fTime)
 {
     m_pEmitter = pEmitter;
     ++totalparticles;
 }
-
 // PC 0x0062FE70
 void RotateForDeadSpace(float fDeadSpace, Quaternion& qOrientation, Vector& vDirection)
 {
@@ -242,7 +256,6 @@ void RotateForDeadSpace(float fDeadSpace, Quaternion& qOrientation, Vector& vDir
                        qOrientation;
     }
 }
-
 // PC 0x00630010
 void Particle::SetRandomDirection()
 {
@@ -264,7 +277,6 @@ void Particle::SetRandomDirection()
     }
     m_vHeading = m_qOrientation.zdir();
 }
-
 // PC 0x00630260
 void Particle::SetRandomPosition(float fWidth, float fHeight)
 {
@@ -273,7 +285,6 @@ void Particle::SetRandomPosition(float fWidth, float fHeight)
     m_vPosition = fX * 0.01f * m_pEmitter->m_vXAxis + m_pEmitter->m_vOrigin +
                   fY * 0.01f * m_pEmitter->m_vYAxis;
 }
-
 // PC 0x00630360
 void Particle::inheritVelocity(float fTime)
 {
@@ -308,7 +319,6 @@ void Particle::inheritVelocity(float fTime)
         m_vDrift = Vector(0.0f, 0.0f, 0.0f);
     }
 }
-
 // PC 0x006305A0
 ChunkyParticle::ChunkyParticle(PartEmitter* pEmitter, float fTime)
     : Particle(pEmitter, fTime)
@@ -335,7 +345,6 @@ ChunkyParticle::ChunkyParticle(PartEmitter* pEmitter, float fTime)
         }
     }
 }
-
 // PC 0x006306D0
 ChunkyParticle::~ChunkyParticle()
 {
@@ -345,13 +354,11 @@ ChunkyParticle::~ChunkyParticle()
         m_pGob = 0;
     }
 }
-
 // PC 0x00630730
 void PartEmitter::OnStaticPartCreated()
 {
     Initialize();
 }
-
 // PC 0x00630740
 void PartEmitter::OnGobCreated()
 {
@@ -364,7 +371,6 @@ void PartEmitter::OnGobCreated()
     m_pAurObject->RegisterStringCallBack(Detonate, sEvent, this, 10.0f, true);
     Initialize();
 }
-
 // PC 0x006307C0
 int PartEmitter::GetRenderType(const char* sRender)
 {
@@ -384,7 +390,6 @@ int PartEmitter::GetRenderType(const char* sRender)
         return MotionBlurred;
     return InvalidRenderMode;
 }
-
 // PC 0x00630880
 void PartEmitter::moveParticleInherit(Particle* pParticle)
 {
@@ -393,7 +398,6 @@ void PartEmitter::moveParticleInherit(Particle* pParticle)
     pParticle->m_vPosition = qRotation * (pParticle->m_vPosition - m_vLastOrigin) + m_vOrigin;
     pParticle->m_vVelocity = qRotation * pParticle->m_vVelocity;
 }
-
 // PC 0x00630DA0
 void PartEmitter::moveParticleInheritPart(Particle* pParticle)
 {
@@ -401,7 +405,6 @@ void PartEmitter::moveParticleInheritPart(Particle* pParticle)
     pParticle->m_vPosition += vOffset;
     pParticle->m_vOrigin += vOffset;
 }
-
 // PC 0x00630E10
 void PartEmitter::moveParticleWind(Particle* pParticle, int& nCounter, Vector& vWind, float fTimeStep, bool& bChanged)
 {
@@ -414,7 +417,6 @@ void PartEmitter::moveParticleWind(Particle* pParticle, int& nCounter, Vector& v
     vWind *= fTimeStep;
     pParticle->m_vPosition += vWind;
 }
-
 // PC 0x00630ED0
 int PartEmitter::GetNextParticleFrame(int nFrame)
 {
@@ -435,7 +437,6 @@ int PartEmitter::GetNextParticleFrame(int nFrame)
     }
     return -1;
 }
-
 // PC 0x00630F40
 int PartEmitter::GetPreviousParticleFrame(int nFrame)
 {
@@ -456,7 +457,6 @@ int PartEmitter::GetPreviousParticleFrame(int nFrame)
     }
     return -1;
 }
-
 // PC 0x00630FB0
 void PartEmitter::InterpolateRenderedVariables(Particle* pParticle, int nIndex, float fObjectScale, Vector& vColor,
                                                float& fAlpha, float& fXSize, float& fYSize, bool bSplat)
@@ -585,7 +585,6 @@ void PartEmitter::InterpolateRenderedVariables(Particle* pParticle, int nIndex, 
         }
     }
 }
-
 // PC 0x00631400
 void PartEmitter::GetRenderTypeNormal(Vector& vNormal, Quaternion& qOrientation, Vector& vUp)
 {
@@ -618,7 +617,6 @@ void PartEmitter::GetRenderTypeNormal(Vector& vNormal, Quaternion& qOrientation,
         }
     }
 }
-
 // PC 0x00631670
 void PartEmitter::GetParticleAxes(Vector& vXAxis, Vector& vYAxis, const Particle* pParticle, const Vector& vUp,
                                   const Vector& vNormal, const Quaternion& qOrientation)
@@ -679,15 +677,83 @@ void PartEmitter::GetParticleAxes(Vector& vXAxis, Vector& vYAxis, const Particle
         vYAxis.m_fZ = pAxis->m_fX * vXAxis.m_fY - vXAxis.m_fX * pAxis->m_fY;
     }
 }
+// PC 0x006319A0
+float PartEmitter::GetLinkedParticleAxes(Vector& vXAxis, Vector& vYAxis, const Vector& vPosition, const Vector& vNext,
+                                         const Vector& vCameraX, const Vector& vCameraY, const Vector& vCameraZ, float fNearClip,
+                                         const Vector& vCameraPosition)
+{
+    Vector vRight(0.0f, 0.0f, 0.0f);
+    Vector vUp(0.0f, 0.0f, 0.0f);
+    Vector vStart = vPosition;
+    Vector vEnd = vPosition - vNext + vPosition;
+    vStart = vStart - vCameraPosition;
+    vStart = Vector(vStart * vCameraX, vStart * vCameraY, vStart * vCameraZ);
+    vEnd = vEnd - vCameraPosition;
+    vEnd = Vector(vEnd * vCameraX, vEnd * vCameraY, vEnd * vCameraZ);
 
+    // Both ends are projected onto the near plane
+    Vector vProjectedStart;
+    Vector vProjectedEnd;
+    float fDepth = fabsf(vStart.m_fZ);
+    if (fDepth >= fNearClip)
+        vProjectedStart = vStart * (fNearClip / fDepth);
+    else
+        vProjectedStart = Vector(vStart.m_fX, vStart.m_fY, vStart.m_fZ < 0.0f ? -fNearClip : fNearClip);
+    fDepth = fabsf(vEnd.m_fZ);
+    if (fDepth >= fNearClip)
+        vProjectedEnd = vEnd * (fNearClip / fDepth);
+    else
+        vProjectedEnd = Vector(vEnd.m_fX, vEnd.m_fY, vEnd.m_fZ < 0.0f ? -fNearClip : fNearClip);
+
+    Vector vTravel = vProjectedEnd - vProjectedStart;
+    float fTravel = sqrt(vTravel.m_fX * vTravel.m_fX + vTravel.m_fY * vTravel.m_fY);
+    float fTolerance = fNearClip * LINKED_PLANE_TOLERANCE;
+    float fLength;
+    if (fTravel >= fTolerance)
+    {
+        float fInverse = 1.0f / fTravel;
+        Vector vSide(fInverse * vTravel.m_fY, -(vTravel.m_fX * fInverse), 0.0f);
+        vSide = vSide * (fNearClip * LINKED_SIDE_OFFSET) + vProjectedStart;
+        fDepth = (vEnd.m_fZ + vStart.m_fZ) * 0.5f;
+        if (fabsf(fDepth) < fTolerance)
+            fDepth = fTolerance;
+        fDepth = fabsf(fDepth);
+        Vector vCenter = vProjectedStart * fDepth / fNearClip;
+        vSide = vSide * fDepth / fNearClip;
+        vRight = vSide - vCenter;
+        vUp = vEnd - vStart;
+        fLength = sqrt(vUp.m_fX * vUp.m_fX + vUp.m_fY * vUp.m_fY);
+        float fSide = sqrt(vRight.m_fX * vRight.m_fX + vRight.m_fY * vRight.m_fY);
+        if (fLength < LINKED_MIN_LENGTH || fSide < LINKED_MIN_LENGTH)
+        {
+            fLength = 0.0f;
+            vUp = Vector(0.0f, 0.0f, 0.0f);
+            vRight = Vector(0.0f, 0.0f, 0.0f);
+        }
+        else
+        {
+            vUp /= fLength;
+            vRight /= fSide;
+        }
+        vXAxis = vRight.m_fX * vCameraX + vRight.m_fY * vCameraY;
+        vYAxis = vUp.m_fX * vCameraX + vUp.m_fY * vCameraY;
+    }
+    else
+    {
+        fLength = 0.0f;
+        vYAxis = Vector(0.0f, 0.0f, 0.0f);
+        vXAxis = Vector(0.0f, 0.0f, 0.0f);
+    }
+    return fLength;
+}
 // PC 0x006320E0
-void PartEmitter::GetMotionBlurredParticleAxes(Vector& vXAxis, Vector& vYAxis, const Vector& vTravel,
-                                               const Vector& vCameraX, const Vector& vCameraY)
+float PartEmitter::GetMotionBlurredParticleAxes(Vector& vXAxis, Vector& vYAxis, const Vector& vTravel,
+                                                const Vector& vCameraX, const Vector& vCameraY)
 {
     float fTravelX = vTravel * vCameraX;
     float fTravelY = vCameraY * vTravel;
     float fLength = sqrt(fTravelY * fTravelY + fTravelX * fTravelX);
-    if (fLength > 0.0)
+    if (fLength > 0.00001)
     {
         fTravelX *= 1.0f / fLength;
         fTravelY *= 1.0f / fLength;
@@ -699,8 +765,8 @@ void PartEmitter::GetMotionBlurredParticleAxes(Vector& vXAxis, Vector& vYAxis, c
         vYAxis = vCameraY;
         vXAxis = vCameraX;
     }
+    return fLength;
 }
-
 // PC 0x00632260
 void PartEmitter::StartEmitterLayer()
 {
@@ -710,7 +776,6 @@ void PartEmitter::StartEmitterLayer()
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_NORMAL);
     D3DRender::EnablePixelShaders(PIXEL_SHADER_EMITTER, true, 0, 0, 0, 0);
 }
-
 // PC 0x00632310
 void PartEmitter::StopEmitterLayer()
 {
@@ -722,7 +787,6 @@ void PartEmitter::StopEmitterLayer()
     D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
     D3DRender::Enable(Aurora::ENABLE_LIGHTING);
 }
-
 inline bool PartEmitter::IsTwoSided(MdlNodeEmitter* pNode)
 {
     switch (m_nRenderMode)
@@ -737,7 +801,6 @@ inline bool PartEmitter::IsTwoSided(MdlNodeEmitter* pNode)
             return pNode->m_nTwoSidedTex != 0;
     }
 }
-
 // PC 0x006323F0
 void PartEmitter::SetupRenderProperties(bool* pbRestore)
 {
@@ -790,7 +853,6 @@ void PartEmitter::SetupRenderProperties(bool* pbRestore)
         D3DRender::Disable(Aurora::ENABLE_FOG);
     }
 }
-
 // PC 0x00632740
 void PartEmitter::RestoreRenderProperties(bool bRestore)
 {
@@ -815,7 +877,6 @@ void PartEmitter::RestoreRenderProperties(bool bRestore)
         D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
     }
 }
-
 // PC 0x00632960
 void PartEmitter::chkRandom(Particle* pParticle)
 {
@@ -828,13 +889,11 @@ void PartEmitter::chkRandom(Particle* pParticle)
             pParticle->m_nFrame = (int)((float)(rand() % nRange) + m_fFrameStart);
     }
 }
-
 // PC 0x00632B20
 RenderParticle::RenderParticle()
 {
     m_bBoundsValid = false;
 }
-
 // PC 0x00632B50
 void RenderParticle::ISRDoPreRendering(Scene* pScene, float fDistance)
 {
@@ -881,14 +940,12 @@ void RenderParticle::ISRDoPreRendering(Scene* pScene, float fDistance)
         m_bBoundsValid = true;
     }
 }
-
 // PC 0x00632E80
 void RenderParticle::ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum)
 {
     vMinimum = m_vMinimum;
     vMaximum = m_vMaximum;
 }
-
 // PC 0x00632EC0
 void RenderParticle::ISRRender(Scene* pScene)
 {
@@ -901,13 +958,11 @@ void RenderParticle::ISRRender(Scene* pScene)
     ++totalrenderedparticles;
     ++countfaces;
 }
-
 // PC 0x00632F10
 float RenderParticle::ISRGetDistance()
 {
     return m_fDistance;
 }
-
 // PC 0x00632F20
 void RenderParticle::GetSphere(Vector& vCenter, float& fRadius) const
 {
@@ -926,13 +981,11 @@ void RenderParticle::GetSphere(Vector& vCenter, float& fRadius) const
     fDistance = magnitude(vCorner3 - vCenter);
     fRadius = __max(fRadius, fDistance);
 }
-
 // PC 0x00632AB0
 int PartEmitter::ISRIsEffect()
 {
     return ((Model*)m_pNode->m_pModel)->m_Classification.m_bEmitterBounds;
 }
-
 // PC 0x00632AC0
 float PartEmitter::ISRGetDistance()
 {
@@ -940,7 +993,6 @@ float PartEmitter::ISRGetDistance()
 
     return fabs(vToEmitter * CurrentCamera->GetLookDir());
 }
-
 // PC 0x006331B0
 void Particle::initialize(PartEmitter* pEmitter, float fTime, float fScale)
 {
@@ -982,7 +1034,6 @@ void Particle::initialize(PartEmitter* pEmitter, float fTime, float fScale)
     m_bSettled = 0;
     m_fAge = 0.0f;
 }
-
 // PC 0x00633400
 void ChunkyParticle::initialize(PartEmitter* pEmitter, float fTime, float fScale)
 {
@@ -997,7 +1048,6 @@ void ChunkyParticle::initialize(PartEmitter* pEmitter, float fTime, float fScale
         m_pGob->SetOrientation(Quaternion(m_vHeading, m_fRotation) * m_qOrientation);
     }
 }
-
 // PC 0x00633580
 void PartEmitter::updateParticleFrame(float fTimeStep)
 {
@@ -1070,7 +1120,6 @@ void PartEmitter::updateParticleFrame(float fTimeStep)
         }
     }
 }
-
 // PC 0x00633770
 void LightningEmitter::CalculateRadius()
 {
@@ -1089,7 +1138,6 @@ void LightningEmitter::CalculateRadius()
         m_fRadius += fSize;
     }
 }
-
 // PC 0x00633840
 void PartEmitter::CalculateRadius()
 {
@@ -1147,7 +1195,6 @@ Scale:
     }
     m_fRadius = 100.0f;
 }
-
 // PC 0x00633AB0
 void PartEmitter::AnimateParticles(float fTimeStep)
 {
@@ -1207,7 +1254,6 @@ void PartEmitter::AnimateParticles(float fTimeStep)
     Update(fTimeStep);
     CalculateRadius();
 }
-
 // PC 0x00633FB0
 Particle* PartEmitter::GetNewParticle(float fTime, float fObjectScale)
 {
@@ -1234,7 +1280,6 @@ Particle* PartEmitter::GetNewParticle(float fTime, float fObjectScale)
     }
     return pParticle;
 }
-
 // PC 0x00634090
 void PartEmitter::UpdateParticleOldPositions(float fTimeStep)
 {
@@ -1249,7 +1294,6 @@ void PartEmitter::UpdateParticleOldPositions(float fTimeStep)
         }
     }
 }
-
 // PC 0x00634F00
 void LightningEmitter::UpdateEndControlPoints()
 {
@@ -1267,7 +1311,6 @@ void LightningEmitter::UpdateEndControlPoints()
         m_lstNextPoints[m_lstNextPoints.m_nCount - 1] = -m_pTarget->GetOrientation().zdir() * m_fTangentLength;
     }
 }
-
 // PC 0x006351B0
 void PartEmitter::ClearDeadPool()
 {
@@ -1277,7 +1320,6 @@ void PartEmitter::ClearDeadPool()
         cm_lstToBeDeletedParticles.m_nCount--;
     }
 }
-
 // PC 0x006351F0
 void PartEmitter::DoPreRendering(Scene* pScene, float fTimeStep)
 {
@@ -1300,7 +1342,6 @@ void PartEmitter::DoPreRendering(Scene* pScene, float fTimeStep)
         }
     }
 }
-
 // PC 0x00635390
 void PartEmitter::moveParticleBounce(Particle* pParticle, const Vector& vStart, float fTimeStep, bool& bHidden)
 {
@@ -1353,7 +1394,6 @@ void PartEmitter::moveParticleBounce(Particle* pParticle, const Vector& vStart, 
         }
     }
 }
-
 // PC 0x00635810
 void PartEmitter::AddDeadParticle(Particle* pParticle)
 {
@@ -1389,7 +1429,6 @@ void PartEmitter::AddDeadParticle(Particle* pParticle)
         cm_lstDeadParticles.allocate(nAllocated);
     }
 }
-
 // PC 0x00635950
 void PartEmitter::CleanDeadParticles()
 {
@@ -1403,7 +1442,6 @@ void PartEmitter::CleanDeadParticles()
     cm_lstToBeDeletedParticles.allocate(0);
     cm_lstToBeDeletedParticles.m_nCount = 0;
 }
-
 // PC 0x006368A0
 void FountainEmitter::Update(float fTimeStep)
 {
@@ -1479,7 +1517,6 @@ void FountainEmitter::Update(float fTimeStep)
         }
     }
 }
-
 // PC 0x00636C90
 void ExplosionEmitter::Update(float fTimeStep)
 {
@@ -1519,7 +1556,6 @@ void ExplosionEmitter::Update(float fTimeStep)
     }
     m_bDetonated = 0;
 }
-
 // PC 0x00636DF0
 void SingleEmitter::Update(float fTimeStep)
 {
@@ -1600,7 +1636,6 @@ void SingleEmitter::Update(float fTimeStep)
         }
     }
 }
-
 // PC 0x0063A0E0
 void SetEmitterTarget(CAurObject* pObject, AuroraEvent nEvent, void* pData, void* pExtra)
 {
@@ -1616,7 +1651,6 @@ void SetEmitterTarget(CAurObject* pObject, AuroraEvent nEvent, void* pData, void
     }
     pEmitter->m_pAurObject->DeregisterIDCallback(pEmitter->m_pEmitterTargetCallback);
 }
-
 // PC 0x0063A1C0
 PartEmitter::PartEmitter(MdlNode* pNode)
     : Part(pNode)
@@ -1676,7 +1710,6 @@ PartEmitter::PartEmitter(MdlNode* pNode)
     if (cm_pvParticlePoolBuffer == 0)
         cm_pvParticlePoolBuffer = new ParticlePoolSlot[cm_nPoolSize];
 }
-
 // PC 0x0063A510
 PartEmitter::~PartEmitter()
 {
@@ -1695,7 +1728,6 @@ PartEmitter::~PartEmitter()
         cm_pvParticlePoolBuffer = 0;
     }
 }
-
 // PC 0x0063A700
 void PartEmitter::Initialize()
 {
@@ -1726,7 +1758,410 @@ void PartEmitter::Initialize()
     m_vLastOrigin = m_vOrigin;
     m_qLastOrientation = m_qOrientation;
 }
+// PC 0x0063A860
+void PartEmitter::RenderStandard()
+{
+    if (m_lstActive.m_nCount == 0)
+        return;
+    if (m_lstActive.m_nCount < 0 || m_lstActive.m_nCount > EMITTER_MAX_RENDERED_PARTICLES)
+        return;
+    if (4 * m_lstActive.m_nCount > cm_nPoolSize)
+    {
+        cm_nPoolSize = 8 * m_lstActive.m_nCount;
+        delete[] (ParticlePoolSlot*)cm_pvParticlePoolBuffer;
+        cm_pvParticlePoolBuffer = new ParticlePoolSlot[cm_nPoolSize];
+    }
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    Vector vNormal(0.0f, 0.0f, 0.0f);
+    Quaternion qOrientation(1.0f, 0.0f, 0.0f, 0.0f);
+    Vector vUp(0.0f, 0.0f, 0.0f);
+    int nPasses = pNode->m_bFrameBlending ? 5 : 1;
+    float fScale = m_pAurObject ? ((Gob*)m_pAurObject)->m_fScale : 1.0f;
+    float fFrameTime = m_fFramesPerSecond != 0.0f ? 1.0f / m_fFramesPerSecond : 0.0f;
+    int nXGrid = pNode->m_nXGrid ? pNode->m_nXGrid : 1;
+    int nYGrid = pNode->m_nYGrid ? pNode->m_nYGrid : 1;
+    float fUScale = 1.0f / (float)nXGrid;
+    float fVScale = 1.0f / (float)nYGrid;
+    float fObjectAlpha = 1.0f;
+    if (m_pAurObject)
+        fObjectAlpha = ((Gob*)m_pAurObject)->GetTotalAlpha();
+    GetRenderTypeNormal(vNormal, qOrientation, vUp);
+    unsigned char bSorted = (unsigned char)pNode->m_EmitterFlags.m_bSortedAsParticle;
+    bool bRestore;
+    if (!bSorted)
+        SetupRenderProperties(&bRestore);
+    updateParticleFrame(fFrameTime);
+    RenderVertexVTC* pBuffer = (RenderVertexVTC*)cm_pvParticlePoolBuffer;
+    Vector vYAxis(0.0f, 0.0f, 0.0f);
+    Vector vColor(0.0f, 0.0f, 0.0f);
+    Vector vXAxis(0.0f, 0.0f, 0.0f);
+    bool bSplat = pNode->m_EmitterFlags.m_bSplat != 0;
+    for (int nPass = 0; nPass < nPasses; nPass++)
+    {
+        float fPassAlpha;
+        if (nPass == 0)
+        {
+            fPassAlpha = pNode->m_bFrameBlending ? 0.5f : 1.0f;
+        }
+        else
+        {
+            D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE);
+            D3DRender::Disable(Aurora::ENABLE_FOG);
+            fPassAlpha = 0.5f;
+            if (nPass >= 3)
+                fPassAlpha = 0.25f;
+        }
+        RenderVertexVTC* pVertices = pBuffer;
+        int i;
+        for (i = 0; i < m_lstActive.m_nCount; i++)
+        {
+            Particle* pParticle = m_lstActive.m_pList[i];
+            float fAlpha;
+            float fXSize;
+            float fYSize;
+            InterpolateRenderedVariables(pParticle, i, fScale, vColor, fAlpha, fXSize, fYSize, bSplat);
+            GetParticleAxes(vXAxis, vYAxis, pParticle, vUp, vNormal, qOrientation);
+            float fHalfX = fXSize * 0.5f;
+            float fHalfY = fYSize * 0.5f;
+            vXAxis.m_fX *= fHalfX;
+            vXAxis.m_fY *= fHalfX;
+            vXAxis.m_fZ *= fHalfX;
+            vYAxis.m_fX *= fHalfY;
+            vYAxis.m_fY *= fHalfY;
+            vYAxis.m_fZ *= fHalfY;
+            int nFrame = pParticle->m_nFrame;
+            float fFrameAlpha = fPassAlpha;
+            if (nPass != 0)
+            {
+                float fElapsed;
+                switch (nPass)
+                {
+                    case 2:
+                        nFrame = GetPreviousParticleFrame(nFrame);
+                        fElapsed = 1.0f - (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime;
+                        break;
+                    case 3:
+                        nFrame = GetNextParticleFrame(GetNextParticleFrame(nFrame));
+                        fElapsed = (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime;
+                        break;
+                    case 4:
+                        nFrame = GetPreviousParticleFrame(GetPreviousParticleFrame(nFrame));
+                        fElapsed = 1.0f - (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime;
+                        break;
+                    default:
+                        nFrame = GetNextParticleFrame(nFrame);
+                        fElapsed = (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime;
+                        break;
+                }
+                fFrameAlpha = fElapsed * fPassAlpha;
+            }
+            int nRow;
+            int nColumn;
+            if (nFrame >= 0)
+            {
+                nRow = nFrame / nXGrid;
+                nColumn = nFrame - nXGrid * nRow;
+            }
+            else
+            {
+                nRow = 0;
+                nColumn = 0;
+                fFrameAlpha = 0.0f;
+            }
+            DWORD nColor = PackColor(vColor.m_fX, vColor.m_fY, vColor.m_fZ, fObjectAlpha * fFrameAlpha * fAlpha);
+            for (int j = 0; j < 4; j++)
+                pVertices[j].color = nColor;
+            pVertices[0].position[0] = pParticle->m_vPosition.m_fX - vXAxis.m_fX - vYAxis.m_fX;
+            pVertices[0].position[1] = pParticle->m_vPosition.m_fY - vXAxis.m_fY - vYAxis.m_fY;
+            pVertices[0].position[2] = pParticle->m_vPosition.m_fZ - vXAxis.m_fZ - vYAxis.m_fZ;
+            pVertices[0].u = (float)nColumn * fUScale;
+            pVertices[0].v = 1.0f - (float)(nRow + 1) * fVScale;
+            pVertices[1].position[0] = pParticle->m_vPosition.m_fX + vXAxis.m_fX - vYAxis.m_fX;
+            pVertices[1].position[1] = pParticle->m_vPosition.m_fY + vXAxis.m_fY - vYAxis.m_fY;
+            pVertices[1].position[2] = pParticle->m_vPosition.m_fZ + vXAxis.m_fZ - vYAxis.m_fZ;
+            pVertices[1].u = (float)(nColumn + 1) * fUScale;
+            pVertices[1].v = 1.0f - (float)(nRow + 1) * fVScale;
+            pVertices[2].position[0] = pParticle->m_vPosition.m_fX + vXAxis.m_fX + vYAxis.m_fX;
+            pVertices[2].position[1] = pParticle->m_vPosition.m_fY + vXAxis.m_fY + vYAxis.m_fY;
+            pVertices[2].position[2] = pParticle->m_vPosition.m_fZ + vXAxis.m_fZ + vYAxis.m_fZ;
+            pVertices[2].u = (float)(nColumn + 1) * fUScale;
+            pVertices[2].v = 1.0f - (float)nRow * fVScale;
+            pVertices[3].position[0] = pParticle->m_vPosition.m_fX - vXAxis.m_fX + vYAxis.m_fX;
+            pVertices[3].position[1] = pParticle->m_vPosition.m_fY - vXAxis.m_fY + vYAxis.m_fY;
+            pVertices[3].position[2] = pParticle->m_vPosition.m_fZ - vXAxis.m_fZ + vYAxis.m_fZ;
+            pVertices[3].u = (float)nColumn * fUScale;
+            pVertices[3].v = 1.0f - (float)nRow * fVScale;
+            pVertices += 4;
+        }
+        if (bSorted)
+        {
+            m_lstRenderParticles.EnsureCapacity(m_lstActive.m_nCount);
+            m_lstRenderParticles.m_nCount = m_lstActive.m_nCount;
+            for (i = 0; i < m_lstActive.m_nCount; i++)
+            {
+                m_lstRenderParticles.m_pList[i].m_pEmitter = this;
+                memcpy(m_lstRenderParticles.m_pList[i].m_aVertices, &pBuffer[4 * i], 4 * sizeof(RenderVertexVTC));
+            }
+        }
+        else
+        {
+            D3DRender::RenderObjectsVTCQuadUP(pBuffer, 4 * m_lstActive.m_nCount);
+        }
+    }
+    if (bSorted)
+    {
+        totaldeferedparticles += m_lstActive.m_nCount;
+    }
+    else
+    {
+        RestoreRenderProperties(bRestore);
+        totalrenderedparticles += m_lstActive.m_nCount;
+        countfaces += nPasses * m_lstActive.m_nCount;
+    }
+}
+// PC 0x0063B010
+void PartEmitter::RenderLinked()
+{
+    if (m_lstActive.m_nCount < 2 || m_lstActive.m_nCount > EMITTER_MAX_RENDERED_PARTICLES)
+        return;
+    if (4 * m_lstActive.m_nCount > cm_nPoolSize)
+    {
+        cm_nPoolSize = 8 * m_lstActive.m_nCount;
+        delete[] (ParticlePoolSlot*)cm_pvParticlePoolBuffer;
+        cm_pvParticlePoolBuffer = new ParticlePoolSlot[cm_nPoolSize];
+    }
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    Vector vCameraX(0.0f, 0.0f, 0.0f);
+    Vector vCameraY(0.0f, 0.0f, 0.0f);
+    Vector vCameraZ;
+    bool bSplat = pNode->m_EmitterFlags.m_bSplat != 0;
+    int nPasses = pNode->m_bFrameBlending ? 5 : 1;
+    float fScale = m_pAurObject ? ((Gob*)m_pAurObject)->m_fScale : 1.0f;
+    float fFrameTime = m_fFramesPerSecond != 0.0f ? 1.0f / m_fFramesPerSecond : 0.0f;
+    int nXGrid = pNode->m_nXGrid ? pNode->m_nXGrid : 1;
+    int nYGrid = pNode->m_nYGrid ? pNode->m_nYGrid : 1;
+    float fUScale = 1.0f / (float)nXGrid;
+    float fVScale = 1.0f / (float)nYGrid;
+    float fObjectAlpha = 1.0f;
+    if (m_pAurObject)
+        fObjectAlpha = ((Gob*)m_pAurObject)->GetTotalAlpha();
+    vCameraX = CurrentCamera->m_qOrientation.xdir();
+    vCameraY = CurrentCamera->m_qOrientation.ydir();
+    vCameraZ = cross(vCameraX, vCameraY);
+    float fNearClip = CurrentCamera->m_fNearClip;
+    Vector vCameraPosition = CurrentCamera->m_vPosition;
+    unsigned char bSorted = (unsigned char)pNode->m_EmitterFlags.m_bSortedAsParticle;
+    bool bRestore;
+    if (!bSorted)
+        SetupRenderProperties(&bRestore);
+    updateParticleFrame(fFrameTime);
+    RenderVertexVTC* pBuffer = (RenderVertexVTC*)cm_pvParticlePoolBuffer;
+    Vector vColor(0.0f, 0.0f, 0.0f);
+    Vector vTravel(0.0f, 0.0f, 0.0f);
+    Vector vXAxis(0.0f, 0.0f, 0.0f);
+    Vector vYAxis(0.0f, 0.0f, 0.0f);
+    bool bJoined = false;
+    int i;
+    for (i = 0; i < m_lstActive.m_nCount; i++)
+    {
+        Particle* pParticle = m_lstActive.m_pList[i];
+        float fAlpha;
+        float fXSize;
+        float fYSize;
+        InterpolateRenderedVariables(pParticle, i, fScale, vColor, fAlpha, fXSize, fYSize, bSplat);
+        Vector& vPosition = pParticle->m_vPosition;
+        float fLength;
+        if (i < m_lstActive.m_nCount - 1)
+            fLength = GetLinkedParticleAxes(vXAxis, vYAxis, vPosition, m_lstActive.m_pList[i + 1]->m_vPosition, vCameraX, vCameraY,
+                                            vCameraZ, fNearClip, vCameraPosition);
+        else
+            fLength = GetLinkedParticleAxes(vXAxis, vYAxis, m_lstActive.m_pList[i - 1]->m_vPosition, vPosition, vCameraX, vCameraY,
+                                            vCameraZ, fNearClip, vCameraPosition);
+        vXAxis *= fXSize * 0.5f;
+        vYAxis *= fLength * 0.5f;
+        int nRow = pParticle->m_nFrame / nXGrid;
+        int nColumn = pParticle->m_nFrame % nXGrid;
+        DWORD nRed = (DWORD)(vColor.m_fX * 255.0f);
+        DWORD nGreen = (DWORD)(vColor.m_fY * 255.0f);
+        DWORD nBlue = (DWORD)(vColor.m_fZ * 255.0f);
+        DWORD nColor = nBlue | ((nGreen | ((nRed | ((DWORD)(fObjectAlpha * fAlpha * 255.0f) << 8)) << 8)) << 8);
+        RenderVertexVTC* pVertices = &pBuffer[4 * i];
+        int j;
+        for (j = 0; j < 4; j++)
+            pVertices[j].color = nColor;
 
+        // A quad starts where the one ahead of it ended
+        Vector vCorner;
+        if (bJoined)
+        {
+            vCorner = *(Vector*)pVertices[-1].position;
+        }
+        else if (i <= 0)
+        {
+            vCorner = vPosition - vXAxis;
+        }
+        else
+        {
+            if (i < m_lstActive.m_nCount - 1)
+                vTravel = m_lstActive.m_pList[i]->m_vPosition - m_lstActive.m_pList[i + 1]->m_vPosition;
+            else
+                vTravel = m_lstActive.m_pList[i - 1]->m_vPosition - m_lstActive.m_pList[i]->m_vPosition;
+            vCorner = vPosition - vXAxis + vYAxis + (vTravel * vCameraZ) * vCameraZ;
+        }
+        *(Vector*)pVertices[0].position = vCorner;
+        pVertices[0].u = (float)nColumn * fUScale;
+        pVertices[0].v = 1.0f - (float)(nRow + 1) * fVScale;
+        if (bJoined)
+            vCorner = *(Vector*)pVertices[-2].position;
+        else if (i <= 0)
+            vCorner = vPosition + vXAxis;
+        else
+            vCorner = vPosition + vXAxis + vYAxis + (vTravel * vCameraZ) * vCameraZ;
+        *(Vector*)pVertices[1].position = vCorner;
+        pVertices[1].u = (float)(nColumn + 1) * fUScale;
+        pVertices[1].v = 1.0f - (float)(nRow + 1) * fVScale;
+        if (i == m_lstActive.m_nCount - 1)
+            vCorner = vPosition + vXAxis;
+        else
+            vCorner = vPosition + vXAxis - vYAxis;
+        *(Vector*)pVertices[2].position = vCorner;
+        pVertices[2].u = (float)(nColumn + 1) * fUScale;
+        pVertices[2].v = 1.0f - (float)nRow * fVScale;
+        if (i == m_lstActive.m_nCount - 1)
+            vCorner = vPosition - vXAxis;
+        else
+            vCorner = vPosition - vXAxis - vYAxis;
+        *(Vector*)pVertices[3].position = vCorner;
+        pVertices[3].u = (float)nColumn * fUScale;
+        pVertices[3].v = 1.0f - (float)nRow * fVScale;
+        bJoined = fLength != 0.0f;
+    }
+    if (bSorted)
+    {
+        m_lstRenderParticles.EnsureCapacity(m_lstActive.m_nCount);
+        m_lstRenderParticles.m_nCount = m_lstActive.m_nCount;
+        for (i = 0; i < m_lstActive.m_nCount; i++)
+        {
+            m_lstRenderParticles.m_pList[i].m_pEmitter = this;
+            memcpy(m_lstRenderParticles.m_pList[i].m_aVertices, &pBuffer[4 * i], 4 * sizeof(RenderVertexVTC));
+        }
+        totaldeferedparticles += m_lstActive.m_nCount;
+    }
+    else
+    {
+        D3DRender::RenderObjectsVTCQuadUP(pBuffer, 4 * m_lstActive.m_nCount);
+        RestoreRenderProperties(bRestore);
+        totalrenderedparticles += m_lstActive.m_nCount;
+        countfaces += nPasses * m_lstActive.m_nCount;
+    }
+}
+// PC 0x0063BC10
+void PartEmitter::RenderMotionBlurred()
+{
+    if (m_lstActive.m_nCount == 0)
+        return;
+    if (m_lstActive.m_nCount < 0 || m_lstActive.m_nCount > EMITTER_MAX_RENDERED_PARTICLES)
+        return;
+    if (4 * m_lstActive.m_nCount > cm_nPoolSize)
+    {
+        cm_nPoolSize = 8 * m_lstActive.m_nCount;
+        delete[] (ParticlePoolSlot*)cm_pvParticlePoolBuffer;
+        cm_pvParticlePoolBuffer = new ParticlePoolSlot[cm_nPoolSize];
+    }
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    bool bSplat = pNode->m_EmitterFlags.m_bSplat != 0;
+    int nPasses = pNode->m_bFrameBlending ? 5 : 1;
+    float fScale = m_pAurObject ? ((Gob*)m_pAurObject)->m_fScale : 1.0f;
+    float fFrameTime = m_fFramesPerSecond != 0.0f ? 1.0f / m_fFramesPerSecond : 0.0f;
+    int nXGrid = pNode->m_nXGrid ? pNode->m_nXGrid : 1;
+    int nYGrid = pNode->m_nYGrid ? pNode->m_nYGrid : 1;
+    float fUScale = 1.0f / (float)nXGrid;
+    float fVScale = 1.0f / (float)nYGrid;
+    float fObjectAlpha = 1.0f;
+    if (m_pAurObject)
+        fObjectAlpha = ((Gob*)m_pAurObject)->GetTotalAlpha();
+    Vector vCameraX;
+    Vector vCameraY;
+    Vector vCameraZ;
+    vCameraX = CurrentCamera->m_qOrientation.xdir();
+    vCameraY = CurrentCamera->m_qOrientation.ydir();
+    vCameraZ = CurrentCamera->m_qOrientation.zdir();
+    Vector vCameraPosition = CurrentCamera->m_vPosition;
+    float fNearClip = CurrentCamera->m_fNearClip;
+    unsigned char bSorted = (unsigned char)pNode->m_EmitterFlags.m_bSortedAsParticle;
+    bool bRestore;
+    if (!bSorted)
+        SetupRenderProperties(&bRestore);
+    updateParticleFrame(fFrameTime);
+    RenderVertexVTC* pBuffer = (RenderVertexVTC*)cm_pvParticlePoolBuffer;
+    Vector vColor(0.0f, 0.0f, 0.0f);
+    Vector vXAxis(0.0f, 0.0f, 0.0f);
+    Vector vYAxis(0.0f, 0.0f, 0.0f);
+    D3DRender::SetUpMatrixConstantsForShaders();
+    int i;
+    for (i = 0; i < m_lstActive.m_nCount; i++)
+    {
+        Particle* pParticle = m_lstActive.m_pList[i];
+        float fAlpha;
+        float fXSize;
+        float fYSize;
+        InterpolateRenderedVariables(pParticle, i, fScale, vColor, fAlpha, fXSize, fYSize, bSplat);
+        Vector& vPosition = pParticle->m_vPosition;
+        Vector& vTail = pParticle->m_vOrigin;
+        Vector vTravel = vPosition - vTail;
+        GetLinkedParticleAxes(vXAxis, vYAxis, vPosition, vTail, vCameraX, vCameraY, vCameraZ, fNearClip, vCameraPosition);
+        float fLength = GetMotionBlurredParticleAxes(vXAxis, vYAxis, vTravel, vCameraX, vCameraY);
+        fLength = __max(BLURRED_MIN_LENGTH, fLength);
+        float fTailAlpha = __min(fXSize / fLength, 1.0f);
+        vXAxis *= fXSize * 0.5f;
+        vYAxis *= fYSize * 0.5f;
+        int nRow = pParticle->m_nFrame / nXGrid;
+        int nColumn = pParticle->m_nFrame % nXGrid;
+        DWORD nRed = (DWORD)(vColor.m_fX * 255.0f);
+        DWORD nGreen = (DWORD)(vColor.m_fY * 255.0f);
+        DWORD nBlue = (DWORD)(vColor.m_fZ * 255.0f);
+        DWORD nAlpha = (DWORD)(fObjectAlpha * fAlpha * 255.0f);
+        DWORD nTailAlpha = (DWORD)(fObjectAlpha * fTailAlpha * fAlpha * 255.0f);
+        DWORD nColor = nBlue | ((nGreen | ((nRed | (nAlpha << 8)) << 8)) << 8);
+        DWORD nTailColor = nBlue | ((nGreen | ((nRed | (nTailAlpha << 8)) << 8)) << 8);
+        RenderVertexVTC* pVertices = &pBuffer[4 * i];
+        int j;
+        for (j = 0; j < 2; j++)
+            pVertices[j].color = nColor;
+        for (j = 2; j < 4; j++)
+            pVertices[j].color = nTailColor;
+        *(Vector*)pVertices[0].position = vPosition + vXAxis + vYAxis;
+        pVertices[0].u = (float)(nColumn + 1) * fUScale;
+        pVertices[0].v = 1.0f - (float)nRow * fVScale;
+        *(Vector*)pVertices[1].position = vPosition - vXAxis + vYAxis;
+        pVertices[1].u = (float)nColumn * fUScale;
+        pVertices[1].v = 1.0f - (float)nRow * fVScale;
+        *(Vector*)pVertices[2].position = vTail - vXAxis - vYAxis;
+        pVertices[2].u = (float)nColumn * fUScale;
+        pVertices[2].v = 1.0f - (float)(nRow + 1) * fVScale;
+        *(Vector*)pVertices[3].position = vTail + vXAxis - vYAxis;
+        pVertices[3].u = (float)(nColumn + 1) * fUScale;
+        pVertices[3].v = 1.0f - (float)(nRow + 1) * fVScale;
+    }
+    if (bSorted)
+    {
+        m_lstRenderParticles.EnsureCapacity(m_lstActive.m_nCount - 1);
+        m_lstRenderParticles.m_nCount = m_lstActive.m_nCount;
+        for (i = 0; i < m_lstActive.m_nCount - 1; i++)
+        {
+            m_lstRenderParticles.m_pList[i].m_pEmitter = this;
+            memcpy(m_lstRenderParticles.m_pList[i].m_aVertices, &pBuffer[4 * i], 4 * sizeof(RenderVertexVTC));
+        }
+        totaldeferedparticles += m_lstActive.m_nCount;
+    }
+    else
+    {
+        D3DRender::RenderObjectsVTCQuadUP(pBuffer, 4 * m_lstActive.m_nCount - 4);
+        RestoreRenderProperties(bRestore);
+        totalrenderedparticles += m_lstActive.m_nCount;
+        countfaces += nPasses * m_lstActive.m_nCount;
+    }
+}
 // PC 0x0063CC20
 void PartEmitter::RenderFunc()
 {
@@ -1777,7 +2212,6 @@ void PartEmitter::RenderFunc()
         RenderStandard();
     }
 }
-
 // PC 0x0063CE90
 void PartEmitter::ISRRender(Scene* pScene)
 {
@@ -1789,21 +2223,18 @@ void PartEmitter::ISRRender(Scene* pScene)
         StopEmitterLayer();
     }
 }
-
 // PC 0x0063C510
 ExplosionEmitter::ExplosionEmitter(MdlNode* pNode)
     : PartEmitter(pNode)
 {
     m_nUpdateMode = UPDATE_EXPLOSION;
 }
-
 // PC 0x0063C540
 SingleEmitter::SingleEmitter(MdlNode* pNode)
     : PartEmitter(pNode)
 {
     m_nUpdateMode = UPDATE_SINGLE;
 }
-
 // PC 0x0063C570
 LightningEmitter::LightningEmitter(MdlNode* pNode)
     : PartEmitter(pNode)
@@ -1813,7 +2244,6 @@ LightningEmitter::LightningEmitter(MdlNode* pNode)
     m_bBranch = 0;
     m_nUpdateMode = UPDATE_LIGHTNING;
 }
-
 // PC 0x0063C6A0
 LightningEmitter::~LightningEmitter()
 {
@@ -1823,7 +2253,6 @@ LightningEmitter::~LightningEmitter()
         delete m_lstBranches[i];
     }
 }
-
 // PC 0x0063C7D0
 void LightningEmitter::InitializeBranch()
 {
@@ -1844,7 +2273,6 @@ void LightningEmitter::InitializeBranch()
     m_fLightningElapsed = m_fLightningDelay;
     m_fControlPointElapsed = m_fControlPointDelay;
 }
-
 // PC 0x0063C970
 void LightningEmitter::Initialize()
 {
@@ -1870,7 +2298,6 @@ void LightningEmitter::Initialize()
         m_lstBranches[i]->InitializeBranch();
     }
 }
-
 // PC 0x0063CAC0
 Part* MdlNodeEmitter::InternalCreateInstance()
 {
@@ -1886,9 +2313,7 @@ Part* MdlNodeEmitter::InternalCreateInstance()
     pEmitter->ResetDefaultValues();
     return pEmitter;
 }
-
 CHitInfo g_EmitterHitInfo(1, 0);
-
 void PartEmitter::DoPostRendering()
 {
 }

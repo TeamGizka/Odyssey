@@ -485,6 +485,23 @@ PartEmitter** SingleEmitterContainer::GetEmitterList()
     D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD3, (fU) + fOffset, (fV) + fOffset); \
     D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, fPositionX, fPositionY, 0.0f, 1.0f)
 #define PCI_VENDOR_ATI 0x1002
+// A part that is turned less than seven degrees keeps the box of its vertices
+#define BOX_ROTATION_THRESHOLD 0.12217305f
+#define SHADOW_FADE_MAXIMUM_RADIUS 45.0f
+#define SHADOW_OPACITY_SCALE 0.65f
+#define EXTEND_BOX(vMinimum, vMaximum, vPoint) \
+    if (!(vMinimum.m_fX < vPoint.m_fX)) \
+        vMinimum.m_fX = vPoint.m_fX; \
+    else if (!(vPoint.m_fX < vMaximum.m_fX)) \
+        vMaximum.m_fX = vPoint.m_fX; \
+    if (!(vMinimum.m_fY < vPoint.m_fY)) \
+        vMinimum.m_fY = vPoint.m_fY; \
+    else if (!(vPoint.m_fY < vMaximum.m_fY)) \
+        vMaximum.m_fY = vPoint.m_fY; \
+    if (!(vMinimum.m_fZ < vPoint.m_fZ)) \
+        vMinimum.m_fZ = vPoint.m_fZ; \
+    else if (!(vPoint.m_fZ < vMaximum.m_fZ)) \
+        vMaximum.m_fZ = vPoint.m_fZ
 extern int enableshadowblur;
 static bool g_bShadowBlurThisFrame;
 static bool g_SaveShadowStencil;
@@ -1351,6 +1368,130 @@ void Scene::DoPostRendering()
         g_emitterbucket[i]->DoPostRendering();
     }
 }
+// PC 0x005E88B0
+void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nStencil, List<Gob*>& lstCasters)
+{
+    bool bFade = true;
+    float fRadius = light.m_fRadius;
+    if (light.m_fShadowRadius > 0.0f)
+        fRadius = light.m_fShadowRadius;
+    if (fRadius == 0.0f)
+        return;
+    if (fRadius > SHADOW_FADE_MAXIMUM_RADIUS)
+    {
+        bFade = false;
+    }
+    else
+    {
+        float fHeight = light.m_vWorldPosition.m_fZ - m_vSceneFocus.m_fZ;
+        float fSquare = fRadius * fRadius - fHeight * fHeight;
+        if (fSquare < 0.0f)
+            fSquare = 0.0f;
+        fRadius = sqrtf(fSquare);
+    }
+    static unsigned long renderListToken = D3DRender::RequestPool(0, 16 * sizeof(RenderVertexVC), 2, 0x11, &renderListToken);
+    float fAlpha = fOpacity * SHADOW_OPACITY_SCALE;
+    float fFadePerMeter = bFade ? fAlpha / fRadius : 0.0f;
+    for (int i = 0; i < lstCasters.m_nCount; i++)
+    {
+        Gob* pGob = lstCasters.m_pList[i];
+        D3DRender::Clear(D3DCLEAR_STENCIL);
+        D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
+        Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, 0);
+        D3DRender::SetStencilFunc(Aurora::CMP_ALWAYS, 15, 15);
+        D3DRender::SetStencilMask(255);
+        D3DRender::EnablePixelShaders(2, true, NULL, NULL, NULL, NULL);
+        float fShadowRadius = light.m_fRadius;
+        if (light.m_fShadowRadius > 0.0f)
+            fShadowRadius = light.m_fShadowRadius;
+        D3DRender::SetVertexShaderConstant(13, 1.0f, 0.0f, 0.5f, fShadowRadius);
+        Vector vLight = -CurrentCamera->m_qOrientation * (light.m_vWorldPosition - CurrentCamera->m_vPosition);
+        D3DRender::SetVertexShaderConstant(14, vLight.m_fX, vLight.m_fY, vLight.m_fZ, 1.0f);
+        D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SHADOW_VOLUME]->Enable();
+        D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
+        D3DRender::SetVertexShaderConstant(17, 0.0f, 0.0f, 1.0f / 255.0f, 0.0f);
+        D3DRender::SetVertexShaderConstant(16, 0.0f, 0.0f, 1.0f, 0.0f);
+        D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
+        Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, 0);
+        D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
+        ProjectDynamicShadow(pGob, &light);
+        D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
+        Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
+                                                         D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
+        D3DRender::SetStencilFunc(Aurora::CMP_LESS, (1 << (nStencil - 1)) - 1, 0xFFFFFFFF);
+        D3DRender::SetStencilMask(0);
+        D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
+
+        Vector vMinimum(0.0f, 0.0f, 0.0f);
+        Vector vMaximum(0.0f, 0.0f, 0.0f);
+        pGob->GetLooseBoundingBox(vMinimum, vMaximum);
+        Vector vSize = vMaximum - vMinimum;
+        float fGobHeight = pGob->m_vBoundingBoxMaximum.m_fZ - pGob->m_vBoundingBoxMinimum.m_fZ;
+        Vector vPosition = pGob->m_vPosition;
+        float fWidth = sqrtf(vSize.m_fX * vSize.m_fX + vSize.m_fY * vSize.m_fY);
+        float fX = vPosition.m_fX - light.m_vWorldPosition.m_fX;
+        float fY = vPosition.m_fY - light.m_vWorldPosition.m_fY;
+        float fLightHeight = -(vPosition.m_fZ - light.m_vWorldPosition.m_fZ);
+        float fDistance = sqrtf(fX * fX + fY * fY);
+        float fInverse = 1.0f / fDistance;
+        Vector vDirection(fInverse * fX, fInverse * fY, 0.0f);
+        Vector vAcross(vDirection.m_fY, -vDirection.m_fX, 0.0f);
+        vAcross *= fWidth;
+        float fLength = fDistance * fGobHeight / (fLightHeight - fGobHeight);
+        float fFadeEnd = fLength * light.m_fShadowFadeEnd;
+        float fFadeStart = fLength * light.m_fShadowFadeStart;
+        float fGap = fDistance - fWidth;
+        if (0.0f > fGap)
+            fGap = 0.0f;
+
+        // The quads are the dark core of the shadow and its soft edges.
+        RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(renderListToken, 0, 0, D3DLOCK_DISCARD);
+        float fHalfWidth = fWidth * 0.5f;
+        float fRed = light.m_vShadowColor.m_fX;
+        float fGreen = light.m_vShadowColor.m_fY;
+        float fBlue = light.m_vShadowColor.m_fZ;
+        *(Vector*)pVertices[0].position = vPosition - vDirection * fHalfWidth + vAcross * 0.75f;
+        DWORD nRed = (DWORD)(fRed * 255.0f);
+        DWORD nGreen = (DWORD)(fGreen * 255.0f);
+        DWORD nBlue = (DWORD)(fBlue * 255.0f);
+        DWORD nEdgeColor = nBlue | ((nGreen | (nRed << 8)) << 8);
+        pVertices[0].color = nEdgeColor;
+        *(Vector*)pVertices[1].position = *(Vector*)pVertices[0].position + vDirection * (fFadeStart + fHalfWidth);
+        pVertices[1].color = nEdgeColor;
+        *(Vector*)pVertices[2].position = *(Vector*)pVertices[0].position - vAcross * 0.25f;
+        DWORD nCoreColor = nBlue | ((nGreen | ((nRed | ((int)((fAlpha - (fGap - fHalfWidth) * fFadePerMeter) * 255.0f) << 8)) << 8)) << 8);
+        pVertices[2].color = nCoreColor;
+        *(Vector*)pVertices[3].position = *(Vector*)pVertices[1].position - vAcross * 0.25f;
+        pVertices[3].color = nCoreColor;
+        *(Vector*)pVertices[4].position = *(Vector*)pVertices[2].position - vAcross;
+        pVertices[4].color = nCoreColor;
+        *(Vector*)pVertices[5].position = *(Vector*)pVertices[3].position - vAcross;
+        pVertices[5].color = nCoreColor;
+        *(Vector*)pVertices[6].position = *(Vector*)pVertices[4].position - vAcross * 0.25f;
+        pVertices[6].color = nEdgeColor;
+        *(Vector*)pVertices[7].position = *(Vector*)pVertices[5].position - vAcross * 0.25f;
+        pVertices[7].color = nEdgeColor;
+        *(Vector*)pVertices[8].position = *(Vector*)pVertices[7].position;
+        pVertices[8].color = nEdgeColor;
+        *(Vector*)pVertices[9].position = vPosition + vDirection * fFadeEnd - vAcross * 0.75f;
+        pVertices[9].color = nEdgeColor;
+        *(Vector*)pVertices[10].position = *(Vector*)pVertices[5].position;
+        pVertices[10].color = nCoreColor;
+        *(Vector*)pVertices[11].position = *(Vector*)pVertices[9].position + vAcross * 0.25f;
+        pVertices[11].color = nEdgeColor;
+        *(Vector*)pVertices[12].position = *(Vector*)pVertices[3].position;
+        pVertices[12].color = nCoreColor;
+        *(Vector*)pVertices[13].position = *(Vector*)pVertices[11].position + vAcross;
+        pVertices[13].color = nEdgeColor;
+        *(Vector*)pVertices[14].position = *(Vector*)pVertices[1].position;
+        pVertices[14].color = nEdgeColor;
+        *(Vector*)pVertices[15].position = *(Vector*)pVertices[13].position + vAcross * 0.25f;
+        pVertices[15].color = nEdgeColor;
+        D3DRender::UnlockPool(renderListToken);
+        D3DRender::RenderObjectsVC((Aurora::AuroraPrimitiveTypes)4, renderListToken, 16);
+        D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
+    }
+}
 // PC 0x005E9950
 void Scene::DoClothBucket()
 {
@@ -1455,6 +1596,89 @@ void Scene::Animate(float fTimeStep, bool bCameras)
         }
     }
     currentscene = 0;
+}
+// PC 0x005E9E40
+void ComputePartBBox(PartTriMesh* pTriMesh)
+{
+    MdlNodeTriMesh* pNode;
+    Vector vMax(-100000.0f, -100000.0f, -100000.0f);
+    Vector vMin(100000.0f, 100000.0f, 100000.0f);
+    Vector vVertex(0.0f, 0.0f, 0.0f);
+    Vector vTransformed(0.0f, 0.0f, 0.0f);
+    int i;
+    PartAABB* pPartAABB = pTriMesh->AsPartAABB();
+    pNode = (MdlNodeTriMesh*)pTriMesh->m_pNode;
+    if (!pPartAABB)
+    {
+        unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(
+            pNode->m_pModel->AsModel()->m_pnVertexPools[pNode->m_pVertexData->m_anPoolIndex[0]], 0, 0, D3DLOCK_READONLY);
+        unsigned long nOffset = pNode->m_pVertexData->m_anOffset[0];
+        unsigned int nStride = pNode->m_pVertexData->m_anStride[0];
+        if (pNode->m_nVertexCount > 0)
+        {
+            Quaternion& qOrientation = pTriMesh->m_qOrientation;
+            float fAngle = 2.0f * (float)atan2(sqrt(qOrientation.m_fX * qOrientation.m_fX + qOrientation.m_fY * qOrientation.m_fY +
+                                                    qOrientation.m_fZ * qOrientation.m_fZ), qOrientation.m_fW);
+            if (fAngle < BOX_ROTATION_THRESHOLD)
+            {
+                // A part that is hardly turned gets the turned box of its vertices.
+                vTransformed = *(Vector*)(pVertices + nOffset + pNode->m_nPositionOffset);
+                vMin = vTransformed;
+                vMax = vTransformed;
+                for (i = 1; i < pNode->m_nVertexCount; i++)
+                {
+                    vTransformed = *(Vector*)(pVertices + nOffset + i * nStride + pNode->m_nPositionOffset);
+                    EXTEND_BOX(vMin, vMax, vTransformed);
+                }
+                Vector vNewMinimum(0.0f, 0.0f, 0.0f);
+                Vector vNewMaximum(0.0f, 0.0f, 0.0f);
+                GetRotatedAABB(qOrientation.getmatrix(), vMin, vMax, vNewMinimum, vNewMaximum);
+                vMin = vNewMinimum + pTriMesh->m_vPosition;
+                vMax = vNewMaximum + pTriMesh->m_vPosition;
+                vMin = Vector(Round(vMin.m_fX, 0.001f), Round(vMin.m_fY, 0.001f), Round(vMin.m_fZ, 0.001f));
+                vMax = Vector(Round(vMax.m_fX, 0.001f), Round(vMax.m_fY, 0.001f), Round(vMax.m_fZ, 0.001f));
+            }
+            else
+            {
+                vVertex = *(Vector*)(pVertices + nOffset + pNode->m_nPositionOffset);
+                vTransformed = qOrientation * vVertex;
+                vMin = vTransformed;
+                vMax = vTransformed;
+                for (i = 1; i < pNode->m_nVertexCount; i++)
+                {
+                    vVertex = *(Vector*)(pVertices + nOffset + i * nStride + pNode->m_nPositionOffset);
+                    vTransformed = qOrientation * vVertex;
+                    EXTEND_BOX(vMin, vMax, vTransformed);
+                }
+                vMin += pTriMesh->m_vPosition;
+                vMax += pTriMesh->m_vPosition;
+                vMin = Vector(Round(vMin.m_fX, 0.001f), Round(vMin.m_fY, 0.001f), Round(vMin.m_fZ, 0.001f));
+                vMax = Vector(Round(vMax.m_fX, 0.001f), Round(vMax.m_fY, 0.001f), Round(vMax.m_fZ, 0.001f));
+            }
+        }
+        D3DRender::UnlockPool(pNode->m_pModel->AsModel()->m_pnVertexPools[pNode->m_pVertexData->m_anPoolIndex[0]]);
+    }
+    else
+    {
+        List<Vector>& lstVertices = ((MdlNodeAABB*)pNode)->m_lVertices;
+        if (lstVertices.m_nCount > 0)
+        {
+            vTransformed = pTriMesh->m_qOrientation * lstVertices.m_pList[0];
+            vMin = vTransformed;
+            vMax = vTransformed;
+            for (i = 1; i < lstVertices.m_nCount; i++)
+            {
+                vTransformed = pTriMesh->m_qOrientation * lstVertices.m_pList[i];
+                EXTEND_BOX(vMin, vMax, vTransformed);
+            }
+            vMin += pTriMesh->m_vPosition;
+            vMax += pTriMesh->m_vPosition;
+            vMin = Vector(Round(vMin.m_fX, 0.001f), Round(vMin.m_fY, 0.001f), Round(vMin.m_fZ, 0.001f));
+            vMax = Vector(Round(vMax.m_fX, 0.001f), Round(vMax.m_fY, 0.001f), Round(vMax.m_fZ, 0.001f));
+        }
+    }
+    pTriMesh->m_vMinimum = vMin;
+    pTriMesh->m_vMaximum = vMax;
 }
 // PC 0x005EAA60
 MdlNode* findnode(MdlNode* pNode, char* sName)
@@ -2364,6 +2588,234 @@ CAurRoom* Scene::SpawnRoom(char* sName, const Vector& vPosition,
     m_lstRooms.Add(pRoom);
     return pRoom;
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x005E5800
+void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBottom, float fRight, float fTop, int nStencil)
+{
+    if (g_SaveShadowStencil)
+    {
+        RenderSystem::SaveStencilBuffer();
+        g_SaveShadowStencil = false;
+    }
+
+    IDirect3DDevice9* pDevice = D3DRender::cm_lpd3dDevice;
+    IDirect3DSurface9* pBackBuffer;
+    IDirect3DSurface9* pDepthBuffer;
+    IDirect3DSurface9* pTextureSurface;
+    IDirect3DSurface9* pSavedDepthBuffer = NULL;
+    D3DVIEWPORT9 viewport;
+    HRESULT hResult;
+    if (g_bShadowBlurThisFrame)
+    {
+        pDevice->GetViewport(&viewport);
+        pDevice->GetRenderTarget(0, &pBackBuffer);
+        pDevice->GetDepthStencilSurface(&pDepthBuffer);
+        D3DRender::cm_FrameBufTargetTexture->GetSurfaceLevel(0, &pTextureSurface);
+        if (RenderSystem::pCurDev->m_cIdentifier.VendorId != PCI_VENDOR_ATI)
+        {
+            IDirect3DSurface9* pTextureDepthBuffer = D3DRender::cm_TextureDepthBuffer;
+            pTextureDepthBuffer->AddRef();
+            D3DRender::EndScene(FALSE);
+            hResult = pDevice->StretchRect(pDepthBuffer, NULL, pTextureDepthBuffer, NULL, D3DTEXF_NONE);
+            RenderSystem::LogError(hResult, __FILE__, __LINE__);
+            D3DRender::BeginScene();
+            pSavedDepthBuffer = pDepthBuffer;
+            pDepthBuffer = pTextureDepthBuffer;
+        }
+    }
+
+    D3DRender::Enable(Aurora::ENABLE_STENCIL_TEST);
+    D3DRender::SetStencilFunc(Aurora::CMP_LEQUAL, 1 << (nStencil - 1), 0xFFFFFFFF);
+    D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP);
+    D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+    D3DRender::SetStencilMask(0);
+    D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
+    D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
+    D3DRender::SetMatrixMode(0);
+    D3DRender::PushCurrentMatrix();
+    D3DRender::SetOrthoTransform(0.0, fRight, 0.0, fTop, -1.0, 1.0);
+    D3DRender::SetTransform((Aurora::AuroraTransStates)0);
+    D3DRender::SetMatrixMode(1);
+    D3DRender::PushCurrentMatrix();
+    D3DRender::LoadMatrixIdentity();
+    D3DRender::SetTransform((Aurora::AuroraTransStates)1);
+    D3DRender::SetMatrixMode(2);
+    D3DRender::PushCurrentMatrix();
+    D3DRender::LoadMatrixIdentity();
+    D3DRender::SetTransform((Aurora::AuroraTransStates)2);
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+    static unsigned long renderListToken = D3DRender::RequestPool(0, 4 * sizeof(RenderVertexVC), 66, 0x11, &renderListToken);
+    RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(renderListToken, 0, 0, D3DLOCK_DISCARD);
+    Vector vColor = pLight->m_vShadowColor;
+    DWORD nColor = (int)(m_FocusGob.m_pLightContainer->m_fShadowAlpha * 255.0f);
+    nColor = (nColor << 8) | (int)(vColor.m_fX * 255.0f);
+    nColor = (nColor << 8) | (int)(vColor.m_fY * 255.0f);
+    nColor = (nColor << 8) | (int)(vColor.m_fZ * 255.0f);
+    if (g_bShadowBlurThisFrame)
+    {
+        // The shadow goes to the frame buffer texture first and is blurred from there.
+        hResult = pDevice->SetRenderTarget(0, pTextureSurface);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        hResult = pDevice->SetDepthStencilSurface(pDepthBuffer);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        hResult = pDevice->SetViewport(&viewport);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        hResult = pDevice->Clear(0, NULL, D3DCLEAR_TARGET, 0, 0.0f, 0);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+    }
+    fLeft = -fLeft;
+    fBottom = -fBottom;
+    float fPositionX = -fLeft;
+    float fPositionY = -fBottom;
+    pVertices[0].position[0] = fPositionX;
+    pVertices[0].position[1] = fPositionY;
+    pVertices[0].position[2] = 0.0f;
+    pVertices[0].color = nColor;
+    pVertices[1].position[0] = fRight;
+    pVertices[1].position[1] = fPositionY;
+    pVertices[1].position[2] = 0.0f;
+    pVertices[1].color = nColor;
+    pVertices[2].position[0] = fPositionX;
+    pVertices[2].position[1] = fTop;
+    pVertices[2].position[2] = 0.0f;
+    pVertices[2].color = nColor;
+    pVertices[3].position[0] = fRight;
+    pVertices[3].position[1] = fTop;
+    pVertices[3].position[2] = 0.0f;
+    pVertices[3].color = nColor;
+    D3DRender::UnlockPool(renderListToken);
+    D3DRender::RenderObjectsVC((Aurora::AuroraPrimitiveTypes)4, renderListToken, 4);
+    if (g_bShadowBlurThisFrame)
+    {
+        pDevice->SetRenderState(D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
+                                                        D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
+        hResult = pDevice->SetRenderTarget(0, pBackBuffer);
+        RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        if (pSavedDepthBuffer)
+        {
+            hResult = pDevice->SetDepthStencilSurface(pSavedDepthBuffer);
+            RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        }
+        pDevice->SetViewport(&viewport);
+        pDevice->SetTexture(0, D3DRender::cm_FrameBufTargetTexture);
+        pDevice->SetTexture(1, D3DRender::cm_FrameBufTargetTexture);
+        pDevice->SetTexture(2, D3DRender::cm_FrameBufTargetTexture);
+        pDevice->SetTexture(3, D3DRender::cm_FrameBufTargetTexture);
+        D3DRender::EnableStandardVertexShader(0xF010);
+        D3DRender::cm_VertexProgramManager.SetFFDiffuseColor(1.0f, 1.0f, 1.0f, 1.0f);
+        D3DRender::SetUpMatrixConstantsForShaders();
+        D3DRender::EnablePixelShaders(38, true, NULL, NULL, NULL, NULL);
+        D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
+        float afWeights[4] = {0.35f, 0.35f, 0.35f, 0.35f};
+        D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, afWeights, 1);
+        float afColor[4] = {vColor.m_fX, vColor.m_fY, vColor.m_fZ, 1.0f};
+        D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(1, afColor, 1);
+        D3DRender::BeginImmediatePrimitive((Aurora::AuroraPrimitiveTypes)3);
+        float fTexel = 1.0f / (float)viewport.Width;
+        float fOffset = fTexel + fTexel;
+        float fU0 = (1.0f - fLeft) * 0.5f;
+        float fV0 = (1.0f - fBottom) * 0.5f;
+        float fU1 = 0.5f * (fRight + 1.0f);
+        float fV1 = (fTop + 1.0f) * 0.5f;
+        float fX = (float)g_nScreenWidth * 0.5f * (fRight + 1.0f) * fTexel;
+        fV1 += fV0;
+        fU1 += fU0;
+        SHADOW_BLUR_VERTEX(0.0f, fV1, fPositionX, fPositionY);
+        SHADOW_BLUR_VERTEX(fU1, fV1, fX, fPositionY);
+        SHADOW_BLUR_VERTEX(0.0f, fV0, fPositionX, fTop);
+        SHADOW_BLUR_VERTEX(0.0f, fV0, fPositionX, fTop);
+        SHADOW_BLUR_VERTEX(fU1, fV1, fX, fPositionY);
+        SHADOW_BLUR_VERTEX(fU1, fV0, fX, fTop);
+        D3DRender::EndImmediatePrimitive(0xFFFFFFFF);
+        D3DRender::EnablePixelShaders(38, false, NULL, NULL, NULL, NULL);
+        pDevice->SetTexture(0, NULL);
+        pDevice->SetTexture(1, NULL);
+        pDevice->SetTexture(2, NULL);
+        pDevice->SetTexture(3, NULL);
+        pBackBuffer->Release();
+        pTextureSurface->Release();
+        pDepthBuffer->Release();
+        if (pSavedDepthBuffer)
+            pSavedDepthBuffer->Release();
+    }
+    D3DRender::SetMatrixMode(0);
+    D3DRender::PopCurrentMatrix();
+    D3DRender::SetTransform((Aurora::AuroraTransStates)0);
+    D3DRender::SetMatrixMode(1);
+    D3DRender::PopCurrentMatrix();
+    D3DRender::SetTransform((Aurora::AuroraTransStates)1);
+    D3DRender::SetMatrixMode(2);
+    D3DRender::PopCurrentMatrix();
+    D3DRender::SetTransform((Aurora::AuroraTransStates)2);
+    D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
+    D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
+    D3DRender::Enable(Aurora::ENABLE_STENCIL_TEST);
+}
 // PC 0x005EDED0
 void Scene::AddFacesToBins(PartAABB* pAABB, const Vector& vOffset, List<List<List<CAurTriangleBin*> > >& lstBins)
 {
@@ -2627,194 +3079,6 @@ float Scene::GetOceanFresnel()
 float Scene::GetOceanTiling()
 {
     return m_fOceanTiling;
-}
-// PC 0x005E5800
-void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBottom, float fRight, float fTop, int nStencil)
-{
-    if (g_SaveShadowStencil)
-    {
-        RenderSystem::SaveStencilBuffer();
-        g_SaveShadowStencil = false;
-    }
-
-    IDirect3DDevice9* pDevice = D3DRender::cm_lpd3dDevice;
-    IDirect3DSurface9* pBackBuffer;
-    IDirect3DSurface9* pDepthBuffer;
-    IDirect3DSurface9* pTextureSurface;
-    IDirect3DSurface9* pSavedDepthBuffer = NULL;
-    D3DVIEWPORT9 viewport;
-    HRESULT hResult;
-    if (g_bShadowBlurThisFrame)
-    {
-        pDevice->GetViewport(&viewport);
-        pDevice->GetRenderTarget(0, &pBackBuffer);
-        pDevice->GetDepthStencilSurface(&pDepthBuffer);
-        D3DRender::cm_FrameBufTargetTexture->GetSurfaceLevel(0, &pTextureSurface);
-        if (RenderSystem::pCurDev->m_cIdentifier.VendorId != PCI_VENDOR_ATI)
-        {
-            IDirect3DSurface9* pTextureDepthBuffer = D3DRender::cm_TextureDepthBuffer;
-            pTextureDepthBuffer->AddRef();
-            D3DRender::EndScene(FALSE);
-            hResult = pDevice->StretchRect(pDepthBuffer, NULL, pTextureDepthBuffer, NULL, D3DTEXF_NONE);
-            RenderSystem::LogError(hResult, __FILE__, __LINE__);
-            D3DRender::BeginScene();
-            pSavedDepthBuffer = pDepthBuffer;
-            pDepthBuffer = pTextureDepthBuffer;
-        }
-    }
-
-    D3DRender::Enable(Aurora::ENABLE_STENCIL_TEST);
-    D3DRender::SetStencilFunc(Aurora::CMP_LEQUAL, 1 << (nStencil - 1), 0xFFFFFFFF);
-    D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP);
-    D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
-    D3DRender::SetStencilMask(0);
-    D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
-    D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
-    D3DRender::SetMatrixMode(0);
-    D3DRender::PushCurrentMatrix();
-    D3DRender::SetOrthoTransform(0.0, fRight, 0.0, fTop, -1.0, 1.0);
-    D3DRender::SetTransform((Aurora::AuroraTransStates)0);
-    D3DRender::SetMatrixMode(1);
-    D3DRender::PushCurrentMatrix();
-    D3DRender::LoadMatrixIdentity();
-    D3DRender::SetTransform((Aurora::AuroraTransStates)1);
-    D3DRender::SetMatrixMode(2);
-    D3DRender::PushCurrentMatrix();
-    D3DRender::LoadMatrixIdentity();
-    D3DRender::SetTransform((Aurora::AuroraTransStates)2);
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-    static unsigned long renderListToken = D3DRender::RequestPool(0, 4 * sizeof(RenderVertexVC), 66, 0x11, &renderListToken);
-    RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(renderListToken, 0, 0, D3DLOCK_DISCARD);
-    Vector vColor = pLight->m_vShadowColor;
-    DWORD nColor = (int)(m_FocusGob.m_pLightContainer->m_fShadowAlpha * 255.0f);
-    nColor = (nColor << 8) | (int)(vColor.m_fX * 255.0f);
-    nColor = (nColor << 8) | (int)(vColor.m_fY * 255.0f);
-    nColor = (nColor << 8) | (int)(vColor.m_fZ * 255.0f);
-    if (g_bShadowBlurThisFrame)
-    {
-        // The shadow goes to the frame buffer texture first and is blurred from there.
-        hResult = pDevice->SetRenderTarget(0, pTextureSurface);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        hResult = pDevice->SetDepthStencilSurface(pDepthBuffer);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        hResult = pDevice->SetViewport(&viewport);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        hResult = pDevice->Clear(0, NULL, D3DCLEAR_TARGET, 0, 0.0f, 0);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-    }
-    fLeft = -fLeft;
-    fBottom = -fBottom;
-    float fPositionX = -fLeft;
-    float fPositionY = -fBottom;
-    pVertices[0].position[0] = fPositionX;
-    pVertices[0].position[1] = fPositionY;
-    pVertices[0].position[2] = 0.0f;
-    pVertices[0].color = nColor;
-    pVertices[1].position[0] = fRight;
-    pVertices[1].position[1] = fPositionY;
-    pVertices[1].position[2] = 0.0f;
-    pVertices[1].color = nColor;
-    pVertices[2].position[0] = fPositionX;
-    pVertices[2].position[1] = fTop;
-    pVertices[2].position[2] = 0.0f;
-    pVertices[2].color = nColor;
-    pVertices[3].position[0] = fRight;
-    pVertices[3].position[1] = fTop;
-    pVertices[3].position[2] = 0.0f;
-    pVertices[3].color = nColor;
-    D3DRender::UnlockPool(renderListToken);
-    D3DRender::RenderObjectsVC((Aurora::AuroraPrimitiveTypes)4, renderListToken, 4);
-    if (g_bShadowBlurThisFrame)
-    {
-        pDevice->SetRenderState(D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
-                                                        D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
-        hResult = pDevice->SetRenderTarget(0, pBackBuffer);
-        RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        if (pSavedDepthBuffer)
-        {
-            hResult = pDevice->SetDepthStencilSurface(pSavedDepthBuffer);
-            RenderSystem::LogError(hResult, __FILE__, __LINE__);
-        }
-        pDevice->SetViewport(&viewport);
-        pDevice->SetTexture(0, D3DRender::cm_FrameBufTargetTexture);
-        pDevice->SetTexture(1, D3DRender::cm_FrameBufTargetTexture);
-        pDevice->SetTexture(2, D3DRender::cm_FrameBufTargetTexture);
-        pDevice->SetTexture(3, D3DRender::cm_FrameBufTargetTexture);
-        D3DRender::EnableStandardVertexShader(0xF010);
-        D3DRender::cm_VertexProgramManager.SetFFDiffuseColor(1.0f, 1.0f, 1.0f, 1.0f);
-        D3DRender::SetUpMatrixConstantsForShaders();
-        D3DRender::EnablePixelShaders(38, true, NULL, NULL, NULL, NULL);
-        D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
-        float afWeights[4] = {0.35f, 0.35f, 0.35f, 0.35f};
-        D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, afWeights, 1);
-        float afColor[4] = {vColor.m_fX, vColor.m_fY, vColor.m_fZ, 1.0f};
-        D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(1, afColor, 1);
-        D3DRender::BeginImmediatePrimitive((Aurora::AuroraPrimitiveTypes)3);
-        float fTexel = 1.0f / (float)viewport.Width;
-        float fOffset = fTexel + fTexel;
-        float fU0 = (1.0f - fLeft) * 0.5f;
-        float fV0 = (1.0f - fBottom) * 0.5f;
-        float fU1 = 0.5f * (fRight + 1.0f);
-        float fV1 = (fTop + 1.0f) * 0.5f;
-        float fX = (float)g_nScreenWidth * 0.5f * (fRight + 1.0f) * fTexel;
-        fV1 += fV0;
-        fU1 += fU0;
-        SHADOW_BLUR_VERTEX(0.0f, fV1, fPositionX, fPositionY);
-        SHADOW_BLUR_VERTEX(fU1, fV1, fX, fPositionY);
-        SHADOW_BLUR_VERTEX(0.0f, fV0, fPositionX, fTop);
-        SHADOW_BLUR_VERTEX(0.0f, fV0, fPositionX, fTop);
-        SHADOW_BLUR_VERTEX(fU1, fV1, fX, fPositionY);
-        SHADOW_BLUR_VERTEX(fU1, fV0, fX, fTop);
-        D3DRender::EndImmediatePrimitive(0xFFFFFFFF);
-        D3DRender::EnablePixelShaders(38, false, NULL, NULL, NULL, NULL);
-        pDevice->SetTexture(0, NULL);
-        pDevice->SetTexture(1, NULL);
-        pDevice->SetTexture(2, NULL);
-        pDevice->SetTexture(3, NULL);
-        pBackBuffer->Release();
-        pTextureSurface->Release();
-        pDepthBuffer->Release();
-        if (pSavedDepthBuffer)
-            pSavedDepthBuffer->Release();
-    }
-    D3DRender::SetMatrixMode(0);
-    D3DRender::PopCurrentMatrix();
-    D3DRender::SetTransform((Aurora::AuroraTransStates)0);
-    D3DRender::SetMatrixMode(1);
-    D3DRender::PopCurrentMatrix();
-    D3DRender::SetTransform((Aurora::AuroraTransStates)1);
-    D3DRender::SetMatrixMode(2);
-    D3DRender::PopCurrentMatrix();
-    D3DRender::SetTransform((Aurora::AuroraTransStates)2);
-    D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
-    D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
-    D3DRender::Enable(Aurora::ENABLE_STENCIL_TEST);
 }
 // PC 0x005EF3B0
 void Scene::GetOceanBounds(Vector* pMinimum, Vector* pMaximum)

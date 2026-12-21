@@ -554,8 +554,11 @@ public:
     void GetRenderTypeNormal(Vector& vNormal, Quaternion& qOrientation, Vector& vUp);
     void GetParticleAxes(Vector& vXAxis, Vector& vYAxis, const Particle* pParticle, const Vector& vUp,
                          const Vector& vNormal, const Quaternion& qOrientation);
-    void GetMotionBlurredParticleAxes(Vector& vXAxis, Vector& vYAxis, const Vector& vTravel,
-                                      const Vector& vCameraX, const Vector& vCameraY);
+    float GetLinkedParticleAxes(Vector& vXAxis, Vector& vYAxis, const Vector& vPosition, const Vector& vNext,
+                                const Vector& vCameraX, const Vector& vCameraY, const Vector& vCameraZ, float fNearClip,
+                                const Vector& vCameraPosition);
+    float GetMotionBlurredParticleAxes(Vector& vXAxis, Vector& vYAxis, const Vector& vTravel,
+                                       const Vector& vCameraX, const Vector& vCameraY);
     bool IsTwoSided(MdlNodeEmitter* pNode);
     void SetupRenderProperties(bool* pbRestore);
     void RestoreRenderProperties(bool bRestore);
@@ -682,7 +685,7 @@ public:
     List<RenderParticle> m_lstRenderParticles;
 
     static void* cm_pvParticlePoolBuffer;
-    static int cm_nPoolSize;
+    static unsigned int cm_nPoolSize;
     static List<Particle*> cm_lstDeadParticles;
     static List<Particle*> cm_lstToBeDeletedParticles;
 };
