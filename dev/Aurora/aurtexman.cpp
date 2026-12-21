@@ -767,7 +767,7 @@ void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare, bool bCrop)
     }
 
     Camera* pCamera = (Camera*)FindGob("camera");
-    D3DRender::Clear(D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL);
+    D3DRender::Clear(0, NULL, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
 
     IDirect3DSurface9* pBackBuffer;
     IDirect3DSurface9* pDepthStencil;
@@ -798,7 +798,7 @@ void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare, bool bCrop)
         }
     }
     SetClearColor(pScene->m_vFogColor.m_fX, pScene->m_vFogColor.m_fY, pScene->m_vFogColor.m_fZ, 1.0f);
-    D3DRender::Clear(D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL);
+    D3DRender::Clear(0, NULL, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
     D3DRender::LoadMatrixIdentity();
     skippauseplaneforscreenshot = 1;
     visualizepass6 = 0;

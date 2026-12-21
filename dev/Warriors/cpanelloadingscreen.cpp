@@ -280,7 +280,7 @@ DWORD WINAPI ProgressThreadProc2(void* pParam)
     float fColor[4];
     GetClearColor(fColor);
     SetClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-    D3DRender::Clear(D3DCLEAR_TARGET);
+    D3DRender::Clear(0, NULL, D3DCLEAR_TARGET, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
     SetClearColor(fColor[2], fColor[1], fColor[0], fColor[3]);
     D3DRender::BeginScene();
     return 0;

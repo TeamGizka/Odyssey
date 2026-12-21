@@ -586,7 +586,7 @@ void SetShadowStencilBuffer()
         D3DRender::cm_dwClearStencil = (1 << (nStencilBits - 1)) - 1;
     }
     D3DRender::SetStencilMask(255);
-    D3DRender::Clear(D3DCLEAR_STENCIL);
+    D3DRender::Clear(0, NULL, D3DCLEAR_STENCIL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
 }
 // PC 0x005E6D30
 void Scene::RenderMotionBlur()
@@ -1425,7 +1425,7 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
     for (int i = 0; i < lstCasters.m_nCount; i++)
     {
         Gob* pGob = lstCasters.m_pList[i];
-        D3DRender::Clear(D3DCLEAR_STENCIL);
+        D3DRender::Clear(0, NULL, D3DCLEAR_STENCIL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
         D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
         Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, 0);
         D3DRender::SetStencilFunc(Aurora::CMP_ALWAYS, 15, 15);
@@ -1561,7 +1561,7 @@ void Scene::DoEmitterBucket()
 {
     D3DRender::cm_dwClearStencil = 0;
     D3DRender::SetStencilMask(255);
-    D3DRender::Clear(D3DCLEAR_STENCIL);
+    D3DRender::Clear(0, NULL, D3DCLEAR_STENCIL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
     if (enableemitters)
     {
         SortEmitters(g_emitterbucket);
@@ -2468,7 +2468,7 @@ void Scene::RenderShadows()
             D3DRender::cm_lpd3dDevice->GetViewport(&viewport);
             D3DRender::EnablePixelShaders(2, true, NULL, NULL, NULL, NULL);
             D3DRender::SetStencilMask(0xFFFFFFFF);
-            D3DRender::Clear(D3DCLEAR_STENCIL);
+            D3DRender::Clear(0, NULL, D3DCLEAR_STENCIL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
             fShadowRadiusHack = pLight->m_fShadowRadius > 0.0f ? pLight->m_fShadowRadius : pLight->m_fRadius;
             D3DRender::SetVertexShaderConstant(13, 1.0f, 0.0f, 0.0f, fShadowRadiusHack);
             Vector vLight = -CurrentCamera->m_qOrientation * (pLight->m_vWorldPosition - CurrentCamera->m_vPosition);
@@ -2500,7 +2500,7 @@ void Scene::RenderShadows()
     D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
     D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
     D3DRender::cm_dwClearStencil = 0;
-    D3DRender::Clear(D3DCLEAR_STENCIL);
+    D3DRender::Clear(0, NULL, D3DCLEAR_STENCIL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
     D3DRender::SetStencilMask(255);
     D3DRender::SetStencilFunc(Aurora::CMP_ALWAYS, 0, 15);
     D3DRender::SetStencilOp(Aurora::STENCIL_ZERO, Aurora::STENCIL_ZERO, Aurora::STENCIL_ZERO);

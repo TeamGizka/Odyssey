@@ -154,7 +154,7 @@ void UpdateScreen(int bClear, int bPresent)
             LtiDebug_CheckMemory();
             if (!bClear)
             {
-                D3DRender::Clear(CLEAR_ALL);
+                D3DRender::Clear(0, NULL, CLEAR_ALL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
                 if (bPresent)
                     g_pAppBase->GetCampaign()->m_pCamera->RenderScene();
             }
@@ -536,7 +536,7 @@ Failed:
                 RenderSystem::Log("WinMain.cpp SET #2!!!\n");
                 ClipCursor(&cClip);
             }
-            D3DRender::Clear(CLEAR_ALL);
+            D3DRender::Clear(0, NULL, CLEAR_ALL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
             if (bDrawScene && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->m_pCamera)
                 g_pAppBase->GetCampaign()->m_pCamera->RenderSceneStage(0);
         }

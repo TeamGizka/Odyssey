@@ -490,7 +490,7 @@ public:
     static void SetViewPort(int nX, int nY, int nWidth, int nHeight);
     static void Shutdown(int bReleaseRenderer);
     static void GetViewPort(int* pViewPort);
-    static void Clear(DWORD nFlags);
+    static void Clear(DWORD nCount, const D3DRECT* pRects, DWORD nFlags, D3DCOLOR nColor, float fDepth, DWORD nStencil);
     static void SetViewPortLight(int nX, int nY, int nWidth, int nHeight);
     static void DrawSphere(float fRadius, const Vector& vCenter, const Vector& vColor,
                            Aurora::AuroraFillModes nFillMode);

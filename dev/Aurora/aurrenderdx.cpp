@@ -82,10 +82,10 @@ inline void D3DRender::GetViewPort(int* pViewPort)
 //
 //
 //
-inline void D3DRender::Clear(DWORD nFlags)
+inline void D3DRender::Clear(DWORD nCount, const D3DRECT* pRects, DWORD nFlags, D3DCOLOR nColor, float fDepth, DWORD nStencil)
 {
-    HRESULT hResult = cm_lpd3dDevice->Clear(0, NULL, nFlags, cm_pfClearColor, 1.0f,
-                                            cm_dwClearStencil);
+    HRESULT hResult = cm_lpd3dDevice->Clear(nCount, pRects, nFlags, nColor, fDepth,
+                                            nStencil);
     RenderSystem::LogError(hResult, __FILE__, __LINE__);
 }
 //
