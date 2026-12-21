@@ -2249,7 +2249,7 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
     }
 }
 
-// PC 0x006619D0
+// PC 0x00660620
 CExoPackedFile::~CExoPackedFile()
 {
 }
