@@ -19,12 +19,12 @@ public:
     virtual float Update(float fDeltaTime) { return 1.0f; }
     virtual void* GetDataPointer() { return NULL; }
     virtual void* GetSetFunction() { return NULL; }
-    // PC 0x00467770
-    virtual Vector Interp(Vector& vStart, Vector& vEnd, float fT) { return vStart + (vEnd - vStart) * fT; }
-    // PC 0x00467750
-    virtual float Interp(float& fStart, float& fEnd, float fT) { return fStart + (fEnd - fStart) * fT; }
     // PC 0x00467710
     virtual int Interp(int& nStart, int& nEnd, float fT) { return nStart + (int)((nEnd - nStart) * fT); }
+    // PC 0x00467750
+    virtual float Interp(float& fStart, float& fEnd, float fT) { return fStart + (fEnd - fStart) * fT; }
+    // PC 0x00467770
+    virtual Vector Interp(Vector& vStart, Vector& vEnd, float fT) { Vector vValue = vStart + (vEnd - vStart) * fT; return vValue; }
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -115,7 +115,7 @@ public:
 
     virtual float Update(float fDeltaTime)
     {
-        if (!m_pObject)
+        if (m_pObject == NULL)
         {
             return 1.0f;
         }
@@ -128,22 +128,17 @@ public:
         else
         {
             fT = m_fElapsed * m_fInvDuration;
-            if (fT < 0.0f)
-            {
-                fT = 0.0f;
-            }
-            else if (fT > 1.0f)
-            {
-                fT = 1.0f;
-            }
+            fT = min(1.0f, max(0.0f, fT));
         }
-        if (m_pInterpFunction != NULL)
+        if (m_pInterpFunction == NULL)
         {
-            m_pSetFunction(m_pInterpFunction(m_tStart, m_tEnd, fT), m_pObject);
+            T tValue = Interp(m_tStart, m_tEnd, fT);
+            m_pSetFunction(tValue, m_pObject);
         }
         else
         {
-            m_pSetFunction(Interp(m_tStart, m_tEnd, fT), m_pObject);
+            T tValue = m_pInterpFunction(m_tStart, m_tEnd, fT);
+            m_pSetFunction(tValue, m_pObject);
         }
         return fT;
     }
