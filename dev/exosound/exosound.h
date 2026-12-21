@@ -34,6 +34,30 @@ class Vector;
 
 struct CSoundLimiterCategory
 {
+    // PC 0x00677900
+    CSoundLimiterCategory()
+    {
+        m_nHistorySize = 0;
+        m_nHistoryIndex = 0;
+        m_nCount = 0;
+        m_pnHistory = NULL;
+        m_nLimit = 10;
+    }
+    // PC 0x00677920
+    ~CSoundLimiterCategory()
+    {
+        delete[] m_pnHistory;
+        m_pnHistory = NULL;
+    }
+
+    void Init(unsigned int nHistorySize, unsigned int nLimit)
+    {
+        m_nHistorySize = nHistorySize;
+        m_pnHistory = new unsigned int[nHistorySize];
+        m_nLimit = nLimit;
+        memset(m_pnHistory, 0, nHistorySize * sizeof(unsigned int));
+    }
+
     unsigned int* m_pnHistory;
     unsigned int m_nHistoryIndex;
     unsigned int m_nCount;
@@ -44,6 +68,7 @@ struct CSoundLimiterCategory
 class CSoundLimiter
 {
 public:
+    CSoundLimiter();
     void Update();
     void Increment(unsigned int nCategory);
     BOOL UnderLimit_WithCreatureCheck(unsigned int nCategory, CCreature* pCreature);
@@ -323,6 +348,15 @@ struct CSoundVoice
 // The lip data of one line of a cutscene (32 bytes)
 struct CCutsceneLip
 {
+    // PC 0x00668CB0
+    CCutsceneLip()
+    {
+        m_nStrRef = 0;
+        m_pBip = NULL;
+        m_pLip = NULL;
+        m_nLanguage = 0;
+    }
+
     CExoString m_sSpeaker;                  // +0
     int m_nStrRef;                          // +12, name inferred: written with six digits it is the name of the lip data
     CBIP* m_pBip;                           // +16
@@ -334,6 +368,13 @@ struct CCutsceneLip
 // The lip data of a cutscene (20 bytes)
 struct CCutsceneLipList
 {
+    // PC 0x00668CD0
+    CCutsceneLipList()
+    {
+        m_pLips = NULL;
+        m_nNumLips = 0;
+    }
+
     CExoString m_sName;                     // +0
     unsigned int m_nNumLips;                // +12
     CCutsceneLip* m_pLips;                  // +16

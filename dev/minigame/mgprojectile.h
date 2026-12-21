@@ -3,6 +3,7 @@
 
 #include "exobase.h"
 #include "mgobject.h"
+#include <float.h>
 
 class CAurObject;
 class CMGWeaponParams;
@@ -56,6 +57,9 @@ public:
 class CMGAirRocket : public CMGProjectile
 {
 public:
+    // PC 0x0068E800
+    CMGAirRocket() { }
+
     virtual CMGObject* GetNext() { return this + 1; }
     virtual void Activate();
     virtual void Update(float fDeltaTime);
@@ -68,6 +72,13 @@ public:
 class CMGHomingProjectile : public CMGProjectile
 {
 public:
+    // PC 0x0068E080
+    CMGHomingProjectile()
+    {
+        m_pTarget = NULL;
+        m_fLifeTime = FLT_MAX;
+    }
+
     virtual CMGObject* GetNext() { return this + 1; }
     virtual void Activate() { CMGProjectile::Activate(); }
     virtual void Update(float fDeltaTime);
@@ -141,6 +152,9 @@ public:
 class CMGFlak : public CMGProjectile
 {
 public:
+    // PC 0x0068E0C0
+    CMGFlak() { }
+
     virtual CMGObject* GetNext() { return this + 1; }
     virtual void Update(float fDeltaTime);
 };
@@ -152,6 +166,9 @@ public:
 class CMGMine : public CMGProjectile
 {
 public:
+    // PC 0x0068E0E0
+    CMGMine() { }
+
     virtual CMGObject* GetNext() { return this + 1; }
     virtual void Update(float fDeltaTime);
     virtual bool TakeDamage(int nDamage) { return CMGProjectile::TakeDamage(nDamage); }
@@ -164,6 +181,12 @@ public:
 class CMGBarrel : public CMGProjectile
 {
 public:
+    // PC 0x0068E100
+    CMGBarrel()
+    {
+        m_bFlash = false;
+    }
+
     virtual CMGObject* GetNext() { return this + 1; }
     virtual void Update(float fDeltaTime);
 
@@ -209,6 +232,9 @@ public:
 class CMGTrackingProjectile : public CMGProjectile
 {
 public:
+    // PC 0x0068E150
+    CMGTrackingProjectile() { }
+
     virtual bool IsShield() { return true; }
     virtual CMGObject* GetNext() { return this + 1; }
     virtual void Update(float fDeltaTime);

@@ -3,6 +3,16 @@
 #include "../Warriors/ccampaign.h"
 #include "../Warriors/cplayercreature.h"
 
+// PC 0x00677940
+CSoundLimiter::CSoundLimiter()
+{
+    m_aCategories[0].Init(15, 5);
+    m_aCategories[1].Init(20, 2);
+    m_aCategories[2].Init(20, 2);
+    m_aCategories[3].Init(20, 2);
+    m_aCategories[4].Init(20, 3);
+}
+
 // PC 0x00677A30
 void CSoundLimiter::Update()
 {
