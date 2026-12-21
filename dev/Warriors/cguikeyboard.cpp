@@ -659,6 +659,7 @@ CGuiKeyBoardSymbols::CGuiKeyBoardSymbols(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
 {
     CExoString sUnused;
+    CGuiExtent cExtent;
     m_pfnDone = m_pfnCancel = NULL;
     m_pDoneObject = m_pCancelObject = NULL;
     m_nNumRows = 0;
@@ -714,7 +715,7 @@ CGuiKeyBoardSymbols::CGuiKeyBoardSymbols(CManagerWarriors* pManager)
     m_btnDefault.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiKeyBoardSymbols::OnExit);
     InitControl(m_btnSymbolProto, "LabelAlpha", TRUE);
 
-    CGuiExtent cExtent = m_btnSymbolProto.m_cExtent;
+    cExtent = m_btnSymbolProto.m_cExtent;
     int nLeft = cExtent.m_nLeft;
     int nTop = cExtent.m_nTop;
     C2DA* pSymbols = g_pRules->m_p2DArrays->Get2DA(TWODA_EXTENDCHARS);

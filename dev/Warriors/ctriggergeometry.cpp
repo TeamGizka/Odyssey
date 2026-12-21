@@ -52,6 +52,7 @@ CTriggerGeometry::~CTriggerGeometry()
 // PC 0x004FE1B0
 BOOL CTriggerGeometry::Load(CResGFF* pRes, CResStruct* pStruct)
 {
+    BOOL bSuccess;
     CResList cList;
     CResStruct cVertex;
 
@@ -63,7 +64,7 @@ BOOL CTriggerGeometry::Load(CResGFF* pRes, CResStruct* pStruct)
     {
         if (!pRes->GetListElement(&cVertex, &cList, i))
             return FALSE;
-        BOOL bSuccess;
+
         Vector vVertex;
         vVertex = pRes->ReadFieldVector(&cVertex, "Vertex", bSuccess, Vector());
         m_pVertices[i] = vVertex;

@@ -287,6 +287,7 @@ const Vector& CCdParallelogram::GetVertex(int nIndex) const
 float DistSegSeg(const Vector& vStart1, const Vector& vEnd1, const Vector& vStart2,
                  const Vector& vEnd2, Vector* pClosest1, Vector* pClosest2)
 {
+    Vector vDifference;
     Vector vSegment1 = vEnd1 - vStart1;
     Vector vSegment2 = vEnd2 - vStart2;
 
@@ -382,7 +383,7 @@ float DistSegSeg(const Vector& vStart1, const Vector& vEnd1, const Vector& vStar
 
     float fPosition1 = fNumerator1 / fDenominator1;
     float fPosition2 = fNumerator2 / fDenominator2;
-    Vector vDifference;
+
     vDifference = vOffset + fPosition1 * vSegment1 - fPosition2 * vSegment2;
     float fDistance = vDifference * vDifference;
     if (pClosest1 != 0 && pClosest2 != 0)

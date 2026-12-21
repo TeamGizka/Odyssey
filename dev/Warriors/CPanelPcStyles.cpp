@@ -284,6 +284,7 @@ void CPanelStyle::ReportStylePoints()
 // PC 0x0057B9C0
 void CPanelStyle::PopulateListWithStyleID()
 {
+    int bDisplay;
     C2DA* pStyleTypes = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLETYPES);
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer)
@@ -295,7 +296,7 @@ void CPanelStyle::PopulateListWithStyleID()
             if (pStyle->IsValid())
             {
                 CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(pStyle->m_nStyle);
-                int bDisplay;
+
                 if (pGroup && pStyleTypes->GetINTEntry(pGroup->m_nType, STYLETYPES_COLUMN_DISPLAY, &bDisplay) && bDisplay)
                 {
                     m_lStyles.Add(pStyle);
@@ -396,7 +397,6 @@ void CPanelStyle::SortListByMastery()
         }
     }
 }
-//
 // PC 0x0057BAC0
 void CPanelStyle::CreateStyleRow(int nIndex, CExoArrayList<CGuiControl*>* plControls)
 {

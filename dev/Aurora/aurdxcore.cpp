@@ -217,11 +217,6 @@ void D3DRender::ResetAntiAliasingFrameBuffer(int nMode)
         nWidth = g_nScreenWidth * 2;
         nHeight = g_nScreenHeight;
     }
-    else
-    {
-        nWidth = nMode;
-        nHeight = nMode;
-    }
 
     cm_nAliasingMode = nMode;
     cm_nResetAliasingMode = 1;
@@ -1535,6 +1530,11 @@ static inline void ClampLong(long& nValue, long nMinimum, long nMaximum)
     else if (nValue > nMaximum)
         nValue = nMaximum;
 }
+//
+//
+//
+//
+//
 // PC 0x005CED70
 void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices, CBaseMaterial* pMaterial,
                                CAurTexture* pTexture, unsigned long nColor, IDirect3DTexture9* pD3DTexture)

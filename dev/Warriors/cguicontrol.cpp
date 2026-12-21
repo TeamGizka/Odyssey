@@ -120,8 +120,8 @@ void CGuiControl::HandleInputEvent(int nEvent, long nParam)
                 {
                     if (m_pParent->AsCGuiControl())
                     {
-                        nX = pMouse->m_nX;
                         nY = pMouse->m_nY;
+                        nX = pMouse->m_nX;
                         pMouse->GetGUILocalCoords(
                             m_pParent->AsCGuiControl()->GetParent(), nX, nY);
                         m_pParent->AsCGuiControl()->HitCheckMouse(nX, nY);

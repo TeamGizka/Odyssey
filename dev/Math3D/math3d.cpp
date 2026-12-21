@@ -955,9 +955,9 @@ Quaternion::Quaternion(Vector vAxis, float fAngle)
     float fHalfAngle = fAngle * 0.5f;
     m_fW = (float)cos(fHalfAngle);
     vAxis *= (float)sin(fHalfAngle);
-    m_fZ = vAxis.m_fZ;
-    m_fY = vAxis.m_fY;
     m_fX = vAxis.m_fX;
+    m_fY = vAxis.m_fY;
+    m_fZ = vAxis.m_fZ;
 }
 // PC 0x005C30B0
 static void SwapRows(int nFirst, int nSecond, float* pMatrix, float* pVector, int nColumns, float* pWork)
@@ -1344,7 +1344,7 @@ float Roll(Quaternion quaternion)
         Quaternion(zaxis, Yaw(quaternion) * -DEG_TO_RAD) * quaternion;
     quaternion =
         Quaternion(xaxis, Pitch(quaternion) * -DEG_TO_RAD) * quaternion;
-    return (float)atan2(-quaternion.xdir().m_fZ, quaternion.xdir().m_fX) *
+    return (float)atan2(-quaternion.xdir().m_fZ, quaternion.xdir().GetX()) *
            RAD_TO_DEG;
 }
 // PC 0x005C5380

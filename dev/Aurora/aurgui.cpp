@@ -1168,8 +1168,8 @@ void CAurGUIImageInternal::DrawBuffered(const AurGUIDrawData& cData)
         for (int i = 0; i < nVertices; i++)
         {
             *(Vector*)pVertex->position = *(Vector*)aVertices[i].position;
-            pVertex->u = aVertices[i].u;
             pVertex->color = nColor;
+            pVertex->u = aVertices[i].u;
             pVertex->v = aVertices[i].v;
             pVertex++;
         }

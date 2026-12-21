@@ -34,8 +34,8 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
 {
     m_bUpdateSelection = TRUE;
-    m_nPlayerArea = -1;
     m_nViewMode = s_bStartInAreaMap != 0;
+    m_nPlayerArea = -1;
     m_nCurrentMapNote = -1;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     m_bTravelFromRing = FALSE;
@@ -48,8 +48,8 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     InitControl(m_btnToggle, "ButtonToggle", TRUE);
     if (pPlayer && pPlayer->m_nCombatState)
     {
-        m_nViewMode = WORLDMAP_VIEW_AREA;
         m_btnToggle.m_cBorder.m_cParams.m_fHilightAlpha = 0.3f;
+        m_nViewMode = WORLDMAP_VIEW_AREA;
         m_btnToggle.m_bIgnoreMouse = TRUE;
         m_btnToggle.m_bMouseClicks = FALSE;
         m_btnToggle.m_bHilightOnOver = FALSE;

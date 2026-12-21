@@ -106,7 +106,7 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
     }
     else
     {
-        m_pBackground->m_cParams.SetFillImage("ui_mm_optbke3");
+        m_pBackground->SetFillImage("ui_mm_optbke3");
     }
     StopLoadFromLayout();
 
@@ -121,13 +121,12 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
         unsigned int nButton = 0;
         for (int nOption = 0; nButton < nButtons; nOption++)
         {
-            unsigned int nStrRef = aButtonStrRefOptions[nOption];
-            if (nStrRef == 0x67D4 && !g_pAppBase->GetGuiManager()->IsGameSceneSaved() &&
+            if (aButtonStrRefOptions[nOption] == 0x67D4 && !g_pAppBase->m_pGuiManager->IsGameSceneSaved() &&
                 g_pAppBase->GetCampaign()->m_pMiniGame == NULL)
             {
                 continue;
             }
-            if (nStrRef == 0x3D5D && (g_pAppBase->GetGuiManager()->IsGameSceneSaved() == TRUE ||
+            if (aButtonStrRefOptions[nOption] == 0x3D5D && (g_pAppBase->GetGuiManager()->IsGameSceneSaved() == TRUE ||
                 g_pAppBase->GetCampaign()->m_pMiniGame != NULL))
             {
                 continue;
@@ -302,6 +301,7 @@ const unsigned int CPanelOptionsAudio::aButtonStrRefDescriptions[NUM_AUDIO_OPTIO
     0x8B, 0x8C, 0x8D, 0x8E, 0x1FC03
 };
 
+//
 //
 //
 //
@@ -3111,8 +3111,8 @@ CPanelOptionsDifficulty::CPanelOptionsDifficulty(CManagerWarriors* pManager)
 
     cLabelExtent = m_lbLabels.m_cItemExtent;
     CGuiControl* pLabelProto = m_lbLabels.m_pProtoItem;
-    cSettingExtent = m_lbDifficulty.m_cItemExtent;
     CGuiControl* pSettingProto = m_lbDifficulty.m_pProtoItem;
+    cSettingExtent = m_lbDifficulty.m_cItemExtent;
     unsigned int nOptions = NUM_DIFFICULTY_OPTIONS;
     lLabels.SetSize(nOptions);
     lSettings.SetSize(nOptions);
@@ -3357,8 +3357,8 @@ void CPanelOptionsDifficulty::OnEnter(CGuiControl* pControl, long nParam)
         CGuiExtent cSettingExtent = pSetting->m_cExtent;
         cSettingExtent.m_nLeft += m_lbDifficulty.m_cExtent.m_nLeft;
         cSettingExtent.m_nTop += m_lbDifficulty.m_cExtent.m_nTop;
-        cExtent.m_nLeft = cSettingExtent.m_nLeft - cExtent.m_nWidth;
         cExtent.m_nTop = cSettingExtent.m_nTop;
+        cExtent.m_nLeft = cSettingExtent.m_nLeft - cExtent.m_nWidth;
         m_lblArrowLeft.SetExtent(cExtent);
         m_lblArrowLeft.SetEnabledFlag(TRUE);
         cExtent.m_nLeft = cSettingExtent.m_nLeft + cSettingExtent.m_nWidth;
@@ -5173,8 +5173,8 @@ const unsigned int CPanelOptionsControl::aButtonStrRefDescriptions[NUM_CONTROL_O
 CPanelOptionsControl::CPanelOptionsControl(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
 {
-    CGuiExtent cLabelExtent;
     CGuiExtent cToggleExtent;
+    CGuiExtent cLabelExtent;
     m_cInputSettings = g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
     CExoArrayList<CGuiControl*> lToggles;
     CExoArrayList<CGuiControl*> lLabels;
@@ -5235,7 +5235,7 @@ CPanelOptionsControl::CPanelOptionsControl(CManagerWarriors* pManager)
         CGuiLabelHilight* pLabel = new CGuiLabelHilight();
         pLabel->Initialize(cLabelExtent, (CGuiLabelHilight*)pLabelProto);
         STR_RES strRes;
-        g_pExoBase->GetTlkTable()->Fetch(g_aInputOptions[nIndex].m_nStrRef, strRes, 0, FALSE, TRUE);
+        g_pExoBase->m_pTlkTable->Fetch(g_aInputOptions[nIndex].m_nStrRef, strRes, 0, FALSE, TRUE);
         pLabel->m_cText.m_cParams.SetText(strRes.m_sString.CStr());
         cLabelExtent.m_nHeight = 25;
         pLabel->SetExtent(cLabelExtent);
@@ -5413,8 +5413,8 @@ void CPanelOptionsControl::OnControlSelect(CGuiControl* pControl, long nParam)
                 CGuiExtent cToggleExtent = m_lbToggle.GetControl(nSelected)->m_cExtent;
                 cToggleExtent.m_nLeft += m_lbToggle.m_cExtent.m_nLeft;
                 cToggleExtent.m_nTop += m_lbToggle.m_cExtent.m_nTop;
-                cExtent.m_nLeft = cToggleExtent.m_nLeft - cExtent.m_nWidth;
                 cExtent.m_nTop = cToggleExtent.m_nTop;
+                cExtent.m_nLeft = cToggleExtent.m_nLeft - cExtent.m_nWidth;
                 m_lblArrowLeft.SetExtent(cExtent);
                 m_lblArrowLeft.SetEnabledFlag(TRUE);
                 cExtent.m_nLeft = cToggleExtent.m_nLeft + cToggleExtent.m_nWidth;

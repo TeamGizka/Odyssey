@@ -21781,13 +21781,14 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatProbabilities(int nCommandId
         return VM_ERROR_STACK_POP;
     }
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCreature);
-    if (pObject != NULL && pObject->AsCCreature() != NULL && pObject->AsCPlayerCreature() == NULL)
+    if (pObject == NULL || pObject->AsCCreature() == NULL || pObject->AsCPlayerCreature() != NULL)
     {
-        float pProbabilities[6] = { fProbability0, fProbability1, fProbability2, fProbability3, fProbability4, fProbability5 };
-        pObject->AsCCreature()->SetCombatProbabilities(pProbabilities);
-        pObject->AsCCreature()->m_pCombatAI->SetCreatureVariables(oidCreature, 0, FALSE);
-        pObject->AsCCreature()->m_pCombatAI->SetInitialProbabilities();
+        return 0;
     }
+    float pProbabilities[6] = { fProbability0, fProbability1, fProbability2, fProbability3, fProbability4, fProbability5 };
+    pObject->AsCCreature()->SetCombatProbabilities(pProbabilities);
+    pObject->AsCCreature()->m_pCombatAI->SetCreatureVariables(oidCreature, 0, FALSE);
+    pObject->AsCCreature()->m_pCombatAI->SetInitialProbabilities();
     return 0;
 }
 
@@ -22460,7 +22461,6 @@ int CVirtualMachineCommands::ExecuteCommandSetOverrideEffectDuration(int nComman
     return 0;
 }
 
-//
 //
 //
 //
@@ -29342,7 +29342,7 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMove(int nCommandId, int 
             {
                 g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->CleanCreatures();
                 unsigned __int64 nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
-                g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(0)->m_nStartTime = nStartTime;
+                g_pAppBase->m_pCombat->GetCutsceneMoveSystem()->GetCutsceneMove(0)->m_nStartTime = nStartTime;
                 g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->ExecuteNextCutsceneMove(0, TRUE);
             }
         }
@@ -29400,8 +29400,7 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMoveNoQueue(int nCommandI
         int nLastMove = g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->m_lMoves.num - 1;
         if (nCurrentMove != -1)
         {
-            CCutsceneMoveSystem* pMoveSystem = g_pAppBase->GetCombat()->GetCutsceneMoveSystem();
-            pMoveSystem->PostMessage(2, pMoveSystem->GetCutsceneMove(nLastMove));
+            g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->PostMessage(2, g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->GetCutsceneMove(nLastMove));
         }
         g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->ExecuteNextCutsceneMove(nLastMove, TRUE);
     }

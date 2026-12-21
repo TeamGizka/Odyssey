@@ -1796,7 +1796,7 @@ int CVirtualMachineDebuggerInstance::SpawnDebugger()
 
     if (m_pVMachine->m_pCommandImplementer->DebugGUIStart() == TRUE)
     {
-        CExoString sScriptName = m_pVMachine->m_aScripts[m_pVMachine->m_nCurrentScript].m_sName;
+        CExoString sScriptName = m_pVMachine->m_aScripts[m_pVMachine->GetCurrentScript()].m_sName;
         if (m_cDebugLoader.m_bLoaded == TRUE)
         {
             m_cDebugLoader.ReleaseDebugInfo();

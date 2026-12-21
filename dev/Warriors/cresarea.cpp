@@ -18,6 +18,7 @@ CSoundEnvironment::~CSoundEnvironment()
 // PC 0x004A6130
 BOOL CResArea::ParseFile(void* pData)
 {
+    CResStruct cSound;
     int bSuccess;
     CResStruct cTopLevel;
     CResStruct cScripts;
@@ -93,7 +94,7 @@ BOOL CResArea::ParseFile(void* pData)
                 {
                     m_pSoundEnvironments[nEnvironment].m_pAmbientSounds = NULL;
                 }
-                CResStruct cSound;
+
                 for (unsigned unsigned int nSound = 0; nSound < m_pSoundEnvironments[nEnvironment].m_nAmbientSounds; nSound++)
                 {
                     GetListElement(&cSound, &cSounds, nSound);

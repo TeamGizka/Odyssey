@@ -1649,8 +1649,8 @@ void CCombatAreaInfo::DeactivateParticipantsCombat()
 // PC 0x004FC340
 int CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas, CExoArrayList<CObjectId>* plPrevious)
 {
-    CObjectId oidLeft;
     int bChanged = FALSE;
+    CObjectId oidLeft;
 
     // Whatever the creature is still in is not left
     if (plSubAreas && plPrevious)

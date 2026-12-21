@@ -123,7 +123,7 @@ CPanelMinigame::CPanelMinigame(CManagerWarriors* pManager)
         pTitle->AddEvent(GUIEVENT_SELECT_UP, this, (PFNGUIEVENT)&CPanelMinigame::OnSelectButton);
         pTitle->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMinigame::OnChangeItem);
         pTitle->m_cText.m_cParams.SetAlignment((pTitle->m_cText.m_cParams.m_nAlignment & CGuiImageParams::ALIGNMENT_HORIZONTAL) | CGuiImageParams::ALIGNMENT_VCENTER);
-        pScore->m_cText.m_cParams.SetAlignment((pScore->m_cText.m_cParams.m_nAlignment & CGuiImageParams::ALIGNMENT_HORIZONTAL) | CGuiImageParams::ALIGNMENT_VCENTER);
+        pScore->m_cText.SetAlignment((pScore->m_cText.m_cParams.m_nAlignment & CGuiImageParams::ALIGNMENT_HORIZONTAL) | CGuiImageParams::ALIGNMENT_VCENTER);
         lTitles[nMission] = pTitle;
         lScores[nMission] = pScore;
     }

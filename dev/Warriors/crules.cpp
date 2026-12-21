@@ -68,6 +68,116 @@ int CRules::GetVisualEffectRowIndex(int nEffectId)
     return -1;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x0046A1D0
 void CRules::Create2DACaches()
 {
@@ -82,9 +192,9 @@ void CRules::Create2DACaches()
         int nEffectId = sLabel.AsINT();
 
         // keep the pairs in the order of the effect ids
-        int nHigh = m_lVisualEffects.GetSize() - 1;
         int nLow = 0;
         BOOL bDuplicate = FALSE;
+        int nHigh = m_lVisualEffects.GetSize() - 1;
         while (nLow < nHigh)
         {
             int nMiddle = (nLow + nHigh) >> 1;

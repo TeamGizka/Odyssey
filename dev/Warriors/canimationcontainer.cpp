@@ -119,11 +119,11 @@ CAnimationContainer::~CAnimationContainer()
 //
 //
 //
-//
 
 // PC 0x00405430
 void CAnimationContainer::Load()
 {
+    int nModified;
     int i;
     int j;
     int nValue;
@@ -209,7 +209,7 @@ void CAnimationContainer::Load()
 
         // the animations this one modifies
         pTable->GetCExoStringEntry(i, ANIMATIONS_COL_MODIFIES, &sValue);
-        int nModified;
+
         int nRead = 0;
         int nOffset = 0;
         while (sscanf(sValue.CStr() + nOffset, "%d%n", &nModified, &nRead) == 1)

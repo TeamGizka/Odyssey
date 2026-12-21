@@ -278,6 +278,7 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int b
 // PC 0x00469D00
 float CRoomSurfaceMesh::ComputeHeight(Vector vPosition, int bWalkable, int bDrivable)
 {
+    int nSecond;
     CCollisionMesh* pMesh = NULL;
     int nFace = FindTriangle(vPosition, bWalkable, bDrivable, Vector(1.0f, 1.0f, 0.0f), &pMesh, REQUIREMENT_LIST_ANY);
 
@@ -291,7 +292,7 @@ float CRoomSurfaceMesh::ComputeHeight(Vector vPosition, int bWalkable, int bDriv
     {
         Vector vNormal = pMesh->NormalLocalToWorld(pMesh->GetTriangleNormal(nFace));
         int nFirst;
-        int nSecond;
+
         int nThird;
         pMesh->GetTriangleVertices(nFace, &nFirst, &nSecond, &nThird);
         pMesh->GetVertex(nFirst, &vVertex);
