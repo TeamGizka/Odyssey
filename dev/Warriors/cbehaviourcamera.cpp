@@ -675,7 +675,6 @@ int CCameraKingdom::CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit)
             vHit = vRoomHit;
             nHit = CAMERA_HIT_ROOM;
         }
-        return nHit;
     }
     return nHit;
 }
@@ -700,8 +699,7 @@ Vector CCameraKingdom::ClipCamera(Vector& vPosition)
     if (CameraHitCheck(m_vTargetPosition, vPosition, vHit))
     {
         float fDistance = fastmag(vHit - vPosition) + 0.1f;
-        vHit = fDistance * fastnormalize(m_vCameraOffset);
-        vClipped -= vHit;
+        vClipped -= fDistance * fastnormalize(m_vCameraOffset);
         m_bClipped = TRUE;
     }
     return vClipped;
@@ -1369,7 +1367,6 @@ CCameraTransition::CCameraTransition(CAurObject* pCamera, CAurObject* pTarget)
 {
     m_pTarget = pTarget;
     m_pCamera = pCamera;
-    m_vPosition.m_fX = 0.0f;
     m_pParameters = NULL;
     m_bActive = FALSE;
     m_nReserved84 = 0;
@@ -1379,10 +1376,9 @@ CCameraTransition::CCameraTransition(CAurObject* pCamera, CAurObject* pTarget)
     m_pTrack = NULL;
     m_fYaw = 0.0f;
     m_fPitch = 0.0f;
-    m_vPosition.m_fY = 0.0f;
     m_nBlendType = CAMERA_BLEND_SINE;
     m_fDuration = CAMERA_TRANSITION_TIME;
-    m_vPosition.m_fZ = 0.0f;
+    m_vPosition = Vector(0.0f, 0.0f, 0.0f);
 }
 
 // PC 0x00423240

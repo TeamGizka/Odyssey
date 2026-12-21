@@ -190,13 +190,11 @@ CRoom* CArea::GetRoom(const Vector& vPosition, CRoomSurfaceMeshHitInfo* pHitInfo
         pRoomHit = &cHitInfo;
     for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
     {
-        CRoom* pRoom = &m_pRooms[nRoom];
-        if (pRoom->m_vBoundingBoxMin.m_fX <= vPosition.m_fX && vPosition.m_fX <= pRoom->m_vBoundingBoxMax.m_fX &&
-            pRoom->m_vBoundingBoxMin.m_fY <= vPosition.m_fY && vPosition.m_fY <= pRoom->m_vBoundingBoxMax.m_fY &&
-            pRoom != pHint && pRoom->CheckAABBAll(vTop, vBottom, *pRoomHit))
+        if (m_pRooms[nRoom].m_vBoundingBoxMin.m_fX <= vPosition.m_fX && vPosition.m_fX <= m_pRooms[nRoom].m_vBoundingBoxMax.m_fX &&
+                m_pRooms[nRoom].m_vBoundingBoxMin.m_fY <= vPosition.m_fY && vPosition.m_fY <= m_pRooms[nRoom].m_vBoundingBoxMax.m_fY &&
+                &m_pRooms[nRoom] != pHint && m_pRooms[nRoom].CheckAABBAll(vTop, vBottom, *pRoomHit))
         {
-            pFound = &m_pRooms[nRoom];
-            break;
+            return &m_pRooms[nRoom];
         }
     }
     return pFound;

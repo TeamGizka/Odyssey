@@ -682,7 +682,6 @@ void CCameraCombat::SetCombatCameraBehavior(int nBehavior, int bInstant)
         SetBehaviorParameters(bInstant);
     }
 }
-
 // PC 0x00414B90
 int CCameraCombat::PlaceableHitCheck(Vector vPosition, CWalkHitInfo* pHitInfo)
 {
@@ -765,13 +764,14 @@ int CCameraCombat::CameraHitCheck(Vector& vStart, Vector& vEnd, CWalkHitInfo* pH
                         }
                     }
                 }
-                if (nHit != COMBAT_CAMERA_HIT_WALL)
+                if (nHit == COMBAT_CAMERA_HIT_WALL)
                 {
-                    return nHit;
+                    pHitInfo->m_vHitPosition = vClosest;
                 }
-                pHitInfo->m_vHitPosition = vClosest;
+                return nHit;
             }
         }
+        return nHit;
     }
     return nHit;
 }

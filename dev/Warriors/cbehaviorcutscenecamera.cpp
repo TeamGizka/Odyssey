@@ -147,10 +147,8 @@ Vector CCutsceneCamera::GetIdealTargetPosition(CGameObject* pTarget, CGameObject
             {
                 vTarget2.m_fZ += CREATURE_HEAD_HEIGHT;
             }
-            Vector vBetween = vTarget2 - vTarget;
-
-            float fDistance = magnitude(vBetween);
-            vPosition = fDistance * normalize(vBetween) * 0.5f + vTarget;
+            float fDistance = magnitude(vTarget2 - vTarget);
+            vPosition = fDistance * normalize(vTarget2 - vTarget) * 0.5f + vTarget;
         }
         else if (pTarget->GetCGameObject_Positional())
         {
@@ -158,10 +156,10 @@ Vector CCutsceneCamera::GetIdealTargetPosition(CGameObject* pTarget, CGameObject
             {
                 vPosition.m_fZ += CREATURE_HEAD_HEIGHT;
             }
-            CGameObject_Positional* pPositional = pTarget->GetCGameObject_Positional();
-            vPosition.m_fX = pPositional->m_vPosition.m_fX;
-            vPosition.m_fY = pPositional->m_vPosition.m_fY;
-            vPosition.m_fZ += pPositional->m_vPosition.m_fZ;
+            const Vector& vTarget = pTarget->GetCGameObject_Positional()->m_vPosition;
+            vPosition.m_fX = vTarget.m_fX;
+            vPosition.m_fY = vTarget.m_fY;
+            vPosition.m_fZ += vTarget.m_fZ;
         }
     }
     vPosition.m_fZ += fOffset;
@@ -1243,7 +1241,6 @@ int CCutsceneCamera::CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit, 
             vHit = vRoomHit;
             nHit = CAMERA_HIT_ROOM;
         }
-        return nHit;
     }
     return nHit;
 }

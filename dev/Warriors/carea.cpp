@@ -172,7 +172,7 @@ void CArea::ActivateArea(CAurScene* pScene, const CExoString& sWaypoint)
         LOADING_SCREEN_STEP();
 
         LoadGlobalPerformanceSettings(m_sTag);
-        LoadRooms(g_bArtistOverride ? g_cOverrideLayout : *GetLayout());
+        LoadRooms(*GetLayout());
         LoadHexGrid();
         LOADING_SCREEN_STEP();
 
@@ -2084,17 +2084,16 @@ void CArea::Update()
 BOOL CArea::ShouldCutsceneUpdateRooms()
 {
     BOOL bUpdate = TRUE;
-    if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
     {
-        return bUpdate;
-    }
 
     // The cutscenes that move the camera through rooms the player is not in
     CGameObject* pObject = g_pAppBase->GetCampaign()->m_pConversationObject;
     CExoString sConversation;
     if (pObject && pObject->GetCGameObject_AI())
     {
-        sConversation = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetConversationResRef().GetResRefStr();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        sConversation = pPlayer->GetConversationResRef().GetResRefStr();
         if (sConversation.CompareNoCase("j01_cut_trn_end") ||
             sConversation.CompareNoCase("j02_ac_orphan") ||
             sConversation.CompareNoCase("j02_ac_sfintroa") ||
@@ -2116,7 +2115,8 @@ BOOL CArea::ShouldCutsceneUpdateRooms()
             bUpdate = FALSE;
         }
     }
-    return bUpdate;
+}
+return bUpdate;
 }
 // PC 0x004AD960
 void CArea::DotArtLoadScene(CIniParser& cParser)
