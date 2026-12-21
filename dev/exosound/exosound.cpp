@@ -2405,48 +2405,46 @@ BOOL CExoSound::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* pCue, const CEx
                 pCue->m_nVariation = -1;
                 pCue->LoadLip(FALSE);
                 _PCSoundCue* pPCCue = NULL;
-                if (pSoundBank->PlayCue(NULL, nCue, &pPCCue, FALSE, m_bSlowMode, nResult))
-                {
-                    pCue->m_pCue = pPCCue;
-                    SOUNDAPI_LoadSoundFlags(0);
-                    Add2DSoundCue(pCue);
-                    SOUNDAPI_SetNotification(pPCCue->m_nNotification, -1, pPCCue, pSoundBank);
-                    int i;
-                    for (i = 0; i < m_l2DSoundCues.num; i++)
-                    {
-                        if (m_l2DSoundCues[i] == pCue)
-                        {
-                            break;
-                        }
-                    }
-                    if (m_l2DSoundCues[i]->m_bCutsceneNotification && m_l2DSoundCues[i]->m_nCutsceneLip == -1)
-                    {
-                        g_pAppBase->GetCampaign()->CutsceneWaitOnSoundReady(FALSE);
-                        m_l2DSoundCues[i]->m_nCutsceneLip++;
-                        m_bCutsceneSoundReady = TRUE;
-                        m_fCutsceneSoundTime = 0.0f;
-                    }
-                    else
-                    {
-                        if (m_l2DSoundCues[i]->m_bCutsceneNotification)
-                        {
-                            m_l2DSoundCues[i]->GetNextCutsceneLip();
-                        }
-                        m_l2DSoundCues[i]->StartLipSync();
-                        if (m_l2DSoundCues[i]->m_bCutsceneNotification && m_pCutsceneLipList != NULL)
-                        {
-                            m_pCutsceneLipList->m_pLips->m_pBip = NULL;
-                            m_pCutsceneLipList->m_pLips->m_pLip = NULL;
-                        }
-                    }
-                    pCue->m_bPlaying = TRUE;
-                    pVOSoundBank->m_nReferences++;
-                }
-                else
+                if (!(pSoundBank->PlayCue(NULL, nCue, &pPCCue, FALSE, m_bSlowMode, nResult)))
                 {
                     SOUNDAPI_LoadSoundFlags(0);
                     pCue->Init();
+                    return nResult;
                 }
+                pCue->m_pCue = pPCCue;
+                SOUNDAPI_LoadSoundFlags(0);
+                Add2DSoundCue(pCue);
+                SOUNDAPI_SetNotification(pPCCue->m_nNotification, -1, pPCCue, pSoundBank);
+                int i;
+                for (i = 0; i < m_l2DSoundCues.num; i++)
+                {
+                    if (m_l2DSoundCues[i] == pCue)
+                    {
+                        break;
+                    }
+                }
+                if (m_l2DSoundCues[i]->m_bCutsceneNotification && m_l2DSoundCues[i]->m_nCutsceneLip == -1)
+                {
+                    g_pAppBase->GetCampaign()->CutsceneWaitOnSoundReady(FALSE);
+                    m_l2DSoundCues[i]->m_nCutsceneLip++;
+                    m_bCutsceneSoundReady = TRUE;
+                    m_fCutsceneSoundTime = 0.0f;
+                }
+                else
+                {
+                    if (m_l2DSoundCues[i]->m_bCutsceneNotification)
+                    {
+                        m_l2DSoundCues[i]->GetNextCutsceneLip();
+                    }
+                    m_l2DSoundCues[i]->StartLipSync();
+                    if (m_l2DSoundCues[i]->m_bCutsceneNotification && m_pCutsceneLipList != NULL)
+                    {
+                        m_pCutsceneLipList->m_pLips->m_pBip = NULL;
+                        m_pCutsceneLipList->m_pLips->m_pLip = NULL;
+                    }
+                }
+                pCue->m_bPlaying = TRUE;
+                pVOSoundBank->m_nReferences++;
             }
         }
     }
@@ -2521,6 +2519,8 @@ void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
     }
 }
 
+//
+//
 //
 //
 //

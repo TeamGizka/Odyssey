@@ -88,12 +88,13 @@ BOOL CGameObject_VisualEffects::CreateAmpEffect(int nAmp)
     C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_AMPEFFECTS);
     CExoString sFile;
     pTable->GetCExoStringEntry(nAmp, "File", &sFile);
-    if (!sFile.IsEmpty())
+    if (sFile.IsEmpty())
     {
-        float fBlendTime = 0.0f;
-        pTable->GetFLOATEntry(nAmp, "BlendTime", &fBlendTime);
-        CAmpEffect::Create(CResRef(sFile), fBlendTime);
+        return TRUE;
     }
+    float fBlendTime = 0.0f;
+    pTable->GetFLOATEntry(nAmp, "BlendTime", &fBlendTime);
+    CAmpEffect::Create(CResRef(sFile), fBlendTime);
     return TRUE;
 }
 

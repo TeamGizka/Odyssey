@@ -488,12 +488,13 @@ CGameObject* CObjectStorageLists::GetNext(unsigned int& nIterator)
 CGameObject* CObjectStorageLists::GetElementAt(unsigned int nIndex)
 {
     CGameObject* pObject = NULL;
-    if (nIndex < m_nStaticList + m_nDynamicList)
+    if (nIndex >= m_nStaticList + m_nDynamicList)
     {
-        if (m_pObjects[nIndex] && !(m_pObjects[nIndex]->GetId().m_nId & CObjectId::MASK_DELETED))
-        {
-            pObject = m_pObjects[nIndex];
-        }
+        return pObject;
+    }
+    if (m_pObjects[nIndex] && !(m_pObjects[nIndex]->GetId().m_nId & CObjectId::MASK_DELETED))
+    {
+        pObject = m_pObjects[nIndex];
     }
     return pObject;
 }
@@ -923,7 +924,6 @@ CObjectId CObjectStorageLists::GetNearest(const Vector& vPosition, float fRange,
     return aList[nNth];
 }
 
-//
 //
 //
 //

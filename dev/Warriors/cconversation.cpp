@@ -927,10 +927,11 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
     }
     RunScript(pOwner, m_pEntries[m_nCurrentEntry].m_sScriptEntry);
 
-    if (pOwner->GetCGameObject_AI())
+    if (!pOwner->GetCGameObject_AI())
     {
-        return pOwner->GetCGameObject_AI()->SendConversationReplies();
+        return FALSE;
     }
+    return pOwner->GetCGameObject_AI()->SendConversationReplies();
     return FALSE;
 }
 
@@ -1024,7 +1025,6 @@ void CConversation::Cleanup()
     m_nCurrentPlayerGender = 0;
 }
 
-//
 //
 //
 //

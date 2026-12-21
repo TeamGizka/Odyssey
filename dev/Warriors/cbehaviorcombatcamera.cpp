@@ -73,10 +73,7 @@
 #define TARGET_ORIENTATION_LEFT             2
 #define TARGET_ORIENTATION_RIGHT            3
 
-
 extern int WindowActive;
-
-
 
 // What the camera stick gave the last time
 static float s_fLastOrbitInput = 0.0f;
@@ -768,10 +765,11 @@ int CCameraCombat::CameraHitCheck(Vector& vStart, Vector& vEnd, CWalkHitInfo* pH
                         }
                     }
                 }
-                if (nHit == COMBAT_CAMERA_HIT_WALL)
+                if (nHit != COMBAT_CAMERA_HIT_WALL)
                 {
-                    pHitInfo->m_vHitPosition = vClosest;
+                    return nHit;
                 }
+                pHitInfo->m_vHitPosition = vClosest;
             }
         }
     }
@@ -1113,7 +1111,7 @@ void CCameraCombat::GetCameraPosition(Vector& vPosition, Vector& vTarget)
         {
             return;
         }
-        Vector vWidth = pRectangle[3] - pRectangle[0];
+        Vector vWidth(pRectangle[3] - pRectangle[0]);
         Vector vCenter; vCenter = vWidth * 0.5f + pRectangle[0];
         vNormal = cross(vWidth, Vector(0.0f, 0.0f, 1.0f));
         vNormal.Normalize();
@@ -1393,7 +1391,8 @@ int CCameraCombat::SetCameraPosition(float fTimeStep)
     vCenter.m_fZ += fFocusHeight;
     vPosition.m_fZ = CheckHeight(vPosition) + fOffset;
     m_fReserved80 = fOffset;
-    Vector vFocus = vCenter;
+    Vector vFocus;
+    vFocus = vCenter;
     if (pPlayer->m_oidSelf == m_oidTarget1 || pPlayer->m_oidSelf == m_oidTarget2)
     {
         vFocus = m_pMoveCamera->GetCameraHookPosition(pPlayer, FALSE);

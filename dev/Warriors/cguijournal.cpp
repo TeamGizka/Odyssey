@@ -545,32 +545,30 @@ void CGuiJournal::OnTaskSelect(CGuiControl* pControl, long nParam)
                 nItem = nSelected + 1;
             }
             m_lbTasks.SetSelectedControl(nItem, FALSE);
+            return;
         }
-        else
+        m_nSelectedTask = nSelected;
+        CExoLocString lsQuest;
+        if (m_lbQuests.GetSelectedControl() != NULL)
         {
-            m_nSelectedTask = nSelected;
-            CExoLocString lsQuest;
-            if (m_lbQuests.GetSelectedControl() != NULL)
+            lsQuest.m_dwStringRef = STRREF_INVALID;
+            lsQuest.m_sString = ((CGuiLabel*)m_lbQuests.GetSelectedControl())->m_cText.m_cParams.m_sText;
+        }
+        CQuest* pQuest = m_pJournal->GetQuestByName(lsQuest);
+        if (pQuest != NULL)
+        {
+            for (int nGroup = 0; nGroup < pQuest->m_lstTaskGroups.num; nGroup++)
             {
-                lsQuest.m_dwStringRef = STRREF_INVALID;
-                lsQuest.m_sString = ((CGuiLabel*)m_lbQuests.GetSelectedControl())->m_cText.m_cParams.m_sText;
-            }
-            CQuest* pQuest = m_pJournal->GetQuestByName(lsQuest);
-            if (pQuest != NULL)
-            {
-                for (int nGroup = 0; nGroup < pQuest->m_lstTaskGroups.num; nGroup++)
+                CTaskGroup* pGroup = pQuest->GetTaskGroup(nGroup);
+                if (pGroup != NULL && pGroup->m_bActive)
                 {
-                    CTaskGroup* pGroup = pQuest->GetTaskGroup(nGroup);
-                    if (pGroup != NULL && pGroup->m_bActive)
+                    for (int nTask = 0; nTask < pGroup->m_lstTasks.num; nTask++)
                     {
-                        for (int nTask = 0; nTask < pGroup->m_lstTasks.num; nTask++)
+                        CTask* pTask = pGroup->GetTask(nTask);
+                        if (pTask != NULL && pTask->m_lsName.GetString(m_nGender) == lsTask.GetString(m_nGender))
                         {
-                            CTask* pTask = pGroup->GetTask(nTask);
-                            if (pTask != NULL && pTask->m_lsName.GetString(m_nGender) == lsTask.GetString(m_nGender))
-                            {
-                                SetText(pTask->m_lsSummary.GetString(m_nGender));
-                                break;
-                            }
+                            SetText(pTask->m_lsSummary.GetString(m_nGender));
+                            break;
                         }
                     }
                 }
@@ -579,6 +577,8 @@ void CGuiJournal::OnTaskSelect(CGuiControl* pControl, long nParam)
     }
 }
 
+//
+//
 //
 //
 //

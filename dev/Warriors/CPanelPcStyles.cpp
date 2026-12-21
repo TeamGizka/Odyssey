@@ -396,7 +396,7 @@ void CPanelStyle::SortListByMastery()
         }
     }
 }
-
+//
 // PC 0x0057BAC0
 void CPanelStyle::CreateStyleRow(int nIndex, CExoArrayList<CGuiControl*>* plControls)
 {

@@ -1684,240 +1684,239 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
                                   float fScaleY)
 {
     int bNotReady = FALSE;
-    if (pFontCache == NULL)
+    if (pFontCache != NULL)
     {
-        return;
-    }
-    if (sText == NULL || *sText == 0)
-    {
-        return;
-    }
-    int nChars = 0;
-    wchar_t* pChar;
-    pChar = sText;
-    while (pChar != NULL && *pChar != 0)
-    {
-        CharPair cPair;
-        cPair.m_wChar = *pChar;
-        cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
-        CharInfo* pInfo = pFontCache->GetChar(cPair);
-        if (pInfo == NULL)
-        {
-            pFontCache->PutInCache(cPair);
-            bNotReady = TRUE;
-        }
-        else if (pInfo->m_nCacheState != 0)
-        {
-            bNotReady = TRUE;
-        }
-        else if (*pChar != L'\n')
-        {
-            nChars++;
-        }
-        pChar++;
-    }
-    if (bNotReady || nChars == 0 || pDevice == NULL || !bInD3dScene)
-    {
-        return;
-    }
-    int nVertices = 0;
-    FCStringVertex* pVertices;
-    D3DRender::SetQuadIndexBuffer(FCSTRING_MAX_QUADS);
-    if (g_lpFontVB == NULL)
-    {
-        HRESULT hResult = pDevice->CreateVertexBuffer(FCSTRING_MAX_VERTICES * sizeof(FCStringVertex), D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, FCSTRING_FVF, D3DPOOL_DEFAULT, &g_lpFontVB, NULL);
-        if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
+        if (sText == NULL || *sText == 0)
         {
             return;
         }
-    }
-    if (RenderSystem::LogError(g_lpFontVB->Lock(0, 0, (void**)&pVertices, D3DLOCK_DISCARD), __FILE__, __LINE__))
-    {
-        return;
-    }
-    float fCursorX = fX - 0.5f;
-    float fCursorY = fY - 0.5f;
-    AurTextureBindTID(0, false);
-    CFCStringBase::SetRenderStates(pDevice, TRUE);
-    pDevice->SetTexture(0, pFontCache->m_pTexture);
-    pMetaFont->GetHeight();
-    for (pChar = sText; *pChar != 0; pChar++)
-    {
-        if (nVertices >= FCSTRING_MAX_VERTICES)
+        int nChars = 0;
+        wchar_t* pChar;
+        pChar = sText;
+        while (pChar != NULL && *pChar != 0)
         {
-            break;
-        }
-        CharPair cPair;
-        cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
-        cPair.m_wChar = *pChar;
-        float fScale;
-        if (pMetaFont->IsEaChar(cPair.m_wChar) == TRUE)
-        {
-            fScale = pMetaFont->m_fEaScale;
-        }
-        else
-        {
-            fScale = pMetaFont->m_fScale;
-        }
-        CharInfo* pInfo = pFontCache->GetChar(cPair);
-        if (pInfo == NULL || pInfo->m_nCacheState == FONTCACHE_CHAR_NOT_LOADED)
-        {
-            g_lpFontVB->Unlock();
-            return;
-        }
-        if (*pChar == L'\n')
-        {
-            continue;
-        }
-        fCursorX += pInfo->m_nABCWidthA * g_ScrXScale * fScale * fScaleX;
-        float fRight = pInfo->m_nABCWidthB * g_ScrXScale * fScale * fScaleX + fCursorX;
-        float fLeftU = (float)pInfo->m_nX / (float)pFontCache->m_nWidth;
-        float fRightU = (float)(pInfo->m_nX + pInfo->m_nABCWidthB) / (float)pFontCache->m_nWidth;
-        float fTopV = (float)pInfo->m_nY / (float)pFontCache->m_nHeight;
-        float fBottomV = (float)(pInfo->m_nY + pFontCache->m_nCellHeight) / (float)pFontCache->m_nHeight;
-        float fTop;
-        if (pMetaFont->IsEaChar(*pChar) == TRUE)
-        {
-            fTop = pMetaFont->m_nFlags * g_ScrYScale * fScale * fScaleY + fCursorY;
-        }
-        else
-        {
-            fTop = fCursorY;
-        }
-        float fBottom = fTop + pFontCache->m_nCellHeight * g_ScrYScale * fScale * fScaleY;
-
-        pVertices->m_vPosition = D3DXVECTOR4(fCursorX, fTop, 0.0f, 1.0f);
-        pVertices->m_nColor = nColor;
-        pVertices->m_fU = fLeftU;
-        pVertices->m_fV = fTopV;
-        pVertices++;
-        pVertices->m_nColor = nColor;
-        pVertices->m_vPosition = D3DXVECTOR4(fRight, fTop, 0.0f, 1.0f);
-        pVertices->m_fU = fRightU;
-        pVertices->m_fV = fTopV;
-        pVertices++;
-        pVertices->m_vPosition = D3DXVECTOR4(fRight, fBottom, 0.0f, 1.0f);
-        pVertices->m_nColor = nColor;
-        pVertices->m_fU = fRightU;
-        pVertices->m_fV = fBottomV;
-        pVertices++;
-        pVertices->m_vPosition = D3DXVECTOR4(fCursorX, fBottom, 0.0f, 1.0f);
-        pVertices->m_nColor = nColor;
-        pVertices->m_fU = fLeftU;
-        pVertices->m_fV = fBottomV;
-        pVertices++;
-        nVertices += 4;
-
-        CharPair cNext;
-        cNext.m_wChar = pChar[1];
-        cNext.m_nFontID = pMetaFont->GetFontID(cNext.m_wChar);
-        if (cNext.m_wChar != 0)
-        {
-            CharInfo* pNext = pFontCache->GetChar(cNext);
-            if (pNext != NULL && pNext->m_nCacheState == 0)
+            CharPair cPair;
+            cPair.m_wChar = *pChar;
+            cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
+            CharInfo* pInfo = pFontCache->GetChar(cPair);
+            if (pInfo == NULL)
             {
-                fCursorX += (pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * g_ScrXScale * fScale * fScaleX;
+                pFontCache->PutInCache(cPair);
+                bNotReady = TRUE;
+            }
+            else if (pInfo->m_nCacheState != 0)
+            {
+                bNotReady = TRUE;
+            }
+            else if (*pChar != L'\n')
+            {
+                nChars++;
+            }
+            pChar++;
+        }
+        if (bNotReady || nChars == 0 || pDevice == NULL || !bInD3dScene)
+        {
+            return;
+        }
+        int nVertices = 0;
+        FCStringVertex* pVertices;
+        D3DRender::SetQuadIndexBuffer(FCSTRING_MAX_QUADS);
+        if (g_lpFontVB == NULL)
+        {
+            HRESULT hResult = pDevice->CreateVertexBuffer(FCSTRING_MAX_VERTICES * sizeof(FCStringVertex), D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY, FCSTRING_FVF, D3DPOOL_DEFAULT, &g_lpFontVB, NULL);
+            if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
+            {
+                return;
             }
         }
+        if (RenderSystem::LogError(g_lpFontVB->Lock(0, 0, (void**)&pVertices, D3DLOCK_DISCARD), __FILE__, __LINE__))
+        {
+            return;
+        }
+        float fCursorX = fX - 0.5f;
+        float fCursorY = fY - 0.5f;
+        AurTextureBindTID(0, false);
+        CFCStringBase::SetRenderStates(pDevice, TRUE);
+        pDevice->SetTexture(0, pFontCache->m_pTexture);
+        pMetaFont->GetHeight();
+        for (pChar = sText; *pChar != 0; pChar++)
+        {
+            if (nVertices >= FCSTRING_MAX_VERTICES)
+            {
+                break;
+            }
+            CharPair cPair;
+            cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
+            cPair.m_wChar = *pChar;
+            float fScale;
+            if (pMetaFont->IsEaChar(cPair.m_wChar) == TRUE)
+            {
+                fScale = pMetaFont->m_fEaScale;
+            }
+            else
+            {
+                fScale = pMetaFont->m_fScale;
+            }
+            CharInfo* pInfo = pFontCache->GetChar(cPair);
+            if (pInfo == NULL || pInfo->m_nCacheState == FONTCACHE_CHAR_NOT_LOADED)
+            {
+                g_lpFontVB->Unlock();
+                return;
+            }
+            if (*pChar == L'\n')
+            {
+                continue;
+            }
+            fCursorX += pInfo->m_nABCWidthA * g_ScrXScale * fScale * fScaleX;
+            float fRight = pInfo->m_nABCWidthB * g_ScrXScale * fScale * fScaleX + fCursorX;
+            float fLeftU = (float)pInfo->m_nX / (float)pFontCache->m_nWidth;
+            float fRightU = (float)(pInfo->m_nX + pInfo->m_nABCWidthB) / (float)pFontCache->m_nWidth;
+            float fTopV = (float)pInfo->m_nY / (float)pFontCache->m_nHeight;
+            float fBottomV = (float)(pInfo->m_nY + pFontCache->m_nCellHeight) / (float)pFontCache->m_nHeight;
+            float fTop;
+            if (pMetaFont->IsEaChar(*pChar) == TRUE)
+            {
+                fTop = pMetaFont->m_nFlags * g_ScrYScale * fScale * fScaleY + fCursorY;
+            }
+            else
+            {
+                fTop = fCursorY;
+            }
+            float fBottom = fTop + pFontCache->m_nCellHeight * g_ScrYScale * fScale * fScaleY;
+
+            pVertices->m_vPosition = D3DXVECTOR4(fCursorX, fTop, 0.0f, 1.0f);
+            pVertices->m_nColor = nColor;
+            pVertices->m_fU = fLeftU;
+            pVertices->m_fV = fTopV;
+            pVertices++;
+            pVertices->m_nColor = nColor;
+            pVertices->m_vPosition = D3DXVECTOR4(fRight, fTop, 0.0f, 1.0f);
+            pVertices->m_fU = fRightU;
+            pVertices->m_fV = fTopV;
+            pVertices++;
+            pVertices->m_vPosition = D3DXVECTOR4(fRight, fBottom, 0.0f, 1.0f);
+            pVertices->m_nColor = nColor;
+            pVertices->m_fU = fRightU;
+            pVertices->m_fV = fBottomV;
+            pVertices++;
+            pVertices->m_vPosition = D3DXVECTOR4(fCursorX, fBottom, 0.0f, 1.0f);
+            pVertices->m_nColor = nColor;
+            pVertices->m_fU = fLeftU;
+            pVertices->m_fV = fBottomV;
+            pVertices++;
+            nVertices += 4;
+
+            CharPair cNext;
+            cNext.m_wChar = pChar[1];
+            cNext.m_nFontID = pMetaFont->GetFontID(cNext.m_wChar);
+            if (cNext.m_wChar != 0)
+            {
+                CharInfo* pNext = pFontCache->GetChar(cNext);
+                if (pNext != NULL && pNext->m_nCacheState == 0)
+                {
+                    fCursorX += (pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * g_ScrXScale * fScale * fScaleX;
+                }
+            }
+        }
+        g_lpFontVB->Unlock();
+        D3DRender::SetColorBuffer(0, g_lpFontVB, 0, sizeof(FCStringVertex));
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+        if (RenderSystem::LogError(pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, nVertices, 0, nVertices >> 1), __FILE__, __LINE__))
+        {
+            DebugBreak();
+        }
+        CFCStringBase::RestoreRenderStates(pDevice);
     }
-    g_lpFontVB->Unlock();
-    D3DRender::SetColorBuffer(0, g_lpFontVB, 0, sizeof(FCStringVertex));
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-    if (RenderSystem::LogError(pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, nVertices, 0, nVertices >> 1), __FILE__, __LINE__))
-    {
-        DebugBreak();
-    }
-    CFCStringBase::RestoreRenderStates(pDevice);
 }

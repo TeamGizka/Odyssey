@@ -298,8 +298,6 @@ int CCreatureAppearance::InitShadowSets(int nAppearance)
 //
 //
 
-//
-
 // PC 0x00450A40
 int CCreatureAppearance::CreateBodyAppearance(int nAppearance)
 {
@@ -343,32 +341,33 @@ int CCreatureAppearance::CreateBodyAppearance(int nAppearance)
     {
         m_fCombatRunSpeed = DEFAULT_RUN_SPEED;
     }
-    if (m_nAppearance != nAppearance)
+    if (m_nAppearance == nAppearance)
     {
-        pTable->GetCExoStringEntry(nAppearance, "MODELA", &sModel);
-        cModel = sModel;
-        EXOASSERTMSG(cModel.IsValid(), (CExoString("CCreatureAppearance::CreateBodyAppearance(): Bad appearance index ") + CExoString(nAppearance)).CStr());
-
-        m_pAnimBase->UnloadModel(MODEL_BODY);
-        BOOL bLoaded = m_pAnimBase->LoadModel(cModel, MODEL_BODY);
-        EXOASSERTMSG(bLoaded, (CExoString("CCreatureAppearance::CreateBodyAppearance(): Model not found ") + sModel).CStr());
-        m_pAnimBase->SetEnvMap(0, TRUE, "", MODEL_HEAD);
-        m_nAppearance = nAppearance;
-        m_nReserved12 = TRUE;
-        pTable->GetCExoStringEntry(nAppearance, "SKELETON", &sSkeleton);
-        SetSkeletonType(sSkeleton);
-        pTable->GetINTEntry(nAppearance, "CrustSkeleton", &m_nSkeletonRow);
-        float fPersonalSpace;
-        pTable->GetFLOATEntry(nAppearance, "PERSPACE", &fPersonalSpace);
-        m_pAnimBase->m_pModel->SetPersonalSpace(fPersonalSpace);
-        int bPlayDamageAnimations = TRUE;
-        pTable->GetINTEntry(nAppearance, "PlayDamageAnimations", &bPlayDamageAnimations);
-        m_bKnockbackValid = bPlayDamageAnimations;
-        pTable->GetCExoStringEntry(nAppearance, "FloatyHook", &m_sFloatyHook);
-        int nEvadeAI = 0;
-        pTable->GetINTEntry(nAppearance, "EvadeAI", &nEvadeAI);
-        m_bCanSkipBlock = nEvadeAI == 1;
+        return TRUE;
     }
+    pTable->GetCExoStringEntry(nAppearance, "MODELA", &sModel);
+    cModel = sModel;
+    EXOASSERTMSG(cModel.IsValid(), (CExoString("CCreatureAppearance::CreateBodyAppearance(): Bad appearance index ") + CExoString(nAppearance)).CStr());
+
+    m_pAnimBase->UnloadModel(MODEL_BODY);
+    BOOL bLoaded = m_pAnimBase->LoadModel(cModel, MODEL_BODY);
+    EXOASSERTMSG(bLoaded, (CExoString("CCreatureAppearance::CreateBodyAppearance(): Model not found ") + sModel).CStr());
+    m_pAnimBase->SetEnvMap(0, TRUE, "", MODEL_HEAD);
+    m_nAppearance = nAppearance;
+    m_nReserved12 = TRUE;
+    pTable->GetCExoStringEntry(nAppearance, "SKELETON", &sSkeleton);
+    SetSkeletonType(sSkeleton);
+    pTable->GetINTEntry(nAppearance, "CrustSkeleton", &m_nSkeletonRow);
+    float fPersonalSpace;
+    pTable->GetFLOATEntry(nAppearance, "PERSPACE", &fPersonalSpace);
+    m_pAnimBase->m_pModel->SetPersonalSpace(fPersonalSpace);
+    int bPlayDamageAnimations = TRUE;
+    pTable->GetINTEntry(nAppearance, "PlayDamageAnimations", &bPlayDamageAnimations);
+    m_bKnockbackValid = bPlayDamageAnimations;
+    pTable->GetCExoStringEntry(nAppearance, "FloatyHook", &m_sFloatyHook);
+    int nEvadeAI = 0;
+    pTable->GetINTEntry(nAppearance, "EvadeAI", &nEvadeAI);
+    m_bCanSkipBlock = nEvadeAI == 1;
     return TRUE;
 }
 
@@ -417,6 +416,7 @@ int CCreatureAppearance::CreateBodyAppearance(int nAppearance)
 //
 //
 
+//
 // PC 0x00451120
 int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
 {

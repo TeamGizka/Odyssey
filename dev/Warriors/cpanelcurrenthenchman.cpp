@@ -33,12 +33,10 @@ void CPanelCurrentSelectedHenchman::SetCurrentSelectedHenchman(unsigned char nHe
         }
         CResRef cPortrait = pPlayer->GetHenchmanPortrait(nHenchman, nSubtype);
         m_lblCurSelHench.m_cBorder.m_cParams.SetFillImage(cPortrait);
+        return;
     }
-    else
-    {
-        m_cEventScheduler.AddEventFade(GetAlpha(), 0.0f, 0.025f, 2.0f, 1.0f, GUI_EVENT_TYPE_REPLACE);
-        sResRef = "";
-    }
+    m_cEventScheduler.AddEventFade(GetAlpha(), 0.0f, 0.025f, 2.0f, 1.0f, GUI_EVENT_TYPE_REPLACE);
+    sResRef = "";
 }
 
 // PC 0x005498F0

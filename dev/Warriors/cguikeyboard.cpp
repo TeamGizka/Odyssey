@@ -214,31 +214,29 @@ void CGuiKeyBoardSymbols::SetSymbolLabels()
     CExoString sText("                          ");
     CExoString sColumn("Label");
     C2DA* pSymbols = g_pRules->m_p2DArrays->Get2DA(TWODA_EXTENDCHARS);
-    if (pSymbols != NULL)
-    {
-        CExoString sUnused;
-        WCHAR wsCharacter[2] = L" ";
-        char sCharacter[8];
-        for (int nIndex = 0; nIndex < m_nNumSymbols; nIndex++)
-        {
-            int nCharacter;
-            pSymbols->GetINTEntry(nIndex, sColumn, &nCharacter);
-            wsCharacter[0] = (WCHAR)nCharacter;
-            int nLength = WideCharToMultiByte(CP_UTF8, 0, wsCharacter, 1, sCharacter, 0, NULL, NULL);
-            if (nLength > 0)
-            {
-                WideCharToMultiByte(CP_UTF8, 0, wsCharacter, 1, sCharacter, 5, NULL, NULL);
-                sCharacter[nLength] = 0;
-                sText = sCharacter;
-                m_abtnSymbols[nIndex].m_cText.m_cParams.SetText(sText);
-            }
-        }
-    }
-    else
+    if (pSymbols == NULL)
     {
         for (int nIndex = 0; nIndex < m_nNumSymbols; nIndex++)
         {
             sText.Format("%c", nIndex + 'A');
+            m_abtnSymbols[nIndex].m_cText.m_cParams.SetText(sText);
+        }
+        return;
+    }
+    CExoString sUnused;
+    WCHAR wsCharacter[2] = L" ";
+    char sCharacter[8];
+    for (int nIndex = 0; nIndex < m_nNumSymbols; nIndex++)
+    {
+        int nCharacter;
+        pSymbols->GetINTEntry(nIndex, sColumn, &nCharacter);
+        wsCharacter[0] = (WCHAR)nCharacter;
+        int nLength = WideCharToMultiByte(CP_UTF8, 0, wsCharacter, 1, sCharacter, 0, NULL, NULL);
+        if (nLength > 0)
+        {
+            WideCharToMultiByte(CP_UTF8, 0, wsCharacter, 1, sCharacter, 5, NULL, NULL);
+            sCharacter[nLength] = 0;
+            sText = sCharacter;
             m_abtnSymbols[nIndex].m_cText.m_cParams.SetText(sText);
         }
     }
@@ -462,30 +460,31 @@ void CGuiKeyBoard::OnBackSpace(CGuiControl* pControl, long nParam)
         }
         int nCharacterLength = 1;
         CExoString sEnd = m_sText.Right(nLength);
-        if (nLength != 0)
+        if (nLength == 0)
         {
-            int nPosition = nLength - 1;
-            if (sEnd.CStr()[nLength - 1] < 0)
-            {
-                if (nLength > 1)
-                {
-                    do
-                    {
-                        if (sEnd.CStr()[nPosition] < 0)
-                        {
-                            nCharacterLength++;
-                            nPosition--;
-                        }
-                    }
-                    while ((sEnd.CStr()[nPosition] & 0xC0) != 0xC0 && nCharacterLength < nLength);
-                }
-            }
-            else
-            {
-                nCharacterLength = 1;
-            }
-            SetDefaultText(m_sText.Left(m_sText.GetLength() - nCharacterLength));
+            return;
         }
+        int nPosition = nLength - 1;
+        if (sEnd.CStr()[nLength - 1] < 0)
+        {
+            if (nLength > 1)
+            {
+                do
+                {
+                    if (sEnd.CStr()[nPosition] < 0)
+                    {
+                        nCharacterLength++;
+                        nPosition--;
+                    }
+                }
+                while ((sEnd.CStr()[nPosition] & 0xC0) != 0xC0 && nCharacterLength < nLength);
+            }
+        }
+        else
+        {
+            nCharacterLength = 1;
+        }
+        SetDefaultText(m_sText.Left(m_sText.GetLength() - nCharacterLength));
     }
 }
 
@@ -551,30 +550,31 @@ void CGuiKeyBoardSymbols::OnBackSpace(CGuiControl* pControl, long nParam)
         }
         int nCharacterLength = 1;
         CExoString sEnd = m_sText.Right(nLength);
-        if (nLength != 0)
+        if (nLength == 0)
         {
-            int nPosition = nLength - 1;
-            if (sEnd.CStr()[nLength - 1] < 0)
-            {
-                if (nLength > 1)
-                {
-                    do
-                    {
-                        if (sEnd.CStr()[nPosition] < 0)
-                        {
-                            nCharacterLength++;
-                            nPosition--;
-                        }
-                    }
-                    while ((sEnd.CStr()[nPosition] & 0xC0) != 0xC0 && nCharacterLength < nLength);
-                }
-            }
-            else
-            {
-                nCharacterLength = 1;
-            }
-            SetDefaultText(m_sText.Left(m_sText.GetLength() - nCharacterLength));
+            return;
         }
+        int nPosition = nLength - 1;
+        if (sEnd.CStr()[nLength - 1] < 0)
+        {
+            if (nLength > 1)
+            {
+                do
+                {
+                    if (sEnd.CStr()[nPosition] < 0)
+                    {
+                        nCharacterLength++;
+                        nPosition--;
+                    }
+                }
+                while ((sEnd.CStr()[nPosition] & 0xC0) != 0xC0 && nCharacterLength < nLength);
+            }
+        }
+        else
+        {
+            nCharacterLength = 1;
+        }
+        SetDefaultText(m_sText.Left(m_sText.GetLength() - nCharacterLength));
     }
 }
 

@@ -1301,8 +1301,8 @@ void CArtPlaceable::AnimateCreature(CCreature* pCreature, int nUse)
 //
 //
 //
-//
 
+//
 // PC 0x004A8D20
 BOOL CArtPlaceable::AllocPatches(int nPatches)
 {
@@ -1768,39 +1768,40 @@ BOOL CArtPlaceable::LabelCanActivate(int bCanActivate)
     if (bChanged)
     {
         CFloatyStorageElement* pElement = CFloatyManager().GetElementManaged(m_nHiliteFloaty, m_oidSelf);
-        if (pElement)
+        if (!pElement)
         {
-            pElement->m_bPreventOverlaps = FALSE;
-            CGuiExtent cExtent;
-            if (bCanActivate)
-            {
-                for (int i = 0; i < pElement->m_lObjects.num; i++)
-                {
-                    if (pElement->m_lObjects[i]->m_nID == m_nHiliteFloaty)
-                    {
-                        pElement->m_lObjects[i]->SetVisible(TRUE);
-                        pElement->m_lObjects[i]->SetExtent(cExtent);
-                    }
-                    else if (pElement->m_lObjects[i]->m_nID == m_nNameFloaty)
-                    {
-                        pElement->m_lObjects[i]->SetVisible(FALSE);
-                        cExtent = pElement->m_lObjects[i]->GetExtent();
-                    }
-                }
-            }
-            else
-            {
-                for (int i = 0; i < pElement->m_lObjects.num; i++)
-                {
-                    if (pElement->m_lObjects[i]->m_nID == m_nHiliteFloaty)
-                        pElement->m_lObjects[i]->SetVisible(FALSE);
-                    else if (pElement->m_lObjects[i]->m_nID == m_nNameFloaty)
-                        pElement->m_lObjects[i]->SetVisible(TRUE);
-                }
-            }
-            m_nCanActivate = bCanActivate;
-            return TRUE;
+            return FALSE;
         }
+        pElement->m_bPreventOverlaps = FALSE;
+        CGuiExtent cExtent;
+        if (bCanActivate)
+        {
+            for (int i = 0; i < pElement->m_lObjects.num; i++)
+            {
+                if (pElement->m_lObjects[i]->m_nID == m_nHiliteFloaty)
+                {
+                    pElement->m_lObjects[i]->SetVisible(TRUE);
+                    pElement->m_lObjects[i]->SetExtent(cExtent);
+                }
+                else if (pElement->m_lObjects[i]->m_nID == m_nNameFloaty)
+                {
+                    pElement->m_lObjects[i]->SetVisible(FALSE);
+                    cExtent = pElement->m_lObjects[i]->GetExtent();
+                }
+            }
+        }
+        else
+        {
+            for (int i = 0; i < pElement->m_lObjects.num; i++)
+            {
+                if (pElement->m_lObjects[i]->m_nID == m_nHiliteFloaty)
+                    pElement->m_lObjects[i]->SetVisible(FALSE);
+                else if (pElement->m_lObjects[i]->m_nID == m_nNameFloaty)
+                    pElement->m_lObjects[i]->SetVisible(TRUE);
+            }
+        }
+        m_nCanActivate = bCanActivate;
+        return TRUE;
     }
     return FALSE;
 }
@@ -1905,7 +1906,6 @@ void CArtPlaceable::Hilite()
     }
 }
 
-//
 //
 //
 //

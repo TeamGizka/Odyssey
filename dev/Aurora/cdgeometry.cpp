@@ -56,7 +56,8 @@ int CCdParallelogram::PointInside(const Vector& vPoint) const
     Vector vSide = m_vVertices[3] - m_vVertices[0];
     Vector vEdge2 = vSide - vAxis1 * (vSide * vAxis1);
     float fInverse2 = 1.0f / (float)sqrt(vEdge2 * vEdge2);
-    Vector vAxis2(fInverse2 * vEdge2.m_fX, fInverse2 * vEdge2.m_fY, fInverse2 * vEdge2.m_fZ);
+    Vector vAxis2;
+    vAxis2 = Vector(fInverse2 * vEdge2.m_fX, fInverse2 * vEdge2.m_fY, fInverse2 * vEdge2.m_fZ);
 
     Vector vOffset = vPoint - m_vVertices[0];
     float afU[4];

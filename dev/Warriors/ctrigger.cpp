@@ -93,14 +93,12 @@ BOOL CTrigger::Load(CResGFF* pRes, CResStruct* pStruct)
         pRewards->m_bActive = pRes->ReadFieldINT(pStruct, "RRewardActive", bSuccess, 1);
         m_pCombatAreaInfo->m_fInitialCameraAngle = pRes->ReadFieldFLOAT(pStruct, "InitialCamAngle", bSuccess, 90.0f);
         int bFlatCombat;
-        if (g_pRules->Get2DArrays()->Get2DA(TWODA_ISFLAT_COMBAT)->GetINTEntry(m_sTag, 0, &bFlatCombat))
-        {
-            m_pCombatAreaInfo->m_bFlatCombat = bFlatCombat;
-        }
-        else
+        if (!(g_pRules->Get2DArrays()->Get2DA(TWODA_ISFLAT_COMBAT)->GetINTEntry(m_sTag, 0, &bFlatCombat)))
         {
             m_pCombatAreaInfo->m_bFlatCombat = FALSE;
+            return TRUE;
         }
+        m_pCombatAreaInfo->m_bFlatCombat = bFlatCombat;
     }
     return TRUE;
 }
@@ -299,6 +297,8 @@ void CTrigger::Deactivate(int bKeepActive)
     m_cGeometry.RemoveFromRender();
 }
 
+//
+//
 //
 //
 //
@@ -1519,10 +1519,11 @@ void CCombatAreaInfo::SetCombatOverride(int bOverride)
 // PC 0x004FBA30
 CObjectId CCombatAreaInfo::GetParticipant(int nIndex)
 {
-    if (nIndex < m_lParticipants.num)
+    if (nIndex >= m_lParticipants.num)
     {
-        return m_lParticipants[nIndex];
+        return CObjectId::INVALID_OID;
     }
+    return m_lParticipants[nIndex];
     return CObjectId::INVALID_OID;
 }
 

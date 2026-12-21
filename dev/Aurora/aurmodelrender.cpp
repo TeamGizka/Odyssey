@@ -1837,7 +1837,8 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
             if (nBone != -1)
             {
                 Vector vBone = vTranslation + qRotation * (g_tbones[i] + g_qbones[i] * pNode->m_lstTBoneRefInv[i]);
-                Quaternion qBone = qRotation * (g_qbones[i] * pNode->m_lstQBoneRefInv[i]);
+                Quaternion qBone;
+                qBone = qRotation * (g_qbones[i] * pNode->m_lstQBoneRefInv[i]);
                 Matrix mBone = qBone.getmatrix();
                 int nConstant = VertexProgram::GetStartingConstantForBone(nBone);
                 g_vbones[nConstant] = _mm_setr_ps(mBone.m_vFirst.m_fX, mBone.m_vSecond.m_fX, mBone.m_vThird.m_fX, vBone.m_fX);
@@ -1913,10 +1914,11 @@ bool PartSkin::IsRenderable()
     {
         return false;
     }
-    if (!pNode->IsMarkedRenderable())
+    if (pNode->IsMarkedRenderable())
     {
-        return false;
+        return pNode->m_nVertexCount != 0;
     }
+    return false;
     return pNode->m_nVertexCount != 0;
 }
 // PC 0x005FB310

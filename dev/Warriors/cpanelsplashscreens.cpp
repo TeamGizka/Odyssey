@@ -59,16 +59,14 @@ void CPanelSplashScreens::DisplayCurrent()
         cImage = sImage;
         SetBackground(cImage);
         g_pAppBase->SetRebootInfo(new CRebootInfoEndGame, FALSE);
+        return;
     }
-    else
-    {
-        m_p2DA->GetCExoStringEntry(m_nCurrent, SPLASH_COLUMN_IMAGE, &sImage);
-        m_p2DA->GetINTEntry(m_nCurrent, SPLASH_COLUMN_SECONDS, &nSeconds);
-        m_p2DA->GetINTEntry(m_nCurrent, SPLASH_COLUMN_SKIPPABLE, &m_bSkippable);
-        m_nEndUpdate = g_nCurrentUpdate + nSeconds * (int)(1.0f / g_pAppBase->GetFrameTime());
-        cImage = sImage;
-        SetBackground(cImage);
-    }
+    m_p2DA->GetCExoStringEntry(m_nCurrent, SPLASH_COLUMN_IMAGE, &sImage);
+    m_p2DA->GetINTEntry(m_nCurrent, SPLASH_COLUMN_SECONDS, &nSeconds);
+    m_p2DA->GetINTEntry(m_nCurrent, SPLASH_COLUMN_SKIPPABLE, &m_bSkippable);
+    m_nEndUpdate = g_nCurrentUpdate + nSeconds * (int)(1.0f / g_pAppBase->GetFrameTime());
+    cImage = sImage;
+    SetBackground(cImage);
 }
 
 // PC 0x00582AC0

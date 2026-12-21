@@ -1604,25 +1604,23 @@ void CPanelWorldMap::DisplayConfirmationGui(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        if (m_bTravelFromRing)
+        if (!m_bTravelFromRing)
         {
-            int nState = g_pAppBase->GetCampaign()->GetAreaStateByTag(m_lAreas[m_nCurrentArea]->m_sTag);
-            if (nState == 1 || nState == 0)
-            {
-                CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(249, TRUE, 0);
-                CExoString sName = g_pAppBase->GetTlkTable()->GetSimpleString(m_lAreas[m_nCurrentArea]->m_nNameStrRef, TRUE, 0);
-                CExoString sText;
-                sText.Format(sFormat.CStr(), sName.CStr());
-                m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                CPanelConfirmation* pConfirmation = m_pManager->AsWarriorsManager()->GetConfirmation();
-                pConfirmation->SetTextLabel(sText);
-                pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelWorldMap::TravelToArea);
-                pConfirmation->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelWorldMap::TravelToArea);
-            }
-            else
-            {
-                DisplayErrorMessage(0);
-            }
+            DisplayErrorMessage(0);
+            return;
+        }
+        int nState = g_pAppBase->GetCampaign()->GetAreaStateByTag(m_lAreas[m_nCurrentArea]->m_sTag);
+        if (nState == 1 || nState == 0)
+        {
+            CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(249, TRUE, 0);
+            CExoString sName = g_pAppBase->GetTlkTable()->GetSimpleString(m_lAreas[m_nCurrentArea]->m_nNameStrRef, TRUE, 0);
+            CExoString sText;
+            sText.Format(sFormat.CStr(), sName.CStr());
+            m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            CPanelConfirmation* pConfirmation = m_pManager->AsWarriorsManager()->GetConfirmation();
+            pConfirmation->SetTextLabel(sText);
+            pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelWorldMap::TravelToArea);
+            pConfirmation->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelWorldMap::TravelToArea);
         }
         else
         {
@@ -2372,6 +2370,8 @@ void CPanelWorldMap::OnErrorMessageConfirmation(CGuiControl* pControl, long nPar
 //
 //
 
+//
+//
 // PC 0x0058D0F0
 void CPanelWorldMap::PlacePlayerInArea()
 {

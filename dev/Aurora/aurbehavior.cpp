@@ -290,20 +290,21 @@ int CAurBehaviorAttach::Control(float fTimeStep)
             return 0;
         }
     }
-    if (((Gob*)pObject.m_pObject)->GetBehavior(-1) == this)
+    if (((Gob*)pObject.m_pObject)->GetBehavior(-1) != this)
     {
-        if (m_pParent != 0)
-        {
-            m_pPart->GetWorld(pGob->m_vPosition, pGob->m_qOrientation);
-        }
-        else if (m_nDieWithoutParent)
-        {
-            delete m_pObject;
-        }
-        else
-        {
-            pGob->SetBehavior(0, true);
-        }
+        return 1;
+    }
+    if (m_pParent != 0)
+    {
+        m_pPart->GetWorld(pGob->m_vPosition, pGob->m_qOrientation);
+    }
+    else if (m_nDieWithoutParent)
+    {
+        delete m_pObject;
+    }
+    else
+    {
+        pGob->SetBehavior(0, true);
     }
     return 1;
 }

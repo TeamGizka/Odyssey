@@ -194,24 +194,25 @@ void CPanelReward::AddButtonToArray(CExoString sText, CExoString sIcon, CExoArra
     if (plControls)
     {
         CGuiButton* pProto = (CGuiButton*)m_lbText.m_pProtoItem;
-        if (pProto)
+        if (!pProto)
         {
-            CGuiExtent cExtent = pProto->m_cExtent;
-            CGuiIconTextButton* pButton = new CGuiIconTextButton;
-            pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cExtent.m_nWidth, REWARD_ROW_HEIGHT, 0);
-            pButton->InitializeIcon(sIcon, sIcon, "", 0, TRUE);
-            pButton->m_bFixedIconSize = 1;
-            pButton->m_cText.m_cParams.SetText(sText);
-            cExtent = pButton->m_cExtent;
-            int nIdealHeight = pButton->m_cText.GetIdealHeight(-1);
-            cExtent.m_nHeight = REWARD_ROW_HEIGHT;
-            if (nIdealHeight >= REWARD_ROW_HEIGHT)
-            {
-                cExtent.m_nHeight = nIdealHeight;
-            }
-            pButton->SetExtent(cExtent);
-            plControls->Add(pButton);
+            return;
         }
+        CGuiExtent cExtent = pProto->m_cExtent;
+        CGuiIconTextButton* pButton = new CGuiIconTextButton;
+        pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cExtent.m_nWidth, REWARD_ROW_HEIGHT, 0);
+        pButton->InitializeIcon(sIcon, sIcon, "", 0, TRUE);
+        pButton->m_bFixedIconSize = 1;
+        pButton->m_cText.m_cParams.SetText(sText);
+        cExtent = pButton->m_cExtent;
+        int nIdealHeight = pButton->m_cText.GetIdealHeight(-1);
+        cExtent.m_nHeight = REWARD_ROW_HEIGHT;
+        if (nIdealHeight >= REWARD_ROW_HEIGHT)
+        {
+            cExtent.m_nHeight = nIdealHeight;
+        }
+        pButton->SetExtent(cExtent);
+        plControls->Add(pButton);
     }
 }
 

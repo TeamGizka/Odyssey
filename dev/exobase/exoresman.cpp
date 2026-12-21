@@ -3363,12 +3363,6 @@ int CExoResMan::ReadRaw(CRes* pRes, int nSize, char* pBuffer)
 //
 //
 //
-//
-//
-//
-//
-//
-//
 // PC 0x00655A10
 void CExoResMan::SetResObject(const CResRef& cResRef, unsigned short nType,
                               CRes* pRes)
@@ -3378,20 +3372,26 @@ void CExoResMan::SetResObject(const CResRef& cResRef, unsigned short nType,
 
     if (pRes != NULL && GetKeyEntry(cResRef, nType, &pTable, &pEntry))
     {
-        if (pEntry->m_pRes != NULL)
-        {
-            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CRes Object already allocated! CExoResMan::SetResObject called twice without a call to CExoResMan::ReleaseResObject.");
-        }
-        else
+        if (pEntry->m_pRes == NULL)
         {
             pEntry->m_pRes = pRes;
             pRes->m_pKeyEntry = pEntry;
             pEntry->m_pRes->m_nRefCount = 1;
             pEntry->m_pRes->m_nResId = pEntry->m_nResId;
+            return;
         }
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CRes Object already allocated! CExoResMan::SetResObject called twice without a call to CExoResMan::ReleaseResObject.");
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

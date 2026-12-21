@@ -1004,7 +1004,8 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
         }
         else
         {
-            Vector vPosition = m_qOrientation * pRoot->m_vPosition + m_vPosition;
+            Vector vPosition;
+            vPosition = m_qOrientation * pRoot->m_vPosition + m_vPosition;
             pStack[0].m_qOrientation = m_qOrientation * pRoot->m_qOrientation;
             pStack[0].m_vPosition = vPosition;
         }
@@ -1952,16 +1953,17 @@ Gob* FindGob(char* sName)
 PartGob* Gob::FindPartGob(Part* pPart)
 {
     PartGob* pPartGob = 0;
-    if (pPart)
+    if (!pPart)
     {
-        if (pPart->AsPartGob())
-            return pPart->AsPartGob();
-        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
-        {
-            pPartGob = FindPartGob(pPart->m_lstChildren[i]);
-            if (pPartGob)
-                break;
-        }
+        return pPartGob;
+    }
+    if (pPart->AsPartGob())
+        return pPart->AsPartGob();
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    {
+        pPartGob = FindPartGob(pPart->m_lstChildren[i]);
+        if (pPartGob)
+            break;
     }
     return pPartGob;
 }

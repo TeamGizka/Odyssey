@@ -217,89 +217,90 @@ BOOL CGameObject_AI::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
     void* pScript = NULL;
     int bSuccess;
 
-    if (pRes->GetList(&lActions, pStruct, "QueuedActions"))
+    if (!(pRes->GetList(&lActions, pStruct, "QueuedActions")))
     {
-        for (unsigned int nAction = 0; nAction < pRes->GetListCount(&lActions); nAction++)
+        return TRUE;
+    }
+    for (unsigned int nAction = 0; nAction < pRes->GetListCount(&lActions); nAction++)
+    {
+        if (!pRes->GetListElement(&cAction, &lActions, nAction))
         {
-            if (!pRes->GetListElement(&cAction, &lActions, nAction))
-            {
-                continue;
-            }
+            continue;
+        }
 
-            CAIActionNode cNode;
-            cNode.m_nActionType = pRes->ReadFieldDWORD(&cAction, "Id", bSuccess, 0);
-            cNode.m_nGroupId = (unsigned short)pRes->ReadFieldDWORD(&cAction, "GroupId", bSuccess, 0);
-            cNode.m_nNumParams = pRes->ReadFieldWORD(&cAction, "Num Parameters", bSuccess, 0);
-            cNode.m_bInterruptable = pRes->ReadFieldBYTE(&cAction, "Inturruptable", bSuccess, 0);
-            if (cNode.m_nNumParams == 0)
-            {
-                continue;
-            }
+        CAIActionNode cNode;
+        cNode.m_nActionType = pRes->ReadFieldDWORD(&cAction, "Id", bSuccess, 0);
+        cNode.m_nGroupId = (unsigned short)pRes->ReadFieldDWORD(&cAction, "GroupId", bSuccess, 0);
+        cNode.m_nNumParams = pRes->ReadFieldWORD(&cAction, "Num Parameters", bSuccess, 0);
+        cNode.m_bInterruptable = pRes->ReadFieldBYTE(&cAction, "Inturruptable", bSuccess, 0);
+        if (cNode.m_nNumParams == 0)
+        {
+            continue;
+        }
 
-            pRes->GetList(&lParameters, &cAction, "ParameterList");
-            for (unsigned int i = 0; i < cNode.m_nNumParams; i++)
+        pRes->GetList(&lParameters, &cAction, "ParameterList");
+        for (unsigned int i = 0; i < cNode.m_nNumParams; i++)
+        {
+            pRes->GetListElement(&cParameter, &lParameters, i);
+            cNode.m_anParamType[i] = pRes->ReadFieldDWORD(&cParameter, "ParameterType", bSuccess, 0);
+            switch (cNode.m_anParamType[i])
             {
-                pRes->GetListElement(&cParameter, &lParameters, i);
-                cNode.m_anParamType[i] = pRes->ReadFieldDWORD(&cParameter, "ParameterType", bSuccess, 0);
-                switch (cNode.m_anParamType[i])
+            case ACTION_PARAMETER_TYPE_INT:
                 {
-                case ACTION_PARAMETER_TYPE_INT:
-                    {
-                        int* pInt = new int;
-                        *pInt = pRes->ReadFieldINT(&cParameter, "ParameterValue", bSuccess, 0);
-                        cNode.m_apParam[i] = pInt;
-                    }
-                    break;
-                case ACTION_PARAMETER_TYPE_FLOAT:
-                    {
-                        float* pFloat = new float;
-                        *pFloat = pRes->ReadFieldFLOAT(&cParameter, "ParameterValue", bSuccess, 0.0f);
-                        cNode.m_apParam[i] = pFloat;
-                    }
-                    break;
-                case ACTION_PARAMETER_TYPE_DWORD:
-                    {
-                        CObjectId* pObject = new CObjectId;
-                        pObject->m_nId = pRes->ReadFieldDWORD(&cParameter, "ParameterValue", bSuccess, 0);
-                        cNode.m_apParam[i] = pObject;
-                    }
-                    break;
-                case ACTION_PARAMETER_TYPE_STRING:
-                    {
-                        CExoString* pString = new CExoString;
-                        *pString = pRes->ReadFieldCExoString(&cParameter, "ParameterValue", bSuccess, CExoString(""));
-                        cNode.m_apParam[i] = pString;
-                    }
-                    break;
-                case ACTION_PARAMETER_TYPE_SCRIPT:
-                    bSuccess = pRes->GetStructFromStruct(&cScript, &cParameter, "ParameterValue");
-                    g_pAppBase->GetVirtualMachine()->LoadScriptSituation_Internal((CVirtualMachineScript**)&pScript, pRes, &cScript);
-                    cNode.m_apParam[i] = pScript;
-                    break;
+                    int* pInt = new int;
+                    *pInt = pRes->ReadFieldINT(&cParameter, "ParameterValue", bSuccess, 0);
+                    cNode.m_apParam[i] = pInt;
                 }
-            }
-
-            AddAction(cNode.m_nActionType, cNode.m_nGroupId,
-                cNode.m_anParamType[0], cNode.m_apParam[0], cNode.m_anParamType[1], cNode.m_apParam[1],
-                cNode.m_anParamType[2], cNode.m_apParam[2], cNode.m_anParamType[3], cNode.m_apParam[3],
-                cNode.m_anParamType[4], cNode.m_apParam[4], cNode.m_anParamType[5], cNode.m_apParam[5],
-                cNode.m_anParamType[6], cNode.m_apParam[6], cNode.m_anParamType[7], cNode.m_apParam[7],
-                cNode.m_anParamType[8], cNode.m_apParam[8]);
-
-            // The queued action holds copies now; the script situation went to it whole
-            for (unsigned int j = 0; j < cNode.m_nNumParams; j++)
-            {
-                switch (cNode.m_anParamType[j])
+                break;
+            case ACTION_PARAMETER_TYPE_FLOAT:
                 {
-                case ACTION_PARAMETER_TYPE_INT:
-                case ACTION_PARAMETER_TYPE_FLOAT:
-                case ACTION_PARAMETER_TYPE_DWORD:
-                    delete cNode.m_apParam[j];
-                    break;
-                case ACTION_PARAMETER_TYPE_SCRIPT:
-                    cNode.m_apParam[j] = NULL;
-                    break;
+                    float* pFloat = new float;
+                    *pFloat = pRes->ReadFieldFLOAT(&cParameter, "ParameterValue", bSuccess, 0.0f);
+                    cNode.m_apParam[i] = pFloat;
                 }
+                break;
+            case ACTION_PARAMETER_TYPE_DWORD:
+                {
+                    CObjectId* pObject = new CObjectId;
+                    pObject->m_nId = pRes->ReadFieldDWORD(&cParameter, "ParameterValue", bSuccess, 0);
+                    cNode.m_apParam[i] = pObject;
+                }
+                break;
+            case ACTION_PARAMETER_TYPE_STRING:
+                {
+                    CExoString* pString = new CExoString;
+                    *pString = pRes->ReadFieldCExoString(&cParameter, "ParameterValue", bSuccess, CExoString(""));
+                    cNode.m_apParam[i] = pString;
+                }
+                break;
+            case ACTION_PARAMETER_TYPE_SCRIPT:
+                bSuccess = pRes->GetStructFromStruct(&cScript, &cParameter, "ParameterValue");
+                g_pAppBase->GetVirtualMachine()->LoadScriptSituation_Internal((CVirtualMachineScript**)&pScript, pRes, &cScript);
+                cNode.m_apParam[i] = pScript;
+                break;
+            }
+        }
+
+        AddAction(cNode.m_nActionType, cNode.m_nGroupId,
+            cNode.m_anParamType[0], cNode.m_apParam[0], cNode.m_anParamType[1], cNode.m_apParam[1],
+            cNode.m_anParamType[2], cNode.m_apParam[2], cNode.m_anParamType[3], cNode.m_apParam[3],
+            cNode.m_anParamType[4], cNode.m_apParam[4], cNode.m_anParamType[5], cNode.m_apParam[5],
+            cNode.m_anParamType[6], cNode.m_apParam[6], cNode.m_anParamType[7], cNode.m_apParam[7],
+            cNode.m_anParamType[8], cNode.m_apParam[8]);
+
+        // The queued action holds copies now; the script situation went to it whole
+        for (unsigned int j = 0; j < cNode.m_nNumParams; j++)
+        {
+            switch (cNode.m_anParamType[j])
+            {
+            case ACTION_PARAMETER_TYPE_INT:
+            case ACTION_PARAMETER_TYPE_FLOAT:
+            case ACTION_PARAMETER_TYPE_DWORD:
+                delete cNode.m_apParam[j];
+                break;
+            case ACTION_PARAMETER_TYPE_SCRIPT:
+                cNode.m_apParam[j] = NULL;
+                break;
             }
         }
     }
@@ -678,7 +679,6 @@ int CGameObject_AI::GetCurrentActionId()
     return nActionId;
 }
 
-//
 //
 //
 //
@@ -2404,8 +2404,6 @@ unsigned long CGameObject_AI::AIActionPauseConversation(CAIActionNode* pNode)
 //
 //
 //
-//
-//
 // PC 0x004DC880
 unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
 {
@@ -2508,16 +2506,17 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
         return CGameObject::ACTION_COMPLETE;
     }
 
-    if (bStart == TRUE)
+    if (bStart != TRUE)
     {
-        if (m_pParent->AsCCreature())
-        {
-            m_pParent->AsCCreature()->SetAnimationSpeed(fSpeed, 0.0f);
-            m_pParent->AsCCreature()->SetAnimation(nAnimation, fSpeed, nFlags | ANIMATION_FLAG_SCRIPTED, fBlendTime, NULL);
-            return CGameObject::ACTION_IN_PROGRESS;
-        }
-        EXOWARNING(FALSE, "Setting animation for gameobjects not implemented");
+        return CGameObject::ACTION_IN_PROGRESS;
     }
+    if (m_pParent->AsCCreature())
+    {
+        m_pParent->AsCCreature()->SetAnimationSpeed(fSpeed, 0.0f);
+        m_pParent->AsCCreature()->SetAnimation(nAnimation, fSpeed, nFlags | ANIMATION_FLAG_SCRIPTED, fBlendTime, NULL);
+        return CGameObject::ACTION_IN_PROGRESS;
+    }
+    EXOWARNING(FALSE, "Setting animation for gameobjects not implemented");
     return CGameObject::ACTION_IN_PROGRESS;
 }
 
@@ -2525,29 +2524,30 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
 unsigned long CGameObject_AI::AIActionPlaySound(CAIActionNode* pNode)
 {
     CExoString sSound;
-    if (pNode->m_apParam[0] != NULL)
+    if (pNode->m_apParam[0] == NULL)
     {
-        sSound = *(CExoString*)pNode->m_apParam[0];
-        if (pNode->m_nNumParams == 1)
+        return CGameObject::ACTION_FAILED;
+    }
+    sSound = *(CExoString*)pNode->m_apParam[0];
+    if (pNode->m_nNumParams == 1)
+    {
+        g_pExoSound->Play2DOneShotCue(sSound, (unsigned long)-1);
+        return CGameObject::ACTION_COMPLETE;
+    }
+    if (pNode->m_nNumParams == 2 && pNode->m_apParam[1] != NULL)
+    {
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject((unsigned long)pNode->m_apParam[1]);
+        if (pObject->GetSoundSource())
         {
-            g_pExoSound->Play2DOneShotCue(sSound, (unsigned long)-1);
-            return CGameObject::ACTION_COMPLETE;
+            pObject->SoundSource_PlayOneShotCue(sSound, (unsigned long)-1);
         }
-        if (pNode->m_nNumParams == 2 && pNode->m_apParam[1] != NULL)
-        {
-            CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject((unsigned long)pNode->m_apParam[1]);
-            if (pObject->GetSoundSource())
-            {
-                pObject->SoundSource_PlayOneShotCue(sSound, (unsigned long)-1);
-            }
-            return CGameObject::ACTION_COMPLETE;
-        }
-        if (pNode->m_nNumParams == 4 && pNode->m_apParam[1] != NULL && pNode->m_apParam[2] != NULL && pNode->m_apParam[3] != NULL)
-        {
-            Vector vPosition(*(float*)&pNode->m_apParam[1], *(float*)&pNode->m_apParam[2], *(float*)&pNode->m_apParam[3]);
-            g_pExoSound->Play3DOneShotCue(sSound, vPosition, (unsigned long)-1);
-            return CGameObject::ACTION_COMPLETE;
-        }
+        return CGameObject::ACTION_COMPLETE;
+    }
+    if (pNode->m_nNumParams == 4 && pNode->m_apParam[1] != NULL && pNode->m_apParam[2] != NULL && pNode->m_apParam[3] != NULL)
+    {
+        Vector vPosition(*(float*)&pNode->m_apParam[1], *(float*)&pNode->m_apParam[2], *(float*)&pNode->m_apParam[3]);
+        g_pExoSound->Play3DOneShotCue(sSound, vPosition, (unsigned long)-1);
+        return CGameObject::ACTION_COMPLETE;
     }
     return CGameObject::ACTION_FAILED;
 }
@@ -3008,22 +3008,7 @@ BOOL CGameObject_AI::StopConversation()
 
     if (m_oidConversationOwner.m_nId != OBJECT_INVALID)
     {
-        if (m_oidConversationOwner.m_nId == m_pParent->m_oidSelf.m_nId)
-        {
-            if (m_pConversation)
-            {
-                m_pConversation->RunEndConversationScript(m_pParent);
-                m_nConversationEntry = 0;
-                m_nConversationReply = 0;
-                m_nConversationState = -1;
-                m_bConversationPaused = FALSE;
-                m_bInConversation = FALSE;
-                delete m_pConversation;
-                m_pConversation = NULL;
-                return TRUE;
-            }
-        }
-        else
+        if (m_oidConversationOwner.m_nId != m_pParent->m_oidSelf.m_nId)
         {
             CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner);
             if (pOwner)
@@ -3032,6 +3017,19 @@ BOOL CGameObject_AI::StopConversation()
                 m_oidConversationOwner = OBJECT_INVALID;
                 return TRUE;
             }
+            return TRUE;
+            return FALSE;
+        }
+        if (m_pConversation)
+        {
+            m_pConversation->RunEndConversationScript(m_pParent);
+            m_nConversationEntry = 0;
+            m_nConversationReply = 0;
+            m_nConversationState = -1;
+            m_bConversationPaused = FALSE;
+            m_bInConversation = FALSE;
+            delete m_pConversation;
+            m_pConversation = NULL;
             return TRUE;
         }
     }
@@ -3145,6 +3143,8 @@ BOOL CGameObject_AI::GetConversationAlienVOSkip()
     return FALSE;
 }
 
+//
+//
 // PC 0x004DCC20
 BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& cDialog, int bPlayHello, int bWideScreen)
 {

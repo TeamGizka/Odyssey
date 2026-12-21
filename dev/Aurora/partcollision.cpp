@@ -484,10 +484,11 @@ Vector PartCollisionLozenge::NormalAtPoint(const Vector& vPoint) const
     {
         return m_vNormal;
     }
-    if (fLength == 0.0f)
+    if (fLength != 0.0f)
     {
-        return vNormal;
+        return vNormal * (1.0f / fLength);
     }
+    return vNormal;
     return vNormal * (1.0f / fLength);
 }
 // PC 0x005E34D0

@@ -1976,10 +1976,11 @@ int CVirtualMachineCommands::ExecuteCommandActionPlaySound3D(int nCommandId, int
     if (m_bValidObjectRunScript)
     {
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);
-        if (pObject != NULL && pObject->GetSoundSource() && pObject->GetAIActive())
+        if (pObject == NULL || !pObject->GetSoundSource() || !pObject->GetAIActive())
         {
-            pObject->AddAction(ACTION_PLAYSOUND, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_STRING, &sSoundCue, ACTION_PARAMETER_TYPE_INT, &m_oidObjectRunScript);
+            return 0;
         }
+        pObject->AddAction(ACTION_PLAYSOUND, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_STRING, &sSoundCue, ACTION_PARAMETER_TYPE_INT, &m_oidObjectRunScript);
     }
     return 0;
 }
@@ -4543,7 +4544,6 @@ int CVirtualMachineCommands::ExecuteCommandAurPostString(int nCommandId, int nPa
 //
 //
 //
-//
 // PC 0x0047E160
 int CVirtualMachineCommands::ExecuteCommandAttachObjectToObject(int nCommandId, int nParameters)
 {
@@ -4608,12 +4608,13 @@ int CVirtualMachineCommands::ExecuteCommandBarkString(int nCommandId, int nParam
     {
         pObject = (CGameObject*)pObject->GetArea();
     }
-    if (pObject != NULL)
+    if (pObject == NULL)
     {
-        float fDuration;
-        unsigned long oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId;
-        pObject->DisplayFloatingText(sText, oidPlayer, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender(), "", FALSE, fDuration, TRUE, TRUE, TRUE, TRUE, FALSE);
+        return 0;
     }
+    float fDuration;
+    unsigned long oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId;
+    pObject->DisplayFloatingText(sText, oidPlayer, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender(), "", FALSE, fDuration, TRUE, TRUE, TRUE, TRUE, FALSE);
     return 0;
 }
 
@@ -4640,7 +4641,6 @@ int CVirtualMachineCommands::ExecuteCommandBarkStringPlaying(int nCommandId, int
     return 0;
 }
 
-//
 //
 //
 //
@@ -5159,29 +5159,27 @@ int CVirtualMachineCommands::ExecuteCommandDisableSoundSet(int nCommandId, int n
     {
         return VM_ERROR_STACK_POP;
     }
-    if (oidCreature == OBJECT_INVALID)
-    {
-        for (unsigned long nCreature = 0;
-             nCreature < (unsigned long)(g_pAppBase->GetCampaign()->GetListSize(g_pAppBase->GetCampaign()->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, TRUE) +
-                                         g_pAppBase->GetCampaign()->GetListSize(g_pAppBase->GetCampaign()->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, FALSE));
-             nCreature++)
-        {
-            CCreature* pCreature = g_pAppBase->GetCampaign()->GetTotalCreature(nCreature);
-            if (pCreature != NULL)
-            {
-                pCreature->GetCGameObject_SoundSource()->DisableSoundSet(nMask);
-            }
-        }
-        g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCGameObject_SoundSource()->DisableSoundSet(nMask);
-    }
-    else
+    if (oidCreature != OBJECT_INVALID)
     {
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidCreature);
         if (pCreature != NULL)
         {
             pCreature->GetCGameObject_SoundSource()->DisableSoundSet(nMask);
         }
+        return 0;
     }
+    for (unsigned long nCreature = 0;
+         nCreature < (unsigned long)(g_pAppBase->GetCampaign()->GetListSize(g_pAppBase->GetCampaign()->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, TRUE) +
+                                     g_pAppBase->GetCampaign()->GetListSize(g_pAppBase->GetCampaign()->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, FALSE));
+         nCreature++)
+    {
+        CCreature* pCreature = g_pAppBase->GetCampaign()->GetTotalCreature(nCreature);
+        if (pCreature != NULL)
+        {
+            pCreature->GetCGameObject_SoundSource()->DisableSoundSet(nMask);
+        }
+    }
+    g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCGameObject_SoundSource()->DisableSoundSet(nMask);
     return 0;
 }
 
@@ -5204,11 +5202,12 @@ int CVirtualMachineCommands::ExecuteCommandDisplayFloatyFeedback(int nCommandId,
         return VM_ERROR_STACK_POP;
     }
     int nResult = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pObject);
-    if (nResult == CObjectStorage::RC_SUCCESS)
+    if (nResult != CObjectStorage::RC_SUCCESS)
     {
-        CFloatyManager cFloatyManager;
-        cFloatyManager.CreateFloatyTextFireAndForget(pObject, FLOATY_TYPE_ACQUIRE, (unsigned long)nStrRef);
+        return 0;
     }
+    CFloatyManager cFloatyManager;
+    cFloatyManager.CreateFloatyTextFireAndForget(pObject, FLOATY_TYPE_ACQUIRE, (unsigned long)nStrRef);
     return 0;
 }
 
@@ -5307,7 +5306,7 @@ int CVirtualMachineCommands::ExecuteCommandDoAutoSavePlotPoint(int nCommandId, i
             lsName.m_dwStringRef = STRREF_INVALID;
             lsName.m_sString = sPlotPointName;
         }
-        g_pAppBase->GetCampaign()->m_bAutoSavePlotPoint = TRUE;
+        g_pAppBase->m_pCampaign->m_bAutoSavePlotPoint = TRUE;
         g_pAppBase->GetCampaign()->m_lsAutoSavePlotPointName = lsName;
         g_pAppBase->GetCampaign()->m_cAutoSaveImage = sImage;
     }
@@ -5621,6 +5620,7 @@ int CVirtualMachineCommands::ExecuteCommandEffectResurrection(int nCommandId, in
     return nResult;
 }
 
+//
 //
 //
 //
@@ -7028,7 +7028,7 @@ int CVirtualMachineCommands::ExecuteCommandGet2DAEntry(int nCommandId, int nPara
     }
     int nTable;
     g_pRules->m_p2DArrays->Get2DA(TWODA_SCRIPTLIST)->GetINTEntry(n2DA, CExoString("2DA"), &nTable);
-    C2DA* p2DA = g_pRules->m_p2DArrays->Get2DA(nTable);
+    C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(nTable);
     if (nCommandId == COMMAND_GET_2DA_ENTRY_STRING)
     {
         CExoString sEntry;
@@ -7084,7 +7084,7 @@ int CVirtualMachineCommands::ExecuteCommandGet2DASize(int nCommandId, int nParam
     {
         int nTable = 0;
         pScriptList->GetINTEntry(n2DA, "2DA", &nTable);
-        C2DA* p2DA = g_pRules->m_p2DArrays->Get2DA(nTable);
+        C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(nTable);
         int nSize = 0;
         if (p2DA != NULL)
         {
@@ -7123,7 +7123,7 @@ int CVirtualMachineCommands::ExecuteCommandGet2DAEntryByString(int nCommandId, i
         {
             int nTable = 0;
             pScriptList->GetINTEntry(n2DA, "2DA", &nTable);
-            C2DA* p2DA = g_pRules->m_p2DArrays->Get2DA(nTable);
+            C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(nTable);
             if (nCommandId == COMMAND_GET_2DA_ENTRY_STRING_BY_STRING)
             {
                 CExoString sEntry;
@@ -14207,7 +14207,7 @@ int CVirtualMachineCommands::ExecuteCommandGetVarLocal(int nCommandId, int nPara
         }
         else if (g_pAppBase->GetCampaign()->GetActiveArea() != NULL)
         {
-            oidVarObject.SetArea(g_pAppBase->GetCampaign()->GetAreaNumberByTag(g_pAppBase->GetCampaign()->GetActiveArea()->m_sTag));
+            oidVarObject.SetArea(g_pAppBase->m_pCampaign->GetAreaNumberByTag(g_pAppBase->GetCampaign()->GetActiveArea()->m_sTag));
         }
     }
     if (!pVirtualMachine->StackPopInteger(&nVarNum))
@@ -17731,7 +17731,7 @@ int CVirtualMachineCommands::ExecuteCommandLockCombatTarget(int nCommandId, int 
                 }
                 else
                 {
-                    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
+                    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidTarget);
                     if (pObject != NULL && pObject->AsCArtPlaceable() != NULL && !pObject->AsCArtPlaceable()->GetBit(GAMEOBJECT_BIT_UNTARGETABLE))
                     {
                         pCreature->SetMainCombatTarget(CObjectId(oidTarget), TRUE);
@@ -18691,7 +18691,7 @@ int CVirtualMachineCommands::ExecuteCommandRemoveEffect(int nCommandId, int nPar
         if (nEffectID > 0)
         {
             int nType = -1;
-            C2DA* pEffects = g_pRules->m_p2DArrays->Get2DA(TWODA_EFFECTS);
+            C2DA* pEffects = g_pRules->Get2DArrays()->Get2DA(TWODA_EFFECTS);
             pEffects->GetINTEntry(nEffectID, "EffectID", &nType);
             nParameters = 0;
             pEffects->GetINTEntry(nEffectID, "Row", &nParameters);
@@ -18957,7 +18957,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCreatureMaterial(int nCommandId, i
             Gob* pModel = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
             if (sMaterial.IsEmpty())
             {
-                bool bFound = pCreature->m_bMaterialOverride && g_pRules->m_p2DArrays->Get2DA(TWODA_OVERMATERIALS)->GetCExoStringEntry(pCreature->m_bMaterialOverride, "Mat", &sMaterial);
+                bool bFound = pCreature->m_bMaterialOverride && g_pRules->Get2DArrays()->Get2DA(TWODA_OVERMATERIALS)->GetCExoStringEntry(pCreature->m_bMaterialOverride, "Mat", &sMaterial);
                 if (!bFound)
                 {
                     bResult = pModel->SetLocalMaterial((char*)NULL);
@@ -19094,7 +19094,7 @@ int CVirtualMachineCommands::ExecuteCommandCombatMoveCreature(int nCommandId, in
             Vector vCreaturePosition = pCreature->m_cPositional.m_vPosition;
             if (nDirection < 0)
             {
-                nDirection = pCreature->m_pCombatAI->FindTargetOrientation(vPosition, pCreature->m_cPositional.m_vOrientation, FALSE);
+                nDirection = pCreature->GetCombatAI()->FindTargetOrientation(vPosition, pCreature->m_cPositional.m_vOrientation, FALSE);
             }
             Vector vDirection(vPosition.m_fX - vCreaturePosition.m_fX, vPosition.m_fY - vCreaturePosition.m_fY, 0.0f);
             vDirection.Normalize();
@@ -21171,7 +21171,7 @@ int CVirtualMachineCommands::ExecuteCommandCreateRandomReward(int nCommandId, in
     unsigned int oidObject = OBJECT_INVALID;
     int nWeight;
 
-    if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidObject) ||
+    if (!g_pAppBase->m_pVirtualMachine->StackPopObject(&oidObject) ||
         !g_pAppBase->GetVirtualMachine()->StackPopInteger(&nWeight))
     {
         return VM_ERROR_STACK_POP;
@@ -21501,7 +21501,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCalendar(int nCommandId, int nPara
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
     g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    if (g_pAppBase->GetWorldTimer()->CompareWorldTimes(nCalendarDay, nTimeOfDay, g_pAppBase->GetWorldTimer()->ConvertToCalendarDay(nYear, nMonth, nDay), nTimeOfDay) == 1)
+    if (g_pAppBase->m_pWorldTimer->CompareWorldTimes(nCalendarDay, nTimeOfDay, g_pAppBase->GetWorldTimer()->ConvertToCalendarDay(nYear, nMonth, nDay), nTimeOfDay) == 1)
     {
         return 0;
     }
@@ -21675,29 +21675,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCollision(int nCommandId, in
     }
     CCombatCDElement* pElements;
     int nEntries;
-    if (!bCollision)
-    {
-        g_pAppBase->GetCampaign()->GetCreature(oidCreature)->SetStatus(STATUS_NO_COLLISION, TRUE, 0xFFFFFFFF, 2.0f);
-        if (oidCreature == g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId)
-        {
-            pElements = g_pAppBase->GetCombat()->m_pCombatCD->m_aPlayerElements;
-            nEntries = COMBATCD_PLAYER_ENTRIES;
-        }
-        else
-        {
-            pElements = g_pAppBase->GetCombat()->m_pCombatCD->m_aOtherElements;
-            nEntries = COMBATCD_OTHER_ENTRIES;
-        }
-        for (int i = 0; i < nEntries; i++)
-        {
-            if (pElements[i].m_oidAttacker.m_nId == oidCreature)
-            {
-                pElements[i].m_bActive = FALSE;
-                pElements[i].m_bEnabled = FALSE;
-            }
-        }
-    }
-    else
+    if (bCollision)
     {
         g_pAppBase->GetCampaign()->GetCreature(oidCreature)->SetStatus(STATUS_NO_COLLISION, FALSE, 0xFFFFFFFF, 2.0f);
         if (oidCreature == g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId)
@@ -21717,6 +21695,26 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCollision(int nCommandId, in
                 pElements[i].m_bActive = TRUE;
                 pElements[i].m_bEnabled = TRUE;
             }
+        }
+        return 0;
+    }
+    g_pAppBase->GetCampaign()->GetCreature(oidCreature)->SetStatus(STATUS_NO_COLLISION, TRUE, 0xFFFFFFFF, 2.0f);
+    if (oidCreature == g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId)
+    {
+        pElements = g_pAppBase->GetCombat()->m_pCombatCD->m_aPlayerElements;
+        nEntries = COMBATCD_PLAYER_ENTRIES;
+    }
+    else
+    {
+        pElements = g_pAppBase->GetCombat()->m_pCombatCD->m_aOtherElements;
+        nEntries = COMBATCD_OTHER_ENTRIES;
+    }
+    for (int i = 0; i < nEntries; i++)
+    {
+        if (pElements[i].m_oidAttacker.m_nId == oidCreature)
+        {
+            pElements[i].m_bActive = FALSE;
+            pElements[i].m_bEnabled = FALSE;
         }
     }
     return 0;
@@ -23225,6 +23223,8 @@ int CVirtualMachineCommands::ExecuteCommandSetOverrideEffectDuration(int nComman
 //
 //
 //
+//
+//
 // PC 0x00494A60
 int CVirtualMachineCommands::ExecuteCommandSetPCAlignment(int nCommandId, int nParameters)
 {
@@ -23506,7 +23506,7 @@ int CVirtualMachineCommands::ExecuteCommandSetRegisteredScript(int nCommandId, i
     }
     if (sCutscene.IsEmpty() || g_pAppBase->TestAndSetCutscene(sCutscene))
     {
-        g_pAppBase->GetCampaign()->SetRegisteredScript(CResRef(sScript));
+        g_pAppBase->m_pCampaign->SetRegisteredScript(CResRef(sScript));
     }
     return 0;
 }
@@ -28444,7 +28444,7 @@ int CVirtualMachineCommands::ExecuteCommandStartMinigame(int nCommandId, int nPa
             if (pPlayer->GetUnlockedSpecialWeapons(pWeapons) > 3)
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_SPECIAL_SELECT, 0);
-                ((CPanelMGSpecialSelect*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_SPECIAL_SELECT))->SetMGData(nMissionGroup, sAreaTag, sWaypoint, false, -1, false);
+                ((CPanelMGSpecialSelect*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_MG_SPECIAL_SELECT))->SetMGData(nMissionGroup, sAreaTag, sWaypoint, false, -1, false);
             }
             else
             {
@@ -29331,7 +29331,7 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMove(int nCommandId, int 
     {
         int bInterruptible = TRUE;
         int bInterrupts = TRUE;
-        g_pRules->m_p2DArrays->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 1, &bInterruptible);
+        g_pRules->Get2DArrays()->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 1, &bInterruptible);
         g_pRules->m_p2DArrays->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 2, &bInterrupts);
         g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->AddNewCutsceneMove(pPerformer, pTarget, nMove, nReactionAnim, nEffect, nEffectParam, fEffectDuration, bInterruptible, bInterrupts);
         if (g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->m_lMoves.num == 1)
@@ -29389,7 +29389,7 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMoveNoQueue(int nCommandI
         g_pRules->m_p2DArrays->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 1, &bInterruptible);
         g_pRules->m_p2DArrays->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 2, &bInterrupts);
         g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->AddNewCutsceneMove(pPerformer, pTarget, nMove, nReactionAnim, nEffect, nEffectParam, fEffectDuration, bInterruptible, bInterrupts);
-        g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(0)->m_nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+        g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->GetCutsceneMove(0)->m_nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
         int nLastMove = g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->m_lMoves.num - 1;
         if (nCurrentMove != -1)
         {
@@ -29549,7 +29549,7 @@ int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParame
         CExoArrayList<CGameEffect*>* plEffects = &pObject->GetCGameObject_Effects()->m_lEffects;
         for (; nEffect < plEffects->num; nEffect++)
         {
-            if ((*plEffects)[nEffect]->m_bExpose && (*plEffects)[nEffect]->m_nType != CEffectListHandler::EFFECT_EFFECT_ICON)
+            if ((*plEffects)[nEffect]->m_bExpose && (*plEffects)[nEffect]->GetType() != CEffectListHandler::EFFECT_EFFECT_ICON)
             {
                 if (((*plEffects)[nEffect]->m_nSubType & CGameEffect::DURATION_MASK) == CGameEffect::DURATION_TYPE_PERMANENT ||
                     (*plEffects)[nEffect]->IsTemporaryDuration())
@@ -30356,7 +30356,7 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nP
             pCreature->AddStyle(nStyleIndex, (unsigned char)nLevel);
             if (pCreature->AsCPlayerCreature() != NULL)
             {
-                if (!Kiosk && bDisplayFeedback && !g_pAppBase->GetCombat()->GetStyleDuration(nStyleIndex))
+                if (!Kiosk && bDisplayFeedback && !g_pAppBase->m_pCombat->GetStyleDuration(nStyleIndex))
                 {
                     CPlayerCreature* pPlayer = pCreature->AsCPlayerCreature();
                     pPlayer->m_cRewardFeedback.AddNewStyle(nStyleIndex);

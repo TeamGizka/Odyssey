@@ -725,8 +725,8 @@ Vector CArea::ComputeAwayVector(Vector vStart, Vector vAwayFrom, float fRange, f
         float fCos = cos(fAngle);
         Vector vRotated;
         vRotated = Vector(fCos * vDirection.m_fX + fSin * vDirection.m_fY, fCos * vDirection.m_fY - fSin * vDirection.m_fX, 0.0f);
-        Vector vMove;
-        vMove = vRotated * fRange;
+        Vector vMove = vRotated * fRange;
+
         Vector vCandidate = vStart + vMove;
 
         if (magnitude(vAwayFrom - vCandidate) < fRange)

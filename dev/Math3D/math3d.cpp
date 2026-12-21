@@ -463,10 +463,11 @@ int polyhit(const Vector* pVertices, int nVertices, const Vector& vNormal,
                      the_point - pVertices[i]);
         nHit = side * vNormal >= -POLYHIT_EDGE_TOLERANCE;
     }
-    if (nHit && pHit)
+    if (!nHit || !pHit)
     {
-        *pHit = the_point;
+        return nHit;
     }
+    *pHit = the_point;
     return nHit;
 }
 // PC 0x005C1940
@@ -1024,33 +1025,35 @@ Vector PutPointInsideTriangle(const Vector& vPoint, const Vector* pTriangle,
     pfSides[1] = cross(avEdges[1], vPoint - pTriangle[1]) * vNormal;
     pfSides[2] = cross(avEdges[2], vPoint - pTriangle[2]) * vNormal;
 
-    if (pfSides[0] < 0.0f || pfSides[1] < 0.0f || pfSides[2] < 0.0f)
+    if (pfSides[0] >= 0.0f && pfSides[1] >= 0.0f && pfSides[2] >= 0.0f)
     {
-        int nEdge = pfSides[1] < pfSides[0];
-
-        if (pfSides[2] < pfSides[nEdge])
-        {
-            nEdge = 2;
-        }
-
-        float fLength = magnitudesqr(avEdges[nEdge]);
-        Vector vOutward = cross(vNormal, avEdges[nEdge]);
-
-        vResult = vOutward * (vOutward * vPoint);
-        vResult = vPoint - vResult / fLength;
-
-        float fPosition = magnitudesqr(vResult - pTriangle[nEdge]);
-
-        if (fPosition < 0.0f)
-        {
-            return pTriangle[nEdge];
-        }
-        if (fPosition > fLength)
-        {
-            return pTriangle[(nEdge + 1) % 3];
-        }
-        return vResult;
+        return vPoint;
     }
+    int nEdge = pfSides[1] < pfSides[0];
+
+    if (pfSides[2] < pfSides[nEdge])
+    {
+        nEdge = 2;
+    }
+
+    float fLength = magnitudesqr(avEdges[nEdge]);
+    Vector vOutward;
+    vOutward = cross(vNormal, avEdges[nEdge]);
+
+    vResult = vOutward * (vOutward * vPoint);
+    vResult = vPoint - vResult / fLength;
+
+    float fPosition = magnitudesqr(vResult - pTriangle[nEdge]);
+
+    if (fPosition < 0.0f)
+    {
+        return pTriangle[nEdge];
+    }
+    if (fPosition > fLength)
+    {
+        return pTriangle[(nEdge + 1) % 3];
+    }
+    return vResult;
     return vPoint;
 }
 // PC 0x005C39A0
@@ -1125,12 +1128,13 @@ Vector RobustRotation(const Vector& vPoint, const Vector& vAxis, float fAngle)
 {
     Vector vNormal = vAxis / magnitude(vAxis);
     Vector vCross = cross(vNormal, vPoint);
-    if (magnitude(vCross) > 1e-6)
+    if (magnitude(vCross) <= 1e-6)
     {
-        return vNormal * (vNormal * vPoint) +
-               cross(vCross, vNormal) * (float)cos(fAngle) +
-               vCross * (float)sin(fAngle);
+        return vPoint;
     }
+    return vNormal * (vNormal * vPoint) +
+           cross(vCross, vNormal) * (float)cos(fAngle) +
+           vCross * (float)sin(fAngle);
     return vPoint;
 }
 // PC 0x005C3DF0

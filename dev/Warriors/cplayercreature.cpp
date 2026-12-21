@@ -567,7 +567,7 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
     {
         m_pJournal = new CJournal(this);
     }
-    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_JADEMASTER && pRes->GetList(&cJournalList, pStruct, "Journal"))
+    if (g_pAppBase->m_pCampaign->m_nLoadType != CAMPAIGN_LOAD_JADEMASTER && pRes->GetList(&cJournalList, pStruct, "Journal"))
     {
         int nQuests = pRes->GetListCount(&cJournalList);
         for (i = 0; i < nQuests; i++)
@@ -717,7 +717,7 @@ BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->WriteFieldCExoString(pStruct, m_sMiniGameAreaTag, "PendingArea");
         pRes->WriteFieldCExoString(pStruct, m_sMiniGameWaypoint, "PendingWP", "");
-        pRes->WriteFieldCExoString(pStruct, GetArea()->m_sTag, "PendingAreaFrom", "");
+        pRes->WriteFieldCExoString(pStruct, GetArea()->GetTag(), "PendingAreaFrom", "");
     }
     pRes->WriteFieldCExoString(pStruct, m_lsFullName.GetString(0), "FirstName", "");
     pRes->WriteFieldDWORD(pStruct, m_nExperience, "CurrentXP", 0);
@@ -1124,7 +1124,7 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
 {
     Vector vSafe(0.0f, 0.0f, 0.0f);
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-    if (pArea->m_oidSelf != GetArea()->m_oidSelf)
+    if (pArea->m_oidSelf != GetArea()->GetId())
     {
         m_oidSelf.SetArea(pArea->m_oidSelf.GetArea());
     }
@@ -2095,7 +2095,7 @@ void CPlayerCreature::ControlPlayerAlpha()
                 }
                 float fAlpha;
                 if (fCameraDistance > fDistance ||
-                    m_pCombatAnimation->GetCurrentAnimationType() == COMBAT_ANIM_TYPE_KNOCKDOWN ||
+                    GetCombatAnimation()->GetCurrentAnimationType() == COMBAT_ANIM_TYPE_KNOCKDOWN ||
                     m_pCombatAnimation->GetCurrentAnimationType() == COMBAT_ANIM_TYPE_GET_UP ||
                     m_pCombatAnimation->GetCurrentAnimationType() == COMBAT_ANIM_TYPE_EVADE ||
                     GetStatus(STATUS_DAMAGE_REACTION_LARGE) ||
@@ -2425,7 +2425,7 @@ void CPlayerCreature::Transform(int nAppearance, int bInstant)
     if (AsCPlayerCreature())
     {
         CAurCamera* pCamera = g_pAppBase->GetCampaign()->m_pCamera;
-        CAurScene* pScene = GetArea()->m_pScene;
+        CAurScene* pScene = GetArea()->GetScene();
         pCamera->AttachToScene(pScene, 3);
         g_pAppBase->AttachPlayerCreatureToArea(pCamera);
         m_pCamTransitionManager->ReAttachPlayer();
@@ -2763,7 +2763,7 @@ void CPlayerCreature::DisplayRewards()
             }
             STR_RES strRes;
             CExoString sExperience(m_cRewardFeedback.m_nExperienceEarned);
-            g_pExoBase->GetTlkTable()->SetCustomToken(0, sExperience);
+            g_pExoBase->m_pTlkTable->SetCustomToken(0, sExperience);
             g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_FLOATY_EXPERIENCE, strRes, 0, TRUE, TRUE);
             CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_EXPERIENCE, strRes.m_sString);
         }
@@ -2926,7 +2926,7 @@ void CPlayerCreature::UpdateHenchman()
                     if (pHenchman->GetCGameObject_AI()->GetCurrentActionId() == 0)
                     {
                         pHenchman->ClearAllActions();
-                        pHenchman->AddMoveToPointActionToFront(0xFFFF, *pBreadcrumb, m_oidSelf.m_nId, bRun, pHenchman->GetPersonalSpace(), 2.5f, -1, -1);
+                        pHenchman->AddMoveToPointActionToFront(0xFFFF, *pBreadcrumb, m_oidSelf.GetId(), bRun, pHenchman->GetPersonalSpace(), 2.5f, -1, -1);
                     }
                 }
                 else
@@ -2975,7 +2975,7 @@ void CPlayerCreature::SetCombatState(int nCombatState)
         g_bLeavingCombat = false;
         GetArea()->GetScene()->SetNeedRoomType(ROOM_ADJACENCY_WALKABLE_VISIBLE, false);
         AurForceLoadedRoomsUpdate();
-        GetArea()->GetScene()->AllowRoomLoading(false);
+        GetArea()->m_pScene->AllowRoomLoading(false);
         g_pAppBase->GetCombatLog()->LogMessage(1, "Player Combat Mode Activated", "", "", "");
         SetStatus(STATUS_FOCUS_MODE, FALSE, (unsigned int)-1, 2.0f);
         g_pAppBase->UpdateGlobalSaturationSetting();
@@ -4469,7 +4469,7 @@ BOOL CPlayerCreature::IsGemRepositorySortedByPrice()
     {
         if (m_lGemRepository[nIndex]->m_nPrice > m_lGemRepository[nIndex + 1]->m_nPrice ||
             (m_lGemRepository[nIndex]->m_nPrice == m_lGemRepository[nIndex + 1]->m_nPrice &&
-             g_pExoBase->GetTlkTable()->GetSimpleString(m_lGemRepository[nIndex]->m_nNameStrRef, TRUE, 0) < g_pExoBase->GetTlkTable()->GetSimpleString(m_lGemRepository[nIndex + 1]->m_nNameStrRef, TRUE, 0)))
+             g_pExoBase->GetTlkTable()->GetSimpleString(m_lGemRepository[nIndex]->m_nNameStrRef, TRUE, 0) < g_pExoBase->m_pTlkTable->GetSimpleString(m_lGemRepository[nIndex + 1]->m_nNameStrRef, TRUE, 0)))
         {
             return FALSE;
         }
@@ -4705,7 +4705,7 @@ void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsi
             CExoLocString sText;
             float fDuration;
             sText.SetStringRef(m_aHenchmen[m_nCurrentHenchman].m_nLockStrRef);
-            pHenchman->DisplayFloatingText(sText, m_oidSelf.m_nId, GetGender(), "", FALSE, fDuration, TRUE, TRUE, TRUE, TRUE, FALSE);
+            pHenchman->DisplayFloatingText(sText, m_oidSelf.GetId(), GetGender(), "", FALSE, fDuration, TRUE, TRUE, TRUE, TRUE, FALSE);
         }
     }
     else if (nHenchman < PLAYER_NUM_HENCHMEN)
@@ -6056,7 +6056,7 @@ BOOL CPlayerCreature::ActivateHenchman(int nHenchman, int nSubtype, Vector& vPos
     }
     sResRef = GetHenchmanResref(nHenchman);
     CCreature* pHenchman;
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(g_pAppBase->GetCampaign()->FindObjectInTagLookup(CExoString(m_aHenchmen[nHenchman].m_sTag.CStr()), 0, 0));
+    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(g_pAppBase->GetCampaign()->FindObjectInTagLookup(CExoString(m_aHenchmen[nHenchman].m_sTag.CStr()), 0, 0));
     if (pObject)
     {
         if (pObject->m_oidSelf.GetPersistant())
@@ -6604,7 +6604,7 @@ BOOL CPlayerCreature::CanAffordStyleSwitch(int nStyle, int bFeedback)
         bAfford = FALSE;
         nShortStat = STAT_FOCUS;
     }
-    else if (GetStat(STAT_HEALTH) < GetRequirementForStyle(nStyle, STAT_HEALTH, &nCrustEffect))
+    else if (GetRequirementForStyle(nStyle, STAT_HEALTH, &nCrustEffect) > GetStat(STAT_HEALTH))
     {
         bAfford = FALSE;
         nShortStat = STAT_HEALTH;

@@ -778,21 +778,19 @@ void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocStr
         }
     }
 
-    if (m_aConversationHistory.num < CAMPAIGN_MAX_CONVERSATION_HISTORY)
-    {
-        CConversationHistoryEntry* pEntry = new CConversationHistoryEntry;
-        pEntry->m_lsSpeaker = lsSpeaker;
-        pEntry->m_lsText = lsText;
-        pEntry->m_cSoundBank = cSoundBank;
-        m_aConversationHistory.Add(pEntry);
-    }
-    else
+    if (m_aConversationHistory.num >= CAMPAIGN_MAX_CONVERSATION_HISTORY)
     {
         m_aConversationHistory[m_nConversationHistoryStart]->m_lsSpeaker = lsSpeaker;
         m_aConversationHistory[m_nConversationHistoryStart]->m_lsText = lsText;
         m_aConversationHistory[m_nConversationHistoryStart]->m_cSoundBank = cSoundBank;
         m_nConversationHistoryStart = (m_nConversationHistoryStart + 1) % CAMPAIGN_MAX_CONVERSATION_HISTORY;
+        return;
     }
+    CConversationHistoryEntry* pEntry = new CConversationHistoryEntry;
+    pEntry->m_lsSpeaker = lsSpeaker;
+    pEntry->m_lsText = lsText;
+    pEntry->m_cSoundBank = cSoundBank;
+    m_aConversationHistory.Add(pEntry);
 }
 
 // PC 0x004246D0
@@ -1053,6 +1051,8 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
         UpdateScreen(FALSE, bPresent); \
     }
 
+//
+//
 //
 //
 //
@@ -5098,11 +5098,9 @@ CGameEffect* CCampaign::Create2DAEffectByAnimation(int nAnimation, unsigned int 
     if (g_pAppBase->GetCombat()->GetMoveBreaksSlam(nAnimation, nStyle))
     {
         pEffect->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+        return pEffect;
     }
-    else
-    {
-        pEffect->m_nSubType &= ~CGameEffect::SUBTYPE_MAGICAL;
-    }
+    pEffect->m_nSubType &= ~CGameEffect::SUBTYPE_MAGICAL;
     return pEffect;
 }
 
@@ -5144,6 +5142,8 @@ CGameEffect* CCampaign::Create2DAEffect(int n2DAEffect, int nRowIndex)
     return pEffect;
 }
 
+//
+//
 //
 //
 //

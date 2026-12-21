@@ -105,30 +105,31 @@ CGuiObject* CGuiObject::HitCheckMouse(int nX, int nY)
     {
         return NULL;
     }
-    if (g_psDebugHitNames != NULL && g_nDebugHitNames < g_nMaxDebugHitNames)
+    if (g_psDebugHitNames == NULL || g_nDebugHitNames >= g_nMaxDebugHitNames)
     {
-        if (!m_sTag.IsEmpty())
+        return this;
+    }
+    if (!m_sTag.IsEmpty())
+    {
+        g_psDebugHitNames[g_nDebugHitNames++] = m_sTag;
+        return this;
+    }
+    if (AsCGuiControl() != NULL)
+    {
+        if (AsCGuiControl()->AsButton() != NULL)
         {
-            g_psDebugHitNames[g_nDebugHitNames++] = m_sTag;
+            g_psDebugHitNames[g_nDebugHitNames++] =
+                AsCGuiControl()->AsButton()->m_cText.m_cParams.m_sText;
             return this;
         }
-        if (AsCGuiControl() != NULL)
+        if (AsCGuiControl()->AsLabel() != NULL)
         {
-            if (AsCGuiControl()->AsButton() != NULL)
-            {
-                g_psDebugHitNames[g_nDebugHitNames++] =
-                    AsCGuiControl()->AsButton()->m_cText.m_cParams.m_sText;
-                return this;
-            }
-            if (AsCGuiControl()->AsLabel() != NULL)
-            {
-                g_psDebugHitNames[g_nDebugHitNames++] =
-                    AsCGuiControl()->AsLabel()->m_cText.m_cParams.m_sText;
-                return this;
-            }
+            g_psDebugHitNames[g_nDebugHitNames++] =
+                AsCGuiControl()->AsLabel()->m_cText.m_cParams.m_sText;
+            return this;
         }
-        g_psDebugHitNames[g_nDebugHitNames++] = "";
     }
+    g_psDebugHitNames[g_nDebugHitNames++] = "";
     return this;
 }
 // PC 0x0051D150
@@ -481,7 +482,6 @@ void CGuiPanel::Draw(float fElapsed)
         }
     }
 }
-//
 //
 //
 //

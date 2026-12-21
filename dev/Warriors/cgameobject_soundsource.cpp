@@ -318,71 +318,72 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, int bInterr
                 }
             }
 
-            if (nCue != -1 && m_pSoundSet->m_pSoundBank->SelectSoundVariation(nCue, -1))
+            if (nCue == -1 || !(m_pSoundSet->m_pSoundBank->SelectSoundVariation(nCue, -1)))
             {
-                g_pExoSound->DoXACTWork();
-                CSoundCue* pCue = &m_cSoundSetCue;
-                m_cSoundSetCue.Stop(TRUE);
-                m_cSoundSetCue.Init();
-                if (bInterrupt)
+                return;
+            }
+            g_pExoSound->DoXACTWork();
+            CSoundCue* pCue = &m_cSoundSetCue;
+            m_cSoundSetCue.Stop(TRUE);
+            m_cSoundSetCue.Init();
+            if (bInterrupt)
+            {
+                pCue = &m_cOneShotCue;
+                m_cOneShotCue.Stop(TRUE);
+                m_cOneShotCue.Init();
+            }
+            else
+            {
+                if (m_cSoundSetCue.m_bPlaying && m_nSoundSetPriority > nPriority)
                 {
-                    pCue = &m_cOneShotCue;
-                    m_cOneShotCue.Stop(TRUE);
-                    m_cOneShotCue.Init();
-                }
-                else
-                {
-                    if (m_cSoundSetCue.m_bPlaying && m_nSoundSetPriority > nPriority)
-                    {
-                        return;
-                    }
-                    m_nSoundSetPriority = nPriority;
-                }
-
-                g_pExoSound->DoXACTWork();
-                pCue->m_pSoundBank = m_pSoundSet->m_pSoundBank;
-                pCue->m_nCue = nCue;
-                pCue->m_nVariation = -1;
-                if (!AssignVoice())
-                {
-                    pCue->Init();
                     return;
                 }
+                m_nSoundSetPriority = nPriority;
+            }
 
-                pCue->m_pSource = this;
-                int bOutOfRange = TRUE;
-                UpdateMaxDistance(pCue->GetMaxDistance(&bOutOfRange));
-                if (!GetCueWithinRangeOfListener(pCue))
-                {
-                    pCue->Init();
-                    return;
-                }
+            g_pExoSound->DoXACTWork();
+            pCue->m_pSoundBank = m_pSoundSet->m_pSoundBank;
+            pCue->m_nCue = nCue;
+            pCue->m_nVariation = -1;
+            if (!AssignVoice())
+            {
+                pCue->Init();
+                return;
+            }
 
-                int bObstruction = g_pExoSound->m_bSlowMode;
-                if (bObstruction && m_pParent->AsCPlayerCreature())
-                {
-                    bObstruction = FALSE;
-                }
+            pCue->m_pSource = this;
+            int bOutOfRange = TRUE;
+            UpdateMaxDistance(pCue->GetMaxDistance(&bOutOfRange));
+            if (!GetCueWithinRangeOfListener(pCue))
+            {
+                pCue->Init();
+                return;
+            }
 
-                _PCSoundCue* pPCCue = NULL;
-                CSoundSource* pSource = m_pVoice->m_pSoundSource;
-                if (pSource == NULL)
-                {
-                    Vector vPosition = m_vPosition;
-                    SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
-                    pSource = this;
-                }
+            int bObstruction = g_pExoSound->m_bSlowMode;
+            if (bObstruction && m_pParent->AsCPlayerCreature())
+            {
+                bObstruction = FALSE;
+            }
 
-                if (pCue->m_pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, bObstruction, nResult))
-                {
-                    pCue->m_pCue = pPCCue;
-                    AddSoundCue(pCue);
-                    pCue->m_bPlaying = TRUE;
-                }
-                else if (pPCCue)
-                {
-                    pCue->Init();
-                }
+            _PCSoundCue* pPCCue = NULL;
+            CSoundSource* pSource = m_pVoice->m_pSoundSource;
+            if (pSource == NULL)
+            {
+                Vector vPosition = m_vPosition;
+                SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
+                pSource = this;
+            }
+
+            if (pCue->m_pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, bObstruction, nResult))
+            {
+                pCue->m_pCue = pPCCue;
+                AddSoundCue(pCue);
+                pCue->m_bPlaying = TRUE;
+            }
+            else if (pPCCue)
+            {
+                pCue->Init();
             }
         }
     }
@@ -527,7 +528,7 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
         {
             for (int i = 0; i < pSoundBank->m_pData->m_lCues.num; i++)
             {
-                if (!_stricmp(pSoundBank->m_pData->m_lCues[i]->m_pCueData->m_sName.CStr(), (sCueName + CExoString("f")).CStr()))
+                if (!_stricmp(pSoundBank->m_pData->m_lCues.element[i]->m_pCueData->m_sName.CStr(), (sCueName + CExoString("f")).CStr()))
                 {
                     nCue = i;
                     break;
@@ -546,42 +547,38 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
             pCue->m_pVOSoundBank = pVOSoundBank;
             pCue->m_pSoundBank = pSoundBank;
             pCue->m_nVariation = -1;
-            if (AssignVoice())
+            if (!AssignVoice())
             {
-                pCue->m_pSource = this;
-                int bOutOfRange = FALSE;
-                UpdateMaxDistance(pCue->GetMaxDistance(&bOutOfRange));
-                if (GetCueWithinRangeOfListener(pCue))
+                pCue->Init();
+                return nResult;
+            }
+            pCue->m_pSource = this;
+            int bOutOfRange = FALSE;
+            UpdateMaxDistance(pCue->GetMaxDistance(&bOutOfRange));
+            if (!GetCueWithinRangeOfListener(pCue))
+            {
+                if (bOutOfRange)
                 {
-                    _PCSoundCue* pPCCue = NULL;
-                    CSoundSource* pSource = pCue->m_pSource->m_pVoice->m_pSoundSource;
-                    if (pSource == NULL)
-                    {
-                        SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", m_vPosition.m_fX, m_vPosition.m_fY, m_vPosition.m_fZ);
-                        pSource = this;
-                    }
+                    *pOutOfRange = TRUE;
+                }
+                pCue->Init();
+                return nResult;
+            }
+            _PCSoundCue* pPCCue = NULL;
+            CSoundSource* pSource = pCue->m_pSource->m_pVoice->m_pSoundSource;
+            if (pSource == NULL)
+            {
+                SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", m_vPosition.m_fX, m_vPosition.m_fY, m_vPosition.m_fZ);
+                pSource = this;
+            }
 
-                    if (pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, g_pExoSound->m_bSlowMode, nResult))
-                    {
-                        pCue->m_pCue = pPCCue;
-                        SOUNDAPI_SetNotification(pPCCue->m_nNotification, -1, pPCCue, pSoundBank);
-                        AddSoundCue(pCue);
-                        pCue->m_bPlaying = TRUE;
-                        pVOSoundBank->m_nReferences++;
-                    }
-                    else
-                    {
-                        pCue->Init();
-                    }
-                }
-                else
-                {
-                    if (bOutOfRange)
-                    {
-                        *pOutOfRange = TRUE;
-                    }
-                    pCue->Init();
-                }
+            if (pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, g_pExoSound->m_bSlowMode, nResult))
+            {
+                pCue->m_pCue = pPCCue;
+                SOUNDAPI_SetNotification(pPCCue->m_nNotification, -1, pPCCue, pSoundBank);
+                AddSoundCue(pCue);
+                pCue->m_bPlaying = TRUE;
+                pVOSoundBank->m_nReferences++;
             }
             else
             {

@@ -197,7 +197,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
             int i = 0;
             while (i < m_lEffects.num)
             {
-                CGameEffect* pOther = m_lEffects[i];
+                CGameEffect* pOther = m_lEffects.element[i];
                 unsigned short nOtherDurationType;
                 if (pOther == NULL ||
                     ((nOtherDurationType = pOther->m_nSubType & CGameEffect::DURATION_MASK) != CGameEffect::DURATION_TYPE_TEMPORARY &&

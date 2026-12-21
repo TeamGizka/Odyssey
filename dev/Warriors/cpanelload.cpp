@@ -1021,14 +1021,12 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
         m_lbGames.AddControls(lSaves, TRUE, FALSE, FALSE, TRUE);
         m_lbGames.SetSelectedControl(0, FALSE);
         OnEnterButton(m_lbGames.GetSelectedControl(), 0);
-        if (nNumSaves > 0)
-        {
-            m_btnDelete.m_cText.m_cEventScheduler.AddEventFade(1.0f, 1.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        }
-        else
+        if (nNumSaves <= 0)
         {
             m_btnDelete.m_cText.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            return;
         }
+        m_btnDelete.m_cText.m_cEventScheduler.AddEventFade(1.0f, 1.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
 }
 

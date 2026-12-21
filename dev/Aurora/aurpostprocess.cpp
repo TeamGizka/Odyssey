@@ -1899,48 +1899,46 @@ void MdlNodeWeaponTrail::InternalPostProcess(int nPass, MdlNode* pRoot)
     }
     else if (nPass == 0 && m_nVertexCount <= 0)
     {
-        if (VerifyValidTriMeshDataDispatch())
-        {
-            PostProcessAsciiVertices();
-            CreateProcessedVerticesDispatch();
-            m_nVertexCount = WEAPONTRAIL_ASCII_VERTICES;
-            m_pVertexPositions = (Vector*)new char[m_nVertexCount * sizeof(Vector)];
-            m_pVertexNormals = (Vector*)new char[m_nVertexCount * sizeof(Vector)];
-            m_pTextureCoordinates = new float[m_nVertexCount * 2];
-            m_nTextureCount++;
-            int nVertex;
-            for (nVertex = 0; nVertex < WEAPONTRAIL_ASCII_VERTICES; nVertex++)
-            {
-                int nAscii = 0;
-                while ((int)(m_pPostProcess->m_lColors[nAscii].m_fX * 255.0f + 0.5f) != nVertex)
-                {
-                    nAscii++;
-                }
-                m_pTextureCoordinates[2 * nVertex] = m_pPostProcess->m_lTextureCoordinates0[nAscii].m_fX;
-                m_pTextureCoordinates[2 * nVertex + 1] = m_pPostProcess->m_lTextureCoordinates0[nAscii].m_fY;
-                m_pVertexPositions[nVertex] = m_pPostProcess->m_lPositions[nAscii];
-            }
-            for (nVertex = 0; nVertex < WEAPONTRAIL_ASCII_VERTICES; nVertex++)
-            {
-                int nFirst = nVertex;
-                if (nVertex / 2 == 1)
-                {
-                    nFirst -= 2;
-                }
-                if (nFirst % 2 == 1)
-                {
-                    nFirst -= 1;
-                }
-                m_pVertexNormals[nVertex] = NormalOf(m_pVertexPositions[nFirst], m_pVertexPositions[nFirst + 2],
-                                                     m_pVertexPositions[nFirst + 1]);
-            }
-            m_nVertexStride = 0;
-            RemoveTemporaryArraysDispatch();
-        }
-        else
+        if (!VerifyValidTriMeshDataDispatch())
         {
             RemoveTemporaryArraysDispatch();
+            return;
         }
+        PostProcessAsciiVertices();
+        CreateProcessedVerticesDispatch();
+        m_nVertexCount = WEAPONTRAIL_ASCII_VERTICES;
+        m_pVertexPositions = (Vector*)new char[m_nVertexCount * sizeof(Vector)];
+        m_pVertexNormals = (Vector*)new char[m_nVertexCount * sizeof(Vector)];
+        m_pTextureCoordinates = new float[m_nVertexCount * 2];
+        m_nTextureCount++;
+        int nVertex;
+        for (nVertex = 0; nVertex < WEAPONTRAIL_ASCII_VERTICES; nVertex++)
+        {
+            int nAscii = 0;
+            while ((int)(m_pPostProcess->m_lColors[nAscii].m_fX * 255.0f + 0.5f) != nVertex)
+            {
+                nAscii++;
+            }
+            m_pTextureCoordinates[2 * nVertex] = m_pPostProcess->m_lTextureCoordinates0[nAscii].m_fX;
+            m_pTextureCoordinates[2 * nVertex + 1] = m_pPostProcess->m_lTextureCoordinates0[nAscii].m_fY;
+            m_pVertexPositions[nVertex] = m_pPostProcess->m_lPositions[nAscii];
+        }
+        for (nVertex = 0; nVertex < WEAPONTRAIL_ASCII_VERTICES; nVertex++)
+        {
+            int nFirst = nVertex;
+            if (nVertex / 2 == 1)
+            {
+                nFirst -= 2;
+            }
+            if (nFirst % 2 == 1)
+            {
+                nFirst -= 1;
+            }
+            m_pVertexNormals[nVertex] = NormalOf(m_pVertexPositions[nFirst], m_pVertexPositions[nFirst + 2],
+                                                 m_pVertexPositions[nFirst + 1]);
+        }
+        m_nVertexStride = 0;
+        RemoveTemporaryArraysDispatch();
     }
 }
 
@@ -2169,134 +2167,132 @@ void MdlNodeCloth::InternalPostProcess(int nPass, MdlNode* pRoot)
     }
     else if (nPass == 0)
     {
-        if (VerifyValidTriMeshDataDispatch())
+        if (!VerifyValidTriMeshDataDispatch())
         {
-            int nCenter = 0;
-            Vector vCenter;
-            MdlNodeTriMesh::InternalPostProcess(0, pRoot);
-            unsigned char* pBuffer = (unsigned char*)D3DRender::LockPool(m_pModel->AsModel()->m_nVertexPool, 0, 0,
-                                                                         D3DLOCK_DISCARD);
-            int nVertices = m_nVertexCount;
-            int i;
-            for (i = 0; i < nVertices; i++)
+            RemoveTemporaryArraysDispatch();
+            return;
+        }
+        int nCenter = 0;
+        Vector vCenter;
+        MdlNodeTriMesh::InternalPostProcess(0, pRoot);
+        unsigned char* pBuffer = (unsigned char*)D3DRender::LockPool(m_pModel->AsModel()->m_nVertexPool, 0, 0,
+                                                                     D3DLOCK_DISCARD);
+        int nVertices = m_nVertexCount;
+        int i;
+        for (i = 0; i < nVertices; i++)
+        {
+            vCenter = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
+        }
+        vCenter = vCenter / (float)nVertices;
+        float fClosest = 100000000.0f;
+        float fFarthest = 0.0f;
+        for (i = 0; i < m_nVertexCount; i++)
+        {
+            Vector& vPosition = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
+            float fDistance = magnitude(vPosition - vCenter);
+            if (fDistance < fClosest)
             {
-                vCenter = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
+                fClosest = fDistance;
+                nCenter = i;
             }
-            vCenter = vCenter / (float)nVertices;
-            float fClosest = 100000000.0f;
-            float fFarthest = 0.0f;
-            for (i = 0; i < m_nVertexCount; i++)
+            if (fDistance > fFarthest)
             {
-                Vector& vPosition = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
-                float fDistance = magnitude(vPosition - vCenter);
-                if (fDistance < fClosest)
-                {
-                    fClosest = fDistance;
-                    nCenter = i;
-                }
-                if (fDistance > fFarthest)
-                {
-                    fFarthest = fDistance;
-                }
+                fFarthest = fDistance;
             }
-            m_fSphereRadius = fFarthest + fClosest;
-            m_nCenterVertex = nCenter;
-            m_pVertexPositions = (Vector*)new char[m_nVertexCount * sizeof(Vector)];
-            for (i = 0; i < m_nVertexCount; i++)
-            {
-                m_pVertexPositions[i] = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
-            }
-            D3DRender::UnlockPool(m_pModel->AsModel()->m_nVertexPool);
+        }
+        m_fSphereRadius = fFarthest + fClosest;
+        m_nCenterVertex = nCenter;
+        m_pVertexPositions = (Vector*)new char[m_nVertexCount * sizeof(Vector)];
+        for (i = 0; i < m_nVertexCount; i++)
+        {
+            m_pVertexPositions[i] = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
+        }
+        D3DRender::UnlockPool(m_pModel->AsModel()->m_nVertexPool);
 
-            for (i = 0; i < m_lFaces.m_nCount; i++)
+        for (i = 0; i < m_lFaces.m_nCount; i++)
+        {
+            NormalCalc calc;
+            calc.m_nVertex = m_lFaces[i].m_anVertexIndices[0];
+            calc.m_nFirst = m_lFaces[i].m_anVertexIndices[1];
+            calc.m_nSecond = m_lFaces[i].m_anVertexIndices[2];
+            if (!m_lNormalCalcs.Contains(calc))
             {
-                NormalCalc calc;
-                calc.m_nVertex = m_lFaces[i].m_anVertexIndices[0];
-                calc.m_nFirst = m_lFaces[i].m_anVertexIndices[1];
-                calc.m_nSecond = m_lFaces[i].m_anVertexIndices[2];
-                if (!m_lNormalCalcs.Contains(calc))
-                {
-                    m_lNormalCalcs.Add(calc);
-                }
-                calc.m_nVertex = m_lFaces[i].m_anVertexIndices[1];
-                calc.m_nFirst = m_lFaces[i].m_anVertexIndices[2];
-                calc.m_nSecond = m_lFaces[i].m_anVertexIndices[0];
-                if (!m_lNormalCalcs.Contains(calc))
-                {
-                    m_lNormalCalcs.Add(calc);
-                }
-                calc.m_nVertex = m_lFaces[i].m_anVertexIndices[2];
-                calc.m_nFirst = m_lFaces[i].m_anVertexIndices[0];
-                calc.m_nSecond = m_lFaces[i].m_anVertexIndices[1];
-                if (!m_lNormalCalcs.Contains(calc))
-                {
-                    m_lNormalCalcs.Add(calc);
-                }
+                m_lNormalCalcs.Add(calc);
             }
-            m_lVertexFaces.SetSize(m_nVertexCount);
-            for (i = 0; i < m_nVertexCount; i++)
+            calc.m_nVertex = m_lFaces[i].m_anVertexIndices[1];
+            calc.m_nFirst = m_lFaces[i].m_anVertexIndices[2];
+            calc.m_nSecond = m_lFaces[i].m_anVertexIndices[0];
+            if (!m_lNormalCalcs.Contains(calc))
             {
-                for (int nFace = 0; nFace < m_lFaces.m_nCount; nFace++)
-                {
-                    MaxFace& face = m_lFaces[nFace];
-                    if (face.m_anVertexIndices[0] == i || face.m_anVertexIndices[1] == i ||
-                        face.m_anVertexIndices[2] == i)
-                    {
-                        m_lVertexFaces[i].Add(nFace);
-                    }
-                }
+                m_lNormalCalcs.Add(calc);
             }
-            m_lPreviousPositions.SetSize(m_nVertexCount);
-            m_lBoundsVertices.m_nCount = 0;
-            float fBoundsDistance = (0.2f * 0.5f) * (0.2f * 0.5f);
-            for (i = 0; i < m_nVertexCount; i++)
+            calc.m_nVertex = m_lFaces[i].m_anVertexIndices[2];
+            calc.m_nFirst = m_lFaces[i].m_anVertexIndices[0];
+            calc.m_nSecond = m_lFaces[i].m_anVertexIndices[1];
+            if (!m_lNormalCalcs.Contains(calc))
             {
-                int nBound;
-                for (nBound = 0; nBound < m_lBoundsVertices.m_nCount; nBound++)
-                {
-                    Vector vDelta = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset +
-                                               m_lBoundsVertices[nBound] * m_nVertexStride) -
-                                    *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
-                    if (vDelta * vDelta < fBoundsDistance)
-                    {
-                        break;
-                    }
-                }
-                if (nBound == m_lBoundsVertices.m_nCount)
-                {
-                    m_lBoundsVertices.Add(i);
-                }
+                m_lNormalCalcs.Add(calc);
             }
-            for (i = 0; i < m_lFixedConstraints.m_nCount; i++)
+        }
+        m_lVertexFaces.SetSize(m_nVertexCount);
+        for (i = 0; i < m_nVertexCount; i++)
+        {
+            for (int nFace = 0; nFace < m_lFaces.m_nCount; nFace++)
             {
-                ClothConstraint& constraint = m_lFixedConstraints[i];
-                if (constraint.m_fRestLength < 0.001f)
+                MaxFace& face = m_lFaces[nFace];
+                if (face.m_anVertexIndices[0] == i || face.m_anVertexIndices[1] == i ||
+                    face.m_anVertexIndices[2] == i)
                 {
-                    Vector vFirst = m_pVertexPositions[constraint.m_nVertex1];
-                    Vector vSecond = m_pVertexPositions[constraint.m_nVertex2];
-                    sprintf(sBuffer, "Cloth node %s, fixed constraint between vertex at (%f,%f,%f) and vertex at (%f,%f,%f) has too small of a restdist (%f).  Setting to %f.",
-                            TranslateNodeName(), vFirst.m_fX, vFirst.m_fY, vFirst.m_fZ, vSecond.m_fX, vSecond.m_fY,
-                            vSecond.m_fZ, constraint.m_fRestLength, 0.001f);
-                    constraint.m_fRestLength = 0.001f;
-                }
-            }
-            for (i = 0; i < m_lMovableConstraints.m_nCount; i++)
-            {
-                ClothConstraint& constraint = m_lMovableConstraints[i];
-                if (constraint.m_fRestLength < 0.001f)
-                {
-                    Vector vFirst = m_pVertexPositions[constraint.m_nVertex1];
-                    Vector vSecond = m_pVertexPositions[constraint.m_nVertex2];
-                    sprintf(sBuffer, "Cloth node %s, movable constraint between vertex at (%f,%f,%f) and vertex at (%f,%f,%f) has too small of a restdist (%f).  Setting to %f.",
-                            TranslateNodeName(), vFirst.m_fX, vFirst.m_fY, vFirst.m_fZ, vSecond.m_fX, vSecond.m_fY,
-                            vSecond.m_fZ, constraint.m_fRestLength, 0.001f);
-                    constraint.m_fRestLength = 0.001f;
+                    m_lVertexFaces[i].Add(nFace);
                 }
             }
         }
-        else
+        m_lPreviousPositions.SetSize(m_nVertexCount);
+        m_lBoundsVertices.m_nCount = 0;
+        float fBoundsDistance = (0.2f * 0.5f) * (0.2f * 0.5f);
+        for (i = 0; i < m_nVertexCount; i++)
         {
-            RemoveTemporaryArraysDispatch();
+            int nBound;
+            for (nBound = 0; nBound < m_lBoundsVertices.m_nCount; nBound++)
+            {
+                Vector vDelta = *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset +
+                                           m_lBoundsVertices[nBound] * m_nVertexStride) -
+                                *(Vector*)(pBuffer + m_nPositionOffset + m_nVertexOffset + i * m_nVertexStride);
+                if (vDelta * vDelta < fBoundsDistance)
+                {
+                    break;
+                }
+            }
+            if (nBound == m_lBoundsVertices.m_nCount)
+            {
+                m_lBoundsVertices.Add(i);
+            }
+        }
+        for (i = 0; i < m_lFixedConstraints.m_nCount; i++)
+        {
+            ClothConstraint& constraint = m_lFixedConstraints[i];
+            if (constraint.m_fRestLength < 0.001f)
+            {
+                Vector vFirst = m_pVertexPositions[constraint.m_nVertex1];
+                Vector vSecond = m_pVertexPositions[constraint.m_nVertex2];
+                sprintf(sBuffer, "Cloth node %s, fixed constraint between vertex at (%f,%f,%f) and vertex at (%f,%f,%f) has too small of a restdist (%f).  Setting to %f.",
+                        TranslateNodeName(), vFirst.m_fX, vFirst.m_fY, vFirst.m_fZ, vSecond.m_fX, vSecond.m_fY,
+                        vSecond.m_fZ, constraint.m_fRestLength, 0.001f);
+                constraint.m_fRestLength = 0.001f;
+            }
+        }
+        for (i = 0; i < m_lMovableConstraints.m_nCount; i++)
+        {
+            ClothConstraint& constraint = m_lMovableConstraints[i];
+            if (constraint.m_fRestLength < 0.001f)
+            {
+                Vector vFirst = m_pVertexPositions[constraint.m_nVertex1];
+                Vector vSecond = m_pVertexPositions[constraint.m_nVertex2];
+                sprintf(sBuffer, "Cloth node %s, movable constraint between vertex at (%f,%f,%f) and vertex at (%f,%f,%f) has too small of a restdist (%f).  Setting to %f.",
+                        TranslateNodeName(), vFirst.m_fX, vFirst.m_fY, vFirst.m_fZ, vSecond.m_fX, vSecond.m_fY,
+                        vSecond.m_fZ, constraint.m_fRestLength, 0.001f);
+                constraint.m_fRestLength = 0.001f;
+            }
         }
     }
 }

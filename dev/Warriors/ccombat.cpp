@@ -280,41 +280,42 @@ BOOL CCombat::CheckSelectNewTarget()
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    if (pPlayer->m_bTargetLock)
+    if (!pPlayer->m_bTargetLock)
     {
-        if (pPlayer->GetMainCombatTarget() == CObjectId::INVALID_OID)
+        return FALSE;
+    }
+    if (pPlayer->GetMainCombatTarget() == CObjectId::INVALID_OID)
+    {
+        return TRUE;
+    }
+    if (!pCampaign->GetGameObject(pPlayer->GetMainCombatTarget()))
+    {
+        return TRUE;
+    }
+    if (pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNTARGETABLE))
+    {
+        return TRUE;
+    }
+    if (!pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable())
+    {
+        CCreature* pTarget = pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCCreature();
+        if (pTarget->GetIsStunnedOrKnockedDown())
         {
-            return TRUE;
-        }
-        if (!pCampaign->GetGameObject(pPlayer->GetMainCombatTarget()))
-        {
-            return TRUE;
-        }
-        if (pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNTARGETABLE))
-        {
-            return TRUE;
-        }
-        if (!pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable())
-        {
-            CCreature* pTarget = pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCCreature();
-            if (pTarget->GetIsStunnedOrKnockedDown())
+            if (!pPlayer->GetIsStunnedOrKnockedDown())
             {
-                if (!pPlayer->GetIsStunnedOrKnockedDown())
-                {
-                    pPlayer->m_pCombatAnimation->ResetExcludingMeta(FALSE, FALSE);
-                }
-                return TRUE;
+                pPlayer->m_pCombatAnimation->ResetExcludingMeta(FALSE, FALSE);
             }
-            if (pTarget->GetStatus(STATUS_STUNNED) || pTarget->GetCGameObject_AI()->m_nFaction == STANDARD_FACTION_NEUTRAL)
-            {
-                return TRUE;
-            }
+            return TRUE;
         }
-        if (pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable() &&
-            pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable()->m_nState == ARTPLACEABLE_STATE_DESTROYED)
+        if (pTarget->GetStatus(STATUS_STUNNED) || pTarget->GetCGameObject_AI()->m_nFaction == STANDARD_FACTION_NEUTRAL)
         {
             return TRUE;
         }
+    }
+    if (pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable() &&
+        pCampaign->GetGameObject(pPlayer->GetMainCombatTarget())->AsCArtPlaceable()->m_nState == ARTPLACEABLE_STATE_DESTROYED)
+    {
+        return TRUE;
     }
     return FALSE;
 }
@@ -613,7 +614,6 @@ void CCombat::CombatCameraUpdate()
 //
 //
 //
-//
 
 // PC 0x00434B90
 void CCombat::SelectNextCombatTarget(int bLeft)
@@ -741,21 +741,19 @@ unsigned short CCombat::GetCombatState()
     if (pPlayer->m_nCombatState)
     {
         nState = COMBAT_STATE_FIGHTING;
+        return nState;
     }
-    else
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    if (pCampaign->GetActiveArea())
     {
-        CCampaign* pCampaign = g_pAppBase->GetCampaign();
-        if (pCampaign->GetActiveArea())
+        unsigned int nIterator;
+        unsigned int nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
+        for (CTrigger* pTrigger = (CTrigger*)pCampaign->GetFirst(nArea, OBJECT_TYPE_TRIGGER, nIterator); pTrigger; pTrigger = (CTrigger*)pCampaign->GetNext(nArea, OBJECT_TYPE_TRIGGER, nIterator))
         {
-            unsigned int nIterator;
-            unsigned int nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
-            for (CTrigger* pTrigger = (CTrigger*)pCampaign->GetFirst(nArea, OBJECT_TYPE_TRIGGER, nIterator); pTrigger; pTrigger = (CTrigger*)pCampaign->GetNext(nArea, OBJECT_TYPE_TRIGGER, nIterator))
+            if (pTrigger->m_pCombatAreaInfo)
             {
-                if (pTrigger->m_pCombatAreaInfo)
-                {
-                    nState = COMBAT_STATE_IN_AREA;
-                    break;
-                }
+                nState = COMBAT_STATE_IN_AREA;
+                break;
             }
         }
     }

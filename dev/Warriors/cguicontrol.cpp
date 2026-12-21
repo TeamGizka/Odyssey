@@ -3023,10 +3023,11 @@ short CGuiListBox::GetTopForVisibleUnequal(short nItem)
                 return nTop;
             }
         }
-        if (m_bClipItems && nTop < nItem)
+        if (!m_bClipItems || nTop >= nItem)
         {
-            nTop++;
+            return nTop;
         }
+        nTop++;
     }
     return nTop;
 }
@@ -3528,7 +3529,6 @@ void CGui3DSceneView::Draw(float fElapsed)
 //
 //
 //
-//
 // PC 0x00523BD0
 void CGuiListBox::SetPadding(int nPadding)
 {
@@ -3646,7 +3646,7 @@ void CGuiListBox::OrganizeControls()
         }
         else
         {
-            CGuiLabel* pLabel = m_lItems[0]->AsLabel();
+            CGuiLabel* pLabel = m_lItems.element[0]->AsLabel();
             if (pLabel)
             {
                 int nFontHeight = pLabel->m_cText.GetFontHeight();

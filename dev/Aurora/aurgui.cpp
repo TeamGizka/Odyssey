@@ -563,29 +563,7 @@ void CAurGUIImageInternal::SetupDrawingVertices(RenderVertexVT* pVertices, int& 
     pVertices[1].position[0] = fX;
     pVertices[1].position[1] = fBottom;
     pVertices[1].position[2] = 0.0f;
-    if (bSplitHalves)
-    {
-        float fMiddle = fWidth * 0.5f + fX;
-        pVertices[2].position[0] = fMiddle;
-        pVertices[2].position[1] = fBottom;
-        pVertices[2].position[2] = 0.0f;
-        pVertices[3].position[0] = fMiddle;
-        pVertices[3].position[1] = fTop;
-        pVertices[3].position[2] = 0.0f;
-        pVertices[4].position[0] = fMiddle;
-        pVertices[4].position[1] = fTop;
-        pVertices[4].position[2] = 0.0f;
-        pVertices[5].position[0] = fMiddle;
-        pVertices[5].position[1] = fBottom;
-        pVertices[5].position[2] = 0.0f;
-        float fRight = fX + fWidth;
-        pVertices[6].position[0] = fRight;
-        pVertices[6].position[1] = fBottom;
-        pVertices[6].position[2] = 0.0f;
-        pVertices[7].position[0] = fRight;
-        pVertices[7].position[1] = fTop;
-    }
-    else
+    if (!bSplitHalves)
     {
         float fRight = fX + fWidth;
         pVertices[2].position[0] = fRight;
@@ -593,7 +571,27 @@ void CAurGUIImageInternal::SetupDrawingVertices(RenderVertexVT* pVertices, int& 
         pVertices[2].position[2] = 0.0f;
         pVertices[3].position[0] = fRight;
         pVertices[3].position[1] = fTop;
+        return;
     }
+    float fMiddle = fWidth * 0.5f + fX;
+    pVertices[2].position[0] = fMiddle;
+    pVertices[2].position[1] = fBottom;
+    pVertices[2].position[2] = 0.0f;
+    pVertices[3].position[0] = fMiddle;
+    pVertices[3].position[1] = fTop;
+    pVertices[3].position[2] = 0.0f;
+    pVertices[4].position[0] = fMiddle;
+    pVertices[4].position[1] = fTop;
+    pVertices[4].position[2] = 0.0f;
+    pVertices[5].position[0] = fMiddle;
+    pVertices[5].position[1] = fBottom;
+    pVertices[5].position[2] = 0.0f;
+    float fRight = fX + fWidth;
+    pVertices[6].position[0] = fRight;
+    pVertices[6].position[1] = fBottom;
+    pVertices[6].position[2] = 0.0f;
+    pVertices[7].position[0] = fRight;
+    pVertices[7].position[1] = fTop;
 }
 
 // PC 0x005DB380
@@ -1382,81 +1380,84 @@ int CAurGUIStringInternal::GetIdealPixelWidth(int nLines)
     CMetaFont* pMetaFont = m_cCacheFontManager->GetMetaFont(m_nFont);
     CFontCache* pFontCache = m_cCacheFontManager->GetFontCache(m_nFont);
     int nWidth = 0;
-    if (ForceLoad())
+    if (!ForceLoad())
     {
-        float fTotalWidth = 0.0f;
-        wchar_t* pChar;
-        for (pChar = m_sString; *pChar; pChar++)
+        return nWidth;
+    }
+    float fTotalWidth = 0.0f;
+    wchar_t* pChar;
+    pChar = m_sString;
+        while (*pChar)
+    {
+        CharPair cPair;
+        cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
+        cPair.m_wChar = *pChar;
+        float fFontScale = pMetaFont->IsEaChar(cPair.m_wChar) ? pMetaFont->m_fEaScale : pMetaFont->m_fScale;
+        CharInfo* pInfo = pFontCache->GetChar(cPair);
+        if (pInfo && *pChar != L'\n')
+            fTotalWidth += fFontScale * ((pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * m_fScale);
+            pChar++;
+    }
+
+    nWidth = (int)ceil(((int)ceil(fTotalWidth) + 1.0f) / nLines);
+    if (nWidth < 30)
+        nWidth = 30;
+
+    List<int> lstLineWidth(m_lstLineWidth);
+    List<int> lstLineLength(m_lstLineLength);
+    WrapStrings(nWidth);
+    if (m_lstLineLength.m_nCount > nLines)
+    {
+        pChar = m_sString;
+        for (int i = 0; i < m_lstLineLength.m_nCount - 1; i++)
+        {
+            int nLength = m_lstLineLength[i];
+            if (nLength <= 0)
+                nLength = -nLength;
+            else if (i != 0)
+                nLength -= m_lstLineLength[i - 1];
+            pChar += nLength;
+        }
+
+        float fRestWidth = 0.0f;
+        for (; *pChar; pChar++)
         {
             CharPair cPair;
             cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
             cPair.m_wChar = *pChar;
             float fFontScale = pMetaFont->IsEaChar(cPair.m_wChar) ? pMetaFont->m_fEaScale : pMetaFont->m_fScale;
             CharInfo* pInfo = pFontCache->GetChar(cPair);
-            if (pInfo && *pChar != L'\n')
-                fTotalWidth += fFontScale * ((pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * m_fScale);
+            fRestWidth += fFontScale * ((pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * m_fScale);
         }
 
-        nWidth = (int)ceil(((int)ceil(fTotalWidth) + 1.0f) / nLines);
-        if (nWidth < 30)
-            nWidth = 30;
-
-        List<int> lstLineWidth(m_lstLineWidth);
-        List<int> lstLineLength(m_lstLineLength);
-        WrapStrings(nWidth);
-        if (m_lstLineLength.m_nCount > nLines)
+        int nRestWidth = (int)ceil(fRestWidth);
+        if (nRestWidth >= 5)
         {
-            pChar = m_sString;
-            for (int i = 0; i < m_lstLineLength.m_nCount - 1; i++)
+            int nHigh = nRestWidth + nWidth + 5;
+            int nLow = nWidth + 1;
+            while (true)
             {
-                int nLength = m_lstLineLength[i];
-                if (nLength <= 0)
-                    nLength = -nLength;
-                else if (i != 0)
-                    nLength -= m_lstLineLength[i - 1];
-                pChar += nLength;
-            }
-
-            float fRestWidth = 0.0f;
-            for (; *pChar; pChar++)
-            {
-                CharPair cPair;
-                cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
-                cPair.m_wChar = *pChar;
-                float fFontScale = pMetaFont->IsEaChar(cPair.m_wChar) ? pMetaFont->m_fEaScale : pMetaFont->m_fScale;
-                CharInfo* pInfo = pFontCache->GetChar(cPair);
-                fRestWidth += fFontScale * ((pInfo->m_nABCWidthA + pInfo->m_nABCWidthB + pInfo->m_nABCWidthC) * m_fScale);
-            }
-
-            int nRestWidth = (int)ceil(fRestWidth);
-            if (nRestWidth >= 5)
-            {
-                int nHigh = nRestWidth + nWidth + 5;
-                int nLow = nWidth + 1;
-                while (true)
+                nWidth = (nLow + nHigh) / 2;
+                WrapStrings(nWidth);
+                if (m_lstLineLength.m_nCount > nLines)
                 {
-                    nWidth = (nLow + nHigh) / 2;
-                    WrapStrings(nWidth);
-                    if (m_lstLineLength.m_nCount > nLines)
-                    {
-                        nLow = nWidth + 1;
-                    }
-                    else
-                    {
-                        nHigh = nWidth;
-                        if (nWidth - nLow <= 5)
-                            break;
-                    }
+                    nLow = nWidth + 1;
+                }
+                else
+                {
+                    nHigh = nWidth;
+                    if (nWidth - nLow <= 5)
+                        break;
                 }
             }
-            else
-            {
-                nWidth += nRestWidth;
-            }
         }
-        m_lstLineWidth = lstLineWidth;
-        m_lstLineLength = lstLineLength;
+        else
+        {
+            nWidth += nRestWidth;
+        }
     }
+    m_lstLineWidth = lstLineWidth;
+    m_lstLineLength = lstLineLength;
     return nWidth;
 }
 

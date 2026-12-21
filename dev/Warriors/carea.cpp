@@ -1397,22 +1397,20 @@ void CArea::InitFogOfWar()
     if (fWidth == 0.0f || fHeight == 0.0f)
     {
         m_ppFogOfWar = NULL;
+        return;
     }
-    else
+    m_fFogOfWarScaleX = FOG_OF_WAR_MAP_WIDTH / fWidth;
+    m_fFogOfWarScaleY = FOG_OF_WAR_MAP_HEIGHT / fHeight;
+    if (!m_nFogOfWarWidth || !m_nFogOfWarHeight)
     {
-        m_fFogOfWarScaleX = FOG_OF_WAR_MAP_WIDTH / fWidth;
-        m_fFogOfWarScaleY = FOG_OF_WAR_MAP_HEIGHT / fHeight;
-        if (!m_nFogOfWarWidth || !m_nFogOfWarHeight)
-        {
-            m_nFogOfWarHeight = (int)ceil(fHeight);
-            m_nFogOfWarWidth = (int)ceil(m_fWorldWidth);
-            AllocFogOfWar();
-        }
-        m_nFogOfWarDirtyLeft = 0;
-        m_nFogOfWarDirtyTop = 0;
-        m_nFogOfWarDirtyRight = m_nFogOfWarWidth;
-        m_nFogOfWarDirtyBottom = m_nFogOfWarHeight;
+        m_nFogOfWarHeight = (int)ceil(fHeight);
+        m_nFogOfWarWidth = (int)ceil(m_fWorldWidth);
+        AllocFogOfWar();
     }
+    m_nFogOfWarDirtyLeft = 0;
+    m_nFogOfWarDirtyTop = 0;
+    m_nFogOfWarDirtyRight = m_nFogOfWarWidth;
+    m_nFogOfWarDirtyBottom = m_nFogOfWarHeight;
 }
 
 // PC 0x004AF980
@@ -1489,6 +1487,8 @@ int CArea::GetRoomIndex(const Vector& vPosition)
     return -1;
 }
 
+//
+//
 //
 //
 //

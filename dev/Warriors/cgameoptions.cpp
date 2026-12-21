@@ -240,10 +240,11 @@ void CGameOptions::AddMGWeapon(int nWeapon)
 // PC 0x00457210
 int CGameOptions::GetMGHighScore(unsigned int nMinigame)
 {
-    if (nMinigame >= GAMEOPTIONS_NUM_MG_HIGHSCORES)
+    if (nMinigame < GAMEOPTIONS_NUM_MG_HIGHSCORES)
     {
-        return -1;
+        return m_anMGHighScore[nMinigame];
     }
+    return -1;
     return m_anMGHighScore[nMinigame];
 }
 

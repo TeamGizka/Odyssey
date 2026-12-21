@@ -2304,21 +2304,22 @@ void D3DRender::GenProgramsNV(unsigned int nCount, unsigned int* pnPrograms)
 bool VertexProgram::CreateDeviceShaderFromAssembled(void* pData, int nSize)
 {
     bool bResult = true;
-    if (!m_bLoaded)
+    if (m_bLoaded)
     {
-        unsigned int nProgram;
-        D3DRender::GenProgramsNV(1, &nProgram);
-        D3DRender::BindVertexProgram(nProgram);
-        bResult = D3DRender::LoadByteCodeProgramNV(nProgram, pData, nSize, m_pDeclaration);
-        if (bResult)
-        {
-            m_nProgram = nProgram;
-            m_bLoaded = true;
-        }
-        else
-        {
-            D3DRender::DeleteProgramsNV(1, &nProgram);
-        }
+        return bResult;
+    }
+    unsigned int nProgram;
+    D3DRender::GenProgramsNV(1, &nProgram);
+    D3DRender::BindVertexProgram(nProgram);
+    bResult = D3DRender::LoadByteCodeProgramNV(nProgram, pData, nSize, m_pDeclaration);
+    if (bResult)
+    {
+        m_nProgram = nProgram;
+        m_bLoaded = true;
+    }
+    else
+    {
+        D3DRender::DeleteProgramsNV(1, &nProgram);
     }
     return bResult;
 }

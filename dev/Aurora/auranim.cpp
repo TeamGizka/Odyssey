@@ -494,38 +494,39 @@ int PartDanglyBone::RotateOutOfCollisionSphere(PartCollision* pCollision, const 
                 fSign *= -1.0f;
             }
         }
-        if (fAngle <= fLength && fAngle >= 0.0f)
+        if (fAngle > fLength || fAngle < 0.0f)
         {
-            vBoneEnd = cosf(fAngle) * vBone + sinf(fAngle) * vPerpendicular;
-            vDistance = vBoneEnd - vCenter;
-            if (!(vDistance * vDistance <= fRadiusSquared))
+            return 2;
+        }
+        vBoneEnd = cosf(fAngle) * vBone + sinf(fAngle) * vPerpendicular;
+        vDistance = vBoneEnd - vCenter;
+        if (!(vDistance * vDistance <= fRadiusSquared))
+        {
+            *pfAngle = fAngle;
+            return 0;
+        }
+        float fHigh = fAngle + 0.0087266462f < fLength ? fAngle + 0.0087266462f : fLength;
+        vBoneEnd = cosf(fHigh) * vBone + sinf(fHigh) * vPerpendicular;
+        vDistance = vBoneEnd - vCenter;
+        if (!(vDistance * vDistance <= fRadiusSquared))
+        {
+            float fLow = fAngle;
+            while (fLow + 0.00017453292f < fHigh)
             {
-                *pfAngle = fAngle;
-                return 0;
-            }
-            float fHigh = fAngle + 0.0087266462f < fLength ? fAngle + 0.0087266462f : fLength;
-            vBoneEnd = cosf(fHigh) * vBone + sinf(fHigh) * vPerpendicular;
-            vDistance = vBoneEnd - vCenter;
-            if (!(vDistance * vDistance <= fRadiusSquared))
-            {
-                float fLow = fAngle;
-                while (fLow + 0.00017453292f < fHigh)
+                fAngle = (fLow + fHigh) * 0.5f;
+                vBoneEnd = cosf(fAngle) * vBone + sinf(fAngle) * vPerpendicular;
+                vDistance = vBoneEnd - vCenter;
+                if (!(vDistance * vDistance <= fRadiusSquared))
                 {
-                    fAngle = (fLow + fHigh) * 0.5f;
-                    vBoneEnd = cosf(fAngle) * vBone + sinf(fAngle) * vPerpendicular;
-                    vDistance = vBoneEnd - vCenter;
-                    if (!(vDistance * vDistance <= fRadiusSquared))
-                    {
-                        fHigh = fAngle;
-                    }
-                    else
-                    {
-                        fLow = fAngle;
-                    }
+                    fHigh = fAngle;
                 }
-                *pfAngle = fHigh;
-                return 0;
+                else
+                {
+                    fLow = fAngle;
+                }
             }
+            *pfAngle = fHigh;
+            return 0;
         }
     }
     return 2;
@@ -1132,12 +1133,7 @@ void Gob::DoIDEvent(AuroraEvent nEvent, void* pData)
 // PC 0x00603700
 void AnimateEvents(Gob* pGob, Animation* pAnimation, float fPreviousTime, float fTime, int nFlags)
 {
-    if (nFlags & Animation::EVENT_ALL)
-    {
-        AnimateEvents(pGob, pAnimation, -ANIMATION_EVENT_TIME_LIMIT, ANIMATION_EVENT_TIME_LIMIT,
-                      nFlags & ~Animation::EVENT_ALL);
-    }
-    else
+    if (!(nFlags & Animation::EVENT_ALL))
     {
         if (nFlags & Animation::EVENT_REVERSE)
         {
@@ -1177,7 +1173,10 @@ void AnimateEvents(Gob* pGob, Animation* pAnimation, float fPreviousTime, float 
                 }
             }
         }
+        return;
     }
+    AnimateEvents(pGob, pAnimation, -ANIMATION_EVENT_TIME_LIMIT, ANIMATION_EVENT_TIME_LIMIT,
+                  nFlags & ~Animation::EVENT_ALL);
 }
 
 // PC 0x00603C40
@@ -2289,30 +2288,28 @@ int GenericController::GetQuaternionValue(float fTime, MdlNodeAnim* pNode, Quate
     int nKey;
     float fAlpha;
     GetKeyIndexAndAlpha(fTime, pNode, nKey, fAlpha);
-    if (nKey != 0)
+    if (nKey == 0)
     {
-        if (nKey == m_nRows)
-        {
-            GetQuaternionFromIndexLocation(m_nRows, pNode, qValue);
-        }
-        else if (bBezier)
-        {
-            List<Quaternion> lstQuaternions;
-            GetQuaternionsForKeyframe(nKey, pNode, lstQuaternions);
-            qValue = InterpolateBezier(lstQuaternions[0], lstQuaternions[3], lstQuaternions[1], lstQuaternions[2], fAlpha);
-        }
-        else
-        {
-            Quaternion qFirst;
-            Quaternion qSecond;
-            GetQuaternionFromIndexLocation(nKey - 1, pNode, qFirst);
-            GetQuaternionFromIndexLocation(nKey, pNode, qSecond);
-            qValue = Interpolate(qFirst, qSecond, fAlpha);
-        }
+        GetQuaternionFromIndexLocation(0, pNode, qValue);
+        return 1;
+    }
+    if (nKey == m_nRows)
+    {
+        GetQuaternionFromIndexLocation(m_nRows, pNode, qValue);
+    }
+    else if (bBezier)
+    {
+        List<Quaternion> lstQuaternions;
+        GetQuaternionsForKeyframe(nKey, pNode, lstQuaternions);
+        qValue = InterpolateBezier(lstQuaternions[0], lstQuaternions[3], lstQuaternions[1], lstQuaternions[2], fAlpha);
     }
     else
     {
-        GetQuaternionFromIndexLocation(0, pNode, qValue);
+        Quaternion qFirst;
+        Quaternion qSecond;
+        GetQuaternionFromIndexLocation(nKey - 1, pNode, qFirst);
+        GetQuaternionFromIndexLocation(nKey, pNode, qSecond);
+        qValue = Interpolate(qFirst, qSecond, fAlpha);
     }
     return 1;
 }

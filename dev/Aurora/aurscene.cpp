@@ -397,44 +397,7 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
         }
     }
 
-    if (pEmitter1->m_pAurObject)
-    {
-        if (!pEmitter2->m_pAurObject)
-        {
-            return 1;
-        }
-        if (!bSameObject)
-        {
-            if (fDistance1 > fDistance2)
-            {
-                return -1;
-            }
-            if (fDistance1 < fDistance2)
-            {
-                return 1;
-            }
-            return pEmitter1->m_pAurObject > pEmitter2->m_pAurObject ? -1 : 1;
-        }
-        MdlNodeEmitter* pNode1 = pEmitter1->m_pNode->AsMdlNodeEmitter();
-        MdlNodeEmitter* pNode2 = pEmitter2->m_pNode->AsMdlNodeEmitter();
-        if (pNode1->m_nRenderOrder < pNode2->m_nRenderOrder)
-        {
-            return -1;
-        }
-        if (pNode1->m_nRenderOrder > pNode2->m_nRenderOrder)
-        {
-            return 1;
-        }
-        if (pEmitter1->m_nBlendMode == PartEmitter::BLEND_OTHER && pEmitter2->m_nBlendMode != PartEmitter::BLEND_OTHER)
-        {
-            return 1;
-        }
-        if (pEmitter1->m_nBlendMode != PartEmitter::BLEND_OTHER && pEmitter2->m_nBlendMode == PartEmitter::BLEND_OTHER)
-        {
-            return -1;
-        }
-    }
-    else
+    if (!pEmitter1->m_pAurObject)
     {
         if (pEmitter2->m_pAurObject)
         {
@@ -453,6 +416,41 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
         {
             return fDifference > 0.0f ? -1 : 1;
         }
+        return pEmitter1 > pEmitter2 ? -1 : 1;
+    }
+    if (!pEmitter2->m_pAurObject)
+    {
+        return 1;
+    }
+    if (!bSameObject)
+    {
+        if (fDistance1 > fDistance2)
+        {
+            return -1;
+        }
+        if (fDistance1 < fDistance2)
+        {
+            return 1;
+        }
+        return pEmitter1->m_pAurObject > pEmitter2->m_pAurObject ? -1 : 1;
+    }
+    MdlNodeEmitter* pNode1 = pEmitter1->m_pNode->AsMdlNodeEmitter();
+    MdlNodeEmitter* pNode2 = pEmitter2->m_pNode->AsMdlNodeEmitter();
+    if (pNode1->m_nRenderOrder < pNode2->m_nRenderOrder)
+    {
+        return -1;
+    }
+    if (pNode1->m_nRenderOrder > pNode2->m_nRenderOrder)
+    {
+        return 1;
+    }
+    if (pEmitter1->m_nBlendMode == PartEmitter::BLEND_OTHER && pEmitter2->m_nBlendMode != PartEmitter::BLEND_OTHER)
+    {
+        return 1;
+    }
+    if (pEmitter1->m_nBlendMode != PartEmitter::BLEND_OTHER && pEmitter2->m_nBlendMode == PartEmitter::BLEND_OTHER)
+    {
+        return -1;
     }
     return pEmitter1 > pEmitter2 ? -1 : 1;
 }
@@ -1432,7 +1430,8 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         Vector vMinimum(0.0f, 0.0f, 0.0f);
         Vector vMaximum(0.0f, 0.0f, 0.0f);
         pGob->GetLooseBoundingBox(vMinimum, vMaximum);
-        Vector vSize = vMaximum - vMinimum;
+        Vector vSize;
+        vSize = vMaximum - vMinimum;
         float fGobHeight = pGob->m_vBoundingBoxMaximum.m_fZ - pGob->m_vBoundingBoxMinimum.m_fZ;
         Vector vPosition = pGob->m_vPosition;
         float fWidth = sqrtf(vSize.m_fX * vSize.m_fX + vSize.m_fY * vSize.m_fY);
@@ -3711,7 +3710,8 @@ void Scene::RenderLensFlares()
             pNode->m_lstTextures.m_pList[j]->Bind();
             bCareAboutLum = true;
             float fPosition = pNode->m_lstFlarePositions.m_pList[j];
-            Vector vPosition = vDirection * fPosition;
+            Vector vPosition;
+            vPosition = vDirection * fPosition;
             Vector vColor = (pNode->m_lstFlareColorShifts.m_pList[j] + pLight->m_vColor) * pLight->m_nReserved8C * fFacing *
                             (pNode->m_fFlareRadius - fDistance) / pNode->m_fFlareRadius;
             if (vColor.m_fX < 0.0f)
