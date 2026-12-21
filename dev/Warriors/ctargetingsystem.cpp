@@ -20,9 +20,16 @@
 #include "cfloatymanager.h"
 #include "ccreatureappearance.h"
 #include "artplaceable.h"
+#include "ccombatanimation.h"
 
 // how high over the target its health bar stands
 #define TARGET_FLOATY_HEIGHT    1.8f
+
+// how likely a creature turns between the player and the henchman, and helps the player
+#define TARGET_HENCHMAN_CHANCE  0.005f
+#define TARGET_PLAYER_CHANCE    0.3f
+#define TARGET_ASSIST_CHANCE    0.7f
+#define TARGET_HENCHMAN_UPDATES 120
 
 #define COMBAT_COOKIE_RANGE 3.0f
 
@@ -539,6 +546,146 @@ int CTargetingSystem::IsValidSubAreaCombatTarget(CCreature* pTarget, int bCheckA
     return TARGET_VALIDITY_OTHER_AREA;
 }
 
+// PC 0x00470470
+int CTargetingSystem::SelectCombatTarget(int bCheckArea)
+{
+    if (m_pCreature == NULL || m_pCreature->AsCPlayerCreature())
+    {
+        return FALSE;
+    }
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    CCreature* pMain = NULL;
+    CCreature* pBackground = NULL;
+    CCreature* pAssist = NULL;
+    float fNearest = FLT_MAX;
+    CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
+    if (m_oidLastTarget != CObjectId::INVALID_OID)
+    {
+        CCreature* pLocked = pCampaign->GetCreature(m_oidLastTarget);
+        if (pLocked)
+        {
+            if (pLocked == pPlayer || pLocked->m_cTargetingSystem.m_nReserved12 || pLocked->m_cTargetingSystem.m_bCombatCookie)
+            {
+                pBackground = pLocked;
+            }
+            else
+            {
+                pMain = pLocked;
+            }
+        }
+    }
+    else
+    {
+        BOOL bPlayerNear = FALSE;
+        if (m_pCreature->m_cTargetingSystem.GetCombatTargetValidity(pPlayer, TRUE) == TARGET_VALIDITY_FRIENDLY)
+        {
+            if (m_pCreature->m_pCombatAI->ThrowCoin(TARGET_ASSIST_CHANCE))
+            {
+                CCreature* pPlayerTarget = pCampaign->GetCreature(pPlayer->GetMainCombatTarget());
+                if (pPlayerTarget && IsValidTargetClass(pPlayerTarget))
+                {
+                    pAssist = pPlayer;
+                }
+            }
+        }
+        else if (m_pCreature->IsValidCombatTarget(pPlayer))
+        {
+            if (fastmag(pPlayer->m_cPositional.m_vPosition - m_pCreature->m_cPositional.m_vPosition) < 4.0f)
+            {
+                pBackground = pPlayer;
+                bPlayerNear = TRUE;
+            }
+        }
+        if (!bPlayerNear)
+        {
+            for (int nArea = 0; nArea < m_pCreature->m_pTriggerList->m_lTriggers.num; nArea++)
+            {
+                CTrigger* pArea = m_pCreature->m_pTriggerList->GetCombatArea(nArea, TRUE);
+                if (pArea)
+                {
+                    int nParticipants = pArea->m_pCombatAreaInfo->m_lParticipants.num;
+                    for (int nParticipant = 0; nParticipant < nParticipants; nParticipant++)
+                    {
+                        CObjectId oidParticipant = pArea->m_pCombatAreaInfo->GetParticipant(nParticipant);
+                        CCreature* pCreature = pCampaign->GetCreature(oidParticipant);
+                        if (pCreature && pCreature != m_pCreature)
+                        {
+                            if (IsValidSubAreaCombatTarget(pCreature, bCheckArea) == TARGET_VALIDITY_VALID && IsValidTargetClass(pCreature))
+                            {
+                                if (pCreature->GetMainCombatTarget() != CObjectId::INVALID_OID || pCreature->m_cTargetingSystem.m_oidLastTarget != CObjectId::INVALID_OID ||
+                                    pCreature->m_cTargetingSystem.m_nReserved12 || pCreature->m_cTargetingSystem.m_bCombatCookie)
+                                {
+                                    pBackground = pCreature;
+                                }
+                                else
+                                {
+                                    float fDistance = fastmag(m_pCreature->m_cPositional.m_vPosition - pCreature->m_cPositional.m_vPosition);
+                                    if (fDistance < fNearest)
+                                    {
+                                        fNearest = fDistance;
+                                        pMain = pCreature;
+                                    }
+                                }
+                            }
+                            else if (!pAssist && IsValidSubAreaCombatTarget(pCreature, bCheckArea) == TARGET_VALIDITY_FRIENDLY &&
+                                     m_pCreature->m_nCombatTeam == pCreature->m_nCombatTeam && pCreature->GetMainCombatTarget() != CObjectId::INVALID_OID)
+                            {
+                                if (IsValidTargetClass(pCampaign->GetCreature(pCreature->GetMainCombatTarget())))
+                                {
+                                    pAssist = pCreature;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (pMain)
+    {
+        SetMainCombatTarget(pMain->m_oidSelf, FALSE);
+        return TRUE;
+    }
+    if (pAssist)
+    {
+        CObjectId oidAssist = CObjectId::INVALID_ID;
+        if (pAssist->m_cTargetingSystem.m_nTargetType == TARGET_TYPE_MAIN)
+        {
+            oidAssist = pAssist->m_cTargetingSystem.m_oidTarget;
+        }
+        CCreature* pTarget = pCampaign->GetCreature(oidAssist);
+        if (pTarget)
+        {
+            SetBackgroundCombatTarget(pTarget->m_oidSelf);
+            return TRUE;
+        }
+    }
+    else if (m_oidLastTarget == CObjectId::INVALID_OID && m_pCreature->IsValidCombatTarget(pPlayer))
+    {
+        if (pPlayer->GetMainCombatTarget() == m_pCreature->m_oidSelf)
+        {
+            SetMainCombatTarget(pPlayer->m_oidSelf, FALSE);
+            return TRUE;
+        }
+        SetBackgroundCombatTarget(pPlayer->m_oidSelf);
+        return TRUE;
+    }
+    else if (pBackground)
+    {
+        SetBackgroundCombatTarget(pBackground->m_oidSelf);
+        return TRUE;
+    }
+    else if (m_nFavoredTargetClass == TARGET_CLASS_OTHER)
+    {
+        SetBackgroundCombatTarget(pPlayer->GetMainCombatTarget());
+    }
+    if (bCheckArea)
+    {
+        return SelectCombatTarget(FALSE);
+    }
+    return FALSE;
+}
+
 // PC 0x004708F0
 void CTargetingSystem::ResolveTargettingChanges()
 {
@@ -563,3 +710,131 @@ void CTargetingSystem::ResolveTargettingChanges()
         }
     }
 }
+// PC 0x004709C0
+int CTargetingSystem::VerifyTarget()
+{
+    if (m_pCreature == NULL || m_pCreature->m_bDisableCombatAI || m_pCreature->m_bDisableCombatAIFromScripting)
+    {
+        return FALSE;
+    }
+    if (m_nReserved36 > 0)
+    {
+        m_nReserved36++;
+    }
+    if (m_pCreature->AsCPlayerCreature())
+    {
+        CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(m_oidTarget);
+        if (pTarget && !pTarget->IsActive())
+        {
+            SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
+        }
+        else if (m_nTargetChangeDelay > 0)
+        {
+            ResolveTargettingChanges();
+        }
+        return FALSE;
+    }
+    CCreature* pCreature = m_pCreature;
+    if (pCreature->GetStatus(STATUS_STUNNED) || pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+    {
+        if (m_pCreature->GetIsStunnedOrKnockedDown() && m_bCombatCookie)
+        {
+            CheckCombatCookie();
+            return FALSE;
+        }
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        if ((GetMainCombatTarget() == pPlayer->m_oidSelf || GetBackgroundCombatTarget() == pPlayer->m_oidSelf) && !pPlayer->m_bTargetLock)
+        {
+            FindNewTargetForPlayer(pPlayer);
+            m_pCreature->SetMainCombatTarget(CObjectId::INVALID_ID, FALSE);
+        }
+        return FALSE;
+    }
+
+    CheckCombatCookie();
+    if (m_nFavoredTargetClass)
+    {
+        VerifyTargetClass(FALSE);
+    }
+    if (m_oidLastTarget != CObjectId::INVALID_OID)
+    {
+        if (!m_pCreature->IsValidCombatTarget(g_pAppBase->GetCampaign()->GetCreature(m_oidLastTarget)))
+        {
+            UnlockTarget();
+            m_oidTarget = CObjectId::INVALID_OID;
+            goto SelectTarget;
+        }
+        if (m_oidLastTarget != m_oidTarget)
+        {
+            m_oidTarget = CObjectId::INVALID_OID;
+            goto SelectTarget;
+        }
+    }
+    if (m_oidTarget != CObjectId::INVALID_OID)
+    {
+        CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(m_oidTarget);
+        if (pTarget && pTarget->m_cTargetingSystem.m_bStealthed)
+        {
+            goto SelectTarget;
+        }
+        if (!m_bCombatCookie && !m_nReserved12 && m_nTargetType == TARGET_TYPE_MAIN)
+        {
+            if (!pTarget || (pTarget->GetMainCombatTarget() != m_pCreature->m_oidSelf &&
+                             !(pTarget->AsCPlayerCreature() && pTarget->m_cTargetingSystem.m_nTargetChangeDelay > 0) &&
+                             !(pTarget->AsCPlayerCreature() && !pTarget->AsCPlayerCreature()->m_bTargetLock) &&
+                             !(pTarget->AsCPlayerCreature() && pTarget->GetMainCombatTarget() == CObjectId::INVALID_OID)))
+            {
+                goto SelectTarget;
+            }
+        }
+        else if (!m_bCombatCookie && !m_nReserved12 && m_nTargetType == TARGET_TYPE_BACKGROUND)
+        {
+            if (!pTarget || (pTarget->GetMainCombatTarget() != m_pCreature->m_oidSelf &&
+                             pTarget->m_cTargetingSystem.GetBackgroundCombatTarget() != CObjectId::INVALID_OID))
+            {
+                goto SelectTarget;
+            }
+        }
+        if (pTarget)
+        {
+            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            if ((pPlayer && pPlayer->GetMainCombatTarget() == m_pCreature->m_oidSelf) || m_nReserved36 > 0)
+            {
+                CObjectId oidHenchman = pPlayer->GetCurrentHenchmenObjectId();
+                if (oidHenchman != CObjectId::INVALID_OID)
+                {
+                    if (pTarget->AsCPlayerCreature())
+                    {
+                        CCreature* pHenchman = g_pAppBase->GetCampaign()->GetCreature(oidHenchman);
+                        if (pHenchman && m_pCreature->m_oidLastTarget == oidHenchman && pHenchman->GetBackgroundCombatTarget() == m_pCreature->m_oidSelf &&
+                            m_pCreature->m_pCombatAI->ThrowCoin(TARGET_HENCHMAN_CHANCE))
+                        {
+                            m_pCreature->SetMainCombatTarget(oidHenchman, FALSE);
+                            m_nReserved36 = 1;
+                            return TRUE;
+                        }
+                    }
+                    else if (pTarget->m_oidSelf == oidHenchman && m_nReserved36 > TARGET_HENCHMAN_UPDATES && m_pCreature->m_pCombatAI->ThrowCoin(TARGET_PLAYER_CHANCE))
+                    {
+                        m_nReserved36 = 0;
+                        goto SelectTarget;
+                    }
+                }
+            }
+            if (m_pCreature->IsValidCombatTarget(pTarget))
+            {
+                return TRUE;
+            }
+        }
+    }
+
+SelectTarget:
+    int bResult = SelectCombatTarget(TRUE);
+    if (!bResult && m_oidTarget != CObjectId::INVALID_OID)
+    {
+        m_pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+        Init(m_pCreature);
+    }
+    return bResult;
+}
+

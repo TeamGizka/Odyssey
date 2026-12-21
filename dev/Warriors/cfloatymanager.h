@@ -143,4 +143,6 @@ public:
     static unsigned int m_nNextAvailableID;
 };
 
+extern int g_nShowFloaties; // above zero, the floaties of hits are shown
+
 #endif
