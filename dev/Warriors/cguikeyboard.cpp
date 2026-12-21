@@ -64,9 +64,8 @@ CExoString CGuiKeyBoard::GetRandomName()
         int nRow = rand() % nRows;
         while (!pNames->GetINTEntry(nRow, nColumn, &nStrRef))
         {
-            nTries++;
             nRow = rand() % nRows;
-            if (nTries > 100)
+            if (++nTries > 100)
             {
                 break;
             }

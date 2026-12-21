@@ -239,9 +239,8 @@ void CCombatAreaInfo::SetActive(int nActive)
     if (nActive == COMBATAREA_ACTIVATE)
     {
         bActive = TRUE;
-        m_bSubCombat = FALSE;
     }
-    else if (nActive == COMBATAREA_ACTIVATE_SUBCOMBAT)
+    if (nActive == COMBATAREA_ACTIVATE_SUBCOMBAT)
     {
         m_bSubCombat = TRUE;
     }
@@ -251,28 +250,29 @@ void CCombatAreaInfo::SetActive(int nActive)
     }
     int bWasActive = m_bActive;
     m_bActive = bActive;
-    if (!bWasActive)
+    if (!bWasActive && bActive)
     {
-        if (bActive)
+        if (IsHostileInCombatArea(FALSE) || m_nCombatOverride)
         {
-            if (IsHostileInCombatArea(FALSE) || m_nCombatOverride)
-            {
-                RunCombatAreaScript(COMBATAREA_SCRIPT_ENTER);
-                ActivateSubCombatStart();
-            }
-        }
-        else if (bSubCombat && !m_bSubCombat)
-        {
-            m_bExitable = TRUE;
+            RunCombatAreaScript(COMBATAREA_SCRIPT_ENTER);
+            ActivateSubCombatStart();
         }
     }
-    else if (!bActive)
+    else if (bWasActive && !bActive)
     {
         RunCombatAreaScript(COMBATAREA_SCRIPT_EXIT);
         ActivateSubCombatEnd();
     }
+    else if (!bWasActive && !bActive && bSubCombat && !m_bSubCombat)
+    {
+        m_bExitable = TRUE;
+    }
 }
 
+//
+//
+//
+//
 // PC 0x004FD670
 void CTrigger::Deactivate(int bKeepActive)
 {

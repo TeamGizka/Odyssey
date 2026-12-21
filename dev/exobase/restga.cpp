@@ -68,6 +68,10 @@ int CResTGA::ReadColorMappedRLETGA()
     unsigned int nWritten = 0;
     while (nWritten < m_nDataSize)
     {
+        if (nRead + 2 > m_nRLESize)
+        {
+            goto Overrun;
+        }
         unsigned int nEnd = (pSource[nRead] & 0x7F) + nWritten + 1;
         if (pSource[nRead++] & 0x80)
         {
@@ -80,6 +84,10 @@ int CResTGA::ReadColorMappedRLETGA()
         }
         else
         {
+            if (nEnd - nWritten + nRead > m_nRLESize)
+            {
+                goto Overrun;
+            }
             for (; nWritten < nEnd; nRead++)
             {
                 m_pTGAData[nWritten] = pSource[nRead];
@@ -90,6 +98,10 @@ int CResTGA::ReadColorMappedRLETGA()
 
     m_bDataOwned = 1;
     return 1;
+Overrun:
+    delete[] m_pTGAData;
+    m_pTGAData = pSource;
+    return 0;
 }
 
 // PC 0x00660010
@@ -192,13 +204,17 @@ int CResTGA::ReadUnmappedRLETGA()
         return 0;
     }
 
-    int nRead = 0;
+    unsigned int nRead = 0;
     unsigned int nWritten = 0;
     char nDepth = m_pHeader->nBitsPerPixel;
     if (nDepth == 24)
     {
         while (nWritten < m_nDataSize)
         {
+            if (nRead + 4 > m_nRLESize)
+            {
+                goto Overrun;
+            }
             unsigned int nEnd = nWritten + 3 * ((pSource[nRead] & 0x7F) + 1);
             char cRepeat = pSource[nRead] & 0x80;
             nRead++;
@@ -216,6 +232,10 @@ int CResTGA::ReadUnmappedRLETGA()
             }
             else
             {
+                if (nEnd - nWritten + nRead > m_nRLESize)
+                {
+                    goto Overrun;
+                }
                 while (nWritten < nEnd)
                 {
                     m_pTGAData[nWritten] = pSource[nRead];
@@ -235,6 +255,10 @@ int CResTGA::ReadUnmappedRLETGA()
     {
         while (nWritten < m_nDataSize)
         {
+            if (nRead + 5 > m_nRLESize)
+            {
+                goto Overrun;
+            }
             unsigned int nEnd = nWritten + 4 * (pSource[nRead] & 0x7F) + 4;
             char cRepeat = pSource[nRead] & 0x80;
             nRead++;
@@ -254,6 +278,10 @@ int CResTGA::ReadUnmappedRLETGA()
             }
             else
             {
+                if (nEnd - nWritten + nRead > m_nRLESize)
+                {
+                    goto Overrun;
+                }
                 while (nWritten < nEnd)
                 {
                     m_pTGAData[nWritten] = pSource[nRead];
@@ -279,6 +307,10 @@ int CResTGA::ReadUnmappedRLETGA()
 
     m_bDataOwned = 1;
     return 1;
+Overrun:
+    delete[] m_pTGAData;
+    m_pTGAData = pSource;
+    return 0;
 }
 
 // PC 0x0065FCC0

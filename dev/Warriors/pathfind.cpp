@@ -621,7 +621,7 @@ BOOL CGrid::CellContainsPoint(unsigned long nCell, float fX, float fY)
     for (int nVertex = 0; nVertex < 6; nVertex++)
     {
         int nNextVertex = nVertex + 1;
-        if (nVertex == 5)
+        if (nNextVertex == 6)
         {
             nNextVertex = 0;
         }
