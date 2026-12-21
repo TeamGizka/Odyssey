@@ -142,7 +142,7 @@ CGameObject_Inventory::CGameObject_Inventory()
 // PC 0x004E1AA0
 CGameObject_Inventory::~CGameObject_Inventory()
 {
-    for (int i = 0; i < m_lSlots.num; i++)
+    for (int i = 0; i < m_lSlots.GetSize(); i++)
     {
         m_lSlots.DelIndex(i);
     }

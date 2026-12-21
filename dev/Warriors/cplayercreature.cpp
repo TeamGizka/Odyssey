@@ -369,7 +369,7 @@ CPlayerCreature::~CPlayerCreature()
         m_lBreadcrumbs.RemoveHead();
     }
     m_cPlayerStats.Clean();
-    while (m_lGemRepository.num > 0)
+    while (m_lGemRepository.GetSize() > 0)
     {
         CGem* pGem = m_lGemRepository[0];
         m_lGemRepository.DelIndex(0);
@@ -761,7 +761,7 @@ BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
         return FALSE;
     }
     bSuccess = pRes->WriteFieldBYTE(&cLooksStruct, m_nGender, "Gender", 0);
-    int nQuests = m_pJournal == NULL ? 0 : m_pJournal->m_lstQuests.num;
+    int nQuests = m_pJournal == NULL ? 0 : m_pJournal->m_lstQuests.GetSize();
     if (!pRes->AddList(&cJournalList, pStruct, "Journal"))
     {
         return FALSE;
@@ -772,13 +772,13 @@ BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
         pRes->AddListElement(&cQuestStruct, &cJournalList, 0);
         m_pJournal->SaveQuest(&cQuestStruct, pRes, i);
     }
-    if (m_lGemRepository.num > 0)
+    if (m_lGemRepository.GetSize() > 0)
     {
         if (!pRes->AddList(&cGemList, pStruct, "Gems"))
         {
             return FALSE;
         }
-        for (i = 0; i < m_lGemRepository.num; i++)
+        for (i = 0; i < m_lGemRepository.GetSize(); i++)
         {
             pRes->AddListElement(&cGemStruct, &cGemList, 0);
             CGem* pGem = m_lGemRepository[i];
@@ -792,9 +792,9 @@ BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
     {
         pAmulet->Save(pRes, &cAmuletStruct);
     }
-    if (m_lKnownRecipes.num && pRes->AddList(&cRecipeList, pStruct, "Recipes"))
+    if (m_lKnownRecipes.GetSize() && pRes->AddList(&cRecipeList, pStruct, "Recipes"))
     {
-        for (i = 0; i < m_lKnownRecipes.num; i++)
+        for (i = 0; i < m_lKnownRecipes.GetSize(); i++)
         {
             pRes->AddListElement(&cRecipeStruct, &cRecipeList, 0);
             pRes->WriteFieldINT(&cRecipeStruct, m_lKnownRecipes[i], "Recipe", 0);
@@ -814,13 +814,13 @@ BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
     }
 
     // the rewards that were not shown yet
-    if (m_cRewardFeedback.m_lAcquiredItems.num > 0)
+    if (m_cRewardFeedback.m_lAcquiredItems.GetSize() > 0)
     {
         if (!pRes->AddList(&cFeedbackList, pStruct, "FeedbackItemList"))
         {
             return FALSE;
         }
-        for (i = 0; i < m_cRewardFeedback.m_lAcquiredItems.num; i++)
+        for (i = 0; i < m_cRewardFeedback.m_lAcquiredItems.GetSize(); i++)
         {
             pRes->AddListElement(&cFeedbackStruct, &cFeedbackList, 0);
             unsigned short nItem = m_cRewardFeedback.m_lAcquiredItems[i];
@@ -2737,7 +2737,7 @@ void CPlayerCreature::DisplayRewards()
         SetStatus(STATUS_REWARDS_SILENT, 0, (unsigned int)-1, 2.0f);
         return;
     }
-    if (m_cRewardFeedback.m_lAcquiredItems.num > 0 || m_cRewardFeedback.m_lNewStyles.num > 0 || m_cRewardFeedback.m_lLostItems.num > 0)
+    if (m_cRewardFeedback.m_lAcquiredItems.GetSize() > 0 || m_cRewardFeedback.m_lNewStyles.GetSize() > 0 || m_cRewardFeedback.m_lLostItems.GetSize() > 0)
     {
         if (m_fRewardDelay < 0.0f)
         {
@@ -2790,10 +2790,10 @@ void CPlayerCreature::DisplayRewards()
     }
     if (bShowPanel && pPanel)
     {
-        if (m_cRewardFeedback.m_lAcquiredItems.num > 0)
+        if (m_cRewardFeedback.m_lAcquiredItems.GetSize() > 0)
         {
             C2DA* pItems = g_pRules->m_p2DArrays->GetItemsTable();
-            for (int i = 0; i < m_cRewardFeedback.m_lAcquiredItems.num; i++)
+            for (int i = 0; i < m_cRewardFeedback.m_lAcquiredItems.GetSize(); i++)
             {
                 unsigned short nItem;
                 int nCount;
@@ -2810,16 +2810,16 @@ void CPlayerCreature::DisplayRewards()
                 }
             }
         }
-        if (m_cRewardFeedback.m_lNewStyles.num > 0)
+        if (m_cRewardFeedback.m_lNewStyles.GetSize() > 0)
         {
-            for (int i = 0; i < m_cRewardFeedback.m_lNewStyles.num; i++)
+            for (int i = 0; i < m_cRewardFeedback.m_lNewStyles.GetSize(); i++)
             {
                 pPanel->AddRewardStyle(m_cRewardFeedback.GetNewStyle(i));
             }
         }
-        if (m_cRewardFeedback.m_lLostItems.num > 0)
+        if (m_cRewardFeedback.m_lLostItems.GetSize() > 0)
         {
-            for (int i = 0; i < m_cRewardFeedback.m_lLostItems.num; i++)
+            for (int i = 0; i < m_cRewardFeedback.m_lLostItems.GetSize(); i++)
             {
                 pPanel->RemoveItem(m_cRewardFeedback.m_lLostItems[i]);
             }
@@ -2844,7 +2844,7 @@ void CPlayerCreature::DisplayRewards()
         }
         sText = sText + strRes.m_sString;
     }
-    for (int i = 0; i < m_cRewardFeedback.m_lAcquiredItems.num; i++)
+    for (int i = 0; i < m_cRewardFeedback.m_lAcquiredItems.GetSize(); i++)
     {
         unsigned short nItem = m_cRewardFeedback.m_lAcquiredItems[i];
         int nName;
@@ -4466,7 +4466,7 @@ int CPlayerCreature::GetIndexOfFirstGemFromRepository(int nGemId)
 // PC 0x004EB950
 BOOL CPlayerCreature::IsGemRepositorySortedByPrice()
 {
-    for (int nIndex = 0; nIndex < m_lGemRepository.num - 1; nIndex++)
+    for (int nIndex = 0; nIndex < m_lGemRepository.GetSize() - 1; nIndex++)
     {
         if (m_lGemRepository[nIndex]->m_nPrice > m_lGemRepository[nIndex + 1]->m_nPrice ||
             (m_lGemRepository[nIndex]->m_nPrice == m_lGemRepository[nIndex + 1]->m_nPrice &&
@@ -5138,14 +5138,14 @@ void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsi
 // PC 0x004F0D50
 void CPlayerCreature::SortGemRepositoryByPrice()
 {
-    int nCount = m_lGemRepository.num;
+    int nCount = m_lGemRepository.GetSize();
     CExoArrayList<CGem*> lGems(m_lGemRepository);
     m_lGemRepository.num = 0;
     CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
-    while (lGems.num)
+    while (lGems.GetSize())
     {
         int nCheapest = 0;
-        for (int nIndex = 1; nIndex < lGems.num; nIndex++)
+        for (int nIndex = 1; nIndex < lGems.GetSize(); nIndex++)
         {
             if (lGems.element[nIndex]->m_nPrice < lGems[nCheapest]->m_nPrice ||
                 (lGems[nIndex]->m_nPrice == lGems.element[nCheapest]->m_nPrice &&
@@ -5157,7 +5157,7 @@ void CPlayerCreature::SortGemRepositoryByPrice()
         m_lGemRepository.Add(lGems[nCheapest]);
         lGems.DelIndex(nCheapest);
     }
-    EXOASSERT(nCount == m_lGemRepository.num);
+    EXOASSERT(nCount == m_lGemRepository.GetSize());
     EXOASSERT(IsGemRepositorySortedByPrice());
 }
 

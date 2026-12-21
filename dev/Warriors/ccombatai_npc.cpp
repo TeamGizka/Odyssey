@@ -2175,12 +2175,12 @@ BOOL CCombatAI::WithinTargetRange()
     {
         if (GetIsMoving(TRUE) && m_nMoveState == 0)
         {
-            if (m_pCombatQueue->m_lElements.num > 0 &&
-                m_pCombatQueue->GetType(m_pCombatQueue->m_lElements.num - 1) == COMBATAI_ELEMENT_ATTACK)
+            if (m_pCombatQueue->m_lElements.GetSize() > 0 &&
+                m_pCombatQueue->GetType(m_pCombatQueue->m_lElements.GetSize() - 1) == COMBATAI_ELEMENT_ATTACK)
             {
                 CStyleTreeStorage* pStyleTree = &g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
                 unsigned int nStyle = m_pCreature->GetCurrentStyle();
-                int nMove = m_pCombatQueue->GetMove(m_pCombatQueue->m_lElements.num - 1);
+                int nMove = m_pCombatQueue->GetMove(m_pCombatQueue->m_lElements.GetSize() - 1);
                 if (nMove >= 0 && nMove < pStyleTree->GetStyleStorage(nStyle)->m_nNumMoves)
                 {
                     CMoveStorage* pMove = pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove);
@@ -2321,17 +2321,17 @@ void CCombatAI::OpponentChanged()
 BOOL CCombatAIQueue::VerifyNextMovePosition(CCreature* pCreature)
 {
     CCombatAI* pCombatAI = pCreature->m_pCombatAI;
-    if (m_lElements.num == 0)
+    if (m_lElements.GetSize() == 0)
     {
         return FALSE;
     }
-    if (m_lElements[m_lElements.num - 1].m_nType != COMBATAI_ELEMENT_ATTACK || pCombatAI->GetIsMoving(TRUE) || (m_bMovedAway == TRUE && !m_bMoveExecuted))
+    if (m_lElements[m_lElements.GetSize() - 1].m_nType != COMBATAI_ELEMENT_ATTACK || pCombatAI->GetIsMoving(TRUE) || (m_bMovedAway == TRUE && !m_bMoveExecuted))
     {
         return FALSE;
     }
     CStyleTreeStorage* pStyleTree = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree();
     int nStyle = pCreature->GetCurrentStyle();
-    int nMove = m_lElements[m_lElements.num - 1].m_nMove;
+    int nMove = m_lElements[m_lElements.GetSize() - 1].m_nMove;
     pCombatAI->m_bCheckLineOfSight = FALSE;
     if (nMove >= 0 && nMove < pStyleTree->GetStyleStorage(nStyle)->GetNumMoves())
     {
@@ -2383,7 +2383,7 @@ BOOL CCombatAIQueue::VerifyNextMovePosition(CCreature* pCreature)
                         {
                             if (!pCombatAI->m_bInitial && pCombatAI->ThrowCoin(0.5f))
                             {
-                                m_lElements.DelIndex(m_lElements.num - 1);
+                                m_lElements.DelIndex(m_lElements.GetSize() - 1);
                                 return FALSE;
                             }
                             float fAway = fastmag(pClosest->m_cPositional.m_vPosition - pCreature->m_cPositional.m_vPosition);
@@ -3158,26 +3158,26 @@ BOOL CCombatAIQueue::CanQueueMove(CCreature* pCreature)
     {
         bResult = FALSE;
     }
-    if (m_lElements.num < 1 || pCombatAI->m_bStatusChanged)
+    if (m_lElements.GetSize() < 1 || pCombatAI->m_bStatusChanged)
     {
         if (!pCreature->GetStatus(STATUS_STUNT_MODEL_LOADED))
         {
             pCombatAI->TakeCombatDecision();
             pCombatAI->m_bStatusChanged = FALSE;
         }
-        while (m_lElements.num > COMBATAI_QUEUE_LENGTH)
+        while (m_lElements.GetSize() > COMBATAI_QUEUE_LENGTH)
         {
             m_lElements.DelIndex(0);
         }
     }
-    if (m_lElements.num <= 0)
+    if (m_lElements.GetSize() <= 0)
     {
         bResult = FALSE;
         return bResult;
     }
     if (bResult)
     {
-        switch (m_lElements[m_lElements.num - 1].m_nType)
+        switch (m_lElements[m_lElements.GetSize() - 1].m_nType)
         {
         case COMBATAI_ELEMENT_MOVE:
             if (pCombatAnimation->IsAnimationPlaying())
@@ -3185,13 +3185,13 @@ BOOL CCombatAIQueue::CanQueueMove(CCreature* pCreature)
                 bResult = FALSE;
                 if (pCombatAI->IAmBeingDamaged())
                 {
-                    m_lElements.DelIndex(m_lElements.num - 1);
+                    m_lElements.DelIndex(m_lElements.GetSize() - 1);
                 }
             }
             break;
         case COMBATAI_ELEMENT_BLOCK:
         {
-            int nMove = m_lElements[m_lElements.num - 1].m_nMove;
+            int nMove = m_lElements[m_lElements.GetSize() - 1].m_nMove;
             if ((nMove == COMBATAI_EVADE_FORWARD || nMove == COMBATAI_EVADE_BACK || nMove == COMBATAI_EVADE_LEFT || nMove == COMBATAI_EVADE_RIGHT) &&
                 pCombatAnimation->IsAnimationPlaying())
             {
@@ -3207,7 +3207,7 @@ BOOL CCombatAIQueue::CanQueueMove(CCreature* pCreature)
             else if (pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) || pCreature->GetStatus(STATUS_KNOCKED_BACK))
             {
                 bResult = FALSE;
-                m_lElements.DelIndex(m_lElements.num - 1);
+                m_lElements.DelIndex(m_lElements.GetSize() - 1);
             }
             else if (pCombatAnimation->IsDelayed())
             {
@@ -3221,7 +3221,7 @@ BOOL CCombatAIQueue::CanQueueMove(CCreature* pCreature)
                 bResult = FALSE;
                 if (pCombatAI->IAmBeingDamaged())
                 {
-                    m_lElements.DelIndex(m_lElements.num - 1);
+                    m_lElements.DelIndex(m_lElements.GetSize() - 1);
                 }
             }
             break;
@@ -3229,7 +3229,7 @@ BOOL CCombatAIQueue::CanQueueMove(CCreature* pCreature)
             if (pCreature->GetStatus(STATUS_HEALING))
             {
                 bResult = FALSE;
-                m_lElements.DelIndex(m_lElements.num - 1);
+                m_lElements.DelIndex(m_lElements.GetSize() - 1);
             }
             break;
         case COMBATAI_ELEMENT_ATTACK:
@@ -3252,7 +3252,7 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
     {
         return;
     }
-    if (m_lElements.num - 1 < 0)
+    if (m_lElements.GetSize() - 1 < 0)
     {
         return;
     }
@@ -3271,16 +3271,16 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
         pCombatAI->VerifyFocusMode();
     }
     VerifyNextMovePosition(pCreature);
-    if (pCombatAI->m_nCombatAIState == COMBATAI_STATE_MOVE && m_lElements.num - 1 >= 0 && m_lElements[m_lElements.num - 1].m_nType != COMBATAI_ELEMENT_MOVE)
+    if (pCombatAI->m_nCombatAIState == COMBATAI_STATE_MOVE && m_lElements.GetSize() - 1 >= 0 && m_lElements[m_lElements.GetSize() - 1].m_nType != COMBATAI_ELEMENT_MOVE)
     {
         pCombatAI->ResetCombatAnimation();
     }
     pCombatAI->m_bRotating = FALSE;
-    if (m_lElements.num - 1 < 0)
+    if (m_lElements.GetSize() - 1 < 0)
     {
         return;
     }
-    switch (m_lElements[m_lElements.num - 1].m_nType)
+    switch (m_lElements[m_lElements.GetSize() - 1].m_nType)
     {
         case COMBATAI_ELEMENT_MOVE:
             if (CalculateDesiredPosition(pCreature))
@@ -3291,15 +3291,15 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
             break;
         case COMBATAI_ELEMENT_BLOCK:
         {
-            int nMove = m_lElements.element[m_lElements.num - 1].m_nMove;
+            int nMove = m_lElements.element[m_lElements.GetSize() - 1].m_nMove;
             if (nMove == COMBATAI_EVADE_FORWARD || nMove == COMBATAI_EVADE_BACK || nMove == COMBATAI_EVADE_LEFT || nMove == COMBATAI_EVADE_RIGHT)
             {
-                pCombatAI->QueueEvasion(m_lElements[m_lElements.num - 1].m_nMove);
+                pCombatAI->QueueEvasion(m_lElements[m_lElements.GetSize() - 1].m_nMove);
             }
             else
             {
                 CCombatAnimationElement cElement;
-                int nAnimation = m_lElements[m_lElements.num - 1].m_nMove;
+                int nAnimation = m_lElements[m_lElements.GetSize() - 1].m_nMove;
                 if (nAnimation == ANIMATION_BLOCK)
                 {
                     pCreature->m_nBlockAnimation = ANIMATION_BLOCK;
@@ -3308,7 +3308,7 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
                 cElement.m_nStyle = nStyle;
                 cElement.m_nStyleLevel = pCreature->GetCurrentStyleLevel();
                 cElement.m_nType = COMBAT_ANIM_TYPE_BLOCK;
-                pCombatAI->m_nReserved324 = (int)m_lElements[m_lElements.num - 1].m_fDistance;
+                pCombatAI->m_nReserved324 = (int)m_lElements[m_lElements.GetSize() - 1].m_fDistance;
                 if (!pCreature->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE))
                 {
                     pCombatAI->m_nReserved324 = 0;
@@ -3320,8 +3320,8 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
         case COMBATAI_ELEMENT_IDLE:
         {
             CCombatAnimationElement cElement;
-            int nAnimation = m_lElements[m_lElements.num - 1].m_nMove;
-            float fTime = m_lElements[m_lElements.num - 1].m_fDistance;
+            int nAnimation = m_lElements[m_lElements.GetSize() - 1].m_nMove;
+            float fTime = m_lElements[m_lElements.GetSize() - 1].m_fDistance;
             float fModifier = 0.0f;
             g_pRules->m_p2DArrays->Get2DA(TWODA_DIFFMODIFY)->GetFLOATEntry(g_pAppBase->m_pGameOptions->m_nCombatDifficulty, DIFFMODIFY_COLUMN_IDLETIME, &fModifier);
             fTime = max(fModifier * fTime, 0.0f);
@@ -3346,7 +3346,7 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
             {
                 int nHealthBase = pCreature->GetHealthBase();
                 int nHealth = pCreature->GetHealth();
-                int nHeal = (int)m_lElements[m_lElements.num - 1].m_fDistance;
+                int nHeal = (int)m_lElements[m_lElements.GetSize() - 1].m_fDistance;
                 if (nHealth < nHealthBase)
                 {
                     if (nHeal > nHealthBase - nHealth)
@@ -3365,34 +3365,34 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
             }
             break;
         case COMBATAI_ELEMENT_ATTACK:
-            if (pCombatAI->CanExecuteMove(m_lElements[m_lElements.num - 1].m_nMove))
+            if (pCombatAI->CanExecuteMove(m_lElements[m_lElements.GetSize() - 1].m_nMove))
             {
-                g_pAppBase->GetCombat()->m_pCombatStyles->ExecuteMoveByLineNumber(m_lElements[m_lElements.num - 1].m_nMove, pCreature);
+                g_pAppBase->GetCombat()->m_pCombatStyles->ExecuteMoveByLineNumber(m_lElements[m_lElements.GetSize() - 1].m_nMove, pCreature);
                 m_bMoveExecuted = TRUE;
                 m_bMovedAway = FALSE;
                 pCombatAI->m_bCheckLineOfSight = FALSE;
-                m_bClearEvasion = CheckClearEvasion(pCreature, m_lElements[m_lElements.num - 1].m_nMove);
+                m_bClearEvasion = CheckClearEvasion(pCreature, m_lElements[m_lElements.GetSize() - 1].m_nMove);
             }
             pCombatAI->m_nCombatAIState = COMBATAI_STATE_NONE;
             break;
     }
-    if (m_lElements[m_lElements.num - 1].m_nType == COMBATAI_ELEMENT_ATTACK)
+    if (m_lElements[m_lElements.GetSize() - 1].m_nType == COMBATAI_ELEMENT_ATTACK)
     {
-        float fRepeat = m_lElements[m_lElements.num - 1].m_fDistance - 1.0f;
+        float fRepeat = m_lElements[m_lElements.GetSize() - 1].m_fDistance - 1.0f;
         if (fRepeat < 1.0f)
         {
-            m_lElements.DelIndex(m_lElements.num - 1);
+            m_lElements.DelIndex(m_lElements.GetSize() - 1);
         }
         else
         {
-            m_lElements[m_lElements.num - 1].m_fDistance = fRepeat;
+            m_lElements[m_lElements.GetSize() - 1].m_fDistance = fRepeat;
         }
     }
     else
     {
-        m_lElements.DelIndex(m_lElements.num - 1);
+        m_lElements.DelIndex(m_lElements.GetSize() - 1);
     }
-    if (m_lElements.num > COMBATAI_QUEUE_LENGTH)
+    if (m_lElements.GetSize() > COMBATAI_QUEUE_LENGTH)
     {
         CleanCombatQueue();
     }
@@ -3673,7 +3673,7 @@ void CCombatAI::HandleReflexiveBGCombat()
             else if (m_fMaxAttackRange - 0.5f > m_fTargetDistance)
             {
                 float fAttackChance = m_nAggressiveness * COMBATAI_AGGRESSIVENESS_SCALE;
-                if (m_fMinAttackRange + 0.5f > m_fTargetDistance && m_pCombatQueue->GetType(m_pCombatQueue->m_lElements.num - 1) != COMBATAI_ELEMENT_ATTACK &&
+                if (m_fMinAttackRange + 0.5f > m_fTargetDistance && m_pCombatQueue->GetType(m_pCombatQueue->m_lElements.GetSize() - 1) != COMBATAI_ELEMENT_ATTACK &&
                     m_afStateProbabilities[0] > 0.0f && ThrowCoin(fAttackChance))
                 {
                     DoAttack(-1);

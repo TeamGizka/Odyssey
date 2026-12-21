@@ -159,13 +159,13 @@ CQuest::CQuest()
 // PC 0x0045AE80
 CQuest::~CQuest()
 {
-    for (int nTaskGroup = 0; nTaskGroup < m_lstTaskGroups.num; nTaskGroup++)
+    for (int nTaskGroup = 0; nTaskGroup < m_lstTaskGroups.GetSize(); nTaskGroup++)
     {
         delete m_lstTaskGroups[nTaskGroup];
     }
     m_lstTaskGroups.RemoveAll();
 
-    for (int nIndex = 0; nIndex < m_lstTasks.num; nIndex++)
+    for (int nIndex = 0; nIndex < m_lstTasks.GetSize(); nIndex++)
     {
         delete m_lstTasks[nIndex];
     }
@@ -1008,17 +1008,17 @@ int CJournal::QuestCompImportance(const void* pElem1, const void* pElem2)
 void CJournal::Sort(int nSortType)
 {
     m_lstSortedQuests.RemoveAll();
-    for (int nIndex = 0; nIndex < m_lstQuests.num; nIndex++)
+    for (int nIndex = 0; nIndex < m_lstQuests.GetSize(); nIndex++)
     {
         m_lstSortedQuests.Add(m_lstQuests[nIndex]);
     }
 
     if (nSortType == CJOURNAL_SORT_IMPORTANCE)
     {
-        qsort(&m_lstSortedQuests[0], m_lstQuests.num, sizeof(CQuest*), QuestCompImportance);
+        qsort(&m_lstSortedQuests[0], m_lstQuests.GetSize(), sizeof(CQuest*), QuestCompImportance);
     }
     else if (nSortType == CJOURNAL_SORT_TIMESTAMP)
     {
-        qsort(&m_lstSortedQuests.element[0], m_lstQuests.num, sizeof(CQuest*), QuestCompTimestamp);
+        qsort(&m_lstSortedQuests.element[0], m_lstQuests.GetSize(), sizeof(CQuest*), QuestCompTimestamp);
     }
 }

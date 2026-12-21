@@ -41,40 +41,40 @@ BOOL CScriptEvent::SaveEvent(CResGFF* pRes, CResStruct* pStruct)
 
     pRes->WriteFieldWORD(pStruct, m_nType, "EventType", 0);
 
-    if (m_nParamInteger.num > 0)
+    if (m_nParamInteger.GetSize() > 0)
     {
         pRes->AddList(&cList, pStruct, "IntList");
-        for (int i = 0; i < m_nParamInteger.num; i++)
+        for (int i = 0; i < m_nParamInteger.GetSize(); i++)
         {
             pRes->AddListElement(&sElement, &cList, 0x69);
             pRes->WriteFieldINT(&sElement, m_nParamInteger[i], "Parameter", 0);
         }
     }
 
-    if (m_fParamFloat.num > 0)
+    if (m_fParamFloat.GetSize() > 0)
     {
         pRes->AddList(&cList, pStruct, "FloatList");
-        for (int i = 0; i < m_fParamFloat.num; i++)
+        for (int i = 0; i < m_fParamFloat.GetSize(); i++)
         {
             pRes->AddListElement(&sElement, &cList, 0x69);
             pRes->WriteFieldFLOAT(&sElement, m_fParamFloat[i], "Parameter", 0.0f);
         }
     }
 
-    if (m_sParamString.num > 0)
+    if (m_sParamString.GetSize() > 0)
     {
         pRes->AddList(&cList, pStruct, "StringList");
-        for (int i = 0; i < m_sParamString.num; i++)
+        for (int i = 0; i < m_sParamString.GetSize(); i++)
         {
             pRes->AddListElement(&sElement, &cList, 0x69);
             pRes->WriteFieldCExoString(&sElement, m_sParamString[i], "Parameter", "");
         }
     }
 
-    if (m_oidParamObjectID.num > 0)
+    if (m_oidParamObjectID.GetSize() > 0)
     {
         pRes->AddList(&cList, pStruct, "ObjectList");
-        for (int i = 0; i < m_oidParamObjectID.num; i++)
+        for (int i = 0; i < m_oidParamObjectID.GetSize(); i++)
         {
             pRes->AddListElement(&sElement, &cList, 0x69);
             pRes->WriteFieldDWORD(&sElement, m_oidParamObjectID[i], "Parameter", 0);
