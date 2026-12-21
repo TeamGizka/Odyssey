@@ -532,7 +532,8 @@ BOOL CObjectStorage::SaveAreaSave(const CExoString& sDirectory, int nSaveType)
 
     if (nSaveType != AREASAVE_COMBAT_RETRY)
     {
-        sFileName.Format("%s%s", sDirectory.CStr(), g_pAppBase->GetCampaign()->GetActiveArea()->m_cResRef.GetResRefStr());
+        CArea* pActiveArea = g_pAppBase->GetCampaign()->GetActiveArea();
+        sFileName.Format("%s%s", sDirectory.CStr(), pActiveArea->m_cResRef.GetResRefStr());
     }
 
     CResGFF* pGFF = new CResGFF();

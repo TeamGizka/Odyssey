@@ -2096,9 +2096,10 @@ Vector* CCombatMoveCamera::OneTargetRect(CObjectId oidTarget)
 Vector* CCombatMoveCamera::GetCameraRectangle(CObjectId oidTarget1, CObjectId oidTarget2)
 {
     m_oidTarget1 = oidTarget1;
+    CCameraCombat* pCamera = m_pCombatCamera;
     m_oidTarget2 = oidTarget2;
-    m_pTarget1 = m_pCombatCamera->m_pTarget1;
-    m_pTarget2 = m_pCombatCamera->m_pTarget2;
+    m_pTarget1 = pCamera->m_pTarget1;
+    m_pTarget2 = pCamera->m_pTarget2;
     CPlayerCreature* pPlayer = NULL;
     if (m_pTarget1->AsCPlayerCreature())
     {

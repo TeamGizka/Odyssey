@@ -1445,7 +1445,8 @@ void CCombatAreaInfo::RemoveParticipant(const CObjectId& oidParticipant)
     m_lParticipants.Remove(oidParticipant);
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidParticipant);
     BOOL bCheckTargets = TRUE;
-    if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bIgnoreCombatEndTransition)
+    CPlayerCreature* pPlayerCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pPlayerCreature->m_bIgnoreCombatEndTransition)
     {
         bCheckTargets = FALSE;
     }

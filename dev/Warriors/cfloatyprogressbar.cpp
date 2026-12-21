@@ -130,7 +130,8 @@ void CFloatyProgressBarObject::Update(unsigned __int64 nTime)
     }
     else if (m_pObject->AsCArtPlaceable())
     {
-        m_pProgressBar->SetCurValue(m_pObject->AsCArtPlaceable()->m_nHealth, FLOATY_BAR_CHANGE_TIME);
+        CArtPlaceable* pArtPlaceable = m_pObject->AsCArtPlaceable();
+        m_pProgressBar->SetCurValue(pArtPlaceable->m_nHealth, FLOATY_BAR_CHANGE_TIME);
         m_pProgressBar->SetHealthBarImage("green");
         m_pProgressBar->GetChiBar()->SetEnabledFlag(FALSE);
     }

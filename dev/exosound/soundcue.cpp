@@ -173,7 +173,8 @@ float CSoundCue::GetMaxDistance(int* pOutOfRange)
     *pOutOfRange = TRUE;
     if (g_pExoSound->m_bAudioStarted && m_pSoundBank != NULL && m_pSoundBank->m_pData != NULL && (unsigned long)m_pSoundBank->m_pData != FREED_MEMORY)
     {
-        _PCSoundCue* pCue = m_pSoundBank->m_pData->m_lCues[m_nCue];
+        int nCue = m_nCue;
+        _PCSoundCue* pCue = m_pSoundBank->m_pData->m_lCues[nCue];
         if (pCue != NULL && pCue->m_pCueData != NULL && pCue->m_pCueData->m_nNumVariations != 0)
         {
             CSoundProperties* pProperties = pCue->m_pCueData->m_pVariations->m_pProperties;

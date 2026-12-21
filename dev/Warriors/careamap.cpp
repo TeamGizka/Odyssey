@@ -259,7 +259,7 @@ void CPanelAreaMap::WayPointUpdate(int bFillList)
     {
         if (m_lbPoints.m_nSelectedItem >= 0)
         {
-            m_acPoints[m_lbPoints.m_nSelectedItem].m_cParams.SetImage("mappoint", FALSE);
+            m_acPoints[m_lbPoints.m_nSelectedItem].m_cParams.SetImage("mappoint");
         }
         m_lbPoints.ClearItems();
         cItem = m_lbPoints.m_cItemExtent;
@@ -737,7 +737,7 @@ void CPanelAreaMap::OnEnterWaypoint(CGuiControl* pControl, long nParam)
     {
         int nItem = m_lbPoints.GetSelectedItem();
         if (nItem >= 0)
-            m_acPoints[nItem].m_cParams.SetImage("mapselect", FALSE);
+            m_acPoints[nItem].m_cParams.SetImage("mapselect");
     }
 }
 
@@ -748,7 +748,7 @@ void CPanelAreaMap::OnExitWaypoint(CGuiControl* pControl, long nParam)
     {
         int nItem = m_lbPoints.GetSelectedItem();
         if (nItem >= 0)
-            m_acPoints[nItem].m_cParams.SetImage("mappoint", FALSE);
+            m_acPoints[nItem].m_cParams.SetImage("mappoint");
     }
 }
 
@@ -967,8 +967,10 @@ void CPanelAreaMiniMap::Update()
     int nY;
     if (m_bFlipped)
     {
-        nX = nCenterX - (cPlayer.m_nWidth >> 1) - nOffsetX;
-        nY = nCenterY - (cPlayer.m_nHeight >> 1) - nOffsetY;
+        int nWidth = cPlayer.m_nWidth;
+        nX = nCenterX - (nWidth >> 1) - nOffsetX;
+        int nHeight = cPlayer.m_nHeight;
+        nY = nCenterY - (nHeight >> 1) - nOffsetY;
     }
     else
     {
@@ -1016,14 +1018,12 @@ void CPanelAreaMiniMap::Update()
     }
     RepositionMapNotes(cMap, 0.0f);
 }
-
 // PC 0x005143C0
 void CPanelAreaMiniMap::DrawBeforeAllControls(float fElapsed)
 {
     m_lblCompass.m_bEnabled = FALSE;
     m_lblNorth.m_bEnabled = FALSE;
 }
-
 // PC 0x005143E0
 void CPanelAreaMiniMap::DrawAfterAllControls(float fElapsed)
 {

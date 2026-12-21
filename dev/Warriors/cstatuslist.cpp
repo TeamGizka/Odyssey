@@ -121,7 +121,9 @@ void CDurationStatusList::Update()
         for (int i = 0; i < m_lStatuses.num; i++)
         {
             CDurationStatus* pStatus = (CDurationStatus*)GetStatusByIndex(i);
-            if (pTimer->CompareWorldTimes(nCalendarDay, nTimeOfDay, pStatus->m_nExpiryCalendarDay, pStatus->m_nExpiryTimeOfDay) == 1)
+            unsigned long nExpiryCalendarDay = pStatus->m_nExpiryCalendarDay;
+            unsigned long nExpiryTimeOfDay = pStatus->m_nExpiryTimeOfDay;
+            if (pTimer->CompareWorldTimes(nCalendarDay, nTimeOfDay, nExpiryCalendarDay, nExpiryTimeOfDay) == 1)
             {
                 ClearStatus(i, FALSE);
             }

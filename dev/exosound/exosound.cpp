@@ -325,7 +325,8 @@ void CExoSound::SetMusicVolume(float fVolume)
 {
     if (m_bAudioStarted)
     {
-        BOOL bWasOff = m_fMusicVolume == 0.0f;
+        float fMusicVolume = m_fMusicVolume;
+        BOOL bWasOff = fMusicVolume == 0.0f;
         bool bTurnedOff = false;
         m_fMusicVolumeSetting = fVolume;
         m_fMusicVolume = fVolume;
@@ -380,7 +381,6 @@ void CExoSound::SetMusicVolume(float fVolume)
         }
     }
 }
-
 // PC 0x0066D600
 void CExoSound::PartialShutdown()
 {

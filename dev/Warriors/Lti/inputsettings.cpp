@@ -8,6 +8,8 @@
 #include "inputsettings.h"
 #include "Lti/SettingsSerializer.h"
 
+#define INPUTSETTINGS_DEBUG     0
+
 #define STRREF_NO_KEY           130287
 
 #define JOYSTICK_XBOX360        11
@@ -696,9 +698,15 @@ void InputSettings::SaveJoystick()
 void InputSettings::Save()
 {
     int i;
+    char szBuffer[64];
     for (i = 0; i < NUM_KEY_ACTIONS; i++)
     {
         {
+            if (INPUTSETTINGS_DEBUG)
+            {
+                sprintf(szBuffer, "%s: %s\n", CExoString(s_anKeyStrRefs[m_anKeys[i][1]]).CStr(), CExoString(s_anActionStrRefs[i][1]).CStr());
+                OutputDebugString(szBuffer);
+            }
             STR_RES strKey;
             CTlkTable* pKeyTable = g_pExoBase->m_pTlkTable;
             pKeyTable->Fetch(s_anKeyStrRefs[m_anKeys[i][1]], strKey, 0, TRUE, TRUE);
@@ -708,6 +716,11 @@ void InputSettings::Save()
             SettingsSerializer::WriteSetting(s_aszKeySections[1], strAction.m_sString.CStr(), strKey.m_sString.CStr(), false);
         }
         {
+            if (INPUTSETTINGS_DEBUG)
+            {
+                sprintf(szBuffer, "%s: %s\n", CExoString(s_anKeyStrRefs[m_anKeys[i][2]]).CStr(), CExoString(s_anActionStrRefs[i][2]).CStr());
+                OutputDebugString(szBuffer);
+            }
             STR_RES strAction;
             CTlkTable* pActionTable = g_pExoBase->m_pTlkTable;
             pActionTable->Fetch(s_anActionStrRefs[i][2], strAction, 0, TRUE, TRUE);

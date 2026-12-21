@@ -180,7 +180,8 @@ void CMGHomingProjectile::Update(float fDeltaTime)
 {
     Vector vDirection;
     CMGObject::Update(fDeltaTime);
-    if (g_pMiniGame->m_bFrozen && m_nTeam == MG_TEAM_PLAYER)
+    BOOL bFrozen = g_pMiniGame->m_bFrozen;
+    if (bFrozen && m_nTeam == MG_TEAM_PLAYER)
     {
         fDeltaTime /= g_pMiniGame->m_fFreezeFactor;
     }
@@ -211,7 +212,8 @@ void CMGHomingProjectile::Update(float fDeltaTime)
         Quaternion qTarget;
         qCurrent = pointto(m_vVelocity);
         qTarget = pointto(vDirection);
-        Quaternion qOrientation = slerp(qCurrent, qTarget, fDeltaTime * m_fAcceleration * 5.0f);
+        float fAcceleration = m_fAcceleration;
+        Quaternion qOrientation = slerp(qCurrent, qTarget, fDeltaTime * fAcceleration * 5.0f);
         m_vVelocity = qOrientation.zdir();
         qOrientation = qOrientation * YawPitchRoll(0.0f, 90.0f, 0.0f);
         m_pModel->SetOrientation(qOrientation);
@@ -227,7 +229,6 @@ void CMGHomingProjectile::Update(float fDeltaTime)
         }
     }
 }
-
 // PC 0x006871B0
 CMGGroundRocket::CMGGroundRocket()
 {
@@ -241,7 +242,6 @@ CMGGroundRocket::CMGGroundRocket()
     m_nPhase = MGGROUNDROCKET_PHASE_DROP;
     m_fHeight = 0.0f;
 }
-
 // PC 0x006881D0
 int CMGGroundRocket::Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam, CMGElement eElement)
 {

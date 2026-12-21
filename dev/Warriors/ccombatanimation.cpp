@@ -347,6 +347,7 @@ BOOL CCombatAnimation::CheckStyleLoadStatus()
 // PC 0x0043FEC0
 int CCombatAnimation::PlayAnimationSafe(char* szAnimation, float fSpeed, int nFlags, float fBlend, float fDelay)
 {
+    char szBuffer[64];
     if (m_pCreature->GetAnimBase())
     {
         if (szAnimation && strlen(szAnimation) && strncmp(szAnimation + strlen(szAnimation) - 4, "tran", 4) && strncmp(szAnimation, "ready", 5))
@@ -360,19 +361,18 @@ int CCombatAnimation::PlayAnimationSafe(char* szAnimation, float fSpeed, int nFl
         {
             nFlags |= PLAYANIMATION_QUEUE;
         }
-        m_pCreature->m_cAnimationController.m_nCurrentAnimation = 0;
-        if (szAnimation && m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->GetAnimation(szAnimation, NULL, NULL))
+        CAnimationController* pController = &m_pCreature->m_cAnimationController;
+        pController->m_nCurrentAnimation = 0;
+        if (!szAnimation || !m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->GetAnimation(szAnimation, NULL, NULL))
         {
-            return FALSE;
+            int bPlaying = m_pCreature->m_cAnimationController.PlayAnimationControlled(szAnimation, fSpeed, nFlags, fBlend, fDelay);
+            if (m_pCreature->GetStatus(STATUS_QUEUED_ANIMATION) && !bPlaying)
+            {
+                AurPostString("Console queued animation failed to play. It probably doesn't exist.", 0, 5, 2.0f);
+                m_pCreature->SetStatus(STATUS_QUEUED_ANIMATION, FALSE, 0xFFFFFFFF, 2.0f);
+            }
+            return bPlaying;
         }
-        CExoString sAnimation(szAnimation);
-        int bPlaying = m_pCreature->m_cAnimationController.PlayAnimationControlled(sAnimation, fSpeed, nFlags, fBlend, fDelay);
-        if (m_pCreature->GetStatus(STATUS_QUEUED_ANIMATION) && !bPlaying)
-        {
-            AurPostString("Console queued animation failed to play. It probably doesn't exist.", 0, 5, 2.0f);
-            m_pCreature->SetStatus(STATUS_QUEUED_ANIMATION, FALSE, 0xFFFFFFFF, 2.0f);
-        }
-        return bPlaying;
     }
     return FALSE;
 }
