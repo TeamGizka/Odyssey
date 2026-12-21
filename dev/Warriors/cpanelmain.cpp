@@ -434,9 +434,9 @@ void CPanelConversationEntry::ResizePanel(float fDuration)
         {
             nHeight = GetPanelSizeHeight();
         }
-        cPanelExtent.m_nHeight = nHeight;
         cListExtent.m_nHeight = nHeight - m_nListBottomMargin - m_nListTop;
         int nItemHeight = max(cListExtent.m_nHeight, nIdealHeight);
+        cPanelExtent.m_nHeight = nHeight;
 
 
 
