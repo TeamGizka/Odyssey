@@ -241,13 +241,13 @@ BOOL CExoKeyTable::AddDirectoryContents(BOOL bPopulateTable)
 
     EXOASSERTMSG(m_pEntries == NULL, "CExoKeyTable::AddDirectoryContents: Table already allocated!!");
 
-    if (nFiles <= 256)
+    if (nFiles > 256)
     {
-        m_nTableEntries = (unsigned int)(nFiles * 1.5);
+        m_nTableEntries = (int)(nFiles * 1.1f);
     }
     else
     {
-        m_nTableEntries = (unsigned int)(nFiles * 1.1);
+        m_nTableEntries = (int)(nFiles * 1.5f);
     }
 
     if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries >> 1) * 2)
@@ -274,7 +274,8 @@ BOOL CExoKeyTable::AddDirectoryContents(BOOL bPopulateTable)
 
             if (cResRef != "")
             {
-                AddKey(cResRef, nType, (m_nTableID | 0xFFFFFC00) << 20, bPopulateTable);
+                unsigned int nResID = (m_nTableID | 0xFFFFFC00) << 20;
+                AddKey(cResRef, nType, nResID, bPopulateTable);
             }
         }
     }
@@ -282,7 +283,6 @@ BOOL CExoKeyTable::AddDirectoryContents(BOOL bPopulateTable)
     return TRUE;
 }
 
-//
 //
 //
 //
@@ -320,8 +320,8 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bPopulateTable)
 
     if (!pFile->FileOpened())
     {
-        m_bLoaded = FALSE;
         delete pFile;
+        m_bLoaded = FALSE;
         return FALSE;
     }
 
@@ -343,23 +343,21 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bPopulateTable)
         return FALSE;
     }
 
-    if (cHeader.nFileType != 'ELR ' || cHeader.nVersion != '0.1V' || cHeader.nEntryCount == 0)
-    {
+    if (cHeader.nFileType != ' DOM' || cHeader.nVersion != '0.1V' || cHeader.nEntryCount <= 0) {
         m_bLoaded = FALSE;
         delete pFile;
         return FALSE;
     }
 
-    if (cHeader.nEntryCount <= 256)
+    if (cHeader.nEntryCount > 256)
     {
-        m_nTableEntries = (unsigned int)(cHeader.nEntryCount * 1.5);
+        m_nTableEntries = (int)(cHeader.nEntryCount * 1.1f);
     }
     else
     {
-        m_nTableEntries = (unsigned int)(cHeader.nEntryCount * 1.1);
+        m_nTableEntries = (int)(cHeader.nEntryCount * 1.5f);
     }
-
-    if (m_nTableEntries > 0 && m_nTableEntries == (m_nTableEntries >> 1) * 2)
+            if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries >> 1) * 2)
     {
         m_nTableEntries++;
     }
@@ -373,7 +371,7 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bPopulateTable)
         return FALSE;
     }
 
-    pFile->Seek(cHeader.nKeyListOffset, FILE_BEGIN);
+    pFile->Seek((int)cHeader.nKeyListOffset, FILE_BEGIN);
 
     CExoEncapsulatedFileKey* pKeyList = new CExoEncapsulatedFileKey[cHeader.nEntryCount];
 
@@ -381,6 +379,8 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bPopulateTable)
 
     if (nAmountRead != sizeof(CExoEncapsulatedFileKey) * cHeader.nEntryCount && nAmountRead != sizeof(CExoEncapsulatedFileKey))
     {
+        //
+        //
         //
         //
         //
@@ -624,8 +624,8 @@ BOOL CExoKeyTable::AddResourceImageContents(BOOL bPopulateTable, BOOL bAutoRemov
     }
 
     m_pExoPackedFile[0]->m_sFileName = m_sName;
-    m_nReferenceCount++;
     m_bAutoRemove = bAutoRemove;
+    m_nReferenceCount++;
 
     if (m_bBackgroundLoad)
     {
@@ -1584,7 +1584,10 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
 // PC 0x00661820
 CKeyTableEntry* CExoKeyTable::AllocateTable(unsigned int nTableEntries)
 {
-    CKeyTableEntry* pTable = new CKeyTableEntry[nTableEntries];
+    if (nTableEntries == 0)
+    {
+        return NULL;
+    } CKeyTableEntry* pTable = new CKeyTableEntry[nTableEntries];
 
     for (unsigned int i = 0; i < nTableEntries; i++)
     {
@@ -1603,9 +1606,6 @@ CKeyTableEntry* CExoKeyTable::AllocateTable(unsigned int nTableEntries)
     return pTable;
 }
 
-//
-//
-//
 //
 //
 //
@@ -1749,16 +1749,15 @@ BOOL CExoKeyTable::FinishResourceImageContents(BOOL bPopulateTable)
         return FALSE;
     }
 
-    if (pHeader->m_nEntryCount <= 256)
+    if (pHeader->m_nEntryCount > 256)
     {
-        m_nTableEntries = (unsigned int)(pHeader->m_nEntryCount * 1.5);
+        m_nTableEntries = (unsigned int)(pHeader->m_nEntryCount * 1.1f);
     }
     else
     {
-        m_nTableEntries = (unsigned int)(pHeader->m_nEntryCount * 1.1);
+        m_nTableEntries = (unsigned int)(pHeader->m_nEntryCount * 1.5f);
     }
-
-    if (m_nTableEntries > 0 && m_nTableEntries == (m_nTableEntries >> 1) * 2)
+            if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries >> 1) * 2)
     {
         m_nTableEntries++;
     }
@@ -1794,6 +1793,7 @@ BOOL CExoKeyTable::FinishResourceImageContents(BOOL bPopulateTable)
     return TRUE;
 }
 
+//
 // PC 0x006603B0
 BOOL CExoKeyTable::IsBackgroundLoadComplete()
 {
@@ -1819,17 +1819,30 @@ void CExoKeyTable::DestroyTable()
     {
         if (m_pEntries[i].m_pRes != NULL)
         {
-            if ((m_pEntries[i].m_nResId & 0xC0000000) == 0x40000000)
+            if ((m_pEntries[i].m_nResId & 0xC0000000) != 0x40000000)
+            {
+                g_pExoResMan->GetKeyEntry(m_pEntries[i].m_resRef, m_pEntries[i].m_nType, &pKeyTable, &pKeyEntry);
+            }
+            else
             {
                 pKeyEntry = NULL;
                 pKeyTable = NULL;
             }
+            if (pKeyEntry == NULL)
+            {
+                if (m_pEntries[i].m_pRes->m_nDemandCount > 0)
+                {
+                    m_pEntries[i].m_pRes->m_nFlags |= 0x200;
+                }
+                else
+                {
+                    m_pEntries[i].m_pRes->Dump(FALSE);
+                    m_pEntries[i].m_pRes->m_pKeyEntry = NULL;
+                    m_pEntries[i].m_pRes->m_nResId = 0xFFFFFFFF;
+                }
+            }
             else
             {
-                g_pExoResMan->GetKeyEntry(m_pEntries[i].m_resRef, m_pEntries[i].m_nType,
-                                          &pKeyTable, &pKeyEntry);
-
-                if (pKeyEntry != NULL)
                 {
                     pKeyEntry->m_pRes = m_pEntries[i].m_pRes;
                     pKeyEntry->m_pRes->m_nResId = pKeyEntry->m_nResId;
@@ -1844,20 +1857,7 @@ void CExoKeyTable::DestroyTable()
                     {
                         pKeyEntry->m_pRes->Dump(FALSE);
                     }
-
-                    continue;
                 }
-            }
-
-            if (m_pEntries[i].m_pRes->m_nDemandCount > 0)
-            {
-                m_pEntries[i].m_pRes->m_nFlags |= 0x200;
-            }
-            else
-            {
-                m_pEntries[i].m_pRes->Dump(FALSE);
-                m_pEntries[i].m_pRes->m_pKeyEntry = NULL;
-                m_pEntries[i].m_pRes->m_nResId = 0xFFFFFFFF;
             }
         }
     }
@@ -1885,12 +1885,13 @@ CKeyTableEntry* CExoKeyTable::FindKey(const CResRef& cResRef, unsigned short nTy
     {
         if (m_pEntries[i].m_resRef == cResRef && m_pEntries[i].m_nType == nType)
         {
-            return &m_pEntries[i];
+            pEntry = &m_pEntries[i];
+            break;
         }
 
         if (m_pEntries[i].m_resRef == "")
         {
-            return NULL;
+            break;
         }
 
         i++;
@@ -1937,22 +1938,17 @@ unsigned int CExoKeyTable::Hash(const CResRef& cResRef, unsigned short nType)
 
     for (unsigned int i = 0; i < 16; i++)
     {
-        unsigned char nChar = cResRef.GetResRef()[i];
-
+        unsigned char nChar = ((const unsigned char*)&cResRef)[i];
         if (nChar == 0)
         {
             break;
         }
-
-        nHash = m_nCRC32[(unsigned char)(nHash ^ (nChar + nType))] ^ (nHash >> 8);
+        nHash = m_nCRC32[(nHash ^ (nChar + nType)) & 0xFF] ^ (nHash >> 8);
     }
 
     return nHash % m_nTableEntries;
 }
 
-//
-//
-//
 //
 //
 //
@@ -2173,8 +2169,35 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
                 {
                     g_pExoResMan->GetKeyEntry(pOldEntries[i].m_resRef, pOldEntries[i].m_nType,
                                               &pKeyTable, &pKeyEntry);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-                    if (pKeyEntry != NULL)
+                    if (pKeyEntry == NULL)
+                    {
+                        if (pOldEntries[i].m_pRes->m_nDemandCount > 0)
+                        {
+                            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoKeyTable::RebuildTable: Resource still in demand during table deletion");
+                            pOldEntries[i].m_pRes->m_nFlags |= 0x200;
+                        }
+                        else
+                        {
+                            pOldEntries[i].m_pRes->Dump(FALSE);
+                            pOldEntries[i].m_pRes->m_pKeyEntry = NULL;
+                            pOldEntries[i].m_pRes->m_nResId = 0xFFFFFFFF;
+                        }
+                    }
+                    else
                     {
                         pKeyEntry->m_pRes = pOldEntries[i].m_pRes;
                         pKeyEntry->m_pRes->m_nResId = pKeyEntry->m_nResId;
@@ -2190,21 +2213,9 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
                             pKeyEntry->m_pRes->Dump(FALSE);
                         }
                     }
-                    else if (pOldEntries[i].m_pRes->m_nDemandCount != 0)
-                    {
-                        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoKeyTable::RebuildTable: Resource still in demand during table deletion");
-                        pOldEntries[i].m_pRes->m_nFlags |= 0x200;
-                    }
-                    else
-                    {
-                        pOldEntries[i].m_pRes->Dump(FALSE);
-                        pOldEntries[i].m_pRes->m_pKeyEntry = NULL;
-                        pOldEntries[i].m_pRes->m_nResId = 0xFFFFFFFF;
-                    }
                 }
             }
         }
-
         delete[] pOldEntries;
 
         for (unsigned int j = 0; j < m_nTableEntries; j++)
@@ -2273,17 +2284,6 @@ void CExoResFile::AddRefCount()
     m_nRefCount++;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -2666,7 +2666,7 @@ BOOL CExoResFile::LoadHeader()
         return FALSE;
     }
 
-    m_pExoFile->Seek(m_pBiffHeader->nVariableTableOffset, FILE_BEGIN);
+    m_pExoFile->Seek((int)m_pBiffHeader->nVariableTableOffset, FILE_BEGIN);
 
     if (m_pExoFile->Read(m_pBiffVarResEntry, sizeof(CExoResFileEntry), m_pBiffHeader->nVariableResourceCount) !=
         sizeof(CExoResFileEntry) * m_pBiffHeader->nVariableResourceCount)
@@ -3161,7 +3161,7 @@ BOOL CExoEncapsulatedFile::LoadHeader()
         return FALSE;
     }
 
-    if (m_pEncapsulatedHeader->nFileType != ' ELR' || m_pEncapsulatedHeader->nVersion != '0.1V')
+    if (m_pEncapsulatedHeader->nFileType != ' DOM' || m_pEncapsulatedHeader->nVersion != '0.1V')
     {
         m_nFileSize = 0;
         delete m_pEncapsulatedHeader;
@@ -3170,7 +3170,7 @@ BOOL CExoEncapsulatedFile::LoadHeader()
         return FALSE;
     }
 
-    m_pExoFile->Seek(m_pEncapsulatedHeader->nLocalizedStringOffset, FILE_BEGIN);
+    m_pExoFile->Seek((int)m_pEncapsulatedHeader->nLocalizedStringOffset, FILE_BEGIN);
 
     if (m_pEncapsulatedHeader->nLocalizedStringSize != 0)
     {
@@ -3265,10 +3265,10 @@ BOOL CExoEncapsulatedFile::LoadHeader()
 
         for (unsigned int i = 0; i < m_pEncapsulatedHeader->nLanguageCount; i++)
         {
-            unsigned int nStringSize = ((unsigned int*)pString)[1];
-
-            pString += 8;
-            m_sDescription = CExoString(pString, nStringSize);
+            pString += 4;
+            unsigned int nStringSize = *(unsigned int*)pString;
+            pString += 4;
+            sLocalized = CExoString(pString, nStringSize);
             pString += nStringSize;
         }
 
@@ -3282,16 +3282,16 @@ BOOL CExoEncapsulatedFile::LoadHeader()
         m_nFileSize = 0;
         delete m_pEncapsulatedHeader;
         m_pEncapsulatedHeader = NULL;
-        delete m_pExoFile;
-        m_pExoFile = NULL;
+        DeleteRefCount();
         return FALSE;
     }
 
-    m_pExoFile->Seek(m_pEncapsulatedHeader->nResourceListOffset, FILE_BEGIN);
+    m_pExoFile->Seek((int)m_pEncapsulatedHeader->nResourceListOffset, FILE_BEGIN);
 
     if (m_pExoFile->Read(m_pResListEntry, sizeof(CExoEncapsulatedFileResource), m_pEncapsulatedHeader->nEntryCount) !=
         sizeof(CExoEncapsulatedFileResource) * m_pEncapsulatedHeader->nEntryCount)
     {
+        //
         //
         //
         //
@@ -3340,7 +3340,8 @@ BOOL CExoEncapsulatedFile::LoadHeader()
         m_nFileSize = 0;
         delete m_pEncapsulatedHeader;
         m_pEncapsulatedHeader = NULL;
-        DeleteRefCount();
+        delete m_pExoFile;
+        m_pExoFile = NULL;
         return FALSE;
     }
 
@@ -3349,7 +3350,6 @@ BOOL CExoEncapsulatedFile::LoadHeader()
     return TRUE;
 }
 
-//
 //
 //
 //
@@ -3843,58 +3843,63 @@ BOOL CExoResourceImageFile::CompleteBackgroundLoad()
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00661270
 BOOL CExoResourceImageFile::OpenFileBackgroundLoad(BOOL bFlag)
 {
-    if (m_bLoaded)
+    if (!m_bLoaded && !m_bBackgroundLoading)
     {
-        return TRUE;
-    }
-    if (m_bBackgroundLoading)
-    {
-        return TRUE;
-    }
+        m_bLoaded = FALSE;
 
-    m_bLoaded = FALSE;
-
-    if (m_pExoFile == NULL)
-    {
-        m_pExoFile = new CExoFile(m_sFileName, RESTYPE_RIM, CExoFile::ACCESSMODE_READ, TRUE, TRUE);
-    }
-
-    if (m_pExoFile == NULL)
-    {
-        return FALSE;
-    }
-
-    if (m_pExoFile->FileOpened())
-    {
-        unsigned int nSize = m_pExoFile->GetSizeSectorAligned();
-
-        m_pImageFile = new unsigned char[nSize];
-
-        if (m_pImageFile != NULL)
+        if (m_pExoFile == NULL)
         {
-            m_pExoFile->ReadAsync(m_pImageFile);
-            m_nFileSize = nSize;
-            m_bBackgroundLoading = TRUE;
-            return TRUE;
+            m_pExoFile = new CExoFile(m_sFileName, RESTYPE_RIM, CExoFile::ACCESSMODE_READ, TRUE, TRUE);
         }
-
-        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Could not allocate space for resource image.");
 
         if (m_pExoFile == NULL)
         {
             return FALSE;
         }
+
+        if (!m_pExoFile->FileOpened())
+        {
+            delete m_pExoFile;
+            m_pExoFile = NULL;
+            return FALSE;
+        }
+
+        unsigned int nSize = m_pExoFile->GetSizeSectorAligned();
+        m_pImageFile = new unsigned char[nSize];
+
+        if (m_pImageFile == NULL)
+        {
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Could not allocate space for resource image.");
+            if (m_pExoFile != NULL)
+            {
+                delete m_pExoFile;
+                m_pExoFile = NULL;
+            }
+            return FALSE;
+        }
+
+        m_pExoFile->ReadAsync(m_pImageFile);
+        m_nFileSize = nSize;
+        m_bBackgroundLoading = TRUE;
+        return TRUE;
     }
 
-    delete m_pExoFile;
-    m_pExoFile = NULL;
-
-    return FALSE;
+    return TRUE;
 }
 
+//
 // PC 0x00661C20
 BOOL CExoResourceImageFile::IsBackgroundLoadComplete()
 {
@@ -3906,25 +3911,6 @@ BOOL CExoResourceImageFile::IsBackgroundLoadComplete()
     return m_pExoFile->ReadAsyncComplete(FALSE);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -3987,48 +3973,62 @@ BOOL CExoResourceImageFile::OpenFile()
         return FALSE;
     }
 
-    if (m_pExoFile->FileOpened())
+    if (!m_pExoFile->FileOpened())
     {
-        unsigned int nFileSize = m_pExoFile->GetSize();
-
-        m_pImageFile = new unsigned char[nFileSize];
-
-        if (m_pImageFile == NULL)
-        {
-            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Could not allocate space for resource image.");
-        }
-        else if (m_pExoFile->Read(m_pImageFile, nFileSize, 1) != nFileSize)
-        {
-            //
-            //
-            //
-            //
-            //
-            //
-            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Entire resource image not loaded.");
-        }
-        else
-        {
-            m_nFileSize = nFileSize;
-            m_bLoaded = TRUE;
-            delete m_pExoFile;
-            m_pExoFile = NULL;
-            return TRUE;
-        }
-
-        if (m_pExoFile == NULL)
-        {
-            m_pExoFile = NULL;
-            return FALSE;
-        }
+        delete m_pExoFile;
+        m_pExoFile = NULL;
+        return FALSE;
     }
 
+    unsigned int nFileSize = m_pExoFile->GetSize();
+    m_pImageFile = new unsigned char[nFileSize];
+
+    if (m_pImageFile == NULL)
+    {
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Could not allocate space for resource image.");
+        delete m_pExoFile;
+        m_pExoFile = NULL;
+        return FALSE;
+    }
+
+    if (m_pExoFile->Read(m_pImageFile, nFileSize, 1) != nFileSize)
+    {
+        //
+        //
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Entire resource image not loaded.");
+        delete m_pExoFile;
+        m_pExoFile = NULL;
+        return FALSE;
+    }
+
+    m_nFileSize = nFileSize;
+    m_bLoaded = TRUE;
     delete m_pExoFile;
     m_pExoFile = NULL;
-
-    return FALSE;
+    return TRUE;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -4081,10 +4081,8 @@ void* CExoResourceImageFile::GetResource(unsigned int nID)
 unsigned int CExoResourceImageFile::ReadResource(unsigned int nID, void* pData, unsigned int nSize,
                                                  unsigned int nDataOffset)
 {
-    if (!m_bLoaded || pData == NULL)
+    if (m_bLoaded && pData != NULL)
     {
-        return 0;
-    }
 
     CExoResourceImageFileHeader* pHeader = (CExoResourceImageFileHeader*)m_pImageFile;
     unsigned int nItemID = nID & 0x3FFF;
@@ -4095,17 +4093,15 @@ unsigned int CExoResourceImageFile::ReadResource(unsigned int nID, void* pData, 
     }
 
     CExoResourceImageFileEntry* pEntry =
-        ((CExoResourceImageFileEntry**)(m_pImageFile + pHeader->m_nEntryOffset))[nItemID];
-    unsigned int nAmount = nSize;
-
+        *(CExoResourceImageFileEntry**)(m_pImageFile + ((CExoResourceImageFileHeader*)m_pImageFile)->m_nEntryOffset + nItemID * 4);
     if (pEntry->m_nSize < nSize)
     {
-        nAmount = pEntry->m_nSize;
+        nSize = pEntry->m_nSize;
     }
-
-    memcpy(pData, m_pImageFile + pEntry->m_nOffset, nAmount);
-
-    return nAmount;
+    memcpy(pData, (unsigned char*)pHeader + pEntry->m_nOffset, nSize);
+    return nSize;
+}
+return 0;
 }
 
 // PC 0x00661520
