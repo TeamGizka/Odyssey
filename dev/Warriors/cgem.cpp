@@ -402,7 +402,7 @@ BOOL CGem::IsCombatOnly()
 {
     int nGemId = m_nGemId;
     int nCombatOnly = 0;
-    g_pRules->m_p2DArrays->Get2DA(TWODA_GEMS)->GetINTEntry(nGemId, CExoString("CombatOnly"), &nCombatOnly);
+    g_pRules->Get2DArrays()->Get2DA(TWODA_GEMS)->GetINTEntry(nGemId, CExoString("CombatOnly"), &nCombatOnly);
     return nCombatOnly > 0;
 }
 

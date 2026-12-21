@@ -400,7 +400,7 @@ int CMovementSystem::MoveExplore(CMoveData& cMoveData)
         CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
         if (CObjectId(cMoveData.m_oidSelf).m_nId != pPlayer->m_oidSelf.m_nId || cMoveData.m_nCombatState != 1 || g_pAppBase->GetCampaign()->GetPlayerCreature()->GetMainCombatTarget() != CObjectId::INVALID_ID || (nArea != AREA_ARENA && (nArea != AREA_POP_BATTLE2 || !g_pAppBase->m_bIsInPOPBattle2)))
         {
-            cCreatureData.m_pCreature->AsCPlayerCreature()->GetAnimBase()->SetOrientation(vFacing);
+            cCreatureData.m_pCreature->AsCPlayerCreature()->m_pAnimBase->SetOrientation(vFacing);
         }
     }
     return bReached;

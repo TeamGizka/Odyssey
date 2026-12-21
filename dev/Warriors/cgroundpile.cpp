@@ -403,9 +403,9 @@ void CGroundPile::Update()
             {
                 PickUp(pPlayer);
             }
-            if (g_pAppBase->GetGameOptions()->m_nCombatDifficulty < 2)
+            if (g_pAppBase->GetGameOptions()->GetCombatDifficulty() < 2)
             {
-                float fGravityRange = m_fGravityRange / (g_pAppBase->GetGameOptions()->m_nCombatDifficulty + 1);
+                float fGravityRange = m_fGravityRange / (g_pAppBase->GetGameOptions()->GetCombatDifficulty() + 1);
                 if (fDistance < fGravityRange && m_bActive && g_pAppBase->GetWorldTimer()->CompareWorldTimes(nDay, nTime, m_nGravityDay, m_nGravityTime) > 0)
                 {
                     Vector vDirection = pPlayer->m_cPositional.m_vPosition - m_cPositional.m_vPosition;

@@ -623,9 +623,10 @@ float CCombatAI::GetCombatSpeed()
         m_nMoveState != 0 ||
         !m_bInitial ||
         m_pCreature->m_pAppearance->m_nSkeletonType ||
-        m_pCreature->GetPersonalSpace() >= 1.0f)
+        !(m_pCreature->GetPersonalSpace() < 1.0f))
     {
-        float fSpeed = g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree.GetStyleGroup(m_pCreature->GetCurrentStyle())->m_fCombatWalkSpeed;
+        CStyleTreeStorage* pStyleTree = &g_pAppBase->GetCombat()->GetCombatStyles()->m_cStyleTree;
+        float fSpeed = pStyleTree->GetStyleGroup(m_pCreature->GetCurrentStyle())->m_fCombatWalkSpeed;
         m_pCreature->SetStatus(STATUS_NO_COMBAT_WALK, FALSE, (unsigned int)-1, 2.0f);
         return fSpeed;
     }
@@ -1052,13 +1053,13 @@ void CCombatAI::SetDamageRanges()
             int nAnimation = g_pAppBase->GetCombat()->m_pCombatStyles->GetMoveAnimation(nMove, nStyle);
             if (pStyleTree->GetStyleStorage(nStyle)->m_bUseDefault)
             {
-                nAnimation += pStyleTree->m_pSharedAnimStorage->m_nNumMoves;
+                nAnimation += pStyleTree->GetSharedAnimStorage()->m_nNumMoves;
             }
             int nDamage;
             nDamage = 0;
             if (g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
             {
-                nDamage = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nHealthDamage;
+                nDamage = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nHealthDamage;
             }
 
 
@@ -1068,7 +1069,7 @@ void CCombatAI::SetDamageRanges()
             int nNextMove;
             if (g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
             {
-                nNextMove = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nNextMove;
+                nNextMove = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nNextMove;
             }
             else
             {
@@ -1077,7 +1078,7 @@ void CCombatAI::SetDamageRanges()
             int nType;
             if (g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
             {
-                nType = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->m_pAnimStorage->GetMoveByIndex(nAnimation)->m_nAIMoveType;
+                nType = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nAIMoveType;
             }
             else
             {
@@ -1378,9 +1379,9 @@ void CCombatAI::Init()
 // PC 0x00439750
 void CCombatAI::Reset()
 {
-    CCreature* pCreature = m_pCreature;
-    if (!pCreature->m_bCombatAITargetted)
+    if (!m_pCreature->m_bCombatAITargetted)
     {
+        CCreature* pCreature = m_pCreature;
         if (pCreature != NULL && !pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
         {
             CleanMovementVariables();
@@ -1424,13 +1425,13 @@ int CCombatAI::SetAttackPattern(int nPattern)
 // PC 0x00439880
 void CCombatAI::SetInitialProbabilities()
 {
-    C2DA* pTable = g_pRules->m_p2DArrays->GetCombatAIProbTable();
-    if (m_pCreature->m_bUseDefaultStyleAI)
+    C2DA* pTable = g_pRules->Get2DArrays()->GetCombatAIProbTable();
+    if (m_pCreature->GetUseDefaultStyleAI())
     {
         int nRow = 0;
-        if (g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree())
+        if (g_pAppBase->m_pCombat->GetCombatStyles()->GetStyleTree())
         {
-            CStyleTreeStorage* pStyleTree = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree();
+            CStyleTreeStorage* pStyleTree = g_pAppBase->m_pCombat->GetCombatStyles()->GetStyleTree();
             nRow = pStyleTree->m_pStyleGroups[m_pCreature->GetCurrentStyle()].m_nDefaultCombatAI;
         }
         if (nRow != 0)
@@ -1461,12 +1462,12 @@ void CCombatAI::SetInitialProbabilities()
             m_afBaseProbabilities[4] = m_pCreature->m_pCombatProbabilities[4];
             m_afBaseProbabilities[5] = m_pCreature->m_pCombatProbabilities[5];
             m_nAggressiveness = m_pCreature->m_nAggressiveness;
-            m_nReserved120 = m_pCreature->m_nRecoveryTime;
+            m_nReserved120 = m_pCreature->GetRecoveryTime();
         }
     }
     else
     {
-        int nRow = m_pCreature->m_nCombatTemplate;
+        int nRow = m_pCreature->GetCombatTemplate();
         if (nRow != 0)
         {
             pTable->GetFLOATEntry(nRow, CExoString("ProbAttack"), &m_afBaseProbabilities[0]);
@@ -1495,14 +1496,14 @@ void CCombatAI::SetInitialProbabilities()
             m_afBaseProbabilities[4] = m_pCreature->m_pCombatProbabilities[4];
             m_afBaseProbabilities[5] = m_pCreature->m_pCombatProbabilities[5];
             m_nAggressiveness = m_pCreature->m_nAggressiveness;
-            m_nReserved120 = m_pCreature->m_nRecoveryTime;
+            m_nReserved120 = m_pCreature->GetRecoveryTime();
         }
     }
     NormalizeProbabilities(6, m_afBaseProbabilities);
-    m_pCombatQueue->m_lElements.num = 0;
+    GetCombatQueue()->m_lElements.num = 0;
 
     int nModifier = 0;
-    g_pRules->m_p2DArrays->Get2DA(TWODA_DIFFMODIFY)->GetINTEntry(g_pAppBase->m_pGameOptions->m_nCombatDifficulty, DIFFMODIFY_COLUMN_AGGRESSIVENESS, &nModifier);
+    g_pRules->Get2DArrays()->Get2DA(TWODA_DIFFMODIFY)->GetINTEntry(g_pAppBase->GetGameOptions()->GetCombatDifficulty(), DIFFMODIFY_COLUMN_AGGRESSIVENESS, &nModifier);
     m_nAggressiveness += nModifier;
     m_nAggressiveness = min(m_nAggressiveness, COMBATAI_MAX_AGGRESSIVENESS);
     m_nAggressiveness = max(m_nAggressiveness, 0);
@@ -1900,6 +1901,7 @@ int CCombatAI::DoSwitchStyle()
                 if (m_pCreature->m_lStyles[nStyle]->IsValid())
                 {
                     int nStyleId = m_pCreature->m_lStyles[nStyle]->m_nStyle;
+                    int nStyleLevel = m_pCreature->m_lStyles[nStyle]->m_nLevel;
                     int nResistance = m_pCreature->m_lStyles[nStyle]->GetResistances(nTargetStyle, m_pTarget->m_oidSelf);
                     if (nResistance >= nBestResistance &&
                         nStyleId != m_pCreature->GetCurrentStyle() &&
@@ -2477,7 +2479,7 @@ void CCombatAI::GetStateProbabilities(float* pfProbabilities)
     }
 
     if (!m_bInitial && !m_pCreature->GetIsSelectedHenchman() && !m_bBoss &&
-        (m_pTarget->AsCPlayerCreature() == NULL || m_pTarget->AsCPlayerCreature()->m_bTargetLock == TRUE))
+        (m_pTarget->AsCPlayerCreature() == NULL || m_pTarget->AsCPlayerCreature()->GetTargetLock() == TRUE))
     {
         pfProbabilities[3] += pfProbabilities[2] + pfProbabilities[4];
         pfProbabilities[2] = 0.0f;
@@ -2553,12 +2555,13 @@ int CCombatAI::DoBlock(int bMoveAway)
             }
             float fHealthDamage = abs(m_pCreature->GetLastDamageAmountByType(DAMAGE_TYPE_HEALTH)) / (float)nHealthBase * 100.0f;
             float fChiDamage = abs(m_pCreature->GetLastDamageAmountByType(DAMAGE_TYPE_CHI)) / (float)nChiBase * 100.0f;
-            int nDuration = (int)((fChiDamage + 1.0f) * (fHealthDamage + 1.0f) / (m_nAggressiveness + 1) + 1.0f) * (rand() % 45 + 45);
+            int nAggressiveness = m_nAggressiveness;
+            int nDuration = (int)((fChiDamage + 1.0f) * (fHealthDamage + 1.0f) / (nAggressiveness + 1) + 1.0f) * (rand() % 45 + 45);
             if (nDuration <= 0)
             {
                 nDuration = 45;
             }
-            if (nDuration > 150)
+            else if (nDuration > 150)
             {
                 nDuration = 150;
             }
@@ -2585,7 +2588,8 @@ int CCombatAI::DoMove()
         {
             if (m_fTargetDistance > m_fMinAttackRange && ThrowCoin(0.7f))
             {
-                MoveCloser(rand() * RAND_SCALE * (m_fTargetDistance - m_fMinAttackRange));
+                fDistance = (m_fTargetDistance - m_fMinAttackRange) * (rand() * RAND_SCALE);
+                MoveCloser(fDistance);
                 return 0;
             }
             fDistance = (float)(rand() % 5) + 1.0f;
@@ -2614,12 +2618,14 @@ int CCombatAI::DoMove()
         }
         if (ThrowCoin(0.3f))
         {
-            MoveAway(m_pCreature->GetPersonalSpace() + 0.5f);
+            fDistance = m_pCreature->GetPersonalSpace() + 0.5f;
+            MoveAway(fDistance);
             return 0;
         }
         if (ThrowCoin(0.1f))
         {
-            MoveCloser(m_pCreature->GetPersonalSpace() + 0.5f);
+            fDistance = m_pCreature->GetPersonalSpace() + 0.5f;
+            MoveCloser(fDistance);
             return 0;
         }
     }
@@ -3077,7 +3083,11 @@ void CCombatAI::TakeCombatDecision()
     {
         if (m_nAttackPattern > 0 && m_bInitial == TRUE && m_lAttackPattern.num > 0)
         {
-            if (m_nAttackPatternCount >= m_lAttackPattern[m_nAttackPatternIndex])
+            if (m_nAttackPatternCount < m_lAttackPattern[m_nAttackPatternIndex])
+            {
+                m_nAttackPatternCount++;
+            }
+            else
             {
                 m_nAttackPatternCount = 0;
                 int nDuration = m_lAttackPattern[m_nAttackPatternIndex + 1];
@@ -3096,7 +3106,6 @@ void CCombatAI::TakeCombatDecision()
                 }
                 return;
             }
-            m_nAttackPatternCount++;
         }
         else
         {
@@ -3181,7 +3190,6 @@ BOOL CCombatAIQueue::CanQueueMove(CCreature* pCreature)
     if (m_lElements.GetSize() <= 0)
     {
         bResult = FALSE;
-        return bResult;
     }
     if (bResult)
     {
@@ -3250,6 +3258,7 @@ BOOL CCombatAIQueue::CanQueueMove(CCreature* pCreature)
     }
     return bResult;
 }
+
 
 // PC 0x0043E280
 void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature)

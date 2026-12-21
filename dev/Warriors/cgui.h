@@ -49,7 +49,7 @@ public:
     int m_nLastY;
     int m_nDeltaX;
     int m_nDeltaY;
-    int m_nCursor;
+    int m_nCursor; int GetCursor() const { return m_nCursor; }
     int m_nLastCursor;
     CGuiObject* m_pMouseOver;
     union { struct { unsigned long m_bLeftClick : 1;

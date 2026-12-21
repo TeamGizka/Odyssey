@@ -133,7 +133,7 @@ public:
     int m_nCameraType;                      // +0, the BEHAVIOUR_TYPE_ in use
     int m_nPreviousCameraType; CCameraParameters* m_pParameters; bool m_bReserved12; bool m_bReserved13; bool m_bReserved14; // +4 to +14, the flags not named yet
     CCameraCombat* m_pCombatCamera;         // +16
-    CCameraKingdom* m_pExploreCamera;         // +20
+    CCameraKingdom* m_pExploreCamera; CCameraKingdom* GetExploreCamera() const { return m_pExploreCamera; }         // +20
     CCameraTrackFollower* m_pTrackFollowerCamera;   // +24
     CCutsceneCamera* m_pDialogCamera;       // +28
     CCameraFirstPerson* m_pFirstPersonCamera;     // +32
@@ -142,7 +142,7 @@ public:
     CInputTypeManager* m_pTransitionInput;  // +44
     Vector m_vPreviousCameraPosition;       // +48
     Vector m_vPreviousPlayerPosition;       // +60
-    float m_fPlayerAlpha;                   // +72
+    float m_fPlayerAlpha; float GetPlayerAlpha() const { return m_fPlayerAlpha; }                   // +72
     int m_nReserved76;                      // +76, not named yet
     int m_bInvulnerable;                    // +80
     int m_nReserved84;                      // +84, not named yet
@@ -175,8 +175,8 @@ class CRewardFeedback
 {
 public:
     CRewardFeedback() : m_nExperienceEarned(0) {}
-    int m_nExperienceEarned;                // +0
-    int m_nMoneyEarned;                     // +4, the money gained outside the stores
+    int m_nExperienceEarned; int GetExperienceEarned() const { return m_nExperienceEarned; }                // +0
+    int m_nMoneyEarned; int GetMoneyEarned() const { return m_nMoneyEarned; }                     // +4, the money gained outside the stores
     CExoArrayList<unsigned short> m_lAcquiredItems; // +8
     CExoArrayList<unsigned short> m_lLostItems;     // +20
     CExoArrayList<unsigned int> m_lNewStyles;       // +32
@@ -399,8 +399,8 @@ public:
     int m_nMoney;                       // +2400
     CExoString m_sSoundSet;             // +2404
     int m_nReserved2416;                // +2416, not named yet
-    int m_bTargetLock;                  // +2420
-    unsigned int m_nTargetFloaty;       // +2424
+    int m_bTargetLock; int GetTargetLock() const { return m_bTargetLock; }                  // +2420
+    unsigned int m_nTargetFloaty; unsigned int GetTargetFloaty() const { return m_nTargetFloaty; }       // +2424
     int m_nReserved2428; float m_fTurnInput, m_fLookInput, m_fPreviousTurnInput, m_fPreviousLookInput; // +2428, not named yet; +2432, of the camera
     int m_bInDialog;                    // +2448
     int m_bRestoreCameraPending;        // +2452
@@ -415,7 +415,7 @@ public:
     CExoArrayList<CGem*> m_lGemRepository; // +2576
     CExoArrayList<unsigned int> m_lKnownRecipes; // +2588
     CHenchmanInfo m_aHenchmen[PLAYER_NUM_HENCHMEN]; // +2600
-    unsigned char m_nCurrentHenchman;   // +4420
+    unsigned char m_nCurrentHenchman; unsigned char GetCurrentHenchman() const { return m_nCurrentHenchman; }   // +4420
     unsigned char m_pReserved4421[3]; // +4421, not named yet
     CExoLinkedList m_lBreadcrumbs;      // +4424, the positions the henchman follows (Vector*)
     unsigned char m_pReserved4436[4];  // +4436, not named yet
@@ -423,9 +423,9 @@ public:
     unsigned __int64 m_nLastHenchmanUpdate; // +4448
     unsigned __int64 m_nCombatModeStartTime; // +4456, when the henchman took up the combat mode
     int m_bLockCurrentHenchman;         // +4464
-    unsigned char m_nPreviousHenchman;  // +4468, the henchman a support mode took the place of
+    unsigned char m_nPreviousHenchman; unsigned char GetPreviousHenchman() const { return m_nPreviousHenchman; }  // +4468, the henchman a support mode took the place of
     int m_nPreviousHenchmanSubtype;     // +4472
-    CCamTransitionManager* m_pCamTransitionManager; // +4476
+    CCamTransitionManager* m_pCamTransitionManager; CCamTransitionManager* GetCamTransitionManager() const { return m_pCamTransitionManager; } // +4476
     int m_nReserved4480;                // +4480, not named yet
     CPlayerStats m_cPlayerStats;        // +4484
     int m_bCombatRetry;                 // +4548
@@ -442,7 +442,7 @@ public:
     CObjectId m_oidSelectedObject;      // +4660
     int m_nSelectionNth; int m_bSelectionCycled; int m_bSelectHostile; // +4664 to +4672, which of the near objects is selected
     int m_bSelectionChanged;            // +4676
-    float m_fRewardDelay;               // +4680, the seconds before the rewards are shown
+    float m_fRewardDelay; float GetRewardDelay() const { return m_fRewardDelay; }               // +4680, the seconds before the rewards are shown
     int m_nIdleEffect;                  // +4684, the crust effect of the alignment idle
     int m_nIdleAnimation;               // +4688
     Vector m_vJitterPreviousMovement;   // +4692

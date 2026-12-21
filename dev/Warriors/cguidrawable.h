@@ -65,7 +65,7 @@ public:
     int GetBottom() const { return m_nTop + m_nHeight; }
 
     int m_nLeft;
-    int m_nTop;
+    int m_nTop; int GetTop() const { return m_nTop; }
     int m_nWidth;
     int m_nHeight;
 };

@@ -268,7 +268,7 @@ public:
     int m_nReserved0;                       // +0, not named yet
     int m_nReserved4;                       // +4, not named yet
     CCombatInput* m_pCombatInput;           // +8
-    CCombatStyles* m_pCombatStyles;         // +12
+    CCombatStyles* m_pCombatStyles; CCombatStyles* GetCombatStyles() const { return m_pCombatStyles; }         // +12
     CCombatCD* m_pCombatCD;                 // +16
     CCutsceneMoveSystem* m_pCutsceneMoveSystem; CCutsceneMoveSystem* GetCutsceneMoveSystem() { return m_pCutsceneMoveSystem; } // +20
     CExoString m_sReserved24;               // +24, not named yet

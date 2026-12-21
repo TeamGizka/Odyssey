@@ -432,7 +432,7 @@ public:
     StringCallBack* m_pSlamVFXCallBack;  // +880
     StringCallBack* m_pReserved884;                 // +884, not named yet
     StringCallBack* m_pReserved888; // +888, not named yet
-    CCdFighter* m_pCdFighter;           // +892
+    CCdFighter* m_pCdFighter; CCdFighter* GetCdFighter() const { return m_pCdFighter; }           // +892
     float m_fPersonalSpace;             // +896
     unsigned short m_nBlockAnimation;    // +900
     unsigned char m_pReserved902[2]; // +902, not named yet
@@ -468,13 +468,13 @@ public:
     int m_bMaterialOverride;            // +1236
     int m_bPlotGiver;                   // +1240
     int m_bTravelGiver;                 // +1244
-    int m_nOverrideBody;                // +1248
-    int m_nOverrideHead;                // +1252
+    int m_nOverrideBody; int GetOverrideBody() const { return m_nOverrideBody; }                // +1248
+    int m_nOverrideHead; int GetOverrideHead() const { return m_nOverrideHead; }                // +1252
     int m_nAlignment;                   // +1256
     int m_nLastDamageTaken;              // +1260
     unsigned short m_nAggressiveness;   // +1264
-    unsigned short m_nCombatTeam;       // +1266
-    unsigned short m_nRecoveryTime;     // +1268
+    unsigned short m_nCombatTeam; unsigned short GetCombatTeam() const { return m_nCombatTeam; }       // +1266
+    unsigned short m_nRecoveryTime; unsigned short GetRecoveryTime() const { return m_nRecoveryTime; }     // +1268
     unsigned short m_nCombatRound;      // +1270
     unsigned short m_nFavoredMove;      // +1272
     unsigned char m_pReserved1274[2]; // +1274, not named yet
@@ -496,7 +496,7 @@ public:
     CTriggerList* m_pTriggerList;        // +1360
     CObjectId m_oidLookAtTarget;        // +1364
     float m_fLookAtPitchRange;           // +1368
-    float m_fLookAtYawRange;             // +1372
+    float m_fLookAtYawRange; float GetLookAtYawRange() const { return m_fLookAtYawRange; }             // +1372
     int m_bLookAtAllowed;                // +1376
     CExoString m_sLookAtNode;           // +1380
     float m_fTimeFactor;                 // +1392
@@ -529,8 +529,8 @@ public:
     int m_bCombatCallbacks;              // +1600
     int m_bPowerUpWanted;                // +1604, the wait for a power up is over
     int m_bObtainPowerUp;               // +1608
-    int m_bUseDefaultStyleAI;           // +1612
-    unsigned short m_nCombatTemplate;   // +1616
+    int m_bUseDefaultStyleAI; int GetUseDefaultStyleAI() const { return m_bUseDefaultStyleAI; }           // +1612
+    unsigned short m_nCombatTemplate; unsigned short GetCombatTemplate() const { return m_nCombatTemplate; }   // +1616
     unsigned char m_pReserved1618[2]; // +1618, not named yet
     int m_nPowerUpCount;                 // +1620
     int m_bUseAreaTransitions;           // +1624, area transition triggers move this creature

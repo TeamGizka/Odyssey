@@ -259,7 +259,7 @@ public:
     CPathEngine* m_pPathEngine;             // +480
     CGameObject* m_pConversationObject;     // +484, the object whose conversation runs
     float m_fViewAngle;                     // +488, the camera's view angle before the cutscene
-    unsigned long m_nHexGridSize;           // +492, the cutscenes running
+    unsigned long m_nHexGridSize; unsigned long GetHexGridSize() const { return m_nHexGridSize; }           // +492, the cutscenes running
     unsigned int m_nConversationCutscenes;  // +496
     int m_nScriptCutscenes;                 // +500
     CExoLinkedList m_lDisabledTriggers;     // +504

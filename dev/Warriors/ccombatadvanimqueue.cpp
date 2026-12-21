@@ -239,17 +239,17 @@ void CCombatAdvAnimQueue::RemoveAllNotOfType(int nType, int bAdvance, int bKeepF
     BOOL bPastFollowUps = !bKeepFollowUps;
     for (int nIndex = WrapIndex(m_nHead + 1); nIndex != m_nHead; nIndex = WrapIndex(nIndex + 1))
     {
-        if (!bPastFollowUps)
+        if (bPastFollowUps)
+        {
+            nLastType = m_aQueue[nIndex].m_nType;
+        }
+        else
         {
             if (m_aQueue[nIndex].m_bFollowUp)
             {
                 continue;
             }
             bPastFollowUps = TRUE;
-        }
-        else
-        {
-            nLastType = m_aQueue[nIndex].m_nType;
         }
 
         if (m_aQueue[nIndex].m_nType != nType &&
@@ -330,8 +330,8 @@ void CCombatAdvAnimQueue::RemoveAllButFirstInputBasedMoveAndFollowUp()
         }
         else if (m_aQueue[nIndex].m_bInputBased)
         {
-            nMoves++;
             m_aQueue[nIndex].SetRemoved(TRUE);
+            nMoves++;
         }
     }
 }

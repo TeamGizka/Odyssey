@@ -2081,7 +2081,7 @@ void CPlayerCreature::ControlPlayerAlpha()
             vToPlayer.m_fZ = 0.0f;
             float fCameraDistance = fastmag(vToPlayer);
             fCameraDistance -= GetPersonalSpace();
-            if (fCameraDistance <= fDistance || m_pCamTransitionManager->m_fPlayerAlpha != pModel->GetModAlpha())
+            if (fCameraDistance <= fDistance || m_pCamTransitionManager->GetPlayerAlpha() != pModel->GetModAlpha())
             {
                 BOOL bLargeTarget = FALSE;
                 if (nType == BEHAVIOUR_TYPE_COMBAT_CAMERA)
@@ -2109,7 +2109,7 @@ void CPlayerCreature::ControlPlayerAlpha()
                 {
                     fAlpha = pModel->GetModAlpha() - PLAYER_ALPHA_STEP;
                 }
-                fAlpha = min(fAlpha, m_pCamTransitionManager->m_fPlayerAlpha);
+                fAlpha = min(fAlpha, m_pCamTransitionManager->GetPlayerAlpha());
                 fAlpha = max(fAlpha, fMinimumAlpha);
                 pModel->SetModAlpha(fAlpha);
                 if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
@@ -2739,7 +2739,7 @@ void CPlayerCreature::DisplayRewards()
     {
         return;
     }
-    if (m_nCombatState || g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    if (GetCombatState() || g_pAppBase->GetCampaign()->GetHexGridSize() > 0)
     {
         SetStatus(STATUS_ALIGNMENT_CHANGED, 0, (unsigned int)-1, 2.0f);
         SetStatus(STATUS_REWARDS_SILENT, 0, (unsigned int)-1, 2.0f);
@@ -2747,9 +2747,9 @@ void CPlayerCreature::DisplayRewards()
     }
     if (m_cRewardFeedback.m_lAcquiredItems.GetSize() > 0 || m_cRewardFeedback.m_lNewStyles.GetSize() > 0 || m_cRewardFeedback.m_lLostItems.GetSize() > 0)
     {
-        if (m_fRewardDelay < 0.0f)
+        if (GetRewardDelay() < 0.0f)
         {
-            m_fRewardDelay += g_pAppBase->m_fFrameTime;
+            m_fRewardDelay += g_pAppBase->GetFrameTime();
             return;
         }
         bShowPanel = TRUE;
@@ -2762,22 +2762,22 @@ void CPlayerCreature::DisplayRewards()
     }
     if (!GetStatus(STATUS_REWARDS_SILENT))
     {
-        if (m_cRewardFeedback.m_nExperienceEarned > 0)
+        if (m_cRewardFeedback.GetExperienceEarned() > 0)
         {
             CExoString sSound;
-            if (g_pRules->m_p2DArrays->Get2DA(TWODA_GUISOUNDS)->GetCExoStringEntry(GUISOUND_EXPERIENCE, 4, &sSound))
+            if (g_pRules->Get2DArrays()->Get2DA(TWODA_GUISOUNDS)->GetCExoStringEntry(GUISOUND_EXPERIENCE, 4, &sSound))
             {
                 g_pExoSound->Play2DOneShotCue(sSound, (unsigned long)-1);
             }
             STR_RES strRes;
-            CExoString sExperience(m_cRewardFeedback.m_nExperienceEarned);
+            CExoString sExperience(m_cRewardFeedback.GetExperienceEarned());
             g_pExoBase->GetTlkTable()->SetCustomToken(0, sExperience);
             g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_FLOATY_EXPERIENCE, strRes, 0, TRUE, TRUE);
             CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_EXPERIENCE, strRes.m_sString);
         }
-        if (m_cRewardFeedback.m_nMoneyEarned && g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
+        if (m_cRewardFeedback.GetMoneyEarned() && g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
         {
-            ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_MONEY, 10.0f, 1, NULL, m_cRewardFeedback.m_nMoneyEarned);
+            ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_MONEY, 10.0f, 1, NULL, m_cRewardFeedback.GetMoneyEarned());
         }
     }
     if (GetStatus(STATUS_ALIGNMENT_LOWERED))
@@ -2800,7 +2800,7 @@ void CPlayerCreature::DisplayRewards()
     {
         if (m_cRewardFeedback.m_lAcquiredItems.GetSize() > 0)
         {
-            C2DA* pItems = g_pRules->m_p2DArrays->GetItemsTable();
+            C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
             for (int i = 0; i < m_cRewardFeedback.m_lAcquiredItems.GetSize(); i++)
             {
                 unsigned short nItem;
@@ -2811,7 +2811,7 @@ void CPlayerCreature::DisplayRewards()
                 if (pItems->GetINTEntry(i, ITEMS_COLUMN_SOUND, &nSound))
                 {
                     CExoString sSound;
-                    if (g_pRules->m_p2DArrays->Get2DA(TWODA_GUISOUNDS)->GetCExoStringEntry(nSound, 4, &sSound))
+                    if (g_pRules->Get2DArrays()->Get2DA(TWODA_GUISOUNDS)->GetCExoStringEntry(nSound, 4, &sSound))
                     {
                         g_pExoSound->Play2DOneShotCue(sSound, (unsigned long)-1);
                     }
@@ -2836,15 +2836,15 @@ void CPlayerCreature::DisplayRewards()
     CExoString sText;
     STR_RES strRes;
     CExoLocString lsText;
-    if (m_cRewardFeedback.m_nMoneyEarned > 0)
+    if (m_cRewardFeedback.GetMoneyEarned() > 0)
     {
-        g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(m_cRewardFeedback.m_nMoneyEarned));
+        g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(m_cRewardFeedback.GetMoneyEarned()));
         g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_MONEY_EARNED, strRes, 0, TRUE, TRUE);
         sText = strRes.m_sString;
     }
-    if (m_cRewardFeedback.m_nExperienceEarned > 0)
+    if (m_cRewardFeedback.GetExperienceEarned() > 0)
     {
-        g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(m_cRewardFeedback.m_nExperienceEarned));
+        g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(m_cRewardFeedback.GetExperienceEarned()));
         g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_EXPERIENCE_EARNED, strRes, 0, TRUE, TRUE);
         if (!sText.IsEmpty())
         {
@@ -2856,7 +2856,7 @@ void CPlayerCreature::DisplayRewards()
     {
         unsigned short nItem = m_cRewardFeedback.m_lAcquiredItems[i];
         int nName;
-        int nStrRef = g_pRules->m_p2DArrays->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_NAME, &nName) ? nName : 0;
+        int nStrRef = g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, ITEMS_COLUMN_NAME, &nName) ? nName : 0;
         if (!sText.IsEmpty())
         {
             sText = sText + ", ";
@@ -3374,7 +3374,7 @@ void CPlayerCreature::CleanHenchmenCombatMode(int nHenchman, int bPlayTransition
             {
                 pHenchman->SetStatus(nStatus, FALSE, (unsigned int)-1, 2.0f);
             }
-            if (m_nPreviousHenchman != 255 && !bPlayTransition)
+            if (GetPreviousHenchman() != 255 && !bPlayTransition)
             {
                 CCreature* pCurrent = GetHenchmanObject(m_nCurrentHenchman);
                 if (pCurrent && pCurrent == pHenchman)
@@ -3385,7 +3385,7 @@ void CPlayerCreature::CleanHenchmenCombatMode(int nHenchman, int bPlayTransition
                     pCurrent->SetDespawnAnimation((unsigned short)-1);
                     pCurrent->Deactivate(FALSE);
                     ActivateHenchman(m_nPreviousHenchman, m_nPreviousHenchmanSubtype, vPosition, vOrientation, FALSE, CObjectId::INVALID_OID, TRUE, TRUE);
-                    CCreature* pPrevious = GetHenchmanObject(m_nPreviousHenchman);
+                    CCreature* pPrevious = GetHenchmanObject(GetPreviousHenchman());
                     if (pPrevious)
                     {
                         if (!pPrevious->IsActive() && !GetIsStunnedOrKnockedDown())
@@ -3407,7 +3407,7 @@ void CPlayerCreature::CleanHenchmenCombatMode(int nHenchman, int bPlayTransition
                             pPrevious->m_nHenchmanState = 1;
                         }
                         pPrevious->SetPauseAnimation(FALSE);
-                        m_nCurrentHenchman = m_nPreviousHenchman;
+                        m_nCurrentHenchman = GetPreviousHenchman();
                         m_nPreviousHenchman = 255;
                         nHenchman = m_nCurrentHenchman;
                         pHenchman = pPrevious;
@@ -3566,7 +3566,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
     case BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA:
         if (m_pParameters)
         {
-            vPosition = m_pTrackFollowerCamera->Activate(m_pParameters, pCamera->AsCAurObject(), pPlayer->m_pAppearance->GetCameraFollowPart());
+            vPosition = m_pTrackFollowerCamera->Activate(m_pParameters, pCamera->AsCAurObject(), pPlayer->GetAppearance()->GetCameraFollowPart());
             if (m_pParameters->m_fViewAngle > 0.0f)
             {
                 pCamera->SetViewAngle(m_pParameters->m_fViewAngle);
@@ -3589,7 +3589,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
             {
                 m_nReserved92 = 1;
             }
-            m_pExploreCamera->Activate(m_pParameters, pCamera->AsCAurObject(), pPlayer->m_pAppearance->GetCameraFollowPart(), TRUE);
+            m_pExploreCamera->Activate(m_pParameters, pCamera->AsCAurObject(), pPlayer->GetAppearance()->GetCameraFollowPart(), TRUE);
             if (m_pParameters->m_fViewAngle > 0.0f)
             {
                 pCamera->SetViewAngle(m_pParameters->m_fViewAngle);
@@ -3605,15 +3605,15 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
             pCamera->SetPosition(vPosition);
         }
         pCamera->SetBehavior(m_pOrbitCamera, false);
-        m_pOrbitCamera->Activate(vPosition, m_pParameters, vTarget, pCamera->AsCAurObject(), m_nCameraType == BEHAVIOUR_TYPE_COMBAT_CAMERA ? NULL : pPlayer->m_pAppearance->GetCameraFollowPart());
+        m_pOrbitCamera->Activate(vPosition, m_pParameters, vTarget, pCamera->AsCAurObject(), m_nCameraType == BEHAVIOUR_TYPE_COMBAT_CAMERA ? NULL : pPlayer->GetAppearance()->GetCameraFollowPart());
         if (pPlayer->GetPlayerControl())
         {
             ((CPlayerControlCamRelative*)pPlayer->GetPlayerControl())->m_bCameraTransition = TRUE;
         }
     }
-    if (pPlayer->m_pAppearance->GetCameraFollowPart()->GetModAlpha() != m_fPlayerAlpha)
+    if (pPlayer->GetAppearance()->GetCameraFollowPart()->GetModAlpha() != m_fPlayerAlpha)
     {
-        pPlayer->m_pAppearance->GetCameraFollowPart()->SetModAlpha(m_fPlayerAlpha);
+        pPlayer->GetAppearance()->GetCameraFollowPart()->SetModAlpha(m_fPlayerAlpha);
     }
     m_bReserved13 = false;
     m_bReserved14 = false;
@@ -3899,13 +3899,13 @@ void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
                     {
                         if (m_pCamTransitionManager->m_nCameraType == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
                         {
-                            m_pCamTransitionManager->m_pExploreCamera->Reset();
-                            m_pCamTransitionManager->m_pExploreCamera->ResetPosition();
+                            m_pCamTransitionManager->GetExploreCamera()->Reset();
+                            m_pCamTransitionManager->GetExploreCamera()->ResetPosition();
                         }
                     }
                     else
                     {
-                        m_pCamTransitionManager->m_pExploreCamera->m_fOrbitDirection = Yaw(m_cPositional.m_vOrientation);
+                        m_pCamTransitionManager->GetExploreCamera()->m_fOrbitDirection = Yaw(m_cPositional.m_vOrientation);
                     }
                     g_pAppBase->GetGuiManager()->PlayGuiSound(3);
                     g_pAppBase->m_bPauseRequested = !g_pAppBase->m_bGamePaused;
@@ -4476,8 +4476,8 @@ BOOL CPlayerCreature::IsGemRepositorySortedByPrice()
 {
     for (int nIndex = 0; nIndex < m_lGemRepository.GetSize() - 1; nIndex++)
     {
-        if (m_lGemRepository[nIndex]->m_nPrice > m_lGemRepository[nIndex + 1]->m_nPrice ||
-            (m_lGemRepository[nIndex]->m_nPrice == m_lGemRepository[nIndex + 1]->m_nPrice &&
+        if (m_lGemRepository[nIndex]->GetPrice() > m_lGemRepository[nIndex + 1]->GetPrice() ||
+            (m_lGemRepository[nIndex]->GetPrice() == m_lGemRepository[nIndex + 1]->GetPrice() &&
              g_pExoBase->GetTlkTable()->GetSimpleString(m_lGemRepository[nIndex]->m_nNameStrRef, TRUE, 0) < g_pExoBase->GetTlkTable()->GetSimpleString(m_lGemRepository[nIndex + 1]->m_nNameStrRef, TRUE, 0)))
         {
             return FALSE;
@@ -5147,8 +5147,8 @@ void CPlayerCreature::SortGemRepositoryByPrice()
         int nCheapest = 0;
         for (int nIndex = 1; nIndex < lGems.GetSize(); nIndex++)
         {
-            if (lGems[nIndex]->m_nPrice < lGems[nCheapest]->m_nPrice ||
-                (lGems[nIndex]->m_nPrice == lGems[nCheapest]->m_nPrice &&
+            if (lGems[nIndex]->GetPrice() < lGems[nCheapest]->GetPrice() ||
+                (lGems[nIndex]->GetPrice() == lGems[nCheapest]->GetPrice() &&
                  pTlkTable->GetSimpleString(lGems[nIndex]->m_nNameStrRef, TRUE, 0) > pTlkTable->GetSimpleString(lGems[nCheapest]->m_nNameStrRef, TRUE, 0)))
             {
                 nCheapest = nIndex;
@@ -6568,9 +6568,9 @@ void CPlayerCreature::SetHenchmanPortraitType(int nHenchman, int nType)
 // PC 0x004E72B0
 BOOL CPlayerCreature::AcquireHenchmanStore()
 {
+    BOOL bResult = FALSE;
     CObjectId oidStore = g_pAppBase->GetCampaign()->FindObjectInTagLookup(CExoString(HENCHMAN_STORE_TAG), 0, 0);
     CGameObject* pStore = g_pAppBase->GetCampaign()->GetGameObject(oidStore);
-    BOOL bResult = FALSE;
     if (pStore)
     {
         CGameObject* pCopy = g_pAppBase->GetCampaign()->CreateDynamicGameObject(pStore->m_cResRef, OBJECT_TYPE_STORE);
@@ -6607,7 +6607,7 @@ BOOL CPlayerCreature::CanAffordStyleSwitch(int nStyle, int bFeedback)
         bAfford = FALSE;
         nShortStat = STAT_FOCUS;
     }
-    else if (GetRequirementForStyle(nStyle, STAT_HEALTH, &nCrustEffect) > GetStat(STAT_HEALTH))
+    else if (GetStat(STAT_HEALTH) < GetRequirementForStyle(nStyle, STAT_HEALTH, &nCrustEffect))
     {
         bAfford = FALSE;
         nShortStat = STAT_HEALTH;

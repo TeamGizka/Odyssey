@@ -85,7 +85,7 @@ public:
     int m_anParamType[MAX_ACTION_PARAMETERS];
     void* m_apParam[MAX_ACTION_PARAMETERS];
     unsigned short m_nGroupId;
-    unsigned short m_nNumParams;
+    unsigned short m_nNumParams; unsigned short GetNumParams() const { return m_nNumParams; }
     int m_bInterruptable;
 };
 

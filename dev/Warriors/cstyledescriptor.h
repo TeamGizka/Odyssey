@@ -170,7 +170,7 @@ public:
     float m_fRangeMod;                      // +180, scales the range of a move's spell
     float m_fAreaMod;                       // +184, GFF AOEMult
     int m_bFillByChoices;                   // +188, GFF FillByChoices
-    int m_bFirstLoad;                       // +192, GFF FirstLoad
+    int m_bFirstLoad; int GetFirstLoad() const { return m_bFirstLoad; }                       // +192, GFF FirstLoad
 };
 
 ///////////////////////////////////////////////////////////////////////////////

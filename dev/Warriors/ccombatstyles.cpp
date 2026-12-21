@@ -112,10 +112,10 @@ int CCombatStyles::DoMoveLookup(unsigned int nInput, int nPreviousMove, int nCha
     }
     for (int nMove = m_cStyleTree.GetStyleStorage(nStyle)->GetNumMoves() - 1; nMove >= 0; nMove--)
     {
-        unsigned int nMoveInput = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nInput;
-        int nPrevious = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->GetPreviousMove();
-        unsigned long nMoveFlag = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nMoveFlag;
         CStyleAdvanceInfo* pAdvanceInfo = &pCreature->GetCurrentStyleDescriptor()->m_cAdvanceInfo;
+        unsigned int nMoveInput = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nInput;
+        unsigned long nMoveFlag = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nMoveFlag;
+        int nPrevious = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->GetPreviousMove();
         unsigned long nMovesLearned = pAdvanceInfo->m_nMovesLearned;
         if ((nPrevious == nPreviousMove || nPrevious == MOVE_ANY || nPrevious == MOVE_NONE) && (nInput & nMoveInput) == nMoveInput && (nMoveFlag == 0 || (nMovesLearned & nMoveFlag) == nMoveFlag))
         {
@@ -134,8 +134,8 @@ int CCombatStyles::DoMoveLookup(unsigned int nInput, int nPreviousMove, int nCha
                 nChiCost = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nChiCost;
                 nHealthCost = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nHealthCost;
                 nDrunkCost = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nDrunkCost;
-                CMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove);
-                nUnlockLevel = pMove->m_nUnlockLevel;
+
+                nUnlockLevel = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nUnlockLevel;
             }
             else
             {
@@ -180,9 +180,9 @@ int CCombatStyles::ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature
     unsigned char nStyleLevel = pCreature->GetCurrentStyleLevel();
     int anMoves[MOVE_MAX_CHAIN];
     int nNumMoves = 0;
-    int nAnimation = -1;
 
     anMoves[0] = nLineNumber;
+    int nAnimation = -1;
     if (m_cStyleTree.GetStyleStorage(nStyle) == NULL || m_cStyleTree.GetStyleStorage(nStyle)->GetNumMoves() > m_nMaxMoves || m_cStyleTree.GetStyleStorage(nStyle)->GetNumMoves() < 0)
     {
         return 0;
@@ -2259,7 +2259,7 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
     pStyles->GetINTEntry(nStyleData, "UseExcel", &bUseExcel);
     C2DA* pMoves = new C2DA();
     BOOL bLoad2DA = TRUE;
-    if (g_pRules->Get2DArrays()->m_bUseExcel && bUseExcel)
+    if (g_pRules->Get2DArrays()->GetUseExcel() && bUseExcel)
     {
         CExoString sWorkbook;
         CExoString sSheet;
@@ -2315,8 +2315,8 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
                 int nSpeed = 1;
                 if (fDistance > 1.0f)
                 {
-                    pPerformer->SetStatus(STATUS_NO_COMBAT_WALK, TRUE, -1, 2.0f);
                     nSpeed = 3;
+                    pPerformer->SetStatus(STATUS_NO_COMBAT_WALK, TRUE, -1, 2.0f);
                 }
                 pPerformer->m_pCombatAI->m_nCombatSpeed = nSpeed;
                 pPerformer->m_bCombatAITargetted = TRUE;
@@ -2359,7 +2359,7 @@ int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* p
         cElement.m_nStyle = nStyle;
         cElement.m_nStyleLevel = nStyleLevel;
         cElement.m_nInput = 0;
-        if (!pPerformer->m_pCombatAnimation->QueueCombatAnimation(cElement, TRUE))
+        if (!pPerformer->GetCombatAnimation()->QueueCombatAnimation(cElement, TRUE))
         {
             g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->RemoveCutsceneMove(nCutsceneMove, TRUE, TRUE);
             break;
@@ -2397,11 +2397,11 @@ void CCombatStyles::ExecuteMove(unsigned int nInput, CPlayerCreature* pCreature)
         m_cMove.m_nInput = nInput;
     }
 
-    int nMove = MOVE_BLOCK;
     int nAnimation;
     m_cMove.m_nCharge = 0;
-    m_pCombat->m_pCombatInput->m_nReserved4 = 0;
     int nLastMove = m_cMove.m_nPreviousMove;
+    int nMove = MOVE_BLOCK;
+    m_pCombat->m_pCombatInput->m_nReserved4 = 0;
     if ((m_cMove.m_nInput & MOVE_INPUT_ALL) == MOVE_INPUT_BLOCK)
     {
         pCreature->m_nBlockAnimation = ANIMATION_BLOCK;
@@ -2428,12 +2428,12 @@ void CCombatStyles::ExecuteMove(unsigned int nInput, CPlayerCreature* pCreature)
     default:
         {
             unsigned int nStyle = pCreature->GetCurrentStyle();
-            int nPrevious = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->GetPreviousMove();
             int nPressed = m_cMove.m_nInput;
+            int nPrevious = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->GetPreviousMove();
             CCombatAnimationElement cElement;
-            BOOL bCombo = nLastMove == nPrevious && nLastMove != MOVE_ANY && nLastMove != MOVE_NONE;
             cElement.m_nAnimation = nAnimation;
             cElement.m_nReserved4 = nMove;
+            BOOL bCombo = nLastMove == nPrevious && nLastMove != MOVE_ANY && nLastMove != MOVE_NONE;
             cElement.m_nStyle = pCreature->GetCurrentStyle();
             cElement.m_nStyleLevel = pCreature->GetCurrentStyleLevel();
             cElement.m_bInputBased = TRUE;

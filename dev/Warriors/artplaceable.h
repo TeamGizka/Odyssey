@@ -212,7 +212,7 @@ public:
     int m_nPatches;                         // +664
     unsigned char m_pReserved668[4];        // +668, not named yet
     CGameObject_AI m_cAI;                   // +672
-    class CCdTree* m_pCdTree;               // +960
+    class CCdTree* m_pCdTree; CCdTree* GetCdTree() const { return m_pCdTree; }               // +960
     CObjectId m_oidLastUsedBy;              // +964
     int m_nNextUse;                         // +968, the use GetUse gives next
     CResArtPlaceable* m_pResArtPlaceable;   // +972, the state machine resource GetIsOpen reads

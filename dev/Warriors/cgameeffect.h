@@ -144,15 +144,15 @@ public:
     unsigned long m_nHeartbeatCalendarDay;              // +204
     unsigned long m_nHeartbeatTimeOfDay;                // +208
     int m_n2DAEffect;                                   // +212
-    int m_nRowIndex;                                    // +216
-    int m_nGemSlot;                                     // +220, the amulet slot of the gem that gave the effect
+    int m_nRowIndex; int GetRowIndex() { return m_nRowIndex; }                                    // +216
+    int m_nGemSlot; int GetGemSlot() const { return m_nGemSlot; }                                     // +220, the amulet slot of the gem that gave the effect
     float m_fDelay;                                     // +224
     unsigned long m_nDelayCalendarDay;                  // +228
     unsigned long m_nDelayTimeOfDay;                    // +232
     BOOL m_bScripted;                                   // +236
-    float m_fOverrideDuration;                          // +240
+    float m_fOverrideDuration; float GetOverrideDuration() const { return m_fOverrideDuration; }                          // +240
     BOOL m_bImmediatePulse;                             // +244
-    unsigned long m_nManagedFloatyID;                   // +248
+    unsigned long m_nManagedFloatyID; unsigned long GetManagedFloatyID() const { return m_nManagedFloatyID; }                   // +248
     BOOL m_bKeepBlockEffect;                            // +252
 
 private:

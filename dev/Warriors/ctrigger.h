@@ -151,7 +151,7 @@ public:
     CObjectId m_oidLastDisarmed;            // +400
     int m_bHilited;                         // +404
     CTriggerGeometry m_cGeometry;           // +408
-    CCombatAreaInfo* m_pCombatAreaInfo;     // +440
+    CCombatAreaInfo* m_pCombatAreaInfo; CCombatAreaInfo* GetCombatAreaInfo() const { return m_pCombatAreaInfo; }     // +440
     int m_nRandomEncounter;                 // +444
 };
 
@@ -178,7 +178,7 @@ public:
     BOOL IsInCombatAreaCutsceneMode(int bCheckAll);
     int GetCombatAreaCount(int bActiveOnly);
     int GetCombatActiveAreaCount(CObjectId oidExclude);
-    static void TimeStopAllCombatAreas(int bStop);
+    void TimeStopAllCombatAreas(int bStop);
     void SetOwner(const CObjectId& oidOwner) { m_oidOwner.m_nId = oidOwner.m_nId; } void SetTriggers(CExoArrayList<CObjectId> lTriggers) { m_lTriggers = lTriggers; }
 
     CExoArrayList<CObjectId> m_lTriggers;   // +0

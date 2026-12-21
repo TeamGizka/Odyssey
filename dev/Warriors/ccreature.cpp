@@ -745,7 +745,7 @@ BOOL CCreature::IsTargetInYawRange(CGameObject* pTarget, int bHalfRange)
     vFacing.FastNormalize();
 
     float fDot = vFacing * vToTarget;
-    float fRange = m_fLookAtYawRange + 5.0f;
+    float fRange = GetLookAtYawRange() + 5.0f;
     if (bHalfRange)
     {
         fRange = fRange * 0.5f;
@@ -1114,7 +1114,6 @@ void CCreature::AcquireWeapon(int nWeapon, int nCount, int bSilent)
     {
         CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_ACQUIRE, 41777);
     }
-
     GetCGameObject_Inventory()->AddItem(nWeapon, nCount, FALSE);
 }
 
@@ -1127,9 +1126,10 @@ int CCreature::GetFocusTimeMax()
 // PC 0x004B83A0
 float CCreature::GetFocusPacketsRemaining()
 {
-    return m_cFocus.GetPacketsMax() * (m_cFocus.m_fStatCur / m_cFocus.m_fStatMax);
+    float fFraction = m_cFocus.m_fStatCur / m_cFocus.m_fStatMax;
+    float fPackets = m_cFocus.GetPacketsMax();
+    return fFraction * fPackets;
 }
-
 
 // PC 0x004BF770
 int CCreature::SetOrientation(Vector vOrient, int bInstant, int nTurnDirection, float fSpeed)
@@ -1797,7 +1797,7 @@ void CCreature::Activate()
     m_pAppearance->m_pAnimBase->SetDecalTint(GetDecalTint());
     GetAppearance()->InitShadowSets(GetAppearanceType());
     GetAppearance()->CreateSpawnCrust(GetAppearanceType());
-    SetOverrideBodyMaterial(m_nOverrideBody);
+    SetOverrideBodyMaterial(GetOverrideBody());
     SetOverrideHeadMaterial(m_nOverrideHead);
 //
 //
@@ -1928,10 +1928,10 @@ void CCreature::Activate()
         }
     }
 
-    if (m_bMaterialOverride >= 0 && m_bMaterialOverride)
+    if (GetMaterialOverride() >= 0 && GetMaterialOverride())
     {
         CExoString sMaterial;
-        g_pRules->Get2DArrays()->GetOverrideMaterialsTable()->GetCExoStringEntry(m_bMaterialOverride, 1, &sMaterial);
+        g_pRules->Get2DArrays()->GetOverrideMaterialsTable()->GetCExoStringEntry(GetMaterialOverride(), 1, &sMaterial);
         sMaterial = sMaterial;
         GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetLocalMaterial(sMaterial.CStr());
         if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
@@ -9013,7 +9013,7 @@ int CCreature::SetOverrideBodyMaterial(int nMaterial)
                 lstMaterials.Add(sBody.CStr());
             }
             sColumn = "Cloth_Misc";
-            sColumn = sColumn + CExoString(m_nOverrideBody);
+            sColumn = sColumn + CExoString(GetOverrideBody());
             pBodyMaterials->GetCExoStringEntry(GetAppearanceType(), sColumn, &sCloth);
             if (!sCloth.IsEmpty())
             {
@@ -9787,10 +9787,10 @@ float CCreature::ModifyDamageTaken(int nDamageType, float fDamage, unsigned long
         if (!bIgnoreBlock)
         {
             // What the block of the style takes off
-            int nAnimation = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->GetStyleStorage(GetCurrentStyle())->GetMove(0)->m_nAnimation;
-            if (nAnimation != -1 && g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->GetStyleStorage(GetCurrentStyle())->m_bUseDefault)
+            int nAnimation = g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetStyleStorage(GetCurrentStyle())->GetMove(0)->m_nAnimation;
+            if (nAnimation != -1 && g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetStyleStorage(GetCurrentStyle())->m_bUseDefault)
             {
-                nAnimation += g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pSharedAnimStorage->m_nNumMoves;
+                nAnimation += g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->m_pSharedAnimStorage->m_nNumMoves;
             }
             int nReduction = 0;
             float fBlock;
@@ -11373,7 +11373,7 @@ void CCreature::DoDying(int bScripted, int nDeathType, int bReserved)
         pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (m_oidSelf == pPlayer->GetMainCombatTarget())
         {
-            CFloatyManager().KillElementManaged(pPlayer->m_nTargetFloaty, CObjectId::INVALID_OID);
+            CFloatyManager().KillElementManaged(pPlayer->GetTargetFloaty(), CObjectId::INVALID_OID);
         }
     }
 
@@ -11550,7 +11550,7 @@ void CCreature::EndCombatMode(int bKeepEffects)
                 m_cTargetingSystem.SetMainCombatTarget(CObjectId(), FALSE);
             }
             m_cTargetingSystem.Init(this);
-            CAnimBase* pAnimBase = GetAnimBase();
+            CAnimBase* pAnimBase = m_pAnimBase;
             if (pAnimBase && m_pCombatSpellAnimationCallBack)
             {
                 Gob* pBody = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
@@ -11744,7 +11744,7 @@ BOOL CCreature::SameCombatArea(CCreature* pCreature)
                 CObjectId oidTrigger = m_pTriggerList->GetTriggerAtIndex(i);
                 if (oidTrigger == pCreature->m_pTriggerList->GetTriggerAtIndex(j))
                 {
-                    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTrigger);
+                    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidTrigger);
                     if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->m_pCombatAreaInfo &&
                         pObject->AsCTrigger()->m_pCombatAreaInfo->m_bActive)
                     {
@@ -13533,7 +13533,7 @@ int CCreature::DoEvasion(float fX, float fY, int nInput)
     CCombatAnimationElement cElement;
     float fDot;
 
-    switch (m_nCombatState)
+    switch (GetCombatState())
     {
     case 0:
         SetStatus(STATUS_EVASION, TRUE, 1, 2.0f);
@@ -13587,7 +13587,7 @@ int CCreature::DoEvasion(float fX, float fY, int nInput)
         if (fDot <= 1.0f && fDot >= EVADE_DIRECTION_COSINE)
         {
             SetStatus(STATUS_EVASION, TRUE, 1, 2.0f);
-            if (!m_nCombatState)
+            if (!GetCombatState())
             {
                 m_cAnimationController.SetAnimation(ANIMATION_EVADE_FORWARD, 1.0f, 65, 0.0f, NULL);
                 return TRUE;
@@ -13605,7 +13605,7 @@ int CCreature::DoEvasion(float fX, float fY, int nInput)
         else if (fDot >= -1.0f && fDot <= -EVADE_DIRECTION_COSINE)
         {
             SetStatus(STATUS_EVASION, TRUE, 1, 2.0f);
-            if (!m_nCombatState)
+            if (!GetCombatState())
             {
                 m_cAnimationController.SetAnimation(ANIMATION_EVADE_BACKWARD, 1.0f, 65, 0.0f, NULL);
                 return TRUE;
@@ -13614,7 +13614,7 @@ int CCreature::DoEvasion(float fX, float fY, int nInput)
         }
         else
         {
-            if (!m_nCombatState)
+            if (!GetCombatState())
             {
                 return FALSE;
             }
@@ -13635,7 +13635,7 @@ int CCreature::DoEvasion(float fX, float fY, int nInput)
             }
             if (fDot <= 1.0f && fDot >= EVADE_DIRECTION_COSINE)
             {
-                if (!m_nCombatState)
+                if (!GetCombatState())
                 {
                     m_cAnimationController.SetAnimation(ANIMATION_EVADE_LEFT, 1.0f, 65, 0.0f, NULL);
                     return TRUE;
@@ -13644,7 +13644,7 @@ int CCreature::DoEvasion(float fX, float fY, int nInput)
             }
             else if (fDot >= -1.0f && fDot <= -EVADE_DIRECTION_COSINE)
             {
-                if (!m_nCombatState)
+                if (!GetCombatState())
                 {
                     m_cAnimationController.SetAnimation(ANIMATION_EVADE_RIGHT, 1.0f, 65, 0.0f, NULL);
                     return TRUE;

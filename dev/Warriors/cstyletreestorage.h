@@ -108,7 +108,7 @@ public:
 
     CStyleGroup* m_pStyleGroups;            // +0
     int m_nNumStyleGroups;                  // +4
-    CStyleAnimStorage* m_pSharedAnimStorage; // +8
+    CStyleAnimStorage* m_pSharedAnimStorage; CStyleAnimStorage* GetSharedAnimStorage() const { return m_pSharedAnimStorage; } // +8
 };
 
 #endif

@@ -356,8 +356,8 @@ CStyleStorage::CStyleStorage(int nStyle, int bUseDefault, const CExoString& sSou
     else
     {
         m_nNumMoves = cTable.GetNumRows();
-        m_pMoves = new CMoveStorage[m_nNumMoves];
-        for (int i = 0; i < m_nNumMoves; i++)
+        m_pMoves = new CMoveStorage[GetNumMoves()];
+        for (int i = 0; i < GetNumMoves(); i++)
         {
             int nValue;
             cTable.GetINTEntry(i, 1, &nValue);

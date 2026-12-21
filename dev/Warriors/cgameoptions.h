@@ -81,7 +81,7 @@ public:
     int m_nReserved164;                     // +164, not named yet
     int m_nReserved168;                     // +168, not named yet
     float m_fGamma;                         // +172
-    unsigned int m_nCombatDifficulty;       // +176
+    unsigned int m_nCombatDifficulty; unsigned int GetCombatDifficulty() const { return m_nCombatDifficulty; }       // +176
     unsigned int m_nIncDifficulty;          // +180
     unsigned int m_nMinigameDifficulty;     // +184
     int m_nReserved188;                     // +188, not named yet

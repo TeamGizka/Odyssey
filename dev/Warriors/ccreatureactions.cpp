@@ -529,7 +529,7 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
             float fMoved = fastmag(m_cPositional.m_vPosition - m_pKnockbackInfo->m_vStartPosition);
             if (fMoved <= PUSHBACK_WALL_DISTANCE)
             {
-                if (m_pKnockbackInfo->m_fWallFactor > 1.0f || (m_pKnockbackInfo->m_fWallFactor <= 1.0f && fMoved <= m_pKnockbackInfo->m_fWallFactor * 0.2f))
+                if (m_pKnockbackInfo->GetWallFactor() > 1.0f || (m_pKnockbackInfo->GetWallFactor() <= 1.0f && fMoved <= m_pKnockbackInfo->GetWallFactor() * 0.2f))
                 {
                     m_pKnockbackInfo->m_bMoving = TRUE;
                 }
@@ -1892,14 +1892,14 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
     vSafe = vPoint;
     if (CheckHexGrid() && pArea->ComputeSafeLocation(vPoint, 20.0f, &m_cPathInfo, bTestCreatures, &vSafe, &cHitInfo, TRUE, TRUE, TRUE) != TRUE)
     {
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
+        g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
         return ACTION_FAILED;
     }
-    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Found safe point at %f %f\n", vSafe.m_fX, vSafe.m_fY);
+    g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("Jumping To Point:Found safe point at %f %f\n", vSafe.m_fX, vSafe.m_fY);
     if (m_nCombatState && m_pCombatAI->GetIsMoving(FALSE) && !IsPointInActiveCombatAreas(vSafe))
     {
         m_pCombatAnimation->Reset(FALSE, FALSE);
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
+        g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("Jumping To Point:Cannot find safe point\n");
         return ACTION_FAILED;
     }
     SetOrientation(vOrientation, TRUE, FALSE, 360.0f);
@@ -2058,7 +2058,7 @@ int CCreature::AIActionRandomWalk(CAIActionNode* pNode)
         if (pGrid)
         {
             CWalkHitInfo cHitInfo;
-            BOOL bWalkable = g_pAppBase->GetCampaign()->m_pPathEngine->IsLineWalkable(m_cPositional.m_vPosition, vPosition, &m_cPathInfo, TRUE, OBJECT_INVALID);
+            BOOL bWalkable = g_pAppBase->GetCampaign()->GetPathEngine()->IsLineWalkable(m_cPositional.m_vPosition, vPosition, &m_cPathInfo, TRUE, OBJECT_INVALID);
             while (!bWalkable)
             {
                 fDistance *= RANDOM_WALK_SHORTEN;
@@ -2067,7 +2067,7 @@ int CCreature::AIActionRandomWalk(CAIActionNode* pNode)
                     return ACTION_COMPLETE;
                 }
                 vPosition = m_cPositional.m_vPosition + vDirection * fDistance;
-                bWalkable = g_pAppBase->GetCampaign()->m_pPathEngine->IsLineWalkable(m_cPositional.m_vPosition, vPosition, &m_cPathInfo, TRUE, OBJECT_INVALID);
+                bWalkable = g_pAppBase->GetCampaign()->GetPathEngine()->IsLineWalkable(m_cPositional.m_vPosition, vPosition, &m_cPathInfo, TRUE, OBJECT_INVALID);
             }
             AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
         }

@@ -151,7 +151,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
         {
             bCanResist = TRUE;
         }
-        bResisted = pEffect->m_nEffectiveDamage < (unsigned int)m_pParent->GetEffectResistance(pEffect->m_nSpellId, bCanResist, pEffect->m_oidCreator.m_nId, nResisted);
+        bResisted = pEffect->m_nEffectiveDamage < (unsigned int)m_pParent->GetEffectResistance(pEffect->m_nSpellId, bCanResist, pEffect->m_oidCreator.GetId(), nResisted);
     }
 
     if (m_pParent->AsCCreature())
@@ -271,7 +271,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
         CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(pEffect->m_oidCreator);
         if (pCreator && pCreator->GetCGameObject_Effects())
         {
-            pCreator->GetCGameObject_Effects()->AddEffectTarget(m_pParent->GetId().m_nId);
+            pCreator->GetCGameObject_Effects()->AddEffectTarget(m_pParent->GetId().GetId());
         }
         return TRUE;
     }

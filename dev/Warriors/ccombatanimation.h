@@ -76,7 +76,7 @@ public:
     int m_nReserved812;                     // +812, not named yet
     int m_nReserved816;                     // +816, not named yet
     int m_bMovementAllowed;                 // +820
-    int m_nNeutralAnimation;                // +824
+    int m_nNeutralAnimation; int GetNeutralAnimation() const { return m_nNeutralAnimation; }                // +824
     int m_nReserved828;                     // +828, not named yet
     CExoArrayList<int> m_lReserved832;      // +832, not named yet
     int m_nReserved844;                     // +844, not named yet

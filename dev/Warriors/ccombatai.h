@@ -123,7 +123,7 @@ public:
     int m_abAvoidCombatState[6];            // +96
     int m_nReserved120;                     // +120, not named yet
     int m_nAggressiveness;                  // +124
-    CCombatAIQueue* m_pCombatQueue;         // +128
+    CCombatAIQueue* m_pCombatQueue; CCombatAIQueue* GetCombatQueue() const { return m_pCombatQueue; }         // +128
     CExoArrayList<CExoArrayList<int> > m_lAttackingMoves; // +132, the moves of each damage range
     int m_nDamageRangeLow;                  // +144
     int m_nDamageRangeHigh;                 // +148

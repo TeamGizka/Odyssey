@@ -46,7 +46,7 @@ public:
 
     float GetStatMax() { return m_fStatMax; }
     float GetStatCur() { return m_fStatCur; }
-    int GetPacketsMax() { return (int)m_fPacketsMax; }
+    float GetPacketsMax() { return (int)m_fPacketsMax; }
 
     float m_fStatMax;                       // +4
     float m_fStatCur;                       // +8

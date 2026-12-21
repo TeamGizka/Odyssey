@@ -270,7 +270,7 @@ public:
     CGuiPanel* m_pChapterScreen;            // +88
     CPanelSplashScreens* m_pSplashScreens;  // +92
     CGuiPanel* m_pPanel96;                  // +96, not named yet
-    CGuiPanel* m_pPanel100;                 // +100, not named yet
+    CGuiPanel* m_pPanel100; CGuiPanel* GetPanel100() const { return m_pPanel100; }                 // +100, not named yet
     CGuiPanel* m_pPanel104;                 // +104, not named yet
     CPanelCombatStyleSelector1* GetCombatStyleSelector() { return m_pPanel108; } CPanelCombatStyleSelector1* m_pPanel108; // +108, the combat style selector
     CGuiPanel* m_pPanel112;                 // +112, not named yet
