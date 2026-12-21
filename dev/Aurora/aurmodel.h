@@ -1282,6 +1282,8 @@ public:
 class AddInAnimData
 {
 public:
+    AddInAnimData() {}
+
     Model* m_pModel;
     int m_nFlags;
 };
@@ -1307,6 +1309,7 @@ public:
         GOB_FLAG_HAS_COLLISIONS = 0x01000000,
         GOB_FLAG_WIND = 0x02000000,
         GOB_FLAG_PROCESS = 0x10000000,
+        GOB_FLAG_LOOSE_BOUNDING_BOX = 0x40000000,
         GOB_FLAG_TEST_VISIBILITY = 0x08000000,
         GOB_FLAG_TRANSPARENT = 0x80000000
     };
@@ -1570,16 +1573,11 @@ public:
     CAurPathInfo m_PathInfo;
     Vector m_vBoundingBoxMinimum;
     Vector m_vBoundingBoxMaximum;
-    float m_fReserved1C0;
-    float m_fReserved1C4;
-    float m_fReserved1C8;
-    float m_fReserved1CC;
+    Quaternion m_qLooseBoundingBoxOrientation;
     Vector m_vLooseBoundingBoxMinimum;
     Vector m_vLooseBoundingBoxMaximum;
     float m_fReserved1E8;
-    int m_nReserved1EC;
-    int m_nReserved1F0;
-    int m_nReserved1F4;
+    Vector m_vMinimumBoundingSphere;
     float m_fLODDistance;
     float m_fWindX;
     float m_fWindY;

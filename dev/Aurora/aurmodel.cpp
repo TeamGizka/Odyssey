@@ -759,6 +759,41 @@ void Gob::DisableInConservativeViewVolume()
 {
     ClearObjectFlags(GOB_FLAG_IN_CONSERVATIVE_VIEW_VOLUME);
 }
+
+// PC 0x0059ECF0
+CAurObject* Gob::HitCheckPart(CAurPart* pPart, Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pInfo)
+{
+    if (!pInfo)
+    {
+        pInfo = &DefaultHitInfo;
+        pInfo->Reset(0, 0);
+    }
+    if (!m_pModel || IsAllRooms() || (pInfo->m_bUseIgnoreHitCheck && GetObjectFlags(GOB_FLAG_IGNORE_HIT_CHECK)) ||
+        (pInfo->m_bIgnoreFaded && m_fAlpha <= 0.25f))
+    {
+        return 0;
+    }
+
+    int nHit = 0;
+    vStart = -m_qOrientation * (vStart - m_vPosition);
+    vEnd = -m_qOrientation * (vEnd - m_vPosition);
+    if (!SphereIntersect(vStart, vEnd, m_vMinimumBoundingSphere, m_fReserved1E8))
+    {
+        return 0;
+    }
+    if (pPart && pPart->HitCheck(vStart, vEnd, &vEnd, pInfo, 1.0f))
+    {
+        nHit = 1;
+        vEnd = m_vPosition + m_qOrientation * vEnd;
+        pInfo->m_vOutputPosition = vEnd;
+        pInfo->m_vOutputNormal = m_qOrientation * pInfo->m_vOutputNormal;
+        if (pHit)
+        {
+            *pHit = vEnd;
+        }
+    }
+    return nHit ? this : 0;
+}
 // PC 0x0059F2D0
 void Gob::SetWind(bool bWind, float fWindY, float fWindX, float fWindZ)
 {
@@ -3089,6 +3124,63 @@ void Gob::ResetPartGob()
         pPartGob->m_qOrientation = Quaternion();
     }
 }
+
+// PC 0x005ACBB0
+CAurObject* Gob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pInfo)
+{
+    if (!pInfo)
+    {
+        pInfo = &DefaultHitInfo;
+        pInfo->Reset(0, 0);
+    }
+    if (!m_pModel || IsAllRooms() || (pInfo->m_bUseIgnoreHitCheck && GetObjectFlags(GOB_FLAG_IGNORE_HIT_CHECK)) ||
+        (pInfo->m_bIgnoreFaded && m_fAlpha <= 0.25f))
+    {
+        return 0;
+    }
+
+    int bHit = 0;
+    static Vector vLocalStart;
+    static Vector vLocalEnd;
+    vLocalStart = -m_qOrientation * (vStart - m_vPosition);
+    vLocalEnd = -m_qOrientation * (vEnd - m_vPosition);
+    Vector vCenter;
+    GetLooseBoundingSphere(vCenter, m_fReserved1E8);
+    vCenter = -m_qOrientation * (vCenter - m_vPosition);
+    if (!SphereIntersect(vLocalStart, vLocalEnd, vCenter, m_fReserved1E8))
+    {
+        return 0;
+    }
+
+    bool bPartHit = false;
+    if (pInfo->m_bReservedA9)
+    {
+        if (HitCheckCollisions(vStart, vEnd, &vEnd, true, pInfo))
+        {
+            vLocalEnd = vEnd;
+            bPartHit = true;
+        }
+    }
+    else if (m_pRootPart && m_pRootPart->HitCheck(vLocalStart, vLocalEnd, &vLocalEnd, pInfo, m_fScale))
+    {
+        bPartHit = true;
+    }
+    if (bPartHit)
+    {
+        bHit = 1;
+        if (!pInfo->m_bReservedA9)
+        {
+            vLocalEnd = m_vPosition + m_qOrientation * vLocalEnd;
+        }
+        pInfo->m_vOutputPosition = vLocalEnd;
+        pInfo->m_vOutputNormal = m_qOrientation * pInfo->m_vOutputNormal;
+        if (pHit)
+        {
+            *pHit = vLocalEnd;
+        }
+    }
+    return bHit ? this : 0;
+}
 // PC 0x005AD430
 static void findalllightparts(Part* pPart, List<PartLight*>& lLights)
 {
@@ -4467,6 +4559,89 @@ MdlNodeAABB::MdlNodeAABB(char* sName)
     m_nShadow = 0;
     m_nNodeType = MDLNODE_AABB_ID;
 }
+
+// PC 0x005B4320
+Gob::Gob(char* sName)
+{
+    m_nObjectFlags = GOB_FLAG_LOD_FADING | GOB_FLAG_IN_VIEW_VOLUME | GOB_FLAG_ANIMATE_ALWAYS | GOB_FLAG_LOOSE_BOUNDING_BOX;
+    ++g_nCountOfGobs;
+    ++g_nSpawnedGobs;
+    m_sName[0] = 0;
+    if (sName)
+    {
+        char sBuffer[64];
+        int i = 0;
+        if (strlen(sName) >= sizeof(sBuffer) - 10)
+        {
+            safestrcpy(sBuffer, sName, sizeof(sBuffer));
+        }
+        else
+        {
+            safesprintf(sBuffer, sizeof(sBuffer), "%s", sName);
+            while (FindScene(sBuffer) || FindGob(sBuffer))
+            {
+                safesprintf(sBuffer, sizeof(sBuffer), "%s%d", sName, ++i);
+            }
+        }
+        safestrcpy(m_sName, sBuffer, sizeof(m_sName));
+    }
+    m_fDistance = 0.0f;
+    m_pRootPart = 0;
+    m_pRootPartX = 0;
+    m_pRootPartZ = 0;
+    m_pScene = 0;
+    m_pBehavior = 0;
+    m_bDeleteBehavior = 0;
+    m_pEnvironmentMap = 0;
+    m_bHasLights = 0;
+    m_bCanDownSample = 1;
+    m_nAnimationFrame = -1;
+    m_pModel = 0;
+    m_pModelX = 0;
+    m_pModelZ = 0;
+    m_bColorShifting = 0;
+    m_bIllumination = 0;
+    m_vColor = Vector(1.0f, 1.0f, 1.0f);
+    m_fAlpha = 1.0f;
+    m_fModAlpha = 1.0f;
+    m_fLODAlpha = 1.0f;
+    m_fOverrideAnimScale = 0.0f;
+    m_fPersonalSpaceRadius = 0.0f;
+    m_nReserved198 = 0;
+    m_fWindX = 0.0f;
+    m_fWindY = 0.0f;
+    m_fWindZ = 0.0f;
+    m_vBoundingBoxMinimum = Vector(0.0f, 0.0f, 0.0f);
+    m_vBoundingBoxMaximum = Vector(1.0f, 1.0f, 1.0f);
+    m_qLooseBoundingBoxOrientation = Quaternion(1.0f, 0.0f, 0.0f, 0.0f);
+    m_vLooseBoundingBoxMinimum = Vector(-1e10f, -1e10f, -1e10f);
+    m_vLooseBoundingBoxMaximum = Vector(1e10f, 1e10f, 1e10f);
+    m_fReserved1E8 = 1.0f;
+    m_vMinimumBoundingSphere = Vector(0.0f, 0.0f, 0.0f);
+    m_vRimLightColor = Vector(0.0f, 0.0f, 0.0f);
+    m_vRimLightPosition = Vector(0.0f, 0.0f, 0.0f);
+    m_pExternalData = 0;
+    m_nExternalDataType = 0;
+    m_pLookAtAnimation = 0;
+    m_nImposters = 0;
+    m_fScale = 1.0f;
+    m_fBaseScale = 1.0f;
+    m_nImposterType = 0;
+    m_pLightContainer = new CAurObjectLightContainer;
+    m_fAnimationSpeed = 1.0f;
+    m_fBaseAnimationSpeed = 1.0f;
+    m_fLODDistance = 0.0f;
+    m_pPartGob = 0;
+    m_pShadowGraft = 0;
+    m_fShadowScale = 1.0f;
+    m_nEmotionalState = 0;
+    m_nPreviousEmotionalState = 0;
+    m_nReserved290 = 0;
+    m_nReserved294 = 0;
+    m_nReserved298 = 0;
+    m_nMotionTrailFrame = -1;
+    gobs.Insert(this, FindGobIdx(m_sName));
+}
 // PC 0x005B4A40
 void Gob::SetObjectFlags(unsigned int nFlags)
 {
@@ -4839,6 +5014,75 @@ Part* CreateInstanceTree(MdlNode* pNode)
     Part* pPart = CreateInstanceTreeR(pNode);
     pPart->PostProcess(pPart);
     return pPart;
+}
+
+// PC 0x005B5840
+Gob::~Gob()
+{
+    --g_nCountOfGobs;
+    DoIDEvent(AURORA_EVENT_DYING, 0);
+    PlayAnimation(0, 1.0f, 0, 0.0f, -1.0f, 0);
+    SetScene(0, 1, 3);
+    SetBehavior(0, true);
+    if (m_pRootPart)
+    {
+        delete m_pRootPart;
+        m_pRootPart = 0;
+    }
+    for (int i = 0; i < m_lstAppendModels.m_nCount; i++)
+    {
+        m_lstAppendModels[i]->DelRef(this);
+    }
+    m_lstAppendModels.SetSize(0);
+    m_lstAppendParts.SetSize(0);
+    if (m_pModel)
+        m_pModel->DelRef(this);
+    if (m_pModelX)
+        m_pModelX->DelRef(this);
+    if (m_pModelZ)
+        m_pModelZ->DelRef(this);
+    for (int j = 0; j < m_lStringCallBacks.m_nCount; j++)
+    {
+        delete m_lStringCallBacks[j];
+        m_lStringCallBacks[j] = 0;
+    }
+    m_lStringCallBacks.SetSize(0);
+    for (int k = 0; k < m_lIDCallBacks.m_nCount; k++)
+    {
+        delete m_lIDCallBacks[k];
+        m_lIDCallBacks[k] = 0;
+    }
+    m_lIDCallBacks.SetSize(0);
+    if (m_pEnvironmentMap)
+    {
+        AurTextureRelease(m_pEnvironmentMap);
+        m_pEnvironmentMap = 0;
+    }
+    gobs.Remove(this);
+    if (gobs.m_nCount == 0)
+    {
+        gobs.SetSize(0);
+    }
+    if (m_pShadowGraft)
+    {
+        g_pShadowGraftManager->DeleteReference(m_pShadowGraft);
+        m_pShadowGraft = 0;
+    }
+    if (m_pLookAtAnimation)
+    {
+        delete m_pLookAtAnimation;
+        m_pLookAtAnimation = 0;
+    }
+    if (m_pLightContainer)
+    {
+        delete m_pLightContainer;
+        m_pLightContainer = 0;
+    }
+    for (int n = 0; n < m_lstAddInAnimations.m_nCount; n++)
+    {
+        m_lstAddInAnimations[n].m_pModel->DelRef(this);
+    }
+    m_lstAddInAnimations.SetSize(0);
 }
 // PC 0x005B5DB0
 int Gob::Append(char* sModel, char* sPart)

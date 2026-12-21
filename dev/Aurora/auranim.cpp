@@ -2752,8 +2752,161 @@ void Gob::RemoveAddInAnimations(char* sName)
     }
 }
 
+inline void PartDanglyBone::AnimateDanglyBones(Part* pPart, const Vector& vPosition, const Quaternion& qOrientation)
+{
+    if (currentscene != 0)
+    {
+        PartDanglyBone* pDanglyBone = pPart->AsPartDanglyBone();
+        if (pPart->m_pAurObject->GetBaseAnimationSpeed() < 0.05f)
+        {
+            return;
+        }
+        pDanglyBone->AnimateDanglyBone(vPosition, qOrientation, false);
+    }
+}
+
+// PC 0x00610BD0
+void Gob::Animate(float fTimeStep)
+{
+    bool bAnimateRuns;
+    bool bAnimatePhysics;
+    bool bBehavior;
+    bool bAnimateHierarchy;
+    if (!NeedToAnimate(fTimeStep, bAnimateRuns, bAnimatePhysics, bBehavior, bAnimateHierarchy))
+    {
+        return;
+    }
+
+    SafePointer<CAurObject> pSafeObject(this);
+    float fAnimationStep = fTimeStep * (GetAnimationSpeed() * GetBaseAnimationSpeed());
+    if (bBehavior)
+    {
+        if (m_pBehavior == 0)
+        {
+            return;
+        }
+        m_pBehavior->Control(fTimeStep);
+        if (pSafeObject == 0)
+        {
+            return;
+        }
+    }
+
+    if (bAnimateRuns)
+    {
+        if (m_pLookAtAnimation)
+        {
+            if (m_pLookAtAnimation->IsActive())
+            {
+                m_pLookAtAnimation->Control();
+            }
+            else
+            {
+                AnimRun* pRun = m_pLookAtAnimation->m_pOutOfOrderRun;
+                if (pRun)
+                {
+                    m_lstAnimRuns.Remove(pRun);
+                    m_pLookAtAnimation->m_pOutOfOrderRun = 0;
+                    DeleteAnimRun(pRun, false);
+                    if (pSafeObject == 0)
+                    {
+                        return;
+                    }
+                }
+                delete m_pLookAtAnimation;
+                m_pLookAtAnimation = 0;
+            }
+        }
+        if (m_pModel && m_pModel->m_bAnimatedUVs)
+        {
+            int nVertexPool = m_pModel->m_pnVertexPools[7];
+            g_pAnimTexData = (unsigned char*)D3DRender::LockPool(nVertexPool, 0, 0, D3DLOCK_DISCARD);
+            ProceduralAnimateHierarchy(m_pRootPart, fAnimationStep);
+            D3DRender::UnlockPool(m_pModel->m_pnVertexPools[7]);
+            g_pAnimTexData = 0;
+        }
+    }
+    if (bAnimateRuns || bAnimatePhysics)
+    {
+        AnimateAnimRuns(fAnimationStep, bAnimateRuns, bAnimatePhysics);
+        if (pSafeObject == 0)
+        {
+            return;
+        }
+    }
+    if (bAnimateRuns)
+    {
+        for (int nTrail = 0; nTrail < m_lstWeaponTrails.m_nCount; ++nTrail)
+        {
+            ((PartWeaponTrail*)m_lstWeaponTrails[nTrail])->Animate(fAnimationStep);
+        }
+        if (m_fLODDistance < windupdatelodfar && m_fLODAlpha > 0.000001f)
+        {
+            UpdateWind();
+        }
+    }
+    if (bAnimateHierarchy)
+    {
+        for (int nCollision = 0; nCollision < m_lstCollisions.m_nCount; ++nCollision)
+        {
+            m_lstCollisions[nCollision]->UpdatePos();
+        }
+    }
+    if (bAnimateRuns)
+    {
+        if (GetObjectFlags(GOB_FLAG_SPECIAL_ANIM_RESET))
+        {
+            ResetPhysicalStates();
+            for (int nCloth = 0; nCloth < m_lstCloths.m_nCount; ++nCloth)
+            {
+                if (m_lstCloths[nCloth]->m_bWorldSpace)
+                {
+                    Vector vPosition;
+                    Quaternion qOrientation;
+                    m_lstCloths[nCloth]->Part::GetWorld(vPosition, qOrientation);
+                    m_lstCloths[nCloth]->Move(vPosition, qOrientation);
+                    for (int nStep = 0; nStep < 10; ++nStep)
+                    {
+                        m_lstCloths[nCloth]->AnimateFromBucket(fAnimationStep);
+                    }
+                }
+            }
+            ClearObjectFlags(GOB_FLAG_SPECIAL_ANIM_RESET);
+        }
+        if (m_fLODDistance < danglybonelodfar && m_fLODAlpha > 0.000001f)
+        {
+            Vector vPosition;
+            Quaternion qOrientation;
+            for (int nIndex = 0; nIndex < m_lstDanglyBones.m_nCount; ++nIndex)
+            {
+                PartDanglyBone* pDanglyBone = m_lstDanglyBones[nIndex];
+                if (pDanglyBone->m_pParent != 0)
+                {
+                    pDanglyBone->m_pParent->GetWorld(vPosition, qOrientation);
+                }
+                else
+                {
+                    vPosition = m_vPosition;
+                    qOrientation = m_qOrientation;
+                }
+                PartDanglyBone::AnimateDanglyBones(pDanglyBone, vPosition, qOrientation);
+            }
+        }
+    }
+    if (bAnimatePhysics || bAnimateRuns)
+    {
+        if (m_pScene)
+        {
+            m_nAnimationFrame = m_pScene->m_nFrameCount;
+        }
+        if (bAnimateRuns)
+        {
+            SetObjectFlags(GOB_FLAG_LOOSE_BOUNDING_BOX);
+        }
+    }
+}
+
 // TODO 0x0060F760 Gob::AnimateAnimRuns
-// TODO 0x00610BD0 Gob::Animate
 
 // PC 0x005FF880
 Quaternion Interpolate(const Quaternion& qFirst, const Quaternion& qSecond, float fPosition)
