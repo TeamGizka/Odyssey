@@ -40,10 +40,302 @@ public:
     }
 
     // PC 0x004B5FB0
-    float GetMoveHarmonicDuration(int nAnimation, unsigned int nStyle) { return m_cStyleTree.GetStyleStorage(nStyle) ? m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_fHarmonicDuration : 0.0f; }
+    float GetMoveHarmonicDuration(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_fHarmonicDuration;
+        }
+        return 0.0f;
+    }
+    const char* GetMoveName(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_sAnim.CStr();
+        }
+        return NULL;
+    }
+    int GetMoveCrustEffect(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nCrustEffect;
+        }
+        return 0;
+    }
+    const char* GetMoveSwingSound(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->GetSwingSound();
+        }
+        return NULL;
+    }
+    int GetMoveWeaponStreak(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nWeaponStreak;
+        }
+        return 0;
+    }
+    int GetMoveFixedSpeed(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_bFixedSpeed;
+        }
+        return 0;
+    }
+    int GetMoveIgnoreTimeFactor(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_bIgnoreTimeFactor;
+        }
+        return 0;
+    }
+    int GetMoveCameraBehavior(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nCameraBehavior;
+        }
+        return 0;
+    }
+    int GetMoveUninterruptible(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_bUninterruptible;
+        }
+        return 0;
+    }
+    int GetMoveNextMove(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nNextMove;
+        }
+        return 0;
+    }
+    int GetMoveAIMoveType(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nAIMoveType;
+        }
+        return 0;
+    }
+    float GetMoveMinRange(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_fMinRange;
+        }
+        return 0.0f;
+    }
+    float GetMoveMaxRange(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_fMaxRange;
+        }
+        return 0.0f;
+    }
+    float GetMoveAnimSpeed(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_fAnimSpeed;
+        }
+        return 0.0f;
+    }
+    int GetMoveRefractTime(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nRefractTime;
+        }
+        return 0;
+    }
+    int GetMoveTimeBuffer(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nTimeBuffer;
+        }
+        return 0;
+    }
+    int GetMove2DAEffect(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nNextMove;
+        }
+        return 0;
+    }
+    float GetMoveEffectDuration(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_fEffectDuration;
+        }
+        return 0.0f;
+    }
+    int GetMoveEffectParameter(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nEffectParameter;
+        }
+        return 0;
+    }
+    int GetMoveBreaksSlam(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_bBreaksSlam;
+        }
+        return 0;
+    }
+    int GetMoveSpellId(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nSpellId;
+        }
+        return 0;
+    }
+    int GetMoveChiDamage(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nChiDamage;
+        }
+        return 0;
+    }
+    int GetMoveFocusDamage(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nFocusDamage;
+        }
+        return 0;
+    }
+    int GetMoveDrunkDamage(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nDrunkDamage;
+        }
+        return 0;
+    }
+    int GetMoveEnergyDamage(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nEnergyDamage;
+        }
+        return 0;
+    }
+    int GetMoveHitSound(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nHitSound;
+        }
+        return 0;
+    }
+    int GetMoveImpactEffect(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nImpactEffect;
+        }
+        return 0;
+    }
+    int GetMoveImpactCrust(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nImpactCrust;
+        }
+        return 0;
+    }
+    int GetMoveActiveParts(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nActiveParts;
+        }
+        return 0;
+    }
+    int GetMoveDamageReaction(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nDamageReaction;
+        }
+        return 0;
+    }
+    int GetMoveKnockback(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nKnockback;
+        }
+        return 0;
+    }
+    const char* GetMoveImpactScript(int nAnimation, unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->GetImpactScript();
+        }
+        return NULL;
+    }
     int GetMoveHealthDamage(int nAnimation, unsigned int nStyle)
     {
-        return m_cStyleTree.GetStyleStorage(nStyle) ? m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nHealthDamage : 0;
+        if (m_cStyleTree.GetStyleStorage(nStyle))
+        {
+            CAnimMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation);
+            return pMove->m_nHealthDamage;
+        }
+        return 0;
     }
     int Reset();
     // PC 0x0043F360

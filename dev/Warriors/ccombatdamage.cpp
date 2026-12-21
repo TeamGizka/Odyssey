@@ -106,9 +106,8 @@ float CKnockbackInfo::GetTotalAnimLength()
     }
     const char* szAnimation = g_pAppBase->GetCombat()->GetMoveName(m_nGetUpAnimation, nStyle);
     m_pCreature->GetAnimBase()->GetModel(255)->GetAnimationInfo((char*)szAnimation, &fLength, NULL);
-    int nAnimation = m_nGetUpAnimation;
     float fTotalLength = fLength;
-    nAnimation = g_pAppBase->m_pCombat->m_pCombatStyles->GetContinuingAnimation(nAnimation, nStyle);
+    int nAnimation = g_pAppBase->GetCombat()->m_pCombatStyles->GetContinuingAnimation(m_nGetUpAnimation, nStyle);
     if (nAnimation != -1)
     {
         while (nAnimation != -1)

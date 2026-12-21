@@ -3028,7 +3028,7 @@ void CCombatAI::FindAttackingMoves()
     {
         CStyleTreeStorage* pStyleTree = &g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
         int nNumMoves = pStyleTree->GetStyleStorage(nStyle)->m_nNumMoves;
-        CStyleAdvanceInfo cAdvanceInfo = m_pCreature->GetCurrentStyleDescriptor()->m_cAdvanceInfo;
+        CStyleAdvanceInfo cAdvanceInfo = *m_pCreature->GetCurrentStyleDescriptor()->GetAdvanceInfo();
         for (int nMove = 0; nMove < nNumMoves; nMove++)
         {
             if (pStyleTree->GetStyleStorage(nStyle)->GetMoveExists(nMove))
