@@ -120,7 +120,7 @@ public:
     void LoadAnimBase(const CResRef& cModel, unsigned char nType);
     void EndCurrentBehavior();
     int ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, const CObjectId& oidTarget, float fStartSpeed, float fEndSpeed);
-    int ResolveBehaviorsNonCreatureOwner(int nBehavior, const CObjectId& oidOwner, Vector vStart, Vector vTarget, float fStartSpeed, float fEndSpeed);
+    int ResolveBehaviorsNonCreatureOwner(int nBehavior, const CObjectId& oidOwner, Vector vStart, const CObjectId& oidTarget, float fStartSpeed, float fEndSpeed);
 
     CGameObject_Positional m_cPositional;   // +64
     CGameObject_AI m_cAI;                   // +104

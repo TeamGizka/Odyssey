@@ -21,6 +21,10 @@
 #include "carea.h"
 #include "ccrusteffect.h"
 #include "cdtree.h"
+#include "cprojectile.h"
+#include "cscriptevent.h"
+#include "aimaster.h"
+#include "../exosound/exosound.h"
 #include "crules.h"
 #include "cfloatymanager.h"
 #include "cguimanager.h"
@@ -54,19 +58,15 @@
 #define AI_ACTION_PARAM_OBJECT      3
 
 #define STATE_TAG_LENGTH            32
+
+// How long the script waits for the lock to turn, in milliseconds
+#define LOCK_EVENT_DELAY            500
 #define STATE_TAG_OFFSET            4
 
 CArtPlaceable* CArtPlaceable::m_pInputPlaceable = NULL;
 CInputTypeManager* CArtPlaceable::m_pInputType = NULL;
 static CExoString s_sTag;
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1395,6 +1395,35 @@ const CExoString& CArtPlaceable::GetPreviousState()
     return s_sTag;
 }
 
+// PC 0x004A90F0
+BOOL CArtPlaceable::EvaluateLock(CObjectId oidOpener)
+{
+    CGameObject* pOpener = g_pAppBase->GetCampaign()->GetGameObject(oidOpener);
+    if (!m_bLocked || !pOpener->GetInventory())
+        return FALSE;
+    CScriptEvent* pEvent = new CScriptEvent();
+    if (pOpener->GetCGameObject_Inventory()->FindItem(GetKeyItemId(), NULL))
+    {
+        pOpener->GetCGameObject_Inventory()->RemoveItem(GetKeyItemId(), 1);
+        m_bLocked = FALSE;
+        pEvent->m_nType = SCRIPTEVENT_TYPE_UNLOCKED;
+        pEvent->SetObjectID(0, m_oidSelf.m_nId);
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, LOCK_EVENT_DELAY, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+    }
+    else
+    {
+        pEvent->m_nType = SCRIPTEVENT_TYPE_FAILTOOPEN;
+        pEvent->SetObjectID(0, m_oidSelf.m_nId);
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, LOCK_EVENT_DELAY, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+        if (pOpener->AsCCreature())
+        {
+            m_cLockedSound.Stop(TRUE);
+            g_pExoSound->Play2DCue(&m_cLockedSound, "pl_locked", -1, FALSE, FALSE);
+        }
+    }
+    return TRUE;
+}
+
 // PC 0x004A93C0
 void CArtPlaceable::CreateStaticCResObject()
 {
@@ -1415,6 +1444,50 @@ void CArtPlaceable::CreateStaticCResObject()
             m_lsFullName.m_sString = "";
         }
     }
+}
+
+// PC 0x004AB050
+CArtPlaceable::~CArtPlaceable()
+{
+    m_cStateSound.Stop(TRUE);
+    delete m_pPlaceableMesh;
+    delete[] m_pPatches;
+    if (m_pCdTree)
+    {
+        delete m_pCdTree;
+        m_pCdTree = NULL;
+    }
+    delete m_pTriggerList;
+    m_pTriggerList = NULL;
+}
+
+// PC 0x004AB840
+BOOL CArtPlaceable::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersect)
+{
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+    if (pArea == NULL)
+        return FALSE;
+    CExoArrayList<CObjectId> lEntered;
+    CExoArrayList<CObjectId> lExited;
+    lExited = m_pTriggerList->m_lTriggers;
+    BOOL bAllowed = TRUE;
+    if (pArea->ResolveSubAreaTransitions(vTo, &lExited, &lEntered))
+    {
+        int i;
+        for (i = 0; i < lExited.num; i++)
+        {
+            if (!g_pAppBase->GetCampaign()->GetGameObject(lExited[i])->AsCTrigger()->IsExitable(GetId()))
+                bAllowed = FALSE;
+        }
+        for (i = 0; i < lEntered.num; i++)
+        {
+            if (!g_pAppBase->GetCampaign()->GetGameObject(lEntered[i])->AsCTrigger()->IsEnterable(GetId()))
+                bAllowed = FALSE;
+        }
+        if (bAllowed)
+            m_pTriggerList->HandleSubAreaStateChanges(&lEntered, &lExited);
+    }
+    return bAllowed;
 }
 
 // PC 0x004AB450
@@ -1455,12 +1528,939 @@ int CArtPlaceable::CanUse(char* sUse)
     return CanUse(nInput);
 }
 
+// PC 0x004AA580
+void CArtPlaceable::CastSpell(int nSpellId, Vector vSourcePosition, CObjectId oidTarget, int nEffect, int nEffectParameter)
+{
+    int nBehavior = 0;
+    g_pRules->Get2DArrays()->GetSpellsTable()->GetINTEntry(nSpellId, "Projectile", &nBehavior);
+    if (nBehavior != 0)
+    {
+        CProjectile* pProjectile = g_pAppBase->GetCampaign()->CreateDynamicProjectile();
+        if (pProjectile)
+        {
+            pProjectile->m_oidCreator = m_oidSelf;
+            pProjectile->m_n2DAEffectRow = nEffectParameter;
+            pProjectile->m_oidTarget = oidTarget;
+            pProjectile->m_nStyle = -1;
+            pProjectile->m_nMove = -1;
+            pProjectile->m_n2DAEffect = nEffect;
+            pProjectile->m_nSpellId = nSpellId;
+            float fSpeed = 0.0f;
+            float fRange = 0.0f;
+            g_pRules->Get2DArrays()->Get2DA(TWODA_SPELLS)->GetFLOATEntry(nSpellId, "Speed", &fSpeed);
+            g_pRules->Get2DArrays()->Get2DA(TWODA_SPELLS)->GetFLOATEntry(nSpellId, "Range", &fRange);
+            pProjectile->ResolveBehaviorsNonCreatureOwner(nBehavior, m_oidSelf, vSourcePosition, oidTarget, fSpeed, fRange);
+            pProjectile->Activate();
+        }
+    }
+}
+
 // PC 0x004AA760
 void CArtPlaceable::RelinquishInput()
 {
     delete m_pInputType;
     m_pInputType = NULL;
     m_pInputPlaceable = NULL;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x004AA790
+int CArtPlaceable::ToggleHexGridPatch(int nToggle)
+{
+    if (nToggle)
+    {
+        if (m_pBackupPatch && GetPatch(m_nState))
+        {
+            g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid.ApplyGridPatch(GetPatch(m_nState));
+            delete m_pBackupPatch;
+            m_pBackupPatch = NULL;
+        }
+        return TRUE;
+    }
+    delete m_pBackupPatch;
+    m_pBackupPatch = NULL;
+    CGridPatch* pPatch = GetPatch(m_nState);
+    if (pPatch)
+    {
+        m_pBackupPatch = new CGridPatch(pPatch->m_nCells, pPatch->m_nWidth, pPatch->m_nFirstCell);
+        if (m_pBackupPatch)
+        {
+            memset(m_pBackupPatch->m_pCosts, PATH_COST_OPEN, m_pBackupPatch->m_nCells);
+            g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid.ApplyGridPatch(m_pBackupPatch);
+            return TRUE;
+        }
+        EXOWARNING(FALSE, "CArtPlaceable::SetHexGridPatch(): Couldn't allocate memory for backup patch.");
+    }
+    return FALSE;
 }
 
 // PC 0x004AA970

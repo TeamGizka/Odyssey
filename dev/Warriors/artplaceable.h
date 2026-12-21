@@ -164,7 +164,7 @@ class CTriggerList; class CCrustEffect; class StringCallBack; class CAurObject;
 class CArtPlaceable : public CGameObject
 {
 public:
-    CArtPlaceable();
+    CArtPlaceable(); virtual ~CArtPlaceable();
 
     virtual void CreateStaticCResObject();
     virtual void SetInUseRange(int bInUseRange); virtual void Deactivate(int bKeepActive); virtual void Unhilite(); virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects(); virtual CGameObject_Effects* GetCGameObject_Effects(); virtual const CExoLocString& GetFullName(); virtual CGameObject_AI* GetCGameObject_AI(); virtual BOOL HasCollisionVolume(); virtual CAnimBase* GetAnimBase(); virtual CResRef* GetScript(int nScript);
@@ -199,10 +199,10 @@ public:
     CObjectId GetLastUnlockedBy() { return m_oidLastUnlockedBy; }
 
     CGameObject_Positional m_cPositional;   // +64
-    unsigned char m_pReserved104[352];      // +104, not named yet
+    CGameObject_SoundSource m_cSoundSource; // +104
     CGameObject_VisualEffects m_cVisualEffects; // +456
     CGameObject_Effects m_cEffects;         // +472
-    unsigned char m_pReservedEffects[564 - 472 - sizeof(CGameObject_Effects)]; // up to the animation base
+    CGameObject_Inventory m_cReserved544;   // +544, not named yet
     CAnimBase m_cAnimBase;                  // +564
     int m_nState;                           // +652
     CArtPlaceableMesh* m_pPlaceableMesh;   // +656, the walk meshes of its states
@@ -232,13 +232,14 @@ public:
     int m_nHealth;                          // +1084
     CExoLocString m_lsFullName;             // +1088
     CWalkToPoint* m_pWalkToPoint;           // +1108, the point the floating text stands at
-    unsigned char m_pReserved1112[20];      // +1112, not named yet
+    CGameObject_Inventory m_cInventory;     // +1112
     int m_bLocked;                          // +1132
     int m_bTrapped;                         // +1136
     CObjectId m_oidLastLockedBy;            // +1140
     CObjectId m_oidLastUnlockedBy;          // +1144
     CObjectId m_oidOwner;                   // +1148
-    unsigned char m_pReserved1152[104];     // +1152, not named yet
+    CExoString m_sReserved1152;             // +1152, not named yet
+    CSoundCue m_cStateSound;                // +1164
     CExoLocString m_lsAreaTransition;       // +1256, the text of the area the placeable leads to
     CTriggerList* m_pTriggerList;           // +1276
     int m_bTransparent;                     // +1280
@@ -248,7 +249,11 @@ public:
     bool m_bHilited;                        // +1300
     unsigned char m_pReserved1301[7];       // +1301, not named yet
     int m_bInUseRange;                      // +1308
-    unsigned char m_pReserved1312[128];     // +1312, not named yet
+    unsigned char m_pReserved1312[16];      // +1312, not named yet
+    class CGridPatch* m_pBackupPatch;       // +1328, what the hex grid costs while the patch is off
+    unsigned char m_pReserved1332[8];       // +1332, not named yet
+    CSoundCue m_cLockedSound;               // +1340
+    unsigned char m_pReserved1432[8];       // +1432, not named yet
     CCrustEffect* m_pCrustEffect;           // +1440
     unsigned char m_pReserved1444[4];       // +1444, not named yet
 };

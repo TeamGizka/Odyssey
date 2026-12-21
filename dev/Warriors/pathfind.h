@@ -8,6 +8,7 @@
 class CGameObject;
 
 // The cost of a cell of the hex grid: 1 to PATH_COST_MAX can be walked
+#define PATH_COST_OPEN              1
 #define PATH_COST_MAX               252
 #define PATH_COST_CREATURE          253
 #define PATH_COST_BLOCKED           254
@@ -35,6 +36,7 @@ class CGridPatch
 {
 public:
     CGridPatch();
+    CGridPatch(int nCells, int nWidth, int nFirstCell) { Init(nCells, nWidth, nFirstCell); }
     ~CGridPatch();
 
     BOOL Init(int nCells, int nWidth, int nFirstCell);

@@ -148,7 +148,116 @@ bool ImmRender::Begin(Aurora::AuroraPrimitiveTypes nType)
     return true;
 }
 
-// TODO 0x00593B60 ImmRender::End(unsigned int)
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00593B60
+void ImmRender::End(unsigned long nVertices)
+{
+    IDirect3DDevice9* pDevice = RenderSystem::pCurDev ? RenderSystem::pCurDev->m_pD3DDevice : NULL;
+    if (m_pVertex == NULL)
+        return;
+    HRESULT hResult = m_pBuffer->Unlock();
+    RenderSystem::LogError(hResult, __FILE__, __LINE__);
+    m_pVertex = NULL;
+    Dx9State::SetStreamSource(0, m_pBuffer, 0, m_nStride);
+    if (nVertices != -1)
+        m_nVertices = nVertices;
+    switch (m_nType)
+    {
+        case Aurora::PRIMITIVE_POINTS:
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+            hResult = pDevice->DrawPrimitive(D3DPT_POINTLIST, 0, m_nVertices);
+            RenderSystem::LogError(hResult, __FILE__, __LINE__);
+            break;
+        case Aurora::PRIMITIVE_LINES:
+//
+//
+//
+            hResult = pDevice->DrawPrimitive(D3DPT_LINELIST, 0, m_nVertices / 2);
+            RenderSystem::LogError(hResult, __FILE__, __LINE__);
+            break;
+        case Aurora::PRIMITIVE_LINE_STRIP:
+//
+//
+//
+            hResult = pDevice->DrawPrimitive(D3DPT_LINESTRIP, 0, m_nVertices - 1);
+            RenderSystem::LogError(hResult, __FILE__, __LINE__);
+            break;
+        case Aurora::PRIMITIVE_TRIANGLES:
+//
+//
+//
+            hResult = pDevice->DrawPrimitive(D3DPT_TRIANGLELIST, 0, m_nVertices / 3);
+            RenderSystem::LogError(hResult, __FILE__, __LINE__);
+            break;
+        case Aurora::PRIMITIVE_TRIANGLE_STRIP:
+//
+//
+//
+            hResult = pDevice->DrawPrimitive(D3DPT_TRIANGLESTRIP, 0, m_nVertices - 2);
+            RenderSystem::LogError(hResult, __FILE__, __LINE__);
+            break;
+        case Aurora::PRIMITIVE_TRIANGLE_FAN:
+//
+//
+//
+            hResult = pDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, 0, m_nVertices - 2);
+            RenderSystem::LogError(hResult, __FILE__, __LINE__);
+            break;
+        case Aurora::PRIMITIVE_QUADS:
+            if (m_nVertices == 4)
+            {
+//
+//
+//
+                hResult = pDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, 0, 2);
+                RenderSystem::LogError(hResult, __FILE__, __LINE__);
+            }
+            else
+            {
+                D3DRender::SetQuadIndexBuffer(m_nVertices / 4);
+                hResult = pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, m_nVertices, 0, m_nVertices / 2);
+                RenderSystem::LogError(hResult, __FILE__, __LINE__);
+            }
+            break;
+        case Aurora::PRIMITIVE_QUAD_STRIP:
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+            hResult = pDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, 0, 2);
+            RenderSystem::LogError(hResult, __FILE__, __LINE__);
+            break;
+    }
+}
 
 // PC 0x00593DC0
 void ImmRenderVTC::SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1)

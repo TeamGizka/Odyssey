@@ -11,6 +11,49 @@
 #define MGSPECIALS_NO_WEAPON        -1
 #define MGSPECIALS_FADE_TIME        0.1f
 
+#define MGSPECIALS_CYCLE_TIME       0.2f
+#define MGSPECIALS_FADE_STEP        0.1f
+#define MGSPECIALS_ALPHA_OTHERS     0.4f
+
+// PC 0x00591170
+void CMGSpecials::Cycle(int nDirection)
+{
+    if (m_nNumSpecials <= 1 || m_nCurrent == -1)
+        return;
+    int nPrevious = m_nCurrent;
+    m_nCurrent -= nDirection;
+    if (m_nCurrent < 0)
+        m_nCurrent = MGSPECIALS_NUM - 1;
+    else if (m_nCurrent >= MGSPECIALS_NUM)
+        m_nCurrent = 0;
+    if (m_anIndices[m_nCurrent] == MGSPECIALS_NO_WEAPON)
+    {
+        m_nCurrent = nPrevious;
+        Cycle(-nDirection);
+        return;
+    }
+    for (int i = 0; i < MGSPECIALS_NUM; i++)
+    {
+        m_anPositions[i] = (m_anPositions[i] + nDirection) % MGSPECIALS_NUM;
+        if (m_anPositions[i] < 0)
+            m_anPositions[i] = MGSPECIALS_NUM - 1;
+        m_albSpecial[i].m_cEventScheduler.AddEventMove(m_albSpecial[i].m_cExtent, m_acExtent[m_anPositions[i]], MGSPECIALS_CYCLE_TIME, 0.0f, GUI_EVENT_TYPE_APPEND);
+        if (m_anPositions[i] == 0)
+        {
+            m_albSpecial[i].m_cEventScheduler.AddEventFade(m_albSpecial[i].m_cBorder.m_cParams.m_fHilightAlpha, 1.0f, MGSPECIALS_FADE_STEP, MGSPECIALS_CYCLE_TIME, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_lblName.m_cText.m_cParams.SetStrRef(g_pMiniGame->m_cObjManager.m_pWeaponParams[m_anIndices[i]].m_nColumn16);
+            CGuiExtent cExtent = m_lblName.m_cExtent;
+            int nBorder = m_lblName.m_cBorder.m_cParams.GetBorderDim();
+            cExtent.m_nWidth = m_lblName.m_cText.GetIdealWidth(1) + 2 * nBorder;
+            m_lblName.SetExtent(cExtent);
+        }
+        else
+        {
+            m_albSpecial[i].m_cEventScheduler.AddEventFade(m_albSpecial[i].m_cBorder.m_cParams.m_fHilightAlpha, MGSPECIALS_ALPHA_OTHERS, -MGSPECIALS_FADE_STEP, MGSPECIALS_CYCLE_TIME, 0.0f, GUI_EVENT_TYPE_APPEND);
+        }
+    }
+}
+
 // PC 0x00591330
 void CMGSpecials::SetIndices(int* pnIndices)
 {

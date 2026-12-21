@@ -29,7 +29,8 @@ public:
     CGuiLabel m_lblHighScoreShadow;         // +3684
     CGuiLabel m_lblScore;                   // +4180
     CGuiLabel m_lblScoreShadow;             // +4676
-    unsigned char m_pReserved5172[60];      // +5172, not named yet
+    CGuiExtent m_acExtent[MGSPECIALS_NUM];  // +5172, the places on the screen, the current special first
+    int m_anPositions[MGSPECIALS_NUM];      // +5220, the place of each special
     int m_anIndices[MGSPECIALS_NUM];        // +5232, the weapon of each special
     int m_nCurrent;                         // +5244
     int m_nNumSpecials;                     // +5248
