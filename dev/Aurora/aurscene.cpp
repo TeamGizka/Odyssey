@@ -3969,11 +3969,11 @@ CAurRoom* Scene::LoadRoom(CAurRoom* pRoom)
 
     AurTextureSetModeStatic();
     int nLength = strlen(pRoom->m_sName);
-    int nFirst = tolower(pRoom->m_sName[0]);
-    int nSecond = tolower(pRoom->m_sName[1]);
-    int nThird = tolower(pRoom->m_sName[2]);
-    if (pRoom->m_sName[nLength - 1] != '_' && !(nFirst == 'a' && nSecond == 'e' && nThird == 'g') &&
-        !(nFirst == 'a' && nSecond == 'u' && nThird == 'i'))
+    char cFirst = tolower(pRoom->m_sName[0]);
+    char cSecond = tolower(pRoom->m_sName[1]);
+    char cThird = tolower(pRoom->m_sName[2]);
+    if (pRoom->m_sName[nLength - 1] != '_' && !(cFirst == 'a' && cSecond == 'e' && cThird == 'g') &&
+        !(cFirst == 'a' && cSecond == 'u' && cThird == 'i'))
     {
         char sName[64];
         sprintf(sName, "%s-a", pRoom->m_sName);
