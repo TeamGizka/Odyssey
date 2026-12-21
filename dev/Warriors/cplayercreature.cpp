@@ -8585,7 +8585,7 @@ void CPlayerCreature::StyleSwitchProgression(int nStep, unsigned long nStyle, in
         g_pAppBase->m_pGuiManager->NewPanel(PANEL_IMPROV_WEAPON, 0);
         if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_IMPROV_WEAPON))
         {
-            ((CPanelImprovWeapon*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_IMPROV_WEAPON))->InitWeapon(m_lStyles[nStep]->m_sReserved128.CStr(), m_lStyles[nStep]->m_nReserved120, m_nTemporaryStyleDuration);
+            ((CPanelImprovWeapon*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_IMPROV_WEAPON))->InitWeapon(m_lStyles[nStep]->m_sIcon.CStr(), m_lStyles[nStep]->m_nNameStrRef, m_nTemporaryStyleDuration);
         }
 
 

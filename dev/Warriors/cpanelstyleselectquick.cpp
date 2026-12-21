@@ -255,7 +255,7 @@ void CPanelStyleSelectQuick2::InitData()
         C2DA* pStyleTypes = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLETYPES);
         for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
         {
-            if (pPlayer->m_lStyles[nStyle]->IsValid() && pPlayer->m_lStyles[nStyle]->m_nReserved140 <= 0)
+            if (pPlayer->m_lStyles[nStyle]->IsValid() && pPlayer->m_lStyles[nStyle]->m_nDuration <= 0)
             {
                 int nStyleId = pPlayer->m_lStyles[nStyle]->m_nStyle;
                 CStyleGroup* pGroup = g_pAppBase->m_pCombat->GetStyleGroup(nStyleId);
@@ -265,8 +265,8 @@ void CPanelStyleSelectQuick2::InitData()
                     CQuickChangeData* pData = new CQuickChangeData;
                     pData->m_nStyle = nStyleId;
                     CStyleDescriptor* pStyle = pPlayer->m_lStyles[nStyle];
-                    pData->m_sName = g_pAppBase->m_pTlkTable->GetSimpleString(pStyle->m_nReserved120, TRUE, 0);
-                    pData->m_sIcon = pStyle->m_sReserved128;
+                    pData->m_sName = g_pAppBase->m_pTlkTable->GetSimpleString(pStyle->m_nNameStrRef, TRUE, 0);
+                    pData->m_sIcon = pStyle->m_sIcon;
                     pData->m_nLevel = pStyle->m_nLevel;
                     m_lData.Add(pData);
                 }

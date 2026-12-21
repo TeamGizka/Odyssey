@@ -423,9 +423,9 @@ void CPanelPcStyleMap::FillStyleLists()
 
         CGuiButton* pProto = m_lbStyleIcons.m_pProtoItem->AsButton();
         cBorder = pProto->m_cBorder.m_cParams;
-        cBorder.SetFillImage(pStyle->m_sReserved128);
+        cBorder.SetFillImage(pStyle->m_sIcon);
         cHilite = pProto->m_cHilite.m_cParams;
-        cHilite.SetFillImage(pStyle->m_sReserved128);
+        cHilite.SetFillImage(pStyle->m_sIcon);
         CGuiButton* pButton = new CGuiButton;
         pButton->Initialize(pProto->m_cExtent, pProto->m_cText.m_cParams, cBorder, cHilite);
         pButton->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelPcStyleMap::OnStyleActivate);
@@ -437,7 +437,7 @@ void CPanelPcStyleMap::FillStyleLists()
         cBorder = pProto->m_cBorder.m_cParams;
         cHilite = pProto->m_cHilite.m_cParams;
         cText = pProto->m_cText.m_cParams;
-        cText.SetStrRef(pStyle->m_nReserved120);
+        cText.SetStrRef(pStyle->m_nNameStrRef);
         pButton = new CGuiButton;
         pButton->Initialize(pProto->m_cExtent, cText, cBorder, cHilite);
         pButton->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelPcStyleMap::OnStyleActivate);
@@ -499,8 +499,8 @@ void CPanelPcStyleMap::FillQuickLists()
         cHilite = pProto->m_cHilite.m_cParams;
         if (pStyle)
         {
-            cBorder.SetFillImage(pStyle->m_sReserved128);
-            cHilite.SetFillImage(pStyle->m_sReserved128);
+            cBorder.SetFillImage(pStyle->m_sIcon);
+            cHilite.SetFillImage(pStyle->m_sIcon);
         }
         else
         {
@@ -519,7 +519,7 @@ void CPanelPcStyleMap::FillQuickLists()
         cText = pProto->m_cText.m_cParams;
         if (pStyle)
         {
-            cText.SetStrRef(pStyle->m_nReserved120);
+            cText.SetStrRef(pStyle->m_nNameStrRef);
         }
         else
         {
@@ -896,7 +896,7 @@ void CPanelPcStyleMap::DoStyleRemap()
     {
         CStyleDescriptor* pStyle = m_lStyles[m_nSelectedStyle];
         RenderSystem::Log("CPanelPcStyleMap: Style \"%s\" mapped to QuickSlot[%i]\n",
-                          g_pExoBase->m_pTlkTable->GetSimpleString(pStyle->m_nReserved120, TRUE, 0),
+                          g_pExoBase->m_pTlkTable->GetSimpleString(pStyle->m_nNameStrRef, TRUE, 0),
                           m_nSelectedSlot + 1);
         EXOASSERT(m_nSelectedSlot < STYLEMAPPING_NUM_SLOTS);
         CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();

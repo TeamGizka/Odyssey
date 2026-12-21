@@ -339,7 +339,7 @@ void CPanelStyle::SortListByName()
         lNames.SetSize(nNumStyles);
         for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
         {
-            lNames[nStyle] = pTlkTable->GetSimpleString(m_lStyles[nStyle]->m_nReserved120, TRUE, 0);
+            lNames[nStyle] = pTlkTable->GetSimpleString(m_lStyles[nStyle]->m_nNameStrRef, TRUE, 0);
         }
         SortListsByFirstList(lNames, m_lStyles);
     }
@@ -413,7 +413,7 @@ void CPanelStyle::CreateStyleRow(int nIndex, CExoArrayList<CGuiControl*>* plCont
 
     {
         CGuiTextParams cText(cTextParams);
-        unsigned int nNameStrRef = pStyle->m_nReserved120;
+        unsigned int nNameStrRef = pStyle->m_nNameStrRef;
         cText.SetStrRef(nNameStrRef);
         Vector vColor = m_vNormalColor;
         for (int nSlot = 0; nSlot < STYLEMAPPING_NUM_SLOTS; nSlot++)
@@ -431,7 +431,7 @@ void CPanelStyle::CreateStyleRow(int nIndex, CExoArrayList<CGuiControl*>* plCont
         CGuiIconTextButton* pButton = new CGuiIconTextButton;
         pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, cExtent.m_nWidth, cExtent.m_nHeight, 0);
         pButton->m_cText.m_cParams.SetStrRef(nNameStrRef);
-        CResRef cIcon(pStyle->m_sReserved128);
+        CResRef cIcon(pStyle->m_sIcon);
         CResRef cIconHilite = cIcon;
         pButton->InitializeIcon(cIcon.GetResRefStr(), cIconHilite.GetResRefStr(), FALSE);
         pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStyle::OnControlSelect);

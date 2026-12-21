@@ -92,7 +92,7 @@ public:
     static const int DATALAYOUTFIELD_STARTSIZE;
     static const int DATALAYOUTLIST_STARTSIZE;
 
-    enum { FIELD_BYTE = 0, FIELD_DWORD = 4, FIELD_FLOAT = 8, FIELD_INDEX_INVALID = 0xFFFFFFFF };
+    enum { FIELD_BYTE = 0, FIELD_DWORD = 4, FIELD_INT = 5, FIELD_FLOAT = 8, FIELD_INDEX_INVALID = 0xFFFFFFFF };
 
     CResGFF();
     CResGFF(unsigned short nResType, char* szFileType, const CResRef& cResRef);
@@ -200,7 +200,7 @@ public:
     BOOL WriteFieldINT(CResStruct* pStructure, int nValue, char* szLabel);
     BOOL WriteFieldDWORD64(CResStruct* pStructure, unsigned __int64 nValue,
                            char* szLabel);
-    BOOL WriteFieldFLOAT(CResStruct* pStructure, float fValue, char* szLabel);
+    BOOL WriteFieldFLOAT(CResStruct* pStructure, float fValue, char* szLabel); BOOL WriteFieldBYTE(CResStruct* pStructure, unsigned char nValue, char* szLabel, unsigned char nDefault) { if (nValue == nDefault) return TRUE; return WriteFieldBYTE(pStructure, nValue, szLabel); } BOOL WriteFieldDWORD64(CResStruct* pStructure, unsigned __int64 nValue, char* szLabel, unsigned __int64 nDefault) { if (nValue == nDefault) return TRUE; return WriteFieldDWORD64(pStructure, nValue, szLabel); }
     BOOL WriteFieldCResRef(CResStruct* pStructure, const CResRef& cValue,
                            char* szLabel);
     BOOL WriteFieldCExoString(CResStruct* pStructure, const CExoString& sValue,

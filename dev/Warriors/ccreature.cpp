@@ -16434,7 +16434,7 @@ int CCreature::GetEffectResistance(unsigned long nEffectType, int bIgnoreBlock, 
             g_pAppBase->m_pCombat->m_pCombatInput->FireMonitoredButtonEvent(COMBATINPUT_EVENT_BLOCK, COMBATINPUT_MOVE_BLOCK_HIT);
         }
         int nAnimation = m_pCombatAnimation->GetCurrentAnimationIndex();
-        float fModifier = GetCurrentStyleDescriptor()->m_afReserved60[4];
+        float fModifier = GetCurrentStyleDescriptor()->m_fEffectBlockModifier;
         CCombat* pCombat = g_pAppBase->m_pCombat;
         int nBlock = pCombat->GetMoveBlockAmount(nAnimation, GetCurrentStyle());
         nResistances += (int)(nBlock * fModifier);

@@ -839,7 +839,7 @@ CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescrip
     pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_SPEED_STRREF, &nSpeedStrRef);
     pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_RANGE_STRREF, &nRangeStrRef);
     pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_SPECIAL_STRREF, &nSpecialStrRef);
-    unsigned int nNameStrRef = pStyle->m_nReserved120;
+    unsigned int nNameStrRef = pStyle->m_nNameStrRef;
 
     C2DA* pStyleData = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLEDATA);
     int bUseExcel = FALSE;
@@ -1429,7 +1429,7 @@ void CPanelStyleLevelUp::SetupDescription()
     EXOASSERTMSG(pProto != NULL, "Bad stylelevel.gui");
     CGuiLabel* pLabel = new CGuiLabel();
     pLabel->Initialize(pProto->m_cExtent, pProto);
-    pLabel->m_cText.m_cParams.SetStrRef(m_pStyle->m_nReserved124);
+    pLabel->m_cText.m_cParams.SetStrRef(m_pStyle->m_nDescriptionStrRef);
     CGuiExtent cExtent = pLabel->m_cExtent;
     cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
     pLabel->SetExtent(cExtent);
@@ -1547,11 +1547,11 @@ void CPanelStyleLevelUp::SetDescription(int nColumn, int nRow)
         m_lblDescription.m_cText.m_cParams.SetText(sEmpty);
         return;
     }
-    if (nStrRef == 118524 && m_cStyle.m_nReserved144 > 0)
+    if (nStrRef == 118524 && m_cStyle.m_nWeaponCount > 0)
     {
-        if ((m_cStyle.m_nStyle == 29 && m_cStyle.m_nReserved120 == 38158) ||
-            (m_cStyle.m_nStyle == 39 && m_cStyle.m_nReserved120 == 124587) ||
-            (m_cStyle.m_nStyle == 49 && m_cStyle.m_nReserved120 == 38637))
+        if ((m_cStyle.m_nStyle == 29 && m_cStyle.m_nNameStrRef == 38158) ||
+            (m_cStyle.m_nStyle == 39 && m_cStyle.m_nNameStrRef == 124587) ||
+            (m_cStyle.m_nStyle == 49 && m_cStyle.m_nNameStrRef == 38637))
         {
             nStrRef = 130250;
         }

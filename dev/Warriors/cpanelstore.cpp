@@ -480,11 +480,11 @@ void CPanelStore::SetStore(CStore* pStore)
             CStyleDescriptor* pStyle = pPlayer->m_lStyles[nStyle];
             if (pStyle->IsValid())
             {
-                if (pStyle->m_nStyle == 29 && pStyle->m_nReserved120 == 0x1FAA4)
+                if (pStyle->m_nStyle == 29 && pStyle->m_nNameStrRef == 0x1FAA4)
                 {
                     bHasStyle1 = TRUE;
                 }
-                if (pStyle->m_nStyle == 49 && pStyle->m_nReserved120 == 0x1FAB8)
+                if (pStyle->m_nStyle == 49 && pStyle->m_nNameStrRef == 0x1FAB8)
                 {
                     bHasStyle2 = TRUE;
                 }

@@ -135,8 +135,8 @@ BOOL CPanelMappingCross::SetData(CStyleMapInfo* pInfo, int nStyle)
     int nIndex = pPlayer->GetStyleIndexOfStyleID(nStyle);
     CStyleDescriptor* pStyle = pPlayer->m_lStyles[nIndex];
     pInfo->m_nStyle = nStyle;
-    pInfo->m_nNameStrRef = pStyle->m_nReserved120;
-    pInfo->m_sIcon = pStyle->m_sReserved128;
+    pInfo->m_nNameStrRef = pStyle->m_nNameStrRef;
+    pInfo->m_sIcon = pStyle->m_sIcon;
     pInfo->m_nLevel = pStyle->m_nLevel;
     pInfo->m_sLevelIcon = CExoString("ui_spoints_") + CExoString(pStyle->m_nLevel - 1);
     return TRUE;

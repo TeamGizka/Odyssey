@@ -1015,7 +1015,7 @@ void CCombatAI::SetDamageRanges()
     }
     CStyleTreeStorage* pStyleTree = &g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree;
     int nNumMoves = pStyleTree->GetStyleStorage(nStyle)->m_nNumMoves;
-    unsigned long nMovesLearned = m_pCreature->GetCurrentStyleDescriptor()->m_nMovesLearned;
+    unsigned long nMovesLearned = m_pCreature->GetCurrentStyleDescriptor()->m_cAdvanceInfo.m_nMovesLearned;
     m_bCheckChi = FALSE;
     m_nChiThreshold = 0x7FFFFFFF;
     for (int nMove = 0; nMove < nNumMoves; nMove++)

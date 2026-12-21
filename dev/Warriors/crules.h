@@ -145,7 +145,7 @@ public:
     void Create2DACaches();
     int GetVisualEffectRowIndex(int nEffectId);
     int RollDice(unsigned char nNumDice, unsigned char nDieSize);
-    unsigned long GetXpNeededForLevel(unsigned char nLevel);
+    unsigned long GetXpNeededForLevel(unsigned char nLevel); CTwoDimArrays* Get2DArrays() { return m_p2DArrays; }
 
     CTwoDimArrays* m_p2DArrays;             // +0
     CFactions m_cFactions;                  // +4

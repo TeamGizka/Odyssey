@@ -35,7 +35,8 @@ public:
 
     unsigned char m_pReserved0[76];         // +0, not named yet
     CStyleTreeStorage m_cStyleTree;         // +76
-    unsigned char m_pReserved88[52];        // +88, not named yet
+    unsigned char m_pReserved88[36];        // +88, not named yet
+    CResRef m_cDefaultResRef;               // +124, for a style without a group
 };
 
 #endif

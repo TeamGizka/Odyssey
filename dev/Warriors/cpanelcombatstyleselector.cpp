@@ -206,7 +206,7 @@ void CPanelCombatStyleSelector1::SetName(int nStyleId)
     int nIndex = pPlayer->GetStyleIndexOfStyleID(nStyleId);
     if (nIndex >= 0)
     {
-        m_lblStyleName.m_cText.m_cParams.SetStrRef(pPlayer->m_lStyles[nIndex]->m_nReserved120);
+        m_lblStyleName.m_cText.m_cParams.SetStrRef(pPlayer->m_lStyles[nIndex]->m_nNameStrRef);
     }
     CGuiExtent cExtent = m_lblStyleName.m_cExtent;
     int nBottom = cExtent.m_nTop + cExtent.m_nHeight;
@@ -609,7 +609,7 @@ void CPanelCombatStyleSelector1::SetupDirection(int nDirection)
             pHotKey->m_bEnabled = TRUE;
         }
         int nIndex = pPlayer->GetStyleIndexOfStyleID(nStyle);
-        CResRef cIcon = pPlayer->m_lStyles[nIndex]->m_sReserved128;
+        CResRef cIcon = pPlayer->m_lStyles[nIndex]->m_sIcon;
         if (IsIconDisabled(nStyle))
         {
             cIcon += "d";
