@@ -87,13 +87,13 @@ unsigned int CWarTlkTable::GetGameVersion()
 // PC 0x004734F0
 BOOL CWarTlkTable::GetCombatStatus()
 {
-    return g_pAppBase->m_nReserved56 == 0;
+    return g_pAppBase->m_nInputClass == 0;
 }
 
 // PC 0x00473500
 int CWarTlkTable::GetInputClass()
 {
-    return g_pAppBase->m_nReserved56;
+    return g_pAppBase->m_nInputClass;
 }
 
 // PC 0x00473510

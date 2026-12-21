@@ -7,7 +7,7 @@
 #include "cresfsm.h"
 #include "artplaceablemesh.h"
 
-class CTriggerList;
+class CTriggerList; class CCrustEffect; class StringCallBack; class CAurObject;
 
 // The door actions (nwscript DOOR_ACTION_*)
 #define DOOR_ACTION_OPEN                0
@@ -167,9 +167,9 @@ public:
     CArtPlaceable();
 
     virtual void CreateStaticCResObject();
-    virtual void SetInUseRange(int bInUseRange);
+    virtual void SetInUseRange(int bInUseRange); virtual void Deactivate(int bKeepActive); virtual void Unhilite(); virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects(); virtual CGameObject_Effects* GetCGameObject_Effects(); virtual const CExoLocString& GetFullName(); virtual CGameObject_AI* GetCGameObject_AI(); virtual BOOL HasCollisionVolume(); virtual CAnimBase* GetAnimBase(); virtual CResRef* GetScript(int nScript);
 
-    static void RelinquishInput();
+    static void RelinquishInput(); static CArtPlaceable* m_pInputPlaceable; static class CInputTypeManager* m_pInputType;
     void SetPosition(const Vector& vPosition);
     BOOL SameCombatArea(CObjectId oidObject);
     const CResRef& GetConversation() { EXOASSERTMSG(m_pStaticCResObject, "CArtPlaceable::GetConversation(): m_pStaticCResObject == NULL"); return ((CResArtPlaceable*)m_pStaticCResObject)->m_cConversation; }
@@ -180,7 +180,8 @@ public:
     const CExoString& GetUse(int bFirst);
     int Use(char* sUse, unsigned long oidUser, int bForce);
     void CastSpell(int nSpellId, Vector vSourcePosition, CObjectId oidTarget, int nEffect, int nEffectParameter);
-    CWalkToPoint* GetNearestWalkTo(Vector vPosition);
+    CWalkToPoint* GetNearestWalkTo(Vector vPosition); BOOL LoadSurfaceMesh(const CResRef& cResRef); void HandleOnClick(); void AnimateCreature(CCreature* pCreature, int nUse); void CreateStaticFSM(); BOOL SameCombatArea(CArtPlaceable* pPlaceable); BOOL UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersect); BOOL GetDisableAutoUse();
+    static void SpawnPowerUps(CAurObject* pObject, char* sEvent, void* pPlaceable, void* pUnused); static void AutoTransition(CAurObject* pObject, char* sEvent, void* pPlaceable, void* pUnused); CFSM& GetFSM() { return ((CResFSM*)m_pResArtPlaceable)->m_cFSM; }
     void SetLocked(BOOL bLocked) { m_bLocked = bLocked; }
     BOOL EvaluateLock(CObjectId oidOpener);
     BOOL IsAreaTransition();
@@ -198,23 +199,38 @@ public:
     CObjectId GetLastUnlockedBy() { return m_oidLastUnlockedBy; }
 
     CGameObject_Positional m_cPositional;   // +64
-    unsigned char m_pReserved104[460];      // +104, not named yet
+    unsigned char m_pReserved104[352];      // +104, not named yet
+    CGameObject_VisualEffects m_cVisualEffects; // +456
+    CGameObject_Effects m_cEffects;         // +472
+    unsigned char m_pReservedEffects[564 - 472 - sizeof(CGameObject_Effects)]; // up to the animation base
     CAnimBase m_cAnimBase;                  // +564
     int m_nState;                           // +652
     CArtPlaceableMesh* m_pPlaceableMesh;   // +656, the walk meshes of its states
-    unsigned char m_pReserved660[300];      // +660, not named yet
+    class CGridPatch* m_pPatches;           // +660, what the placeable costs on the hex grid
+    int m_nPatches;                         // +664
+    unsigned char m_pReserved668[4];        // +668, not named yet
+    CGameObject_AI m_cAI;                   // +672
     class CCdTree* m_pCdTree;               // +960
     CObjectId m_oidLastUsedBy;              // +964
-    unsigned char m_pReserved968[4];        // +968, not named yet
+    int m_nNextUse;                         // +968, the use GetUse gives next
     CResArtPlaceable* m_pResArtPlaceable;   // +972, the state machine resource GetIsOpen reads
-    unsigned char m_pReserved976[84];       // +976, not named yet
+    CResRef m_cFSM;                         // +976, the state machine of the placeable
+    int m_bPowerUpsSpawned;                 // +992
+    unsigned char m_pReserved996[4];        // +996, not named yet
+    int m_nHiliteFloaty;                    // +1000
+    int m_nNearestWalkTo;                   // +1004
+    StringCallBack* m_pPowerUpCallBack;     // +1008
+    StringCallBack* m_pTransitionCallBack;  // +1012
+    int m_nNameFloaty;                      // +1016
+    unsigned char m_pReserved1020[40];      // +1020, not named yet
     CObjectId m_oidLastDisarmed;            // +1060
-    unsigned char m_pReserved1064[8];       // +1064, not named yet
+    unsigned char m_pReserved1064[4];       // +1064, not named yet
+    int m_bHasPowerUps;                     // +1068
     int m_nGold;                            // +1072
     unsigned int m_nUniqueId;               // +1076
     int m_nKeyItemId;                       // +1080, the item that unlocks it
     int m_nHealth;                          // +1084
-    unsigned char m_pReserved1088[20];      // +1088, not named yet
+    CExoLocString m_lsFullName;             // +1088
     CWalkToPoint* m_pWalkToPoint;           // +1108, the point the floating text stands at
     unsigned char m_pReserved1112[20];      // +1112, not named yet
     int m_bLocked;                          // +1132
@@ -227,9 +243,14 @@ public:
     CTriggerList* m_pTriggerList;           // +1276
     int m_bTransparent;                     // +1280
     int m_bBlocksLine;                      // +1284, a transparent placeable that stands in a tested line
-    unsigned char m_pReserved1288[20];      // +1288, not named yet
+    unsigned char m_pReserved1288[8];       // +1288, not named yet
+    int m_nPreviousState;                   // +1296
+    bool m_bHilited;                        // +1300
+    unsigned char m_pReserved1301[7];       // +1301, not named yet
     int m_bInUseRange;                      // +1308
-    unsigned char m_pReserved1312[136];     // +1312, not named yet
+    unsigned char m_pReserved1312[128];     // +1312, not named yet
+    CCrustEffect* m_pCrustEffect;           // +1440
+    unsigned char m_pReserved1444[4];       // +1444, not named yet
 };
 
 #endif

@@ -80,6 +80,7 @@
 #define TWODA_DEBILITATION      61
 #define TWODA_STEALTH           94
 #define TWODA_POISON            14
+#define TWODA_PLACEABLES        9
 #define TWODA_TRANSFORMATION    47
 #define TWODA_ATTACKPATTERNS    63
 #define TWODA_MODELOFFSETS      175
@@ -97,7 +98,7 @@ public:
     C2DA* Get2DA(int n2DA);
     C2DA* GetVisualEffectTable() { return m_l2DAs[TWODA_VISUALEFFECTS]; }
     C2DA* GetSurfaceMaterialTable() { return m_l2DAs[TWODA_SURFACEMAT]; }
-    C2DA* GetItemsTable() { return m_l2DAs[TWODA_ITEMS]; }
+    C2DA* GetItemsTable() { return m_l2DAs[TWODA_ITEMS]; } C2DA* GetPlaceablesTable() { return m_l2DAs[TWODA_PLACEABLES]; }
     C2DA* GetAppearanceTable() { return m_l2DAs[TWODA_APPEARANCE]; }
     C2DA* GetWorldMapInfoTable() { return m_l2DAs[TWODA_WORLDMAPINFO]; }
     C2DA* GetGlobalsTable() { return m_l2DAs[TWODA_GLOBALS]; }

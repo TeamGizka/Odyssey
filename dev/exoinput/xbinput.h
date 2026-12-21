@@ -15,10 +15,13 @@ extern _DIMOUSESTATE* g_MouseState;
 //  need.
 ///////////////////////////////////////////////////////////////////////////////
 
+class CActionTrigger;
+
 class CXbInput
 {
 public:
-    int GetGUIInput(int nGamepad);
+    const CActionTrigger* GetGUIInput(int nGamepad); const CActionTrigger* GetCombatInput(); const CActionTrigger** GetMinigameInput(); void GetMovieInput();
+    CActionTrigger* GetPCInput(); const CActionTrigger* GetPlaceableInput(); int UpdateGamepads();
     void SetActiveGamepad(int nGamepad, int nReserved);
     unsigned char GetControllerType(int nGamepad);
     void ResetReserved58748()
@@ -35,7 +38,9 @@ public:
     unsigned char m_pReserved14280[39848];  // +14280, not named yet
     int m_nReserved54128;                   // +54128, not named yet (a minigame reboot keeps it)
     int m_nReserved54132;                   // +54132, not named yet
-    unsigned char m_pReserved54136[12];     // +54136, not named yet
+    unsigned char m_pReserved54136[4];      // +54136, not named yet
+    int m_nNumGamepads;                     // +54140
+    unsigned char m_pReserved54144[4];      // +54144, not named yet
     int m_nReserved54148;                   // +54148, not named yet (kept by a new game reboot)
     unsigned char m_pReserved54152[476];    // +54152, not named yet
     int m_nActiveGamepad;                   // +54628

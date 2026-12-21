@@ -1,0 +1,1516 @@
+///////////////////////////////////////////////////////////////////////////////
+//  artplaceable.cpp
+//
+//  A placeable object: its states, its walk meshes and its use.
+///////////////////////////////////////////////////////////////////////////////
+
+#include <stdio.h>
+#include <string.h>
+#include <float.h>
+#include "exobase.h"
+#include "exoresman.h"
+#include "artplaceable.h"
+#include "artplaceablemesh.h"
+#include "resartplaceable.h"
+#include "cresfsm.h"
+#include "pathfind.h"
+#include "cappbase.h"
+#include "ccampaign.h"
+#include "ccreature.h"
+#include "ctrigger.h"
+#include "carea.h"
+#include "ccrusteffect.h"
+#include "cdtree.h"
+#include "crules.h"
+#include "cfloatymanager.h"
+#include "cguimanager.h"
+#include "cinputtypemanager.h"
+#include "../Aurora/aurora.h"
+#include "../Aurora/aurmodel.h"
+
+// The slot that means the whole model
+#define ANIMBASE_SLOT_MODEL         255
+
+// The kinds of state machine, and what the user does with each
+#define FSM_CLASS_DOOR              1
+#define FSM_CLASS_CONTAINER         2
+#define FSM_CLASS_LEVER             3
+
+#define PLACEABLE_USE_FIRST         0
+#define PLACEABLE_USE_SECOND        1
+#define PLACEABLE_USE_THIRD         2
+
+#define ANIMATION_USE_CONTAINER     51
+#define ANIMATION_USE_LEVER         215
+#define ANIMATION_USE_DOOR          216
+#define ANIMATION_USE_DEFAULT       218
+
+#define MAX_GRID_PATCHES            1000000
+
+#define EFFECT_PLACEABLE_HILITE     8016
+
+#define AI_ACTION_USE_PLACEABLE     23
+#define AI_ACTION_NO_GROUP          0xFFFF
+#define AI_ACTION_PARAM_OBJECT      3
+
+#define STATE_TAG_LENGTH            32
+#define STATE_TAG_OFFSET            4
+
+CArtPlaceable* CArtPlaceable::m_pInputPlaceable = NULL;
+CInputTypeManager* CArtPlaceable::m_pInputType = NULL;
+static CExoString s_sTag;
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x004AB000
+CResRef* CArtPlaceable::GetScript(int nScript)
+{
+    EXOASSERTMSG(m_pStaticCResObject, "CArtPlaceable::GetScript(): m_pStaticCResObject == NULL");
+    return ((CResArtPlaceable*)m_pStaticCResObject)->m_cScripts.m_apScripts[nScript];
+}
+
+// PC 0x004AAFA0
+CGameObject_VisualEffects* CArtPlaceable::GetCGameObject_VisualEffects()
+{
+    return &m_cVisualEffects;
+}
+
+// PC 0x004AAFB0
+CGameObject_Effects* CArtPlaceable::GetCGameObject_Effects()
+{
+    return &m_cEffects;
+}
+
+// PC 0x004AAFC0
+const CExoLocString& CArtPlaceable::GetFullName()
+{
+    return m_lsFullName;
+}
+
+// PC 0x004AAFD0
+CGameObject_AI* CArtPlaceable::GetCGameObject_AI()
+{
+    return &m_cAI;
+}
+
+// PC 0x004AAFE0
+BOOL CArtPlaceable::HasCollisionVolume()
+{
+    return m_pCdTree != NULL;
+}
+
+// PC 0x004AAFF0
+CAnimBase* CArtPlaceable::GetAnimBase()
+{
+    return &m_cAnimBase;
+}
+
+// PC 0x004A92D0
+BOOL CArtPlaceable::GetDisableAutoUse()
+{
+    return m_pStaticCResObject ? ((CResArtPlaceable*)m_pStaticCResObject)->m_bDisableAutoUse : FALSE;
+}
+
+// PC 0x004A8880
+void CArtPlaceable::Deactivate(int bKeepActive)
+{
+    CGameObject::Deactivate(bKeepActive);
+    if (m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL))
+        m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->DeregisterStringCallback(m_pTransitionCallBack);
+    m_pTriggerList->RemoveFromCombatAreas(FALSE);
+    m_cAnimBase.UnloadModel(ANIMBASE_SLOT_MODEL);
+    if (m_pPlaceableMesh)
+    {
+        delete m_pPlaceableMesh;
+        m_pPlaceableMesh = NULL;
+    }
+    if (m_pCdTree)
+    {
+        delete m_pCdTree;
+        m_pCdTree = NULL;
+    }
+    if (m_pCrustEffect)
+        CCrustEffect::Finish(m_pCrustEffect, FALSE);
+    if (m_pResArtPlaceable)
+    {
+        m_pResArtPlaceable->Release();
+        if (!g_pExoResMan->ReleaseResObject(m_pResArtPlaceable))
+        {
+            if (m_pResArtPlaceable)
+                delete m_pResArtPlaceable;
+        }
+        m_pResArtPlaceable = NULL;
+    }
+}
+
+// PC 0x004A8980
+BOOL CArtPlaceable::LoadSurfaceMesh(const CResRef& cResRef)
+{
+    if (m_pPlaceableMesh)
+        delete m_pPlaceableMesh;
+    m_pPlaceableMesh = new CArtPlaceableMesh;
+    m_pPlaceableMesh->m_cResRef = cResRef;
+    if (m_pPlaceableMesh->Init(GetFSM().m_nNumStates))
+        return m_pPlaceableMesh->LoadMesh();
+    return FALSE;
+}
+
+// PC 0x004A8A50
+CWalkToPoint* CArtPlaceable::GetNearestWalkTo(Vector vPosition)
+{
+    CWalkToPoint* pNearest = NULL;
+    CStateMesh* pMesh = m_pPlaceableMesh ? m_pPlaceableMesh->GetMesh(m_nState) : NULL;
+    m_pWalkToPoint = NULL;
+    float fNearest = FLT_MAX;
+    for (int i = 0; pMesh && i < pMesh->m_nWalkTos; i++)
+    {
+        CWalkToPoint* pWalkTo = pMesh->GetWalkTo(i);
+        Vector vWalkTo = pWalkTo->GetWorldPosition(m_cAnimBase.GetPosition(), m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetOrientation());
+        Vector vDelta = vWalkTo - vPosition;
+        float fDistance = vDelta.m_fZ * vDelta.m_fZ + vDelta.m_fY * vDelta.m_fY + vDelta.m_fX * vDelta.m_fX;
+        if (fDistance <= fNearest)
+        {
+            fNearest = fDistance;
+            pNearest = pWalkTo;
+            m_nNearestWalkTo = i;
+            m_pWalkToPoint = pWalkTo;
+        }
+    }
+    return pNearest;
+}
+
+// PC 0x004A8BE0
+void CArtPlaceable::HandleOnClick()
+{
+    CGameObject* pUser = g_pAppBase->GetCampaign()->GetGameObject(m_oidLastUsedBy);
+    if (pUser && pUser->AsCCreature())
+    {
+        CCreature* pCreature = pUser->AsCCreature();
+        if (pCreature)
+            pCreature->GetCGameObject_AI()->AddAction(AI_ACTION_USE_PLACEABLE, AI_ACTION_NO_GROUP, AI_ACTION_PARAM_OBJECT, &m_oidSelf);
+    }
+}
+
+// PC 0x004A8C70
+void CArtPlaceable::AnimateCreature(CCreature* pCreature, int nUse)
+{
+    switch (GetFSM().m_nClass)
+    {
+        case FSM_CLASS_LEVER:
+            switch (nUse)
+            {
+                case PLACEABLE_USE_FIRST:
+                    pCreature->SetAnimation(ANIMATION_USE_LEVER, 1.0f, TRUE, 0.0f, NULL);
+                    break;
+                case PLACEABLE_USE_SECOND:
+                    pCreature->SetAnimation(ANIMATION_USE_DOOR, 1.0f, TRUE, 0.0f, NULL);
+                    break;
+                case PLACEABLE_USE_THIRD:
+                    pCreature->SetAnimation(ANIMATION_USE_DEFAULT, 1.0f, TRUE, 0.0f, NULL);
+                    break;
+            }
+            break;
+        case FSM_CLASS_CONTAINER:
+            pCreature->SetAnimation(ANIMATION_USE_CONTAINER, 1.0f, TRUE, 0.0f, NULL);
+            break;
+        case FSM_CLASS_DOOR:
+            switch (nUse)
+            {
+                case PLACEABLE_USE_FIRST:
+                    pCreature->SetAnimation(ANIMATION_USE_DOOR, 1.0f, TRUE, 0.0f, NULL);
+                    break;
+                case PLACEABLE_USE_THIRD:
+                    pCreature->SetAnimation(ANIMATION_USE_DEFAULT, 1.0f, TRUE, 0.0f, NULL);
+                    break;
+            }
+            break;
+    }
+}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x004A8D20
+BOOL CArtPlaceable::AllocPatches(int nPatches)
+{
+    EXOASSERT(nPatches >= 0 && nPatches <= MAX_GRID_PATCHES);
+    delete[] m_pPatches;
+    m_pPatches = new CGridPatch[nPatches];
+    m_nPatches = m_pPatches ? nPatches : 0;
+    return (BOOL)m_pPatches;
+}
+
+// PC 0x004A8E00
+CGridPatch* CArtPlaceable::GetPatch(int nPatch)
+{
+    if (nPatch < 0 || nPatch >= m_nPatches)
+        return NULL;
+    return &m_pPatches[nPatch];
+}
+
+// PC 0x004A8E30
+void CArtPlaceable::SpawnPowerUps(CAurObject* pObject, char* sEvent, void* pPlaceable, void* pUnused)
+{
+    CArtPlaceable* pThis = (CArtPlaceable*)pPlaceable;
+    if (pThis && pThis->m_pPowerUpCallBack)
+    {
+        if (pThis->m_bHasPowerUps)
+            pThis->m_bPowerUpsSpawned = TRUE;
+        pThis->GetAnimBase()->GetModel(ANIMBASE_SLOT_MODEL)->DeregisterStringCallback(pThis->m_pPowerUpCallBack);
+        pThis->m_pPowerUpCallBack = NULL;
+    }
+}
+
+// PC 0x004A8E90
+void CArtPlaceable::Unhilite()
+{
+    if (m_bHilited)
+    {
+        m_bHilited = false;
+        GetCGameObject_VisualEffects()->Destroy(EFFECT_PLACEABLE_HILITE);
+        BOOL bAreaTransition = m_lsAreaTransition.GetString(0) != "";
+        if (bAreaTransition && g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_AREA_TRANSITION);
+        if (m_nNameFloaty != -1)
+        {
+            CFloatyManager().KillElementManaged(m_nNameFloaty, CObjectId::INVALID_OID);
+            m_nNameFloaty = -1;
+        }
+        if (m_nHiliteFloaty != -1)
+        {
+            CFloatyManager().KillElementManaged(m_nHiliteFloaty, CObjectId::INVALID_OID);
+            m_nHiliteFloaty = -1;
+        }
+    }
+}
+
+// PC 0x004A8FE0
+BOOL CArtPlaceable::CanUse(int nDoorAction)
+{
+    return GetFSM().Feed(nDoorAction) != -1;
+}
+
+// PC 0x004A9010
+const CExoString& CArtPlaceable::GetUse(int bFirst)
+{
+    if (bFirst)
+        m_nNextUse = 0;
+    int nInput = GetFSM().GetUse(m_nState, m_nNextUse);
+    if (nInput != -1)
+    {
+        s_sTag = GetFSM().GetInputTag(nInput);
+        m_nNextUse++;
+    }
+    else
+    {
+        s_sTag = "DUMBASS";
+    }
+    return s_sTag;
+}
+
+// PC 0x004A9090
+const CExoString& CArtPlaceable::GetState()
+{
+    s_sTag = GetFSM().GetStateTag(m_nState);
+    return s_sTag;
+}
+
+// PC 0x004A90C0
+const CExoString& CArtPlaceable::GetPreviousState()
+{
+    s_sTag = GetFSM().GetStateTag(m_nPreviousState);
+    return s_sTag;
+}
+
+// PC 0x004A93C0
+void CArtPlaceable::CreateStaticCResObject()
+{
+    m_pStaticCResObject = g_pExoResMan->GetResObject(m_cResRef, RESTYPE_PLA);
+    if (!m_pStaticCResObject)
+    {
+        m_pStaticCResObject = new CResArtPlaceable();
+        strncpy(((CResArtPlaceable*)m_pStaticCResObject)->m_szFileType, "PLA ", 4);
+        g_pExoResMan->SetResObject(m_cResRef, RESTYPE_PLA, m_pStaticCResObject);
+    }
+    m_pStaticCResObject->Demand();
+    if (m_lsFullName.GetString(0).IsEmpty())
+    {
+        int nStrRef;
+        if (g_pRules->m_p2DArrays->GetPlaceablesTable()->GetINTEntry(((CResArtPlaceable*)m_pStaticCResObject)->m_nAppearance, "StrRef", &nStrRef))
+        {
+            m_lsFullName.m_dwStringRef = nStrRef;
+            m_lsFullName.m_sString = "";
+        }
+    }
+}
+
+// PC 0x004AB450
+void CArtPlaceable::CreateStaticFSM()
+{
+    CResRef cFSM(m_cFSM.GetResRef());
+    m_pResArtPlaceable = (CResArtPlaceable*)g_pExoResMan->GetResObject(cFSM, RESTYPE_FSM);
+    if (!m_pResArtPlaceable)
+    {
+        m_pResArtPlaceable = (CResArtPlaceable*)new CResFSM();
+        strncpy(m_pResArtPlaceable->m_szFileType, "FSM ", 4);
+        CResRef cNewFSM(m_cFSM.GetResRef());
+        g_pExoResMan->SetResObject(cNewFSM, RESTYPE_FSM, m_pResArtPlaceable);
+    }
+    m_pResArtPlaceable->Demand();
+}
+
+// PC 0x004A9C80
+void CArtPlaceable::AutoTransition(CAurObject* pObject, char* sEvent, void* pPlaceable, void* pUnused)
+{
+    CArtPlaceable* pThis = (CArtPlaceable*)pPlaceable;
+    char szState[STATE_TAG_LENGTH];
+    _snprintf(szState, STATE_TAG_LENGTH, "%s", sEvent + STATE_TAG_OFFSET);
+    szState[STATE_TAG_LENGTH - 1] = 0;
+    strupr(szState);
+    if (pThis && strncmp(sEvent, "done", STATE_TAG_OFFSET) == 0)
+    {
+        int nState = pThis->GetFSM().GetStateId(szState);
+        if (nState != -1 && pThis->GetFSM().IsTransitional(nState) && nState == pThis->m_nState)
+            pThis->Use("auto", CObjectId::INVALID_ID, FALSE);
+    }
+}
+
+// PC 0x004AA540
+int CArtPlaceable::CanUse(char* sUse)
+{
+    int nInput = GetFSM().GetInputId(sUse);
+    return CanUse(nInput);
+}
+
+// PC 0x004AA760
+void CArtPlaceable::RelinquishInput()
+{
+    delete m_pInputType;
+    m_pInputType = NULL;
+    m_pInputPlaceable = NULL;
+}
+
+// PC 0x004AA970
+BOOL CArtPlaceable::SameCombatArea(CArtPlaceable* pPlaceable)
+{
+    if (pPlaceable)
+    {
+        for (int i = 0; i < m_pTriggerList->m_lTriggers.num; i++)
+        {
+            for (int j = 0; j < pPlaceable->m_pTriggerList->m_lTriggers.num; j++)
+            {
+                if (m_pTriggerList->GetTriggerAtIndex(i) == pPlaceable->m_pTriggerList->GetTriggerAtIndex(j))
+                    return TRUE;
+            }
+        }
+    }
+    return FALSE;
+}
+
+// PC 0x004AAA10
+BOOL CArtPlaceable::SameCombatArea(CObjectId oidObject)
+{
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
+    if (pObject == NULL)
+        return FALSE;
+    if (pObject->AsCArtPlaceable())
+        return SameCombatArea(pObject->AsCArtPlaceable());
+    if (pObject->AsCCreature())
+    {
+        CCreature* pCreature = (CCreature*)pObject;
+        for (int i = 0; i < m_pTriggerList->m_lTriggers.num; i++)
+        {
+            for (int j = 0; j < pCreature->m_pTriggerList->m_lTriggers.num; j++)
+            {
+                if (m_pTriggerList->GetTriggerAtIndex(i) == pCreature->m_pTriggerList->GetTriggerAtIndex(j))
+                {
+                    CGameObject* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(m_pTriggerList->GetTriggerAtIndex(i));
+                    if (pTrigger && pTrigger->AsCTrigger() && pTrigger->AsCTrigger()->m_pCombatAreaInfo && pTrigger->AsCTrigger()->m_pCombatAreaInfo->m_bActive)
+                        return TRUE;
+                }
+            }
+        }
+    }
+    return FALSE;
+}
+
+// PC 0x004AC120
+void CArtPlaceable::SetPosition(const Vector& vPosition)
+{
+    m_cPositional.SetPositionWithHeightCheck(vPosition, g_pAppBase->GetCampaign()->GetActiveArea());
+    m_cAnimBase.SetPosition(m_cPositional.m_vPosition, TRUE);
+    UpdateSubareasOnMoveTo(m_cPositional.m_vPosition, m_cPositional.m_vPosition, FALSE);
+}

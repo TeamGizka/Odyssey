@@ -4,6 +4,8 @@
 #include "exobase.h"
 
 class CPlayerControlCamRelative;
+class CObjectId;
+class CAurCamera;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CPlayerControl
@@ -31,8 +33,15 @@ public:
 class CPlayerControlCamRelative : public CPlayerControl
 {
 public:
+    CPlayerControlCamRelative(const CObjectId& oidPlayer, CAurCamera* pCamera);
+    virtual ~CPlayerControlCamRelative();
+    virtual int Control(float fTime);
+    virtual void UpDown(float fValue);
+    virtual void LeftRight(float fValue);
+
     unsigned char m_pReserved4[20];         // +4, not named yet
     int m_nReserved24;                      // +24, not named yet
+    unsigned char m_pReserved28[136];       // +28, not named yet
 };
 
 #endif

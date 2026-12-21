@@ -5,7 +5,7 @@
 #include "cobjectid.h"
 #include "fafinterp.h"
 #include "../exoinput/xbinput.h"
-
+#include "../Math3D/math3d.h"
 class CCampaign;
 class CAIMaster;
 class CCombat;
@@ -19,7 +19,7 @@ class CWarTlkTable;
 class CAurCamera;
 class CAnimationSystem;
 class CExoMoviePlayer;
-class CGemRepository;
+class CGemRepository; class CActionTrigger; class CInputTypeManager;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CDeathType
@@ -68,12 +68,12 @@ public:
     BOOL IsJadeMasterSave(const CExoString& sSaveName);
     int ReadCRCFile(const CExoString& sFileName, unsigned char** ppData, unsigned int& nSize, unsigned int nFlags);
     void SetGamePaused(int bPaused, int bCombatPause);
-    void ActivateAttractMode();
-    void RequestCacheList(const CExoString& sList, int* pNumRequested);
+    void ActivateAttractMode(); BOOL AttractModePossible(); void HandlePlaceableInput(const CActionTrigger* pTrigger); void SetPlaceablesNonTransparent();
+    void SetCombatPaused(int bPaused, int bUnpause); void CheckForDemoRebootInfoFromXBox(); void HandlePotentialReboot(); void PreRebootCleanup(); void HandlePotentialRebootRecovery(); void RequestCacheList(const CExoString& sList, int* pNumRequested);
     void ResetIdleTime() { m_nFadeEndTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer(); }
     void DeactivateAttractMode();
     void SetInputClass(int nInputClass);
-    int SetEventDescriptions();
+    int SetEventDescriptions(); void LoadResources(); void ActivateCombatGUI(); void DeactivateCombatGUI(); void HandleInputPanic(); void ProcessInput();
     void HideLoad(float fTime, int bFadeIn, int bShowLoadScreen);
     void SetHenchmenRims(int nBaseCamp, int nState) { m_nRimBaseCamp = nBaseCamp; m_nRimState = nState; }
     CVirtualMachine* GetVirtualMachine() { return m_pVirtualMachine; }
@@ -95,16 +95,17 @@ public:
     float m_fElapsed;                       // +36, the seconds since the last frame
     unsigned char m_pReserved40[4];         // +40, not named yet
     int m_bRestoreCombatState;              // +44, set when a save is loaded in combat
-    unsigned char m_pReserved48[4];         // +48, not named yet
+    int m_bAttractMode;                     // +48
     int m_bInMainMenu;                      // +52
-    int m_nReserved56;                      // +56, not named yet (the style panel takes no input while it is set)
+    int m_nInputClass;                      // +56, INPUT_CLASS_ (the style panel takes no input while it is set)
     int m_bGamePaused;                      // +60
     int m_bPauseRequested;                  // +64
     int m_bUnpauseRequested;                // +68
     int m_bCombatPaused;                    // +72
     int m_nReserved76;                      // +76, not named yet
     unsigned __int64 m_nFadeEndTime;        // +80
-    unsigned char m_pReserved88[56];        // +88, not named yet
+    unsigned char m_pReserved88[48];        // +88, not named yet
+    float m_fHideLoadTime; int m_bHideLoadShown; // +136, how long the load is hidden, and whether the load screen shows
     int m_nRimBaseCamp;                     // +144, the henchmen rims to load behind the load screen
     int m_nRimState;                        // +148
     CVirtualMachineCommands* m_pVirtualMachineCommands; // +152
@@ -129,9 +130,9 @@ public:
     int m_nNumDeathTypes;                   // +60300
     CDeathType* m_pDeathTypes;              // +60304
     CRebootInfo* m_pRebootInfo;             // +60308
-    unsigned char m_pReserved60312[8];      // +60312, not named yet
+    CInputTypeManager* m_pGameInput; CInputTypeManager* m_pCombatInput; // +60312, held while the player walks or fights
     CAnimationSystem* m_pAnimationSystem;   // +60320
-    unsigned char m_pReserved60324[8]; int m_bThreadedMovie; // +60324, not named yet; +60332, a movie plays over the loading screen
+    unsigned char m_pReserved60324[4]; int m_bCombatInputEnabled; int m_bThreadedMovie; // +60324, not named yet; +60332, a movie plays over the loading screen
     CInterpManager m_cInterpManager;        // +60336
     int m_nMiniGameStats[4];                // +60348, the statistics of the last minigame
     unsigned char m_pReserved60364[84];     // +60364, not named yet
@@ -140,7 +141,7 @@ public:
     float m_fDepthOfFieldWidth;             // +60456
     unsigned char m_pReserved60460[4];      // +60460, not named yet
     int m_bSepiaEffect;                     // +60464
-    unsigned char m_pReserved60468[272];    // +60468, not named yet
+    char m_szLastWorldMapDestination[256]; Vector m_vSaturation; float m_fSaturation; // +60468; +60724, of the whole screen
     int m_nMainMenuSelection;               // +60740
     int m_bPlayingMovie;                    // +60744
     int m_bJadeMasterSaveExists;            // +60748

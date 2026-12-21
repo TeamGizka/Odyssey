@@ -29,7 +29,7 @@ public:
     int GetMoveBlockAmount(int nAnimation, unsigned int nStyle);
     BOOL IsStyleHidden(unsigned int nStyle);
     int GetMoveType(int nAnimation, unsigned int nStyle);
-    void DeactivatePlayerCombatAreas(int bAll);
+    void DeactivatePlayerCombatAreas(int bAll); unsigned short GetCombatState();
     // PC 0x004367B0
     int GetMoveAIMoveType(int nAnimation, unsigned int nStyle)
     {

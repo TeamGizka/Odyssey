@@ -55,7 +55,7 @@ void CPanelCombatStyleSelector::PerformAction(unsigned char nSlot, int bForce)
 // PC 0x00540C90
 void CPanelCombatStyleSelector::HandleInputEvent(int nEvent, long nParam)
 {
-    if (!g_pAppBase->m_nReserved56)
+    if (!g_pAppBase->m_nInputClass)
     {
         CGuiPanel::HandleInputEvent(nEvent, nParam);
     }

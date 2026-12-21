@@ -334,7 +334,7 @@ public:
     unsigned long GetBody() { return m_nBody < 1 ? 1 : m_nBody; }
     unsigned long GetMind() { return m_nMind < 1 ? 1 : m_nMind; }
     unsigned long GetSpirit() { return m_nSpirit < 1 ? 1 : m_nSpirit; }
-    int UpdateCheckArea(); class CPlayerControl* GetPlayerControl() { return (CPlayerControl*)m_pReserved2028; }
+    int UpdateCheckArea(); class CPlayerControl* GetPlayerControl() { return (CPlayerControl*)m_pReserved2028; } void SetPlayerControl(CPlayerControl* pControl) { delete m_pReserved2028; m_pReserved2028 = (char*)pControl; }
     void SetAppearance(int nAppearance) { m_nAppearance = nAppearance; }
     CQuest* GetQuestByResRef(CResRef& cResRef) { if (m_pJournal != NULL) { return m_pJournal->GetQuestByResRef(cResRef); } return NULL; }
 
