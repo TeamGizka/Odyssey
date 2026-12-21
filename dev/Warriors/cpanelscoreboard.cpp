@@ -341,7 +341,7 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
             sText.Format("%d", nSeconds);
             g_pExoBase->GetTlkTable()->SetCustomToken(1, sText);
             sText.Format("%d", nRest);
-            g_pExoBase->GetTlkTable()->SetCustomToken(2, CExoString(nRest));
+            g_pExoBase->GetTlkTable()->SetCustomToken(2, nRest);
             sText.Format("%d", cScoreList.m_lEntries[i]->m_nScore);
             m_plblScores[i].m_cText.m_cParams.SetStrRef(TLK_STRREF_SCORE_MILLISECONDS);
         }
@@ -355,7 +355,7 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
             sText.Format("%d", nSeconds);
             g_pExoBase->GetTlkTable()->SetCustomToken(1, sText);
             sText.Format("%d", nRest);
-            g_pExoBase->GetTlkTable()->SetCustomToken(2, CExoString(nRest));
+            g_pExoBase->GetTlkTable()->SetCustomToken(2, nRest);
             sText.Format("%d", cScoreList.m_lEntries[i]->m_nScore);
             m_plblScores[i].m_cText.m_cParams.SetStrRef(TLK_STRREF_SCORE_SECONDS);
         }

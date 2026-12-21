@@ -60,7 +60,7 @@ struct CInGameLoopTab
     ePanelTypes m_nPanel;
 };
 
-int g_nNumTabButtons = INGAMELOOP_NUM_TABS;
+static int g_nNumTabButtons = INGAMELOOP_NUM_TABS;
 
 static CInGameLoopTab g_TabButtons[INGAMELOOP_NUM_TABS] =
 {

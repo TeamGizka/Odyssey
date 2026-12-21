@@ -103,12 +103,11 @@ long COleReader::ResolveFileBlockOffset(COleRecord* pRecord, int nBlock)
 // PC 0x00665040
 long COleReader::GetLong(int nOffset, unsigned char* pBuffer)
 {
-    unsigned char* pData = pBuffer;
-    if (pData == NULL)
+    if (pBuffer == NULL)
     {
-        pData = m_aHeader;
+        pBuffer = m_aHeader;
     }
-    return (long)pData[nOffset] | ((long)pData[nOffset + 1] << 8) | ((long)pData[nOffset + 2] << 16) | ((long)pData[nOffset + 3] << 24);
+    return (long)pBuffer[nOffset] | ((long)pBuffer[nOffset + 1] << 8) | ((long)pBuffer[nOffset + 2] << 16) | ((long)pBuffer[nOffset + 3] << 24);
 }
 
 // PC 0x00665080

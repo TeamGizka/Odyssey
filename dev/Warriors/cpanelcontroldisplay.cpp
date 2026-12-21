@@ -3137,7 +3137,7 @@ void CPanelControllerDisplay::OnLeft(CGuiControl* pControl, long nParam)
     if ((nParam == -1 || nParam == 1) && m_nShowMode == CONTROL_MODE_AXIS)
     {
         int nAxis = m_lbBound.m_nSelectedItem;
-        CGuiButton* pButton = (CGuiButton*)m_lbBound.GetSelectedControl();
+        pControl = m_lbBound.GetSelectedControl();
         if (nAxis >= 0 && nAxis <= ROW_LAST_AXIS)
         {
             for (int nTried = 0; nTried < 8; nTried++)
@@ -3151,13 +3151,13 @@ void CPanelControllerDisplay::OnLeft(CGuiControl* pControl, long nParam)
                 {
                     if (stricmp(m_cSettings.GetJoystickSettingName(nAxis), "-") != 0)
                     {
-                        pButton->m_cText.m_cParams.SetStrRef(m_cSettings.StrToStrRef(m_cSettings.GetJoystickSettingName(nAxis)));
+                        ((CGuiButton*)pControl)->m_cText.m_cParams.SetStrRef(m_cSettings.StrToStrRef(m_cSettings.GetJoystickSettingName(nAxis)));
                         return;
                     }
                 }
                 else
                 {
-                    pButton->m_cText.m_cParams.SetText("***ERROR***");
+                    ((CGuiButton*)pControl)->m_cText.m_cParams.SetText("***ERROR***");
                 }
             }
         }
@@ -3170,7 +3170,7 @@ void CPanelControllerDisplay::OnRight(CGuiControl* pControl, long nParam)
     if ((nParam == -1 || nParam == 1) && m_nShowMode == CONTROL_MODE_AXIS)
     {
         int nAxis = m_lbBound.m_nSelectedItem;
-        CGuiButton* pButton = (CGuiButton*)m_lbBound.GetSelectedControl();
+        pControl = m_lbBound.GetSelectedControl();
         if (nAxis >= 0 && nAxis <= ROW_LAST_AXIS)
         {
             for (int nTried = 0; nTried < 8; nTried++)
@@ -3184,13 +3184,13 @@ void CPanelControllerDisplay::OnRight(CGuiControl* pControl, long nParam)
                 {
                     if (stricmp(m_cSettings.GetJoystickSettingName(nAxis), "-") != 0)
                     {
-                        pButton->m_cText.m_cParams.SetStrRef(m_cSettings.StrToStrRef(m_cSettings.GetJoystickSettingName(nAxis)));
+                        ((CGuiButton*)pControl)->m_cText.m_cParams.SetStrRef(m_cSettings.StrToStrRef(m_cSettings.GetJoystickSettingName(nAxis)));
                         return;
                     }
                 }
                 else
                 {
-                    pButton->m_cText.m_cParams.SetText("***ERROR***");
+                    ((CGuiButton*)pControl)->m_cText.m_cParams.SetText("***ERROR***");
                 }
             }
         }

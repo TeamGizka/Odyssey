@@ -596,7 +596,7 @@ void CCampaign::SetMostRecentSavegame(char* sName)
                         mruSave = cFindData.cFileName;
                     }
                 }
-                while (FindNextFile(hFind, &cFindData));
+                while (FindNextFile(hFind, &cFindData) == TRUE);
             }
             FindClose(hFind);
             RenderSystem::Log("Found MRU SAVE game: %s\n", mruSave.CStr());
@@ -800,11 +800,11 @@ CArea* CCampaign::GetActiveArea()
 {
     CGameObject* pObject = NULL;
     GetGameObject(m_oidActiveArea, &pObject);
-    if (pObject)
+    if (pObject == NULL)
     {
-        return pObject->AsCArea();
+        return NULL;
     }
-    return NULL;
+    return pObject->AsCArea();
 }
 
 // PC 0x00426640
@@ -5707,7 +5707,7 @@ void CCampaign::RestoreFXStates(float fTime, int nBlendType)
     }
     for (nIndex = 0; nIndex < CAMPAIGN_NUM_FX_VECTORS; nIndex++)
     {
-        if (!equal(GetCurrentFXVectorValue(nIndex), m_pFXVectors[nIndex]))
+        if (!equal(m_pFXVectors[nIndex], GetCurrentFXVectorValue(nIndex)))
         {
             (new CAnimateVector(nIndex, m_pFXVectors[nIndex], fTime, nBlendType))->AddToCurrentArea();
         }

@@ -39,13 +39,12 @@ void CWorldTimer::SetSnapshotTime(float fScale)
         if (fScale == 1.0f)
         {
             m_nSnapshotTime += nTimer - m_nLastTimer;
-            m_nLastTimer = nTimer;
         }
         else
         {
             m_nSnapshotTime += (nTimer - m_nLastTimer) * (unsigned __int64)(fScale * 1000000.0f) / 1000000;
-            m_nLastTimer = nTimer;
         }
+        m_nLastTimer = nTimer;
     }
     else
     {

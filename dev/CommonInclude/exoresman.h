@@ -1178,7 +1178,7 @@ struct CExoEncapsulatedFileKey
 
 struct CExoEncapsulatedFileResource
 {
-    unsigned int nOffset;
+    int nOffset;
     unsigned int nSize;
 };
 

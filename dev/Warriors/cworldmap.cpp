@@ -1106,7 +1106,7 @@ void CPanelWorldMap::DisplayAreaMap(int bShow, int bAnimate, int nArea)
             CExoString sActiveArea;
             CExoString sTag;
             sActiveArea = g_pAppBase->GetCampaign()->GetActiveArea()->m_sTag;
-            m_pWorldMapTable->GetCExoStringEntry(nArea + 1, CExoString("Tag"), &sTag);
+            m_pWorldMapTable->GetCExoStringEntry(nArea + 1, "Tag", &sTag);
             m_nAreaMapShown = sTag.CompareNoCase(sActiveArea) ? 1 : 2;
             if (m_nPlayerArea == nArea)
                 PlacePlayerInArea();

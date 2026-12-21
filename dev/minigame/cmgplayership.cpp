@@ -471,7 +471,7 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
                 STR_RES strRes;
 
                 g_pAppBase->GetTlkTable()->Fetch(cBark.m_nStrRef, strRes, 0, FALSE, FALSE);
-                g_pMiniGame->PlayVO(CExoString(strRes.m_nSound));
+                g_pMiniGame->PlayVO(strRes.m_nSound);
             }
         }
     }

@@ -180,7 +180,7 @@ BOOL CTrigger::Save(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004FAD30
 void CTrigger::CreateStaticCResObject()
 {
-    m_pStaticCResObject = g_pExoResMan->GetResObject(CResRef(m_cResRef.GetResRef()), RESTYPE_TRG);
+    m_pStaticCResObject = g_pExoResMan->GetResObject(m_cResRef.GetResRef(), RESTYPE_TRG);
     if (!m_pStaticCResObject)
     {
         m_pStaticCResObject = new CResTrigger();
@@ -1234,7 +1234,7 @@ void CTrigger::Hilite()
     BOOL bShowText = TRUE;
     m_bHilited = TRUE;
     UpdateTriggerColor();
-    if (GetAreaTransitionText().GetString(0) == "" || g_pAppBase->GetCampaign()->m_nHexGridSize)
+    if (!(GetAreaTransitionText().GetString(0) != "") || g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
     {
         bShowText = FALSE;
     }
@@ -1264,7 +1264,10 @@ BOOL CTrigger::IsExitable(const CObjectId& oidObject)
     BOOL bExitable = TRUE;
     if (m_pCombatAreaInfo && m_pCombatAreaInfo->IsParticipant(oidObject))
     {
-        bExitable = m_pCombatAreaInfo->m_bExitable;
+        if (!m_pCombatAreaInfo->m_bExitable)
+        {
+            bExitable = FALSE;
+        }
     }
     return bExitable;
 }
@@ -1285,7 +1288,15 @@ BOOL CCombatAreaInfo::IsParticipant(const CObjectId& oidObject)
 // PC 0x004FC2C0
 BOOL CTrigger::IsEnterable(const CObjectId& oidObject)
 {
-    return !m_pCombatAreaInfo || !m_pCombatAreaInfo->IsParticipant(oidObject) || m_pCombatAreaInfo->m_bEnterable;
+    BOOL bEnterable = TRUE;
+    if (m_pCombatAreaInfo && m_pCombatAreaInfo->IsParticipant(oidObject))
+    {
+        if (!m_pCombatAreaInfo->m_bEnterable)
+        {
+            bEnterable = FALSE;
+        }
+    }
+    return bEnterable;
 }
 
 // PC 0x004FAEC0
@@ -1336,6 +1347,7 @@ void CCombatAreaInfo::AddParticipant(const CObjectId& oidParticipant)
     }
     m_lParticipants.Add(oidParticipant);
     CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidParticipant);
+    CPlayerCreature* pPlayer;
     BOOL bQueued = FALSE;
     AurPostString("PARTICIPANT ADDED", 5, 4, 3.0f);
     if (pCreature && pCreature->AsCPlayerCreature())
@@ -1359,8 +1371,8 @@ void CCombatAreaInfo::AddParticipant(const CObjectId& oidParticipant)
         if (!bQueued)
         {
             if (!pCreature || !pCreature->GetIsSelectedHenchman() || g_pAppBase->GetCampaign()->m_nHexGridSize > 0 ||
-                m_bSubCombatActive || !g_pAppBase->GetCampaign()->GetPlayerCreature() ||
-                g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState || IsPlayerInCombatArea())
+                m_bSubCombatActive || (pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()) == NULL ||
+                pPlayer->m_nCombatState || IsPlayerInCombatArea())
             {
                 ActivateSubCombatStart();
             }

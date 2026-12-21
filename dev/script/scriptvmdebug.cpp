@@ -592,8 +592,8 @@ CExoString CVirtualMachineDebuggerInstance::GenerateTypeName(CExoString* pNDBStr
     }
     if (cType == 'e')
     {
-        int nStructure = pNDBString->CStr()[1] - '0';
-        return m_pVMachine->m_pCommandImplementer->GetGameDefinedStructureName(nStructure);
+        char cStructure = pNDBString->CStr()[1];
+        return m_pVMachine->m_pCommandImplementer->GetGameDefinedStructureName(cStructure - '0');
     }
     if (cType == 't')
     {

@@ -725,21 +725,21 @@ void CMGBomb::ComputeHitPoint()
     CRoom* pRooms = g_pMiniGame->m_pRooms;
     for (int nRoom = 0; nRoom < g_pMiniGame->m_nNumRooms; nRoom++)
     {
-        if (pRooms[nRoom].m_pAuroraRoom == pRooms[nRoom].m_pWalkMeshRoom)
+        if (pRooms[nRoom].GetAuroraRoom() == pRooms[nRoom].m_pWalkMeshRoom)
         {
             continue;
         }
-        CRoomSurfaceMesh* pWalkMesh = pRooms[nRoom].m_pWalkMesh;
+        CRoomSurfaceMesh* pWalkMesh = pRooms[nRoom].GetWalkMesh();
         if (pWalkMesh)
         {
             Vector vMaximum;
             Vector vMinimum;
-            pRooms[nRoom].m_pWalkMesh->GetMeshBoundingBox(vMinimum, vMaximum);
+            pRooms[nRoom].GetWalkMesh()->GetMeshBoundingBox(vMinimum, vMaximum);
             if (BoxIntersect(vStart, vEnd, vMinimum, vMaximum))
             {
                 cHitInfo.ClearAll(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
                 cHitInfo.m_nMaterialMask = 0;
-                pRooms[nRoom].m_pWalkMesh->GetMeshBoundingBoxLocal(vMinimum, vMaximum);
+                pRooms[nRoom].GetWalkMesh()->GetMeshBoundingBoxLocal(vMinimum, vMaximum);
                 if (pRooms[nRoom].CheckAABBAll(vStart, vEnd, cHitInfo))
                 {
                     float fDistance = fastmag(cHitInfo.m_vHitPosition - m_vStartPosition);

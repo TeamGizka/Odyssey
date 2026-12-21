@@ -772,9 +772,7 @@ CExoString CExoLocString::GetSound(unsigned char nGender) const
     if (m_dwStringRef != 0xFFFFFFFF)
     {
         STR_RES strRes;
-        CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
-        pTlkTable->m_currentGender = nGender;
-        pTlkTable->FetchInternal(m_dwStringRef, strRes, FALSE, m_nTlkFlags);
+        g_pExoBase->GetTlkTable()->Fetch(m_dwStringRef, strRes, nGender, FALSE, m_nTlkFlags);
         if (strRes.m_nSound != -1)
         {
             sSound.Format("%06d", strRes.m_nSound);

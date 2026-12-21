@@ -99,7 +99,7 @@ void CMGSpecials::SetIndices(int* pnIndices)
         m_anIndices[i] = pnIndices[i];
         if (m_anIndices[i] != MGSPECIALS_NO_WEAPON)
         {
-            m_albSpecial[i].m_cBorder.m_cParams.SetFillImage(CResRef(g_pMiniGame->m_cObjManager.m_pWeaponParams[m_anIndices[i]].m_cResRef.GetResRefStr()), FALSE);
+            m_albSpecial[i].m_cBorder.m_cParams.SetFillImage(g_pMiniGame->m_cObjManager.m_pWeaponParams[m_anIndices[i]].m_cResRef.GetResRefStr(), FALSE);
             m_nNumSpecials++;
         }
         else

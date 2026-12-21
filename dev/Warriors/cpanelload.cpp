@@ -1127,7 +1127,7 @@ void CPanelLoad::LoadGames(CGuiListBox* pListBox, int nReserved)
                 CGuiText* pText = &pEntry->m_cText;
                 if (pText != NULL)
                 {
-                    CGuiTextParams* pParams = &pText->m_cParams;
+                    CGuiTextParams* pParams = &pEntry->m_cText.m_cParams;
                     if (pParams != NULL)
                     {
                         pParams->SetText(sFileName);

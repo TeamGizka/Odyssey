@@ -267,7 +267,8 @@ void CPanelModelView::LoadRoom()
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (m_bAlignmentRoom && pPlayer != NULL)
     {
-        pPlayer->GetAlignmentGuiRoom(pPlayer->m_nAlignment).CopyToString(sRoom);
+        int nAlignment = pPlayer->m_nAlignment;
+        pPlayer->GetAlignmentGuiRoom(nAlignment).CopyToString(sRoom);
     }
     m_cSceneView.m_pScene->LoadLayout(sRoom);
     m_sRoom = sRoom;
@@ -277,6 +278,7 @@ void CPanelModelView::LoadRoom()
 void CPanelModelView::SetupModelInRoom(CExoString sModel)
 {
     CGuiScene* pScene = m_cSceneView.m_pScene;
+
     m_pRoom = pScene->ActivateCameraParms();
     EXOWARNING(m_pRoom != NULL, "No room with valid camera params (Bad Art)");
 
@@ -284,7 +286,8 @@ void CPanelModelView::SetupModelInRoom(CExoString sModel)
     Vector vCamera(0.0f, 0.0f, 0.0f);
     if (m_pRoom != NULL && m_pRoom->m_pCameraParameters != NULL)
     {
-        m_pRoom->m_pCameraParameters->m_pBezierTrack->BezierGetPointOnCurve(0, g_fModelViewTrackPosition, &vCamera);
+        CBezierTrack* pTrack = m_pRoom->m_pCameraParameters->m_pBezierTrack;
+        pTrack->BezierGetPointOnCurve(0, g_fModelViewTrackPosition, &vCamera);
     }
     else
     {

@@ -2890,7 +2890,7 @@ CRes* CExoResMan::GetResObject(const CResRef& cResRef, unsigned short nType)
 void CExoResMan::GetResRefFromFile(CResRef& cResRef,
                                    const CExoString& sFileName)
 {
-    int nDot = sFileName.Find(CExoString("."));
+    int nDot = sFileName.Find(".");
 
     if (nDot <= 0)
     {
@@ -2912,7 +2912,7 @@ unsigned short CExoResMan::GetResTypeFromFile(const CExoString& sFileName)
 {
     CExoString sExtension;
 
-    int nDot = sFileName.Find(CExoString("."));
+    int nDot = sFileName.Find(".");
 
     if (nDot < 0)
     {

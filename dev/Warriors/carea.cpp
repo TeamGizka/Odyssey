@@ -1440,7 +1440,7 @@ void CArea::UnloadRooms()
     {
         for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
         {
-            pScene->UnloadRoom(m_pRooms[nRoom].m_pAuroraRoom);
+            pScene->UnloadRoom(m_pRooms[nRoom].GetAuroraRoom());
         }
     }
 }

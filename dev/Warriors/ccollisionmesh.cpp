@@ -483,7 +483,7 @@ CResRef CCollisionMesh::GetTriangleFootstepVisualEffect(int nTriangle)
     if (pSurfaceMaterials)
     {
         CExoString sFootstep;
-        pSurfaceMaterials->GetCExoStringEntry(nSurface, CExoString("Footstep"), &sFootstep);
+        pSurfaceMaterials->GetCExoStringEntry(nSurface, "Footstep", &sFootstep);
         cFootstep = sFootstep;
     }
     return cFootstep;
@@ -1065,13 +1065,13 @@ void CCollisionMesh::CreateNewMaterialIDs()
         int nLineOfSight = 0;
         int nDrivable = 0;
         int nWalk = 0;
-        pSurfaceMaterials->GetINTEntry(nSurface, CExoString("WalkCheck"), &nWalkCheck);
+        pSurfaceMaterials->GetINTEntry(nSurface, "WalkCheck", &nWalkCheck);
         nWalkCheck *= m_nWalkCheckMaterialMask;
-        pSurfaceMaterials->GetINTEntry(nSurface, CExoString("LineOfSight"), &nLineOfSight);
+        pSurfaceMaterials->GetINTEntry(nSurface, "LineOfSight", &nLineOfSight);
         nLineOfSight *= m_nLOSMaterialMask;
-        pSurfaceMaterials->GetINTEntry(nSurface, CExoString("Walk"), &nWalk);
+        pSurfaceMaterials->GetINTEntry(nSurface, "Walk", &nWalk);
         nWalk *= m_nWalkableMaterialMask;
-        pSurfaceMaterials->GetINTEntry(nSurface, CExoString("Drivable"), &nDrivable);
+        pSurfaceMaterials->GetINTEntry(nSurface, "Drivable", &nDrivable);
         nDrivable *= m_nDrivableMaterialMask;
         m_pFaceMaterials[nFace] = nSurface << 4;
         m_pFaceMaterials[nFace] |= nWalk | nDrivable | nLineOfSight | nWalkCheck;

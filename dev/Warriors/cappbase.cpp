@@ -718,9 +718,10 @@ void CAppBase::ProcessInput()
 void CAppBase::SetPlaceablesNonTransparent()
 {
     unsigned int nIterator;
-    unsigned long nArea = GetCampaign()->GetActiveArea()->GetId().GetIndex();
-    for (CArtPlaceable* pPlaceable = (CArtPlaceable*)GetCampaign()->GetFirst(nArea, OBJECT_TYPE_PLACEABLE, nIterator); pPlaceable;
-         pPlaceable = (CArtPlaceable*)GetCampaign()->GetNext(nArea, OBJECT_TYPE_PLACEABLE, nIterator))
+    CCampaign* pCampaign = GetCampaign();
+    unsigned long nArea = pCampaign->GetActiveArea()->GetId().GetIndex();
+    for (CArtPlaceable* pPlaceable = (CArtPlaceable*)pCampaign->GetFirst(nArea, OBJECT_TYPE_PLACEABLE, nIterator); pPlaceable;
+         pPlaceable = (CArtPlaceable*)pCampaign->GetNext(nArea, OBJECT_TYPE_PLACEABLE, nIterator))
     {
         if (pPlaceable->m_bBlocksLine)
         {
@@ -901,7 +902,6 @@ int CAppBase::RequestCacheList(const CExoString& sList, int* pNumRequested)
     return 0;
 }
 
-//
 //
 //
 //

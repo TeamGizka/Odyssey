@@ -1407,7 +1407,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
         //
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoKeyTable::AddKeyTableContents(): Failed to read in Resource List.");
     }
-    int nColon = m_sName.Find(CExoString(":"));
+    int nColon = m_sName.Find(":");
 
     if (nColon <= 0)
     {
@@ -1457,7 +1457,7 @@ BOOL CExoKeyTable::AddKeyTableContents(BOOL bPopulateTable)
         pBifEntry->nNameOffset -= cHeader.nBifTableOffset;
         sFile = pFileTable + pBifEntry->nNameOffset;
 
-        int nDot = sFile.Find(CExoString("."));
+        int nDot = sFile.Find(".");
 
         if (nDot < 0)
         {

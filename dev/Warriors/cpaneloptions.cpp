@@ -981,18 +981,18 @@ void CPanelOptionsAudio::OnScrollVal(CGuiControl* pControl, long nParam)
     int nValue = nParam * 100 / 100;
     int nSelected = m_lbLabels.m_nSelectedItem;
     CGuiLabelHilight* pLabel = m_lbLabels.GetControl(nSelected)->AsLabelHilight();
-    g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nValue));
+    g_pExoBase->GetTlkTable()->SetCustomToken(0, nValue);
     pLabel->m_cText.m_cParams.SetStrRef(aButtonStrRefLabels[nSelected]);
     switch (pLabel->m_cText.m_cParams.m_nStrRef)
     {
         case 0x87:
             g_pExoSound->SetSoundFXVolume((float)nParam / 100.0f);
             break;
-        case 0x88:
-            g_pExoSound->SetMusicVolume((float)nParam / 100.0f);
-            break;
         case 0x89:
             g_pExoSound->SetSliderVolume((float)nParam / 100.0f);
+            break;
+        case 0x88:
+            g_pExoSound->SetMusicVolume((float)nParam / 100.0f);
             break;
         case 0x8A:
             g_pExoSound->SetVoiceVolume((float)nParam / 100.0f);
@@ -2916,7 +2916,7 @@ void CPanelOptionsVideo::InitScreensSetup()
     for (int nScreen = 0; nScreen < NUM_VIDEO_SCREENS; nScreen++)
     {
         pScreens->GetCExoStringEntry(m_nScreenScroll, 1, &sImage);
-        m_lScreens[nScreen].m_cBorder.m_cParams.SetFillImage(CResRef(sImage), 0);
+        m_lScreens[nScreen].m_cBorder.m_cParams.SetFillImage(sImage, 0);
         m_nScreenScroll++;
         m_nScreenScroll %= pScreens->GetNumRows();
         m_lScreens[nScreen].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 1.0f, fDelay, GUI_EVENT_TYPE_REPLACE);
@@ -2956,7 +2956,7 @@ void CPanelOptionsVideo::CheckScreenScroll()
             m_lScreens[nScreen].m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 1.0f, 1.0f, GUI_EVENT_TYPE_REPLACE);
             m_lScreens[nScreen].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 1.0f, 14.0f, GUI_EVENT_TYPE_APPEND);
             pScreens->GetCExoStringEntry(m_nScreenScroll, 1, &sImage);
-            m_lScreens[nScreen].m_cBorder.m_cParams.SetFillImage(CResRef(sImage), 0);
+            m_lScreens[nScreen].m_cBorder.m_cParams.SetFillImage(sImage, 0);
             m_nScreenScroll++;
             m_nScreenScroll = m_nScreenScroll % pScreens->GetNumRows();
         }
@@ -4081,20 +4081,15 @@ void CPanelOptionsFeedback::OnLeft(CGuiControl* pControl, long nParam)
 // PC 0x0056FCA0
 void CPanelOptionsFeedback::OnRight(CGuiControl* pControl, long nParam)
 {
-    CGuiControl* pTarget;
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
         if (m_pActiveControl == &m_lbLabels)
         {
-            pTarget = m_lbLabels.GetSelectedControl();
+            pControl = m_lbLabels.GetSelectedControl();
         }
-        else
+        if (pControl->AsLabelHilight() != NULL)
         {
-            pTarget = pControl;
-        }
-        if (pTarget->AsLabelHilight() != NULL)
-        {
-            unsigned int nStrRef = pTarget->AsLabelHilight()->m_cText.m_cParams.m_nStrRef;
+            unsigned int nStrRef = pControl->AsLabelHilight()->m_cText.m_cParams.m_nStrRef;
             if (nStrRef == 0xAB)
             {
                 ModSubtitleText(1);
@@ -5027,6 +5022,11 @@ void CPanelOptionsFeedback::OnSaveAndExit(CGuiControl* pControl, long nParam)
 //
 //
 //
+//
+//
+//
+//
+//
 // PC 0x005729F0
 void CPanelOptionsFeedback::ConfirmSaveChanges()
 {
@@ -5036,16 +5036,16 @@ void CPanelOptionsFeedback::ConfirmSaveChanges()
     for (int nIndex = 0; nIndex < m_lbLabels.GetNumItems(); nIndex++)
     {
         unsigned int nStrRef = m_lbLabels.GetControl(nIndex)->AsLabelHilight()->m_cText.m_cParams.m_nStrRef;
-        if (nStrRef != 0xA8)
+        switch (nStrRef)
         {
-            if (nStrRef == 0xAB)
-            {
+            case 0xA8:
+                break;
+            case 0xAB:
                 nSubtitles = m_lblSubtitle.m_nUserData;
-            }
-            else
-            {
+                break;
+            default:
                 bToggled = m_lbToggle.GetControl(nIndex)->AsButtonToggle()->m_bToggled;
-            }
+                break;
         }
         switch (nStrRef)
         {
@@ -5471,7 +5471,9 @@ void CPanelOptionsControl::OnDefault(CGuiControl* pControl, long nParam)
         {
             char sText[128];
             GetOptionText(nIndex, sText);
-            m_lbToggle.GetControl(nIndex)->AsLabel()->m_cText.m_cParams.SetText(sText);
+            CExoString sLabel(sText);
+            CGuiLabel* pLabel = m_lbToggle.GetControl(nIndex)->AsLabel();
+            pLabel->m_cText.m_cParams.SetText(sLabel);
         }
     }
 }
@@ -5542,8 +5544,6 @@ void CPanelOptionsControl::GetOptionText(int nOption, char* pText)
     }
 }
 
-//
-//
 //
 //
 //

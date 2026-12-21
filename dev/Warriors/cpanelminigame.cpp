@@ -101,7 +101,7 @@ CPanelMinigame::CPanelMinigame(CManagerWarriors* pManager)
             int nScore = g_pAppBase->GetGameOptions()->GetMGHighScore(m_pMissions[nMission].m_nMissionGroup);
             if (nScore != -1)
             {
-                pScore->m_cText.m_cParams.SetText(CExoString(nScore));
+                pScore->m_cText.m_cParams.SetText(nScore);
             }
             else
             {
@@ -598,9 +598,11 @@ CPanelMinigame::~CPanelMinigame()
 {
     delete[] m_pMissions;
     m_pMissions = NULL;
-    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR))
+    CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+    if (pManager->GetPanel(PANEL_HELP_BAR))
     {
-        CGuiPanel* pHelpBar = m_pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR);
+        pManager = m_pManager->AsWarriorsManager();
+        CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
         pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
 }

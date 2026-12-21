@@ -149,8 +149,9 @@ int DisplayMode::NodeCompare(DisplayMode* pOther)
 // PC 0x00593150
 MultiSampleType* DisplayMode::GetMultiSampleType(UINT nType)
 {
+    UINT i = 0;
     MultiSampleType* pType = m_pMultiSampleTypes;
-    for (UINT i = 0; i < nType; pType = pType->m_pNext)
+    for (; i < nType; pType = pType->m_pNext)
     {
         i++;
         if (pType == NULL)

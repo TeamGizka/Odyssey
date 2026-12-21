@@ -2069,7 +2069,7 @@ CGuiListBox::CGuiListBox()
     m_fAutoScrollStartSpeed = 1.0f;
     m_fAutoScrollSpeed = 1.0f;
     m_fAutoScrollMaxSpeed = 1.0f;
-    m_cHilite.m_cParams.SetFillImage(CResRef("ui_button_ra"), FALSE);
+    m_cHilite.m_cParams.SetFillImage("ui_button_ra", FALSE);
     m_bItemsOversized = FALSE;
 }
 // PC 0x00523870

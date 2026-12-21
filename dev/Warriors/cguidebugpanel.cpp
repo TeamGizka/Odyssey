@@ -55,7 +55,7 @@ CPanelDebug::CPanelDebug(CManagerWarriors* pManager, char* szFile)
             CExoString sFile;
             sFile.Format("OVERRIDE4:%s", szEntry);
             m_lFiles.Add(sFile);
-            m_lTitles.Add(CExoString(szSection));
+            m_lTitles.Add(szSection);
             nFiles++;
         }
     }

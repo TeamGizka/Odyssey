@@ -75,7 +75,7 @@ extern int WindowActive;
 extern unsigned char* g_KeyState;
 extern CAurScene* g_pScene;
 
-int g_bCameraLook = FALSE;              // PC 0x0076C5B0, the look input counts this frame
+static int g_bCameraLook = FALSE;       // PC 0x0076C5B0, the look input counts this frame
 
 // PC 0x0041E810
 int CCameraFirstPerson::GetType()

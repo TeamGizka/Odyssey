@@ -35,18 +35,16 @@ CFloatyLabel::CFloatyLabel(CFloatyText& cConfig)
 {
     m_pLabelAndIcon = NULL;
     m_pOneLabel = NULL;
-    CGuiPanel* pPanel;
     if (cConfig.GetImage().GetLength() > 0)
     {
         m_pLabelAndIcon = new CPanelLabelAndIcon(g_pAppBase->GetGuiManager());
-        pPanel = m_pLabelAndIcon;
+        g_pAppBase->GetGuiManager()->AddPanel(m_pLabelAndIcon, 0, TRUE);
     }
     else
     {
         m_pOneLabel = new CPanelOneLabel(g_pAppBase->GetGuiManager());
-        pPanel = m_pOneLabel;
+        g_pAppBase->GetGuiManager()->AddPanel(m_pOneLabel, 0, TRUE);
     }
-    g_pAppBase->GetGuiManager()->AddPanel(pPanel, 0, TRUE);
     Config(cConfig);
 }
 

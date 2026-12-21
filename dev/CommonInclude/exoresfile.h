@@ -51,7 +51,7 @@ struct CExoResFileHeader
 struct CExoResFileEntry
 {
     unsigned int nId;
-    unsigned int nOffset;
+    int nOffset;
     unsigned int nSize;
     unsigned int nType;
 };
