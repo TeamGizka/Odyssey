@@ -692,7 +692,7 @@ void CAppBase::ProcessInput()
         }
         case INPUT_CLASS_GAME:
         {
-            const CActionTrigger* pTrigger = m_cXbInput.GetCombatInput();
+            CActionTrigger* pTrigger = m_cXbInput.GetCombatInput();
             GetCombat()->m_pCombatInput->HandleInputEvent(pTrigger);
             break;
         }

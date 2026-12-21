@@ -45,7 +45,7 @@ public:
     CCombatInput(CCombat* pCombat);
 
     void FireMonitoredButtonEvent(int nEvent, int nMove);
-    void Reset(); void SoftReset(); void HandleInputEvent(const CActionTrigger* pTrigger);
+    void Reset(); void SoftReset(); void HandleInputEvent(CActionTrigger* pTrigger);
     void Update();
     BOOL HasPendingEvents()
     {

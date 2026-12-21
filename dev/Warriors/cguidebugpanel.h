@@ -4,6 +4,7 @@
 #include "exobase.h"
 #include "cgui.h"
 #include "cguicontrol.h"
+#include "cguimanager.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 //  cguidebugpanel.h
@@ -33,5 +34,13 @@ public:
     CExoArrayList<CExoString> m_lFiles;     // +2584
     CExoArrayList<CExoString> m_lTitles;    // +2596
 };
+
+// PC 0x00448870
+inline void CManagerWarriors::OpenDebugPanel(char* szFile)
+{
+    m_pPanel120 = new CPanelDebug(this, szFile);
+    AddPanel(m_pPanel120, 0, TRUE);
+    m_pPanel120->SetWantsInput(TRUE);
+}
 
 #endif

@@ -89,15 +89,15 @@ public:
     Vector m_vDirection;                    // +36, name inferred: where the stick points in the world
     Vector m_vReserved48;                   // +48, not named yet
     float m_fTurnSpeed;                     // +60, degrees a second
-    int m_nReserved64;                      // +64, not named yet
+    float m_fTurnDirection;                 // +64, 1 or -1
     CPlayerMoveState m_cState;              // +68
     CPlayerMoveState m_cLastState;          // +92
-    Vector m_vReserved116;                  // +116, not named yet
+    Vector m_vLastMoveInput;                // +116, the input of the last step
     CObjectId m_oidPlayer;                  // +128
-    Vector m_vReserved132;                  // +132, not named yet
-    Vector m_vReserved144;                  // +144, not named yet
+    Vector m_vLastInput;                    // +132
+    Vector m_vLastFacing;                   // +144, where the camera looked for the last input
     int m_bCameraTransition;                // +156, the camera moves to its next behaviour
-    float m_fReserved160;                   // +160, not named yet
+    int m_bKeepFacing;                      // +160, name inferred: the input stays relative to m_vLastFacing
 };
 
 #endif

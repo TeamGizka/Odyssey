@@ -70,7 +70,7 @@ public:
     enum
     {
         DURATION_MASK = 0x07,
-        SUBTYPE_MASK = 0x18,
+        SUBTYPE_MASK = 0x18, SUBTYPE_SUPERNATURAL = 0x10,
         SUBTYPE_MAGICAL = 0x20,
         SUBTYPE_EXTRAORDINARY = 0x18
     };
@@ -110,7 +110,7 @@ public:
     unsigned __int64 GetID() const { return m_nID; }
     unsigned short GetType() const { return m_nType; }
     unsigned short GetDurationType() const { return m_nSubType & DURATION_MASK; }
-    unsigned short GetSubType() const { return m_nSubType & SUBTYPE_MASK; }
+    unsigned short GetSubType() const { return m_nSubType & SUBTYPE_MASK; } void SetSubType(unsigned short nSubType) { m_nSubType = nSubType | (m_nSubType & ~SUBTYPE_MASK); }
     void SetDurationType(unsigned short nDurationType) { m_nSubType = nDurationType | (m_nSubType & ~DURATION_MASK); }
     // PC 0x00479B10
     BOOL IsTemporaryDuration() const

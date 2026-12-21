@@ -228,7 +228,7 @@ public:
     BOOL IsMoving();
 
     int GetHealth();
-    int GetChi();
+    int GetChi(); int GetChiCharge() { return (int)m_fChiCharge; }
     int GetDrunk();
 
 

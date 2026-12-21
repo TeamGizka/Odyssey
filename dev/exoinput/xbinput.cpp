@@ -644,7 +644,7 @@ CActionTrigger* CXbInput::GetPCInput()
 }
 
 // PC 0x006677F0
-const CActionTrigger* CXbInput::GetCombatInput()
+CActionTrigger* CXbInput::GetCombatInput()
 {
     return GetInputDefault(m_cCombatInput.m_aActions, m_cCombatInput.m_anActions, m_cCombatInput.m_anModes, NUM_COMBAT_ACTIONS, 0);
 }

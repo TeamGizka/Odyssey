@@ -32,6 +32,19 @@
 
 // 60 degrees; within them a run is one towards the combat target
 #define COMBAT_FORWARD_ANGLE            1.047198f
+#define INPUT_CLASS_EXPLORE             5
+#define SAME_INPUT_COSINE               0.985f
+#define STAND_STILL_SPEED               0.25
+
+// The directions of a move in combat
+#define COMBAT_DIRECTION_BACK                1
+#define COMBAT_DIRECTION_LEFT                2
+#define COMBAT_DIRECTION_RIGHT               3
+#define COMBAT_DIRECTION_FORWARD_LEFT        4
+#define COMBAT_DIRECTION_FORWARD_RIGHT       5
+#define COMBAT_DIRECTION_BACK_LEFT           6
+#define COMBAT_DIRECTION_BACK_RIGHT          7
+
 #define WALK_SPEED_FACTOR               0.25f
 #define INPUT_OPTION_RESERVED6          6   // not named yet
 #define AREA_INDEX_TURNED_CAMERA        81  // the area with the camera above the player
@@ -79,12 +92,12 @@ CPlayerMoveState GetDerivative(const CPlayerMoveState& cState, Vector vAccelerat
 void CPlayerControlCamRelative::Clean()
 {
     m_vDirection = Vector(0.0f, 0.0f, 0.0f);
-    m_vReserved132 = Vector(0.0f, 0.0f, 0.0f);
-    m_vReserved144 = Vector(0.0f, 0.0f, 0.0f);
+    m_vLastInput = Vector(0.0f, 0.0f, 0.0f);
+    m_vLastFacing = Vector(0.0f, 0.0f, 0.0f);
     m_fUpDown = 0.0f;
     m_fLeftRight = 0.0f;
     m_fTurnSpeed = PLAYER_TURN_SPEED;
-    m_fReserved160 = 0.0f;
+    m_bKeepFacing = FALSE;
     m_bCameraTransition = FALSE;
     m_fReserved28 = 0.0f;
     m_fReserved32 = 0.0f;
@@ -156,19 +169,6 @@ void CPlayerControl::SetEnabled(int bEnabled)
     m_bEnabled = bEnabled;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -923,5 +923,287 @@ int CPlayerControlCamRelative::ControlExplore(float fTime)
         m_pPlayer->PlayAnimationBySpeed(0, FALSE);
     }
     return TRUE;
+}
+
+// PC 0x00464AA0
+int CPlayerControlCamRelative::Control(float fTime)
+{
+    if (g_pAppBase->m_nInputClass == INPUT_CLASS_EXPLORE)
+    {
+        return ControlExplore(fTime);
+    }
+    if (g_pAppBase->m_nInputClass == 0)
+    {
+        return ControlExplore(fTime);
+    }
+
+    Vector vFacing(0.0f, 0.0f, 0.0f);
+    m_pPlayer = (CCreature*)g_pAppBase->GetCampaign()->GetGameObject(m_oidPlayer);
+    if (m_pPlayer && m_pCamera && !m_pPlayer->GetDead())
+    {
+        if (g_pAppBase->m_nInputClass != INPUT_CLASS_EXPLORE && g_pAppBase->m_nInputClass != 0)
+        {
+            m_fLeftRight = 0.0f;
+            m_fUpDown = 0.0f;
+        }
+        Vector vLastPosition = m_pPlayer->m_cPositional.m_vPosition;
+        Vector vInput(-m_fLeftRight, m_fUpDown, 0.0f);
+        if (vInput.m_fX != 0.0f && vInput.m_fY != 0.0f)
+        {
+            vInput.Normalize();
+        }
+
+        // after a cut the stick keeps its meaning until it is moved
+        if (!m_bKeepFacing && !m_bCameraTransition)
+        {
+            vFacing = m_pCamera->GetOrientation().zdir();
+            m_vLastFacing = vFacing;
+            m_vLastInput = vInput;
+        }
+        else
+        {
+            float fSame = vInput * m_vLastInput;
+            m_vLastInput = vInput;
+            if (m_bCameraTransition && fSame < SAME_INPUT_COSINE)
+            {
+                vFacing = m_pCamera->GetOrientation().zdir();
+                m_vLastFacing = vFacing;
+                m_bCameraTransition = FALSE;
+            }
+            else
+            {
+                vFacing = m_vLastFacing;
+            }
+        }
+        vFacing.m_fZ = 0.0f;
+        if (vFacing.m_fX != 0.0f && vFacing.m_fY != 0.0f)
+        {
+            vFacing.Normalize();
+        }
+        Quaternion qFacing = YawPitchRoll(Yaw(vFacing), 0.0f, 0.0f);
+        unsigned char bIdle = vInput.IsZero();
+
+        // the player turns towards the stick
+        if (m_bEnabled && !bIdle)
+        {
+            Vector vWorld = qFacing * vInput;
+            float fDesiredYaw = Yaw(vWorld);
+            float fYaw = Yaw(m_pPlayer->m_cPositional.m_vOrientation);
+            if (fYaw < 0.0f)
+            {
+                fYaw += 360.0f;
+            }
+            if (fDesiredYaw < 0.0f)
+            {
+                fDesiredYaw += 360.0f;
+            }
+            float fDelta;
+            if (fDesiredYaw > fYaw)
+            {
+                fDelta = fDesiredYaw - fYaw;
+                if (fDelta > 180.0f)
+                {
+                    m_fTurnDirection = -1.0f;
+                }
+                else
+                {
+                    m_fTurnDirection = 1.0f;
+                }
+            }
+            else
+            {
+                fDelta = fYaw - fDesiredYaw;
+                if (fDelta > 180.0f)
+                {
+                    m_fTurnDirection = 1.0f;
+                }
+                else
+                {
+                    m_fTurnDirection = -1.0f;
+                }
+            }
+            if (fDelta > 180.0f)
+            {
+                fDelta = 360.0f - fDelta;
+            }
+            if (fabsf(fDelta) > 0.1f)
+            {
+                float fTurn = m_fTurnSpeed * m_fTurnDirection * fTime;
+                if (fTurn > fDelta)
+                {
+                    fTurn = fDelta;
+                }
+                else if (fTurn < -fDelta)
+                {
+                    fTurn = -fDelta;
+                }
+                BOOL bTurn = TRUE;
+                if (m_pPlayer->m_nCombatState)
+                {
+                    CCameraCombat* pCombatCamera = ((CPlayerCreature*)m_pPlayer)->m_pCamTransitionManager->m_pCombatCamera;
+                    if (pCombatCamera == (CCameraCombat*)g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1))
+                    {
+                        bTurn = FALSE;
+                    }
+                }
+                if (bTurn)
+                {
+                    Quaternion qTurn = YawPitchRoll(fTurn, 0.0f, 0.0f);
+                    Vector vDirection = normalize(qTurn * m_pPlayer->m_cPositional.m_vOrientation);
+                    m_pPlayer->SetOrientation(vDirection, TRUE, FALSE, 360.0f);
+                    m_vDirection = vDirection;
+                }
+            }
+        }
+
+        // a slow player without input stands still
+        BOOL bMove = TRUE;
+        if (bIdle && (m_cLastState.m_vVelocity.m_fX != 0.0f || m_cLastState.m_vVelocity.m_fY != 0.0f) && fabs(m_cLastState.m_vVelocity.m_fX) < STAND_STILL_SPEED && fabs(m_cLastState.m_vVelocity.m_fY) < STAND_STILL_SPEED)
+        {
+            m_cLastState.m_vVelocity = Vector(0.0f, 0.0f, 0.0f);
+            m_cState = m_cLastState;
+            bMove = FALSE;
+        }
+        BOOL bCombatMove;
+        if (m_pPlayer->m_nCombatState && m_pPlayer->m_pCombatAnimation->IsMovementAllowed())
+        {
+            bCombatMove = TRUE;
+        }
+        else
+        {
+            bCombatMove = FALSE;
+        }
+        int nAnimation = 0;
+        if (bMove)
+        {
+            if (vInput.m_fX == 0.0f && vInput.m_fY != 0.0f)
+            {
+                m_cLastState.m_vVelocity.m_fX = 0.0f;
+            }
+            if (vInput.m_fY == 0.0f && vInput.m_fX != 0.0f)
+            {
+                m_cLastState.m_vVelocity.m_fY = 0.0f;
+            }
+
+            // the state after the frame, with four steps of Runge and Kutta
+            CPlayerMoveState cStep(Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 0.0f, 0.0f));
+            CPlayerMoveState cFirst(Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 0.0f, 0.0f));
+            CPlayerMoveState cSecond(Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 0.0f, 0.0f));
+            CPlayerMoveState cThird(Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 0.0f, 0.0f));
+            CPlayerMoveState cFourth(Vector(0.0f, 0.0f, 0.0f), Vector(0.0f, 0.0f, 0.0f));
+            Vector vMiddleInput = (vInput + m_vLastMoveInput) * 0.5f;
+            cFirst = GetDerivative(m_cLastState, GetAcceleration(m_cLastState.m_vVelocity, m_vLastMoveInput)) * fTime;
+            cStep = m_cLastState + cFirst * 0.5f;
+            cSecond = GetDerivative(cStep, GetAcceleration(cStep.m_vVelocity, vMiddleInput)) * fTime;
+            cStep = m_cLastState + cSecond * 0.5f;
+            cThird = GetDerivative(cStep, GetAcceleration(cStep.m_vVelocity, vMiddleInput)) * fTime;
+            cStep = m_cLastState + cThird;
+            cFourth = GetDerivative(cStep, GetAcceleration(cStep.m_vVelocity, vInput)) * fTime;
+            m_cState = m_cLastState + cFirst / 6.0f + cSecond / 3.0f + cThird / 3.0f + cFourth / 6.0f;
+            m_vLastMoveInput = vInput;
+
+            Vector vOffset = m_cState.m_vPosition - m_cLastState.m_vPosition;
+            if (!vOffset.IsZero() && (!m_pPlayer->m_nCombatState || m_pPlayer->m_pCombatAnimation->IsMovementAllowed()))
+            {
+                vOffset = qFacing * vOffset;
+                Vector vPosition = m_pPlayer->m_cPositional.m_vPosition + vOffset * m_pPlayer->m_fTimeFactor;
+                magnitude(m_cState.m_vVelocity);
+                if (bCombatMove)
+                {
+                    // in combat the player moves in one of eight directions
+                    float fSnapped = 0.0f;
+                    float fYaw = Yaw(m_pPlayer->m_cPositional.m_vOrientation);
+                    float fAngle = Yaw(Vector(vPosition.m_fX - vLastPosition.m_fX, vPosition.m_fY - vLastPosition.m_fY, vPosition.m_fZ - vLastPosition.m_fZ)) - fYaw;
+                    if (fAngle < -180.0f)
+                    {
+                        fAngle += 360.0f;
+                    }
+                    else if (fAngle > 180.0f)
+                    {
+                        fAngle -= 360.0f;
+                    }
+                    if (fAngle < -22.5f)
+                    {
+                        if (fAngle < -112.5f)
+                        {
+                            if (fAngle < -157.5f)
+                            {
+                                fSnapped = -180.0f;
+                                nAnimation = COMBAT_DIRECTION_BACK;
+                            }
+                            else
+                            {
+                                fSnapped = -135.0f;
+                                nAnimation = COMBAT_DIRECTION_BACK_RIGHT;
+                            }
+                        }
+                        else if (fAngle < -67.5f)
+                        {
+                            fSnapped = -90.0f;
+                            nAnimation = COMBAT_DIRECTION_RIGHT;
+                        }
+                        else
+                        {
+                            fSnapped = -45.0f;
+                            nAnimation = COMBAT_DIRECTION_FORWARD_RIGHT;
+                        }
+                    }
+                    else if (fAngle > 22.5f)
+                    {
+                        if (fAngle > 112.5f)
+                        {
+                            if (fAngle > 157.5f)
+                            {
+                                fSnapped = 180.0f;
+                                nAnimation = COMBAT_DIRECTION_BACK;
+                            }
+                            else
+                            {
+                                fSnapped = 135.0f;
+                                nAnimation = COMBAT_DIRECTION_BACK_LEFT;
+                            }
+                        }
+                        else if (fAngle > 67.5f)
+                        {
+                            fSnapped = 90.0f;
+                            nAnimation = COMBAT_DIRECTION_LEFT;
+                        }
+                        else
+                        {
+                            fSnapped = 45.0f;
+                            nAnimation = COMBAT_DIRECTION_FORWARD_LEFT;
+                        }
+                    }
+                    vOffset = YawPitchRoll(fSnapped - fAngle, 0.0f, 0.0f) * vOffset;
+                    vPosition = m_pPlayer->m_cPositional.m_vPosition + vOffset * m_pPlayer->m_fTimeFactor;
+                }
+                if (m_pPlayer->SetPrecalculatedPosition(vPosition, NULL) != 1)
+                {
+                    m_vDirection = Vector(0.0f, 0.0f, 0.0f);
+                }
+            }
+            m_cLastState = m_cState;
+        }
+
+        if (m_pPlayer->m_nCombatState)
+        {
+            if (m_pPlayer->m_pCombatAnimation->IsMovementAllowed())
+            {
+                float fSpeed = magnitude(m_pPlayer->m_cPositional.m_vPosition - vLastPosition) / fTime;
+                m_pPlayer->SetAnimationSpeed(fSpeed, 0.0f);
+                m_pPlayer->AsCPlayerCreature()->m_nRepeatedMoves = 0;
+                m_pPlayer->PlayAnimationBySpeed(nAnimation, FALSE);
+            }
+        }
+        else
+        {
+            float fTimeFactor = m_pPlayer->m_fTimeFactor;
+            float fSpeed = fastmag(m_pPlayer->m_cPositional.m_vPosition - vLastPosition) * (1.0f / fTime / fTimeFactor);
+            m_pPlayer->SetAnimationSpeed(fSpeed, 0.0f);
+            m_pPlayer->PlayAnimationBySpeed(0, FALSE);
+        }
+        return TRUE;
+    }
+    return FALSE;
 }
 

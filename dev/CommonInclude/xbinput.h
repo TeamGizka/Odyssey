@@ -157,7 +157,7 @@ public:
     const CActionTrigger* GetGUIInput(int nPort);
     CActionTrigger* GetMovieInput();
     CActionTrigger* GetPCInput();
-    const CActionTrigger* GetCombatInput();
+    CActionTrigger* GetCombatInput();
     const CActionTrigger** GetMinigameInput();
     const CActionTrigger* GetPlaceableInput();
     CActionTrigger* GetInputDefault(CActionTrigger* pActions, int* pnActions, int* pnModes, int nNumActions, int nPlayer);
