@@ -1271,7 +1271,7 @@ int CCombatAIQueue::CalculateDesiredPosition(CCreature* pCreature)
             if (&pCreature->GetArea()->m_cGrid)
             {
                 Vector vTarget = m_lElements[m_lElements.num - 1].m_vPosition;
-                CObjectId oidTarget = pCreature->m_cTargetingSystem.GetMainCombatTarget() != CObjectId::INVALID_OID ? pCreature->GetMainCombatTarget() : pCreature->GetBackgroundCombatTarget();
+                CObjectId oidTarget = pCreature->GetMainCombatTarget() != CObjectId::INVALID_OID ? pCreature->GetMainCombatTarget() : pCreature->GetBackgroundCombatTarget();
                 float fRange = 10.0f;
                 if (pCreature->GetIsNeutral())
                 {

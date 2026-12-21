@@ -982,7 +982,7 @@ void CGuiButton::HandleInputEvent(int nEvent, long nParam)
                     }
                     else
                     {
-                        EXOWARNING(FALSE, "CGuiButton::HandleInputEvent - Afoot is a bad thing");
+                        EXOASSERTMSG(FALSE, "CGuiButton::HandleInputEvent - Afoot is a bad thing");
                         break;
                     }
                     if (pPanel->GetManager())

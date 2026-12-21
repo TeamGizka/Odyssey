@@ -584,7 +584,7 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
         {
             if (m_pCreature->m_pCombatAI->ThrowCoin(TARGET_ASSIST_CHANCE))
             {
-                CCreature* pPlayerTarget = pCampaign->GetCreature(pPlayer->m_cTargetingSystem.GetMainCombatTarget());
+                CCreature* pPlayerTarget = pCampaign->GetCreature(pPlayer->GetMainCombatTarget());
                 if (pPlayerTarget && IsValidTargetClass(pPlayerTarget))
                 {
                     pAssist = pPlayer;
@@ -616,7 +616,7 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
                         {
                             if (IsValidSubAreaCombatTarget(pCreature, bCheckArea) == TARGET_VALIDITY_VALID && IsValidTargetClass(pCreature))
                             {
-                                if (pCreature->m_cTargetingSystem.GetMainCombatTarget() != CObjectId::INVALID_OID || pCreature->m_cTargetingSystem.m_oidLastTarget != CObjectId::INVALID_OID ||
+                                if (pCreature->GetMainCombatTarget() != CObjectId::INVALID_OID || pCreature->m_cTargetingSystem.m_oidLastTarget != CObjectId::INVALID_OID ||
                                     pCreature->m_cTargetingSystem.m_nReserved12 || pCreature->m_cTargetingSystem.m_bCombatCookie)
                                 {
                                     pBackground = pCreature;
