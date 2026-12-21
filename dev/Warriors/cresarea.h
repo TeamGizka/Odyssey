@@ -13,6 +13,12 @@
 class CAmbientSound
 {
 public:
+    CAmbientSound()
+    {
+        m_bActive = TRUE;
+        m_bAttenuate = TRUE;
+    }
+
     CExoString GetSoundCue() { return m_sSoundCue; }
 
     CExoString m_sSoundCue;                 // +0
@@ -29,6 +35,11 @@ public:
 class CSoundEnvironment
 {
 public:
+    CSoundEnvironment()
+    {
+        m_pAmbientSounds = NULL;
+        m_nAmbientSounds = 0;
+    }
     ~CSoundEnvironment();
 
     CAmbientSound* GetAmbientSound(unsigned int nSound)

@@ -869,6 +869,30 @@ void CPanelAreaMiniMap::SetMapMode(eMapMode eMode)
     g_pAppBase->GetGameOptions()->m_nMiniMapMode = m_eMode;
 }
 
+// PC 0x00516500
+void CPanelAreaMiniMap::NextMapMode()
+{
+    if (!m_lblMapImage.m_cBorder.m_cParams.m_cFillImage.IsValid())
+    {
+        SetMapMode(MAP_MODE_OFF);
+    }
+    else
+    {
+        switch (m_eMode)
+        {
+        case MAP_MODE_OFF:
+            SetMapMode(MAP_MODE_SMALL);
+            break;
+        case MAP_MODE_SMALL:
+            SetMapMode(MAP_MODE_LARGE);
+            break;
+        case MAP_MODE_LARGE:
+            SetMapMode(MAP_MODE_OFF);
+            break;
+        }
+    }
+}
+
 // PC 0x00517230
 CPanelAreaMiniMap::~CPanelAreaMiniMap()
 {

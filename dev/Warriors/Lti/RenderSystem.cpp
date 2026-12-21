@@ -38,6 +38,12 @@ extern HWND hWnd;
 extern float g_fScreenScaleX;
 extern float g_fScreenScaleY;
 
+// PC 0x00596C60
+BYTE DisplayMode::bpp(D3DFORMAT eFormat)
+{
+    return rgb_bpp(eFormat) + alpha_bpp(eFormat);
+}
+
 // PC 0x00596C80
 HRESULT RenderSystem::InitDevice(UINT nAdapter)
 {
@@ -283,12 +289,6 @@ HRESULT RenderSystem::Init(HWND hWindow)
     return D3D_OK;
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //

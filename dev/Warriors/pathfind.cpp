@@ -637,6 +637,16 @@ BOOL CGrid::CellContainsPoint(unsigned long nCell, float fX, float fY)
     return FALSE;
 }
 
+// PC 0x00476B10
+int CGrid::GetCost(unsigned long nCell)
+{
+    if (IsBlocked(nCell))
+    {
+        return PATH_COST_BLOCKED;
+    }
+    return m_pCosts[nCell];
+}
+
 // PC 0x00476B60
 unsigned long CGrid::GetCellAtPoint(float fX, float fY, int bClamp)
 {
@@ -941,6 +951,16 @@ BOOL CGridPatch::Init(int nCells, int nWidth, int nFirstCell)
     return FALSE;
 }
 
+// PC 0x00476510
+CPathNode::CPathNode()
+{
+    m_nCost = 0;
+    m_nEstimate = 0;
+    m_pParent = NULL;
+    m_pNext = NULL;
+    m_nCell = (unsigned long)-1;
+}
+
 // PC 0x00476530
 void CPathList::AddNode(CPathNode* pNode, int bAtHead)
 {
@@ -994,6 +1014,19 @@ void CPathList::RemoveNode(unsigned long nCell)
     }
 }
 
+// PC 0x004765F0
+CPathNode* CPathList::GetNode(unsigned long nCell)
+{
+    for (CPathNode* pNode = m_pHead; pNode != NULL; pNode = pNode->m_pNext)
+    {
+        if (pNode->m_nCell == nCell)
+        {
+            return pNode;
+        }
+    }
+    return NULL;
+}
+
 // PC 0x00476620
 CPathNode* CPathList::PopNode()
 {
@@ -1023,6 +1056,20 @@ CPathNodePool::CPathNodePool(unsigned long nNodes)
             pNode->m_pNext = &m_pNodes[nNode + 1];
         }
     }
+}
+
+// PC 0x004766F0
+CPathNode* CPathNodePool::GetNode()
+{
+    CPathNode* pNode = NULL;
+    if (m_pFreeNodes)
+    {
+        pNode = m_pFreeNodes;
+        m_pFreeNodes = pNode->m_pNext;
+        pNode->m_pNext = NULL;
+        m_nUsedNodes++;
+    }
+    return pNode;
 }
 
 // PC 0x00476710

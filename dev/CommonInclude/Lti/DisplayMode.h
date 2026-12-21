@@ -43,6 +43,7 @@ public:
 
     static BYTE rgb_bpp(D3DFORMAT eFormat);
     static BYTE alpha_bpp(D3DFORMAT eFormat);
+    static BYTE bpp(D3DFORMAT eFormat);
 
     MultiSampleType* GetMultiSampleType(UINT nType);
     SurfaceFormat* GetBestStencilFormat();

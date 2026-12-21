@@ -35,15 +35,7 @@ public:
     void LoadWeapons();
     void UpdateDescription();
     void EnableSelected(int nSlot, unsigned int nStrRef, CExoString sIcon, int nWeapon);
-    int IsSpecialActive()
-    {
-        int bActive = FALSE;
-        for (int i = 0; i < MG_SPECIAL_SLOTS && !bActive; i++)
-        {
-            bActive = m_pActiveControl == &m_btnSpecial[i];
-        }
-        return bActive;
-    }
+    int IsSpecialActive();
 
     void OnGo(CGuiControl* pControl, long nParam);
     void OnBackButton(CGuiControl* pControl, long nParam);

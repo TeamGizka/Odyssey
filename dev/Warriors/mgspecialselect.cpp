@@ -25,6 +25,17 @@ void CPanelMGSpecialSelect::OnGo(CGuiControl* pControl, long nParam)
     g_pAppBase->GetCampaign()->ActivateMiniGame(m_nMissionGroup, m_sAreaTag, m_sWaypoint, m_bReserved10992, m_nReserved10996, m_bFromMenu, nWeapon1, nWeapon2, nWeapon3);
 }
 
+// PC 0x00591790
+int CPanelMGSpecialSelect::IsSpecialActive()
+{
+    int bActive = FALSE;
+    for (int i = 0; i < MG_SPECIAL_SLOTS && !bActive; i++)
+    {
+        bActive = m_pActiveControl == &m_btnSpecial[i];
+    }
+    return bActive;
+}
+
 // PC 0x005917C0
 void CPanelMGSpecialSelect::EnableSelected(int nSlot, unsigned int nStrRef, CExoString sIcon, int nWeapon)
 {
@@ -333,17 +344,6 @@ void CPanelMGSpecialSelect::LoadWeapons()
     }
     else
     {
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

@@ -70,16 +70,11 @@ public:
 
     BOOL IsBlocked(unsigned long nCell)
     {
-        return (m_pBlocked[nCell >> 5] & (1 << (nCell & 31))) != 0;
+        if (m_pBlocked)
+            return (m_pBlocked[nCell >> 5] & (1 << (nCell & 31))) != 0;
+        return FALSE;
     }
-    unsigned char GetCost(unsigned long nCell)
-    {
-        if (m_pBlocked && IsBlocked(nCell))
-        {
-            return PATH_COST_BLOCKED;
-        }
-        return m_pCosts[nCell];
-    }
+    int GetCost(unsigned long nCell);
     void SetAllBlocked(unsigned char nValue)
     {
         if (m_pBlocked)
@@ -123,14 +118,7 @@ public:
 class CPathNode
 {
 public:
-    CPathNode()
-    {
-        m_nCost = 0;
-        m_nEstimate = 0;
-        m_pParent = NULL;
-        m_pNext = NULL;
-        m_nCell = (unsigned long)-1;
-    }
+    CPathNode();
     ~CPathNode() {}
 
     unsigned short m_nCost;                 // +0
@@ -163,23 +151,7 @@ public:
     void AddNode(CPathNode* pNode, int bAtHead);
     void RemoveNode(unsigned long nCell);
     CPathNode* PopNode();
-    CPathNode* GetNode(unsigned long nCell)
-    {
-        CPathNode* pNode = m_pHead;
-        if (pNode == NULL)
-        {
-            return NULL;
-        }
-        while (pNode->m_nCell != nCell)
-        {
-            pNode = pNode->m_pNext;
-            if (pNode == NULL)
-            {
-                return NULL;
-            }
-        }
-        return pNode;
-    }
+    CPathNode* GetNode(unsigned long nCell);
 
     CPathNode* m_pHead;                     // +0
     int m_nNodes;                           // +4
@@ -199,18 +171,7 @@ public:
         m_pFreeNodes = NULL;
     }
 
-    CPathNode* GetNode()
-    {
-        CPathNode* pNode = m_pFreeNodes;
-        if (pNode == NULL)
-        {
-            return NULL;
-        }
-        m_pFreeNodes = pNode->m_pNext;
-        pNode->m_pNext = NULL;
-        m_nUsedNodes++;
-        return pNode;
-    }
+    CPathNode* GetNode();
     void ReturnNode(CPathNode* pNode);
 
     unsigned long m_nNodes;                 // +0
