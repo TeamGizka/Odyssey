@@ -3,7 +3,11 @@
 
 #include "exobase.h"
 
+extern int g_nE3Num;
+
+#define REBOOT_TYPE_NONE        0
 #define REBOOT_TYPE_END_GAME    1
+#define REBOOT_TYPE_LOAD_GAME   4
 #define REBOOT_TYPE_MINIGAME    5
 #define REBOOT_TYPE_AUTO_LOAD   7
 #define REBOOT_TYPE_DISK_FULL   8
@@ -63,6 +67,47 @@ public:
 
     int m_bFromMiniGame;                    // +100
     int m_nReserved104;                     // +104, not named yet
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CRebootInfoLoadGame
+//
+//  A reboot into a saved game (248 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CRebootInfoLoadGame : public CRebootInfo
+{
+public:
+    // PC 0x00408D30
+    CRebootInfoLoadGame()
+        : CRebootInfo(REBOOT_TYPE_NONE), m_nBuildType(g_nE3Num)
+    {
+        m_nReserved164 = -1;
+        m_nReserved168 = 0;
+        m_nReserved172 = 0;
+        m_nReserved176 = 0;
+        m_sScratchPath[0] = 0;
+        m_bJadeMaster = false;
+        m_nType = REBOOT_TYPE_LOAD_GAME;
+    }
+
+    // PC 0x00408E10
+    void SetSaveName(CExoString sSaveName)
+    {
+        m_sSaveName = sSaveName;
+    }
+
+    int m_nGamepad;                         // +100
+    unsigned char m_pReserved104[32];       // +104, not named yet
+    CExoString m_sReserved136;              // +136, not named yet
+    int m_nBuildType;                       // +148
+    CExoString m_sSaveName;                 // +152
+    int m_nReserved164;                     // +164, not named yet
+    int m_nReserved168;                     // +168, not named yet
+    int m_nReserved172;                     // +172, not named yet
+    int m_nReserved176;                     // +176, not named yet
+    char m_sScratchPath[64];                // +180
+    bool m_bJadeMaster;                     // +244
 };
 
 ///////////////////////////////////////////////////////////////////////////////

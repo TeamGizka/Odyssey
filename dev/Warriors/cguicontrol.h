@@ -230,7 +230,7 @@ public:
               const CExoString& sName);
     void Load(CGuiObject* pParent, CResGFF* pGFF, CResList& lControls,
               const CExoString& sName);
-
+    void SetEnabledFlag(int bEnabled) { m_bEnabled = bEnabled; }
     int GetID() const
     {
         return m_nID;
