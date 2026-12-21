@@ -1449,26 +1449,26 @@ BOOL CArea::ClearLineOfSight(const Vector& vStart, const Vector& vEnd, Vector* p
     Vector vHit;
     float fNearest = 10000000.0f;
     BOOL bClear = TRUE;
-    if (pvHit == NULL)
+    if (pvHit != NULL)
     {
-        return TRUE;
-    }
-    for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
-    {
-        if (!m_pRooms[nRoom].ClearLineOfSight(vStart, vEnd, &vHit))
+        for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
         {
-            Vector vDistance = vHit - vStart;
-            float fDistance = vDistance * vDistance;
-            if (fDistance < fNearest)
+            if (!m_pRooms[nRoom].ClearLineOfSight(vStart, vEnd, &vHit))
             {
-                fNearest = fDistance;
-                *pvHit = vHit;
-                bClear = FALSE;
+                Vector vDistance = vHit - vStart;
+                float fDistance = vDistance * vDistance;
+                if (fDistance < fNearest)
+                {
+                    fNearest = fDistance;
+                    *pvHit = vHit;
+                    bClear = FALSE;
+                }
             }
         }
     }
     return bClear;
 }
+//
 
 // PC 0x004AD620
 int CArea::GetRoomIndex(const Vector& vPosition)

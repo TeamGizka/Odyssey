@@ -42,8 +42,7 @@ int CGameOptions::SetMinigameDifficulty(unsigned int nDifficulty)
         if (m_nCombatDifficulty != GAME_DIFFICULTY_JADEMASTER)
         {
             m_nSavedMinigameDifficulty = m_nMinigameDifficulty;
-            m_nMinigameDifficulty = GAME_DIFFICULTY_HARD;
-            return m_nMinigameDifficulty;
+            nDifficulty = GAME_DIFFICULTY_HARD;
         }
     }
     else
@@ -383,7 +382,8 @@ void CGameOptions::SaveToDisk()
     SettingsSerializer::WriteSetting("Feedback", "Subtitles", m_nSubtitles, false);
     SettingsSerializer::WriteSetting("Feedback", "Rumble", m_bRumble, false);
     SettingsSerializer::WriteSetting("Feedback", "MiniMapMode", m_nMiniMapMode, false);
-    if (g_pExoBase->GetTlkTable()->m_pTlkFile[0] && g_pExoBase->GetTlkTable()->m_pTlkFile[0]->m_header.LanguageType == 0)
+    CTlkFile* pTlkFile = g_pExoBase->GetTlkTable()->m_pTlkFile[0];
+    if (pTlkFile && pTlkFile->m_header.LanguageType == 0)
     {
         SettingsSerializer::WriteSetting("Feedback", "Gore", m_bGore, false);
     }

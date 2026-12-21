@@ -664,12 +664,12 @@ int CCameraKingdom::CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit)
         if (fPlaceableDistance < FLT_MAX && fPlaceableDistance < fRoomDistance)
         {
             vHit = vPlaceableHit;
-            nHit = CAMERA_HIT_PLACEABLE;
+            return CAMERA_HIT_PLACEABLE;
         }
         else if (FLT_MAX < fPlaceableDistance && FLT_MAX < fRoomDistance)
         {
             vHit = vCreatureHit;
-            nHit = CAMERA_HIT_CREATURE;
+            return CAMERA_HIT_CREATURE;
         }
         else
         {

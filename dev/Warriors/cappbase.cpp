@@ -662,9 +662,19 @@ void CAppBase::HandleInputPanic()
     if (!m_cXbInput.UpdateGamepads())
     {
         CGuiPanel* pMenu = GetGuiManager()->GetPanel(PANEL_MENU);
-        if (pMenu ? m_cXbInput.m_nNumGamepads < 1 && ((int*)pMenu)[1176] != 0
-                  : g_pAppBase->GetCampaign() && ((m_cXbInput.m_anActiveGamepads[0] == -1 && (g_pAppBase->GetCampaign()->GetPlayerCreature() || g_pAppBase->GetCampaign()->m_pMiniGame)) ||
-                                                  m_cXbInput.m_nNumGamepads < 1))
+        BOOL bPanic = FALSE;
+        if (pMenu)
+        {
+            if (m_cXbInput.m_nNumGamepads < 1 && ((int*)pMenu)[1176] != 0)
+            {
+                bPanic = TRUE;
+            }
+        }
+        else if (g_pAppBase->GetCampaign() && ((m_cXbInput.m_anActiveGamepads[0] == -1 && (g_pAppBase->GetCampaign()->GetPlayerCreature() || g_pAppBase->GetCampaign()->m_pMiniGame)) || m_cXbInput.m_nNumGamepads < 1))
+        {
+            bPanic = TRUE;
+        }
+        if (bPanic)
         {
             if (GetGuiManager()->GetPanel(PANEL_INPUT_PANIC) == NULL)
             {
@@ -909,16 +919,6 @@ int CAppBase::RequestCacheList(const CExoString& sList, int* pNumRequested)
     return 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

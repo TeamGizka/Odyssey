@@ -702,7 +702,14 @@ void CCrowdObject::Clean()
     for (int i = 0; i < m_nVehicles; i++)
     {
         CCrowdVehicle* pVehicle = &m_cVehicles[i];
-        pVehicle->Clean();
+        if (pVehicle->m_pAnimBase)
+        {
+            pVehicle->m_pAnimBase->UnloadModel(254);
+        }
+        delete pVehicle->m_pAnimBase;
+        pVehicle->m_pAnimBase = NULL;
+        delete pVehicle->m_pAppearance;
+        pVehicle->m_pAppearance = NULL;
     }
 }
 
@@ -730,13 +737,6 @@ void CCrowdObject::Init()
     m_nActivityLevel = 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1713,7 +1713,13 @@ void CCrowdObject::UnloadAppearance()
 {
     for (int i = 0; i < m_nVehicles; i++)
     {
-        m_cVehicles[i].UnloadAppearance();
+        CCrowdVehicle* pVehicle = &m_cVehicles[i];
+        if (pVehicle->m_pAnimBase)
+        {
+            pVehicle->m_pAnimBase->UnloadModel(254);
+        }
+        delete pVehicle->m_pAnimBase;
+        pVehicle->m_pAnimBase = NULL;
     }
 }
 
@@ -1877,12 +1883,6 @@ BOOL CCrowdObject::Save(CResGFF* pRes, CResStruct* pStruct)
     return bResult;
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //
