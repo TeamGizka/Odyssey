@@ -5542,8 +5542,6 @@ return pEffect;
 //
 //
 //
-//
-//
 // PC 0x00424E10
 float CCampaign::GetCurrentFXFloatValue(int nIndex)
 {
@@ -5557,9 +5555,11 @@ float CCampaign::GetCurrentFXFloatValue(int nIndex)
     case ENGINEANIMATION_TYPE_ACCUMULATION_RATIO:
         return g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetAccumulationRatio();
     case ENGINEANIMATION_TYPE_FOG_NEAR:
-    case ENGINEANIMATION_TYPE_FOG_FAR:
         g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetFogRange(fValue0, fValue1);
         return fValue0;
+    case ENGINEANIMATION_TYPE_FOG_FAR:
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetFogRange(fValue0, fValue1);
+                return fValue0;
     case ENGINEANIMATION_TYPE_OCEAN_FRESNEL:
         return g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanFresnel();
     case ENGINEANIMATION_TYPE_OCEAN_HEIGHT:

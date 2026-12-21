@@ -1936,6 +1936,8 @@ BOOL CArea::LoadObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, uns
 // PC 0x004AE9C0
 void CArea::PreLoadVOBanks()
 {
+    CResStruct cTopLevel;
+    CResStruct cElement;
     CResList cList;
     CExoString sUnused;
     CVOSoundBank* pVOSoundBank = NULL;
@@ -1946,7 +1948,6 @@ void CArea::PreLoadVOBanks()
         return;
     }
 
-    CResStruct cTopLevel;
     if (!pGFF->GetTopLevelStruct(&cTopLevel))
     {
         delete pGFF;
@@ -1960,7 +1961,6 @@ void CArea::PreLoadVOBanks()
         delete pGFF;
         return;
     }
-    CResStruct cElement;
     int bSuccess;
     unsigned long nEntry;
     for (nEntry = 0; nEntry < pGFF->GetListCount(&cList); nEntry++)
@@ -1979,14 +1979,10 @@ void CArea::PreLoadVOBanks()
     LOADING_SCREEN_STEP();
 
     // The banks of this area
-    CExoString sArea;
-    sArea = CExoString(m_sTag).LowerCase();
-    if (!pGFF->GetList(&cList, &cTopLevel, sArea.CStr()))
-    {
-        delete pGFF;
-        return;
-    }
-    for (nEntry = 0; nEntry < pGFF->GetListCount(&cList); nEntry++)
+    CExoString sArea(m_sTag);
+    sArea = sArea.LowerCase();
+    if (pGFF->GetList(&cList, &cTopLevel, sArea.CStr()))
+            { for (nEntry = 0; nEntry < pGFF->GetListCount(&cList); nEntry++)
     {
         if (!pGFF->GetListElement(&cElement, &cList, nEntry))
         {
@@ -1999,8 +1995,12 @@ void CArea::PreLoadVOBanks()
             g_pExoSound->AcquireVOSoundBank(sBank, &pVOSoundBank);
         }
     }
-    delete pGFF;
 }
+delete pGFF;
+}
+//
+//
+//
 // PC 0x004AE210
 void CArea::SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes)
 {

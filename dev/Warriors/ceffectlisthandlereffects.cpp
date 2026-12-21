@@ -2550,8 +2550,12 @@ int CEffectListHandler::OnRemoveEffectDying(CGameObject* pObject, CGameEffect* p
 // PC 0x00508B20
 int CEffectListHandler::OnApplyEffectDeath(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
-    int nResult = DELETE_EFFECT;
-    if (pObject && pObject->AsCCreature() && pObject->IsActive())
+    int nResult;
+    nResult = DELETE_EFFECT;
+    if (!pObject || !pObject->AsCCreature() || !pObject->IsActive())
+    {
+        return nResult;
+    }
     {
         CCreature* pCreature = pObject->AsCCreature();
         if (!pCreature->GetCGameObject_Effects()->FindEffect(EFFECT_TYPE_DEATH, -1) &&
@@ -2572,10 +2576,10 @@ int CEffectListHandler::OnApplyEffectDeath(CGameObject* pObject, CGameEffect* pE
             }
             CScriptEvent* pEvent = new CScriptEvent;
             pEvent->m_nType = SCRIPTEVENT_TYPE_DEATH;
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pCreature->m_oidLastTarget, pCreature->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pCreature->m_oidLastTarget.m_nId, pCreature->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
             if (pObject->AsCPlayerCreature())
             {
-                pObject->AsCPlayerCreature()->SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
+                pObject->AsCPlayerCreature()->m_cTargetingSystem.SetMainCombatTarget(CObjectId::INVALID_ID, FALSE);
                 g_pAppBase->GetCampaign()->StartPlayerIsDeadTimer();
             }
             else if (bLoadingGame)
@@ -2603,9 +2607,10 @@ int CEffectListHandler::OnApplyEffectDeath(CGameObject* pObject, CGameEffect* pE
                 {
                     pCreature->SetStatus(STATUS_STUNNED, TRUE, (unsigned int)-1, 2.0f);
                 }
-                if (g_pAppBase->GetCampaign()->GetPlayerCreature())
+                CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+                if (pPlayer)
                 {
-                    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetMainCombatTarget());
+                    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(pPlayer->GetMainCombatTarget());
                     if (pTarget && pTarget->AsCArtPlaceable())
                     {
                         g_pAppBase->GetCombat()->m_nReserved36 = TRUE;
@@ -2618,7 +2623,7 @@ int CEffectListHandler::OnApplyEffectDeath(CGameObject* pObject, CGameEffect* pE
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->SetHenchmanDead(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCurrentHenchman());
             }
             pCreature->SetStatus(STATUS_HARMONIC_COMBO, FALSE, (unsigned int)-1, 2.0f);
-            return STORE_EFFECT;
+            nResult = STORE_EFFECT;
         }
     }
     return nResult;
@@ -2858,11 +2863,6 @@ int CEffectListHandler::OnRemoveEffectResurrection(CGameObject* pObject, CGameEf
     return DELETE_EFFECT;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //

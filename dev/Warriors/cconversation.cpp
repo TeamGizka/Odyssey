@@ -499,7 +499,7 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
         }
 
         oidObject = m_pTags[nIndex].m_oidObject;
-        if (oidObject == OBJECT_INVALID)
+        } if (oidObject == OBJECT_INVALID)
         {
             float fNearest = FLT_MAX;
             unsigned long oidNearest = OBJECT_INVALID;
@@ -535,7 +535,6 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
             oidObject = oidNearest;
             m_pTags[nIndex].m_oidObject = oidNearest;
         }
-    }
 
     // The object found takes part in this conversation.
     //
@@ -574,6 +573,7 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
     return pObject;
 }
 
+//
 // PC 0x0044E610
 BOOL CConversation::CheckScript(CGameObject* pObject, const CExoString& sScript, int bReverseCond, int nDesignerNumber)
 {

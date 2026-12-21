@@ -67,7 +67,7 @@ static void LtiDebug_DumpStack()
         if (bLine)
             RenderSystem::Log("%s(%i)\n", cLine.FileName, cLine.LineNumber);
         else
-            RenderSystem::Log("0x%016x\n", (DWORD)dwAddress);
+            RenderSystem::Log("0x%016x\n", dwAddress);
         nFrames++;
     }
     if (nFrames == 0)

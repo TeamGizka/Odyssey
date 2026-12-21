@@ -328,7 +328,15 @@ BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, int bRemoveLink
             pEffect->m_bBeingRemoved = TRUE;
             if (pAIMaster->OnEffectRemoved(m_pParent, pEffect) == CEffectListHandler::DELETE_EFFECT)
             {
-                m_lEffects.Remove(pEffect);
+                int nIndex;
+                for (nIndex = 0; nIndex < m_lEffects.num; nIndex++)
+                {
+                    if (m_lEffects[nIndex] == pEffect)
+                    {
+                        break;
+                    }
+                }
+                m_lEffects.DelIndex(nIndex);
                 delete pEffect;
                 bRemoved = TRUE;
                 if (pCreator && pCreator->GetCGameObject_Effects())
@@ -346,9 +354,10 @@ BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, int bRemoveLink
     {
         for (int j = 0; j < m_lDelayedEffects.num; j++)
         {
-            if (m_lDelayedEffects[j]->m_nID == nID)
+            CGameEffect* pDelayed = m_lDelayedEffects[j];
+            if (pDelayed->m_nID == nID)
             {
-                delete m_lDelayedEffects.element[j];
+                delete pDelayed;
                 m_lDelayedEffects.DelIndex(j);
                 break;
             }

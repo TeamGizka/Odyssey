@@ -2950,39 +2950,29 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
 // PC 0x00477230
 BOOL CPathEngine::IsLineWalkable(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, unsigned char nCost, unsigned long oidIgnore)
 {
-    float fX = vStart.m_fX;
-    float fY = vStart.m_fY;
+    Vector vPosition = vStart;
     Vector vStep = vEnd - vStart;
     float fStep = 0.0f;
-    float fFraction = m_pGrid->m_fCellSize / magnitude(vStep);
-    vStep.m_fX = (fFraction * vEnd.m_fX + (1.0f - fFraction) * vStart.m_fX) - vStart.m_fX;
-    vStep.m_fY = ((1.0f - fFraction) * vStart.m_fY + fFraction * vEnd.m_fY) - vStart.m_fY;
-    if (fFraction * fStep > 1.0f)
+    float fLength = magnitude(vStep);
+    float fFraction = m_pGrid->m_fCellSize / fLength;
+    vStep.m_fX = fFraction * vEnd.m_fX + (1.0f - fFraction) * vStart.m_fX;
+    vStep.m_fY = fFraction * vEnd.m_fY + (1.0f - fFraction) * vStart.m_fY;
+    vStep.m_fX -= vStart.m_fX;
+    vStep.m_fY -= vStart.m_fY;
+    while (fStep * fFraction <= 1.0)
     {
-        return TRUE;
-    }
-
-    while (TRUE)
-    {
-        unsigned long nCell = m_pGrid->GetCellAtPoint(fX, fY, FALSE);
+        unsigned long nCell = m_pGrid->GetCellAtPoint(vPosition.m_fX, vPosition.m_fY, FALSE);
         if (nCell == (unsigned long)-1)
         {
-            break;
+            return FALSE;
         }
         unsigned char nCellCost = m_pGrid->GetCost(nCell);
-        if (nCellCost > PATH_COST_CREATURE || nCellCost != nCost)
-        {
-            break;
-        }
-        fX = fX + vStep.m_fX;
-        fY = fY + vStep.m_fY;
+        if (nCellCost > PATH_COST_CREATURE || nCellCost != nCost) { return FALSE; }
+        vPosition.m_fX += vStep.m_fX;
+        vPosition.m_fY += vStep.m_fY;
         fStep = fStep + 1.0f;
-        if (fStep * fFraction > 1.0f)
-        {
-            return TRUE;
-        }
     }
-    return FALSE;
+    return TRUE;
 }
 
 // PC 0x00477B00
