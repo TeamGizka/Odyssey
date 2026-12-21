@@ -17,7 +17,7 @@ MdlNode* FindMdlNode(MdlNode* pNode, char* sName);
 
 // Splits an indexed triangle list into one strip; the strip's indices are allocated with new[].
 unsigned int AurStripifyIndices(int nFaces, const unsigned short* pIndices, unsigned int* pnStripIndices,
-                                unsigned short** ppStripIndices, bool bValidate);
+                                unsigned short** ppStripIndices, int nFlags);
 
 int animationfootprint = 0;
 
@@ -2090,7 +2090,7 @@ void MdlNodeTriMesh::BuildIndexArrays()
     {
         unsigned int nStripIndices;
         unsigned short* pStripIndices;
-        AurStripifyIndices(m_lFaces.m_nCount, pIndices, &nStripIndices, &pStripIndices, false);
+        AurStripifyIndices(m_lFaces.m_nCount, pIndices, &nStripIndices, &pStripIndices, 0);
         int nListMisses = calculateVertexCacheMisses(pIndices, nIndices, Aurora::PRIMITIVE_TRIANGLES,
                                                      MDL_VERTEX_CACHE_SIZE, CACHE_FIFO);
         if (calculateVertexCacheMisses(pStripIndices, nStripIndices, Aurora::PRIMITIVE_TRIANGLE_STRIP,

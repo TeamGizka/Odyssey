@@ -42,4 +42,5 @@ jade_library(aurora "..\\commoninclude" "/G7"
   wordwrap.cpp
   aurstring.cpp
   aurlightmanager.cpp
-  aurrenderinterfacecore.cpp)
+  aurrenderinterfacecore.cpp
+  aurtristripper.cpp)
