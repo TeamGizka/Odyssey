@@ -101,7 +101,7 @@ public:
     float GetClothRadius() const;
     int SetState(char nState);
     int AddState(char nState);
-    bool Intersect(PartCollision* pOther, float fRadius, float fOtherRadius);
+    int Intersect(PartCollision* pOther, float fRadius, float fOtherRadius);
 
     static Vector CalculateMedialToMedialIntersectionWithEdge(const Vector& vFrom,
                                                              const Vector& vTo,
@@ -129,7 +129,7 @@ public:
     virtual Vector NormalAtPoint(const Vector& vPoint) const;
     virtual void UpdatePos();
 
-    static bool IntersectSphereSphere(PartCollisionSphere* pSphere1, float fRadius1,
+    static int IntersectSphereSphere(PartCollisionSphere* pSphere1, float fRadius1,
                                       PartCollisionSphere* pSphere2, float fRadius2);
 };
 
@@ -151,9 +151,9 @@ public:
 
     Vector* GetEnd2();
 
-    static bool IntersectCapsuleCapsule(PartCollisionCapsule* pCapsule1, float fRadius1,
+    static int IntersectCapsuleCapsule(PartCollisionCapsule* pCapsule1, float fRadius1,
                                         PartCollisionCapsule* pCapsule2, float fRadius2);
-    static bool IntersectSphereCapsule(PartCollisionSphere* pSphere, float fSphereRadius,
+    static int IntersectSphereCapsule(PartCollisionSphere* pSphere, float fSphereRadius,
                                        PartCollisionCapsule* pCapsule, float fCapsuleRadius);
 
     Vector m_vEnd2;
@@ -177,9 +177,9 @@ public:
 
     const Vector* GetNormal() const;
 
-    static bool IntersectCapsuleLozenge(PartCollisionCapsule* pCapsule, float fCapsuleRadius,
+    static int IntersectCapsuleLozenge(PartCollisionCapsule* pCapsule, float fCapsuleRadius,
                                         PartCollisionLozenge* pLozenge, float fLozengeRadius);
-    static bool IntersectSphereLozenge(PartCollisionSphere* pSphere, float fSphereRadius,
+    static int IntersectSphereLozenge(PartCollisionSphere* pSphere, float fSphereRadius,
                                        PartCollisionLozenge* pLozenge, float fLozengeRadius);
 
     CCdParallelogram m_Parallelogram;

@@ -7,11 +7,12 @@
 class CResGFF;
 class CResStruct;
 class CAurScene;
+class PartTrigger;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CTriggerGeometry
 //
-//  The outline of a trigger: the declaration the script commands need.
+//  The outline of a trigger, tested in the plane and drawn as a part.
 ///////////////////////////////////////////////////////////////////////////////
 
 class CTriggerGeometry
@@ -21,20 +22,21 @@ public:
     ~CTriggerGeometry();
 
     BOOL InTrigger(const Vector& vPosition);
+    BOOL IntersectTrigger(const Vector& vStart, const Vector& vEnd, Vector* pvIntersection, Vector* pvNormal);
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     void AddToRender(CAurScene* pScene, float fRed, float fGreen, float fBlue, float fAlpha);
     void RemoveFromRender();
     void UpdateTriggerColor(int bHilited, int bDetectable, int bTrap, int bAreaTransition);
 
-    unsigned char m_pReserved0[4];          // +0, not named yet
+    PartTrigger* m_pPartTrigger;            // +0
     Vector* m_pVertices;                    // +4
     int m_nVertices;                        // +8
     float m_fMinX;                          // +12, the bounding box of the outline
     float m_fMaxX;                          // +16
     float m_fMinY;                          // +20
     float m_fMaxY;                          // +24
-    unsigned char m_pReserved28[4];         // +28, not named yet
+    CAurScene* m_pScene;                    // +28
 };
 
 #endif

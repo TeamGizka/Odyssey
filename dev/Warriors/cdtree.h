@@ -2,9 +2,11 @@
 #define _CDTREE_H_
 
 #include "exobase.h"
+#include "../Math3D/math3d.h"
 
-class Part;
+class PartCollision;
 class Gob;
+class CAnimBase;
 
 // The collision parts of a creature
 #define CDTREE_PART_FOOT_LEFT   5
@@ -13,8 +15,8 @@ class Gob;
 ///////////////////////////////////////////////////////////////////////////////
 //  CCdTree
 //
-//  The collision parts of a model (44 bytes): the declaration the creature
-//  needs.
+//  The collision parts of a model (44 bytes), of one part or of a list of
+//  names, and the trees of the weapons it holds.
 ///////////////////////////////////////////////////////////////////////////////
 
 class CCdTree
@@ -23,13 +25,27 @@ public:
     CCdTree();
     virtual ~CCdTree();
 
-    int BuildUnknown(Gob* pGob, int nFlags);
-    int AttackViciously(CCdTree& cOther, float fTime);
+    virtual void SetIdle();
+
+    int Build(CAnimBase* pAnimBase);
+    int BuildUnknown(PartCollision* pPart);
+    int BuildUnknown(Gob* pModel, int bSort);
+    int BuildUnknown(CAnimBase* pAnimBase, int bSort);
+    void FreeWeapons();
+    int Attack(CCdTree& cOther, unsigned int nParts, float fRange);
+    int AttackViciously(CCdTree& cOther, float fRange);
+    PartCollision* FindCollider(Gob* pModel, char* szName);
+    static int CompPartCollision(const void* pFirst, const void* pSecond);
     int AttackSphereViciously(Vector& vCenter, float fRadius);
 
-    unsigned char m_pReserved4[16];         // +4, not named yet
-    Part** m_ppParts;                       // +20
-    unsigned char m_pReserved24[20];        // +24, not named yet
+    int* m_pnWeaponReferences;              // +4, the trees that share the weapons
+    CAnimBase* m_pWeaponModels;             // +8
+    CCdTree* m_pWeaponTrees;                // +12
+    bool m_bOwnPart;                        // +16
+    PartCollision** m_ppParts;              // +20
+    int m_nParts;                           // +24
+    CExoArrayList<CCdTree*> m_lTrees;       // +28
+    char** m_ppNames;                       // +40, the parts Build looks for
 };
 
 #endif
