@@ -193,7 +193,7 @@ public:
     BOOL UpdateConversation();
     void DisplayFloatingText(CExoLocString sText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, int bQueue, float& fDuration, int bShowPanel, int bBark, int bSkippable, int bVisible, int bAutoSkip);
 
-    CGameObject* m_pParent;                 // +0
+    CGameObject* m_pParent; CGameObject* GetParent() const { return m_pParent; }                 // +0
     int m_nAILevel;                         // +4
     int m_nFaction;                         // +8
     unsigned long m_nPriorActivation;       // +12
@@ -227,7 +227,7 @@ public:
     int m_bConversationAutoFace;            // +148
     unsigned long m_oidOwnerForCamera;      // +152
     int m_nPlayerReplyAnimation;            // +156
-    unsigned long m_nFloatingTextCalendarDay;   // +160
+    unsigned long m_nFloatingTextCalendarDay; unsigned long GetFloatingTextCalendarDay() const { return m_nFloatingTextCalendarDay; }   // +160
     unsigned long m_nFloatingTextTimeOfDay;     // +164
     int m_bAIActive;                        // +168
     CSoundCue m_cVoiceCue;                  // +172

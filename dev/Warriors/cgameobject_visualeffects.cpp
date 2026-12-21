@@ -276,7 +276,7 @@ BOOL CGameObject_VisualEffects::Create(unsigned short nVisualEffect, int bOneSho
 // PC 0x004E4150
 BOOL CGameObject_VisualEffects::CreateInArea(unsigned short nVisualEffect, int bOneShot, EffectLodability eLod, const Vector& vPosition, unsigned long nDuration, int nAngle)
 {
-    if (!m_pParent->AsCArea())
+    if (!GetParent()->AsCArea())
     {
         return FALSE;
     }
@@ -285,7 +285,7 @@ BOOL CGameObject_VisualEffects::CreateInArea(unsigned short nVisualEffect, int b
     {
         return FALSE;
     }
-    if (!pEffect->LoadVisualEffect(nVisualEffect, bOneShot, nDuration, eLod, m_pParent->m_oidSelf.m_nId, 0xFFFFFFFF, "", "", Vector(0.0f, 0.0f, 0.0f), vPosition))
+    if (!pEffect->LoadVisualEffect(nVisualEffect, bOneShot, nDuration, eLod, GetParent()->m_oidSelf.m_nId, 0xFFFFFFFF, "", "", Vector(0.0f, 0.0f, 0.0f), vPosition))
     {
         delete pEffect;
         return FALSE;

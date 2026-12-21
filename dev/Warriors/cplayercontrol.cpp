@@ -91,12 +91,12 @@ CPlayerMoveState GetDerivative(const CPlayerMoveState& cState, Vector vAccelerat
 // PC 0x00463210
 void CPlayerControlCamRelative::Clean()
 {
+    m_fUpDown = 0;
+    m_fLeftRight = 0;
     m_vDirection = Vector(0.0f, 0.0f, 0.0f);
     m_vLastInput = Vector(0.0f, 0.0f, 0.0f);
-    m_vLastFacing = Vector(0.0f, 0.0f, 0.0f);
-    m_fUpDown = 0.0f;
-    m_fLeftRight = 0.0f;
     m_fTurnSpeed = PLAYER_TURN_SPEED;
+    m_vLastFacing = Vector(0.0f, 0.0f, 0.0f);
     m_bKeepFacing = FALSE;
     m_bCameraTransition = FALSE;
     m_fReserved28 = 0.0f;

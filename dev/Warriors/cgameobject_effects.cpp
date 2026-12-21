@@ -144,20 +144,20 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
 
     BOOL bResisted = FALSE;
     BOOL bCanResist = FALSE;
-    if (m_pParent->GetId() != pEffect->m_oidCreator)
+    if (GetParent()->GetId() != pEffect->m_oidCreator)
     {
         if ((pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL) || pEffect->m_bScripted)
         {
             bCanResist = TRUE;
         }
-        bResisted = pEffect->m_nEffectiveDamage < (unsigned int)m_pParent->GetEffectResistance(pEffect->m_nSpellId, bCanResist, pEffect->m_oidCreator.GetId(), nResisted);
+        bResisted = pEffect->m_nEffectiveDamage < (unsigned int)GetParent()->GetEffectResistance(pEffect->m_nSpellId, bCanResist, pEffect->m_oidCreator.GetId(), nResisted);
     }
 
-    if (m_pParent->AsCCreature())
+    if (GetParent()->AsCCreature())
     {
         if (bResisted)
         {
-            if (nResisted || m_pParent->AsCCreature()->GetStatus(STATUS_BLOCKING) || pEffect->m_nType == EFFECT_TYPE_KNOCKBACK)
+            if (nResisted || GetParent()->AsCCreature()->GetStatus(STATUS_BLOCKING) || pEffect->m_nType == EFFECT_TYPE_KNOCKBACK)
             {
                 bShowResist = FALSE;
             }
@@ -165,15 +165,15 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
 
         if (bCanResist && !bResisted && (pEffect->m_nType != EFFECT_TYPE_KNOCKBACK || !pEffect->GetInteger(2)) && !pEffect->m_bKeepBlockEffect)
         {
-            if (m_pParent->AsCCreature()->GetStatus(STATUS_BLOCKING))
+            if (GetParent()->AsCCreature()->GetStatus(STATUS_BLOCKING))
             {
-                m_pParent->AsCCreature()->BreakBlock();
+                GetParent()->AsCCreature()->BreakBlock();
             }
         }
     }
 
     BOOL bKnockedDown = FALSE;
-    if (m_pParent->AsCCreature() && m_pParent->AsCCreature()->GetStatus(STATUS_KNOCKED_DOWN))
+    if (GetParent()->AsCCreature() && GetParent()->AsCCreature()->GetStatus(STATUS_KNOCKED_DOWN))
     {
         if (pEffect->m_nType != EFFECT_TYPE_RESURRECTION)
         {
@@ -181,7 +181,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
         }
     }
 
-    if (g_boForceAllowEffects || (m_pParent->IsActive() && !bResisted && !bKnockedDown))
+    if (g_boForceAllowEffects || (GetParent()->IsActive() && !bResisted && !bKnockedDown))
     {
         if (pEffect->m_fDelay > 0.0f)
         {
@@ -201,7 +201,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
                 if (pOther == NULL ||
                     ((nOtherDurationType = pOther->m_nSubType & CGameEffect::DURATION_MASK) != CGameEffect::DURATION_TYPE_TEMPORARY &&
                      nOtherDurationType != CGameEffect::DURATION_TYPE_HEARTBEAT) ||
-                    (m_pParent->AsCPlayerCreature() &&
+                    (GetParent()->AsCPlayerCreature() &&
                      (pOther->m_nType == EFFECT_TYPE_RELEASEPOWERUP || pOther->m_nType == EFFECT_TYPE_MODSTATOVERTIME || pOther->m_nType == EFFECT_TYPE_MODSTYLETYPEDAMAGE)))
                 {
                     i++;
@@ -213,7 +213,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
             }
         }
 
-        if (g_pAppBase->GetAIMaster()->OnEffectApplied(m_pParent, pEffect, bLoadingGame) == CEffectListHandler::DELETE_EFFECT)
+        if (g_pAppBase->GetAIMaster()->OnEffectApplied(GetParent(), pEffect, bLoadingGame) == CEffectListHandler::DELETE_EFFECT)
         {
             if (pEffect->m_nType == EFFECT_TYPE_LINK && bLinked == TRUE && m_bUpdatingEffects == TRUE)
             {
@@ -270,7 +270,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
         CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(pEffect->m_oidCreator);
         if (pCreator && pCreator->GetCGameObject_Effects())
         {
-            pCreator->GetCGameObject_Effects()->AddEffectTarget(m_pParent->GetId().GetId());
+            pCreator->GetCGameObject_Effects()->AddEffectTarget(GetParent()->GetId().GetId());
         }
         return TRUE;
     }
@@ -286,25 +286,25 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
     else if (bResisted && bShowResist)
     {
         int nCrustEffect = CRUSTEFFECT_RESIST;
-        if (m_pParent->AsCCreature() && m_pParent->AsCCreature()->IsLarge())
+        if (GetParent()->AsCCreature() && GetParent()->AsCCreature()->IsLarge())
         {
             nCrustEffect = CRUSTEFFECT_RESIST_LARGE;
         }
 
-        if (m_pParent->AsCCreature())
+        if (GetParent()->AsCCreature())
         {
-            CCrustEffect::Create(nCrustEffect, m_pParent->GetId(), EFFECT_LOD_HIGH, -1, TRUE, FALSE, TRUE);
+            CCrustEffect::Create(nCrustEffect, GetParent()->GetId(), EFFECT_LOD_HIGH, -1, TRUE, FALSE, TRUE);
             CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidCreator);
-            if (pCreator && pCreator->AsCPlayerCreature() && pCreator->IsValidCombatTarget(m_pParent->AsCCreature()))
+            if (pCreator && pCreator->AsCPlayerCreature() && pCreator->IsValidCombatTarget(GetParent()->AsCCreature()))
             {
                 pCreator->SoundSource_PlaySoundSet(SOUNDSET_RESIST);
             }
         }
 
         if (g_pAppBase->GetCampaign()->GetPlayerCreature() &&
-            g_pAppBase->GetCampaign()->GetPlayerCreature()->SameCombatArea(m_pParent->AsCCreature()))
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->SameCombatArea(GetParent()->AsCCreature()))
         {
-            CFloatyManager().CreateFloatyTextFireAndForget(m_pParent, FLOATY_TYPE_RESIST, TLK_STRREF_RESISTED);
+            CFloatyManager().CreateFloatyTextFireAndForget(GetParent(), FLOATY_TYPE_RESIST, TLK_STRREF_RESISTED);
         }
     }
 
@@ -475,7 +475,7 @@ void CGameObject_Effects::UpdateEffectList(unsigned long nCalendarDay, unsigned 
         }
         else if (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT || pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT2)
         {
-            if (UpdateHeartbeatEffect(pEffect) && g_pAppBase->GetAIMaster()->OnEffectPulsed(m_pParent, pEffect) == CEffectListHandler::DELETE_EFFECT)
+            if (UpdateHeartbeatEffect(pEffect) && g_pAppBase->GetAIMaster()->OnEffectPulsed(GetParent(), pEffect) == CEffectListHandler::DELETE_EFFECT)
             {
                 RemoveEffect(pEffect);
             }

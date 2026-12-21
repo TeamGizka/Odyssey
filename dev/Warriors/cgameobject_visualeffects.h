@@ -32,7 +32,7 @@ enum EffectLodability
 class CGameObject_VisualEffects
 {
 public:
-    CGameObject* m_pParent;
+    CGameObject* m_pParent; CGameObject* GetParent() const { return m_pParent; }
     CExoLinkedList m_lVisualEffects;
 
     CGameObject_VisualEffects();

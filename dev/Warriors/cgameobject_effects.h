@@ -17,7 +17,7 @@ class CResStruct;
 class CGameObject_Effects
 {
 public:
-    CGameObject* m_pParent;
+    CGameObject* m_pParent; CGameObject* GetParent() const { return m_pParent; }
     int m_nApplyDepth;
     int m_bUpdatingEffects;
     int m_nCurrentEffect;
