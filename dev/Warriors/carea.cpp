@@ -1802,12 +1802,18 @@ BOOL CArea::Save(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004AFD90
 BOOL CArea::SaveObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, unsigned long nObjectType)
 {
-    CResStruct cListStruct;
     CResList cStaticList;
     CResList cDynamicList;
-    if (!pRes->AddStructToStruct(&cListStruct, pStruct, szList, 0) ||
-        !pRes->AddList(&cStaticList, &cListStruct, "StaticList") ||
-        !pRes->AddList(&cDynamicList, &cListStruct, "DynamicList"))
+    CResStruct cListStruct;
+    if (!pRes->AddStructToStruct(&cListStruct, pStruct, szList, 0))
+    {
+        return FALSE;
+    }
+    if (!pRes->AddList(&cStaticList, &cListStruct, "StaticList"))
+    {
+        return FALSE;
+    }
+    if (!pRes->AddList(&cDynamicList, &cListStruct, "DynamicList"))
     {
         return FALSE;
     }
@@ -1827,7 +1833,11 @@ BOOL CArea::SaveObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, uns
             oidObject.SetDeleted(TRUE);
         }
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
-        if (pObject == NULL || !pObject->Save(pRes, &cElement))
+        if (pObject == NULL)
+        {
+            return FALSE;
+        }
+        if (!pObject->Save(pRes, &cElement))
         {
             return FALSE;
         }
@@ -1840,23 +1850,32 @@ BOOL CArea::SaveObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, uns
             return FALSE;
         }
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidSelf.GetIndex(), nObjectType, nObject, FALSE);
-        if (pObject == NULL || !pObject->Save(pRes, &cElement))
+        if (pObject == NULL)
+        {
+            return FALSE;
+        }
+        if (!pObject->Save(pRes, &cElement))
         {
             return FALSE;
         }
     }
     return TRUE;
 }
-
 // PC 0x004AFA20
 BOOL CArea::LoadObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, unsigned long nObjectType)
 {
     CResStruct cListStruct;
     CResList cStaticList;
     CResList cDynamicList;
-    if (!pRes->GetStructFromStruct(&cListStruct, pStruct, szList) ||
-        !pRes->GetList(&cStaticList, &cListStruct, "StaticList") ||
-        !pRes->GetList(&cDynamicList, &cListStruct, "DynamicList"))
+    if (!pRes->GetStructFromStruct(&cListStruct, pStruct, szList))
+    {
+        return FALSE;
+    }
+    if (!pRes->GetList(&cStaticList, &cListStruct, "StaticList"))
+    {
+        return FALSE;
+    }
+    if (!pRes->GetList(&cDynamicList, &cListStruct, "DynamicList"))
     {
         return FALSE;
     }
@@ -1914,7 +1933,6 @@ BOOL CArea::LoadObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, uns
     }
     return TRUE;
 }
-
 // PC 0x004AE9C0
 void CArea::PreLoadVOBanks()
 {
@@ -1983,7 +2001,6 @@ void CArea::PreLoadVOBanks()
     }
     delete pGFF;
 }
-
 // PC 0x004AE210
 void CArea::SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes)
 {
@@ -2007,7 +2024,6 @@ void CArea::SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes)
     pRes->WriteFieldVOID(pStruct, pFogOfWar, nLongs * m_nFogOfWarHeight * sizeof(unsigned long), "FogOfWar");
     delete[] pFogOfWar;
 }
-
 // PC 0x004B0030
 void CArea::Update()
 {
@@ -2223,7 +2239,6 @@ void CArea::DotArtLoadScene(CIniParser& cParser)
     }
 }
 inline float Clamp(float fValue, float fMin, float fMax) { return fValue > fMax ? fMax : (fValue < fMin ? fMin : fValue); }
-
 // PC 0x004ADF00
 void CArea::OnEnterNewRoom(CRoom* pPreviousRoom, CRoom* pRoom, int bFade)
 {
@@ -2232,49 +2247,41 @@ void CArea::OnEnterNewRoom(CRoom* pPreviousRoom, CRoom* pRoom, int bFade)
         pRoom->SetRoomSettings(this, pPreviousRoom, TRUE, bFade);
     }
 }
-
 CAurCamera* CArea::RSRGetCamera()
 {
     return g_pAppBase->GetCampaign()->m_pCamera;
 }
-
 CPlayerCreature* CArea::RSRGetPlayerCreature()
 {
     return g_pAppBase->GetCampaign()->GetPlayerCreature();
 }
-
 // PC 0x004AD6F0
 void CArea::CalculateRoom()
 {
     g_pAppBase->GetCampaign()->CObjectStorage::CalculateRoom(m_oidSelf.GetArea());
 }
-
 // PC 0x004AD720
 CObjectId CArea::GetNearest(const Vector& vPosition, unsigned long nObjectType, float fRange, unsigned char nNth)
 {
     return g_pAppBase->GetCampaign()->GetNearest(m_oidSelf.GetArea(), vPosition, nObjectType, fRange, nNth);
 }
-
 // PC 0x004AD770
 int CArea::GetAllInRange(const Vector& vPosition, unsigned long nObjectType, float fRange, CObjectId** ppList, int bSelectable)
 {
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
     return pCampaign->GetAllInRange(m_oidSelf.GetArea(), vPosition, nObjectType, fRange, ppList, TRUE, FALSE);
 }
-
 // PC 0x004AD7B0
 CObjectId CArea::GetNearestSelectable(const Vector& vPosition, float fRange, int& nCount, float fAngle, CObjectId oidExclude, int bHostile)
 {
     return g_pAppBase->GetCampaign()->GetNearestSelectable(m_oidSelf.GetArea(), vPosition, fRange, nCount, fAngle, oidExclude, bHostile);
 }
-
 // PC 0x004AD810
 CGameObject* CArea::GetFirstObject(unsigned long nObjectFilter, unsigned long& nIterator)
 {
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
     return pCampaign->GetFirst(m_oidSelf.GetArea(), nObjectFilter, (unsigned int&)nIterator);
 }
-
 // PC 0x004AD850
 CGameObject* CArea::GetNextObject(unsigned long nObjectFilter, unsigned long& nIterator)
 {
@@ -2313,9 +2320,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
     Vector vAway(0.0f, 0.0f, 0.0f);
     Vector vSafe(0.0f, 0.0f, 0.0f);
     if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
-    {
         return FALSE;
-    }
 
     // Every creature standing on the path steps aside
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
@@ -2365,9 +2370,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
             }
             pObject = g_pAppBase->GetCampaign()->GetNext(g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex(), OBJECT_TYPE_CREATURE, nIterator);
             if (!pObject)
-            {
                 break;
-            }
         }
     }
     return TRUE;
@@ -2375,7 +2378,6 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
 // The surface materials whose footsteps a room can replace
 #define SURFACE_MATERIAL_DIRT       1
 #define SURFACE_MATERIAL_WATER      11
-//
 // PC 0x004B03E0
 void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
 {
@@ -2386,9 +2388,7 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
     cRoom.m_cResRef.CopyToString(sSection);
     char* szSection = cParser.FindSection(sSection.CStr(), TRUE);
     if (szSection == NULL)
-    {
         return;
-    }
     float fX;
     float fY;
     float fZ;

@@ -2707,7 +2707,9 @@ BOOL CSoundBank::RegisterCutsceneNotification(unsigned int nCue)
 BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue** ppCue, int bMusic, int bSlowMode, unsigned int& nResult)
 {
     nResult = 0;
-    if (!g_pExoSound->m_bAudioStarted || m_pData == NULL)
+    if (!g_pExoSound->m_bAudioStarted)
+        return FALSE;
+    if (m_pData == NULL)
         return FALSE;
 
     bool bDelayed = false;

@@ -25,6 +25,7 @@ struct CWorldMapAreaStorage
     int m_nReserved776;                     // +776, not named yet
     int m_bFlipped;                         // +780, the area map is turned 180 degrees
     float m_fExploreThreshold;              // +784
+    BOOL IsExplored() const { return m_fExploreThreshold > 0.95f; }
 };
 
 ///////////////////////////////////////////////////////////////////////////////

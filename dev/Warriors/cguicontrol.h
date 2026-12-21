@@ -235,7 +235,7 @@ public:
     int GetUserData()
     {
         return m_nUserData;
-    } void SetUserData(int nUserData) { m_nUserData = nUserData; }
+    } void SetUserData(int nUserData) { m_nUserData = nUserData; } void AddEventFade(float fFrom, float fTo, float fStep, float fDuration, float fDelay, GuiEventType nType) { m_cEventScheduler.AddEventFade(fFrom, fTo, fStep, fDuration, fDelay, nType); }
     int GetID() const { return m_nID; }
     CGuiObject* GetParent() { return m_pParent; }
 
@@ -320,7 +320,7 @@ public:
     virtual CGuiLabel* AsLabel()
     {
         return this;
-    }
+    } void SetEdgeImage(const CResRef& cImage) { m_cBorder.m_cParams.SetEdgeImage(cImage); } void SetCornerImage(const CResRef& cImage) { m_cBorder.m_cParams.SetCornerImage(cImage); }
     virtual void Initialize(const CGuiExtent& cExtent,
                             const CGuiTextParams& cText,
                             const CGuiBorderParams& cBorder);

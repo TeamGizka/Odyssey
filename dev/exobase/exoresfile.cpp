@@ -1869,7 +1869,11 @@ CKeyTableEntry* CExoKeyTable::FindKey(const CResRef& cResRef, unsigned short nTy
     CKeyTableEntry* pEntry = NULL;
     BOOL bWrapped = FALSE;
 
-    if (cResRef == "" || m_nTableEntries == 0)
+    if (cResRef == "")
+    {
+        return NULL;
+    }
+    if (m_nTableEntries == 0)
     {
         return NULL;
     }
@@ -2269,10 +2273,6 @@ void CExoResFile::AddRefCount()
     m_nRefCount++;
 }
 
-//
-//
-//
-//
 //
 //
 //
@@ -3843,14 +3843,14 @@ BOOL CExoResourceImageFile::CompleteBackgroundLoad()
 //
 //
 //
-//
-//
-//
-//
 // PC 0x00661270
 BOOL CExoResourceImageFile::OpenFileBackgroundLoad(BOOL bFlag)
 {
-    if (m_bLoaded || m_bBackgroundLoading)
+    if (m_bLoaded)
+    {
+        return TRUE;
+    }
+    if (m_bBackgroundLoading)
     {
         return TRUE;
     }
@@ -3906,6 +3906,16 @@ BOOL CExoResourceImageFile::IsBackgroundLoadComplete()
     return m_pExoFile->ReadAsyncComplete(FALSE);
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -4019,16 +4029,6 @@ BOOL CExoResourceImageFile::OpenFile()
     return FALSE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

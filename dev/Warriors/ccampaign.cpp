@@ -285,7 +285,11 @@ int CCampaign::CopyToInProgress(const CExoString& sName, int bCopy)
     sSaveFile.Format("SAVE:%s\\save.sac", sName.CStr());
     CExoFile cFile(sSaveFile, 0xFFFF, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
     unsigned int nFiles;
-    if (!cFile.FileOpened() || cFile.Read(&nFiles, 4, 1) != 4)
+    if (!cFile.FileOpened())
+    {
+        return 3;
+    }
+    if (cFile.Read(&nFiles, 4, 1) != 4)
     {
         return 3;
     }
@@ -704,7 +708,7 @@ void CCampaign::DeactivateMiniGame()
 // PC 0x004290E0
 void CCampaign::DeactivateCurrentArea()
 {
-    if (m_oidActiveArea.m_nId < OBJECT_INVALID)
+    if (m_pMiniGame == NULL && m_oidActiveArea.m_nId != CObjectId::INVALID_ID)
     {
         m_pCamera->SetBehavior(NULL, true);
 
@@ -714,7 +718,7 @@ void CCampaign::DeactivateCurrentArea()
 
         if (g_pAppBase->GetCombatState())
         {
-            g_pAppBase->DeactivateCombatMode(OBJECT_INVALID);
+            g_pAppBase->DeactivateCombatMode(CObjectId());
         }
 
         CGameObject* pObject;
@@ -1055,10 +1059,6 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
         UpdateScreen(FALSE, bPresent); \
     }
 
-//
-//
-//
-//
 //
 //
 //
@@ -2173,15 +2173,15 @@ void CCampaign::Update()
     if (!m_sPendingAreaTag.IsEmpty())
     {
         m_nPendingArea = GetAreaNumberByTag(m_sPendingAreaTag);
-        if (m_nPendingArea == -1)
+        if (m_nPendingArea != -1)
+        {
+            m_bPendingNewArea = TRUE;
+        }
+        else
         {
             m_sPendingAreaTag = "";
             m_sPendingWayPoint = "";
             m_nPendingArea = -1;
-        }
-        else
-        {
-            m_bPendingNewArea = TRUE;
         }
     }
 
@@ -2190,12 +2190,33 @@ void CCampaign::Update()
         if (m_nHexGridSize > 0)
         {
             m_nHexGridSize = 1;
-            EndCutscene(TRUE, FALSE, TRUE);
+            g_pAppBase->GetCampaign()->EndCutscene(TRUE, FALSE, TRUE);
         }
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_PLAYER_DEATH, 0);
-        g_pAppBase->m_bPauseRequested = TRUE;
-        g_pAppBase->m_bUnpauseRequested = FALSE;
+        g_pAppBase->RequestPause();
         m_bPlayerIsDeadTimer = FALSE;
+    }
+}
+
+//
+// PC 0x004249D0
+void CCampaign::CutscenePauseConversation()
+{
+    CGameObject* pObject = m_pConversationObject;
+    if (pObject)
+    {
+        if (pObject->GetConversationOwner() == m_pConversationObject->m_oidSelf.m_nId)
+        {
+            if (m_pConversationObject->GetCGameObject_AI()->m_bInConversation > 0)
+            {
+                CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
+                pAI->m_bInConversation++;
+            }
+            else
+            {
+                m_pConversationObject->GetCGameObject_AI()->m_bInConversation = TRUE;
+            }
+        }
     }
 }
 
@@ -2305,7 +2326,7 @@ void CCampaign::EndCutscene(int bClearActions, int bConversation, int bKeepCamer
     m_pCutsceneInput = NULL;
     g_pAppBase->EnableCombatInput(TRUE);
 
-    char* pBreadcrumbs = GetPlayerCreature()->m_pReserved2028;
+    char* pBreadcrumbs = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pReserved2028;
     if (pBreadcrumbs)
     {
         *(int*)(pBreadcrumbs + 160) = FALSE;
@@ -2313,12 +2334,12 @@ void CCampaign::EndCutscene(int bClearActions, int bConversation, int bKeepCamer
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONVERSATION_ENTRY);
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONVERSATION_REPLY);
     m_nHexGridSize = 0;
-    g_pAppBase->m_nFadeEndTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+    g_pAppBase->ResetIdleTime();
     GetPlayerCreature()->UpdateHeartbeatFeedback();
-    GetPlayerCreature()->SetStatus(STATUS_ALIGNMENT_CHANGED, FALSE, OBJECT_INVALID, 2.0f);
+    GetPlayerCreature()->SetStatus(STATUS_ALIGNMENT_CHANGED, TRUE, OBJECT_INVALID, 2.0f);
 
-    unsigned int nCreatures = GetTotalCreatureCount();
-    for (unsigned int nIndex = 0; nIndex < nCreatures; nIndex++)
+    int nCreatures = GetTotalCreatureCount();
+    for (int nIndex = 0; nIndex < nCreatures; nIndex++)
     {
         CCreature* pCreature = GetTotalCreature(nIndex);
         if (pCreature)
@@ -2427,7 +2448,7 @@ void CCampaign::SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, u
         {
             unsigned long nHintsUsed = g_pAppBase->GetCampaign()->GetHintsUsedByTag(pArea->m_sTag);
             (g_pAppBase->GetGuiManager()->GetLoadingScreen())->m_nHintsUsed = nHintsUsed;
-            (g_pAppBase->GetGuiManager()->GetLoadingScreen())->m_sAreaTag = pArea->m_sTag;
+            (g_pAppBase->GetGuiManager()->GetLoadingScreen())->SetAreaTag(pArea->m_sTag);
             if (g_pScene)
             {
                 CExoString sImage;
@@ -3710,27 +3731,6 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0042CF20
 void CCampaign::LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bool bUnused1, int nUnused2, bool bUnused3, int* pStats, int nMission)
 {
@@ -3875,8 +3875,8 @@ void CCampaign::ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTa
     if (!bFromMenu)
     {
         // Remember where the player goes back to, and save the game behind the minigame
-        g_pAppBase->GetCampaign()->GetPlayerCreature()->m_sMiniGameAreaTag = CExoString(sAreaTag.CStr());
-        g_pAppBase->GetCampaign()->GetPlayerCreature()->m_sMiniGameWaypoint = CExoString(sWaypoint.CStr());
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->SetMiniGameAreaTag(sAreaTag.CStr());
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->SetMiniGameWaypoint(sWaypoint.CStr());
         g_pAppBase->GetCampaign()->GetPlayerCreature()->ClearPassiveSelection(TRUE);
         g_pAppBase->GetCampaign()->Save(CAMPAIGN_INPROGRESS, SAVETYPE_INPROGRESS);
     }
@@ -3998,15 +3998,9 @@ unsigned long CCampaign::FindObjectInTagLookup(const CExoString& sTag, unsigned 
     unsigned long nHash = CExoHash::Hash(sTag.CStr(), (unsigned int)-1);
     unsigned long nHigh = m_nTagLookupSize;
     unsigned long nLow = 0;
-    if (!nHigh)
+    while (nHigh > nLow)
     {
-        return OBJECT_INVALID;
-    }
-
-    unsigned long nMiddle;
-    for (;;)
-    {
-        nMiddle = (nHigh + nLow) >> 1;
+        unsigned long nMiddle = (nLow + nHigh) >> 1;
         if (m_pTagLookup[nMiddle]->m_nHash > nHash)
         {
             nHigh = nMiddle;
@@ -4017,74 +4011,80 @@ unsigned long CCampaign::FindObjectInTagLookup(const CExoString& sTag, unsigned 
         }
         else
         {
-            break;
-        }
-        if (nHigh <= nLow)
-        {
-            return OBJECT_INVALID;
-        }
-    }
-
-    unsigned long nCount = nNth;
-    if (m_pTagLookup[nMiddle]->m_sTag == sTag)
-    {
-        if (nObjectType)
-        {
-            CObjectId oidObject(m_pTagLookup[nMiddle]->m_oidObject);
-            CGameObject* pObject = GetGameObject(oidObject);
-            if (pObject && pObject->m_oidSelf.GetObjectType() == (unsigned long)nObjectType)
+            if (m_pTagLookup[nMiddle]->m_sTag == sTag)
             {
-                if (!nNth)
+                if (nObjectType)
                 {
-                    return m_pTagLookup[nMiddle]->m_oidObject;
+                    CObjectId oidObject(m_pTagLookup[nMiddle]->m_oidObject);
+                    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
+                    if (pObject && pObject->m_oidSelf.GetObjectType() == (unsigned long)nObjectType)
+                    {
+                        if (!nNth)
+                        {
+                            return m_pTagLookup[nMiddle]->m_oidObject;
+                        }
+                        nNth--;
+                    }
                 }
-                nCount = nNth - 1;
-            }
-        }
-        else
-        {
-            if (!nNth)
-            {
-                return m_pTagLookup[nMiddle]->m_oidObject;
-            }
-            nCount = nNth - 1;
-        }
-    }
-
-    for (nMiddle++, nHash++; nMiddle < m_nTagLookupSize; nMiddle++, nHash++)
-    {
-        if (m_pTagLookup[nMiddle]->m_nHash != nHash)
-        {
-            return OBJECT_INVALID;
-        }
-        if (m_pTagLookup[nMiddle]->m_sTag == sTag)
-        {
-            if (nObjectType)
-            {
-                CObjectId oidObject(m_pTagLookup[nMiddle]->m_oidObject);
-                CGameObject* pObject = GetGameObject(oidObject);
-                if (pObject && pObject->m_oidSelf.GetObjectType() == (unsigned long)nObjectType)
+                else
                 {
-                    if (!nCount)
+                    if (!nNth)
                     {
                         return m_pTagLookup[nMiddle]->m_oidObject;
                     }
-                    nCount--;
+                    nNth--;
                 }
             }
-            else
+            for (nMiddle++, nHash++; nMiddle < m_nTagLookupSize; nMiddle++, nHash++)
             {
-                if (!nCount)
+                if (m_pTagLookup[nMiddle]->m_nHash != nHash)
                 {
-                    return m_pTagLookup[nMiddle]->m_oidObject;
+                    return OBJECT_INVALID;
                 }
-                nCount--;
+                if (m_pTagLookup[nMiddle]->m_sTag == sTag)
+                {
+                    if (nObjectType)
+                    {
+                        CObjectId oidObject(m_pTagLookup[nMiddle]->m_oidObject);
+                        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
+                        if (pObject && pObject->m_oidSelf.GetObjectType() == (unsigned long)nObjectType)
+                        {
+                            if (!nNth)
+                            {
+                                return m_pTagLookup[nMiddle]->m_oidObject;
+                            }
+                            nNth--;
+                        }
+                    }
+                    else
+                    {
+                        if (!nNth)
+                        {
+                            return m_pTagLookup[nMiddle]->m_oidObject;
+                        }
+                        nNth--;
+                    }
+                }
             }
+            return OBJECT_INVALID;
         }
     }
     return OBJECT_INVALID;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -4657,26 +4657,26 @@ CCutsceneCamera* CCampaign::GetCutsceneCameraBehavior()
     return NULL;
 }
 
-// PC 0x004249D0
-void CCampaign::CutscenePauseConversation()
-{
-    CGameObject* pObject = m_pConversationObject;
-    if (pObject)
-    {
-        if (pObject->GetConversationOwner() == m_pConversationObject->m_oidSelf.m_nId)
-        {
-            if (m_pConversationObject->GetCGameObject_AI()->m_bInConversation > 0)
-            {
-                CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
-                pAI->m_bInConversation++;
-            }
-            else
-            {
-                m_pConversationObject->GetCGameObject_AI()->m_bInConversation = TRUE;
-            }
-        }
-    }
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 // PC 0x0042B3C0
 void CCampaign::CutsceneCameraAnimation(CExoString& sModel, CExoString& sAnimation, float fFOV, bool bLoopingAnimation, bool bPauseConversation)
@@ -5073,20 +5073,19 @@ void CCampaign::CutsceneStuntModelAnimation(CObjectId& oidTarget, CExoString& sM
 // PC 0x0042B750
 void CCampaign::StartPlayerIsDeadTimer()
 {
+    Vector vColor(0.0f, 0.0f, 0.0f);
     m_bPlayerIsDeadTimer = TRUE;
     m_nPlayerIsDeadTime = g_nCurrentUpdate + 63;
-    StartCutscene(OBJECT_INVALID, TRUE, FALSE, -1.0f, -1.0f, FALSE);
-    g_pAppBase->GetGuiManager()->SetFade(FALSE, 0.5f, 1.5f, Vector(0.0f, 0.0f, 0.0f));
+    g_pAppBase->GetCampaign()->StartCutscene(CObjectId::INVALID_OID, TRUE, FALSE, -1.0f, -1.0f, FALSE);
+    g_pAppBase->GetGuiManager()->SetFade(FALSE, 0.5f, 1.5f, vColor);
 }
 
 // PC 0x0042B800
 CGameEffect* CCampaign::Create2DAEffectByAnimation(int nAnimation, unsigned int nStyle)
 {
     int n2DAEffect = g_pAppBase->GetCombat()->GetMove2DAEffect(nAnimation, nStyle);
-    if (n2DAEffect <= 0)
+    if (n2DAEffect > 0)
     {
-        return NULL;
-    }
 
     CGameEffect* pEffect = Create2DAEffect(n2DAEffect, g_pAppBase->GetCombat()->GetMoveEffectParameter(nAnimation, nStyle));
     if (pEffect->GetDurationType())
@@ -5102,6 +5101,8 @@ CGameEffect* CCampaign::Create2DAEffectByAnimation(int nAnimation, unsigned int 
     }
     pEffect->m_nSubType &= ~CGameEffect::SUBTYPE_MAGICAL;
     return pEffect;
+}
+return NULL;
 }
 
 // PC 0x00424C30
@@ -5142,7 +5143,6 @@ CGameEffect* CCampaign::Create2DAEffect(int n2DAEffect, int nRowIndex)
     return pEffect;
 }
 
-//
 //
 //
 //
@@ -5753,7 +5753,6 @@ void CCampaign::RestoreFXStates(float fTime, int nBlendType)
 //
 //
 //
-//
 // PC 0x00426630
 static void CutsceneCameraScriptEvent(CAurObject* pObject, char* sEvent, void* pCampaign, void* pUnused)
 {
@@ -5764,12 +5763,13 @@ static void CutsceneCameraScriptEvent(CAurObject* pObject, char* sEvent, void* p
 void CCampaign::CutsceneCamExecuteScriptEvent(char* sEvent)
 {
     CExoString sScript(sEvent);
-    if (!(m_nHexGridSize > 0 && sScript.Find("script_") != -1))
+    if (m_nHexGridSize <= 0 || sScript.Find("script_") == -1)
     {
         return;
     }
     sScript = sScript.SubString(sScript.Find('_') + 1, -1);
-    EXOASSERTMSG(g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetActiveArea()->m_oidSelf.GetId(), TRUE), (CExoString("Bad script ") + sScript).CStr());
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    EXOASSERTMSG(pVirtualMachine->RunScript(&sScript, GetActiveArea()->m_oidSelf.GetId(), TRUE), (CExoString("Bad script ") + sScript).CStr());
 }
 
 // PC 0x00425930
@@ -5819,7 +5819,7 @@ void CCampaign::CutsceneEnableAllTriggers(int bEnable)
 {
     if (bEnable == TRUE)
     {
-        while (m_lDisabledTriggers.GetHead())
+        while (m_lDisabledTriggers.GetHeadPos() != NULL)
         {
             CObjectId* pId = (CObjectId*)m_lDisabledTriggers.RemoveHead();
             CGameObject* pObject = GetGameObject(*pId);
@@ -5870,8 +5870,8 @@ void CCampaign::SetPendingNewArea(const CExoString& sAreaTag, const CExoString& 
 // PC 0x0042D530
 int CCampaign::PolymorphPlayerToHenchman(int nHenchman)
 {
-    int bPolymorphed = GetPlayerCreature()->m_bLevelUpDisabled;
-    if (nHenchman == -1 && bPolymorphed)
+    CPlayerCreature* pPlayer = GetPlayerCreature();
+    if (nHenchman == -1 && pPlayer->m_bLevelUpDisabled)
     {
         CExoString sPlayerFile("polyplayer");
         if (!ImportPlayer(sPlayerFile, -1))
@@ -6133,7 +6133,7 @@ int CCampaign::PolymorphPlayerToHenchman(int nHenchman)
         return TRUE;
     }
 
-    if (!bPolymorphed)
+    if (!pPlayer->m_bLevelUpDisabled)
     {
         CExoString sPlayerFile("polyplayer");
         if (!ExportPlayer(sPlayerFile))
@@ -6161,10 +6161,11 @@ int CCampaign::PolymorphPlayerToHenchman(int nHenchman)
         EXOASSERTMSG(FALSE, "Failed to import henchman data when polymorphing into a hench!");
         return FALSE;
     }
-    CPlayerCreature* pPlayer = GetPlayerCreature();
+    pPlayer = GetPlayerCreature();
     if (pPlayer->m_nCombatState)
     {
-        pPlayer->m_pCombatAnimation->StartStyleSwitchAnimations(pPlayer->GetCurrentStyle(), pPlayer->GetCurrentStyleLevel(), pPlayer->GetCurrentStyleIndex(), TRUE);
+        CCombatAnimation* pCombatAnimation = pPlayer->m_pCombatAnimation;
+    pCombatAnimation->StartStyleSwitchAnimations(pPlayer->GetCurrentStyle(), pPlayer->GetCurrentStyleLevel(), pPlayer->GetCurrentStyleIndex(), TRUE);
     }
     pPlayer->m_bLevelUpDisabled = TRUE;
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
@@ -6368,28 +6369,27 @@ void CCampaign::StopLastConversationVO(unsigned short nAnimation)
         if (pSpeaker->AsCCreature())
         {
             BOOL bDead;
-            if (pSpeaker->AsCCreature()->GetStatus(STATUS_STUNNED) || pSpeaker->AsCCreature()->GetStatus(STATUS_KNOCKED_DOWN))
-            {
-                bDead = TRUE;
-            }
-            else
+            CCreature* pCreature = pSpeaker->AsCCreature();
+            if (!pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
             {
                 bDead = FALSE;
                 pSpeaker->AsCCreature()->SetAnimation(nAnimation, 1.0f, 0, 0, 0);
             }
+            else
+            {
+                bDead = TRUE;
+            }
             pSpeaker->AsCCreature()->StopLipSync();
             if (!bDead)
             {
-                int nEmotion;
                 if (pSpeaker->GetConversationOwner() == OBJECT_INVALID && pSpeaker->m_sTag == "j00h_wflower")
                 {
-                    nEmotion = 0;
+                    pSpeaker->AsCCreature()->SetEmotion((ECreatureEmotions)0, 0, 0.0f);
                 }
                 else
                 {
-                    nEmotion = pSpeaker->AsCCreature()->m_nReserved1840;
+                    pSpeaker->AsCCreature()->SetEmotion((ECreatureEmotions)pSpeaker->AsCCreature()->m_nReserved1840, 0, 0.0f);
                 }
-                pSpeaker->AsCCreature()->SetEmotion((ECreatureEmotions)nEmotion, 0, 0.0f);
             }
         }
     }

@@ -772,8 +772,19 @@ CAurObject* Gob::HitCheckPart(CAurPart* pPart, Vector vStart, Vector vEnd, Vecto
         pInfo = &DefaultHitInfo;
         pInfo->Reset(0, 0);
     }
-    if (!m_pModel || IsAllRooms() || (pInfo->m_bUseIgnoreHitCheck && GetObjectFlags(GOB_FLAG_IGNORE_HIT_CHECK)) ||
-        (pInfo->m_bIgnoreFaded && m_fAlpha <= 0.25f))
+    if (!m_pModel)
+    {
+        return 0;
+    }
+    if (IsAllRooms())
+    {
+        return 0;
+    }
+    if ((pInfo->m_bUseIgnoreHitCheck && GetObjectFlags(GOB_FLAG_IGNORE_HIT_CHECK)))
+    {
+        return 0;
+    }
+    if ((pInfo->m_bIgnoreFaded && m_fAlpha <= 0.25f))
     {
         return 0;
     }
@@ -3340,8 +3351,19 @@ CAurObject* Gob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pI
         pInfo = &DefaultHitInfo;
         pInfo->Reset(0, 0);
     }
-    if (!m_pModel || IsAllRooms() || (pInfo->m_bUseIgnoreHitCheck && GetObjectFlags(GOB_FLAG_IGNORE_HIT_CHECK)) ||
-        (pInfo->m_bIgnoreFaded && m_fAlpha <= 0.25f))
+    if (!m_pModel)
+    {
+        return 0;
+    }
+    if (IsAllRooms())
+    {
+        return 0;
+    }
+    if ((pInfo->m_bUseIgnoreHitCheck && GetObjectFlags(GOB_FLAG_IGNORE_HIT_CHECK)))
+    {
+        return 0;
+    }
+    if ((pInfo->m_bIgnoreFaded && m_fAlpha <= 0.25f))
     {
         return 0;
     }
