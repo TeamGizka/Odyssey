@@ -111,7 +111,7 @@ public:
     int m_nReserved120;                     // +120, not named yet
     int m_nAggressiveness;                  // +124
     CCombatAIQueue* m_pCombatQueue;         // +128
-    CExoArrayList<CExoString> m_lReserved132; // +132, not named yet
+    CExoArrayList<CExoArrayList<int> > m_lReserved132; // +132, not named yet
     int m_nDamageRangeLow;                  // +144
     int m_nDamageRangeHigh;                 // +148
     float m_fMinAttackRange;                // +152

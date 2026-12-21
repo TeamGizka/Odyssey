@@ -7940,7 +7940,7 @@ int CVirtualMachineCommands::ExecuteCommandGetConversationResref(int nCommandId,
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject != NULL && pObject->GetCGameObject_AI() != NULL)
     {
-        sResRef = pObject->GetCGameObject_AI()->GetConversationResref().GetResRefStr();
+        sResRef = pObject->GetCGameObject_AI()->GetCurrentConversationResRef().GetResRefStr();
     }
     if (!pVirtualMachine->StackPushString(sResRef))
     {
