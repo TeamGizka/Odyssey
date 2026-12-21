@@ -111,4 +111,27 @@ public:
     int m_nReserved540;                     // +540, not named yet
 };
 
+// The two sets of actions a button can be given
+#define GAMEOPTIONS_TYPE_EXPLORE            0
+#define GAMEOPTIONS_TYPE_COMBAT             1
+
+// the actions outside combat
+#define GAMEOPTIONS_EXPLORE_EXPLORE     0
+#define GAMEOPTIONS_EXPLORE_CHI_HEAL    1
+#define GAMEOPTIONS_EXPLORE_STAND_STILL 2
+#define GAMEOPTIONS_EXPLORE_TARGET_LEFT 5
+#define GAMEOPTIONS_EXPLORE_TARGET_RIGHT 6
+#define GAMEOPTIONS_EXPLORE_FOCUS       7
+#define GAMEOPTIONS_EXPLORE_PAUSE       9
+
+// the actions in combat
+#define GAMEOPTIONS_COMBAT_ATTACK       0
+#define GAMEOPTIONS_COMBAT_STRONG_ATTACK 1
+#define GAMEOPTIONS_COMBAT_BLOCK        2
+#define GAMEOPTIONS_COMBAT_CHI_HEAL     3
+#define GAMEOPTIONS_COMBAT_CHI_STRIKE   4
+#define GAMEOPTIONS_COMBAT_FOCUS        5
+#define GAMEOPTIONS_COMBAT_TARGET_RIGHT 6
+#define GAMEOPTIONS_COMBAT_TARGET_LEFT  7
+
 #endif

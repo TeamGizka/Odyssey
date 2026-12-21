@@ -6,10 +6,11 @@
 
 MdlNodeTrigger global_nodetrigger("trigger");
 
+// PC 0x00617480
 MdlNodeTrigger::MdlNodeTrigger(char* sName)
     : MdlNode(sName)
 {
-    m_nNodeType = MDLNODE_TRIGGER_ID;
+    m_nNodeType = (short)MDLNODE_TRIGGER_ID;
 }
 
 Part* MdlNodeTrigger::InternalCreateInstance()

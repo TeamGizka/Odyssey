@@ -446,38 +446,38 @@ void CAppBase::CheckForDemoRebootInfoFromXBox()
 // PC 0x00409DF0
 void CAppBase::HandlePlaceableInput(const CActionTrigger* pTrigger)
 {
-    if (pTrigger[1].m_nState == -1)
+    if (pTrigger[PLACEABLEACTION_MOVE_X].m_nState == -1)
     {
         CArtPlaceable::m_pInputPlaceable->Use("left", 1, FALSE);
     }
-    else if (pTrigger[1].m_nState == 1)
+    else if (pTrigger[PLACEABLEACTION_MOVE_X].m_nState == 1)
     {
         CArtPlaceable::m_pInputPlaceable->Use("right", 1, FALSE);
     }
-    else if (pTrigger[2].m_nState == -1)
+    else if (pTrigger[PLACEABLEACTION_MOVE_Y].m_nState == -1)
     {
         CArtPlaceable::m_pInputPlaceable->Use("down", 1, FALSE);
     }
-    else if (pTrigger[2].m_nState == 1)
+    else if (pTrigger[PLACEABLEACTION_MOVE_Y].m_nState == 1)
     {
         CArtPlaceable::m_pInputPlaceable->Use("up", 1, FALSE);
     }
-    else if (pTrigger[5].m_nState == -1)
+    else if (pTrigger[PLACEABLEACTION_LOOK_Y].m_nState == -1)
     {
         CArtPlaceable::m_pInputPlaceable->Use("closed", 1, FALSE);
     }
-    else if (pTrigger[5].m_nState == 1)
+    else if (pTrigger[PLACEABLEACTION_LOOK_Y].m_nState == 1)
     {
         CArtPlaceable::m_pInputPlaceable->Use("open", 1, FALSE);
     }
     else
     {
-        if (pTrigger[3].m_nState)
+        if (pTrigger[PLACEABLEACTION_PAUSE].m_nState)
         {
             m_bPauseRequested = !m_bGamePaused;
             m_bUnpauseRequested = TRUE;
         }
-        if (pTrigger[0].m_nState)
+        if (pTrigger[PLACEABLEACTION_EXIT].m_nState)
             CArtPlaceable::RelinquishInput();
     }
 }
@@ -2893,111 +2893,111 @@ void CAppBase::DeactivateFocusMode(int bInstant, int bForce)
 // PC 0x0040D010
 void CAppBase::SetEventDescriptions()
 {
-    m_cXbInput.m_cMovieInput.MapControl(CONTROL_START, 0, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cMovieInput.MapControl(CONTROL_A, 1, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cMovieInput.MapControl(CONTROL_B, 1, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cMovieInput.MapControl(CONTROL_START, MOVIEACTION_START, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cMovieInput.MapControl(CONTROL_A, MOVIEACTION_SKIP, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cMovieInput.MapControl(CONTROL_B, MOVIEACTION_SKIP, INPUT_MODE_BUTTON);
     m_cXbInput.m_cMinigameInput.MapControl(CONTROL_THUMB_LY, MGACTION_MOVE_Y, INPUT_MODE_ANALOG);
     m_cXbInput.m_cMinigameInput.MapControl(CONTROL_DPAD_UP, MGACTION_MOVE_Y, INPUT_MODE_ANALOG);
     m_cXbInput.m_cMinigameInput.MapControl(CONTROL_DPAD_DOWN, MGACTION_MOVE_Y, INPUT_MODE_ANALOG);
     m_cXbInput.m_cMinigameInput.MapControl(CONTROL_THUMB_LX, MGACTION_MOVE_X, INPUT_MODE_ANALOG);
     m_cXbInput.m_cMinigameInput.MapControl(CONTROL_DPAD_LEFT, MGACTION_MOVE_X, INPUT_MODE_ANALOG);
     m_cXbInput.m_cMinigameInput.MapControl(CONTROL_DPAD_RIGHT, MGACTION_MOVE_X, INPUT_MODE_ANALOG);
-    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_A, 0, INPUT_MODE_STATE);
-    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_X, 7, INPUT_MODE_STATE);
-    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_Y, 8, INPUT_MODE_STATE);
-    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_BACK, 4, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_START, 9, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_LEFT_TRIGGER, 3, INPUT_MODE_STATE);
-    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_RIGHT_TRIGGER, 6, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_THUMB_LY, 10, INPUT_MODE_ANALOG);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_DPAD_UP, 24, INPUT_MODE_TRANSITION);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_DPAD_DOWN, 20, INPUT_MODE_TRANSITION);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_THUMB_LX, 17, INPUT_MODE_ANALOG);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_DPAD_LEFT, 21, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_DPAD_RIGHT, 22, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_DPAD_UP, 23, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_DPAD_DOWN, 20, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_DPAD_LEFT, 21, INPUT_MODE_TRANSITION);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_DPAD_RIGHT, 23, INPUT_MODE_TRANSITION);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_THUMB_RY, 3, INPUT_MODE_ANALOG);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_THUMB_RX, 2, INPUT_MODE_ANALOG);
-    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(0, 0), 0, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(0, 2), 13, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(0, 9), 19, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(0, 7), 18, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_START, 16, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(0, 1), 7, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_RIGHT_THUMB, 6, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_QUICK_1, 34, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_QUICK_4, 35, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_11, 36, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_12, 37, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_13, 38, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_14, 39, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_15, 40, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_1, 24, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_2, 25, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_3, 26, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_4, 27, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_5, 28, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_6, 29, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_7, 30, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_8, 31, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_9, 32, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_10, 33, INPUT_MODE_STATE);
-    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(0, 5), 15, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(0, 6), 14, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cPCInput.MapControl(CONTROL_BACK, 11, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_THUMB_LY, 15, INPUT_MODE_ANALOG);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_THUMB_LX, 19, INPUT_MODE_ANALOG);
-    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(1, 0), 17, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(1, 2), 0, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(1, 1), 14, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(1, 5), 11, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_START, 18, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(1, 3), 13, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(1, 4), 3, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(1, 6), 25, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(1, 7), 26, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_THUMB_RY, 1, INPUT_MODE_ANALOG);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_THUMB_RX, 2, INPUT_MODE_ANALOG);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_BACK, 16, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_14, 41, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_1, 28, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_2, 29, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_3, 30, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_4, 31, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_5, 32, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_6, 33, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_7, 34, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_8, 35, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_9, 36, INPUT_MODE_STATE);
-    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_10, 37, INPUT_MODE_STATE);
-    m_cXbInput.m_cGUIInput.MapControl(CONTROL_THUMB_LY, 27, INPUT_MODE_TRANSITION);
-    m_cXbInput.m_cGUIInput.MapControl(CONTROL_THUMB_LX, 15, INPUT_MODE_TRANSITION);
-    m_cXbInput.m_cGUIInput.MapControl(CONTROL_THUMB_RY, 28, INPUT_MODE_TRANSITION);
-    m_cXbInput.m_cGUIInput.MapControl(CONTROL_THUMB_RX, 16, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_A, MGACTION_FIRE_AIR, INPUT_MODE_STATE);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_X, MGACTION_FIRE_SPECIAL, INPUT_MODE_STATE);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_Y, MGACTION_BUTTON_Y, INPUT_MODE_STATE);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_BACK, MGACTION_PAUSE, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_START, MGACTION_OPTIONS, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_LEFT_TRIGGER, MGACTION_PREVIOUS_SPECIAL, INPUT_MODE_STATE);
+    m_cXbInput.m_cMinigameInput.MapControl(CONTROL_RIGHT_TRIGGER, MGACTION_NEXT_SPECIAL, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_THUMB_LY, PCACTION_MOVE_Y, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_DPAD_UP, COMBATACTION_STYLE_UP, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_DPAD_DOWN, COMBATACTION_STYLE_DOWN, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_THUMB_LX, PCACTION_MOVE_X, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_DPAD_LEFT, PCACTION_STYLE_LEFT, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_DPAD_RIGHT, PCACTION_STYLE_RIGHT, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_DPAD_UP, PCACTION_STYLE_UP, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_DPAD_DOWN, PCACTION_STYLE_DOWN, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_DPAD_LEFT, COMBATACTION_STYLE_LEFT, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_DPAD_RIGHT, COMBATACTION_STYLE_RIGHT, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_THUMB_RY, PCACTION_LOOK_Y, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_THUMB_RX, PCACTION_LOOK_X, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_EXPLORE, GAMEOPTIONS_EXPLORE_EXPLORE), PCACTION_EXPLORE, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_EXPLORE, GAMEOPTIONS_EXPLORE_STAND_STILL), PCACTION_STAND_STILL, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_EXPLORE, GAMEOPTIONS_EXPLORE_PAUSE), PCACTION_PAUSE, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_EXPLORE, GAMEOPTIONS_EXPLORE_FOCUS), PCACTION_FOCUS, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_START, PCACTION_MENU, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_EXPLORE, GAMEOPTIONS_EXPLORE_CHI_HEAL), PCACTION_CHI_HEAL, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_RIGHT_THUMB, PCACTION_FREE_LOOK, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_QUICK_1, PCACTION_QUICK_1, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_QUICK_4, PCACTION_AMULET, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_11, PCACTION_HENCHMEN, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_12, PCACTION_JOURNAL, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_13, PCACTION_MINI_MAP, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_14, PCACTION_QUICK_LOAD, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_15, PCACTION_QUICK_SAVE, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_1, PCACTION_FIGHT_STYLE_1, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_2, PCACTION_FIGHT_STYLE_2, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_3, PCACTION_FIGHT_STYLE_3, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_4, PCACTION_FIGHT_STYLE_4, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_5, PCACTION_FIGHT_STYLE_5, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_6, PCACTION_FIGHT_STYLE_6, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_7, PCACTION_FIGHT_STYLE_7, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_8, PCACTION_FIGHT_STYLE_8, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_9, PCACTION_FIGHT_STYLE_9, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_KEY_10, PCACTION_FIGHT_STYLE_10, INPUT_MODE_STATE);
+    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_EXPLORE, GAMEOPTIONS_EXPLORE_TARGET_LEFT), PCACTION_TARGET_LEFT, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_EXPLORE, GAMEOPTIONS_EXPLORE_TARGET_RIGHT), PCACTION_TARGET_RIGHT, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPCInput.MapControl(CONTROL_BACK, PCACTION_RESET_CAMERA, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_THUMB_LY, COMBATACTION_MOVE_Y, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_THUMB_LX, COMBATACTION_MOVE_X, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_COMBAT, GAMEOPTIONS_COMBAT_ATTACK), COMBATACTION_ATTACK, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_COMBAT, GAMEOPTIONS_COMBAT_BLOCK), COMBATACTION_BLOCK, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_COMBAT, GAMEOPTIONS_COMBAT_STRONG_ATTACK), COMBATACTION_STRONG_ATTACK, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_COMBAT, GAMEOPTIONS_COMBAT_FOCUS), COMBATACTION_FOCUS, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_START, COMBATACTION_MENU, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_COMBAT, GAMEOPTIONS_COMBAT_CHI_HEAL), COMBATACTION_CHI_HEAL, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_COMBAT, GAMEOPTIONS_COMBAT_CHI_STRIKE), COMBATACTION_CHI_STRIKE, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_COMBAT, GAMEOPTIONS_COMBAT_TARGET_RIGHT), COMBATACTION_TARGET_RIGHT, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(m_pGameOptions->GetInputIDForAction(GAMEOPTIONS_TYPE_COMBAT, GAMEOPTIONS_COMBAT_TARGET_LEFT), COMBATACTION_TARGET_LEFT, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_THUMB_RY, COMBATACTION_LOOK_Y, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_THUMB_RX, COMBATACTION_LOOK_X, INPUT_MODE_ANALOG);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_BACK, COMBATACTION_PAUSE, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_14, COMBATACTION_QUICK_LOAD, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_1, COMBATACTION_FIGHT_STYLE_1, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_2, COMBATACTION_FIGHT_STYLE_2, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_3, COMBATACTION_FIGHT_STYLE_3, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_4, COMBATACTION_FIGHT_STYLE_4, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_5, COMBATACTION_FIGHT_STYLE_5, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_6, COMBATACTION_FIGHT_STYLE_6, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_7, COMBATACTION_FIGHT_STYLE_7, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_8, COMBATACTION_FIGHT_STYLE_8, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_9, COMBATACTION_FIGHT_STYLE_9, INPUT_MODE_STATE);
+    m_cXbInput.m_cCombatInput.MapControl(CONTROL_KEY_10, COMBATACTION_FIGHT_STYLE_10, INPUT_MODE_STATE);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_THUMB_LY, GUIACTION_LSTICK_Y, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_THUMB_LX, GUIACTION_LSTICK_X, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_THUMB_RY, GUIACTION_RSTICK_Y, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_THUMB_RX, GUIACTION_RSTICK_X, INPUT_MODE_TRANSITION);
     m_cXbInput.m_cGUIInput.MapControl(CONTROL_A, GUIACTION_SELECT, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cGUIInput.MapControl(CONTROL_B, 6, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cGUIInput.MapControl(CONTROL_X, 11, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cGUIInput.MapControl(CONTROL_Y, 12, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_B, GUIACTION_BACK, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_X, GUIACTION_X, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_Y, GUIACTION_Y, INPUT_MODE_BUTTON);
     m_cXbInput.m_cGUIInput.MapControl(CONTROL_START, GUIACTION_START, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cGUIInput.MapControl(CONTROL_BACK, 7, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cGUIInput.MapControl(CONTROL_LEFT_TRIGGER, 20, INPUT_MODE_STATE);
-    m_cXbInput.m_cGUIInput.MapControl(CONTROL_RIGHT_TRIGGER, 24, INPUT_MODE_STATE);
-    m_cXbInput.m_cGUIInput.MapControl(CONTROL_WHITE, 10, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cGUIInput.MapControl(CONTROL_BLACK, 8, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cGUIInput.MapControl(CONTROL_MOUSE_LEFT, 0, INPUT_MODE_STATE);
-    m_cXbInput.m_cGUIInput.MapControl(CONTROL_MOUSE_MIDDLE, 1, INPUT_MODE_STATE);
-    m_cXbInput.m_cGUIInput.MapControl(CONTROL_MOUSE_RIGHT, 2, INPUT_MODE_STATE);
-    m_cXbInput.m_cGUIInput.MapControl(CONTROL_WHEEL_UP, 3, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cGUIInput.MapControl(CONTROL_WHEEL_DOWN, 4, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_THUMB_LY, 2, INPUT_MODE_TRANSITION);
-    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_THUMB_LX, 1, INPUT_MODE_TRANSITION);
-    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_THUMB_RY, 5, INPUT_MODE_TRANSITION);
-    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_THUMB_RX, 4, INPUT_MODE_TRANSITION);
-    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_B, 0, INPUT_MODE_BUTTON);
-    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_BACK, 3, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_BACK, GUIACTION_CANCEL, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_LEFT_TRIGGER, GUIACTION_LTRIGGER, INPUT_MODE_STATE);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_RIGHT_TRIGGER, GUIACTION_RTRIGGER, INPUT_MODE_STATE);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_WHITE, GUIACTION_WHITE, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_BLACK, GUIACTION_BLACK, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_MOUSE_LEFT, GUIACTION_MOUSE_LEFT, INPUT_MODE_STATE);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_MOUSE_MIDDLE, GUIACTION_MOUSE_MIDDLE, INPUT_MODE_STATE);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_MOUSE_RIGHT, GUIACTION_MOUSE_RIGHT, INPUT_MODE_STATE);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_WHEEL_UP, GUIACTION_WHEEL_UP, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cGUIInput.MapControl(CONTROL_WHEEL_DOWN, GUIACTION_WHEEL_DOWN, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_THUMB_LY, PLACEABLEACTION_MOVE_Y, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_THUMB_LX, PLACEABLEACTION_MOVE_X, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_THUMB_RY, PLACEABLEACTION_LOOK_Y, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_THUMB_RX, PLACEABLEACTION_LOOK_X, INPUT_MODE_TRANSITION);
+    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_B, PLACEABLEACTION_EXIT, INPUT_MODE_BUTTON);
+    m_cXbInput.m_cPlaceableInput.MapControl(CONTROL_BACK, PLACEABLEACTION_PAUSE, INPUT_MODE_BUTTON);
 }
 
 //

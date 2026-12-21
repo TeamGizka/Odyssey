@@ -13,17 +13,17 @@ class CResStruct;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-
+#define MGACTION_FIRE_AIR               0
+#define MGACTION_FIRE_GROUND            1
+#define MGACTION_PREVIOUS_SPECIAL       3
+#define MGACTION_PAUSE                  4
+#define MGACTION_NEXT_SPECIAL           6
+#define MGACTION_FIRE_SPECIAL           7
+#define MGACTION_BUTTON_Y               8
+#define MGACTION_OPTIONS                9
 #define MGACTION_MOVE_X                 2
 #define MGACTION_MOVE_Y                 11
+
 
 #define MG_NUM_SPECIALS                 3
 

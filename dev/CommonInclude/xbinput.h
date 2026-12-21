@@ -305,4 +305,105 @@ public:
     float m_fIdleTime;                      // +60072, the seconds of those frames
 };
 
+// The numbers of the actions, as CAppBase::SetEventDescriptions maps them
+
+// of the menus
+#define GUIACTION_MOUSE_LEFT            0
+#define GUIACTION_MOUSE_MIDDLE          1
+#define GUIACTION_MOUSE_RIGHT           2
+#define GUIACTION_WHEEL_UP              3
+#define GUIACTION_WHEEL_DOWN            4
+#define GUIACTION_BACK                  6
+#define GUIACTION_CANCEL                7
+#define GUIACTION_BLACK                 8
+#define GUIACTION_WHITE                 10
+#define GUIACTION_X                     11
+#define GUIACTION_Y                     12
+#define GUIACTION_LSTICK_X              15
+#define GUIACTION_RSTICK_X              16
+#define GUIACTION_LTRIGGER              20
+#define GUIACTION_RTRIGGER              24
+#define GUIACTION_LSTICK_Y              27
+#define GUIACTION_RSTICK_Y              28
+
+// of the player outside combat
+#define PCACTION_EXPLORE                0
+#define PCACTION_LOOK_X                 2
+#define PCACTION_LOOK_Y                 3
+#define PCACTION_FREE_LOOK              6
+#define PCACTION_CHI_HEAL               7
+#define PCACTION_MOVE_Y                 10
+#define PCACTION_RESET_CAMERA           11
+#define PCACTION_STAND_STILL            13
+#define PCACTION_TARGET_RIGHT           14
+#define PCACTION_TARGET_LEFT            15
+#define PCACTION_MENU                   16
+#define PCACTION_MOVE_X                 17
+#define PCACTION_FOCUS                  18
+#define PCACTION_PAUSE                  19
+#define PCACTION_STYLE_DOWN             20
+#define PCACTION_STYLE_LEFT             21
+#define PCACTION_STYLE_RIGHT            22
+#define PCACTION_STYLE_UP               23
+#define PCACTION_FIGHT_STYLE_1          24
+#define PCACTION_FIGHT_STYLE_2          25
+#define PCACTION_FIGHT_STYLE_3          26
+#define PCACTION_FIGHT_STYLE_4          27
+#define PCACTION_FIGHT_STYLE_5          28
+#define PCACTION_FIGHT_STYLE_6          29
+#define PCACTION_FIGHT_STYLE_7          30
+#define PCACTION_FIGHT_STYLE_8          31
+#define PCACTION_FIGHT_STYLE_9          32
+#define PCACTION_FIGHT_STYLE_10         33
+#define PCACTION_QUICK_1                34
+#define PCACTION_AMULET                 35
+#define PCACTION_HENCHMEN               36
+#define PCACTION_JOURNAL                37
+#define PCACTION_MINI_MAP               38
+#define PCACTION_QUICK_LOAD             39
+#define PCACTION_QUICK_SAVE             40
+
+// of the player in combat
+#define COMBATACTION_BLOCK              0
+#define COMBATACTION_LOOK_Y             1
+#define COMBATACTION_LOOK_X             2
+#define COMBATACTION_CHI_STRIKE         3
+#define COMBATACTION_FOCUS              11
+#define COMBATACTION_CHI_HEAL           13
+#define COMBATACTION_STRONG_ATTACK      14
+#define COMBATACTION_MOVE_Y             15
+#define COMBATACTION_PAUSE              16
+#define COMBATACTION_ATTACK             17
+#define COMBATACTION_MENU               18
+#define COMBATACTION_MOVE_X             19
+#define COMBATACTION_STYLE_DOWN         20
+#define COMBATACTION_STYLE_LEFT         21
+#define COMBATACTION_STYLE_RIGHT        23
+#define COMBATACTION_STYLE_UP           24
+#define COMBATACTION_TARGET_RIGHT       25
+#define COMBATACTION_TARGET_LEFT        26
+#define COMBATACTION_FIGHT_STYLE_1      28
+#define COMBATACTION_FIGHT_STYLE_2      29
+#define COMBATACTION_FIGHT_STYLE_3      30
+#define COMBATACTION_FIGHT_STYLE_4      31
+#define COMBATACTION_FIGHT_STYLE_5      32
+#define COMBATACTION_FIGHT_STYLE_6      33
+#define COMBATACTION_FIGHT_STYLE_7      34
+#define COMBATACTION_FIGHT_STYLE_8      35
+#define COMBATACTION_FIGHT_STYLE_9      36
+#define COMBATACTION_FIGHT_STYLE_10     37
+#define COMBATACTION_QUICK_LOAD         41
+
+// of a movie
+#define MOVIEACTION_START               0
+#define MOVIEACTION_SKIP                1
+
+// of a placeable that takes the input
+#define PLACEABLEACTION_EXIT            0
+#define PLACEABLEACTION_MOVE_X          1
+#define PLACEABLEACTION_MOVE_Y          2
+#define PLACEABLEACTION_PAUSE           3
+#define PLACEABLEACTION_LOOK_X          4
+#define PLACEABLEACTION_LOOK_Y          5
+
 #endif

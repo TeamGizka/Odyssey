@@ -3634,12 +3634,12 @@ void CGuiListBox::OrganizeControls()
                 {
                     nMax = 1;
                 }
-                m_cScrollBar.SetMaxValue(nMax);
+                m_cScrollBar.SetMaxValue(nMax, m_bScrollOnly);
                 m_cScrollBar.SetVisibleValue(1);
             }
             else
             {
-                m_cScrollBar.SetMaxValue(nCount - m_nVisibleItems);
+                m_cScrollBar.SetMaxValue(nCount - m_nVisibleItems, m_bScrollOnly);
                 m_cScrollBar.SetVisibleValue(m_nVisibleItems < nCount ?
                                              m_nVisibleItems : nCount);
             }
@@ -3655,7 +3655,7 @@ void CGuiListBox::OrganizeControls()
                     m_nVisibleHeight = nFontHeight * (m_cItemExtent.m_nHeight / nFontHeight);
                     m_nItemHeight = nFontHeight * ((m_nItemHeight + nFontHeight - 1) / nFontHeight);
                     m_fScrollStep = (float)m_nVisibleHeight / nFontHeight;
-                    m_cScrollBar.SetMaxValue(m_nItemHeight - m_nVisibleHeight);
+                    m_cScrollBar.SetMaxValue(m_nItemHeight - m_nVisibleHeight, m_bScrollOnly);
                     m_cScrollBar.SetVisibleValue(m_nVisibleHeight);
                 }
                 else
@@ -3671,7 +3671,7 @@ void CGuiListBox::OrganizeControls()
             }
             if (m_fScrollStep == 1.0f)
             {
-                m_cScrollBar.SetMaxValue(m_nItemHeight);
+                m_cScrollBar.SetMaxValue(m_nItemHeight, m_bScrollOnly);
                 m_cScrollBar.SetVisibleValue(m_cItemExtent.m_nHeight);
             }
         }

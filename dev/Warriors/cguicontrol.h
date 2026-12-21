@@ -593,12 +593,12 @@ public:
     {
         return m_nMaxValue > 0 && m_nTopValue < m_nMaxValue;
     }
-    void SetMaxValue(int nMaxValue)
+    void SetMaxValue(int nMaxValue, unsigned char bScrollOnly = FALSE)
     {
         if (m_nMaxValue != nMaxValue && nMaxValue >= 0)
         {
-            m_bScrolling = FALSE;
             m_nMaxValue = nMaxValue;
+            m_bScrollOnly = bScrollOnly;
             SetExtent(m_cExtent);
         }
     }
@@ -613,7 +613,7 @@ public:
     int m_nDragOffset;
     int m_nDragStartValue;
     unsigned long m_bDrawMode : 1;
-    unsigned long m_bScrolling : 1;
+    unsigned long m_bScrollOnly : 1;
     unsigned long m_nScrollFlagsUnused : 30;
     CGuiBorder m_cBorder;
     CGuiImage m_cThumb;

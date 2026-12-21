@@ -11,6 +11,36 @@ int CLYT::GetRoomCount()
     return m_nRoomCount;
 }
 
+#define LAYOUT_LINE_LENGTH              512
+
+// PC 0x0065E750
+static int LoadLayoutReadLine(char** ppText, char* szLine, int nMaxLength)
+{
+    char* pText = *ppText;
+    int nLength;
+    for (nLength = 0; nLength < nMaxLength - 1; nLength++)
+    {
+        if (pText[nLength] == 0 || pText[nLength] == '\r' || pText[nLength] == '\n')
+        {
+            break;
+        }
+        szLine[nLength] = pText[nLength];
+    }
+    szLine[nLength] = 0;
+
+    if (nLength != 0)
+    {
+        pText += nLength;
+        while (*pText == '\r' || *pText == '\n')
+        {
+            pText++;
+        }
+        *ppText = pText;
+        return TRUE;
+    }
+    return FALSE;
+}
+
 // PC 0x0065E7C0
 void CLYT::UnloadLayout()
 {
@@ -107,7 +137,6 @@ void CLYT::ClearParsedData()
     m_nRoomCount = 0;
 }
 
-// PC 0x0065EBF0
 int CLYT::LoadLayout(const CResRef& cResRef)
 {
     CExoString sLayout;
@@ -151,147 +180,355 @@ Vector CLYT::GetObstaclePosition(int nObstacle)
     return m_pObstaclePositions[nObstacle];
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x0065EBF0
 int CLYT::LoadLayout(const CExoString& sLayout)
 {
-    char* pBuffer;
-    char* pLine;
-    char szRoomName[20];
-    int i;
     {
         CResRef cResRef(sLayout);
         SetResRef(cResRef, 0);
     }
-
-    if (m_pRes->Demand() == 0)
+    if (m_pRes == NULL || !m_pRes->Demand())
     {
-        return 0;
+        return FALSE;
     }
+    ClearParsedData();
 
-    unsigned char* pData = m_pRes->GetLYTDataPtr();
-    unsigned int nSize = m_pRes->GetLYTSize();
-    pBuffer = new char[nSize + 4];
-    pLine = new char[nSize + 4];
-    memset(pBuffer, 0, nSize + 4);
-    memcpy(pBuffer, pData, nSize);
+    char* pText = (char*)m_pRes->GetLYTDataPtr();
+    char szLine[LAYOUT_LINE_LENGTH];
+    char szName[LAYOUT_LINE_LENGTH];
 
-    char* pCurrent = pBuffer;
-    int bFoundLayout = 0;
-    sscanf(pBuffer, "%[^\r\n]", pLine);
     do
     {
-        if (strcmp("beginlayout", pLine) == 0)
+        if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH))
         {
-            bFoundLayout = 1;
+            goto Error;
         }
-        pCurrent += strlen(pLine) + 2;
-        sscanf(pCurrent, "%[^\r\n]", pLine);
-    } while (bFoundLayout == 0);
+    } while (strcmp("beginlayout", szLine) != 0);
 
-    sscanf(pLine, "%*s%d", &m_nRoomCount);
-    pCurrent += strlen(pLine) + 2;
+    if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH) || sscanf(szLine, " roomcount %d", &m_nRoomCount) != 1)
+    {
+        goto Error;
+    }
+    m_nRoomCount = max(m_nRoomCount, 0);
     if (m_nRoomCount > 0)
     {
         m_pRoomNames = new CResRef[m_nRoomCount];
         m_pRoomPositions = new Vector[m_nRoomCount];
-        for (i = 0; i < m_nRoomCount; i++)
+        for (int i = 0; i < m_nRoomCount; i++)
         {
-            sscanf(pCurrent, "%[^\r\n]", pLine);
-            sscanf(pLine, "%s%f%f%f", szRoomName, &m_pRoomPositions[i].m_fX,
-                   &m_pRoomPositions[i].m_fY, &m_pRoomPositions[i].m_fZ);
-            m_pRoomNames[i] = szRoomName;
-            pCurrent += strlen(pLine) + 2;
+            if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH) ||
+                sscanf(szLine, "%s%f%f%f", szName, &m_pRoomPositions[i].m_fX, &m_pRoomPositions[i].m_fY, &m_pRoomPositions[i].m_fZ) != 4)
+            {
+                goto Error;
+            }
+            m_pRoomNames[i] = szName;
         }
     }
 
-    sscanf(pCurrent, "%[^\r\n]", pLine);
-    if (strcmp(pLine, "donelayout") == 0)
+    if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH) || sscanf(szLine, " trackcount %d", &m_nTrackCount) != 1)
     {
-        m_bLayoutLoaded = 1;
-        delete[] pLine;
-        delete[] pBuffer;
-        return m_bLayoutLoaded;
+        goto Error;
     }
-    sscanf(pLine, "%*s%d", &m_nTrackCount);
-    pCurrent += strlen(pLine) + 2;
+    m_nTrackCount = max(m_nTrackCount, 0);
     if (m_nTrackCount > 0)
     {
         m_pTrackNames = new CResRef[m_nTrackCount];
         m_pTrackPositions = new Vector[m_nTrackCount];
-        for (i = 0; i < m_nTrackCount; i++)
+        for (int i = 0; i < m_nTrackCount; i++)
         {
-            sscanf(pCurrent, "%[^\r\n]", pLine);
-            sscanf(pLine, "%s%f%f%f", szRoomName,
-                   &m_pTrackPositions[i].m_fX, &m_pTrackPositions[i].m_fY,
-                   &m_pTrackPositions[i].m_fZ);
-            m_pTrackNames[i] = szRoomName;
-            pCurrent += strlen(pLine) + 2;
+            if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH) ||
+                sscanf(szLine, "%s%f%f%f", szName, &m_pTrackPositions[i].m_fX, &m_pTrackPositions[i].m_fY, &m_pTrackPositions[i].m_fZ) != 4)
+            {
+                goto Error;
+            }
+            m_pTrackNames[i] = szName;
         }
     }
 
-    sscanf(pCurrent, "%[^\r\n]", pLine);
-    if (strcmp(pLine, "donelayout") == 0)
+    if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH) || sscanf(szLine, " obstaclecount %d", &m_nObstacleCount) != 1)
     {
-        m_bLayoutLoaded = 1;
-        delete[] pLine;
-        delete[] pBuffer;
-        return m_bLayoutLoaded;
+        goto Error;
     }
-    sscanf(pLine, "%*s%d", &m_nObstacleCount);
-    pCurrent += strlen(pLine) + 2;
+    m_nObstacleCount = max(m_nObstacleCount, 0);
     if (m_nObstacleCount > 0)
     {
         m_pObstacleNames = new CResRef[m_nObstacleCount];
         m_pObstaclePositions = new Vector[m_nObstacleCount];
-        for (i = 0; i < m_nObstacleCount; i++)
+        for (int i = 0; i < m_nObstacleCount; i++)
         {
-            sscanf(pCurrent, "%[^\r\n]", pLine);
-            sscanf(pLine, "%s%f%f%f", szRoomName,
-                   &m_pObstaclePositions[i].m_fX,
-                   &m_pObstaclePositions[i].m_fY,
-                   &m_pObstaclePositions[i].m_fZ);
-            m_pObstacleNames[i] = szRoomName;
-            pCurrent += strlen(pLine) + 2;
+            if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH) ||
+                sscanf(szLine, "%s%f%f%f", szName, &m_pObstaclePositions[i].m_fX, &m_pObstaclePositions[i].m_fY, &m_pObstaclePositions[i].m_fZ) != 4)
+            {
+                goto Error;
+            }
+            m_pObstacleNames[i] = szName;
         }
     }
 
-    sscanf(pCurrent, "%[^\r\n]", pLine);
-    if (strcmp(pLine, "donelayout") == 0)
+    if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH) || sscanf(szLine, " artplaceablecount %d", &m_nAPLCount) != 1)
     {
-        m_bLayoutLoaded = 1;
-        delete[] pLine;
-        delete[] pBuffer;
-        return m_bLayoutLoaded;
+        goto Error;
     }
-    sscanf(pLine, "%*s%d", &m_nDoorHookCount);
-    pCurrent += strlen(pLine) + 2;
-    if (m_nDoorHookCount > 0)
+    m_nAPLCount = max(m_nAPLCount, 0);
+    if (m_nAPLCount > 0)
     {
-        char szDoorHookName[20];
-        char szDoorHookTarget[20];
-        m_pDoorHookNames = new CExoString[m_nDoorHookCount];
-        m_pDoorHookTargets = new CExoString[m_nDoorHookCount];
-        m_pDoorHookPositions = new Vector[m_nDoorHookCount];
-        m_pDoorHookOrientations = new Quaternion[m_nDoorHookCount];
-        m_pDoorHookIds = new int[m_nDoorHookCount];
-        for (i = 0; i < m_nDoorHookCount; i++)
+        m_pAPLModelNames = new CExoString[m_nAPLCount];
+        m_pAPLPositions = new Vector[m_nAPLCount];
+        m_pAPLOrientations = new Quaternion[m_nAPLCount];
+        for (int i = 0; i < m_nAPLCount; i++)
         {
-            sscanf(pCurrent, "%[^\r\n]", pLine);
-            sscanf(pLine, "%s%s%d%f%f%f%f%f%f%f", szDoorHookName,
-                   szDoorHookTarget, &m_pDoorHookIds[i],
-                   &m_pDoorHookPositions[i].m_fX,
-                   &m_pDoorHookPositions[i].m_fY,
-                   &m_pDoorHookPositions[i].m_fZ,
-                   &m_pDoorHookOrientations[i].m_fW,
-                   &m_pDoorHookOrientations[i].m_fX,
-                   &m_pDoorHookOrientations[i].m_fY,
-                   &m_pDoorHookOrientations[i].m_fZ);
-            m_pDoorHookNames[i] = szDoorHookName;
-            m_pDoorHookTargets[i] = szDoorHookTarget;
-            pCurrent += strlen(pLine) + 2;
+            if (!LoadLayoutReadLine(&pText, szLine, LAYOUT_LINE_LENGTH) ||
+                sscanf(szLine, "%s%f%f%f", szName, &m_pAPLPositions[i].m_fX, &m_pAPLPositions[i].m_fY, &m_pAPLPositions[i].m_fZ) != 4)
+            {
+                goto Error;
+            }
+            m_pAPLModelNames[i] = szName;
         }
     }
-    m_bLayoutLoaded = 1;
-    delete[] pLine;
-    delete[] pBuffer;
-    return m_bLayoutLoaded;
+
+    m_bLayoutLoaded = TRUE;
+    return TRUE;
+
+Error:
+    ClearParsedData();
+    m_pRes->Release();
+    char szMessage[256];
+    _snprintf(szMessage, sizeof(szMessage), "Error reading layout file %s.", sLayout.CStr());
+    szMessage[sizeof(szMessage) - 1] = 0;
+    EXOWARNING(FALSE, szMessage);
+    m_bLayoutLoaded = FALSE;
+    return FALSE;
 }

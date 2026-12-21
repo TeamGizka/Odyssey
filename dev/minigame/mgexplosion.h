@@ -12,6 +12,8 @@ class CMGExplosion : public CMGObject
 {
 public:
     CMGExplosion();
+    // PC 0x00681770
+    virtual ~CMGExplosion() { m_bOwnsModel = false; }
 
     virtual void Update(float fDeltaTime);
     virtual CMGObject* GetNext() { return this + 1; }

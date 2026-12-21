@@ -181,7 +181,7 @@ public:
     int GetMapImageWidth();
     CSoundEnvironment* GetSoundEnvironment(int nEnvironment);
     int GetNumberEnvironments();
-    CSoundEnvironmentTrigger* GetSoundEnvironmentTriggers(int nTrigger);
+    CSoundEnvironmentTrigger* GetSoundEnvironmentTriggers(unsigned int nTrigger);
     int GetNumberEnvironmentTriggerss();
 
     CGameObject_VisualEffects m_cVisualEffects;     // +68
@@ -321,7 +321,7 @@ inline int CArea::GetMapImageWidth() { EXOASSERTMSG(m_pStaticCResObject, "CArea:
 inline CResRef* CArea::GetScript(int nScript) { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetScript() Static CResObject NULL"); return ((CResArea*)m_pStaticCResObject)->m_cScripts.m_apScripts[nScript]; }
 inline CSoundEnvironment* CArea::GetSoundEnvironment(int nEnvironment) { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetSoundEnvironment() Static CResObject NULL"); CResArea* pRes = (CResArea*)m_pStaticCResObject; if (nEnvironment >= 0 && nEnvironment < pRes->m_nSoundEnvironments) { return &pRes->m_pSoundEnvironments[nEnvironment]; } return NULL; }
 inline int CArea::GetNumberEnvironments() { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetNumberEnvironments() Static CResObject NULL"); return ((CResArea*)m_pStaticCResObject)->m_nSoundEnvironments; }
-inline CSoundEnvironmentTrigger* CArea::GetSoundEnvironmentTriggers(int nTrigger) { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetSoundEnvironmentTriggers() Static CResObject NULL"); if (nTrigger < ((CResArea*)m_pStaticCResObject)->m_nEnvironmentTriggers) { return &((CResArea*)m_pStaticCResObject)->m_pEnvironmentTriggers[nTrigger]; } return NULL; }
+inline CSoundEnvironmentTrigger* CArea::GetSoundEnvironmentTriggers(unsigned int nTrigger) { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetSoundEnvironmentTriggers() Static CResObject NULL"); if (nTrigger < ((CResArea*)m_pStaticCResObject)->m_nEnvironmentTriggers) { return &((CResArea*)m_pStaticCResObject)->m_pEnvironmentTriggers[nTrigger]; } return NULL; }
 inline int CArea::GetNumberEnvironmentTriggerss() { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetNumberEnvironmentTriggerss() Static CResObject NULL"); return ((CResArea*)m_pStaticCResObject)->m_nEnvironmentTriggers; }
 
 #endif

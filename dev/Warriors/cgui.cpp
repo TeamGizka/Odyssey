@@ -1889,7 +1889,7 @@ void CGuiManager::HandleInputEvent(const CActionTrigger* pTrigger)
         if (nAction < NUM_GUI_ACTIONS)
         {
             nEvent = nAction;
-            if (nAction == 27)
+            if (nAction == GUIACTION_LSTICK_Y)
             {
                 switch (nValue)
                 {
@@ -1905,7 +1905,7 @@ void CGuiManager::HandleInputEvent(const CActionTrigger* pTrigger)
                     break;
                 }
             }
-            else if (nAction == 15)
+            else if (nAction == GUIACTION_LSTICK_X)
             {
                 switch (nValue)
                 {
@@ -1921,7 +1921,7 @@ void CGuiManager::HandleInputEvent(const CActionTrigger* pTrigger)
                     break;
                 }
             }
-            else if (nAction == 28)
+            else if (nAction == GUIACTION_RSTICK_Y)
             {
                 switch (nValue)
                 {
@@ -1937,7 +1937,7 @@ void CGuiManager::HandleInputEvent(const CActionTrigger* pTrigger)
                     break;
                 }
             }
-            else if (nAction == 16)
+            else if (nAction == GUIACTION_RSTICK_X)
             {
                 switch (nValue)
                 {

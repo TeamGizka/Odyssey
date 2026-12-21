@@ -25,14 +25,14 @@
 #include "../Warriors/croom.h"
 #include "../Warriors/croomsurfacemesh.h"
 #include "../Warriors/mgspecials.h"
+//
+//
+//
+//
+//
+//
+//
 
-#define MGACTION_FIRE_AIR               0
-#define MGACTION_FIRE_GROUND            1
-#define MGACTION_PREVIOUS_SPECIAL       3
-#define MGACTION_PAUSE                  4
-#define MGACTION_NEXT_SPECIAL           6
-#define MGACTION_FIRE_SPECIAL           7
-#define MGACTION_OPTIONS                9
 
 #define TRIGGER_PRESSED                 1
 #define TRIGGER_HELD                    3
