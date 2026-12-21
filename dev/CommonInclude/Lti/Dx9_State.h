@@ -146,7 +146,7 @@ inline void Dx9State::SetSamplerState(DWORD nSampler, D3DSAMPLERSTATETYPE eState
 //
 //
 //
-
+// PC 0x00593A10
 inline void Dx9State::SetStreamSource(UINT nStream, IDirect3DVertexBuffer9* pBuffer, UINT nOffset, UINT nStride)
 {
     HRESULT hResult = RenderSystem::pCurDev->m_pD3DDevice->SetStreamSource(nStream, pBuffer, nOffset, nStride);

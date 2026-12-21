@@ -105,6 +105,8 @@ enum AuroraTransStates
     TRANSFORM_TEXTURE = 3
 };
 
+enum AuroraTextureFormats;
+
 enum AuroraClientStates
 {
     CLIENT_STATE_TEXTURE_COORD = 0,
@@ -206,6 +208,11 @@ struct RenderVertexVTC
 class CAurTexture;
 class CBaseMaterial;
 class ImmRender;
+class ImmRenderVT;
+class ImmRenderVTC;
+class ImmRenderVT2;
+class ImmRenderVT3;
+class ImmRenderVT4;
 class MdlNodeTriMesh;
 
 struct TextureInfo
@@ -345,6 +352,13 @@ public:
     static void InitRenderSystem();
     static void ShutdownForDevice();
     static void InitRenderSystemForDevice();
+    static void EnableStandardVertexShader(int nPoolFormat);
+    static bool GetFrameBufferTexturesLoaded();
+    static void RenderFrameToTexture(IDirect3DTexture9* pSource, IDirect3DTexture9* pTarget);
+    static void RenderOverlayHelper(int nPass, IDirect3DTexture9* pTarget, IDirect3DTexture9* pSource, int nWidth,
+                                    int nHeight);
+    static void CopyTextureToTextureMemory(const void* pImage, D3DLOCKED_RECT* pLock, int nWidth, int nHeight,
+                                           Aurora::AuroraTextureFormats nFormat);
     static void SetUpMatrixConstantsForShaders();
     static void RestoreVertexBuffer(unsigned int nPool);
     static void BackUpGraphics();
@@ -393,7 +407,14 @@ public:
     static int cm_bProgramLoaded;
     static VertexProgramManager cm_VertexProgramManager;
     static ImmRender* m_pImmRender;
+    static ImmRenderVT m_irVT;
+    static ImmRenderVTC m_irVTC;
+    static ImmRenderVT2 m_irVT2;
+    static ImmRenderVT3 m_irVT3;
+    static ImmRenderVT4 m_irVT4;
     static IDirect3DVertexBuffer9* lpVbSkin;
+    static IDirect3DVertexBuffer9* lpVbVTC;
+    static IDirect3DVertexBuffer9* lpVbVT;
     static D3DMULTISAMPLE_TYPE cm_nMultiSampleType;
     static List<AuroraShaderObject*> cm_listShaderObjects;
     static bool cm_bPixelFlareThreshholdDirty;

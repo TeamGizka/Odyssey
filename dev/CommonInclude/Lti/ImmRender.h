@@ -16,7 +16,7 @@ public:
         m_pBuffer = NULL;
         m_pVertex = NULL;
     }
-    ~ImmRender() {}
+    ~ImmRender() { Destroy(); }
 
     void Init(unsigned long nVertices);
     void Destroy();
