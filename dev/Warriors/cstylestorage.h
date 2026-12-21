@@ -5,18 +5,37 @@
 
 class CStyleAnimStorage;
 
+// The previous move of a move that starts a chain
+#define MOVE_ANY                        200
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CSimpleMoveStorage
 //
-//  One move of a style (48 bytes): the move array image row.
+//  A move as the player asks for it (12 bytes): the buttons, the move before
+//  it and the charge.
 ///////////////////////////////////////////////////////////////////////////////
 
 class CSimpleMoveStorage
 {
 public:
+    unsigned int m_nInput;                  // +0
+    int m_nPreviousMove;                    // +4
+    int m_nCharge;                          // +8
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CMoveStorage
+//
+//  One move of a style (48 bytes): the move array image row.
+///////////////////////////////////////////////////////////////////////////////
+
+class CMoveStorage
+{
+public:
     int m_nReserved0;                       // +0, not named yet
     int m_nReserved4;                       // +4, not named yet
-    int m_nReserved8;                       // +8, not named yet
+    int GetPreviousMove() { return m_nPreviousMove < 0 ? MOVE_ANY : m_nPreviousMove; }
+    int m_nPreviousMove;                    // +8, -1 when it starts a chain
     unsigned long m_nMoveFlag;              // +12, the learned-move bit it needs
     int m_nInput;                           // +16, the button combination (0x100, 0x101...)
     int m_nAnimation;                       // +20
@@ -567,34 +586,15 @@ public:
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+    int GetNumMoves() { return m_nNumMoves; }
     // PC 0x00436700
-    CSimpleMoveStorage* GetMove(int nMove)
+    CMoveStorage* GetMove(int nMove)
     {
         EXOASSERT(nMove >= 0 && nMove < m_nNumMoves);
         return &m_pMoves[nMove];
     }
 
-    CSimpleMoveStorage* m_pMoves;           // +0
+    CMoveStorage* m_pMoves;           // +0
     int m_nNumMoves;                        // +4
     int m_nStyle;                           // +8
     CStyleAnimStorage* m_pAnimStorage;      // +12

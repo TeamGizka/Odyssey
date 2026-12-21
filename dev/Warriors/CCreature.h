@@ -415,7 +415,7 @@ public:
     unsigned char m_pReserved888[4]; // +888, not named yet
     CCdFighter* m_pCdFighter;           // +892
     float m_fPersonalSpace;             // +896
-    unsigned short m_nResistanceFlags;   // +900
+    unsigned short m_nBlockAnimation;    // +900
     unsigned char m_pReserved902[2]; // +902, not named yet
     List<CAurPart*> m_lReserved904;      // +904
     unsigned char m_pReserved916[8]; // +916, not named yet
@@ -535,7 +535,7 @@ public:
     int m_bUseAreaTransitions;           // +1624, area transition triggers move this creature
     int m_bDisableCombatAI;              // +1628
     int m_bDisableCombatAIFromScripting; // +1632
-    int m_nReserved1636;                 // +1636
+    int m_nCutsceneMove;                 // +1636
     int m_bCombatAITargetted;            // +1640
     int m_nReserved1644;                 // +1644
     int m_nReserved1648;                 // +1648

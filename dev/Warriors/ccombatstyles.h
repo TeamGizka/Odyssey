@@ -7,6 +7,7 @@
 
 class CCombat;
 class CCreature;
+class CPlayerCreature;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CCombatStyles
@@ -20,8 +21,8 @@ class CCombatStyles
 public:
     CCombatStyles(CCombat* pCombat);
 
-    void ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature);
-    void ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* pPerformer, CCreature* pTarget, int bInterruptible);
+    int ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature);
+    int ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* pPerformer, CCreature* pTarget, int bInterruptible);
 
     // PC 0x00436740
     int GetMoveAnimation(int nMove, unsigned int nStyle)
@@ -33,9 +34,30 @@ public:
         return 0;
     }
 
-    unsigned char m_pReserved0[76];         // +0, not named yet
+    int Reset();
+    CStyleTreeStorage* GetStyleTree() { return &m_cStyleTree; }
+    int DoMoveLookup(unsigned int nInput, int nPreviousMove, int nCharge, int bRelease, int* pnAnimation, CPlayerCreature* pCreature);
+    void UpdateCombo(int nButton);
+    void ActivateBlocking(int nAnimation, CCreature* pCreature);
+    void DeactivateBlocking(int nAnimation, CCreature* pCreature, int bInstant);
+    void FireMonitoredButtonEvent(int nEvent);
+    int GetContinuingAnimation(int nAnimation, unsigned int nStyle);
+    void ExecuteMovement(float fSideways, float fForward, CPlayerCreature* pCreature);
+    int DoMoveReleaseResolution(CSimpleMoveStorage* pMove, CPlayerCreature* pCreature);
+    int GetLastMoveAnimation(int nAnimation, CCreature* pCreature);
+    void CheckMonitoredCombo(int nMove);
+    void ReleaseMove(unsigned int nInput, CPlayerCreature* pCreature);
+    int DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation, CPlayerCreature* pCreature, int bUnused);
+    void ExecuteMove(unsigned int nInput, CPlayerCreature* pCreature);
+
+    unsigned int m_nInput;                  // +0, the buttons held
+    CSimpleMoveStorage m_cMove;             // +4, the move asked for last
+    unsigned char m_pReserved16[56];        // +16, not named yet
+    CCombat* m_pCombat;                     // +72
     CStyleTreeStorage m_cStyleTree;         // +76
-    unsigned char m_pReserved88[36];        // +88, not named yet
+    int m_nMaxMoves;                        // +88
+    int m_anReserved92[7];                  // +92, not named yet, 0 to 6
+    int m_bActivatingBlock;                 // +120
     CResRef m_cDefaultResRef;               // +124, for a style without a group
 };
 

@@ -177,7 +177,7 @@ void CCreature::Init()
     m_pCollision = new CCreatureCollision(this);
 
     m_nCurrentStyleIndex = -1;
-    m_nResistanceFlags = 0;
+    m_nBlockAnimation = 0;
     m_bCombatCallbacks = FALSE;
     m_nCombatState = 0;
     m_nCombatRound = 0;
@@ -11080,7 +11080,7 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, int bAlterna
 {
     if (m_cStatusList.HasStatus(STATUS_BLOCKING) && !nDamage)
     {
-        BOOL bLarge = m_nResistanceFlags == 74;
+        BOOL bLarge = m_nBlockAnimation == 74;
         if (g_pAppBase->m_oidFocusCreature == CObjectId::INVALID_OID || GetId() == g_pAppBase->GetFocusCreature())
         {
             *pnAnimation = (bLarge ? DAMAGE_ANIMATION_BLOCK_LARGE - DAMAGE_ANIMATION_BLOCK : 0) + DAMAGE_ANIMATION_BLOCK;
@@ -16711,7 +16711,7 @@ CCreature::CCreature()
     m_nNeutralBehavior = 0;
     m_nTurnAnimation = 0xFFFF;
     m_nFavoredMove = 0;
-    m_nReserved1636 = -1;
+    m_nCutsceneMove = -1;
     m_nTemporaryStyleDuration = 0;
     m_nReserved1928 = 0;
     m_nReserved1932 = 0;

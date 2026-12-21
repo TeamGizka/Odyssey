@@ -123,6 +123,7 @@ public:
     int m_nStyle;                           // +0
     unsigned char m_nType;                  // +4
     unsigned char m_nLevel;                 // +5
+    CStyleAdvanceInfo* GetAdvanceInfo() { return &m_cAdvanceInfo; }
     CStyleAdvanceInfo m_cAdvanceInfo;       // +8, GFF StyleAdvanceInfo
     CStyleLevelInfo m_cLevelInfo;           // +16, GFF StyleLevelInfo
     float m_fHealthMod;                     // +24, GFF StyleHealthMod

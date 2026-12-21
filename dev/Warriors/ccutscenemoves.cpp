@@ -164,7 +164,7 @@ void CCutsceneMoveSystem::RemoveCutsceneMove(int nIndex, int bResetCreatures, in
         CCreature* pPerformer = pMove->m_pPerformer;
         if (pPerformer)
         {
-            pPerformer->m_nReserved1636 = -1;
+            pPerformer->m_nCutsceneMove = -1;
         }
         pPerformer = pMove->m_pPerformer;
         if (pPerformer)
@@ -176,7 +176,7 @@ void CCutsceneMoveSystem::RemoveCutsceneMove(int nIndex, int bResetCreatures, in
             CCutsceneStyleMove* pNextMove = GetCutsceneMove(i);
             if (pNextMove && pNextMove->m_bStarted && pNextMove->m_pPerformer)
             {
-                pNextMove->m_pPerformer->m_nReserved1636--;
+                pNextMove->m_pPerformer->m_nCutsceneMove--;
             }
         }
         if (m_lMoves.num > nIndex)
@@ -213,7 +213,7 @@ void CCutsceneMoveSystem::ExecuteNextCutsceneMove(int nIndex, int bInterruptible
                 cElement.m_nType = COMBAT_ANIM_TYPE_BLOCK;
                 pTarget->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
             }
-            pPerformer->m_nReserved1636 = nIndex;
+            pPerformer->m_nCutsceneMove = nIndex;
             pMove->m_bStarted = TRUE;
             if ((pPerformer->m_pCombatAnimation && pPerformer->m_pCombatAnimation->IsAnimationPlaying()) ||
                 pPerformer->m_bCombatAITargetted)

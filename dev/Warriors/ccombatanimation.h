@@ -30,9 +30,17 @@ public:
     void RemoveAllOfType(int nType, int bUnused);
     void SoftReset();
     BOOL IsMovementAllowed();
+    void CountDownDelay(int bCancel);
+    void PlayBlockingAnimation(CCombatAnimationElement& cElement);
+    void ResetAndRemoveAllOfType(int nType);
+    int GetTypeOnQueue(int nType) { return m_cAdvAnimQueue.GetTypeOnQueue(nType); }
+    // PC 0x004369B0
+    BOOL IsDelayed() { return m_nDelay != 0 || m_nDelayTime != 0; }
     void PlayDamageAnimation(int nAnimation, int nType, int bInstant, int bLoop);
 
-    unsigned char m_pReserved0[20];         // +0, not named yet
+    unsigned char m_pReserved0[12];         // +0, not named yet
+    int m_nDelay;                           // +12
+    int m_nDelayTime;                       // +16
     CCombatAdvAnimQueue m_cAdvAnimQueue;    // +20
     unsigned char m_pReserved732[92];       // +732, not named yet
     int m_nNeutralAnimation;                // +824

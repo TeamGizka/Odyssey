@@ -26,7 +26,7 @@ void CCombatAdvAnimQueue::RemoveElement(int nIndex)
     m_aQueue[nIndex].m_nInput = 0;
     m_aQueue[nIndex].m_bCombo = FALSE;
     m_aQueue[nIndex].m_bFollowUp = FALSE;
-    m_aQueue[nIndex].m_nReserved52 = 0;
+    m_aQueue[nIndex].m_fBlendTime = 0.0f;
     m_aQueue[nIndex].SetRemoved(FALSE);
 }
 

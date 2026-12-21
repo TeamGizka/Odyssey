@@ -29378,7 +29378,7 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMoveNoQueue(int nCommandI
     CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
     if (pPerformer != NULL && !pPerformer->GetIsStunnedOrKnockedDown())
     {
-        int nCurrentMove = pPerformer->m_nReserved1636;
+        int nCurrentMove = pPerformer->m_nCutsceneMove;
         pPerformer->m_pCombatAI->StopBlocking();
         if (nCurrentMove != -1)
         {

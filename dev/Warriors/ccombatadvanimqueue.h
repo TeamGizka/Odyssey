@@ -34,7 +34,7 @@ public:
         m_bTransition = FALSE;
         m_nInput = 0;
         m_bCombo = FALSE;
-        m_nReserved52 = 0;
+        m_fBlendTime = 0.0f;
         m_bFollowUp = FALSE;
         m_bRemoved = FALSE;
     }
@@ -60,7 +60,7 @@ public:
     int m_bTransition;                      // +40
     int m_nInput;                           // +44
     int m_bCombo;                           // +48
-    int m_nReserved52;                      // +52, not named yet
+    float m_fBlendTime;                     // +52
     int m_bFollowUp;                        // +56
     int m_bRemoved;                         // +60
 };

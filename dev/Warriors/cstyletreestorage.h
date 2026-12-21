@@ -99,6 +99,11 @@ public:
         return m_pStyleGroups[nStyle].m_bShowOpponentChi;
     }
 
+    int GetEvasionAllowed(int nStyle)
+    {
+        return m_pStyleGroups[nStyle].m_bEvasionAllowed;
+    }
+
     CStyleGroup* m_pStyleGroups;            // +0
     int m_nNumStyleGroups;                  // +4
     CStyleAnimStorage* m_pSharedAnimStorage; // +8

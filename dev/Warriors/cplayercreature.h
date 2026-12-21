@@ -334,7 +334,7 @@ public:
     unsigned long GetBody() { return m_nBody < 1 ? 1 : m_nBody; }
     unsigned long GetMind() { return m_nMind < 1 ? 1 : m_nMind; }
     unsigned long GetSpirit() { return m_nSpirit < 1 ? 1 : m_nSpirit; }
-    int UpdateCheckArea();
+    int UpdateCheckArea(); class CPlayerControl* GetPlayerControl() { return (CPlayerControl*)m_pReserved2028; }
     void SetAppearance(int nAppearance) { m_nAppearance = nAppearance; }
     CQuest* GetQuestByResRef(CResRef& cResRef) { if (m_pJournal != NULL) { return m_pJournal->GetQuestByResRef(cResRef); } return NULL; }
 
@@ -405,7 +405,7 @@ public:
     int m_nBonusStyleType;              // +4628
     float m_fBonusStyleDamageModifier;  // +4632
     int m_bPlaceableInUseRange;         // +4636
-    unsigned char m_pReserved4640[16];  // +4640, not named yet
+    int m_nRepeatedMoves; int m_nLastInput; int m_nLastAnimation; int m_nLastStyle; // +4640, the last move and how often it was repeated
     int m_bLevelUpDisabled;             // +4656
     CObjectId m_oidSelectedObject;      // +4660
     unsigned char m_pReserved4664[12];  // +4664, not named yet

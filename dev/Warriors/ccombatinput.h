@@ -27,8 +27,11 @@ public:
     void FireMonitoredButtonEvent(int nEvent, int nMove);
     void Reset();
     void SetButtonActiveState(int nButton, int bActive);
+    int GetButtonActiveState(int nButton);
 
-    unsigned char m_pReserved0[12];         // +0, not named yet
+    int m_nReserved0;                       // +0, not named yet
+    int m_nReserved4;                       // +4, not named yet
+    unsigned char m_pReserved8[4];          // +8, not named yet
     int m_nMoveX;                           // +12, the movement held, cleared when a cutscene takes the input
     int m_nMoveY;                           // +16
     unsigned char m_pReserved20[136];       // +20, not named yet
