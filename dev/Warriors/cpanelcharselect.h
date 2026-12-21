@@ -28,6 +28,8 @@ public:
         m_nStyle1 = -1;
         m_nStyle2 = -1;
     }
+    // PC 0x00537FF0
+    BOOL HasAbilities() { return m_nBody != 0 || m_nMind != 0 || m_nSpirit != 0; }
 
     int m_nBody;                            // +0
     int m_nMind;                            // +4

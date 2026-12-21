@@ -270,7 +270,7 @@ public:
     virtual ~CGui3DSceneView();
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
-
+    void ResetScene();
     CGuiScene* m_pScene;
 };
 
