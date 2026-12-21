@@ -1066,7 +1066,7 @@ void MdlNodeEmitter::InternalParseField(char* sField)
     bool bInheritingPart = false;
     bool bDistortion = false;
     bool bAlwaysAnimating = false;
-    char sSortType[32];
+    char sSortType[64];
     sSortType[0] = 0;
 
     if (stricmp("texture", firstword(sField)) == 0)

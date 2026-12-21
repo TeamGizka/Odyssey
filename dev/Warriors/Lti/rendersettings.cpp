@@ -1,6 +1,5 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  rendersettings.cpp
-//
 //  The render settings of the PC build.
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -95,7 +94,14 @@ void RenderSettings::Save()
     SettingsSerializer::WriteSetting("Render", "FrameBufferFx", m_bFrameBufferEffects ? 1 : 0, false);
     SettingsSerializer::WriteSetting("Render", "FocusTrails", m_bMotionTrails ? 1 : 0, false);
     SettingsSerializer::WriteSetting("Render", "AllowAtiFSAA", m_bAllowAtiAntiAliasing ? 1 : 0, false);
-    SetFontScale(m_nWidth, m_nHeight);
+    if (m_nHeight <= 480)
+        g_fFontScale = 0.89f;
+    else if (m_nHeight <= 600)
+        g_fFontScale = 0.85f;
+    else if (m_nHeight <= 800 && m_nWidth != RENDER_WIDTH_1152)
+        g_fFontScale = 0.75f;
+    else
+        g_fFontScale = 0.7f;
     ClipCursor(NULL);
     CGuiManager::m_MouseInfo.HideMouseCursor();
     CGuiManager::m_MouseInfo.ShowMouseCursor();

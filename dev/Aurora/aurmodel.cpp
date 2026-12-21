@@ -1871,7 +1871,8 @@ void MdlNodeCloth::GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset)
         unsigned long nBuffer;
         nBuffer = D3DRender::RequestPool(0, m_nVertexCount * m_pVertexData->m_anStride[0], 0x42, 0, &nBuffer);
         int nSize = m_nVertexCount * m_pVertexData->m_anStride[0];
-        void* pSource = D3DRender::LockPool(m_pModel->AsModel()->m_pnVertexPools[1], m_pVertexData->m_anOffset[0], nSize, 0x10);
+        Model* pModel = m_pModel->AsModel();
+        void* pSource = D3DRender::LockPool(pModel->m_pnVertexPools[1], m_pVertexData->m_anOffset[0], nSize, 0x10);
         void* pDest = D3DRender::LockPool(nBuffer, 0, 0, 0);
         memcpy(pDest, pSource, m_nVertexCount * m_pVertexData->m_anStride[0]);
         D3DRender::UnlockPool(m_pModel->AsModel()->m_pnVertexPools[1]);
@@ -1886,7 +1887,6 @@ void MdlNodeCloth::GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset)
         *pnOffset = m_pVertexData->m_anOffset[0];
     }
 }
-//
 // PC 0x005A2E70
 Part* FindPart(Part* pPart, char* sName)
 {

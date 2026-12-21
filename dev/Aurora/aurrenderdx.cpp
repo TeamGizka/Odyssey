@@ -82,7 +82,7 @@ inline void D3DRender::GetViewPort(int* pViewPort)
 //
 //
 //
-inline void D3DRender::Clear(DWORD nCount, const D3DRECT* pRects, DWORD nFlags, D3DCOLOR nColor, float fDepth, DWORD nStencil)
+__forceinline void D3DRender::Clear(DWORD nCount, const D3DRECT* pRects, DWORD nFlags, D3DCOLOR nColor, float fDepth, DWORD nStencil)
 {
     HRESULT hResult = cm_lpd3dDevice->Clear(nCount, pRects, nFlags, nColor, fDepth,
                                             nStencil);

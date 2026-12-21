@@ -450,10 +450,6 @@ int EmitterOrderCmp(const void* pFirst, const void* pSecond)
     }
 }
 //
-//
-//
-//
-//
 // PC 0x005E69E0
 SingleEmitterContainer::SingleEmitterContainer(PartEmitter* pEmitter)
 {
@@ -1224,7 +1220,6 @@ CAurObject* Scene::HitCheckVisibleGob(Vector vStart, Vector vEnd, Vector* pHit, 
     }
     return pHitObject;
 }
-//
 // PC 0x005E83F0
 void ProjectDynamicShadow(Gob* pGob, PartLight* pLight)
 {
@@ -2470,7 +2465,12 @@ void Scene::RenderShadows()
             D3DRender::EnablePixelShaders(2, true, NULL, NULL, NULL, NULL);
             D3DRender::SetStencilMask(0xFFFFFFFF);
             D3DRender::Clear(0, NULL, D3DCLEAR_STENCIL, D3DRender::cm_pfClearColor, 1.0f, D3DRender::cm_dwClearStencil);
-            fShadowRadiusHack = pLight->m_fShadowRadius > 0.0f ? pLight->m_fShadowRadius : pLight->m_fRadius;
+            float fShadowRadius;
+            if (pLight->m_fShadowRadius > 0.0f)
+                fShadowRadius = pLight->m_fShadowRadius;
+            else
+                fShadowRadius = pLight->m_fRadius;
+            fShadowRadiusHack = fShadowRadius;
             D3DRender::SetVertexShaderConstant(13, 1.0f, 0.0f, 0.0f, fShadowRadiusHack);
             Vector vLight = -CurrentCamera->m_qOrientation * (pLight->m_vWorldPosition - CurrentCamera->m_vPosition);
             D3DRender::SetVertexShaderConstant(14, vLight.m_fX, vLight.m_fY, vLight.m_fZ, 1.0f);
@@ -2830,14 +2830,12 @@ void Scene::AddFacesToBins(PartAABB* pAABB, const Vector& vOffset, List<List<Lis
         MaxFace& face = pNode->m_lFaces.m_pList[i];
         if (!AurGrassMaterialInUse(face.m_nSurfaceType))
             continue;
-
         vFirst = pNode->m_lVertices.m_pList[face.m_anVertexIndices[0]];
         vFirst = qOrientation * vFirst + vPosition;
         vSecond = pNode->m_lVertices.m_pList[face.m_anVertexIndices[1]];
         vSecond = qOrientation * vSecond + vPosition;
         vThird = pNode->m_lVertices.m_pList[face.m_anVertexIndices[2]];
         vThird = qOrientation * vThird + vPosition;
-
         int nX;
         int nY;
         roundToInt(nX, (float)floor((vFirst.m_fX - vOffset.m_fX) / binsize));
@@ -2845,13 +2843,15 @@ void Scene::AddFacesToBins(PartAABB* pAABB, const Vector& vOffset, List<List<Lis
         nX = __max(0, __min(nX, lstBins.m_nCount - 1));
         nY = __max(0, __min(nY, lstBins.m_pList[nX].m_nCount - 1));
         List<CAurTriangleBin*>& lstBin = lstBins.m_pList[nX].m_pList[nY];
-        int nBin;
-        for (nBin = 0; nBin < lstBin.m_nCount; nBin++)
+        CAurTriangleBin* pBin = NULL;
+        for (int nBin = 0; nBin < lstBin.m_nCount; nBin++)
         {
             if (lstBin.m_pList[nBin]->m_nGrassInfo == face.m_nSurfaceType)
+            {
+                pBin = lstBin.m_pList[nBin];
                 break;
+            }
         }
-        CAurTriangleBin* pBin = nBin < lstBin.m_nCount ? lstBin.m_pList[nBin] : NULL;
         if (pBin == NULL)
         {
             pBin = new CAurTriangleBin(pAABB);
@@ -3457,11 +3457,14 @@ void Scene::RenderOceanPlane()
 {
     if (!m_bOceanEnabled)
         return;
-
     // The angles between the horizon and the upper and the lower edge of the view.
     float fPitch = Pitch(CurrentCamera->m_qOrientation);
     Vector vLookDir = CurrentCamera->GetLookDir();
-    float fAngle = (vLookDir.m_fZ < 0.0f ? fPitch - 90.0f : 90.0f - fPitch) * 0.017453292f;
+    float fAngle;
+    if (vLookDir.m_fZ < 0.0f)
+        fAngle = (fPitch - 90.0f) * 0.017453292f;
+    else
+        fAngle = (90.0f - fPitch) * 0.017453292f;
     if (CurrentCamera->m_vPosition.m_fZ < m_fOceanPlaneHeight)
         fAngle = -fAngle;
     float fHalfView = CurrentCamera->m_fViewAngle * 0.0087266462f;
@@ -3471,19 +3474,21 @@ void Scene::RenderOceanPlane()
     float fLower = fAngle - fHalfView;
     if (fLower > 0.0f)
         return;
-
     if (m_bOceanVertsValid)
         SetupOceanVerts();
-    D3DRender::SetPolygonRenderMode(0, wireframe ? Aurora::FILL_LINE : Aurora::FILL_SOLID);
+    if (wireframe)
+        D3DRender::SetPolygonRenderMode(0, Aurora::FILL_LINE);
+    else
+        D3DRender::SetPolygonRenderMode(0, Aurora::FILL_SOLID);
     D3DRender::Disable(Aurora::ENABLE_LIGHTING);
     D3DRender::SetBlendFunc(Aurora::BLEND_ONE_MINUS_SRC_ALPHA, Aurora::BLEND_SRC_ALPHA);
     D3DRender::Disable(Aurora::ENABLE_TEXTURE_2D);
     D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
     D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
-    if (g_b2PassOcean)
-        D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_OCEAN_PLANE_2PASS]->Enable();
-    else
+    if (!g_b2PassOcean)
         D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_OCEAN_PLANE]->Enable();
+    else
+        D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_OCEAN_PLANE_2PASS]->Enable();
     float fSide = 1.0f;
     if (CurrentCamera->m_vPosition.m_fZ < m_fOceanPlaneHeight)
     {
@@ -3495,9 +3500,7 @@ void Scene::RenderOceanPlane()
         D3DRender::SetFrontFace(0);
     }
     float fHeading = atan2f(-vLookDir.m_fX, vLookDir.m_fY);
-    float fSine = sinf(fHeading);
-    float fCosine = cosf(fHeading);
-    Matrix heading(Vector(fCosine, fSine, 0.0f), Vector(-fSine, fCosine, 0.0f), Vector(0.0f, 0.0f, 1.0f));
+    Matrix heading(Vector(cosf(fHeading), sinf(fHeading), 0.0f), Vector(-sinf(fHeading), cosf(fHeading), 0.0f), Vector(0.0f, 0.0f, 1.0f));
     static float fOceanTime = 0.0f;
     fOceanTime += DeltaT * m_fEnvironmentSpeed;
     D3DRender::SetVertexShaderConstant(20, CurrentCamera->m_vPosition.m_fX, CurrentCamera->m_vPosition.m_fY, CurrentCamera->m_vPosition.m_fZ, 1.0f);
@@ -3529,11 +3532,12 @@ void Scene::RenderOceanPlane()
     D3DRender::SetMipMapLODBias(0, 0.0f);
     D3DRender::EnablePixelShaders(19, true, m_pOceanMaterial->m_pBumpMap, NULL, NULL, m_pOceanMaterial->m_pEnvMap);
     D3DRender::EnablePixelShaders(12, true, NULL, NULL, NULL, NULL);
-
     // Only the rows between the two angles are drawn; every second vertex starts a row.
-    int nLast = m_nOceanGridWidth;
-    if (!(fUpper > 0.0f))
-        nLast -= (int)((float)m_nOceanGridWidth * fUpper * -0.63661975f + 0.5f);
+    int nLast;
+    if (fUpper > 0.0f)
+        nLast = m_nOceanGridWidth;
+    else
+        nLast = m_nOceanGridWidth - (int)((float)m_nOceanGridWidth * fUpper * -0.63661975f + 0.5f);
     int nFirst;
     if (fLower < -1.5707964f)
         nFirst = 0;

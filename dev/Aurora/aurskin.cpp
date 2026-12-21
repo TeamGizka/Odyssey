@@ -103,8 +103,9 @@ SkinVertexWeight::~SkinVertexWeight()
         } \
         else \
         { \
-            sCopy = new char[1]; \
-            strcpy(sCopy, ""); \
+            int nSize = strlen("") + 1; \
+            sCopy = new char[nSize]; \
+            memcpy(sCopy, "", nSize); \
         } \
         (sTo) = sCopy; \
     }

@@ -1090,7 +1090,7 @@ BOOL StringGob::AttachCornersToObjects(CAurObject* pObject, char* sPart1, char* 
     Part* pPart1 = pObject->GetPart(sPart1);
     Part* pPart2 = pObject->GetPart(sPart2);
     Quaternion qRelative = pObject->GetOrientation() * -pPart1->m_qOrientation;
-    Quaternion qWorld(1.0f, 0.0f, 0.0f, 0.0f);
+    Quaternion qWorld;
     Vector vCorner1(0.0f, 0.0f, 0.0f);
     Vector vCorner2(0.0f, 0.0f, 0.0f);
     pPart1->GetWorld(vCorner1, qWorld);
