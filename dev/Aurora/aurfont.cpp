@@ -2,9 +2,9 @@
 #include <windows.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <new>
 #include <string.h>
 #include <d3d9.h>
-
 #include "exobase.h"
 #include "aurlist.h"
 #include "aurora.h"

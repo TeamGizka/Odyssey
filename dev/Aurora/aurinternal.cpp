@@ -220,3 +220,8 @@ CAurInternalDX* CAurInternalDX::NewCAuroraInstance()
     AuroraCount++;
     return (CAurInternalDX*)AuroraInstance;
 }
+// PC 0x005FF860
+CAurInternal* CAurInternal::NewCAuroraInstance()
+{
+    return CAurInternalDX::NewCAuroraInstance();
+}

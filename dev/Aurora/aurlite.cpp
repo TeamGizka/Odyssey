@@ -67,7 +67,7 @@ CAurInternal* g_pLiteAurora;
 float GlobalTime;
 int MouseLeft;
 int MouseRight;
-HWND hWnd;
+static HWND hWnd;
 HDC hDC;
 HINSTANCE g_hInstance;
 bool g_bReInitializing;

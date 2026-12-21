@@ -159,6 +159,11 @@ void CAurFont::UpdateCaret(CCaret* pCaret, char* sText, float fPosition, bool bW
     pCaret->m_nColumnPos = nLength;
 }
 
+// PC 0x005D9E50
+void AurFinishPostStringAsynchReads()
+{
+    CAurFont::ForceAsynchReadsToFinish();
+}
 // PC 0x005D9E60
 CAurFont::~CAurFont()
 {

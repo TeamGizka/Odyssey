@@ -36,5 +36,5 @@ public:
 
     static CAurShadowGraftManager* ShadowGraftManagerInstance;
 };
-
+extern CAurShadowGraftManager* g_pShadowGraftManager;
 #endif

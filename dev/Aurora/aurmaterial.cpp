@@ -336,6 +336,11 @@ void CNodeMaterial::InitializeTextures()
     }
 }
 
+// PC 0x005F4EC0
+CBaseMaterial::~CBaseMaterial()
+{
+    ClearTextures();
+}
 // PC 0x005F4ED0
 void CBaseMaterial::Copy(CBaseMaterial* pOther)
 {

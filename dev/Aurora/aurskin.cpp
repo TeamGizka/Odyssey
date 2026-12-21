@@ -210,25 +210,25 @@ void ExecuteSkinTransforms(MdlNodeSkin* pNode, List<Vector>& tbones, List<Matrix
     switch (pNode->m_nTextureCount)
     {
     case 4:
-        D3DRender::cm_uiCurrentStage = 3;
+        D3DRender::SetActiveTexture(3);
         nCount = pNode->m_nVertexCount;
         nPool = pNode->m_pModel->AsModel()->m_nVertexPool;
         D3DRender::SetTexCoordBuffer(pNode->m_nVertexStride, pNode->m_nVertexOffset + pNode->m_nTexCoord3Offset,
                                      nPool, nCount);
     case 3:
-        D3DRender::cm_uiCurrentStage = 2;
+        D3DRender::SetActiveTexture(2);
         nCount = pNode->m_nVertexCount;
         nPool = pNode->m_pModel->AsModel()->m_nVertexPool;
         D3DRender::SetTexCoordBuffer(pNode->m_nVertexStride, pNode->m_nVertexOffset + pNode->m_nTexCoord2Offset,
                                      nPool, nCount);
     case 2:
-        D3DRender::cm_uiCurrentStage = 1;
+        D3DRender::SetActiveTexture(1);
         nCount = pNode->m_nVertexCount;
         nPool = pNode->m_pModel->AsModel()->m_nVertexPool;
         D3DRender::SetTexCoordBuffer(pNode->m_nVertexStride, pNode->m_nVertexOffset + pNode->m_nTexCoord1Offset,
                                      nPool, nCount);
     case 1:
-        D3DRender::cm_uiCurrentStage = 0;
+        D3DRender::SetActiveTexture(0);
         nCount = pNode->m_nVertexCount;
         nPool = pNode->m_pModel->AsModel()->m_nVertexPool;
         D3DRender::SetTexCoordBuffer(pNode->m_nVertexStride, pNode->m_nVertexOffset + pNode->m_nTexCoord0Offset,
@@ -458,16 +458,8 @@ void RenderSkinnedVP(PartSkin* pPart)
     if (skipskinconstants == 0 || currentscene->m_nShadowGobCount != 2)
     {
         float afConstant[4];
-        afConstant[0] = 0.0f;
-        afConstant[1] = 2.0f;
-        afConstant[2] = 3.0f;
-        afConstant[3] = 1.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(16, afConstant, 1);
-        afConstant[0] = 0.0f;
-        afConstant[1] = 0.0f;
-        afConstant[2] = 0.0f;
-        afConstant[3] = 0.5f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(17, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(16, 0.0f, 2.0f, 3.0f, 1.0f);
+        D3DRender::SetVertexShaderConstant(17, 0.0f, 0.0f, 0.0f, 0.5f);
     }
     if (enableskindoublesided != 0 && ((pMaterial != 0 && pMaterial->m_bDoublesided) || forceskindoublesided != 0))
     {

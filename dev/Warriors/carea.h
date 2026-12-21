@@ -164,6 +164,7 @@ public:
 
     void SetFogColour(Vector vColour);
     CAurScene* GetScene() { return m_pScene; } void AddGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Add(pGroundPile); } void RemoveGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Remove(pGroundPile); }
+    // PC 0x0040EEB0
     CRoom* GetRoom(int nRoom)
     {
         if (nRoom >= 0 && nRoom < m_nRooms)
@@ -172,7 +173,6 @@ public:
         }
         return NULL;
     }
-
     CResRef* GetLayout();
     CResRef* GetOnCreateScript();
     CResRef* GetMapImage();

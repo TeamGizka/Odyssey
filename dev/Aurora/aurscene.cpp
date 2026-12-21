@@ -17,6 +17,7 @@
 #include "aurglext.h"
 #include "aurgrass.h"
 #include "aurshadowmanager.h"
+#include "aurtexcontrol.h"
 #include "aurtrigger.h"
 
 char* firstword(char* sMessage);
@@ -53,9 +54,17 @@ int g_FocusModelCount = 0;
 int enableshadows = 1;
 bool g_bNeedDistortion;
 
+#define AURORA_DEFAULT_RESOURCE_IMAGE_PATH "HD0:\\Data\\"
+
 typedef int (*RoomLoadFunction)(char* sName, int bAsynch);
 extern RoomLoadFunction g_pRoomLoadFunction;
 
+// PC 0x005E5290
+static char* GetDefaultResourceImagePath()
+{
+    return AURORA_DEFAULT_RESOURCE_IMAGE_PATH;
+}
+char* (*AurGetResourceImagePath)() = GetDefaultResourceImagePath;
 // PC 0x005E52A0
 void Scene::EnableAnimations()
 {
@@ -461,6 +470,59 @@ void Scene::SetupFrameCounters()
     m_pWindManager->updateTimer(DeltaT * m_fEnvironmentSpeed);
 }
 //
+// PC 0x005E7400
+void Scene::SetupRenderInvariants()
+{
+    TextureController::externalspeed = m_fEnvironmentSpeed;
+    m_FocusGob.SetPosition(m_vSceneFocus);
+    AurTextureForceControllerUpdate();
+    D3DRender::SetMipMapLODBias(0, m_fMipMapLODBias);
+    D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
+    D3DRender::SetDepthFunc(Aurora::CMP_LEQUAL);
+    D3DRender::EnableClientState(Aurora::CLIENT_STATE_NORMAL);
+    D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
+    D3DRender::EnableClientState(Aurora::CLIENT_STATE_VERTEX);
+    D3DRender::DisableClientState(Aurora::CLIENT_STATE_COLOR);
+    D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
+    D3DRender::SetAlphaFunc(Aurora::CMP_GREATER, alphatest);
+    D3DRender::Enable(Aurora::ENABLE_LIGHTING);
+    D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
+
+    Matrix mCamera = CurrentCamera->Gob::m_qOrientation.getmatrix();
+    Vector vCamera = CurrentCamera->Gob::m_vPosition;
+    D3DRender::SetVertexShaderConstant(92, mCamera.m_vFirst.m_fX, mCamera.m_vSecond.m_fX, mCamera.m_vThird.m_fX, vCamera.m_fX);
+    D3DRender::SetVertexShaderConstant(91, mCamera.m_vFirst.m_fY, mCamera.m_vSecond.m_fY, mCamera.m_vThird.m_fY, vCamera.m_fY);
+    D3DRender::SetVertexShaderConstant(90, mCamera.m_vFirst.m_fZ, mCamera.m_vSecond.m_fZ, mCamera.m_vThird.m_fZ, vCamera.m_fZ);
+    D3DRender::SetVertexShaderConstant(89, 0.0f, 0.0f, 0.0f, 1.0f);
+
+    VertexProgram::EnableCache(true);
+    VertexProgram::EnableNullShader();
+    DoFog();
+    D3DRender::Enable(Aurora::ENABLE_BLEND);
+    D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+    D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
+    Homogenize(Vector(0.0f, 0.0f, 0.0f), 1.0f);
+    D3DRender::SetDepthMask(TRUE);
+}
+// PC 0x005E77D0
+void Scene::UnSetupRenderInvariants()
+{
+    TextureController::externalspeed = 1.0f;
+    D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
+    D3DRender::Disable(Aurora::ENABLE_LIGHTING);
+    D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
+    D3DRender::Disable(Aurora::ENABLE_FOG);
+    D3DRender::DisableClientState(Aurora::CLIENT_STATE_NORMAL);
+    D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
+    D3DRender::DisableClientState(Aurora::CLIENT_STATE_VERTEX);
+    D3DRender::DisableClientState(Aurora::CLIENT_STATE_COLOR);
+    D3DRender::ResetTextureStages();
+    D3DRender::SetActiveTexture(0);
+    D3DRender::Enable(Aurora::ENABLE_TEXTURE_2D);
+    D3DRender::SetMipMapLODBias(0, 0.0f);
+    emitterbucket.m_nCount = 0;
+    PartEmitter::ClearDeadPool();
+}
 // PC 0x005E7960
 Vector Scene::GetWindVector(Vector vPosition, float fRadius)
 {

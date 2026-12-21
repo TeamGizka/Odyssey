@@ -34,7 +34,7 @@ bool g_bDeviceResetting = false;
 static int s_bDeviceLost = FALSE;
 static char s_szLogMode[] = "w";
 
-extern HWND hWnd;
+HWND hWnd;
 extern float g_fScreenScaleX;
 extern float g_fScreenScaleY;
 

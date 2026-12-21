@@ -299,16 +299,19 @@ inline Vector Quaternion::ydir() const
                   1.0f - 2.0f * (m_fX * m_fX + m_fZ * m_fZ),
                   2.0f * (m_fY * m_fZ + m_fX * m_fW));
 }
+// PC 0x00402CB0
 inline Vector operator+(const Vector& left, const Vector& right)
 {
     return Vector(left.m_fX + right.m_fX, left.m_fY + right.m_fY,
                   left.m_fZ + right.m_fZ);
 }
+// PC 0x00402CE0
 inline Vector operator-(const Vector& left, const Vector& right)
 {
     return Vector(left.m_fX - right.m_fX, left.m_fY - right.m_fY,
                   left.m_fZ - right.m_fZ);
 }
+// PC 0x00402D10
 inline Vector operator*(const Vector& vector, float fScale)
 {
     return Vector(fScale * vector.m_fX, fScale * vector.m_fY,
@@ -329,6 +332,7 @@ inline Vector operator/(const Vector& vector, float fScale)
     }
     return vector;
 }
+// PC 0x00402D40
 inline float operator*(const Vector& left, const Vector& right)
 {
     return left.m_fX * right.m_fX + left.m_fY * right.m_fY +

@@ -1,10 +1,11 @@
 #include <windows.h>
 #include <stdio.h>
+#include <new>
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
-
 #include "aurora.h"
+#include "aurinternal.h"
 #include "aurmodel.h"
 #include "aurrenderdx.h"
 #include "aurtexman.h"
@@ -28,6 +29,11 @@ enum { AUR_DELAY_FREE_FRAMES = 2 };
 static int s_nDelayFreeFrame;
 static List<CAurTexture*> s_lstDelayFreedTextures[AUR_DELAY_FREE_FRAMES];
 
+// PC 0x005D4A50
+CAurInternal* NewCAurora()
+{
+    return CAurInternal::NewCAuroraInstance();
+}
 // PC 0x005D4A60
 void AurMakeCurrent()
 {

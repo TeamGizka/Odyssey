@@ -76,7 +76,7 @@ void DoEnvMapTransform(CAurTexture* pTexture, unsigned int nStage)
 
     if (AurCubeMapAvailable() != 0 && pTexture->IsCubeMap())
     {
-        D3DRender::cm_uiCurrentStage = nStage;
+        D3DRender::SetActiveTexture(nStage);
         D3DRender::SetMatrixMode(3);
         D3DRender::PushCurrentMatrix();
         if (CurrentCamera != 0)
@@ -91,7 +91,7 @@ void DoEnvMapTransform(CAurTexture* pTexture, unsigned int nStage)
         D3DRender::MultMatrix(m);
         D3DRender::SetTransform(Aurora::TRANSFORM_TEXTURE);
         D3DRender::SetMatrixMode(2);
-        D3DRender::cm_uiCurrentStage = 0;
+        D3DRender::SetActiveTexture(0);
     }
 }
 // PC 0x005F5980
@@ -99,12 +99,12 @@ void UndoEnvMapTransform(CAurTexture* pTexture, unsigned int nStage)
 {
     if (AurCubeMapAvailable() != 0 && pTexture->IsCubeMap())
     {
-        D3DRender::cm_uiCurrentStage = nStage;
+        D3DRender::SetActiveTexture(nStage);
         D3DRender::SetMatrixMode(3);
         D3DRender::PopCurrentMatrix();
         D3DRender::SetTransform(Aurora::TRANSFORM_TEXTURE);
         D3DRender::SetMatrixMode(2);
-        D3DRender::cm_uiCurrentStage = 0;
+        D3DRender::SetActiveTexture(0);
     }
 }
 // PC 0x005F59D0
@@ -212,7 +212,7 @@ void RenderLightMapped(PartTriMesh* pPart)
 
     if (pSkin == 0 || RenderSystem::r_settings.m_bSoftwareSkinning)
     {
-        D3DRender::cm_bEnabledVertexProgram = true;
+        D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
         VertexProgram* pProgram;
         if (pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR)
         {
@@ -236,8 +236,7 @@ void RenderLightMapped(PartTriMesh* pPart)
         currentscene->m_nShadowGobCount = 2;
     }
 
-    float afTextureW[4] = { pPart->m_fTextureWCoord, 0.0f, 0.0f, 0.0f };
-    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(14, afTextureW, 1);
+    D3DRender::SetVertexShaderConstant(14, pPart->m_fTextureWCoord, 0.0f, 0.0f, 0.0f);
     currentscene->m_nShadowCount = 8;
 
     int nShader;
@@ -253,9 +252,9 @@ void RenderLightMapped(PartTriMesh* pPart)
             {
                 pLightMap = AurTextureGetNULL();
             }
-            D3DRender::cm_uiCurrentStage = 1;
+            D3DRender::SetActiveTexture(1);
             D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
-            D3DRender::cm_uiCurrentStage = 0;
+            D3DRender::SetActiveTexture(0);
             nShader = 15;
         }
     }
@@ -270,9 +269,9 @@ void RenderLightMapped(PartTriMesh* pPart)
             {
                 pLightMap = AurTextureGetNULL();
             }
-            D3DRender::cm_uiCurrentStage = 1;
+            D3DRender::SetActiveTexture(1);
             D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
-            D3DRender::cm_uiCurrentStage = 0;
+            D3DRender::SetActiveTexture(0);
             nShader = 13;
         }
     }
@@ -294,15 +293,15 @@ void RenderLightMapped(PartTriMesh* pPart)
         afConstants[3] = 0.0f;
     }
     afConstants[7] = fAlpha;
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, afConstants, 2);
+    D3DRender::SetPixelShaderConstant(0, afConstants, 2);
 
     RenderBase(pPart);
 
     D3DRender::EnablePixelShaders(nShader, false, 0, 0, 0, 0);
-    D3DRender::cm_uiCurrentStage = 1;
+    D3DRender::SetActiveTexture(1);
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
-    D3DRender::cm_uiCurrentStage = 0;
-    D3DRender::cm_bEnabledVertexProgram = false;
+    D3DRender::SetActiveTexture(0);
+    D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
 }
 // PC 0x005F5FC0
 void RenderFabric(PartTriMesh* pPart)
@@ -334,7 +333,7 @@ void RenderFabric(PartTriMesh* pPart)
 
     if (pSkin == 0 || RenderSystem::r_settings.m_bSoftwareSkinning)
     {
-        D3DRender::cm_bEnabledVertexProgram = true;
+        D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
         VertexProgram* pProgram;
         if (pCloth != 0)
         {
@@ -400,7 +399,7 @@ void RenderFabric(PartTriMesh* pPart)
     RenderBase(pPart);
 
     D3DRender::EnablePixelShaders(5, false, 0, 0, 0, 0);
-    D3DRender::cm_bEnabledVertexProgram = false;
+    D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
 }
 // PC 0x005F62B0
 void RenderFresnelLightMapped(PartTriMesh* pPart)
@@ -412,7 +411,7 @@ void RenderFresnelLightMapped(PartTriMesh* pPart)
         pMaterial = pNode->m_pNodeMaterial;
     }
 
-    D3DRender::cm_bEnabledVertexProgram = true;
+    D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
     VertexProgram* pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FRESNEL_LIGHTMAPPED];
     if (pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR)
     {
@@ -421,13 +420,8 @@ void RenderFresnelLightMapped(PartTriMesh* pPart)
     pProgram->Enable();
     currentscene->m_nShadowGobCount = 1;
 
-    float afConstant[4] = { pPart->m_fTextureWCoord, 0.0f, 0.0f, 0.0f };
-    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(14, afConstant, 1);
-    afConstant[0] = 0.0f;
-    afConstant[1] = 2.0f;
-    afConstant[2] = 0.0f;
-    afConstant[3] = 1.0f;
-    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(17, afConstant, 1);
+    D3DRender::SetVertexShaderConstant(14, pPart->m_fTextureWCoord, 0.0f, 0.0f, 0.0f);
+    D3DRender::SetVertexShaderConstant(17, 0.0f, 2.0f, 0.0f, 1.0f);
     currentscene->m_nShadowCount = 16;
 
     float fAlpha = pPart->m_fAlpha;
@@ -458,13 +452,13 @@ void RenderFresnelLightMapped(PartTriMesh* pPart)
         D3DRender::EnablePixelShaders(nShader, true, pMaterial->m_pTexture0, pMaterial->m_pTexture1,
                                       pMaterial->m_pEnvMap, pPart->m_pTexture1);
     }
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, afConstants, 2);
+    D3DRender::SetPixelShaderConstant(0, afConstants, 2);
     bCareAboutLum = true;
 
     RenderBase(pPart);
 
     D3DRender::EnablePixelShaders(nShader, false, 0, 0, 0, 0);
-    D3DRender::cm_bEnabledVertexProgram = false;
+    D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
 }
 // PC 0x005F6510
 void RenderGlazeEnv(PartTriMesh* pPart, bool bLightMapped)
@@ -483,22 +477,14 @@ void RenderGlazeEnv(PartTriMesh* pPart, bool bLightMapped)
     {
         D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_GLAZE_ENV]->Enable();
         currentscene->m_nShadowGobCount = 1;
-        afConstant[0] = 0.0f;
-        afConstant[1] = 2.0f;
-        afConstant[2] = 3.0f;
-        afConstant[3] = 1.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(16, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(16, 0.0f, 2.0f, 3.0f, 1.0f);
     }
     else
     {
         D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SKIN_GLAZE_ENV]->Enable();
         currentscene->m_nShadowGobCount = 2;
     }
-    afConstant[0] = pMaterial->m_fBumpCoordMultiplier;
-    afConstant[1] = 1.0f;
-    afConstant[2] = 1.0f;
-    afConstant[3] = pMaterial->m_fFalloff;
-    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(14, afConstant, 1);
+    D3DRender::SetVertexShaderConstant(14, pMaterial->m_fBumpCoordMultiplier, 1.0f, 1.0f, pMaterial->m_fFalloff);
     currentscene->m_nShadowCount = 12;
     enablerimlighting = nRimLighting;
 
@@ -519,7 +505,7 @@ void RenderGlazeEnv(PartTriMesh* pPart, bool bLightMapped)
     afColor[0] = 1.0f;
     afColor[1] = 1.0f;
     afColor[2] = 1.0f;
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, afColor, 1);
+    D3DRender::SetPixelShaderConstant(0, afColor, 1);
 
     RenderBase(pPart);
 
@@ -565,13 +551,8 @@ void RenderGlaze(PartTriMesh* pPart, bool bLightMapped)
     bCareAboutLum = false;
     if (pPart->m_pAurObject == 0)
     {
-        float afZero[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(6, afZero, 1);
-        afZero[0] = 0.0f;
-        afZero[1] = 0.0f;
-        afZero[2] = 0.0f;
-        afZero[3] = 0.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(7, afZero, 1);
+        D3DRender::SetVertexShaderConstant(6, 0.0f, 0.0f, 0.0f, 0.0f);
+        D3DRender::SetVertexShaderConstant(7, 0.0f, 0.0f, 0.0f, 0.0f);
     }
     if (g_LogRenderPaths)
     {
@@ -581,8 +562,8 @@ void RenderGlaze(PartTriMesh* pPart, bool bLightMapped)
     D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
     D3DRender::EnablePixelShaders(28, true, pMaterial->m_pTexture0, 0, 0, currentscene->m_pRimLightMap);
     D3DRender::EnablePixelShaders(27, true, pMaterial->m_pTexture0, 0, 0, currentscene->m_pRimLightMap);
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, fConst0, 1);
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(1, fConst1, 1);
+    D3DRender::SetPixelShaderConstant(0, fConst0, 1);
+    D3DRender::SetPixelShaderConstant(1, fConst1, 1);
 
     RenderBase(pPart);
 
@@ -605,11 +586,7 @@ void RenderGlazeLightMappedEnvPass(PartTriMesh* pPart, bool bLightMapped)
     float afConstant[4];
     if (pPart->AsPartSkin() == 0 || RenderSystem::r_settings.m_bSoftwareSkinning)
     {
-        afConstant[0] = currentscene->m_fFogNear;
-        afConstant[1] = currentscene->m_fFogFar;
-        afConstant[2] = currentscene->m_bFog ? 1.0f : 0.0f;
-        afConstant[3] = 0.5f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(17, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(17, currentscene->m_fFogNear, currentscene->m_fFogFar, currentscene->m_bFog ? 1.0f : 0.0f, 0.5f);
         VertexProgram* pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_GLAZE_LIGHTMAPPED_ENV];
         if (pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR)
         {
@@ -618,11 +595,7 @@ void RenderGlazeLightMappedEnvPass(PartTriMesh* pPart, bool bLightMapped)
         pProgram->Enable();
         if (currentscene->m_nShadowCount != 13)
         {
-            afConstant[0] = 0.0f;
-            afConstant[1] = 2.0f;
-            afConstant[2] = 3.0f;
-            afConstant[3] = 1.0f;
-            D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(16, afConstant, 1);
+            D3DRender::SetVertexShaderConstant(16, 0.0f, 2.0f, 3.0f, 1.0f);
         }
         currentscene->m_nShadowGobCount = 1;
     }
@@ -631,11 +604,7 @@ void RenderGlazeLightMappedEnvPass(PartTriMesh* pPart, bool bLightMapped)
         D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SKIN_GLAZE_LIGHTMAPPED_ENV]->Enable();
         currentscene->m_nShadowGobCount = 2;
     }
-    afConstant[0] = pMaterial->m_fBumpCoordMultiplier;
-    afConstant[1] = 0.0f;
-    afConstant[2] = 0.0f;
-    afConstant[3] = 0.0f;
-    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(14, afConstant, 1);
+    D3DRender::SetVertexShaderConstant(14, pMaterial->m_fBumpCoordMultiplier, 0.0f, 0.0f, 0.0f);
     currentscene->m_nShadowCount = 13;
 
     D3DRender::EnableClientState(Aurora::CLIENT_STATE_BONE_INDEX);
@@ -651,7 +620,7 @@ void RenderGlazeLightMappedEnvPass(PartTriMesh* pPart, bool bLightMapped)
         fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
     }
     fConst0[3] = fAlpha;
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, fConst0, 1);
+    D3DRender::SetPixelShaderConstant(0, fConst0, 1);
 
     RenderBase(pPart);
 
@@ -689,18 +658,9 @@ void RenderGlazeLightMapped(PartTriMesh* pPart, bool bLightMapped)
     }
     pProgram->Enable();
 
-    float afConstant[4] = { 0.0f, 2.0f, 3.0f, 1.0f };
-    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(16, afConstant, 1);
-    afConstant[3] = currentscene->m_pLightManager->m_fFadeRate;
-    afConstant[0] = 0.0f;
-    afConstant[1] = 0.0f;
-    afConstant[2] = 0.0f;
-    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(13, afConstant, 1);
-    afConstant[3] = pMaterial->m_fBumpCoordMultiplier;
-    afConstant[2] = pPart->m_fTextureWCoord;
-    afConstant[0] = 0.0f;
-    afConstant[1] = 0.0f;
-    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(14, afConstant, 1);
+    D3DRender::SetVertexShaderConstant(16, 0.0f, 2.0f, 3.0f, 1.0f);
+    D3DRender::SetVertexShaderConstant(13, 0.0f, 0.0f, 0.0f, currentscene->m_pLightManager->m_fFadeRate);
+    D3DRender::SetVertexShaderConstant(14, 0.0f, 0.0f, pPart->m_fTextureWCoord, pMaterial->m_fBumpCoordMultiplier);
 
     D3DRender::EnableClientState(Aurora::CLIENT_STATE_BONE_INDEX);
     D3DRender::EnableClientState(Aurora::CLIENT_STATE_LIGHT_VECTOR);
@@ -733,8 +693,8 @@ void RenderGlazeLightMapped(PartTriMesh* pPart, bool bLightMapped)
         D3DRender::EnablePixelShaders(nShader, true, pMaterial->m_pTexture0, pPart->m_pTexture1,
                                       pMaterial->m_pBumpMap, currentscene->m_pNormalizationCubeMap);
     }
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, fConst0, 1);
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(1, fConst1, 1);
+    D3DRender::SetPixelShaderConstant(0, fConst0, 1);
+    D3DRender::SetPixelShaderConstant(1, fConst1, 1);
     D3DRender::SetInverseModelviewMatrix(4);
 
     RenderBase(pPart);
@@ -783,24 +743,12 @@ void RenderBumpedDecal(PartTriMesh* pPart)
     float afConstant[4];
     if (pSkin == 0 || RenderSystem::r_settings.m_bSoftwareSkinning)
     {
-        D3DRender::cm_bEnabledVertexProgram = true;
+        D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
         D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_BUMPED_DECAL]->Enable();
         currentscene->m_pLightManager->SetupVertexProgramLightShaderConstants(3, false, true);
-        afConstant[0] = pMaterial->m_fBumpCoordMultiplier;
-        afConstant[1] = 1.0f;
-        afConstant[2] = 1.0f;
-        afConstant[3] = pMaterial->m_fFalloff;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(14, afConstant, 1);
-        afConstant[0] = 0.0f;
-        afConstant[1] = 2.0f;
-        afConstant[2] = 3.0f;
-        afConstant[3] = 1.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(16, afConstant, 1);
-        afConstant[0] = 0.5f;
-        afConstant[1] = 0.5f;
-        afConstant[2] = 0.5f;
-        afConstant[3] = 0.5f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(17, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(14, pMaterial->m_fBumpCoordMultiplier, 1.0f, 1.0f, pMaterial->m_fFalloff);
+        D3DRender::SetVertexShaderConstant(16, 0.0f, 2.0f, 3.0f, 1.0f);
+        D3DRender::SetVertexShaderConstant(17, 0.5f, 0.5f, 0.5f, 0.5f);
         currentscene->m_nShadowGobCount = 1;
     }
     else
@@ -837,7 +785,7 @@ void RenderBumpedDecal(PartTriMesh* pPart)
     {
         D3DRender::SetVertexShaderConstant(7, vRimLight.m_fX, vRimLight.m_fY, vRimLight.m_fZ, 1.0f);
     }
-    D3DRender::cm_bEnabledVertexProgram = false;
+    D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
 }
 // PC 0x005F7330
 void RenderBumpedIrradiance(PartTriMesh* pPart)
@@ -885,7 +833,7 @@ void RenderBumpedIrradiance(PartTriMesh* pPart)
 
     if (pSkin == 0 || RenderSystem::r_settings.m_bSoftwareSkinning)
     {
-        D3DRender::cm_bEnabledVertexProgram = true;
+        D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
         D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_BUMPED_IRRADIANCE]->Enable();
         D3DRender::SetVertexShaderConstant(14, pMaterial->m_fBumpCoordMultiplier, 1.0f, 1.0f, pMaterial->m_fFalloff);
         D3DRender::SetVertexShaderConstant(16, 0.0f, 2.0f, 3.0f, 1.0f);
@@ -904,7 +852,7 @@ void RenderBumpedIrradiance(PartTriMesh* pPart)
     float afEnvironment[4] = { 0.0f, 0.0f, 1.0f, pMaterial->m_fCubeMultiplier };
     D3DRender::SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ZERO);
     D3DRender::EnablePixelShaders(36, true, pBumpMap, 0, 0, pEnvMap);
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, afEnvironment, 1);
+    D3DRender::SetPixelShaderConstant(0, afEnvironment, 1);
     if (pPart->m_pAurObject == 0)
     {
         D3DRender::SetVertexShaderConstant(6, 0.0f, 0.0f, 0.0f, 0.0f);
@@ -933,11 +881,11 @@ void RenderBumpedIrradiance(PartTriMesh* pPart)
     vAmbient = cmul(vAmbient, pMaterial->m_vAmbient);
     vAmbient += pPart->m_vReserved5C;
     currentscene->m_pLightManager->GetDiffuseLightColors(3, avDiffuse);
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, Homogenize(avDiffuse[0], 1.0f), 1);
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(1, Homogenize(avDiffuse[1], 1.0f), 1);
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(2, Homogenize(avDiffuse[2], 1.0f), 1);
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(3, Homogenize(vAmbient, 1.0f), 1);
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(4, Homogenize(vRimLightColor, 1.0f), 1);
+    D3DRender::SetPixelShaderConstant(0, Homogenize(avDiffuse[0], 1.0f), 1);
+    D3DRender::SetPixelShaderConstant(1, Homogenize(avDiffuse[1], 1.0f), 1);
+    D3DRender::SetPixelShaderConstant(2, Homogenize(avDiffuse[2], 1.0f), 1);
+    D3DRender::SetPixelShaderConstant(3, Homogenize(vAmbient, 1.0f), 1);
+    D3DRender::SetPixelShaderConstant(4, Homogenize(vRimLightColor, 1.0f), 1);
 
     D3DRender::SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
     D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
@@ -955,7 +903,7 @@ void RenderBumpedIrradiance(PartTriMesh* pPart)
     {
         D3DRender::SetVertexShaderConstant(7, vRimLight.m_fX, vRimLight.m_fY, vRimLight.m_fZ, 1.0f);
     }
-    D3DRender::cm_bEnabledVertexProgram = false;
+    D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
 }
 // PC 0x005F7B40
 void RenderFlatRimLight(PartTriMesh* pPart)
@@ -978,28 +926,16 @@ void RenderFlatRimLight(PartTriMesh* pPart)
     float afConstant[4];
     if (pSkin == 0 || RenderSystem::r_settings.m_bSoftwareSkinning)
     {
-        D3DRender::cm_bEnabledVertexProgram = true;
-        afConstant[0] = currentscene->m_fFogNear;
-        afConstant[1] = currentscene->m_fFogFar;
-        afConstant[2] = currentscene->m_bFog ? 1.0f : 0.0f;
-        afConstant[3] = 0.5f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(17, afConstant, 1);
+        D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
+        D3DRender::SetVertexShaderConstant(17, currentscene->m_fFogNear, currentscene->m_fFogFar, currentscene->m_bFog ? 1.0f : 0.0f, 0.5f);
         D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FLAT_RIM_LIGHT]->Enable();
-        afConstant[0] = 0.0f;
-        afConstant[1] = 2.0f;
-        afConstant[2] = 3.0f;
-        afConstant[3] = 1.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(16, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(16, 0.0f, 2.0f, 3.0f, 1.0f);
         currentscene->m_nShadowGobCount = 1;
     }
     else
     {
         D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SKIN_FLAT_RIM_LIGHT]->Enable();
-        afConstant[0] = 0.0f;
-        afConstant[1] = 0.0f;
-        afConstant[2] = 0.0f;
-        afConstant[3] = 1.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(17, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(17, 0.0f, 0.0f, 0.0f, 1.0f);
         currentscene->m_nShadowGobCount = 2;
     }
     currentscene->m_nShadowCount = 17;
@@ -1016,24 +952,16 @@ void RenderFlatRimLight(PartTriMesh* pPart)
     afConstants[3] = (float)pMaterial->m_nOpacity1;
     if (pPart->m_pAurObject == 0)
     {
-        afConstant[0] = 0.0f;
-        afConstant[1] = 0.0f;
-        afConstant[2] = 0.0f;
-        afConstant[3] = 0.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(6, afConstant, 1);
-        afConstant[0] = 0.0f;
-        afConstant[1] = 0.0f;
-        afConstant[2] = 0.0f;
-        afConstant[3] = 0.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(7, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(6, 0.0f, 0.0f, 0.0f, 0.0f);
+        D3DRender::SetVertexShaderConstant(7, 0.0f, 0.0f, 0.0f, 0.0f);
     }
     D3DRender::EnablePixelShaders(18, true, pMaterial->m_pTexture0, 0, 0, currentscene->m_pRimLightMap);
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, afConstants, 2);
+    D3DRender::SetPixelShaderConstant(0, afConstants, 2);
 
     RenderBase(pPart);
 
     D3DRender::EnablePixelShaders(18, false, 0, 0, 0, 0);
-    D3DRender::cm_bEnabledVertexProgram = false;
+    D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
 }
 // PC 0x005F7E90
 void RenderFlatRimLightTintMask(PartTriMesh* pPart)
@@ -1056,28 +984,16 @@ void RenderFlatRimLightTintMask(PartTriMesh* pPart)
     float afConstant[4];
     if (pSkin == 0 || RenderSystem::r_settings.m_bSoftwareSkinning)
     {
-        D3DRender::cm_bEnabledVertexProgram = true;
-        afConstant[0] = currentscene->m_fFogNear;
-        afConstant[1] = currentscene->m_fFogFar;
-        afConstant[2] = currentscene->m_bFog ? 1.0f : 0.0f;
-        afConstant[3] = 0.5f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(17, afConstant, 1);
+        D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
+        D3DRender::SetVertexShaderConstant(17, currentscene->m_fFogNear, currentscene->m_fFogFar, currentscene->m_bFog ? 1.0f : 0.0f, 0.5f);
         D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FLAT_RIM_LIGHT]->Enable();
-        afConstant[0] = 0.0f;
-        afConstant[1] = 2.0f;
-        afConstant[2] = 3.0f;
-        afConstant[3] = 1.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(16, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(16, 0.0f, 2.0f, 3.0f, 1.0f);
         currentscene->m_nShadowGobCount = 1;
     }
     else
     {
         D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SKIN_FLAT_RIM_LIGHT]->Enable();
-        afConstant[0] = 0.0f;
-        afConstant[1] = 0.0f;
-        afConstant[2] = 0.0f;
-        afConstant[3] = 1.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(17, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(17, 0.0f, 0.0f, 0.0f, 1.0f);
         currentscene->m_nShadowGobCount = 2;
     }
     currentscene->m_nShadowCount = 18;
@@ -1087,32 +1003,24 @@ void RenderFlatRimLightTintMask(PartTriMesh* pPart)
     {
         fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
     }
-    float afConstants[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f, 0.0f };
+    float afConstants[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.5f, 0.5f };
     afConstants[0] = pMaterial->m_vDecalMultiplier.m_fX;
     afConstants[1] = pMaterial->m_vDecalMultiplier.m_fY;
     afConstants[2] = pMaterial->m_vDecalMultiplier.m_fZ;
     afConstants[3] = fAlpha;
     if (pPart->m_pAurObject == 0)
     {
-        afConstant[0] = 0.0f;
-        afConstant[1] = 0.0f;
-        afConstant[2] = 0.0f;
-        afConstant[3] = 0.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(6, afConstant, 1);
-        afConstant[0] = 0.0f;
-        afConstant[1] = 0.0f;
-        afConstant[2] = 0.0f;
-        afConstant[3] = 0.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(7, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(6, 0.0f, 0.0f, 0.0f, 0.0f);
+        D3DRender::SetVertexShaderConstant(7, 0.0f, 0.0f, 0.0f, 0.0f);
     }
     bCareAboutLum = false;
     D3DRender::EnablePixelShaders(34, true, pMaterial->m_pTexture0, 0, 0, currentscene->m_pRimLightMap);
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, afConstants, 2);
+    D3DRender::SetPixelShaderConstant(0, afConstants, 2);
 
     RenderBase(pPart);
 
     D3DRender::EnablePixelShaders(34, false, 0, 0, 0, 0);
-    D3DRender::cm_bEnabledVertexProgram = false;
+    D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
     bCareAboutLum = true;
 }
 // PC 0x005F81E0
@@ -1133,7 +1041,7 @@ void RenderIrradianceSphereMapped(PartTriMesh* pPart, bool bLightMapped)
     float afConstant[4];
     if (pSkin == 0 || RenderSystem::r_settings.m_bSoftwareSkinning)
     {
-        D3DRender::cm_bEnabledVertexProgram = true;
+        D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
         VertexProgram* pProgram;
         if (pNode->m_pVertexData->m_anPoolIndex[2] == -1)
         {
@@ -1148,32 +1056,24 @@ void RenderIrradianceSphereMapped(PartTriMesh* pPart, bool bLightMapped)
             }
         }
         pProgram->Enable();
-        afConstant[0] = 0.0f;
-        afConstant[1] = 2.0f;
-        afConstant[2] = 3.0f;
-        afConstant[3] = 1.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(16, afConstant, 1);
-        afConstant[0] = 0.0f;
-        afConstant[1] = 0.0f;
-        afConstant[2] = 0.0f;
-        afConstant[3] = 0.5f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(17, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(16, 0.0f, 2.0f, 3.0f, 1.0f);
+        D3DRender::SetVertexShaderConstant(17, 0.0f, 0.0f, 0.0f, 0.5f);
         currentscene->m_nShadowGobCount = 1;
     }
     else
     {
         VertexProgram* pProgram;
-        if (pNode->m_nVertexFormat & VERTEX_FORMAT_TANGENT_BASIS)
+        if ((pNode->m_nVertexFormat & VERTEX_FORMAT_TANGENT_BASIS) == 0)
+        {
+            pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SKIN_IRRADIANCE];
+        }
+        else
         {
             if (_stricmp(pMaterial->m_pTexture0->GetName(), "N_Hui01") == 0)
             {
                 bNoRimLight = true;
             }
             pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SKIN_IRRADIANCE_TANGENT];
-        }
-        else
-        {
-            pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SKIN_IRRADIANCE];
         }
         pProgram->Enable();
         currentscene->m_nShadowGobCount = 2;
@@ -1191,14 +1091,14 @@ void RenderIrradianceSphereMapped(PartTriMesh* pPart, bool bLightMapped)
     }
 
     bCareAboutLum = false;
-    if (pNode->m_nVertexFormat & VERTEX_FORMAT_TANGENT_BASIS)
+    if ((pNode->m_nVertexFormat & VERTEX_FORMAT_TANGENT_BASIS) == 0)
     {
-        D3DRender::EnablePixelShaders(24, true, pMaterial->m_pTexture0, pMaterial->m_pEnvMap, pMaterial->m_pTexture2,
+        D3DRender::EnablePixelShaders(23, true, pMaterial->m_pTexture0, pMaterial->m_pEnvMap, pMaterial->m_pTexture2,
                                       currentscene->m_pRimLightMap);
     }
     else
     {
-        D3DRender::EnablePixelShaders(23, true, pMaterial->m_pTexture0, pMaterial->m_pEnvMap, pMaterial->m_pTexture2,
+        D3DRender::EnablePixelShaders(24, true, pMaterial->m_pTexture0, pMaterial->m_pEnvMap, pMaterial->m_pTexture2,
                                       currentscene->m_pRimLightMap);
     }
 
@@ -1214,26 +1114,18 @@ void RenderIrradianceSphereMapped(PartTriMesh* pPart, bool bLightMapped)
     fConst1[3] = pMaterial->m_fCubeMultiplier;
     if (pPart->m_pAurObject == 0 || bNoRimLight)
     {
-        afConstant[0] = 0.0f;
-        afConstant[1] = 0.0f;
-        afConstant[2] = 0.0f;
-        afConstant[3] = 0.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(6, afConstant, 1);
-        afConstant[0] = 0.0f;
-        afConstant[1] = 0.0f;
-        afConstant[2] = 0.0f;
-        afConstant[3] = 0.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(7, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(6, 0.0f, 0.0f, 0.0f, 0.0f);
+        D3DRender::SetVertexShaderConstant(7, 0.0f, 0.0f, 0.0f, 0.0f);
     }
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, fConst0, 1);
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(1, fConst1, 1);
+    D3DRender::SetPixelShaderConstant(0, fConst0, 1);
+    D3DRender::SetPixelShaderConstant(1, fConst1, 1);
     DoEnvMapTransform(pMaterial->m_pEnvMap, 1);
 
     RenderBase(pPart);
 
     D3DRender::EnablePixelShaders(23, false, 0, 0, 0, 0);
     UndoEnvMapTransform(pMaterial->m_pEnvMap, 1);
-    D3DRender::cm_bEnabledVertexProgram = false;
+    D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
     bCareAboutLum = true;
 }
 // PC 0x005F85D0
@@ -1252,23 +1144,15 @@ void RenderIrradianceSphereMappedLight(PartTriMesh* pPart, bool bLightMapped)
     float afConstant[4];
     if (pPart->AsPartSkin() == 0 || RenderSystem::r_settings.m_bSoftwareSkinning)
     {
-        D3DRender::cm_bEnabledVertexProgram = true;
+        D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
         VertexProgram* pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_IRRADIANCE_LIGHT];
         if (pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR)
         {
             pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_IRRADIANCE_LIGHT_COLOR];
         }
         pProgram->Enable();
-        afConstant[0] = 0.0f;
-        afConstant[1] = 2.0f;
-        afConstant[2] = 3.0f;
-        afConstant[3] = 1.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(16, afConstant, 1);
-        afConstant[0] = 0.0f;
-        afConstant[1] = 0.0f;
-        afConstant[2] = 0.0f;
-        afConstant[3] = 0.5f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(17, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(16, 0.0f, 2.0f, 3.0f, 1.0f);
+        D3DRender::SetVertexShaderConstant(17, 0.0f, 0.0f, 0.0f, 0.5f);
         currentscene->m_nShadowGobCount = 1;
     }
     else
@@ -1276,11 +1160,7 @@ void RenderIrradianceSphereMappedLight(PartTriMesh* pPart, bool bLightMapped)
         D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_SKIN_IRRADIANCE_LIGHT]->Enable();
         currentscene->m_nShadowGobCount = 2;
     }
-    afConstant[2] = pPart->m_fTextureWCoord;
-    afConstant[0] = 0.0f;
-    afConstant[1] = 2.0f;
-    afConstant[3] = 1.0f;
-    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(14, afConstant, 1);
+    D3DRender::SetVertexShaderConstant(14, 0.0f, 2.0f, pPart->m_fTextureWCoord, 1.0f);
     currentscene->m_nShadowCount = 11;
 
     if (AurTextureEnvMapDisabled())
@@ -1303,9 +1183,9 @@ void RenderIrradianceSphereMappedLight(PartTriMesh* pPart, bool bLightMapped)
     }
     else
     {
-        D3DRender::cm_uiCurrentStage = 1;
+        D3DRender::SetActiveTexture(1);
         D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
-        D3DRender::cm_uiCurrentStage = 0;
+        D3DRender::SetActiveTexture(0);
         nShader = 25;
         D3DRender::EnablePixelShaders(nShader, true, pMaterial->m_pTexture0, pPart->m_pTexture1,
                                       pMaterial->m_pTexture2, pMaterial->m_pEnvMap);
@@ -1321,8 +1201,8 @@ void RenderIrradianceSphereMappedLight(PartTriMesh* pPart, bool bLightMapped)
     fConst1[1] = (pMaterial->m_vDecalMultiplier.m_fY - 0.5f) * 2.0f;
     fConst1[2] = (pMaterial->m_vDecalMultiplier.m_fZ - 0.5f) * 2.0f;
     fConst1[3] = pMaterial->m_fCubeMultiplier;
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, fConst, 1);
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(1, fConst1, 1);
+    D3DRender::SetPixelShaderConstant(0, fConst, 1);
+    D3DRender::SetPixelShaderConstant(1, fConst1, 1);
     DoEnvMapTransform(pMaterial->m_pEnvMap, 3);
 
     RenderBase(pPart);
@@ -1331,11 +1211,11 @@ void RenderIrradianceSphereMappedLight(PartTriMesh* pPart, bool bLightMapped)
     UndoEnvMapTransform(pMaterial->m_pEnvMap, 3);
     if ((pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR) == 0)
     {
-        D3DRender::cm_uiCurrentStage = 1;
+        D3DRender::SetActiveTexture(1);
         D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
-        D3DRender::cm_uiCurrentStage = 0;
+        D3DRender::SetActiveTexture(0);
     }
-    D3DRender::cm_bEnabledVertexProgram = false;
+    D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
     bCareAboutLum = true;
 }
 // PC 0x005F8960
@@ -1413,12 +1293,12 @@ void RenderEnvironmentMapped(PartTriMesh* pPart, bool bFog)
         RenderBase(pPart);
         D3DRender::EnablePixelShaders(nShader, false, 0, 0, 0, 0);
         UndoEnvMapTransform(pEnvMap, 1);
-        D3DRender::cm_uiCurrentStage = 1;
+        D3DRender::SetActiveTexture(1);
         if (AurCubeMapAvailable())
         {
             D3DRender::Disable(Aurora::ENABLE_TEXTURE_CUBE_MAP);
         }
-        D3DRender::cm_uiCurrentStage = 0;
+        D3DRender::SetActiveTexture(0);
         D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
         return;
     }
@@ -1454,7 +1334,7 @@ void RenderEnvironmentMapped(PartTriMesh* pPart, bool bFog)
     }
     D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
     D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
-    D3DRender::cm_uiCurrentStage = 1;
+    D3DRender::SetActiveTexture(1);
     D3DRender::Disable(Aurora::ENABLE_TEXTURE_GEN_S);
     D3DRender::Disable(Aurora::ENABLE_TEXTURE_GEN_T);
     D3DRender::Disable(Aurora::ENABLE_TEXTURE_GEN_R);
@@ -1462,7 +1342,7 @@ void RenderEnvironmentMapped(PartTriMesh* pPart, bool bFog)
     {
         D3DRender::Disable(Aurora::ENABLE_TEXTURE_CUBE_MAP);
     }
-    D3DRender::cm_uiCurrentStage = 0;
+    D3DRender::SetActiveTexture(0);
 }
 // PC 0x005F8F60
 void RenderFlatNonTextured(PartTriMesh* pPart)
@@ -1532,8 +1412,14 @@ void RenderOverlayLightMapped(PartTriMesh* pPart)
     float fOverlayWidth = (float)pMaterial->m_pTexture3->GetWidth();
     float fOverlayHeight = (float)pMaterial->m_pTexture3->GetHeight();
 
-    D3DRender::cm_bEnabledVertexProgram = true;
-    if (pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR)
+    D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
+    if ((pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR) == 0)
+    {
+        D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_OVERLAY_LIGHTMAPPED]->Enable();
+        D3DRender::SetActiveTexture(1);
+        D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
+    }
+    else
     {
         VertexProgram* pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_OVERLAY_COLOR];
         if (pNode->m_nVertexFormat & VERTEX_FORMAT_TEXCOORD2)
@@ -1542,32 +1428,14 @@ void RenderOverlayLightMapped(PartTriMesh* pPart)
         }
         pProgram->Enable();
     }
-    else
-    {
-        D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_OVERLAY_LIGHTMAPPED]->Enable();
-        D3DRender::cm_uiCurrentStage = 1;
-        D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
-    }
 
     float afConstant[4];
-    afConstant[2] = pPart->m_fTextureWCoord;
-    afConstant[0] = 0.0f;
-    afConstant[1] = 0.0f;
-    afConstant[3] = 0.0f;
-    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(14, afConstant, 1);
-    afConstant[0] = pMaterial->m_fTerrainCoordMultiplier / fOverlayWidth * fWidth;
-    afConstant[1] = pMaterial->m_fTerrainCoordMultiplier / fOverlayHeight * fHeight;
-    afConstant[2] = 0.0f;
-    afConstant[3] = 0.0f;
-    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(16, afConstant, 1);
-    afConstant[0] = 1.0f;
-    afConstant[1] = 1.0f;
-    afConstant[2] = 1.0f;
-    afConstant[3] = 0.0f;
-    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(15, afConstant, 1);
+    D3DRender::SetVertexShaderConstant(14, 0.0f, 0.0f, pPart->m_fTextureWCoord, 0.0f);
+    D3DRender::SetVertexShaderConstant(16, pMaterial->m_fTerrainCoordMultiplier / fOverlayWidth * fWidth, pMaterial->m_fTerrainCoordMultiplier / fOverlayHeight * fHeight, 0.0f, 0.0f);
+    D3DRender::SetVertexShaderConstant(15, 1.0f, 1.0f, 1.0f, 0.0f);
     currentscene->m_nShadowCount = 9;
     currentscene->m_nShadowGobCount = 1;
-    D3DRender::cm_uiCurrentStage = 2;
+    D3DRender::SetActiveTexture(2);
     D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
 
     float fAlpha = pPart->m_fAlpha;
@@ -1612,17 +1480,17 @@ void RenderOverlayLightMapped(PartTriMesh* pPart)
             D3DRender::SaveTextureToFile(pMaterial->m_pTexture3);
         }
     }
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, afConstants, 3);
+    D3DRender::SetPixelShaderConstant(0, afConstants, 3);
 
     RenderBase(pPart);
 
     D3DRender::EnablePixelShaders(nShader, false, 0, 0, 0, 0);
-    D3DRender::cm_uiCurrentStage = 2;
+    D3DRender::SetActiveTexture(2);
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
-    D3DRender::cm_uiCurrentStage = 1;
+    D3DRender::SetActiveTexture(1);
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
-    D3DRender::cm_uiCurrentStage = 0;
-    D3DRender::cm_bEnabledVertexProgram = false;
+    D3DRender::SetActiveTexture(0);
+    D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
     D3DRender::SetMipMapLODBias(3, 0.0f);
     bCareAboutLum = true;
 }
@@ -1661,16 +1529,8 @@ void RenderFlatDecal(PartTriMesh* pPart)
         currentscene->m_nShadowGobCount = 2;
     }
     float afConstant[4];
-    afConstant[0] = 0.0f;
-    afConstant[1] = 2.0f;
-    afConstant[2] = 3.0f;
-    afConstant[3] = 1.0f;
-    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(16, afConstant, 1);
-    afConstant[0] = pPart->m_fTextureWCoord;
-    afConstant[1] = 0.0f;
-    afConstant[2] = 0.0f;
-    afConstant[3] = 0.0f;
-    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(14, afConstant, 1);
+    D3DRender::SetVertexShaderConstant(16, 0.0f, 2.0f, 3.0f, 1.0f);
+    D3DRender::SetVertexShaderConstant(14, pPart->m_fTextureWCoord, 0.0f, 0.0f, 0.0f);
     currentscene->m_nShadowCount = 1;
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_NORMAL);
 
@@ -1686,7 +1546,7 @@ void RenderFlatDecal(PartTriMesh* pPart)
     D3DRender::Disable(Aurora::ENABLE_LIGHTING);
     bCareAboutLum = false;
     D3DRender::EnablePixelShaders(1, true, pMaterial->m_pTexture0, 0, 0, 0);
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(0, afConstants, 2);
+    D3DRender::SetPixelShaderConstant(0, afConstants, 2);
     bCareAboutLum = true;
 
     RenderBase(pPart);
@@ -1830,21 +1690,9 @@ void PartTriMesh::Mat()
             vColor = vColor + cmul(currentscene->m_vAmbient, vAmbient);
         }
         float afConstant[4];
-        afConstant[0] = vColor.m_fX;
-        afConstant[1] = vColor.m_fY;
-        afConstant[2] = vColor.m_fZ;
-        afConstant[3] = fAlpha;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(93, afConstant, 1);
-        afConstant[0] = vDiffuse.m_fX;
-        afConstant[1] = vDiffuse.m_fY;
-        afConstant[2] = vDiffuse.m_fZ;
-        afConstant[3] = fAlpha;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(94, afConstant, 1);
-        afConstant[0] = vAmbient.m_fX;
-        afConstant[1] = vAmbient.m_fY;
-        afConstant[2] = vAmbient.m_fZ;
-        afConstant[3] = fAlpha;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(95, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(93, vColor.m_fX, vColor.m_fY, vColor.m_fZ, fAlpha);
+        D3DRender::SetVertexShaderConstant(94, vDiffuse.m_fX, vDiffuse.m_fY, vDiffuse.m_fZ, fAlpha);
+        D3DRender::SetVertexShaderConstant(95, vAmbient.m_fX, vAmbient.m_fY, vAmbient.m_fZ, fAlpha);
     }
     else
     {
@@ -1997,20 +1845,12 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
         D3DRender::SetUpMatrixConstantsForShaders();
         D3DRender::SetInverseModelviewMatrix(4);
         float afConstant[4];
-        afConstant[0] = 1.0f;
-        afConstant[1] = 0.0f;
-        afConstant[2] = SKIN_SHADOW_FRONT_OFFSET;
-        afConstant[3] = fShadowRadiusHack;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(13, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(13, 1.0f, 0.0f, SKIN_SHADOW_FRONT_OFFSET, fShadowRadiusHack);
         Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
         D3DRender::SetStencilFunc(Aurora::CMP_ALWAYS, 127, 0xFFFFFFFF);
         D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP, Aurora::STENCIL_INCREMENT);
         RenderBase(pSkin);
-        afConstant[0] = 1.0f;
-        afConstant[1] = 0.0f;
-        afConstant[2] = SKIN_SHADOW_BACK_OFFSET;
-        afConstant[3] = fShadowRadiusHack;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(13, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(13, 1.0f, 0.0f, SKIN_SHADOW_BACK_OFFSET, fShadowRadiusHack);
         Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
         D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP, Aurora::STENCIL_DECREMENT);
         RenderBase(pSkin);
@@ -2188,16 +2028,8 @@ void RenderFabricLightMapped(PartTriMesh* pPart)
     currentscene->m_nShadowGobCount = 1;
 
     float afConstant[4];
-    afConstant[0] = pPart->m_fTextureWCoord;
-    afConstant[1] = 0.0f;
-    afConstant[2] = 0.0f;
-    afConstant[3] = 0.0f;
-    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(14, afConstant, 1);
-    afConstant[0] = 0.0f;
-    afConstant[1] = 2.0f;
-    afConstant[2] = 0.5f;
-    afConstant[3] = 1.0f;
-    D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(17, afConstant, 1);
+    D3DRender::SetVertexShaderConstant(14, pPart->m_fTextureWCoord, 0.0f, 0.0f, 0.0f);
+    D3DRender::SetVertexShaderConstant(17, 0.0f, 2.0f, 0.5f, 1.0f);
     currentscene->m_nShadowCount = 15;
 
     CAurObjectLightContainer* pContainer = &currentscene->m_pLightManager->m_DynamicLightContainer;
@@ -2217,21 +2049,13 @@ void RenderFabricLightMapped(PartTriMesh* pPart)
     }
     if (pLight != 0)
     {
-        afConstant[0] = pLight->m_vWorldPosition.m_fX;
-        afConstant[1] = pLight->m_vWorldPosition.m_fY;
-        afConstant[2] = pLight->m_vWorldPosition.m_fZ;
-        afConstant[3] = 0.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(18, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(18, pLight->m_vWorldPosition.m_fX, pLight->m_vWorldPosition.m_fY, pLight->m_vWorldPosition.m_fZ, 0.0f);
         afConstant[0] = 1.0f;
         afConstant[1] = 0.0f;
     }
     else if (pFirstLight != 0)
     {
-        afConstant[0] = pFirstLight->m_vWorldPosition.m_fX;
-        afConstant[1] = pFirstLight->m_vWorldPosition.m_fY;
-        afConstant[2] = pFirstLight->m_vWorldPosition.m_fZ;
-        afConstant[3] = 0.0f;
-        D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(18, afConstant, 1);
+        D3DRender::SetVertexShaderConstant(18, pFirstLight->m_vWorldPosition.m_fX, pFirstLight->m_vWorldPosition.m_fY, pFirstLight->m_vWorldPosition.m_fZ, 0.0f);
         afConstant[0] = 1.0f;
         afConstant[1] = 1.0f;
     }
@@ -2253,7 +2077,7 @@ void RenderFabricLightMapped(PartTriMesh* pPart)
     }
     else
     {
-        D3DRender::cm_uiCurrentStage = 3;
+        D3DRender::SetActiveTexture(3);
         D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
         nShader = 6;
         D3DRender::EnablePixelShaders(nShader, true, pMaterial->m_pTexture0, pMaterial->m_pTexture1,
@@ -2270,7 +2094,7 @@ void RenderFabricLightMapped(PartTriMesh* pPart)
     afColor[1] = (pMaterial->m_vDecalMultiplier.m_fY - 0.5f) * 2.0f;
     afColor[2] = (pMaterial->m_vDecalMultiplier.m_fZ - 0.5f) * 2.0f;
     afColor[3] = fAlpha;
-    D3DRender::cm_lpd3dDevice->SetPixelShaderConstantF(1, afColor, 1);
+    D3DRender::SetPixelShaderConstant(1, afColor, 1);
 
     ++countparts;
     MdlNodeTriMesh* pMesh = (MdlNodeTriMesh*)pPart->m_pNode;
@@ -2284,9 +2108,9 @@ void RenderFabricLightMapped(PartTriMesh* pPart)
         D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
     }
     D3DRender::EnablePixelShaders(nShader, false, 0, 0, 0, 0);
-    D3DRender::cm_uiCurrentStage = 3;
+    D3DRender::SetActiveTexture(3);
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
-    D3DRender::cm_uiCurrentStage = 0;
+    D3DRender::SetActiveTexture(0);
     D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
 }
 // PC 0x005FBBB0

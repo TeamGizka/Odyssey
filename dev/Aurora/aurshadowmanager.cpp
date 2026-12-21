@@ -102,6 +102,9 @@ CAurShadowGraftManager* CAurShadowGraftManager::CreateCAurShadowGraftManager()
     }
     return ShadowGraftManagerInstance;
 }
+
+CAurShadowGraftManager* g_pShadowGraftManager = CAurShadowGraftManager::CreateCAurShadowGraftManager();
+
 // PC 0x0062F850
 void CAurShadowGraftManager::DeleteReference(CShadowGraft* pGraft)
 {

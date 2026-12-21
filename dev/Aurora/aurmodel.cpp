@@ -2868,11 +2868,11 @@ void Gob::GraftShadowModel(char* sModel)
     MakeInlinePartList(m_pRootPart, lstParts);
     if (m_pShadowGraft)
     {
-        CAurShadowGraftManager::ShadowGraftManagerInstance->DeleteReference(m_pShadowGraft);
+        g_pShadowGraftManager->DeleteReference(m_pShadowGraft);
     }
     if (sModel && _stricmp(sModel, "NULL") && strlen(sModel))
     {
-        m_pShadowGraft = CAurShadowGraftManager::ShadowGraftManagerInstance->GetShadowGraft(this, sModel);
+        m_pShadowGraft = g_pShadowGraftManager->GetShadowGraft(this, sModel);
         if (m_pShadowGraft)
         {
             for (int i = 0; i < lstParts.m_nCount; i++)

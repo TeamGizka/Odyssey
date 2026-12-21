@@ -48,6 +48,7 @@ void AurGrassAddInfo(int nMaterial, const CAurGrassInfo& info);
 class CAurTriangleListElem
 {
 public:
+    // PC 0x00611420
     CAurTriangleListElem()
     {
         m_pFace = 0;
@@ -59,6 +60,7 @@ public:
         m_pFace = pFace;
         m_nBlades = nBlades;
     }
+    // PC 0x00611430
     ~CAurTriangleListElem()
     {
         m_pFace = 0;

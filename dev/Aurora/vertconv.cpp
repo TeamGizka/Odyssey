@@ -112,7 +112,7 @@ int GetPcSize(MdlNodeTriMesh* pNode, eModelStream eStream)
     MdlNodeSkin* pSkin = pNode->AsMdlNodeSkin();
     unsigned long nFormat = (pNode->m_nVertexFormat & VERT_FORMAT_COMPONENT_MASK) |
                             (pSkin != NULL ? VERT_FORMAT_SKIN_WEIGHTS : 0);
-    if (pSkin != NULL && RenderSystem::r_settings.m_bMotionTrails)
+    if (pSkin != NULL && RenderSystem::r_settings.m_bSoftwareSkinning)
     {
         nFormat |= VERT_FORMAT_SKIN_DYNAMIC;
     }
@@ -148,7 +148,7 @@ int GetXbSize(MdlNodeTriMesh* pNode)
 // PC 0x00618C00
 int GetStreamUsage(MdlNodeTriMesh* pNode, eModelStream eStream)
 {
-    if (pNode->AsMdlNodeSkin() != NULL && RenderSystem::r_settings.m_bMotionTrails &&
+    if (pNode->AsMdlNodeSkin() != NULL && RenderSystem::r_settings.m_bSoftwareSkinning &&
         (eStream == MODEL_STREAM_MESH || eStream == MODEL_STREAM_1))
     {
         return 2;
@@ -203,7 +203,7 @@ void GenericVertexConv(const unsigned char* pXbVertices, MdlNodeTriMesh* pNode)
     unsigned long nFormat = (pNode->m_nVertexFormat & VERT_FORMAT_COMPONENT_MASK) |
                             (pSkin != NULL ? VERT_FORMAT_SKIN_WEIGHTS : 0);
     int bDynamicSkin;
-    if (pSkin != NULL && RenderSystem::r_settings.m_bMotionTrails)
+    if (pSkin != NULL && RenderSystem::r_settings.m_bSoftwareSkinning)
     {
         nFormat |= VERT_FORMAT_SKIN_DYNAMIC;
         bDynamicSkin = 1;

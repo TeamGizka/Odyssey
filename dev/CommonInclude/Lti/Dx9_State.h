@@ -104,7 +104,7 @@ public:
 //
 //
 //
-
+// PC 0x004A33D0
 inline void Dx9State::SetRenderState(D3DRENDERSTATETYPE eState, DWORD nValue)
 {
     HRESULT hResult = RenderSystem::pCurDev->m_pD3DDevice->SetRenderState(eState, nValue);

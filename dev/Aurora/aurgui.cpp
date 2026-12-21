@@ -949,6 +949,11 @@ void AurGUIDrawData::SetColor(const Vector& vColor, float fAlpha)
     m_fAlpha = fAlpha;
 }
 
+// PC 0x005DBEC0
+void AurFinishGuiStringAsynchReads()
+{
+    CAurGUIStringInternal::ForceAsynchReadsToFinish();
+}
 // PC 0x005DBED0
 CAurGUIStringInternal::~CAurGUIStringInternal()
 {

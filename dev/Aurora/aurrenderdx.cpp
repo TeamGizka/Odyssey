@@ -94,94 +94,94 @@ inline void D3DRender::SetStencilMask(unsigned int nMask)
     Dx9State::SetRenderState(D3DRS_STENCILWRITEMASK, nMask);
 }
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x005E4F00
+inline void D3DRender::SetAlphaFunc(Aurora::AuroraCompareFuncs nFunc, float fReference)
+{
+    DWORD nReference = (DWORD)(fReference * 255.0f);
+    Dx9State::SetRenderState(D3DRS_ALPHAFUNC, cmpTranslationTable[nFunc]);
+    Dx9State::SetRenderState(D3DRS_ALPHAREF, nReference);
+}
+//
+// PC 0x005E4FA0
+inline void D3DRender::ResetTextureStages()
+{
+    cm_lpd3dDevice->SetTexture(0, NULL);
+    cm_lpd3dDevice->SetTexture(1, NULL);
+    cm_lpd3dDevice->SetTexture(2, NULL);
+    cm_lpd3dDevice->SetTexture(3, NULL);
+    SetCurrentStageTID(0, 0);
+    SetCurrentStageTID(1, 0);
+    SetCurrentStageTID(2, 0);
+    SetCurrentStageTID(3, 0);
+}
+//
+// PC 0x005E5010
+inline void D3DRender::SetStencilOp(Aurora::AuroraStencilOps nFail, Aurora::AuroraStencilOps nZFail,
+                                    Aurora::AuroraStencilOps nPass)
+{
+    if (stencilOpTranslationTable[nFail] != cm_nPrevStencilFail)
+    {
+        Dx9State::SetRenderState(D3DRS_STENCILFAIL, stencilOpTranslationTable[nFail]);
+        cm_nPrevStencilFail = stencilOpTranslationTable[nFail];
+    }
+    if (stencilOpTranslationTable[nZFail] != cm_nPrevStencilZFail)
+    {
+        Dx9State::SetRenderState(D3DRS_STENCILZFAIL, stencilOpTranslationTable[nZFail]);
+        cm_nPrevStencilZFail = stencilOpTranslationTable[nZFail];
+    }
+    if (stencilOpTranslationTable[nPass] != cm_nPrevStencilPass)
+    {
+        Dx9State::SetRenderState(D3DRS_STENCILPASS, stencilOpTranslationTable[nPass]);
+        cm_nPrevStencilPass = stencilOpTranslationTable[nPass];
+    }
+}
+//
+// PC 0x005E5100
+inline void D3DRender::SetStencilFunc(Aurora::AuroraCompareFuncs nFunc, int nReference, unsigned int nMask)
+{
+    Dx9State::SetRenderState(D3DRS_STENCILFUNC, cmpTranslationTable[nFunc]);
+    Dx9State::SetRenderState(D3DRS_STENCILREF, nReference);
+    Dx9State::SetRenderState(D3DRS_STENCILMASK, nMask);
+}
+//
+// PC 0x005E51A0
+inline void D3DRender::SetVertexShaderConstant(unsigned int nRegister, float fX, float fY, float fZ, float fW)
+{
+    float afConstant[4];
+    afConstant[0] = fX;
+    afConstant[1] = fY;
+    afConstant[2] = fZ;
+    afConstant[3] = fW;
+    cm_lpd3dDevice->SetVertexShaderConstantF(nRegister, afConstant, 1);
+}
+//
+// PC 0x005E5270
+inline void D3DRender::SetPixelShaderConstant(unsigned int nRegister, const float* pfConstant, unsigned int nCount)
+{
+    cm_lpd3dDevice->SetPixelShaderConstantF(nRegister, pfConstant, nCount);
+}
+//
+// PC 0x005E51F0
+inline void D3DRender::SetFrontFace(int nWinding)
+{
+    Dx9State::SetRenderState(D3DRS_CULLMODE, cullTranslationTable[nWinding]);
+}
+//
+// PC 0x005DF060
+inline void D3DRender::SetPolygonRenderMode(int nFace, Aurora::AuroraFillModes nFillMode)
+{
+    Dx9State::SetRenderState(D3DRS_FILLMODE, fillTranslationTable[nFillMode]);
+}
+//
+inline void D3DRender::SetDepthFunc(Aurora::AuroraCompareFuncs nFunc)
+{
+    Dx9State::SetRenderState(D3DRS_ZFUNC, cmpTranslationTable[nFunc]);
+}
+//
+inline void D3DRender::SetDepthMask(int bWrite)
+{
+    Dx9State::SetRenderState(D3DRS_ZWRITEENABLE, bWrite);
+}
 //
 //
 //

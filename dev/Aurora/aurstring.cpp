@@ -1,7 +1,7 @@
 #include <stdio.h>
+#include <new>
 #include <string.h>
 #include <math.h>
-
 #include "aurmodel.h"
 #include "auremitter.h"
 #include "aurstring.h"

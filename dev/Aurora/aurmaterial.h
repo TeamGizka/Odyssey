@@ -55,10 +55,7 @@ class CBaseMaterial
 {
 public:
     CBaseMaterial();
-    ~CBaseMaterial()
-    {
-        ClearTextures();
-    }
+    ~CBaseMaterial();
 
     void ClearTextures();
     void Write(char* sBuffer);

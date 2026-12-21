@@ -11,6 +11,11 @@ MdlNodeTrigger::MdlNodeTrigger(char* sName)
 {
     m_nNodeType = MDLNODE_TRIGGER_ID;
 }
+
+Part* MdlNodeTrigger::InternalCreateInstance()
+{
+    return 0;
+}
 // PC 0x006174A0
 void AurPartTriggerDelete(CAurScene* pScene, PartTrigger* pTrigger)
 {

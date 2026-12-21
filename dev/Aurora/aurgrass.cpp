@@ -77,9 +77,9 @@ void CAurTriangleBin::DestroyGrassPolys()
 // PC 0x006112A0
 void CAurTriangleBin::SetupGrassRender()
 {
-    D3DRender::cm_uiCurrentStage = 1;
+    D3DRender::SetActiveTexture(1);
     D3DRender::EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
-    D3DRender::cm_uiCurrentStage = 0;
+    D3DRender::SetActiveTexture(0);
     D3DRender::EnablePixelShaders(PIXEL_SHADER_GRASS, true, 0, 0, 0, 0);
     float afColor[4];
     afColor[0] = 0.5f;
@@ -95,10 +95,10 @@ void CAurTriangleBin::SetupGrassRender()
 // PC 0x00611370
 void CAurTriangleBin::UnSetupGrassRender()
 {
-    D3DRender::cm_uiCurrentStage = 1;
+    D3DRender::SetActiveTexture(1);
     D3DRender::DisableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
     AurTextureGetNULL()->Bind();
-    D3DRender::cm_uiCurrentStage = 0;
+    D3DRender::SetActiveTexture(0);
     D3DRender::EnablePixelShaders(PIXEL_SHADER_GRASS, false, 0, 0, 0, 0);
     D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
 }
@@ -593,9 +593,9 @@ void CAurTriangleBin::RenderGrassPolys(const Vector& vPosition, Scene* pScene)
                 afConstant[2] = 0.0f;
                 afConstant[3] = fAlpha;
                 D3DRender::SetPixelShaderConstant(1, afConstant, 1);
-                D3DRender::cm_uiCurrentStage = 1;
+                D3DRender::SetActiveTexture(1);
                 m_pAABB->m_pTexture1->Bind();
-                D3DRender::cm_uiCurrentStage = 0;
+                D3DRender::SetActiveTexture(0);
                 m_pTexture->Bind();
                 D3DRender::DrawLightmappedGrass(m_nVertexPool, m_nTexturePool, nTextureStride, m_nTriangles);
                 countfaces += m_nTriangles;

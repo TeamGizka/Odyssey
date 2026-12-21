@@ -35,6 +35,7 @@ public:
 class CAurInternal : public CAurora
 {
 public:
+    static CAurInternal* NewCAuroraInstance();
     CAurInternal()
     {
         m_fGamma = 1.0f;

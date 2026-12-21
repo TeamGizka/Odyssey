@@ -610,8 +610,8 @@ void CAppBase::HandlePotentialReboot()
         PreRebootCleanup();
         if (GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
             UpdateScreen(FALSE, bPresent);
-        CAurGUIStringInternal::ForceAsynchReadsToFinish();
-        CAurFont::ForceAsynchReadsToFinish();
+        AurFinishGuiStringAsynchReads();
+        AurFinishPostStringAsynchReads();
         if (m_pCampaign && m_pCampaign->GetActiveArea())
             m_pCampaign->GetActiveArea()->UnloadRooms();
         // An empty function without a known name is called here

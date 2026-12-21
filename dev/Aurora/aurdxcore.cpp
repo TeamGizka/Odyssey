@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <new>
 #include <d3d9.h>
 #include <d3dx9.h>
 #include "aurrenderdx.h"
@@ -46,7 +47,6 @@ IDirect3DTexture9* D3DRender::cm_PFQuarterTarget1 = 0;
 IDirect3DTexture9* D3DRender::cm_PFQuarterTarget2 = 0;
 bool bWrapThatGui;
 bool bInD3dScene = false;
-
 inline DWORD F2DW(float fValue)
 {
     return *((DWORD*)&fValue);
@@ -563,11 +563,11 @@ void D3DRender::Translate(float fX, float fY, float fZ)
     case 0:
         cm_pProjectionStack->TranslateLocal(fX, fY, fZ);
         break;
-    case 1:
-        cm_pViewStack->TranslateLocal(fX, fY, fZ);
-        break;
     case 2:
         cm_pWorldStack->TranslateLocal(fX, fY, fZ);
+        break;
+    case 1:
+        cm_pViewStack->TranslateLocal(fX, fY, fZ);
         break;
     case 3:
         cm_pTextureStack->TranslateLocal(fX, fY, fZ);
@@ -581,17 +581,17 @@ void D3DRender::MultMatrix(const float* pMatrix)
     D3DXMATRIX mMatrix(pMatrix);
     switch (cm_dwCurrentTransformState)
     {
-    case 0:
-        cm_pProjectionStack->MultMatrixLocal(&mMatrix);
+    case 2:
+        cm_pWorldStack->MultMatrixLocal(&mMatrix);
         break;
     case 1:
         cm_pViewStack->MultMatrixLocal(&mMatrix);
         break;
-    case 2:
-        cm_pWorldStack->MultMatrixLocal(&mMatrix);
-        break;
     case 3:
         cm_pTextureStack->MultMatrixLocal(&mMatrix);
+        break;
+    case 0:
+        cm_pProjectionStack->MultMatrixLocal(&mMatrix);
         break;
     }
 }
@@ -603,17 +603,17 @@ void D3DRender::Scale(float fX, float fY, float fZ)
     {
         switch (cm_dwCurrentTransformState)
         {
-        case 0:
-            cm_pProjectionStack->ScaleLocal(fX, fY, fZ);
+        case 2:
+            cm_pWorldStack->ScaleLocal(fX, fY, fZ);
             break;
         case 1:
             cm_pViewStack->ScaleLocal(fX, fY, fZ);
             break;
-        case 2:
-            cm_pWorldStack->ScaleLocal(fX, fY, fZ);
-            break;
         case 3:
             cm_pTextureStack->ScaleLocal(fX, fY, fZ);
+            break;
+        case 0:
+            cm_pProjectionStack->ScaleLocal(fX, fY, fZ);
             break;
         }
     }
@@ -639,10 +639,10 @@ D3DXMATRIX* D3DRender::GetCurrentMatrix()
     {
     case 0:
         return cm_pProjectionStack->GetTop();
-    case 1:
-        return cm_pViewStack->GetTop();
     case 2:
         return cm_pWorldStack->GetTop();
+    case 1:
+        return cm_pViewStack->GetTop();
     case 3:
         return cm_pTextureStack->GetTop();
     }
@@ -6281,17 +6281,17 @@ void D3DRender::PushCurrentMatrix()
     depthInMatrixStack++;
     switch (cm_dwCurrentTransformState)
     {
-    case 0:
-        cm_pProjectionStack->Push();
+    case 2:
+        cm_pWorldStack->Push();
         break;
     case 1:
         cm_pViewStack->Push();
         break;
-    case 2:
-        cm_pWorldStack->Push();
-        break;
     case 3:
         cm_pTextureStack->Push();
+        break;
+    case 0:
+        cm_pProjectionStack->Push();
         break;
     }
 }
@@ -14859,6 +14859,9 @@ int totalindexpool4;
 
 Aurora::AuroraBlendModes D3DRender::cm_nPrevSrcBlendMode = (Aurora::AuroraBlendModes)-1;
 Aurora::AuroraBlendModes D3DRender::cm_nPrevDstBlendMode = (Aurora::AuroraBlendModes)-1;
+DWORD D3DRender::cm_nPrevStencilFail = D3DSTENCILOP_KEEP;
+DWORD D3DRender::cm_nPrevStencilZFail = D3DSTENCILOP_KEEP;
+DWORD D3DRender::cm_nPrevStencilPass = D3DSTENCILOP_KEEP;
 D3DCOLORVALUE D3DRender::cm_matDiffuseColor;
 unsigned int D3DRender::m_nQuadIndexToken = D3DRender::INVALID_POOL;
 unsigned short D3DRender::cm_nRenderBits;
