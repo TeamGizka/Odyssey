@@ -24,7 +24,7 @@ public:
     void StartThreadedMovie();
     void AddMovie(const CExoString& sMovie)
     {
-        m_lMovies.Add(CResRef(sMovie));
+        m_lMovies.Add(sMovie);
     }
 
     unsigned char m_pReserved212[4028];     // +212, not named yet

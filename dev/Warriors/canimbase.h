@@ -9,6 +9,7 @@
 class CAurScene;
 class CResGFF;
 class CResStruct;
+
 class CReplayAnimState;
 class Gob;
 
@@ -19,6 +20,22 @@ class Gob;
 //  creature needs, virtual functions in table order.
 ///////////////////////////////////////////////////////////////////////////////
 
+// What the models of an object are of
+#define ANIMATION_TYPE_DOOR             1
+#define ANIMATION_TYPE_VISUALEFFECT     2
+#define ANIMATION_TYPE_PLACEABLE        4
+#define ANIMATION_TYPE_PROJECTILE       5
+#define ANIMATION_TYPE_TRIGGER          6
+#define ANIMATION_TYPE_CREATURE_HEAD    8
+
+struct CAnimBaseEnvMap
+{
+    CAnimBaseEnvMap() { m_nEnvMap = 0; }
+
+    CResRef m_cTexture;                     // +0
+    int m_nEnvMap;                          // +16
+};
+
 class CAnimBase
 {
 public:
@@ -26,7 +43,7 @@ public:
 
     virtual int SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, int bLoop);
     virtual ~CAnimBase() { UnloadModel(255); }
-    virtual int AttachToScene(CAurScene* pScene);
+    virtual void AttachToScene(CAurScene* pScene);
     virtual Gob* GetModel(unsigned char nSlot);
     virtual void SaveModelAnimState(CResGFF* pRes, CResStruct* pStruct);
     virtual void LoadModelAnimState(CReplayAnimState* pState);
@@ -34,16 +51,16 @@ public:
     virtual int ReplaceTexture(CResRef cOld, CResRef cNew, int bAll, unsigned char nModel);
     virtual int RestoreTexture();
     virtual float GetAnimationLength(unsigned short nAnimation);
-    virtual int GetAnimationName(unsigned short nAnimation);
-    virtual int SetAnimation(unsigned short nAnimation, float fSpeed, int bLoop, unsigned char nBlend);
+    virtual char* GetAnimationName(unsigned short nAnimation);
     virtual BOOL SetAnimation(unsigned short nAnimation, float fSpeed, int bLoop, float fBlend);
+    virtual int SetAnimation(unsigned short nAnimation, float fSpeed, int bLoop, unsigned char nBlend);
     virtual int SetOrientationFar(Vector vOrientation);
     virtual int SetOrientation(Vector vOrientation);
     virtual int SetPosition(Vector vPosition, int bHeightCheck);
     virtual int SetPositionFar(Vector& vPosition);
-    virtual Vector* GetPosition();
-    virtual float* GetOrientation();
-    virtual int UnloadModel(unsigned char nSlot);
+    virtual Vector GetPosition();
+    virtual Vector GetOrientation();
+    virtual void UnloadModel(unsigned char nSlot);
     virtual int Hilite(Vector vColor, int bLock);
     virtual int UnHilite(int bLock);
     virtual int SetAlpha(float fAlpha);
@@ -53,18 +70,22 @@ public:
     virtual int RestoreEnvMap();
     virtual int EnableBumpedOutShell(const CResRef& cShell, float fScale);
     virtual int DisableBumpedOutShell();
-    virtual int EnableDistortion();
-    virtual int DisableDistortion();
+    virtual void EnableDistortion();
+    virtual void DisableDistortion();
     virtual void FadeAlpha(float fAlpha, float fTime);
 
     int SetOrientation(const Quaternion& qOrientation);
-    int SetDecalTint(const Vector& vTint);
+    void SetDecalTint(const Vector& vTint);
     BOOL IsAnimationPlaying(unsigned short nAnimation);
 
     CResRef m_cResRef;                      // +4
-    unsigned char m_pReserved20[44];        // +20, not named yet
+    CAnimBaseEnvMap m_cEnvMap;              // +20
+    Vector m_vLockedHilite;                 // +40
+    Vector m_vHilite;                       // +52
     Gob* m_pModel;                          // +64
-    unsigned char m_pReserved68[12];        // +68, not named yet
+    float m_fAlpha;                         // +68
+    BOOL m_bHiliteLocked;                   // +72
+    BOOL m_bHiliteBlocked;                  // +76
     unsigned char m_nAnimationType;         // +80
     CObjectId m_oidOwner;                   // +84
 };
@@ -76,6 +97,7 @@ public:
 class CAnimBaseCreature : public CAnimBase
 {
 public:
+    virtual int ReplaceTexture(CResRef cOld, CResRef cNew, int bAll, unsigned char nModel);
     virtual int Wield(const CObjectId* pOid, CExoString sNode, unsigned char nSlot);
     virtual int SetSpeedOrAccel(int nType, float fValue);
 
@@ -89,7 +111,6 @@ public:
 //  CAnimBaseVisualEffect
 ///////////////////////////////////////////////////////////////////////////////
 
-#define ANIMATION_TYPE_VISUALEFFECT     2
 
 class CAnimBaseVisualEffect : public CAnimBase
 {

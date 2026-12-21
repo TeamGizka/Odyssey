@@ -7,8 +7,7 @@ class CResRef;
 #include "exobase.h"
 #include "exoresman.h"
 
-class Vector;
-class Quaternion;
+#include "../Math3D/math3d.h"
 
 class CResStruct
 {
@@ -264,6 +263,21 @@ public:
                               char* szLabel);
     BOOL WriteFieldVector(CResStruct* pStructure, const Vector& vValue,
                           char* szLabel);
+    BOOL WriteFieldQuaternion(CResStruct* pStructure, const Quaternion& qValue,
+                              char* szLabel, const Quaternion& qDefault)
+    {
+        if (qValue.m_fX == qDefault.m_fX && qValue.m_fY == qDefault.m_fY &&
+            qValue.m_fZ == qDefault.m_fZ && qValue.m_fW == qDefault.m_fW)
+            return TRUE;
+        return WriteFieldQuaternion(pStructure, qValue, szLabel);
+    }
+    BOOL WriteFieldVector(CResStruct* pStructure, const Vector& vValue,
+                          char* szLabel, const Vector& vDefault)
+    {
+        if (equal(vValue, vDefault))
+            return TRUE;
+        return WriteFieldVector(pStructure, vValue, szLabel);
+    }
 
     void Pack(unsigned char nFlag, unsigned int nSize);
     int WriteGFFFile(const CExoString& sFileName, unsigned short nResType);

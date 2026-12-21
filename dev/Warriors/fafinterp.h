@@ -2,6 +2,7 @@
 #define _FAFINTERP_H_
 
 #include "exobase.h"
+#include "../Aurora/aurpointer.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CInterpNodeBase
@@ -89,6 +90,76 @@ public:
 };
 
 ///////////////////////////////////////////////////////////////////////////////
+//  CSafeInterpNode
+//
+//  An interpolated value of an object that can go away while it runs.
+///////////////////////////////////////////////////////////////////////////////
+
+template <class T, class O>
+class CSafeInterpNode : public CInterpNodeBase
+{
+public:
+    typedef void (*SetFunction)(T tValue, O* pObject);
+    typedef T (*InterpFunction)(T& tStart, T& tEnd, float fT);
+
+    CSafeInterpNode(T tStart, T tEnd, float fDuration, SetFunction pSetFunction, O* pObject, InterpFunction pInterpFunction)
+    {
+        m_tStart = tStart;
+        m_tEnd = tEnd;
+        m_fElapsed = 0.0f;
+        m_fInvDuration = fDuration == 0.0f ? 0.0f : 1.0f / fDuration;
+        m_pObject = pObject;
+        m_pSetFunction = pSetFunction;
+        m_pInterpFunction = pInterpFunction;
+    }
+
+    virtual float Update(float fDeltaTime)
+    {
+        if (!m_pObject)
+        {
+            return 1.0f;
+        }
+        m_fElapsed += fDeltaTime;
+        float fT;
+        if (m_fInvDuration == 0.0f)
+        {
+            fT = 1.0f;
+        }
+        else
+        {
+            fT = m_fElapsed * m_fInvDuration;
+            if (fT < 0.0f)
+            {
+                fT = 0.0f;
+            }
+            else if (fT > 1.0f)
+            {
+                fT = 1.0f;
+            }
+        }
+        if (m_pInterpFunction != NULL)
+        {
+            m_pSetFunction(m_pInterpFunction(m_tStart, m_tEnd, fT), m_pObject);
+        }
+        else
+        {
+            m_pSetFunction(Interp(m_tStart, m_tEnd, fT), m_pObject);
+        }
+        return fT;
+    }
+    virtual void* GetDataPointer() { return m_pObject; }
+    virtual void* GetSetFunction() { return m_pSetFunction; }
+
+    T m_tStart;                             // +4
+    T m_tEnd;                               // +8
+    float m_fElapsed;                       // +12
+    float m_fInvDuration;                   // +16
+    SetFunction m_pSetFunction;             // +20
+    InterpFunction m_pInterpFunction;       // +24
+    SafePointer<O> m_pObject;               // +28
+};
+
+///////////////////////////////////////////////////////////////////////////////
 //  CInterpManager
 //
 //  The interpolations running in the game (12 bytes).
@@ -105,6 +176,9 @@ public:
     CExoArrayList<CInterpNodeBase*> m_lNodes;   // +0
 };
 
+class CAurObject;
+
+void FadeCAurObjectAlpha(float fAlpha, CAurObject* pObject);
 void FadeSaturation(float fSaturation, void* pData);
 
 #endif

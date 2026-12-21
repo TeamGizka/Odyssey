@@ -43,7 +43,7 @@ public:
     int m_bNoCombatWalk;                    // +84
     unsigned long m_nAnimModFlags;          // +88
     unsigned long m_nAnimGroupsBlocked;     // +92
-    unsigned char m_pReserved96[8];         // +96, not named yet
+    float m_fAnimationScale; int m_nReserved100; // +96, +100 not named yet
     CExoString m_sSkeletonType;             // +104
     int m_bCanSkipBlock;                    // +116
 };

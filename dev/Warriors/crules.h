@@ -4,6 +4,7 @@
 #include "exobase.h"
 #include "exo2da.h"
 #include "cfactions.h"
+#include "canimationcontainer.h"
 #include "cfocusrules.h"
 #include "cgemrules.h"
 
@@ -103,26 +104,6 @@ public:
     unsigned long m_nReserved0;             // +0, not named yet
     CExoArrayList<C2DA*> m_l2DAs;           // +4
     BOOL m_bUseExcel;                       // +16, the tables are read from the workbooks
-};
-
-///////////////////////////////////////////////////////////////////////////////
-//  CAnimationContainer
-//
-//  The table of the animations (animations.2da): the declaration the actions need.
-///////////////////////////////////////////////////////////////////////////////
-
-class CCreature;
-
-class CAnimationContainer
-{
-public:
-    CAnimationContainer();
-    ~CAnimationContainer();
-
-    void Load();
-    int GetLooping(int nAnimation, CCreature* pCreature);
-
-    unsigned char m_pReserved0[20];         // +0, not named yet
 };
 
 ///////////////////////////////////////////////////////////////////////////////

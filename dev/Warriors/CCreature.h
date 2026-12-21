@@ -430,7 +430,7 @@ public:
     float m_fAnimationSpeed;             // +1104
     float m_fAnimationSpeedTarget;       // +1108
     float m_fAnimationSpeedRate;         // +1112
-    int m_bMovedByAction; unsigned char m_pReserved1120[4]; // +1116, +1120 not named yet
+    int m_bMovedByAction; float m_fAnimationSpeedScale; // +1116, +1120
     CExoArrayList<CStyleDescriptor*> m_lStyles; // +1124
     float m_fHealth;                     // +1136
     float m_fHealthMax;                  // +1140

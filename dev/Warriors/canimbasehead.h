@@ -16,7 +16,29 @@ public:
     CAnimBaseHead();
     virtual ~CAnimBaseHead();
 
-    unsigned char m_pReserved104[48];       // +104, not named yet
+    virtual int SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, int bLoop);
+    virtual Gob* GetModel(unsigned char nSlot);
+    virtual void SaveModelAnimState(CResGFF* pRes, CResStruct* pStruct);
+    virtual void LoadModelAnimState(CReplayAnimState* pState);
+    virtual int LoadModel(CResRef cResRef, unsigned char nType);
+    virtual int ReplaceTexture(CResRef cOld, CResRef cNew, int bAll, unsigned char nModel);
+    virtual int RestoreTexture();
+    virtual void UnloadModel(unsigned char nSlot);
+    virtual int SetEnvMap(int nMap, int bAll, CResRef cResRef, unsigned char nModel);
+    virtual int RestoreEnvMap();
+    virtual int EnableBumpedOutShell(const CResRef& cShell, float fScale);
+    virtual int DisableBumpedOutShell();
+    virtual void EnableDistortion();
+    virtual void DisableDistortion();
+    virtual void FadeAlpha(float fAlpha, float fTime);
+
+    void SetDecalTint(const Vector& vTint);
+
+    unsigned char m_pReserved104[4];        // +104, not named yet
+    CResRef m_cHeadResRef;                  // +108
+    CAnimBaseEnvMap m_cHeadEnvMap;          // +124
+    Gob* m_pHeadModel;                      // +144
+    Gob* m_pWeaponModel;                    // +148
 };
 
 #endif
