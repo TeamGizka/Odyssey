@@ -307,7 +307,7 @@ public:
     int ResolveTransformation(int nStyle, int bStyleOnly);
     BOOL IsStuntModelValid(const CExoString& sStuntModel, CAurObject* pObject, int bReport);
     void AddStyle(int, unsigned char);
-    unsigned char ReorientToCombatTarget(CGameObject*, int, int);
+    void ReorientToCombatTarget(CGameObject*, int, int);
     BOOL GetCombatAIDisabled() { return m_bDisableCombatAI || m_bDisableCombatAIFromScripting; } // PC 0x0046F0E0
     void StartCharging();
     void StopCharging();
@@ -332,7 +332,7 @@ public:
     int SaveStyles(CResGFF*, CResStruct*);
     void AnimateGob();
     void CheckScriptedAnimation();
-    int SetHealth(float, int);
+    void SetHealth(float, int);
     void UpdateHenchmanHealth(float fHealth);
     void DoDeath();
     static void EvasionCallBack(CAurObject*, char*, void*, void*);
@@ -437,7 +437,7 @@ public:
     unsigned short m_nBlockAnimation;    // +900
     unsigned char m_pReserved902[2]; // +902, not named yet
     List<CAurPart*> m_lReserved904;      // +904
-    unsigned char m_pReserved916[4]; // +916, not named yet
+    int m_nReserved916;              // +916, not named yet
     int m_bForceStyleSwitch;            // +920, the bForce of the last style switch
     CRandomRewards m_cRandomRewards;    // +924
     int m_bIlluminated;                  // +992
@@ -547,7 +547,7 @@ public:
     unsigned char m_pReserved1684[4]; // +1684, not named yet
     CTransformationList m_cTransformations; // +1688
     CSoundCue m_aSoundCues[1];          // +1700
-    int m_nReserved1792;                 // +1792
+    CSoundCue* m_pReserved1792;          // +1792, not named yet
     int m_bItemAcquired;                // +1796
     int m_nCharm;                       // +1800
     int m_nIntimidate;                  // +1804
@@ -563,7 +563,7 @@ public:
     int m_nReserved1844;                 // +1844
     unsigned short m_nReserved1848;      // +1848
     unsigned short m_nReserved1850;      // +1850
-    int m_nReserved1852;                 // +1852
+    float m_fReserved1852;               // +1852
     StringCallBack* m_pDeathCallBack;                 // +1856
     float m_fReserved1860;               // +1860
     int m_nReserved1864;                 // +1864
@@ -586,8 +586,8 @@ public:
     int m_bIsHenchman;                  // +1944
     int m_bSelectedHenchman;             // +1948
     int m_nHenchmanState;                // +1952
-    int m_nReserved1956;                 // +1956
-    int m_nReserved1960;                 // +1960
+    class CCrustEffect* m_pReserved1956;                 // +1956
+    class CCrustEffect* m_pReserved1960;                 // +1960
     int m_bHexGridValid;                 // +1964
     int m_bHealthOverride;              // +1968
     int m_nHealthOverride;              // +1972

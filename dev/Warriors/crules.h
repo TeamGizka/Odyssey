@@ -21,6 +21,8 @@
 #define TWODA_EFFECTS           6
 #define TWODA_VISUALEFFECTS     7
 #define TWODA_ITEMS             12
+#define TWODA_IMPROVEMENTS      176
+#define TWODA_STYLE_LEVEL_UP    87
 #define TWODA_STYLESUPERLIST    18
 #define TWODA_WORLDMAPINFO      20
 #define TWODA_GLOBALS           21

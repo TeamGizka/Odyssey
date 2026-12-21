@@ -82,7 +82,12 @@
 #include "croomsurfacemesh.h"
 #include "carea.h"
 #include "cpanelimprovweapon.h"
+#include "ccutscenestuntmodel.h"
 float CCREATURE_SUPERRUN_MULTIPLIER = 1.5f;
+static float s_fForwardRunDelay = 0.2f;
+static float s_fForwardRunTimer = 0.2f;
+// The style whose moves 200 to 202 keep the direction of the creature
+#define STYLE_WITHOUT_REORIENT  5
 void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
 
 // PC 0x004B6140
@@ -1750,11 +1755,6 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
     return bValid;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
@@ -16473,6 +16473,64 @@ void CCreature::AddStyle(int nStyle, unsigned char nLevel)
     m_lStyles[m_lStyles.num - 1]->Init(nStyle, nLevel, 0, GetAppearanceType());
 }
 
+// PC 0x004C2720
+void CCreature::ReorientToCombatTarget(CGameObject* pTarget, int bSetOrientation, int bInstant)
+{
+    int nStyle = GetCurrentStyle();
+    int nAnimation = m_pCombatAnimation->GetCurrentAnimationIndex();
+    if (nStyle == STYLE_WITHOUT_REORIENT && (nAnimation == 200 || nAnimation == 201 || nAnimation == 202))
+    {
+        return;
+    }
+    if (GetDead() || m_cStatusList.HasStatus(STATUS_HELPLESS) || m_cStatusList.HasStatus(STATUS_POISON_HELPLESS) || m_cStatusList.HasStatus(STATUS_DAMAGE_REACTION_LARGE) || m_cStatusList.HasStatus(STATUS_EVASION))
+    {
+        return;
+    }
+    int nAction = GetCGameObject_AI()->GetCurrentActionId();
+    if (nAction == ACTION_PUSHBACKTOPOINT || nAction == ACTION_MOVETOPOINT)
+    {
+        return;
+    }
+    if (AsCPlayerCreature())
+    {
+        if (m_cStatusList.HasStatus(STATUS_FORWARD_RUN))
+        {
+            return;
+        }
+        s_fForwardRunTimer = s_fForwardRunDelay;
+    }
+    if (!pTarget)
+    {
+        if (GetMainCombatTarget() != CObjectId::INVALID_OID)
+        {
+            pTarget = g_pAppBase->GetCampaign()->GetGameObject(GetMainCombatTarget());
+        }
+        else
+        {
+            if (GetBackgroundCombatTarget() == CObjectId::INVALID_OID)
+            {
+                return;
+            }
+            pTarget = g_pAppBase->GetCampaign()->GetGameObject(GetBackgroundCombatTarget());
+        }
+    }
+    m_pCombatAnimation->IsAnimationPlaying();
+    Vector vDirection;
+    vDirection = pTarget->GetPosition() - m_cPositional.m_vPosition;
+    CPlayerCreature* pPlayer;
+    float fChance;
+    if (!AsCPlayerCreature() && pTarget->GetId() == (pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature())->GetId() &&
+        m_pCombatAI->m_bInitial && pPlayer->m_cStatusList.HasStatus(STATUS_EVASION, 1) &&
+        !m_pCombatAI->ThrowCoin(fChance = (int)g_pAppBase->GetGameOptions()->m_nCombatDifficulty * 20.0f + 30.0f))
+    {
+        OutputDebugStringA("Reorientation prevented\n");
+    }
+    else if (bSetOrientation)
+    {
+        SetOrientation(vDirection, bInstant, FALSE, 360.0f);
+    }
+}
+
 // PC 0x004C2970
 void CCreature::StartCharging()
 {
@@ -16752,7 +16810,7 @@ CCreature::CCreature()
     m_nReserved1848 = 0xFFFF;
     m_nReserved1850 = 0xFFFF;
     m_pCombatAnimation = NULL;
-    m_nReserved1852 = 0;
+    m_fReserved1852 = 0.0f;
     m_pDeathCallBack = NULL;
     m_nReserved1868 = 0;
     m_nReserved1864 = 0;
@@ -16784,8 +16842,8 @@ CCreature::CCreature()
     m_bIsHenchman = FALSE;
     m_bSelectedHenchman = FALSE;
     m_nHenchmanState = 0;
-    m_nReserved1956 = 0;
-    m_nReserved1960 = 0;
+    m_pReserved1956 = NULL;
+    m_pReserved1960 = NULL;
     m_bHexGridValid = TRUE;
     m_fReserved1908 = 60.0f;
     m_nAlignment = 127;
@@ -16802,9 +16860,83 @@ CCreature::CCreature()
     m_bDrunkOverride = FALSE;
     m_nDrunkOverride = 0;
     m_nReserved2000 = 0;
-    m_nReserved1792 = 0;
+    m_pReserved1792 = NULL;
     m_bStyleRIMLoaded = FALSE;
     m_fReserved1936 = 1.0f;
+}
+
+// PC 0x004C6890
+void CCreature::Clean()
+{
+    CGameObject::Clean();
+    CCrustEffect::DestroyAllEffects(m_oidSelf);
+    if (m_pHeadModelPartIllumination)
+    {
+        free(m_pHeadModelPartIllumination);
+        m_pHeadModelPartIllumination = NULL;
+    }
+    if (m_pBodyModelPartIllumination)
+    {
+        free(m_pBodyModelPartIllumination);
+        m_pBodyModelPartIllumination = NULL;
+    }
+    m_fIlluminationDuration = 0.0f;
+    m_vIlluminationColor = Vector(0.0f, 0.0f, 0.0f);
+    delete m_pAppearance;
+    m_pAppearance = NULL;
+    DeleteReplayModelAnimState();
+    m_fTimeFactor = 1.0f;
+    m_fChiCharge = 0.0f;
+    m_fHealth = 0.0f;
+    m_nAlignment = 127;
+    m_nTemporaryStyle = 0;
+    if (m_pCombatAI)
+    {
+        delete m_pCombatAI;
+        m_pCombatAI = NULL;
+    }
+    if (m_pKnockbackInfo)
+    {
+        delete m_pKnockbackInfo;
+        m_pKnockbackInfo = NULL;
+    }
+    if (m_pCollision)
+    {
+        delete m_pCollision;
+        m_pCollision = NULL;
+    }
+    m_cStatusList.ClearAllStatuses(FALSE);
+    m_bCombatRemoved = FALSE;
+    m_nCombatModeState = 0;
+    m_nCombatModeTarget = 0;
+    m_nCombatModeTimer = 0;
+    m_nCombatModeRound = 0;
+    m_nCombatRound = 0;
+    m_nCombatState = 0;
+    m_nReserved916 = 0;
+    m_nPowerUpCount = 0;
+    m_bDisableCombatAI = FALSE;
+    m_bDisableCombatAIFromScripting = FALSE;
+    m_cTargetingSystem.Init(this);
+    for (int i = 0; i < m_lStyles.num; i++)
+    {
+        delete m_lStyles[i];
+    }
+    m_lStyles.RemoveAll();
+    m_bUseDefaultDeath = TRUE;
+    m_bPlotGiver = FALSE;
+    SetOverrideBodyMaterial(0);
+    SetOverrideHeadMaterial(0);
+    m_fStateTimer = 0.0f;
+    m_fStateTime = 0.0f;
+    m_bCombatAITargetted = FALSE;
+    m_bIsHenchman = FALSE;
+    m_bSelectedHenchman = FALSE;
+    m_nHenchmanState = 0;
+    m_bMaterialOverride = FALSE;
+    m_oidLastCombatTarget = CObjectId::INVALID_OID;
+    m_nReserved1644 = -1;
+    m_nReserved1648 = -1;
 }
 
 // PC 0x004C6B10
@@ -16869,6 +17001,92 @@ BOOL CCreature::SetPosition(const Vector& vPosition, int bHeightCheck)
         }
     }
     return bMoved;
+}
+
+// PC 0x004C7680
+void CCreature::Deactivate(int bKeepActive)
+{
+    if (m_nReserved1850 != 0xFFFF)
+    {
+        if (m_bEnableOrientationChange)
+        {
+            m_aBitArray[0] &= ~(1 << GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
+            m_cAnimationController.SetAnimation(m_nReserved1850, 1.0f, 0, 0, 0);
+        }
+        m_fReserved1852 = m_pAnimBase->GetAnimationLength(m_nReserved1850);
+        if (m_fReserved1852 == 0.0f)
+        {
+            m_fReserved1852 = 1.0f;
+        }
+        m_fReserved1852 *= 0.001f;
+        return;
+    }
+    if (m_pReserved1956)
+    {
+        CCrustEffect::Finish(m_pReserved1956, FALSE);
+        m_pReserved1956 = NULL;
+    }
+    if (m_pReserved1960)
+    {
+        CCrustEffect::Finish(m_pReserved1960, FALSE);
+        m_pReserved1960 = NULL;
+    }
+    CCrustEffect::FinishAllEffects(m_oidSelf);
+    if (m_nReserved1812 != -1)
+    {
+        CFloatyManager().KillElementManaged(m_nReserved1812, CObjectId::INVALID_OID);
+        m_nReserved1812 = -1;
+    }
+    m_nReserved1816 = -1;
+    m_cAnimationController.m_nCurrentAnimation = -1;
+    m_pTriggerList->RemoveFromCombatAreas(FALSE);
+    if (m_bIsHenchman)
+    {
+        if (m_bSelectedHenchman != 3)
+        {
+            CGameObject::Deactivate(bKeepActive);
+        }
+    }
+    else
+    {
+        CGameObject::Deactivate(bKeepActive);
+    }
+    if (m_lStyles.num > 0)
+    {
+        RemoveStyleRIM(GetCurrentStyle());
+    }
+    if (GetAnimBase())
+    {
+        if (m_aBitArray[0] & (1 << GAMEOBJECT_BIT_ANIMATION_LOCKED))
+        {
+            g_pAppBase->GetCampaign()->m_pStuntModelManager->Clean(this);
+        }
+        GetAnimBase()->UnloadModel(255);
+    }
+    if (m_pAnimBase)
+    {
+        DeleteAnimBaseSafe();
+        m_pAnimBase = NULL;
+    }
+    if (m_pAppearance)
+    {
+        delete m_pAppearance;
+        m_pAppearance = NULL;
+    }
+    if (m_pCdFighter)
+    {
+        delete m_pCdFighter;
+        m_pCdFighter = NULL;
+    }
+    if (m_pCombatAnimation)
+    {
+        delete m_pCombatAnimation;
+        m_pCombatAnimation = NULL;
+    }
+    if (m_bIsHenchman)
+    {
+        m_bSelectedHenchman = m_bSelectedHenchman == 3;
+    }
 }
 
 // PC 0x004C7910
@@ -16988,6 +17206,78 @@ void CCreature::CheckScriptedAnimation()
         }
         ReorientToCombatTarget(NULL, TRUE, FALSE);
         m_nCombatModeRound--;
+    }
+}
+
+// PC 0x004C8DA0
+void CCreature::SetHealth(float fHealth, int bForce)
+{
+    if (!IsInvulnerable(FALSE) || bForce)
+    {
+        BOOL bInjured = IsBadlyInjured();
+        if (fHealth < m_nMinimumHealth)
+        {
+            m_fHealth = m_nMinimumHealth;
+        }
+        else
+        {
+            m_fHealth = fHealth;
+        }
+        if (AsCPlayerCreature() && g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP) && m_fHealth < 1.0f)
+        {
+            m_fHealth = 1.0f;
+        }
+        if (AsCPlayerCreature() && g_bInHenchmanPolymorph && m_fHealth < 1.0f)
+        {
+            m_fHealth = 1.0f;
+        }
+        if (GetHealthBase() < m_fHealth)
+        {
+            m_fHealth = GetHealthBase();
+        }
+        CPlayerCreature* pPlayer = AsCPlayerCreature();
+        if (!bInjured && IsBadlyInjured())
+        {
+            CCreature* pHenchman;
+            if (pPlayer && (pHenchman = pPlayer->GetHenchmanObject(pPlayer->m_nCurrentHenchman)) != NULL && !pHenchman->GetIsStunnedOrKnockedDown() && pHenchman->IsActive() && rand() % 2)
+            {
+                pPlayer->PlaySoundSetOnHenchman(SOUNDSET_ENTRY_FOLLOWER_CONCERNED);
+            }
+            else
+            {
+                SoundSource_PlaySoundSet(SOUNDSET_ENTRY_LOWHP);
+            }
+        }
+        if (pPlayer)
+        {
+            pPlayer->UpdateHeartbeatFeedback();
+        }
+    }
+    if (m_fHealth < 1.0f && !m_cStatusList.HasStatus(STATUS_STUNNED) && !m_cStatusList.HasStatus(STATUS_KNOCKED_DOWN))
+    {
+        int nStyle = m_nLastHitStyle;
+        int nDeathEffect;
+        int nDeathParameter = 1;
+        if (nStyle != -1 && (nDeathEffect = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_nDeathEffect) > 0)
+        {
+            nDeathParameter = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_nDeathEffectParameter;
+            if (nDeathEffect == 2 && !m_cStatusList.HasStatus(STATUS_DEATH_EFFECT))
+            {
+                nDeathEffect = EFFECT_2DA_DEATH;
+                nDeathParameter = 1;
+                SetStatus(STATUS_DEATH_EFFECT, FALSE, (unsigned long)-1, 2.0f);
+            }
+        }
+        else
+        {
+            nDeathEffect = EFFECT_2DA_DEATH;
+        }
+        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nDeathEffect, nDeathParameter);
+        pEffect->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+        pEffect->m_nSpellId = nStyle;
+        pEffect->SetCreator(CObjectId(m_oidLastTarget.m_nId));
+        pEffect->SetObjectID(1, CObjectId(m_oidLastTarget.m_nId));
+        ApplyEffect(pEffect, FALSE, FALSE);
     }
 }
 
@@ -17290,6 +17580,108 @@ void CCreature::DoNonTargetAI()
     }
 }
 
+// PC 0x004CAAD0
+void CCreature::AcquireImprovement(int nItem, int nCount, int bSilent)
+{
+    CExoString sName;
+    CExoString sDescription;
+    CExoString sIcon;
+    if (AsCPlayerCreature())
+    {
+        int nImprovement;
+        g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 2, &nImprovement);
+        C2DA* pImprovements = g_pRules->Get2DArrays()->Get2DA(TWODA_IMPROVEMENTS);
+        int nFirstEffect = pImprovements->GetINTEntry(nImprovement, 1);
+        int nFirstParameter = pImprovements->GetINTEntry(nImprovement, 2);
+        int nSecondEffect = pImprovements->GetINTEntry(nImprovement, 3);
+        int nSecondParameter = pImprovements->GetINTEntry(nImprovement, 4);
+        if (nFirstEffect > 0)
+        {
+            CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nFirstEffect, nFirstParameter);
+            pEffect->SetCreator(m_oidSelf);
+            pEffect->SetDurationType(CGameEffect::DURATION_TYPE_INSTANTANEOUS);
+            ApplyEffect(pEffect, FALSE, FALSE);
+        }
+        if (nSecondEffect > 0)
+        {
+            CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nSecondEffect, nSecondParameter);
+            pEffect->SetCreator(m_oidSelf);
+            pEffect->SetDurationType(CGameEffect::DURATION_TYPE_INSTANTANEOUS);
+            ApplyEffect(pEffect, FALSE, FALSE);
+        }
+    }
+    GetCGameObject_Inventory()->AddItem(nItem, nCount, bSilent);
+}
+
+// PC 0x004CACF0
+void CCreature::ApplyStyleLevelUpRow(CStyleDescriptorSimple* pStyle, int nRow)
+{
+    int nLevelUp;
+    int nNameStrRef;
+    int nDescriptionStrRef;
+    int nEffect;
+    float fAmount;
+    int nRowIndex;
+    C2DA* pLevelUp = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLE_LEVEL_UP);
+    pLevelUp->GetINTEntry(nRow, 12, &nLevelUp);
+    pStyle->m_cAdvanceInfo.m_nMovesLearned |= nLevelUp;
+    CExoString sWeapon;
+    if (pLevelUp->GetINTEntry(nRow, 14, &nNameStrRef))
+    {
+        pStyle->m_nNameStrRef = nNameStrRef;
+    }
+    if (pLevelUp->GetINTEntry(nRow, 15, &nDescriptionStrRef))
+    {
+        pStyle->m_nDescriptionStrRef = nDescriptionStrRef;
+    }
+    if (pLevelUp->GetCExoStringEntry(nRow, 13, &sWeapon))
+    {
+        pStyle->m_sWeapon = sWeapon;
+    }
+    pLevelUp->GetINTEntry(nRow, 3, &nEffect);
+    pLevelUp->GetFLOATEntry(nRow, 4, &fAmount);
+    BOOL bHasRowIndex = pLevelUp->GetINTEntry(nRow, 5, &nRowIndex);
+    if (nEffect > 0)
+    {
+        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, 0);
+        pEffect->SetInteger(0, pStyle->m_nStyle);
+        pEffect->SetFloat(0, fAmount);
+        if (bHasRowIndex)
+        {
+            pEffect->m_nRowIndex = nRowIndex;
+        }
+        ApplyEffect(pEffect, FALSE, FALSE);
+    }
+    pLevelUp->GetINTEntry(nRow, 6, &nEffect);
+    pLevelUp->GetFLOATEntry(nRow, 7, &fAmount);
+    bHasRowIndex = pLevelUp->GetINTEntry(nRow, 8, &nRowIndex);
+    if (nEffect > 0)
+    {
+        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, 0);
+        pEffect->SetInteger(0, pStyle->m_nStyle);
+        pEffect->SetFloat(0, fAmount);
+        if (bHasRowIndex)
+        {
+            pEffect->m_nRowIndex = nRowIndex;
+        }
+        ApplyEffect(pEffect, FALSE, FALSE);
+    }
+    pLevelUp->GetINTEntry(nRow, 9, &nEffect);
+    pLevelUp->GetFLOATEntry(nRow, 10, &fAmount);
+    bHasRowIndex = pLevelUp->GetINTEntry(nRow, 11, &nRowIndex);
+    if (nEffect > 0)
+    {
+        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, 0);
+        pEffect->SetInteger(0, pStyle->m_nStyle);
+        pEffect->SetFloat(0, fAmount);
+        if (bHasRowIndex)
+        {
+            pEffect->m_nRowIndex = nRowIndex;
+        }
+        ApplyEffect(pEffect, FALSE, FALSE);
+    }
+}
+
 // PC 0x004CAF70
 void CCreature::ActivateNeutralBehavior()
 {
@@ -17354,6 +17746,25 @@ void AnimEventDoDeath(CAurObject* pObject, char* szEvent, void* pUserData, void*
         pCreature->DoDeath();
         pCreature->GetAnimBase()->GetModel(255)->DeregisterStringCallback(pCreature->m_pDeathCallBack);
     }
+}
+
+// PC 0x004CB150
+CCreature::~CCreature()
+{
+    Clean();
+    if (m_pHeadModelPartIllumination)
+    {
+        free(m_pHeadModelPartIllumination);
+        m_pHeadModelPartIllumination = NULL;
+    }
+    if (m_pBodyModelPartIllumination)
+    {
+        free(m_pBodyModelPartIllumination);
+        m_pBodyModelPartIllumination = NULL;
+    }
+    delete m_pTriggerList;
+    m_pTriggerList = NULL;
+    delete m_pReserved1792;
 }
 
 // PC 0x004CBBE0
