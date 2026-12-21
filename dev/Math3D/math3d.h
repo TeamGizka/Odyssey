@@ -300,7 +300,7 @@ static const float cosineLookUpTable[32] = {
     0.9238795f,   0.98078525f,
 };
 // PC 0x005F3440
-static inline float cosineLUT(float fAngle)
+inline float cosineLUT(float fAngle)
 {
     int nIndex;
     roundToInt(nIndex, fAngle * 5.092958f);
@@ -315,7 +315,7 @@ static const float sineLookUpTable[32] = {
     -0.98078525f, -0.9238795f,  -0.8314696f,  -0.70710677f, -0.55557024f,
     -0.38268343f, -0.19509032f,
 };
-static inline float sineLUT(float fAngle)
+inline float sineLUT(float fAngle)
 {
     int nIndex;
     roundToInt(nIndex, fAngle * 5.092958f);
