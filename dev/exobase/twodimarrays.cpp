@@ -1,4 +1,5 @@
 #include "twodimarrays.h"
+#include <new>
 
 // PC 0x0065E030
 C2DA* CTwoDimArrays::Get2DA(int nIndex)

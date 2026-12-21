@@ -5175,7 +5175,7 @@ CPanelOptionsControl::CPanelOptionsControl(CManagerWarriors* pManager)
 {
     CGuiExtent cLabelExtent;
     CGuiExtent cToggleExtent;
-    m_cInputSettings = g_pAppBase->m_cXbInput.m_cInputSettings;
+    m_cInputSettings = g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
     CExoArrayList<CGuiControl*> lToggles;
     CExoArrayList<CGuiControl*> lLabels;
 
@@ -6066,7 +6066,7 @@ void CPanelOptionsControl::ConfirmSaveChanges()
     int bChanged = FALSE;
     for (int nIndex = 0; nIndex < NUM_CONTROL_OPTIONS; nIndex++)
     {
-        if (m_cInputSettings.m_anOptions[nIndex] != g_pAppBase->m_cXbInput.m_cInputSettings.m_anOptions[nIndex])
+        if (m_cInputSettings.m_anOptions[nIndex] != g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[nIndex])
         {
             bChanged = TRUE;
         }
@@ -6116,7 +6116,7 @@ void CPanelOptionsControl::OnSaveAndExit(CGuiControl* pControl, long nParam)
     CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
     CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
     pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-    InputSettings* pSettings = &g_pAppBase->m_cXbInput.m_cInputSettings;
+    InputSettings* pSettings = &g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
     pSettings->CopyOptions(&m_cInputSettings);
     pSettings->Save();
     if (g_pAppBase->m_pCampaign != NULL)

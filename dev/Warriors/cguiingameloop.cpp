@@ -18,7 +18,7 @@
 #include "ccampaign.h"
 #include "cplayercreature.h"
 #include "worldtimer.h"
-#include "../exoinput/xbinput.h"
+#include "xbinput.h"
 #include "../script/script.h"
 
 // The time one tab takes to scroll to the next, and the mark of a scroll

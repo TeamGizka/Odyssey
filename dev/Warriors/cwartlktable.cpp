@@ -287,7 +287,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
     STR_RES strRes;
     CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
     int nDevice = pTlkTable->m_nDevice;
-    InputSettings* pSettings = &g_pAppBase->m_cXbInput.m_cInputSettings;
+    InputSettings* pSettings = &g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
     STR_RES strKey;
     char szKey[32];
 
@@ -364,7 +364,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(4, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(4, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
@@ -376,7 +376,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(5, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(5, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
@@ -388,7 +388,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(9, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(9, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
@@ -400,7 +400,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(8, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(8, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
@@ -412,7 +412,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(6, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(6, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
@@ -424,7 +424,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(13, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(13, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
@@ -436,40 +436,40 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(12, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(12, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_FIGHT_STYLE_1:
-        g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(17, 1, szKey);
+        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(17, 1, szKey);
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_FIGHT_STYLE_2:
-        g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(18, 1, szKey);
+        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(18, 1, szKey);
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_FIGHT_STYLE_3:
-        g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(19, 1, szKey);
+        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(19, 1, szKey);
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_FIGHT_STYLE_4:
-        g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(20, 1, szKey);
+        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(20, 1, szKey);
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_FORWARD:
-        g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(0, 1, szKey);
+        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(0, 1, szKey);
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_BACKWARD:
-        g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(1, 1, szKey);
+        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(1, 1, szKey);
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_LEFT:
-        g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(2, 1, szKey);
+        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(2, 1, szKey);
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_RIGHT:
-        g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(3, 1, szKey);
+        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(3, 1, szKey);
         strcpy(sToken.CStr(), szKey);
         break;
     case TOKEN_ACTION_BUTTON_NO_TARGET:
@@ -480,7 +480,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(14, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(14, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
@@ -492,7 +492,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(11, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(11, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
@@ -504,7 +504,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(7, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(7, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
@@ -516,7 +516,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(35, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(35, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
@@ -528,7 +528,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(10, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(10, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;
@@ -540,7 +540,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
         }
         else
         {
-            g_pAppBase->m_cXbInput.m_cInputSettings.GetKeySettingName(11, 1, szKey);
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetKeySettingName(11, 1, szKey);
         }
         strcpy(sToken.CStr(), szKey);
         break;

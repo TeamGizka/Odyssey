@@ -7,20 +7,20 @@
 class CResGFF;
 class CResStruct;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CActionTrigger: the state of one action of the controller (28 bytes).
-///////////////////////////////////////////////////////////////////////////////
-
-class CActionTrigger
-{
-public:
-    union
-    {
-        int m_nState;                       // +0, a button
-        float m_fValue;                     // +0, an axis
-    };
-    unsigned char m_pReserved4[24];         // +4, not named yet
-};
+#include "../exoinput/inputclass.h"
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 #define MGACTION_MOVE_X                 2
 #define MGACTION_MOVE_Y                 11

@@ -452,7 +452,7 @@ void CPanelCombatStyleSelector1::ShowCross(int bShow)
 {
     int i;
     m_showingCross = bShow;
-    if (!g_pAppBase->m_cXbInput.m_bGamepadPresent)
+    if (!g_pAppBase->m_cXbInput.m_pJoystick)
     {
         m_showingCross = FALSE;
     }

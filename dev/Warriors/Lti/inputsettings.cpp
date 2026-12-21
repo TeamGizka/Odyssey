@@ -217,7 +217,7 @@ static const char* s_aszJoystickSettings[NUM_JOYSTICK_SETTINGS] =
     "Button 29", "Button 30", "Button 31", "Button 32",
 };
 
-static int s_anJoystickOffsets[NUM_JOYSTICK_SETTINGS] =
+int g_anJoystickOffsets[NUM_JOYSTICK_SETTINGS] =
 {
     0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44,
     48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59,
@@ -354,13 +354,9 @@ static __forceinline int StrToDIJ(const char* szSetting)
         char szName[128];
         sprintf(szName, "%s", s_aszJoystickSettings[i]);
         if (stricmp(szSetting, szName) == 0)
-            return s_anJoystickOffsets[i];
+            return g_anJoystickOffsets[i];
     }
     return -1;
-}
-
-InputSettings::~InputSettings()
-{
 }
 
 // PC 0x00594170
@@ -665,6 +661,11 @@ InputSettings::InputSettings()
     memset(&m_cLastMouseState, 0, sizeof(m_cLastMouseState));
     memset(&m_cJoyState, 0, sizeof(m_cJoyState));
     memset(&m_cLastJoyState, 0, sizeof(m_cLastJoyState));
+}
+
+// PC 0x005E5400
+InputSettings::~InputSettings()
+{
 }
 
 // PC 0x00594C50

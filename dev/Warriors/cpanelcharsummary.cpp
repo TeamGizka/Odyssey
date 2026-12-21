@@ -284,7 +284,7 @@ void CPanelCharSummary::SetupReboot()
     CRebootInfoNewGame* pRebootInfo = new CRebootInfoNewGame;
     pRebootInfo->m_nAppearance = m_nAppearance;
     pRebootInfo->m_nGender = m_nGender;
-    pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_nReserved54148;
+    pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_nLastGamepad;
     pRebootInfo->m_nBody = m_lblBodyStat.m_nUserData;
     pRebootInfo->m_nMind = m_lblMindStat.m_nUserData;
     pRebootInfo->m_nSpirit = m_lblSpiritStat.m_nUserData;

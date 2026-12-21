@@ -344,7 +344,7 @@ void CCameraKingdom::Reset()
     m_fLastTurn = 0.0f;
     m_fLook = 0.0f;
     m_fTurn = 0.0f;
-    m_fFollowDelay = (float)g_pAppBase->m_cXbInput.m_cInputSettings.m_anOptions[INPUT_OPTION_CAMERA_DELAY];
+    m_fFollowDelay = (float)g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_CAMERA_DELAY];
     if (m_fPitch < KINGDOM_CAMERA_MIN_PITCH)
     {
         m_fPitch = KINGDOM_CAMERA_MIN_PITCH;
@@ -387,7 +387,7 @@ void CCameraKingdom::PointToTarget(float fTimeStep)
         fTilt *= 0.1f;
         if (m_fLook == 0.0f && m_fLastLook == 0.0f)
         {
-            if (g_pAppBase->m_cXbInput.m_cInputSettings.GetLastUsedDevice())
+            if (g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.GetLastUsedDevice())
             {
                 if (m_fPitch < KINGDOM_CAMERA_MIN_PITCH)
                 {

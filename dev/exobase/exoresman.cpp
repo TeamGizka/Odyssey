@@ -3004,17 +3004,17 @@ int CExoResMan::ReadRaw(CRes* pRes, int nSize, char* pBuffer)
     int nResult = 0;
     switch (pRes->m_nResId >> 30)
     {
-    case 0:
-        nResult = ServiceFromResFileRaw(pRes, nSize, pBuffer);
-        break;
-    case 1:
-        nResult = ServiceFromImageRaw(pRes, nSize, pBuffer);
+    case 3:
+        nResult = ServiceFromDirectoryRaw(pRes, nSize, pBuffer);
         break;
     case 2:
         nResult = ServiceFromEncapsulatedRaw(pRes, nSize, pBuffer);
         break;
-    case 3:
-        nResult = ServiceFromDirectoryRaw(pRes, nSize, pBuffer);
+    case 1:
+        nResult = ServiceFromImageRaw(pRes, nSize, pBuffer);
+        break;
+    case 0:
+        nResult = ServiceFromResFileRaw(pRes, nSize, pBuffer);
         break;
     }
     return nResult;

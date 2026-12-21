@@ -13,7 +13,7 @@
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurcamera.h"
 #include "../exosound/exosound.h"
-#include "../exoinput/xbinput.h"
+#include "xbinput.h"
 #include "../Warriors/cdtree.h"
 #include "../Warriors/cwartlktable.h"
 #include "../Warriors/cguimanager.h"

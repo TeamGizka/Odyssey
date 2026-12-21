@@ -131,7 +131,7 @@ void CPanelControlDisplay::OnExitNoSave(CGuiControl* pControl, long nParam)
 void CPanelControlDisplay::OnSaveAndExit(CGuiControl* pControl, long nParam)
 {
     m_cSettings.Save();
-    g_pAppBase->m_cXbInput.m_cInputSettings = m_cSettings;
+    g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings = m_cSettings;
     OnExitNoSave(pControl, nParam);
 }
 
@@ -374,7 +374,7 @@ void CPanelControllerDisplay::OnSaveAndExit(CGuiControl* pControl, long nParam)
         m_cSettings.m_anJoystick[9] = g_aJoysticks[g_nJoystick].m_anSettings[9];
     }
     m_cSettings.Save();
-    g_pAppBase->m_cXbInput.m_cInputSettings = m_cSettings;
+    g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings = m_cSettings;
     OnExitNoSave(pControl, nParam);
 }
 
@@ -1351,7 +1351,7 @@ void CPanelControlDisplay::OnMouseChangeItem(CGuiControl* pControl, long nParam)
 // PC 0x00544A00
 void CPanelControlDisplay::ConfirmSaveChanges(CGuiControl* pControl, long nParam)
 {
-    InputSettings* pSettings = &g_pAppBase->m_cXbInput.m_cInputSettings;
+    InputSettings* pSettings = &g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
     BOOL bChanged = FALSE;
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
@@ -3095,7 +3095,7 @@ void CPanelControllerDisplay::OnMouseChangeItem(CGuiControl* pControl, long nPar
 // PC 0x005457D0
 void CPanelControllerDisplay::ConfirmSaveChanges(CGuiControl* pControl, long nParam)
 {
-    InputSettings* pSettings = &g_pAppBase->m_cXbInput.m_cInputSettings;
+    InputSettings* pSettings = &g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings;
     BOOL bChanged = FALSE;
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {

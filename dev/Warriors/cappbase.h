@@ -4,7 +4,7 @@
 #include "exobase.h"
 #include "cobjectid.h"
 #include "fafinterp.h"
-#include "../exoinput/xbinput.h"
+#include "xbinput.h"
 #include "../Math3D/math3d.h"
 class CCampaign;
 class CAIMaster;
@@ -104,7 +104,7 @@ public:
     int m_bCombatPaused;                    // +72
     int m_nReserved76;                      // +76, not named yet
     unsigned __int64 m_nFadeEndTime;        // +80
-    unsigned char m_pReserved88[48];        // +88, not named yet
+    unsigned __int64 m_nLastInputTime; unsigned char m_pReserved96[40]; // +88, when an action was last set; +96, not named yet
     float m_fHideLoadTime; int m_bHideLoadShown; // +136, how long the load is hidden, and whether the load screen shows
     int m_nRimBaseCamp;                     // +144, the henchmen rims to load behind the load screen
     int m_nRimState;                        // +148

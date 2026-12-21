@@ -388,7 +388,7 @@ void CMiniGame::Go(int nMission, int nMissionGroup, int nWeapon1, int nWeapon2, 
 
     if (bTwoPlayers)
     {
-        g_pAppBase->m_cXbInput.ResetReserved58748();
+        g_pAppBase->m_cXbInput.m_cMinigameInput.AllocActionsSec();
         g_pAppBase->m_cXbInput.SetActiveGamepad(nGamepad, 1);
     }
 
@@ -485,7 +485,7 @@ void CMiniGame::Stop()
         CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame();
 
         pRebootInfo->SetSaveName(m_sSaveName.CStr());
-        pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_nReserved54128;
+        pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_anActiveGamepads[0];
         m_cStats.m_nScore = m_pPlayerShips->m_nScorePoints;
         m_cStats.m_nNumDeaths = m_pPlayerShips->m_nNumDeaths;
         pRebootInfo->SetMiniGameStats(m_cStats);
@@ -1613,14 +1613,14 @@ BOOL CMiniGame::LoadData(int nMission, int nMissionGroup)
     {
         m_pPlayerShips = new CMGMosquitoShip[2];
         m_nNumPlayers = 2;
-        m_pPlayerShips[0].SetGamepad(g_pAppBase->m_cXbInput.m_nReserved54128);
-        m_pPlayerShips[1].SetGamepad(g_pAppBase->m_cXbInput.m_nReserved54132);
+        m_pPlayerShips[0].SetGamepad(g_pAppBase->m_cXbInput.m_anActiveGamepads[0]);
+        m_pPlayerShips[1].SetGamepad(g_pAppBase->m_cXbInput.m_anActiveGamepads[1]);
     }
     else
     {
         m_pPlayerShips = new CMGMosquitoShip[1];
         m_nNumPlayers = 1;
-        m_pPlayerShips[0].SetGamepad(g_pAppBase->m_cXbInput.m_nReserved54128);
+        m_pPlayerShips[0].SetGamepad(g_pAppBase->m_cXbInput.m_anActiveGamepads[0]);
     }
 
     //

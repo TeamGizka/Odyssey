@@ -340,7 +340,7 @@ void CPanelMaster::OnAcceptConfirm(CGuiControl* pControl, long nParam)
                 CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;
                 pRebootInfo->SetSaveName(pButton->m_sSaveName);
                 pRebootInfo->m_nBuildType = g_nE3Num;
-                pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_nActiveGamepad;
+                pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState;
                 pRebootInfo->m_bJadeMaster = true;
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
                 ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(MASTER_LOAD_STEPS);

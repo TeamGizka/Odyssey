@@ -10,7 +10,7 @@
 #include "cpaneloptionsexplore.h"
 #include "cappbase.h"
 #include "cgameoptions.h"
-#include "../exoinput/xbinput.h"
+#include "xbinput.h"
 
 // The schemes the list of the panel offers.
 static const unsigned long s_anControlSchemes[] =
@@ -36,7 +36,7 @@ CPanelOptionsController::CPanelOptionsController(CManagerWarriors* pManager)
     CExoString sName;
 
     m_pGameOptions = g_pAppBase->m_pGameOptions;
-    m_pGameOptions->SetControllerType(g_pAppBase->m_cXbInput.GetControllerType(g_pAppBase->m_cXbInput.m_nActiveGamepad));
+    m_pGameOptions->SetControllerType(g_pAppBase->m_cXbInput.GetControllerType(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState));
 
     StartLoadFromLayout("opt_controller");
     AddEvent(GUIEVENT_X, this, (PFNGUIEVENT)&CPanelOptionsController::SaveAndExit);

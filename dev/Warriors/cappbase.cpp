@@ -475,7 +475,7 @@ void CAppBase::HandleInputPanic()
     {
         CGuiPanel* pMenu = GetGuiManager()->GetPanel(PANEL_MENU);
         if (pMenu ? m_cXbInput.m_nNumGamepads < 1 && ((int*)pMenu)[1176] != 0
-                  : g_pAppBase->GetCampaign() && ((m_cXbInput.m_nReserved54128 == -1 && (g_pAppBase->GetCampaign()->GetPlayerCreature() || g_pAppBase->GetCampaign()->m_pMiniGame)) ||
+                  : g_pAppBase->GetCampaign() && ((m_cXbInput.m_anActiveGamepads[0] == -1 && (g_pAppBase->GetCampaign()->GetPlayerCreature() || g_pAppBase->GetCampaign()->m_pMiniGame)) ||
                                                   m_cXbInput.m_nNumGamepads < 1))
         {
             if (GetGuiManager()->GetPanel(PANEL_INPUT_PANIC) == NULL)
@@ -502,8 +502,8 @@ void CAppBase::ProcessInput()
         case INPUT_CLASS_GUI:
         {
             const CActionTrigger* pTrigger;
-            if (m_cXbInput.m_nReserved54128 != -1)
-                pTrigger = m_cXbInput.GetGUIInput(m_cXbInput.m_nReserved54128);
+            if (m_cXbInput.m_anActiveGamepads[0] != -1)
+                pTrigger = m_cXbInput.GetGUIInput(m_cXbInput.m_anActiveGamepads[0]);
             else
                 pTrigger = m_cXbInput.GetGUIInput(-1);
             GetGuiManager()->HandleInputEvent(pTrigger);
