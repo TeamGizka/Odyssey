@@ -3142,7 +3142,8 @@ void CArea::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariant
     EXOASSERTMSG(pEvent, "CArea::EventHandler processing an event without a CScriptEvent when one was expected.");
     if (pEvent->m_nType == SCRIPTEVENT_TYPE_USERDEFINED)
     {
-        GetCGameObject_AI()->m_nUserDefinedEventNumber = pEvent->GetInteger(0);
+        CGameObject_AI* pAI = GetCGameObject_AI();
+        pAI->m_nUserDefinedEventNumber = pEvent->GetInteger(0);
         CResRef* pScript = GetScript(SCRIPT_AREA_ON_USER_DEFINED);
         if (pScript)
         {
@@ -3157,7 +3158,6 @@ void CArea::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariant
         cData.Free();
     }
 }
-
 // PC 0x004ADF80
 void CArea::EnableHalfShadowsAllCreatures()
 {

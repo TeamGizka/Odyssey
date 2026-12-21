@@ -2498,9 +2498,10 @@ BOOL CArtPlaceable::SameCombatArea(CObjectId oidObject)
         {
             for (int j = 0; j < pCreature->m_pTriggerList->m_lTriggers.num; j++)
             {
-                if (m_pTriggerList->GetTriggerAtIndex(i) == pCreature->m_pTriggerList->GetTriggerAtIndex(j))
+                CTriggerList* pTriggerList = m_pTriggerList;
+                if (pTriggerList->GetTriggerAtIndex(i) == pCreature->m_pTriggerList->GetTriggerAtIndex(j))
                 {
-                    CGameObject* pTrigger = pCampaign->GetGameObject(m_pTriggerList->GetTriggerAtIndex(i));
+                    CGameObject* pTrigger = pCampaign->GetGameObject(pTriggerList->GetTriggerAtIndex(i));
                     if (pTrigger && pTrigger->AsCTrigger() && pTrigger->AsCTrigger()->m_pCombatAreaInfo && pTrigger->AsCTrigger()->m_pCombatAreaInfo->m_bActive)
                         return TRUE;
                 }
@@ -2509,7 +2510,6 @@ BOOL CArtPlaceable::SameCombatArea(CObjectId oidObject)
     }
     return FALSE;
 }
-
 // PC 0x004AC120
 void CArtPlaceable::SetPosition(const Vector& vPosition)
 {

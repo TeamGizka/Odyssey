@@ -1020,7 +1020,8 @@ void Particle::initialize(PartEmitter* pEmitter, float fTime, float fScale)
     }
     else
     {
-        SetRandomPosition(fScale * pEmitter->m_fXSize, fScale * pEmitter->m_fYSize);
+        float fXSize = pEmitter->m_fXSize;
+        SetRandomPosition(fScale * fXSize, fScale * pEmitter->m_fYSize);
     }
     m_vOrigin = m_vPosition;
 

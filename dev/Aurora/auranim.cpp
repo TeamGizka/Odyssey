@@ -889,14 +889,15 @@ void LookAtAnimation::Control()
     if (!m_bDeactivated)
     {
         MdlNode* pNode = m_pHeadPart->m_pNode;
-        Quaternion& qLocal = m_pHeadPart->m_qOrientation;
+        Part* pHeadPart = m_pHeadPart;
+        Quaternion& qLocal = pHeadPart->m_qOrientation;
         Quaternion qTarget;
         Vector vTarget;
         Quaternion qHead;
         Vector vHead;
         Vector vDirection;
         Quaternion qLook;
-        m_pHeadPart->GetWorld(vHead, qHead);
+        pHeadPart->GetWorld(vHead, qHead);
         m_pPart->GetWorld(vTarget, qTarget);
         qLook = qHead * -qLocal;
         qLook = qLook * pNode->m_qOrientation;
@@ -951,15 +952,16 @@ void LookAtAnimation::Control()
         m_pEndOrientation[2] = qLocal.m_fZ;
         m_pEndOrientation[3] = qLocal.m_fW;
         m_pOutOfOrderRun->m_fPreviousTime = 0.0f;
-        m_pOutOfOrderRun->m_fTime = 0.0f;
-        m_pOutOfOrderRun->m_nFlags = AnimRun::FLAG_SUPPRESS_KEY_REPORTS | AnimRun::FLAG_CURRENT_ANIMATION_PENDING;
-        switch (m_pOutOfOrderRun->m_nState)
+        AnimRun* pOutOfOrderRun = m_pOutOfOrderRun;
+        pOutOfOrderRun->m_fTime = 0.0f;
+        pOutOfOrderRun->m_nFlags = AnimRun::FLAG_SUPPRESS_KEY_REPORTS | AnimRun::FLAG_CURRENT_ANIMATION_PENDING;
+        switch (pOutOfOrderRun->m_nState)
         {
         case AnimRun::STATE_PLAYING:
-            m_pOutOfOrderRun->m_fBlendWeight = 1.0f;
-            m_pOutOfOrderRun->m_fFadeTime = 0.0f;
+            pOutOfOrderRun->m_fBlendWeight = 1.0f;
+            pOutOfOrderRun->m_fFadeTime = 0.0f;
         case AnimRun::STATE_FADING_IN:
-            m_pOutOfOrderRun->m_nState = AnimRun::STATE_FADING_OUT;
+            pOutOfOrderRun->m_nState = AnimRun::STATE_FADING_OUT;
         }
         ((Animation*)m_pTree)->m_fLength = 0.0f;
     }
@@ -2324,9 +2326,10 @@ int GenericController::GetQuaternionValue(float fTime, MdlNodeAnim* pNode, Quate
 // PC 0x00608A00
 int GenericController::GetWeightedQuaternionValue(unsigned char* pnWeights, MdlNodeAnim* pNode, int nCount, int nFrame, int nBlendFrame, Quaternion& qValue, float fBlend)
 {
-    if ((m_nValueFormat & VALUE_TYPE_MASK) != VALUE_TYPE_QUATERNION &&
-        (m_nValueFormat & VALUE_TYPE_MASK) != VALUE_TYPE_COMPRESSED_QUATERNION &&
-        (m_nValueFormat & VALUE_TYPE_MASK) != VALUE_TYPE_COMPRESSED_QUATERNION_64 ||
+    int nValueFormat = m_nValueFormat;
+    int nType = nValueFormat & VALUE_TYPE_MASK;
+    if ((nType != VALUE_TYPE_QUATERNION && nType != VALUE_TYPE_COMPRESSED_QUATERNION &&
+         nType != VALUE_TYPE_COMPRESSED_QUATERNION_64) ||
         ((m_nValueFormat & INTERPOLATION_MASK) != 0 && (m_nValueFormat & INTERPOLATION_MASK) != INTERPOLATION_BEZIER))
     {
         return 0;
@@ -4076,7 +4079,8 @@ void PartDanglyBone::AnimateDanglyBone(const Vector& vPosition, const Quaternion
     default:
         return;
     }
-    Vector vBonePosition = qOrientation * m_vPosition + vPosition;
+    const Vector& vBoneOffset = m_vPosition;
+    Vector vBonePosition = qOrientation * vBoneOffset + vPosition;
     Quaternion qWorld = qOrientation * m_qOrientation;
     for (int nChild = 0; nChild < m_lstChildren.GetSize(); ++nChild)
     {

@@ -2461,7 +2461,8 @@ void CCampaign::SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, u
         CArea* pArea = pObject->AsCArea();
         if (pArea)
         {
-            unsigned long nHintsUsed = g_pAppBase->GetCampaign()->GetHintsUsedByTag(pArea->m_sTag);
+            CCampaign* pCampaign = g_pAppBase->GetCampaign();
+            unsigned long nHintsUsed = pCampaign->GetHintsUsedByTag(pArea->m_sTag);
             (g_pAppBase->GetGuiManager()->GetLoadingScreen())->m_nHintsUsed = nHintsUsed;
             (g_pAppBase->GetGuiManager()->GetLoadingScreen())->SetAreaTag(pArea->m_sTag);
             if (g_pScene)
@@ -2527,7 +2528,7 @@ void CCampaign::SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, u
                 CreateStaticCResObjects(OBJECT_TYPE_CAMERAWAYPOINT);
                 Sleep(0);
 
-                g_pAppBase->GetCampaign()->SetAreaVisitedByTag(pArea->m_sTag, nHintsUsed + 1);
+                pCampaign->SetAreaVisitedByTag(pArea->m_sTag, nHintsUsed + 1);
                 pArea->ActivateArea(g_pScene, sWaypoint);
                 pArea->ActivateAreaObjects(g_pScene, sWaypoint);
                 if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))
@@ -2551,7 +2552,6 @@ void CCampaign::SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, u
     m_sPendingWayPoint = "";
     m_nPendingArea = -1;
 }
-
 // PC 0x004298A0
 unsigned long CCampaign::GetHintsUsedByTag(const CExoString& sTag)
 {

@@ -239,7 +239,8 @@ int CPanelStyle::LoadPage()
             {
                 for (int nItem = 0; nItem < alControls[STYLE_LIST_ICONS].num; nItem++)
                 {
-                    m_lbStances[STYLE_LIST_ICONS].GetControl(nItem)->m_bHilightOnOver = FALSE;
+                    CGuiControl* pControl = m_lbStances[STYLE_LIST_ICONS].GetControl(nItem);
+                    pControl->m_bHilightOnOver = FALSE;
                 }
             }
         }

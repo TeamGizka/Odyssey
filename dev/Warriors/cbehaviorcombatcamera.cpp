@@ -1219,7 +1219,8 @@ int CCameraCombat::AdjustOrbitAngle(const CActionTrigger* pTrigger)
             float fRadius = 1.0f;
             if (m_pTarget1)
             {
-                fRadius += m_pTarget1->GetPersonalSpace();
+                CGameObject* pTarget1 = m_pTarget1;
+                fRadius += pTarget1->GetPersonalSpace();
             }
             if (m_pTarget2)
             {
@@ -1275,7 +1276,7 @@ int CCameraCombat::AdjustOrbitAngle(const CActionTrigger* pTrigger)
         vTarget.m_fZ = 0.0f;
         Vector vPosition = m_pObject->GetPosition();
         vPosition.m_fZ = 0.0f;
-        Vector vDirection(vTarget.m_fX - vPosition.m_fX, vTarget.m_fY - vPosition.m_fY, vTarget.m_fZ);
+        Vector vDirection = vTarget - vPosition;
         vDirection.Normalize();
         vPosition = vTarget - vDirection * m_fReserved228;
         vPosition.m_fZ = m_pObject->GetPosition().m_fZ;
@@ -1296,7 +1297,6 @@ int CCameraCombat::AdjustOrbitAngle(const CActionTrigger* pTrigger)
     }
     return m_nReserved200;
 }
-
 
 
 
