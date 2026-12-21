@@ -1307,8 +1307,8 @@ void LightningEmitter::UpdateEndControlPoints()
         particle.SetRandomPosition(m_fXSize, m_fYSize);
         m_lstControlPoints[0] = particle.m_vPosition;
         m_lstControlPoints[m_lstControlPoints.m_nCount - 1] = vJitter + m_pTarget->GetPosition();
-        m_lstNextPoints[0] = m_qOrientation.zdir() * m_fTangentLength;
-        m_lstNextPoints[m_lstNextPoints.m_nCount - 1] = -m_pTarget->GetOrientation().zdir() * m_fTangentLength;
+        m_lstTangents[0] = m_qOrientation.zdir() * m_fTangentLength;
+        m_lstTangents[m_lstTangents.m_nCount - 1] = -m_pTarget->GetOrientation().zdir() * m_fTangentLength;
     }
 }
 // PC 0x006351B0
@@ -1634,6 +1634,80 @@ void SingleEmitter::Update(float fTimeStep)
             m_lstActive.DelIndex(i - 1);
             AddDeadParticle(pParticle);
         }
+    }
+}
+// PC 0x00637320
+void LightningEmitter::UpdateControlPoints()
+{
+    if (m_bBranch)
+        return;
+
+    int i;
+    Vector vTargetForward;
+    Vector vForward;
+    vTargetForward = m_pTarget->GetOrientation().zdir();
+    vForward = m_qOrientation.zdir();
+    float fDistance = magnitude(m_pTarget->GetPosition() - m_vOrigin);
+    int nPrevious = m_lstControlPoints.m_nCount;
+    int nControlPoints = (int)(fDistance * m_fNumControlPoints + 0.5f) + 2;
+    for (i = 0; i < nPrevious; i++)
+    {
+        m_lstPreviousPoints.m_pList[i] = m_lstControlPoints.m_pList[i];
+        m_lstPreviousTangents.m_pList[i] = m_lstTangents.m_pList[i];
+    }
+    m_lstControlPoints.SetSize(nControlPoints);
+    m_lstPreviousPoints.SetSize(nControlPoints);
+    m_lstTangents.SetSize(nControlPoints);
+    m_lstPreviousTangents.SetSize(nControlPoints);
+    UpdateEndControlPoints();
+
+    // The points between the ends lie on the curve that leaves the emitter and enters the target
+    Vector& vFirst = m_lstControlPoints.m_pList[0];
+    Vector& vLast = m_lstControlPoints.m_pList[m_lstControlPoints.m_nCount - 1];
+    Vector vTangent(0.0f, 0.0f, 0.0f);
+    int nLast = nControlPoints - 1;
+    for (i = 1; i < nLast; i++)
+    {
+        float fTime = (float)i / (float)nLast;
+        float fOther = 1.0f - fTime;
+        float fStartWeight = fOther * fOther * fOther;
+        float fStartControlWeight = fOther * fOther * fTime * 3.0f;
+        float fEndControlWeight = fOther * fTime * fTime * 3.0f;
+        float fEndWeight = fTime * fTime * fTime;
+        m_lstControlPoints.m_pList[i] = vFirst * fStartWeight + (vFirst + vForward * m_fTangentLength) * fStartControlWeight +
+                                        (vLast + vTargetForward * m_fTangentLength) * fEndControlWeight + vLast * fEndWeight;
+        fStartWeight = fOther * fOther * -3.0f;
+        fStartControlWeight = fOther * (1.0f - 3.0f * fTime) * 3.0f;
+        fEndControlWeight = (2.0f - 3.0f * fTime) * fTime * 3.0f;
+        fEndWeight = fTime * fTime * 3.0f;
+        vTangent = vFirst * fStartWeight + (vFirst + vForward * m_fTangentLength) * fStartControlWeight +
+                   (vLast + vTargetForward * m_fTangentLength) * fEndControlWeight + vLast * fEndWeight;
+        vTangent.Normalize();
+        m_lstTangents.m_pList[i] = vTangent * m_fTangentLength;
+    }
+    for (i = 0; i < nControlPoints; i++)
+    {
+        if (i != 0 && i != nLast)
+        {
+            if (m_fControlPointRadius != 0.0f)
+            {
+                float fOffset = 2.0f * (((float)rand() / 32767.0f - 0.5f) * m_fControlPointRadius);
+                float fYaw = (float)rand() * (1.0f / 32768.0f) * 360.0f;
+                float fPitch = (float)rand() * (1.0f / 32768.0f) * 180.0f;
+                m_lstControlPoints.m_pList[i] += YawPitchRoll(fYaw, fPitch, 0.0f).zdir() * fOffset;
+            }
+            if (m_fTangentSpread != 0.0f)
+            {
+                Quaternion qSwing(Orth(m_lstTangents.m_pList[i]), (float)rand() * (1.0f / 32768.0f) * m_fTangentSpread * 0.017453292f);
+                Quaternion qSpin(m_lstTangents.m_pList[i], (float)rand() * (1.0f / 32768.0f) * m_fTangentSpread * 0.017453292f);
+                m_lstTangents.m_pList[i] = qSpin * qSwing * m_lstTangents.m_pList[i];
+            }
+        }
+    }
+    for (i = nPrevious; i < nControlPoints; i++)
+    {
+        m_lstPreviousPoints.m_pList[i] = m_lstControlPoints.m_pList[i];
+        m_lstPreviousTangents.m_pList[i] = m_lstTangents.m_pList[i];
     }
 }
 // PC 0x0063A0E0
@@ -2259,8 +2333,8 @@ void LightningEmitter::InitializeBranch()
     PartEmitter::ResetDefaultValues();
     PartEmitter::Initialize();
     m_lstControlPoints.SetSize(2);
-    m_lstNextPoints.SetSize(2);
     m_lstTangents.SetSize(2);
+    m_lstPreviousTangents.SetSize(2);
     m_lstPreviousPoints.SetSize(2);
     m_lstBranches.SetSize(0);
     m_lstBranchIndices.SetSize(0);
@@ -2289,8 +2363,8 @@ void LightningEmitter::Initialize()
     m_lstBranchIndices.SetSize(pNode->m_nNumBranches);
     m_lstControlPoints.SetSize(0);
     m_lstPreviousPoints.SetSize(0);
-    m_lstNextPoints.SetSize(0);
     m_lstTangents.SetSize(0);
+    m_lstPreviousTangents.SetSize(0);
     m_fControlPointElapsed = m_fControlPointDelay + 1.0f;
     for (int i = 0; i < pNode->m_nNumBranches; i++)
     {

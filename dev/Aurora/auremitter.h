@@ -734,8 +734,8 @@ public:
     Vector m_vStart;
     List<Vector> m_lstControlPoints;
     List<Vector> m_lstPreviousPoints;
-    List<Vector> m_lstNextPoints;
     List<Vector> m_lstTangents;
+    List<Vector> m_lstPreviousTangents;
     List<LightningEmitter*> m_lstBranches;
     List<int> m_lstBranchIndices;
     int m_nBranches;
