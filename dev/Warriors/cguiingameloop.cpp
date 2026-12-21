@@ -1161,6 +1161,8 @@ void CPanelInGameLoop::SetActivePage(ePanelTypes nPanel)
         if (m_bLocked)
         {
             LockCurrentPage(m_bLocked);
+            m_nSelectedTab = m_iCurrentTab;
+            return;
         }
     }
     m_nSelectedTab = m_iCurrentTab;

@@ -560,8 +560,9 @@ void CPanelModelView::RepositionCamera()
     Vector vPosition = m_cSceneView.m_pScene->m_pCamera->GetPosition();
     if (m_pModelData != NULL)
     {
-        vPosition.m_fZ += m_pModelData->m_fOffset;
-        ((CAurBehaviorCameraFollow*)m_cSceneView.m_pScene->m_pCamera->GetBehavior(-1))->m_fMinDistance = m_pModelData->m_fOffset;
+        float fOffset = m_pModelData->m_fOffset;
+        vPosition.m_fZ += fOffset;
+        ((CAurBehaviorCameraFollow*)m_cSceneView.m_pScene->m_pCamera->GetBehavior(-1))->m_fMinDistance = fOffset;
     }
     m_cSceneView.m_pScene->m_pCamera->SetPosition(vPosition);
 }
@@ -618,11 +619,10 @@ void CPanelModelView::GetModelData(int nModel)
     }
 
     CExoString sModel;
-    int nValue;
-    int nAppearance = pPlayers->GetINTEntry(nModel, PLAYERS_COLUMN_APPEARANCE, &nValue) ? nValue : 0;
+    int nAppearance = pPlayers->GetINTEntry(nModel, PLAYERS_COLUMN_APPEARANCE);
     g_pRules->m_p2DArrays->GetAppearanceTable()->GetCExoStringEntry(nAppearance, APPEARANCE_COLUMN_MODEL, &sModel);
     m_pModelData->m_nRow = nModel;
-    m_pModelData->m_bFemale = pPlayers->GetINTEntry(nModel, PLAYERS_COLUMN_FEMALE, &nValue) ? nValue : 0;
+    m_pModelData->m_bFemale = pPlayers->GetINTEntry(nModel, PLAYERS_COLUMN_FEMALE);
     m_pModelData->m_sModel = sModel;
     m_pModelData->m_bValid = TRUE;
     SetOffsetOfModel();

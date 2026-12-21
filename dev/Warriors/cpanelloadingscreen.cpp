@@ -393,7 +393,7 @@ void CPanelLoadingScreen::SetScreenSet(int nScreenSet)
             int nScreenIndex = -1;
             if (nScreenSet == 0)
             {
-                nScreenIndex = rand() % pLoading->m_nNumRows;
+                nScreenIndex = rand() % pLoading->GetNumRows();
             }
             else
             {

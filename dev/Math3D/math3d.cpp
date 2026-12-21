@@ -255,8 +255,7 @@ Vector planelineintersection(const Vector& vNormal, float fDistance,
     if (fDenominator != 0.0f)
     {
         fProjection =
-            -(vStart.m_fX * vNormal.m_fX + vStart.m_fY * vNormal.m_fY +
-              vStart.m_fZ * vNormal.m_fZ + fDistance) /
+            -(vStart * vNormal + fDistance) /
             fDenominator;
     }
     return vStart + dif * fProjection;
@@ -353,25 +352,17 @@ Quaternion slerp(Quaternion first, const Quaternion& second, float fPosition)
         first.m_fY = -first.m_fY;
         first.m_fZ = -first.m_fZ;
         first.m_fW = -first.m_fW;
+        fDot = -fDot;
     }
-
-    float fCosine = (fDot < 0.0f) ? -fDot : fDot;
-
-    if (fCosine >= 1.0)
+    if (fDot >= 1.0)
     {
-        return first;
+        return normalize(first * (1.0f - fPosition) + second * fPosition);
     }
-    float fAngle = (float)acos(fCosine);
-    if (fAngle == 0.0f)
-    {
-        return first;
-    }
-
-    float fSine = (float)sin(fAngle);
-    Quaternion result =
-        first * (float)(sin(fAngle - fAngle * fPosition) / fSine) +
-        second * (float)(sin(fAngle * fPosition) / fSine);
-    return result;
+    float fAngle = (float)acos(fDot);
+    float fInverseSine = 1.0f / (float)sqrt(1.0f - fDot * fDot);
+    float fFirst = (float)sin((1.0f - fPosition) * fAngle) * fInverseSine;
+    float fSecond = (float)sin(fAngle * fPosition) * fInverseSine;
+    return first * fFirst + second * fSecond;
 }
 // PC 0x005C1370
 float Yaw(const Quaternion& quaternion)
@@ -753,17 +744,7 @@ int SphereIntersect(const Vector& vStart, const Vector& vEnd,
     }
 
     float fPosition = ((vCenter - vStart) * vDirection) / fLengthSquared;
-    if (!(0.0f > fPosition))
-    {
-        if (1.0f < fPosition)
-        {
-            fPosition = 1.0f;
-        }
-    }
-    else
-    {
-        fPosition = 0.0f;
-    }
+    fPosition = __min(1.0f, __max(0.0f, fPosition));
 
     Vector vClosest = vStart + vDirection * fPosition;
     if (magnitude(vClosest - vCenter) < fRadius)
@@ -828,10 +809,9 @@ Quaternion InterpolateBezier(const Quaternion& qStart, const Quaternion& qEnd,
     Quaternion qSecond = slerp(qControl1, qControl2, fPosition);
     Quaternion qThird = slerp(qControl2, qEnd, fPosition);
 
-    qFirst = slerp(qFirst, qSecond, fPosition);
-    qSecond = slerp(qSecond, qThird, fPosition);
-
-    return slerp(qFirst, qSecond, fPosition);
+    Quaternion qFourth = slerp(qFirst, qSecond, fPosition);
+    Quaternion qFifth = slerp(qSecond, qThird, fPosition);
+    return slerp(qFourth, qFifth, fPosition);
 }
 // PC 0x005C2BD0
 float InterpolateBezier(float fStart, float fEnd, float fControl1,
@@ -1192,16 +1172,11 @@ Vector Orth(const Vector& vector)
 {
     float fY = yaxis * vector;
     float fX = xaxis * vector;
-    Vector vOrth;
-    if (fY * fY < fX * fX)
+    if (fY * fY > fX * fX)
     {
-        vOrth = cross(vector, yaxis);
+        return normalize(cross(vector, xaxis));
     }
-    else
-    {
-        vOrth = cross(vector, xaxis);
-    }
-    return normalize(vOrth);
+    return normalize(cross(vector, yaxis));
 }
 // PC 0x005C43B0
 Vector VectorMax(List<Vector>& vectors)

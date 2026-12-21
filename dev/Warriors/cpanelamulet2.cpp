@@ -206,7 +206,7 @@ void CPanelAmuletStats::DisplayStats()
     m_lblMindDisplay.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nMind, 1)));
     m_lblHealthDisp.m_cText.m_cParams.SetText(CExoString(MAX_OF((int)pPlayer->GetHealthBase(), 0)));
     m_lblChiDisplay.m_cText.m_cParams.SetText(CExoString(MAX_OF((int)pPlayer->GetChiBase(), 0)));
-    m_lblFocusDisp.m_cText.m_cParams.SetText(CExoString(MAX_OF(GetFocusMax(pPlayer), 0)));
+    m_lblFocusDisp.m_cText.m_cParams.SetText(CExoString(MAX_OF((int)pPlayer->m_cFocus.GetStatMax(), 0)));
     m_lblCharm1Score.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nBody, 1)));
     m_lblCharm2Score.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nMind, 1)));
     m_lblIntui1Score.m_cText.m_cParams.SetText(CExoString(MAX_OF(pPlayer->m_nSpirit, 1)));

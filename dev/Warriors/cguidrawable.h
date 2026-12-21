@@ -303,7 +303,7 @@ public:
                   float fAlpha, const Vector& vColor);
     void FillCenter(int nHeight, int nWidth, int nX, int nY,
                     float fAlpha, const Vector& vColor);
-    void SetFillImage(const CResRef& cImage) { m_cParams.SetFillImage(cImage); }
+    void SetFillImage(const CResRef& cImage) { m_cParams.SetFillImage(cImage); } int GetBorderDim() { return m_cParams.GetBorderDim(); }
     CGuiBorderParams m_cParams;
     int m_bShrinkFill;
     CAurGUIImageInternal* m_pCornerImage;

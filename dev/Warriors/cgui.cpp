@@ -1813,23 +1813,23 @@ void CGuiObject::ReleaseMouse(CGuiObject* pObject)
 {
     m_pMouseCapture = NULL;
 }
-// PC 0x0051E840
-void CGuiNavigable::SetMoveToControl(int nDirection, CGuiControl* pControl)
-{
-    if (nDirection >= 0 && nDirection < GUI_NAVIGATE_DIRECTIONS)
-    {
-        m_apMoveToControl[nDirection] = pControl;
-    }
-}
-// PC 0x0051E860
-int CGuiNavigable::GetMoveToControl(int nDirection)
-{
-    if (nDirection >= 0 && nDirection < GUI_NAVIGATE_DIRECTIONS)
-    {
-        return (int)m_apMoveToControl[nDirection];
-    }
-    return 0;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 inline CGuiMouseInfo::CGuiMouseInfo()
 {

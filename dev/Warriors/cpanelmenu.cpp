@@ -924,29 +924,23 @@ void CPanelMenu::ShowMenu(int bShow, float fDelay)
 {
     if (bShow != m_bMenuShown)
     {
-        float fListAlpha = m_lbButtons.m_cBorder.m_cParams.m_fHilightAlpha;
         CGuiExtent cTitleExtent;
         float fListTo;
         float fListDelay;
 
         m_bMenuShown = bShow;
+        float fListAlpha = m_lbButtons.m_cBorder.m_cParams.m_fHilightAlpha;
         if (bShow)
         {
-            cTitleExtent.m_nLeft = s_anTitleExtentShown[0];
-            cTitleExtent.m_nTop = s_anTitleExtentShown[1];
-            cTitleExtent.m_nWidth = s_anTitleExtentShown[2];
-            cTitleExtent.m_nHeight = s_anTitleExtentShown[3];
-            cTitleExtent.m_nTop = m_lbButtons.m_cExtent.m_nTop - s_anTitleExtentShown[3];
+            cTitleExtent = *(CGuiExtent*)s_anTitleExtentShown;
+            cTitleExtent.m_nTop = m_lbButtons.m_cExtent.m_nTop - cTitleExtent.m_nHeight;
             fListTo = 1.0f;
             SetActiveControl(&m_lbButtons, FALSE);
             fListDelay = fDelay;
         }
         else
         {
-            cTitleExtent.m_nLeft = s_anTitleExtentHidden[0];
-            cTitleExtent.m_nTop = s_anTitleExtentHidden[1];
-            cTitleExtent.m_nWidth = s_anTitleExtentHidden[2];
-            cTitleExtent.m_nHeight = s_anTitleExtentHidden[3];
+            cTitleExtent = *(CGuiExtent*)s_anTitleExtentHidden;
             fListTo = 0.0f;
             SetActiveControl(&m_lblTitle, FALSE);
             fListDelay = 0.0f;
@@ -1077,13 +1071,12 @@ CExoString CPanelMenu::GetRoomToLoad()
     {
         nChapter = nRows;
     }
-    int nRow = nChapter - 1;
+    nChapter--;
 
     CExoString sRoom;
-    p2DA->GetCExoStringEntry(nRow, 1, &sRoom);
+    p2DA->GetCExoStringEntry(nChapter, 1, &sRoom);
 
-    int bListBackground;
-    if (p2DA->GetINTEntry(nRow, 2, &bListBackground) && bListBackground)
+    if (p2DA->GetINTEntry(nChapter, 2))
     {
         m_lbButtons.m_cBorder.m_cParams.SetFillImage(m_cListBackground);
     }

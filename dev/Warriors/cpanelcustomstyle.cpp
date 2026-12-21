@@ -721,8 +721,8 @@ void CPanelCustomStyle::SyncControls()
     for (int nStyle = 0; nStyle < nCount; nStyle++)
     {
         CustomStyleData* pStyle = (CustomStyleData*)m_lButtons[nStyle].m_nUserData;
-        if (m_pCustomData == NULL || !(pStyle->m_bLocked || m_pCustomData->m_nStyle1 == pStyle->m_nStyle ||
-            m_pCustomData->m_nStyle2 == pStyle->m_nStyle))
+        BOOL bSelected = m_pCustomData != NULL && (pStyle->m_bLocked || m_pCustomData->m_nStyle1 == pStyle->m_nStyle || m_pCustomData->m_nStyle2 == pStyle->m_nStyle);
+        if (!bSelected)
         {
             m_lIcons[nStyle].m_cBorder.m_cParams.SetFillImage(pStyle->m_sIcon);
         }

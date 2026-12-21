@@ -31,7 +31,7 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, int bInGame)
     StartLoadFromLayout("lti_stance");
     InitControl(m_btnInfo, "ButtonInfo", TRUE);
     InitControl(m_btnRemap, "ButtonRemap", TRUE);
-    if (pPlayer->m_bLevelUpDisabled)
+    if (pPlayer->GetLevelUpDisabled())
     {
         m_btnInfo.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnRemap.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
@@ -54,7 +54,7 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, int bInGame)
         m_btnRemap.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStyle::OnControlSelect);
     }
     InitControl(m_btnBack, "ButtonBack", TRUE);
-    if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
+    if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
         m_btnBack.AsButton()->m_cText.SetStrRef(115254);
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, pManager->GetPanel(PANEL_IN_GAME_LOOP), (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
     m_btnBack.AddEvent(GUIEVENT_SELECT, pManager->GetPanel(PANEL_IN_GAME_LOOP), (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
@@ -79,13 +79,13 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, int bInGame)
         InitControl(m_lbStances[nList], aListNames[nList], TRUE);
         m_lbStances[nList].m_fAutoScrollRepeat = 0.3f;
         m_lbStances[nList].m_fAutoScrollDelay = 0.3f;
-        if (nList != STYLE_LIST_ICONS && !pPlayer->m_bLevelUpDisabled)
+        if (nList != STYLE_LIST_ICONS && !pPlayer->GetLevelUpDisabled())
             m_lbStances[nList].AddEvent(GUIEVENT_SELECT_UP, this, (PFNGUIEVENT)&CPanelStyle::OnActionButton);
         m_lbStances[nList].SetClickSelectItems(TRUE);
         m_lbStances[nList].m_bActivateSelection = TRUE;
     }
     StopLoadFromLayout();
-    SetActiveControl(pPlayer->m_bLevelUpDisabled ? &m_btnBack : &m_btnInfo, FALSE);
+    SetActiveControl(pPlayer->GetLevelUpDisabled() ? &m_btnBack : &m_btnInfo, FALSE);
     LoadPage();
 }
 // PC 0x0057B670

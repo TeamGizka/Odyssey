@@ -138,7 +138,7 @@ CPanelReward::~CPanelReward()
 void CPanelReward::ResizeForCurrentControls()
 {
     CGuiExtent cExtent;
-    int nBorder = m_pBackground->m_cParams.GetBorderDim();
+    int nBorder = m_pBackground->GetBorderDim();
     int nTop = nBorder;
     int nTextHeight = GetIdealHeightForListbox(m_lbText);
     if (!nTextHeight)

@@ -233,7 +233,7 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
     {
-        int nHenchman = pPlayer->m_nCurrentHenchman;
+        int nHenchman = pPlayer->GetCurrentHenchman();
         if (nHenchman == HENCHMAN_WILD_FLOWER)
         {
             nHenchman = pPlayer->GetCurrentHenchmanSubtype() ? HENCHMAN_WILD_FLOWER_ALTERNATE : HENCHMAN_WILD_FLOWER_FIRST;
@@ -243,7 +243,7 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
         bCanChange &= pPlayer->GetHenchmanState(nHenchman, 0) == HENCHMAN_STATE_AVAILABLE;
         bAvailable &= pPlayer->GetHenchmanState(nHenchman, 0) == HENCHMAN_STATE_AVAILABLE;
         CGuiControl* pActiveControl = m_pActiveControl;
-        if (bCanChange && !pPlayer->m_bLevelUpDisabled)
+        if (bCanChange && !pPlayer->GetLevelUpDisabled())
         {
             if (pPlayer->GetHenchmanCombatModeType(nHenchman) != HENCHMAN_MODE_TYPE_ATTACK &&
                 pPlayer->GetHenchmanCombatModeType(nHenchman) != HENCHMAN_MODE_TYPE_BOTH)
@@ -298,7 +298,7 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
         if (bAvailable)
         {
             int nCombatMode = pPlayer->GetHenchmanCombatMode(nHenchman);
-            C2DA* pModes = g_pRules->m_p2DArrays->Get2DA(TWODA_COMBATMODES);
+            C2DA* pModes = g_pRules->Get2DArrays()->Get2DA(TWODA_COMBATMODES);
             int nTitle = pModes->GetINTEntry(nCombatMode, HENCHMEN_MODES_TITLE);
             CExoString sMode = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_TACTIC, TRUE, FALSE) + g_pAppBase->GetTlkTable()->GetSimpleString(nTitle, TRUE, FALSE);
             m_lblMode.m_bEnabled = TRUE;
@@ -316,10 +316,8 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
 void CPanelHenchmen::OnHenchModeChange(CGuiControl* pControl, long nParam)
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    int nPanelHenchman = 0;
-    if (pPlayer != NULL)
+    int nPanelHenchman = pPlayer != NULL ? pPlayer->m_nCurrentHenchman : 0;
     {
-        nPanelHenchman = pPlayer->m_nCurrentHenchman;
         if (nPanelHenchman == HENCHMAN_WILD_FLOWER)
         {
             nPanelHenchman = pPlayer->GetCurrentHenchmanSubtype() ? HENCHMAN_WILD_FLOWER_ALTERNATE : HENCHMAN_WILD_FLOWER_FIRST;

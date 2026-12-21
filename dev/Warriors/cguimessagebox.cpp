@@ -128,7 +128,7 @@ void CPanelConfirmation::InitSize()
 
     CGuiExtent cPanel = m_cExtent;
     cPanel.m_nWidth = cLabel.m_nWidth + 40;
-    int nButtonsWidth = m_btnYes.m_cExtent.m_nWidth + 4 * m_pBackground->m_cParams.GetBorderDim();
+    int nButtonsWidth = m_btnYes.m_cExtent.m_nWidth + 4 * m_pBackground->GetBorderDim();
     if (m_btnNo.m_bEnabled)
     {
         nButtonsWidth += m_btnNo.m_cExtent.m_nWidth;

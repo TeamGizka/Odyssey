@@ -60,7 +60,7 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
         fRadius = pCreature->GetPersonalSpace();
         if (pCreature->GetStatus(STATUS_STUNNED) || pCreature->GetStatus(STATUS_KNOCKED_DOWN))
             return TRUE;
-        if (pCreature->GetStatusFlag(STATUS_EVASION) != 2 && pCreature->GetStatus(STATUS_EVASION) && pCreature->m_nCombatState)
+        if (pCreature->GetStatusFlag(STATUS_EVASION) != 2 && pCreature->GetStatus(STATUS_EVASION) && pCreature->GetCombatState())
             return TRUE;
     }
     else
@@ -89,7 +89,7 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
             continue;
         }
 
-        float fSpace = pOther->m_fPersonalSpace;
+        float fSpace = pOther->GetPersonalSpace();
         vPosition = pOther->m_cPositional.m_vPosition;
         vOffset = vFrom - vPosition;
         vOffset.m_fZ = 0.0f;

@@ -176,7 +176,7 @@ void CArea::ActivateArea(CAurScene* pScene, const CExoString& sWaypoint)
         LoadHexGrid();
         LOADING_SCREEN_STEP();
 
-        g_pAppBase->GetCampaign()->m_pPathEngine->m_pGrid = &m_cGrid;
+        g_pAppBase->GetCampaign()->GetPathEngine()->m_pGrid = &m_cGrid;
         LOADING_SCREEN_STEP();
 
         // The sound sets every area needs at once
@@ -1893,7 +1893,7 @@ BOOL CArea::LoadObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, uns
             return FALSE;
         }
         CObjectId oidObject;
-        oidObject.Set(g_pAppBase->m_pCampaign->GetAreaNumberByTag(m_sTag), nObjectType, nObject, FALSE, TRUE, 1);
+        oidObject.Set(g_pAppBase->GetCampaign()->GetAreaNumberByTag(m_sTag), nObjectType, nObject, FALSE, TRUE, 1);
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
         pObject->SetId(oidObject);
         if (!pObject->Load(pRes, &cElement))
@@ -2027,7 +2027,7 @@ void CArea::SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes)
 // PC 0x004B0030
 void CArea::Update()
 {
-    g_pAppBase->m_cInterpManager.Update(g_pAppBase->m_fFrameTime);
+    g_pAppBase->m_cInterpManager.Update(g_pAppBase->GetFrameTime());
     if (GetCGameObject_VisualEffects())
     {
         GetCGameObject_VisualEffects()->UpdateVisualEffectsList();
@@ -2054,10 +2054,10 @@ void CArea::Update()
     // The rooms follow the listener: the camera or the player
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    Vector vPosition = pCampaign->m_nHexGridSize ? g_pAppBase->GetCampaign()->m_pCamera->GetPosition() : pPlayer->m_cPositional.m_vPosition;
+    Vector vPosition = pCampaign->GetHexGridSize() ? g_pAppBase->GetCampaign()->m_pCamera->GetPosition() : pPlayer->m_cPositional.m_vPosition;
     Vector vMoved;
     vMoved = m_vLastPosition - vPosition;
-    if ((m_pCurrentRoom == NULL || vMoved * vMoved >= 0.0025f) && ShouldCutsceneUpdateRooms() && pPlayer->m_nCombatState == 0)
+    if ((m_pCurrentRoom == NULL || vMoved * vMoved >= 0.0025f) && ShouldCutsceneUpdateRooms() && pPlayer->GetCombatState() == 0)
     {
         int nRoom = GetRoomIndex(vPosition);
         CRoom* pRoom = GetRoom(nRoom);
@@ -2072,9 +2072,9 @@ void CArea::Update()
                 }
                 m_pCurrentRoom = pRoom;
             }
-            if (m_pCurrentRoom->m_pEnvironmentModel)
+            if (m_pCurrentRoom->GetEnvironmentModel())
             {
-                m_pCurrentRoom->m_pEnvironmentModel->SetPosition(g_pAppBase->GetCampaign()->m_pCamera->GetPosition());
+                m_pCurrentRoom->GetEnvironmentModel()->SetPosition(g_pAppBase->GetCampaign()->m_pCamera->GetPosition());
             }
         }
     }

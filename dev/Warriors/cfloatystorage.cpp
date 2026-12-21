@@ -90,7 +90,8 @@ BOOL CFloatyStorage::IsDuplicate(CFloatyConfigBase& cConfig)
         if (m_lElements[nElement]->m_oidObject == oidObject)
         {
             unsigned int nID = cConfig.m_nID;
-            return m_lElements[nElement]->CheckForDuplicateID(nID);
+            bDuplicate = m_lElements[nElement]->CheckForDuplicateID(nID);
+            break;
         }
     }
     return bDuplicate;

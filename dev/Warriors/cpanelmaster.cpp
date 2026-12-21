@@ -254,7 +254,8 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
     m_lblSpiritStat.m_cText.m_cParams.SetText(CExoString(pGFF->ReadFieldDWORD(&cStats, "Spirit", bSuccess, 0)));
     m_lblChiStat.m_cText.m_cParams.SetText(CExoString(pGFF->ReadFieldDWORD(&cStats, "ChiBase", bSuccess, 0)));
     m_lblMindStat.m_cText.m_cParams.SetText(CExoString(pGFF->ReadFieldDWORD(&cStats, "Mind", bSuccess, 0)));
-    m_lblFocusStat.m_cText.m_cParams.SetText(CExoString((int)(pGFF->ReadFieldFLOAT(&cFocus, "STAT_MAX", bSuccess, 0.0f) + 0.5f)));
+    float fFocus = pGFF->ReadFieldFLOAT(&cFocus, "STAT_MAX", bSuccess, 0.0f);
+    m_lblFocusStat.m_cText.m_cParams.SetText(CExoString((int)(fFocus + 0.5f)));
 
     int nAlignment = pGFF->ReadFieldINT(&cStats, "Alignment", bSuccess, ALIGNMENT_NEUTRAL);
     if (nAlignment == ALIGNMENT_NEUTRAL)

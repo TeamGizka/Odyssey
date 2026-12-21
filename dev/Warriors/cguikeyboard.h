@@ -99,6 +99,10 @@ class CGuiKeyBoardSymbols : public CGuiPanel
 public:
     CGuiKeyBoardSymbols(CManagerWarriors* pManager);
 
+    void AddEventBACK(CGuiObject* pObject, PFNKEYBOARDEVENT pfnEvent) { m_pBackObject = pObject; m_pfnBack = pfnEvent; }
+    void AddEventDONE(CGuiObject* pObject, PFNKEYBOARDEVENT pfnEvent) { m_pDoneObject = pObject; m_pfnDone = pfnEvent; }
+    void AddEventCANCEL(CGuiObject* pObject, PFNKEYBOARDEVENT pfnEvent) { m_pCancelObject = pObject; m_pfnCancel = pfnEvent; }
+
     void SetOriginalText(CExoString sText);
     void OnEnter(CGuiControl* pControl, long nParam);
     void OnExit(CGuiControl* pControl, long nParam);

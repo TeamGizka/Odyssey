@@ -814,7 +814,7 @@ int CCameraKingdom::Control(float fTimeStep)
         Vector vHook;
         m_pTarget->GetPartPosition(CAMERA_HOOK, &vHook, NULL);
         m_vTargetPosition = vHook;
-        if (m_vTargetPosition.m_fZ - m_pTarget->GetPosition().m_fZ > KINGDOM_CAMERA_MAX_HEIGHT && g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState != 0)
+        if (m_vTargetPosition.m_fZ - m_pTarget->GetPosition().m_fZ > KINGDOM_CAMERA_MAX_HEIGHT && g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCombatState() != 0)
         {
             m_vTargetPosition.m_fZ = m_pTarget->GetPosition().m_fZ + KINGDOM_CAMERA_MAX_HEIGHT;
         }

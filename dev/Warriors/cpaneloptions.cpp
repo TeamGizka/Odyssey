@@ -636,12 +636,15 @@ void CPanelOptions::OnSelectButton(CGuiControl* pControl, long nParam)
 CPanelOptions::~CPanelOptions()
 {
     g_pAppBase->GetGameOptions()->SaveToDisk();
-    if (m_pManager->AsWarriorsManager()->IsGameSceneSaved() &&
-        m_pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR)->m_cEventScheduler.GetNumPendingEvents() == 0)
+    if (m_pManager->AsWarriorsManager()->IsGameSceneSaved())
     {
-        CGuiPanel* pPanel = m_pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR);
-        pPanel->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-    }
+        CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
+        CGuiPanel* pPanel = pManager->GetPanel(PANEL_HELP_BAR);
+        if (pPanel->m_cEventScheduler.GetNumPendingEvents() == 0)
+        {
+            pManager = m_pManager->AsWarriorsManager();
+            pPanel = pManager->GetPanel(PANEL_HELP_BAR);
+        pPanel->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND); } }
 }
 
 // PC 0x0056F0E0
@@ -802,8 +805,6 @@ CPanelOptionsAudio::CPanelOptionsAudio(CManagerWarriors* pManager)
     m_lbLabels.SetSelectedControl(0, FALSE);
 }
 
-//
-//
 // PC 0x00574BB0
 void CPanelOptionsAudio::OnBackButton(CGuiControl* pControl, long nParam)
 {
@@ -871,7 +872,6 @@ void CPanelOptionsAudio::OnEnter(CGuiControl* pControl, long nParam)
     }
 }
 
-//
 // PC 0x005736A0
 void CPanelOptionsAudio::OnCancelButton(CGuiControl* pControl, long nParam)
 {
@@ -2098,7 +2098,8 @@ void CPanelOptionsVideo::OnBackButton(CGuiControl* pControl, long nParam)
 // PC 0x00571340
 void CPanelOptionsVideo::OnDefault(CGuiControl* pControl, long nParam)
 {
-    m_sldBright.SetCurValue((int)(m_sldBright.m_nMaxValue * 0.5f));
+    float fMax = (float)m_sldBright.GetMaxValue();
+    m_sldBright.SetCurValue((int)(fMax * 0.5f));
     AurSetGamma(1.0f);
 }
 
@@ -2148,7 +2149,6 @@ void CPanelOptionsVideo::OnDown(CGuiControl* pControl, long nParam)
     }
 }
 
-//
 //
 //
 //
@@ -3473,11 +3473,11 @@ void CPanelOptionsDifficulty::OnMouseWheel(CGuiControl* pControl, long nParam)
 // PC 0x005719C0
 void CPanelOptionsDifficulty::AdjustSlider(int nAmount, CGuiControl* pControl)
 {
+    int nIndex = -1;
     if (pControl->AsLabelHilight() != NULL)
     {
         CGuiLabelHilight* pLabel = pControl->AsLabelHilight();
         unsigned int nStrRef = pLabel->m_cText.m_cParams.m_nStrRef;
-        int nIndex = -1;
         int nItems = m_lbLabels.GetNumItems();
         for (int nItem = 0; nItem < nItems; nItem++)
         {
@@ -5356,7 +5356,7 @@ void CPanelOptionsControl::OnLeft(CGuiControl* pControl, long nParam)
         char sText[128];
         memset(sText, 0, sizeof(sText));
         GetOptionText(m_lbLabels.m_nSelectedItem, sText);
-        m_lbToggle.GetControl(nSelected)->AsLabel()->m_cText.SetText(sText);
+        m_lbToggle.GetControl(nSelected)->AsLabel()->SetText(sText);
     }
 }
 
@@ -5376,7 +5376,7 @@ void CPanelOptionsControl::OnRight(CGuiControl* pControl, long nParam)
         char sText[128];
         memset(sText, 0, sizeof(sText));
         GetOptionText(m_lbLabels.m_nSelectedItem, sText);
-        m_lbToggle.GetControl(nSelected)->AsLabel()->m_cText.SetText(sText);
+        m_lbToggle.GetControl(nSelected)->AsLabel()->SetText(sText);
     }
 }
 

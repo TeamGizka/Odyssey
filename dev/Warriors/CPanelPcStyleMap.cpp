@@ -445,8 +445,8 @@ void CPanelPcStyleMap::FillStyleLists()
         pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelPcStyleMap::OnEnter);
         lNames[nIndex] = pButton;
     }
-    m_lbStyleIcons.AddControls(lIcons, TRUE, FALSE, FALSE, TRUE);
-    m_lbStyleNames.AddControls(lNames, TRUE, FALSE, FALSE, TRUE);
+    m_lbStyleIcons.AddControls(lIcons, lIcons.num, FALSE, FALSE, TRUE);
+    m_lbStyleNames.AddControls(lNames, lNames.num, FALSE, FALSE, TRUE);
 }
 
 // PC 0x00579E00

@@ -1556,7 +1556,7 @@ void CCombatAreaInfo::RunCombatAreaScript(int nScript)
         }
         break;
     case COMBATAREA_SCRIPT_SUBCOMBATEND:
-        pObject = g_pAppBase->m_pCampaign->GetGameObject(m_oidTrigger);
+        pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidTrigger);
         if (pObject && pObject->AsCTrigger())
         {
             CResRef* pScript = pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATEND);
@@ -1566,7 +1566,7 @@ void CCombatAreaInfo::RunCombatAreaScript(int nScript)
     }
     if (!sScript.IsEmpty())
     {
-        g_pAppBase->m_pVirtualMachine->RunScript(&sScript, m_oidTrigger.GetId(), TRUE);
+        g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidTrigger.GetId(), TRUE);
     }
 }
 

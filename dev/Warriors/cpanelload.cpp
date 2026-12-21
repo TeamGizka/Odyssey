@@ -829,7 +829,7 @@ void CPanelLoad::OnLoadGameConfirmation(CGuiControl* pControl, long nParam)
             pRebootInfo->m_nBuildType = E3;
             pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState;
             pRebootInfo->m_bJadeMaster = m_bJadeMaster;
-            pRebootInfo->m_nLoadMovie = g_pAppBase->m_pCampaign->GetLoadMovieID();
+            pRebootInfo->m_nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
             pRebootInfo->m_nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
             pRebootInfo->m_nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
             g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);

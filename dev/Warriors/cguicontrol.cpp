@@ -192,6 +192,23 @@ void CGuiControl::HandleInputEvent(int nEvent, long nParam)
         }
     }
 }
+// PC 0x0051E840
+void CGuiNavigable::SetMoveToControl(int nDirection, CGuiControl* pControl)
+{
+    if (nDirection >= 0 && nDirection < GUI_NAVIGATE_DIRECTIONS)
+    {
+        m_apMoveToControl[nDirection] = pControl;
+    }
+}
+// PC 0x0051E860
+int CGuiNavigable::GetMoveToControl(int nDirection)
+{
+    if (nDirection >= 0 && nDirection < GUI_NAVIGATE_DIRECTIONS)
+    {
+        return (int)m_apMoveToControl[nDirection];
+    }
+    return 0;
+}
 // PC 0x0051E880
 CGuiControl* CGuiNavigable::GetNextValidControl(int nDirection)
 {
@@ -332,10 +349,13 @@ int CGuiListBox::IsControlFullyInView(CGuiControl* pControl)
             break;
         }
     }
-    if (nIndex != -1 &&
-        GetTopForVisibleUnequal((short)nIndex) <= m_nTopVisibleItem)
+    if (nIndex != -1)
     {
-        return TRUE;
+        short nTop = m_nTopVisibleItem;
+        if (GetTopForVisibleUnequal((short)nIndex) <= nTop)
+        {
+            return TRUE;
+        }
     }
     return FALSE;
 }
@@ -562,26 +582,6 @@ void CGuiListBox::SetTopVisible(short nTopItem, bool bOrganize)
         }
     }
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1693,7 +1693,8 @@ void CGuiScrollBar::Draw(float fElapsed)
         {
             cArrow.m_nLeft = m_cExtent.m_nLeft;
         }
-        m_cArrow.m_cParams.m_nDrawStyle = GUI_IMAGE_DRAW_STYLE_NORMAL;
+        CGuiImageParams& cParams = m_cArrow.m_cParams;
+        cParams.m_nDrawStyle = GUI_IMAGE_DRAW_STYLE_NORMAL;
         m_cArrow.SetExtent(cArrow);
         m_cArrow.Draw(fElapsed);
     }
@@ -1816,7 +1817,6 @@ int CGuiScrollBar::GetValueFromPosition(int nPosition)
     }
     return 0;
 }
-//
 //
 //
 //
@@ -3207,7 +3207,8 @@ void CGuiListBox::UpdateArrowPulsing(float fElapsed)
         fTo = 0.2f;
         fFrom = 1.0f;
     }
-    m_fArrowAlpha = (0.75f - m_fArrowAlphaPulseTime) / 0.75f * (fTo - fFrom) + fFrom;
+    float fProgress = (0.75f - m_fArrowAlphaPulseTime) / 0.75f;
+    m_fArrowAlpha = (fTo - fFrom) * fProgress + fFrom;
 }
 // PC 0x00520430
 CGuiListBox::COrganizationInfo CGuiListBox::GetOrganizationInfo()
@@ -3528,7 +3529,6 @@ void CGui3DSceneView::Draw(float fElapsed)
 //
 //
 //
-//
 // PC 0x00523BD0
 void CGuiListBox::SetPadding(int nPadding)
 {
@@ -3545,7 +3545,7 @@ void CGuiListBox::SetPadding(int nPadding)
 // PC 0x00523A40
 void CGuiListBox::SetSelectedControl(int nIndex, int bPlaySound)
 {
-    if (m_nSelectedItem == nIndex &&
+    if (m_nSelectedItem == (short)nIndex &&
         (nIndex < 0 ||
          (!m_lItems[nIndex]->m_bSelectable && m_lItems[nIndex]->m_bActive)))
     {

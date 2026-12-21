@@ -313,7 +313,7 @@ public:
         m_bMouseClicks = FALSE;
         m_bHilightOnOver = FALSE;
         m_bSelectable = FALSE;
-    }
+    } void SetText(const CExoString& sText) { m_cText.m_cParams.SetText(sText); }
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
     virtual void Load(CResGFF* pGFF, CResStruct& cStruct);

@@ -2455,16 +2455,8 @@ CPanelStatic::CPanelStatic(CGuiManager* pManager)
 // PC 0x005603C0
 void CManagerWarriors::SaveGameScene()
 {
-    CArea* pArea = NULL;
-    CAurScene* pScene = NULL;
-    if (g_pAppBase->m_pCampaign != NULL)
-    {
-        pArea = g_pAppBase->m_pCampaign->GetActiveArea();
-    }
-    if (pArea != NULL)
-    {
-        pScene = pArea->m_pScene;
-    }
+    CArea* pArea = g_pAppBase->GetCampaign() != NULL ? g_pAppBase->GetCampaign()->GetActiveArea() : NULL;
+    CAurScene* pScene = pArea != NULL ? pArea->GetScene() : NULL;
     if (pScene != NULL && pArea != NULL)
     {
         CRoom* pRoom = pArea->GetRoom(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition, NULL, NULL);
@@ -2478,8 +2470,7 @@ void CManagerWarriors::SaveGameScene()
         }
         if (m_pSavedRoom != NULL)
         {
-            Vector vFogColour = pScene->GetFogColor();
-            m_pSavedRoom->m_vFogColour = vFogColour;
+            m_pSavedRoom->m_vFogColour = pScene->GetFogColor();
             float fNear;
             float fFar;
             pScene->GetFogRange(fNear, fFar);
@@ -2488,6 +2479,15 @@ void CManagerWarriors::SaveGameScene()
         }
     }
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00560FF0
 CPanelStyleTrainingPopup::CPanelStyleTrainingPopup(CManagerWarriors* pManager)
     : CGuiPanel(pManager)

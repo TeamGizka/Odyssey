@@ -623,14 +623,16 @@ void CPanelOptionsController::ChangeMode()
             m_lblMode.m_cText.m_cParams.SetStrRef(0x3A4A);
         }
         CGameOptions* pOptions = m_pGameOptions;
+        int nScheme;
         if (m_nMode == CONTROL_MODE_COMBAT)
         {
-            m_lbModes.SetSelectedControl(pOptions->m_nCombatControlScheme, FALSE);
+            nScheme = pOptions->m_nCombatControlScheme;
         }
         else
         {
-            m_lbModes.SetSelectedControl(pOptions->m_nExploreControlScheme, FALSE);
+            nScheme = pOptions->m_nExploreControlScheme;
         }
+        m_lbModes.SetSelectedControl(nScheme, FALSE);
     }
 }
 

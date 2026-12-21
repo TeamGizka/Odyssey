@@ -104,7 +104,7 @@ void CMGSpecials::SetIndices(int* pnIndices)
         }
         else
         {
-            m_albSpecial[i].m_cEventScheduler.AddEventFade(m_albSpecial[i].m_cBorder.m_cParams.m_fHilightAlpha, 0.0f, MGSPECIALS_FADE_TIME, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_albSpecial[i].AddEventFade(m_albSpecial[i].m_cBorder.m_cParams.m_fHilightAlpha, 0.0f, MGSPECIALS_FADE_TIME, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         }
     }
     if (m_anIndices[0] != MGSPECIALS_NO_WEAPON)

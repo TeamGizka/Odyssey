@@ -384,14 +384,11 @@ void CGuiKeyBoard::OnSymbols(CGuiControl* pControl, long nParam)
         ((CGuiKeyBoardSymbols*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS))->SetOriginalText(m_sOriginalText);
         ((CGuiKeyBoardSymbols*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS))->SetDefaultText(m_sText);
         CGuiKeyBoardSymbols* pSymbols = (CGuiKeyBoardSymbols*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS);
-        pSymbols->m_pBackObject = this;
-        pSymbols->m_pfnBack = (PFNKEYBOARDEVENT)&CGuiKeyBoard::OnSymbolsDone;
+        pSymbols->AddEventBACK(this, (PFNKEYBOARDEVENT)&CGuiKeyBoard::OnSymbolsDone);
         pSymbols = (CGuiKeyBoardSymbols*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS);
-        pSymbols->m_pDoneObject = m_pDoneObject;
-        pSymbols->m_pfnDone = m_pfnDone;
+        pSymbols->AddEventDONE(m_pDoneObject, m_pfnDone);
         pSymbols = (CGuiKeyBoardSymbols*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS);
-        pSymbols->m_pCancelObject = this;
-        pSymbols->m_pfnCancel = (PFNKEYBOARDEVENT)&CGuiKeyBoard::OnSymbolsCancel;
+        pSymbols->AddEventCANCEL(this, (PFNKEYBOARDEVENT)&CGuiKeyBoard::OnSymbolsCancel);
         SetVisible(FALSE);
         m_bTriggerPressed = FALSE;
     }
