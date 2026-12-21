@@ -534,11 +534,12 @@ void CPanelStore::SetPlayerInventoryItems()
     {
         int nGemId = pPlayer->m_lGemRepository[nGem]->m_nGemId;
         EXOASSERT(nGemId >= 0 && nGemId < lGemShown.num);
-        if (lGemShown.element[nGemId] == 0)
+        if (lGemShown[nGemId] == 0)
         {
             lGemShown[nGemId] = 1;
             int nCount = g_pAppBase->GetCampaign()->GetPlayerCreature()->CountGemsOfType(nGemId);
-            CGuiIconTextButton* pButton = CreatePlayerInvGemListControl(pPlayer->m_lGemRepository[nGem]->m_nItemId);
+            int nItemId = pPlayer->m_lGemRepository[nGem]->m_nItemId;
+            CGuiIconTextButton* pButton = CreatePlayerInvGemListControl(nItemId);
             pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStore::OnInvItemSelect);
             pButton->m_nUserData = pPlayer->m_lGemRepository[nGem]->m_nItemId;
             CGuiExtent cExtent = pButton->m_cExtent;
@@ -548,7 +549,8 @@ void CPanelStore::SetPlayerInventoryItems()
             }
             pButton->SetExtent(cExtent);
             lControls.Add(pButton);
-            if (m_lMarkedItems.IndexOf(pPlayer->m_lGemRepository[nGem]->m_nItemId) >= 0)
+            nItemId = pPlayer->m_lGemRepository[nGem]->m_nItemId;
+            if (m_lMarkedItems.IndexOf(nItemId) >= 0)
             {
                 pButton->m_cText.m_cParams.m_bHilightText = TRUE;
             }
@@ -919,8 +921,6 @@ void CPanelStore::OnSellConfirmation(CGuiControl* pControl, long nParam)
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
 }
 
-//
-//
 //
 //
 //
