@@ -1187,7 +1187,7 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
     {
         for (j = 0; j < MODEL_STREAM_USAGES; j++)
         {
-            if (g_modelVertexDataSize[i][j] != 0)
+            if (g_modelVertexDataSize[i][j] > 0)
             {
                 if (i == MODEL_STREAM_MESH)
                 {
@@ -1212,7 +1212,7 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
     {
         for (j = 0; j < MODEL_STREAM_USAGES; j++)
         {
-            if (g_modelVertexDataSize[i][j] != 0)
+            if (g_modelVertexDataSize[i][j] > 0)
             {
                 D3DRender::UnlockPool(pModel->m_pnVertexPools[i * MODEL_STREAM_USAGES + j]);
                 pModel->AddToFreeTokenList(pModel->m_pnVertexPools[i * MODEL_STREAM_USAGES + j]);

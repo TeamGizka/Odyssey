@@ -170,7 +170,7 @@ COleRecord* COleReader::ReadDirectory()
     pRecord->m_bBigBlock = pRecord->m_nLength >= OLE_BIG_BLOCK_MIN_SIZE || strcmp(pRecord->m_szName, "Root Entry") == 0;
 
     long nChainCurrent = pRecord->m_nStartBlock;
-    if (nChainCurrent >= 0 && pRecord->m_nLength != 0 &&
+    if (nChainCurrent >= 0 && pRecord->m_nLength > 0 &&
         nChainCurrent <= m_nFileLength / (pRecord->m_bBigBlock ? OLE_SECTOR_SIZE : OLE_SHORT_SECTOR_SIZE))
     {
         pRecord->m_pBlocks = (long*)malloc(nChainMaxLength * sizeof(long));
@@ -226,8 +226,8 @@ int COleReader::Read(void* pData, int nSize, int nCount, COleRecord* pRecord)
         nLength = pRecord->m_nLength - pRecord->m_nOleOffset;
     }
     long nBlockSize = pRecord->m_bBigBlock ? OLE_SECTOR_SIZE : OLE_SHORT_SECTOR_SIZE;
-    long nModBlock = pRecord->m_nOleOffset % nBlockSize;
     long nBlockNumber = pRecord->m_nOleOffset / nBlockSize;
+    long nModBlock = pRecord->m_nOleOffset % nBlockSize;
     if (nBlockNumber < pRecord->m_nNumBlocks && nLength > 0)
     {
         long nBytesInBlock = nBlockSize - nModBlock;

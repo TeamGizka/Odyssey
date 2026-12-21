@@ -31,10 +31,7 @@ void CPanelTextAndImages::MakeHeightOptimal()
     if (m_pManager->AsWarriorsManager()->m_pPanel100)
     {
         nBottom = m_pManager->AsWarriorsManager()->m_pPanel100->m_cExtent.m_nTop;
-        if (nBottom > GUI_SCREEN_HEIGHT)
-        {
-            nBottom = GUI_SCREEN_HEIGHT;
-        }
+        nBottom = min(nBottom, GUI_SCREEN_HEIGHT);
     }
     else if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector())
     {
@@ -46,7 +43,7 @@ void CPanelTextAndImages::MakeHeightOptimal()
     }
     else
     {
-        nBottom = cExtent.m_nTop + cExtent.m_nHeight;
+        nBottom = cExtent.m_nHeight + cExtent.m_nTop;
     }
     cExtent.m_nTop = nBottom - nHeight;
     cExtent.m_nHeight = nHeight;

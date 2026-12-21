@@ -254,8 +254,8 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
     if (!bCreated)
     {
         int nChiRoll = g_pExoBase->Random() % 100;
-        bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_CHI_MAX, &nMax);
         bAllowed = TRUE;
+        bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_CHI_MAX, &nMax);
         if (g_pAppBase->GetGameOptions()->m_nCombatDifficulty)
         {
             bAllowed = pPlayer->GetChi() < nMax;

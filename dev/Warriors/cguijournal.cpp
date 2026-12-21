@@ -1041,8 +1041,8 @@ void CGuiJournal::OnQuestSelect(CGuiControl* pControl, long nParam)
         m_lbTasks.ClearItems();
         cExtent = m_lbTasks.m_cItemExtent;
         cExtent.m_nHeight = 25;
-        int nGroups = pQuest->m_lstTaskGroups.num;
         CGuiLabelHilight* pProto = (CGuiLabelHilight*)m_lbTasks.m_pProtoItem;
+        int nGroups = pQuest->m_lstTaskGroups.num;
         lControls.SetSize(0);
         if (m_nFilter != JOURNAL_FILTER_COMPLETE)
         {

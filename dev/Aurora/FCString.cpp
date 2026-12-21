@@ -1697,8 +1697,8 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
     for (pChar = sText; pChar != NULL && *pChar != 0; pChar++)
     {
         CharPair cPair;
-        cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
         cPair.m_wChar = *pChar;
+        cPair.m_nFontID = pMetaFont->GetFontID(*pChar);
         CharInfo* pInfo = pFontCache->GetChar(cPair);
         if (pInfo == NULL)
         {
@@ -1789,8 +1789,8 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
         pVertices->m_fU = fLeftU;
         pVertices->m_fV = fTopV;
         pVertices++;
-        pVertices->m_vPosition = D3DXVECTOR4(fRight, fTop, 0.0f, 1.0f);
         pVertices->m_nColor = nColor;
+        pVertices->m_vPosition = D3DXVECTOR4(fRight, fTop, 0.0f, 1.0f);
         pVertices->m_fU = fRightU;
         pVertices->m_fV = fTopV;
         pVertices++;

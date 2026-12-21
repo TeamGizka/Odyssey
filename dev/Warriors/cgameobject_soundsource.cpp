@@ -520,8 +520,8 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
     pCue->Init();
     if (pVOSoundBank && pVOSoundBank->m_pSoundBank && pVOSoundBank->m_pSoundBank->ActivateSoundAndWaveBanks())
     {
-        CSoundBank* pSoundBank = pVOSoundBank->m_pSoundBank;
         sCueName = pVOSoundBank->m_pSoundBank->m_sName + sCue;
+        CSoundBank* pSoundBank = pVOSoundBank->m_pSoundBank;
         sCueName = sCueName.LowerCase();
 
         int nCue = -1;

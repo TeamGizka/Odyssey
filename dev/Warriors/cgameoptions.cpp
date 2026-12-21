@@ -484,8 +484,8 @@ CGameOptions::CGameOptions()
         m_asButtonImages[i] = NULL;
     }
 
-    m_sFileName = "PERSISTENT:JadeGO.enc";
     m_nReserved32 = 0;
+    m_sFileName = "PERSISTENT:JadeGO.enc";
 
     m_asButtonImages[0] = "ui_button_a";
     m_asButtonImages[1] = "ui_button_b";

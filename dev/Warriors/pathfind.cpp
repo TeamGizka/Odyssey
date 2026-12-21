@@ -895,7 +895,7 @@ int CGrid::ApplyGridPatch(CGridPatch* pPatch)
         if (pPatch->m_pCosts)
         {
             nCost = pPatch->m_pCosts[nPatchCell];
-            if (nCost == 0)
+            if (nCost <= 0)
             {
                 nCost = 1;
             }

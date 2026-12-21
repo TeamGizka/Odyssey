@@ -133,8 +133,8 @@ PartTrigger::PartTrigger(MdlNode* pNode)
 // PC 0x00617AB0
 void PartTrigger::SetHighlighted(bool bHighlighted, float fOffset, bool bReverse)
 {
-    m_bHighlightReverse = bReverse;
     m_bHighlighted = bHighlighted;
+    m_bHighlightReverse = bReverse;
     m_fHighlightOffset = fOffset < 0.0f ? -fOffset : fOffset;
 
     if (m_lstVertices.m_nCount >= 2 && bHighlighted)

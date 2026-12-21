@@ -1451,7 +1451,7 @@ void CCombatAreaInfo::AddParticipant(const CObjectId& oidParticipant)
         m_bExitable = FALSE;
         if (!bQueued)
         {
-            if (!pCreature || !pCreature->GetIsSelectedHenchman() || g_pAppBase->GetCampaign()->m_nHexGridSize ||
+            if (!pCreature || !pCreature->GetIsSelectedHenchman() || g_pAppBase->GetCampaign()->m_nHexGridSize > 0 ||
                 m_bSubCombatActive || !g_pAppBase->GetCampaign()->GetPlayerCreature() ||
                 g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState || IsPlayerInCombatArea())
             {
@@ -1625,7 +1625,7 @@ void CCombatAreaInfo::RunCombatAreaScript(int nScript)
         }
         break;
     }
-    if (sScript.CStr() && sScript.CStr()[0])
+    if (!sScript.IsEmpty())
     {
         g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidTrigger.m_nId, TRUE);
     }

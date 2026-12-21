@@ -443,9 +443,9 @@ int CCutsceneStuntModelManager::LoadProp(CResRef& cResRef, CExoString& sPropTag)
         {
             CAnimBase* pAnimBase;
             CCutsceneStuntModel* pStuntModel = new CCutsceneStuntModel();
-            pStuntModel->m_sStuntTag = sPropTag;
             pAnimBase = new CAnimBase();
             pStuntModel->m_pAnimBase = pAnimBase;
+            pStuntModel->m_sStuntTag = sPropTag;
             if (!pAnimBase->LoadModel(cResRef, ANIMBASE_MODEL_BODY))
             {
                 CExoString sMessage;

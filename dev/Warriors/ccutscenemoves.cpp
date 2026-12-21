@@ -113,6 +113,17 @@ void CCutsceneMoveSystem::AddNewCutsceneMove(CCreature* pPerformer, CCreature* p
     m_lMoves.Add(cMove);
 }
 
+// PC 0x00451AD0
+CCutsceneStyleMove* CCutsceneMoveSystem::GetCutsceneMove(int nIndex)
+{
+    CCutsceneStyleMove* pMove = NULL;
+    if (nIndex >= 0 && nIndex < m_lMoves.num)
+    {
+        pMove = &m_lMoves.element[nIndex];
+    }
+    return pMove;
+}
+
 // PC 0x00451AF0
 void CCutsceneMoveSystem::CleanCreatures()
 {

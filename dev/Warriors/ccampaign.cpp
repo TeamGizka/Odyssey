@@ -566,7 +566,7 @@ void CCampaign::SetMostRecentSavegame(char* sName)
     }
     else
     {
-        if (mruSave.CStr() && mruSave.CStr()[0])
+        if (!mruSave.IsEmpty())
         {
             WCHAR sWideName[MAX_PATH];
             MultiByteToWideChar(CP_UTF8, 0, mruSave.CStr(), -1, sWideName, MAX_PATH);
@@ -576,7 +576,7 @@ void CCampaign::SetMostRecentSavegame(char* sName)
                 mruSave = "";
             }
         }
-        if (!mruSave.CStr() || !mruSave.CStr()[0])
+        if (mruSave.IsEmpty())
         {
             CExoString sSearch;
             FILETIME cNewest;
@@ -758,7 +758,7 @@ void CCampaign::DeactivateCurrentArea()
 // PC 0x0042D2E0
 void CCampaign::AddConversationString(const CExoLocString& lsSpeaker, CExoLocString lsText, const CResRef& cSoundBank)
 {
-    if (lsText.m_dwStringRef == STRREF_INVALID && (!lsText.m_sString.CStr() || !lsText.m_sString.CStr()[0]))
+    if (lsText.m_dwStringRef == STRREF_INVALID && (lsText.m_sString.IsEmpty()))
     {
         return;
     }
@@ -869,7 +869,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
         pGFF->WriteFieldDWORD(&cCampaignStruct, nCalendarDay, "WTCalendar");
         pGFF->WriteFieldDWORD(&cCampaignStruct, nTimeOfDay, "WTTimeOf");
         unsigned __int64 nTimePlayed = GetPlayedTime();
-        if (nTimePlayed)
+        if (nTimePlayed > 0)
         {
             pGFF->WriteFieldDWORD64(&cCampaignStruct, nTimePlayed, "TimePlayed");
         }
@@ -2099,7 +2099,7 @@ void CCampaign::UpdateCamera()
         m_pMiniGame->Update();
     }
 
-    if (m_nHexGridSize)
+    if (m_nHexGridSize > 0)
     {
         if (m_fAnimatedCameraTime > 0.0f)
         {
@@ -2172,7 +2172,7 @@ void CCampaign::Update()
         }
     }
 
-    if (m_sPendingAreaTag.CStr() && m_sPendingAreaTag.CStr()[0])
+    if (!m_sPendingAreaTag.IsEmpty())
     {
         m_nPendingArea = GetAreaNumberByTag(m_sPendingAreaTag);
         if (m_nPendingArea == -1)
@@ -2189,7 +2189,7 @@ void CCampaign::Update()
 
     if (m_bPlayerIsDeadTimer == TRUE && m_nPlayerIsDeadTime <= g_nCurrentUpdate)
     {
-        if (m_nHexGridSize)
+        if (m_nHexGridSize > 0)
         {
             m_nHexGridSize = 1;
             EndCutscene(TRUE, FALSE, TRUE);
@@ -2221,7 +2221,7 @@ void CCampaign::CutsceneWaitOnSoundReady(int bWait)
 // PC 0x00429690
 int CCampaign::GetAreaNumberByTag(const CExoString& sTag)
 {
-    if (!sTag.CStr() || !sTag.CStr()[0])
+    if (sTag.IsEmpty())
     {
         return -1;
     }
@@ -2238,7 +2238,7 @@ int CCampaign::GetAreaNumberByTag(const CExoString& sTag)
 // PC 0x0042AE90
 void CCampaign::EndCutscene(int bClearActions, int bConversation, int bKeepCamera)
 {
-    if (!m_nHexGridSize)
+    if (m_nHexGridSize <= 0)
     {
         return;
     }
@@ -2251,7 +2251,7 @@ void CCampaign::EndCutscene(int bClearActions, int bConversation, int bKeepCamer
         CGuiManager::m_MouseInfo.HideMouseCursor();
     }
 
-    if (bClearActions && m_nConversationCutscenes)
+    if (bClearActions && m_nConversationCutscenes > 0)
     {
         m_nConversationCutscenes--;
     }
@@ -2521,7 +2521,7 @@ void CCampaign::SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, u
 // PC 0x004298A0
 unsigned long CCampaign::GetHintsUsedByTag(const CExoString& sTag)
 {
-    if (!sTag.CStr() || !sTag.CStr()[0])
+    if (sTag.IsEmpty())
     {
         return 0xFFFF;
     }
@@ -2560,7 +2560,7 @@ void CCampaign::CreateStaticCResObjects(unsigned int nObjectType)
 // PC 0x00429A20
 void CCampaign::SetAreaVisitedByTag(const CExoString& sTag, unsigned long nVisits)
 {
-    if (sTag.CStr() && sTag.CStr()[0])
+    if (!sTag.IsEmpty())
     {
         for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
         {
@@ -2595,7 +2595,7 @@ CArea* CCampaign::GetArea(unsigned int nIndex)
 // PC 0x00429720
 unsigned short CCampaign::GetAreaStateByTag(const CExoString& sTag)
 {
-    if (!sTag.CStr() || !sTag.CStr()[0])
+    if (sTag.IsEmpty())
     {
         return 0xFFFF;
     }
@@ -2612,7 +2612,7 @@ unsigned short CCampaign::GetAreaStateByTag(const CExoString& sTag)
 // PC 0x004297E0
 unsigned long CCampaign::GetAreaVisitedByTag(const CExoString& sTag)
 {
-    if (!sTag.CStr() || !sTag.CStr()[0])
+    if (sTag.IsEmpty())
     {
         return 0xFFFF;
     }
@@ -2629,7 +2629,7 @@ unsigned long CCampaign::GetAreaVisitedByTag(const CExoString& sTag)
 // PC 0x00429960
 void CCampaign::SetAreaStateByTag(const CExoString& sTag, unsigned short nState)
 {
-    if (sTag.CStr() && sTag.CStr()[0])
+    if (!sTag.IsEmpty())
     {
         for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
         {
@@ -2644,7 +2644,7 @@ void CCampaign::SetAreaStateByTag(const CExoString& sTag, unsigned short nState)
 // PC 0x00429AE0
 void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUsed)
 {
-    if (sTag.CStr() && sTag.CStr()[0])
+    if (!sTag.IsEmpty())
     {
         for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
         {
@@ -3924,7 +3924,7 @@ void CCampaign::DeleteMiniGame()
 void CCampaign::AddObjectToTagLookup(const CExoString& sTag, unsigned long oidObject, unsigned long nGrowBy)
 {
     CExoString sLowerTag = sTag.LowerCase();
-    if (!sLowerTag.CStr() || !sLowerTag.CStr()[0] || oidObject == OBJECT_INVALID || !nGrowBy)
+    if (sLowerTag.IsEmpty() || oidObject == OBJECT_INVALID || !nGrowBy)
     {
         return;
     }
@@ -3990,7 +3990,7 @@ void CCampaign::ClearTagLookup()
 // PC 0x00424710
 unsigned long CCampaign::FindObjectInTagLookup(const CExoString& sTag, unsigned long nNth, int nObjectType)
 {
-    if (!sTag.CStr() || !sTag.CStr()[0])
+    if (sTag.IsEmpty())
     {
         return OBJECT_INVALID;
     }
@@ -4665,7 +4665,7 @@ void CCampaign::CutscenePauseConversation()
     {
         if (pObject->GetConversationOwner() == m_pConversationObject->m_oidSelf.m_nId)
         {
-            if (m_pConversationObject->GetCGameObject_AI()->m_bInConversation)
+            if (m_pConversationObject->GetCGameObject_AI()->m_bInConversation > 0)
             {
                 m_pConversationObject->GetCGameObject_AI()->m_bInConversation++;
             }
@@ -5766,7 +5766,7 @@ static void CutsceneCameraScriptEvent(CAurObject* pObject, char* sEvent, void* p
 void CCampaign::CutsceneCamExecuteScriptEvent(char* sEvent)
 {
     CExoString sScript(sEvent);
-    if (m_nHexGridSize && sScript.Find("script_") != -1)
+    if (m_nHexGridSize > 0 && sScript.Find("script_") != -1)
     {
         sScript = sScript.SubString(sScript.Find('_') + 1, -1);
         EXOASSERTMSG(g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetActiveArea()->m_oidSelf.m_nId, TRUE), (CExoString("Bad script ") + sScript).CStr());
@@ -6126,7 +6126,7 @@ int CCampaign::PolymorphPlayerToHenchman(int nHenchman)
             return FALSE;
         }
         GetPlayerCreature()->m_bLevelUpDisabled = FALSE;
-        if (GetPlayerCreature()->m_nUnspentStylePoints && g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
+        if (GetPlayerCreature()->m_nUnspentStylePoints > 0 && g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
         {
             ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0, NULL, -1);
         }

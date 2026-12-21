@@ -2947,7 +2947,7 @@ BOOL CGameObject_AI::AIUpdate()
             if (!m_pParent->GetDead())
             {
                 sScript = GetHeartbeatScriptName();
-                if (sScript.CStr() && sScript.CStr()[0])
+                if (!sScript.IsEmpty())
                 {
                     g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_pParent->m_oidSelf.m_nId, 1);
                 }

@@ -1604,7 +1604,12 @@ void Gob::BillBoard(Camera* pCamera)
 // PC 0x005A1810
 bool Gob::IsSelector()
 {
-    return m_pModel && m_pModel->m_Classification.m_bSelector;
+    if (m_pModel)
+    {
+        char bFlag = m_pModel->m_Classification.m_bSelector;
+        return bFlag;
+    }
+    return false;
 }
 // PC 0x005A1830
 int Gob::ISRShouldTestVisibility()

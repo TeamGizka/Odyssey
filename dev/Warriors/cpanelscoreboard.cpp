@@ -66,10 +66,10 @@ int ScoreListCompareDown(const void* pFirst, const void* pSecond)
 // PC 0x00581380
 BOOL CScoreList::Load(const CResRef& cResRef, int bAscending)
 {
+    CExoString sFileName;
     m_bAscending = bAscending;
     CResStruct cTop;
     CResGFF* pGFF = new CResGFF;
-    CExoString sFileName;
     sFileName.Format("SCRATCH:\\%s.gff", cResRef.GetResRefStr());
     if (pGFF->GetFileData(sFileName.CStr()))
     {
@@ -258,10 +258,10 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
     InitControl(m_lblProtoScore, "lProtoScore", TRUE);
     CGuiExtent cIconExtent = m_lblProtoIcon.m_cExtent;
     CGuiExtent cNameExtent = m_lblProtoName.m_cExtent;
-    CGuiExtent cScoreExtent = m_lblProtoScore.m_cExtent;
     int nHeight = cIconExtent.m_nHeight;
-    CGuiExtent cTop;
+    CGuiExtent cScoreExtent = m_lblProtoScore.m_cExtent;
     CGuiExtent cBottom;
+    CGuiExtent cTop;
     if (nMove != SCORE_MOVE_NONE)
     {
         m_lblTitle.SetEnabledFlag(FALSE);

@@ -2031,7 +2031,7 @@ int CExoResMan::CancelRequest(CRes* pRes)
     {
         if (pCurrent == pRes)
         {
-            if (--pRes->m_nRequestCount == 0)
+            if (--pRes->m_nRequestCount <= 0)
             {
                 pRes->m_nRequestCount = 0;
                 m_lstRequests.Remove(pPos);
@@ -2282,7 +2282,7 @@ void CExoResMan::Dump(CRes* pRes, int bFlag)
 {
     if (pRes != NULL)
     {
-        if (pRes->m_nDemandCount != 0)
+        if (pRes->m_nDemandCount > 0)
         {
             pRes->m_nFlags |= 0x100;
         }
@@ -2657,7 +2657,7 @@ int CExoResMan::Free(CRes* pRes, int bFreeData)
         return 0;
     }
 
-    if (pRes->m_nDemandCount != 0)
+    if (pRes->m_nDemandCount > 0)
     {
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResManInternal::Free(): An object is demanding this resource.");
     }
@@ -3942,7 +3942,7 @@ int CExoResMan::ReleaseResObject(CRes* pRes)
     }
 
     pRes->m_nRefCount = 0;
-    if (pRes->m_nDemandCount != 0)
+    if (pRes->m_nDemandCount > 0)
     {
         //
         //
@@ -4009,7 +4009,7 @@ int CExoResMan::Release(CRes* pRes)
         return pRes->m_nDemandCount--;
     }
 
-    if (pRes->m_nDemandCount == 0)
+    if (pRes->m_nDemandCount <= 0)
     {
         return -1;
     }
@@ -4217,7 +4217,7 @@ int CExoResMan::Request(CRes* pRes)
         return 0;
     }
 
-    if (pRes->m_nRequestCount != 0)
+    if (pRes->m_nRequestCount > 0)
     {
         pRes->m_nRequestCount++;
         return 1;
@@ -4241,7 +4241,7 @@ int CExoResMan::Request(CRes* pRes)
         break;
     }
 
-    if (pRes->m_nRequestCount == 0)
+    if (pRes->m_nRequestCount <= 0)
     {
         pRes->m_nRequestCount = 0;
         m_lstRequests.AddTail(pRes);

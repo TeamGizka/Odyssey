@@ -1057,7 +1057,7 @@ void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
             cExtent = ConvertAreaToScreen(cExtent);
             m_lMapNotes[nNote].SetExtent(cExtent);
             CResRef cIcon = pObject->AsCWaypoint()->GetMapNoteIcon();
-            if (cIcon.GetLength() == 0)
+            if (cIcon.GetLength() <= 0)
                 cIcon = "ui_mp_reg";
             m_lMapNotes[nNote].m_cBorder.m_cParams.SetFillImage(cIcon, 0);
             AddControl(&m_lMapNotes[nNote]);

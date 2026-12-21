@@ -171,8 +171,8 @@ VertexData::VertexData(const Vector& vPosition, const Vector& vNormal, const Vec
                        const Vector* pTexture1, const Vector* pTexture2, const Vector* pTexture3,
                        const Vector* pColor, const float* pfAlpha)
 {
-    m_vColor = Vector(1.0f, 1.0f, 1.0f);
     m_nTextureFlags = 0;
+    m_vColor = Vector(1.0f, 1.0f, 1.0f);
     m_vPosition = vPosition;
     m_vNormal = vNormal;
     if (pTexture0 != 0)
@@ -248,7 +248,7 @@ void AurSetFaceMaterials(int nCount, int nDefault, bool* pbWalkable, bool* pbHit
 // PC 0x005D4FB0
 bool AurGetFaceMaterialFlag(int nMaterial, AuroraFaceMaterialProperty nProperty)
 {
-    if (g_rgbFaceMaterialsTable != 0 && nMaterial >= 0 && nMaterial < s_nFaceMaterials)
+    if (g_rgbFaceMaterialsTable != 0 && nMaterial >= 0 && s_nFaceMaterials > nMaterial)
     {
         return g_rgbFaceMaterialsTable[nMaterial * AURORA_FACE_MATERIAL_PROPERTIES + nProperty];
     }

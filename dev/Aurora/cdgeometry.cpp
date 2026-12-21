@@ -93,11 +93,11 @@ int CCdParallelogram::PointInside(const Vector& vPoint) const
 void CCdParallelogram::GetDistanceSqr(const Vector& vPoint, bool* pbInside, float* pfDistance,
                                       Vector* pClosest) const
 {
-    Vector vNext;
-    Vector vPrevious;
-    Vector vNormal;
     Vector vOrigin;
     Vector vDelta;
+    Vector vNext;
+    Vector vNormal;
+    Vector vPrevious;
     float afDistances[4];
 
     vDelta = vPoint - m_vVertices[0];

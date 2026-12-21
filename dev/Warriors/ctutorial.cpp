@@ -412,9 +412,9 @@ BOOL CTutorial::ShowTutorial(eTutorial nType, unsigned int nID, const CExoString
     CExoString sVoiceOver;
     if (!sConversation.IsEmpty())
     {
-        CConversation cConversation;
-        CExoLocString lsText;
         CExoString sScriptEntry;
+        CExoLocString lsText;
+        CConversation cConversation;
         CExoString sScript;
 
         CResGFF* pGFF = new CResGFF(RESTYPE_DLG, "DLG ", sConversation);

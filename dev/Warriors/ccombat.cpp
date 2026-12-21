@@ -323,8 +323,8 @@ BOOL CCombat::CheckSelectNewTarget()
 void CCombat::CombatCameraUpdate()
 {
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
     CGameObject* pNearest = NULL;
+    CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
     float fNearest = TARGET_RANGE_WIDE * TARGET_RANGE_WIDE;
     if (WindowActive && CheckSelectNewTarget())
     {
@@ -640,8 +640,8 @@ void CCombat::SelectNextCombatTarget(int bLeft)
                     CGameObject* pObject = pCampaign->GetGameObject(oidParticipant);
                     if (pObject && pObject->m_oidSelf != pPlayer->m_oidSelf)
                     {
-                        Vector vStart = pPlayer->m_cPositional.m_vPosition;
                         Vector vEnd = pObject->GetPosition();
+                        Vector vStart = pPlayer->m_cPositional.m_vPosition;
                         vStart.m_fZ += pPlayer->m_pAppearance->GetHeight();
                         vEnd.m_fZ += pPlayer->m_pAppearance->GetHeight();
                         if (pPlayer->GetArea()->TestDirectLine(vStart, vEnd, pPlayer->GetPersonalSpace(), pPlayer->m_pAppearance->GetHeight(), &cHitInfo, pPlayer->m_oidSelf, TRUE) != TRUE &&
@@ -809,11 +809,11 @@ void CProbabilityModifiers::LoadProbabilityModifiers()
 {
     CExoString sLabel;
     int nIndex = 0;
-    int nState = 0;
     int nRow = -1;
     int nModifier;
     int nTargetModifier = 0;
     C2DA* p2DA = new C2DA();
+    int nState = 0;
     CExoString sTable("CombatAIProb");
     p2DA->SetResRef(CResRef(sTable), FALSE);
     p2DA->Load2DArray();

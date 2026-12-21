@@ -317,8 +317,8 @@ int CCreatureAppearance::CreateBodyAppearance(int nAppearance)
     pTable->GetINTEntry(nAppearance, "AnimModBase", (int*)&m_nAnimModFlags);
     pTable->GetINTEntry(nAppearance, "AnimGroupsBlocked", (int*)&m_nAnimGroupsBlocked);
     pTable->GetFLOATEntry(nAppearance, "AnimMoveScale", &m_fAnimationScale);
-    m_fRunSpeed = m_fReserved56;
     m_fReserved60 = m_fReserved56;
+    m_fRunSpeed = m_fReserved56;
     if (m_fRunAcceleration == 0.0f)
     {
         m_fRunAcceleration = DEFAULT_ACCELERATION;

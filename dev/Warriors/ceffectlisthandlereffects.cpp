@@ -729,7 +729,7 @@ int CEffectListHandler::OnApplyEffectDebilitation(CGameObject* pObject, CGameEff
     {
         pCreature->ResolveTextureReplace(nTexture);
     }
-    if (pEffect->GetShowFloaties(pObject) && g_pAppBase->GetCampaign()->m_nHexGridSize == 0)
+    if (pEffect->GetShowFloaties(pObject) && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
     {
         int nFloaty = 0;
         pTable->GetINTEntry(nRow, "FloatyStrRef", &nFloaty);
@@ -4511,7 +4511,7 @@ int CEffectListHandler::OnRemoveEffectEvade(CGameObject* pObject, CGameEffect* p
             {
                 pCreature->SetStatus(STATUS_EVADING, FALSE, (unsigned long)-1, 2.0f);
             }
-            else if (g_pAppBase->GetCampaign()->m_nHexGridSize == 0)
+            else if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
             {
                 CCampaign* pCampaign = g_pAppBase->m_pCampaign;
                 CGameObject* pTarget = pCampaign->GetGameObject(pEffect->GetObjectID(0));

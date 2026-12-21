@@ -478,8 +478,8 @@ void CPanelStyle::CreateStyleRow(int nIndex, CExoArrayList<CGuiControl*>* plCont
         cHilite.SetFillImage(sImage);
 
         CGuiExtent cExtent = m_lbStances[STYLE_LIST_LEVELS].m_cItemExtent;
-        cExtent.m_nHeight = cm_nStyleRowHeight;
         CGuiButton* pButton = new CGuiButton;
+        cExtent.m_nHeight = cm_nStyleRowHeight;
         pButton->Initialize(cExtent, cText, cBorder, cHilite);
         pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStyle::OnControlSelect);
         plControls[STYLE_LIST_LEVELS].Add(pButton);

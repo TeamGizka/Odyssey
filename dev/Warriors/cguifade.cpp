@@ -20,8 +20,8 @@
 // PC 0x0052B3B0
 void CGuiFade::ResetFade()
 {
-    m_vColor = Vector();
     m_fAlpha = 0.0f;
+    m_vColor = Vector();
     m_fFadeStart = 0.0f;
     m_fFadeLength = 0.0f;
     m_fFadeElapsed = 0.0f;

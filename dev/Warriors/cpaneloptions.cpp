@@ -1994,7 +1994,7 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
     m_btnDefault.SetMoveToControl(2, pLabel);
     pLabel->m_cText.m_cParams.SetAlignment((pLabel->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
     lLabels[0] = pLabel;
-    if (lToggles.num != 0)
+    if (lToggles.num > 0)
     {
         CGuiButtonToggle* pToggle = new CGuiButtonToggle();
         pToggle->Initialize(cToggleExtent, (CGuiButtonToggle*)pToggleProto);

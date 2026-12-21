@@ -91,10 +91,10 @@ BOOL CResCreature::ParseFile(void* pData)
 // PC 0x004A6DF0
 CResCreature::CResCreature()
 {
-    m_vDecalTint = Vector(CREATURE_DEFAULT_TINT, CREATURE_DEFAULT_TINT, CREATURE_DEFAULT_TINT);
     m_nGender = 0;
     m_nReserved212 = 0;
     m_nHealth = CREATURE_DEFAULT_STAT;
+    m_vDecalTint = Vector(CREATURE_DEFAULT_TINT, CREATURE_DEFAULT_TINT, CREATURE_DEFAULT_TINT);
     m_nChi = CREATURE_DEFAULT_STAT;
     m_nFocus = CREATURE_DEFAULT_STAT;
     m_nDrunk = CREATURE_DEFAULT_STAT;

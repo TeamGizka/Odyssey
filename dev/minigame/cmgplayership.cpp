@@ -401,11 +401,7 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
     nDamage = (int)(nDamage * fModifier);
     m_nDamage += nDamage;
 
-    if (m_nDamage >= m_nMaxDamage)
-    {
-        m_nDamage = m_nMaxDamage;
-    }
-
+    m_nDamage = min(m_nDamage, m_nMaxDamage);
     if (nDamage > 0)
     {
         int nOldPercent = 100 * (m_nDamage - nDamage) / m_nMaxDamage;

@@ -90,9 +90,9 @@ void CPanelCombatHealth::Update(float fElapsed)
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer)
     {
-        int nOldHealth = m_pbHealth.m_nCurValue;
         int nHealthWidth = m_pbHealth.m_cFill.m_cExtent.m_nWidth;
         int nHealth = (int)pPlayer->m_fHealth;
+        int nOldHealth = m_pbHealth.m_nCurValue;
         if (nOldHealth != nHealth)
         {
             bChanged = TRUE;
@@ -116,9 +116,9 @@ void CPanelCombatHealth::Update(float fElapsed)
             m_lblHealthFlash.SetExtent(cExtent);
         }
 
-        int nOldFocus = m_pbFocus.m_nCurValue;
         int nFocusWidth = m_pbFocus.m_cFill.m_cExtent.m_nWidth;
         int nFocus = (int)pPlayer->m_cFocus.m_fStatCur;
+        int nOldFocus = m_pbFocus.m_nCurValue;
         if (nOldFocus != nFocus)
         {
             bChanged = TRUE;
@@ -150,9 +150,9 @@ void CPanelCombatHealth::Update(float fElapsed)
         m_pbChi.SetCurValue(nChi, 0.0f);
         if (nOldChi > nChi)
         {
+            CGuiExtent cExtent = m_pbChi.m_cFill.m_cExtent;
             int nLost = nChiWidth - m_pbChi.m_cFill.m_cExtent.m_nWidth;
             int nRight = m_pbChi.m_cFill.m_cExtent.GetRight();
-            CGuiExtent cExtent = m_pbChi.m_cFill.m_cExtent;
             cExtent.m_nWidth = nLost;
             cExtent.m_nLeft = min(nRight + nLost, m_pbChi.m_cExtent.GetRight()) - nLost;
             m_lblChiFlash.m_cEventScheduler.AddEventFade(0.05f, 0.5f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_REPLACE);

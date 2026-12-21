@@ -2012,7 +2012,7 @@ void MdlNodeTriMesh::OptimizeFacesForTriLists()
                     lstTrial = lstCache;
                     nMisses = addFaceToSimulatedCache(m_lFaces[nFace], MDL_VERTEX_CACHE_SIZE, CACHE_FIFO, lstTrial);
                 }
-                if (nMisses != 0)
+                if (nMisses > 0)
                 {
                     if (nMisses < nBestMisses)
                     {

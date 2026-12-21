@@ -359,7 +359,7 @@ BOOL CExoKeyTable::AddEncapsulatedContents(BOOL bPopulateTable)
         m_nTableEntries = (unsigned int)(cHeader.nEntryCount * 1.1);
     }
 
-    if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries >> 1) * 2)
+    if (m_nTableEntries > 0 && m_nTableEntries == (m_nTableEntries >> 1) * 2)
     {
         m_nTableEntries++;
     }
@@ -1758,7 +1758,7 @@ BOOL CExoKeyTable::FinishResourceImageContents(BOOL bPopulateTable)
         m_nTableEntries = (unsigned int)(pHeader->m_nEntryCount * 1.1);
     }
 
-    if (m_nTableEntries != 0 && m_nTableEntries == (m_nTableEntries >> 1) * 2)
+    if (m_nTableEntries > 0 && m_nTableEntries == (m_nTableEntries >> 1) * 2)
     {
         m_nTableEntries++;
     }
@@ -1836,7 +1836,7 @@ void CExoKeyTable::DestroyTable()
                     m_pEntries[i].m_pRes->m_pKeyEntry = pKeyEntry;
                     m_pEntries[i].m_pRes = NULL;
 
-                    if (pKeyEntry->m_pRes->m_nDemandCount != 0)
+                    if (pKeyEntry->m_pRes->m_nDemandCount > 0)
                     {
                         pKeyEntry->m_pRes->m_nFlags |= 0x100;
                     }
@@ -1849,7 +1849,7 @@ void CExoKeyTable::DestroyTable()
                 }
             }
 
-            if (m_pEntries[i].m_pRes->m_nDemandCount != 0)
+            if (m_pEntries[i].m_pRes->m_nDemandCount > 0)
             {
                 m_pEntries[i].m_pRes->m_nFlags |= 0x200;
             }
@@ -2177,7 +2177,7 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
                         pOldEntries[i].m_pRes = NULL;
                         pKeyEntry->m_pRes->m_pKeyEntry = pKeyEntry;
 
-                        if (pKeyEntry->m_pRes->m_nDemandCount != 0)
+                        if (pKeyEntry->m_pRes->m_nDemandCount > 0)
                         {
                             pKeyEntry->m_pRes->m_nFlags |= 0x100;
                         }
@@ -2213,7 +2213,7 @@ void CExoKeyTable::RebuildTable(BOOL bBackgroundLoad, BOOL bAutoRemove)
                 if (pKeyEntry != NULL && pKeyEntry->m_pRes != NULL &&
                     pKeyTable->m_nTableID < m_nTableID)
                 {
-                    if (pKeyEntry->m_pRes->m_nDemandCount != 0)
+                    if (pKeyEntry->m_pRes->m_nDemandCount > 0)
                     {
                         pKeyEntry->m_pRes->m_nFlags |= 0x100;
                     }

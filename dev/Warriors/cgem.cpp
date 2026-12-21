@@ -547,10 +547,10 @@ BOOL CGem::Load(CResGFF* pRes, CResStruct* pStruct)
 
     m_nItemId = pRes->ReadFieldWORD(&cGemStruct, "ItemID", bSuccess, 0);
 
-    CExoString sValue;
     C2DA* pItems = g_pRules->m_p2DArrays->Get2DA(TWODA_ITEMS);
     m_nGemId = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_GEMID, &nValue) ? nValue : 0;
     m_nNameStrRef = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_NAME, &nValue) ? nValue : 0;
+    CExoString sValue;
     m_nDescStrRef = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_DESCRIPTION, &nValue) ? nValue : 0;
     pItems->GetCExoStringEntry(m_nItemId, ITEMS_COLUMN_MODEL, &sValue);
     m_sModel = sValue;
@@ -835,7 +835,7 @@ void CGemRepository::LoadGem2DA()
             int nGemId;
             int nValue;
             pItems->GetINTEntry(nItem, ITEMS_COLUMN_GEMID, &nGemId);
-            if (nGemId < m_lGems.num)
+            if (m_lGems.num > nGemId)
             {
                 m_lGems[nGemId].m_nGemId = nGemId;
                 m_lGems[nGemId].m_nItemId = nItem;

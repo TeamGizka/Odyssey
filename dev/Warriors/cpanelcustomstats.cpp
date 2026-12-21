@@ -828,12 +828,12 @@ void CPanelCustomStats::OnEnter(CGuiControl* pControl, long nParam)
     }
     CGuiExtent cArrow = m_btnArrowLeft.m_cExtent;
     int nMiddle = cControl.m_nTop + (cControl.m_nHeight >> 1);
-    cArrow.m_nLeft = cControl.m_nLeft - cArrow.m_nWidth;
     cArrow.m_nTop = nMiddle - (cArrow.m_nHeight >> 1);
+    cArrow.m_nLeft = cControl.m_nLeft - cArrow.m_nWidth;
     m_btnArrowLeft.SetExtent(cArrow);
     cArrow = m_btnArrowRight.m_cExtent;
-    cArrow.m_nLeft = cControl.m_nLeft + cControl.m_nWidth;
     cArrow.m_nTop = nMiddle - (cArrow.m_nHeight >> 1);
+    cArrow.m_nLeft = cControl.m_nLeft + cControl.m_nWidth;
     m_btnArrowRight.SetExtent(cArrow);
     if (nStrRef != 0)
     {

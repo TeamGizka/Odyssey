@@ -166,8 +166,8 @@ void CPanelReward::ResizeForCurrentControls()
     else
     {
         m_lbRemoved.m_bEnabled = TRUE;
-        m_lblRemoved.m_bEnabled = TRUE;
         cExtent = m_lblRemoved.m_cExtent;
+        m_lblRemoved.m_bEnabled = TRUE;
         cExtent.m_nTop = nTop;
         m_lblRemoved.SetExtent(cExtent);
         nTop += m_lblRemoved.m_cExtent.m_nHeight;

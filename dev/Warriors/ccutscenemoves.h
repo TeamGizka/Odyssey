@@ -47,15 +47,7 @@ public:
     CCutsceneMoveSystem();
 
     void AddNewCutsceneMove(CCreature* pPerformer, CCreature* pTarget, int nMove, int nReactionAnim, int nEffect, int nEffectParam, float fEffectDuration, int bInterruptible, int bInterrupts);
-    CCutsceneStyleMove* GetCutsceneMove(int nIndex)
-    {
-        CCutsceneStyleMove* pMove = NULL;
-        if (nIndex >= 0 && nIndex < m_lMoves.num)
-        {
-            pMove = &m_lMoves.element[nIndex];
-        }
-        return pMove;
-    }
+    CCutsceneStyleMove* GetCutsceneMove(int nIndex);
     void CleanCreatures();
     void RemoveCutsceneMove(int nIndex, int bResetCreatures, int bUnused);
     void ExecuteNextCutsceneMove(int nIndex, int bInterruptible);

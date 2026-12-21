@@ -760,10 +760,10 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
     }
 
     pQuest = new CQuest();
-    pQuest->m_nIndex = m_lstQuests.num;
     pQuest->m_bMainQuest = pGFF->ReadFieldINT(pStruct, "QuestType", bSuccess, 0);
     lsText = pGFF->ReadFieldCExoLocString(pStruct, "QuestName", bSuccess, CExoLocString());
     pQuest->m_lsName = lsText;
+    pQuest->m_nIndex = m_lstQuests.num;
     lsText = pGFF->ReadFieldCExoLocString(pStruct, "QuestDescription", bSuccess, CExoLocString());
     pQuest->m_lsDescription = lsText;
     cResRef = pGFF->ReadFieldCResRef(pStruct, "QuestResRef", bSuccess, CResRef(""));
@@ -974,9 +974,9 @@ CQuest* CJournal::GetQuestByName(CExoLocString& lsName)
 // PC 0x00459B80
 int CJournal::QuestCompTimestamp(const void* pElem1, const void* pElem2)
 {
+    int nResult = 0;
     CQuest* pQuest1 = *(CQuest**)pElem1;
     CQuest* pQuest2 = *(CQuest**)pElem2;
-    int nResult = 0;
 
     if (pQuest1->m_ftTimestamp.dwHighDateTime > pQuest2->m_ftTimestamp.dwHighDateTime ||
         (pQuest1->m_ftTimestamp.dwHighDateTime == pQuest2->m_ftTimestamp.dwHighDateTime &&

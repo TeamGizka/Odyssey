@@ -67,7 +67,7 @@ bool CAurInternal::GetValidMode(unsigned int* pnWidth, unsigned int* pnHeight,
                 displayMode.dmPelsWidth >= selectedMode.dmPelsWidth &&
                 displayMode.dmPelsHeight >= selectedMode.dmPelsHeight &&
                 displayMode.dmBitsPerPel >= selectedMode.dmBitsPerPel &&
-                (displayMode.dmDisplayFrequency >= selectedMode.dmDisplayFrequency ||
+                (selectedMode.dmDisplayFrequency <= displayMode.dmDisplayFrequency ||
                  displayMode.dmPelsWidth != selectedMode.dmPelsWidth ||
                  displayMode.dmPelsHeight != selectedMode.dmPelsHeight ||
                  displayMode.dmBitsPerPel != selectedMode.dmBitsPerPel))

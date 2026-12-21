@@ -94,7 +94,7 @@ void CPanelFocusStats::InitStats()
             int nDescription = m_p2DA->GetINTEntry(nRow, FOCUSEFFECTS_DESCRIPTION, &nStrRef) ? nStrRef : 0;
             int nValue;
             int nStatFocus = m_p2DA->GetINTEntry(nRow, FOCUSEFFECTS_FOCUS, &nValue) ? nValue : 0;
-            sName = sButton + CExoString(nStat);
+            sName = CExoString(nStat) + sButton;
             InitControl(m_lButtons[nStat], sName, TRUE);
             m_lButtons[nStat].m_cText.m_cParams.SetStrRef(nTitle);
             CGuiButton& cButton = m_lButtons[nStat];

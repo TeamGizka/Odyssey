@@ -40,11 +40,11 @@ void CMovementSystem::ApplyAcceleration_RK4(const Vector& vAcceleration, Vector*
     Vector vPosition = *pvPosition;
     Vector vVelocity = *pvVelocity;
     Vector vPosition1 = vVelocity * fTime;
+    Vector vVelocity3 = vAcceleration * fTime;
     Vector vVelocity1 = vAcceleration * fTime;
     Vector vPosition2 = vVelocity1 + vPosition1 / 2.0f;
     Vector vVelocity2 = vAcceleration * fTime;
     Vector vPosition3 = vVelocity2 + vPosition2 / 2.0f;
-    Vector vVelocity3 = vAcceleration * fTime;
     Vector vPosition4 = vVelocity3 + vPosition3;
     Vector vVelocity4 = vAcceleration * fTime;
     vPosition += vPosition1 / 6.0f + vPosition2 / 3.0f + vPosition3 / 3.0f + vPosition4 / 6.0f;

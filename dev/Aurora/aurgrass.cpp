@@ -122,8 +122,8 @@ bool AurGrassMaterialInUse(int nMaterial)
 // PC 0x00611660
 void CAurTriangleBin::CreateArrays()
 {
-    int nVertices = m_nTriangles * 3 * 2;
     int nTextureStride = m_nVertexSize - sizeof(Vector);
+    int nVertices = m_nTriangles * 3 * 2;
     int nTextureSize = nVertices * nTextureStride;
     D3DRender::RequestPool(Aurora::POOL_VERTEX, nVertices * sizeof(Vector), 66, 0,
                            &m_nVertexPool);
@@ -146,8 +146,8 @@ void CAurTriangleBin::CreateArrays()
     unsigned char* pTexture = (unsigned char*)D3DRender::LockPool(m_nTexturePool, 0, 0, D3DLOCK_DISCARD);
     Vector vPosition;
     Vector vClumpCenter;
-    Vector avTriangle[3];
     Vector vNormal;
+    Vector avTriangle[3];
     Vector vTangent;
     MdlNodeAABB* pNode = (MdlNodeAABB*)m_pAABB->m_pNode;
     Vector vLightMap;
@@ -298,8 +298,8 @@ void CAurTriangleBin::CreateArrays()
             pCoordinates[1] = fV;
             if (m_nFlags & MULTI_TEXTURE)
             {
-                pCoordinates[2] = vLightMap.m_fX;
                 pCoordinates[3] = vLightMap.m_fY;
+                pCoordinates[2] = vLightMap.m_fX;
             }
             else if (m_nFlags & FOUR_COMPONENTS)
             {
@@ -387,13 +387,13 @@ void CAurTriangleBin::UpdateGrassForWind(Scene* pScene)
                 vWind *= fHeightSquared;
             }
             vSpringDist.m_fZ = 0.0f;
-            vSpringDist.m_fX = fBottomX - fTopX;
             vSpringDist.m_fY = fBottomY - fTopY;
+            vSpringDist.m_fX = fBottomX - fTopX;
             vForceDirection = vPoint + (vWind + vSpringDist);
             if (vForceDirection.m_fX != 0.0f || vForceDirection.m_fY != 0.0f || vForceDirection.m_fZ != 0.0f)
             {
-                float fY = vForceDirection.m_fY * fStiffness * fTimeStep + fTopY;
                 float fX = vForceDirection.m_fX * fStiffness * fTimeStep + fTopX;
+                float fY = vForceDirection.m_fY * fStiffness * fTimeStep + fTopY;
                 m_pVertices[i * 6 + 5].m_fX = fX;
                 m_pVertices[i * 6 + 5].m_fY = fY;
                 m_pVertices[i * 6 + 2].m_fX = fX - fBottomX + fRightX;
@@ -428,10 +428,7 @@ void AurGrassAddInfo(int nMaterial, const CAurGrassInfo& info)
     grass.m_fNearRadiusSquared = info.m_fNearRadiusSquared;
     grass.m_fFarRadiusSquared = info.m_fFarRadiusSquared;
     grass.m_fSizeVariation = info.m_fSizeVariation;
-    if (CAurTriangleBin::m_fFarRadiusSquared <= grass.m_fFarRadiusSquared)
-    {
-        CAurTriangleBin::m_fFarRadiusSquared = grass.m_fFarRadiusSquared;
-    }
+    CAurTriangleBin::m_fFarRadiusSquared = max(CAurTriangleBin::m_fFarRadiusSquared, grass.m_fFarRadiusSquared);
     float fTotal = 0.0f;
     int i;
     for (i = 0; i < CAurGrassInfo::NUM_GRASS_PROBABILITIES; i++)

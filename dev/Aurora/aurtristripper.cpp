@@ -220,8 +220,8 @@ int TriStripper::GetStripIndices(BOOL bStartCW, int nStripTriangles, const int* 
                                  unsigned short* pIndices)
 {
     BOOL bCW = bStartCW;
-    int nVertex = -1;
     int nIndices = 0;
+    int nVertex = -1;
     int i;
     for (i = 0; i < nStripTriangles; i++)
     {

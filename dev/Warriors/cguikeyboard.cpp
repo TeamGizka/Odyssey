@@ -730,8 +730,8 @@ CGuiKeyBoardSymbols::CGuiKeyBoardSymbols(CManagerWarriors* pManager)
     for (int nIndex = 0; nIndex < m_nNumSymbols; nIndex++)
     {
         cExtent.m_nLeft = nLeft + nIndex % KEYBOARD_SYMBOLS_PER_ROW * (cExtent.m_nWidth + 1);
-        cExtent.m_nTop = nTop + 27 * (nIndex / KEYBOARD_SYMBOLS_PER_ROW);
         m_abtnSymbols[nIndex] = m_btnSymbolProto;
+        cExtent.m_nTop = nTop + 27 * (nIndex / KEYBOARD_SYMBOLS_PER_ROW);
         m_abtnSymbols[nIndex].SetExtent(cExtent);
         m_abtnSymbols[nIndex].AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CGuiKeyBoardSymbols::OnSymbolButton);
         m_abtnSymbols[nIndex].AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CGuiKeyBoardSymbols::OnSymbolButton);

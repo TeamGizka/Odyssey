@@ -82,8 +82,8 @@ void CRules::Create2DACaches()
         int nEffectId = sLabel.AsINT();
 
         // keep the pairs in the order of the effect ids
-        int nLow = 0;
         int nHigh = m_lVisualEffects.num - 1;
+        int nLow = 0;
         BOOL bDuplicate = FALSE;
         while (nLow < nHigh)
         {

@@ -121,14 +121,14 @@ void CPanelInventory::SetDescription(unsigned int nStrRef)
 void CPanelInventory::CheckFilterButton()
 {
     bool bShowFilter = m_lFilters.num > 1;
+    m_lblFilterBack.m_bEnabled = bShowFilter;
     m_lblA.m_bEnabled = bShowFilter;
     m_lblAText.m_bEnabled = bShowFilter;
     m_lblFilter.m_bEnabled = bShowFilter;
-    m_lblFilterBack.m_bEnabled = bShowFilter;
 
     CGuiExtent cItems = m_lbItems.m_cExtent;
-    CGuiExtent cDesc = m_lbDesc.m_cExtent;
     int nBottom = cItems.m_nTop + cItems.m_nHeight;
+    CGuiExtent cDesc = m_lbDesc.m_cExtent;
     int nTop;
     if (m_lblFilterBack.m_bEnabled)
     {

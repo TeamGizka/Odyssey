@@ -201,9 +201,9 @@ void DisplayMode::computeTextureFormats(int nAdapter)
 // PC 0x00593300
 void DisplayMode::computeDepthFormats(int nAdapter)
 {
-    m_pDepthFormats = NULL;
-    m_nDepthFormats = 0;
     UINT nDevice = nAdapter < 0 && RenderSystem::pCurDev ? RenderSystem::pCurDev->m_nAdapter : 0;
+    m_nDepthFormats = 0;
+    m_pDepthFormats = NULL;
     for (UINT i = 0; i < DEPTH_FORMATS; i++)
     {
         if (RenderSystem::pD3D->CheckDeviceFormat(nDevice, D3DDEVTYPE_HAL, m_eFormat, D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, s_aeDepthFormats[i]) == D3D_OK &&

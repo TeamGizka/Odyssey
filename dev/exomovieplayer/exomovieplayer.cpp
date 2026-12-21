@@ -881,8 +881,8 @@ int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
         m_bPlaying = TRUE;
         CGameOptions* pGameOptions = g_pAppBase->m_pGameOptions;
         unsigned int nMovieVolume = pGameOptions->m_nMovieVolume;
-        float fVolume = nMovieVolume * 0.01f;
         int nFullVolume = BINK_FULL_VOLUME;
+        float fVolume = nMovieVolume * 0.01f;
         if (fVolume > MOVIE_VOLUME_LOUD)
             nFullVolume = MOVIE_VOLUME_AMPLIFY * fVolume * BINK_FULL_VOLUME;
         int nVolume = nFullVolume * fVolume;

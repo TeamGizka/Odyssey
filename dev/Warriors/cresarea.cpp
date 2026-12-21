@@ -94,7 +94,7 @@ BOOL CResArea::ParseFile(void* pData)
                     m_pSoundEnvironments[nEnvironment].m_pAmbientSounds = NULL;
                 }
                 CResStruct cSound;
-                for (int nSound = 0; nSound < m_pSoundEnvironments[nEnvironment].m_nAmbientSounds; nSound++)
+                for (unsigned unsigned int nSound = 0; nSound < m_pSoundEnvironments[nEnvironment].m_nAmbientSounds; nSound++)
                 {
                     GetListElement(&cSound, &cSounds, nSound);
                     m_pSoundEnvironments[nEnvironment].m_pAmbientSounds[nSound].m_sSoundCue = ReadFieldCExoString(&cSound, "SoundCue", bSuccess, "");
@@ -120,7 +120,7 @@ BOOL CResArea::ParseFile(void* pData)
         {
             m_pEnvironmentTriggers = new CSoundEnvironmentTrigger[m_nEnvironmentTriggers];
         }
-        for (int nTrigger = 0; nTrigger < m_nEnvironmentTriggers; nTrigger++)
+        for (unsigned unsigned int nTrigger = 0; nTrigger < m_nEnvironmentTriggers; nTrigger++)
         {
             GetListElement(&cElement, &cList, nTrigger);
             m_pEnvironmentTriggers[nTrigger].m_nIndex = ReadFieldDWORD(&cElement, "Index", bSuccess, 0);

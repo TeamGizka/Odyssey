@@ -82,9 +82,9 @@ CPanelMenu::CPanelMenu(CManagerWarriors* pManager, int bSkipIntro)
     LoadRoom();
     InitMenuItems();
 
+    int nHeight = 0;
     cExtent = m_lbButtons.m_cItemExtent;
     CGuiControl* pProto = m_lbButtons.m_pProtoItem;
-    int nHeight = 0;
     const CExoArrayList<CMenuItem>& lItems = aButtonStrRefPreGame;
     unsigned int nItems = lItems.num;
 

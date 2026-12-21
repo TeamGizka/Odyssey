@@ -1659,7 +1659,7 @@ int CVirtualMachineCommands::ExecuteCommandActionMoveToObject(int nCommandId, in
                         int nZero = 0;
                         int nTimeout = 5;
                         if (pObject->AsCPlayerCreature() == NULL ||
-                            (pObject->AsCPlayerCreature() != NULL && g_pAppBase->GetCampaign()->m_nHexGridSize != 0))
+                            (pObject->AsCPlayerCreature() != NULL && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
                         {
                             pObject->AddAction(ACTION_CHECKMOVETOOBJECTRADIUS, ACTION_GROUP_LAST, ACTION_PARAMETER_TYPE_DWORD, &oidMoveTo, ACTION_PARAMETER_TYPE_INT, &nRunType, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &bRecheck, ACTION_PARAMETER_TYPE_INT, &nZero, ACTION_PARAMETER_TYPE_INT, &nTimeout, ACTION_PARAMETER_TYPE_INT, &nMoveAnim);
                         }
@@ -4700,7 +4700,7 @@ int CVirtualMachineCommands::ExecuteCommandBeginConversation(int nCommandId, int
     {
         return VM_ERROR_STACK_POP;
     }
-    EXOASSERTMSG(sResRef.CStr() == NULL || sResRef.CStr()[0] == '\0', "You can no longer pass a nonblank resref in the script command BeginConversation()");
+    EXOASSERTMSG(sResRef.IsEmpty(), "You can no longer pass a nonblank resref in the script command BeginConversation()");
     if (m_bValidObjectRunScript == TRUE)
     {
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript);

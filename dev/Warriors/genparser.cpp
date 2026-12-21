@@ -10,8 +10,8 @@
 // PC 0x00474D90
 char* CGenParser::GetLine(const char* pStart, const char* pEnd, int& nLength)
 {
-    char* pLine = (char*)pStart;
     int nCount = 0;
+    char* pLine = (char*)pStart;
     if (pLine >= pEnd)
     {
         return NULL;

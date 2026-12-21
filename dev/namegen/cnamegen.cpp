@@ -25,8 +25,8 @@ CExoString CNameGen::GetRandomName()
     nLetterCount = m_pRes->GetLTRHeaderPtr()->m_nLetterCount;
     nFirst = 0;
     nSecond = 0;
-    nThird = 0;
     nCount = 0;
+    nThird = 0;
     bDone = 0;
 
     do

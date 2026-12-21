@@ -176,10 +176,10 @@ void CPanelPlayerStatus::PositionMoneyText()
         m_lblMoneyTextB.m_bEnabled = FALSE;
         return;
     }
-    CGuiLabel* pText = &m_lblMoneyText;
     CGuiLabel* pTextB = &m_lblMoneyTextB;
-    pText->m_bEnabled = TRUE;
+    CGuiLabel* pText = &m_lblMoneyText;
     pTextB->m_bEnabled = TRUE;
+    pText->m_bEnabled = TRUE;
     CGuiExtent cText = pText->m_cExtent;
     cExtent.m_nTop += (cExtent.m_nHeight >> 1) - (cText.m_nHeight >> 1);
     cExtent.m_nHeight = cText.m_nHeight;
