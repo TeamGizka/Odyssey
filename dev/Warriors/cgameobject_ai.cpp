@@ -1510,8 +1510,6 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
     }
     unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
     int bPlayAnimation = (int)pNode->m_apParam[1];
-    Vector vPosition;
-    float fRange;
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL)
     {
@@ -1519,6 +1517,8 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
     }
     if (m_pParent->AsCCreature())
     {
+        Vector vPosition;
+        float fRange;
         if (!m_pParent->AsCCreature()->GetIsInUseRange(oidObject, 0.0f, 0, 0))
         {
             m_pParent->AsCCreature()->GetUseRange(oidObject, vPosition, fRange);
@@ -1540,12 +1540,12 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
     }
     if (m_pParent->AsCCreature() && bPlayAnimation)
     {
-        int nAnimation = 0;
-        SetLockOrientationToObject(oidObject);
-        int bStart = TRUE;
         bPlayAnimation = FALSE;
-        float fDuration = 1.0f;
+        SetLockOrientationToObject(oidObject);
+        int nAnimation = 0;
+        int bStart = TRUE;
         float fSpeed = 1.0f;
+        float fDuration = 1.0f;
         AddActionToFront(ACTION_OPENLOCK, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
         AddActionToFront(ACTION_PLAYANIMATION, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fDuration, ACTION_PARAMETER_TYPE_INT, &bStart);
         return CGameObject::ACTION_COMPLETE;
@@ -1587,17 +1587,17 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
         }
         return CGameObject::ACTION_FAILED;
     }
-    if (pObject->m_oidSelf == m_pParent->m_oidSelf)
+    CGameObject* pParent = m_pParent;
+    if (pObject->m_oidSelf == pParent->m_oidSelf)
     {
         CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
         pPlaceable->m_bLocked = FALSE;
         CScriptEvent* pScriptEvent = new CScriptEvent;
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_UNLOCKED;
-        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->GetId(), pObject->GetId(), CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
     }
     return CGameObject::ACTION_COMPLETE;
 }
-
 
 
 

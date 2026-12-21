@@ -1204,9 +1204,9 @@ int GenericController::GetFloatValue(float fTime, MdlNodeAnim* pNode, float& fVa
     }
     else
     {
-        int nIndex = nValues * (nKey - 1);
         if (bBezier)
         {
+            int nIndex = nValues * (nKey - 1);
             nIndex += m_nColumnIndex;
             float* pData = pNode->m_lControllerData.m_pList;
             fValue = InterpolateBezier(pData[nIndex], pData[nIndex + 2], pData[nIndex + 3] + pData[nIndex],
@@ -1214,6 +1214,7 @@ int GenericController::GetFloatValue(float fTime, MdlNodeAnim* pNode, float& fVa
         }
         else
         {
+            int nIndex = nValues * (nKey - 1);
             float* pfKey = &pNode->m_lControllerData.m_pList[m_nColumnIndex + nIndex];
             fValue = (1.0f - fAlpha) * pfKey[0] + fAlpha * pfKey[1];
         }
