@@ -82,7 +82,8 @@ public:
     unsigned long m_nVersion;               // +4, the version saved with the game
     unsigned char m_pReserved8[24];         // +8, not named yet
     float m_fFrameTime;                     // +32, the seconds of the frame
-    unsigned char m_pReserved36[8];         // +36, not named yet
+    float m_fElapsed;                       // +36, the seconds since the last frame
+    unsigned char m_pReserved40[4];         // +40, not named yet
     int m_bRestoreCombatState;              // +44, set when a save is loaded in combat
     unsigned char m_pReserved48[4];         // +48, not named yet
     int m_bInMainMenu;                      // +52

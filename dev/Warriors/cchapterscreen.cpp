@@ -185,7 +185,7 @@ void CGuiChapterScreen::Display(unsigned int nTitle, unsigned int nText, const C
     {
         m_lblText.m_cText.m_cParams.SetAlignment(CHAPTER_TEXT_ALIGNMENT_TOP_LEFT);
     }
-    m_btnDone.m_bEnabled = m_bSkippable;
+    m_btnDone.SetEnabledFlag(m_bSkippable);
     if (cBackground.IsValid())
     {
         SetBackground(cBackground);

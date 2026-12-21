@@ -2,6 +2,10 @@
 #define _CPANELSCOREBOARD_H_
 
 #include "exobase.h"
+#include "cgui.h"
+#include "cguicontrol.h"
+
+class CManagerWarriors;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CScoreEntry
@@ -12,15 +16,7 @@
 class CScoreEntry
 {
 public:
-    CScoreEntry()
-    {
-        m_nRank = -1;
-        m_bNew = TRUE;
-    }
-
-    CExoString m_sName;                     // +0
-    int m_nRank;                            // +12
-    int m_bNew;                             // +16
+    CExoLocString m_sName;                  // +0
     int m_nScore;                           // +20
 };
 
@@ -34,12 +30,37 @@ class CScoreList
 {
 public:
     BOOL Load(const CResRef& cResRef, int bAscending);
-    void Save(const CResRef& cResRef);
+    BOOL Save(const CResRef& cResRef);
     void Clear();
     int GetPosition(int nScore);
 
     CExoArrayList<CScoreEntry*> m_lEntries; // +0
     int m_bAscending;                       // +12
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CPanelScoreBoard
+//
+//  The panel that shows one score board (3696 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CPanelScoreBoard : public CGuiPanel
+{
+public:
+    CPanelScoreBoard(CManagerWarriors* pManager, int nBoard);
+
+    void OnBackButton(CGuiControl* pControl, long nParam);
+
+    CGuiLabel m_lblTitle;                   // +212
+    CGuiLabel m_lblName;                    // +708
+    CGuiLabel m_lblScore;                   // +1204
+    CGuiLabel m_lblProtoIcon;               // +1700
+    CGuiLabel m_lblProtoName;               // +2196
+    CGuiLabel m_lblProtoScore;              // +2692
+    CGuiLabel* m_plblIcons;                 // +3188, one of each for an entry
+    CGuiLabel* m_plblNames;                 // +3192
+    CGuiLabel* m_plblScores;                // +3196
+    CGuiLabel m_lblLegend;                  // +3200
 };
 
 #endif

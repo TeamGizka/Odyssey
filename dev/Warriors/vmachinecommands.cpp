@@ -21645,7 +21645,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCounter(int nCommandId, int 
     }
     if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
-        ((CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))->m_bCombatCounterOn = TRUE;
+        ((CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))->m_lblCount.m_bEnabled = TRUE;
         ((CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))->m_nCombatCounter = nCounter;
     }
     return 0;
@@ -21727,7 +21727,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCounterOn(int nCommandId, in
     }
     if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
-        ((CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))->m_bCombatCounterOn = bOn;
+        ((CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))->m_lblCount.m_bEnabled = bOn;
     }
     return 0;
 }
@@ -30294,8 +30294,8 @@ int CVirtualMachineCommands::ExecuteCommandWriteToScoreBoard(int nCommandId, int
     cScoreList.Load(sFile, TRUE);
     CScoreEntry* pEntry = new CScoreEntry;
     pEntry->m_nScore = nScore;
-    pEntry->m_nRank = -1;
-    pEntry->m_sName = sName;
+    pEntry->m_sName.m_dwStringRef = STRREF_INVALID;
+    pEntry->m_sName.m_sString = sName;
     cScoreList.m_lEntries.Add(pEntry);
     cScoreList.Save(sFile);
     return 0;

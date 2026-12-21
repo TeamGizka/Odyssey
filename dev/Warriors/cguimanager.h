@@ -193,6 +193,14 @@ public:
             m_pPanel124 = NULL;
         }
     }
+    void HideScoreBoard()
+    {
+        if (m_pPanel116)
+        {
+            m_pPanel116->SetToBeDeleted(FALSE);
+            m_pPanel116 = NULL;
+        }
+    }
     void HideChapterScreen()
     {
         if (m_pChapterScreen)
