@@ -24,7 +24,7 @@ int totaldeferedparticles = 0;
 int enableemitters = 1;
 
 void* PartEmitter::cm_pvParticlePoolBuffer = 0;
-unsigned int PartEmitter::cm_nPoolSize = 0;
+unsigned int PartEmitter::cm_nPoolSize = 1000;
 List<Particle*> PartEmitter::cm_lstDeadParticles;
 List<Particle*> PartEmitter::cm_lstToBeDeletedParticles;
 

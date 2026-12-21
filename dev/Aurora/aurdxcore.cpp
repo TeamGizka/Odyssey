@@ -150,7 +150,7 @@ IDirect3DVertexBuffer9* D3DRender::lpVbVTC = 0;
 IDirect3DVertexBuffer9* D3DRender::lpVbVT = 0;
 D3DMULTISAMPLE_TYPE D3DRender::cm_nMultiSampleType = D3DMULTISAMPLE_NONE;
 List<AuroraShaderObject*> D3DRender::cm_listShaderObjects;
-bool D3DRender::cm_bPixelFlareThreshholdDirty = false;
+bool D3DRender::cm_bPixelFlareThreshholdDirty = true;
 D3DVIEWPORT9 D3DRender::cm_D3DViewPort;
 int D3DRender::cm_nLastUsedVertexBuffer = -1;
 ID3DXMatrixStack* D3DRender::cm_pProjectionStack = 0;

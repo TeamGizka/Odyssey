@@ -290,36 +290,36 @@ void AddGroup(const List<int>& lstGroup, List<Vector> lstPoints, float fToleranc
               List<Vector>& lstResult, List<int>& lstMap);
 void RemoveDuplicatePoints(const List<Vector>& lstPoints, float fTolerance,
                            List<Vector>& lstResult, List<int>& lstMap);
+static const float cosineLookUpTable[32] = {
+    1.0f,         0.98078525f,  0.9238795f,   0.8314696f,   0.70710677f,
+    0.55557024f,  0.38268343f,  0.19509032f,  0.0f,         -0.19509032f,
+    -0.38268343f, -0.55557024f, -0.70710677f, -0.8314696f,  -0.9238795f,
+    -0.98078525f, -1.0f,        -0.98078525f, -0.9238795f,  -0.8314696f,
+    -0.70710677f, -0.55557024f, -0.38268343f, -0.19509032f, 0.0f,
+    0.19509032f,  0.38268343f,  0.55557024f,  0.70710677f,  0.8314696f,
+    0.9238795f,   0.98078525f,
+};
 // PC 0x005F3440
 static inline float cosineLUT(float fAngle)
 {
-    static const float lookUpTable[32] = {
-        1.0f,         0.98078525f,  0.9238795f,   0.8314696f,   0.70710677f,
-        0.55557024f,  0.38268343f,  0.19509032f,  0.0f,         -0.19509032f,
-        -0.38268343f, -0.55557024f, -0.70710677f, -0.8314696f,  -0.9238795f,
-        -0.98078525f, -1.0f,        -0.98078525f, -0.9238795f,  -0.8314696f,
-        -0.70710677f, -0.55557024f, -0.38268343f, -0.19509032f, 0.0f,
-        0.19509032f,  0.38268343f,  0.55557024f,  0.70710677f,  0.8314696f,
-        0.9238795f,   0.98078525f,
-    };
     int nIndex;
     roundToInt(nIndex, fAngle * 5.092958f);
-    return lookUpTable[nIndex & 31];
+    return cosineLookUpTable[nIndex & 31];
 }
+static const float sineLookUpTable[32] = {
+    0.0f,         0.19509032f,  0.38268343f,  0.55557024f,  0.70710677f,
+    0.8314696f,   0.9238795f,   0.98078525f,  1.0f,         0.98078525f,
+    0.9238795f,   0.8314696f,   0.70710677f,  0.55557024f,  0.38268343f,
+    0.19509032f,  0.0f,         -0.19509032f, -0.38268343f, -0.55557024f,
+    -0.70710677f, -0.8314696f,  -0.9238795f,  -0.98078525f, -1.0f,
+    -0.98078525f, -0.9238795f,  -0.8314696f,  -0.70710677f, -0.55557024f,
+    -0.38268343f, -0.19509032f,
+};
 static inline float sineLUT(float fAngle)
 {
-    static const float lookUpTable[32] = {
-        0.0f,         0.19509032f,  0.38268343f,  0.55557024f,  0.70710677f,
-        0.8314696f,   0.9238795f,   0.98078525f,  1.0f,         0.98078525f,
-        0.9238795f,   0.8314696f,   0.70710677f,  0.55557024f,  0.38268343f,
-        0.19509032f,  0.0f,         -0.19509032f, -0.38268343f, -0.55557024f,
-        -0.70710677f, -0.8314696f,  -0.9238795f,  -0.98078525f, -1.0f,
-        -0.98078525f, -0.9238795f,  -0.8314696f,  -0.70710677f, -0.55557024f,
-        -0.38268343f, -0.19509032f,
-    };
     int nIndex;
     roundToInt(nIndex, fAngle * 5.092958f);
-    return lookUpTable[nIndex & 31];
+    return sineLookUpTable[nIndex & 31];
 }inline Vector Quaternion::ydir() const
 {
     return Vector(2.0f * (m_fX * m_fY - m_fW * m_fZ),

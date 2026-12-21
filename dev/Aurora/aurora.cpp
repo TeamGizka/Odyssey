@@ -18,7 +18,7 @@ bool PostProcessedNormalsEqual(const Vector& vFirst, const Vector& vSecond);
 bool PostProcessedVertexAlphasEqual(const float& fFirst, const float& fSecond);
 
 float memoryfree = 0.0f;
-float CAurRenderOptions::m_fAccumulationRatio;
+float CAurRenderOptions::m_fAccumulationRatio = 0.75f;
 
 bool* g_rgbFaceMaterialsTable = 0;
 static int s_nFaceMaterials = 0;

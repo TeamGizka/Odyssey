@@ -9,7 +9,7 @@
 char g_szEmptyString[] = "";
 
 int CExoString::m_nDynamicFlag = 0;
-int CExoString::m_nNextUnusedExoStringIndex = 0;
+int CExoString::m_nNextUnusedExoStringIndex = -1;
 int CExoString::m_nNumUsedChars = 0;
 
 ///////////////////////////////////////////////////////////////////////////////
