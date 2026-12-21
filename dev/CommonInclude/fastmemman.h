@@ -18,17 +18,8 @@ struct CFastMemoryPage
 class CFastMemoryManager
 {
 public:
-    CFastMemoryManager()
-    {
-        m_pPages = NULL;
-        m_pCurrentPage = NULL;
-        m_nAllocatedPages = 0;
-    }
-
-    ~CFastMemoryManager()
-    {
-        Clear();
-    }
+    CFastMemoryManager();
+    ~CFastMemoryManager();
 
     void* Malloc(int nSize)
     {
@@ -49,22 +40,7 @@ public:
     {
     }
 
-    void Clear()
-    {
-        if (m_pCurrentPage != NULL)
-        {
-            for (int nPage = 0; nPage <= m_pCurrentPage - m_pPages; nPage++)
-            {
-                delete[] m_pPages[nPage].m_pData;
-            }
-
-            delete[] m_pPages;
-            m_nAllocatedPages = 0;
-            m_pCurrentPage = NULL;
-            m_pPages = NULL;
-        }
-    }
-
+    void Clear();
     char* Strdup(const char* szString);
     bool AllocatePage(int nSize);
 

@@ -993,44 +993,46 @@ template <class T, unsigned short nResType> inline void CResHelper<T, nResType>:
 
 
 
-struct LIPHeader
-{
-    char m_szVersion[8];
-    float m_fAnimLength;
-    unsigned int m_nEntryCount;
-};
 
 class CLIP : public CResHelper<CResLIP, RESTYPE_LIP>
 {
 public:
-    unsigned char m_aUnmapped[4];
+    CLIP();
+    virtual ~CLIP();
+    int LoadLip(const CExoString& sLip);
+    void UnloadLip();
+    int GetNumVisemes();
+    unsigned char* GetVisemeIndex(unsigned int nIndex);
+    float GetAnimLength();
+    float* GetTimeIndex(unsigned int nIndex);
+
+    char* m_pLipData;
     int m_bLipLoaded;
     int m_nEntryCount;
     float m_AnimLength;
-    char* m_pLipData;
-
-    virtual ~CLIP();
-    float GetAnimLength();
-    int GetVisemeIndex(unsigned int);
-    float GetTimeIndex(unsigned int);
-    CLIP();
-    int LoadLip(const CExoString& sName);
-    int GetNumVisemes();
-    int UnloadLip();
-
-    unsigned char m_pReserved48[4];         // +48, not named yet
+    unsigned char* m_pVisemes;
+    float* m_pHeadMoves;
 };
 
-// The face animation that goes with the lip data: the declaration the sound cues need.
-class CBIP
+// The packed form of the same lip data.
+class CBIP : public CResHelper<CResBIP, RESTYPE_BIP>
 {
 public:
     CBIP();
     virtual ~CBIP();
+    int LoadLip(CExoString sLip);
+    void UnloadLip();
+    int GetNumVisemes();
+    unsigned char* GetVisemeIndex(unsigned int nIndex);
+    float GetAnimLength();
+    float* GetTimeIndex(unsigned int nIndex);
 
-    int LoadLip(CExoString sName);
-
-    unsigned char m_pReserved4[48];         // +4, not named yet
+    char* m_pLipData;
+    int m_bLipLoaded;
+    int m_nEntryCount;
+    float m_AnimLength;
+    unsigned char* m_pVisemes;
+    float* m_pHeadMoves;
 };
 
 class CExoString;

@@ -33,6 +33,7 @@ class COleReader
 {
 public:
     COleReader();
+    ~COleReader();
 
     void CloseFile();
     BOOL EndOfSubFile(COleRecord* pRecord);
@@ -44,7 +45,7 @@ public:
     COleRecord* ReadDirectory();
     int Read(void* pData, int nSize, int nCount, COleRecord* pRecord);
     void Initialize();
-    FILE* GetFile() { return m_pFile; }
+    FILE* GetFile();
 
     char* m_szFileName;
     FILE* m_pFile;

@@ -1,57 +1,55 @@
 #include "exoresman.h"
-
+#include "../Warriors/lipparser.h"
 #include <string.h>
 
 // PC 0x0065F7F0
 CLIP::CLIP()
 {
     m_nEntryCount = 0;
-    m_AnimLength = 0.0;
-    m_pLipData = 0;
+    m_AnimLength = 0.0f;
+    m_pVisemes = NULL;
+    m_bLipLoaded = FALSE;
+    m_pHeadMoves = NULL;
 }
 
 // PC 0x0065F840
 CLIP::~CLIP()
 {
-    if (m_bLipLoaded != 0)
-    {
-        m_pRes->Release();
-        m_bLipLoaded = 0;
-    }
-
-    m_pLipData = 0;
+    UnloadLip();
+    m_pVisemes = NULL;
 }
 
 // PC 0x0065F8F0
 int CLIP::LoadLip(const CExoString& sLip)
 {
-    CResRef resRef(sLip);
+    CLipParser cParser;
 
-    SetResRef(resRef, 0);
-    if (m_pRes->Demand() == 0)
+    SetResRef(sLip, FALSE);
+
+    char* pData = (char*)m_pRes->Demand();
+
+    if (pData == NULL)
     {
-        return 0;
+        return FALSE;
     }
-
-    m_pLipData = m_pRes->GetLIPDataPtr();
-    if (strncmp("LIP V1.0", m_pLipData, 8) != 0)
-    {
-        return 0;
-    }
-
-    m_pLipData += 8;
-    m_AnimLength = ((LIPHeader*)(m_pLipData - 8))->m_fAnimLength;
-    m_pLipData += 4;
-    m_nEntryCount = ((LIPHeader*)(m_pLipData - 12))->m_nEntryCount;
-    m_pLipData += 4;
-    m_bLipLoaded = 1;
-    return 1;
+    cParser.LoadRawLipFile(pData, pData + m_pRes->GetSize());
+    m_AnimLength = cParser.m_fLength / 1000.0f + 0.3f;
+    m_nEntryCount = cParser.m_nEndFrame - cParser.m_nStartFrame;
+    m_pVisemes = cParser.m_pVisemes;
+    m_pHeadMoves = cParser.m_pHeadMoves;
+    m_bLipLoaded = TRUE;
+    return TRUE;
 }
 
-
-float CLIP::GetAnimLength()
+void CLIP::UnloadLip()
 {
-    return m_AnimLength;
+    if (m_bLipLoaded)
+    {
+        m_pRes->Release();
+        m_bLipLoaded = FALSE;
+        delete[] m_pVisemes;
+        delete[] m_pHeadMoves;
+    }
 }
 
 int CLIP::GetNumVisemes()
@@ -59,39 +57,88 @@ int CLIP::GetNumVisemes()
     return m_nEntryCount;
 }
 
-int CLIP::GetVisemeIndex(unsigned int nIndex)
+unsigned char* CLIP::GetVisemeIndex(unsigned int nIndex)
 {
-    if (nIndex < m_nEntryCount)
-    {
-        unsigned int nOffset = nIndex * 5;
-        nIndex = 0;
-        memcpy(&nIndex, &m_pLipData[nOffset + 4], 1);
-        return nIndex;
-    }
-
-    return 0;
+    return nIndex < (unsigned int)m_nEntryCount ? &m_pVisemes[nIndex * LIP_FRAME_BYTES] : NULL;
 }
 
-float CLIP::GetTimeIndex(unsigned int nIndex)
+float CLIP::GetAnimLength()
 {
-    float fTime;
-
-    if (nIndex < m_nEntryCount)
-    {
-        memcpy(&fTime, &m_pLipData[nIndex * 5], sizeof(float));
-        return fTime;
-    }
-
-    return 0.0f;
+    return m_AnimLength;
 }
 
-int CLIP::UnloadLip()
+float* CLIP::GetTimeIndex(unsigned int nIndex)
 {
-    int nResult = m_bLipLoaded;
-    if (nResult != 0)
+    return nIndex < (unsigned int)m_nEntryCount ? &m_pHeadMoves[nIndex * LIP_FRAME_FLOATS] : NULL;
+}
+
+// PC 0x0065F980
+CBIP::CBIP()
+{
+    m_nEntryCount = 0;
+    m_AnimLength = 0.0f;
+    m_pVisemes = NULL;
+    m_bLipLoaded = FALSE;
+    m_pHeadMoves = NULL;
+}
+
+// PC 0x0065F9D0
+CBIP::~CBIP()
+{
+    UnloadLip();
+    m_pVisemes = NULL;
+}
+
+// PC 0x0065FA80
+int CBIP::LoadLip(CExoString sLip)
+{
+    CLipParser cParser;
+
+    SetResRef(sLip, FALSE);
+
+    char* pData = (char*)m_pRes->Demand();
+
+    if (pData == NULL)
     {
-        nResult = m_pRes->Release();
-        m_bLipLoaded = 0;
+        return FALSE;
     }
-    return nResult;
+    m_pRes->GetSize();
+    cParser.LoadBinaryLipFile(pData);
+    m_AnimLength = cParser.m_fLength / 1000.0f + 0.3f;
+    m_nEntryCount = cParser.m_nEndFrame - cParser.m_nStartFrame;
+    m_pVisemes = cParser.m_pVisemes;
+    m_pHeadMoves = cParser.m_pHeadMoves;
+    m_bLipLoaded = TRUE;
+    return TRUE;
+}
+
+void CBIP::UnloadLip()
+{
+    if (m_bLipLoaded)
+    {
+        m_pRes->Release();
+        m_bLipLoaded = FALSE;
+        delete[] m_pVisemes;
+        delete[] m_pHeadMoves;
+    }
+}
+
+int CBIP::GetNumVisemes()
+{
+    return m_nEntryCount;
+}
+
+unsigned char* CBIP::GetVisemeIndex(unsigned int nIndex)
+{
+    return nIndex < (unsigned int)m_nEntryCount ? &m_pVisemes[nIndex * LIP_FRAME_BYTES] : NULL;
+}
+
+float CBIP::GetAnimLength()
+{
+    return m_AnimLength;
+}
+
+float* CBIP::GetTimeIndex(unsigned int nIndex)
+{
+    return nIndex < (unsigned int)m_nEntryCount ? &m_pHeadMoves[nIndex * LIP_FRAME_FLOATS] : NULL;
 }

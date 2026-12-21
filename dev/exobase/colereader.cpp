@@ -111,6 +111,12 @@ long COleReader::GetLong(int nOffset, unsigned char* pBuffer)
     return (long)pData[nOffset] | ((long)pData[nOffset + 1] << 8) | ((long)pData[nOffset + 2] << 16) | ((long)pData[nOffset + 3] << 24);
 }
 
+// PC 0x00665080
+COleReader::~COleReader()
+{
+    CloseFile();
+}
+
 // PC 0x00665090
 BOOL COleReader::OpenFile(char* szFileName)
 {
@@ -380,4 +386,10 @@ void COleReader::Initialize()
     }
     m_nPropCurrent = 0;
     fseek(m_pFile, 0, SEEK_SET);
+}
+
+// PC 0x00527F80
+FILE* COleReader::GetFile()
+{
+    return m_pFile;
 }

@@ -1,6 +1,33 @@
 #include "fastmemman.h"
 #include <string.h>
 
+// PC 0x00403360
+CFastMemoryManager::CFastMemoryManager()
+{
+    m_pPages = NULL;
+    m_pCurrentPage = NULL;
+    m_nAllocatedPages = 0;
+}
+
+// PC 0x00665910
+void CFastMemoryManager::Clear()
+{
+    if (m_pCurrentPage != NULL)
+    {
+        int nPages = m_pCurrentPage - m_pPages;
+
+        for (int nPage = 0; nPage <= nPages; nPage++)
+        {
+            delete[] m_pPages[nPage].m_pData;
+        }
+
+        delete[] m_pPages;
+        m_pPages = NULL;
+        m_nAllocatedPages = 0;
+        m_pCurrentPage = NULL;
+    }
+}
+
 // PC 0x00665970
 bool CFastMemoryManager::AllocatePage(int nSize)
 {
@@ -61,6 +88,12 @@ bool CFastMemoryManager::AllocatePage(int nSize)
     m_pCurrentPage->m_nUsed = 0;
 
     return true;
+}
+
+// PC 0x00665A90
+CFastMemoryManager::~CFastMemoryManager()
+{
+    Clear();
 }
 
 // PC 0x00665AA0

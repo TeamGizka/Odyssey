@@ -15,18 +15,18 @@ public:
 
     char* LoadFile(const char* szFileName);
     char* LoadResource(const char* szResName, unsigned short nResType);
-    int GetNextLine(char* szLine);
+    char* GetNextLine(char* szLine);
     char* GetLine(char* szLine);
-    char* FindSection(const char* szSection, int bFromStart);
-    char* FindEntry(char* szSection, char* szEntry, int bFromStart);
-    int ReadIniEntryFromSection(char* szValue, char* szSection, char* szEntry, int nMaxLength);
-    int ReadIniEntry(char* szValue, char* szFile, char* szSection, char* szEntry, int nMaxLength, int bFromStart);
-    int GetNextSectionHeader(char* szHeader, char* szFrom, int nMaxLength, int bFromStart);
-    int CountSectionHeaders(char* szFrom, int bFromStart);
+    char* FindSection(const char* szSection, int bIgnoreCase);
+    char* FindEntry(char* szSection, char* szEntry, int bKeepCase);
+    int ReadIniEntryFromSection(char* szValue, char* szSection, char* szEntry, int bKeepCase);
+    int ReadIniEntry(char* szValue, char* szFile, char* szSection, char* szEntry, int bKeepCase, int bLoadFile);
+    int GetNextSectionHeader(char* szHeader, char* szFile, int nStartLine, int bLoadFile);
+    int CountSectionHeaders(char* szFile, int bLoadFile);
 
     char* m_pBuffer;                        // +0
     char* m_pBufferEnd;                     // +4
-    int m_bCarriageReturns;                 // +8, lines end in "\r\n"
+    int m_bNewLineOnly;                     // +8, lines end without a carriage return
 };
 
 #endif
