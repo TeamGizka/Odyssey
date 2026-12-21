@@ -119,52 +119,51 @@ BOOL CTrigger::Save(CResGFF* pRes, CResStruct* pStruct)
         return FALSE;
     }
     BOOL bCombatArea = m_pCombatAreaInfo != NULL;
-    if (m_pCombatAreaInfo)
+    if ((unsigned char)bCombatArea)
     {
         pRes->WriteFieldBYTE(pStruct, bCombatArea, "CombatArea");
     }
     if (bCombatArea)
     {
-        CCombatAreaInfo* pInfo = m_pCombatAreaInfo;
-        int bActive = pInfo->m_bStartActive ? pInfo->m_bStartActive : pInfo->m_bActive;
+        int bActive = m_pCombatAreaInfo->m_bStartActive ? m_pCombatAreaInfo->m_bStartActive : m_pCombatAreaInfo->m_bActive;
         if ((unsigned char)bActive)
         {
             pRes->WriteFieldBYTE(pStruct, bActive, "CombatActive");
         }
         pRes->WriteFieldINT(pStruct, m_pCombatAreaInfo->m_nCombatMusicState, "CombatMusicState");
-        CRandomRewards* pRewards = &m_pCombatAreaInfo->m_cRandomRewards;
-        if (pRewards->m_nXP)
+        CCombatAreaInfo* pInfo = m_pCombatAreaInfo;
+        if (pInfo->m_cRandomRewards.m_nXP)
         {
-            pRes->WriteFieldINT(pStruct, pRewards->m_nXP, "RRewardXP");
+            pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nXP, "RRewardXP");
         }
-        if (pRewards->m_nSilver)
+        if (pInfo->m_cRandomRewards.m_nSilver)
         {
-            pRes->WriteFieldINT(pStruct, pRewards->m_nSilver, "RRewardSilver");
+            pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nSilver, "RRewardSilver");
         }
-        if (pRewards->m_nTreasure)
+        if (pInfo->m_cRandomRewards.m_nTreasure)
         {
-            pRes->WriteFieldINT(pStruct, pRewards->m_nTreasure, "RRewardTreasure");
+            pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nTreasure, "RRewardTreasure");
         }
-        if (pRewards->m_nPowerUpChance)
+        if (pInfo->m_cRandomRewards.m_nPowerUpChance)
         {
-            pRes->WriteFieldINT(pStruct, pRewards->m_nPowerUpChance, "RRewardPUpChance");
+            pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nPowerUpChance, "RRewardPUpChance");
         }
-        pRes->WriteFieldCExoString(pStruct, pRewards->m_sPowerUpClass, "RRewardPUpClass", "");
-        if (pRewards->m_nWeight)
+        pRes->WriteFieldCExoString(pStruct, pInfo->m_cRandomRewards.m_sPowerUpClass, "RRewardPUpClass", "");
+        if (pInfo->m_cRandomRewards.m_nWeight)
         {
-            pRes->WriteFieldINT(pStruct, pRewards->m_nWeight, "RRewardWeight");
+            pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nWeight, "RRewardWeight");
         }
-        if (pRewards->m_nRefresh != 1)
+        if (pInfo->m_cRandomRewards.m_nRefresh != 1)
         {
-            pRes->WriteFieldINT(pStruct, pRewards->m_nRefresh, "RRewardRefresh");
+            pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_nRefresh, "RRewardRefresh");
         }
-        if (pRewards->m_bWeightOverride)
+        if (pInfo->m_cRandomRewards.m_bWeightOverride)
         {
-            pRes->WriteFieldINT(pStruct, pRewards->m_bWeightOverride, "RRewardWOver");
+            pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_bWeightOverride, "RRewardWOver");
         }
-        if (pRewards->m_bActive != 1)
+        if (pInfo->m_cRandomRewards.m_bActive != 1)
         {
-            pRes->WriteFieldINT(pStruct, pRewards->m_bActive, "RRewardActive");
+            pRes->WriteFieldINT(pStruct, pInfo->m_cRandomRewards.m_bActive, "RRewardActive");
         }
         float fCameraAngle = (float)(unsigned char)m_pCombatAreaInfo->m_fInitialCameraAngle;
         if (fCameraAngle != 90.0f)
@@ -175,6 +174,7 @@ BOOL CTrigger::Save(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
+//
 // PC 0x004FAD30
 void CTrigger::CreateStaticCResObject()
 {
@@ -1307,12 +1307,12 @@ Vector CTrigger::GetHenchmanTriggerLocation(CObjectId oidHenchman)
     Vector* pVertices = m_cGeometry.m_pVertices;
     Vector vOrientation = normalize(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vOrientation);
     Vector vPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition;
+    float fClosest = FLT_MAX;
     int nStart = 0;
     int nEnd = 0;
-    float fClosest = FLT_MAX;
     for (int i = 0; i < m_cGeometry.m_nVertices; i++)
     {
-        int nNext = (i == m_cGeometry.m_nVertices - 1) ? 0 : i + 1;
+        int nNext = (i != m_cGeometry.m_nVertices - 1) ? i + 1 : 0;
         float fDistance = DistPointSeg(vPosition, pVertices[i], pVertices[nNext], NULL);
         if (fDistance < fClosest)
         {
@@ -1321,11 +1321,7 @@ Vector CTrigger::GetHenchmanTriggerLocation(CObjectId oidHenchman)
             nEnd = nNext;
         }
     }
-    if (fabs(magnitude(vPosition - pVertices[nEnd])) < ((float)fabs(magnitude(vPosition - pVertices[nStart]))))
-    {
-        return pVertices[nStart];
-    }
-    return pVertices[nEnd];
+    return fabs(magnitude(vPosition - pVertices[nEnd])) < ((float)fabs(magnitude(vPosition - pVertices[nStart]))) ? pVertices[nStart] : pVertices[nEnd];
 }
 
 // PC 0x004FB1E0
@@ -1384,10 +1380,9 @@ void CCombatAreaInfo::AddParticipant(const CObjectId& oidParticipant)
 // PC 0x004FBB60
 BOOL CCombatAreaInfo::IsHostileInCombatArea(int bCheckTargets)
 {
-    if (m_lParticipants.num <= 1)
+    BOOL bHostile = FALSE;
+    if (m_lParticipants.num > 1)
     {
-        return FALSE;
-    }
     for (int i = 0; i < m_lParticipants.num; i++)
     {
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(GetParticipant(i));
@@ -1417,7 +1412,8 @@ BOOL CCombatAreaInfo::IsHostileInCombatArea(int bCheckTargets)
             }
         }
     }
-    return FALSE;
+}
+return bHostile;
 }
 
 // PC 0x004FB1F0
@@ -1452,7 +1448,12 @@ void CCombatAreaInfo::RemoveParticipant(const CObjectId& oidParticipant)
     AurPostString("PARTICIPANT REMOVED", 5, 5, 3.0f);
     m_lParticipants.Remove(oidParticipant);
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidParticipant);
-    if (!IsHostileInCombatArea((!g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bIgnoreCombatEndTransition)) && !m_nCombatOverride)
+    BOOL bCheckTargets = TRUE;
+    if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bIgnoreCombatEndTransition)
+    {
+        bCheckTargets = FALSE;
+    }
+    if (!IsHostileInCombatArea(bCheckTargets) && !m_nCombatOverride)
     {
         if (!pObject || !pObject->AsCCreature() || !pObject->AsCCreature()->GetStatus(STATUS_COMBAT_HOLD))
         {
@@ -1461,9 +1462,13 @@ void CCombatAreaInfo::RemoveParticipant(const CObjectId& oidParticipant)
     }
     if (pObject)
     {
-        if (pObject->AsCCreature() && !pObject->AsCCreature()->m_pTriggerList->IsParticipant(TRUE))
+        if (pObject->AsCCreature())
         {
-            pObject->AsCCreature()->EndCombatMode(TRUE);
+            CTriggerList* pTriggerList = pObject->AsCCreature()->m_pTriggerList;
+            if (!pTriggerList->IsParticipant(TRUE))
+            {
+                pObject->AsCCreature()->EndCombatMode(TRUE);
+            }
         }
         if (pObject->AsCPlayerCreature())
         {
@@ -1521,12 +1526,12 @@ void CCombatAreaInfo::SetCombatOverride(int bOverride)
 // PC 0x004FBA30
 CObjectId CCombatAreaInfo::GetParticipant(int nIndex)
 {
-    if (nIndex >= m_lParticipants.num)
+    CObjectId oidParticipant = CObjectId::INVALID_OID;
+    if (m_lParticipants.num > nIndex)
     {
-        return CObjectId::INVALID_OID;
+        oidParticipant = m_lParticipants[nIndex];
     }
-    return m_lParticipants[nIndex];
-    return CObjectId::INVALID_OID;
+    return oidParticipant;
 }
 
 // PC 0x004FB210
@@ -1546,14 +1551,16 @@ void CCombatAreaInfo::RunCombatAreaScript(int nScript)
         pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidTrigger);
         if (pObject && pObject->AsCTrigger())
         {
-            pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATSTART)->CopyToString(sScript);
+            CResRef* pScript = pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATSTART);
+            pScript->CopyToString(sScript);
         }
         break;
     case COMBATAREA_SCRIPT_SUBCOMBATEND:
         pObject = g_pAppBase->m_pCampaign->GetGameObject(m_oidTrigger);
         if (pObject && pObject->AsCTrigger())
         {
-            pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATEND)->CopyToString(sScript);
+            CResRef* pScript = pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATEND);
+            pScript->CopyToString(sScript);
         }
         break;
     }
@@ -1596,9 +1603,9 @@ void CCombatAreaInfo::SetParticipantsCombatAI(int bEnable)
 void CCombatAreaInfo::CalculateCombatAreaRewards()
 {
     CRandomRewards* pRewards = &m_cRandomRewards;
-    if (!m_cRandomRewards.m_bWeightOverride)
+    if (!pRewards->m_bWeightOverride)
     {
-        m_cRandomRewards.m_nWeight = 0;
+        pRewards->m_nWeight = 0;
     }
     for (int i = 0; i < m_lParticipants.num; i++)
     {
@@ -1875,27 +1882,34 @@ void CTriggerList::TimeStopAllCombatAreas(int bStop)
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     pPlayer->m_cAI.m_fTimeFactor = fPlayerFactor;
     pPlayer->m_fTimeFactor = fPlayerFactor;
-    g_pAppBase->m_pCampaign->GetPlayerCreature()->SetStatus(STATUS_TIME_STOPPED, bStop != 0, (unsigned int)-1, 2.0f);
+    if (bStop)
+    {
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_TIME_STOPPED, TRUE, (unsigned int)-1, 2.0f);
+    }
+    else
+    {
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_TIME_STOPPED, FALSE, (unsigned int)-1, 2.0f);
+    }
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     pArea->m_pScene->MultiplySceneSpeed(fFactor, 3, true);
 }
 
 // PC 0x004FBF10
 CCombatAreaInfo::CCombatAreaInfo(CObjectId oidTrigger)
+    : m_bActive(FALSE),
+      m_bSubCombatActive(FALSE),
+      m_bEnterable(TRUE),
+      m_bExitable(TRUE),
+      m_bInvulnerable(FALSE),
+      m_bCutsceneMode(TRUE),
+      m_oidTrigger(oidTrigger),
+      m_nCombatOverride(FALSE),
+      m_bStartActive(FALSE),
+      m_bSubCombat(FALSE),
+      m_fInitialCameraAngle(0.0f),
+      m_nCombatMusicState(0),
+      m_bFlatCombat(FALSE)
 {
-    m_bEnterable = TRUE;
-    m_bExitable = TRUE;
-    m_bCutsceneMode = TRUE;
-    m_bActive = FALSE;
-    m_bSubCombatActive = FALSE;
-    m_bInvulnerable = FALSE;
-    m_oidTrigger = oidTrigger;
-    m_nCombatOverride = FALSE;
-    m_bStartActive = FALSE;
-    m_bSubCombat = FALSE;
-    m_fInitialCameraAngle = 0.0f;
-    m_nCombatMusicState = 0;
-    m_bFlatCombat = FALSE;
 }
 
 // PC 0x004FB480
