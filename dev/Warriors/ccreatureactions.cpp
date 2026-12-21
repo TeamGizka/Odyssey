@@ -149,7 +149,7 @@ int CCreature::AddPathfindingWaitActionToFront(unsigned short nGroupId)
 int CCreature::AIActionCastSpell(CAIActionNode* pNode)
 {
     CExoString sScript;
-    if (GetStatus(STATUS_STUNNED) || GetStatus(STATUS_KNOCKED_DOWN))
+    if (GetIsStunnedOrKnockedDown())
     {
         return ACTION_FAILED;
     }
@@ -228,7 +228,7 @@ int CCreature::AIActionSetFacing(CAIActionNode* pNode)
 // PC 0x004D14E0
 int CCreature::AIActionChangeFacingPoint(CAIActionNode* pNode)
 {
-    if (GetStatus(STATUS_STUNNED) || GetStatus(STATUS_KNOCKED_DOWN))
+    if (GetIsStunnedOrKnockedDown())
     {
         return ACTION_FAILED;
     }
@@ -264,7 +264,7 @@ int CCreature::AIActionChangeFacingPoint(CAIActionNode* pNode)
 // PC 0x004D1660
 int CCreature::AIActionCheckMoveAwayFromLocation(CAIActionNode* pNode)
 {
-    if (GetStatus(STATUS_STUNNED) || GetStatus(STATUS_KNOCKED_DOWN))
+    if (GetIsStunnedOrKnockedDown())
     {
         return ACTION_FAILED;
     }
@@ -305,7 +305,7 @@ int CCreature::AIActionCheckMoveAwayFromLocation(CAIActionNode* pNode)
 // PC 0x004D1850
 int CCreature::AIActionCheckMoveAwayFromObject(CAIActionNode* pNode)
 {
-    if (GetStatus(STATUS_STUNNED) || GetStatus(STATUS_KNOCKED_DOWN))
+    if (GetIsStunnedOrKnockedDown())
     {
         return ACTION_FAILED;
     }
@@ -371,7 +371,7 @@ int CCreature::AIActionCheckMoveAwayFromObject(CAIActionNode* pNode)
 // PC 0x004D1B20
 int CCreature::AIActionCheckMoveToObjectRadius(CAIActionNode* pNode)
 {
-    if (GetStatus(STATUS_STUNNED) || GetStatus(STATUS_KNOCKED_DOWN))
+    if (GetIsStunnedOrKnockedDown())
     {
         return ACTION_FAILED;
     }
@@ -1500,7 +1500,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
     int nAnimation = -1;
     CPathEngine* pPathEngine = g_pAppBase->GetCampaign()->m_pPathEngine;
     CGrid* pGrid = &g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid;
-    if (!GetStatus(STATUS_STUNNED) && !GetStatus(STATUS_KNOCKED_DOWN))
+    if (!GetIsStunnedOrKnockedDown())
     {
         if (pNode->m_nNumParams >= 3)
         {

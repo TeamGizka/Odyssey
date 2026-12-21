@@ -1086,7 +1086,7 @@ BOOL CAIMaster::RemoveObject(CGameObject* pObject)
 // PC 0x00401BA0
 BOOL CAIMaster::SetAILevel(CGameObject* pObject, int nAILevel)
 {
-    if (pObject->GetAILevel() == nAILevel)
+    if (nAILevel == pObject->GetAILevel())
     {
         return TRUE;
     }

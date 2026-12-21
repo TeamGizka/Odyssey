@@ -294,7 +294,7 @@ void CTargetingSystem::CheckCombatCookie()
         unsigned int nIndex = 0;
         for (CCreature* pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
         {
-            if (pCreature != m_pCreature && !pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+            if (pCreature != m_pCreature && !pCreature->GetIsStunnedOrKnockedDown())
             {
                 if ((pCreature->m_cTargetingSystem.m_oidLastTarget == CObjectId::INVALID_OID || pCreature->m_cTargetingSystem.HasLockedPlayer()) &&
                     !pCreature->GetStatus(STATUS_HELPLESS) && !pCreature->GetStatus(STATUS_POISON_HELPLESS) && pCreature->IsValidCombatTarget(pPlayer))
@@ -332,7 +332,7 @@ void CTargetingSystem::CheckCombatCookie()
             unsigned int nIndex = 0;
             for (CCreature* pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
             {
-                if (!pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN) && pCreature != m_pCreature &&
+                if (!pCreature->GetIsStunnedOrKnockedDown() && pCreature != m_pCreature &&
                     !pCreature->GetStatus(STATUS_HELPLESS) && !pCreature->GetStatus(STATUS_POISON_HELPLESS) && pCreature->IsValidCombatTarget(pPlayer))
                 {
                     pCreature->m_cTargetingSystem.SetHasCombatCookie(pPlayer->GetId());
@@ -353,7 +353,7 @@ void CTargetingSystem::FindNewTargetForPlayer(CPlayerCreature* pPlayer)
     unsigned int nIndex = 0;
     for (CCreature* pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
     {
-        if (pCreature != m_pCreature && !pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+        if (pCreature != m_pCreature && !pCreature->GetIsStunnedOrKnockedDown())
         {
             if ((pCreature->m_cTargetingSystem.m_oidLastTarget == CObjectId::INVALID_OID || pCreature->m_cTargetingSystem.m_oidLastTarget == g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId()) &&
                 !pCreature->GetStatus(STATUS_HELPLESS) && !pCreature->GetStatus(STATUS_POISON_HELPLESS) && pCreature->IsValidCombatTarget(pPlayer))
@@ -739,7 +739,7 @@ int CTargetingSystem::VerifyTarget()
         return FALSE;
     }
     CCreature* pCreature = m_pCreature;
-    if (pCreature->GetStatus(STATUS_STUNNED) || pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+    if (pCreature->GetIsStunnedOrKnockedDown())
     {
         if (m_pCreature->GetIsStunnedOrKnockedDown() && m_bCombatCookie)
         {

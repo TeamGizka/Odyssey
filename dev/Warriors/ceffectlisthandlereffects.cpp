@@ -1011,7 +1011,7 @@ int CEffectListHandler::OnPulseEffectDamageOverTime(CGameObject* pObject, CGameE
     if (pObject != NULL && pObject->AsCCreature() != NULL && pEffect != NULL)
     {
         CCreature* pCreature = pObject->AsCCreature();
-        if (!pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+        if (!pCreature->GetIsStunnedOrKnockedDown())
         {
             for (int nStat = 0; nStat < DAMAGEOVERTIME_NUM_STATS; nStat++)
             {
@@ -2189,7 +2189,7 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
                     CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(lTargets[nTarget]);
                     if (pTarget)
                     {
-                        if ((bApplyToCorpses || (!pTarget->GetStatus(STATUS_STUNNED) && !pTarget->GetStatus(STATUS_KNOCKED_DOWN))) && (bIncludeApplier || pCreature != pTarget))
+                        if ((bApplyToCorpses || (!pTarget->GetIsStunnedOrKnockedDown())) && (bIncludeApplier || pCreature != pTarget))
                         {
                             BOOL bSameArea = TRUE;
                             if (bCombatAreaOnly > 0)
@@ -2734,7 +2734,7 @@ int CEffectListHandler::OnApplyEffectRingOut(CGameObject* pObject, CGameEffect* 
 {
     CCreature* pCreature = pObject->AsCCreature();
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pEffect && pCreature && !pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+    if (pEffect && pCreature && !pCreature->GetIsStunnedOrKnockedDown())
     {
         CObjectId oidSource = pCreature->m_pKnockbackInfo->m_oidKnockbackSource;
         CCreature* pSource = g_pAppBase->GetCampaign()->GetCreature(oidSource);
@@ -4374,7 +4374,7 @@ int CEffectListHandler::OnApplyEffectStatBattery(CGameObject* pObject, CGameEffe
     if (pObject != NULL && pObject->AsCCreature() != NULL && pEffect != NULL)
     {
         CCreature* pCreature = pObject->AsCCreature();
-        if (!pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+        if (!pCreature->GetIsStunnedOrKnockedDown())
         {
             int nRow = pEffect->GetRowIndex();
             if (nRow >= 0 && !pCreature->GetStatus(STATUS_STAT_BATTERY))
@@ -4902,7 +4902,7 @@ int CEffectListHandler::OnApplyEffectModStatPercentageBased(CGameObject* pObject
         return DELETE_EFFECT;
     }
     CCreature* pCreature = pObject->AsCCreature();
-    if (!pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+    if (!pCreature->GetIsStunnedOrKnockedDown())
     {
         C2DA* pStatModify = g_pRules->m_p2DArrays->Get2DA(TWODA_STATMODIFY);
         int nRow = pEffect->GetRowIndex();

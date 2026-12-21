@@ -578,7 +578,7 @@ void CCombatAnimation::PlayReadyAnimation(float fBlend)
             g_pAppBase->GetCombat()->m_pCombatStyles->DeactivateBlocking(0, m_pCreature, FALSE);
         }
     }
-    if (!m_pCreature->GetStatus(STATUS_STUNNED) && !m_pCreature->GetStatus(STATUS_KNOCKED_DOWN) && (!m_pCreature->GetStatus(STATUS_HELPLESS) || m_pCreature->GetStatus(STATUS_PARALYZED_READY) || m_pCreature->GetStatus(STATUS_NO_TRANSFORMATION)) && !m_pCreature->GetStatus(STATUS_BLOCKING) && !m_pCreature->GetStatus(STATUS_EVASION) && (m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_TRANSITION || (!m_pCreature->m_bCombatAITargetted && m_cAdvAnimQueue.NumberOfAnimsPlaying() <= 0)))
+    if (!m_pCreature->GetIsStunnedOrKnockedDown() && (!m_pCreature->GetStatus(STATUS_HELPLESS) || m_pCreature->GetStatus(STATUS_PARALYZED_READY) || m_pCreature->GetStatus(STATUS_NO_TRANSFORMATION)) && !m_pCreature->GetStatus(STATUS_BLOCKING) && !m_pCreature->GetStatus(STATUS_EVASION) && (m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_TRANSITION || (!m_pCreature->m_bCombatAITargetted && m_cAdvAnimQueue.NumberOfAnimsPlaying() <= 0)))
     {
         float fSpeed = 1.0f;
         m_pCreature->ToggleWeaponStreak(FALSE);
@@ -1866,7 +1866,6 @@ int CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, in
     {
         g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->RemoveCutsceneMove(m_pCreature->m_nCutsceneMove, TRUE, FALSE);
     }
-
     int nFlags = cElement.m_bHold;
     BOOL bShared = FALSE;
     if (cElement.m_nType == COMBAT_ANIM_TYPE_KNOCKBACK && !m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
@@ -1877,7 +1876,7 @@ int CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, in
     {
         return FALSE;
     }
-    if (cElement.m_bInputBased && (CCombatStyles::QUEUE_RULES & QUEUE_RULE_NO_REPEAT) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() == cElement.m_nInput && !cElement.m_bCombo && cElement.m_nType != COMBAT_ANIM_TYPE_BLOCK && cElement.m_nType != COMBAT_ANIM_TYPE_NEUTRAL)
+    if (cElement.m_bInputBased && (CCombatStyles::QUEUE_RULES & QUEUE_RULE_NO_REPEAT) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() == cElement.GetInput() && !cElement.m_bCombo && cElement.m_nType != COMBAT_ANIM_TYPE_BLOCK && cElement.m_nType != COMBAT_ANIM_TYPE_NEUTRAL)
     {
         if (m_pCreature->AsCPlayerCreature())
         {
@@ -1885,7 +1884,7 @@ int CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, in
         }
         return FALSE;
     }
-    if (cElement.m_bInputBased && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() >= 2 && (CCombatStyles::QUEUE_RULES & QUEUE_RULE_KEEP_FIRST) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() != cElement.m_nInput && !cElement.m_bCombo)
+    if (cElement.m_bInputBased && m_cAdvAnimQueue.NumberOfInputBasedMovesOnQueue() >= 2 && (CCombatStyles::QUEUE_RULES & QUEUE_RULE_KEEP_FIRST) && m_cAdvAnimQueue.GetInputOfLastInputBasedMove() != cElement.GetInput() && !cElement.m_bCombo)
     {
         m_cAdvAnimQueue.RemoveAllButFirstInputBasedMoveAndFollowUp();
     }
@@ -1904,14 +1903,12 @@ int CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, in
     if (m_cAdvAnimQueue.NumberOfAnimsPlaying() > 0 && !m_cAdvAnimQueue.GetHeadTransition())
     {
         BOOL bValid = TRUE;
-        while (TRUE)
+        BOOL bDone = FALSE;
+        while (!bDone)
         {
             if (!bValid)
             {
-                if (!m_pCreature->GetIsStunnedOrKnockedDown())
-                {
-                    Reset(FALSE, FALSE);
-                }
+                Reset(FALSE, FALSE);
                 return FALSE;
             }
             const char* szName = NULL;
@@ -1922,9 +1919,9 @@ int CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, in
             if (szName != NULL)
             {
                 strncmp(szName + strlen(szName) - 4, "tran", 4);
-                break;
+                bDone = TRUE;
             }
-            if (m_cAdvAnimQueue.GetHeadAnimation() == -1)
+            else if (m_cAdvAnimQueue.GetHeadAnimation() == -1)
             {
                 bValid = m_cAdvAnimQueue.ResynchAnimQueue();
             }
@@ -1963,6 +1960,9 @@ int CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, in
     AddFollowUpAnimationsToQueue(cElement.m_nAnimation, cElement.m_nStyle, cElement.m_nStyleLevel, cElement.m_nType, bShared, cElement.m_nReserved4);
     return TRUE;
 }
+
+
+
 
 // PC 0x00444150
 void CCombatAnimation::PlayDeathAnimation(int nAnimation)

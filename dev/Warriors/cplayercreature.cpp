@@ -1926,7 +1926,7 @@ void CPlayerCreature::Update()
             pHead->SetForceAnimate(true);
         }
     }
-    if (!m_nCombatState && !m_bLevelUpDisabled && !GetStatus(STATUS_STUNNED) && !GetStatus(STATUS_KNOCKED_DOWN) &&
+    if (!m_nCombatState && !m_bLevelUpDisabled && !GetIsStunnedOrKnockedDown() &&
         !m_pTriggerList->GetCombatActiveAreaCount(CObjectId::INVALID_ID))
     {
         // out of combat the player takes his own form again
@@ -2202,7 +2202,7 @@ void CPlayerCreature::SetHenchmanLocationOnConversation(CObjectId oidSpeaker)
 BOOL CPlayerCreature::HandleHenchmanResurrection(CCreature* pHenchman)
 {
     BOOL bResult = FALSE;
-    if ((m_nCombatState && !m_pCamTransitionManager->m_bInvulnerable) || GetStatus(STATUS_STUNNED) || GetStatus(STATUS_KNOCKED_DOWN))
+    if ((m_nCombatState && !m_pCamTransitionManager->m_bInvulnerable) || GetIsStunnedOrKnockedDown())
     {
         return bResult;
     }
@@ -2389,7 +2389,7 @@ void CFeedbackAccumulator::ProcessFeedback(CCreature* pCreature)
 // PC 0x004E6D20
 void CPlayerCreature::PlayHenchmanSupportTransitionAnimation(int bEnter, CCreature* pHenchman)
 {
-    if (!pHenchman->GetStatus(STATUS_STUNNED) && !pHenchman->GetStatus(STATUS_KNOCKED_DOWN))
+    if (!pHenchman->GetIsStunnedOrKnockedDown())
     {
         CCombatAnimationElement cElement;
         int nAnimation = ANIMATION_HENCHMAN_SUPPORT_ENTER;
@@ -3203,60 +3203,83 @@ void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger cons
             GetPlayerControl()->SetEnabled(FALSE);
         }
     }
-    if (!GetPlayerControl()->m_bEnabled)
+    if (GetPlayerControl()->m_bEnabled)
     {
-        GetPlayerControl()->UpDown(0.0f);
-        GetPlayerControl()->LeftRight(0.0f);
-        return;
-    }
-    if (fMoveX == 0.0f && fMoveY == 0.0f)
-    {
-        if (m_nDriveState == 1)
+        if (fMoveX == 0.0f && fMoveY == 0.0f)
         {
-            ClearAllActions();
-        }
-        m_nDriveState = 0;
-    }
-    else
-    {
-        m_nSelectionNth = 0;
-        if (m_nDriveState != 1)
-        {
-            if (m_nDriveState == 0)
+            if (m_nDriveState == 1)
             {
                 ClearAllActions();
-                if (GetAIActive())
-                {
-                    AddAction(ACTION_DRIVE, 0xFFFF);
-                }
             }
-            GetPlayerControl()->UpDown(0.0f);
-            GetPlayerControl()->LeftRight(0.0f);
+            m_nDriveState = 0;
+            if (GetStatus(STATUS_EVASION))
+            {
+                return;
+            }
+            if (GetStatus(STATUS_NO_PLAYER_MOVE))
+            {
+                if (g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BLOCK_BUTTON ||
+                    g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BOTH)
+                {
+                    DoEvasion(fMoveY, -fMoveX, FALSE);
+                }
+                GetPlayerControl()->UpDown(0.0f);
+                GetPlayerControl()->LeftRight(0.0f);
+                if (!m_nCombatState)
+                {
+                    g_pAppBase->GetAIMaster()->SetOnClickDeadTime(1000);
+                }
+                return;
+            }
+            GetPlayerControl()->UpDown(fMoveX);
+            GetPlayerControl()->LeftRight(fMoveY);
+            return;
+        }
+        else
+        {
+            m_nSelectionNth = 0;
+            if (m_nDriveState != 1)
+            {
+                if (m_nDriveState == 0)
+                {
+                    ClearAllActions();
+                    if (GetAIActive())
+                    {
+                        AddAction(ACTION_DRIVE, 0xFFFF);
+                    }
+                }
+                GetPlayerControl()->UpDown(0.0f);
+                GetPlayerControl()->LeftRight(0.0f);
+                return;
+            }
+            if (GetStatus(STATUS_EVASION))
+            {
+                return;
+            }
+            if (GetStatus(STATUS_NO_PLAYER_MOVE))
+            {
+                if (g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BLOCK_BUTTON ||
+                    g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BOTH)
+                {
+                    DoEvasion(fMoveY, -fMoveX, FALSE);
+                }
+                GetPlayerControl()->UpDown(0.0f);
+                GetPlayerControl()->LeftRight(0.0f);
+                if (!m_nCombatState)
+                {
+                    g_pAppBase->GetAIMaster()->SetOnClickDeadTime(1000);
+                }
+                return;
+            }
+            GetPlayerControl()->UpDown(fMoveX);
+            GetPlayerControl()->LeftRight(fMoveY);
             return;
         }
     }
-    if (GetStatus(STATUS_EVASION))
-    {
-        return;
-    }
-    if (GetStatus(STATUS_NO_PLAYER_MOVE))
-    {
-        if (g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BLOCK_BUTTON ||
-            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BOTH)
-        {
-            DoEvasion(fMoveY, -fMoveX, FALSE);
-        }
-        GetPlayerControl()->UpDown(0.0f);
-        GetPlayerControl()->LeftRight(0.0f);
-        if (!m_nCombatState)
-        {
-            g_pAppBase->GetAIMaster()->SetOnClickDeadTime(1000);
-        }
-        return;
-    }
-    GetPlayerControl()->UpDown(fMoveX);
-    GetPlayerControl()->LeftRight(fMoveY);
+    GetPlayerControl()->UpDown(0.0f);
+    GetPlayerControl()->LeftRight(0.0f);
 }
+
 
 // PC 0x004EC620
 void CPlayerCreature::RestoreHenchmanStats(int nHenchman)
@@ -3346,7 +3369,7 @@ int CPlayerCreature::GetStyleIndexOfStyleID(unsigned long nStyleID)
 void CPlayerCreature::PlaySoundSetOnHenchman(int nEntry)
 {
     CCreature* pHenchman = GetHenchmanObject(m_nCurrentHenchman);
-    if (pHenchman && !pHenchman->GetStatus(STATUS_STUNNED) && !pHenchman->GetStatus(STATUS_KNOCKED_DOWN) && pHenchman->IsActive())
+    if (pHenchman && !pHenchman->GetIsStunnedOrKnockedDown() && pHenchman->IsActive())
     {
         pHenchman->GetCGameObject_SoundSource()->PlaySoundSet(nEntry);
     }
@@ -4782,29 +4805,6 @@ void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsi
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

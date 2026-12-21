@@ -1382,7 +1382,7 @@ void CCombatAI::Reset()
     if (!m_pCreature->m_bCombatAITargetted)
     {
         CCreature* pCreature = m_pCreature;
-        if (pCreature != NULL && !pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+        if (pCreature != NULL && !pCreature->GetIsStunnedOrKnockedDown())
         {
             CleanMovementVariables();
         }

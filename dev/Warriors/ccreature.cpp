@@ -580,21 +580,25 @@ BOOL CCreature::GetUseRange(unsigned long oidObject, Vector& vUsePosition, float
             {
                 CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
                 vUsePosition = pWalkTo->GetWorldPosition(pPlaceable->m_cPositional.m_vPosition, pObject->AsCArtPlaceable()->GetAuroraOrientation());
-                return TRUE;
             }
-            vUsePosition = pObject->AsCArtPlaceable()->m_cPositional.m_vPosition;
+            else
+            {
+                vUsePosition = pObject->AsCArtPlaceable()->m_cPositional.m_vPosition;
+            }
             return TRUE;
         }
         case OBJECT_TYPE_TRIGGER:
         {
-
-            if (pObject->AsCTrigger()->GetIsAreaTransition())
+            CTrigger* pTrigger = pObject->AsCTrigger();
+            if (pTrigger->GetIsAreaTransition())
             {
-                vUsePosition = pObject->AsCTrigger()->GetPosition();
-                return TRUE;
+                vUsePosition = pTrigger->GetPosition();
             }
-            pObject->AsCTrigger()->CalculateNearestPoint(GetPosition(), &vUsePosition);
-            fUseRange += TRIGGER_USE_RANGE_EXTRA;
+            else
+            {
+                pTrigger->CalculateNearestPoint(GetPosition(), &vUsePosition);
+                fUseRange += TRIGGER_USE_RANGE_EXTRA;
+            }
             return TRUE;
         }
         default:
@@ -970,10 +974,6 @@ int CCreature::GetRequirementForStyle(int nStyle, int nStat, int* pNoStat)
     return nCondition;
 }
 
-
-
-
-
 // PC 0x004B8030
 void CCreature::DisableCreatureCombatAI(int bDisable)
 {
@@ -1215,6 +1215,10 @@ int CCreature::SetOrientation(Vector vOrient, int bInstant, int nTurnDirection, 
 //
 //
 //
+//
+//
+//
+//
 // The values of the functions below
 #define STATUS_WOUNDED          50
 
@@ -1256,10 +1260,6 @@ void AnimEventDoDeath(CAurObject* pObject, char* szEvent, void* pUserData, void*
 // the walk along a path, frame by frame
 #define WALK_MAX_FRAME_TIME             0.1f
 #define WALK_TURN_SPEED                 15.0f
-//
-//
-//
-//
 
 // PC 0x004C6DD0
 void CCreature::UpdateOrientation()
@@ -9631,7 +9631,6 @@ BOOL CCreature::AttachAreaStuntModel()
 //
 //
 //
-//
 
 // PC 0x004BC7F0
 void CCreature::LookAtNearestObject()
@@ -9777,7 +9776,6 @@ float CCreature::ModifyDamageTaken(int nDamageType, float fDamage, unsigned long
         int nResistance = pStyle ? pStyle->GetResistances(nEffectType, oidCreator) : 0;
         fDamage = fDamage - nResistance * fDamage * 0.01f;
     }
-
     if (m_cStatusList.HasStatus(STATUS_BLOCKING))
     {
         if (AsCPlayerCreature())
@@ -9787,10 +9785,15 @@ float CCreature::ModifyDamageTaken(int nDamageType, float fDamage, unsigned long
         if (!bIgnoreBlock)
         {
             // What the block of the style takes off
-            int nAnimation = g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetStyleStorage(GetCurrentStyle())->GetMove(0)->m_nAnimation;
-            if (nAnimation != -1 && g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->GetStyleStorage(GetCurrentStyle())->m_bUseDefault)
+            CStyleTreeStorage* pStyleTree = g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree();
+            int nAnimation = pStyleTree->GetStyleStorage(GetCurrentStyle())->GetMove(0)->m_nAnimation;
+            if (nAnimation != -1)
             {
-                nAnimation += g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->m_pSharedAnimStorage->m_nNumMoves;
+                CStyleTreeStorage* pStyleTree = g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree();
+                if (pStyleTree->GetStyleStorage(GetCurrentStyle())->m_bUseDefault)
+                {
+                    nAnimation += g_pAppBase->GetCombat()->GetCombatStyles()->GetStyleTree()->m_pSharedAnimStorage->m_nNumMoves;
+                }
             }
             int nReduction = 0;
             float fBlock;
@@ -9799,49 +9802,46 @@ float CCreature::ModifyDamageTaken(int nDamageType, float fDamage, unsigned long
             case CREATURE_STAT_HEALTH:
                 fBlock = (float)g_pAppBase->GetCombat()->GetMoveHealthDamage(nAnimation, GetCurrentStyle());
                 nReduction = (int)(fBlock * GetCurrentStyleDescriptor()->m_fHealthBlockModifier);
-                nBlocked = nReduction;
                 break;
             case CREATURE_STAT_CHI:
                 fBlock = (float)g_pAppBase->GetCombat()->GetMoveChiDamage(nAnimation, GetCurrentStyle());
                 nReduction = (int)(fBlock * GetCurrentStyleDescriptor()->m_fChiBlockModifier);
-                nBlocked = nReduction;
                 break;
             case CREATURE_STAT_FOCUS:
                 fBlock = (float)g_pAppBase->GetCombat()->GetMoveFocusDamage(nAnimation, GetCurrentStyle());
                 nReduction = (int)(fBlock * GetCurrentStyleDescriptor()->m_fFocusBlockModifier);
-                nBlocked = nReduction;
                 break;
             case CREATURE_STAT_DRUNK:
                 fBlock = (float)g_pAppBase->GetCombat()->GetMoveDrunkDamage(nAnimation, GetCurrentStyle());
                 nReduction = (int)(fBlock * GetCurrentStyleDescriptor()->m_fDrunkBlockModifier);
-                nBlocked = nReduction;
                 break;
             }
+            nBlocked = nReduction;
         }
     }
-
     if (nBlocked < fDamage)
     {
         float fTaken = fDamage;
         switch (nDamageType)
         {
-        case CREATURE_STAT_CHI:
-            if (m_fChi - fDamage < 0.0f)
-            {
-                fTaken = m_fChi;
-            }
-            break;
         case CREATURE_STAT_DRUNK:
             if (m_fDrunk - fDamage < 0.0f)
             {
                 fTaken = m_fDrunk;
             }
             break;
+        case CREATURE_STAT_CHI:
+            if (m_fChi - fDamage < 0.0f)
+            {
+                fTaken = m_fChi;
+            }
+            break;
         }
         if (fTaken > 0.0f && AsCPlayerCreature())
         {
-            fTaken = AsCPlayerCreature()->m_cAmulet.AdjustDamage(fTaken, nDamageType) * g_pAppBase->GetGameOptions()->m_afDamageTakenModifier[g_pAppBase->GetGameOptions()->m_nCombatDifficulty];
-            return fTaken > 1.0f ? fTaken : 1.0f;
+            fTaken = AsCPlayerCreature()->m_cAmulet.AdjustDamage(fTaken, nDamageType);
+            fTaken *= g_pAppBase->GetGameOptions()->m_afDamageTakenModifier[g_pAppBase->GetGameOptions()->m_nCombatDifficulty];
+            fTaken = max(fTaken, 1.0f);
         }
         return fTaken;
     }

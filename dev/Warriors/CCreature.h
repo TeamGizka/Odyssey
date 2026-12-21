@@ -64,7 +64,7 @@ enum ECreatureEmotions
 #define POWERUP_PICKUP_RANGE            0.5f
 #define POWERUP_WAIT_FRAMES             165
 #define CREATURE_USE_RANGE              0.6f
-#define CREATURE_USE_RANGE_EXTRA        0.9f
+#define CREATURE_USE_RANGE_EXTRA        (CREATURE_USE_RANGE * 1.5f)
 #define TRIGGER_USE_RANGE_EXTRA         0.5f
 #define LIPSYNC_VISEME_TIME             (1.0f / 30.0f)
 

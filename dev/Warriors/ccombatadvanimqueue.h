@@ -57,6 +57,11 @@ public:
         }
     }
 
+    int GetInput()
+    {
+        return m_nInput;
+    }
+
     int m_nAnimation;                       // +0
     int m_nReserved4;                       // +4, not named yet
     int m_nStyle;                           // +8

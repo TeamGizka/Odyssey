@@ -73,11 +73,6 @@ public:
     BOOL PlayVOCue(CVOSoundBank* pBank, CSoundCue* pCue, const CExoString& sCue, int* pPlaying);
     CSoundCue* PublicGetSoundCue(unsigned long nCue);
 
-    int GetNumSoundCues()
-    {
-        return m_lSoundCues.num;
-    }
-
     CGameObject* m_pParent;
     CSoundSet* m_pSoundSet;
     CExoArrayList<CSoundCue*> m_lSoundCues;

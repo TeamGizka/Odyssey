@@ -2010,7 +2010,7 @@ void CCombatStyles::ExecuteMovement(float fSideways, float fForward, CPlayerCrea
             }
         }
     }
-    else if (pCreature->m_pCombatAnimation->IsMovementAllowed() && !pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+    else if (pCreature->m_pCombatAnimation->IsMovementAllowed() && !pCreature->GetIsStunnedOrKnockedDown())
     {
         g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPlayerControl()->UpDown(-fForward);
         g_pAppBase->GetCampaign()->GetPlayerCreature()->GetPlayerControl()->LeftRight(fSideways);
@@ -2214,8 +2214,8 @@ int CCombatStyles::DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation,
     unsigned int nInput = pMove->m_nInput;
     if (nInput != 0)
     {
-        int nMove;
         int nPreviousMove = pMove->m_nPreviousMove;
+        int nMove;
         if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pCombatAnimation->IsAnimationPlaying() == TRUE)
         {
             nMove = DoMoveLookup(nInput, nPreviousMove, pMove->m_nCharge, FALSE, pnAnimation, pCreature);
@@ -2227,17 +2227,17 @@ int CCombatStyles::DoMoveResolution(CSimpleMoveStorage* pMove, int* pnAnimation,
         else
         {
             nMove = DoMoveLookup(nInput, nPreviousMove, pMove->m_nCharge, FALSE, pnAnimation, pCreature);
-            if (nMove == MOVE_NONE)
-            {
-                return MOVE_NONE;
-            }
         }
-        pMove->m_nPreviousMove = nMove;
-        CheckMonitoredCombo(nMove);
-        return nMove;
+        if (nMove != MOVE_NONE)
+        {
+            pMove->m_nPreviousMove = nMove;
+            CheckMonitoredCombo(nMove);
+            return nMove;
+        }
     }
     return MOVE_NONE;
 }
+
 
 // PC 0x0044C4A0
 int CCombatStyles::ExecuteCutSceneMoveByLineNumber(int nLineNumber, CCreature* pPerformer, CCreature* pTarget, int bInterruptible)

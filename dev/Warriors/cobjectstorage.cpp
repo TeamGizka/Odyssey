@@ -313,7 +313,7 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
         {
             if (pObject->AsCCreature())
             {
-                if (pObject->AsCCreature()->GetStatus(STATUS_STUNNED) || pObject->AsCCreature()->GetStatus(STATUS_KNOCKED_DOWN))
+                if (pObject->AsCCreature()->GetIsStunnedOrKnockedDown())
                 {
                     continue;
                 }
@@ -470,19 +470,19 @@ int CObjectStorageLists::GetAllInRange(const Vector& vPosition, float fRange, CO
 // PC 0x0045FAF0
 CGameObject* CObjectStorageLists::GetNext(unsigned int& nIterator)
 {
-    for (; nIterator < m_nStaticList + m_nDynamicList; nIterator++)
+    CGameObject* pObject = NULL;
+    while (nIterator < m_nStaticList + m_nDynamicList && m_pObjects[nIterator])
     {
-        if (!m_pObjects[nIterator])
-        {
-            break;
-        }
         if (!(m_pObjects[nIterator]->GetId().m_nId & CObjectId::MASK_DELETED))
         {
-            return m_pObjects[nIterator++];
+            pObject = m_pObjects[nIterator++];
+            break;
         }
+        nIterator++;
     }
-    return NULL;
+    return pObject;
 }
+
 
 // PC 0x0045FB40
 CGameObject* CObjectStorageLists::GetElementAt(unsigned int nIndex)
