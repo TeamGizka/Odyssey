@@ -68,14 +68,14 @@ void CTask::SetComplete(BOOL bComplete)
                 }
                 else
                 {
-                    m_pTaskGroup->m_pQuest->GetTaskGroup(m_nNextTaskGroup)->SetActive(TRUE);
+                    CTaskGroup* pTaskGroup = m_pTaskGroup;
+                    CQuest* pQuest = pTaskGroup->m_pQuest;
+                    pQuest->GetTaskGroup(m_nNextTaskGroup)->SetActive(TRUE);
                 }
             }
         }
     }
 }
-
-
 // PC 0x00459AD0
 void CTaskGroup::SetComplete(BOOL bComplete)
 {

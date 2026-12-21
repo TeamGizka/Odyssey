@@ -1794,7 +1794,8 @@ int CVirtualMachineDebuggerInstance::SpawnDebugger()
     m_pDebugInputMessageBuffer = new char[VM_DEBUG_MESSAGE_BUFFER_SIZE];
     m_pDebugOutputMessageBuffer = new char[VM_DEBUG_MESSAGE_BUFFER_SIZE];
 
-    if (m_pVMachine->m_pCommandImplementer->DebugGUIStart() == TRUE)
+    CVirtualMachine* pVMachine = m_pVMachine;
+    if (pVMachine->m_pCommandImplementer->DebugGUIStart() == TRUE)
     {
         CExoString sScriptName = m_pVMachine->m_aScripts[m_pVMachine->GetCurrentScript()].m_sName;
         if (m_cDebugLoader.m_bLoaded == TRUE)
@@ -1815,7 +1816,6 @@ int CVirtualMachineDebuggerInstance::SpawnDebugger()
     }
     return FALSE;
 }
-
 // PC 0x0069BF10
 BOOL CVirtualMachineDebuggerInstance::DebuggerSingleStep(BOOL bStepOver)
 {

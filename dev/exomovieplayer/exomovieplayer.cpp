@@ -910,14 +910,14 @@ int CExoMoviePlayer::PlayBink(const CResRef& cMovie)
 // PC 0x006800F0
 void CExoMoviePlayer::StopMovie()
 {
-    m_cBuffer.Clear();
+    CMovieBuffer* pBuffer = &m_cBuffer;
+    pBuffer->Clear();
     if (m_bPlaying)
         StopBink();
     m_nReserved44 = 0;
     RemoveInputClass();
     g_pAppBase->ResetIdleTime();
 }
-
 // PC 0x00680150
 CExoMoviePlayer::~CExoMoviePlayer()
 {
