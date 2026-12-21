@@ -5148,7 +5148,8 @@ void CPanelOptionsFeedback::WriteOptions()
             case 0x12342:
             {
                 CTlkFile* pTlkFile = g_pExoBase->GetTlkTable()->m_pTlkFile[0];
-                g_pAppBase->GetGameOptions()->m_bGore = (pTlkFile != NULL && pTlkFile->m_header.LanguageType == 0) ? bToggled : FALSE;
+                CGameOptions* pGameOptions = g_pAppBase->GetGameOptions();
+                pGameOptions->m_bGore = (pTlkFile != NULL && pTlkFile->m_header.LanguageType == 0) ? bToggled : FALSE;
                 break;
             }
             case 0xA81E:
@@ -5158,7 +5159,6 @@ void CPanelOptionsFeedback::WriteOptions()
     }
     g_pAppBase->GetGameOptions()->m_nSubtitles = m_lblSubtitle.m_nUserData;
 }
-
 const unsigned int CPanelOptionsControl::aButtonStrRefLabels[NUM_CONTROL_OPTIONS] =
 {
     0x1FC63, 0x1FC64, 0x1FC65, 0x1FC66, 0x1FC67

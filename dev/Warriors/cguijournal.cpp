@@ -1057,7 +1057,8 @@ void CGuiJournal::OnQuestSelect(CGuiControl* pControl, long nParam)
                     {
                         for (int nTask = 0; nTask < nTasks; nTask++)
                         {
-                            if (pGroup->GetTask(nTask)->m_bComplete)
+                            CTask* pGroupTask = pGroup->GetTask(nTask);
+                            if (pGroupTask->m_bComplete)
                             {
                                 nCompleteTask = nTask;
                                 break;
@@ -1112,7 +1113,6 @@ void CGuiJournal::OnQuestSelect(CGuiControl* pControl, long nParam)
         m_bTasksChanged = TRUE;
     }
 }
-
 // PC 0x0052EC10
 void CGuiJournal::LoadJournal()
 {

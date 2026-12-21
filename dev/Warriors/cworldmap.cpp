@@ -1106,7 +1106,8 @@ void CPanelWorldMap::DisplayAreaMap(int bShow, int bAnimate, int nArea)
             m_lblAreaMap.m_cEventScheduler.AddEventMove(m_lblAreaMap.m_cExtent, cExtent, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_lblAreaMap.m_cEventScheduler.AddEventMove(cExtent, m_cAreaMapExtent, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_lblAreaMap.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_lblTitleArea.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
+            CGuiEventScheduler* pEventScheduler = &m_lblTitleArea.m_cEventScheduler;
+            pEventScheduler->AddEventFade(0.0f, 1.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
             CExoString sActiveArea;
             CExoString sTag;
             sActiveArea = g_pAppBase->GetCampaign()->GetActiveArea()->m_sTag;
@@ -1155,7 +1156,6 @@ void CPanelWorldMap::DisplayAreaMap(int bShow, int bAnimate, int nArea)
         }
     }
 }
-
 // PC 0x0058E6E0
 void CPanelWorldMap::DisplayWorldMap(int bShow, int bAnimate)
 {

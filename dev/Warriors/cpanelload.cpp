@@ -1359,7 +1359,8 @@ CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     m_btnLoad.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelLoad::OnEnter);
     m_btnLoad.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelLoad::OnExit);
     InitControl(m_btnBack, "ButtonBack", TRUE);
-    if (g_pAppBase->m_pGuiManager->IsGameSceneSaved())
+    CManagerWarriors* pGuiManager = g_pAppBase->m_pGuiManager;
+    if (pGuiManager->IsGameSceneSaved())
     {
         CGuiControl* pBack = &m_btnBack;
         CGuiButton* pButton = pBack->AsButton();

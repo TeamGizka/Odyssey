@@ -1213,9 +1213,10 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowUpdateCommands(int nActiveC
         sLineNumber.Format("%d", nWatchEntry);
         CExoString sVariableName = "OBJECT_SELF";
         CExoString sVariableValue;
-        if (m_pVMachine->m_pCommandImplementer->m_bValidObjectRunScript == TRUE)
+        CVirtualMachine* pVMachine = m_pVMachine;
+        if (pVMachine->m_pCommandImplementer->m_bValidObjectRunScript == TRUE)
         {
-            sVariableValue.Format("%08x", m_pVMachine->m_pCommandImplementer->m_oidObjectRunScript);
+            sVariableValue.Format("%08x", pVMachine->m_pCommandImplementer->m_oidObjectRunScript);
         }
         else
         {
@@ -1270,13 +1271,13 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowUpdateCommands(int nActiveC
         }
     }
 }
-
 // PC 0x0069AC90
 void CVirtualMachineDebuggerInstance::SendLabelsAndKeywords()
 {
     for (int nEngineStructure = 0; nEngineStructure < 10; nEngineStructure++)
     {
-        CExoString sStructureName = m_pVMachine->m_pCommandImplementer->GetGameDefinedStructureName(nEngineStructure);
+        CVirtualMachine* pVMachine = m_pVMachine;
+        CExoString sStructureName = pVMachine->m_pCommandImplementer->GetGameDefinedStructureName(nEngineStructure);
         int nLength = sStructureName.GetLength();
         if (nLength > 0)
         {
@@ -1355,7 +1356,6 @@ void CVirtualMachineDebuggerInstance::SendLabelsAndKeywords()
                                                                   m_nDebugOutputMessageSize);
     }
 }
-
 // PC 0x0069AF40
 template void CResHelper<CResNDB, 2065>::SetResRef(const CResRef& cResRef, int bRequest);
 

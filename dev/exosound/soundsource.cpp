@@ -1409,7 +1409,8 @@ void CSoundSource::SetParameterControl(CSoundCue* pCue, CExoString sParameter, f
             char* szParameter = sParameter.CStr();
             if (pPCCue->m_nNotification != -1)
             {
-                CSoundProperties* pProperties = pPCCue->m_pVariation->m_pProperties;
+                CSoundVariation* pVariation = pPCCue->m_pVariation;
+                CSoundProperties* pProperties = pVariation->m_pProperties;
                 if (!_stricmp(szParameter, "Pitch"))
                 {
                     if (pProperties->m_nLoopCount == SOUND_LOOP_FOREVER && pProperties->m_nPitch != 0)
@@ -1447,7 +1448,6 @@ void CSoundSource::SetParameterControl(CSoundCue* pCue, CExoString sParameter, f
         }
     }
 }
-//
 //
 
 // PC 0x00676D00
