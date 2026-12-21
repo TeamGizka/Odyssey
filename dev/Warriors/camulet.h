@@ -34,7 +34,7 @@ public:
     int GetMaxNumOpenSlots();
     int GetNumEmptySlots();
     void ResolveCombatGems(int bEquip);
-    void SetState(int nState);
+    void SetState(int nState); unsigned char GetState() { return m_nType; }
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
 
     BOOL m_bActive;                                     // +4
