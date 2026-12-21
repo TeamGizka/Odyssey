@@ -15,7 +15,7 @@ CWaveBank::CWaveBank()
     {
         memset(m_pData, 0, sizeof(CWaveBankData));
         m_pData->m_nNumWaves = 0;
-        m_pData->m_bReserved41 = false;
+        m_pData->m_bPrepared = false;
         m_pData->m_bStreamed = false;
     }
     m_pBuffer = NULL;

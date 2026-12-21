@@ -7994,3 +7994,8 @@ void SOUNDAPI_UpdateAllSamples()
     }
     LeaveCriticalSection(&s_cCriticalSection);
 }
+
+// Nothing is deferred on this platform
+void SOUNDAPI_CommitDeferred3D()
+{
+}

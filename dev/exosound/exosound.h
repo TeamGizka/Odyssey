@@ -6,6 +6,7 @@ class CAurCamera;
 #include "../Math3D/math3d.h"
 #include "../Warriors/cobjectid.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define SOUND_LIMITER_CATEGORIES 5
@@ -24,7 +25,11 @@ class CAurCamera;
 #define SOUND_PARAM_VOLUME              1
 #define SOUND_PARAM_FREQUENCY           3
 #define SOUND_PARAM_BASE_FREQUENCY      4
+#define SOUND_PARAM_LENGTH              5
 #define SOUND_PARAM_POSITION            6
+
+// The notification of a sound that has stopped
+#define SOUND_NOTIFY_STOPPED            -1
 
 class CSoundBank;
 class CSoundCue;
@@ -166,13 +171,17 @@ struct CSoundDelay
     CSoundBank* m_pSoundBank;               // +0
     CSoundSource* m_pSource;                // +4
     _PCSoundCue* m_pCue;                    // +8
+    unsigned long m_nStart;                 // +12, when it was last played
+    unsigned long m_nDelay;                 // +16
+    unsigned long m_nMaxDelay;              // +20
+    unsigned long m_nLength;                // +24, of the sound itself
 };
 
 // A sound that fades out before it is stopped
 struct CSoundFade
 {
     unsigned long m_nNotification;          // +0
-    int m_nSteps;                           // +4
+    unsigned int m_nSteps;                  // +4
     int m_nVolume;                          // +8
 };
 
@@ -204,7 +213,7 @@ struct CWaveBankData
     unsigned int m_nNumWaves;               // +32
     struct CWaveData* m_pWaves;             // +36
     bool m_bStreamed;                       // +40, the waves are read from the file while they play
-    bool m_bReserved41;                     // +41, not named yet
+    bool m_bPrepared;                       // +41
 };
 
 // A wave of a wave bank (284 bytes)
@@ -213,7 +222,7 @@ struct CWaveData
     unsigned char m_pReserved0[4];          // +0, not named yet
     char m_szName[272];                     // +4, name inferred: the file name of the wave
     unsigned long m_nSound;                 // +276
-    unsigned char m_pReserved280[4];        // +280, not named yet
+    unsigned long m_nLastUsed;              // +280
 };
 
 class CWaveBank
@@ -245,6 +254,8 @@ public:
     BOOL Activate(const CExoString& sPath, int bVoiceOver);
     void SetName(const CExoString& sName) { m_sName = sName; }
     CSoundBankData* GetData() { return m_pData; }
+    // PC 0x00668C90
+    int IsPrepared() { if (m_pData) return m_pData->m_pWaveBankData->m_bPrepared; return FALSE; }
     void ShutDown();
     void AddCue(CSoundCueBank* pCueBank);
 
@@ -342,6 +353,11 @@ void SOUNDAPI_Unload(unsigned long nSound);
 void SOUNDAPI_PauseAll(bool bPause);
 void SOUNDAPI_Pause(unsigned long nSound, bool bPause);
 void SOUNDAPI_UpdateAllStreams();
+void SOUNDAPI_CommitDeferred3D();
+void SOUNDAPI_UpdateAllSamples();
+void SOUNDAPI_UpdateNotifications();
+unsigned long SOUNDAPI_GetNotification(int* pnType, _PCSoundCue** ppCue, void** ppUserData);
+void SOUNDAPI_JitterVolumes();
 unsigned long SOUNDAPI_GetStatus(unsigned long nSound);
 void SOUNDAPI_LoadSoundFlags(unsigned long nFlags);
 // A vector as the sound library takes it
@@ -538,7 +554,7 @@ public:
     CExoArrayList<CSoundDelay*> m_lInterruptedCues; // +528, name inferred: played again when the audio starts
     bool m_bRestartCues;                    // +540
     CExoArrayList<CSoundDelay*> m_lDelayedCues; // +544
-    int m_nReserved556;                     // +556, not named yet
+    unsigned long m_nLastDelayUpdate;       // +556
     CExoArrayList<_PCSoundCue*> m_lReserved560; // +560, not named yet: these cues are not freed when they stop
     CExoArrayList<CSoundBank*> m_lReserved572; // +572, not named yet: the banks of the cues in m_lReserved560
     CExoArrayList<CSoundSource*> m_lOneShotSources; // +584
@@ -610,7 +626,7 @@ public:
     CSoundCue m_cCutsceneCue;               // +976
     unsigned int m_nNumCutsceneLipLists;    // +1068
     int m_bCutsceneSoundReady;              // +1072
-    int m_nReserved1076;                    // +1076, not named yet
+    float m_fCutsceneSoundTime;             // +1076
     CCutsceneLipList* m_pCutsceneLipLists;  // +1080
     CCutsceneLipList* m_pCutsceneLipList;   // +1084, of the cutscene playing
     CEnvironmentalAudioPreset* m_pEnvironments; // +1088
