@@ -241,55 +241,80 @@ void CPanelOptionsController::ButtonBlack(CGuiControl* pControl, long nParam)
 // PC 0x00577990
 unsigned long CPanelOptionsController::GetActionStrRef(int nAction, int nMode)
 {
+    unsigned long nStrRef = CONTROL_STRREF_UNASSIGNED;
     if (nMode == CONTROL_MODE_COMBAT)
     {
         switch (nAction)
         {
-        case 0:
-            return 0xBF;
-        case 1:
-            return 0xBE;
-        case 2:
-            return 0xEB;
-        case 3:
-            return 0x17A;
-        case 4:
-            return 0xEC;
-        case 5:
-            return 0xED;
-        case 6:
-            return 0xB1;
-        case 7:
-            return 0xB8;
+            case 2:
+                nStrRef = 0xEB;
+                break;
+            case 0:
+                nStrRef = 0xBF;
+                break;
+            case 1:
+                nStrRef = 0xBE;
+                break;
+            case 3:
+                nStrRef = 0x17A;
+                break;
+            case 4:
+                nStrRef = 0xEC;
+                break;
+            case 5:
+                nStrRef = 0xED;
+                break;
+            case 6:
+                nStrRef = 0xB1;
+                break;
+            case 7:
+                nStrRef = 0xB8;
+                break;
+            default:
+                nStrRef = CONTROL_STRREF_UNASSIGNED;
+                break;
         }
     }
     else if (nMode == CONTROL_MODE_EXPLORE)
     {
         switch (nAction)
         {
-        case 0:
-            return 0xC2;
-        case 1:
-            return 0x17A;
-        case 2:
-            return 0xB6;
-        case 3:
-            return 0xB3;
-        case 4:
-            return 0xBB;
-        case 5:
-            return 0xB1;
-        case 6:
-            return 0xB8;
-        case 7:
-            return 0xA549;
-        case 8:
-            return 0xBE;
-        case 9:
-            return 0x1227B;
+            case 0:
+                nStrRef = 0xC2;
+                break;
+            case 1:
+                nStrRef = 0x17A;
+                break;
+            case 8:
+                nStrRef = 0xBE;
+                break;
+            case 4:
+                nStrRef = 0xBB;
+                break;
+            case 3:
+                nStrRef = 0xB3;
+                break;
+            case 2:
+                nStrRef = 0xB6;
+                break;
+            case 5:
+                nStrRef = 0xB1;
+                break;
+            case 6:
+                nStrRef = 0xB8;
+                break;
+            case 7:
+                nStrRef = 0xA549;
+                break;
+            case 9:
+                nStrRef = 0x1227B;
+                break;
+            default:
+                nStrRef = CONTROL_STRREF_UNASSIGNED;
+                break;
         }
     }
-    return CONTROL_STRREF_UNASSIGNED;
+    return nStrRef;
 }
 
 // PC 0x00577A90

@@ -3909,8 +3909,6 @@ void CPanelOptionsFeedback::OnSelectButton(CGuiControl* pControl, long nParam)
 void CPanelOptionsFeedback::OnEnter(CGuiControl* pControl, long nParam)
 {
     CGuiExtent cExtent = m_lblArrowLeft.m_cExtent;
-    int nLeft = 0;
-    int nTop = 0;
     CGuiExtent cTarget;
     int bShowArrows = FALSE;
     if (pControl == &m_lbLabels || pControl->m_pParent == &m_lbLabels)
@@ -3919,36 +3917,33 @@ void CPanelOptionsFeedback::OnEnter(CGuiControl* pControl, long nParam)
         CGuiLabelHilight* pLabel = pControl->AsLabelHilight();
         if (pLabel != NULL)
         {
-            switch (pLabel->m_cText.m_cParams.m_nStrRef)
+            unsigned int nStrRef = pLabel->m_cText.m_cParams.m_nStrRef;
+            if (nStrRef == 0xAB)
             {
-                case 0xAB:
-                    ModSubtitleText(0);
-                    break;
-                case 0x12342:
-                    m_lblDescription.m_cText.m_cParams.SetStrRef(0x12343);
-                    break;
-                case 0xA81E:
-                    m_lblDescription.m_cText.m_cParams.SetStrRef(0xA81F);
-                    break;
+                ModSubtitleText(0);
+            }
+            else if (nStrRef == 0x12342)
+            {
+                m_lblDescription.m_cText.m_cParams.SetStrRef(0x12343);
+            }
+            else if (nStrRef == 0xA81E)
+            {
+                m_lblDescription.m_cText.m_cParams.SetStrRef(0xA81F);
             }
         }
-        CGuiExtent* pExtent;
-        if (nSelected >= m_lbToggle.GetNumItems())
+        int nNumToggles = m_lbToggle.GetNumItems();
+        if (nSelected < nNumToggles)
         {
-            m_lbToggle.SetSelectedControl(-1, FALSE);
-            pExtent = &m_lblSubtitle.m_cExtent;
-            nLeft = pExtent->m_nLeft;
-            nTop = pExtent->m_nTop;
+            m_lbToggle.SetSelectedControl(nSelected, FALSE);
+            cTarget = m_lbToggle.GetSelectedControl()->m_cExtent;
+            cTarget.m_nLeft += m_lbToggle.m_cExtent.m_nLeft;
+            cTarget.m_nTop += m_lbToggle.m_cExtent.m_nTop;
         }
         else
         {
-            m_lbToggle.SetSelectedControl(nSelected, FALSE);
-            pExtent = &m_lbToggle.GetSelectedControl()->m_cExtent;
-            nLeft = m_lbToggle.m_cExtent.m_nLeft + pExtent->m_nLeft;
-            nTop = m_lbToggle.m_cExtent.m_nTop + pExtent->m_nTop;
+            m_lbToggle.SetSelectedControl(-1, FALSE);
+            cTarget = m_lblSubtitle.m_cExtent;
         }
-        cTarget.m_nWidth = pExtent->m_nWidth;
-        cTarget.m_nHeight = pExtent->m_nHeight;
         SetActiveControl(&m_lbLabels, FALSE);
         bShowArrows = TRUE;
     }
@@ -3959,7 +3954,8 @@ void CPanelOptionsFeedback::OnEnter(CGuiControl* pControl, long nParam)
     }
     else if (pControl == &m_lblSubtitle)
     {
-        m_lbLabels.SetSelectedControl(m_lbLabels.GetNumItems() - 1, FALSE);
+        int nLast = m_lbLabels.GetNumItems() - 1;
+        m_lbLabels.SetSelectedControl(nLast, FALSE);
         SetActiveControl(&m_lbLabels, FALSE);
     }
     else
@@ -3968,36 +3964,42 @@ void CPanelOptionsFeedback::OnEnter(CGuiControl* pControl, long nParam)
         m_lblArrowRight.SetEnabledFlag(FALSE);
         m_lbToggle.SetSelectedControl(-1, FALSE);
     }
-    unsigned int nHelp;
     if (pControl == &m_btnAccept)
     {
-        nHelp = 0x1FC42;
+        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FC42);
     }
     else if (pControl == &m_btnDefault)
     {
-        nHelp = 0x1FC45;
+        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FC45);
     }
     else if (pControl == &m_btnCancel)
     {
-        nHelp = 0x1FC24;
+        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FC24);
     }
     else
     {
-        nHelp = 0x1FC46;
+        m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FC46);
     }
-    m_pManager->AsWarriorsManager()->SetHelpBarText(nHelp);
     if (bShowArrows)
     {
-        cExtent.m_nTop = nTop;
-        cExtent.m_nLeft = nLeft - cExtent.m_nWidth;
+        cExtent.m_nTop = cTarget.m_nTop;
+        cExtent.m_nLeft = cTarget.m_nLeft - cExtent.m_nWidth;
         m_lblArrowLeft.SetExtent(cExtent);
         m_lblArrowLeft.SetEnabledFlag(TRUE);
-        cExtent.m_nLeft = nLeft + cTarget.m_nWidth;
+        cExtent.m_nLeft = cTarget.m_nLeft + cTarget.m_nWidth;
         m_lblArrowRight.SetExtent(cExtent);
         m_lblArrowRight.SetEnabledFlag(TRUE);
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00573960
 void CPanelOptionsFeedback::OnBackButton(CGuiControl* pControl, long nParam)
 {
@@ -4224,8 +4226,6 @@ void CPanelOptionsFeedback::OnSaveAndExit(CGuiControl* pControl, long nParam)
     pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
-//
-//
 //
 //
 //

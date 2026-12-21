@@ -17,30 +17,6 @@
 #define TWODA_STYLERESISTANCES      92
 #define MODEL_ALL_PARTS             255
 
-// PC 0x0046B3A0
-unsigned int CCombat::GetStyleNameStrRef(unsigned int nStyle)
-{
-    return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_nNameStrRef : 0;
-}
-
-// PC 0x0046B3E0
-unsigned int CCombat::GetStyleDescriptionStrRef(unsigned int nStyle)
-{
-    return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_nDescriptionStrRef : 0;
-}
-
-// PC 0x0046B420
-CResRef& CCombat::GetStyleIcon(unsigned int nStyle)
-{
-    return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_cIcon : m_pCombatStyles->m_cDefaultResRef;
-}
-
-// PC 0x0046B470
-int CCombat::GetStyleDuration(unsigned int nStyle)
-{
-    return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_nDuration : 0;
-}
-
 // PC 0x0046B4B0
 BOOL CStyleLevelInfo::IsChoiceMade(unsigned int nLevel, int nChoice)
 {
@@ -308,6 +284,30 @@ BOOL CStyleDescriptor::LoadWeaponDefinition()
     return TRUE;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x0046C980
 BOOL CStyleDescriptor::LoadWeapon()
 {

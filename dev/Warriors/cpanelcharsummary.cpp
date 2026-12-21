@@ -149,26 +149,26 @@ void CPanelCharSummary::SetStartingStyle(int nStyle1, int nStyle2)
     {
         unsigned int nStyle1Description = g_pAppBase->GetCombat()->GetStyleDescriptionStrRef(nStyle1);
         unsigned int nStyle2Description = g_pAppBase->GetCombat()->GetStyleDescriptionStrRef(nStyle2);
-        sText = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_STARTING_STYLE_1, TRUE, FALSE);
-        sText = sText + g_pAppBase->GetTlkTable()->GetSimpleString(nStyle1Name, TRUE, FALSE) + CExoString("\n");
-        sText = sText + g_pAppBase->GetTlkTable()->GetSimpleString(nStyle1Description, TRUE, FALSE);
+        CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
+        sText = pTlkTable->GetSimpleString(STRREF_STARTING_STYLE_1, TRUE, FALSE);
+        sText = sText + pTlkTable->GetSimpleString(nStyle1Name, TRUE, FALSE) + CExoString("\n");
+        sText = sText + pTlkTable->GetSimpleString(nStyle1Description, TRUE, FALSE);
         sText = sText + CExoString("\n\n");
-        sText = sText + g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_STARTING_STYLE_2, TRUE, FALSE);
-        sText = sText + g_pAppBase->GetTlkTable()->GetSimpleString(nStyle2Name, TRUE, FALSE) + CExoString("\n");
-        sText = sText + g_pAppBase->GetTlkTable()->GetSimpleString(nStyle2Description, TRUE, FALSE);
+        sText = sText + pTlkTable->GetSimpleString(STRREF_STARTING_STYLE_2, TRUE, FALSE);
+        sText = sText + pTlkTable->GetSimpleString(nStyle2Name, TRUE, FALSE) + CExoString("\n");
+        sText = sText + pTlkTable->GetSimpleString(nStyle2Description, TRUE, FALSE);
     }
     pLabel->m_cText.m_cParams.SetText(sText);
-    int nHeight = pLabel->m_cText.GetIdealHeight(-1);
-    cExtent.m_nHeight = nHeight;
+    cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
     pLabel->SetExtent(cExtent);
     m_lbDesc.AddControls((CGuiControl**)&pLabel, 1, TRUE, FALSE, FALSE, TRUE);
-    if (nHeight > m_lbDesc.m_cExtent.m_nHeight)
+    if (cExtent.m_nHeight > m_lbDesc.m_cExtent.m_nHeight)
     {
-        m_lbDesc.m_bItemsOversized = TRUE;
+        m_lbDesc.SetItemsOversized(TRUE);
     }
     else
     {
-        m_lbDesc.m_bItemsOversized = FALSE;
+        m_lbDesc.SetItemsOversized(FALSE);
     }
 }
 

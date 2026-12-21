@@ -2966,7 +2966,11 @@ BOOL CPathEngine::IsLineWalkable(const Vector& vStart, const Vector& vEnd, CPath
         {
             return FALSE;
         }
-        unsigned char nCellCost = m_pGrid->GetCost(nCell);
+        if (m_pGrid->IsBlocked(nCell))
+        {
+            return FALSE;
+        }
+        unsigned char nCellCost = m_pGrid->m_pCosts[nCell];
         if (nCellCost > PATH_COST_CREATURE || nCellCost != nCost) { return FALSE; }
         vPosition.m_fX += vStep.m_fX;
         vPosition.m_fY += vStep.m_fY;

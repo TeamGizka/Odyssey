@@ -268,7 +268,12 @@ void CPanelReward::AddRewardItem(int nItem)
 void CPanelReward::AddRewardStyle(unsigned int nStyle)
 {
     CCombat* pCombat = g_pAppBase->m_pCombat;
-    if (pCombat->GetStyleGroup(nStyle) == NULL || pCombat->GetStyleGroup(nStyle)->m_nDuration == 0)
+    int nDuration = pCombat->GetStyleDuration(nStyle);
+    if (nDuration != 0)
+    {
+        return;
+    }
+    if (nDuration == 0)
     {
         unsigned int nNameStrRef = pCombat->GetStyleNameStrRef(nStyle);
         CExoString sIcon(pCombat->GetStyleIcon(nStyle).GetResRefStr());
