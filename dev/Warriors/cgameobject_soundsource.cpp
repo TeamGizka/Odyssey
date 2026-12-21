@@ -85,16 +85,16 @@ void CGameObject_SoundSource::HandleMute(int bUnmute)
 // PC 0x004E2B90
 CSoundCue* CGameObject_SoundSource::GetSoundCue(unsigned long nCue)
 {
-    if (m_lSoundCues.num <= (int)nCue || (int)nCue < 0)
+    if (m_lSoundCues.num <= (int)nCue)
+    {
+        return NULL;
+    }
+    if ((int)nCue < 0)
     {
         return NULL;
     }
     return m_lSoundCues[nCue];
 }
-//
-//
-//
-//
 //
 //
 //

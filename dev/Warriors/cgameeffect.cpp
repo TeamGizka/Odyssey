@@ -598,6 +598,7 @@ BOOL CGameEffect::GetShowFloaties(CGameObject* pObject)
         {
             bShowFloaties = TRUE;
         }
+        return bShowFloaties;
     }
     return bShowFloaties;
 }

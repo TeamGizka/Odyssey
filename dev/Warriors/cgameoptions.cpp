@@ -1,6 +1,5 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  cgameoptions.cpp
-//
 //  The options of the game: difficulty, sound, controller buttons and the
 //  state of the minigames.
 ///////////////////////////////////////////////////////////////////////////////
@@ -428,18 +427,20 @@ void CGameOptions::LoadFromDisk()
 // PC 0x00457AB0
 int CGameOptions::GetInputIDForAction(unsigned int nType, int nAction)
 {
-    if (nType == 0)
+    int nButton;
+    if (nType == 0 && nAction >= 0 && nAction < GAMEOPTIONS_NUM_BUTTONS)
     {
-        if (nAction >= 0 && nAction < GAMEOPTIONS_NUM_BUTTONS)
-        {
-            return GetInputIDForButton(0, m_anActionButtons0[nAction]);
-        }
+        nButton = m_anActionButtons0[nAction];
     }
     else if (nType == 1 && nAction >= 0 && nAction < GAMEOPTIONS_NUM_ACTIONS)
     {
-        return GetInputIDForButton(1, m_anActionButtons1[nAction]);
+        nButton = m_anActionButtons1[nAction];
     }
-    return GetInputIDForButton(nType, -1);
+    else
+    {
+        nButton = -1;
+    }
+    return GetInputIDForButton(nType, nButton);
 }
 
 // PC 0x00457B10

@@ -304,14 +304,18 @@ bool CMGEnemy::TakeDamage(int nDamage)
         g_pMiniGame->AddAllegiancePoints(m_pParams->m_nAllegiancePoints);
         if (m_nPowerUp != 0)
         {
-            g_pMiniGame->m_cObjManager.AddPowerUp(CMGPowerUp::GetModelFromType(m_nPowerUp), vPosition, m_nPowerUp);
+            CMGObjManager* pObjManager = &g_pMiniGame->m_cObjManager;
+            pObjManager->AddPowerUp(CMGPowerUp::GetModelFromType(m_nPowerUp), vPosition, m_nPowerUp);
         }
         g_pExoSound->Play3DOneShotCue(m_pParams->m_sDeathSound, vPosition, 0xFFFFFFFF);
         m_cAmbientSound.Stop(TRUE);
 
-        CExoString sExplosion;
-        sExplosion.Format("%s", m_pParams->m_sExplosion.CStr());
-        g_pMiniGame->m_cObjManager.AddExplosion(sExplosion.CStr(), vPosition, this);
+        {
+            CExoString sExplosion;
+            sExplosion.Format("%s", m_pParams->m_sExplosion.CStr());
+            CMGObjManager* pObjManager = &g_pMiniGame->m_cObjManager;
+            pObjManager->AddExplosion(sExplosion.CStr(), vPosition, this);
+        }
 
         if (m_pParams->m_sModel == "C_SiegeSAM_")
         {
@@ -345,10 +349,6 @@ CMGKamikaze::CMGKamikaze()
     m_nPhase = MGKAMIKAZE_PHASE_SEARCH;
 }
 
-//
-//
-//
-//
 //
 //
 //

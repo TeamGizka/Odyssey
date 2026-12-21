@@ -265,17 +265,17 @@ Vector CGrid::GetCenterOfCell(unsigned long nCell)
     unsigned long nColumn = nCell % m_nColumns;
     unsigned long nRow = (int)((float)nCell / m_nColumns);
     float fX;
-    if (nRow & 1)
+    if ((nRow & 1) == 0)
     {
-        fX = ((float)nColumn + nColumn + 1.0f) * m_fHalfCellWidth;
+        fX = m_fOriginX + nColumn * m_fHalfCellWidth * 2.0f;
     }
     else
     {
-        fX = nColumn * m_fHalfCellWidth + nColumn * m_fHalfCellWidth;
+        fX = m_fOriginX + (nColumn * 2.0f + 1.0f) * m_fHalfCellWidth;
     }
-    fX += m_fOriginX;
     return Vector(fX, nRow * m_fCellSize * 1.5f + m_fOriginY, 0.0f);
 }
+//
 
 //
 //
@@ -3055,13 +3055,13 @@ void CPathEngine::AddObjectToCosts(unsigned long nCell, unsigned char nCost, uns
         {
             m_pGrid->m_pCosts[nCell] = PATH_COST_CREATURE;
         }
-        else if (nOldCost < PATH_COST_CREATURE - nCost)
+        else if (nOldCost >= PATH_COST_CREATURE - nCost)
         {
-            m_pGrid->m_pCosts[nCell] = nCost + nOldCost;
+            m_pGrid->m_pCosts[nCell] = PATH_COST_MAX;
         }
         else
         {
-            m_pGrid->m_pCosts[nCell] = PATH_COST_MAX;
+            m_pGrid->m_pCosts[nCell] = nCost + nOldCost;
         }
     }
 
@@ -3080,13 +3080,13 @@ void CPathEngine::AddObjectToCosts(unsigned long nCell, unsigned char nCost, uns
                 {
                     m_pGrid->m_pCosts[nNeighbour] = PATH_COST_CREATURE;
                 }
-                if (nOldCost < PATH_COST_CREATURE - nNeighbourCost)
+                if (nOldCost >= PATH_COST_CREATURE - nNeighbourCost)
                 {
-                    m_pGrid->m_pCosts[nNeighbour] = nNeighbourCost + nOldCost;
+                    m_pGrid->m_pCosts[nNeighbour] = PATH_COST_MAX;
                 }
                 else
                 {
-                    m_pGrid->m_pCosts[nNeighbour] = PATH_COST_MAX;
+                    m_pGrid->m_pCosts[nNeighbour] = nNeighbourCost + nOldCost;
                 }
             }
         }

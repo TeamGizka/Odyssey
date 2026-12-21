@@ -4743,13 +4743,13 @@ int CEffectListHandler::OnApplyEffectModStatOverTime(CGameObject* pObject, CGame
                         pEffect->m_fDuration = fDuration;
                         pEffect->m_fHeartbeatInterval = fPeriod;
 
-                        for (int nStat = 1; nStat <= MODSTATOVERTIME_NUM_STATS; nStat++)
+                        for (int nStat = 0; nStat < MODSTATOVERTIME_NUM_STATS; nStat++)
                         {
                             int nAmount = 0;
-                            pModStatOverTime->GetINTEntry(nRow, MODSTATOVERTIME_COLUMN_HEALTH - 1 + nStat, &nAmount);
+                            pModStatOverTime->GetINTEntry(nRow, MODSTATOVERTIME_COLUMN_HEALTH + nStat, &nAmount);
                             if (nAmount > 0)
                             {
-                                pEffect->SetInteger(nStat, nAmount);
+                                pEffect->SetInteger(nStat + 1, nAmount);
                             }
                         }
 
@@ -5342,21 +5342,16 @@ int CEffectListHandler::OnRemoveEffectModStyleTypeDamage(CGameObject* pObject, C
 int CEffectListHandler::OnApplyEffectReleasePowerUp(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
     int nResult = DELETE_EFFECT;
-    if (pObject == NULL || pObject->AsCCreature() == NULL)
-    {
-        return DELETE_EFFECT;
-    }
-    if (pEffect != NULL)
+    if (pObject != NULL && pObject->AsCCreature() != NULL && pEffect != NULL)
     {
         CCreature* pCreature = pObject->AsCCreature();
         if (pCreature->AsCPlayerCreature() != NULL)
         {
             if (pCreature->AsCPlayerCreature()->GetCurrentHenchmenObjectId() != pEffect->m_oidCreator)
             {
-                return nResult;
+                return DELETE_EFFECT;
             }
         }
-
         if (!pCreature->GetIsStunnedOrKnockedDown())
         {
             int nRow = pEffect->GetRowIndex();
@@ -5370,12 +5365,17 @@ int CEffectListHandler::OnApplyEffectReleasePowerUp(CGameObject* pObject, CGameE
                 pReleasePowerUps->GetFLOATEntry(nRow, RELEASEPOWERUPS_COLUMN_PERIOD, &fPeriod);
                 pEffect->m_fDuration = fDuration;
                 pEffect->m_fHeartbeatInterval = fPeriod;
-                return STORE_EFFECT;
+                nResult = STORE_EFFECT;
             }
         }
     }
     return nResult;
 }
+//
+//
+//
+//
+//
 
 // PC 0x0050BA40
 int CEffectListHandler::OnPulseEffectReleasePowerUp(CGameObject* pObject, CGameEffect* pEffect)

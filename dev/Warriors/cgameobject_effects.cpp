@@ -1,6 +1,5 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  cgameobject_effects.cpp
-//
 //  The game effects applied to a game object: applying, timing out, pulsing
 //  and removing them.
 ///////////////////////////////////////////////////////////////////////////////
@@ -494,7 +493,7 @@ void CGameObject_Effects::UpdateEffectList(unsigned long nCalendarDay, unsigned 
         CGameEffect* pEffect = m_lDelayedEffects[i];
         if (HasDelayExpired(pEffect))
         {
-            if (i < m_lDelayedEffects.num)
+            if (i >= 0 && i < m_lDelayedEffects.num)
             {
                 m_lDelayedEffects.DelIndex(i);
             }
@@ -632,14 +631,16 @@ CGameEffect* CGameObject_Effects::GetEffect(int nIndex)
 // PC 0x004E01B0
 CGameEffect* CGameObject_Effects::FindEffect(int nType, int nRowIndex)
 {
+    CGameEffect* pEffect = NULL;
     for (int i = 0; i < m_lEffects.num; i++)
     {
         if (m_lEffects[i]->m_nType == nType && (nRowIndex == -1 || m_lEffects[i]->m_nRowIndex == nRowIndex))
         {
-            return m_lEffects[i];
+            pEffect = m_lEffects[i];
+            break;
         }
     }
-    return NULL;
+    return pEffect;
 }
 
 // PC 0x004E0280

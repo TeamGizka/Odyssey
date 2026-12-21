@@ -273,24 +273,24 @@ static bool VerifyFolderExists(const CExoString& sFolder, bool bCreate, bool bAb
         strcat(szPath, sFolder.CStr());
     }
     HANDLE hFolder = CreateFile(szPath, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
-    if (hFolder == INVALID_HANDLE_VALUE)
+    if (hFolder != INVALID_HANDLE_VALUE)
     {
-        if (bCreate && CreateDirectory(szPath, NULL))
-        {
-            RenderSystem::Log("-- ALIAS: Created folder '%s'\n", sFolder.CStr());
-            return true;
-        }
-        char szMessage[128];
-        sprintf(szMessage, "The %s subfolder is missing, please reinstall the game to correct this.", sFolder.CStr());
-        MessageBox(NULL, szMessage, "Jade Empire Error", MB_ICONERROR);
-        if (!bCreate)
-        {
-            exit(0);
-        }
-        return false;
+        CloseHandle(hFolder);
+        return true;
     }
-    CloseHandle(hFolder);
-    return true;
+    if (bCreate && CreateDirectory(szPath, NULL))
+    {
+        RenderSystem::Log("-- ALIAS: Created folder '%s'\n", sFolder.CStr());
+        return true;
+    }
+    char szMessage[128];
+    sprintf(szMessage, "The %s subfolder is missing, please reinstall the game to correct this.", sFolder.CStr());
+    MessageBox(NULL, szMessage, "Jade Empire Error", MB_ICONERROR);
+    if (!bCreate)
+    {
+        exit(0);
+    }
+    return false;
 }
 
 // PC 0x0065D690

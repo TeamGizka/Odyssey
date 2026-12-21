@@ -248,7 +248,7 @@ public:
     // PC 0x00479B90
     void Effects_SetUpdatingEffects(int bUpdatingEffects) { if (GetCGameObject_Effects()) { GetCGameObject_Effects()->m_bUpdatingEffects = bUpdatingEffects; } }
     // PC 0x00479B50
-    BOOL Effects_ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bDelayed) { if (GetCGameObject_Effects()) { return GetCGameObject_Effects()->ApplyEffect(pEffect, bLoadingGame, bDelayed); } return FALSE; }
+    void Effects_ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bDelayed) { if (GetCGameObject_Effects()) { GetCGameObject_Effects()->ApplyEffect(pEffect, bLoadingGame, bDelayed); } }
     // PC 0x00479D60
     unsigned long GetDelayedConversation() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_oidDelayedConversation.m_nId; } return 0xFFFFFFFF; }
     CResRef GetConversationResRef() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_cConversation; } return CResRef(""); }

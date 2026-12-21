@@ -226,13 +226,13 @@ void CRules::Create2DACaches()
         {
             nIndex++;
         }
-        if (nIndex >= m_lVisualEffects.GetSize())
+        if (nIndex < m_lVisualEffects.GetSize())
         {
-            m_lVisualEffects.Add(VisualEffectPair(nEffectId, nRow));
+            m_lVisualEffects.Insert(VisualEffectPair(nEffectId, nRow), nIndex);
         }
         else
         {
-            m_lVisualEffects.Insert(VisualEffectPair(nEffectId, nRow), nIndex);
+            m_lVisualEffects.Add(VisualEffectPair(nEffectId, nRow));
         }
     }
 }
