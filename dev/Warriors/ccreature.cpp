@@ -1212,6 +1212,20 @@ int CCreature::SetOrientation(Vector vOrient, int bInstant, int nTurnDirection, 
     return TRUE;
 }
 
+#include "../script/script.h"
+#define LOOKAT_OBJECT_RANGE             4.0f
+#define LOOKAT_OBJECT_DISTANCE_SQUARED  16.0f
+#define MIN_CREATURE_ALPHA              0.4f
+#define ANIMATION_MAKE_WAY              353
+#define SOUND_LIMITER_FOOTSTEP          0
+#define DUSTPUFF_RANGE_SQUARED          225.0f
+#define DUSTPUFF_DURATION               1200
+#define TWODA_FOOTSTEPSOUNDS            1
+#define STRREF_OUT_OF_CHI               113474
+
+// The sound cues a creature keeps, by index in m_aSoundCues
+static char* g_aSoundCueNames[] = { "Heal" };
+
 // PC 0x004B83F0
 void CCreature::HealFocusToFull()
 {
@@ -1665,6 +1679,76 @@ BOOL CCreature::IsMoving()
     return !equal(m_cPositional.m_vPosition - m_vFarPosition, Vector(0.0f, 0.0f, 0.0f));
 }
 
+// PC 0x004B9040
+void CCreature::ControlCreatureAlpha()
+{
+    if (!g_pAppBase->GetCampaign()->m_pCamera || !g_pAppBase->GetCampaign()->GetPlayerCreature() || !GetAnimBase() || !GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+    {
+        return;
+    }
+
+    if (m_nReserved1864)
+    {
+        // A script asked for the change; wait until the model has reached it
+        if (GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha() == m_fReserved1936)
+        {
+            m_nReserved1864 = 0;
+        }
+        return;
+    }
+
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        if (GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha() < m_fReserved1936)
+        {
+            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(m_fReserved1936);
+            if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+            {
+                GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(m_fReserved1936);
+            }
+        }
+        return;
+    }
+
+    Vector vCamera = g_pAppBase->GetCampaign()->m_pCamera->GetPosition();
+    Vector vPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition;
+    Vector vTop = m_cPositional.m_vPosition;
+    vTop.m_fZ += m_pAppearance->GetHeight();
+    float fDistance = DistSegSeg(vCamera, vPlayer, m_cPositional.m_vPosition, vTop, NULL, NULL);
+    float fRadius = GetPersonalSpace();
+    fRadius *= GetPersonalSpace();
+    if (fDistance < fRadius)
+    {
+        // The creature stands between the camera and the player
+        if (m_fReserved1936 > MIN_CREATURE_ALPHA)
+        {
+            float fAlpha = (m_fReserved1936 - MIN_CREATURE_ALPHA) / fRadius * fDistance + MIN_CREATURE_ALPHA;
+            GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(fAlpha);
+            if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+            {
+                GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(fAlpha);
+            }
+            float fPlayerDistance = magnitude(m_cPositional.m_vPosition - g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition);
+            if (GetPersonalSpace() > fPlayerDistance && GetCGameObject_AI()->GetCurrentActionId() != ACTION_PLAYANIMATION)
+            {
+                float fSpeed = 1.0f;
+                float fTime = 1.0f;
+                int nAnimation = ANIMATION_MAKE_WAY;
+                int bBlend = TRUE;
+                AddAction(ACTION_PLAYANIMATION, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fTime, ACTION_PARAMETER_TYPE_INT, &bBlend);
+            }
+        }
+    }
+    else if (GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha() < m_fReserved1936)
+    {
+        GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(m_fReserved1936);
+        if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+        {
+            GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(m_fReserved1936);
+        }
+    }
+}
+
 // PC 0x004B9460
 void CCreature::ResetHeight()
 {
@@ -1885,6 +1969,64 @@ void CCreature::HandleLandingEvent()
                     vPosition.m_fZ = fWaterHeight + 0.01f;
                 }
                 CCrustEffect::CreateFireAndForget(cFootstep, vPosition, EFFECT_LOD_ALWAYS, LANDING_EFFECT_DURATION, Vector(0.0f, 0.0f, 0.0f));
+            }
+        }
+    }
+}
+
+// PC 0x004BB480
+void CCreature::HandleFootsteps(ECreatureFootstep eFootstep, CAurObject* pObject)
+{
+    if (pObject != m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY))
+    {
+        return;
+    }
+
+    int nFootstepType = 0;
+    int bRolling = 0;
+    CExoString sSound;
+    CExoString sMaterial;
+    Vector vPosition = m_cPositional.m_vPosition;
+    CRoom* pRoom = g_pAppBase->GetCampaign()->GetActiveArea()->GetRoom(vPosition, NULL, NULL);
+    if (!pRoom)
+    {
+        return;
+    }
+
+    int nTriangle = pRoom->m_pWalkMesh->FindTriangle(vPosition, TRUE, FALSE, Vector(1.0f, 1.0f, 0.0f), NULL, (RequirementListCombinationType)0);
+    unsigned int nMaterial = (unsigned int)pRoom->m_pWalkMesh->GetTriangleMaterial(nTriangle) >> 4;
+    g_pRules->Get2DArrays()->GetSurfaceMaterialTable()->GetCExoStringEntry(nMaterial, "Name", &sMaterial);
+    g_pAppBase->GetCampaign()->GetPlayerCreature();
+    int nAppearance = m_pAppearance->m_nAppearance;
+    g_pRules->Get2DArrays()->GetAppearanceTable()->GetINTEntry(nAppearance, "FootstepType", &nFootstepType);
+
+    if (g_pExoSound->m_cSoundLimiter.UnderLimit_WithCreatureCheck(SOUND_LIMITER_FOOTSTEP, this))
+    {
+        C2DA* pFootsteps = g_pRules->Get2DArrays()->Get2DA(TWODA_FOOTSTEPSOUNDS);
+        pFootsteps->GetINTEntry(nFootstepType, "Rolling", &bRolling);
+        if (!bRolling && pFootsteps->GetCExoStringEntry(nFootstepType, sMaterial, &sSound))
+        {
+            m_cSoundSource.PlayOneShotCue(sSound, 0xFFFFFFFF);
+            g_pExoSound->m_cSoundLimiter.Increment(SOUND_LIMITER_FOOTSTEP);
+        }
+    }
+
+    if (CEffectLodManager::AllowDustpuffs() && CEffectLodManager::AllowDustpuffs())
+    {
+        CResRef cEffect;
+        Vector vCamera = g_pAppBase->GetCampaign()->m_pCamera->GetPosition() - vPosition;
+        if (!(vCamera.m_fX * vCamera.m_fX + vCamera.m_fY * vCamera.m_fY + vCamera.m_fZ * vCamera.m_fZ > DUSTPUFF_RANGE_SQUARED) && !g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState)
+        {
+            cEffect = pRoom->m_pWalkMesh->GetTriangleFootstepVisualEffect(nTriangle);
+            if (cEffect.IsValid())
+            {
+                vPosition = GetFootPosition(eFootstep);
+                float fWater = pRoom->m_pWalkMesh->GetWaterPlaneHeight(nTriangle);
+                if (fWater != -1.0f)
+                {
+                    vPosition.m_fZ = fWater + 0.01f;
+                }
+                CCrustEffect::CreateFireAndForget(cEffect, vPosition, EFFECT_LOD_ALWAYS, DUSTPUFF_DURATION, m_cPositional.m_vOrientation);
             }
         }
     }
@@ -2312,148 +2454,6 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
     return bValid;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -9632,175 +9632,93 @@ BOOL CCreature::AttachAreaStuntModel()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+// PC 0x004BC7F0
+void CCreature::LookAtNearestObject()
+{
+    CObjectId oidObject;
+    CObjectId oidNearest;
+    Vector vPosition;
+
+    if (GetDead())
+    {
+        LookAt(CObjectId::INVALID_OID.m_nId, 0.0f, FALSE);
+        return;
+    }
+
+    vPosition = m_cPositional.m_vPosition;
+    float fNearest = LOOKAT_OBJECT_DISTANCE_SQUARED;
+    if (m_nCombatState)
+    {
+        if (GetMainCombatTarget() != CObjectId::INVALID_OID || GetBackgroundCombatTarget() != CObjectId::INVALID_OID)
+        {
+            return;
+        }
+    }
+
+    if (m_oidSelf.m_nId != g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId)
+    {
+        oidObject.m_nId = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId;
+        CGameObject* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        if (pPlayer)
+        {
+            Vector vDelta;
+            vDelta = vPosition - pPlayer->GetCGameObject_Positional()->m_vPosition;
+            float fDistance = vDelta.m_fZ * vDelta.m_fZ + vDelta.m_fY * vDelta.m_fY + vDelta.m_fX * vDelta.m_fX;
+            if (fDistance < LOOKAT_OBJECT_DISTANCE_SQUARED && IsTargetInYawRange(pPlayer, FALSE))
+            {
+                fNearest = fDistance;
+                oidNearest = oidObject;
+            }
+        }
+    }
+
+    if (m_oidSelf.m_nId == g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId)
+    {
+        oidObject = g_pAppBase->GetCampaign()->GetActiveArea()->GetNearest(vPosition, OBJECT_TYPE_CREATURE, LOOKAT_OBJECT_RANGE, 0);
+    }
+    else
+    {
+        // The nearest creature to anyone else is the creature itself
+        oidObject = g_pAppBase->GetCampaign()->GetActiveArea()->GetNearest(vPosition, OBJECT_TYPE_CREATURE, LOOKAT_OBJECT_RANGE, 1);
+    }
+    CGameObject* pCreature = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
+    if (pCreature && !pCreature->AsCCreature()->GetDead())
+    {
+        Vector vDelta;
+        vDelta = vPosition - pCreature->GetCGameObject_Positional()->m_vPosition;
+        float fDistance = vDelta.m_fZ * vDelta.m_fZ + vDelta.m_fY * vDelta.m_fY + vDelta.m_fX * vDelta.m_fX;
+        if (fDistance < fNearest && IsTargetInYawRange(pCreature, FALSE))
+        {
+            fNearest = fDistance;
+            oidNearest = oidObject;
+        }
+    }
+
+    oidObject = g_pAppBase->GetCampaign()->GetActiveArea()->GetNearest(vPosition, OBJECT_TYPE_PLACEABLE, LOOKAT_OBJECT_RANGE, 0);
+    CGameObject* pPlaceable = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
+    if (pPlaceable)
+    {
+        Vector vDelta;
+        vDelta = vPosition - pPlaceable->GetCGameObject_Positional()->m_vPosition;
+        if (vDelta.m_fZ * vDelta.m_fZ + vDelta.m_fY * vDelta.m_fY + vDelta.m_fX * vDelta.m_fX < fNearest && IsTargetInYawRange(pPlaceable, FALSE))
+        {
+            oidNearest = oidObject;
+        }
+    }
+
+    if (oidNearest != CObjectId::INVALID_OID)
+    {
+        LookAt(oidNearest.m_nId, LOOKAT_OBJECT_RANGE, FALSE);
+        return;
+    }
+
+    int nAnimation = GetCurrentAnimation();
+    if (nAnimation >= 0 && g_pRules->m_cAnimations.GetNoLookAt(nAnimation, NULL))
+    {
+        LookAt(CObjectId::INVALID_OID.m_nId, 0.0f, FALSE);
+    }
+}
 
 // PC 0x004BCC00
 int CCreature::ModifyDamageHealthGiven(int nDamage)
@@ -9847,6 +9765,88 @@ int CCreature::ModifyDamageHealthGiven(int nDamage)
     }
 
     return nModified;
+}
+
+// PC 0x004BCD90
+float CCreature::ModifyDamageTaken(int nDamageType, float fDamage, unsigned long nEffectType, CObjectId oidCreator, int bResist, int bIgnoreBlock, int& bBlocked)
+{
+    int nBlocked = 0;
+    if (bResist && !m_nLastDamageTaken)
+    {
+        CStyleDescriptor* pStyle = m_lStyles[m_nCurrentStyleIndex];
+        int nResistance = pStyle ? pStyle->GetResistances(nEffectType, oidCreator) : 0;
+        fDamage = fDamage - nResistance * fDamage * 0.01f;
+    }
+
+    if (m_cStatusList.HasStatus(STATUS_BLOCKING))
+    {
+        if (AsCPlayerCreature())
+        {
+            g_pAppBase->GetCombat()->m_pCombatInput->FireMonitoredButtonEvent(COMBATINPUT_EVENT_BLOCK, COMBATINPUT_MOVE_BLOCK_HIT);
+        }
+        if (!bIgnoreBlock)
+        {
+            // What the block of the style takes off
+            int nAnimation = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->GetStyleStorage(GetCurrentStyle())->GetMove(0)->m_nAnimation;
+            if (nAnimation != -1 && g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->GetStyleStorage(GetCurrentStyle())->m_bUseDefault)
+            {
+                nAnimation += g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pSharedAnimStorage->m_nNumMoves;
+            }
+            int nReduction = 0;
+            float fBlock;
+            switch (nDamageType)
+            {
+            case CREATURE_STAT_HEALTH:
+                fBlock = (float)g_pAppBase->GetCombat()->GetMoveHealthDamage(nAnimation, GetCurrentStyle());
+                nReduction = (int)(fBlock * GetCurrentStyleDescriptor()->m_fHealthBlockModifier);
+                nBlocked = nReduction;
+                break;
+            case CREATURE_STAT_CHI:
+                fBlock = (float)g_pAppBase->GetCombat()->GetMoveChiDamage(nAnimation, GetCurrentStyle());
+                nReduction = (int)(fBlock * GetCurrentStyleDescriptor()->m_fChiBlockModifier);
+                nBlocked = nReduction;
+                break;
+            case CREATURE_STAT_FOCUS:
+                fBlock = (float)g_pAppBase->GetCombat()->GetMoveFocusDamage(nAnimation, GetCurrentStyle());
+                nReduction = (int)(fBlock * GetCurrentStyleDescriptor()->m_fFocusBlockModifier);
+                nBlocked = nReduction;
+                break;
+            case CREATURE_STAT_DRUNK:
+                fBlock = (float)g_pAppBase->GetCombat()->GetMoveDrunkDamage(nAnimation, GetCurrentStyle());
+                nReduction = (int)(fBlock * GetCurrentStyleDescriptor()->m_fDrunkBlockModifier);
+                nBlocked = nReduction;
+                break;
+            }
+        }
+    }
+
+    if (nBlocked < fDamage)
+    {
+        float fTaken = fDamage;
+        switch (nDamageType)
+        {
+        case CREATURE_STAT_CHI:
+            if (m_fChi - fDamage < 0.0f)
+            {
+                fTaken = m_fChi;
+            }
+            break;
+        case CREATURE_STAT_DRUNK:
+            if (m_fDrunk - fDamage < 0.0f)
+            {
+                fTaken = m_fDrunk;
+            }
+            break;
+        }
+        if (fTaken > 0.0f && AsCPlayerCreature())
+        {
+            fTaken = AsCPlayerCreature()->m_cAmulet.AdjustDamage(fTaken, nDamageType) * g_pAppBase->GetGameOptions()->m_afDamageTakenModifier[g_pAppBase->GetGameOptions()->m_nCombatDifficulty];
+            return fTaken > 1.0f ? fTaken : 1.0f;
+        }
+        return fTaken;
+    }
+    bBlocked = TRUE;
+    return 0.0f;
 }
 
 // PC 0x004BD1C0
@@ -10864,6 +10864,69 @@ int CCreature::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bInitialA
     return m_cEffects.ApplyEffect(pEffect, bLoadingGame, bInitialApplication);
 }
 
+// PC 0x004CBDB0
+void CCreature::UpdateState()
+{
+    if (m_cStatusList.HasStatus(STATUS_HEALING))
+    {
+        float fHealSpeed = GetCurrentStyleDescriptor()->m_fHealSpeed;
+        float fRate = GetHealthBase() * (fHealSpeed * 0.01f);
+        float fHeal = g_pAppBase->m_fFrameTime * fRate;
+        float fCost = GetCurrentStyleDescriptor()->m_fChiHealCost * fHeal;
+        if (GetChi() > 0 && GetHealth() < GetHealthBase() && !GetIsStunnedOrKnockedDown() && GetHealth() >= 1.0f)
+        {
+            fHeal += m_fStateTimer;
+            m_fStateTimer = fHeal;
+            fCost += m_fStateTime;
+            m_fStateTime = fCost;
+            if (fHeal >= 1.0f && fCost >= 1.0f)
+            {
+                // Heal in whole points and keep the rest
+                fHeal = floorf(fHeal);
+                fCost = floorf(m_fStateTime);
+                if (GetChi() < fCost)
+                {
+                    float fChi = (float)GetChi();
+                    fHeal = floorf(fChi * fHeal / fCost);
+                    fCost = fChi;
+                }
+                SetHealth(GetHealth() + fHeal, FALSE);
+                SetChi(GetChi() - fCost, FALSE);
+                UpdateHenchmanHealth(fHeal);
+                m_fStateTimer -= fHeal;
+                m_fStateTime -= fCost;
+            }
+            if (!m_nReserved1304)
+            {
+                CCrustEffect::Create(CRUST_EFFECT_HEALING_DURATION, m_oidSelf, EFFECT_LOD_HIGH, 0xFFFF, TRUE, FALSE, TRUE);
+                m_nReserved1304 = TRUE;
+            }
+        }
+        else
+        {
+            SetStatus(STATUS_HEALING, FALSE, -1, 2.0f);
+            UpdateHenchmanHealth(0.0f);
+            if (GetChi() <= 0 && m_nCombatState)
+            {
+                CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_CHI, STRREF_OUT_OF_CHI);
+                if (!CCrustEffect::IsEffectActive(m_oidSelf, CRUST_EFFECT_NO_CHI, TRUE))
+                {
+                    CCrustEffect::Create(CRUST_EFFECT_NO_CHI, m_oidSelf, EFFECT_LOD_ALWAYS, -1, TRUE, FALSE, TRUE);
+                }
+            }
+        }
+        if (!m_aSoundCues[0].m_bPlaying)
+        {
+            m_cSoundSource.PlayCue(&m_aSoundCues[0], g_aSoundCueNames[0], 0xFFFFFFFF, -1.0f, FALSE);
+        }
+    }
+    else if (m_nReserved1304)
+    {
+        CCrustEffect::Finish(m_oidSelf, CRUST_EFFECT_HEALING_DURATION, FALSE);
+        m_nReserved1304 = FALSE;
+    }
+}
+
 // PC 0x004CCB70
 void CCreature::EndCombatMode(int bKeepEffects)
 {
@@ -11642,69 +11705,6 @@ void CCreature::IlluminationRestore()
     m_vIlluminationColor = Vector(0.0f, 0.0f, 0.0f);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -18121,6 +18121,83 @@ void CCreature::ModifyStatBase(int nStat, int nAmount, int bForce)
     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))
     {
         ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->UpdateStats();
+    }
+}
+
+// PC 0x004CE6A0
+void CCreature::CastSpell(int nSpell, CObjectId oidTarget, int nMove, int nStyle, float fRangeMod)
+{
+    int nProjectile = 0;
+    g_pRules->Get2DArrays()->GetSpellsTable()->GetINTEntry(nSpell, "Projectile", &nProjectile);
+    if (nProjectile)
+    {
+        CProjectile* pProjectile = g_pAppBase->GetCampaign()->CreateDynamicProjectile();
+        if (pProjectile)
+        {
+            CObjectId oidOwner = m_oidSelf;
+            int bSwap = FALSE;
+            g_pRules->Get2DArrays()->Get2DA(TWODA_SPELLS)->GetINTEntry(nSpell, "SwapSourceAndTarget", &bSwap);
+            if (bSwap > 0)
+            {
+                CObjectId oidSource;
+                oidSource = oidTarget;
+                oidTarget = oidOwner;
+                oidOwner = oidSource;
+                CCreature* pSource = g_pAppBase->GetCampaign()->GetCreature(oidOwner);
+                if (pSource && pSource->m_cStatusList.HasStatus(STATUS_BLOCKING) && (g_pAppBase->GetCombat()->GetMoveBreaksSlam(nStyle, nMove) || m_cStatusList.HasStatus(STATUS_UNBLOCKABLE)))
+                {
+                    pSource->BreakBlock();
+                }
+            }
+            pProjectile->m_oidCreator = oidOwner;
+            pProjectile->m_oidTarget = oidTarget;
+            pProjectile->m_nStyle = nMove;
+            pProjectile->m_nMove = nStyle;
+            pProjectile->m_nSpellId = nSpell;
+            float fSpeed = 0.0f;
+            float fRange = 0.0f;
+            g_pRules->Get2DArrays()->Get2DA(TWODA_SPELLS)->GetFLOATEntry(nSpell, "Speed", &fSpeed);
+            g_pRules->Get2DArrays()->Get2DA(TWODA_SPELLS)->GetFLOATEntry(nSpell, "Range", &fRange);
+            fRange *= fRangeMod;
+            if (pProjectile->ResolveBehaviors(nProjectile, oidOwner, oidTarget, fSpeed, fRange))
+            {
+                pProjectile->Activate();
+            }
+            else
+            {
+                g_pAppBase->GetCampaign()->DeleteGameObject(pProjectile->m_oidSelf);
+            }
+        }
+    }
+    else
+    {
+        CExoString sScript;
+        g_pRules->Get2DArrays()->GetSpellsTable()->GetCExoStringEntry(nSpell, "ImpactScript", &sScript);
+        if (!sScript.IsEmpty())
+        {
+            g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.m_nId, TRUE);
+        }
+        ResolveCastSpellEffects(nSpell, oidTarget, nStyle, nMove);
+        if (GetCGameObject_AI())
+        {
+            GetCGameObject_AI()->m_nSpellId = nSpell;
+        }
+        if (GetCGameObject_AI())
+        {
+            GetCGameObject_AI()->m_oidSpellTarget = oidTarget;
+        }
+    }
+
+    int nCrust = 0;
+    g_pRules->Get2DArrays()->Get2DA(TWODA_SPELLS)->GetINTEntry(nSpell, "CastVFXCrust", &nCrust);
+    if (nCrust > 0)
+    {
+        CCrustEffect::Create(nCrust, m_oidSelf, EFFECT_LOD_LOW, -1, TRUE, FALSE, TRUE);
+        m_nReserved1644 = nCrust;
+    }
+    if (m_nTemporaryStyle == TRUE)
+    {
+        DecrementTemporaryStyleDuration();
     }
 }
 

@@ -261,7 +261,7 @@ public:
     CObjectId GetBackgroundCombatTarget() { return m_cTargetingSystem.GetBackgroundCombatTarget(); }  // PC 0x00436A40
     // PC 0x00433690
     void SetMainCombatTarget(CObjectId oidTarget, int bForce) { m_cTargetingSystem.SetMainCombatTarget(oidTarget, bForce); }
-    int LookAtNearestObject();
+    void LookAtNearestObject();
     int ModifyDamageHealthGiven(int nDamage);
     float ModifyDamageTaken(int, float, unsigned long, CObjectId, int, int, int&);
     BOOL GetHasStyle(int);
@@ -348,7 +348,7 @@ public:
     void ApplyStyleLevelUpRow(CStyleDescriptorSimple*, int);
     void ActivateNeutralBehavior();
     void ModifyStat(int, float);
-    int UpdateState();
+    void UpdateState();
     int DoDying(int, int, int);
     void EndCombatMode(int);
     void ResolveCastSpellEffects(int, CObjectId, int, int);
