@@ -47,6 +47,11 @@ public:
 
     MultiSampleType* GetMultiSampleType(UINT nType);
     SurfaceFormat* GetBestStencilFormat();
+    UINT GetWidth() { return m_nWidth; }
+    UINT GetHeight() { return m_nHeight; }
+    UINT GetBitsPerPixel() { return m_nBitsPerPixel; }
+    UINT GetRefreshRate() { return m_nRefreshRate; }
+    float GetAspectRatio() { return (float)GetWidth() / (float)GetHeight(); }
 
     UINT m_nWidth;                          // +16
     UINT m_nHeight;                         // +20

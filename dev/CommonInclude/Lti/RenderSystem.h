@@ -9,6 +9,7 @@ extern bool g_bDeviceResetting;
 struct RenderSettings
 {
     RenderSettings();
+    ~RenderSettings();
 
     void Load();
     void Save();

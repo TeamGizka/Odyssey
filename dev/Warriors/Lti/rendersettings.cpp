@@ -52,6 +52,10 @@ RenderSettings::RenderSettings()
     m_bAllowAtiAntiAliasing = false;
 }
 
+RenderSettings::~RenderSettings()
+{
+}
+
 // PC 0x00596850
 void RenderSettings::Load()
 {

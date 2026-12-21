@@ -399,9 +399,9 @@ DisplayMode* RenderDevice::GetDisplayMode(int nMode)
 }
 
 // PC 0x005962D0
-int RenderDevice::countRefreshRates(UINT nWidth, UINT nHeight, UINT nBitsPerPixel)
+UINT RenderDevice::countRefreshRates(UINT nWidth, UINT nHeight, UINT nBitsPerPixel)
 {
-    int nRates = 0;
+    UINT nRates = 0;
     for (DisplayMode* pMode = m_pModes; pMode; pMode = pMode->m_pNext)
     {
         if (pMode->m_nWidth == nWidth && pMode->m_nHeight == nHeight && pMode->m_nBitsPerPixel == nBitsPerPixel)

@@ -21,6 +21,8 @@ public:
     void SetAntiAliasing(UINT nType);
     DisplayMode* GetDisplayMode(UINT nWidth, UINT nHeight, UINT nBitsPerPixel, UINT nRefreshRate);
     DisplayMode* GetDisplayMode(int nMode);
+    UINT GetNumModes() { return m_nModes; }
+    UINT countRefreshRates(UINT nWidth, UINT nHeight, UINT nBitsPerPixel);
 
     D3DDISPLAYMODE m_cDesktopMode;          // +16
     DisplayMode* m_pWindowedMode;           // +32
@@ -37,9 +39,6 @@ public:
     DWORD m_dwDeviceFlagsUnused : 27;
     DWORD m_bWindowed : 1;                  // +1520
     DWORD m_dwModeFlagsUnused : 31;
-
-private:
-    int countRefreshRates(UINT nWidth, UINT nHeight, UINT nBitsPerPixel);
 };
 
 #endif
