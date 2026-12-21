@@ -212,6 +212,7 @@ public:
     CGuiButton m_btnLoad;                   // +1204
     CGuiButton m_btnReload;                 // +1912
     CGuiButton m_btnQuit;                   // +2620
+    int m_nReserved3328;                    // +3328, not named yet
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -417,10 +418,9 @@ public:
     unsigned char m_pReserved212[4];        // +212, not named yet
     CExoString m_sReserved216;              // +216, not named yet
     CGuiLabel m_lblTitle;                   // +228
-    CGuiLabel m_lblReserved724;             // +724, not named yet
-    CGuiListBox m_lbProgress;               // +1220
-    CGuiNavigable m_cProgress;              // +2576
-    unsigned char m_pReserved2744[540];     // +2744, not named yet
+    CGuiLabel m_lblLegend;                  // +724
+    CGuiListBox m_lbMain;                   // +1220
+    CGuiButton m_btnBack;                   // +2576
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -432,6 +432,20 @@ public:
     CPanelStyleTraining(CManagerWarriors* pManager);
 
     CGuiLabel m_lblText;                    // +212
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CPanelStyleTrainingPopup
+///////////////////////////////////////////////////////////////////////////////
+#define NUM_STYLE_TRAINING_OPTIONS  3
+
+class CPanelStyleTrainingPopup : public CGuiPanel
+{
+public:
+    CPanelStyleTrainingPopup(CManagerWarriors* pManager);
+
+    CGuiLabel m_lblReturn;                  // +212
+    CGuiListBox m_lbOptions;                // +708
 };
 
 ///////////////////////////////////////////////////////////////////////////////

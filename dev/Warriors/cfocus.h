@@ -44,6 +44,8 @@ public:
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
 
+    float GetStatMax() { return m_fStatMax; }
+    float GetStatCur() { return m_fStatCur; }
     int GetPacketsMax() { return (int)m_fPacketsMax; }
 
     float m_fStatMax;                       // +4

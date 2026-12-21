@@ -39,6 +39,54 @@
 #include "cpanelplayerstatus.h"
 #include "cpanelpcstyles.h"
 #include "crules.h"
+#include "cguijournal.h"
+#include "cguikeyboard.h"
+#include "mgspecials.h"
+#include "cpanelamulet2.h"
+#include "careamap.h"
+#include "cpanelareaselect.h"
+#include "cpanelcharsummary.h"
+#include "cpanelcharmodel.h"
+#include "cpanelcharselect.h"
+#include "cpanelcontroldisplay.h"
+#include "cpanelconversationstats.h"
+#include "cpanelcurrenthenchman.h"
+#include "cpanelcustomstats.h"
+#include "cpanelcustomstyle.h"
+#include "cpanelcustomvideo.h"
+#include "cpanele3disabled.h"
+#include "cpanele3focusmode.h"
+#include "cpanele3quitgame.h"
+#include "cpanele3start.h"
+#include "cpanelesrb.h"
+#include "cpanelfocusstats.h"
+#include "cpanelfocustime.h"
+#include "cpanelhenchmanmode.h"
+#include "cpanelhenchmen.h"
+#include "cpanelhideload.h"
+#include "cpanelhint.h"
+#include "cpanelimprovweapon.h"
+#include "mgdeath.h"
+#include "cpanelmgspecialselect.h"
+#include "cpanelmaplegend.h"
+#include "cpanelmaster.h"
+#include "cpanelmenu.h"
+#include "cpanelminigame.h"
+#include "cpaneloptions.h"
+#include "cpaneloptionsexplore.h"
+#include "cpanelpcstylemap.h"
+#include "cpanelreward.h"
+#include "cpanelringscrolling.h"
+#include "cpanelstartscene.h"
+#include "cpanelstore.h"
+#include "cpanelstyleflash.h"
+#include "cpanelstyleinfo.h"
+#include "cpanelstylemapper.h"
+#include "cpanelstyleselectquick.h"
+#include "cpanelcombatstyleswitcherbig.h"
+#include "cpaneltextandimages.h"
+#include "cpaneltutorial.h"
+#include "cworldmap.h"
 #include "cgameoptions.h"
 #include "../ExoBase/xbox_port/iniparser.h"
 
@@ -66,6 +114,8 @@
 #define STRREF_HELP_TECHNIQUES      130076
 #define STRREF_HELP_STATS           130077
 #define STRREF_HELP_LEVEL_UP        130078
+#define STRREF_RECORD_CLOSE         115254
+#define STRREF_RECORD_EXPERIENCE    102439
 #define STRREF_HELP_RECORD          130079
 #define STRREF_HELP_LEVELUP_STAT    130080
 #define STRREF_HELP_LEVELUP_POINTS  130081
@@ -83,6 +133,11 @@
 int g_bArtistOverride = FALSE;
 CResRef g_cOverrideLayout;
 
+static float g_fProgressColor[3] = { 0.75f, 0.55f, 0.01f };
+#define PROGRESS_ROW_HEIGHT         22
+#define STRREF_STYLE_TRAINING_OPTION 6621
+#define STRREF_PROGRESS_KILLS       5304
+#define STRREF_PROGRESS_FAVORITE_STYLE 44905
 static float g_fTextColor[3] = { 0.91f, 0.91f, 0.91f };
 
 // The animation of the player while a line is spoken or answered
@@ -110,61 +165,6 @@ CGuiInputPanic::CGuiInputPanic(CManagerWarriors* pManager)
     ResizeToFit();
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1768,7 +1768,7 @@ void CPanelCharacterLevelUp::OnControlEnter(CGuiControl* pControl, long nParam)
 // PC 0x00560FC0
 void CPanelCharacterProgress::OnEnter(CGuiControl* pControl, long nParam)
 {
-    if (pControl == &m_cProgress)
+    if (pControl == &m_btnBack)
     {
         m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_PROGRESS);
     }
@@ -2082,7 +2082,7 @@ void CPanelCharacterProgress::OnUp(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == 3)
     {
-        m_lbProgress.HandleInputEvent(GUIEVENT_SCROLL_UP, nParam);
+        m_lbMain.HandleInputEvent(GUIEVENT_SCROLL_UP, nParam);
     }
 }
 
@@ -2091,7 +2091,7 @@ void CPanelCharacterProgress::OnDown(CGuiControl* pControl, long nParam)
 {
     if (nParam == -1 || nParam == -3)
     {
-        m_lbProgress.HandleInputEvent(GUIEVENT_SCROLL_DOWN, nParam);
+        m_lbMain.HandleInputEvent(GUIEVENT_SCROLL_DOWN, nParam);
     }
 }
 
@@ -2100,7 +2100,7 @@ void CPanelCharacterProgress::OnPageUp(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == 3)
     {
-        m_lbProgress.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
+        m_lbMain.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
     }
 }
 
@@ -2109,7 +2109,7 @@ void CPanelCharacterProgress::OnPageDown(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == 3)
     {
-        m_lbProgress.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
+        m_lbMain.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
     }
 }
 
@@ -2488,6 +2488,335 @@ void CManagerWarriors::SaveGameScene()
         }
     }
 }
+// PC 0x00560FF0
+CPanelStyleTrainingPopup::CPanelStyleTrainingPopup(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    CExoArrayList<CGuiControl*> lOptions;
+    CGuiExtent cExtent;
+
+    StartLoadFromLayout("styletrainop");
+    InitControl(m_lblReturn, "LabelReturn", TRUE);
+    InitControl(m_lbOptions, "ListBoxOptions", TRUE);
+    StopLoadFromLayout();
+
+    cExtent = m_lbOptions.m_cItemExtent;
+    cExtent.m_nHeight = 25;
+    CGuiButton* pProto = (CGuiButton*)m_lbOptions.m_pProtoItem;
+    CGuiButton* pButton;
+    lOptions.SetSize(NUM_STYLE_TRAINING_OPTIONS);
+    pButton = new CGuiButton;
+    pButton->Initialize(cExtent, pProto);
+    pButton->m_cText.m_cParams.SetStrRef(STRREF_STYLE_TRAINING_OPTION);
+    pButton->SetExtent(cExtent);
+    lOptions[0] = pButton;
+    pButton = new CGuiButton;
+    pButton->Initialize(cExtent, pProto);
+    pButton->m_cText.m_cParams.SetStrRef(STRREF_STYLE_TRAINING_OPTION + 1);
+    pButton->SetExtent(cExtent);
+    lOptions[1] = pButton;
+    pButton = new CGuiButton;
+    pButton->Initialize(cExtent, pProto);
+    pButton->m_cText.m_cParams.SetStrRef(STRREF_STYLE_TRAINING_OPTION + 2);
+    pButton->SetExtent(cExtent);
+    lOptions[2] = pButton;
+    m_lbOptions.AddControls(lOptions, TRUE, FALSE, FALSE, TRUE);
+    m_lbOptions.SetSelectedControl(0, FALSE);
+    SetActiveControl(&m_lbOptions, FALSE);
+}
+// PC 0x00563C30
+CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
+    : CGuiPanel(pManager)
+{
+    CExoArrayList<CGuiControl*> lItems;
+    CGuiExtent cExtent;
+    CExoString sValue;
+    STR_RES strText;
+
+    StartLoadFromLayout("lti_char_prog");
+    InitControl(m_lblTitle, "LabelTitle", TRUE);
+    InitControl(m_lblLegend, "LabelLegend", TRUE);
+    InitControl(m_lbMain, "ListBoxMain", TRUE);
+    InitControl(m_btnBack, "ButtonBack", TRUE);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnBackButton);
+    m_btnBack.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnBackButton);
+    m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnEnter);
+    AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnBackButton);
+    AddEvent(GUIEVENT_MOUSE_MOVE, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnBackButton);
+    AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnUp);
+    AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnDown);
+    AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnPageUp);
+    AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnPageDown);
+    m_lbMain.HandleInputEvent(3, -4);
+    m_lbMain.HandleInputEvent(4, 4);
+    AddEvent(GUIEVENT_RSTICK_DOWN, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnDown);
+    AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelCharacterProgress::OnUp);
+    StopLoadFromLayout();
+
+    cExtent = m_lbMain.m_cItemExtent;
+    CGuiButton* pProto = (CGuiButton*)m_lbMain.m_pProtoItem;
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pPlayer != NULL)
+    {
+        {
+            CGuiButton* pButton = new CGuiButton;
+            pButton->Initialize(cExtent, pProto);
+            sValue.Format("%d", pPlayer->m_cPlayerStats.m_nKills);
+            g_pExoBase->GetTlkTable()->SetCustomToken(0, sValue);
+            g_pExoBase->GetTlkTable()->Fetch(STRREF_PROGRESS_KILLS, strText, 0, FALSE, TRUE);
+            CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
+            pTlkTable->m_pObject = NULL;
+            pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
+            pTlkTable->m_bUseObject = TRUE;
+            pTlkTable->m_nReserved88 = 0;
+            pTlkTable->ParseStrInternal(strText.m_sString);
+            pButton->m_cText.m_cParams.SetText(strText.m_sString);
+            cExtent.m_nHeight = PROGRESS_ROW_HEIGHT;
+            pButton->SetExtent(cExtent);
+            lItems.Add(pButton);
+        }
+
+        for (int nEntry = 0; nEntry < pPlayer->m_cPlayerStats.GetNumStatEntries(); nEntry++)
+        {
+            CGuiButton* pButton = new CGuiButton;
+            pButton->Initialize(cExtent, pProto);
+            sValue.Format("%d", pPlayer->m_cPlayerStats.m_lStatEntries[nEntry]->m_nValue);
+            g_pExoBase->GetTlkTable()->SetCustomToken(0, sValue);
+            g_pExoBase->GetTlkTable()->Fetch(pPlayer->m_cPlayerStats.m_lStatEntries[nEntry]->m_nRef, strText, 0, FALSE, TRUE);
+            CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
+            pTlkTable->m_pObject = NULL;
+            pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
+            pTlkTable->m_bUseObject = TRUE;
+            pTlkTable->m_nReserved88 = 0;
+            pTlkTable->ParseStrInternal(strText.m_sString);
+            pButton->m_cText.m_cParams.SetText(strText.m_sString);
+            cExtent.m_nHeight = PROGRESS_ROW_HEIGHT;
+            pButton->SetExtent(cExtent);
+            lItems.Add(pButton);
+        }
+
+        for (int nType = -1; nType < g_pRules->m_p2DArrays->Get2DA(TWODA_STYLETYPES)->GetNumRows(); nType++)
+        {
+            CStyleDescriptor* pStyle = pPlayer->GetMostPopularStyleDescriptor(nType);
+            if (pStyle == NULL)
+            {
+                continue;
+            }
+            int nTypeStrRef;
+            if (nType == -1)
+            {
+                nTypeStrRef = STRREF_PROGRESS_FAVORITE_STYLE;
+            }
+            else
+            {
+                int nNameStrRef;
+                BOOL bFound = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLETYPES)->GetINTEntry(nType, 4, &nNameStrRef);
+                nTypeStrRef = nNameStrRef;
+                if (!bFound)
+                {
+                    continue;
+                }
+            }
+
+            CGuiButton* pButton = new CGuiButton;
+            pButton->Initialize(cExtent, pProto);
+            g_pExoBase->GetTlkTable()->Fetch(nTypeStrRef, strText, 0, FALSE, TRUE);
+            CWarTlkTable* pTlkTable = g_pAppBase->GetTlkTable();
+            pTlkTable->m_pObject = NULL;
+            pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
+            pTlkTable->m_bUseObject = TRUE;
+            pTlkTable->m_nReserved88 = 0;
+            pTlkTable->ParseStrInternal(strText.m_sString);
+            sValue = strText.m_sString;
+            pButton->m_cText.m_cParams.SetText(sValue);
+            cExtent.m_nHeight = PROGRESS_ROW_HEIGHT;
+            pButton->SetExtent(cExtent);
+            lItems.Add(pButton);
+
+            CGuiButton* pStyleButton = new CGuiButton;
+            pStyleButton->Initialize(cExtent, pProto);
+            CGuiTextParams& cText = pStyleButton->m_cText.m_cParams;
+            cText.SetStrRef(pStyle->m_nNameStrRef);
+            cText.SetColor(*(const Vector*)g_fProgressColor);
+            cText.SetAlignment(CGuiTextParams::ALIGNMENT_CENTER);
+            cExtent.m_nHeight = PROGRESS_ROW_HEIGHT;
+            pStyleButton->SetExtent(cExtent);
+            lItems.Add(pStyleButton);
+        }
+    }
+
+    SetActiveControl(&m_btnBack, FALSE);
+    m_lbMain.AddControls(lItems, TRUE, FALSE, FALSE, TRUE);
+    m_lbMain.SetAutoScroll(0.25f, 0.25f);
+}
+// PC 0x00561CD0
+CPanelCharacterRecord::CPanelCharacterRecord(CManagerWarriors* pManager)
+    : CGuiPanel(pManager),
+      m_cRimLoader(0)
+{
+    m_nReserved19428 = 0;
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    StartLoadFromLayout("lti_char_record");
+    InitControl(m_lblName, "LabelName", TRUE);
+    InitControl(m_lblBaseScores, "LabelBaseScores", TRUE);
+    InitControl(m_lblBody, "LabelBody", TRUE);
+    InitControl(m_lblMind, "LabelMind", TRUE);
+    InitControl(m_lblSpirit, "LabelSpirit", TRUE);
+    InitControl(m_lblBodyDisplay, "LabelBodyDisplay", TRUE);
+    InitControl(m_lblMindDisplay, "LabelMindDisplay", TRUE);
+    InitControl(m_lblSpiritDisplay, "LabelSpiritDisplay", TRUE);
+    InitControl(m_lblHealth, "LabelHealth", TRUE);
+    InitControl(m_lblFocus, "LabelFocus", TRUE);
+    InitControl(m_lblChi, "LabelChi", TRUE);
+    InitControl(m_lblHealthDisplay, "LabelHealthDisplay", TRUE);
+    InitControl(m_lblFocusDisplay, "LabelFocusDisplay", TRUE);
+    InitControl(m_lblChiDisplay, "LabelChiDisplay", TRUE);
+    InitControl(m_lblLevel, "LabelLevel", TRUE);
+    InitControl(m_lblLevelDisplay, "LabelLevelDisplay", TRUE);
+    InitControl(m_pbLevel, "LevelProgress", TRUE);
+    InitControl(m_lblLevelCurrent, "LabelLevelCurrent", TRUE);
+    m_lblLevelCurrent.SetExtent(m_pbLevel.m_cExtent);
+    InitControl(m_lblCashSign, "LabelCashSign", TRUE);
+    InitControl(m_lblCashDisplay, "LabelCashDisplay", TRUE);
+    InitControl(m_lblLegend, "Llegend", TRUE);
+    InitControl(m_lblCharacter, "Lcha", TRUE);
+    InitControl(m_btnConversation, "ButtonConv", TRUE);
+    InitControl(m_btnTechniques, "ButtonTechniques", TRUE);
+    InitControl(m_btnStats, "ButtonStats", TRUE);
+    InitControl(m_btnBack, "ButtonBack", TRUE);
+    InitControl(m_btnLevelUp, "ButtonLevelUp", TRUE);
+    CManagerWarriors* pGuiManager = g_pAppBase->m_pGuiManager;
+    if (pGuiManager->IsGameSceneSaved())
+    {
+        CGuiButton* pButton = m_btnBack.AsButton();
+        pButton->m_cText.m_cParams.SetStrRef(STRREF_RECORD_CLOSE);
+    }
+    m_btnConversation.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnY);
+    m_btnConversation.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnY);
+    m_btnConversation.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnEnter);
+    m_btnConversation.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnExit);
+    m_btnTechniques.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnX);
+    m_btnTechniques.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnX);
+    m_btnTechniques.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnEnter);
+    m_btnTechniques.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnExit);
+    m_btnStats.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnProgressButton);
+    m_btnStats.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnProgressButton);
+    m_btnStats.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnEnter);
+    m_btnStats.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnExit);
+    CPanelInGameLoop* pInGameLoop = m_pManager->AsWarriorsManager()->GetInGameLoopPanel();
+    if (pInGameLoop != NULL)
+    {
+        m_btnBack.AddEvent(GUIEVENT_SELECT, pInGameLoop, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
+        m_btnBack.AddEvent(GUIEVENT_ACTIVATE, pInGameLoop, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
+        m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnEnter);
+        m_btnBack.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnExit);
+        AddEvent(GUIEVENT_BACK, pInGameLoop, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
+        AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, pInGameLoop, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
+    }
+    else
+    {
+        m_btnBack.SetEnabledFlag(FALSE);
+    }
+    m_btnLevelUp.SetEnabledFlag(FALSE);
+    CPanelHelpBar* pHelpBar = m_pManager->AsWarriorsManager()->GetHelpBar();
+    if (pHelpBar != NULL)
+    {
+        pHelpBar->SetHelpText(STRREF_HELP_RECORD);
+    }
+    InitControl(m_lblGoodEvilBack, "GoodEvilBack", TRUE);
+    InitControl(m_slGoodEvil, "GoodEvil", TRUE);
+    m_lblGoodEvilBack.SetEnabledFlag(FALSE);
+    m_slGoodEvil.SetEnabledFlag(FALSE);
+    InitControl(m_lblLevelUp, "LabelLevelUp", TRUE);
+    m_lblLevelUp.SetEnabledFlag(FALSE);
+    InitControl(m_lblModelBorder, "LabelModelBorder", TRUE);
+    m_lblModelBorder.SetEnabledFlag(FALSE);
+    if (pPlayer->m_nCombatState == 0 && !pPlayer->m_bLevelUpDisabled &&
+        (pPlayer->IsLevelUpPending() || pPlayer->m_nUnspentStylePoints != 0))
+    {
+        m_btnLevelUp.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnLevelUp);
+        m_btnLevelUp.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnLevelUp);
+        m_btnLevelUp.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnEnter);
+        m_btnLevelUp.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelCharacterRecord::OnExit);
+    }
+    StopLoadFromLayout();
+
+    {
+        CExoString sText;
+        m_lblName.m_cText.m_cParams.SetText(pPlayer->GetFullName().GetString(0));
+        m_lblBodyDisplay.m_cText.m_cParams.SetText(CExoString(pPlayer->m_nBody < 1 ? 1 : pPlayer->m_nBody));
+        m_lblMindDisplay.m_cText.m_cParams.SetText(CExoString(pPlayer->m_nMind < 1 ? 1 : pPlayer->m_nMind));
+        m_lblSpiritDisplay.m_cText.m_cParams.SetText(CExoString(pPlayer->m_nSpirit < 1 ? 1 : pPlayer->m_nSpirit));
+        int nHealth = pPlayer->GetHealth() < 0 ? 0 : pPlayer->GetHealth();
+        int nHealthMax = (int)pPlayer->GetHealthBase() < 0 ? 0 : (int)pPlayer->GetHealthBase();
+        sText = CExoString(nHealth) + "/" + CExoString(nHealthMax);
+        m_lblHealthDisplay.m_cText.m_cParams.SetText(sText);
+        int nFocus = (int)pPlayer->m_cFocus.GetStatCur() < 0 ? 0 : (int)pPlayer->m_cFocus.GetStatCur();
+        int nFocusMax = (int)pPlayer->m_cFocus.GetStatMax() < 0 ? 0 : (int)pPlayer->m_cFocus.GetStatMax();
+        sText = CExoString(nFocus) + "/" + CExoString(nFocusMax);
+        m_lblFocusDisplay.m_cText.m_cParams.SetText(sText);
+        int nChi = pPlayer->GetChi() < 0 ? 0 : pPlayer->GetChi();
+        int nChiMax = (int)pPlayer->GetChiBase() < 0 ? 0 : (int)pPlayer->GetChiBase();
+        sText = CExoString(nChi) + "/" + CExoString(nChiMax);
+        m_lblChiDisplay.m_cText.m_cParams.SetText(sText);
+        m_lblCashDisplay.m_cText.m_cParams.SetText(CExoString((int)pPlayer->GetMoney()));
+        if (Kiosk)
+        {
+            m_lblLevelDisplay.m_cText.m_cParams.SetText("5");
+        }
+        else
+        {
+            m_lblLevelDisplay.m_cText.m_cParams.SetText(CExoString(pPlayer->m_nLevel));
+        }
+
+        unsigned long nExperience = pPlayer->m_nExperience;
+        int nLevel = pPlayer->m_nLevel - 1;
+        unsigned long nNeeded;
+        do
+        {
+            nLevel++;
+            nNeeded = g_pRules->GetXpNeededForLevel(nLevel + 1);
+        } while (nNeeded < nExperience);
+        unsigned long nBase = g_pRules->GetXpNeededForLevel(nLevel);
+        int nCurrent = nExperience - nBase;
+        int nNext = nNeeded - nBase;
+        m_pbLevel.SetMaxValue(nNext);
+        m_pbLevel.SetCurValue(nCurrent, FALSE);
+
+        CExoString sExperience;
+        CExoString sFormat;
+        sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_RECORD_EXPERIENCE, TRUE, 0);
+        sExperience.Format(sFormat.CStr(), nCurrent, nNext);
+        m_lblLevelCurrent.m_cText.m_cParams.SetText(sExperience);
+        PlaceLevelCurrent();
+        PlaceLevelNext();
+        m_slGoodEvil.SetMaxValue(MODELVIEW_ALIGNMENT_BOTTOM);
+        int nAlignment = pPlayer->m_nAlignment;
+        m_slGoodEvil.SetCurValue(MODELVIEW_ALIGNMENT_BOTTOM - nAlignment);
+    }
+    GrabModelView();
+
+    CTransformation* pTransformation;
+    if ((pPlayer->GetStatus(STATUS_TRANSFORMED) || pPlayer->GetStatus(STATUS_NO_TRANSFORMATION)) &&
+        (pTransformation = (CTransformation*)pPlayer->m_cTransformations.GetCurrentTransformation()) != NULL)
+    {
+        AddPlayerModel(pTransformation->m_nReserved32);
+    }
+    else
+    {
+        CExoString sModel = pPlayer->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->m_pModel->m_sName;
+        AddPlayerModel(sModel);
+    }
+    if (m_btnLevelUp.m_bEnabled)
+    {
+        SetActiveControl(&m_btnLevelUp, FALSE);
+    }
+    else
+    {
+        SetActiveControl(&m_btnConversation, FALSE);
+    }
+}
+
 //
 //
 //
@@ -5673,791 +6002,462 @@ void CManagerWarriors::SaveGameScene()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x005653B0
+void CManagerWarriors::NewPanel(ePanelTypes nPanel, unsigned int nParam)
+{
+    if (m_pPanels[nPanel] != NULL)
+    {
+        m_pPanels[nPanel]->SetDeleteTimer(0.0f);
+        return;
+    }
+
+    unsigned int nTutorial = 0;
+    BOOL bFlag;
+    BOOL bStopsDrawing;
+    CPlayerCreature* pPlayer;
+    CGuiPanel* pPaused;
+    switch (nPanel)
+    {
+    case PANEL_MENU:
+        CGuiManager::m_MouseInfo.ShowMouseCursor();
+        bFlag = nParam != 0;
+        m_pPanels[PANEL_MENU] = new CPanelMenu(this, bFlag);
+        AddPanel(m_pPanels[PANEL_MENU], TRUE, TRUE);
+        m_pPanels[PANEL_MENU]->SetWantsInput(TRUE);
+        m_pPanels[PANEL_MENU]->m_bDrawControls = FALSE;
+        break;
+    case PANEL_LOAD:
+        m_pPanels[PANEL_LOAD] = new CPanelLoad(this);
+        AddPanel(m_pPanels[PANEL_LOAD], FALSE, TRUE);
+        m_pPanels[PANEL_LOAD]->SetWantsInput(TRUE);
+        break;
+    case PANEL_SAVE:
+        m_pPanels[PANEL_SAVE] = new CPanelSave(this);
+        AddPanel(m_pPanels[PANEL_SAVE], FALSE, TRUE);
+        break;
+    case PANEL_OPTIONS:
+        m_pPanels[PANEL_OPTIONS] = new CPanelOptions(this);
+        AddPanel(m_pPanels[PANEL_OPTIONS], FALSE, TRUE);
+        pPaused = m_pPanels[PANEL_PAUSED];
+        if (pPaused != NULL)
+        {
+            pPaused->m_bDrawControls = FALSE;
+            m_pPanels[PANEL_PAUSED]->SetVisible(FALSE);
+        }
+        m_pPanels[PANEL_OPTIONS]->SetWantsInput(TRUE);
+        break;
+    case PANEL_CHARACTER_SELECT:
+        m_pPanels[PANEL_CHARACTER_SELECT] = new CPanelCharacterSelect(this);
+        AddPanel(m_pPanels[PANEL_CHARACTER_SELECT], FALSE, TRUE);
+        break;
+    case PANEL_CHARACTER_MODEL_SELECT:
+        m_pPanels[PANEL_CHARACTER_MODEL_SELECT] = new CPanelCharacterModelSelect(this);
+        AddPanel(m_pPanels[PANEL_CHARACTER_MODEL_SELECT], TRUE, TRUE);
+        m_pPanels[PANEL_CHARACTER_MODEL_SELECT]->m_bDrawControls = FALSE;
+        break;
+    case PANEL_CONFIRMATION:
+        m_pPanels[PANEL_CONFIRMATION] = new CPanelConfirmation(this);
+        AddPanel(m_pPanels[PANEL_CONFIRMATION], TRUE, TRUE);
+        m_pPanels[PANEL_CONFIRMATION]->SetWantsInput(TRUE);
+        break;
+    case PANEL_OPTIONS_AUDIO:
+        m_pPanels[PANEL_OPTIONS_AUDIO] = new CPanelOptionsAudio(this);
+        AddPanel(m_pPanels[PANEL_OPTIONS_AUDIO], TRUE, TRUE);
+        m_pPanels[PANEL_OPTIONS_AUDIO]->SetWantsInput(TRUE);
+        break;
+    case PANEL_OPTIONS_VIDEO:
+        m_pPanels[PANEL_OPTIONS_VIDEO] = new CPanelOptionsVideo(this);
+        AddPanel(m_pPanels[PANEL_OPTIONS_VIDEO], TRUE, TRUE);
+        m_pPanels[PANEL_OPTIONS_VIDEO]->SetWantsInput(TRUE);
+        break;
+    case PANEL_OPTIONS_DIFFICULTY:
+        m_pPanels[PANEL_OPTIONS_DIFFICULTY] = new CPanelOptionsDifficulty(this);
+        AddPanel(m_pPanels[PANEL_OPTIONS_DIFFICULTY], TRUE, TRUE);
+        m_pPanels[PANEL_OPTIONS_DIFFICULTY]->SetWantsInput(TRUE);
+        break;
+    case PANEL_OPTIONS_FEEDBACK:
+        m_pPanels[PANEL_OPTIONS_FEEDBACK] = new CPanelOptionsFeedback(this);
+        AddPanel(m_pPanels[PANEL_OPTIONS_FEEDBACK], TRUE, TRUE);
+        m_pPanels[PANEL_OPTIONS_FEEDBACK]->SetWantsInput(TRUE);
+        break;
+    case PANEL_OPTIONS_CONTROL:
+        m_pPanels[PANEL_OPTIONS_CONTROL] = new CPanelOptionsControl(this);
+        AddPanel(m_pPanels[PANEL_OPTIONS_CONTROL], TRUE, TRUE);
+        m_pPanels[PANEL_OPTIONS_CONTROL]->SetWantsInput(TRUE);
+        break;
+    case PANEL_OPTIONS_CONTROLLER:
+        m_pPanels[PANEL_OPTIONS_CONTROLLER] = new CPanelOptionsController(this);
+        AddPanel(m_pPanels[PANEL_OPTIONS_CONTROLLER], TRUE, TRUE);
+        m_pPanels[PANEL_OPTIONS_CONTROLLER]->SetWantsInput(TRUE);
+        break;
+    case PANEL_KEYBOARD_SYMBOLS:
+        m_pPanels[PANEL_KEYBOARD_SYMBOLS] = new CGuiKeyBoardSymbols(this);
+        AddPanel(m_pPanels[PANEL_KEYBOARD_SYMBOLS], TRUE, TRUE);
+        break;
+    case PANEL_JOURNAL:
+        m_pPanels[PANEL_JOURNAL] = new CGuiJournal(this);
+        AddPanel(m_pPanels[PANEL_JOURNAL], FALSE, TRUE);
+        nTutorial = 26867;
+        break;
+    case PANEL_INPUT_PANIC:
+        m_pPanels[PANEL_INPUT_PANIC] = new CGuiInputPanic(this);
+        AddPanel(m_pPanels[PANEL_INPUT_PANIC], TRUE, TRUE);
+        m_pPanels[PANEL_INPUT_PANIC]->SetWantsInput(TRUE);
+        break;
+    case PANEL_AREA_TRANSITION:
+        m_pPanels[PANEL_AREA_TRANSITION] = new CGuiAreaTransition(this);
+        AddPanel(m_pPanels[PANEL_AREA_TRANSITION], FALSE, TRUE);
+        break;
+    case PANEL_CONVERSATION_ENTRY:
+        m_pPanels[PANEL_CONVERSATION_ENTRY] = new CPanelConversationEntry(this);
+        AddPanel(m_pPanels[PANEL_CONVERSATION_ENTRY], FALSE, TRUE);
+        break;
+    case PANEL_CONVERSATION_REPLY:
+        m_pPanels[PANEL_CONVERSATION_REPLY] = new CPanelConversationReply(this);
+        AddPanel(m_pPanels[PANEL_CONVERSATION_REPLY], TRUE, TRUE);
+        break;
+    case PANEL_FLOATING_TEXT:
+        m_pPanels[PANEL_FLOATING_TEXT] = new CPanelFloatingText(this);
+        AddPanel(m_pPanels[PANEL_FLOATING_TEXT], FALSE, TRUE);
+        break;
+    case PANEL_INVENTORY:
+    case PANEL_RESERVED47:
+        m_pPanels[PANEL_INVENTORY] = new CPanelInventory(this);
+        AddPanel(m_pPanels[PANEL_INVENTORY], TRUE, TRUE);
+        m_pPanels[PANEL_INVENTORY]->SetWantsInput(TRUE);
+        break;
+    case PANEL_AREA_MAP:
+        m_pPanels[PANEL_AREA_MAP] = new CPanelAreaMap(this);
+        AddPanel(m_pPanels[PANEL_AREA_MAP], FALSE, TRUE);
+        break;
+    case PANEL_AREA_MINI_MAP:
+        m_pPanels[PANEL_AREA_MINI_MAP] = new CPanelAreaMiniMap(this);
+        AddPanel(m_pPanels[PANEL_AREA_MINI_MAP], FALSE, TRUE);
+        break;
+    case PANEL_SAVE_IN_PROGRESS:
+        m_pPanels[PANEL_SAVE_IN_PROGRESS] = new CPanelSaveInProgress(this);
+        AddPanel(m_pPanels[PANEL_SAVE_IN_PROGRESS], FALSE, TRUE);
+        break;
+    case PANEL_CHARACTER_RECORD:
+        m_pPanels[PANEL_CHARACTER_RECORD] = new CPanelCharacterRecord(this);
+        AddPanel(m_pPanels[PANEL_CHARACTER_RECORD], FALSE, TRUE);
+        pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        if ((unsigned int)pPlayer->m_nUnspentStylePoints > 0 && pPlayer->m_nCombatState == 0)
+        {
+            nTutorial = 125344;
+        }
+        break;
+    case PANEL_CHARACTER_LEVEL_UP:
+        m_pPanels[PANEL_CHARACTER_LEVEL_UP] = new CPanelCharacterLevelUp(this);
+        AddPanel(m_pPanels[PANEL_CHARACTER_LEVEL_UP], TRUE, TRUE);
+        m_pPanels[PANEL_CHARACTER_LEVEL_UP]->SetStopsGameDrawing(TRUE);
+        m_pPanels[PANEL_CHARACTER_LEVEL_UP]->SetWantsInput(TRUE);
+        nTutorial = 68107;
+        break;
+    case PANEL_CHARACTER_PROGRESS:
+        m_pPanels[PANEL_CHARACTER_PROGRESS] = new CPanelCharacterProgress(this);
+        AddPanel(m_pPanels[PANEL_CHARACTER_PROGRESS], TRUE, TRUE);
+        break;
+    case PANEL_COMBAT_HEALTH:
+        m_pPanels[PANEL_COMBAT_HEALTH] = new CPanelCombatHealth(this);
+        AddPanel(m_pPanels[PANEL_COMBAT_HEALTH], FALSE, TRUE);
+        break;
+    case PANEL_PC_STYLE_MAP:
+        m_pPanels[PANEL_PC_STYLE_MAP] = new CPanelPcStyleMap(this);
+        AddPanel(m_pPanels[PANEL_PC_STYLE_MAP], TRUE, TRUE);
+        break;
+    case PANEL_IN_GAME_LOOP:
+        CGuiManager::m_MouseInfo.ShowMouseCursor();
+        m_pPanels[PANEL_IN_GAME_LOOP] = new CPanelInGameLoop(this);
+        AddPanel(m_pPanels[PANEL_IN_GAME_LOOP], TRUE, TRUE);
+        m_pPanels[PANEL_IN_GAME_LOOP]->SetWantsInput(TRUE);
+        ShowAllInGameGUIs(FALSE, 1);
+        CFloatyManager().ShowAllElements(FALSE, 1);
+        pPaused = m_pPanels[PANEL_PAUSED];
+        if (pPaused != NULL)
+        {
+            pPaused->SetVisible(FALSE);
+        }
+        break;
+    case PANEL_WORLD_MAP:
+        m_pPanels[PANEL_WORLD_MAP] = new CPanelWorldMap(this);
+        AddPanel(m_pPanels[PANEL_WORLD_MAP], FALSE, TRUE);
+        nTutorial = 107172;
+        break;
+    case PANEL_STYLE_TRAINING:
+        m_pPanels[PANEL_STYLE_TRAINING] = new CPanelStyleTraining(this);
+        AddPanel(m_pPanels[PANEL_STYLE_TRAINING], FALSE, TRUE);
+        break;
+    case PANEL_STYLE_TRAINING_POPUP:
+        m_pPanels[PANEL_STYLE_TRAINING_POPUP] = new CPanelStyleTrainingPopup(this);
+        AddPanel(m_pPanels[PANEL_STYLE_TRAINING_POPUP], FALSE, TRUE);
+        break;
+    case PANEL_MINIGAME:
+        m_pPanels[PANEL_MINIGAME] = new CPanelMinigame(this);
+        AddPanel(m_pPanels[PANEL_MINIGAME], FALSE, TRUE);
+        break;
+    case PANEL_AMULET:
+        m_pPanels[PANEL_AMULET] = new CPanelAmulet2(this);
+        AddPanel(m_pPanels[PANEL_AMULET], FALSE, TRUE);
+        pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        if (pPlayer != NULL && pPlayer->m_cAmulet.GetState() != 0)
+        {
+            switch (pPlayer->m_cAmulet.GetState())
+            {
+            case 0:
+            case 1:
+            case 4:
+                nTutorial = 71426;
+                break;
+            case 2:
+                nTutorial = 117370;
+                break;
+            case 3:
+                nTutorial = 19536;
+                break;
+            }
+        }
+        break;
+    case PANEL_AMULET_STATS:
+        m_pPanels[PANEL_AMULET_STATS] = new CPanelAmuletStats(this);
+        AddPanel(m_pPanels[PANEL_AMULET_STATS], TRUE, TRUE);
+        break;
+    case PANEL_PAUSED:
+        m_pPanels[PANEL_PAUSED] = new CPanelPaused(this);
+        AddPanel(m_pPanels[PANEL_PAUSED], TRUE, TRUE);
+        m_pPanels[PANEL_PAUSED]->SetWantsInput(FALSE);
+        break;
+    case PANEL_STYLE_SWITCH_BIG:
+        m_pPanels[PANEL_STYLE_SWITCH_BIG] = new CPanelStyleSwitchBig(this);
+        AddPanel(m_pPanels[PANEL_STYLE_SWITCH_BIG], TRUE, TRUE);
+        m_pPanels[PANEL_STYLE_SWITCH_BIG]->SetWantsInput(TRUE);
+        break;
+    case PANEL_PLAYER_DEATH:
+        CGuiManager::m_MouseInfo.ShowMouseCursor();
+        m_pPanels[PANEL_PLAYER_DEATH] = new CPanelPlayerDeath(this);
+        AddPanel(m_pPanels[PANEL_PLAYER_DEATH], TRUE, TRUE);
+        m_pPanels[PANEL_PLAYER_DEATH]->SetStopsGameDrawing(TRUE);
+        m_pPanels[PANEL_PLAYER_DEATH]->SetWantsInput(TRUE);
+        break;
+    case PANEL_LOADING_SCREEN:
+        CGuiManager::m_MouseInfo.HideMouseCursor();
+        bFlag = nParam != 0;
+        bStopsDrawing = !bFlag;
+        m_pPanels[PANEL_LOADING_SCREEN] = new CPanelLoadingScreen(this, bFlag);
+        AddPanel(m_pPanels[PANEL_LOADING_SCREEN], TRUE, TRUE);
+        m_pPanels[PANEL_LOADING_SCREEN]->SetStopsGameDrawing(bStopsDrawing);
+        m_pPanels[PANEL_LOADING_SCREEN]->SetWantsInput(TRUE);
+        break;
+    case PANEL_REWARD:
+        m_pPanels[PANEL_REWARD] = new CPanelReward(this);
+        AddPanel(m_pPanels[PANEL_REWARD], TRUE, TRUE);
+        m_pPanels[PANEL_REWARD]->SetWantsInput(TRUE);
+        break;
+    case PANEL_PLAYER_STATUS:
+        m_pPanels[PANEL_PLAYER_STATUS] = new CPanelPlayerStatus(this);
+        m_pPanels[PANEL_PLAYER_STATUS]->SetExtent(CGuiExtent(15, 120, 100, 500));
+        AddPanel(m_pPanels[PANEL_PLAYER_STATUS], FALSE, TRUE);
+        break;
+    case PANEL_RING_SCROLLING:
+        m_pPanels[PANEL_RING_SCROLLING] = new CPanelRingScrolling(this);
+        AddPanel(m_pPanels[PANEL_RING_SCROLLING], FALSE, TRUE);
+        m_pPanels[PANEL_RING_SCROLLING]->SetWantsInput(TRUE);
+        break;
+    case PANEL_STYLE:
+        m_pPanels[PANEL_STYLE] = new CPanelStyle(this, FALSE);
+        AddPanel(m_pPanels[PANEL_STYLE], FALSE, TRUE);
+        m_pPanels[PANEL_STYLE]->SetWantsInput(TRUE);
+        nTutorial = 45877;
+        break;
+    case PANEL_CHAR_SUMMARY:
+        m_pPanels[PANEL_CHAR_SUMMARY] = new CPanelCharSummary(this);
+        AddPanel(m_pPanels[PANEL_CHAR_SUMMARY], TRUE, TRUE);
+        m_pPanels[PANEL_CHAR_SUMMARY]->SetWantsInput(TRUE);
+        m_pPanels[PANEL_CHAR_SUMMARY]->m_bDrawControls = FALSE;
+        break;
+    case PANEL_FOCUS_TIME:
+        m_pPanels[PANEL_FOCUS_TIME] = new CPanelFocusTime(this);
+        AddPanel(m_pPanels[PANEL_FOCUS_TIME], FALSE, TRUE);
+        break;
+    case PANEL_START_SCENE:
+        m_pPanels[PANEL_START_SCENE] = new CPanelStartScene(this);
+        AddPanel(m_pPanels[PANEL_START_SCENE], FALSE, TRUE);
+        break;
+    case PANEL_E3_START:
+        m_pPanels[PANEL_E3_START] = new CPanelE3Start(this);
+        AddPanel(m_pPanels[PANEL_E3_START], TRUE, TRUE);
+        break;
+    case PANEL_E3_DISABLED:
+        m_pPanels[PANEL_E3_DISABLED] = new CPanelE3Disabled(this);
+        AddPanel(m_pPanels[PANEL_E3_DISABLED], FALSE, TRUE);
+        break;
+    case PANEL_HINT:
+        m_pPanels[PANEL_HINT] = new CPanelHint(this);
+        AddPanel(m_pPanels[PANEL_HINT], FALSE, TRUE);
+        break;
+    case PANEL_E3_QUIT_GAME:
+        m_pPanels[PANEL_E3_QUIT_GAME] = new CPanelE3QuitGame(this);
+        AddPanel(m_pPanels[PANEL_E3_QUIT_GAME], TRUE, TRUE);
+        break;
+    case PANEL_FOCUS_MODE:
+        m_pPanels[PANEL_FOCUS_MODE] = new CPanelE3FocusMode(this);
+        AddPanel(m_pPanels[PANEL_FOCUS_MODE], FALSE, TRUE);
+        nTutorial = 107590;
+        break;
+    case PANEL_TUTORIAL:
+        m_pPanels[PANEL_TUTORIAL] = new CPanelTutorial(this);
+        AddPanel(m_pPanels[PANEL_TUTORIAL], TRUE, TRUE);
+        m_pPanels[PANEL_TUTORIAL]->SetWantsInput(TRUE);
+        break;
+    case PANEL_STYLE_SELECT_QUICK:
+        m_pPanels[PANEL_STYLE_SELECT_QUICK] = new CPanelStyleSelectQuick2(this);
+        AddPanel(m_pPanels[PANEL_STYLE_SELECT_QUICK], TRUE, TRUE);
+        m_pPanels[PANEL_STYLE_SELECT_QUICK]->SetWantsInput(TRUE);
+        break;
+    case PANEL_STYLE_MAPPER:
+        m_pPanels[PANEL_STYLE_MAPPER] = new CPanelStyleMapper(this);
+        AddPanel(m_pPanels[PANEL_STYLE_MAPPER], TRUE, TRUE);
+        m_pPanels[PANEL_STYLE_MAPPER]->SetWantsInput(TRUE);
+        break;
+    case PANEL_STORE:
+        CGuiManager::m_MouseInfo.ShowMouseCursor();
+        m_pPanels[PANEL_STORE] = new CPanelStore(this);
+        AddPanel(m_pPanels[PANEL_STORE], TRUE, TRUE);
+        m_pPanels[PANEL_STORE]->SetWantsInput(TRUE);
+        m_pPanels[PANEL_STORE]->SetStopsGameDrawing(TRUE);
+        break;
+    case PANEL_HENCHMEN:
+        m_pPanels[PANEL_HENCHMEN] = new CPanelHenchmen(this);
+        AddPanel(m_pPanels[PANEL_HENCHMEN], FALSE, TRUE);
+        break;
+    case PANEL_AREA_SELECT:
+        m_pPanels[PANEL_AREA_SELECT] = new CPanelAreaSelect(this);
+        AddPanel(m_pPanels[PANEL_AREA_SELECT], TRUE, TRUE);
+        break;
+    case PANEL_STATIC:
+        m_pPanels[PANEL_STATIC] = new CPanelStatic(this);
+        AddPanel(m_pPanels[PANEL_STATIC], FALSE, TRUE);
+        break;
+    case PANEL_STATIC_FULL_SCREEN:
+        m_pPanels[PANEL_STATIC] = new CPanelStatic(this);
+        AddPanel(m_pPanels[PANEL_STATIC], TRUE, TRUE);
+        break;
+    case PANEL_MG_SPECIAL_SELECT:
+        m_pPanels[PANEL_MG_SPECIAL_SELECT] = new CPanelMGSpecialSelect(this);
+        m_pPanels[PANEL_MG_SPECIAL_SELECT]->SetWantsInput(TRUE);
+        AddPanel(m_pPanels[PANEL_MG_SPECIAL_SELECT], FALSE, TRUE);
+        break;
+    case PANEL_STYLE_FLASH:
+        m_pPanels[PANEL_STYLE_FLASH] = new CPanelStyleFlash(this);
+        AddPanel(m_pPanels[PANEL_STYLE_FLASH], FALSE, TRUE);
+        break;
+    case PANEL_IMPROV_WEAPON:
+        m_pPanels[PANEL_IMPROV_WEAPON] = new CPanelImprovWeapon(this);
+        AddPanel(m_pPanels[PANEL_IMPROV_WEAPON], FALSE, TRUE);
+        break;
+    case PANEL_MG_SPECIALS:
+        m_pPanels[PANEL_MG_SPECIALS] = new CMGSpecials(this);
+        AddPanel(m_pPanels[PANEL_MG_SPECIALS], FALSE, TRUE);
+        break;
+    case PANEL_STYLE_INFO:
+        m_pPanels[PANEL_STYLE_INFO] = new CPanelStyleInfo(this);
+        AddPanel(m_pPanels[PANEL_STYLE_INFO], TRUE, TRUE);
+        break;
+    case PANEL_CONTROL_DISPLAY:
+        m_pPanels[PANEL_CONTROL_DISPLAY] = new CPanelControlDisplay(this);
+        AddPanel(m_pPanels[PANEL_CONTROL_DISPLAY], TRUE, TRUE);
+        break;
+    case PANEL_CUSTOM_VIDEO:
+        m_pPanels[PANEL_CUSTOM_VIDEO] = new CPanelCustomVideo(this);
+        AddPanel(m_pPanels[PANEL_CUSTOM_VIDEO], TRUE, TRUE);
+        m_pPanels[PANEL_CUSTOM_VIDEO]->SetWantsInput(TRUE);
+        break;
+    case PANEL_HELP_BAR:
+        m_pPanels[PANEL_HELP_BAR] = new CPanelHelpBar(this);
+        AddPanel(m_pPanels[PANEL_HELP_BAR], FALSE, TRUE);
+        break;
+    case PANEL_CONTROLLER_DISPLAY:
+        m_pPanels[PANEL_CONTROLLER_DISPLAY] = new CPanelControllerDisplay(this);
+        AddPanel(m_pPanels[PANEL_CONTROLLER_DISPLAY], TRUE, TRUE);
+        break;
+    case PANEL_MASTER:
+        m_pPanels[PANEL_MASTER] = new CPanelMaster(this);
+        AddPanel(m_pPanels[PANEL_MASTER], TRUE, TRUE);
+        break;
+    case PANEL_TEXT_AND_IMAGES:
+        m_pPanels[PANEL_TEXT_AND_IMAGES] = new CPanelTextAndImages(this);
+        AddPanel(m_pPanels[PANEL_TEXT_AND_IMAGES], FALSE, TRUE);
+        break;
+    case PANEL_CUTSCENE_SKIP:
+        m_pPanels[PANEL_CUTSCENE_SKIP] = new CPanelCutsceneSkip(this);
+        AddPanel(m_pPanels[PANEL_CUTSCENE_SKIP], FALSE, TRUE);
+        break;
+    case PANEL_FOCUS_STATS:
+        m_pPanels[PANEL_FOCUS_STATS] = new CPanelFocusStats(this);
+        AddPanel(m_pPanels[PANEL_FOCUS_STATS], TRUE, TRUE);
+        break;
+    case PANEL_MODEL_VIEW:
+        m_pPanels[PANEL_MODEL_VIEW] = new CPanelModelView(this);
+        AddPanel(m_pPanels[PANEL_MODEL_VIEW], FALSE, TRUE);
+        break;
+    case PANEL_CUSTOM_STATS:
+        m_pPanels[PANEL_CUSTOM_STATS] = new CPanelCustomStats(this);
+        AddPanel(m_pPanels[PANEL_CUSTOM_STATS], TRUE, TRUE);
+        break;
+    case PANEL_CUSTOM_STYLE:
+        m_pPanels[PANEL_CUSTOM_STYLE] = new CPanelCustomStyle(this);
+        AddPanel(m_pPanels[PANEL_CUSTOM_STYLE], TRUE, TRUE);
+        break;
+    case PANEL_CONVERSATION_STATS:
+        m_pPanels[PANEL_CONVERSATION_STATS] = new CPanelConversationStats(this);
+        AddPanel(m_pPanels[PANEL_CONVERSATION_STATS], TRUE, TRUE);
+        break;
+    case PANEL_ESRB:
+        m_pPanels[PANEL_ESRB] = new CPanelESRB(this);
+        AddPanel(m_pPanels[PANEL_ESRB], TRUE, TRUE);
+        break;
+    case PANEL_MAP_LEGEND:
+        m_pPanels[PANEL_MAP_LEGEND] = new CPanelMapLegend(this);
+        AddPanel(m_pPanels[PANEL_MAP_LEGEND], TRUE, TRUE);
+        break;
+    case PANEL_CURRENT_SELECTED_HENCHMAN:
+        m_pPanels[PANEL_CURRENT_SELECTED_HENCHMAN] = new CPanelCurrentSelectedHenchman(this);
+        AddPanel(m_pPanels[PANEL_CURRENT_SELECTED_HENCHMAN], FALSE, TRUE);
+        break;
+    case PANEL_FREE_TARGET_MODE:
+        m_pPanels[PANEL_FREE_TARGET_MODE] = new CPanelFreeTargetMode(this);
+        AddPanel(m_pPanels[PANEL_FREE_TARGET_MODE], FALSE, TRUE);
+        break;
+    case PANEL_HENCHMAN_MODE:
+        m_pPanels[PANEL_HENCHMAN_MODE] = new CPanelHenchmanMode(this);
+        AddPanel(m_pPanels[PANEL_HENCHMAN_MODE], TRUE, TRUE);
+        break;
+    case PANEL_HIDE_LOAD:
+        m_pPanels[PANEL_HIDE_LOAD] = new CPanelHideLoad(this);
+        AddPanel(m_pPanels[PANEL_HIDE_LOAD], TRUE, TRUE);
+        break;
+    case PANEL_MG_DEATH:
+        m_pPanels[PANEL_MG_DEATH] = new CPanelMGDeath(this);
+        AddPanel(m_pPanels[PANEL_MG_DEATH], TRUE, TRUE);
+        break;
+    case PANEL_TITLE_SCREEN:
+    case PANEL_RESERVED77:
+    case NUM_PANEL_TYPES:
+        break;
+    default:
+        EXOASSERTMSG(FALSE, "Unhandled New Panel in the case statement");
+        break;
+    }
+
+    if (nPanel != NUM_PANEL_TYPES && m_pPanels[nPanel] != NULL)
+    {
+        if (g_pAppBase->m_pGameOptions->m_nReserved392)
+        {
+            m_pPanels[nPanel]->m_nTutorial = nTutorial;
+        }
+        m_pPanels[nPanel]->PostCreation();
+    }
+}
 //
 //
 //

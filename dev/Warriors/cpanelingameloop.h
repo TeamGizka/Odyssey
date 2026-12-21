@@ -104,6 +104,7 @@ public:
     CGuiLabel m_lblUnused1752;              // +1752
     CGuiButton_OverlayHilite m_btnJournalPulse; // +2248
     CGuiButton m_abtnTabs[INGAMELOOP_NUM_TABS]; // +2956
+    int m_nReserved9328;                    // +9328, not named yet
 };
 
 #endif

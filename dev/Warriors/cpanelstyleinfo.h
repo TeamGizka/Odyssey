@@ -29,6 +29,8 @@ public:
     CGuiLabel m_lblMagic;                   // +4048
     CGuiLabel m_lblButtonB;                 // +4544
     CGuiLabel m_lblButtonBText;             // +5040
+    int m_nReserved5536;                    // +5536, not named yet
+    int m_nReserved5540;                    // +5540, not named yet
 };
 
 #endif

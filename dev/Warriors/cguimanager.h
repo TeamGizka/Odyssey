@@ -68,7 +68,7 @@ enum ePanelTypes
     PANEL_COMBAT_HEALTH = 39,
     PANEL_PC_STYLE_MAP = 43,
     PANEL_IN_GAME_LOOP,
-    PANEL_STORE = 48,
+    PANEL_RESERVED47 = 47, PANEL_STORE = 48,
     PANEL_WORLD_MAP,
     PANEL_AMULET = 55,
     PANEL_STYLE_TRAINING,
@@ -89,7 +89,7 @@ enum ePanelTypes
     PANEL_START_SCENE,
     PANEL_E3_START = 74,
     PANEL_E3_DISABLED,
-    PANEL_HINT,
+    PANEL_HINT, PANEL_RESERVED77,
     PANEL_E3_QUIT_GAME = 78,
     PANEL_FOCUS_MODE,
     PANEL_TUTORIAL,
@@ -167,7 +167,7 @@ public:
     }
     virtual ~CManagerWarriors();
 
-    CGuiPanel* NewPanel(ePanelTypes nPanel, unsigned int nFlags);
+    void NewPanel(ePanelTypes nPanel, unsigned int nParam);
     CGuiPanel* GetPanel(ePanelTypes nPanel);
     void DeletePanel(ePanelTypes nPanel);
     CPanelModelView* GetModelView() { return (CPanelModelView*)GetPanel(PANEL_MODEL_VIEW); }

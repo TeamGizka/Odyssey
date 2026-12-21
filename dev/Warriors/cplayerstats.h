@@ -75,6 +75,7 @@ public:
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
 
+    int GetNumStatEntries() { return m_lStatEntries.num; }
     int m_nKills;                                       // +0
     CExoArrayList<CDefeatedCreature*> m_lDefeated;      // +4
     CExoArrayList<CSynergyStorage*> m_lSynergies;       // +16

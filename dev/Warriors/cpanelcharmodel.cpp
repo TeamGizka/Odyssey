@@ -419,7 +419,7 @@ void CPanelCharacterModelSelect::SetStat(unsigned int nStat, int nChange)
     {
         switch (nStat)
         {
-            case STAT_BODY:
+            case CUSTOM_STAT_BODY:
                 if (m_nBody + nChange < 2)
                 {
                     return;
@@ -430,7 +430,7 @@ void CPanelCharacterModelSelect::SetStat(unsigned int nStat, int nChange)
                 m_lblHealthStat.m_cText.m_cParams.SetText(CExoString(m_nBody));
                 m_lblDesc.m_cText.m_cParams.SetStrRef(0xF01A);
                 break;
-            case STAT_MIND:
+            case CUSTOM_STAT_MIND:
                 if (m_nMind + nChange < 2)
                 {
                     return;
@@ -441,7 +441,7 @@ void CPanelCharacterModelSelect::SetStat(unsigned int nStat, int nChange)
                 m_lblFocusStat.m_cText.m_cParams.SetText(CExoString(m_nMind));
                 m_lblDesc.m_cText.m_cParams.SetStrRef(0xF01C);
                 break;
-            case STAT_SPIRIT:
+            case CUSTOM_STAT_SPIRIT:
                 if (m_nSpirit + nChange < 2)
                 {
                     return;
@@ -1185,16 +1185,16 @@ void CPanelCharacterModelSelect::OnUp(CGuiControl* pControl, long nParam)
         g_pAppBase->GetGuiManager()->PlayGuiSound(4);
         switch (m_nCurrentStat)
         {
-            case STAT_BODY:
-                m_nCurrentStat = STAT_SPIRIT;
+            case CUSTOM_STAT_BODY:
+                m_nCurrentStat = CUSTOM_STAT_SPIRIT;
                 MoveStatSelectTo(m_pbSpirit, -1.0f);
                 break;
-            case STAT_MIND:
-                m_nCurrentStat = STAT_BODY;
+            case CUSTOM_STAT_MIND:
+                m_nCurrentStat = CUSTOM_STAT_BODY;
                 MoveStatSelectTo(m_pbBody, -1.0f);
                 break;
-            case STAT_SPIRIT:
-                m_nCurrentStat = STAT_MIND;
+            case CUSTOM_STAT_SPIRIT:
+                m_nCurrentStat = CUSTOM_STAT_MIND;
                 MoveStatSelectTo(m_pbMind, -1.0f);
                 break;
         }
@@ -1209,16 +1209,16 @@ void CPanelCharacterModelSelect::OnDown(CGuiControl* pControl, long nParam)
         g_pAppBase->GetGuiManager()->PlayGuiSound(4);
         switch (m_nCurrentStat)
         {
-            case STAT_BODY:
-                m_nCurrentStat = STAT_MIND;
+            case CUSTOM_STAT_BODY:
+                m_nCurrentStat = CUSTOM_STAT_MIND;
                 MoveStatSelectTo(m_pbMind, -1.0f);
                 break;
-            case STAT_MIND:
-                m_nCurrentStat = STAT_SPIRIT;
+            case CUSTOM_STAT_MIND:
+                m_nCurrentStat = CUSTOM_STAT_SPIRIT;
                 MoveStatSelectTo(m_pbSpirit, -1.0f);
                 break;
-            case STAT_SPIRIT:
-                m_nCurrentStat = STAT_BODY;
+            case CUSTOM_STAT_SPIRIT:
+                m_nCurrentStat = CUSTOM_STAT_BODY;
                 MoveStatSelectTo(m_pbBody, -1.0f);
                 break;
         }
@@ -1531,7 +1531,7 @@ CPanelCharacterModelSelect::CPanelCharacterModelSelect(CManagerWarriors* pManage
       m_pCallBack(NULL),
       m_nPreviousStyle(-1),
       m_pModel(NULL),
-      m_nCurrentStat(STAT_BODY),
+      m_nCurrentStat(CUSTOM_STAT_BODY),
       m_nBody(2),
       m_nMind(2),
       m_nSpirit(2),

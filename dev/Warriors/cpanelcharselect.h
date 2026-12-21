@@ -157,6 +157,7 @@ public:
     int m_nReserved16608;                   // +16608, not named yet
     CExoArrayList<CCharacterSelectPlayer*> m_lPlayers;// +16612
     CExoArrayList<int> m_lReserved16624;    // +16624, not named yet
+    int m_nReserved16636;                   // +16636, not named yet
 };
 
 #endif

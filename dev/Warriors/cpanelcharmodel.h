@@ -61,9 +61,9 @@ public:
 
     enum
     {
-        STAT_BODY = 0,
-        STAT_MIND = 1,
-        STAT_SPIRIT = 2
+        CUSTOM_STAT_BODY = 0,
+        CUSTOM_STAT_MIND = 1,
+        CUSTOM_STAT_SPIRIT = 2
     };
 
     // A style the player can start with (36 bytes).
