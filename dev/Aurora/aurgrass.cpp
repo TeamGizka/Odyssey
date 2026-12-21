@@ -431,8 +431,8 @@ void AurGrassAddInfo(int nMaterial, const CAurGrassInfo& info)
     int i;
     for (i = 0; i < CAurGrassInfo::NUM_GRASS_PROBABILITIES; i++)
     {
-        grass.m_afProbability[i] = info.m_afProbability[i];
         fTotal += info.m_afProbability[i];
+        grass.m_afProbability[i] = info.m_afProbability[i];
     }
     if (fTotal != 1.0f)
     {
@@ -442,8 +442,8 @@ void AurGrassAddInfo(int nMaterial, const CAurGrassInfo& info)
             grass.m_afProbability[i] = fScale * grass.m_afProbability[i];
         }
     }
-    safestrcpy(grass.m_szTextureName, info.m_szTextureName, sizeof(grass.m_szTextureName));
-    grass.m_bInUse = true;
+    safestrcpy(g_GrassInfo[nMaterial].m_szTextureName, info.m_szTextureName, sizeof(grass.m_szTextureName));
+    g_GrassInfo[nMaterial].m_bInUse = true;
 }
 
 // PC 0x006132C0

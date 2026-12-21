@@ -22,7 +22,7 @@
 
 // Xbox bone indices name vertex shader registers; a negative index wraps past the second block.
 #define VERT_BONE_INDEX_WRAP 190
-#define VERT_BONE_INDEX_DYNAMIC_WRAP 145
+#define VERT_BONE_INDEX_DYNAMIC_OFFSET 45
 #define VERT_BONE_INDEX_DYNAMIC_BASE 18
 
 extern bool g_bUseVertexOpts;
@@ -69,22 +69,7 @@ unsigned __int64 copyBoneData(const short* pnXbIndices, const float* pfXbWeights
             pfPcWeights[i] = pfXbWeights[i];
         }
         short nIndex = pnXbIndices[i];
-        if (nIndex < 0)
-        {
-            if (bDynamic)
-            {
-                pnPcIndices[i] = nIndex + VERT_BONE_INDEX_DYNAMIC_WRAP;
-            }
-            else if (bByteIndices)
-            {
-                pnPcByteIndices[i] = (unsigned char)(nIndex + VERT_BONE_INDEX_WRAP);
-            }
-            else
-            {
-                pnPcIndices[i] = nIndex + VERT_BONE_INDEX_WRAP;
-            }
-        }
-        else
+        if (nIndex >= 0)
         {
             if (bByteIndices)
             {
@@ -99,8 +84,24 @@ unsigned __int64 copyBoneData(const short* pnXbIndices, const float* pfXbWeights
                 pnPcIndices[i] -= VERT_BONE_INDEX_DYNAMIC_BASE;
             }
         }
+        else
+        {
+            nIndex += VERT_BONE_INDEX_WRAP;
+            if (bDynamic)
+            {
+                pnPcIndices[i] = nIndex - VERT_BONE_INDEX_DYNAMIC_OFFSET;
+            }
+            else if (bByteIndices)
+            {
+                pnPcByteIndices[i] = (unsigned char)nIndex;
+            }
+            else
+            {
+                pnPcIndices[i] = nIndex;
+            }
+        }
         nPacked |= (unsigned __int64)(unsigned char)(pfXbWeights[i] * 255.0f) << (i * 8 + 32);
-        nPacked |= (unsigned __int64)(bByteIndices ? pnPcByteIndices[i] : (unsigned char)pnPcIndices[i]) << (i * 8);
+        nPacked |= (unsigned __int64)(bByteIndices ? (int)pnPcByteIndices[i] : (int)(unsigned char)pnPcIndices[i]) << (i * 8);
     }
     return nPacked;
 }

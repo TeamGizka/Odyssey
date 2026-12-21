@@ -388,8 +388,8 @@ int CAurBehaviorCameraFollow::Control(float fTimeStep)
         }
         float fAmount = 1.0f - (float)pow(0.5f, fTimeStep * m_fSpring);
         Vector vPosition;
-        vPosition = (1.0f - fAmount) * m_vPosition +
-                           fAmount * (pTarget->GetPosition() + m_vOffset);
+        vPosition = pTarget->GetPosition() + m_vOffset;
+        vPosition = (1.0f - fAmount) * m_vPosition + fAmount * vPosition;
         qOrientation = YawPitchRoll(m_fYaw, m_fPitch, 0.0f);
         ((Gob*)m_pObject)->SetOrientation(normalize(slerp(
             ((Gob*)m_pObject)->GetOrientation(), qOrientation, fAmount)));

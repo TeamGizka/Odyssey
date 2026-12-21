@@ -327,7 +327,8 @@ void PartCollisionCapsule::UpdatePos()
     GetWorld(vPosition, qOrientation);
     Vector vStart;
     vStart = (qOrientation * m_pNode->AsMdlNodeCollisionCapsule()->m_vPointA) * fScale + vPosition;
-    Vector vEnd = (qOrientation * m_pNode->AsMdlNodeCollisionCapsule()->m_vPointB) * fScale + vPosition;
+    Vector vEnd;
+    vEnd = (qOrientation * m_pNode->AsMdlNodeCollisionCapsule()->m_vPointB) * fScale + vPosition;
     m_vMovementDirection = ((vEnd + vStart) / 2.0f) - ((m_vCenter + m_vEnd2) / 2.0f);
     m_vCenter = vStart;
     m_vEnd2 = vEnd;
@@ -394,17 +395,18 @@ Vector PartCollisionLozenge::GetCenter() const
 // PC 0x005E2E40
 void PartCollisionLozenge::GetCollisionBox(Vector& vMinimum, Vector& vMaximum, float fRadius) const
 {
-    Vector vLow = m_Parallelogram.GetVertex(0);
-    Vector vHigh = vLow;
+    Vector vVertex = m_Parallelogram.GetVertex(0);
+    Vector vLow = vVertex;
+    Vector vHigh = vVertex;
     for (int i = 1; i < 4; i++)
     {
-        const Vector& vVertex = m_Parallelogram.GetVertex(i);
-        if (vVertex.m_fX <= vLow.m_fX) vLow.m_fX = vVertex.m_fX;
-        if (vHigh.m_fX <= vVertex.m_fX) vHigh.m_fX = vVertex.m_fX;
-        if (vLow.m_fY >= vVertex.m_fY) vLow.m_fY = vVertex.m_fY;
-        if (vHigh.m_fY <= vVertex.m_fY) vHigh.m_fY = vVertex.m_fY;
-        if (vLow.m_fZ >= vVertex.m_fZ) vLow.m_fZ = vVertex.m_fZ;
-        if (vHigh.m_fZ <= vVertex.m_fZ) vHigh.m_fZ = vVertex.m_fZ;
+        vVertex = m_Parallelogram.GetVertex(i);
+        vLow.m_fX = min(vLow.m_fX, vVertex.m_fX);
+        vHigh.m_fX = max(vHigh.m_fX, vVertex.m_fX);
+        vLow.m_fY = min(vLow.m_fY, vVertex.m_fY);
+        vHigh.m_fY = max(vHigh.m_fY, vVertex.m_fY);
+        vLow.m_fZ = min(vLow.m_fZ, vVertex.m_fZ);
+        vHigh.m_fZ = max(vHigh.m_fZ, vVertex.m_fZ);
     }
     vMinimum.m_fX = vLow.m_fX - fRadius;
     vMinimum.m_fY = vLow.m_fY - fRadius;

@@ -3567,16 +3567,13 @@ int Scene::LoadVisibility(char* sName)
     int nVisibleRooms;
     char sRoomName[64];
     char sVisibleRoomName[64];
-
     ClearVisibility();
     ClearWalkability();
-
     void* pVisibility = AurResGet(sName, ".vis", 0, true);
     if (pVisibility == 0)
     {
         return 0;
     }
-
     for (char* sLine = AurResGetNextLine(); sLine != 0; sLine = AurResGetNextLine())
     {
         sRoomName[0] = 0;
@@ -3586,7 +3583,6 @@ int Scene::LoadVisibility(char* sName)
         {
             bAdjacent = true;
         }
-
         CAurRoom* pRoom = FindRoom(sRoomName);
         if (pRoom != 0 && nVisibleRooms != 0)
         {
@@ -3598,14 +3594,24 @@ int Scene::LoadVisibility(char* sName)
                 CAurRoom* pVisibleRoom = FindRoom(sVisibleRoomName);
                 if (pVisibleRoom != 0)
                 {
-                    TightList<CAurRoom*>& lstRooms = bAdjacent ? pRoom->m_lstWalkableRooms
-                                                               : pRoom->m_lstVisibleRooms;
-                    lstRooms.AddUnique(pVisibleRoom);
+                    if (bAdjacent)
+                    {
+                        if (!pRoom->m_lstWalkableRooms.Contains(pVisibleRoom))
+                        {
+pRoom->m_lstWalkableRooms.Add(pVisibleRoom);
+                        }
+                    }
+                    else
+                    {
+                        if (!pRoom->m_lstVisibleRooms.Contains(pVisibleRoom))
+                        {
+pRoom->m_lstVisibleRooms.Add(pVisibleRoom);
+                        }
+                    }
                 }
             }
         }
     }
-
     AurResFree(pVisibility, 0);
     return 1;
 }

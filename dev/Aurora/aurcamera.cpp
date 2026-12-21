@@ -155,38 +155,38 @@ int Camera::HitCheck(int nX, int nY, Vector* pHit, CHitInfo* pInfo)
     {
         return 0;
     }
-
     if (m_fViewAngle > 0.0f)
     {
         Vector vPoint = MouseDir(nX, nY);
         return m_pScene->HitCheck(vPoint * m_fNearClip + m_vPosition,
                                   m_fFarClip * vPoint + m_vPosition, pHit, pInfo);
     }
-
-    int aViewport[4];
-    for (int i = 0; i < 4; ++i)
+    else
     {
-        aViewport[i] = (&m_nViewPortX)[i];
-    }
-    if (aViewport[2] == 0 || aViewport[3] == 0)
-    {
-        D3DRender::GetViewPort(aViewport);
-    }
+        int aViewport[4];
+        for (int i = 0; i < 4; ++i)
+        {
+            aViewport[i] = (&m_nViewPortX)[i];
+        }
+        if (aViewport[2] == 0 || aViewport[3] == 0)
+        {
+            D3DRender::GetViewPort(aViewport);
+        }
+        nX -= aViewport[0];
+        nY -= aViewport[1];
+        if (nX < 0 || nY < 0 || nX >= aViewport[2] || nY >= aViewport[3])
+        {
+            return 0;
+        }
 
-    nX -= aViewport[0];
-    nY -= aViewport[1];
-    if (nX < 0 || nY < 0 || nX >= aViewport[2] || nY >= aViewport[3])
-    {
-        return 0;
+        Vector vNear((nX + 0.5f) / aViewport[3] * m_fViewPlaneScale,
+                     (nY + 0.5f) / aViewport[3] * m_fViewPlaneScale,
+                     -m_fNearClip);
+        Vector vFar = vNear;
+        vFar.m_fZ -= m_fFarClip;
+        return m_pScene->HitCheck(vNear + m_vPosition, vFar + m_vPosition,
+                                  pHit, pInfo);
     }
-
-    Vector vNear((nX + 0.5f) / aViewport[3] * m_fViewPlaneScale,
-                 (nY + 0.5f) / aViewport[3] * m_fViewPlaneScale,
-                 -m_fNearClip);
-    Vector vFar = vNear;
-    vFar.m_fZ -= m_fFarClip;
-    return m_pScene->HitCheck(vNear + m_vPosition, vFar + m_vPosition,
-                              pHit, pInfo);
 }
 // PC 0x005DF550
 Vector Camera::MouseDir(int nX, int nY)

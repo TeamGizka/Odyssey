@@ -14674,24 +14674,24 @@ void D3DRender::SwapBuffers(HDC hDC)
     Dx9State::SetStreamSource(0, 0, 0, 0);
     if (g_bDxScreenshot)
     {
+        int nScreenShot = 1;
         IDirect3DSurface9* pBackBuffer;
         HRESULT hResult = cm_lpd3dDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
         if (pBackBuffer)
         {
-            int nScreenShot = 1;
             const char* sExtension = SettingsSerializer::GetSetting("Game", "ScreenShotJpg", 1, false, true) ? ".jpg" : ".bmp";
-            bool bJpg = sExtension == ".jpg";
+            D3DXIMAGE_FILEFORMAT nFormat = sExtension == ".jpg" ? D3DXIFF_JPG : D3DXIFF_BMP;
             char szFileName[32];
             do
             {
                 if (hFile != INVALID_HANDLE_VALUE)
                     CloseHandle(hFile);
                 sprintf(szFileName, "Screen%04i%s", nScreenShot, sExtension);
+                nScreenShot++;
                 hFile = CreateFile(szFileName, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0,
                                    OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
-                nScreenShot++;
             } while (hFile != INVALID_HANDLE_VALUE);
-            if (FAILED(D3DXSaveSurfaceToFile(szFileName, bJpg ? D3DXIFF_JPG : D3DXIFF_BMP, pBackBuffer, 0, 0)))
+            if (FAILED(D3DXSaveSurfaceToFile(szFileName, nFormat, pBackBuffer, 0, 0)))
                 RenderSystem::Log("ScreenShot: D3DXSaveSurfaceToFile() fails saving to file %s\n", szFileName);
             else
                 RenderSystem::Log("ScreenShot: Saved to file %s\n", szFileName);

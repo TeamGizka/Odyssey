@@ -144,7 +144,6 @@ float MdlNode::RecursiveGetMaxAnimDistance(Model* pSupermodel, MdlNode* pNode)
     }
     return pNode->m_fMaxAnimDistance;
 }
-//
 
 // PC 0x0061DD40
 void MdlNode::InternalPostProcess(int nPass, MdlNode* pRoot)
@@ -342,8 +341,6 @@ bool MdlNodeTriMesh::InternalVerifyValidTriMeshData()
     sprintf(sBuffer, "Trimesh %s on model %s has no faces.", TranslateNodeName(), m_pModel->m_sName);
     return false;
 }
-//
-//
 
 // PC 0x0061E380
 bool MdlNodeSkin::InternalVerifyValidTriMeshData()
@@ -573,11 +570,11 @@ void MdlNodeTriMesh::InternalCreateProcessedVertices()
     int nFaces = m_pPostProcess->m_lFaces.GetSize();
     m_lFaces.SetSize(nFaces);
     int i;
-    for (i = 0; i < m_pPostProcess->m_lFaces.GetSize(); i++)
+    for (i = 0; i < m_pPostProcess->m_lFaces.m_nCount; i++)
     {
         m_lFaces[i].m_nSurfaceType = m_pPostProcess->m_lFaces[i].m_nSurfaceType;
     }
-    for (i = 0; i < m_pPostProcess->m_lFaces.GetSize(); i++)
+    for (i = 0; i < m_pPostProcess->m_lFaces.m_nCount; i++)
     {
         for (int nCorner = 0; nCorner < 3; nCorner++)
         {
@@ -598,7 +595,7 @@ void MdlNodeTriMesh::InternalCreateProcessedVertices()
                 pColor = &m_pPostProcess->m_lColors[nPosition];
             }
             float* pfAlpha = 0;
-            if (m_pPostProcess->m_lVertexAlphas.GetSize() > 0)
+            if (m_pPostProcess->m_lVertexAlphas.m_nCount > 0)
             {
                 pfAlpha = &m_pPostProcess->m_lVertexAlphas[nPosition];
             }
@@ -1932,12 +1929,14 @@ void MdlNodeWeaponTrail::InternalPostProcess(int nPass, MdlNode* pRoot)
             }
             m_pTextureCoordinates[2 * nVertex] = m_pPostProcess->m_lTextureCoordinates0[nAscii].m_fX;
             m_pTextureCoordinates[2 * nVertex + 1] = m_pPostProcess->m_lTextureCoordinates0[nAscii].m_fY;
-            m_pVertexPositions[nVertex] = m_pPostProcess->m_lPositions[nAscii];
+            m_pVertexPositions[nVertex].m_fX = m_pPostProcess->m_lPositions[nAscii].m_fX;
+            m_pVertexPositions[nVertex].m_fY = m_pPostProcess->m_lPositions[nAscii].m_fY;
+            m_pVertexPositions[nVertex].m_fZ = m_pPostProcess->m_lPositions[nAscii].m_fZ;
         }
         for (nVertex = 0; nVertex < WEAPONTRAIL_ASCII_VERTICES; nVertex++)
         {
             int nFirst = nVertex;
-            if (nVertex / 2 == 1)
+            if (nFirst / 2 == 1)
             {
                 nFirst -= 2;
             }
@@ -1945,8 +1944,12 @@ void MdlNodeWeaponTrail::InternalPostProcess(int nPass, MdlNode* pRoot)
             {
                 nFirst -= 1;
             }
-            m_pVertexNormals[nVertex] = NormalOf(m_pVertexPositions[nFirst], m_pVertexPositions[nFirst + 2],
+            Vector vNormal;
+            vNormal = NormalOf(m_pVertexPositions[nFirst], m_pVertexPositions[nFirst + 2],
                                                  m_pVertexPositions[nFirst + 1]);
+            m_pVertexNormals[nVertex].m_fX = vNormal.m_fX;
+            m_pVertexNormals[nVertex].m_fY = vNormal.m_fY;
+            m_pVertexNormals[nVertex].m_fZ = vNormal.m_fZ;
         }
         m_nVertexStride = 0;
         RemoveTemporaryArraysDispatch();

@@ -3048,12 +3048,12 @@ void LookAtAnimation::BuildAnimation()
     while (pPart->m_pParent != 0)
     {
         MdlNodeAnim* pParent = new MdlNodeAnim("lookingParent");
-        pPart = pPart->m_pParent;
         pParent->m_lChildren.Add(pRoot);
-        pParent->m_nNodeID = pPart->m_pNode->m_nNodeID;
+        pParent->m_nNodeID = pPart->m_pParent->m_pNode->m_nNodeID;
         pRoot->m_pParentNode = pParent;
         pRoot->m_pModel = m_pTree;
         pRoot = pParent;
+        pPart = pPart->m_pParent;
     }
     pRoot->m_pParentNode = 0;
     pRoot->m_pModel = m_pTree;

@@ -240,12 +240,16 @@ PartLight* LightManager::DetermineRimLightForThisPosition(const Vector& vPositio
     for (int i = 0; i < m_lstIlluminationLights.m_nCount; i++)
     {
         PartLight* pLight = m_lstIlluminationLights[i];
-        if (!equal(pLight->m_vRimLightColor, Vector()) &&
+        if ((pLight->m_vRimLightColor.m_fX != 0.0f || pLight->m_vRimLightColor.m_fY != 0.0f || pLight->m_vRimLightColor.m_fZ != 0.0f) &&
             (pLight->m_nAffectType & 2) &&
             pLight->m_fPriorityValue < AUR_RIM_LIGHT_MAXIMUM_PRIORITY &&
             (pRimLight == 0 || rimlightcmp(&pLight, &pRimLight) > 0))
         {
-            if ((vPosition - pLight->m_vWorldPosition) * (vPosition - CurrentCamera->Gob::m_vPosition) < 0.0f)
+            Vector vFromCamera;
+            Vector vFromLight;
+            vFromCamera = vPosition - CurrentCamera->Gob::m_vPosition;
+            vFromLight = vPosition - pLight->m_vWorldPosition;
+            if (vFromLight * vFromCamera < 0.0f)
                 pRimLight = pLight;
         }
     }
@@ -328,10 +332,6 @@ void LightManager::DebugPrintLightInfo(int nMaxLights, Vector vPosition)
         AurPostString(szLine, 2, i + 9, 0.25f);
     }
 }
-//
-//
-//
-//
 // PC 0x0064C100
 void LightManager::EnableThisLight(PartLight* pLight)
 {
@@ -534,14 +534,16 @@ void LightManager::UpdateOncePerSceneLights(const Vector& vPosition, float fTime
     List<PartLight*> lstSceneAmbientLights;
     for (int i = 0; i < m_lstVolumeLights.m_nCount; i++)
     {
-        if (m_lstVolumeLights[i]->m_bSceneAmbientOnly)
-            lstSceneAmbientLights.Add(m_lstVolumeLights[i]);
+        PartLight*& pLight = m_lstVolumeLights[i];
+        if (pLight->m_bSceneAmbientOnly)
+            lstSceneAmbientLights.Add(pLight);
     }
     PartLight* pSceneAmbientLight = 0;
     for (int j = 0; j < lstSceneAmbientLights.m_nCount; j++)
     {
         PartLight* pLight = lstSceneAmbientLights[j];
-        pLight->m_fPriorityValue = magnitude(pLight->m_vWorldPosition - vPosition) / pLight->m_fRadius;
+        pLight->m_fPriorityValue = magnitude(Vector(pLight->m_vWorldPosition.m_fX - vPosition.m_fX,
+                                                    pLight->m_vWorldPosition.m_fY - vPosition.m_fY, 0.0f)) / pLight->m_fRadius;
     }
     if (lstSceneAmbientLights.m_nCount > 0)
     {

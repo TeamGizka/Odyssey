@@ -801,7 +801,6 @@ void RoomSceneManager::ProcessLocalGob(Gob* pGob, int nList, List<Plane>& lstPla
         pGob->OnAddedToRenderBucket();
     }
 }
-//
 
 // PC 0x00616580
 SceneManager* CreateSceneManager()
@@ -1024,7 +1023,8 @@ void RoomSceneManager::SetupLocalStaticParts(List<Plane>& lstPlanes)
         }
         for (j = 0; j < pRoom->m_lstLights.m_nCount; j++)
         {
-            g_lightbucket.Add(pRoom->m_lstLights[j]);
+            PartLight* pLight = pRoom->m_lstLights[j];
+            g_lightbucket.Add(pLight);
         }
         for (j = 0; j < pRoom->m_lstCloths.m_nCount; j++)
         {

@@ -82,7 +82,7 @@ void AurPrintString(char* szString, int nColumn, int nRow)
 
     if (g_bEnableAurPostString == 0)
     {
-        if (!RenderSystem::r_settings.m_bFrameBufferEffects)
+        if (!RenderSystem::r_settings.m_bShowFPS)
         {
             return;
         }
@@ -122,14 +122,14 @@ void AurPrintString(char* szString, int nColumn, int nRow)
         {
             nColumn = 0;
         }
-        Dx9State::SetRenderState(D3DRS_LIGHTING, FALSE);
+        D3DRender::Disable(Aurora::ENABLE_LIGHTING);
         if (initialized == 0)
         {
             AurInitFont();
         }
         PrintStringScreenPos_UseCacheFont(szString, nColumn * (g_nScreenWidth / nColumns),
                                           nRow * (g_nScreenHeight / nRows));
-        Dx9State::SetRenderState(D3DRS_LIGHTING, TRUE);
+        D3DRender::Enable(Aurora::ENABLE_LIGHTING);
     }
 }
 

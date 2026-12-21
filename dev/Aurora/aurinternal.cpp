@@ -66,11 +66,7 @@ bool CAurInternal::GetValidMode(unsigned int* pnWidth, unsigned int* pnHeight,
                 displayMode.dmDisplayFrequency <= *pnRefreshRate &&
                 displayMode.dmPelsWidth >= selectedMode.dmPelsWidth &&
                 displayMode.dmPelsHeight >= selectedMode.dmPelsHeight &&
-                displayMode.dmBitsPerPel >= selectedMode.dmBitsPerPel &&
-                (selectedMode.dmDisplayFrequency <= displayMode.dmDisplayFrequency ||
-                 displayMode.dmPelsWidth != selectedMode.dmPelsWidth ||
-                 displayMode.dmPelsHeight != selectedMode.dmPelsHeight ||
-                 displayMode.dmBitsPerPel != selectedMode.dmBitsPerPel))
+                displayMode.dmBitsPerPel >= selectedMode.dmBitsPerPel)
             {
                 selectedMode = displayMode;
                 bFoundMode = true;
@@ -103,6 +99,10 @@ bool CAurInternal::GetValidMode(unsigned int* pnWidth, unsigned int* pnHeight,
            selectedMode.dmBitsPerPel == *pnBitsPerPixel &&
            selectedMode.dmDisplayFrequency == *pnRefreshRate;
 }
+//
+//
+//
+//
 // PC 0x005FF460
 void CAurInternal::RestoreDesktopDisplayMode()
 {

@@ -295,14 +295,14 @@ void LifeTextureController::Control()
                 memcpy(m_pState + (i * nWidth + j) * nBPP, aPixel, nBPP);
             }
         }
-        m_pTexture->GetImage();
-        unsigned char* pImage = new unsigned char[nSize];
-        memcpy(pImage, m_pState, nSize);
-        m_pTexture->glImage(true, NULL);
-        m_pTexture->FreeImage();
+        m_pTexture->glImage(true, m_pState);
         delete[] pOldState;
     }
 }
+//
+//
+//
+//
 // PC 0x0061AB00
 void ArturoTextureController::Init()
 {

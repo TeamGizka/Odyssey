@@ -3733,14 +3733,14 @@ void Gob::ProcessClothHookups()
             PartCollision* pCollision = 0;
             if (pPart)
                 pCollision = pPart->AsPartCollision();
-            if (pCollision)
-            {
-                pCloth->m_lColliders.Add(pCollision);
-            }
-            else
+            if (!pCollision)
             {
                 char sBuffer[256];
                 safesprintf(sBuffer, 256, "Couldn't find PartCollision %s, referenced by cloth %s.", sName, pNode->TranslateNodeName());
+            }
+            else
+            {
+                pCloth->m_lColliders.Add(pCollision);
             }
         }
         for (j = 0; j < pNode->m_lAttachments.m_nCount; j++)
