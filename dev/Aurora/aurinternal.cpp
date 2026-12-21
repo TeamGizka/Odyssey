@@ -6,12 +6,18 @@
 #include "aurrenderdx.h"
 #include "aurora.h"
 #include "aurtexman.h"
+#include "aurglext.h"
+#include "aurvertexprog.h"
+#include "Lti/RenderSystem.h"
+#include "Lti/Dx9_State.h"
 
 void AurStringsFree();
 void AurFreeFont();
 void AurDeleteAllFonts();
 
 extern int g_DeleteBasicTextures;
+
+IDirect3D9* g_pD3D;
 
 CAurora* CAurInternal::AuroraInstance;
 int CAurInternal::AuroraCount;
@@ -125,6 +131,40 @@ void CAurInternalDX::SwapBuffers()
 {
     m_pD3DDevice->Present(NULL, NULL, NULL, NULL);
 }
+// PC 0x005FF4F0
+int CAurInternalDX::Initialize(HWND hApplicationWindow, HWND hRenderWindow,
+                               unsigned int nWidth, unsigned int nHeight,
+                               unsigned char nBitsPerPixel, unsigned int nRefreshRate,
+                               int bFullScreen, int nColorDepth, int nDepthBits)
+{
+    static int initialized = 1;
+
+    m_nHeadLightEnabled = 0xffff;
+    if (initialized)
+    {
+        initialized = 0;
+        D3DRender::InitRenderSystem();
+    }
+    if (FAILED(RenderSystem::Init(hApplicationWindow)))
+    {
+        RenderSystem::Shutdown();
+        return 0;
+    }
+    g_pD3D = RenderSystem::pD3D;
+    D3DRender::SetD3DDevice(RenderSystem::pCurDev->m_pD3DDevice);
+    D3DRender::SetMultiSampleType(D3DMULTISAMPLE_NONE);
+    ShowWindow(hApplicationWindow, SW_SHOWNORMAL);
+    Dx9State::SetRenderState(D3DRS_CULLMODE, cullTranslationTable[1]);
+    D3DRender::SetViewPort(0, 0, nWidth, nHeight);
+    AurInitExtensions();
+    if (AurVertexProgramsAvailable())
+    {
+        TrackMatrices();
+    }
+    m_nColorDepth = nBitsPerPixel;
+    return 1;
+}
+
 // PC 0x005FF5D0
 int CAurInternalDX::InitEditor(HWND hApplicationWindow, HWND hRenderWindow,
                                unsigned int nWidth, unsigned int nHeight,

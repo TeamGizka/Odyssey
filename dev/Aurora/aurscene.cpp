@@ -47,6 +47,7 @@ extern int g_nRenderedVertices;
 int Scene::geomFadeEnabled = 1;
 float Scene::binsize;
 static bool g_bRimLightFadeEnabled = true;
+int enableshadowblur = 1;
 static int g_bLogBuckets = 0;
 
 float g_fShadowLODFar;
@@ -60,8 +61,12 @@ int enableshadows = 1;
 extern const int gpushadows = 1;
 extern const int enablerender = 1;
 bool g_bNeedDistortion;
+int skippauseplaneforscreenshot = 0;
 
 void CleanGobs();
+void PostProcessGob(Gob* pGob);
+Part* CreateInstanceTree(MdlNode* pNode);
+void MakeInlinePartList(Part* pPart, List<Part*>& lstParts);
 extern int enable_crusteffects;
 extern int enablerimlighting;
 
@@ -73,6 +78,9 @@ extern int enablerimlighting;
 #define STENCIL_SHADOW_VERTICES         11
 #define STENCIL_SHADOW_ANGLE_STEP       0.69813168f
 #define STENCIL_SHADOW_MAXIMUM_RADIUS   45.0f
+
+// The bounds of a room without a walk mesh
+#define ROOM_EMPTY_BOUND                100000.0f
 #define STENCIL_SHADOW_OPACITY          0.65f
 
 #define AURORA_DEFAULT_RESOURCE_IMAGE_PATH "HD0:\\Data\\"
@@ -502,7 +510,6 @@ PartEmitter** SingleEmitterContainer::GetEmitterList()
         vMinimum.m_fZ = vPoint.m_fZ; \
     else if (!(vPoint.m_fZ < vMaximum.m_fZ)) \
         vMaximum.m_fZ = vPoint.m_fZ
-int enableshadowblur = 1;
 static bool g_bShadowBlurThisFrame;
 static bool g_SaveShadowStencil;
 extern const int wireframe;
@@ -2183,6 +2190,12 @@ CAurRenderOptions* Scene::GetRenderOptions()
 {
     return &m_RenderOptions;
 }
+// PC 0x005EBDC0
+void MultipleSingleEmitterContainer::SortInternal()
+{
+    qsort(m_lstEmitters.m_pList, m_lstEmitters.m_nCount, sizeof(PartEmitter*), SingleEmitterCompare);
+}
+
 // PC 0x005EBDE0
 unsigned int MultipleSingleEmitterContainer::GetMemoryMarker()
 {
@@ -3771,3 +3784,253 @@ void InitGrassBins(Vector vMin, Vector vMax,
         }
     }
 }
+// PC 0x005F1EE0
+void Scene::LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pScene, TightList<Gob*>& lstNonShadowedGobs,
+                     List<MdlNode*>& lstNonShadowedNodes, TightList<Gob*>& lstShadowedGobs,
+                     List<MdlNode*>& lstShadowedNodes)
+{
+    bool bHasWalkMesh = false;
+    Vector vMinimum(1000000.0f, 1000000.0f, 1000000.0f);
+    Vector vMaximum(-1000000.0f, -1000000.0f, -1000000.0f);
+    List<Part*> lstParts;
+    lstParts.Add(pRootPart);
+    pRootPart->m_vPosition = pRoom->m_qOrientation * pRootPart->m_vPosition + pRoom->m_vPosition;
+    pRootPart->m_qOrientation = pRoom->m_qOrientation * pRootPart->m_qOrientation;
+
+    // The tree is taken apart: every part becomes a part of the room, or the root of one of its objects.
+    for (int nPart = 0; nPart < lstParts.m_nCount; nPart++)
+    {
+        Part* pPart = lstParts.m_pList[nPart];
+        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        {
+            Part* pChild = pPart->m_lstChildren.m_pList[i];
+            Gob* pGob = 0;
+            int j;
+            for (j = 0; j < lstNonShadowedNodes.m_nCount; j++)
+            {
+                if (pChild->m_pNode == lstNonShadowedNodes.m_pList[j])
+                {
+                    pGob = lstNonShadowedGobs.m_pList[j];
+                    break;
+                }
+            }
+            for (j = 0; j < lstShadowedNodes.m_nCount; j++)
+            {
+                if (pChild->m_pNode == lstShadowedNodes.m_pList[j])
+                {
+                    pGob = lstShadowedGobs.m_pList[j];
+                    break;
+                }
+            }
+            if (pGob)
+            {
+                pGob->m_pRootPart = pChild;
+                pChild->m_pParent = 0;
+                List<Part*> lstGobParts;
+                MakeInlinePartList(pChild, lstGobParts);
+                for (j = 0; j < lstGobParts.m_nCount; j++)
+                {
+                    lstGobParts.m_pList[j]->m_pAurObject = pGob;
+                }
+            }
+            else
+            {
+                pChild->m_vPosition = pPart->m_qOrientation * pChild->m_vPosition + pPart->m_vPosition;
+                pChild->m_qOrientation = pPart->m_qOrientation * pChild->m_qOrientation;
+                lstParts.Add(pChild);
+            }
+        }
+        pPart->m_lstChildren.allocate(0);
+        pPart->m_pParent = 0;
+        pPart->OnStaticPartCreated();
+        PartReference* pReference = pPart->AsPartReference();
+        if (pReference && pScene)
+        {
+            Gob* pReferenceGob = MdlNodeReference::CreateReferenceObject(pReference->m_pNode);
+            if (pReferenceGob)
+            {
+                pReferenceGob->SetPosition(pPart->m_vPosition);
+                pReferenceGob->SetOrientation(pPart->m_qOrientation);
+                pReferenceGob->SetScene(pScene, 1, 3);
+                pRoom->m_lstAnimatedObjects.Add(pReferenceGob);
+            }
+        }
+    }
+
+    if (lstNonShadowedGobs.m_nCount || lstShadowedGobs.m_nCount)
+    {
+        lstParts.Remove(pRootPart);
+        BOOL bRootPartUsed = FALSE;
+        for (int i = 0; i < lstNonShadowedGobs.m_nCount + lstShadowedGobs.m_nCount; i++)
+        {
+            Gob* pGob = i < lstNonShadowedGobs.m_nCount ? lstNonShadowedGobs.m_pList[i] :
+                                                          lstShadowedGobs.m_pList[i - lstNonShadowedGobs.m_nCount];
+            Part* pGobRoot;
+            if (bRootPartUsed)
+            {
+                pGobRoot = pModel->m_pRootNode->CreateInstanceDispatch();
+            }
+            else
+            {
+                pGobRoot = pRootPart;
+                bRootPartUsed = TRUE;
+            }
+            pGobRoot->m_lstChildren.allocate(1);
+            pGobRoot->m_lstChildren.m_pList[0] = pGob->m_pRootPart;
+            pGobRoot->m_pAurObject = pGob;
+            pGob->m_pRootPart->m_pParent = pGobRoot;
+            pGob->m_pRootPart = pGobRoot;
+            pGob->m_vPosition = pRoom->m_vPosition;
+            pGob->m_qOrientation = pRoom->m_qOrientation;
+            pGob->m_pRootPart->m_vPosition = pModel->m_pRootNode->m_vPosition;
+            pGob->m_pRootPart->m_qOrientation = pModel->m_pRootNode->m_qOrientation;
+        }
+    }
+
+    pRoom->m_vMaximum = Vector(-ROOM_EMPTY_BOUND, -ROOM_EMPTY_BOUND, -ROOM_EMPTY_BOUND);
+    pRoom->m_vMinimum = Vector(ROOM_EMPTY_BOUND, ROOM_EMPTY_BOUND, ROOM_EMPTY_BOUND);
+    Quaternion qWorld;
+    PartAABB* pWalkMesh = 0;
+    for (int nPart = 0; nPart < lstParts.m_nCount; nPart++)
+    {
+        PartTriMesh* pTriMesh = lstParts.m_pList[nPart]->AsPartTriMesh();
+        PartEmitter* pEmitter = lstParts.m_pList[nPart]->AsPartEmitter();
+        PartLight* pLight = lstParts.m_pList[nPart]->AsPartLight();
+        PartCloth* pCloth = lstParts.m_pList[nPart]->AsPartCloth();
+        PartAABB* pAABB = lstParts.m_pList[nPart]->AsPartAABB();
+        if (pTriMesh)
+        {
+            ComputePartBBox(pTriMesh);
+            if (pAABB)
+            {
+                pRoom->m_pWalkMesh = pAABB;
+                pWalkMesh = pAABB;
+                vMaximum = VectorMax(vMaximum, pAABB->m_vMaximum);
+                vMinimum = VectorMin(vMinimum, pAABB->m_vMinimum);
+                pRoom->m_vMaximum = VectorMax(pRoom->m_vMaximum, pAABB->m_vMaximum);
+                pRoom->m_vMinimum = VectorMin(pRoom->m_vMinimum, pAABB->m_vMinimum);
+                bHasWalkMesh = true;
+            }
+            else
+            {
+                pRoom->m_lstTriMeshes.Add(pTriMesh);
+            }
+        }
+        else if (pLight)
+        {
+            pRoom->m_lstLights.Add(pLight);
+            pLight->GetWorld(pLight->m_vWorldPosition, qWorld);
+        }
+        else if (pEmitter)
+        {
+            pRoom->m_lstEmitters.Add(pEmitter);
+        }
+        else if (pCloth)
+        {
+            pRoom->m_lstCloths.Add(pCloth);
+        }
+        else
+        {
+            delete lstParts.m_pList[nPart];
+        }
+    }
+    if (!bHasWalkMesh)
+    {
+        pRoom->m_vMaximum = Vector(-ROOM_EMPTY_BOUND, -ROOM_EMPTY_BOUND, -ROOM_EMPTY_BOUND);
+        pRoom->m_vMinimum = Vector(ROOM_EMPTY_BOUND, ROOM_EMPTY_BOUND, ROOM_EMPTY_BOUND);
+    }
+
+    if (pWalkMesh)
+    {
+        List<List<List<CAurTriangleBin*> > > lstBins;
+        InitGrassBins(vMinimum, vMaximum, lstBins);
+        pScene->AddFacesToBins(pWalkMesh, vMinimum, lstBins);
+        for (int i = 0; i < lstBins.m_nCount; i++)
+        {
+            for (int j = 0; j < lstBins.m_pList[i].m_nCount; j++)
+            {
+                for (int k = 0; k < lstBins.m_pList[i].m_pList[j].m_nCount; k++)
+                {
+                    lstBins.m_pList[i].m_pList[j].m_pList[k]->FinishGeometry();
+                    pRoom->m_lstBins.Add(lstBins.m_pList[i].m_pList[j].m_pList[k]);
+                }
+            }
+        }
+    }
+}
+
+// PC 0x005F2D30
+CAurRoom* Scene::LoadRoom(CAurRoom* pRoom)
+{
+    if (pRoom->m_nLoadState == CAurRoom::ROOM_LOADED || !m_bAllowRoomLoading)
+    {
+        return pRoom;
+    }
+
+    AurTextureSetModeStatic();
+    int nLength = strlen(pRoom->m_sName);
+    int nFirst = tolower(pRoom->m_sName[0]);
+    int nSecond = tolower(pRoom->m_sName[1]);
+    int nThird = tolower(pRoom->m_sName[2]);
+    if (pRoom->m_sName[nLength - 1] != '_' && !(nFirst == 'a' && nSecond == 'e' && nThird == 'g') &&
+        !(nFirst == 'a' && nSecond == 'u' && nThird == 'i'))
+    {
+        char sName[64];
+        sprintf(sName, "%s-a", pRoom->m_sName);
+        AurAddResourceImageFile(sName, 0);
+    }
+
+    Model* pModel = FindModel(pRoom->m_sName);
+    if (pModel == 0)
+    {
+        return 0;
+    }
+    pModel->m_Classification.m_bAllRooms = 1;
+    pModel->AddRef(0);
+
+    List<MdlNode*> lstNonShadowed;
+    List<MdlNode*> lstShadowed;
+    FindRoomGobNodes(pModel->m_pRootNode, pModel->m_sName, lstNonShadowed, lstShadowed);
+    Part* pRootPart = CreateInstanceTree(pModel->m_pRootNode);
+    pRoom->m_lstNonShadowedGobs.allocate(lstNonShadowed.m_nCount);
+    pRoom->m_lstShadowedGobs.allocate(lstShadowed.m_nCount);
+    int i;
+    for (i = 0; i < lstNonShadowed.m_nCount; i++)
+    {
+        Gob* pGob = new Gob(lstNonShadowed.m_pList[i]->TranslateNodeName());
+        pRoom->m_lstNonShadowedGobs.m_pList[i] = pGob;
+        pGob->m_pModel = pModel;
+        pModel->AddRef(pGob);
+    }
+    for (i = 0; i < lstShadowed.m_nCount; i++)
+    {
+        Gob* pGob = new Gob(lstShadowed.m_pList[i]->TranslateNodeName());
+        pRoom->m_lstShadowedGobs.m_pList[i] = pGob;
+        pGob->m_pModel = pModel;
+        pModel->AddRef(pGob);
+    }
+    LoadRoom(pRoom, pModel, pRootPart, this, pRoom->m_lstNonShadowedGobs, lstNonShadowed, pRoom->m_lstShadowedGobs,
+             lstShadowed);
+    for (i = 0; i < lstNonShadowed.m_nCount; i++)
+    {
+        PostProcessGob(pRoom->m_lstNonShadowedGobs.m_pList[i]);
+        pRoom->m_lstNonShadowedGobs.m_pList[i]->SetScene(this, 1, 3);
+    }
+    for (i = 0; i < lstShadowed.m_nCount; i++)
+    {
+        PostProcessGob(pRoom->m_lstShadowedGobs.m_pList[i]);
+        pRoom->m_lstShadowedGobs.m_pList[i]->SetScene(this, 0, 3);
+    }
+    for (i = 0; i < pRoom->m_lstTriMeshes.m_nCount; i++)
+    {
+        RegisterStaticMaterials(pRoom->m_lstTriMeshes.m_pList[i]);
+    }
+    AurTextureSetModeDynamic();
+    pRoom->m_nLoadState = CAurRoom::ROOM_LOADED;
+    if (pRoom->m_pLoadedCallback != 0)
+    {
+        (pRoom->*pRoom->m_pLoadedCallback)(pRoom);
+    }
+    return pRoom;
+}
+

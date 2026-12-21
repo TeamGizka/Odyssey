@@ -1470,7 +1470,7 @@ public:
     virtual int GetEmotionalState();
     virtual void SetOverrideAnimScale(float fScale);
     virtual Camera* AsCamera() { return 0; }
-    virtual CAurObject* AsCAurObject();
+    virtual CAurObject* AsCAurObject() { return this; }
     virtual CAurString* AsString() { return 0; }
     virtual void SetupRimLighting(LightManager* pLightManager);
     virtual void Animate(float fTimeStep);

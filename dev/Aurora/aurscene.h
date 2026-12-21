@@ -17,6 +17,7 @@ class Gob;
 class LightManager;
 class MdlNode;
 class MdlNodeTriMesh;
+class Model;
 class ISortedRenderable;
 class Part;
 class PartAABB;
@@ -289,7 +290,7 @@ public:
     virtual void DoPreRendering(List<int>* pVisible);
     virtual void DoPostRendering();
     virtual void DoRenderableBuckets(int nStage, List<int>& lstVisible);
-    virtual void DoDistortionBuckets();
+    virtual void DoDistortionBuckets() {}
     virtual void DoBinBucket();
     virtual void GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, List<Gob*>& lstReceivers);
     virtual void ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nStencil, List<Gob*>& lstCasters);
@@ -314,7 +315,10 @@ public:
     CAurObject* HitCheckGob(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo);
     CAurObject* HitCheckVisibleGob(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo);
     void LoadRoomAsynch(CAurRoom* pRoom);
-    void LoadRoom(CAurRoom* pRoom);
+    CAurRoom* LoadRoom(CAurRoom* pRoom);
+    static void LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pScene,
+                         TightList<Gob*>& lstNonShadowedGobs, List<MdlNode*>& lstNonShadowedNodes,
+                         TightList<Gob*>& lstShadowedGobs, List<MdlNode*>& lstShadowedNodes);
     void UnloadRoom(CAurRoom* pRoom);
     void ClearWalkability();
     void ClearVisibility();

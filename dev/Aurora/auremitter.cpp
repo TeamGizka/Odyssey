@@ -42,6 +42,9 @@ List<Particle*> PartEmitter::cm_lstToBeDeletedParticles;
 #define LINKED_SIDE_OFFSET 0.01f
 #define LINKED_MIN_LENGTH 0.001f
 #define BLURRED_MIN_LENGTH 0.0000001f
+#define EMITTER_FULL_TURN 6.2831855f
+#define LIGHTNING_POSITION_TOLERANCE 0.001f
+#define LIGHTNING_MOVE_TOLERANCE 0.1
 extern int countfaces;
 
 static const float g_fColorScale = 255.0f;
@@ -1442,6 +1445,240 @@ void PartEmitter::CleanDeadParticles()
     cm_lstToBeDeletedParticles.allocate(0);
     cm_lstToBeDeletedParticles.m_nCount = 0;
 }
+// PC 0x00635A50
+void PartEmitter::AgeParticles(float fTimeStep)
+{
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    float fRotationStep = fTimeStep * m_fParticleRotation;
+    Vector vTarget(0.0f, 0.0f, 0.0f);
+    Vector vPrevious;
+    Vector vWind(0.0f, 0.0f, 0.0f);
+    bool bChunky = pNode->m_sChunkName[0] != 0;
+    unsigned char bAffectedByWind = (unsigned char)pNode->m_EmitterFlags.m_bAffectedByWind;
+    unsigned char bBouncing = (unsigned char)pNode->m_EmitterFlags.m_bBouncing;
+    int nWindCounter = m_lstActive.m_nCount;
+
+    // How a particle follows the emitter is the same for all of them
+    void (PartEmitter::*pfnInherit)(Particle*);
+    if ((unsigned char)pNode->m_EmitterFlags.m_bInheriting)
+    {
+        pfnInherit = &PartEmitter::moveParticleInherit;
+    }
+    else if (m_pAurObject != 0 && pNode->IsInheritingLocal())
+    {
+        pfnInherit = &PartEmitter::moveParticleInheritPart;
+    }
+    else if (pNode->IsInheritingPart())
+    {
+        pfnInherit = &PartEmitter::moveParticleInheritPart;
+    }
+    else
+    {
+        pfnInherit = &PartEmitter::moveParticleInheritNone;
+    }
+
+    float fBlur;
+    float fBlurRest;
+    if (m_nRenderMode == MotionBlurred)
+    {
+        fBlur = 1.0f - (float)pow(2.0, m_fBlurLength * -0.5);
+        fBlurRest = 1.0f - fBlur;
+    }
+    if (pNode->m_EmitterFlags.m_bPointToPoint && m_pTarget)
+    {
+        vTarget = m_pTarget->GetPosition();
+        if (m_fTargetSize != 0.0f)
+        {
+            Vector vRandom;
+            vRandom.m_fX = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
+            vRandom.m_fY = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
+            vRandom.m_fZ = ((float)rand() / 32767.0f - 0.5f) * m_fTargetSize;
+            vTarget.m_fX += vRandom.m_fX;
+            vTarget.m_fY += vRandom.m_fY;
+            vTarget.m_fZ += vRandom.m_fZ;
+        }
+    }
+
+    for (int i = m_lstActive.m_nCount - 1; i >= 0; --i)
+    {
+        Particle* pParticle = m_lstActive[i];
+        bool bHidden = false;
+        pParticle->m_fAge += fTimeStep;
+        if (m_fLifeTime < 0.0f || (m_nUpdateMode == UPDATE_SINGLE && pNode->m_nLoop == 0))
+        {
+            if (m_lstActive[i]->m_fAge < 0.0f)
+            {
+                m_lstActive[i]->m_fAge = 0.0f;
+                m_lstActive[i]->m_fFrameStartAge = 0.0f;
+            }
+        }
+        else if (pParticle->m_fAge >= m_fLifeTime)
+        {
+            if (pNode->m_nLoop == 0)
+            {
+                if (bChunky)
+                {
+                    Gob* pGob = ((ChunkyParticle*)pParticle)->m_pGob;
+                    if (pGob != 0)
+                    {
+                        pGob->AttachToScene(0, 3);
+                    }
+                }
+                m_lstActive.m_nCount--;
+                memmove(&m_lstActive[i], &m_lstActive[i + 1], (m_lstActive.m_nCount - i) * sizeof(Particle*));
+                AddDeadParticle(pParticle);
+                continue;
+            }
+            pParticle->m_fAge = 0.0f;
+        }
+
+        pParticle->m_fRotation += fRotationStep;
+        if (pParticle->m_fRotation > EMITTER_FULL_TURN)
+        {
+            pParticle->m_fRotation -= EMITTER_FULL_TURN;
+        }
+        else if (pParticle->m_fRotation < -EMITTER_FULL_TURN)
+        {
+            pParticle->m_fRotation += EMITTER_FULL_TURN;
+        }
+        if (m_nRenderMode == MotionBlurred)
+        {
+            pParticle->m_vOrigin = pParticle->m_vOrigin * fBlur + pParticle->m_vPosition * fBlurRest;
+        }
+        vPrevious = pParticle->m_vPosition;
+
+        if (pNode->m_EmitterFlags.m_bPointToPoint && m_pTarget)
+        {
+            if ((unsigned char)pNode->m_EmitterFlags.m_bPointToPointSel)
+            {
+                Vector vTargetDirection;
+                vTargetDirection = m_pTarget->GetOrientation().zdir();
+                if (m_fCombineTime != 0.0f)
+                {
+                    (this->*pfnInherit)(pParticle);
+                    if (bAffectedByWind)
+                    {
+                        moveParticleWind(pParticle, nWindCounter, vWind, fTimeStep, bHidden);
+                    }
+                    pParticle->m_vPosition += pParticle->m_vVelocity * fTimeStep;
+                    pParticle->m_vVelocity.m_fZ -= fTimeStep * m_fMass * 9.81f;
+                    pParticle->m_vPosition += pParticle->m_vDrift * pParticle->m_fSpeed * fTimeStep;
+                    pParticle->m_fSpeed *= 1.0f - fTimeStep;
+                    pParticle->m_fSpeed = 0.0f > pParticle->m_fSpeed ? 0.0f : pParticle->m_fSpeed;
+                }
+                float fTime = pParticle->m_fAge / m_fLifeTime;
+                if (fTime >= 1.0f)
+                {
+                    fTime = 1.0f;
+                }
+                float fInverse = 1.0f - fTime;
+                float fStartWeight = fInverse * fInverse * fInverse;
+                float fStartControlWeight = fInverse * fInverse * fTime * 3.0f;
+                float fEndControlWeight = fTime * fTime * fInverse * 3.0f;
+                float fEndWeight = fTime * fTime * fTime;
+                Vector vCurve;
+                vCurve = m_vOrigin * fStartWeight +
+                         (m_vDirection * m_fPointToPointBezier2 + m_vOrigin) * fStartControlWeight +
+                         (vTargetDirection * m_fPointToPointBezier3 + vTarget) * fEndControlWeight +
+                         vTarget * fEndWeight;
+                float fCombine = (float)pow(fEndWeight, m_fCombineTime);
+                pParticle->m_vPosition = vCurve * fCombine + pParticle->m_vPosition * (1.0f - fCombine);
+                if (!bBouncing)
+                {
+                    continue;
+                }
+                moveParticleBounce(pParticle, vPrevious, fTimeStep, bHidden);
+                if (!bHidden)
+                {
+                    continue;
+                }
+            }
+            else
+            {
+                Vector vDelta;
+                (this->*pfnInherit)(pParticle);
+                if (bAffectedByWind)
+                {
+                    moveParticleWind(pParticle, nWindCounter, vWind, fTimeStep, bHidden);
+                }
+                pParticle->m_vPosition += pParticle->m_vDrift * pParticle->m_fSpeed * fTimeStep;
+                pParticle->m_fSpeed *= 1.0f - fTimeStep;
+                pParticle->m_fSpeed = 0.0f > pParticle->m_fSpeed ? 0.0f : pParticle->m_fSpeed;
+                vDelta = vTarget - pParticle->m_vPosition;
+                float fDistance = magnitude(vDelta);
+                if (fDistance > m_fThreshold)
+                {
+                    pParticle->m_vVelocity *= (float)pow(m_fDrag, fTimeStep);
+                    Vector vAcceleration = vDelta / fDistance * m_fGravity * fTimeStep;
+                    pParticle->m_vPosition += vAcceleration * fTimeStep;
+                    pParticle->m_vVelocity += vAcceleration;
+                    vDelta = pParticle->m_vPosition - vPrevious;
+                    if (!vDelta.IsZero())
+                    {
+                        pParticle->m_vHeading = normalize(vDelta);
+                    }
+                    vDelta = vTarget - segmentproject(vPrevious, pParticle->m_vPosition, vTarget);
+                    if (m_fThreshold * m_fThreshold < vDelta * vDelta)
+                    {
+                        pParticle->m_vPosition += pParticle->m_vVelocity * fTimeStep;
+                        pParticle->m_vVelocity.m_fZ -= fTimeStep * m_fMass * 9.81f;
+                        if (!bBouncing)
+                        {
+                            continue;
+                        }
+                        moveParticleBounce(pParticle, vPrevious, fTimeStep, bHidden);
+                        if (!bHidden)
+                        {
+                            continue;
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            float fSlowDown = 1.0f - fTimeStep;
+            if (fSlowDown < 0.0f)
+            {
+                fSlowDown = 0.0f;
+            }
+            if (pParticle->m_bSettled)
+            {
+                continue;
+            }
+            (this->*pfnInherit)(pParticle);
+            if (bAffectedByWind)
+            {
+                moveParticleWind(pParticle, nWindCounter, vWind, fTimeStep, bHidden);
+            }
+            pParticle->m_vPosition.m_fX +=
+                (pParticle->m_vDrift.m_fX * pParticle->m_fSpeed + pParticle->m_vVelocity.m_fX) * fTimeStep;
+            pParticle->m_vPosition.m_fY +=
+                (pParticle->m_vDrift.m_fY * pParticle->m_fSpeed + pParticle->m_vVelocity.m_fY) * fTimeStep;
+            pParticle->m_vPosition.m_fZ +=
+                (pParticle->m_vDrift.m_fZ * pParticle->m_fSpeed + pParticle->m_vVelocity.m_fZ) * fTimeStep;
+            pParticle->m_vVelocity.m_fZ -= fTimeStep * m_fMass * 9.81f;
+            pParticle->m_fSpeed *= fSlowDown;
+            if (!bBouncing)
+            {
+                continue;
+            }
+            moveParticleBounce(pParticle, vPrevious, fTimeStep, bHidden);
+            if (!bHidden)
+            {
+                continue;
+            }
+        }
+
+        AddDeadParticle(pParticle);
+        m_lstActive.m_nCount--;
+        for (int j = i; j < m_lstActive.m_nCount; ++j)
+        {
+            m_lstActive[j] = m_lstActive[j + 1];
+        }
+    }
+}
+
 // PC 0x006368A0
 void FountainEmitter::Update(float fTimeStep)
 {
@@ -1710,6 +1947,231 @@ void LightningEmitter::UpdateControlPoints()
         m_lstPreviousTangents.m_pList[i] = m_lstTangents.m_pList[i];
     }
 }
+// PC 0x00637EB0
+void LightningEmitter::UpdateParticlePositions(float fBlend, float fTimeStep)
+{
+    int nSegments = m_lstControlPoints.m_nCount;
+    nSegments = nSegments - 1;
+    int nPoint = 0;
+    float fStart = 0.0f;
+    float fStep = 1.0f / (float)nSegments;
+    float fEnd = fStep;
+    float fPrevious = 1.0f - fBlend;
+    int nParticles = (int)(magnitude(m_pTarget->GetPosition() - m_vOrigin) * m_fLightningSubDivisions);
+    if (nParticles < 2)
+    {
+        nParticles = 2;
+    }
+    while (m_lstActive.m_nCount < nParticles)
+    {
+        Particle* pParticle = GetNewParticle(fTimeStep, 1.0f);
+        if (pParticle == 0)
+        {
+            break;
+        }
+        m_lstActive.Add(pParticle);
+    }
+    while (m_lstActive.m_nCount > nParticles)
+    {
+        AddDeadParticle(m_lstActive[m_lstActive.m_nCount - 1]);
+        m_lstActive.m_nCount--;
+    }
+    if (m_lstActive.m_nCount == nParticles)
+    {
+        m_lstActive[0]->m_vPosition = m_lstPreviousPoints[0] * fPrevious + m_lstControlPoints[0] * fBlend;
+        m_lstActive[m_lstActive.m_nCount - 1]->m_vPosition =
+            m_lstPreviousPoints[m_lstControlPoints.m_nCount - 1] * fPrevious +
+            m_lstControlPoints[m_lstControlPoints.m_nCount - 1] * fBlend;
+
+        nParticles = nParticles - 1;
+        for (int i = 1; i < nParticles; ++i)
+        {
+            float fPosition = (float)i / (float)(m_lstActive.m_nCount - 1);
+            while (fPosition > fEnd + LIGHTNING_POSITION_TOLERANCE)
+            {
+                ++nPoint;
+                fStart = fEnd;
+                fEnd += fStep;
+            }
+            float fTime = (fPosition - fStart) / (fEnd - fStart);
+            if (fTime > 1.0f)
+            {
+                fTime = 1.0f;
+            }
+            float fInverse = 1.0f - fTime;
+            float fStartWeight = fInverse * fInverse * fInverse;
+            float fStartControlWeight = fInverse * fInverse * fTime * 3.0f;
+            float fEndControlWeight = fInverse * fTime * fTime * 3.0f;
+            float fEndWeight = fTime * fTime * fTime;
+            m_lstActive[i]->m_vPosition =
+                (m_lstPreviousPoints[nPoint] * fPrevious + m_lstControlPoints[nPoint] * fBlend) * fStartWeight +
+                ((m_lstPreviousPoints[nPoint] * fPrevious + m_lstControlPoints[nPoint] * fBlend) +
+                 (m_lstPreviousTangents[nPoint] * fPrevious + m_lstTangents[nPoint] * fBlend)) * fStartControlWeight +
+                ((m_lstPreviousPoints[nPoint + 1] * fPrevious + m_lstControlPoints[nPoint + 1] * fBlend) -
+                 (m_lstPreviousTangents[nPoint + 1] * fPrevious + m_lstTangents[nPoint + 1] * fBlend)) * fEndControlWeight +
+                (m_lstPreviousPoints[nPoint + 1] * fPrevious + m_lstControlPoints[nPoint + 1] * fBlend) * fEndWeight;
+        }
+
+        Vector vDistance;
+        vDistance = m_lstActive[0]->m_vPosition - m_lstActive[m_lstActive.m_nCount - 1]->m_vPosition;
+        if (!vDistance.IsZero())
+        {
+            float fRange = magnitude(vDistance) * 0.5f / (float)m_lstActive.m_nCount * m_fScale * m_fLightningScale;
+            Vector vLongitudinal = normalize(vDistance) * fRange;
+            Vector vJitterDirection = m_qOrientation * Orth(vDistance);
+            float fZigZag = m_fLightningZigZag;
+            for (int i = 1; i < m_lstActive.m_nCount - 1; ++i)
+            {
+                if (fZigZag != 0.0f)
+                {
+                    vJitterDirection = Quaternion(vDistance, ((float)rand() / 32767.0f - 0.5f) * 2.0f * fZigZag * 0.017453292f) *
+                                       vJitterDirection;
+                }
+                float fPosition = (float)i / (float)m_lstActive.m_nCount;
+                if (fPosition > 0.5f)
+                {
+                    fPosition = 1.0f - fPosition;
+                }
+                float fRandom = fPosition * 2.0f * m_fLightningRadius * ((float)rand() * (1.0f / 32768.0f));
+                Vector vOffset = vLongitudinal * (((float)rand() / 32767.0f - 0.5f) * 2.0f);
+                m_lstActive[i]->m_vPosition = vJitterDirection * fRandom + vOffset + m_lstActive[i]->m_vPosition;
+            }
+
+            // Each branch starts at the particle nearest to its first control point.
+            float fLength = magnitude(vDistance);
+            Vector vDirection = fLength == 0.0f ? vDistance : vDistance / fLength;
+            for (int nBranch = 0; nBranch < m_nBranches; ++nBranch)
+            {
+                LightningEmitter* pBranch = m_lstBranches[nBranch];
+                Vector vPoint = pBranch->m_lstControlPoints[0];
+                float fPosition = (vPoint - m_lstActive[0]->m_vPosition) * vDirection / fLength;
+                if (fPosition < 0.0f)
+                {
+                    fPosition = 0.0f;
+                }
+                else if (fPosition > 1.0f)
+                {
+                    fPosition = 1.0f;
+                }
+                m_lstBranchIndices[nBranch] = (int)((float)(m_lstActive.m_nCount - 1) * fPosition + 0.5f);
+                pBranch->m_vOrigin = pBranch->m_lstControlPoints[0];
+                pBranch->m_lstPreviousPoints[0] = m_lstActive[m_lstBranchIndices[nBranch]]->m_vPosition;
+                pBranch->m_fLightningElapsed = m_fLightningDelay;
+            }
+        }
+        m_vTargetDirection = m_pTarget->GetPosition() - m_vOrigin;
+        m_vStart = m_vOrigin;
+    }
+}
+
+// PC 0x00638DC0
+void LightningEmitter::Update(float fTimeStep)
+{
+    MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
+    if (!m_pTarget)
+    {
+        for (int i = 0; i < m_lstActive.m_nCount; ++i)
+        {
+            AddDeadParticle(m_lstActive[i]);
+        }
+        m_lstActive.m_nCount = 0;
+        return;
+    }
+
+    for (int i = 0; i < m_lstActive.m_nCount; ++i)
+    {
+        Particle* pParticle = m_lstActive[i];
+        if (pParticle->m_fAge == pParticle->m_fFrameStartAge)
+        {
+            pParticle->m_fAge = 0.0f;
+            pParticle->m_fFrameStartAge = 0.0f;
+            pParticle->m_fFrameAge = 0.0f;
+        }
+        pParticle->m_fAge += fTimeStep;
+    }
+    UpdateParticleOldPositions(fTimeStep);
+
+    bool bUpdateBranches = false;
+    m_fLightningElapsed += fTimeStep;
+    m_fControlPointElapsed += fTimeStep;
+    bool bUpdateParticles = true;
+    if (m_fControlPointElapsed > m_fControlPointDelay)
+    {
+        m_fControlPointElapsed = 0.0f;
+        m_fLightningElapsed = 0.0f;
+        bUpdateBranches = true;
+        UpdateControlPoints();
+    }
+    else if (m_fLightningElapsed > m_fLightningDelay)
+    {
+        m_fLightningElapsed = 0.0f;
+        UpdateEndControlPoints();
+    }
+    else
+    {
+        bUpdateParticles = false;
+    }
+    if (bUpdateParticles)
+    {
+        float fBlend;
+        if (pNode->m_nControlPointSmoothing != 0 && !m_bBranch)
+        {
+            fBlend = m_fControlPointElapsed / m_fControlPointDelay;
+        }
+        else
+        {
+            fBlend = 1.0f;
+        }
+        UpdateParticlePositions(fBlend, fTimeStep);
+        if (bUpdateBranches)
+        {
+            UpdateBranches();
+        }
+    }
+    else if (!m_bBranch)
+    {
+        // Between two strokes the bolt only turns and moves with its ends.
+        Vector vNewDirection = m_pTarget->GetPosition() - m_vOrigin;
+        Quaternion qRotation = RotationArc(m_vTargetDirection, vNewDirection);
+        if (magnitude(m_vOrigin - m_vStart) >= LIGHTNING_MOVE_TOLERANCE ||
+            magnitude(m_pTarget->GetPosition() - m_vStart - m_vTargetDirection) >= LIGHTNING_MOVE_TOLERANCE)
+        {
+            for (int i = 0; i < m_lstControlPoints.m_nCount; ++i)
+            {
+                m_lstControlPoints[i] = qRotation * (m_lstControlPoints[i] - m_vStart) + m_vOrigin;
+                m_lstTangents[i] = qRotation * m_lstTangents[i];
+                m_lstPreviousPoints[i] = qRotation * (m_lstPreviousPoints[i] - m_vStart) + m_vOrigin;
+                m_lstPreviousTangents[i] = qRotation * m_lstPreviousTangents[i];
+            }
+            for (int i = 0; i < m_lstActive.m_nCount; ++i)
+            {
+                m_lstActive[i]->m_vPosition = qRotation * (m_lstActive[i]->m_vPosition - m_vStart) + m_vOrigin;
+            }
+            for (int nBranch = 0; nBranch < m_nBranches; ++nBranch)
+            {
+                LightningEmitter* pBranch = m_lstBranches[nBranch];
+                for (int i = 0; i < pBranch->m_lstControlPoints.m_nCount; ++i)
+                {
+                    pBranch->m_lstControlPoints[i] = qRotation * (pBranch->m_lstControlPoints[i] - m_vStart) + m_vOrigin;
+                    pBranch->m_lstTangents[i] = qRotation * pBranch->m_lstTangents[i];
+                }
+                pBranch->m_vOrigin = qRotation * (pBranch->m_vOrigin - m_vStart) + m_vOrigin;
+                Vector vPosition;
+                vPosition = pBranch->m_pTarget->GetPosition();
+                vPosition = qRotation * (vPosition - m_vStart) + m_vOrigin;
+                pBranch->m_pTarget->SetPosition(vPosition);
+            }
+            m_vTargetDirection = vNewDirection;
+            m_vStart = m_vOrigin;
+        }
+    }
+
+    for (int i = 0; i < m_nBranches; ++i)
+    {
+        m_lstBranches[i]->Update(fTimeStep);
+    }
+}
+
 // PC 0x0063A0E0
 void SetEmitterTarget(CAurObject* pObject, AuroraEvent nEvent, void* pData, void* pExtra)
 {

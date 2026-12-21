@@ -540,6 +540,7 @@ public:
     void AddDeadParticle(Particle* pParticle);
     void moveParticleInherit(Particle* pParticle);
     void moveParticleInheritPart(Particle* pParticle);
+    void moveParticleInheritNone(Particle* pParticle) {}
     void moveParticleBounce(Particle* pParticle, const Vector& vStart, float fTimeStep, bool& bHidden);
     void InterpolateRenderedVariables(Particle* pParticle, int nIndex, float fObjectScale, Vector& vColor,
                                       float& fAlpha, float& fXSize, float& fYSize, bool bSplat);
@@ -728,7 +729,7 @@ public:
     void UpdateBranches();
     void UpdateEndControlPoints();
     void UpdateControlPoints();
-    void UpdateParticlePositions(float fTimeStep, float fScale);
+    void UpdateParticlePositions(float fBlend, float fTimeStep);
 
     Vector m_vTargetDirection;
     Vector m_vStart;

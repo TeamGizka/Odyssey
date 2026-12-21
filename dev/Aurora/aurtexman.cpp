@@ -66,7 +66,6 @@ Gob* FindGob(char* sName);
 void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 int maxtexmem = 16 * 1024 * 1024;
 bool g_bIsSuspended = 0;
-bool g_bEnvMapDisabled = 0;
 bool g_bModeIsDynamic = true;
 bool g_bTexturesInitialized = 0;
 int texcurrentframe = 0;
@@ -106,6 +105,8 @@ CAurTextureBasic* CAurTextureBasic::m_pNullTexture;
 List<CAurTextureBasic*> CAurTextureBasic::m_OrderedTextureList;
 List<CAurTextureBasic*> CAurTextureBasic::m_StaticTextureList;
 List<CAurTextureBasic*> CAurTextureBasic::m_DynamicTextureList;
+bool CAurTextureBasic::m_bLowEndEnvMapEnabled;
+Vector CAurTextureBasic::m_vLowEndEnvMapColor;
 List<CAurTextureBasic*> RefreshTextures;
 List<int> TextureIndices;
 // PC 0x00598D90
@@ -846,7 +847,7 @@ void AurTextureSetModeDynamic()
 // PC 0x0059A110
 bool AurTextureEnvMapDisabled()
 {
-    return g_bEnvMapDisabled;
+    return CAurTextureBasic::m_bLowEndEnvMapEnabled;
 }
 // PC 0x0059A120
 int AurTextureSizeofDXTXImage(int nWidth, int nHeight, int nBlockSize, int nMipMaps, bool bAlign)

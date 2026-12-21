@@ -36,6 +36,10 @@ char* hitpartname = 0;
 List<Model*> Models;
 List<Gob*> gobs;
 
+void CleanGobs()
+{
+}
+
 int aabbhitcheckcpu = 1;
 int exportmembers = 1;
 float characterfadenear = 16.0f;
