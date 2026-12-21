@@ -321,7 +321,7 @@ void SoundLog(const char* szFormat, ...);
 bool SOUNDAPI_SetNotification(unsigned long nNotification, int nType, _PCSoundCue* pCue, void* pUserData);
 unsigned int SOUNDAPI_GetParam(unsigned long nSound, int nParam);
 void SOUNDAPI_SetParam(unsigned long nSound, int nParam, int nValue);
-void SOUNDAPI_Stop(unsigned long nSound);
+void SOUNDAPI_Stop(unsigned long nSound); void SOUNDAPI_StopAll();
 void SOUNDAPI_Unload(unsigned long nSound);
 void SOUNDAPI_PauseAll(bool bPause);
 void SOUNDAPI_Pause(unsigned long nSound, bool bPause);
@@ -480,7 +480,7 @@ public:
     void StartMusic() { SetMusicState(m_nMusicState, FALSE, FALSE); }
     void SetEnvironment(int nEnvironment);
     void LoadEnvironmentalAudioPresets();
-    void StartAudio();
+    void StartAudio(); void PartialShutdown();
     void SetSoundFXVolume(float fVolume);
     void SetMusicVolume(float fVolume);
     void SetSliderVolume(float fVolume);

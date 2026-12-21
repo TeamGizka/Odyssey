@@ -413,3 +413,7 @@ CWorldTimer::CWorldTimer()
                  ConvertToTimeOfDay(DEFAULT_HOUR, DEFAULT_MINUTE, DEFAULT_SECOND, 0), 0);
     m_bPaused = 0;
 }
+
+CWorldTimer::~CWorldTimer()
+{
+}

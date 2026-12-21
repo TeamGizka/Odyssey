@@ -13,7 +13,7 @@
 class CWorldTimer
 {
 public:
-    CWorldTimer();
+    CWorldTimer(); ~CWorldTimer();
 
     static const unsigned long MIN_YEAR;
     static const unsigned long DEFAULT_YEAR;

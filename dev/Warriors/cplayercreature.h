@@ -352,7 +352,6 @@ public:
     unsigned long m_nExperience;        // +2056
     unsigned char m_pReserved2060[4]; // +2060, not named yet
     CStyleMapping m_cStyleMapping;      // +2064
-    unsigned int m_nCombatStylePoints;  // +2108
     unsigned char m_pReserved2112[6];   // +2112, not named yet
     unsigned char m_nLevel;             // +2118
     unsigned char m_nClass;             // +2119
@@ -430,7 +429,7 @@ public:
     int m_nReserved4832;                // +4832, not named yet
     int m_bIgnoreCombatEndTransition;   // +4836
     int m_nAppearance;                  // +4840
-    unsigned char m_pReserved4844[4];     // +4844, not named yet
+    float m_fFocusTimeFactor;           // +4844, what the focus mode was entered with
 };
 
 #endif

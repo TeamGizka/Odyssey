@@ -16,7 +16,7 @@ void CExoDebug::Warning(int nLine, char* sFile, const char* sMessage)
 }
 
 // PC 0x0059F580
-void CExoDebug::WriteToLogFile(CExoString& sText, int nFile)
+void CExoDebug::WriteToLogFile(const CExoString& sText, int nFile)
 {
 }
 

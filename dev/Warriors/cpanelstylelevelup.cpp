@@ -951,7 +951,7 @@ CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescrip
     AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnRUp);
     StopLoadFromLayout();
 
-    m_nPointsAvailable = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatStylePoints;
+    m_nPointsAvailable = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cStyleMapping.m_nCombatStylePoints;
     m_nStartPoints = m_nPointsAvailable;
     for (int nLevel = 0; nLevel < m_cStyle.m_nLevel; nLevel++)
     {
@@ -1505,8 +1505,8 @@ void CPanelStyleLevelUp::OnExitConfirmationSave(CGuiControl* pControl, long nPar
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
         g_pAppBase->GetCampaign()->GetPlayerCreature()->ApplyStyleLevelUp(m_pStyle, &m_cStyle, m_pLevelUp2DA,
-            g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatStylePoints - m_nPointsAvailable);
-        g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatStylePoints = m_nPointsAvailable;
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cStyleMapping.m_nCombatStylePoints - m_nPointsAvailable);
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cStyleMapping.m_nCombatStylePoints = m_nPointsAvailable;
         if (m_pLevelUp2DA != NULL)
         {
             delete m_pLevelUp2DA;

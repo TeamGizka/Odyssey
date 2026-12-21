@@ -1456,7 +1456,7 @@ void CPanelCharacterLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
     {
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHARACTER_LEVEL_UP);
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (pPlayer && pPlayer->m_nCombatStylePoints > 0)
+        if (pPlayer && pPlayer->m_cStyleMapping.m_nCombatStylePoints > 0)
         {
             if (m_pManager->AsWarriorsManager()->m_pPanels[PANEL_IN_GAME_LOOP] == NULL)
             {

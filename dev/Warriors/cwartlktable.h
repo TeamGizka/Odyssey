@@ -15,7 +15,7 @@ class CGameObject;
 class CWarTlkTable : public CTlkTable
 {
 public:
-    virtual void GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoString& sToken);
+    CWarTlkTable(CIniParser& iniFile) : CTlkTable(iniFile) {} virtual void GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoString& sToken);
     virtual unsigned int GetGameVersion();
     virtual BOOL GetCombatStatus();
     virtual const char* GetAreaName();

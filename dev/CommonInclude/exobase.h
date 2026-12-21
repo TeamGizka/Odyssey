@@ -726,7 +726,7 @@ public:
         return *this;
     }
 
-    int QuickCompare(const CExoLocString& lsString) const;
+    void SetString(const CExoString& sString) { m_dwStringRef = STRREF_INVALID; m_sString = sString; } int QuickCompare(const CExoLocString& lsString) const;
     CExoString GetString(unsigned char nGender) const;
     CExoString GetSound(unsigned char nGender) const;
     // PC 0x00423950
@@ -2132,7 +2132,7 @@ public:
     void CloseLogFiles();
     void FlushLogFile(int nFile);
     void OpenLogFiles(const CExoString& sPath, int bAppend);
-    void WriteToLogFile(CExoString& sText, int nFile);
+    void WriteToLogFile(const CExoString& sText, int nFile);
     CExoString GetCurrentTimeStamp(const CExoString& sFormat);
     unsigned long GetCurrentAllocatedMemory();
     unsigned long GetCurrentMemoryAllocations();

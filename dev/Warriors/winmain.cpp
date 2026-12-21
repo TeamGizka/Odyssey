@@ -24,6 +24,10 @@
 
 #define MILLISECONDS_PER_SECOND     1000
 
+// The surface materials: the material of a face without one, and the flags kept of each row
+#define NO_FACE_MATERIAL            0x40000000
+#define FACE_MATERIAL_FLAGS         5
+
 #define CLEAR_ALL                   (D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL)
 
 // The screen the panels are laid out for
@@ -39,6 +43,7 @@ void AllowAccessibilityShortcutKeys(bool bAllow);
 __declspec(noreturn) void PlayGame();
 bool LtiDebug_EnableAllocLogging(bool bEnable);
 bool LtiDebug_SetMemAllocDeltas(LtiDebugMemDelta* pDeltas);
+void LtiDebug_CheckMemory();
 void LtiDebug_Init();
 void LtiDebug_Shutdown();
 int LtiDebug_ExceptionFilter(_EXCEPTION_POINTERS* pPointers);
@@ -96,7 +101,7 @@ void UpdateScreen(int bClear, int bPresent)
         {
             if (!bClear)
                 AurMakeCurrent();
-            // An empty function without a known name is called here
+            LtiDebug_CheckMemory();
             if (!bClear)
             {
                 D3DRender::Clear(CLEAR_ALL);
@@ -113,7 +118,7 @@ void UpdateScreen(int bClear, int bPresent)
                 g_pAppBase->GetGuiManager()->GetPanel(PANEL_STATIC)->Draw(DeltaT);
             AurGUIStopLayer();
             AurRenderStrings();
-            // and here
+            LtiDebug_CheckMemory();
             D3DRender::EndScene(TRUE);
             if (g_pAppBase->m_bThreadedMovie == 0 || CExoMoviePlayer::m_bRenderedFrame != 0)
                 D3DRender::SwapBuffers(NULL);
@@ -154,6 +159,41 @@ void AllowAccessibilityShortcutKeys(bool bAllow)
             SystemParametersInfo(SPI_SETFILTERKEYS, sizeof(FILTERKEYS), &cFilterKeys, 0);
         }
     }
+}
+
+// PC 0x004A3750
+void SetAurora2daData()
+{
+    int nDefault = NO_FACE_MATERIAL;
+    C2DA* p2DA = g_pRules->m_p2DArrays->GetSurfaceMaterialTable();
+    int nWalkColumn = p2DA->GetColumnIndex("Walk");
+    int nDrivableColumn = p2DA->GetColumnIndex("Drivable");
+    int nLabelColumn = p2DA->GetColumnIndex("Label");
+    int nFlareBlockColumn = p2DA->GetColumnIndex("FlareBlock");
+    int nCount = p2DA->GetNumRows();
+    bool* pbWalkable = new bool[nCount * FACE_MATERIAL_FLAGS];
+    bool* pbDrivable = pbWalkable + nCount;
+    bool* pbTrigger = pbDrivable + nCount;
+    bool* pbFlareBlock = pbTrigger + nCount;
+    CExoString sLabel;
+    for (int i = 0; i < nCount; i++)
+    {
+        int nValue;
+        pbWalkable[i] = p2DA->GetINTEntry(i, nWalkColumn, &nValue) && nValue == 1;
+        pbDrivable[i] = p2DA->GetINTEntry(i, nDrivableColumn, &nValue) && nValue == 1;
+        pbFlareBlock[i] = p2DA->GetINTEntry(i, nFlareBlockColumn, &nValue) && nValue == 1;
+        if (p2DA->GetCExoStringEntry(i, nLabelColumn, &sLabel) && stricmp(sLabel.CStr(), "Trigger") == 0)
+        {
+            pbTrigger[i] = true;
+            nDefault = i;
+        }
+        else
+        {
+            pbTrigger[i] = false;
+        }
+    }
+    AurSetFaceMaterials(nCount, nDefault, pbWalkable, pbDrivable, pbTrigger, pbFlareBlock, NULL);
+    delete[] pbWalkable;
 }
 
 // PC 0x004A53B0

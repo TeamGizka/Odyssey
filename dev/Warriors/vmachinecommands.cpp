@@ -2216,7 +2216,7 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStylePoints(int nCommandId, 
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
     if (pObject != NULL && pObject->AsCPlayerCreature() != NULL)
     {
-        pObject->AsCPlayerCreature()->m_nCombatStylePoints += nPoints;
+        pObject->AsCPlayerCreature()->m_cStyleMapping.m_nCombatStylePoints += nPoints;
     }
     return nResult;
 }
@@ -12043,16 +12043,16 @@ int CVirtualMachineCommands::ExecuteCommandGetMGStats(int nCommandId, int nParam
         switch (nStatId)
         {
         case 0:
-            nStat = g_pAppBase->m_nMiniGameStats[0];
+            nStat = g_pAppBase->m_cMiniGameStats.m_nScore;
             break;
         case 1:
-            nStat = g_pAppBase->m_nMiniGameStats[1];
+            nStat = g_pAppBase->m_cMiniGameStats.m_nNumDeaths;
             break;
         case 2:
-            nStat = g_pAppBase->m_nMiniGameStats[2];
+            nStat = g_pAppBase->m_cMiniGameStats.m_nNumEnemiesKilled;
             break;
         case 3:
-            nStat = g_pAppBase->m_nMiniGameStats[3];
+            nStat = g_pAppBase->m_cMiniGameStats.m_nNumFriendliesKilled;
             break;
         default:
             nStat = -1;
@@ -14112,7 +14112,7 @@ int CVirtualMachineCommands::ExecuteCommandGetUnspentPoints(int nCommandId, int 
     }
     else
     {
-        nPoints = pPlayer->m_nCombatStylePoints;
+        nPoints = pPlayer->m_cStyleMapping.m_nCombatStylePoints;
     }
     return pVirtualMachine->StackPushInteger(nPoints) ? 0 : VM_ERROR_STACK_PUSH;
 }

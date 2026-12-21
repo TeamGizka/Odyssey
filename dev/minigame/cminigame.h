@@ -61,7 +61,7 @@ public:
 class CMiniGame : public IRoomSettingsReader
 {
 public:
-    CMiniGame();
+    CMiniGame(); void SetSaveName(CExoString sSaveName) { m_sSaveName = sSaveName; }
     virtual ~CMiniGame();
 
     // PC 0x006822B0

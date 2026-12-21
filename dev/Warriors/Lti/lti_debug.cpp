@@ -166,3 +166,8 @@ int LtiDebug_ExceptionFilter(_EXCEPTION_POINTERS* pPointers)
 void LtiDebug_Shutdown()
 {
 }
+
+// A check of the debug build: nothing is left of it here
+void LtiDebug_CheckMemory()
+{
+}

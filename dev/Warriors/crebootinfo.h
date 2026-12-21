@@ -72,7 +72,7 @@ public:
         m_nType = REBOOT_TYPE_NONE;
         m_nScreenIndex = -1;
         m_nLoadMovie = -1;
-        m_nReserved12 = 0;
+        m_nMessage = 0;
         m_nMovieIndex = -1;
     }
 
@@ -80,7 +80,7 @@ public:
     {
         m_nScreenIndex = -1;
         m_nLoadMovie = -1;
-        m_nReserved12 = 0;
+        m_nMessage = 0;
         m_nMovieIndex = -1;
         m_nType = nType;
     }
@@ -91,7 +91,7 @@ public:
     int m_nType;                            // +0
     int m_nScreenIndex;                     // +4
     int m_nLoadMovie;                       // +8, the load movie shown behind the reboot
-    int m_nReserved12;                      // +12, not named yet
+    unsigned int m_nMessage;                // +12, the text shown over the menu
     CMiniGameStats m_cMiniGameStats;        // +16
     int m_nMovieIndex;                      // +96
 };
@@ -105,6 +105,7 @@ public:
 class CRebootInfoEndGame : public CRebootInfo
 {
 public:
+    // PC 0x00408D00
     CRebootInfoEndGame()
     {
         m_nType = REBOOT_TYPE_END_GAME;
@@ -179,6 +180,8 @@ public:
     }
     // PC 0x00408ED0
     void SetDirectory(CExoString sDirectory) { m_sDirectory = sDirectory; }
+    // PC 0x00408EA0
+    CExoString GetDirectory() { return m_sDirectory; }
 
     CExoString m_sDirectory;                // +160
     int m_nReserved172;                     // +172, not named yet
@@ -206,6 +209,8 @@ public:
         m_sSaveName = sSaveName;
     }
 
+    // PC 0x00408DE0
+    CExoString GetSaveName() { return m_sSaveName; }
     // PC 0x00408E60
     void SetMiniGameStats(const CMiniGameStats& cStats)
     {

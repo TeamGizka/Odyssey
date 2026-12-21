@@ -27,9 +27,18 @@ class CStyleMapping
 {
 public:
     CStyleMapping();
+    // PC 0x00408A90
+    void Clear()
+    {
+        for (int i = 0; i < STYLEMAPPING_NUM_SLOTS; i++)
+            m_anStyle[i] = -1;
+        m_nCurrentSlot = -1;
+        m_nCombatStylePoints = 0;
+    }
 
     int m_anStyle[STYLEMAPPING_NUM_SLOTS];  // +0
     int m_nCurrentSlot;                     // +40
+    unsigned int m_nCombatStylePoints;      // +44
 };
 
 ///////////////////////////////////////////////////////////////////////////////

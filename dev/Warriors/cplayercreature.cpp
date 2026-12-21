@@ -2571,7 +2571,7 @@ BOOL CPlayerCreature::AdvanceLevelIfPossible()
     }
     int nPoints;
     g_pRules->m_p2DArrays->GetLevelUpTable()->GetINTEntry(nLevel, 0, &nPoints);
-    m_nCombatStylePoints += nPoints;
+    m_cStyleMapping.m_nCombatStylePoints += nPoints;
     for (int nHenchman = 0; nHenchman < PLAYER_NUM_HENCHMEN; nHenchman++)
     {
         SetHenchmanLevel(nHenchman, m_nLevel, TRUE);

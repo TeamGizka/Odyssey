@@ -78,7 +78,7 @@ public:
     int AddToList(unsigned int nID, bool bSorted);
     void ShowTutorial_Move(unsigned int nStrRef);
     BOOL Load(CResGFF* pGFF, CResStruct* pStruct);
-    void Clean();
+    static void Clean();
     void ShowByType(unsigned int nTutorial);
     int GetNumberTimesShown(unsigned int nTutorial, int* pnIndex);
     BOOL ShouldShowTutorial(unsigned int nTutorial, int* pnIndex);

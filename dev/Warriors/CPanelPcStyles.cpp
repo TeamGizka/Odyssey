@@ -201,7 +201,7 @@ int CPanelStyle::LoadPage()
     if (pPlayer)
     {
         CExoString sPoints;
-        int nPoints = pPlayer->m_nCombatStylePoints;
+        int nPoints = pPlayer->m_cStyleMapping.m_nCombatStylePoints;
         sPoints.Format("%d", nPoints);
         CGuiTextParams& cPointsText = m_lblAdvancementPoints.m_cText.m_cParams;
         cPointsText.SetText(sPoints);
@@ -257,7 +257,7 @@ void CPanelStyle::PostCreation()
 {
     CGuiPanel::PostCreation();
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pPlayer && pPlayer->m_nCombatStylePoints > 0 && !pPlayer->m_bLevelUpDisabled)
+    if (pPlayer && pPlayer->m_cStyleMapping.m_nCombatStylePoints > 0 && !pPlayer->m_bLevelUpDisabled)
     {
         if (--m_nNumReminderCountdown <= 0)
             ReportStylePoints();
@@ -271,7 +271,7 @@ void CPanelStyle::ReportStylePoints()
     {
         m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
         CExoString sText;
-        int nPoints = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatStylePoints;
+        int nPoints = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cStyleMapping.m_nCombatStylePoints;
         CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(30195, TRUE, 0);
         sText.Format(sFormat.CStr(), nPoints);
         pManager = m_pManager->AsWarriorsManager();
