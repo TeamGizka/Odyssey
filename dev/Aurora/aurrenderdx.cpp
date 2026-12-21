@@ -575,3 +575,70 @@ inline bool D3DRender::IsEnabled(Aurora::AuroraEnableEnums nCap)
     RenderSystem::LogError(hResult, __FILE__, __LINE__);
     return nValue != 0;
 }
+// PC 0x005E0A30
+inline void D3DRender::SetViewPortLight(int nX, int nY, int nWidth, int nHeight)
+{
+    if (cm_lpd3dDevice)
+    {
+        D3DVIEWPORT9 viewport;
+        memset(&viewport, 0, sizeof(viewport));
+        viewport.MinZ = 0.0f;
+        viewport.MaxZ = 1.0f;
+        if (nY + nHeight > g_nScreenHeight)
+        {
+            cm_fViewPortScaleY = (float)nHeight / (float)(g_nScreenHeight - nY);
+        }
+        else
+        {
+            cm_fViewPortScaleY = 1.0f;
+        }
+        if (nX + nWidth > g_nScreenWidth)
+        {
+            cm_fViewPortScaleX = (float)nWidth / (float)(g_nScreenWidth - nX);
+        }
+        else
+        {
+            cm_fViewPortScaleX = 1.0f;
+        }
+        int nOffsetX = 0;
+        int nOffsetY = 0;
+        if (nX != 0 || nY != 0)
+        {
+            nOffsetY = cm_listViewPortStack[cm_listViewPortStack.m_nCount - 1].Y;
+            nOffsetX = cm_listViewPortStack[cm_listViewPortStack.m_nCount - 1].X;
+        }
+        int nVisibleHeight;
+        if (nOffsetY + nY + nHeight > g_nScreenHeight)
+        {
+            nVisibleHeight = g_nScreenHeight - nOffsetY - nY;
+        }
+        else
+        {
+            nVisibleHeight = nHeight;
+        }
+        int nVisibleWidth;
+        if (nOffsetX + nX + nWidth > g_nScreenWidth)
+        {
+            nVisibleWidth = g_nScreenWidth - nOffsetX - nX;
+        }
+        else
+        {
+            nVisibleWidth = nWidth;
+        }
+        viewport.X = nOffsetX + nX;
+        viewport.Y = g_nScreenHeight - nVisibleHeight - nOffsetY - nY;
+        viewport.Width = nVisibleWidth;
+        viewport.Height = nVisibleHeight;
+        if (nX == 0 && nY == 0)
+        {
+            cm_listViewPortStack.SetSize(0);
+            cm_listViewPortStack.Add(viewport);
+        }
+        else
+        {
+            cm_listViewPortStack.Add(viewport);
+        }
+        cm_lpd3dDevice->SetViewport(&viewport);
+        OnViewPortChanged();
+    }
+}

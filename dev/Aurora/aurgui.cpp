@@ -35,7 +35,7 @@ void* g_csForceLoad = 0;
 CCacheFontManager* CAurGUIStringInternal::m_cCacheFontManager = &CAurFont::m_cCacheFontManager;
 
 // PC 0x005DA140
-static void AurGUIViewport(int nX, int nY, int nWidth, int nHeight)
+void AurGUIViewport(int nX, int nY, int nWidth, int nHeight)
 {
     if (nX < 0)
     {
@@ -64,6 +64,7 @@ static void AurGUIViewport(int nX, int nY, int nWidth, int nHeight)
     viewport.MinZ = 0.0f;
     viewport.MaxZ = 1.0f;
     D3DRender::cm_lpd3dDevice->SetViewport(&viewport);
+    D3DRender::OnViewPortChanged();
     D3DRender::SetMatrixMode(1);
     D3DRender::LoadMatrixIdentity();
 }
@@ -161,25 +162,25 @@ int AurGUISetupViewport(int nX, int nY, int nWidth, int nHeight,
         roundToInt(nGreen, vColor.m_fY * 255.0f);
         roundToInt(nBlue, vColor.m_fZ * 255.0f);
         roundToInt(nAlpha, fAlpha * 255.0f);
-        int nColor = nBlue | ((nGreen | ((nRed | (nAlpha << 8)) << 8)) << 8);
+        DWORD nColor = nBlue | ((nGreen | ((nRed | (nAlpha << 8)) << 8)) << 8);
 
         RenderVertexVTC aVertices[4];
+        aVertices[0].color = nColor;
         aVertices[0].position[0] = 0.0f;
         aVertices[0].position[1] = 0.0f;
         aVertices[0].position[2] = 0.0f;
-        *(int*)aVertices[0].color = nColor;
+        aVertices[1].color = nColor;
         aVertices[1].position[0] = 1.0f;
         aVertices[1].position[1] = 0.0f;
         aVertices[1].position[2] = 0.0f;
-        *(int*)aVertices[1].color = nColor;
+        aVertices[2].color = nColor;
         aVertices[2].position[0] = 1.0f;
         aVertices[2].position[1] = 1.0f;
         aVertices[2].position[2] = 0.0f;
-        *(int*)aVertices[2].color = nColor;
+        aVertices[3].color = nColor;
         aVertices[3].position[0] = 0.0f;
         aVertices[3].position[1] = 1.0f;
         aVertices[3].position[2] = 0.0f;
-        *(int*)aVertices[3].color = nColor;
         D3DRender::DrawGuiElement(true, aVertices, 4, NULL, NULL, 0, NULL);
     }
 
@@ -209,10 +210,11 @@ void AurGUICloseViewport()
 // PC 0x005DA940
 bool AurGUISetupRenderViewport()
 {
-    int nX = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_X];
-    int nY = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y];
-    int nWidth = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
-    int nHeight = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
+    short* pViewport = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport];
+    int nX = pViewport[VIEWPORT_X];
+    int nY = pViewport[VIEWPORT_Y];
+    int nWidth = pViewport[VIEWPORT_WIDTH];
+    int nHeight = pViewport[VIEWPORT_HEIGHT];
 
     if (nX > g_nScreenWidth || nY > g_nScreenHeight || nX + nWidth < 0 || nY + nHeight < 0)
     {
@@ -312,7 +314,7 @@ void CAurGUIStringInternal::SetStringSize(short nSize)
 void CAurGUIStringInternal::SetString(char* sString)
 {
     int nLength = MultiByteToWideChar(CP_UTF8, 0, sString, -1, m_sString, 0);
-    if (nLength > m_nStringSize)
+    if ((unsigned int)nLength > (unsigned int)m_nStringSize)
     {
         delete[] m_sString;
         m_sString = new wchar_t[nLength];
@@ -608,13 +610,13 @@ void CAurGUIBitfieldInternal::GetBits(int* pBits)
     {
         D3DLOCKED_RECT rect;
         pTexture->LockRect(0, &rect, NULL, 0);
-        int nPitch = rect.Pitch >> 1;
+        rect.Pitch >>= 1;
         unsigned short* pData = (unsigned short*)rect.pBits;
         for (int y = 0; y < m_nArrayHeight; y++)
         {
             for (int x = 0; x < m_nArrayWidth; x++)
             {
-                pBits[x + y * m_nArrayWidth] = pData[x + nPitch * y] != 0;
+                pBits[x + y * m_nArrayWidth] = pData[x + rect.Pitch * y] != 0;
             }
         }
         pTexture->UnlockRect(0);
@@ -624,19 +626,21 @@ void CAurGUIBitfieldInternal::GetBits(int* pBits)
 // PC 0x005DB420
 void CAurGUIBitfieldInternal::ResizeArray(int nWidth, int nHeight)
 {
-    IDirect3DTexture9* pTexture = m_pTexture;
-    if (pTexture)
+    IDirect3DTexture9* pTexture;
+    if (m_pTexture)
     {
+        pTexture = m_pTexture;
         pTexture->Release();
         m_pTexture = NULL;
         m_nArrayWidth = 0;
         m_nArrayHeight = 0;
     }
+    IDirect3DDevice9* pDevice = D3DRender::cm_lpd3dDevice;
     if (nWidth > 0 && nHeight > 0)
     {
         m_nArrayWidth = nWidth;
         m_nArrayHeight = nHeight;
-        D3DRender::cm_lpd3dDevice->CreateTexture(nWidth, nHeight, 1, 0, D3DFMT_A1R5G5B5,
+        pDevice->CreateTexture(nWidth, nHeight, 1, 0, D3DFMT_A1R5G5B5,
                                                  D3DPOOL_MANAGED, &pTexture, NULL);
         m_pTexture = pTexture;
     }
@@ -651,12 +655,12 @@ void CAurGUIBitfieldInternal::SetBits(int* pBits)
         D3DLOCKED_RECT rect;
         pTexture->LockRect(0, &rect, NULL, 0);
         rect.Pitch >>= 1;
-        unsigned short* pData = (unsigned short*)rect.pBits;
+        short* pData = (short*)rect.pBits;
         for (int y = 0; y < m_nArrayHeight; y++)
         {
             for (int x = 0; x < m_nArrayWidth; x++)
             {
-                pData[x + rect.Pitch * y] = -(pBits[x + y * m_nArrayWidth] != 0);
+                pData[x + rect.Pitch * y] = pBits[x + y * m_nArrayWidth] ? -1 : 0;
             }
         }
         pTexture->UnlockRect(0);
@@ -673,9 +677,9 @@ void CAurGUIBitfieldInternal::SetBitsFromBitfield(unsigned int** ppBitfield)
 void CAurGUIBitfieldInternal::SetBitsFromBitfield(unsigned int** ppBitfield, int nX, int nY,
                                                   int nWidth, int nHeight)
 {
-    IDirect3DTexture9* pTexture = m_pTexture;
-    if (pTexture)
+    if (m_pTexture)
     {
+        IDirect3DTexture9* pTexture = m_pTexture;
         D3DLOCKED_RECT rect;
         pTexture->LockRect(0, &rect, NULL, 0);
         rect.Pitch >>= 1;
@@ -703,16 +707,20 @@ void CAurGUIBitfieldInternal::GetBitsToBitfield(unsigned int** ppBitfield)
     {
         D3DLOCKED_RECT rect;
         pTexture->LockRect(0, &rect, NULL, 0);
-        rect.Pitch >>= 1;
         unsigned short* pData = (unsigned short*)rect.pBits;
+        rect.Pitch >>= 1;
         for (int y = 0; y < m_nArrayHeight; y++)
         {
             for (int x = 0; x < m_nArrayWidth; x++)
             {
-                if (pData[x + rect.Pitch * y])
-                    ppBitfield[y][x >> 5] &= ~(1 << (x & 31));
-                else
+                if (pData[x + rect.Pitch * y] == 0)
+                {
                     ppBitfield[y][x >> 5] |= 1 << (x & 31);
+                }
+                else
+                {
+                    ppBitfield[y][x >> 5] &= ~(1 << (x & 31));
+                }
             }
         }
         pTexture->UnlockRect(0);
@@ -831,7 +839,7 @@ void CAurGUIImage::FlushBuffer(float fAlpha)
         }
         else
         {
-            unsigned int nColor = ((int)(GetViewportAlpha() * fAlpha * 255.0f) << 24) | 0xFFFFFF;
+            unsigned int nColor = ((int)(255.0f * (GetViewportAlpha() * fAlpha)) << 24) | 0xFFFFFF;
             D3DRender::DrawGuiElement(false, cm_fGUIBuffer, cm_nGUIBufferSizeUsed / 5, cm_pMaterial, NULL, nColor, NULL);
         }
     }
@@ -841,57 +849,61 @@ void CAurGUIImage::FlushBuffer(float fAlpha)
 // PC 0x005DBC90
 int CAurGUIImageInternal::GetImageHeight()
 {
-    int nHeight = m_nImageHeight;
-    if (nHeight == -1)
+    if (m_nImageHeight != -1)
     {
-        unsigned char bLoaded = m_cMaterial.m_pTexture0->IsFullyLoaded();
-        nHeight = m_cMaterial.m_pTexture0->GetHeight();
-        if (bLoaded)
-            m_nImageHeight = nHeight;
+        return m_nImageHeight;
     }
-    return nHeight;
+    if (m_cMaterial.m_pTexture0->IsFullyLoaded())
+    {
+        m_nImageHeight = m_cMaterial.m_pTexture0->GetHeight();
+        return m_nImageHeight;
+    }
+    return m_cMaterial.m_pTexture0->GetHeight();
 }
 
 // PC 0x005DBCC0
 int CAurGUIImageInternal::GetImageWidth()
 {
-    int nWidth = m_nImageWidth;
-    if (nWidth == -1)
+    if (m_nImageWidth != -1)
     {
-        unsigned char bLoaded = m_cMaterial.m_pTexture0->IsFullyLoaded();
-        nWidth = m_cMaterial.m_pTexture0->GetWidth();
-        if (bLoaded)
-            m_nImageWidth = nWidth;
+        return m_nImageWidth;
     }
-    return nWidth;
+    if (m_cMaterial.m_pTexture0->IsFullyLoaded())
+    {
+        m_nImageWidth = m_cMaterial.m_pTexture0->GetWidth();
+        return m_nImageWidth;
+    }
+    return m_cMaterial.m_pTexture0->GetWidth();
 }
 
 // PC 0x005DBCF0
 int CAurGUIImageInternal::GetNumX()
 {
-    int nNumX = m_nNumX;
-    if (nNumX == -1)
+    if (m_nNumX != -1)
     {
-        unsigned char bLoaded = m_cMaterial.m_pTexture0->IsFullyLoaded();
-        nNumX = m_cMaterial.m_pTexture0->GetNumX();
-        if (bLoaded)
-            m_nNumX = nNumX;
+        return m_nNumX;
     }
-    return nNumX;
+    if (m_cMaterial.m_pTexture0->IsFullyLoaded())
+    {
+        m_nNumX = m_cMaterial.m_pTexture0->GetNumX();
+        return m_nNumX;
+    }
+    return m_cMaterial.m_pTexture0->GetNumX();
 }
 
 // PC 0x005DBD20
 int CAurGUIImageInternal::GetNumY()
 {
-    int nNumY = m_nNumY;
-    if (nNumY == -1)
+    if (m_nNumY != -1)
     {
-        unsigned char bLoaded = m_cMaterial.m_pTexture0->IsFullyLoaded();
-        nNumY = m_cMaterial.m_pTexture0->GetNumY();
-        if (bLoaded)
-            m_nNumY = nNumY;
+        return m_nNumY;
     }
-    return nNumY;
+    if (m_cMaterial.m_pTexture0->IsFullyLoaded())
+    {
+        m_nNumY = m_cMaterial.m_pTexture0->GetNumY();
+        return m_nNumY;
+    }
+    return m_cMaterial.m_pTexture0->GetNumY();
 }
 
 // PC 0x005DBD50
@@ -910,7 +922,10 @@ AurGUIDrawData::AurGUIDrawData()
     m_nMapping = 0;
     m_fRotation = 0.0f;
     m_bRotateCentered = false;
-    m_vColor = Vector(-1.0f, -1.0f, -1.0f);
+    for (int i = 0; i < 3; i++)
+    {
+        ((float*)&m_vColor)[i] = -1.0f;
+    }
     m_fAlpha = 1.0f;
     m_fTilesX = 1.0f;
     m_fTilesY = 1.0f;
@@ -1090,6 +1105,15 @@ CAurGUIImageInternal::~CAurGUIImageInternal()
     ClearTextures();
 }
 
+// PC 0x005DC730
+void CAurGUIImageInternal::Draw(float fAlpha)
+{
+    AurGUIDrawData cData;
+    cData.SetExtent(0, 0, GetImageWidth(), GetImageHeight());
+    cData.m_fAlpha = fAlpha;
+    Draw(cData);
+}
+
 // PC 0x005DC7D0
 void CAurGUIImageInternal::DrawBuffered(const AurGUIDrawData& cData)
 {
@@ -1139,7 +1163,7 @@ void CAurGUIImageInternal::DrawBuffered(const AurGUIDrawData& cData)
             pVertex->position[1] = aVertices[i].position[1];
             pVertex->position[2] = aVertices[i].position[2];
             pVertex->u = aVertices[i].u;
-            *(unsigned int*)pVertex->color = nColor;
+            pVertex->color = nColor;
             pVertex->v = aVertices[i].v;
             pVertex++;
         }
@@ -1184,10 +1208,14 @@ CAurGUIBitfield* NewCAurGUIBitfield()
 // PC 0x005DCBD0
 CAurGUIStringInternal::CAurGUIStringInternal(char* sString, char* sFont, Vector vColor)
 {
-    if (sFont)
-        m_nFont = m_cCacheFontManager->LoadFont(sFont);
-    else
+    if (sFont == NULL)
+    {
         m_nFont = -1;
+    }
+    else
+    {
+        m_nFont = m_cCacheFontManager->LoadFont(sFont);
+    }
 
     m_nStringSize = MultiByteToWideChar(CP_UTF8, 0, sString, -1, m_sString, 0);
     m_sString = new wchar_t[m_nStringSize];

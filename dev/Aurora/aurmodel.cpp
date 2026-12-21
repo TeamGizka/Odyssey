@@ -1327,7 +1327,7 @@ int Gob::ISRIsEffect()
     return m_pModel && m_pModel->m_Classification.m_bEmitterBounds;
 }
 // PC 0x005A19E0
-int Gob::ISRIsTransparent()
+bool Gob::ISRIsTransparent()
 {
     return m_fLODAlpha * m_fModAlpha * m_fAlpha < 0.999f || GetObjectFlags(GOB_FLAG_TRANSPARENT);
 }

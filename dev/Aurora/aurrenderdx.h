@@ -195,8 +195,10 @@ struct RenderVertexVC
 
 struct RenderVertexVTC
 {
+    RenderVertexVTC() {}
+
     float position[3];
-    unsigned char color[4];
+    DWORD color;
     float u;
     float v;
 };
@@ -543,6 +545,9 @@ public:
     static void InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTexture, bool bClamp,
                                       Aurora::AuroraTexParamTargets nTarget);
     static List<D3DVIEWPORT9> cm_listViewPortStack;
+    static float cm_fViewPortScaleX;
+    static float cm_fViewPortScaleY;
+    static void OnViewPortChanged();
 };
 
 // The renderer's inline functions.

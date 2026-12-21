@@ -1476,7 +1476,7 @@ public:
     virtual void ISRRender(Scene* pScene);
     virtual void ISRDoPostRendering();
     virtual int ISRIsEffect();
-    virtual int ISRIsTransparent();
+    virtual bool ISRIsTransparent();
     virtual float ISRGetDistance();
     virtual int ISRIsGob();
 

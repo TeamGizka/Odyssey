@@ -128,24 +128,24 @@ int SortedRenderableCmp(const void* pA, const void* pB)
 {
     ISortedRenderable* pRenderableA = *(ISortedRenderable**)pA;
     ISortedRenderable* pRenderableB = *(ISortedRenderable**)pB;
-    int bTransparentA = pRenderableA->ISRIsTransparent();
-    int bTransparentB = pRenderableB->ISRIsTransparent();
+    bool bTransparentA = pRenderableA->ISRIsTransparent();
+    bool bTransparentB = pRenderableB->ISRIsTransparent();
 
+    if (bTransparentA && !bTransparentB)
+    {
+        return 1;
+    }
+    if (!bTransparentA && bTransparentB)
+    {
+        return -1;
+    }
     if (bTransparentA)
     {
-        if (!bTransparentB)
-        {
-            return 1;
-        }
         if (pRenderableA->ISRGetDistance() > pRenderableB->ISRGetDistance())
         {
             return -1;
         }
         return 1;
-    }
-    if (bTransparentB)
-    {
-        return -1;
     }
     if (pRenderableA->ISRGetDistance() > pRenderableB->ISRGetDistance())
     {
@@ -162,13 +162,15 @@ void AurSetRimLightFadeEnabled(bool bEnabled)
 // PC 0x005E5790
 void Scene::DoRenderableBuckets(int nStage, List<int>& lstVisible)
 {
+    List<ISortedRenderable*>& lstBucket = sortedbuckets[nStage];
+
     if (g_bLogBuckets)
     {
-        RenderSystem::Log("Bucket[%i] has %i elements.\n", nStage, sortedbuckets[nStage].m_nCount);
+        RenderSystem::Log("Bucket[%i] has %i elements.\n", nStage, lstBucket.m_nCount);
     }
-    for (int i = 0; i < sortedbuckets[nStage].m_nCount; i++)
+    for (int i = 0; i < lstBucket.m_nCount; i++)
     {
-        sortedbuckets[nStage][i]->ISRRender(this);
+        lstBucket[i]->ISRRender(this);
     }
 }
 // PC 0x005E57E0
@@ -216,8 +218,10 @@ int ISortEmittersContainerCompare(const void* pA, const void* pB)
 {
     ISortEmittersContainer* pContainerA = *(ISortEmittersContainer**)pA;
     ISortEmittersContainer* pContainerB = *(ISortEmittersContainer**)pB;
-    float fDistanceA = (pContainerA->GetPosition() - s_vSortCameraPosition) * s_vSortCameraDirection;
-    float fDistanceB = (pContainerB->GetPosition() - s_vSortCameraPosition) * s_vSortCameraDirection;
+    Vector vOffsetA = pContainerA->GetPosition() - s_vSortCameraPosition;
+    Vector vOffsetB = pContainerB->GetPosition() - s_vSortCameraPosition;
+    float fDistanceA = vOffsetA * s_vSortCameraDirection;
+    float fDistanceB = vOffsetB * s_vSortCameraDirection;
 
     if (fDistanceA > fDistanceB)
     {
@@ -431,25 +435,25 @@ void Scene::RenderStage(int nStage)
     {
         RunOneTimeInitializations();
     }
-    if (nStage == 0)
+    switch (nStage)
     {
+    case 0:
         SetupFrameCounters();
-    }
-    else if (nStage == 1)
-    {
+        break;
+    case 1:
         AurTextureMakeCurrent();
         SetupRenderInvariants();
         RunSceneManagement(0);
         RenderPreAnimation();
-    }
-    else if (nStage == 2)
-    {
+        break;
+    case 2:
         AurTextureMakeCurrent();
         RunSceneManagement(1);
         RenderPostAnimation();
         IsAnimating();
         UnSetupRenderInvariants();
         m_bRendered = true;
+        break;
     }
     currentscene = 0;
 }
@@ -470,6 +474,7 @@ void Scene::SetupFrameCounters()
     m_nShadowGobCount = 0;
     m_nShadowCount = 0;
     m_pWindManager->updateTimer(DeltaT * m_fEnvironmentSpeed);
+    g_bNeedDistortion = false;
 }
 //
 // PC 0x005E7400
@@ -674,14 +679,22 @@ bool IsNonShadowedRoomGobName(char* sGobName, char* sModelName)
 {
     int nLength = strlen(sModelName);
 
-    return (int)strlen(sGobName) > nLength && tolower(sGobName[nLength]) == 'a';
+    if (strlen(sGobName) <= (unsigned int)nLength)
+    {
+        return false;
+    }
+    return tolower(sGobName[nLength]) == 'a';
 }
 // PC 0x005E7D50
 bool IsShadowedRoomGobName(char* sGobName, char* sModelName)
 {
     int nLength = strlen(sModelName);
 
-    return (int)strlen(sGobName) > nLength && tolower(sGobName[nLength]) == 'b';
+    if (strlen(sGobName) <= (unsigned int)nLength)
+    {
+        return false;
+    }
+    return tolower(sGobName[nLength]) == 'b';
 }
 // PC 0x005E7DA0
 bool Gob::IsNonShadowedRoomGob()
@@ -705,39 +718,39 @@ void Scene::LoadRoomAsynch(CAurRoom* pRoom)
 
     char* sRoomName = pRoom->m_sName;
     if (sRoomName != 0 && _stricmp(sRoomName, "NULL") != 0 &&
-        sRoomName[strlen(sRoomName) - 1] != '_')
+        pRoom->m_sName[strlen(pRoom->m_sName) - 1] != '_')
     {
         sprintf(sName, "%s-a", sRoomName);
-        if (g_pRoomLoadFunction(sName, 1))
-        {
-            pRoom->m_nLoadState = CAurRoom::ROOM_LOADING;
-            if (pRoom->m_pLoadedCallback != 0)
-            {
-                (pRoom->*pRoom->m_pLoadedCallback)(pRoom);
-            }
-        }
-        else
+        if (!g_pRoomLoadFunction(sName, 1))
         {
             pRoom->m_nLoadState = CAurRoom::ROOM_UNLOADED;
+            return;
+        }
+        pRoom->m_nLoadState = CAurRoom::ROOM_LOADING;
+        if (pRoom->m_pLoadedCallback != 0)
+        {
+            (pRoom->*pRoom->m_pLoadedCallback)(pRoom);
         }
     }
 }
 // PC 0x005E7ED0
 void Scene::SetNeedRoomType(RoomAdjacencyType nType, bool bNeed)
 {
+    unsigned int nMask = 1 << nType;
+
     if (bNeed)
     {
-        m_nNeedRoomTypes |= 1 << nType;
+        m_nNeedRoomTypes |= nMask;
     }
     else
     {
-        m_nNeedRoomTypes &= ~(1 << nType);
+        m_nNeedRoomTypes &= ~nMask;
     }
 }
 // PC 0x005E7F00
 bool Scene::GetNeedRoomType(RoomAdjacencyType nType) const
 {
-    return (m_nNeedRoomTypes & (1 << nType)) != 0;
+    return (m_nNeedRoomTypes & (1 << nType)) != 0 ? true : false;
 }
 // PC 0x005E7F20
 void Scene::SetObjectScale(CAurObject* pObject, float fScale)
@@ -983,7 +996,7 @@ void Scene::EnableDesignerCutScene(bool bEnable)
         for (int j = 0; j < m_alstObjects[i].m_nCount; j++)
         {
             Gob* pGob = m_alstObjects[i][j];
-            if (pGob->m_pModel != 0 && pGob->m_pModel->m_Classification.m_bCharacter)
+            if (pGob->IsCharacter())
             {
                 if (bEnable)
                 {
@@ -1142,7 +1155,7 @@ void Scene::AnimateCameras(float fTimeStep)
     currentscene = 0;
 }
 // PC 0x005E9DD0
-int Scene::Animate(float fTimeStep, bool bCameras)
+void Scene::Animate(float fTimeStep, bool bCameras)
 {
     m_lstAnimatedMeshes.m_nCount = 0;
     if (bCameras)
@@ -1162,7 +1175,6 @@ int Scene::Animate(float fTimeStep, bool bCameras)
         }
     }
     currentscene = 0;
-    return 1;
 }
 //
 // PC 0x005EADD0
@@ -1274,13 +1286,15 @@ bool AurSetGlobalWind(Vector vWind)
     if (pScene == 0)
     {
         pScene = FindScene("scene");
-        if (pScene == 0)
-        {
-            return false;
-        }
     }
-    pScene->m_pWindManager->SetGlobalWind(vWind);
-    return true;
+    if (pScene != 0)
+    {
+        Vector vGlobalWind = vWind;
+
+        pScene->m_pWindManager->SetGlobalWind(vGlobalWind);
+        return true;
+    }
+    return false;
 }
 // PC 0x005EB1F0
 Vector AurGetGlobalWind()
@@ -1295,11 +1309,11 @@ Vector AurGetGlobalWind()
     {
         pScene = FindScene("scene");
     }
-    if (pScene == 0)
+    if (pScene != 0)
     {
-        return Vector(-1.0f, -1.0f, -1.0f);
+        return pScene->m_pWindManager->GetBaseWind();
     }
-    return pScene->m_pWindManager->GetBaseWind();
+    return Vector(-1.0f, -1.0f, -1.0f);
 }
 // PC 0x005EB260
 bool AurSetGlobalWindVariation(float fMaximumDeviation, float fVariation)
@@ -1309,13 +1323,13 @@ bool AurSetGlobalWindVariation(float fMaximumDeviation, float fVariation)
     if (pScene == 0)
     {
         pScene = FindScene("scene");
-        if (pScene == 0)
-        {
-            return false;
-        }
     }
-    pScene->m_pWindManager->SetMaximumDeviation(fMaximumDeviation * 0.017453292f, fVariation * 0.017453292f);
-    return true;
+    if (pScene != 0)
+    {
+        pScene->m_pWindManager->SetMaximumDeviation(fMaximumDeviation * 0.017453292f, fVariation * 0.017453292f);
+        return true;
+    }
+    return false;
 }
 // PC 0x005EB2C0
 Vector AurGetGlobalWindVariation()
@@ -1330,12 +1344,12 @@ Vector AurGetGlobalWindVariation()
     {
         pScene = FindScene("scene");
     }
-    if (pScene == 0)
+    if (pScene != 0)
     {
-        return Vector(-1.0f, -1.0f, -1.0f);
+        return Vector(pScene->m_pWindManager->m_fMaximumDeviation,
+                      pScene->m_pWindManager->m_fMaximumDeviationVariation, 0.0f);
     }
-    return Vector(pScene->m_pWindManager->m_fMaximumDeviation,
-                  pScene->m_pWindManager->m_fMaximumDeviationVariation, 0.0f);
+    return Vector(-1.0f, -1.0f, -1.0f);
 }
 // PC 0x005EB320
 bool AurSetGlobalWindNoiseInterval(float fInterval)
@@ -1465,7 +1479,7 @@ int CAurRoom::PlayAnimation(char* sAnimation, float fSpeed, int nFlags, float fB
         int nResult = m_lstShadowedGobs[i]->PlayAnimation(sAnimation, fSpeed, nFlags, fBlend, fStart, 0);
         bPlayed = bPlayed && nResult != 0;
     }
-    return bPlayed;
+    return bPlayed ? 1 : 0;
 }
 //
 // PC 0x005EB640
@@ -1586,7 +1600,7 @@ const Vector& GobEmitterContainer::GetPosition() const
         Vector vMinimum;
         Vector vMaximum;
 
-        m_pGob->GetBoundingBox(vMinimum, vMaximum);
+        m_pGob->GetLooseBoundingBox(vMinimum, vMaximum);
         ((GobEmitterContainer*)this)->m_vPosition = (vMinimum + vMaximum) / 2.0f;
         ((GobEmitterContainer*)this)->m_bPositionValid = true;
     }
@@ -1604,11 +1618,17 @@ void Scene::UpdateEmitters()
     m_pSceneManager->GetAllEmitters(lstEmitters);
     for (int i = 0; i < lstEmitters.m_nCount; i++)
     {
+        PartEmitter* pEmitter = lstEmitters[i];
         for (int j = 0; j < 100; j++)
         {
-            lstEmitters[i]->AnimateParticles(0.1f);
+            pEmitter->AnimateParticles(0.1f);
         }
     }
+}
+// PC 0x005ECF60
+void Scene::RunOneTimeInitializations()
+{
+    UpdateEmitters();
 }
 // PC 0x005ED8C0
 void Scene::ClearWalkability()
@@ -1732,7 +1752,7 @@ void Scene::SetSceneFocus(Vector vFocus)
 // PC 0x005EF1D0
 bool Scene::IsGeomFadeEnabled()
 {
-    return geomFadeEnabled == ENABLE_FADE;
+    return geomFadeEnabled == ENABLE_FADE ? true : false;
 }
 // PC 0x005EF1E0
 int Scene::GetObjectCount()
@@ -1742,7 +1762,7 @@ int Scene::GetObjectCount()
 // PC 0x005EF1F0
 void Scene::AddObject(CAurObject* pObject)
 {
-    ChildAdd((Gob*)pObject, 0, 3);
+    ChildAdd((Gob*)pObject, 1, 3);
 }
 // PC 0x005EF210
 void Scene::AllowRoomLoading(bool bAllow)

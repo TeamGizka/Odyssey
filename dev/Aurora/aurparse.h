@@ -45,10 +45,10 @@ template <class T> void Parse(char* sText, List<T>& lstValues)
         {
             if (strncmp(skipspace(sLine), "endlist", 7) == 0)
                 break;
-            if (lstValues.m_nCount == 0)
-                lstValues.SetSize(1);
-            else if (lstValues.m_nCount == nCount)
-                lstValues.Add(lstValues[nCount - 1]);
+            while (lstValues.m_nCount <= nCount)
+            {
+                lstValues.Add(T());
+            }
             Parse(sLine, lstValues[nCount]);
             nCount++;
             sLine = AurResGetNextLine();

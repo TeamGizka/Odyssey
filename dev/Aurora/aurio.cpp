@@ -94,7 +94,11 @@ public:
         unsigned int m_nExtraDataSize;
     };
 
+    MaxTree* Read(char* sFileName);
+    MaxTree* Read(FILE* pModelFile, FILE* pVertexFile, FILE* pMaterialFile);
+
     InputBinary m_InputBinary;
+    int m_nReserved10;
     void* m_pResource;
 };
 
@@ -1324,7 +1328,7 @@ MaxTree* Input::InputBinary::Read(void* pModelResource, void* pVertexResource,
 }
 
 // PC 0x00628F60
-MaxTree* IODispatcher::ReadSync(char* sFileName)
+MaxTree* Input::Read(char* sFileName)
 {
     ++g_nModelsRead;
     void* pModelResource = AurResGet(sFileName, ".mdl", 0, true);
@@ -1360,8 +1364,7 @@ MaxTree* IODispatcher::ReadSync(char* sFileName)
                         "xbox", sFileName, nPlatform ? "xbox" : "pc");
         }
         AurResFreeDataBytes(pModelResource, pData);
-        Input input;
-        MaxTree* pTree = input.m_InputBinary.Read(pModelResource, pVertexResource, false, sFileName);
+        MaxTree* pTree = m_InputBinary.Read(pModelResource, pVertexResource, false, sFileName);
         if (pTree == 0)
         {
             return 0;
@@ -1390,7 +1393,7 @@ MaxTree* IODispatcher::ReadSync(char* sFileName)
     return pModel;
 }
 // PC 0x00629160
-MaxTree* IODispatcher::ReadSync(FILE* pModelFile, FILE* pVertexFile, FILE* pMaterialFile)
+MaxTree* Input::Read(FILE* pModelFile, FILE* pVertexFile, FILE* pMaterialFile)
 {
     void* pModelResource = AurResGet(pModelFile);
     if (pModelResource == 0)
@@ -1406,8 +1409,7 @@ MaxTree* IODispatcher::ReadSync(FILE* pModelFile, FILE* pVertexFile, FILE* pMate
     {
         AurResFreeDataBytes(pModelResource, pData);
         void* pVertexResource = AurResGet(pVertexFile);
-        Input input;
-        return input.m_InputBinary.Read(pModelResource, pVertexResource, false, 0);
+        return m_InputBinary.Read(pModelResource, pVertexResource, false, 0);
     }
     g_pMaterialLibrary->AddASCIIList();
     char* pLine;
@@ -1458,4 +1460,20 @@ MaxTree* IODispatcher::ReadSync(FILE* pModelFile, FILE* pVertexFile, FILE* pMate
     AurResFree(pModelResource, 0);
     g_pMaterialLibrary->RemoveASCIIList();
     return currentmodel;
+}
+// PC 0x006292F0
+MaxTree* IODispatcher::ReadSync(char* sFileName)
+{
+    Input input;
+
+    input.m_pResource = 0;
+    return input.Read(sFileName);
+}
+// PC 0x00629310
+MaxTree* IODispatcher::ReadSync(FILE* pModelFile, FILE* pVertexFile, FILE* pMaterialFile)
+{
+    Input input;
+
+    input.m_pResource = 0;
+    return input.Read(pModelFile, pVertexFile, pMaterialFile);
 }

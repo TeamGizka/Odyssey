@@ -441,7 +441,7 @@ public:
     virtual void ISRRender(Scene* pScene) = 0;
     virtual void ISRDoPostRendering() = 0;
     virtual int ISRIsEffect() = 0;
-    virtual int ISRIsTransparent() = 0;
+    virtual bool ISRIsTransparent() = 0;
     virtual float ISRGetDistance() = 0;
     virtual int ISRIsGob() { return 0; }
 };
@@ -457,7 +457,7 @@ public:
     virtual void ISRRender(Scene* pScene);
     virtual void ISRDoPostRendering() {}
     virtual int ISRIsEffect() { return 0; }
-    virtual int ISRIsTransparent() { return 1; }
+    virtual bool ISRIsTransparent() { return true; }
     virtual float ISRGetDistance();
     void GetSphere(Vector& vCenter, float& fRadius) const;
 
@@ -559,7 +559,7 @@ public:
     virtual void ISRRender(Scene* pScene);
     virtual void ISRDoPostRendering();
     virtual int ISRIsEffect();
-    virtual int ISRIsTransparent();
+    virtual bool ISRIsTransparent();
     virtual float ISRGetDistance();
 
     enum BlendMode

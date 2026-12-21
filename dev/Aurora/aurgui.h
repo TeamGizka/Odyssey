@@ -121,14 +121,7 @@ public:
     virtual int GetNumX();
     virtual int GetNumY();
     virtual int GetImageTID();
-    // PC 0x005DC730
-    virtual void Draw(float fAlpha)
-    {
-        AurGUIDrawData cData;
-        cData.SetExtent(0, 0, GetImageWidth(), GetImageHeight());
-        cData.m_fAlpha = fAlpha;
-        Draw(cData);
-    }
+    virtual void Draw(float fAlpha);
     virtual void Draw(const AurGUIDrawData& cData);
     virtual void DrawUnbuffered(const AurGUIDrawData& cData);
     virtual void DrawBuffered(const AurGUIDrawData& cData);

@@ -14891,3 +14891,9 @@ unsigned char D3DRender::cm_rgGreenBrightenCurve[256];
 unsigned char D3DRender::cm_rgBlueBrightenCurve[256];
 int D3DRender::cm_bProgramLoaded = 0;
 bool D3DRender::cm_bBrightenUseGamma = false;
+float D3DRender::cm_fViewPortScaleX = 1.0f;
+float D3DRender::cm_fViewPortScaleY = 1.0f;
+
+void D3DRender::OnViewPortChanged()
+{
+}

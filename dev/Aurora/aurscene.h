@@ -129,7 +129,7 @@ public:
     virtual void RenderStage(int nStage) = 0;
     virtual void FinishMultistageRender(int nStage) = 0;
     virtual void AnimateCameras(float fTimeStep) = 0;
-    virtual int Animate(float fTimeStep, bool bCameras) = 0;
+    virtual void Animate(float fTimeStep, bool bCameras) = 0;
     virtual int HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo) = 0;
     virtual void GetFogRange(float& fNear, float& fFar) = 0;
     virtual void SetFogRange(float fNear, float fFar) = 0;
@@ -215,7 +215,7 @@ public:
     virtual void RenderStage(int nStage);
     virtual void FinishMultistageRender(int nStage);
     virtual void AnimateCameras(float fTimeStep);
-    virtual int Animate(float fTimeStep, bool bCameras);
+    virtual void Animate(float fTimeStep, bool bCameras);
     virtual int HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo);
     virtual void GetFogRange(float& fNear, float& fFar);
     virtual void SetFogRange(float fNear, float fFar);
