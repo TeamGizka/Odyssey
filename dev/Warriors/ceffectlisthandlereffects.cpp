@@ -501,7 +501,7 @@ int CEffectListHandler::OnApplyEffectStatTransfer(CGameObject* pObject, CGameEff
         if (pCreator != NULL)
         {
             int nRow = pEffect->GetRowIndex();
-            C2DA* pStatTransfer = g_pRules->m_p2DArrays->Get2DA(TWODA_STATTRANSFER);
+            C2DA* pStatTransfer = g_pRules->Get2DArrays()->Get2DA(TWODA_STATTRANSFER);
 
             int nTargetAmount = 0;
             int nAttackerAmount = 0;
@@ -520,7 +520,7 @@ int CEffectListHandler::OnApplyEffectStatTransfer(CGameObject* pObject, CGameEff
                 int nTargetEffect = 0;
                 pStatTransfer->GetINTEntry(nRow, "TargetEffect", &nTargetEffect);
                 CGameEffect* pTargetEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_STATMODIFY, nTargetEffect);
-                pTargetEffect->m_nSpellId = pEffect->m_nSpellId;
+                pTargetEffect->m_nSpellId = pEffect->GetSpellId();
                 pTargetEffect->SetCreator(pEffect->m_oidCreator);
                 pTargetEffect->SetInteger(0, nTargetAmount);
                 pTargetEffect->SetFloat(0, pEffect->GetFloat(0));
@@ -529,7 +529,7 @@ int CEffectListHandler::OnApplyEffectStatTransfer(CGameObject* pObject, CGameEff
                 int nAttackerEffect = 0;
                 pStatTransfer->GetINTEntry(nRow, "AttackerEffect", &nAttackerEffect);
                 CGameEffect* pAttackerEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_STATMODIFY, nAttackerEffect);
-                pAttackerEffect->m_nSpellId = pEffect->m_nSpellId;
+                pAttackerEffect->m_nSpellId = pEffect->GetSpellId();
                 pAttackerEffect->SetCreator(pEffect->m_oidCreator);
                 pAttackerEffect->SetInteger(0, nAttackerAmount);
                 pAttackerEffect->SetFloat(0, pEffect->GetFloat(1));
@@ -737,7 +737,7 @@ int CEffectListHandler::OnApplyEffectDebilitation(CGameObject* pObject, CGameEff
         {
             if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
             {
-                ((CPanelCurrentSelectedHenchman*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetHenchmanStatus(nFloaty, TRUE);
+                g_pAppBase->GetGuiManager()->GetCurrentSelectedHenchman()->SetHenchmanStatus(nFloaty, TRUE);
                 pEffect->m_nManagedFloatyID = nFloaty;
             }
         }
@@ -923,7 +923,7 @@ int CEffectListHandler::OnApplyEffectDamageOverTime(CGameObject* pObject, CGameE
     CStyleDescriptor* pStyle = NULL;
     if (pCreator)
     {
-        int nStyle = pCreator->GetStyleIndex(pEffect->m_nSpellId);
+        int nStyle = pCreator->GetStyleIndex(pEffect->GetSpellId());
         if (nStyle >= 0)
         {
             pStyle = pCreator->m_lStyles[nStyle];
@@ -996,7 +996,7 @@ int CEffectListHandler::OnApplyEffectDamageOverTime(CGameObject* pObject, CGameE
         {
             if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
             {
-                ((CPanelCurrentSelectedHenchman*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetHenchmanStatus(nFloaty, TRUE);
+                g_pAppBase->GetGuiManager()->GetCurrentSelectedHenchman()->SetHenchmanStatus(nFloaty, TRUE);
                 pEffect->m_nManagedFloatyID = nFloaty;
             }
         }
@@ -1192,7 +1192,7 @@ int CEffectListHandler::OnPulseEffectEffectOverTime(CGameObject* pObject, CGameE
         if (pNewEffect != NULL)
         {
             pNewEffect->SetCreator(pEffect->m_oidCreator);
-            pNewEffect->m_nSpellId = pEffect->m_nSpellId;
+            pNewEffect->m_nSpellId = pEffect->GetSpellId();
             pObject->AsCCreature()->ApplyEffect(pNewEffect, FALSE, FALSE);
         }
     }
@@ -1425,7 +1425,7 @@ int CEffectListHandler::OnApplyEffectMultipleEffect(CGameObject* pObject, CGameE
         {
             if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN) != NULL)
             {
-                ((CPanelCurrentSelectedHenchman*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetHenchmanStatus(nFloatyStrRef, TRUE);
+                g_pAppBase->GetGuiManager()->GetCurrentSelectedHenchman()->SetHenchmanStatus(nFloatyStrRef, TRUE);
                 nFloatyID = nFloatyStrRef;
             }
         }
@@ -6130,9 +6130,10 @@ int CEffectListHandler::OnPulseEffectDEBUGShowDuration(CGameObject* pObject, CGa
                     unsigned long nExpiryDay = 0;
                     unsigned long nExpiryTime = 0;
                     pShown->GetExpiryTime(&nExpiryDay, &nExpiryTime);
+                    CWorldTimer* pWorldTimer = g_pAppBase->GetWorldTimer();
                     unsigned long nWorldDay = 0;
                     unsigned long nWorldTime = 0;
-                    g_pAppBase->GetWorldTimer()->GetWorldTime(&nWorldDay, &nWorldTime);
+                    pWorldTimer->GetWorldTime(&nWorldDay, &nWorldTime);
                     float fTimeLeft = (float)(nExpiryTime - nWorldTime) / (float)CWorldTimer::MILLISECONDS_PER_SECOND;
                     int nType = pShown->m_nType;
                     int nRow = pShown->m_nRowIndex;

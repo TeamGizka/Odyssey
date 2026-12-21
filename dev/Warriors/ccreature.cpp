@@ -9839,7 +9839,7 @@ float CCreature::ModifyDamageTaken(int nDamageType, float fDamage, unsigned long
         }
         if (fTaken > 0.0f && AsCPlayerCreature())
         {
-            fTaken = AsCPlayerCreature()->m_cAmulet.AdjustDamage(fTaken, nDamageType);
+            fTaken = AsCPlayerCreature()->GetAmulet().AdjustDamage(fTaken, nDamageType);
             fTaken *= g_pAppBase->GetGameOptions()->m_afDamageTakenModifier[g_pAppBase->GetGameOptions()->m_nCombatDifficulty];
             fTaken = max(fTaken, 1.0f);
         }

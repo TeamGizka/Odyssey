@@ -20,7 +20,7 @@ class CPanelLoadingScreen;
 class CPanelMenu;
 class CPanelCustomStats;
 class CPanelCustomStyle;
-class CPanelHelpBar;
+class CPanelHelpBar; class CPanelImprovWeapon; class CPanelCurrentSelectedHenchman;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CManagerWarriors
@@ -178,7 +178,7 @@ public:
     BOOL IsPanelOpen(ePanelTypes nPanel) { return GetPanel(nPanel) != NULL; } CGuiFade* GetFade() { return m_pFade; } CPanelConfirmation* GetConfirmation() { return (CPanelConfirmation*)GetPanel(PANEL_CONFIRMATION); }
     CPanelCustomStats* GetCustomStats() { return (CPanelCustomStats*)GetPanel(PANEL_CUSTOM_STATS); }
     CPanelCustomStyle* GetCustomStyle() { return (CPanelCustomStyle*)GetPanel(PANEL_CUSTOM_STYLE); }
-    CPanelHelpBar* GetHelpBar() { return (CPanelHelpBar*)GetPanel(PANEL_HELP_BAR); }
+    CPanelHelpBar* GetHelpBar() { return (CPanelHelpBar*)GetPanel(PANEL_HELP_BAR); } CPanelImprovWeapon* GetImprovWeapon() { return (CPanelImprovWeapon*)GetPanel(PANEL_IMPROV_WEAPON); } CPanelCurrentSelectedHenchman* GetCurrentSelectedHenchman() { return (CPanelCurrentSelectedHenchman*)GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN); }
     ePanelTypes GetPanelType(CGuiPanel* pPanel)
     {
         if (pPanel == NULL)

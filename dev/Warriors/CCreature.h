@@ -470,7 +470,7 @@ public:
     int m_bTravelGiver;                 // +1244
     int m_nOverrideBody; int GetOverrideBody() const { return m_nOverrideBody; }                // +1248
     int m_nOverrideHead; int GetOverrideHead() const { return m_nOverrideHead; }                // +1252
-    int m_nAlignment;                   // +1256
+    int m_nAlignment; int GetAlignment() const { return m_nAlignment; }                // +1256
     int m_nLastDamageTaken;              // +1260
     unsigned short m_nAggressiveness;   // +1264
     unsigned short m_nCombatTeam; unsigned short GetCombatTeam() const { return m_nCombatTeam; }       // +1266

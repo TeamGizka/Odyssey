@@ -127,7 +127,7 @@ public:
     unsigned long m_nExpiryCalendarDay;                 // +16
     unsigned long m_nExpiryTimeOfDay;                   // +20
     CObjectId m_oidCreator;                             // +24
-    unsigned long m_nSpellId;                           // +28
+    unsigned long m_nSpellId; unsigned long GetSpellId() const { return m_nSpellId; }                    // +28
     int m_nEffectiveDamage;                             // +32
     BOOL m_bExpose;                                     // +36
     BOOL m_bShowIcon;                                   // +40

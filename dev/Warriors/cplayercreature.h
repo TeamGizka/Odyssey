@@ -443,7 +443,7 @@ public:
     int m_nSelectionNth; int m_bSelectionCycled; int m_bSelectHostile; // +4664 to +4672, which of the near objects is selected
     int m_bSelectionChanged;            // +4676
     float m_fRewardDelay; float GetRewardDelay() const { return m_fRewardDelay; }               // +4680, the seconds before the rewards are shown
-    int m_nIdleEffect;                  // +4684, the crust effect of the alignment idle
+    int m_nIdleEffect; int GetIdleEffect() const { return m_nIdleEffect; }                 // +4684, the crust effect of the alignment idle
     int m_nIdleAnimation;               // +4688
     Vector m_vJitterPreviousMovement;   // +4692
     Vector m_vJitterPreviousDesiredMovement; // +4704

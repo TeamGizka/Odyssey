@@ -168,7 +168,7 @@ public:
     const CObjectId& GetId() const { return m_oidSelf; } CObjectId GetAreaId() const { CObjectId oidSelf(m_oidSelf); return CObjectId(oidSelf.GetArea(), OBJECT_TYPE_AREA, oidSelf.GetArea(), FALSE, TRUE, 1); }
     const CResRef& GetResRef() const { return m_cResRef; }
     void SetResRef(CResRef cResRef) { m_cResRef = cResRef; }
-    const CExoString& GetTag() const { return m_sTag; }
+    const CExoString& GetTag() const { return m_sTag; } void SetTag(const CExoString& sTag) { m_sTag = sTag; }
     int GetRoom() const { return m_nRoom; }
 
     unsigned long m_aBitArray[1];       // +4, the object bits (GAMEOBJECT_BIT_)

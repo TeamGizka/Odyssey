@@ -664,22 +664,22 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004E98D0
 BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
 {
-    CResList cRecipeList;
-    CResList cGemList;
     CResList cJournalList;
+    CResList cGemList;
+    CResList cRecipeList;
     CResList cFeedbackList;
     CResStruct cQuestStruct;
     CResStruct cGemStruct;
     CResStruct cRecipeStruct;
     CResStruct cAmuletStruct;
-    CResStruct cHenchmenStruct;
     CResStruct cProgressStruct;
+    CResStruct cHenchmenStruct;
     CResStruct cHenchStoreStruct;
     CResStruct cFeedbackStruct;
     Vector vPosition(0.0f, 0.0f, 0.0f);
     Vector vOrientation(0.0f, 0.0f, 0.0f);
     CAmulet* pAmulet = &m_cAmulet;
-    if (pAmulet && pAmulet->GetState())
+    if (pAmulet && m_cAmulet.GetState())
     {
         pAmulet->SubtractGemEffects();
     }
@@ -751,7 +751,7 @@ BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
     {
         return FALSE;
     }
-    pRes->WriteFieldDWORD(&cStatsStruct, GetBody(), "Body", 0);
+    pRes->WriteFieldDWORD(&cStatsStruct, m_nBody, "Body", 0);
     pRes->WriteFieldDWORD(&cStatsStruct, m_nMind, "Mind", 0);
     pRes->WriteFieldDWORD(&cStatsStruct, m_nSpirit, "Spirit", 0);
     pRes->WriteFieldDWORD(&cStatsStruct, m_nHealthBase, "HealthBase", 0);
@@ -812,7 +812,7 @@ BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
     {
         SaveHenchmanData(pRes, &cHenchmenStruct);
     }
-    if (CObjectId(g_pAppBase->GetCampaign()->FindObjectInTagLookup(HENCHMAN_STORE_COPY_TAG, 0, 0)) != CObjectId::INVALID_OID)
+    if (g_pAppBase->GetCampaign()->FindObjectInTagLookup(HENCHMAN_STORE_COPY_TAG, 0, 0) != CObjectId::INVALID_OID.GetId())
     {
         if (pRes->AddStructToStruct(&cHenchStoreStruct, pStruct, "HenchStore", 0))
         {
@@ -2313,19 +2313,19 @@ void CPlayerCreature::DoIdleEffect(int nAnimation)
 {
     if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0 || m_nCombatState)
     {
-        CCrustEffect::Finish(m_oidSelf, m_nIdleEffect, FALSE);
+        CCrustEffect::Finish(m_oidSelf, GetIdleEffect(), FALSE);
         return;
     }
-    int nIdleEffect = GetAlignmentIdleEffect(m_nAlignment);
+    int nIdleEffect = GetAlignmentIdleEffect(GetAlignment());
     static float fIdleTime = IDLE_EFFECT_DELAY;
     if (nIdleEffect <= 0)
     {
         return;
     }
-    BOOL bActive = CCrustEffect::IsEffectActive(m_oidSelf, m_nIdleEffect, TRUE) != FALSE;
-    if (nIdleEffect != m_nIdleEffect && bActive)
+    BOOL bActive = CCrustEffect::IsEffectActive(m_oidSelf, GetIdleEffect(), TRUE) != FALSE;
+    if (nIdleEffect != GetIdleEffect() && bActive)
     {
-        CCrustEffect::Finish(m_oidSelf, m_nIdleEffect, FALSE);
+        CCrustEffect::Finish(m_oidSelf, GetIdleEffect(), FALSE);
         bActive = FALSE;
     }
     m_nIdleEffect = nIdleEffect;
@@ -2337,7 +2337,7 @@ void CPlayerCreature::DoIdleEffect(int nAnimation)
         {
             fIdleTime = 0.0f;
             CCrustEffect::Create(nIdleEffect, m_oidSelf, EFFECT_LOD_ALWAYS, -2, TRUE, FALSE, TRUE);
-            int nIdleAnimation = GetAlignmentAnimation(m_nAlignment);
+            int nIdleAnimation = GetAlignmentAnimation(GetAlignment());
             if (nIdleAnimation >= 0)
             {
                 m_nIdleAnimation = nIdleAnimation;
@@ -2648,9 +2648,10 @@ void CPlayerCreature::SaveHenchmanData(CResGFF* pRes, CResStruct* pStruct)
             {
                 pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_nPortraitType, "HmPortType");
             }
-            if (m_aHenchmen[nHenchman].m_nSubtype)
+            int nSubtype = m_aHenchmen[nHenchman].m_nSubtype;
+            if (nSubtype)
             {
-                pRes->WriteFieldINT(&cHenchStruct, m_aHenchmen[nHenchman].m_nSubtype, "CurSubtype");
+                pRes->WriteFieldINT(&cHenchStruct, nSubtype, "CurSubtype");
             }
             if (m_aHenchmen[nHenchman].m_bFollowPlayer)
             {
@@ -2662,15 +2663,15 @@ void CPlayerCreature::SaveHenchmanData(CResGFF* pRes, CResStruct* pStruct)
             }
         }
     }
-    if (m_nCurrentHenchman)
+    unsigned char nSelected = m_nCurrentHenchman;
+    if (nSelected)
     {
-        pRes->WriteFieldBYTE(pStruct, m_nCurrentHenchman, "Selected");
+        pRes->WriteFieldBYTE(pStruct, nSelected, "Selected");
     }
 }
 // the columns of henchmen.2da with the default combat mode and its type
 #define HENCHMEN_COLUMN_COMBAT_MODE         2
 #define HENCHMEN_COLUMN_COMBAT_MODE_TYPE    9
-
 // PC 0x004E79D0
 void CPlayerCreature::LoadHenchmanData(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -3397,7 +3398,7 @@ void CPlayerCreature::CleanHenchmenCombatMode(int nHenchman, int bPlayTransition
             {
                 pHenchman->SetStatus(nStatus, FALSE, (unsigned int)-1, 2.0f);
             }
-            if (GetPreviousHenchman() != 255 && !bPlayTransition)
+            if (m_nPreviousHenchman != 255 && !bPlayTransition)
             {
                 CCreature* pCurrent = GetHenchmanObject(m_nCurrentHenchman);
                 if (pCurrent && pCurrent == pHenchman)
@@ -4737,6 +4738,7 @@ void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsi
             CExoLocString sText;
             float fDuration;
             sText.SetStringRef(m_aHenchmen[m_nCurrentHenchman].m_nLockStrRef);
+            sText.m_nTlkFlags = 0;
             pHenchman->DisplayFloatingText(sText, m_oidSelf.GetId(), GetGender(), "", FALSE, fDuration, TRUE, TRUE, TRUE, TRUE, FALSE);
         }
     }
@@ -4805,8 +4807,6 @@ void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsi
     }
 }
 
-//
-//
 //
 //
 //
@@ -6569,7 +6569,7 @@ void CPlayerCreature::SetHenchmanPortraitType(int nHenchman, int nType)
 BOOL CPlayerCreature::AcquireHenchmanStore()
 {
     BOOL bResult = FALSE;
-    CObjectId oidStore = g_pAppBase->GetCampaign()->FindObjectInTagLookup(CExoString(HENCHMAN_STORE_TAG), 0, 0);
+    CObjectId oidStore = g_pAppBase->GetCampaign()->FindObjectInTagLookup(HENCHMAN_STORE_TAG, 0, 0);
     CGameObject* pStore = g_pAppBase->GetCampaign()->GetGameObject(oidStore);
     if (pStore)
     {
@@ -6578,7 +6578,7 @@ BOOL CPlayerCreature::AcquireHenchmanStore()
         {
             pCopy->Activate();
             pCopy->AsCStore()->CopyStore((CStore*)pStore);
-            pCopy->m_sTag = CExoString(HENCHMAN_STORE_COPY_TAG);
+            pCopy->SetTag(HENCHMAN_STORE_COPY_TAG);
             g_pAppBase->GetCampaign()->AddObjectToTagLookup(pCopy->m_sTag, pCopy->m_oidSelf.m_nId, TRUE);
         }
         bResult = TRUE;
@@ -8674,7 +8674,7 @@ void CPlayerCreature::StyleSwitchProgression(int nStep, unsigned long nStyle, in
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_IMPROV_WEAPON))
         {
 
-            ((CPanelImprovWeapon*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_IMPROV_WEAPON))->InitWeapon(m_lStyles[nStep]->m_sIcon.CStr(), m_lStyles[nStep]->m_nNameStrRef, m_nTemporaryStyleDuration);
+            g_pAppBase->GetGuiManager()->GetImprovWeapon()->InitWeapon(m_lStyles[nStep]->m_sIcon.CStr(), m_lStyles[nStep]->m_nNameStrRef, m_nTemporaryStyleDuration);
         }
 
     }
