@@ -103,10 +103,10 @@ int CArtPlaceableMeshParser::LoadStates(const char* pStart, const char* pEnd)
 {
     int nLength;
     BOOL bSuccess = TRUE;
+    const char* pLine = GetLine(pStart, pEnd, nLength);
     int nState = 0;
     int nCount;
     int i;
-    const char* pLine = GetLine(pStart, pEnd, nLength);
     while (bSuccess && pLine && nState < m_pMesh->m_nMeshes)
     {
         if (strncmp(pLine, PWK_STATE, PWK_STATE_LENGTH) == 0)

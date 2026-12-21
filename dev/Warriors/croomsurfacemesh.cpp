@@ -298,8 +298,9 @@ float CRoomSurfaceMesh::ComputeHeight(Vector vPosition, int bWalkable, int bDriv
         pMesh->GetVertex(nFirst, &vVertex);
         return PlaneHeightAtPoint(vNormal, vVertex, vPosition);
     }
-
-    Vector vPoint(vPosition.m_fX, vPosition.m_fY, -9.0f);
-
-    return PlaneHeightAtPoint(GetTriangleNormal(nFace), GetTriangleDistance(nFace), vPoint);
+    else
+    {
+        Vector vPoint(vPosition.m_fX, vPosition.m_fY, -9.0f);
+        return PlaneHeightAtPoint(GetTriangleNormal(nFace), GetTriangleDistance(nFace), vPoint);
+    }
 }

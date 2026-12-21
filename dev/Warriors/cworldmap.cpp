@@ -970,9 +970,9 @@ void CPanelWorldMap::AreaUpdate()
                 }
                 if (sImage.IsEmpty())
                     sImage = "";
-                pArea->m_cButton.m_cHilite.m_cParams.SetFillImage(sImage, 0);
+                pArea->m_cButton.m_cHilite.m_cParams.SetFillImage(sImage);
                 pArea->m_cButton.m_cBorder.m_cParams.m_nFillMode = GUI_BORDER_FILL_MODE_STRETCH;
-                pArea->m_cButton.m_cBorder.m_cParams.SetFillImage(sImage, 0);
+                pArea->m_cButton.m_cBorder.m_cParams.SetFillImage(sImage);
                 CExoString sAreaMap;
                 m_pWorldMapTable->GetCExoStringEntry(nRow, 2, &sAreaMap);
                 pArea->m_cAreaMap = sAreaMap;
@@ -1075,7 +1075,7 @@ void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
         cExtent.m_nTop = (int)pObject->AsCCreature()->m_cPositional.m_vPosition.m_fY;
         cExtent = ConvertAreaToScreen(cExtent);
         m_lMapNotes[nLabel].SetExtent(cExtent);
-        m_lMapNotes[nLabel].m_cBorder.m_cParams.SetFillImage("ui_mp_plot", 0);
+        m_lMapNotes[nLabel].m_cBorder.m_cParams.SetFillImage("ui_mp_plot");
         AddControl(&m_lMapNotes[nLabel]);
     }
     for (unsigned int nLabel = 0; nLabel < m_lMapNotes.num; nLabel++)

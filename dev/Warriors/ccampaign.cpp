@@ -2534,7 +2534,7 @@ void CCampaign::SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, u
                 {
                     g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_MINI_MAP, 0);
                 }
-                ((CPanelAreaMiniMap*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))->SetArea(pArea->m_sTag);
+                g_pAppBase->GetGuiManager()->GetAreaMiniMap()->SetArea(pArea->m_sTag);
             }
         }
     }
@@ -5752,7 +5752,6 @@ void CCampaign::RestoreFXStates(float fTime, int nBlendType)
 //
 //
 //
-//
 // PC 0x00426630
 static void CutsceneCameraScriptEvent(CAurObject* pObject, char* sEvent, void* pCampaign, void* pUnused)
 {
@@ -5769,8 +5768,10 @@ void CCampaign::CutsceneCamExecuteScriptEvent(char* sEvent)
     }
     sScript = sScript.SubString(sScript.Find('_') + 1, -1);
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    EXOASSERTMSG(pVirtualMachine->RunScript(&sScript, GetActiveArea()->m_oidSelf.GetId(), TRUE), (CExoString("Bad script ") + sScript).CStr());
+    BOOL bResult = pVirtualMachine->RunScript(&sScript, GetActiveArea()->m_oidSelf.GetId(), TRUE);
+    EXOASSERTMSG(bResult, (CExoString("Bad script ") + sScript).CStr());
 }
+//
 
 // PC 0x00425930
 void CCampaign::CutscenePropLoad(CResRef& cResRef, CExoString& sPropTag)

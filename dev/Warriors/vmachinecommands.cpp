@@ -28214,11 +28214,11 @@ int CVirtualMachineCommands::ExecuteCommandShowRewardScreen(int nCommandId, int 
     }
     if (nStrRef > 0)
     {
-        ((CPanelReward*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_REWARD))->AddText(nStrRef, CExoString(""));
+        g_pAppBase->GetGuiManager()->GetReward()->AddText(nStrRef, CExoString(""));
     }
     if (sScript.GetLength() > 0)
     {
-        ((CPanelReward*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_REWARD))->SetScript(sScript);
+        g_pAppBase->GetGuiManager()->GetReward()->SetScript(sScript);
     }
     return 0;
 }

@@ -39,10 +39,9 @@ void CTask::SetComplete(BOOL bComplete)
     m_bComplete = bComplete;
     if (m_bComplete && m_pTaskGroup != NULL)
     {
-        CExoLocString& lsSummary = m_lsQuestSummaryPost;
-        if (lsSummary.m_dwStringRef != STRREF_INVALID || (lsSummary.m_sString.m_sString != NULL && lsSummary.m_sString.m_sString[0] != 0))
+        if (!m_lsQuestSummaryPost.IsEmpty())
         {
-            m_pTaskGroup->m_pQuest->SetDescription(lsSummary);
+            m_pTaskGroup->m_pQuest->SetDescription(m_lsQuestSummaryPost);
         }
 
         if (!m_pTaskGroup->IsComplete())
@@ -75,6 +74,7 @@ void CTask::SetComplete(BOOL bComplete)
         }
     }
 }
+
 
 // PC 0x00459AD0
 void CTaskGroup::SetComplete(BOOL bComplete)

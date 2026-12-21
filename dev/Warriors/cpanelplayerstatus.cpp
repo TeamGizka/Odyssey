@@ -136,7 +136,7 @@ void CPanelPlayerStatus::AddStandardStatus(ePlayerStatus nStatus, float fDuratio
         {
             szIcon = m_asIcons[nStatus].CStr();
         }
-        pData->m_lblIcon.m_cBorder.m_cParams.SetFillImage((char*)szIcon, 0);
+        pData->m_lblIcon.m_cBorder.m_cParams.SetFillImage((char*)szIcon);
         CGuiLabel* pLabel = &pData->m_lblIcon;
         AddControl(pLabel);
         CGuiExtent cExtent(0, (nNumStatus - 1) * PLAYER_STATUS_ICON_SPACING, PLAYER_STATUS_ICON_SIZE, PLAYER_STATUS_ICON_SIZE);

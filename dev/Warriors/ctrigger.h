@@ -69,7 +69,7 @@ public:
     void DeactivateParticipantsCombat();
 
     int m_bActive;                          // +0
-    int m_bSubCombatActive;                 // +4
+    int m_bSubCombatActive; int GetSubCombatActive() { return m_bSubCombatActive; } // +4
     int m_bEnterable;                       // +8
     int m_bExitable;                        // +12
     int m_bInvulnerable;                    // +16
@@ -77,13 +77,13 @@ public:
     CObjectId m_oidTrigger;                 // +24
     int m_nCombatOverride;                  // +28
     int m_bStartActive;                     // +32
-    int m_bSubCombat;                       // +36
+    int m_bSubCombat; int GetSubCombat() { return m_bSubCombat; } // +36
     CExoArrayList<CObjectId> m_lParticipants; // +40
     CResRef m_cEnterScript;                 // +52
     CResRef m_cExitScript;                  // +68
     float m_fInitialCameraAngle;            // +84
     CRandomRewards m_cRandomRewards;        // +88
-    int m_nCombatMusicState;                // +156
+    int m_nCombatMusicState; int GetCombatMusicState() { return m_nCombatMusicState; } // +156
     int m_bFlatCombat;                      // +160, from isflat_combat.2da
 };
 

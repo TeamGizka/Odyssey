@@ -130,7 +130,7 @@ BOOL CTrigger::Save(CResGFF* pRes, CResStruct* pStruct)
         {
             pRes->WriteFieldBYTE(pStruct, bActive, "CombatActive");
         }
-        pRes->WriteFieldINT(pStruct, m_pCombatAreaInfo->m_nCombatMusicState, "CombatMusicState");
+        pRes->WriteFieldINT(pStruct, m_pCombatAreaInfo->GetCombatMusicState(), "CombatMusicState");
         CCombatAreaInfo* pInfo = m_pCombatAreaInfo;
         if (pInfo->m_cRandomRewards.m_nXP)
         {
@@ -893,7 +893,7 @@ void CCombatAreaInfo::StopSubCombat()
 {
     CGameObject* pObject;
     CResRef* pScript;
-    if (m_bSubCombatActive &&
+    if (GetSubCombatActive() &&
         (pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidTrigger)) != NULL && pObject->AsCTrigger() &&
         (pScript = pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATSTART)) != NULL && pScript->IsValid())
     {
@@ -903,7 +903,7 @@ void CCombatAreaInfo::StopSubCombat()
         }
         SetParticipantsCombatAI(TRUE);
     }
-    else if (!m_bSubCombatActive)
+    else if (!GetSubCombatActive())
     {
         pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidTrigger);
         if (pObject && pObject->AsCTrigger() &&
@@ -916,13 +916,13 @@ void CCombatAreaInfo::StopSubCombat()
             SetParticipantsCombatAI(TRUE);
         }
     }
-    if (m_bSubCombatActive)
+    if (GetSubCombatActive())
     {
         CalculateCombatAreaRewards();
         return;
     }
     DeactivateParticipantsCombat();
-    m_bExitable = !m_bSubCombat;
+    m_bExitable = !GetSubCombat();
     g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->m_lMoves.num = 0;
     CScriptEvent* pEvent = new CScriptEvent();
     pEvent->m_nType = SCRIPTEVENT_TYPE_COMBATEND;

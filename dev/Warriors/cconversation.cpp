@@ -600,7 +600,7 @@ BOOL CConversation::CheckScript(CGameObject* pObject, const CExoString& sScript,
             bResult = pValue != NULL;
             if (bReverseCond)
             {
-                bResult = pValue == NULL;
+                bResult = !bResult;
             }
         }
         else
@@ -1148,7 +1148,7 @@ void CConversation::SetPlayerReplyAnimation(unsigned long nReply)
     {
         g_pAppBase->GetCampaign()->GetPlayerCreature()->AsCCreature()->SetAnimation(ANIMATION_PROGRAMMERDEFAULTSPEAK, 1.0f, CONVERSATION_ANIMATION_FLAGS, 0.0f, NULL);
     }
-    else if (g_pAppBase->GetCampaign()->GetPlayerCreature()->AsCCreature()->m_cAnimationController.m_nCurrentAnimation != nAnimation)
+    else if (g_pAppBase->GetCampaign()->GetPlayerCreature()->AsCCreature()->GetCurrentAnimation() != nAnimation)
     {
         CAnimation cAnimation(0, CObjectId(0), ANIMATION_MODE_CONVERSATION);
         cAnimation.m_nDefaultAnimation = ANIMATION_PROGRAMMERDEFAULTSPEAK;
@@ -1285,12 +1285,12 @@ void CConversation::ModifyNonConversationGUIs(int bVisible)
 void CConversation::DisplayConversationEntry(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender)
 {
     EXOASSERTMSG(g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY) || g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY), "Conversation Panels were not found! You probably forgot to call StartCutscene() along with a ResumeConversation()!");
-    ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->SetEntry(lsText, oidListener, nGender);
+    g_pAppBase->GetGuiManager()->GetConversationEntry()->SetEntry(lsText, oidListener, nGender);
     CPanelConversationEntry* pEntry = (CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
     pEntry->m_lbEntry.m_bEnabled = FALSE;
     pEntry->ResizePanel(0.0f);
-    const CExoString& sEntry = ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->GetEntryText();
-    ((CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))->SetEntry(sEntry, m_oidConversationOwner);
+    const CExoString& sEntry = g_pAppBase->GetGuiManager()->GetConversationEntry()->GetEntryText();
+    g_pAppBase->GetGuiManager()->GetConversationReply()->SetEntry(sEntry, m_oidConversationOwner);
 }
 
 //

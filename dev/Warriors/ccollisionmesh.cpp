@@ -426,7 +426,7 @@ Vector CCollisionMesh::LocalToWorld(const Vector& vPosition)
     {
         return GetWalkMesh()->m_qOrientation * vPosition + GetWalkMesh()->m_vPosition;
     }
-    return m_qOrientation * (m_vPosition + vPosition) + m_vWorldPosition;
+    return m_qOrientation * (vPosition + m_vPosition) + m_vWorldPosition;
 }
 
 // PC 0x00430E80

@@ -20,7 +20,7 @@ class CPanelLoadingScreen;
 class CPanelMenu;
 class CPanelCustomStats;
 class CPanelCustomStyle;
-class CPanelHelpBar; class CPanelImprovWeapon; class CPanelCurrentSelectedHenchman;
+class CPanelHelpBar; class CPanelImprovWeapon; class CPanelCurrentSelectedHenchman; class CPanelCombatHealth; class CPanelInGameLoop; class CPanelStyle; class CPanelAreaMiniMap; class CPanelConversationEntry; class CPanelConversationReply; class CPanelReward; class CGuiKeyBoardSymbols;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CManagerWarriors
@@ -135,7 +135,7 @@ class CPanelCombatStyleSelector1;
 
 class C2DA;
 
-class CGuiHideReasons { public: CGuiHideReasons() { m_nReasons = 0; } BOOL IsHidden() { return m_nReasons != 0 && m_nReasons != HIDE_GUI_COMBAT; } unsigned int m_nReasons; }; class CPanelCombatHealth; class CPanelStyle; class CPanelInventory; class CPanelInGameLoop; class CPanelSplashScreens : public CGuiPanel
+class CGuiHideReasons { public: CGuiHideReasons() { m_nReasons = 0; } BOOL IsHidden() { return m_nReasons != 0 && m_nReasons != HIDE_GUI_COMBAT; } unsigned int m_nReasons; }; class CPanelInventory; class CPanelSplashScreens : public CGuiPanel
 {
 public:
     CPanelSplashScreens(CManagerWarriors* pManager, const CResRef& c2DA);
@@ -178,7 +178,7 @@ public:
     BOOL IsPanelOpen(ePanelTypes nPanel) { return GetPanel(nPanel) != NULL; } CGuiFade* GetFade() { return m_pFade; } CPanelConfirmation* GetConfirmation() { return (CPanelConfirmation*)GetPanel(PANEL_CONFIRMATION); }
     CPanelCustomStats* GetCustomStats() { return (CPanelCustomStats*)GetPanel(PANEL_CUSTOM_STATS); }
     CPanelCustomStyle* GetCustomStyle() { return (CPanelCustomStyle*)GetPanel(PANEL_CUSTOM_STYLE); }
-    CPanelHelpBar* GetHelpBar() { return (CPanelHelpBar*)GetPanel(PANEL_HELP_BAR); } CPanelImprovWeapon* GetImprovWeapon() { return (CPanelImprovWeapon*)GetPanel(PANEL_IMPROV_WEAPON); } CPanelCurrentSelectedHenchman* GetCurrentSelectedHenchman() { return (CPanelCurrentSelectedHenchman*)GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN); }
+    CPanelHelpBar* GetHelpBar() { return (CPanelHelpBar*)GetPanel(PANEL_HELP_BAR); } CPanelImprovWeapon* GetImprovWeapon() { return (CPanelImprovWeapon*)GetPanel(PANEL_IMPROV_WEAPON); } CPanelCurrentSelectedHenchman* GetCurrentSelectedHenchman() { return (CPanelCurrentSelectedHenchman*)GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN); } CPanelAreaMiniMap* GetAreaMiniMap() { return (CPanelAreaMiniMap*)GetPanel(PANEL_AREA_MINI_MAP); } CPanelConversationEntry* GetConversationEntry() { return (CPanelConversationEntry*)GetPanel(PANEL_CONVERSATION_ENTRY); } CPanelConversationReply* GetConversationReply() { return (CPanelConversationReply*)GetPanel(PANEL_CONVERSATION_REPLY); } CPanelReward* GetReward() { return (CPanelReward*)GetPanel(PANEL_REWARD); } CGuiKeyBoardSymbols* GetKeyBoardSymbols() { return (CGuiKeyBoardSymbols*)GetPanel(PANEL_KEYBOARD_SYMBOLS); }
     ePanelTypes GetPanelType(CGuiPanel* pPanel)
     {
         if (pPanel == NULL)

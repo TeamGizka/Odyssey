@@ -383,17 +383,21 @@ void CAppBase::CheckForRebootInfoFromXBox()
         FindClose(hFind);
     }
 
-    if (nAutoLoad > 0 && nSave == nAutoLoad && CCampaign::CopyToInProgress(sSaveName, FALSE) == 0)
+    if (nAutoLoad > 0 && nSave == nAutoLoad)
     {
-        CRebootInfoLoadGame* pLoadGame = new CRebootInfoLoadGame;
-        pLoadGame->SetSaveName(sSaveName);
-        pLoadGame->m_nBuildType = 0;
-        pLoadGame->m_nGamepad = 0;
-        pLoadGame->m_nLoadMovie = -1;
-        pLoadGame->m_nScreenIndex = 1;
-        pLoadGame->m_nMovieIndex = -1;
-        pLoadGame->m_nMessage = -1;
-        SetRebootInfo(pLoadGame, FALSE);
+        int nResult = CCampaign::CopyToInProgress(sSaveName, FALSE);
+        if (nResult == 0)
+        {
+            CRebootInfoLoadGame* pLoadGame = new CRebootInfoLoadGame;
+            pLoadGame->SetSaveName(sSaveName);
+            pLoadGame->m_nBuildType = 0;
+            pLoadGame->m_nGamepad = 0;
+            pLoadGame->m_nLoadMovie = -1;
+            pLoadGame->m_nScreenIndex = 1;
+            pLoadGame->m_nMovieIndex = -1;
+            pLoadGame->m_nMessage = -1;
+            SetRebootInfo(pLoadGame, FALSE);
+        }
     }
 }
 
@@ -531,10 +535,6 @@ void CAppBase::EnableCombatInput(int bEnable)
     m_bCombatInputEnabled = bEnable;
 }
 
-//
-//
-//
-//
 // PC 0x0040A480
 void CAppBase::SetInputClass(int nInputClass)
 {

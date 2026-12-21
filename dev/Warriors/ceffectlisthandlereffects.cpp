@@ -4605,7 +4605,7 @@ int CEffectListHandler::OnApplyEffectConfusion(CGameObject* pObject, CGameEffect
         {
             if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
             {
-                ((CPanelCurrentSelectedHenchman*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetHenchmanStatus(nFloaty, TRUE);
+                g_pAppBase->m_pGuiManager->GetCurrentSelectedHenchman()->SetHenchmanStatus(nFloaty, TRUE);
                 pEffect->m_nManagedFloatyID = nFloaty;
             }
         }

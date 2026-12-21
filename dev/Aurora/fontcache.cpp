@@ -208,7 +208,8 @@ void OptimizeFileAccessByKeepingFileHandle()
             cOverlapped.InternalHigh = 0;
             cOverlapped.Offset = ((nFileSize - 1) / FONTCACHE_SECTOR_SIZE) * FONTCACHE_SECTOR_SIZE;
             cOverlapped.OffsetHigh = 0;
-            if (ReadFileEx(hFile, pSector, FONTCACHE_SECTOR_SIZE, &cOverlapped, IODone) == FALSE)
+            BOOL bRead = ReadFileEx(hFile, pSector, FONTCACHE_SECTOR_SIZE, &cOverlapped, IODone);
+            if (bRead == FALSE)
             {
                 GetLastError();
             }
@@ -243,7 +244,8 @@ void OptimizeFileAccessByKeepingFileHandle()
             cOverlapped.InternalHigh = 0;
             cOverlapped.Offset = ((nFileSize - 1) / FONTCACHE_SECTOR_SIZE) * FONTCACHE_SECTOR_SIZE;
             cOverlapped.OffsetHigh = 0;
-            if (ReadFileEx(hFile, pSector, FONTCACHE_SECTOR_SIZE, &cOverlapped, IODone) == FALSE)
+            BOOL bRead = ReadFileEx(hFile, pSector, FONTCACHE_SECTOR_SIZE, &cOverlapped, IODone);
+            if (bRead == FALSE)
             {
                 GetLastError();
             }

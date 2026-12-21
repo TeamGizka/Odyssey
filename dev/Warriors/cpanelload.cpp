@@ -1240,7 +1240,8 @@ CPanelSave::CPanelSave(CManagerWarriors* pManager)
     StopLoadFromLayout();
 
     SetActiveControl(&m_lbGames, FALSE);
-    m_bSortAscending = g_pAppBase->GetGameOptions()->m_bSaveGameSortAscending;
+    int bSortAscending = g_pAppBase->GetGameOptions()->m_bSaveGameSortAscending;
+    m_bSortAscending = bSortAscending;
     m_bWarnFull = TRUE;
     if (Kiosk)
     {

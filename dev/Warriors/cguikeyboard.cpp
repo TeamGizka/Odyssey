@@ -380,8 +380,8 @@ void CGuiKeyBoard::OnSymbols(CGuiControl* pControl, long nParam)
     if (nParam >= 1)
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_KEYBOARD_SYMBOLS, 0);
-        ((CGuiKeyBoardSymbols*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS))->SetOriginalText(m_sOriginalText);
-        ((CGuiKeyBoardSymbols*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS))->SetDefaultText(m_sText);
+        g_pAppBase->GetGuiManager()->GetKeyBoardSymbols()->SetOriginalText(m_sOriginalText);
+        g_pAppBase->GetGuiManager()->GetKeyBoardSymbols()->SetDefaultText(m_sText);
         CGuiKeyBoardSymbols* pSymbols = (CGuiKeyBoardSymbols*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS);
         pSymbols->AddEventBACK(this, (PFNKEYBOARDEVENT)&CGuiKeyBoard::OnSymbolsDone);
         pSymbols = (CGuiKeyBoardSymbols*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS);
