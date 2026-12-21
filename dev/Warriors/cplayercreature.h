@@ -272,7 +272,7 @@ public:
     int CountGemsOfType(int);
     CAmulet& GetAmulet() { return m_cAmulet; } int GetGemIdFromItemId(int);
     CGem* RemoveGemFromRepository(int nIndex);
-    CGem* GetGemFromRepository(int nGemId);
+    CGem* GetGemFromRepository(int nGemId); CExoArrayList<CGem*>* GetGemRepository() { return &m_lGemRepository; }
     int GetIndexOfFirstGemFromRepository(int);
     BOOL IsGemRepositorySortedByPrice();
     BOOL CanEquipGem(int);

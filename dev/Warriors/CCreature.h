@@ -311,7 +311,7 @@ public:
     BOOL GetCombatAIDisabled() { return m_bDisableCombatAI || m_bDisableCombatAIFromScripting; } // PC 0x0046F0E0
     void StartCharging();
     void StopCharging();
-    int AcquireGem(int, int, int);
+    void AcquireGem(int, int, int);
     float GetMaxMovementSpeed(int bRunning);
     BOOL IsBadlyInjured();
     int DoEvasion(float, float, int);
@@ -552,8 +552,8 @@ public:
     int m_nCharm;                       // +1800
     int m_nIntimidate;                  // +1804
     int m_nIntuition;                   // +1808
-    int m_nReserved1812;                 // +1812
-    int m_nReserved1816;                 // +1816
+    int m_nIconFloaty;                 // +1812
+    int m_nFloatyIcon;                 // +1816
     int m_bHilited;                     // +1820
     int m_nAttackSoundDelay;             // +1824
     unsigned long m_nLastHealSoundTime;  // +1828
@@ -586,8 +586,8 @@ public:
     int m_bIsHenchman;                  // +1944
     int m_bSelectedHenchman;             // +1948
     int m_nHenchmanState;                // +1952
-    class CCrustEffect* m_pReserved1956;                 // +1956
-    class CCrustEffect* m_pReserved1960;                 // +1960
+    class CCrustEffect* m_pPlotGiverEffect;                 // +1956
+    class CCrustEffect* m_pTravelGiverEffect;                 // +1960
     int m_bHexGridValid;                 // +1964
     int m_bHealthOverride;              // +1968
     int m_nHealthOverride;              // +1972

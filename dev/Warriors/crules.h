@@ -53,6 +53,9 @@
 #define TWODA_COMBATLOG         82
 #define TWODA_CONFUSION         83
 #define TWODA_BODYFALLSOUNDS    50
+#define TWODA_TEXTUREREPLACE    109
+#define TWODA_BODYMATERIALS     78
+#define TWODA_HEADMATERIALS     79
 #define TWODA_KNOCKBACKINFO     75
 #define TWODA_HENCHMEN          84
 #define TWODA_SPELLS            13

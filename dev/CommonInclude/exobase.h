@@ -726,7 +726,7 @@ public:
         return *this;
     }
 
-    void SetString(const CExoString& sString) { m_dwStringRef = STRREF_INVALID; m_sString = sString; } int QuickCompare(const CExoLocString& lsString) const;
+    void SetString(const CExoString& sString) { m_dwStringRef = STRREF_INVALID; m_sString = sString; } void SetStringRef(unsigned long dwStringRef) { m_dwStringRef = dwStringRef; m_sString = ""; } int QuickCompare(const CExoLocString& lsString) const;
     CExoString GetString(unsigned char nGender) const;
     CExoString GetSound(unsigned char nGender) const;
     // PC 0x00423950

@@ -1597,7 +1597,7 @@ public:
     int m_bUpdateDisabled;
     CExoArrayList<CExoString> m_aRimsToBeRemoved;
     CExoString m_sResourceImagePath;
-    int m_nFakeReferences;
+    static int m_sbSupressMissingResources;    int m_nFakeReferences;
 };
 
 

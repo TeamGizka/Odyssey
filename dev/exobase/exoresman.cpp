@@ -12,7 +12,7 @@
 char CResRef::RETURN_BUFFERS[4][17];
 
 int g_nResRefUnused = 0;
-int CResRef::s_nCurBufferIndex = 0;
+int CResRef::s_nCurBufferIndex = 0; int CExoResMan::m_sbSupressMissingResources = 0;
 
 FILE* g_pResourceLoadLog = NULL;
 
