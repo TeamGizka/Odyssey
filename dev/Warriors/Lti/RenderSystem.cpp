@@ -196,7 +196,7 @@ const char* RenderSystem::FormatName(D3DFORMAT eFormat)
         case D3DFMT_INDEX32:
             return "D3DFMT_INDEX32";
         default:
-            return "";
+            return "???";
     }
 }
 
