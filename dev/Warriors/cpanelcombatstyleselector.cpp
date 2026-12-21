@@ -668,7 +668,8 @@ void CPanelCombatStyleSelector1::SetAllControlsAlpha(float fAlpha)
         m_lblDown.m_cBorder.m_cParams.m_fHilightAlpha = fAlpha;
     }
     m_lblStyleName.m_cEventScheduler.AddEventFade(fAlpha, fAlpha, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-    ActivateDirection(DirectionOfStyle(m_nCurrentStyle));
+    int nDirection = DirectionOfStyle(m_nCurrentStyle);
+    ActivateDirection(nDirection);
 }
 
 // PC 0x00541F60

@@ -111,11 +111,12 @@ CPanelConfirmation::~CPanelConfirmation()
 // PC 0x005339D0
 void CPanelConfirmation::InitSize()
 {
+    CGuiText& cText = m_lblConfirmation.m_cText;
     int nLines = 0;
     int nWidth;
     do
     {
-        nWidth = m_lblConfirmation.m_cText.GetIdealWidth(++nLines);
+        nWidth = cText.GetIdealWidth(++nLines);
     }
     while (nWidth > CONFIRMATION_MAX_TEXT_WIDTH);
 
@@ -128,7 +129,8 @@ void CPanelConfirmation::InitSize()
 
     CGuiExtent cPanel = m_cExtent;
     cPanel.m_nWidth = cLabel.m_nWidth + 40;
-    int nButtonsWidth = m_btnYes.m_cExtent.m_nWidth + 4 * m_pBackground->GetBorderDim();
+    int nYesWidth = m_btnYes.m_cExtent.m_nWidth;
+    int nButtonsWidth = nYesWidth + 4 * m_pBackground->GetBorderDim();
     if (m_btnNo.m_bEnabled)
     {
         nButtonsWidth += m_btnNo.m_cExtent.m_nWidth;

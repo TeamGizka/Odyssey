@@ -432,6 +432,10 @@ const char* InputSettings::GetKeySettingName(int nAction, int nSetting, char* sz
     int nKey = m_anKeys[nAction][nSetting];
     if (nKey < NUM_KEYS)
     {
+        if (INPUTSETTINGS_DEBUG)
+        {
+            OutputDebugString(CExoString(nKey).CStr());
+        }
         STR_RES strRes;
         CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
         pTlkTable->Fetch(s_anKeyStrRefs[nKey], strRes, 0, TRUE, TRUE);
@@ -755,6 +759,11 @@ void InputSettings::Load()
             char* szSetting;
             m_anKeys[i][nSetting] = s_anDefaultKeys[i][nSetting];
             bool bShift = false;
+            if (INPUTSETTINGS_DEBUG)
+            {
+                sprintf(szKey, "%s: %s: %s\n", CExoString(s_anKeyStrRefs[s_anDefaultKeys[i][nSetting]]).CStr(), CExoString(s_anActionStrRefs[i][nSetting]).CStr(), CExoString(i).CStr());
+                OutputDebugString(szKey);
+            }
             {
                 STR_RES strSetting;
                 STR_RES strAction;
