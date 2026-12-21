@@ -485,7 +485,7 @@ public:
                                   double fNear, double fFar);
     static void SetPerspectiveTransform(double fFieldOfView, double fAspect, double fNearClip, double fFarClip);
     static void SetViewTransform(const Vector& vPosition, const Quaternion& qOrientation);
-    static void DrawGuiElement(bool bTextured, void* pVertices, int nPrimitives, CBaseMaterial* pMaterial,
+    static void DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices, CBaseMaterial* pMaterial,
                                CAurTexture* pTexture, unsigned long nColor, IDirect3DTexture9* pD3DTexture);
     static void SetViewPort(int nX, int nY, int nWidth, int nHeight);
     static void Shutdown(int bReleaseRenderer);
