@@ -4,6 +4,14 @@
 #include "RenderDevice.h"
 
 extern bool g_bDeviceResetting;
+extern int g_nSoftShadows;
+
+#define NO_ADAPTER              0xFFFFFFFF
+#define LOG_LINE_LENGTH         512
+#define MIN_SKINNING_CONSTANTS  189
+#define DEFAULT_WIDTH           640
+#define DEFAULT_HEIGHT          480
+#define DEFAULT_REFRESH_RATE    60
 
 // The device settings the render paths read.
 struct RenderSettings
@@ -42,6 +50,7 @@ public:
     static HRESULT InitDevice(UINT nAdapter);
     static HRESULT ApplySettings(RenderSettings* pSettings);
     static int CreateDeviceResources();
+    static void SaveStencilBuffer();
     static int DestroyDeviceResources();
     static const char* FormatName(D3DFORMAT eFormat);
 

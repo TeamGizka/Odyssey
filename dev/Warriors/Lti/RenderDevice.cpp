@@ -1,6 +1,49 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  RenderDevice.cpp
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //  A graphics adapter and the device made on it.
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -13,6 +56,7 @@
 #define WINDOW_POSITION_FLAGS   (SWP_FRAMECHANGED | SWP_NOCOPYBITS)
 
 extern HWND hWnd;
+extern bool g_bUseVertexOpts;
 int AurWindowUp();
 
 inline void LogMode(const char* sFormat, UINT nWidth, UINT nHeight, D3DFORMAT eFormat, D3DFORMAT eDepthFormat, UINT nRefreshRate)
@@ -20,7 +64,76 @@ inline void LogMode(const char* sFormat, UINT nWidth, UINT nHeight, D3DFORMAT eF
     RenderSystem::Log(sFormat, nWidth, nHeight, RenderSystem::FormatName(eFormat), RenderSystem::FormatName(eDepthFormat), nRefreshRate);
 }
 
-// TODO 0x005964D0 RenderDevice::RenderDevice(unsigned int)
+// PC 0x00596260
+DisplayMode* RenderDevice::GetDisplayMode(UINT nWidth, UINT nHeight, UINT nBitsPerPixel, UINT nRefreshRate)
+{
+    DisplayMode* pMode = m_pModes;
+    for (; pMode; pMode = pMode->m_pNext)
+    {
+        if (pMode->m_nWidth == nWidth && pMode->m_nHeight == nHeight && pMode->m_nBitsPerPixel == nBitsPerPixel && pMode->m_nRefreshRate == nRefreshRate)
+            return pMode;
+    }
+    return pMode;
+}
+
+// PC 0x005964D0
+RenderDevice::RenderDevice(UINT nAdapter)
+{
+    m_nAdapter = nAdapter;
+    m_pModes = NULL;
+    m_nModes = 0;
+    m_pCurMode = NULL;
+    m_pD3DDevice = NULL;
+    m_bWindowed = FALSE; m_dwModeFlagsUnused = 0;
+    m_dwDeviceFlags = 0; m_bSoftwareVertices = FALSE; m_dwDeviceFlagsUnused = 0;
+    memset(&m_cPresent, 0, sizeof(m_cPresent));
+    m_cPresent.BackBufferCount = 1;
+    m_cPresent.SwapEffect = D3DSWAPEFFECT_DISCARD;
+    m_cPresent.EnableAutoDepthStencil = TRUE;
+    m_cPresent.hDeviceWindow = hWnd;
+
+    D3DFORMAT aFormats[] = { D3DFMT_X8R8G8B8, D3DFMT_R5G6B5 };
+    UINT anBits[] = { 32, 16 };
+    HRESULT hResult = RenderSystem::pD3D->GetAdapterIdentifier(m_nAdapter, 0, &m_cIdentifier);
+    if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
+        RenderSystem::Log(" GetAdapterIdentifier() fails!\n");
+    hResult = RenderSystem::pD3D->GetDeviceCaps(m_nAdapter, D3DDEVTYPE_HAL, &m_cCaps);
+    if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
+        RenderSystem::Log(" GetDeviceCaps() fails!\n");
+
+    hResult = RenderSystem::pD3D->GetAdapterDisplayMode(m_nAdapter, &m_cDesktopMode);
+    if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
+        RenderSystem::Log(" GetAdapterDisplayMode() fails!\n");
+    m_pWindowedMode = new DisplayMode(m_cDesktopMode.Width, m_cDesktopMode.Height, m_cDesktopMode.Format, m_cDesktopMode.RefreshRate, 0, m_nAdapter, true);
+    if (m_pWindowedMode == NULL)
+        RenderSystem::Log(" Out of memory creating desktop mode!\n");
+    DisplayMode* pMode;
+    for (UINT i = 0; i < 2; i++)
+    {
+        D3DFORMAT eFormat = aFormats[i];
+        UINT nCount = RenderSystem::pD3D->GetAdapterModeCount(m_nAdapter, eFormat);
+        for (UINT nMode = 0; nMode < nCount; nMode++)
+        {
+            D3DDISPLAYMODE cMode;
+            //
+            hResult = RenderSystem::pD3D->EnumAdapterModes(m_nAdapter, eFormat, nMode, &cMode);
+            if (RenderSystem::LogError(hResult, __FILE__, __LINE__))
+                continue;
+            if (cMode.Width < DEFAULT_WIDTH || cMode.Height < DEFAULT_HEIGHT)
+                continue;
+            if (GetDisplayMode(cMode.Width, cMode.Height, anBits[i], cMode.RefreshRate) == NULL)
+            {
+                DisplayMode* pNewMode = new DisplayMode(cMode.Width, cMode.Height, cMode.Format, cMode.RefreshRate, m_nModes, m_nAdapter, false);
+                pNewMode->InsertSorted(&m_pModes, true);
+                m_nModes++;
+            }
+        }
+    }
+    UINT nIndex = 0;
+    for (pMode = m_pModes; pMode; pMode = pMode->m_pNext)
+        pMode->m_nMode = nIndex++;
+    g_bUseVertexOpts = SettingsSerializer::GetSetting("Render", "VertexOpt", 1, false, true) != 0;
+}
 
 // PC 0x00595DA0
 void RenderDevice::Shutdown(bool bRelease)
@@ -31,119 +144,6 @@ void RenderDevice::Shutdown(bool bRelease)
         m_pD3DDevice = NULL;
     }
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -371,18 +371,6 @@ void RenderDevice::SetAntiAliasing(UINT nType)
         }
     }
     m_cPresent.MultiSampleType = D3DMULTISAMPLE_NONE;
-}
-
-// PC 0x00596260
-DisplayMode* RenderDevice::GetDisplayMode(UINT nWidth, UINT nHeight, UINT nBitsPerPixel, UINT nRefreshRate)
-{
-    DisplayMode* pMode = m_pModes;
-    for (; pMode; pMode = pMode->m_pNext)
-    {
-        if (pMode->m_nWidth == nWidth && pMode->m_nHeight == nHeight && pMode->m_nBitsPerPixel == nBitsPerPixel && pMode->m_nRefreshRate == nRefreshRate)
-            return pMode;
-    }
-    return pMode;
 }
 
 // PC 0x005962A0
