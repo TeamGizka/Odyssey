@@ -2650,6 +2650,7 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
         g_SaveShadowStencil = false;
     }
 
+//
     IDirect3DDevice9* pDevice = D3DRender::cm_lpd3dDevice;
     IDirect3DSurface9* pBackBuffer;
     IDirect3DSurface9* pDepthBuffer;
@@ -2738,6 +2739,7 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
         hResult = pDevice->SetViewport(&viewport);
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
+        D3DRender::OnViewPortChanged();
         hResult = pDevice->Clear(0, NULL, D3DCLEAR_TARGET, 0, 0.0f, 0);
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
     }
@@ -2763,18 +2765,66 @@ void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBotto
     pVertices[3].color = nColor;
     D3DRender::UnlockPool(renderListToken);
     D3DRender::RenderObjectsVC((Aurora::AuroraPrimitiveTypes)4, renderListToken, 4);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
     if (g_bShadowBlurThisFrame)
     {
         pDevice->SetRenderState(D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
                                                         D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
         hResult = pDevice->SetRenderTarget(0, pBackBuffer);
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
+
         if (pSavedDepthBuffer)
         {
             hResult = pDevice->SetDepthStencilSurface(pSavedDepthBuffer);
             RenderSystem::LogError(hResult, __FILE__, __LINE__);
         }
         pDevice->SetViewport(&viewport);
+        D3DRender::OnViewPortChanged();
         pDevice->SetTexture(0, D3DRender::cm_FrameBufTargetTexture);
         pDevice->SetTexture(1, D3DRender::cm_FrameBufTargetTexture);
         pDevice->SetTexture(2, D3DRender::cm_FrameBufTargetTexture);
