@@ -231,7 +231,7 @@ public:
     int GetChi();
     int GetDrunk();
     // PC 0x00448840
-    int GetChiCharge() { return (int)m_fChiCharge; }
+    int GetChiCharge() { return (int)m_fChiCharge; } void SetDestAlpha(float fAlpha) { m_fReserved1936 = fAlpha; } int GetMaterialOverride() { return m_bMaterialOverride; }
     void ControlCreatureAlpha();
     void ResetHeight();
     int PlayAnimationBySpeed(int, int);
