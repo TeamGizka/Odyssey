@@ -1,0 +1,125 @@
+#ifndef _CMOVEDATA_H_
+#define _CMOVEDATA_H_
+
+#include "exobase.h"
+#include "../Math3D/math3d.h"
+#include "cobjectid.h"
+
+class CArea;
+class CPathInfo;
+class CCreature;
+class CGroundPile;
+
+// How the movement system treats a move (CMoveData::m_nMoveFlags)
+#define MOVE_FLAG_INSTANT_TURN      2
+#define MOVE_FLAG_FORCED            4
+#define MOVE_FLAG_NO_COLLISION      8
+#define MOVE_FLAG_ALL               0x1F
+
+///////////////////////////////////////////////////////////////////////////////
+//  CMoveData
+//
+//  One step of an object for the movement system (144 bytes): where it is,
+//  where it wants to go, and what it can walk on.
+///////////////////////////////////////////////////////////////////////////////
+
+class CMoveData
+{
+public:
+    CMoveData(CArea* pArea);
+
+    virtual BOOL CheckPositionOnly() { return FALSE; }
+    virtual BOOL IsCMoveDataCreature() { return FALSE; }
+    virtual void SetDesiredVelocity(const Vector& vVelocity) { m_vDesiredVelocity = vVelocity; }
+    virtual int GetBlockingMaterialMask() { return m_nBlockingMaterialMask; }
+    virtual int GetNonBlockingMaterialMask() { return m_nNonBlockingMaterialMask; }
+    virtual void ApplyNewValuesToObject(const Vector& vPosition, const Vector& vOrientation, const Vector& vVelocity) { m_vPosition = vPosition; }
+    virtual BOOL UseOwnRules() { return FALSE; }
+    virtual int GetTestTriggers() { return m_bTestTriggers; }
+    virtual void SetTestTriggers(int bTestTriggers) { m_bTestTriggers = TRUE; }
+    virtual void SetBlockingMaterialMask(int nMask) { m_nBlockingMaterialMask = nMask; }
+    virtual void SetNonBlockingMaterialMask(int nMask) { m_nNonBlockingMaterialMask = nMask; }
+    virtual BOOL ShouldPreventJitter() const { return FALSE; }
+    virtual Vector GetJitterPreviousMovement() const { return Vector(0.0f, 0.0f, 0.0f); }
+    virtual Vector GetJitterPreviousDesiredMovement() const { return Vector(0.0f, 0.0f, 0.0f); }
+    virtual int GetJitterFrameCount() const { return 0; }
+    virtual void ClearJittering() {}
+    virtual void SetJittering(const Vector& vMovement, const Vector& vDesiredMovement, int nFrameCount) {}
+
+    BOOL ClearData();
+
+    int m_bValid;                           // +4
+    CArea* m_pArea;                         // +8
+    CPathInfo* m_pPathInfo;                 // +12
+    unsigned long m_nMoveFlags;             // +16, MOVE_FLAG_
+    int m_bUseRungeKutta;                   // +20
+    unsigned int m_nCombatState;            // +24
+    CObjectId m_oidSelf;                    // +28
+    float m_fMaxVelocity;                   // +32
+    float m_fTime;                          // +36, the seconds of the step
+    float m_fAcceleration;                  // +40
+    float m_fSpinRate;                      // +44, degrees a second
+    float m_fPersonalSpace;                 // +48
+    float m_fHeight;                        // +52
+    float m_fTimeFactor;                    // +56
+    Vector m_vPosition;                     // +60
+    Vector m_vDesiredPosition;              // +72
+    Vector m_vVelocity;                     // +84
+    Vector m_vDesiredVelocity;              // +96
+    Vector m_vOrientation;                  // +108
+    Vector m_vDesiredOrientation;           // +120
+    int m_nBlockingMaterialMask;            // +132
+    int m_nNonBlockingMaterialMask;         // +136
+    int m_bTestTriggers;                    // +140
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CMoveDataCreature
+///////////////////////////////////////////////////////////////////////////////
+
+class CMoveDataCreature : public CMoveData
+{
+public:
+    CMoveDataCreature(CCreature* pCreature);
+
+    virtual BOOL IsCMoveDataCreature() { return TRUE; }
+    virtual void SetDesiredVelocity(const Vector& vVelocity);
+    virtual int GetBlockingMaterialMask();
+    virtual int GetNonBlockingMaterialMask();
+    virtual void ApplyNewValuesToObject(const Vector& vPosition, const Vector& vOrientation, const Vector& vVelocity);
+    virtual BOOL UseOwnRules();
+    virtual void SetBlockingMaterialMask(int nMask) {}
+    virtual BOOL ShouldPreventJitter() const;
+    virtual Vector GetJitterPreviousMovement() const;
+    virtual Vector GetJitterPreviousDesiredMovement() const;
+    virtual int GetJitterFrameCount() const;
+    virtual void ClearJittering();
+    virtual void SetJittering(const Vector& vMovement, const Vector& vDesiredMovement, int nFrameCount);
+    virtual void SetNonBlockingMaterialMask() {}
+
+    void GetCombatMovementDirection(Vector vOrientation, Vector vMovement, float* pfAngle, int* pnDirection);
+    BOOL UseTurnAnim();
+
+    CCreature* m_pCreature;                 // +144
+    Vector m_vInputDirection;               // +148
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CMoveDataGroundPile
+///////////////////////////////////////////////////////////////////////////////
+
+class CMoveDataGroundPile : public CMoveData
+{
+public:
+    CMoveDataGroundPile(CGroundPile* pGroundPile);
+
+    virtual int GetBlockingMaterialMask() { return 1; }
+    virtual int GetNonBlockingMaterialMask() { return 0; }
+    virtual void ApplyNewValuesToObject(const Vector& vPosition, const Vector& vOrientation, const Vector& vVelocity);
+    virtual void SetBlockingMaterialMask(int nMask) {}
+    virtual void SetNonBlockingMaterialMask() {}
+
+    CGroundPile* m_pGroundPile;             // +144
+};
+
+#endif

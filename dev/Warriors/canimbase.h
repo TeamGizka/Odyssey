@@ -27,6 +27,7 @@ class Gob;
 #define ANIMATION_TYPE_PROJECTILE       5
 #define ANIMATION_TYPE_TRIGGER          6
 #define ANIMATION_TYPE_CREATURE_HEAD    8
+#define ANIMATION_TYPE_POWERUP          9
 
 struct CAnimBaseEnvMap
 {
@@ -125,6 +126,16 @@ public:
     virtual ~CAnimBaseVisualEffect();
 
     virtual int LoadModel(CResRef cResRef, unsigned char nType);
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CAnimBasePowerUp
+///////////////////////////////////////////////////////////////////////////////
+
+class CAnimBasePowerUp : public CAnimBase
+{
+public:
+    CAnimBasePowerUp() { m_nAnimationType = ANIMATION_TYPE_POWERUP; }
 };
 
 #define ANIMBASE_MODEL_HEAD     254

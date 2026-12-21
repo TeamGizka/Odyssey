@@ -39,7 +39,7 @@ public:
 
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
-    unsigned short GetItemId() const { return m_nItemId; }
+    unsigned short GetItemId() const { return m_nItemId; } unsigned short GetCount() const { return m_nCount; }
     int GetNameStrRef() const;
     int GetDescStrRef() const;
     int GetCost(int* pCurrency) const;
@@ -60,7 +60,6 @@ public:
     CGameObject* m_pParent;
     CExoArrayList<CInventorySlot> m_lSlots;
     int m_nIterator;
-    int m_nReserved;    // +20, not read by the PC code
 
     CGameObject_Inventory();
     ~CGameObject_Inventory();
@@ -83,7 +82,7 @@ public:
     void MoveItemTo(CGameObject_Inventory* pInventory, unsigned short nItemId, unsigned char nCount);
     void CopyAllTo(CGameObject_Inventory* pInventory, int bPlotItems);
     void DisplayInventory();
-    int GetNumOfType(unsigned char nType);
+    int GetNumOfType(unsigned char nType); int GetNumSlots() const { return m_lSlots.num; }
 };
 
 #endif

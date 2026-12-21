@@ -23,6 +23,7 @@
 #define TWODA_WORLDMAPINFO      20
 #define TWODA_GLOBALS           21
 #define TWODA_LEVELUP           28
+#define TWODA_POWERUPITEMS      22
 #define TWODA_SCRIPTLIST        23
 #define TWODA_CUTSCENEFLAGS     26
 #define TWODA_OVERMATERIALS     29
@@ -100,6 +101,7 @@ public:
     C2DA* GetAppearanceTable() { return m_l2DAs[TWODA_APPEARANCE]; }
     C2DA* GetWorldMapInfoTable() { return m_l2DAs[TWODA_WORLDMAPINFO]; }
     C2DA* GetGlobalsTable() { return m_l2DAs[TWODA_GLOBALS]; }
+    C2DA* GetPowerUpTable() { return m_l2DAs[TWODA_POWERUPITEMS]; }
     C2DA* GetStyleSuperListTable() { return m_l2DAs[TWODA_STYLESUPERLIST]; }
     C2DA* GetQuestXPTable() { return m_l2DAs[TWODA_QUESTXP]; }
     C2DA* GetLevelUpTable() { return m_l2DAs[TWODA_LEVELUP]; }

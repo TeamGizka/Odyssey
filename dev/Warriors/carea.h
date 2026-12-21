@@ -163,7 +163,7 @@ public:
     BOOL ResolveSubAreaTransitionsIntersect(const Vector& vFrom, const Vector& vTo, CExoArrayList<CObjectId>* plExited, CExoArrayList<CObjectId>* plEntered);
 
     void SetFogColour(Vector vColour);
-    CAurScene* GetScene() { return m_pScene; }
+    CAurScene* GetScene() { return m_pScene; } void AddGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Add(pGroundPile); } void RemoveGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Remove(pGroundPile); }
     CRoom* GetRoom(int nRoom)
     {
         if (nRoom >= 0 && nRoom < m_nRooms)
