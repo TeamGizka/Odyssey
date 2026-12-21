@@ -103,6 +103,97 @@ CResGFF::CResGFF(unsigned short nResType, char* szFileType,
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x006502D0
 int CResGFF::OnResourceServiced()
 {
@@ -131,20 +222,19 @@ int CResGFF::OnResourceServiced()
 
     unsigned char* pData = (unsigned char*)m_pResource;
     m_pHeader = (CResGFFHeader*)pData;
-    if (m_pHeader->m_nFileType != ((unsigned char)m_szFileType[0] |
-             ((unsigned char)m_szFileType[1] << 8) |
-             ((unsigned char)m_szFileType[2] << 16) |
-             ((unsigned char)m_szFileType[3] << 24)))
+    if (m_pHeader->m_nFileType != ((((((unsigned char)m_szFileType[3] << 8) | (unsigned char)m_szFileType[2]) << 8 |
+             (unsigned char)m_szFileType[1]) << 8) | (unsigned char)m_szFileType[0]))
     {
         m_pHeader = NULL;
+        EXOWARNING(m_szFileType[0] != 0, "CResGFF::OnResourceServiced() File type not set before demanding GFF");
+        EXOWARNING(m_szFileType[0] == 0, "CResGFF::OnResourceServiced() File type does not match");
         return 0;
     }
-    if (m_pHeader->m_nVersion != ((unsigned char)VERSION[0] |
-             ((unsigned char)VERSION[1] << 8) |
-             ((unsigned char)VERSION[2] << 16) |
-             ((unsigned char)VERSION[3] << 24)))
+    if (m_pHeader->m_nVersion != ((((((unsigned char)VERSION[3] << 8) | (unsigned char)VERSION[2]) << 8 |
+             (unsigned char)VERSION[1]) << 8) | (unsigned char)VERSION[0]))
     {
         m_pHeader = NULL;
+        EXOWARNING(FALSE, "CResGFF::OnResourceServiced() GFF is invalid version");
         return 0;
     }
 
@@ -633,96 +723,6 @@ unsigned char* CResGFF::AddDataLayoutList(unsigned int nOldOffset,
     return NULL;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -3000,113 +3000,6 @@ int CResGFF::WriteGFFFile(const CExoString& sFileName, unsigned short nResType)
     return WriteGFFData(file, (unsigned int&)nResType);
 }
 
-// PC 0x00652BA0
-void CResGFF::Pack(unsigned char nFlag, unsigned int nSize)
-{
-    if (m_nFieldIndicesLost == 0 && m_nListIndicesLost == 0)
-    {
-        return;
-    }
-
-    if (m_pHeader == NULL || m_pFieldIndices == NULL ||
-        m_pListIndices == NULL || m_pStructs == NULL || m_pFields == NULL)
-    {
-        return;
-    }
-
-    if (m_nFieldIndicesLost + m_nListIndicesLost <= nSize)
-    {
-        return;
-    }
-
-    if (100 * (m_nFieldIndicesLost + m_nListIndicesLost) /
-            (unsigned int)GetTotalSize() <= nFlag)
-    {
-        return;
-    }
-
-    if (m_nFieldIndicesLost > 0)
-    {
-        unsigned int nNewSize = m_pHeader->m_nFieldIndicesCount -
-                                 m_nFieldIndicesLost;
-        if (nNewSize != 0)
-        {
-            unsigned char* pNew = new unsigned char[nNewSize];
-            unsigned int nNewOffset = 0;
-            for (unsigned int i = 0; i < m_pHeader->m_nStructCount; i++)
-            {
-                if (m_pStructs[i].m_nFieldCount > 1)
-                {
-                    unsigned int nOffset = m_pStructs[i].m_nDataOrDataOffset;
-                    if (nOffset < m_pHeader->m_nFieldIndicesCount &&
-                        m_pHeader->m_nFieldIndicesCount - nOffset >=
-                            4 * m_pStructs[i].m_nFieldCount)
-                    {
-                        memcpy(pNew + nNewOffset, m_pFieldIndices + nOffset,
-                               4 * m_pStructs[i].m_nFieldCount);
-                        m_pStructs[i].m_nDataOrDataOffset = nNewOffset;
-                        nNewOffset += 4 * m_pStructs[i].m_nFieldCount;
-                    }
-                    else
-                    {
-                        m_pStructs[i].m_nDataOrDataOffset = -1;
-                        m_pStructs[i].m_nFieldCount = 0;
-                    }
-                }
-            }
-            delete m_pFieldIndices;
-            m_pFieldIndices = pNew;
-            m_pHeader->m_nFieldIndicesCount = nNewOffset;
-        }
-        else
-        {
-            m_pHeader->m_nFieldIndicesCount = 0;
-        }
-        m_nFieldIndicesLost = 0;
-    }
-
-    if (m_nListIndicesLost > 0)
-    {
-        unsigned int nNewSize = m_pHeader->m_nListIndicesCount -
-                                 m_nListIndicesLost;
-        if (nNewSize != 0)
-        {
-            unsigned char* pNew = new unsigned char[nNewSize];
-            unsigned int nNewOffset = 0;
-            for (unsigned int i = 0; i < m_pHeader->m_nFieldCount; i++)
-            {
-                if (m_pFields[i].m_nType == 15)
-                {
-                    unsigned int nOffset = m_pFields[i].m_nDataOrDataOffset;
-                    if (nOffset < m_pHeader->m_nListIndicesCount &&
-                        m_pHeader->m_nListIndicesCount - nOffset >= 4)
-                    {
-                        unsigned int nListSize =
-                            4 * *(unsigned int*)(m_pListIndices + nOffset);
-                        if (m_pHeader->m_nListIndicesCount - nOffset >=
-                            nListSize + 4)
-                        {
-                            memcpy(pNew + nNewOffset, m_pListIndices + nOffset,
-                                   nListSize + 4);
-                            m_pFields[i].m_nDataOrDataOffset = nNewOffset;
-                            nNewOffset += nListSize + 4;
-                            continue;
-                        }
-                    }
-                    m_pFields[i].m_nDataOrDataOffset = -1;
-                }
-            }
-            delete m_pListIndices;
-            m_pListIndices = pNew;
-            m_pHeader->m_nListIndicesCount = nNewOffset;
-        }
-        else
-        {
-            m_pHeader->m_nListIndicesCount = 0;
-        }
-        m_nListIndicesLost = 0;
-    }
-}
 //
 //
 //
@@ -3473,6 +3366,113 @@ void CResGFF::Pack(unsigned char nFlag, unsigned int nSize)
 //
 //
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00652F20
 int CResGFF::WriteGFFToPointer(void** ppData, int& nSize)
 {
@@ -3535,4 +3535,218 @@ int CResGFF::WriteGFFToPointer(void** ppData, int& nSize)
 
     EXOASSERT(nOffset == nSize);
     return 1;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00652BA0
+void CResGFF::Pack(unsigned char nFlag, unsigned int nSize)
+{
+    if (m_nFieldIndicesLost == 0 && m_nListIndicesLost == 0)
+    {
+        return;
+    }
+
+    if (m_pHeader == NULL || m_pFieldIndices == NULL ||
+        m_pListIndices == NULL || m_pStructs == NULL || m_pFields == NULL)
+    {
+        return;
+    }
+
+    if (m_nFieldIndicesLost + m_nListIndicesLost <= nSize)
+    {
+        return;
+    }
+
+    if (100 * (m_nFieldIndicesLost + m_nListIndicesLost) /
+            (unsigned int)GetTotalSize() <= nFlag)
+    {
+        return;
+    }
+
+    if (m_nFieldIndicesLost > 0)
+    {
+        unsigned int nNewSize = m_pHeader->m_nFieldIndicesCount -
+                                 m_nFieldIndicesLost;
+        if (nNewSize != 0)
+        {
+            unsigned char* pNew = new unsigned char[nNewSize];
+            unsigned int nNewOffset = 0;
+            for (unsigned int i = 0; i < m_pHeader->m_nStructCount; i++)
+            {
+                if (m_pStructs[i].m_nFieldCount > 1)
+                {
+                    unsigned int nOffset = m_pStructs[i].m_nDataOrDataOffset;
+                    if (nOffset < m_pHeader->m_nFieldIndicesCount &&
+                        m_pHeader->m_nFieldIndicesCount - nOffset >=
+                            4 * m_pStructs[i].m_nFieldCount)
+                    {
+                        memcpy(pNew + nNewOffset, m_pFieldIndices + nOffset,
+                               4 * m_pStructs[i].m_nFieldCount);
+                        m_pStructs[i].m_nDataOrDataOffset = nNewOffset;
+                        nNewOffset += 4 * m_pStructs[i].m_nFieldCount;
+                    }
+                    else
+                    {
+                        m_pStructs[i].m_nDataOrDataOffset = -1;
+                        m_pStructs[i].m_nFieldCount = 0;
+                    }
+                }
+            }
+            EXOWARNING(nNewOffset == m_pHeader->m_nFieldIndicesCount - m_nFieldIndicesLost, NULL);
+            delete m_pFieldIndices;
+            m_nFieldIndicesAlloc = m_pHeader->m_nFieldIndicesCount - m_nFieldIndicesLost;
+            m_pFieldIndices = pNew;
+            m_pHeader->m_nFieldIndicesCount = nNewOffset;
+        }
+        else
+        {
+            m_pHeader->m_nFieldIndicesCount = 0;
+        }
+        m_nFieldIndicesLost = 0;
+    }
+
+    if (m_nListIndicesLost > 0)
+    {
+        unsigned int nNewSize = m_pHeader->m_nListIndicesCount - m_nListIndicesLost;
+        if (nNewSize != 0)
+        {
+            unsigned char* pNew = new unsigned char[nNewSize];
+            unsigned int nNewOffset = 0;
+            for (unsigned int i = 0; i < m_pHeader->m_nFieldCount; i++)
+            {
+                if (m_pFields[i].m_nType == 15)
+                {
+                    unsigned int nOffset = m_pFields[i].m_nDataOrDataOffset;
+                    if (nOffset < m_pHeader->m_nListIndicesCount &&
+                        m_pHeader->m_nListIndicesCount - nOffset >= 4)
+                    {
+                        unsigned int nListSize =
+                            4 * *(unsigned int*)(m_pListIndices + nOffset);
+                        if (m_pHeader->m_nListIndicesCount - nOffset >=
+                            nListSize + 4)
+                        {
+                            memcpy(pNew + nNewOffset, m_pListIndices + nOffset,
+                                   nListSize + 4);
+                            m_pFields[i].m_nDataOrDataOffset = nNewOffset;
+                            nNewOffset += nListSize + 4;
+                            continue;
+                        }
+                    }
+                    m_pFields[i].m_nDataOrDataOffset = -1;
+                }
+            }
+            EXOWARNING(nNewOffset == m_pHeader->m_nListIndicesCount - m_nListIndicesLost, NULL);
+            delete m_pListIndices;
+            m_nListIndicesAlloc = m_pHeader->m_nListIndicesCount - m_nListIndicesLost;
+            m_pListIndices = pNew;
+            m_pHeader->m_nListIndicesCount = nNewOffset;
+        }
+        else
+        {
+            m_pHeader->m_nListIndicesCount = 0;
+        }
+        m_nListIndicesLost = 0;
+    }
 }

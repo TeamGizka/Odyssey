@@ -167,43 +167,6 @@ CGrid::CGrid()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00475DB0
 BOOL CGrid::Init(int nRows, int nColumns, float fCellSize, float fOriginX, float fOriginY, unsigned char* pCosts)
 {
@@ -214,7 +177,41 @@ BOOL CGrid::Init(int nRows, int nColumns, float fCellSize, float fOriginX, float
 
     m_nCells = nRows * nColumns;
     m_pCosts = new unsigned char[m_nCells];
-    if (m_pCosts == NULL)
+    BOOL bResult;
+    if (m_pCosts != NULL)
+    {
+        m_nRows = nRows;
+        m_nColumns = nColumns;
+        m_pBlocked = new unsigned long[(m_nCells + 31) >> 5];
+        memset(m_pBlocked, 0, ((m_nCells + 31) >> 5) * sizeof(unsigned long));
+
+        float fCellWidth = fCellSize * 1.7320508f;
+        m_fWidth = (m_nColumns + 0.5f) * fCellWidth;
+        m_fHeight = (m_nRows * 1.5f + 0.5f) * fCellSize;
+        m_fCellSize = fCellSize;
+        m_fOriginX = fOriginX;
+        m_fOriginY = fOriginY;
+        m_fHalfCellWidth = fCellWidth * 0.5f;
+        m_fHalfCellSize = fCellSize * 0.5f;
+
+        for (int nRow = 0; nRow < m_nRows; nRow++)
+        {
+            for (int nColumn = 0; nColumn < m_nColumns; nColumn++)
+            {
+                int nCell = nColumn + nRow * m_nColumns;
+                if (pCosts[nCell] < PATH_COST_MAX)
+                {
+                    m_pCosts[nCell] = pCosts[nCell] + 1;
+                }
+                else
+                {
+                    m_pCosts[nCell] = pCosts[nCell];
+                }
+            }
+        }
+        bResult = TRUE;
+    }
+    else
     {
         m_nRows = 0;
         m_nColumns = 0;
@@ -225,38 +222,10 @@ BOOL CGrid::Init(int nRows, int nColumns, float fCellSize, float fOriginX, float
         m_fCellSize = 0.0f;
         m_fHalfCellSize = 0.0f;
         m_fHalfCellWidth = 0.0f;
+        bResult = FALSE;
         g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CGrid::CGrid():  Could not allocate memory for cell list.");
-        return FALSE;
     }
-
-    m_nRows = nRows;
-    m_nColumns = nColumns;
-    m_pBlocked = new unsigned long[(m_nCells + 31) >> 5];
-    memset(m_pBlocked, 0, ((m_nCells + 31) >> 5) * sizeof(unsigned long));
-
-    float fCellWidth = fCellSize * 1.7320508f;
-    m_fCellSize = fCellSize;
-    m_fWidth = (m_nColumns + 0.5f) * fCellWidth;
-    m_fOriginX = fOriginX;
-    m_fOriginY = fOriginY;
-    m_fHeight = (m_nRows * 1.5f + 0.5f) * fCellSize;
-    m_fHalfCellWidth = fCellWidth * 0.5f;
-    m_fHalfCellSize = fCellSize * 0.5f;
-
-    for (int nRow = 0; nRow < m_nRows; nRow++)
-    {
-        for (int nColumn = 0; nColumn < m_nColumns; nColumn++)
-        {
-            int nCell = nColumn + nRow * m_nColumns;
-            unsigned char nCost = pCosts[nCell];
-            if (nCost < PATH_COST_MAX)
-            {
-                nCost++;
-            }
-            m_pCosts[nCell] = nCost;
-        }
-    }
-    return TRUE;
+    return bResult;
 }
 
 // PC 0x00475F30
@@ -568,34 +537,60 @@ Vector CGrid::GetCenterOfCell(unsigned long nCell)
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00476040
 Vector CGrid::GetVertexOfCell(unsigned long nCell, int nVertex)
 {
-    Vector vCenter = GetCenterOfCell(nCell);
-    Vector vVertex = vCenter;
+    Vector vVertex;
+    vVertex = GetCenterOfCell(nCell);
     switch (nVertex)
     {
     case 0:
-        vVertex.m_fY = vCenter.m_fY + m_fCellSize;
+        vVertex.m_fY += m_fCellSize;
         break;
     case 1:
-        vVertex.m_fX = vCenter.m_fX + m_fHalfCellWidth;
-        vVertex.m_fY = vCenter.m_fY + m_fHalfCellSize;
+        vVertex.m_fX += m_fHalfCellWidth;
+        vVertex.m_fY += m_fHalfCellSize;
         break;
     case 2:
-        vVertex.m_fX = vCenter.m_fX + m_fHalfCellWidth;
-        vVertex.m_fY = vCenter.m_fY - m_fHalfCellSize;
+        vVertex.m_fX += m_fHalfCellWidth;
+        vVertex.m_fY -= m_fHalfCellSize;
         break;
     case 3:
-        vVertex.m_fY = vCenter.m_fY - m_fCellSize;
+        vVertex.m_fY -= m_fCellSize;
         break;
     case 4:
-        vVertex.m_fX = vCenter.m_fX - m_fHalfCellWidth;
-        vVertex.m_fY = vCenter.m_fY - m_fHalfCellSize;
+        vVertex.m_fX -= m_fHalfCellWidth;
+        vVertex.m_fY -= m_fHalfCellSize;
         break;
     case 5:
-        vVertex.m_fX = vCenter.m_fX - m_fHalfCellWidth;
-        vVertex.m_fY = vCenter.m_fY + m_fHalfCellSize;
+        vVertex.m_fX -= m_fHalfCellWidth;
+        vVertex.m_fY += m_fHalfCellSize;
         break;
     default:
         EXOASSERTMSG(nVertex < 6, "Bad Vertex in GetVertexOfCell");
@@ -1742,58 +1737,11 @@ CPathInfo::CPathInfo()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00476F80
 void CPathInfo::SetNonSearchDestination(Vector& vDestination)
 {
-    if (g_pAppBase->GetCampaign()->m_pPathEngine->m_pGrid->GetCellAtPoint(vDestination.m_fX, vDestination.m_fY, FALSE) != (unsigned long)-1)
+    CGrid* pGrid = g_pAppBase->GetCampaign()->m_pPathEngine->m_pGrid;
+    if (pGrid->GetCellAtPoint(vDestination.m_fX, vDestination.m_fY, FALSE) != (unsigned long)-1)
     {
         g_pAppBase->GetCampaign()->m_pPathEngine->ClearPathInfo(this);
         vDestination.m_fZ = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vDestination, FALSE, FALSE);
@@ -2094,12 +2042,6 @@ unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
     return PATHFIND_FAILED;
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //

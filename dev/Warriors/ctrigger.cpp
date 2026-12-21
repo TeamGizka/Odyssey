@@ -381,7 +381,6 @@ void CTrigger::Deactivate(int bKeepActive)
 //
 //
 //
-//
 // PC 0x004FD870
 void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay)
 {
@@ -800,7 +799,6 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
 //
 //
 //
-//
 // PC 0x004FB5B0
 void CTrigger::OnEnterAreaTransition()
 {
@@ -825,7 +823,8 @@ void CTrigger::OnEnterAreaTransition()
     }
     if (m_nRandomEncounter)
     {
-        if (rand() % 2)
+        int nRandom = rand() % 2;
+        if (nRandom)
         {
             CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
             int nGroup = GetMissionGroup(pArea->m_sTag, GetLinkedToArea());
@@ -835,9 +834,17 @@ void CTrigger::OnEnterAreaTransition()
                 return;
             }
             EXOWARNING(FALSE, "CTrigger::OnEnterAreaTransition(): Couldn't find from-area/to-area combination in mgrandom.2da");
+            g_pAppBase->GetCampaign()->SetPendingNewArea(GetLinkedToArea(), sWaypoint);
+        }
+        else
+        {
+            g_pAppBase->GetCampaign()->SetPendingNewArea(GetLinkedToArea(), sWaypoint);
         }
     }
-    g_pAppBase->GetCampaign()->SetPendingNewArea(GetLinkedToArea(), sWaypoint);
+    else
+    {
+        g_pAppBase->GetCampaign()->SetPendingNewArea(GetLinkedToArea(), sWaypoint);
+    }
 }
 
 // PC 0x004FAE20
@@ -1175,118 +1182,13 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x004FB050
 int CTrigger::GetMissionGroup(const CExoString& sFromArea, const CExoString& sToArea)
 {
     CExoString sFrom;
     int nRow = 0;
     CExoString sTo;
-    C2DA* p2DA = new C2DA(CResRef("mgrandom"), FALSE);
+    C2DA* p2DA = new C2DA("mgrandom", FALSE);
     int nGroup;
     if (p2DA && p2DA->Load2DArray())
     {
@@ -1301,10 +1203,10 @@ int CTrigger::GetMissionGroup(const CExoString& sFromArea, const CExoString& sTo
                     break;
                 }
                 pTable->GetCExoStringEntry(nRow, 0, &sFrom);
-                if (sFromArea == sFrom)
+                if (sFrom == sFromArea)
                 {
                     pTable->GetCExoStringEntry(nRow, 1, &sTo);
-                    if (sToArea == sTo && !p2DA->GetINTEntry(nRow, 3, &nGroup))
+                    if (sTo == sToArea && !p2DA->GetINTEntry(nRow, 3, &nGroup))
                     {
                         nGroup = -1;
                     }

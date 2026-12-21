@@ -202,7 +202,7 @@ void CGameOptions::LoadDamageModifiers()
     CExoString sDamageFromPC("DamageFromPC");
     CExoString sMinigame("Minigame");
 
-    C2DA* p2DA = new C2DA(CResRef("diffmodify"), FALSE);
+    C2DA* p2DA = new C2DA("diffmodify", FALSE);
     if (p2DA && p2DA->Load2DArray())
     {
         for (int i = 0; i < GAMEOPTIONS_NUM_DIFFICULTIES; i++)
