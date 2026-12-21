@@ -3646,7 +3646,7 @@ void CGuiListBox::OrganizeControls()
         }
         else
         {
-            CGuiLabel* pLabel = m_lItems.element[0]->AsLabel();
+            CGuiLabel* pLabel = m_lItems[0]->AsLabel();
             if (pLabel)
             {
                 int nFontHeight = pLabel->m_cText.GetFontHeight();

@@ -463,7 +463,7 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
         for (m_nCurrentStyleIndex = 0; m_nCurrentStyleIndex < m_lStyles.num; m_nCurrentStyleIndex++)
         {
             if (m_lStyles[m_nCurrentStyleIndex]->IsValid() &&
-                (m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_THOUSAND_CUTS || m_lStyles.element[m_nCurrentStyleIndex]->m_nStyle == STYLE_LEAPING_TIGER ||
+                (m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_THOUSAND_CUTS || m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_LEAPING_TIGER ||
                  m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_RESERVED25 || m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_LEGENDARY_STRIKE))
             {
                 break;

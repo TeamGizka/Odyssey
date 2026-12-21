@@ -840,7 +840,7 @@ void CGemRepository::LoadGem2DA()
                 m_lGems[nGemId].m_nGemId = nGemId;
                 m_lGems[nGemId].m_nItemId = nItem;
                 pItems->GetINTEntry(nItem, ITEMS_COLUMN_COST, &nValue);
-                m_lGems.element[nGemId].m_nPrice = nValue;
+                m_lGems[nGemId].m_nPrice = nValue;
                 pItems->GetCExoStringEntry(nItem, ITEMS_COLUMN_MODEL, &sValue);
                 m_lGems[nGemId].SetModel(sValue);
                 pItems->GetINTEntry(nItem, ITEMS_COLUMN_NAME, &nValue);
