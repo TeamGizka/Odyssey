@@ -1147,29 +1147,33 @@ void CGuiJournal::LoadJournal()
     m_lbTasks.ClearItems();
     cExtent = m_lbQuests.m_cItemExtent;
     cExtent.m_nHeight = 25;
-    int nQuests = m_pJournal->m_lstQuests.num;
     CGuiLabelHilight* pProto = (CGuiLabelHilight*)m_lbQuests.m_pProtoItem;
+    int nQuests = m_pJournal->m_lstQuests.num;
     lControls.SetSize(0);
     for (int nQuest = nQuests - 1; nQuest >= 0; nQuest--)
     {
         CQuest* pQuest = m_pJournal->GetQuest(nQuest, TRUE);
-        BOOL bShow;
+        BOOL bHide;
+        BOOL bFiltered;
         switch (m_nFilter)
         {
             case JOURNAL_FILTER_SIDE:
-                bShow = pQuest->m_bActive && !pQuest->m_bComplete && !pQuest->m_bMainQuest;
+                bFiltered = pQuest->m_bComplete || pQuest->m_bMainQuest;
+                bHide = !pQuest->m_bActive || pQuest->m_bComplete || bFiltered;
                 break;
             case JOURNAL_FILTER_MAIN:
-                bShow = pQuest->m_bActive && !pQuest->m_bComplete && pQuest->m_bMainQuest;
+                bFiltered = pQuest->m_bComplete || !pQuest->m_bMainQuest;
+                bHide = !pQuest->m_bActive || pQuest->m_bComplete || bFiltered;
                 break;
             case JOURNAL_FILTER_COMPLETE:
-                bShow = pQuest->m_bComplete;
+                bHide = !pQuest->m_bComplete;
                 break;
             default:
-                bShow = pQuest->m_bActive && !pQuest->m_bComplete;
+                bFiltered = pQuest->m_bComplete;
+                bHide = !pQuest->m_bActive || pQuest->m_bComplete || bFiltered;
                 break;
         }
-        if (bShow)
+        if (!bHide)
         {
             CExoString sName = pQuest->m_lsName.GetString(m_nGender);
             if (sName > NULL)
@@ -1177,13 +1181,18 @@ void CGuiJournal::LoadJournal()
                 CGuiLabelHilight* pLabel = new CGuiLabelHilight();
                 pLabel->Initialize(cExtent, pProto);
                 pLabel->m_nUserData = nQuest;
-                pLabel->m_cText.m_cParams.SetText(sName);
+                CGuiTextParams* pParams = &pLabel->m_cText.m_cParams;
+                pParams->SetText(sName);
                 cExtent.m_nHeight = pLabel->m_cText.GetIdealHeight(-1);
                 if (pQuest->m_bUpdated && !pQuest->m_bComplete)
                 {
-                    pLabel->m_cText.m_cParams.m_bHilightText = TRUE;
+                    pParams->m_bHilightText = TRUE;
+                    pLabel->SetExtent(cExtent);
                 }
-                pLabel->SetExtent(cExtent);
+                else
+                {
+                    pLabel->SetExtent(cExtent);
+                }
                 pLabel->SetExtent(cExtent);
                 pLabel->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiJournal::OnQuestSelect);
                 lControls.Add(pLabel);

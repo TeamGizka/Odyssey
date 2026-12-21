@@ -148,9 +148,14 @@ void CPanelMaster::FillGamesList()
     HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
     if (hFind != INVALID_HANDLE_VALUE)
     {
-        do
+        BOOL bFound = TRUE;
+        while (bFound == TRUE)
         {
-            if (cFindData.cFileName[0] != '.')
+            if (cFindData.cFileName[0] == '.')
+            {
+                bFound = FindNextFile(hFind, &cFindData);
+            }
+            else
             {
                 strcpy(szFileName, cFindData.cFileName);
                 int nLength = strlen(szFileName);
@@ -161,7 +166,7 @@ void CPanelMaster::FillGamesList()
                     CGuiText* pText = &pEntry->m_cText;
                     if (pText != NULL)
                     {
-                        CGuiTextParams* pParams = &pText->m_cParams;
+                        CGuiTextParams* pParams = &pEntry->m_cText.m_cParams;
                         if (pParams != NULL)
                         {
                             pParams->SetText(CExoString(szFileName, nLength));
@@ -186,9 +191,9 @@ void CPanelMaster::FillGamesList()
                     pEntry->AddEvent(GUIEVENT_SELECT_UP, this, (PFNGUIEVENT)&CPanelMaster::OnAccept);
                     lSaves.Add(pEntry);
                 }
+                bFound = FindNextFile(hFind, &cFindData);
             }
         }
-        while (FindNextFile(hFind, &cFindData));
         FindClose(hFind);
     }
     SortSaves(lSaves, FALSE, FALSE);

@@ -436,15 +436,15 @@ void CPanelConversationEntry::ResizePanel(float fDuration)
         }
         cPanelExtent.m_nHeight = nHeight;
         cListExtent.m_nHeight = nHeight - m_nListBottomMargin - m_nListTop;
-        nIdealHeight = max(cListExtent.m_nHeight, nIdealHeight);
+        int nItemHeight = max(cListExtent.m_nHeight, nIdealHeight);
 
 
 
 
         CGuiExtent cItemExtent = pControl->m_cExtent;
-        cItemExtent.m_nHeight = nIdealHeight;
+        cItemExtent.m_nHeight = nItemHeight;
         pControl->SetExtent(cItemExtent);
-        m_lbEntry.m_bItemsOversized = nIdealHeight > cListExtent.m_nHeight;
+        m_lbEntry.m_bItemsOversized = nItemHeight > cListExtent.m_nHeight;
 
         m_cEventScheduler.AddEventMove(m_cExtent, cPanelExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
         m_lbEntry.m_cEventScheduler.AddEventMove(m_lbEntry.m_cExtent, cListExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);

@@ -1882,6 +1882,7 @@ void SingleEmitter::Update(float fTimeStep)
     MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
     int nParticles = (int)m_fBirthRate;
     int nActive = m_lstActive.m_nCount;
+    Particle* pParticle;
     if (nParticles != 0)
     {
         int nPositions = pNode->m_lstBatchPositions.m_nCount;
@@ -1896,7 +1897,7 @@ void SingleEmitter::Update(float fTimeStep)
                 }
                 for (int i = 0; i < nCount; i++)
                 {
-                    Particle* pParticle = GetNewParticle(fTimeStep, 1.0f);
+                    pParticle = GetNewParticle(fTimeStep, 1.0f);
                     if (pParticle != 0)
                     {
                         pParticle->m_vPosition = m_qOrientation * pNode->m_lstBatchPositions[i] + m_vOrigin;
@@ -1906,7 +1907,7 @@ void SingleEmitter::Update(float fTimeStep)
             }
             else
             {
-                Particle* pParticle = GetNewParticle(fTimeStep, 1.0f);
+                pParticle = GetNewParticle(fTimeStep, 1.0f);
                 if (pParticle != 0)
                 {
                     m_lstActive.Add(pParticle);
@@ -1917,15 +1918,12 @@ void SingleEmitter::Update(float fTimeStep)
         {
             if (nPositions != 0)
             {
-                if (nParticles >= nPositions)
+                int nCount = min(nParticles, nPositions);
+                if (nActive < nCount)
                 {
-                    nParticles = nPositions;
-                }
-                if (nActive < nParticles)
-                {
-                    for (int i = nActive; i < nParticles; i++)
+                    for (int i = nActive; i < nCount; i++)
                     {
-                        Particle* pParticle = GetNewParticle(fTimeStep, 1.0f);
+                        pParticle = GetNewParticle(fTimeStep, 1.0f);
                         if (pParticle != 0)
                         {
                             pParticle->m_vPosition = m_qOrientation * pNode->m_lstBatchPositions[i] + m_vOrigin;
@@ -1933,13 +1931,14 @@ void SingleEmitter::Update(float fTimeStep)
                         }
                     }
                 }
-                else if (nActive > nParticles)
+                else
                 {
-                    for (int i = nActive; i > nParticles; i--)
+                    while (nActive > nCount)
                     {
-                        Particle* pParticle = m_lstActive[i - 1];
-                        m_lstActive.DelIndex(i - 1);
+                        Particle* pParticle = m_lstActive[nActive - 1];
+                        m_lstActive.DelIndex(nActive - 1);
                         AddDeadParticle(pParticle);
+                        nActive--;
                     }
                 }
             }
@@ -1948,11 +1947,12 @@ void SingleEmitter::Update(float fTimeStep)
     }
     else
     {
-        for (int i = nActive; i > 0; i--)
+        while (nActive > 0)
         {
-            Particle* pParticle = m_lstActive[i - 1];
-            m_lstActive.DelIndex(i - 1);
+            Particle* pParticle = m_lstActive[nActive - 1];
+            m_lstActive.DelIndex(nActive - 1);
             AddDeadParticle(pParticle);
+            nActive--;
         }
     }
 }

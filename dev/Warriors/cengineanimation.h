@@ -54,7 +54,7 @@ class CEngineAnimation
 {
 public:
     CEngineAnimation(int nBlendType, float fTime);
-    ~CEngineAnimation() {}
+    ~CEngineAnimation();
 
     virtual void Update() = 0;
 

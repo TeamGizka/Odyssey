@@ -27,11 +27,11 @@ CEngineAnimation::CEngineAnimation(int nBlendType, float fTime)
     m_bFinished = FALSE;
 }
 
-//
-//
-//
-//
-//
+// PC 0x004543A0
+CEngineAnimation::~CEngineAnimation()
+{
+}
+
 //
 //
 //

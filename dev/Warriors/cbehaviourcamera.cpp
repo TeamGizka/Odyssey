@@ -832,17 +832,20 @@ int CCameraKingdom::Control(float fTimeStep)
             return 1;
         }
         Vector vCamera = m_pCamera->GetPosition();
+        Vector vPosition;
         if (m_bOrbiting)
         {
-            m_pCamera->SetPosition(m_vOrbitPosition);
+            vPosition = m_vOrbitPosition;
         }
         else
         {
             Vector vDesired;
             vDesired = GetCameraPosition(vCamera, FALSE);
-            g_pAppBase->GetCampaign()->GetPlayerCreature()->GetStatus(STATUS_FOCUS_MODE);
-            m_pCamera->SetPosition(InterpolatePosition(fTimeStep, vDesired, 400.0f, 20.0f));
+            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            pPlayer->GetStatus(STATUS_FOCUS_MODE);
+            vPosition = InterpolatePosition(fTimeStep, vDesired, 400.0f, 20.0f);
         }
+        m_pCamera->SetPosition(vPosition);
         PointToTarget(fTimeStep);
     }
     return 1;

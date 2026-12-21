@@ -1998,9 +1998,6 @@ void CArea::PreLoadVOBanks()
 }
 delete pGFF;
 }
-//
-//
-//
 // PC 0x004AE210
 void CArea::SaveFogOfWar(CResStruct* pStruct, CResGFF* pRes)
 {
@@ -2053,11 +2050,18 @@ void CArea::Update()
 
     // The rooms follow the listener: the camera or the player
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    Vector vPosition = pCampaign->GetHexGridSize() ? g_pAppBase->GetCampaign()->m_pCamera->GetPosition() : pPlayer->m_cPositional.m_vPosition;
+    Vector vPosition;
+    if (g_pAppBase->GetCampaign()->GetHexGridSize() > 0)
+    {
+        vPosition = g_pAppBase->GetCampaign()->m_pCamera->GetPosition();
+    }
+    else
+    {
+        vPosition = pPlayer->m_cPositional.m_vPosition;
+    }
     Vector vMoved;
     vMoved = m_vLastPosition - vPosition;
-    if ((m_pCurrentRoom == NULL || vMoved * vMoved >= 0.0025f) && ShouldCutsceneUpdateRooms() && pPlayer->GetCombatState() == 0)
+    if ((m_pCurrentRoom == NULL || vMoved * vMoved >= 0.05f * 0.05f) && ShouldCutsceneUpdateRooms() && pPlayer->GetCombatState() == 0)
     {
         int nRoom = GetRoomIndex(vPosition);
         CRoom* pRoom = GetRoom(nRoom);
@@ -2074,7 +2078,8 @@ void CArea::Update()
             }
             if (m_pCurrentRoom->GetEnvironmentModel())
             {
-                m_pCurrentRoom->GetEnvironmentModel()->SetPosition(g_pAppBase->GetCampaign()->m_pCamera->GetPosition());
+                Vector vCamera = g_pAppBase->GetCampaign()->m_pCamera->GetPosition();
+                m_pCurrentRoom->GetEnvironmentModel()->SetPosition(vCamera);
             }
         }
     }
@@ -2776,11 +2781,6 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
         cRoom.SetRain(cRain);
     }
 }
-//
-//
-//
-//
-//
 //
 //
 //

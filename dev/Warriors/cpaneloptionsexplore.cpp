@@ -324,7 +324,7 @@ int CPanelOptionsController::GetActionForStrRef(unsigned long nStrRef, int nMode
     {
         for (int nAction = 0; nAction < CONTROL_NUM_COMBAT_ACTIONS; nAction++)
         {
-            if (GetActionStrRef(nAction, CONTROL_MODE_COMBAT) == nStrRef)
+            if (GetActionStrRef(nAction, nMode) == nStrRef)
             {
                 return nAction;
             }
@@ -334,7 +334,7 @@ int CPanelOptionsController::GetActionForStrRef(unsigned long nStrRef, int nMode
     {
         for (int nAction = 0; nAction < CONTROL_NUM_EXPLORE_ACTIONS; nAction++)
         {
-            if (GetActionStrRef(nAction, CONTROL_MODE_EXPLORE) == nStrRef)
+            if (GetActionStrRef(nAction, nMode) == nStrRef)
             {
                 return nAction;
             }
@@ -355,11 +355,11 @@ void CPanelOptionsController::ControlSchemePressed(CGuiControl* pControl, long n
             {
                 if (m_nMode == CONTROL_MODE_EXPLORE)
                 {
-                    m_anExploreActions[nButton] = GetActionForStrRef(m_aActionButtons[nButton].m_cText.m_cParams.m_nStrRef, CONTROL_MODE_EXPLORE);
+                    m_anExploreActions[nButton] = GetActionForStrRef(m_aActionButtons[nButton].m_cText.m_cParams.m_nStrRef, m_nMode);
                 }
                 else if (m_nMode == CONTROL_MODE_COMBAT)
                 {
-                    m_anCombatActions[nButton] = GetActionForStrRef(m_aActionButtons[nButton].m_cText.m_cParams.m_nStrRef, CONTROL_MODE_COMBAT);
+                    m_anCombatActions[nButton] = GetActionForStrRef(m_aActionButtons[nButton].m_cText.m_cParams.m_nStrRef, m_nMode);
                 }
             }
             m_pManager->AddPanel(m_pNewButton, 1, 1);

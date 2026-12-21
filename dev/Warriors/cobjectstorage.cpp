@@ -275,32 +275,19 @@ void CObjectStorageLists::CalculateRoom()
 void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, CObjectId* pList, int nMax, int bSelectable)
 {
     float afDistance[OBJECTSTORAGE_MAX_NEAREST];
-    float fX;
-    float fY;
-    float fZ;
-
+    Vector vTarget;
     if (nMax > OBJECTSTORAGE_MAX_NEAREST)
     {
         nMax = OBJECTSTORAGE_MAX_NEAREST;
     }
-
     int nEntry;
     BOOL bWalkTo = FALSE;
     float fRadius = 0.0f;
-
-    if (nMax > 0)
+    for (nEntry = 0; nEntry < nMax; nEntry++)
     {
-        float fMaxDistance = fRange * fRange + 1.0f;
-        for (nEntry = 0; nEntry < nMax; nEntry++)
-        {
-            afDistance[nEntry] = fMaxDistance;
-        }
-        for (nEntry = 0; nEntry < nMax; nEntry++)
-        {
-            pList[nEntry] = CObjectId::INVALID_ID;
-        }
+        afDistance[nEntry] = fRange * fRange + 1.0f;
+        pList[nEntry] = CObjectId::INVALID_ID;
     }
-
     for (unsigned int nObject = 0; nObject < m_nStaticList + m_nDynamicList; nObject++)
     {
         CGameObject* pObject = m_pObjects[nObject];
@@ -308,7 +295,6 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
         {
             continue;
         }
-
         if (bSelectable == TRUE)
         {
             if (pObject->AsCCreature())
@@ -326,22 +312,17 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
                 }
             }
         }
-
         if (!pObject->GetPositional())
         {
             continue;
         }
-
         if (pObject->AsCArtPlaceable())
         {
             CWalkToPoint* pWalkTo = pObject->AsCArtPlaceable()->GetNearestWalkTo(vPosition);
             if (pWalkTo)
             {
                 Quaternion qOrientation = pObject->AsCArtPlaceable()->m_cAnimBase.GetModel(255)->GetOrientation();
-                Vector vWalkTo = pWalkTo->GetWorldPosition(pObject->GetPosition(), qOrientation);
-                fX = vWalkTo.m_fX;
-                fY = vWalkTo.m_fY;
-                fZ = vWalkTo.m_fZ;
+                vTarget = pWalkTo->GetWorldPosition(pObject->GetPosition(), qOrientation);
                 fRadius = 0.0f;
                 if (((CResFSM*)pObject->AsCArtPlaceable()->m_pResArtPlaceable)->m_cFSM.m_nClass == 1)
                 {
@@ -355,16 +336,12 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
                 {
                     continue;
                 }
-                fX = pObject->GetPosition().m_fX;
-                fY = pObject->GetPosition().m_fY;
-                fZ = pObject->GetPosition().m_fZ;
+                vTarget = pObject->GetPosition();
             }
         }
         else if (pObject->AsCCreature())
         {
-            fX = pObject->GetPosition().m_fX;
-            fY = pObject->GetPosition().m_fY;
-            fZ = pObject->GetPosition().m_fZ;
+            vTarget = pObject->GetPosition();
             if (pObject->GetId() == g_pAppBase->GetCampaign()->GetPlayerCreature()->GetSelectedObjectId())
             {
                 fRadius = pObject->AsCCreature()->GetPersonalSpace() * 2.0f;
@@ -376,17 +353,17 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
         }
         else
         {
-            fX = pObject->GetPosition().m_fX;
-            fY = pObject->GetPosition().m_fY;
-            fZ = pObject->GetPosition().m_fZ;
+            vTarget = pObject->GetPosition();
         }
-
-        float fDistance = (vPosition.m_fZ - fZ) * (vPosition.m_fZ - fZ) +
-                          (vPosition.m_fX - fX) * (vPosition.m_fX - fX) +
-                          (vPosition.m_fY - fY) * (vPosition.m_fY - fY);
+        float fZ = (vPosition.m_fZ - vTarget.m_fZ);
+        float fY = (vPosition.m_fY - vTarget.m_fY);
+        float fX = (vPosition.m_fX - vTarget.m_fX);
+        float fDistance = fZ * fZ;
+        fDistance += fX * fX;
+        fDistance += fY * fY;
         if (fRadius > 0.0f)
         {
-            fDistance = (float)sqrt(fDistance) - fRadius;
+            fDistance = (float)fastsqrt(fDistance) - fRadius;
             if (fDistance > 0.0f)
             {
                 fDistance = fDistance * fDistance;
@@ -396,15 +373,20 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
                 fDistance = 0.0f;
             }
         }
-
         if (bWalkTo && !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)) &&
-            pObject->AsCArtPlaceable() &&
-            ((CResFSM*)pObject->AsCArtPlaceable()->m_pResArtPlaceable)->m_cFSM.m_nClass == 1 &&
-            g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bPlaceableInUseRange)
+                pObject->AsCArtPlaceable() &&
+                ((CResFSM*)pObject->AsCArtPlaceable()->m_pResArtPlaceable)->m_cFSM.m_nClass == 1 &&
+                g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bPlaceableInUseRange)
         {
-            pObject->AsCArtPlaceable()->m_bInUseRange = fDistance < 225.0f;
+            if (fDistance < 225.0f)
+            {
+                pObject->AsCArtPlaceable()->m_bInUseRange = TRUE;
+            }
+            else
+            {
+                pObject->AsCArtPlaceable()->m_bInUseRange = FALSE;
+            }
         }
-
         for (nEntry = 0; nEntry < nMax - 1; nEntry++)
         {
             if (fDistance < afDistance[nEntry])
@@ -419,6 +401,24 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x0045F7B0
 int CObjectStorageLists::GetAllInRange(const Vector& vPosition, float fRange, CObjectId** ppList, int bUpdateable, int bFlat)
 {
@@ -922,7 +922,6 @@ CObjectId CObjectStorageLists::GetNearest(const Vector& vPosition, float fRange,
     return aList[nNth];
 }
 
-//
 //
 //
 //
