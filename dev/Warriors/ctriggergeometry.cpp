@@ -177,10 +177,8 @@ BOOL CTriggerGeometry::IntersectTrigger(const Vector& vStart, const Vector& vEnd
                 *pvIntersection = vIntersection;
             if (pvNormal)
             {
-                Vector* pPoint = &pVertices[i];
-                Vector* pNextPoint = &pVertices[nNext];
-                float fX = pNextPoint->m_fX - pPoint->m_fX;
-                *pvNormal = Vector(pNextPoint->m_fY - pPoint->m_fY, -fX, 0.0f);
+                Vector vEdge = pVertices[nNext] - pVertices[i];
+                *pvNormal = Vector(vEdge.m_fY, -vEdge.m_fX, 0.0f);
                 pvNormal->FastNormalize();
             }
             break;

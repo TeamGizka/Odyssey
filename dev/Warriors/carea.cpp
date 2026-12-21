@@ -41,6 +41,7 @@ char* szGlobalPerformanceINI = "OVERRIDE4:gg_performance";
 
 // The layout an artist loads in place of the area's own
 extern CExoString g_strArtOverrideINI;
+extern CAurScene* g_pScene;
 int g_bOverrideStartPosition = FALSE;
 Vector g_vPlayerStartPosition;
 // The trace of the area loading steps (empty in this build)
@@ -276,7 +277,6 @@ void CArea::LoadGlobalPerformanceSettings(const CExoString& sAreaTag)
     CAurRenderOptions::SetCharacterFadeDistance(fFadeNear, fFadeFar);
 }
 
-//
 //
 //
 //
@@ -1576,7 +1576,7 @@ BOOL CArea::Load(CResGFF* pRes, CResStruct* pStruct, const CExoString& sAreaTag)
     Scene* pScene = (Scene*)m_pScene;
     if (pScene == NULL)
     {
-        pScene = currentscene;
+        pScene = (Scene*)g_pScene;
     }
     if (pScene != NULL && m_bOceanOverride)
     {
@@ -1585,18 +1585,18 @@ BOOL CArea::Load(CResGFF* pRes, CResStruct* pStruct, const CExoString& sAreaTag)
         pScene->SetOceanPlaneHeight(pRes->ReadFieldFLOAT(pStruct, "OceanHeight", bSuccess, 0.0f));
         pScene->SetOceanFresnel(pRes->ReadFieldFLOAT(pStruct, "OceanFresnel", bSuccess, 0.0f));
         pScene->m_bOceanEnabled = pRes->ReadFieldINT(pStruct, "OceanEnabled", bSuccess, 0) != 0;
-        float fUVDirY = pRes->ReadFieldFLOAT(pStruct, "OceanUVDirY", bSuccess, 0.0f);
-        pScene->m_fOceanUVDirX = (pRes->ReadFieldFLOAT(pStruct, "OceanUVDirX", bSuccess, 0.0f));
-        pScene->m_fOceanUVDirY = fUVDirY;
+        float afWave[4];
+        afWave[0] = pRes->ReadFieldFLOAT(pStruct, "OceanUVDirX", bSuccess, 0.0f);
+        afWave[1] = pRes->ReadFieldFLOAT(pStruct, "OceanUVDirY", bSuccess, 0.0f);
+        pScene->SetOceanUVDir(afWave[0], afWave[1]);
         vOceanMinimum = pRes->ReadFieldVector(pStruct, "OceanMin", bSuccess, Vector());
         vOceanMaximum = pRes->ReadFieldVector(pStruct, "OceanMax", bSuccess, Vector());
         pScene->SetOceanBounds(vOceanMinimum, vOceanMaximum);
-        float fClipNear = pRes->ReadFieldFLOAT(pStruct, "OceanClipMin", bSuccess, 0.0f);
-        float fClipFar = pRes->ReadFieldFLOAT(pStruct, "OceanClipMax", bSuccess, 0.0f);
-        pScene->GetOceanClip(fClipNear, fClipNear);
+        afWave[0] = pRes->ReadFieldFLOAT(pStruct, "OceanClipMin", bSuccess, 0.0f);
+        afWave[1] = pRes->ReadFieldFLOAT(pStruct, "OceanClipMax", bSuccess, 0.0f);
+        pScene->GetOceanClip(afWave[0], afWave[0]);
         pScene->SetOceanTiling(pRes->ReadFieldFLOAT(pStruct, "OceanTiling", bSuccess, 0.0f));
         pScene->m_fOceanUVSpeed = pRes->ReadFieldFLOAT(pStruct, "OceanUVSpeed", bSuccess, 0.0f);
-        float afWave[4];
         pRes->ReadFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveX", bSuccess, NULL);
         pScene->SetOceanWaveDirX(afWave[0], afWave[1], afWave[2], afWave[3]);
         pRes->ReadFieldVOID(pStruct, afWave, sizeof(afWave), "OceanWaveY", bSuccess, NULL);

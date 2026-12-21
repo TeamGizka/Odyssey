@@ -2068,6 +2068,8 @@ CResRef CResGFF::ReadFieldCResRef(CResStruct* pStructure, char* szLabel,
 //
 //
 //
+//
+//
 // PC 0x00651E90
 CExoString CResGFF::ReadFieldCExoString(CResStruct* pStructure, char* szLabel,
                                         int& bSuccess,
@@ -2092,8 +2094,6 @@ CExoString CResGFF::ReadFieldCExoString(CResStruct* pStructure, char* szLabel,
                         pData++;
                         return CExoString((char*)pData, nLength);
                     }
-                    bSuccess = 0;
-                    return sDefault;
                 }
             }
             else

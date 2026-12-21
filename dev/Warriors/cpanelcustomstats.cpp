@@ -812,18 +812,19 @@ void CPanelCustomStats::OnEnter(CGuiControl* pControl, long nParam)
     {
         nStrRef = STRREF_BODY_DESCRIPTION;
         cControl = m_btnBody.m_cExtent;
-        SetDescription(nStrRef);
     }
     else if (pControl == &m_btnMind)
     {
         nStrRef = STRREF_MIND_DESCRIPTION;
         cControl = m_btnMind.m_cExtent;
-        SetDescription(nStrRef);
     }
     else if (pControl == &m_btnSpirit)
     {
         nStrRef = STRREF_SPIRIT_DESCRIPTION;
         cControl = m_btnSpirit.m_cExtent;
+    }
+    if (nStrRef != 0)
+    {
         SetDescription(nStrRef);
     }
     CGuiExtent cArrow = m_btnArrowLeft.m_cExtent;

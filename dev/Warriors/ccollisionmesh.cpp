@@ -167,9 +167,9 @@ int GetLowestRoot(float fA, float fB, float fC, float fMaxRoot, float* pfRoot)
     float fRoot2 = (-fB + fSqrtDeterminant) * fInverse;
     if (fRoot1 > fRoot2)
     {
-        float fTemp = fRoot2;
-        fRoot2 = fRoot1;
-        fRoot1 = fTemp;
+        float fTemp = fRoot1;
+        fRoot1 = fRoot2;
+        fRoot2 = fTemp;
     }
 
     if (fRoot2 < 0.0f || fRoot1 > fMaxRoot)

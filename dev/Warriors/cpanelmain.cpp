@@ -6142,7 +6142,7 @@ void CManagerWarriors::NewPanel(ePanelTypes nPanel, unsigned int nParam)
         m_pPanels[PANEL_CHARACTER_RECORD] = new CPanelCharacterRecord(this);
         AddPanel(m_pPanels[PANEL_CHARACTER_RECORD], FALSE, TRUE);
         pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if ((unsigned int)pPlayer->m_nUnspentStylePoints > 0 && pPlayer->m_nCombatState == 0)
+        if (pPlayer->m_nUnspentStylePoints > 0 && pPlayer->m_nCombatState == 0)
         {
             nTutorial = 125344;
         }

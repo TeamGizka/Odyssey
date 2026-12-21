@@ -26,8 +26,16 @@ void CDurationStatus::ResolveExpiry()
         unsigned long nCalendarDay = 0;
         unsigned long nTimeOfDay = 0;
         pTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-        unsigned long nDurationDay = pTimer->GetCalendarDayFromSeconds(m_fDuration);
-        unsigned long nDurationTime = pTimer->GetTimeOfDayFromSeconds(m_fDuration);
+        unsigned long nDurationDay;
+        {
+            float fDuration = m_fDuration;
+            nDurationDay = pTimer->GetCalendarDayFromSeconds(fDuration);
+        }
+        unsigned long nDurationTime;
+        {
+            float fDuration = m_fDuration;
+            nDurationTime = pTimer->GetTimeOfDayFromSeconds(fDuration);
+        }
         unsigned long nExpiryDay = 0;
         unsigned long nExpiryTime = 0;
         pTimer->AddWorldTimes(nCalendarDay, nTimeOfDay, nDurationDay, nDurationTime, &nExpiryDay, &nExpiryTime);

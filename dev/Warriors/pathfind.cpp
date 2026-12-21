@@ -3025,7 +3025,8 @@ void CPathEngine::SmoothPath(CPathInfo* pPathInfo)
 BOOL CPathEngine::IsWalkable(CPathNode* pFrom, CPathNode* pTo, CPathInfo* pPathInfo)
 {
     unsigned char nCost = m_pGrid->GetCost(pFrom->m_nCell);
-    if (m_pGrid->GetCost(pTo->m_nCell) != nCost)
+    unsigned char nToCost = m_pGrid->GetCost(pTo->m_nCell);
+    if (nToCost != nCost)
     {
         return FALSE;
     }

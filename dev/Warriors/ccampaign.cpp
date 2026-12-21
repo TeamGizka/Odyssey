@@ -5109,12 +5109,9 @@ return NULL;
 CGameEffect* CCampaign::Create2DAEffect(int n2DAEffect, int nRowIndex)
 {
     CGameEffect* pEffect = NULL;
-    if (n2DAEffect <= 0)
+    if (n2DAEffect > 0)
     {
-        return NULL;
-    }
-
-    pEffect = new CGameEffect(TRUE);
+        pEffect = new CGameEffect(TRUE);
     C2DA* pEffects = g_pRules->m_p2DArrays->Get2DA(TWODA_EFFECTS);
     int n2DA = 0;
     pEffects->GetINTEntry(n2DAEffect, "2DA", &n2DA);
@@ -5140,9 +5137,12 @@ CGameEffect* CCampaign::Create2DAEffect(int n2DAEffect, int nRowIndex)
     int nDurationType = 0;
     pEffects->GetINTEntry(n2DAEffect, "DurationType", &nDurationType);
     pEffect->SetDurationType((unsigned short)nDurationType);
-    return pEffect;
+}
+return pEffect;
 }
 
+//
+//
 //
 //
 //
@@ -6368,17 +6368,11 @@ void CCampaign::StopLastConversationVO(unsigned short nAnimation)
         pAI->m_cVoiceCue.Stop(TRUE);
         if (pSpeaker->AsCCreature())
         {
-            BOOL bDead;
             CCreature* pCreature = pSpeaker->AsCCreature();
-            if (!pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+            BOOL bDead = pCreature->GetStatus(STATUS_STUNNED) || pCreature->GetStatus(STATUS_KNOCKED_DOWN);
+            if (!bDead)
             {
-                bDead = FALSE;
-                pSpeaker->AsCCreature()->SetAnimation(nAnimation, 1.0f, 0, 0, 0);
-            }
-            else
-            {
-                bDead = TRUE;
-            }
+                pSpeaker->AsCCreature()->SetAnimation(nAnimation, 1.0f, 0, 0, 0); }
             pSpeaker->AsCCreature()->StopLipSync();
             if (!bDead)
             {
@@ -6388,7 +6382,8 @@ void CCampaign::StopLastConversationVO(unsigned short nAnimation)
                 }
                 else
                 {
-                    pSpeaker->AsCCreature()->SetEmotion((ECreatureEmotions)pSpeaker->AsCCreature()->m_nReserved1840, 0, 0.0f);
+                    ECreatureEmotions nEmotion = (ECreatureEmotions)pSpeaker->AsCCreature()->m_nReserved1840;
+                    pSpeaker->AsCCreature()->SetEmotion(nEmotion, 0, 0.0f);
                 }
             }
         }

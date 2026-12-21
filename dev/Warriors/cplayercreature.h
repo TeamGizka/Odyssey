@@ -394,7 +394,7 @@ public:
     int m_nChiBase;                     // +2380
     int m_nDrunkBase;                   // +2384
     int m_nReserved2388;                // +2388, not named yet
-    int m_nUnspentStylePoints;          // +2392
+    unsigned int m_nUnspentStylePoints; // +2392
     unsigned char m_nGender;            // +2396
     int m_nMoney;                       // +2400
     CExoString m_sSoundSet;             // +2404

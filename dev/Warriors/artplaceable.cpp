@@ -1584,11 +1584,13 @@ void CArtPlaceable::CreateStaticCResObject()
     m_pStaticCResObject->Demand();
     if (m_lsFullName.GetString(0).IsEmpty())
     {
+        CExoLocString& lsFullName = m_lsFullName;
+        int nAppearance = ((CResArtPlaceable*)m_pStaticCResObject)->m_nAppearance;
         int nStrRef;
-        if (g_pRules->m_p2DArrays->GetPlaceablesTable()->GetINTEntry(((CResArtPlaceable*)m_pStaticCResObject)->m_nAppearance, "StrRef", &nStrRef))
+        if (g_pRules->m_p2DArrays->GetPlaceablesTable()->GetINTEntry(nAppearance, "StrRef", &nStrRef))
         {
-            m_lsFullName.m_dwStringRef = nStrRef;
-            m_lsFullName.m_sString = "";
+            lsFullName.m_dwStringRef = nStrRef;
+            lsFullName.m_sString = "";
         }
     }
 }
@@ -1906,8 +1908,6 @@ void CArtPlaceable::Hilite()
     }
 }
 
-//
-//
 //
 //
 //

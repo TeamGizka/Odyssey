@@ -1231,13 +1231,9 @@ int CTrigger::GetMissionGroup(const CExoString& sFromArea, const CExoString& sTo
 // PC 0x004FB800
 void CTrigger::Hilite()
 {
-    BOOL bShowText = TRUE;
     m_bHilited = TRUE;
     UpdateTriggerColor();
-    if (!(GetAreaTransitionText().GetString(0) != "") || g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
-    {
-        bShowText = FALSE;
-    }
+    bool bShowText = GetAreaTransitionText().GetString(0) != "" && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0;
     if (bShowText && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION))
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_TRANSITION, 0);

@@ -225,7 +225,7 @@ void CGuiKeyBoardSymbols::SetSymbolLabels()
     }
     CExoString sUnused;
     WCHAR wsCharacter[2] = L" ";
-    char sCharacter[8];
+    char sCharacter[5];
     for (int nIndex = 0; nIndex < m_nNumSymbols; nIndex++)
     {
         int nCharacter;
@@ -716,20 +716,20 @@ CGuiKeyBoardSymbols::CGuiKeyBoardSymbols(CManagerWarriors* pManager)
     int nLeft = cExtent.m_nLeft;
     int nTop = cExtent.m_nTop;
     C2DA* pSymbols = g_pRules->m_p2DArrays->Get2DA(TWODA_EXTENDCHARS);
-    if (pSymbols != NULL)
+    if (pSymbols == NULL)
     {
-        m_nNumSymbols = pSymbols->GetNumRows();
+        m_nNumSymbols = NUM_KEYBOARD_SYMBOLS;
     }
     else
     {
-        m_nNumSymbols = NUM_KEYBOARD_SYMBOLS;
+        m_nNumSymbols = pSymbols->GetNumRows();
     }
     m_nNumRows = m_nNumSymbols / KEYBOARD_SYMBOLS_PER_ROW;
     for (int nIndex = 0; nIndex < m_nNumSymbols; nIndex++)
     {
         cExtent.m_nLeft = nLeft + nIndex % KEYBOARD_SYMBOLS_PER_ROW * (cExtent.m_nWidth + 1);
-        m_abtnSymbols[nIndex] = m_btnSymbolProto;
         cExtent.m_nTop = nTop + 27 * (nIndex / KEYBOARD_SYMBOLS_PER_ROW);
+        m_abtnSymbols[nIndex] = m_btnSymbolProto;
         m_abtnSymbols[nIndex].SetExtent(cExtent);
         m_abtnSymbols[nIndex].AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CGuiKeyBoardSymbols::OnSymbolButton);
         m_abtnSymbols[nIndex].AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CGuiKeyBoardSymbols::OnSymbolButton);

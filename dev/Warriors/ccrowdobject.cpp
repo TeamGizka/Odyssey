@@ -568,7 +568,7 @@ Vector CCrowdVehicle::SteerSeek()
 
     if (fDistance > m_pGoal->GetRadius())
     {
-        vSteer = MAX_SPEED * normalize(vOffset) * (fDistance / m_pGoal->GetRadius());
+        vSteer = normalize(vOffset) * MAX_SPEED * (fDistance / m_pGoal->GetRadius());
     }
     else
     {
