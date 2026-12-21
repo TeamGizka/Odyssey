@@ -11251,34 +11251,34 @@ int CVirtualMachineCommands::ExecuteCommandGetLocked(int nCommandId, int nParame
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+// PC 0x0049D710
+int CVirtualMachineCommands::ExecuteCommandGetJournalQuestExperience(int nCommandId, int nParameters)
+{
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CExoString sPlotID;
+    int nXP = 0;
+
+    if (!pVirtualMachine->StackPopString(&sPlotID))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    C2DA* pQuestXPTable = g_pRules->m_p2DArrays->GetQuestXPTable();
+    if (pQuestXPTable != NULL)
+    {
+        pQuestXPTable->GetINTEntry(sPlotID, "XP", &nXP);
+    }
+    else
+    {
+        EXOWARNING(FALSE, "No QuestXP.2DA file.");
+    }
+    if (!pVirtualMachine->StackPushInteger(nXP))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
 //
 //
 //
@@ -14789,84 +14789,84 @@ int CVirtualMachineCommands::ExecuteCommandSetOceanWaveClip(int nCommandId, int 
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+// PC 0x0049DA10
+int CVirtualMachineCommands::ExecuteCommandGetVar(int nCommandId, int nParameters)
+{
+    float fValue = 0.0f;
+    CExoString sName;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CExoString sValue;
+    int bPushed = TRUE;
+
+    if (!pVirtualMachine->StackPopString(&sName))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    int nIndex = 0;
+    if (!g_pRules->m_p2DArrays->GetGlobalsTable()->GetINTEntry(sName, 0, &nIndex))
+    {
+        EXOWARNING(FALSE, (CExoString("Global variable ") + sName + " not found, used in " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName).CStr());
+        return GLOBALS_ERROR_NOT_FOUND;
+    }
+    CExoString sType;
+    g_pRules->m_p2DArrays->GetGlobalsTable()->GetCExoStringEntry(sName, 1, &sType);
+    CScriptVarTable* pVarTable = g_pAppBase->GetCampaign()->GetVarTable();
+    switch (nCommandId)
+    {
+    case COMMAND_GET_GLOBAL_INT:
+        {
+            int nValue = pVarTable != NULL ? pVarTable->GetInt(nIndex, 0) : 0;
+            bPushed = pVirtualMachine->StackPushInteger(nValue);
+            VM_DEBUG_PRINTF((CExoString("GetGlobalInt called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + nValue).CStr());
+        }
+        break;
+    case COMMAND_GET_GLOBAL_BOOLEAN:
+        {
+            int nBit = nIndex % 32;
+            nIndex = (nIndex / 32) | 0x80000000;
+            int bValue = pVarTable != NULL ? (pVarTable->GetInt(nIndex, 0) & (1 << nBit)) != 0 : 0;
+            bPushed = pVirtualMachine->StackPushInteger(bValue);
+            VM_DEBUG_PRINTF((CExoString("GetGlobalBoolean called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + bValue).CStr());
+        }
+        break;
+    case COMMAND_GET_GLOBAL_FLOAT:
+        fValue = pVarTable != NULL ? pVarTable->GetFloat(nIndex, 0) : 0.0f;
+        bPushed = pVirtualMachine->StackPushFloat(fValue);
+        sValue.Format("%f", fValue);
+        VM_DEBUG_PRINTF((CExoString("GetGlobalFloat called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
+        break;
+    case COMMAND_ZZ_HIDDEN_GET_GLOBAL_STRING:
+        sValue = pVarTable != NULL ? pVarTable->GetString(nIndex, 0) : CExoString("");
+        bPushed = pVirtualMachine->StackPushString(sValue);
+        VM_DEBUG_PRINTF((CExoString("GetGlobalString called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
+        break;
+    case COMMAND_GET_GLOBAL_OBJECT:
+        {
+            unsigned long oidValue = (pVarTable != NULL ? pVarTable->GetObjectA(nIndex, 0) : CObjectId(OBJECT_INVALID)).m_nId;
+            bPushed = pVirtualMachine->StackPushObject(oidValue);
+            VM_DEBUG_PRINTF((CExoString("GetGlobalObject called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + oidValue).CStr());
+        }
+        break;
+    case COMMAND_ZZ_HIDDEN_GET_GLOBAL_LOCATION:
+        {
+            CScriptLocation cLocation;
+            if (pVarTable != NULL)
+            {
+                cLocation = pVarTable->GetLocation(nIndex, 0);
+            }
+            bPushed = pVirtualMachine->StackPushEngineStructure(STRUCTURE_LOCATION, &cLocation);
+            VM_DEBUG_PRINTF((CExoString("GetGlobalLocation called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value complex").CStr());
+        }
+        break;
+    }
+    if (!bPushed)
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
 //
 //
 //
@@ -18395,6 +18395,140 @@ int CVirtualMachineCommands::ExecuteCommandPlaySoundSet(int nCommandId, int nPar
     return 0;
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x004A0270
+int CVirtualMachineCommands::ExecuteCommandLoadTaskGroup(int nCommandId, int nParameters)
+{
+    CExoString sQuest;
+    int bAdded = FALSE;
+    CResRef cQuest;
+    int bResult = FALSE;
+    int bNewQuest = FALSE;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    int nTaskGroup;
+
+    if (!pVirtualMachine->StackPopString(&sQuest))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nTaskGroup))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    BOOL bReset = FALSE;
+    if (nCommandId == COMMAND_RESET_TASK_GROUP)
+    {
+        bReset = TRUE;
+    }
+    cQuest = sQuest;
+    if (g_pAppBase->GetCampaign() != NULL &&
+        g_pAppBase->GetCampaign()->GetPlayerCreature() != NULL)
+    {
+        CJournal* pJournal = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pJournal;
+        if (pJournal != NULL)
+        {
+            CQuest* pQuest = pJournal->GetQuestByResRef(cQuest);
+            BOOL bFailed = FALSE;
+            if (pQuest == NULL)
+            {
+                pQuest = pJournal->AddQuest(cQuest);
+                if (pQuest == NULL)
+                {
+                    CExoString sError;
+                    sError.Format("ExecuteCommandLoadTaskGroup(): Failed to add quest '%s'\n", sQuest.CStr());
+                    EXOWARNING(FALSE, sError.CStr());
+                    bFailed = TRUE;
+                }
+                else
+                {
+                    pQuest->m_bActive = TRUE;
+                    bAdded = TRUE;
+                    bNewQuest = TRUE;
+                    CFloatyText cFloaty;
+                    cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
+                    cFloaty.m_fDuration = 2.0f;
+                    cFloaty.m_fScale = 1.8f;
+                    cFloaty.m_fHeight = 1.8f;
+                    cFloaty.SetText(TLK_STRREF_JOURNAL_UPDATED);
+                    CFloatyManager().AddElementFireAndForget(cFloaty);
+                    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
+                    {
+                        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0, NULL, -1);
+                    }
+                }
+            }
+            if (!bFailed)
+            {
+                if (bReset)
+                {
+                    for (int nGroup = 0; nGroup < pQuest->m_lstTaskGroups.num; nGroup++)
+                    {
+                        CTaskGroup* pGroup = pQuest->GetTaskGroup(nGroup);
+                        if (pGroup != NULL)
+                        {
+                            pGroup->SetActive(FALSE);
+                        }
+                    }
+                    if (!bAdded)
+                    {
+                        pQuest->m_bActive = TRUE;
+                        CFloatyText cFloaty;
+                        cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
+                        cFloaty.m_fDuration = 2.0f;
+                        cFloaty.m_fScale = 1.8f;
+                        cFloaty.m_fHeight = 1.8f;
+                        cFloaty.SetText(TLK_STRREF_JOURNAL_UPDATED);
+                        CFloatyManager().AddElementFireAndForget(cFloaty);
+                        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
+                        {
+                            ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0, NULL, -1);
+                        }
+                    }
+                }
+                BOOL bGroupActive = FALSE;
+                if (!bNewQuest)
+                {
+                    for (int nGroup = 0; !bGroupActive && nGroup < pQuest->m_lstTaskGroups.num; nGroup++)
+                    {
+                        CTaskGroup* pGroup = pQuest->GetTaskGroup(nGroup);
+                        bGroupActive = bGroupActive || (pGroup != NULL && pGroup->m_bActive);
+                    }
+                }
+                CTaskGroup* pTaskGroup;
+                if (!bGroupActive && (pTaskGroup = pQuest->GetTaskGroupByIdentifier(nTaskGroup)) != NULL)
+                {
+                    pTaskGroup->SetActive(TRUE);
+                    bResult = TRUE;
+                }
+            }
+        }
+    }
+    if (!pVirtualMachine->StackPushInteger(bResult))
+    {
+        return VM_ERROR_STACK_PUSH;
+    }
+    return 0;
+}
+
 // PC 0x00490520
 int CVirtualMachineCommands::ExecuteCommandPreloadRoom(int nCommandId, int nParameters)
 {
@@ -19144,140 +19278,6 @@ int CVirtualMachineCommands::ExecuteCommandCombatMoveCreature(int nCommandId, in
     }
     return 0;
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -23799,127 +23799,127 @@ int CVirtualMachineCommands::ExecuteCommandGetUserDefinedEventNumber(int nComman
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+// PC 0x0049EBA0
+int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameters)
+{
+    CExoString sName;
+    CScriptVarTable* pVarTable = g_pAppBase->GetCampaign()->GetVarTable();
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CExoString sValue;
+
+    if (!pVirtualMachine->StackPopString(&sName))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    int nIndex = 0;
+    if (!g_pRules->m_p2DArrays->GetGlobalsTable()->GetINTEntry(sName, 0, &nIndex))
+    {
+        EXOWARNING(FALSE, (CExoString("Global variable ") + sName + " not found, used in " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName).CStr());
+        return GLOBALS_ERROR_NOT_FOUND;
+    }
+    CExoString sType;
+    g_pRules->m_p2DArrays->GetGlobalsTable()->GetCExoStringEntry(sName, 1, &sType);
+    switch (nCommandId)
+    {
+    case COMMAND_SET_GLOBAL_INT:
+        {
+            int nValue;
+            if (!pVirtualMachine->StackPopInteger(&nValue))
+            {
+                return VM_ERROR_STACK_POP;
+            }
+            if (pVarTable != NULL)
+            {
+                pVarTable->SetInt(nIndex, 0, nValue);
+                VM_DEBUG_PRINTF((CExoString("SetGlobalInt called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + nValue).CStr());
+            }
+        }
+        break;
+    case COMMAND_SET_GLOBAL_BOOLEAN:
+        {
+            int bValue;
+            if (!pVirtualMachine->StackPopInteger(&bValue))
+            {
+                return VM_ERROR_STACK_POP;
+            }
+            if (pVarTable != NULL)
+            {
+                int nBit = nIndex % 32;
+                nIndex = (nIndex / 32) | 0x80000000;
+                int nValue = pVarTable->GetInt(nIndex, 0);
+                if (bValue)
+                {
+                    nValue |= (1 << nBit);
+                }
+                else
+                {
+                    nValue &= ~(1 << nBit);
+                }
+                pVarTable->SetInt(nIndex, 0, nValue);
+                VM_DEBUG_PRINTF((CExoString("SetGlobalBoolean called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + bValue).CStr());
+            }
+        }
+        break;
+    case COMMAND_SET_GLOBAL_FLOAT:
+        {
+            float fValue;
+            if (!pVirtualMachine->StackPopFloat(&fValue))
+            {
+                return VM_ERROR_STACK_POP;
+            }
+            if (pVarTable != NULL)
+            {
+                pVarTable->SetFloat(nIndex, 0, fValue);
+                sValue.Format("%f", fValue);
+                VM_DEBUG_PRINTF((CExoString("SetGlobalFloat called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
+            }
+        }
+        break;
+    case COMMAND_ZZ_HIDDEN_SET_GLOBAL_STRING:
+        if (!pVirtualMachine->StackPopString(&sValue))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+        if (pVarTable != NULL)
+        {
+            pVarTable->SetString(nIndex, 0, sValue);
+            VM_DEBUG_PRINTF((CExoString("SetGlobalString called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
+        }
+        break;
+    case COMMAND_SET_GLOBAL_OBJECT:
+        {
+            unsigned int oidValue;
+            if (!pVirtualMachine->StackPopObject(&oidValue))
+            {
+                return VM_ERROR_STACK_POP;
+            }
+            if (pVarTable != NULL)
+            {
+                pVarTable->SetObject(nIndex, 0, oidValue);
+                VM_DEBUG_PRINTF((CExoString("SetGlobalObject called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + oidValue).CStr());
+            }
+        }
+        break;
+    case COMMAND_ZZ_HIDDEN_SET_GLOBAL_LOCATION:
+        {
+            CScriptLocation* pLocation;
+            if (!pVirtualMachine->StackPopEngineStructure(STRUCTURE_LOCATION, (void**)&pLocation))
+            {
+                return VM_ERROR_STACK_POP;
+            }
+            if (pVarTable != NULL)
+            {
+                pVarTable->SetLocation(nIndex, 0, *pLocation);
+                VM_DEBUG_PRINTF((CExoString("SetGlobalLocation called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value complex").CStr());
+            }
+            delete pLocation;
+        }
+        break;
+    }
+    return 0;
+}
+
 //
 //
 //
@@ -29603,32 +29603,32 @@ int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParame
     }
     return 0;
 }
-// PC 0x0049D710
-int CVirtualMachineCommands::ExecuteCommandGetJournalQuestExperience(int nCommandId, int nParameters)
-{
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    CExoString sPlotID;
-    int nXP = 0;
-
-    if (!pVirtualMachine->StackPopString(&sPlotID))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    C2DA* pQuestXPTable = g_pRules->m_p2DArrays->GetQuestXPTable();
-    if (pQuestXPTable != NULL)
-    {
-        pQuestXPTable->GetINTEntry(sPlotID, "XP", &nXP);
-    }
-    else
-    {
-        EXOWARNING(FALSE, "No QuestXP.2DA file.");
-    }
-    if (!pVirtualMachine->StackPushInteger(nXP))
-    {
-        return VM_ERROR_STACK_PUSH;
-    }
-    return 0;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x0049D870
 int CVirtualMachineCommands::ExecuteCommandGetItemCount(int nCommandId, int nParameters)
 {
@@ -29704,86 +29704,87 @@ int CVirtualMachineCommands::ExecuteCommandGetItem(int nCommandId, int nParamete
     }
     return pVirtualMachine->StackPushInteger(nItemId) ? 0 : VM_ERROR_STACK_PUSH;
 }
-// PC 0x0049DA10
-int CVirtualMachineCommands::ExecuteCommandGetVar(int nCommandId, int nParameters)
-{
-    float fValue = 0.0f;
-    CExoString sName;
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    CExoString sValue;
-    int bPushed;
-
-    if (!pVirtualMachine->StackPopString(&sName))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    int nIndex = 0;
-    if (!g_pRules->m_p2DArrays->GetGlobalsTable()->GetINTEntry(sName, 0, &nIndex))
-    {
-        EXOWARNING(FALSE, (CExoString("Global variable ") + sName + " not found, used in " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName).CStr());
-        return GLOBALS_ERROR_NOT_FOUND;
-    }
-    CExoString sType;
-    g_pRules->m_p2DArrays->GetGlobalsTable()->GetCExoStringEntry(sName, 1, &sType);
-    switch (nCommandId)
-    {
-    case COMMAND_GET_GLOBAL_OBJECT:
-        {
-            unsigned long oidValue = (g_pAppBase->GetCampaign()->GetVarTable() != NULL ? g_pAppBase->GetCampaign()->GetVarTable()->GetObjectA(nIndex, 0) : CObjectId(OBJECT_INVALID)).m_nId;
-            bPushed = pVirtualMachine->StackPushObject(oidValue);
-            VM_DEBUG_PRINTF((CExoString("GetGlobalObject called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + CExoString((int)oidValue)).CStr());
-        }
-        break;
-    case COMMAND_ZZ_HIDDEN_GET_GLOBAL_STRING:
-        sValue = g_pAppBase->GetCampaign()->GetVarTable() != NULL ? g_pAppBase->GetCampaign()->GetVarTable()->GetString(nIndex, 0) : CExoString("");
-        bPushed = pVirtualMachine->StackPushString(sValue);
-        VM_DEBUG_PRINTF((CExoString("GetGlobalString called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
-        break;
-    case COMMAND_GET_GLOBAL_FLOAT:
-        if (g_pAppBase->GetCampaign()->GetVarTable() != NULL)
-        {
-            fValue = g_pAppBase->GetCampaign()->GetVarTable()->GetFloat(nIndex, 0);
-        }
-        bPushed = pVirtualMachine->StackPushFloat(fValue);
-        sValue.Format("%f", fValue);
-        VM_DEBUG_PRINTF((CExoString("GetGlobalFloat called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
-        break;
-    case COMMAND_GET_GLOBAL_INT:
-        {
-            int nValue = g_pAppBase->GetCampaign()->GetVarTable() != NULL ? g_pAppBase->GetCampaign()->GetVarTable()->GetInt(nIndex, 0) : 0;
-            bPushed = pVirtualMachine->StackPushInteger(nValue);
-            VM_DEBUG_PRINTF((CExoString("GetGlobalInt called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + CExoString(nValue)).CStr());
-        }
-        break;
-    case COMMAND_ZZ_HIDDEN_GET_GLOBAL_LOCATION:
-        {
-            CScriptLocation cLocation;
-            if (g_pAppBase->GetCampaign()->GetVarTable() != NULL)
-            {
-                cLocation = g_pAppBase->GetCampaign()->GetVarTable()->GetLocation(nIndex, 0);
-            }
-            bPushed = pVirtualMachine->StackPushEngineStructure(STRUCTURE_LOCATION, &cLocation);
-            VM_DEBUG_PRINTF((CExoString("GetGlobalLocation called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value complex").CStr());
-        }
-        break;
-    case COMMAND_GET_GLOBAL_BOOLEAN:
-        {
-            int nBit = nIndex % 32;
-            nIndex = (nIndex / 32) | 0x80000000;
-            int bValue = g_pAppBase->GetCampaign()->GetVarTable() != NULL && (g_pAppBase->GetCampaign()->GetVarTable()->GetInt(nIndex, 0) & (1 << nBit)) != 0;
-            bPushed = pVirtualMachine->StackPushInteger(bValue);
-            VM_DEBUG_PRINTF((CExoString("GetGlobalBoolean called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + CExoString(bValue)).CStr());
-        }
-        break;
-    default:
-        return 0;
-    }
-    if (!bPushed)
-    {
-        return VM_ERROR_STACK_PUSH;
-    }
-    return 0;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x0049EA30
 int CVirtualMachineCommands::ExecuteCommandAnimateSaturation(int nCommandId, int nParameters)
 {
@@ -29829,124 +29830,125 @@ int CVirtualMachineCommands::ExecuteCommandRemoveFromAllCombatAreas(int nCommand
     }
     return nResult;
 }
-// PC 0x0049EBA0
-int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameters)
-{
-    CExoString sName;
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    CExoString sValue;
-
-    if (!pVirtualMachine->StackPopString(&sName))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    int nIndex = 0;
-    if (!g_pRules->m_p2DArrays->GetGlobalsTable()->GetINTEntry(sName, 0, &nIndex))
-    {
-        EXOWARNING(FALSE, (CExoString("Global variable ") + sName + " not found, used in " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName).CStr());
-        return GLOBALS_ERROR_NOT_FOUND;
-    }
-    CExoString sType;
-    g_pRules->m_p2DArrays->GetGlobalsTable()->GetCExoStringEntry(sName, 1, &sType);
-    switch (nCommandId)
-    {
-    case COMMAND_SET_GLOBAL_OBJECT:
-        {
-            unsigned int oidValue;
-            if (!pVirtualMachine->StackPopObject(&oidValue))
-            {
-                return VM_ERROR_STACK_POP;
-            }
-            if (g_pAppBase->GetCampaign()->GetVarTable() != NULL)
-            {
-                g_pAppBase->GetCampaign()->GetVarTable()->SetObject(nIndex, 0, oidValue);
-                VM_DEBUG_PRINTF((CExoString("SetGlobalObject called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + CExoString((int)oidValue)).CStr());
-            }
-        }
-        break;
-    case COMMAND_ZZ_HIDDEN_SET_GLOBAL_STRING:
-        if (!pVirtualMachine->StackPopString(&sValue))
-        {
-            return VM_ERROR_STACK_POP;
-        }
-        if (g_pAppBase->GetCampaign()->GetVarTable() != NULL)
-        {
-            g_pAppBase->GetCampaign()->GetVarTable()->SetString(nIndex, 0, sValue);
-            VM_DEBUG_PRINTF((CExoString("SetGlobalString called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
-        }
-        break;
-    case COMMAND_SET_GLOBAL_FLOAT:
-        {
-            float fValue;
-            if (!pVirtualMachine->StackPopFloat(&fValue))
-            {
-                return VM_ERROR_STACK_POP;
-            }
-            if (g_pAppBase->GetCampaign()->GetVarTable() != NULL)
-            {
-                g_pAppBase->GetCampaign()->GetVarTable()->SetFloat(nIndex, 0, fValue);
-                sValue.Format("%f", fValue);
-                VM_DEBUG_PRINTF((CExoString("SetGlobalFloat called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + sValue).CStr());
-            }
-        }
-        break;
-    case COMMAND_SET_GLOBAL_INT:
-        {
-            int nValue;
-            if (!pVirtualMachine->StackPopInteger(&nValue))
-            {
-                return VM_ERROR_STACK_POP;
-            }
-            if (g_pAppBase->GetCampaign()->GetVarTable() != NULL)
-            {
-                g_pAppBase->GetCampaign()->GetVarTable()->SetInt(nIndex, 0, nValue);
-                VM_DEBUG_PRINTF((CExoString("SetGlobalInt called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + CExoString(nValue)).CStr());
-            }
-        }
-        break;
-    case COMMAND_ZZ_HIDDEN_SET_GLOBAL_LOCATION:
-        {
-            void* pLocation;
-            if (!pVirtualMachine->StackPopEngineStructure(STRUCTURE_LOCATION, &pLocation))
-            {
-                return VM_ERROR_STACK_POP;
-            }
-            if (g_pAppBase->GetCampaign()->GetVarTable() != NULL)
-            {
-                g_pAppBase->GetCampaign()->GetVarTable()->SetLocation(nIndex, 0, *(CScriptLocation*)pLocation);
-                VM_DEBUG_PRINTF((CExoString("SetGlobalLocation called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value complex").CStr());
-            }
-            delete (CScriptLocation*)pLocation;
-        }
-        break;
-    case COMMAND_SET_GLOBAL_BOOLEAN:
-        {
-            int bValue;
-            if (!pVirtualMachine->StackPopInteger(&bValue))
-            {
-                return VM_ERROR_STACK_POP;
-            }
-            if (g_pAppBase->GetCampaign()->GetVarTable() != NULL)
-            {
-                int nBit = nIndex % 32;
-                nIndex = (nIndex / 32) | 0x80000000;
-                int nValue = g_pAppBase->GetCampaign()->GetVarTable()->GetInt(nIndex, 0);
-                if (bValue)
-                {
-                    nValue |= (1 << nBit);
-                }
-                else
-                {
-                    nValue &= ~(1 << nBit);
-                }
-                g_pAppBase->GetCampaign()->GetVarTable()->SetInt(nIndex, 0, nValue);
-                VM_DEBUG_PRINTF((CExoString("SetGlobalBoolean called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->GetCurrentScript()].m_sName + " value " + CExoString(bValue)).CStr());
-            }
-        }
-        break;
-    }
-    return 0;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x0049FB30
 int CVirtualMachineCommands::ExecuteCommandShowAmuletGui(int nCommandId, int nParameters)
 {
@@ -30160,119 +30162,119 @@ int CVirtualMachineCommands::ExecuteCommandClearScoreBoard(int nCommandId, int n
     cScoreList.Save(sFile);
     return 0;
 }
-// PC 0x004A0270
-int CVirtualMachineCommands::ExecuteCommandLoadTaskGroup(int nCommandId, int nParameters)
-{
-    CExoString sQuest;
-    int bAdded = FALSE;
-    CResRef cQuest;
-    int bResult = FALSE;
-    int bNewQuest = FALSE;
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    int nTaskGroup;
-
-    if (!pVirtualMachine->StackPopString(&sQuest))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    if (!pVirtualMachine->StackPopInteger(&nTaskGroup))
-    {
-        return VM_ERROR_STACK_POP;
-    }
-    BOOL bReset = FALSE;
-    if (nCommandId == COMMAND_RESET_TASK_GROUP)
-    {
-        bReset = TRUE;
-    }
-    cQuest = sQuest;
-    if (g_pAppBase->GetCampaign() != NULL &&
-        g_pAppBase->GetCampaign()->GetPlayerCreature() != NULL)
-    {
-        CJournal* pJournal = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pJournal;
-        if (pJournal != NULL)
-        {
-            CQuest* pQuest = pJournal->GetQuestByResRef(cQuest);
-            BOOL bFailed = FALSE;
-            if (pQuest == NULL)
-            {
-                pQuest = pJournal->AddQuest(cQuest);
-                if (pQuest == NULL)
-                {
-                    CExoString sError;
-                    sError.Format("ExecuteCommandLoadTaskGroup(): Failed to add quest '%s'\n", sQuest.CStr());
-                    EXOWARNING(FALSE, sError.CStr());
-                    bFailed = TRUE;
-                }
-                else
-                {
-                    pQuest->m_bActive = TRUE;
-                    bAdded = TRUE;
-                    bNewQuest = TRUE;
-                    CFloatyText cFloaty;
-                    cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
-                    cFloaty.m_fDuration = 2.0f;
-                    cFloaty.m_fScale = 1.8f;
-                    cFloaty.m_fHeight = 1.8f;
-                    cFloaty.SetText(TLK_STRREF_JOURNAL_UPDATED);
-                    CFloatyManager().AddElementFireAndForget(cFloaty);
-                    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
-                    {
-                        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0, NULL, -1);
-                    }
-                }
-            }
-            if (!bFailed)
-            {
-                if (bReset)
-                {
-                    for (int nGroup = 0; nGroup < pQuest->m_lstTaskGroups.num; nGroup++)
-                    {
-                        CTaskGroup* pGroup = pQuest->GetTaskGroup(nGroup);
-                        if (pGroup != NULL)
-                        {
-                            pGroup->SetActive(FALSE);
-                        }
-                    }
-                    if (!bAdded)
-                    {
-                        pQuest->m_bActive = TRUE;
-                        CFloatyText cFloaty;
-                        cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
-                        cFloaty.m_fDuration = 2.0f;
-                        cFloaty.m_fScale = 1.8f;
-                        cFloaty.m_fHeight = 1.8f;
-                        cFloaty.SetText(TLK_STRREF_JOURNAL_UPDATED);
-                        CFloatyManager().AddElementFireAndForget(cFloaty);
-                        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
-                        {
-                            ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0, NULL, -1);
-                        }
-                    }
-                }
-                BOOL bGroupActive = FALSE;
-                if (!bNewQuest)
-                {
-                    for (int nGroup = 0; !bGroupActive && nGroup < pQuest->m_lstTaskGroups.num; nGroup++)
-                    {
-                        CTaskGroup* pGroup = pQuest->GetTaskGroup(nGroup);
-                        bGroupActive = bGroupActive || (pGroup != NULL && pGroup->m_bActive);
-                    }
-                }
-                CTaskGroup* pTaskGroup;
-                if (!bGroupActive && (pTaskGroup = pQuest->GetTaskGroupByIdentifier(nTaskGroup)) != NULL)
-                {
-                    pTaskGroup->SetActive(TRUE);
-                    bResult = TRUE;
-                }
-            }
-        }
-    }
-    if (!pVirtualMachine->StackPushInteger(bResult))
-    {
-        return VM_ERROR_STACK_PUSH;
-    }
-    return 0;
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 
