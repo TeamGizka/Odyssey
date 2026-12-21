@@ -154,58 +154,71 @@ void LightManager::FadeSceneAmbientInOut(PartLight** ppLight, float* pfAlpha, Pa
 void LightManager::FadeLightInOut(PartLight** ppLight, float* pfAlpha, PartLight* pNewLight,
                                   float fTimeStep, float fFadeRate)
 {
-    PartLight* pLight = *ppLight;
-    if (pLight == 0)
+    if (*ppLight == 0)
     {
         if (pNewLight == 0)
             return;
+        *ppLight = pNewLight;
+        if (((MdlNodeLight*)pNewLight->m_pNode->AsMdlNodeLight())->m_bFadingLight)
+        {
+            float fAlpha = fTimeStep * fFadeRate;
+            if (fAlpha > pNewLight->m_fShadowAlpha)
+                fAlpha = pNewLight->m_fShadowAlpha;
+            *pfAlpha = fAlpha;
+        }
+        else
+        {
+            *pfAlpha = pNewLight->m_fShadowAlpha;
+        }
+        return;
     }
-    else if (pNewLight == 0)
+    if (pNewLight == 0)
     {
-        if (((MdlNodeLight*)pLight->m_pNode->AsMdlNodeLight())->m_bFadingLight)
+        if (((MdlNodeLight*)(*ppLight)->m_pNode->AsMdlNodeLight())->m_bFadingLight)
         {
             *pfAlpha -= fTimeStep * fFadeRate;
-            if (*pfAlpha <= 0.0f)
-                *ppLight = 0;
         }
         else
         {
             *pfAlpha = 0.0f;
+        }
+        if (*pfAlpha <= 0.0f)
+        {
             *ppLight = 0;
         }
         return;
     }
-    else if (pLight == pNewLight)
+    if (*ppLight != pNewLight)
     {
-        float fAlpha = fTimeStep * fFadeRate + *pfAlpha;
-        if (fAlpha > pLight->m_fShadowAlpha)
-            fAlpha = pLight->m_fShadowAlpha;
-        *pfAlpha = fAlpha;
+        if (((MdlNodeLight*)(*ppLight)->m_pNode->AsMdlNodeLight())->m_bFadingLight)
+        {
+            *pfAlpha -= fTimeStep * fFadeRate;
+        }
+        else
+        {
+            *pfAlpha = 0.0f;
+        }
+        if (*pfAlpha <= 0.0f)
+        {
+            *ppLight = pNewLight;
+            if (((MdlNodeLight*)pNewLight->m_pNode->AsMdlNodeLight())->m_bFadingLight)
+            {
+                float fAlpha = fTimeStep * fFadeRate;
+                if (fAlpha > pNewLight->m_fShadowAlpha)
+                    fAlpha = pNewLight->m_fShadowAlpha;
+                *pfAlpha = fAlpha;
+            }
+            else
+            {
+                *pfAlpha = pNewLight->m_fShadowAlpha;
+            }
+        }
         return;
     }
-    if (((MdlNodeLight*)pLight->m_pNode->AsMdlNodeLight())->m_bFadingLight)
-    {
-        *pfAlpha -= fTimeStep * fFadeRate;
-        if (*pfAlpha > 0.0f)
-            return;
-    }
-    else
-    {
-        *pfAlpha = 0.0f;
-    }
-
-    *ppLight = pNewLight;
-    if (((MdlNodeLight*)pNewLight->m_pNode->AsMdlNodeLight())->m_bFadingLight)
-    {
-        float fAlpha = fTimeStep * fFadeRate;
-        if (fAlpha > pNewLight->m_fShadowAlpha)
-            fAlpha = pNewLight->m_fShadowAlpha;
-        *pfAlpha = fAlpha;
-    }
-    else
-    {
-        *pfAlpha = pNewLight->m_fShadowAlpha;
-    }
+    float fAlpha = fTimeStep * fFadeRate + *pfAlpha;
+    if (fAlpha > (*ppLight)->m_fShadowAlpha)
+        fAlpha = (*ppLight)->m_fShadowAlpha;
+    *pfAlpha = fAlpha;
 }
 // PC 0x0064BAA0
 void LightManager::SetupRenderLights(CAurObjectLightContainer* pContainer)

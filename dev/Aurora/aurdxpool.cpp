@@ -229,27 +229,27 @@ void AurDirectX::RequestPoolManager::FindMinMaxIndex(unsigned int nPool)
     m_pnNumVertices[nPool] = nMaxIndex - nMinIndex + 1;
 }
 
+inline int FindPoolLock(unsigned int nPool)
+{
+    for (int i = 0; i < g_listPoolLock.m_nCount; i++)
+    {
+        if (g_listPoolLock[i].m_nPool == nPool)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
 // PC 0x0063D620
 void AurDirectX::RequestPoolManager::UnlockPool(unsigned int nPool)
 {
-    int nLock;
-    for (nLock = 0; nLock < g_listPoolLock.m_nCount; nLock++)
-    {
-        if (g_listPoolLock[nLock].m_nPool == nPool)
-        {
-            break;
-        }
-    }
-    if (nLock == g_listPoolLock.m_nCount)
-    {
-        nLock = -1;
-    }
+    void* pData;
+    int nLock = FindPoolLock(nPool);
     if (nPool != AUR_POOL_NONE && nLock >= 0)
     {
         sPoolLock& lock = g_listPoolLock[nLock];
         if (!(lock.m_nFlags & D3DLOCK_READONLY))
         {
-            void* pData;
             if (nPool & AUR_POOL_VERTEX_FLAG)
             {
                 unsigned int nVertexPool = nPool & ~AUR_POOL_VERTEX_FLAG;
@@ -268,6 +268,17 @@ void AurDirectX::RequestPoolManager::UnlockPool(unsigned int nPool)
         g_listPoolLock.DelIndex(nLock);
     }
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x0063D780
 AurDirectX::RequestPoolManager::RequestPoolManager()

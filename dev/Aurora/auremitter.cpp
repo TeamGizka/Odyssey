@@ -1790,7 +1790,7 @@ void FountainEmitter::Update(float fTimeStep)
         fBirthRate = max(fBirthRate, 0.0f);
     }
 
-    int nBirthRate = (int)(__int64)fBirthRate;
+    int nBirthRate = (unsigned int)fBirthRate;
     if (nBirthRate > 0)
     {
         float fInterval = 1.0f / fBirthRate;

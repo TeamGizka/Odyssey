@@ -257,11 +257,11 @@ extern const D3DSAMPLERSTATETYPE texParamTranslationTable[];
 class AuroraShaderObject
 {
 public:
-    AuroraShaderObject()
-    {
-        m_pDeclaration = 0;
-        m_pVertexShader = 0;
-    }
+    AuroraShaderObject();
+//
+//
+//
+//
     ~AuroraShaderObject()
     {
         if (m_pDeclaration != 0)

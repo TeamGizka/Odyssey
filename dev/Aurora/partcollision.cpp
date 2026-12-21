@@ -301,7 +301,7 @@ Vector PartCollisionCapsule::NormalAtPoint(const Vector& vPoint) const
 
     vAxis /= fLength;
     float fProjection = vAxis * vOffset;
-    if (fProjection >= 0.0f)
+    if (!(fProjection < 0.0f))
     {
         if (fProjection > fLength)
         {

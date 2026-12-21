@@ -136,15 +136,15 @@ unsigned char* AurGetImageWrapper(char* sFileName, int* pnWidth, int* pnHeight, 
                        bool* pbProcessed, short* pnNumMipMaps, int bAllowCompression)
 {
     char nNumMipMaps;
+    char nBPP;
     unsigned char* pImage;
-
     *pnCompressedSize = 0;
     *pnDataSize = 0;
-    pImage = AurGetProcessedRaster(sFileName, pnWidth, pnHeight, (char*)pnCompressedSize, pnCompressedSize,
+    pImage = AurGetProcessedRaster(sFileName, pnWidth, pnHeight, &nBPP, pnCompressedSize,
                                     pnDataSize, pnTxiSize, pnMipMaps, pfAlphaMean, pfByteMean, &nNumMipMaps);
     if (pImage != NULL)
     {
-        *pnBPP = *(char*)pnCompressedSize;
+        *pnBPP = nBPP;
         *pnNumMipMaps = nNumMipMaps;
         *pbProcessed = true;
         if (*pnCompressedSize != 0)
@@ -177,25 +177,25 @@ unsigned char* AurGetImageWrapper(char* sFileName, int* pnWidth, int* pnHeight, 
         return pImage;
     }
     pImage = AurGetRaster(sFileName, pnWidth, pnHeight, pnBPP);
-    if (pImage == NULL)
+    if (pImage != NULL)
     {
-        return pImage;
+        switch (*pnBPP)
+        {
+        case 1:
+            *pFormat = Aurora::TEXTURE_FORMAT_LUMINANCE;
+            break;
+        case 3:
+            *pFormat = Aurora::TEXTURE_FORMAT_RGB;
+            break;
+        case 4:
+            *pFormat = Aurora::TEXTURE_FORMAT_RGBA;
+            break;
+        }
+        *pnDataSize = *pnBPP * *pnHeight * *pnWidth;
     }
-    switch (*pnBPP)
-    {
-    case 1:
-        *pFormat = Aurora::TEXTURE_FORMAT_LUMINANCE;
-        break;
-    case 3:
-        *pFormat = Aurora::TEXTURE_FORMAT_RGB;
-        break;
-    case 4:
-        *pFormat = Aurora::TEXTURE_FORMAT_RGBA;
-        break;
-    }
-    *pnDataSize = *pnBPP * *pnHeight * *pnWidth;
     return pImage;
 }
+//
 // PC 0x00598F70
 void AurTextureBindTID(unsigned int nTextureID, bool bCubeMap)
 {

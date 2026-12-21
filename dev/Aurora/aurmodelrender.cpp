@@ -420,6 +420,7 @@ void RenderFresnelLightMapped(PartTriMesh* pPart)
     {
         pMaterial = pNode->m_pNodeMaterial;
     }
+    CAurTexture* pTexture1 = pPart->m_pTexture1;
 
     D3DRender::Enable(Aurora::ENABLE_VERTEX_PROGRAM);
     VertexProgram* pProgram = D3DRender::cm_VertexProgramManager.m_apPrograms[VERTEX_PROGRAM_FRESNEL_LIGHTMAPPED];
@@ -440,9 +441,7 @@ void RenderFresnelLightMapped(PartTriMesh* pPart)
         fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
     }
     float afConstants[8];
-    afConstants[0] = pMaterial->m_fFalloff;
-    afConstants[1] = pMaterial->m_fFalloff;
-    afConstants[2] = pMaterial->m_fFalloff;
+    afConstants[0] = afConstants[1] = afConstants[2] = pMaterial->m_fFalloff;
     afConstants[3] = 1.0f - pMaterial->m_fCubeMultiplier;
     afConstants[4] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
     afConstants[5] = (pMaterial->m_vDecalMultiplier.m_fY - 0.5f) * 2.0f;
@@ -450,17 +449,17 @@ void RenderFresnelLightMapped(PartTriMesh* pPart)
     afConstants[7] = fAlpha;
     bCareAboutLum = false;
     int nShader;
-    if (pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR)
+    if (!(pNode->m_nVertexFormat & VERTEX_FORMAT_COLOR))
+    {
+        nShader = 31;
+        D3DRender::EnablePixelShaders(nShader, true, pMaterial->m_pTexture0, pMaterial->m_pTexture1,
+                                      pMaterial->m_pEnvMap, pTexture1);
+    }
+    else
     {
         nShader = 32;
         D3DRender::EnablePixelShaders(nShader, true, pMaterial->m_pTexture0, pMaterial->m_pTexture1,
                                       pMaterial->m_pEnvMap, 0);
-    }
-    else
-    {
-        nShader = 31;
-        D3DRender::EnablePixelShaders(nShader, true, pMaterial->m_pTexture0, pMaterial->m_pTexture1,
-                                      pMaterial->m_pEnvMap, pPart->m_pTexture1);
     }
     D3DRender::SetPixelShaderConstant(0, afConstants, 2);
     bCareAboutLum = true;
@@ -470,6 +469,7 @@ void RenderFresnelLightMapped(PartTriMesh* pPart)
     D3DRender::EnablePixelShaders(nShader, false, 0, 0, 0, 0);
     D3DRender::Disable(Aurora::ENABLE_VERTEX_PROGRAM);
 }
+//
 // PC 0x005F6510
 void RenderGlazeEnv(PartTriMesh* pPart, bool bLightMapped)
 {

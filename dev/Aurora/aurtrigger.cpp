@@ -283,8 +283,8 @@ PartTrigger* AurPartTriggerCreate(CAurScene* pScene, Vector* pVertices,
         if (bHitCheck == 0)
         {
             Vector vStart = pVertices[i];
-            Vector vEnd = pVertices[i];
             vStart.m_fZ = TRIGGER_PROJECT_TOP;
+            Vector vEnd = vStart;
             vEnd.m_fZ = TRIGGER_PROJECT_BOTTOM;
             hitInfo.ClearOutput();
             Vector vOffset(TRIGGER_PROJECT_OFFSET, TRIGGER_PROJECT_OFFSET, 0.0f);

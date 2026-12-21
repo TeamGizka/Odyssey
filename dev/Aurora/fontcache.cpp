@@ -93,8 +93,6 @@ CMetaFont* MetaFontCollection::GetMetaFont(unsigned char nMetaFontID)
     MetaFontMap::iterator it = ms_pmapMetaFont->find(nMetaFontID);
     return it == ms_pmapMetaFont->end() ? NULL : &it->second;
 }
-//
-//
 
 // PC 0x00643C50
 float CMetaFont::GetHeight() const
@@ -268,10 +266,9 @@ void OptimizeFileAccessByKeepingFileHandle()
 // PC 0x00646140
 int Callback::CallbackFontInfo()
 {
-    int bQueued;
+    BOOL bQueued = TRUE;
     if (m_pFontCache != NULL)
     {
-        bQueued = FALSE;
         CharInfo* pInfo = m_pFontCache->GetChar(m_cPair);
         if (pInfo != NULL)
         {
@@ -280,7 +277,12 @@ int Callback::CallbackFontInfo()
             pInfo->m_nABCWidthB = pData[6];
             pInfo->m_nABCWidthC = pData[7];
             m_nChannel = pData[4];
-            if (pInfo->m_nABCWidthA != 0 || pInfo->m_nABCWidthB != 0 || pInfo->m_nABCWidthC != 0)
+            if (pInfo->m_nABCWidthA == 0 && pInfo->m_nABCWidthB == 0 && pInfo->m_nABCWidthC == 0)
+            {
+                pInfo->m_nCacheState = 0;
+                bQueued = FALSE;
+            }
+            else
             {
                 MetaFontCollection::GetFontInfo(m_cPair.m_nFontID);
                 m_nBitmapSize = m_pFontCache->m_nCellWidth * m_pFontCache->m_nCellHeight;
@@ -289,23 +291,21 @@ int Callback::CallbackFontInfo()
                 cResource.m_nSize = m_nBitmapSize;
                 cResource.m_pCallback = this;
                 CResourceLoader::m_pResourceMap->insert(cResource);
-                bQueued = TRUE;
-            }
-            else
-            {
-                pInfo->m_nCacheState = 0;
             }
         }
+        else
+        {
+            bQueued = FALSE;
+        }
         free(m_pFontInfoData);
+        CFontCache::m_iOutstandingResourceRequests--;
+        return bQueued;
     }
-    else
-    {
-        free(m_pFontInfoData);
-        bQueued = FALSE;
-    }
+    free(m_pFontInfoData);
     CFontCache::m_iOutstandingResourceRequests--;
-    return bQueued;
+    return FALSE;
 }
+//
 
 // PC 0x00646270
 VOID CALLBACK fnIOComplete(DWORD dwErrorCode, DWORD dwNumberOfBytesTransfered, LPOVERLAPPED lpOverlapped)

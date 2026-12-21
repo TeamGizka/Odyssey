@@ -698,14 +698,11 @@ void MdlNodeTriMesh::InternalCreateMergedAsciiPositions(const List<int>& lstMerg
     int i;
     for (i = 0; i < lstMerged.m_nCount; i++)
     {
-        if (lstMerged[i] >= nLargest)
-        {
-            nLargest = lstMerged[i];
-        }
+        nLargest = max(nLargest, lstMerged[i]);
     }
-    int nPositions = nLargest + 1;
 
     List<int> lstCounts;
+    int nPositions = nLargest + 1;
     lstCounts.SetSize(nPositions);
     for (i = 0; i < nPositions; i++)
     {
@@ -720,7 +717,9 @@ void MdlNodeTriMesh::InternalCreateMergedAsciiPositions(const List<int>& lstMerg
     lstPositions.SetSize(nPositions);
     for (i = 0; i < nPositions; i++)
     {
-        lstPositions[i] = Vector(0.0f, 0.0f, 0.0f);
+        lstPositions[i].m_fX = 0.0f;
+        lstPositions[i].m_fY = 0.0f;
+        lstPositions[i].m_fZ = 0.0f;
         lstCounts[i] = 0;
     }
     for (i = 0; i < lstMerged.m_nCount; i++)
@@ -740,7 +739,9 @@ void MdlNodeTriMesh::InternalCreateMergedAsciiPositions(const List<int>& lstMerg
         lstColors.SetSize(nPositions);
         for (i = 0; i < nPositions; i++)
         {
-            lstColors[i] = Vector(0.0f, 0.0f, 0.0f);
+            lstColors[i].m_fX = 0.0f;
+            lstColors[i].m_fY = 0.0f;
+            lstColors[i].m_fZ = 0.0f;
         }
         for (i = 0; i < lstMerged.m_nCount; i++)
         {
@@ -762,16 +763,13 @@ void MdlNodeSkin::InternalCreateMergedAsciiPositions(const List<int>& lstMerged)
     int i;
     for (i = 0; i < lstMerged.m_nCount; i++)
     {
-        if (lstMerged[i] >= nLargest)
-        {
-            nLargest = lstMerged[i];
-        }
+        nLargest = max(nLargest, lstMerged[i]);
     }
-    int nPositions = nLargest + 1;
 
     List<SkinVertexWeight> lstWeights;
-    lstWeights.SetSize(nPositions);
     List<int> lstCounts;
+    int nPositions = nLargest + 1;
+    lstWeights.SetSize(nPositions);
     lstCounts.SetSize(nPositions);
     for (i = 0; i < nPositions; i++)
     {
@@ -780,16 +778,16 @@ void MdlNodeSkin::InternalCreateMergedAsciiPositions(const List<int>& lstMerged)
     for (i = 0; i < lstMerged.m_nCount; i++)
     {
         int nMerged = lstMerged[i];
-        if (lstCounts[nMerged] != 0)
+        if (lstCounts[nMerged] == 0)
+        {
+            lstWeights[nMerged] = m_lstSkinWeights[i];
+        }
+        else
         {
             lstWeights[nMerged].m_afWeights[0] += m_lstSkinWeights[i].m_afWeights[0];
             lstWeights[nMerged].m_afWeights[1] += m_lstSkinWeights[i].m_afWeights[1];
             lstWeights[nMerged].m_afWeights[2] += m_lstSkinWeights[i].m_afWeights[2];
             lstWeights[nMerged].m_afWeights[3] += m_lstSkinWeights[i].m_afWeights[3];
-        }
-        else
-        {
-            lstWeights[nMerged] = m_lstSkinWeights[i];
         }
         lstCounts[nMerged]++;
     }
@@ -802,6 +800,8 @@ void MdlNodeSkin::InternalCreateMergedAsciiPositions(const List<int>& lstMerged)
     }
     m_lstSkinWeights = lstWeights;
 }
+//
+//
 
 // PC 0x006209B0
 void MdlNodeTriMesh::AddShadowFins()
@@ -1583,8 +1583,9 @@ int calculateVertexCacheMisses(const unsigned short* pIndices, int nIndices, Aur
 {
     List<MaxFace> lstFaces;
     int i;
-    if (nPrimitive == Aurora::PRIMITIVE_TRIANGLES)
+    switch (nPrimitive)
     {
+    case Aurora::PRIMITIVE_TRIANGLES:
         lstFaces.SetSize(nIndices / 3);
         for (i = 0; i < nIndices / 3; i++)
         {
@@ -1592,9 +1593,8 @@ int calculateVertexCacheMisses(const unsigned short* pIndices, int nIndices, Aur
             lstFaces[i].m_anVertexIndices[1] = pIndices[3 * i + 1];
             lstFaces[i].m_anVertexIndices[2] = pIndices[3 * i + 2];
         }
-    }
-    else if (nPrimitive == Aurora::PRIMITIVE_TRIANGLE_STRIP)
-    {
+        break;
+    case Aurora::PRIMITIVE_TRIANGLE_STRIP:
         lstFaces.SetSize(nIndices - 2);
         for (i = 0; i < nIndices - 2; i++)
         {
@@ -1602,6 +1602,7 @@ int calculateVertexCacheMisses(const unsigned short* pIndices, int nIndices, Aur
             lstFaces[i].m_anVertexIndices[1] = pIndices[i + 1];
             lstFaces[i].m_anVertexIndices[2] = pIndices[i + 2];
         }
+        break;
     }
     return calculateVertexCacheMisses(lstFaces, nCacheSize, nType);
 }
@@ -1960,10 +1961,7 @@ void MdlNodeTriMesh::OptimizeFacesForTriLists()
         {
             for (nCorner = 0; nCorner < 3; nCorner++)
             {
-                if (m_lFaces[i].m_anVertexIndices[nCorner] >= nLargest)
-                {
-                    nLargest = m_lFaces[i].m_anVertexIndices[nCorner];
-                }
+                nLargest = max(nLargest, m_lFaces[i].m_anVertexIndices[nCorner]);
             }
         }
         List<bool> lstUsed;
@@ -2069,6 +2067,8 @@ void MdlNodeTriMesh::OptimizeFacesForTriLists()
         }
     }
 }
+//
+//
 
 // PC 0x00626C70
 void MdlNodeTriMesh::BuildIndexArrays()

@@ -1094,7 +1094,6 @@ void Input::InputBinary::ResetAnimation(Animation* pAnimation,
 MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
                                    unsigned char* pVertexData, void* pResource)
 {
-    static const int anPoolUsage[MODEL_STREAM_USAGES] = { 64, 66, 128 };
 
     Model* pModel = (Model*)pModelData;
     pModel->m_pModelResource = pResource;
@@ -1167,10 +1166,9 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
     }
     for (i = 0; i < pModel->m_lTransitionSnaps.m_nCount; ++i)
     {
-        pModel->m_lTransitionSnaps.m_pList[i].m_pFirstNode =
-            (MdlNode*)((int)pModel->m_lTransitionSnaps.m_pList[i].m_pFirstNode + (int)pModelData);
-        pModel->m_lTransitionSnaps.m_pList[i].m_pSecondNode =
-            (MdlNode*)((int)pModel->m_lTransitionSnaps.m_pList[i].m_pSecondNode + (int)pModelData);
+        TransitionSnap& snap = pModel->m_lTransitionSnaps.m_pList[i];
+        snap.m_pFirstNode = (MdlNode*)(pModelData + (unsigned int)snap.m_pFirstNode);
+        snap.m_pSecondNode = (MdlNode*)(pModelData + (unsigned int)snap.m_pSecondNode);
     }
 
     if (pModel->m_pBinaryData != 0)
@@ -1184,12 +1182,18 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
     pModel->m_pfnParseField = ModelParseField;
 
     pModel->m_pnVertexPools = new unsigned long[MODEL_STREAM_COUNT * MODEL_STREAM_USAGES];
+    int anPoolUsage[MODEL_STREAM_USAGES] = { 64, 66, 128 };
     int nMeshUsage = 0;
     for (i = 0; i < MODEL_STREAM_COUNT; i++)
     {
         for (j = 0; j < MODEL_STREAM_USAGES; j++)
         {
-            if (g_modelVertexDataSize[i][j] > 0)
+            if (g_modelVertexDataSize[i][j] == 0)
+            {
+                pModel->m_pnVertexPools[i * MODEL_STREAM_USAGES + j] = D3DRender::INVALID_POOL;
+                g_modelVertexDataPtr[i][j] = 0;
+            }
+            else
             {
                 if (i == MODEL_STREAM_MESH)
                 {
@@ -1200,15 +1204,11 @@ MaxTree* Input::InputBinary::Reset(unsigned char* pModelData,
                 g_modelVertexDataPtr[i][j] = (unsigned char*)D3DRender::LockPool(
                     pModel->m_pnVertexPools[i * MODEL_STREAM_USAGES + j], 0, 0, 0);
             }
-            else
-            {
-                pModel->m_pnVertexPools[i * MODEL_STREAM_USAGES + j] = D3DRender::INVALID_POOL;
-                g_modelVertexDataPtr[i][j] = 0;
-            }
         }
     }
-    unsigned char* pVertices = pVertexData + pModel->m_nVertexPool;
-    pModel->m_nVertexPool = pModel->m_pnVertexPools[nMeshUsage];
+    unsigned long nVertexPool = pModel->m_pnVertexPools[nMeshUsage];
+    unsigned char* pVertices = pModel->m_nVertexPool + pVertexData;
+    pModel->m_nVertexPool = nVertexPool;
     writePcModelVertexData(pModel->m_pRootNode, pVertices);
     for (i = 0; i < MODEL_STREAM_COUNT; i++)
     {

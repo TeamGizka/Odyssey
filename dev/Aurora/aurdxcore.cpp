@@ -15009,3 +15009,8 @@ void D3DRender::BeginFrameBufferModifications()
 void D3DRender::SetTextureCoordGenerationState(Aurora::AuroraTexCoordMappingModes nMode)
 {
 }
+AuroraShaderObject::AuroraShaderObject()
+{
+    m_pDeclaration = 0;
+    m_pVertexShader = 0;
+}

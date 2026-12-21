@@ -1167,6 +1167,7 @@ int PartSkin::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadi
     fRadius = fLength * 1.15f;
     return 3;
 }
+int enableclothbounds = 1;
 // PC 0x005A0720
 int PartCloth::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius,
                                  AuroraBoundsType nType)
@@ -1175,17 +1176,17 @@ int PartCloth::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRad
     {
         return 0;
     }
-    if (equal(m_vMinimum, m_vMaximum))
+    if (enableclothbounds && !equal(m_vMinimum, m_vMaximum))
     {
-        MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
-        Quaternion qOrientation;
-        GetWorld(vMinimum, qOrientation);
-        fRadius = pNode->m_fSphereRadius;
-        return 3;
+        vMinimum = m_vMinimum;
+        vMaximum = m_vMaximum;
+        return 2;
     }
-    vMaximum = m_vMaximum;
-    vMinimum = m_vMinimum;
-    return 2;
+    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
+    Quaternion qOrientation;
+    GetWorld(vMinimum, qOrientation);
+    fRadius = pNode->m_fSphereRadius;
+    return 3;
 }
 // PC 0x005A07F0
 int Gob::ReplaceTexture(char* sOld, char* sNew)
