@@ -1217,10 +1217,10 @@ public:
 
 enum DanglyBoneAnimationState
 {
-    DANGLY_BONE_STATE_NONE = 0,
-    DANGLY_BONE_STATE_PHYSICAL = 1,
-    DANGLY_BONE_STATE_INTERPOLATE_TO_NORMAL = 2
+    DANGLY_BONE_STATE_PHYSICAL = 0,
+    DANGLY_BONE_STATE_INTERPOLATE_TO_NORMAL = 1
 };
+
 
 class PartDanglyBone : public Part
 {
@@ -1254,14 +1254,14 @@ public:
 
     List<PartCollision*> m_lColliders;
     float m_fDampening;
-    Vector m_vRestDirection;
-    Vector m_vDirection;
-    float m_fAngle;
-    Vector m_vVelocity;
-    Vector m_vForce;
+    Vector m_vBoneDirection;
+    Vector m_vAngularAxis;
+    float m_fAngularSpeed;
+    Vector m_vPreviousPosition;
+    Vector m_vLastPosition;
     float m_fTimeStep;
-    Quaternion m_qOrientationOffset;
-    float m_fInterpolation;
+    Quaternion m_qLastOrientation;
+    DanglyBoneAnimationState m_nState;
 };
 
 class CAurObjectLightContainer

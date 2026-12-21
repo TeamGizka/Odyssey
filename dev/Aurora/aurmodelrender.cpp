@@ -1600,7 +1600,7 @@ void PartDanglyBone::Draw(bool bRenderChildren)
         Vector vPosition(0.0f, 0.0f, 0.0f);
         Quaternion qOrientation;
         GetWorld(vPosition, qOrientation);
-        Vector vEnd = m_vRestDirection * pNode->m_fLength + vPosition;
+        Vector vEnd = m_vBoneDirection * pNode->m_fLength + vPosition;
         float fRadius = pNode->m_fRadius * 0.5f;
         if (!(fRadius < 0.03f))
         {

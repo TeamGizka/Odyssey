@@ -163,7 +163,103 @@ void GenericController::GetQuaternionFromIndexLocation(int nIndex, MdlNodeAnim* 
     }
 }
 
-// TODO 0x005FFC00 PartWeaponTrail::Animate
+// PC 0x005FFC00
+void PartWeaponTrail::Animate(float fTimeStep)
+{
+    MdlNodeWeaponTrail* pNode = (MdlNodeWeaponTrail*)m_pNode;
+    if (m_pAurObject != 0 && m_pAurObject->m_pScene != 0 && m_pAurObject->m_nAnimationFrame < m_pAurObject->m_pScene->m_nFrameCount - 1)
+    {
+        ClearPoses();
+    }
+    fTimeStep = fTimeStep > pNode->m_fMinDeltaT ? fTimeStep : pNode->m_fMinDeltaT;
+
+    short nSegment = m_nFirstSegment;
+    short nRemoved = 0;
+    for (short nIndex = 0; nIndex < m_nSegments; ++nIndex)
+    {
+        m_afSegmentAge[nSegment] += fTimeStep;
+        if (m_afSegmentAge[nSegment] > pNode->m_fSegmentLife && m_nSegments - nRemoved > 1)
+        {
+            ++nRemoved;
+            if (++m_nFirstSegment == SEGMENT_CAPACITY)
+            {
+                m_nFirstSegment = 0;
+            }
+        }
+        if (++nSegment == SEGMENT_CAPACITY)
+        {
+            nSegment = 0;
+        }
+    }
+    m_nSegments -= nRemoved;
+
+    if (m_fScale >= 0.5f)
+    {
+        Vector vPosition;
+        Quaternion qOrientation;
+        GetWorld(vPosition, qOrientation);
+        if (!equal(vPosition, m_vLastPosition))
+        {
+            Vector* pVertices = pNode->m_pVertexPositions;
+            Vector vEdge = pVertices[2] - pVertices[0];
+            float fLengthSquared = vEdge * vEdge;
+            Quaternion qPrevious;
+            Vector vPrevious;
+            if (m_nSegments > 0)
+            {
+                int nPrevious = m_nNextSegment - 1;
+                if (nPrevious < 0)
+                {
+                    nPrevious += SEGMENT_CAPACITY;
+                }
+                qPrevious = m_aqSegmentOrientation[nPrevious];
+                vPrevious = m_avSegmentPosition[nPrevious];
+            }
+            else
+            {
+                qPrevious = m_qLastOrientation;
+                vPrevious = m_vLastPosition;
+            }
+            float fThreshold = fLengthSquared * 0.5f;
+            for (short nVertex = 0; nVertex < 2; ++nVertex)
+            {
+                Vector vOldVertex;
+                vOldVertex = qPrevious * pVertices[nVertex] + vPrevious;
+                Vector vNewVertex;
+                vNewVertex = qOrientation * pVertices[nVertex] + vPosition;
+                Vector vDelta;
+                vDelta = vNewVertex - vOldVertex;
+                if (vDelta * vDelta > fThreshold)
+                {
+                    m_afSegmentAge[m_nNextSegment] = 0.0f;
+                    m_avSegmentPosition[m_nNextSegment] = vPosition;
+                    m_aqSegmentOrientation[m_nNextSegment] = qOrientation;
+                    ++m_nNextSegment;
+                    if (m_nNextSegment >= SEGMENT_CAPACITY)
+                    {
+                        m_nNextSegment = 0;
+                    }
+                    if (m_nSegments != SEGMENT_CAPACITY)
+                    {
+                        ++m_nSegments;
+                    }
+                    else
+                    {
+                        ++m_nFirstSegment;
+                        if (m_nFirstSegment == SEGMENT_CAPACITY)
+                        {
+                            m_nFirstSegment = 0;
+                        }
+                    }
+                    break;
+                }
+            }
+            m_vLastPosition = vPosition;
+        }
+        m_qLastOrientation = qOrientation;
+    }
+}
+
 
 // PC 0x00600280
 void PartWeaponTrail::ClearPoses()
@@ -459,7 +555,100 @@ CustomAnimation::~CustomAnimation()
         delete m_pTree;
     }
 }
-// TODO 0x00602B50 LookAtAnimation::Control
+
+// PC 0x00602B50
+void LookAtAnimation::Control()
+{
+    if (m_pTarget == 0)
+    {
+        Deactivate();
+    }
+    if (m_pTarget != 0)
+    {
+        Vector vDistance = m_pGob->m_vPosition - ((Gob*)m_pTarget.m_pObject)->m_vPosition;
+        if (vDistance * vDistance > m_fMaxDistance * m_fMaxDistance)
+        {
+            Deactivate();
+        }
+    }
+    if (!m_bDeactivated)
+    {
+        MdlNode* pNode = m_pHeadPart->m_pNode;
+        Quaternion& qLocal = m_pHeadPart->m_qOrientation;
+        Quaternion qTarget;
+        Vector vTarget;
+        Quaternion qHead;
+        Vector vHead;
+        Vector vDirection;
+        Quaternion qLook;
+        m_pHeadPart->GetWorld(vHead, qHead);
+        m_pPart->GetWorld(vTarget, qTarget);
+        qLook = qHead * -qLocal;
+        qLook = qLook * pNode->m_qOrientation;
+        Vector vDelta;
+        vDelta = vTarget - vHead;
+        vDirection = -qLook * vDelta;
+        float fYaw = Yaw(vDirection);
+        float fPitch = Pitch(vDirection);
+        if (fYaw < -m_fYawLimit)
+        {
+            fYaw = -m_fYawLimit;
+        }
+        else if (fYaw > m_fYawLimit)
+        {
+            fYaw = m_fYawLimit;
+        }
+        if (fPitch < -m_fPitchLimit)
+        {
+            fPitch = -m_fPitchLimit;
+        }
+        else if (fPitch > m_fPitchLimit)
+        {
+            fPitch = m_fPitchLimit;
+        }
+        Quaternion qRotation;
+        qRotation = YawPitchRoll(fYaw, fPitch, 0.0f);
+        qRotation = qRotation * pNode->m_qOrientation;
+        m_pStartOrientation[0] = qLocal.m_fX;
+        m_pStartOrientation[1] = qLocal.m_fY;
+        m_pStartOrientation[2] = qLocal.m_fZ;
+        m_pStartOrientation[3] = qLocal.m_fW;
+        m_pEndOrientation[0] = qRotation.m_fX;
+        m_pEndOrientation[1] = qRotation.m_fY;
+        m_pEndOrientation[2] = qRotation.m_fZ;
+        m_pEndOrientation[3] = qRotation.m_fW;
+        m_pOutOfOrderRun->m_fPreviousTime = 0.0f;
+        m_pOutOfOrderRun->m_fTime = 0.0f;
+        m_pOutOfOrderRun->m_fBlendWeight = 1.0f;
+        m_pOutOfOrderRun->m_nState = AnimRun::STATE_PLAYING;
+    }
+    else if (!m_bRestoringOrientation)
+    {
+        m_bRestoringOrientation = 1;
+        MdlNode* pNode = m_pHeadPart->m_pNode;
+        Quaternion& qLocal = m_pHeadPart->m_qOrientation;
+        m_pStartOrientation[0] = qLocal.m_fX;
+        m_pStartOrientation[1] = qLocal.m_fY;
+        m_pStartOrientation[2] = qLocal.m_fZ;
+        m_pStartOrientation[3] = qLocal.m_fW;
+        m_pEndOrientation[0] = qLocal.m_fX;
+        m_pEndOrientation[1] = qLocal.m_fY;
+        m_pEndOrientation[2] = qLocal.m_fZ;
+        m_pEndOrientation[3] = qLocal.m_fW;
+        m_pOutOfOrderRun->m_fPreviousTime = 0.0f;
+        m_pOutOfOrderRun->m_fTime = 0.0f;
+        m_pOutOfOrderRun->m_nFlags = AnimRun::FLAG_SUPPRESS_KEY_REPORTS | AnimRun::FLAG_CURRENT_ANIMATION_PENDING;
+        switch (m_pOutOfOrderRun->m_nState)
+        {
+        case AnimRun::STATE_PLAYING:
+            m_pOutOfOrderRun->m_fBlendWeight = 1.0f;
+            m_pOutOfOrderRun->m_fFadeTime = 0.0f;
+        case AnimRun::STATE_FADING_IN:
+            m_pOutOfOrderRun->m_nState = AnimRun::STATE_FADING_OUT;
+        }
+        ((Animation*)m_pTree)->m_fLength = 0.0f;
+    }
+}
 
 // PC 0x00603200
 int Gob::StopOutOfOrderAnimation(char* sName)
@@ -1167,9 +1356,175 @@ void PartCloth::CalculateBounds()
     }
 }
 
-// TODO 0x00605F80 PartDanglyBone::SetupAnimationState
-// TODO 0x00606C00 PartDanglyBone::AnimateDanglyBoneInterpolateToNormal
-// TODO 0x00607190 PartDanglyBone::Integrate
+// PC 0x00605F80
+void PartDanglyBone::SetupAnimationState(DanglyBoneAnimationState nState, const Vector& vPosition, const Quaternion& qOrientation, bool bReset)
+{
+    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
+    Vector vBonePosition = qOrientation * pNode->m_vPosition + vPosition;
+    switch (nState)
+    {
+    case DANGLY_BONE_STATE_PHYSICAL:
+        m_vAngularAxis = Vector(1.0f, 0.0f, 0.0f);
+        m_vPreviousPosition = vBonePosition;
+        m_vLastPosition = vBonePosition;
+        m_fAngularSpeed = 0.0f;
+        m_qLastOrientation = qOrientation;
+        m_fTimeStep = 0.05f;
+        break;
+    case DANGLY_BONE_STATE_INTERPOLATE_TO_NORMAL:
+        m_vPreviousPosition = -qOrientation * m_vBoneDirection;
+        m_fTimeStep = 0.0f;
+        m_fAngularSpeed = 0.3f;
+        break;
+    default:
+        return;
+    }
+    m_nState = nState;
+    if (bReset)
+    {
+        Vector vEnd = m_vBoneDirection * pNode->m_fLength + vBonePosition;
+        Quaternion qWorld = qOrientation * m_qOrientation;
+        for (int nChild = 0; nChild < m_lstChildren.m_nCount; ++nChild)
+        {
+            PartDanglyBone* pChild = m_lstChildren[nChild]->AsPartDanglyBone();
+            if (pChild != 0)
+            {
+                pChild->SetupAnimationState(nState, vEnd, qWorld, bReset);
+            }
+        }
+    }
+}
+
+// PC 0x00606C00
+void PartDanglyBone::AnimateDanglyBoneInterpolateToNormal(const Vector& vPosition, const Quaternion& qOrientation, bool* pbCollided, bool* pbMoved, float fTimeStep)
+{
+    MdlNode* pNode = m_pNode;
+    m_fTimeStep += fTimeStep;
+    if (m_fTimeStep >= m_fAngularSpeed)
+    {
+        Quaternion qWorld = qOrientation * pNode->m_qOrientation;
+        m_vBoneDirection = qWorld.xdir();
+        m_qOrientation = pNode->m_qOrientation;
+        SetupAnimationState(DANGLY_BONE_STATE_PHYSICAL, vPosition, qOrientation, false);
+        return;
+    }
+    float fRatio = m_fTimeStep / m_fAngularSpeed;
+    Vector vStart = m_vPreviousPosition;
+    Vector vAxis(0.0f, 0.0f, 0.0f);
+    Vector vEnd = pNode->m_qOrientation.xdir();
+    float fCosine = vStart * vEnd;
+    if (fCosine != 0.0f)
+    {
+        fCosine /= sqrtf((vStart * vStart) * (vEnd * vEnd));
+        if (fCosine < -1.0f)
+        {
+            fCosine = -1.0f;
+        }
+        else if (fCosine > 1.0f)
+        {
+            fCosine = 1.0f;
+        }
+    }
+    normalizedcross(vAxis, vStart, vEnd);
+    m_vBoneDirection = qOrientation * RobustRotation(vStart, vAxis, acosf(fCosine) * fRatio);
+    m_qOrientation = -qOrientation * RotationArc(xaxis, m_vBoneDirection);
+    m_qOrientation = m_qOrientation * Quaternion(xaxis, RollWithRespectTo(m_qOrientation, pNode->m_qOrientation, xaxis) * -0.017453292f);
+}
+
+// PC 0x00607190
+void PartDanglyBone::Integrate(const Vector& vPosition, const Quaternion& qOrientation, Vector& vDirection, Vector& vVelocity, float& fAngle, bool bCollide, float fTimeStep)
+{
+    Vector vBonePosition = qOrientation * m_vPosition + vPosition;
+    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
+    float fLength = pNode->m_fLength;
+    fAngle = m_fAngularSpeed;
+    vVelocity = m_vAngularAxis;
+    vDirection = m_vBoneDirection;
+    Vector vEnd = fLength * vDirection + vBonePosition;
+    Vector vForce = CalculateForce(qOrientation, fTimeStep, vEnd);
+    if (!bCollide && fTimeStep != 0.0f && m_fTimeStep != 0.0f)
+    {
+        Vector vPreviousVelocity = (m_vLastPosition - m_vPreviousPosition) / m_fTimeStep;
+        Vector vCurrentVelocity = (vBonePosition - m_vLastPosition) / fTimeStep;
+        Vector vAcceleration = (vCurrentVelocity - vPreviousVelocity) / ((fTimeStep + m_fTimeStep) * 0.5f);
+        if (magnitude(vAcceleration) <= 100.0f)
+        {
+            vForce += vAcceleration * (pNode->m_fMass * -0.2f);
+        }
+    }
+    if (fTimeStep != 0.0f)
+    {
+        Vector vLastVelocity = (vBonePosition - m_vLastPosition) / fTimeStep;
+        Vector vDrag;
+        vDrag = -vLastVelocity * 10.0f;
+        if (magnitude(vDrag) > 50.0f)
+        {
+            vDrag = normalize(vDrag) * 50.0f;
+        }
+        vForce += vDrag;
+    }
+    if (bCollide)
+    {
+        vForce = Vector(0.0f, 0.0f, 0.0f);
+    }
+
+    Vector vTangent(0.0f, 0.0f, 0.0f);
+    Vector vTorque = cross(vDirection, vForce);
+    float fTorque = magnitude(vTorque);
+    float fAcceleration = fTorque * fLength / (fLength * pNode->m_fMass);
+    vTorque /= fTorque;
+    fAngle *= 1.0f - fTimeStep * m_fDampening;
+    if (fAngle > 0.0f)
+    {
+        Vector vOldTangent;
+        vOldTangent = fLength * fAngle * cross(m_vAngularAxis, vDirection);
+        Vector vNewTangent;
+        vNewTangent = fAcceleration * fTimeStep * cross(vTorque, vDirection);
+        vTangent = vOldTangent + vNewTangent;
+        vVelocity = cross(vDirection, vTangent);
+        fAngle = magnitude(vVelocity) / fLength;
+        if (fAngle <= 0.000001f)
+        {
+            vVelocity = xaxis;
+            fAngle = 0.0f;
+        }
+        else
+        {
+            vVelocity /= fAngle * fLength;
+        }
+    }
+    else
+    {
+        fAngle = fAcceleration * fTimeStep;
+        if (fAngle > 0.000001f)
+        {
+            vVelocity = vTorque;
+        }
+        else
+        {
+            vVelocity = xaxis;
+            fAngle = 0.0f;
+        }
+    }
+
+    if (bCollide)
+    {
+        vVelocity = xaxis;
+        fAngle = 0.0f;
+        vDirection = qOrientation * (-m_qLastOrientation * vDirection);
+    }
+    else if (fAngle > 0.000001f)
+    {
+        float fRotation = fTimeStep * fAngle;
+        if (fRotation <= 0.0f)
+        {
+            fRotation = 0.0f;
+        }
+        vDirection = RobustRotation(vDirection, vVelocity, fRotation);
+    }
+    vDirection /= magnitude(vDirection);
+}
+
 
 // PC 0x00607B40
 PartCollision* PartDanglyBone::GetTopCollider(const List<PartCollision*>& lstColliders, const Vector& vPosition)
@@ -1933,7 +2288,9 @@ void PartDanglyBone::GetPossibleColliders(List<PartCollision*>& lstColliders, co
     lstColliders.m_nCount = 0;
     if (pNode->m_bLocalCollisions)
     {
-        lstColliders.AddList(m_lColliders);
+        lstColliders.EnsureCapacity(m_lColliders.m_nCount);
+        memcpy(lstColliders.m_pList + lstColliders.m_nCount, m_lColliders.m_pList, m_lColliders.m_nCount * sizeof(PartCollision*));
+        lstColliders.m_nCount += m_lColliders.m_nCount;
     }
 }
 
@@ -1956,15 +2313,113 @@ void PartDanglyBone::FilterColliders(List<PartCollision*>& lstFiltered, const Li
 // PC 0x0060ACE0
 bool PartDanglyBone::CollisionOccurs(const Vector& vDirection, const Vector& vOrigin, float fRadius)
 {
-    float fLength = ((MdlNodeDanglyBone*)m_pNode)->m_fLength;
+    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
+    float fLength = pNode->m_fLength;
     List<PartCollision*> lstPossible;
-    Vector vEnd = vDirection * fLength + vOrigin;
+    Vector vEnd = fLength * vDirection + vOrigin;
     List<PartCollision*> lstFiltered;
     GetPossibleColliders(lstPossible, vEnd);
     FilterColliders(lstFiltered, lstPossible, vEnd, fRadius);
     return lstFiltered.m_nCount > 0;
 }
-// TODO 0x0060ADE0 PartDanglyBone::CollisionConstraint
+
+// PC 0x0060ADE0
+int PartDanglyBone::CollisionConstraint(Vector& vDirection, Vector& vNormal, float* pfAngle, const Vector& vPosition, const Vector& vOrigin)
+{
+    List<PartCollision*> lstPossible;
+    List<PartCollision*> lstColliders;
+    float fLength = ((MdlNodeDanglyBone*)m_pNode)->m_fLength;
+    Vector vEnd = fLength * vDirection + vPosition;
+    GetPossibleColliders(lstPossible, vEnd);
+    FilterColliders(lstColliders, lstPossible, vEnd, 0.0f);
+    if (lstColliders.m_nCount == 0)
+    {
+        return 0;
+    }
+
+    List<PartCollision*> lstOriginColliders;
+    Vector vOriginEnd;
+    vOriginEnd = fLength * vOrigin + vPosition;
+    FilterColliders(lstOriginColliders, lstPossible, vOriginEnd, 0.0f);
+    Vector vAxis(0.0f, 0.0f, 0.0f);
+    bool bMoved = true;
+    PartCollision* pCollision;
+    float fAngle;
+    float fRotated;
+    int nResult;
+    if (lstOriginColliders.m_nCount != 0)
+    {
+        pCollision = GetTopCollider(lstOriginColliders, vOriginEnd);
+        Vector vSurface = pCollision->NormalAtPoint(vPosition);
+        normalizedcross(vAxis, vOrigin, vSurface);
+        float fCosine = (vSurface * vOrigin) / sqrtf(magnitudesqr(vSurface) * magnitudesqr(vOrigin));
+        fAngle = acosf(fCosine);
+        vDirection = vOrigin;
+        bMoved = false;
+    }
+    else
+    {
+        float fCosine = (vDirection * vOrigin) / sqrtf((vDirection * vDirection) * (vOrigin * vOrigin));
+        fAngle = acosf(fCosine);
+        normalizedcross(vAxis, vDirection, vOrigin);
+        pCollision = GetTopCollider(lstColliders, vEnd);
+    }
+
+    float fRemaining = fAngle;
+    int nIteration = 0;
+    while (pCollision != 0 && fRemaining > 0.0f && nIteration < 5)
+    {
+        nResult = RotateOutOfCollisionVolume(pCollision, vPosition, vDirection, vAxis, fRemaining, &fRotated);
+        if (nResult != 0)
+        {
+            if (nIteration == 0 && lstOriginColliders.m_nCount == 0)
+            {
+                vDirection = vOrigin;
+                fRotated = fAngle;
+                nResult = 0;
+            }
+            break;
+        }
+        vDirection = RobustRotation(vDirection, vAxis, fRotated);
+        fRemaining -= fRotated;
+        vEnd = fLength * vDirection + vPosition;
+        FilterColliders(lstColliders, lstPossible, vEnd, 0.0f);
+        if (lstColliders.m_nCount == 0)
+        {
+            break;
+        }
+        pCollision = GetTopCollider(lstColliders, vEnd);
+        ++nIteration;
+    }
+    if (nResult != 0)
+    {
+        return 2;
+    }
+
+    if (bMoved && fAngle > 0.0f)
+    {
+        *pfAngle = (fAngle - fRotated) / fAngle;
+        if (*pfAngle < 0.0f)
+        {
+            *pfAngle = 0.0f;
+        }
+        else if (*pfAngle > 1.0f)
+        {
+            *pfAngle = 1.0f;
+        }
+    }
+    else
+    {
+        *pfAngle = 1.0f;
+    }
+    if (IsNan(vDirection) || fabsf(magnitude(vDirection) - 1.0f) >= 0.001f)
+    {
+        return 100;
+    }
+    vNormal = pCollision->NormalAtPoint(vEnd);
+    vDirection = normalize(vDirection);
+    return 1;
+}
 
 // PC 0x0060B490
 void Gob::GetAddInAnimations(List<Model*>& lstModels) const
@@ -2909,7 +3364,53 @@ void AnimateHierarchyR(Part* pPart, MdlNodeAnim* pNode, bool bReportKeys, float 
     }
 }
 
-// TODO 0x0060E1D0 PartDanglyBone::AnimateDanglyBonePhysical
+// PC 0x0060E1D0
+void PartDanglyBone::AnimateDanglyBonePhysical(const Vector& vPosition, const Quaternion& qOrientation, bool* pbCollided, bool* pbMoved, float fTimeStep)
+{
+    bool bCollided = *pbCollided;
+    MdlNode* pNode = m_pNode;
+    Vector vBonePosition;
+    vBonePosition = qOrientation * m_vPosition + vPosition;
+    Vector vAxis = m_vAngularAxis;
+    float fSpeed = m_fAngularSpeed;
+    Vector vDirection = m_vBoneDirection;
+    Vector vNewDirection = m_vBoneDirection;
+    int nResult;
+    {
+        Vector vNormal;
+        float fCollisionAngle;
+        nResult = CollisionConstraint(vNewDirection, vNormal, &fCollisionAngle, vBonePosition, vDirection);
+    }
+    if (nResult == 0 || nResult == 1)
+    {
+        if (nResult == 1)
+        {
+            vDirection = vNewDirection;
+        }
+        vNewDirection = vDirection;
+        Integrate(vPosition, qOrientation, vNewDirection, vAxis, fSpeed, bCollided, fTimeStep);
+        if (!SatisfyConstraints(vPosition, qOrientation, vDirection, vNewDirection, vAxis, fSpeed, &bCollided, fTimeStep))
+        {
+            if (fabsf(fSpeed) > 100.0f)
+            {
+                fSpeed = (fSpeed > 0.0f ? 1 : -1) * 100.0f;
+            }
+            m_qOrientation = RotationArc(xaxis, -qOrientation * vNewDirection);
+            m_qOrientation = m_qOrientation * Quaternion(xaxis, RollWithRespectTo(m_qOrientation, pNode->m_qOrientation, xaxis) * -0.017453292f);
+            m_vBoneDirection = vNewDirection;
+            m_vAngularAxis = vAxis;
+            m_fAngularSpeed = fSpeed;
+            m_vPreviousPosition = m_vLastPosition;
+            m_vLastPosition = vBonePosition;
+            m_fTimeStep = fTimeStep;
+            m_qLastOrientation = qOrientation;
+            *pbCollided = bCollided;
+            return;
+        }
+    }
+    SetupAnimationState(DANGLY_BONE_STATE_INTERPOLATE_TO_NORMAL, vPosition, qOrientation, false);
+}
+
 
 // PC 0x0060E760
 void Gob::RemoveAddInAnimationModel(int nIndex)
@@ -2960,7 +3461,35 @@ void AnimateHierarchy(Part* pPart, MdlNodeAnim* pNode, bool bReportKeys, float f
     }
 }
 
-// TODO 0x0060E980 PartDanglyBone::AnimateDanglyBone
+// PC 0x0060E980
+void PartDanglyBone::AnimateDanglyBone(const Vector& vPosition, const Quaternion& qOrientation, bool bForce)
+{
+    bool bMoved;
+    float fSpeed = m_pAurObject->GetBaseAnimationSpeed();
+    float fTimeStep = (DeltaT < 0.05f ? DeltaT : 0.05f) * fSpeed;
+    switch (m_nState)
+    {
+    case DANGLY_BONE_STATE_PHYSICAL:
+        AnimateDanglyBonePhysical(vPosition, qOrientation, &bForce, &bMoved, fTimeStep);
+        break;
+    case DANGLY_BONE_STATE_INTERPOLATE_TO_NORMAL:
+        AnimateDanglyBoneInterpolateToNormal(vPosition, qOrientation, &bForce, &bMoved, fTimeStep);
+        break;
+    default:
+        return;
+    }
+    Vector vBonePosition = qOrientation * m_vPosition + vPosition;
+    Quaternion qWorld = qOrientation * m_qOrientation;
+    for (int nChild = 0; nChild < m_lstChildren.m_nCount; ++nChild)
+    {
+        PartDanglyBone* pChild = m_lstChildren[nChild]->AsPartDanglyBone();
+        if (pChild != 0)
+        {
+            pChild->AnimateDanglyBone(vBonePosition, qWorld, bForce);
+        }
+    }
+}
+
 
 // PC 0x0060F720
 void Gob::RemoveAddInAnimations(char* sName)
