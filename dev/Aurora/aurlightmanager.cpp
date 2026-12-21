@@ -342,13 +342,14 @@ Vector LightManager::GetAmbientLightAtPosition(const Vector& vPosition, int nMax
                 float fAlpha = m_lstRenderAlphas[i];
                 float fDistanceSqr = magnitudesqr(pLight->m_vPosition - vPosition);
                 float fRadiusSqr = pLight->m_fRadius * pLight->m_fRadius;
-                float fAttenuation = 1.0f / (fDistanceSqr * (AUR_LIGHT_ATTENUATION_SCALE / (fRadiusSqr + fRadiusSqr)) + 1.0f) * fAlpha;
-                vAmbient += pLight->m_vColor * fAttenuation;
+                float fAttenuation = 1.0f / (fDistanceSqr * (AUR_LIGHT_ATTENUATION_SCALE / (fRadiusSqr + fRadiusSqr)) + 1.0f);
+                vAmbient += pLight->m_vColor * (fAttenuation * fAlpha);
             }
         }
     }
     return vAmbient;
 }
+//
 // PC 0x0064C2A0
 void LightManager::GetDiffuseLightColors(int nLights, Vector* pColors)
 {

@@ -1884,15 +1884,15 @@ void Gob::RenderBlur()
 bool PartTriMesh::IsRenderable()
 {
     MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
-    if (m_fAlpha <= 0.001f)
+    if (m_fAlpha <= 0.001f || !pNode->IsMarkedRenderable())
     {
         return false;
     }
-    if (!pNode->IsMarkedRenderable())
+    if (pNode->m_nVertexCount == 0)
     {
         return false;
     }
-    return pNode->m_nVertexCount != 0;
+    return true;
 }
 // PC 0x005FB280
 bool PartCollision::IsRenderable()

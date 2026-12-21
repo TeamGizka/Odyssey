@@ -836,80 +836,85 @@ void PartTriMesh::SetMaterialAmbient(List<CBaseMaterial*>& lstMaterials,
                                      List<CNodeMaterial*>& lstNodeMaterials,
                                      Vector& vAmbient)
 {
-    CBaseMaterial* pMaterial = m_pLocalMaterial;
-    if (pMaterial == 0)
+    if (m_pLocalMaterial == 0)
     {
-        if (!CreateLocalMaterial(lstMaterials, lstNodeMaterials))
+        if (CreateLocalMaterial(lstMaterials, lstNodeMaterials))
         {
-            return;
+            m_pLocalMaterial->m_vAmbient = vAmbient;
         }
-        pMaterial = m_pLocalMaterial;
     }
-    pMaterial->m_vAmbient = vAmbient;
+    else
+    {
+        m_pLocalMaterial->m_vAmbient = vAmbient;
+    }
 }
 // PC 0x0059F3D0
 void PartTriMesh::SetMaterialCubeMultiplier(List<CBaseMaterial*>& lstMaterials,
                                             List<CNodeMaterial*>& lstNodeMaterials,
                                             float fMultiplier)
 {
-    CBaseMaterial* pMaterial = m_pLocalMaterial;
-    if (pMaterial == 0)
+    if (m_pLocalMaterial == 0)
     {
-        if (!CreateLocalMaterial(lstMaterials, lstNodeMaterials))
+        if (CreateLocalMaterial(lstMaterials, lstNodeMaterials))
         {
-            return;
+            m_pLocalMaterial->SetCubeMultiplier(fMultiplier);
         }
-        pMaterial = m_pLocalMaterial;
     }
-    pMaterial->SetCubeMultiplier(fMultiplier);
+    else
+    {
+        m_pLocalMaterial->SetCubeMultiplier(fMultiplier);
+    }
 }
 // PC 0x0059F450
 void PartTriMesh::SetMaterialDecalMultiplier(List<CBaseMaterial*>& lstMaterials,
                                              List<CNodeMaterial*>& lstNodeMaterials,
                                              Vector& vMultiplier)
 {
-    CBaseMaterial* pMaterial = m_pLocalMaterial;
-    if (pMaterial == 0)
+    if (m_pLocalMaterial == 0)
     {
-        if (!CreateLocalMaterial(lstMaterials, lstNodeMaterials))
+        if (CreateLocalMaterial(lstMaterials, lstNodeMaterials))
         {
-            return;
+            m_pLocalMaterial->m_vDecalMultiplier = vMultiplier;
         }
-        pMaterial = m_pLocalMaterial;
     }
-    pMaterial->m_vDecalMultiplier = vMultiplier;
+    else
+    {
+        m_pLocalMaterial->m_vDecalMultiplier = vMultiplier;
+    }
 }
 // PC 0x0059F4B0
 void PartTriMesh::SetMaterialFresnel(List<CBaseMaterial*>& lstMaterials,
                                      List<CNodeMaterial*>& lstNodeMaterials,
                                      float fFresnel)
 {
-    CBaseMaterial* pMaterial = m_pLocalMaterial;
-    if (pMaterial == 0)
+    if (m_pLocalMaterial == 0)
     {
-        if (!CreateLocalMaterial(lstMaterials, lstNodeMaterials))
+        if (CreateLocalMaterial(lstMaterials, lstNodeMaterials))
         {
-            return;
+            m_pLocalMaterial->SetFalloff(fFresnel);
         }
-        pMaterial = m_pLocalMaterial;
     }
-    pMaterial->SetFalloff(fFresnel);
+    else
+    {
+        m_pLocalMaterial->SetFalloff(fFresnel);
+    }
 }
 // PC 0x0059F520
 void PartTriMesh::SetMaterialBumpCoordMultiplier(List<CBaseMaterial*>& lstMaterials,
                                                  List<CNodeMaterial*>& lstNodeMaterials,
                                                  float fMultiplier)
 {
-    CBaseMaterial* pMaterial = m_pLocalMaterial;
-    if (pMaterial == 0)
+    if (m_pLocalMaterial == 0)
     {
-        if (!CreateLocalMaterial(lstMaterials, lstNodeMaterials))
+        if (CreateLocalMaterial(lstMaterials, lstNodeMaterials))
         {
-            return;
+            m_pLocalMaterial->SetBumpCoordMultiplier(fMultiplier);
         }
-        pMaterial = m_pLocalMaterial;
     }
-    pMaterial->SetBumpCoordMultiplier(fMultiplier);
+    else
+    {
+        m_pLocalMaterial->SetBumpCoordMultiplier(fMultiplier);
+    }
 }
 // PC 0x0059F590
 void Gob::SetColorShifting(Vector vColor, float fAlpha, int nFlags)
@@ -1150,7 +1155,8 @@ int PartSkin::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadi
     }
     float fLength = magnitude(pNode->m_vMaximum - pNode->m_vMinimum);
     vMinimum = (pNode->m_vMinimum + pNode->m_vMaximum) / 2.0f;
-    fRadius = fLength * 0.5f * 1.15f;
+    fLength *= 0.5f;
+    fRadius = fLength * 1.15f;
     return 3;
 }
 // PC 0x005A0720
@@ -1604,8 +1610,11 @@ bool Gob::IsSelector()
 {
     if (m_pModel)
     {
-        char bFlag = m_pModel->m_Classification.m_bSelector;
-        return bFlag;
+        char bSelector = m_pModel->m_Classification.m_bSelector;
+        if (bSelector)
+        {
+            return true;
+        }
     }
     return false;
 }

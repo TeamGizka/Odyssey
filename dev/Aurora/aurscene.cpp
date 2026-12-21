@@ -48,7 +48,7 @@ int Scene::geomFadeEnabled = 1;
 float Scene::binsize;
 static bool g_bRimLightFadeEnabled = true;
 int enableshadowblur = 1;
-static int g_bLogBuckets = 0;
+static bool g_bLogBuckets = false;
 
 float g_fShadowLODFar;
 float g_fGrassBinSize;

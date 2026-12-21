@@ -32,15 +32,17 @@ int CMetaFont::IsEaChar(wchar_t wChar) const
 static char* NextLine(char* pText)
 {
     char* pLine = strchr(pText, '\n');
-    if (pLine != NULL)
+    if (pLine == NULL)
     {
-        do
-        {
-            pLine++;
-        } while (*pLine == '\t' || *pLine == '\n' || *pLine == ' ' || *pLine == '\r' || *pLine < 0);
+        return NULL;
     }
+    do
+    {
+        pLine++;
+    } while (*pLine == '\t' || *pLine == '\n' || *pLine == ' ' || *pLine == '\r' || *pLine < 0);
     return pLine;
 }
+//
 
 // PC 0x00642AE0
 CExoString FixFontFileSpecifier(const char* sFileName)
@@ -86,14 +88,13 @@ FontInfo* MetaFontCollection::GetFontInfo(unsigned char nFontID)
 // PC 0x00643A50
 CMetaFont* MetaFontCollection::GetMetaFont(unsigned char nMetaFontID)
 {
-    if (ms_pmapMetaFont != NULL)
-    {
-        MetaFontMap::iterator it = ms_pmapMetaFont->find(nMetaFontID);
-        if (it != ms_pmapMetaFont->end())
-            return &it->second;
-    }
-    return NULL;
+    if (ms_pmapMetaFont == NULL)
+        return NULL;
+    MetaFontMap::iterator it = ms_pmapMetaFont->find(nMetaFontID);
+    return it == ms_pmapMetaFont->end() ? NULL : &it->second;
 }
+//
+//
 
 // PC 0x00643C50
 float CMetaFont::GetHeight() const

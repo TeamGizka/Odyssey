@@ -120,9 +120,10 @@ void InsertionSortTexture(CAurTextureBasic** ppTextures, int nCount)
         {
             do
             {
-                CAurTextureBasic* pTemp = ppTextures[j];
-                ppTextures[j] = ppTextures[j + 1];
-                ppTextures[j + 1] = pTemp;
+                CAurTextureBasic* pFirst = ppTextures[j];
+                CAurTextureBasic* pSecond = ppTextures[j + 1];
+                ppTextures[j + 1] = pFirst;
+                ppTextures[j] = pSecond;
                 j--;
             } while (j >= 0 && pTexture->m_fAlphaMean > ppTextures[j]->m_fAlphaMean);
         }
@@ -458,7 +459,7 @@ int CAurTextureBasic::GetTextureFormat()
             return m_nTextureFormat = Aurora::TEXTURE_FORMAT_RGB;
         }
         else
-            return m_nTextureFormat = m_nBPP == 2 ? Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA : Aurora::TEXTURE_FORMAT_LUMINANCE;
+            m_nTextureFormat = m_nBPP == 2 ? Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA : Aurora::TEXTURE_FORMAT_LUMINANCE;
     }
     return m_nTextureFormat;
 }

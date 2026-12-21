@@ -1071,7 +1071,7 @@ bool MdlNodeTriMesh::VerifyValidTriMeshDataDispatch()
     }
     else if (m_nNodeType == MDLNODE_CLOTH_ID)
     {
-        return AsMdlNodeCloth()->InternalVerifyValidTriMeshData();
+        return AsMdlNodeCloth()->InternalVerifyValidTriMeshData() ? true : false;
     }
     return false;
 }

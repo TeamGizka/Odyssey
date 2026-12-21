@@ -221,13 +221,13 @@ void CAurBehaviorAttach::SetScene(int nFlags)
     }
 }
 // PC 0x005DDF20
-int CAurBehavior::AddDependency(CAurObject* pObject)
+void CAurBehavior::AddDependency(CAurObject* pObject)
 {
     SafePointer<CAurObject>* pDependency = new SafePointer<CAurObject>(pObject);
     List<SafePointer<CAurObject>*>& lstDependencies = m_lstDependencies;
     lstDependencies.Add(pDependency);
-    return lstDependencies.m_nCount;
 }
+//
 // PC 0x005DDFE0
 void CAurBehavior::RemoveDependency(CAurObject* pObject)
 {

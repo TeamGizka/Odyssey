@@ -1438,7 +1438,7 @@ void MdlNodeAnim::InternalParseField(char* sField)
         else if (m_nAnimatedNodeType == MDLNODE_GOB_ID)
             MdlNodeGob::InternalParseControl(sField, m_lControllers, m_lControllerKeys, m_lControllerData);
         else if (m_nAnimatedNodeType == MDLNODE_COLLISION_ID)
-            MdlNode::InternalParseControl(sField, m_lControllers, m_lControllerKeys, m_lControllerData);
+            ;
         else if (m_nAnimatedNodeType == MDLNODE_COLLISIONSPHERE_ID)
             MdlNode::InternalParseControl(sField, m_lControllers, m_lControllerKeys, m_lControllerData);
         else if (m_nAnimatedNodeType == MDLNODE_COLLISIONCAPSULE_ID)
@@ -1919,9 +1919,9 @@ void MdlNodeAABB::InternalParseField(char* sField)
     {
         if (stricmp("aabb", firstword(sField)) == 0)
             Parse(sField + 4, m_pAABBTree);
-        if (stricmp("puddlefaces", firstword(sField)) == 0)
-            Parse<float>(sField + 11, m_lPuddleFaces);
     }
+    if (stricmp("puddlefaces", firstword(sField)) == 0)
+        Parse<float>(sField + 11, m_lPuddleFaces);
     MdlNodeTriMesh::InternalParseField(sField);
 }
 // PC 0x005BFF70

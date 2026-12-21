@@ -19,7 +19,7 @@ bool CAurShadowGraftManager::VerifyCommonSupermodel(Model* pFirst, Model* pSecon
         {
             break;
         }
-        for (Model* pSecondSuper = pSecond->m_pSupermodel; pSecondSuper != 0;
+        for (Model* pSecondSuper = pSecond->m_pSupermodel; !bFound && pSecondSuper != 0;
              pSecondSuper = pSecondSuper->m_pSupermodel)
         {
             if (pSecondSuper == pFirstSuper)

@@ -216,7 +216,7 @@ int HitPartOnSceneNode(SceneNode* pNode, Vector vStart, Vector vEnd, Vector& vHi
     {
         return 1;
     }
-    if (hitInfo.m_bSkipStatic)
+    if (hitInfo.m_bIgnoreCharacters)
     {
         return 0;
     }

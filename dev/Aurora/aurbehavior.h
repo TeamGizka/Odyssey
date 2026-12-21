@@ -45,7 +45,7 @@ public:
         return 0;
     }
 
-    int AddDependency(CAurObject* pObject);
+    void AddDependency(CAurObject* pObject);
     void RemoveDependency(CAurObject* pObject);
 
     List<SafePointer<CAurObject>*> m_lstDependencies;
