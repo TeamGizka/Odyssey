@@ -1425,12 +1425,12 @@ void CPanelCharacterSelect::OnSelectButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        if ((!Kiosk || (m_nCurrentPlayer >= 0 && m_nCurrentPlayer <= KIOSK_LAST_PLAYER)) &&
-            m_lPlayers[m_nCurrentPlayer]->m_nSelectable)
+        BOOL bAvailable = !Kiosk || (m_nCurrentPlayer >= 0 && m_nCurrentPlayer <= KIOSK_LAST_PLAYER);
+        if (bAvailable && m_lPlayers[m_nCurrentPlayer]->m_nSelectable)
         {
             m_pManager->PlayGuiSound(0);
-            CCharacterSelectPlayer* pPlayer = m_lPlayers.element[m_nCurrentPlayer];
-            CExoString sName = g_pExoBase->m_pTlkTable->GetSimpleString(pPlayer->m_nNameStrRef, TRUE, FALSE);
+            CCharacterSelectPlayer* pPlayer = m_lPlayers[m_nCurrentPlayer];
+            CExoString sName = g_pExoBase->GetTlkTable()->GetSimpleString(pPlayer->m_nNameStrRef, TRUE, FALSE);
             if (E3 != BUILDTYPE_E3 && !Kiosk)
             {
                 ShowKeyboard(sName, pPlayer->m_nGender);

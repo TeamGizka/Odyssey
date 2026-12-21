@@ -92,9 +92,13 @@ BOOL CGameObject_VisualEffects::CreateAmpEffect(int nAmp)
     {
         return TRUE;
     }
-    float fBlendTime = 0.0f;
-    pTable->GetFLOATEntry(nAmp, "BlendTime", &fBlendTime);
-    CAmpEffect::Create(CResRef(sFile), fBlendTime);
+    float fValue = 0.0f;
+    pTable->GetFLOATEntry(nAmp, "BlendTime", &fValue);
+    {
+        float fBlendTime = fValue;
+        CResRef cFile(sFile);
+        CAmpEffect::Create(cFile, fBlendTime);
+    }
     return TRUE;
 }
 

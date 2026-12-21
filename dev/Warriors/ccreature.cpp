@@ -7244,7 +7244,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                         {
                             if (m_nVoiceOverAttempts < MAX_VOICEOVER_ATTEMPTS)
                             {
-                                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                                 m_nVoiceOverAttempts++;
                                 return;
                             }
@@ -7265,7 +7265,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                         {
                             if (m_nVoiceOverAttempts < MAX_VOICEOVER_ATTEMPTS)
                             {
-                                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                                 m_nVoiceOverAttempts++;
                                 return;
                             }
@@ -7300,7 +7300,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                 {
                     if (m_nVoiceOverAttempts < MAX_VOICEOVER_ATTEMPTS)
                     {
-                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                         m_nVoiceOverAttempts++;
                         return;
                     }
@@ -7382,7 +7382,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                     }
                     if (!m_nReserved1868 && g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(GetAppearanceType(), "BodyBagModel", &sBodyBagModel))
                     {
-                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, BODY_BAG_DELAY, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SPAWN_BODY_BAG, CAIVariantData(new CResRef(sBodyBagModel.CStr())));
+                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, BODY_BAG_DELAY, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SPAWN_BODY_BAG, new CResRef(sBodyBagModel.CStr()));
                     }
                 }
                 else
@@ -7405,7 +7405,7 @@ void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVar
                         }
                         if (!m_nReserved1868 && g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(GetAppearanceType(), "BodyBagModel", &sBodyBagModel))
                         {
-                            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, BODY_BAG_DELAY, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SPAWN_BODY_BAG, CAIVariantData(new CResRef(sBodyBagModel.CStr())));
+                            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, BODY_BAG_DELAY, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SPAWN_BODY_BAG, new CResRef(sBodyBagModel.CStr()));
                         }
                     }
                 }
@@ -11390,7 +11390,7 @@ void CCreature::DoDying(int bScripted, int nDeathType, int bReserved)
     CScriptEvent* pEvent = new CScriptEvent();
     pEvent->m_nType = SCRIPTEVENT_TYPE_DESTROY;
     CObjectId oidKiller(m_oidLastTarget.m_nId);
-    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, oidKiller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, oidKiller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
 
     C2DA* pDeath2DA = g_pRules->m_p2DArrays->Get2DA(TWODA_DEATH);
     int nDeactivate = 0;

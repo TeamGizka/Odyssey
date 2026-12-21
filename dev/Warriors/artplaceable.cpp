@@ -869,7 +869,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                     CScriptEvent* pDestroy = new CScriptEvent();
                     pDestroy->m_nType = SCRIPTEVENT_TYPE_DESTROY;
                     pDestroy->SetObjectID(0, oidCaller.GetId());
-                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pDestroy));
+                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pDestroy);
                 }
             }
             break;
@@ -903,13 +903,13 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                 {
                     if (GetCGameObject_AI()->m_pVOSoundBank && (!(pWaveBank = GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
                     {
-                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                         return;
                     }
                 }
                 else if (pCaller && pCaller->GetCGameObject_AI()->m_pVOSoundBank && (!(pWaveBank = pCaller->GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
                 {
-                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                     return;
                 }
                 SetLockOrientation(FALSE);
@@ -939,7 +939,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
             if (GetCGameObject_AI()->m_pVOSoundBank &&
                 (!(pWaveBank = GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
             {
-                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                 return;
             }
             SetLockOrientation(FALSE);
@@ -1449,7 +1449,7 @@ int CArtPlaceable::Use(char* sUse, unsigned long oidUser, bool bForce)
                         CScriptEvent* pEvent = new CScriptEvent();
                         pEvent->m_nType = SCRIPTEVENT_TYPE_STATECHANGE;
                         pEvent->SetObjectID(0, CObjectId::INVALID_OID.m_nId);
-                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, CObjectId::INVALID_OID, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, CObjectId::INVALID_OID, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                         m_bSignalStateChange = false;
                     }
                     if (m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->PlayAnimation(GetFSM().GetStateTag(m_nState), 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_RESTART, 0.0f, -1.0f, NULL) != 1)
@@ -1555,13 +1555,13 @@ BOOL CArtPlaceable::EvaluateLock(CObjectId oidOpener)
         m_bLocked = FALSE;
         pEvent->m_nType = SCRIPTEVENT_TYPE_UNLOCKED;
         pEvent->SetObjectID(0, m_oidSelf.GetId());
-        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, LOCK_EVENT_DELAY, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, LOCK_EVENT_DELAY, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
     }
     else
     {
         pEvent->m_nType = SCRIPTEVENT_TYPE_FAILTOOPEN;
         pEvent->SetObjectID(0, m_oidSelf.GetId());
-        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, LOCK_EVENT_DELAY, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, LOCK_EVENT_DELAY, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
         if (pOpener->AsCCreature())
         {
             m_cLockedSound.Stop(TRUE);
@@ -1642,18 +1642,18 @@ BOOL CArtPlaceable::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoInte
 // PC 0x004AB450
 void CArtPlaceable::CreateStaticFSM()
 {
-    CResRef cFSM(m_cFSM.GetResRef());
-    m_pResArtPlaceable = (CResArtPlaceable*)g_pExoResMan->GetResObject(cFSM, RESTYPE_FSM);
+    m_pResArtPlaceable = (CResArtPlaceable*)g_pExoResMan->GetResObject(m_cFSM.GetResRef(), RESTYPE_FSM);
     if (!m_pResArtPlaceable)
     {
         m_pResArtPlaceable = (CResArtPlaceable*)new CResFSM();
         strncpy(m_pResArtPlaceable->m_szFileType, "FSM ", 4);
-        CResRef cNewFSM(m_cFSM.GetResRef());
-        g_pExoResMan->SetResObject(cNewFSM, RESTYPE_FSM, m_pResArtPlaceable);
+        g_pExoResMan->SetResObject(m_cFSM.GetResRef(), RESTYPE_FSM, m_pResArtPlaceable);
     }
     m_pResArtPlaceable->Demand();
 }
 
+//
+//
 // PC 0x004A9C80
 void CArtPlaceable::AutoTransition(CAurObject* pObject, char* sEvent, void* pPlaceable, void* pUnused)
 {

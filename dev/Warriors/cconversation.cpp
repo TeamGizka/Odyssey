@@ -827,12 +827,12 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
     //
     if (m_bAutoFace)
     {
-        if (!pSpeaker->GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED) && pSpeaker->IsActive())
+        if (!pSpeaker->GetAnimationLocked() && pSpeaker->IsActive())
         {
             pSpeaker->SetLockOrientationToObject(m_oidListener);
         }
         pListener = g_pAppBase->m_pCampaign->GetGameObject(m_oidListener);
-        if (!pListener->GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED) && pListener->IsActive())
+        if (!pListener->GetAnimationLocked() && pListener->IsActive())
         {
             pListener->SetLockOrientationToObject(m_oidSpeaker);
         }
@@ -847,7 +847,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
     //
     //
     if (m_pEntries[m_nCurrentEntry].m_nAnimations == 0 && pSpeaker->AsCCreature() && pSpeaker->IsActive() &&
-        !pSpeaker->GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED))
+        !pSpeaker->GetAnimationLocked())
     {
         EXOASSERT(g_pAppBase->m_pAnimationSystem);
         CAnimation* pAnimation = g_pAppBase->m_pAnimationSystem->GetCurrentAnimation(pSpeaker);
@@ -862,7 +862,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
     {
         CGameObject* pObject = GetObject(pOwner, m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nIndex, FALSE);
         if ((pObject != pSpeaker || bSpeakerAnimation) && pObject && pObject->AsCCreature() && pObject->IsActive() &&
-            !pObject->GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED))
+            !pObject->GetAnimationLocked())
         {
             if (!pObject->AsCCreature()->GetIsStunnedOrKnockedDown() ||
                 pObject->GetId().GetId() == pSpeaker->GetId().m_nId || pObject->GetId().m_nId == pListener->GetId().m_nId)
@@ -1079,12 +1079,12 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
         if (m_bAutoFace)
         {
             CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidSpeaker);
-            if (pObject && !pObject->GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED) && pObject->IsActive())
+            if (pObject && !pObject->GetAnimationLocked() && pObject->IsActive())
             {
                 pObject->SetLockOrientationToObject(m_oidListener);
             }
             pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidListener);
-            if (pObject && !pObject->GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED) && pObject->IsActive())
+            if (pObject && !pObject->GetAnimationLocked() && pObject->IsActive())
             {
                 pObject->SetLockOrientationToObject(m_oidSpeaker);
             }

@@ -150,7 +150,7 @@ void CInterpManager::AddOrReplace(CInterpNodeBase* pNode)
             i--;
         }
     }
-    m_lNodes.Add(pNode);
+    Add(pNode);
 }
 
 // PC 0x004746B0

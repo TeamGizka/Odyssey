@@ -1941,6 +1941,8 @@ int CEffectListHandler::OnApplyEffectMultipleEffect(CGameObject* pObject, CGameE
 //
 //
 //
+//
+//
 // PC 0x005080B0
 int CEffectListHandler::OnPulseEffectTransformed(CGameObject* pObject, CGameEffect* pEffect)
 {
@@ -2247,7 +2249,7 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
                             CScriptEvent* pEvent = new CScriptEvent;
                             pEvent->m_nType = SCRIPTEVENT_TYPE_DAMAGED;
                             pEvent->SetObjectID(0, lTargets[nTarget].GetId());
-                            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pEffect->m_oidCreator, lTargets[nTarget], CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pEffect->m_oidCreator, lTargets[nTarget], CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                         }
                     }
                 }
@@ -2570,7 +2572,7 @@ int CEffectListHandler::OnApplyEffectDeath(CGameObject* pObject, CGameEffect* pE
             }
             CScriptEvent* pEvent = new CScriptEvent;
             pEvent->m_nType = SCRIPTEVENT_TYPE_DEATH;
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pCreature->m_oidLastTarget, pCreature->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pCreature->m_oidLastTarget, pCreature->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
             if (pObject->AsCPlayerCreature())
             {
                 pObject->AsCPlayerCreature()->SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
@@ -2856,8 +2858,6 @@ int CEffectListHandler::OnRemoveEffectResurrection(CGameObject* pObject, CGameEf
     return DELETE_EFFECT;
 }
 
-//
-//
 //
 //
 //
@@ -4634,7 +4634,7 @@ int CEffectListHandler::OnRemoveEffectConfusion(CGameObject* pObject, CGameEffec
     {
         pCreature->SetStatus(nStatus, FALSE, nRow, 2.0f);
         float fTimeFactor = 0.0f;
-        pConfusion->GetFLOATEntry(nRow, CExoString("TimeFactor"), &fTimeFactor);
+        pConfusion->GetFLOATEntry(nRow, "TimeFactor", &fTimeFactor);
         if (fTimeFactor > 0.0f)
         {
             pCreature->SetTimeFactorOverall(1.0f / fTimeFactor);
@@ -4658,13 +4658,14 @@ int CEffectListHandler::OnRemoveEffectConfusion(CGameObject* pObject, CGameEffec
             {
                 if (!pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
                 {
+                    CCombatAnimation* pCombatAnimation = pCreature->m_pCombatAnimation;
                     if (pCreature->m_cAnimationController.m_nCurrentAnimation == nAnimation)
                     {
-                        pCreature->m_pCombatAnimation->PlayGetUpAnimation(FALSE, CONFUSION_GETUP_ANIMATION);
+                        pCombatAnimation->PlayGetUpAnimation(FALSE, CONFUSION_GETUP_ANIMATION);
                     }
                     else
                     {
-                        pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+                        pCombatAnimation->PlayReadyAnimation(-1.0f);
                     }
                 }
             }
@@ -4676,7 +4677,7 @@ int CEffectListHandler::OnRemoveEffectConfusion(CGameObject* pObject, CGameEffec
     }
 
     int bDisableAI = 0;
-    pConfusion->GetINTEntry(nRow, CExoString("DisableAI"), &bDisableAI);
+    pConfusion->GetINTEntry(nRow, "DisableAI", &bDisableAI);
     if (bDisableAI > 0)
     {
         pCreature->m_bDisableCombatAI = FALSE;
@@ -4690,7 +4691,7 @@ int CEffectListHandler::OnRemoveEffectConfusion(CGameObject* pObject, CGameEffec
     }
 
     int nChangeFaction = 0;
-    pConfusion->GetINTEntry(nRow, CExoString("ChangeFaction"), &nChangeFaction);
+    pConfusion->GetINTEntry(nRow, "ChangeFaction", &nChangeFaction);
     if (nChangeFaction > 0)
     {
         pCreature->GetCGameObject_AI()->SetFaction(pCreature->m_pCombatAI->m_nPreviousFaction);
@@ -4859,7 +4860,6 @@ int CEffectListHandler::OnPulseEffectModStatOverTime(CGameObject* pObject, CGame
     }
     return STORE_EFFECT;
 }
-
 
 
 
@@ -5781,7 +5781,7 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
                         CScriptEvent* pEvent = new CScriptEvent;
                         pEvent->m_nType = SCRIPTEVENT_TYPE_DAMAGED;
                         pEvent->SetObjectID(0, pEffect->m_oidCreator.m_nId);
-                        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, pEffect->m_oidCreator, pCreature->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, pEffect->m_oidCreator, pCreature->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                         bEventSent = TRUE;
                     }
                 }

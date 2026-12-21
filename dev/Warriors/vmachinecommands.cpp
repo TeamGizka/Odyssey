@@ -5054,7 +5054,7 @@ int CVirtualMachineCommands::ExecuteCommandDestroyObject(int nCommandId, int nPa
     }
     unsigned long nCalendarDay = g_pAppBase->GetWorldTimer()->GetCalendarDayFromSeconds(fDelay);
     unsigned long nTimeOfDay = g_pAppBase->GetWorldTimer()->GetTimeOfDayFromSeconds(fDelay);
-    g_pAppBase->GetAIMaster()->AddEventDeltaTime(nCalendarDay, nTimeOfDay, CObjectId(m_oidObjectRunScript), CObjectId(oidDestroy), CAIMaster::EVENT_DESTROY_OBJECT, CAIVariantData());
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(nCalendarDay, nTimeOfDay, m_oidObjectRunScript, oidDestroy, CAIMaster::EVENT_DESTROY_OBJECT, CAIVariantData());
     return 0;
 }
 //
@@ -17725,20 +17725,25 @@ int CVirtualMachineCommands::ExecuteCommandLockCombatTarget(int nCommandId, int 
                     pCreature->SetMainCombatTarget(CObjectId(oidTarget), TRUE);
                     if (pCreature->AsCPlayerCreature()->m_pCamTransitionManager->m_pCombatCamera != NULL)
                     {
-                        pCreature->AsCPlayerCreature()->m_pCamTransitionManager->m_pCombatCamera->SetTargets(CObjectId(oidCreature), CObjectId(oidTarget), TRUE);
+                        CObjectId oidTarget2(oidTarget);
+                        CObjectId oidTarget1(oidCreature);
+                        CPlayerCreature* pPlayer = pCreature->AsCPlayerCreature();
+                        pPlayer->m_pCamTransitionManager->m_pCombatCamera->SetTargets(oidTarget1, oidTarget2, TRUE);
                     }
                     bResult = TRUE;
                 }
                 else
                 {
-                    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidTarget);
-                    if (pObject != NULL && pObject->AsCArtPlaceable() != NULL && !pObject->AsCArtPlaceable()->GetBit(GAMEOBJECT_BIT_UNTARGETABLE))
+                    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
+                    if (pObject != NULL && pObject->AsCArtPlaceable() != NULL && !pObject->AsCArtPlaceable()->GetUntargetable())
                     {
                         pCreature->SetMainCombatTarget(CObjectId(oidTarget), TRUE);
                         if (pCreature->AsCPlayerCreature()->m_pCamTransitionManager->m_pCombatCamera != NULL)
                         {
+                            CObjectId oidTarget2(oidTarget);
+                            CObjectId oidTarget1(oidCreature);
                             CPlayerCreature* pPlayer = pCreature->AsCPlayerCreature();
-                            pPlayer->m_pCamTransitionManager->m_pCombatCamera->SetTargets(CObjectId(oidCreature), CObjectId(oidTarget), TRUE);
+                            pPlayer->m_pCamTransitionManager->m_pCombatCamera->SetTargets(oidTarget1, oidTarget2, TRUE);
                         }
                         bResult = TRUE;
                     }
@@ -18211,10 +18216,6 @@ int CVirtualMachineCommands::ExecuteCommandGetItemPrice(int nCommandId, int nPar
     }
     return VM_ERROR_STACK_POP;
 }
-//
-//
-//
-//
 
 // PC 0x0048FF20
 int CVirtualMachineCommands::ExecuteCommandPlayCombatAnimation(int nCommandId, int nParameters)
@@ -18395,7 +18396,6 @@ int CVirtualMachineCommands::ExecuteCommandPlaySoundSet(int nCommandId, int nPar
     return 0;
 }
 
-//
 //
 //
 //

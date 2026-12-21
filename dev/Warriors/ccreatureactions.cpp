@@ -1574,7 +1574,7 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                     pForcedAction->m_oidTargetObject = oidTarget;
                     unsigned long nTimeFromNow = g_pAppBase->GetWorldTimer()->GetTimeOfDayFromSeconds(fTimeout);
                     unsigned long nDaysFromNow = g_pAppBase->GetWorldTimer()->GetCalendarDayFromSeconds(fTimeout);
-                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(nDaysFromNow, nTimeFromNow, m_oidSelf, m_oidSelf, CAIMaster::EVENT_FORCED_ACTION, CAIVariantData(pForcedAction));
+                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(nDaysFromNow, nTimeFromNow, m_oidSelf, m_oidSelf, CAIMaster::EVENT_FORCED_ACTION, pForcedAction);
                     AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, nMoveFlags, fRange, -fTimeout, nAnimation, nStraightLine);
                     return ACTION_COMPLETE;
                 }

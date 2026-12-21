@@ -454,7 +454,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             CScriptEvent* pDestroy = new CScriptEvent();
             pDestroy->m_nType = SCRIPTEVENT_TYPE_DESTROY;
             pDestroy->SetObjectID(0, m_oidSelf.m_nId);
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_DESTROY_OBJECT, CAIVariantData(pDestroy));
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_DESTROY_OBJECT, pDestroy);
         }
         delete pEvent;
         break;
@@ -503,7 +503,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             CScriptEvent* pDestroy = new CScriptEvent();
             pDestroy->m_nType = SCRIPTEVENT_TYPE_DESTROY;
             pDestroy->SetObjectID(0, m_oidSelf.GetId());
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_DESTROY_OBJECT, CAIVariantData(pDestroy));
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_DESTROY_OBJECT, pDestroy);
         }
         break;
     case SCRIPTEVENT_TYPE_CLICKED:
@@ -520,7 +520,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             CScriptEvent* pDisarm = new CScriptEvent();
             pDisarm->m_nType = SCRIPTEVENT_TYPE_DISARM;
             pDisarm->SetObjectID(0, m_oidSelf.GetId());
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_DESTROY_OBJECT, CAIVariantData(pDisarm));
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_DESTROY_OBJECT, pDisarm);
         }
         break;
     case SCRIPTEVENT_TYPE_TRAPTRIGGERED:
@@ -562,14 +562,14 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
                 if (pCaller && pCaller->GetCGameObject_AI()->m_pVOSoundBank &&
                     (!pCaller->GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank || !pCaller->GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank->m_bPrepared))
                 {
-                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                     break;
                 }
             }
             else if (GetCGameObject_AI()->m_pVOSoundBank &&
                      (!GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank || !GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank->m_bPrepared))
             {
-                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                 break;
             }
             SetLockOrientation(FALSE);
@@ -607,7 +607,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
         }
         else
         {
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
         }
         break;
     case SCRIPTEVENT_TYPE_SUBCOMBATENDSCRIPT:
@@ -926,7 +926,7 @@ void CCombatAreaInfo::StopSubCombat()
     g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->m_lMoves.num = 0;
     CScriptEvent* pEvent = new CScriptEvent();
     pEvent->m_nType = SCRIPTEVENT_TYPE_COMBATEND;
-    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
 }
 
 // PC 0x004FD000
@@ -957,7 +957,7 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
             pPlayer->SetStatus(STATUS_TRANSFORMATION_PENDING, FALSE, (unsigned int)-1, 2.0f);
             CScriptEvent* pEvent = new CScriptEvent();
             pEvent->m_nType = SCRIPTEVENT_TYPE_SUBCOMBATENDSCRIPT;
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 3000, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 3000, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
             CTemporaryStyle* pStyle = pPlayer->m_cTransformations.GetCurrentTransformation();
             if (pStyle && pStyle->AsCTransformation())
             {
@@ -993,7 +993,7 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
             pPlayer->SetStatus(STATUS_TRANSFORMATION_DONE, TRUE, (unsigned int)-1, 2.0f);
             CScriptEvent* pEvent = new CScriptEvent();
             pEvent->m_nType = SCRIPTEVENT_TYPE_SUBCOMBATEND;
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 3000, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 3000, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
             return;
         }
         if (!pPlayer->GetStatus(STATUS_TRANSFORMED) && !pPlayer->GetStatus(STATUS_TRANSFORMATION_PENDING))
@@ -1010,7 +1010,7 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
         pPlayer->SetStatus(STATUS_TRANSFORMATION_PENDING, FALSE, (unsigned int)-1, 2.0f);
         CScriptEvent* pEvent = new CScriptEvent();
         pEvent->m_nType = SCRIPTEVENT_TYPE_STOPSUBCOMBAT;
-        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 4500, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 4500, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
         CTemporaryStyle* pStyle = pPlayer->m_cTransformations.GetCurrentTransformation();
         if (pStyle && pStyle->AsCTransformation())
         {
@@ -1354,7 +1354,7 @@ void CCombatAreaInfo::AddParticipant(const CObjectId& oidParticipant)
         {
             CScriptEvent* pEvent = new CScriptEvent();
             pEvent->m_nType = SCRIPTEVENT_TYPE_SUBCOMBATSTART;
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 500, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 500, m_oidTrigger, m_oidTrigger, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
             bQueued = TRUE;
         }
     }
@@ -1669,7 +1669,7 @@ int CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas
             pEvent->m_nType = SCRIPTEVENT_TYPE_EXIT;
             pEvent->SetObjectID(0, m_oidOwner.GetId());
             oidLeft = plPrevious->element[i];
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidOwner, oidLeft, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidOwner, oidLeft, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
             if (m_lTriggers.Contains(oidLeft))
             {
                 m_lTriggers.Remove(oidLeft);
@@ -1698,7 +1698,7 @@ int CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas
                     CScriptEvent* pEvent = new CScriptEvent();
                     pEvent->m_nType = SCRIPTEVENT_TYPE_ENTER;
                     pEvent->SetObjectID(0, m_oidOwner.GetId());
-                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidOwner, oidSubArea, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidOwner, oidSubArea, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
                 }
                 m_lTriggers.AddUnique(oidSubArea);
                 bChanged = TRUE;
@@ -1720,7 +1720,7 @@ void CTriggerList::AddToCombatAreas(int bActiveOnly)
             CScriptEvent* pEvent = new CScriptEvent();
             pEvent->m_nType = SCRIPTEVENT_TYPE_ENTER;
             pEvent->SetObjectID(0, m_oidOwner.m_nId);
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidOwner, pTrigger->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidOwner, pTrigger->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pEvent);
         }
     }
 }

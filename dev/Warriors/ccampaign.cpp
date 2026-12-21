@@ -2227,7 +2227,22 @@ void CCampaign::CutsceneWaitOnSoundReady(int bWait)
     {
         m_bWaitOnSoundReady = TRUE;
         m_nWaitOnSoundReadyTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer() + 2000;
-        CutscenePauseConversation();
+        CGameObject* pObject = m_pConversationObject;
+        if (pObject)
+        {
+            if (pObject->GetConversationOwner() == m_pConversationObject->m_oidSelf.m_nId)
+            {
+                if (m_pConversationObject->GetCGameObject_AI()->m_bInConversation > 0)
+                {
+                    CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
+                    pAI->m_bInConversation++;
+                }
+                else
+                {
+                    m_pConversationObject->GetCGameObject_AI()->m_bInConversation = TRUE;
+                }
+            }
+        }
     }
     else if (m_bWaitOnSoundReady && m_pConversationObject)
     {
@@ -2675,21 +2690,6 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

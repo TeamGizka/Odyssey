@@ -1418,16 +1418,14 @@ void PartEmitter::DoPreRendering(Scene* pScene, float fTimeStep)
         if (pScene->IsAnimating())
         {
             float fTime = min(fTimeStep, 0.1f);
-            float fSpeed;
             if (pGob != 0)
             {
-                fSpeed = pGob->GetAnimationSpeed() * pGob->GetBaseAnimationSpeed();
+                fTime *= pGob->GetAnimationSpeed() * pGob->GetBaseAnimationSpeed();
             }
             else
             {
-                fSpeed = pScene->GetEnvironmentSpeed();
+                fTime *= pScene->GetEnvironmentSpeed();
             }
-            fTime *= fSpeed;
             AnimateParticles(fTime);
         }
     }

@@ -23,7 +23,6 @@ public:
     static void ClearAll();
     static void Remove(CResRef& cResRef);
     static void RemoveTop();
-    static void RemoveInterpNode();
 
     static float m_fBlendTimes[AMPEFFECT_MAX_EFFECTS];
     static int m_nNumEffects;

@@ -520,21 +520,21 @@ void CAppBase::StopCombatInput(int bStop)
 // PC 0x00409FF0
 void CAppBase::EnableCombatInput(int bEnable)
 {
-    if (!bEnable)
+    if (!bEnable && m_pCombatInput)
     {
-        if (m_pCombatInput)
-        {
-            delete m_pCombatInput;
-            m_pCombatInput = NULL;
-        }
-    }
-    else if (m_pCombatInput == NULL && IsPlayerInCombatState())
+        delete m_pCombatInput;
+        m_pCombatInput = NULL;
+    } else if (bEnable && m_pCombatInput == NULL && IsPlayerInCombatState())
     {
         m_pCombatInput = new CInputTypeManager(INPUT_TYPE_GAME);
     }
     m_bCombatInputEnabled = bEnable;
 }
 
+//
+//
+//
+//
 // PC 0x0040A480
 void CAppBase::SetInputClass(int nInputClass)
 {

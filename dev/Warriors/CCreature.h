@@ -104,7 +104,7 @@ public:
     virtual CGameObject_SoundSource* GetCGameObject_SoundSource() { return &m_cSoundSource; }
     virtual void CreateStaticCResObject();
     virtual BOOL IsUpdateable() { return GetBit(GAMEOBJECT_BIT_ACTIVE) != 0; }
-    virtual BOOL IsActive() { return GetBit(GAMEOBJECT_BIT_ACTIVE) && m_pAnimBase; }
+    virtual BOOL IsActive() { return GetActive() && m_pAnimBase; }
     virtual void SetId(const CObjectId& oidSelf);
     virtual void EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay);
     virtual BOOL GetDead() { return m_cStatusList.HasStatus(STATUS_STUNNED); }

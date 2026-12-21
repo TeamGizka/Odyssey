@@ -45,21 +45,16 @@ int CAmpEffect::Create(const CResRef& cResRef, float fBlendTime)
     {
         m_fBlendTimes[m_nNumEffects] = fBlendTime;
         m_cResRefs[m_nNumEffects++] = cResRef;
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetRenderOptions()->SetBrightenEnabled(true);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->SetBrightenEnabled(true);
         D3DRender::SetBrightenCurves(nRed, nGreen, nBlue, fBlendTime);
-        RemoveInterpNode();
+        if (m_pInterpNode)
+        {
+            g_pAppBase->m_cInterpManager.Remove(m_pInterpNode);
+            delete m_pInterpNode;
+            m_pInterpNode = NULL;
+        }
     }
     return bLoaded;
-}
-
-inline void CAmpEffect::RemoveInterpNode()
-{
-    if (m_pInterpNode)
-    {
-        g_pAppBase->m_cInterpManager.Remove(m_pInterpNode);
-        delete m_pInterpNode;
-        m_pInterpNode = NULL;
-    }
 }
 
 // PC 0x005017B0
@@ -73,7 +68,12 @@ void CAmpEffect::ClearAll()
         nLinear[i] = i;
     }
     D3DRender::SetBrightenCurves(nLinear, nLinear, nLinear, AMP_DEFAULT_FADE);
-    RemoveInterpNode();
+    if (m_pInterpNode)
+    {
+        g_pAppBase->m_cInterpManager.Remove(m_pInterpNode);
+        delete m_pInterpNode;
+        m_pInterpNode = NULL;
+    }
 }
 
 // PC 0x00501850

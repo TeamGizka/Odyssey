@@ -40,7 +40,6 @@ public:
     CAIVariantData(CGameEffect* pGameEffect);
     CAIVariantData(CForcedAction* pForcedAction);
     CAIVariantData(CVirtualMachineScript* pScript);
-    CAIVariantData(const CAIVariantData& cData) { m_nDataType = cData.m_nDataType; m_pData = cData.m_pData; }
     ~CAIVariantData();
 
     void SetNull();
