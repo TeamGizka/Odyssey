@@ -668,6 +668,11 @@ void CVirtualMachine::SetCommandImplementer(
         pImplementer->InitializeCommands();
     }
 }
+// PC 0x00695190
+CVirtualMachineStack::~CVirtualMachineStack()
+{
+    ClearStack();
+}
 // PC 0x006951A0
 void CVirtualMachineStack::CopyFromStack(CVirtualMachineStack* pStack,
                                         int nStackSize, int nBaseSize)
@@ -1641,11 +1646,6 @@ int CVirtualMachine::RunScriptFile(int nStartInstructionPtr)
 
     return nReturn;
 }
-//
-//
-//
-//
-//
 //
 //
 //

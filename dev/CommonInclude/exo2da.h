@@ -49,7 +49,7 @@ public:
     BOOL Load2DArray(const CExoString& sFileName, const CExoString& sSheetName);
     BOOL Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked);
     void CopyAsFixed(const I2DAProducer* pProducer);
-    void Unload2DArray() { Destruct(); }
+    void Unload2DArray();
 
     int GetColumnIndex(const CExoString& sColumnLabel) const;
     int GetRowIndex(const CExoString& sRowLabel) const;

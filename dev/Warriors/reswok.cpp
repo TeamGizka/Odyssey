@@ -43,7 +43,7 @@ int CResWOK::OnResourceServiced()
     m_nWOKSize = m_nSize;
     m_pWOKData = (unsigned char*)m_pResource;
     m_pWOKHeader = (_CWalkMeshHeader*)m_pWOKData;
-    if (strncmp((const char*)m_pWOKData, "BWM V1.0", 8) != 0)
+    if (strncmp((const char*)m_pWOKData, "WOK V1.0", 8) != 0)
     {
         m_pWOKHeader = NULL;
     }

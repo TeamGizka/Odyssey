@@ -16250,7 +16250,7 @@ BOOL CCreature::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersec
 CObjectId CCreature::GetClosestTarget()
 {
     float fClosest = FLT_MAX;
-    CObjectId oidClosest;
+    CObjectId oidClosest = CObjectId::INVALID_OID;
 
     for (int i = 0; i < m_pTriggerList->m_lTriggers.num; i++)
     {

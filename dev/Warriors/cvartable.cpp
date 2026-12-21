@@ -149,7 +149,7 @@ CExoString CScriptVarTable::GetString(unsigned long oidObject, unsigned short nI
 // PC 0x00472B10
 CObjectId CScriptVarTable::GetObjectA(unsigned long oidObject, unsigned short nIndex)
 {
-    CObjectId oidValue;
+    CObjectId oidValue = CObjectId::INVALID_OID;
     CScriptVar* pVar = MatchIndex(oidObject, nIndex, SCRIPTVAR_TYPE_OBJECT, FALSE);
 
     if (pVar != NULL)

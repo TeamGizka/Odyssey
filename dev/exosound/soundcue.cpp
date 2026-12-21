@@ -129,7 +129,7 @@ void CSoundCue::DeleteLip()
 // PC 0x006763C0
 CSoundCue::CSoundCue()
 {
-    m_nSpeakerId = CObjectId::INVALID_ID;
+    m_nSpeakerId = CObjectId::INVALID_OID.m_nId;
     m_sLip = "";
     m_nLanguage = 0;
     m_pNextLip = NULL;
@@ -141,7 +141,7 @@ CSoundCue::CSoundCue()
 // PC 0x00676460
 void CSoundCue::Stop(int bImmediate)
 {
-    m_nSpeakerId = CObjectId::INVALID_ID;
+    m_nSpeakerId = CObjectId::INVALID_OID.m_nId;
     m_sLip = "";
     m_nLanguage = 0;
     DeleteLip();

@@ -50,7 +50,7 @@ void CFloatyStorage::Remove(unsigned int nID, CObjectId oidObject)
     int nCount = m_lElements.num;
     for (int nElement = 0; nElement < nCount; nElement++)
     {
-        if (!oidObject.IsValid() || m_lElements[nElement]->m_oidObject == oidObject)
+        if (oidObject == CObjectId::INVALID_OID || m_lElements[nElement]->m_oidObject == oidObject)
         {
             if (m_lElements[nElement]->Remove(nID))
             {
@@ -71,7 +71,7 @@ CFloatyStorageElement* CFloatyStorage::Get(unsigned int nID, CObjectId oidObject
     int nCount = m_lElements.num;
     for (int nElement = 0; nElement < nCount; nElement++)
     {
-        if (!oidObject.IsValid() || m_lElements[nElement]->m_oidObject == oidObject)
+        if (oidObject == CObjectId::INVALID_OID || m_lElements[nElement]->m_oidObject == oidObject)
         {
             return m_lElements[nElement];
         }

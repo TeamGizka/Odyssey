@@ -102,10 +102,7 @@ public:
         m_pValues = 0;
     }
 
-    ~CVirtualMachineStack()
-    {
-        ClearStack();
-    }
+    ~CVirtualMachineStack();
 
     int m_nStackPointer;
     int m_nBasePointer;

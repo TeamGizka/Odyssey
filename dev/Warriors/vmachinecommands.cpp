@@ -4903,7 +4903,7 @@ int CVirtualMachineCommands::ExecuteCommandClearAllActions(int nCommandId, int n
         if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pObject) == CObjectStorage::RC_SUCCESS)
         {
             pObject->ClearAllActions();
-            pObject->SetLockOrientationToObject(CObjectId::INVALID_ID);
+            pObject->SetLockOrientationToObject(CObjectId::INVALID_OID.m_nId);
         }
     }
     return 0;
@@ -15857,7 +15857,7 @@ int CVirtualMachineCommands::ExecuteCommandGetOceanWaveOffset(int nCommandId, in
             fValue = fWave4;
             break;
         default:
-            EXOWARNING(nWave < 4, "Invalid wave passed in to GetOceanWaveOffset scripting command");
+            EXOWARNING(nWave < 4, "Invalid wave passed in to GetOceanWaveOffsets scripting command");
             fValue = 0.0f;
             break;
     }
@@ -15974,7 +15974,7 @@ int CVirtualMachineCommands::ExecuteCommandGetOceanWaveFreq(int nCommandId, int 
             fValue = fWave4;
             break;
         default:
-            EXOWARNING(nWave < 4, "Invalid wave passed in to GetOceanWaveFreq scripting command");
+            EXOWARNING(nWave < 4, "Invalid wave passed in to GetOceanWaveFreqs scripting command");
             fValue = 0.0f;
             break;
     }
@@ -22001,7 +22001,7 @@ int CVirtualMachineCommands::ExecuteCommandSetDepthOfField(int nCommandId, int n
     {
         return VM_ERROR_STACK_POP;
     }
-    if (oidCenter != CObjectId::INVALID_ID)
+    if (oidCenter != CObjectId::INVALID_OID.m_nId)
     {
         g_pAppBase->m_oidDepthOfFieldCenter = oidCenter;
         g_pAppBase->m_fDepthOfFieldWidth = fWidth;
@@ -26929,7 +26929,7 @@ int CVirtualMachineCommands::ExecuteCommandGetOwner(int nCommandId, int nParamet
         return VM_ERROR_STACK_POP;
     }
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObjectToCheck);
-    unsigned int oidOwner = (pObject != NULL && pObject->AsCArtPlaceable() != NULL) ? pObject->AsCArtPlaceable()->GetOwner().m_nId : CObjectId::INVALID_ID;
+    unsigned int oidOwner = (pObject != NULL && pObject->AsCArtPlaceable() != NULL) ? pObject->AsCArtPlaceable()->GetOwner().m_nId : CObjectId::INVALID_OID.m_nId;
     return pVirtualMachine->StackPushObject(oidOwner) ? 0 : VM_ERROR_STACK_PUSH;
 }
 

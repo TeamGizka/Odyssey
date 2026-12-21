@@ -77,8 +77,8 @@ BOOL CFloatyManager::ResolveFloatyDisplayed(const CObjectId& oidSource, const CO
 // PC 0x00519880
 void CFloatyManager::Update()
 {
-    m_Managed->Update();
     m_FireAndForget->Update();
+    m_Managed->Update();
 }
 
 // PC 0x005198A0

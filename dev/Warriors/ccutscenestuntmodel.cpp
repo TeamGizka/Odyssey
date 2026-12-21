@@ -28,7 +28,7 @@
 // PC 0x00452030
 CCutsceneStuntModel::CCutsceneStuntModel()
 {
-    m_oidOwner = CObjectId::INVALID_ID;
+    m_oidOwner = CObjectId::INVALID_OID;
     m_pModel = NULL;
     m_pHeadModel = NULL;
     m_pAnimBase = NULL;
@@ -329,7 +329,7 @@ void CCutsceneStuntModelManager::AddStuntModel(CObjectId& oidTarget, CExoString&
                 pOwner->AsCCreature()->NormalizeHeight(fTargetScale);
             }
             CCutsceneStuntModel* pStuntModel = FindStuntModelByOwner(oidTarget);
-            pOwner->GetCGameObject_AI()->SetLockOrientationToObject(CObjectId::INVALID_OID.m_nId);
+            pOwner->GetCGameObject_AI()->SetLockOrientationToObject(CObjectId::INVALID_ID);
             pOwner->GetCGameObject_AI()->ClearAllActions();
             if (pStuntModel == NULL)
             {

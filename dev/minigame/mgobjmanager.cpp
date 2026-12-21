@@ -1402,12 +1402,12 @@ CMGProjectile* CMGObjManager::AddWeapon(int nWeapon, Vector& vPosition, int nTea
         pProjectile = AddFlak(nWeapon, vPosition, nTeam, eElement);
         break;
 
-    case MG_WEAPONTYPE_BARREL:
-        pProjectile = AddBarrel(nWeapon, vPosition, nTeam, eElement);
-        break;
-
     case MG_WEAPONTYPE_MINE:
         pProjectile = AddMine(nWeapon, vPosition, nTeam, eElement);
+        break;
+
+    case MG_WEAPONTYPE_BARREL:
+        pProjectile = AddBarrel(nWeapon, vPosition, nTeam, eElement);
         break;
 
     case MG_WEAPONTYPE_HOMING:

@@ -2,6 +2,7 @@
 #include "exoresman.h"
 #include "cexcelreader.h"
 
+#include <new>
 #include <stdio.h>
 #include <string.h>
 
@@ -16,6 +17,12 @@ C2DA::C2DA(CResRef cResRef, BOOL bSetAutoRequest)
 C2DA::C2DA()
 {
     Construct();
+}
+
+// PC 0x00659990
+void C2DA::Unload2DArray()
+{
+    Destruct();
 }
 
 // PC 0x006599A0
@@ -46,13 +53,6 @@ void C2DA::Construct()
     m_nLastRowIndex = -1;
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

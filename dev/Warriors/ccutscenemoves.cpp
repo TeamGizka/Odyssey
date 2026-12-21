@@ -123,7 +123,7 @@ void CCutsceneMoveSystem::CleanCreatures()
         CTrigger* pCombatArea = pTriggerList->GetFirstCombatArea(TRUE);
         if (pCombatArea)
         {
-            CObjectId oidParticipant = CObjectId::INVALID_OID;
+            CObjectId oidParticipant;
             for (int i = 0; i < pCombatArea->m_pCombatAreaInfo->m_lParticipants.num; i++)
             {
                 oidParticipant = pCombatArea->m_pCombatAreaInfo->GetParticipant(i);

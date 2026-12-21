@@ -164,7 +164,7 @@ void CAppBase::UpdateGlobalSaturationSetting()
         AurEnableSaturation();
         AurSetSaturationParams(s_vSepiaColor, s_fSepiaSaturation);
     }
-    else if (m_oidFocusCreature != CObjectId::INVALID_OID)
+    else if (m_oidFocusCreature != CObjectId::INVALID_ID)
     {
         AurEnableSaturation();
         AurSetSaturationParams(s_vFocusColor, 0.0f, s_vFocusScale, STUNNED_SATURATION);

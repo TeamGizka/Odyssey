@@ -11,7 +11,7 @@ BOOL CMoveData::ClearData()
 {
     m_bValid = FALSE;
     m_pArea = NULL;
-    m_oidSelf = CObjectId::INVALID_ID;
+    m_oidSelf = CObjectId::INVALID_OID;
     m_vPosition = Vector(0.0f, 0.0f, 0.0f);
     m_vVelocity = Vector(0.0f, 0.0f, 0.0f);
     m_vDesiredPosition = Vector(0.0f, 0.0f, 0.0f);
