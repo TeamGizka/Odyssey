@@ -683,16 +683,16 @@ public:
             SetScrollBarExtent(m_cScrollBar.m_cExtent.m_nWidth, TRUE);
         }
     }
-    int GetNumSegments()
+    int GetNumSegments() // PC 0x0051E7C0
     {
-        if (m_cItemExtent.m_nHeight == 0)
+        if (m_cItemExtent.m_nHeight != 0)
         {
-            return 1;
+            return (int)(m_nItemHeight * m_fScrollStep / m_nVisibleHeight + 0.9999f) -
+                   (int)m_fScrollStep + 1;
         }
-        return (int)(m_nItemHeight * m_fScrollStep / m_nVisibleHeight + 0.9999f) -
-               (int)m_fScrollStep + 1;
+        return 1;
     }
-    int IsOversized()
+    int IsOversized() // PC 0x00520720
     {
         return m_nItemHeight + m_nPadding > m_cItemExtent.m_nHeight &&
                m_lItems.num > 0 && !m_bUnequalItems;
