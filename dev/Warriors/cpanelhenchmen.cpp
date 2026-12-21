@@ -18,7 +18,7 @@
 #include "exo2da.h"
 #include "../exosound/exosound.h"
 
-extern int g_bKiosk;
+extern int Kiosk;
 static CSoundCue s_cHenchmanCue;
 
 // The henchmen as the panel numbers them: the two forms of the last one are henchmen of their own here
@@ -138,7 +138,7 @@ void CPanelHenchmen::SetDescription(int nHenchman)
         pLabel->Initialize(pProto->m_cExtent, pProto);
         if (pPlayer->GetHenchmanState(nHenchman, 0) == 0)
         {
-            if (g_bKiosk)
+            if (Kiosk)
             {
                 pLabel->m_cText.SetStrRef(STRREF_FOLLOWER_UNKNOWN);
             }
@@ -393,7 +393,7 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
                 pPanel->HideCancelButton(TRUE);
                 return;
             }
-            if (g_bKiosk)
+            if (Kiosk)
             {
                 m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
                 CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();

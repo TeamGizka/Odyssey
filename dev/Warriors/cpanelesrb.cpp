@@ -13,7 +13,7 @@
 #include "../exosound/exosound.h"
 #include "../CommonInclude/Lti/SettingsSerializer.h"
 
-extern int g_bKiosk;
+extern int Kiosk;
 
 #define STRREF_SEIZURE_WARNING      117344
 #define STRREF_LEGAL                22274
@@ -57,7 +57,7 @@ void CPanelESRB::SetScrollingParameters()
 // PC 0x005508E0
 void CPanelESRB::ShowSeizure()
 {
-    if (!g_bKiosk)
+    if (!Kiosk)
     {
         NextPanel();
         return;
@@ -201,7 +201,7 @@ void CPanelESRB::NextPanel()
 // PC 0x00551170
 void CPanelESRB::ShowESRB()
 {
-    if (!g_bKiosk)
+    if (!Kiosk)
     {
         NextPanel();
         return;

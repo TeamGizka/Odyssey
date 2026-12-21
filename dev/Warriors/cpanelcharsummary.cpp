@@ -36,7 +36,7 @@
 #define PLAYERS_LOADING_SCREEN      18
 
 extern int doframebuffer;
-extern int g_bStartNewGame;
+int g_bStartNewGame = TRUE;
 
 // PC 0x0053F0F0
 void CPanelCharSummary::OnBackAccept(CGuiControl* pControl, long nParam)
@@ -107,7 +107,7 @@ void CPanelCharSummary::SetName(CExoString& sName)
 // PC 0x0053F4A0
 void CPanelCharSummary::Draw(float fElapsed)
 {
-    if (g_nE3Num == BUILDTYPE_E3)
+    if (E3 == BUILDTYPE_E3)
     {
         if (g_bStartNewGame)
         {
@@ -381,7 +381,7 @@ CPanelCharSummary::CPanelCharSummary(CGuiManager* pManager)
 // PC 0x00540B10
 void CPanelCharSummary::Run()
 {
-    if (g_bKiosk)
+    if (Kiosk)
     {
         SetupReboot();
         return;

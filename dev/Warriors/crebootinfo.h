@@ -4,7 +4,7 @@
 #include "exobase.h"
 #include "exoresman.h"
 
-extern int g_nE3Num;
+extern int E3;
 
 #define REBOOT_TYPE_NONE        0
 #define REBOOT_TYPE_END_GAME    1
@@ -127,7 +127,7 @@ class CRebootInfoStartGame : public CRebootInfo
 public:
     CRebootInfoStartGame()
     {
-        m_nBuildType = g_nE3Num;
+        m_nBuildType = E3;
     }
 
     void SetGamepad(int nGamepad) { m_nGamepad = nGamepad; }

@@ -189,15 +189,15 @@ public:
     int GetBorderDim() const;
     CGuiBorderParams& operator=(const CGuiBorderParams& cParams);
     void SetCornerImage(const CResRef& cImage, int bForceReload);
-    void SetCornerImage(const CResRef& cImage)
-    {
-        SetCornerImage(cImage, 0);
-    }
+    // PC 0x0051E720
+    void SetCornerImage(const CResRef& cImage) { SetCornerImage(cImage, 0); }
+
+
     void SetEdgeImage(const CResRef& cImage, int bForceReload);
-    void SetEdgeImage(const CResRef& cImage)
-    {
-        SetEdgeImage(cImage, 0);
-    }
+    // PC 0x0051E730
+    void SetEdgeImage(const CResRef& cImage) { SetEdgeImage(cImage, 0); }
+
+
     void SetFillImage(const CResRef& cImage, int bForceReload);
     void SetFillImage(const CResRef& cImage)
     {
@@ -437,6 +437,7 @@ public:
     void PointCameraAtPosition(Vector vPosition, float fHeight,
                                Vector* pCameraPosition);
 
+    int GetNumModels() { return m_lModels.num; }
     CAurObject* GetModel(int nModel)
     {
         if (nModel >= 0 && nModel < m_lModels.num)

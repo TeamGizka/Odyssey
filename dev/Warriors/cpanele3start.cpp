@@ -14,7 +14,7 @@
 #include "cpanelmenu.h"
 #include "crebootinfo.h"
 
-extern int g_nE3Num;
+extern int E3;
 
 // PC 0x0054FE60
 void CPanelE3Start::OnBackButton(CGuiControl* pControl, long nParam)
@@ -63,7 +63,7 @@ void CPanelE3Start::Draw(float fElapsed)
 // PC 0x0054FF60
 void CPanelE3Start::OnLoadButton(CGuiControl* pControl, long nParam)
 {
-    if (g_nE3Num == 2 || g_nE3Num == 3)
+    if (E3 == 2 || E3 == 3)
     {
         m_pManager->AsWarriorsManager()->NewPanel(PANEL_LOAD, 0);
         m_pManager->AsWarriorsManager()->GetLoad()->m_bInGame = FALSE;

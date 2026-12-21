@@ -212,7 +212,7 @@ public:
     int m_bWantsInput;
 };
 
-#define GUI_FULLSCREEN_BG_COUNT 16
+#define GUI_FULLSCREEN_BG_COUNT 5
 
 #define GUI_PANEL_FLAG_PUSH_MODAL   1
 #define GUI_PANEL_FLAG_MODAL        2
@@ -283,5 +283,10 @@ public:
     CExoString* m_psGuiSounds;
     char m_nGuiSounds;
 };
+
+inline CExoString CGuiPanel::GetFullScreenBG()
+{
+    return CGuiManager::FULLSCREEN_BGS[m_nFullScreenBG];
+}
 
 #endif

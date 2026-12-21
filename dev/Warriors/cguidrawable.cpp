@@ -14,6 +14,13 @@
 #include "../Aurora/aurcamera.h"
 #include "cappbase.h"
 #include "cguimanager.h"
+#include "../Aurora/aurmodel.h"
+#include "beziertrack.h"
+#include "cameraparameters.h"
+#include "cbehaviourcamera.h"
+#include "croom.h"
+#include "carea.h"
+#include "../exobase/xbox_port/iniparser.h"
 
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
@@ -316,13 +323,6 @@ CGuiExtent CGuiBorder::GetInnerExtent()
     cInner.m_nHeight += 2 * nInnerOffset;
     return cInner;
 }
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -2799,7 +2799,7 @@ CGuiScene::CGuiScene()
     m_pActiveRoom = NULL;
     m_vColor = NO_COLOURING;
 }
-// TODO 0x00529810 CGuiScene::~CGuiScene (needs the room class)
+//
 // PC 0x00527BD0
 void CGuiScene::DereferenceLayout(CExoString& sLayout)
 {
@@ -2862,7 +2862,7 @@ int CGuiScene::RemoveModel(int nModel, int bDestroy)
     }
     return 1;
 }
-// TODO 0x00527820 CGuiScene::Draw (needs the room class)
+//
 // PC 0x00527980
 int CGuiScene::FindLayout(CExoString& sLayout)
 {
@@ -3077,11 +3077,216 @@ void CGuiScene::ReferenceLayout(CExoString& sLayout)
         ++m_nActiveLayoutRefCount[nLayout];
     }
 }
-// TODO 0x00527D20 CGuiScene::LoadLayout (needs the room class)
-// TODO 0x005299C0 CGuiScene::ActivateCameraParms (needs the room class)
-// TODO 0x00527F90 CGuiScene::ActivateCameraParms(CRoom*) (needs the room class)
-// TODO 0x00528180 CGuiScene::GetModelAttachPoint (needs the room class)
-// TODO 0x00528230 CGuiScene::GetModelOrientation (needs the room class)
+// PC 0x005299C0
+CRoom* CGuiScene::ActivateCameraParms()
+{
+    for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
+    {
+        if (ActivateCameraParms(&m_pRooms[nRoom]))
+        {
+            return &m_pRooms[nRoom];
+        }
+    }
+    return NULL;
+}
+// PC 0x00527820
+void CGuiScene::Draw(float fElapsed)
+{
+    m_cEventScheduler.Update(this, fElapsed);
+    g_pAppBase->m_cInterpManager.Update(fElapsed);
+    if (m_pActiveRoom != NULL)
+    {
+        Vector vFocus = m_pCamera->GetPosition();
+        vFocus.m_fZ = m_pActiveRoom->ComputeHeight(vFocus, FALSE, FALSE);
+        if (m_pActiveRoom->GetAuroraRoom()->RoomGobCount() > 0)
+        {
+            CAurObject* pRoomModel = m_pActiveRoom->GetAuroraRoom()->GetRoomGob(0);
+            if (pRoomModel != NULL)
+            {
+                CAurPart* pHook = pRoomModel->GetPart("playerhook");
+                if (pHook != NULL)
+                {
+                    Quaternion qOrientation;
+                    pHook->GetWorld(vFocus, qOrientation);
+                }
+            }
+        }
+        m_pScene->Animate(fElapsed, TRUE);
+        m_pScene->SetSceneFocus(vFocus);
+    }
+    else
+    {
+        m_pScene->Animate(fElapsed, TRUE);
+    }
+
+    if (AurGUISetupViewport(m_cExtent.m_nLeft, m_cExtent.m_nTop, m_cExtent.m_nWidth, m_cExtent.m_nHeight,
+                            m_vColor, TRUE, 1.0f))
+    {
+        if (AurGUISetupRenderViewport())
+        {
+            m_pCamera->RenderScene();
+            AurGUICloseRenderViewport();
+        }
+        AurGUICloseViewport();
+    }
+}
+
+//
+//
+//
+//
+//
+// PC 0x00527D20
+int CGuiScene::LoadLayout(CExoString& sLayout)
+{
+    m_sLayout = sLayout;
+    ReferenceLayout(m_sLayout);
+    CLYT* pLayout = new CLYT;
+    if (!pLayout->LoadLayout(m_sLayout))
+    {
+        EXOWARNING(FALSE, "CGuiScene::LoadLayout(): Could not load Layout.");
+        delete pLayout;
+        DereferenceLayout(sLayout);
+        return FALSE;
+    }
+
+    CIniParser cParser;
+    int bArtSettingsLoaded = cParser.LoadResource(m_sLayout.CStr(), RESTYPE_ART) != NULL;
+    if (bArtSettingsLoaded)
+    {
+        CArea::DotArtLoadScene(cParser);
+    }
+    m_nRooms = pLayout->GetRoomCount();
+    m_pRooms = new CRoom[m_nRooms];
+    for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
+    {
+        m_pRooms[nRoom].SetResRef(pLayout->GetRoomName(nRoom));
+        m_pRooms[nRoom].SetPosition(pLayout->GetRoomPosition(nRoom));
+        m_pRooms[nRoom].LoadWalkMesh();
+        m_pRooms[nRoom].TransformToWorld();
+        m_pRooms[nRoom].SpawnRoom(pLayout->GetRoomName(nRoom), pLayout->GetRoomPosition(nRoom), m_pScene);
+        ((Scene*)m_pScene)->LoadRoom(m_pRooms[nRoom].GetAuroraRoom());
+        if (bArtSettingsLoaded)
+        {
+            CArea::DotArtLoadRoom(cParser, m_pRooms[nRoom]);
+        }
+    }
+    pLayout->UnloadLayout();
+    delete pLayout;
+    return TRUE;
+}
+
+// PC 0x00529810
+CGuiScene::~CGuiScene()
+{
+    for (int nModel = 0; nModel < GetNumModels(); nModel++)
+    {
+        if (m_lModels[nModel] != NULL)
+        {
+            delete m_lModels[nModel];
+        }
+    }
+    CExoArrayList<CAurObject*>& lModels = m_lModels;
+    lModels.num = 0;
+    if (m_pCamera != NULL)
+    {
+        delete m_pCamera;
+        m_pCamera = NULL;
+    }
+    if (m_pScene != NULL)
+    {
+        delete m_pScene;
+        m_pScene = NULL;
+    }
+    delete[] m_pRooms;
+    m_pRooms = NULL;
+    DereferenceLayout(m_sLayout);
+}
+
+// PC 0x00527F90
+int CGuiScene::ActivateCameraParms(CRoom* pRoom)
+{
+    CCameraParameters* pParameters = pRoom->m_pCameraParameters;
+    CAurObject* pRoomModel = NULL;
+    CAurPart* pLookAt = NULL;
+    if (pRoom->GetAuroraRoom()->RoomGobCount() > 0)
+    {
+        for (int nGob = 0; nGob < pRoom->GetAuroraRoom()->RoomGobCount(); nGob++)
+        {
+            pRoomModel = pRoom->GetAuroraRoom()->GetRoomGob(nGob);
+            if (pRoomModel != NULL)
+            {
+                pLookAt = pRoomModel->GetPart("lookat");
+                if (pLookAt != NULL)
+                {
+                    break;
+                }
+            }
+        }
+    }
+    if (pRoomModel != NULL && pParameters != NULL && pLookAt != NULL)
+    {
+        CBezierTrack* pTrack = pParameters->m_pBezierTrack;
+        if (pTrack != NULL)
+        {
+            CCameraTrackFollower* pFollower = new CCameraTrackFollower(m_pCamera->AsCAurObject(), pRoomModel, pLookAt);
+            m_pCamera->SetBehavior(pFollower, TRUE);
+            pFollower->Activate(pParameters, NULL, NULL);
+            pFollower->m_fTargetHeight = 0.0f;
+            Vector vPosition(0.0f, 0.0f, 0.0f);
+            pTrack->BezierGetPointOnCurve(0, 0.0f, &vPosition);
+            m_pCamera->SetPosition(vPosition);
+            pRoom->SetRoomSettings(this, NULL, FALSE, FALSE);
+            pRoomModel->PlayAnimation("ACTION", 1.0f, 65, 0.0f, -1.0f, NULL);
+            m_pActiveRoom = pRoom;
+            m_pCamera->SetViewAngle(pParameters->m_fReserved4);
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+// PC 0x00528180
+Vector CGuiScene::GetModelAttachPoint(CRoom* pRoom)
+{
+    CAurObject* pRoomModel = NULL;
+    if (pRoom->GetAuroraRoom()->RoomGobCount() > 0)
+    {
+        pRoomModel = pRoom->GetAuroraRoom()->GetRoomGob(0);
+    }
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    if (pRoomModel != NULL)
+    {
+        CAurPart* pHook = pRoomModel->GetPart("playerhook");
+        if (pHook != NULL)
+        {
+            Quaternion qOrientation;
+            pHook->GetWorld(vPosition, qOrientation);
+        }
+    }
+    return vPosition;
+}
+
+// PC 0x00528230
+Quaternion CGuiScene::GetModelOrientation(CRoom* pRoom)
+{
+    CAurObject* pRoomModel = NULL;
+    if (pRoom->GetAuroraRoom()->RoomGobCount() > 0)
+    {
+        pRoomModel = pRoom->GetAuroraRoom()->GetRoomGob(0);
+    }
+    Quaternion qOrientation;
+    if (pRoomModel != NULL)
+    {
+        CAurPart* pHook = pRoomModel->GetPart("playerhook");
+        if (pHook != NULL)
+        {
+            Vector vPosition(0.0f, 0.0f, 0.0f);
+            pHook->GetWorld(vPosition, qOrientation);
+        }
+    }
+    return qOrientation;
+}
 // PC 0x005282E0
 void CGuiScene::PointCameraAtPosition(Vector vPosition, float fHeight,
                                       Vector* pCameraPosition)

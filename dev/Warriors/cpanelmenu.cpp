@@ -34,7 +34,7 @@
 #define MENU_FREE_DISK_SPACE_NEEDED 52428800
 #define MENU_MAX_SAVE_FILES         4096
 
-extern int g_nMaxSaveGames;
+extern const int g_nMaxSaveGames;
 
 CExoArrayList<CPanelMenu::CMenuItem> CPanelMenu::aButtonStrRefPreGame;
 int CPanelMenu::m_nLastUsedButtonIndex = 0;

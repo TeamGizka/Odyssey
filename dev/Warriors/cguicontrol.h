@@ -161,8 +161,8 @@ public:
         return this;
     }
     virtual void HandleInputEvent(int nEvent, long nParam);
-    virtual void CaptureMouse(CGuiObject* pObject);
-    virtual void ReleaseMouse(CGuiObject* pObject);
+    virtual void CaptureMouse(CGuiObject* pObject) { m_pMouseCapture = pObject; if (m_pParent != NULL) { m_pParent->CaptureMouse(this); } }
+    virtual void ReleaseMouse(CGuiObject* pObject) { m_pMouseCapture = NULL; if (m_pParent != NULL) { m_pParent->ReleaseMouse(this); } }
     virtual CGuiObject* HitCheckMouse(int nX, int nY);
     virtual int GetIdealHeight()
     {
@@ -236,10 +236,10 @@ public:
     {
         return m_nUserData;
     }
-    int GetID() const
-    {
-        return m_nID;
-    }
+    int GetID() const { return m_nID; }
+    CGuiObject* GetParent() { return m_pParent; }
+
+
 
     CGuiObject* m_pParent;
     CExoArrayList<CGuiControlEvent> m_lEvents;
@@ -266,8 +266,8 @@ public:
 class CGui3DSceneView : public CGuiControl
 {
 public:
-    CGui3DSceneView();
-    virtual ~CGui3DSceneView();
+    CGui3DSceneView() { m_bIgnoreMouse = TRUE; m_bMouseClicks = FALSE; m_bHilightOnOver = FALSE; m_bSelectable = FALSE; m_pScene = NULL; ResetScene(); }
+    virtual ~CGui3DSceneView() { if (m_pScene != NULL) { delete m_pScene; } m_pScene = NULL; }
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
     void ResetScene();

@@ -9,7 +9,7 @@
 #include "cpanele3disabled.h"
 
 // The number of the demo the build was made for.
-extern int g_nE3Num;
+extern int E3;
 
 // PC 0x0054F4E0
 CPanelE3Disabled::CPanelE3Disabled(CManagerWarriors* pManager)
@@ -19,7 +19,7 @@ CPanelE3Disabled::CPanelE3Disabled(CManagerWarriors* pManager)
     InitControl(m_lblText, "LabelText", TRUE);
     InitControl(m_lblDescription, "LabelDescription", TRUE);
     StopLoadFromLayout();
-    m_lblText.m_cText.m_cParams.SetStrRef(g_nE3Num ? 0x1C90A : 0x1C0B4);
+    m_lblText.m_cText.m_cParams.SetStrRef(E3 ? 0x1C90A : 0x1C0B4);
 }
 
 // PC 0x0054F600

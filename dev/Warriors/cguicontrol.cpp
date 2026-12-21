@@ -9,6 +9,9 @@
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurgui.h"
 #include "Lti/RenderSystem.h"
+#include "cguimanager.h"
+
+extern int doframebuffer;
 
 float CGuiListBox::m_fArrowAlpha = 1.0f;
 float CGuiListBox::m_fArrowAlphaPulseTime = 0.75f;
@@ -543,25 +546,22 @@ CGuiNavigable::CGuiNavigable()
         m_apMoveToControl[nDirection] = NULL;
     }
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00522CB0
+void CGuiListBox::SetTopVisible(short nTopItem, bool bOrganize)
+{
+    m_nTopVisibleItem = nTopItem;
+    if (bOrganize)
+    {
+        if (IsOversized())
+        {
+            OrganizeOversized();
+        }
+        else
+        {
+            OrganizeControls();
+        }
+    }
+}
 //
 //
 //
@@ -3358,27 +3358,27 @@ CGuiExtent* CGuiLabelScrolling::GetViewPort()
 {
     return &m_cViewPort;
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x005205A0
+void CGui3DSceneView::Draw(float fElapsed)
+{
+    Update(fElapsed);
+    AurGUIStopLayer();
+    int nOldFrameBuffer = doframebuffer;
+    BOOL bFrameBuffer = FALSE;
+    if (m_pParent != NULL && m_pParent->AsCGuiPanel() != NULL &&
+        m_pParent->AsCGuiPanel()->GetManager() != NULL &&
+        m_pParent->AsCGuiPanel()->GetManager()->AsWarriorsManager() != NULL)
+    {
+        bFrameBuffer = !m_pParent->AsCGuiPanel()->GetManager()->AsWarriorsManager()->m_bGameSceneSaved;
+    }
+    if (doframebuffer && !bFrameBuffer)
+    {
+        doframebuffer = bFrameBuffer;
+    }
+    m_pScene->Draw(fElapsed);
+    doframebuffer = nOldFrameBuffer;
+    AurGUIStartLayer();
+}
 //
 //
 //

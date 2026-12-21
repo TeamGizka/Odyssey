@@ -285,7 +285,7 @@ void CPanelConversationReply::SetReplies(const CExoLocString* pReplies, const un
 // PC 0x00561AC0
 void CPanelPlayerDeath::OnSelectButton(CGuiControl* pControl, long nParam)
 {
-    if (g_bKiosk)
+    if (Kiosk)
     {
         g_pAppBase->SetRebootInfo(new CRebootInfo(REBOOT_TYPE_RESTART), FALSE);
         return;
@@ -578,7 +578,7 @@ void CPanelPlayerDeath::OnLoadMR(CGuiControl* pControl, long nParam)
     {
         CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;
         pRebootInfo->SetSaveName(g_pAppBase->GetCampaign()->m_sMostRecentSavePath);
-        pRebootInfo->m_nBuildType = g_nE3Num;
+        pRebootInfo->m_nBuildType = E3;
         pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState);
         int nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
@@ -2451,43 +2451,43 @@ CPanelStatic::CPanelStatic(CGuiManager* pManager)
     StopLoadFromLayout();
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+// PC 0x005603C0
+void CManagerWarriors::SaveGameScene()
+{
+    CArea* pArea = NULL;
+    CAurScene* pScene = NULL;
+    if (g_pAppBase->m_pCampaign != NULL)
+    {
+        pArea = g_pAppBase->m_pCampaign->GetActiveArea();
+    }
+    if (pArea != NULL)
+    {
+        pScene = pArea->m_pScene;
+    }
+    if (pScene != NULL && pArea != NULL)
+    {
+        CRoom* pRoom = pArea->GetRoom(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition, NULL, NULL);
+        if (pRoom != NULL)
+        {
+            if (m_pSavedRoom == NULL)
+            {
+                m_pSavedRoom = new CRoom;
+            }
+            *m_pSavedRoom = *pRoom;
+        }
+        if (m_pSavedRoom != NULL)
+        {
+            Vector vFogColour = pScene->GetFogColor();
+            m_pSavedRoom->m_vFogColour = vFogColour;
+            float fNear;
+            float fFar;
+            pScene->GetFogRange(fNear, fFar);
+            m_pSavedRoom->m_fFogFar = fFar;
+            m_pSavedRoom->m_fFogNear = fNear;
+        }
+    }
+}
 //
 //
 //

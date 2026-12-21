@@ -88,7 +88,7 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
         InitControl(m_lblTitle, "TitleLabel", TRUE);
     }
 
-    if (g_nE3Num == BUILDTYPE_E3)
+    if (E3 == BUILDTYPE_E3)
     {
         m_pBackground->m_cParams.SetFillImage("ui_mm_optbke3");
     }
@@ -102,7 +102,7 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
     }
     StopLoadFromLayout();
 
-    if (g_nE3Num != BUILDTYPE_E3)
+    if (E3 != BUILDTYPE_E3)
     {
         SetActiveControl(&m_lbOptions, FALSE);
         cExtent = m_lbOptions.m_cItemExtent;
@@ -129,7 +129,7 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
             pButton->m_cText.m_cParams.SetStrRef(aButtonStrRefOptions[nOption]);
             cExtent.m_nHeight = 25;
             pButton->SetExtent(cExtent);
-            if (g_bKiosk)
+            if (Kiosk)
             {
                 if (aButtonStrRefOptions[nOption] == 0x67D4)
                 {
@@ -150,7 +150,7 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
             pButton->m_cText.m_cParams.SetAlignment((pButton->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
             lButtons[nButton] = pButton;
             nButton++;
-            if (g_nE3Num == BUILDTYPE_E3 && aButtonStrRefOptions[nOption] != 0x67D4)
+            if (E3 == BUILDTYPE_E3 && aButtonStrRefOptions[nOption] != 0x67D4)
             {
                 pButton->m_cText.m_cParams.SetColor(Vector(0.5f, 0.5f, 0.5f));
             }
@@ -283,17 +283,17 @@ void CPanelOptions::OnListDown(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+const unsigned int CPanelOptionsAudio::aButtonStrRefLabels[NUM_AUDIO_OPTIONS] =
+{
+    0x87, 0x88, 0x89, 0x8A, 0x1FBFF
+};
+
+const unsigned int CPanelOptionsAudio::aButtonStrRefDescriptions[NUM_AUDIO_OPTIONS] =
+{
+    0x8B, 0x8C, 0x8D, 0x8E, 0x1FC03
+};
+
 //
 //
 //

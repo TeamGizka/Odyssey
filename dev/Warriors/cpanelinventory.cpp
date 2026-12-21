@@ -27,6 +27,8 @@
 #define INVENTORY_LIST_SPACING      4
 #define INVENTORY_ICON_SIZE         25
 
+#define STRREF_HELP_INVENTORY       130072
+
 // PC 0x00554880
 void CPanelInventory::OnListUp(CGuiControl* pControl, long nParam)
 {
@@ -346,4 +348,9 @@ CPanelInventory::CPanelInventory(CManagerWarriors* pManager)
     ApplyFilter(FALSE);
     SetActiveControl(&m_btnBack, FALSE);
     CheckFilterButton();
+}
+
+void CPanelInventory::OnExit(CGuiControl* pControl, long nParam)
+{
+    m_pManager->AsWarriorsManager()->SetHelpBarText(STRREF_HELP_INVENTORY);
 }

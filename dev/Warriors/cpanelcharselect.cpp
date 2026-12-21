@@ -77,7 +77,7 @@
 // The rare animation of the character is played once in so many.
 #define RARE_ANIMATION_CHANCE       50
 
-extern int g_bPreOrder;
+extern int CoverMount;
 
 // PC 0x0053C380
 void CPanelCharacterSelect::OnBackButton(CGuiControl* pControl, long nParam)
@@ -91,7 +91,7 @@ void CPanelCharacterSelect::OnBackButton(CGuiControl* pControl, long nParam)
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU, 0);
         g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU)->SetVisible(TRUE);
         ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ReloadRoomParameters();
-        if (g_nE3Num != BUILDTYPE_NORMAL)
+        if (E3 != BUILDTYPE_NORMAL)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_E3_START, 0);
             ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowTitleControls(FALSE);
@@ -245,7 +245,7 @@ void CPanelCharacterSelect::PlaceModelView()
 void CPanelCharacterSelect::HandleInputEvent(int nEvent, long nParam)
 {
     CGuiPanel::HandleInputEvent(nEvent, nParam);
-    if (g_bKiosk)
+    if (Kiosk)
     {
         g_pAppBase->GetWorldTimer()->SetSnapshotTime(1.0f);
     }
@@ -1425,13 +1425,13 @@ void CPanelCharacterSelect::OnSelectButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        if ((!g_bKiosk || (m_nCurrentPlayer >= 0 && m_nCurrentPlayer <= KIOSK_LAST_PLAYER)) &&
+        if ((!Kiosk || (m_nCurrentPlayer >= 0 && m_nCurrentPlayer <= KIOSK_LAST_PLAYER)) &&
             m_lPlayers[m_nCurrentPlayer]->m_nSelectable)
         {
             m_pManager->PlayGuiSound(0);
             CCharacterSelectPlayer* pPlayer = m_lPlayers[m_nCurrentPlayer];
             CExoString sName = g_pExoBase->GetTlkTable()->GetSimpleString(pPlayer->m_nNameStrRef, TRUE, FALSE);
-            if (g_nE3Num != BUILDTYPE_E3 && !g_bKiosk)
+            if (E3 != BUILDTYPE_E3 && !Kiosk)
             {
                 ShowKeyboard(sName, pPlayer->m_nGender);
             }
@@ -1452,7 +1452,7 @@ void CPanelCharacterSelect::OnCustomizeButton(CGuiControl* pControl, long nParam
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        if (g_nE3Num != BUILDTYPE_E3)
+        if (E3 != BUILDTYPE_E3)
         {
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CUSTOM_STATS, 0);
             if (m_pCustomData != NULL)
@@ -1478,7 +1478,7 @@ void CPanelCharacterSelect::OnHelp(CGuiControl* pControl, long nParam)
 void CPanelCharacterSelect::CreatePlayersFrom2DA()
 {
     C2DA* p2DA;
-    if (g_bKiosk)
+    if (Kiosk)
     {
         p2DA = new C2DA("jdk_players", FALSE);
     }
@@ -1493,7 +1493,7 @@ void CPanelCharacterSelect::CreatePlayersFrom2DA()
     {
         int nSelectable;
         p2DA->GetINTEntry(nRow, PLAYERS_SELECTABLE, &nSelectable);
-        if (nSelectable == PLAYER_SELECTABLE_ALWAYS || (g_bPreOrder && nSelectable == PLAYER_SELECTABLE_PREORDER))
+        if (nSelectable == PLAYER_SELECTABLE_ALWAYS || (CoverMount && nSelectable == PLAYER_SELECTABLE_PREORDER))
         {
             CCharacterSelectPlayer* pPlayer = new CCharacterSelectPlayer;
             pPlayer->m_nRow = nRow;
@@ -1641,7 +1641,7 @@ void CPanelCharacterSelect::UpdateStats(int nDirection)
     {
         nPlayer = m_lPlayers.num - 1;
     }
-    if (g_bKiosk)
+    if (Kiosk)
     {
         m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
         CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
@@ -1788,7 +1788,7 @@ CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
     int nCount = m_lPlayers.num;
     int nStart = rand() % nCount;
     m_nCurrentPlayer = nStart;
-    if (g_bKiosk)
+    if (Kiosk)
     {
         do
         {

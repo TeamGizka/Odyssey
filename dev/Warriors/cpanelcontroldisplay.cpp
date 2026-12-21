@@ -60,11 +60,11 @@
 #define NUM_AXIS_ACTIONS            4
 
 // The size of the panels on the screen, 1 as built.
-extern float g_fGuiScale;
+extern float g_ScrYScale;
 
 static inline int ScaleToGui(int nSize)
 {
-    return (int)(nSize * g_fGuiScale + 0.5f);
+    return (int)(nSize * g_ScrYScale + 0.5f);
 }
 
 // The row of the list is an action; four actions have no row.

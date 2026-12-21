@@ -16,7 +16,6 @@ class CGuiAreaTransition : public CGuiPanel
 {
 public:
     CGuiAreaTransition(CManagerWarriors* pManager);
-    virtual ~CGuiAreaTransition();
 
     // PC 0x0047A290
     void SetAreaTransitionText(CExoLocString& lsText) { m_lblAreaTrans.m_cText.m_cParams.SetText(lsText.GetString(0)); }

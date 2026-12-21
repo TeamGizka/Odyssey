@@ -319,7 +319,7 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
         m_pGemSlots[nSlot].m_cBorder.m_cParams.m_fHilightAlpha = g_afSlotAlpha[nSlot];
     }
     m_lblAmulet.m_cBorder.m_cParams.m_fHilightAlpha = g_fAmuletAlpha;
-    if (!bNoGems && g_bKiosk != 1)
+    if (!bNoGems && Kiosk != 1)
     {
         m_btnSelect.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelAmuletBase::OnEquipButtonPress);
         m_btnSelect.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelAmuletBase::OnEquipButtonPress);
@@ -348,7 +348,7 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
     m_lbDescription.m_fAutoScrollDelay = m_lbDescription.m_fAutoScrollRepeat = 0.01f;
     m_lbDescription.m_fAutoScrollSpeed = m_lbDescription.m_fAutoScrollStartSpeed = 0.0f;
     Refresh(FALSE);
-    if (g_bKiosk == 1)
+    if (Kiosk == 1)
     {
         m_lblSelectText.m_cEventScheduler.AddEventFade(1.0f, 0.5f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_lblStatsText.m_cEventScheduler.AddEventFade(1.0f, 0.5f, 0.5f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);

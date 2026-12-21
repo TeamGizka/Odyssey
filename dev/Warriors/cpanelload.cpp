@@ -170,7 +170,7 @@ void CPanelLoad::OnBackButton(CGuiControl* pControl, long nParam)
         pManager->GetPanel(PANEL_HELP_BAR)->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         g_pExoSound->Play2DOneShotCue("gui_button_b", 0xFFFFFFFF);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOAD);
-        if (g_nE3Num == BUILDTYPE_KIOSK || g_nE3Num == BUILDTYPE_COVERMOUNT)
+        if (E3 == BUILDTYPE_KIOSK || E3 == BUILDTYPE_COVERMOUNT)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU, 0);
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_E3_START, 0);
@@ -557,7 +557,7 @@ void CPanelLoad::DisplayErrorMessage(unsigned int nError, const CExoString& sSav
 // PC 0x00556EC0
 void CPanelLoad::OnEnterButton(CGuiControl* pControl, long nParam)
 {
-    if (g_bKiosk || m_fPictureDelay > 0.0f)
+    if (Kiosk || m_fPictureDelay > 0.0f)
     {
         return;
     }
@@ -825,7 +825,7 @@ void CPanelLoad::OnLoadGameConfirmation(CGuiControl* pControl, long nParam)
             }
             CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;
             pRebootInfo->SetSaveName(m_sSaveName);
-            pRebootInfo->m_nBuildType = g_nE3Num;
+            pRebootInfo->m_nBuildType = E3;
             pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState;
             pRebootInfo->m_bJadeMaster = m_bJadeMaster;
             pRebootInfo->m_nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
@@ -858,7 +858,7 @@ void CPanelLoad::SetPanelMode()
     if (m_bPlotMode)
     {
         m_btnDelete.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        if (g_bKiosk)
+        if (Kiosk)
         {
             m_lblNoGames.m_bEnabled = FALSE;
         }
@@ -873,7 +873,7 @@ void CPanelLoad::SetPanelMode()
         {
             m_btnDelete.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
         }
-        if (g_bKiosk)
+        if (Kiosk)
         {
             m_lblNoGames.m_bEnabled = FALSE;
         }
@@ -1242,7 +1242,7 @@ CPanelSave::CPanelSave(CManagerWarriors* pManager)
     SetActiveControl(&m_lbGames, FALSE);
     m_bSortAscending = g_pAppBase->GetGameOptions()->m_bSaveGameSortAscending;
     m_bWarnFull = TRUE;
-    if (g_bKiosk)
+    if (Kiosk)
     {
         m_lblPicture.m_cBorder.m_cParams.SetFillImage("kiosksave", FALSE);
     }
@@ -1293,7 +1293,7 @@ void CPanelLoad::OnDeleteGameConfirmation(CGuiControl* pControl, long nParam)
 // PC 0x00559540
 void CPanelLoad::OnDeleteButton(CGuiControl* pControl, long nParam)
 {
-    if (g_nE3Num == BUILDTYPE_E3)
+    if (E3 == BUILDTYPE_E3)
     {
         return;
     }
@@ -1394,7 +1394,7 @@ CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     InitControl(m_lblMain, "Lmai", TRUE);
     StopLoadFromLayout();
 
-    if (g_bKiosk)
+    if (Kiosk)
     {
         m_lblPicture.m_cBorder.m_cParams.SetFillImage("kioskload", FALSE);
     }
@@ -1423,3 +1423,5 @@ CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     m_bPlotMode = false;
     SetPanelMode();
 }
+
+extern const int g_nMaxSaveGames = 100;

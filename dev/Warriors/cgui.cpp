@@ -1708,7 +1708,7 @@ void CGuiMouseInfo::GetGUILocalCoords(CGuiObject* pObject, int& nX, int& nY)
     {
         if (pObject->AsCGuiControl() != NULL)
         {
-            GetGUILocalCoords(pObject->AsCGuiControl()->m_pParent, nX, nY);
+            GetGUILocalCoords(pObject->AsCGuiControl()->GetParent(), nX, nY);
         }
         nX -= pObject->m_cExtent.m_nLeft;
         nY -= pObject->m_cExtent.m_nTop;
@@ -1752,3 +1752,25 @@ int CGuiNavigable::GetMoveToControl(int nDirection)
     }
     return 0;
 }
+
+inline CGuiMouseInfo::CGuiMouseInfo()
+{
+    m_nLastX = g_nScreenWidth >> 1;
+    m_nLastY = g_nScreenHeight >> 1;
+}
+
+CGuiObject* CGuiMouseInfo::g_pMouseCapture;
+CGuiBorder* CGuiMouseInfo::g_pCursor;
+
+const unsigned char CGuiPanel::m_nDefaultExitState = CGuiPanel::EXITSTATE_DELETE;
+
+CExoString CGuiManager::FULLSCREEN_BGS[GUI_FULLSCREEN_BG_COUNT] =
+{
+    "800x600back",
+    "800x600store",
+    "800x600pazaak",
+    "800x600map",
+    "800x600comp"
+};
+CGuiMouseInfo CGuiManager::m_MouseInfo;
+CGuiPanel* CGuiManager::m_pMousePanel;

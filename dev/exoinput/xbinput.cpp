@@ -666,3 +666,8 @@ const CActionTrigger* CXbInput::GetPlaceableInput()
 {
     return GetInputDefault(m_cPlaceableInput.m_aActions, m_cPlaceableInput.m_anActions, m_cPlaceableInput.m_anModes, NUM_PLACEABLE_ACTIONS, 0);
 }
+
+unsigned char CXbInput::GetControllerType(int nGamepad)
+{
+    return 0;
+}

@@ -802,3 +802,7 @@ void CPanelLoadingScreen::Draw(float fElapsed)
         CGuiPanel::Draw(fElapsed);
     }
 }
+
+void CPanelLoadingScreen::StartThreadedMovie()
+{
+}

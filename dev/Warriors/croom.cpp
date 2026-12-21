@@ -17,6 +17,7 @@
 #include "cguidrawable.h"
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurscene.h"
+#include "../Aurora/aurrenderdx.h"
 
 // PC 0x004678D0
 void CRoom::FakePreDestruct()
@@ -246,11 +247,11 @@ void CRoom::CalculateBoundingBox()
     }
 }
 
-//
-//
-//
-//
-//
+// PC 0x00467800
+void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha)
+{
+    D3DRender::cm_pfClearColor = D3DCOLOR_COLORVALUE(fRed, fGreen, fBlue, fAlpha);
+}
 
 // PC 0x00468250
 CRoom::CRoom()
@@ -365,7 +366,6 @@ void CRoom::OnRoomLoadStateChange(CAurRoom* pAuroraRoom)
     }
 }
 
-//
 //
 //
 //
