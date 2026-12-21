@@ -124,7 +124,8 @@ enum ePanelTypes
 };
 
 #define NUM_PANEL_TYPES 109
-#define HIDE_GUI_COMBAT 32                  // why the panels of the game screen are hidden
+#define HIDE_GUI_IN_GAME_LOOP 1             // why the panels of the game screen are hidden
+#define HIDE_GUI_COMBAT 32
 class CGuiFade;
 class CRoom;
 class CManagerWarriors;

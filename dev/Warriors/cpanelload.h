@@ -56,6 +56,12 @@ public:
     CGuiLabel m_lblTitle;                   // +3916
     CGuiLabel m_lblReserved4412;            // +4412, never loaded
     CGuiLabel m_lblReserved4908;            // +4908, never loaded
+    // PC 0x0055BBC0
+    void ClearPicture()
+    {
+        m_lblPicture.m_cBorder.m_cParams.SetFillImage("", 0);
+    }
+
     CGuiLabel m_lblPicture;                 // +5404
     CGuiButton m_btnReverse;                // +5900
     int m_bSortAscending;                   // +6608
@@ -119,6 +125,12 @@ public:
     CGuiListBox m_lbGames;                  // +3044
     CGuiLabel m_lblReserved4400;            // +4400, never loaded
     CGuiLabel m_lblFeedback;                // +4896
+    // PC 0x0055BBF0
+    void ClearPicture()
+    {
+        m_lblPicture.m_cBorder.m_cParams.SetFillImage("", 0);
+    }
+
     CGuiLabel m_lblPicture;                 // +5392
     CGuiLabel m_lblLegend;                  // +5888
     CGuiLabel m_lblSave;                    // +6384

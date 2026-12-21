@@ -165,7 +165,7 @@ public:
             m_pInputTypeManager = NULL;
         }
     }
-    void ResChangeUpdate();
+    void ResChangeUpdate(); CGuiControl* GetControl(int nIndex) { return m_lControls[nIndex]; }
     void ConnectControlMoves();
     void InitControl(CGuiControl& cControl, const CExoString& sTag,
                      int bAdd);
@@ -183,6 +183,7 @@ public:
     {
         return m_pActiveControl;
     }
+    // PC 0x005335C0
     void CenterPanel()
     {
         CGuiExtent cExtent = m_cExtent;

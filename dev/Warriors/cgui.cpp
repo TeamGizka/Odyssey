@@ -11,6 +11,15 @@
 #include "cinputtypemanager.h"
 #include "../exosound/exosound.h"
 #include "../Aurora/aurgui.h"
+#include "ctutorial.h"
+#include "cobjectid.h"
+#include "../Aurora/aurrenderdx.h"
+
+// The cursors of the executable for the screen heights
+#define CURSOR_LARGE                2
+#define CURSOR_800                  112
+#define CURSOR_600                  130
+#define CURSOR_480                  131
 
 CExoString* g_psDebugHitNames;
 int g_nDebugHitNames;
@@ -225,7 +234,15 @@ void CGuiPanel::StopGameDrawing()
         m_pGameDrawBlock = new CGuiGameDrawBlock;
     }
 }
-// TODO 0x0051C390 CGuiPanel::PostCreation
+// PC 0x0051C390
+void CGuiPanel::PostCreation()
+{
+    if (m_nTutorial > 0)
+    {
+        CObjectId oidSpeaker(0xFFFFFFFF);
+        CTutorial().ShowTutorial(TUTORIAL_GUI, m_nTutorial, "", oidSpeaker);
+    }
+}
 // PC 0x0051B8C0
 void CGuiPanel::SetExtent(const CGuiExtent& cExtent)
 {
@@ -315,8 +332,57 @@ CGuiObject* CGuiPanel::HitCheckMouse(int nX, int nY)
     }
     return pResult;
 }
-// TODO 0x0051C5F0 ResChangeUpdateHelper
-// TODO 0x0051C6F0 CGuiPanel::ResChangeUpdate
+static inline void ReinitializeButton(CGuiControl* pControl, CGuiControl* pOld, CGuiControl* pProto)
+{
+    CGuiButton* pButton = pControl->AsButton();
+    CGuiButton* pOldButton = pOld->AsButton();
+    pButton->Initialize(pOldButton->m_cExtent, pProto->AsButton());
+}
+
+static inline void ReinitializeLabel(CGuiControl* pControl, CGuiControl* pOld, CGuiControl* pProto)
+{
+    CGuiLabel* pLabel = pControl->AsLabel();
+    CGuiLabel* pOldLabel = pOld->AsLabel();
+    pLabel->Initialize(pOldLabel->m_cExtent, pProto->AsLabel());
+}
+
+// PC 0x0051C5F0
+void ResChangeUpdateHelper(CGuiListBox& cListBox)
+{
+    for (int i = 0; i < cListBox.m_lItems.num; i++)
+    {
+        if (cListBox.GetControl(i)->AsButton())
+        {
+            ReinitializeButton(cListBox.GetControl(i), cListBox.GetControl(i), cListBox.GetControl(i));
+        }
+        else if (cListBox.GetControl(i)->AsLabel())
+        {
+            ReinitializeLabel(cListBox.GetControl(i), cListBox.GetControl(i), cListBox.GetControl(i));
+        }
+    }
+}
+// PC 0x0051C6F0
+void CGuiPanel::ResChangeUpdate()
+{
+    for (int i = 0; i < m_lControls.num; i++)
+    {
+        if (m_lControls[i])
+        {
+            if (m_lControls[i]->AsButton())
+            {
+                ReinitializeButton(GetControl(i), GetControl(i), GetControl(i));
+            }
+            else if (m_lControls[i]->AsLabel())
+            {
+                ReinitializeLabel(GetControl(i), GetControl(i), GetControl(i));
+            }
+            if (m_lControls[i]->AsCGuiListBox())
+            {
+                ResChangeUpdateHelper(*m_lControls[i]->AsCGuiListBox());
+            }
+        }
+    }
+}
 // PC 0x0051C970
 void CGuiPanel::SetActiveControl(CGuiControl* pControl, int bPlaySound)
 {
@@ -398,72 +464,6 @@ void CGuiPanel::Draw(float fElapsed)
         }
     }
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1606,8 +1606,56 @@ void CGuiMouseInfo::DoMouseEvents()
         m_pMouseOver->HandleInputEvent(GUIEVENT_MOUSE_RIGHT_UP, (long)this);
     }
 }
-// TODO 0x0051CD00 CGuiManager::HitCheckMouse
-// TODO 0x0051BF30 CGuiManager::DrawPCBG
+// PC 0x0051CD00
+BOOL CGuiManager::HitCheckMouse(int nX, int nY, CGuiPanel** ppPanel)
+{
+    CGuiPanel* pPanel = NULL;
+    int nTop;
+    if (m_lModalStack.num != 0 && m_lModalStack[nTop = m_lModalStack.num - 1]->GetVisible())
+    {
+        CGuiObject* pObject = m_lModalStack[nTop]->HitCheckMouse(nX, nY);
+        pPanel = pObject ? pObject->AsCGuiPanel() : NULL;
+    }
+    else
+    {
+        for (int i = m_lPanels.num - 1; i >= 0; i--)
+        {
+            if (m_lPanels[i]->GetVisible())
+            {
+                CGuiObject* pObject = m_lPanels[i]->HitCheckMouse(nX, nY);
+                pPanel = pObject ? pObject->AsCGuiPanel() : NULL;
+                if (pPanel)
+                {
+                    break;
+                }
+            }
+        }
+    }
+    if (ppPanel)
+    {
+        *ppPanel = pPanel;
+    }
+    return pPanel != NULL;
+}
+// PC 0x0051BF30
+void CGuiManager::DrawPCBG(float fElapsed)
+{
+    AurGUIStartLayer();
+    if (AurGUISetupViewport(0, 0, m_nScreenWidth, m_nScreenHeight, Vector(0.0f, 0.0f, 0.0f), 0, 1.0f))
+    {
+        if (m_pFullScreenBG == NULL)
+        {
+            m_pFullScreenBG = new CGuiLabel;
+            m_pFullScreenBG->Initialize(CGuiExtent(0, 0, m_nScreenWidth, m_nScreenHeight),
+                                        CGuiTextParams(),
+                                        CGuiBorderParams(CResRef(), CResRef(), "800x600back", 2, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0));
+        }
+        m_pFullScreenBG->m_cBorder.m_cParams.SetFillImage(m_sFullScreenBG, 0);
+        m_pFullScreenBG->Draw(fElapsed);
+        AurGUICloseViewport();
+    }
+    AurGUIStopLayer();
+}
 // PC 0x0051C0F0
 void CGuiMouseInfo::ReleaseMouse(CGuiObject* pObject)
 {
@@ -1621,7 +1669,38 @@ void CGuiMouseInfo::ReleaseMouse(CGuiObject* pObject)
     }
     g_pMouseCapture = NULL;
 }
-// TODO 0x0051C210 SetJadeCursor
+// The cursor that fits the height of the screen; both users hold the whole body
+static __forceinline void SetScreenCursor()
+{
+    HINSTANCE hInstance = GetModuleHandle(NULL);
+    int nCursor;
+    if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 480)
+    {
+        nCursor = CURSOR_480;
+    }
+    else if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 600)
+    {
+        nCursor = CURSOR_600;
+    }
+    else if ((unsigned int)RenderSystem::r_settings.m_nHeight <= 800 && RenderSystem::r_settings.m_nWidth != 1152)
+    {
+        nCursor = CURSOR_800;
+    }
+    else
+    {
+        nCursor = CURSOR_LARGE;
+    }
+    SetCursor(LoadCursor(hInstance, (LPCTSTR)nCursor));
+}
+
+// PC 0x0051C210
+void SetJadeCursor()
+{
+    if (GetCursor())
+    {
+        SetScreenCursor();
+    }
+}
 // PC 0x0051C290
 void CGuiMouseInfo::GetGUILocalCoords(CGuiObject* pObject, int& nX, int& nY)
 {
@@ -1635,7 +1714,22 @@ void CGuiMouseInfo::GetGUILocalCoords(CGuiObject* pObject, int& nX, int& nY)
         nY -= pObject->m_cExtent.m_nTop;
     }
 }
-// TODO 0x0051C2E0 CGuiMouseInfo::ShowMouseCursor
+// PC 0x0051C2E0
+void CGuiMouseInfo::ShowMouseCursor()
+{
+    while (ShowCursor(TRUE) < 0)
+    {
+    }
+    SetScreenCursor();
+}
+
+// PC 0x0051C370
+void CGuiMouseInfo::HideMouseCursor()
+{
+    while (ShowCursor(FALSE) >= 0)
+    {
+    }
+}
 // PC 0x0051B5B0
 void CGuiObject::ReleaseMouse(CGuiObject* pObject)
 {
