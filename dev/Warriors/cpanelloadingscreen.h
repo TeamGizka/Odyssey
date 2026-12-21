@@ -26,7 +26,7 @@ public:
     virtual void Draw(float fElapsed);
 
     void OnA(CGuiControl* pControl, long nParam);
-    void SetSteps(int nSteps);
+    void SetSteps(int nSteps); void SetAreaTag(const CExoString& sAreaTag) { m_sAreaTag = sAreaTag; } void SetLoadingText(unsigned int nStrRef) { m_lblLoading.m_cText.m_cParams.SetStrRef(nStrRef); }
     void SetCurrentStep(int nStep);
     void IncrementStep();
     C2DA* GetLoading2DA();

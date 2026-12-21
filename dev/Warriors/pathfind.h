@@ -61,7 +61,7 @@ public:
 
     BOOL Init(int nRows, int nColumns, float fCellSize, float fOriginX, float fOriginY, unsigned char* pCosts);
     unsigned short EstimateCost(unsigned long nFromCell, unsigned long nToCell);
-    void DebugRender();
+    void DebugRender(); static const int DISPLAY_GRID;
     Vector GetCenterOfCell(unsigned long nCell);
     Vector GetVertexOfCell(unsigned long nCell, int nVertex);
     BOOL CellContainsPoint(unsigned long nCell, float fX, float fY);

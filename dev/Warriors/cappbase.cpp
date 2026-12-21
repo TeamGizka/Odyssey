@@ -135,7 +135,7 @@ int E3 = 0;
 int Kiosk = 0;
 int CoverMount = 0;
 int gUsingDVD = 0;
-int Preorder = 0;
+int Preorder = 0; int CAppBase::DISPLAY_FPSMEM = 1;
 char g_szRootPath[MAX_PATH];
 CAuroraInterface* g_pAuroraInterface = NULL;
 

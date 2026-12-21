@@ -333,7 +333,7 @@ public:
     void SortGemRepositoryByPrice();
     BOOL MoveGemFromInventoryToAmulet(int nIndex, int nSlot);
     BOOL DeactivateHenchman(int nHenchman);
-    void DeactivateAllHenchmen();
+    void DeactivateAllHenchmen(); void SetMiniGameAreaTag(const CExoString& sAreaTag) { m_sMiniGameAreaTag = sAreaTag; } void SetMiniGameWaypoint(const CExoString& sWaypoint) { m_sMiniGameWaypoint = sWaypoint; }
     void ActivateHenchmenCombatMode(int);
     void TransformHenchman(int nHenchman, int nNewHenchman);
     int SetCameraBehavior(int, CCameraParameters*);

@@ -41,7 +41,7 @@ public:
     void UpdateGlobalSaturationSetting();
     void GetGlobalSaturation(Vector& vColor, float& fSaturation);
     void SetGlobalSaturation(const Vector& vColor, float fSaturation);
-    BOOL IsPlayerInCombatState(); void GrassInit();
+    BOOL IsPlayerInCombatState(); void GrassInit(); static int DISPLAY_FPSMEM;
     void DeactivatePlayerCombatAreas();
     void AttachPlayerCreatureToArea(CAurCamera* pCamera);
     void StopCombatInput(int bStop);
@@ -60,7 +60,8 @@ public:
     int ReadCRCFile(const CExoString& sFileName, unsigned char** ppData, unsigned int& nSize, unsigned int nFlags);
     void SetGamePaused(int bPaused, int bCombatPause);
     void ActivateAttractMode(); BOOL AttractModePossible(); void HandlePlaceableInput(const CActionTrigger* pTrigger); void SetPlaceablesNonTransparent();
-    void SetCombatPaused(int bPaused, int bUnpause); void CheckForDemoRebootInfoFromXBox(); void HandlePotentialReboot(); void PreRebootCleanup(); BOOL HandlePotentialRebootRecovery(); int RequestCacheList(const CExoString& sList, int* pNumRequested);
+    void SetCombatPaused(int bPaused, int bUnpause); static void CheckForDemoRebootInfoFromXBox(); void HandlePotentialReboot(); void PreRebootCleanup(); BOOL HandlePotentialRebootRecovery(); int RequestCacheList(const CExoString& sList, int* pNumRequested);
+    unsigned __int64 GetFadeEndTime() { return m_nFadeEndTime; } void ResetInputTime() { unsigned __int64 nTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer(); m_nFadeEndTime = nTime; m_nLastInputTime = nTime; }
     void ResetIdleTime() { m_nFadeEndTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer(); }
     void DeactivateAttractMode();
     void SetInputClass(int nInputClass);

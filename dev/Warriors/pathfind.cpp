@@ -13,6 +13,8 @@
 #include "cplayercreature.h"
 #include "ctrigger.h"
 
+const int CGrid::DISPLAY_GRID = 0;
+
 // PC 0x00475C90
 static BOOL SameSide(const Vector& vPoint1, const Vector& vPoint2, const Vector& vLineStart, const Vector& vLineEnd)
 {

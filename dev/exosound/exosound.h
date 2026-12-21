@@ -705,7 +705,7 @@ public:
     CExoArrayList<CSoundSet*> m_lSoundSets; // +1100
     CExoArrayList<CVOSoundBank*> m_lVOSoundBanks; // +1112
     int m_nReserved1124;                    // +1124, not named yet
-    CSoundLimiter m_cSoundLimiter;          // +1128
+    CSoundLimiter m_cSoundLimiter; int m_nReserved1228; // +1128; +1228, not named yet
 };
 
 // A source of sounds in the world: the declaration the game objects need (48 bytes).
