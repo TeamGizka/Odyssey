@@ -2971,8 +2971,8 @@ void CCreature::EquipWeapons(int bForce)
     }
 
     m_lStyles[m_nCurrentStyleIndex]->LoadWeapon();
-    int nHook;
-    for (nHook = 0; nHook < m_lStyles[m_nCurrentStyleIndex]->m_cWeapon.m_nCount; nHook++)
+    int nHook = 0;
+    while (nHook < m_lStyles[m_nCurrentStyleIndex]->m_cWeapon.m_nCount)
     {
         EXOASSERTMSG(m_lStyles[m_nCurrentStyleIndex]->m_pWeapons, "A creature's style has weapons but the animbases are NULL. See Ernesto.");
         CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->m_pWeapons[nHook];
@@ -2984,10 +2984,12 @@ void CCreature::EquipWeapons(int bForce)
             Gob* pModel = pWeapon->GetModel(ANIMBASE_MODEL_BODY);
             pModel->AttachToPart(pAnimBase->GetModel(ANIMBASE_MODEL_BODY), m_lReserved904[nHook], 0, 3);
         }
+        nHook++;
     }
 
     // The hooks left over take the weapon of the other hand
-    for (int nWeapon = 0; nHook < m_lReserved904.m_nCount && nWeapon < m_lStyles[m_nCurrentStyleIndex]->m_cSecondaryWeapon.m_nCount; nWeapon++, nHook++)
+    int nWeapon = 0;
+    while (nHook < m_lReserved904.m_nCount && nWeapon < m_lStyles[m_nCurrentStyleIndex]->m_cSecondaryWeapon.m_nCount)
     {
         CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->m_pSecondaryWeapons[nWeapon];
         CAurScene* pScene = g_pAppBase->GetCampaign()->GetActiveArea()->GetScene();
@@ -2998,15 +3000,16 @@ void CCreature::EquipWeapons(int bForce)
             Gob* pModel = pWeapon->GetModel(ANIMBASE_MODEL_BODY);
             pModel->AttachToPart(pAnimBase->GetModel(ANIMBASE_MODEL_BODY), m_lReserved904[nHook], 0, 3);
         }
+        nWeapon++, nHook++;
     }
 
     if (m_pCdFighter)
     {
-        m_pCdFighter->AttachWeapons(m_lStyles[m_nCurrentStyleIndex]->m_pWeaponTrees, m_lStyles[m_nCurrentStyleIndex]->m_cWeapon.m_nCount, m_lStyles[m_nCurrentStyleIndex]->m_pSecondaryWeaponTrees, m_lStyles[m_nCurrentStyleIndex]->m_cSecondaryWeapon.m_nCount);
+        m_pCdFighter->AttachWeapons(m_lStyles[m_nCurrentStyleIndex]->GetWeaponTrees(), m_lStyles[m_nCurrentStyleIndex]->GetWeaponCount(), m_lStyles[m_nCurrentStyleIndex]->GetSecondaryWeaponTrees(), m_lStyles[m_nCurrentStyleIndex]->GetSecondaryWeaponCount());
         m_lStyles[m_nCurrentStyleIndex]->AddRef();
         m_pCdFighter->m_pnWeaponReferences = m_lStyles[m_nCurrentStyleIndex]->m_pnRefCount;
-        m_pCdFighter->m_pWeaponTrees = m_lStyles[m_nCurrentStyleIndex]->m_pWeaponTrees;
-        m_pCdFighter->m_pWeaponModels = m_lStyles[m_nCurrentStyleIndex]->m_pWeapons;
+        m_pCdFighter->m_pWeaponTrees = m_lStyles[m_nCurrentStyleIndex]->GetWeaponTrees();
+        m_pCdFighter->m_pWeaponModels = m_lStyles[m_nCurrentStyleIndex]->GetWeapons();
     }
 }
 
@@ -4398,9 +4401,6 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
 }
 
 
-//
-//
-//
 //
 //
 //
@@ -10608,8 +10608,6 @@ void CCreature::AcquirePowerUp(int nItem, int nCount)
 //
 //
 //
-//
-//
 
 // PC 0x004BD4F0
 BOOL CCreature::StartStyleSwitch(unsigned long nStyle, int bInstant, int bForce)
@@ -10624,12 +10622,14 @@ BOOL CCreature::StartStyleSwitch(unsigned long nStyle, int bInstant, int bForce)
     }
 
     int nIndex;
-    for (nIndex = 0; nIndex < m_lStyles.num; nIndex++)
+    nIndex = 0;
+    while (nIndex < m_lStyles.num)
     {
         if (m_lStyles[nIndex]->m_nStyle == nStyle)
         {
             break;
         }
+        nIndex++;
     }
 
     if (nIndex == m_nCurrentStyleIndex)
@@ -10659,9 +10659,9 @@ BOOL CCreature::StartStyleSwitch(unsigned long nStyle, int bInstant, int bForce)
         cElement.m_nType = COMBAT_ANIMATION_TYPE_STYLE_SWITCH;
         cElement.m_nAnimation = 2;
         cElement.m_nStyle = m_lStyles[nIndex]->m_nStyle;
-        m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
-        cElement.m_nReserved4 = nIndex;
         cElement.m_nStyleLevel = m_lStyles[nIndex]->m_nLevel;
+        cElement.m_nReserved4 = nIndex;
+        m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
         m_bForceStyleSwitch = bForce;
         return TRUE;
     }
@@ -16422,38 +16422,43 @@ BOOL CCreature::IsStuntModelValid(const CExoString& sStuntModel, CAurObject* pOb
 {
     Model* pModel = FindModel(sStuntModel.CStr());
     BOOL bValid = FALSE;
-    if (pModel == NULL)
+    if (pModel)
     {
-        return FALSE;
-    }
-
-    Model* pSupermodel = pModel->m_pSupermodel;
-    for (Model* pObjectSupermodel = ((Gob*)pObject)->m_pModel->m_pSupermodel; pObjectSupermodel; pObjectSupermodel = pObjectSupermodel->m_pSupermodel)
-    {
-        if (pObjectSupermodel == pSupermodel)
+        Model* pSupermodel = pModel->m_pSupermodel;
+        Model* pObjectSupermodel = ((Gob*)pObject)->m_pModel->m_pSupermodel;
+        while (pObjectSupermodel)
         {
-            return TRUE;
+            if (pSupermodel == pObjectSupermodel)
+            {
+                bValid = TRUE;
+                break;
+            }
+            pObjectSupermodel = pObjectSupermodel->m_pSupermodel;
         }
-    }
 
-    if (!m_cStatusList.HasStatus(STATUS_NO_TRANSFORMATION))
-    {
-        SetStatus(STATUS_STUNT_MODEL_LOADED, FALSE, -1, 2.0f);
-    }
+        if (!bValid)
+        {
+            if (!m_cStatusList.HasStatus(STATUS_NO_TRANSFORMATION))
+            {
+                SetStatus(STATUS_STUNT_MODEL_LOADED, FALSE, -1, 2.0f);
+            }
 
-    if (bReport)
-    {
-        AurPostString("**********************************************************************", 3, 4, 10.0f);
-        AurPostString("**********************************************************************", 3, 5, 10.0f);
-        CExoString sMessage;
-        sMessage.Format("HEAD %s loading stunt model %s. Supermodels don't match", m_sTag.CStr(), sStuntModel.CStr());
-        AurPostString(sMessage.CStr(), 3, 6, 10.0f);
-        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat(sMessage.CStr());
-        AurPostString("**********************************************************************", 3, 7, 10.0f);
-        AurPostString("**********************************************************************", 3, 8, 10.0f);
-    }
+            if (bReport)
+            {
+                AurPostString("**********************************************************************", 3, 4, 10.0f);
+                AurPostString("**********************************************************************", 3, 5, 10.0f);
+                CExoString sMessage;
+                sMessage.Format("HEAD %s loading stunt model %s. Supermodels don't match", m_sTag.CStr(), sStuntModel.CStr());
+                AurPostString(sMessage.CStr(), 3, 6, 10.0f);
+                g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat(sMessage.CStr());
+                AurPostString("**********************************************************************", 3, 7, 10.0f);
+                AurPostString("**********************************************************************", 3, 8, 10.0f);
+            }
+        }
 
-    return bValid;
+        return bValid;
+    }
+    return FALSE;
 }
 
 // PC 0x004C24D0

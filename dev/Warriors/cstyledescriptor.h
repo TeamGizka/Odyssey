@@ -230,6 +230,11 @@ public:
     void ModifyResistanceBasedOnAppearance(int nAppearance);
     int GetResistances(unsigned int nEffectType, CObjectId oidCreator);
     BOOL LoadWeaponDefinition();
+    CCdTree* GetWeaponTrees() { return m_pWeaponTrees; }
+    CAnimBase* GetWeapons() { return m_pWeapons; }
+    int GetWeaponCount() { return m_cWeapon.m_nCount; }
+    CCdTree* GetSecondaryWeaponTrees() { return m_pSecondaryWeaponTrees; }
+    int GetSecondaryWeaponCount() { return m_cSecondaryWeapon.m_nCount; }
 
     int* m_pnRefCount;                      // +200, shared by the copies of the style
     CAnimBase* m_pWeapons;                  // +204
