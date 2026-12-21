@@ -712,8 +712,8 @@ public:
 
     CGuiControl* GetControl(int nIndex);
     CGuiControl* GetSelectedControl();
-    void ClearItems();
-    void ClearItem(int nIndex);
+    void ClearItems(); void ClearItem(int nIndex);
+    void SetOwnsItems(int bOwnsItems) { m_bOwnsItems = bOwnsItems; }
     void AddControls(CExoArrayList<CGuiControl*>& lControls, int bOwnsItems,
                      int bRestoreExtents, int bUnequalItems,
                      int bCheckDuplicates);
