@@ -129,7 +129,7 @@ float CKnockbackInfo::GetTotalAnimLength()
 // PC 0x00447C50
 int CKnockbackInfo::GetKnockbackDirection(Vector vOrientation, Vector vDirection)
 {
-    float fDot = vOrientation.m_fX * vDirection.m_fX + vOrientation.m_fY * vDirection.m_fY + vOrientation.m_fZ * vDirection.m_fZ;
+    float fDot = vDirection.m_fY * vOrientation.m_fY + vOrientation.m_fX * vDirection.m_fX + vOrientation.m_fZ * vDirection.m_fZ;
     if (fDot >= 0.0f && fDot < KNOCKBACK_SIDE_LIMIT)
     {
         return KNOCKBACK_DIRECTION_FRONT;

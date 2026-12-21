@@ -1079,7 +1079,7 @@ CWalkToPoint* CArtPlaceable::GetNearestWalkTo(Vector vPosition)
         Vector vWalkTo = pMesh->GetWalkTo(i)->GetWorldPosition(m_cAnimBase.GetPosition(), m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetOrientation());
         Vector vDelta;
         vDelta = vWalkTo - vPosition;
-        float fDistance = vDelta.m_fZ * vDelta.m_fZ + vDelta.m_fY * vDelta.m_fY + vDelta.m_fX * vDelta.m_fX;
+        float fDistance = vDelta * vDelta;
         if (fDistance <= fNearest)
         {
             fNearest = fDistance;

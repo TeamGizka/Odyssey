@@ -1158,7 +1158,7 @@ int CCreature::SetOrientation(Vector vOrient, int bInstant, int nTurnDirection, 
         Vector vCurrent = m_cPositional.m_vOrientation;
         vCurrent.m_fZ = 0.0f;
         vCurrent.Normalize();
-        float fAngle = vCurrent.m_fY * vOrient.m_fY + vOrient.m_fX * vCurrent.m_fX + vCurrent.m_fZ * vOrient.m_fZ;
+        float fAngle = vCurrent * vOrient;
         fAngle = min(1.0f, max(-1.0f, fAngle));
         float fTurn = (float)acos(fAngle);
         fAngle = min(m_pAppearance->m_nSpinRate * g_pAppBase->GetFrameTime(), MAX_TURN_PER_FRAME) * (m_fTimeFactor * (float)DEGREES_TO_RADIANS);
@@ -9663,7 +9663,7 @@ void CCreature::LookAtNearestObject()
         {
             Vector vDelta;
             vDelta = vPosition - pPlayer->GetCGameObject_Positional()->m_vPosition;
-            float fDistance = vDelta.m_fZ * vDelta.m_fZ + vDelta.m_fY * vDelta.m_fY + vDelta.m_fX * vDelta.m_fX;
+            float fDistance = vDelta * vDelta;
             if (fDistance < LOOKAT_OBJECT_DISTANCE_SQUARED && IsTargetInYawRange(pPlayer, FALSE))
             {
                 fNearest = fDistance;
@@ -9686,7 +9686,7 @@ void CCreature::LookAtNearestObject()
     {
         Vector vDelta;
         vDelta = vPosition - pCreature->GetCGameObject_Positional()->m_vPosition;
-        float fDistance = vDelta.m_fZ * vDelta.m_fZ + vDelta.m_fY * vDelta.m_fY + vDelta.m_fX * vDelta.m_fX;
+        float fDistance = vDelta * vDelta;
         if (fDistance < fNearest && IsTargetInYawRange(pCreature, FALSE))
         {
             fNearest = fDistance;

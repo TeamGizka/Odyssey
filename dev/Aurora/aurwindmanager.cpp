@@ -74,7 +74,7 @@ Vector WindManager::GetGlobalWindNoPoint(const Vector& vPosition, float fScale, 
         bCalm = true;
         vWind = m_vWindDirection;
         vWind *= fDistance;
-        fPhase = (vWind.m_fY * vWind.m_fY + vWind.m_fX * vWind.m_fX + vWind.m_fZ * vWind.m_fZ) * 0.04f;
+        fPhase = (vWind * vWind) * 0.04f;
     }
     else
     {

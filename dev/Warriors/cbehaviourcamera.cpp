@@ -1165,7 +1165,7 @@ void CCameraKingdom::HandleInput(float fMoveX, float fMoveY, const CActionTrigge
                 }
                 vTarget.m_fZ = 0.0f;
                 vTarget.Normalize();
-                float fCosine = vTarget.m_fY * vCamera.m_fY + vTarget.m_fX * vCamera.m_fX;
+                float fCosine = vCamera.m_fX * vTarget.m_fX + vCamera.m_fY * vTarget.m_fY;
                 float fLimit = 45.0f;
                 if (m_nOrbitTarget == 2)
                 {

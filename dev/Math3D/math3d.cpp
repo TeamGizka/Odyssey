@@ -250,9 +250,7 @@ Vector planelineintersection(const Vector& vNormal, float fDistance,
 
     static Vector dif(0.0f, 0.0f, 0.0f);
     dif = vEnd - vStart;
-    float fDenominator = dif.m_fX * vNormal.m_fX;
-    fDenominator += dif.m_fZ * vNormal.m_fZ;
-    fDenominator += dif.m_fY * vNormal.m_fY;
+    float fDenominator = dif * vNormal;
     float fProjection = 0.0f;
     if (fDenominator != 0.0f)
     {
@@ -282,16 +280,10 @@ Vector lineproject(const Vector& vStart, const Vector& vEnd,
 
     static Vector w(0.0f, 0.0f, 0.0f);
     w = vEnd - vStart;
-    float fProjection = w.m_fX * w.m_fX;
-    fProjection += w.m_fZ * w.m_fZ;
-    fProjection += w.m_fY * w.m_fY;
+    float fProjection = w * w;
     if (fProjection != 0.0f)
     {
-        const Vector& vOffset = vPoint - vStart;
-        float fDot = vOffset.m_fZ * w.m_fZ;
-        fDot += vOffset.m_fX * w.m_fX;
-        fDot += vOffset.m_fY * w.m_fY;
-        fProjection = fDot / fProjection;
+        fProjection = ((vPoint - vStart) * w) / fProjection;
     }
     return vStart + w * fProjection;
 }
@@ -384,11 +376,7 @@ Quaternion slerp(Quaternion first, const Quaternion& second, float fPosition)
 // PC 0x005C1370
 float Yaw(const Quaternion& quaternion)
 {
-    float fZ = quaternion.m_fZ;
-    float fX = quaternion.m_fX;
-    return (float)atan2(-2.0f * (quaternion.m_fY * quaternion.m_fX -
-                                 quaternion.m_fW * quaternion.m_fZ),
-                        1.0f - 2.0f * (fZ * fZ + fX * fX)) *
+    return (float)atan2(-2.0f * (quaternion.m_fY * quaternion.m_fX - quaternion.m_fZ * quaternion.m_fW), 1.0f - 2.0f * (quaternion.m_fZ * quaternion.m_fZ + quaternion.m_fX * quaternion.m_fX)) *
            RAD_TO_DEG;
 }
 // PC 0x005C13B0
@@ -1197,9 +1185,7 @@ Vector NormalOf(const Vector& vFirst, const Vector& vSecond,
     {
         return Vector(1.0f, 0.0f, 0.0f);
     }
-    float fReciprocal = 1.0f / fMagnitude;
-    return Vector(vNormal.m_fX * fReciprocal, vNormal.m_fY * fReciprocal,
-                  vNormal.m_fZ * fReciprocal);
+    return vNormal * (1.0f / fMagnitude);
 }
 // PC 0x005C42B0
 Vector Orth(const Vector& vector)
@@ -1283,16 +1269,10 @@ Vector segmentproject(const Vector& vStart, const Vector& vEnd,
 
     static Vector w(0.0f, 0.0f, 0.0f);
     w = vEnd - vStart;
-    float fProjection = w.m_fX * w.m_fX;
-    fProjection += w.m_fZ * w.m_fZ;
-    fProjection += w.m_fY * w.m_fY;
+    float fProjection = w * w;
     if (fProjection != 0.0f)
     {
-        const Vector& vOffset = vPoint - vStart;
-        float fDot = vOffset.m_fZ * w.m_fZ;
-        fDot += vOffset.m_fX * w.m_fX;
-        fDot += vOffset.m_fY * w.m_fY;
-        fProjection = fDot / fProjection;
+        fProjection = ((vPoint - vStart) * w) / fProjection;
     }
     if (1.0f < fProjection)
     {
@@ -2276,9 +2256,7 @@ Vector planesegmentintersection(const Vector& vNormal, float fDistance,
 
     static Vector dif(0.0f, 0.0f, 0.0f);
     dif = vEnd - vStart;
-    float fDenominator = dif.m_fX * vNormal.m_fX;
-    fDenominator += dif.m_fZ * vNormal.m_fZ;
-    fDenominator += dif.m_fY * vNormal.m_fY;
+    float fDenominator = dif * vNormal;
     float fProjection = 0.0f;
     if (fDenominator != 0.0f)
     {
