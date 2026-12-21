@@ -6964,110 +6964,112 @@ int CVirtualMachineCommands::ExecuteCommandFloatToString(int nCommandId, int nPa
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00480EB0
 int CVirtualMachineCommands::ExecuteCommandGet2DAEntry(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    int nResult = 0;
-    int n2DA;
-    int nRow;
-    int nColumn;
-
+    int n2DA = 0;
+    int nRow = 0;
+    int nColumn = 0;
     if (!pVirtualMachine->StackPopInteger(&n2DA) ||
         !pVirtualMachine->StackPopInteger(&nRow) ||
         !pVirtualMachine->StackPopInteger(&nColumn))
     {
         return VM_ERROR_STACK_POP;
     }
-    if (g_pRules->m_p2DArrays->Get2DA(TWODA_SCRIPTLIST) == NULL)
+    int nResult = 0;
+    C2DA* pScriptList = g_pRules->Get2DArrays()->Get2DA(TWODA_SCRIPTLIST);
+    if (pScriptList != NULL)
+    {
+        int nTable = 0;
+        pScriptList->GetINTEntry(n2DA, CExoString("2DA"), &nTable);
+        C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(nTable);
+        if (nCommandId == COMMAND_GET_2DA_ENTRY_STRING)
+        {
+            CExoString sEntry;
+            if (p2DA != NULL)
+            {
+                p2DA->GetCExoStringEntry(nRow, nColumn, &sEntry);
+            }
+            if (!pVirtualMachine->StackPushString(sEntry))
+            {
+                nResult = VM_ERROR_STACK_PUSH;
+            }
+        }
+        else if (nCommandId == COMMAND_GET_2DA_ENTRY_FLOAT)
+        {
+            float fEntry = 0.0f;
+            if (p2DA != NULL)
+            {
+                p2DA->GetFLOATEntry(nRow, nColumn, &fEntry);
+            }
+            if (!pVirtualMachine->StackPushFloat(fEntry))
+            {
+                nResult = VM_ERROR_STACK_PUSH;
+            }
+        }
+        else if (nCommandId == COMMAND_GET_2DA_ENTRY_INT)
+        {
+            int nEntry = 0;
+            if (p2DA != NULL)
+            {
+                p2DA->GetINTEntry(nRow, nColumn, &nEntry);
+            }
+            if (!pVirtualMachine->StackPushInteger(nEntry))
+            {
+                nResult = VM_ERROR_STACK_PUSH;
+            }
+        }
+    }
+    else
     {
         EXOWARNING(FALSE, "Missing scriptlist.2da");
-        return VM_ERROR_STACK_PUSH;
-    }
-    int nTable;
-    g_pRules->m_p2DArrays->Get2DA(TWODA_SCRIPTLIST)->GetINTEntry(n2DA, CExoString("2DA"), &nTable);
-    C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(nTable);
-    if (nCommandId == COMMAND_GET_2DA_ENTRY_STRING)
-    {
-        CExoString sEntry;
-        if (p2DA != NULL)
-        {
-            p2DA->GetCExoStringEntry(nRow, nColumn, &sEntry);
-        }
-        if (!pVirtualMachine->StackPushString(sEntry))
-        {
-            nResult = VM_ERROR_STACK_PUSH;
-        }
-    }
-    else if (nCommandId == COMMAND_GET_2DA_ENTRY_FLOAT)
-    {
-        float fEntry = 0.0f;
-        if (p2DA != NULL)
-        {
-            p2DA->GetFLOATEntry(nRow, nColumn, &fEntry);
-        }
-        if (!pVirtualMachine->StackPushFloat(fEntry))
-        {
-            return VM_ERROR_STACK_PUSH;
-        }
-    }
-    else if (nCommandId == COMMAND_GET_2DA_ENTRY_INT)
-    {
-        int nEntry = 0;
-        if (p2DA != NULL)
-        {
-            p2DA->GetINTEntry(nRow, nColumn, &nEntry);
-        }
-        if (pVirtualMachine->StackPushInteger(nEntry))
-        {
-            return nResult;
-        }
-        return VM_ERROR_STACK_PUSH;
+        nResult = VM_ERROR_STACK_PUSH;
     }
     return nResult;
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x00481110
 int CVirtualMachineCommands::ExecuteCommandGet2DASize(int nCommandId, int nParameters)
@@ -7166,8 +7168,6 @@ int CVirtualMachineCommands::ExecuteCommandGet2DAEntryByString(int nCommandId, i
     }
     return VM_ERROR_STACK_POP;
 }
-//
-//
 //
 //
 //
@@ -13497,57 +13497,56 @@ int CVirtualMachineCommands::ExecuteCommandGetRandomReward(int nCommandId, int n
 // PC 0x00487BF0
 int CVirtualMachineCommands::ExecuteCommandSetRandomReward(int nCommandId, int nParameters)
 {
-    int bResult = TRUE;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     unsigned int oidTrigger;
+    int bResult = TRUE;
 
     if (!pVirtualMachine->StackPopObject(&oidTrigger))
     {
         return VM_ERROR_STACK_POP;
     }
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTrigger);
-    if (pObject == NULL || pObject->AsCTrigger() == NULL)
+    if (pObject != NULL && pObject->AsCTrigger() != NULL)
     {
-        return 0;
-    }
-    CExoString sPowerUpClass;
-    CCombatAreaInfo* pCombatAreaInfo = pObject->AsCTrigger()->m_pCombatAreaInfo;
-    switch (nCommandId)
-    {
-    case COMMAND_SET_RANDOM_REWARD_XP:
-        bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_nXP);
-        break;
-    case COMMAND_SET_RANDOM_REWARD_SILVER:
-        bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_nSilver);
-        break;
-    case COMMAND_SET_RANDOM_REWARD_TREASURE:
-        bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_nTreasure);
-        break;
-    case COMMAND_SET_RANDOM_REWARD_MAX_ITEM:
-        bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_nMaxItem);
-        break;
-    case COMMAND_SET_RANDOM_REWARD_POWER_UP_CLASS:
-        bResult = pVirtualMachine->StackPopString(&sPowerUpClass);
-        if (bResult)
+        CExoString sPowerUpClass;
+        CCombatAreaInfo* pCombatAreaInfo = pObject->AsCTrigger()->m_pCombatAreaInfo;
+        switch (nCommandId)
         {
-            pCombatAreaInfo->m_cRandomRewards.m_sPowerUpClass = sPowerUpClass;
+        case COMMAND_SET_RANDOM_REWARD_XP:
+            bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_nXP);
+            break;
+        case COMMAND_SET_RANDOM_REWARD_SILVER:
+            bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_nSilver);
+            break;
+        case COMMAND_SET_RANDOM_REWARD_TREASURE:
+            bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_nTreasure);
+            break;
+        case COMMAND_SET_RANDOM_REWARD_MAX_ITEM:
+            bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_nMaxItem);
+            break;
+        case COMMAND_SET_RANDOM_REWARD_POWER_UP_CLASS:
+            bResult = pVirtualMachine->StackPopString(&sPowerUpClass);
+            if (bResult)
+            {
+                pCombatAreaInfo->m_cRandomRewards.m_sPowerUpClass = sPowerUpClass;
+            }
+            break;
+        case COMMAND_SET_RANDOM_REWARD_POWER_UP_CHANCE:
+            bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_nPowerUpChance);
+            break;
+        case COMMAND_SET_RANDOM_REWARD_WEIGHT:
+            bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_nWeight);
+            break;
+        case COMMAND_SET_RANDOM_REWARD_REFRESH_ON_ACTIVATE:
+            bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_nRefresh);
+            break;
+        case COMMAND_SET_RANDOM_REWARD_WEIGHT_OVERLOAD:
+            bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_bWeightOverride);
+            break;
+        case COMMAND_SET_RANDOM_REWARD_ACTIVE:
+            bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_bActive);
+            break;
         }
-        break;
-    case COMMAND_SET_RANDOM_REWARD_POWER_UP_CHANCE:
-        bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_nPowerUpChance);
-        break;
-    case COMMAND_SET_RANDOM_REWARD_WEIGHT:
-        bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_nWeight);
-        break;
-    case COMMAND_SET_RANDOM_REWARD_REFRESH_ON_ACTIVATE:
-        bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_nRefresh);
-        break;
-    case COMMAND_SET_RANDOM_REWARD_WEIGHT_OVERLOAD:
-        bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_bWeightOverride);
-        break;
-    case COMMAND_SET_RANDOM_REWARD_ACTIVE:
-        bResult = pVirtualMachine->StackPopInteger(&pCombatAreaInfo->m_cRandomRewards.m_bActive);
-        break;
     }
     if (!bResult)
     {
@@ -13555,6 +13554,7 @@ int CVirtualMachineCommands::ExecuteCommandSetRandomReward(int nCommandId, int n
     }
     return 0;
 }
+//
 
 // PC 0x00487D80
 int CVirtualMachineCommands::ExecuteCommandGetRecoveryTime(int nCommandId, int nParameters)
@@ -23507,7 +23507,7 @@ int CVirtualMachineCommands::ExecuteCommandSetRegisteredScript(int nCommandId, i
     }
     if (sCutscene.IsEmpty() || g_pAppBase->TestAndSetCutscene(sCutscene))
     {
-        g_pAppBase->m_pCampaign->SetRegisteredScript(CResRef(sScript));
+        g_pAppBase->m_pCampaign->SetRegisteredScript(sScript);
     }
     return 0;
 }
@@ -23989,7 +23989,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVarLocal(int nCommandId, int nPara
         }
         else if (g_pAppBase->GetCampaign()->GetActiveArea() != NULL)
         {
-            oidVarObject.SetArea(g_pAppBase->m_pCampaign->GetAreaNumberByTag(g_pAppBase->GetCampaign()->GetActiveArea()->m_sTag));
+            oidVarObject.SetArea(g_pAppBase->GetCampaign()->GetAreaNumberByTag(g_pAppBase->GetCampaign()->GetActiveArea()->GetTag()));
         }
     }
     EXOASSERTMSG(oidVarObject.GetObjectType() != OBJECT_TYPE_CREATURE || oidVarObject.GetPersistant(), "Error: Calling SetLocalXXX on dynamic object (ie. henchman)");
@@ -24156,25 +24156,69 @@ int CVirtualMachineCommands::ExecuteCommandShowChapterScreen(int nCommandId, int
     CExoString sGuiOverride("");
     int bOverrideGUI = FALSE;
 
-    if (pVirtualMachine->StackPopInteger(&nTitle) &&
-        pVirtualMachine->StackPopInteger(&nText) &&
-        pVirtualMachine->StackPopString(&sSound) &&
-        pVirtualMachine->StackPopFloat(&fScrollSpeed) &&
-        pVirtualMachine->StackPopInteger(&nSkippable) &&
-        pVirtualMachine->StackPopString(&sBackground) &&
-        (nParameters <= 6 ||
-         (pVirtualMachine->StackPopInteger(&nOverrideTitleColor) &&
-          pVirtualMachine->StackPopVector(&vTitleColor) &&
-          pVirtualMachine->StackPopInteger(&nOverrideTextColor) &&
-          pVirtualMachine->StackPopVector(&vTextColor))) &&
-        (nParameters <= 10 ||
-         (pVirtualMachine->StackPopInteger(&bOverrideGUI) &&
-          pVirtualMachine->StackPopString(&sGuiOverride))))
+    if (!pVirtualMachine->StackPopInteger(&nTitle))
     {
-        g_pAppBase->GetGuiManager()->ShowChapterScreen(nTitle, nText, sSound, fScrollSpeed, nSkippable, CResRef(sBackground), nOverrideTitleColor, vTitleColor, nOverrideTextColor, vTextColor, FALSE, bOverrideGUI ? CResRef(sGuiOverride) : CResRef("chapscreen"));
-        return 0;
+        return VM_ERROR_STACK_POP;
     }
-    return VM_ERROR_STACK_POP;
+    if (!pVirtualMachine->StackPopInteger(&nText))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopString(&sSound))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopFloat(&fScrollSpeed))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopInteger(&nSkippable))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (!pVirtualMachine->StackPopString(&sBackground))
+    {
+        return VM_ERROR_STACK_POP;
+    }
+    if (nParameters > 6)
+    {
+        if (!pVirtualMachine->StackPopInteger(&nOverrideTitleColor))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+        if (!pVirtualMachine->StackPopVector(&vTitleColor))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+        if (!pVirtualMachine->StackPopInteger(&nOverrideTextColor))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+        if (!pVirtualMachine->StackPopVector(&vTextColor))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+    }
+    if (nParameters > 10)
+    {
+        if (!pVirtualMachine->StackPopInteger(&bOverrideGUI))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+        if (!pVirtualMachine->StackPopString(&sGuiOverride))
+        {
+            return VM_ERROR_STACK_POP;
+        }
+    }
+    if (bOverrideGUI)
+    {
+        g_pAppBase->GetGuiManager()->ShowChapterScreen(nTitle, nText, sSound, fScrollSpeed, nSkippable, sBackground, nOverrideTitleColor, vTitleColor, nOverrideTextColor, vTextColor, FALSE, sGuiOverride);
+    }
+    else
+    {
+        g_pAppBase->GetGuiManager()->ShowChapterScreen(nTitle, nText, sSound, fScrollSpeed, nSkippable, sBackground, nOverrideTitleColor, vTitleColor, nOverrideTextColor, vTextColor, FALSE, "chapscreen");
+    }
+    return 0;
 }
 
 // PC 0x00496D40
@@ -24529,50 +24573,6 @@ int CVirtualMachineCommands::ExecuteCommandTimeConversions(int nCommandId, int n
     return pVirtualMachine->StackPushFloat(fSeconds) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -29018,12 +29018,6 @@ int CVirtualMachineCommands::ExecuteCommandStartMinigame(int nCommandId, int nPa
 //
 //
 //
-//
-//
-//
-//
-//
-//
 // PC 0x0049C020
 int CVirtualMachineCommands::ExecuteCommandMGConfirmation(int nCommandId, int nParameters)
 {
@@ -29045,7 +29039,7 @@ int CVirtualMachineCommands::ExecuteCommandMGConfirmation(int nCommandId, int nP
     }
     else
     {
-        C2DA* p2DA = new C2DA(CResRef("mggroupdata"), FALSE);
+        C2DA* p2DA = new C2DA("mggroupdata", FALSE);
         if (p2DA != NULL && p2DA->Load2DArray())
         {
             if (!p2DA->GetINTEntry(nGroupId, "Message", &nMessage) ||
@@ -29053,6 +29047,7 @@ int CVirtualMachineCommands::ExecuteCommandMGConfirmation(int nCommandId, int nP
             {
                 EXOWARNING(FALSE, "CVirtualMachineCommands::ExecuteCommandMGConfirmation(): Could not read STRREF of image ResRef from mggroupdata.2da");
             }
+
         }
         else
         {
@@ -29065,18 +29060,24 @@ int CVirtualMachineCommands::ExecuteCommandMGConfirmation(int nCommandId, int nP
             g_pAppBase->GetGuiManager()->EndFade();
         }
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_STATIC, 0);
-        g_pAppBase->GetGuiManager()->GetPanel(PANEL_STATIC)->SetBackground(CResRef(sImage));
+        CGuiPanel* pPanel = g_pAppBase->GetGuiManager()->GetPanel(PANEL_STATIC);
+        pPanel->SetBackground(sImage);
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
         CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
         pConfirmation->SetTextLabel(nMessage);
         pConfirmation->m_btnYes.m_cText.SetStrRef(TLK_STRREF_MG_CONFIRMATION_YES);
         pConfirmation->m_btnNo.m_cText.m_cParams.SetStrRef(TLK_STRREF_MG_CONFIRMATION_NO);
-        pConfirmation->SetNoScript(CResRef(sNoScript));
+        pConfirmation->SetNoScript(sNoScript);
         pConfirmation->SetMGData(nGroupId, sArea, sWaypoint);
         nResult = 0;
     }
     return nResult;
 }
+//
+//
+//
+//
+//
 // PC 0x0049C370
 int CVirtualMachineCommands::ExecuteCommandLockCurrentStyle(int nCommandId, int nParameters)
 {
@@ -29406,7 +29407,6 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMoveNoQueue(int nCommandI
     }
     return pVirtualMachine->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
 }
-//
 // PC 0x0049D090
 int CVirtualMachineCommands::ExecuteCommandApplyStyleAdvanceLine(int nCommandId, int nParameters)
 {
@@ -30179,84 +30179,91 @@ int CVirtualMachineCommands::ExecuteCommandLoadTaskGroup(int nCommandId, int nPa
     {
         return VM_ERROR_STACK_POP;
     }
+    BOOL bReset = FALSE;
+    if (nCommandId == COMMAND_RESET_TASK_GROUP)
+    {
+        bReset = TRUE;
+    }
     cQuest = sQuest;
     if (g_pAppBase->GetCampaign() != NULL &&
-        g_pAppBase->GetCampaign()->GetPlayerCreature() != NULL &&
-        g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pJournal != NULL)
+        g_pAppBase->GetCampaign()->GetPlayerCreature() != NULL)
     {
         CJournal* pJournal = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pJournal;
-        CQuest* pQuest = pJournal->GetQuestByResRef(cQuest);
-        BOOL bFailed = FALSE;
-        if (pQuest == NULL)
+        if (pJournal != NULL)
         {
-            pQuest = pJournal->AddQuest(cQuest);
+            CQuest* pQuest = pJournal->GetQuestByResRef(cQuest);
+            BOOL bFailed = FALSE;
             if (pQuest == NULL)
             {
-                CExoString sError;
-                sError.Format("ExecuteCommandLoadTaskGroup(): Failed to add quest '%s'\n", sQuest.CStr());
-                EXOWARNING(FALSE, sError.CStr());
-                bFailed = TRUE;
-            }
-            else
-            {
-                pQuest->m_bActive = TRUE;
-                bAdded = TRUE;
-                bNewQuest = TRUE;
-                CFloatyText cFloaty;
-                cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
-                cFloaty.m_fDuration = 2.0f;
-                cFloaty.m_fScale = 1.8f;
-                cFloaty.m_fHeight = 1.8f;
-                cFloaty.SetText(TLK_STRREF_JOURNAL_UPDATED);
-                CFloatyManager cFloatyManager;
-                cFloatyManager.AddElementFireAndForget(cFloaty);
-                if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
+                pQuest = pJournal->AddQuest(cQuest);
+                if (pQuest == NULL)
                 {
-                    ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0, NULL, -1);
+                    CExoString sError;
+                    sError.Format("ExecuteCommandLoadTaskGroup(): Failed to add quest '%s'\n", sQuest.CStr());
+                    EXOWARNING(FALSE, sError.CStr());
+                    bFailed = TRUE;
                 }
-            }
-        }
-        if (!bFailed)
-        {
-            if (nCommandId == COMMAND_RESET_TASK_GROUP)
-            {
-                for (int nGroup = 0; nGroup < pQuest->m_lstTaskGroups.num; nGroup++)
-                {
-                    if (pQuest->GetTaskGroup(nGroup) != NULL)
-                    {
-                        pQuest->GetTaskGroup(nGroup)->SetActive(FALSE);
-                    }
-                }
-                if (!bAdded)
+                else
                 {
                     pQuest->m_bActive = TRUE;
+                    bAdded = TRUE;
+                    bNewQuest = TRUE;
                     CFloatyText cFloaty;
                     cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
                     cFloaty.m_fDuration = 2.0f;
                     cFloaty.m_fScale = 1.8f;
                     cFloaty.m_fHeight = 1.8f;
                     cFloaty.SetText(TLK_STRREF_JOURNAL_UPDATED);
-                    CFloatyManager cFloatyManager;
-                    cFloatyManager.AddElementFireAndForget(cFloaty);
+                    CFloatyManager().AddElementFireAndForget(cFloaty);
                     if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
                     {
                         ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0, NULL, -1);
                     }
                 }
             }
-            BOOL bGroupActive = FALSE;
-            if (!bNewQuest)
+            if (!bFailed)
             {
-                for (int nGroup = 0; nGroup < pQuest->m_lstTaskGroups.num && !bGroupActive; nGroup++)
+                if (bReset)
                 {
-                    CTaskGroup* pGroup = pQuest->GetTaskGroup(nGroup);
-                    bGroupActive = pGroup != NULL && pGroup->m_bActive;
+                    for (int nGroup = 0; nGroup < pQuest->m_lstTaskGroups.num; nGroup++)
+                    {
+                        CTaskGroup* pGroup = pQuest->GetTaskGroup(nGroup);
+                        if (pGroup != NULL)
+                        {
+                            pGroup->SetActive(FALSE);
+                        }
+                    }
+                    if (!bAdded)
+                    {
+                        pQuest->m_bActive = TRUE;
+                        CFloatyText cFloaty;
+                        cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
+                        cFloaty.m_fDuration = 2.0f;
+                        cFloaty.m_fScale = 1.8f;
+                        cFloaty.m_fHeight = 1.8f;
+                        cFloaty.SetText(TLK_STRREF_JOURNAL_UPDATED);
+                        CFloatyManager().AddElementFireAndForget(cFloaty);
+                        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
+                        {
+                            ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0, NULL, -1);
+                        }
+                    }
                 }
-            }
-            if (!bGroupActive && pQuest->GetTaskGroupByIdentifier(nTaskGroup) != NULL)
-            {
-                pQuest->GetTaskGroupByIdentifier(nTaskGroup)->SetActive(TRUE);
-                bResult = TRUE;
+                BOOL bGroupActive = FALSE;
+                if (!bNewQuest)
+                {
+                    for (int nGroup = 0; !bGroupActive && nGroup < pQuest->m_lstTaskGroups.num; nGroup++)
+                    {
+                        CTaskGroup* pGroup = pQuest->GetTaskGroup(nGroup);
+                        bGroupActive = bGroupActive || (pGroup != NULL && pGroup->m_bActive);
+                    }
+                }
+                CTaskGroup* pTaskGroup;
+                if (!bGroupActive && (pTaskGroup = pQuest->GetTaskGroupByIdentifier(nTaskGroup)) != NULL)
+                {
+                    pTaskGroup->SetActive(TRUE);
+                    bResult = TRUE;
+                }
             }
         }
     }
@@ -30266,6 +30273,8 @@ int CVirtualMachineCommands::ExecuteCommandLoadTaskGroup(int nCommandId, int nPa
     }
     return 0;
 }
+//
+//
 
 // PC 0x004A0690
 int CVirtualMachineCommands::ExecuteCommandWriteToScoreBoard(int nCommandId, int nParameters)
