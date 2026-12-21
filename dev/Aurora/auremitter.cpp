@@ -10,11 +10,11 @@
 #include "aurwindmanager.h"
 #include "aurvertexprog.h"
 #include "Lti/Dx9_State.h"
+#pragma inline_recursion(on)
+#pragma inline_depth(10)
 
 extern bool g_LogRenderPaths;
 extern bool g_bNeedDistortion;
-
-
 
 int totalparticles = 0;
 int totalemitters = 0;

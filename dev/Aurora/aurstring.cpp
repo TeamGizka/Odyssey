@@ -398,10 +398,10 @@ CAurObject* StringGob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitIn
 int StringGob::MoveCaretTo(Vector vPosition)
 {
     Vector vLocal = -m_qOrientation * (vPosition - m_vPosition);
-    int nTopLine = m_DisplayInfo.m_nTopLine;
-    float fLineTop = (m_DisplayInfo.m_fHeight - m_DisplayInfo.m_fMaxWidth) * m_fAlignmentVertical;
     vLocal.m_fY -= m_DisplayInfo.m_fMaxHeight;
+    int nTopLine = m_DisplayInfo.m_nTopLine;
     int nLine = nTopLine - 1;
+    float fLineTop = (m_DisplayInfo.m_fHeight - m_DisplayInfo.m_fMaxWidth) * m_fAlignmentVertical;
     while (-vLocal.m_fY >= fLineTop)
     {
         if (nLine + 1 >= nTopLine + m_DisplayInfo.m_nVisibleLines || nLine + 1 >= m_lstStrings.m_nCount)
@@ -415,31 +415,37 @@ int StringGob::MoveCaretTo(Vector vPosition)
     {
         nLine++;
     }
-    if (nLine < nTopLine)
+    if (nLine < m_DisplayInfo.m_nTopLine)
     {
-        nLine = nTopLine;
+        nLine = m_DisplayInfo.m_nTopLine;
     }
-    if (nLine < m_lstStrings.m_nCount)
+    if (nLine >= m_DisplayInfo.m_nTopLine)
     {
-        float fOffset = (m_DisplayInfo.m_fWidth - m_lstStrings[nLine]->m_fWidth) * m_fAlignment;
-        m_Caret.m_nLinePos = nLine;
-        m_Caret.m_nColumnPos = -1;
-        m_pFont->UpdateCaret(&m_Caret, m_lstStrings[nLine]->m_sString, vLocal.m_fX - fOffset, false);
-        return 1;
+        if (nLine < m_lstStrings.m_nCount)
+        {
+            float fOffset = (m_DisplayInfo.m_fWidth - m_lstStrings[nLine]->m_fWidth) * m_fAlignment;
+            m_Caret.m_nLinePos = nLine;
+            m_Caret.m_nColumnPos = -1;
+            m_pFont->UpdateCaret(&m_Caret, m_lstStrings[nLine]->m_sString, vLocal.m_fX - fOffset, false);
+            return 1;
+        }
+        nLine = m_lstStrings.m_nCount - 1;
+        if (nLine >= 0)
+        {
+            m_Caret.m_nLinePos = nLine;
+            m_Caret.m_nColumnPos = -1;
+            m_pFont->UpdateCaret(&m_Caret, m_lstStrings[nLine]->m_sString, CARET_FAR_POSITION, false);
+        }
+        else
+        {
+            m_Caret.m_nLinePos = 0;
+            m_Caret.m_nColumnPos = 0;
+            m_Caret.m_fPosition = 0.0f;
+        }
+        return 0;
     }
-    nLine = m_lstStrings.m_nCount - 1;
-    if (nLine >= 0)
-    {
-        m_Caret.m_nLinePos = nLine;
-        m_Caret.m_nColumnPos = -1;
-        m_pFont->UpdateCaret(&m_Caret, m_lstStrings[nLine]->m_sString, CARET_FAR_POSITION, false);
-    }
-    else
-    {
-        m_Caret.m_nLinePos = 0;
-        m_Caret.m_nColumnPos = 0;
-        m_Caret.m_fPosition = 0.0f;
-    }
+    m_Caret.m_nLinePos = -1;
+    m_Caret.m_fPosition = 0.0f;
     return 0;
 }
 

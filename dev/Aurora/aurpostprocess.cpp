@@ -130,21 +130,21 @@ void UpdateAnimFootprint(MdlNodeAnim* pNode, int nSign)
 // PC 0x0061DB00
 float MdlNode::RecursiveGetMaxAnimDistance(Model* pSupermodel, MdlNode* pNode)
 {
-    if (pSupermodel == 0)
+    if (pSupermodel != 0)
     {
-        return pNode->m_fMaxAnimDistance;
+        MdlNode* pSuperNode = FindMdlNode(pSupermodel->m_pRootNode, pNode->TranslateNodeName());
+        if (pSuperNode != 0)
+        {
+            if (pSuperNode->m_fMaxAnimDistance != 1.0e10f)
+            {
+                return pSuperNode->m_fMaxAnimDistance;
+            }
+            return RecursiveGetMaxAnimDistance(((Model*)pSuperNode->m_pModel)->m_pSupermodel, pSuperNode);
+        }
     }
-    MdlNode* pSuperNode = FindMdlNode(pSupermodel->m_pRootNode, pNode->TranslateNodeName());
-    if (pSuperNode == 0)
-    {
-        return pNode->m_fMaxAnimDistance;
-    }
-    if (pSuperNode->m_fMaxAnimDistance != 1.0e10f)
-    {
-        return pSuperNode->m_fMaxAnimDistance;
-    }
-    return RecursiveGetMaxAnimDistance(((Model*)pSuperNode->m_pModel)->m_pSupermodel, pSuperNode);
+    return pNode->m_fMaxAnimDistance;
 }
+//
 
 // PC 0x0061DD40
 void MdlNode::InternalPostProcess(int nPass, MdlNode* pRoot)
@@ -1744,13 +1744,13 @@ void MdlNodeTriMesh::MergeAsciiVertices()
                         }
                     }
                 }
-                if (nClosest >= 0)
+                if (nClosest < 0)
                 {
-                    lstMerged[i] = lstMerged[nClosest];
+                    lstMerged[i] = nMerged++;
                 }
                 else
                 {
-                    lstMerged[i] = nMerged++;
+                    lstMerged[i] = lstMerged[nClosest];
                 }
             }
             CreateMergedAsciiPositionsDispatch(lstMerged);
@@ -2102,10 +2102,10 @@ void MdlNodeTriMesh::BuildIndexArrays()
             {
                 nPrimitiveType = Aurora::PRIMITIVE_TRIANGLE_STRIP;
                 delete[] pIndices;
+                nIndices = nStripIndices;
                 nSize = nStripIndices * sizeof(unsigned short);
                 pIndices = new unsigned short[nStripIndices];
                 memcpy(pIndices, pStripIndices, nStripIndices * sizeof(unsigned short));
-                nIndices = nStripIndices;
             }
         }
         delete[] pStripIndices;

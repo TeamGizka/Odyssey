@@ -969,7 +969,7 @@ void ArturoTextureController::Control()
             {
                 unsigned char* pImage = m_pArturoIndex;
                 bool bDeleteImage = false;
-                if (m_pTexture->IsBumpMap() != true)
+                if (!m_pTexture->IsBumpMap() && !m_pTexture->IsNormalMap())
                 {
                     if (m_bDistort != 0)
                     {

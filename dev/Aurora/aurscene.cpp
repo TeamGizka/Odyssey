@@ -23,16 +23,16 @@
 #include "aurmaterial.h"
 #include "Lti/Dx9_State.h"
 #include "Lti/SettingsSerializer.h"
+#pragma inline_recursion(on)
+#pragma inline_depth(10)
 
 char* firstword(char* sMessage);
 int Parse(char* sValue, int& nValue);
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 Gob* FindGob(char* sName);
-
 extern List<ISortedRenderable*> g_sortedrenderbuckets[Scene::NUM_RENDERABLE_BUCKETS];
 extern float DeltaT;
 extern int enableemitters;
-
 void AurTextureRelease(CAurTexture* pTexture);
 CAurTexture* AurTextureGet(const char* sName);
 extern List<PartEmitter*> g_emitterbucket;
@@ -3321,7 +3321,6 @@ void CHitInfo::Reset(int nType, int nFlags)
 // PC 0x005EFC20
 int Scene::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo)
 {
-    CAurObject* pObject = 0;
 
     if (pHitInfo == 0)
     {
@@ -3329,6 +3328,7 @@ int Scene::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo
         pHitInfo->Reset(0, 0);
     }
 
+    CAurObject* pObject = 0;
     if (!pHitInfo->m_bSkipStatic)
     {
         SceneNode* pNode;

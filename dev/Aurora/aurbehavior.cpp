@@ -448,9 +448,8 @@ CAurBehaviorAttach::~CAurBehaviorAttach()
     {
         if (m_pObject)
         {
-            CAurBehavior* pBehavior = pParent->m_pBehavior;
             CAurBehaviorAttach* pAttach;
-            if (pBehavior && (pAttach = pBehavior->AsBehaviorAttach()))
+            if (pParent->m_pBehavior && (pAttach = pParent->m_pBehavior->AsBehaviorAttach()))
             {
                 if (pAttach->m_pParent != m_pObject)
                 {
@@ -465,6 +464,7 @@ CAurBehaviorAttach::~CAurBehaviorAttach()
         pParent->DeregisterIDCallback(m_pCallBack);
     }
 }
+//
 // PC 0x005DED70
 CAurBehaviorAttachTranslate::CAurBehaviorAttachTranslate(CAurObject* pObject,
                                                          CAurObject* pParent,

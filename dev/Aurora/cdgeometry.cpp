@@ -8,7 +8,6 @@ float DistPointSeg(const Vector& vPoint, const Vector& vStart, const Vector& vEn
     Vector vSegment = vEnd - vStart;
     Vector vOffset = vPoint - vStart;
     float fProjection = vOffset * vSegment;
-
     if (fProjection <= 0.0f)
     {
         float fDistance = vOffset * vOffset;
@@ -39,6 +38,7 @@ float DistPointSeg(const Vector& vPoint, const Vector& vStart, const Vector& vEn
     }
     return fDistance;
 }
+//
 // PC 0x005D5430
 void CCdParallelogram::Init(Vector& vCorner, Vector& vSide1, Vector& vSide2)
 {

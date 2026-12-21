@@ -1882,7 +1882,7 @@ Part* FindPart(Part* pPart, char* sName)
         return 0;
     if (stricmp(pPart->Name(), sName) == 0)
         return pPart;
-    for (unsigned int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
     {
         Part* pChild = pPart->m_lstChildren[i];
         Part* pFound = FindPart(pChild, sName);
@@ -1891,6 +1891,7 @@ Part* FindPart(Part* pPart, char* sName)
     }
     return 0;
 }
+//
 // PC 0x005A3180
 void Part::PostProcess(Part* pPart)
 {
@@ -1963,7 +1964,7 @@ PartGob* Gob::FindPartGob(Part* pPart)
     PartGob* pPartGob = 0;
     if (!pPart)
     {
-        return pPartGob;
+        return 0;
     }
     if (pPart->AsPartGob())
         return pPart->AsPartGob();
@@ -1971,9 +1972,9 @@ PartGob* Gob::FindPartGob(Part* pPart)
     {
         pPartGob = FindPartGob(pPart->m_lstChildren[i]);
         if (pPartGob)
-            break;
+            return pPartGob;
     }
-    return pPartGob;
+    return 0;
 }
 // PC 0x005A3680
 void PartSetFog(Part* pPart, bool bFog)
@@ -2582,16 +2583,12 @@ void PartTriMesh::GetMinimumSphere(Vector& vPosition, float& fRadius)
 // PC 0x005A8A10
 int PartSetCanDownSample(Part* pPart, char bCanDownSample)
 {
+    int nChanged = 0;
     PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
     MdlNodeTriMesh* pMesh = pPart->m_pNode->AsMdlNodeTriMesh();
-    int nChanged = 0;
     if (pTriMesh != 0 && pMesh != 0)
     {
-        CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial;
-        if (pMaterial == 0)
-        {
-            pMaterial = pMesh->m_pNodeMaterial;
-        }
+        CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial ? pTriMesh->m_pLocalMaterial : pMesh->m_pNodeMaterial;
         if (pMaterial != 0 && pMaterial->m_pTexture0 != 0 && !pMaterial->m_pTexture0->IsNull())
         {
             pMaterial->SetDownSampling(bCanDownSample, 0);
@@ -2604,6 +2601,7 @@ int PartSetCanDownSample(Part* pPart, char bCanDownSample)
     }
     return nChanged;
 }
+//
 // PC 0x005A8E80
 int Gob::SetCanDownSample(char bCanDownSample)
 {
@@ -2690,7 +2688,8 @@ bool TreeHasGeometry(Part* pPart)
         return true;
     for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
     {
-        if (TreeHasGeometry(pPart->m_lstChildren[i]))
+        bool bGeometry = TreeHasGeometry(pPart->m_lstChildren[i]);
+        if (bGeometry)
             return true;
     }
     return false;
@@ -2759,8 +2758,8 @@ void Gob::SetOverrideAnimScale(float fScale)
 void PartDanglyBone::SetToDefaultPosition(const Vector& vPosition, const Quaternion& qOrientation)
 {
     MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
-    m_qOrientation = pNode->m_qOrientation;
     m_vBoneDirection = (qOrientation * pNode->m_qOrientation).xdir();
+    m_qOrientation = pNode->m_qOrientation;
     SetupAnimationState(DANGLY_BONE_STATE_PHYSICAL, vPosition, qOrientation, false);
     Vector vEnd = qOrientation * pNode->m_vPosition + vPosition + m_vBoneDirection * pNode->m_fLength;
     Quaternion qWorld = qOrientation * pNode->m_qOrientation;
@@ -3420,7 +3419,7 @@ bool PartTriMesh::CreateLocalMaterial(List<CBaseMaterial*>& lstMaterials,
             lstMaterials.Add(m_pLocalMaterial);
             lstNodeMaterials.Add(pNodeMaterial);
         }
-        return true;
+        bFound = true;
     }
     return bFound;
 }
@@ -3529,22 +3528,23 @@ void PartAABB::GetTrianglesInCapsule(const Vector& vStart, const Vector& vEnd, f
 // PC 0x005ADFB0
 static void findallmaterials(Part* pPart, List<CBaseMaterial*>& lMaterials)
 {
+    CBaseMaterial* pNodeMaterial = 0;
     PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
     if (pTriMesh)
     {
         CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial;
-        CBaseMaterial* pNodeMaterial = 0;
-        if (pTriMesh->m_pNode && pTriMesh->m_pNode->AsMdlNodeTriMesh())
-            pNodeMaterial = pTriMesh->m_pNode->AsMdlNodeTriMesh()->m_pNodeMaterial;
-        if (pMaterial || pNodeMaterial)
+        if (pTriMesh->m_pNode->IsMdlNodeTriMesh())
+            pNodeMaterial = ((MdlNodeTriMesh*)pTriMesh->m_pNode)->m_pNodeMaterial;
+        if (pMaterial)
         {
-            if (!pMaterial)
-            {
-                pMaterial = new CBaseMaterial();
-                pMaterial->Copy(pNodeMaterial);
-                pTriMesh->m_pLocalMaterial = pMaterial;
-                pMaterial->m_nRefCount++;
-            }
+            lMaterials.AddUnique(pMaterial);
+        }
+        else if (pNodeMaterial)
+        {
+            pMaterial = new CBaseMaterial();
+            pMaterial->Copy(pNodeMaterial);
+            pTriMesh->m_pLocalMaterial = pMaterial;
+            pMaterial->m_nRefCount++;
             lMaterials.AddUnique(pMaterial);
         }
     }
@@ -3560,6 +3560,9 @@ static void findalldanglybones(Part* pPart, List<PartDanglyBone*>& lDanglyBones,
     for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
         findalldanglybones(pPart->m_lstChildren[i], lDanglyBones, bAll);
 }
+//
+//
+//
 // PC 0x005AE710
 static void findallclothparts(Part* pPart, List<PartCloth*>& lCloths)
 {

@@ -9,6 +9,8 @@
 #include "aurrenderdx.h"
 #include "aurconsole.h"
 #include "vertconv.h"
+#pragma inline_recursion(on)
+#pragma inline_depth(3)
 
 void UpdateAnimFootprint(MdlNodeAnim* pNode, int nSign);
 Model* FindModel(char* sName);
@@ -17,11 +19,9 @@ void MaxTreeDestructor(void* pTree);
 void MaxTreeParseField(void* pTree, char* szField);
 void ModelDestructor(void* pModel);
 void ModelParseField(void* pModel, char* szField);
-
 extern int animationfootprint;
 extern int g_nModelsRead;
 extern Model* currentmodel;
-
 // Binary models name their supermodel; 0 loads them without it.
 int usesupermodels = 1;
 
@@ -270,152 +270,152 @@ void Input::InputBinary::ResetAABBTree(AABB* pNode, unsigned char* pModelData,
 {
     if (pNode->m_pLeftChild)
     {
-        AABB* pLeft = (AABB*)(pModelData + (unsigned int)pNode->m_pLeftChild);
-        pNode->m_pLeftChild = pLeft;
-        if (pLeft->m_pLeftChild)
-        {
-            AABB* pLeftLeft =
-                (AABB*)(pModelData + (unsigned int)pLeft->m_pLeftChild);
-            pLeft->m_pLeftChild = pLeftLeft;
-            if (pLeftLeft->m_pLeftChild)
-            {
-                AABB* pBranch =
-                    (AABB*)(pModelData + (unsigned int)pLeftLeft->m_pLeftChild);
-                pLeftLeft->m_pLeftChild = pBranch;
-                if (pBranch->m_pLeftChild)
-                {
-                    pBranch->m_pLeftChild =
-                        (AABB*)(pModelData +
-                                (unsigned int)pBranch->m_pLeftChild);
-                    ResetAABBTree(pBranch->m_pLeftChild, pModelData,
-                                  pVertexData);
-                }
-                if (pBranch->m_pRightChild)
-                {
-                    pBranch->m_pRightChild =
-                        (AABB*)(pModelData +
-                                (unsigned int)pBranch->m_pRightChild);
-                    ResetAABBTree(pBranch->m_pRightChild, pModelData,
-                                  pVertexData);
-                }
-            }
-            if (pLeftLeft->m_pRightChild)
-            {
-                AABB* pBranch = (AABB*)(pModelData +
-                                        (unsigned int)pLeftLeft->m_pRightChild);
-                pLeftLeft->m_pRightChild = pBranch;
-                if (pBranch->m_pLeftChild)
-                {
-                    pBranch->m_pLeftChild =
-                        (AABB*)(pModelData +
-                                (unsigned int)pBranch->m_pLeftChild);
-                    ResetAABBTree(pBranch->m_pLeftChild, pModelData,
-                                  pVertexData);
-                }
-                if (pBranch->m_pRightChild)
-                {
-                    pBranch->m_pRightChild =
-                        (AABB*)(pModelData +
-                                (unsigned int)pBranch->m_pRightChild);
-                    ResetAABBTree(pBranch->m_pRightChild, pModelData,
-                                  pVertexData);
-                }
-            }
-        }
-        if (pLeft->m_pRightChild)
-        {
-            AABB* pBranch =
-                (AABB*)(pModelData + (unsigned int)pLeft->m_pRightChild);
-            pLeft->m_pRightChild = pBranch;
-            if (pBranch->m_pLeftChild)
-            {
-                pBranch->m_pLeftChild =
-                    (AABB*)(pModelData + (unsigned int)pBranch->m_pLeftChild);
-                ResetAABBTree(pBranch->m_pLeftChild, pModelData, pVertexData);
-            }
-            if (pBranch->m_pRightChild)
-            {
-                pBranch->m_pRightChild =
-                    (AABB*)(pModelData + (unsigned int)pBranch->m_pRightChild);
-                ResetAABBTree(pBranch->m_pRightChild, pModelData, pVertexData);
-            }
-        }
+        pNode->m_pLeftChild = (AABB*)(pModelData + (unsigned int)pNode->m_pLeftChild);
+        ResetAABBTree(pNode->m_pLeftChild, pModelData, pVertexData);
     }
     if (pNode->m_pRightChild)
     {
-        AABB* pRight = (AABB*)(pModelData + (unsigned int)pNode->m_pRightChild);
-        pNode->m_pRightChild = pRight;
-        if (pRight->m_pLeftChild)
-        {
-            AABB* pRightLeft =
-                (AABB*)(pModelData + (unsigned int)pRight->m_pLeftChild);
-            pRight->m_pLeftChild = pRightLeft;
-            if (pRightLeft->m_pLeftChild)
-            {
-                AABB* pBranch = (AABB*)(pModelData +
-                                        (unsigned int)pRightLeft->m_pLeftChild);
-                pRightLeft->m_pLeftChild = pBranch;
-                if (pBranch->m_pLeftChild)
-                {
-                    pBranch->m_pLeftChild =
-                        (AABB*)(pModelData +
-                                (unsigned int)pBranch->m_pLeftChild);
-                    ResetAABBTree(pBranch->m_pLeftChild, pModelData,
-                                  pVertexData);
-                }
-                if (pBranch->m_pRightChild)
-                {
-                    pBranch->m_pRightChild =
-                        (AABB*)(pModelData +
-                                (unsigned int)pBranch->m_pRightChild);
-                    ResetAABBTree(pBranch->m_pRightChild, pModelData,
-                                  pVertexData);
-                }
-            }
-            if (pRightLeft->m_pRightChild)
-            {
-                AABB* pBranch =
-                    (AABB*)(pModelData +
-                            (unsigned int)pRightLeft->m_pRightChild);
-                pRightLeft->m_pRightChild = pBranch;
-                if (pBranch->m_pLeftChild)
-                {
-                    pBranch->m_pLeftChild =
-                        (AABB*)(pModelData +
-                                (unsigned int)pBranch->m_pLeftChild);
-                    ResetAABBTree(pBranch->m_pLeftChild, pModelData,
-                                  pVertexData);
-                }
-                if (pBranch->m_pRightChild)
-                {
-                    pBranch->m_pRightChild =
-                        (AABB*)(pModelData +
-                                (unsigned int)pBranch->m_pRightChild);
-                    ResetAABBTree(pBranch->m_pRightChild, pModelData,
-                                  pVertexData);
-                }
-            }
-        }
-        if (pRight->m_pRightChild)
-        {
-            AABB* pBranch =
-                (AABB*)(pModelData + (unsigned int)pRight->m_pRightChild);
-            pRight->m_pRightChild = pBranch;
-            if (pBranch->m_pLeftChild)
-            {
-                pBranch->m_pLeftChild =
-                    (AABB*)(pModelData + (unsigned int)pBranch->m_pLeftChild);
-                ResetAABBTree(pBranch->m_pLeftChild, pModelData, pVertexData);
-            }
-            if (pBranch->m_pRightChild)
-            {
-                pBranch->m_pRightChild =
-                    (AABB*)(pModelData + (unsigned int)pBranch->m_pRightChild);
-                ResetAABBTree(pBranch->m_pRightChild, pModelData, pVertexData);
-            }
-        }
+        pNode->m_pRightChild = (AABB*)(pModelData + (unsigned int)pNode->m_pRightChild);
+        ResetAABBTree(pNode->m_pRightChild, pModelData, pVertexData);
     }
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x00627CC0
 static void writePcModelVertexData(MdlNode* pNode, const unsigned char* pVertexData)

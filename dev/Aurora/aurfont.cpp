@@ -246,7 +246,6 @@ PostedString::PostedString(char* szString, int nColumn, int nRow,
 {
     int i;
     PostedString* pPostedString;
-
     safestrcpy(m_szString, szString, sizeof(m_szString));
     m_fDuration = fDuration;
     m_fTimeRemaining = fDuration;
@@ -258,7 +257,7 @@ PostedString::PostedString(char* szString, int nColumn, int nRow,
     {
         pPostedString = posts.m_pList[--i];
         if ((pPostedString->m_nColumn <= m_nColumn &&
-             pPostedString->m_nColumn + pPostedString->m_nLength >= m_nColumn) ||
+             posts.m_pList[i]->m_nColumn + posts.m_pList[i]->m_nLength >= m_nColumn) ||
             (m_nColumn <= pPostedString->m_nColumn &&
              m_nColumn + m_nLength >= pPostedString->m_nColumn))
         {
@@ -282,6 +281,7 @@ PostedString::PostedString(char* szString, int nColumn, int nRow,
     m_fEndBlue = g_cDefCol2.m_fBlue;
     m_fEndAlpha = g_cDefCol2.m_fAlpha;
 }
+//
 
 // PC 0x005E4E30
 void AurPostString(char* szString, int nColumn, int nRow, float fDuration)

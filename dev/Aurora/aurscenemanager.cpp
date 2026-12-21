@@ -11,6 +11,8 @@
 #include "aurtexman.h"
 #include "aurrenderdx.h"
 #include "aurconsole.h"
+#pragma inline_recursion(on)
+#pragma inline_depth(10)
 
 // Set when the loaded rooms must be worked out again on the next frame.
 int nForceVGUpdate = 0;
@@ -26,10 +28,8 @@ List<ISortedRenderable*> g_sortedrenderbuckets[AUR_NUM_SORTED_RENDER_BUCKETS];
 List<PartTrigger*> g_triggerbucket;
 List<PartTriMesh*> g_meshbuckets[AUR_MAX_MESH_BUCKETS];
 List<PartTriMesh*> g_backgroundbucket;
-
 // The render bucket of the particles and emitters sorted with the other renderables.
 #define AUR_SORTED_BUCKET_PARTICLES 3
-
 extern const int g_nRenderAABBs = 0;
 
 // PC 0x00613EF0

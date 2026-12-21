@@ -2719,7 +2719,7 @@ void ProceduralAnimateHierarchy(Part* pPart, float fTimeStep)
             int nOffset = pNode->m_nTexCoord0Offset;
             if (nOffset != -1 && (currentscene == 0 || !currentscene->m_lstAnimatedMeshes.Contains(pNode)))
             {
-                F32vec4* pTexCoords = (F32vec4*)(&g_pAnimTexData[nOffset + *(int*)((char*)pNode->m_pVertexData + 8)]);
+                F32vec4* pTexCoords = (F32vec4*)(g_pAnimTexData + (pNode->m_pVertexData->m_anOffset[2] + nOffset));
                 F32vec4 vDirection(pNode->m_fUVDirectionX, pNode->m_fUVDirectionY, pNode->m_fUVDirectionX, pNode->m_fUVDirectionY);
                 for (int nCount = (pNode->m_nVertexCount + 1) >> 1; nCount > 0; --nCount)
                 {

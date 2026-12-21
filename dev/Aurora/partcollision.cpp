@@ -115,6 +115,7 @@ bool PartCollisionSphere::CollideSegment(Vector& vStart, Vector& vEnd, Vector& v
     }
     return false;
 }
+//
 // PC 0x005E1A10
 bool PartCollisionSphere::CollidePoint(Vector& vPoint, Vector& vPushOut) const
 {
