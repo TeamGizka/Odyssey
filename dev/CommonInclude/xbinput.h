@@ -34,7 +34,7 @@
 
 // The state of the keyboard and the mouse read this frame
 extern unsigned char* g_KeyState;
-extern DIMOUSESTATE* g_MouseState;
+extern DIMOUSESTATE* g_MouseState; extern DIJOYSTATE* g_JoyState;
 extern int g_MouseWheelGranularity;
 extern bool g_bMousePresent;
 extern bool bIs360Controller;

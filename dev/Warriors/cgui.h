@@ -141,7 +141,7 @@ public:
     {
         m_bToBeDeleted = bToBeDeleted;
         m_nExitState = m_nDefaultExitState;
-        StopGameDrawing();
+        StartGameDrawing();
     }
     virtual CExoString GetFullScreenBG();
     virtual void DrawBeforeAllControls(float fElapsed)
@@ -284,7 +284,7 @@ public:
     void Draw(float fElapsed);
 
     static CExoString FULLSCREEN_BGS[GUI_FULLSCREEN_BG_COUNT];
-    static CGuiMouseInfo m_MouseInfo;
+    static CGuiMouseInfo m_MouseInfo; static CGuiPanel* m_pMousePanel;
 
     int m_nUnused4;
     int m_bNeedToDraw;

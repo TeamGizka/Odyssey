@@ -160,9 +160,9 @@ CGuiPanel::~CGuiPanel()
         delete m_pLayout;
     }
     m_pLayout = NULL;
-    if (m_pManager != NULL && CGuiMouseInfo::g_pMouseCapture == this)
+    if (m_pManager != NULL && CGuiManager::m_pMousePanel == this)
     {
-        CGuiMouseInfo::g_pMouseCapture = NULL;
+        CGuiManager::m_pMousePanel = NULL;
     }
     if (m_pManager != NULL && m_pManager->GetPosInPanelList(this) != -1)
     {

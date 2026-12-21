@@ -46,7 +46,7 @@ void CPanelCurrentSelectedHenchman::Update(float fElapsed)
 {
     CGuiPanel::Update(fElapsed);
     CObjectId oidHenchman = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCurrentHenchmenObjectId();
-    if (oidHenchman.IsValid())
+    if (oidHenchman != CObjectId::INVALID_OID)
     {
         CCreature* pHenchman = g_pAppBase->GetCampaign()->GetCreature(oidHenchman);
         if (pHenchman != NULL)

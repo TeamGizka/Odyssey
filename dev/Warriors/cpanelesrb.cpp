@@ -169,18 +169,18 @@ void CPanelESRB::NextPanel()
     case ESRB_PANEL_ESRB:
         ShowESRB();
         break;
-    case ESRB_PANEL_LTIGM:
-    case ESRB_PANEL_LTIGM_2:
-        ShowLTIGM();
+    case ESRB_PANEL_LTI_BLANK:
+        ShowLTI_BLANK();
         break;
     case ESRB_PANEL_2KG:
         Show2KG();
         break;
+    case ESRB_PANEL_LTIGM:
+    case ESRB_PANEL_LTIGM_2:
+        ShowLTIGM();
+        break;
     case ESRB_PANEL_BIOWARE:
         ShowBioware();
-        break;
-    case ESRB_PANEL_LTI_BLANK:
-        ShowLTI_BLANK();
         break;
     case ESRB_PANEL_NO_LOGOS:
         m_fPanelTime = ESRB_NEXT_PANEL_TIME;

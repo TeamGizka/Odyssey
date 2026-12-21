@@ -31,7 +31,7 @@ void CPanelAreaSelect::OnB(CGuiControl* pControl, long nParam)
 {
     CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
     CPanelWorldMap* pWorldMap = (CPanelWorldMap*)pManager->GetPanel(PANEL_WORLD_MAP);
-    pWorldMap->SetCurrentArea(m_nPreviousArea);
+    pWorldMap->SetToArea(m_nPreviousArea);
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_AREA_SELECT);
 }
 

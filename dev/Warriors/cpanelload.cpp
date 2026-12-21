@@ -498,12 +498,12 @@ int CPanelSave::ValidateFile(const CExoString& sFileName, int bWriteImage)
             CExoFile cFile(sImage, RESTYPE_INVALID, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
             if (!cFile.FileOpened())
             {
-                free(pData);
+                delete[] pData;
                 return SAVE_ERROR_NO_IMAGE_FILE;
             }
             if (cFile.Write(pData, nSize, 1) != nSize)
             {
-                free(pData);
+                delete[] pData;
                 return SAVE_ERROR_WRITE_IMAGE;
             }
         }
@@ -516,7 +516,7 @@ int CPanelSave::ValidateFile(const CExoString& sFileName, int bWriteImage)
     }
     if (pData != NULL)
     {
-        free(pData);
+        delete[] pData;
     }
     return SAVE_ERROR_NONE;
 }
