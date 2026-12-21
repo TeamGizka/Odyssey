@@ -297,7 +297,7 @@ void CPanelStyle::PopulateListWithStyleID()
             {
                 CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(pStyle->m_nStyle);
 
-                if (pGroup && pStyleTypes->GetINTEntry(pGroup->m_nType, STYLETYPES_COLUMN_DISPLAY, &bDisplay) && bDisplay)
+                if (pGroup && pStyleTypes->GetINTEntry(pGroup->GetType(), STYLETYPES_COLUMN_DISPLAY, &bDisplay) && bDisplay)
                 {
                     m_lStyles.Add(pStyle);
                 }
@@ -402,7 +402,7 @@ void CPanelStyle::CreateStyleRow(int nIndex, CExoArrayList<CGuiControl*>* plCont
 {
     EXOASSERT(nIndex >= 0 && nIndex < m_lStyles.num);
 
-    CGuiButton* pProto = (CGuiButton*)m_lbStances[STYLE_LIST_NAMES].m_pProtoItem;
+    CGuiButton* pProto = (CGuiButton*)m_lbStances[STYLE_LIST_NAMES].GetProtoItem();
     CGuiBorderParams& cBorderParams = pProto->m_cBorder.m_cParams;
     CGuiBorderParams& cHiliteParams = pProto->m_cHilite.m_cParams;
     CGuiTextParams& cTextParams = pProto->m_cText.m_cParams;
@@ -446,7 +446,7 @@ void CPanelStyle::CreateStyleRow(int nIndex, CExoArrayList<CGuiControl*>* plCont
             if (nStyle == pPlayer->m_cStyleMapping.m_anStyle[nSlot])
             {
                 sHotKey = CExoString((nSlot + 1) % 10);
-                cFillImage = ((CGuiButton*)m_lbStances[STYLE_LIST_ICONS].m_pProtoItem)->m_cBorder.m_cParams.m_cFillImage;
+                cFillImage = ((CGuiButton*)m_lbStances[STYLE_LIST_ICONS].GetProtoItem())->m_cBorder.m_cParams.m_cFillImage;
                 break;
             }
         }
@@ -468,7 +468,7 @@ void CPanelStyle::CreateStyleRow(int nIndex, CExoArrayList<CGuiControl*>* plCont
     }
 
     {
-        CGuiButton* pLevelProto = (CGuiButton*)m_lbStances[STYLE_LIST_LEVELS].m_pProtoItem;
+        CGuiButton* pLevelProto = (CGuiButton*)m_lbStances[STYLE_LIST_LEVELS].GetProtoItem();
         CGuiTextParams cText(pLevelProto->m_cText.m_cParams);
         CGuiBorderParams cBorder(pLevelProto->m_cBorder.m_cParams);
         CGuiBorderParams cHilite(pLevelProto->m_cHilite.m_cParams);
@@ -486,7 +486,7 @@ void CPanelStyle::CreateStyleRow(int nIndex, CExoArrayList<CGuiControl*>* plCont
     }
 
     {
-        CGuiButton* pSchoolProto = (CGuiButton*)m_lbStances[STYLE_LIST_SCHOOLS].m_pProtoItem;
+        CGuiButton* pSchoolProto = (CGuiButton*)m_lbStances[STYLE_LIST_SCHOOLS].GetProtoItem();
         CGuiTextParams cText(pSchoolProto->m_cText.m_cParams);
         CGuiBorderParams cBorder(pSchoolProto->m_cBorder.m_cParams);
         CGuiBorderParams cHilite(pSchoolProto->m_cHilite.m_cParams);

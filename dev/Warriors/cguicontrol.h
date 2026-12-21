@@ -788,7 +788,7 @@ public:
     short m_nSelectedItem;
     short m_nTopVisibleItem;
     short m_nBottomVisibleItem;
-    CGuiControl* m_pProtoItem;
+    CGuiControl* m_pProtoItem; CGuiControl* GetProtoItem() { return m_pProtoItem; }
     Vector m_vColor;
     float m_fAutoScrollTime;
     float m_fAutoScrollDelay;

@@ -295,7 +295,7 @@ void CPanelStore::OnSelectInvButton(CGuiControl* pControl, long nParam)
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (m_lbPlayerInventory.GetSelectedControl() != NULL)
         {
-            int nItemId = m_lbPlayerInventory.GetSelectedControl()->m_nUserData;
+            int nItemId = m_lbPlayerInventory.GetSelectedControl()->GetUserData();
             int nCost = 0;
             CExoString sName;
             int nIndex;
@@ -784,7 +784,7 @@ void CPanelStore::OnStoreItemSelect(CGuiControl* pControl, long nParam)
     if (nParam > 0)
     {
         CExoString sText;
-        int nItemId = m_lbStoreItems.GetSelectedControl()->m_nUserData;
+        int nItemId = m_lbStoreItems.GetSelectedControl()->GetUserData();
         int nIndex = 0;
         m_pStoreInventory->FindItem(nItemId, &nIndex);
         SetItemDescription(m_pStoreInventory->GetSlot(nIndex)->GetDescStrRef());

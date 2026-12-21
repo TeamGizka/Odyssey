@@ -71,7 +71,7 @@ CPanelMessage::CPanelMessage(CManagerWarriors* pManager)
     int nStart = pCampaign->m_nConversationHistoryStart;
     lChoices.SetSize(pCampaign->m_aConversationHistory.GetSize());
     cExtent = m_lbChoices.m_cItemExtent;
-    m_vHilightColor = ((CGuiButton*)m_lbChoices.m_pProtoItem)->m_cText.m_cParams.m_vColor;
+    m_vHilightColor = ((CGuiButton*)m_lbChoices.GetProtoItem())->m_cText.m_cParams.m_vColor;
     for (int nMessage = 0; nMessage < pCampaign->m_aConversationHistory.GetSize(); nMessage++)
     {
         int nIndex = (nStart + nMessage) % CAMPAIGN_MAX_CONVERSATION_HISTORY;

@@ -4000,7 +4000,8 @@ void PartDanglyBone::AnimateDanglyBonePhysical(const Vector& vPosition, const Qu
         }
         vNewDirection = vDirection;
         Integrate(vPosition, qOrientation, vNewDirection, vAxis, fSpeed, bCollided, fTimeStep);
-        if (!SatisfyConstraints(vPosition, qOrientation, vDirection, vNewDirection, vAxis, fSpeed, &bCollided, fTimeStep))
+        int bSatisfied = SatisfyConstraints(vPosition, qOrientation, vDirection, vNewDirection, vAxis, fSpeed, &bCollided, fTimeStep);
+        if (!bSatisfied)
         {
             if (fabsf(fSpeed) > 100.0f)
             {

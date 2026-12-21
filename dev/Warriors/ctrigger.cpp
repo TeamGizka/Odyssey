@@ -76,21 +76,22 @@ BOOL CTrigger::Load(CResGFF* pRes, CResStruct* pStruct)
     {
         return FALSE;
     }
-    if (pRes->ReadFieldBYTE(pStruct, "CombatArea", bSuccess, 0))
+    BOOL bCombatArea = pRes->ReadFieldBYTE(pStruct, "CombatArea", bSuccess, 0);
+    if (bCombatArea)
     {
         m_pCombatAreaInfo = new CCombatAreaInfo(m_oidSelf);
         m_pCombatAreaInfo->m_bStartActive = pRes->ReadFieldBYTE(pStruct, "CombatActive", bSuccess, 0);
         m_pCombatAreaInfo->m_nCombatMusicState = pRes->ReadFieldINT(pStruct, "CombatMusicState", bSuccess, 0);
-        CRandomRewards* pRewards = &m_pCombatAreaInfo->m_cRandomRewards;
-        pRewards->m_nXP = pRes->ReadFieldINT(pStruct, "RRewardXP", bSuccess, 0);
-        pRewards->m_nSilver = pRes->ReadFieldINT(pStruct, "RRewardSilver", bSuccess, 0);
-        pRewards->m_nTreasure = pRes->ReadFieldINT(pStruct, "RRewardTreasure", bSuccess, 0);
-        pRewards->m_nPowerUpChance = pRes->ReadFieldINT(pStruct, "RRewardPUpChance", bSuccess, 0);
-        pRewards->m_sPowerUpClass = pRes->ReadFieldCExoString(pStruct, "RRewardPUpClass", bSuccess, "");
-        pRewards->m_nWeight = pRes->ReadFieldINT(pStruct, "RRewardWeight", bSuccess, 0);
-        pRewards->m_nRefresh = pRes->ReadFieldINT(pStruct, "RRewardRefresh", bSuccess, 1);
-        pRewards->m_bWeightOverride = pRes->ReadFieldINT(pStruct, "RRewardWOver", bSuccess, 0);
-        pRewards->m_bActive = pRes->ReadFieldINT(pStruct, "RRewardActive", bSuccess, 1);
+        CCombatAreaInfo* pInfo = m_pCombatAreaInfo;
+        pInfo->m_cRandomRewards.m_nXP = pRes->ReadFieldINT(pStruct, "RRewardXP", bSuccess, 0);
+        pInfo->m_cRandomRewards.m_nSilver = pRes->ReadFieldINT(pStruct, "RRewardSilver", bSuccess, 0);
+        pInfo->m_cRandomRewards.m_nTreasure = pRes->ReadFieldINT(pStruct, "RRewardTreasure", bSuccess, 0);
+        pInfo->m_cRandomRewards.m_nPowerUpChance = pRes->ReadFieldINT(pStruct, "RRewardPUpChance", bSuccess, 0);
+        pInfo->m_cRandomRewards.m_sPowerUpClass = pRes->ReadFieldCExoString(pStruct, "RRewardPUpClass", bSuccess, "");
+        pInfo->m_cRandomRewards.m_nWeight = pRes->ReadFieldINT(pStruct, "RRewardWeight", bSuccess, 0);
+        pInfo->m_cRandomRewards.m_nRefresh = pRes->ReadFieldINT(pStruct, "RRewardRefresh", bSuccess, 1);
+        pInfo->m_cRandomRewards.m_bWeightOverride = pRes->ReadFieldINT(pStruct, "RRewardWOver", bSuccess, 0);
+        pInfo->m_cRandomRewards.m_bActive = pRes->ReadFieldINT(pStruct, "RRewardActive", bSuccess, 1);
         m_pCombatAreaInfo->m_fInitialCameraAngle = pRes->ReadFieldFLOAT(pStruct, "InitialCamAngle", bSuccess, 90.0f);
         int bFlatCombat;
         if (!(g_pRules->Get2DArrays()->Get2DA(TWODA_ISFLAT_COMBAT)->GetINTEntry(m_sTag, 0, &bFlatCombat)))
@@ -174,7 +175,6 @@ BOOL CTrigger::Save(CResGFF* pRes, CResStruct* pStruct)
     return TRUE;
 }
 
-//
 // PC 0x004FAD30
 void CTrigger::CreateStaticCResObject()
 {
@@ -453,7 +453,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
         {
             CScriptEvent* pDestroy = new CScriptEvent();
             pDestroy->m_nType = SCRIPTEVENT_TYPE_DESTROY;
-            pDestroy->SetObjectID(0, m_oidSelf.m_nId);
+            pDestroy->SetObjectID(0, m_oidSelf.GetId());
             g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_DESTROY_OBJECT, pDestroy);
         }
         delete pEvent;
@@ -592,7 +592,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
                 sDialogueScript = "W_G0_Conversat";
             }
             CExoDebug* pExoDebug = g_pExoBase->GetExoDebug();
-            pExoDebug->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.m_nId, sDialogueScript.CStr());
+            pExoDebug->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.GetId(), sDialogueScript.CStr());
             g_pAppBase->m_pVirtualMachine->RunScript(&sDialogueScript, m_oidSelf.GetId(), TRUE);
             delete pEvent;
         }

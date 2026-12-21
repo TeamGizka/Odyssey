@@ -60,7 +60,7 @@ public:
     CGuiLabel m_lblSubtitle;                // +3744
     int m_bThreadedMovie;                   // +4240
     int m_nReserved4244;                    // +4244, not named yet
-    int m_nScreenIndex;                     // +4248
+    int m_nScreenIndex; int GetScreenIndex() { return m_nScreenIndex; } // +4248
     int m_nMovieIndex;                      // +4252, the strref of the hint shown
     CExoArrayList<CResRef> m_lMovies;       // +4256
     CExoArrayList<CResRef> m_lCompleteScripts;// +4268, run as the movies end

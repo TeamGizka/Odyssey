@@ -522,7 +522,7 @@ BOOL CCrustEffect::ResolveWildCardBoneName(CCreature* pCreature, CExoString& sWi
     if (pCreature && pBoneName)
     {
         C2DA* pSkeletons = g_pRules->m_p2DArrays->GetSkeletonTable();
-        if (pSkeletons && pCreature->m_pAppearance && pSkeletons->GetCExoStringEntry(pCreature->m_pAppearance->m_nSkeletonRow, sWildCard, pBoneName))
+        if (pSkeletons && pCreature->m_pAppearance && pSkeletons->GetCExoStringEntry(pCreature->m_pAppearance->GetSkeletonRow(), sWildCard, pBoneName))
         {
             if (pBoneName->CompareNoCase("OmenBase"))
             {

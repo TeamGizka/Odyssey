@@ -283,7 +283,7 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
         EXOASSERTMSG(m_pObject->AsCArtPlaceable()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY), "CFloatyLabel::Update(): The placeable this floaty is attached to has a NULL model. See Ernesto.");
         CWalkToPoint* pWalkToPoint = m_pObject->AsCArtPlaceable()->m_pWalkToPoint;
         if (g_pAppBase->GetCampaign()->GetPlayerCreature() &&
-            g_pAppBase->GetCampaign()->GetPlayerCreature()->GetIsInUseRange(m_pObject->GetId().GetId(), 0.0f, FALSE, FALSE))
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->GetIsInUseRange(m_pObject->GetId().m_nId, 0.0f, FALSE, FALSE))
         {
             m_pObject->AsCArtPlaceable()->LabelCanActivate(TRUE);
         }

@@ -661,7 +661,7 @@ void CPanelLoadingScreen::FinishThreadedMovie()
     }
     m_lblSkip.SetEnabledFlag(FALSE);
     m_lblReserved2752.SetEnabledFlag(FALSE);
-    SetScreenIndex(m_nScreenIndex);
+    SetScreenIndex(GetScreenIndex());
     m_pbProgress.m_bEnabled = TRUE;
     m_lblShade.m_bEnabled = TRUE;
     m_lblLogo.m_bEnabled = TRUE;

@@ -402,7 +402,7 @@ void CPanelPcStyleMap::FillStyleLists()
             {
                 CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(nStyleId);
                 int bDisplay;
-                if (pGroup && pStyleTypes->GetINTEntry(pGroup->m_nType, STYLETYPES_COLUMN_DISPLAY, &bDisplay) && bDisplay)
+                if (pGroup && pStyleTypes->GetINTEntry(pGroup->GetType(), STYLETYPES_COLUMN_DISPLAY, &bDisplay) && bDisplay)
                 {
                     m_lStyles.Add(pStyle);
                 }

@@ -65,7 +65,8 @@ BOOL CFloatyManager::ResolveFloatyDisplayed(const CObjectId& oidSource, const CO
             }
             else if (nFeedback == FLOATY_FEEDBACK_PARTY)
             {
-                CObjectId oidHenchman = pPlayer->GetCurrentHenchmenObjectId();
+                CObjectId oidHenchman;
+                oidHenchman = pPlayer->GetCurrentHenchmenObjectId();
                 if (oidSource == oidHenchman || oidTarget == oidHenchman)
                 {
                     bDisplayed = TRUE;

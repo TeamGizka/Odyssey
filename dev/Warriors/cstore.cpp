@@ -272,7 +272,7 @@ void CStore::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVarian
                 if (pScript)
                 {
                     pScript->CopyToString(sScript);
-                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetId().m_nId, TRUE);
+                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetId().GetId(), TRUE);
                 }
                 break;
             case SCRIPTEVENT_TYPE_CLOSESTORE:
@@ -280,7 +280,7 @@ void CStore::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVarian
                 if (pScript)
                 {
                     pScript->CopyToString(sScript);
-                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetId().m_nId, TRUE);
+                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetId().GetId(), TRUE);
                 }
                 break;
             case SCRIPTEVENT_TYPE_CLICKED:
@@ -288,7 +288,7 @@ void CStore::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVarian
                 if (pScript)
                 {
                     pScript->CopyToString(sScript);
-                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetId().m_nId, TRUE);
+                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetId().GetId(), TRUE);
                 }
                 break;
             }

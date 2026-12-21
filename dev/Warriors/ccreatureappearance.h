@@ -46,7 +46,7 @@ public:
     float m_fVisualEffectScale;             // +16
     CResRef m_cSkeleton;                    // +20
     int m_bFullShadows;                     // +36
-    int m_nSkeletonRow;                     // +40, the row of the bone names
+    int m_nSkeletonRow; int GetSkeletonRow() { return m_nSkeletonRow; } // +40, the row of the bone names
     int m_nSpawnCrust;                      // +44, -1 without one
     float m_fRunAcceleration;               // +48
     float m_fRunSpeed;                      // +52

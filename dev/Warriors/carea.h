@@ -215,7 +215,7 @@ public:
     CExoArrayList<CGroundPile*> m_lGroundPiles; // +556
     CExoArrayList<CEngineAnimation*> m_lEngineAnimations; // +568
     CAreaAmbients* m_pAreaAmbients;         // +580
-    C2DA* m_pRewardsTable;                  // +584
+    C2DA* m_pRewardsTable; C2DA* GetRewardsTable() { return m_pRewardsTable; } // +584
     C2DA* m_pTreasureTable;                 // +588
     int m_bMusicOverride;                   // +592
     unsigned short m_nMusicOverride;        // +596

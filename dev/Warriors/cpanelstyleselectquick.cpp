@@ -260,7 +260,7 @@ void CPanelStyleSelectQuick2::InitData()
                 int nStyleId = pPlayer->m_lStyles[nStyle]->m_nStyle;
                 CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(nStyleId);
                 int bDisplay;
-                if (pGroup != NULL && pStyleTypes->GetINTEntry(pGroup->m_nType, STYLETYPES_COLUMN_DISPLAY, &bDisplay) && bDisplay)
+                if (pGroup != NULL && pStyleTypes->GetINTEntry(pGroup->GetType(), STYLETYPES_COLUMN_DISPLAY, &bDisplay) && bDisplay)
                 {
                     CQuickChangeData* pData = new CQuickChangeData;
                     pData->m_nStyle = nStyleId;

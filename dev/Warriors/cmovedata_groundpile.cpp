@@ -16,7 +16,11 @@ CMoveDataGroundPile::CMoveDataGroundPile(CGroundPile* pGroundPile)
     : CMoveData(NULL)
 {
     m_pGroundPile = pGroundPile;
-    if (m_pGroundPile)
+    if (!m_pGroundPile)
+    {
+        m_bValid = FALSE;
+    }
+    else
     {
         m_vPosition = m_pGroundPile->m_cPositional.m_vPosition;
         m_vDesiredPosition = m_pGroundPile->m_cPositional.m_vPosition;
@@ -29,10 +33,6 @@ CMoveDataGroundPile::CMoveDataGroundPile(CGroundPile* pGroundPile)
         m_fHeight = GROUNDPILE_HEIGHT;
         m_fMaxVelocity = GROUNDPILE_MAX_VELOCITY;
         m_nCombatState = 0;
-    }
-    else
-    {
-        m_bValid = FALSE;
     }
 }
 

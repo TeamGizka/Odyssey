@@ -47,7 +47,7 @@ public:
     int m_nChargeQuanta;                    // +104
     int m_nResistanceId;                    // +108
     float m_fCombatWalkSpeed;               // +112
-    int m_nType;                            // +116
+    int m_nType; int GetType() { return m_nType; } // +116
     int m_nStyleVFXCrust;                   // +120
     int m_nReadyVFX;                        // +124
     int m_nMoveVFX;                         // +128

@@ -317,10 +317,10 @@ void CRandomRewards::Load(CGameObject* pObject)
     if (m_nRefresh && pObject)
     {
         CArea* pArea = pObject->GetArea();
-        if (pArea && pArea->m_pRewardsTable)
+        if (pArea && pArea->GetRewardsTable())
         {
             CExoString sTag(pObject->m_sTag);
-            Load(pArea->m_pRewardsTable, sTag);
+            Load(pArea->GetRewardsTable(), sTag);
         }
     }
 }

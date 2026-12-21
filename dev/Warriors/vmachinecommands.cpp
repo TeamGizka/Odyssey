@@ -1663,7 +1663,8 @@ int CVirtualMachineCommands::ExecuteCommandActionMoveToObject(int nCommandId, in
     if (m_bValidObjectRunScript == TRUE)
     {
         CGameObject* pObject;
-        if (g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pObject) == CObjectStorage::RC_SUCCESS)
+        unsigned char nResult = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pObject);
+        if (nResult == CObjectStorage::RC_SUCCESS)
         {
             CGameObject* pMoveTo;
             if (g_pAppBase->GetCampaign()->GetGameObject(oidMoveTo, &pMoveTo) == CObjectStorage::RC_SUCCESS &&
@@ -2609,7 +2610,6 @@ int CVirtualMachineCommands::ExecuteCommandAurPostString(int nCommandId, int nPa
     return 0;
 }
 
-//
 //
 //
 //
@@ -13506,7 +13506,8 @@ int CVirtualMachineCommands::ExecuteCommandSetRandomReward(int nCommandId, int n
         return VM_ERROR_STACK_POP;
     }
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTrigger);
-    if (pObject != NULL && pObject->AsCTrigger() != NULL)
+    CTrigger* pTrigger = pObject != NULL ? pObject->AsCTrigger() : NULL;
+    if (pTrigger != NULL)
     {
         CExoString sPowerUpClass;
         CCombatAreaInfo* pCombatAreaInfo = pObject->AsCTrigger()->m_pCombatAreaInfo;
@@ -13554,7 +13555,6 @@ int CVirtualMachineCommands::ExecuteCommandSetRandomReward(int nCommandId, int n
     }
     return 0;
 }
-//
 
 // PC 0x00487D80
 int CVirtualMachineCommands::ExecuteCommandGetRecoveryTime(int nCommandId, int nParameters)

@@ -18,19 +18,6 @@
 
 extern float g_fFontScale;
 
-// The letters are drawn smaller on a higher picture
-inline void SetFontScale(UINT nWidth, UINT nHeight)
-{
-    if (nHeight <= 480)
-        g_fFontScale = 0.89f;
-    else if (nHeight <= 600)
-        g_fFontScale = 0.85f;
-    else if (nHeight <= 800 && nWidth != RENDER_WIDTH_1152)
-        g_fFontScale = 0.75f;
-    else
-        g_fFontScale = 0.7f;
-}
-
 // PC 0x00596800
 RenderSettings::RenderSettings()
 {
@@ -73,7 +60,15 @@ void RenderSettings::Load()
     m_bFrameBufferEffects = SettingsSerializer::GetSetting("Render", "FrameBufferFx", 1, false, false) != 0;
     m_bMotionTrails = SettingsSerializer::GetSetting("Render", "FocusTrails", 1, false, false) != 0;
     m_bAllowAtiAntiAliasing = SettingsSerializer::GetSetting("Render", "AllowAtiFSAA", 0, false, false) != 0;
-    SetFontScale(m_nWidth, m_nHeight);
+    // The letters are drawn smaller on a higher picture
+    if (m_nHeight <= 480)
+        g_fFontScale = 0.89f;
+    else if (m_nHeight <= 600)
+        g_fFontScale = 0.85f;
+    else if (m_nHeight <= 800 && m_nWidth != RENDER_WIDTH_1152)
+        g_fFontScale = 0.75f;
+    else
+        g_fFontScale = 0.7f;
 }
 
 // PC 0x00596A50

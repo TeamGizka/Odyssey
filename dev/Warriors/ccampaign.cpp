@@ -270,7 +270,8 @@ int CCampaign::CopyToInProgress(const CExoString& sName, int bCopy)
                 if (cFindData.cFileName[0] != '.')
                 {
                     sSaveFile.Format("%s%s", sDirectory.CStr(), cFindData.cFileName);
-                    if (!DeleteFile(sSaveFile.CStr()))
+                    BOOL bDeleted = DeleteFile(sSaveFile.CStr());
+                    if (!bDeleted)
                     {
                         FindClose(hFind);
                         return 4;
@@ -339,7 +340,6 @@ int CCampaign::CopyToInProgress(const CExoString& sName, int bCopy)
     return 0;
 }
 
-//
 // PC 0x0042DB10
 BOOL CCampaign::LoadCampaignData(CResGFF* pGFF, const CExoString& sName)
 {
@@ -671,7 +671,8 @@ int CCampaign::New()
                 if (cFindData.cFileName[0] != '.')
                 {
                     sFileName.Format("%s%s", sDirectory.CStr(), cFindData.cFileName);
-                    if (!DeleteFile(sFileName.CStr()))
+                    BOOL bDeleted = DeleteFile(sFileName.CStr());
+                    if (!bDeleted)
                     {
                         m_nLoadType = CAMPAIGN_LOAD_NORMAL;
                         FindClose(hFind);
@@ -1059,7 +1060,6 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
         UpdateScreen(FALSE, bPresent); \
     }
 
-//
 //
 //
 //

@@ -274,9 +274,9 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
         }
         else
         {
-            m_btnAttack.m_cEventScheduler.AddEventFade(m_btnAttack.m_cBorder.m_cParams.m_fHilightAlpha, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_btnAttack.m_cEventScheduler.AddEventFade(m_btnAttack.GetAlpha(), 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_btnAttack.SetMouseEnabled(FALSE);
-            m_btnSupport.m_cEventScheduler.AddEventFade(m_btnSupport.m_cBorder.m_cParams.m_fHilightAlpha, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_btnSupport.m_cEventScheduler.AddEventFade(m_btnSupport.GetAlpha(), 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_btnSupport.SetMouseEnabled(FALSE);
         }
         if (bAvailable)
@@ -292,7 +292,12 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
         {
             m_lblMode.m_bEnabled = FALSE;
         }
-        SetDescription(pActiveControl == &m_btnBack ? nHenchman : nPanelHenchman);
+        int nShown = nPanelHenchman;
+        if (pActiveControl == &m_btnBack)
+        {
+            nShown = nHenchman;
+        }
+        SetDescription(nShown);
     }
 }
 
