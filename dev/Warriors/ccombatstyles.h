@@ -39,6 +39,8 @@ public:
         return 0;
     }
 
+    // PC 0x004B5FB0
+    float GetMoveHarmonicDuration(int nAnimation, unsigned int nStyle) { return m_cStyleTree.GetStyleStorage(nStyle) ? m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_fHarmonicDuration : 0.0f; }
     int GetMoveHealthDamage(int nAnimation, unsigned int nStyle)
     {
         return m_cStyleTree.GetStyleStorage(nStyle) ? m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nHealthDamage : 0;

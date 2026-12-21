@@ -217,6 +217,10 @@ public:
     {
         return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nFocusDamage : 0;
     }
+    // PC 0x004B6060
+    int GetMoveHarmonicSetup(int nAnimation, unsigned int nStyle) { return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nHarmonicSetup : 0; }
+    // PC 0x004B6010
+    int GetMoveHarmonicFinish(int nAnimation, unsigned int nStyle) { return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nHarmonicFinish : 0; }
     // PC 0x00444C80
     int GetMoveDrunkDamage(int nAnimation, unsigned int nStyle)
     {

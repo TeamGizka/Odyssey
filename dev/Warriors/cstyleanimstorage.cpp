@@ -505,11 +505,11 @@ CStyleAnimStorage::CStyleAnimStorage(int nStyle, int bUseShared)
             cTable.GetINTEntry(i, 33, &nValue);
             m_pMoves[i].SetReserved168(nValue);
             cTable.GetINTEntry(i, 34, &nValue);
-            m_pMoves[i].SetReserved172(nValue);
+            m_pMoves[i].SetHarmonicFinish(nValue);
             cTable.GetINTEntry(i, 35, &nValue);
-            m_pMoves[i].SetReserved176(nValue);
+            m_pMoves[i].SetHarmonicSetup(nValue);
             cTable.GetFLOATEntry(i, 36, &fValue);
-            m_pMoves[i].SetReserved180(fValue);
+            m_pMoves[i].SetHarmonicDuration(fValue);
             cTable.GetINTEntry(i, 37, &nValue);
             m_pMoves[i].SetReserved184(nValue);
             cTable.GetINTEntry(i, 38, &nValue);

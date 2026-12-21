@@ -294,7 +294,7 @@ public:
     void NormalizeHeight(float fHeight);
     int SetOrientation(Vector, int, int, float);
     void RegisterSoundCallbacks();
-    unsigned char EquipWeapons(int);
+    void EquipWeapons(int);
     int LoadStyles(CResGFF*, CResStruct*);
     void SetAlignment(int);
     BOOL UpdateSubareasOnJumpPosition(Vector vPosition, CObjectId oidArea);
@@ -483,7 +483,7 @@ public:
     int m_nReserved1304;                 // +1304
     int m_bChiModeEffect;                // +1308
     CAnimBase* m_pAnimBase;             // +1312
-    CCreatureAppearance* m_pAppearance;            // +1316
+    CCreatureAppearance* m_pAppearance;            CCreatureAppearance* GetAppearance() { return m_pAppearance; } // +1316
     CAnimationController m_cAnimationController; // +1320
     unsigned long m_nAnimModFlags;       // +1328
     unsigned long m_nAnimGroupsToggled;  // +1332
