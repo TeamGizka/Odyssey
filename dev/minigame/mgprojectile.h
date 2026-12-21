@@ -116,6 +116,9 @@ public:
     int Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam, CMGElement eElement);
     void ComputeHitPoint();
 
+    // PC 0x00681590
+    static void SetReticle(CResRef cResRef) { m_ReticleResRef = cResRef; }
+
     static CResRef m_ReticleResRef;
     static float m_fReticleScale;
 

@@ -180,7 +180,7 @@ public:
     void SetAreaStateByTag(const CExoString& sTag, unsigned short nState);
     void SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUsed);
     void LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bool bUnused1, int nUnused2, bool bUnused3, int* pStats, int nMission);
-    static void ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
+    void ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
     int GetLoadMovieID();
     void ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTag, CExoString& sWaypoint, bool bReserved, int nReserved, bool bFromMenu, int nWeapon1, int nWeapon2, int nWeapon3);
     void DeleteMiniGame();

@@ -10,7 +10,7 @@
 #include "mgpowerup.h"
 #include "cminigame.h"
 
-#define MG_DESTROY_DAMAGE               0x40000000
+//
 
 #define MGPOWERUP_HITPOINTS             4
 #define MGPOWERUP_SCROLL_FACTOR         0.5f

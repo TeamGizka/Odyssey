@@ -12,15 +12,13 @@ int CLYT::GetRoomCount()
 }
 
 // PC 0x0065E7C0
-int CLYT::UnloadLayout()
+void CLYT::UnloadLayout()
 {
-    int nResult = m_bLayoutLoaded;
-    if (nResult != 0)
+    if (m_bLayoutLoaded)
     {
-        nResult = m_pRes->Release();
-        m_bLayoutLoaded = 0;
+        m_pRes->Release();
+        m_bLayoutLoaded = FALSE;
     }
-    return nResult;
 }
 
 // PC 0x0065E7E0
@@ -53,24 +51,31 @@ CLYT::CLYT()
     m_pDoorHookPositions = 0;
     m_pDoorHookOrientations = 0;
     m_pDoorHookIds = 0;
+    m_nAPLCount = 0;
+    m_pAPLModelNames = 0;
+    m_pAPLPositions = 0;
+    m_pAPLOrientations = 0;
+    m_bLayoutLoaded = FALSE;
 }
 
 // PC 0x0065F300
 CLYT::~CLYT()
 {
     UnloadLayout();
-    delete[] m_pRoomNames;
-    m_pRoomNames = 0;
-    delete[] m_pRoomPositions;
-    m_pRoomPositions = 0;
-    delete[] m_pTrackNames;
-    m_pTrackNames = 0;
-    delete[] m_pTrackPositions;
-    m_pTrackPositions = 0;
-    delete[] m_pObstacleNames;
-    m_pObstacleNames = 0;
-    delete[] m_pObstaclePositions;
-    m_pObstaclePositions = 0;
+    ClearParsedData();
+}
+
+// PC 0x0065EAD0
+void CLYT::ClearParsedData()
+{
+    delete[] m_pAPLModelNames;
+    m_pAPLModelNames = 0;
+    delete[] m_pAPLPositions;
+    m_pAPLPositions = 0;
+    delete[] m_pAPLOrientations;
+    m_pAPLOrientations = 0;
+    m_nAPLCount = 0;
+
     delete[] m_pDoorHookNames;
     m_pDoorHookNames = 0;
     delete[] m_pDoorHookTargets;
@@ -81,6 +86,25 @@ CLYT::~CLYT()
     m_pDoorHookOrientations = 0;
     delete[] m_pDoorHookIds;
     m_pDoorHookIds = 0;
+    m_nDoorHookCount = 0;
+
+    delete[] m_pObstacleNames;
+    m_pObstacleNames = 0;
+    delete[] m_pObstaclePositions;
+    m_pObstaclePositions = 0;
+    m_nObstacleCount = 0;
+
+    delete[] m_pTrackNames;
+    m_pTrackNames = 0;
+    delete[] m_pTrackPositions;
+    m_pTrackPositions = 0;
+    m_nTrackCount = 0;
+
+    delete[] m_pRoomNames;
+    m_pRoomNames = 0;
+    delete[] m_pRoomPositions;
+    m_pRoomPositions = 0;
+    m_nRoomCount = 0;
 }
 
 // PC 0x0065EBF0

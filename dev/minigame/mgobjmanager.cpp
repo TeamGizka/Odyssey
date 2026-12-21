@@ -22,14 +22,14 @@
 #define MG_TEAM_ENEMY                   0
 #define MG_TEAM_PLAYER                  1
 
-#define MG_DESTROY_DAMAGE               0x40000000
+//
 
 #define MGSPIRITBALL_HITPOINTS          4000
 #define MGSPIRITBALL_HITDAMAGE          1000
 
 
 #define MGWEAPON_SHOCKWAVE              38
-#define MGPOSITION_CENTER               12
+//
 
 #define MG2DA_COLUMN_SCALE              1
 
@@ -1652,7 +1652,7 @@ CMGProjectile* CMGObjManager::AddDamageOverTime(int nWeapon, Vector& vPosition, 
     {
         if (m_pWeaponParams[nWeapon].m_nPositionType == 1)
         {
-            vPosition = CMGTimeLine::GeneratePosition(MGPOSITION_CENTER, 0.0f);
+            vPosition = CMGTimeLine::GeneratePosition(MGPOSITION_INSIDE_CENTER, 0.0f);
         }
 
         CMGDamageOverTimeAttack* pProjectile = &m_aDamageOverTimes[nSlot];

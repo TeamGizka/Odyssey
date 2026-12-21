@@ -5,6 +5,9 @@
 
 #define MGWEAPON_NONE                   -1
 
+#define MGWEAPONSTYLE_AIR               0
+#define MGWEAPONSTYLE_GROUND            1
+
 // The kinds of weapon, by the pool that holds their projectiles
 enum CMGWeaponType
 {

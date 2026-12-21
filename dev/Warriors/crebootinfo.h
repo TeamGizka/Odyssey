@@ -2,6 +2,7 @@
 #define _CREBOOTINFO_H_
 
 #include "exobase.h"
+#include "exoresman.h"
 
 extern int g_nE3Num;
 
@@ -16,6 +17,47 @@ extern int g_nE3Num;
 #define REBOOT_TYPE_DEMOS       9
 
 ///////////////////////////////////////////////////////////////////////////////
+//  CMiniGameStats
+//
+//  What a minigame leaves for the script that resumes the game (80 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CMiniGameStats
+{
+public:
+    CMiniGameStats()
+    {
+        m_nScore = -1;
+        m_nNumDeaths = 0;
+        m_nNumEnemiesKilled = 0;
+        m_nNumFriendliesKilled = 0;
+        m_sResumeScript[0] = 0;
+    }
+
+    CMiniGameStats& operator=(const CMiniGameStats& cStats)
+    {
+        m_nScore = cStats.m_nScore;
+        m_nNumDeaths = cStats.m_nNumDeaths;
+        m_nNumEnemiesKilled = cStats.m_nNumEnemiesKilled;
+        m_nNumFriendliesKilled = cStats.m_nNumFriendliesKilled;
+        strncpy(m_sResumeScript, cStats.m_sResumeScript, sizeof(m_sResumeScript));
+        return *this;
+    }
+
+    // PC 0x006818D0
+    void SetResumeScript(CResRef cResRef)
+    {
+        strncpy(m_sResumeScript, cResRef.GetResRefStr(), sizeof(m_sResumeScript));
+    }
+
+    int m_nScore;                           // +0
+    int m_nNumDeaths;                       // +4
+    int m_nNumEnemiesKilled;                // +8
+    int m_nNumFriendliesKilled;             // +12
+    char m_sResumeScript[64];               // +16
+};
+
+///////////////////////////////////////////////////////////////////////////////
 //  CRebootInfo
 //
 //  What the game does after a reboot of the application (100 bytes).
@@ -24,13 +66,17 @@ extern int g_nE3Num;
 class CRebootInfo
 {
 public:
+    CRebootInfo()
+    {
+        m_nType = REBOOT_TYPE_NONE;
+        m_nScreenIndex = -1;
+        m_nLoadMovie = -1;
+        m_nReserved12 = 0;
+        m_nMovieIndex = -1;
+    }
+
     CRebootInfo(int nType)
     {
-        m_nReserved16 = -1;
-        m_nReserved20 = 0;
-        m_nReserved24 = 0;
-        m_nReserved28 = 0;
-        m_bReserved32 = 0;
         m_nScreenIndex = -1;
         m_nLoadMovie = -1;
         m_nReserved12 = 0;
@@ -42,12 +88,7 @@ public:
     int m_nScreenIndex;                     // +4
     int m_nLoadMovie;                       // +8, the load movie shown behind the reboot
     int m_nReserved12;                      // +12, not named yet
-    int m_nReserved16;                      // +16, not named yet
-    int m_nReserved20;                      // +20, not named yet
-    int m_nReserved24;                      // +24, not named yet
-    int m_nReserved28;                      // +28, not named yet
-    unsigned char m_bReserved32;            // +32, not named yet
-    unsigned char m_pReserved33[63];        // +33, not named yet
+    CMiniGameStats m_cMiniGameStats;        // +16
     int m_nMovieIndex;                      // +96
 };
 
@@ -61,8 +102,8 @@ class CRebootInfoEndGame : public CRebootInfo
 {
 public:
     CRebootInfoEndGame()
-        : CRebootInfo(REBOOT_TYPE_END_GAME)
     {
+        m_nType = REBOOT_TYPE_END_GAME;
         m_bFromMiniGame = 0;
         m_nReserved104 = 0;
     }
@@ -151,11 +192,6 @@ public:
     // PC 0x00408D30
     CRebootInfoLoadGame()
     {
-        m_nReserved164 = -1;
-        m_nReserved168 = 0;
-        m_nReserved172 = 0;
-        m_nReserved176 = 0;
-        m_sScratchPath[0] = 0;
         m_bJadeMaster = false;
         m_nType = REBOOT_TYPE_LOAD_GAME;
     }
@@ -166,12 +202,14 @@ public:
         m_sSaveName = sSaveName;
     }
 
+    // PC 0x00408E60
+    void SetMiniGameStats(const CMiniGameStats& cStats)
+    {
+        m_cResults = cStats;
+    }
+
     CExoString m_sSaveName;                 // +152
-    int m_nReserved164;                     // +164, not named yet
-    int m_nReserved168;                     // +168, not named yet
-    int m_nReserved172;                     // +172, not named yet
-    int m_nReserved176;                     // +176, not named yet
-    char m_sScratchPath[64];                // +180
+    CMiniGameStats m_cResults;              // +164, the minigame that was played
     bool m_bJadeMaster;                     // +244
 };
 
@@ -185,8 +223,8 @@ class CRebootInfoDemos : public CRebootInfo
 {
 public:
     CRebootInfoDemos()
-        : CRebootInfo(REBOOT_TYPE_DEMOS)
     {
+        m_nType = REBOOT_TYPE_DEMOS;
     }
 };
 
@@ -200,8 +238,8 @@ class CRebootInfoMiniGame : public CRebootInfo
 {
 public:
     CRebootInfoMiniGame()
-        : CRebootInfo(REBOOT_TYPE_MINIGAME)
     {
+        m_nType = REBOOT_TYPE_MINIGAME;
         m_nMissionGroup = -1;
         m_nReserved104 = -1;
         m_nReserved108 = -1;

@@ -32,7 +32,7 @@
 #define MGSHIP_MAX_CHI                  1000
 #define MGSHIP_TEXT_BORDER              5
 #define MGSHIP_BLINK_DIVISOR             2.2f
-#define MGPOSITION_START                11
+//
 
 extern CAurScene* g_pScene;
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
@@ -108,7 +108,7 @@ void CMGPlayerShip::Load(CResGFF* pGFF, CResStruct* pStruct)
 
     float fSpeed = (float)pGFF->ReadFieldINT(pStruct, "Speed", bSuccess, 0);
 
-    m_fMoveSpeed = fSpeed * CMiniGame::m_fSpeedIncrement + CMiniGame::m_fSpeedBase;
+    m_fMoveSpeed = fSpeed * g_fMiniGameShipSpeedIncrement + g_fMiniGameShipSpeedBase;
     m_fBaseArmor = (float)pGFF->ReadFieldINT(pStruct, "BaseArmor", bSuccess, 0);
     m_fMaxHealth = (float)pGFF->ReadFieldINT(pStruct, "MaxArmor", bSuccess, 0);
     m_nMaxDamage = (int)m_fMaxHealth;
@@ -595,7 +595,7 @@ void CMGPlayerShip::Activate()
 {
     Vector vPosition;
 
-    vPosition = CMGTimeLine::GeneratePosition(MGPOSITION_START, m_fRadius);
+    vPosition = CMGTimeLine::GeneratePosition(MGPOSITION_BOTTOM_CENTER, m_fRadius);
 
     m_cReserved540.Stop(1);
     m_cEngineSound.Stop(1);

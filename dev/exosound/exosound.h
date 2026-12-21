@@ -158,6 +158,9 @@ public:
     void Play3DOneShotCue(const CExoString& sCue, Vector vPosition, unsigned long nFlags);
     void SetMusicState(unsigned short nState, int bImmediate, int bForce);
     void SetNormalMusicState(unsigned short nState);
+    void SetCombatMusicState(unsigned short nState);
+    // PC 0x004E5FA0
+    void StartMusic() { SetMusicState(m_nMusicState, FALSE, FALSE); }
     void SetEnvironment(int nEnvironment);
     void SetSoundFXVolume(float fVolume);
     void SetMusicVolume(float fVolume);
@@ -174,7 +177,8 @@ public:
     float m_fSlowModePitch;                 // +740
     unsigned char m_pReserved744[8];        // +744, not named yet
     unsigned short m_nMusicState;           // +752
-    unsigned char m_pReserved754[26];       // +754, not named yet
+    unsigned short m_nCombatMusicState;     // +754
+    unsigned char m_pReserved756[24];       // +756, not named yet
     int m_bDisableMusicStateChanges;        // +780
     unsigned char m_pReserved784[344];      // +784, not named yet
     CSoundLimiter m_cSoundLimiter;          // +1128

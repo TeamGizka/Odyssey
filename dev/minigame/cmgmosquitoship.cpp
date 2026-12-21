@@ -18,8 +18,6 @@
 
 #define MG_TEAM_PLAYER                  1
 
-#define MGWEAPONSTYLE_AIR               0
-#define MGWEAPONSTYLE_GROUND            1
 
 #define MGSPREAD_ANGLE                  15.0f
 #define MGSPREAD_SIN                    0.26f

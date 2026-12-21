@@ -76,6 +76,7 @@ enum ePanelTypes
     PANEL_MINIGAME,
     PANEL_AMULET_STATS,
     PANEL_PAUSED = 61,
+    PANEL_RESERVED62,
     PANEL_STYLE_SWITCH_BIG = 63,
     PANEL_PLAYER_DEATH,
     PANEL_LOADING_SCREEN,
@@ -204,6 +205,7 @@ public:
     void SetHelpBarText(unsigned int nStrRef);
     void ShowAllInGameGUIs(int bShow, int nReason);
     void ShowSplashScreens(const CResRef& c2DA);
+    void ShowMGInGameStats();
     void ShowMessagePanel();
     void HideMessagePanel()
     {

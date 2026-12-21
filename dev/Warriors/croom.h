@@ -4,11 +4,11 @@
 #include "exobase.h"
 #include "exoresman.h"
 #include "../Math3D/math3d.h"
+#include "croomsurfacemesh.h"
 
 class CAurRoom;
 class CAurScene;
 class CAurObject;
-class CRoomSurfaceMesh;
 class CRoomSurfaceMeshHitInfo;
 class CWalkHitInfo;
 class CCameraParameters;
@@ -55,6 +55,14 @@ public:
     void SpawnRoom(const CResRef& cResRef, const Vector& vPosition, CAurScene* pScene);
     void SetRoomSettings(IRoomSettingsReader* pReader, const CRoom* pPreviousRoom,
                          int bCamera, int bFade) const;
+
+    void SetPosition(const Vector& vPosition) { m_vPosition = vPosition; }
+    void SetResRef(const CResRef& cResRef) { m_cResRef = cResRef; }
+    void SetWalkMeshRoom(CAurRoom* pRoom)
+    {
+        m_pWalkMeshRoom = pRoom;
+        m_pWalkMesh->SetAurRoom(pRoom);
+    }
 
     Vector m_vPosition;                     // +4
     Quaternion m_qOrientation;              // +16

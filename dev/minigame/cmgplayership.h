@@ -57,6 +57,9 @@ public:
     void Reset();
     bool LoadReticle(CResRef cResRef);
     void SetReticleScale(float fScale);
+    int GetScorePoints() { return m_nScorePoints; }
+    void SetGamepad(int nGamepad) { m_nGamepad = nGamepad; }
+    int GetLives() { return m_nLives; }
     void SetModelScale(float fScale);
     void Scroll(float fDistance);
     void SpiralDown(float fDeltaTime);

@@ -67,6 +67,7 @@ enum ExoResourceType
     RESTYPE_SSF = 2060,
 
     RESTYPE_NWM = 2062,
+    RESTYPE_MINIGAME = 2064,
     RESTYPE_NDB = 2065,
     RESTYPE_LYT = 3000,
     RESTYPE_VIS = 3001,
@@ -1031,7 +1032,8 @@ public:
     int GetTrackCount();
     int GetObstacleCount();
     int GetDoorHookCount();
-    int UnloadLayout();
+    void UnloadLayout();
+    void ClearParsedData();
     CResRef GetRoomName(int nRoom);
     Vector GetRoomPosition(int nRoom);
     CResRef GetTrackName(int nTrack);
@@ -1047,6 +1049,7 @@ public:
     int m_nTrackCount;
     int m_nObstacleCount;
     int m_nDoorHookCount;
+    int m_nAPLCount;                        // art placeables
     CResRef* m_pRoomNames;
     CResRef* m_pTrackNames;
     CResRef* m_pObstacleNames;
@@ -1058,6 +1061,9 @@ public:
     Vector* m_pDoorHookPositions;
     Quaternion* m_pDoorHookOrientations;
     int* m_pDoorHookIds;
+    CExoString* m_pAPLModelNames;
+    Vector* m_pAPLPositions;
+    Quaternion* m_pAPLOrientations;
 };
 
 

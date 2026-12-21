@@ -274,14 +274,14 @@ Quaternion LocalYawPitchRoll(Quaternion quaternion, float fYaw, float fPitch,
                              float fRoll);
 float RollWithRespectTo(Quaternion& qFirst, Quaternion& qSecond, Vector& vAxis);
 void BuildCubicSpline(int nPoints, const float* pValues, const float* pTimes,
-                      bool bStartTangent, float fStartTangent, bool bEndTangent,
+                      bool bNaturalStart, float fStartTangent, bool bNaturalEnd,
                       float fEndTangent, List<float>& lstA, List<float>& lstB,
                       List<float>& lstC, List<float>& lstD);
 void BuildCubicSpline(int nPoints, const Vector* pValues, const float* pTimes,
-                      bool bStartTangent, Vector vStartTangent, bool bEndTangent,
+                      bool bNaturalStart, Vector vStartTangent, bool bNaturalEnd,
                       Vector vEndTangent, List<Vector>& lstA, List<Vector>& lstB,
                       List<Vector>& lstC, List<Vector>& lstD);
-void GaussianElimination(bool* pbSingular, float* pResult, List<float*>& lstRows,
+void GaussianElimination(bool* pbSolved, float* pResult, List<float*>& lstNullSpace,
                          const float* pMatrix, const float* pVector, int nRows,
                          int nColumns);
 Vector GetBarycentrics(const Vector& vPoint, const Vector* pTriangle,

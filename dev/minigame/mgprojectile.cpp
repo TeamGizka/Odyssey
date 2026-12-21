@@ -27,7 +27,7 @@
 #define MG_TEAM_ENEMY                   0
 #define MG_TEAM_PLAYER                  1
 
-#define MG_DESTROY_DAMAGE               0x40000000
+//
 
 #define MGGROUNDROCKET_PHASE_DROP       0
 #define MGGROUNDROCKET_PHASE_RUN        1

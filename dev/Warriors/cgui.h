@@ -195,6 +195,8 @@ public:
         m_fAlpha = max(min(fAlpha, 1.0f), 0.0f);
     }
 
+    void SetDeleteTimer(float fDelay) { m_fDeleteTimer = fDelay; }
+
     static const unsigned char m_nDefaultExitState;
 
     CGuiManager* m_pManager;

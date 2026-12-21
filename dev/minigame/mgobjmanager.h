@@ -7,11 +7,11 @@
 #include "mgenemy.h"
 #include "mgpowerup.h"
 #include "mgexplosion.h"
+#include "mgenemyparams.h"
+#include "mgweaponparams.h"
 
 class C2DA;
-class CMGEnemyParams;
 class CMGPlayerShip;
-class CMGWeaponParams;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CMGObjManager
@@ -24,6 +24,19 @@ class CMGObjManager
 {
 public:
     CMGObjManager();
+    // PC 0x00682F60
+    ~CMGObjManager()
+    {
+        if (m_pWeaponParams != NULL)
+        {
+            delete[] m_pWeaponParams;
+        }
+
+        if (m_pEnemyParams != NULL)
+        {
+            delete[] m_pEnemyParams;
+        }
+    }
 
     int LoadParams();
     int LoadEnemyParams(C2DA* pModels);

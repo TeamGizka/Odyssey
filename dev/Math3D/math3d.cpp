@@ -15,6 +15,7 @@ float DegToRad(float fDegrees)
 }
 
 #include <math.h>
+#include <string.h>
 #define SEGMENT_MAX(a, b) ((a) > (b) ? (a) : (b))
 // PC 0x005C0320
 double fastsqrt(double fValue)
@@ -64,7 +65,43 @@ float SphereAbovePlane(const Vector& vCenter, float fRadius, const Plane& plane)
            vCenter.m_fY * plane.m_vNormal.m_fY +
            vCenter.m_fZ * plane.m_vNormal.m_fZ + plane.m_fDistance - fRadius;
 }
-// @@NEW 005C0520 CapsuleAABBIntersect
+// PC 0x005C0520
+bool CapsuleAABBIntersect(const Vector& vStart, const Vector& vEnd, float fRadius,
+                          const Vector& vMinimum, const Vector& vMaximum)
+{
+    Vector vFirst = vStart - vMinimum;
+    Vector vSecond = vEnd - vMinimum;
+
+    if (vFirst * Vector(0.0f, 0.0f, -1.0f) - fRadius >= 0.0f && vSecond * Vector(0.0f, 0.0f, -1.0f) - fRadius >= 0.0f)
+    {
+        return false;
+    }
+    if (vFirst * Vector(0.0f, -1.0f, 0.0f) - fRadius >= 0.0f && vSecond * Vector(0.0f, -1.0f, 0.0f) - fRadius >= 0.0f)
+    {
+        return false;
+    }
+    if (vFirst * Vector(-1.0f, 0.0f, 0.0f) - fRadius >= 0.0f && vSecond * Vector(-1.0f, 0.0f, 0.0f) - fRadius >= 0.0f)
+    {
+        return false;
+    }
+
+    vFirst = vStart - vMaximum;
+    vSecond = vEnd - vMaximum;
+
+    if (vFirst * Vector(0.0f, 0.0f, 1.0f) - fRadius >= 0.0f && vSecond * Vector(0.0f, 0.0f, 1.0f) - fRadius >= 0.0f)
+    {
+        return false;
+    }
+    if (vFirst * Vector(0.0f, 1.0f, 0.0f) - fRadius >= 0.0f && vSecond * Vector(0.0f, 1.0f, 0.0f) - fRadius >= 0.0f)
+    {
+        return false;
+    }
+    if (vFirst * Vector(1.0f, 0.0f, 0.0f) - fRadius >= 0.0f && vSecond * Vector(1.0f, 0.0f, 0.0f) - fRadius >= 0.0f)
+    {
+        return false;
+    }
+    return true;
+}
 // PC 0x005C0960
 float fastmag(const Vector& vector)
 {
@@ -909,10 +946,99 @@ Quaternion::Quaternion(Vector vAxis, float fAngle)
     m_fY = vAxis.m_fY;
     m_fZ = vAxis.m_fZ;
 }
-// @@NEW 005C30B0 unnamed 136
-// @@NEW 005C3140 SolveVandermonde
-// @@NEW 005C3470 unnamed 299
-// @@NEW 005C35A0 PutPointInsideTriangle
+// PC 0x005C30B0
+static void SwapRows(int nFirst, int nSecond, float* pMatrix, float* pVector, int nColumns, float* pWork)
+{
+    memcpy(pWork, pMatrix + nColumns * nSecond, nColumns * sizeof(float));
+    memcpy(pMatrix + nColumns * nSecond, pMatrix + nColumns * nFirst, nColumns * sizeof(float));
+    memcpy(pMatrix + nColumns * nFirst, pWork, nColumns * sizeof(float));
+
+    float fValue = pVector[nSecond];
+    pVector[nSecond] = pVector[nFirst];
+    pVector[nFirst] = fValue;
+}
+// PC 0x005C3140
+static void SwapColumns(int nFirst, int nSecond, float* pMatrix, int* pnOrder, int nRows, int nColumns, float* pWork)
+{
+    int i;
+
+    for (i = 0; i < nRows; i++)
+    {
+        pWork[i] = pMatrix[nColumns * i + nSecond];
+    }
+    for (i = 0; i < nRows; i++)
+    {
+        pMatrix[nColumns * i + nSecond] = pMatrix[nColumns * i + nFirst];
+    }
+    for (i = 0; i < nRows; i++)
+    {
+        pMatrix[nColumns * i + nFirst] = pWork[i];
+    }
+
+    int nOrder = pnOrder[nSecond];
+    pnOrder[nSecond] = pnOrder[nFirst];
+    pnOrder[nFirst] = nOrder;
+}
+// PC 0x005C3470
+static void EliminateRows(int nRow, int nColumn, float* pMatrix, float* pVector, int nRows, int nColumns)
+{
+    for (int i = nRow + 1; i < nRows; i++)
+    {
+        float fFactor = pMatrix[nColumns * i + nColumn] / pMatrix[nColumns * nRow + nColumn];
+
+        pMatrix[nColumns * i + nColumn] = 0.0f;
+        for (int j = nColumn + 1; j < nColumns; j++)
+        {
+            pMatrix[nColumns * i + j] -= fFactor * pMatrix[nColumns * nRow + j];
+        }
+        pVector[i] -= fFactor * pVector[nRow];
+    }
+}
+// PC 0x005C35A0
+Vector PutPointInsideTriangle(const Vector& vPoint, const Vector* pTriangle,
+                              const Vector& vNormal)
+{
+    Vector avEdges[3];
+    float afSides[3];
+
+    avEdges[0] = pTriangle[1] - pTriangle[0];
+    avEdges[1] = pTriangle[2] - pTriangle[1];
+    avEdges[2] = pTriangle[0] - pTriangle[2];
+
+    afSides[0] = cross(avEdges[0], vPoint - pTriangle[0]) * vNormal;
+    afSides[1] = cross(avEdges[1], vPoint - pTriangle[1]) * vNormal;
+    afSides[2] = cross(avEdges[2], vPoint - pTriangle[2]) * vNormal;
+
+    if (afSides[0] < 0.0f || afSides[1] < 0.0f || afSides[2] < 0.0f)
+    {
+        int nEdge = 0;
+
+        if (afSides[1] < afSides[0])
+        {
+            nEdge = 1;
+        }
+        if (afSides[2] < afSides[nEdge])
+        {
+            nEdge = 2;
+        }
+
+        float fLength = magnitudesqr(avEdges[nEdge]);
+        Vector vOutward = cross(vNormal, avEdges[nEdge]);
+        Vector vResult = vPoint - vOutward * (vOutward * vPoint) / fLength;
+        float fPosition = magnitudesqr(vResult - pTriangle[nEdge]);
+
+        if (fPosition < 0.0f)
+        {
+            return pTriangle[nEdge];
+        }
+        if (fPosition > fLength)
+        {
+            return pTriangle[(nEdge + 1) % 3];
+        }
+        return vResult;
+    }
+    return vPoint;
+}
 // PC 0x005C39A0
 float radiandifference(const Vector& vFirst, const Vector& vSecond,
                        bool* pbDegenerate, float fEpsilon)
@@ -1269,13 +1395,467 @@ Vector InterpolateBezier(const Vector& vStart, const Vector& vEnd,
     Vector vResult = fInverse * avPoints[0] + fPosition * avPoints[1];
     return vResult;
 }
-// @@NEW 005C5910 RollWithRespectTo
-// @@NEW 005C5EC0 BuildCubicSpline(float)
-// @@NEW 005C6370 BuildCubicSpline(Vector)
-// @@NEW 005C6870 GaussianElimination
-// @@NEW 005C6E50 GetBarycentrics
-// @@NEW 005C7230 AddGroup
-// @@NEW 005C75F0 RemoveDuplicatePoints
+// PC 0x005C5910
+float RollWithRespectTo(Quaternion& qFirst, Quaternion& qSecond, Vector& vAxis)
+{
+    Quaternion qRotation = RotationArc(qFirst * vAxis, qSecond * vAxis) * qFirst;
+    Vector vRight = Orth(vAxis);
+    Vector vUp = cross(normalize(vAxis), vRight);
+    Vector vRolled = -qSecond * (qRotation * vRight);
+
+    return (float)atan2(vUp * vRolled, vRight * vRolled) * RAD_TO_DEG;
+}
+// PC 0x005C5EC0
+void BuildCubicSpline(int nPoints, const float* pValues, const float* pTimes,
+                      bool bNaturalStart, float fStartTangent, bool bNaturalEnd,
+                      float fEndTangent, List<float>& lstA, List<float>& lstB,
+                      List<float>& lstC, List<float>& lstD)
+{
+    lstA.m_nCount = 0;
+    lstB.m_nCount = 0;
+    lstC.m_nCount = 0;
+    lstD.m_nCount = 0;
+    lstA.SetSize(nPoints - 1);
+    lstB.SetSize(nPoints - 1);
+    lstC.SetSize(nPoints - 1);
+    lstD.SetSize(nPoints - 1);
+
+    if (nPoints == 2)
+    {
+        lstA[0] = pValues[0];
+        lstB[0] = pValues[1] - pValues[0];
+        lstC[0] = 0.0f;
+        lstD[0] = 0.0f;
+        return;
+    }
+
+    int i;
+    List<float> lstSecond;
+    List<float> lstWork;
+
+    lstWork.SetSize(nPoints);
+    lstSecond.SetSize(nPoints);
+
+    if (bNaturalStart)
+    {
+        lstSecond[0] = lstWork[0] = 0.0f;
+    }
+    else
+    {
+        lstSecond[0] = -0.5f;
+        lstWork[0] = (3.0f / (pTimes[1] - pTimes[0])) *
+                     ((pValues[1] - pValues[0]) / (pTimes[1] - pTimes[0]) - fStartTangent);
+    }
+
+    for (i = 1; i < nPoints - 1; i++)
+    {
+        float fRatio = (pTimes[i] - pTimes[i - 1]) / (pTimes[i + 1] - pTimes[i - 1]);
+        float fPivot = fRatio * lstSecond[i - 1] + 2.0f;
+
+        lstSecond[i] = (fRatio - 1.0f) / fPivot;
+        lstWork[i] = (pValues[i + 1] - pValues[i]) / (pTimes[i + 1] - pTimes[i]) -
+                     (pValues[i] - pValues[i - 1]) / (pTimes[i] - pTimes[i - 1]);
+        lstWork[i] = (6.0f * lstWork[i] / (pTimes[i + 1] - pTimes[i - 1]) - fRatio * lstWork[i - 1]) / fPivot;
+    }
+
+    float fHalf;
+    float fEnd;
+
+    if (bNaturalEnd)
+    {
+        fHalf = fEnd = 0.0f;
+    }
+    else
+    {
+        fHalf = 0.5f;
+        fEnd = (3.0f / (pTimes[nPoints - 1] - pTimes[nPoints - 2])) *
+               (fEndTangent - (pValues[nPoints - 1] - pValues[nPoints - 2]) / (pTimes[nPoints - 1] - pTimes[nPoints - 2]));
+    }
+    lstSecond[nPoints - 1] = (fEnd - fHalf * lstWork[nPoints - 2]) / (fHalf * lstSecond[nPoints - 2] + 1.0f);
+
+    for (i = nPoints - 2; i >= 0; i--)
+    {
+        lstSecond[i] = lstSecond[i] * lstSecond[i + 1] + lstWork[i];
+    }
+
+    for (i = 0; i < nPoints - 1; i++)
+    {
+        float fStart = pTimes[i];
+        float fStop = pTimes[i + 1];
+        float fStep = fStop - fStart;
+
+        lstA[i] = (pValues[i] * fStop - pValues[i + 1] * fStart) / fStep +
+                  (fStop * fStop * fStop / fStep - fStep * fStop) * (lstSecond[i] / 6.0f) +
+                  (fStep * fStart - fStart * fStart * fStart / fStep) * (lstSecond[i + 1] / 6.0f);
+        lstB[i] = (pValues[i + 1] - pValues[i]) / fStep +
+                  (fStep - 3.0f * fStop * fStop / fStep) * (lstSecond[i] / 6.0f) +
+                  (3.0f * fStart * fStart / fStep - fStep) * (lstSecond[i + 1] / 6.0f);
+        lstC[i] = 0.5f * (lstSecond[i] * fStop - lstSecond[i + 1] * fStart) / fStep;
+        lstD[i] = (lstSecond[i + 1] - lstSecond[i]) / (6.0f * fStep);
+    }
+}
+// PC 0x005C6370
+void BuildCubicSpline(int nPoints, const Vector* pValues, const float* pTimes,
+                      bool bNaturalStart, Vector vStartTangent, bool bNaturalEnd,
+                      Vector vEndTangent, List<Vector>& lstA, List<Vector>& lstB,
+                      List<Vector>& lstC, List<Vector>& lstD)
+{
+    int i;
+    List<float> lstValues;
+    List<float> lstAxisA;
+    List<float> lstAxisB;
+    List<float> lstAxisC;
+    List<float> lstAxisD;
+
+    lstA.m_nCount = 0;
+    lstB.m_nCount = 0;
+    lstC.m_nCount = 0;
+    lstD.m_nCount = 0;
+    lstA.SetSize(nPoints - 1);
+    lstB.SetSize(nPoints - 1);
+    lstC.SetSize(nPoints - 1);
+    lstD.SetSize(nPoints - 1);
+    lstValues.SetSize(nPoints);
+
+    for (i = 0; i < nPoints; i++)
+    {
+        lstValues[i] = pValues[i].m_fX;
+    }
+    BuildCubicSpline(nPoints, lstValues.m_pList, pTimes, bNaturalStart, vStartTangent.m_fX, bNaturalEnd,
+                     vEndTangent.m_fX, lstAxisA, lstAxisB, lstAxisC, lstAxisD);
+    for (i = 0; i < nPoints - 1; i++)
+    {
+        lstA[i].m_fX = lstAxisA[i];
+        lstB[i].m_fX = lstAxisB[i];
+        lstC[i].m_fX = lstAxisC[i];
+        lstD[i].m_fX = lstAxisD[i];
+        lstValues[i] = pValues[i].m_fY;
+    }
+    lstValues[nPoints - 1] = pValues[nPoints - 1].m_fY;
+    BuildCubicSpline(nPoints, lstValues.m_pList, pTimes, bNaturalStart, vStartTangent.m_fY, bNaturalEnd,
+                     vEndTangent.m_fY, lstAxisA, lstAxisB, lstAxisC, lstAxisD);
+    for (i = 0; i < nPoints - 1; i++)
+    {
+        lstA[i].m_fY = lstAxisA[i];
+        lstB[i].m_fY = lstAxisB[i];
+        lstC[i].m_fY = lstAxisC[i];
+        lstD[i].m_fY = lstAxisD[i];
+        lstValues[i] = pValues[i].m_fZ;
+    }
+    lstValues[nPoints - 1] = pValues[nPoints - 1].m_fZ;
+    BuildCubicSpline(nPoints, lstValues.m_pList, pTimes, bNaturalStart, vStartTangent.m_fZ, bNaturalEnd,
+                     vEndTangent.m_fZ, lstAxisA, lstAxisB, lstAxisC, lstAxisD);
+    for (i = 0; i < nPoints - 1; i++)
+    {
+        lstA[i].m_fZ = lstAxisA[i];
+        lstB[i].m_fZ = lstAxisB[i];
+        lstC[i].m_fZ = lstAxisC[i];
+        lstD[i].m_fZ = lstAxisD[i];
+    }
+}
+// PC 0x005C6870
+void GaussianElimination(bool* pbSolved, float* pResult, List<float*>& lstNullSpace,
+                         const float* pMatrix, const float* pVector, int nRows,
+                         int nColumns)
+{
+    if (nRows < 0 || nColumns <= 0)
+    {
+        return;
+    }
+
+    int i;
+    int j;
+    int nWork = nRows > nColumns ? nRows : nColumns;
+    float* pWork = new float[nWork + nRows * nColumns + nRows];
+    int* pnOrder = new int[nColumns];
+    float* pA = pWork + nWork;
+    float* pB = pA + nRows * nColumns;
+
+    memcpy(pA, pMatrix, nRows * nColumns * sizeof(float));
+    memcpy(pB, pVector, nRows * sizeof(float));
+    for (i = 0; i < nColumns; i++)
+    {
+        pnOrder[i] = i;
+    }
+
+    int nPivotRow = 0;
+    int nPivotColumn = 0;
+    int nStep;
+
+    for (nStep = 0; nStep < nRows && nStep < nColumns; nStep++)
+    {
+        float fLargest = 0.0f;
+
+        for (i = nStep; i < nRows; i++)
+        {
+            for (j = nStep; j < nColumns; j++)
+            {
+                if (fabs(pA[nColumns * i + j]) > fLargest)
+                {
+                    nPivotRow = i;
+                    nPivotColumn = j;
+                    fLargest = (float)fabs(pA[nColumns * i + j]);
+                }
+            }
+        }
+        if (fLargest == 0.0f)
+        {
+            break;
+        }
+        SwapRows(nStep, nPivotRow, pA, pB, nColumns, pWork);
+        SwapColumns(nStep, nPivotColumn, pA, pnOrder, nRows, nColumns, pWork);
+        EliminateRows(nStep, nStep, pA, pB, nRows, nColumns);
+    }
+
+    float* pSolution = new float[nColumns];
+    List<float*> lstVectors;
+
+    memset(pSolution, 0, nColumns * sizeof(float));
+    for (nStep = nColumns - 1; nStep >= nRows || (nStep >= 0 && pA[nColumns * nStep + nStep] == 0.0f); nStep--)
+    {
+        float* pFree = new float[nColumns];
+
+        memset(pFree, 0, nColumns * sizeof(float));
+        pFree[nStep] = 1.0f;
+        lstVectors.Add(pFree);
+    }
+    for (; nStep >= 0; nStep--)
+    {
+        float fPivot = pA[nColumns * nStep + nStep];
+
+        for (j = nStep + 1; j < nColumns; j++)
+        {
+            float fFactor = pA[nColumns * nStep + j];
+
+            pB[nStep] -= fFactor * pSolution[j];
+            for (i = 0; i < lstVectors.m_nCount; i++)
+            {
+                lstVectors[i][nStep] -= fFactor * lstVectors[i][j];
+            }
+        }
+        pSolution[nStep] = pB[nStep] / fPivot;
+        pB[nStep] = 0.0f;
+        for (i = 0; i < lstVectors.m_nCount; i++)
+        {
+            lstVectors[i][nStep] /= fPivot;
+        }
+    }
+
+    *pbSolved = true;
+    for (i = 0; i < nRows; i++)
+    {
+        if (pB[i] != 0.0f)
+        {
+            *pbSolved = false;
+            break;
+        }
+    }
+
+    for (i = 0; i < lstVectors.m_nCount; i++)
+    {
+        lstNullSpace.Add(new float[nColumns]);
+    }
+    for (i = 0; i < nColumns; i++)
+    {
+        for (j = 0; j < nColumns; j++)
+        {
+            if (pnOrder[j] == i)
+            {
+                pResult[i] = pSolution[j];
+                for (int k = 0; k < lstVectors.m_nCount; k++)
+                {
+                    lstNullSpace[k][i] = lstVectors[k][j];
+                }
+                break;
+            }
+        }
+    }
+
+    delete[] pnOrder;
+    delete[] pWork;
+    for (i = 0; i < lstVectors.m_nCount; i++)
+    {
+        delete[] lstVectors[i];
+    }
+}
+// PC 0x005C6E50
+Vector GetBarycentrics(const Vector& vPoint, const Vector* pTriangle,
+                       const Vector& vNormal, bool bClamp)
+{
+    Vector vRight = Orth(vNormal);
+    Vector vUp = cross(vNormal, vRight);
+    Vector vFirst = pTriangle[1] - pTriangle[0];
+    Vector vSecond = pTriangle[2] - pTriangle[0];
+    Vector vOffset = vPoint - pTriangle[0];
+    float afMatrix[9];
+    float afVector[3];
+
+    afMatrix[0] = 0.0f;
+    afMatrix[1] = vRight * vFirst;
+    afMatrix[2] = vRight * vSecond;
+    afMatrix[3] = 0.0f;
+    afMatrix[4] = vUp * vFirst;
+    afMatrix[5] = vUp * vSecond;
+    afMatrix[6] = 1.0f;
+    afMatrix[7] = 1.0f;
+    afMatrix[8] = 1.0f;
+    afVector[0] = vRight * vOffset;
+    afVector[1] = vUp * vOffset;
+    afVector[2] = 1.0f;
+
+    bool bSolved;
+    Vector vResult;
+    List<float*> lstNullSpace;
+    float* pResult = &vResult.m_fX;
+
+    GaussianElimination(&bSolved, pResult, lstNullSpace, afMatrix, afVector, 3, 3);
+    while (lstNullSpace.m_nCount)
+    {
+        delete[] lstNullSpace[--lstNullSpace.m_nCount];
+    }
+    if (!bSolved)
+    {
+        vResult = Vector(1.0f, 1.0f, 1.0f) / 3.0f;
+    }
+
+    if (bClamp)
+    {
+        while (true)
+        {
+            int i;
+            int nSmallest = 0;
+
+            for (i = 1; i < 3; i++)
+            {
+                if (pResult[i] < pResult[nSmallest])
+                {
+                    nSmallest = i;
+                }
+            }
+            if (pResult[nSmallest] >= 0.0f)
+            {
+                break;
+            }
+
+            int nPositive = 0;
+            int nLeast = -1;
+
+            for (i = 0; i < 3; i++)
+            {
+                if (pResult[i] > 0.0f)
+                {
+                    nPositive++;
+                    if (nLeast == -1 || pResult[i] < pResult[nLeast])
+                    {
+                        nLeast = i;
+                    }
+                }
+            }
+
+            float fShare = -pResult[nSmallest] / nPositive;
+
+            if (fShare >= pResult[nLeast])
+            {
+                fShare = pResult[nLeast];
+            }
+            for (i = 0; i < 3; i++)
+            {
+                if (pResult[i] > 0.0f)
+                {
+                    pResult[i] -= fShare;
+                }
+            }
+            pResult[nSmallest] += nPositive * fShare;
+        }
+    }
+    return vResult;
+}
+// PC 0x005C7230
+void AddGroup(const List<int>& lstGroup, List<Vector> lstPoints, float fTolerance,
+              List<Vector>& lstResult, List<int>& lstMap)
+{
+    int i;
+    int j;
+    int nCount = lstGroup.m_nCount;
+    float fToleranceSquared = fTolerance * fTolerance;
+    List<int> lstLabels;
+
+    lstLabels.SetSize(nCount);
+    for (i = 0; i < nCount; i++)
+    {
+        lstLabels[i] = i;
+    }
+
+    List<int> lstNear;
+
+    for (i = 0; i < nCount; i++)
+    {
+        const Vector& vPoint = lstPoints[lstGroup[i]];
+
+        lstNear.m_nCount = 0;
+        for (j = 0; j < i; j++)
+        {
+            if (magnitudesqr(vPoint - lstPoints[lstGroup[j]]) < fToleranceSquared)
+            {
+                lstNear.Add(lstLabels[j]);
+            }
+        }
+        for (j = 0; j < i; j++)
+        {
+            if (lstNear.Contains(lstLabels[j]))
+            {
+                lstLabels[j] = lstLabels[i];
+            }
+        }
+    }
+
+    List<bool> lstDone;
+
+    lstDone.SetSize(nCount);
+    for (i = 0; i < nCount; i++)
+    {
+        lstDone[i] = false;
+    }
+    for (i = 0; i < nCount; i++)
+    {
+        if (!lstDone[i])
+        {
+            int nLabel = lstLabels[i];
+            int nIndex = lstResult.m_nCount;
+            int nMembers = 0;
+            Vector vSum;
+
+            for (j = i; j < nCount; j++)
+            {
+                if (lstLabels[j] == nLabel)
+                {
+                    lstDone[j] = true;
+                    vSum += lstPoints[lstGroup[j]];
+                    nMembers++;
+                    lstMap[j] = nIndex;
+                }
+            }
+            lstResult.Add(vSum / (float)nMembers);
+        }
+    }
+}
+// PC 0x005C75F0
+void RemoveDuplicatePoints(const List<Vector>& lstPoints, float fTolerance,
+                           List<Vector>& lstResult, List<int>& lstMap)
+{
+    lstMap.SetSize(lstPoints.m_nCount);
+    lstResult.EnsureCapacity(lstPoints.m_nCount);
+    lstResult.m_nCount = 0;
+
+    List<int> lstGroup;
+
+    lstGroup.SetSize(lstPoints.m_nCount);
+    for (int i = 0; i < lstPoints.m_nCount; i++)
+    {
+        lstGroup[i] = i;
+    }
+    AddGroup(lstGroup, lstPoints, fTolerance, lstResult, lstMap);
+}
 
 static inline float interpolateLinear(float fStart, float fEnd, float fPosition)
 {
