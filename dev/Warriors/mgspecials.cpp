@@ -99,7 +99,8 @@ void CMGSpecials::SetIndices(int* pnIndices)
         m_anIndices[i] = pnIndices[i];
         if (m_anIndices[i] != MGSPECIALS_NO_WEAPON)
         {
-            m_albSpecial[i].m_cBorder.m_cParams.SetFillImage(g_pMiniGame->m_cObjManager.m_pWeaponParams[m_anIndices[i]].m_cResRef.GetResRefStr(), FALSE);
+            CMGWeaponParams* pWeaponParams = g_pMiniGame->m_cObjManager.m_pWeaponParams;
+            m_albSpecial[i].m_cBorder.m_cParams.SetFillImage(pWeaponParams[m_anIndices[i]].m_cResRef.GetResRefStr(), FALSE);
             m_nNumSpecials++;
         }
         else
@@ -110,7 +111,8 @@ void CMGSpecials::SetIndices(int* pnIndices)
     if (m_anIndices[0] != MGSPECIALS_NO_WEAPON)
     {
         m_nCurrent = 0;
-        m_lblName.m_cText.SetStrRef(g_pMiniGame->m_cObjManager.m_pWeaponParams[m_anIndices[0]].m_nColumn16);
+        CMGWeaponParams* pWeaponParams = g_pMiniGame->m_cObjManager.m_pWeaponParams;
+        m_lblName.m_cText.SetStrRef(pWeaponParams[m_anIndices[0]].m_nColumn16);
         CGuiExtent cExtent = m_lblName.m_cExtent;
         int nBorder = m_lblName.m_cBorder.m_cParams.GetBorderDim();
         cExtent.m_nWidth = m_lblName.m_cText.GetIdealWidth(1) + 2 * nBorder;

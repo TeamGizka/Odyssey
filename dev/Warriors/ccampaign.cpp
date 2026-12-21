@@ -641,8 +641,10 @@ int CCampaign::New()
         if (pPlayer)
         {
             pPlayer->HealFocusToFull();
-            pPlayer->SetHealth((float)pPlayer->GetHealthBase(), FALSE);
-            pPlayer->SetChi((float)pPlayer->GetChiBase(), FALSE);
+            unsigned long nHealth = pPlayer->GetHealthBase();
+            pPlayer->SetHealth((float)nHealth, FALSE);
+            unsigned long nChi = pPlayer->GetChiBase();
+            pPlayer->SetChi((float)nChi, FALSE);
         }
     }
     else
@@ -1060,8 +1062,6 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
         UpdateScreen(FALSE, bPresent); \
     }
 
-//
-//
 //
 //
 //
