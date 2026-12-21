@@ -934,7 +934,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
                         CExoLocString lsNoText;
                         CResRef cNoSoundBank;
                         int nStart = g_pAppBase->GetCampaign()->m_nConversationHistoryStart;
-                        for (int nEntry = 0; nEntry < nHistory; nEntry++)
+                        for (unsigned int nEntry = 0; nEntry < nHistory; nEntry++)
                         {
                             if (pGFF->AddListElement(&cHistoryStruct, &cHistoryList, nEntry))
                             {
@@ -1940,7 +1940,7 @@ BOOL CCampaign::SaveJadeMaster()
 
     int nNumber;
     DeleteOldestAutoSave(nNumber);
-    sSaveName = CExoString("Msav ") + CExoString(nNumber);
+    sSaveName = CExoString("Msav ") + nNumber;
     STR_RES strRes;
     unsigned int nHours;
     unsigned int nMinutes;

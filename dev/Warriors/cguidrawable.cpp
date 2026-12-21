@@ -779,10 +779,11 @@ void CGuiBorder::FillTile(int nHeight, int nWidth, int nX, int nY,
             fTilesY = (float)nHeight / nImageHeight;
         }
 
+        bool bRotateCentered = m_bRotateCentered;
         AurGUIDrawData cData;
         cData.SetExtent(nX, nY, nWidth, nHeight);
         cData.SetTiles(fTilesX, fTilesY);
-        cData.SetTransforms(0, m_cParams.m_fRotation, m_bRotateCentered);
+        cData.SetTransforms(0, m_cParams.m_fRotation, bRotateCentered);
         cData.SetColor(vColor, fAlpha);
         cData.m_bSplitHalves = m_cParams.m_b6VertexPoly != 0;
         cData.m_bBuffered = true;
@@ -796,23 +797,33 @@ void CGuiBorder::FillCenter(int nHeight, int nWidth, int nX, int nY,
     int nImageWidth = m_pFillImage->GetImageWidth();
     int nImageHeight = m_pFillImage->GetImageHeight();
 
+    float fRotation = m_cParams.m_fRotation;
+    bool bRotateCentered = m_bRotateCentered;
     AurGUIDrawData cData;
-    cData.SetTransforms(0, m_cParams.m_fRotation, m_bRotateCentered);
+    cData.SetTransforms(0, fRotation, bRotateCentered);
     cData.SetColor(vColor, fAlpha);
     cData.m_bSplitHalves = m_cParams.m_b6VertexPoly != 0;
     if (nImageWidth < nWidth)
     {
-        cData.SetExtent(nX + (nWidth - nImageWidth) / 2,
-                        nImageHeight < nHeight ? nY + (nHeight - nImageHeight) / 2 : nY,
-                        nImageWidth,
-                        nImageHeight < nHeight ? nImageHeight : nHeight);
+        if (nImageHeight < nHeight)
+        {
+            cData.SetExtent(nX + (nWidth - nImageWidth) / 2, nY + (nHeight - nImageHeight) / 2, nImageWidth, nImageHeight);
+        }
+        else
+        {
+            cData.SetExtent(nX + (nWidth - nImageWidth) / 2, nY, nImageWidth, nHeight);
+        }
     }
     else
     {
-        cData.SetExtent(nX,
-                        nImageHeight < nHeight ? nY + (nHeight - nImageHeight) / 2 : nY,
-                        nWidth,
-                        nImageHeight < nHeight ? nImageHeight : nHeight);
+        if (nImageHeight < nHeight)
+        {
+            cData.SetExtent(nX, nY + (nHeight - nImageHeight) / 2, nWidth, nImageHeight);
+        }
+        else
+        {
+            cData.SetExtent(nX, nY, nWidth, nHeight);
+        }
     }
     m_pFillImage->Draw(cData);
 }
@@ -1288,17 +1299,6 @@ int CGuiScene::m_nActiveLayoutRefCount[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
 int CGuiScene::m_nNumActiveLayouts;
 CExoString CGuiScene::m_szActiveLayouts[GUI_SCENE_MAX_ACTIVE_LAYOUTS];
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

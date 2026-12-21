@@ -61,7 +61,7 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
     if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         CGuiButton* pButton = m_btnBack.AsButton();
-        pButton->m_cText.m_cParams.SetStrRef(0x1C236);
+        pButton->m_cText.SetStrRef(0x1C236);
     }
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, pBackHandler);
     m_btnBack.AddEvent(GUIEVENT_SELECT, this, pBackHandler);
@@ -135,7 +135,7 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
 
             CGuiButton* pButton = new CGuiButton();
             pButton->Initialize(cExtent, (CGuiButton*)pProto);
-            pButton->m_cText.m_cParams.SetStrRef(aButtonStrRefOptions[nOption]);
+            pButton->m_cText.SetStrRef(aButtonStrRefOptions[nOption]);
             cExtent.m_nHeight = 25;
             pButton->SetExtent(cExtent);
             if (Kiosk)

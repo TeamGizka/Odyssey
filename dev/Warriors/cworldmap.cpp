@@ -1077,7 +1077,7 @@ void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
         m_lMapNotes[nLabel].m_cBorder.m_cParams.SetFillImage("ui_mp_plot", 0);
         AddControl(&m_lMapNotes[nLabel]);
     }
-    for (int nLabel = 0; nLabel < m_lMapNotes.num; nLabel++)
+    for (unsigned int nLabel = 0; nLabel < m_lMapNotes.num; nLabel++)
         m_lMapNotes[nLabel].m_bEnabled = FALSE;
 }
 
@@ -1098,7 +1098,7 @@ void CPanelWorldMap::DisplayAreaMap(int bShow, int bAnimate, int nArea)
                 m_lblAreaMap.m_cBorder.m_cParams.m_fRotation = 180.0f;
             m_lblAreaMap.m_cBorder.m_bShrinkFill = TRUE;
             m_lblTextNA.SetEnabledFlag(!m_lAreas[nArea]->m_cAreaMap.IsValid());
-            m_lblTitleArea.m_cText.m_cParams.SetStrRef(m_lAreas[nArea]->m_nNameStrRef);
+            m_lblTitleArea.m_cText.SetStrRef(m_lAreas[nArea]->m_nNameStrRef);
             m_lblAreaMap.m_cEventScheduler.AddEventMove(m_lblAreaMap.m_cExtent, cExtent, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_lblAreaMap.m_cEventScheduler.AddEventMove(cExtent, m_cAreaMapExtent, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_lblAreaMap.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
@@ -1122,8 +1122,7 @@ void CPanelWorldMap::DisplayAreaMap(int bShow, int bAnimate, int nArea)
                 }
             }
             m_btnLegend.m_cEventScheduler.AddEventFade(0.3f, 1.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
-            m_btnLegend.m_bIgnoreMouse = FALSE;
-            m_btnLegend.m_bMouseClicks = TRUE;
+            m_btnLegend.SetMouseFlags(FALSE, TRUE);
             m_btnLegend.m_bHilightOnOver = TRUE;
             m_btnLegend.m_bSelectable = FALSE;
             m_btnBack.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnToggle);
@@ -2370,6 +2369,7 @@ void CPanelWorldMap::OnErrorMessageConfirmation(CGuiControl* pControl, long nPar
 //
 //
 
+//
 //
 //
 // PC 0x0058D0F0

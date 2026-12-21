@@ -1883,7 +1883,7 @@ Part* FindPart(Part* pPart, char* sName)
         return 0;
     if (stricmp(pPart->Name(), sName) == 0)
         return pPart;
-    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    for (unsigned int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
     {
         Part* pChild = pPart->m_lstChildren[i];
         Part* pFound = FindPart(pChild, sName);

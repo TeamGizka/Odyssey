@@ -100,38 +100,38 @@ BOOL CGuiExtent::Contains(int nX, int nY) const
 // PC 0x0051B770
 CGuiObject* CGuiObject::HitCheckMouse(int nX, int nY)
 {
-    if (nX < m_cExtent.m_nLeft || nX > m_cExtent.m_nWidth + m_cExtent.m_nLeft ||
-        nY < m_cExtent.m_nTop || nY > m_cExtent.m_nHeight + m_cExtent.m_nTop)
+    if (nX < m_cExtent.m_nLeft || nX > m_cExtent.GetRight() ||
+        nY < m_cExtent.m_nTop || nY > m_cExtent.GetBottom())
     {
         return NULL;
     }
-    if (g_psDebugHitNames == NULL || g_nDebugHitNames >= g_nMaxDebugHitNames)
+    if (g_psDebugHitNames != NULL && g_nDebugHitNames < g_nMaxDebugHitNames)
     {
-        return this;
-    }
-    if (!m_sTag.IsEmpty())
-    {
-        g_psDebugHitNames[g_nDebugHitNames++] = m_sTag;
-        return this;
-    }
-    if (AsCGuiControl() != NULL)
-    {
-        if (AsCGuiControl()->AsButton() != NULL)
+        if (!m_sTag.IsEmpty())
         {
-            g_psDebugHitNames[g_nDebugHitNames++] =
-                AsCGuiControl()->AsButton()->m_cText.m_cParams.m_sText;
-            return this;
+            g_psDebugHitNames[g_nDebugHitNames] = m_sTag;
         }
-        if (AsCGuiControl()->AsLabel() != NULL)
+        else if (AsCGuiControl() == NULL)
         {
-            g_psDebugHitNames[g_nDebugHitNames++] =
-                AsCGuiControl()->AsLabel()->m_cText.m_cParams.m_sText;
-            return this;
+            g_psDebugHitNames[g_nDebugHitNames] = "???";
         }
+        else if (AsCGuiControl()->AsButton() != NULL)
+        {
+            g_psDebugHitNames[g_nDebugHitNames] = AsCGuiControl()->AsButton()->m_cText.m_cParams.m_sText;
+        }
+        else if (AsCGuiControl()->AsLabel() != NULL)
+        {
+            g_psDebugHitNames[g_nDebugHitNames] = AsCGuiControl()->AsLabel()->m_cText.m_cParams.m_sText;
+        }
+        else
+        {
+            g_psDebugHitNames[g_nDebugHitNames] = "???";
+        }
+        g_nDebugHitNames++;
     }
-    g_psDebugHitNames[g_nDebugHitNames++] = "";
     return this;
 }
+//
 // PC 0x0051D150
 CGuiPanel::CGuiPanel(CGuiManager* pManager)
 {
@@ -313,17 +313,20 @@ void CGuiPanel::AddEvent(int nEvent, CGuiObject* pObject, PFNGUIEVENT pHandler)
     CGuiControlEvent cEvent;
     int nEvents = m_lEvents.num;
 
-    cEvent.m_pObject = pObject;
-    cEvent.m_pHandler = pHandler;
-    cEvent.m_nEvent = nEvent;
     for (int i = 0; i < nEvents; i++)
     {
-        if (m_lEvents[i].m_nEvent == nEvent)
+        cEvent = m_lEvents[i];
+        if (cEvent.m_nEvent == nEvent)
         {
+            cEvent.m_pObject = pObject;
+            cEvent.m_pHandler = pHandler;
             m_lEvents[i] = cEvent;
             return;
         }
     }
+    cEvent.m_pObject = pObject;
+    cEvent.m_pHandler = pHandler;
+    cEvent.m_nEvent = nEvent;
     m_lEvents.Add(cEvent);
 }
 // PC 0x0051C500
@@ -482,9 +485,6 @@ void CGuiPanel::Draw(float fElapsed)
         }
     }
 }
-//
-//
-//
 //
 //
 //
