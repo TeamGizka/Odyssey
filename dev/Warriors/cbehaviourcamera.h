@@ -22,7 +22,13 @@ public:
     virtual void UpdateShake(float fTimeStep);
     virtual void ResetPosition();
 
-    unsigned char m_pReserved20[36];        // +20, not named yet
+    void Shake(int nShakeType, int nDelay, int nDuration);
+    BOOL IsShakeTimed() { return m_nShakeDelay == 0 && m_nShakeDuration != 0; }
+
+    int m_nShakeType;                       // +20
+    int m_nShakeDelay;                      // +24
+    int m_nShakeDuration;                   // +28
+    unsigned char m_pReserved32[24];        // +32, not named yet
 };
 
 ///////////////////////////////////////////////////////////////////////////////
