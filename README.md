@@ -31,6 +31,8 @@ The folders and file names are those the executable records for its sources (`..
   and `Common7`); the preset takes the compiler, `nmake`, headers and libraries from there.
 - DirectX SDK, February 2006 (the release whose D3DX library is `d3dx9_29`). Set the environment variable
   `DXSDK_DIR` to its directory (the one that holds `Include` and `Lib`), as the SDK's own installer does.
+- To link the executable: the import library of Bink 1.6 (`binkw32.lib`) and of the Vorbis file library
+  (`vorbisfile.lib`). Set `BINKSDK_DIR` and `VORBIS_DIR` to the directories that hold them.
 - Python 3 and your own copy of `JadeEmpire.exe` (file version 1.0.0.0), for its icon and cursors, extracted once:
 
   ```
@@ -45,9 +47,14 @@ The folders and file names are those the executable records for its sources (`..
 ```
 set VS2003_ROOT=C:\path\to\Microsoft Visual Studio .NET 2003
 set DXSDK_DIR=C:\path\to\Microsoft DirectX SDK (February 2006)
+set BINKSDK_DIR=C:\path\to\Bink SDK
+set VORBIS_DIR=C:\path\to\Vorbis
 cmake --preset vc71
 cmake --build --preset vc71
 ```
+
+The result is `build/dev/Warriors/Ship/JadeEmpire.exe`: the original project wrote to `Warriors\Ship` as well. Without the
+extracted resources or one of the two import libraries the build ends with the libraries of the projects.
 
 Each source is compiled in its own directory as `.\file.cpp`, the way the original project build named it, with
 `/O2 /GS /EHsc /ML`; projects built for the Pentium 4 add `/G7`.
