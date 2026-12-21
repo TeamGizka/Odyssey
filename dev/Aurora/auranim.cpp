@@ -389,8 +389,238 @@ bool DCTestLozengeCollide(float fAngle, float* pfOffsets, float fOffset, float* 
     }
     return true;
 }
-// TODO 0x00601090 PartDanglyBone::RotateOutOfCollisionSphere
-// TODO 0x00601950 PartDanglyBone::RotateOutOfCollisionCapsule
+
+// PC 0x00601090
+int PartDanglyBone::RotateOutOfCollisionSphere(PartCollision* pCollision, const Vector& vPosition, const Vector& vStart, const Vector& vEnd, float fLength, float* pfAngle)
+{
+    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
+    Vector vDelta;
+    float fBoneRadius = pNode->m_fRadius;
+    float fRadius = pCollision->GetClothRadius() + fBoneRadius;
+    float fRadiusSquared = fRadius * fRadius;
+    float fBoneLength = pNode->m_fLength;
+    Vector vBoneEnd;
+    vBoneEnd = fBoneLength * vStart + vPosition;
+    float fBoneLengthSquared = fBoneLength * fBoneLength;
+    Vector vCenter;
+    vCenter = pCollision->GetCenter();
+    Vector vDistance;
+    vDistance = vBoneEnd - vCenter;
+    if (!(vDistance * vDistance <= fRadiusSquared))
+    {
+        *pfAngle = 0.0f;
+        return 0;
+    }
+
+    vDelta = vPosition - vCenter;
+    float fDistance = magnitude(vDelta);
+    Vector vDirection;
+    if (fDistance != 0.0f)
+    {
+        vDirection = vDelta / fDistance;
+    }
+    else
+    {
+        vDirection = vStart;
+    }
+    Vector vOut;
+    vOut = vDirection - (vDirection * vEnd) * vEnd;
+    vOut = vOut * fBoneLength + vPosition;
+    if (magnitudesqr(vOut - vCenter) >= fRadiusSquared)
+    {
+        Vector vBone = vStart;
+        Vector vPerpendicular;
+        vPerpendicular = cross(vEnd, vStart);
+        float fBone = vBone * vDirection;
+        float fPerpendicular = vPerpendicular * vDirection;
+        float fAngle = 1000.0f;
+        float fTarget = (fRadiusSquared - fDistance * fDistance - fBoneLengthSquared) / (2.0f * (fDistance * fBoneLength));
+        if (fPerpendicular == 0.0f)
+        {
+            float fCos = fTarget / fBone;
+            if (fCos < -1.0f)
+            {
+                fCos = -1.0f;
+            }
+            else if (fCos > 1.0f)
+            {
+                fCos = 1.0f;
+            }
+            fAngle = atan2f(sqrtf(1.0f - fCos * fCos), fCos);
+            if (fAngle < 0.0f)
+            {
+                fAngle += 6.2831855f;
+            }
+        }
+        else
+        {
+            float fSum = fPerpendicular * fPerpendicular + fBone * fBone;
+            float fRoot = fSum - fTarget * fTarget;
+            if (!(fRoot > 0.0f))
+            {
+                fRoot = 0.0f;
+            }
+            float fSign = 1.0f;
+            fRoot = sqrtf(fRoot);
+            for (int nRoot = 0; nRoot < 2; ++nRoot)
+            {
+                float fCos = (fSign * fPerpendicular * fRoot + fTarget * fBone) / fSum;
+                if (fCos > -1.01f && fCos < 1.01f)
+                {
+                    if (fCos < -1.0f)
+                    {
+                        fCos = -1.0f;
+                    }
+                    else if (fCos > 1.0f)
+                    {
+                        fCos = 1.0f;
+                    }
+                    float fSin = sqrtf(1.0f - fCos * fCos);
+                    if ((fTarget - fCos * fBone) / fPerpendicular < 0.0f)
+                    {
+                        fSin = -fSin;
+                    }
+                    float fRootAngle = atan2f(fSin, fCos);
+                    if (fRootAngle < 0.0f)
+                    {
+                        fRootAngle += 6.2831855f;
+                    }
+                    if (fRootAngle < fAngle)
+                    {
+                        fAngle = fRootAngle;
+                    }
+                }
+                fSign *= -1.0f;
+            }
+        }
+        if (fAngle <= fLength && fAngle >= 0.0f)
+        {
+            vBoneEnd = cosf(fAngle) * vBone + sinf(fAngle) * vPerpendicular;
+            vDistance = vBoneEnd - vCenter;
+            if (!(vDistance * vDistance <= fRadiusSquared))
+            {
+                *pfAngle = fAngle;
+                return 0;
+            }
+            float fHigh = fAngle + 0.0087266462f < fLength ? fAngle + 0.0087266462f : fLength;
+            vBoneEnd = cosf(fHigh) * vBone + sinf(fHigh) * vPerpendicular;
+            vDistance = vBoneEnd - vCenter;
+            if (!(vDistance * vDistance <= fRadiusSquared))
+            {
+                float fLow = fAngle;
+                while (fLow + 0.00017453292f < fHigh)
+                {
+                    fAngle = (fLow + fHigh) * 0.5f;
+                    vBoneEnd = cosf(fAngle) * vBone + sinf(fAngle) * vPerpendicular;
+                    vDistance = vBoneEnd - vCenter;
+                    if (!(vDistance * vDistance <= fRadiusSquared))
+                    {
+                        fHigh = fAngle;
+                    }
+                    else
+                    {
+                        fLow = fAngle;
+                    }
+                }
+                *pfAngle = fHigh;
+                return 0;
+            }
+        }
+    }
+    return 2;
+}
+
+// PC 0x00601950
+int PartDanglyBone::RotateOutOfCollisionCapsule(PartCollisionCapsule* pCollision, const Vector& vPosition, const Vector& vStart, const Vector& vEnd, float fLength, float* pfAngle)
+{
+    Vector vSide;
+    Vector vCapsule;
+    Vector vBone;
+    Vector vDelta;
+    vCapsule = *pCollision->GetEnd2() - pCollision->m_vCenter;
+    float fCapsuleLength = magnitude(vCapsule);
+    if (fCapsuleLength < 0.001f)
+    {
+        return RotateOutOfCollisionSphere(pCollision, vPosition, vStart, vEnd, fLength, pfAngle);
+    }
+    vCapsule /= fCapsuleLength;
+    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
+    float fBoneLength = pNode->m_fLength;
+    float fBoneRadius = pNode->m_fRadius;
+    float fRadius = pCollision->GetClothRadius() + fBoneRadius;
+    vBone = vStart;
+    Vector vPerpendicular;
+    vPerpendicular = cross(vEnd, vBone);
+    vDelta = vPosition - pCollision->m_vCenter;
+    normalizedcross(vSide, vCapsule, vDelta);
+    Vector vOther;
+    vOther = cross(vSide, vCapsule);
+    float fDeltaCapsule = vDelta * vCapsule;
+    float fDeltaOther = vDelta * vOther;
+    float fBoneOther = vBone * vOther;
+    float fBoneSide = vBone * vSide;
+    float fBoneCapsule = vBone * vCapsule;
+    float fPerpendicularOther = vPerpendicular * vOther;
+    float fPerpendicularSide = vPerpendicular * vSide;
+    float fPerpendicularCapsule = vPerpendicular * vCapsule;
+    float fRadiusSquared = fRadius * fRadius;
+    float fLow = 0.0f;
+    bool bFound = false;
+    bool bLast = false;
+    float fAngle = 0.08726646f;
+    do
+    {
+        if (fAngle >= fLength)
+        {
+            fAngle = fLength;
+            bLast = true;
+        }
+        float fCos = cosf(fAngle);
+        float fSin = sinf(fAngle);
+        float fOther = (fPerpendicularOther * fSin + fCos * fBoneOther) * fBoneLength + fDeltaOther;
+        float fSide = (fPerpendicularSide * fSin + fCos * fBoneSide) * fBoneLength;
+        float fAlong = (fSin * fPerpendicularCapsule + fCos * fBoneCapsule) * fBoneLength + fDeltaCapsule;
+        fSide *= fSide;
+        fOther *= fOther;
+        if (fOther + fSide >= fRadiusSquared ||
+            (fAlong < 0.0f && fAlong * fAlong + fOther + fSide >= fRadiusSquared) ||
+            (fAlong > fCapsuleLength && (fAlong - fCapsuleLength) * (fAlong - fCapsuleLength) + fOther + fSide >= fRadiusSquared))
+        {
+            bFound = true;
+            bLast = true;
+        }
+        fAngle += 0.08726646f;
+    } while (!bLast);
+    if (!bFound)
+    {
+        return 2;
+    }
+
+    float fHigh = fAngle;
+    while (fLow + 0.0017453292f < fHigh)
+    {
+        fAngle = (fHigh + fLow) * 0.5f;
+        float fCos = cosf(fAngle);
+        float fSin = sinf(fAngle);
+        float fOther = (fPerpendicularOther * fSin + fCos * fBoneOther) * fBoneLength + fDeltaOther;
+        float fSide = (fPerpendicularSide * fSin + fCos * fBoneSide) * fBoneLength;
+        float fAlong = (fSin * fPerpendicularCapsule + fCos * fBoneCapsule) * fBoneLength + fDeltaCapsule;
+        fSide *= fSide;
+        fOther *= fOther;
+        if (fOther + fSide >= fRadiusSquared ||
+            (fAlong < 0.0f && fAlong * fAlong + fOther + fSide >= fRadiusSquared) ||
+            (fAlong > fCapsuleLength && (fAlong - fCapsuleLength) * (fAlong - fCapsuleLength) + fOther + fSide >= fRadiusSquared))
+        {
+            fHigh = fAngle;
+        }
+        else
+        {
+            fLow = fAngle;
+        }
+    }
+    *pfAngle = fHigh;
+    return 0;
+}
 // TODO 0x00601EF0 PartDanglyBone::RotateOutOfCollisionLozenge
 
 // PC 0x00602780
