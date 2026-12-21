@@ -435,14 +435,15 @@ int CCombatAI::SelectIndexUsingCDF(float* pfCDF, int nCount)
     }
     while (fRandom <= 0.0f);
 
-    if (fRandom > pfCDF[0])
+    if (fRandom <= pfCDF[0])
     {
-        for (int nIndex = 1; nIndex < nCount; nIndex++)
+        return 0;
+    }
+    for (int nIndex = 1; nIndex < nCount; nIndex++)
+    {
+        if (fRandom > pfCDF[nIndex - 1] && fRandom <= pfCDF[nIndex])
         {
-            if (fRandom > pfCDF[nIndex - 1] && fRandom <= pfCDF[nIndex])
-            {
-                return nIndex;
-            }
+            return nIndex;
         }
     }
     return 0;

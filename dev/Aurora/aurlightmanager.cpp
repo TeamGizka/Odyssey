@@ -561,16 +561,14 @@ void LightManager::SetupVolumeAffectingLights(const Vector& vPosition, float fRa
     for (int i = 0; i < m_lstSceneLocalLights.m_nCount; i++)
     {
         PartLight* pLight = m_lstSceneLocalLights[i];
-        float fDistanceX = fabsf(pLight->m_vWorldPosition.m_fX - vPosition.m_fX);
-        if (fDistanceX - pLight->m_fRadius <= fRadius + fRadius)
+        float fDistanceX = AbsoluteValue(pLight->m_vWorldPosition.m_fX - vPosition.m_fX);
+        float fDistanceY = AbsoluteValue(pLight->m_vWorldPosition.m_fY - vPosition.m_fY);
+        if (fDistanceX - pLight->m_fRadius > fRadius + fRadius || fDistanceY - pLight->m_fRadius > fRadius + fRadius)
         {
-            float fDistanceY = fabsf(pLight->m_vWorldPosition.m_fY - vPosition.m_fY);
-            if (fDistanceY - pLight->m_fRadius <= fRadius + fRadius)
-            {
-                m_lstVolumeLights.Add(pLight);
-                pLight->m_fPriorityValue = (fDistanceY * fDistanceY + fDistanceX * fDistanceX) / pLight->m_fRadius;
-            }
+            continue;
         }
+        m_lstVolumeLights.Add(pLight);
+        pLight->m_fPriorityValue = (fDistanceY * fDistanceY + fDistanceX * fDistanceX) / pLight->m_fRadius;
     }
 }
 // PC 0x0064D0A0

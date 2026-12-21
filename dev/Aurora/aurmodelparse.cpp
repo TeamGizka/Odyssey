@@ -254,10 +254,10 @@ void Parse(char* sText, AABB*& pAABB)
             Vector vRight = pAABB->m_pRightChild->m_vMinimum +
                             pAABB->m_pRightChild->m_vMaximum;
             Vector vDelta = vRight - vLeft;
-            if (fabs(vDelta.m_fX) > fabs(vDelta.m_fY) &&
-                fabs(vDelta.m_fX) > fabs(vDelta.m_fZ))
+            if (AbsoluteValue(vDelta.m_fX) > AbsoluteValue(vDelta.m_fY) &&
+                AbsoluteValue(vDelta.m_fX) > AbsoluteValue(vDelta.m_fZ))
                 pAABB->m_nSplitMask = vDelta.m_fX > 0.0f ? 1 << AABB::POSITIVE_X : 1 << AABB::NEGATIVE_X;
-            else if (fabs(vDelta.m_fY) > fabs(vDelta.m_fZ))
+            else if (AbsoluteValue(vDelta.m_fY) > AbsoluteValue(vDelta.m_fZ))
                 pAABB->m_nSplitMask = 1 << (vDelta.m_fY > 0.0f ?
                     AABB::POSITIVE_Y : AABB::NEGATIVE_Y);
             else

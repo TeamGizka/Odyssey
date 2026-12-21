@@ -113,16 +113,16 @@ Vector WindManager::pointSourceWindVector(const Vector& vPosition)
     for (int i = 0; i < m_lstPointSourceWinds.m_nCount; i++)
     {
         vOffset = vPosition - m_lstPointSourceWinds[i].m_vPosition;
-        fDistance = (vOffset.m_fX < 0.0f) ? -vOffset.m_fX : vOffset.m_fX;
+        fDistance = AbsoluteValue(vOffset.m_fX);
 
-        if (fabs(vOffset.m_fY) > fDistance)
+        if (AbsoluteValue(vOffset.m_fY) > fDistance)
         {
-            fDistance = (vOffset.m_fY < 0.0f) ? -vOffset.m_fY : vOffset.m_fY;
+            fDistance = AbsoluteValue(vOffset.m_fY);
         }
 
-        if (fabs(vOffset.m_fZ) > fDistance)
+        if (AbsoluteValue(vOffset.m_fZ) > fDistance)
         {
-            fDistance = (vOffset.m_fZ < 0.0f) ? -vOffset.m_fZ : vOffset.m_fZ;
+            fDistance = AbsoluteValue(vOffset.m_fZ);
         }
 
         if (fDistance < m_lstPointSourceWinds[i].m_fParameter0)

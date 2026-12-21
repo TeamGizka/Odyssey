@@ -1484,7 +1484,7 @@ void MdlNodeDanglyBone::InternalPostProcess(int nPass, MdlNode* pRoot)
 // PC 0x005A1250
 void Gob::SetModAlpha(float fAlpha)
 {
-    if (fAlpha < 0.0f || !(fAlpha <= 1.0f))
+    if (!(0.0f <= fAlpha && fAlpha <= 1.0f))
     {
         char sBuffer[256];
         safesprintf(sBuffer, 256, "Gameside is setting modalpha to invalid value %f.", fAlpha);
