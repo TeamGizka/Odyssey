@@ -33,6 +33,8 @@ public:
     void HandleInput(float fMoveX, float fMoveY, const CActionTrigger* pTrigger, float fTimeStep);
     void Activate(CCameraParameters* pParameters, CAurObject* pCamera, CAurObject* pTarget, int bReset);
 
+    // PC 0x004F2090
+    void SetTarget(CAurObject* pTarget) { if (m_pTarget) { m_pTarget.RemovePointer(); } m_pTarget.m_pObject = NULL; m_pTarget = pTarget; }
     SafePointer<CAurObject> m_pTarget;      // +56
     CAurObject* m_pCamera;                  // +60
     float m_fTargetHeight;                  // +64, added to the position of the target

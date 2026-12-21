@@ -4,7 +4,7 @@
 #include "exobase.h"
 #include "exoresman.h"
 
-class CAnimBaseHead;
+class CAnimBaseHead; class CAurObject;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CCreatureAppearance
@@ -19,7 +19,7 @@ public:
 
     int EnableHalfShadows();
     int EnableFullShadows();
-    int GetCameraFollowPart();
+    CAurObject* GetCameraFollowPart();
     float GetHeight();
     void SetSkeletonType(const CExoString& sSkeleton);
     BOOL CreateSpawnCrust(int bCreate);
@@ -30,15 +30,15 @@ public:
 
     CAnimBaseHead* m_pAnimBase;             // +0
     int m_nAppearance;                      // +4
-    unsigned char m_pReserved8[8];          // +8, not named yet
+    int m_nHeadAppearance; int m_nReserved12; // +8, +12 not named yet
     float m_fVisualEffectScale;             // +16
     CResRef m_cSkeleton;                    // +20
-    unsigned char m_pReserved36[4];         // +36, not named yet
+    int m_bFullShadows;                     // +36
     int m_nSkeletonRow;                     // +40, the row of the bone names
-    unsigned char m_pReserved44[4];         // +44, not named yet
+    int m_nSpawnCrust;                      // +44, -1 without one
     float m_fRunAcceleration;               // +48
     float m_fRunSpeed;                      // +52
-    unsigned char m_pReserved56[8];         // +56, not named yet
+    float m_fReserved56; float m_fReserved60; // +56, +60 not named yet
     float m_fCombatSlowSpeed;               // +64
     float m_fWalkSpeed;                     // +68
     float m_fInjuredSpeed;                  // +72

@@ -32,11 +32,15 @@ public:
     virtual BOOL IsCMoveDataCreature() { return FALSE; }
     virtual void SetDesiredVelocity(const Vector& vVelocity) { m_vDesiredVelocity = vVelocity; }
     virtual int GetBlockingMaterialMask() { return m_nBlockingMaterialMask; }
+    // PC 0x0045BF00
     virtual int GetNonBlockingMaterialMask() { return m_nNonBlockingMaterialMask; }
+    // PC 0x0045BF70
     virtual void ApplyNewValuesToObject(const Vector& vPosition, const Vector& vOrientation, const Vector& vVelocity) { m_vPosition = vPosition; }
     virtual BOOL UseOwnRules() { return FALSE; }
+    // PC 0x0045BF10
     virtual int GetTestTriggers() { return m_bTestTriggers; }
     virtual void SetTestTriggers(int bTestTriggers) { m_bTestTriggers = TRUE; }
+    // PC 0x0045BF30
     virtual void SetBlockingMaterialMask(int nMask) { m_nBlockingMaterialMask = nMask; }
     virtual void SetNonBlockingMaterialMask(int nMask) { m_nNonBlockingMaterialMask = nMask; }
     virtual BOOL ShouldPreventJitter() const { return FALSE; }

@@ -32,6 +32,7 @@ public:
 class CMoveStorage
 {
 public:
+    CMoveStorage();
     int m_nReserved0;                       // +0, not named yet
     int m_nReserved4;                       // +4, not named yet
     int GetPreviousMove() { return m_nPreviousMove < 0 ? MOVE_ANY : m_nPreviousMove; }
@@ -46,7 +47,6 @@ public:
     int m_nReserved40;                      // +40, not named yet
     int m_nUnlockLevel;                     // +44
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CStyleStorage

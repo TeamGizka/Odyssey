@@ -21,7 +21,7 @@ class CStyleDescriptor;
 class CCameraCombat;
 class CAurBehavior;
 class CInputTypeManager;
-class CCamTransitionManager;
+class CCamTransitionManager; class CCameraKingdom; class CCameraTrackFollower; class CCameraFirstPerson; class CFlyCamera; class CCameraTransition;
 
 #define PLAYER_NUM_HENCHMEN 13
 
@@ -124,17 +124,17 @@ public:
     void InitiateTransition(int nType, CCameraParameters* pParameters);
     void StartCombatEndTransition(CPlayerCreature* pPlayer);
     void SetPreviousPosition();
-    void ReAttachPlayer();
+    void ReAttachPlayer(); void EndTransition(); int CheckCombatCamera(int nType, CPlayerCreature* pPlayer);
 
     int m_nCameraType;                      // +0, the BEHAVIOUR_TYPE_ in use
-    unsigned char m_pReserved4[12];         // +4, not named yet
+    int m_nReserved4; CCameraParameters* m_pParameters; bool m_bReserved12; bool m_bReserved13; bool m_bReserved14; // +4 to +14, +4 and the flags not named yet
     CCameraCombat* m_pCombatCamera;         // +16
-    CAurBehavior* m_pExploreCamera;         // +20
-    CAurBehavior* m_pTrackFollowerCamera;   // +24
+    CCameraKingdom* m_pExploreCamera;         // +20
+    CCameraTrackFollower* m_pTrackFollowerCamera;   // +24
     CAurBehavior* m_pDialogCamera;          // +28
-    CAurBehavior* m_pFirstPersonCamera;     // +32
-    CAurBehavior* m_pFixedCamera;           // +36
-    CAurBehavior* m_pOrbitCamera;           // +40
+    CCameraFirstPerson* m_pFirstPersonCamera;     // +32
+    CFlyCamera* m_pFixedCamera;           // +36
+    CCameraTransition* m_pOrbitCamera;           // +40
     CInputTypeManager* m_pTransitionInput;  // +44
     Vector m_vPreviousCameraPosition;       // +48
     Vector m_vPreviousPlayerPosition;       // +60
@@ -142,7 +142,7 @@ public:
     int m_nReserved76;                      // +76, not named yet
     int m_bInvulnerable;                    // +80
     int m_nReserved84;                      // +84, not named yet
-    int m_bLockCamera;                      // +88
+    int m_bLockCamera; int m_nReserved92;   // +88, +92 not named yet
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -256,7 +256,7 @@ public:
     int GetAlignmentAnimation(int);
     void DoIdleEffect(int nAnimation);
     void SetTargetLock(int bLock);
-    int EnableCamAutoOrbit(int);
+    void EnableCamAutoOrbit(int nOrbitTarget);
     void UpdateHeartbeatFeedback();
     void StopHeartbeatFeedback();
     void LockCurrentHenchman(int bLock);

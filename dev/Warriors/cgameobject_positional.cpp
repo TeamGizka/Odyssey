@@ -6,6 +6,12 @@
 
 #include "cgameobject.h"
 #include "resgff.h"
+#include "cappbase.h"
+#include "ccampaign.h"
+#include "carea.h"
+
+// The height an area gives for a place without ground
+#define AREA_NO_HEIGHT      -1000.0f
 
 // PC 0x004E26C0
 CGameObject_Positional::CGameObject_Positional()
@@ -39,7 +45,23 @@ void CGameObject_Positional::SetPosition(const Vector& vPosition)
 }
 
 //
-// CGameObject_Positional::SetPositionWithHeightCheck (0x004E27D0) is written with the campaign and area classes
+// PC 0x004E27D0
+void CGameObject_Positional::SetPositionWithHeightCheck(const Vector& vPosition, CArea* pArea)
+{
+    Vector vNewPosition = vPosition;
+    if (g_pAppBase->GetCampaign()->GetActiveArea() == pArea)
+    {
+        if (pArea)
+        {
+            vNewPosition.m_fZ = pArea->ComputeHeight(vNewPosition, TRUE, FALSE);
+        }
+        if (vNewPosition.m_fZ == AREA_NO_HEIGHT)
+        {
+            vNewPosition.m_fZ = m_vPosition.m_fZ;
+        }
+        SetPosition(vNewPosition);
+    }
+}
 //
 
 // PC 0x004E2860

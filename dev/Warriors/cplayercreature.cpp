@@ -44,6 +44,8 @@
 #include "../Aurora/aurbehavior.h"
 #include "../Aurora/aurcamera.h"
 #include "cbehaviourcamera.h"
+#include "ccamerakingdom.h"
+#include "ccreatureappearance.h"
 #include "../exosound/exosound.h"
 #include "../script/script.h"
 #include "ccombatanimation.h"
@@ -75,6 +77,9 @@
 #define STYLE_SWITCH_STAT_NONE 4
 
 // the texts over the player who lacks the chi or the focus for a style
+// The seconds without input after which the camera begins to turn around the player
+#define PLAYER_IDLE_TIME                7.0f
+
 #define FLOATY_TYPE_NO_CHI              14
 #define FLOATY_TYPE_NO_FOCUS            15
 #define TLK_STRREF_NOT_ENOUGH_CHI       113474
@@ -154,7 +159,20 @@ void CPlayerCreature::Init()
 
 //
 
-// TODO 0x004F4ED0 CCamTransitionManager::ReAttachPlayer()
+// PC 0x004F4ED0
+void CCamTransitionManager::ReAttachPlayer()
+{
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pPlayer && pPlayer->m_pAppearance && pPlayer->m_pAppearance->GetCameraFollowPart())
+    {
+        m_pCombatCamera->SetTargets(pPlayer->m_oidSelf, CObjectId::INVALID_OID, TRUE);
+        m_pExploreCamera->SetTarget(pPlayer->m_pAppearance->GetCameraFollowPart());
+        m_pTrackFollowerCamera->SetTarget(pPlayer->m_pAppearance->GetCameraFollowPart());
+        m_pFirstPersonCamera->SetTarget(pPlayer->m_pAppearance->GetCameraFollowPart());
+        m_pFixedCamera->SetTarget(pPlayer->m_pAppearance->GetCameraFollowPart());
+        m_pOrbitCamera->SetTarget(pPlayer->m_pAppearance->GetCameraFollowPart());
+    }
+}
 
 // PC 0x004F1B40
 int CPlayerCreature::SetCameraBehavior(int nType, CCameraParameters* pParameters)
@@ -287,9 +305,75 @@ void CCamTransitionManager::UpdateCameraPointers()
     }
 }
 
-// TODO 0x004ED2B0 CCamTransitionManager::EndTransition()
+// PC 0x004ED2B0
+void CCamTransitionManager::EndTransition()
+{
+    CAurBehavior* pCamera;
+    CPlayerCreature* pPlayer;
+    CAurCamera* pSceneCamera = g_pAppBase->GetCampaign()->m_pCamera;
+    switch (m_nCameraType)
+    {
+    case BEHAVIOUR_TYPE_COMBAT_CAMERA:
+        pCamera = m_pCombatCamera;
+        pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        if (pPlayer)
+        {
+            pPlayer->EndCombatCameraTransition();
+        }
+        break;
+    case BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA:
+    {
+        pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        float fYaw = Yaw(pPlayer->GetOrientation());
+        float fPitch = Pitch(pPlayer->GetOrientation());
+        m_pFirstPersonCamera->Activate(fYaw, fPitch);
+        pCamera = m_pFirstPersonCamera;
+        break;
+    }
+    case BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA:
+        pCamera = m_pTrackFollowerCamera;
+        m_pTrackFollowerCamera->Activate(m_pParameters, NULL, NULL);
+        break;
+    case BEHAVIOUR_TYPE_DIALOG_CAMERA:
+    case BEHAVIOUR_TYPE_CUTSCENE_CAMERA:
+    case BEHAVIOUR_TYPE_FIXED_CAMERA:
+        pCamera = NULL;
+        break;
+    default:
+        pCamera = m_pExploreCamera;
+        break;
+    }
+    if (pCamera)
+    {
+        pSceneCamera->SetBehavior(pCamera, false);
+    }
+    if (m_pTransitionInput && !m_bInvulnerable)
+    {
+        delete m_pTransitionInput;
+        m_pTransitionInput = NULL;
+    }
+}
 
-// TODO 0x004E9150 CCamTransitionManager::CheckPlayerIdle()
+// PC 0x004E9150
+void CCamTransitionManager::CheckPlayerIdle()
+{
+    if (g_pAppBase->m_nInputClass == INPUT_CLASS_NONE)
+    {
+        unsigned __int64 nIdleStart = g_pAppBase->m_nFadeEndTime;
+        float fIdleTime = (float)(g_pExoBase->GetExoTimers()->GetHighResolutionTimer() - nIdleStart) / 1000000.0f;
+        if (fIdleTime > PLAYER_IDLE_TIME)
+        {
+            if (m_nCameraType == BEHAVIOUR_TYPE_EXPLORE_CAMERA && !m_pExploreCamera->m_nReserved248)
+            {
+                m_pExploreCamera->m_nReserved248 = TRUE;
+            }
+        }
+        else if (m_pExploreCamera->m_nReserved248)
+        {
+            m_pExploreCamera->m_nReserved248 = FALSE;
+        }
+    }
+}
 
 // TODO 0x004E8290 CPlayerCreature::ControlPlayerAlpha()
 
@@ -364,6 +448,19 @@ void CPlayerCreature::DoIdleEffect(int nAnimation)
 #define FLOATY_TYPE_EXPERIENCE              4
 #define TLK_STRREF_EXPERIENCE_GAINED        59187
 //
+// PC 0x004E93E0
+void CPlayerCreature::EnableCamAutoOrbit(int nOrbitTarget)
+{
+    if (g_pAppBase->GetCampaign()->m_pCamera)
+    {
+        CCameraKingdom* pCamera = (CCameraKingdom*)g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1);
+        if (pCamera)
+        {
+            pCamera->m_nOrbitTarget = nOrbitTarget;
+        }
+    }
+}
+
 // PC 0x004E9200
 void CFeedbackAccumulator::ProcessFeedback(CCreature* pCreature)
 {
@@ -819,103 +916,6 @@ void CPlayerCreature::SetHenchmanLocationOnConversation(CObjectId oidSpeaker)
     }
     RemoveBreadcrumbs();
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -8444,13 +8444,55 @@ int CPlayerCreature::GetAlignmentAnimation(int nAlignment)
     return 0;
 }
 
-// TODO 0x004ED1E0 CCamTransitionManager::CCamTransitionManager(CPlayerCreature*)
+// PC 0x004ED1E0
+CCamTransitionManager::CCamTransitionManager(CPlayerCreature* pPlayer)
+{
+    if (pPlayer)
+    {
+        NewCameraPointer(BEHAVIOUR_TYPE_CUTSCENE_CAMERA);
+        NewCameraPointer(BEHAVIOUR_TYPE_EXPLORE_CAMERA);
+        NewCameraPointer(BEHAVIOUR_TYPE_COMBAT_CAMERA);
+        NewCameraPointer(BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA);
+        NewCameraPointer(BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA);
+        NewCameraPointer(BEHAVIOUR_TYPE_FIXED_CAMERA);
+        NewCameraPointer(BEHAVIOUR_TYPE_ORBIT_CAMERA);
+        if (pPlayer->m_pAppearance->GetCameraFollowPart())
+        {
+            m_fPlayerAlpha = pPlayer->m_pAppearance->GetCameraFollowPart()->GetModAlpha();
+        }
+        m_pTransitionInput = NULL;
+        m_bReserved13 = false;
+        m_bReserved14 = false;
+        m_nReserved76 = 1;
+        m_nCameraType = 0;
+        m_bInvulnerable = FALSE;
+        m_bLockCamera = FALSE;
+        m_nReserved92 = 0;
+    }
+}
 
 // TODO 0x004E8D00 CCamTransitionManager::NewCameraPointer(int)
 
 // TODO 0x004E8A50 CCamTransitionManager::~CCamTransitionManager()
 
-// TODO 0x004ED480 CCamTransitionManager::CheckCombatCamera(int, CPlayerCreature*)
+// PC 0x004ED480
+int CCamTransitionManager::CheckCombatCamera(int nType, CPlayerCreature* pPlayer)
+{
+    int nNewType = nType;
+    if (pPlayer && pPlayer->m_nCombatState && nType == BEHAVIOUR_TYPE_EXPLORE_CAMERA && pPlayer->m_bTargetLock)
+    {
+        if (m_nCameraType == BEHAVIOUR_TYPE_CUTSCENE_CAMERA && pPlayer->GetMainCombatTarget() == CObjectId::INVALID_OID && !pPlayer->GetNumberOfHostilesInCombatArea())
+        {
+            return nNewType;
+        }
+        CObjectId oidTarget = pPlayer->m_cTargetingSystem.GetMainCombatTarget();
+        if (oidTarget != CObjectId::INVALID_OID || (m_nCameraType != BEHAVIOUR_TYPE_COMBAT_CAMERA && m_nCameraType != BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA && m_nCameraType != BEHAVIOUR_TYPE_FIXED_CAMERA))
+        {
+            nNewType = m_nCameraType <= 0 ? BEHAVIOUR_TYPE_COMBAT_CAMERA : -1;
+        }
+    }
+    return nNewType;
+}
 
 //
 
