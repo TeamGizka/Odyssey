@@ -2476,19 +2476,6 @@ void GenericController::Control(Part* pPart, MdlNodeAnim* pNode, float fTime, fl
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x006094F0
 void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigned char* pnPreviousWeights, unsigned char* pnWeights, float fBlend, int nCount, int nFrame, int nBlendFrame, float fFrameBlend)
 {
@@ -3654,8 +3641,9 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
                 if ((bStop || (pRun->m_nFlags & ANIMATION_FLAG_QUEUE)) &&
                     (sName == 0 || *sName == 0 || _stricmp(pRun->m_pAnimation->m_sName, sName) == 0))
                 {
+                    AnimRun* pOldRun = m_lstAnimRuns[nIndex];
                     m_lstAnimRuns.DelIndex(nIndex);
-                    DeleteAnimRun(pRun, true);
+                    DeleteAnimRun(pOldRun, true);
                 }
             }
             g_bPlayAnimationNullCalled = bNullCalled;
@@ -3694,7 +3682,8 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
                 pRun = m_lstAnimRuns[nIndex];
                 if (nFlags & ANIMATION_FLAG_STOP_OUT_OF_ORDER)
                 {
-                    pRun->m_nFlags |= ANIMATION_FLAG_STOP_OUT_OF_ORDER | ANIMATION_FLAG_NO_LOOP;
+                    pRun->m_nFlags |= ANIMATION_FLAG_STOP_OUT_OF_ORDER;
+                    pRun->m_nFlags |= ANIMATION_FLAG_NO_LOOP;
                     return 1;
                 }
                 bFound = true;
@@ -3702,9 +3691,13 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
             }
         }
     }
-    if (_stricmp(sName, "current") == 0)
+    if (pRun == 0 && _stricmp(sName, "current") == 0)
     {
         pRun = CurrentAnimation(this);
+    }
+    if (pRun != 0)
+    {
+        m_lstAnimRuns.Remove(pRun);
     }
 
     Model* pModel = 0;
@@ -3720,51 +3713,58 @@ int Gob::PlayAnimation(char* sName, float fSpeed, int nFlags, float fBlend, floa
             fBlend -= pAnimation->m_fLength;
         }
     }
-    if (pAnimation == 0)
+    if (pRun == 0)
     {
-        if (pnHandle != 0)
+        if (pAnimation == 0)
         {
-            *pnHandle = 1;
+            if (pnHandle != 0)
+            {
+                *pnHandle = 1;
+            }
+            return 0;
         }
-        return 0;
-    }
-
-    pRun = new AnimRun(pAnimation);
-    if (fSpeed == 0.0f)
-    {
-        pRun->m_fTime = 0.0f;
-    }
-    if (fSpeed < 0.0f)
-    {
-        pRun->m_fTime = pAnimation->m_fLength + ANIMATION_EVENT_TIME_EPSILON;
-    }
-    if (fSpeed > 0.0f)
-    {
-        pRun->m_fTime = -ANIMATION_EVENT_TIME_EPSILON;
-    }
-    if (fBlend != 0.0f)
-    {
-        pRun->m_fTime = fBlend;
-    }
-    if (nFlags & ANIMATION_FLAG_OUT_OF_PLACE)
-    {
-        pRun->m_fBlendWeight = 1.0f;
-        pRun->m_nState = AnimRun::STATE_PLAYING;
-        pRun->m_fFadeTime = 0.0f;
-    }
-    else
-    {
-        if (fStart == -1.0f)
+        pRun = new AnimRun(pAnimation);
+        if (fSpeed == 0.0f)
         {
-            pRun->m_fTransitionTime = pRun->m_pAnimation->m_fTransitionTime;
+            pRun->m_fTime = 0.0f;
+        }
+        if (fSpeed < 0.0f)
+        {
+            pRun->m_fTime = pAnimation->m_fLength + ANIMATION_EVENT_TIME_EPSILON;
+        }
+        if (fSpeed > 0.0f)
+        {
+            pRun->m_fTime = -ANIMATION_EVENT_TIME_EPSILON;
+        }
+        if (fBlend != 0.0f)
+        {
+            pRun->m_fTime = fBlend;
+        }
+        if (!(nFlags & ANIMATION_FLAG_OUT_OF_PLACE))
+        {
+            if (fStart != -1.0f)
+            {
+                pRun->m_fTransitionTime = fStart;
+            }
+            else
+            {
+                pRun->m_fTransitionTime = pRun->m_pAnimation->m_fTransitionTime;
+            }
+            pRun->m_fBlendWeight = 0.0f;
+            pRun->m_nState = AnimRun::STATE_FADING_IN;
+            pRun->m_fFadeTime = 0.0f;
         }
         else
         {
-            pRun->m_fTransitionTime = fStart;
+            pRun->m_fBlendWeight = 1.0f;
+            pRun->m_nState = AnimRun::STATE_PLAYING;
+            pRun->m_fFadeTime = 0.0f;
         }
-        pRun->m_fBlendWeight = 0.0f;
-        pRun->m_nState = AnimRun::STATE_FADING_IN;
-        pRun->m_fFadeTime = 0.0f;
+    }
+    else if (pRun->m_nState == AnimRun::STATE_DONE || pRun->m_nState == AnimRun::STATE_FADING_OUT)
+    {
+        pRun->m_fBlendWeight = 1.0f;
+        pRun->m_nState = AnimRun::STATE_PLAYING;
     }
     pRun->m_fScale = FindAnimScale(this, m_pModel, pAnimation, pModel);
     pRun->m_fSpeed = fSpeed;

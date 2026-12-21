@@ -1763,7 +1763,7 @@ void Gob::PartDraw(Part* pPart, bool bRenderLast, bool bPartGob)
             --rendermaxdepth;
             for (int nChild = 0; nChild < pPart->m_lstChildren.m_nCount; nChild++)
             {
-                PartDraw(pPart->m_lstChildren[nChild], bRenderLast, false);
+                PartDraw(pPart->m_lstChildren.m_pList[nChild], bRenderLast, false);
             }
             ++rendermaxdepth;
         }

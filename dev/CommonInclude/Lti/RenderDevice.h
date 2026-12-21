@@ -34,9 +34,15 @@ public:
     D3DPRESENT_PARAMETERS m_cPresent;       // +1452
     DisplayMode* m_pCurMode;                // +1508
     IDirect3DDevice9* m_pD3DDevice;         // +1512
-    BYTE m_nDeviceFlags : 4;                // +1516, not named yet
-    BYTE m_bSoftwareVertices : 1;
-    BYTE m_nDeviceFlagsUnused : 3;
+    union
+    {
+        DWORD m_dwDeviceFlags;              // +1516
+        struct
+        {
+            BYTE m_nDeviceFlags : 4;        // not named yet
+            BYTE m_bSoftwareVertices : 1;
+        };
+    };
     DWORD m_bWindowed : 1;                  // +1520
     DWORD m_dwModeFlagsUnused : 31;
 };

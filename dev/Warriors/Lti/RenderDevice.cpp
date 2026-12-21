@@ -85,7 +85,7 @@ RenderDevice::RenderDevice(UINT nAdapter)
     m_pCurMode = NULL;
     m_pD3DDevice = NULL;
     m_bWindowed = FALSE; m_dwModeFlagsUnused = 0;
-    m_nDeviceFlags = 0; m_bSoftwareVertices = FALSE; m_nDeviceFlagsUnused = 0;
+    m_dwDeviceFlags = 0;
     memset(&m_cPresent, 0, sizeof(m_cPresent));
     m_cPresent.BackBufferCount = 1;
     m_cPresent.SwapEffect = D3DSWAPEFFECT_DISCARD;

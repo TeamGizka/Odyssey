@@ -1777,6 +1777,7 @@ void CAurTextureBasic::ParseField(char* sField)
             m_pController = new RingDistortTextureController(this);
         }
     }
+    short& nNumMipMaps = m_nNumMipMaps;
     if (stricmp("m_bIsCompressed", firstword(sField)) == 0)
     {
         Parse(sField + 15, m_bIsCompressed);
@@ -1807,7 +1808,7 @@ void CAurTextureBasic::ParseField(char* sField)
     }
     if (stricmp("mipmaplevels", firstword(sField)) == 0)
     {
-        Parse(sField + 12, m_nNumMipMaps);
+        Parse(sField + 12, nNumMipMaps);
     }
     if (stricmp("filter", firstword(sField)) == 0)
     {
@@ -1893,10 +1894,6 @@ void CAurTextureBasic::ParseField(char* sField)
     {
         Parse(sField + 14, m_bIs3DTexture);
     }
-    if (stricmp("m_bIs3DTexture", firstword(sField)) == 0)
-    {
-        Parse(sField + 14, m_bIs3DTexture);
-    }
     m_pFontInfo->ParseField(sField);
     if (m_pController != NULL)
     {
@@ -1907,6 +1904,9 @@ void CAurTextureBasic::ParseField(char* sField)
         m_nLevel = m_nBaseLevel;
     }
 }
+//
+//
+//
 // PC 0x0059C870
 void CAurTextureBasic::Init(char* sName)
 {
