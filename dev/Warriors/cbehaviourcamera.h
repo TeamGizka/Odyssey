@@ -144,7 +144,7 @@ public:
     void PointToTarget();
     Vector Activate(CCameraParameters* pParameters, CAurObject* pCamera, CAurObject* pTarget);
 
-    void SetTarget(CAurObject* pTarget) { if (m_pTarget) { m_pTarget.RemovePointer(); } m_pTarget.m_pObject = NULL; m_pTarget = pTarget; }
+    void SetTarget(CAurObject* pTarget) { m_pTarget = NULL; m_pTarget = pTarget; }
     SafePointer<CAurObject> m_pTarget;      // +56
     CAurObject* m_pCamera;                  // +60
     CAurPart* m_pTargetPart;                // +64
@@ -182,7 +182,7 @@ public:
     void PointToTarget(float fTimeStep);
     void Activate(Vector vPosition, CCameraParameters* pParameters, Vector& vTargetPosition, CAurObject* pCamera, CAurObject* pTarget);
 
-    void SetTarget(CAurObject* pTarget) { if (m_pTarget) { m_pTarget.RemovePointer(); } m_pTarget.m_pObject = NULL; m_pTarget = pTarget; }
+    void SetTarget(CAurObject* pTarget) { m_pTarget = NULL; m_pTarget = pTarget; }
     SafePointer<CAurObject> m_pTarget;      // +56
     CAurObject* m_pCamera;                  // +60
     CCameraParameters* m_pParameters;       // +64

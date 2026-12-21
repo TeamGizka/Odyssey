@@ -801,3 +801,5 @@ CCameraTransition::~CCameraTransition()
 }
 
 // TODO 0x004232F0 CCameraTransition::Activate(Vector, CCameraParameters*, Vector&, CAurObject*, CAurObject*)
+
+#pragma optimize("s", on)

@@ -57,34 +57,6 @@ public:
 
 
 
-    void RemovePointer()
-    {
-#ifdef _XBOX
-        m_pObject->RemoveSafePointer(this);
-#else
-        List<SafePointer<T>*>& list = m_pObject->m_lstSafePointers; list.Remove(this);
-#endif
-    }
-
-
-
-
-    void SetPointer(T* pObject)
-    {
-#ifdef _XBOX
-        if (m_pObject) m_pObject->RemoveSafePointer(this);
-        m_pObject = pObject; if (pObject) pObject->AddSafePointer(this);
-#else
-        List<SafePointer<T>*>* pList;
-        if (m_pObject) {
-            pList = &m_pObject->m_lstSafePointers;
-            pList->Remove(this); }
-        m_pObject = pObject; if (pObject) {
-            pList = &pObject->m_lstSafePointers;
-            pList->Add(this); }
-#endif
-    }
-
     T* m_pObject;
 };
 
@@ -120,7 +92,12 @@ template <class T> inline SafePointer<T>::~SafePointer()
 {
     if (m_pObject)
     {
-        RemovePointer();
+#ifdef _XBOX
+        m_pObject->RemoveSafePointer(this);
+#else
+        List<SafePointer<T>*>& list = m_pObject->m_lstSafePointers;
+        list.Remove(this);
+#endif
     }
 }
 
@@ -130,7 +107,23 @@ template <class T> SafePointer<T>& SafePointer<T>::operator=(T* pObject)
 template <class T> inline SafePointer<T>& SafePointer<T>::operator=(T* pObject)
 #endif
 {
-    SetPointer(pObject);
+#ifdef _XBOX
+    if (m_pObject) m_pObject->RemoveSafePointer(this);
+    m_pObject = pObject; if (pObject) pObject->AddSafePointer(this);
+#else
+    List<SafePointer<T>*>* pList;
+    if (m_pObject)
+    {
+        pList = &m_pObject->m_lstSafePointers;
+        pList->Remove(this);
+    }
+    m_pObject = pObject;
+    if (pObject)
+    {
+        pList = &pObject->m_lstSafePointers;
+        pList->Add(this);
+    }
+#endif
     return *this;
 }
 

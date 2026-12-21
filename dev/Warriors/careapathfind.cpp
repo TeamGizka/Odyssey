@@ -852,3 +852,5 @@ BOOL CArea::ResolveSubAreaTransitionsIntersect(const Vector& vFrom, const Vector
     }
     return plEntered->num > 0 || plExited->num > 0;
 }
+
+#pragma optimize("s", on)
