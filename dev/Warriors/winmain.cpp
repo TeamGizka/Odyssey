@@ -97,7 +97,7 @@ extern int WindowActive;
 extern int exportmembers;
 extern int memoryused;
 extern int maxmemoryused;
-extern int g_ltiQuickSave;
+extern BOOL g_ltiQuickSave;
 extern bool g_LogRenderPaths;
 
 CAppBase* g_pAppBase = NULL;

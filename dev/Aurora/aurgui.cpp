@@ -1474,6 +1474,14 @@ CAurGUIImageInternal* NewCAurGUIImage(char* sTexture)
     return new CAurGUIImageInternal(sTexture);
 }
 
+void AurStringsClearBuffer()
+{
+}
+
+void AurStringsRenderBuffer()
+{
+}
+
 // PC 0x005DD800
 CAurGUIStringInternal* NewCAurGUIString(char* sString, char* sFont, const Vector& vColor)
 {

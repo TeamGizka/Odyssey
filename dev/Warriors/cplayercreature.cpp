@@ -200,7 +200,7 @@
 #define ANIMATION_TAUNT             218
 #define INPUT_CLASS_EXPLORE         5
 
-extern int g_ltiQuickSave;
+BOOL g_ltiQuickSave = FALSE;
 
 // how far from the start the player may be placed
 #define PLAYER_SAFE_RANGE               1000.0f

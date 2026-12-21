@@ -161,7 +161,7 @@ inline void D3DRender::SetPixelShaderConstant(unsigned int nRegister, const floa
     cm_lpd3dDevice->SetPixelShaderConstantF(nRegister, pfConstant, nCount);
 }
 // PC 0x00593A10
-void D3DRender::SetColorBuffer(unsigned int nStream, IDirect3DVertexBuffer9* pBuffer, unsigned long nOffset, int nStride)
+inline void D3DRender::SetColorBuffer(unsigned int nStream, IDirect3DVertexBuffer9* pBuffer, unsigned long nOffset, int nStride)
 {
     Dx9State::SetStreamSource(nStream, pBuffer, nOffset, nStride);
 }
