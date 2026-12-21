@@ -19,6 +19,10 @@
 #include "aurshadowmanager.h"
 #include "aurtexcontrol.h"
 #include "aurtrigger.h"
+#include "auremitter.h"
+#include "aurmaterial.h"
+#include "Lti/Dx9_State.h"
+#include "Lti/SettingsSerializer.h"
 
 char* firstword(char* sMessage);
 int Parse(char* sValue, int& nValue);
@@ -56,6 +60,20 @@ int enableshadows = 1;
 extern const int gpushadows = 1;
 extern const int enablerender = 1;
 bool g_bNeedDistortion;
+
+void CleanGobs();
+extern int enable_crusteffects;
+extern int enablerimlighting;
+
+// The part of an object's height at which its rim light is looked up, and the flag of an object that has one
+#define RIM_LIGHT_HEIGHT_RATIO          0.9f
+#define OBJECT_RIM_LIGHT_SET            0x20000000
+
+// The fan that darkens the ground under the stencil shadows of one light
+#define STENCIL_SHADOW_VERTICES         11
+#define STENCIL_SHADOW_ANGLE_STEP       0.69813168f
+#define STENCIL_SHADOW_MAXIMUM_RADIUS   45.0f
+#define STENCIL_SHADOW_OPACITY          0.65f
 
 #define AURORA_DEFAULT_RESOURCE_IMAGE_PATH "HD0:\\Data\\"
 
@@ -182,6 +200,64 @@ void AurSetRimLightFadeEnabled(bool bEnabled)
 {
     g_bRimLightFadeEnabled = bEnabled;
 }
+
+// PC 0x005E5420
+void Gob::SetupRimLighting(LightManager* pLightManager)
+{
+    if (enablerimlighting)
+    {
+        Vector vMinimum(0.0f, 0.0f, 0.0f);
+        Vector vMaximum(0.0f, 0.0f, 0.0f);
+        GetLooseBoundingBox(vMinimum, vMaximum);
+
+        // The light that reaches the upper body of the object.
+        Vector vPosition(m_vPosition.m_fX, m_vPosition.m_fY,
+                         m_vPosition.m_fZ + (vMaximum.m_fZ - vMinimum.m_fZ) * RIM_LIGHT_HEIGHT_RATIO);
+        Vector vRimLightColor;
+        Vector vRimLightPosition;
+        PartLight* pLight = pLightManager->DetermineRimLightForThisPosition(vPosition);
+        if (pLight != 0)
+        {
+            const Vector& vLightPosition = pLight->m_vWorldPosition;
+            Vector vOffset = vPosition - vLightPosition;
+            float fIntensity = (vOffset * vOffset) / (pLight->m_fRadius * pLight->m_fRadius);
+            if (1.0f < fIntensity)
+            {
+                fIntensity = 1.0f;
+            }
+            fIntensity = 1.0f - fIntensity;
+            vRimLightPosition = vLightPosition;
+            vRimLightColor = fIntensity * pLight->m_vRimLightColor;
+            if (!GetObjectFlags(OBJECT_RIM_LIGHT_SET))
+            {
+                SetObjectFlags(OBJECT_RIM_LIGHT_SET);
+                m_vRimLightColor = vRimLightColor;
+                m_vRimLightPosition = vRimLightPosition;
+            }
+        }
+        else
+        {
+            vRimLightColor = Vector(0.0f, 0.0f, 0.0f);
+            vRimLightPosition = m_vRimLightPosition;
+        }
+
+        if (g_bRimLightFadeEnabled)
+        {
+            float fFade = __min(1.0f, DeltaT);
+            m_vRimLightColor = (1.0f - fFade) * m_vRimLightColor + fFade * vRimLightColor;
+            m_vRimLightPosition = (1.0f - fFade) * m_vRimLightPosition + fFade * vRimLightPosition;
+        }
+        else
+        {
+            m_vRimLightColor = vRimLightColor;
+            m_vRimLightPosition = vRimLightPosition;
+        }
+    }
+    else
+    {
+        m_vRimLightColor = Vector(0.0f, 0.0f, 0.0f);
+    }
+}
 //
 // PC 0x005E5790
 void Scene::DoRenderableBuckets(int nStage, List<int>& lstVisible)
@@ -207,11 +283,177 @@ void CAurRenderOptions::Set2PassOcean(int bTwoPass)
 {
     g_b2PassOcean = bTwoPass;
 }
+
+// PC 0x005E63A0
+void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, int nStencil)
+{
+    float fRadius = light.m_fRadius;
+    if (light.m_fShadowRadius > 0.0f)
+    {
+        fRadius = light.m_fShadowRadius;
+    }
+    if (fRadius == 0.0f)
+    {
+        return;
+    }
+
+    static unsigned long nPool = D3DRender::RequestPool(Aurora::POOL_VERTEX, STENCIL_SHADOW_VERTICES * sizeof(RenderVertexVC), 66, 17, &nPool);
+    RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nPool, 0, 0, D3DLOCK_DISCARD);
+    if (fRadius > STENCIL_SHADOW_MAXIMUM_RADIUS)
+    {
+        pVertices[0].position[0] = m_vSceneFocus.m_fX;
+        pVertices[0].position[1] = m_vSceneFocus.m_fY;
+        fRadius = STENCIL_SHADOW_MAXIMUM_RADIUS;
+    }
+    else
+    {
+        float fHeight = (float)fabs(light.m_vWorldPosition.m_fZ - m_vSceneFocus.m_fZ);
+        float fRadiusSquared = fRadius * fRadius - fHeight * fHeight;
+        if (fRadiusSquared < 0.0f)
+        {
+            fRadiusSquared = 0.0f;
+        }
+        pVertices[0].position[0] = light.m_vWorldPosition.m_fX;
+        pVertices[0].position[1] = light.m_vWorldPosition.m_fY;
+        fRadius = (float)sqrt(fRadiusSquared);
+    }
+    pVertices[0].position[2] = m_vSceneFocus.m_fZ;
+
+    D3DRender::SetStencilFunc(Aurora::CMP_LEQUAL, 1 << (nStencil - 1), 0xFFFFFFFF);
+    D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP);
+    D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
+    D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+
+    DWORD nRed = (DWORD)(light.m_vShadowColor.m_fX * 255.0f);
+    DWORD nGreen = (DWORD)(light.m_vShadowColor.m_fY * 255.0f);
+    DWORD nBlue = (DWORD)(light.m_vShadowColor.m_fZ * 255.0f);
+    int nAlpha = (int)(fOpacity * STENCIL_SHADOW_OPACITY * 255.0f);
+    pVertices[0].color = (((((nAlpha << 8) | nRed) << 8) | nGreen) << 8) | nBlue;
+    DWORD nEdgeColor = (((nRed << 8) | nGreen) << 8) | nBlue;
+    for (int i = 0; i < STENCIL_SHADOW_VERTICES - 1; i++)
+    {
+        float fAngle = i * STENCIL_SHADOW_ANGLE_STEP;
+        pVertices[i + 1].position[0] = (float)cos(fAngle) * fRadius + pVertices[0].position[0];
+        pVertices[i + 1].position[1] = (float)sin(fAngle) * fRadius + pVertices[0].position[1];
+        pVertices[i + 1].position[2] = m_vSceneFocus.m_fZ;
+        pVertices[i + 1].color = nEdgeColor;
+    }
+    D3DRender::RenderObjectsVC(Aurora::PRIMITIVE_TRIANGLE_FAN, nPool, STENCIL_SHADOW_VERTICES);
+    D3DRender::UnlockPool(nPool);
+    D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
+}
 //
 // PC 0x005E6690
 void CAurRenderOptions::SetClothLODFar(float fDistance)
 {
     g_fClothLODFar = fDistance;
+}
+
+// PC 0x005E66A0
+int EmitterOrderCmp(const void* pFirst, const void* pSecond)
+{
+    PartEmitter* pEmitter1 = *(PartEmitter**)pFirst;
+    PartEmitter* pEmitter2 = *(PartEmitter**)pSecond;
+    float fDistance1;
+    float fDistance2;
+    bool bSameObject;
+
+    if (pEmitter1->m_pAurObject && pEmitter2->m_pAurObject && pEmitter1->m_pAurObject == pEmitter2->m_pAurObject)
+    {
+        bSameObject = true;
+    }
+    else
+    {
+        bSameObject = false;
+        Vector vPosition1;
+        Vector vPosition2;
+        if (pEmitter1->m_pAurObject)
+        {
+            vPosition1 = pEmitter1->m_pAurObject->m_vPosition;
+        }
+        else
+        {
+            vPosition1 = pEmitter1->m_vPosition;
+        }
+        if (pEmitter2->m_pAurObject)
+        {
+            vPosition2 = pEmitter2->m_pAurObject->m_vPosition;
+        }
+        else
+        {
+            vPosition2 = pEmitter2->m_vPosition;
+        }
+        Vector vOffset1 = vPosition1 - CurrentCamera->m_vPosition;
+        Vector vOffset2 = vPosition2 - CurrentCamera->m_vPosition;
+        Vector vForward = -CurrentCamera->m_qOrientation.zdir();
+        fDistance1 = (float)fabs(vForward * vOffset1);
+        fDistance2 = (float)fabs(vForward * vOffset2);
+        int nDistance1 = (int)(fDistance1 * 0.5f);
+        int nDistance2 = (int)(fDistance2 * 0.5f);
+        if (nDistance1 != nDistance2)
+        {
+            return nDistance1 > nDistance2 ? -1 : 1;
+        }
+    }
+
+    if (pEmitter1->m_pAurObject)
+    {
+        if (!pEmitter2->m_pAurObject)
+        {
+            return 1;
+        }
+        if (!bSameObject)
+        {
+            if (fDistance1 > fDistance2)
+            {
+                return -1;
+            }
+            if (fDistance1 < fDistance2)
+            {
+                return 1;
+            }
+            return pEmitter1->m_pAurObject > pEmitter2->m_pAurObject ? -1 : 1;
+        }
+        MdlNodeEmitter* pNode1 = pEmitter1->m_pNode->AsMdlNodeEmitter();
+        MdlNodeEmitter* pNode2 = pEmitter2->m_pNode->AsMdlNodeEmitter();
+        if (pNode1->m_nRenderOrder < pNode2->m_nRenderOrder)
+        {
+            return -1;
+        }
+        if (pNode1->m_nRenderOrder > pNode2->m_nRenderOrder)
+        {
+            return 1;
+        }
+        if (pEmitter1->m_nBlendMode == PartEmitter::BLEND_OTHER && pEmitter2->m_nBlendMode != PartEmitter::BLEND_OTHER)
+        {
+            return 1;
+        }
+        if (pEmitter1->m_nBlendMode != PartEmitter::BLEND_OTHER && pEmitter2->m_nBlendMode == PartEmitter::BLEND_OTHER)
+        {
+            return -1;
+        }
+    }
+    else
+    {
+        if (pEmitter2->m_pAurObject)
+        {
+            return -1;
+        }
+        if (pEmitter1->m_nBlendMode == PartEmitter::BLEND_OTHER && pEmitter2->m_nBlendMode != PartEmitter::BLEND_OTHER)
+        {
+            return 1;
+        }
+        if (pEmitter1->m_nBlendMode != PartEmitter::BLEND_OTHER && pEmitter2->m_nBlendMode == PartEmitter::BLEND_OTHER)
+        {
+            return -1;
+        }
+        float fDifference = fDistance1 - fDistance2;
+        if (fabs(fDifference) >= 0.01f)
+        {
+            return fDifference > 0.0f ? -1 : 1;
+        }
+    }
+    return pEmitter1 > pEmitter2 ? -1 : 1;
 }
 //
 // PC 0x005E69E0
@@ -805,6 +1047,11 @@ void RenderOptions::SetBrightenEnabled(bool bEnabled)
 bool RenderOptions::GetBrightenEnabled()
 {
     return m_bBrightenEnabled;
+}
+
+// PC 0x005E7FA0
+RenderOptions::~RenderOptions()
+{
 }
 // PC 0x005E7FB0
 void RenderOptions::SetFilmNoiseTexture(const char* sTexture)
@@ -1610,6 +1857,99 @@ void Scene::DoVisibilityTests(List<ISortedRenderable*>* pRenderables, List<int>&
         }
     }
 }
+
+// PC 0x005EB9C0
+void Scene::GetShadowGobsForThisLight(PartLight& light, List<Gob*>& lstCasters, List<Gob*>& lstReceivers)
+{
+    float fRadius = light.m_fRadius;
+    if (light.m_fShadowRadius > 0.0f)
+    {
+        fRadius = light.m_fShadowRadius;
+    }
+
+    Vector vMinimum(0.0f, 0.0f, 0.0f);
+    Vector vMaximum(0.0f, 0.0f, 0.0f);
+    Vector vOffset(0.0f, 0.0f, 0.0f);
+    for (int nList = 0; nList < NUM_OBJECT_LISTS; nList++)
+    {
+        int nGob = m_alstObjects[nList].m_nCount;
+        while (nGob)
+        {
+            Gob* pGob = m_alstObjects[nList][--nGob];
+            if (pGob->m_nShadowMode == 0 || !pGob->GetObjectFlags(0x8000000) ||
+                !(unsigned char)pGob->m_pModel->m_Classification.m_bCharacter || pGob->GetModAlpha() <= 0.000001f)
+            {
+                continue;
+            }
+            if (!pGob->IsInCutscene() && (pGob->m_fLODDistance > g_fShadowLODFar || pGob->m_fLODAlpha <= 0.000001f))
+            {
+                continue;
+            }
+            vOffset = pGob->m_vPosition - light.m_vWorldPosition;
+            if (magnitudesqr(vOffset) >= fRadius * fRadius)
+            {
+                continue;
+            }
+
+            if (CurrentCamera != 0)
+            {
+                Vector vCameraOffset = CurrentCamera->GetPosition() - pGob->m_vPosition;
+                float fFogFar = m_fFogFar;
+                if (magnitudesqr(vCameraOffset) >= fFogFar * fFogFar)
+                {
+                    continue;
+                }
+
+                // Stretch the box along the shadow and leave the object out when the camera cannot see it.
+                pGob->GetLooseBoundingBox(vMinimum, vMaximum);
+                float fTop = vMaximum.m_fZ - light.m_vWorldPosition.m_fZ;
+                float fBottom = vMinimum.m_fZ - light.m_vWorldPosition.m_fZ;
+                fTop = __min(fTop, -1.0f);
+                fBottom = __min(fBottom, fTop);
+                float fScale = fBottom / fTop;
+                if (light.m_vWorldPosition.m_fX > vMinimum.m_fX)
+                {
+                    vMinimum.m_fX = (vMinimum.m_fX - light.m_vWorldPosition.m_fX) * fScale + light.m_vWorldPosition.m_fX;
+                }
+                if (light.m_vWorldPosition.m_fX < vMaximum.m_fX)
+                {
+                    vMaximum.m_fX = (vMaximum.m_fX - light.m_vWorldPosition.m_fX) * fScale + light.m_vWorldPosition.m_fX;
+                }
+                if (light.m_vWorldPosition.m_fY > vMinimum.m_fY)
+                {
+                    vMinimum.m_fY = (vMinimum.m_fY - light.m_vWorldPosition.m_fY) * fScale + light.m_vWorldPosition.m_fY;
+                }
+                if (light.m_vWorldPosition.m_fY < vMaximum.m_fY)
+                {
+                    vMaximum.m_fY = (vMaximum.m_fY - light.m_vWorldPosition.m_fY) * fScale + light.m_vWorldPosition.m_fY;
+                }
+
+                bool bOutside = false;
+                for (int i = 0; i < CurrentCamera->m_lstViewVolume.m_nCount; i++)
+                {
+                    if (BoxAbovePlane(vMinimum, vMaximum, CurrentCamera->m_lstViewVolume[i]) > 0.0f)
+                    {
+                        bOutside = true;
+                        break;
+                    }
+                }
+                if (bOutside)
+                {
+                    continue;
+                }
+            }
+
+            if (pGob->m_nShadowMode == 1)
+            {
+                lstCasters.Add(pGob);
+            }
+            else
+            {
+                lstReceivers.Add(pGob);
+            }
+        }
+    }
+}
 //
 // PC 0x005EBDA0
 CAurRenderOptions* Scene::GetRenderOptions()
@@ -1689,6 +2029,41 @@ void Scene::ClearVisibility()
         m_lstRooms[i]->m_lstVisibleRooms.allocate(0);
     }
 }
+
+// PC 0x005ED9E0
+void FindRoomGobNodes(MdlNode* pNode, char* sModelName, List<MdlNode*>& lstNonShadowed, List<MdlNode*>& lstShadowed)
+{
+    const char* sNonShadowed = "a";
+    const char* sShadowed = "b";
+    int nNonShadowedLength = strlen(sNonShadowed);
+    int nShadowedLength = strlen(sShadowed);
+    int nLength = strlen(sModelName);
+
+    for (int i = 0; i < pNode->m_lChildren.m_nCount; i++)
+    {
+        char* sName = pNode->m_lChildren[i]->TranslateNodeName();
+        if (strncmp(sModelName, sName, nLength) != 0)
+        {
+            continue;
+        }
+        if (strncmp(sName + nLength, sNonShadowed, nNonShadowedLength) == 0)
+        {
+            char cNext = sName[nLength + nNonShadowedLength];
+            if (cNext == 0 || (cNext >= '0' && cNext <= '9'))
+            {
+                lstNonShadowed.Add(pNode->m_lChildren[i]);
+            }
+        }
+        else if (strncmp(sName + nLength, sShadowed, nShadowedLength) == 0)
+        {
+            char cNext = sName[nLength + nShadowedLength];
+            if (cNext == 0 || (cNext >= '0' && cNext <= '9'))
+            {
+                lstShadowed.Add(pNode->m_lChildren[i]);
+            }
+        }
+    }
+}
 // PC 0x005EDBC0
 static void DeleteRoomParts(Scene* pScene, CAurRoom* pRoom)
 {
@@ -1759,6 +2134,112 @@ CAurRoom* Scene::SpawnRoom(char* sName, const Vector& vPosition,
     pRoom->m_qOrientation = qOrientation;
     m_lstRooms.Add(pRoom);
     return pRoom;
+}
+
+// PC 0x005EEAC0
+Scene::Scene(char* sName)
+    : m_FocusGob("c_FocusGob")
+{
+    char sFocusModelName[32];
+    char Buffer[64];
+
+    m_RenderOptions.SetScene(this);
+    m_sName[0] = 0;
+    if (sName)
+    {
+        sprintf(Buffer, "%s", sName);
+        int i = 0;
+        while (FindScene(Buffer) || FindGob(Buffer))
+        {
+            sprintf(Buffer, "%s%d", sName, ++i);
+        }
+        strcpy(m_sName, Buffer);
+    }
+    m_fEnvironmentSpeed = 1.0f;
+    m_fSceneSpeed = 1.0f;
+
+    sprintf(sFocusModelName, "c_FocusGobDummyModel%d", g_FocusModelCount);
+    g_FocusModelCount++;
+    m_FocusGob.m_pModel = new Model(sFocusModelName);
+    m_FocusGob.m_pModel->AddRef(&m_FocusGob);
+
+    m_vAmbient = Vector(0.0f, 0.0f, 0.0f);
+    m_bFog = 0;
+    m_nFogMode = 0;
+    m_vFogColor = Vector(1.0f, 1.0f, 1.0f);
+    m_fFogNear = 5.0f;
+    m_fFogFar = 40.0f;
+    m_fFogDensity = 0.1f;
+    m_nFrameCount = 0;
+
+    m_pSceneManager = CreateSceneManager();
+    m_pSceneManager->SetScene(this);
+    m_pLightManager = new LightManager;
+    m_pWindManager = new WindManager;
+    m_pNormalizationCubeMap = AurTextureGetNormalizationCubeMap();
+    m_pRimLightMap = AurTextureGet("GG_RimLightMap");
+
+    m_bAllowRoomLoading = true;
+    m_fHighlightTime = 0.0f;
+    m_bRendered = false;
+    Scenes.Add(this);
+
+    m_bAnimating = true;
+    m_bDesignerCutScene = false;
+    m_pReserved20 = 0;
+    m_fReserved24 = 1.0f;
+    m_FocusGob.SetScene(this, 1, 3);
+    m_pCurrentRoom = 0;
+
+    m_pFilmNoiseTexture = AurTextureGet("GG_FilmNoiseTex");
+    m_pDistortionTexture = AurTextureGet("GG_DistortionTex");
+    m_pAccumMaskTexture = AurTextureGet("GG_AccumMask");
+
+    m_pOceanMaterial = 0;
+    m_bOceanEnabled = false;
+    m_afOceanWaveHeights[0] = 0.0f;
+    m_afOceanWaveHeights[1] = 0.0f;
+    m_afOceanWaveHeights[2] = 0.0f;
+    m_afOceanWaveHeights[3] = 0.0f;
+    m_afOceanWaveOffsets[0] = 0.0f;
+    m_afOceanWaveOffsets[1] = 0.2f;
+    m_afOceanWaveOffsets[2] = 0.0f;
+    m_afOceanWaveOffsets[3] = 0.0f;
+    m_afOceanWaveFreqs[0] = 0.2f;
+    m_afOceanWaveFreqs[1] = 0.15f;
+    m_afOceanWaveFreqs[2] = 0.4f;
+    m_afOceanWaveFreqs[3] = 0.4f;
+    m_afOceanWaveDirX[0] = 0.25f;
+    m_afOceanWaveDirX[1] = 0.4f;
+    m_afOceanWaveDirX[2] = -0.7f;
+    m_afOceanWaveDirX[3] = -0.8f;
+    m_afOceanWaveDirY[0] = 0.1f;
+    m_afOceanWaveDirY[1] = -0.25f;
+    m_afOceanWaveDirY[2] = -0.7f;
+    m_afOceanWaveDirY[3] = 0.1f;
+    m_fOceanClipNear = 20.0f;
+    m_fOceanClipFar = 40.0f;
+    m_fOceanPlaneHeight = 0.0f;
+    m_fOceanFresnel = 1.0f;
+    m_fOceanTiling = 0.25f;
+    m_fOceanUVDirX = 0.8f;
+    m_fOceanUVDirY = 0.7f;
+    m_fOceanUVSpeed = 0.3f;
+    m_vOceanMinimum = Vector(-1000000.0f, -1000000.0f, -1000000.0f);
+    m_vOceanMaximum = Vector(1000000.0f, 1000000.0f, 1000000.0f);
+    m_nOceanGridWidth = 130;
+    m_nOceanGridHeight = 40;
+    m_nOceanVertexCount = 0;
+    m_nOceanIndexCount = 0;
+    m_bOceanVertsValid = true;
+
+    m_nShadowCount = 0;
+    m_nShadowGobCount = 0;
+    m_fMipMapLODBias = 0.0f;
+    m_nNeedRoomTypes = 15;
+    enableemitters = SettingsSerializer::GetSetting("Debug", "EnableEmitters", 1, false, false) != 0;
+    enableshadows = SettingsSerializer::GetSetting("Debug", "EnableShadows", 1, false, false) != 0;
+    enable_crusteffects = SettingsSerializer::GetSetting("Debug", "EnableCrustEffects", 1, false, false) != 0;
 }
 // PC 0x005EF110
 void Scene::SetFog(int bFog)
@@ -2002,6 +2483,81 @@ void Scene::UnloadRoom(CAurRoom* pRoom)
         char sName[64];
         sprintf(sName, "%s-a", pRoom->m_sName);
         AurRemoveResourceImageFile(sName);
+    }
+}
+
+// PC 0x005EF710
+Scene::~Scene()
+{
+    for (int i = 0; i < NUM_OBJECT_LISTS; i++)
+    {
+        while (m_alstObjects[i].m_nCount > 0)
+        {
+            m_alstObjects[i][m_alstObjects[i].m_nCount - 1]->SetScene(0, 1, 3);
+        }
+    }
+    m_FocusGob.SetScene(0, 1, 3);
+    Scenes.Remove(this);
+
+    delete m_pSceneManager;
+    m_pSceneManager = 0;
+    delete m_pLightManager;
+    m_pLightManager = 0;
+    while (m_lstRooms.m_nCount > 0)
+    {
+        if (m_lstRooms[m_lstRooms.m_nCount - 1]->m_bReservedF2)
+        {
+            m_lstRooms[m_lstRooms.m_nCount - 1]->m_bReservedF2 = 0;
+            UnloadRoom(m_lstRooms[m_lstRooms.m_nCount - 1]);
+        }
+        delete m_lstRooms[m_lstRooms.m_nCount - 1];
+        m_lstRooms.m_nCount--;
+    }
+    delete m_pWindManager;
+    m_pWindManager = 0;
+    delete m_pOceanMaterial;
+    m_pOceanMaterial = 0;
+
+    if (m_pNormalizationCubeMap)
+    {
+        AurTextureRelease(m_pNormalizationCubeMap);
+        m_pNormalizationCubeMap = 0;
+    }
+    if (m_pFilmNoiseTexture)
+    {
+        AurTextureRelease(m_pFilmNoiseTexture);
+        m_pFilmNoiseTexture = 0;
+    }
+    if (m_pDistortionTexture)
+    {
+        AurTextureRelease(m_pDistortionTexture);
+        m_pDistortionTexture = 0;
+    }
+    if (m_pRimLightMap)
+    {
+        AurTextureRelease(m_pRimLightMap);
+        m_pRimLightMap = 0;
+    }
+    if (m_pAccumMaskTexture)
+    {
+        AurTextureRelease(m_pAccumMaskTexture);
+        m_pAccumMaskTexture = 0;
+    }
+    if (m_nOceanVertexCount)
+    {
+        D3DRender::DeletePool(m_nOceanVertexCount);
+        m_nOceanVertexCount = 0;
+    }
+    for (int j = 0; j < NUM_RENDERABLE_BUCKETS; j++)
+    {
+        m_alstVisible[j].SetSize(0);
+    }
+    CleanGobs();
+    PartEmitter::CleanDeadParticles();
+    m_lstRooms.SetSize(0);
+    if (Scenes.m_nCount == 0)
+    {
+        Scenes.SetSize(0);
     }
 }
 //

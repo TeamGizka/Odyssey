@@ -188,7 +188,12 @@ public:
 class RenderOptions : public CAurRenderOptions
 {
 public:
-    virtual ~RenderOptions() {}
+    RenderOptions()
+    {
+        m_pScene = 0;
+        m_bBrightenEnabled = false;
+    }
+    virtual ~RenderOptions();
     virtual void SetBrightenEnabled(bool bEnabled);
     virtual bool GetBrightenEnabled();
     virtual void SetFilmNoiseTexture(const char* sTexture);
