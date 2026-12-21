@@ -4,16 +4,19 @@
 #include "exobase.h"
 
 class CPlayerCreature;
+class CResGFF;
+class CResStruct;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CAmulet
 //
 //  The amulet of the player and the gems set in it: the declaration the
-//  player creature needs (68 bytes); members not declared yet.
+//  player creature needs (68 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 
 // the gem slots of the amulet
-#define AMULET_NUM_SLOTS 10
+#define AMULET_NUM_PERMANENT_SLOTS  5
+#define AMULET_NUM_OPEN_SLOTS       7
 
 class CGem;
 
@@ -23,12 +26,23 @@ public:
     CAmulet();
     virtual ~CAmulet();
 
-    void SetState(int nState);
+    BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     int GetGemCount(int nGem);
-    void SetGem(CGem* pGem, int nSlot);
+    int SetGem(CGem* pGem, int nSlot);
+    float AdjustDamage(float fDamage, unsigned char nDamageType);
+    void AddPermanentGem(CGem* pGem);
+    int GetMaxNumOpenSlots();
+    int GetNumEmptySlots();
+    void ResolveCombatGems(int bEquip);
+    void SetState(int nState);
+    BOOL Load(CResGFF* pRes, CResStruct* pStruct);
 
-    unsigned char m_pReserved4[24];         // +4, not named yet
-    CGem* m_pGems[AMULET_NUM_SLOTS];        // +28
+    BOOL m_bActive;                                     // +4
+    CGem* m_pPermanentGems[AMULET_NUM_PERMANENT_SLOTS]; // +8
+    CGem* m_pGems[AMULET_NUM_OPEN_SLOTS];               // +28
+    CPlayerCreature* m_pPlayer;                         // +56
+    unsigned char m_nType;                              // +60
+    BOOL m_bChanged;                                    // +64
 };
 
 #endif

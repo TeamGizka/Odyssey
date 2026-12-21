@@ -1164,7 +1164,7 @@ int CResGFF::GetFileData(char* szFileName)
 }
 
 // PC 0x00650FF0
-int CResGFF::GetFieldCount(CResStruct* pStructure)
+unsigned int CResGFF::GetFieldCount(CResStruct* pStructure)
 {
     CResGFFStruct* pStruct = GetStruct(pStructure);
     if (pStruct == NULL)

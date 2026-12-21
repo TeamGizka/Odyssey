@@ -132,7 +132,7 @@ public:
                                      unsigned int nSize);
     int GetFileData(char* szFileName);
     int GetElementType(CResStruct* pStructure);
-    int GetFieldCount(CResStruct* pStructure);
+    unsigned int GetFieldCount(CResStruct* pStructure);
     int GetTopLevelStruct(CResStruct* pStructure);
     int CreateGFFFile(CResStruct* pStructure, const CExoString& sFileType);
     int WriteGFFData(CExoFile& file, unsigned int& nSize);
