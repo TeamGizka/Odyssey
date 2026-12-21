@@ -318,13 +318,13 @@ public:
 };
 
 void SoundLog(const char* szFormat, ...);
-void SOUNDAPI_SetNotification(unsigned long nNotification, int nType, _PCSoundCue* pCue, void* pUserData);
+bool SOUNDAPI_SetNotification(unsigned long nNotification, int nType, _PCSoundCue* pCue, void* pUserData);
 unsigned int SOUNDAPI_GetParam(unsigned long nSound, int nParam);
 void SOUNDAPI_SetParam(unsigned long nSound, int nParam, int nValue);
 void SOUNDAPI_Stop(unsigned long nSound);
 void SOUNDAPI_Unload(unsigned long nSound);
 void SOUNDAPI_PauseAll(bool bPause);
-void SOUNDAPI_Pause(unsigned long nSound, int bPause);
+void SOUNDAPI_Pause(unsigned long nSound, bool bPause);
 void SOUNDAPI_UpdateAllStreams();
 unsigned long SOUNDAPI_GetStatus(unsigned long nSound);
 void SOUNDAPI_LoadSoundFlags(unsigned long nFlags);
@@ -336,7 +336,7 @@ struct _SOUND_VECTOR
     float z;                                // +8
 };
 
-void SOUNDAPI_Set3DListener(_SOUND_VECTOR vPosition, _SOUND_VECTOR vVelocity, _SOUND_VECTOR vFront, _SOUND_VECTOR vUp, double fDistanceFactor, double fDopplerFactor, double fRolloffFactor);
+bool SOUNDAPI_Set3DListener(_SOUND_VECTOR vPosition, _SOUND_VECTOR vVelocity, _SOUND_VECTOR vFront, _SOUND_VECTOR vUp, double fDistanceFactor, double fDopplerFactor, double fRolloffFactor);
 void SOUNDAPI_Set3DListenerPos(float fX, float fY, float fZ);
 void SOUNDAPI_Set3DParam(unsigned long nSound, int nParam, float fX, float fY, float fZ, int nFlags);
 

@@ -7,3 +7,9 @@ jade_library(exosound "..\\commoninclude" "/G7"
   exovosoundbank.cpp
   exosoundset.cpp
   exosoundbank.cpp)
+
+# soundapi: the layer over DirectSound. No function of it checks the stack in the executable, so its project had no /GS.
+list(REMOVE_ITEM JADE_COMPILE_OPTIONS /GS)
+jade_library(soundapi "..\\commoninclude" "/G7"
+  SoundAPI.cpp
+  dsounderror.cpp)
