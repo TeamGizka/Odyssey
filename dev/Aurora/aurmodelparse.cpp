@@ -211,8 +211,8 @@ void Parse(char* sText, SkinVertexWeight& weight)
                                &weight.m_afWeights[1], sBone2,
                                &weight.m_afWeights[2], sBone3,
                                &weight.m_afWeights[3]);
-    weight.m_nWeights = nFields / 2;
     weight.m_anBoneIndices[1] = -1;
+    weight.m_nWeights = nFields / 2;
     weight.m_anBoneIndices[0] = -1;
     weight.CopyStrings(sBone0, sBone1, sBone2, sBone3);
 }

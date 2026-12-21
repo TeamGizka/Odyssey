@@ -785,8 +785,8 @@ CExoString CVirtualMachineDebuggerInstance::GenerateCallStackView(int nFunctionI
 void CVirtualMachineDebuggerInstance::SendCallStackWindowUpdateCommands()
 {
     int nEntry = 0;
-    int nFunctionID = GenerateFunctionIDFromInstructionPointer(*m_pnInstructionPointer);
     int nStackPointer = m_pVMachine->m_cStack.m_nStackPointer;
+    int nFunctionID = GenerateFunctionIDFromInstructionPointer(*m_pnInstructionPointer);
     int nStackSize = GenerateStackSizeAtInstructionPointer(nFunctionID, *m_pnInstructionPointer);
     CExoString sCallStackView = GenerateCallStackView(nFunctionID, *m_pnInstructionPointer, nStackPointer);
     nStackPointer -= nStackSize >> 2;
@@ -1660,13 +1660,13 @@ void CVirtualMachineDebuggerInstance::SendCodeWindowUpdateCommands(CExoString sD
 
     m_pDebugOutputMessageBuffer[0] = 'G';
     m_pDebugOutputMessageBuffer[1] = '1';
-    m_pDebugOutputMessageBuffer[2] = 'D';
     m_pDebugOutputMessageBuffer[3] = 'i';
     m_pDebugOutputMessageBuffer[4] = (char)((nCodeLine & 0xff000000) >> 24);
     m_pDebugOutputMessageBuffer[5] = (char)((nCodeLine >> 16) & 0xff);
     m_pDebugOutputMessageBuffer[6] = (char)((nCodeLine >> 8) & 0xff);
     m_pDebugOutputMessageBuffer[7] = (char)(nCodeLine & 0xff);
     m_pDebugOutputMessageBuffer[8] = 'e';
+    m_pDebugOutputMessageBuffer[2] = 'D';
     m_nDebugOutputMessageSize = 9;
     m_pVMachine->m_pCommandImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
                                                               m_nDebugOutputMessageSize);

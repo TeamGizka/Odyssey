@@ -1739,7 +1739,7 @@ BOOL CExoKeyTable::FinishResourceImageContents(BOOL bPopulateTable)
     CExoResourceImageFile* pImageFile = (CExoResourceImageFile*)m_pExoPackedFile[0];
     CExoResourceImageFileHeader* pHeader = (CExoResourceImageFileHeader*)pImageFile->m_pImageFile;
 
-    if (pHeader == NULL || pHeader->m_nEntryCount == 0)
+    if (pHeader == NULL || pHeader->m_nEntryCount <= 0)
     {
         m_bLoaded = FALSE;
         delete m_pExoPackedFile[0];

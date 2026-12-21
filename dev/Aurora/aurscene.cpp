@@ -231,8 +231,8 @@ void Gob::SetupRimLighting(LightManager* pLightManager)
                 fIntensity = 1.0f;
             }
             fIntensity = 1.0f - fIntensity;
-            vRimLightPosition = vLightPosition;
             vRimLightColor = fIntensity * pLight->m_vRimLightColor;
+            vRimLightPosition = vLightPosition;
             if (!GetObjectFlags(OBJECT_RIM_LIGHT_SET))
             {
                 SetObjectFlags(OBJECT_RIM_LIGHT_SET);
@@ -3352,8 +3352,8 @@ int Scene::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo
 
         if (m_pSceneManager->StaticGeometryHitCheck(vStart, vEnd, &pNode, &vHit, *pHitInfo))
         {
-            pHitInfo->m_vOutputPosition = vHit;
             pHitInfo->m_nOutputFlags = CHitInfo::HIT_STATIC;
+            pHitInfo->m_vOutputPosition = vHit;
             if (pHit != 0)
             {
                 *pHit = vHit;
@@ -3374,8 +3374,8 @@ int Scene::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo
         }
         if (pObject != 0)
         {
-            pHitInfo->m_vOutputPosition = vEnd;
             pHitInfo->m_nOutputFlags = CHitInfo::HIT_GOB;
+            pHitInfo->m_vOutputPosition = vEnd;
             if (pHit != 0)
             {
                 *pHit = vEnd;
@@ -3445,8 +3445,8 @@ void Scene::SetupOceanVerts()
         bForward = !bForward;
     }
 
-    m_nOceanVertexCount = lstStrip.m_nCount;
     m_nOceanVertexPool = D3DRender::RequestPool(0, lstStrip.m_nCount * sizeof(Vector), D3DFVF_XYZ | 64, 16, (unsigned long*)&m_nOceanVertexPool);
+    m_nOceanVertexCount = lstStrip.m_nCount;
     static Vector* pvOceanVerts;
     pvOceanVerts = (Vector*)D3DRender::LockPool(m_nOceanVertexPool, 0, 0, D3DLOCK_DISCARD);
     for (i = 0; i < lstStrip.m_nCount; i++)

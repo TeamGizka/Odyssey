@@ -638,8 +638,8 @@ int PartDanglyBone::RotateOutOfCollisionLozenge(PartCollisionLozenge* pCollision
     vNormal /= magnitude(vNormal);
     Vector vDelta;
     vDelta = vPosition - pParallelogram->GetVertex(0);
-    Vector avNormals[4];
     Vector avEdges[4];
+    Vector avNormals[4];
     Vector avCorners[4];
     float afOffsets[4];
     float afCos[4];
@@ -1313,11 +1313,11 @@ int GenericController::GetVectorValue(float fTime, MdlNodeAnim* pNode, Vector& v
             valueb.m_fY = pNode->m_lControllerData.m_pList[nIndex + 10];
             valueb.m_fZ = pNode->m_lControllerData.m_pList[nIndex + 11];
 
+            Vector vTangentB;
             Vector vTangentA;
             vTangentA.m_fX = pNode->m_lControllerData.m_pList[nIndex + 6];
             vTangentA.m_fY = pNode->m_lControllerData.m_pList[nIndex + 7];
             vTangentA.m_fZ = pNode->m_lControllerData.m_pList[nIndex + 8];
-            Vector vTangentB;
             vTangentB.m_fX = pNode->m_lControllerData.m_pList[nIndex + 12];
             vTangentB.m_fY = pNode->m_lControllerData.m_pList[nIndex + 13];
             vTangentB.m_fZ = pNode->m_lControllerData.m_pList[nIndex + 14];

@@ -136,8 +136,8 @@ public:
     unsigned char m_resRef[16];
 
 
-    static char RETURN_BUFFERS[4][17];
-    static int s_nCurBufferIndex;
+    static char RETURN_BUFFER[17];
+    //
 };
 
 

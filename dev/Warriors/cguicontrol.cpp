@@ -3014,7 +3014,7 @@ short CGuiListBox::GetTopForVisibleUnequal(short nItem)
             {
                 break;
             }
-            if (nTop == 0)
+            if (nTop <= 0)
             {
                 return nTop;
             }
@@ -3223,8 +3223,8 @@ void CGuiListBox::SetOrganizationInfo(COrganizationInfo cInfo)
 {
     SetSelectedControl(cInfo.m_nSelectedItem, FALSE);
     m_nTopVisibleItem = cInfo.m_nTopVisibleItem;
-    m_bTopAnchored = cInfo.m_bTopAnchored;
     m_nBottomVisibleItem = cInfo.m_nBottomVisibleItem;
+    m_bTopAnchored = cInfo.m_bTopAnchored;
     OrganizeControls();
 }
 // PC 0x00523F40

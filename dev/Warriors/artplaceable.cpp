@@ -1686,11 +1686,11 @@ void CArtPlaceable::CastSpell(int nSpellId, Vector vSourcePosition, CObjectId oi
         if (pProjectile)
         {
             pProjectile->m_oidCreator = m_oidSelf;
-            pProjectile->m_n2DAEffectRow = nEffectParameter;
             pProjectile->m_oidTarget = oidTarget;
             pProjectile->m_nStyle = -1;
             pProjectile->m_nMove = -1;
             pProjectile->m_n2DAEffect = nEffect;
+            pProjectile->m_n2DAEffectRow = nEffectParameter;
             pProjectile->m_nSpellId = nSpellId;
             float fSpeed = 0.0f;
             float fRange = 0.0f;
@@ -2483,7 +2483,8 @@ BOOL CArtPlaceable::SameCombatArea(CArtPlaceable* pPlaceable)
 // PC 0x004AAA10
 BOOL CArtPlaceable::SameCombatArea(CObjectId oidObject)
 {
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    CGameObject* pObject = pCampaign->GetGameObject(oidObject);
     if (pObject == NULL)
         return FALSE;
     if (pObject->AsCArtPlaceable())
@@ -2497,7 +2498,7 @@ BOOL CArtPlaceable::SameCombatArea(CObjectId oidObject)
             {
                 if (m_pTriggerList->GetTriggerAtIndex(i) == pCreature->m_pTriggerList->GetTriggerAtIndex(j))
                 {
-                    CGameObject* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(m_pTriggerList->GetTriggerAtIndex(i));
+                    CGameObject* pTrigger = pCampaign->GetGameObject(m_pTriggerList->GetTriggerAtIndex(i));
                     if (pTrigger && pTrigger->AsCTrigger() && pTrigger->AsCTrigger()->m_pCombatAreaInfo && pTrigger->AsCTrigger()->m_pCombatAreaInfo->m_bActive)
                         return TRUE;
                 }

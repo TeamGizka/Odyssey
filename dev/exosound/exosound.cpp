@@ -772,8 +772,8 @@ BOOL CExoSound::Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned int 
         {
             DoXACTWork();
             pCue->m_pSoundBank = pSoundBank;
-            pCue->m_nVariation = nVariation;
             pCue->m_nCue = pCueBank->m_nCue;
+            pCue->m_nVariation = nVariation;
             _PCSoundCue* pPCCue = NULL;
             if (!pSoundBank->PlayCue(NULL, pCueBank->m_nCue, &pPCCue, bPaused, m_bSlowMode, nResult))
             {
@@ -805,8 +805,8 @@ BOOL CExoSound::Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned int 
                 {
                     g_pAppBase->GetCampaign()->CutsceneWaitOnSoundReady(FALSE);
                     m_l2DSoundCues[i]->m_nCutsceneLip++;
-                    m_bCutsceneSoundReady = TRUE;
                     m_fCutsceneSoundTime = 0.0f;
+                    m_bCutsceneSoundReady = TRUE;
                 }
                 else
                 {

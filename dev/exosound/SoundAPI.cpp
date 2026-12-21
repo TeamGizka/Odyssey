@@ -322,8 +322,8 @@ static char* LoadOggFile(const char* szFile, WAVEFORMATEX* pFormat, unsigned int
         cSource.m_nEnd = 0;
         cSource.m_nReserved12 = 0;
         cCallbacks.read_func = OggRead;
-        cCallbacks.seek_func = OggSeek;
         cCallbacks.close_func = OggClose;
+        cCallbacks.seek_func = OggSeek;
         cCallbacks.tell_func = OggTell;
     }
     if (ov_test_callbacks(&cSource, &cFile, NULL, 0, cCallbacks) != 0)

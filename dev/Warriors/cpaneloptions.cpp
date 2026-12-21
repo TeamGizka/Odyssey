@@ -3359,8 +3359,8 @@ void CPanelOptionsDifficulty::OnEnter(CGuiControl* pControl, long nParam)
         cExtent.m_nTop = cSettingExtent.m_nTop + m_lbDifficulty.m_cExtent.m_nTop;
         cExtent.m_nLeft = nLeft - cExtent.m_nWidth;
         m_lblArrowLeft.SetExtent(cExtent);
-        m_lblArrowLeft.m_bEnabled = TRUE;
         cExtent.m_nLeft = nLeft + cSettingExtent.m_nWidth;
+        m_lblArrowLeft.m_bEnabled = TRUE;
         m_lblArrowRight.SetExtent(cExtent);
         m_lblArrowRight.m_bEnabled = TRUE;
         SetActiveControl(&m_lbLabels, FALSE);

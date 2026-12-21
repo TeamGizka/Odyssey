@@ -2883,8 +2883,8 @@ BOOL CResGFF::WriteFieldCExoLocString(CResStruct* pStructure,
         return FALSE;
     }
     pField->m_nDataOrDataOffset = (unsigned char*)pData - m_pFieldData;
-    pData[0] = nSize;
     pData[1] = lsValue.m_dwStringRef;
+    pData[0] = nSize;
     if (lsValue.m_dwStringRef == 0xFFFFFFFF)
     {
         pData[2] = nLength;

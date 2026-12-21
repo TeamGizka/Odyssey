@@ -642,12 +642,12 @@ void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, int 
     if (fTimeRate != 1.0f)
         nTimeChange = nTimeChange * (unsigned __int64)(fTimeRate * WORLD_TIME_SCALE) / WORLD_TIME_SCALE;
     unsigned long nCalendarDay;
-    unsigned long nTimeOfDay;
-    CWorldTimer* pTimer = g_pAppBase->GetGameTimer();
-    nTimeChange += pTimer->GetSnapshotTime();
-    pTimer->GetWorldTimeFromSnapshotTime(nTimeChange, &nCalendarDay, &nTimeOfDay);
-    pTimer->SetWorldTime(nCalendarDay, nTimeOfDay, bUnused);
+    unsigned long nTimeOfDay;
+    nTimeChange += g_pAppBase->GetGameTimer()->GetSnapshotTime();
+    g_pAppBase->GetGameTimer()->GetWorldTimeFromSnapshotTime(nTimeChange, &nCalendarDay, &nTimeOfDay);
+    g_pAppBase->GetGameTimer()->SetWorldTime(nCalendarDay, nTimeOfDay, bUnused);
 }
+//
 
 // PC 0x0040A090
 void CAppBase::HandleInputPanic()

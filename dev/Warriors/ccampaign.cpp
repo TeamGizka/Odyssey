@@ -2278,9 +2278,10 @@ void CCampaign::EndCutscene(int bClearActions, int bConversation, int bKeepCamer
     }
 
     CutsceneUnloadAnimatedCamera();
-    if (g_pAppBase->GetCampaign()->m_pStuntModelManager)
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    if (pCampaign->m_pStuntModelManager)
     {
-        g_pAppBase->GetCampaign()->m_pStuntModelManager->Clean(g_pAppBase->GetCampaign()->m_pConversationObject);
+        pCampaign->m_pStuntModelManager->Clean(pCampaign->m_pConversationObject);
     }
 
     if (m_nHexGridSize > 1)
@@ -2347,7 +2348,6 @@ void CCampaign::EndCutscene(int bClearActions, int bConversation, int bKeepCamer
         }
     }
 }
-
 // PC 0x0042E8A0
 void CCampaign::SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, unsigned int nStrRef)
 {
@@ -3816,10 +3816,10 @@ void CCampaign::ActivateMiniGame(int nMissionGroup, bool bFromMenu, int nWeapon1
     pRebootInfo->m_nMissionGroup = nMissionGroup;
     pRebootInfo->m_nScreenIndex = nScreenIndex;
     pRebootInfo->m_nMovieIndex = nMovieIndex;
+    pRebootInfo->m_bFromMenu = bFromMenu;
     pRebootInfo->m_nReserved104 = g_pAppBase->m_cXbInput.m_anActiveGamepads[0];
     pRebootInfo->m_nReserved108 = -1;
     pRebootInfo->m_bReserved112 = false;
-    pRebootInfo->m_bFromMenu = bFromMenu;
     pRebootInfo->m_bReturnToGame = true;
 
     CExoString sDirectory;
@@ -3884,11 +3884,11 @@ void CCampaign::ActivateMiniGame(unsigned int nMissionGroup, CExoString& sAreaTa
 
     CRebootInfoMiniGame* pRebootInfo = new CRebootInfoMiniGame();
     pRebootInfo->m_nMissionGroup = nMissionGroup;
+    pRebootInfo->m_nReserved108 = nReserved;
     pRebootInfo->m_nMovieIndex = nMovieIndex;
     pRebootInfo->m_nScreenIndex = nScreenIndex;
     pRebootInfo->m_nLoadMovie = nMovie;
     pRebootInfo->m_nReserved104 = g_pAppBase->m_cXbInput.m_anActiveGamepads[0];
-    pRebootInfo->m_nReserved108 = nReserved;
     pRebootInfo->m_bReserved112 = bReserved;
     pRebootInfo->m_bFromMenu = bFromMenu;
     pRebootInfo->m_bReturnToGame = bFromMenu;
@@ -5857,15 +5857,15 @@ void CCampaign::CutsceneEnableAllTriggers(int bEnable)
 
 // PC 0x00425A40
 void CCampaign::SetPendingNewArea(const CExoString& sAreaTag, const CExoString& sWayPoint)
-{
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+{ CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    
+    CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
     if (pPlayer && !pPlayer->GetStatus(STATUS_STUNNED) && !pPlayer->GetStatus(STATUS_KNOCKED_DOWN))
     {
-        g_pAppBase->GetCampaign()->m_sPendingAreaTag = sAreaTag;
-        g_pAppBase->GetCampaign()->m_sPendingWayPoint = sWayPoint;
+        pCampaign->m_sPendingAreaTag = sAreaTag;
+        pCampaign->m_sPendingWayPoint = sWayPoint;
     }
 }
-
 //
 // PC 0x0042D530
 int CCampaign::PolymorphPlayerToHenchman(int nHenchman)

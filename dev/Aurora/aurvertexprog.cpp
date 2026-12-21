@@ -2200,11 +2200,11 @@ VertexProgram::VertexProgram(char* sProgram, D3DVERTEXELEMENT9* pDeclaration, co
         anTypeSizes[D3DDECLTYPE_SHORT4N] = 8;
         anTypeSizes[D3DDECLTYPE_USHORT2N] = 4;
         anTypeSizes[D3DDECLTYPE_USHORT4N] = 8;
+        anOffsets[0] = 0;
         anTypeSizes[D3DDECLTYPE_UDEC3] = 4;
         anTypeSizes[D3DDECLTYPE_DEC3N] = 4;
         anTypeSizes[D3DDECLTYPE_FLOAT16_2] = 4;
         anTypeSizes[D3DDECLTYPE_FLOAT16_4] = 8;
-        anOffsets[0] = 0;
         anOffsets[1] = 0;
         anOffsets[2] = 0;
         anOffsets[3] = 0;
@@ -2225,8 +2225,8 @@ VertexProgram::VertexProgram(char* sProgram, D3DVERTEXELEMENT9* pDeclaration, co
         }
     }
     m_sProgram = sProgram;
-    m_nProgram = 0;
     m_bLighting = bLighting;
+    m_nProgram = 0;
     m_bWorldSpaceLights = bWorldSpaceLights;
     m_pDeclaration = pDeclaration;
     m_nNumLights = 3;

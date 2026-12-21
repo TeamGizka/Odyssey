@@ -723,9 +723,9 @@ void CVirtualMachineStack::CopyFromStack(CVirtualMachineStack* pStack,
         nAllocated += VM_STACK_ALLOCATION_INCREMENT;
         m_pTypes = new char[nAllocated];
         m_pValues = new CVirtualMachineStackValue[nAllocated];
-        m_nStackPointer = nStackSize + nBaseSize;
         m_nAllocated = nAllocated;
         m_nBasePointer = nBaseSize;
+        m_nStackPointer = nStackSize + nBaseSize;
         memcpy(m_pTypes + nBaseSize,
                pStack->m_pTypes + pStack->m_nStackPointer - nStackSize,
                nStackSize);

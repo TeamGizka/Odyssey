@@ -745,8 +745,8 @@ void CPanelConversationReply::ResizePanel(float fDuration)
     int nPanelHeight = nHeight > GetPanelSizeHeight() && nHeight < nMaxHeight ? nHeight : GetPanelSizeHeight();
     cPanelExtent.m_nTop = 480 - nPanelHeight;
     cPanelExtent.m_nTop++;
-    cPanelExtent.m_nHeight = nPanelHeight;
     cListExtent.m_nHeight = nPanelHeight - m_nListBottomMargin;
+    cPanelExtent.m_nHeight = nPanelHeight;
     m_cEventScheduler.AddEventMove(m_cExtent, cPanelExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
     m_lbReplies.m_cEventScheduler.AddEventMove(m_lbReplies.m_cExtent, cListExtent, fDuration, 0.0f, GUI_EVENT_TYPE_REPLACE);
 }

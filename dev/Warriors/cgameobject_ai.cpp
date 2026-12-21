@@ -121,21 +121,21 @@ CAIActionNode::~CAIActionNode()
 // PC 0x004D8FA0
 CGameObject_AI::CGameObject_AI()
 {
-    m_pParent = NULL;
     m_nAILevel = -1;
+    m_pParent = NULL;
+    m_oidDelayedConversation = CObjectId::INVALID_ID;
     m_nFaction = AI_FACTION_UNASSIGNED;
     m_nPriorActivation = 0;
     m_pCurrentActionNode = NULL;
     m_nStartActionCalendarDay = 0;
     m_nStartActionTimeOfDay = 0;
     m_bLockOrientation = FALSE;
-    m_oidDelayedConversation = CObjectId::INVALID_ID;
     m_oidLockOnTarget = CObjectId::INVALID_ID;
     m_pConversation = NULL;
     m_oidConversationOwner = CObjectId::INVALID_ID;
+    m_oidOwnerForCamera = CObjectId::INVALID_ID;
     m_bInConversation = FALSE;
     m_bConversationAutoFace = TRUE;
-    m_oidOwnerForCamera = CObjectId::INVALID_ID;
     m_nPlayerReplyAnimation = 0;
     m_nFloatingTextCalendarDay = 0;
     m_nFloatingTextTimeOfDay = 0;

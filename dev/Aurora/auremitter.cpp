@@ -270,7 +270,7 @@ void Particle::SetRandomDirection()
     fRotation *= TWO_PI;
     float fCos = cos(fRotation);
     float fSin = sin(fRotation);
-    Vector vAxis = fCos * m_pEmitter->m_vXAxis + fSin * m_pEmitter->m_vYAxis;
+    Vector vAxis = m_pEmitter->m_vXAxis * fCos + m_pEmitter->m_vYAxis * fSin;
     float fAngle = (float)rand() * (1.0f / 32768.0f);
     fAngle *= fSpread;
     m_qOrientation = Quaternion(vAxis, fAngle) * m_qOrientation;
@@ -1388,7 +1388,7 @@ void LightningEmitter::UpdateEndControlPoints()
         particle.SetRandomPosition(m_fXSize, m_fYSize);
         m_lstControlPoints[0] = particle.m_vPosition;
         m_lstControlPoints[m_lstControlPoints.m_nCount - 1] = vJitter + m_pTarget->GetPosition();
-        m_lstTangents[0] = m_qOrientation.zdir() * m_fTangentLength;
+        m_lstTangents[0] = m_fTangentLength * m_qOrientation.zdir();
         m_lstTangents[m_lstTangents.m_nCount - 1] = -m_pTarget->GetOrientation().zdir() * m_fTangentLength;
     }
 }
@@ -1779,10 +1779,7 @@ void FountainEmitter::Update(float fTimeStep)
     if (nVariation > 0)
     {
         fBirthRate += rand() % (2 * nVariation) - nVariation;
-        if (fBirthRate <= 0.0f)
-        {
-            fBirthRate = 0.0f;
-        }
+        fBirthRate = max(fBirthRate, 0.0f);
     }
 
     int nBirthRate = (int)(__int64)fBirthRate;
