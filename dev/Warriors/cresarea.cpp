@@ -21,7 +21,8 @@ BOOL CResArea::ParseFile(void* pData)
     int bSuccess;
     CResStruct cTopLevel;
     CResStruct cScripts;
-    if (!m_bLoaded)
+    BOOL bLoaded = m_bLoaded;
+    if (!bLoaded)
     {
         return FALSE;
     }
@@ -31,7 +32,11 @@ BOOL CResArea::ParseFile(void* pData)
     }
     m_cLayout = ReadFieldCResRef(&cTopLevel, "Layout", bSuccess, "");
 
-    if (!bSuccess || !GetStructFromStruct(&cScripts, &cTopLevel, "Scripts"))
+    if (!bSuccess)
+    {
+        return FALSE;
+    }
+    if (!GetStructFromStruct(&cScripts, &cTopLevel, "Scripts"))
     {
         return FALSE;
     }
