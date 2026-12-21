@@ -958,8 +958,9 @@ void CConversation::Cleanup()
         g_pAppBase->GetAIMaster()->SetOnClickDeadTime(CONVERSATION_CLICK_DEAD_TIME);
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))
         {
-            ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->m_lbEntry.m_bEnabled = FALSE;
-            ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->ResizePanel(0.0f);
+            CPanelConversationEntry* pEntry = (CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
+            pEntry->m_lbEntry.m_bEnabled = FALSE;
+            pEntry->ResizePanel(0.0f);
         }
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
         {
@@ -970,10 +971,8 @@ void CConversation::Cleanup()
 
     if (m_oidPlayer != OBJECT_INVALID)
     {
-        CExoString sSound("");
-        CExoLocString lsText;
         float fDuration;
-        DisplayFloatingText(m_oidCurrentPlayer, lsText, m_oidCurrentPlayer, m_nCurrentPlayerGender, sSound, FALSE, m_oidLastEntrySpeaker, fDuration, TRUE, TRUE, FALSE);
+        DisplayFloatingText(m_oidCurrentPlayer, CExoLocString(), m_oidCurrentPlayer, m_nCurrentPlayerGender, "", FALSE, m_oidLastEntrySpeaker, fDuration, TRUE, TRUE, FALSE);
         g_pAppBase->GetCampaign()->StopLastConversationVO(CONVERSATION_VO_FADE_TIME);
     }
 
@@ -1025,6 +1024,7 @@ void CConversation::Cleanup()
     m_nCurrentPlayerGender = 0;
 }
 
+//
 //
 //
 //
@@ -1286,13 +1286,13 @@ void CConversation::DisplayConversationEntry(unsigned long oidSpeaker, const CEx
 {
     EXOASSERTMSG(g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY) || g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY), "Conversation Panels were not found! You probably forgot to call StartCutscene() along with a ResumeConversation()!");
     ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->SetEntry(lsText, oidListener, nGender);
-    ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->m_lbEntry.m_bEnabled = FALSE;
-    ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->ResizePanel(0.0f);
-    ((CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))->SetEntry(((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->GetEntryText(), m_oidConversationOwner);
+    CPanelConversationEntry* pEntry = (CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
+    pEntry->m_lbEntry.m_bEnabled = FALSE;
+    pEntry->ResizePanel(0.0f);
+    const CExoString& sEntry = ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->GetEntryText();
+    ((CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))->SetEntry(sEntry, m_oidConversationOwner);
 }
 
-//
-//
 //
 //
 //
@@ -1319,7 +1319,9 @@ void CConversation::DisplayConversationReplies(const CExoLocString* pReplies, co
     ModifyNonConversationGUIs(FALSE);
 
     EXOASSERTMSG(g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY) && g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY), "Conversation Panels were not found! You probably called EndCutscene() too many times!");
-    ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->m_lbEntry.m_bEnabled = TRUE;
-    ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->ResizePanel(0.0f);
-    ((CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))->SetReplies(pReplies, pReplyIndices, nReplies, oidPlayer, m_oidConversationOwner, m_nCurrentEntry, m_bEndOfConversation);
+    CPanelConversationEntry* pEntry = (CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY);
+    pEntry->m_lbEntry.m_bEnabled = TRUE;
+    pEntry->ResizePanel(0.0f);
+    CPanelConversationReply* pReply = (CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY);
+    pReply->SetReplies(pReplies, pReplyIndices, nReplies, oidPlayer, m_oidConversationOwner, m_nCurrentEntry, m_bEndOfConversation);
 }

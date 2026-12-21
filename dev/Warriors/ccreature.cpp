@@ -11547,10 +11547,10 @@ void CCreature::EndCombatMode(int bKeepEffects)
             }
             if (AsCPlayerCreature())
             {
-                m_cTargetingSystem.SetMainCombatTarget(CObjectId(), FALSE);
+                SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
             }
             m_cTargetingSystem.Init(this);
-            CAnimBase* pAnimBase = m_pAnimBase;
+            CAnimBase* pAnimBase = GetAnimBase();
             if (pAnimBase && m_pCombatSpellAnimationCallBack)
             {
                 Gob* pBody = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
@@ -11588,12 +11588,14 @@ void CCreature::EndCombatMode(int bKeepEffects)
                 {
                     RemoveTemporaryStyle(m_nCurrentStyleIndex);
                     int nStyle;
-                    for (nStyle = 0; nStyle < m_lStyles.num; nStyle++)
+                    nStyle = 0;
+                    while (nStyle < m_lStyles.num)
                     {
                         if (m_lStyles[nStyle]->m_nStyle == m_nPreviousStyle)
                         {
                             break;
                         }
+                        nStyle++;
                     }
                     if (nStyle != m_lStyles.num && m_lStyles[nStyle]->IsValid())
                     {
@@ -11633,7 +11635,7 @@ void CCreature::EndCombatMode(int bKeepEffects)
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
             if (pPlayer && pPlayer->IsCurrentlySelectedHenchman(this) && !GetIsStunnedOrKnockedDown())
             {
-                pPlayer->CleanHenchmenCombatMode(pPlayer->m_nCurrentHenchman, FALSE);
+                pPlayer->CleanHenchmenCombatMode(pPlayer->GetCurrentHenchman(), FALSE);
             }
             SetCombatState(FALSE);
         }
@@ -13515,8 +13517,6 @@ void CCreature::IlluminationRestore()
 //
 //
 //
-//
-
 
 // PC 0x004C3070
 int CCreature::DoEvasion(float fX, float fY, int nInput)
@@ -16819,12 +16819,14 @@ void CCreature::CleanTemporaryStyle(int bForce)
             RemoveTemporaryStyle(m_nCurrentStyleIndex);
 
             int i;
-            for (i = 0; i < m_lStyles.num; i++)
+            i = 0;
+            while (i < m_lStyles.num)
             {
                 if (m_lStyles[i]->m_nStyle == m_nPreviousStyle)
                 {
                     break;
                 }
+                i++;
             }
 
             if (i == m_lStyles.num || !m_lStyles[i]->IsValid())
@@ -17268,12 +17270,14 @@ BOOL CCreature::SaveStyles(CResGFF* pRes, CResStruct* pStruct)
         {
             RemoveTemporaryStyle(m_nCurrentStyleIndex);
             int nIndex;
-            for (nIndex = 0; nIndex < m_lStyles.num; nIndex++)
+            nIndex = 0;
+            while (nIndex < m_lStyles.num)
             {
                 if (m_lStyles[nIndex]->m_nStyle == m_nPreviousStyle)
                 {
                     break;
                 }
+                nIndex++;
             }
             if (nIndex != m_lStyles.num && m_lStyles[nIndex]->IsValid())
             {

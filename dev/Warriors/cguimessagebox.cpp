@@ -90,7 +90,7 @@ void CPanelConfirmation::OnBackButton(CGuiControl* pControl, long nParam)
         }
         else
         {
-            CCampaign* pCampaign = g_pAppBase->m_pCampaign;
+            CCampaign* pCampaign = g_pAppBase->GetCampaign();
             if (pCampaign != NULL && !m_sMGArea.IsEmpty() && !m_sMGWaypoint.IsEmpty())
             {
                 pCampaign->SetPendingNewArea(m_sMGArea.LowerCase(), m_sMGWaypoint.LowerCase());
