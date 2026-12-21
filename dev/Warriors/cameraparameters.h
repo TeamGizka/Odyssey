@@ -26,14 +26,14 @@ public:
         m_nReserved32 = 0;
         m_nReserved36 = 1;
         m_nReserved40 = 1;
-        m_fReserved4 = 60.0f;
+        m_fViewAngle = 60.0f;
         m_fReserved12 = 2.0f;
         m_fReserved8 = 4.0f;
         m_fReserved24 = 3.0f;
     }
 
     CBezierTrack* m_pBezierTrack;           // +0
-    float m_fReserved4;                  // +4, not named yet
+    float m_fViewAngle;                  // +4, degrees
     float m_fReserved8;                  // +8, not named yet
     float m_fReserved12;                 // +12, not named yet
     float m_fTargetHeight;               // +16

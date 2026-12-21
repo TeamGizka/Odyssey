@@ -56,6 +56,7 @@ public:
     void SetRoomSettings(IRoomSettingsReader* pReader, const CRoom* pPreviousRoom,
                          int bCamera, int bFade) const;
 
+    CAurObject* GetEnvironmentModel() const { return m_pEnvironmentModel; } BOOL GetOcean() const { return m_bOcean; } float GetOceanUVDirX() const { return m_fOceanUVDirX; } float GetOceanUVDirY() const { return m_fOceanUVDirY; } float GetOceanUVSpeed() const { return m_fOceanUVSpeed; } float GetOceanFresnel() const { return m_fOceanFresnel; } float GetOceanHeight() const { return m_fOceanHeight; } float GetOceanClipNear() const { return m_fOceanClipNear; } float GetOceanClipFar() const { return m_fOceanClipFar; } float GetOceanTiling() const { return m_fOceanTiling; } float GetFogNear() const { return m_fFogNear; } float GetFogFar() const { return m_fFogFar; } float GetFadeTime() const { return m_fFadeTime; } float GetWindMaximumDeviation() const { return m_fWindMaximumDeviation; } float GetWindVariation() const { return m_fWindVariation; } float GetWindUpdate() const { return m_fWindUpdate; }
     void SetPosition(const Vector& vPosition) { m_vPosition = vPosition; }
     void SetResRef(const CResRef& cResRef) { m_cResRef = cResRef; }
     void SetWalkMeshRoom(CAurRoom* pRoom)
@@ -111,7 +112,7 @@ public:
     CResRef m_cReserved396;                 // +396, not named yet
     CCameraParameters* m_pCameraParameters; // +412
     CResRef m_cEnvironmentModel;            // +416
-    CAurObject* m_pEnvironmentModel;        // +432
+    mutable CAurObject* m_pEnvironmentModel;        // +432
 };
 
 #endif

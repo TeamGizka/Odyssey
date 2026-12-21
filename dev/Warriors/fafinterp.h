@@ -177,8 +177,17 @@ public:
 };
 
 class CAurObject;
+class CAurScene;
+class CAurCamera;
+class Vector;
 
 void FadeCAurObjectAlpha(float fAlpha, CAurObject* pObject);
 void FadeSaturation(float fSaturation, void* pData);
+void FadeFogNear(float fNear, CAurScene* pScene);
+void FadeFogFar(float fFar, CAurScene* pScene);
+void FadeFogColor(Vector vColor, CAurScene* pScene);
+void FadePixelFlareColor(Vector vColor, CAurScene* pScene);
+void FadePixelFlareCutoff(float fCutoff, CAurScene* pScene);
+void SetCAurCameraViewAngle(float fViewAngle, CAurCamera* pCamera);
 
 #endif

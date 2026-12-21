@@ -18,6 +18,20 @@
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurscene.h"
 #include "../Aurora/aurrenderdx.h"
+#include "../Aurora/aurcamera.h"
+#include "../Aurora/aurbehavior.h"
+#include "../Aurora/aurmodel.h"
+#include "../Aurora/aurmaterial.h"
+#include "../Aurora/aurwindmanager.h"
+#include "cplayercreature.h"
+#include "ccreatureappearance.h"
+#include "ccamerakingdom.h"
+#include "cbehaviourcamera.h"
+
+#define ATTACH_ENVIRONMENT_MODEL    3
+
+CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
+bool AurSetGlobalWindGustMax(float fGustMax);
 
 // PC 0x004678D0
 void CRoom::FakePreDestruct()
@@ -451,20 +465,6 @@ void CRoom::OnRoomLoadStateChange(CAurRoom* pAuroraRoom)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00468740
 void CRoom::SpawnRoom(const CResRef& cResRef, const Vector& vPosition, CAurScene* pScene)
 {
@@ -479,7 +479,183 @@ void CRoom::SpawnRoom(const CResRef& cResRef, const Vector& vPosition, CAurScene
     m_pAuroraRoom->m_pLoadedCallback = (CAurRoom::LoadedCallback)&CRoom::OnRoomLoadStateChange;
 }
 
-// TODO 0x00468820 CRoom::SetRoomSettings
+// PC 0x00468820
+void CRoom::SetRoomSettings(IRoomSettingsReader* pReader, const CRoom* pPreviousRoom, int bCamera, int bFade) const
+{
+    Scene* pScene = (Scene*)pReader->RSRGetScene();
+    BOOL bOceanOverride = FALSE;
+    if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetActiveArea() && g_pAppBase->GetCampaign()->GetActiveArea()->m_bOceanOverride)
+        bOceanOverride = TRUE;
+
+    if (GetOcean())
+    {
+        if (!bOceanOverride)
+        {
+            char cTexture = 0;
+            char cBumpMap = 0;
+            char cEnvMap = 0;
+            CBaseMaterial* pMaterial = new CBaseMaterial();
+            pScene->m_bOceanEnabled = true;
+            pScene->SetOceanFresnel(GetOceanFresnel());
+            pScene->SetOceanPlaneHeight(GetOceanHeight());
+            pScene->SetOceanClip(GetOceanClipNear(), GetOceanClipFar());
+            pScene->SetOceanTiling(GetOceanTiling());
+            pMaterial->SetTexture(0, &cTexture);
+            char* sBumpMap = m_cOceanBumpMap.GetResRefStr();
+            if (sBumpMap && !strstr(sBumpMap, "NULL"))
+                pMaterial->SetBumpMap(sBumpMap);
+            else
+                pMaterial->SetBumpMap(&cBumpMap);
+            char* sCubeMap = m_cOceanCubeMap.GetResRefStr();
+            if (sCubeMap && !strstr(sCubeMap, "NULL"))
+                pMaterial->SetEnvMap(sCubeMap);
+            else
+                pMaterial->SetEnvMap(&cEnvMap);
+            pMaterial->m_vDecalMultiplier = m_vOceanDiffuse;
+            pMaterial->m_vAmbient = m_vOceanAmbient;
+            pScene->SetOceanWaveDirX(m_afOceanWaveDirX[0], m_afOceanWaveDirX[1], m_afOceanWaveDirX[2], m_afOceanWaveDirX[3]);
+            pScene->SetOceanWaveDirY(m_afOceanWaveDirY[0], m_afOceanWaveDirY[1], m_afOceanWaveDirY[2], m_afOceanWaveDirY[3]);
+            pScene->SetOceanWaveHeights(m_afOceanWaveHeight[0], m_afOceanWaveHeight[1], m_afOceanWaveHeight[2], m_afOceanWaveHeight[3]);
+            pScene->SetOceanWaveFreqs(m_afOceanWaveFreq[0], m_afOceanWaveFreq[1], m_afOceanWaveFreq[2], m_afOceanWaveFreq[3]);
+            pScene->SetOceanWaveOffsets(m_afOceanWaveOffset[0], m_afOceanWaveOffset[1], m_afOceanWaveOffset[2], m_afOceanWaveOffset[3]);
+            pScene->SetOceanMaterial(pMaterial);
+            pScene->SetOceanUVDir(m_fOceanUVDirY, m_fOceanUVDirX);
+            pScene->m_fOceanUVSpeed = GetOceanUVSpeed();
+            pScene->SetOceanBounds(m_vOceanMinimum, m_vOceanMaximum);
+        }
+    }
+    else if (!bOceanOverride)
+    {
+        pScene->m_bOceanEnabled = false;
+    }
+
+    if (bCamera)
+    {
+        CCameraParameters* pParameters = m_pCameraParameters;
+        CAurCamera* pCamera = pReader->RSRGetCamera();
+        CPlayerCreature* pPlayer = pReader->RSRGetPlayerCreature();
+        if (pParameters && pCamera && pPlayer && pPreviousRoom != this)
+        {
+            if (pParameters->m_pBezierTrack)
+            {
+                pPlayer->SetCameraBehavior(BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA, pParameters);
+            }
+            else if (pCamera->GetBehavior(-1) && pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA
+                     && pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_ORBIT_CAMERA)
+            {
+                if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_CUTSCENE_CAMERA)
+                {
+                    CCameraKingdom* pExploreCamera = pPlayer->m_pCamTransitionManager->m_pExploreCamera;
+                    pExploreCamera->Activate(pParameters, pCamera->AsCAurObject(), pPlayer->m_pAppearance->GetCameraFollowPart(), FALSE);
+                    if (pParameters->m_fViewAngle > 0.0f)
+                    {
+                        float fCurrentAngle = pCamera->GetViewAngle();
+                        float fViewAngle = pParameters->m_fViewAngle;
+                        g_pAppBase->m_cInterpManager.AddOrReplace(new CInterpNode<float, CAurCamera>(fCurrentAngle, fViewAngle, 1.0f, SetCAurCameraViewAngle, pCamera, NULL));
+                    }
+                }
+            }
+            else
+            {
+                pPlayer->SetCameraBehavior(BEHAVIOUR_TYPE_EXPLORE_CAMERA, pParameters);
+            }
+        }
+    }
+
+    Vector vPixelFlareThreshold = m_vPixelFlareThreshold;
+    float fPixelFlareCutoff = m_fPixelFlareThresholdAlpha;
+    if (pReader->RSRAllowFadingSettings() && GetFadeTime() > 0.0f && pPreviousRoom)
+    {
+        Vector vCurrentThreshold(0.0f, 0.0f, 0.0f);
+        float fCurrentCutoff;
+        D3DRender::GetPixelFlareThreshhold(&vCurrentThreshold.m_fX, &vCurrentThreshold.m_fY, &vCurrentThreshold.m_fZ, &fCurrentCutoff);
+        CInterpNodeBase* pColorNode = new CInterpNode<Vector, CAurScene>(vCurrentThreshold, vPixelFlareThreshold, GetFadeTime(), FadePixelFlareColor, pScene, NULL);
+        CInterpNodeBase* pCutoffNode = new CInterpNode<float, CAurScene>(fCurrentCutoff, fPixelFlareCutoff, GetFadeTime(), FadePixelFlareCutoff, pScene, NULL);
+        g_pAppBase->m_cInterpManager.AddOrReplace(pColorNode);
+        g_pAppBase->m_cInterpManager.AddOrReplace(pCutoffNode);
+    }
+    else
+    {
+        D3DRender::SetPixelFlareThreshhold(vPixelFlareThreshold.m_fX, vPixelFlareThreshold.m_fY, vPixelFlareThreshold.m_fZ, fPixelFlareCutoff);
+    }
+
+    if (m_bFog == TRUE)
+    {
+        Vector vFogColour = m_vFogColour;
+        pScene->SetFog(TRUE);
+        if (pReader->RSRAllowFadingSettings() && GetFadeTime() > 0.0f && pPreviousRoom)
+        {
+            float fCurrentNear;
+            float fCurrentFar;
+            pScene->GetFogRange(fCurrentNear, fCurrentFar);
+            Vector vCurrentColour = pScene->GetFogColor();
+            g_pAppBase->m_cInterpManager.AddOrReplace(new CInterpNode<float, CAurScene>(fCurrentNear, GetFogNear(), GetFadeTime(), FadeFogNear, pScene, NULL));
+            g_pAppBase->m_cInterpManager.AddOrReplace(new CInterpNode<float, CAurScene>(fCurrentFar, GetFogFar(), GetFadeTime(), FadeFogFar, pScene, NULL));
+            g_pAppBase->m_cInterpManager.AddOrReplace(new CInterpNode<Vector, CAurScene>(vCurrentColour, vFogColour, GetFadeTime(), FadeFogColor, pScene, NULL));
+        }
+        else
+        {
+            pScene->SetFogColor(vFogColour);
+            pScene->SetFogRange(GetFogNear(), GetFogFar());
+            SetClearColor(vFogColour.m_fX, vFogColour.m_fY, vFogColour.m_fZ, 1.0f);
+        }
+    }
+    else
+    {
+        pScene->SetFog(FALSE);
+    }
+
+    if (m_cAmpFile.IsValid())
+        CAmpEffect::Create(m_cAmpFile, 0.0f);
+    if (pPreviousRoom)
+        CAmpEffect::Remove((CResRef&)pPreviousRoom->m_cAmpFile);
+
+    pScene->m_pWindManager->SetGlobalWind(m_vWindDirection);
+    AurSetGlobalWindVariation(GetWindMaximumDeviation(), GetWindVariation());
+    AurSetGlobalWindGustMax(m_fWindGustMax);
+    AurSetGlobalWindNoiseInterval(GetWindUpdate());
+
+    // The environment model goes with the player from room to room
+    if (m_cEnvironmentModel.IsValid() && !bFade)
+    {
+        if (pPreviousRoom && m_cEnvironmentModel == CResRef(pPreviousRoom->m_cEnvironmentModel))
+        {
+            CAurObject* pModel = pPreviousRoom->m_pEnvironmentModel;
+            delete m_pEnvironmentModel;
+            m_pEnvironmentModel = pModel;
+            pPreviousRoom->m_pEnvironmentModel = NULL;
+        }
+        else
+        {
+            CExoString sModel;
+            m_cEnvironmentModel.CopyToString(sModel);
+            if (GetEnvironmentModel())
+            {
+                if (stricmp(((Gob*)GetEnvironmentModel())->m_pModel->m_sName, sModel.CStr()) != 0)
+                {
+                    CAurObject* pModel = NewCAurObject(sModel.CStr(), "", NULL, NULL, NULL);
+                    delete m_pEnvironmentModel;
+                    m_pEnvironmentModel = pModel;
+                }
+            }
+            else
+            {
+                m_pEnvironmentModel = NewCAurObject(sModel.CStr(), "", NULL, NULL, NULL);
+            }
+            m_pEnvironmentModel->AttachToScene(pScene, ATTACH_ENVIRONMENT_MODEL);
+            if (pPreviousRoom)
+            {
+                delete pPreviousRoom->m_pEnvironmentModel;
+                pPreviousRoom->m_pEnvironmentModel = NULL;
+            }
+        }
+    }
+    else if (pPreviousRoom)
+    {
+        delete pPreviousRoom->m_pEnvironmentModel;
+        pPreviousRoom->m_pEnvironmentModel = NULL;
+    }
+}
 
 // PC 0x004691E0
 void CRoom::CalculateBoundingData()

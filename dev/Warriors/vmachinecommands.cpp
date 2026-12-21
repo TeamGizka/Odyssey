@@ -17962,8 +17962,8 @@ int CVirtualMachineCommands::ExecuteCommandOceanEnable(int nCommandId, int nPara
             pScene->SetOceanWaveFreqs(pRoom->m_afOceanWaveFreq[0], pRoom->m_afOceanWaveFreq[1], pRoom->m_afOceanWaveFreq[2], pRoom->m_afOceanWaveFreq[3]);
             pScene->SetOceanWaveOffsets(pRoom->m_afOceanWaveOffset[0], pRoom->m_afOceanWaveOffset[1], pRoom->m_afOceanWaveOffset[2], pRoom->m_afOceanWaveOffset[3]);
             pScene->SetOceanMaterial(pMaterial);
-            pScene->m_fOceanUVDirY = pRoom->m_fOceanUVDirX;
-            pScene->m_fOceanUVDirX = pRoom->m_fOceanUVDirY;
+            pScene->SetOceanUVDir(pRoom->m_fOceanUVDirY,
+                                  pRoom->m_fOceanUVDirX);
             pScene->m_fOceanUVSpeed = pRoom->m_fOceanUVSpeed;
             pScene->SetOceanBounds(pRoom->m_vOceanMinimum, pRoom->m_vOceanMaximum);
         }

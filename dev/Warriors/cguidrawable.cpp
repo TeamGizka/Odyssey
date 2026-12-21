@@ -3239,7 +3239,7 @@ int CGuiScene::ActivateCameraParms(CRoom* pRoom)
             pRoom->SetRoomSettings(this, NULL, FALSE, FALSE);
             pRoomModel->PlayAnimation("ACTION", 1.0f, 65, 0.0f, -1.0f, NULL);
             m_pActiveRoom = pRoom;
-            m_pCamera->SetViewAngle(pParameters->m_fReserved4);
+            m_pCamera->SetViewAngle(pParameters->m_fViewAngle);
             return TRUE;
         }
     }

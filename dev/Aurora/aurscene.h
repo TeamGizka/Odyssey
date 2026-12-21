@@ -320,7 +320,7 @@ public:
     void ClearVisibility();
     void SetVisibility(CAurRoom* pRoom, CAurRoom* pVisibleRoom, int bVisible);
     void SetWalkability(CAurRoom* pRoom, CAurRoom* pWalkableRoom, int bWalkable);
-    void SetupOceanVerts();
+    void SetupOceanVerts(); void SetOceanUVDir(float fDirX, float fDirY) { m_fOceanUVDirX = fDirX; m_fOceanUVDirY = fDirY; }
 
     enum { NUM_RENDERABLE_BUCKETS = 5 };
     enum { NUM_OBJECT_LISTS = 2 };
