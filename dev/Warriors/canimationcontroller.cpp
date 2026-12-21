@@ -134,13 +134,13 @@ int CAnimationController::SetAnimation(unsigned short nAnimation, float fSpeed, 
     CAnimation cAnimation(nAnimation, m_pCreature->m_oidSelf, ANIMATION_MODE_CONVERSATION);
     if (pAnimation)
     {
-        cAnimation.m_nReserved20 = pAnimation->m_nReserved20;
+        cAnimation.m_fBlend = pAnimation->m_fBlend;
         cAnimation.m_nFlags = pAnimation->m_nFlags;
         cAnimation.m_nDefaultAnimation = pAnimation->m_nDefaultAnimation;
     }
     cAnimation.m_fSpeed = fSpeed;
-    cAnimation.m_bLoop = bLoop;
-    cAnimation.m_fBlend = fBlend;
+    cAnimation.m_nPlayFlags = bLoop;
+    cAnimation.m_fStart = fBlend;
     int nResult = pAnimationSystem->PlayAnimation(cAnimation);
     if (nResult == ANIMATION_RESULT_PLAYED)
     {
