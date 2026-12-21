@@ -6432,3 +6432,8 @@ int CCampaign::GetDialogShotConstraintMinLength()
     }
     return 0;
 }
+
+// Empty in this build
+void CCampaign::GetSavedGameImage(int bFullScreen, int bNow)
+{
+}

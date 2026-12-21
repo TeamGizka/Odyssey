@@ -59,6 +59,14 @@
 #include "worldtimer.h"
 #include "cpanelreward.h"
 #include "cplayercontrol.h"
+#include "Lti/RenderSystem.h"
+#include "crebootinfo.h"
+#include "cpanelload.h"
+#include "cpanelloadingscreen.h"
+#include "cpreventgamefromdrawing.h"
+#include "cpanelcombatstyleselector.h"
+#include "cgameoptions.h"
+#include "careamap.h"
 #define PLAYER_MAX_JITTER_FRAMES 30
 
 // how the henchman follows the breadcrumbs of the player, out of combat and in it
@@ -160,12 +168,55 @@
 #define TLK_STRREF_NOT_ENOUGH_CHI       113474
 #define TLK_STRREF_NOT_ENOUGH_FOCUS     75430
 
+// the actions of the player outside of the combat (CXbInput::GetPCInput)
+#define PCACTION_EXPLORE             0
+#define PCACTION_PAUSED_PANEL        5
+#define PCACTION_FIRST_PERSON        6
+#define PCACTION_HEAL                7
+#define PCACTION_TAUNT               9
+#define PCACTION_MOVE_X              10
+#define PCACTION_PAUSE               11
+#define PCACTION_BLOCK               13
+#define PCACTION_SELECT_NEXT         14
+#define PCACTION_SELECT_PREVIOUS     15
+#define PCACTION_MENU                16
+#define PCACTION_MOVE_Y              17
+#define PCACTION_FOCUS               18
+#define PCACTION_MAP_MODE            19
+#define PCACTION_STYLE_DOWN          20
+#define PCACTION_STYLE_LEFT          21
+#define PCACTION_STYLE_RIGHT         22
+#define PCACTION_STYLE_UP            23
+#define PCACTION_STYLE_1             24
+#define PCACTION_WALK                34
+#define PCACTION_AMULET              35
+#define PCACTION_HENCHMEN            36
+#define PCACTION_JOURNAL             37
+#define PCACTION_MAP_MODE_KEY        38
+#define PCACTION_QUICK_LOAD          39
+#define PCACTION_QUICK_SAVE          40
+#define TLK_STRREF_QUICK_SAVE       130592
+#define TLK_STRREF_NO_CHI           113474
+#define ANIMATION_TAUNT             218
+#define INPUT_CLASS_EXPLORE         5
+
+extern int g_ltiQuickSave;
+
 // how far from the start the player may be placed
 #define PLAYER_SAFE_RANGE               1000.0f
 
 extern int g_bOverrideStartPosition;
 // the range of the henchman triggers searched around the player
 #define HENCHMAN_TRIGGER_RANGE      100.0f
+// how far behind the start of a combat its save puts the player
+#define COMBAT_RETRY_DISTANCE       1.0f
+#define FACTION_PLAYER              0
+// the martial styles an old player can start with
+#define STYLE_THOUSAND_CUTS         21
+#define STYLE_LEAPING_TIGER         23
+#define STYLE_WHITE_DEMON           24
+#define STYLE_RESERVED25            25  // tested in the place of the white demon
+#define STYLE_LEGENDARY_STRIKE      52
 #define STATUS_RESERVED30               30  // not named yet
 #define CRUST_EFFECT_FOCUS_EMPTY        181
 // the updates the camera waits for the end of a combat
@@ -369,483 +420,432 @@ void CPlayerCreature::Init()
     m_nIdleAnimation = ANIMATION_PAUSE;
 }
 
-// TODO 0x004EDCF0 CPlayerCreature::Load(CResGFF*, CResStruct*)
+// PC 0x004EDCF0
+BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
+{
+    CResList cJournalList;
+    CResList cGemList;
+    CResList cRecipeList;
+    CResList cFeedbackList;
+    CResStruct cQuestStruct;
+    CResStruct cGemStruct;
+    CResStruct cRecipeStruct;
+    CResStruct cAmuletStruct;
+    CResStruct cProgressStruct;
+    CResStruct cHenchmenStruct;
+    CResStruct cHenchStoreStruct;
+    CResStruct cFeedbackStruct;
+    CResRef cQuest;
+    int bSuccess;
+    int i;
+    if (!CCreature::Load(pRes, pStruct))
+    {
+        return FALSE;
+    }
+    m_nAppearance = pRes->ReadFieldINT(pStruct, "PlayerOrigApp", bSuccess, 0);
+    if (!bSuccess)
+    {
+        m_nAppearance = CCreature::m_nAppearance;
+    }
+    GetCGameObject_AI()->SetFaction(FACTION_PLAYER);
+    if (m_nCurrentStyleIndex == -1)
+    {
+        m_nCurrentStyleIndex = 0;
+    }
+
+    // a new game with an old player starts with a martial style
+    if (g_pAppBase->GetCampaign()->m_nLoadType == CAMPAIGN_LOAD_JADEMASTER)
+    {
+        for (m_nCurrentStyleIndex = 0; m_nCurrentStyleIndex < m_lStyles.num; m_nCurrentStyleIndex++)
+        {
+            if (m_lStyles[m_nCurrentStyleIndex]->IsValid() &&
+                (m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_THOUSAND_CUTS || m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_LEAPING_TIGER ||
+                 m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_RESERVED25 || m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_LEGENDARY_STRIKE))
+            {
+                break;
+            }
+        }
+        if (m_nCurrentStyleIndex == m_lStyles.num)
+        {
+            RenderSystem::Log("JADE MASTER LOAD: Player knows no martial styles?!?\n");
+            m_nCurrentStyleIndex = 0;
+        }
+        else
+        {
+            RenderSystem::Log("JADE MASTER LOAD: Forcing Start Style: ");
+            switch (m_lStyles[m_nCurrentStyleIndex]->m_nStyle)
+            {
+                case STYLE_THOUSAND_CUTS:
+                    RenderSystem::Log("Thousand Cuts\n");
+                    break;
+                case STYLE_LEAPING_TIGER:
+                    RenderSystem::Log("Leaping Tiger\n");
+                    break;
+                case STYLE_WHITE_DEMON:
+                    RenderSystem::Log("White Demon\n");
+                    break;
+                case STYLE_LEGENDARY_STRIKE:
+                    RenderSystem::Log("Legendary Strike\n");
+                    break;
+            }
+        }
+    }
+    unsigned long nArea = pRes->ReadFieldDWORD(pStruct, "CurrentArea", bSuccess, 0);
+    if (Kiosk || CoverMount)
+    {
+        nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag("jdk_01");
+    }
+    m_oidSelf.SetArea(nArea);
+    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW)
+    {
+        m_lsFullName.SetString(pRes->ReadFieldCExoString(pStruct, "FirstName", bSuccess, ""));
+        m_nClass = pRes->ReadFieldBYTE(pStruct, "Class", bSuccess, 0);
+        m_nSkinColor = pRes->ReadFieldBYTE(pStruct, "SkinColor", bSuccess, 0);
+        m_nHairColor = pRes->ReadFieldBYTE(pStruct, "HairColor", bSuccess, 0);
+        m_nTatoo1Color = pRes->ReadFieldBYTE(pStruct, "Tatoo1Color", bSuccess, 0);
+        m_nTatoo2Color = pRes->ReadFieldBYTE(pStruct, "Tatoo2Color", bSuccess, 0);
+        m_sSoundSet = pRes->ReadFieldCExoString(pStruct, "SoundSet", bSuccess, "");
+    }
+    m_nExperience = pRes->ReadFieldDWORD(pStruct, "CurrentXP", bSuccess, 0);
+    m_nLevel = pRes->ReadFieldBYTE(pStruct, "Level", bSuccess, 0);
+    m_bLevelUpDisabled = pRes->ReadFieldINT(pStruct, "Polymorphed", bSuccess, 0);
+    m_bLockCurrentHenchman = pRes->ReadFieldINT(pStruct, "HenchLock", bSuccess, 0);
+    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW)
+    {
+        CResStruct cMapStruct;
+        if (pRes->GetStructFromStruct(&cMapStruct, pStruct, "Map"))
+        {
+            for (int nSlot = 0; nSlot < STYLEMAPPING_NUM_SLOTS; nSlot++)
+            {
+                CExoString sLabel("Map");
+                sLabel += CExoString(nSlot + 1);
+                m_cStyleMapping.m_anStyle[nSlot] = pRes->ReadFieldDWORD(&cMapStruct, sLabel.CStr(), bSuccess, (unsigned int)-1);
+                if (!bSuccess && nSlot <= 3)
+                {
+                    // the first four slots had names of their own once
+                    switch (nSlot)
+                    {
+                        case 0:
+                            m_cStyleMapping.m_anStyle[nSlot] = pRes->ReadFieldDWORD(&cMapStruct, "MapUp", bSuccess, (unsigned int)-1);
+                            break;
+                        case 1:
+                            m_cStyleMapping.m_anStyle[nSlot] = pRes->ReadFieldDWORD(&cMapStruct, "MapDown", bSuccess, (unsigned int)-1);
+                            break;
+                        case 2:
+                            m_cStyleMapping.m_anStyle[nSlot] = pRes->ReadFieldDWORD(&cMapStruct, "MapLeft", bSuccess, (unsigned int)-1);
+                            break;
+                        case 3:
+                            m_cStyleMapping.m_anStyle[nSlot] = pRes->ReadFieldDWORD(&cMapStruct, "MapRight", bSuccess, (unsigned int)-1);
+                            break;
+                    }
+                }
+            }
+            m_cStyleMapping.m_nCurrentSlot = pRes->ReadFieldDWORD(&cMapStruct, "MapCurrent", bSuccess, 0);
+            m_cStyleMapping.m_nCombatStylePoints = pRes->ReadFieldDWORD(&cMapStruct, "MapAvailablePoints", bSuccess, 0);
+        }
+        CResStruct cStatsStruct;
+        if (!pRes->GetStructFromStruct(&cStatsStruct, pStruct, "Stats"))
+        {
+            return FALSE;
+        }
+        m_nBody = pRes->ReadFieldDWORD(&cStatsStruct, "Body", bSuccess, 0);
+        m_nMind = pRes->ReadFieldDWORD(&cStatsStruct, "Mind", bSuccess, 0);
+        m_nSpirit = pRes->ReadFieldDWORD(&cStatsStruct, "Spirit", bSuccess, 0);
+        m_nHealthBase = pRes->ReadFieldDWORD(&cStatsStruct, "HealthBase", bSuccess, 0);
+        m_nChiBase = pRes->ReadFieldDWORD(&cStatsStruct, "ChiBase", bSuccess, 0);
+        m_nDrunkBase = pRes->ReadFieldDWORD(&cStatsStruct, "DrunkBase", bSuccess, 0);
+        m_nUnspentStylePoints = pRes->ReadFieldDWORD(&cStatsStruct, "UnassignedPts", bSuccess, 0);
+        m_nMoney = pRes->ReadFieldDWORD(&cStatsStruct, "Gold", bSuccess, 0);
+        CResStruct cLooksStruct;
+        if (!pRes->GetStructFromStruct(&cLooksStruct, pStruct, "Looks"))
+        {
+            return FALSE;
+        }
+        m_nGender = pRes->ReadFieldBYTE(&cLooksStruct, "Gender", bSuccess, 0);
+    }
+    if (!m_pJournal)
+    {
+        m_pJournal = new CJournal(this);
+    }
+    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_JADEMASTER && pRes->GetList(&cJournalList, pStruct, "Journal"))
+    {
+        int nQuests = pRes->GetListCount(&cJournalList);
+        for (i = 0; i < nQuests; i++)
+        {
+            int bQuestFound;
+            pRes->GetListElement(&cQuestStruct, &cJournalList, i);
+            cQuest = pRes->ReadFieldCResRef(&cQuestStruct, "Quest", bQuestFound, CResRef(""));
+            if (bQuestFound)
+            {
+                m_pJournal->AddQuest(cQuest);
+            }
+            else
+            {
+                m_pJournal->AddQuest(&cQuestStruct, pRes);
+            }
+        }
+    }
+    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_JADEMASTER && pRes->GetList(&cGemList, pStruct, "Gems"))
+    {
+        int nGems = pRes->GetListCount(&cGemList);
+        for (i = 0; i < nGems; i++)
+        {
+            CGem* pGem = new CGem();
+            pRes->GetListElement(&cGemStruct, &cGemList, i);
+            pGem->Load(pRes, &cGemStruct);
+            m_lGemRepository.Add(pGem);
+        }
+    }
+    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_JADEMASTER && pRes->GetStructFromStruct(&cAmuletStruct, pStruct, "Amulet"))
+    {
+        m_cAmulet.m_pPlayer = this;
+        m_cAmulet.Load(pRes, &cAmuletStruct);
+    }
+    if (pRes->GetList(&cRecipeList, pStruct, "Recipes"))
+    {
+        int nRecipes = pRes->GetListCount(&cRecipeList);
+        m_lKnownRecipes.SetSize(0);
+        for (i = 0; i < nRecipes; i++)
+        {
+            pRes->GetListElement(&cRecipeStruct, &cRecipeList, i);
+            m_lKnownRecipes.Add(pRes->ReadFieldINT(&cRecipeStruct, "Recipe", bSuccess, 0));
+        }
+    }
+    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW && pRes->GetStructFromStruct(&cProgressStruct, pStruct, "Progress"))
+    {
+        m_cPlayerStats.Load(pRes, &cProgressStruct);
+    }
+    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_JADEMASTER)
+    {
+        if (pRes->GetStructFromStruct(&cHenchmenStruct, pStruct, "Henchmen"))
+        {
+            LoadHenchmanData(pRes, &cHenchmenStruct);
+        }
+        if (pRes->GetStructFromStruct(&cHenchStoreStruct, pStruct, "HenchStore"))
+        {
+            LoadHenchmanStore(pRes, &cHenchStoreStruct);
+        }
+    }
+    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_JADEMASTER)
+    {
+        m_cRewardFeedback.Clear();
+        if (pRes->GetList(&cFeedbackList, pStruct, "FeedbackItemList"))
+        {
+            int nItems = pRes->GetListCount(&cFeedbackList);
+            for (i = 0; i < nItems; i++)
+            {
+                pRes->GetListElement(&cFeedbackStruct, &cFeedbackList, i);
+                unsigned short nItem = pRes->ReadFieldWORD(&cFeedbackStruct, "FBPlotItemID", bSuccess, 0);
+                if (nItem && pRes->ReadFieldINT(&cFeedbackStruct, "FBPlotItemCount", bSuccess, 0) > 0)
+                {
+                    m_cRewardFeedback.m_lAcquiredItems.Add(nItem);
+                }
+            }
+        }
+        int nExperience = pRes->ReadFieldINT(pStruct, "FeedbackXP", bSuccess, 0);
+        if (m_cRewardFeedback.m_nExperienceEarned >= 0)
+        {
+            nExperience += m_cRewardFeedback.m_nExperienceEarned;
+        }
+        m_cRewardFeedback.m_nExperienceEarned = nExperience;
+        m_cRewardFeedback.m_nMoneyEarned += pRes->ReadFieldINT(pStruct, "FeedbackSilver", bSuccess, 0);
+    }
+    return TRUE;
+}
 
 //
 
 //
 
-// TODO 0x004E98D0 CPlayerCreature::Save(CResGFF*, CResStruct*)
+// PC 0x004E98D0
+BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
+{
+    CResList cJournalList;
+    CResList cGemList;
+    CResList cRecipeList;
+    CResList cFeedbackList;
+    CResStruct cQuestStruct;
+    CResStruct cGemStruct;
+    CResStruct cRecipeStruct;
+    CResStruct cAmuletStruct;
+    CResStruct cProgressStruct;
+    CResStruct cHenchmenStruct;
+    CResStruct cHenchStoreStruct;
+    CResStruct cFeedbackStruct;
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    Vector vOrientation(0.0f, 0.0f, 0.0f);
+    CAmulet* pAmulet = &m_cAmulet;
+    if (pAmulet && pAmulet->GetState())
+    {
+        pAmulet->SubtractGemEffects();
+    }
+
+    // a save made for another try at a combat stands outside of the combat area
+    if (m_bCombatRetry)
+    {
+        vPosition = m_cPositional.m_vPosition;
+        vOrientation = m_cPositional.m_vOrientation;
+        Vector vDirection = normalize(m_vCombatRetryOrientation) * -1.0f;
+        vDirection *= COMBAT_RETRY_DISTANCE;
+        CWalkHitInfo cHitInfo;
+        cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_DRIVABLE;
+        Vector vSafe(0.0f, 0.0f, 0.0f);
+        if (g_pAppBase->GetCampaign()->GetActiveArea()->ComputeSafeLocationInDirection(m_vCombatRetryPosition + vDirection, vDirection, COMBAT_RETRY_DISTANCE, &m_cPathInfo, TRUE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE))
+        {
+            SetPositionFar(m_vCombatRetryPosition + vDirection, TRUE);
+        }
+        else
+        {
+            SetPositionFar(vSafe, TRUE);
+        }
+    }
+    if (!CCreature::Save(pRes, pStruct))
+    {
+        return FALSE;
+    }
+    if (m_bCombatRetry)
+    {
+        SetPositionFar(vPosition, TRUE);
+        SetOrientationFar(vOrientation);
+        m_bCombatRetry = FALSE;
+    }
+    BOOL bSuccess;
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+    pRes->WriteFieldDWORD(pStruct, g_pAppBase->GetCampaign()->GetAreaNumberByTag(pArea->m_sTag), "CurrentArea", 0);
+    pRes->WriteFieldINT(pStruct, m_nAppearance, "PlayerOrigApp");
+    if (m_sMiniGameAreaTag != "")
+    {
+        pRes->WriteFieldCExoString(pStruct, m_sMiniGameAreaTag, "PendingArea");
+        pRes->WriteFieldCExoString(pStruct, m_sMiniGameWaypoint, "PendingWP", "");
+        pRes->WriteFieldCExoString(pStruct, GetArea()->m_sTag, "PendingAreaFrom", "");
+    }
+    pRes->WriteFieldCExoString(pStruct, m_lsFullName.GetString(0), "FirstName", "");
+    pRes->WriteFieldDWORD(pStruct, m_nExperience, "CurrentXP", 0);
+    pRes->WriteFieldBYTE(pStruct, m_nLevel, "Level", 0);
+    pRes->WriteFieldBYTE(pStruct, m_nClass, "Class", 0);
+    pRes->WriteFieldBYTE(pStruct, m_nSkinColor, "SkinColor", 0);
+    pRes->WriteFieldBYTE(pStruct, m_nHairColor, "HairColor", 0);
+    pRes->WriteFieldBYTE(pStruct, m_nTatoo1Color, "Tatoo1Color", 0);
+    pRes->WriteFieldBYTE(pStruct, m_nTatoo2Color, "Tatoo2Color", 0);
+    pRes->WriteFieldCExoString(pStruct, m_sSoundSet, "SoundSet", "");
+    pRes->WriteFieldINT(pStruct, m_bLevelUpDisabled, "Polymorphed", 0);
+    pRes->WriteFieldINT(pStruct, m_bLockCurrentHenchman, "HenchLock", 0);
+    CResStruct cMapStruct;
+    if (pRes->AddStructToStruct(&cMapStruct, pStruct, "Map", 0))
+    {
+        for (int nSlot = 0; nSlot < STYLEMAPPING_NUM_SLOTS; nSlot++)
+        {
+            CExoString sLabel("Map");
+            sLabel += CExoString(nSlot + 1);
+            pRes->WriteFieldDWORD(&cMapStruct, m_cStyleMapping.m_anStyle[nSlot], sLabel.CStr());
+        }
+        pRes->WriteFieldDWORD(&cMapStruct, m_cStyleMapping.m_nCurrentSlot, "MapCurrent", 0);
+        pRes->WriteFieldDWORD(&cMapStruct, m_cStyleMapping.m_nCombatStylePoints, "MapAvailablePoints", 0);
+    }
+    CResStruct cStatsStruct;
+    if (!pRes->GetStructFromStruct(&cStatsStruct, pStruct, "Stats") && !pRes->AddStructToStruct(&cStatsStruct, pStruct, "Stats", 0))
+    {
+        return FALSE;
+    }
+    pRes->WriteFieldDWORD(&cStatsStruct, m_nBody, "Body", 0);
+    pRes->WriteFieldDWORD(&cStatsStruct, m_nMind, "Mind", 0);
+    pRes->WriteFieldDWORD(&cStatsStruct, m_nSpirit, "Spirit", 0);
+    pRes->WriteFieldDWORD(&cStatsStruct, m_nHealthBase, "HealthBase", 0);
+    pRes->WriteFieldDWORD(&cStatsStruct, m_nChiBase, "ChiBase", 0);
+    pRes->WriteFieldDWORD(&cStatsStruct, m_nDrunkBase, "DrunkBase", 0);
+    pRes->WriteFieldDWORD(&cStatsStruct, m_nUnspentStylePoints, "UnassignedPts", 0);
+    pRes->WriteFieldDWORD(&cStatsStruct, m_nMoney, "Gold", 0);
+    CResStruct cLooksStruct;
+    if (!pRes->AddStructToStruct(&cLooksStruct, pStruct, "Looks", 0))
+    {
+        return FALSE;
+    }
+    bSuccess = pRes->WriteFieldBYTE(&cLooksStruct, m_nGender, "Gender", 0);
+    int nQuests = m_pJournal == NULL ? 0 : m_pJournal->m_lstQuests.num;
+    if (!pRes->AddList(&cJournalList, pStruct, "Journal"))
+    {
+        return FALSE;
+    }
+    int i;
+    for (i = 0; i < nQuests; i++)
+    {
+        pRes->AddListElement(&cQuestStruct, &cJournalList, 0);
+        m_pJournal->SaveQuest(&cQuestStruct, pRes, i);
+    }
+    if (m_lGemRepository.num > 0)
+    {
+        if (!pRes->AddList(&cGemList, pStruct, "Gems"))
+        {
+            return FALSE;
+        }
+        for (i = 0; i < m_lGemRepository.num; i++)
+        {
+            pRes->AddListElement(&cGemStruct, &cGemList, 0);
+            CGem* pGem = m_lGemRepository[i];
+            if (pGem->m_nItemId)
+            {
+                pGem->Save(pRes, &cGemStruct);
+            }
+        }
+    }
+    if (pAmulet && pRes->AddStructToStruct(&cAmuletStruct, pStruct, "Amulet", 0))
+    {
+        pAmulet->Save(pRes, &cAmuletStruct);
+    }
+    if (m_lKnownRecipes.num && pRes->AddList(&cRecipeList, pStruct, "Recipes"))
+    {
+        for (i = 0; i < m_lKnownRecipes.num; i++)
+        {
+            pRes->AddListElement(&cRecipeStruct, &cRecipeList, 0);
+            pRes->WriteFieldINT(&cRecipeStruct, m_lKnownRecipes[i], "Recipe", 0);
+        }
+    }
+    if (pRes->AddStructToStruct(&cProgressStruct, pStruct, "Progress", 0))
+    {
+        m_cPlayerStats.Save(pRes, &cProgressStruct);
+    }
+    if (pRes->AddStructToStruct(&cHenchmenStruct, pStruct, "Henchmen", 0))
+    {
+        SaveHenchmanData(pRes, &cHenchmenStruct);
+    }
+    if (CObjectId(g_pAppBase->GetCampaign()->FindObjectInTagLookup(HENCHMAN_STORE_COPY_TAG, 0, 0)) != CObjectId::INVALID_OID && pRes->AddStructToStruct(&cHenchStoreStruct, pStruct, "HenchStore", 0))
+    {
+        SaveHenchmanStore(pRes, &cHenchStoreStruct);
+    }
+
+    // the rewards that were not shown yet
+    if (m_cRewardFeedback.m_lAcquiredItems.num > 0)
+    {
+        if (!pRes->AddList(&cFeedbackList, pStruct, "FeedbackItemList"))
+        {
+            return FALSE;
+        }
+        for (i = 0; i < m_cRewardFeedback.m_lAcquiredItems.num; i++)
+        {
+            pRes->AddListElement(&cFeedbackStruct, &cFeedbackList, 0);
+            unsigned short nItem = m_cRewardFeedback.m_lAcquiredItems[i];
+            if (nItem)
+            {
+                pRes->WriteFieldWORD(&cFeedbackStruct, nItem, "FBPlotItemID");
+                pRes->WriteFieldINT(&cFeedbackStruct, 1, "FBPlotItemCount");
+            }
+        }
+    }
+    if (m_cRewardFeedback.m_nExperienceEarned > 0)
+    {
+        bSuccess = pRes->WriteFieldINT(pStruct, m_cRewardFeedback.m_nExperienceEarned, "FeedbackXP", 0);
+    }
+    if (m_cRewardFeedback.m_nMoneyEarned > 0)
+    {
+        bSuccess = pRes->WriteFieldINT(pStruct, m_cRewardFeedback.m_nMoneyEarned, "FeedbackSilver", 0);
+    }
+    return bSuccess;
+}
 
 //
 
 //
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -3607,7 +3607,458 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
     m_nReserved76 = 1;
 }
 
-// TODO 0x004F3B30 CPlayerCreature::HandleInputEvent(CActionTrigger*)
+// PC 0x004F3B30
+void CPlayerCreature::HandleInputEvent(CActionTrigger* pTrigger)
+{
+    BOOL bCanOpenPanel = TRUE;
+    for (int nAction = 0; nAction < NUM_PC_ACTIONS; nAction++)
+    {
+        int nState = pTrigger[nAction].m_nState;
+        if (!nState)
+        {
+            continue;
+        }
+        switch (nAction)
+        {
+            case PCACTION_EXPLORE:
+                if (nState == 1)
+                {
+                    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) && g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT)->GetVisible())
+                    {
+                        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
+                        break;
+                    }
+                }
+                else if (nState <= 0)
+                {
+                    break;
+                }
+                if (!GetStatus(STATUS_EVASION) && !g_pAppBase->m_bGamePaused)
+                {
+                    OnExploreButtonAction();
+                }
+                break;
+            case PCACTION_MENU:
+                if (nState == 1)
+                {
+                    g_pAppBase->GetCampaign()->GetSavedGameImage(TRUE, FALSE);
+                    g_pAppBase->m_nReserved60444 = TRUE;
+                }
+                break;
+            case PCACTION_TAUNT:
+                if (nState > 0)
+                {
+                    m_cAnimationController.SetAnimation(ANIMATION_TAUNT, 1.0f, 0, 0.0f, NULL);
+                }
+                break;
+            case PCACTION_MAP_MODE:
+                if (nState > 0)
+                {
+                    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PAUSED))
+                    {
+                        if (nState == 1)
+                        {
+                            ((CPanelPaused*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PAUSED))->ShowController();
+                        }
+                    }
+                    else if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))
+                    {
+                        ((CPanelAreaMiniMap*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))->NextMapMode();
+                    }
+                }
+                break;
+            case PCACTION_HENCHMEN:
+                if (bCanOpenPanel && !m_pCamTransitionManager->m_pFirstPersonCamera->m_bActive)
+                {
+                    g_pAppBase->GetCampaign()->GetSavedGameImage(TRUE, FALSE);
+                    if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONTROL_DISPLAY) && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
+                    {
+                        g_pAppBase->GetGuiManager()->NewPanel(PANEL_IN_GAME_LOOP, 0);
+                        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))
+                        {
+                            ((CPanelInGameLoop*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))->SetActivePage(PANEL_HENCHMEN);
+                        }
+                    }
+                }
+                break;
+            case PCACTION_JOURNAL:
+                if (bCanOpenPanel && !m_pCamTransitionManager->m_pFirstPersonCamera->m_bActive)
+                {
+                    g_pAppBase->GetCampaign()->GetSavedGameImage(TRUE, FALSE);
+                    if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONTROL_DISPLAY) && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
+                    {
+                        g_pAppBase->GetGuiManager()->NewPanel(PANEL_IN_GAME_LOOP, 0);
+                        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))
+                        {
+                            ((CPanelInGameLoop*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))->SetActivePage(PANEL_JOURNAL);
+                        }
+                    }
+                }
+                break;
+            case PCACTION_MAP_MODE_KEY:
+                if (nState > 0)
+                {
+                    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PAUSED))
+                    {
+                        if (nState == 1)
+                        {
+                            ((CPanelPaused*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PAUSED))->ShowController();
+                        }
+                    }
+                    else if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))
+                    {
+                        ((CPanelAreaMiniMap*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))->NextMapMode();
+                    }
+                }
+                break;
+            case PCACTION_QUICK_LOAD:
+            {
+                STR_RES cSaveName;
+                g_pExoBase->GetTlkTable()->Fetch(TLK_STRREF_QUICK_SAVE, cSaveName, 0, FALSE, TRUE);
+                CExoString sImage;
+                CExoString sDirectory(cSaveName.m_sString.CStr());
+                sImage.Format("SAVE:%s\\SaveImage", sDirectory.CStr());
+                sImage = g_pExoBase->GetExoAliasList()->ResolveFileName(sImage, RESTYPE_TGA, FALSE);
+                if (CPanelSave::ValidateFile(sImage, FALSE) == 0 && CCampaign::CopyToInProgress(sDirectory, FALSE) == 0)
+                {
+                    g_pAppBase->GetGameOptions()->SaveToDisk();
+                    g_pExoSound->SetMusicState(0, FALSE, TRUE);
+                    g_pExoSound->ActivateUpdateThread();
+                    BOOL bPresent = CPreventGameFromDrawing::m_nReferences == 0;
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+                    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(30);
+                    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+                    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(-1, TRUE);
+                    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
+                    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) != NULL)
+                    {
+                        UpdateScreen(FALSE, bPresent);
+                    }
+                    CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;
+                    pRebootInfo->SetSaveName(sDirectory);
+                    pRebootInfo->m_nBuildType = E3;
+                    pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState;
+                    pRebootInfo->m_nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
+                    pRebootInfo->m_nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
+                    pRebootInfo->m_nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
+                    g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
+                    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
+                    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
+                    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) != NULL)
+                    {
+                        UpdateScreen(FALSE, bPresent);
+                    }
+                }
+                else
+                {
+                    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
+                }
+                g_pExoSound->DeactivateUpdateThread();
+                break;
+            }
+            case PCACTION_QUICK_SAVE:
+                g_ltiQuickSave = TRUE;
+                break;
+            case PCACTION_AMULET:
+                if (bCanOpenPanel && !m_pCamTransitionManager->m_pFirstPersonCamera->m_bActive)
+                {
+                    g_pAppBase->GetCampaign()->GetSavedGameImage(TRUE, FALSE);
+                    if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONTROL_DISPLAY) && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
+                    {
+                        g_pAppBase->GetGuiManager()->NewPanel(PANEL_IN_GAME_LOOP, 0);
+                        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))
+                        {
+                            ((CPanelInGameLoop*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP))->SetActivePage(PANEL_AMULET);
+                        }
+                    }
+                }
+                break;
+            case PCACTION_WALK:
+                if (nState == 1 && g_pAppBase->m_nInputClass == INPUT_CLASS_EXPLORE && E3 != 1)
+                {
+                    if (!GetStatus(STATUS_EVASION) && !g_pAppBase->m_bGamePaused)
+                    {
+                        m_nReserved2428 = !m_nReserved2428;
+                    }
+                }
+                break;
+            case PCACTION_FIRST_PERSON:
+                if (g_pAppBase->m_nInputClass == INPUT_CLASS_EXPLORE && E3 != 1 && !GetStatus(STATUS_EVASION) && !g_pAppBase->m_bGamePaused)
+                {
+                    int nCameraType = g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType();
+                    if (nState == 1)
+                    {
+                        if (nCameraType == BEHAVIOUR_TYPE_EXPLORE_CAMERA || nCameraType == BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA || nCameraType == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA)
+                        {
+                            m_bRestoreCameraPending = !m_bRestoreCameraPending;
+                            m_bInDialog = m_bRestoreCameraPending;
+                        }
+                        bCanOpenPanel = FALSE;
+                    }
+                }
+                break;
+            case PCACTION_FOCUS:
+                if (m_bRestoreCameraPending && !GetStatus(STATUS_FOCUS_MODE))
+                {
+                    break;
+                }
+                if (!g_pAppBase->m_bGamePaused && !m_bLevelUpDisabled && !GetStatus(STATUS_NO_PLAYER_MOVE) && nState == 1)
+                {
+                    if (m_cFocus.GetStatCur() > 0.0f)
+                    {
+                        SetStatus(STATUS_FOCUS_MODE, GetStatus(STATUS_FOCUS_MODE) ? FALSE : TRUE, (unsigned int)-1, 2.0f);
+                        g_pAppBase->UpdateGlobalSaturationSetting();
+                    }
+                    else
+                    {
+                        SetStatus(STATUS_FOCUS_MODE, FALSE, (unsigned int)-1, 2.0f);
+                        if (!CCrustEffect::IsEffectActive(m_oidSelf, CRUST_EFFECT_FOCUS_EMPTY, FALSE))
+                        {
+                            CCrustEffect::Create(CRUST_EFFECT_FOCUS_EMPTY, m_oidSelf, EFFECT_LOD_ALWAYS, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
+                        }
+                        g_pAppBase->UpdateGlobalSaturationSetting();
+                    }
+                }
+                break;
+            case PCACTION_BLOCK:
+                if (nState == 1)
+                {
+                    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) && g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT)->GetVisible())
+                    {
+                        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
+                        break;
+                    }
+                }
+                if (nState == 1 && !g_pAppBase->m_bGamePaused && !GetStatus(STATUS_FOCUS_MODE) && GetAIActive())
+                {
+                    if (g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BLOCK_BUTTON ||
+                        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BOTH)
+                    {
+                        SetStatus(STATUS_NO_PLAYER_MOVE, TRUE, (unsigned int)-1, 2.0f);
+                    }
+                }
+                else
+                {
+                    SetStatus(STATUS_NO_PLAYER_MOVE, FALSE, (unsigned int)-1, 2.0f);
+                }
+                m_bRestoreCameraPending = FALSE;
+                m_bInDialog = FALSE;
+                break;
+            case PCACTION_HEAL:
+                if (!m_bRestoreCameraPending && (nState == 1 || nState == 3))
+                {
+                    if (GetChi() > 0 && GetHealth() < GetHealthBase())
+                    {
+                        SetStatus(STATUS_HEALING, TRUE, (unsigned int)-1, 2.0f);
+                    }
+                    else if (GetHealth() >= GetHealthBase())
+                    {
+                        if (nState == 1)
+                        {
+                            PlayHealSound();
+                        }
+                        ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->PulseHealth(0.5f);
+                    }
+                    else if (GetChi() <= 0)
+                    {
+                        if (!CCrustEffect::IsEffectActive(m_oidSelf, CRUST_EFFECT_NO_CHI, FALSE))
+                        {
+                            CCrustEffect::Create(CRUST_EFFECT_NO_CHI, m_oidSelf, EFFECT_LOD_ALWAYS, 1000, TRUE, FALSE, TRUE);
+                            CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_NO_CHI, TLK_STRREF_NO_CHI);
+                        }
+                    }
+                }
+                else
+                {
+                    SetStatus(STATUS_HEALING, FALSE, (unsigned int)-1, 2.0f);
+                }
+                break;
+            case PCACTION_PAUSED_PANEL:
+                if (nState == 1 && E3 != 1)
+                {
+                    g_pAppBase->GetGuiManager()->GetPanel(PANEL_PAUSED);
+                }
+                break;
+            case PCACTION_PAUSE:
+                if (bCanOpenPanel && !m_pCamTransitionManager->m_pFirstPersonCamera->m_bActive && nState == 1)
+                {
+                    if (g_pAppBase->m_bGamePaused)
+                    {
+                        if (m_pCamTransitionManager->m_nCameraType == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
+                        {
+                            m_pCamTransitionManager->m_pExploreCamera->Reset();
+                            m_pCamTransitionManager->m_pExploreCamera->ResetPosition();
+                        }
+                    }
+                    else
+                    {
+                        m_pCamTransitionManager->m_pExploreCamera->m_fOrbitDirection = Yaw(m_cPositional.m_vOrientation);
+                    }
+                    g_pAppBase->GetGuiManager()->PlayGuiSound(3);
+                    g_pAppBase->m_bPauseRequested = !g_pAppBase->m_bGamePaused;
+                    g_pAppBase->m_bUnpauseRequested = TRUE;
+                }
+                break;
+            case PCACTION_SELECT_NEXT:
+                if (nState == 1 && !g_pAppBase->m_bGamePaused && !m_bSelectionCycled)
+                {
+                    m_nSelectionNth++;
+                    m_bSelectionCycled = TRUE;
+                    m_bSelectHostile = FALSE;
+                    m_bSelectionChanged = FALSE;
+                    EnableCamAutoOrbit(TRUE);
+                }
+                break;
+            case PCACTION_SELECT_PREVIOUS:
+                if (nState == 1 && !g_pAppBase->m_bGamePaused && !m_bSelectionCycled)
+                {
+                    m_nSelectionNth--;
+                    m_bSelectionCycled = TRUE;
+                    m_bSelectHostile = TRUE;
+                    m_bSelectionChanged = FALSE;
+                    EnableCamAutoOrbit(TRUE);
+                }
+                break;
+            case PCACTION_STYLE_DOWN:
+            case PCACTION_STYLE_LEFT:
+            case PCACTION_STYLE_RIGHT:
+            case PCACTION_STYLE_UP:
+            case PCACTION_STYLE_1:
+            case PCACTION_STYLE_1 + 1:
+            case PCACTION_STYLE_1 + 2:
+            case PCACTION_STYLE_1 + 3:
+            case PCACTION_STYLE_1 + 4:
+            case PCACTION_STYLE_1 + 5:
+            case PCACTION_STYLE_1 + 6:
+            case PCACTION_STYLE_1 + 7:
+            case PCACTION_STYLE_1 + 8:
+            case PCACTION_STYLE_1 + 9:
+            {
+                CPanelCombatStyleSelector1* pSelector = g_pAppBase->GetGuiManager()->GetCombatStyleSelector();
+                if (!pSelector)
+                {
+                    break;
+                }
+                int nStyleKey = nAction - PCACTION_STYLE_1;
+                if (pSelector->m_fAlpha == 0.0f)
+                {
+                    CPanelCombatStyleSelector1::m_showingCross = TRUE;
+                }
+                if (nState == 1 || nState == -1)
+                {
+                    // the panel is shown, and fades again when nothing follows
+                    if (pSelector->m_fAlpha < 1.0f || !pSelector->GetVisible())
+                    {
+                        pSelector->SetVisible(TRUE);
+                        pSelector->m_cEventScheduler.AddEventFade(1.0f, pSelector->m_fAlpha, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
+                        pSelector->m_cEventScheduler.AddEventFade(pSelector->m_fAlpha, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+                        pSelector->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 5.0f, GUI_EVENT_TYPE_APPEND);
+                    }
+                    else if (pSelector->m_fAlpha >= 1.0f)
+                    {
+                        pSelector->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 5.0f, GUI_EVENT_TYPE_REPLACE);
+                    }
+                    switch (nAction)
+                    {
+                        case PCACTION_STYLE_DOWN:
+                            pSelector->OnDown(NULL, -1);
+                            pSelector->OnDown(NULL, -2);
+                            break;
+                        case PCACTION_STYLE_LEFT:
+                            pSelector->OnLeft(NULL, -1);
+                            pSelector->OnLeft(NULL, -2);
+                            break;
+                        case PCACTION_STYLE_RIGHT:
+                            pSelector->OnRight(NULL, 1);
+                            pSelector->OnRight(NULL, 2);
+                            break;
+                        case PCACTION_STYLE_UP:
+                            pSelector->OnUp(NULL, 1);
+                            pSelector->OnUp(NULL, 2);
+                            break;
+                        default:
+                            pSelector->OnStyleKey((CGuiControl*)nStyleKey, 1);
+                            pSelector->OnStyleKey((CGuiControl*)nStyleKey, 2);
+                            break;
+                    }
+                }
+                else if (nState == 3 || nState == -3)
+                {
+                    if (!m_nCombatState)
+                    {
+                        switch (nAction)
+                        {
+                            case PCACTION_STYLE_DOWN:
+                                pSelector->OnDown(NULL, -nState);
+                                break;
+                            case PCACTION_STYLE_LEFT:
+                                pSelector->OnLeft(NULL, -nState);
+                                break;
+                            case PCACTION_STYLE_RIGHT:
+                                pSelector->OnRight(NULL, nState);
+                                break;
+                            case PCACTION_STYLE_UP:
+                                pSelector->OnUp(NULL, nState);
+                                break;
+                            default:
+                                pSelector->OnStyleKey((CGuiControl*)nStyleKey, nState);
+                                break;
+                        }
+                    }
+                }
+                else if (nState == 2 || nState == -2)
+                {
+                    CPanelCombatStyleSelector1::m_showingCross = FALSE;
+                    pSelector->DoTimer(nState);
+                }
+                break;
+            }
+        }
+    }
+
+    // two taps of a direction evade
+    if (g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_DOUBLE_TAP ||
+        g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BOTH)
+    {
+        if (pTrigger[PCACTION_MOVE_X].m_nNumTaps >= 1)
+        {
+            if (!g_pAppBase->m_bGamePaused && GetCGameObject_AI() && GetCGameObject_AI()->m_bAIActive && !GetStatus(STATUS_FOCUS_MODE))
+            {
+                DoEvasion(pTrigger[PCACTION_MOVE_Y].m_fValue, -pTrigger[PCACTION_MOVE_X].m_fValue, FALSE);
+                pTrigger[PCACTION_MOVE_X].m_nNumTaps = 0;
+                GetPlayerControl()->UpDown(0.0f);
+                GetPlayerControl()->LeftRight(0.0f);
+                if (!m_nCombatState)
+                {
+                    g_pAppBase->GetAIMaster()->SetOnClickDeadTime(1000);
+                }
+            }
+        }
+        else if (pTrigger[PCACTION_MOVE_Y].m_nNumTaps >= 1)
+        {
+            if (!g_pAppBase->m_bGamePaused && GetCGameObject_AI() && GetCGameObject_AI()->m_bAIActive && !GetStatus(STATUS_FOCUS_MODE))
+            {
+                DoEvasion(pTrigger[PCACTION_MOVE_Y].m_fValue, -pTrigger[PCACTION_MOVE_X].m_fValue, FALSE);
+                pTrigger[PCACTION_MOVE_Y].m_nNumTaps = 0;
+                GetPlayerControl()->UpDown(0.0f);
+                GetPlayerControl()->LeftRight(0.0f);
+                if (!m_nCombatState)
+                {
+                    g_pAppBase->GetAIMaster()->SetOnClickDeadTime(1000);
+                }
+            }
+        }
+    }
+    if (g_pAppBase->m_nReserved76 && g_pAppBase->m_nInputClass != 1)
+    {
+        MovePlayer(-pTrigger[PCACTION_MOVE_X].m_fValue, pTrigger[PCACTION_MOVE_Y].m_fValue, pTrigger, FALSE);
+    }
+    else if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_FIXED_CAMERA ||
+             g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
+    {
+        MovePlayer(-pTrigger[PCACTION_MOVE_X].m_fValue, pTrigger[PCACTION_MOVE_Y].m_fValue, pTrigger, FALSE);
+    }
+}
 
 // PC 0x004F0B80
 void CPlayerCreature::AddCurrentExperience(unsigned long nExperience, int nLogType)
@@ -4320,457 +4771,6 @@ void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsi
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

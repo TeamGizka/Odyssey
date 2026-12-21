@@ -238,3 +238,8 @@ BOOL CAmulet::Load(CResGFF* pRes, CResStruct* pStruct)
     }
     return TRUE;
 }
+
+// Empty in this build
+void CAmulet::SubtractGemEffects()
+{
+}

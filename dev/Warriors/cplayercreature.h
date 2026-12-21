@@ -343,7 +343,7 @@ public:
     void SetCurrentlySelectedHenchman(unsigned char, unsigned char, CObjectId, CObjectId, int);
     void Activate(CExoString const&);
     void MovePlayer(float fMoveX, float fMoveY, CActionTrigger const* pTrigger, int bResetCamera);
-    int HandleInputEvent(CActionTrigger*);
+    void HandleInputEvent(CActionTrigger* pTrigger);
     void SetHenchmanState(int nHenchman, int nType, int nState);
     void SetHenchmanCombatMode(int, int);
     int DoGUIEffect(int);
@@ -380,7 +380,7 @@ public:
 //
 //
     unsigned long m_nExperience;        // +2056
-    unsigned char m_pReserved2060[4]; // +2060, not named yet
+    unsigned char m_nSkinColor, m_nHairColor, m_nTatoo1Color, m_nTatoo2Color; // +2060
     CStyleMapping m_cStyleMapping;      // +2064
     unsigned char m_pReserved2112[6];   // +2112, not named yet
     unsigned char m_nLevel;             // +2118
