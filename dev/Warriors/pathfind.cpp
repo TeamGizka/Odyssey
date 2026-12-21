@@ -755,112 +755,112 @@ unsigned long CGrid::GetCellAtPoint(float fX, float fY, int bClamp)
 unsigned long CGrid::GetNeighbourOfCell(unsigned long nCell, int nDirection)
 {
     unsigned long nNeighbour = (unsigned long)-1;
-    if (nCell == (unsigned long)-1)
+    if (nCell != (unsigned long)-1)
     {
-        return nNeighbour;
-    }
-
-    int nRows = m_nRows;
-    int nColumns = m_nColumns;
-    int nRow = nCell / nColumns;
-    int nColumn = nCell % nColumns;
-    switch (nDirection)
-    {
-    case 0:
-        if (nColumn != nColumns - 1)
+        int nRows = m_nRows;
+        int nColumns = m_nColumns;
+        int nRow = nCell / nColumns;
+        int nColumn = nCell % nColumns;
+        switch (nDirection)
         {
-            if (nRow < nRows - 1)
-            {
-                if (nRow % 2)
-                {
-                    nNeighbour = nCell + nColumns + 1;
-                }
-                else
-                {
-                    nNeighbour = nCell + nColumns;
-                }
-            }
-        }
-        else if (nRow % 2 == 0 && nRow < nRows - 1)
-        {
-            nNeighbour = nCell + nColumns;
-        }
-        break;
-    case 1:
-        if (nColumn != nColumns - 1)
-        {
-            nNeighbour = nCell + 1;
-        }
-        break;
-    case 2:
-        if (nRow > 0)
-        {
+        case 0:
             if (nColumn != nColumns - 1)
             {
-                if ((nRow & 1) == 0)
+                if (nRow < nRows - 1)
+                {
+                    if (nRow % 2)
+                    {
+                        nNeighbour = nCell + nColumns + 1;
+                    }
+                    else
+                    {
+                        nNeighbour = nCell + nColumns;
+                    }
+                }
+            }
+            else if (nRow % 2 == 0 && nRow < nRows - 1)
+            {
+                nNeighbour = nCell + nColumns;
+            }
+            break;
+        case 1:
+            if (nColumn != nColumns - 1)
+            {
+                nNeighbour = nCell + 1;
+            }
+            break;
+        case 2:
+            if (nRow > 0)
+            {
+                if (nColumn != nColumns - 1)
+                {
+                    if (nRow % 2 == 0)
+                    {
+                        nNeighbour = nCell - nColumns;
+                    }
+                    else
+                    {
+                        nNeighbour = nCell - nColumns + 1;
+                    }
+                }
+                else if (nRow % 2 == 0)
                 {
                     nNeighbour = nCell - nColumns;
                 }
-                else
+            }
+            break;
+        case 3:
+            if (nColumn > 0)
+            {
+                if (nRow > 0)
                 {
-                    nNeighbour = nCell - nColumns + 1;
+                    if (nRow % 2)
+                    {
+                        nNeighbour = nCell - nColumns;
+                    }
+                    else
+                    {
+                        nNeighbour = nCell - nColumns - 1;
+                    }
                 }
             }
-            else if ((nRow & 1) == 0)
+            else if (nRow % 2)
             {
                 nNeighbour = nCell - nColumns;
             }
-        }
-        break;
-    case 3:
-        if (nColumn > 0)
-        {
-            if (nRow > 0)
+            break;
+        case 4:
+            if (nColumn > 0)
             {
-                if (nRow & 1)
+                nNeighbour = nCell - 1;
+            }
+            break;
+        case 5:
+            if (nColumn > 0)
+            {
+                if (nRow < nRows - 1)
                 {
-                    nNeighbour = nCell - nColumns;
-                }
-                else
-                {
-                    nNeighbour = nCell - nColumns - 1;
+                    if (nRow % 2 == 0)
+                    {
+                        nNeighbour = nCell + nColumns - 1;
+                    }
+                    else
+                    {
+                        nNeighbour = nCell + nColumns;
+                    }
                 }
             }
-        }
-        else if (nRow % 2)
-        {
-            nNeighbour = nCell - nColumns;
-        }
-        break;
-    case 4:
-        if (nColumn > 0)
-        {
-            nNeighbour = nCell - 1;
-        }
-        break;
-    case 5:
-        if (nColumn > 0)
-        {
-            if (nRow < nRows - 1)
+            else if (nRow % 2 && nRow < nRows - 1)
             {
-                if (nRow % 2 == 0)
-                {
-                    nNeighbour = nCell + nColumns - 1;
-                }
-                else
-                {
-                    nNeighbour = nCell + nColumns;
-                }
+                nNeighbour = nCell + nColumns;
             }
+            break;
         }
-        else if (nRow % 2 && nRow < nRows - 1)
-        {
-            nNeighbour = nCell + nColumns;
-        }
-        break;
     }
     return nNeighbour;
 }
+//
+//
 
 // PC 0x00476450
 BOOL CGrid::IsNeighbour(unsigned long nCell, unsigned long nOtherCell)

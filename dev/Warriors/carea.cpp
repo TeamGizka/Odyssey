@@ -2325,7 +2325,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
     // Every creature standing on the path steps aside
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
     unsigned int nIterator;
-    CGameObject* pObject = pCampaign->GetFirst(pCampaign->m_oidActiveArea.GetIndex(), OBJECT_TYPE_CREATURE, nIterator);
+    CGameObject* pObject = pCampaign->GetFirst(g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex(), OBJECT_TYPE_CREATURE, nIterator);
     if (pObject)
     {
         CCreature* pCreature;
@@ -2358,8 +2358,8 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
                                 vAway = vCreature - vClosest;
                                 vAway.Normalize();
                                 vAway *= fRadius;
-                                CWalkHitInfo cCloserHitInfo;
-                                if (ComputeSafeLocationInDirection(vCreature, vAway, pCreature->GetPersonalSpace(), &pCreature->m_cPathInfo, FALSE, &vSafe, &cCloserHitInfo, TRUE, TRUE, TRUE))
+                                cHitInfo.Reset();
+                            if (ComputeSafeLocationInDirection(vCreature, vAway, pCreature->GetPersonalSpace(), &pCreature->m_cPathInfo, FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE))
                                 {
                                     pCreature->AddMoveToPointActionToFront(0xFFFF, vSafe, OBJECT_INVALID, FALSE, 0.0f, 0.0f, -1, -1);
                                 }
@@ -2368,7 +2368,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
                     }
                 }
             }
-            pObject = g_pAppBase->GetCampaign()->GetNext(g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex(), OBJECT_TYPE_CREATURE, nIterator);
+            pObject = pCampaign->GetNext(g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex(), OBJECT_TYPE_CREATURE, nIterator);
             if (!pObject)
                 break;
         }

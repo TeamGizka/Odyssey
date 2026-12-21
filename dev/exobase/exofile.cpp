@@ -53,22 +53,30 @@ void CExoAliasList::Add(const CExoString& sAlias, const CExoString& sPath)
     CExoAlias* pNext = m_pAliases;
     CExoAlias* pPrev = NULL;
 
-    while (pNext != NULL && (pNext->m_sAlias > sUpperAlias) == FALSE)
+    BOOL bFound = FALSE;
+    while (!bFound && pNext != NULL)
     {
-        pPrev = pNext;
-        pNext = pNext->m_pNext;
+        if (pNext->m_sAlias > sUpperAlias)
+        {
+            bFound = TRUE;
+        }
+        else
+        {
+            pPrev = pNext;
+            pNext = pNext->m_pNext;
+        }
     }
 
     CExoAlias* pAlias = new CExoAlias;
     pAlias->m_sAlias = sUpperAlias;
 
-    if (sPath.CStr()[sPath.GetLength() - 1] == '\\')
+    if (sPath.CStr()[sPath.GetLength() - 1] != '\\')
     {
-        pAlias->m_sPath = sPath;
+        pAlias->m_sPath = sPath + CExoString("\\");
     }
     else
     {
-        pAlias->m_sPath = sPath + CExoString("\\");
+        pAlias->m_sPath = sPath;
     }
 
     if (m_pAliases == pNext)
@@ -122,14 +130,6 @@ const CExoString& CExoAliasList::GetAliasPath(const CExoString& sAlias, int nLen
     return m_sDefaultPath;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

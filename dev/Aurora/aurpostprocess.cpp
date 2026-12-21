@@ -604,20 +604,18 @@ void MdlNodeTriMesh::InternalCreateProcessedVertices()
             }
             VertexData* pVertex = new VertexData(vPosition, vNormal, pTexture0, pTexture1, pTexture2, pTexture3,
                                                  pColor, pfAlpha);
-            int nVertex;
-            for (nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.GetSize(); nVertex++)
+            BOOL bFound = FALSE;
+            for (int nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.GetSize(); nVertex++)
             {
                 if (*m_pPostProcess->m_lstVertices[nVertex] == *pVertex)
                 {
+                    delete pVertex;
+                    m_lFaces[i].m_anVertexIndices[nCorner] = nVertex;
+                    bFound = TRUE;
                     break;
                 }
             }
-            if (nVertex < m_pPostProcess->m_lstVertices.GetSize())
-            {
-                delete pVertex;
-                m_lFaces[i].m_anVertexIndices[nCorner] = nVertex;
-            }
-            else
+            if (!bFound)
             {
                 m_lFaces[i].m_anVertexIndices[nCorner] = m_pPostProcess->m_lstVertices.GetSize();
                 m_pPostProcess->m_lstVertices.Add(pVertex);
@@ -629,16 +627,18 @@ void MdlNodeTriMesh::InternalCreateProcessedVertices()
     {
         for (i = m_lFaces.GetSize(); i--;)
         {
-            MaxFace& face = m_lFaces[i];
-            if (face.m_anVertexIndices[0] == face.m_anVertexIndices[1] ||
-                face.m_anVertexIndices[0] == face.m_anVertexIndices[2] ||
-                face.m_anVertexIndices[1] == face.m_anVertexIndices[2])
+            if (m_lFaces[i].m_anVertexIndices[0] == m_lFaces[i].m_anVertexIndices[1] ||
+                m_lFaces[i].m_anVertexIndices[0] == m_lFaces[i].m_anVertexIndices[2] ||
+                m_lFaces[i].m_anVertexIndices[1] == m_lFaces[i].m_anVertexIndices[2])
             {
                 m_lFaces.DelIndex(i);
             }
         }
     }
 }
+//
+//
+//
 
 // PC 0x00620310
 bool MdlNodeTriMesh::AsciiPositionsEqualDispatch(int nFirst, int nSecond)

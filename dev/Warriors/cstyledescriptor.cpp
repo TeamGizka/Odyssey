@@ -1204,7 +1204,6 @@ void CStyleDescriptor::ModStat(int nStat, float fAmount, int bBase)
 BOOL CStyleDescriptor::Init(unsigned int nStyle, unsigned char nLevel, unsigned char nType, int nAppearance)
 {
     CStyleDescriptorSimple::Init(nStyle, nLevel, nType);
-
     C2DA* pResistances = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLERESISTANCES);
     int nRow = 0;
     BOOL bFound = g_pRules->Get2DArrays()->Get2DA(TWODA_APPEARANCE)->GetINTEntry(nAppearance, "ResistanceID", &nRow);
@@ -1224,11 +1223,12 @@ BOOL CStyleDescriptor::Init(unsigned int nStyle, unsigned char nLevel, unsigned 
     m_sWeapon = g_pAppBase->GetCombat()->GetStyleWeapon(nStyle).GetResRefStr();
     m_nSecondaryWeaponCount = g_pAppBase->GetCombat()->GetStyleSecondaryWeaponCount(nStyle);
     m_sSecondaryWeapon = g_pAppBase->GetCombat()->GetStyleSecondaryWeapon(nStyle).GetResRefStr();
-    if (!LoadWeaponDefinition())
+    BOOL bResult = LoadWeaponDefinition();
+    if (bResult)
     {
-        return FALSE;
+        bResult = LoadWeapon();
     }
-    return LoadWeapon();
+    return bResult;
 }
 
 // PC 0x0046DD90

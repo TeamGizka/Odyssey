@@ -218,7 +218,7 @@ void CGameOptions::LoadDamageModifiers()
 void CGameOptions::AddMGWeapon(int nWeapon)
 {
     int nFree = -1;
-    for (int i = 0; i < GAMEOPTIONS_NUM_MG_WEAPONS && nFree == -1; i++)
+    for (int i = 0; i < GAMEOPTIONS_NUM_MG_WEAPONS; i++)
     {
         if (m_anMGUnlocked[i] == nWeapon)
         {
@@ -228,8 +228,11 @@ void CGameOptions::AddMGWeapon(int nWeapon)
         {
             nFree = i;
         }
+        if (nFree != -1)
+        {
+            break;
+        }
     }
-
     if (nFree != -1)
     {
         m_anMGUnlocked[nFree] = nWeapon;
@@ -265,7 +268,6 @@ void CGameOptions::SetDefaults()
 {
     char szName[32];
     int i;
-
     m_nSoundFXVolume = 80;
     m_nMusicVolume = 80;
     m_nVoiceVolume = 80;
@@ -282,16 +284,29 @@ void CGameOptions::SetDefaults()
     m_nReserved188 = 1;
     m_nReserved192 = 1;
     m_nSubtitles = 2;
-    m_bRumble = !Kiosk && !CoverMount;
+    if (!Kiosk && !CoverMount)
+    {
+        m_bRumble = TRUE;
+    }
+    else
+    {
+        m_bRumble = FALSE;
+    }
     m_nReserved200 = 1;
     m_nMiniMapMode = 1;
-    m_bGore = g_pExoBase->GetTlkTable()->m_pTlkFile[0] && g_pExoBase->GetTlkTable()->m_pTlkFile[0]->m_header.LanguageType == 0;
+    if (g_pExoBase->GetTlkTable()->m_pTlkFile[0] && g_pExoBase->GetTlkTable()->m_pTlkFile[0]->m_header.LanguageType == 0)
+    {
+        m_bGore = TRUE;
+    }
+    else
+    {
+        m_bGore = FALSE;
+    }
     m_nReserved220 = 0;
     m_nCombatControlScheme = 0;
     m_nExploreControlScheme = 0;
     m_nReserved224 = 0;
     m_nReserved228 = 0;
-
     for (i = 0; i < GAMEOPTIONS_NUM_BUTTONS; i++)
     {
         m_anButtonActions0[i] = -1;
@@ -304,7 +319,6 @@ void CGameOptions::SetDefaults()
     SetActionForButton(0, 9, 3);
     SetActionForButton(0, 6, 5);
     SetActionForButton(0, 7, 6);
-
     for (i = 0; i < GAMEOPTIONS_NUM_BUTTONS; i++)
     {
         m_anButtonActions1[i] = -1;
@@ -317,7 +331,6 @@ void CGameOptions::SetDefaults()
     SetActionForButton(1, 4, 4);
     SetActionForButton(1, 6, 7);
     SetActionForButton(1, 7, 6);
-
     m_nMGStatus = 0;
     for (i = 0; i < GAMEOPTIONS_NUM_MG_SPECIALS; i++)
     {
@@ -331,10 +344,10 @@ void CGameOptions::SetDefaults()
     }
     for (i = 0; i < GAMEOPTIONS_NUM_MG_HIGHSCORES; i++)
     {
+        m_anMGHighScore[i] = -1;
         sprintf(szName, "HighScore%i", i);
         m_anMGHighScore[i] = SettingsSerializer::GetSetting("Minigame", szName, -1, false, true);
     }
-
     m_bHideStats = FALSE;
     m_bSaveGameSortAscending = FALSE;
     m_nReserved540 = 0;

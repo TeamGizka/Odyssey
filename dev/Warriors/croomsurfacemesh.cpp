@@ -1,6 +1,5 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  croomsurfacemesh.cpp
-//
 //  The walk mesh of a room: hit tests against the AABB part of the Aurora
 //  room, and the walk meshes of the placeables standing in it.
 ///////////////////////////////////////////////////////////////////////////////
@@ -169,7 +168,6 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int b
     Vector vTop(vLocal.m_fX, vLocal.m_fY, 1000.0f);
     Vector vBottom(vLocal.m_fX, vLocal.m_fY, -1000.0f);
     CRoomSurfaceMeshHitInfo hitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
-
     if (bWalkable || bDrivable)
     {
         unsigned int nMask = 0;
@@ -190,7 +188,6 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int b
         hitInfo.m_nMaterialMask = 0;
         CheckAABBAll(vTop, vBottom, hitInfo);
     }
-
     int nFace = hitInfo.m_nHitFace;
     if (nFace == -1)
     {
@@ -219,17 +216,17 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int b
         bool bFound = false;
 
         *ppMesh = NULL;
-        if (bWalkable)
+        if (!bWalkable && !bDrivable)
+        {
+            s_cWalkHitInfo.m_nCheckType = CWalkHitInfo::CHECK_ALL_MATERIALS;
+        }
+        else if (bWalkable)
         {
             s_cWalkHitInfo.m_nCheckType = CWalkHitInfo::CHECK_WALKABLE;
         }
-        else if (bDrivable)
-        {
-            s_cWalkHitInfo.m_nCheckType = CWalkHitInfo::CHECK_DRIVABLE;
-        }
         else
         {
-            s_cWalkHitInfo.m_nCheckType = CWalkHitInfo::CHECK_ALL_MATERIALS;
+            s_cWalkHitInfo.m_nCheckType = CWalkHitInfo::CHECK_DRIVABLE;
         }
 
         for (CGameObject* pObject = g_pAppBase->GetCampaign()->GetActiveArea()->GetFirstObject(OBJECT_TYPE_PLACEABLE, nIterator);
@@ -253,17 +250,20 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int b
                     pPlaceable->m_pPlaceableMesh->NoNonWalkPolys(vTop, vBottom, vMin, vMax, fRadius, &s_cWalkHitInfo);
                     if (s_cWalkHitInfo.m_nFace != -1)
                     {
-                        if (nFace == -1)
+                        if (nFace != -1)
                         {
-                            nFace = s_cWalkHitInfo.m_nFace;
-                            *ppMesh = pPlaceable->m_pPlaceableMesh->GetActiveMesh();
-                            bFound = true;
+                            if (s_cWalkHitInfo.m_vHitPosition.m_fZ > hitInfo.m_vHitPosition.m_fZ &&
+                                pPlaceable->m_pPlaceableMesh->GetActiveMesh()->TriangleIsWalkable(s_cWalkHitInfo.m_nFace))
+                            {
+                                *ppMesh = pPlaceable->m_pPlaceableMesh->GetActiveMesh();
+                                nFace = s_cWalkHitInfo.m_nFace;
+                                bFound = true;
+                            }
                         }
-                        else if (s_cWalkHitInfo.m_vHitPosition.m_fZ > hitInfo.m_vHitPosition.m_fZ &&
-                                 pPlaceable->m_pPlaceableMesh->GetActiveMesh()->TriangleIsWalkable(s_cWalkHitInfo.m_nFace))
+                        else
                         {
-                            *ppMesh = pPlaceable->m_pPlaceableMesh->GetActiveMesh();
                             nFace = s_cWalkHitInfo.m_nFace;
+                            *ppMesh = pPlaceable->m_pPlaceableMesh->GetActiveMesh();
                             bFound = true;
                         }
                     }

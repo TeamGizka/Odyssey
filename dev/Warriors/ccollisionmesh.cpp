@@ -264,27 +264,31 @@ BOOL CCollisionMesh::SameSide(const Vector& vFirst, const Vector& vSecond, const
 // PC 0x004304A0
 int PointOnSegment(const Vector& vStart, const Vector& vEnd, const Vector& vPoint)
 {
-    Vector vSegment = vEnd - vStart;
-    float fLength = magnitude(vSegment);
+    float fLength = magnitude(vEnd - vStart);
     if (fLength == 0.0f)
     {
         return equal(vPoint, vStart);
     }
 
-    vSegment = (vEnd - vStart) / fLength;
+    Vector vSegment = (vEnd - vStart) / fLength;
     float fT = ((vPoint - vStart) * vSegment) / fLength;
     if (fT < 0.0f)
     {
         return 0;
     }
-    if (fT > 1.0f)
+    if (1.0f < fT)
     {
         return 0;
     }
 
     Vector vClosest = vSegment * fT * fLength + vStart;
-    float fTolerance = magnitude(vPoint) * 0.000001f;
-    return fTolerance > magnitude(vClosest - vPoint);
+    float fPoint = magnitude(vPoint);
+    float fDistance = magnitude(vClosest - vPoint);
+    if (fPoint * 0.000001f > fDistance)
+    {
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // PC 0x00430640
@@ -942,10 +946,6 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, flo
     return NoNonWalkPolys(vStart, vEnd, vMin, vMax, fRadius, pHitInfo);
 }
 
-//
-//
-//
-//
 //
 //
 //

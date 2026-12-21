@@ -468,12 +468,12 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
         oidObject = m_oidOwnerForCamera;
         if (oidObject == OBJECT_INVALID)
         {
-            if (!pOwner->IsActive())
-            {
-                EXOWARNING(FALSE, "Owner of conversation is not active and can not be speaker/listener");
-                return NULL;
-            }
-            return pOwner;
+            if (pOwner->IsActive())
+                return pOwner;
+            EXOWARNING(FALSE, "Owner of conversation is not active and can not be speaker/listener");
+            return NULL;
+
+
         }
     }
     else if (nIndex == CONVERSATION_INDEX_PLAYER)
@@ -492,7 +492,7 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
         // object is looked up once, the nearest of that tag to the owner
         // or to the owner of the camera.
 
-        if (nIndex < 0 || (unsigned long)nIndex >= m_nTags)
+        if ((unsigned long)nIndex >= m_nTags || nIndex < 0)
         {
             EXOWARNING(FALSE, "File format error: Tag index of speaker/listener is out of range");
             return NULL;
@@ -509,10 +509,10 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
             if (m_oidOwnerForCamera != OBJECT_INVALID)
             {
 
-                if (g_pAppBase->GetCampaign()->GetGameObject(m_oidOwnerForCamera))
-                {
-                    vPosition = g_pAppBase->GetCampaign()->GetGameObject(m_oidOwnerForCamera)->GetPosition();
-                }
+                CGameObject* pCameraOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidOwnerForCamera);
+                if (pCameraOwner)
+                    vPosition = pCameraOwner->GetPosition();
+
             }
 
             unsigned long oidFound;
@@ -522,7 +522,7 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
                 CGameObject* pFound = g_pAppBase->GetCampaign()->GetGameObject(oidFound);
                 if (pFound)
                 {
-                    Vector vDifference = pFound->GetPosition() - vPosition;
+
                     float fDistance = fastmag(pFound->GetPosition() - vPosition);
                     if (fDistance < fNearest)
                     {

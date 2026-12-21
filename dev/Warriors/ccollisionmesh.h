@@ -34,7 +34,6 @@ public:
         CHECK_ALL_MATERIALS = 5,
         CHECK_NOT_LINE_OF_SIGHT = 7
     };
-
     // PC 0x0040F6E0
     CWalkHitInfo()
     {
@@ -48,7 +47,8 @@ public:
         m_nReserved100 = 0;
         m_nReserved104 = 0;
     }
-
+    // PC 0x0040ED70
+    void Reset() { m_nFailureReason = 0; m_nIntersectionType = 0; m_nFace = -1; m_oidBlocker = 0xFFFFFFFF; m_bIgnoreHeight = 0; m_fHitDistance = FLT_MAX; m_nCheckType = -1; m_nReserved100 = 0; m_nReserved104 = 0; }
     // PC 0x0040ECE0
     void SetHitInfo(int nFailureReason, Vector vHitPosition, Vector vNormal,
                     Vector vVertex1, Vector vVertex2, int nIntersectionType,

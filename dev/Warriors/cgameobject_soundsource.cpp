@@ -317,7 +317,6 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, int bInterr
                     break;
                 }
             }
-
             if (nCue == -1 || !(m_pSoundSet->m_pSoundBank->SelectSoundVariation(nCue, -1)))
             {
                 return;
@@ -340,7 +339,6 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, int bInterr
                 }
                 m_nSoundSetPriority = nPriority;
             }
-
             g_pExoSound->DoXACTWork();
             pCue->m_pSoundBank = m_pSoundSet->m_pSoundBank;
             pCue->m_nCue = nCue;
@@ -375,16 +373,18 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, int bInterr
                 SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
             }
 
-            if (pCue->m_pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, bObstruction, nResult))
+            CSoundBank* pSoundBank = pCue->m_pSoundBank;
+            if (!pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, bObstruction, nResult))
             {
-                pCue->m_pCue = pPCCue;
-                AddSoundCue(pCue);
-                pCue->m_bPlaying = TRUE;
+                if (pPCCue)
+                {
+                    pCue->Init();
+                }
+                return;
             }
-            else if (pPCCue)
-            {
-                pCue->Init();
-            }
+            pCue->m_pCue = pPCCue;
+            AddSoundCue(pCue);
+            pCue->m_bPlaying = TRUE;
         }
     }
 }
