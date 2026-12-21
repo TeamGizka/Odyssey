@@ -209,7 +209,7 @@ public:
     void CutsceneEnableAllTriggers(int bEnable);
     void SetPendingNewArea(const CExoString& sAreaTag, const CExoString& sWayPoint);
     int PolymorphPlayerToHenchman(int nHenchman);
-    int ImportPlayer(CExoString& sFileName, int bFull);
+    int ImportPlayer(CExoString& sFileName, int nPolymorph);
     int ExportPlayer(CExoString& sFileName);
     void StopLastConversationVO(unsigned short nAnimation);
     int GetDialogShotConstraintMinLength();

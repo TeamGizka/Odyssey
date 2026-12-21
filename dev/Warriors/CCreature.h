@@ -242,8 +242,8 @@ public:
     void HandleLandingEvent();
     void HandleFootsteps(ECreatureFootstep, CAurObject*);
     BOOL IsInvulnerable(int);
-    void SetChi(float, int);
-    void SetFocus(float);
+    void SetChi(float, int); void SetChi(int nChi, int bForce) { SetChi((float)nChi, bForce); } void SetChi(unsigned int nChi, int bForce) { SetChi((float)nChi, bForce); }
+    void SetFocus(float); void SetFocus(int nFocus) { SetFocus((float)nFocus); }
     void SetDrunk(float);
     void CheckPowerUps();
     static void CombatCollisionActivationCallBack(CAurObject*, char*, void*, void*);
@@ -266,7 +266,7 @@ public:
     float ModifyDamageTaken(int, float, unsigned long, CObjectId, int, int, int&);
     BOOL GetHasStyle(int);
     int GetStyleIndex(int);
-    int GetStyle(int);
+    int GetStyle(int); float GetFocusMax() { return m_cFocus.m_fStatMax; } void SetAppearanceType(int nAppearance) { m_nAppearance = nAppearance; }
     void RemoveStyle(int);
     void SetCurrentStyle(int);
     int GetNumValidStyles();
@@ -332,7 +332,7 @@ public:
     int SaveStyles(CResGFF*, CResStruct*);
     void AnimateGob();
     void CheckScriptedAnimation();
-    void SetHealth(float, int);
+    void SetHealth(float, int); void SetHealth(int nHealth, int bForce) { SetHealth((float)nHealth, bForce); } void SetHealth(unsigned int nHealth, int bForce) { SetHealth((float)nHealth, bForce); }
     void UpdateHenchmanHealth(float fHealth);
     void DoDeath();
     static void EvasionCallBack(CAurObject*, char*, void*, void*);

@@ -32,6 +32,7 @@
 #include "cguimessagebox.h"
 #include "cpanelmain.h"
 #include "cpanelplayerstatus.h"
+#include "cpanelcombatstyleselector.h"
 #include "ccombatanimation.h"
 #include "cconversation.h"
 #include "cfloatymanager.h"
@@ -55,6 +56,21 @@
 #include "exotlktable.h"
 #include "resgff.h"
 #include "Lti/RenderSystem.h"
+
+// The columns of polymorph.2da
+#define POLYMORPH_COLUMN_APPEARANCE     1
+#define POLYMORPH_COLUMN_NAME           2
+#define POLYMORPH_COLUMN_STYLE          3
+#define POLYMORPH_COLUMN_WEAPON_STYLE   4
+#define POLYMORPH_COLUMN_BODY           5
+#define POLYMORPH_COLUMN_MIND           6
+#define POLYMORPH_COLUMN_SPIRIT         7
+#define POLYMORPH_COLUMN_QUEST          17
+#define POLYMORPH_NUM_QUESTS            4
+
+// The henchman that fights with another style in the third chapter
+#define APPEARANCE_POLYMORPH_CHAPTER3   26
+#define STYLE_POLYMORPH_CHAPTER3        109
 
 // The scene the areas render into
 extern CAurScene* g_pScene;
@@ -1037,22 +1053,6 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
         UpdateScreen(FALSE, bPresent); \
     }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -6174,7 +6174,159 @@ int CCampaign::PolymorphPlayerToHenchman(int nHenchman)
     return FALSE;
 }
 
-// TODO 0x0042BA90 CCampaign::ImportPlayer
+// PC 0x0042BA90
+int CCampaign::ImportPlayer(CExoString& sFileName, int nPolymorph)
+{
+    CResStruct cPlayerStruct;
+    CExoString sPath;
+    CExoString sDirectory;
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    Vector vOrientation;
+    CObjectId oidPlayer;
+
+    sDirectory.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
+    sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sDirectory, 0xFFFF, FALSE);
+    sPath.Format("%s%s", sDirectory.CStr(), sFileName);
+    sPath = sPath + ".sav";
+
+    // An exported player comes first, then one the game ships with
+    CResGFF* pGFF = new CResGFF();
+    if (pGFF->GetFileData(sPath.CStr()))
+    {
+        delete pGFF;
+        pGFF = new CResGFF(RESTYPE_SAV, "SAV ", sFileName);
+        if (!pGFF->m_bLoaded)
+        {
+            delete pGFF;
+            return FALSE;
+        }
+    }
+
+    // What the player keeps
+    vPosition = GetPlayerCreature()->m_cPositional.m_vPosition;
+    vOrientation = GetPlayerCreature()->m_cPositional.m_vOrientation;
+    oidPlayer.m_nId = GetPlayerCreature()->m_oidSelf.m_nId;
+    unsigned long nExperience = GetPlayerCreature()->m_nExperience;
+    unsigned char nLevel = GetPlayerCreature()->m_nLevel;
+    for (int nSlot = 0; nSlot < g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAmulet().GetMaxNumOpenSlots(); nSlot++)
+    {
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->MoveGemFromAmuletToInventory(nSlot);
+    }
+    GetPlayerCreature()->m_lGemRepository.num = 0;
+    GetPlayerCreature()->WipeJournal();
+    GetPlayerCreature()->Deactivate(FALSE);
+
+    if (!pGFF->GetTopLevelStruct(&cPlayerStruct))
+        return FALSE;
+    if (!GetPlayerCreature()->Load(pGFF, &cPlayerStruct))
+        return FALSE;
+
+    GetPlayerCreature()->SetPosition(vPosition, TRUE);
+    GetPlayerCreature()->SetOrientation(vOrientation, TRUE, FALSE, 360.0f);
+    GetPlayerCreature()->SetId(oidPlayer);
+    GetPlayerCreature()->SetCurrentExperience(nExperience);
+    GetPlayerCreature()->m_nLevel = nLevel;
+    if (nPolymorph == -1)
+    {
+        GetPlayerCreature()->SetBody(GetPlayerCreature()->GetBody());
+        GetPlayerCreature()->SetMind(GetPlayerCreature()->GetMind());
+        GetPlayerCreature()->SetSpirit(GetPlayerCreature()->GetSpirit());
+        GetPlayerCreature()->SetHealthBase(GetPlayerCreature()->GetHealthBase());
+        GetPlayerCreature()->SetHealth(GetPlayerCreature()->GetHealth(), FALSE);
+        GetPlayerCreature()->SetChiBase(GetPlayerCreature()->GetChiBase());
+        GetPlayerCreature()->SetChi(GetPlayerCreature()->GetChi(), FALSE);
+        GetPlayerCreature()->SetFocusBase(GetPlayerCreature()->GetFocusBase());
+        GetPlayerCreature()->SetFocus(GetPlayerCreature()->GetFocusMax());
+    }
+    else
+    {
+        C2DA* pPolymorph = new C2DA("polymorph", FALSE);
+        pPolymorph->Load2DArray();
+        GetPlayerCreature()->SetAppearanceType(pPolymorph->GetINTEntry(nPolymorph, POLYMORPH_COLUMN_APPEARANCE));
+        GetPlayerCreature()->SetBody(pPolymorph->GetINTEntry(nPolymorph, POLYMORPH_COLUMN_BODY));
+        GetPlayerCreature()->SetMind(pPolymorph->GetINTEntry(nPolymorph, POLYMORPH_COLUMN_MIND));
+        GetPlayerCreature()->SetSpirit(pPolymorph->GetINTEntry(nPolymorph, POLYMORPH_COLUMN_SPIRIT));
+        GetPlayerCreature()->SetHealthBase((int)(GetPlayerCreature()->GetBody() * 10.0f + 100.0f));
+        GetPlayerCreature()->SetHealth(GetPlayerCreature()->GetBody() * 10.0f + 100.0f, TRUE);
+        GetPlayerCreature()->SetChiBase((int)(GetPlayerCreature()->GetSpirit() * 10.0f + 100.0f));
+        GetPlayerCreature()->SetChi(GetPlayerCreature()->GetSpirit() * 10.0f + 100.0f, TRUE);
+        GetPlayerCreature()->SetFocusBase(0);
+        GetPlayerCreature()->SetFocus(0);
+        GetPlayerCreature()->m_cStyleMapping.m_nCombatStylePoints = 0;
+
+        int nStyle = pPolymorph->GetINTEntry(nPolymorph, POLYMORPH_COLUMN_STYLE);
+        int nWeaponStyle = pPolymorph->GetINTEntry(nPolymorph, POLYMORPH_COLUMN_WEAPON_STYLE);
+        if (GetPlayerCreature()->GetAppearanceType() == APPEARANCE_POLYMORPH_CHAPTER3 && g_pAppBase->GetCampaign()->GetChapter() == 3)
+        {
+            nStyle = STYLE_POLYMORPH_CHAPTER3;
+        }
+        if (nStyle)
+        {
+            GetPlayerCreature()->AddStyle(nStyle, nLevel);
+            GetPlayerCreature()->m_cStyleMapping.m_anStyle[2] = nStyle;
+        }
+
+        // The hardest setting gives the henchman more to fight with
+        if (g_pAppBase->GetGameOptions()->m_nCombatDifficulty == GAME_DIFFICULTY_JADEMASTER)
+        {
+            if (GetPlayerCreature()->GetAppearanceType() == APPEARANCE_POLYMORPH_CHAPTER3 && g_pAppBase->GetCampaign()->GetChapter() == 3)
+            {
+                int nStyles = GetPlayerCreature()->m_lStyles.num;
+                for (int i = 0; i < nStyles; i++)
+                {
+                    CPlayerCreature* pPlayer = GetPlayerCreature();
+                    pPlayer->m_lStyles[i]->m_fHealthDamageModifier *= 3.0f;
+                }
+            }
+            unsigned int nHealth = GetPlayerCreature()->GetHealthBase();
+            GetPlayerCreature()->SetHealthBase(nHealth * 3);
+            nHealth = GetPlayerCreature()->GetHealth();
+            GetPlayerCreature()->SetHealth(nHealth * 3, FALSE);
+            unsigned int nChi = GetPlayerCreature()->GetChiBase();
+            GetPlayerCreature()->SetChiBase(nChi * 2);
+            nChi = GetPlayerCreature()->GetChi();
+            GetPlayerCreature()->SetChi(nHealth * 2, FALSE);
+        }
+        if (nWeaponStyle)
+        {
+            GetPlayerCreature()->AddStyle(nWeaponStyle, nLevel);
+            GetPlayerCreature()->m_cStyleMapping.m_anStyle[0] = nWeaponStyle;
+        }
+        GetPlayerCreature()->SetCurrentStyle(nStyle);
+        if (!nStyle || !nWeaponStyle)
+        {
+            GetPlayerCreature()->RemoveStyle(0);
+        }
+
+        GetPlayerCreature()->SetFullName(g_pExoBase->GetTlkTable()->GetSimpleString(pPolymorph->GetINTEntry(nPolymorph, POLYMORPH_COLUMN_NAME), TRUE, 0));
+        CExoString sQuest;
+        CResRef cQuest;
+        for (int nQuest = 0; nQuest < POLYMORPH_NUM_QUESTS; nQuest++)
+        {
+            pPolymorph->GetCExoStringEntry(nPolymorph, POLYMORPH_COLUMN_QUEST + nQuest, &sQuest);
+            cQuest = sQuest;
+            GetPlayerCreature()->GetJournal()->AddQuest(cQuest);
+        }
+        pPolymorph->Unload2DArray();
+        delete pPolymorph;
+    }
+
+    if (g_pAppBase->GetGuiManager()->GetCombatStyleSelector())
+    {
+        g_pAppBase->GetGuiManager()->GetCombatStyleSelector()->SetupIcons(TRUE);
+    }
+
+    CExoString sSoundSet;
+    g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(GetPlayerCreature()->GetAppearanceType(), "DefaultSoundSet", &sSoundSet);
+    GetPlayerCreature()->SetSoundSet(sSoundSet);
+    GetPlayerCreature()->Activate("");
+    if (GetPlayerCreature()->m_nCombatState)
+    {
+        GetPlayerCreature()->RegisterCombatCallbacks();
+    }
+    delete pGFF;
+    return TRUE;
+}
 
 // PC 0x00425AA0
 int CCampaign::ExportPlayer(CExoString& sFileName)
