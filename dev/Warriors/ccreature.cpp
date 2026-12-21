@@ -18166,7 +18166,8 @@ void CCreature::AcquireItem(int nItem, int nCount, int bSilent)
     int nSubItem;
     g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(nItem, 1, &sType);
     g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 2, &nSubItem);
-    if (g_pRules->Get2DArrays()->GetItemsTable()->GetCExoStringEntry(nItem, 8, &sScript) == TRUE)
+    C2DA* pItems = g_pRules->Get2DArrays()->GetItemsTable();
+    if (pItems->GetCExoStringEntry(nItem, 8, &sScript) == TRUE)
     {
         for (int i = 0; i < nCount; i++)
         {

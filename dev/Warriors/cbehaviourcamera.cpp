@@ -915,8 +915,8 @@ void CCameraKingdom::OrbitCam(float fTurn, float fLook)
             Quaternion qOrientation = YawPitchRoll(m_fOrbitDirection, 0.0f, 0.0f);
             Vector vOffset = qOrientation * yaxis * m_fDesiredDistance;
             Vector vPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition - vOffset;
-            vPosition.m_fZ = GetCameraGroundHeight(m_pTarget->GetPosition());
-            vPosition.m_fZ += KINGDOM_CAMERA_MAX_HEIGHT;
+            float fHeight = GetCameraGroundHeight(m_pTarget->GetPosition());
+            vPosition.m_fZ = fHeight + KINGDOM_CAMERA_MAX_HEIGHT;
             m_vOrbitPosition = vPosition;
             m_fOrbitSpeed -= 1.0f;
             if (m_fOrbitSpeed < 1.0f)
@@ -944,8 +944,8 @@ void CCameraKingdom::OrbitCam(float fTurn, float fLook)
         Quaternion qOrientation = YawPitchRoll(m_fOrbitDirection, 0.0f, 0.0f);
         Vector vOffset = qOrientation * yaxis * m_fDesiredDistance;
         Vector vPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition - vOffset;
-        vPosition.m_fZ = GetCameraGroundHeight(m_pTarget->GetPosition());
-        vPosition.m_fZ += KINGDOM_CAMERA_MAX_HEIGHT;
+        float fHeight = GetCameraGroundHeight(m_pTarget->GetPosition());
+        vPosition.m_fZ = fHeight + KINGDOM_CAMERA_MAX_HEIGHT;
         m_vOrbitPosition = vPosition;
         m_fOrbitSpeed += 1.0f;
         if (m_fOrbitSpeed > KINGDOM_CAMERA_MAX_ORBIT_SPEED)

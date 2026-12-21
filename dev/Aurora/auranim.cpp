@@ -3451,6 +3451,7 @@ void GenericController::ReportKeys(Part* pPart, MdlNodeAnim* pNode, float fStart
     }
 
     int nKeyIndex = m_nKeyIndex;
+    float** ppfData = &pNode->m_lControllerData.m_pList;
     if (fStartTime < 0.0f)
     {
         fStartTime = 0.0f;
@@ -3470,14 +3471,14 @@ void GenericController::ReportKeys(Part* pPart, MdlNodeAnim* pNode, float fStart
     int nEndKey = 0;
     for (; nStartKey < m_nRows; ++nStartKey)
     {
-        if (!(fStartTime > pNode->m_lControllerData.m_pList[nStartKey + nKeyIndex]))
+        if (!(fStartTime > (*ppfData)[nStartKey + nKeyIndex]))
         {
             break;
         }
     }
     for (; nEndKey < m_nRows; ++nEndKey)
     {
-        if (!(fEndTime > pNode->m_lControllerData.m_pList[nEndKey + nKeyIndex]))
+        if (!(fEndTime > (*ppfData)[nEndKey + nKeyIndex]))
         {
             break;
         }
@@ -3491,12 +3492,12 @@ void GenericController::ReportKeys(Part* pPart, MdlNodeAnim* pNode, float fStart
             {
                 if (nKey == nStartKey)
                 {
-                    fDelta = pNode->m_lControllerData.m_pList[nKey + nKeyIndex] - fStartTime;
+                    fDelta = (*ppfData)[nKey + nKeyIndex] - fStartTime;
                 }
                 else
                 {
-                    fDelta = pNode->m_lControllerData.m_pList[nKey + nKeyIndex] -
-                             pNode->m_lControllerData.m_pList[nKey + nKeyIndex - 1];
+                    fDelta = (*ppfData)[nKey + nKeyIndex] -
+                             (*ppfData)[nKey + nKeyIndex - 1];
                 }
                 ReportKey(pPart, pNode, nKey, fDelta);
                 fReportedTime += fDelta;
@@ -3511,19 +3512,19 @@ void GenericController::ReportKeys(Part* pPart, MdlNodeAnim* pNode, float fStart
             }
             else
             {
-                fWrapTime = AnimRun::m_AnimLength - pNode->m_lControllerData.m_pList[m_nRows + nKeyIndex - 1];
+                fWrapTime = AnimRun::m_AnimLength - (*ppfData)[m_nRows + nKeyIndex - 1];
             }
 
             for (int nKey = nStartKey; nKey < m_nRows; ++nKey)
             {
                 if (nKey == nStartKey && nKey < m_nRows)
                 {
-                    fDelta = pNode->m_lControllerData.m_pList[nKey] - fStartTime;
+                    fDelta = (*ppfData)[nKey] - fStartTime;
                 }
                 else
                 {
-                    fDelta = pNode->m_lControllerData.m_pList[nKey + nKeyIndex] -
-                             pNode->m_lControllerData.m_pList[nKey + nKeyIndex - 1];
+                    fDelta = (*ppfData)[nKey + nKeyIndex] -
+                             (*ppfData)[nKey + nKeyIndex - 1];
                 }
                 ReportKey(pPart, pNode, nKey, fDelta);
                 fReportedTime += fDelta;
@@ -3532,12 +3533,12 @@ void GenericController::ReportKeys(Part* pPart, MdlNodeAnim* pNode, float fStart
             {
                 if (nKey == 0)
                 {
-                    fDelta = fWrapTime + pNode->m_lControllerData.m_pList[nKeyIndex];
+                    fDelta = fWrapTime + (*ppfData)[nKeyIndex];
                 }
                 else
                 {
-                    fDelta = pNode->m_lControllerData.m_pList[nKey + nKeyIndex] -
-                             pNode->m_lControllerData.m_pList[nKey + nKeyIndex - 1];
+                    fDelta = (*ppfData)[nKey + nKeyIndex] -
+                             (*ppfData)[nKey + nKeyIndex - 1];
                 }
                 ReportKey(pPart, pNode, nKey, fDelta);
                 fReportedTime += fDelta;

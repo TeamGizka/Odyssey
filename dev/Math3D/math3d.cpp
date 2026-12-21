@@ -1386,7 +1386,8 @@ float RollWithRespectTo(Quaternion& qFirst, Quaternion& qSecond, Vector& vAxis)
     Vector vUp = cross(normalize(vAxis), vRight);
     Vector vRolled = -qSecond * (qRotation * vRight);
 
-    return (float)atan2(vUp * vRolled, vRight * vRolled) * RAD_TO_DEG;
+    float fAngle = (float)atan2(vUp * vRolled, vRight * vRolled);
+    return fAngle * RAD_TO_DEG;
 }
 // PC 0x005C5EC0
 void BuildCubicSpline(int nPoints, const float* pValues, const float* pTimes,

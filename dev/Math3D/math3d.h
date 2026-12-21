@@ -401,17 +401,16 @@ __forceinline Vector operator*(const Quaternion& quaternion, const Vector& vecto
     float fXX = quaternion.m_fX * quaternion.m_fX;
     float fYY = quaternion.m_fY * quaternion.m_fY;
     float fZZ = quaternion.m_fZ * quaternion.m_fZ;
-    float fXY = quaternion.m_fY * quaternion.m_fX;
-    float fXZ = quaternion.m_fZ * quaternion.m_fX;
-    float fWX = quaternion.m_fX * quaternion.m_fW;
-    float fYZ = quaternion.m_fZ * quaternion.m_fY;
-    float fWY = quaternion.m_fY * quaternion.m_fW;
-    float fWZ = quaternion.m_fZ * quaternion.m_fW;
-    float fX = -(fYY + fZZ) * vector.m_fX + (fXY - fWZ) * vector.m_fY + (fXZ + fWY) * vector.m_fZ;
-    float fY = (fYZ - fWX) * vector.m_fZ - (fXX + fZZ) * vector.m_fY + (fWZ + fXY) * vector.m_fX;
-    float fZ = (fYZ + fWX) * vector.m_fY - (fYY + fXX) * vector.m_fZ + (fXZ - fWY) * vector.m_fX;
+    float fXY = quaternion.m_fX * quaternion.m_fY;
+    float fXZ = quaternion.m_fX * quaternion.m_fZ;
+    float fWX = quaternion.m_fW * quaternion.m_fX;
+    float fYZ = quaternion.m_fY * quaternion.m_fZ;
+    float fWY = quaternion.m_fW * quaternion.m_fY;
+    float fWZ = quaternion.m_fW * quaternion.m_fZ;
 
-    return Vector(vector.m_fX + 2.0f * fX, vector.m_fY + 2.0f * fY, vector.m_fZ + 2.0f * fZ);
+    return Vector(vector.m_fX + 2.0f * (-(fYY + fZZ) * vector.m_fX + (fXY - fWZ) * vector.m_fY + (fXZ + fWY) * vector.m_fZ),
+                  vector.m_fY + 2.0f * ((fXY + fWZ) * vector.m_fX + -(fXX + fZZ) * vector.m_fY + (fYZ - fWX) * vector.m_fZ),
+                  vector.m_fZ + 2.0f * ((fXZ - fWY) * vector.m_fX + (fYZ + fWX) * vector.m_fY + -(fXX + fYY) * vector.m_fZ));
 }
 // PC 0x0055BB00
 inline int operator!=(const Quaternion& left, const Quaternion& right)
@@ -438,17 +437,18 @@ class Matrix
 {
 public:
     Matrix()
+        : m_vFirst(1.0f, 0.0f, 0.0f), m_vSecond(0.0f, 1.0f, 0.0f), m_vThird(0.0f, 0.0f, 1.0f)
     {
-        m_vFirst = Vector(1.0f, 0.0f, 0.0f);
-        m_vSecond = Vector(0.0f, 1.0f, 0.0f);
-        m_vThird = Vector(0.0f, 0.0f, 1.0f);
+    }
+    Matrix(float fXX, float fXY, float fXZ, float fYX, float fYY, float fYZ, float fZX, float fZY, float fZZ)
+        : m_vFirst(fXX, fXY, fXZ), m_vSecond(fYX, fYY, fYZ), m_vThird(fZX, fZY, fZZ)
+    {
     }
     Matrix(Vector vFirst, Vector vSecond, Vector vThird)
+        : m_vFirst(vFirst), m_vSecond(vSecond), m_vThird(vThird)
     {
-        m_vFirst = vFirst;
-        m_vSecond = vSecond;
-        m_vThird = vThird;
     }
+
 
     Vector m_vFirst;
     Vector m_vSecond;
@@ -457,7 +457,9 @@ public:
 };
 inline Matrix Quaternion::getmatrix() const
 {
-    return Matrix(xdir(), ydir(), zdir());
+    return Matrix(1.0f - 2.0f * (m_fY * m_fY + m_fZ * m_fZ), 2.0f * (m_fX * m_fY + m_fW * m_fZ), 2.0f * (m_fX * m_fZ - m_fW * m_fY),
+                  2.0f * (m_fX * m_fY - m_fW * m_fZ), 1.0f - 2.0f * (m_fX * m_fX + m_fZ * m_fZ), 2.0f * (m_fY * m_fZ + m_fW * m_fX),
+                  2.0f * (m_fX * m_fZ + m_fW * m_fY), 2.0f * (m_fY * m_fZ - m_fW * m_fX), 1.0f - 2.0f * (m_fX * m_fX + m_fY * m_fY));
 }
 
 

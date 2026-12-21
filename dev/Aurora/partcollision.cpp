@@ -323,10 +323,12 @@ void PartCollisionCapsule::UpdatePos()
 {
     Vector vPosition(0.0f, 0.0f, 0.0f);
     Quaternion qOrientation;
-    float fScale = GetObjectScale();
+    float fObjectScale = GetObjectScale();
+    float fScale = fObjectScale;
     GetWorld(vPosition, qOrientation);
     Vector vStart;
-    vStart = (qOrientation * m_pNode->AsMdlNodeCollisionCapsule()->m_vPointA) * fScale + vPosition;
+    MdlNodeCollisionCapsule* pStartNode = m_pNode->AsMdlNodeCollisionCapsule();
+    vStart = (qOrientation * pStartNode->m_vPointA) * fScale + vPosition;
     Vector vEnd;
     MdlNodeCollisionCapsule* pNode = m_pNode->AsMdlNodeCollisionCapsule();
     vEnd = (qOrientation * pNode->m_vPointB) * fScale + vPosition;
