@@ -259,7 +259,8 @@ DWORD WINAPI ProgressThreadProc2(void* pParam)
     UpdateScreen(TRUE, TRUE);
     while (TRUE)
     {
-        if (!pPanel->m_pMoviePlayer->IsMoviePlaying() || pPanel->m_bSkipped)
+        bool bFinished = !pPanel->m_pMoviePlayer->IsMoviePlaying() || pPanel->m_bSkipped;
+        if (bFinished)
         {
             break;
         }
@@ -428,7 +429,6 @@ void CPanelLoadingScreen::SetScreenSet(int nScreenSet)
     }
 }
 
-//
 //
 //
 //

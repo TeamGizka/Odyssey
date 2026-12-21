@@ -1864,9 +1864,9 @@ BOOL CArea::SaveObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, uns
 // PC 0x004AFA20
 BOOL CArea::LoadObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, unsigned long nObjectType)
 {
-    CResStruct cListStruct;
     CResList cStaticList;
     CResList cDynamicList;
+    CResStruct cListStruct;
     if (!pRes->GetStructFromStruct(&cListStruct, pStruct, szList))
     {
         return FALSE;
@@ -1893,7 +1893,8 @@ BOOL CArea::LoadObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, uns
             return FALSE;
         }
         CObjectId oidObject;
-        oidObject.Set(g_pAppBase->GetCampaign()->GetAreaNumberByTag(m_sTag), nObjectType, nObject, FALSE, TRUE, 1);
+        int nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag(m_sTag);
+        oidObject.Set(nArea, nObjectType, nObject, FALSE, TRUE, 1);
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
         pObject->SetId(oidObject);
         if (!pObject->Load(pRes, &cElement))
@@ -1901,7 +1902,6 @@ BOOL CArea::LoadObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, uns
             return FALSE;
         }
     }
-
     if (nDynamic > g_pAppBase->GetCampaign()->GetListSize(m_oidSelf.GetIndex(), nObjectType, FALSE))
     {
         nDynamic = g_pAppBase->GetCampaign()->GetListSize(m_oidSelf.GetIndex(), nObjectType, FALSE);

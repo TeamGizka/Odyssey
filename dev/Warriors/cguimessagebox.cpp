@@ -74,7 +74,8 @@ void CPanelConfirmation::OnSelectButton(CGuiControl* pControl, long nParam)
 // PC 0x00533420
 void CPanelConfirmation::OnBackButton(CGuiControl* pControl, long nParam)
 {
-    if ((nParam < -1 || nParam > 1 || nParam > 0) && m_btnNo.m_bEnabled)
+    bool bPressed = nParam < -1 || nParam > 1 || nParam > 0;
+    if (bPressed && m_btnNo.m_bEnabled)
     {
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_STATIC);

@@ -4649,7 +4649,8 @@ int CEffectListHandler::OnRemoveEffectConfusion(CGameObject* pObject, CGameEffec
         {
             if (pCreature->AsCPlayerCreature() == NULL)
             {
-                pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+                CCombatAnimation* pCombatAnimation = pCreature->m_pCombatAnimation;
+                pCombatAnimation->PlayReadyAnimation(-1.0f);
             }
         }
         else
@@ -4860,7 +4861,6 @@ int CEffectListHandler::OnPulseEffectModStatOverTime(CGameObject* pObject, CGame
     }
     return STORE_EFFECT;
 }
-
 
 
 // PC 0x0050B470
