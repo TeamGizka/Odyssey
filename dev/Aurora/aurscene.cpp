@@ -3445,7 +3445,7 @@ void Scene::SetupOceanVerts()
         bForward = !bForward;
     }
 
-    m_nOceanVertexPool = D3DRender::RequestPool(0, lstStrip.m_nCount * sizeof(Vector), D3DFVF_XYZ | 64, 16, (unsigned long*)&m_nOceanVertexPool);
+    m_nOceanVertexPool = D3DRender::RequestPool(0, lstStrip.m_nCount * sizeof(Vector), D3DFVF_XYZ | D3DFVF_DIFFUSE, 16, (unsigned long*)&m_nOceanVertexPool);
     m_nOceanVertexCount = lstStrip.m_nCount;
     static Vector* pvOceanVerts;
     pvOceanVerts = (Vector*)D3DRender::LockPool(m_nOceanVertexPool, 0, 0, D3DLOCK_DISCARD);

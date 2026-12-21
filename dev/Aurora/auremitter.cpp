@@ -1790,8 +1790,7 @@ void FountainEmitter::Update(float fTimeStep)
         fBirthRate = max(fBirthRate, 0.0f);
     }
 
-    int nBirthRate = (unsigned int)fBirthRate;
-    if (nBirthRate > 0)
+    if ((int)fBirthRate > 0)
     {
         float fInterval = 1.0f / fBirthRate;
         if (pNode->m_nSpawnType != 0)
@@ -1823,7 +1822,7 @@ void FountainEmitter::Update(float fTimeStep)
             m_fBirthElapsed += fTimeStep;
             if (m_fBirthElapsed >= fInterval)
             {
-                int nParticles = (int)(fBirthRate * m_fBirthElapsed) % (nBirthRate + 1);
+                int nParticles = (int)(fBirthRate * m_fBirthElapsed) % ((int)fBirthRate + 1);
                 for (int i = 0; i < nParticles; i++)
                 {
                     Particle* pParticle = GetNewParticle(fTimeStep, fScale);
@@ -1837,6 +1836,7 @@ void FountainEmitter::Update(float fTimeStep)
         }
     }
 }
+//
 // PC 0x00636C90
 void ExplosionEmitter::Update(float fTimeStep)
 {

@@ -1717,7 +1717,7 @@ void PartDanglyBone::SetupAnimationState(DanglyBoneAnimationState nState, const 
         Quaternion qWorld = qOrientation * m_qOrientation;
         for (int nChild = 0; nChild < m_lstChildren.m_nCount; ++nChild)
         {
-            PartDanglyBone* pChild = m_lstChildren[nChild]->AsPartDanglyBone();
+            PartDanglyBone* pChild = m_lstChildren.m_pList[nChild]->AsPartDanglyBone();
             if (pChild != 0)
             {
                 pChild->SetupAnimationState(nState, vEnd, qWorld, bReset);
@@ -2244,9 +2244,8 @@ void GenericController::GetQuaternionsForKeyframe(int nKey, MdlNodeAnim* pNode, 
     lstQuaternions.SetSize(nCount);
     int nIndex = nKey - 1 < 0 ? 0 : nKey - 1;
     int nQuaternion;
-    switch (nType)
+    if (nType == VALUE_TYPE_QUATERNION)
     {
-    case VALUE_TYPE_QUATERNION:
         nIndex = m_nColumnIndex + 4 * nIndex * nValues;
         for (nQuaternion = 0; nQuaternion < nCount; ++nQuaternion)
         {
@@ -2255,31 +2254,31 @@ void GenericController::GetQuaternionsForKeyframe(int nKey, MdlNodeAnim* pNode, 
             lstQuaternions[nQuaternion].m_fZ = pNode->m_lControllerData.m_pList[nIndex++];
             lstQuaternions[nQuaternion].m_fW = pNode->m_lControllerData.m_pList[nIndex++];
         }
-        break;
-    case VALUE_TYPE_COMPRESSED_QUATERNION:
+    }
+    else if (nType == VALUE_TYPE_COMPRESSED_QUATERNION)
+    {
         nIndex = m_nColumnIndex + nIndex * nValues;
         for (nQuaternion = 0; nQuaternion < nCount; ++nQuaternion)
         {
             lstQuaternions[nQuaternion] = UncompressQuaternion32Bit(pNode->m_lControllerData.m_pList[nIndex + nQuaternion]);
         }
-        break;
-    case VALUE_TYPE_COMPRESSED_QUATERNION_64:
+    }
+    else if (nType == VALUE_TYPE_COMPRESSED_QUATERNION_64)
+    {
         nIndex = m_nColumnIndex + 2 * nIndex * nValues;
         for (nQuaternion = 0; nQuaternion < nCount; ++nQuaternion)
         {
             lstQuaternions[nQuaternion] = UncompressQuaternion64Bit(pNode->m_lControllerData.m_pList[nIndex + 2 * nQuaternion],
                                                                     pNode->m_lControllerData.m_pList[nIndex + 2 * nQuaternion + 1]);
         }
-        break;
     }
 }
 
 // PC 0x00608810
 int GenericController::GetQuaternionValue(float fTime, MdlNodeAnim* pNode, Quaternion& qValue)
 {
-    unsigned char nFormat = m_nValueFormat;
-    int nInterpolation = nFormat & INTERPOLATION_MASK;
-    int nType = nFormat & VALUE_TYPE_MASK;
+    int nType = m_nValueFormat & VALUE_TYPE_MASK;
+    unsigned char nInterpolation = m_nValueFormat & INTERPOLATION_MASK;
     bool bBezier = nInterpolation == INTERPOLATION_BEZIER;
     if ((nType != VALUE_TYPE_QUATERNION && nType != VALUE_TYPE_COMPRESSED_QUATERNION &&
          nType != VALUE_TYPE_COMPRESSED_QUATERNION_64) ||
@@ -2300,13 +2299,7 @@ int GenericController::GetQuaternionValue(float fTime, MdlNodeAnim* pNode, Quate
     {
         GetQuaternionFromIndexLocation(m_nRows, pNode, qValue);
     }
-    else if (bBezier)
-    {
-        List<Quaternion> lstQuaternions;
-        GetQuaternionsForKeyframe(nKey, pNode, lstQuaternions);
-        qValue = InterpolateBezier(lstQuaternions[0], lstQuaternions[3], lstQuaternions[1], lstQuaternions[2], fAlpha);
-    }
-    else
+    else if (!bBezier)
     {
         Quaternion qFirst;
         Quaternion qSecond;
@@ -2314,8 +2307,15 @@ int GenericController::GetQuaternionValue(float fTime, MdlNodeAnim* pNode, Quate
         GetQuaternionFromIndexLocation(nKey, pNode, qSecond);
         qValue = Interpolate(qFirst, qSecond, fAlpha);
     }
+    else
+    {
+        List<Quaternion> lstQuaternions;
+        GetQuaternionsForKeyframe(nKey, pNode, lstQuaternions);
+        qValue = InterpolateBezier(lstQuaternions[0], lstQuaternions[3], lstQuaternions[1], lstQuaternions[2], fAlpha);
+    }
     return 1;
 }
+//
 
 // The last keys of a face node's weights are the poses of the speech sounds.
 #define NUM_VISEMES 21
@@ -2324,9 +2324,9 @@ int GenericController::GetQuaternionValue(float fTime, MdlNodeAnim* pNode, Quate
 // PC 0x00608A00
 int GenericController::GetWeightedQuaternionValue(unsigned char* pnWeights, MdlNodeAnim* pNode, int nCount, int nFrame, int nBlendFrame, Quaternion& qValue, float fBlend)
 {
-    int nType = m_nValueFormat & VALUE_TYPE_MASK;
-    if ((nType != VALUE_TYPE_QUATERNION && nType != VALUE_TYPE_COMPRESSED_QUATERNION &&
-         nType != VALUE_TYPE_COMPRESSED_QUATERNION_64) ||
+    if ((m_nValueFormat & VALUE_TYPE_MASK) != VALUE_TYPE_QUATERNION &&
+        (m_nValueFormat & VALUE_TYPE_MASK) != VALUE_TYPE_COMPRESSED_QUATERNION &&
+        (m_nValueFormat & VALUE_TYPE_MASK) != VALUE_TYPE_COMPRESSED_QUATERNION_64 ||
         ((m_nValueFormat & INTERPOLATION_MASK) != 0 && (m_nValueFormat & INTERPOLATION_MASK) != INTERPOLATION_BEZIER))
     {
         return 0;
