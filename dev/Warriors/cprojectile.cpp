@@ -1368,7 +1368,7 @@ CProjectile::CProjectile()
     SetParents();
     m_pAnimBase = NULL;
     m_pImpactEffect = NULL;
-    AI_SetLevel(0);
+    SetAILevel(0);
     m_pBeamModel = NULL;
     m_bOwnerInChiMode = 0;
     m_bFakeResource = FALSE;

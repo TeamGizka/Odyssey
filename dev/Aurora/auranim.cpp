@@ -379,6 +379,31 @@ void CAurRenderOptions::SetDanglyBoneLODFar(float fDistance)
     danglybonelodfar = fDistance;
 }
 
+float CAurRenderOptions::GetShadowLODFarDefault()
+{
+    return 24.0f;
+}
+
+float CAurRenderOptions::GetClothLODFarDefault()
+{
+    return 24.0f;
+}
+
+float CAurRenderOptions::GetAnimateHierarchyLODFarDefault()
+{
+    return 24.0f;
+}
+
+float CAurRenderOptions::GetDanglyBoneLODFarDefault()
+{
+    return 24.0f;
+}
+
+int CAurRenderOptions::Get2PassOceanDefault()
+{
+    return FALSE;
+}
+
 // PC 0x00602AC0
 float CAurRenderOptions::GetWindUpdateLODFarDefault()
 {

@@ -226,12 +226,12 @@ public:
     BOOL IsBossCreature();
     void ApplyPauseType();
     BOOL IsMoving();
-    BOOL GetIsHealthLow();
+
     int GetHealth();
     int GetChi();
     int GetDrunk();
-    void SetAILevel(int nAILevel) { if (GetCGameObject_AI()) { GetCGameObject_AI()->m_nAILevel = nAILevel; } }
-    BOOL GetIsIncapacitated();
+
+
     void ControlCreatureAlpha();
     void ResetHeight();
     int PlayAnimationBySpeed(int, int);
@@ -308,7 +308,7 @@ public:
     BOOL IsStuntModelValid(const CExoString& sStuntModel, CAurObject* pObject, int bReport);
     void AddStyle(int, unsigned char);
     unsigned char ReorientToCombatTarget(CGameObject*, int, int);
-    BOOL GetCombatAIDisabled();
+    BOOL GetCombatAIDisabled() { return m_bDisableCombatAI || m_bDisableCombatAIFromScripting; } // PC 0x0046F0E0
     void StartCharging();
     void StopCharging();
     int AcquireGem(int, int, int);
@@ -1091,7 +1091,7 @@ inline int CCreature::GetAutoBalance() { EXOASSERTMSG(m_pStaticCResObject, "CCre
 
 
 
-inline const CResRef& CCreature::GetConversation() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetConversation() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_cConversation; }
+inline const CResRef& CCreature::GetConversation() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetConversation() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_cConversation; }// PC 0x00404FB0
 inline BOOL CCreature::IsBadlyInjured() { return (float)(int)m_fHealth / GetHealthBase() < 0.3f; }
 
 #endif

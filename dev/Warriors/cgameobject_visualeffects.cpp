@@ -208,3 +208,13 @@ void CGameObject_VisualEffects::UpdateVisualEffectsList()
         }
     }
 }
+
+BOOL CGameObject_VisualEffects::Load(CResGFF* pRes, CResStruct* pStruct)
+{
+    return TRUE;
+}
+
+BOOL CGameObject_VisualEffects::Save(CResGFF* pRes, CResStruct* pStruct)
+{
+    return TRUE;
+}

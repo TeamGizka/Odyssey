@@ -86,6 +86,61 @@
 #include "crebootinfo.h"
 #include "ctutorial.h"
 
+int CVirtualMachineCommands::ExecuteCommandAddCombatAreaTeam(int nCommandId, int nParameters)
+{
+    return 0;
+}
+
+int CVirtualMachineCommands::ExecuteCommandAnimateForceDistortion(int nCommandId, int nParameters)
+{
+    return 0;
+}
+
+int CVirtualMachineCommands::ExecuteCommandAnimateNoise(int nCommandId, int nParameters)
+{
+    return 0;
+}
+
+int CVirtualMachineCommands::ExecuteCommandEffectPoison(int nCommandId, int nParameters)
+{
+    return 0;
+}
+
+int CVirtualMachineCommands::ExecuteCommandGetForceDistortion(int nCommandId, int nParameters)
+{
+    return 0;
+}
+
+int CVirtualMachineCommands::ExecuteCommandGetNoise(int nCommandId, int nParameters)
+{
+    return 0;
+}
+
+int CVirtualMachineCommands::ExecuteCommandGetSaturation(int nCommandId, int nParameters)
+{
+    return 0;
+}
+
+int CVirtualMachineCommands::ExecuteCommandHaveSaveGames(int nCommandId, int nParameters)
+{
+    return 0;
+}
+
+int CVirtualMachineCommands::ExecuteCommandRemoveCombatAreaTeam(int nCommandId, int nParameters)
+{
+    return 0;
+}
+
+int CVirtualMachineCommands::ExecuteCommandSetForceDistortion(int nCommandId, int nParameters)
+{
+    return 0;
+}
+
+int CVirtualMachineCommands::ExecuteCommandSetNoise(int nCommandId, int nParameters)
+{
+    return 0;
+}
+
 // PC 0x0047A480
 CVirtualMachineCommands::~CVirtualMachineCommands()
 {
@@ -94,61 +149,6 @@ CVirtualMachineCommands::~CVirtualMachineCommands()
 }
 
 int g_nRunScriptVar = 0;
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -30369,7 +30369,7 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nP
             pCreature->AddStyle(nStyleIndex, (unsigned char)nLevel);
             if (pCreature->AsCPlayerCreature() != NULL)
             {
-                if (!g_bInHenchmanPolymorph && bDisplayFeedback && !g_pAppBase->GetCombat()->IsStyleHidden(nStyleIndex))
+                if (!Kiosk && bDisplayFeedback && !g_pAppBase->GetCombat()->GetStyleDuration(nStyleIndex))
                 {
                     pCreature->AsCPlayerCreature()->m_lNewStyles.AddUnique(nStyleIndex);
                 }

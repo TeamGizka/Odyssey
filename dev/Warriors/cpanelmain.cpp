@@ -6699,3 +6699,7 @@ void CManagerWarriors::DeletePanel(ePanelTypes nPanel)
             break;
     }
 }
+
+void CPanelPaused::ShowController()
+{
+}

@@ -101,7 +101,7 @@ public:
     BOOL GetShowFloaties(CGameObject* pObject);
     void SetLinked(CGameEffect* pLeft, CGameEffect* pRight);
     void UpdateLinked();
-    BOOL HasExpiryTime();
+    BOOL HasExpiryTime() const { return (m_nSubType & DURATION_MASK) == DURATION_TYPE_TEMPORARY || (m_nSubType & DURATION_MASK) == DURATION_TYPE_HEARTBEAT; }
     void SaveGameEffect(CResGFF* pRes, CResStruct* pStruct);
     void LoadGameEffect(CResGFF* pRes, CResStruct* pStruct);
 

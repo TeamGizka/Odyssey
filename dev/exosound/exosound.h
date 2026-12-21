@@ -602,7 +602,7 @@ public:
     virtual int HandleNotification(const _PCSoundCue* pCue, long nNotification);
     virtual void HandleMute(int bMute);
     virtual BOOL GetCuesOutOfRangeMuted();
-    virtual BOOL IsGameObject();
+    virtual BOOL IsGameObject() { return FALSE; }
     virtual void SlowModePitchShift();
     virtual void Debug_NumberCuesPlaying(unsigned int* pPlaying, unsigned int* pTotal);
 

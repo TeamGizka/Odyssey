@@ -167,7 +167,7 @@ public:
     CArtPlaceable(); virtual ~CArtPlaceable();
 
     virtual void CreateStaticCResObject();
-    virtual void SetInUseRange(int bInUseRange); virtual void Deactivate(int bKeepActive); virtual void Unhilite(); virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects(); virtual CGameObject_Effects* GetCGameObject_Effects(); virtual const CExoLocString& GetFullName(); virtual CGameObject_AI* GetCGameObject_AI(); virtual BOOL HasCollisionVolume(); virtual CAnimBase* GetAnimBase(); virtual CResRef* GetScript(int nScript);
+    virtual void LabelCanActivate(int bCanActivate); virtual void Deactivate(int bKeepActive); virtual void Unhilite(); virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects(); virtual CGameObject_Effects* GetCGameObject_Effects(); virtual const CExoLocString& GetFullName(); virtual CGameObject_AI* GetCGameObject_AI(); virtual BOOL HasCollisionVolume(); virtual CAnimBase* GetAnimBase(); virtual CResRef* GetScript(int nScript);
 
     static void RelinquishInput(); static CArtPlaceable* m_pInputPlaceable; static class CInputTypeManager* m_pInputType;
     void SetPosition(const Vector& vPosition);

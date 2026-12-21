@@ -1353,7 +1353,7 @@ unsigned long CCreature::GetAnimModFlags()
 {
     unsigned long nFlags = m_pAppearance->m_nAnimModFlags | m_nAnimModFlags;
 
-    if (GetIsHealthLow())
+    if (IsBadlyInjured())
     {
         nFlags |= ANIMMOD_FLAG_INJURED;
     }
@@ -1736,7 +1736,7 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
 
     if (!IsActive() || !pTarget->IsActive() ||
         m_cStatusList.HasStatus(STATUS_STUNNED) || m_cStatusList.HasStatus(STATUS_KNOCKED_DOWN) ||
-        pTarget->GetIsIncapacitated() ||
+        pTarget->GetIsStunnedOrKnockedDown() ||
         !m_nCombatState || !pTarget->m_nCombatState)
     {
         bValid = FALSE;
@@ -11299,7 +11299,7 @@ BOOL CCreature::SetCombatForceAnimate(CCreature* pAttacker, CCreature* pTarget)
                 {
                     bForceAnimate = false;
                 }
-                else if (pOther->AsCPlayerCreature() || pOther->GetIsSelectedHenchman() || pOther->GetIsIncapacitated())
+                else if (pOther->AsCPlayerCreature() || pOther->GetIsSelectedHenchman() || pOther->GetIsStunnedOrKnockedDown())
                 {
                     bForceAnimate = true;
                 }
@@ -16511,7 +16511,7 @@ int CCreature::GetEffectResistance(unsigned long nEffectType, int bIgnoreBlock, 
         int nAnimation = m_pCombatAnimation->GetCurrentAnimationIndex();
         float fModifier = GetCurrentStyleDescriptor()->m_fEffectBlockModifier;
         CCombat* pCombat = g_pAppBase->m_pCombat;
-        int nBlock = pCombat->GetMoveBlockAmount(nAnimation, GetCurrentStyle());
+        int nBlock = pCombat->GetMoveEnergyDamage(nAnimation, GetCurrentStyle());
         nResistances += (int)(nBlock * fModifier);
 
         int nDamageType;

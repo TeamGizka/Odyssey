@@ -614,3 +614,13 @@ void CGameObject_SoundSource::Debug_NumberCuesPlaying(unsigned int* pPlaying, un
         }
     }
 }
+
+BOOL CGameObject_SoundSource::Load(CResGFF* pRes, CResStruct* pStruct)
+{
+    return TRUE;
+}
+
+BOOL CGameObject_SoundSource::Save(CResGFF* pRes, CResStruct* pStruct)
+{
+    return TRUE;
+}

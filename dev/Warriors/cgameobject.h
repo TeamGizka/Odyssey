@@ -242,9 +242,9 @@ public:
     void SetConversationResumeCount(int nResumeCountRequired) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationResumeCount(nResumeCountRequired); } }
     // PC 0x00401040
     int GetAILevel() { if (!GetCGameObject_AI()) { return -1; } return GetCGameObject_AI()->m_nAILevel; }
-    void SetAILevel(int nAILevel);
+
     // PC 0x00401060
-    void AI_SetLevel(int nAILevel) { if (GetCGameObject_AI()) { GetCGameObject_AI()->m_nAILevel = nAILevel; } }
+    void SetAILevel(int nAILevel) { if (GetCGameObject_AI()) { GetCGameObject_AI()->m_nAILevel = nAILevel; } }
     // PC 0x00479B90
     void Effects_SetUpdatingEffects(int bUpdatingEffects) { if (GetCGameObject_Effects()) { GetCGameObject_Effects()->m_bUpdatingEffects = bUpdatingEffects; } }
     // PC 0x00479B50

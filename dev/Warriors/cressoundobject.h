@@ -15,7 +15,6 @@ class CResSoundObject : public CResStaticFile
 public:
     CResSoundObject() {}
     virtual ~CResSoundObject() {}
-    virtual BOOL ParseFile(void* pData);
 };
 
 #endif

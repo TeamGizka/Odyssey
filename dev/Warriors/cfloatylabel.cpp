@@ -285,11 +285,11 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
         if (g_pAppBase->GetCampaign()->GetPlayerCreature() &&
             g_pAppBase->GetCampaign()->GetPlayerCreature()->GetIsInUseRange(m_pObject->m_oidSelf.GetId(), 0.0f, FALSE, FALSE))
         {
-            m_pObject->AsCArtPlaceable()->SetInUseRange(TRUE);
+            m_pObject->AsCArtPlaceable()->LabelCanActivate(TRUE);
         }
         else
         {
-            m_pObject->AsCArtPlaceable()->SetInUseRange(FALSE);
+            m_pObject->AsCArtPlaceable()->LabelCanActivate(FALSE);
         }
         if (pWalkToPoint)
         {

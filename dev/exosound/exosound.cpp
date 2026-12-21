@@ -6719,3 +6719,7 @@ CSoundCueBank::~CSoundCueBank()
         m_nNumTracks = 0;
     }
 }
+
+void SoundLog(const char* szFormat, ...)
+{
+}

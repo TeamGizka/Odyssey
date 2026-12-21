@@ -61,7 +61,7 @@ public:
         return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nCrustEffect : 0;
     }
     void DisableCombatAI(int bDisable);
-    int GetMoveBlockAmount(int nAnimation, unsigned int nStyle);
+
     // PC 0x0043F620
     void CollisionCheckAllInRange(CObjectId oidAttacker, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel) { m_pCombatCD->CollisionCheckAllInRange(oidAttacker, nAnimation, nMove, nStyle, nStyleLevel); }
     void GetReadyAnimInfo(int nRow, CExoString& sAnimation, float* pfSpeed, float* pfBlendTime, int* pnTransition);
@@ -70,7 +70,7 @@ public:
     {
         return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_bUninterruptible : 0;
     }
-    BOOL IsStyleHidden(unsigned int nStyle);
+
     int GetMoveType(int nAnimation, unsigned int nStyle);
     void DeactivatePlayerCombatAreas(int bStopFight);
     unsigned short GetCombatState();

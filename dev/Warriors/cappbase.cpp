@@ -643,3 +643,13 @@ void CAppBase::HandlePotentialReboot()
         g_pAppBase->HandlePotentialRebootRecovery();
     }
 }
+
+void CAppBase::DeactivateCombatMode(CObjectId oidCreature)
+{
+}
+
+// PC 0x0048AA20
+int CAppBase::RequestCacheList(const CExoString& sList, int* pNumRequested)
+{
+    return 0;
+}

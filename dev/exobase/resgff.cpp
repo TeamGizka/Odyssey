@@ -3107,3 +3107,432 @@ void CResGFF::Pack(unsigned char nFlag, unsigned int nSize)
         m_nListIndicesLost = 0;
     }
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00652F20
+int CResGFF::WriteGFFToPointer(void** ppData, int& nSize)
+{
+    if (m_pHeader == NULL)
+    {
+        return 0;
+    }
+
+    Pack(0, 0);
+
+    nSize = sizeof(CResGFFHeader);
+    m_pHeader->m_nStructOffset = sizeof(CResGFFHeader);
+    nSize += 12 * m_pHeader->m_nStructCount;
+    m_pHeader->m_nFieldOffset = nSize;
+    nSize += 12 * m_pHeader->m_nFieldCount;
+    m_pHeader->m_nLabelOffset = nSize;
+    nSize += 16 * m_pHeader->m_nLabelCount;
+    m_pHeader->m_nFieldDataOffset = nSize;
+    nSize += m_pHeader->m_nFieldDataCount;
+    m_pHeader->m_nFieldIndicesOffset = nSize;
+    nSize += m_pHeader->m_nFieldIndicesCount;
+    m_pHeader->m_nListIndicesOffset = nSize;
+    nSize += m_pHeader->m_nListIndicesCount;
+
+    unsigned char* pData = new unsigned char[nSize];
+    if (pData == NULL)
+    {
+        return 0;
+    }
+    *ppData = pData;
+
+    unsigned int nOffset = 0;
+    unsigned int nBytes = sizeof(CResGFFHeader);
+    memcpy(pData + nOffset, m_pHeader, nBytes);
+    nOffset += nBytes;
+
+    nBytes = 12 * m_pHeader->m_nStructCount;
+    memcpy(pData + nOffset, m_pStructs, nBytes);
+    nOffset += nBytes;
+
+    nBytes = 12 * m_pHeader->m_nFieldCount;
+    memcpy(pData + nOffset, m_pFields, nBytes);
+    nOffset += nBytes;
+
+    nBytes = 16 * m_pHeader->m_nLabelCount;
+    memcpy(pData + nOffset, m_pLabels, nBytes);
+    nOffset += nBytes;
+
+    nBytes = m_pHeader->m_nFieldDataCount;
+    memcpy(pData + nOffset, m_pFieldData, nBytes);
+    nOffset += nBytes;
+
+    nBytes = m_pHeader->m_nFieldIndicesCount;
+    memcpy(pData + nOffset, m_pFieldIndices, nBytes);
+    nOffset += nBytes;
+
+    nBytes = m_pHeader->m_nListIndicesCount;
+    memcpy(pData + nOffset, m_pListIndices, nBytes);
+    nOffset += nBytes;
+
+    EXOASSERT(nOffset == nSize);
+    return 1;
+}

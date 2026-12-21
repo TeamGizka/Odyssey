@@ -50,3 +50,13 @@ int CResWOK::OnResourceServiced()
     m_bServiced = TRUE;
     return TRUE;
 }
+
+unsigned char* CResWOK::GetWOKDataPtr()
+{
+    return m_pWOKData;
+}
+
+unsigned long CResWOK::GetWOKSize()
+{
+    return m_nWOKSize;
+}

@@ -58,7 +58,7 @@ public:
     int ReadCRCFile(const CExoString& sFileName, unsigned char** ppData, unsigned int& nSize, unsigned int nFlags);
     void SetGamePaused(int bPaused, int bCombatPause);
     void ActivateAttractMode(); BOOL AttractModePossible(); void HandlePlaceableInput(const CActionTrigger* pTrigger); void SetPlaceablesNonTransparent();
-    void SetCombatPaused(int bPaused, int bUnpause); void CheckForDemoRebootInfoFromXBox(); void HandlePotentialReboot(); void PreRebootCleanup(); void HandlePotentialRebootRecovery(); void RequestCacheList(const CExoString& sList, int* pNumRequested);
+    void SetCombatPaused(int bPaused, int bUnpause); void CheckForDemoRebootInfoFromXBox(); void HandlePotentialReboot(); void PreRebootCleanup(); void HandlePotentialRebootRecovery(); int RequestCacheList(const CExoString& sList, int* pNumRequested);
     void ResetIdleTime() { m_nFadeEndTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer(); }
     void DeactivateAttractMode();
     void SetInputClass(int nInputClass);

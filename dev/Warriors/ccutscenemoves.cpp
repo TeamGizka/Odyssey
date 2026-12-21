@@ -281,3 +281,7 @@ void CCutsceneMoveSystem::SelectNextMove()
         ExecuteNextCutsceneMove(i, TRUE);
     }
 }
+
+void CCutsceneMoveSystem::PostMessage(int nMessage, CCutsceneStyleMove* pMove)
+{
+}
