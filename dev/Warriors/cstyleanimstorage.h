@@ -23,7 +23,7 @@ public:
     void SetFocusDamage(int nValue) { m_nFocusDamage = nValue; }
     void SetDrunkDamage(int nValue) { m_nDrunkDamage = nValue; }
     void SetEnergyDamage(int nValue) { m_nEnergyDamage = nValue; }
-    void SetSwingSound(const CExoString& sValue) { m_sSwingSound = sValue; }
+    void SetSwingSound(const CExoString& sValue) { m_sSwingSound = sValue; } const char* GetSwingSound() { return m_sSwingSound.CStr(); }
     void SetHitSound(int nValue) { m_nHitSound = nValue; }
     void SetActiveParts(int nValue) { m_nActiveParts = nValue; }
     void SetAIMoveType(int nValue) { m_nAIMoveType = nValue; }
@@ -31,7 +31,7 @@ public:
     void SetRefractTime(int nValue) { m_nRefractTime = nValue; }
     void SetTimeBuffer(int nValue) { m_nTimeBuffer = nValue; }
     void SetSpellId(int nValue) { m_nSpellId = nValue; }
-    void SetImpactScript(const CExoString& sValue) { m_cImpactScript = sValue; }
+    void SetImpactScript(const CExoString& sValue) { m_cImpactScript = sValue; } const char* GetImpactScript() { return m_cImpactScript.GetResRefStr(); }
     void SetReserved100(const CExoString& sValue) { m_sReserved100 = sValue; }
     void SetNextMove(int nValue) { m_nNextMove = nValue; }
     void SetEffectDuration(float fValue) { m_fEffectDuration = fValue; }

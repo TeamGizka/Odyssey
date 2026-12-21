@@ -67,7 +67,7 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     }
     InitControl(m_btnBack, "ButtonBack", TRUE);
     if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
-        m_btnBack.AsButton()->m_cText.m_cParams.SetStrRef(115254);
+        m_btnBack.AsButton()->m_cText.SetStrRef(115254);
     CGuiObject* pLoop = pManager->AsWarriorsManager()->GetPanel(PANEL_IN_GAME_LOOP);
     if (pLoop)
     {

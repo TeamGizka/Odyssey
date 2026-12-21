@@ -1416,7 +1416,8 @@ void CGuiSlider::HandleInputEvent(int nEvent, long nParam)
         }
         else if (m_pParent->AsCGuiListBox())
         {
-            pPanel = m_pParent->AsCGuiListBox()->m_pParent->AsCGuiPanel();
+            CGuiListBox* pListBox = m_pParent->AsCGuiListBox();
+            pPanel = pListBox->m_pParent->AsCGuiPanel();
         }
         else
         {
@@ -2144,7 +2145,6 @@ void CGuiListBox::Initialize(const CGuiExtent& cExtent, CGuiListBox* pProto)
     CGuiScrollBar* pScrollBar = &pProto->m_cScrollBar;
     m_cScrollBar.Initialize(pScrollBar->m_cExtent, pScrollBar);
 }
-//
 //
 //
 //

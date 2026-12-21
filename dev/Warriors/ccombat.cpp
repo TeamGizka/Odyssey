@@ -398,7 +398,7 @@ void CCombat::CombatCameraUpdate()
                 else
                 {
                     oidTarget = CObjectId::INVALID_OID;
-                    pPlayer->m_cTargetingSystem.SetMainCombatTarget(oidTarget, FALSE);
+                    pPlayer->SetMainCombatTarget(oidTarget, FALSE);
                 }
             }
             ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pPanel100)->SetCurrentSelectedObject(NULL);
@@ -716,7 +716,7 @@ void CCombat::SelectNextCombatTarget(int bLeft)
             {
                 CObjectId oidTarget = ppTargets[nNext]->m_oidTarget;
                 pPlayer->m_cTargetingSystem.m_nTargetChangeDelay = TARGET_CHANGE_DELAY;
-                pPlayer->m_cTargetingSystem.SetMainCombatTarget(oidTarget, FALSE);
+                pPlayer->SetMainCombatTarget(oidTarget, FALSE);
                 pPlayer->m_pCamTransitionManager->m_pCombatCamera->SetTargets(pPlayer->m_oidSelf, oidTarget, FALSE);
                 ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pPanel100)->SetCurrentSelectedObject(pCampaign->GetGameObject(oidTarget));
                 if (!g_pAppBase->m_bCombatPaused && !pPlayer->m_pCombatAnimation->IsAnimationPlaying())

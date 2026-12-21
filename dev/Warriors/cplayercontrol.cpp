@@ -112,7 +112,8 @@ float CPlayerControlCamRelative::GetMaxSpeed()
         {
             return g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->GetStyleGroup(m_pPlayer->GetCurrentStyle())->m_fCombatWalkSpeed * COMBAT_RUN_SPEED_FACTOR;
         }
-        float fMaxSpeed = GetPlayer()->m_pAppearance->m_fRunSpeed;
+        CCreature* pPlayer = GetPlayer();
+        float fMaxSpeed = pPlayer->m_pAppearance->m_fRunSpeed;
         if (GetPlayer()->AsCPlayerCreature()->GetStatus(STATUS_FOCUS_MODE))
         {
             fMaxSpeed += fMaxSpeed;
@@ -169,7 +170,6 @@ void CPlayerControl::SetEnabled(int bEnabled)
     m_bEnabled = bEnabled;
 }
 
-//
 //
 //
 //

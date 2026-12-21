@@ -60,7 +60,8 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
     InitControl(m_btnBack, "ButtonBack", TRUE);
     if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
-        m_btnBack.AsButton()->m_cText.m_cParams.SetStrRef(0x1C236);
+        CGuiButton* pButton = m_btnBack.AsButton();
+        pButton->m_cText.m_cParams.SetStrRef(0x1C236);
     }
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, pBackHandler);
     m_btnBack.AddEvent(GUIEVENT_SELECT, this, pBackHandler);
@@ -72,7 +73,8 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
 
     if (pManager->AsWarriorsManager()->IsGameSceneSaved())
     {
-        pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR)->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        CGuiPanel* pPanel = pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR);
+        pPanel->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
     else if (pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR) == NULL)
     {
@@ -508,8 +510,6 @@ const unsigned int CPanelOptionsAudio::aButtonStrRefDescriptions[NUM_AUDIO_OPTIO
 //
 //
 //
-//
-//
 // PC 0x00573240
 void CPanelOptions::OnSelectButton(CGuiControl* pControl, long nParam)
 {
@@ -639,7 +639,8 @@ CPanelOptions::~CPanelOptions()
     if (m_pManager->AsWarriorsManager()->IsGameSceneSaved() &&
         m_pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR)->m_cEventScheduler.GetNumPendingEvents() == 0)
     {
-        m_pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR)->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        CGuiPanel* pPanel = m_pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR);
+        pPanel->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
 }
 
@@ -783,7 +784,7 @@ CPanelOptionsAudio::CPanelOptionsAudio(CManagerWarriors* pManager)
             pToggle->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnEnter);
             lSliders[nIndex] = pToggle;
         }
-        pLabel->m_cText.m_cParams.SetStrRef(aButtonStrRefLabels[nIndex]);
+        pLabel->m_cText.SetStrRef(aButtonStrRefLabels[nIndex]);
         cLabelExtent.m_nHeight = 25;
         pLabel->SetExtent(cLabelExtent);
         pLabel->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnEnter);
@@ -913,7 +914,8 @@ void CPanelOptionsAudio::OnResetSlider(CGuiControl* pControl, long nParam)
         }
         else
         {
-            m_lbSliders.GetControl(nIndex)->AsLabel()->m_cText.m_cParams.SetStrRef(nParam ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
+            CGuiLabel* pLabel = m_lbSliders.GetControl(nIndex)->AsLabel();
+            pLabel->m_cText.m_cParams.SetStrRef(nParam ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
         }
     }
 }
@@ -1001,8 +1003,6 @@ void CPanelOptionsAudio::OnScrollVal(CGuiControl* pControl, long nParam)
     g_pExoSound->SetSliderVolume((float)nParam / 100.0f);
 }
 
-//
-//
 //
 //
 //
@@ -1999,7 +1999,7 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
         CGuiButtonToggle* pToggle = new CGuiButtonToggle();
         pToggle->Initialize(cToggleExtent, (CGuiButtonToggle*)pToggleProto);
         pToggle->m_bToggled = FALSE;
-        pToggle->m_cText.m_cParams.SetStrRef(pToggle->m_bToggled ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
+        pToggle->m_cText.SetStrRef(pToggle->m_bToggled ? STRREF_OPTION_ON : STRREF_OPTION_OFF);
         cToggleExtent.m_nHeight = cLabelExtent.m_nHeight - nPadding;
         pToggle->SetExtent(cToggleExtent);
         lToggles[0] = pToggle;
@@ -3575,14 +3575,14 @@ void CPanelOptionsDifficulty::AdjustSlider(int nAmount, CGuiControl* pControl)
 //
 //
 //
-//
 // PC 0x00571CB0
 void CPanelOptionsDifficulty::ConfirmSaveChanges()
 {
     int bChanged = FALSE;
     for (int nIndex = 0; nIndex < m_lbDifficulty.GetNumItems(); nIndex++)
     {
-        unsigned int nSetting = m_lbDifficulty.GetControl(nIndex)->m_nUserData;
+        CGuiControl* pControl = m_lbDifficulty.GetControl(nIndex);
+        unsigned int nSetting = pControl->m_nUserData;
         switch (m_lbLabels.GetControl(nIndex)->AsLabelHilight()->m_cText.m_cParams.m_nStrRef)
         {
             case 0x9B:
@@ -3723,7 +3723,8 @@ void CPanelOptionsDifficulty::WriteOptions()
 {
     for (int nIndex = 0; nIndex < m_lbDifficulty.GetNumItems(); nIndex++)
     {
-        unsigned int nSetting = m_lbDifficulty.GetControl(nIndex)->m_nUserData;
+        CGuiControl* pControl = m_lbDifficulty.GetControl(nIndex);
+        unsigned int nSetting = pControl->m_nUserData;
         switch (m_lbLabels.GetControl(nIndex)->AsLabelHilight()->m_cText.m_cParams.m_nStrRef)
         {
             case 0x9B:
@@ -4223,7 +4224,6 @@ void CPanelOptionsFeedback::OnSaveAndExit(CGuiControl* pControl, long nParam)
     pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
-//
 //
 //
 //

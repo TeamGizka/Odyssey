@@ -4454,7 +4454,6 @@ unsigned long CCampaign::FindObjectInTagLookup(const CExoString& sTag, unsigned 
 //
 //
 //
-//
 // PC 0x0042A3B0
 void CCampaign::StartCutscene(CObjectId oidConversationOwner, int bConversation, int bScript, float fSnapAngle, float fSnapRange, int bEnableInput)
 {
@@ -4489,7 +4488,8 @@ void CCampaign::StartCutscene(CObjectId oidConversationOwner, int bConversation,
             {
                 fHeight = m_pCamera->GetPosition().m_fZ;
             }
-            Vector vDirection = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition - Vector(vCamera.m_fX, vCamera.m_fY, fHeight);
+            CPlayerCreature* pPlayerCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            Vector vDirection = pPlayerCreature->m_cPositional.m_vPosition - Vector(vCamera.m_fX, vCamera.m_fY, fHeight);
             m_pCamera->SetPosition(Vector(vCamera.m_fX, vCamera.m_fY, fHeight));
             m_pCamera->SetOrientation(YawPitchRoll(Yaw(normalize(vDirection)), 90.0f, 0.0f));
         }
@@ -4667,7 +4667,8 @@ void CCampaign::CutscenePauseConversation()
         {
             if (m_pConversationObject->GetCGameObject_AI()->m_bInConversation > 0)
             {
-                m_pConversationObject->GetCGameObject_AI()->m_bInConversation++;
+                CGameObject_AI* pAI = m_pConversationObject->GetCGameObject_AI();
+                pAI->m_bInConversation++;
             }
             else
             {
@@ -4676,7 +4677,6 @@ void CCampaign::CutscenePauseConversation()
         }
     }
 }
-
 //
 // PC 0x0042B3C0
 void CCampaign::CutsceneCameraAnimation(CExoString& sModel, CExoString& sAnimation, float fFOV, bool bLoopingAnimation, bool bPauseConversation)
@@ -6363,7 +6363,8 @@ void CCampaign::StopLastConversationVO(unsigned short nAnimation)
     CGameObject* pSpeaker = GetGameObject(oidSpeaker);
     if (pSpeaker && pSpeaker->GetCGameObject_AI())
     {
-        pSpeaker->GetCGameObject_AI()->m_cVoiceCue.Stop(TRUE);
+        CGameObject_AI* pAI = pSpeaker->GetCGameObject_AI();
+        pAI->m_cVoiceCue.Stop(TRUE);
         if (pSpeaker->AsCCreature())
         {
             BOOL bDead;

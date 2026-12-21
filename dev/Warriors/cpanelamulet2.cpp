@@ -264,7 +264,8 @@ CPanelAmulet2::CPanelAmulet2(CManagerWarriors* pManager)
     InitControl(m_btnBack, "ButtonBack", TRUE);
     if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
     {
-        m_btnBack.AsButton()->m_cText.m_cParams.SetStrRef(STRREF_EXIT);
+        CGuiButton* pButton = m_btnBack.AsButton();
+        pButton->m_cText.m_cParams.SetStrRef(STRREF_EXIT);
     }
     m_btnSelect.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelAmulet2::OnEnter);
     m_btnSelect.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelAmulet2::OnExit);
@@ -565,7 +566,6 @@ void CPanelAmuletBase::Refresh(int bSelectNext)
     m_lblOrganizeText.m_cEventScheduler.AddEventFade(0.0f, fAlpha, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
-//
 //
 //
 //

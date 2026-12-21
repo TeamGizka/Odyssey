@@ -93,7 +93,7 @@ CPanelMenu::CPanelMenu(CManagerWarriors* pManager, int bSkipIntro)
         CGuiButton* pButton = new CGuiButton;
 
         pButton->Initialize(cExtent, (CGuiButton*)pProto);
-        pButton->m_cText.m_cParams.SetStrRef(lItems[nItem].m_nStrRef);
+        pButton->m_cText.SetStrRef(lItems[nItem].m_nStrRef);
         cExtent.m_nHeight = MENU_BUTTON_HEIGHT;
         pButton->SetExtent(cExtent);
         pButton->m_nClickSound = 0;

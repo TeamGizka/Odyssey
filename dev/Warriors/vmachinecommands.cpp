@@ -4721,7 +4721,8 @@ int CVirtualMachineCommands::ExecuteCommandBeginConversation(int nCommandId, int
                     if (g_pAppBase->IsPlayerInCombatState())
                     {
                         g_pAppBase->DeactivatePlayerCombatAreas();
-                        g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pCombatAnimation->ResetExcludingMeta(TRUE, FALSE);
+                        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+                        pPlayer->m_pCombatAnimation->ResetExcludingMeta(TRUE, FALSE);
                     }
                     CResRef cScriptDialog;
                     cScriptDialog = sResRef;
@@ -4780,7 +4781,8 @@ int CVirtualMachineCommands::ExecuteCommandChangeFaction(int nCommandId, int nPa
         {
             return 0;
         }
-        nFaction = pObject->GetCGameObject_AI()->m_nFaction;
+        CGameObject_AI* pAI = pObject->GetCGameObject_AI();
+        nFaction = pAI->m_nFaction;
     }
     else if (nCommandId == COMMAND_CHANGE_TO_STANDARD_FACTION)
     {
@@ -5620,8 +5622,6 @@ int CVirtualMachineCommands::ExecuteCommandEffectResurrection(int nCommandId, in
     return nResult;
 }
 
-//
-//
 //
 //
 //
@@ -7577,7 +7577,8 @@ int CVirtualMachineCommands::ExecuteCommandSetInitialCombatCameraAngle(int nComm
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
         if (pObject != NULL && pObject->AsCTrigger() != NULL)
         {
-            pObject->AsCTrigger()->m_pCombatAreaInfo->m_fInitialCameraAngle = fCameraAngle;
+            CTrigger* pTrigger = pObject->AsCTrigger();
+            pTrigger->m_pCombatAreaInfo->m_fInitialCameraAngle = fCameraAngle;
             bSet = TRUE;
         }
         return pVirtualMachine->StackPushInteger(bSet) ? 0 : VM_ERROR_STACK_PUSH;
@@ -7688,7 +7689,8 @@ int CVirtualMachineCommands::ExecuteCommandGetSetCreatureEmotionalState(int nCom
     {
         if (nCommandId == COMMAND_GET_CREATURE_EMOTIONAL_STATE)
         {
-            nState = pObject->AsCCreature()->m_nReserved1840;
+            CCreature* pCreature = pObject->AsCCreature();
+            nState = pCreature->m_nReserved1840;
         }
         else if (nCommandId == COMMAND_SET_CREATURE_EMOTIONAL_STATE)
         {
@@ -11709,8 +11711,6 @@ int CVirtualMachineCommands::ExecuteCommandGetLocked(int nCommandId, int nParame
 //
 //
 //
-//
-//
 // PC 0x00485780
 int CVirtualMachineCommands::ExecuteCommandGetLockInfo(int nCommandId, int nParameters)
 {
@@ -11730,7 +11730,8 @@ int CVirtualMachineCommands::ExecuteCommandGetLockInfo(int nCommandId, int nPara
         nResult = FALSE;
         if (pObject != NULL && pObject->AsCArtPlaceable() != NULL)
         {
-            nResult = pObject->AsCArtPlaceable()->m_nKeyItemId;
+            CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
+            nResult = pPlaceable->m_nKeyItemId;
         }
     }
     return pVirtualMachine->StackPushInteger(nResult) ? 0 : VM_ERROR_STACK_PUSH;
@@ -11858,7 +11859,6 @@ int CVirtualMachineCommands::ExecuteCommandGetMaxHealth(int nCommandId, int nPar
     return pVirtualMachine->StackPushInteger(nMaxHealth) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
-//
 //
 //
 //
@@ -17737,7 +17737,8 @@ int CVirtualMachineCommands::ExecuteCommandLockCombatTarget(int nCommandId, int 
                         pCreature->SetMainCombatTarget(CObjectId(oidTarget), TRUE);
                         if (pCreature->AsCPlayerCreature()->m_pCamTransitionManager->m_pCombatCamera != NULL)
                         {
-                            pCreature->AsCPlayerCreature()->m_pCamTransitionManager->m_pCombatCamera->SetTargets(CObjectId(oidCreature), CObjectId(oidTarget), TRUE);
+                            CPlayerCreature* pPlayer = pCreature->AsCPlayerCreature();
+                            pPlayer->m_pCamTransitionManager->m_pCombatCamera->SetTargets(CObjectId(oidCreature), CObjectId(oidTarget), TRUE);
                         }
                         bResult = TRUE;
                     }
@@ -19157,7 +19158,6 @@ int CVirtualMachineCommands::ExecuteCommandCombatMoveCreature(int nCommandId, in
     return 0;
 }
 
-//
 //
 //
 //
@@ -25729,7 +25729,8 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneGetPositionOrientation(int nC
     {
         if (nCommandId == COMMAND_CUTSCENE_GET_POSITION)
         {
-            vResult = pCampaign->GetCutsceneCameraBehavior()->m_pCamera->GetPosition();
+            CCutsceneCamera* pCutsceneCameraBehavior = pCampaign->GetCutsceneCameraBehavior();
+            vResult = pCutsceneCameraBehavior->m_pCamera->GetPosition();
         }
         else
         {
@@ -25759,7 +25760,6 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneGetSpeakerListener(int nComma
     return pVirtualMachine->StackPushObject(oidResult.m_nId) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
-//
 //
 //
 //
@@ -29019,6 +29019,11 @@ int CVirtualMachineCommands::ExecuteCommandStartMinigame(int nCommandId, int nPa
 //
 //
 //
+//
+//
+//
+//
+//
 // PC 0x0049C020
 int CVirtualMachineCommands::ExecuteCommandMGConfirmation(int nCommandId, int nParameters)
 {
@@ -29337,7 +29342,8 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMove(int nCommandId, int 
         if (g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->m_lMoves.num == 1)
         {
             g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->CleanCreatures();
-            g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(0)->m_nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+            CCutsceneStyleMove* pCutsceneMove = g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(0);
+            pCutsceneMove->m_nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
             g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->ExecuteNextCutsceneMove(0, TRUE);
         }
     }

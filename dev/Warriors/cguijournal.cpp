@@ -1236,7 +1236,8 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
     InitControl(m_btnExit, "ButtonExit", TRUE);
     if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
     {
-        m_btnExit.AsButton()->m_cText.m_cParams.SetStrRef(115254);
+        CGuiButton* pButton = m_btnExit.AsButton();
+        pButton->m_cText.m_cParams.SetStrRef(115254);
     }
 
     if (!Kiosk)

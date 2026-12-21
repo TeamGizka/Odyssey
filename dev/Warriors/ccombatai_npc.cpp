@@ -579,8 +579,8 @@ BOOL CCombatAI::DoFastBlock()
 void CCombatAI::StopBlocking()
 {
     m_pCreature->m_nCombatModeState = 0;
-    if (m_pCreature->m_pCombatAnimation->m_cAdvAnimQueue.GetTypeOnQueue(COMBAT_ANIM_TYPE_BLOCK) != -1 ||
-        m_pCreature->m_pCombatAnimation->m_cAdvAnimQueue.GetTypeOnQueue(COMBAT_ANIM_TYPE_BLOCK_HIT) != -1)
+    if (m_pCreature->m_pCombatAnimation->GetTypeOnQueue(COMBAT_ANIM_TYPE_BLOCK) != -1 ||
+        m_pCreature->m_pCombatAnimation->GetTypeOnQueue(COMBAT_ANIM_TYPE_BLOCK_HIT) != -1)
     {
         m_pCreature->m_pCombatAnimation->Reset(FALSE, FALSE);
     }
@@ -1274,7 +1274,8 @@ int CCombatAIQueue::CalculateDesiredPosition(CCreature* pCreature)
                     fRange = 0.0f;
                 }
                 vTarget.m_fZ = pCreature->m_cPositional.m_vPosition.m_fZ;
-                unsigned char nCell = pCreature->GetArea()->m_cGrid.m_pCosts[pCreature->GetArea()->m_cGrid.GetCellAtPoint(vTarget.m_fX, vTarget.m_fY, FALSE)];
+                CArea* pArea = pCreature->GetArea();
+                unsigned char nCell = pArea->m_cGrid.m_pCosts[pCreature->GetArea()->m_cGrid.GetCellAtPoint(vTarget.m_fX, vTarget.m_fY, FALSE)];
                 if (nCell != PATH_COST_BLOCKED && nCell != PATH_COST_INVALID)
                 {
                     if (pCreature->GetStatus(STATUS_REFLEXIVE_MOVE))
@@ -1426,7 +1427,8 @@ void CCombatAI::SetInitialProbabilities()
         int nRow = 0;
         if (g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree())
         {
-            nRow = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pStyleGroups[m_pCreature->GetCurrentStyle()].m_nDefaultCombatAI;
+            CStyleTreeStorage* pStyleTree = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree();
+            nRow = pStyleTree->m_pStyleGroups[m_pCreature->GetCurrentStyle()].m_nDefaultCombatAI;
         }
         if (nRow != 0)
         {
@@ -2181,7 +2183,8 @@ BOOL CCombatAI::WithinTargetRange()
                 int nMove = m_pCombatQueue->GetMove(m_pCombatQueue->m_lElements.num - 1);
                 if (nMove >= 0 && nMove < pStyleTree->GetStyleStorage(nStyle)->m_nNumMoves)
                 {
-                    int nAnimation = pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nAnimation;
+                    CMoveStorage* pMove = pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove);
+                    int nAnimation = pMove->m_nAnimation;
                     if (pStyleTree->GetStyleStorage(nStyle)->m_bUseDefault)
                     {
                         nAnimation += pStyleTree->m_pSharedAnimStorage->m_nNumMoves;
@@ -2332,7 +2335,8 @@ BOOL CCombatAIQueue::VerifyNextMovePosition(CCreature* pCreature)
     pCombatAI->m_bCheckLineOfSight = FALSE;
     if (nMove >= 0 && nMove < pStyleTree->GetStyleStorage(nStyle)->GetNumMoves())
     {
-        unsigned int nAnimation = pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nAnimation;
+        CMoveStorage* pMove = pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove);
+        unsigned int nAnimation = pMove->m_nAnimation;
         if (pStyleTree->GetStyleStorage(nStyle)->m_bUseDefault)
         {
             nAnimation += pStyleTree->m_pSharedAnimStorage->m_nNumMoves;

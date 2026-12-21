@@ -515,7 +515,8 @@ void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, int bForce)
                 cProgressBar.SetHook(pTarget->AsCCreature()->m_pAppearance->GetFloatyHook());
                 cProgressBar.m_nMaximum = pTarget->AsCCreature()->GetHealthBase();
             }
-            m_pCreature->AsCPlayerCreature()->m_nTargetFloaty = CFloatyManager().AddElementManaged(cProgressBar);
+            CPlayerCreature* pPlayer = m_pCreature->AsCPlayerCreature();
+            pPlayer->m_nTargetFloaty = CFloatyManager().AddElementManaged(cProgressBar);
         }
     }
     else

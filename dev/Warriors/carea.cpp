@@ -2038,7 +2038,8 @@ void CArea::Update()
 
     // The rooms follow the listener: the camera or the player
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    Vector vPosition = g_pAppBase->GetCampaign()->m_nHexGridSize ? g_pAppBase->GetCampaign()->m_pCamera->GetPosition() : pPlayer->m_cPositional.m_vPosition;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    Vector vPosition = pCampaign->m_nHexGridSize ? g_pAppBase->GetCampaign()->m_pCamera->GetPosition() : pPlayer->m_cPositional.m_vPosition;
     Vector vMoved;
     vMoved = m_vLastPosition - vPosition;
     if ((m_pCurrentRoom == NULL || vMoved * vMoved >= 0.0025f) && ShouldCutsceneUpdateRooms() && pPlayer->m_nCombatState == 0)
@@ -2281,7 +2282,6 @@ CGameObject* CArea::GetNextObject(unsigned long nObjectFilter, unsigned long& nI
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
     return pCampaign->GetNext(m_oidSelf.GetArea(), nObjectFilter, (unsigned int&)nIterator);
 }
-
 // PC 0x004B4B90
 void CArea::CreateStaticCResObject()
 {

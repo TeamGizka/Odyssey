@@ -1575,7 +1575,8 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
         {
             if (pObject->m_oidSelf == m_pParent->m_oidSelf)
             {
-                pObject->AsCArtPlaceable()->m_bLocked = FALSE;
+                CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
+                pPlaceable->m_bLocked = FALSE;
                 CScriptEvent* pScriptEvent = new CScriptEvent;
                 pScriptEvent->m_nType = SCRIPTEVENT_TYPE_UNLOCKED;
                 g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
@@ -1628,7 +1629,6 @@ unsigned long CGameObject_AI::AIActionPauseConversation(CAIActionNode* pNode)
     return CGameObject::ACTION_COMPLETE;
 }
 
-//
 //
 //
 //

@@ -167,7 +167,8 @@ void CPanelLoad::OnBackButton(CGuiControl* pControl, long nParam)
     if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && !m_bInGame)
     {
         CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
-        pManager->GetPanel(PANEL_HELP_BAR)->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        CGuiPanel* pPanel = pManager->GetPanel(PANEL_HELP_BAR);
+        pPanel->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         g_pExoSound->Play2DOneShotCue("gui_button_b", 0xFFFFFFFF);
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOAD);
         if (E3 == BUILDTYPE_KIOSK || E3 == BUILDTYPE_COVERMOUNT)
@@ -1204,7 +1205,8 @@ CPanelSave::CPanelSave(CManagerWarriors* pManager)
     if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
     {
         CGuiControl* pReturn = &m_btnReturn;
-        pReturn->AsButton()->m_cText.m_cParams.SetStrRef(STRREF_EXIT);
+        CGuiButton* pButton = pReturn->AsButton();
+        pButton->m_cText.m_cParams.SetStrRef(STRREF_EXIT);
     }
     AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelSave::OnEnter);
     m_btnSave.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelSave::OnSelectButton);
@@ -1334,7 +1336,8 @@ CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     {
         InitControl(m_lblTitle, "TitleLabel", TRUE);
         CManagerWarriors* pGuiManager = m_pManager->AsWarriorsManager();
-        pGuiManager->GetPanel(PANEL_HELP_BAR)->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+        CGuiPanel* pPanel = pGuiManager->GetPanel(PANEL_HELP_BAR);
+        pPanel->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
     InitControl(m_lbPlots, "ListboxPlots", TRUE);
     InitControl(m_lbGames, "ListboxGames", TRUE);
@@ -1358,7 +1361,8 @@ CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         CGuiControl* pBack = &m_btnBack;
-        pBack->AsButton()->m_cText.m_cParams.SetStrRef(STRREF_EXIT);
+        CGuiButton* pButton = pBack->AsButton();
+        pButton->m_cText.m_cParams.SetStrRef(STRREF_EXIT);
     }
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, this, pBackHandler);
     m_btnBack.AddEvent(GUIEVENT_SELECT, this, pBackHandler);

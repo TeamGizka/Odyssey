@@ -2482,7 +2482,7 @@ int CEffectListHandler::OnApplyEffectDying(CGameObject* pObject, CGameEffect* pE
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
     {
-        if (g_pRules->m_cFactions.GetReputation(pCreature->GetCGameObject_AI()->m_nFaction, pPlayer->GetCGameObject_AI()->m_nFaction) == 0)
+        if (g_pRules->GetReputation(pCreature->GetCGameObject_AI()->m_nFaction, pPlayer->GetCGameObject_AI()->m_nFaction) == 0)
         {
             int nAppearance = -1;
             if (pCreature->m_pAppearance != NULL)
@@ -2572,7 +2572,7 @@ int CEffectListHandler::OnApplyEffectDeath(CGameObject* pObject, CGameEffect* pE
             g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, pCreature->m_oidLastTarget, pCreature->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
             if (pObject->AsCPlayerCreature())
             {
-                pObject->AsCPlayerCreature()->m_cTargetingSystem.SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
+                pObject->AsCPlayerCreature()->SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
                 g_pAppBase->GetCampaign()->StartPlayerIsDeadTimer();
             }
             else if (bLoadingGame)
@@ -4354,7 +4354,8 @@ int CEffectListHandler::OnRemoveEffectEvade(CGameObject* pObject, CGameEffect* p
                 {
                     float fTeleportDistance = 0.0f;
                     g_pRules->m_p2DArrays->Get2DA(TWODA_EVADE)->GetFLOATEntry(pEffect->m_nRowIndex, "TeleportDistance", &fTeleportDistance);
-                    Vector vDistance = pTarget->GetCGameObject_Positional()->m_vPosition - pCreature->m_cPositional.m_vPosition;
+                    CGameObject_Positional* pPositional = pTarget->GetCGameObject_Positional();
+                    Vector vDistance = pPositional->m_vPosition - pCreature->m_cPositional.m_vPosition;
                     if (vDistance * vDistance > fTeleportDistance * fTeleportDistance)
                     {
                         pCreature->SetPositionFar(pTarget->GetCGameObject_Positional()->m_vPosition, TRUE);
@@ -4948,7 +4949,6 @@ int CEffectListHandler::OnRemoveEffectModStatPercentageBased(CGameObject* pObjec
     return DELETE_EFFECT;
 }
 
-//
 //
 //
 //

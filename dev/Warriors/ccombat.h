@@ -77,7 +77,7 @@ public:
     // PC 0x0043F460
     const char* GetMoveSwingSound(int nAnimation, unsigned int nStyle)
     {
-        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_sSwingSound.CStr() : NULL;
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->GetSwingSound() : NULL;
     }
     // PC 0x0043F510
     int GetMoveWeaponStreak(int nAnimation, unsigned int nStyle)
@@ -262,7 +262,7 @@ public:
     // PC 0x00444E60
     const char* GetMoveImpactScript(int nAnimation, unsigned int nStyle)
     {
-        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_cImpactScript.GetResRefStr() : NULL;
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->GetImpactScript() : NULL;
     }
 
     int m_nReserved0;                       // +0, not named yet

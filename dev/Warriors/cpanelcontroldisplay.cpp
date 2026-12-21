@@ -3383,7 +3383,8 @@ void CPanelControllerDisplay::OnMouseChangeItem(CGuiControl* pControl, long nPar
     {
         if (pControl->AsCGuiListBox() != NULL)
         {
-            int nSelected = pControl->AsCGuiListBox()->m_nSelectedItem;
+            CGuiListBox* pListBox = pControl->AsCGuiListBox();
+            int nSelected = pListBox->m_nSelectedItem;
             SetActiveControl(&m_lbBound, FALSE);
             if (nSelected == ROW_DPAD)
             {

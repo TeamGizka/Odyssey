@@ -134,7 +134,8 @@ int CCombatStyles::DoMoveLookup(unsigned int nInput, int nPreviousMove, int nCha
                 nChiCost = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nChiCost;
                 nHealthCost = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nHealthCost;
                 nDrunkCost = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nDrunkCost;
-                nUnlockLevel = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove)->m_nUnlockLevel;
+                CMoveStorage* pMove = m_cStyleTree.GetStyleStorage(nStyle)->GetMove(nMove);
+                nUnlockLevel = pMove->m_nUnlockLevel;
             }
             else
             {
@@ -245,7 +246,6 @@ void CCombatStyles::UpdateCombo(int nButton)
         break;
     }
 }
-
 // PC 0x0044B660
 void CCombatStyles::ActivateBlocking(int nAnimation, CCreature* pCreature)
 {

@@ -577,7 +577,8 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             {
                 pCaller->SetLockOrientation(FALSE);
             }
-            GetCGameObject_AI()->m_oidDelayedConversation = oidCaller;
+            CGameObject_AI* pAI = GetCGameObject_AI();
+            pAI->m_oidDelayedConversation = oidCaller;
             GetCGameObject_AI()->SetConversation(CResRef(pEvent->GetString(0)));
             GetCGameObject_AI()->m_bConversationOneLiner = pEvent->GetInteger(1);
             pScript = GetScript(SCRIPT_ONDIALOGUE);
@@ -590,7 +591,8 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             {
                 sDialogueScript = "W_G0_Conversat";
             }
-            g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.GetId(), sDialogueScript.CStr());
+            CExoDebug* pExoDebug = g_pExoBase->GetExoDebug();
+            pExoDebug->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.GetId(), sDialogueScript.CStr());
             g_pAppBase->GetVirtualMachine()->RunScript(&sDialogueScript, m_oidSelf.GetId(), TRUE);
             delete pEvent;
         }
@@ -640,8 +642,6 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
     cData.Free();
 }
 
-//
-//
 //
 //
 //
@@ -1879,7 +1879,8 @@ void CTriggerList::TimeStopAllCombatAreas(int bStop)
     pPlayer->m_cAI.m_fTimeFactor = fPlayerFactor;
     pPlayer->m_fTimeFactor = fPlayerFactor;
     g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_TIME_STOPPED, bStop != 0, (unsigned int)-1, 2.0f);
-    g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->MultiplySceneSpeed(fFactor, 3, true);
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+    pArea->m_pScene->MultiplySceneSpeed(fFactor, 3, true);
 }
 
 // PC 0x004FBF10

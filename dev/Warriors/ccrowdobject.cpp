@@ -655,10 +655,12 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
     if (&g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid)
     {
         Vector vNext = m_vPosition + m_vVelocity;
-        unsigned long nCell = g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid.GetCellAtPoint(vNext.m_fX, vNext.m_fY, FALSE);
+        CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+        unsigned long nCell = pArea->m_cGrid.GetCellAtPoint(vNext.m_fX, vNext.m_fY, FALSE);
         if (nCell != (unsigned long)-1)
         {
-            unsigned char nCost = g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid.m_pCosts[nCell];
+            CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+            unsigned char nCost = pArea->m_cGrid.m_pCosts[nCell];
             if (nCost != GRID_COST_NOT_WALKABLE && nCost != GRID_COST_BLOCKED)
             {
                 bBlocked = FALSE;
@@ -728,8 +730,6 @@ void CCrowdObject::Init()
     m_nActivityLevel = 0;
 }
 
-//
-//
 //
 //
 //
@@ -2228,7 +2228,8 @@ void CCrowdObject::SpawnAndKill()
 // PC 0x004D77B0
 void CCrowdObject::UpdateVehicles(bool bThink)
 {
-    m_vPlayerPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.GetPosition();
+    CPlayerCreature* pPlayerCreature = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    m_vPlayerPosition = pPlayerCreature->m_cPositional.GetPosition();
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     CCreature* pFollower = pPlayer->GetHenchmanObject(pPlayer->m_nCurrentHenchman);
 

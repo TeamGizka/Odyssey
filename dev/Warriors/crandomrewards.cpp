@@ -168,7 +168,8 @@ int CRandomRewards::CreateTreasure(int nWeight, CGameObject* pObject)
         Vector vOrientation;
         if (pObject->GetPositional())
         {
-            vPosition = pObject->GetCGameObject_Positional()->m_vPosition;
+            CGameObject_Positional* pPositional = pObject->GetCGameObject_Positional();
+            vPosition = pPositional->m_vPosition;
             vOrientation = pObject->GetCGameObject_Positional()->m_vOrientation;
         }
         pGroundPile->Init(nWeight, 1, vPosition, vOrientation, 0, 0xFFFFFFFF);

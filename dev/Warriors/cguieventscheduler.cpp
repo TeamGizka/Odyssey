@@ -1075,7 +1075,8 @@ void CGuiEventScheduler::UpdateRotate(CGuiDrawable* pDrawable, float fTime)
             }
             if (pDrawable->AsCGuiBorder())
             {
-                pDrawable->AsCGuiBorder()->m_cParams.m_fRotation = pRotate->m_fRotation;
+                CGuiBorder* pBorder = pDrawable->AsCGuiBorder();
+                pBorder->m_cParams.m_fRotation = pRotate->m_fRotation;
             }
         }
     }

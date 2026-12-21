@@ -927,7 +927,8 @@ void CPanelAreaMiniMap::Draw(float fElapsed)
 // PC 0x00515140
 void CPanelAreaMiniMap::Update()
 {
-    Vector vPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition;
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    Vector vPosition = pPlayer->m_cPositional.m_vPosition;
     CGuiExtent cMap = m_lblMapImage.m_cExtent;
     int nCenterX = m_cExtent.m_nWidth >> 1;
     int nCenterY = m_cExtent.m_nHeight >> 1;
@@ -1088,7 +1089,6 @@ void CPanelAreaMiniMap::SetImage(CResRef& cImage)
         m_lblMapImage.m_cBorder.m_cParams.m_fRotation = 180.0f;
 }
 
-//
 //
 //
 //

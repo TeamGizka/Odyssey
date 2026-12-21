@@ -55,7 +55,7 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, int bInGame)
     }
     InitControl(m_btnBack, "ButtonBack", TRUE);
     if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
-        m_btnBack.AsButton()->m_cText.m_cParams.SetStrRef(115254);
+        m_btnBack.AsButton()->m_cText.SetStrRef(115254);
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, pManager->GetPanel(PANEL_IN_GAME_LOOP), (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
     m_btnBack.AddEvent(GUIEVENT_SELECT, pManager->GetPanel(PANEL_IN_GAME_LOOP), (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
     m_btnBack.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStyle::OnControlSelect);

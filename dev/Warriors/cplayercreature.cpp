@@ -1615,7 +1615,6 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
 //
 //
 //
-//
 
 // PC 0x004E62B0
 void CPlayerCreature::ClearPassiveSelection(int bUpdatePanel)
@@ -1700,7 +1699,8 @@ void CPlayerCreature::DoPassiveSelection()
                 }
                 else
                 {
-                    Vector vToHenchman = pObject->AsCCreature()->m_cPositional.m_vPosition - m_cPositional.m_vPosition;
+                    CCreature* pCreature = pObject->AsCCreature();
+                    Vector vToHenchman = pCreature->m_cPositional.m_vPosition - m_cPositional.m_vPosition;
                     vToHenchman.FastNormalize();
                     if (vToHenchman * m_cPositional.m_vOrientation < PASSIVE_SELECTION_HENCHMAN_FACING)
                     {
@@ -2961,7 +2961,7 @@ void CPlayerCreature::UpdateHenchman()
 void CPlayerCreature::SetCombatState(int nCombatState)
 {
     m_nCombatState = nCombatState;
-    m_cTargetingSystem.SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
+    SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
     if (nCombatState && g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
     {
         g_pAppBase->EnableCombatInput(FALSE);
@@ -3520,7 +3520,8 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
                 }
                 else
                 {
-                    m_vPreviousCameraPosition = g_pAppBase->GetCampaign()->m_pCamera->GetPosition();
+                    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+                    m_vPreviousCameraPosition = pCampaign->m_pCamera->GetPosition();
                 }
                 m_vPreviousPlayerPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition;
             }
@@ -5133,7 +5134,6 @@ void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsi
 //
 //
 //
-//
 
 // PC 0x004F0D50
 void CPlayerCreature::SortGemRepositoryByPrice()
@@ -6091,13 +6091,15 @@ BOOL CPlayerCreature::ActivateHenchman(int nHenchman, int nSubtype, Vector& vPos
         {
             Vector vOffset = normalize(-g_pAppBase->GetCampaign()->m_pCamera->GetPosition()) * HENCHMAN_PLACE_DISTANCE;
             vPosition = g_pAppBase->GetCampaign()->m_pCamera->GetPosition() + vOffset;
-            vOrientation = pTarget->GetCGameObject_Positional()->m_vPosition - vPosition;
+            CGameObject_Positional* pPositional = pTarget->GetCGameObject_Positional();
+            vOrientation = pPositional->m_vPosition - vPosition;
             vOrientation.m_fZ = 0.0f;
         }
         else if (pTarget->AsCCreature())
         {
             Vector vOffset = normalize(-pTarget->GetCGameObject_Positional()->m_vOrientation) * HENCHMAN_PLACE_DISTANCE;
-            vPosition = pTarget->GetCGameObject_Positional()->m_vPosition + vOffset;
+            CGameObject_Positional* pPositional = pTarget->GetCGameObject_Positional();
+            vPosition = pPositional->m_vPosition + vOffset;
             vOrientation = pTarget->GetCGameObject_Positional()->m_vPosition - vPosition;
         }
         else
@@ -6113,7 +6115,8 @@ BOOL CPlayerCreature::ActivateHenchman(int nHenchman, int nSubtype, Vector& vPos
         {
             Vector vOffset = normalize(-pTarget->GetCGameObject_Positional()->m_vOrientation) * HENCHMAN_PLACE_DISTANCE_CLOSE;
             vPosition = g_pAppBase->GetCampaign()->m_pCamera->GetPosition() + vOffset;
-            vOrientation = pTarget->GetCGameObject_Positional()->m_vPosition - vPosition;
+            CGameObject_Positional* pPositional = pTarget->GetCGameObject_Positional();
+            vOrientation = pPositional->m_vPosition - vPosition;
             vOrientation.m_fZ = 0.0f;
         }
     }
@@ -6746,9 +6749,6 @@ BOOL CPlayerCreature::IsInCombatOverrideArea()
     return bOverride;
 }
 
-//
-//
-//
 //
 //
 //

@@ -193,7 +193,8 @@ void CPanelCombatHealth::Update(float fElapsed)
     if (m_nTimerState != COMBAT_TIMER_OFF)
     {
         unsigned __int64 nElapsed = (unsigned __int64)(g_pAppBase->m_fElapsed * COMBAT_TIMER_MICROSECONDS_PER_SECOND);
-        float fSpeed = g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetEnvironmentSpeed();
+        CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+        float fSpeed = pArea->m_pScene->GetEnvironmentSpeed();
         nElapsed = (unsigned __int64)(nElapsed * fSpeed);
         int nMinutes = (int)(nElapsed / COMBAT_TIMER_MICROSECONDS_PER_MINUTE);
         double fSeconds = (nElapsed % COMBAT_TIMER_MICROSECONDS_PER_MINUTE) * COMBAT_TIMER_SECONDS_PER_MICROSECOND;
