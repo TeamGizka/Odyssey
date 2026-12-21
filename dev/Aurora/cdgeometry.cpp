@@ -94,6 +94,116 @@ const Vector& CCdParallelogram::GetVertex(int nIndex) const
 {
     return m_vVertices[nIndex];
 }
+
+// PC 0x005D62A0
+float DistSegSeg(const Vector& vStart1, const Vector& vEnd1, const Vector& vStart2,
+                 const Vector& vEnd2, Vector* pClosest1, Vector* pClosest2)
+{
+    Vector vSegment1 = vEnd1 - vStart1;
+    Vector vSegment2 = vEnd2 - vStart2;
+
+    if (vSegment2.m_fX == 0.0f && vSegment2.m_fY == 0.0f && vSegment2.m_fZ == 0.0f)
+    {
+        float fDistance = DistPointSeg(vStart2, vStart1, vEnd1, pClosest1);
+        if (pClosest2 != 0)
+        {
+            *pClosest2 = vStart2;
+        }
+        return fDistance;
+    }
+    if (vSegment1.m_fX == 0.0f && vSegment1.m_fY == 0.0f && vSegment1.m_fZ == 0.0f)
+    {
+        float fDistance = DistPointSeg(vStart1, vStart2, vEnd2, pClosest2);
+        if (pClosest1 != 0)
+        {
+            *pClosest1 = vStart1;
+        }
+        return fDistance;
+    }
+
+    Vector vOffset = vStart1 - vStart2;
+    float fA = vSegment1 * vSegment1;
+    float fB = vSegment1 * vSegment2;
+    float fC = vSegment2 * vSegment2;
+    float fD = vSegment1 * vOffset;
+    float fE = vSegment2 * vOffset;
+    float fDeterminant = fA * fC - fB * fB;
+    float fNumerator1;
+    float fNumerator2;
+    float fDenominator1 = fDeterminant;
+    float fDenominator2 = fDeterminant;
+
+    if (fDeterminant == 0.0f)
+    {
+        fNumerator1 = 0.0f;
+        fNumerator2 = fE;
+        fDenominator2 = fC;
+    }
+    else
+    {
+        fNumerator1 = fB * fE - fC * fD;
+        fNumerator2 = fA * fE - fB * fD;
+        if (fNumerator1 < 0.0f)
+        {
+            fNumerator1 = 0.0f;
+            fNumerator2 = fE;
+            fDenominator2 = fC;
+        }
+        else if (fNumerator1 > fDenominator1)
+        {
+            fNumerator1 = fDenominator1;
+            fNumerator2 = fE + fB;
+            fDenominator2 = fC;
+        }
+    }
+
+    if (fNumerator2 < 0.0f)
+    {
+        fNumerator2 = 0.0f;
+        fNumerator1 = -fD;
+        if (fNumerator1 < 0.0f)
+        {
+            fNumerator1 = 0.0f;
+        }
+        else if (fNumerator1 > fA)
+        {
+            fNumerator1 = fDenominator1;
+        }
+        else
+        {
+            fDenominator1 = fA;
+        }
+    }
+    else if (fNumerator2 > fDenominator2)
+    {
+        fNumerator2 = fDenominator2;
+        fNumerator1 = fB - fD;
+        if (fNumerator1 < 0.0f)
+        {
+            fNumerator1 = 0.0f;
+        }
+        else if (fNumerator1 > fA)
+        {
+            fNumerator1 = fDenominator1;
+        }
+        else
+        {
+            fDenominator1 = fA;
+        }
+    }
+
+    float fPosition1 = fNumerator1 / fDenominator1;
+    float fPosition2 = fNumerator2 / fDenominator2;
+    Vector vDifference;
+    vDifference = vOffset + fPosition1 * vSegment1 - fPosition2 * vSegment2;
+    float fDistance = vDifference * vDifference;
+    if (pClosest1 != 0 && pClosest2 != 0)
+    {
+        *pClosest1 = vStart1 + fPosition1 * vSegment1;
+        *pClosest2 = vStart2 + fPosition2 * vSegment2;
+    }
+    return fDistance;
+}
 // PC 0x005D6740
 float DistPointParallelogram(const Vector& vPoint, const CCdParallelogram& cParallelogram,
                              const Vector& vNormal, Vector* pClosest)

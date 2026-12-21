@@ -1093,7 +1093,7 @@ public:
     void AccumulateForces();
     void MoveVerts();
     void SatisfyConstraints();
-    bool DoCollisions();
+    void DoCollisions();
     Vector GetFaceNormal(const Vector& vSecond, const Vector& vThird, const Vector& vFirst);
     void CalculateNormals();
     void CalculateBounds();

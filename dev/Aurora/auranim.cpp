@@ -864,10 +864,240 @@ int GenericController::GetWeightedVectorValue(unsigned char* pnWeights, MdlNodeA
     return 1;
 }
 
-// TODO 0x00604550 PartCloth::AccumulateForces
-// TODO 0x00604B50 PartCloth::MoveVerts
-// TODO 0x00604FA0 PartCloth::SatisfyConstraints
-// TODO 0x00605560 PartCloth::DoCollisions
+// PC 0x00604550
+void PartCloth::AccumulateForces()
+{
+    float fTimeStep = DeltaT > 1.0f / 30.0f ? DeltaT : 1.0f / 30.0f;
+    Scene* pScene = currentscene;
+    Vector vPosition;
+    Quaternion qOrientation;
+    GetWorld(vPosition, qOrientation);
+    Vector vWind = pScene->m_pWindManager->GetGlobalWindNoPoint(vPosition, fTimeStep, false) / fTimeStep * 3.5f;
+    float fWind = magnitude(vWind);
+    if (fWind != 0.0f)
+    {
+        vWind = vWind / fWind;
+    }
+
+    MdlNodeCloth* pNode = (MdlNodeCloth*)m_pNode;
+    int nVertices = pNode->m_nVertexCount;
+    fWind *= pNode->m_fWindMultiplier;
+    for (int i = 0; i < nVertices; i++)
+    {
+        if (m_pAurObject->m_pPartGob != 0)
+        {
+            pNode->m_lPreviousPositions[i] = m_pAurObject->m_pPartGob->m_fGravityMultiplier * pNode->m_vGravity;
+        }
+        else
+        {
+            pNode->m_lPreviousPositions[i] = pNode->m_vGravity;
+        }
+        Vector vNormal = m_pNormals[i];
+        pNode->m_lPreviousPositions[i] += vNormal * (vNormal * vWind * fWind);
+    }
+}
+
+// PC 0x00604B50
+void PartCloth::MoveVerts()
+{
+    MdlNodeCloth* pNode = (MdlNodeCloth*)m_pNode;
+    int nVertices = pNode->m_nVertexCount;
+    float fSpeed = m_pAurObject->GetBaseAnimationSpeed();
+    float fTimeStep = 1.0f / 30.0f * fSpeed;
+    float fTimeStepSquared = fTimeStep * fTimeStep;
+    float fDampening;
+    if (m_pAurObject->m_pPartGob != 0)
+    {
+        fDampening = 1.0f - fSpeed * (m_pAurObject->m_pPartGob->m_fFrictionMultiplier * pNode->m_fFriction);
+    }
+    else
+    {
+        fDampening = 1.0f - fSpeed * pNode->m_fFriction;
+    }
+    fTimeStepSquared *= 0.09f;
+    for (int i = 0; i < nVertices; i++)
+    {
+        Vector& vOldPosition = m_pOldPositions[i];
+        Vector& vPosition = m_pPositions[i];
+        vOldPosition = vPosition + (vPosition - vOldPosition) * fDampening + fTimeStepSquared * pNode->m_lPreviousPositions[i];
+    }
+    Vector* pPositions = m_pPositions;
+    m_pPositions = m_pOldPositions;
+    m_pOldPositions = pPositions;
+}
+
+// PC 0x00604FA0
+void PartCloth::SatisfyConstraints()
+{
+    MdlNodeCloth* pNode = (MdlNodeCloth*)m_pNode;
+    int nIndex;
+    for (nIndex = 0; nIndex < m_lHardConstraints.m_nCount; ++nIndex)
+    {
+        HardConstraint& cConstraint = m_lHardConstraints[nIndex];
+        Vector vPosition;
+        Quaternion qOrientation;
+        cConstraint.m_pPart->GetWorld(vPosition, qOrientation);
+        m_pPositions[cConstraint.m_nVertex] = qOrientation * cConstraint.m_vPosition + vPosition;
+    }
+
+    Vector vDelta;
+    float fStretch = 1.0f;
+    if (pNode->m_lFixedConstraints.m_nCount != 0)
+    {
+        MdlNodeCloth::ClothConstraint& cConstraint = pNode->m_lFixedConstraints[0];
+        vDelta = m_pPositions[cConstraint.m_nVertex1] - m_pPositions[cConstraint.m_nVertex2];
+        float fLength = magnitude(vDelta);
+        if (cConstraint.m_fRestLength != 0.0f)
+        {
+            fStretch = fabsf(fLength - cConstraint.m_fRestLength) / cConstraint.m_fRestLength;
+        }
+    }
+
+    float fIterations = logf(fStretch) / logf(2.0f) + 1.0f;
+    if (fIterations < 1.0f)
+    {
+        fIterations = 1.0f;
+    }
+    else if (fIterations > 4.0f)
+    {
+        fIterations = 4.0f;
+    }
+    if (DeltaT > 0.04f)
+    {
+        fIterations = 1.0f;
+    }
+    float fAccuracy = (float)pNode->m_nAccuracy;
+    if (m_pAurObject->m_pPartGob != 0)
+    {
+        fAccuracy *= m_pAurObject->m_pPartGob->m_fAccuracyMultiplier;
+    }
+    fAccuracy *= fIterations;
+
+    for (int nIteration = 0; (float)nIteration < fAccuracy; ++nIteration)
+    {
+        for (nIndex = 0; nIndex < pNode->m_lFixedConstraints.m_nCount; ++nIndex)
+        {
+            MdlNodeCloth::ClothConstraint& cConstraint = pNode->m_lFixedConstraints[nIndex];
+            vDelta = m_pPositions[cConstraint.m_nVertex1] - m_pPositions[cConstraint.m_nVertex2];
+            Vector vDouble = vDelta * 2.0f;
+            float fRestSquared = cConstraint.m_fRestLength * cConstraint.m_fRestLength;
+            float fScale = fRestSquared / (vDelta * vDelta + fRestSquared) - 0.5f;
+            vDelta = vDouble * fScale;
+            m_pPositions[cConstraint.m_nVertex2] -= vDelta;
+        }
+        for (nIndex = 0; nIndex < pNode->m_lMovableConstraints.m_nCount; ++nIndex)
+        {
+            MdlNodeCloth::ClothConstraint& cConstraint = pNode->m_lMovableConstraints[nIndex];
+            vDelta = m_pPositions[cConstraint.m_nVertex2] - m_pPositions[cConstraint.m_nVertex1];
+            float fRestSquared = cConstraint.m_fRestLength * cConstraint.m_fRestLength;
+            float fScale = fRestSquared / (vDelta * vDelta + fRestSquared) - 0.5f;
+            vDelta = vDelta * fScale;
+            m_pPositions[cConstraint.m_nVertex1] -= vDelta;
+            m_pPositions[cConstraint.m_nVertex2] += vDelta;
+        }
+    }
+}
+
+// PC 0x00605560
+void PartCloth::DoCollisions()
+{
+    MdlNodeCloth* pNode = (MdlNodeCloth*)m_pNode;
+    int nVertex;
+    if (m_pAurObject->IsAllRooms())
+    {
+        for (int nList = 0; nList < Scene::NUM_OBJECT_LISTS; ++nList)
+        {
+            for (int nObject = 0; nObject < currentscene->m_alstObjects[nList].m_nCount; ++nObject)
+            {
+                Gob* pGob = currentscene->m_alstObjects[nList][nObject];
+                if (pGob->GetObjectFlags(Gob::GOB_FLAG_HAS_COLLISIONS) && pGob != m_pAurObject)
+                {
+                    Vector vCenter = m_pPositions[pNode->m_nCenterVertex];
+                    float fRadius = pGob->m_fReserved1E8 + pNode->m_fSphereRadius;
+                    if ((vCenter - pGob->m_vPosition) * (vCenter - pGob->m_vPosition) < fRadius * fRadius)
+                    {
+                        Vector vClosest;
+                        for (int nCollision = 0; nCollision < pGob->m_lstCollisions.m_nCount; ++nCollision)
+                        {
+                            PartCollision* pCollision = pGob->m_lstCollisions[nCollision];
+                            if (pCollision->m_pNode->AsMdlNodeCollision()->m_bCollideWithRoomsOnly)
+                            {
+                                bool bInRange;
+                                int nType = pCollision->m_pNode->AsMdlNodeCollision()->m_nNodeType;
+                                if (nType == MdlNode::MDLNODE_COLLISIONSPHERE_ID)
+                                {
+                                    float fDistance = (vCenter - pCollision->AsPartCollisionSphere()->GetCenter()) *
+                                                      (vCenter - pCollision->AsPartCollisionSphere()->GetCenter());
+                                    bInRange = fDistance < (pCollision->GetClothRadius() + pNode->m_fSphereRadius) * (pCollision->GetClothRadius() + pNode->m_fSphereRadius);
+                                }
+                                else if (nType == MdlNode::MDLNODE_COLLISIONCAPSULE_ID)
+                                {
+                                    Vector vStart;
+                                    Vector vEnd;
+                                    vStart = pCollision->AsPartCollisionCapsule()->m_vCenter;
+                                    vEnd = *pCollision->AsPartCollisionCapsule()->GetEnd2();
+                                    float fDistance = DistPointSeg(vCenter, vStart, vEnd, &vClosest);
+                                    bInRange = fDistance < (pCollision->GetClothRadius() + pNode->m_fSphereRadius) * (pCollision->GetClothRadius() + pNode->m_fSphereRadius);
+                                }
+                                else
+                                {
+                                    float fDistance = DistPointParallelogram(vCenter, *pCollision->AsPartCollisionLozenge()->GetParallelogram(),
+                                                                             *pCollision->AsPartCollisionLozenge()->GetNormal(), &vClosest);
+                                    bInRange = fDistance < (pCollision->GetClothRadius() + pNode->m_fSphereRadius) * (pCollision->GetClothRadius() + pNode->m_fSphereRadius);
+                                }
+                                if (bInRange)
+                                {
+                                    for (nVertex = 0; nVertex < pNode->m_nVertexCount; ++nVertex)
+                                    {
+                                        Vector& vPosition = m_pPositions[nVertex];
+                                        Vector vPushOut;
+                                        if (pCollision->CollidePoint(vPosition, vPushOut))
+                                        {
+                                            vPosition = vPushOut;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Vector vPushOut;
+    Vector vMinimum;
+    Vector vMaximum;
+    for (int nCollider = 0; nCollider < m_lColliders.m_nCount; ++nCollider)
+    {
+        PartCollision* pCollision = m_lColliders[nCollider];
+        pCollision->GetCollisionBox(vMinimum, vMaximum, pCollision->GetClothRadius());
+        for (nVertex = 0; nVertex < pNode->m_nVertexCount; ++nVertex)
+        {
+            Vector& vPosition = m_pPositions[nVertex];
+            bool bOutside = vPosition.m_fX < vMinimum.m_fX;
+            bOutside |= vPosition.m_fX > vMaximum.m_fX;
+            bOutside |= vPosition.m_fY < vMinimum.m_fY;
+            bOutside |= vPosition.m_fY > vMaximum.m_fY;
+            bOutside |= vPosition.m_fZ < vMinimum.m_fZ;
+            bOutside |= vPosition.m_fZ > vMaximum.m_fZ;
+            if (!bOutside && pCollision->CollidePoint(vPosition, vPushOut))
+            {
+                vPosition = vPushOut;
+            }
+        }
+    }
+
+    for (int nIndex = 0; nIndex < m_lHardConstraints.m_nCount; ++nIndex)
+    {
+        HardConstraint& cConstraint = m_lHardConstraints[nIndex];
+        Vector vPosition;
+        Quaternion qOrientation;
+        cConstraint.m_pPart->GetWorld(vPosition, qOrientation);
+        m_pPositions[cConstraint.m_nVertex] = qOrientation * cConstraint.m_vPosition + vPosition;
+    }
+}
+
 
 // PC 0x00605D20
 void PartCloth::CalculateNormals()

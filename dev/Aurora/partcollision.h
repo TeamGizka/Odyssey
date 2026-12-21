@@ -175,6 +175,7 @@ public:
     virtual Vector NormalAtPoint(const Vector& vPoint) const;
     virtual void UpdatePos();
 
+    const CCdParallelogram* GetParallelogram() const;
     const Vector* GetNormal() const;
 
     static int IntersectCapsuleLozenge(PartCollisionCapsule* pCapsule, float fCapsuleRadius,

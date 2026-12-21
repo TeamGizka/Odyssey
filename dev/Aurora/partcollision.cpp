@@ -513,6 +513,11 @@ Vector* PartCollisionCapsule::GetEnd2()
 {
     return &m_vEnd2;
 }
+// PC 0x005E3B60
+const CCdParallelogram* PartCollisionLozenge::GetParallelogram() const
+{
+    return &m_Parallelogram;
+}
 // PC 0x005E3B70
 const Vector* PartCollisionLozenge::GetNormal() const
 {

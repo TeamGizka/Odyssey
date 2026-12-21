@@ -10,6 +10,8 @@
 #include "aurparse.h"
 
 #include "aurrenderdx.h"
+#include "aurcamera.h"
+#include "aurscene.h"
 
 char* firstword(char* sMessage);
 int Parse(char* sText, int& nValue);
@@ -57,6 +59,11 @@ inline RingDistortTextureController::~RingDistortTextureController()
 #define TEXTURE_DXT_ALIGNMENT 128
 
 extern int initialized;
+extern int skippauseplaneforscreenshot;
+extern int visualizepass6;
+extern int enableshadowblur;
+Gob* FindGob(char* sName);
+void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 int maxtexmem = 16 * 1024 * 1024;
 bool g_bIsSuspended = 0;
 bool g_bEnvMapDisabled = 0;
@@ -704,6 +711,128 @@ Normal* downSampleNormalMap(Normal* pNormalMap, int nWidth, int nHeight,
     delete[] pNormalMap;
     return pDest;
 }
+
+// PC 0x00599C60
+void AurSaveGameSnapshot(char* sFileName, int nSize, bool bSquare, bool bCrop)
+{
+    static int k;
+    char sBuffer[260];
+    char sImageName[260];
+    if (sFileName == NULL || strcmp(sFileName, "NULL") == 0)
+    {
+        sprintf(sBuffer, "snap%d.tga", ++k);
+    }
+    else
+    {
+        strncpy(sBuffer, sFileName, 256);
+        sBuffer[256] = 0;
+    }
+    int nLen = strlen(sBuffer);
+    if (nLen > 3 && stricmp(sBuffer + nLen - 4, ".tga") == 0)
+    {
+        nLen -= 4;
+        strcpy(sImageName + nLen, ".txi");
+    }
+    else
+    {
+        strcpy(sImageName + nLen, ".txi");
+        strcpy(sBuffer + nLen, ".tga");
+    }
+    strcpy(sImageName + nLen, ".jpg");
+
+    int viewport[4];
+    D3DRender::GetViewPort(viewport);
+    int nWidth = viewport[2];
+    int nHeight = viewport[3];
+    if (nWidth % 4 != 0)
+    {
+        nWidth = nWidth - nWidth % 4 + 4;
+    }
+    int nOutWidth = -1;
+    int nOutHeight = -1;
+    if (nWidth > nHeight)
+    {
+        if (bSquare)
+        {
+            nOutWidth = nSize;
+            nOutHeight = nSize;
+        }
+        else
+        {
+            nOutWidth = nSize;
+            nOutHeight = (int)((float)nHeight * (float)nSize / (float)nWidth);
+        }
+    }
+
+    Camera* pCamera = (Camera*)FindGob("camera");
+    D3DRender::Clear(D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL);
+
+    IDirect3DSurface9* pBackBuffer;
+    IDirect3DSurface9* pDepthStencil;
+    IDirect3DTexture9* pTexture;
+    IDirect3DSurface9* pTarget;
+    IDirect3DSurface9* pTargetDepth;
+    IDirect3DSurface9* pImage;
+    D3DSURFACE_DESC depthDesc;
+    D3DRender::cm_lpd3dDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
+    D3DRender::cm_lpd3dDevice->GetDepthStencilSurface(&pDepthStencil);
+    pDepthStencil->GetDesc(&depthDesc);
+    D3DRender::cm_lpd3dDevice->CreateTexture(nOutWidth, nOutHeight, 0, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &pTexture, NULL);
+    pTexture->GetSurfaceLevel(0, &pTarget);
+    D3DRender::cm_lpd3dDevice->CreateDepthStencilSurface(nOutWidth, nOutHeight, depthDesc.Format, D3DMULTISAMPLE_NONE, 0, FALSE, &pTargetDepth, NULL);
+    D3DRender::cm_lpd3dDevice->CreateOffscreenPlainSurface(nOutWidth, nOutHeight, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &pImage, NULL);
+    D3DRender::cm_lpd3dDevice->Clear(0, NULL, D3DCLEAR_TARGET, 0, 0.0f, 0);
+    D3DRender::cm_lpd3dDevice->SetRenderTarget(0, pTarget);
+    D3DRender::cm_lpd3dDevice->SetDepthStencilSurface(pTargetDepth);
+    D3DRender::OnViewPortChanged();
+
+    Scene* pScene = currentscene;
+    if (pScene == NULL)
+    {
+        pScene = FindScene("mainscene");
+        if (pScene == NULL)
+        {
+            pScene = FindScene("scene");
+        }
+    }
+    SetClearColor(pScene->m_vFogColor.m_fX, pScene->m_vFogColor.m_fY, pScene->m_vFogColor.m_fZ, 1.0f);
+    D3DRender::Clear(D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL);
+    D3DRender::LoadMatrixIdentity();
+    skippauseplaneforscreenshot = 1;
+    visualizepass6 = 0;
+    int nShadowBlur = enableshadowblur;
+    enableshadowblur = 0;
+    int nFrameBuffer = doframebuffer;
+    doframebuffer = 0;
+    D3DRender::BeginScene();
+    pCamera->RenderScene();
+    D3DRender::EndScene(0);
+    skippauseplaneforscreenshot = 0;
+    visualizepass6 = 1;
+    enableshadowblur = nShadowBlur;
+    doframebuffer = nFrameBuffer;
+
+    D3DXLoadSurfaceFromSurface(pImage, NULL, NULL, pTarget, NULL, NULL, D3DX_DEFAULT, 0);
+    D3DLOCKED_RECT lockedRect;
+    pImage->LockRect(&lockedRect, NULL, D3DLOCK_READONLY);
+    unsigned char* pPixels = (unsigned char*)lockedRect.pBits;
+    for (int i = 0; i < nOutWidth * nOutHeight; i++)
+    {
+        pPixels[4 * i + 3] = 255;
+    }
+    ImageFlipRB(pPixels, nOutWidth, nOutHeight, 4);
+    ImageWriteTGA(sBuffer, nOutWidth, nOutHeight, 4, pPixels);
+    pImage->UnlockRect();
+    pImage->Release();
+    pTarget->Release();
+    pTargetDepth->Release();
+    D3DRender::cm_lpd3dDevice->SetRenderTarget(0, pBackBuffer);
+    D3DRender::cm_lpd3dDevice->SetDepthStencilSurface(pDepthStencil);
+    D3DRender::OnViewPortChanged();
+    pBackBuffer->Release();
+    pDepthStencil->Release();
+    pTexture->Release();
+}
 // PC 0x0059A0F0
 void AurTextureSetModeStatic()
 {
@@ -857,6 +986,141 @@ void CAurTextureBasic::Reset()
         m_pTextureIDs = NULL;
         m_nTextureID = 0;
     }
+}
+
+static inline void AurTextureFreeImage(unsigned char* pImage, int nSize, int nTxiSize, bool bProcessed, bool bCompressed, bool bLuminance, bool* pbAllocated)
+{
+    if (*pbAllocated)
+    {
+        AurReleaseRaster(pImage, nSize, nTxiSize, bProcessed, bCompressed, bLuminance);
+        *pbAllocated = false;
+    }
+    else
+    {
+        delete[] pImage;
+    }
+}
+
+// PC 0x0059A640
+unsigned char* CAurTextureBasic::LoadImageA()
+{
+    FreeImage();
+    if (m_nFileRange != 0 && !m_bIsCompressed)
+    {
+        unsigned char** ppImages = new unsigned char*[m_nFileRange];
+        m_nHeight = 0;
+        int nTotalTxiSize = 0;
+        int nImageSize = 0;
+        for (int i = 0; i < m_nFileRange; i++)
+        {
+            char sBuffer[128];
+            int nWidth = 0;
+            int nHeight = 0;
+            int nBPP = 0;
+            int nFileRange = 0;
+            int nCompressedSize = 0;
+            int nDataSize = 0;
+            int nTxiSize = 0;
+            int nTextureFormat = 0;
+            float fAlphaMean = -1.0f;
+            float fByteMean = -1.0f;
+            bool bProcessed = false;
+            short nNumMipMaps = m_nNumMipMaps;
+            ppImages[i] = NULL;
+            sprintf(sBuffer, "%s%d", m_sName, i);
+            ppImages[i] = AurGetImageWrapper(sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &nDataSize, &nTxiSize, &nFileRange,
+                                             (Aurora::AuroraTextureFormats*)&nTextureFormat, &fAlphaMean, &fByteMean, &bProcessed, &nNumMipMaps, 0);
+            if (ppImages[i] == NULL)
+            {
+                sprintf(sBuffer, "%s0%d", m_sName, i);
+                ppImages[i] = AurGetImageWrapper(sBuffer, &nWidth, &nHeight, &nBPP, &nCompressedSize, &nDataSize, &nTxiSize, &nFileRange,
+                                                 (Aurora::AuroraTextureFormats*)&nTextureFormat, &fAlphaMean, &fByteMean, &bProcessed, &nNumMipMaps, 0);
+            }
+            if (i == 0)
+            {
+                m_nWidth = nWidth;
+                m_nHeight = nHeight;
+                m_nBPP = nBPP;
+                m_nTextureFormat = nTextureFormat;
+                if (nDataSize == 0)
+                {
+                    nDataSize = nWidth * nHeight * nBPP;
+                }
+                nImageSize = nDataSize;
+                nTotalTxiSize = nTxiSize;
+                if (fAlphaMean >= 0.0f)
+                {
+                    m_fAlphaMean = fAlphaMean;
+                }
+                if (fByteMean >= 0.0f)
+                {
+                    m_fByteMean = fByteMean;
+                }
+                m_bProcessed = bProcessed;
+                m_nNumMipMaps = nNumMipMaps;
+            }
+        }
+        unsigned char* pDest = new unsigned char[nImageSize * m_nFileRange];
+        m_pImage = pDest;
+        for (int j = 0; j < m_nFileRange; j++)
+        {
+            memcpy(pDest, ppImages[j], nImageSize);
+            pDest += nImageSize;
+            bool bAllocated = true;
+            if (AurReleaseRaster == NULL)
+            {
+                bAllocated = false;
+            }
+            AurTextureFreeImage(ppImages[j], nImageSize, nTotalTxiSize, m_bProcessed, m_bCompressed, m_nBPP == 2, &bAllocated);
+        }
+        if (!IsCubeMap())
+        {
+            m_nNumY = m_nFileRange;
+        }
+        m_nWidth /= m_nNumX;
+        m_nHeight /= m_nNumY;
+        m_bRasterAllocated = 0;
+        delete[] ppImages;
+        m_nHeight *= m_nFileRange;
+        m_nCompressedSize = m_nWidth * m_nHeight * m_nBPP;
+    }
+    else
+    {
+        int nFileRange = 0;
+        int nCompressedSize;
+        int nDataSize;
+        m_pImage = AurGetImageWrapper(m_sName, &m_nWidth, &m_nHeight, &m_nBPP, &nCompressedSize, &nDataSize, &m_nTxiSize, &nFileRange,
+                                      (Aurora::AuroraTextureFormats*)&m_nTextureFormat, &m_fAlphaMean, &m_fByteMean, &m_bProcessed, &m_nNumMipMaps, 1);
+        m_nFileRange = nFileRange;
+        if (nCompressedSize != 0)
+        {
+            m_bCompressed = true;
+            m_nCompressedSize = nCompressedSize;
+        }
+        else
+        {
+            m_bCompressed = false;
+            m_nCompressedSize = nDataSize;
+        }
+        if (m_nNumX > 1 || m_nNumY > 1)
+        {
+            m_nWidth /= m_nNumX;
+            m_nHeight /= m_nNumY;
+        }
+        if (AurReleaseRaster != NULL && m_pImage != NULL)
+        {
+            m_bRasterAllocated = 1;
+        }
+        else
+        {
+            m_bRasterAllocated = 0;
+        }
+    }
+    if (!VerifyTextureParameters())
+    {
+        FreeImage();
+    }
+    return m_pImage;
 }
 // PC 0x0059AA80
 void CAurTextureBasic::ConstructImage()
