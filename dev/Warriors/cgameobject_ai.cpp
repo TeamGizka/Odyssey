@@ -3494,7 +3494,97 @@ BOOL CGameObject_AI::SendConversationReplies()
     return TRUE;
 }
 
-// TODO 0x004DEC10 CGameObject_AI::RunConversationOneLiner
+// PC 0x004DEC10
+BOOL CGameObject_AI::RunConversationOneLiner(const CExoString& sConversation, unsigned long oidListener, int bVisible)
+{
+    CConversation cConversation;
+    CExoLocString lsText;
+    CExoString sVoiceOver;
+    CExoString sScriptEntry;
+    CExoString sScript;
+    unsigned char nGender = 0;
+    CResGFF* pGFF = new CResGFF(RESTYPE_DLG, "DLG ", CResRef(sConversation));
+    if (pGFF->m_bLoaded)
+    {
+        if (!cConversation.LoadConversation(pGFF, FALSE))
+        {
+            delete pGFF;
+            return FALSE;
+        }
+    }
+    if (!pGFF->m_bLoaded || (m_pConversation && m_pConversation->HasPlayer()))
+    {
+        delete pGFF;
+        return FALSE;
+    }
+    delete pGFF;
+
+    CConversation* pPrevious = m_pConversation;
+    m_pConversation = &cConversation;
+    cConversation.m_oidConversationOwner = m_pParent->m_oidSelf.m_nId;
+    unsigned long oidSpeaker;
+    CConversationAnimation* pAnimations;
+    unsigned long nAnimations;
+    if (cConversation.GetStartEntryOneLiner(m_pParent, oidSpeaker, lsText, sVoiceOver, sScriptEntry, sScript, &pAnimations, nAnimations))
+    {
+        CGameObject* pListener = g_pAppBase->GetCampaign()->GetGameObject(oidListener);
+        if (pListener)
+        {
+            nGender = pListener->GetGender();
+        }
+        CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker);
+        if (pSpeaker)
+        {
+            pSpeaker->SetConversationOwner(m_pParent->m_oidSelf.m_nId);
+            if (!lsText.IsEmpty())
+            {
+                g_pAppBase->GetCampaign()->AddConversationString(pSpeaker->GetFullName(), lsText, CResRef(sConversation));
+            }
+            for (unsigned long i = 0; i < nAnimations; i++)
+            {
+                CGameObject* pObject = cConversation.GetObject(m_pParent, pAnimations[i].m_nIndex, FALSE);
+                if (pObject && pObject->AsCCreature() && pObject->IsActive())
+                {
+                    if (pAnimations[i].m_nEmotion != CONVERSATION_EMOTION_NONE && pAnimations[i].m_nEmotion != pObject->GetAnimBase()->GetModel(255)->GetEmotionalState())
+                    {
+                        if (pAnimations[i].m_nAnimation == CONVERSATION_EMOTION_NONE)
+                        {
+                            pObject->AsCCreature()->SetEmotion((ECreatureEmotions)pAnimations[i].m_nEmotion, TRUE, 0.0f);
+                        }
+                        else
+                        {
+                            pObject->AsCCreature()->SetEmotion((ECreatureEmotions)pAnimations[i].m_nEmotion, FALSE, 0.0f);
+                        }
+                    }
+                    else if (pAnimations[i].m_nEmotion == CONVERSATION_EMOTION_NONE)
+                    {
+                        if (pAnimations[i].m_nAnimation == CONVERSATION_EMOTION_NONE)
+                        {
+                            pObject->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, TRUE, 0.0f);
+                        }
+                        else
+                        {
+                            pObject->AsCCreature()->SetEmotion(CREATURE_EMOTION_NONE, FALSE, 0.0f);
+                        }
+                    }
+                }
+            }
+            float fDuration;
+            pSpeaker->DisplayFloatingText(lsText, oidListener, nGender, sVoiceOver, FALSE, fDuration, TRUE, !pSpeaker->AsCPlayerCreature(), TRUE, bVisible, TRUE);
+            cConversation.RunScript(m_pParent, sScriptEntry);
+            cConversation.RunScript(m_pParent, sScript);
+            if (pSpeaker->GetCGameObject_AI())
+            {
+                pSpeaker->GetCGameObject_AI()->m_oidConversationOwner.m_nId = 0xFFFFFFFF;
+            }
+            g_pExoSound->UnacquireVOSoundBank(&m_pVOSoundBank);
+        }
+        m_pConversation = pPrevious;
+        return TRUE;
+    }
+    m_pConversation = pPrevious;
+    return FALSE;
+}
 
 // PC 0x004DA150
 BOOL CGameObject_AI::ReplyConversation(int nReply, unsigned long oidSpeaker, int bForce, unsigned long nFlags)

@@ -177,7 +177,7 @@ public:
     unsigned int GetStyleNameStrRef(unsigned int nStyle);
     unsigned int GetStyleDescriptionStrRef(unsigned int nStyle);
     CResRef& GetStyleIcon(unsigned int nStyle);
-    int GetStyleDuration(unsigned int nStyle); void CombatCameraUpdate();
+    int GetStyleDuration(unsigned int nStyle); void CombatCameraUpdate(); void SelectNextCombatTarget(int bLeft); int GetNextTarget(class CCombatTargetInfo** ppTargets, int nNumTargets, int nCurrent, const Vector& vCenter, bool bClockwise, int bWideRange);
     float GetStyleHealRate(unsigned int nStyle)
     {
         return m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_fHealRate : 0.0f;

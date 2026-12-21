@@ -20,6 +20,16 @@
 #include "CCreature.h"
 #include "cplayercreature.h"
 #include "ctrigger.h"
+#include "cguimanager.h"
+#include "cpanelmain.h"
+#include "ccombatadvanimqueue.h"
+#include "ccameracombat.h"
+#include "ccollisionmesh.h"
+#include "ccreatureappearance.h"
+#include "../Aurora/aurora.h"
+#include "../Aurora/aurcamera.h"
+#include "../Aurora/aurbehavior.h"
+#include <math.h>
 
 #define COMBAT_STATE_NONE               0
 #define COMBAT_STATE_FIGHTING           1
@@ -29,6 +39,46 @@
 
 // The animations a style stands ready with
 #define TWODA_READYANIMATIONS       138
+
+// The choice of the next target: how many are compared, how far they may be, and the angle that counts as the same direction
+extern int WindowActive;
+
+#define MAX_COMBAT_TARGETS          30
+#define MIN_CLOSE_TARGETS           3
+#define TARGET_CHANGE_DELAY         30
+#define TARGET_RANGE_CLOSE          6.0f
+#define TARGET_RANGE_WIDE           20.0f
+#define TARGET_ANGLE_TOLERANCE      0.01745329f
+
+///////////////////////////////////////////////////////////////////////////////
+//  CCombatTargetInfo
+//
+//  A target the player can change to and where it stands (16 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CCombatTargetInfo
+{
+public:
+    CCombatTargetInfo() : m_vPosition(0.0f, 0.0f, 0.0f) {}
+
+    CObjectId GetTarget() { return m_oidTarget; }
+
+    CObjectId m_oidTarget;                  // +0
+    Vector m_vPosition;                     // +4
+};
+
+static inline BOOL IsAngleBefore(float fAngle, float fCurrentAngle)
+{
+    if (fCurrentAngle < PI && fAngle > PI)
+    {
+        return TRUE;
+    }
+    if (fCurrentAngle > PI && fAngle < PI)
+    {
+        return FALSE;
+    }
+    return fAngle < fCurrentAngle ? TRUE : FALSE;
+}
 
 // PC 0x004336C0
 void CCombat::Update()
@@ -45,6 +95,166 @@ void CCombat::ResetCombatSystem()
 {
     m_pCombatInput->Reset();
     m_pCombatStyles->Reset();
+}
+
+// PC 0x00433710
+int CCombat::GetNextTarget(CCombatTargetInfo** ppTargets, int nNumTargets, int nCurrent, const Vector& vCenter, bool bClockwise, int bWideRange)
+{
+    float fCurrentX = ppTargets[nCurrent]->m_vPosition.m_fX - vCenter.m_fX;
+    float fCurrentY = ppTargets[nCurrent]->m_vPosition.m_fY - vCenter.m_fY;
+    float fCurrentZ = ppTargets[nCurrent]->m_vPosition.m_fZ - vCenter.m_fZ;
+    float fCurrentAngle = atan2(fCurrentY, fCurrentX);
+    if (fCurrentAngle < 0.0f)
+    {
+        fCurrentAngle += TWO_PI;
+    }
+    float fCurrentDistance = fCurrentX * fCurrentX + fCurrentY * fCurrentY;
+    int nBest = -1;
+    float fBestDelta = 0.0f;
+    float fBestAngle = 0.0f;
+    float fBestDistance = 0.0f;
+    Vector vBest(0.0f, 0.0f, 0.0f);
+    int bBestBehind = FALSE;
+    for (int i = 0; i < nNumTargets; i++)
+    {
+        if (i == nCurrent)
+        {
+            continue;
+        }
+        Vector vTarget;
+        vTarget = ppTargets[i]->m_vPosition - vCenter;
+        float fRange = vTarget * vTarget;
+        if (!bWideRange ? fRange > TARGET_RANGE_CLOSE * TARGET_RANGE_CLOSE : fRange > TARGET_RANGE_WIDE * TARGET_RANGE_WIDE)
+        {
+            continue;
+        }
+        float fAngle = atan2(vTarget.m_fY, vTarget.m_fX);
+        if (fAngle < 0.0f)
+        {
+            fAngle += TWO_PI;
+        }
+        float fDistance = vTarget.m_fX * vTarget.m_fX + vTarget.m_fY * vTarget.m_fY;
+        float fDelta = fAngle - fCurrentAngle;
+        while (fDelta < 0.0f)
+        {
+            fDelta += TWO_PI;
+        }
+        // A target in the same direction comes after the current one when it is farther away
+        int bBehind = FALSE;
+        if (fAngle == fCurrentAngle &&
+            (fDistance > fCurrentDistance || (fDistance == fCurrentDistance &&
+            (vTarget.m_fZ > fCurrentZ || (vTarget.m_fZ == fCurrentZ &&
+            (vTarget.m_fX > fCurrentX || (vTarget.m_fX == fCurrentX &&
+            (vTarget.m_fY > fCurrentY || (vTarget.m_fY == fCurrentY && ppTargets[i] > ppTargets[nCurrent])))))))))
+        {
+            bBehind = TRUE;
+        }
+        if (nBest != -1)
+        {
+            int bNearer = FALSE;
+            int nOrder = 0;
+            if (fAngle == fCurrentAngle && fBestAngle != fCurrentAngle)
+            {
+                nOrder = bBehind ? -1 : 1;
+            }
+            else if (fAngle != fCurrentAngle && fBestAngle == fCurrentAngle)
+            {
+                nOrder = bBestBehind ? 1 : -1;
+            }
+            else if (fAngle != fBestAngle)
+            {
+                if (TARGET_ANGLE_TOLERANCE < fDelta && fDelta < TWO_PI - TARGET_ANGLE_TOLERANCE)
+                {
+                    if (TARGET_ANGLE_TOLERANCE < fBestDelta && fBestDelta < TWO_PI - TARGET_ANGLE_TOLERANCE)
+                    {
+                        float fDifference = fDelta - fBestDelta;
+                        if (fDifference < -TARGET_ANGLE_TOLERANCE || TARGET_ANGLE_TOLERANCE < fDifference)
+                        {
+                            nOrder = fDelta < fBestDelta ? -1 : 1;
+                        }
+                        else if ((fAngle < PI && fBestAngle < PI) || (fAngle >= PI && fBestAngle >= PI))
+                        {
+                            nOrder = fAngle < fBestAngle ? -1 : 1;
+                        }
+                        else if (fAngle < PI && fBestAngle >= PI)
+                        {
+                            nOrder = 1;
+                        }
+                        else if (fAngle >= PI && fBestAngle < PI)
+                        {
+                            nOrder = -1;
+                        }
+                        else
+                        {
+                            g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, NULL);
+                            nOrder = -1;
+                        }
+                    }
+                    else
+                    {
+                        nOrder = IsAngleBefore(fBestAngle, fCurrentAngle) ? -1 : 1;
+                    }
+                }
+                else if (TARGET_ANGLE_TOLERANCE < fBestDelta && fBestDelta < TWO_PI - TARGET_ANGLE_TOLERANCE)
+                {
+                    nOrder = IsAngleBefore(fAngle, fCurrentAngle) ? 1 : -1;
+                }
+                else if ((fCurrentAngle < PI && fAngle < PI && fBestAngle < PI) || (fCurrentAngle >= PI && fAngle >= PI && fBestAngle >= PI))
+                {
+                    nOrder = ((fCurrentAngle < fAngle && fAngle < fBestAngle) || (fBestAngle < fCurrentAngle && fCurrentAngle < fAngle) || (fAngle < fBestAngle && fBestAngle < fCurrentAngle)) ? -1 : 1;
+                }
+                else if ((fCurrentAngle < PI && fAngle < PI && fBestAngle >= PI) || (fCurrentAngle >= PI && fAngle >= PI && fBestAngle < PI))
+                {
+                    nOrder = fAngle < fCurrentAngle ? 1 : -1;
+                }
+                else if ((fCurrentAngle < PI && fAngle >= PI && fBestAngle < PI) || (fCurrentAngle >= PI && fAngle < PI && fBestAngle >= PI))
+                {
+                    nOrder = fBestAngle < fCurrentAngle ? -1 : 1;
+                }
+                else if ((fCurrentAngle < PI && fAngle >= PI && fBestAngle >= PI) || (fCurrentAngle >= PI && fAngle < PI && fBestAngle < PI))
+                {
+                    nOrder = fAngle < fBestAngle ? -1 : 1;
+                }
+                else
+                {
+                    g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, NULL);
+                }
+            }
+            if (nOrder == -1)
+            {
+                bNearer = TRUE;
+            }
+            else if (nOrder == 0)
+            {
+                if (fAngle == fCurrentAngle && bBehind != bBestBehind)
+                {
+                    bNearer = bBehind;
+                }
+                else if (fDistance < fBestDistance || (fDistance == fBestDistance &&
+                         (vTarget.m_fZ < vBest.m_fZ || (vTarget.m_fZ == vBest.m_fZ &&
+                         (vTarget.m_fX < vBest.m_fX || (vTarget.m_fX == vBest.m_fX &&
+                         (vTarget.m_fY < vBest.m_fY || (vTarget.m_fY == vBest.m_fY && ppTargets[i] < ppTargets[nBest]))))))))
+                {
+                    bNearer = TRUE;
+                }
+            }
+            if (bClockwise != bNearer)
+            {
+                continue;
+            }
+        }
+        nBest = i;
+        fBestAngle = fAngle;
+        fBestDelta = fDelta;
+        fBestDistance = fDistance;
+        vBest = vTarget;
+        bBestBehind = bBehind;
+    }
+    if (nBest == -1)
+    {
+        return nCurrent;
+    }
+    return nBest;
 }
 
 // PC 0x00434010
@@ -107,6 +317,416 @@ BOOL CCombat::CheckSelectNewTarget()
         }
     }
     return FALSE;
+}
+
+// PC 0x00434430
+void CCombat::CombatCameraUpdate()
+{
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
+    CGameObject* pNearest = NULL;
+    float fNearest = TARGET_RANGE_WIDE * TARGET_RANGE_WIDE;
+    if (WindowActive && CheckSelectNewTarget())
+    {
+        unsigned int nCount = 0;
+        int bFound = FALSE;
+        CObjectId* pList = NULL;
+        for (unsigned int nPass = 0; nPass < 2; nPass++)
+        {
+            switch (nPass)
+            {
+            case 0:
+                nCount = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pPlayer->m_cPositional.m_vPosition, OBJECT_TYPE_CREATURE, TARGET_RANGE_WIDE, &pList, TRUE);
+                break;
+            case 1:
+                nCount = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pPlayer->m_cPositional.m_vPosition, OBJECT_TYPE_PLACEABLE, TARGET_RANGE_WIDE, &pList, TRUE);
+                break;
+            }
+            if (nCount)
+            {
+                for (unsigned int i = 0; i < nCount; i++)
+                {
+                    CGameObject* pObject = pCampaign->GetGameObject(pList[i]);
+                    if (pObject &&
+                        g_pAppBase->GetCampaign()->GetActiveArea()->ClearLineOfSight(pPlayer->GetPosition(), pObject->GetPosition(), NULL) &&
+                        !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNTARGETABLE)) &&
+                        (!pObject->AsCCreature() || pPlayer->m_cTargetingSystem.ShareSameCombatAreas(pPlayer, pObject->AsCCreature())) &&
+                        (pObject->AsCArtPlaceable() || (pObject->AsCCreature() && pObject->AsCCreature()->IsValidCombatTarget(pPlayer))))
+                    {
+                        Vector vDelta;
+                        vDelta = pObject->GetPosition() - pPlayer->m_cPositional.m_vPosition;
+                        float fDistance = vDelta * vDelta;
+                        if (fDistance < fNearest)
+                        {
+                            fNearest = fDistance;
+                            pNearest = pObject;
+                            bFound = TRUE;
+                        }
+                    }
+                }
+            }
+        }
+        if (bFound == TRUE)
+        {
+            CObjectId oidNearest = pNearest->m_oidSelf;
+            pPlayer->m_cTargetingSystem.SetMainCombatTarget(oidNearest, FALSE);
+            ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pPanel100)->SetCurrentSelectedObject(pNearest);
+            if (!g_pAppBase->m_bCombatPaused)
+            {
+                pPlayer->m_pCamTransitionManager->m_pCombatCamera->SetTargets(pPlayer->m_oidSelf, pNearest->m_oidSelf, TRUE);
+                if (!pPlayer->m_pCombatAnimation->IsAnimationPlaying())
+                {
+                    pPlayer->ReorientToCombatTarget(NULL, TRUE, FALSE);
+                }
+            }
+        }
+        else
+        {
+            CObjectId oidTarget;
+            oidTarget = pPlayer->GetMainCombatTarget();
+            if (oidTarget != CObjectId::INVALID_OID)
+            {
+                CObjectId oidMain = pPlayer->GetMainCombatTarget();
+                if (pCampaign->GetGameObject(oidMain) && pCampaign->GetGameObject(oidMain)->AsCCreature())
+                {
+                    if (pCampaign->GetGameObject(oidMain)->AsCCreature()->GetIsStunnedOrKnockedDown())
+                    {
+                        pPlayer->SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
+                    }
+                }
+                else
+                {
+                    oidTarget = CObjectId::INVALID_OID;
+                    pPlayer->m_cTargetingSystem.SetMainCombatTarget(oidTarget, FALSE);
+                }
+            }
+            ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pPanel100)->SetCurrentSelectedObject(NULL);
+        }
+    }
+    if (pPlayer->GetMainCombatTarget() == CObjectId::INVALID_OID && pPlayer->GetSelectedObjectId() != CObjectId::INVALID_OID && pPlayer->m_bTargetLock)
+    {
+        CGameObject* pSelected = pCampaign->GetGameObject(pPlayer->GetSelectedObjectId());
+        if (pSelected && pSelected->AsCCreature() && pSelected->IsActive() && !g_pAppBase->m_bCombatPaused)
+        {
+            pPlayer->m_pCamTransitionManager->m_pCombatCamera->SetTargets(pPlayer->m_oidSelf, pSelected->m_oidSelf, TRUE);
+        }
+    }
+    int bNoTargets = FALSE;
+    if (m_nReserved36)
+    {
+        bNoTargets = TRUE;
+        m_nReserved36 = 0;
+        CObjectId* pList = NULL;
+        unsigned int nCount = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pPlayer->m_cPositional.m_vPosition, OBJECT_TYPE_CREATURE, TARGET_RANGE_WIDE, &pList, TRUE);
+        for (unsigned int i = 0; i < nCount; i++)
+        {
+            CGameObject* pObject = pCampaign->GetGameObject(pList[i]);
+            if (pObject && pObject->AsCCreature()->IsValidCombatTarget(pPlayer))
+            {
+                bNoTargets = FALSE;
+                break;
+            }
+        }
+    }
+    if (!pPlayer->m_bTargetLock)
+    {
+        CObjectId oidTarget;
+        oidTarget = pPlayer->GetMainCombatTarget();
+        if (oidTarget != CObjectId::INVALID_OID)
+        {
+            oidTarget = CObjectId::INVALID_OID;
+            pPlayer->m_cTargetingSystem.SetMainCombatTarget(oidTarget, FALSE);
+        }
+    }
+    if (!g_pAppBase->m_bCombatPaused)
+    {
+        if (pPlayer->GetMainCombatTarget() != CObjectId::INVALID_OID && !bNoTargets)
+        {
+            if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_COMBAT_CAMERA &&
+                g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_FIXED_CAMERA &&
+                g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA &&
+                g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_ORBIT_CAMERA)
+            {
+                pPlayer->SetCameraBehavior(BEHAVIOUR_TYPE_COMBAT_CAMERA, NULL);
+            }
+            if (AurIsDepthOfFieldEnabled())
+            {
+                g_pAppBase->m_oidDepthOfFieldCenter = pPlayer->GetMainCombatTarget();
+            }
+        }
+        else
+        {
+            if (!g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1) ||
+                (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_EXPLORE_CAMERA &&
+                 g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_FIXED_CAMERA &&
+                 g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA &&
+                 g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() != BEHAVIOUR_TYPE_ORBIT_CAMERA))
+            {
+                pPlayer->SetCameraBehavior(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
+            }
+            pPlayer->m_pCamTransitionManager->m_pCombatCamera->SetTargets(pPlayer->m_oidSelf, CObjectId::INVALID_OID, TRUE);
+            if (AurIsDepthOfFieldEnabled())
+            {
+                g_pAppBase->m_oidDepthOfFieldCenter = g_pAppBase->m_oidFocusCreature;
+            }
+        }
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x00434B90
+void CCombat::SelectNextCombatTarget(int bLeft)
+{
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    CCombatTargetInfo** ppTargets = new CCombatTargetInfo*[MAX_COMBAT_TARGETS];
+    int nNumTargets = 0;
+    int nNumClose = 0;
+    int nCurrent = 0;
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pCampaign->GetGameObject(pPlayer->GetMainCombatTarget()))
+    {
+        for (int i = 0; i < pPlayer->m_pTriggerList->m_lTriggers.num; i++)
+        {
+            CTrigger* pTrigger = pPlayer->m_pTriggerList->GetCombatArea(i, TRUE);
+            if (pTrigger)
+            {
+                int nNumParticipants = pTrigger->m_pCombatAreaInfo->m_lParticipants.num;
+                CObjectId oidParticipant;
+                CWalkHitInfo cHitInfo;
+                for (int j = 0; j < nNumParticipants; j++)
+                {
+                    oidParticipant = pTrigger->m_pCombatAreaInfo->GetParticipant(j);
+                    CGameObject* pObject = pCampaign->GetGameObject(oidParticipant);
+                    if (pObject && pObject->m_oidSelf != pPlayer->m_oidSelf)
+                    {
+                        Vector vStart = pPlayer->m_cPositional.m_vPosition;
+                        Vector vEnd = pObject->GetPosition();
+                        vStart.m_fZ += pPlayer->m_pAppearance->GetHeight();
+                        vEnd.m_fZ += pPlayer->m_pAppearance->GetHeight();
+                        if (pPlayer->GetArea()->TestDirectLine(vStart, vEnd, pPlayer->GetPersonalSpace(), pPlayer->m_pAppearance->GetHeight(), &cHitInfo, pPlayer->m_oidSelf, TRUE) != TRUE &&
+                            cHitInfo.m_oidBlocker != oidParticipant.m_nId)
+                        {
+                            continue;
+                        }
+                        if (pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNTARGETABLE))
+                        {
+                            continue;
+                        }
+                        int k;
+                        for (k = 0; k < nNumTargets; k++)
+                        {
+                            CObjectId oidListed = ppTargets[k]->m_oidTarget;
+                            if (oidParticipant == oidListed)
+                            {
+                                break;
+                            }
+                        }
+                        if (k < nNumTargets)
+                        {
+                            continue;
+                        }
+                        if (pObject->AsCCreature() && !pPlayer->m_cTargetingSystem.ShareSameCombatAreas(pPlayer, pObject->AsCCreature()))
+                        {
+                            continue;
+                        }
+                        int nFaction = pObject->GetCGameObject_AI()->m_nFaction;
+                        if (!pObject->AsCArtPlaceable() && !pObject->AsCCreature()->IsValidCombatTarget(pPlayer) && nFaction != STANDARD_FACTION_LAST)
+                        {
+                            continue;
+                        }
+                        if (nNumTargets < MAX_COMBAT_TARGETS)
+                        {
+                            if (pObject->m_oidSelf == pPlayer->GetMainCombatTarget())
+                            {
+                                nCurrent = nNumTargets;
+                            }
+                            ppTargets[nNumTargets] = new CCombatTargetInfo;
+                            ppTargets[nNumTargets]->m_vPosition = pObject->GetPosition();
+                            ppTargets[nNumTargets]->m_oidTarget = oidParticipant;
+                            nNumTargets++;
+                            Vector vDelta = pObject->GetPosition() - pPlayer->m_cPositional.m_vPosition;
+                            if (vDelta * vDelta < TARGET_RANGE_CLOSE * TARGET_RANGE_CLOSE)
+                            {
+                                nNumClose++;
+                            }
+                        }
+                        else
+                        {
+                            g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, "Too many targets in area. Increase list size.");
+                        }
+                    }
+                }
+            }
+        }
+        if (nNumTargets)
+        {
+            // With a few targets close by the far ones do not count
+            int bWideRange = TRUE;
+            if (nNumClose >= MIN_CLOSE_TARGETS)
+            {
+                bWideRange = FALSE;
+            }
+            int nNext = GetNextTarget(ppTargets, nNumTargets, nCurrent, pPlayer->m_cPositional.m_vPosition, bLeft == FALSE, bWideRange);
+            if (nNext == nCurrent && ppTargets[nNext]->GetTarget() == pPlayer->GetMainCombatTarget())
+            {
+                ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pPanel100)->Pulse();
+            }
+            else
+            {
+                CObjectId oidTarget = ppTargets[nNext]->m_oidTarget;
+                pPlayer->m_cTargetingSystem.m_nTargetChangeDelay = TARGET_CHANGE_DELAY;
+                pPlayer->m_cTargetingSystem.SetMainCombatTarget(oidTarget, FALSE);
+                pPlayer->m_pCamTransitionManager->m_pCombatCamera->SetTargets(pPlayer->m_oidSelf, oidTarget, FALSE);
+                ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pPanel100)->SetCurrentSelectedObject(pCampaign->GetGameObject(oidTarget));
+                if (!g_pAppBase->m_bCombatPaused && !pPlayer->m_pCombatAnimation->IsAnimationPlaying())
+                {
+                    pPlayer->ReorientToCombatTarget(NULL, TRUE, FALSE);
+                }
+            }
+        }
+    }
+    delete[] ppTargets;
 }
 
 // PC 0x004351B0

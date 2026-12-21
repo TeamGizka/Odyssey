@@ -25,6 +25,9 @@
 #include "pathfind.h"
 #include "ccrusteffect.h"
 #include "ccombatdamage.h"
+#include "aimaster.h"
+#include "cforcedaction.h"
+#include "worldtimer.h"
 
 // How long a creature waits for its path, in seconds, and the player
 #define PATHFINDING_WAIT_DELAY              0.3f
@@ -56,6 +59,12 @@
 #define JUMP_VISUAL_EFFECT                  8020
 #define RANDOM_WALK_SHORTEN                 0.75f
 #define RANDOM_WALK_MIN_DISTANCE            0.5f
+#define GRID_CELL_INVALID                   0xFFFFFFFF
+#define GRID_CELL_NEIGHBOURS                6
+#define PATH_MAX_NODES_HENCHMAN             200
+#define MOVE_TO_POINT_JUMP_RANGE            1000.0f
+#define MOVE_TO_POINT_NEIGHBOUR_RANGE       0.25f
+#define ANIMATION_WALK_FAST                 12
 #define FOLLOW_TIMEOUT                      15.0f
 
 // PC 0x004D0EA0
@@ -531,6 +540,1256 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
         if (m_pKnockbackInfo->m_nGetUpType == GETUP_TYPE_NONE)
         {
             CCrustEffect::Finish(m_oidSelf, PUSHBACK_CRUST_EFFECT, FALSE);
+        }
+    }
+    return nResult;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x004D2390
+int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
+{
+    int nResult;
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    float fRange = 0.0f;
+    CGameObject* pTarget = NULL;
+    int nMoveFlags = 0;
+    float fTimeout = 0.0f;
+    unsigned long oidTarget = OBJECT_INVALID;
+    unsigned long nMaxNodes = 0xFFFFFFFF;
+    int nStraightLine = -1;
+    int nAnimation = -1;
+    CPathEngine* pPathEngine = g_pAppBase->GetCampaign()->m_pPathEngine;
+    CGrid* pGrid = &g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid;
+    if (!GetStatus(STATUS_STUNNED) && !GetStatus(STATUS_KNOCKED_DOWN))
+    {
+        if (pNode->m_nNumParams >= 3)
+        {
+            vPosition.m_fX = *(float*)&pNode->m_apParam[0];
+            vPosition.m_fY = *(float*)&pNode->m_apParam[1];
+            vPosition.m_fZ = *(float*)&pNode->m_apParam[2];
+            if (pNode->m_nNumParams >= 4)
+            {
+                oidTarget = (unsigned long)pNode->m_apParam[3];
+                if (oidTarget != OBJECT_INVALID)
+                {
+                    pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
+                    if (pTarget && pTarget->AsCArtPlaceable())
+                    {
+                        CWalkToPoint* pWalkTo = pTarget->AsCArtPlaceable()->GetNearestWalkTo(m_cPositional.m_vPosition);
+                        if (pWalkTo)
+                        {
+                            Vector vPlaceable = pTarget->AsCArtPlaceable()->m_cPositional.m_vPosition;
+                            vPosition = pWalkTo->GetWorldPosition(vPlaceable, pTarget->AsCArtPlaceable()->GetAuroraOrientation());
+                        }
+                        else
+                        {
+                            vPosition = pTarget->AsCArtPlaceable()->m_cPositional.m_vPosition;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                oidTarget = OBJECT_INVALID;
+            }
+            nMoveFlags = (pNode->m_nNumParams >= 5 ? (int)pNode->m_apParam[4] : 0) & MOVE_TO_POINT_FLAGS;
+            if (pNode->m_nNumParams >= 6)
+            {
+                fRange = *(float*)&pNode->m_apParam[5];
+            }
+            else
+            {
+                fRange = 0.0f;
+            }
+            if (pNode->m_nNumParams >= 7)
+            {
+                fTimeout = *(float*)&pNode->m_apParam[6];
+            }
+            else
+            {
+                fTimeout = 0.0f;
+            }
+            if (pNode->m_nNumParams >= 8)
+            {
+                nAnimation = (int)pNode->m_apParam[7];
+            }
+            if (pNode->m_nNumParams >= 9)
+            {
+                nStraightLine = (int)pNode->m_apParam[8];
+            }
+            if (fTimeout > 0.0f)
+            {
+                g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("ForceMoveTo %s\n", m_sTag.CStr());
+                if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+                {
+                    CForcedAction* pForcedAction = new CForcedAction;
+                    pForcedAction->m_nGroupId = pNode->m_nGroupId;
+                    pForcedAction->m_nActionId = ACTION_MOVETOPOINT;
+                    pForcedAction->m_oidTargetArea = GetArea()->m_oidSelf.m_nId;
+                    pForcedAction->m_vTargetLocation = vPosition;
+                    pForcedAction->m_oidTargetObject = oidTarget;
+                    unsigned long nTimeFromNow = g_pAppBase->GetWorldTimer()->GetTimeOfDayFromSeconds(fTimeout);
+                    unsigned long nDaysFromNow = g_pAppBase->GetWorldTimer()->GetCalendarDayFromSeconds(fTimeout);
+                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(nDaysFromNow, nTimeFromNow, m_oidSelf, m_oidSelf, CAIMaster::EVENT_FORCED_ACTION, CAIVariantData(pForcedAction));
+                    AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, nMoveFlags, fRange, -fTimeout, nAnimation, nStraightLine);
+                    return ACTION_COMPLETE;
+                }
+                return ACTION_COMPLETE;
+            }
+            Vector vDelta;
+            vDelta = m_cPositional.m_vPosition - vPosition;
+            if (vDelta * vDelta > fRange * fRange)
+            {
+                unsigned long nStartCell = pGrid->GetCellAtPoint(m_cPositional.m_vPosition.m_fX, m_cPositional.m_vPosition.m_fY, FALSE);
+                unsigned long nEndCell = pGrid->GetCellAtPoint(vPosition.m_fX, vPosition.m_fY, FALSE);
+                if (nStartCell != GRID_CELL_INVALID && nEndCell != GRID_CELL_INVALID)
+                {
+                    if (pTarget && pTarget->AsCCreature())
+                    {
+                        Vector vTarget = pTarget->GetCGameObject_Positional()->m_vPosition;
+                        unsigned long nTargetCell = pGrid->GetCellAtPoint(vTarget.m_fX, vTarget.m_fY, FALSE);
+                        if (nTargetCell != nEndCell)
+                        {
+                            // The target has left its place: go to where it is now when the old place lies too far from it
+                            if (pGrid->EstimateCost(nTargetCell, nEndCell) * 4 > pGrid->EstimateCost(nStartCell, nEndCell))
+                            {
+                                pPathEngine->ResetCreatureCosts();
+                                pPathEngine->ClearPathInfo(&m_cPathInfo);
+                                *(float*)&pNode->m_apParam[0] = vTarget.m_fX;
+                                *(float*)&pNode->m_apParam[1] = vTarget.m_fY;
+                                *(float*)&pNode->m_apParam[2] = vTarget.m_fZ;
+                                nEndCell = nTargetCell;
+                            }
+                        }
+                    }
+                    if (!m_cPathInfo.m_bInitialised)
+                    {
+                        if (CheckHexGrid() && (pGrid->m_pCosts[nStartCell] == PATH_COST_INVALID || pGrid->m_pCosts[nStartCell] == PATH_COST_BLOCKED) &&
+                            (!pGrid->IsNeighbour(nStartCell, nEndCell) || pGrid->m_pCosts[nEndCell] == PATH_COST_CREATURE))
+                        {
+                            // The creature stands on a blocked cell: first go to the nearest open neighbour
+                            Vector vStart = vPosition;
+                            float fNearest = FLT_MAX;
+                            unsigned long nNearestCell = GRID_CELL_INVALID;
+                            int nFlags = 0;
+                            float fJumpRange = MOVE_TO_POINT_JUMP_RANGE;
+                            vStart.m_fZ = 0.0f;
+                            AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, nMoveFlags, fRange, fTimeout, nAnimation, nStraightLine);
+                            for (int i = 0; i < GRID_CELL_NEIGHBOURS; i++)
+                            {
+                                unsigned long nCell = pGrid->GetNeighbourOfCell(nStartCell, i);
+                                if (nCell != GRID_CELL_INVALID && pGrid->m_pCosts[nCell] != PATH_COST_INVALID && pGrid->m_pCosts[nCell] != PATH_COST_BLOCKED && pGrid->m_pCosts[nCell] != PATH_COST_CREATURE)
+                                {
+                                    float fDistance = magnitude(pGrid->GetCenterOfCell(nCell) - vStart);
+                                    if (fDistance < fNearest)
+                                    {
+                                        fNearest = fDistance;
+                                        nNearestCell = nCell;
+                                    }
+                                }
+                            }
+                            if (nNearestCell != GRID_CELL_INVALID)
+                            {
+                                vPosition = pGrid->GetCenterOfCell(nNearestCell);
+                                vPosition.m_fZ = GetArea()->ComputeHeight(vPosition, TRUE, FALSE);
+                                AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, OBJECT_INVALID, nMoveFlags, MOVE_TO_POINT_NEIGHBOUR_RANGE, fTimeout, nAnimation, nStraightLine);
+                                return ACTION_COMPLETE;
+                            }
+                            else
+                            {
+                                float fOrientationX = FLT_MAX;
+                                float fOrientationY = FLT_MAX;
+                                int bTestCreatures = TRUE;
+                                CArea* pArea = GetArea();
+                                AddActionToFront(ACTION_JUMPTOPOINT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &m_cPositional.m_vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &m_cPositional.m_vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &m_cPositional.m_vPosition.m_fZ, ACTION_PARAMETER_TYPE_DWORD, &pArea->m_oidSelf, ACTION_PARAMETER_TYPE_INT, &nFlags, ACTION_PARAMETER_TYPE_FLOAT, &fJumpRange, ACTION_PARAMETER_TYPE_FLOAT, &fOrientationX, ACTION_PARAMETER_TYPE_FLOAT, &fOrientationY, ACTION_PARAMETER_TYPE_INT, &bTestCreatures);
+                                return ACTION_COMPLETE;
+                            }
+                        }
+                        if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 && GetIsHenchman())
+                        {
+                            nMaxNodes = PATH_MAX_NODES_HENCHMAN;
+                        }
+                        if (pPathEngine->InitPathInfo(nStartCell, nEndCell, vPosition, oidTarget, &m_cPathInfo, nMaxNodes, nStraightLine))
+                        {
+                            m_nPathStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+                            if (pPathEngine->FindPath(&m_cPathInfo) == PATHFIND_SUCCESS)
+                            {
+                                m_nPathUpdates = 0;
+                                nResult = WalkUpdateLocation();
+                                if (m_nTurnAnimation == TURN_ANIMATION_NONE)
+                                {
+                                    if (nAnimation >= 0)
+                                    {
+                                        SetAnimation(nAnimation, 1.0f, 0, 0.0f, NULL);
+                                    }
+                                    else
+                                    {
+                                        switch (nMoveFlags)
+                                        {
+                                        default:
+                                            SetWalkAnimation();
+                                            break;
+                                        case 3:
+                                            SetAnimation(ANIMATION_SLOW_RUN, 1.0f, 0, 0.0f, NULL);
+                                            break;
+                                        case 2:
+                                            SetAnimation(ANIMATION_WALK_FAST, 1.0f, 0, 0.0f, NULL);
+                                            break;
+                                        case 1:
+                                            SetAnimation(ANIMATION_RUN, 1.0f, 0, 0.0f, NULL);
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+                                nResult = ACTION_FAILED;
+                            }
+                        }
+                        else
+                        {
+                            nResult = ACTION_FAILED;
+                        }
+                    }
+                    else
+                    {
+                        m_nPathUpdates++;
+                        nResult = WalkUpdateLocation();
+                        if (m_nTurnAnimation == TURN_ANIMATION_NONE)
+                        {
+                            if (nAnimation >= 0)
+                            {
+                                SetAnimation(nAnimation, 1.0f, 0, 0.0f, NULL);
+                            }
+                            else
+                            {
+                                switch (nMoveFlags)
+                                {
+                                default:
+                                    SetWalkAnimation();
+                                    break;
+                                case 3:
+                                    SetAnimation(ANIMATION_SLOW_RUN, 1.0f, 0, 0.0f, NULL);
+                                    break;
+                                case 2:
+                                    SetAnimation(ANIMATION_WALK_FAST, 1.0f, 0, 0.0f, NULL);
+                                    break;
+                                case 1:
+                                    SetAnimation(ANIMATION_RUN, 1.0f, 0, 0.0f, NULL);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CCreature::AIActionMoveToPoint(): Source or destination hex is NULL. Is the grid properly loaded?");
+                    nResult = ACTION_FAILED;
+                }
+            }
+            else
+            {
+                nResult = ACTION_COMPLETE;
+            }
+        }
+        else
+        {
+            nResult = ACTION_FAILED;
+        }
+    }
+    else
+    {
+        nResult = ACTION_FAILED;
+    }
+    if (nResult != ACTION_IN_PROGRESS)
+    {
+        m_fAnimationSpeedRate = 0.0f;
+        SetPauseAnimation(FALSE);
+        pPathEngine->ResetCreatureCosts();
+        pPathEngine->ClearPathInfo(&m_cPathInfo);
+        if (fTimeout < 0.0f && nResult == ACTION_FAILED)
+        {
+            int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
+            float fDelay;
+            if (m_nCombatState)
+            {
+                fDelay = (g_pExoBase->Random() % 11) / 10.0f;
+            }
+            else
+            {
+                fDelay = (g_pExoBase->Random() % 21) / 10.0f + 0.5f;
+            }
+            g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("ForceMoveTo failed %s is waiting %f then trying again\n", m_sTag.CStr(), fDelay);
+            if (pTarget && pTarget->AsCCreature())
+            {
+                vPosition = pTarget->GetPosition();
+            }
+            Vector vDelta;
+            vDelta = m_cPositional.m_vPosition - vPosition;
+            if (vDelta * vDelta > fRange * fRange)
+            {
+                AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, nMoveFlags, fRange, -1.0f, nAnimation, nStraightLine);
+                AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
+            }
+            nResult = ACTION_COMPLETE;
+        }
+        else if (m_nCombatState && nResult == ACTION_FAILED && fTimeout == 0.0f && !GetStatus(STATUS_REFLEXIVE_MOVE) && !GetIsNeutral() &&
+                 (m_pCombatAI->GetIsMoving(TRUE) || m_nCutsceneMove != -1))
+        {
+            int nFlags = 0;
+            Vector vOrientation = m_cPositional.m_vOrientation;
+            int bTestCreatures = FALSE;
+            int bVisualEffect = TRUE;
+            CArea* pArea = GetArea();
+            AddActionToFront(ACTION_JUMPTOPOINT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vPosition.m_fZ, ACTION_PARAMETER_TYPE_DWORD, &pArea->m_oidSelf, ACTION_PARAMETER_TYPE_INT, &nFlags, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_FLOAT, &vOrientation.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vOrientation.m_fY, ACTION_PARAMETER_TYPE_INT, &bTestCreatures, ACTION_PARAMETER_TYPE_INT, &bVisualEffect);
+            return ACTION_COMPLETE;
         }
     }
     return nResult;

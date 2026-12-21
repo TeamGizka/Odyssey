@@ -447,7 +447,7 @@ public:
     Vector m_vIlluminationColor;        // +1008
     CObjectId m_oidBlockingDoor;         // +1020
     CPathInfo m_cPathInfo;              // +1024
-    unsigned char m_pReserved1100[4]; // +1100, not named yet
+    int m_nPathUpdates;                  // +1100, updates of the location since the path was found
     float m_fAnimationSpeed;             // +1104
     float m_fAnimationSpeedTarget;       // +1108
     float m_fAnimationSpeedRate;         // +1112
@@ -599,7 +599,7 @@ public:
     int m_nDrunkOverride;               // +1996
     int m_nReserved2000;                 // +2000
     int m_bEnableOrientationChange;     // +2004
-    unsigned char m_pReserved2008[16];    // +2008, not named yet
+    unsigned char m_pReserved2008[8]; unsigned __int64 m_nPathStartTime; // +2008 not named yet, +2016
 };
 // PC 0x00423D40
 inline int CCreature::GetChi() { return (int)m_fChi; }

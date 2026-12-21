@@ -18,7 +18,7 @@ class CCombatAnimation
 public:
     void RemoveStuntModel(int nStyle);
     void NotifyAnimationDone(char* szAnimation, int bTransition);
-    void StartStyleSwitchAnimations(unsigned int nStyle, unsigned char nStyleLevel, unsigned int nStyleIndex, int bInstant);
+    BOOL StartStyleSwitchAnimations(unsigned int nStyle, unsigned char nStyleLevel, unsigned int nStyleIndex, int bInstant);
     void ResetExcludingMeta(int bResetQueue, int bResetMeta);
     void Reset(int bResetQueue, int bResetMeta);
     int QueueCombatAnimation(CCombatAnimationElement& cElement, int bInstant);
@@ -51,6 +51,7 @@ public:
     void FinishStyleSwitchAnimations(unsigned int nStyle, unsigned char nStyleLevel);
     void FinishKnockdownAnimation();
     void PlayMetaAnimation();
+    void Update();
     void PlayNextAnimationInQueue(int bTransition, float fBlend);
     void PlayDeathAnimation(int nAnimation);
     void CountDownDelay(int bCancel);
@@ -68,7 +69,7 @@ public:
     int m_nDelayTime;                       // +16
     CCombatAdvAnimQueue m_cAdvAnimQueue;    // +20
     CCombatAnimationElement m_cPlayingAnimation; // +732
-    int m_nReserved796;                     // +796, not named yet
+    float m_fAnimationTime;                 // +796, how long the animation at the head has been playing
     int m_nReserved800;                     // +800, not named yet
     unsigned int m_nNewStyle;               // +804, the style of a style switch
     unsigned char m_nNewStyleLevel;         // +808

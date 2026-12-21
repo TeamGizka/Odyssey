@@ -289,6 +289,8 @@ public:
     void UpdateHeartbeatFeedback();
     void StopHeartbeatFeedback();
     void LockCurrentHenchman(int bLock);
+    // PC 0x0043F7A0
+    int GetHenchmanLevelDataPending(int nHenchman) { return nHenchman != 255 ? m_aHenchmen[nHenchman].m_bLevelDataPending : FALSE; }
     // PC 0x0043F7D0
     void SetHenchmanLevelDataPending(int nHenchman, int bPending) { if (nHenchman != 255) { m_aHenchmen[nHenchman].m_bLevelDataPending = bPending; } }
     void DoPassiveSelection();

@@ -144,7 +144,7 @@ public:
 
     void ClearConversationOwnerInObject(unsigned long oidObject);
     BOOL LoadConversation(CResGFF* pGFF, int bLoadReplies);
-    BOOL RemovePlayer(unsigned long oidPlayer);
+    BOOL RemovePlayer(unsigned long oidPlayer); BOOL HasPlayer() { return m_oidPlayer != 0xFFFFFFFF; }
     void SetOwnerForCamera(unsigned long oidOwner);
     CGameObject* GetObject(CGameObject* pOwner, int nIndex, int bSpeaker);
     BOOL CheckScript(CGameObject* pObject, const CExoString& sScript, int bReverseCond, int nDesignerNumber);

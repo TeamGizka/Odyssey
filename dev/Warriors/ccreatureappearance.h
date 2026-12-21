@@ -37,7 +37,7 @@ public:
     BOOL CreateSpawnCrust(int bCreate);
     int InitShadowSets(int bFull);
     int CreateBodyAppearance(int nAppearance);
-    int CreateHeadAppearance(int nAppearance, int nHead);
+    int CreateHeadAppearance(int nHead, int bRandom);
     float GetHeadHeightOffset();
 
     CAnimBaseHead* m_pAnimBase;             // +0
@@ -60,7 +60,7 @@ public:
     unsigned long m_nAnimModFlags;          // +88
     unsigned long m_nAnimGroupsBlocked;     // +92
     float m_fAnimationScale; int m_bKnockbackValid; // +96, +100
-    CExoString GetSkeletonType() { return m_sSkeletonType; } CExoString m_sSkeletonType; // +104, GetSkeletonType PC 0x0046F0C0
+    CExoString GetFloatyHook() { return m_sFloatyHook; } CExoString m_sFloatyHook; // +104, GetFloatyHook PC 0x0046F0C0
     int m_bCanSkipBlock;                    // +116
 };
 

@@ -116,7 +116,7 @@ public:
     C2DA* GetItemsTable() { return m_l2DAs[TWODA_ITEMS]; } C2DA* GetPlaceablesTable() { return m_l2DAs[TWODA_PLACEABLES]; }
     C2DA* GetAppearanceTable() { return m_l2DAs[TWODA_APPEARANCE]; } C2DA* GetProjectileTable() { return m_l2DAs[TWODA_PROJECTILES]; }
     C2DA* GetCamMoveBehaviorTable() { return m_l2DAs[TWODA_CAMMOVEBEHAVIOR]; } C2DA* GetWorldMapInfoTable() { return m_l2DAs[TWODA_WORLDMAPINFO]; }
-    C2DA* GetGlobalsTable() { return m_l2DAs[TWODA_GLOBALS]; }
+    C2DA* GetGlobalsTable() { return m_l2DAs[TWODA_GLOBALS]; } C2DA* GetHeadsTable() { return m_l2DAs[4]; }
     C2DA* GetPowerUpTable() { return m_l2DAs[TWODA_POWERUPITEMS]; }
     C2DA* GetStyleSuperListTable() { return m_l2DAs[TWODA_STYLESUPERLIST]; }
     C2DA* GetQuestXPTable() { return m_l2DAs[TWODA_QUESTXP]; }

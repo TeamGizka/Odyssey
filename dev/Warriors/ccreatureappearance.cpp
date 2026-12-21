@@ -19,21 +19,21 @@
 // The row of an appearance that was not set yet
 #define APPEARANCE_NONE     0xFFFF
 
+// The models of a creature
+#define MODEL_BODY                  255
+#define MODEL_HEAD                  254
+
+// The speeds of an appearance without its own
+#define DEFAULT_ACCELERATION        25.0f
+#define DEFAULT_MAX_SPEED           6.0f
+#define DEFAULT_SNEAK_SPEED         0.7f
+#define DEFAULT_WALK_SPEED          2.0f
+#define DEFAULT_JOG_SPEED           3.0f
+#define DEFAULT_RUN_SPEED           4.0f
+
 // The heights of a creature: a model without a head bone counts as this tall
 #define DEFAULT_CREATURE_HEIGHT     1.5f
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -246,6 +246,272 @@ int CCreatureAppearance::InitShadowSets(int nAppearance)
         pModel->GraftShadowModel(sShadowModel.CStr());
     }
     return EnableFullShadows();
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+//
+
+// PC 0x00450A40
+int CCreatureAppearance::CreateBodyAppearance(int nAppearance)
+{
+    CExoString sSkeleton;
+    CResRef cModel;
+    CExoString sModel;
+    C2DA* pTable = g_pRules->Get2DArrays()->GetAppearanceTable();
+    pTable->GetFLOATEntry(nAppearance, "DRIVEACCL", &m_fRunAcceleration);
+    pTable->GetFLOATEntry(nAppearance, "DriveMaxSpeed", &m_fReserved56);
+    pTable->GetFLOATEntry(nAppearance, "DriveAnimSneak", &m_fCombatSlowSpeed);
+    pTable->GetFLOATEntry(nAppearance, "DriveAnimWalk", &m_fWalkSpeed);
+    pTable->GetFLOATEntry(nAppearance, "DriveAnimJog", &m_fInjuredSpeed);
+    pTable->GetFLOATEntry(nAppearance, "DriveAnimRun", &m_fCombatRunSpeed);
+    pTable->GetINTEntry(nAppearance, "SpinRate", &m_nSpinRate);
+    pTable->GetINTEntry(nAppearance, "AnimModBase", (int*)&m_nAnimModFlags);
+    pTable->GetINTEntry(nAppearance, "AnimGroupsBlocked", (int*)&m_nAnimGroupsBlocked);
+    pTable->GetFLOATEntry(nAppearance, "AnimMoveScale", &m_fAnimationScale);
+    m_fRunSpeed = m_fReserved56;
+    m_fReserved60 = m_fReserved56;
+    if (m_fRunAcceleration == 0.0f)
+    {
+        m_fRunAcceleration = DEFAULT_ACCELERATION;
+    }
+    if (m_fReserved56 == 0.0f)
+    {
+        m_fRunSpeed = m_fReserved60 = m_fReserved56 = DEFAULT_MAX_SPEED;
+    }
+    if (m_fCombatSlowSpeed == 0.0f)
+    {
+        m_fCombatSlowSpeed = DEFAULT_SNEAK_SPEED;
+    }
+    if (m_fWalkSpeed == 0.0f)
+    {
+        m_fWalkSpeed = DEFAULT_WALK_SPEED;
+    }
+    if (m_fInjuredSpeed == 0.0f)
+    {
+        m_fInjuredSpeed = DEFAULT_JOG_SPEED;
+    }
+    if (m_fCombatRunSpeed == 0.0f)
+    {
+        m_fCombatRunSpeed = DEFAULT_RUN_SPEED;
+    }
+    if (m_nAppearance != nAppearance)
+    {
+        pTable->GetCExoStringEntry(nAppearance, "MODELA", &sModel);
+        cModel = sModel;
+        EXOASSERTMSG(cModel.IsValid(), (CExoString("CCreatureAppearance::CreateBodyAppearance(): Bad appearance index ") + CExoString(nAppearance)).CStr());
+
+        m_pAnimBase->UnloadModel(MODEL_BODY);
+        BOOL bLoaded = m_pAnimBase->LoadModel(cModel, MODEL_BODY);
+        EXOASSERTMSG(bLoaded, (CExoString("CCreatureAppearance::CreateBodyAppearance(): Model not found ") + sModel).CStr());
+        m_pAnimBase->SetEnvMap(0, TRUE, "", MODEL_HEAD);
+        m_nAppearance = nAppearance;
+        m_nReserved12 = TRUE;
+        pTable->GetCExoStringEntry(nAppearance, "SKELETON", &sSkeleton);
+        SetSkeletonType(sSkeleton);
+        pTable->GetINTEntry(nAppearance, "CrustSkeleton", &m_nSkeletonRow);
+        float fPersonalSpace;
+        pTable->GetFLOATEntry(nAppearance, "PERSPACE", &fPersonalSpace);
+        m_pAnimBase->m_pModel->SetPersonalSpace(fPersonalSpace);
+        int bPlayDamageAnimations = TRUE;
+        pTable->GetINTEntry(nAppearance, "PlayDamageAnimations", &bPlayDamageAnimations);
+        m_bKnockbackValid = bPlayDamageAnimations;
+        pTable->GetCExoStringEntry(nAppearance, "FloatyHook", &m_sFloatyHook);
+        int nEvadeAI = 0;
+        pTable->GetINTEntry(nAppearance, "EvadeAI", &nEvadeAI);
+        m_bCanSkipBlock = nEvadeAI == 1;
+    }
+    return TRUE;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+//
+
+// PC 0x00451120
+int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
+{
+    CResRef cModel;
+    CExoString sModel;
+    if (nHead < 0)
+    {
+        // The head comes from the neck of the body: the first that fits, or any of them
+        int nNeckSocket;
+        g_pRules->Get2DArrays()->GetAppearanceTable()->GetINTEntry(m_nAppearance, "NeckSocketType", &nNeckSocket);
+        if (nNeckSocket > 0)
+        {
+            int nSocket;
+            int nCount = 0;
+            int nPick = 0;
+            if (bRandom)
+            {
+                for (int i = 0; i < g_pRules->Get2DArrays()->GetHeadsTable()->GetNumRows(); i++)
+                {
+                    g_pRules->Get2DArrays()->GetHeadsTable()->GetINTEntry(i, "SocketType", &nSocket);
+                    if (nNeckSocket == nSocket)
+                    {
+                        nCount++;
+                    }
+                }
+                if (nCount > 0)
+                {
+                    nPick = rand() % nCount;
+                }
+                else
+                {
+                    nPick = -1;
+                }
+            }
+            nCount = 0;
+            for (nHead = 0; nHead < g_pRules->Get2DArrays()->GetHeadsTable()->GetNumRows(); nHead++)
+            {
+                g_pRules->Get2DArrays()->GetHeadsTable()->GetINTEntry(nHead, "SocketType", &nSocket);
+                if (nNeckSocket == nSocket)
+                {
+                    if (!bRandom || nCount == nPick)
+                    {
+                        break;
+                    }
+                    nCount++;
+                }
+            }
+            if (nHead == g_pRules->Get2DArrays()->GetHeadsTable()->GetNumRows())
+            {
+                nHead = -1;
+            }
+        }
+    }
+    if (nHead >= 0 && (m_nReserved12 || m_nHeadAppearance != nHead))
+    {
+        m_nReserved12 = FALSE;
+        g_pRules->Get2DArrays()->GetHeadsTable()->GetCExoStringEntry(nHead, "MODEL", &sModel);
+        cModel = sModel;
+        m_pAnimBase->UnloadModel(MODEL_HEAD);
+        if (cModel.IsValid() && m_pAnimBase->LoadModel(cModel, MODEL_HEAD))
+        {
+            m_pAnimBase->SetEnvMap(0, TRUE, "", MODEL_HEAD);
+            m_nHeadAppearance = nHead;
+            if (nHead >= 0)
+            {
+                int nAnimGroupsBlocked = 0;
+                g_pRules->Get2DArrays()->GetHeadsTable()->GetINTEntry(m_nHeadAppearance, "AnimGroupsBlocked", &nAnimGroupsBlocked);
+                m_nAnimGroupsBlocked |= nAnimGroupsBlocked;
+            }
+        }
+        else
+        {
+            char szMessage[512];
+            if (cModel.IsValid() && stricmp(cModel.GetResRefStr(), "invalid") != 0)
+            {
+                _snprintf(szMessage, sizeof(szMessage), "CCreatureAppearance::CreateHeadAppearance(): Failed to load head model. Missing resource: %s.mdl", cModel.GetResRefStr());
+            }
+            else
+            {
+                _snprintf(szMessage, sizeof(szMessage), "CCreatureAppearance::CreateHeadAppearance(): Failed to load head model. Heads 2da claims there is no head for appearance type %d.", nHead);
+                szMessage[sizeof(szMessage) - 1] = '\0';
+            }
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, szMessage);
+            return FALSE;
+        }
+    }
+    else
+    {
+        m_pAnimBase->SetEnvMap(0, TRUE, "", MODEL_HEAD);
+    }
+    return TRUE;
 }
 
 // PC 0x00451670

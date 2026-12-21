@@ -117,6 +117,13 @@ public:
     int GetHeadFollowUp() { return m_aQueue[m_nHead].m_bFollowUp; }
     float GetHeadBlendTime() { return m_aQueue[m_nHead].m_fBlendTime; }
 
+    int GetNextIndex()
+    {
+        int nIndex = m_nHead + 1;
+        return nIndex >= COMBAT_ANIM_QUEUE_SIZE ? 0 : nIndex;
+    }
+
+
     static int WrapIndex(int nIndex)
     {
         if (nIndex < 0)
