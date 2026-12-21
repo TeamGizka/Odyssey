@@ -77,7 +77,7 @@ public:
           m_nLandAnimation(-1),
           m_nDirection(KNOCKBACK_DIRECTION_BACK),
           m_bMoving(FALSE),
-          m_nReserved92(0)
+          m_fWallFactor(0.0f)
     {
     }
 
@@ -108,7 +108,7 @@ public:
     int m_nDirection;                       // +80, KNOCKBACK_DIRECTION_
     int m_nReserved84;                      // +84, not named yet
     int m_bMoving;                          // +88
-    int m_nReserved92;                      // +92, not named yet
+    float m_fWallFactor;                    // +92
 };
 
 ///////////////////////////////////////////////////////////////////////////////

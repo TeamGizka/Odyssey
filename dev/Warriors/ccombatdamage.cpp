@@ -47,7 +47,7 @@ void CKnockbackInfo::Clean()
     m_nRow = 0;
     m_vDirection = Vector(0.0f, 0.0f, 0.0f);
     m_bMoving = FALSE;
-    m_nReserved92 = 0;
+    m_fWallFactor = 0.0f;
 }
 
 // PC 0x00447990
