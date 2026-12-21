@@ -315,7 +315,7 @@ public:
     float GetMaxMovementSpeed(int bRunning);
     BOOL IsBadlyInjured();
     int DoEvasion(float, float, int);
-    int AddStyleFrom2DA(int, C2DA*);
+    void AddStyleFrom2DA(int, C2DA*);
     BOOL IsPointInActiveCombatAreas(Vector vPoint);
     int SetOverrideBodyMaterial(int);
     int SetOverrideHeadMaterial(int);
@@ -1034,9 +1034,9 @@ inline int CCreature::GetHealth() { return (int)m_fHealth; }
 // PC 0x0040EE80
 inline BOOL CCreature::GetIsStunnedOrKnockedDown() { if (GetStatus(STATUS_STUNNED) || GetStatus(STATUS_KNOCKED_DOWN)) { return TRUE; } return FALSE; }
 // The template values of a creature, from its static resource
-inline int CCreature::GetAppearanceType() { if (m_nAppearance < 0) { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetAppearanceType() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nAppearance; } return m_nAppearance; }
+inline int CCreature::GetAppearanceType() { if (m_nAppearance >= 0) { return m_nAppearance; } EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetAppearanceType() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nAppearance; }
 
-inline int CCreature::GetHeadType() { if (m_nHeadType < 0) { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetHeadType() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nHeadType; } return m_nHeadType; }
+inline int CCreature::GetHeadType() { if (m_nHeadType >= 0) { return m_nHeadType; } EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetHeadType() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nHeadType; }
 inline void CCreature::SetMinimumHealth(int nMinimumHealth) { AurPostString("Setting Min Health", 6, 6, 3.0f); m_nMinimumHealth = nMinimumHealth; }
 inline const Vector& CCreature::GetDecalTint() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetDecalTint() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_vDecalTint; }
 inline unsigned char CCreature::GetGender() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetGender() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nGender; }

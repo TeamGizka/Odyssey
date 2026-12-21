@@ -10734,7 +10734,7 @@ void CCreature::SetCurrentStyleLevel(unsigned char nLevel)
     }
 }
 
-//
+
 //
 //
 //
@@ -10862,6 +10862,175 @@ int CCreature::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bInitialA
         }
     }
     return m_cEffects.ApplyEffect(pEffect, bLoadingGame, bInitialApplication);
+}
+
+// PC 0x004C7AC0
+BOOL CCreature::Load(CResGFF* pRes, CResStruct* pStruct)
+{
+    if (!CGameObject::Load(pRes, pStruct))
+    {
+        return FALSE;
+    }
+    CResStruct cMovement;
+    CResStruct cStats;
+    CResStruct cOther;
+    CResStruct cCombatProb;
+    int bSuccess;
+
+    m_vDesiredOrientation = m_cPositional.m_vOrientation;
+    m_vTargetOrientation = m_cPositional.m_vOrientation;
+    m_bEnableOrientationChange = pRes->ReadFieldINT(pStruct, "EnOrientChange", bSuccess, TRUE);
+    m_bMaterialOverride = pRes->ReadFieldINT(pStruct, "MatOver", bSuccess, 0);
+    m_bUseDefaultDeath = pRes->ReadFieldINT(pStruct, "UseDefaultDeath", bSuccess, TRUE);
+    m_bPlotGiver = pRes->ReadFieldBYTE(pStruct, "PlotGiver", bSuccess, 0);
+    m_bTravelGiver = pRes->ReadFieldBYTE(pStruct, "TravelGiver", bSuccess, 0);
+    m_nPauseType = pRes->ReadFieldINT(pStruct, "PauseType", bSuccess, 1);
+    if (pRes->GetStructFromStruct(&cMovement, pStruct, "Movement"))
+    {
+        m_fAnimationSpeedTarget = pRes->ReadFieldFLOAT(&cMovement, "Speed", bSuccess, 0.0f);
+        m_fAnimationSpeed = pRes->ReadFieldFLOAT(&cMovement, "Strafe", bSuccess, 0.0f);
+    }
+
+    if (!pRes->GetStructFromStruct(&cOther, pStruct, "Other"))
+    {
+        return FALSE;
+    }
+    m_fIlluminationDuration = pRes->ReadFieldFLOAT(&cOther, "IlluminationDuration", bSuccess, 0.0f);
+    if (m_fIlluminationDuration > 0.0f)
+    {
+        m_vIlluminationColor.m_fX = pRes->ReadFieldFLOAT(&cOther, "IlluminationR", bSuccess, 0.0f);
+        m_vIlluminationColor.m_fY = pRes->ReadFieldFLOAT(&cOther, "IlluminationG", bSuccess, 0.0f);
+        m_vIlluminationColor.m_fZ = pRes->ReadFieldFLOAT(&cOther, "IlluminationB", bSuccess, 0.0f);
+    }
+    else
+    {
+        m_vIlluminationColor = Vector(0.0f, 0.0f, 0.0f);
+    }
+    SetAggressivenessValue(pRes->ReadFieldWORD(&cOther, "Aggressiveness", bSuccess, 0));
+    m_bUseDefaultStyleAI = pRes->ReadFieldBYTE(&cOther, "UseDefaultStyleAI", bSuccess, 0);
+    m_nCombatTemplate = pRes->ReadFieldWORD(&cOther, "CombatTemplate", bSuccess, 0);
+    m_nCombatTeam = pRes->ReadFieldWORD(&cOther, "CombatTeam", bSuccess, 0);
+    m_nRecoveryTime = pRes->ReadFieldWORD(&cOther, "RecoveryTime", bSuccess, 0);
+    m_nFavoredMove = pRes->ReadFieldWORD(&cOther, "FavoredMove", bSuccess, 0);
+    m_bObtainPowerUp = pRes->ReadFieldBYTE(&cOther, "ObtainPowerUp", bSuccess, 0);
+    m_nNeutralBehavior = pRes->ReadFieldINT(&cOther, "NeutralBehavior", bSuccess, 0);
+    m_fReserved1936 = pRes->ReadFieldFLOAT(&cOther, "DestAlpha", bSuccess, 1.0f);
+    m_bDisableCombatAIFromScripting = pRes->ReadFieldBYTE(&cOther, "DisableCombatAI", bSuccess, 0);
+    m_pCombatAI->SetAttackPattern(pRes->ReadFieldINT(&cOther, "AttackPattern", bSuccess, 0));
+    m_nOverrideBody = pRes->ReadFieldINT(pStruct, "OverrideBody", bSuccess, 0);
+    m_nOverrideHead = pRes->ReadFieldINT(pStruct, "OverrideHead", bSuccess, 0);
+
+    if (!pRes->GetStructFromStruct(&cCombatProb, &cOther, "CombatProb"))
+    {
+        m_pCombatProbabilities[COMBAT_PROBABILITY_ATTACK] = 0.4f;
+        m_pCombatProbabilities[COMBAT_PROBABILITY_BLOCK] = 0.15f;
+        m_pCombatProbabilities[COMBAT_PROBABILITY_HEAL] = 0.15f;
+        m_pCombatProbabilities[COMBAT_PROBABILITY_MOVE] = 0.2f;
+        m_pCombatProbabilities[COMBAT_PROBABILITY_SWITCH] = 0.05f;
+        m_pCombatProbabilities[COMBAT_PROBABILITY_IDLE] = 0.05f;
+    }
+    else
+    {
+        m_pCombatProbabilities[COMBAT_PROBABILITY_ATTACK] = pRes->ReadFieldFLOAT(&cCombatProb, "Attack", bSuccess, 0.4f);
+        m_pCombatProbabilities[COMBAT_PROBABILITY_BLOCK] = pRes->ReadFieldFLOAT(&cCombatProb, "Block", bSuccess, 0.15f);
+        m_pCombatProbabilities[COMBAT_PROBABILITY_HEAL] = pRes->ReadFieldFLOAT(&cCombatProb, "Heal", bSuccess, 0.15f);
+        m_pCombatProbabilities[COMBAT_PROBABILITY_MOVE] = pRes->ReadFieldFLOAT(&cCombatProb, "Move", bSuccess, 0.2f);
+        m_pCombatProbabilities[COMBAT_PROBABILITY_SWITCH] = pRes->ReadFieldFLOAT(&cCombatProb, "SwitchStyle", bSuccess, 0.05f);
+        m_pCombatProbabilities[COMBAT_PROBABILITY_IDLE] = pRes->ReadFieldFLOAT(&cCombatProb, "Idle", bSuccess, 0.05f);
+    }
+
+    unsigned char nSize = pRes->ReadFieldBYTE(&cOther, "Size", bSuccess, 0);
+    unsigned int nSeed = 0;
+    switch (nSize)
+    {
+    case CREATURE_SIZE_SMALL:
+        m_fReserved1860 = CREATURE_SCALE_SMALL;
+        break;
+    case CREATURE_SIZE_LARGE:
+        m_fReserved1860 = CREATURE_SCALE_LARGE;
+        break;
+    case CREATURE_SIZE_CUSTOM:
+    {
+        for (int i = 0; i < m_sTag.GetLength(); i++)
+        {
+            int nChar = m_sTag[i];
+            nSeed += (_Pow_int(10, i) + 1) * nChar;
+        }
+        m_fReserved1860 = (nSeed % 10) * 0.01f + CREATURE_SCALE_SMALL;
+        break;
+    }
+    default:
+        m_fReserved1860 = 1.0f;
+        break;
+    }
+
+    if (!pRes->GetStructFromStruct(&cStats, pStruct, "Stats"))
+    {
+        return FALSE;
+    }
+    if (!AsCPlayerCreature() || g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_JADEMASTER)
+    {
+        m_nAlignment = pRes->ReadFieldINT(&cStats, "Alignment", bSuccess, 127);
+    }
+    if (!AsCPlayerCreature() || g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW)
+    {
+        m_fChi = pRes->GetFieldType(&cStats, "Chi", 0) == CResGFF::FIELD_INT ? pRes->ReadFieldINT(&cStats, "Chi", bSuccess, 10) : pRes->ReadFieldFLOAT(&cStats, "Chi", bSuccess, 10.0f);
+        m_fHealth = pRes->GetFieldType(&cStats, "Health", 0) == CResGFF::FIELD_INT ? pRes->ReadFieldINT(&cStats, "Health", bSuccess, 10) : pRes->ReadFieldFLOAT(&cStats, "Health", bSuccess, 10.0f);
+        int nFieldType = pRes->GetFieldType(&cStats, "Focus", 0);
+        if (nFieldType == CResGFF::FIELD_FLOAT)
+        {
+            float fFocus = pRes->ReadFieldFLOAT(&cStats, "Focus", bSuccess, 0.0f);
+            m_cFocus.SetStat(fFocus, TRUE);
+        }
+        else if (nFieldType == CResGFF::FIELD_STRUCT)
+        {
+            CResStruct cFocus;
+            pRes->GetStructFromStruct(&cFocus, &cStats, "Focus");
+            m_cFocus.Load(pRes, &cFocus);
+        }
+        m_fDrunk = 0.0f;
+        m_nCharm = pRes->ReadFieldINT(&cStats, "Charm", bSuccess, 0);
+        m_nIntimidate = pRes->ReadFieldINT(&cStats, "Intimidate", bSuccess, 0);
+        m_nIntuition = pRes->ReadFieldINT(&cStats, "Intuition", bSuccess, 0);
+        m_nMinimumHealth = pRes->ReadFieldINT(&cStats, "MinimumHealth", bSuccess, 0);
+        m_nAppearance = pRes->ReadFieldINT(&cStats, "Appearance", bSuccess, -1);
+        m_nHeadType = pRes->ReadFieldINT(&cStats, "HeadType", bSuccess, -1);
+        LoadStyles(pRes, &cStats);
+    }
+
+    int nAnimation = pRes->ReadFieldDWORD(pStruct, "AnimCurrent", bSuccess, (unsigned int)-1);
+    if (nAnimation >= 0)
+    {
+        m_cAnimationController.m_nCurrentAnimation = nAnimation;
+        CAnimationSystem* pAnimationSystem = g_pAppBase->m_pAnimationSystem;
+        CAnimation cAnimation(nAnimation, m_oidSelf, ANIMATION_MODE_CONVERSATION);
+        cAnimation.m_nFlags |= ANIMATION_FLAG_NO_CLEANUP;
+        pAnimationSystem->StoreAnimation(cAnimation);
+    }
+    LoadModelAnimState(pRes, pStruct);
+    if (!AsCPlayerCreature() || g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW)
+    {
+        m_cRandomRewards.m_nXP = pRes->ReadFieldINT(&cStats, "RRewardXP", bSuccess, 0);
+        m_cRandomRewards.m_nSilver = pRes->ReadFieldINT(&cStats, "RRewardSilver", bSuccess, 0);
+        m_cRandomRewards.m_nTreasure = pRes->ReadFieldINT(&cStats, "RRewardTreasure", bSuccess, 0);
+        m_cRandomRewards.m_nPowerUpChance = pRes->ReadFieldINT(&cStats, "RRewardPUpChance", bSuccess, 0);
+        m_cRandomRewards.m_sPowerUpClass = pRes->ReadFieldCExoString(&cStats, "RRewardPUpClass", bSuccess, "");
+        m_cRandomRewards.m_nWeight = pRes->ReadFieldINT(&cStats, "RRewardWeight", bSuccess, 1);
+        m_cRandomRewards.m_nRefresh = pRes->ReadFieldINT(&cStats, "RRewardRefresh", bSuccess, 1);
+        m_cRandomRewards.m_nVictoryAnimation = pRes->ReadFieldINT(&cStats, "RRewardVictoryAnimation", bSuccess, -2);
+        m_cRandomRewards.m_nVictoryMusic = pRes->ReadFieldINT(&cStats, "RRewardVictoryMusic", bSuccess, -2);
+        m_cRandomRewards.m_bWeightOverride = pRes->ReadFieldINT(&cStats, "RRewardWOver", bSuccess, 0);
+        m_cRandomRewards.m_bActive = pRes->ReadFieldINT(&cStats, "RRewardActive", bSuccess, 0);
+        m_bHealthOverride = pRes->ReadFieldDWORD(pStruct, "BHealthOver", bSuccess, 0);
+        m_nHealthOverride = pRes->ReadFieldDWORD(pStruct, "NHealthOver", bSuccess, 0);
+        m_bChiOverride = pRes->ReadFieldDWORD(pStruct, "BChiOver", bSuccess, 0);
+        m_nChiOverride = pRes->ReadFieldDWORD(pStruct, "NChiOver", bSuccess, 0);
+        m_bFocusOverride = pRes->ReadFieldDWORD(pStruct, "BFocusOver", bSuccess, 0);
+        m_nFocusOverride = pRes->ReadFieldDWORD(pStruct, "NFocusOver", bSuccess, 0);
+        m_bDrunkOverride = pRes->ReadFieldDWORD(pStruct, "BDrunkOver", bSuccess, 0);
+        m_nDrunkOverride = pRes->ReadFieldDWORD(pStruct, "NDrunkOver", bSuccess, 0);
+    }
+    return TRUE;
 }
 
 // PC 0x004CA0B0
@@ -13347,176 +13516,7 @@ void CCreature::IlluminationRestore()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
-//
 
 // PC 0x004C3070
 int CCreature::DoEvasion(float fX, float fY, int nInput)
@@ -16624,6 +16624,134 @@ float CCreature::GetMaxMovementSpeed(int bRunning)
     }
 
     return fSpeed * m_fTimeFactor;
+}
+
+// PC 0x004C38C0
+void CCreature::AddStyleFrom2DA(int nRow, C2DA* pStyles)
+{
+    BOOL bLoaded = FALSE;
+    int nStyle;
+    int nValue;
+    float fValue;
+
+    if (pStyles == NULL)
+    {
+        pStyles = new C2DA("henchstyles", FALSE);
+        pStyles->Load2DArray();
+        bLoaded = TRUE;
+    }
+    pStyles->GetINTEntry(nRow, "ID", &nStyle);
+    int nIndex = m_lStyles.num;
+    int nFound = -1;
+    for (int i = 0; i < nIndex; i++)
+    {
+        if ((m_lStyles[i]->IsValid() ? m_lStyles[i]->m_nStyle : m_lStyles[i]->m_nStyle & ~STYLE_FLAG_INVALID) == nStyle && m_lStyles[i]->IsValid())
+        {
+            nFound = i;
+            break;
+        }
+    }
+    if (nFound >= 0)
+    {
+        return;
+    }
+    m_lStyles.SetSize(nIndex + 1);
+    m_lStyles[nIndex] = new CStyleDescriptor;
+    if (pStyles->GetINTEntry(nRow, "ID", &nValue))
+    {
+        m_lStyles[nIndex]->m_nStyle = nValue;
+    }
+    if (pStyles->GetINTEntry(nRow, "LEVEL", &nValue))
+    {
+        m_lStyles[nIndex]->m_nLevel = nValue;
+    }
+    if (pStyles->GetINTEntry(nRow, "SCHOOL", &nValue))
+    {
+        m_lStyles[nIndex]->m_nType = nValue;
+    }
+    m_lStyles[nIndex]->Init(m_lStyles[nIndex]->m_nStyle, m_lStyles[nIndex]->m_nLevel, m_lStyles[nIndex]->m_nType, GetAppearanceType());
+    if (pStyles->GetINTEntry(nRow, "ADVANCEINFO", &nValue))
+    {
+        m_lStyles[nIndex]->m_cAdvanceInfo.SetMovesLearned(nValue);
+    }
+    if (pStyles->GetFLOATEntry(nRow, "HEALTHMOD", &fValue))
+    {
+        m_lStyles[nIndex]->m_fHealthMod = fValue;
+    }
+    if (pStyles->GetFLOATEntry(nRow, "CHIMOD", &fValue))
+    {
+        m_lStyles[nIndex]->m_fChiMod = fValue;
+    }
+    if (pStyles->GetFLOATEntry(nRow, "FOCUSMOD", &fValue))
+    {
+        m_lStyles[nIndex]->m_fFocusMod = fValue;
+    }
+    if (pStyles->GetFLOATEntry(nRow, "DRUNKMOD", &fValue))
+    {
+        m_lStyles[nIndex]->m_fDrunkMod = fValue;
+    }
+    if (pStyles->GetFLOATEntry(nRow, "HEALTHOPP", &fValue))
+    {
+        m_lStyles[nIndex]->m_fHealthDamageModifier = fValue;
+    }
+    if (pStyles->GetFLOATEntry(nRow, "CHIOPP", &fValue))
+    {
+        m_lStyles[nIndex]->m_fChiDamageModifier = fValue;
+    }
+    if (pStyles->GetFLOATEntry(nRow, "FOCUSOPP", &fValue))
+    {
+        m_lStyles[nIndex]->m_fFocusDamageModifier = fValue;
+    }
+    if (pStyles->GetFLOATEntry(nRow, "DRUNKOPP", &fValue))
+    {
+        m_lStyles[nIndex]->m_fDrunkDamageModifier = fValue;
+    }
+    if (pStyles->GetFLOATEntry(nRow, "EFFECTOPP", &fValue))
+    {
+        m_lStyles[nIndex]->m_fEffectDamageModifier = fValue;
+    }
+    if (pStyles->GetFLOATEntry(nRow, "HEALTHBLK", &fValue))
+    {
+        m_lStyles[nIndex]->m_fHealthBlockModifier = fValue;
+    }
+    if (pStyles->GetFLOATEntry(nRow, "CHIBLK", &fValue))
+    {
+        m_lStyles[nIndex]->m_fChiBlockModifier = fValue;
+    }
+    if (pStyles->GetFLOATEntry(nRow, "FOCUSBLK", &fValue))
+    {
+        m_lStyles[nIndex]->m_fFocusBlockModifier = fValue;
+    }
+    if (pStyles->GetFLOATEntry(nRow, "DRUNKBLK", &fValue))
+    {
+        m_lStyles[nIndex]->m_fDrunkBlockModifier = fValue;
+    }
+    if (pStyles->GetFLOATEntry(nRow, "EFFECTBLK", &fValue))
+    {
+        m_lStyles[nIndex]->m_fEffectBlockModifier = fValue;
+    }
+    if (pStyles->GetINTEntry(nRow, "VISUALEFFECT", &nValue))
+    {
+        m_lStyles[nIndex]->m_nVisualEffect = nValue;
+    }
+    if (pStyles->GetINTEntry(nRow, "HEALSPEED", &nValue))
+    {
+        m_lStyles[nIndex]->m_fHealSpeed = nValue;
+    }
+    if (pStyles->GetINTEntry(nRow, "CHIHEALCOST", &nValue))
+    {
+        m_lStyles[nIndex]->m_fChiHealCost = nValue;
+    }
+    if (pStyles->GetFLOATEntry(nRow, "SPEEDMULT", &fValue))
+    {
+        m_lStyles[nIndex]->m_fSpeedMod = fValue;
+    }
+    m_nCurrentStyleIndex = nIndex;
+    if (bLoaded == TRUE)
+    {
+        pStyles->Unload2DArray();
+        delete pStyles;
+    }
 }
 
 // PC 0x004C4600

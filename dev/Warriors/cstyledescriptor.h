@@ -86,7 +86,7 @@ class CStyleAdvanceInfo
 public:
     CStyleAdvanceInfo() { Clear(); }
 
-    void Clear() { m_nMovesLearned = 0; }
+    void Clear() { m_nMovesLearned = 0; } void SetMovesLearned(unsigned long nMoves) { m_nMovesLearned = nMoves; }
 
     unsigned long m_nMovesLearned;
 };

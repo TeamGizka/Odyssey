@@ -92,7 +92,7 @@ public:
     static const int DATALAYOUTFIELD_STARTSIZE;
     static const int DATALAYOUTLIST_STARTSIZE;
 
-    enum { FIELD_BYTE = 0, FIELD_DWORD = 4, FIELD_INT = 5, FIELD_FLOAT = 8, FIELD_INDEX_INVALID = 0xFFFFFFFF };
+    enum { FIELD_BYTE = 0, FIELD_DWORD = 4, FIELD_INT = 5, FIELD_FLOAT = 8, FIELD_STRUCT = 14, FIELD_INDEX_INVALID = 0xFFFFFFFF };
 
     CResGFF();
     CResGFF(unsigned short nResType, char* szFileType, const CResRef& cResRef);
