@@ -31,7 +31,7 @@ CAnimMoveStorage::CAnimMoveStorage()
     m_nNextMove = -1;
     m_nEffectParameter = 0;
     m_nImpactEffect = -1;
-    m_nReserved132 = -1;
+    m_nCrustEffect = -1;
     m_bBreaksSlam = FALSE;
     m_nReserved140 = 0;
     m_fReserved144 = -1.0f;

@@ -3,8 +3,15 @@
 
 #include "exobase.h"
 #include "cobjectid.h"
+#include "../Math3D/math3d.h"
 
 class CCreature;
+
+// The side a creature is knocked to
+#define KNOCKBACK_DIRECTION_BACK            0
+#define KNOCKBACK_DIRECTION_FRONT           1
+#define KNOCKBACK_DIRECTION_RIGHT           2
+#define KNOCKBACK_DIRECTION_LEFT            3
 
 // The damage animations of a creature (the heavy one follows the light one)
 #define DAMAGE_ANIMATION_TYPE_HIT           1
@@ -36,22 +43,28 @@ public:
     CKnockbackInfo(CCreature* pCreature);
 
     void Clean();
-    int ResolveOrientation(int bInstant);
+    void ResolveOrientation(int nDirection);
     float GetTotalAnimLength();
     BOOL UseShortKnockback();
     void SetMoving(int bMoving);
     int ResolveKnockbackDirection(int nDirection);
-    int ResolveKnockbackAnimation(int nAnimation);
+    void ResolveKnockbackAnimation(int nDirection);
     int ApplyKnockbackInRadius(float fRadius, int nDamage, int bAllies);
 
-    unsigned char m_pReserved0[56];         // +0, not named yet
+    int m_nReserved0;                       // +0, not named yet
+    int m_nReserved4;                       // +4, not named yet
+    int m_nReserved8;                       // +8, not named yet
+    int m_nReserved12;                      // +12, not named yet
+    int m_nReserved16;                      // +16, not named yet
+    unsigned char m_pReserved20[24];        // +20, not named yet
+    Vector m_vDirection;                    // +44
     CCreature* m_pCreature;                 // +56
     int m_nKnockbackType;                   // +60
     int m_nReserved64;                      // +64, not named yet
     int m_nGetUpAnimation;                  // +68
-    int m_nKnockbackCount;                  // +72
+    int m_nGetUpType;                       // +72
     int m_nLandAnimation;                   // +76
-    int m_bApplyKnockback;                  // +80
+    int m_nDirection;                       // +80, KNOCKBACK_DIRECTION_
     int m_nReserved84;                      // +84, not named yet
     int m_bMoving;                          // +88
     int m_nReserved92;                      // +92, not named yet

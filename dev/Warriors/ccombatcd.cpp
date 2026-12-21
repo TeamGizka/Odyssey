@@ -38,8 +38,8 @@
 #define FACTION_HOSTILE                 5
 #define FACTION_PASSIVE                 7
 
-#define TARGET_VALIDITY_FRIENDLY        3
-#define TARGET_VALIDITY_NEUTRAL         4
+//
+//
 
 #define STATUS_HELD                     2
 #define STATUS_HELPLESS_HIT             59

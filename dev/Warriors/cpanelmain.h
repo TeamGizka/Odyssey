@@ -286,7 +286,7 @@ class CPanelPaused : public CGuiPanel
 public:
     CPanelPaused(CManagerWarriors* pManager);
 
-    void ResizeHorizontally();
+    void ResizeHorizontally(); void ShowController();
 
     CGuiLabel m_lblPaused;                  // +212
     CGuiLabel m_lblLabel2;                  // +708

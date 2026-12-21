@@ -40,7 +40,7 @@ public:
     int m_nEffectParameter;                 // +120
     int m_nImpactEffect;                    // +124
     int m_nImpactCrust;                     // +128
-    int m_nReserved132;                     // +132, not named yet
+    int m_nCrustEffect;                     // +132
     int m_bBreaksSlam;                      // +136
     int m_nReserved140;                     // +140, not named yet
     float m_fReserved144;                   // +144, not named yet

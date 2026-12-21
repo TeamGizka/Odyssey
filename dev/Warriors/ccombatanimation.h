@@ -22,14 +22,29 @@ public:
     void Reset(int bResetQueue, int bResetMeta);
     int QueueCombatAnimation(CCombatAnimationElement& cElement, int bInstant);
     BOOL IsAnimationPlaying();
-    int PlayGetUpAnimation(int bInstant, int nAnimation);
+    void PlayGetUpAnimation(int bInstant, int nAnimation);
     int GetCurrentAnimationIndex();
     int GetCurrentAnimationType();
     int GetCurrentMoveIndex();
     void PlayReadyAnimation(float fBlend);
-    void RemoveAllOfType(int nType, int bUnused);
+    BOOL RemoveAllOfType(int nType, int bNoAdvance);
     void SoftReset();
     BOOL IsMovementAllowed();
+    CCombatAnimation(CCreature* pCreature);
+    BOOL RemoveMetaAnimation(int nAnimation);
+    BOOL RemoveLastInputBasedMoveAndFollowUp();
+    void CancelPendingStyleSwitches();
+    void PlayAnimationSafe(char* szAnimation, float fSpeed, int nFlags, float fBlend, float fDelay);
+    void AddFollowUpAnimationsToQueue(int nAnimation, unsigned int nStyle, unsigned char nStyleLevel, int nType, int bShared, int nMove);
+    void AddFakeTransitionAnimationsToQueue(int nAnimation, unsigned long nStyle, unsigned char nStyleLevel);
+    int GetMoveType(int nMove, int nAnimation, int nStyle);
+    void FinishCurrentCrustEffects();
+    void PlayDeadAnimation();
+    void FinishStyleSwitchAnimations(unsigned int nStyle, unsigned char nStyleLevel);
+    void FinishKnockdownAnimation();
+    void PlayMetaAnimation();
+    void PlayNextAnimationInQueue(int bTransition, float fBlend);
+    void PlayDeathAnimation(int nAnimation);
     void CountDownDelay(int bCancel);
     void PlayBlockingAnimation(CCombatAnimationElement& cElement);
     void ResetAndRemoveAllOfType(int nType);
@@ -38,12 +53,24 @@ public:
     BOOL IsDelayed() { return m_nDelay != 0 || m_nDelayTime != 0; }
     void PlayDamageAnimation(int nAnimation, int nType, int bInstant, int bLoop);
 
-    unsigned char m_pReserved0[12];         // +0, not named yet
+    CCreature* m_pCreature;                 // +0
+    int m_nDelayLeft;                       // +4
+    int m_nDelayTimeLeft;                   // +8
     int m_nDelay;                           // +12
     int m_nDelayTime;                       // +16
     CCombatAdvAnimQueue m_cAdvAnimQueue;    // +20
-    unsigned char m_pReserved732[92];       // +732, not named yet
+    CCombatAnimationElement m_cPlayingAnimation; // +732
+    int m_nReserved796;                     // +796, not named yet
+    int m_nReserved800;                     // +800, not named yet
+    unsigned int m_nNewStyle;               // +804, the style of a style switch
+    unsigned char m_nNewStyleLevel;         // +808
+    int m_nReserved812;                     // +812, not named yet
+    int m_nReserved816;                     // +816, not named yet
+    int m_bMovementAllowed;                 // +820
     int m_nNeutralAnimation;                // +824
+    int m_nReserved828;                     // +828, not named yet
+    CExoArrayList<int> m_lReserved832;      // +832, not named yet
+    int m_nReserved844;                     // +844, not named yet
 };
 
 #endif

@@ -237,6 +237,7 @@ public:
     unsigned long m_nTagLookupSize;         // +336
     unsigned long m_nTagLookupAllocated;    // +340
     unsigned __int64 m_nStartTime;          // +344
+    int GetChapter() { return m_nReserved416; }
     unsigned __int64 m_nTimePlayed;         // +352
     unsigned int m_nMinCombatDifficulty;    // +360
     unsigned char m_pReserved364[4];        // +364, not named yet

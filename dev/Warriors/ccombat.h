@@ -5,11 +5,32 @@
 #include "ccombatstyles.h"
 #include "cstylestorage.h"
 #include "cstyleanimstorage.h"
+#include "ccombatcd.h"
 
 class CCombatInput;
 class CCombatStyles;
 class CCombatCD;
 class CCutsceneMoveSystem;
+class CPlayerCreature;
+
+///////////////////////////////////////////////////////////////////////////////
+//  CProbabilityModifiers
+//
+//  The modifiers of the decisions of the combat AI (12 bytes): a list for
+//  each combat state, seven entries a row.
+///////////////////////////////////////////////////////////////////////////////
+
+class CProbabilityModifiers
+{
+public:
+    ~CProbabilityModifiers() { m_lModifiers.SetSize(0); }
+
+    void LoadProbabilityModifiers();
+    int GetModifierPriority(int nState, int nRow);
+    int GetModifierProbability(int nState, int nRow, int nTarget);
+
+    CExoArrayList<CExoArrayList<int> > m_lModifiers; // +0
+};
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CCombat
@@ -24,12 +45,27 @@ public:
     CCombat();
     ~CCombat();
 
-    int GetMoveCrustEffect(int nAnimation, unsigned int nStyle);
+    void Update();
+    void ResetCombatSystem(); int GetSignalBlockBroken() { return m_bSignalBlockBroken; }
+    BOOL CheckSelectNewTarget();
+    // PC 0x0043F600
+    void StopCollisionCheck(CObjectId oidAttacker) { m_pCombatCD->StopCollisionCheck(oidAttacker); }
+    // PC 0x0043F410
+    const char* GetMoveName(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_sAnim.CStr() : NULL;
+    }
+    // PC 0x0043F4C0
+    int GetMoveCrustEffect(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nCrustEffect : 0;
+    }
     void DisableCombatAI(int bDisable);
     int GetMoveBlockAmount(int nAnimation, unsigned int nStyle);
     BOOL IsStyleHidden(unsigned int nStyle);
     int GetMoveType(int nAnimation, unsigned int nStyle);
-    void DeactivatePlayerCombatAreas(int bAll); unsigned short GetCombatState();
+    void DeactivatePlayerCombatAreas(int bStopFight);
+    unsigned short GetCombatState();
     // PC 0x004367B0
     int GetMoveAIMoveType(int nAnimation, unsigned int nStyle)
     {
@@ -173,16 +209,17 @@ public:
         return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_cImpactScript.GetResRefStr() : NULL;
     }
 
-    unsigned char m_pReserved0[8];          // +0, not named yet
+    int m_nReserved0;                       // +0, not named yet
+    int m_nReserved4;                       // +4, not named yet
     CCombatInput* m_pCombatInput;           // +8
     CCombatStyles* m_pCombatStyles;         // +12
     CCombatCD* m_pCombatCD;                 // +16
     CCutsceneMoveSystem* m_pCutsceneMoveSystem; // +20
     CExoString m_sReserved24;               // +24, not named yet
-    unsigned char m_pReserved36[4];         // +36, not named yet
+    int m_nReserved36;                      // +36, not named yet
     int m_nMonitoredButton;                 // +40
     int m_bSignalBlockBroken;               // +44
-    unsigned char m_pReserved48[12];        // +48, not named yet
+    CProbabilityModifiers m_cProbabilityModifiers; // +48
 };
 
 #endif

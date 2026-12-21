@@ -11116,7 +11116,7 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, int bAlterna
         case 5:
             *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN;
             *pnType = 0;
-            m_pKnockbackInfo->m_bApplyKnockback = FALSE;
+            m_pKnockbackInfo->m_nDirection = KNOCKBACK_DIRECTION_BACK;
             break;
         case 6:
             *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN;
@@ -11124,7 +11124,7 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, int bAlterna
         case 7:
             *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN_BACK;
             *pnType = 0;
-            m_pKnockbackInfo->m_bApplyKnockback = FALSE;
+            m_pKnockbackInfo->m_nDirection = KNOCKBACK_DIRECTION_BACK;
             break;
         case 8:
             if (bAlternate)

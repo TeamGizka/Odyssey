@@ -94,6 +94,14 @@ public:
     void RecalculateEndOfQueue();
     BOOL ResynchAnimQueue();
 
+    int GetHeadAnimation() { return m_aQueue[m_nHead].m_nAnimation; }
+    int GetHeadMove() { return m_aQueue[m_nHead].m_nReserved4; }
+    int GetHeadStyle() { return m_aQueue[m_nHead].m_nStyle; }
+    unsigned char GetHeadStyleLevel() { return m_aQueue[m_nHead].m_nStyleLevel; }
+    float GetHeadSpeed() { return m_aQueue[m_nHead].m_fSpeed; }
+    int GetHeadType() { return m_aQueue[m_nHead].m_nType; }
+    int GetHeadTransition() { return m_aQueue[m_nHead].m_bTransition; }
+
     static int WrapIndex(int nIndex)
     {
         if (nIndex < 0)
