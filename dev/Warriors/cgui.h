@@ -31,7 +31,7 @@ class CGuiMouseInfo
 public:
     CGuiMouseInfo();
 
-    short Update(const CActionTrigger* pTrigger);
+    void Update(const CActionTrigger* pTrigger);
     void DoMouseEvents();
     static void ReleaseMouse(CGuiObject* pObject);
     void GetGUILocalCoords(CGuiObject* pObject, int& nX, int& nY);
@@ -52,17 +52,17 @@ public:
     int m_nCursor;
     int m_nLastCursor;
     CGuiObject* m_pMouseOver;
-    unsigned long m_bLeftClick : 1;
+    union { struct { unsigned long m_bLeftClick : 1;
     unsigned long m_bRightClick : 1;
     unsigned long m_bMiddleClick : 1;
     unsigned long m_bDoubleClick : 1;
     unsigned long m_bWheelEvent : 1;
     unsigned long m_bMouseEnter : 1;
-    unsigned long m_nMouseFlagsUnused : 26;
-    unsigned long m_bLeftRelease : 1;
+    unsigned long m_nMouseFlagsUnused : 26; }; unsigned long m_nMouseEvents; };
+    union { struct { unsigned long m_bLeftRelease : 1;
     unsigned long m_bRightRelease : 1;
     unsigned long m_bMiddleRelease : 1;
-    unsigned long m_nReleaseFlagsUnused : 29;
+    unsigned long m_nReleaseFlagsUnused : 29; }; unsigned long m_nReleaseEvents; };
     int m_nButtons;
     int m_nWheel;
     int m_nButtonEvent;
@@ -176,7 +176,7 @@ public:
         m_fAlpha = max(min(fAlpha, 1.0f), 0.0f);
     }
 
-    void SetDeleteTimer(float fDelay) { m_fDeleteTimer = fDelay; } void SetStopsGameDrawing(int bStopsGameDrawing) { m_bStopsGameDrawing = bStopsGameDrawing; SetVisible(m_bVisible); } void SetWantsInput(int bWantsInput) { m_bWantsInput = bWantsInput; SetVisible(m_bVisible); }
+    void SetDeleteTimer(float fDelay) { m_fDeleteTimer = fDelay; } void ClearExitState() { m_bToBeDeleted = FALSE; m_nExitState = 0; } void SetStopsGameDrawing(int bStopsGameDrawing) { m_bStopsGameDrawing = bStopsGameDrawing; SetVisible(m_bVisible); } void SetWantsInput(int bWantsInput) { m_bWantsInput = bWantsInput; SetVisible(m_bVisible); }
 
     static const unsigned char m_nDefaultExitState;
 
@@ -261,7 +261,7 @@ public:
         }
         m_nGuiSounds = 0;
     }
-    int HandleInputEvent(const CActionTrigger* pTrigger);
+    void HandleInputEvent(const CActionTrigger* pTrigger);
     void Draw(float fElapsed);
 
     static CExoString FULLSCREEN_BGS[GUI_FULLSCREEN_BG_COUNT];

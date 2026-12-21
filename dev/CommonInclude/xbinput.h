@@ -275,7 +275,7 @@ public:
         }
         return 0.0f;
     }
-
+    BOOL GetKeyDown(int nKey) { return m_aKeyState[nKey] & 0x80; } BOOL GetKeyPressed(int nKey) { return GetKeyDown(nKey) && !(m_aLastKeyState[nKey] & 0x80); }
     unsigned char m_aKeyState[256];         // +0
     unsigned char m_aLastKeyState[256];     // +256
     DIMOUSESTATE m_cLastMouseState;         // +512

@@ -14,6 +14,24 @@
 #include "ctutorial.h"
 #include "cobjectid.h"
 #include "../Aurora/aurrenderdx.h"
+#include "../Aurora/aurora.h"
+#include "cappbase.h"
+#include "cguimanager.h"
+#include "cpanelhelpbar.h"
+
+#define LAST_MOUSE_BUTTON           2
+#define GUIEVENT_RSTICK_LEFT        19
+#define GUIEVENT_RSTICK_RIGHT       23
+
+extern int MouseX;
+extern int MouseY;
+extern int MouseXold;
+extern int MouseYold;
+extern int WindowActive;
+extern HWND g_hWnd;
+extern float g_ScrXScale;
+extern float g_ScrYScale;
+extern int g_ltiShowHud;
 
 // The cursors of the executable for the screen heights
 #define CURSOR_LARGE                2
@@ -463,24 +481,6 @@ void CGuiPanel::Draw(float fElapsed)
         }
     }
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1548,7 +1548,85 @@ CGuiPanel* CGuiManager::PopModalPanel()
     DetermineNeedToDraw();
     return pPanel;
 }
-// TODO 0x0051CEA0 CGuiMouseInfo::Update
+// PC 0x0051CEA0
+void CGuiMouseInfo::Update(const CActionTrigger* pTrigger)
+{
+    float fScaleX = 1.0f / g_ScrXScale;
+    float fScaleY = 1.0f / g_ScrYScale;
+    POINT cPoint;
+    WINDOWINFO cInfo;
+    GetCursorPos(&cPoint);
+    GetWindowInfo(g_hWnd, &cInfo);
+    MouseXold = MouseX;
+    MouseYold = MouseY;
+    MouseX = cPoint.x - cInfo.rcClient.left;
+    MouseY = cPoint.y - cInfo.rcClient.top;
+    m_nX = (int)(MouseX * fScaleX);
+    m_nY = (int)(MouseY * fScaleY);
+    if (m_nCursor == 0 && WindowActive && !g_pAppBase->m_bGamePaused)
+    {
+        SetCursorPos(m_nLastX, m_nLastY);
+    }
+
+    m_nReleaseEvents = 0;
+    m_nMouseEvents = 0;
+    if (MouseX != MouseXold || MouseY != MouseYold)
+    {
+        CAppBase* pAppBase = g_pAppBase;
+        pAppBase->m_nFadeEndTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+        m_bMouseEnter = TRUE;
+    }
+    if (pTrigger != NULL)
+    {
+        for (int nButton = 0; nButton <= LAST_MOUSE_BUTTON; nButton++)
+        {
+            switch (pTrigger[nButton].m_nState)
+            {
+            case 1:
+                m_nMouseEvents |= 1 << nButton;
+                break;
+            case 2:
+                m_nReleaseEvents |= 1 << nButton;
+                break;
+            case 3:
+                m_nButtons |= 1 << nButton;
+                break;
+            }
+        }
+        m_nWheel = pTrigger[3].m_nState + pTrigger[4].m_nState;
+        if (m_nWheel)
+        {
+            m_bWheelEvent = TRUE;
+        }
+
+        CXbInput* pInput = &g_pAppBase->m_cXbInput;
+        m_nButtonEvent = 0;
+        if ((pInput->m_aKeyState[DIK_LSHIFT] | pInput->m_aKeyState[DIK_RSHIFT]) & 0x80)
+        {
+            m_nButtonEvent = 1;
+        }
+        if ((pInput->m_aKeyState[DIK_LCONTROL] | pInput->m_aKeyState[DIK_RCONTROL]) & 0x80)
+        {
+            m_nButtonEvent |= 2;
+        }
+        if ((pInput->m_aKeyState[DIK_LMENU] | pInput->m_aKeyState[DIK_RMENU]) & 0x80)
+        {
+            m_nButtonEvent |= 4;
+        }
+    }
+
+    if (m_nMouseEvents | m_nReleaseEvents)
+    {
+        if (g_pMouseCapture != NULL)
+        {
+            m_pMouseOver = g_pMouseCapture->AsCGuiPanel();
+        }
+        else
+        {
+            g_pAppBase->m_pGuiManager->HitCheckMouse(m_nX, m_nY, (CGuiPanel**)&m_pMouseOver);
+        }
+    }
+}
 // PC 0x0051C120
 void CGuiMouseInfo::DoMouseEvents()
 {
@@ -1759,6 +1837,470 @@ inline CGuiMouseInfo::CGuiMouseInfo()
     m_nLastY = g_nScreenHeight >> 1;
 }
 
+// PC 0x0051DA90
+void CGuiManager::HandleInputEvent(const CActionTrigger* pTrigger)
+{
+    m_MouseInfo.Update(pTrigger);
+    m_MouseInfo.DoMouseEvents();
+    for (int nAction = 0; nAction < NUM_GUI_ACTIONS + 2; nAction++)
+    {
+        int nEvent;
+        int nValue;
+        if (nAction == NUM_GUI_ACTIONS)
+        {
+            nEvent = GUIEVENT_PAGE_UP;
+            if (g_pAppBase->m_cXbInput.GetKeyPressed(DIK_PRIOR))
+            {
+                nValue = 1;
+            }
+            else if (g_pAppBase->m_cXbInput.GetKeyDown(DIK_PRIOR))
+            {
+                nValue = 3;
+            }
+            else
+            {
+                continue;
+            }
+        }
+        else if (nAction == NUM_GUI_ACTIONS + 1)
+        {
+            nEvent = GUIEVENT_PAGE_DOWN;
+            if (g_pAppBase->m_cXbInput.GetKeyPressed(DIK_NEXT))
+            {
+                nValue = 1;
+            }
+            else if (g_pAppBase->m_cXbInput.GetKeyDown(DIK_NEXT))
+            {
+                nValue = 3;
+            }
+            else
+            {
+                continue;
+            }
+        }
+        else
+        {
+            nValue = pTrigger[nAction].m_nState;
+            if (nValue == 0)
+            {
+                continue;
+            }
+        }
+        if (nAction < NUM_GUI_ACTIONS)
+        {
+            nEvent = nAction;
+            if (nAction == 27)
+            {
+                switch (nValue)
+                {
+                case -3:
+                case -2:
+                case -1:
+                    nEvent = GUIEVENT_DOWN;
+                    break;
+                case 1:
+                case 2:
+                case 3:
+                    nEvent = GUIEVENT_UP;
+                    break;
+                }
+            }
+            else if (nAction == 15)
+            {
+                switch (nValue)
+                {
+                case -3:
+                case -2:
+                case -1:
+                    nEvent = GUIEVENT_LEFT;
+                    break;
+                case 1:
+                case 2:
+                case 3:
+                    nEvent = GUIEVENT_RIGHT;
+                    break;
+                }
+            }
+            else if (nAction == 28)
+            {
+                switch (nValue)
+                {
+                case -3:
+                case -2:
+                case -1:
+                    nEvent = GUIEVENT_RSTICK_DOWN;
+                    break;
+                case 1:
+                case 2:
+                case 3:
+                    nEvent = GUIEVENT_RSTICK_UP;
+                    break;
+                }
+            }
+            else if (nAction == 16)
+            {
+                switch (nValue)
+                {
+                case -3:
+                case -2:
+                case -1:
+                    nEvent = GUIEVENT_RSTICK_LEFT;
+                    break;
+                case 1:
+                case 2:
+                case 3:
+                    nEvent = GUIEVENT_RSTICK_RIGHT;
+                    break;
+                }
+            }
+        }
+        InputEventPassThrough(nEvent, nValue);
+
+        int nModal = m_lModalStack.num;
+        while (nModal > 0)
+        {
+            nModal--;
+            CGuiPanel* pPanel = m_lModalStack[nModal];
+            if (pPanel->m_bDrawControls || pPanel->GetVisible())
+            {
+                pPanel->HandleInputEvent(nEvent, nValue);
+                goto Handled;
+            }
+        }
+        {
+            // the panels are copied: one may be removed by the event
+            CExoArrayList<CGuiPanel*> lPanels;
+            for (int nPanel = 0; nPanel < m_lPanels.num; nPanel++)
+            {
+                if (GetPosInModalStack(m_lPanels[nPanel]) < 0)
+                {
+                    lPanels.Add(m_lPanels[nPanel]);
+                }
+            }
+            for (int nPanel = 0; nPanel < lPanels.num; nPanel++)
+            {
+                if (m_lPanels.IndexOf(lPanels[nPanel]) != -1)
+                {
+                    CGuiPanel* pPanel = lPanels[nPanel];
+                    if (pPanel->m_bDrawControls || pPanel->GetVisible())
+                    {
+                        pPanel->HandleInputEvent(nEvent, nValue);
+                    }
+                }
+            }
+        }
+
+Handled:
+        for (int nPanel = m_lPanels.num - 1; nPanel >= 0; nPanel--)
+        {
+            if (nPanel >= m_lPanels.num)
+            {
+                nPanel = m_lPanels.num - 1;
+            }
+            if (!m_lPanels[nPanel]->m_bToBeDeleted)
+            {
+                if (m_lPanels[nPanel]->m_nExitState == CGuiPanel::EXITSTATE_DELETE)
+                {
+                    CGuiPanel* pPanel = m_lPanels[nPanel];
+                    RemovePanel(m_lPanels[nPanel]);
+                    delete pPanel;
+                }
+                else if (m_lPanels[nPanel]->m_nExitState)
+                {
+                    m_lPanels[nPanel]->ClearExitState();
+                    RemovePanel(m_lPanels[nPanel]);
+                }
+            }
+        }
+    }
+}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x0051E090
+void CGuiManager::Draw(float fElapsed)
+{
+    int nPanel;
+    m_MouseInfo.Update(NULL);
+    m_MouseInfo.DoMouseEvents();
+    g_ltiShowHud = TRUE;
+    AurMakeCurrent();
+    AurGUIStartLayer();
+    CGuiListBox::UpdateArrowPulsing(fElapsed);
+    CGuiDrawable::UpdatePulsing(fElapsed);
+    if (m_nBackgroundPanels > 0)
+    {
+        DrawPCBG(fElapsed);
+    }
+
+    for (nPanel = 0; nPanel < m_lPanels.num; nPanel++)
+    {
+        CGuiPanel* pPanel = m_lPanels[nPanel];
+        if (pPanel != NULL)
+        {
+            if (pPanel->m_bGrabsInput && GetPosInModalStack(pPanel) == -1)
+            {
+                if (pPanel->GetVisible() && g_ltiShowHud)
+                {
+                    pPanel->Draw(fElapsed);
+                }
+                pPanel->Update(fElapsed);
+            }
+        }
+        else
+        {
+            EXOWARNING(FALSE, "CGuiManager::Draw - Panel has been deleted before being removed from GUI manager");
+            m_lPanels.DelIndex(nPanel);
+            nPanel--;
+        }
+    }
+
+    //
+    //
+    //
+    for (nPanel = 0; nPanel < m_lModalStack.num; nPanel++)
+    {
+        CGuiPanel* pPanel = m_lModalStack[nPanel];
+        if (pPanel != NULL)
+        {
+            if (pPanel->m_bGrabsInput)
+            {
+                if (pPanel->GetVisible() && g_ltiShowHud)
+                {
+                    pPanel->Draw(fElapsed);
+                }
+                pPanel->Update(fElapsed);
+            }
+        }
+        else
+        {
+            EXOWARNING(FALSE, "CGuiManager::Draw - Panel has been deleted before being removed from GUI manager");
+            m_lModalStack.DelIndex(nPanel);
+            nPanel--;
+        }
+    }
+
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    for (nPanel = 0; nPanel < m_lPanels.num; nPanel++)
+    {
+        CGuiPanel* pPanel = m_lPanels[nPanel];
+        if (pPanel != NULL)
+        {
+            if (!pPanel->m_bGrabsInput && pPanel != AsWarriorsManager()->GetHelpBar())
+            {
+                if (GetPosInModalStack(pPanel) == -1 && pPanel->GetVisible() && g_ltiShowHud)
+                {
+                    pPanel->Draw(fElapsed);
+                }
+
+                pPanel->Update(fElapsed);
+            }
+        }
+        else
+        {
+            EXOWARNING(FALSE, "CGuiManager::Draw - Panel has been deleted before being removed from GUI manager");
+            m_lPanels.DelIndex(nPanel);
+            nPanel--;
+        }
+    }
+
+    //
+    //
+    //
+    for (nPanel = 0; nPanel < m_lModalStack.num; nPanel++)
+    {
+        CGuiPanel* pPanel = m_lModalStack[nPanel];
+        if (pPanel != NULL)
+        {
+            if (!pPanel->m_bGrabsInput)
+            {
+                if (pPanel->GetVisible() && g_ltiShowHud)
+                {
+                    pPanel->Draw(fElapsed);
+                }
+                pPanel->Update(fElapsed);
+            }
+        }
+        else
+        {
+            EXOWARNING(FALSE, "CGuiManager::Draw - Panel has been deleted before being removed from GUI manager");
+            m_lModalStack.DelIndex(nPanel);
+            nPanel--;
+        }
+    }
+
+    CGuiPanel* pHelpBar = AsWarriorsManager()->GetHelpBar();
+    if (pHelpBar != NULL)
+    {
+        if (pHelpBar->GetVisible() && g_ltiShowHud)
+        {
+            pHelpBar->Draw(fElapsed);
+        }
+        pHelpBar->Update(fElapsed);
+    }
+
+    for (nPanel = m_lPanels.num - 1; nPanel >= 0; nPanel--)
+    {
+        if (nPanel >= m_lPanels.num)
+        {
+            nPanel = m_lPanels.num - 1;
+        }
+        CGuiPanel* pPanel = m_lPanels[nPanel];
+        if (pPanel->m_nExitState == CGuiPanel::EXITSTATE_DELETE)
+        {
+            RemovePanel(pPanel);
+            delete pPanel;
+        }
+        else if (pPanel->m_nExitState)
+        {
+            pPanel->ClearExitState();
+            RemovePanel(pPanel);
+        }
+    }
+
+    if (CGuiMouseInfo::g_pCursor != NULL && m_MouseInfo.m_nCursor)
+    {
+        CGuiMouseInfo::g_pCursor->Draw(fElapsed);
+    }
+    AurGUIStopLayer();
+}
 CGuiObject* CGuiMouseInfo::g_pMouseCapture;
 CGuiBorder* CGuiMouseInfo::g_pCursor;
 

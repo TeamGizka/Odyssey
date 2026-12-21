@@ -3741,6 +3741,12 @@ void CGuiListBox::OrganizeControls()
         nTop += nItemSpace;
     }
 }
+//
+//
+//
+//
+//
+//
 // PC 0x005248A0
 void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
 {
@@ -3800,60 +3806,77 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
         return;
     }
 
-    switch (nEvent)
+    if (nEvent == GUIEVENT_SCROLL_UP)
     {
-    case GUIEVENT_SCROLL_UP:
         nParam = -1;
-    case GUIEVENT_UP:
-        if (nParam == 1 || nParam == -1)
-        {
-            if (m_nSelectedItem == -1)
-            {
-                if (m_bScrollOnly)
-                {
-                    bChanged = m_nTopVisibleItem != 0;
-                    m_nTopVisibleItem = max(m_nTopVisibleItem - 1, 0);
-                    OrganizeControls();
-                }
-                else if (m_lItems.num != 0)
-                {
-                    SetSelectedControl(0, FALSE);
-                    bChanged = TRUE;
-                }
-            }
-            else if (IsOversized())
-            {
-                bChanged = m_nScrollPosition != 1;
-                m_nScrollPosition = max(m_nScrollPosition - 1, 1);
-                OrganizeOversized();
-            }
-            else if (m_nSelectedItem > 0)
-            {
-                SetSelectedControl(m_nSelectedItem - 1, TRUE);
-                bChanged = TRUE;
-            }
-            else if (m_bLooping && m_lItems.num > 1)
-            {
-                SetSelectedControl(m_lItems.num - 1, TRUE);
-                if (m_pParent && m_pParent->AsCGuiPanel())
-                {
-                }
-                bChanged = TRUE;
-            }
-        }
-        break;
-    case GUIEVENT_SCROLL_DOWN:
+    }
+    else if (nEvent == GUIEVENT_SCROLL_DOWN)
+    {
         nParam = 1;
-    case GUIEVENT_DOWN:
-        if (nParam == 1 || nParam == -1)
+    }
+
+    if (nEvent == GUIEVENT_PAGE_UP && nParam == 1)
+    {
+        if (IsOversized())
+        {
+            bChanged = m_nScrollPosition != 1;
+            m_nScrollPosition = max(1, m_nScrollPosition - (int)m_fScrollStep);
+            OrganizeOversized();
+        }
+        else
+        {
+            short nTop = max(m_nTopVisibleItem - m_nVisibleItems, 0);
+            short nSelected = m_nSelectedItem - m_nTopVisibleItem + nTop;
+            bChanged = m_nTopVisibleItem != 0;
+            m_nTopVisibleItem = nTop;
+            SetSelectedControl(nSelected, FALSE);
+        }
+    }
+    else if (nEvent == GUIEVENT_PAGE_DOWN && nParam == 1)
+    {
+        if (IsOversized())
+        {
+            bChanged = m_nScrollPosition != GetNumSegments();
+            m_nScrollPosition = min(GetNumSegments(), m_nScrollPosition + (int)m_fScrollStep);
+            OrganizeOversized();
+        }
+        else
+        {
+            short nTop = min(m_nVisibleItems + m_nTopVisibleItem, max(m_lItems.num - m_nVisibleItems, 0));
+            short nSelected = min(m_nSelectedItem - m_nTopVisibleItem + nTop, m_lItems.num - 1);
+            bChanged = nTop != m_nTopVisibleItem;
+            m_nTopVisibleItem = nTop;
+            SetSelectedControl(nSelected, FALSE);
+        }
+    }
+    else if (nEvent == GUIEVENT_SLIDER_CHANGED)
+    {
+        if (IsOversized())
+        {
+            int nPosition = nParam / (m_nVisibleHeight / (int)m_fScrollStep) + 1;
+            bChanged = m_nScrollPosition != nPosition;
+            m_nScrollPosition = min(GetNumSegments(), nPosition);
+            OrganizeOversized();
+        }
+        else
+        {
+            short nTop = min(nParam, max(m_lItems.num - m_nVisibleItems, 0));
+            short nSelected = m_nSelectedItem - m_nTopVisibleItem + nTop;
+            m_nTopVisibleItem = nTop;
+            SetSelectedControl(nSelected, FALSE);
+        }
+        nParam = 0;
+    }
+    else if (nParam == 1 || nParam == -1)
+    {
+        if (nEvent == GUIEVENT_DOWN || nEvent == GUIEVENT_SCROLL_DOWN)
         {
             if (m_nSelectedItem == -1)
             {
                 if (m_bScrollOnly)
                 {
-                    int nMax = max(m_lItems.num - m_nVisibleItems, 0);
-                    bChanged = m_nTopVisibleItem != nMax;
-                    m_nTopVisibleItem = min(m_nTopVisibleItem + 1, nMax);
+                    bChanged = m_nTopVisibleItem != max(m_lItems.num - m_nVisibleItems, 0);
+                    m_nTopVisibleItem = min(m_nTopVisibleItem + 1, max(m_lItems.num - m_nVisibleItems, 0));
                     OrganizeControls();
                 }
                 else if (m_lItems.num != 0)
@@ -3882,65 +3905,42 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
                 bChanged = TRUE;
             }
         }
-        break;
-    case GUIEVENT_SLIDER_CHANGED:
-        if (IsOversized())
+        else if (nEvent == GUIEVENT_UP || nEvent == GUIEVENT_SCROLL_UP)
         {
-            int nPosition = nParam / (m_nVisibleHeight / (int)m_fScrollStep) + 1;
-            bChanged = m_nScrollPosition != nPosition;
-            m_nScrollPosition = min(GetNumSegments(), nPosition);
-            OrganizeOversized();
-        }
-        else
-        {
-            short nTop = min(nParam, max(m_lItems.num - m_nVisibleItems, 0));
-            int nOffset = m_nSelectedItem - m_nTopVisibleItem;
-            m_nTopVisibleItem = nTop;
-            SetSelectedControl(nTop + nOffset, FALSE);
-        }
-        nParam = 0;
-        break;
-    case GUIEVENT_PAGE_UP:
-        if (nParam == 1)
-        {
-            if (IsOversized())
+            if (m_nSelectedItem == -1)
+            {
+                if (m_bScrollOnly)
+                {
+                    bChanged = m_nTopVisibleItem != 0;
+                    m_nTopVisibleItem = max(m_nTopVisibleItem - 1, 0);
+                    OrganizeControls();
+                }
+                else if (m_lItems.num != 0)
+                {
+                    SetSelectedControl(0, FALSE);
+                    bChanged = TRUE;
+                }
+            }
+            else if (IsOversized())
             {
                 bChanged = m_nScrollPosition != 1;
-                m_nScrollPosition = max(m_nScrollPosition - (int)m_fScrollStep, 1);
+                m_nScrollPosition = max(1, m_nScrollPosition - 1);
                 OrganizeOversized();
             }
-            else
+            else if (m_nSelectedItem > 0)
             {
-                short nTop = m_nTopVisibleItem;
-                int nOffset = m_nSelectedItem - nTop;
-                m_nTopVisibleItem = max(nTop - m_nVisibleItems, 0);
-                bChanged = nTop != 0;
-                SetSelectedControl(m_nTopVisibleItem + nOffset, FALSE);
+                SetSelectedControl(m_nSelectedItem - 1, TRUE);
+                bChanged = TRUE;
+            }
+            else if (m_bLooping && m_lItems.num > 1)
+            {
+                SetSelectedControl(m_lItems.num - 1, TRUE);
+                if (m_pParent && m_pParent->AsCGuiPanel())
+                {
+                }
+                bChanged = TRUE;
             }
         }
-        break;
-    case GUIEVENT_PAGE_DOWN:
-        if (nParam == 1)
-        {
-            if (IsOversized())
-            {
-                bChanged = m_nScrollPosition != GetNumSegments();
-                m_nScrollPosition = min(GetNumSegments(),
-                                        m_nScrollPosition + (int)m_fScrollStep);
-                OrganizeOversized();
-            }
-            else
-            {
-                short nTop = min(m_nTopVisibleItem + m_nVisibleItems,
-                                 max(m_lItems.num - m_nVisibleItems, 0));
-                int nSelected = min(nTop + m_nSelectedItem - m_nTopVisibleItem,
-                                    m_lItems.num - 1);
-                bChanged = nTop != m_nTopVisibleItem;
-                m_nTopVisibleItem = nTop;
-                SetSelectedControl(nSelected, FALSE);
-            }
-        }
-        break;
     }
 
     if (bChanged && m_nSelectSound != -1 && m_pParent &&
