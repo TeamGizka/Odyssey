@@ -25,11 +25,7 @@ public:
         TYPE_ATTACH_NO_ORIENTATION = 1008
     };
 
-    // PC 0x005DDF00
-    CAurBehavior(CAurObject* pObject)
-    {
-        m_pObject = pObject;
-    }
+    CAurBehavior(CAurObject* pObject);
     virtual ~CAurBehavior();
 
     virtual void SetScene(int nFlags) {}

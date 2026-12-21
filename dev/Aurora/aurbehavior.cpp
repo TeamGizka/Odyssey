@@ -17,6 +17,12 @@ int Parse(char* sText, Vector& vValue);
 #define AUR_ATTACH_CALLBACK_DELAY 10.0f
 #define GOB_OBJECT_FLAG_IN_VIEW_VOLUME 0x80000
 
+// PC 0x005DDF00
+CAurBehavior::CAurBehavior(CAurObject* pObject)
+{
+    m_pObject = pObject;
+}
+
 // PC 0x005DD890
 void PropagateColorShifting(Gob* pSource, Gob* pTarget)
 {

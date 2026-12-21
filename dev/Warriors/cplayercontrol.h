@@ -19,6 +19,7 @@ public:
     virtual CPlayerControlCamRelative* AsCPlayerControlCamRelative() { return NULL; }
     virtual void UpDown(float fValue) = 0;
     virtual void LeftRight(float fValue) = 0;
+    void SetEnabled(int bEnabled);
 };
 
 ///////////////////////////////////////////////////////////////////////////////
