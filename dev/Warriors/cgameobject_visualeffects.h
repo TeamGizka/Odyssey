@@ -39,15 +39,15 @@ public:
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
 
-    CVisualEffect* CreatePixelFlare(int nFlare);
-    CVisualEffect* CreateAmpEffect(int nAmp);
+    BOOL CreatePixelFlare(int nFlare);
+    BOOL CreateAmpEffect(int nAmp);
     void KillAllVisualEffects();
     void StopAllVisualEffects();
     void ActivateHardCodedVisualWithHighestPriority(unsigned char nClass, CVisualEffect* pExclude);
     void DetachVisualEffectsMatchingHardCodedClass(CVisualEffect* pEffect);
     BOOL HasVisualEffectApplied(unsigned long nVisualEffect);
-    CVisualEffect* Create(unsigned short nVisualEffect, int bOneShot, EffectLodability eLod, unsigned long nTarget, int nTargetNode, unsigned long nCreator, const CExoString& sNode, const CExoString& sTargetNode, const Vector& vOffset);
-    CVisualEffect* CreateInArea(unsigned short nVisualEffect, int bOneShot, EffectLodability eLod, const Vector& vPosition, unsigned long nCreator, int nParam);
+    BOOL Create(unsigned short nVisualEffect, int bOneShot, EffectLodability eLod, unsigned long nDuration, int nAngle, unsigned long oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, const Vector& vOffset);
+    BOOL CreateInArea(unsigned short nVisualEffect, int bOneShot, EffectLodability eLod, const Vector& vPosition, unsigned long nDuration, int nAngle);
     BOOL Destroy(unsigned short nVisualEffect);
     void UpdateVisualEffectsList();
     void RefreshVisualEffects(int bForce);

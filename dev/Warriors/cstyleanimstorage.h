@@ -43,11 +43,11 @@ public:
     int m_nImpactCrust;                     // +128
     int m_nCrustEffect;                     // +132
     int m_bBreaksSlam;                      // +136
-    int m_nReserved140;                     // +140, not named yet
+    int m_nWeaponStreak;                    // +140, the streak of the weapon during the move
     float m_fReserved144;                   // +144, not named yet
     int m_nReserved148;                     // +148, not named yet
     int m_nReserved152;                     // +152, not named yet
-    int m_bUninterruptible; unsigned char m_pReserved160[36]; // +156, no damage animation cuts it off; +160 not named yet
+    int m_bUninterruptible; int m_bFixedSpeed; unsigned char m_pReserved164[24]; int m_bIgnoreTimeFactor; int m_nCameraBehavior; // +156, +160 (the style does not change the speed), +188, +192, no damage animation cuts it off; +160 not named yet
     int m_nDamageReaction;                  // +196
     int m_nKnockback;                       // +200
 };

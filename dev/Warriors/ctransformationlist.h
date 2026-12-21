@@ -14,12 +14,14 @@ class CTransformation;
 class CTemporaryStyle
 {
 public:
+    CTemporaryStyle() { m_nNewStyle = -1; m_nStyle = -1; m_nEffectId = 0; }
     virtual void GetInfo(int& nStyle, unsigned __int64& nEffectId, int& nAppearance, int& nLevel);
     virtual CTransformation* AsCTransformation() { return NULL; }
 
     unsigned __int64 GetEffectId() { return m_nEffectId; }
+    void SetEffectId(unsigned __int64 nEffectId) { m_nEffectId = nEffectId; }
 
-    int m_nReserved8;                       // +8, not named yet
+    int m_nNewStyle;                       // +8, the style it brings
     int m_nStyle;                           // +12
     unsigned __int64 m_nEffectId;           // +16, the effect that keeps the style on
 };
@@ -34,13 +36,24 @@ public:
 class CTransformation : public CTemporaryStyle
 {
 public:
+    CTransformation()
+    {
+        m_nNewAppearance = -1;
+        m_nReserved28 = -1;
+        m_nPreviousAppearance = -1;
+        m_nPreviousLevel = -1;
+        m_nTransformation = 0;
+        m_nReserved44 = 0;
+    }
     virtual void GetInfo(int& nStyle, unsigned __int64& nEffectId, int& nAppearance, int& nLevel);
     virtual CTransformation* AsCTransformation() { return this; }
 
-    unsigned char m_pReserved24[8];         // +24, not named yet
-    int m_nReserved32;                      // +32, not named yet
-    int m_nReserved36;                      // +36, not named yet
-    int m_nAppearance;                      // +40
+    int m_nNewAppearance;                   // +24
+    int m_nReserved28;                      // +28, not named yet
+    int m_nPreviousAppearance;              // +32
+    int m_nPreviousLevel;                   // +36
+    int m_nTransformation;                  // +40, row of transformation.2da
+    int m_nReserved44;                      // +44, not named yet
 };
 
 ///////////////////////////////////////////////////////////////////////////////

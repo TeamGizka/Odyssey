@@ -42,6 +42,7 @@ public:
 class CCombat
 {
 public:
+    static const int LOG_ANIMATIONS;        // whether the animations played are written to the log
     CCombat();
     ~CCombat();
 
@@ -59,6 +60,39 @@ public:
     int GetMoveCrustEffect(int nAnimation, unsigned int nStyle)
     {
         return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nCrustEffect : 0;
+    }
+    // PC 0x0043F3C0
+    void AddStuntModel(unsigned int nStyle)
+    {
+        if (m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle))
+        {
+            m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle)->m_nStuntModelCount++;
+        }
+    }
+    // PC 0x0043F460
+    const char* GetMoveSwingSound(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_sSwingSound.CStr() : NULL;
+    }
+    // PC 0x0043F510
+    int GetMoveWeaponStreak(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nWeaponStreak : 0;
+    }
+    // PC 0x0043F5B0
+    int GetMoveFixedSpeed(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_bFixedSpeed : 0;
+    }
+    // PC 0x0043F700
+    int GetMoveIgnoreTimeFactor(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_bIgnoreTimeFactor : 0;
+    }
+    // PC 0x0043F750
+    int GetMoveCameraBehavior(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nCameraBehavior : 0;
     }
     void DisableCombatAI(int bDisable);
 

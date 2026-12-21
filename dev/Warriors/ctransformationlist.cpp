@@ -20,8 +20,8 @@ void CTransformation::GetInfo(int& nStyle, unsigned __int64& nEffectId, int& nAp
 {
     nStyle = m_nStyle;
     nEffectId = m_nEffectId;
-    nAppearance = m_nReserved32;
-    nLevel = m_nReserved36;
+    nAppearance = m_nPreviousAppearance;
+    nLevel = m_nPreviousLevel;
 }
 
 // PC 0x00470E70

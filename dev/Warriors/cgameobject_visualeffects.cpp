@@ -16,10 +16,28 @@
 #include "cgameobject.h"
 #include "crules.h"
 #include "cvisualeffect.h"
+#include "carea.h"
+#include "croom.h"
+#include "cengineanimation.h"
+#include "canimbase.h"
 
 // The effects of a class stand in the order of their bumped out alpha, this is none of them
 #define HARDCODED_EFFECT_NONE       255
 #define HARDCODED_EFFECT_ANY        3
+
+// The effects that may stand on an object more than once
+#define VFX_REPEATED_FIRST          3
+#define VFX_REPEATED_SECOND         4
+
+// The columns of the pixel flare table
+#define PIXELFLARE_COLUMN_RED       1
+#define PIXELFLARE_COLUMN_GREEN     2
+#define PIXELFLARE_COLUMN_BLUE      3
+#define PIXELFLARE_COLUMN_ALPHA     4
+#define PIXELFLARE_COLUMN_TIME      5
+#define PIXELFLARE_COLUMN_BLEND     6
+
+#define DEGREES_TO_RADIANS          0.017453292f
 
 // The effect that keeps moving while the game is paused
 #define VFX_PAUSED_SELECTION        8009
@@ -30,8 +48,43 @@ CGameObject_VisualEffects::CGameObject_VisualEffects()
     m_pParent = NULL;
 }
 
+// PC 0x004E3780
+BOOL CGameObject_VisualEffects::CreatePixelFlare(int nFlare)
+{
+    C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_PIXELFLARE);
+    float fAlpha = 0.0f;
+    float fTime = 0.0f;
+    Vector vThreshold(0.0f, 0.0f, 0.0f);
+    int bRestoreDefault = 0;
+    pTable->GetINTEntry(nFlare, "RestoreDefault", &bRestoreDefault);
+    if (bRestoreDefault > 0 && m_pParent->GetArea()->GetRoom(m_pParent->m_nRoom))
+    {
+        vThreshold = m_pParent->GetArea()->GetRoom(m_pParent->m_nRoom)->m_vPixelFlareThreshold;
+        fAlpha = m_pParent->GetArea()->GetRoom(m_pParent->m_nRoom)->m_fPixelFlareThresholdAlpha;
+    }
+    else
+    {
+        float fRed = 0.0f;
+        float fGreen = 0.0f;
+        float fBlue = 0.0f;
+        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_RED, &fRed);
+        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_GREEN, &fGreen);
+        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_BLUE, &fBlue);
+        pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_ALPHA, &fAlpha);
+        vThreshold = Vector(fRed, fGreen, fBlue);
+    }
+    int nValue;
+    int nBlendType = pTable->GetINTEntry(nFlare, PIXELFLARE_COLUMN_BLEND, &nValue) ? nValue : 0;
+    pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_TIME, &fTime);
+    CAnimateVector* pThreshold = new CAnimateVector(ENGINEANIMATION_TYPE_PIXEL_FLARE_THRESHOLD, vThreshold, fTime, nBlendType);
+    CAnimateFloat* pAlpha = new CAnimateFloat(ENGINEANIMATION_TYPE_PIXEL_FLARE_MAX_SCALE, fAlpha, fTime, nBlendType);
+    pThreshold->AddToCurrentArea();
+    pAlpha->AddToCurrentArea();
+    return TRUE;
+}
+
 // PC 0x004E3A40
-CVisualEffect* CGameObject_VisualEffects::CreateAmpEffect(int nAmp)
+BOOL CGameObject_VisualEffects::CreateAmpEffect(int nAmp)
 {
     C2DA* pTable = g_pRules->Get2DArrays()->Get2DA(TWODA_AMPEFFECTS);
     CExoString sFile;
@@ -42,7 +95,7 @@ CVisualEffect* CGameObject_VisualEffects::CreateAmpEffect(int nAmp)
         pTable->GetFLOATEntry(nAmp, "BlendTime", &fBlendTime);
         CAmpEffect::Create(CResRef(sFile), fBlendTime);
     }
-    return (CVisualEffect*)TRUE;
+    return TRUE;
 }
 
 // PC 0x004E3B60
@@ -150,6 +203,103 @@ BOOL CGameObject_VisualEffects::HasVisualEffectApplied(unsigned long nVisualEffe
 CGameObject_VisualEffects::~CGameObject_VisualEffects()
 {
     KillAllVisualEffects();
+}
+
+// PC 0x004E3DB0
+BOOL CGameObject_VisualEffects::Create(unsigned short nVisualEffect, int bOneShot, EffectLodability eLod, unsigned long nDuration, int nAngle, unsigned long oidCreator, const CExoString& sCreatorNode, const CExoString& sTargetNode, const Vector& vOffset)
+{
+    if (m_pParent->AsCArea())
+    {
+        return FALSE;
+    }
+    int nPixelFlare = 0;
+    int nRow = g_pRules->GetVisualEffectRowIndex(nVisualEffect);
+    g_pRules->Get2DArrays()->Get2DA(TWODA_VISUALEFFECTS)->GetINTEntry(nRow, "PixelFlare", &nPixelFlare);
+    if (nPixelFlare > 0)
+    {
+        return CreatePixelFlare(nPixelFlare);
+    }
+    int nAmpEffect = 0;
+    g_pRules->Get2DArrays()->Get2DA(TWODA_VISUALEFFECTS)->GetINTEntry(nRow, "AmpEffect", &nAmpEffect);
+    if (nAmpEffect > 0)
+    {
+        return CreateAmpEffect(nAmpEffect);
+    }
+    if (!bOneShot && nVisualEffect != VFX_REPEATED_SECOND && nVisualEffect != VFX_REPEATED_FIRST)
+    {
+        CExoLinkedListNode* pPosition = m_lVisualEffects.GetHeadPos();
+        CVisualEffect* pEffect = (CVisualEffect*)m_lVisualEffects.GetHead();
+        while (pPosition)
+        {
+            if (pEffect->m_nVisualEffect == nVisualEffect && pEffect->GetTargetNode() == sTargetNode && pEffect->m_bHasDuration == TRUE && !pEffect->m_bHardCodedEffectDone)
+            {
+                if (pEffect->Reapply_IncrementReferenceCount(nDuration))
+                {
+                    return TRUE;
+                }
+                break;
+            }
+            pEffect = (CVisualEffect*)m_lVisualEffects.GetNext(pPosition);
+        }
+    }
+
+    CVisualEffect* pEffect = new CVisualEffect(this);
+    if (!pEffect)
+    {
+        return FALSE;
+    }
+    if (!pEffect->LoadVisualEffect(nVisualEffect, bOneShot, nDuration, eLod, m_pParent->m_oidSelf.m_nId, oidCreator, sCreatorNode, sTargetNode, vOffset, Vector(0.0f, 0.0f, 0.0f)))
+    {
+        delete pEffect;
+        return FALSE;
+    }
+    m_lVisualEffects.AddTail(pEffect);
+    Quaternion qOrientation(Vector(0.0f, 0.0f, 1.0f), nAngle * DEGREES_TO_RADIANS);
+    if (pEffect->m_pAnimBase)
+    {
+        pEffect->m_pAnimBase->SetOrientation(qOrientation);
+    }
+    pEffect->ShowVisualEffect(FALSE);
+    pEffect->StartVisualEffect();
+    if (pEffect->m_nHardCodedEffectClass != HARDCODED_EFFECT_NONE)
+    {
+        pEffect->DetachVisualEffect();
+        ActivateHardCodedVisualWithHighestPriority(pEffect->m_nHardCodedEffectClass, pEffect);
+    }
+    return TRUE;
+}
+
+// PC 0x004E4150
+BOOL CGameObject_VisualEffects::CreateInArea(unsigned short nVisualEffect, int bOneShot, EffectLodability eLod, const Vector& vPosition, unsigned long nDuration, int nAngle)
+{
+    if (!m_pParent->AsCArea())
+    {
+        return FALSE;
+    }
+    CVisualEffect* pEffect = new CVisualEffect(this);
+    if (!pEffect)
+    {
+        return FALSE;
+    }
+    if (!pEffect->LoadVisualEffect(nVisualEffect, bOneShot, nDuration, eLod, m_pParent->m_oidSelf.m_nId, 0xFFFFFFFF, "", "", Vector(0.0f, 0.0f, 0.0f), vPosition))
+    {
+        delete pEffect;
+        return FALSE;
+    }
+    m_lVisualEffects.AddTail(pEffect);
+    Quaternion qOrientation(Vector(0.0f, 0.0f, 1.0f), nAngle * DEGREES_TO_RADIANS);
+    if (pEffect->m_pAnimBase)
+    {
+        pEffect->m_pAnimBase->SetOrientation(qOrientation);
+    }
+    pEffect->ShowVisualEffect(FALSE);
+    pEffect->StartVisualEffect();
+    if (pEffect->m_nHardCodedEffectClass != HARDCODED_EFFECT_NONE)
+    {
+        pEffect->DetachVisualEffect();
+        ActivateHardCodedVisualWithHighestPriority(pEffect->m_nHardCodedEffectClass, pEffect);
+    }
+    return TRUE;
 }
 
 // PC 0x004E4360

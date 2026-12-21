@@ -32,6 +32,15 @@ public:
         m_fDuration = 0.0f;
     }
 
+    CGemEffect& operator=(const CGemEffect& cEffect)
+    {
+        m_nType = cEffect.m_nType;
+        m_nValue = cEffect.m_nValue;
+        m_nCurValue = cEffect.m_nCurValue;
+        m_fDuration = cEffect.m_fDuration;
+        return *this;
+    }
+
     int m_nType;                            // +0
     int m_nValue;                           // +4
     int m_nCurValue;                        // +8

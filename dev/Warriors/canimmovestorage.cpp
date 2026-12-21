@@ -33,7 +33,7 @@ CAnimMoveStorage::CAnimMoveStorage()
     m_nImpactEffect = -1;
     m_nCrustEffect = -1;
     m_bBreaksSlam = FALSE;
-    m_nReserved140 = 0;
+    m_nWeaponStreak = 0;
     m_fReserved144 = -1.0f;
     m_nReserved148 = 0;
     m_nReserved152 = 0;

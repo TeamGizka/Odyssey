@@ -245,7 +245,7 @@ void CCreature::Init()
     m_bIsHenchman = FALSE;
     m_bSelectedHenchman = FALSE;
     m_nHenchmanState = 0;
-    m_bIlluminated = FALSE;
+    m_nPreviousAppearance = 0;
     m_bHexGridValid = TRUE;
     m_oidLastCombatTarget = CObjectId::INVALID_OID;
 }
@@ -16399,7 +16399,7 @@ int CCreature::ResolveTransformation(int nStyle, int bStyleOnly)
         CTransformation* pTransformation = m_cTransformations.GetCurrentTransformation()->AsCTransformation();
         if (pTransformation)
         {
-            nTransformation = pTransformation->m_nAppearance;
+            nTransformation = pTransformation->m_nTransformation;
             if (!m_cStatusList.HasStatus(STATUS_TRANSFORMING) &&
                 !(m_cStatusList.HasStatus(STATUS_TRANSFORMING) && m_cStatusList.HasStatus(STATUS_TRANSFORMING, 2)))
             {

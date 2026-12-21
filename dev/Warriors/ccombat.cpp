@@ -240,3 +240,5 @@ void CCombat::GetReadyAnimInfo(int nRow, CExoString& sAnimation, float* pfSpeed,
         *pnTransition = -1;
     }
 }
+
+const int CCombat::LOG_ANIMATIONS = FALSE;

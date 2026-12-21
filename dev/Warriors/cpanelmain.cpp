@@ -2800,7 +2800,7 @@ CPanelCharacterRecord::CPanelCharacterRecord(CManagerWarriors* pManager)
     if ((pPlayer->GetStatus(STATUS_TRANSFORMED) || pPlayer->GetStatus(STATUS_NO_TRANSFORMATION)) &&
         (pTransformation = (CTransformation*)pPlayer->m_cTransformations.GetCurrentTransformation()) != NULL)
     {
-        AddPlayerModel(pTransformation->m_nReserved32);
+        AddPlayerModel(pTransformation->m_nPreviousAppearance);
     }
     else
     {

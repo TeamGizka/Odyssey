@@ -2477,3 +2477,6 @@ void CCombatStyles::ExecuteMove(unsigned int nInput, CPlayerCreature* pCreature)
         break;
     }
 }
+
+const int CCombatStyles::QUEUE_RULES = 0x2F;
+const int CCombatStyles::MAX_QUEUED_MOVES = 3;

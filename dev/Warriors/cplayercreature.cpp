@@ -8471,10 +8471,6 @@ CCamTransitionManager::CCamTransitionManager(CPlayerCreature* pPlayer)
     }
 }
 
-// TODO 0x004E8D00 CCamTransitionManager::NewCameraPointer(int)
-
-// TODO 0x004E8A50 CCamTransitionManager::~CCamTransitionManager()
-
 // PC 0x004ED480
 int CCamTransitionManager::CheckCombatCamera(int nType, CPlayerCreature* pPlayer)
 {
@@ -8705,4 +8701,779 @@ int CPlayerCreature::GetIntimidate()
 int CPlayerCreature::GetIntuition()
 {
     return m_nIntuition + (int)ceil((GetSpirit() + GetMind()) * 0.5f);
+}
+
+// The distances of the explore camera from the player
+#define EXPLORE_CAMERA_DISTANCE         4.0f
+#define EXPLORE_CAMERA_HEIGHT           2.0f
+
+// Deletes a camera of the transition manager, which has to be its owner
+#define DELETE_CAMERA(p) if (p) { EXOASSERT(p->m_pTransitionManager == this); if (p) { delete p; p = NULL; } }
+
+// PC 0x004E8D00
+void CCamTransitionManager::NewCameraPointer(int nType)
+{
+    CAurCamera* pCamera = g_pAppBase->GetCampaign()->m_pCamera;
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    switch (nType)
+    {
+    case BEHAVIOUR_TYPE_FIXED_CAMERA:
+        m_pFixedCamera = new CFlyCamera(pCamera->AsCAurObject(), pPlayer->m_pAppearance->GetCameraFollowPart());
+        m_pFixedCamera->m_pTransitionManager = this;
+        break;
+    case BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA:
+        m_pFirstPersonCamera = new CCameraFirstPerson(pCamera->AsCAurObject(), pPlayer->m_pAppearance->GetCameraFollowPart());
+        m_pFirstPersonCamera->m_pTransitionManager = this;
+        break;
+    case BEHAVIOUR_TYPE_DIALOG_CAMERA:
+    case BEHAVIOUR_TYPE_CUTSCENE_CAMERA:
+        {
+            CObjectId oidOwner = CObjectId::INVALID_OID;
+            CGameObject* pOwner = g_pAppBase->GetCampaign()->m_pConversationObject;
+            if (pOwner != NULL)
+            {
+                CGameObject* pObject = pOwner;
+                oidOwner = pObject->m_oidSelf;
+            }
+            m_pDialogCamera = new CCutsceneCamera(pCamera->AsCAurObject(), oidOwner);
+            m_pDialogCamera->m_pTransitionManager = this;
+        }
+        break;
+    case BEHAVIOUR_TYPE_COMBAT_CAMERA:
+        m_pCombatCamera = new CCameraCombat(pCamera->AsCAurObject(), pPlayer->m_oidSelf, 0);
+        m_pCombatCamera->m_pTransitionManager = this;
+        break;
+    case BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA:
+        m_pTrackFollowerCamera = new CCameraTrackFollower(pCamera->AsCAurObject(), pPlayer->m_pAppearance->GetCameraFollowPart(), NULL);
+        m_pTrackFollowerCamera->m_pTransitionManager = this;
+        break;
+    case BEHAVIOUR_TYPE_EXPLORE_CAMERA:
+        m_pExploreCamera = new CCameraKingdom(pCamera->AsCAurObject(), pPlayer->m_pAppearance->GetCameraFollowPart(), EXPLORE_CAMERA_DISTANCE, EXPLORE_CAMERA_HEIGHT);
+        m_pExploreCamera->m_pTransitionManager = this;
+        break;
+    case BEHAVIOUR_TYPE_ORBIT_CAMERA:
+        m_pOrbitCamera = new CCameraTransition(pCamera->AsCAurObject(), pPlayer->m_pAppearance->GetCameraFollowPart());
+        m_pOrbitCamera->m_pTransitionManager = this;
+        break;
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x004E8A50
+CCamTransitionManager::~CCamTransitionManager()
+{
+    if (g_pAppBase && g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->m_pCamera)
+    {
+        CAurBehavior* pBehavior = g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1);
+        if (pBehavior == m_pCombatCamera ||
+            pBehavior == m_pExploreCamera ||
+            pBehavior == m_pTrackFollowerCamera ||
+            pBehavior == m_pOrbitCamera ||
+            pBehavior == m_pDialogCamera ||
+            pBehavior == m_pFirstPersonCamera ||
+            pBehavior == m_pFixedCamera)
+        {
+            g_pAppBase->GetCampaign()->m_pCamera->SetBehavior(NULL, TRUE);
+        }
+    }
+
+    DELETE_CAMERA(m_pCombatCamera);
+    DELETE_CAMERA(m_pExploreCamera);
+    DELETE_CAMERA(m_pTrackFollowerCamera);
+    DELETE_CAMERA(m_pOrbitCamera);
+    DELETE_CAMERA(m_pDialogCamera);
+    DELETE_CAMERA(m_pFixedCamera);
+    DELETE_CAMERA(m_pFirstPersonCamera);
+    if (m_pTransitionInput)
+    {
+        delete m_pTransitionInput;
+        m_pTransitionInput = NULL;
+    }
 }

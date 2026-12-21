@@ -22,6 +22,9 @@ public:
     void ResetExcludingMeta(int bResetQueue, int bResetMeta);
     void Reset(int bResetQueue, int bResetMeta);
     int QueueCombatAnimation(CCombatAnimationElement& cElement, int bInstant);
+    int QueueMetaAnimation(CCombatAnimationElement& cElement);
+    int CheckEligibleForQueuing(int nType, int bCombo);
+    BOOL CheckStyleLoadStatus();
     BOOL IsAnimationPlaying();
     void PlayGetUpAnimation(int bInstant, int nAnimation);
     int GetCurrentAnimationIndex();

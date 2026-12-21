@@ -19,6 +19,9 @@ class CPlayerCreature;
 class CCombatStyles
 {
 public:
+    static const int QUEUE_RULES;           // which QUEUE_RULE_ flags hold for the moves the player asks for
+    static const int MAX_QUEUED_MOVES;      // of the moves the player asks for
+
     CCombatStyles(CCombat* pCombat);
 
     int ExecuteMoveByLineNumber(int nLineNumber, CCreature* pCreature);

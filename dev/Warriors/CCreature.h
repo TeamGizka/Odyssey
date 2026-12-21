@@ -440,7 +440,7 @@ public:
     int m_nReserved916;              // +916, not named yet
     int m_bForceStyleSwitch;            // +920, the bForce of the last style switch
     CRandomRewards m_cRandomRewards;    // +924
-    int m_bIlluminated;                  // +992
+    int m_nPreviousAppearance;           // +992
     Vector* m_pBodyModelPartIllumination; // +996
     Vector* m_pHeadModelPartIllumination; // +1000
     float m_fIlluminationDuration;      // +1004

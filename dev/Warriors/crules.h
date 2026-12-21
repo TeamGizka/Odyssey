@@ -41,6 +41,7 @@
 #define TWODA_SKELETON          39
 #define TWODA_CAMMOVEBEHAVIOR   48
 #define TWODA_AMPEFFECTS        110
+#define TWODA_PIXELFLARE        73
 #define TWODA_DEATH             52
 #define TWODA_SCRIPTEDPROGRESS  55
 #define TWODA_HENCHSTATES       62

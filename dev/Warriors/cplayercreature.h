@@ -21,7 +21,7 @@ class CStyleDescriptor;
 class CCameraCombat;
 class CAurBehavior;
 class CInputTypeManager;
-class CCamTransitionManager; class CCameraKingdom; class CCameraTrackFollower; class CCameraFirstPerson; class CFlyCamera; class CCameraTransition;
+class CCamTransitionManager; class CCameraKingdom; class CCameraTrackFollower; class CCameraFirstPerson; class CFlyCamera; class CCameraTransition; class CCutsceneCamera;
 
 #define PLAYER_NUM_HENCHMEN 13
 
@@ -131,7 +131,7 @@ public:
     CCameraCombat* m_pCombatCamera;         // +16
     CCameraKingdom* m_pExploreCamera;         // +20
     CCameraTrackFollower* m_pTrackFollowerCamera;   // +24
-    CAurBehavior* m_pDialogCamera;          // +28
+    CCutsceneCamera* m_pDialogCamera;       // +28
     CCameraFirstPerson* m_pFirstPersonCamera;     // +32
     CFlyCamera* m_pFixedCamera;           // +36
     CCameraTransition* m_pOrbitCamera;           // +40

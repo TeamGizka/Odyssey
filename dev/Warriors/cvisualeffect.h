@@ -43,6 +43,8 @@ public:
     ~CVisualEffect();
 
     void Construct();
+    // PC 0x004E3750
+    CExoString GetTargetNode() { return m_sTargetNode; }
     BOOL IsDone();
     void RemoveBeam();
     BOOL LoadBeam();

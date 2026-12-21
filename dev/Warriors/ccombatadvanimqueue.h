@@ -102,6 +102,11 @@ public:
     float GetHeadSpeed() { return m_aQueue[m_nHead].m_fSpeed; }
     int GetHeadType() { return m_aQueue[m_nHead].m_nType; }
     int GetHeadTransition() { return m_aQueue[m_nHead].m_bTransition; }
+    void SetHeadAnimation(int nAnimation) { m_aQueue[m_nHead].m_nAnimation = nAnimation; }
+    void SetHeadMove(int nMove) { m_aQueue[m_nHead].m_nReserved4 = nMove; }
+    int GetHeadHold() { return m_aQueue[m_nHead].m_bHold; }
+    int GetHeadFollowUp() { return m_aQueue[m_nHead].m_bFollowUp; }
+    float GetHeadBlendTime() { return m_aQueue[m_nHead].m_fBlendTime; }
 
     static int WrapIndex(int nIndex)
     {
