@@ -25,7 +25,9 @@
 #define SOUNDFLAG_STATIC            0x0001
 #define SOUNDFLAG_DUPLICATE         0x0002
 #define SOUNDFLAG_STREAM            0x0004
+#define SOUNDFLAG_OGG               0x000C
 #define SOUNDFLAG_STEREO_PAIR       0x0010
+#define SOUNDFLAG_SHARED            0x0040
 #define SOUNDFLAG_PLAYING           0x0100
 #define SOUNDFLAG_LOOP              0x0200
 #define SOUNDFLAG_PAUSED            0x1000
@@ -94,6 +96,7 @@ int ov_test_callbacks(void* datasource, OggVorbis_File* vf, char* initial, long 
 int ov_test_open(OggVorbis_File* vf);
 int ov_clear(OggVorbis_File* vf);
 __int64 ov_pcm_total(OggVorbis_File* vf, int i);
+int ov_pcm_seek(OggVorbis_File* vf, __int64 pos);
 long ov_read(OggVorbis_File* vf, char* buffer, int length, int bigendianp, int word, int sgned, int* bitstream);
 }
 
@@ -118,7 +121,7 @@ struct HSample
     unsigned long m_nFlags;                 // +4
     int m_nNumBuffers;                      // +8
     unsigned int m_nSize;                   // +12
-    int m_nReserved16;                      // +16, not named yet
+    unsigned int m_nBytesPerSecond;         // +16
     int m_nVolume;                          // +20
     unsigned int m_nLength;                 // +24, milliseconds
     unsigned int m_nStartTime;              // +28
@@ -127,7 +130,10 @@ struct HSample
     unsigned short m_nDuplicatesUsed;       // +38, one bit for each duplicate
     HSample* m_pSource;                     // +40, the sound this one takes its buffers from
     HMMIO m_hWaveFile;                      // +44
-    unsigned char m_pReserved48[16];        // +48, not named yet
+    int m_nDataOffset;                      // +48, of the samples in the wave file
+    unsigned int m_nStreamBufferSize;       // +52
+    unsigned int m_nStreamPosition;         // +56
+    int m_nReserved60;                      // +60, not named yet
     unsigned char* m_pStreamBuffer;         // +64
     OggDataSource m_cOggSource;             // +68
     OggVorbis_File m_cOggFile;              // +88
@@ -141,7 +147,7 @@ struct HStream : public HSample
     int m_nReserved816;                     // +816, not named yet
     _PCSoundCue* m_pCue;                    // +820
     void* m_pUserData;                      // +824
-    int m_nReserved828;                     // +828, not named yet
+    unsigned int m_nLeadTime;               // +828, silence before the sound, milliseconds
 };
 
 // A sound whose end is watched, or whose end is to be reported (24 bytes)
@@ -155,6 +161,7 @@ struct SoundNotification
     SoundNotification* m_pNext;             // +20
 };
 
+void DSoundPrint(char* szFormat, ...);
 void DSoundError(HRESULT hResult, char* szFile, int nLine);
 void UpdateStream(unsigned long nSound);
 void UpdateSample(unsigned long nSound);
@@ -168,7 +175,7 @@ static SoundNotification* s_pNotifications;
 static HSample s_aDuplicates[MAX_SOUNDS];
 static HStream s_aStreams[MAX_SOUNDS];
 static IDirectSoundBuffer* s_pPrimaryBuffer;
-static int s_bNoSound;
+int g_bNoSound;
 static IDirectSound8* s_pDirectSound;
 static DWORD s_nSpeakerConfig;
 static unsigned long s_nSoundFlags;
@@ -333,7 +340,7 @@ char* LoadOggFile(const char* szFile, WAVEFORMATEX* pFormat, unsigned int* pnSiz
         return NULL;
     }
     memset(pData, 0, nSize);
-    if (s_bNoSound != TRUE)
+    if (g_bNoSound != TRUE)
     {
         unsigned int nRead = 0;
         int nBitStream = 0;
@@ -369,113 +376,106 @@ static HSample* GetStreamingOrStaticHSample(unsigned long nSound, int* pnIndex, 
     return NULL;
 }
 
-// PC 0x00670D10
-void SOUNDAPI_SetNoSound(int bNoSound)
-{
-    s_bNoSound = bNoSound;
-}
-
-// PC 0x00670D20
-void SOUNDAPI_Shutdown()
-{
-    if (s_bNoSound == TRUE)
-    {
-        EnterCriticalSection(&s_cCriticalSection);
-        memset(s_aSamples, 0, sizeof(s_aSamples));
-        memset(s_aDuplicates, 0, sizeof(s_aDuplicates));
-        memset(s_aStreams, 0, sizeof(s_aStreams));
-        LeaveCriticalSection(&s_cCriticalSection);
-        return;
-    }
-    if (s_pDirectSound == NULL)
-        return;
-    int i;
-    int j;
-    EnterCriticalSection(&s_cCriticalSection);
-    for (i = 0; i < MAX_SOUNDS; i++)
-    {
-        if (s_aSamples[i].m_ppBuffers != NULL)
-        {
-            for (j = 0; j < s_aSamples[i].m_nNumBuffers; j++)
-            {
-                if (s_aSamples[i].m_ppBuffers[j] != NULL)
-                {
-                    s_aSamples[i].m_ppBuffers[j]->Release();
-                    s_aSamples[i].m_ppBuffers[j]->Release();
-                }
-            }
-            delete s_aSamples[i].m_ppBuffers;
-            s_aSamples[i].m_ppBuffers = NULL;
-        }
-    }
-    memset(s_aSamples, 0, sizeof(s_aSamples));
-    for (i = 0; i < MAX_SOUNDS; i++)
-    {
-        if (s_aDuplicates[i].m_ppBuffers != NULL)
-        {
-            for (j = 0; j < s_aDuplicates[i].m_nNumBuffers; j++)
-            {
-                if (s_aDuplicates[i].m_ppBuffers[j] != NULL)
-                {
-                    s_aDuplicates[i].m_ppBuffers[j]->Release();
-                    s_aDuplicates[i].m_ppBuffers[j]->Release();
-                }
-            }
-            delete s_aDuplicates[i].m_ppBuffers;
-            s_aDuplicates[i].m_ppBuffers = NULL;
-        }
-    }
-    memset(s_aDuplicates, 0, sizeof(s_aDuplicates));
-    for (i = 0; i < MAX_SOUNDS; i++)
-    {
-        if (s_aStreams[i].m_ppBuffers != NULL)
-        {
-            delete s_aStreams[i].m_pStreamBuffer;
-            if (s_aStreams[i].m_cOggSource.m_hFile != NULL)
-            {
-                ov_clear(&s_aStreams[i].m_cOggFile);
-                CloseHandle(s_aStreams[i].m_cOggSource.m_hFile);
-                s_aStreams[i].m_cOggSource.m_hFile = NULL;
-            }
-            if (s_aStreams[i].m_hWaveFile != NULL)
-                mmioClose(s_aStreams[i].m_hWaveFile, 0);
-            for (j = 0; j < s_aStreams[i].m_nNumBuffers; j++)
-            {
-                if (s_aStreams[i].m_ppBuffers[j] != NULL)
-                {
-                    s_aStreams[i].m_ppBuffers[j]->Release();
-                    s_aStreams[i].m_ppBuffers[j]->Release();
-                }
-            }
-            delete s_aStreams[i].m_ppBuffers;
-            s_aStreams[i].m_ppBuffers = NULL;
-        }
-    }
-    memset(s_aStreams, 0, sizeof(s_aStreams));
-    LeaveCriticalSection(&s_cCriticalSection);
-}
-
-// PC 0x00670F10
-unsigned long SOUNDAPI_GetDirectSound()
-{
-    return (unsigned long)s_pDirectSound;
-}
-
-// PC 0x00670F20
-void SOUNDAPI_LoadSoundFlags(unsigned long nFlags)
-{
-    if (nFlags == 0)
-        s_nSoundFlags = 0;
-    else
-        s_nSoundFlags |= nFlags;
-}
-
-// PC 0x00670F40
-void SOUNDAPI_SetReserved88837C(int nValue)
-{
-    s_nReserved88837C = nValue;
-}
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -792,11 +792,11 @@ void SOUNDAPI_SetReserved88837C(int nValue)
 //
 //
 // PC 0x00670A80
-int GetFreeBuffer(HSample* pSample)
+static int GetFreeBuffer(HSample* pSample)
 {
     DWORD nValue;
     int nBuffer = 0;
-    if (s_bNoSound == TRUE)
+    if (g_bNoSound == TRUE)
         return 0;
     int i;
     for (i = 0; i < pSample->m_nNumBuffers; i++)
@@ -806,14 +806,14 @@ int GetFreeBuffer(HSample* pSample)
             return i;
     }
     // All of them play: the one that is furthest
-    DWORD nFurthest = nValue;
+    DWORD nFurthest;
     for (i = 0; i < pSample->m_nNumBuffers; i++)
     {
 
 
 
 
-        CHECK_DSOUND(pSample->m_ppBuffers[i]->GetCurrentPosition(&nValue, NULL));
+        CHECK_DSOUND(pSample->m_ppBuffers[nBuffer]->GetCurrentPosition(&nValue, NULL));
         if (i == 0)
         {
             nFurthest = nValue;
@@ -893,88 +893,88 @@ int GetFreeBuffer(HSample* pSample)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00670B40
+static bool FillBuffer(IDirectSoundBuffer8* pBuffer, DWORD nOffset, char* pData, DWORD nBytes)
+{
+    void* pPart1 = NULL;
+    void* pPart2 = NULL;
+    DWORD nPart1 = 0;
+    DWORD nPart2 = 0;
+    HRESULT hResult = pBuffer->Lock(nOffset, nBytes, &pPart1, &nPart1, &pPart2, &nPart2, DSBLOCK_ENTIREBUFFER);
+    if (hResult == DSERR_BUFFERLOST)
+    {
+        CHECK_DSOUND(pBuffer->Restore());
+        void* pLost1 = NULL;
+        void* pLost2 = NULL;
+        DWORD nLost1 = 0;
+        DWORD nLost2 = 0;
+        if (SUCCEEDED(pBuffer->Lock(0, 0, &pLost1, &nLost1, &pLost2, &nLost2, DSBLOCK_ENTIREBUFFER)))
+        {
+            memset(pLost1, 0, nLost1);
+            if (pLost2 != NULL)
+                memset(pLost2, 0, nLost2);
+
+
+
+
+
+
+
+
+
+            CHECK_DSOUND(pBuffer->Unlock(pLost1, nLost1, pLost2, nLost2));
+        }
+        hResult = pBuffer->Lock(nOffset, nBytes, &pPart1, &nPart1, &pPart2, &nPart2, DSBLOCK_ENTIREBUFFER);
+    }
+    if (hResult != DS_OK)
+
+
+        DSoundError(hResult, __FILE__, __LINE__);
+    if (SUCCEEDED(hResult))
+    {
+        memcpy(pPart1, pData, nPart1);
+        if (pPart2 != NULL)
+            memcpy(pPart2, pData + nPart1, nPart2);
+
+
+
+
+
+
+
+        CHECK_DSOUND(pBuffer->Unlock(pPart1, nPart1, pPart2, nPart2));
+        return true;
+    }
+    return false;
+}
+
+// PC 0x00670D10
+void SOUNDAPI_SetNoSound(int bNoSound)
+{
+    g_bNoSound = bNoSound;
+}
+
+// PC 0x00670F10
+unsigned long SOUNDAPI_GetDirectSound()
+{
+    return (unsigned long)s_pDirectSound;
+}
+
+// PC 0x00670F20
+void SOUNDAPI_LoadSoundFlags(unsigned long nFlags)
+{
+    if (nFlags == 0)
+        s_nSoundFlags = 0;
+    else
+        s_nSoundFlags |= nFlags;
+}
+
+// PC 0x00670F40
+void SOUNDAPI_SetReserved88837C(int nValue)
+{
+    s_nReserved88837C = nValue;
+}
+
 //
 //
 //
@@ -988,7 +988,7 @@ void SOUNDAPI_Init(HWND hWindow, bool bPriority)
 {
     s_nSoundFlags = 0;
     s_nReserved88837C = 0;
-    if (s_bNoSound != TRUE)
+    if (g_bNoSound != TRUE)
     {
         CHECK_DSOUND(DirectSoundCreate8(&DSDEVID_DefaultPlayback, &s_pDirectSound, NULL));
         memset(&s_cCaps, 0, sizeof(s_cCaps));
@@ -1008,7 +1008,7 @@ void SOUNDAPI_Init(HWND hWindow, bool bPriority)
     memset(s_aSamples, 0, sizeof(s_aSamples));
     memset(s_aDuplicates, 0, sizeof(s_aDuplicates));
     memset(s_aStreams, 0, sizeof(s_aStreams));
-    if (s_bNoSound != TRUE)
+    if (g_bNoSound != TRUE)
     {
         DSBUFFERDESC cDesc;
         memset(&cDesc, 0, sizeof(cDesc));
@@ -1114,13 +1114,93 @@ void SOUNDAPI_Init(HWND hWindow, bool bPriority)
     }
 }
 
+// PC 0x00670D20
+void SOUNDAPI_Shutdown()
+{
+    if (g_bNoSound == TRUE)
+    {
+        EnterCriticalSection(&s_cCriticalSection);
+        memset(s_aSamples, 0, sizeof(s_aSamples));
+        memset(s_aDuplicates, 0, sizeof(s_aDuplicates));
+        memset(s_aStreams, 0, sizeof(s_aStreams));
+        LeaveCriticalSection(&s_cCriticalSection);
+        return;
+    }
+    if (s_pDirectSound == NULL)
+        return;
+    int i;
+    int j;
+    EnterCriticalSection(&s_cCriticalSection);
+    for (i = 0; i < MAX_SOUNDS; i++)
+    {
+        if (s_aSamples[i].m_ppBuffers != NULL)
+        {
+            for (j = 0; j < s_aSamples[i].m_nNumBuffers; j++)
+            {
+                if (s_aSamples[i].m_ppBuffers[j] != NULL)
+                {
+                    s_aSamples[i].m_ppBuffers[j]->Release();
+                    s_aSamples[i].m_ppBuffers[j]->Release();
+                }
+            }
+            delete s_aSamples[i].m_ppBuffers;
+            s_aSamples[i].m_ppBuffers = NULL;
+        }
+    }
+    memset(s_aSamples, 0, sizeof(s_aSamples));
+    for (i = 0; i < MAX_SOUNDS; i++)
+    {
+        if (s_aDuplicates[i].m_ppBuffers != NULL)
+        {
+            for (j = 0; j < s_aDuplicates[i].m_nNumBuffers; j++)
+            {
+                if (s_aDuplicates[i].m_ppBuffers[j] != NULL)
+                {
+                    s_aDuplicates[i].m_ppBuffers[j]->Release();
+                    s_aDuplicates[i].m_ppBuffers[j]->Release();
+                }
+            }
+            delete s_aDuplicates[i].m_ppBuffers;
+            s_aDuplicates[i].m_ppBuffers = NULL;
+        }
+    }
+    memset(s_aDuplicates, 0, sizeof(s_aDuplicates));
+    for (i = 0; i < MAX_SOUNDS; i++)
+    {
+        if (s_aStreams[i].m_ppBuffers != NULL)
+        {
+            delete s_aStreams[i].m_pStreamBuffer;
+            if (s_aStreams[i].m_cOggSource.m_hFile != NULL)
+            {
+                ov_clear(&s_aStreams[i].m_cOggFile);
+                CloseHandle(s_aStreams[i].m_cOggSource.m_hFile);
+                s_aStreams[i].m_cOggSource.m_hFile = NULL;
+            }
+            if (s_aStreams[i].m_hWaveFile != NULL)
+                mmioClose(s_aStreams[i].m_hWaveFile, 0);
+            for (j = 0; j < s_aStreams[i].m_nNumBuffers; j++)
+            {
+                if (s_aStreams[i].m_ppBuffers[j] != NULL)
+                {
+                    s_aStreams[i].m_ppBuffers[j]->Release();
+                    s_aStreams[i].m_ppBuffers[j]->Release();
+                }
+            }
+            delete s_aStreams[i].m_ppBuffers;
+            s_aStreams[i].m_ppBuffers = NULL;
+        }
+    }
+    memset(s_aStreams, 0, sizeof(s_aStreams));
+    LeaveCriticalSection(&s_cCriticalSection);
+}
+
 // PC 0x00670960
 static unsigned long GetFreeSound(int nFlags, int* pnMax)
 {
     unsigned short nIndex = 0;
     if (nFlags & SOUNDFLAG_STATIC)
     {
-        if (s_bNoSound == TRUE)
+        if (g_bNoSound == TRUE)
         {
             while (s_aSamples[nIndex].m_nNumBuffers != 0)
                 nIndex++;
@@ -1133,7 +1213,7 @@ static unsigned long GetFreeSound(int nFlags, int* pnMax)
     }
     else if (nFlags & SOUNDFLAG_STREAM)
     {
-        if (s_bNoSound == TRUE)
+        if (g_bNoSound == TRUE)
         {
             while (s_aStreams[nIndex].m_nNumBuffers != 0)
                 nIndex++;
@@ -1146,7 +1226,7 @@ static unsigned long GetFreeSound(int nFlags, int* pnMax)
     }
     else if (nFlags & SOUNDFLAG_DUPLICATE)
     {
-        if (s_bNoSound == TRUE)
+        if (g_bNoSound == TRUE)
         {
             while (s_aDuplicates[nIndex].m_nNumBuffers != 0)
                 nIndex++;
@@ -1176,7 +1256,7 @@ bool SOUNDAPI_IsLoaded(unsigned long nSound)
     HSample* pSample = GetStreamingOrStaticHSample(nSound, &nIndex, &nFlags, &nChannel);
     if (pSample == NULL)
         return false;
-    if (s_bNoSound != TRUE && pSample->m_ppBuffers == NULL)
+    if (g_bNoSound != TRUE && pSample->m_ppBuffers == NULL)
         return false;
     return true;
 }
@@ -1193,7 +1273,7 @@ void SOUNDAPI_Unload(unsigned long nSound)
     EnterCriticalSection(&s_cCriticalSection);
     if (pSample != NULL)
     {
-        if (s_bNoSound != TRUE)
+        if (g_bNoSound != TRUE)
         {
             if (pSample->m_ppDuplicates != NULL)
             {
@@ -1246,6 +1326,2841 @@ void SOUNDAPI_Unload(unsigned long nSound)
         memset(pSample, 0, sizeof(HSample));
     }
     LeaveCriticalSection(&s_cCriticalSection);
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00672EF0
+unsigned long SOUNDAPI_Play(unsigned long nSound, bool bLoop, bool bMute)
+{
+    DWORD nPlayFlags = 0;
+    int nIndex = 0;
+    int nFlags = 0;
+    int nChannel = 0;
+    bool bFilled = false;
+    if (nSound == SOUND_INVALID)
+        return SOUND_INVALID;
+    HSample* pSample = GetStreamingOrStaticHSample(nSound, &nIndex, &nFlags, &nChannel);
+    if (pSample == NULL)
+        return 0;
+    if (g_bNoSound != TRUE && pSample->m_ppBuffers == NULL)
+    {
+        DSoundPrint("\t\tDSERROR! Sound type(%i)index(%i) not loaded!\r\n", nFlags, nIndex);
+        return nSound;
+    }
+    if ((nFlags & SOUNDFLAG_STEREO_PAIR) && !s_bStereoPair)
+    {
+        s_bStereoPair = true;
+        nSound = SOUNDAPI_Play(MAKE_SOUND(nIndex, nFlags, 0), bLoop, false);
+        if (pSample->m_nNumBuffers > 1)
+            SOUNDAPI_Play(MAKE_SOUND(nIndex, nFlags, 1), bLoop, false);
+        s_bStereoPair = false;
+        return nSound;
+    }
+    if (nChannel == CHANNEL_ALL)
+    {
+        if (pSample->m_nFlags & SOUNDFLAG_SHARED)
+            nChannel = GetFreeBuffer(pSample);
+        else
+            nChannel = 0;
+    }
+    if (g_bNoSound != TRUE)
+    {
+        CHECK_DSOUND(pSample->m_ppBuffers[nChannel]->Stop());
+
+
+
+        CHECK_DSOUND(pSample->m_ppBuffers[nChannel]->SetCurrentPosition(0));
+        if (nFlags & SOUNDFLAG_STREAM)
+        {
+            if ((pSample->m_nFlags & SOUNDFLAG_LOADED) == 0)
+            {
+                pSample->m_nStreamPosition = 0;
+                char* pData = new char[pSample->m_nStreamBufferSize];
+                if (pData == NULL)
+                {
+                    DSoundPrint("\t\tDSERROR! Sound type(%i)index(%i) not playable(streamData(%i) not allocatable)\r\n", nFlags, nIndex, pSample->m_nStreamBufferSize);
+                    return nSound;
+                }
+                memset(pData, 0, pSample->m_nStreamBufferSize);
+                if (nFlags & SOUNDFLAG_OGG)
+                {
+                    ov_pcm_seek(&pSample->m_cOggFile, 0);
+                    DWORD nSize = pSample->m_nStreamBufferSize;
+                    DWORD nRead = 0;
+                    int nBitStream = 0;
+                    DWORD nLead = 0;
+                    if (((HStream*)pSample)->m_nLeadTime != 0)
+                    {
+                        float fLead = ((HStream*)pSample)->m_nLeadTime * 0.001f;
+                        nLead = (int)(fLead * pSample->m_nBytesPerSecond);
+                        nLead = (nLead + 1) & ~1;
+                        memset(pData, 0, nLead);
+                        nSize -= nLead;
+                    }
+                    char* pRead = pData + nLead;
+                    int nCount;
+                    do
+                    {
+                        if (nRead >= nSize)
+                            break;
+                        nCount = ov_read(&pSample->m_cOggFile, pRead + nRead, nSize - nRead, 0, 2, 1, &nBitStream);
+                        nRead += nCount;
+                    } while (nCount != 0);
+                    for (int i = 0; i < pSample->m_nNumBuffers; i++)
+                    {
+                        bFilled = FillBuffer(pSample->m_ppBuffers[i], 0, pData, pSample->m_nStreamBufferSize);
+                        if (!bFilled)
+                        {
+                            DSoundPrint("\t\tDSERROR! Sound type(%i)index(%i) No sound data written!\r\n", nFlags, nIndex);
+                            break;
+                        }
+                    }
+                }
+                else
+                {
+                    mmioSeek(pSample->m_hWaveFile, pSample->m_nDataOffset, SEEK_SET);
+                    DWORD nSize = pSample->m_nStreamBufferSize;
+                    DWORD nLead = 0;
+                    if (((HStream*)pSample)->m_nLeadTime != 0)
+                    {
+                        float fLead = ((HStream*)pSample)->m_nLeadTime * 0.001f;
+                        nLead = (int)(fLead * pSample->m_nBytesPerSecond);
+                        nLead = (nLead + 1) & ~1;
+                        memset(pData, 0, nLead);
+                        nSize -= nLead;
+                    }
+                    mmioRead(pSample->m_hWaveFile, pData + nLead, nSize);
+                    for (int i = 0; i < pSample->m_nNumBuffers; i++)
+                    {
+                        bFilled = FillBuffer(pSample->m_ppBuffers[i], 0, pData, pSample->m_nStreamBufferSize);
+                        if (!bFilled)
+                        {
+                            DSoundPrint("\t\tDSERROR! Sound type(%i)index(%i) No sound data written!\r\n", nFlags, nIndex);
+                            break;
+                        }
+                    }
+                }
+                delete pData;
+                if (!bFilled)
+                    return SOUND_INVALID;
+            }
+            pSample->m_nFlags &= ~SOUNDFLAG_LOADED;
+        }
+    }
+    if ((nFlags & SOUNDFLAG_STREAM) || bLoop)
+        nPlayFlags = DSBPLAY_LOOPING;
+    if (g_bNoSound != TRUE)
+    {
+        if (bMute)
+        {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            CHECK_DSOUND(pSample->m_ppBuffers[nChannel]->SetVolume(DSBVOLUME_MIN));
+        }
+        HRESULT hResult = pSample->m_ppBuffers[nChannel]->Play(0, 0, nPlayFlags);
+        if (hResult == DSERR_BUFFERLOST)
+        {
+            pSample->m_ppBuffers[nChannel]->Restore();
+            void* pPart1 = NULL;
+            void* pPart2 = NULL;
+            DWORD nPart1 = 0;
+            DWORD nPart2 = 0;
+            if (SUCCEEDED(pSample->m_ppBuffers[nChannel]->Lock(0, 0, &pPart1, &nPart1, &pPart2, &nPart2, DSBLOCK_ENTIREBUFFER)))
+            {
+                memset(pPart1, 0, nPart1);
+                if (pPart2 != NULL)
+                    memset(pPart2, 0, nPart2);
+
+
+
+
+
+
+
+
+
+                CHECK_DSOUND(pSample->m_ppBuffers[nChannel]->Unlock(pPart1, nPart1, pPart2, nPart2));
+            }
+            return SOUND_INVALID;
+        }
+        if (hResult == DSERR_INVALIDCALL)
+            return SOUND_INVALID;
+        if (hResult != DS_OK)
+
+
+            DSoundError(hResult, __FILE__, __LINE__);
+    }
+    pSample->m_nFlags |= (bLoop ? SOUNDFLAG_LOOP : 0) | SOUNDFLAG_PLAYING;
+    pSample->m_nStartTime = GetTickCount();
+    return MAKE_SOUND(nIndex, nFlags, nChannel);
 }
 
 // PC 0x00673470
@@ -2073,2921 +4988,6 @@ static void RemoveWatch(SoundNotification* pWatch)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x006735F0
 void SOUNDAPI_UpdateNotifications()
 {
@@ -4995,7 +4995,7 @@ void SOUNDAPI_UpdateNotifications()
     int nFlags = 0;
     int nChannel = 0;
     SoundNotification* pWatch = s_pWatches;
-    if (s_bNoSound != TRUE && s_pDirectSound == NULL)
+    if (g_bNoSound != TRUE && s_pDirectSound == NULL)
         return;
     EnterCriticalSection(&s_cCriticalSection);
     while (pWatch != NULL)
@@ -5012,7 +5012,7 @@ void SOUNDAPI_UpdateNotifications()
             RemoveWatch(pWatch);
             break;
         }
-        if (s_bNoSound == TRUE)
+        if (g_bNoSound == TRUE)
         {
             if (pSample->m_nNumBuffers == 0)
             {
@@ -5028,7 +5028,7 @@ void SOUNDAPI_UpdateNotifications()
         }
         if (nChannel != CHANNEL_ALL)
         {
-            if (s_bNoSound == TRUE)
+            if (g_bNoSound == TRUE)
             {
                 if (GetTickCount() > pSample->m_nLength + pSample->m_nStartTime)
                 {
@@ -5088,7 +5088,7 @@ bool SOUNDAPI_SetNotification(unsigned long nSound, int nType, _PCSoundCue* pCue
     HSample* pSample = GetStreamingOrStaticHSample(nSound, &nIndex, &nFlags, &nChannel);
     if (pSample == NULL)
         return false;
-    if (s_bNoSound != TRUE && pSample->m_ppBuffers == NULL)
+    if (g_bNoSound != TRUE && pSample->m_ppBuffers == NULL)
         return false;
     EnterCriticalSection(&s_cCriticalSection);
     if (nChannel != CHANNEL_ALL)
@@ -5107,7 +5107,7 @@ bool SOUNDAPI_SetNotification(unsigned long nSound, int nType, _PCSoundCue* pCue
         }
         else if (pSample->m_nFlags & SOUNDFLAG_STREAM)
         {
-            if (s_bNoSound == TRUE)
+            if (g_bNoSound == TRUE)
             {
                 SoundNotification* pWatch = AddWatch(nSound);
                 if (pWatch != NULL)
@@ -5150,7 +5150,7 @@ bool SOUNDAPI_SetNotification(unsigned long nSound, int nType, _PCSoundCue* pCue
 unsigned long SOUNDAPI_GetNotification(int* pnType, _PCSoundCue** ppCue, void** ppUserData)
 {
     SoundNotification* pNotification = s_pNotifications;
-    if (s_bNoSound != TRUE && s_pDirectSound == NULL)
+    if (g_bNoSound != TRUE && s_pDirectSound == NULL)
         return SOUND_INVALID;
     EnterCriticalSection(&s_cCriticalSection);
     if (pNotification != NULL)
@@ -5411,7 +5411,7 @@ void SOUNDAPI_SetParam(unsigned long nSound, int nParam, int nValue)
     HSample* pSample = GetStreamingOrStaticHSample(nSound, &nIndex, &nFlags, &nChannel);
     if (pSample == NULL)
         return;
-    if (s_bNoSound == TRUE)
+    if (g_bNoSound == TRUE)
     {
         if (nParam == SOUNDPARAM_VOLUME)
             pSample->m_nVolume = nValue;
@@ -5508,14 +5508,14 @@ unsigned int SOUNDAPI_GetParam(unsigned long nSound, int nParam)
         pSample = GetStreamingOrStaticHSample(nSound, &nIndex, &nFlags, &nChannel);
     if (pSample == NULL)
         return 0;
-    if (s_bNoSound != TRUE && pSample->m_ppBuffers == NULL)
+    if (g_bNoSound != TRUE && pSample->m_ppBuffers == NULL)
         return 0;
     if (nChannel == CHANNEL_ALL)
         nChannel = 0;
     long nResult;
     if (nParam == SOUNDPARAM_VOLUME)
     {
-        if (s_bNoSound == TRUE)
+        if (g_bNoSound == TRUE)
             return pSample->m_nVolume;
         CHECK_DSOUND(pSample->m_ppBuffers[nChannel]->GetVolume(&nResult));
     }
@@ -5523,7 +5523,7 @@ unsigned int SOUNDAPI_GetParam(unsigned long nSound, int nParam)
     {
         if ((nFlags & SOUNDFLAG_DUPLICATE) == 0)
         {
-            if (s_bNoSound == TRUE)
+            if (g_bNoSound == TRUE)
                 return 0;
 
 
@@ -5540,7 +5540,7 @@ unsigned int SOUNDAPI_GetParam(unsigned long nSound, int nParam)
     }
     else if (nParam == SOUNDPARAM_FREQUENCY)
     {
-        if (s_bNoSound == TRUE)
+        if (g_bNoSound == TRUE)
             return DEFAULT_FREQUENCY;
         DWORD nFrequency;
 
@@ -5592,7 +5592,7 @@ unsigned int SOUNDAPI_GetParam(unsigned long nSound, int nParam)
 // PC 0x00673D20
 void SOUNDAPI_JitterVolumes()
 {
-    if (s_bNoSound == TRUE || s_pDirectSound == NULL)
+    if (g_bNoSound == TRUE || s_pDirectSound == NULL)
         return;
     int i;
     int j;
@@ -5723,7 +5723,7 @@ void SOUNDAPI_PauseAll(bool bPause)
     DWORD nStatus;
     int i;
     int j;
-    if (s_bNoSound == TRUE || s_pDirectSound == NULL)
+    if (g_bNoSound == TRUE || s_pDirectSound == NULL)
         return;
     for (i = 0; i < MAX_SOUNDS; i++)
     {
@@ -5915,7 +5915,7 @@ void SOUNDAPI_Pause(unsigned long nSound, bool bPause)
     int nIndex = 0;
     int nFlags = 0;
     int nChannel = 0;
-    if (s_bNoSound == TRUE || nSound == SOUND_INVALID)
+    if (g_bNoSound == TRUE || nSound == SOUND_INVALID)
         return;
     HSample* pSample = GetStreamingOrStaticHSample(nSound, &nIndex, &nFlags, &nChannel);
     if (pSample == NULL || pSample->m_ppBuffers == NULL)
@@ -5996,7 +5996,7 @@ void SOUNDAPI_Pause(unsigned long nSound, bool bPause)
 // PC 0x00674210
 void SOUNDAPI_StopAll()
 {
-    if (s_bNoSound != TRUE && s_pDirectSound == NULL)
+    if (g_bNoSound != TRUE && s_pDirectSound == NULL)
         return;
     int i;
     int j;
@@ -6006,7 +6006,7 @@ void SOUNDAPI_StopAll()
         RemoveWatch(s_pWatches);
     while (s_pNotifications != NULL)
         RemoveNotification(s_pNotifications);
-    if (s_bNoSound != TRUE)
+    if (g_bNoSound != TRUE)
     {
         for (i = 0; i < MAX_SOUNDS; i++)
         {
@@ -6144,7 +6144,7 @@ void SOUNDAPI_Stop(unsigned long nSound)
     HSample* pSample = GetStreamingOrStaticHSample(nSound, &nIndex, &nFlags, &nChannel);
     if (pSample == NULL)
         return;
-    if (s_bNoSound != TRUE && pSample->m_ppBuffers == NULL)
+    if (g_bNoSound != TRUE && pSample->m_ppBuffers == NULL)
         return;
     if ((nFlags & SOUNDFLAG_STEREO_PAIR) && !s_bStereoPair)
     {
@@ -6162,7 +6162,7 @@ void SOUNDAPI_Stop(unsigned long nSound)
     }
     else
     {
-        if (s_bNoSound == TRUE)
+        if (g_bNoSound == TRUE)
             return;
         if (nChannel < pSample->m_nNumBuffers && pSample->m_ppBuffers[nChannel] != NULL)
         {
@@ -6188,14 +6188,14 @@ unsigned long SOUNDAPI_GetStatus(unsigned long nSound)
     HSample* pSample = GetStreamingOrStaticHSample(nSound, &nIndex, &nFlags, &nChannel);
     if (pSample == NULL)
         return 0;
-    if (s_bNoSound != TRUE && pSample->m_ppBuffers == NULL)
+    if (g_bNoSound != TRUE && pSample->m_ppBuffers == NULL)
         return 0;
     if (nChannel == CHANNEL_ALL)
         nChannel = 0;
     if (pSample->m_ppBuffers != NULL)
     {
         nResult = SOUNDSTATUS_LOADED;
-        if (s_bNoSound == TRUE)
+        if (g_bNoSound == TRUE)
         {
             if (GetTickCount() <= pSample->m_nLength + pSample->m_nStartTime)
             {
@@ -6341,7 +6341,7 @@ void SOUNDAPI_SetMinMaxDistance(unsigned long nSound, float fMinDistance, float 
     int nIndex = 0;
     int nFlags = 0;
     int nChannel = 0;
-    if (s_bNoSound == TRUE || nSound == SOUND_INVALID)
+    if (g_bNoSound == TRUE || nSound == SOUND_INVALID)
         return;
     HSample* pSample = GetStreamingOrStaticHSample(nSound, &nIndex, &nFlags, &nChannel);
     if (pSample == NULL || nChannel == CHANNEL_ALL || pSample->m_ppBuffers == NULL)
@@ -6426,7 +6426,7 @@ void SOUNDAPI_Set3DParam(unsigned long nSound, int nParam, float fX, float fY, f
     int nIndex = 0;
     int nFlags = 0;
     int nChannel = 0;
-    if (s_bNoSound == TRUE || nSound == SOUND_INVALID)
+    if (g_bNoSound == TRUE || nSound == SOUND_INVALID)
         return;
     HSample* pSample = GetStreamingOrStaticHSample(nSound, &nIndex, &nFlags, &nChannel);
     if (pSample == NULL || nChannel == CHANNEL_ALL || pSample->m_ppBuffers == NULL)
@@ -6635,7 +6635,7 @@ void SOUNDAPI_Set3DParam(unsigned long nSound, int nParam, float fX, float fY, f
 // PC 0x00674AA0
 bool SOUNDAPI_Set3DListener(_SOUND_VECTOR vPosition, _SOUND_VECTOR vVelocity, _SOUND_VECTOR vFront, _SOUND_VECTOR vUp, double fDistanceFactor, double fDopplerFactor, double fRolloffFactor)
 {
-    if (s_bNoSound != TRUE && s_pListener != NULL)
+    if (g_bNoSound != TRUE && s_pListener != NULL)
     {
         memset(&s_cListener, 0, sizeof(s_cListener));
         s_cListener.dwSize = sizeof(s_cListener);
@@ -6693,7 +6693,7 @@ bool SOUNDAPI_Set3DListener(_SOUND_VECTOR vPosition, _SOUND_VECTOR vVelocity, _S
 // PC 0x00674BC0
 void SOUNDAPI_Set3DListenerPos(float fX, float fY, float fZ)
 {
-    if (s_bNoSound == TRUE || s_pListener == NULL)
+    if (g_bNoSound == TRUE || s_pListener == NULL)
         return;
     memset(&s_cListener, 0, sizeof(s_cListener));
     s_cListener.dwSize = sizeof(s_cListener);
@@ -6843,7 +6843,7 @@ void SOUNDAPI_SetReverb(unsigned long nSound, DSFXI3DL2Reverb* pReverb)
     int nFlags = 0;
     int nChannel = 0;
     IDirectSoundFXI3DL2Reverb8* pEffect = NULL;
-    if (s_bNoSound == TRUE || nSound == SOUND_INVALID || pReverb == NULL)
+    if (g_bNoSound == TRUE || nSound == SOUND_INVALID || pReverb == NULL)
         return;
     HSample* pSample = GetStreamingOrStaticHSample(nSound, &nIndex, &nFlags, &nChannel);
     if (pSample == NULL || pSample->m_ppBuffers == NULL)
@@ -6870,7 +6870,7 @@ void SOUNDAPI_SetReverb(unsigned long nSound, DSFXI3DL2Reverb* pReverb)
 void SOUNDAPI_UpdateAllStreams()
 {
     DWORD nStatus;
-    if (s_bNoSound == TRUE || s_pDirectSound == NULL)
+    if (g_bNoSound == TRUE || s_pDirectSound == NULL)
         return;
     EnterCriticalSection(&s_cCriticalSection);
     for (int i = 0; i < MAX_SOUNDS; i++)
@@ -6903,7 +6903,7 @@ void SOUNDAPI_UpdateAllStreams()
 void SOUNDAPI_UpdateAllSamples()
 {
     DWORD nStatus;
-    if (s_bNoSound == TRUE || s_pDirectSound == NULL)
+    if (g_bNoSound == TRUE || s_pDirectSound == NULL)
         return;
     int j;
     int i;

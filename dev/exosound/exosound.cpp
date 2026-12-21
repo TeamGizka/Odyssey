@@ -30,7 +30,7 @@ static bool g_bOutOfVoices = false;
 // Set while the cues that were interrupted are played again
 bool g_bRestartingCues = false;
 int g_bAudioEnabled = TRUE;
-
+bool EnvironmentalFXEnabled = true;
 // TODO 0x0066C0B0 CExoSound::CExoSound()
 // TODO 0x0066A950 CExoSound::LoadSoundCueList()
 

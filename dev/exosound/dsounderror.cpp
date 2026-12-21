@@ -1,7 +1,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  dsounderror.cpp
 //
-//  The report of a failed DirectSound call.
+//  The report of a failed DirectSound call, and the reading of wave files.
 ///////////////////////////////////////////////////////////////////////////////
 
 #include <windows.h>
@@ -9,8 +9,13 @@
 #include <dsound.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #define DEBUG_STRING_LENGTH         512
+#define WAVE_FORMAT_SIZE            18
+#define ALIGN_SAMPLES(nSize)        (((nSize) + 3) & ~3)
+
+extern int g_bNoSound;
 
 // PC 0x0067DEB0
 void DSoundPrint(const char* szFormat, ...)
@@ -99,4 +104,109 @@ void DSoundError(HRESULT hResult, char* szFile, int nLine)
             break;
     }
     DSoundPrint("DS Error: [%s], line %d: %s (%08x)\r\n", szFile, nLine, szError, hResult);
+}
+
+// PC 0x0067E0D0
+HMMIO OpenWaveFile(char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize)
+{
+    MMCKINFO cRiff;
+    MMCKINFO cFormat;
+    MMCKINFO cData;
+    DWORD nSize;
+    HMMIO hFile = mmioOpen(szFile, NULL, MMIO_ALLOCBUF);
+    cRiff.fccType = mmioStringToFOURCC("WAVE", 0);
+    if (hFile == NULL)
+        return NULL;
+    if (mmioDescend(hFile, &cRiff, NULL, MMIO_FINDRIFF) == 0)
+    {
+        cFormat.ckid = mmioStringToFOURCC("fmt ", 0);
+        mmioDescend(hFile, &cFormat, &cRiff, MMIO_FINDCHUNK);
+        mmioRead(hFile, (HPSTR)pFormat, WAVE_FORMAT_SIZE);
+        mmioAscend(hFile, &cFormat, 0);
+        if (pFormat->wFormatTag == WAVE_FORMAT_PCM)
+        {
+            cData.ckid = mmioStringToFOURCC("data", 0);
+            mmioDescend(hFile, &cData, &cRiff, MMIO_FINDCHUNK);
+            if (cData.cksize != 0)
+                nSize = ALIGN_SAMPLES(cData.cksize);
+            *pnSize = nSize;
+            return hFile;
+        }
+    }
+    return NULL;
+}
+
+// PC 0x0067E1C0
+char* LoadWaveFile(char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize)
+{
+    char* pSamples = NULL;
+    HANDLE hFile = CreateFile(szFile, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+    if (hFile == INVALID_HANDLE_VALUE)
+    {
+        LPVOID pMessage;
+        FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, GetLastError(),
+            MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPTSTR)&pMessage, 0, NULL);
+        OutputDebugString((LPCTSTR)pMessage);
+        LocalFree(pMessage);
+        return NULL;
+    }
+    DWORD nSizeHigh;
+    DWORD nFileSize = GetFileSize(hFile, &nSizeHigh);
+    char* pFile = (char*)malloc(nFileSize);
+    DWORD nRead;
+    BOOL bRead = ReadFile(hFile, pFile, nFileSize, &nRead, NULL);
+    if (nFileSize != nRead)
+    {
+        if (bRead && nRead == 0)
+            OutputDebugString("Sizein bigger than file\n");
+        else
+            OutputDebugString("Read Error\n");
+        free(pFile);
+        CloseHandle(hFile);
+        return NULL;
+    }
+    CloseHandle(hFile);
+
+    MMIOINFO cInfo;
+    memset(&cInfo, 0, sizeof(cInfo));
+    cInfo.pchBuffer = pFile;
+    cInfo.fccIOProc = FOURCC_MEM;
+    cInfo.cchBuffer = nFileSize;
+    cInfo.adwInfo[0] = 0;
+    HMMIO hWave = mmioOpen(szFile, &cInfo, 0);
+    MMCKINFO cRiff;
+    MMCKINFO cFormat;
+    MMCKINFO cData;
+    DWORD nSize;
+    cRiff.fccType = mmioStringToFOURCC("WAVE", 0);
+    if (hWave == NULL)
+    {
+        free(pFile);
+        return NULL;
+    }
+    if (mmioDescend(hWave, &cRiff, NULL, MMIO_FINDRIFF) == 0)
+    {
+        cFormat.ckid = mmioStringToFOURCC("fmt ", 0);
+        mmioDescend(hWave, &cFormat, &cRiff, MMIO_FINDCHUNK);
+        mmioRead(hWave, (HPSTR)pFormat, WAVE_FORMAT_SIZE);
+        mmioAscend(hWave, &cFormat, 0);
+        if (pFormat->wFormatTag == WAVE_FORMAT_PCM)
+        {
+            cData.ckid = mmioStringToFOURCC("data", 0);
+            mmioDescend(hWave, &cData, &cRiff, MMIO_FINDCHUNK);
+            DWORD nDataSize = cData.cksize;
+            if (nDataSize != 0)
+            {
+                nSize = ALIGN_SAMPLES(nDataSize);
+                pSamples = new char[nSize];
+                memset(pSamples, 0, nSize);
+                if (g_bNoSound != TRUE && pSamples != NULL)
+                    mmioRead(hWave, pSamples, nDataSize);
+            }
+        }
+    }
+    mmioClose(hWave, 0);
+    *pnSize = nSize;
+    free(pFile);
+    return pSamples;
 }
