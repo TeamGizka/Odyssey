@@ -1528,7 +1528,8 @@ void Gob::SetPartLocalMaterial(char* sPart, unsigned int nMaterial)
 // PC 0x005A13E0
 void PartCloth::GetWorld(Vector& vPosition, Quaternion& qOrientation)
 {
-    vPosition = m_pPositions[((MdlNodeCloth*)m_pNode)->m_nCenterVertex];
+    MdlNodeCloth* pNode = (MdlNodeCloth*)m_pNode;
+    vPosition = m_pPositions[pNode->m_nCenterVertex];
     qOrientation = Quaternion(1.0f, 0.0f, 0.0f, 0.0f);
 }
 // PC 0x005A1450

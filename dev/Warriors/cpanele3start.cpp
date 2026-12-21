@@ -140,8 +140,8 @@ CPanelE3Start::CPanelE3Start(CManagerWarriors* pManager)
     m_cScreenExtent[0] = m_lblScreen[0].m_cExtent;
     m_cScreenExtent[1] = m_lblScreen[1].m_cExtent;
     m_cScreenExtent[2] = m_lblScreen[2].m_cExtent;
-    m_lblScreen[0].m_bEnabled = FALSE;
-    m_lblScreen[1].m_bEnabled = FALSE;
-    m_lblScreen[2].m_bEnabled = FALSE;
+    m_lblScreen[0].SetEnabledFlag(FALSE);
+    m_lblScreen[1].SetEnabledFlag(FALSE);
+    m_lblScreen[2].SetEnabledFlag(FALSE);
     SetActiveControl(&m_btnDemo1, FALSE);
 }

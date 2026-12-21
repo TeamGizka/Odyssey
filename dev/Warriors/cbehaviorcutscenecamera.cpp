@@ -1380,7 +1380,7 @@ BOOL CCutsceneCamera::ValidateShot(const Vector& vPosition, const Vector& vTarge
 void CCutsceneCommandQueue::Update()
 {
     unsigned __int64 nTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
-    if (nTime >= m_nNextTime && (unsigned long)m_lCommands.m_nCount > 0)
+    if (nTime >= m_nNextTime && m_lCommands.Count() > 0)
     {
         CCutsceneCommand* pCommand = (CCutsceneCommand*)m_lCommands.RemoveHead();
         if (pCommand != NULL)

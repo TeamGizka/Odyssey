@@ -76,7 +76,7 @@ CPanelCurrentSelectedHenchman::CPanelCurrentSelectedHenchman(CManagerWarriors* p
         pLabel->m_cText.m_cParams.SetText(sText);
     }
     m_cEventScheduler.AddEventFade(1.0f, 0.0f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
-    m_lblDead.m_bEnabled = FALSE;
+    m_lblDead.SetEnabledFlag(FALSE);
 }
 
 // PC 0x00549CF0

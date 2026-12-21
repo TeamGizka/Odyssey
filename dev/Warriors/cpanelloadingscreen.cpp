@@ -337,9 +337,9 @@ CPanelLoadingScreen::CPanelLoadingScreen(CManagerWarriors* pManager, unsigned in
     AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelLoadingScreen::OnA);
     StopLoadFromLayout();
     SetActiveControl(&m_pbProgress, FALSE);
-    m_lblSkip.m_bEnabled = FALSE;
-    m_lblReserved2752.m_bEnabled = FALSE;
-    m_lblSubtitle.m_bEnabled = FALSE;
+    m_lblSkip.SetEnabledFlag(FALSE);
+    m_lblReserved2752.SetEnabledFlag(FALSE);
+    m_lblSubtitle.SetEnabledFlag(FALSE);
     CGuiExtent cExtent = m_lblShade.m_cExtent;
     cExtent.m_nTop += 2;
     m_lblShade.SetExtent(cExtent);
@@ -639,7 +639,7 @@ void CPanelLoadingScreen::FinishThreadedMovie()
 {
     if (m_bThreadedMovie)
     {
-        m_pMoviePlayer->m_bPlaying = TRUE;
+        m_pMoviePlayer->m_bCanSkip = TRUE;
     }
     if (m_pMoviePlayer->CanSkip())
     {
@@ -715,11 +715,11 @@ void CPanelLoadingScreen::UpdateThreadedMovie(float fElapsed)
             else
             {
                 SetScreenIndex(m_nScreenIndex);
-                m_pbProgress.m_bEnabled = TRUE;
-                m_lblShade.m_bEnabled = TRUE;
-                m_lblLogo.m_bEnabled = TRUE;
-                m_lblHint.m_bEnabled = TRUE;
-                m_lblLoading.m_bEnabled = TRUE;
+                m_pbProgress.SetEnabledFlag(TRUE);
+                m_lblShade.SetEnabledFlag(TRUE);
+                m_lblLogo.SetEnabledFlag(TRUE);
+                m_lblHint.SetEnabledFlag(TRUE);
+                m_lblLoading.SetEnabledFlag(TRUE);
                 SetEvent(m_hMovieDone);
                 if (m_lMovies.num > 0)
                 {
@@ -735,8 +735,8 @@ void CPanelLoadingScreen::UpdateThreadedMovie(float fElapsed)
         {
             if (GetMovie(0) != MOVIE_CREDITS && m_pMoviePlayer->CanSkip())
             {
-                m_lblSkip.m_bEnabled = TRUE;
-                m_lblReserved2752.m_bEnabled = TRUE;
+                m_lblSkip.SetEnabledFlag(TRUE);
+                m_lblReserved2752.SetEnabledFlag(TRUE);
             }
             m_pMoviePlayer->RemoveInputClass();
         }

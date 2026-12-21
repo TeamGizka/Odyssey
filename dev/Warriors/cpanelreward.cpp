@@ -143,13 +143,13 @@ void CPanelReward::ResizeForCurrentControls()
     int nTextHeight = GetIdealHeightForListbox(m_lbText);
     if (!nTextHeight)
     {
-        m_lbText.m_bEnabled = FALSE;
-        m_lblHeader.m_bEnabled = FALSE;
+        m_lbText.SetEnabledFlag(FALSE);
+        m_lblHeader.SetEnabledFlag(FALSE);
     }
     else
     {
-        m_lbText.m_bEnabled = TRUE;
-        m_lblHeader.m_bEnabled = TRUE;
+        m_lbText.SetEnabledFlag(TRUE);
+        m_lblHeader.SetEnabledFlag(TRUE);
         nTop = nBorder + m_lblHeader.m_cExtent.m_nHeight;
         cExtent = m_lbText.m_cExtent;
         cExtent.m_nTop = nTop;
@@ -160,14 +160,14 @@ void CPanelReward::ResizeForCurrentControls()
     int nRemovedHeight = GetIdealHeightForListbox(m_lbRemoved);
     if (!nRemovedHeight)
     {
-        m_lbRemoved.m_bEnabled = FALSE;
-        m_lblRemoved.m_bEnabled = FALSE;
+        m_lbRemoved.SetEnabledFlag(FALSE);
+        m_lblRemoved.SetEnabledFlag(FALSE);
     }
     else
     {
-        m_lbRemoved.m_bEnabled = TRUE;
+        m_lbRemoved.SetEnabledFlag(TRUE);
         cExtent = m_lblRemoved.m_cExtent;
-        m_lblRemoved.m_bEnabled = TRUE;
+        m_lblRemoved.SetEnabledFlag(TRUE);
         cExtent.m_nTop = nTop;
         m_lblRemoved.SetExtent(cExtent);
         nTop += m_lblRemoved.m_cExtent.m_nHeight;

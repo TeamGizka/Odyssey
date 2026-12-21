@@ -72,7 +72,7 @@ CPanelMinigame::CPanelMinigame(CManagerWarriors* pManager)
     InitControl(m_lblHeading, "LabelHeading", TRUE);
     InitControl(m_lblHigh, "LabelHigh", TRUE);
     StopLoadFromLayout();
-    m_lblDesc.m_bEnabled = FALSE;
+    m_lblDesc.SetEnabledFlag(FALSE);
     m_lbMinigames.AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelMinigame::OnChangeItem);
     m_lbMinigames.AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelMinigame::OnChangeItem);
 

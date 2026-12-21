@@ -106,13 +106,13 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     InitControl(m_lblWorld, "Lwor", TRUE);
     m_bFlipped = FALSE;
     InitControl(m_lblTextNA, "Ltextna", TRUE);
-    m_lblTextNA.m_bEnabled = FALSE;
+    m_lblTextNA.SetEnabledFlag(FALSE);
     InitControl(m_lblText, "LabelText", TRUE);
     InitControl(m_lblPlayerArea, "LabelPlayerArea", FALSE);
     InitControl(m_lblMapNote, "LabelMapNote", TRUE);
-    m_lblMapNote.m_bEnabled = FALSE;
+    m_lblMapNote.SetEnabledFlag(FALSE);
     InitControl(m_lblCloud, "LabelCloud", TRUE);
-    m_lblCloud.m_bEnabled = FALSE;
+    m_lblCloud.SetEnabledFlag(FALSE);
     m_pWorldMapTable = g_pRules->m_p2DArrays->GetWorldMapInfoTable();
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     if (pArea)
@@ -1097,7 +1097,7 @@ void CPanelWorldMap::DisplayAreaMap(int bShow, int bAnimate, int nArea)
             if (m_lAreas[nArea]->m_bFlipped)
                 m_lblAreaMap.m_cBorder.m_cParams.m_fRotation = 180.0f;
             m_lblAreaMap.m_cBorder.m_bShrinkFill = TRUE;
-            m_lblTextNA.m_bEnabled = !m_lAreas[nArea]->m_cAreaMap.IsValid();
+            m_lblTextNA.SetEnabledFlag(!m_lAreas[nArea]->m_cAreaMap.IsValid());
             m_lblTitleArea.m_cText.m_cParams.SetStrRef(m_lAreas[nArea]->m_nNameStrRef);
             m_lblAreaMap.m_cEventScheduler.AddEventMove(m_lblAreaMap.m_cExtent, cExtent, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_lblAreaMap.m_cEventScheduler.AddEventMove(cExtent, m_cAreaMapExtent, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
@@ -1143,7 +1143,7 @@ void CPanelWorldMap::DisplayAreaMap(int bShow, int bAnimate, int nArea)
         }
         else
         {
-            m_lblTextNA.m_bEnabled = FALSE;
+            m_lblTextNA.SetEnabledFlag(FALSE);
             m_lblAreaMap.m_cEventScheduler.AddEventMove(s_cMapCoords, m_lAreas[nArea]->m_cMapExtent, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_lblAreaMap.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_lblTitleArea.m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
@@ -1241,17 +1241,17 @@ void CPanelWorldMap::SetCurrentMapNote(int nMapNote)
 {
     if (nMapNote == -1)
     {
-        m_lblText.m_bEnabled = FALSE;
+        m_lblText.SetEnabledFlag(FALSE);
         return;
     }
     if (nMapNote < m_lMapNotes.num)
     {
         if (m_lAreas[m_nPlayerArea]->m_fExploreThreshold > 0.95f && !IsMapNoteExploredTo(nMapNote))
         {
-            m_lblText.m_bEnabled = FALSE;
+            m_lblText.SetEnabledFlag(FALSE);
             return;
         }
-        m_lblText.m_bEnabled = TRUE;
+        m_lblText.SetEnabledFlag(TRUE);
         CGuiExtent cNote = m_lMapNotes[nMapNote].m_cExtent;
         CExoLocString lsName;
         unsigned int nIndex = m_lMapNotes.element[nMapNote].m_nUserData;
@@ -1306,12 +1306,12 @@ void CPanelWorldMap::SetCurrentArea(int nArea)
 {
     if (nArea == -1)
     {
-        m_lblText.m_bEnabled = FALSE;
+        m_lblText.SetEnabledFlag(FALSE);
         return;
     }
     if (nArea < m_lAreas.num)
     {
-        m_lblText.m_bEnabled = TRUE;
+        m_lblText.SetEnabledFlag(TRUE);
         CGuiExtent cArea = m_lAreas[nArea]->m_cMapExtent;
         CGuiExtent cSelect = m_lblSelect.m_cExtent;
         cSelect.m_nTop = cArea.m_nTop - 4;
@@ -1520,16 +1520,16 @@ int CPanelWorldMap::FindClosestMapNote()
 // PC 0x0058DCD0
 void CPanelWorldMap::DrawBeforeAllControls(float fElapsed)
 {
-    m_lblPlayer.m_bEnabled = FALSE;
+    m_lblPlayer.SetEnabledFlag(FALSE);
     int nNotes = m_lMapNotes.num;
     m_lMapNoteDrawn.SetSize(nNotes);
     for (int nNote = 0; nNote < nNotes; nNote++)
     {
         m_lMapNoteDrawn[nNote] = m_lMapNotes[nNote].m_bEnabled;
-        m_lMapNotes[nNote].m_bEnabled = FALSE;
+        m_lMapNotes[nNote].SetEnabledFlag(FALSE);
     }
     m_bDrawText = m_lblText.m_bEnabled;
-    m_lblText.m_bEnabled = FALSE;
+    m_lblText.SetEnabledFlag(FALSE);
 }
 
 // PC 0x0058DDD0
@@ -1541,14 +1541,14 @@ void CPanelWorldMap::DrawAfterAllControls(float fElapsed)
     {
         if (m_lMapNoteDrawn[nNote])
         {
-            m_lMapNotes[nNote].m_bEnabled = TRUE;
+            m_lMapNotes[nNote].SetEnabledFlag(TRUE);
             m_lMapNotes[nNote].Draw(fElapsed);
         }
     }
     m_lblPlayerArea.Draw(fElapsed);
     if (m_bDrawText)
     {
-        m_lblText.m_bEnabled = TRUE;
+        m_lblText.SetEnabledFlag(TRUE);
         m_lblText.Draw(fElapsed);
     }
 }

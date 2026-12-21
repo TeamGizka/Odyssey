@@ -967,8 +967,8 @@ void CPanelMenu::ShowMenu(int bShow, float fDelay)
             OnControlSelect(m_lbButtons.GetSelectedControl(), 1);
         }
 
-        m_lblLegend.m_bEnabled = !bShow;
-        m_lblLegends.m_bEnabled = !bShow;
+        m_lblLegend.SetEnabledFlag(!bShow);
+        m_lblLegends.SetEnabledFlag(!bShow);
     }
 }
 
@@ -1016,11 +1016,11 @@ void CPanelMenu::OnDiskFullConfirm(CGuiControl* pControl, long nParam)
 // PC 0x00569AC0
 void CPanelMenu::ShowTitleControls(int bShow)
 {
-    m_lblTitle.m_bEnabled = bShow;
-    m_lblHelp.m_bEnabled = bShow;
-    m_lblLegend.m_bEnabled = bShow;
-    m_lblLegends.m_bEnabled = bShow;
-    m_lblLogos.m_bEnabled = bShow;
+    m_lblTitle.SetEnabledFlag(bShow);
+    m_lblHelp.SetEnabledFlag(bShow);
+    m_lblLegend.SetEnabledFlag(bShow);
+    m_lblLegends.SetEnabledFlag(bShow);
+    m_lblLogos.SetEnabledFlag(bShow);
 }
 
 // PC 0x005698E0

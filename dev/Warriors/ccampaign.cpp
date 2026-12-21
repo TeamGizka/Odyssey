@@ -3945,7 +3945,7 @@ void CCampaign::AddObjectToTagLookup(const CExoString& sTag, unsigned long oidOb
     pEntry->m_nHash = CExoHash::Hash(sLowerTag.CStr(), (unsigned int)-1);
 
     unsigned long nIndex = m_nTagLookupSize;
-    while (nIndex)
+    while (nIndex > 0)
     {
         if (pEntry->m_nHash >= m_pTagLookup[nIndex - 1]->m_nHash)
         {
@@ -5856,13 +5856,13 @@ void CCampaign::CutsceneEnableAllTriggers(int bEnable)
 
 // PC 0x00425A40
 void CCampaign::SetPendingNewArea(const CExoString& sAreaTag, const CExoString& sWayPoint)
-{ CCampaign* pCampaign = g_pAppBase->GetCampaign();
+{
     
-    CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = GetPlayerCreature();
     if (pPlayer && !pPlayer->GetStatus(STATUS_STUNNED) && !pPlayer->GetStatus(STATUS_KNOCKED_DOWN))
     {
-        pCampaign->m_sPendingAreaTag = sAreaTag;
-        pCampaign->m_sPendingWayPoint = sWayPoint;
+        m_sPendingAreaTag = sAreaTag;
+        m_sPendingWayPoint = sWayPoint;
     }
 }
 //

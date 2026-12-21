@@ -894,9 +894,9 @@ void CPanelPcStyleMap::DoStyleRemap()
 {
     if (m_nSelectedStyle >= 0 && m_nSelectedSlot >= 0)
     {
-        CStyleDescriptor* pStyle = m_lStyles[m_nSelectedStyle];
+
         RenderSystem::Log("CPanelPcStyleMap: Style \"%s\" mapped to QuickSlot[%i]\n",
-                          g_pExoBase->GetTlkTable()->GetSimpleString(pStyle->m_nNameStrRef, TRUE, 0),
+                          g_pExoBase->GetTlkTable()->GetSimpleString(m_lStyles[m_nSelectedStyle]->m_nNameStrRef, TRUE, 0),
                           m_nSelectedSlot + 1);
         EXOASSERT(m_nSelectedSlot < STYLEMAPPING_NUM_SLOTS);
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();

@@ -1739,7 +1739,7 @@ CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
     m_btnHelp.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnHelp);
     m_btnHelp.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnHelp);
     m_btnHelp.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnEnter);
-    m_btnHelp.m_bEnabled = FALSE;
+    m_btnHelp.SetEnabledFlag(FALSE);
     m_btnMaster.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnMaster);
     m_btnMaster.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnMaster);
     m_btnMaster.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnEnter);
@@ -1802,6 +1802,6 @@ CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
     m_nReserved16600 = 0;
     UpdateStats(0);
     g_pAppBase->m_bInMainMenu = FALSE;
-    m_lblDescription.m_bEnabled = FALSE;
+    m_lblDescription.SetEnabledFlag(FALSE);
     ClearCustomData();
 }

@@ -302,21 +302,21 @@ CExoString CExoAliasList::ResolveFileName(const CExoString& sFileName, unsigned 
         return CExoString("");
     }
 
-    int nPathStart = nColon;
+    int nAlias = nColon;
 
     if (sFileName.CStr()[nColon + 1] == '\\')
     {
-        nPathStart++;
+        nColon++;
     }
 
     if (g_pExoBase->GetResourceExtension(nResType).GetLength() != 0)
     {
-        sResolved.Format("%s%s.%s", g_pExoBase->GetExoAliasList()->GetAliasPath(sFileName, nColon).CStr(), sFileName.CStr() + nPathStart + 1,
+        sResolved.Format("%s%s.%s", g_pExoBase->GetExoAliasList()->GetAliasPath(sFileName, nAlias).CStr(), sFileName.CStr() + nColon + 1,
                          g_pExoBase->GetResourceExtension(nResType).CStr());
     }
     else
     {
-        sResolved.Format("%s%s", g_pExoBase->GetExoAliasList()->GetAliasPath(sFileName, nColon).CStr(), sFileName.CStr() + nPathStart + 1);
+        sResolved.Format("%s%s", g_pExoBase->GetExoAliasList()->GetAliasPath(sFileName, nAlias).CStr(), sFileName.CStr() + nColon + 1);
     }
 
     return sResolved;

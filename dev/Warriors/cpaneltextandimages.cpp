@@ -82,7 +82,8 @@ void CPanelTextAndImages::SetText(CExoString sText, int bResize)
 // PC 0x0058AEB0
 int CPanelTextAndImages::GetOptimalHeight()
 {
-    int nBorders = 2 * m_pBackground->GetParams().GetBorderDim();
+    CGuiBorder* pBackground = m_pBackground;
+    int nBorders = 2 * pBackground->GetParams().GetBorderDim();
     int nImages = 0;
     if (m_lblImage1.m_bEnabled)
     {

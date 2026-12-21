@@ -63,8 +63,8 @@ void CPanelESRB::ShowSeizure()
         return;
     }
     m_pBackground->SetFillImage("black");
-    m_pScrollingLabel->m_bEnabled = TRUE;
-    m_lblLegal.m_bEnabled = FALSE;
+    m_pScrollingLabel->SetEnabledFlag(TRUE);
+    m_lblLegal.SetEnabledFlag(FALSE);
     m_pScrollingLabel->SetStrRef(STRREF_SEIZURE_WARNING);
     SetScrollingParameters();
 }

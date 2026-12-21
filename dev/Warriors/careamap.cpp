@@ -1002,14 +1002,14 @@ void CPanelAreaMiniMap::Update()
                 ((CMiniMapNote*)m_lMapNotes[i].m_nUserData)->m_fX = (pCreature->m_cPositional.m_vPosition.m_fX - m_nWorldLeft) / fWidth;
                 ((CMiniMapNote*)m_lMapNotes[i].m_nUserData)->m_fY = (pCreature->m_cPositional.m_vPosition.m_fY - m_nWorldTop + fHeight) / fHeight;
                 if (pCreature->m_bPlotGiver && pCreature->IsActive() && !pCreature->GetIsStunnedOrKnockedDown())
-                    m_lMapNotes[i].m_bEnabled = TRUE;
+                    m_lMapNotes[i].SetEnabledFlag(TRUE);
                 else
-                    m_lMapNotes[i].m_bEnabled = FALSE;
+                    m_lMapNotes[i].SetEnabledFlag(FALSE);
             }
             else if (pWaypoint)
             {
                 BOOL bShow = pWaypoint->m_bMapNoteEnabled && pWaypoint->m_bMapNoteDisplay;
-                m_lMapNotes[i].m_bEnabled = bShow;
+                m_lMapNotes[i].SetEnabledFlag(bShow);
             }
         }
     }
@@ -1194,7 +1194,7 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
             int nNote = m_lMapNotes.num - 1;
             m_lMapNotes[nNote].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
             m_lMapNotes[nNote].m_nUserData = (int)pNote;
-            m_lMapNotes[nNote].m_bEnabled = TRUE;
+            m_lMapNotes[nNote].SetEnabledFlag(TRUE);
             CResRef cIcon = pWaypoint->GetMapNoteIcon();
             if (cIcon.GetLength() <= 0)
                 cIcon = "ui_mp_reg";
@@ -1217,9 +1217,9 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
             int nNote = m_lMapNotes.num - 1;
             m_lMapNotes[nNote].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
             m_lMapNotes[nNote].m_nUserData = (int)pNote;
-            m_lMapNotes[nNote].m_bEnabled = TRUE;
+            m_lMapNotes[nNote].SetEnabledFlag(TRUE);
             if (!pCreature->m_bPlotGiver || !pCreature->IsActive() || pCreature->GetIsStunnedOrKnockedDown())
-                m_lMapNotes[nNote].m_bEnabled = FALSE;
+                m_lMapNotes[nNote].SetEnabledFlag(FALSE);
             m_lMapNotes[nNote].m_cBorder.m_cParams.SetFillImage("ui_mp_plot", FALSE);
         }
     }

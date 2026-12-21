@@ -331,5 +331,5 @@ CPanelMappingCross::CPanelMappingCross(CManagerWarriors* pManager)
     SetupIcons();
     SetActiveControl(&m_lblCross, FALSE);
     m_nSlot = MAPPINGCROSS_NO_SLOT;
-    m_lbStyles.m_bEnabled = FALSE;
+    m_lbStyles.SetEnabledFlag(FALSE);
 }

@@ -302,7 +302,7 @@ int CAnimationController::PlayAnimationBySpeed(int nDirection, int bLoop)
         Gob* pModel = m_pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
         if (m_nCurrentAnimation != ANIMATION_PAUSE)
         {
-            char* sCurrentAnimation = m_pCreature->GetAnimBase()->GetAnimationName(m_nCurrentAnimation);
+            char* sCurrentAnimation = m_pCreature->GetAnimBase()->GetAnimationName(GetCurrentAnimation());
             pModel->GetAnimation(sCurrentAnimation, &fTime, &fLength);
             fTime = max(fTime, 0.0f);
             fBlend = fTime / fLength;

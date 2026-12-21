@@ -1379,7 +1379,7 @@ CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     m_btnMaster.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelLoad::OnMasterButton);
     m_btnMaster.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelLoad::OnEnter);
     m_btnMaster.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelLoad::OnExit);
-    m_btnMaster.m_bEnabled = FALSE;
+    m_btnMaster.SetEnabledFlag(FALSE);
     m_lbGames.SetClickSelectItems(TRUE);
     AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelLoad::OnListUp);
     AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelLoad::OnListDown);

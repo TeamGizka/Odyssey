@@ -63,7 +63,7 @@ CPanelModelView::CPanelModelView(CManagerWarriors* pManager)
     StartLoadFromLayout("lti_modelview");
 
     InitControl(m_cSceneView, "Label3D", TRUE);
-    m_cSceneView.m_bEnabled = FALSE;
+    m_cSceneView.SetEnabledFlag(FALSE);
     InitControl(m_lblBorder, "LabelBorder", TRUE);
     InitControl(m_lblLevelUp, "lLevelUp", TRUE);
     InitControl(m_lblAlignment, "lAlignment", TRUE);
@@ -73,14 +73,14 @@ CPanelModelView::CPanelModelView(CManagerWarriors* pManager)
     m_slAlignment.m_bHilightOnOver = FALSE;
     m_slAlignment.m_bSelectable = FALSE;
     InitControl(m_lblDisable, "lDisable", TRUE);
-    m_lblDisable.m_bEnabled = FALSE;
+    m_lblDisable.SetEnabledFlag(FALSE);
     InitControl(m_lblDisableText, "disabletext", TRUE);
-    m_lblDisableText.m_bEnabled = FALSE;
+    m_lblDisableText.SetEnabledFlag(FALSE);
     InitControl(m_lblDelayCover, "lDelayCover", TRUE);
 
-    m_lblLevelUp.m_bEnabled = FALSE;
-    m_lblAlignment.m_bEnabled = FALSE;
-    m_slAlignment.m_bEnabled = FALSE;
+    m_lblLevelUp.SetEnabledFlag(FALSE);
+    m_lblAlignment.SetEnabledFlag(FALSE);
+    m_slAlignment.SetEnabledFlag(FALSE);
 
     StopLoadFromLayout();
 
@@ -168,7 +168,7 @@ void CPanelModelView::Draw(float fElapsed)
 
     if (m_fDelay <= 0.0f)
     {
-        m_cSceneView.m_bEnabled = TRUE;
+        m_cSceneView.SetEnabledFlag(TRUE);
 
         if (m_cSceneView.m_pScene->m_pRooms == NULL)
         {

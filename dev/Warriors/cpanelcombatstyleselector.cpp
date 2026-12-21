@@ -417,11 +417,11 @@ void CPanelCombatStyleSelector1::ActivateDirectionCombat(int nDirection)
         m_lblCrossRight.m_cBorder.m_cParams.m_fHilightAlpha = fRight;
         m_lblCrossUp.m_cBorder.m_cParams.m_fHilightAlpha = fUp;
         m_lblCrossDown.m_cBorder.m_cParams.m_fHilightAlpha = fDown;
-        m_lblCross.m_bEnabled = bNone;
-        m_lblCrossLeft.m_bEnabled = bLeft;
-        m_lblCrossRight.m_bEnabled = bRight;
-        m_lblCrossUp.m_bEnabled = bUp;
-        m_lblCrossDown.m_bEnabled = bDown;
+        m_lblCross.SetEnabledFlag(bNone);
+        m_lblCrossLeft.SetEnabledFlag(bLeft);
+        m_lblCrossRight.SetEnabledFlag(bRight);
+        m_lblCrossUp.SetEnabledFlag(bUp);
+        m_lblCrossDown.SetEnabledFlag(bDown);
     }
     if (nDirection >= 0)
     {

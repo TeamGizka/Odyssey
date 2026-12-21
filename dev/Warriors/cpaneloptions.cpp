@@ -705,12 +705,12 @@ CPanelOptionsAudio::CPanelOptionsAudio(CManagerWarriors* pManager)
     m_btnDefault.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnEnter);
     m_lblArrowLeft.m_bIgnoreMouse = FALSE;
     m_lblArrowLeft.m_bMouseClicks = TRUE;
-    m_lblArrowLeft.m_bEnabled = FALSE;
+    m_lblArrowLeft.SetEnabledFlag(FALSE);
     m_lblArrowLeft.AddEvent(GUIEVENT_NONE, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnLeft);
     m_lblArrowLeft.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnEnter);
     m_lblArrowRight.m_bIgnoreMouse = FALSE;
     m_lblArrowRight.m_bMouseClicks = TRUE;
-    m_lblArrowRight.m_bEnabled = FALSE;
+    m_lblArrowRight.SetEnabledFlag(FALSE);
     m_lblArrowRight.AddEvent(GUIEVENT_NONE, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnRight);
     m_lblArrowRight.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnEnter);
     m_lbLabels.m_bLooping = FALSE;
@@ -3795,11 +3795,11 @@ CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
     m_lblArrowLeft.m_bIgnoreMouse = FALSE;
     m_lblArrowLeft.m_bMouseClicks = TRUE;
     m_lblArrowLeft.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnLeft);
-    m_lblArrowLeft.m_bEnabled = FALSE;
+    m_lblArrowLeft.SetEnabledFlag(FALSE);
     m_lblArrowRight.m_bIgnoreMouse = FALSE;
     m_lblArrowRight.m_bMouseClicks = TRUE;
     m_lblArrowRight.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnRight);
-    m_lblArrowRight.m_bEnabled = FALSE;
+    m_lblArrowRight.SetEnabledFlag(FALSE);
     AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnListUp);
     AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnListDown);
     AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnLeft);
@@ -3963,8 +3963,8 @@ void CPanelOptionsFeedback::OnEnter(CGuiControl* pControl, long nParam)
     }
     else
     {
-        m_lblArrowLeft.m_bEnabled = FALSE;
-        m_lblArrowRight.m_bEnabled = FALSE;
+        m_lblArrowLeft.SetEnabledFlag(FALSE);
+        m_lblArrowRight.SetEnabledFlag(FALSE);
         m_lbToggle.SetSelectedControl(-1, FALSE);
     }
     unsigned int nHelp;
@@ -3990,10 +3990,10 @@ void CPanelOptionsFeedback::OnEnter(CGuiControl* pControl, long nParam)
         cExtent.m_nTop = nTop;
         cExtent.m_nLeft = nLeft - cExtent.m_nWidth;
         m_lblArrowLeft.SetExtent(cExtent);
-        m_lblArrowLeft.m_bEnabled = TRUE;
+        m_lblArrowLeft.SetEnabledFlag(TRUE);
         cExtent.m_nLeft = nLeft + cTarget.m_nWidth;
         m_lblArrowRight.SetExtent(cExtent);
-        m_lblArrowRight.m_bEnabled = TRUE;
+        m_lblArrowRight.SetEnabledFlag(TRUE);
     }
 }
 
@@ -5195,12 +5195,12 @@ CPanelOptionsControl::CPanelOptionsControl(CManagerWarriors* pManager)
     m_lblArrowLeft.m_bIgnoreMouse = FALSE;
     m_lblArrowLeft.m_bMouseClicks = TRUE;
     m_lblArrowLeft.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnLeft);
-    m_lblArrowLeft.m_bEnabled = FALSE;
+    m_lblArrowLeft.SetEnabledFlag(FALSE);
     InitControl(m_lblArrowRight, "ArrowRight", TRUE);
     m_lblArrowRight.m_bIgnoreMouse = FALSE;
     m_lblArrowRight.m_bMouseClicks = TRUE;
     m_lblArrowRight.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnRight);
-    m_lblArrowRight.m_bEnabled = FALSE;
+    m_lblArrowRight.SetEnabledFlag(FALSE);
     InitControl(m_btnCancel, "ButtonCancel", TRUE);
     m_btnCancel.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnBackButton);
     m_btnCancel.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsControl::OnBackButton);
@@ -5408,16 +5408,16 @@ void CPanelOptionsControl::OnControlSelect(CGuiControl* pControl, long nParam)
                 cExtent.m_nTop = cToggleExtent.m_nTop + m_lbToggle.m_cExtent.m_nTop;
                 cExtent.m_nLeft = nLeft - cExtent.m_nWidth;
                 m_lblArrowLeft.SetExtent(cExtent);
-                m_lblArrowLeft.m_bEnabled = TRUE;
+                m_lblArrowLeft.SetEnabledFlag(TRUE);
                 cExtent.m_nLeft = nLeft + cToggleExtent.m_nWidth;
                 m_lblArrowRight.SetExtent(cExtent);
-                m_lblArrowRight.m_bEnabled = TRUE;
+                m_lblArrowRight.SetEnabledFlag(TRUE);
             }
             else
             {
                 m_lblDescription.m_cText.m_cParams.SetText("");
-                m_lblArrowLeft.m_bEnabled = FALSE;
-                m_lblArrowRight.m_bEnabled = FALSE;
+                m_lblArrowLeft.SetEnabledFlag(FALSE);
+                m_lblArrowRight.SetEnabledFlag(FALSE);
             }
         }
     }
@@ -5426,8 +5426,8 @@ void CPanelOptionsControl::OnControlSelect(CGuiControl* pControl, long nParam)
         m_lbLabels.SetSelectedControl(-1, FALSE);
         m_lbToggle.SetSelectedControl(-1, FALSE);
         m_lblDescription.m_cText.m_cParams.SetText("");
-        m_lblArrowLeft.m_bEnabled = FALSE;
-        m_lblArrowRight.m_bEnabled = FALSE;
+        m_lblArrowLeft.SetEnabledFlag(FALSE);
+        m_lblArrowRight.SetEnabledFlag(FALSE);
         if (pControl == &m_btnKBMS)
         {
             m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FC6D);

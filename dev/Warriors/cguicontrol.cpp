@@ -3183,7 +3183,7 @@ void CGuiListBox::OrganizeUnequal()
     if (m_cScrollBar.CanScrollUp() || m_cScrollBar.CanScrollDown())
     {
         m_bShowScrollBar = TRUE;
-        m_cScrollBar.m_bEnabled = TRUE;
+        m_cScrollBar.SetEnabledFlag(TRUE);
     }
 }
 // PC 0x005203B0
@@ -3582,7 +3582,7 @@ void CGuiListBox::OrganizeControls()
 {
     int nCount = m_lItems.num;
     m_bShowScrollBar = FALSE;
-    m_cScrollBar.m_bEnabled = FALSE;
+    m_cScrollBar.SetEnabledFlag(FALSE);
     if (nCount == 0)
     {
         if (m_bOrganizePending)
@@ -3701,7 +3701,7 @@ void CGuiListBox::OrganizeControls()
     if (m_cScrollBar.CanScrollUp() || m_cScrollBar.CanScrollDown())
     {
         m_bShowScrollBar = TRUE;
-        m_cScrollBar.m_bEnabled = TRUE;
+        m_cScrollBar.SetEnabledFlag(TRUE);
     }
 
     int nExtra = m_cItemExtent.m_nHeight - nItemSpace * m_nVisibleItems - m_nPadding;
@@ -4144,7 +4144,7 @@ void CGuiListBox::OrganizeOversized()
         EXOWARNING(FALSE, "CGuiListBox::OrganizeOversized - this is not intended to be used with more than one control at this point");
     }
     m_bShowScrollBar = TRUE;
-    m_cScrollBar.m_bEnabled = TRUE;
+    m_cScrollBar.SetEnabledFlag(TRUE);
     CGuiScrollBar* pScrollBar = &m_cScrollBar;
     CGuiExtent cItem(m_nPadding, 0, m_cItemExtent.m_nWidth - 2 * m_nPadding,
                      m_nItemHeight);
