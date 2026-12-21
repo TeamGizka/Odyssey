@@ -205,9 +205,9 @@ CRoom* CArea::GetRoom(const Vector& vPosition, CRoomSurfaceMeshHitInfo* pHitInfo
 // PC 0x0040F770
 BOOL CArea::NoTriggersOnLine(const Vector& vStart, const Vector& vEnd, CObjectId oidIgnore, CWalkHitInfo* pHitInfo)
 {
+    BOOL bClear = TRUE;
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     unsigned int nArea = pCampaign->m_oidActiveArea.GetIndex();
-    BOOL bClear = TRUE;
     float fMinX = min(vStart.m_fX, vEnd.m_fX) - AREA_LINE_BOX_MARGIN;
     float fMaxX = max(vStart.m_fX, vEnd.m_fX) + AREA_LINE_BOX_MARGIN;
     float fMinY = min(vStart.m_fY, vEnd.m_fY) - AREA_LINE_BOX_MARGIN;
@@ -227,20 +227,15 @@ BOOL CArea::NoTriggersOnLine(const Vector& vStart, const Vector& vEnd, CObjectId
         BOOL bBlocksEntry = !pTrigger->IsEnterable(oidIgnore);
         if ((bBlocksExit || bBlocksEntry) && pTrigger->IntersectTrigger(vStart, vEnd, &vHit, &vNormal))
         {
-            if (pTrigger->InTrigger(vStart))
+            BOOL bInside = pTrigger->InTrigger(vStart);
+            if ((bInside && bBlocksExit) || (!bInside && bBlocksEntry))
             {
-                if (!bBlocksExit)
-                    continue;
+                if (vNormal * (vStart - vHit) < 0.0f)
+                    vNormal = -vNormal;
+                pHitInfo->SetHitInfo(CWalkHitInfo::FAILURE_BLOCKED, vHit, vNormal, vStart, vHit, CWalkHitInfo::INTERSECTION_LINE, vNormal);
+                pHitInfo->m_fHitDistance = magnitudesqr(vHit - vStart);
+                bClear = FALSE;
             }
-            else if (!bBlocksEntry)
-            {
-                continue;
-            }
-            if (vNormal * (vStart - vHit) < 0.0f)
-                vNormal = -vNormal;
-            pHitInfo->SetHitInfo(CWalkHitInfo::FAILURE_BLOCKED, vHit, vNormal, vStart, vHit, CWalkHitInfo::INTERSECTION_LINE, vNormal);
-            pHitInfo->m_fHitDistance = magnitudesqr(vHit - vStart);
-            bClear = FALSE;
         }
     }
     return bClear;

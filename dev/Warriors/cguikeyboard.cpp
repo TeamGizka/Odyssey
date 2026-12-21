@@ -465,13 +465,17 @@ void CGuiKeyBoard::OnBackSpace(CGuiControl* pControl, long nParam)
             return;
         }
         int nPosition = nLength - 1;
-        if (sEnd.CStr()[nLength - 1] < 0)
+        if (!(sEnd.CStr()[nLength - 1] & 0x80))
+        {
+            nCharacterLength = 1;
+        }
+        else
         {
             if (nLength > 1)
             {
                 do
                 {
-                    if (sEnd.CStr()[nPosition] < 0)
+                    if (sEnd.CStr()[nPosition] & 0x80)
                     {
                         nCharacterLength++;
                         nPosition--;
@@ -479,10 +483,6 @@ void CGuiKeyBoard::OnBackSpace(CGuiControl* pControl, long nParam)
                 }
                 while ((sEnd.CStr()[nPosition] & 0xC0) != 0xC0 && nCharacterLength < nLength);
             }
-        }
-        else
-        {
-            nCharacterLength = 1;
         }
         SetDefaultText(m_sText.Left(m_sText.GetLength() - nCharacterLength));
     }
@@ -555,13 +555,17 @@ void CGuiKeyBoardSymbols::OnBackSpace(CGuiControl* pControl, long nParam)
             return;
         }
         int nPosition = nLength - 1;
-        if (sEnd.CStr()[nLength - 1] < 0)
+        if (!(sEnd.CStr()[nLength - 1] & 0x80))
+        {
+            nCharacterLength = 1;
+        }
+        else
         {
             if (nLength > 1)
             {
                 do
                 {
-                    if (sEnd.CStr()[nPosition] < 0)
+                    if (sEnd.CStr()[nPosition] & 0x80)
                     {
                         nCharacterLength++;
                         nPosition--;
@@ -569,10 +573,6 @@ void CGuiKeyBoardSymbols::OnBackSpace(CGuiControl* pControl, long nParam)
                 }
                 while ((sEnd.CStr()[nPosition] & 0xC0) != 0xC0 && nCharacterLength < nLength);
             }
-        }
-        else
-        {
-            nCharacterLength = 1;
         }
         SetDefaultText(m_sText.Left(m_sText.GetLength() - nCharacterLength));
     }

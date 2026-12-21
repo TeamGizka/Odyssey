@@ -283,7 +283,7 @@ int CCampaign::CopyToInProgress(const CExoString& sName, int bCopy)
     }
 
     sSaveFile.Format("SAVE:%s\\save.sac", sName.CStr());
-    CExoFile cFile(sSaveFile, 0xFFFF, GENERIC_READ, FALSE, FALSE);
+    CExoFile cFile(sSaveFile, 0xFFFF, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
     unsigned int nFiles;
     if (!cFile.FileOpened() || cFile.Read(&nFiles, 4, 1) != 4)
     {
@@ -318,7 +318,7 @@ int CCampaign::CopyToInProgress(const CExoString& sName, int bCopy)
         }
         if (bCopy)
         {
-            CExoFile cOutFile(sFileName, 0xFFFF, GENERIC_WRITE, FALSE, FALSE);
+            CExoFile cOutFile(sFileName, 0xFFFF, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
             if (!cOutFile.FileOpened())
             {
                 delete[] pData;
@@ -1810,7 +1810,7 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
     SAVE_LOADING_SCREEN_STEP(bPresent);
 
     sFileName.Format("SAVE:%s\\save.sac", sSaveName.CStr());
-    CExoFile cFile(sFileName, 0xFFFF, GENERIC_WRITE, FALSE, FALSE);
+    CExoFile cFile(sFileName, 0xFFFF, CExoFile::ACCESSMODE_WRITE, FALSE, FALSE);
     if (!cFile.FileOpened() || cFile.Write(&nFiles, 4, 1) != 4)
     {
         g_pExoSound->DeactivateUpdateThread();
@@ -1835,7 +1835,7 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
                 g_pExoSound->DeactivateUpdateThread();
                 return FALSE;
             }
-            CExoFile cInFile(sFileName, 0xFFFF, GENERIC_READ, FALSE, FALSE);
+            CExoFile cInFile(sFileName, 0xFFFF, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
             nSize = cInFile.GetSize();
             char* pData = new char[nSize];
             if (cInFile.Read(pData, nSize, 1) != nSize || cFile.Write(&nSize, 4, 1) != 4 ||
@@ -1871,7 +1871,7 @@ BOOL CCampaign::SaveGameExists(const wchar_t* sName)
     char sMultiByteName[128];
     sMultiByteName[WideCharToMultiByte(CP_UTF8, 0, sName, wcslen(sName), sMultiByteName, 128, NULL, NULL)] = 0;
     sFileName.Format("SAVE:%s\\save.sac", sMultiByteName);
-    CExoFile cFile(sFileName, 0xFFFF, GENERIC_READ, FALSE, FALSE);
+    CExoFile cFile(sFileName, 0xFFFF, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
     return cFile.FileOpened();
 }
 

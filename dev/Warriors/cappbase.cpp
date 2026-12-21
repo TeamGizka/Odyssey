@@ -474,8 +474,16 @@ void CAppBase::HandlePlaceableInput(const CActionTrigger* pTrigger)
     {
         if (pTrigger[PLACEABLEACTION_PAUSE].m_nState)
         {
-            m_bPauseRequested = !m_bGamePaused;
-            m_bUnpauseRequested = TRUE;
+            if (m_bGamePaused)
+            {
+                m_bPauseRequested = FALSE;
+                m_bUnpauseRequested = TRUE;
+            }
+            else
+            {
+                m_bPauseRequested = TRUE;
+                m_bUnpauseRequested = TRUE;
+            }
         }
         if (pTrigger[PLACEABLEACTION_EXIT].m_nState)
             CArtPlaceable::RelinquishInput();
@@ -647,7 +655,6 @@ void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, int 
     g_pAppBase->GetGameTimer()->GetWorldTimeFromSnapshotTime(nTimeChange, &nCalendarDay, &nTimeOfDay);
     g_pAppBase->GetGameTimer()->SetWorldTime(nCalendarDay, nTimeOfDay, bUnused);
 }
-//
 
 // PC 0x0040A090
 void CAppBase::HandleInputPanic()
@@ -902,13 +909,6 @@ int CAppBase::RequestCacheList(const CExoString& sList, int* pNumRequested)
     return 0;
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
