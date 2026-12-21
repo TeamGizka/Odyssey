@@ -61,7 +61,7 @@ CGameEffect::CGameEffect(BOOL bCreateNewID)
     }
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_OBJECTS; nLocation++)
     {
-        m_oidParamObjectID[nLocation] = CObjectId::INVALID_ID;
+        m_oidParamObjectID[nLocation] = 0xFFFFFFFF;
     }
 
     m_fHeartbeatInterval = 0.0f;
@@ -108,7 +108,7 @@ CGameEffect::CGameEffect(CGameEffect* pParent, BOOL bCopyIconVisibility)
     }
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_OBJECTS; nLocation++)
     {
-        m_oidParamObjectID[nLocation] = CObjectId::INVALID_ID;
+        m_oidParamObjectID[nLocation] = 0xFFFFFFFF;
     }
 
     if (pParent)
@@ -581,23 +581,25 @@ void CGameEffect::SetCreator(const CObjectId& oidCreator)
 BOOL CGameEffect::GetShowFloaties(CGameObject* pObject)
 {
     BOOL bShowFloaties = FALSE;
-    if (!m_bShowFloaties)
+    if (m_bShowFloaties)
     {
-        return bShowFloaties;
-    }
-
-    if (pObject && pObject->AsCCreature())
-    {
-        if (pObject->AsCCreature()->GetIsNeutral() && pObject->AsCCreature()->m_nCombatState)
+        if (pObject && pObject->AsCCreature())
         {
-            return bShowFloaties;
+            if (pObject->AsCCreature()->GetIsNeutral() && pObject->AsCCreature()->m_nCombatState)
+            {
+                return FALSE;
+            }
+            if (!pObject->AsCCreature()->GetIsStunnedOrKnockedDown())
+            {
+                bShowFloaties = TRUE;
+            }
         }
-        if (pObject->AsCCreature()->GetIsStunnedOrKnockedDown())
+        else
         {
-            return bShowFloaties;
+            bShowFloaties = TRUE;
         }
     }
-    return TRUE;
+    return bShowFloaties;
 }
 
 // PC 0x0050FF00
@@ -683,7 +685,7 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_STRINGS; nLocation++)
     {
         pRes->GetListElement(&cElement, &cList, nLocation);
-        sValue = pRes->ReadFieldCExoString(&cElement, "Value", bSuccess, CExoString(""));
+        sValue = pRes->ReadFieldCExoString(&cElement, "Value", bSuccess, "");
         SetString(nLocation, sValue);
     }
 

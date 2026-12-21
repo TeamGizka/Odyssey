@@ -1906,7 +1906,7 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
     SetPositionFar(vSafe, TRUE);
     if (m_nCombatState && m_pCombatAI->GetIsMoving(FALSE))
     {
-        VisualEffect_Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_NEVER, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
+        GetCGameObject_VisualEffects()->Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_NEVER, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
         if (GetAnimBase())
         {
             GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);

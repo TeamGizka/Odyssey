@@ -6446,7 +6446,7 @@ int CCreature::WalkUpdateLocation()
             nCost = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->m_pCosts[nCell];
         }
         if ((!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0) || m_bHexGridValid) && nPlayerCost != PATH_COST_INVALID && nPlayerCost != PATH_COST_BLOCKED &&
-            (nCost == PATH_COST_INVALID || nCost == PATH_COST_BLOCKED || !SafePoint(vNewPosition, TRUE, CObjectId::INVALID_ID)))
+            (nCost == PATH_COST_INVALID || nCost == PATH_COST_BLOCKED || !SafePoint(vNewPosition, TRUE, (unsigned long)-1)))
         {
             SetPauseAnimation(FALSE);
             nResult = ACTION_FAILED;
@@ -6458,7 +6458,7 @@ int CCreature::WalkUpdateLocation()
             {
                 if (GetCGameObject_AI()->GetLockOnTarget() != (unsigned long)-1)
                 {
-                    GetCGameObject_AI()->SetLockOrientationToObject(CObjectId::INVALID_ID);
+                    GetCGameObject_AI()->SetLockOrientationToObject((unsigned long)-1);
                 }
                 bTurned = SetOrientation(vDirection, FALSE, TURN_NEAREST, WALK_TURN_SPEED);
             }
@@ -11064,7 +11064,7 @@ int CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation,
                 {
                     C2DA* pCombos = g_pRules->Get2DArrays()->Get2DA(TWODA_HARMONICCOMBOS);
                     int nChiCost = 0;
-                    pCombos->GetINTEntry(nCombo, CExoString("ChiCost"), &nChiCost);
+                    pCombos->GetINTEntry(nCombo, "ChiCost", &nChiCost);
                     if ((int)m_fChi >= nChiCost)
                     {
                         int nEffect = 0;
@@ -16387,7 +16387,7 @@ int CCreature::ResolveTransformation(int nStyle, int bStyleOnly)
 {
     int nTransformation = 0;
     int nNone = 0;
-    g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, CExoString("Transformation"), &nTransformation);
+    g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, "Transformation", &nTransformation);
     if (bStyleOnly)
     {
         return nTransformation;

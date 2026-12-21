@@ -514,7 +514,7 @@ int CEffectListHandler::OnApplyEffectStatTransfer(CGameObject* pObject, CGameEff
             }
 
             int nStatToCheck = -1;
-            pStatTransfer->GetINTEntry(nRow, CExoString("StatToCheck"), &nStatToCheck);
+            pStatTransfer->GetINTEntry(nRow, "StatToCheck", &nStatToCheck);
             if (nStatToCheck < 0 || pCreature->GetStat(nStatToCheck) > 0)
             {
                 int nTargetEffect = 0;
@@ -693,19 +693,19 @@ int CEffectListHandler::OnApplyEffectDebilitation(CGameObject* pObject, CGameEff
         pCreature->GetCombatAnimation()->PlayReadyAnimation(-1.0f);
     }
     float fTimeFactor = 0.0f;
-    pTable->GetFLOATEntry(nRow, CExoString("TimeFactor"), &fTimeFactor);
+    pTable->GetFLOATEntry(nRow, "TimeFactor", &fTimeFactor);
     if (fTimeFactor > 0.0f)
     {
         pCreature->SetTimeFactorOverall(fTimeFactor);
     }
     int bDisableAI = 0;
-    pTable->GetINTEntry(nRow, CExoString("DisableAI"), &bDisableAI);
+    pTable->GetINTEntry(nRow, "DisableAI", &bDisableAI);
     if (bDisableAI > 0)
     {
         pCreature->m_bDisableCombatAI = TRUE;
     }
     int nImpactEffect = 0;
-    pTable->GetINTEntry(nRow, CExoString("ImpactVisualEffect"), &nImpactEffect);
+    pTable->GetINTEntry(nRow, "ImpactVisualEffect", &nImpactEffect);
     if (nImpactEffect > 0)
     {
         pCreature->VisualEffect_Create(nImpactEffect, TRUE, EFFECT_LOD_ALWAYS, 0, 0, -1, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
@@ -1945,43 +1945,43 @@ int CEffectListHandler::OnApplyEffectMultipleEffect(CGameObject* pObject, CGameE
 int CEffectListHandler::OnPulseEffectTransformed(CGameObject* pObject, CGameEffect* pEffect)
 {
     int nResult = DELETE_EFFECT;
-    if (pObject == NULL || pObject->AsCCreature() == NULL || pEffect == NULL)
+    if (pObject != NULL && pObject->AsCCreature() != NULL && pEffect != NULL)
     {
-        return nResult;
-    }
-    if (pEffect->GetDuration() != -1.0f)
-    {
-        return STORE_EFFECT;
-    }
-
-    CCreature* pCreature = pObject->AsCCreature();
-    int nRow = pEffect->GetRowIndex();
-    int bOnlyCheckForRemove = 0;
-    g_pRules->Get2DArrays()->Get2DA(TWODA_STYLECOST)->GetINTEntry(nRow, "OnlyCheckForRemove", &bOnlyCheckForRemove);
-    if (bOnlyCheckForRemove <= 0)
-    {
-        int n2DAEffect = pEffect->GetInteger(0);
-        int nParameter = pEffect->GetInteger(1);
-        CGameEffect* pHeartbeat = g_pAppBase->GetCampaign()->Create2DAEffect(n2DAEffect, 0);
-        EXOASSERTMSG(pHeartbeat, "Bad effect tag in CGameEffect passed to OnPulseEffectTransformed");
-        pHeartbeat->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
-        pHeartbeat->m_bKeepBlockEffect = TRUE;
-        pHeartbeat->SetInteger(0, nParameter);
-        pHeartbeat->SetFloat(0, pCreature->GetCurrentStyleDescriptor()->m_fChiMod);
-        pHeartbeat->SetCreator(pCreature->GetId());
-        pCreature->ApplyEffect(pHeartbeat, FALSE, FALSE);
-    }
-
-    int nStat = -1;
-    g_pRules->Get2DArrays()->Get2DA(TWODA_STYLECOST)->GetINTEntry(nRow, "Stat", &nStat);
-    if (nStat > -1)
-    {
-        if (pCreature->GetStat(nStat) > 0)
+        if (pEffect->GetDuration() != -1.0f)
         {
             return STORE_EFFECT;
         }
-        pCreature->SetStatus(STATUS_TRANSFORMING, TRUE, 1, 2.0f);
-        pCreature->SetStatus(STATUS_TRANSFORMATION_DEPLETED, TRUE, nStat, 2.0f);
+
+        CCreature* pCreature = pObject->AsCCreature();
+        int nRow = pEffect->GetRowIndex();
+        int bOnlyCheckForRemove = 0;
+        g_pRules->Get2DArrays()->Get2DA(TWODA_STYLECOST)->GetINTEntry(nRow, "OnlyCheckForRemove", &bOnlyCheckForRemove);
+        if (bOnlyCheckForRemove <= 0)
+        {
+            int n2DAEffect = pEffect->GetInteger(0);
+            int nParameter = pEffect->GetInteger(1);
+            CGameEffect* pHeartbeat = g_pAppBase->GetCampaign()->Create2DAEffect(n2DAEffect, 0);
+            EXOASSERTMSG(pHeartbeat, "Bad effect tag in CGameEffect passed to OnPulseEffectTransformed");
+            pHeartbeat->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
+            pHeartbeat->m_bKeepBlockEffect = TRUE;
+            pHeartbeat->SetInteger(0, nParameter);
+            pHeartbeat->SetFloat(0, pCreature->GetCurrentStyleDescriptor()->m_fChiMod);
+            pHeartbeat->SetCreator(pCreature->GetId());
+            pCreature->ApplyEffect(pHeartbeat, FALSE, FALSE);
+        }
+
+        int nStat = -1;
+        g_pRules->Get2DArrays()->Get2DA(TWODA_STYLECOST)->GetINTEntry(nRow, "Stat", &nStat);
+        if (nStat > -1)
+        {
+            if (pCreature->GetStat(nStat) > 0)
+            {
+                return STORE_EFFECT;
+            }
+            pCreature->SetStatus(STATUS_TRANSFORMING, TRUE, 1, 2.0f);
+            pCreature->SetStatus(STATUS_TRANSFORMATION_DEPLETED, TRUE, nStat, 2.0f);
+        }
+        return nResult;
     }
     return nResult;
 }
@@ -4305,7 +4305,7 @@ int CEffectListHandler::OnApplyEffectEvade(CGameObject* pObject, CGameEffect* pE
 
             int nStyle = pCreature->GetCurrentStyle();
             int bEvasionAllowed = 0;
-            g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, CExoString("EvasionAllowed"), &bEvasionAllowed);
+            g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, "EvasionAllowed", &bEvasionAllowed);
             if (bEvasionAllowed > 0 && !pCreature->GetStatus(STATUS_TRANSFORMED))
             {
                 CCampaign* pCampaign = g_pAppBase->GetCampaign();
@@ -5515,7 +5515,7 @@ int CEffectListHandler::OnRemoveEffectStealth(CGameObject* pObject, CGameEffect*
 
             C2DA* pStealth = g_pRules->m_p2DArrays->Get2DA(TWODA_STEALTH);
             int nCrustEffect = 0;
-            pStealth->GetINTEntry(pEffect->GetRowIndex(), CExoString("CrustEffect"), &nCrustEffect);
+            pStealth->GetINTEntry(pEffect->GetRowIndex(), "CrustEffect", &nCrustEffect);
             if (nCrustEffect > 0)
             {
                 CCrustEffect::Finish(pCreature->GetId(), nCrustEffect, FALSE);
@@ -5844,27 +5844,27 @@ int CEffectListHandler::OnRemoveEffectStatShield(CGameObject* pObject, CGameEffe
 int CEffectListHandler::OnApplyEffectTimeStop(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
     int nResult = DELETE_EFFECT;
-    if (pObject == NULL || pObject->AsCCreature() == NULL || pEffect == NULL)
+    if (pObject != NULL && pObject->AsCCreature() != NULL && pEffect != NULL)
     {
-        return nResult;
+        CCreature* pCreature = pObject->AsCCreature();
+        int nRow = pEffect->GetRowIndex();
+        float fTimeFactor = 0.0f;
+        g_pRules->m_p2DArrays->Get2DA(TWODA_DEBILITATION)->GetFLOATEntry(nRow, "TimeFactor", &fTimeFactor);
+        if (fTimeFactor > 0.0f)
+        {
+            pCreature->SetTimeFactorOverall(fTimeFactor);
+            if (pEffect->GetInteger(0) == 0)
+            {
+                pCreature->SetTimeFactorProjectiles(fTimeFactor);
+            }
+            pCreature->SetStatus(STATUS_TIME_STOPPED, TRUE, (unsigned long)-1, 2.0f);
+            nResult = STORE_EFFECT;
+        }
     }
-    CCreature* pCreature = pObject->AsCCreature();
-    int nRow = pEffect->GetRowIndex();
-    float fTimeFactor = 0.0f;
-    g_pRules->m_p2DArrays->Get2DA(TWODA_DEBILITATION)->GetFLOATEntry(nRow, "TimeFactor", &fTimeFactor);
-    if (!(fTimeFactor > 0.0f))
-    {
-        return nResult;
-    }
-    pCreature->SetTimeFactorOverall(fTimeFactor);
-    if (pEffect->GetInteger(0) == 0)
-    {
-        pCreature->SetTimeFactorProjectiles(fTimeFactor);
-    }
-    pCreature->SetStatus(STATUS_TIME_STOPPED, TRUE, (unsigned long)-1, 2.0f);
-    nResult = STORE_EFFECT;
     return nResult;
 }
+
+
 
 // PC 0x0050C8A0
 int CEffectListHandler::OnRemoveEffectTimeStop(CGameObject* pObject, CGameEffect* pEffect)

@@ -1232,7 +1232,7 @@ void CGameObject_AI::SetLockOrientationToObject(unsigned long oidTarget)
     {
         if (!m_pParent->AsCCreature()->LookAt(oidTarget, 1000.0f, FALSE))
         {
-            Vector vDirection = pTarget->GetCGameObject_Positional()->m_vPosition - m_pParent->GetCGameObject_Positional()->GetPosition();
+            Vector vDirection = pTarget->GetPosition() - m_pParent->GetPosition();
             vDirection.m_fZ = 0.0f;
             vDirection = normalize(vDirection);
             m_pParent->AsCCreature()->SetOrientation(vDirection, FALSE, FALSE, 15.0f);
@@ -2922,7 +2922,7 @@ BOOL CGameObject_AI::AIUpdate()
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (m_pParent->GetArea() && m_pParent->GetArea() == pPlayer->GetArea())
         {
-            if (m_pParent->GetArea()->ClearLineOfSight(m_pParent->GetCGameObject_Positional()->m_vPosition, pPlayer->GetCGameObject_Positional()->m_vPosition, NULL) &&
+            if (m_pParent->GetArea()->ClearLineOfSight(m_pParent->GetPosition(), pPlayer->GetPosition(), NULL) &&
                 !m_pParent->AsCCreature()->m_cAI.m_bPlayerVisible)
             {
                 m_pParent->AsCCreature()->m_cAI.m_bPlayerVisible = TRUE;

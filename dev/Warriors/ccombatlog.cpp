@@ -17,7 +17,6 @@ void CCombatLog::LogMessage(int nType, const CExoString& sMessage, const CExoStr
 {
     CExoString sLine;
     CExoString sTag;
-
     g_pRules->Get2DArrays()->Get2DA(TWODA_COMBATLOG)->GetCExoStringEntry(nType, "Tag", &sTag);
     if (!sTag.IsEmpty())
     {
@@ -39,10 +38,16 @@ void CCombatLog::LogMessage(int nType, const CExoString& sMessage, const CExoStr
     {
         sLine = sLine + ", " + sParam3;
     }
-
     int nTimeStamp = 0;
     g_pRules->Get2DArrays()->Get2DA(TWODA_COMBATLOG)->GetINTEntry(nType, "TimeStamp", &nTimeStamp);
-    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat(sLine.CStr());
+    if (nTimeStamp > 0)
+    {
+        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat(sLine.CStr());
+    }
+    else
+    {
+        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat(sLine.CStr());
+    }
 }
 
 // PC 0x0044AD50

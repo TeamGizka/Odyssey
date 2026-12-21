@@ -101,17 +101,11 @@ void CCombatAdvAnimQueue::Reset()
 void CCombatAdvAnimQueue::AdvanceQueue()
 {
     RemoveElement(m_nHead);
-    for (;;)
+    m_nHead = WrapIndex(++m_nHead);
+    while (m_aQueue[m_nHead].m_bRemoved || (NumberOfAnimsPlaying() != 0 && m_aQueue[m_nHead].m_nAnimation == -1))
     {
-        m_nHead = WrapIndex(++m_nHead);
-        if (!m_aQueue[m_nHead].m_bRemoved)
-        {
-            if (NumberOfAnimsPlaying() == 0 || m_aQueue[m_nHead].m_nAnimation != -1)
-            {
-                break;
-            }
-        }
         RemoveElement(m_nHead);
+        m_nHead = WrapIndex(++m_nHead);
     }
     m_aQueue[COMBAT_ANIM_QUEUE_SIZE] = m_aQueue[m_nHead];
 }
@@ -188,9 +182,10 @@ void CCombatAdvAnimQueue::RemoveAllExceptHead(int bTransitions)
 // PC 0x004361D0
 void CCombatAdvAnimQueue::RemoveAllExceptHeadAndFollowUps(int bTransitions, int bUnused)
 {
+    int nIndex = WrapIndex(m_nHead + 1);
     BOOL bPastFollowUps = FALSE;
     BOOL bRemove = FALSE;
-    for (int nIndex = WrapIndex(m_nHead + 1); nIndex != m_nHead; nIndex = WrapIndex(nIndex + 1))
+    for (; nIndex != m_nHead; nIndex = WrapIndex(nIndex + 1))
     {
         if (!bPastFollowUps)
         {
@@ -204,7 +199,6 @@ void CCombatAdvAnimQueue::RemoveAllExceptHeadAndFollowUps(int bTransitions, int 
         {
             bRemove = TRUE;
         }
-
         if (m_aQueue[nIndex].m_nType == COMBAT_ANIM_TYPE_TRANSITION)
         {
             if (bTransitions)
@@ -216,6 +210,7 @@ void CCombatAdvAnimQueue::RemoveAllExceptHeadAndFollowUps(int bTransitions, int 
         else if (bRemove)
         {
             m_aQueue[nIndex].SetRemoved(TRUE);
+            bRemove = FALSE;
         }
     }
 }
@@ -235,9 +230,10 @@ void CCombatAdvAnimQueue::RemoveAllOfTypeButHead(int nType)
 // PC 0x004362D0
 void CCombatAdvAnimQueue::RemoveAllNotOfType(int nType, int bAdvance, int bKeepFollowUps, int bKeepTransitions)
 {
+    int nIndex = WrapIndex(m_nHead + 1);
     int nLastType = 0;
     BOOL bPastFollowUps = !bKeepFollowUps;
-    for (int nIndex = WrapIndex(m_nHead + 1); nIndex != m_nHead; nIndex = WrapIndex(nIndex + 1))
+    for (; nIndex != m_nHead; nIndex = WrapIndex(nIndex + 1))
     {
         if (bPastFollowUps)
         {
@@ -251,7 +247,6 @@ void CCombatAdvAnimQueue::RemoveAllNotOfType(int nType, int bAdvance, int bKeepF
             }
             bPastFollowUps = TRUE;
         }
-
         if (m_aQueue[nIndex].m_nType != nType &&
             (!bKeepTransitions || nLastType != COMBAT_ANIM_TYPE_TRANSITION))
         {
@@ -268,19 +263,17 @@ void CCombatAdvAnimQueue::RemoveAllNotOfType(int nType, int bAdvance, int bKeepF
 // PC 0x00436390
 void CCombatAdvAnimQueue::RemoveAllNonComboNonBlockExceptHead()
 {
+    int nIndex = WrapIndex(m_nHead + 1);
     BOOL bPastCombo = FALSE;
-    for (int nIndex = WrapIndex(m_nHead + 1); nIndex != m_nHead; nIndex = WrapIndex(nIndex + 1))
+    for (; nIndex != m_nHead; nIndex = WrapIndex(nIndex + 1))
     {
-        if (!bPastCombo && !m_aQueue[nIndex].m_bCombo)
+        if (bPastCombo || !m_aQueue[nIndex].m_bCombo)
         {
             bPastCombo = TRUE;
-        }
-
-        if (bPastCombo &&
-            m_aQueue[nIndex].m_nType != COMBAT_ANIM_TYPE_BLOCK &&
-            m_aQueue[nIndex].m_nType != COMBAT_ANIM_TYPE_TRANSITION)
-        {
-            m_aQueue[nIndex].SetRemoved(TRUE);
+            if (m_aQueue[nIndex].m_nType != COMBAT_ANIM_TYPE_BLOCK && m_aQueue[nIndex].m_nType != COMBAT_ANIM_TYPE_TRANSITION)
+            {
+                m_aQueue[nIndex].SetRemoved(TRUE);
+            }
         }
     }
 }
@@ -314,8 +307,13 @@ BOOL CCombatAdvAnimQueue::RemoveLastInputBasedMoveAndFollowUpButNotHead()
 // PC 0x004364B0
 void CCombatAdvAnimQueue::RemoveAllButFirstInputBasedMoveAndFollowUp()
 {
-    int nMoves = m_aQueue[m_nHead].m_bInputBased != 0;
-    for (int nIndex = WrapIndex(m_nHead + 1); nIndex != m_nHead; nIndex = WrapIndex(nIndex + 1))
+    int nIndex = WrapIndex(m_nHead + 1);
+    int nMoves = 0;
+    if (m_aQueue[m_nHead].m_bInputBased)
+    {
+        nMoves = 1;
+    }
+    for (; nIndex != m_nHead; nIndex = WrapIndex(nIndex + 1))
     {
         if (nMoves > 0)
         {
@@ -330,8 +328,8 @@ void CCombatAdvAnimQueue::RemoveAllButFirstInputBasedMoveAndFollowUp()
         }
         else if (m_aQueue[nIndex].m_bInputBased)
         {
-            m_aQueue[nIndex].SetRemoved(TRUE);
             nMoves++;
+            m_aQueue[nIndex].SetRemoved(TRUE);
         }
     }
 }

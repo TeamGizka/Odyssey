@@ -890,14 +890,11 @@ unsigned char CObjectStorageLists::GetGameObject(const CObjectId& oid, CGameObje
         nIndex += m_nStaticList;
     }
 
-    if ((oid.m_nId & CObjectId::MASK_PERSISTANT))
+    if ((oid.m_nId & CObjectId::MASK_PERSISTANT) && nIndex >= m_nStaticList)
     {
-        if (nIndex >= m_nStaticList)
-        {
-            return CObjectStorage::RC_BADSTATICINDEX;
-        }
+        return CObjectStorage::RC_BADSTATICINDEX;
     }
-    else if (nIndex >= m_nStaticList + m_nDynamicList)
+    if (!(oid.m_nId & CObjectId::MASK_PERSISTANT) && nIndex >= m_nStaticList + m_nDynamicList)
     {
         return CObjectStorage::RC_BADDYNAMICINDEX;
     }
@@ -924,6 +921,9 @@ CObjectId CObjectStorageLists::GetNearest(const Vector& vPosition, float fRange,
     return aList[nNth];
 }
 
+//
+//
+//
 //
 //
 //
@@ -1128,9 +1128,9 @@ CCreature* CObjectStorage::GetCreature(const CObjectId& oid)
 {
     CCreature* pCreature = NULL;
     CGameObject* pObject = NULL;
-    if (GetGameObject(oid, &pObject) == RC_SUCCESS && pObject && pObject->AsCCreature())
+    if (GetGameObject(oid, &pObject) == RC_SUCCESS && pObject != NULL && pObject->AsCCreature() != NULL)
     {
-        return pObject->AsCCreature();
+        pCreature = pObject->AsCCreature();
     }
     return pCreature;
 }
@@ -1174,12 +1174,11 @@ CGameObject* CObjectStorage::GetObjectByTag(char* sTag, unsigned int nArea, unsi
         nArea = g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex();
     }
 
-    CGameObject* pObject = NULL;
-    if (nObjectType != CObjectId::INVALID_ID)
+    if (nObjectType != 0xFFFFFFFF)
     {
         BOOL bFound = FALSE;
         unsigned int nIterator;
-        pObject = GetFirst(nArea, nObjectType, nIterator);
+        CGameObject* pObject = GetFirst(nArea, nObjectType, nIterator);
         while (pObject && !bFound)
         {
             if (strncmp(pObject->m_sTag.CStr(), sTag, strlen(sTag)) == 0)
@@ -1191,8 +1190,9 @@ CGameObject* CObjectStorage::GetObjectByTag(char* sTag, unsigned int nArea, unsi
                 pObject = GetNext(nArea, nObjectType, nIterator);
             }
         }
+        return pObject;
     }
-    return pObject;
+    return NULL;
 }
 
 // PC 0x00461440
