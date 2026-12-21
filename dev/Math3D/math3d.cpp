@@ -733,9 +733,9 @@ int CapsuleSphereIntersect(const Vector& vStart, const Vector& vEnd,
                            const Vector& vDirection, float fRadius,
                            const Vector& vCenter, float fSphereRadius)
 {
+    Vector vPoint;
     Vector vDelta = vEnd - vStart;
     float fProjection = (vCenter - vStart) * vDirection;
-    Vector vPoint;
     vPoint = vDirection * fProjection;
     if (fProjection < 0.0f)
     {
@@ -1110,13 +1110,9 @@ float radiandifference_fast(const Vector& vFirst, const Vector& vSecond)
     return (float)acos(fCosine);
 }
 // PC 0x005C3BA0
-int IsNan(float fValue)
+bool IsNan(float fValue)
 {
-    if (fValue <= 0.0f || fValue > 0.0f)
-    {
-        return 0;
-    }
-    return 1;
+    return !(fValue <= 0.0f) && !(fValue > 0.0f);
 }
 // PC 0x005C3BD0
 bool IsNan(const Vector& vector)

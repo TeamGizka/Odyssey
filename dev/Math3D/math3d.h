@@ -165,7 +165,7 @@ float magnitude(const Vector& vector);
 float magnitudesqr(const Vector& vector);
 Vector fastnormalize(const Vector& vector);
 float cross_z(const Vector& vFirst, const Vector& vSecond);
-int IsNan(float fValue);
+bool IsNan(float fValue);
 bool IsNan(const Vector& vector);
 float PlaneHeightAtPoint(const Vector& vNormal, const Vector& vOrigin,
                          const Vector& vPoint);

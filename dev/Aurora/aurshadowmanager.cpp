@@ -11,8 +11,8 @@ CAurShadowGraftManager* CAurShadowGraftManager::ShadowGraftManagerInstance = 0;
 // PC 0x0062F550
 bool CAurShadowGraftManager::VerifyCommonSupermodel(Model* pFirst, Model* pSecond)
 {
-    Model* pFirstSuper = pFirst->m_pSupermodel;
     bool bFound = false;
+    Model* pFirstSuper = pFirst->m_pSupermodel;
     do
     {
         if (pFirstSuper == 0)

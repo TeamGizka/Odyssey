@@ -209,8 +209,8 @@ void CPanelCombatStyleSelector1::SetName(int nStyleId)
         m_lblStyleName.m_cText.m_cParams.SetStrRef(pPlayer->m_lStyles[nIndex]->m_nNameStrRef);
     }
     CGuiExtent cExtent = m_lblStyleName.m_cExtent;
-    int nBottom = cExtent.m_nTop + cExtent.m_nHeight;
     int nBorder = m_lblStyleName.m_cBorder.m_cParams.GetBorderDim() >> 1;
+    int nBottom = cExtent.m_nTop + cExtent.m_nHeight;
     cExtent.m_nHeight = m_lblStyleName.m_cText.GetIdealHeight(-1) + nBorder;
     cExtent.m_nTop = nBottom - cExtent.m_nHeight;
     m_lblStyleName.SetExtent(cExtent);

@@ -883,8 +883,8 @@ BOOL CGrid::IsNeighbour(unsigned long nCell, unsigned long nOtherCell)
 int CGrid::ApplyGridPatch(CGridPatch* pPatch)
 {
     int nRow = 0;
-    int nColumn = 0;
     int nFirstCell = pPatch->m_nFirstCell;
+    int nColumn = 0;
     for (int nPatchCell = 0; nPatchCell < pPatch->m_nCells; nPatchCell++)
     {
         unsigned char nCost;
@@ -1835,9 +1835,9 @@ BOOL CPathEngine::InitPathInfo(unsigned long nStartCell, unsigned long nEndCell,
 {
     ResetCreatureCosts();
     ClearPathInfo(pPathInfo);
-    pPathInfo->m_nMaxNodes = nMaxNodes;
     pPathInfo->m_nStartCell = nStartCell;
     pPathInfo->m_nEndCell = nEndCell;
+    pPathInfo->m_nMaxNodes = nMaxNodes;
     pPathInfo->m_nTimeLimit = nTimeLimit;
     pPathInfo->m_bPathFound = FALSE;
     pPathInfo->m_bSearching = TRUE;

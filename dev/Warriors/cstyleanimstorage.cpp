@@ -26,12 +26,11 @@ CAnimMoveStorage* CStyleAnimStorage::GetMoveByIndex(int nIndex)
 {
     if (m_bUseShared)
     {
-        CStyleAnimStorage* pShared = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pSharedAnimStorage;
-        if (nIndex < pShared->m_nNumMoves)
+        if (nIndex < g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves)
         {
-            return pShared->GetMoveByIndex(nIndex);
+            return g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pSharedAnimStorage->GetMoveByIndex(nIndex);
         }
-        return &m_pMoves[nIndex - pShared->m_nNumMoves];
+        return &m_pMoves[nIndex - g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pSharedAnimStorage->m_nNumMoves];
     }
 
     if (nIndex < 0 || nIndex >= m_nNumMoves)
@@ -296,6 +295,7 @@ int CStyleAnimStorage::LoadAnimArrayImage(unsigned char* pImage)
 //
 
 
+//
 // PC 0x0046A930
 CStyleAnimStorage::CStyleAnimStorage(int nStyle, int bUseShared)
 {

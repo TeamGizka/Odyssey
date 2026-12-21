@@ -777,8 +777,8 @@ CMGWaypointEnemy::~CMGWaypointEnemy()
 int CMGWaypointEnemy::Spawn(int nType, int nNumWaypoints, int* pnWaypoints, int nCurveType, float fSpeed, float fUnused, unsigned int nPowerUp)
 {
     ClearData();
-    m_nCurveType = nCurveType;
     m_fSpeed = fSpeed;
+    m_nCurveType = nCurveType;
     SetNumWaypoints(nNumWaypoints);
     for (int nWaypoint = 0; nWaypoint < nNumWaypoints; nWaypoint++)
     {

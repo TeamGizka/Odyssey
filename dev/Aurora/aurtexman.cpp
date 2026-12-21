@@ -67,7 +67,7 @@ void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 int maxtexmem = 16 * 1024 * 1024;
 bool g_bIsSuspended = 0;
 bool g_bModeIsDynamic = true;
-bool g_bTexturesInitialized = 0;
+BOOL g_bTexturesInitialized = FALSE;
 int texcurrentframe = 0;
 
 static unsigned char* NoProcessedRaster(char* sName, int* pnWidth, int* pnHeight, char* pnEncoding, int* pnCompressedSize,
@@ -1670,9 +1670,9 @@ CAurTextureBasic::CAurTextureBasic(const char* sName, bool bNullTexture)
     m_nWidth = 2;
     m_nHeight = 2;
     m_nDefaultWidth = 2;
-    m_nDefaultHeight = 2;
     m_sName[31] = 0;
     m_fAlphaMean = -1.0f;
+    m_nDefaultHeight = 2;
     m_fByteMean = -1.0f;
     m_nMaxLevel = 15;
     m_nBaseLevel = 0;

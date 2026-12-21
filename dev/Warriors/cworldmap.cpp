@@ -1498,8 +1498,8 @@ int CPanelWorldMap::FindClosestArea()
 int CPanelWorldMap::FindClosestMapNote()
 {
     int nClosest = 0;
-    int nClosestDistance = 0x7fffffff;
     int nNotes = m_lMapNotes.num;
+    int nClosestDistance = 0x7fffffff;
     for (int nNote = 0; nNote < nNotes; nNote++)
     {
         CGuiExtent cExtent = m_lMapNotes[nNote].m_cExtent;
@@ -1558,7 +1558,7 @@ void CPanelWorldMap::DrawFogOfWar()
 {
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     if (pArea && m_pFogOfWar && m_nAreaMapShown &&
-        0.0f < pArea->m_fFogOfWarScaleX && 0.0f < pArea->m_fFogOfWarScaleY)
+        pArea->m_fFogOfWarScaleX > 0.0f && pArea->m_fFogOfWarScaleY > 0.0f)
     {
         Vector vColor(0.0f, 0.0f, 0.0f);
         CGuiExtent cExtent;

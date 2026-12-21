@@ -71,14 +71,14 @@ CGuiBorderParams::CGuiBorderParams(const CResRef& cCorner, const CResRef& cEdge,
     m_cFillImage = cFill;
     m_nBorderDim = nBorderDim;
     m_nFillMode = nFillMode;
-    m_bPulsing = 0;
     m_fHilightAlpha = fAlpha;
+    m_bPulsing = 0;
     m_vColor = vColor;
     m_bLowAlpha = 0;
     m_bHighAlpha = 0;
     m_bRoundTilesX = 1;
-    m_bRoundTilesY = 1;
     m_pBorder = NULL;
+    m_bRoundTilesY = 1;
     m_fRotation = 0.0f;
     m_nInnerOffset = nInnerOffset;
     m_b6VertexPoly = 0;

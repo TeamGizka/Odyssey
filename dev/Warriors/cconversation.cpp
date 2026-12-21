@@ -57,12 +57,12 @@ CConversation::CConversation()
     m_oidConversationOwner = OBJECT_INVALID;
     m_oidCurrentPlayer = OBJECT_INVALID;
     m_nCurrentPlayerGender = 0;
+    m_oidLastEntrySpeaker = OBJECT_INVALID;
+    m_oidLastReplySpeaker = OBJECT_INVALID;
     m_pTags = NULL;
     m_nTags = 0;
     m_oidSpeaker = OBJECT_INVALID;
     m_oidListener = OBJECT_INVALID;
-    m_oidLastEntrySpeaker = OBJECT_INVALID;
-    m_oidLastReplySpeaker = OBJECT_INVALID;
     m_bAutoFace = TRUE;
     m_oidOwnerForCamera = OBJECT_INVALID;
     m_nConversationNumber = 0;

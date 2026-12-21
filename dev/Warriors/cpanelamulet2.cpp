@@ -1014,8 +1014,8 @@ CGuiEquipableGemButton* CPanelAmuletBase::CreateGemControl(CGem* pGem, int bEqui
     pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite,
                         m_lbGems.GetItemWidth() - pProto->m_cExtent.m_nHeight, pProto->m_cExtent.m_nHeight, 0);
     pButton->m_cText.m_cParams.SetStrRef(pGem->m_nNameStrRef);
-    CResRef cIcon = pGem->m_cIcon;
     CResRef cIconHilite = pGem->m_cIcon;
+    CResRef cIcon = pGem->m_cIcon;
     cIconHilite += "h";
     pButton->InitializeIcon(cIcon, cIconHilite, "i_amulet_on", 1, 2);
     pButton->m_bFixedIconSize = 1;

@@ -616,9 +616,9 @@ bool CCutsceneCamera::TargetMidpoint(CObjectId oidTarget, CObjectId oidTarget2, 
 {
     CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
     CGameObject* pTarget2 = g_pAppBase->GetCampaign()->GetGameObject(oidTarget2);
+    m_fTargetOffset = 0.0f;
     m_oidTarget = oidTarget;
     m_oidTarget2 = oidTarget2;
-    m_fTargetOffset = 0.0f;
     m_nTrackStyle = CUTSCENE_TRACK_LOOK_AT;
     if (pTarget != NULL && pTarget->GetCGameObject_Positional() && pTarget2 != NULL && pTarget2->GetCGameObject_Positional())
     {
@@ -753,8 +753,8 @@ void CCutsceneCamera::Truck(float fDistance, float fTime, int bPauseConversation
     else
     {
         float fMoved = magnitude(m_pCamera->GetPosition() - vPosition);
-        m_cTruck.m_vDestination = vPosition;
         m_cTruck.m_bSmooth = bSmooth;
+        m_cTruck.m_vDestination = vPosition;
         m_cTruck.m_vStart = m_pCamera->GetPosition();
         m_cTruck.m_fTimeLeft = fTime;
         m_cTruck.m_fTime = fTime;
@@ -789,8 +789,8 @@ void CCutsceneCamera::Dolly(float fDistance, float fTime, int bPauseConversation
     else
     {
         float fMoved = magnitude(m_pCamera->GetPosition() - vPosition);
-        m_cDolly.m_vDestination = vPosition;
         m_cDolly.m_bSmooth = bSmooth;
+        m_cDolly.m_vDestination = vPosition;
         m_cDolly.m_vStart = m_pCamera->GetPosition();
         m_cDolly.m_fTimeLeft = fTime;
         m_cDolly.m_fTime = fTime;
@@ -825,8 +825,8 @@ void CCutsceneCamera::Boom(float fDistance, float fTime, int bPauseConversation,
     else
     {
         float fMoved = magnitude(m_pCamera->GetPosition() - vPosition);
-        m_cBoom.m_vDestination = vPosition;
         m_cBoom.m_bSmooth = bSmooth;
+        m_cBoom.m_vDestination = vPosition;
         m_cBoom.m_vStart = m_pCamera->GetPosition();
         m_cBoom.m_fTimeLeft = fTime;
         m_cBoom.m_fTime = fTime;
@@ -1281,9 +1281,9 @@ CCutsceneCamera::CCutsceneCamera(CAurObject* pCamera, CObjectId oidOwner)
     m_nLastShotType = CUTSCENE_SHOT_NONE;
     m_nLastShotLength = CUTSCENE_SHOT_NONE;
     m_nLastEmphasis = CUTSCENE_SHOT_NONE;
-    m_bLastReactive = 0;
     m_oidSpeaker = CObjectId::INVALID_OID;
     m_oidListener = CObjectId::INVALID_OID;
+    m_bLastReactive = 0;
     m_bPanRelative = TRUE;
     m_bTargetValid = FALSE;
     m_nRepeatedShots = 0;

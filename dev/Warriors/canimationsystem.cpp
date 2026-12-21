@@ -120,11 +120,11 @@ CAnimation::CAnimation()
 CAnimation::CAnimation(unsigned long nAnimation, CObjectId oidObject, eAnimationMode nMode)
 {
     g_nNumAnims++;
+    m_fSpeed = 1.0f;
+    m_nPlayFlags = 0;
     m_fBlend = -1.0f;
     m_fRepeatDelay = -1.0f;
-    m_fSpeed = 1.0f;
     m_oidObject = oidObject;
-    m_nPlayFlags = 0;
     m_fStart = 0.0f;
     m_nFlags = 0;
     m_nType = 0;

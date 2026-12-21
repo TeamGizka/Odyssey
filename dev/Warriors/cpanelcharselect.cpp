@@ -300,8 +300,8 @@ void CPanelCharacterSelect::SetDescription(int nPlayer)
         if (nPlayer >= 0)
         {
             CCharacterSelectPlayer* pPlayer = m_lPlayers[nPlayer];
-            CCombat* pCombat = g_pAppBase->m_pCombat;
             nDescription = pPlayer->m_nDescriptionStrRef;
+            CCombat* pCombat = g_pAppBase->m_pCombat;
             int nStyle1 = pPlayer->m_nStyle1;
             nStyle1Description = pCombat->GetStyleDescriptionStrRef(nStyle1);
             int nStyle2 = pPlayer->m_nStyle2;

@@ -2201,8 +2201,8 @@ void CCombatStyles::ReleaseMove(unsigned int nInput, CPlayerCreature* pCreature)
 
     CSimpleMoveStorage cMove;
     cMove.m_nInput = nInput;
-    cMove.m_nPreviousMove = m_cMove.m_nPreviousMove;
     cMove.m_nCharge = -1;
+    cMove.m_nPreviousMove = m_cMove.m_nPreviousMove;
     DoMoveReleaseResolution(&cMove, pCreature);
     m_cMove.m_nCharge = 0;
     m_cMove.m_nInput = 0;

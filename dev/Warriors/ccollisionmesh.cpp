@@ -418,10 +418,9 @@ Vector CCollisionMesh::LocalToWorld(const Vector& vPosition)
         return vPosition;
     }
 
-    PartAABB* pWalkMesh = GetWalkMesh();
-    if (pWalkMesh)
+    if (GetWalkMesh())
     {
-        return pWalkMesh->m_qOrientation * vPosition + pWalkMesh->m_vPosition;
+        return GetWalkMesh()->m_qOrientation * vPosition + GetWalkMesh()->m_vPosition;
     }
     return m_qOrientation * (m_vPosition + vPosition) + m_vWorldPosition;
 }
@@ -945,6 +944,7 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, flo
     return NoNonWalkPolys(vStart, vEnd, vMin, vMax, fRadius, pHitInfo);
 }
 
+//
 //
 //
 //
