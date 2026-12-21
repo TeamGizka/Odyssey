@@ -46,6 +46,7 @@
 #define TWODA_COMBATLOG         82
 #define TWODA_HENCHMEN          84
 #define TWODA_SPELLS            13
+#define TWODA_CREATUREHOOKS     25
 #define TWODA_DIFFMODIFY        93
 #define TWODA_RANK              96
 #define TWODA_EXTENDCHARS       95
@@ -104,6 +105,8 @@ public:
     C2DA* GetLevelUpTable() { return m_l2DAs[TWODA_LEVELUP]; }
     C2DA* GetHenchStatesTable();
     C2DA* GetScoreboardTable() { return m_l2DAs[TWODA_SCOREBOARD]; }
+    C2DA* GetSpellsTable() { return m_l2DAs[TWODA_SPELLS]; }
+    C2DA* GetCreatureHooksTable() { return m_l2DAs[TWODA_CREATUREHOOKS]; }
     C2DA* GetCrustEffectsTable() { return m_l2DAs[TWODA_VISUALCRUSTS]; }
     C2DA* GetEffectsMaterialsTable() { return m_l2DAs[TWODA_EFFECTSMATERIALS]; }
     C2DA* GetSkeletonTable() { return m_l2DAs[TWODA_SKELETON]; }

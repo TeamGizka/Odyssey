@@ -4482,9 +4482,9 @@ int CEffectListHandler::OnApplyEffectStatBatteryProjectile(CGameObject* pObject,
         {
             pProjectile->m_oidCreator = pCreature->m_oidSelf;
             pProjectile->m_oidTarget = pEffect->GetObjectID(1);
-            pProjectile->m_oidLastHit.m_nId = OBJECT_INVALID;
-            pProjectile->m_oidLastBounce.m_nId = OBJECT_INVALID;
-            pProjectile->m_oidHitObject.m_nId = OBJECT_INVALID;
+            pProjectile->m_nStyle = -1;
+            pProjectile->m_nMove = -1;
+            pProjectile->m_nSpellId = -1;
             if (pProjectile->ResolveBehaviors(PROJECTILE_BEHAVIOR_STAT_BATTERY, pCreature->m_oidSelf, pEffect->GetObjectID(1), 0.25f, 100.0f))
             {
                 pProjectile->Activate();

@@ -111,6 +111,12 @@ public:
 //  CAnimBaseVisualEffect
 ///////////////////////////////////////////////////////////////////////////////
 
+class CAnimBaseProjectile : public CAnimBase
+{
+public:
+    CAnimBaseProjectile() { m_nAnimationType = ANIMATION_TYPE_PROJECTILE; }
+    virtual ~CAnimBaseProjectile() {}
+};
 
 class CAnimBaseVisualEffect : public CAnimBase
 {
