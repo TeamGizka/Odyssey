@@ -14,6 +14,7 @@
 class CAurCamera;
 class CMGPlayerShip;
 class CMGProjectile;
+class CRoom;
 
 class CMiniGame
 {
@@ -24,6 +25,7 @@ public:
     void Go(int nMission, int nMissionGroup, int nWeapon1, int nWeapon2, bool bUnused1, int nUnused2, bool bUnused3, int* pStats);
     void Stop();
     void Update();
+    float ComputeHeight(Vector vPosition, bool bWalkable);
     bool InScreen(const Vector& vPosition, float fRadius);
     void AddAllegiancePoints(int nPoints);
     void PlayVO(const CExoString& sSound);
@@ -33,7 +35,15 @@ public:
 
     unsigned char m_pReserved4[776];        // +4, not named yet
     bool m_bBossDestroyed;                  // +780
-    unsigned char m_pReserved781[203];      // +781, not named yet
+    unsigned char m_pReserved781[7];        // +781, not named yet
+    bool m_bFrozen;                         // +788
+    float m_fFreezeDuration;                // +792
+    float m_fFreezeTime;                    // +796
+    float m_fFreezeFactor;                  // +800
+    unsigned char m_pReserved804[8];        // +804, not named yet
+    CRoom* m_pRooms;                        // +812
+    int m_nNumRooms;                        // +816
+    unsigned char m_pReserved820[164];      // +820, not named yet
     unsigned char m_bReserved984;           // +984, not named yet
     unsigned char m_pReserved985[35];       // +985, not named yet
     CAurCamera* m_pCamera;                  // +1020

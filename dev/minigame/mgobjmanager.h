@@ -4,7 +4,9 @@
 #include "exobase.h"
 #include "mgobject.h"
 
+class CMGEnemy;
 class CMGEnemyParams;
+class CMGProjectile;
 class CMGWeaponParams;
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -17,6 +19,10 @@ class CMGWeaponParams;
 class CMGObjManager
 {
 public:
+    CMGEnemy* GetFirstEnemy();
+    CMGEnemy* GetNextEnemy();
+    CMGObject* AddShockWave(Vector& vPosition, int nTeam, CMGElement eElement);
+    CMGProjectile* AddWeapon(int nWeapon, Vector& vPosition, int nTeam, CMGElement eElement);
     void DamageAll(int nDamage, bool bEnemies);
     CMGObject* AddPowerUp(char* sModel, Vector& vPosition, unsigned int nType);
     CMGObject* AddExplosion(char* sModel, Vector& vPosition, CMGObject* pOwner);

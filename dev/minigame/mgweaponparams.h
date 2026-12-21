@@ -30,8 +30,8 @@ class CMGWeaponParams
 {
 public:
     CExoString m_sModel;                    // +0
-    int m_nWeaponDamage;                    // +12
-    int m_nAreaDamage;                      // +16
+    float m_fDuration;                      // +12
+    float m_fAcceleration;                  // +16
     float m_fSpeed;                         // +20
     int m_nHitPoints;                       // +24
     int m_nPoints;                          // +28
