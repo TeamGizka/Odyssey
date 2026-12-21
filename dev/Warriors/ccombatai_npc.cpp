@@ -2980,7 +2980,7 @@ CCombatAI::CCombatAI()
     m_nEvasion = 0;
     m_bBossEffects = FALSE;
     m_nAdvancedEvasionChance = 0;
-    m_nReserved340 = 0;
+    m_nTurnFrames = 0;
     m_nIntelligence = COMBATAI_INTELLIGENCE_LOW;
     m_nSlamChance = 100;
     m_nAAABlockChance = 100;
@@ -3544,10 +3544,10 @@ void CCombatAI::HandleReflexiveTargetCombat()
                 DoSwitchStyle();
             }
         }
-        else if (m_nReserved340 >= 40)
+        else if (m_nTurnFrames >= 40)
         {
             m_pCreature->SetStatus(STATUS_SCRIPTED_MOVE_HOLD, FALSE, (unsigned int)-1, 2.0f);
-            m_nReserved340 = 0;
+            m_nTurnFrames = 0;
             if (ThrowCoin(m_nAdvancedEvasionChance * 0.01f))
             {
                 if (ThrowCoin(0.5f))

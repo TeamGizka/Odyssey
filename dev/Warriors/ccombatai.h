@@ -162,7 +162,7 @@ public:
     int m_bFastAttackDisabled;              // +328
     int m_bFastBlockDisabled;               // +332
     int m_bCheckLineOfSight;                // +336
-    int m_nReserved340;                     // +340, not named yet
+    int m_nTurnFrames;                      // +340, frames spent turning
     int m_bBoss;                            // +344, rank.2da columns from here
     int m_bFocusMode;                       // +348
     int m_nEvasion;                         // +352

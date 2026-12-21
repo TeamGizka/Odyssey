@@ -133,7 +133,7 @@ public:
     virtual CCreatureAppearance* LoadAnimBase(const CResRef& cResRef, unsigned char nAppearanceType);
     virtual int GetStatBase(int nStat);
     virtual void ModifyStatBase(int nStat, int nAmount, int bForce);
-    virtual void SetCombatState(int nCombatState) { m_nCombatState = nCombatState; }
+    virtual void SetCombatState(int nCombatState) { m_nCombatState = nCombatState; } int GetCombatState() { return m_nCombatState; }
     virtual BOOL GetUseCombatWalk() { return m_nCombatState && !m_cStatusList.HasStatus(STATUS_NO_COMBAT_WALK) && GetNeutralCombatWalk(); }
     virtual int GetCurrentStyle();
     virtual int GetCurrentStyleIndex() { return m_nCurrentStyleIndex; }
@@ -238,7 +238,7 @@ public:
     void UnEquipWeapons();
     void ToggleWeaponStreak(int);
     void ModifyStyleResistanceBasedOnApperance();
-    int LoadModelAnimState(CResGFF*, CResStruct*);
+    void LoadModelAnimState(CResGFF*, CResStruct*);
     void HandleLandingEvent();
     void HandleFootsteps(ECreatureFootstep, CAurObject*);
     BOOL IsInvulnerable(int);
@@ -327,7 +327,7 @@ public:
     int VerifyDyingIndex(CGameEffect* pEffect);
     BOOL AttachAreaStuntModel();
     int SetPosition(Vector const&, int);
-    int UpdateOrientation();
+    void UpdateOrientation();
     int SetPrecalculatedPosition(Vector const&, Vector*);
     int SaveStyles(CResGFF*, CResStruct*);
     void AnimateGob();
@@ -349,7 +349,7 @@ public:
     void ActivateNeutralBehavior();
     void ModifyStat(int, float);
     void UpdateState();
-    int DoDying(int, int, int);
+    void DoDying(int, int, int);
     void EndCombatMode(int);
     void ResolveCastSpellEffects(int, CObjectId, int, int);
     void CancelCombat(int bForce);
@@ -599,7 +599,7 @@ public:
     int m_nDrunkOverride;               // +1996
     int m_nReserved2000;                 // +2000
     int m_bEnableOrientationChange;     // +2004
-    unsigned char m_pReserved2008[8]; unsigned __int64 m_nPathStartTime; // +2008 not named yet, +2016
+    unsigned short m_nResumeAnimation; unsigned __int64 m_nPathStartTime; // +2008, what a turn in a cutscene interrupts, +2016
 };
 // PC 0x00423D40
 inline int CCreature::GetChi() { return (int)m_fChi; }

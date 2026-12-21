@@ -33,6 +33,17 @@ public:
 class CReplayAnimState
 {
 public:
+    // PC 0x004B5F10
+    CReplayAnimState()
+    {
+        m_cBase.m_nNumAnims = 0;
+        m_cWeapon.m_nNumAnims = 0;
+        m_cHead.m_nNumAnims = 0;
+        m_cBase.m_pAnims = NULL;
+        m_cWeapon.m_pAnims = NULL;
+        m_cHead.m_pAnims = NULL;
+    }
+
     CReplayAnimList m_cBase;                // +0
     CReplayAnimList m_cWeapon;              // +36
     CReplayAnimList m_cHead;                // +72
