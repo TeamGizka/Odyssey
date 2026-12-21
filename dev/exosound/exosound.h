@@ -193,12 +193,13 @@ public:
     void Stop(int bImmediate);
     float GetMaxDistance(int* pOutOfRange);
     void Mute();
+    void SetPosition(Vector vPosition);
 
     CSoundSource* m_pSource;                // +0
     CSoundBank* m_pSoundBank;               // +4
     _PCSoundCue* m_pCue;                    // +8
     unsigned int m_nCue;                    // +12
-    unsigned char m_pReserved16[4];         // +16, not named yet
+    int m_bStarting;                        // +16, name inferred: tested with m_bPlaying before a cue is played
     int m_bMuted;                           // +20
     int m_bPlaying;                         // +24
     unsigned int m_nSourceIndex;            // +28, its place in the cues of its source

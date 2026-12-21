@@ -1,0 +1,16 @@
+#ifndef _MGPOWERUP_H_
+#define _MGPOWERUP_H_
+
+#include "mgobject.h"
+
+///////////////////////////////////////////////////////////////////////////////
+//  CMGPowerUp: the declaration the enemies need.
+///////////////////////////////////////////////////////////////////////////////
+
+class CMGPowerUp : public CMGObject
+{
+public:
+    static char* GetModelFromType(unsigned int nType);
+};
+
+#endif

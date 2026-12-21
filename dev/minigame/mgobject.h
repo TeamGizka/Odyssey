@@ -61,7 +61,7 @@ public:
     virtual bool TakeDamage(int nDamage);
 
     int Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDamage, int nPoints, int nTeam, CMGElement eElement);
-    int Fire(CMGWeaponDef nWeapon, CMGWeaponId eWeaponId, int nHook);
+    CMGObject* Fire(CMGWeaponDef nWeapon, CMGWeaponId eWeaponId, int nHook);
     Vector& GetWeaponHook(CMGWeaponId eWeaponId, int nHook);
     Vector GetPosition();
     bool IsOnScreen();

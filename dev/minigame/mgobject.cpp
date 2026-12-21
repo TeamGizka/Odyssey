@@ -235,12 +235,12 @@ void CMGObject::Deactivate()
 }
 
 // PC 0x00686610
-int CMGObject::Fire(CMGWeaponDef nWeapon, CMGWeaponId eWeaponId, int nHook)
+CMGObject* CMGObject::Fire(CMGWeaponDef nWeapon, CMGWeaponId eWeaponId, int nHook)
 {
-    int nResult = 0;
+    CMGObject* pResult = NULL;
     if (nWeapon != -1)
     {
-        nResult = g_pMiniGame->SpawnWeapon(nWeapon, GetWeaponHook(eWeaponId, nHook), m_nTeam, m_eElement);
+        pResult = g_pMiniGame->SpawnWeapon(nWeapon, GetWeaponHook(eWeaponId, nHook), m_nTeam, m_eElement);
         switch (eWeaponId)
         {
         case MG_WEAPON_PRIMARY:
@@ -251,7 +251,7 @@ int CMGObject::Fire(CMGWeaponDef nWeapon, CMGWeaponId eWeaponId, int nHook)
             break;
         }
     }
-    return nResult;
+    return pResult;
 }
 
 //
