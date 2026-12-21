@@ -501,7 +501,7 @@ public:
     CExoString m_sLookAtNode;           // +1380
     float m_fTimeFactor;                 // +1392
     CKnockbackInfo* m_pKnockbackInfo;    // +1396
-    CCreatureCollision* m_pCollision;    // +1400
+    class CRingOutInfo* m_pRingOutInfo;  // +1400
     int m_nReserved1404;                 // +1404
     unsigned char m_pReserved1408[4]; // +1408, not named yet
     int m_nCurrentStyleIndex;           // +1412

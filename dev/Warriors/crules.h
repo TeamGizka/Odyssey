@@ -51,6 +51,8 @@
 #define TWODA_COMBATMODES       80
 #define TWODA_POWERUPS          81
 #define TWODA_COMBATLOG         82
+#define TWODA_CONFUSION         83
+#define TWODA_KNOCKBACKINFO     75
 #define TWODA_HENCHMEN          84
 #define TWODA_SPELLS            13
 #define TWODA_CREATUREHOOKS     25
@@ -103,6 +105,7 @@ public:
     BOOL Unload2DArrays();
 
     C2DA* Get2DA(int n2DA);
+    C2DA* GetKnockBackInfoTable() { return m_l2DAs[TWODA_KNOCKBACKINFO]; }  // PC 0x0050CF30
     C2DA* GetVisualEffectTable() { return m_l2DAs[TWODA_VISUALEFFECTS]; }
     C2DA* GetSurfaceMaterialTable() { return m_l2DAs[TWODA_SURFACEMAT]; }
     C2DA* GetItemsTable() { return m_l2DAs[TWODA_ITEMS]; } C2DA* GetPlaceablesTable() { return m_l2DAs[TWODA_PLACEABLES]; }

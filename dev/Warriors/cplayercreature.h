@@ -370,7 +370,7 @@ public:
     CExoString m_sSoundSet;             // +2404
     int m_nReserved2416;                // +2416, not named yet
     int m_bTargetLock;                  // +2420
-    CObjectId m_oidLastHenchman;        // +2424
+    unsigned int m_nTargetFloaty;       // +2424
     int m_pReserved2428[5];             // +2428, not named yet
     int m_bInDialog;                    // +2448
     int m_bRestoreCameraPending;        // +2452

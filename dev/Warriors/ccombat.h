@@ -20,6 +20,11 @@ class CPlayerCreature;
 //  each combat state, seven entries a row.
 ///////////////////////////////////////////////////////////////////////////////
 
+// combataiprob.2da: a thousand row labels for each state
+#define PROBABILITY_MODIFIER_STATES     6
+#define PROBABILITY_MODIFIER_TARGETS    6
+#define PROBABILITY_MODIFIER_STATE_ROWS 1000
+
 class CProbabilityModifiers
 {
 public:
@@ -105,6 +110,11 @@ public:
         return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_bUninterruptible : 0;
     }
 
+    // PC 0x00423BC0
+    int GetMoveNextMove(int nAnimation, unsigned int nStyle)
+    {
+        return m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) ? m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nNextMove : 0;
+    }
     int GetMoveType(int nAnimation, unsigned int nStyle);
     void DeactivatePlayerCombatAreas(int bStopFight);
     unsigned short GetCombatState();

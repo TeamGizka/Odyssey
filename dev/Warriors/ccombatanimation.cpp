@@ -46,7 +46,6 @@
 #define COMBAT_ANIM_TYPE_DEATH          7
 #define COMBAT_ANIM_TYPE_GETUP          10
 #define COMBAT_ANIM_TYPE_ATTACK         0
-#define COMBAT_ANIM_TYPE_DAMAGE         1
 #define COMBAT_ANIM_TYPE_KNOCKBACK      6
 #define COMBAT_ANIM_TYPE_DYING          8
 #define COMBAT_ANIM_TYPE_CUTSCENE       12
@@ -116,12 +115,8 @@
 #define BLOCK_BUTTON                    0x10
 #define BLOCK_ANIMATION                 74
 
-// The knockback that does not stop the damage animation
-#define KNOCKBACK_KEEP_REACTION         27
 
 #define READY_ANIMATION_BLEND_TIME      0.04f
-#define PLAYANIMATION_QUEUE             0x20
-#define PLAYANIMATION_LOOP              0x40
 #define GETUP_PERSONAL_SPACE            1.0f
 
 // The status of a creature whose transformation shows its own body
@@ -1653,7 +1648,7 @@ void CCombatAnimation::PlayDamageAnimation(int nAnimation, int nType, int bInsta
 {
     BOOL bBlocking = FALSE;
     int nBlockAnimation = -1;
-    if (m_pCreature->m_pCombatAI->GetNeutralStatus(3) || !m_pCreature->m_pAppearance->m_nReserved100 || m_pCreature->GetStatus(STATUS_NO_REACTION_ANIMATIONS))
+    if (m_pCreature->m_pCombatAI->GetNeutralStatus(3) || !m_pCreature->m_pAppearance->m_bKnockbackValid || m_pCreature->GetStatus(STATUS_NO_REACTION_ANIMATIONS))
     {
         return;
     }
@@ -1675,7 +1670,7 @@ void CCombatAnimation::PlayDamageAnimation(int nAnimation, int nType, int bInsta
     {
         m_pCreature->RemoveSlamVisualEffect();
     }
-    if ((!m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) || m_pCreature->m_pKnockbackInfo->m_nReserved0 == KNOCKBACK_KEEP_REACTION) && !m_pCreature->GetStatus(STATUS_KNOCKED_BACK) && !m_pCreature->GetStatus(STATUS_HELPLESS))
+    if ((!m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) || m_pCreature->m_pKnockbackInfo->m_nRow == KNOCKBACK_KEEP_REACTION) && !m_pCreature->GetStatus(STATUS_KNOCKED_BACK) && !m_pCreature->GetStatus(STATUS_HELPLESS))
     {
         if (!bBlocking || nType == COMBAT_ANIM_TYPE_BLOCK_HOLD)
         {

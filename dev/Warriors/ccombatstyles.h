@@ -4,6 +4,8 @@
 #include "exobase.h"
 #include "cstyletreestorage.h"
 #include "cstylestorage.h"
+#include "exoresman.h"
+#include "cstyleanimstorage.h"
 
 class CCombat;
 class CCreature;
@@ -37,6 +39,10 @@ public:
         return 0;
     }
 
+    int GetMoveHealthDamage(int nAnimation, unsigned int nStyle)
+    {
+        return m_cStyleTree.GetStyleStorage(nStyle) ? m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nHealthDamage : 0;
+    }
     int Reset();
     // PC 0x0043F360
     BOOL RemoveStuntModel(unsigned int nStyle)

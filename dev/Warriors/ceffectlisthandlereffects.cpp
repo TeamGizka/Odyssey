@@ -27,6 +27,8 @@
 #include "cguimanager.h"
 #include "cgroundpile.h"
 #include "ctargetingsystem.h"
+#include "ccombatdamage.h"
+#include "ccombatai.h"
 #include "worldtimer.h"
 #include "ctransformationlist.h"
 #include "cgameobject_positional.h"
@@ -68,6 +70,23 @@
 #define TLK_STRREF_UNLIMITED_CHI                60211
 
 // Columns of effectsovertime.2da
+#define CONFUSION_ROW_KNOCKDOWN                 5
+#define CONFUSION_GETUP_ANIMATION               180
+#define KNOCKBACK_COLUMN_MOVE                   1
+#define KNOCKBACK_COLUMN_DISTANCE               2
+#define KNOCKBACK_COLUMN_SPEED                  3
+#define KNOCKBACK_COLUMN_ANIMATION              4
+#define KNOCKBACK_COLUMN_GETUPTYPE              5
+#define KNOCKBACK_COLUMN_DIRECTION              6
+#define KNOCKBACK_COLUMN_NOTPLAYER              7
+#define KNOCKBACK_COLUMN_LANDANIMATION          8
+#define KNOCKBACK_LARGE_PERSONAL_SPACE          1.0f
+#define KNOCKBACK_HELPLESS_SPEED                10.0f
+#define CREATURE_SOUND_KNOCKBACK                13
+#define RINGOUT_COLUMN_ANIMATION                1
+#define RINGOUT_COLUMN_CAMERA                   2
+#define RINGOUT_COLUMN_VISUALEFFECT             3
+#define RINGOUT_COLUMN_DURATION                 4
 #define EFFECTSOVERTIME_COLUMN_DURATION         1
 #define EFFECTSOVERTIME_COLUMN_PERIOD           2
 #define EFFECTSOVERTIME_COLUMN_EFFECT           3
@@ -164,25 +183,6 @@ int CEffectListHandler::OnRemoveEffectStatModify(CGameObject* pObject, CGameEffe
 
 // the managed floaty of an effect made of several effects
 #define FLOATY_TYPE_EFFECT                      12
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -1677,7 +1677,111 @@ int CEffectListHandler::OnRemoveEffectAreaEffect(CGameObject* pObject, CGameEffe
     return DELETE_EFFECT;
 }
 
-// TODO 0x0050DCC0 OnApplyEffectKnockback
+// PC 0x0050DCC0
+int CEffectListHandler::OnApplyEffectKnockback(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    int nResult = DELETE_EFFECT;
+    if (pObject != NULL && pObject->AsCCreature() != NULL)
+    {
+        CCreature* pCreature = pObject->AsCCreature();
+        if (!pCreature->GetStatus(STATUS_NO_TRANSFORMATION) && !pCreature->GetStatus(STATUS_TRANSFORMED) && pCreature->m_pAppearance->m_bKnockbackValid &&
+            !pCreature->GetStatus(STATUS_NO_REACTION_ANIMATIONS) && (!pCreature->GetStatus(STATUS_HELPLESS) || !pCreature->GetStatus(STATUS_POISONED)) &&
+            (!pCreature->GetIsStunnedOrKnockedDown() || !(pCreature->GetPersonalSpace() >= KNOCKBACK_LARGE_PERSONAL_SPACE)))
+        {
+            if (pCreature->m_pCombatAnimation && pCreature->m_pCombatAnimation->IsAnimationPlaying() == TRUE)
+            {
+                int nAnimation = pCreature->m_pCombatAnimation->GetCurrentAnimationIndex();
+                if (nAnimation != -1 && g_pAppBase->GetCombat()->GetMoveUninterruptible(nAnimation, pCreature->GetCurrentStyle()))
+                {
+                    return nResult;
+                }
+            }
+            if (pEffect != NULL)
+            {
+                pCreature->ResolveSound(CREATURE_SOUND_KNOCKBACK);
+                int nRow = pEffect->m_nRowIndex;
+                C2DA* pKnockBackInfo = g_pRules->m_p2DArrays->GetKnockBackInfoTable();
+                if (pEffect->GetInteger(2) && pCreature->GetStatus(STATUS_BLOCKING))
+                {
+                    nRow = KNOCKBACK_KEEP_REACTION;
+                }
+                if (nRow > 0 && nRow < pKnockBackInfo->GetNumRows())
+                {
+                    CKnockbackInfo* pInfo = pCreature->m_pKnockbackInfo;
+                    pInfo->Clean();
+                    if (pEffect->m_oidCreator == pCreature->GetId())
+                    {
+                        pInfo->m_oidKnockbackSource = pEffect->GetObjectID(0);
+                    }
+                    else
+                    {
+                        pInfo->m_oidKnockbackSource = pEffect->m_oidCreator;
+                    }
+                    int nGetUpAnimation = -1;
+                    int nLandAnimation = -1;
+                    int bMove = 0;
+                    float fDistance = 0.0f;
+                    float fSpeed = 0.0f;
+                    int nGetUpType = GETUP_TYPE_BACK;
+                    int nDirection = 0;
+                    int bNotPlayer = 0;
+                    pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_MOVE, &bMove);
+                    pKnockBackInfo->GetFLOATEntry(nRow, KNOCKBACK_COLUMN_DISTANCE, &fDistance);
+                    pKnockBackInfo->GetFLOATEntry(nRow, KNOCKBACK_COLUMN_SPEED, &fSpeed);
+                    pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_ANIMATION, &nGetUpAnimation);
+                    pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_GETUPTYPE, &nGetUpType);
+                    pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_DIRECTION, &nDirection);
+                    pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_NOTPLAYER, &bNotPlayer);
+                    pKnockBackInfo->GetINTEntry(nRow, KNOCKBACK_COLUMN_LANDANIMATION, &nLandAnimation);
+                    if (!bNotPlayer || !pObject->AsCPlayerCreature())
+                    {
+                        pInfo->m_nGetUpAnimation = -1;
+                        if (pCreature->GetStatus(STATUS_HELPLESS))
+                        {
+                            nGetUpAnimation = -1;
+                            fSpeed = KNOCKBACK_HELPLESS_SPEED;
+                            nGetUpType = GETUP_TYPE_NONE;
+                            pInfo->m_nGetUpType = nGetUpType;
+                            pInfo->m_nDirection = nDirection;
+                        }
+                        else if (nGetUpAnimation == 0)
+                        {
+                            pInfo->ResolveKnockbackAnimation(pEffect->GetInteger(1));
+                        }
+                        else if (nGetUpAnimation == -1)
+                        {
+                            nGetUpType = GETUP_TYPE_NONE;
+                            pInfo->m_nGetUpType = nGetUpType;
+                            pInfo->m_nDirection = nDirection;
+                        }
+                        else
+                        {
+                            pInfo->m_nGetUpAnimation = nGetUpAnimation;
+                            pInfo->m_nGetUpType = nGetUpType;
+                            pInfo->m_nDirection = nDirection;
+                        }
+                        if (pInfo->m_nDirection == -1)
+                        {
+                            pInfo->ResolveKnockbackDirection(pEffect->GetInteger(1));
+                        }
+                        pInfo->m_bMove = bMove;
+                        if (bMove)
+                        {
+                            pInfo->m_fDistance = fDistance;
+                            pInfo->m_fSpeed = fSpeed;
+                        }
+                        pInfo->m_pCreature = pCreature;
+                        pInfo->m_vStartPosition = pCreature->m_cPositional.m_vPosition;
+                        pInfo->m_nRow = nRow;
+                        pInfo->m_nLandAnimation = nLandAnimation;
+                        pInfo->SetMoving(TRUE);
+                    }
+                }
+            }
+        }
+    }
+    return nResult;
+}
 
 int CEffectListHandler::OnRemoveEffectKnockback(CGameObject* pObject, CGameEffect* pEffect)
 {
@@ -1886,7 +1990,67 @@ int CEffectListHandler::OnRemoveEffectDelayedEffect(CGameObject* pObject, CGameE
     return DELETE_EFFECT;
 }
 
-// TODO 0x00509330 OnApplyEffectRingOut
+// PC 0x00509330
+int CEffectListHandler::OnApplyEffectRingOut(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
+{
+    CCreature* pCreature = pObject->AsCCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pEffect && pCreature && !pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+    {
+        CObjectId oidSource = pCreature->m_pKnockbackInfo->m_oidKnockbackSource;
+        CCreature* pSource = g_pAppBase->GetCampaign()->GetCreature(oidSource);
+        if (pSource && !pCreature->IsInvulnerable(TRUE) &&
+            (pSource->GetId() == pPlayer->GetId() || !pPlayer->IsCurrentlySelectedHenchman(pCreature)))
+        {
+            int nAnimation;
+            int nCameraBehavior;
+            int nVisualEffect;
+            float fDuration;
+            pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, (unsigned long)-1, 2.0f);
+            pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE, (unsigned long)-1, 2.0f);
+            pCreature->GetCGameObject_AI()->ClearAllActions();
+            C2DA* p2DA = g_pRules->m_p2DArrays->Get2DA(pEffect->m_n2DAEffect);
+            int nRow = pEffect->m_nRowIndex;
+            p2DA->GetINTEntry(nRow, RINGOUT_COLUMN_ANIMATION, &nAnimation);
+            p2DA->GetINTEntry(nRow, RINGOUT_COLUMN_CAMERA, &nCameraBehavior);
+            p2DA->GetINTEntry(nRow, RINGOUT_COLUMN_VISUALEFFECT, &nVisualEffect);
+            p2DA->GetFLOATEntry(nRow, RINGOUT_COLUMN_DURATION, &fDuration);
+            pCreature->SetStatus(STATUS_NO_POSITION_CHECK, TRUE, (unsigned long)-1, 2.0f);
+            if (nAnimation != -1)
+            {
+                CCombatAnimationElement cElement;
+                cElement.m_nAnimation = nAnimation;
+                cElement.m_nStyle = pCreature->GetCurrentStyle();
+                cElement.m_nStyleLevel = pCreature->GetCurrentStyleLevel();
+                cElement.m_nType = COMBAT_ANIM_TYPE_DAMAGE;
+                cElement.m_bHold = PLAYANIMATION_HOLD | PLAYANIMATION_LOOP;
+                pCreature->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
+            }
+            if (pSource->AsCPlayerCreature())
+            {
+                pCreature->VisualEffect_Destroy(VFX_PAUSED_SELECTION);
+                CFloatyManager().KillElementManaged(pPlayer->m_nTargetFloaty, CObjectId::INVALID_OID);
+                if (nCameraBehavior)
+                {
+                    pPlayer->SetCombatCameraBehavior(nCameraBehavior);
+                }
+            }
+            if (nVisualEffect > 0)
+            {
+                pCreature->VisualEffect_Create(nVisualEffect, TRUE, EFFECT_LOD_NEVER, 0, 0, (unsigned long)-1, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
+            }
+            pCreature->m_pRingOutInfo->m_nAnimation = nAnimation;
+            pCreature->m_pRingOutInfo->m_oidSource = CObjectId(pCreature->m_pKnockbackInfo->m_oidKnockbackSource);
+            pCreature->m_pRingOutInfo->m_nCameraBehavior = nCameraBehavior;
+            pCreature->m_pRingOutInfo->m_fDuration = fDuration;
+            pCreature->m_pRingOutInfo->m_nRow = nRow;
+            pCreature->m_pRingOutInfo->m_nVisualEffect = nVisualEffect;
+            pCreature->m_pRingOutInfo->m_fTime = 0.0f;
+            pCreature->m_pRingOutInfo->m_nSteps = 0;
+        }
+    }
+    return DELETE_EFFECT;
+}
 
 int CEffectListHandler::OnRemoveEffectRingOut(CGameObject* pObject, CGameEffect* pEffect)
 {
@@ -4514,7 +4678,107 @@ int CEffectListHandler::OnRemoveEffectStatBatteryProjectile(CGameObject* pObject
 
 // TODO 0x0050A690 OnApplyEffectConfusion
 
-// TODO 0x0050AC90 OnRemoveEffectConfusion
+// PC 0x0050AC90
+int CEffectListHandler::OnRemoveEffectConfusion(CGameObject* pObject, CGameEffect* pEffect)
+{
+    if (pObject == NULL || pObject->AsCCreature() == NULL || pEffect == NULL)
+    {
+        return DELETE_EFFECT;
+    }
+
+    CCreature* pCreature = pObject->AsCCreature();
+    int nRow = pEffect->m_nRowIndex;
+    C2DA* pConfusion = g_pRules->m_p2DArrays->Get2DA(TWODA_CONFUSION);
+    int nStatus = 0;
+    pConfusion->GetINTEntry(nRow, "Status", &nStatus);
+    if (nStatus == 0 || (nStatus > 0 && pCreature->m_cStatusList.HasStatus((unsigned short)nStatus, nRow)))
+    {
+        pCreature->SetStatus(nStatus, FALSE, nRow, 2.0f);
+        float fTimeFactor = 0.0f;
+        pConfusion->GetFLOATEntry(nRow, "TimeFactor", &fTimeFactor);
+        if (fTimeFactor > 0.0f)
+        {
+            pCreature->SetTimeFactorOverall(1.0f / fTimeFactor);
+        }
+    }
+
+    int nAnimation = 0;
+    pConfusion->GetINTEntry(nRow, "Animation", &nAnimation);
+    if (nAnimation > 0)
+    {
+        if (nRow != CONFUSION_ROW_KNOCKDOWN)
+        {
+            if (pCreature->AsCPlayerCreature() == NULL)
+            {
+                pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+            }
+        }
+        else
+        {
+            if (pCreature->m_nCombatState)
+            {
+                if (!pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
+                {
+                    if (pCreature->m_cAnimationController.m_nCurrentAnimation != nAnimation)
+                    {
+                        pCreature->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+                    }
+                    else
+                    {
+                        pCreature->m_pCombatAnimation->PlayGetUpAnimation(FALSE, CONFUSION_GETUP_ANIMATION);
+                    }
+                }
+            }
+            else
+            {
+                pCreature->SetAnimation(ANIMATION_RESET_PAUSE, 1.0f, FALSE, 0.0f, NULL);
+            }
+        }
+    }
+
+    int bDisableAI = 0;
+    pConfusion->GetINTEntry(nRow, "DisableAI", &bDisableAI);
+    if (bDisableAI > 0)
+    {
+        pCreature->m_bDisableCombatAI = FALSE;
+    }
+
+    int nCrustEffect = 0;
+    pConfusion->GetINTEntry(nRow, "DurationCrustEffect", &nCrustEffect);
+    if (nCrustEffect > 0)
+    {
+        CCrustEffect::Finish(pCreature->GetId(), nCrustEffect, FALSE);
+    }
+
+    int nChangeFaction = 0;
+    pConfusion->GetINTEntry(nRow, "ChangeFaction", &nChangeFaction);
+    if (nChangeFaction > 0)
+    {
+        pCreature->GetCGameObject_AI()->SetFaction(pCreature->m_pCombatAI->m_nPreviousFaction);
+        pCreature->m_pCombatAI->m_nAggressiveness = pCreature->m_pCombatAI->m_nPreviousAggressiveness;
+        if (pEffect->m_oidCreator != CObjectId::INVALID_ID)
+        {
+            pCreature->SetMainCombatTarget(pEffect->m_oidCreator, FALSE);
+        }
+    }
+
+    if (pCreature->GetIsSelectedHenchman())
+    {
+        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN) != NULL)
+        {
+            ((CPanelCurrentSelectedHenchman*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetHenchmanStatus(pEffect->m_nManagedFloatyID, FALSE);
+        }
+    }
+    else
+    {
+        unsigned long nFloatyID = pEffect->m_nManagedFloatyID;
+        if (nFloatyID > 0)
+        {
+            CFloatyManager().KillElementManaged(nFloatyID, pCreature->GetId());
+        }
+    }
+    return DELETE_EFFECT;
+}
 
 // PC 0x0050B060
 int CEffectListHandler::OnApplyEffectModStatOverTime(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)

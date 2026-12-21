@@ -223,7 +223,7 @@ void CCreature::Init()
 
     m_pCombatAI = new CCombatAI();
     m_pKnockbackInfo = new CKnockbackInfo(this);
-    m_pCollision = new CCreatureCollision(this);
+    m_pRingOutInfo = new CRingOutInfo(this);
 
     m_nCurrentStyleIndex = -1;
     m_nBlockAnimation = 0;
@@ -16900,10 +16900,10 @@ void CCreature::Clean()
         delete m_pKnockbackInfo;
         m_pKnockbackInfo = NULL;
     }
-    if (m_pCollision)
+    if (m_pRingOutInfo)
     {
-        delete m_pCollision;
-        m_pCollision = NULL;
+        delete m_pRingOutInfo;
+        m_pRingOutInfo = NULL;
     }
     m_cStatusList.ClearAllStatuses(FALSE);
     m_bCombatRemoved = FALSE;

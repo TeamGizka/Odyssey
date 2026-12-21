@@ -40,7 +40,6 @@
 #define DEGREES_TO_RADIANS          0.017453292f
 
 // The effect that keeps moving while the game is paused
-#define VFX_PAUSED_SELECTION        8009
 
 // PC 0x004E3770
 CGameObject_VisualEffects::CGameObject_VisualEffects()

@@ -79,7 +79,7 @@ CCreatureAppearance::CCreatureAppearance(CAnimBaseHead* pAnimBase)
     m_nSkeletonRow = 0;
     m_bCanSkipBlock = FALSE;
     m_bFullShadows = TRUE;
-    m_nReserved100 = 1;
+    m_bKnockbackValid = 1;
     m_pAnimBase = pAnimBase;
     m_nSpawnCrust = -1;
 }

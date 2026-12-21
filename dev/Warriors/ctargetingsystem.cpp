@@ -16,6 +16,9 @@
 #include "cplayercreature.h"
 #include "cfactions.h"
 #include "crules.h"
+#include "ctrigger.h"
+
+#define COMBAT_COOKIE_RANGE 3.0f
 
 #define VISUALEFFECT_COMBAT_COOKIE      8016
 
@@ -259,6 +262,72 @@ void CTargetingSystem::CheckForChangesInStatus()
     }
 }
 
+// PC 0x0046F790
+void CTargetingSystem::CheckCombatCookie()
+{
+    if (m_pCreature == NULL || (!m_nReserved12 && !m_bCombatCookie))
+    {
+        return;
+    }
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
+    if (m_nReserved12 && !m_nReserved20 &&
+        (m_pCreature->m_pCombatAI->m_fMinAttackRange + COMBAT_COOKIE_RANGE < m_pCreature->m_pCombatAI->m_fTargetDistance ||
+         m_pCreature->GetStatus(STATUS_HELPLESS) == TRUE || m_pCreature->GetStatus(STATUS_POISON_HELPLESS) == TRUE))
+    {
+        unsigned int nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
+        unsigned int nIndex = 0;
+        for (CCreature* pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
+        {
+            if (pCreature != m_pCreature && !pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+            {
+                if ((pCreature->m_cTargetingSystem.m_oidLastTarget == CObjectId::INVALID_OID || pCreature->m_cTargetingSystem.HasLockedPlayer()) &&
+                    !pCreature->GetStatus(STATUS_HELPLESS) && !pCreature->GetStatus(STATUS_POISON_HELPLESS) && pCreature->IsValidCombatTarget(pPlayer))
+                {
+                    if (fastmag(pCreature->m_cPositional.m_vPosition - pPlayer->m_cPositional.m_vPosition) < m_pCreature->m_pCombatAI->m_fTargetDistance)
+                    {
+                        pCreature->m_cTargetingSystem.SetHasCombatCookie(pPlayer->GetId());
+                        m_pCreature->m_cTargetingSystem.SetHasCombatCookie(CObjectId());
+                        m_nReserved20 = TRUE;
+                        return;
+                    }
+                }
+            }
+        }
+    }
+    else if (m_bCombatCookie)
+    {
+        CCreature* pTarget = pCampaign->GetCreature(pPlayer->GetMainCombatTarget());
+        if (pTarget)
+        {
+            if (m_pCreature->GetStatus(STATUS_HELPLESS) == TRUE || m_pCreature->GetStatus(STATUS_POISON_HELPLESS) == TRUE ||
+                m_pCreature->m_pCombatAI->m_fTargetDistance > pTarget->m_pCombatAI->m_fTargetDistance ||
+                m_pCreature->GetIsStunnedOrKnockedDown() == TRUE ||
+                (pTarget->m_pCombatAI->m_fMinAttackRange + COMBAT_COOKIE_RANGE > pTarget->m_pCombatAI->m_fTargetDistance &&
+                 !pTarget->GetStatus(STATUS_HELPLESS) && !pTarget->GetStatus(STATUS_POISON_HELPLESS)))
+            {
+                SetHasCombatCookie(CObjectId());
+                pTarget->m_cTargetingSystem.m_nReserved20 = FALSE;
+            }
+        }
+        else if (m_pCreature->GetIsStunnedOrKnockedDown() == TRUE)
+        {
+            SetHasCombatCookie(CObjectId());
+            unsigned int nArea = g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetIndex();
+            unsigned int nIndex = 0;
+            for (CCreature* pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
+            {
+                if (!pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN) && pCreature != m_pCreature &&
+                    !pCreature->GetStatus(STATUS_HELPLESS) && !pCreature->GetStatus(STATUS_POISON_HELPLESS) && pCreature->IsValidCombatTarget(pPlayer))
+                {
+                    pCreature->m_cTargetingSystem.SetHasCombatCookie(pPlayer->GetId());
+                    return;
+                }
+            }
+        }
+    }
+}
+
 // PC 0x0046FB20
 void CTargetingSystem::FindNewTargetForPlayer(CPlayerCreature* pPlayer)
 {
@@ -313,6 +382,36 @@ BOOL CTargetingSystem::IsValidTargetClass(CCreature* pTarget)
         break;
     }
     return bValid;
+}
+
+// PC 0x0046FD40
+BOOL CTargetingSystem::ShareSameCombatAreas(CCreature* pFirst, CCreature* pSecond)
+{
+    if (pFirst && pSecond && pFirst->m_pTriggerList->GetCombatAreaCount(TRUE) > 0 && pSecond->m_pTriggerList->GetCombatAreaCount(TRUE) > 0)
+    {
+        CExoArrayList<CObjectId> lDifference;
+        pFirst->m_pTriggerList->m_lTriggers.Difference(pSecond->m_pTriggerList->m_lTriggers, lDifference);
+        for (int i = 0; i < lDifference.num; i++)
+        {
+            CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(lDifference[i]);
+            if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->m_pCombatAreaInfo && pObject->AsCTrigger()->m_pCombatAreaInfo->m_bActive)
+            {
+                return FALSE;
+            }
+        }
+        lDifference.num = 0;
+        pSecond->m_pTriggerList->m_lTriggers.Difference(pFirst->m_pTriggerList->m_lTriggers, lDifference);
+        for (int i = 0; i < lDifference.num; i++)
+        {
+            CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(lDifference[i]);
+            if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->m_pCombatAreaInfo && pObject->AsCTrigger()->m_pCombatAreaInfo->m_bActive)
+            {
+                return FALSE;
+            }
+        }
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // PC 0x00470420

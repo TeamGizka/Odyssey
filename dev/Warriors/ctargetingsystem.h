@@ -48,6 +48,7 @@ public:
     void SetFavoredTargetClass(unsigned int nTargetClass);
     void VerifyTargetClass(int bClearTarget);
     void CheckForChangesInStatus();
+    void CheckCombatCookie();
     BOOL IsValidTargetClass(CCreature* pTarget);
     BOOL ShareSameCombatAreas(CCreature* pFirst, CCreature* pSecond);
     int IsValidSubAreaCombatTarget(CCreature* pTarget, int bCheckArea);
@@ -65,43 +66,6 @@ public:
     int m_nTargetChangeDelay;               // +32
     int m_nReserved36;                      // +36, not named yet
     CCreature* m_pCreature;                 // +40
-};
-
-///////////////////////////////////////////////////////////////////////////////
-//  CCreatureCollision
-//
-//  The combat collision state of a creature (48 bytes).
-///////////////////////////////////////////////////////////////////////////////
-
-class CCreatureCollision
-{
-public:
-    CCreatureCollision(CCreature* pCreature) : m_oidTarget(CObjectId::INVALID_OID)
-    {
-        m_pCreature = pCreature;
-        m_bActive = FALSE;
-        m_nHits = 0;
-        m_nPart = -1;
-        m_nDamage = 0;
-        m_nAttack = 0;
-        m_fTime = 0.0f;
-        m_fDuration = 0.0f;
-        m_fRadius = 0.0f;
-        m_fHeight = 0.0f;
-    }
-
-    CCreature* m_pCreature;                 // +0
-    CObjectId m_oidTarget;                  // +4
-    int m_bActive;                          // +8
-    int m_nHits;                            // +12
-    int m_nPart;                            // +16
-    int m_nDamage;                          // +20
-    int m_nAttack;                          // +24
-    int m_nReserved28;                      // +28, not named yet
-    float m_fTime;                          // +32
-    float m_fDuration;                      // +36
-    float m_fRadius;                        // +40
-    float m_fHeight;                        // +44
 };
 
 #endif

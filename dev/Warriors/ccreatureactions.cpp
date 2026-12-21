@@ -33,6 +33,10 @@
 #define FACING_POINT_TOLERANCE              0.0001f
 #define FACING_POINT_ANGLE                  15.0f
 
+#define MOVE_TO_OBJECT_TRIES                5
+#define MOVE_TO_OBJECT_MIN_RANGE            0.5f
+#define FOLLOW_TIMEOUT                      15.0f
+
 // PC 0x004D0EA0
 int CCreature::AddCastSpellActions(unsigned long nSpellId, unsigned long oidTarget, unsigned char nCasterLevel)
 {
@@ -266,6 +270,187 @@ int CCreature::AIActionCheckMoveAwayFromLocation(CAIActionNode* pNode)
         AddPathfindingWaitActionToFront(pNode->m_nGroupId);
     }
     return ACTION_COMPLETE;
+}
+
+// PC 0x004D1850
+int CCreature::AIActionCheckMoveAwayFromObject(CAIActionNode* pNode)
+{
+    if (GetStatus(STATUS_STUNNED) || GetStatus(STATUS_KNOCKED_DOWN))
+    {
+        return ACTION_FAILED;
+    }
+    unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
+    int bRun = (int)pNode->m_apParam[1];
+    float fRange = *(float*)&pNode->m_apParam[2];
+    int nTries = (int)pNode->m_apParam[3];
+    int nMoveAnimation = -1;
+    if (pNode->m_nNumParams >= 5)
+    {
+        nMoveAnimation = (int)pNode->m_apParam[4];
+    }
+    CGameObject* pObject;
+    if (g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidObject), &pObject) != CObjectStorage::RC_SUCCESS)
+    {
+        return ACTION_FAILED;
+    }
+    Vector vObject = pObject->GetPosition();
+    CArea* pArea = pObject->GetArea();
+    BOOL bCancelled;
+    do
+    {
+        bCancelled = FALSE;
+        CExoLinkedList* pActionQueue = &GetCGameObject_AI()->m_lActionQueue;
+        if (pActionQueue)
+        {
+            CExoLinkedListNode* pPos = pActionQueue->GetHeadPos();
+            for (CAIActionNode* pAction = (CAIActionNode*)pActionQueue->GetHead(); pAction && !bCancelled;)
+            {
+                if (pAction->m_nActionType == ACTION_CHECKMOVEAWAYFROMOBJECT)
+                {
+                    if ((unsigned long)pAction->m_apParam[0] == oidObject)
+                    {
+                        GetCGameObject_AI()->CancelAction(pAction->m_nGroupId);
+                        bCancelled = TRUE;
+                    }
+                    else
+                    {
+                        pAction = (CAIActionNode*)pActionQueue->GetNext(pPos);
+                    }
+                }
+                else
+                {
+                    pAction = (CAIActionNode*)pActionQueue->GetNext(pPos);
+                }
+            }
+        }
+    } while (bCancelled == TRUE);
+    if (pArea == GetArea() && magnitude(m_cPositional.m_vPosition - vObject) <= fRange && nTries >= 1)
+    {
+        nTries--;
+        Vector vDestination = pArea->ComputeAwayVector(m_cPositional.m_vPosition, vObject, fRange, GetPersonalSpace(), m_oidSelf.m_nId);
+        AddActionToFront(ACTION_CHECKMOVEAWAYFROMOBJECT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &nTries, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
+        if (vDestination != m_cPositional.m_vPosition)
+        {
+            AddMoveToPointActionToFront(pNode->m_nGroupId, vDestination, 0xFFFFFFFF, bRun, 0.0f, 0.0f, nMoveAnimation, -1);
+        }
+        AddPathfindingWaitActionToFront(pNode->m_nGroupId);
+    }
+    return ACTION_COMPLETE;
+}
+
+// PC 0x004D1B20
+int CCreature::AIActionCheckMoveToObjectRadius(CAIActionNode* pNode)
+{
+    if (GetStatus(STATUS_STUNNED) || GetStatus(STATUS_KNOCKED_DOWN))
+    {
+        return ACTION_FAILED;
+    }
+    unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
+    int bRun = (int)pNode->m_apParam[1];
+    float fMoveRange = *(float*)&pNode->m_apParam[2];
+    float fRange = *(float*)&pNode->m_apParam[3];
+    int bFollow = (int)pNode->m_apParam[4];
+    int bNoLineOfSight = FALSE;
+    if (pNode->m_nNumParams >= 6)
+    {
+        bNoLineOfSight = (int)pNode->m_apParam[5];
+    }
+    int nTries = MOVE_TO_OBJECT_TRIES;
+    if (pNode->m_nNumParams >= 7)
+    {
+        nTries = (int)pNode->m_apParam[6];
+    }
+    int nMoveAnimation = -1;
+    if (pNode->m_nNumParams >= 8)
+    {
+        nMoveAnimation = (int)pNode->m_apParam[7];
+    }
+    Vector vUsePosition(0.0f, 0.0f, 0.0f);
+    float fUseRange;
+    CGameObject* pObject;
+    if (g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidObject), &pObject) != CObjectStorage::RC_SUCCESS || !pObject)
+    {
+        return ACTION_FAILED;
+    }
+    GetUseRange(oidObject, vUsePosition, fUseRange);
+    CArea* pArea = pObject->GetArea();
+    if (!pArea || !GetArea())
+    {
+        return ACTION_FAILED;
+    }
+    BOOL bOtherArea = pArea != GetArea();
+    BOOL bClear = TRUE;
+    BOOL bInRange = GetIsInUseRange(oidObject, fRange - fUseRange, bNoLineOfSight, FALSE);
+    if (pObject->GetId().GetObjectType() == OBJECT_TYPE_CREATURE)
+    {
+        if (fMoveRange < MOVE_TO_OBJECT_MIN_RANGE || fRange < MOVE_TO_OBJECT_MIN_RANGE)
+        {
+            return ACTION_FAILED;
+        }
+        Vector vStart(0.0f, 0.0f, 0.0f);
+        Vector vEnd(0.0f, 0.0f, 0.0f);
+        Vector vHit(0.0f, 0.0f, 0.0f);
+        vStart = GetPosition();
+        vStart.m_fZ += 1.0f;
+        vEnd = pObject->AsCCreature()->GetPosition();
+        vEnd.m_fZ += 1.0f;
+        if (!GetArea()->ClearLineOfSight(vStart, vEnd, &vHit))
+        {
+            bClear = FALSE;
+            fMoveRange *= 0.5f;
+            fRange *= 0.5f;
+        }
+    }
+    if (bOtherArea || !bInRange || !bClear)
+    {
+        if (nTries-- <= 0)
+        {
+            GetCGameObject_AI()->CancelAction(pNode->m_nGroupId);
+            return ACTION_FAILED;
+        }
+        if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+        {
+            AddActionToFront(ACTION_CHECKMOVETOOBJECTRADIUS, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fMoveRange, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &bFollow, ACTION_PARAMETER_TYPE_INT, &bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, &nTries, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
+            AddMoveToPointActionToFront(pNode->m_nGroupId, vUsePosition, oidObject, bRun, fMoveRange, 0.0f, nMoveAnimation, -1);
+            AddPathfindingWaitActionToFront(pNode->m_nGroupId);
+        }
+    }
+    return ACTION_COMPLETE;
+}
+
+// PC 0x004D2FF0
+int CCreature::AIActionFollowCreature(CAIActionNode* pNode)
+{
+    int bFollow = TRUE;
+    float fDistance = 0.0f;
+    int nMoveAnimation = 0;
+    float fDelay = 1.0f;
+    unsigned long oidTarget = (unsigned long)pNode->m_apParam[0];
+    int bRun = (int)pNode->m_apParam[1];
+    if (pNode->m_nNumParams >= 3)
+    {
+        fDistance = *(float*)&pNode->m_apParam[2];
+    }
+    float fMoveRange = fDistance;
+    if (pNode->m_nNumParams >= 4)
+    {
+        nMoveAnimation = (int)pNode->m_apParam[3];
+    }
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidTarget));
+    if (pTarget && pTarget->AsCCreature())
+    {
+        Vector vTarget = pTarget->AsCCreature()->m_cPositional.m_vPosition;
+        int nSemaphores = PATHFINDING_WAIT_SEMAPHORES;
+        if (!AsCPlayerCreature() || (AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+        {
+            AddActionToFront(ACTION_FOLLOWCREATURE, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fDistance, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
+            AddActionToFront(ACTION_WAIT, ACTION_GROUP_LAST, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
+            AddActionToFront(ACTION_CHECKMOVETOOBJECTRADIUS, ACTION_GROUP_LAST, ACTION_PARAMETER_TYPE_DWORD, &oidTarget, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fMoveRange, ACTION_PARAMETER_TYPE_FLOAT, &fDistance, ACTION_PARAMETER_TYPE_INT, &bFollow);
+            AddMoveToPointActionToFront(ACTION_GROUP_LAST, vTarget, oidTarget, bRun, fMoveRange, FOLLOW_TIMEOUT, -1, -1);
+        }
+        return ACTION_COMPLETE;
+    }
+    return ACTION_FAILED;
 }
 
 // PC 0x004D3240

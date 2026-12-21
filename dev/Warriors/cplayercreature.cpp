@@ -121,7 +121,7 @@ void CPlayerCreature::Clean()
     m_nReserved4480 = 0;
     m_nReserved4832 = 0;
     m_bIgnoreCombatEndTransition = FALSE;
-    m_oidLastHenchman = OBJECT_INVALID;
+    m_nTargetFloaty = (unsigned int)-1;
     m_nIdleEffect = -1;
     m_nIdleAnimation = ANIMATION_PAUSE;
 }

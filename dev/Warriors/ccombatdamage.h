@@ -13,8 +13,25 @@ class CCreature;
 #define KNOCKBACK_DIRECTION_RIGHT           2
 #define KNOCKBACK_DIRECTION_LEFT            3
 
+// The side a knockback effect asks for (0: away from its source)
+#define KNOCKBACK_FORCE_BACK                1
+#define KNOCKBACK_FORCE_FRONT               2
+#define KNOCKBACK_FORCE_LEFT                3
+#define KNOCKBACK_FORCE_RIGHT               4
+
+#define KNOCKBACK_SIDE_LIMIT                0.7071067811865
+#define KNOCKBACK_SOURCE_OFFSET             0.1f
+
+#define RINGOUT_DISTANCE                    3.0f
+#define RINGOUT_FALL_STEP                   0.2f
+#define RINGOUT_FADE_STEP                   0.02f
+
 #define GETUP_TYPE_FRONT                    5
 #define GETUP_TYPE_BACK                     6
+#define GETUP_TYPE_NONE                     16
+
+// The knockback that does not stop the damage animation
+#define KNOCKBACK_KEEP_REACTION             27
 
 // The damage animations of a creature (the heavy one follows the light one)
 #define DAMAGE_ANIMATION_TYPE_HIT           1
@@ -45,16 +62,16 @@ class CKnockbackInfo
 public:
     // PC 0x004B60E0
     CKnockbackInfo(CCreature* pCreature)
-        : m_nReserved0(0),
+        : m_nRow(0),
           m_nReserved4(0),
-          m_nReserved8(0),
-          m_nReserved12(0),
+          m_fDistance(0.0f),
+          m_fSpeed(0.0f),
           m_nReserved16(0),
           m_vStartPosition(0.0f, 0.0f, 0.0f),
           m_vEndPosition(0.0f, 0.0f, 0.0f),
           m_vDirection(0.0f, 0.0f, 0.0f),
           m_pCreature(pCreature),
-          m_nReserved64(0),
+          m_bMove(FALSE),
           m_nGetUpAnimation(-1),
           m_nGetUpType(GETUP_TYPE_BACK),
           m_nLandAnimation(-1),
@@ -69,21 +86,22 @@ public:
     float GetTotalAnimLength();
     BOOL UseShortKnockback();
     void SetMoving(int bMoving);
-    int ResolveKnockbackDirection(int nDirection);
+    void ResolveKnockbackDirection(int nDirection);
+    int GetKnockbackDirection(Vector vOrientation, Vector vDirection);
     void ResolveKnockbackAnimation(int nDirection);
     int ApplyKnockbackInRadius(float fRadius, int nDamage, int bAllies);
 
-    int m_nReserved0;                       // +0, not named yet
+    int m_nRow;                             // +0, the row of knockbackinfo.2da
     int m_nReserved4;                       // +4, not named yet
-    int m_nReserved8;                       // +8, not named yet
-    int m_nReserved12;                      // +12, not named yet
+    float m_fDistance;                      // +8
+    float m_fSpeed;                         // +12
     int m_nReserved16;                      // +16, not named yet
     Vector m_vStartPosition;                // +20
     Vector m_vEndPosition;                  // +32
     Vector m_vDirection;                    // +44
     CCreature* m_pCreature;                 // +56
     CObjectId m_oidKnockbackSource;         // +60
-    int m_nReserved64;                      // +64, not named yet
+    int m_bMove;                            // +64
     int m_nGetUpAnimation;                  // +68
     int m_nGetUpType;                       // +72
     int m_nLandAnimation;                   // +76
@@ -91,6 +109,43 @@ public:
     int m_nReserved84;                      // +84, not named yet
     int m_bMoving;                          // +88
     int m_nReserved92;                      // +92, not named yet
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CRingOutInfo
+//
+//  The ring out state of a creature (48 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CRingOutInfo
+{
+public:
+    CRingOutInfo(CCreature* pCreature) : m_oidSource(CObjectId::INVALID_OID)
+    {
+        m_pCreature = pCreature;
+        m_nRow = 0;
+        m_fDuration = 0.0f;
+        m_nAnimation = -1;
+        m_nCameraBehavior = 0;
+        m_nVisualEffect = 0;
+        m_nSteps = 0;
+        m_vPosition.m_fX = 0.0f;
+        m_vPosition.m_fY = 0.0f;
+        m_vPosition.m_fZ = 0.0f;
+    }
+
+    void ControlRingOut();
+
+    CCreature* m_pCreature;                 // +0
+    CObjectId m_oidSource;                  // +4
+    int m_nRow;                             // +8, the row of the ring out effect
+    float m_fDuration;                      // +12
+    int m_nAnimation;                       // +16
+    int m_nCameraBehavior;                  // +20
+    int m_nVisualEffect;                    // +24
+    float m_fTime;                          // +28
+    int m_nSteps;                           // +32
+    Vector m_vPosition;                     // +36
 };
 
 #endif

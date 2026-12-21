@@ -184,6 +184,49 @@ int CProbabilityModifiers::GetModifierProbability(int nState, int nTarget, int n
     return nProbability;
 }
 
+// PC 0x00435610
+void CProbabilityModifiers::LoadProbabilityModifiers()
+{
+    CExoString sLabel;
+    int nIndex = 0;
+    int nState = 0;
+    int nRow = -1;
+    int nModifier;
+    int nTargetModifier = 0;
+    C2DA* p2DA = new C2DA();
+    CExoString sTable("CombatAIProb");
+    p2DA->SetResRef(CResRef(sTable), FALSE);
+    p2DA->Load2DArray();
+    m_lModifiers.SetSize(PROBABILITY_MODIFIER_STATES);
+    for (; nState <= PROBABILITY_MODIFIER_STATES - 1; nState++)
+    {
+        while (TRUE)
+        {
+            sLabel = CExoString(nState * PROBABILITY_MODIFIER_STATE_ROWS + nIndex + PROBABILITY_MODIFIER_STATE_ROWS);
+            nRow++;
+            if (!p2DA->GetINTEntry(sLabel, 1, &nModifier))
+            {
+                break;
+            }
+            m_lModifiers[nState].Add(nModifier);
+            for (int i = 0; i < PROBABILITY_MODIFIER_TARGETS; i++)
+            {
+                nTargetModifier = 0;
+                if (p2DA->GetINTEntry(nRow, i + 2, &nTargetModifier))
+                {
+                    m_lModifiers[nState].Add(nTargetModifier);
+                }
+            }
+            nIndex++;
+        }
+        nIndex = 0;
+    }
+    if (p2DA)
+    {
+        delete p2DA;
+    }
+}
+
 // PC 0x004358C0
 CCombat::CCombat()
 {

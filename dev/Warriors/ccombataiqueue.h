@@ -36,7 +36,7 @@ public:
     int ValidOrientation(CCreature* pCreature);
     int GetMove(int nIndex); void SendNextElementToCombatAnimationSystem(CCreature* pCreature);
     int GetType(int nIndex);
-    void RemoveAll();
+    void RemoveAll(); BOOL CanQueueMove(CCreature* pCreature);
     void RemoveAllOfType(int nType);
     void AddElement(int nMove, int nType, float fDistance, Vector vPosition);
     void CleanCombatQueue();

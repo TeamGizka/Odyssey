@@ -11,6 +11,12 @@
 #include "../Aurora/aurmodel.h"
 #include "canimbase.h"
 #include "cappbase.h"
+#include "ccampaign.h"
+#include "cgameobject_ai.h"
+#include "cplayercreature.h"
+#include "ctargetingsystem.h"
+#include "cstatuslist.h"
+#include "cappbase.h"
 #include "ccombat.h"
 #include "ccombatstyles.h"
 
@@ -30,15 +36,15 @@
 void CKnockbackInfo::Clean()
 {
     m_nReserved4 = 0;
-    m_nReserved8 = 0;
-    m_nReserved12 = 0;
+    m_fDistance = 0.0f;
+    m_fSpeed = 0.0f;
     m_nReserved16 = 0;
-    m_nReserved64 = 0;
+    m_bMove = FALSE;
     m_nGetUpAnimation = -1;
     m_nLandAnimation = -1;
     m_nDirection = KNOCKBACK_DIRECTION_BACK;
     m_nGetUpType = GETUP_TYPE_BACK;
-    m_nReserved0 = 0;
+    m_nRow = 0;
     m_vDirection = Vector(0.0f, 0.0f, 0.0f);
     m_bMoving = FALSE;
     m_nReserved92 = 0;
@@ -106,6 +112,77 @@ float CKnockbackInfo::GetTotalAnimLength()
     return fTotalLength;
 }
 
+// PC 0x00447C50
+int CKnockbackInfo::GetKnockbackDirection(Vector vOrientation, Vector vDirection)
+{
+    float fDot = vOrientation.m_fX * vDirection.m_fX + vOrientation.m_fY * vDirection.m_fY + vOrientation.m_fZ * vDirection.m_fZ;
+    if (fDot >= 0.0f && fDot < KNOCKBACK_SIDE_LIMIT)
+    {
+        return KNOCKBACK_DIRECTION_FRONT;
+    }
+    if (fDot >= -1.0f && fDot < -KNOCKBACK_SIDE_LIMIT)
+    {
+        return KNOCKBACK_DIRECTION_BACK;
+    }
+    if (vOrientation.m_fX * vDirection.m_fY - vOrientation.m_fY * vDirection.m_fX < 0.0f)
+    {
+        return KNOCKBACK_DIRECTION_RIGHT;
+    }
+    return KNOCKBACK_DIRECTION_LEFT;
+}
+
+// PC 0x00447CE0
+void CRingOutInfo::ControlRingOut()
+{
+    CAnimBase* pAnimBase = m_pCreature->GetAnimBase();
+    if (pAnimBase && pAnimBase->GetModel(ANIMBASE_MODEL_BODY))
+    {
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, (unsigned long)-1, 2.0f);
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE, (unsigned long)-1, 2.0f);
+        m_pCreature->GetCGameObject_AI()->ClearAllActions();
+        if (m_nSteps < 1)
+        {
+            Vector vPosition = m_pCreature->m_cPositional.m_vPosition - m_pCreature->m_pKnockbackInfo->m_vStartPosition;
+            vPosition.Normalize();
+            vPosition = m_pCreature->m_cPositional.m_vPosition + vPosition * RINGOUT_DISTANCE;
+            m_pCreature->SetPosition(vPosition, TRUE);
+            m_nSteps++;
+            m_vPosition = vPosition;
+        }
+        else
+        {
+            Vector vPosition = m_vPosition;
+            vPosition.m_fZ -= RINGOUT_FALL_STEP;
+            m_pCreature->SetPosition(vPosition, TRUE);
+            m_vPosition = vPosition;
+            m_fTime += RINGOUT_FALL_STEP;
+            float fAlpha = pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha() - RINGOUT_FADE_STEP;
+            if (0.0f > fAlpha)
+            {
+                fAlpha = 0.0f;
+            }
+            pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(fAlpha);
+            if (pAnimBase->GetModel(ANIMBASE_MODEL_HEAD))
+            {
+                pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(fAlpha);
+            }
+        }
+        if (m_fTime >= m_fDuration)
+        {
+            pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
+            if (pAnimBase->GetModel(ANIMBASE_MODEL_HEAD))
+            {
+                pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
+            }
+            m_pCreature->VisualEffect_Destroy(m_nVisualEffect);
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->SetCombatCameraBehavior(0);
+            m_pCreature->SetStatus(STATUS_NO_POSITION_CHECK, FALSE, (unsigned long)-1, 2.0f);
+            m_pCreature->SetHealth((float)(m_pCreature->GetHealth() * -2), FALSE);
+            m_nSteps = 0;
+        }
+    }
+}
+
 // PC 0x00447FB0
 BOOL CKnockbackInfo::UseShortKnockback()
 {
@@ -115,6 +192,56 @@ BOOL CKnockbackInfo::UseShortKnockback()
         bShort = TRUE;
     }
     return bShort;
+}
+
+// PC 0x00448560
+void CKnockbackInfo::ResolveKnockbackDirection(int nDirection)
+{
+    Vector vOrientation = m_pCreature->m_cPositional.m_vOrientation;
+    if (nDirection)
+    {
+        switch (nDirection)
+        {
+        case KNOCKBACK_FORCE_BACK:
+            m_vDirection = -vOrientation;
+            m_nDirection = KNOCKBACK_DIRECTION_BACK;
+            break;
+        case KNOCKBACK_FORCE_FRONT:
+            m_vDirection = vOrientation;
+            m_nDirection = KNOCKBACK_DIRECTION_FRONT;
+            break;
+        case KNOCKBACK_FORCE_LEFT:
+            m_vDirection.m_fY = vOrientation.m_fX;
+            m_vDirection.m_fX = -vOrientation.m_fY;
+            m_nDirection = KNOCKBACK_DIRECTION_LEFT;
+            break;
+        case KNOCKBACK_FORCE_RIGHT:
+            m_vDirection.m_fX = vOrientation.m_fY;
+            m_vDirection.m_fY = -vOrientation.m_fX;
+            m_nDirection = KNOCKBACK_DIRECTION_RIGHT;
+            break;
+        default:
+            return;
+        }
+        m_vDirection.m_fZ = 0.0f;
+        m_vDirection.Normalize();
+    }
+    else
+    {
+        CObjectId oidSource = m_oidKnockbackSource;
+        CCreature* pSource = g_pAppBase->GetCampaign()->GetCreature(oidSource);
+        if (pSource && pSource != m_pCreature)
+        {
+            m_vDirection = m_pCreature->m_cPositional.m_vPosition - (pSource->m_cPositional.m_vPosition - pSource->m_cPositional.m_vOrientation * KNOCKBACK_SOURCE_OFFSET);
+        }
+        else
+        {
+            m_vDirection = -m_pCreature->m_cPositional.m_vOrientation;
+        }
+        m_vDirection.m_fZ = 0.0f;
+        m_vDirection.Normalize();
+        m_nDirection = GetKnockbackDirection(vOrientation, m_vDirection);
+    }
 }
 
 // PC 0x004487B0
