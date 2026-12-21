@@ -988,7 +988,8 @@ void CExoSound::SetNormalMusicState(unsigned short nState)
 // PC 0x00669310
 void CExoSound::SetCombatMusicState(unsigned short nState)
 {
-    if (m_nNormalMusicState == m_nCombatMusicState && !m_bForceMusicState)
+    bool bCombatMusicPlaying = m_nNormalMusicState == m_nCombatMusicState && !m_bForceMusicState;
+    if (bCombatMusicPlaying)
     {
         SetMusicState(m_nCombatMusicState, FALSE, FALSE);
     }
@@ -1017,7 +1018,6 @@ void CExoSound::StopCombatMusic(int bVictory)
     }
 }
 
-//
 //
 //
 //

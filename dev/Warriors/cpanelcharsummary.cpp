@@ -361,9 +361,12 @@ CPanelCharSummary::CPanelCharSummary(CGuiManager* pManager)
     AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelCharSummary::OnPageUp);
     AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelCharSummary::OnPageDown);
     StopLoadFromLayout();
-    m_pbBody.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
-    m_pbMind.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
-    m_pbSpirit.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
+    CGuiBorderParams& cBodyFill = m_pbBody.m_cFill.m_cParams;
+    CGuiBorderParams& cMindFill = m_pbMind.m_cFill.m_cParams;
+    CGuiBorderParams& cSpiritFill = m_pbSpirit.m_cFill.m_cParams;
+    cBodyFill.m_bRoundTilesX = FALSE;
+    cMindFill.m_bRoundTilesX = FALSE;
+    cSpiritFill.m_bRoundTilesX = FALSE;
 
     CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelView();
     if (pModelView == NULL)

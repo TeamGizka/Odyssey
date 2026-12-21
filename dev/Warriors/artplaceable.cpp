@@ -1750,9 +1750,10 @@ CArtPlaceable::CArtPlaceable()
     SetAILevel(1);
     m_bInUseRange = FALSE;
     m_nGlowDirection = 1;
-    m_vGlowColor.m_fX = 0.0f;
-    m_vGlowColor.m_fY = 0.0f;
-    m_vGlowColor.m_fZ = 0.0f;
+    Vector& vGlowColor = m_vGlowColor;
+    vGlowColor.m_fX = 0.0f;
+    vGlowColor.m_fY = 0.0f;
+    vGlowColor.m_fZ = 0.0f;
     m_pBackupPatch = NULL;
     m_bAutoUsePending = 0;
     m_lsAreaTransition.SetString("");
@@ -1908,7 +1909,6 @@ void CArtPlaceable::Hilite()
     }
 }
 
-//
 //
 //
 //

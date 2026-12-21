@@ -422,7 +422,8 @@ void CGameOptions::LoadFromDisk()
     m_nSubtitles = SettingsSerializer::GetSetting("Feedback", "Subtitles", m_nSubtitles, false, true);
     m_bRumble = SettingsSerializer::GetSetting("Feedback", "Rumble", m_bRumble, false, true);
     m_nMiniMapMode = SettingsSerializer::GetSetting("Feedback", "MiniMapMode", m_nMiniMapMode, false, true);
-    if (g_pExoBase->GetTlkTable()->m_pTlkFile[0] && g_pExoBase->GetTlkTable()->m_pTlkFile[0]->m_header.LanguageType == 0)
+    CTlkTable* pTlkTable = g_pExoBase->GetTlkTable();
+    if (pTlkTable->m_pTlkFile[0] && pTlkTable->m_pTlkFile[0]->m_header.LanguageType == 0)
     {
         m_bGore = SettingsSerializer::GetSetting("Feedback", "Gore", m_bGore, false, true);
     }

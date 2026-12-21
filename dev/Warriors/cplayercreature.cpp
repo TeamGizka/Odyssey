@@ -3438,7 +3438,8 @@ void CPlayerCreature::CleanHenchmenCombatMode(int nHenchman, int bPlayTransition
                     }
                 }
             }
-            m_aHenchmen[nHenchman].m_fCombatTime += (g_pAppBase->GetWorldTimer()->GetSnapshotTime() - m_nCombatModeStartTime) * 0.000001f;
+            unsigned __int64 nSnapshotTime = g_pAppBase->GetWorldTimer()->GetSnapshotTime();
+            m_aHenchmen[nHenchman].m_fCombatTime += (nSnapshotTime - m_nCombatModeStartTime) * 0.000001f;
             if (pHenchman)
             {
                 pHenchman->SetBit(GAMEOBJECT_BIT_NO_COLLIDE);
@@ -4473,7 +4474,6 @@ int CPlayerCreature::GetIndexOfFirstGemFromRepository(int nGemId)
     return -1;
 }
 
-//
 //
 //
 //

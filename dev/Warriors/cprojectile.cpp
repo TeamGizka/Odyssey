@@ -2049,7 +2049,8 @@ BOOL CProjectileBehaviorBeam::Update(float fFrameTime)
 // PC 0x004F9240
 BOOL CProjectileBehaviorBolt::Update(float fFrameTime)
 {
-    float fDistance = GetCurrentSpeed(fFrameTime) * m_pProjectile->GetTimeFactor();
+    CProjectile* pProjectile = m_pProjectile;
+    float fDistance = GetCurrentSpeed(fFrameTime) * pProjectile->GetTimeFactor();
     Vector vStart = m_vPosition;
     Vector vEnd = m_vPosition + fDistance * m_vDirection;
     SetCurrentPosition(vEnd);

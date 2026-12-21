@@ -795,7 +795,8 @@ Vector CCameraKingdom::GetCameraPosition(Vector vPosition, int bInstant)
     {
         vCamera = vClipped;
     }
-    vCamera.m_fZ = GetCameraGroundHeight(m_pTarget->GetPosition()) + KINGDOM_CAMERA_MAX_HEIGHT;
+    float fGround = GetCameraGroundHeight(m_pTarget->GetPosition());
+    vCamera.m_fZ = fGround + KINGDOM_CAMERA_MAX_HEIGHT;
     m_nReserved240 = 0;
     vCamera = ClipCamera(vCamera);
     m_fHeight = m_fGroundHeight - vCamera.m_fZ;

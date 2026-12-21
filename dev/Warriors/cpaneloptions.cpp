@@ -3931,8 +3931,7 @@ void CPanelOptionsFeedback::OnEnter(CGuiControl* pControl, long nParam)
                 m_lblDescription.m_cText.m_cParams.SetStrRef(0xA81F);
             }
         }
-        int nNumToggles = m_lbToggle.GetNumItems();
-        if (nSelected < nNumToggles)
+        if (nSelected < m_lbToggle.GetNumItems())
         {
             m_lbToggle.SetSelectedControl(nSelected, FALSE);
             cTarget = m_lbToggle.GetSelectedControl()->m_cExtent;
@@ -3954,8 +3953,7 @@ void CPanelOptionsFeedback::OnEnter(CGuiControl* pControl, long nParam)
     }
     else if (pControl == &m_lblSubtitle)
     {
-        int nLast = m_lbLabels.GetNumItems() - 1;
-        m_lbLabels.SetSelectedControl(nLast, FALSE);
+        m_lbLabels.SetSelectedControl(m_lbLabels.GetNumItems() - 1, FALSE);
         SetActiveControl(&m_lbLabels, FALSE);
     }
     else
@@ -3992,6 +3990,8 @@ void CPanelOptionsFeedback::OnEnter(CGuiControl* pControl, long nParam)
     }
 }
 
+//
+//
 //
 //
 //

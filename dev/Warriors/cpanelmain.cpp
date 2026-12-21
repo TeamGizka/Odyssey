@@ -501,8 +501,9 @@ CPanelConversationReply::CPanelConversationReply(CManagerWarriors* pManager)
     m_lblArrowLeft.SetEnabledFlag(FALSE);
     m_lblArrowRight.SetEnabledFlag(FALSE);
 
-    m_nListTop = m_lbReplies.m_cExtent.m_nTop;
-    m_nListBottomMargin = m_cExtent.m_nHeight - m_lbReplies.m_cExtent.m_nHeight - m_nListTop;
+    CGuiExtent& cListExtent = m_lbReplies.m_cExtent;
+    m_nListTop = cListExtent.m_nTop;
+    m_nListBottomMargin = m_cExtent.m_nHeight - cListExtent.m_nHeight - m_nListTop;
     m_lbReplies.SetClipItems(TRUE);
 
     CGuiExtent cExtent = m_cExtent;
@@ -2480,7 +2481,6 @@ void CManagerWarriors::SaveGameScene()
         }
     }
 }
-//
 //
 //
 //
