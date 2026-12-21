@@ -40,7 +40,7 @@ public:
     CCombatAI();
     ~CCombatAI();
 
-    void UpdateCombatPosition(float fDeltaTime);
+    BOOL UpdateCombatPosition(float fDeltaTime);
 
     void StopBlocking();
     void Reset();

@@ -356,7 +356,7 @@ public:
     int RestorePrevCameraBehavior(CCameraParameters*);
     int SetExploreCombatState(int);
     int SetHenchmanPortrait(int, CResRef);
-    void SetHenchmanAppearance(int nHenchman, int nAppearance) { m_aHenchmen[nHenchman].m_nAppearance = nAppearance; }
+    void SetHenchmanDead(int nHenchman) { m_aHenchmen[nHenchman].m_bDead = TRUE; } void SetHenchmanAppearance(int nHenchman, int nAppearance) { m_aHenchmen[nHenchman].m_nAppearance = nAppearance; }
     // PC 0x00423DE0
     unsigned long GetBody() { return m_nBody < 1 ? 1 : m_nBody; }
     // PC 0x00423E00

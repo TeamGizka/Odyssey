@@ -40,11 +40,12 @@ public:
     void RemoveAllOfType(int nType);
     void AddElement(int nMove, int nType, float fDistance, Vector vPosition);
     void CleanCombatQueue();
-    int CalculateDesiredPosition(CCreature* pCreature);
+    int CalculateDesiredPosition(CCreature* pCreature); BOOL VerifyNextMovePosition(CCreature* pCreature);
 
     CExoArrayList<CCombatAIElement> m_lElements;    // +0
-    unsigned char m_pReserved12[8];         // +12, not named yet
-    int m_nReserved20;                      // +20, not named yet
+    int m_bMoveExecuted;                    // +12
+    int m_bMovedAway;                       // +16
+    int m_bClearEvasion;                    // +20
 };
 
 #endif
