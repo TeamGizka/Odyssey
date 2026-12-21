@@ -27,6 +27,14 @@ A file of the first game moves to its Jade Empire folder and name when it is car
   and `Common7`); the preset takes the compiler, `nmake`, headers and libraries from there.
 - DirectX SDK, February 2006 (the release whose D3DX library is `d3dx9_29`). Set the environment variable
   `DXSDK_DIR` to its directory (the one that holds `Include` and `Lib`), as the SDK's own installer does.
+- Python 3 and your own copy of `JadeEmpire.exe` (file version 1.0.0.0), for its icon and cursors, extracted once:
+
+  ```
+  python scripts/extract_res.py "C:\path\to\JadeEmpire.exe"
+  ```
+
+  This writes `dev/Warriors/res/`, which `dev/Warriors/Warriors.rc` compiles, and checks each file against
+  `scripts/extract_res.sha256`. These files are not part of the repository.
 
 ## Build
 
