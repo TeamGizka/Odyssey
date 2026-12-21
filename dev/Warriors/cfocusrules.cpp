@@ -60,11 +60,11 @@ void CFocusRules::LoadRules()
         m_lEffects.SetSize(nNumRows);
         for (int nRow = 0; nRow < nNumRows; nRow++)
         {
-            int nThreshold;
-            int nEffect;
+
+
             float fMagnitude;
-            m_lEffects.element[nRow].m_nThreshold = pFocusEffects->GetINTEntry(nRow, FOCUSEFFECTS_COLUMN_THRESHOLD, &nThreshold) ? nThreshold : 0;
-            m_lEffects[nRow].m_nEffect = pFocusEffects->GetINTEntry(nRow, FOCUSEFFECTS_COLUMN_EFFECT, &nEffect) ? nEffect : 0;
+            m_lEffects.element[nRow].m_nThreshold = pFocusEffects->GetINTEntry(nRow, FOCUSEFFECTS_COLUMN_THRESHOLD);
+            m_lEffects[nRow].m_nEffect = pFocusEffects->GetINTEntry(nRow, FOCUSEFFECTS_COLUMN_EFFECT);
             m_lEffects[nRow].m_fMagnitude = pFocusEffects->GetFLOATEntry(nRow, FOCUSEFFECTS_COLUMN_MAGNITUDE, &fMagnitude) ? fMagnitude : 0.0f;
         }
 

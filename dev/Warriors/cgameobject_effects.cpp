@@ -646,6 +646,6 @@ CGameEffect* CGameObject_Effects::FindEffect(int nType, int nRowIndex)
 CGameEffect* CGameObject_Effects::Find2DAEffect(int nRow, int nRowIndex)
 {
     int nEffectId = 0;
-    g_pRules->Get2DArrays()->Get2DA(TWODA_EFFECTS)->GetINTEntry(nRow, CExoString("EffectID"), &nEffectId);
+    g_pRules->Get2DArrays()->Get2DA(TWODA_EFFECTS)->GetINTEntry(nRow, "EffectID", &nEffectId);
     return FindEffect(nEffectId, nRowIndex);
 }

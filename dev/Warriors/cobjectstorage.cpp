@@ -1175,7 +1175,7 @@ CGameObject* CObjectStorage::GetObjectByTag(char* sTag, unsigned int nArea, unsi
     }
 
     CGameObject* pObject = NULL;
-    if (nObjectType != 0xFFFFFFFF)
+    if (nObjectType != CObjectId::INVALID_ID)
     {
         BOOL bFound = FALSE;
         unsigned int nIterator;

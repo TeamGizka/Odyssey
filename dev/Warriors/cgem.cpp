@@ -537,7 +537,7 @@ BOOL CGem::Load(CResGFF* pRes, CResStruct* pStruct)
     CResStruct cEffectStruct;
     CResStruct cGemStruct;
     CGemEffect cEffect;
-    int nValue;
+
     int bSuccess;
 
     if (!pRes->GetStructFromStruct(&cGemStruct, pStruct, "Gem"))
@@ -548,15 +548,15 @@ BOOL CGem::Load(CResGFF* pRes, CResStruct* pStruct)
     m_nItemId = pRes->ReadFieldWORD(&cGemStruct, "ItemID", bSuccess, 0);
 
     C2DA* pItems = g_pRules->m_p2DArrays->Get2DA(TWODA_ITEMS);
-    m_nGemId = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_GEMID, &nValue) ? nValue : 0;
-    m_nNameStrRef = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_NAME, &nValue) ? nValue : 0;
+    m_nGemId = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_GEMID);
+    m_nNameStrRef = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_NAME);
     CExoString sValue;
-    m_nDescStrRef = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_DESCRIPTION, &nValue) ? nValue : 0;
+    m_nDescStrRef = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_DESCRIPTION);
     pItems->GetCExoStringEntry(m_nItemId, ITEMS_COLUMN_MODEL, &sValue);
     m_sModel = sValue;
     pItems->GetCExoStringEntry(m_nItemId, ITEMS_COLUMN_ICON, &sValue);
     m_cIcon = sValue;
-    m_nPrice = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_COST, &nValue) ? nValue : 0;
+    m_nPrice = pItems->GetINTEntry(m_nItemId, ITEMS_COLUMN_COST);
 
     if (!pRes->GetList(&cEffectList, &cGemStruct, "GemsEffectList"))
     {

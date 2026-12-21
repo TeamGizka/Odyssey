@@ -26,9 +26,9 @@ unsigned long CRules::GetXpNeededForLevel(unsigned char nLevel)
     {
         return 0x7FFFFFFF;
     }
-    int nXP;
+
     C2DA* pXPTable = g_pRules->m_p2DArrays->Get2DA(TWODA_XPTABLE);
-    return pXPTable->GetINTEntry(nLevel, 0, &nXP) ? nXP : 0;
+    return pXPTable->GetINTEntry(nLevel, 0);
 }
 
 // PC 0x00469FA0

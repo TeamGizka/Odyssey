@@ -72,15 +72,15 @@ BOOL CInventorySlot::Save(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004E1840
 int CInventorySlot::GetNameStrRef() const
 {
-    int nStrRef;
-    return g_pRules->m_p2DArrays->GetItemsTable()->GetINTEntry(m_nItemId, ITEMS_COLUMN_NAME, &nStrRef) ? nStrRef : 0;
+
+    return g_pRules->m_p2DArrays->GetItemsTable()->GetINTEntry(m_nItemId, ITEMS_COLUMN_NAME);
 }
 
 // PC 0x004E1890
 int CInventorySlot::GetDescStrRef() const
 {
-    int nStrRef;
-    return g_pRules->m_p2DArrays->GetItemsTable()->GetINTEntry(m_nItemId, ITEMS_COLUMN_DESCRIPTION, &nStrRef) ? nStrRef : 0;
+
+    return g_pRules->m_p2DArrays->GetItemsTable()->GetINTEntry(m_nItemId, ITEMS_COLUMN_DESCRIPTION);
 }
 
 // PC 0x004E18E0

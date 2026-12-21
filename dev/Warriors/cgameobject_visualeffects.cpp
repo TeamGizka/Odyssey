@@ -72,8 +72,8 @@ BOOL CGameObject_VisualEffects::CreatePixelFlare(int nFlare)
         pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_ALPHA, &fAlpha);
         vThreshold = Vector(fRed, fGreen, fBlue);
     }
-    int nValue;
-    int nBlendType = pTable->GetINTEntry(nFlare, PIXELFLARE_COLUMN_BLEND, &nValue) ? nValue : 0;
+
+    int nBlendType = pTable->GetINTEntry(nFlare, PIXELFLARE_COLUMN_BLEND);
     pTable->GetFLOATEntry(nFlare, PIXELFLARE_COLUMN_TIME, &fTime);
     CAnimateVector* pThreshold = new CAnimateVector(ENGINEANIMATION_TYPE_PIXEL_FLARE_THRESHOLD, vThreshold, fTime, nBlendType);
     CAnimateFloat* pAlpha = new CAnimateFloat(ENGINEANIMATION_TYPE_PIXEL_FLARE_MAX_SCALE, fAlpha, fTime, nBlendType);
@@ -220,7 +220,7 @@ BOOL CGameObject_VisualEffects::Create(unsigned short nVisualEffect, int bOneSho
         return CreatePixelFlare(nPixelFlare);
     }
     int nAmpEffect = 0;
-    g_pRules->Get2DArrays()->Get2DA(TWODA_VISUALEFFECTS)->GetINTEntry(nRow, "AmpEffect", &nAmpEffect);
+    g_pRules->Get2DArrays()->Get2DA(TWODA_VISUALEFFECTS)->GetINTEntry(nRow, CExoString("AmpEffect"), &nAmpEffect);
     if (nAmpEffect > 0)
     {
         return CreateAmpEffect(nAmpEffect);

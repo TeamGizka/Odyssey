@@ -2546,7 +2546,7 @@ unsigned long CGameObject_AI::AIActionPlaySound(CAIActionNode* pNode)
     if (pNode->m_nNumParams == 4 && pNode->m_apParam[1] != NULL && pNode->m_apParam[2] != NULL && pNode->m_apParam[3] != NULL)
     {
         Vector vPosition(*(float*)&pNode->m_apParam[1], *(float*)&pNode->m_apParam[2], *(float*)&pNode->m_apParam[3]);
-        g_pExoSound->Play3DOneShotCue(sSound, vPosition, (unsigned long)-1);
+        g_pExoSound->Play3DOneShotCue(sSound, vPosition, CObjectId::INVALID_ID);
         return CGameObject::ACTION_COMPLETE;
     }
     return CGameObject::ACTION_FAILED;
@@ -3103,7 +3103,8 @@ void CGameObject_AI::SetConversationDelay(float fDelay, unsigned long oidSpeaker
 // PC 0x004D9E50
 BOOL CGameObject_AI::GetConversationDelay()
 {
-    CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject((unsigned long)m_nConversationState);
+    CObjectId oidSpeaker = CObjectId((unsigned long)m_nConversationState);
+    CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker);
     if (g_pAppBase->GetCampaign()->m_pAnimatedCamera || (pSpeaker && pSpeaker->GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED)))
     {
         return FALSE;
@@ -3143,7 +3144,6 @@ BOOL CGameObject_AI::GetConversationAlienVOSkip()
     return FALSE;
 }
 
-//
 //
 // PC 0x004DCC20
 BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& cDialog, int bPlayHello, int bWideScreen)

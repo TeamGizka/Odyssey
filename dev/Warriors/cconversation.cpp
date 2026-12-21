@@ -508,10 +508,10 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
 
             if (m_oidOwnerForCamera != OBJECT_INVALID)
             {
-                CGameObject* pCameraOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidOwnerForCamera);
-                if (pCameraOwner)
+
+                if (g_pAppBase->GetCampaign()->GetGameObject(m_oidOwnerForCamera))
                 {
-                    vPosition = pCameraOwner->GetPosition();
+                    vPosition = g_pAppBase->GetCampaign()->GetGameObject(m_oidOwnerForCamera)->GetPosition();
                 }
             }
 

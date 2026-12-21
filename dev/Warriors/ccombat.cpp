@@ -284,7 +284,7 @@ BOOL CCombat::CheckSelectNewTarget()
     {
         return FALSE;
     }
-    if (pPlayer->GetMainCombatTarget() == CObjectId::INVALID_OID)
+    if (pPlayer->m_cTargetingSystem.GetMainCombatTarget() == CObjectId::INVALID_OID)
     {
         return TRUE;
     }

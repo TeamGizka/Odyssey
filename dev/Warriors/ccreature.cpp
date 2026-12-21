@@ -586,13 +586,13 @@ BOOL CCreature::GetUseRange(unsigned long oidObject, Vector& vUsePosition, float
         }
         case OBJECT_TYPE_TRIGGER:
         {
-            CTrigger* pTrigger = pObject->AsCTrigger();
-            if (pTrigger->GetIsAreaTransition())
+
+            if (pObject->AsCTrigger()->GetIsAreaTransition())
             {
-                vUsePosition = pTrigger->GetPosition();
+                vUsePosition = pObject->AsCTrigger()->GetPosition();
                 return TRUE;
             }
-            pTrigger->CalculateNearestPoint(GetPosition(), &vUsePosition);
+            pObject->AsCTrigger()->CalculateNearestPoint(GetPosition(), &vUsePosition);
             fUseRange += TRIGGER_USE_RANGE_EXTRA;
             return TRUE;
         }
@@ -739,7 +739,8 @@ BOOL CCreature::IsTargetInYawRange(CGameObject* pTarget, int bHalfRange)
     const Vector& vTarget = pTarget->GetCGameObject_Positional()->GetPosition();
 
     Vector vToTarget(vTarget.m_fX - m_cPositional.m_vPosition.m_fX, vTarget.m_fY - m_cPositional.m_vPosition.m_fY, 0.0f);
-    Vector vFacing(m_cPositional.m_vOrientation.m_fX, m_cPositional.m_vOrientation.m_fY, 0.0f);
+    Vector vFacing = m_cPositional.m_vOrientation;
+    vFacing.m_fZ = 0.0f;
     vToTarget.FastNormalize();
     vFacing.FastNormalize();
 
@@ -749,7 +750,9 @@ BOOL CCreature::IsTargetInYawRange(CGameObject* pTarget, int bHalfRange)
         fRange = fRange * 0.5f;
     }
 
-    return vFacing * vToTarget >= cos(fRange * DEG_TO_RAD);
+    if (vFacing * vToTarget < cos(fRange * DEG_TO_RAD))
+        return FALSE;
+    return TRUE;
 }
 
 // PC 0x004B77C0
@@ -1126,9 +1129,6 @@ float CCreature::GetFocusPacketsRemaining()
     return m_cFocus.GetPacketsMax() * (m_cFocus.m_fStatCur / m_cFocus.m_fStatMax);
 }
 
-//
-//
-//
 //
 
 // PC 0x004BF770
@@ -4238,7 +4238,7 @@ BOOL CCreature::SafePoint(const Vector& vPoint, int bIgnoreActions, unsigned lon
                  pPlayer->AsCCreature()->GetCGameObject_AI()->GetCurrentActionId() != ACTION_JUMPTOPOINT &&
                  !(pPlayer->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_NO_COLLIDE))))
             {
-                vDistance = pPlayer->AsCCreature()->m_cPositional.m_vPosition - vPoint;
+                CCreature* pPlayerCreature = pPlayer->AsCCreature(); vDistance = pPlayerCreature->m_cPositional.m_vPosition - vPoint;
                 float fRange = pPlayer->AsCCreature()->GetPersonalSpace() + m_fPersonalSpace;
                 bSafe = vDistance * vDistance > fRange * fRange - SAFE_POINT_TOLERANCE;
             }
@@ -4323,7 +4323,8 @@ void CCreature::UpdateBlockVisualEffects()
 
         if (CCrustEffect::IsEffectActive(GetId(), nEffect, TRUE))
         {
-            CExoString sAnimation("shatter"); CCrustEffect::FinishWithAnimation(GetId(), nEffect, sAnimation, FALSE);
+            CExoString sAnimation("shatter");
+            CCrustEffect::FinishWithAnimation(GetId(), nEffect, sAnimation, FALSE);
         }
     }
 }
@@ -4353,18 +4354,18 @@ void CCreature::ResolveSound(int nSound)
         switch (nSound)
         {
         case SOUNDSET_ENTRY_KNOCKBACK:
-            if (!m_cStatusList.HasStatus(STATUS_NO_PAIN_SOUND)) nEntry = SOUNDSET_ENTRY_KNOCKBACK;
+            if (!m_cStatusList.HasStatus(STATUS_NO_PAIN_SOUND))
+                nEntry = SOUNDSET_ENTRY_KNOCKBACK;
             break;
         case SOUNDSET_ENTRY_HIT:
-            if (!m_cStatusList.HasStatus(STATUS_NO_PAIN_SOUND)) nEntry = SOUNDSET_ENTRY_HIT;
+            if (!m_cStatusList.HasStatus(STATUS_NO_PAIN_SOUND))
+                nEntry = SOUNDSET_ENTRY_HIT;
             break;
         }
-
     }
 
     SoundSource_PlaySoundSet(nEntry);
 }
-
 
 // PC 0x004BC760
 BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
@@ -4387,7 +4388,6 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
     return bValid;
 }
 
-//
 //
 //
 //
@@ -8971,8 +8971,8 @@ void CCreature::AcquireGem(int nItem, int nCount, int bSilent)
         {
             CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_ACQUIRE, TLK_STRREF_GEM_ACQUIRED);
             CExoLocString lsText;
-            int nStrRef;
-            lsText.SetStringRef(g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 6, &nStrRef) ? nStrRef : 0);
+
+            lsText.SetStringRef(g_pRules->Get2DArrays()->GetItemsTable()->GetINTEntry(nItem, 6));
             g_pAppBase->GetCampaign()->AddConversationString(CExoLocString(), lsText, CResRef());
         }
     }
@@ -10611,7 +10611,6 @@ void CCreature::AcquirePowerUp(int nItem, int nCount)
 //
 //
 
-
 // PC 0x004BD4F0
 BOOL CCreature::StartStyleSwitch(unsigned long nStyle, int bInstant, int bForce)
 {
@@ -10681,9 +10680,10 @@ BOOL CCreature::StartStyleSwitch(unsigned long nStyle, int bInstant, int bForce)
 BOOL CCreature::FinishStyleSwitch(unsigned long nStyle)
 {
     int nIndex;
-    for (nIndex = 0; nIndex < m_lStyles.num; nIndex++)
+    CExoArrayList<CStyleDescriptor*>& lStyles = m_lStyles;
+    for (nIndex = 0; nIndex < lStyles.num; nIndex++)
     {
-        if (m_lStyles[nIndex]->m_nStyle == nStyle)
+        if (lStyles[nIndex]->m_nStyle == nStyle)
         {
             break;
         }
@@ -10707,7 +10707,7 @@ BOOL CCreature::FinishStyleSwitch(unsigned long nStyle)
         }
         if (m_nCombatState)
         {
-            m_pCombatAI->SetCreatureVariables(GetId(), m_cTargetingSystem.GetMainCombatTarget(), TRUE);
+            m_pCombatAI->SetCreatureVariables(GetId(), GetMainCombatTarget(), TRUE);
             m_pCombatAI->SetDamageRanges();
         }
         return TRUE;
@@ -11775,12 +11775,12 @@ BOOL CCreature::SameCombatArea(CObjectId oidObject)
 
     if (pObject->AsCArtPlaceable())
     {
-        CTriggerList* pTriggers = ((CArtPlaceable*)pObject)->m_pTriggerList;
+
         for (int i = 0; i < m_pTriggerList->m_lTriggers.num; i++)
         {
-            for (int j = 0; j < pTriggers->m_lTriggers.num; j++)
+            for (int j = 0; j < ((CArtPlaceable*)pObject)->m_pTriggerList->m_lTriggers.num; j++)
             {
-                if (m_pTriggerList->GetTriggerAtIndex(i) == pTriggers->GetTriggerAtIndex(j))
+                if (m_pTriggerList->GetTriggerAtIndex(i) == ((CArtPlaceable*)pObject)->m_pTriggerList->GetTriggerAtIndex(j))
                 {
                     return TRUE;
                 }
@@ -11922,7 +11922,8 @@ void CCreature::SetStatus(unsigned short nStatus, int bSet, unsigned int nFlag, 
 // PC 0x004BE360
 void CCreature::ClearEffect(int nEffectType)
 {
-    CExoArrayList<CGameEffect*>& lEffects = m_cEffects.m_lEffects; for (int i = 0; i < lEffects.num; i++)
+    CExoArrayList<CGameEffect*>& lEffects = m_cEffects.m_lEffects;
+    for (int i = 0; i < lEffects.num; i++)
     {
         CGameEffect* pEffect = lEffects[i];
         if (pEffect->GetType() == nEffectType)
@@ -12295,7 +12296,6 @@ void CCreature::IlluminationRestore()
     m_vIlluminationColor = Vector(0.0f, 0.0f, 0.0f);
 }
 
-//
 //
 //
 //
@@ -16387,7 +16387,7 @@ int CCreature::ResolveTransformation(int nStyle, int bStyleOnly)
 {
     int nTransformation = 0;
     int nNone = 0;
-    g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, "Transformation", &nTransformation);
+    g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, CExoString("Transformation"), &nTransformation);
     if (bStyleOnly)
     {
         return nTransformation;
@@ -17615,7 +17615,9 @@ BOOL CCreature::ExecuteScriptedMoveEffect()
         CCutsceneStyleMove* pMove = g_pAppBase->GetCombat()->GetCutsceneMoveSystem()->GetCutsceneMove(m_nCutsceneMove);
         if (pMove && pMove->m_nEffect >= 0 && pMove->m_pTarget)
         {
-            int nEffect = pMove->m_nEffect; int nEffectParam = pMove->m_nEffectParam; bExecuted = TRUE;
+            int nEffect = pMove->m_nEffect;
+            int nEffectParam = pMove->m_nEffectParam;
+            bExecuted = TRUE;
             if (nEffect > 0)
             {
                 CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, nEffectParam);
@@ -18066,7 +18068,7 @@ void CCreature::CancelCombat(int bForce)
             EndCombatMode(FALSE);
         }
     }
-    CObjectId oidInvalid(CObjectId::INVALID_OID); m_cTargetingSystem.SetMainCombatTarget(oidInvalid, FALSE);
+    SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
 }
 
 // PC 0x004CD3A0
@@ -18664,7 +18666,8 @@ void CCreature::SurrenderToEnemies()
     if (pPlayer && m_oidSelf != pPlayer->m_oidSelf && g_pRules)
     {
         int nPlayerFaction = pPlayer->GetCGameObject_AI()->m_nFaction;
-        int nFaction = GetCGameObject_AI()->m_nFaction; if (g_pRules->m_cFactions.GetReputation(nFaction, nPlayerFaction) <= REPUTATION_NEUTRAL)
+        int nFaction = GetCGameObject_AI()->m_nFaction;
+        if (g_pRules->m_cFactions.GetReputation(nFaction, nPlayerFaction) <= REPUTATION_NEUTRAL)
         {
             pPlayer->CancelCombat(FALSE);
             pPlayer->ClearAllEffects();
@@ -18899,4 +18902,3 @@ void CCreature::StartCombatMode()
     }
     ActivateNeutralBehavior();
 }
-

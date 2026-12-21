@@ -1201,7 +1201,8 @@ void CCombatAIQueue::RemoveAllOfType(int nType)
     int nIndex = 0;
     while (nIndex < m_lElements.num)
     {
-        if (m_lElements[nIndex].m_nType == nType)
+        CCombatAIElement* pElement = &m_lElements[nIndex];
+        if (pElement->m_nType == nType)
         {
             m_lElements.DelIndex(nIndex);
         }
@@ -1267,7 +1268,7 @@ int CCombatAIQueue::CalculateDesiredPosition(CCreature* pCreature)
             if (&pCreature->GetArea()->m_cGrid)
             {
                 Vector vTarget = m_lElements[m_lElements.num - 1].m_vPosition;
-                CObjectId oidTarget = pCreature->GetMainCombatTarget() != CObjectId::INVALID_OID ? pCreature->GetMainCombatTarget() : pCreature->GetBackgroundCombatTarget();
+                CObjectId oidTarget = pCreature->m_cTargetingSystem.GetMainCombatTarget() != CObjectId::INVALID_OID ? pCreature->GetMainCombatTarget() : pCreature->GetBackgroundCombatTarget();
                 float fRange = 10.0f;
                 if (pCreature->GetIsNeutral())
                 {
@@ -1466,10 +1467,10 @@ void CCombatAI::SetInitialProbabilities()
         int nRow = m_pCreature->m_nCombatTemplate;
         if (nRow != 0)
         {
-            pTable->GetFLOATEntry(nRow, "ProbAttack", &m_afBaseProbabilities[0]);
+            pTable->GetFLOATEntry(nRow, CExoString("ProbAttack"), &m_afBaseProbabilities[0]);
             pTable->GetFLOATEntry(nRow, "ProbBlock", &m_afBaseProbabilities[1]);
             pTable->GetFLOATEntry(nRow, "ProbHeal", &m_afBaseProbabilities[2]);
-            pTable->GetFLOATEntry(nRow, "ProbMove", &m_afBaseProbabilities[3]);
+            pTable->GetFLOATEntry(nRow, CExoString("ProbMove"), &m_afBaseProbabilities[3]);
             pTable->GetFLOATEntry(nRow, "ProbSwitchStyle", &m_afBaseProbabilities[4]);
             pTable->GetFLOATEntry(nRow, "ProbIdle", &m_afBaseProbabilities[5]);
             pTable->GetINTEntry(nRow, "Aggressiveness", &m_nAggressiveness);
@@ -1481,7 +1482,7 @@ void CCombatAI::SetInitialProbabilities()
             {
                 m_nAggressiveness = COMBATAI_MAX_AGGRESSIVENESS;
             }
-            pTable->GetINTEntry(nRow, "RecoveryTime", &m_nReserved120);
+            pTable->GetINTEntry(nRow, CExoString("RecoveryTime"), &m_nReserved120);
         }
         else
         {
@@ -3551,7 +3552,7 @@ void CCombatAI::HandleReflexiveTargetCombat()
         }
         else if (m_nTurnFrames >= 40)
         {
-            m_pCreature->SetStatus(STATUS_SCRIPTED_MOVE_HOLD, FALSE, (unsigned int)-1, 2.0f);
+            m_pCreature->SetStatus(STATUS_SCRIPTED_MOVE_HOLD, FALSE, CObjectId::INVALID_ID, 2.0f);
             m_nTurnFrames = 0;
             if (ThrowCoin(m_nAdvancedEvasionChance * 0.01f))
             {
@@ -3616,7 +3617,7 @@ void CCombatAI::HandleReflexiveBGCombat()
         if (m_pCreature->GetIsSelectedHenchman())
         {
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            if (pPlayer->GetMainCombatTarget() == m_pTarget->GetId() && pPlayer->GetNumberOfHostilesInCombatArea() == 1)
+            if (pPlayer->m_cTargetingSystem.GetMainCombatTarget() == m_pTarget->GetId() && pPlayer->GetNumberOfHostilesInCombatArea() == 1)
             {
                 HandleReflexiveTargetCombat();
                 return;
@@ -3688,4 +3689,3 @@ void CCombatAI::HandleReflexiveBGCombat()
         }
     }
 }
-

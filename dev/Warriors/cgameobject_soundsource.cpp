@@ -291,8 +291,8 @@ void CGameObject_SoundSource::PlaySoundSet(int nEntry)
     {
         CExoString sCue;
         int nPriority;
-        g_pRules->Get2DArrays()->Get2DA(TWODA_SOUNDSET)->GetCExoStringEntry(nEntry, CExoString("Name"), &sCue);
-        g_pRules->Get2DArrays()->Get2DA(TWODA_SOUNDSET)->GetINTEntry(nEntry, CExoString("Priority"), &nPriority);
+        g_pRules->Get2DArrays()->Get2DA(TWODA_SOUNDSET)->GetCExoStringEntry(nEntry, "Name", &sCue);
+        g_pRules->Get2DArrays()->Get2DA(TWODA_SOUNDSET)->GetINTEntry(nEntry, "Priority", &nPriority);
         PlaySoundSet(sCue, FALSE, nPriority);
     }
 }
