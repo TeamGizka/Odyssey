@@ -420,7 +420,7 @@ void CGameObject_Effects::RemoveEffectTarget(unsigned long oidTarget)
         BOOL bFound = FALSE;
         for (unsigned int i = 0; i < (unsigned int)lEffects.num && !bFound; i++)
         {
-            if (lEffects[i]->m_oidCreator == m_pParent->GetId())
+            if (lEffects[i]->m_oidCreator == m_pParent->m_oidSelf.m_nId)
             {
                 bFound = TRUE;
             }

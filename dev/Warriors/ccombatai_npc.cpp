@@ -2367,7 +2367,7 @@ BOOL CCombatAIQueue::VerifyNextMovePosition(CCreature* pCreature)
     {
         return FALSE;
     }
-    CStyleTreeStorage* pStyleTree = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree();
+    CStyleTreeStorage* pStyleTree = g_pAppBase->m_pCombat->GetCombatStyles()->GetStyleTree();
     int nStyle = pCreature->GetCurrentStyle();
     int nMove = m_lElements[m_lElements.GetSize() - 1].m_nMove;
     pCombatAI->m_bCheckLineOfSight = FALSE;
@@ -2426,7 +2426,7 @@ BOOL CCombatAIQueue::VerifyNextMovePosition(CCreature* pCreature)
                             }
                             float fAway = fastmag(pClosest->m_cPositional.m_vPosition - pCreature->m_cPositional.m_vPosition);
                             fAway = rand() * RAND_SCALE * fAway + 0.5f;
-                            switch (pCombatAI->FindTargetOrientation(pClosest->m_cPositional.m_vPosition, pCreature->m_cPositional.m_vOrientation, TRUE))
+                            switch (pCombatAI->FindTargetOrientation(pClosest->m_cPositional.m_vPosition, pCreature->GetOrientation(), TRUE))
                             {
                                 case COMBATAI_ORIENTATION_LEFT:
                                     pCombatAI->Rotate(pCreature->GetPersonalSpace() + fAway, FALSE);
@@ -3140,6 +3140,9 @@ void CCombatAI::TakeCombatDecision()
         }
         switch (SelectState())
         {
+        case 5:
+            DoIdle();
+            break;
         case 0:
             DoAttack(-1);
             break;
@@ -3157,9 +3160,6 @@ void CCombatAI::TakeCombatDecision()
             break;
         case 4:
             DoSwitchStyle();
-            break;
-        case 5:
-            DoIdle();
             break;
         }
     }

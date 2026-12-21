@@ -525,8 +525,9 @@ void CCombatCD::PlayBlockOrHitSound(CCreature* pTarget, CCreature* pAttacker, in
         if (g_pExoSound->m_cSoundLimiter.UnderLimit_WithCreatureCheck(SOUND_LIMITER_HIT, pTarget))
         {
             CCombat* pCombat = g_pAppBase->GetCombat();
-            int nHitSound = pCombat->GetMoveHitSound(pCombat->m_pCombatStyles->GetStyleTree()->m_pSharedAnimStorage->m_nNumMoves, pTarget->GetCurrentStyle());
-            if (g_pRules->m_p2DArrays->Get2DA(TWODA_BLOCKSOUNDS)->GetCExoStringEntry(nHitSound, "sound", &sSound))
+            int nBlockSound = pCombat->GetCombatStyles()->GetStyleTree()->GetSharedAnimStorage()->m_nNumMoves;
+            int nHitSound = pCombat->GetMoveHitSound(nBlockSound, pTarget->GetCurrentStyle());
+            if (g_pRules->Get2DArrays()->Get2DA(TWODA_BLOCKSOUNDS)->GetCExoStringEntry(nHitSound, "sound", &sSound))
             {
                 pTarget->SoundSource_PlayOneShotCue(sSound, (unsigned long)-1);
             }

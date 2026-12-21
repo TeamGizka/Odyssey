@@ -65,7 +65,7 @@
 #define ANIMATION_STOP_PLAYED           313
 
 // A played animation this long or longer loops, and the flag of an animation a script plays
-#define ANIMATION_DURATION_LOOPING      30.0f
+#define ANIMATION_DURATION_LOOPING      30.0
 #define ANIMATION_FLAG_SCRIPTED         0x800
 
 // The sound set entry a refused conversation plays, and the animation of the player who listens
@@ -1507,7 +1507,6 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
     {
         return CGameObject::ACTION_FAILED;
     }
-
     unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
     int bPlayAnimation = (int)pNode->m_apParam[1];
     Vector vPosition;
@@ -1517,7 +1516,6 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
     {
         return CGameObject::ACTION_FAILED;
     }
-
     if (m_pParent->AsCCreature())
     {
         if (!m_pParent->AsCCreature()->GetIsInUseRange(oidObject, 0.0f, 0, 0))
@@ -1539,51 +1537,46 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
             return CGameObject::ACTION_COMPLETE;
         }
     }
-
-    if (!m_pParent->AsCCreature() || !bPlayAnimation)
+    if (m_pParent->AsCCreature() && bPlayAnimation)
     {
-        if (pObject->AsCArtPlaceable())
+        int nAnimation = 0;
+        SetLockOrientationToObject(oidObject);
+        int bStart = TRUE;
+        bPlayAnimation = FALSE;
+        float fDuration = 1.0f;
+        float fSpeed = 1.0f;
+        AddActionToFront(ACTION_OPENLOCK, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
+        AddActionToFront(ACTION_PLAYANIMATION, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fDuration, ACTION_PARAMETER_TYPE_INT, &bStart);
+        return CGameObject::ACTION_COMPLETE;
+    }
+    if (pObject->AsCArtPlaceable())
+    {
+        if (pObject->AsCArtPlaceable()->EvaluateLock(m_pParent->m_oidSelf) == TRUE)
         {
-            if (pObject->AsCArtPlaceable()->EvaluateLock(m_pParent->m_oidSelf) == TRUE)
-            {
-                return CGameObject::ACTION_COMPLETE;
-            }
+            return CGameObject::ACTION_COMPLETE;
         }
-
+    }
+    if (m_pParent->AsCCreature())
+    {
+        if (!m_pParent->AsCCreature()->GetIsInUseRange(oidObject, 0.0f, 0, 0))
+        {
+            return CGameObject::ACTION_COMPLETE;
+        }
+    }
+    if (!pObject->AsCArtPlaceable())
+    {
+        return CGameObject::ACTION_COMPLETE;
+    }
+    if (!pObject->AsCArtPlaceable()->m_bLocked)
+    {
         if (m_pParent->AsCCreature())
         {
-            if (!m_pParent->AsCCreature()->GetIsInUseRange(oidObject, 0.0f, 0, 0))
-            {
-                return CGameObject::ACTION_COMPLETE;
-            }
+            // The first game's lock feedback to the creature is not in this one
         }
-
-        if (!pObject->AsCArtPlaceable())
-        {
-            return CGameObject::ACTION_COMPLETE;
-        }
-
-        if (!pObject->AsCArtPlaceable()->m_bLocked)
-        {
-            if (m_pParent->AsCCreature())
-            {
-                // The first game's lock feedback to the creature is not in this one
-            }
-            return CGameObject::ACTION_FAILED;
-        }
-        if (!pObject->AsCArtPlaceable()->m_nKeyItemId)
-        {
-            if (pObject->m_oidSelf == m_pParent->m_oidSelf)
-            {
-                CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
-                pPlaceable->m_bLocked = FALSE;
-                CScriptEvent* pScriptEvent = new CScriptEvent;
-                pScriptEvent->m_nType = SCRIPTEVENT_TYPE_UNLOCKED;
-                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
-            }
-            return CGameObject::ACTION_COMPLETE;
-        }
-
+        return CGameObject::ACTION_FAILED;
+    }
+    if (pObject->AsCArtPlaceable()->m_nKeyItemId)
+    {
         CScriptEvent* pScriptEvent = new CScriptEvent;
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_FAILTOOPEN;
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->GetId(), oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
@@ -1593,17 +1586,24 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
         }
         return CGameObject::ACTION_FAILED;
     }
-
-    int nAnimation = 0;
-    SetLockOrientationToObject(oidObject);
-    int bStart = TRUE;
-    bPlayAnimation = FALSE;
-    float fSpeed = 1.0f;
-    float fDuration = 1.0f;
-    AddActionToFront(ACTION_OPENLOCK, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
-    AddActionToFront(ACTION_PLAYANIMATION, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fDuration, ACTION_PARAMETER_TYPE_INT, &bStart);
+    if (pObject->m_oidSelf == m_pParent->m_oidSelf)
+    {
+        CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
+        pPlaceable->m_bLocked = FALSE;
+        CScriptEvent* pScriptEvent = new CScriptEvent;
+        pScriptEvent->m_nType = SCRIPTEVENT_TYPE_UNLOCKED;
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+    }
     return CGameObject::ACTION_COMPLETE;
 }
+
+
+
+
+
+
+
+
 
 // PC 0x004D9750
 unsigned long CGameObject_AI::AIActionPauseConversation(CAIActionNode* pNode)
@@ -2407,13 +2407,12 @@ unsigned long CGameObject_AI::AIActionPauseConversation(CAIActionNode* pNode)
 // PC 0x004DC880
 unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
 {
-    int nFlags = 0;
     float fBlendTime = 0.0f;
+    int nFlags = 0;
     if (m_pParent->GetDead() == TRUE)
     {
         return CGameObject::ACTION_FAILED;
     }
-
     int nAnimation = (int)pNode->m_apParam[0];
     float fSpeed = *(float*)&pNode->m_apParam[1];
     float fDuration = *(float*)&pNode->m_apParam[2];
@@ -2426,19 +2425,17 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
             nFlags = (int)pNode->m_apParam[5];
         }
     }
-
     int bStopAtEnd = TRUE;
     if (fDuration < 0.0f)
     {
         bStopAtEnd = FALSE;
         fDuration = -fDuration;
     }
-
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
     unsigned long nElapsedDays;
     unsigned long nElapsedTime;
-    g_pAppBase->m_pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
     if (bStart == TRUE)
     {
         m_nAnimationStartCalendarDay = nCalendarDay;
@@ -2446,30 +2443,29 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
         pNode->m_apParam[3] = (void*)FALSE;
         bStart = TRUE;
     }
-    g_pAppBase->m_pWorldTimer->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nAnimationStartCalendarDay, m_nAnimationStartTimeOfDay, &nElapsedDays, &nElapsedTime);
-
+    g_pAppBase->GetWorldTimer()->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nAnimationStartCalendarDay, m_nAnimationStartTimeOfDay, &nElapsedDays, &nElapsedTime);
     // A looping animation played again replaces the queued ones of the same kind
+    int bDone = FALSE;
     if (fDuration >= ANIMATION_DURATION_LOOPING)
     {
-        int bDone = FALSE;
         while (m_lActionQueue.GetHeadPos() != NULL && !bDone)
         {
             bDone = TRUE;
             CAIActionNode* pQueued = (CAIActionNode*)m_lActionQueue.RemoveHead();
-            if (pQueued != NULL && pQueued->m_nActionType == ACTION_PLAYANIMATION &&
-                (int)pQueued->m_apParam[0] == nAnimation && *(float*)&pQueued->m_apParam[1] == fSpeed &&
-                fDuration >= ANIMATION_DURATION_LOOPING)
+            if (pQueued != NULL && pQueued->m_nActionType == ACTION_PLAYANIMATION)
             {
-                delete pQueued;
-                bDone = FALSE;
+                int nQueuedAnimation = (int)pQueued->m_apParam[0];
+                void* pQueuedSpeed = pQueued->m_apParam[1];
+                if (nQueuedAnimation == nAnimation && *(float*)&pQueuedSpeed == fSpeed && fDuration >= ANIMATION_DURATION_LOOPING)
+                {
+                    delete pQueued;
+                    bDone = FALSE;
+                    continue;
+                }
             }
-            else
-            {
-                m_lActionQueue.AddHead(pQueued);
-            }
+            m_lActionQueue.AddHead(pQueued);
         }
     }
-
     unsigned long nLength;
     if (fDuration > 0.0f && g_pRules->m_cAnimations.GetLooping(nAnimation, NULL))
     {
@@ -2477,8 +2473,9 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
     }
     else
     {
+        CAnimationSystem* pAnimationSystem = g_pAppBase->m_pAnimationSystem;
         CAnimation cAnimation(nAnimation, m_pParent->m_oidSelf, ANIMATION_MODE_CONVERSATION);
-        float fLength = g_pAppBase->m_pAnimationSystem->CalculateAnimationLength(cAnimation);
+        float fLength = pAnimationSystem->CalculateAnimationLength(cAnimation);
         if (fLength >= 0.0f)
         {
             nLength = (int)(1000.0f * fLength);
@@ -2488,37 +2485,40 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
             nLength = 1;
         }
     }
-
-    if (nElapsedTime >= nLength)
+    if (nElapsedTime < nLength)
     {
-        if (m_pParent->AsCCreature())
+        if (bStart == TRUE)
         {
-            if (bStopAtEnd)
+            if (m_pParent->AsCCreature())
             {
-                m_pParent->AsCCreature()->SetAnimationSpeed(1.0f, 0.0f);
-                m_pParent->AsCCreature()->SetPauseAnimation(FALSE);
+                m_pParent->AsCCreature()->SetAnimationSpeed(fSpeed, 0.0f);
+                m_pParent->AsCCreature()->SetAnimation(nAnimation, fSpeed, nFlags | ANIMATION_FLAG_SCRIPTED, fBlendTime, NULL);
+                return CGameObject::ACTION_IN_PROGRESS;
             }
-            else
-            {
-                m_pParent->AsCCreature()->SetBit(GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
-            }
+            EXOWARNING(FALSE, "Setting animation for gameobjects not implemented");
         }
-        return CGameObject::ACTION_COMPLETE;
+        return CGameObject::ACTION_IN_PROGRESS;
     }
-
-    if (bStart == TRUE)
+    if (m_pParent->AsCCreature())
     {
-        if (m_pParent->AsCCreature())
+        if (bStopAtEnd)
         {
-            m_pParent->AsCCreature()->SetAnimationSpeed(fSpeed, 0.0f);
-            m_pParent->AsCCreature()->SetAnimation(nAnimation, fSpeed, nFlags | ANIMATION_FLAG_SCRIPTED, fBlendTime, NULL);
-            return CGameObject::ACTION_IN_PROGRESS;
+            m_pParent->AsCCreature()->SetAnimationSpeed(1.0f, 0.0f);
+            m_pParent->AsCCreature()->SetPauseAnimation(FALSE);
         }
-        EXOWARNING(FALSE, "Setting animation for gameobjects not implemented");
+        else
+        {
+            m_pParent->AsCCreature()->SetBit(GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
+        }
     }
-
-    return CGameObject::ACTION_IN_PROGRESS;
+    return CGameObject::ACTION_COMPLETE;
 }
+
+
+
+
+
+
 
 // PC 0x004D97E0
 unsigned long CGameObject_AI::AIActionPlaySound(CAIActionNode* pNode)
@@ -2732,7 +2732,7 @@ unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
     }
     pEvent->SetString(0, sDialog);
     pEvent->SetInteger(1, bPrivate);
-    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, nDelay, m_pParent->m_oidSelf, CObjectId(oidTarget), CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, nDelay, m_pParent->m_oidSelf, CObjectId(oidTarget), CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
     return CGameObject::ACTION_COMPLETE;
 }
 

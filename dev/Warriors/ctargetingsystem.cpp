@@ -809,7 +809,7 @@ int CTargetingSystem::VerifyTarget()
                 {
                     if (pTarget->AsCPlayerCreature())
                     {
-                        CCreature* pHenchman = g_pAppBase->m_pCampaign->GetCreature(oidHenchman);
+                        CCreature* pHenchman = g_pAppBase->GetCampaign()->GetCreature(oidHenchman);
                         if (pHenchman && m_pCreature->m_oidLastTarget == oidHenchman && pHenchman->GetBackgroundCombatTarget() == m_pCreature->m_oidSelf &&
                             m_pCreature->m_pCombatAI->ThrowCoin(TARGET_HENCHMAN_CHANCE))
                         {

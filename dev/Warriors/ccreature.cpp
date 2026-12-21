@@ -674,13 +674,10 @@ void CCreature::SetTimeFactorOverall(float fFactor)
     m_fTimeFactor = fFactor * m_fTimeFactor;
     float fTimeFactor = m_fTimeFactor;
     m_cAI.m_fTimeFactor = fTimeFactor;
-
     if (!GetAnimBase())
     {
         return;
     }
-
-
     float fBaseSpeed = 1.0f;
     Gob* pBody = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
     Gob* pHead = GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD);
@@ -692,19 +689,22 @@ void CCreature::SetTimeFactorOverall(float fFactor)
     {
         fBaseSpeed = pHead->GetBaseAnimationSpeed();
     }
-
+    float fSpeed;
     if (fBaseSpeed > 0.0f)
     {
-        fTimeFactor = fTimeFactor / fBaseSpeed;
+        fSpeed = fTimeFactor / fBaseSpeed;
     }
-
+    else
+    {
+        fSpeed = fTimeFactor;
+    }
     if (pBody)
     {
-        pBody->SetAnimationSpeed(fTimeFactor);
+        pBody->SetAnimationSpeed(fSpeed);
     }
     if (pHead)
     {
-        pHead->SetAnimationSpeed(fTimeFactor);
+        pHead->SetAnimationSpeed(fSpeed);
     }
 }
 
@@ -742,12 +742,12 @@ void CCreature::SetTimeFactorProjectiles(float fFactor)
 BOOL CCreature::IsTargetInYawRange(CGameObject* pTarget, int bHalfRange)
 {
     const Vector& vTarget = pTarget->GetCGameObject_Positional()->GetPosition();
-    Vector vToTarget(vTarget.m_fX - m_cPositional.m_vPosition.m_fX, vTarget.m_fY - m_cPositional.m_vPosition.m_fY, 0.0f);
+    Vector vToTarget = vTarget - m_cPositional.m_vPosition;
     Vector vFacing = m_cPositional.m_vOrientation;
+    vToTarget.m_fZ = 0.0f;
     vFacing.m_fZ = 0.0f;
     vToTarget.FastNormalize();
     vFacing.FastNormalize();
-
     float fDot = vFacing * vToTarget;
     float fRange = GetLookAtYawRange() + 5.0f;
     if (bHalfRange)
@@ -1778,7 +1778,7 @@ void CCreature::Activate()
         if (pPlayer && pPlayer->m_nRoom == -1)
         {
             pPlayer->DetermineRoom();
-            bOtherRoom = pPlayer->GetRoom() != GetRoom();
+            bOtherRoom = pPlayer->m_nRoom != GetRoom();
         }
         if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0) && m_nRoom < 0 && bOtherRoom)
         {
@@ -11042,11 +11042,11 @@ int CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation,
         CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
         if (pTarget && !pTarget->GetPlotFlag() && !pTarget->m_pCombatAI->m_bBoss && !pTarget->m_pCombatAI->m_bBossEffects && pTarget->m_bUseDefaultDeath)
         {
-            unsigned short nSetup = (unsigned short)g_pAppBase->GetCombat()->GetMoveHarmonicSetup(nAnimation, nStyle);
-            if (nSetup != 0)
+            unsigned short nSetup = (unsigned short)g_pAppBase->m_pCombat->GetMoveHarmonicSetup(nAnimation, nStyle);
+            if (nSetup > 0)
             {
                 pTarget->m_nReserved1648 = nStyle;
-                float fDuration = g_pAppBase->GetCombat()->m_pCombatStyles->GetMoveHarmonicDuration(nAnimation, nStyle);
+                float fDuration = g_pAppBase->m_pCombat->m_pCombatStyles->GetMoveHarmonicDuration(nAnimation, nStyle);
                 CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_HARMONIC_SETUP, nSetup);
                 pEffect->m_fDelay = fDuration;
                 pEffect->m_nSpellId = nStyle;
@@ -11054,7 +11054,7 @@ int CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation,
             }
         }
 
-        if ((unsigned short)g_pAppBase->GetCombat()->GetMoveHarmonicFinish(nAnimation, nStyle) > 0)
+        if ((unsigned short)g_pAppBase->m_pCombat->GetMoveHarmonicFinish(nAnimation, nStyle) > 0)
         {
             CDurationStatusList* pStatuses = &pTarget->m_cDurationStatusList;
             if (pStatuses->m_lStatuses.num > 0)
@@ -11744,9 +11744,10 @@ BOOL CCreature::SameCombatArea(CCreature* pCreature)
             for (int j = 0; j < pCreature->m_pTriggerList->m_lTriggers.num; j++)
             {
                 CObjectId oidTrigger = m_pTriggerList->GetTriggerAtIndex(i);
-                if (oidTrigger == pCreature->m_pTriggerList->GetTriggerAtIndex(j))
+                CObjectId oidOther = pCreature->m_pTriggerList->GetTriggerAtIndex(j);
+                if (oidTrigger == oidOther)
                 {
-                    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidTrigger);
+                    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidOther);
                     if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->m_pCombatAreaInfo &&
                         pObject->AsCTrigger()->m_pCombatAreaInfo->m_bActive)
                     {
@@ -12022,60 +12023,32 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, int bAlterna
     if (m_cStatusList.HasStatus(STATUS_BLOCKING) && !nDamage)
     {
         BOOL bLarge = m_nBlockAnimation == 74;
-        if (g_pAppBase->m_oidFocusCreature == CObjectId::INVALID_OID || GetId() == g_pAppBase->GetFocusCreature())
+        if (g_pAppBase->m_oidFocusCreature == CObjectId::INVALID_ID || GetId() == g_pAppBase->GetFocusCreature())
         {
-            *pnAnimation = (bLarge ? DAMAGE_ANIMATION_BLOCK_LARGE - DAMAGE_ANIMATION_BLOCK : 0) + DAMAGE_ANIMATION_BLOCK;
+            *pnAnimation = bLarge ? DAMAGE_ANIMATION_BLOCK_LARGE : DAMAGE_ANIMATION_BLOCK;
             *pnType = DAMAGE_ANIMATION_TYPE_BLOCK;
         }
         else
         {
-            *pnAnimation = (bLarge ? DAMAGE_ANIMATION_BLOCK_LARGE - DAMAGE_ANIMATION_BLOCK : 0) + DAMAGE_ANIMATION_BLOCK_FOCUS;
+            *pnAnimation = bLarge ? DAMAGE_ANIMATION_BLOCK_LARGE_FOCUS : DAMAGE_ANIMATION_BLOCK_FOCUS;
             *pnType = DAMAGE_ANIMATION_TYPE_BLOCK;
         }
     }
     else
     {
-        BOOL bHeavy = nDamage / GetHealthBase() >= 0.2;
+        BOOL bHeavy = FALSE;
+        if (nDamage / GetHealthBase() >= 0.2)
+        {
+            bHeavy = TRUE;
+        }
         *pnType = DAMAGE_ANIMATION_TYPE_HIT;
         switch (nDirection)
         {
         case 0:
-            *pnAnimation = bHeavy * DAMAGE_ANIMATION_HEAVY + DAMAGE_ANIMATION_FRONT;
-            break;
-        case 1:
-            *pnAnimation = bHeavy * DAMAGE_ANIMATION_HEAVY + DAMAGE_ANIMATION_BACK;
+            *pnAnimation = bHeavy ? DAMAGE_ANIMATION_FRONT + DAMAGE_ANIMATION_HEAVY : DAMAGE_ANIMATION_FRONT;
             break;
         case 2:
-            *pnAnimation = bHeavy * DAMAGE_ANIMATION_HEAVY + DAMAGE_ANIMATION_LEFT;
-            break;
-        case 3:
-            *pnAnimation = bHeavy * DAMAGE_ANIMATION_HEAVY + DAMAGE_ANIMATION_RIGHT;
-            break;
-        case 4:
-            *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN;
-            break;
-        case 5:
-            *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN;
-            *pnType = 0;
-            m_pKnockbackInfo->m_nDirection = KNOCKBACK_DIRECTION_BACK;
-            break;
-        case 6:
-            *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN;
-            break;
-        case 7:
-            *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN_BACK;
-            *pnType = 0;
-            m_pKnockbackInfo->m_nDirection = KNOCKBACK_DIRECTION_BACK;
-            break;
-        case 8:
-            if (!bAlternate)
-            {
-                *pnAnimation = DAMAGE_ANIMATION_RECOIL;
-            }
-            else
-            {
-                *pnAnimation = bHeavy * DAMAGE_ANIMATION_HEAVY + DAMAGE_ANIMATION_STAGGER;
-            }
+            *pnAnimation = bHeavy ? DAMAGE_ANIMATION_LEFT + DAMAGE_ANIMATION_HEAVY : DAMAGE_ANIMATION_LEFT;
             break;
         case 9:
             if (bAlternate == 1)
@@ -12096,6 +12069,38 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, int bAlterna
             {
                 *pnAnimation = DAMAGE_ANIMATION_FLINCH;
             }
+            break;
+        case 1:
+            *pnAnimation = bHeavy ? DAMAGE_ANIMATION_BACK + DAMAGE_ANIMATION_HEAVY : DAMAGE_ANIMATION_BACK;
+            break;
+        case 3:
+            *pnAnimation = bHeavy ? DAMAGE_ANIMATION_RIGHT + DAMAGE_ANIMATION_HEAVY : DAMAGE_ANIMATION_RIGHT;
+            break;
+        case 4:
+            *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN;
+            break;
+        case 6:
+            *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN;
+            break;
+        case 8:
+            if (bAlternate)
+            {
+                *pnAnimation = bHeavy ? DAMAGE_ANIMATION_STAGGER + DAMAGE_ANIMATION_HEAVY : DAMAGE_ANIMATION_STAGGER;
+            }
+            else
+            {
+                *pnAnimation = DAMAGE_ANIMATION_RECOIL;
+            }
+            break;
+        case 5:
+            *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN;
+            *pnType = 0;
+            m_pKnockbackInfo->m_nDirection = KNOCKBACK_DIRECTION_BACK;
+            break;
+        case 7:
+            *pnAnimation = DAMAGE_ANIMATION_KNOCKDOWN_BACK;
+            *pnType = 0;
+            m_pKnockbackInfo->m_nDirection = KNOCKBACK_DIRECTION_BACK;
             break;
         default:
             *pnAnimation = 0;
@@ -12298,11 +12303,6 @@ void CCreature::IlluminationRestore()
     m_vIlluminationColor = Vector(0.0f, 0.0f, 0.0f);
 }
 
-//
-//
-//
-//
-//
 //
 //
 //

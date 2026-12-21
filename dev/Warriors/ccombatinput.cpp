@@ -434,7 +434,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
     if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
     {
         CCameraKingdom* pKingdom = (CCameraKingdom*)g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1);
-        pKingdom->HandleInput(-pTrigger[COMBATACTION_MOVE_Y].m_fValue, pTrigger[COMBATACTION_MOVE_X].m_fValue, pTrigger, g_pAppBase->m_fFrameTime);
+        pKingdom->HandleInput(-pTrigger[COMBATACTION_MOVE_Y].m_fValue, pTrigger[COMBATACTION_MOVE_X].m_fValue, pTrigger, g_pAppBase->GetFrameTime());
     }
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA && !pPlayer->m_nReserved4480)
@@ -471,7 +471,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         if (pPlayerCreature->GetMainCombatTarget() == CObjectId::INVALID_OID)
                         {
                             float fCameraYaw = Yaw(g_pAppBase->GetCampaign()->m_pCamera->GetOrientation());
-                            float fYaw = fCameraYaw - Yaw(pPlayerCreature->m_cPositional.m_vOrientation);
+                            float fYaw = fCameraYaw - Yaw(pPlayerCreature->GetOrientation());
                             Quaternion qTurn = YawPitchRoll(fYaw, 0.0f, 0.0f);
                             Vector vEvade = qTurn * Vector(0.0f, fValue, 0.0f);
                             vEvade.Normalize();
@@ -512,7 +512,7 @@ void CCombatInput::HandleInputEvent(CActionTrigger* pTrigger)
                         if (pPlayerCreature->GetMainCombatTarget() == CObjectId::INVALID_OID)
                         {
                             float fCameraYaw = Yaw(g_pAppBase->GetCampaign()->m_pCamera->GetOrientation());
-                            float fYaw = fCameraYaw - Yaw(pPlayerCreature->m_cPositional.m_vOrientation);
+                            float fYaw = fCameraYaw - Yaw(pPlayerCreature->GetOrientation());
                             Quaternion qTurn = YawPitchRoll(fYaw, 0.0f, 0.0f);
                             Vector vEvade = qTurn * Vector(fValue, 0.0f, 0.0f);
                             vEvade.Normalize();

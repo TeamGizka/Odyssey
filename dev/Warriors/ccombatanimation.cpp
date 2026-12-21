@@ -261,7 +261,14 @@ void CCombatAnimation::PlayGetUpAnimation(int bInstant, int nAnimation)
     m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, 0xFFFFFFFF, 2.0f);
     m_pCreature->SetStatus(STATUS_KNOCKED_BACK, TRUE, 0xFFFFFFFF, 2.0f);
     int nBlock = m_cAdvAnimQueue.GetTypeOnQueue(COMBAT_ANIM_TYPE_BLOCK);
-    ResetExcludingMeta(nBlock != -1 ? TRUE : FALSE, FALSE);
+    if (nBlock != -1)
+    {
+        ResetExcludingMeta(TRUE, FALSE);
+    }
+    else
+    {
+        ResetExcludingMeta(FALSE, FALSE);
+    }
     if (nAnimation > 0)
     {
         cElement.m_nAnimation = nAnimation;
@@ -1024,7 +1031,7 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, int bTransition)
         {
             return;
         }
-        const char* szMove = g_pAppBase->GetCombat()->GetMoveName(nAnimation, m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nStyle);
+        const char* szMove = g_pAppBase->m_pCombat->GetMoveName(nAnimation, m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nStyle);
         CExoString sTransition;
         BOOL bReset = FALSE;
         BOOL bAttack = m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nType == COMBAT_ANIM_TYPE_ATTACK;
@@ -1036,7 +1043,7 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, int bTransition)
         // The name of the animation follows the word done
         if (szMove && strlen(szAnimation) >= 4 && strcmp(szAnimation + 4, szMove) == 0)
         {
-            g_pAppBase->GetCombat()->StopCollisionCheck(m_pCreature->m_oidSelf);
+            g_pAppBase->m_pCombat->StopCollisionCheck(m_pCreature->m_oidSelf);
             int nNextType = m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nType;
             if (m_nReserved816)
             {
@@ -1144,7 +1151,7 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, int bTransition)
                         }
                         if (m_pCreature->AsCPlayerCreature())
                         {
-                            g_pAppBase->GetCombat()->GetCombatStyles()->m_cMove.m_nPreviousMove = COMBAT_ANIM_NONE;
+                            g_pAppBase->m_pCombat->m_pCombatStyles->m_cMove.m_nPreviousMove = COMBAT_ANIM_NONE;
                         }
                     }
                     if (m_cAdvAnimQueue.m_aQueue[m_cAdvAnimQueue.GetNextIndex()].m_nAnimation == -1 && m_nDelayTimeLeft > 0)
