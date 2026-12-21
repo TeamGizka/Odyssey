@@ -89,6 +89,194 @@ int CCdParallelogram::PointInside(const Vector& vPoint) const
     }
     return 1;
 }
+// PC 0x005D5760
+void CCdParallelogram::GetDistanceSqr(const Vector& vPoint, bool* pbInside, float* pfDistance,
+                                      Vector* pClosest) const
+{
+    Vector vNext;
+    Vector vPrevious;
+    Vector vNormal;
+    Vector vOrigin;
+    Vector vDelta;
+    float afDistances[4];
+
+    vDelta = vPoint - m_vVertices[0];
+    afDistances[0] = vDelta * vDelta;
+    vDelta = vPoint - m_vVertices[1];
+    afDistances[1] = vDelta * vDelta;
+    vDelta = vPoint - m_vVertices[2];
+    afDistances[2] = vDelta * vDelta;
+    vDelta = vPoint - m_vVertices[3];
+    afDistances[3] = vDelta * vDelta;
+
+    int nNearest = 0;
+    if (afDistances[1] < afDistances[0])
+    {
+        nNearest = 1;
+    }
+    if (afDistances[2] < afDistances[nNearest])
+    {
+        nNearest = 2;
+    }
+    if (afDistances[3] < afDistances[nNearest])
+    {
+        nNearest = 3;
+    }
+
+    const Vector& vCorner = m_vVertices[nNearest];
+    vNext = m_vVertices[(nNearest + 1) & 3] - vCorner;
+    vPrevious = m_vVertices[(nNearest - 1) & 3] - vCorner;
+    vDelta = vPoint - vCorner;
+    vNormal = cross(vNext, vPrevious);
+    vDelta -= vNormal * ((vDelta * vNormal) / (vNormal * vNormal));
+
+    bool bInsideNext = IsCounterClockwise(vOrigin, vNext, vDelta, vNormal) >= 0;
+    bool bInsidePrevious = IsCounterClockwise(vOrigin, vPrevious, vDelta, vNormal) <= 0;
+    Vector vNextOffset;
+    Vector vPreviousOffset;
+    if (bInsideNext && bInsidePrevious)
+    {
+        if (pbInside != 0)
+        {
+            *pbInside = true;
+        }
+        if (pfDistance == 0 && pClosest == 0)
+        {
+            return;
+        }
+        vNextOffset = vDelta - vNext * ((vNext * vDelta) / (vNext * vNext));
+        float fNextDistance = vNextOffset * vNextOffset;
+        vPreviousOffset = vDelta - vPrevious * ((vPrevious * vDelta) / (vPrevious * vPrevious));
+        float fPreviousDistance = vPreviousOffset * vPreviousOffset;
+        if (fNextDistance < fPreviousDistance)
+        {
+            if (pfDistance != 0)
+            {
+                *pfDistance = fNextDistance;
+            }
+            if (pClosest != 0)
+            {
+                *pClosest = vDelta + vCorner - vNextOffset;
+            }
+        }
+        else
+        {
+            if (pfDistance != 0)
+            {
+                *pfDistance = fPreviousDistance;
+            }
+            if (pClosest != 0)
+            {
+                *pClosest = vDelta + vCorner - vPreviousOffset;
+            }
+        }
+        return;
+    }
+
+    if (pbInside != 0)
+    {
+        *pbInside = false;
+    }
+    if (pfDistance == 0 && pClosest == 0)
+    {
+        return;
+    }
+    if (bInsidePrevious)
+    {
+        float fNext = (vNext * vDelta) / (vNext * vNext);
+        if (fNext > 0.0f)
+        {
+            vNextOffset = vDelta - vNext * fNext;
+            if (pfDistance != 0)
+            {
+                *pfDistance = vNextOffset * vNextOffset;
+            }
+            if (pClosest != 0)
+            {
+                *pClosest = vDelta + vCorner - vNextOffset;
+            }
+        }
+        else
+        {
+            if (pfDistance != 0)
+            {
+                *pfDistance = vDelta * vDelta;
+            }
+            if (pClosest != 0)
+            {
+                *pClosest = vCorner;
+            }
+        }
+    }
+    else if (bInsideNext)
+    {
+        float fPrevious = (vPrevious * vDelta) / (vPrevious * vPrevious);
+        if (fPrevious > 0.0f)
+        {
+            vPreviousOffset = vDelta - vPrevious * fPrevious;
+            if (pfDistance != 0)
+            {
+                *pfDistance = vPreviousOffset * vPreviousOffset;
+            }
+            if (pClosest != 0)
+            {
+                *pClosest = vDelta + vCorner - vPreviousOffset;
+            }
+        }
+        else
+        {
+            if (pfDistance != 0)
+            {
+                *pfDistance = vDelta * vDelta;
+            }
+            if (pClosest != 0)
+            {
+                *pClosest = vCorner;
+            }
+        }
+    }
+    else
+    {
+        float fNext = (vNext * vDelta) / (vNext * vNext);
+        float fPrevious = (vPrevious * vDelta) / (vPrevious * vPrevious);
+        if (fNext > 0.0f)
+        {
+            vNextOffset = vDelta - vNext * fNext;
+            if (pfDistance != 0)
+            {
+                *pfDistance = vNextOffset * vNextOffset;
+            }
+            if (pClosest != 0)
+            {
+                *pClosest = vDelta + vCorner - vNextOffset;
+            }
+        }
+        else if (fPrevious > 0.0f)
+        {
+            vPreviousOffset = vDelta - vPrevious * fPrevious;
+            if (pfDistance != 0)
+            {
+                *pfDistance = vPreviousOffset * vPreviousOffset;
+            }
+            if (pClosest != 0)
+            {
+                *pClosest = vDelta + vCorner - vPreviousOffset;
+            }
+        }
+        else
+        {
+            if (pfDistance != 0)
+            {
+                *pfDistance = vDelta * vDelta;
+            }
+            if (pClosest != 0)
+            {
+                *pClosest = vCorner;
+            }
+        }
+    }
+}
+
 // PC 0x005D6290
 const Vector& CCdParallelogram::GetVertex(int nIndex) const
 {

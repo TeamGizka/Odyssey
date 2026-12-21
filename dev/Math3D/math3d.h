@@ -413,6 +413,12 @@ __forceinline Vector operator*(const Quaternion& quaternion, const Vector& vecto
 
     return Vector(vector.m_fX + 2.0f * fX, vector.m_fY + 2.0f * fY, vector.m_fZ + 2.0f * fZ);
 }
+// PC 0x0055BB00
+inline int operator!=(const Quaternion& left, const Quaternion& right)
+{
+    return left.m_fX != right.m_fX || left.m_fY != right.m_fY ||
+           left.m_fZ != right.m_fZ || left.m_fW != right.m_fW;
+}
 inline Quaternion operator+(const Quaternion& left, const Quaternion& right)
 {
     return Quaternion(left.m_fW + right.m_fW, left.m_fX + right.m_fX,

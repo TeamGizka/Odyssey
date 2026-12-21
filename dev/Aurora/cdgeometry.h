@@ -11,7 +11,7 @@ public:
 
     void Init(Vector& vCorner, Vector& vSide1, Vector& vSide2);
     int PointInside(const Vector& vPoint) const;
-    float GetDistanceSqr(const Vector& vPoint, bool* pbInside, float* pfDistance,
+    void GetDistanceSqr(const Vector& vPoint, bool* pbInside, float* pfDistance,
                          Vector* pClosest) const;
     const Vector& GetVertex(int nIndex) const;
     void GetClosestEdge(const Vector& vPoint, int* pnStart, int* pnEnd) const;

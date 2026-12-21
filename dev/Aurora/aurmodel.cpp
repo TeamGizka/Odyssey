@@ -949,6 +949,165 @@ void Gob::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum)
     vMinimum = m_vBoundingBoxMinimum;
     vMaximum = m_vBoundingBoxMaximum;
 }
+// A part still to be measured by GetLooseBoundingBox, with its place in the world.
+struct PartTransform
+{
+    Quaternion m_qOrientation;
+    Vector m_vPosition;
+    Part* m_pPart;
+};
+
+#define BOUNDING_BOX_STACK_SIZE 50
+#define BOUNDING_BOX_STACK_ALIGNMENT 64
+
+// What Part::GetBoundsThisPart returns.
+#define PART_BOUNDS_BOX 2
+#define PART_BOUNDS_SPHERE 3
+
+// PC 0x0059F750
+void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
+{
+    if (m_pRootPart == 0)
+    {
+        vMinimum = Vector(0.0f, 0.0f, 0.0f);
+        vMaximum = vMinimum;
+        return;
+    }
+
+    if (GetObjectFlags(GOB_FLAG_LOOSE_BOUNDING_BOX) || m_qLooseBoundingBoxOrientation != m_qOrientation)
+    {
+        Part* pRoot = m_pRootPart;
+        Vector vPartMinimum;
+        Vector vPartMaximum;
+        Vector vLocalMinimum;
+        Vector vLocalMaximum;
+        Matrix matrix;
+        float fRadius;
+        char acStack[(BOUNDING_BOX_STACK_SIZE + 2) * sizeof(PartTransform)];
+        PartTransform* pStack = (PartTransform*)(((unsigned long)acStack + BOUNDING_BOX_STACK_ALIGNMENT) & ~(BOUNDING_BOX_STACK_ALIGNMENT - 1));
+        int nStackSize = BOUNDING_BOX_STACK_SIZE;
+        char* pAllocated = 0;
+        int nParts = 1;
+        if (pRoot->m_pNode->AsMdlNodeGob())
+        {
+            pStack[0].m_qOrientation = m_qOrientation;
+            pStack[0].m_vPosition = m_vPosition;
+        }
+        else
+        {
+            Vector vPosition = m_qOrientation * pRoot->m_vPosition + m_vPosition;
+            pStack[0].m_qOrientation = m_qOrientation * pRoot->m_qOrientation;
+            pStack[0].m_vPosition = vPosition;
+        }
+        pStack[0].m_pPart = pRoot;
+        vMinimum = Vector(1e20f, 1e20f, 1e20f);
+        vMaximum = Vector(-1e20f, -1e20f, -1e20f);
+        do
+        {
+            --nParts;
+            Part* pPart = pStack[nParts].m_pPart;
+            if (!pPart->m_bIncludeChildBounds)
+            {
+                pPart->AsPartCollision();
+                continue;
+            }
+
+            Vector vPosition = pStack[nParts].m_vPosition;
+            Quaternion qOrientation = pStack[nParts].m_qOrientation;
+            matrix = qOrientation.getmatrix();
+            int nBounds = pPart->GetBoundsThisPart(vPartMinimum, vPartMaximum, fRadius, AURORA_BOUNDS_RENDERABLE);
+            if (nBounds != 0)
+            {
+                if (pPart->GetBoundsReferenceFrame() == 0)
+                {
+                    switch (nBounds)
+                    {
+                    case PART_BOUNDS_BOX:
+                    {
+                        float fSizeSquared = magnitudesqr(vPartMaximum - vPartMinimum);
+                        if (fSizeSquared > 0.04f)
+                        {
+                            GetRotatedAABB(matrix, vPartMinimum, vPartMaximum, vLocalMinimum, vLocalMaximum);
+                        }
+                        else
+                        {
+                            float fSize = sqrtf(fSizeSquared);
+                            fRadius = fSize * 0.5f;
+                            vLocalMinimum = (vPartMinimum + vPartMaximum) / 2.0f - Vector(fRadius, fRadius, fRadius);
+                            vLocalMaximum = vLocalMinimum + Vector(fSize, fSize, fSize);
+                        }
+                        vLocalMinimum = vPosition + vLocalMinimum;
+                        vLocalMaximum = vPosition + vLocalMaximum;
+                        vMinimum = VectorMin(vMinimum, vLocalMinimum);
+                        vMaximum = VectorMax(vMaximum, vLocalMaximum);
+                        break;
+                    }
+                    case PART_BOUNDS_SPHERE:
+                        vPartMinimum = vPosition + matrix * vPartMinimum;
+                        vLocalMinimum = vPartMinimum - Vector(fRadius, fRadius, fRadius);
+                        vLocalMaximum = vPartMinimum + Vector(fRadius, fRadius, fRadius);
+                        vMinimum = VectorMin(vMinimum, vLocalMinimum);
+                        vMaximum = VectorMax(vMaximum, vLocalMaximum);
+                        break;
+                    }
+                }
+                else
+                {
+                    switch (nBounds)
+                    {
+                    case PART_BOUNDS_BOX:
+                        vMinimum = VectorMin(vMinimum, vPartMinimum);
+                        vMaximum = VectorMax(vMaximum, vPartMaximum);
+                        break;
+                    case PART_BOUNDS_SPHERE:
+                        vLocalMinimum = vPartMinimum - Vector(fRadius, fRadius, fRadius);
+                        vLocalMaximum = vPartMinimum + Vector(fRadius, fRadius, fRadius);
+                        vMinimum = VectorMin(vMinimum, vLocalMinimum);
+                        vMaximum = VectorMax(vMaximum, vLocalMaximum);
+                        break;
+                    }
+                }
+            }
+
+            if (pPart->m_lstChildren.m_nCount + nParts > nStackSize)
+            {
+                nStackSize = 2 * (pPart->m_lstChildren.m_nCount + nParts);
+                char* pMemory = new char[(nStackSize + 2) * sizeof(PartTransform)];
+                PartTransform* pNewStack = (PartTransform*)(((unsigned long)pMemory + BOUNDING_BOX_STACK_ALIGNMENT) & ~(BOUNDING_BOX_STACK_ALIGNMENT - 1));
+                memcpy(pNewStack, pStack, nParts * sizeof(PartTransform));
+                delete pAllocated;
+                pAllocated = pMemory;
+                pStack = pNewStack;
+            }
+            for (int nChild = 0; nChild < pPart->m_lstChildren.m_nCount; ++nChild)
+            {
+                Part* pChild = pPart->m_lstChildren[nChild];
+                PartTransform* pTransform = &pStack[nParts++];
+                Vector vChildPosition;
+                vChildPosition = vPosition + matrix * pChild->m_vPosition;
+                pTransform->m_qOrientation = qOrientation * pChild->m_qOrientation;
+                pTransform->m_vPosition = vChildPosition;
+                pTransform->m_pPart = pChild;
+            }
+        } while (nParts != 0);
+
+        if (vMaximum.m_fX < vMinimum.m_fX)
+        {
+            vMinimum = m_vPosition;
+            vMaximum = vMinimum;
+        }
+        m_vLooseBoundingBoxMinimum = vMinimum - m_vPosition;
+        m_vLooseBoundingBoxMaximum = vMaximum - m_vPosition;
+        m_vLooseBoundingBoxMinimum *= m_fScale;
+        m_vLooseBoundingBoxMaximum *= m_fScale;
+        m_qLooseBoundingBoxOrientation = m_qOrientation;
+        ClearObjectFlags(GOB_FLAG_LOOSE_BOUNDING_BOX);
+        delete pAllocated;
+    }
+    vMinimum = m_vLooseBoundingBoxMinimum + m_vPosition;
+    vMaximum = m_vLooseBoundingBoxMaximum + m_vPosition;
+}
+
 // PC 0x005A04B0
 void Gob::GetLooseBoundingSphere(Vector& vPosition, float& fRadius)
 {
@@ -2569,6 +2728,25 @@ void Gob::SetOverrideAnimScale(float fScale)
         }
     }
 }
+// PC 0x005A9BF0
+void PartDanglyBone::SetToDefaultPosition(const Vector& vPosition, const Quaternion& qOrientation)
+{
+    MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
+    m_vBoneDirection = (qOrientation * pNode->m_qOrientation).xdir();
+    m_qOrientation = pNode->m_qOrientation;
+    SetupAnimationState(DANGLY_BONE_STATE_PHYSICAL, vPosition, qOrientation, false);
+    Vector vEnd = qOrientation * pNode->m_vPosition + vPosition + m_vBoneDirection * pNode->m_fLength;
+    Quaternion qWorld = qOrientation * pNode->m_qOrientation;
+    for (int nChild = 0; nChild < m_lstChildren.m_nCount; ++nChild)
+    {
+        PartDanglyBone* pChild = m_lstChildren[nChild]->AsPartDanglyBone();
+        if (pChild != 0)
+        {
+            pChild->SetToDefaultPosition(vEnd, qWorld);
+        }
+    }
+}
+
 // PC 0x005AA8F0
 int Gob::GetSceneBucket()
 {
