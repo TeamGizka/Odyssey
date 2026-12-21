@@ -898,13 +898,11 @@ void CPanelWorldMap::AreaUpdate()
             m_pWorldMapTable->GetINTEntry(0, 5, &m_nWorldWidth);
             m_pWorldMapTable->GetINTEntry(0, 6, &m_nWorldHeight);
         }
-
         CExoString sActiveArea = g_pAppBase->GetCampaign()->GetActiveArea()->m_sTag;
         CGuiExtent cExtent;
         CGuiExtent cWorldExtent;
         CExoString sUnused;
         Vector vPosition;
-
         // One button for each area the player may see.
         int nRows = m_pWorldMapTable->GetNumRows() - 1;
         for (int nRow = 1; nRow <= nRows; nRow++)
@@ -913,86 +911,91 @@ void CPanelWorldMap::AreaUpdate()
             m_pWorldMapTable->GetCExoStringEntry(nRow, 1, &sTag);
             BOOL bActiveArea = sActiveArea.CompareNoCase(sTag);
             int nShow;
-            if ((m_pWorldMapTable->GetINTEntry(nRow, 14, &nShow) && nShow) || bActiveArea)
+            if (!(m_pWorldMapTable->GetINTEntry(nRow, 14, &nShow) && nShow) && !bActiveArea)
             {
-                // Place the button on the world map.
-                m_pWorldMapTable->GetFLOATEntry(nRow, 11, &vPosition.m_fX);
-                m_pWorldMapTable->GetFLOATEntry(nRow, 12, &vPosition.m_fY);
-                CGuiExtent cMap = m_lblMapImage.m_cExtent;
-                cExtent.m_nLeft = (int)(cMap.m_nWidth * vPosition.m_fX / m_nWorldWidth + cMap.m_nLeft) - 16;
-                cExtent.m_nTop = (int)(cMap.m_nHeight * vPosition.m_fY / m_nWorldHeight + cMap.m_nTop) - 16;
-                cExtent.m_nWidth = 32;
-                cExtent.m_nHeight = 32;
-
-                // The part of the world the area covers.
-                int nValue;
-                cWorldExtent.m_nLeft = m_pWorldMapTable->GetINTEntry(nRow, 3, &nValue) ? nValue : 0;
-                cWorldExtent.m_nTop = m_pWorldMapTable->GetINTEntry(nRow, 6);
-                cWorldExtent.m_nWidth = (m_pWorldMapTable->GetINTEntry(nRow, 5)) - cWorldExtent.m_nLeft;
-                cWorldExtent.m_nHeight = (m_pWorldMapTable->GetINTEntry(nRow, 4)) - cWorldExtent.m_nTop;
-
-                CWorldMapAreaStorage* pArea = new CWorldMapAreaStorage;
-
-                // The button sits where the area is on the world map.
-                pArea->m_cMapExtent = cExtent;
-                pArea->m_cWorldExtent = cWorldExtent;
-                pArea->m_cButton.SetExtent(cExtent);
-
-                // The name, the tag and the map of the area.
-                pArea->m_nNameStrRef = m_pWorldMapTable->GetINTEntry(nRow, 13, &nValue) ? nValue : 0;
-                pArea->m_sTag = sTag;
-                pArea->m_nRow = nRow;
-                pArea->m_nReserved776 = m_pWorldMapTable->GetINTEntry(nRow, 18, &nValue) ? nValue : 0;
-                pArea->m_bFlipped = m_pWorldMapTable->GetINTEntry(nRow, 17, &nValue) ? nValue : 0;
-
-                float fThreshold;
-                pArea->m_fExploreThreshold = m_pWorldMapTable->GetFLOATEntry(nRow, 20, &fThreshold) ? fThreshold : 0.0f;
-
-                // The image of the button follows the state of the area.
-                CExoString sImage;
-                switch (g_pAppBase->GetCampaign()->GetAreaStateByTag(pArea->m_sTag))
-                {
-                case 0:
-                    m_pWorldMapTable->GetCExoStringEntry(nRow, 10, &sImage);
-                    break;
-                case 1:
-                    m_pWorldMapTable->GetCExoStringEntry(nRow, 9, &sImage);
+                continue;
+            }
+            // Place the button on the world map.
+            m_pWorldMapTable->GetFLOATEntry(nRow, 11, &vPosition.m_fX);
+            m_pWorldMapTable->GetFLOATEntry(nRow, 12, &vPosition.m_fY);
+            CGuiExtent cMap = m_lblMapImage.m_cExtent;
+            Vector vMap;
+            vMap.m_fX = cMap.m_nWidth * vPosition.m_fX / m_nWorldWidth + cMap.m_nLeft;
+            vMap.m_fY = cMap.m_nHeight * vPosition.m_fY / m_nWorldHeight + cMap.m_nTop;
+            cExtent.m_nLeft = (int)vMap.m_fX - 16;
+            cExtent.m_nTop = (int)vMap.m_fY - 16;
+            cExtent.m_nWidth = 32;
+            cExtent.m_nHeight = 32;
+            // The part of the world the area covers.
+            int nLeft;
+            cWorldExtent.m_nLeft = m_pWorldMapTable->GetINTEntry(nRow, 3, &nLeft) ? nLeft : 0;
+            cWorldExtent.m_nTop = m_pWorldMapTable->GetINTEntry(nRow, 6);
+            cWorldExtent.m_nWidth = (m_pWorldMapTable->GetINTEntry(nRow, 5)) - cWorldExtent.m_nLeft;
+            cWorldExtent.m_nHeight = (m_pWorldMapTable->GetINTEntry(nRow, 4)) - cWorldExtent.m_nTop;
+            CWorldMapAreaStorage* pArea = new CWorldMapAreaStorage;
+            // The button sits where the area is on the world map.
+            pArea->m_cMapExtent = cExtent;
+            pArea->m_cWorldExtent = cWorldExtent;
+            pArea->m_cButton.SetExtent(cExtent);
+            // The name, the tag and the map of the area.
+            int nValue;
+            pArea->m_nNameStrRef = m_pWorldMapTable->GetINTEntry(nRow, 13, &nValue) ? nValue : 0;
+            pArea->m_sTag = sTag;
+            pArea->m_nRow = nRow;
+            pArea->m_nReserved776 = m_pWorldMapTable->GetINTEntry(nRow, 18, &nValue) ? nValue : 0;
+            pArea->m_bFlipped = m_pWorldMapTable->GetINTEntry(nRow, 17, &nValue) ? nValue : 0;
+            float fThreshold;
+            pArea->m_fExploreThreshold = m_pWorldMapTable->GetFLOATEntry(nRow, 20, &fThreshold) == 0 ? 0.0f : fThreshold;
+            // The image of the button follows the state of the area.
+            CExoString sImage;
+            switch (g_pAppBase->GetCampaign()->GetAreaStateByTag(pArea->m_sTag))
+            {
+                case 3:
+                    m_pWorldMapTable->GetCExoStringEntry(nRow, 7, &sImage);
                     break;
                 case 2:
                     m_pWorldMapTable->GetCExoStringEntry(nRow, 8, &sImage);
                     break;
-                case 3:
-                    m_pWorldMapTable->GetCExoStringEntry(nRow, 7, &sImage);
+                case 1:
+                    m_pWorldMapTable->GetCExoStringEntry(nRow, 9, &sImage);
+                    break;
+                case 0:
+                    m_pWorldMapTable->GetCExoStringEntry(nRow, 10, &sImage);
                     break;
                 default:
                     EXOWARNING(FALSE, "Invalid Area State");
                     break;
-                }
-                if (sImage.IsEmpty())
-                    sImage = "";
-                pArea->m_cButton.m_cHilite.m_cParams.SetFillImage(sImage);
-                pArea->m_cButton.m_cBorder.m_cParams.m_nFillMode = GUI_BORDER_FILL_MODE_STRETCH;
-                pArea->m_cButton.m_cBorder.m_cParams.SetFillImage(sImage);
-                CExoString sAreaMap;
-                m_pWorldMapTable->GetCExoStringEntry(nRow, 2, &sAreaMap);
-                pArea->m_cAreaMap = sAreaMap;
-
-                AddControl(&pArea->m_cButton);
-                pArea->m_cButton.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelWorldMap::OnA);
-                pArea->m_cButton.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelWorldMap::OnA);
-                pArea->m_cButton.AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetDefaultButton);
-                pArea->m_cButton.AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetDefaultButton);
-                pArea->m_cButton.AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetNextArea);
-                pArea->m_cButton.AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetPrevArea);
-                pArea->m_cButton.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelWorldMap::OnEnterArea);
-                pArea->m_cButton.m_nUserData = m_lAreas.GetSize();
-                m_lAreas.Add(pArea);
-                if (bActiveArea)
-                    m_nPlayerArea = m_lAreas.GetSize() - 1;
+            }
+            if (sImage.IsEmpty())
+            {
+                sImage = "";
+            }
+            pArea->m_cButton.m_cHilite.m_cParams.SetFillImage(sImage);
+            CGuiBorderParams* pBorder = &pArea->m_cButton.m_cBorder.m_cParams;
+            pBorder->m_nFillMode = GUI_BORDER_FILL_MODE_STRETCH;
+            pBorder->SetFillImage(sImage);
+            CExoString sAreaMap;
+            m_pWorldMapTable->GetCExoStringEntry(nRow, 2, &sAreaMap);
+            pArea->m_cAreaMap = sAreaMap;
+            AddControl(&pArea->m_cButton);
+            pArea->m_cButton.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelWorldMap::OnA);
+            pArea->m_cButton.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelWorldMap::OnA);
+            pArea->m_cButton.AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetDefaultButton);
+            pArea->m_cButton.AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetDefaultButton);
+            pArea->m_cButton.AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetNextArea);
+            pArea->m_cButton.AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetPrevArea);
+            pArea->m_cButton.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelWorldMap::OnEnterArea);
+            pArea->m_cButton.m_nUserData = m_lAreas.GetSize();
+            m_lAreas.Add(pArea);
+            if (bActiveArea)
+            {
+                m_nPlayerArea = m_lAreas.GetSize() - 1;
             }
         }
         if (m_nPlayerArea == -1)
+        {
             m_nPlayerArea = 0;
+        }
         BringControlToFront(&m_lblSelect);
         BringControlToFront(&m_lblAreaMap);
     }
@@ -1153,7 +1156,6 @@ void CPanelWorldMap::DisplayAreaMap(int bShow, int bAnimate, int nArea)
     }
 }
 
-//
 // PC 0x0058E6E0
 void CPanelWorldMap::DisplayWorldMap(int bShow, int bAnimate)
 {
@@ -1194,8 +1196,6 @@ void CPanelWorldMap::DisplayWorldMap(int bShow, int bAnimate)
         m_lblMapImage.m_cEventScheduler.AddEventMove(cExtent, CGuiExtent(-640, -480, 1920, 1440), fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
 }
-
-
 
 
 // PC 0x0058BFD0
@@ -2370,7 +2370,6 @@ void CPanelWorldMap::OnErrorMessageConfirmation(CGuiControl* pControl, long nPar
 //
 //
 
-//
 //
 //
 // PC 0x0058D0F0
