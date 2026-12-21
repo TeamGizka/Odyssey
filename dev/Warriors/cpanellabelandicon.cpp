@@ -70,7 +70,7 @@ CPanelLabelAndIcon::CPanelLabelAndIcon(CManagerWarriors* pManager)
     InitControl(cProto, "Label1", TRUE);
     StopLoadFromLayout();
     m_btnText.Initialize(cProto.m_cText, cProto.m_cBorder, cProto.m_cHilite, 1, 1, 0);
-    m_btnText.m_cIconDimmed.m_cParams.m_nFillMode = 2;
+    m_btnText.m_cIconImage.m_cParams.m_nFillMode = 2;
     RemoveControl(&cProto);
     AddControl(&m_btnText);
     Resize(m_cExtent.m_nWidth, m_cExtent.m_nHeight);

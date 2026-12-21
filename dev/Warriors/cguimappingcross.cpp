@@ -10,6 +10,12 @@
 #include "cplayercreature.h"
 #include "cstyledescriptor.h"
 
+// PC 0x00531D20
+CPanelMappingCross::~CPanelMappingCross()
+{
+    g_pAppBase->GetGuiManager()->m_pPanel108->SetupIcons(TRUE);
+}
+
 // PC 0x00531F70
 void CPanelMappingCross::OnBackButton(CGuiControl* pControl, long nParam)
 {

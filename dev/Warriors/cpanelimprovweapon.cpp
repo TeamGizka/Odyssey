@@ -9,6 +9,15 @@
 #include "cpanelimprovweapon.h"
 #include "cpanelcombatstyleselector.h"
 
+// PC 0x00554650
+CPanelImprovWeapon::~CPanelImprovWeapon()
+{
+    if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector() != NULL)
+    {
+        m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->SetToImprovWeaponMode(FALSE);
+    }
+}
+
 // PC 0x005546E0
 void CPanelImprovWeapon::InitWeapon(CResRef cIcon, unsigned int nWeapon, int nDuration)
 {
@@ -32,12 +41,8 @@ CPanelImprovWeapon::CPanelImprovWeapon(CManagerWarriors* pManager)
     InitControl(m_pbRemain, "PBRemain", TRUE);
     m_pbRemain.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
     StopLoadFromLayout();
-    if (m_pManager->AsWarriorsManager()->m_pPanel108 != NULL)
+    if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector() != NULL)
     {
-        CPanelCombatStyleSelector1* pSelector = (CPanelCombatStyleSelector1*)m_pManager->AsWarriorsManager()->m_pPanel108;
-        pSelector->SetToImprovWeaponMode(TRUE);
+        m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->SetToImprovWeaponMode(TRUE);
     }
-//? if ( *(DW *)((**(int (***)(DW))m_x0+40)(m_x0+40) + 108) != 0 )
-//? v3 = (**(int (***)(DW))m_x0+40)(m_x0+40);
-//? (*(void T**(DW, int))(**(DW **)(v3 + 108) + 144))(*(DW *)(v3 + 108), 1);
 }

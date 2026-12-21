@@ -16,6 +16,7 @@ class CPanelImprovWeapon : public CGuiPanel
 {
 public:
     CPanelImprovWeapon(CManagerWarriors* pManager);
+    virtual ~CPanelImprovWeapon();
 
     void InitWeapon(CResRef cIcon, unsigned int nWeapon, int nDuration);
     void ModValue(int nValue);

@@ -16,17 +16,7 @@
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "crebootinfo.h"
-
-// The part of the character select panel this unit uses.
-class CPanelCharacterSelect : public CGuiPanel
-{
-public:
-    void SetToPlayer(int nPlayer);
-    void SetToPlayerIndex(int nAppearance, int bForce);
-
-    CAurObject* m_pModel;                   // +212
-    int m_nCurrentPlayer;                   // +216
-};
+#include "cpanelcharselect.h"
 
 void SortSaves(CExoArrayList<CGuiControl*>& lSaves, int bSkipFirst, int bAscending);
 

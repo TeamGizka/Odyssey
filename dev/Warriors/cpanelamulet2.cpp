@@ -1018,7 +1018,7 @@ CGuiEquipableGemButton* CPanelAmuletBase::CreateGemControl(CGem* pGem, int bEqui
     CResRef cIconHilite = pGem->m_cIcon;
     cIconHilite += "h";
     pButton->InitializeIcon(cIcon, cIconHilite, "i_amulet_on", 1, 2);
-    pButton->m_nReserved1296 = 1;
+    pButton->m_bFixedIconSize = 1;
     CGuiExtent cExtent = pButton->m_cExtent;
     int nHeight = pButton->m_cText.GetIdealHeight(-1);
     if (cExtent.m_nHeight < nHeight)

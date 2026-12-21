@@ -67,9 +67,9 @@ void CPanelPcStyleMap::OnDoneButton(CGuiControl* pControl, long nParam)
             m_pManager->AsWarriorsManager()->DeletePanel(PANEL_PC_STYLE_MAP);
             CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
             ((CPanelStyle*)pManager->GetPanel(PANEL_STYLE))->LoadPage();
-            if (m_pManager->AsWarriorsManager()->m_pPanel108)
+            if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector())
             {
-                ((CPanelCombatStyleSelector1*)m_pManager->AsWarriorsManager()->m_pPanel108)->SetupIcons(TRUE);
+                m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->SetupIcons(TRUE);
             }
         }
         else

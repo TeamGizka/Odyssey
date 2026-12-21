@@ -336,9 +336,9 @@ public:
 class CGuiLabelHilight : public CGuiLabel
 {
 public:
-    virtual ~CGuiLabelHilight()
-    {
-    }
+//
+//
+//
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
     virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
@@ -365,9 +365,9 @@ public:
     CGuiButton()
     {
     }
-    virtual ~CGuiButton()
-    {
-    }
+//
+//
+//
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void HandleInputEvent(int nEvent, long nParam);
     virtual void Draw(float fElapsed);
@@ -393,37 +393,37 @@ public:
     CGuiText m_cText;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiIconTextButton
 //
-//  A button with an icon beside its text (1300 bytes).
-///////////////////////////////////////////////////////////////////////////////
-class CGuiIconTextButton : public CGuiButton
-{
-public:
-    CGuiIconTextButton();
-    virtual ~CGuiIconTextButton();
-    virtual void SetExtent(const CGuiExtent& cExtent);
-    virtual void Draw(float fElapsed);
-    virtual void Initialize(const CGuiExtent& cExtent, CGuiButton* pProto);
-    virtual void Initialize(const CGuiExtent& cExtent,
-                            const CGuiTextParams& cText,
-                            const CGuiBorderParams& cBorder,
-                            const CGuiBorderParams& cHilite);
-    virtual void Initialize(CGuiText& cText, CGuiBorder& cBorder,
-                            CGuiBorder& cHilite, int nWidth, int nIconSize,
-                            int nIconOffset);
-
-    void InitializeIcon(CExoString sIcon, CExoString sIconHilite, int bDimmed);
-    void InitializeIcon(CResRef cIcon, CResRef cIconHilite, CResRef cIconDimmed,
-                        int nIconSize, int bDimmed);
-
-    CGuiBorder m_cIcon;                     // +708
-    CGuiBorder m_cIconHilite;               // +904
-    CGuiBorder m_cIconDimmed;               // +1100
-    int m_nReserved1296;                    // +1296, not named yet
-};
-
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 ///////////////////////////////////////////////////////////////////////////////
 //  CGuiButtonToggle
 ///////////////////////////////////////////////////////////////////////////////
@@ -431,9 +431,9 @@ class CGuiButtonToggle : public CGuiButton
 {
 public:
     CGuiButtonToggle();
-    virtual ~CGuiButtonToggle()
-    {
-    }
+//
+//
+//
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void HandleInputEvent(int nEvent, long nParam);
     virtual void Draw(float fElapsed);
@@ -465,9 +465,9 @@ class CGuiSlider : public CGuiNavigable
 {
 public:
     CGuiSlider();
-    virtual ~CGuiSlider()
-    {
-    }
+//
+//
+//
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void HandleInputEvent(int nEvent, long nParam);
     virtual void Draw(float fElapsed);
@@ -511,9 +511,9 @@ class CGuiProgressBar : public CGuiControl
 {
 public:
     CGuiProgressBar();
-    virtual ~CGuiProgressBar()
-    {
-    }
+//
+//
+//
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
     virtual void Load(CResGFF* pGFF, CResStruct& cStruct);
@@ -568,9 +568,9 @@ public:
     };
 
     CGuiScrollBar();
-    virtual ~CGuiScrollBar()
-    {
-    }
+//
+//
+//
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void HandleInputEvent(int nEvent, long nParam);
     virtual void Draw(float fElapsed);
@@ -805,9 +805,9 @@ class CGuiLabelScrolling : public CGuiLabel
 {
 public:
     CGuiLabelScrolling();
-    virtual ~CGuiLabelScrolling()
-    {
-    }
+//
+//
+//
     virtual void Draw(float fElapsed);
     virtual CGuiLabelScrolling* AsLabelScrolling()
     {
@@ -842,6 +842,238 @@ class CGuiTreeView : public CGuiNavigable
 public:
     unsigned char m_pReserved168[204];      // +168, not declared yet
     CGuiBorder m_cBorder;                   // +372
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CGuiIconTextButton
+//
+//  A button with an icon before its text: the icon's frame, the frame of the
+//  chosen button and the icon itself.
+///////////////////////////////////////////////////////////////////////////////
+class CGuiIconTextButton : public CGuiButton
+{
+public:
+    CGuiIconTextButton();
+    virtual ~CGuiIconTextButton();
+    virtual void SetExtent(const CGuiExtent& cExtent);
+    virtual void Draw(float fElapsed);
+    virtual void Initialize(const CGuiExtent& cExtent, const CGuiTextParams& cText,
+                            const CGuiBorderParams& cBorder, const CGuiBorderParams& cHilite)
+    {
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+        EXOASSERTMSG(FALSE, "CGuiIconTextLabel::Initialize - don't call this");
+    }
+    virtual void Initialize(const CGuiExtent& cExtent, CGuiButton* pProto)
+    { EXOASSERTMSG(FALSE, "CGuiInGameItemEntry::Initialize - don't call this"); }
+    virtual void Initialize(CGuiText& cText, CGuiBorder& cBorder,
+                            CGuiBorder& cHilite, int nWidth, int nHeight,
+                            int bPulsing);
+
+    void InitializeIcon(CExoString sIcon, CExoString sIconHilite, int bPulsing);
+    void InitializeIcon(CResRef cIconImage, CResRef cIconHilite, CResRef cIcon,
+                        int bPulsing, int nFillMode);
+
+    CGuiBorder m_cIcon;                     // +708
+    CGuiBorder m_cIconHilite;               // +904
+    CGuiBorder m_cIconImage;                // +1100
+    int m_bFixedIconSize;                   // +1296
 };
 
 #endif

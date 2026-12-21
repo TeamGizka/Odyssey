@@ -214,7 +214,7 @@ public:
     }
 
     int GetInnerOffset() const { return m_nInnerOffset; }
-    void SetColor(const Vector& vColor) { m_vColor = vColor; }
+    void SetColor(const Vector& vColor) { m_vColor = vColor; } void SetFillMode(int nFillMode) { m_nFillMode = nFillMode; }
 
     int m_nBorderDim;
     int m_nInnerOffset;

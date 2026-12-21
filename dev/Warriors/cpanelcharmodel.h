@@ -92,12 +92,6 @@ public:
     // Where a control moves and how long it takes (24 bytes).
     struct ControlMove
     {
-        ControlMove()
-        {
-            m_fTimeAway = 0.0f;
-            m_fTimeBack = 0.0f;
-        }
-
         CGuiExtent m_cExtent;               // +0
         float m_fTimeAway;                  // +16
         float m_fTimeBack;                  // +20

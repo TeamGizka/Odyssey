@@ -620,7 +620,7 @@ CGuiIconTextButton* CPanelStore::CreatePlayerInvListControl(CInventorySlot* pSlo
     CGuiLabelHilight* pProto = (CGuiLabelHilight*)m_lbPlayerInventory.m_pProtoItem;
     CGuiIconTextButton* pButton = new CGuiIconTextButton();
     pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, pProto->m_cExtent.m_nWidth, 25, 0);
-    pButton->m_nReserved1296 = TRUE;
+    pButton->m_bFixedIconSize = TRUE;
     pButton->m_cText.m_cParams.SetStrRef(nNameStrRef);
     CGuiExtent cExtent = pButton->m_cExtent;
     cExtent.m_nHeight = pButton->m_cText.GetIdealHeight(-1);
@@ -721,7 +721,7 @@ CGuiIconTextButton* CPanelStore::CreatePlayerInvGemListControl(unsigned short nI
     CGuiLabelHilight* pProto = (CGuiLabelHilight*)m_lbPlayerInventory.m_pProtoItem;
     CGuiIconTextButton* pButton = new CGuiIconTextButton();
     pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, pProto->m_cExtent.m_nWidth, 25, 0);
-    pButton->m_nReserved1296 = TRUE;
+    pButton->m_bFixedIconSize = TRUE;
     pButton->m_cText.m_cParams.SetStrRef(nNameStrRef);
     CGuiExtent cExtent = pButton->m_cExtent;
     cExtent.m_nHeight = pButton->m_cText.GetIdealHeight(-1);
@@ -773,7 +773,7 @@ CGuiIconTextButton* CPanelStore::CreateStoreListControl(CInventorySlot* pSlot)
     CGuiLabelHilight* pProto = (CGuiLabelHilight*)m_lbStoreItems.m_pProtoItem;
     CGuiIconTextButton* pButton = new CGuiIconTextButton();
     pButton->Initialize(pProto->m_cText, pProto->m_cBorder, pProto->m_cHilite, pProto->m_cExtent.m_nWidth, 25, 0);
-    pButton->m_nReserved1296 = TRUE;
+    pButton->m_bFixedIconSize = TRUE;
     pButton->m_cText.m_cParams.SetStrRef(nNameStrRef);
     CGuiExtent cExtent = pButton->m_cExtent;
     cExtent.m_nHeight = pButton->m_cText.GetIdealHeight(-1);

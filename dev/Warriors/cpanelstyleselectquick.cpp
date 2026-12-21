@@ -119,13 +119,13 @@ void CPanelStyleSelectQuick2::OnA(CGuiControl* pControl, long nParam)
         int nStyle = m_lData[nData]->m_nStyle;
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         pPlayer->m_cStyleMapping.m_anStyle[m_nSlot] = nStyle;
-        if (m_pManager->AsWarriorsManager()->m_pPanel108 != NULL)
+        if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector() != NULL)
         {
-            ((CPanelCombatStyleSelector1*)m_pManager->AsWarriorsManager()->m_pPanel108)->SetupIcons(FALSE);
+            m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->SetupIcons(FALSE);
             int nCurrent = nData > 0 ? m_lData[nData]->m_nStyle : pPlayer->GetCurrentStyle();
             if (pPlayer->m_nCombatState)
             {
-                ((CPanelCombatStyleSelector1*)m_pManager->AsWarriorsManager()->m_pPanel108)->PerformAction((unsigned char)m_nSlot, TRUE);
+                m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->PerformAction((unsigned char)m_nSlot, TRUE);
             }
             else
             {
@@ -210,7 +210,7 @@ void CPanelStyleSelectQuick2::OnDown(CGuiControl* pControl, long nParam)
 CPanelStyleSelectQuick2::~CPanelStyleSelectQuick2()
 {
     PurgeDataList();
-    CPanelCombatStyleSelector1* pSelector = (CPanelCombatStyleSelector1*)m_pManager->AsWarriorsManager()->m_pPanel108;
+    CPanelCombatStyleSelector1* pSelector = m_pManager->AsWarriorsManager()->GetCombatStyleSelector();
     if (pSelector != NULL)
     {
         pSelector->ShowStyleName(TRUE);
@@ -305,7 +305,7 @@ CPanelStyleSelectQuick2::CPanelStyleSelectQuick2(CManagerWarriors* pManager)
     InitData();
     LoadListBox();
     SetActiveControl(&m_lbStyles, FALSE);
-    CPanelCombatStyleSelector1* pSelector = (CPanelCombatStyleSelector1*)m_pManager->AsWarriorsManager()->m_pPanel108;
+    CPanelCombatStyleSelector1* pSelector = m_pManager->AsWarriorsManager()->GetCombatStyleSelector();
     if (pSelector != NULL)
     {
         pSelector->ShowStyleName(FALSE);

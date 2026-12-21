@@ -561,8 +561,8 @@ void CPanelStyle::MapCurrentStyle(unsigned char nSlot)
         pPlayer->m_cStyleMapping.m_anStyle[nSlot] = pStyle->m_nStyle;
     }
     LoadPage();
-    if (m_pManager->AsWarriorsManager()->m_pPanel108)
+    if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector())
     {
-        ((CPanelCombatStyleSelector1*)m_pManager->AsWarriorsManager()->m_pPanel108)->SetupIcons(TRUE);
+        m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->SetupIcons(TRUE);
     }
 }

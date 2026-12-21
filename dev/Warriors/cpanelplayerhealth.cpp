@@ -304,9 +304,9 @@ void CPanelCombatHealth::Update(float fElapsed)
 
     if (bChanged)
     {
-        if (m_pManager->AsWarriorsManager()->m_pPanel108)
+        if (m_pManager->AsWarriorsManager()->GetCombatStyleSelector())
         {
-            m_pManager->AsWarriorsManager()->m_pPanel108->ResyncToPlayer();
+            m_pManager->AsWarriorsManager()->GetCombatStyleSelector()->ResyncToPlayer();
         }
     }
 }

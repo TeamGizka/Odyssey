@@ -263,7 +263,7 @@ public:
     CGuiPanel* m_pPanel96;                  // +96, not named yet
     CGuiPanel* m_pPanel100;                 // +100, not named yet
     CGuiPanel* m_pPanel104;                 // +104, not named yet
-    CPanelCombatStyleSelector1* m_pPanel108; // +108, the combat style selector
+    CPanelCombatStyleSelector1* GetCombatStyleSelector() { return m_pPanel108; } CPanelCombatStyleSelector1* m_pPanel108; // +108, the combat style selector
     CGuiPanel* m_pPanel112;                 // +112, not named yet
     CGuiPanel* m_pPanel116;                 // +116, not named yet
     CGuiPanel* m_pPanel120;                 // +120, not named yet
