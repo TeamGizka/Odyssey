@@ -5,6 +5,9 @@
 #include "../Warriors/cplayercreature.h"
 #include "../Warriors/cgameobject_soundsource.h"
 #include "../Warriors/worldtimer.h"
+#include "../Warriors/cgameoptions.h"
+#include <math.h>
+#include <stdlib.h>
 
 // The states of the music
 #define MUSIC_STATE_FOCUS           3100
@@ -23,13 +26,17 @@
 bool g_bMuteAllSounds = false;
 static bool g_bOutOfVoices = false;
 
+// Set while the cues that were interrupted are played again
+bool g_bRestartingCues = false;
+int g_bAudioEnabled = TRUE;
+
 // TODO 0x0066C0B0 CExoSound::CExoSound()
 // TODO 0x0066A950 CExoSound::LoadSoundCueList()
 
 // PC 0x006695B0
 void CExoSound::SetListenerVolume(float fVolume)
 {
-    m_fListenerVolume = fVolume <= 0.0f ? 0.0f : (fVolume < 1.0f ? fVolume : 1.0f);
+    m_fListenerVolume = __min(__max(fVolume, 0.0f), 1.0f);
 }
 
 // TODO 0x00668D90 CExoSound::LoadEnvironmentalAudioPresets()
@@ -65,8 +72,108 @@ void CExoSound::DeactivateUpdateThread()
     }
 }
 
-// TODO 0x0066C7B0 CExoSound::StartAudio()
-// TODO 0x00669650 CExoSound::SetMusicVolume(float)
+// PC 0x0066C7B0
+void CExoSound::StartAudio()
+{
+    bool bRestartCues = m_bRestartCues;
+    SetMusicVolume(g_pAppBase->GetGameOptions()->m_nMusicVolume * 0.01f);
+    if (g_bAudioEnabled)
+    {
+        m_bRestartCues = false;
+        if (bRestartCues)
+        {
+            int nNumCues = g_pExoSound->m_lInterruptedCues.num;
+            int i;
+            g_bRestartingCues = true;
+            for (i = 0; i < nNumCues; i++)
+            {
+                CSoundDelay* pInterrupted = g_pExoSound->m_lInterruptedCues[i];
+                if (pInterrupted != NULL)
+                {
+                    unsigned int nResult = 0;
+                    _PCSoundCue* pCue = pInterrupted->m_pCue;
+                    if (pCue != NULL)
+                    {
+                        pCue->m_pCueData->m_sName.CStr();
+                        if (pInterrupted->m_pSoundBank->PlayCue(pInterrupted->m_pSource, pCue->m_pCueData->m_nCue, &pCue, FALSE, FALSE, nResult) && !pCue->m_pCueData->m_bLooping)
+                        {
+                            SOUNDAPI_SetNotification(pCue->m_nNotification, -1, pCue, pInterrupted->m_pSoundBank);
+                        }
+                    }
+                }
+            }
+            g_bRestartingCues = false;
+            for (i = 0; i < nNumCues; i++)
+            {
+                delete m_lInterruptedCues[i];
+                m_lInterruptedCues[i] = NULL;
+            }
+            m_lInterruptedCues.RemoveAll();
+        }
+    }
+}
+
+// PC 0x00669650
+void CExoSound::SetMusicVolume(float fVolume)
+{
+    if (m_bAudioStarted)
+    {
+        BOOL bWasOff = m_fMusicVolume == 0.0f;
+        bool bTurnedOff = false;
+        m_fMusicVolumeSetting = fVolume;
+        m_fMusicVolume = fVolume;
+        m_fMusicVolume = sqrtf(__min(__max(fVolume, 0.0f), 1.0f)) * 0.88f;
+        if (m_fMusicVolume == 0.0f)
+        {
+            if (!bWasOff)
+            {
+                SetMusicState(m_nNormalMusicState, FALSE, FALSE);
+                bTurnedOff = true;
+            }
+        }
+        else if (bWasOff)
+        {
+            SetMusicState(m_nNormalMusicState, FALSE, FALSE);
+        }
+        int nVolume = (int)((1.0f - m_fMusicVolume) * SOUND_VOLUME_MUTE);
+        if (nVolume > 0)
+        {
+            nVolume = 0;
+        }
+        for (unsigned int i = 0; i < m_nNumSoundBanks; i++)
+        {
+            CSoundBankData* pData = m_pSoundBanks[i].m_pData;
+            if (pData != NULL)
+            {
+                for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
+                {
+                    if (!_stricmp(pData->m_pCategories[j].m_szName, "Music"))
+                    {
+                        pData->m_pCategories[j].m_nVolume = nVolume;
+                    }
+                }
+            }
+        }
+        if (!bTurnedOff)
+        {
+            _PCSoundCue* pCue = m_pMusicCue;
+            if (pCue != NULL && pCue->m_nNotification != -1)
+            {
+                if (g_bMuteAllSounds)
+                {
+                    nVolume = SOUND_VOLUME_MUTE;
+                }
+                pCue->m_nVolume = nVolume;
+                if (pCue->m_pVariation != NULL && pCue->m_pVariation->m_pProperties != NULL && pCue->m_pVariation->m_pProperties->m_bBoostVolume)
+                {
+                    nVolume += SOUND_VOLUME_BOOST;
+                }
+                SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume);
+            }
+        }
+    }
+}
+
 // TODO 0x0066D600 CExoSound::PartialShutdown()
 
 // PC 0x00439080
@@ -303,7 +410,32 @@ void CExoSound::Resume()
     }
 }
 
-// TODO 0x006693F0 CExoSound::SetListenerOrientation(Vector, Vector)
+// PC 0x006693F0
+void CExoSound::SetListenerOrientation(Vector vFront, Vector vUp)
+{
+    if (m_bAudioStarted && (!equal(vFront, m_vListenerFront) || !equal(m_vListenerUp, vUp)))
+    {
+        m_vListenerFront = vFront;
+        m_vListenerUp = vUp;
+        _SOUND_VECTOR vSoundPosition;
+        _SOUND_VECTOR vSoundVelocity;
+        _SOUND_VECTOR vSoundFront;
+        _SOUND_VECTOR vSoundUp;
+        vSoundPosition.x = m_vListenerPosition.m_fX;
+        vSoundPosition.y = m_vListenerPosition.m_fY;
+        vSoundPosition.z = m_vListenerPosition.m_fZ;
+        vSoundFront.x = vFront.m_fX;
+        vSoundFront.y = vFront.m_fY;
+        vSoundFront.z = vFront.m_fZ;
+        vSoundUp.x = vUp.m_fX;
+        vSoundUp.y = vUp.m_fY;
+        vSoundUp.z = vUp.m_fZ;
+        vSoundVelocity.x = 0.0f;
+        vSoundVelocity.y = 0.0f;
+        vSoundVelocity.z = 0.0f;
+        SOUNDAPI_Set3DListener(vSoundPosition, vSoundVelocity, vSoundFront, vSoundUp, 1.0, 1.0, 1.0);
+    }
+}
 
 // PC 0x00669560
 void CExoSound::SetListenerPosition(Vector vPosition)
@@ -321,7 +453,7 @@ void CExoSound::SetParameter(CSoundCue* pCue, CExoString sParameter, float fValu
     if (m_bAudioStarted && pCue != NULL && pCue->m_pCue != NULL)
     {
         BOOL bVolume = sParameter == "Volume";
-        fValue = fValue <= 0.0f ? 0.0f : (fValue < 1.0f ? fValue : 1.0f);
+        fValue = __min(__max(fValue, 0.0f), 1.0f);
         if (!bVolume || nTime == 0)
         {
             pCue->m_fVolume = fValue;
@@ -370,9 +502,225 @@ void CExoSound::SetParameter(CSoundCue* pCue, CExoString sParameter, float fValu
     }
 }
 
-// TODO 0x0066B070 CExoSound::SetSoundFXVolume(float)
-// TODO 0x0066B410 CExoSound::SetVoiceVolume(float)
-// TODO 0x0066B6F0 CExoSound::SetSliderVolume(float)
+// PC 0x0066B070
+void CExoSound::SetSoundFXVolume(float fVolume)
+{
+    if (m_bAudioStarted)
+    {
+        m_fSoundFXVolume = sqrtf(__min(__max(fVolume, 0.0f), 1.0f));
+        int nVolume = (int)((1.0f - m_fSoundFXVolume) * SOUND_VOLUME_MUTE);
+        unsigned int i;
+        for (i = 0; i < m_nNumSoundBanks; i++)
+        {
+            CSoundBankData* pData = m_pSoundBanks[i].m_pData;
+            if (pData != NULL)
+            {
+                for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
+                {
+                    if (!_stricmp(pData->m_pCategories[j].m_szName, "Effects") || !_stricmp(pData->m_pCategories[j].m_szName, "Peffects") || !_stricmp(pData->m_pCategories[j].m_szName, "ZGui"))
+                    {
+                        pData->m_pCategories[j].m_nVolume = nVolume;
+                    }
+                }
+                unsigned int nNumCues = pData->m_lOneShotCues.num;
+                for (unsigned int k = 0; k < nNumCues; k++)
+                {
+                    _PCSoundCue* pCue = pData->m_lOneShotCues[k];
+                    if (pCue != NULL && pCue->m_pVariation != NULL)
+                    {
+                        CSoundProperties* pProperties = pCue->m_pVariation->m_pProperties;
+                        if (pProperties != NULL)
+                        {
+                            int nCueVolume = pProperties->m_nVolume + pProperties->m_nVolumeChange;
+                            if (pProperties->m_nCategory >= 0)
+                            {
+                                nCueVolume += pData->m_pCategories[pProperties->m_nCategory].m_nVolume;
+                            }
+                            if (nCueVolume > 0)
+                            {
+                                nCueVolume = 0;
+                            }
+                            pCue->m_nVolume = nCueVolume;
+                            if (pProperties->m_bBoostVolume)
+                            {
+                                nCueVolume += SOUND_VOLUME_BOOST;
+                            }
+                            SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_VOLUME, nCueVolume);
+                        }
+                    }
+                }
+            }
+        }
+        unsigned int nNumSoundSets = m_lSoundSets.num;
+        for (i = 0; i < nNumSoundSets; i++)
+        {
+            CSoundSet* pSoundSet = m_lSoundSets[i];
+            if (pSoundSet != NULL && pSoundSet->m_pSoundBank != NULL)
+            {
+                CSoundBankData* pData = pSoundSet->m_pSoundBank->m_pData;
+                if (pData != NULL)
+                {
+                    for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
+                    {
+                        if (!_stricmp(pData->m_pCategories[j].m_szName, "Effects") || !_stricmp(pData->m_pCategories[j].m_szName, "Peffects") || !_stricmp(pData->m_pCategories[j].m_szName, "ZGui"))
+                        {
+                            pData->m_pCategories[j].m_nVolume = nVolume;
+                        }
+                    }
+                }
+            }
+        }
+        unsigned int nNumVOSoundBanks = m_lVOSoundBanks.num;
+        for (i = 0; i < nNumVOSoundBanks; i++)
+        {
+            CVOSoundBank* pVOSoundBank = m_lVOSoundBanks[i];
+            if (pVOSoundBank != NULL && pVOSoundBank->m_pSoundBank != NULL)
+            {
+                CSoundBankData* pData = pVOSoundBank->m_pSoundBank->m_pData;
+                if (pData != NULL)
+                {
+                    for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
+                    {
+                        if (!_stricmp(pData->m_pCategories[j].m_szName, "Effects") || !_stricmp(pData->m_pCategories[j].m_szName, "Peffects") || !_stricmp(pData->m_pCategories[j].m_szName, "ZGui"))
+                        {
+                            pData->m_pCategories[j].m_nVolume = nVolume;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// PC 0x0066B410
+void CExoSound::SetVoiceVolume(float fVolume)
+{
+    if (m_bAudioStarted)
+    {
+        m_fVoiceVolume = sqrtf(__min(__max(fVolume, 0.0f), 1.0f)) * 0.95f;
+        unsigned int i;
+        for (i = 0; i < m_nNumSoundBanks; i++)
+        {
+            CSoundBankData* pData = m_pSoundBanks[i].m_pData;
+            if (pData != NULL)
+            {
+                for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
+                {
+                    if (!_stricmp(pData->m_pCategories[j].m_szName, "Dialog"))
+                    {
+                        pData->m_pCategories[j].m_nVolume = (int)((1.0f - m_fVoiceVolume) * SOUND_VOLUME_MUTE);
+                        break;
+                    }
+                }
+            }
+        }
+        unsigned int nNumSoundSets = m_lSoundSets.num;
+        for (i = 0; i < nNumSoundSets; i++)
+        {
+            CSoundSet* pSoundSet = m_lSoundSets[i];
+            if (pSoundSet != NULL && pSoundSet->m_pSoundBank != NULL)
+            {
+                CSoundBankData* pData = pSoundSet->m_pSoundBank->m_pData;
+                if (pData != NULL)
+                {
+                    for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
+                    {
+                        if (!_stricmp(pData->m_pCategories[j].m_szName, "Dialog"))
+                        {
+                            pData->m_pCategories[j].m_nVolume = (int)((1.0f - m_fVoiceVolume) * SOUND_VOLUME_MUTE);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        unsigned int nNumVOSoundBanks = m_lVOSoundBanks.num;
+        for (i = 0; i < nNumVOSoundBanks; i++)
+        {
+            CVOSoundBank* pVOSoundBank = m_lVOSoundBanks[i];
+            if (pVOSoundBank != NULL && pVOSoundBank->m_pSoundBank != NULL)
+            {
+                CSoundBankData* pData = pVOSoundBank->m_pSoundBank->m_pData;
+                if (pData != NULL)
+                {
+                    for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
+                    {
+                        if (!_stricmp(pData->m_pCategories[j].m_szName, "Dialog"))
+                        {
+                            pData->m_pCategories[j].m_nVolume = (int)((1.0f - m_fVoiceVolume) * SOUND_VOLUME_MUTE);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// PC 0x0066B6F0
+void CExoSound::SetSliderVolume(float fVolume)
+{
+    if (m_bAudioStarted)
+    {
+        m_fSliderVolume = __min(__max(fVolume, 0.0f), 1.0f);
+        unsigned int i;
+        for (i = 0; i < m_nNumSoundBanks; i++)
+        {
+            CSoundBankData* pData = m_pSoundBanks[i].m_pData;
+            if (pData != NULL)
+            {
+                for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
+                {
+                    if (!_stricmp(pData->m_pCategories[j].m_szName, "VolumeSlider"))
+                    {
+                        pData->m_pCategories[j].m_nVolume = (int)((1.0f - m_fSliderVolume) * SOUND_VOLUME_MUTE);
+                        break;
+                    }
+                }
+            }
+        }
+        unsigned int nNumSoundSets = m_lSoundSets.num;
+        for (i = 0; i < nNumSoundSets; i++)
+        {
+            CSoundSet* pSoundSet = m_lSoundSets[i];
+            if (pSoundSet != NULL && pSoundSet->m_pSoundBank != NULL)
+            {
+                CSoundBankData* pData = pSoundSet->m_pSoundBank->m_pData;
+                if (pData != NULL)
+                {
+                    for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
+                    {
+                        if (!_stricmp(pData->m_pCategories[j].m_szName, "VolumeSlider"))
+                        {
+                            pData->m_pCategories[j].m_nVolume = (int)((1.0f - m_fSliderVolume) * SOUND_VOLUME_MUTE);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        unsigned int nNumVOSoundBanks = m_lVOSoundBanks.num;
+        for (i = 0; i < nNumVOSoundBanks; i++)
+        {
+            CVOSoundBank* pVOSoundBank = m_lVOSoundBanks[i];
+            if (pVOSoundBank != NULL && pVOSoundBank->m_pSoundBank != NULL)
+            {
+                CSoundBankData* pData = pVOSoundBank->m_pSoundBank->m_pData;
+                if (pData != NULL)
+                {
+                    for (unsigned int j = 0; j < pData->m_nNumCategories; j++)
+                    {
+                        if (!_stricmp(pData->m_pCategories[j].m_szName, "VolumeSlider"))
+                        {
+                            pData->m_pCategories[j].m_nVolume = (int)((1.0f - m_fSliderVolume) * SOUND_VOLUME_MUTE);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 // PC 0x0066F2F0
 BOOL CExoSound::Play2DOneShotCue(const CExoString& sCue, unsigned long nVariation)
@@ -655,354 +1003,6 @@ void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

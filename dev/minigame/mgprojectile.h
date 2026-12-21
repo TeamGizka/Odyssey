@@ -20,6 +20,7 @@ public:
     CMGProjectile();
 
     virtual bool IsProjectile() { return true; }
+    // PC 0x006866E0
     virtual CMGObject* GetNext() { return this + 1; }
     virtual void Activate() { CMGObject::Activate(); }
     virtual void Deactivate();
@@ -260,6 +261,7 @@ public:
 
     virtual CMGObject* GetNext() { return this + 1; }
     virtual void Update(float fDeltaTime);
+    // PC 0x00687FF0
     virtual bool TakeDamage(int nDamage) { return false; }
     virtual int Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam, CMGElement eElement);
 

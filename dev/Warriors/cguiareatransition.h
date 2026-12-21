@@ -18,7 +18,8 @@ public:
     CGuiAreaTransition(CManagerWarriors* pManager);
     virtual ~CGuiAreaTransition();
 
-    void SetAreaTransitionText(CExoLocString& lsText);
+    // PC 0x0047A290
+    void SetAreaTransitionText(CExoLocString& lsText) { m_lblAreaTrans.m_cText.m_cParams.SetText(lsText.GetString(0)); }
 
     CGuiLabel m_lblAreaTrans;               // +212
 };

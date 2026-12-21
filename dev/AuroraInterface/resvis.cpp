@@ -10,6 +10,7 @@ CResVIS::CResVIS()
 CResVIS::~CResVIS()
 {
 }
+// PC 0x00664DA0
 unsigned char* CResVIS::GetVISDataPtr()
 {
     return m_pVISData;

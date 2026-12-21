@@ -59,7 +59,11 @@ struct CSoundProperties
 {
     unsigned char m_pReserved0[20];         // +0, not named yet
     float m_fMaxDistance;                   // +20
-    unsigned char m_pReserved24[276];       // +24, not named yet
+    unsigned char m_pReserved24[244];       // +24, not named yet
+    int m_nCategory;                        // +268, -1 when it has none
+    int m_nVolume;                          // +272
+    int m_nVolumeChange;                    // +276, name inferred: added to the volume
+    unsigned char m_pReserved280[20];       // +280, not named yet
     int m_nPitch;                           // +300
     unsigned char m_pReserved304[20];       // +304, not named yet
     int m_nLoopCount;                       // +324
@@ -117,7 +121,8 @@ struct _PCSoundCue
 // A cue that waits for its time
 struct CSoundDelay
 {
-    unsigned char m_pReserved0[8];          // +0, not named yet
+    CSoundBank* m_pSoundBank;               // +0
+    CSoundSource* m_pSource;                // +4
     _PCSoundCue* m_pCue;                    // +8
 };
 
@@ -297,6 +302,15 @@ void SOUNDAPI_Pause(unsigned long nSound, int bPause);
 void SOUNDAPI_UpdateAllStreams();
 unsigned long SOUNDAPI_GetStatus(unsigned long nSound);
 void SOUNDAPI_LoadSoundFlags(unsigned long nFlags);
+// A vector as the sound library takes it
+struct _SOUND_VECTOR
+{
+    float x;                                // +0
+    float y;                                // +4
+    float z;                                // +8
+};
+
+void SOUNDAPI_Set3DListener(_SOUND_VECTOR vPosition, _SOUND_VECTOR vVelocity, _SOUND_VECTOR vFront, _SOUND_VECTOR vUp, double fDistanceFactor, double fDopplerFactor, double fRolloffFactor);
 void SOUNDAPI_Set3DListenerPos(float fX, float fY, float fZ);
 void SOUNDAPI_Set3DParam(unsigned long nSound, int nParam, float fX, float fY, float fZ, int nFlags);
 
@@ -389,6 +403,7 @@ public:
     void ActivateUpdateThread();
     void DeactivateUpdateThread();
     void SetListenerPosition(Vector vPosition);
+    void SetListenerOrientation(Vector vFront, Vector vUp);
     void SetListenerVolume(float fVolume);
     CSoundCueBank* GetSoundCueBank(const CExoString& sCue);
     void SetParameter(CSoundCue* pCue, CExoString sParameter, float fValue, unsigned short nTime);
@@ -411,6 +426,7 @@ public:
     // PC 0x004E5FA0
     void StartMusic() { SetMusicState(m_nMusicState, FALSE, FALSE); }
     void SetEnvironment(int nEnvironment);
+    void StartAudio();
     void SetSoundFXVolume(float fVolume);
     void SetMusicVolume(float fVolume);
     void SetSliderVolume(float fVolume);
@@ -444,7 +460,8 @@ public:
     int m_bUpdateThreadStopped;             // +0
     CSoundVoice m_aVoices[SOUND_NUM_VOICES]; // +4
     CExoArrayList<CSoundSource*> m_lMutedLoopingSources; // +516
-    unsigned char m_pReserved528[16];       // +528, not named yet
+    CExoArrayList<CSoundDelay*> m_lInterruptedCues; // +528, name inferred: played again when the audio starts
+    bool m_bRestartCues;                    // +540
     CExoArrayList<CSoundDelay*> m_lDelayedCues; // +544
     unsigned char m_pReserved556[4];        // +556, not named yet
     CExoArrayList<_PCSoundCue*> m_lReserved560; // +560, not named yet: these cues are not freed when they stop
@@ -454,13 +471,15 @@ public:
     int m_bAudioStarted;                    // +608
     unsigned char m_pReserved612[4];        // +612, not named yet
     Vector m_vListenerPosition;             // +616
-    unsigned char m_pReserved628[28];       // +628, not named yet
+    Vector m_vListenerFront;                // +628
+    Vector m_vListenerUp;                   // +640
+    unsigned char m_pReserved652[4];        // +652, not named yet
     float m_fListenerVolume;                // +656
     float m_fVoiceVolume;                   // +660
     float m_fSoundFXVolume;                 // +664
     float m_fMusicVolume;                   // +668
     float m_fSliderVolume;                  // +672
-    unsigned char m_pReserved676[4];        // +676, not named yet
+    float m_fMusicVolumeSetting;            // +676, as it was set, before it is scaled
     unsigned short m_nNormalMusicState;     // +680
     unsigned short m_nNextMusicState;       // +682
     unsigned char m_pReserved684[4];        // +684, not named yet
