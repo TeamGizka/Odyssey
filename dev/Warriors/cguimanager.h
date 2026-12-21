@@ -186,7 +186,7 @@ public:
     CGuiPanel* m_pPanel96;                  // +96, not named yet
     CGuiPanel* m_pPanel100;                 // +100, not named yet
     CGuiPanel* m_pPanel104;                 // +104, not named yet
-    CGuiPanel* m_pPanel108;                 // +108, the combat style selector (CPanelCombatStyleSelector1)
+    CPanelCombatStyleSelector1* m_pPanel108; // +108, the combat style selector
     CGuiPanel* m_pPanel112;                 // +112, not named yet
     CGuiPanel* m_pPanel116;                 // +116, not named yet
     CGuiPanel* m_pPanel120;                 // +120, not named yet
@@ -198,13 +198,6 @@ public:
     CInputTypeManager* m_pInputTypeManager; // +144
     unsigned int m_nHiddenInGameGUIs;       // +148
     CRoom* m_pSavedRoom;                    // +152
-};
-
-class CPanelImprovWeapon
-{
-public:
-    void ModValue(int nValue);
-    BOOL InitWeapon(CResRef cModel, unsigned long nWeapon, int nDuration);
 };
 
 inline void CManagerWarriors::ShowSplashScreens(const CResRef& c2DA)

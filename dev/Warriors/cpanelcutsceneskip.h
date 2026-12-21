@@ -8,12 +8,14 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "cgui.h"
+#include "cguicontrol.h"
+
+class CManagerWarriors;
 
 class CPanelCutsceneSkip : public CGuiPanel
 {
 public:
     CPanelCutsceneSkip(CManagerWarriors* pManager);
-    virtual ~CPanelCutsceneSkip();
 
     CGuiLabel m_lblXButton;                 // +212
     CGuiLabel m_lblXText;                   // +708

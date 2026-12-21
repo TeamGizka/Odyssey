@@ -1,19 +1,26 @@
 #ifndef _CPANELE3DISABLED_H_
 #define _CPANELE3DISABLED_H_
 
-#include "cgui.h"
-
 ///////////////////////////////////////////////////////////////////////////////
-//  CPanelE3Disabled
+//  cpanele3disabled.h
 //
-//  The notice over a page the demo builds do not allow: the declaration the
-//  in-game ring needs.
+//  The notice over a page the demo builds do not allow.
 ///////////////////////////////////////////////////////////////////////////////
+
+#include "cgui.h"
+#include "cguicontrol.h"
+
+class CManagerWarriors;
 
 class CPanelE3Disabled : public CGuiPanel
 {
 public:
+    CPanelE3Disabled(CManagerWarriors* pManager);
+
     void SetDescription(unsigned int nStrRef, int bShow);
+
+    CGuiLabel m_lblText;                    // +212
+    CGuiLabel m_lblDescription;             // +708
 };
 
 #endif

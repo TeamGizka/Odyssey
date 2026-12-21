@@ -188,7 +188,7 @@ public:
     virtual void ModifyStatBase(int nStat, int nAmount, int bForce);
     virtual void SetCombatState(int nCombatState);
     virtual BOOL GetUseCombatWalk();
-    virtual BOOL StyleSwitchProgression(int nStep, unsigned long nStyle, int bForce);
+    virtual void StyleSwitchProgression(int nStep, unsigned long nStyle, int bForce);
     virtual BOOL CanAffordStyleSwitch(int nStyle, int bForce);
     virtual CStyleDescriptor* GetCurrentStyleDescriptor();
     virtual int GetCharm();

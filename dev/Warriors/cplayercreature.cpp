@@ -49,8 +49,8 @@
 #include "ccombatanimation.h"
 #include "cguifade.h"
 #include "cpanelcurrenthenchman.h"
+#include "cpanelimprovweapon.h"
 #define PLAYER_MAX_JITTER_FRAMES 30
-
 // the status that keeps the explore button from using the selection
 #define STATUS_EXPLORE_DISABLED 68
 
@@ -8577,19 +8577,20 @@ void CPlayerCreature::LockCurrentHenchman(int bLock)
 }
 
 // PC 0x004ED730
-BOOL CPlayerCreature::StyleSwitchProgression(int nStep, unsigned long nStyle, int bForce)
+void CPlayerCreature::StyleSwitchProgression(int nStep, unsigned long nStyle, int bForce)
 {
-    BOOL bResult = CCreature::StyleSwitchProgression(nStep, nStyle, bForce);
+    CCreature::StyleSwitchProgression(nStep, nStyle, bForce);
     if (m_nTemporaryStyle)
     {
         g_pAppBase->m_pGuiManager->NewPanel(PANEL_IMPROV_WEAPON, 0);
         if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_IMPROV_WEAPON))
         {
-            return ((CPanelImprovWeapon*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_IMPROV_WEAPON))->InitWeapon(m_lStyles[nStep]->m_sReserved128.CStr(), m_lStyles[nStep]->m_nReserved120, m_nTemporaryStyleDuration);
+            ((CPanelImprovWeapon*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_IMPROV_WEAPON))->InitWeapon(m_lStyles[nStep]->m_sReserved128.CStr(), m_lStyles[nStep]->m_nReserved120, m_nTemporaryStyleDuration);
         }
-        return FALSE;
+
+
     }
-    return bResult;
+
 }
 
 // PC 0x004E6030

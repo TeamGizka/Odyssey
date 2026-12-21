@@ -23,6 +23,11 @@ public:
     virtual void PerformAction(unsigned char nSlot, int bForce);
     virtual CGuiExtent* GetStyleNameExtent();
     virtual void ShowStyleName(int bShow);
+    virtual void SetChiStyleGood(int bGood);
+    virtual void SetFocusStyleGood(int bGood);
+    virtual int GetTopOfStyleName();
+    virtual void ResyncToPlayer();
+    virtual void SetToImprovWeaponMode(int bImprovWeapon);
 
     static int m_showingCross;
 };

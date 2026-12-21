@@ -122,7 +122,7 @@ public:
     virtual unsigned char GetCurrentStyleLevel();
     virtual BOOL StartStyleSwitch(unsigned long nStyle, int bInstant, int bForce);
     virtual void FinishStyleSwitch(unsigned long nStyle);
-    virtual BOOL StyleSwitchProgression(int nStep, unsigned long nStyle, int bForce);
+    virtual void StyleSwitchProgression(int nStep, unsigned long nStyle, int bForce);
     virtual void SetCurrentStyleLevel(unsigned char nLevel);
     virtual BOOL CanAffordStyleSwitch(int nStyle, int bForce);
     virtual CStyleDescriptor* GetCurrentStyleDescriptor();

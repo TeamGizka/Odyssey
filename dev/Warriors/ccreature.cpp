@@ -1,6 +1,5 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  ccreature.cpp
-//
 //  The creatures of the game world.
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -44,6 +43,7 @@
 #include "../Aurora/partcollision.h"
 #include "ccombatinput.h"
 #include "carea.h"
+#include "cpanelimprovweapon.h"
 float CCREATURE_SUPERRUN_MULTIPLIER = 1.5f;
 void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
 

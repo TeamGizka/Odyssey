@@ -84,7 +84,8 @@ public:
     int m_bGamePaused;                      // +60
     int m_bPauseRequested;                  // +64
     int m_bUnpauseRequested;                // +68
-    unsigned char m_pReserved72[8];         // +72, not named yet
+    int m_bCombatPaused;                    // +72
+    int m_nReserved76;                      // +76, not named yet
     unsigned __int64 m_nFadeEndTime;        // +80
     unsigned char m_pReserved88[56];        // +88, not named yet
     int m_nRimBaseCamp;                     // +144, the henchmen rims to load behind the load screen

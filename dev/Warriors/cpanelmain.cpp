@@ -21,7 +21,7 @@
 #include "cobjectid.h"
 #include "../Aurora/aurgui.h"
 #include "../Aurora/aurrenderdx.h"
-
+#include "cpanelcombatstyleselector.h"
 // PC 0x00563630
 CGuiInputPanic::CGuiInputPanic(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
