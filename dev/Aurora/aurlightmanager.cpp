@@ -389,11 +389,12 @@ void LightManager::GetDiffuseLightColors(int nLights, Vector* pColors)
             nColor++;
         }
     }
-    for (; nColor < nLights; nColor++)
+    while (nColor < nLights)
     {
-        pColors[nColor].m_fX = 0.0f;
-        pColors[nColor].m_fY = 0.0f;
-        pColors[nColor].m_fZ = 0.0f;
+        Vector& vColor = pColors[nColor++];
+        vColor.m_fX = 0.0f;
+        vColor.m_fY = 0.0f;
+        vColor.m_fZ = 0.0f;
     }
 }
 // PC 0x0064C360

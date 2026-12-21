@@ -450,19 +450,19 @@ int CAurTextureBasic::GetTextureFormat()
 {
     if (!m_bCompressed && m_nTextureFormat == Aurora::TEXTURE_FORMAT_DXT1)
     {
+        int nFormat;
         if (m_nBPP == 4)
-        {
-            return m_nTextureFormat = Aurora::TEXTURE_FORMAT_RGBA;
-        }
+            nFormat = Aurora::TEXTURE_FORMAT_RGBA;
         else if (m_nBPP == 3)
-        {
-            return m_nTextureFormat = Aurora::TEXTURE_FORMAT_RGB;
-        }
+            nFormat = Aurora::TEXTURE_FORMAT_RGB;
         else
-            m_nTextureFormat = m_nBPP == 2 ? Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA : Aurora::TEXTURE_FORMAT_LUMINANCE;
+            nFormat = m_nBPP == 2 ? Aurora::TEXTURE_FORMAT_LUMINANCE_ALPHA : Aurora::TEXTURE_FORMAT_LUMINANCE;
+        m_nTextureFormat = nFormat;
     }
     return m_nTextureFormat;
 }
+//
+//
 // PC 0x005993E0
 void CAurTextureBasic::SetTextureFormat(Aurora::AuroraTextureFormats nFormat)
 {

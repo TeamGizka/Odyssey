@@ -100,18 +100,20 @@ bool PostProcessedVertexAlphasEqual(const float& fFirst, const float& fSecond)
 // PC 0x0061D490
 bool PostProcessedSkinVertexWeightsEqual(const SkinVertexWeight& first, const SkinVertexWeight& second)
 {
-    if (first.m_nWeights != second.m_nWeights ||
-        (first.m_nWeights > 0 && (stricmp(first.m_apBones[0], second.m_apBones[0]) != 0 ||
-                                  Squared(first.m_afWeights[0] - second.m_afWeights[0]) >= 0.0001f)) ||
-        (first.m_nWeights > 1 && (stricmp(first.m_apBones[1], second.m_apBones[1]) != 0 ||
-                                  Squared(first.m_afWeights[1] - second.m_afWeights[1]) >= 0.0001f)) ||
-        (first.m_nWeights > 2 && (stricmp(first.m_apBones[2], second.m_apBones[2]) != 0 ||
-                                  Squared(first.m_afWeights[2] - second.m_afWeights[2]) >= 0.0001f)) ||
-        (first.m_nWeights > 3 && (stricmp(first.m_apBones[3], second.m_apBones[3]) != 0 ||
-                                  Squared(first.m_afWeights[3] - second.m_afWeights[3]) >= 0.0001f)))
-    {
+    if (first.m_nWeights != second.m_nWeights)
         return false;
-    }
+    if (first.m_nWeights > 0 && (stricmp(first.m_apBones[0], second.m_apBones[0]) != 0 ||
+                                 Squared(first.m_afWeights[0] - second.m_afWeights[0]) >= 0.0001f))
+        return false;
+    if (first.m_nWeights > 1 && (stricmp(first.m_apBones[1], second.m_apBones[1]) != 0 ||
+                                 Squared(first.m_afWeights[1] - second.m_afWeights[1]) >= 0.0001f))
+        return false;
+    if (first.m_nWeights > 2 && (stricmp(first.m_apBones[2], second.m_apBones[2]) != 0 ||
+                                 Squared(first.m_afWeights[2] - second.m_afWeights[2]) >= 0.0001f))
+        return false;
+    if (first.m_nWeights > 3 && (stricmp(first.m_apBones[3], second.m_apBones[3]) != 0 ||
+                                 Squared(first.m_afWeights[3] - second.m_afWeights[3]) >= 0.0001f))
+        return false;
     return true;
 }
 

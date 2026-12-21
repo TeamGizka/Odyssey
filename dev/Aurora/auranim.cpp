@@ -1632,8 +1632,10 @@ void PartCloth::CalculateNormals()
     while (nIndex < pNode->m_lFaces.m_nCount)
     {
         MaxFace& cFace = pNode->m_lFaces[nIndex];
-        cFace.m_vNormal = GetFaceNormal(m_pPositions[cFace.m_anVertexIndices[1]], m_pPositions[cFace.m_anVertexIndices[2]],
-                                         m_pPositions[cFace.m_anVertexIndices[0]]);
+        Vector& vSecond = m_pPositions[cFace.m_anVertexIndices[1]];
+        Vector& vThird = m_pPositions[cFace.m_anVertexIndices[2]];
+        Vector& vFirst = m_pPositions[cFace.m_anVertexIndices[0]];
+        cFace.m_vNormal = GetFaceNormal(vSecond, vThird, vFirst);
         nIndex++;
     }
 
@@ -1657,7 +1659,9 @@ Vector PartCloth::GetFaceNormal(const Vector& vSecond, const Vector& vThird, con
     vFirstEdge = vSecond - vFirst;
     Vector vSecondEdge;
     vSecondEdge = vThird - vFirst;
-    return cross(vFirstEdge, vSecondEdge);
+    Vector vNormal;
+    vNormal = cross(vFirstEdge, vSecondEdge);
+    return vNormal;
 }
 
 // PC 0x00605E80
@@ -2461,10 +2465,6 @@ void GenericController::Control(Part* pPart, MdlNodeAnim* pNode, float fTime, fl
         }
     }
 }
-//
-//
-//
-//
 //
 //
 //

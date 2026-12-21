@@ -1085,7 +1085,6 @@ void RingDistortTextureController::Control()
     }
 }
 //
-//
 // PC 0x0061C860
 TextureController::TextureController(CAurTexture* pTexture)
     : m_lstChannelScale(), m_lstChannelTranslate(0)
@@ -1376,6 +1375,7 @@ void ArturoTextureController::ParseField(char* sField)
 // PC 0x0061D200
 void CycleTIDTextureController::ParseField(char* sField)
 {
+    bool& bLoop = m_bLoop;
     const char* sKeyword = firstword(sField);
 
     if (stricmp("fps", sKeyword) == 0)
@@ -1384,7 +1384,7 @@ void CycleTIDTextureController::ParseField(char* sField)
     }
     if (stricmp("loop", firstword(sField)) == 0)
     {
-        Parse(sField + 4, m_bLoop);
+        Parse(sField + 4, bLoop);
     }
     TextureController::ParseField(sField);
 }

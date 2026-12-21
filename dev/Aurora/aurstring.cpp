@@ -815,15 +815,11 @@ int StringGob::WrapLines(int nLine)
         {
             nBreak++;
         }
-        if (nBreak == 0)
+        if (nBreak == 0 && nLength != 0)
         {
-            if (nLength != 0)
-            {
-                return -1;
-            }
-            return 0;
+            return -1;
         }
-        if (nBreak == nLength || m_lstStrings.m_nCount == m_nMaxLength || !m_bTextWrapping)
+        if (nBreak == 0 || nBreak == nLength || m_lstStrings.m_nCount == m_nMaxLength || !m_bTextWrapping)
         {
             return 0;
         }
@@ -841,8 +837,8 @@ int StringGob::WrapLines(int nLine)
         else
         {
             CStringItem* pNext = m_lstStrings[nNext];
-            char* sOld = pNext->m_sString;
             int nCount = nLength - nBreak;
+            char* sOld = pNext->m_sString;
             int nOldLength = strlen(sOld);
             pNext->m_sString = new char[nOldLength + nCount + 1];
             pNext->m_sString[nOldLength + nCount] = 0;
@@ -857,6 +853,10 @@ int StringGob::WrapLines(int nLine)
         nCurrent = nNext;
     }
 }
+//
+//
+//
+//
 
 // PC 0x0064A8D0
 int StringGob::UnWrapLines(int nLine)
