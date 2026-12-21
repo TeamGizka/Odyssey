@@ -52,9 +52,9 @@ CTriggerGeometry::~CTriggerGeometry()
 // PC 0x004FE1B0
 BOOL CTriggerGeometry::Load(CResGFF* pRes, CResStruct* pStruct)
 {
-    BOOL bSuccess;
-    CResList cList;
     CResStruct cVertex;
+    CResList cList;
+    BOOL bSuccess;
 
     if (!pRes->GetList(&cList, pStruct, "Geometry"))
         return FALSE;

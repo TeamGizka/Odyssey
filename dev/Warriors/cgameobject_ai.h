@@ -107,7 +107,7 @@ public:
     // PC 0x00479AA0
     void SignalWait(int nSemaphoreCount) { if (m_nPlayerReplyAnimation > nSemaphoreCount) { m_nPlayerReplyAnimation -= nSemaphoreCount; } else { m_nPlayerReplyAnimation = 0; } }
     void AcquireVOSoundBank(const CExoString& sConversation) { g_pExoSound->AcquireVOSoundBank(sConversation, &m_pVOSoundBank); }
-    BOOL SaveActionQueue(CResGFF* pRes, CResStruct* pStruct);
+    void SaveActionQueue(CResGFF* pRes, CResStruct* pStruct);
     void SetUserDefinedEventNumber(int nEventNumber) { m_nUserDefinedEventNumber = nEventNumber; }
 
     void AddAction(

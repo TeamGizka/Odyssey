@@ -144,76 +144,76 @@ COleRecord* COleReader::ReadDirectory()
     }
 
     COleRecord* pRecord = (COleRecord*)malloc(sizeof(COleRecord));
-    if (pRecord == NULL)
+    if (pRecord != NULL)
     {
-        return NULL;
-    }
-    pRecord->m_pDirEntry = pEntry;
-    pRecord->m_nType = pEntry[0x42];
-    pRecord->m_pFile = m_pFile;
-    pRecord->m_nStartBlock = GetLong(0x74, pEntry);
-    pRecord->m_pBlocks = NULL;
+        pRecord->m_pDirEntry = pEntry;
+        pRecord->m_nType = pEntry[0x42];
+        pRecord->m_pFile = m_pFile;
+        pRecord->m_nStartBlock = GetLong(0x74, pEntry);
+        pRecord->m_pBlocks = NULL;
 
-    int i;
-    int nNameLength = (pEntry[0x40] | (pEntry[0x41] << 8)) / 2;
-    i = 0;
-    while (i < nNameLength)
-    {
-        pRecord->m_szName[i] = (char)pEntry[i * 2];
-        i++;
-    }
-    pRecord->m_szName[i] = '\0';
-    m_nPropCurrent++;
-
-    pRecord->m_nLength = GetLong(0x78, pEntry);
-    int nChainMaxLength = OLE_CHAIN_GROW_SIZE;
-    pRecord->m_nNumBlocks = 0;
-    pRecord->m_bBigBlock = pRecord->m_nLength >= OLE_BIG_BLOCK_MIN_SIZE || strcmp(pRecord->m_szName, "Root Entry") == 0;
-
-    long nChainCurrent = pRecord->m_nStartBlock;
-    if (nChainCurrent >= 0 && pRecord->m_nLength > 0 &&
-        nChainCurrent <= m_nFileLength / (pRecord->m_bBigBlock ? OLE_SECTOR_SIZE : OLE_SHORT_SECTOR_SIZE))
-    {
-        pRecord->m_pBlocks = (long*)malloc(nChainMaxLength * sizeof(long));
-        if (pRecord->m_pBlocks != NULL)
+        int i;
+        int nNameLength = (pEntry[0x40] | (pEntry[0x41] << 8)) / 2;
+        i = 0;
+        while (i < nNameLength)
         {
-            while (1)
+            pRecord->m_szName[i] = (char)pEntry[i * 2];
+            i++;
+        }
+        pRecord->m_szName[i] = '\0';
+        m_nPropCurrent++;
+
+        pRecord->m_nLength = GetLong(0x78, pEntry);
+        int nChainMaxLength = OLE_CHAIN_GROW_SIZE;
+        pRecord->m_nNumBlocks = 0;
+        pRecord->m_bBigBlock = pRecord->m_nLength >= OLE_BIG_BLOCK_MIN_SIZE || strcmp(pRecord->m_szName, "Root Entry") == 0;
+
+        long nChainCurrent = pRecord->m_nStartBlock;
+        if (nChainCurrent >= 0 && pRecord->m_nLength > 0 &&
+            nChainCurrent <= m_nFileLength / (pRecord->m_bBigBlock ? OLE_SECTOR_SIZE : OLE_SHORT_SECTOR_SIZE))
+        {
+            pRecord->m_pBlocks = (long*)malloc(nChainMaxLength * sizeof(long));
+            if (pRecord->m_pBlocks != NULL)
             {
-                pRecord->m_pBlocks[pRecord->m_nNumBlocks] = nChainCurrent;
-                if (++pRecord->m_nNumBlocks >= nChainMaxLength)
+                while (1)
                 {
-                    nChainMaxLength += OLE_CHAIN_GROW_SIZE;
-                    long* pNewChain = (long*)realloc(pRecord->m_pBlocks, nChainMaxLength * sizeof(long));
-                    if (pNewChain == NULL)
+                    pRecord->m_pBlocks[pRecord->m_nNumBlocks] = nChainCurrent;
+                    if (++pRecord->m_nNumBlocks >= nChainMaxLength)
+                    {
+                        nChainMaxLength += OLE_CHAIN_GROW_SIZE;
+                        long* pNewChain = (long*)realloc(pRecord->m_pBlocks, nChainMaxLength * sizeof(long));
+                        if (pNewChain == NULL)
+                        {
+                            break;
+                        }
+                        pRecord->m_pBlocks = pNewChain;
+                    }
+                    if (pRecord->m_bBigBlock)
+                    {
+                        nChainCurrent = GetLong(nChainCurrent * 4, m_pBBD);
+                    }
+                    else
+                    {
+                        nChainCurrent = GetLong(nChainCurrent * 4, m_pSBD);
+                    }
+                    if (nChainCurrent < 0 ||
+                        nChainCurrent >= (pRecord->m_bBigBlock ? m_nBBDNumBlocks * OLE_SECTOR_SIZE : m_nSBDNumber * OLE_SHORT_SECTOR_SIZE) / 4 ||
+                        (unsigned long)pRecord->m_nNumBlocks > pRecord->m_nLength / (pRecord->m_bBigBlock ? OLE_SECTOR_SIZE : OLE_SHORT_SECTOR_SIZE))
                     {
                         break;
                     }
-                    pRecord->m_pBlocks = pNewChain;
-                }
-                if (pRecord->m_bBigBlock)
-                {
-                    nChainCurrent = GetLong(nChainCurrent * 4, m_pBBD);
-                }
-                else
-                {
-                    nChainCurrent = GetLong(nChainCurrent * 4, m_pSBD);
-                }
-                if (nChainCurrent < 0 ||
-                    nChainCurrent >= (pRecord->m_bBigBlock ? m_nBBDNumBlocks * OLE_SECTOR_SIZE : m_nSBDNumber * OLE_SHORT_SECTOR_SIZE) / 4 ||
-                    (unsigned long)pRecord->m_nNumBlocks > pRecord->m_nLength / (pRecord->m_bBigBlock ? OLE_SECTOR_SIZE : OLE_SHORT_SECTOR_SIZE))
-                {
-                    break;
                 }
             }
         }
-    }
 
-    if (pRecord->m_nLength > (unsigned long)((pRecord->m_bBigBlock ? OLE_SECTOR_SIZE : OLE_SHORT_SECTOR_SIZE) * pRecord->m_nNumBlocks))
-    {
-        pRecord->m_nLength = (pRecord->m_bBigBlock ? OLE_SECTOR_SIZE : OLE_SHORT_SECTOR_SIZE) * pRecord->m_nNumBlocks;
+        if (pRecord->m_nLength > (unsigned long)((pRecord->m_bBigBlock ? OLE_SECTOR_SIZE : OLE_SHORT_SECTOR_SIZE) * pRecord->m_nNumBlocks))
+        {
+            pRecord->m_nLength = (pRecord->m_bBigBlock ? OLE_SECTOR_SIZE : OLE_SHORT_SECTOR_SIZE) * pRecord->m_nNumBlocks;
+        }
     }
     return pRecord;
 }
+//
 
 // PC 0x00665340
 int COleReader::Read(void* pData, int nSize, int nCount, COleRecord* pRecord)
