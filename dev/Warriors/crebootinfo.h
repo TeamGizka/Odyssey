@@ -8,6 +8,7 @@ extern int g_nE3Num;
 
 #define REBOOT_TYPE_NONE        0
 #define REBOOT_TYPE_END_GAME    1
+#define REBOOT_TYPE_RESTART     2
 #define REBOOT_TYPE_NEW_GAME    3
 #define REBOOT_TYPE_LOAD_GAME   4
 #define REBOOT_TYPE_MINIGAME    5
@@ -84,6 +85,9 @@ public:
         m_nType = nType;
     }
 
+    void SetScreenIndex(int nScreenIndex) { m_nScreenIndex = nScreenIndex; }
+    void SetMovieIndex(int nMovieIndex) { m_nMovieIndex = nMovieIndex; }
+
     int m_nType;                            // +0
     int m_nScreenIndex;                     // +4
     int m_nLoadMovie;                       // +8, the load movie shown behind the reboot
@@ -122,11 +126,11 @@ class CRebootInfoStartGame : public CRebootInfo
 {
 public:
     CRebootInfoStartGame()
-        : CRebootInfo(REBOOT_TYPE_NONE)
     {
         m_nBuildType = g_nE3Num;
     }
 
+    void SetGamepad(int nGamepad) { m_nGamepad = nGamepad; }
     int m_nGamepad;                         // +100
     int m_nBody;                            // +104
     int m_nMind;                            // +108

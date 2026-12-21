@@ -82,6 +82,10 @@ public:
     {
         m_sExitScript = sExitScript;
     }
+    void SetWorldMapArea(CExoString sArea)
+    {
+        m_sWorldMapArea = sArea;
+    }
 
     static int m_iCurrentTab;
 

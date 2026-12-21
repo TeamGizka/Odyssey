@@ -306,10 +306,10 @@ public:
 //
 //
 //
-//
-//
+extern int g_bArtistOverride;
+extern CResRef g_cOverrideLayout;
 // PC 0x00423B60
-inline CResRef* CArea::GetLayout() { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetLayout() Static CResObject NULL"); return &((CResArea*)m_pStaticCResObject)->m_cLayout; }
+inline CResRef* CArea::GetLayout() { if (g_bArtistOverride) { return &g_cOverrideLayout; } EXOASSERTMSG(m_pStaticCResObject, "CArea::GetLayout() Static CResObject NULL"); return &((CResArea*)m_pStaticCResObject)->m_cLayout; }
 //
 //
 //

@@ -749,7 +749,7 @@ public:
     {
         return m_cItemExtent.m_nWidth - 2 * m_nPadding;
     }
-    void SetPadding(int nPadding);
+    void SetPadding(int nPadding); void SetClipItems(int bClipItems) { m_bClipItems = bClipItems; } void SetAutoScroll(float fDelay, float fRepeat) { m_fAutoScrollRepeat = fRepeat; m_fAutoScrollDelay = fDelay; }
     void LoadProtoItem(CResGFF* pGFF, CResStruct& cStruct);
 
     int m_bMouseScrolling;

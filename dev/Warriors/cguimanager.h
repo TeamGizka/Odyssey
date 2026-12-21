@@ -247,6 +247,14 @@ public:
             m_pPanel120 = NULL;
         }
     }
+    void HidePlayerDeathPanel()
+    {
+        if (m_pPanels[PANEL_PLAYER_DEATH])
+        {
+            m_pPanels[PANEL_PLAYER_DEATH]->SetToBeDeleted(FALSE);
+            m_pPanels[PANEL_PLAYER_DEATH] = NULL;
+        }
+    }
     void NewKeyBoard(unsigned int nTitleStrRef);
     void DeleteKeyBoard();
     void ShowScoreBoard(int nBoard);
@@ -270,6 +278,7 @@ public:
     CGuiPanel* m_pPanel124;                 // +124, not named yet
     CGuiPanel* m_pPanel128;                 // +128, not named yet
     CGuiPanel* m_pPanel132;                 // +132, not named yet
+    int IsGameSceneSaved() { return m_bGameSceneSaved; }
     int m_bGameSceneSaved;                  // +136
     CGuiPanel** m_pPanels;                  // +140, NUM_PANEL_TYPES entries
     CInputTypeManager* m_pInputTypeManager; // +144

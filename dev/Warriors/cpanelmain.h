@@ -96,6 +96,17 @@ public:
 };
 
 ///////////////////////////////////////////////////////////////////////////////
+//  CGuiLabelHilightReply
+//
+//  A line the player can choose in the list of replies.
+///////////////////////////////////////////////////////////////////////////////
+class CGuiLabelHilightReply : public CGuiLabelHilight
+{
+public:
+    unsigned long m_nReplyIndex;            // +692
+};
+
+///////////////////////////////////////////////////////////////////////////////
 //  CPanelConversationReply
 ///////////////////////////////////////////////////////////////////////////////
 class CPanelConversationReply : public CGuiPanel
@@ -103,7 +114,9 @@ class CPanelConversationReply : public CGuiPanel
 public:
     enum ePanelSize
     {
-        PANEL_SIZE_SMALL = 0
+        PANEL_SIZE_SMALL = 0,
+        PANEL_SIZE_MEDIUM,
+        PANEL_SIZE_LARGE
     };
 
     CPanelConversationReply(CManagerWarriors* pManager);
@@ -121,6 +134,23 @@ public:
     void SetReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, unsigned long oidPlayer, unsigned long oidOwner, unsigned long nEntry, int bEndOfConversation);
     void ResizePanel(float fScale);
     void SetPanelSize(ePanelSize nPanelSize, float fScale);
+    int GetPanelSizeHeight()
+    {
+        int nHeight = 0;
+        switch (m_nPanelSize)
+        {
+        case PANEL_SIZE_SMALL:
+            nHeight = 0;
+            break;
+        case PANEL_SIZE_MEDIUM:
+            nHeight = 81;
+            break;
+        case PANEL_SIZE_LARGE:
+            nHeight = 121;
+            break;
+        }
+        return nHeight;
+    }
 
     CGuiListBox m_lbReplies;
     CGuiLabel m_lblArrowLeft;               // +1568
@@ -157,6 +187,29 @@ public:
     int m_nBottom;                          // +1704
     int m_nWidth;                           // +1708
     unsigned long m_oidSpeaker;             // +1712
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CPanelPlayerDeath
+//
+//  Shown when the player dies: load a game, load the last one or quit.
+///////////////////////////////////////////////////////////////////////////////
+class CPanelPlayerDeath : public CGuiPanel
+{
+public:
+    CPanelPlayerDeath(CManagerWarriors* pManager);
+
+    void OnSelectButton(CGuiControl* pControl, long nParam);
+    void OnLoadMR(CGuiControl* pControl, long nParam);
+    void OnBackButton(CGuiControl* pControl, long nParam);
+    void OnConfirmTitle(CGuiControl* pControl, long nParam);
+    void OnEnter(CGuiControl* pControl, long nParam);
+
+    CGuiLabel m_lblDeath;                   // +212
+    CGuiLabel m_lblDead;                    // +708
+    CGuiButton m_btnLoad;                   // +1204
+    CGuiButton m_btnReload;                 // +1912
+    CGuiButton m_btnQuit;                   // +2620
 };
 
 ///////////////////////////////////////////////////////////////////////////////
