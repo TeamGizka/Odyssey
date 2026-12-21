@@ -229,6 +229,22 @@ void CControllerRumble::Disable(bool bKeepRumble)
     m_bEnabled = FALSE;
 }
 
+// PC 0x00511370
+void CControllerRumble::StopMovieRumblePatterns()
+{
+    if (m_bEnabled && m_bMovieRumble)
+    {
+        int nInstance = m_lInstances.num;
+        while (nInstance > 0)
+        {
+            nInstance--;
+            if (m_lInstances[nInstance].m_nPattern >= m_nNumGamePatterns)
+                m_lInstances.DelIndex(nInstance);
+        }
+        m_bMovieRumble = FALSE;
+    }
+}
+
 // PC 0x005115D0
 BOOL CControllerRumble::PlayRumblePattern(int nPattern, int bRealTime, int bForce)
 {
@@ -267,6 +283,22 @@ BOOL CControllerRumble::PlayRumblePattern(int nPattern, int bRealTime, int bForc
     m_lInstances[nInstances].m_bJustStarted = TRUE;
     m_lInstances[nInstances].m_bRealTime = bRealTime;
     return TRUE;
+}
+
+// PC 0x00511780
+void CControllerRumble::PlayMovieRumblePatterns(CExoString sMovie)
+{
+    if (!m_bEnabled || sMovie.IsEmpty())
+        return;
+    m_bMovieRumble = TRUE;
+    sMovie = sMovie.UpperCase();
+    int nPattern = m_lPatterns.num;
+    while (nPattern > m_nNumGamePatterns)
+    {
+        nPattern--;
+        if (m_lPatterns[nPattern].m_sMovie == sMovie)
+            PlayRumblePattern(nPattern, FALSE, FALSE);
+    }
 }
 
 // PC 0x00511920

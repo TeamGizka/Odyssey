@@ -327,8 +327,32 @@ void ImmRenderVT::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, floa
     }
 }
 
+// PC 0x005940D0
+ImmRenderVTC::ImmRenderVTC()
+{
+    m_nStride = IMMRENDER_STRIDE_VTC;
+}
+
+// PC 0x005940F0
+ImmRenderVT::ImmRenderVT()
+{
+    m_nStride = IMMRENDER_STRIDE_VT;
+}
+
+// PC 0x00594110
+ImmRenderVT2::ImmRenderVT2()
+{
+    m_nStride = IMMRENDER_STRIDE_VT2;
+}
+
 // PC 0x00594130
 ImmRenderVT3::ImmRenderVT3()
 {
     m_nStride = IMMRENDER_STRIDE_VT3;
+}
+
+// PC 0x00594150
+ImmRenderVT4::ImmRenderVT4()
+{
+    m_nStride = IMMRENDER_STRIDE_VT4;
 }

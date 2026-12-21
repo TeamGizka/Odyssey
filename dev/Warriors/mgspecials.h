@@ -2,6 +2,9 @@
 #define _MGSPECIALS_H_
 
 #include "cgui.h"
+#include "cguicontrol.h"
+
+#define MGSPECIALS_NUM                  3
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CMGSpecials
@@ -17,6 +20,20 @@ public:
     void SetIndices(int* pnIndices);
     void SetScore(int nScore);
     void SetHighScore(int nScore);
+
+    CGuiLabel m_albSpecial[MGSPECIALS_NUM]; // +212
+    CGuiLabel m_lblName;                    // +1700, of the current special
+    CGuiLabel m_lblReserved2196;            // +2196, not named yet
+    CGuiLabel m_lblReserved2692;            // +2692, not named yet
+    CGuiLabel m_lblHighScore;               // +3188
+    CGuiLabel m_lblHighScoreShadow;         // +3684
+    CGuiLabel m_lblScore;                   // +4180
+    CGuiLabel m_lblScoreShadow;             // +4676
+    unsigned char m_pReserved5172[60];      // +5172, not named yet
+    int m_anIndices[MGSPECIALS_NUM];        // +5232, the weapon of each special
+    int m_nCurrent;                         // +5244
+    int m_nNumSpecials;                     // +5248
+    int m_nHighScore;                       // +5252
 };
 
 #endif

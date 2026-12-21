@@ -13,11 +13,16 @@
 #define IMMRENDER_STREAM_TEXCOORD2      5
 #define IMMRENDER_STREAM_TEXCOORD3      6
 
+#define IMMRENDER_STRIDE_VTC            24
+#define IMMRENDER_STRIDE_VT             20
+#define IMMRENDER_STRIDE_VT2            28
 #define IMMRENDER_STRIDE_VT3            36
+#define IMMRENDER_STRIDE_VT4            44
 
 class ImmRenderVTC : public ImmRender
 {
 public:
+    ImmRenderVTC();
     virtual void SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1);
     virtual void SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3);
     virtual void SetVertexDataDW(Aurora::AuroraStreamMode nMode, DWORD dwValue);
@@ -26,6 +31,7 @@ public:
 class ImmRenderVT : public ImmRender
 {
 public:
+    ImmRenderVT();
     virtual void SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1);
     virtual void SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3);
     virtual void SetVertexDataDW(Aurora::AuroraStreamMode nMode, DWORD dwValue) {}
@@ -34,6 +40,7 @@ public:
 class ImmRenderVT2 : public ImmRenderVT
 {
 public:
+    ImmRenderVT2();
     virtual void SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1);
 };
 
@@ -47,6 +54,7 @@ public:
 class ImmRenderVT4 : public ImmRenderVT
 {
 public:
+    ImmRenderVT4();
     virtual void SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1);
 };
 

@@ -14,6 +14,26 @@
 
 static char s_szIniFile[MAX_PATH];
 
+static HKEY s_hKey = NULL;
+
+// PC 0x00597DA0
+void CloseSettingsKey()
+{
+    if (s_hKey)
+    {
+        RegCloseKey(s_hKey);
+        s_hKey = NULL;
+    }
+}
+
+// PC 0x00597DC0
+void SettingsSerializer::GetGameDrive(char* sDrive)
+{
+    int nLength = strchr(s_szIniFile, '\\') - s_szIniFile + 1;
+    strncpy(sDrive, s_szIniFile, nLength);
+    sDrive[nLength] = 0;
+}
+
 // PC 0x00597E00
 void SettingsSerializer::WriteSetting(const char* sSection, const char* sName, const char* sValue, bool bUseRegistry)
 {

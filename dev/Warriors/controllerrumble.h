@@ -105,6 +105,8 @@ public:
     BOOL StopRumblePattern(int nPattern);
     void UpdateRumble(float fFrameTime, float fRealFrameTime);
     void Disable(bool bKeepRumble);
+    void PlayMovieRumblePatterns(CExoString sMovie);
+    void StopMovieRumblePatterns();
 
     CExoArrayList<CRumblePattern> m_lPatterns;      // +0
     CExoArrayList<CRumbleInstance> m_lInstances;    // +12

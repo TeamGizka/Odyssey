@@ -466,6 +466,14 @@ void InputSettings::GetActionName(int nAction, char* szName)
     }
 }
 
+// PC 0x00594500
+int InputSettings::GetJoystickSetting(int nAction)
+{
+    if (nAction >= 0 && nAction < NUM_JOYSTICK_ACTIONS)
+        return m_anJoystick[nAction];
+    return 0;
+}
+
 // PC 0x00594520
 const char* InputSettings::GetJoystickSettingName(int nAction)
 {
@@ -500,6 +508,14 @@ int InputSettings::GetDefaultJoystickSetting(int nAction)
             return s_aJoysticks[i].m_anSettings[nAction];
     }
     return s_aJoysticks[0].m_anSettings[nAction];
+}
+
+// PC 0x00594670
+void InputSettings::UpdateKeyState(unsigned char* pState)
+{
+    m_bMouseUpdated = TRUE;
+    memcpy(m_anLastKeyState, m_anKeyState, sizeof(m_anLastKeyState));
+    memcpy(m_anKeyState, pState, sizeof(m_anKeyState));
 }
 
 // PC 0x005946B0

@@ -67,7 +67,7 @@ public:
     const char* GetJoystickSettingName(int nAction);
     const char* GetJoystickActionName(int nAction);
     int GetDefaultJoystickSetting(int nAction);
-    void UpdateJoyState(DIJOYSTATE* pState);
+    void UpdateJoyState(DIJOYSTATE* pState); int GetJoystickSetting(int nAction); void UpdateKeyState(unsigned char* pState);
     void UpdateMouseState(DIMOUSESTATE* pState);
     int GetLastUsedDevice();
     int GetKeyState(int nAction);
