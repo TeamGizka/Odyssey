@@ -145,7 +145,7 @@ public:
     BOOL RestoreVisibilityGraph();
     BOOL PreloadRoom(CResRef& cRoom);
     BOOL UnloadRoom(CResRef& cRoom);
-    BOOL HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom);
+    CExoArrayList<CGroundPile*>& GetGroundPiles() { return m_lGroundPiles; } BOOL HandleHenchmenRims(int nBaseCamp, int nState, CAurRoom* pAuroraRoom);
 
     BOOL NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, CObjectId oidIgnore, int bIgnorePlayer, int bIgnoreHenchmen, CObjectId* pBlocker, int bTestOnly, CWalkHitInfo* pHitInfo);
     CRoom* GetRoom(const Vector& vPosition, CRoomSurfaceMeshHitInfo* pHitInfo, CRoom* pHint);

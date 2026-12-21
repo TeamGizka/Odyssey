@@ -31,9 +31,9 @@ public:
     static const char* RenderStateNames[MAX_RENDER_STATES];
     static const char* SamplerStateNames[MAX_SAMPLER_STATES];
     static const char* TextureStateNames[MAX_TEXTURE_STATES];
-    static DWORD RenderStateDefaults[MAX_RENDER_STATES];
-    static DWORD SamplerStateDefaults[MAX_SAMPLER_STATES];
-    static DWORD TextureStateDefaults[MAX_TEXTURE_STATES];
+    static const DWORD RenderStateDefaults[MAX_RENDER_STATES];
+    static const DWORD SamplerStateDefaults[MAX_SAMPLER_STATES];
+    static const DWORD TextureStateDefaults[MAX_TEXTURE_STATES];
 };
 //
 //

@@ -80,7 +80,7 @@ public:
     int operator==(const CGameEffect& cEffect) const;
 
     int GetInteger(int nStorageLocation);
-    void SetInteger(int nStorageLocation, int nValue);
+    void SetInteger(int nStorageLocation, int nValue); void SetUnblockable(int bUnblockable) { if (bUnblockable) { m_nSubType |= SUBTYPE_MAGICAL; } else { m_nSubType &= ~SUBTYPE_MAGICAL; } } // PC 0x00423B00
     float GetFloat(int nStorageLocation);
     void SetFloat(int nStorageLocation, float fValue);
     const CObjectId& GetObjectID(int nStorageLocation);

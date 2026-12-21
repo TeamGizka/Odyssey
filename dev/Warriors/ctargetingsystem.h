@@ -33,7 +33,7 @@ class CGameObject;
 class CTargetingSystem
 {
 public:
-    CTargetingSystem();
+    CTargetingSystem(); void SetTarget(CObjectId oidTarget, unsigned short nTargetType);
 
     void Init(CCreature* pCreature);
     BOOL UnlockTarget();
@@ -52,6 +52,7 @@ public:
     BOOL ShareSameCombatAreas(CCreature* pFirst, CCreature* pSecond);
     int IsValidSubAreaCombatTarget(CCreature* pTarget, int bCheckArea);
     void ResolveTargettingChanges();
+    void FindNewTargetForPlayer(class CPlayerCreature* pPlayer);
 
     CObjectId m_oidTarget;                  // +0
     unsigned short m_nTargetType;           // +4

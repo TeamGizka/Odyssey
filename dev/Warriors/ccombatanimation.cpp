@@ -654,6 +654,49 @@ void CCombatAnimation::HandleLastAnimationOnQueue(int nAnimation, int bTransitio
     }
 }
 
+// PC 0x00440E00
+void CCombatAnimation::RemoveStuntModel(int nStyle)
+{
+    CExoString sStuntModel;
+    CAnimBase* pAnimBase = m_pCreature->GetAnimBase();
+    if (pAnimBase && nStyle >= 0)
+    {
+        sStuntModel = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr();
+        Gob* pModel = pAnimBase->GetModel(255);
+        CCombat* pCombat = g_pAppBase->GetCombat();
+        if (pModel)
+        {
+            if (pModel->IsAddInAnimationLoaded(sStuntModel.CStr()))
+            {
+                pModel->RemoveAddInAnimations(sStuntModel.CStr());
+                pCombat->m_pCombatStyles->RemoveStuntModel(nStyle);
+            }
+            if (!m_pCreature->m_nCombatState)
+            {
+                pModel->SetForceAnimate(false);
+            }
+        }
+        pModel = pAnimBase->GetModel(254);
+        if (pModel)
+        {
+            if (pModel->IsAddInAnimationLoaded(sStuntModel.CStr()))
+            {
+                pModel->RemoveAddInAnimations(sStuntModel.CStr());
+                pCombat->m_pCombatStyles->RemoveStuntModel(nStyle);
+            }
+            if (!m_pCreature->m_nCombatState)
+            {
+                pModel->SetForceAnimate(false);
+            }
+        }
+        m_pCreature->RemoveStyleRIM(nStyle);
+        if (m_lReserved832.Contains(nStyle))
+        {
+            m_lReserved832.Remove(nStyle);
+        }
+    }
+}
+
 // PC 0x00440FD0
 void CCombatAnimation::Reset(int bResetQueue, int bResetMeta)
 {

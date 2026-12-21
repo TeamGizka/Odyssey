@@ -1093,5 +1093,6 @@ inline int CCreature::GetAutoBalance() { EXOASSERTMSG(m_pStaticCResObject, "CCre
 
 inline const CResRef& CCreature::GetConversation() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetConversation() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_cConversation; }// PC 0x00404FB0
 inline BOOL CCreature::IsBadlyInjured() { return (float)(int)m_fHealth / GetHealthBase() < 0.3f; }
+inline void CTargetingSystem::SetTarget(CObjectId oidTarget, unsigned short nTargetType) { m_oidTarget = oidTarget; m_nTargetType = nTargetType; m_pCreature->ReorientToCombatTarget(NULL, TRUE, FALSE); }
 
 #endif

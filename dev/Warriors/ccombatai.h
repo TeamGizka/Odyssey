@@ -50,7 +50,7 @@ public:
     int SetAttackPattern(int nPattern);
     int SetAvoidState(int nState, int bAvoid);
     BOOL GetIsMoving(int bIncludeRotate);
-    void CleanMovementVariables();
+    void CleanMovementVariables(); BOOL ShouldMoveToPowerUp();
     int FindTargetOrientation(Vector vTarget, Vector vPosition, int bSideOnly);
     void MoveCloser(float fDistance);
     void MoveAway(float fDistance);

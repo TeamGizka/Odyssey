@@ -56,7 +56,7 @@ public:
     int m_bShowOpponentChi;                 // +140
     int m_nDeathEffect;                     // +144
     int m_nDeathEffectParameter;            // +148
-    int m_nReserved152;                     // +152, not named yet
+    int m_nStuntModelCount;                 // +152, how many creatures hold the stunt model
     CResRef m_cModelRims;                   // +156
     CResRef m_cVFXRims;                     // +172
 };

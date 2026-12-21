@@ -15,6 +15,7 @@
 #include "cgameobject.h"
 #include "cplayercreature.h"
 #include "cstatuslist.h"
+#include "carea.h"
 
 // How long a creature waits for its path, in seconds, and the player
 #define PATHFINDING_WAIT_DELAY              0.3f
@@ -136,6 +137,60 @@ int CCreature::AIActionCastSpell(CAIActionNode* pNode)
     return ACTION_COMPLETE;
 }
 
+// PC 0x004D12D0
+int CCreature::AIActionSetFacing(CAIActionNode* pNode)
+{
+    if (GetStatus(STATUS_STUNNED) || GetStatus(STATUS_KNOCKED_DOWN))
+    {
+        return ACTION_FAILED;
+    }
+    unsigned long oidTarget = (unsigned long)pNode->m_apParam[0];
+    int bClockwise = (int)pNode->m_apParam[1];
+    int bFirstTime = (int)pNode->m_apParam[2];
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
+    if (!pTarget)
+    {
+        return ACTION_FAILED;
+    }
+    if (pTarget->GetArea() != GetArea())
+    {
+        return ACTION_FAILED;
+    }
+    Vector vTarget = pTarget->GetPosition();
+    const Vector& vPosition = GetPosition();
+    Vector vDirection(vTarget.m_fX - vPosition.m_fX, vTarget.m_fY - vPosition.m_fY, 0.0f);
+    if (magnitude(vDirection) < FACING_POINT_TOLERANCE)
+    {
+        return ACTION_COMPLETE;
+    }
+    if (bFirstTime)
+    {
+        if (!SetOrientation(normalize(vDirection), FALSE, bClockwise, FACING_POINT_ANGLE))
+        {
+            if (!GetAnimBase() || !GetAnimBase()->GetModel(255))
+            {
+                return ACTION_COMPLETE;
+            }
+            GetAnimBase()->GetModel(255)->ForceSingleFrameAnimate();
+        }
+        pNode->m_apParam[2] = NULL;
+        return ACTION_IN_PROGRESS;
+    }
+    if (GetStatus(STATUS_SCRIPTED_MOVE_HOLD))
+    {
+        if (m_nTurnAnimation == 0xFFFF)
+        {
+            return ACTION_IN_PROGRESS;
+        }
+        if (GetAnimBase() && GetAnimBase()->GetModel(255))
+        {
+            GetAnimBase()->GetModel(255)->ForceSingleFrameAnimate();
+            return ACTION_IN_PROGRESS;
+        }
+    }
+    return ACTION_COMPLETE;
+}
+
 // PC 0x004D14E0
 int CCreature::AIActionChangeFacingPoint(CAIActionNode* pNode)
 {
@@ -168,6 +223,47 @@ int CCreature::AIActionChangeFacingPoint(CAIActionNode* pNode)
             GetAnimBase()->GetModel(255)->ForceSingleFrameAnimate();
         }
         return ACTION_IN_PROGRESS;
+    }
+    return ACTION_COMPLETE;
+}
+
+// PC 0x004D1660
+int CCreature::AIActionCheckMoveAwayFromLocation(CAIActionNode* pNode)
+{
+    if (GetStatus(STATUS_STUNNED) || GetStatus(STATUS_KNOCKED_DOWN))
+    {
+        return ACTION_FAILED;
+    }
+    Vector vLocation(0.0f, 0.0f, 0.0f);
+    CArea* pArea = GetArea();
+    if (!pArea)
+    {
+        return ACTION_FAILED;
+    }
+    vLocation.m_fX = *(float*)&pNode->m_apParam[0];
+    vLocation.m_fY = *(float*)&pNode->m_apParam[1];
+    vLocation.m_fZ = *(float*)&pNode->m_apParam[2];
+    int bRun = (int)pNode->m_apParam[3];
+    float fRange = *(float*)&pNode->m_apParam[4];
+    int bStraightLine = (int)pNode->m_apParam[5];
+    int nMoveAnimation = -1;
+    if (pNode->m_nNumParams >= 7)
+    {
+        nMoveAnimation = (int)pNode->m_apParam[6];
+    }
+    if (magnitude(m_cPositional.m_vPosition - vLocation) <= fRange)
+    {
+        Vector vDestination = pArea->ComputeAwayVector(m_cPositional.m_vPosition, vLocation, fRange, GetPersonalSpace(), m_oidSelf.m_nId);
+        unsigned short nGroupId = pNode->m_nGroupId;
+        if (GetCGameObject_AI())
+        {
+            GetCGameObject_AI()->AddActionToFront(ACTION_CHECKMOVEAWAYFROMLOCATION, nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &vLocation.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &vLocation.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &vLocation.m_fZ, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &bStraightLine, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
+        }
+        if (vDestination != m_cPositional.m_vPosition)
+        {
+            AddMoveToPointActionToFront(pNode->m_nGroupId, vDestination, 0xFFFFFFFF, bRun, 0.0f, 0.0f, nMoveAnimation, -1);
+        }
+        AddPathfindingWaitActionToFront(pNode->m_nGroupId);
     }
     return ACTION_COMPLETE;
 }

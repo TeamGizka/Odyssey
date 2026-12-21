@@ -20,6 +20,11 @@
 #include "cattractmode.h"
 #include "cguimanager.h"
 #include "cpanelmain.h"
+#include "cpanelamulet2.h"
+#include "controllerrumble.h"
+#include "cfloatymanager.h"
+#include "canimbase.h"
+#include "cgameobject_visualeffects.h"
 #include "cpanelplayerstatus.h"
 #include "cpanelloadingscreen.h"
 #include "cpanelhideload.h"
@@ -60,9 +65,13 @@
 
 #define STUNNED_SATURATION          0.4f
 
+// How often the rims of the henchmen are looked at behind the load screen
+#define HENCHMEN_RIM_INTERVAL       0.5f
+
 #define STATUS_FOCUS                18
 #define STATUS_COMBAT_INPUT         5
 
+extern int WindowActive;
 extern int g_bBeginScene;
 extern int g_bDrawThisFrame;
 extern bool g_ShuttingDown;
@@ -81,6 +90,7 @@ static Vector s_vSepiaColor(0.753f, 0.465f, 0.262f);
 static Vector s_vFocusColor(1.0f, 1.0f, 1.0f);
 static Vector s_vFocusScale(1.0f, 1.0f, 1.0f);
 static int s_nDemoReboot = 0;
+static float s_fHenchmenRimTime = 0.0f;
 
 // PC 0x00408F90
 void CAppBase::SetLastWorldMapDestination(CExoString sDestination)
@@ -273,6 +283,46 @@ void CAppBase::SetRebootInfo(CRebootInfo* pRebootInfo, int bImmediate)
 BOOL CAppBase::IsJadeMasterSave(const CExoString& sSaveName)
 {
     return strnicmp(sSaveName.CStr(), MASTER_SAVE_PREFIX, MASTER_SAVE_PREFIX_LENGTH) == 0;
+}
+
+// PC 0x00409940
+int CAppBase::HandlePotentialRebootLoadScreen()
+{
+    if (m_pRebootInfo)
+    {
+        switch (m_pRebootInfo->m_nType)
+        {
+            case REBOOT_TYPE_NEW_GAME:
+            case REBOOT_TYPE_LOAD_GAME:
+                if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) == NULL)
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(30);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(2);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(m_pRebootInfo->m_nScreenIndex);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(m_pRebootInfo->m_nMovieIndex, FALSE);
+                UpdateScreen(FALSE, TRUE);
+                break;
+            case REBOOT_TYPE_END_GAME:
+                if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) == NULL)
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(2);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(m_pRebootInfo->m_nScreenIndex);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(m_pRebootInfo->m_nMovieIndex, FALSE);
+                UpdateScreen(FALSE, TRUE);
+                break;
+            case REBOOT_TYPE_MINIGAME:
+                if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN) == NULL)
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(9);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(m_pRebootInfo->m_nScreenIndex);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(m_pRebootInfo->m_nMovieIndex, FALSE);
+                UpdateScreen(FALSE, TRUE);
+                break;
+        }
+    }
+    return 0;
 }
 
 // PC 0x00409DE0
@@ -586,6 +636,91 @@ void CAppBase::DeactivateAttractMode()
     m_bAttractMode = FALSE;
     m_pMoviePlayer->RemoveInputClass();
     ResetIdleTime();
+}
+
+// PC 0x0040C140
+void CAppBase::UpdateCombatPaused()
+{
+    if (RenderSystem::CheckDevice() && WindowActive && m_bCombatPaused)
+    {
+        CPlayerCreature* pPlayer = GetCampaign()->GetPlayerCreature();
+        if (pPlayer->m_nReserved4480 && !pPlayer->m_pCamTransitionManager->m_pOrbitCamera->m_bActive)
+        {
+            pPlayer->m_pCamTransitionManager->EndTransition();
+            pPlayer->m_nReserved4480 = 0;
+        }
+
+        CObjectStorage* pStorage = GetCampaign();
+        unsigned int nArea = GetCampaign()->GetActiveArea()->GetId().GetIndex();
+        unsigned int nIndex = 0;
+        for (CCreature* pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pStorage->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
+        {
+            if (pCreature->m_nCombatState && pCreature->GetAnimBase() && pCreature->GetAnimBase()->GetModel(255))
+            {
+                pCreature->GetAnimBase()->GetModel(255)->SetForceAnimate(false);
+                if (pCreature->GetAnimBase()->GetModel(254))
+                    pCreature->GetAnimBase()->GetModel(254)->SetForceAnimate(false);
+                if (pCreature->GetCGameObject_VisualEffects())
+                    pCreature->GetCGameObject_VisualEffects()->UpdateVisualEffectsList();
+                pCreature->GetAnimBase()->GetModel(255)->SetForceAnimate(true);
+                if (pCreature->GetAnimBase()->GetModel(254))
+                    pCreature->GetAnimBase()->GetModel(254)->SetForceAnimate(true);
+            }
+        }
+
+        nIndex = 0;
+        for (CGameObject* pPlaceable = pStorage->GetElementAt(nArea, OBJECT_TYPE_PLACEABLE, nIndex); pPlaceable; pPlaceable = pStorage->GetElementAt(nArea, OBJECT_TYPE_PLACEABLE, ++nIndex))
+        {
+            if (pPlaceable->GetCGameObject_VisualEffects())
+                pPlaceable->GetCGameObject_VisualEffects()->UpdateVisualEffectsList();
+        }
+
+        CFloatyManager().Update();
+        GetCombat()->CombatCameraUpdate();
+    }
+}
+
+// PC 0x0040C3B0
+void CAppBase::UpdateGamePaused()
+{
+    m_nReserved76 = 0;
+    if (RenderSystem::CheckDevice())
+    {
+        CAurCamera* pCamera = GetCampaign()->m_pCamera;
+        HandleInputPanic();
+        ProcessInput();
+        while (g_lControlsToDelete.num)
+        {
+            delete g_lControlsToDelete[0];
+            g_lControlsToDelete.DelIndex(0);
+        }
+        UpdateCombatPaused();
+        if (g_pExoSound)
+            g_pExoSound->Update(pCamera, FALSE);
+        if (m_pControllerRumble)
+            m_pControllerRumble->UpdateRumble(0.0f, 0.0f);
+        if (pCamera)
+            pCamera->AnimateExternal(m_fFrameTime);
+
+        if (m_fHideLoadTime >= 0.0f)
+        {
+            BOOL bLoading = FALSE;
+            s_fHenchmenRimTime += m_fFrameTime;
+            m_fHideLoadTime -= m_fFrameTime;
+            if (g_pAppBase->GetCampaign() && g_pAppBase->GetCampaign()->GetActiveArea() && s_fHenchmenRimTime > HENCHMEN_RIM_INTERVAL)
+            {
+                bLoading = g_pAppBase->GetCampaign()->GetActiveArea()->HandleHenchmenRims(m_nRimBaseCamp, m_nRimState, NULL);
+                s_fHenchmenRimTime = 0.0f;
+            }
+            if (m_fHideLoadTime < 0.0f)
+            {
+                if (bLoading)
+                    HideLoad(3.0f, m_bGamePaused, m_bHideLoadShown);
+                else
+                    HideLoad(-1.0f, TRUE, TRUE);
+            }
+        }
+    }
 }
 
 // PC 0x0040E6C0

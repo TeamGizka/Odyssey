@@ -16,6 +16,7 @@ class CCreature;
 class CCombatAnimation
 {
 public:
+    void RemoveStuntModel(int nStyle);
     void NotifyAnimationDone(char* szAnimation, int bTransition);
     void StartStyleSwitchAnimations(unsigned int nStyle, unsigned char nStyleLevel, unsigned int nStyleIndex, int bInstant);
     void ResetExcludingMeta(int bResetQueue, int bResetMeta);

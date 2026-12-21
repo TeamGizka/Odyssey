@@ -1,6 +1,7 @@
 #ifndef _EXOSOUND_H_
 #define _EXOSOUND_H_
 
+class CAurCamera;
 #include "exobase.h"
 #include "../Math3D/math3d.h"
 #include "../Warriors/cobjectid.h"
@@ -451,7 +452,7 @@ public:
     void PlayCutsceneAudio(const CExoString& sSoundCue);
     void UnacquireSoundSet(CSoundSet** ppSoundSet);
     void AcquireSoundSet(const CExoString& sSoundSet, CSoundSet** ppSoundSet);
-    void DoXACTWork();
+    void DoXACTWork(); void Update(CAurCamera* pCamera, int bPaused);
     void ActivateUpdateThread();
     void DeactivateUpdateThread();
     void SetListenerPosition(Vector vPosition);

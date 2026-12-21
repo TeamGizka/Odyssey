@@ -35,6 +35,21 @@ public:
     }
 
     int Reset();
+    // PC 0x0043F360
+    BOOL RemoveStuntModel(unsigned int nStyle)
+    {
+        if (m_cStyleTree.GetStyleGroup(nStyle))
+        {
+            CStyleGroup* pStyleGroup = m_cStyleTree.GetStyleGroup(nStyle);
+            pStyleGroup->m_nStuntModelCount--;
+            if (pStyleGroup->m_nStuntModelCount > 0)
+            {
+                return TRUE;
+            }
+            pStyleGroup->m_nStuntModelCount = 0;
+        }
+        return FALSE;
+    }
     CStyleTreeStorage* GetStyleTree() { return &m_cStyleTree; }
     int DoMoveLookup(unsigned int nInput, int nPreviousMove, int nCharge, int bRelease, int* pnAnimation, CPlayerCreature* pCreature);
     void UpdateCombo(int nButton);

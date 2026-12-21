@@ -27,6 +27,10 @@
 #include "ccollisionmesh.h"
 #include "ccrusteffect.h"
 #include "ccombatdamage.h"
+#include "cgroundpile.h"
+
+// How far a creature goes for a power up
+#define POWERUP_RANGE           20.0f
 
 // The intelligence levels of rank.2da (the flags of STATUS_ATTACK_OPENING)
 #define COMBATAI_INTELLIGENCE_LOW       3
@@ -1502,6 +1506,36 @@ void CCombatAI::Rotate(float fDistance, int bLeft)
 // TODO 0x0043B760 CCombatAI::MoveAwayFromClosestCreature()
 
 // TODO 0x0043BA20 CCombatAI::ShouldMoveToPowerUp()
+
+// PC 0x0043BA20
+BOOL CCombatAI::ShouldMoveToPowerUp()
+{
+    BOOL bMoved = FALSE;
+    if (m_pCreature->m_bPowerUpWanted == TRUE && !m_bMovingToPosition && m_afBaseProbabilities[3] > 0.0f)
+    {
+        CExoArrayList<CGroundPile*>* plGroundPiles = &g_pAppBase->GetCampaign()->GetActiveArea()->m_lGroundPiles;
+        Vector vDistance(0.0f, 0.0f, 0.0f);
+        for (int i = 0; i < plGroundPiles->num; i++)
+        {
+            if ((*plGroundPiles)[i]->m_bActive == TRUE && (*plGroundPiles)[i]->m_bUseableByNPC)
+            {
+                Vector vPosition = (*plGroundPiles)[i]->m_cPositional.m_vPosition;
+                vDistance = vPosition - m_pCreature->m_cPositional.m_vPosition;
+                if (fastmag(vDistance) < POWERUP_RANGE)
+                {
+                    if (GetIsMoving(TRUE))
+                    {
+                        CleanMovementVariables();
+                    }
+                    MoveToPosition(vPosition, FindTargetOrientation(vPosition, m_pCreature->m_cPositional.m_vOrientation, FALSE));
+                    bMoved = TRUE;
+                    break;
+                }
+            }
+        }
+    }
+    return bMoved;
+}
 
 // PC 0x0043BC00
 BOOL CCombatAI::WithinTargetRange()

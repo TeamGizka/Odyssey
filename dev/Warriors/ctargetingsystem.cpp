@@ -259,6 +259,36 @@ void CTargetingSystem::CheckForChangesInStatus()
     }
 }
 
+// PC 0x0046FB20
+void CTargetingSystem::FindNewTargetForPlayer(CPlayerCreature* pPlayer)
+{
+    CCreature* pClosest = NULL;
+    float fClosest = FLT_MAX;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
+    unsigned int nArea = pCampaign->GetActiveArea()->GetId().GetIndex();
+    unsigned int nIndex = 0;
+    for (CCreature* pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
+    {
+        if (pCreature != m_pCreature && !pCreature->GetStatus(STATUS_STUNNED) && !pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+        {
+            if ((pCreature->m_cTargetingSystem.m_oidLastTarget == CObjectId::INVALID_OID || pCreature->m_cTargetingSystem.m_oidLastTarget == g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId()) &&
+                !pCreature->GetStatus(STATUS_HELPLESS) && !pCreature->GetStatus(STATUS_POISON_HELPLESS) && pCreature->IsValidCombatTarget(pPlayer))
+            {
+                float fDistance = fastmag(pCreature->m_cPositional.m_vPosition - pPlayer->m_cPositional.m_vPosition);
+                if (fDistance < fClosest)
+                {
+                    fClosest = fDistance;
+                    pClosest = pCreature;
+                }
+            }
+        }
+    }
+    if (pClosest)
+    {
+        pClosest->m_cTargetingSystem.SetTarget(pPlayer->GetId(), 2);
+    }
+}
+
 // PC 0x0046FCC0
 BOOL CTargetingSystem::IsValidTargetClass(CCreature* pTarget)
 {

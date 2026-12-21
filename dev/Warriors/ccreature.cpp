@@ -17411,6 +17411,46 @@ void CCreature::ModifyStat(int nStat, float fAmount)
     }
 }
 
+// PC 0x004CD0E0
+void CCreature::ResolveCastSpellEffects(int nSpell, CObjectId oidTarget, int nAnimation, int nStyle)
+{
+    if (nAnimation != -1 && nStyle != -1)
+    {
+        int nTargetType = 0;
+        g_pRules->Get2DArrays()->Get2DA(TWODA_SPELLS)->GetINTEntry(nSpell, "TargetType", &nTargetType);
+        if (nTargetType == 0)
+        {
+            if (oidTarget == CObjectId::INVALID_OID)
+            {
+                int bSelectTarget = FALSE;
+                g_pRules->Get2DArrays()->Get2DA(TWODA_SPELLS)->GetINTEntry(nSpell, "SelectTarget", &bSelectTarget);
+                if (bSelectTarget)
+                {
+                    oidTarget = GetClosestTarget();
+                }
+            }
+            CCombatCD::ApplyAllDamageEffectsWork(m_oidSelf, oidTarget, nAnimation, nStyle, -1, TRUE, Vector(0.0f, 0.0f, 0.0f), 0, 0, 0, 0, TRUE);
+        }
+        else if (nTargetType == 1)
+        {
+            if (!ExecuteScriptedMoveEffect())
+            {
+                CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffectByAnimation(nAnimation, nStyle);
+                if (pEffect)
+                {
+                    pEffect->SetCreator(m_oidSelf);
+                    pEffect->m_nSpellId = nStyle;
+                    pEffect->SetUnblockable(g_pAppBase->GetCombat()->GetMoveBreaksSlam(nAnimation, nStyle) || m_cStatusList.HasStatus(STATUS_UNBLOCKABLE));
+                    pEffect->SetObjectID(0, oidTarget);
+                    pEffect->SetObjectID(1, m_oidSelf);
+                    ApplyEffect(pEffect, FALSE, FALSE);
+                    ResolveHarmonicCombos(oidTarget, nAnimation, nStyle);
+                }
+            }
+        }
+    }
+}
+
 // PC 0x004CD300
 void CCreature::CancelCombat(int bForce)
 {

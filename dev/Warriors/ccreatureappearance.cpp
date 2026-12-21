@@ -174,6 +174,33 @@ BOOL CCreatureAppearance::CreateSpawnCrust(int nAppearance)
     return FALSE;
 }
 
+// PC 0x00450880
+int CCreatureAppearance::InitShadowSets(int nAppearance)
+{
+    Gob* pModel = m_pAnimBase->GetModel(255);
+    if (!pModel)
+    {
+        return FALSE;
+    }
+    CExoString sShadowModel;
+    C2DA* pAppearanceTable = g_pRules->Get2DArrays()->GetAppearanceTable();
+    if (!pAppearanceTable)
+    {
+        return FALSE;
+    }
+    if (!pAppearanceTable->GetFLOATEntry(nAppearance, "ShadowScale", &m_fVisualEffectScale))
+    {
+        m_fVisualEffectScale = 1.0f;
+    }
+    pAppearanceTable->GetCExoStringEntry(nAppearance, "ShadowModel", &sShadowModel);
+    m_cSkeleton = sShadowModel;
+    if (m_cSkeleton.IsValid())
+    {
+        pModel->GraftShadowModel(sShadowModel.CStr());
+    }
+    return EnableFullShadows();
+}
+
 // PC 0x00451670
 float CCreatureAppearance::GetHeadHeightOffset()
 {

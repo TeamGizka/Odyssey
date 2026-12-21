@@ -70,7 +70,7 @@ CStyleGroup::CStyleGroup()
     m_bShowOpponentChi = FALSE;
     m_nDeathEffect = 0;
     m_nDeathEffectParameter = 0;
-    m_nReserved152 = 0;
+    m_nStuntModelCount = 0;
     m_nType = STYLE_TYPE_UNUSED;
 }
 
