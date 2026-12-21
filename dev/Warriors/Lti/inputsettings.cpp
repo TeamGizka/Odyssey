@@ -342,7 +342,7 @@ static const char* s_aszButtonNames[NUM_BUTTON_NAMES] =
 // The controller in use, a row of g_aJoysticks.
 int g_nJoystick = -1;
 // The two triggers of the controller share one axis.
-bool g_bSharedTriggers;
+bool bIs360Controller;
 
 // The offset in DIJOYSTATE of a setting read from the file.
 static __forceinline int StrToDIJ(const char* szSetting)
@@ -521,7 +521,7 @@ void InputSettings::UpdateKeyState(unsigned char* pState)
 // PC 0x005946B0
 void InputSettings::UpdateJoyState(DIJOYSTATE* pState)
 {
-    if (g_bSharedTriggers)
+    if (bIs360Controller)
     {
         if (pState->lZ > 100)
             pState->rgbButtons[10] = 0x80;
@@ -824,7 +824,7 @@ void InputSettings::LoadJoystick(char* szJoystick)
         }
     }
     if (g_nJoystick == JOYSTICK_XBOX360 || g_nJoystick == JOYSTICK_XBOX360_B)
-        g_bSharedTriggers = true;
+        bIs360Controller = true;
     strcpy(m_szJoystick, szJoystick);
     for (int nAction = 0; nAction < NUM_JOYSTICK_ACTIONS; nAction++)
     {

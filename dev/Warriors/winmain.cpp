@@ -19,20 +19,40 @@
 #include "../Aurora/aurgui.h"
 #include "../Aurora/aurstring.h"
 #include "../Aurora/aurrenderdx.h"
+#include "Lti/RenderSystem.h"
+#include "Lti/SettingsSerializer.h"
 
 #define MILLISECONDS_PER_SECOND     1000
 
 #define CLEAR_ALL                   (D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL)
 
+// The screen the panels are laid out for
+#define GUI_SCREEN_WIDTH            640
+#define GUI_SCREEN_HEIGHT           480
+#define SCREEN_WIDTH_1152           1152
+
+struct LtiDebugMemDelta;
+struct _EXCEPTION_POINTERS;
+
 void AurRenderStrings();
+void AllowAccessibilityShortcutKeys(bool bAllow);
+__declspec(noreturn) void PlayGame();
+bool LtiDebug_EnableAllocLogging(bool bEnable);
+bool LtiDebug_SetMemAllocDeltas(LtiDebugMemDelta* pDeltas);
+void LtiDebug_Init();
+void LtiDebug_Shutdown();
+int LtiDebug_ExceptionFilter(_EXCEPTION_POINTERS* pPointers);
+void CloseSettingsKey();
+
+extern float g_fFontScale;
 
 CAppBase* g_pAppBase = NULL;
 CRules* g_pRules = NULL;
 CExoSound* g_pExoSound = NULL;
 CAurScene* g_pScene = NULL;
 HWND g_hWnd = NULL;
-int g_nScreenWidth = 640;
-int g_nScreenHeight = 480;
+int g_nScreenWidth = GUI_SCREEN_WIDTH;
+int g_nScreenHeight = GUI_SCREEN_HEIGHT;
 float g_ScrXScale = 1.0f;
 float g_ScrYScale = 1.0f;
 int g_bBeginScene = 0;
@@ -40,10 +60,12 @@ int g_bDrawThisFrame = 1;
 bool g_ShuttingDown = false;
 unsigned __int64 g_nCurrentUpdate = 0;
 CExoString g_strArtOverrideINI;
+HANDLE hMutex = NULL;
+HINSTANCE g_hInst = NULL;
 
-static STICKYKEYS s_cStickyKeys = { sizeof(STICKYKEYS), 0 };
-static TOGGLEKEYS s_cToggleKeys = { sizeof(TOGGLEKEYS), 0 };
-static FILTERKEYS s_cFilterKeys = { sizeof(FILTERKEYS), 0 };
+STICKYKEYS g_StartupStickyKeys = { sizeof(STICKYKEYS), 0 };
+TOGGLEKEYS g_StartupToggleKeys = { sizeof(TOGGLEKEYS), 0 };
+FILTERKEYS g_StartupFilterKeys = { sizeof(FILTERKEYS), 0 };
 
 // PC 0x004A3450
 int GetPerfTime()
@@ -104,27 +126,27 @@ void AllowAccessibilityShortcutKeys(bool bAllow)
 {
     if (bAllow)
     {
-        SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &s_cStickyKeys, 0);
-        SystemParametersInfo(SPI_SETTOGGLEKEYS, sizeof(TOGGLEKEYS), &s_cToggleKeys, 0);
-        SystemParametersInfo(SPI_SETFILTERKEYS, sizeof(FILTERKEYS), &s_cFilterKeys, 0);
+        SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &g_StartupStickyKeys, 0);
+        SystemParametersInfo(SPI_SETTOGGLEKEYS, sizeof(TOGGLEKEYS), &g_StartupToggleKeys, 0);
+        SystemParametersInfo(SPI_SETFILTERKEYS, sizeof(FILTERKEYS), &g_StartupFilterKeys, 0);
     }
     else
     {
-        STICKYKEYS cStickyKeys = s_cStickyKeys;
+        STICKYKEYS cStickyKeys = g_StartupStickyKeys;
         if ((cStickyKeys.dwFlags & SKF_STICKYKEYSON) == 0)
         {
             cStickyKeys.dwFlags &= ~SKF_HOTKEYACTIVE;
             cStickyKeys.dwFlags &= ~SKF_CONFIRMHOTKEY;
             SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &cStickyKeys, 0);
         }
-        TOGGLEKEYS cToggleKeys = s_cToggleKeys;
+        TOGGLEKEYS cToggleKeys = g_StartupToggleKeys;
         if ((cToggleKeys.dwFlags & TKF_TOGGLEKEYSON) == 0)
         {
             cToggleKeys.dwFlags &= ~TKF_HOTKEYACTIVE;
             cToggleKeys.dwFlags &= ~TKF_CONFIRMHOTKEY;
             SystemParametersInfo(SPI_SETTOGGLEKEYS, sizeof(TOGGLEKEYS), &cToggleKeys, 0);
         }
-        FILTERKEYS cFilterKeys = s_cFilterKeys;
+        FILTERKEYS cFilterKeys = g_StartupFilterKeys;
         if ((cFilterKeys.dwFlags & FKF_FILTERKEYSON) == 0)
         {
             cFilterKeys.dwFlags &= ~FKF_HOTKEYACTIVE;
@@ -132,4 +154,82 @@ void AllowAccessibilityShortcutKeys(bool bAllow)
             SystemParametersInfo(SPI_SETFILTERKEYS, sizeof(FILTERKEYS), &cFilterKeys, 0);
         }
     }
+}
+
+// PC 0x004A53B0
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine, int nCmdShow)
+{
+    LtiDebug_EnableAllocLogging(false);
+    LtiDebug_SetMemAllocDeltas(NULL);
+    SettingsSerializer::Init("JadeEmpire");
+    SystemParametersInfo(SPI_GETSTICKYKEYS, sizeof(STICKYKEYS), &g_StartupStickyKeys, 0);
+    SystemParametersInfo(SPI_GETTOGGLEKEYS, sizeof(TOGGLEKEYS), &g_StartupToggleKeys, 0);
+    SystemParametersInfo(SPI_GETFILTERKEYS, sizeof(FILTERKEYS), &g_StartupFilterKeys, 0);
+
+    // The game runs on the first processor only
+    OSVERSIONINFO cVersion;
+    cVersion.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
+    BOOL bResult = GetVersionEx(&cVersion);
+    if (bResult && cVersion.dwPlatformId == VER_PLATFORM_WIN32_NT && cVersion.dwMajorVersion >= 4)
+    {
+        DWORD nProcessMask;
+        DWORD nSystemMask;
+        bResult = GetProcessAffinityMask(GetCurrentProcess(), &nProcessMask, &nSystemMask);
+        if (bResult && (nProcessMask & 1))
+            SetProcessAffinityMask(GetCurrentProcess(), 1);
+    }
+
+    g_nScreenWidth = SettingsSerializer::GetSetting("Render", "ScrW", GUI_SCREEN_WIDTH, false, true);
+    g_nScreenHeight = SettingsSerializer::GetSetting("Render", "ScrH", GUI_SCREEN_HEIGHT, false, true);
+    g_ScrXScale = g_nScreenWidth / 640.0f;
+    g_ScrYScale = g_nScreenHeight / 480.0f;
+    if (g_nScreenHeight <= 480)
+        g_fFontScale = 0.89f;
+    else if (g_nScreenHeight <= 600)
+        g_fFontScale = 0.85f;
+    else if (g_nScreenHeight <= 800 && g_nScreenWidth != SCREEN_WIDTH_1152)
+        g_fFontScale = 0.75f;
+    else
+        g_fFontScale = 0.7f;
+
+    if (!FindWindow("JadeEmpPC", "Jade Empire"))
+    {
+        g_hInst = hInstance;
+        AllowAccessibilityShortcutKeys(false);
+        RECT cScreen;
+        cScreen.top = 0;
+        cScreen.left = 0;
+        cScreen.right = RenderSystem::r_settings.m_nWidth;
+        cScreen.bottom = RenderSystem::r_settings.m_nHeight;
+        RenderSystem::Log("WinMain.cpp SET #3!!!\n");
+        if (!ClipCursor(&cScreen))
+            RenderSystem::Log("Unable to set the clip cursor rect! (%i)", GetLastError());
+        if (SettingsSerializer::GetSetting("Game", "LogExceptions", TRUE, false, true))
+        {
+            LtiDebug_Init();
+            __try
+            {
+                PlayGame();
+            }
+            __except (LtiDebug_ExceptionFilter(GetExceptionInformation()))
+            {
+            }
+            LtiDebug_Shutdown();
+            RenderSystem::Log("WinMain.cpp NULL #5!!!\n");
+            if (!ClipCursor(NULL))
+                RenderSystem::Log("Unable to reset the clip cursor rect! (%i)", GetLastError());
+            ReleaseCapture();
+            AllowAccessibilityShortcutKeys(true);
+            while (ShowCursor(TRUE) < 0)
+                ;
+            if (hMutex)
+                ReleaseMutex(hMutex);
+            CloseSettingsKey();
+        }
+        else
+        {
+            PlayGame();
+        }
+    }
+    return 0;
 }

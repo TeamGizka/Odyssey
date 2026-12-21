@@ -59,8 +59,8 @@
 
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
-extern int g_bMiniGameLoaded;
-extern int g_bMiniGameRunning;
+int g_bMiniGameLoaded = FALSE;
+int g_bMiniGameRunning = FALSE;
 
 CMiniGame* g_pMiniGame = NULL;
 float g_fMiniGameShipSpeedBase = 0.0f;

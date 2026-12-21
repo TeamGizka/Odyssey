@@ -37,7 +37,7 @@ extern "C" DWORD WINAPI XInputSetState(DWORD dwUserIndex, XINPUT_VIBRATION* pVib
 extern int WindowActive;
 extern bool g_bDxScreenshot;
 extern bool g_ShuttingDown;
-extern int g_bKeyboardLocked;
+extern int entertext;
 
 unsigned char* g_KeyState;
 DIMOUSESTATE* g_MouseState;
@@ -65,7 +65,7 @@ int CXbGamepad::GetState(int nPort, bool bGUI)
     if (m_pKeyboard)
     {
     memcpy(&m_cLastState, &m_cState, sizeof(m_cState));
-    if (m_pKeyState != NULL && !g_bKeyboardLocked)
+    if (m_pKeyState != NULL && !entertext)
     {
         g_KeyState = m_pKeyState;
         memset(&m_cState, 0, sizeof(m_cState));

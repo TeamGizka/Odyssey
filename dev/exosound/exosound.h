@@ -591,9 +591,11 @@ class CSoundSource
 public:
     CSoundSource();
 
-    virtual void UpdateMaxDistance(float fMaxDistance);
+    // PC 0x006767D0
+    virtual void UpdateMaxDistance(float fMaxDistance) { m_fMaxDistance = fMaxDistance; }
     virtual void AddSoundCue(CSoundCue* pCue);
-    virtual CSoundCue* GetSoundCue(unsigned long nCue);
+    // PC 0x006767E0
+    virtual CSoundCue* GetSoundCue(unsigned long nCue) { return m_pSoundCue; }
     virtual void RemoveSoundCue(unsigned long nCue);
     virtual void StopAllCues(int bImmediate);
     virtual ~CSoundSource();

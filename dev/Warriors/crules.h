@@ -96,8 +96,8 @@ public:
     CTwoDimArrays();
     ~CTwoDimArrays();
 
-    void Load2DArrays();
-    void Unload2DArrays();
+    BOOL Load2DArrays();
+    BOOL Unload2DArrays();
 
     C2DA* Get2DA(int n2DA);
     C2DA* GetVisualEffectTable() { return m_l2DAs[TWODA_VISUALEFFECTS]; }

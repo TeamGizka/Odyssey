@@ -22,7 +22,7 @@ static HANDLE s_hThread;
 static DWORD s_dwThreadId;
 
 // PC 0x005954B0
-void LtiDebug_InitSymbols()
+void LtiDebug_Init()
 {
     s_hProcess = GetCurrentProcess();
     s_hThread = GetCurrentThread();
@@ -161,4 +161,8 @@ int LtiDebug_ExceptionFilter(_EXCEPTION_POINTERS* pPointers)
     RenderSystem::Log("Stack Dump:\n");
     LtiDebug_DumpStack();
     return pPointers->ExceptionRecord->ExceptionCode == LTI_EXCEPTION_CODE ? EXCEPTION_CONTINUE_EXECUTION : EXCEPTION_CONTINUE_SEARCH;
+}
+
+void LtiDebug_Shutdown()
+{
 }

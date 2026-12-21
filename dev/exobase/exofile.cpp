@@ -869,10 +869,10 @@ void CExoFile::ReadAsync(void* pData)
 //
 //
 //
-//
-//
-//
-//
+void CExoFile::ReadAsync(void* pData, unsigned int nSize, unsigned int nCount)
+{
+}
+
 // PC 0x0065B930
 int CExoFile::ReadAsyncComplete(int bWait)
 {

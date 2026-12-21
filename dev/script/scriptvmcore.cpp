@@ -7,7 +7,7 @@
     (((p)[2] << 8) & 0x0000ff00) + ((p)[3] & 0x000000ff))
 #define VM_CODE_SHORT(p) ((short)((((p)[0] << 8) & 0xff00) + ((p)[1] & 0x00ff)))
 
-const int g_nScriptLogFile = 0;
+
 
 // PC 0x00693EE0
 CVirtualMachineScript::CVirtualMachineScript()

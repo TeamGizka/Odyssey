@@ -14,8 +14,11 @@ char returnvalue[1024];
 int ConsoleFuncs_num = 0;
 int g_nHistoryPosition = 0;
 bool g_bKeepHistory = false;
+extern "C"
+{
 void* (*AurGetResource)(char*, char*, int*, unsigned short*) = 0;
 void (*AurReleaseResource)(void*, int, unsigned short) = 0;
+}
 List<char*> g_listHistory;
 List<OpenResource*> Resources;
 // PC 0x00613900

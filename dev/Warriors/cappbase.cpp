@@ -74,6 +74,8 @@ int Kiosk = 0;
 int CoverMount = 0;
 int gUsingDVD = 0;
 
+bool g_PrevJadeTimeout = false;
+
 static float s_fSepiaSaturation = 0.18f;
 static Vector s_vSepiaColor(0.753f, 0.465f, 0.262f);
 static Vector s_vFocusColor(1.0f, 1.0f, 1.0f);

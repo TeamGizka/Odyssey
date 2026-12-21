@@ -16,6 +16,15 @@ int CResRef::s_nCurBufferIndex = 0;
 
 FILE* g_pResourceLoadLog = NULL;
 
+// PC 0x00654D20
+CResRef::CResRef()
+{
+    for (unsigned int i = 0; i < 16; ++i)
+    {
+        m_resRef[i] = 0;
+    }
+}
+
 // PC 0x00654D40
 CResRef::CResRef(unsigned char* pResRef, unsigned char nLength)
 {
@@ -44,6 +53,11 @@ CResRef::CResRef(const CExoString& sString)
 CResRef::CResRef(char* pString)
 {
     *this = pString;
+}
+
+CResRef::CResRef(unsigned char* pResRef)
+{
+    *this = pResRef;
 }
 
 // PC 0x00654E20
@@ -216,20 +230,6 @@ CResRef CResRef::operator=(const CExoString& sString)
     return *this;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

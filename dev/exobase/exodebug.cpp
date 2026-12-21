@@ -6,6 +6,10 @@
 // The debug object keeps one slot per log file; Jade opens none of them.
 #define EXODEBUG_LOG_FILE_COUNT 6
 
+// The log files by number; 2 to 5 have no name in the binaries
+extern const int g_nScriptLogFile = 0;
+extern const int g_nExoResManLogFile = 1;
+
 // PC 0x005A3290
 void CExoDebug::Warning(int nLine, char* sFile, const char* sMessage)
 {
@@ -13,6 +17,10 @@ void CExoDebug::Warning(int nLine, char* sFile, const char* sMessage)
 
 // PC 0x0059F580
 void CExoDebug::WriteToLogFile(CExoString& sText, int nFile)
+{
+}
+
+void CExoDebug::FlushLogFile(int nFile)
 {
 }
 

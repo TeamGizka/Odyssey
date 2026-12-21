@@ -1764,7 +1764,7 @@ CPanelControllerDisplay::CPanelControllerDisplay(CManagerWarriors* pManager)
                 char szText[128];
                 memset(szText, 0, sizeof(szText));
                 if (stricmp(m_cSettings.GetJoystickSettingName(16), "-") == 0 ||
-                    stricmp(m_cSettings.GetJoystickSettingName(17), "-") == 0 || g_bSharedTriggers)
+                    stricmp(m_cSettings.GetJoystickSettingName(17), "-") == 0 || bIs360Controller)
                 {
                     strcpy(szText, m_cSettings.GetJoystickSettingName(18));
                 }
@@ -2489,7 +2489,7 @@ void CPanelControllerDisplay::SetNextShowMode()
                         char szText[128];
                         memset(szText, 0, sizeof(szText));
                         if (stricmp(m_cSettings.GetJoystickSettingName(16), "-") == 0 ||
-                            stricmp(m_cSettings.GetJoystickSettingName(17), "-") == 0 || g_bSharedTriggers)
+                            stricmp(m_cSettings.GetJoystickSettingName(17), "-") == 0 || bIs360Controller)
                         {
                             strcpy(szText, m_cSettings.GetJoystickSettingName(18));
                         }
@@ -2535,7 +2535,7 @@ void CPanelControllerDisplay::SetNextShowMode()
                         char szText[128];
                         memset(szText, 0, sizeof(szText));
                         if (stricmp(m_cSettings.GetJoystickSettingName(16), "-") == 0 ||
-                            stricmp(m_cSettings.GetJoystickSettingName(17), "-") == 0 || g_bSharedTriggers)
+                            stricmp(m_cSettings.GetJoystickSettingName(17), "-") == 0 || bIs360Controller)
                         {
                             strcpy(szText, m_cSettings.GetJoystickSettingName(18));
                         }
@@ -3442,7 +3442,7 @@ void CPanelControllerDisplay::OnSetDefault(CGuiControl* pControl, long nParam)
             char szText[128];
             memset(szText, 0, sizeof(szText));
             if (stricmp(m_cSettings.GetJoystickSettingName(16), "-") == 0 ||
-                stricmp(m_cSettings.GetJoystickSettingName(17), "-") == 0 || g_bSharedTriggers)
+                stricmp(m_cSettings.GetJoystickSettingName(17), "-") == 0 || bIs360Controller)
             {
                 strcpy(szText, m_cSettings.GetJoystickSettingName(18));
             }

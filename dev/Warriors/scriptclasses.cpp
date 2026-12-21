@@ -15,6 +15,10 @@ CScriptLocation::CScriptLocation()
     m_oidArea = -1;
 }
 
+CScriptLocation::~CScriptLocation()
+{
+}
+
 // PC 0x004784E0
 void CScriptLocation::CopyScriptLocation(CScriptLocation* pLocation)
 {

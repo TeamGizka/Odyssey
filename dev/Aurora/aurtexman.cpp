@@ -64,12 +64,26 @@ bool g_bModeIsDynamic = true;
 bool g_bTexturesInitialized = 0;
 int texcurrentframe = 0;
 
+static unsigned char* NoProcessedRaster(char* sName, int* pnWidth, int* pnHeight, char* pnEncoding, int* pnCompressedSize,
+                                        int* pnDataSize, int* pnTXISize, int* pnTextureType, float* pfAlphaBlending,
+                                        float* pfBumpMapScale, char* pnMipMapCount)
+{
+    return 0;
+}
+
+static int NoProcessedRasterHeader(char* sName, int* pnWidth, int* pnHeight, char* pnEncoding, int* pnDataSize,
+                                   int* pnTextureType, float* pfAlphaBlending, float* pfBumpMapScale, char* pnMipMapCount)
+{
+    return 0;
+}
+
 extern "C"
 {
 unsigned char* (*AurGetRaster)(char*, int*, int*, int*) = ImageRead;
 int (*AurGetRasterHeader)(char*, int*, int*, int*) = ImageReadHeader;
 void (*AurReleaseRaster)(void*, int, int, bool, bool, bool) = 0;
-unsigned char* (*AurGetProcessedRaster)(char*, int*, int*, char*, int*, int*, int*, int*, float*, float*, char*) = 0;
+unsigned char* (*AurGetProcessedRaster)(char*, int*, int*, char*, int*, int*, int*, int*, float*, float*, char*) = NoProcessedRaster;
+int (*AurGetProcessedRasterHeader)(char*, int*, int*, char*, int*, int*, float*, float*, char*) = NoProcessedRasterHeader;
 }
 int g_bNoMipMaps = 0;
 int countbinds = 0;

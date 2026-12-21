@@ -65,8 +65,31 @@ static char* GetDefaultResourceImagePath()
     return AURORA_DEFAULT_RESOURCE_IMAGE_PATH;
 }
 Model* BinaryFindModel(char* sName);
-extern int (*AurRemoveResourceImageFile)(char*);
+
+static int NoResourceImageFile(char* sName)
+{
+    return 0;
+}
+
+static int NoAddResourceImageFile(char* sName, int nPriority)
+{
+    return 0;
+}
+
+static unsigned int NoResourceImageFileSize(char* sName)
+{
+    return 0;
+}
+
+extern "C"
+{
 char* (*AurGetResourceImagePath)() = GetDefaultResourceImagePath;
+int (*AurAddResourceImageFile)(char*, int) = NoAddResourceImageFile;
+int (*AurRemoveResourceImageFile)(char*) = NoResourceImageFile;
+int (*AurGetResourceImageFileState)(char*) = NoResourceImageFile;
+int (*AurResourceImageFileExists)(char*) = NoResourceImageFile;
+unsigned int (*AurGetResourceImageFileSize)(char*) = NoResourceImageFileSize;
+}
 // PC 0x005E52A0
 void Scene::EnableAnimations()
 {

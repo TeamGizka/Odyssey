@@ -345,3 +345,7 @@ BOOL CSoundBank::ActivateSoundAndWaveBanks()
     }
     return TRUE;
 }
+
+void CSoundBank::UnRegisterCutsceneNotification(unsigned int nCue)
+{
+}

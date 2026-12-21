@@ -63,8 +63,8 @@ __declspec(dllimport) long __stdcall BinkDX9SurfaceType(void* pSurface);
 
 unsigned long SOUNDAPI_GetDirectSound();
 extern bool g_ShuttingDown;
-extern int nWidth;
-extern int nHeight;
+extern int g_nScreenWidth;
+extern int g_nScreenHeight;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  The resources of the frame
@@ -615,8 +615,8 @@ static void DrawMovieFrame(int nLeft, HBINK pBink, int nTop, int nFrameWidth, in
     RECT cWindow;
     cWindow.left = 0;
     cWindow.top = 0;
-    cWindow.right = nWidth;
-    cWindow.bottom = nHeight;
+    cWindow.right = g_nScreenWidth;
+    cWindow.bottom = g_nScreenHeight;
     cScreen.left = nLeft;
     cScreen.top = nTop;
     cScreen.right = nLeft + nFrameWidth;
@@ -726,9 +726,9 @@ int CExoMoviePlayer::RenderFrame(int bLoop, int nLeft, int nTop, int nFrameWidth
         if (nTop < 0)
             nTop = 0;
         if (nFrameWidth <= 0)
-            nFrameWidth = nWidth;
+            nFrameWidth = g_nScreenWidth;
         if (nFrameHeight <= 0)
-            nFrameHeight = nHeight;
+            nFrameHeight = g_nScreenHeight;
         return UpdateBink(bLoop, nLeft, nTop, nFrameWidth, nFrameHeight);
     }
     return FALSE;

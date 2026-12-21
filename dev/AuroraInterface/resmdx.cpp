@@ -29,3 +29,23 @@ int CResMDX::OnResourceFreed()
     m_pMDXData = 0;
     return 1;
 }
+int CResMDX::OnResourceServiced()
+{
+    unsigned char* pData;
+
+    pData = (unsigned char*)m_pResource;
+    if (pData == NULL)
+    {
+        return 0;
+    }
+
+    if (m_bServiced != 0)
+    {
+        return 1;
+    }
+
+    m_nMDXSize = m_nSize;
+    m_pMDXData = pData;
+    m_bServiced = 1;
+    return 1;
+}

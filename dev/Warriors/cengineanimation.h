@@ -56,7 +56,7 @@ public:
     CEngineAnimation(int nBlendType, float fTime);
     ~CEngineAnimation() {}
 
-    virtual void Update();
+    virtual void Update() = 0;
 
     void AddToCurrentArea();
 

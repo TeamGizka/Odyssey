@@ -18,7 +18,7 @@ public:
     // PC 0x004B5DD0
     virtual CGameObject_Positional* GetCGameObject_Positional() { return &m_cPositional; }
     virtual CCameraWaypoint* AsCCameraWaypoint() { return this; }
-    virtual void CreateStaticCResObject();
+    virtual void CreateStaticCResObject() {}
 
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
