@@ -28,6 +28,7 @@ extern int g_bCoverMount;
 #define GAMEOPTIONS_NUM_ACTIONS             8
 #define GAMEOPTIONS_NUM_MG_SPECIALS         3
 #define GAMEOPTIONS_NUM_MG_WEAPONS          10
+#define GAMEOPTIONS_NUM_MG_WEAPON_SLOTS     3
 #define GAMEOPTIONS_NUM_MG_HIGHSCORES       20
 #define GAMEOPTIONS_NUM_MG_MISSIONS         32
 
@@ -59,6 +60,7 @@ public:
     void LoadFromDisk();
     int GetInputIDForAction(unsigned int nType, int nAction);
     BOOL SetMGHighScore(int nMinigame, int nScore);
+    int GetMGHighScore(unsigned int nMinigame);
     BOOL SetMGLastMission(int nMission);
 
     CExoString m_sFileName;                 // +0

@@ -231,6 +231,11 @@ public:
     void Load(CGuiObject* pParent, CResGFF* pGFF, CResList& lControls,
               const CExoString& sName);
     void SetEnabledFlag(int bEnabled) { m_bEnabled = bEnabled; }
+
+    int GetUserData()
+    {
+        return m_nUserData;
+    }
     int GetID() const
     {
         return m_nID;
@@ -712,6 +717,23 @@ public:
     void SetSelectedControl(CGuiControl* pControl, int bPlaySound);
     void SetSelectedControl(int nIndex, int bPlaySound);
     void SetClickSelectItems(int bClickSelect);
+    int GetSelectedItem()
+    {
+        return m_nSelectedItem;
+    }
+    void SetOversizedScrolling()
+    {
+        m_bShowScrollBar = TRUE;
+        m_bItemsOversized = TRUE;
+    }
+    void SetItemsOversized(int bItemsOversized)
+    {
+        m_bItemsOversized = bItemsOversized;
+    }
+    void SetActivateSelection(int bActivateSelection)
+    {
+        m_bActivateSelection = bActivateSelection;
+    }
     int GetNumItems()
     {
         return m_lItems.num;

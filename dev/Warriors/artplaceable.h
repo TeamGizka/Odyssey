@@ -154,7 +154,6 @@ class CTriggerList;
 //
 //
 //
-//
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CArtPlaceable
@@ -168,6 +167,7 @@ public:
     CArtPlaceable();
 
     virtual void CreateStaticCResObject();
+    virtual void SetInUseRange(int bInUseRange);
 
     static void RelinquishInput();
     void SetPosition(const Vector& vPosition);
@@ -211,7 +211,10 @@ public:
     int m_nGold;                            // +1072
     unsigned int m_nUniqueId;               // +1076
     int m_nKeyItemId;                       // +1080, the item that unlocks it
-    unsigned char m_pReserved1084[48];      // +1084, not named yet
+    int m_nHealth;                          // +1084
+    unsigned char m_pReserved1088[20];      // +1088, not named yet
+    CWalkToPoint* m_pWalkToPoint;           // +1108, the point the floating text stands at
+    unsigned char m_pReserved1112[20];      // +1112, not named yet
     int m_bLocked;                          // +1132
     int m_bTrapped;                         // +1136
     CObjectId m_oidLastLockedBy;            // +1140

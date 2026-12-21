@@ -729,13 +729,13 @@ public:
     int QuickCompare(const CExoLocString& lsString) const;
     CExoString GetString(unsigned char nGender) const;
     CExoString GetSound(unsigned char nGender) const;
+    int IsEmpty() const { return m_dwStringRef == STRREF_INVALID && m_sString.IsEmpty(); }
 
     CExoString m_sString;
     unsigned long m_dwStringRef;
     int m_nTlkFlags;
 };
 
-//
 //
 //
 //

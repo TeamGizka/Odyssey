@@ -7,6 +7,8 @@
 #include "cfloatystorage.h"
 #include "cfloatystorageelement.h"
 #include "cfloatymanager.h"
+#include "cfloatylabel.h"
+#include "cfloatyprogressbar.h"
 #include "cgameobject.h"
 
 // PC 0x0051AA60
@@ -80,18 +82,64 @@ CFloatyStorageElement* CFloatyStorage::Get(unsigned int nID, CObjectId oidObject
 // PC 0x0051AD70
 BOOL CFloatyStorage::IsDuplicate(CFloatyConfigBase& cConfig)
 {
-    CObjectId oidObject;
-    oidObject = cConfig.m_pObject->m_oidSelf;
-
+    BOOL bDuplicate = FALSE;
+    CObjectId oidObject = cConfig.m_pObject->m_oidSelf;
     int nCount = m_lElements.num;
     for (int nElement = 0; nElement < nCount; nElement++)
     {
         if (m_lElements[nElement]->m_oidObject == oidObject)
         {
-            return m_lElements[nElement]->CheckForDuplicateID(cConfig.m_nID);
+            unsigned int nID = cConfig.m_nID;
+            return m_lElements[nElement]->CheckForDuplicateID(nID);
         }
     }
-    return FALSE;
+    return bDuplicate;
 }
 
-// TODO 0x0051AE50 CFloatyStorage::Add (needs the CFloatyLabel and CFloatyProgressBarObject constructors)
+// PC 0x0051AE50
+void CFloatyStorage::Add(CFloatyConfigBase& cConfig, unsigned int nID)
+{
+    if (IsDuplicate(cConfig))
+    {
+        return;
+    }
+
+    CFloatyObject* pObject;
+    switch (cConfig.m_nType)
+    {
+        case FLOATY_CONFIG_TEXT:
+            pObject = new CFloatyLabel((CFloatyText&)cConfig);
+            break;
+        case FLOATY_CONFIG_IMAGE:
+            pObject = new CFloatyLabel((CFloatyImage&)cConfig);
+            break;
+        case FLOATY_CONFIG_PROGRESSBAR:
+            pObject = new CFloatyProgressBarObject((CFloatyProgressBar&)cConfig);
+            break;
+        default:
+            return;
+    }
+    if (pObject)
+    {
+        pObject->SetVisible(m_bVisible);
+        pObject->m_nID = nID;
+
+        CObjectId oidObject = cConfig.m_pObject->m_oidSelf;
+        BOOL bAdded = FALSE;
+        int nCount = m_lElements.num;
+        for (int nElement = 0; nElement < nCount; nElement++)
+        {
+            if (m_lElements[nElement]->m_oidObject == oidObject)
+            {
+                m_lElements[nElement]->Add(oidObject, pObject);
+                bAdded = TRUE;
+            }
+        }
+        if (!bAdded)
+        {
+            CFloatyStorageElement* pElement = new CFloatyStorageElement;
+            pElement->Add(cConfig.m_pObject->m_oidSelf, pObject);
+            m_lElements.Add(pElement);
+        }
+    }
+}

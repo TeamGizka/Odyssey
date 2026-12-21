@@ -94,6 +94,11 @@ public:
         return NULL;
     }
 
+    int GetShowOpponentChi(int nStyle)
+    {
+        return m_pStyleGroups[nStyle].m_bShowOpponentChi;
+    }
+
     CStyleGroup* m_pStyleGroups;            // +0
     int m_nNumStyleGroups;                  // +4
     CStyleAnimStorage* m_pSharedAnimStorage; // +8

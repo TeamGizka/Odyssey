@@ -4,6 +4,7 @@
 #include "exobase.h"
 #include "../Math3D/math3d.h"
 #include "cobjectid.h"
+#include "exoresman.h"
 
 class CGameObject;
 
@@ -20,9 +21,31 @@ class CGameObject;
 
 #define TLK_STRREF_JOURNAL_UPDATED  251
 
+#define FLOATY_CONFIG_TEXT          1
+#define FLOATY_CONFIG_IMAGE         2
+#define FLOATY_CONFIG_PROGRESSBAR   3
+
 class CFloatyConfigBase
 {
 public:
+    CFloatyConfigBase()
+        : m_nType(0), m_fDuration(0.0f), m_fScale(0.0f), m_fHeight(0.0f), m_fFanX(0.0f), m_nReserved20(0),
+          m_pObject(NULL), m_nID(0), m_sHook("camerahook"), m_nElement(0)
+    {
+    }
+
+    float GetStartHeight()
+    {
+        return m_fScale;
+    }
+    float GetDuration()
+    {
+        return m_fDuration;
+    }
+    CExoString GetHook()
+    {
+        return m_sHook;
+    }
     void UseFanX(int bFan);
 
     int m_nType;                            // +0, the kind of element (1 text, 2 image, 3 progress bar)
@@ -45,6 +68,14 @@ public:
     CFloatyText();
 
     void SetText(unsigned int nStrRef);
+    CExoString GetText()
+    {
+        return m_sText;
+    }
+    CExoString GetImage()
+    {
+        return m_sImage;
+    }
     void SetImage(CExoString sImage)
     {
         m_sImage = sImage;
@@ -54,6 +85,22 @@ public:
     CExoString m_sImage;                    // +60
     int m_nReserved72;                      // +72, not named yet
     Vector m_vColor;                        // +76
+};
+
+class CFloatyImage : public CFloatyConfigBase
+{
+public:
+    CFloatyImage();
+
+    CResRef m_cImage;                       // +48
+    int m_nWidth;                           // +64
+    int m_nHeight;                          // +68
+};
+
+class CFloatyProgressBar : public CFloatyConfigBase
+{
+public:
+    CFloatyProgressBar();
 };
 
 class CFloatyStorage;

@@ -2,9 +2,10 @@
 #define _CPANELTEXTANDIMAGES_H_
 
 #include "cgui.h"
+#include "cguicontrol.h"
 
 ///////////////////////////////////////////////////////////////////////////////
-//  CPanelTextAndImages
+//  cpaneltextandimages.h
 //
 //  A panel with a text and the images of the buttons it names.
 ///////////////////////////////////////////////////////////////////////////////
@@ -12,7 +13,17 @@
 class CPanelTextAndImages : public CGuiPanel
 {
 public:
-    void SetText(CExoString sText, int bCenter);
+    CPanelTextAndImages(CManagerWarriors* pManager);
+
+    void MakeHeightOptimal();
+    void SetText(CExoString sText, int bResize);
+    int GetOptimalHeight();
+
+    CGuiLabel m_lblImage1;                  // +212
+    CGuiLabel m_lblImage2;                  // +708
+    CGuiLabel m_lblText;                    // +1204
+    CGuiLabel m_lblReserved1700;            // +1700, not in the layout
+    int m_bTextSet;                         // +2196
 };
 
 #endif

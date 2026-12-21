@@ -76,6 +76,7 @@ public:
     void SetHenchmenRims(int nBaseCamp, int nState) { m_nRimBaseCamp = nBaseCamp; m_nRimState = nState; }
     CVirtualMachine* GetVirtualMachine() { return m_pVirtualMachine; }
     CCampaign* GetCampaign() { return m_pCampaign; }
+    CManagerWarriors* GetGuiManager() { return m_pGuiManager; }
 
     int m_nBuildNumber;                     // +0
     unsigned long m_nVersion;               // +4, the version saved with the game

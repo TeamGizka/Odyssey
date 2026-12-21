@@ -120,10 +120,23 @@ class CStore;
 class CStyleDescriptorSimple;
 class CPanelCombatStyleSelector1;
 
+class C2DA;
+
 class CPanelSplashScreens : public CGuiPanel
 {
 public:
     CPanelSplashScreens(CManagerWarriors* pManager, const CResRef& c2DA);
+    virtual ~CPanelSplashScreens();
+    virtual void Draw(float fElapsed);
+
+    void OnSkip(CGuiControl* pControl, long nParam);
+    void DisplayCurrent();
+
+    int m_nCurrent;                         // +212, the row shown
+    unsigned __int64 m_nEndUpdate;          // +216, the update it is shown until
+    int m_bSkippable;                       // +224
+    int m_bMusicStopped;                    // +228
+    C2DA* m_p2DA;                           // +232
 };
 
 class CManagerWarriors : public CGuiManager
@@ -172,6 +185,38 @@ public:
     void ShowAllInGameGUIs(int bShow, int nReason);
     void ShowSplashScreens(const CResRef& c2DA);
     void ShowMessagePanel();
+    void HideMessagePanel()
+    {
+        if (m_pPanel124)
+        {
+            m_pPanel124->SetToBeDeleted(FALSE);
+            m_pPanel124 = NULL;
+        }
+    }
+    void HideChapterScreen()
+    {
+        if (m_pChapterScreen)
+        {
+            m_pChapterScreen->SetToBeDeleted(FALSE);
+            m_pChapterScreen = NULL;
+        }
+    }
+    void HideStyleInfoPanel()
+    {
+        if (m_pPanel96)
+        {
+            m_pPanel96->SetToBeDeleted(FALSE);
+            m_pPanel96 = NULL;
+        }
+    }
+    void HideDebugPanel()
+    {
+        if (m_pPanel120)
+        {
+            m_pPanel120->SetToBeDeleted(FALSE);
+            m_pPanel120 = NULL;
+        }
+    }
     void ShowScoreBoard(int nBoard);
     void ShowChapterScreen(unsigned long nTitle, unsigned long nText, const CExoString& sSound, float fScrollSpeed, int bSkippable, CResRef cBackground, int bOverrideTitleColor, const Vector& vTitleColor, int bOverrideTextColor, const Vector& vTextColor, int bOverrideGUI, CResRef cGui);
     void ShowWorldMap(CExoString sArea);

@@ -14,6 +14,7 @@ class CPanelOneProgressBar : public CPanelFloaty
 public:
     CPanelOneProgressBar(CManagerWarriors* pManager);
 
+    CGuiProgressBar* GetChiBar() { return &m_pbChi; }
     void SetMaxValue(int nMaxValue);
     void SetCurValue(int nValue, float fTime);
     void SetHealthBarImage(CExoString sImage);

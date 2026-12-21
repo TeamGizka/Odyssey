@@ -279,6 +279,10 @@ public:
 class CGuiBorder : public CGuiDrawable
 {
 public:
+    CGuiBorderParams& GetParams()
+    {
+        return m_cParams;
+    }
     CGuiBorder();
     virtual ~CGuiBorder();
     virtual void Draw(float fElapsed);

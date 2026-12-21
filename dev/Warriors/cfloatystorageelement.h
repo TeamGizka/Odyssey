@@ -33,14 +33,24 @@ public:
     virtual void SetVisible(int bVisible)
     {
     }
+    CExoString GetHook()
+    {
+        return m_sHook;
+    }
+    unsigned __int64 GetEndTime()
+    {
+        return m_nEndTime;
+    }
+    void SetHook(CExoString sHook)
+    {
+        m_sHook = sHook;
+    }
     virtual CGuiExtent& GetExtent() = 0;
     virtual void SetExtent(CGuiExtent& cExtent) = 0;
 
     unsigned int m_nID;                     // +8
-    int m_nReserved12;                      // +12, not named yet
     unsigned __int64 m_nEndTime;            // +16
-    CExoString m_sText;                     // +24
-    int m_nReserved32;                      // +32, not named yet
+    CExoString m_sHook;                     // +24, the part of the model it hangs on
     CGameObject* m_pObject;                 // +36
 };
 
@@ -53,6 +63,11 @@ public:
 class CFloatyStorageElement
 {
 public:
+    CFloatyStorageElement()
+    {
+        m_oidObject = CObjectId::INVALID_OID;
+        m_bPreventOverlaps = TRUE;
+    }
     virtual ~CFloatyStorageElement();
 
     static void PerformUpdate(CFloatyObject* pObject);
