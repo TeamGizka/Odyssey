@@ -569,7 +569,7 @@ BOOL CJournal::SaveQuest(CResStruct* pStruct, CResGFF* pGFF, int nQuest)
     pGFF->WriteFieldINT(pStruct, pQuest->m_bMainQuest, "QuestType");
     pGFF->WriteFieldCExoLocString(pStruct, pQuest->m_lsName, "QuestName", CExoLocString());
     pGFF->WriteFieldCExoLocString(pStruct, pQuest->m_lsDescription, "QuestDescription", CExoLocString());
-    pGFF->WriteFieldCResRef(pStruct, pQuest->m_cResRef, "QuestResRef", CResRef(""));
+    pGFF->WriteFieldCResRef(pStruct, pQuest->m_cResRef, "QuestResRef", "");
     if (pQuest->m_bActive && !pQuest->m_bComplete)
     {
         pGFF->WriteFieldINT(pStruct, TRUE, "QuestActive");
@@ -649,7 +649,7 @@ BOOL CJournal::SaveQuest(CResStruct* pStruct, CResGFF* pGFF, int nQuest)
         {
             pGFF->WriteFieldINT(&cTaskGroupStruct, bANDGroup, "ANDGroup");
         }
-        pGFF->WriteFieldCResRef(&cTaskGroupStruct, pQuest->GetTaskGroup(nIndex)->m_cOnComplete, "OnComplete", CResRef(""));
+        pGFF->WriteFieldCResRef(&cTaskGroupStruct, pQuest->GetTaskGroup(nIndex)->m_cOnComplete, "OnComplete", "");
         int nIdentifier = pQuest->GetTaskGroup(nIndex)->m_nIdentifier;
         if (nIdentifier != 0)
         {

@@ -2144,17 +2144,17 @@ void* Gob::GetAnimation(char* sName, float* pfTime, float* pfLength)
 // PC 0x00608130
 int Gob::GetAnimationState(int nIndex, char** psName, float* pfTime, float* pfLength, int* pnFlags, float* pfSpeed)
 {
+    AnimRun* pRun = 0;
     if (nIndex < m_lstAnimRuns.m_nCount)
     {
-        AnimRun* pRun = m_lstAnimRuns[nIndex];
+        pRun = m_lstAnimRuns[nIndex];
         *psName = pRun->m_pAnimation->m_sName;
         *pfTime = pRun->m_fTime;
         *pfLength = pRun->m_pAnimation->m_fLength;
         *pnFlags = pRun->m_nFlags;
         *pfSpeed = pRun->m_fSpeed;
-        return (int)pRun;
     }
-    return 0;
+    return (int)pRun;
 }
 
 // PC 0x00608180
@@ -2753,10 +2753,10 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
 
     Part* pStartPart = pPart;
     MdlNodeAnim* pStartNode = pNode;
-    while (pStartNode->m_lChildren.m_nCount == 1 && pStartNode->m_lControllers.m_nCount == 0)
+    while (pStartNode->m_lChildren.GetSize() == 1 && pStartNode->m_lControllers.GetSize() == 0)
     {
         int nChild;
-        for (nChild = 0; nChild < pStartPart->m_lstChildren.m_nCount; ++nChild)
+        for (nChild = 0; nChild < pStartPart->m_lstChildren.GetSize(); ++nChild)
         {
             if (pStartPart->m_lstChildren[nChild]->m_pNode->m_nNodeID == pStartNode->m_lChildren[0]->m_nNodeID)
             {
@@ -2765,7 +2765,7 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
                 break;
             }
         }
-        if (nChild == pStartPart->m_lstChildren.m_nCount)
+        if (nChild == pStartPart->m_lstChildren.GetSize())
         {
             return false;
         }
@@ -2799,7 +2799,7 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
     while (pPathNode->m_pParentNode != 0)
     {
         MdlNode* pParentNode = pPathNode->m_pParentNode;
-        for (int nChild = 0; nChild < pParentNode->m_lChildren.m_nCount; ++nChild)
+        for (int nChild = 0; nChild < pParentNode->m_lChildren.GetSize(); ++nChild)
         {
             if (pParentNode->m_lChildren[nChild] == pPathNode)
             {
@@ -2820,11 +2820,11 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
 
     Part* pRootPart = pStartPart;
     MdlNodeAnim* pRootNode = pStartNode;
-    for (int nStep = lstPath.m_nCount - 1; nStep >= 0; --nStep)
+    for (int nStep = lstPath.GetSize() - 1; nStep >= 0; --nStep)
     {
         int nChild = lstPath[nStep];
         pRootPart = pRootPart->m_lstChildren[nChild];
-        int nCount = pRootNode->m_lChildren.m_nCount;
+        int nCount = pRootNode->m_lChildren.GetSize();
         int nTry;
         for (nTry = 0; nTry < nCount; ++nTry)
         {
@@ -3299,7 +3299,12 @@ int Gob::LoadAddInAnimations(char* sName, int nPriority)
 {
     Model* pModel;
     int nIndex = GetAddInAnimationIndex(sName);
-    if (nIndex == -1)
+    if (nIndex != -1)
+    {
+        pModel = m_lstAddInAnimations[nIndex].m_pModel;
+        m_lstAddInAnimations.DelIndex(nIndex);
+    }
+    else
     {
         pModel = FindModel(sName);
         if (pModel == 0)
@@ -3309,11 +3314,6 @@ int Gob::LoadAddInAnimations(char* sName, int nPriority)
             return 0;
         }
         pModel->AddRef(this);
-    }
-    else
-    {
-        pModel = m_lstAddInAnimations[nIndex].m_pModel;
-        m_lstAddInAnimations.DelIndex(nIndex);
     }
 
     AddInAnimData cData;

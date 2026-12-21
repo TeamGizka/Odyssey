@@ -6947,19 +6947,19 @@ bool D3DRender::LoadByteCodeProgramNV(unsigned int nProgram, void* pData, int nS
 // PC 0x005CBA50
 void D3DRender::BindVertexProgram(int nProgram)
 {
-    UINT nElements;
     if (nProgram == 0)
     {
         cm_bProgramLoaded = FALSE;
         return;
     }
     cm_bProgramLoaded = TRUE;
-    AuroraShaderObject* pObject = cm_listShaderObjects[nProgram];
-    if (pObject->m_pDeclaration != 0)
+
+    if (cm_listShaderObjects[nProgram]->m_pDeclaration != 0)
     {
+        UINT nElements = 256;
+
         D3DVERTEXELEMENT9 aElements[256];
-        nElements = 256;
-        HRESULT hResult = pObject->m_pDeclaration->GetDeclaration(aElements, &nElements);
+        HRESULT hResult = cm_listShaderObjects[nProgram]->m_pDeclaration->GetDeclaration(aElements, &nElements);
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
 
         hResult = cm_lpd3dDevice->SetVertexDeclaration(cm_listShaderObjects[nProgram]->m_pDeclaration);

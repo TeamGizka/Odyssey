@@ -276,7 +276,7 @@ void GatherBonesFromNode(MdlNode* pNode, List<Vector>& tbones, List<Quaternion>&
     qRotation = qRotation * pNode->m_qOrientation;
     tbones.Add(vTranslation);
     qbones.Add(qRotation);
-    for (int i = 0; i < pNode->m_lChildren.m_nCount; i++)
+    for (int i = 0; i < pNode->m_lChildren.GetSize(); i++)
     {
         GatherBonesFromNode(pNode->m_lChildren[i], tbones, qbones, vTranslation, qRotation);
     }
@@ -328,7 +328,7 @@ void RenderSkinned(PartSkin* pPart)
     }
 
     GatherBones(pRoot, tbones, qbones, vTranslation, qRotation);
-    for (int i = 0; i < tbones.m_nCount; i++)
+    for (int i = 0; i < tbones.GetSize(); i++)
     {
         tbones[i] = tbones[i] + qbones[i] * pNode->m_lstTBoneRefInv[i];
         qbones[i] = qbones[i] * pNode->m_lstQBoneRefInv[i];

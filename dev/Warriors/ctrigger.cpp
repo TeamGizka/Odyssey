@@ -399,7 +399,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             cData.SetNull();
         }
     }
-    if (nEventId == EVENT_DESTROY_OBJECT)
+    if (nEventId == CAIMaster::EVENT_DESTROY_OBJECT)
     {
         Deactivate(FALSE);
         cData.Free();
@@ -454,7 +454,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             CScriptEvent* pDestroy = new CScriptEvent();
             pDestroy->m_nType = SCRIPTEVENT_TYPE_DESTROY;
             pDestroy->SetObjectID(0, m_oidSelf.m_nId);
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, EVENT_DESTROY_OBJECT, CAIVariantData(pDestroy));
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_DESTROY_OBJECT, CAIVariantData(pDestroy));
         }
         delete pEvent;
         break;
@@ -503,7 +503,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             CScriptEvent* pDestroy = new CScriptEvent();
             pDestroy->m_nType = SCRIPTEVENT_TYPE_DESTROY;
             pDestroy->SetObjectID(0, m_oidSelf.GetId());
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, EVENT_DESTROY_OBJECT, CAIVariantData(pDestroy));
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_DESTROY_OBJECT, CAIVariantData(pDestroy));
         }
         break;
     case SCRIPTEVENT_TYPE_CLICKED:
@@ -520,7 +520,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             CScriptEvent* pDisarm = new CScriptEvent();
             pDisarm->m_nType = SCRIPTEVENT_TYPE_DISARM;
             pDisarm->SetObjectID(0, m_oidSelf.GetId());
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, EVENT_DESTROY_OBJECT, CAIVariantData(pDisarm));
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, CAIMaster::EVENT_DESTROY_OBJECT, CAIVariantData(pDisarm));
         }
         break;
     case SCRIPTEVENT_TYPE_TRAPTRIGGERED:
@@ -579,7 +579,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             }
             CGameObject_AI* pAI = GetCGameObject_AI();
             pAI->m_oidDelayedConversation = oidCaller;
-            GetCGameObject_AI()->SetConversation(CResRef(pEvent->GetString(0)));
+            GetCGameObject_AI()->SetConversation(pEvent->GetString(0));
             GetCGameObject_AI()->m_bConversationOneLiner = pEvent->GetInteger(1);
             pScript = GetScript(SCRIPT_ONDIALOGUE);
             CExoString sDialogueScript;

@@ -22,7 +22,7 @@ const unsigned __int64 CAIMaster::AI_UPDATE_TIME_HI_RES = 10000;
 const unsigned long CAIMaster::EVENT_TIMED_EVENT = 0;
 const unsigned long CAIMaster::EVENT_SIGNAL_EVENT = 1;
 const unsigned long CAIMaster::EVENT_FORCED_ACTION = 2;
-#undef EVENT_DESTROY_OBJECT
+//
 const unsigned long CAIMaster::EVENT_DESTROY_OBJECT = 3;
 const unsigned long CAIMaster::EVENT_REMOVE_EFFECT = 4;
 const unsigned long CAIMaster::EVENT_SPAWN_BODY_BAG = 5;
@@ -1398,7 +1398,7 @@ BOOL CAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
         break;
     case CAIMaster::EVENT_SPAWN_BODY_BAG:
         pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
-        m_cData = CAIVariantData(new CResRef(pRes->ReadFieldCResRef(&cEventData, "Model", bSuccess, CResRef(""))));
+        m_cData = CAIVariantData(new CResRef(pRes->ReadFieldCResRef(&cEventData, "Model", bSuccess, "")));
         break;
     case CAIMaster::EVENT_TIMED_EVENT:
         {

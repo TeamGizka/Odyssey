@@ -160,12 +160,13 @@ void MdlNodeTriMesh::CalculatePlaneValues()
 {
     for (int i = 0; i < m_lFaces.m_nCount; i++)
     {
-        MaxFace& face = m_lFaces[i];
-        int nVertex = face.m_anVertexIndices[0];
-        face.m_vNormal = NormalOf(m_pPostProcess->m_lstVertices[nVertex]->m_vPosition,
-                                  m_pPostProcess->m_lstVertices[face.m_anVertexIndices[1]]->m_vPosition,
-                                  m_pPostProcess->m_lstVertices[face.m_anVertexIndices[2]]->m_vPosition);
-        face.m_fDistance = -(face.m_vNormal * m_pPostProcess->m_lstVertices[nVertex]->m_vPosition);
+        int nVertex1 = m_lFaces[i].m_anVertexIndices[0];
+        int nVertex2 = m_lFaces[i].m_anVertexIndices[1];
+        int nVertex3 = m_lFaces[i].m_anVertexIndices[2];
+        m_lFaces[i].m_vNormal = NormalOf(m_pPostProcess->m_lstVertices[nVertex1]->m_vPosition,
+                                         m_pPostProcess->m_lstVertices[nVertex2]->m_vPosition,
+                                         m_pPostProcess->m_lstVertices[nVertex3]->m_vPosition);
+        m_lFaces[i].m_fDistance = -(m_lFaces[i].m_vNormal * m_pPostProcess->m_lstVertices[nVertex1]->m_vPosition);
     }
 }
 
@@ -343,7 +344,6 @@ bool MdlNodeTriMesh::InternalVerifyValidTriMeshData()
 }
 //
 //
-//
 
 // PC 0x0061E380
 bool MdlNodeSkin::InternalVerifyValidTriMeshData()
@@ -469,7 +469,7 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
                                        const Quaternion& qOrientation, const Vector& vPoint, Vector& vNormal,
                                        bool bTransformPoint)
 {
-    if (lstNodes.m_nCount == 0)
+    if (lstNodes.GetSize() == 0)
     {
         return false;
     }
@@ -485,7 +485,7 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
     bool bFound = false;
 
     int nNode;
-    for (nNode = 0; nNode < lstNodes.m_nCount; nNode++)
+    for (nNode = 0; nNode < lstNodes.GetSize(); nNode++)
     {
         MdlNode* pNode = lstNodes[nNode];
         Vector vTranslation;
@@ -511,14 +511,14 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
         lstCenters.Add(lstOrientations[nNode] * lstNodes[nNode]->m_vSphereCenter + lstPositions[nNode]);
     }
 
-    if (lstNodes.m_nCount >= 1)
+    if (lstNodes.GetSize() >= 1)
     {
         pBuffer = (unsigned char*)D3DRender::LockPool(lstNodes[0]->m_pModel->AsModel()->m_nVertexPool, 0, 0,
                                                       D3DLOCK_DISCARD);
     }
 
     Vector vSum;
-    for (nNode = 0; nNode < lstNodes.m_nCount; nNode++)
+    for (nNode = 0; nNode < lstNodes.GetSize(); nNode++)
     {
         float fRadius = magnitude(lstNodes[nNode]->m_vMaximum - lstNodes[nNode]->m_vMinimum) * 0.5f;
         if (fRadius * 1.5f >= magnitude(lstCenters[nNode] - vTarget))
@@ -560,7 +560,7 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
         bFound = true;
     }
 
-    if (lstNodes.m_nCount >= 1)
+    if (lstNodes.GetSize() >= 1)
     {
         D3DRender::UnlockPool(lstNodes[0]->m_pModel->AsModel()->m_nVertexPool);
     }
@@ -570,14 +570,14 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
 // PC 0x0061FF40
 void MdlNodeTriMesh::InternalCreateProcessedVertices()
 {
-    int nFaces = m_pPostProcess->m_lFaces.m_nCount;
+    int nFaces = m_pPostProcess->m_lFaces.GetSize();
     m_lFaces.SetSize(nFaces);
     int i;
-    for (i = 0; i < m_pPostProcess->m_lFaces.m_nCount; i++)
+    for (i = 0; i < m_pPostProcess->m_lFaces.GetSize(); i++)
     {
         m_lFaces[i].m_nSurfaceType = m_pPostProcess->m_lFaces[i].m_nSurfaceType;
     }
-    for (i = 0; i < m_pPostProcess->m_lFaces.m_nCount; i++)
+    for (i = 0; i < m_pPostProcess->m_lFaces.GetSize(); i++)
     {
         for (int nCorner = 0; nCorner < 3; nCorner++)
         {
@@ -593,41 +593,41 @@ void MdlNodeTriMesh::InternalCreateProcessedVertices()
                 ? &m_pPostProcess->m_lTextureCoordinates3[m_pPostProcess->m_lFaces[i].m_pTexIndices3[nCorner]] : 0;
             Vector& vNormal = m_pPostProcess->m_lNormals[m_pPostProcess->m_lFaces[i].m_pNormalIndices[nCorner]];
             Vector* pColor = 0;
-            if (m_pPostProcess->m_lColors.m_nCount > 0)
+            if (m_pPostProcess->m_lColors.GetSize() > 0)
             {
                 pColor = &m_pPostProcess->m_lColors[nPosition];
             }
             float* pfAlpha = 0;
-            if (m_pPostProcess->m_lVertexAlphas.m_nCount > 0)
+            if (m_pPostProcess->m_lVertexAlphas.GetSize() > 0)
             {
                 pfAlpha = &m_pPostProcess->m_lVertexAlphas[nPosition];
             }
             VertexData* pVertex = new VertexData(vPosition, vNormal, pTexture0, pTexture1, pTexture2, pTexture3,
                                                  pColor, pfAlpha);
             int nVertex;
-            for (nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.m_nCount; nVertex++)
+            for (nVertex = 0; nVertex < m_pPostProcess->m_lstVertices.GetSize(); nVertex++)
             {
                 if (*m_pPostProcess->m_lstVertices[nVertex] == *pVertex)
                 {
                     break;
                 }
             }
-            if (nVertex < m_pPostProcess->m_lstVertices.m_nCount)
+            if (nVertex < m_pPostProcess->m_lstVertices.GetSize())
             {
                 delete pVertex;
                 m_lFaces[i].m_anVertexIndices[nCorner] = nVertex;
             }
             else
             {
-                m_lFaces[i].m_anVertexIndices[nCorner] = m_pPostProcess->m_lstVertices.m_nCount;
+                m_lFaces[i].m_anVertexIndices[nCorner] = m_pPostProcess->m_lstVertices.GetSize();
                 m_pPostProcess->m_lstVertices.Add(pVertex);
             }
         }
     }
-    m_nVertexCount = m_pPostProcess->m_lstVertices.m_nCount;
+    m_nVertexCount = m_pPostProcess->m_lstVertices.GetSize();
     if (AsMdlNodeAABB() == 0)
     {
-        for (i = m_lFaces.m_nCount; i--;)
+        for (i = m_lFaces.GetSize(); i--;)
         {
             MaxFace& face = m_lFaces[i];
             if (face.m_anVertexIndices[0] == face.m_anVertexIndices[1] ||
@@ -800,8 +800,6 @@ void MdlNodeSkin::InternalCreateMergedAsciiPositions(const List<int>& lstMerged)
     }
     m_lstSkinWeights = lstWeights;
 }
-//
-//
 
 // PC 0x006209B0
 void MdlNodeTriMesh::AddShadowFins()
@@ -1553,12 +1551,16 @@ int addFaceToSimulatedCache(const MaxFace& face, int nCacheSize, CacheType nType
             {
                 lstCache.DelIndex(nIndex);
             }
+            lstCache.Insert(nVertex, 0);
         }
-        else if (nIndex != -1)
+        else
         {
-            continue;
+            if (nIndex != -1)
+            {
+                continue;
+            }
+            lstCache.Insert(nVertex, 0);
         }
-        lstCache.Insert(nVertex, 0);
         if (lstCache.m_nCount > nCacheSize)
         {
             lstCache.m_nCount--;
@@ -1959,7 +1961,7 @@ void MdlNodeTriMesh::OptimizeFacesForTriLists()
         int nLargest = -1;
         int i;
         int nCorner;
-        for (i = 0; i < m_lFaces.m_nCount; i++)
+        for (i = 0; i < m_lFaces.GetSize(); i++)
         {
             for (nCorner = 0; nCorner < 3; nCorner++)
             {
@@ -1972,7 +1974,7 @@ void MdlNodeTriMesh::OptimizeFacesForTriLists()
         {
             lstUsed[i] = false;
         }
-        for (i = 0; i < m_lFaces.m_nCount; i++)
+        for (i = 0; i < m_lFaces.GetSize(); i++)
         {
             for (nCorner = 0; nCorner < 3; nCorner++)
             {
@@ -1989,9 +1991,9 @@ void MdlNodeTriMesh::OptimizeFacesForTriLists()
         lstTrial.SetSize(16);
         lstCache.m_nCount = 0;
         lstTrial.m_nCount = 0;
-        lstOrder.SetSize(m_lFaces.m_nCount);
+        lstOrder.SetSize(m_lFaces.GetSize());
         lstOrder.m_nCount = 0;
-        for (i = 0; i < m_lFaces.m_nCount; i++)
+        for (i = 0; i < m_lFaces.GetSize(); i++)
         {
             lstRemaining.push_back(i);
         }
@@ -2045,32 +2047,30 @@ void MdlNodeTriMesh::OptimizeFacesForTriLists()
 
         List<MaxFace> lstFaces;
         List<float> lstPuddleFaces;
-        lstFaces.SetSize(m_lFaces.m_nCount);
-        for (i = 0; i < m_lFaces.m_nCount; i++)
+        lstFaces.SetSize(m_lFaces.GetSize());
+        for (i = 0; i < m_lFaces.GetSize(); i++)
         {
             lstFaces[i] = m_lFaces[i];
         }
-        for (i = 0; i < lstOrder.m_nCount; i++)
+        for (i = 0; i < lstOrder.GetSize(); i++)
         {
             m_lFaces[i] = lstFaces[lstOrder[i]];
         }
         if (m_nNodeType == MDLNODE_AABB_ID)
         {
             MdlNodeAABB* pAABB = AsMdlNodeAABB();
-            lstPuddleFaces.allocate(pAABB->m_lPuddleFaces.m_nCount);
-            for (i = 0; i < pAABB->m_lPuddleFaces.m_nCount; i++)
+            lstPuddleFaces.allocate(pAABB->m_lPuddleFaces.GetSize());
+            for (i = 0; i < pAABB->m_lPuddleFaces.GetSize(); i++)
             {
                 lstPuddleFaces[i] = pAABB->m_lPuddleFaces[i];
             }
-            for (i = 0; i < lstOrder.m_nCount; i++)
+            for (i = 0; i < lstOrder.GetSize(); i++)
             {
                 pAABB->m_lPuddleFaces[i] = lstPuddleFaces[lstOrder[i]];
             }
         }
     }
 }
-//
-//
 
 // PC 0x00626C70
 void MdlNodeTriMesh::BuildIndexArrays()

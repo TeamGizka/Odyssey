@@ -227,7 +227,6 @@ void CAurBehavior::AddDependency(CAurObject* pObject)
     List<SafePointer<CAurObject>*>& lstDependencies = m_lstDependencies;
     lstDependencies.Add(pDependency);
 }
-//
 // PC 0x005DDFE0
 void CAurBehavior::RemoveDependency(CAurObject* pObject)
 {
@@ -249,9 +248,10 @@ int CAurBehavior::Control(float fTimeStep)
     SafePointer<CAurObject> pObject(m_pObject);
     for (int i = m_lstDependencies.m_nCount - 1; i >= 0; i--)
     {
-        if (m_lstDependencies.m_pList[i]->m_pObject)
+        Gob* pDependent = (Gob*)m_lstDependencies.m_pList[i]->m_pObject;
+        if (pDependent)
         {
-            ((Gob*)m_lstDependencies.m_pList[i]->m_pObject)->Animate(fTimeStep);
+            pDependent->Animate(fTimeStep);
         }
         else
         {
@@ -294,17 +294,20 @@ int CAurBehaviorAttach::Control(float fTimeStep)
     {
         return 1;
     }
-    if (m_pParent != 0)
+    if (m_pParent == 0)
     {
-        m_pPart->GetWorld(pGob->m_vPosition, pGob->m_qOrientation);
-    }
-    else if (m_nDieWithoutParent)
-    {
-        delete m_pObject;
+        if (m_nDieWithoutParent)
+        {
+            delete m_pObject;
+        }
+        else
+        {
+            pGob->SetBehavior(0, true);
+        }
     }
     else
     {
-        pGob->SetBehavior(0, true);
+        m_pPart->GetWorld(pGob->m_vPosition, pGob->m_qOrientation);
     }
     return 1;
 }
@@ -464,7 +467,6 @@ CAurBehaviorAttach::~CAurBehaviorAttach()
         pParent->DeregisterIDCallback(m_pCallBack);
     }
 }
-//
 // PC 0x005DED70
 CAurBehaviorAttachTranslate::CAurBehaviorAttachTranslate(CAurObject* pObject,
                                                          CAurObject* pParent,

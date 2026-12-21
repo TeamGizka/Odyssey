@@ -157,7 +157,4 @@ public:
     unsigned long m_nOnClickDeadTimeOfDay;      // +104
 };
 
-// The value of CAIMaster::EVENT_DESTROY_OBJECT, for the callers that name it bare.
-#define EVENT_DESTROY_OBJECT 3
-
 #endif

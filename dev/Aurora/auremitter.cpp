@@ -1416,7 +1416,7 @@ void PartEmitter::DoPreRendering(Scene* pScene, float fTimeStep)
         Gob* pGob = m_pAurObject;
         if (pScene->IsAnimating())
         {
-            fTimeStep = min(fTimeStep, 0.1f);
+            float fTime = min(fTimeStep, 0.1f);
             float fSpeed;
             if (pGob != 0)
             {
@@ -1426,8 +1426,8 @@ void PartEmitter::DoPreRendering(Scene* pScene, float fTimeStep)
             {
                 fSpeed = pScene->GetEnvironmentSpeed();
             }
-            fTimeStep *= fSpeed;
-            AnimateParticles(fTimeStep);
+            fTime *= fSpeed;
+            AnimateParticles(fTime);
         }
     }
 }
@@ -1542,7 +1542,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
     bool bChunky = pNode->m_sChunkName[0] != 0;
     unsigned char bAffectedByWind = (unsigned char)pNode->m_EmitterFlags.m_bAffectedByWind;
     unsigned char bBouncing = (unsigned char)pNode->m_EmitterFlags.m_bBouncing;
-    int nWindCounter = m_lstActive.m_nCount;
+    int nWindCounter = m_lstActive.GetSize();
 
     // How a particle follows the emitter is the same for all of them
     void (PartEmitter::*pfnInherit)(Particle*);
@@ -1585,7 +1585,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
         }
     }
 
-    for (int i = m_lstActive.m_nCount - 1; i >= 0; --i)
+    for (int i = m_lstActive.GetSize() - 1; i >= 0; --i)
     {
         Particle* pParticle = m_lstActive[i];
         bool bHidden = false;
@@ -1611,7 +1611,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
                     }
                 }
                 m_lstActive.m_nCount--;
-                memmove(&m_lstActive[i], &m_lstActive[i + 1], (m_lstActive.m_nCount - i) * sizeof(Particle*));
+                memmove(&m_lstActive[i], &m_lstActive[i + 1], (m_lstActive.GetSize() - i) * sizeof(Particle*));
                 AddDeadParticle(pParticle);
                 continue;
             }
@@ -1759,7 +1759,7 @@ void PartEmitter::AgeParticles(float fTimeStep)
 
         AddDeadParticle(pParticle);
         m_lstActive.m_nCount--;
-        for (int j = i; j < m_lstActive.m_nCount; ++j)
+        for (int j = i; j < m_lstActive.GetSize(); ++j)
         {
             m_lstActive[j] = m_lstActive[j + 1];
         }

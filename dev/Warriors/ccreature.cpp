@@ -6722,7 +6722,7 @@ int CCreature::WalkUpdateLocation()
 #define ANIMATION_BODY_BAG                      220
 #define STATUS_DEAD                             57
 #define HEAD_TYPE_HEADLESS                      7
-#undef EVENT_DESTROY_OBJECT
+//
 //
 //
 //

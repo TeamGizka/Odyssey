@@ -367,7 +367,7 @@ CAurObject* StringGob::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitIn
     int nLine = m_DisplayInfo.m_nTopLine;
     for (int i = 0; i < m_DisplayInfo.m_nVisibleLines; i++)
     {
-        if (nLine >= m_lstStrings.m_nCount)
+        if (nLine >= m_lstStrings.GetSize())
         {
             break;
         }
@@ -800,12 +800,13 @@ void StringGob::RecalcDisplayData()
 int StringGob::WrapLines(int nLine)
 {
     int nLength;
+    int nCurrent = nLine;
     for (;;)
     {
-        char* sString = m_lstStrings[nLine]->m_sString;
+        char* sString = m_lstStrings[nCurrent]->m_sString;
         nLength = strlen(sString);
-        m_pFont->CalculateVisibleStringLengthAndWidth(m_lstStrings[nLine], m_DisplayInfo.m_fWidth, m_bTextWrapping);
-        int nBreak = m_lstStrings[nLine]->m_nVisibleLength;
+        m_pFont->CalculateVisibleStringLengthAndWidth(m_lstStrings[nCurrent], m_DisplayInfo.m_fWidth, m_bTextWrapping);
+        int nBreak = m_lstStrings[nCurrent]->m_nVisibleLength;
         if (sString[nBreak] == ' ')
         {
             nBreak++;
@@ -816,20 +817,24 @@ int StringGob::WrapLines(int nLine)
         }
         if (nBreak == 0)
         {
-            break;
+            if (nLength != 0)
+            {
+                return -1;
+            }
+            return 0;
         }
         if (nBreak == nLength || m_lstStrings.m_nCount == m_nMaxLength || !m_bTextWrapping)
         {
             return 0;
         }
-        int nNext = nLine + 1;
+        int nNext = nCurrent + 1;
         if (m_lstStrings.m_nCount <= nNext)
         {
             CStringItem* pNew = new CStringItem();
-            pNew->m_nLength = m_lstStrings[nLine]->m_nLength;
-            pNew->m_nVisibleLength = m_lstStrings[nLine]->m_nVisibleLength;
-            pNew->m_nState = m_lstStrings[nLine]->m_nState;
-            pNew->m_fWidth = m_lstStrings[nLine]->m_fWidth;
+            pNew->m_nLength = m_lstStrings[nCurrent]->m_nLength;
+            pNew->m_nVisibleLength = m_lstStrings[nCurrent]->m_nVisibleLength;
+            pNew->m_nState = m_lstStrings[nCurrent]->m_nState;
+            pNew->m_fWidth = m_lstStrings[nCurrent]->m_fWidth;
             pNew->SetString(&sString[nBreak], nLength - nBreak);
             m_lstStrings.Add(pNew);
         }
@@ -848,14 +853,9 @@ int StringGob::WrapLines(int nLine)
                 delete[] sOld;
             }
         }
-        m_lstStrings[nLine]->SetString(sString, nBreak);
-        nLine = nNext;
+        m_lstStrings[nCurrent]->SetString(sString, nBreak);
+        nCurrent = nNext;
     }
-    if (nLength == 0)
-    {
-        return 0;
-    }
-    return -1;
 }
 
 // PC 0x0064A8D0

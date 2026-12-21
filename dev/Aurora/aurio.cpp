@@ -987,7 +987,11 @@ void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,
         {
             int nUsage = GetStreamUsage(pNode, (eModelStream)i);
             unsigned int nSize = GetPcSize(pNode, (eModelStream)i);
-            if (nSize != 0)
+            if (nSize == 0)
+            {
+                pNode->m_pVertexData->m_anPoolIndex[i] = -1;
+            }
+            else
             {
                 unsigned int& nStreamSize = g_modelVertexDataSize[i][nUsage];
                 if (nStreamSize % nSize != 0)
@@ -1003,10 +1007,6 @@ void Input::InputBinary::ResetTriMeshParts(MdlNodeTriMesh* pNode,
                 {
                     g_modelVertexDataSize[MODEL_STREAM_2][1] = nStreamSize + nSize;
                 }
-            }
-            else
-            {
-                pNode->m_pVertexData->m_anPoolIndex[i] = -1;
             }
         }
     }

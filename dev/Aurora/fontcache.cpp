@@ -188,18 +188,14 @@ void OptimizeFileAccessByKeepingFileHandle()
 {
     g_mapFileNameHandle.clear();
 
-    int nFont = 0;
+    unsigned char nFont = 0;
     FontInfo* pInfo = MetaFontCollection::GetFontInfo(0);
     while (pInfo != NULL)
     {
         CExoString sFile = FixFontFileSpecifier(pInfo->m_szFontInfoFile);
         HANDLE hFile = CreateFileA(sFile.CStr(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                                    FILE_FLAG_OVERLAPPED | FILE_FLAG_NO_BUFFERING, NULL);
-        if (hFile == INVALID_HANDLE_VALUE)
-        {
-            FontFileError(sFile.CStr());
-        }
-        else
+        if (hFile != INVALID_HANDLE_VALUE)
         {
             DWORD nFileSize = GetFileSize(hFile, NULL);
             char sDrive[4];
@@ -212,29 +208,29 @@ void OptimizeFileAccessByKeepingFileHandle()
             cOverlapped.InternalHigh = 0;
             cOverlapped.Offset = ((nFileSize - 1) / FONTCACHE_SECTOR_SIZE) * FONTCACHE_SECTOR_SIZE;
             cOverlapped.OffsetHigh = 0;
-            if (ReadFileEx(hFile, pSector, FONTCACHE_SECTOR_SIZE, &cOverlapped, IODone))
+            if (ReadFileEx(hFile, pSector, FONTCACHE_SECTOR_SIZE, &cOverlapped, IODone) == FALSE)
+            {
+                GetLastError();
+            }
+            else
             {
                 while (cOverlapped.hEvent == NULL)
                 {
                     SleepEx(1000, TRUE);
                 }
             }
-            else
-            {
-                GetLastError();
-            }
             free(pSector);
             g_mapFileNameHandle.insert(FileHandleMap::value_type(pInfo->m_szFontInfoFile, hFile));
+        }
+        else
+        {
+            FontFileError(sFile.CStr());
         }
 
         sFile = FixFontFileSpecifier(pInfo->m_szBitmapFile);
         hFile = CreateFileA(sFile.CStr(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                             FILE_FLAG_OVERLAPPED | FILE_FLAG_NO_BUFFERING, NULL);
-        if (hFile == INVALID_HANDLE_VALUE)
-        {
-            FontFileError(sFile.CStr());
-        }
-        else
+        if (hFile != INVALID_HANDLE_VALUE)
         {
             DWORD nFileSize = GetFileSize(hFile, NULL);
             char sDrive[4];
@@ -247,19 +243,23 @@ void OptimizeFileAccessByKeepingFileHandle()
             cOverlapped.InternalHigh = 0;
             cOverlapped.Offset = ((nFileSize - 1) / FONTCACHE_SECTOR_SIZE) * FONTCACHE_SECTOR_SIZE;
             cOverlapped.OffsetHigh = 0;
-            if (ReadFileEx(hFile, pSector, FONTCACHE_SECTOR_SIZE, &cOverlapped, IODone))
+            if (ReadFileEx(hFile, pSector, FONTCACHE_SECTOR_SIZE, &cOverlapped, IODone) == FALSE)
+            {
+                GetLastError();
+            }
+            else
             {
                 while (cOverlapped.hEvent == NULL)
                 {
                     SleepEx(1000, TRUE);
                 }
             }
-            else
-            {
-                GetLastError();
-            }
             free(pSector);
             g_mapFileNameHandle.insert(FileHandleMap::value_type(pInfo->m_szBitmapFile, hFile));
+        }
+        else
+        {
+            FontFileError(sFile.CStr());
         }
 
         nFont++;
@@ -517,7 +517,6 @@ CharInfo* CFontCache::PutInCache(const CharPair& cPair)
     cInfo.m_cPair = cPair;
     cInfo.m_nCacheState = FONTCACHE_CHAR_NOT_LOADED;
     cInfo.m_nReserved24 = 0;
-
     int bNewCell = FALSE;
     if (m_nUsedCells < m_nMaxCells)
     {
@@ -539,7 +538,7 @@ CharInfo* CFontCache::PutInCache(const CharPair& cPair)
         m_mapChars.erase(cOldPair);
     }
     m_mapChars.insert(CharInfoMap::value_type(cPair, cInfo));
-
+    unsigned long nOffset = cPair.m_wChar * 8;
     Callback* pCallback = (Callback*)malloc(sizeof(Callback));
     pCallback->m_nFontInfoSize = 4;
     pCallback->m_nBitmapSize = 4;
@@ -550,7 +549,7 @@ CharInfo* CFontCache::PutInCache(const CharPair& cPair)
     pCallback->m_nState = 0;
 
     Resource cResource;
-    cResource.m_nOffset = cPair.m_wChar * 8;
+    cResource.m_nOffset = nOffset;
     cResource.m_nSize = 4;
     cResource.m_pCallback = pCallback;
     CResourceLoader::m_pResourceMap->insert(cResource);
@@ -586,10 +585,11 @@ CharInfo* CFontCache::PutInCache(const CharPair& cPair)
         m_lstCache.MoveNodeToFront(pNode);
     }
 
+    CharInfo* pInfo = NULL;
     CharInfoMap::iterator it = m_mapChars.find(cPair);
-    if (it == m_mapChars.end())
-        return NULL;
-    return &it->second;
+    if (it != m_mapChars.end())
+        pInfo = &it->second;
+    return pInfo;
 }
 
 // PC 0x00647060

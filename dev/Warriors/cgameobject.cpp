@@ -435,7 +435,7 @@ BOOL CGameObject::Load(CResGFF* pRes, CResStruct* pStruct)
     int bSuccess;
 
     pRes->ReadFieldVOID(pStruct, m_aBitArray, sizeof(m_aBitArray), "BitArray", bSuccess, NULL);
-    cResRef = pRes->ReadFieldCResRef(pStruct, "ResRef", bSuccess, CResRef(""));
+    cResRef = pRes->ReadFieldCResRef(pStruct, "ResRef", bSuccess, "");
     SetResRef(cResRef);
     m_sTag = pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess, "");
 
@@ -453,13 +453,13 @@ BOOL CGameObject::Load(CResGFF* pRes, CResStruct* pStruct)
     }
 
     int bUntargetable;
-    if (pRes->GetFieldType(pStruct, "Untargetable", 0) != CResGFF::FIELD_BYTE)
+    if (pRes->GetFieldType(pStruct, "Untargetable", 0) == CResGFF::FIELD_BYTE)
     {
-        bUntargetable = pRes->ReadFieldINT(pStruct, "Untargetable", bSuccess, 0);
+        bUntargetable = pRes->ReadFieldBYTE(pStruct, "Untargetable", bSuccess, 0);
     }
     else
     {
-        bUntargetable = pRes->ReadFieldBYTE(pStruct, "Untargetable", bSuccess, 0);
+        bUntargetable = pRes->ReadFieldINT(pStruct, "Untargetable", bSuccess, 0);
     }
     if (bSuccess)
     {

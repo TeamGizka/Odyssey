@@ -92,6 +92,11 @@ public:
         return m_pList[nIndex];
     }
 
+    int GetSize() const
+    {
+        return m_nCount;
+    }
+
     T* m_pList;
     int m_nCount;
     int m_nAllocated;
@@ -265,6 +270,11 @@ public:
     T& operator[](int nIndex)
     {
         return m_pList[nIndex];
+    }
+
+    int GetSize() const
+    {
+        return m_nCount;
     }
 
     T* m_pList;

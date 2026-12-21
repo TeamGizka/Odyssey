@@ -2187,6 +2187,10 @@ VertexProgram::VertexProgram(char* sProgram, D3DVERTEXELEMENT9* pDeclaration, co
     {
         unsigned short anOffsets[4];
         unsigned short anTypeSizes[17];
+        anOffsets[0] = 0;
+        anOffsets[1] = 0;
+        anOffsets[2] = 0;
+        anOffsets[3] = 0;
         anTypeSizes[D3DDECLTYPE_FLOAT1] = 4;
         anTypeSizes[D3DDECLTYPE_FLOAT2] = 8;
         anTypeSizes[D3DDECLTYPE_FLOAT3] = 12;
@@ -2200,14 +2204,10 @@ VertexProgram::VertexProgram(char* sProgram, D3DVERTEXELEMENT9* pDeclaration, co
         anTypeSizes[D3DDECLTYPE_SHORT4N] = 8;
         anTypeSizes[D3DDECLTYPE_USHORT2N] = 4;
         anTypeSizes[D3DDECLTYPE_USHORT4N] = 8;
-        anOffsets[0] = 0;
         anTypeSizes[D3DDECLTYPE_UDEC3] = 4;
         anTypeSizes[D3DDECLTYPE_DEC3N] = 4;
         anTypeSizes[D3DDECLTYPE_FLOAT16_2] = 4;
         anTypeSizes[D3DDECLTYPE_FLOAT16_4] = 8;
-        anOffsets[1] = 0;
-        anOffsets[2] = 0;
-        anOffsets[3] = 0;
         for (int i = 0; pDeclaration[i].Type != D3DDECLTYPE_UNUSED; i++)
         {
             if ((RenderSystem::pCurDev->m_cCaps.DeclTypes & (D3DDTCAPS_UBYTE4 | D3DDTCAPS_SHORT2N)) != 0 &&
@@ -2308,15 +2308,14 @@ void D3DRender::GenProgramsNV(unsigned int nCount, unsigned int* pnPrograms)
 // PC 0x0063EA50
 bool VertexProgram::CreateDeviceShaderFromAssembled(void* pData, int nSize)
 {
-    bool bResult = true;
     if (m_bLoaded)
     {
-        return bResult;
+        return true;
     }
     unsigned int nProgram;
     D3DRender::GenProgramsNV(1, &nProgram);
     D3DRender::BindVertexProgram(nProgram);
-    bResult = D3DRender::LoadByteCodeProgramNV(nProgram, pData, nSize, m_pDeclaration);
+    bool bResult = D3DRender::LoadByteCodeProgramNV(nProgram, pData, nSize, m_pDeclaration);
     if (bResult)
     {
         m_nProgram = nProgram;
@@ -2328,6 +2327,7 @@ bool VertexProgram::CreateDeviceShaderFromAssembled(void* pData, int nSize)
     }
     return bResult;
 }
+//
 
 void VertexProgram::DestroyDeviceShader()
 {

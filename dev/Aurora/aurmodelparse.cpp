@@ -677,9 +677,6 @@ void MdlNode::InternalParseField(char* sField)
         }
     }
 }
-//
-//
-//
 // PC 0x005B8460
 void MdlNodeGob::InternalParseField(char* sField)
 {
@@ -1462,7 +1459,6 @@ MdlNode* ParseNode(char* sField, MaxTree* pTree)
     MdlNode* pNode;
     CNodeMaterial** ppMaterial = 0;
     unsigned int* pnMaterialID = 0;
-
     sscanf(sField, "%s %s", sType, sName);
     if (stricmp(sType, "camera") == 0)
         pNode = new MdlNodeCamera(sName);
@@ -1510,7 +1506,6 @@ MdlNode* ParseNode(char* sField, MaxTree* pTree)
         pNode = new MdlNodeDanglyBone(sName);
     else
         pNode = new MdlNode(sName);
-
     if (pTree->AsAnimation())
     {
         MdlNodeAnim* pAnimationNode = new MdlNodeAnim(sName);
@@ -1554,21 +1549,26 @@ MdlNode* ParseNode(char* sField, MaxTree* pTree)
         else
             delete pOldNode;
     }
-
     pNode->m_pModel = pTree;
     g_ModelParsingFlags.m_pNode = pNode;
     strncpy(g_ModelParsingFlags.m_sNodeName, sName, sizeof(g_ModelParsingFlags.m_sNodeName));
-    char* sLine;
-    while ((sLine = AurResGetNextLine()) != 0)
+    bool bEndNode = false;
+    while (!bEndNode)
     {
-        while (*sLine == ' ' || *sLine == '\t')
-            sLine++;
-        if (strncmp(sLine, "endnode", 7) == 0)
-            break;
-        pNode->ParseFieldDispatch(sLine);
+        char* sLine = AurResGetNextLine();
+        if (sLine == 0)
+            bEndNode = true;
+        else
+        {
+            while (*sLine == ' ' || *sLine == '\t')
+                sLine++;
+            if (strncmp(sLine, "endnode", 7) == 0)
+                bEndNode = true;
+            else
+                pNode->ParseFieldDispatch(sLine);
+        }
     }
     g_ModelParsingFlags.m_nSensitive = -1;
-
     if (pnMaterialID != 0 && *pnMaterialID != (unsigned int)-1)
     {
         *ppMaterial = g_pMaterialLibrary->GetLocalMaterial(*pnMaterialID);

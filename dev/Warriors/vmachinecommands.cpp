@@ -149,7 +149,7 @@ CVirtualMachineCommands::~CVirtualMachineCommands()
 }
 
 int g_nRunScriptVar = 0;
-#undef EVENT_DESTROY_OBJECT
+//
 //
 //
 //

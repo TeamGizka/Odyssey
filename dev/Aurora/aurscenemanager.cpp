@@ -70,15 +70,17 @@ void RoomSceneManager::ClearBuckets(Scene* pScene)
 int PartOutside(PartTriMesh* pTriMesh, List<Plane>& lstPlanes)
 {
     static int lastClipped = 0;
+    Plane* pPlanes = lstPlanes.m_pList;
+    int nPlanes = lstPlanes.m_nCount;
 
-    if (lastClipped >= lstPlanes.m_nCount)
+    if (lastClipped >= nPlanes)
     {
         lastClipped = 0;
     }
     int i;
-    for (i = lastClipped; i < lstPlanes.m_nCount; i++)
+    for (i = lastClipped; i < nPlanes; i++)
     {
-        if (BoxAbovePlane(pTriMesh->m_vMinimum, pTriMesh->m_vMaximum, lstPlanes[i]) > 0.0f)
+        if (BoxAbovePlane(pTriMesh->m_vMinimum, pTriMesh->m_vMaximum, pPlanes[i]) > 0.0f)
         {
             lastClipped = i;
             return 1;
@@ -86,7 +88,7 @@ int PartOutside(PartTriMesh* pTriMesh, List<Plane>& lstPlanes)
     }
     for (i = 0; i < lastClipped; i++)
     {
-        if (BoxAbovePlane(pTriMesh->m_vMinimum, pTriMesh->m_vMaximum, lstPlanes[i]) > 0.0f)
+        if (BoxAbovePlane(pTriMesh->m_vMinimum, pTriMesh->m_vMaximum, pPlanes[i]) > 0.0f)
         {
             lastClipped = i;
             return 1;
@@ -728,8 +730,6 @@ void RoomSceneManager::ProcessLocalBin(List<CAurTriangleBin*>& lstBins, List<Pla
         }
     }
 }
-//
-//
 
 // PC 0x006163E0
 void RoomSceneManager::ProcessLocalGob(Gob* pGob, int nList, List<Plane>& lstPlanes, Vector& vPosition)

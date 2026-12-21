@@ -153,6 +153,8 @@ void PartCloth::PushPrimitives()
     countfaces += pNode->m_nIndexCount / 3;
     UnSetupVertexArrays();
 }
+//
+//
 // PC 0x005F5B80
 void PartCloth::SetupVertexArrays()
 {
@@ -938,7 +940,6 @@ void RenderFlatRimLight(PartTriMesh* pPart)
     {
         pMaterial = ((MdlNodeTriMesh*)pPart->m_pNode)->m_pNodeMaterial;
     }
-
     float afConstant[4];
     if (pSkin == 0 || RenderSystem::r_settings.m_bSoftwareSkinning)
     {
@@ -959,13 +960,14 @@ void RenderFlatRimLight(PartTriMesh* pPart)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != 0)
     {
-        fAlpha *= ((Gob*)pPart->GetAurObject())->GetTotalAlpha();
+        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
     }
     float afConstants[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
     afConstants[0] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
     afConstants[1] = (pMaterial->m_vDecalMultiplier.m_fY - 0.5f) * 2.0f;
     afConstants[2] = (pMaterial->m_vDecalMultiplier.m_fZ - 0.5f) * 2.0f;
     afConstants[3] = (float)pMaterial->m_nOpacity1;
+    afConstants[7] = fAlpha;
     if (pPart->m_pAurObject == 0)
     {
         D3DRender::SetVertexShaderConstant(6, 0.0f, 0.0f, 0.0f, 0.0f);

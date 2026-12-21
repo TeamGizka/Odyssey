@@ -1282,7 +1282,7 @@ void CAurGUIStringInternal::WrapStrings(int nWidth)
 
                     bool bNewLine = *pChar == L'\n';
                     if (bNewLine ||
-                        WordWrap_CanBreakLineAt(pChar, m_sString + m_lstLineLength[m_lstLineLength.m_nCount - 1]))
+                        WordWrap_CanBreakLineAt(pChar, m_sString + m_lstLineLength[m_lstLineLength.GetSize() - 1]))
                     {
                         nBreak = nIndex;
                         nLastBreak = nIndex;

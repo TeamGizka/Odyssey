@@ -234,7 +234,7 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, int bLoadReplies)
     unsigned long j;
 
     pGFF->GetTopLevelStruct(&cTopLevel);
-    m_cEndConversation = pGFF->ReadFieldCResRef(&cTopLevel, "EndConversation", bSuccess, CResRef(""));
+    m_cEndConversation = pGFF->ReadFieldCResRef(&cTopLevel, "EndConversation", bSuccess, "");
 
     pGFF->GetList(&lList, &cTopLevel, "TagList");
     m_nTags = pGFF->GetListCount(&lList);
@@ -261,11 +261,11 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, int bLoadReplies)
         m_pEntries[i].m_nListenerIndex = pGFF->ReadFieldINT(&cEntry, "ListenerIndex", bSuccess, CONVERSATION_INDEX_PLAYER);
         m_pEntries[i].m_lsText = pGFF->ReadFieldCExoLocString(&cEntry, "Text", bSuccess, CExoLocString());
         m_pEntries[i].m_lsText.m_nTlkFlags = 0;
-        m_pEntries[i].m_sScriptEntry = pGFF->ReadFieldCResRef(&cEntry, "ScriptEntry", bSuccess, CResRef("")).GetResRefStr();
-        m_pEntries[i].m_sScriptCamEntry = pGFF->ReadFieldCResRef(&cEntry, "ScriptCamEntry", bSuccess, CResRef("camscrentdef")).GetResRefStr();
+        m_pEntries[i].m_sScriptEntry = pGFF->ReadFieldCResRef(&cEntry, "ScriptEntry", bSuccess, "").GetResRefStr();
+        m_pEntries[i].m_sScriptCamEntry = pGFF->ReadFieldCResRef(&cEntry, "ScriptCamEntry", bSuccess, "camscrentdef").GetResRefStr();
         m_pEntries[i].m_sCameraEntry = pGFF->ReadFieldCExoString(&cEntry, "CameraEntry", bSuccess, "").LowerCase();
-        m_pEntries[i].m_sScript = pGFF->ReadFieldCResRef(&cEntry, "Script", bSuccess, CResRef("")).GetResRefStr();
-        m_pEntries[i].m_sScriptCamReplies = pGFF->ReadFieldCResRef(&cEntry, "ScriptCamReplies", bSuccess, CResRef("camscrrepdef")).GetResRefStr();
+        m_pEntries[i].m_sScript = pGFF->ReadFieldCResRef(&cEntry, "Script", bSuccess, "").GetResRefStr();
+        m_pEntries[i].m_sScriptCamReplies = pGFF->ReadFieldCResRef(&cEntry, "ScriptCamReplies", bSuccess, "camscrrepdef").GetResRefStr();
         m_pEntries[i].m_sCameraReplies = pGFF->ReadFieldCExoString(&cEntry, "CameraReplies", bSuccess, CExoString("")).LowerCase();
         m_pEntries[i].m_sVoiceOver = pGFF->ReadFieldCExoString(&cEntry, "VoiceOver", bSuccess, CExoString(""));
         m_pEntries[i].m_bSkippable = pGFF->ReadFieldBYTE(&cEntry, "Skippable", bSuccess, TRUE);
@@ -281,7 +281,7 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, int bLoadReplies)
             for (j = 0; j < m_pEntries[i].m_nReplies; j++)
             {
                 pGFF->GetListElement(&cLink, &lSubList, j);
-                m_pEntries[i].m_pReplies[j].m_sActive = pGFF->ReadFieldCResRef(&cLink, "Active", bSuccess, CResRef("")).GetResRefStr();
+                m_pEntries[i].m_pReplies[j].m_sActive = pGFF->ReadFieldCResRef(&cLink, "Active", bSuccess, "").GetResRefStr();
                 m_pEntries[i].m_pReplies[j].m_bReverseCond = pGFF->ReadFieldBYTE(&cLink, "ReverseCond", bSuccess, FALSE) != 0;
                 m_pEntries[i].m_pReplies[j].m_nDesignerNumber = pGFF->ReadFieldINT(&cLink, "DesignerNumber", bSuccess, 0);
                 m_pEntries[i].m_pReplies[j].m_nIndex = pGFF->ReadFieldDWORD(&cLink, "Index", bSuccess, 0);
@@ -320,7 +320,7 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, int bLoadReplies)
                 pGFF->ReadFieldCExoLocString(&cEntry, "Text", bSuccess, CExoLocString());
             m_pReplies[i].m_lsText.m_nTlkFlags = 0;
             m_pReplies[i].m_sScript =
-                pGFF->ReadFieldCResRef(&cEntry, "Script", bSuccess, CResRef("")).GetResRefStr();
+                pGFF->ReadFieldCResRef(&cEntry, "Script", bSuccess, "").GetResRefStr();
             m_pReplies[i].m_nAnimation =
                 pGFF->ReadFieldWORD(&cEntry, "Animation", bSuccess, CONVERSATION_ANIMATION_NONE);
             m_pReplies[i].m_nEmotion =
@@ -336,7 +336,7 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, int bLoadReplies)
             {
                 pGFF->GetListElement(&cLink, &lSubList, j);
                 m_pReplies[i].m_pEntries[j].m_sActive =
-                    pGFF->ReadFieldCResRef(&cLink, "Active", bSuccess, CResRef("")).GetResRefStr();
+                    pGFF->ReadFieldCResRef(&cLink, "Active", bSuccess, "").GetResRefStr();
                 m_pReplies[i].m_pEntries[j].m_bReverseCond =
                     pGFF->ReadFieldBYTE(&cLink, "ReverseCond", bSuccess, FALSE) != 0;
                 m_pReplies[i].m_pEntries[j].m_nDesignerNumber =
@@ -365,7 +365,7 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, int bLoadReplies)
     for (i = 0; i < m_nStartingEntries; i++)
     {
         pGFF->GetListElement(&cLink, &lSubList, i);
-        m_pStartingEntries[i].m_sActive = pGFF->ReadFieldCResRef(&cLink, "Active", bSuccess, CResRef("")).GetResRefStr();
+        m_pStartingEntries[i].m_sActive = pGFF->ReadFieldCResRef(&cLink, "Active", bSuccess, "").GetResRefStr();
         m_pStartingEntries[i].m_bReverseCond = pGFF->ReadFieldBYTE(&cLink, "ReverseCond", bSuccess, FALSE) != 0;
         m_pStartingEntries[i].m_nDesignerNumber = pGFF->ReadFieldINT(&cLink, "DesignerNumber", bSuccess, 0);
         m_pStartingEntries[i].m_nIndex = pGFF->ReadFieldDWORD(&cLink, "Index", bSuccess, 0);

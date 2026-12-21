@@ -3784,15 +3784,15 @@ void Scene::LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pSc
     pRootPart->m_qOrientation = pRoom->m_qOrientation * pRootPart->m_qOrientation;
 
     // The tree is taken apart: every part becomes a part of the room, or the root of one of its objects.
-    for (int nPart = 0; nPart < lstParts.m_nCount; nPart++)
+    for (int nPart = 0; nPart < lstParts.GetSize(); nPart++)
     {
         Part* pPart = lstParts.m_pList[nPart];
-        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
         {
             Part* pChild = pPart->m_lstChildren.m_pList[i];
             Gob* pGob = 0;
             int j;
-            for (j = 0; j < lstNonShadowedNodes.m_nCount; j++)
+            for (j = 0; j < lstNonShadowedNodes.GetSize(); j++)
             {
                 if (pChild->m_pNode == lstNonShadowedNodes.m_pList[j])
                 {
@@ -3800,7 +3800,7 @@ void Scene::LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pSc
                     break;
                 }
             }
-            for (j = 0; j < lstShadowedNodes.m_nCount; j++)
+            for (j = 0; j < lstShadowedNodes.GetSize(); j++)
             {
                 if (pChild->m_pNode == lstShadowedNodes.m_pList[j])
                 {
@@ -3814,7 +3814,7 @@ void Scene::LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pSc
                 pChild->m_pParent = 0;
                 List<Part*> lstGobParts;
                 MakeInlinePartList(pChild, lstGobParts);
-                for (j = 0; j < lstGobParts.m_nCount; j++)
+                for (j = 0; j < lstGobParts.GetSize(); j++)
                 {
                     lstGobParts.m_pList[j]->m_pAurObject = pGob;
                 }
@@ -3843,14 +3843,14 @@ void Scene::LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pSc
         }
     }
 
-    if (lstNonShadowedGobs.m_nCount || lstShadowedGobs.m_nCount)
+    if (lstNonShadowedGobs.GetSize() || lstShadowedGobs.GetSize())
     {
         lstParts.Remove(pRootPart);
         BOOL bRootPartUsed = FALSE;
-        for (int i = 0; i < lstNonShadowedGobs.m_nCount + lstShadowedGobs.m_nCount; i++)
+        for (int i = 0; i < lstNonShadowedGobs.GetSize() + lstShadowedGobs.GetSize(); i++)
         {
-            Gob* pGob = i < lstNonShadowedGobs.m_nCount ? lstNonShadowedGobs.m_pList[i] :
-                                                          lstShadowedGobs.m_pList[i - lstNonShadowedGobs.m_nCount];
+            Gob* pGob = i < lstNonShadowedGobs.GetSize() ? lstNonShadowedGobs.m_pList[i] :
+                                                          lstShadowedGobs.m_pList[i - lstNonShadowedGobs.GetSize()];
             Part* pGobRoot;
             if (bRootPartUsed)
             {
@@ -3877,7 +3877,7 @@ void Scene::LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pSc
     pRoom->m_vMinimum = Vector(ROOM_EMPTY_BOUND, ROOM_EMPTY_BOUND, ROOM_EMPTY_BOUND);
     Quaternion qWorld;
     PartAABB* pWalkMesh = 0;
-    for (int nPart = 0; nPart < lstParts.m_nCount; nPart++)
+    for (int nPart = 0; nPart < lstParts.GetSize(); nPart++)
     {
         PartTriMesh* pTriMesh = lstParts.m_pList[nPart]->AsPartTriMesh();
         PartEmitter* pEmitter = lstParts.m_pList[nPart]->AsPartEmitter();
@@ -3931,11 +3931,11 @@ void Scene::LoadRoom(CAurRoom* pRoom, Model* pModel, Part* pRootPart, Scene* pSc
         List<List<List<CAurTriangleBin*> > > lstBins;
         InitGrassBins(vMinimum, vMaximum, lstBins);
         pScene->AddFacesToBins(pWalkMesh, vMinimum, lstBins);
-        for (int i = 0; i < lstBins.m_nCount; i++)
+        for (int i = 0; i < lstBins.GetSize(); i++)
         {
-            for (int j = 0; j < lstBins.m_pList[i].m_nCount; j++)
+            for (int j = 0; j < lstBins.m_pList[i].GetSize(); j++)
             {
-                for (int k = 0; k < lstBins.m_pList[i].m_pList[j].m_nCount; k++)
+                for (int k = 0; k < lstBins.m_pList[i].m_pList[j].GetSize(); k++)
                 {
                     lstBins.m_pList[i].m_pList[j].m_pList[k]->FinishGeometry();
                     pRoom->m_lstBins.Add(lstBins.m_pList[i].m_pList[j].m_pList[k]);

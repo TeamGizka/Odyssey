@@ -39,8 +39,8 @@
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurmodel.h"
 
-// The event by its own name, not by the number of aimaster.h
-#undef EVENT_DESTROY_OBJECT
+//
+//
 
 // The slot that means the whole model
 #define ANIMBASE_SLOT_MODEL         255
