@@ -427,48 +427,61 @@ unsigned int CAuroraInterface::GetResourceImageFileSize(char* szFileName)
     return g_pExoResMan->GetResourceImageFileSize(sFileName);
 }
 
-// PC 0x005D71D0
-unsigned char* CAuroraInterface::GetProcessedRaster(char* szName, int* pnWidth, int* pnHeight, char* pnEncoding,
+static int GetHighestPriorityTextureFormat(CResRef resRef, int bTGA, int bTXB)
+{
+    unsigned int nTGA = CExoResMan::TABLE_NONE;
+    unsigned int nTXB = CExoResMan::TABLE_NONE;
+    if (bTXB && !g_pExoResMan->Exists(resRef, RESTYPE_TXB, &nTXB))
+    {
+        nTXB = CExoResMan::TABLE_NONE;
+    }
+    if (bTGA && !g_pExoResMan->Exists(resRef, RESTYPE_TGA, &nTGA))
+    {
+        nTGA = CExoResMan::TABLE_NONE;
+    }
+    if (bTXB && nTXB == CExoResMan::TABLE_DIRECTORY)
+    {
+        return RESTYPE_TXB;
+    }
+    if (bTGA && nTGA == CExoResMan::TABLE_DIRECTORY)
+    {
+        return RESTYPE_TGA;
+    }
+    if (bTXB && nTXB == CExoResMan::TABLE_RESOURCE_IMAGE)
+    {
+        return RESTYPE_TXB;
+    }
+    if (bTGA && nTGA == CExoResMan::TABLE_RESOURCE_IMAGE)
+    {
+        return RESTYPE_TGA;
+    }
+    if (bTXB && nTXB == CExoResMan::TABLE_ENCAPSULATED)
+    {
+        return RESTYPE_TXB;
+    }
+    if (bTGA && nTGA == CExoResMan::TABLE_ENCAPSULATED)
+    {
+        return RESTYPE_TGA;
+    }
+    if (bTXB && nTXB == CExoResMan::TABLE_KEY)
+    {
+        return RESTYPE_TXB;
+    }
+    if (bTGA && nTGA == CExoResMan::TABLE_KEY)
+    {
+        return RESTYPE_TGA;
+    }
+    return 0;
+}
+        // PC 0x005D71D0
+        unsigned char* CAuroraInterface::GetProcessedRaster(char* szName, int* pnWidth, int* pnHeight, char* pnEncoding,
                                                     int* pnCompressedSize, int* pnDataSize, int* pnTXISize,
                                                     int* pnTextureType, float* pfAlphaBlending,
                                                     float* pfBumpMapScale, char* pnMipMapCount)
 {
-    CResRef cResRef(szName);
-    unsigned int nTGATable = CExoResMan::TABLE_NONE;
-    unsigned int nTXBTable = CExoResMan::TABLE_NONE;
-
-    if (!g_pExoResMan->Exists(cResRef, RESTYPE_TXB, &nTXBTable))
+    if (GetHighestPriorityTextureFormat(szName, TRUE, TRUE) != RESTYPE_TXB)
     {
-        nTXBTable = CExoResMan::TABLE_NONE;
-    }
-    if (!g_pExoResMan->Exists(cResRef, RESTYPE_TGA, &nTGATable))
-    {
-        nTGATable = CExoResMan::TABLE_NONE;
-    }
-    if (nTXBTable != CExoResMan::TABLE_DIRECTORY)
-    {
-        if (nTGATable == CExoResMan::TABLE_DIRECTORY)
-        {
-            return NULL;
-        }
-        if (nTXBTable != CExoResMan::TABLE_RESOURCE_IMAGE)
-        {
-            if (nTGATable == CExoResMan::TABLE_RESOURCE_IMAGE)
-            {
-                return NULL;
-            }
-            if (nTXBTable != CExoResMan::TABLE_ENCAPSULATED)
-            {
-                if (nTGATable == CExoResMan::TABLE_ENCAPSULATED)
-                {
-                    return NULL;
-                }
-                if (nTXBTable != CExoResMan::TABLE_KEY)
-                {
-                    return NULL;
-                }
-            }
-        }
+        return NULL;
     }
     CAuroraProcessedTexture* pTexture = new CAuroraProcessedTexture(szName, FALSE);
     if (pTexture == NULL)

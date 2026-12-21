@@ -3666,7 +3666,7 @@ void SOUNDAPI_Unload(unsigned long nSound)
             }
             if (pSample->m_ppBuffers != NULL)
             {
-                pSample->m_nFlags &= ~SOUNDFLAG_LOADED;
+                pSample->m_nFlags &= ~SOUNDFLAG_READY;
                 for (int i = 0; i < pSample->m_nNumBuffers; i++)
                 {
                     if (pSample->m_ppBuffers[i] != NULL)
@@ -3675,11 +3675,32 @@ void SOUNDAPI_Unload(unsigned long nSound)
                         pSample->m_ppBuffers[i]->Release();
                     }
                 }
+                if (nFlags & SOUNDFLAG_STREAM)
+                {
+                    delete pSample->m_pStreamBuffer;
+                    if ((nFlags & SOUNDFLAG_OGG) && pSample->m_cOggSource.m_hFile != NULL)
+                    {
+                        ov_clear(&pSample->m_cOggFile);
+                        CloseHandle(pSample->m_cOggSource.m_hFile);
+                        pSample->m_cOggSource.m_hFile = NULL;
+                    }
+                    if (pSample->m_hWaveFile != NULL)
+                    {
+                        mmioClose(pSample->m_hWaveFile, 0);
+                    }
+                }
                 delete pSample->m_ppBuffers;
                 pSample->m_ppBuffers = NULL;
             }
         }
-        memset(pSample, 0, sizeof(HSample));
+        if (nFlags & SOUNDFLAG_STREAM)
+        {
+            memset(pSample, 0, sizeof(HStream));
+        }
+        else
+        {
+            memset(pSample, 0, sizeof(HSample));
+        }
     }
     LeaveCriticalSection(&s_cCriticalSection);
 }
@@ -3951,8 +3972,6 @@ unsigned long SOUNDAPI_Play(unsigned long nSound, bool bLoop, bool bMute)
     {
         CHECK_DSOUND(pSample->m_ppBuffers[nChannel]->Stop());
 
-
-
         CHECK_DSOUND(pSample->m_ppBuffers[nChannel]->SetCurrentPosition(0));
         if (nFlags & SOUNDFLAG_STREAM)
         {
@@ -4037,25 +4056,6 @@ unsigned long SOUNDAPI_Play(unsigned long nSound, bool bLoop, bool bMute)
     {
         if (bMute)
         {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

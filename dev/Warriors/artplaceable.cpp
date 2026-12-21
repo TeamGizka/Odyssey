@@ -1073,21 +1073,26 @@ CWalkToPoint* CArtPlaceable::GetNearestWalkTo(Vector vPosition)
     CWalkToPoint* pNearest = NULL;
     CStateMesh* pMesh = m_pPlaceableMesh ? m_pPlaceableMesh->GetMesh(m_nState) : NULL;
     m_pWalkToPoint = NULL;
-    float fNearest = FLT_MAX;
-    for (int i = 0; pMesh && i < pMesh->m_nWalkTos; i++)
+    if (pMesh)
     {
-        Vector vWalkTo = pMesh->GetWalkTo(i)->GetWorldPosition(m_cAnimBase.GetPosition(), m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetOrientation());
+        float fNearest = FLT_MAX;
+        for (int i = 0; i < pMesh->m_nWalkTos; i++)
+        {
+            CWalkToPoint* pWalkTo = pMesh->GetWalkTo(i);
+        Quaternion qOrientation = m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetOrientation();
+        Vector vWalkTo = pWalkTo->GetWorldPosition(m_cAnimBase.GetPosition(), qOrientation);
         Vector vDelta;
         vDelta = vWalkTo - vPosition;
         float fDistance = vDelta * vDelta;
         if (fDistance <= fNearest)
         {
             fNearest = fDistance;
-            pNearest = pMesh->GetWalkTo(i);
+            pNearest = pWalkTo;
             m_nNearestWalkTo = i;
-            m_pWalkToPoint = pMesh->GetWalkTo(i);
+            m_pWalkToPoint = pWalkTo;
         }
     }
+}
     return pNearest;
 }
 
@@ -1138,11 +1143,6 @@ void CArtPlaceable::AnimateCreature(CCreature* pCreature, int nUse)
             break;
     }
 }
-//
-//
-//
-//
-//
 //
 //
 //

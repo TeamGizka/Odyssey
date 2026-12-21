@@ -3503,16 +3503,19 @@ BOOL CGameObject_AI::RunConversationOneLiner(const CExoString& sConversation, un
     CExoString sScriptEntry;
     CExoString sScript;
     unsigned char nGender = 0;
-    CResGFF* pGFF = new CResGFF(RESTYPE_DLG, "DLG ", CResRef(sConversation));
-    if (pGFF->m_bLoaded)
+    CResGFF* pGFF = new CResGFF(RESTYPE_DLG, "DLG ", sConversation);
+    if (!pGFF->m_bLoaded)
     {
-        if (!cConversation.LoadConversation(pGFF, FALSE))
-        {
-            delete pGFF;
-            return FALSE;
-        }
+        delete pGFF;
+        return FALSE;
     }
-    if (!pGFF->m_bLoaded || (m_pConversation && m_pConversation->HasPlayer()))
+    if (!cConversation.LoadConversation(pGFF, FALSE))
+    {
+        delete pGFF;
+        return FALSE;
+    }
+    BOOL bHasPlayer = m_pConversation ? m_pConversation->HasPlayer() : FALSE;
+    if (bHasPlayer)
     {
         delete pGFF;
         return FALSE;
@@ -3538,7 +3541,7 @@ BOOL CGameObject_AI::RunConversationOneLiner(const CExoString& sConversation, un
             pSpeaker->SetConversationOwner(m_pParent->m_oidSelf.m_nId);
             if (!lsText.IsEmpty())
             {
-                g_pAppBase->GetCampaign()->AddConversationString(pSpeaker->GetFullName(), lsText, CResRef(sConversation));
+                g_pAppBase->GetCampaign()->AddConversationString(pSpeaker->GetFullName(), lsText, sConversation);
             }
             for (unsigned long i = 0; i < nAnimations; i++)
             {

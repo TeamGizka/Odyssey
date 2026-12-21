@@ -63,9 +63,9 @@ void CFocusRules::LoadRules()
 
 
             float fMagnitude;
-            m_lEffects.element[nRow].m_nThreshold = pFocusEffects->GetINTEntry(nRow, FOCUSEFFECTS_COLUMN_THRESHOLD);
+            m_lEffects[nRow].m_nThreshold = pFocusEffects->GetINTEntry(nRow, FOCUSEFFECTS_COLUMN_THRESHOLD);
             m_lEffects[nRow].m_nEffect = pFocusEffects->GetINTEntry(nRow, FOCUSEFFECTS_COLUMN_EFFECT);
-            m_lEffects[nRow].m_fMagnitude = pFocusEffects->GetFLOATEntry(nRow, FOCUSEFFECTS_COLUMN_MAGNITUDE, &fMagnitude) ? fMagnitude : 0.0f;
+            m_lEffects[nRow].m_fMagnitude = !pFocusEffects->GetFLOATEntry(nRow, FOCUSEFFECTS_COLUMN_MAGNITUDE, &fMagnitude) ? 0.0f : fMagnitude;
         }
 
         delete pFocusEffects;
