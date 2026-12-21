@@ -714,10 +714,9 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
 {
     if (nMaxLights >= AUR_MAX_ILLUMINATION_LIGHTS)
         nMaxLights = AUR_MAX_ILLUMINATION_LIGHTS;
-    SafePointer<PartLight>* pOldLights = pContainer->m_pRenderLights;
-    float* pfOldAlphas = pContainer->m_pfRenderAlphas;
+    SafePointer<PartLight>* pRenderLights = pContainer->m_pRenderLights;
+    float* pfRenderAlphas = pContainer->m_pfRenderAlphas;
     int nOldLights = pContainer->m_nRenderLights;
-
     PartLight* apLights[AUR_MAX_ILLUMINATION_LIGHTS];
     float afAlphas[AUR_MAX_ILLUMINATION_LIGHTS];
     int nLights = 0;
@@ -728,18 +727,17 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
         if ((pLight->m_nAffectType & nAffectType) == nAffectType)
             apLights[nLights++] = pLight;
     }
-
     List<PartLight*> lstFadingLights;
     List<float> lstFadingAlphas;
     int nSame = 0;
-    while (nSame < nLights && nSame < nOldLights && apLights[nSame] == pOldLights[nSame])
+    while (nSame < nLights && nSame < nOldLights && apLights[nSame] == pRenderLights[nSame])
     {
-        afAlphas[nSame] = pfOldAlphas[nSame];
+        afAlphas[nSame] = pfRenderAlphas[nSame];
         nSame++;
     }
     for (i = nSame; i < nOldLights; i++)
     {
-        PartLight* pOldLight = pOldLights[i];
+        PartLight* pOldLight = pRenderLights[i];
         if (pOldLight)
         {
             int j;
@@ -751,30 +749,32 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
             if (j == nLights)
             {
                 lstFadingLights.Add(pOldLight);
-                lstFadingAlphas.Add(pfOldAlphas[i]);
+                lstFadingAlphas.Add(pfRenderAlphas[i]);
             }
         }
     }
     for (i = nSame; i < nLights; i++)
     {
-        int j;
-        for (j = nSame; j < nOldLights; j++)
+        int nOldLight = -1;
+        for (int j = nSame; j < nOldLights; j++)
         {
-            if (pOldLights[j] == apLights[i])
+            if (pRenderLights[j] == apLights[i])
+            {
+                nOldLight = j;
                 break;
+            }
         }
-        if (j < nOldLights)
-            afAlphas[i] = pfOldAlphas[j];
+        if (nOldLight >= 0)
+            afAlphas[i] = pfRenderAlphas[nOldLight];
         else
             afAlphas[i] = 0.0f;
     }
-
     for (i = 0; i < nLights; i++)
     {
-        if (((MdlNodeLight*)apLights[i]->m_pNode->AsMdlNodeLight())->m_bFadingLight)
+        if (((MdlNodeLight*)apLights[i]->m_pNode)->m_bFadingLight)
         {
             float fAlpha = afAlphas[i] + fTimeStep * AUR_AMBIENT_FADE_RATE;
-            afAlphas[i] = fAlpha > 1.0f ? 1.0f : fAlpha;
+            afAlphas[i] = 1.0f < fAlpha ? 1.0f : fAlpha;
         }
         else
         {
@@ -783,7 +783,7 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
     }
     for (i = 0; i < lstFadingLights.m_nCount; i++)
     {
-        if (((MdlNodeLight*)lstFadingLights[i]->m_pNode->AsMdlNodeLight())->m_bFadingLight)
+        if (((MdlNodeLight*)lstFadingLights[i]->m_pNode)->m_bFadingLight)
             lstFadingAlphas[i] -= fTimeStep * AUR_AMBIENT_FADE_RATE;
         else
             lstFadingAlphas[i] = 0.0f;
@@ -797,28 +797,29 @@ void LightManager::FadeIlluminationLightsInOut(float fTimeStep, int nMaxLights, 
             nLights++;
         }
     }
-
     if (nLights > pContainer->m_nAllocatedLights)
     {
         for (i = 0; i < nOldLights; i++)
-            pOldLights[i] = 0;
-        delete[] pOldLights;
-        delete[] pfOldAlphas;
-        pContainer->m_pRenderLights = new SafePointer<PartLight>[nLights];
-        pContainer->m_pfRenderAlphas = new float[nLights];
+            pRenderLights[i] = 0;
+        delete[] pRenderLights;
+        delete[] pfRenderAlphas;
+        pRenderLights = new SafePointer<PartLight>[nLights];
+        pfRenderAlphas = new float[nLights];
+        pContainer->m_pRenderLights = pRenderLights;
+        pContainer->m_pfRenderAlphas = pfRenderAlphas;
         pContainer->m_nAllocatedLights = nLights;
     }
     else
     {
         for (i = nLights; i < nOldLights; i++)
-            pOldLights[i] = 0;
+            pRenderLights[i] = 0;
     }
     pContainer->m_nRenderLights = nLights;
     PartLight* pShadowLight = 0;
     for (i = 0; i < nLights; i++)
     {
-        pContainer->m_pRenderLights[i] = apLights[i];
-        pContainer->m_pfRenderAlphas[i] = afAlphas[i];
+        pRenderLights[i] = apLights[i];
+        pfRenderAlphas[i] = afAlphas[i];
     }
     for (i = 0; i < nLights; i++)
     {

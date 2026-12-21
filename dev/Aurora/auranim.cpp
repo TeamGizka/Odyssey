@@ -2390,9 +2390,8 @@ int GenericController::GetWeightedQuaternionValue(unsigned char* pnWeights, MdlN
 // PC 0x006090A0
 void GenericController::Control(Part* pPart, MdlNodeAnim* pNode, float fTime, float fPreviousTime, float fBlend)
 {
-    switch (m_nValueFormat & VALUE_TYPE_MASK)
-    {
-    case VALUE_TYPE_FLOAT:
+    int nFormat = m_nValueFormat & VALUE_TYPE_MASK;
+    if (nFormat == VALUE_TYPE_FLOAT)
     {
         float* pValue = (float*)((char*)pPart + m_nOffset);
 
@@ -2411,20 +2410,12 @@ void GenericController::Control(Part* pPart, MdlNodeAnim* pNode, float fTime, fl
         }
         else
         {
-            if (fTime < 0.0f)
-            {
-                fTime = 0.0f;
-            }
-            else if (fTime > 256.0f)
-            {
-                fTime = 256.0f;
-            }
-            GetFloatValue(fTime, pNode, value0);
+            float fClamped = fTime < 0.0f ? 0.0f : (fTime > 256.0f ? 256.0f : fTime);
+            GetFloatValue(fClamped, pNode, value0);
             *pValue = (1.0f - fBlend) * value0 + value * fBlend;
         }
-        break;
     }
-    case VALUE_TYPE_VECTOR:
+    else if (nFormat == VALUE_TYPE_VECTOR)
     {
         static Vector value0;
         static Vector value;
@@ -2440,15 +2431,8 @@ void GenericController::Control(Part* pPart, MdlNodeAnim* pNode, float fTime, fl
         }
         else
         {
-            if (fTime < 0.0f)
-            {
-                fTime = 0.0f;
-            }
-            else if (fTime > 256.0f)
-            {
-                fTime = 256.0f;
-            }
-            GetVectorValue(fTime, pNode, value0);
+            float fClamped = fTime < 0.0f ? 0.0f : (fTime > 256.0f ? 256.0f : fTime);
+            GetVectorValue(fClamped, pNode, value0);
             if (m_nNumKeys != NODE_OFFSET_NONE)
             {
                 Vector* pBaseValue = (Vector*)((char*)pPart->m_pNode + m_nNumKeys);
@@ -2457,11 +2441,9 @@ void GenericController::Control(Part* pPart, MdlNodeAnim* pNode, float fTime, fl
             }
             *pValue = Interpolate(value0, value, fBlend);
         }
-        break;
     }
-    case VALUE_TYPE_QUATERNION:
-    case VALUE_TYPE_COMPRESSED_QUATERNION:
-    case VALUE_TYPE_COMPRESSED_QUATERNION_64:
+    else if (nFormat == VALUE_TYPE_QUATERNION || nFormat == VALUE_TYPE_COMPRESSED_QUATERNION ||
+             nFormat == VALUE_TYPE_COMPRESSED_QUATERNION_64)
     {
         static Quaternion value0;
         static Quaternion value;
@@ -2473,21 +2455,39 @@ void GenericController::Control(Part* pPart, MdlNodeAnim* pNode, float fTime, fl
         }
         else
         {
-            if (fTime < 0.0f)
-            {
-                fTime = 0.0f;
-            }
-            else if (fTime > 256.0f)
-            {
-                fTime = 256.0f;
-            }
-            GetQuaternionValue(fTime, pNode, value0);
+            float fClamped = fTime < 0.0f ? 0.0f : (fTime > 256.0f ? 256.0f : fTime);
+            GetQuaternionValue(fClamped, pNode, value0);
             *pValue = Interpolate(value0, value, fBlend);
         }
-        break;
-    }
     }
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x006094F0
 void GenericController::ControlWeighted(Part* pPart, MdlNodeAnim* pNode, unsigned char* pnPreviousWeights, unsigned char* pnWeights, float fBlend, int nCount, int nFrame, int nBlendFrame, float fFrameBlend)
 {

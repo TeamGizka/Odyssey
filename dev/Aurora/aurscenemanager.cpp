@@ -883,18 +883,16 @@ void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
         {
             (*m_plstRooms)[i]->m_bLocal = 0;
         }
-
         List<CAurRoom*> lstLocalRooms;
         List<CAurRoom*> lstVisibleRooms;
         nForceVGUpdate = 0;
-        if (pRoom == 0 ||
-            ((pRoom->m_vMinimum.m_fX >= pRoom->m_vMaximum.m_fX || pRoom->m_vMinimum.m_fY >= pRoom->m_vMaximum.m_fY) &&
-             (_stricmp(pRoom->m_sName, "a300_08") == 0 || _stricmp(pRoom->m_sName, "a412_27") == 0)) ||
-            !m_bNodeCullingEnabled)
+        if (pRoom != 0 &&
+            (pRoom->m_vMinimum.m_fX >= pRoom->m_vMaximum.m_fX || pRoom->m_vMinimum.m_fY >= pRoom->m_vMaximum.m_fY) &&
+            (_stricmp(pRoom->m_sName, "a300_08") == 0 || _stricmp(pRoom->m_sName, "a412_27") == 0))
         {
             lstLocalRooms = *m_plstRooms;
         }
-        else
+        else if (pRoom != 0 && m_bNodeCullingEnabled)
         {
             m_nLocalNodeFrames = AUR_LOCAL_NODE_FRAMES;
             for (i = 0; i < pRoom->m_lstVisibleRooms.m_nCount; i++)
@@ -922,7 +920,10 @@ void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
                 }
             }
         }
-
+        else
+        {
+            lstLocalRooms = *m_plstRooms;
+        }
         if (m_pScene->m_bAllowRoomLoading)
         {
             for (i = 0; i < m_lstLocalRooms.m_nCount; i++)
@@ -969,7 +970,6 @@ void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
             }
         }
     }
-
     if (--m_nLocalNodeFrames == 0)
     {
         m_nLocalNodeFrames = AUR_VISIBLE_ROOM_LOAD_FRAMES;

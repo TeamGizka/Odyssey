@@ -767,7 +767,6 @@ void CAurGUIBitfieldInternal::DrawUnbuffered(const AurGUIDrawData& cData)
     }
 }
 //
-//
 
 // PC 0x005DB920
 void CAurGUIImageInternal::Draw(const AurGUIDrawData& cData)
@@ -822,8 +821,6 @@ void CAurGUIImageInternal::DrawUnbuffered(const AurGUIDrawData& cData)
     D3DRender::SetMatrixMode(2);
     D3DRender::PopCurrentMatrix();
 }
-//
-//
 
 // PC 0x005DBBD0
 void CAurGUIImage::FlushBuffer(float fAlpha)
@@ -997,22 +994,24 @@ void CAurGUIStringInternal::Draw(float fAlpha)
     D3DVIEWPORT9 oldViewport;
     D3DRender::cm_lpd3dDevice->GetViewport(&oldViewport);
 
-    int nViewportX = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_X];
-    int nViewportY = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y];
-    int nRight = nViewportX + AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
+    DWORD nScreenWidth = g_nScreenWidth;
+    DWORD nScreenHeight = g_nScreenHeight;
+    DWORD nViewportX = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_X];
+    DWORD nViewportY = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y];
+    DWORD nRight = nViewportX + AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
     D3DVIEWPORT9 viewport;
     viewport.MinZ = 0.0f;
     viewport.MaxZ = 1.0f;
-    if (g_nScreenWidth < nRight)
-        nRight = g_nScreenWidth;
-    int nBottom = nViewportY + AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
+    if (nScreenWidth < nRight)
+        nRight = nScreenWidth;
     viewport.Width = nRight - nViewportX;
-    if (g_nScreenHeight < nBottom)
-        nBottom = g_nScreenHeight;
+    DWORD nBottom = nViewportY + AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
+    if (nScreenHeight < nBottom)
+        nBottom = nScreenHeight;
     viewport.Height = nBottom - nViewportY;
     viewport.X = nViewportX;
     viewport.Y = nViewportY;
-    if (nViewportX > g_nScreenWidth || nViewportY > g_nScreenHeight)
+    if (nViewportX > nScreenWidth || nViewportY > nScreenHeight)
         return;
     D3DRender::cm_lpd3dDevice->SetViewport(&viewport);
 
@@ -1029,12 +1028,12 @@ void CAurGUIStringInternal::Draw(float fAlpha)
     float fLineHeight = GetFontPixelHeight() * g_ScrYScale;
     int nOffset = 0;
     float fY = m_nPositionY * g_ScrYScale;
-    int nY = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y];
-    int nRounded;
-    roundToInt(nRounded, fY);
-    nY += nRounded;
-    fY = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y] + fY;
-    if (GetAlignment() & ALIGNMENT_VCENTER)
+    int nY;
+    roundToInt(nY, fY);
+    int nTop = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y];
+    nY += nTop;
+    fY += nTop;
+    if (m_nAlignmentBits & ALIGNMENT_VCENTER)
     {
         float fSpace = (m_nHeight - GetFontPixelHeight() * GetNumLines()) * g_ScrYScale * 0.5f;
         fY += fSpace;
@@ -1054,7 +1053,12 @@ void CAurGUIStringInternal::Draw(float fAlpha)
         if (nY > (int)(viewport.Y + viewport.Height))
             break;
 
-        if (-fLineHeight <= fY && m_lstLineWidth[i] != 0)
+        if (-fLineHeight > fY || m_lstLineWidth[i] == 0)
+        {
+            fY += fLineHeight;
+            roundToInt(nY, fY);
+        }
+        else
         {
             int nLineWidth = m_lstLineWidth[i];
             int nX = (int)(m_nPositionX * g_ScrXScale) +
@@ -1071,21 +1075,22 @@ void CAurGUIStringInternal::Draw(float fAlpha)
             }
 
             int nLength;
-            if (i + 1 < m_lstLineLength.m_nCount)
-                nLength = m_lstLineLength[i + 1] - m_lstLineLength[i];
-            else
+            if (i + 1 >= m_lstLineLength.m_nCount)
                 nLength = m_nStringSize - m_lstLineLength[i];
+            else
+                nLength = m_lstLineLength[i + 1] - m_lstLineLength[i];
             if (nLength > 127)
                 nLength = 127;
             memcpy(szTempBuffer, m_sString + m_lstLineLength[i], nLength * sizeof(wchar_t));
             szTempBuffer[nLength] = 0;
-            DisplayPackedFontTextIfReady(D3DRender::cm_lpd3dDevice,
+            LPDIRECT3DDEVICE9 pDevice = D3DRender::cm_lpd3dDevice;
+            DisplayPackedFontTextIfReady(pDevice,
                                          m_cCacheFontManager->GetFontCache(m_nFont),
                                          m_cCacheFontManager->GetMetaFont(m_nFont),
                                          szTempBuffer, nColor, (float)nX, (float)nY, m_fScale, m_fScale);
+            fY += fLineHeight;
+            roundToInt(nY, fY);
         }
-        fY += fLineHeight;
-        roundToInt(nY, fY);
     }
 
     D3DRender::cm_lpd3dDevice->SetViewport(&oldViewport);
@@ -1179,11 +1184,6 @@ void CAurGUIImageInternal::DrawBuffered(const AurGUIDrawData& cData)
     D3DRender::SetMatrixMode(2);
     D3DRender::PopCurrentMatrix();
 }
-//
-//
-//
-//
-//
 
 // PC 0x005DCAD0
 void CAurGUIImageInternal::SetTexture(char* sTexture)
