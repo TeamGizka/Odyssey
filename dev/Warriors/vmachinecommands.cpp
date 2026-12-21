@@ -29959,11 +29959,11 @@ int CVirtualMachineCommands::ExecuteCommandShowAmuletGui(int nCommandId, int nPa
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
     {
-        pPlayer->m_nExperienceEarned = 0;
-        pPlayer->m_nMoneyEarned = 0;
-        pPlayer->m_lAcquiredItems.num = 0;
-        pPlayer->m_lNewStyles.num = 0;
-        pPlayer->m_lLostItems.num = 0;
+        pPlayer->m_cRewardFeedback.m_nExperienceEarned = 0;
+        pPlayer->m_cRewardFeedback.m_nMoneyEarned = 0;
+        pPlayer->m_cRewardFeedback.m_lAcquiredItems.num = 0;
+        pPlayer->m_cRewardFeedback.m_lNewStyles.num = 0;
+        pPlayer->m_cRewardFeedback.m_lLostItems.num = 0;
     }
     CExoString sOnExitScript;
 
@@ -30371,7 +30371,7 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nP
             {
                 if (!Kiosk && bDisplayFeedback && !g_pAppBase->GetCombat()->GetStyleDuration(nStyleIndex))
                 {
-                    pCreature->AsCPlayerCreature()->m_lNewStyles.AddUnique(nStyleIndex);
+                    pCreature->AsCPlayerCreature()->m_cRewardFeedback.m_lNewStyles.AddUnique(nStyleIndex);
                 }
                 if (nMapping != STYLEMAP_NONE)
                 {

@@ -47,6 +47,8 @@ public:
         return m_sHook;
     }
     void UseFanX(int bFan);
+    // PC 0x0046F100
+    void SetHook(CExoString sHook) { m_sHook = sHook; }
 
     int m_nType;                            // +0, the kind of element (1 text, 2 image, 3 progress bar)
     float m_fDuration;                      // +4
@@ -101,6 +103,9 @@ class CFloatyProgressBar : public CFloatyConfigBase
 {
 public:
     CFloatyProgressBar();
+
+    int m_nReserved48;                      // +48, not named yet
+    int m_nMaximum;                         // +52
 };
 
 class CFloatyStorage;

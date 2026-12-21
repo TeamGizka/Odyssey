@@ -46,6 +46,7 @@ class CGameObject;
 #define EFFECT_2DA_RINGOUT              20
 #define EFFECT_2DA_TRANSFORMATION       53
 #define EFFECT_2DA_DEATH            32
+#define EFFECT_2DA_RESURRECTION     35
 #define EFFECT_2DA_EVADE            57
 #define EFFECT_2DA_STYLECOST        55
 #define EFFECT_2DA_PROJECTILE       63

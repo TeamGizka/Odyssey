@@ -17,6 +17,12 @@
 #include "cfactions.h"
 #include "crules.h"
 #include "ctrigger.h"
+#include "cfloatymanager.h"
+#include "ccreatureappearance.h"
+#include "artplaceable.h"
+
+// how high over the target its health bar stands
+#define TARGET_FLOATY_HEIGHT    1.8f
 
 #define COMBAT_COOKIE_RANGE 3.0f
 
@@ -412,6 +418,111 @@ BOOL CTargetingSystem::ShareSameCombatAreas(CCreature* pFirst, CCreature* pSecon
         return TRUE;
     }
     return FALSE;
+}
+
+// PC 0x0046FF70
+void CTargetingSystem::SetMainCombatTarget(CObjectId oidTarget, int bForce)
+{
+    if (m_pCreature == NULL)
+    {
+        return;
+    }
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        if (m_pCreature->AsCPlayerCreature())
+        {
+            CCreature* pOldTarget = g_pAppBase->GetCampaign()->GetCreature(m_oidTarget);
+            if (pOldTarget)
+            {
+                pOldTarget->VisualEffect_Destroy(VFX_PAUSED_SELECTION);
+                CFloatyManager().KillElementManaged(m_pCreature->AsCPlayerCreature()->m_nTargetFloaty, CObjectId::INVALID_OID);
+            }
+            else
+            {
+                CGameObject* pOldObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+                if (pOldObject && pOldObject->AsCArtPlaceable())
+                {
+                    pOldObject->VisualEffect_Destroy(VFX_PAUSED_SELECTION);
+                    CFloatyManager().KillElementManaged(m_pCreature->AsCPlayerCreature()->m_nTargetFloaty, CObjectId::INVALID_OID);
+                }
+            }
+        }
+        if (!bForce)
+        {
+            return;
+        }
+    }
+    CObjectId oidPrevious;
+    if (m_oidTarget != oidTarget)
+    {
+        oidPrevious = m_oidTarget;
+    }
+    m_oidTarget = oidTarget;
+    m_nTargetType = TARGET_TYPE_MAIN;
+    if (m_pCreature->AsCPlayerCreature())
+    {
+        CGameObject* pTarget = NULL;
+        g_pAppBase->GetCampaign()->GetGameObject(oidTarget, &pTarget);
+        if (pTarget)
+        {
+            if (pTarget->AsCCreature() || pTarget->AsCArtPlaceable())
+            {
+                pTarget->VisualEffect_Create(VFX_PAUSED_SELECTION, FALSE, EFFECT_LOD_NEVER, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
+            }
+            if (pTarget->AsCCreature())
+            {
+                CTargetingSystem* pTargetingSystem = &pTarget->AsCCreature()->m_cTargetingSystem;
+                pTargetingSystem->CheckForChangesInStatus();
+                pTargetingSystem->m_nReserved20 = 0;
+                pTargetingSystem->m_nReserved12 = 1;
+            }
+        }
+        if (oidPrevious != CObjectId::INVALID_ID)
+        {
+            CGameObject* pPrevious = NULL;
+            g_pAppBase->GetCampaign()->GetGameObject(oidPrevious, &pPrevious);
+            if (pPrevious && (pPrevious->AsCCreature() || pPrevious->AsCArtPlaceable()))
+            {
+                pPrevious->VisualEffect_Destroy(VFX_PAUSED_SELECTION);
+                if (pTarget && !pTarget->AsCCreature() && pPrevious->AsCCreature())
+                {
+                    if (pPrevious->AsCCreature()->m_cTargetingSystem.m_nReserved20 == 0)
+                    {
+                        pPrevious->AsCCreature()->m_cTargetingSystem.SetHasCombatCookie(m_pCreature->m_oidSelf);
+                    }
+                    pPrevious->AsCCreature()->m_cTargetingSystem.m_nReserved12 = 0;
+                }
+            }
+        }
+        CFloatyManager().KillElementManaged(m_pCreature->AsCPlayerCreature()->m_nTargetFloaty, CObjectId::INVALID_OID);
+        if (pTarget && (!pTarget->AsCArtPlaceable() || !pTarget->GetPlotFlag()))
+        {
+            CFloatyProgressBar cProgressBar;
+            cProgressBar.m_pObject = pTarget;
+            cProgressBar.m_fScale = TARGET_FLOATY_HEIGHT;
+            cProgressBar.m_fHeight = TARGET_FLOATY_HEIGHT;
+            if (pTarget->AsCCreature())
+            {
+                cProgressBar.SetHook(pTarget->AsCCreature()->m_pAppearance->GetSkeletonType());
+                cProgressBar.m_nMaximum = pTarget->AsCCreature()->GetHealthBase();
+            }
+            m_pCreature->AsCPlayerCreature()->m_nTargetFloaty = CFloatyManager().AddElementManaged(cProgressBar);
+        }
+    }
+    else
+    {
+        m_pCreature->m_pCombatAI->OpponentChanged();
+        CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(oidTarget);
+        if (pTarget)
+        {
+            pTarget->m_cTargetingSystem.m_nReserved12 = 0;
+            m_pCreature->ReorientToCombatTarget(pTarget, TRUE, FALSE);
+        }
+    }
+    if (m_oidTarget != CObjectId::INVALID_OID)
+    {
+        ResolveTargettingChanges();
+    }
 }
 
 // PC 0x00470420

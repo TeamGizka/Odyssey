@@ -8,6 +8,10 @@
 
 #define COMBAT_ANIM_TYPE_DAMAGE         1
 #define COMBAT_ANIM_TYPE_BLOCK          2
+#define COMBAT_ANIM_TYPE_KNOCKDOWN      5
+#define COMBAT_ANIM_TYPE_GET_UP         6
+#define COMBAT_ANIM_TYPE_EVADE          10
+#define COMBAT_ANIM_TYPE_PAUSE          18
 #define COMBAT_ANIM_TYPE_BLOCK_HOLD     13
 #define COMBAT_ANIM_TYPE_TRANSITION     14
 

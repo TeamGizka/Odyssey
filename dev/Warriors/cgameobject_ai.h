@@ -20,7 +20,7 @@ class CResStruct;
 // How often an object runs its AI
 #define AI_LEVEL_LOW                    1
 #define AI_LEVEL_NORMAL                 2
-
+#define AI_LEVEL_VERY_HIGH              4
 // The number of object scripts (nwscript SCRIPT_*, the last is SCRIPT_ONSUBCOMBATEND 29)
 #define GAMEOBJECT_NUM_SCRIPTS          30
 
@@ -172,7 +172,7 @@ public:
     CResRef GetConversationResref();
     void SetConversationDelay(float fDelay, unsigned long oidSpeaker);
     BOOL GetConversationDelay();
-    BOOL GetConversationAlienVOSkip();
+    BOOL GetConversationAlienVOSkip(); BOOL GetConversationInterruptable() { return TRUE; }
     BOOL SendConversationEntry(unsigned long nEntry, int bOneLiner);
     BOOL SendConversationReplies();
     BOOL ReplyConversation(int nReply, unsigned long oidSpeaker, int bForce, unsigned long nFlags);

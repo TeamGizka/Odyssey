@@ -60,7 +60,7 @@ public:
     unsigned long m_nAnimModFlags;          // +88
     unsigned long m_nAnimGroupsBlocked;     // +92
     float m_fAnimationScale; int m_bKnockbackValid; // +96, +100
-    CExoString m_sSkeletonType;             // +104
+    CExoString GetSkeletonType() { return m_sSkeletonType; } CExoString m_sSkeletonType; // +104, GetSkeletonType PC 0x0046F0C0
     int m_bCanSkipBlock;                    // +116
 };
 

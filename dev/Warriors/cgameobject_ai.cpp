@@ -23,10 +23,14 @@
 #include "cpanelmain.h"
 #include "crules.h"
 #include "canimationsystem.h"
+#include "../Aurora/aurcamera.h"
 #include "worldtimer.h"
 #include "resgff.h"
 #include "../exosound/exosound.h"
 #include "../script/script.h"
+
+// the view angle of the camera as a conversation starts, degrees
+#define CONVERSATION_VIEW_ANGLE 55.0f
 
 // The time between two heartbeats of an object, in milliseconds
 #define AI_HEARTBEAT_INTERVAL           6000
@@ -669,10 +673,6 @@ int CGameObject_AI::GetCurrentActionId()
     return nActionId;
 }
 
-//
-//
-//
-//
 //
 //
 //
@@ -2595,7 +2595,144 @@ unsigned long CGameObject_AI::AIActionSpeakStrRef(CAIActionNode* pNode)
     return CGameObject::ACTION_COMPLETE;
 }
 
-// TODO 0x004DE260 CGameObject_AI::AIActionStartConversation
+// PC 0x004DE260
+unsigned long CGameObject_AI::AIActionStartConversation(CAIActionNode* pNode)
+{
+    CExoString sDialog;
+    if (m_pParent->GetDead() || !m_pParent->IsActive())
+    {
+        SetLockOrientationToObject(CObjectId::INVALID_ID);
+        return CGameObject::ACTION_FAILED;
+    }
+
+    unsigned long oidTarget = (unsigned long)pNode->m_apParam[0];
+    sDialog = *(CExoString*)pNode->m_apParam[1];
+    int nUseRange = (int)pNode->m_apParam[2];
+    int nDelay = (int)pNode->m_apParam[3];
+    int bNoLineOfSight = (int)pNode->m_apParam[4];
+    int bPrivate = (int)pNode->m_apParam[5];
+    int bZoom = (int)pNode->m_apParam[6];
+    int nFlags = (int)pNode->m_apParam[7];
+    if (bZoom)
+    {
+        g_pAppBase->GetCampaign()->m_pCamera->SetViewAngle(CONVERSATION_VIEW_ANGLE);
+    }
+    if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetStatus(STATUS_EVASION))
+    {
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAnimBase()->SetAnimation(ANIMATION_PAUSE, 100000.0f, ANIMATION_PLAY_RESTART, 0.0f);
+    }
+
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidTarget));
+    if (!pTarget || !pTarget->GetCGameObject_AI())
+    {
+        SetLockOrientationToObject(CObjectId::INVALID_ID);
+        return CGameObject::ACTION_FAILED;
+    }
+    if (pTarget->GetDead() || !pTarget->IsActive())
+    {
+        SetLockOrientationToObject(CObjectId::INVALID_ID);
+        return CGameObject::ACTION_FAILED;
+    }
+
+    m_pParent->StopConversation();
+    if (m_pParent->AsCCreature())
+    {
+        float fUseRange = max(nUseRange, 1.0f);
+        if (!m_pParent->AsCCreature()->GetIsInUseRange(oidTarget, fUseRange, FALSE, bNoLineOfSight))
+        {
+            Vector vPosition;
+            m_pParent->AsCCreature()->GetUseRange(oidTarget, vPosition, fUseRange);
+            fUseRange += 1.0f;
+            if (m_pParent->AsCPlayerCreature())
+            {
+                if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
+                {
+                    if (nUseRange <= fUseRange)
+                    {
+                        return CGameObject::ACTION_COMPLETE;
+                    }
+                    AddActionToFront(ACTION_STARTCONVERSATION, pNode->m_nGroupId,
+                                     ACTION_PARAMETER_TYPE_DWORD, (void*)oidTarget, ACTION_PARAMETER_TYPE_STRING, &sDialog,
+                                     ACTION_PARAMETER_TYPE_INT, (void*)nUseRange, ACTION_PARAMETER_TYPE_INT, (void*)nDelay,
+                                     ACTION_PARAMETER_TYPE_INT, (void*)bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, (void*)bPrivate,
+                                     ACTION_PARAMETER_TYPE_INT, (void*)bZoom, ACTION_PARAMETER_TYPE_INT, (void*)nFlags);
+                }
+                else
+                {
+                    fUseRange = max(fUseRange, nUseRange);
+                    AddActionToFront(ACTION_STARTCONVERSATION, pNode->m_nGroupId,
+                                     ACTION_PARAMETER_TYPE_DWORD, (void*)oidTarget, ACTION_PARAMETER_TYPE_STRING, &sDialog,
+                                     ACTION_PARAMETER_TYPE_INT, (void*)nUseRange, ACTION_PARAMETER_TYPE_INT, (void*)nDelay,
+                                     ACTION_PARAMETER_TYPE_INT, (void*)bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, (void*)bPrivate,
+                                     ACTION_PARAMETER_TYPE_INT, (void*)bZoom, ACTION_PARAMETER_TYPE_INT, (void*)nFlags);
+                }
+            }
+            else
+            {
+                fUseRange = max(fUseRange, nUseRange);
+                AddActionToFront(ACTION_STARTCONVERSATION, pNode->m_nGroupId,
+                                 ACTION_PARAMETER_TYPE_DWORD, (void*)oidTarget, ACTION_PARAMETER_TYPE_STRING, &sDialog,
+                                 ACTION_PARAMETER_TYPE_INT, (void*)nUseRange, ACTION_PARAMETER_TYPE_INT, (void*)nDelay,
+                                 ACTION_PARAMETER_TYPE_INT, (void*)bNoLineOfSight, ACTION_PARAMETER_TYPE_INT, (void*)bPrivate,
+                                 ACTION_PARAMETER_TYPE_INT, (void*)bZoom, ACTION_PARAMETER_TYPE_INT, (void*)nFlags);
+            }
+            m_pParent->AsCCreature()->AddMoveToPointActionToFront(pNode->m_nGroupId, vPosition, oidTarget, TRUE, fUseRange, 0.0f, -1, -1);
+            return CGameObject::ACTION_COMPLETE;
+        }
+    }
+
+    if (pTarget->GetConversationOwner() != 0xFFFFFFFF)
+    {
+        CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(pTarget->GetConversationOwner()));
+        if (pOwner && pOwner->GetConversationOwner() == pTarget->GetConversationOwner() &&
+            (pOwner->HasConversationPlayer() || !pOwner->GetConversationInterruptable() || !pTarget->GetConversationInterruptable()))
+        {
+            m_pParent->AsCPlayerCreature();
+            return CGameObject::ACTION_FAILED;
+        }
+        pTarget->StopConversation();
+    }
+    if (m_bLockOrientation || pTarget->GetLockOrientation())
+    {
+        return CGameObject::ACTION_FAILED;
+    }
+
+    m_bLockOrientation = TRUE;
+    pTarget->SetLockOrientation(TRUE);
+    CScriptEvent* pEvent = new CScriptEvent;
+    pEvent->m_nType = SCRIPTEVENT_TYPE_CONVERSATION;
+    if (m_pParent->AsCPlayerCreature())
+    {
+        if (sDialog.IsEmpty())
+        {
+            sDialog = pTarget->GetCGameObject_AI()->GetConversationResref().GetResRefStr();
+        }
+        pTarget->GetCGameObject_AI()->AcquireVOSoundBank(sDialog);
+        pEvent->SetInteger(0, FALSE);
+    }
+    else if (pTarget->AsCPlayerCreature())
+    {
+        if (sDialog.IsEmpty())
+        {
+            sDialog = GetConversationResref().GetResRefStr();
+        }
+        AcquireVOSoundBank(sDialog);
+        pEvent->SetInteger(0, TRUE);
+    }
+    else
+    {
+        if (sDialog.IsEmpty())
+        {
+            sDialog = GetConversationResref().GetResRefStr();
+        }
+        AcquireVOSoundBank(sDialog);
+        pEvent->SetInteger(0, TRUE);
+    }
+    pEvent->SetString(0, sDialog);
+    pEvent->SetInteger(1, bPrivate);
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, nDelay, m_pParent->m_oidSelf, CObjectId(oidTarget), CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+    return CGameObject::ACTION_COMPLETE;
+}
 
 // PC 0x004D99A0
 unsigned long CGameObject_AI::AIActionTakeItem(CAIActionNode* pNode)
@@ -3010,143 +3147,6 @@ BOOL CGameObject_AI::GetConversationAlienVOSkip()
     return FALSE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

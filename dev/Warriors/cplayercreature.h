@@ -41,6 +41,10 @@ class CCamTransitionManager; class CCameraKingdom; class CCameraTrackFollower; c
 // the state types of a henchman (m_pStates, m_pAvailable)
 #define HENCHMAN_NUM_STATE_TYPES 2U
 
+// the states of a henchman, rows of henchstates.2da
+#define HENCHMAN_STATE_UNAVAILABLE  0
+#define HENCHMAN_STATE_AVAILABLE    1
+
 // the tags of the henchmen's store and of the copy the player trades with
 #define HENCHMAN_STORE_TAG          "j00h_henchstore"
 #define HENCHMAN_STORE_COPY_TAG     "j00h_henchstorea"
@@ -84,7 +88,7 @@ public:
     float m_fCombatTime;                    // +40
     int m_nCombatMode;                      // +44
     int m_nCombatModeType;                  // +48
-    unsigned char m_pReserved52[12];        // +52, not named yet
+    int m_anReserved52[3];                  // +52, not named yet
     CObjectId m_oidHenchman;                // +64
     CResRef m_cTemplate;                    // +68
     int m_nPortraitType;                    // +84
@@ -94,7 +98,7 @@ public:
     unsigned char m_pReserved97[3];         // +97, not named yet
     int m_bLevelDataPending;                // +100, the level data waits for the end of the combat
     CExoString m_sConversation;             // +104
-    unsigned char m_pReserved116[12];       // +116, not named yet
+    int m_nLeftPartyStrRef; int m_nKidnappedStrRef; int m_nDefeatedStrRef; // +116, +120, +124, why the henchman is away
     int m_bDead;                            // +128, the henchman fell and waits to be raised
     int m_bFollowPlayer;                    // +132
     int m_nAppearance;                      // +136
@@ -156,7 +160,27 @@ class CFeedbackAccumulator
 public:
     void ProcessFeedback(CCreature* pCreature);
 
+    CFeedbackAccumulator() { m_nAmount = 0; }
+
     int m_nAmount;                          // +0
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CRewardFeedback
+//
+//  What the player gained and lost since the rewards were last shown.
+///////////////////////////////////////////////////////////////////////////////
+
+class CRewardFeedback
+{
+public:
+    CRewardFeedback() { m_nExperienceEarned = 0; }
+
+    int m_nExperienceEarned;                // +0
+    int m_nMoneyEarned;                     // +4, the money gained outside the stores
+    CExoArrayList<unsigned short> m_lAcquiredItems; // +8
+    CExoArrayList<unsigned short> m_lLostItems;     // +20
+    CExoArrayList<unsigned int> m_lNewStyles;       // +32
 };
 
 class CPlayerCreature : public CCreature
@@ -251,7 +275,7 @@ public:
     int GetHenchmanIndex(CExoString& sResRef);
     float GetCombatForwardRunOverrideFactor();
     CCreature* GetHenchmanObject(int nHenchman);
-    int ControlPlayerAlpha();
+    void ControlPlayerAlpha();
     int GetAlignmentIdleEffect(int);
     CResRef GetAlignmentGuiRoom(int nAlignment);
     int GetAlignmentAnimation(int);
@@ -290,14 +314,14 @@ public:
     int GetUnlockedSpecialWeapons(int*);
     void StartCombatCameraTransition();
     void EndCombatCameraTransition();
-    int PlayReadyToPauseAnimation();
+    void PlayReadyToPauseAnimation();
     void PlaySoundSetOnHenchman(int nEntry);
     BOOL HandleHenchmanResurrection(CCreature* pHenchman);
     BOOL AdvanceLevelIfPossible();
     BOOL MoveGemFromAmuletToInventory(int nSlot);
-    void FeedbackLostItem(unsigned short nItem, unsigned char nCount); void AddAcquiredItem(int nItemId) { m_lAcquiredItems.Add(nItemId); }
+    void FeedbackLostItem(unsigned short nItem, unsigned char nCount); void AddAcquiredItem(int nItemId) { m_cRewardFeedback.m_lAcquiredItems.Add(nItemId); }
     int ActivateHenchman(int, int, Vector&, Vector&, int, CObjectId, int, int);
-    void CleanHenchmenCombatMode(int, int);
+    void CleanHenchmenCombatMode(int nHenchman, int bPlayTransition);
     void CheckLevelUp();
     unsigned char UpdateHenchman();
     void AddCurrentExperience(unsigned long, int);
@@ -307,7 +331,7 @@ public:
     BOOL DeactivateHenchman(int nHenchman);
     void DeactivateAllHenchmen();
     void ActivateHenchmenCombatMode(int);
-    int TransformHenchman(int, int);
+    void TransformHenchman(int nHenchman, int nNewHenchman);
     int SetCameraBehavior(int, CCameraParameters*);
     int RestoreDefRoomCameraBehavior();
     void SetCurrentlySelectedHenchman(unsigned char, unsigned char, CObjectId, CObjectId, int);
@@ -363,7 +387,7 @@ public:
     int m_nHealthBase;                  // +2376
     int m_nChiBase;                     // +2380
     int m_nDrunkBase;                   // +2384
-    unsigned char m_pReserved2388[4]; // +2388, not named yet
+    int m_nReserved2388;                // +2388, not named yet
     int m_nUnspentStylePoints;          // +2392
     unsigned char m_nGender;            // +2396
     int m_nMoney;                       // +2400
@@ -390,9 +414,11 @@ public:
     CExoLinkedList m_lBreadcrumbs;      // +4424, the positions the henchman follows (Vector*)
     unsigned char m_pReserved4436[4];  // +4436, not named yet
     unsigned __int64 m_nLastBreadcrumbUpdate; // +4440
-    unsigned char m_pReserved4448[16]; // +4448, not named yet
+    int m_nReserved4448; int m_nReserved4452; // +4448, +4452, not named yet
+    unsigned __int64 m_nCombatModeStartTime; // +4456, when the henchman took up the combat mode
     int m_bLockCurrentHenchman;         // +4464
-    unsigned char m_pReserved4468[8]; // +4468, not named yet
+    unsigned char m_nPreviousHenchman;  // +4468, the henchman a support mode took the place of
+    int m_nPreviousHenchmanSubtype;     // +4472
     CCamTransitionManager* m_pCamTransitionManager; // +4476
     int m_nReserved4480;                // +4480, not named yet
     CPlayerStats m_cPlayerStats;        // +4484
@@ -401,20 +427,16 @@ public:
     Vector m_vCombatRetryOrientation;   // +4564
     CFeedbackAccumulator m_cExperienceFeedback; // +4576, the experience gained since the last feedback
     unsigned char m_pReserved4580[4];   // +4580, not named yet
-    int m_nExperienceEarned;            // +4584, the experience gained since the amulet was last shown
-    int m_nMoneyEarned;                 // +4588, the money gained outside the stores
-    CExoArrayList<unsigned short> m_lAcquiredItems; // +4592, the items picked up since the last feedback
-    CExoArrayList<unsigned short> m_lLostItems; // +4604, the items lost since the last feedback
-    CExoArrayList<unsigned int> m_lNewStyles; // +4616, the styles learned since the last feedback
+    CRewardFeedback m_cRewardFeedback;  // +4584, the rewards since the last feedback
     int m_nBonusStyleType;              // +4628
     float m_fBonusStyleDamageModifier;  // +4632
     int m_bPlaceableInUseRange;         // +4636
     int m_nRepeatedMoves; int m_nLastInput; int m_nLastAnimation; int m_nLastStyle; // +4640, the last move and how often it was repeated
     int m_bLevelUpDisabled;             // +4656
     CObjectId m_oidSelectedObject;      // +4660
-    unsigned char m_pReserved4664[12];  // +4664, not named yet
+    int m_anReserved4664[3];            // +4664, not named yet
     int m_bSelectionChanged;            // +4676
-    unsigned char m_pReserved4680[4];   // +4680, not named yet
+    int m_nReserved4680;                // +4680, not named yet
     int m_nIdleEffect;                  // +4684, the crust effect of the alignment idle
     int m_nIdleAnimation;               // +4688
     Vector m_vJitterPreviousMovement;   // +4692
@@ -425,7 +447,7 @@ public:
     int m_bStuckWarped;                 // +4728
     CSoundCue m_cHeartbeatCue;          // +4732
     int m_nHeartbeatRumble;             // +4824
-    unsigned char m_pReserved4828[4];   // +4828, not named yet
+    int m_nReserved4828;                // +4828, not named yet
     int m_nReserved4832;                // +4832, not named yet
     int m_bIgnoreCombatEndTransition;   // +4836
     int m_nAppearance;                  // +4840

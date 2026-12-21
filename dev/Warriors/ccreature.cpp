@@ -8,6 +8,16 @@
 #include "cgameeffect.h"
 #include "creplayanimstate.h"
 
+// the turns of SetOrientation
+#define MAX_TURN_PER_FRAME              10.0f
+#define TURN_NEAREST                    0
+#define TURN_RIGHT                      2
+#define TURN_ANIMATION_NONE             (unsigned short)-1
+#define ANIMATION_TURN_LEFT             38
+#define ANIMATION_TURN_RIGHT            39
+#define ANIMATION_COMBAT_TURN_LEFT      314
+#define ANIMATION_COMBAT_TURN_RIGHT     315
+
 #define AMBIENT_SOUND_CLAP      0
 #define AMBIENT_SOUND_MUSKET    1
 #define AMBIENT_SOUND_DOG       2
@@ -1042,6 +1052,166 @@ void CCreature::PlayAttackSound()
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x004BF770
+int CCreature::SetOrientation(Vector vOrient, int bInstant, int nTurnDirection, float fSpeed)
+{
+    if (!m_bEnableOrientationChange || m_cStatusList.HasStatus(STATUS_STUNNED) || m_cStatusList.HasStatus(STATUS_KNOCKED_DOWN))
+    {
+        OutputDebugStringA("m_bEnableOrientationChanges is false, or youre dying :(\n");
+        return TRUE;
+    }
+    if (IsNan(vOrient))
+    {
+        EXOASSERTMSG(FALSE, "vOrient == Nan passed into CCreature::SetOrientation");
+        vOrient.m_fX = 0.0f;
+        vOrient.m_fY = 1.0f;
+    }
+    m_fReserved1908 = fSpeed;
+    vOrient.m_fZ = 0.0f;
+    vOrient.Normalize();
+    m_vDesiredOrientation = vOrient;
+    if (!m_cStatusList.HasStatus(STATUS_EVASION))
+    {
+        SetStatus(STATUS_SCRIPTED_MOVE_HOLD, TRUE, (unsigned int)-1, 2.0f);
+    }
+    if (!bInstant && m_pAppearance)
+    {
+        Vector vCurrent = m_cPositional.m_vOrientation;
+        vCurrent.m_fZ = 0.0f;
+        vCurrent.Normalize();
+        float fAngle = vCurrent.m_fY * vOrient.m_fY + vOrient.m_fX * vCurrent.m_fX + vCurrent.m_fZ * vOrient.m_fZ;
+        fAngle = min(1.0f, max(-1.0f, fAngle));
+        float fTurn = (float)acos(fAngle);
+        fAngle = min(m_pAppearance->m_nSpinRate * g_pAppBase->m_fFrameTime, MAX_TURN_PER_FRAME) * (m_fTimeFactor * (float)DEGREES_TO_RADIANS);
+        if (!(fTurn > fAngle) && nTurnDirection == TURN_NEAREST)
+        {
+            m_vTargetOrientation = vOrient;
+            if (m_nTurnAnimation != TURN_ANIMATION_NONE && GetAnimBase()->IsAnimationPlaying(m_nTurnAnimation))
+            {
+                SetPauseAnimation(FALSE);
+            }
+            m_nTurnAnimation = TURN_ANIMATION_NONE;
+            return m_nTurnAnimation == TURN_ANIMATION_NONE;
+        }
+        if ((nTurnDirection == TURN_NEAREST && cross(vCurrent, vOrient).m_fZ < 0.0f) || nTurnDirection == TURN_RIGHT)
+        {
+            fAngle = -fAngle;
+        }
+        m_vTargetOrientation = Quaternion(zaxis, fAngle) * vCurrent;
+        m_vTargetOrientation.m_fZ = 0.0f;
+        m_vTargetOrientation.Normalize();
+        if (fAngle < 0.0f)
+        {
+            if (m_nCombatState)
+            {
+                m_nTurnAnimation = ANIMATION_COMBAT_TURN_RIGHT;
+            }
+            else
+            {
+                m_nTurnAnimation = ANIMATION_TURN_RIGHT;
+            }
+        }
+        else
+        {
+            if (m_nCombatState)
+            {
+                m_nTurnAnimation = ANIMATION_COMBAT_TURN_LEFT;
+            }
+            else
+            {
+                m_nTurnAnimation = ANIMATION_TURN_LEFT;
+            }
+        }
+        return m_nTurnAnimation == TURN_ANIMATION_NONE;
+    }
+    m_vTargetOrientation = vOrient;
+    if (m_nTurnAnimation != TURN_ANIMATION_NONE && GetAnimBase() && GetAnimBase()->IsAnimationPlaying(m_nTurnAnimation))
+    {
+        SetPauseAnimation(FALSE);
+    }
+    m_nTurnAnimation = TURN_ANIMATION_NONE;
+    return TRUE;
+}
+
 // PC 0x004B8550
 void CCreature::SetEmotion(ECreatureEmotions eEmotion, int bHeld, float fDelay)
 {
@@ -2026,176 +2196,6 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
     return bValid;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

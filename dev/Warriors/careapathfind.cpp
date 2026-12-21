@@ -434,7 +434,7 @@ BOOL CArea::TestSafeLocationPoint(Vector vPosition, CPathInfo* pPathInfo, CRoom*
 
     if (!bTestGrid)
         return TRUE;
-    if (pPathInfo->m_pCreature->AsCPlayerCreature() && !*(int*)pPathInfo->m_pCreature->AsCPlayerCreature()->m_pReserved4828)
+    if (pPathInfo->m_pCreature->AsCPlayerCreature() && !pPathInfo->m_pCreature->AsCPlayerCreature()->m_nReserved4828)
         return TRUE;
     if (pPathInfo->m_pCreature->AsCCreature() && !pPathInfo->m_pCreature->AsCCreature()->CheckHexGrid())
         return TRUE;
