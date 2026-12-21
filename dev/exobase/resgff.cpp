@@ -290,10 +290,13 @@ CResGFFField* CResGFF::GetField(CResStruct* pStructure, unsigned int nIndex)
                         pStruct->m_nDataOrDataOffset + 4 * nIndex + 4 <=
                             m_pHeader->m_nFieldIndicesCount)
                     {
-                        unsigned int* pEntry =
+                        unsigned int nEntry = *
                             (unsigned int*)(m_pFieldIndices + 4 * nIndex +
                                              pStruct->m_nDataOrDataOffset);
-                        return pFields + *pEntry;
+                        if (nEntry < m_pHeader->m_nFieldCount)
+                        {
+                            return pFields + nEntry;
+                        }
                     }
                 }
             }
@@ -630,9 +633,6 @@ unsigned char* CResGFF::AddDataLayoutList(unsigned int nOldOffset,
     return NULL;
 }
 
-//
-//
-//
 //
 //
 //

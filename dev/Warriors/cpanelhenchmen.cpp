@@ -444,12 +444,12 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
                         {
                             if (g_pAppBase->GetCampaign()->GetGameObject(oidWaypoint)->AsCWaypoint() != NULL)
                             {
-                                pPlayer->SetCurrentlySelectedHenchman(HENCHMAN_NONE, 0, g_pAppBase->GetCampaign()->FindObjectInTagLookup(sWaypoint, 0, 0), g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf, FALSE);
+                                pPlayer->SetCurrentlySelectedHenchman(HENCHMAN_NONE, 0, g_pAppBase->GetCampaign()->FindObjectInTagLookup(sWaypoint, 0, 0), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), FALSE);
                             }
                         }
                     }
                     g_pAppBase->SetGamePaused(FALSE, FALSE);
-                    pPlayer->SetCurrentlySelectedHenchman(nHenchman, nSubtype, CObjectId::INVALID_ID, g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf, TRUE);
+                    pPlayer->SetCurrentlySelectedHenchman(nHenchman, nSubtype, CObjectId::INVALID_ID, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), TRUE);
                     g_pAppBase->SetGamePaused(TRUE, FALSE);
                     SetDescription(pControl->m_nUserData);
                     UpdateSelectedLabel();

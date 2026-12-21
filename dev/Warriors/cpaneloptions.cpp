@@ -49,7 +49,7 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
 
     StartLoadFromLayout("lti_options");
     PFNGUIEVENT pBackHandler;
-    if (m_pManager->AsWarriorsManager()->m_bGameSceneSaved)
+    if (m_pManager->AsWarriorsManager()->IsGameSceneSaved())
     {
         pBackHandler = (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton;
     }
@@ -58,7 +58,7 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
         pBackHandler = (PFNGUIEVENT)&CPanelOptions::OnBackButton;
     }
     InitControl(m_btnBack, "ButtonBack", TRUE);
-    if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
+    if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         m_btnBack.AsButton()->m_cText.m_cParams.SetStrRef(0x1C236);
     }
@@ -70,7 +70,7 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
     AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelOptions::OnListDown);
     AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, pBackHandler);
 
-    if (pManager->AsWarriorsManager()->m_bGameSceneSaved)
+    if (pManager->AsWarriorsManager()->IsGameSceneSaved())
     {
         pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR)->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
@@ -82,7 +82,7 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
 
     AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelOptions::OnBackButton);
     AddEvent(GUIEVENT_CANCEL, this, (PFNGUIEVENT)&CPanelOptions::OnBackButton);
-    if (!g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
+    if (!g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelOptions::OnBackButton);
         InitControl(m_lblTitle, "TitleLabel", TRUE);
@@ -113,12 +113,12 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
         for (int nOption = 0; nButton < NUM_OPTIONS_BUTTONS_SHOWN; nOption++)
         {
             unsigned int nStrRef = aButtonStrRefOptions[nOption];
-            if (nStrRef == 0x67D4 && !g_pAppBase->GetGuiManager()->m_bGameSceneSaved &&
+            if (nStrRef == 0x67D4 && !g_pAppBase->GetGuiManager()->IsGameSceneSaved() &&
                 g_pAppBase->GetCampaign()->m_pMiniGame == NULL)
             {
                 continue;
             }
-            if (nStrRef == 0x3D5D && (g_pAppBase->GetGuiManager()->m_bGameSceneSaved == TRUE ||
+            if (nStrRef == 0x3D5D && (g_pAppBase->GetGuiManager()->IsGameSceneSaved() == TRUE ||
                 g_pAppBase->GetCampaign()->m_pMiniGame != NULL))
             {
                 continue;
@@ -517,7 +517,7 @@ void CPanelOptions::OnSelectButton(CGuiControl* pControl, long nParam)
     {
         if (pControl->AsButton() != NULL)
         {
-            int bClosePanel = !g_pAppBase->GetGuiManager()->m_bGameSceneSaved;
+            int bClosePanel = !g_pAppBase->GetGuiManager()->IsGameSceneSaved();
             switch (((CGuiButton*)pControl)->m_cText.m_cParams.m_nStrRef)
 
             {
@@ -636,7 +636,7 @@ void CPanelOptions::OnSelectButton(CGuiControl* pControl, long nParam)
 CPanelOptions::~CPanelOptions()
 {
     g_pAppBase->GetGameOptions()->SaveToDisk();
-    if (m_pManager->AsWarriorsManager()->m_bGameSceneSaved &&
+    if (m_pManager->AsWarriorsManager()->IsGameSceneSaved() &&
         m_pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR)->m_cEventScheduler.GetNumPendingEvents() == 0)
     {
         m_pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR)->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
@@ -755,16 +755,16 @@ CPanelOptionsAudio::CPanelOptionsAudio(CManagerWarriors* pManager)
             switch (aButtonStrRefLabels[nIndex])
             {
                 case 0x87:
-                    pSlider->SetCurValue(g_pAppBase->GetGameOptions()->m_nSoundFXVolume);
+                    pSlider->SetCurValue(g_pAppBase->GetGameOptions()->GetSoundFXVolume());
                     break;
                 case 0x88:
-                    pSlider->SetCurValue(g_pAppBase->GetGameOptions()->m_nMusicVolume);
+                    pSlider->SetCurValue(g_pAppBase->GetGameOptions()->GetMusicVolume());
                     break;
                 case 0x89:
                     pSlider->SetCurValue(g_pAppBase->GetGameOptions()->m_nMovieVolume);
                     break;
                 case 0x8A:
-                    pSlider->SetCurValue(g_pAppBase->GetGameOptions()->m_nVoiceVolume);
+                    pSlider->SetCurValue(g_pAppBase->GetGameOptions()->GetVoiceVolume());
                     break;
             }
             sValue = CExoString(pSlider->m_nCurValue * 100 / 100);
@@ -3750,7 +3750,7 @@ void CPanelOptionsDifficulty::WriteOptions()
 void CPanelOptionsDifficulty::ShowMessage(unsigned int nStrRef)
 {
     m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-    CPanelConfirmation* pConfirm = (CPanelConfirmation*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONFIRMATION);
+    CPanelConfirmation* pConfirm = m_pManager->AsWarriorsManager()->GetConfirmation();
     pConfirm->HideCancelButton(TRUE);
     pConfirm->SetTextLabel(nStrRef);
 }

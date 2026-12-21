@@ -1820,19 +1820,19 @@ void CCombatMoveCamera::SetDefaultEdgesPosition(CGameObject* pTarget1, CGameObje
         m_vEdges[1] = vTarget2 + vDirection * -1.0f;
         if (!pTarget2->AsCCreature())
         {
-            m_fHeight = pTarget1->AsCCreature()->m_pAppearance->GetHeight();
+            m_fHeight = pTarget1->AsCCreature()->GetAppearance()->GetHeight();
         }
         else
         {
-            CCreatureAppearance* pAppearance1 = pTarget1->AsCCreature()->m_pAppearance;
-            CCreatureAppearance* pAppearance2 = pTarget2->AsCCreature()->m_pAppearance;
+            CCreatureAppearance* pAppearance1 = pTarget1->AsCCreature()->GetAppearance();
+            CCreatureAppearance* pAppearance2 = pTarget2->AsCCreature()->GetAppearance();
             if (pAppearance1->GetHeight() > pAppearance2->GetHeight())
             {
-                m_fHeight = pTarget1->AsCCreature()->m_pAppearance->GetHeight();
+                m_fHeight = pTarget1->AsCCreature()->GetAppearance()->GetHeight();
             }
             else
             {
-                m_fHeight = pTarget2->AsCCreature()->m_pAppearance->GetHeight();
+                m_fHeight = pTarget2->AsCCreature()->GetAppearance()->GetHeight();
             }
         }
         m_pCombatCamera->m_nReserved124 = 1;

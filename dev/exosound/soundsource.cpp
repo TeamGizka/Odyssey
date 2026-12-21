@@ -1393,19 +1393,18 @@ void CSoundSource::SlowModePitchShift()
 //
 //
 //
-//
 // PC 0x00676B00
 void CSoundSource::SetParameterControl(CSoundCue* pCue, CExoString sParameter, float fValue)
 {
     if (g_pExoSound->m_bAudioStarted && pCue != NULL)
     {
         EXOASSERT(pCue->m_pSource == this);
-        if (!pCue->m_bPlaying)
-        {
-            return;
-        }
-        _PCSoundCue* pPCCue = pCue->m_pCue;
-        if (pPCCue != NULL)
+        _PCSoundCue* pPCCue;
+        if (pCue->m_bPlaying && (pPCCue = pCue->m_pCue) != NULL)
+
+
+
+
         {
             char* szParameter = sParameter.CStr();
             if (pPCCue->m_nNotification != -1)
@@ -1448,6 +1447,8 @@ void CSoundSource::SetParameterControl(CSoundCue* pCue, CExoString sParameter, f
         }
     }
 }
+//
+//
 
 // PC 0x00676D00
 BOOL CSoundSource::GetCuesOutOfRangeMuted()

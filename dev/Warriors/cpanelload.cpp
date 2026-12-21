@@ -1332,7 +1332,7 @@ CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     m_bJadeMaster = false;
 
     StartLoadFromLayout("lti_mainload");
-    if (!m_pManager->AsWarriorsManager()->m_bGameSceneSaved)
+    if (!m_pManager->AsWarriorsManager()->IsGameSceneSaved())
     {
         InitControl(m_lblTitle, "TitleLabel", TRUE);
         CManagerWarriors* pGuiManager = m_pManager->AsWarriorsManager();
@@ -1343,7 +1343,7 @@ CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     InitControl(m_lblPicture, "LabelPicture", TRUE);
 
     PFNGUIEVENT pBackHandler;
-    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_PLAYER_DEATH) != NULL || !m_pManager->AsWarriorsManager()->m_bGameSceneSaved)
+    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_PLAYER_DEATH) != NULL || !m_pManager->AsWarriorsManager()->IsGameSceneSaved())
     {
         pBackHandler = (PFNGUIEVENT)&CPanelLoad::OnBackButton;
     }
@@ -1357,7 +1357,7 @@ CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     m_btnLoad.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelLoad::OnEnter);
     m_btnLoad.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelLoad::OnExit);
     InitControl(m_btnBack, "ButtonBack", TRUE);
-    if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
+    if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
     {
         CGuiControl* pBack = &m_btnBack;
         pBack->AsButton()->m_cText.m_cParams.SetStrRef(STRREF_EXIT);

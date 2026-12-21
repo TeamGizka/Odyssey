@@ -1996,7 +1996,7 @@ int CExoResMan::CancelRequest(CRes* pRes)
         return 0;
     }
 
-    if (pRes->m_nRequestCount == 0)
+    if (pRes->m_nRequestCount <= 0)
     {
         pRes->m_nRequestCount = 0;
         return 0;
@@ -2875,15 +2875,15 @@ CRes* CExoResMan::GetResObject(const CResRef& cResRef, unsigned short nType)
     CExoKeyTable* pTable;
     CKeyTableEntry* pEntry = NULL;
 
-    if (!GetKeyEntry(cResRef, nType, &pTable, &pEntry))
+    if (GetKeyEntry(cResRef, nType, &pTable, &pEntry))
     {
-        return NULL;
+        if (pEntry->m_pRes != NULL)
+        {
+            pEntry->m_pRes->m_nRefCount++;
+        }
+        return pEntry->m_pRes;
     }
-    if (pEntry->m_pRes != NULL)
-    {
-        pEntry->m_pRes->m_nRefCount++;
-    }
-    return pEntry->m_pRes;
+    return NULL;
 }
 
 // PC 0x00655A90
@@ -5903,8 +5903,8 @@ CExoResMan::CExoResMan()
     MEMORYSTATUS msStatus;
 
     m_pCurrentAsyncRes = NULL;
-    m_pCurrentAsyncFile = NULL;
     m_bUpdateDisabled = 0;
+    m_pCurrentAsyncFile = NULL;
 
     GlobalMemoryStatus(&msStatus);
 

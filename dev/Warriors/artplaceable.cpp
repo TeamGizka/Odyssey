@@ -816,7 +816,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
         CVirtualMachineScript* pTimedScript = cData.GetAsCVirtualMachineScript();
         if (pTimedScript)
         {
-            g_pAppBase->GetVirtualMachine()->RunScriptSituation(pTimedScript, m_oidSelf.m_nId, TRUE);
+            g_pAppBase->GetVirtualMachine()->RunScriptSituation(pTimedScript, m_oidSelf.GetId(), TRUE);
             cData.SetNull();
         }
     }
@@ -838,7 +838,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
             if (pScript)
             {
                 pScript->CopyToString(sScript);
-                g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.m_nId, TRUE);
+                g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
             }
             GetCGameObject_AI()->m_nPriorActivation = TRUE;
             break;
@@ -868,7 +868,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                     Use("destroyed", CObjectId::INVALID_ID, false);
                     CScriptEvent* pDestroy = new CScriptEvent();
                     pDestroy->m_nType = SCRIPTEVENT_TYPE_DESTROY;
-                    pDestroy->SetObjectID(0, oidCaller.m_nId);
+                    pDestroy->SetObjectID(0, oidCaller.GetId());
                     g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pDestroy));
                 }
             }
@@ -917,7 +917,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                 {
                     pCaller->SetLockOrientation(FALSE);
                 }
-                GetCGameObject_AI()->m_oidDelayedConversation.m_nId = oidCaller.m_nId;
+                GetCGameObject_AI()->m_oidDelayedConversation.m_nId = oidCaller.GetId();
                 GetCGameObject_AI()->SetConversation(pEvent->GetString(0));
                 GetCGameObject_AI()->m_bConversationOneLiner = pEvent->GetInteger(1);
                 pScript = GetScript(SCRIPT_PLACEABLE_ON_DIALOGUE);
@@ -930,8 +930,8 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                 {
                     sDialogueScript = "W_G0_Conversat";
                 }
-                g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.m_nId, sDialogueScript.CStr());
-                g_pAppBase->GetVirtualMachine()->RunScript(&sDialogueScript, m_oidSelf.m_nId, TRUE);
+                g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.GetId(), sDialogueScript.CStr());
+                g_pAppBase->GetVirtualMachine()->RunScript(&sDialogueScript, m_oidSelf.GetId(), TRUE);
                 delete pEvent;
                 return;
             }
@@ -943,7 +943,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
                 return;
             }
             SetLockOrientation(FALSE);
-            RunConversationOneLiner(pEvent->GetString(0), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().m_nId, pEvent->GetInteger(0));
+            RunConversationOneLiner(pEvent->GetString(0), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId(), pEvent->GetInteger(0));
             break;
         case SCRIPTEVENT_TYPE_TRAPTRIGGERED:
             pScript = GetScript(SCRIPT_PLACEABLE_ON_TRAP_TRIGGERED);
@@ -961,11 +961,11 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
         if (pScript)
         {
             CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCaller);
-            if ((pObject && pObject->AsCPlayerCreature() && pObject->AsCPlayerCreature()->GetIsInUseRange(m_oidSelf.m_nId, 0.0f, FALSE, FALSE))
+            if ((pObject && pObject->AsCPlayerCreature() && pObject->AsCPlayerCreature()->GetIsInUseRange(m_oidSelf.GetId(), 0.0f, FALSE, FALSE))
                 || nType != SCRIPTEVENT_TYPE_CLICKED)
             {
                 pScript->CopyToString(sScript);
-                g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.m_nId, TRUE);
+                g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
             }
             else if (pObject)
             {
@@ -1062,11 +1062,11 @@ BOOL CArtPlaceable::LoadSurfaceMesh(const CResRef& cResRef)
         delete m_pPlaceableMesh;
     m_pPlaceableMesh = new CArtPlaceableMesh;
     m_pPlaceableMesh->m_cResRef = cResRef;
-    if (m_pPlaceableMesh->Init(GetFSM().m_nNumStates))
+    int nNumStates = GetFSM().m_nNumStates;
+    if (m_pPlaceableMesh->Init(nNumStates))
         return m_pPlaceableMesh->LoadMesh();
     return FALSE;
 }
-
 // PC 0x004A8A50
 CWalkToPoint* CArtPlaceable::GetNearestWalkTo(Vector vPosition)
 {
@@ -1554,13 +1554,13 @@ BOOL CArtPlaceable::EvaluateLock(CObjectId oidOpener)
         pOpener->GetCGameObject_Inventory()->RemoveItem(GetKeyItemId(), 1);
         m_bLocked = FALSE;
         pEvent->m_nType = SCRIPTEVENT_TYPE_UNLOCKED;
-        pEvent->SetObjectID(0, m_oidSelf.m_nId);
+        pEvent->SetObjectID(0, m_oidSelf.GetId());
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, LOCK_EVENT_DELAY, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
     }
     else
     {
         pEvent->m_nType = SCRIPTEVENT_TYPE_FAILTOOPEN;
-        pEvent->SetObjectID(0, m_oidSelf.m_nId);
+        pEvent->SetObjectID(0, m_oidSelf.GetId());
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, LOCK_EVENT_DELAY, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
         if (pOpener->AsCCreature())
         {

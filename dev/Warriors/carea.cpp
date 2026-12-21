@@ -1253,8 +1253,8 @@ void CArea::ActivateAreaObjects(CAurScene* pScene, const CExoString& sWaypoint)
 
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     pPlayer->Activate(sWaypoint);
-    g_pAppBase->GetCampaign()->AddObjectToTagLookup(pPlayer->m_sTag, pPlayer->m_oidSelf.m_nId, TRUE);
-    g_pAppBase->GetCampaign()->AddObjectToTagLookup(m_sTag, m_oidSelf.m_nId, TRUE);
+    g_pAppBase->GetCampaign()->AddObjectToTagLookup(pPlayer->m_sTag, pPlayer->m_oidSelf.GetId(), TRUE);
+    g_pAppBase->GetCampaign()->AddObjectToTagLookup(m_sTag, m_oidSelf.GetId(), TRUE);
     InitFogOfWar();
     m_pAreaAmbients = new CAreaAmbients(this);
     LOADING_SCREEN_STEP();
@@ -2303,7 +2303,7 @@ void CArea::OnCreate()
         CExoString sScript;
         AurPostString("Area OnCreate", 0, 20, 1.0f);
         sScript = pScript->GetResRefStr();
-        g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.m_nId, TRUE);
+        g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
     }
 }
 
@@ -3128,7 +3128,7 @@ void CArea::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariant
         CVirtualMachineScript* pTimedScript = cData.GetAsCVirtualMachineScript();
         if (pTimedScript)
         {
-            g_pAppBase->GetVirtualMachine()->RunScriptSituation(pTimedScript, m_oidSelf.m_nId, TRUE);
+            g_pAppBase->GetVirtualMachine()->RunScriptSituation(pTimedScript, m_oidSelf.GetId(), TRUE);
             cData.SetNull();
         }
     }
@@ -3147,7 +3147,7 @@ void CArea::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariant
         if (pScript)
         {
             pScript->CopyToString(sScript);
-            pVirtualMachine->RunScript(&sScript, m_oidSelf.m_nId, TRUE);
+            pVirtualMachine->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
         }
         delete pEvent;
     }

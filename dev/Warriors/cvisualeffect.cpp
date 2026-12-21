@@ -969,7 +969,7 @@ void CVisualEffect::Update()
     {
         return;
     }
-    unsigned __int64 nElapsed = (unsigned __int64)(g_pAppBase->m_fFrameTime * MILLISECONDS);
+    unsigned __int64 nElapsed = (unsigned __int64)(g_pAppBase->GetFrameTime() * MILLISECONDS);
     m_nFrameTime = (unsigned long)nElapsed;
     int bCameraShake = FALSE;
     if (m_nShakeType)
@@ -981,7 +981,7 @@ void CVisualEffect::Update()
         else
         {
             int nRow = g_pRules->GetVisualEffectRowIndex(m_nVisualEffect);
-            g_pRules->m_p2DArrays->Get2DA(TWODA_VISUALEFFECTS)->GetINTEntry(nRow, "CameraShake", &bCameraShake);
+            g_pRules->Get2DArrays()->Get2DA(TWODA_VISUALEFFECTS)->GetINTEntry(nRow, "CameraShake", &bCameraShake);
             if (m_nShakeDuration > (int)m_nFrameTime - m_nShakeDelay)
             {
                 m_nShakeDuration -= m_nFrameTime - m_nShakeDelay;

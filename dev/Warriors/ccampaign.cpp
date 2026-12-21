@@ -1897,9 +1897,9 @@ BOOL CCampaign::Delete(const wchar_t* sName)
 void CCampaign::GetFormattedPlayedTime(unsigned int* pHours, unsigned int* pMinutes, unsigned int* pSeconds)
 {
     unsigned int nSeconds = (unsigned int)(GetPlayedTime() / 1000000);
-    unsigned int nHours = nSeconds / 3600;
-    unsigned int nMinutes = nSeconds % 3600 / 60;
-    nSeconds = nSeconds % 3600 % 60;
+    unsigned int nHours = nSeconds / CWorldTimer::SECONDS_IN_HOUR;
+    unsigned int nMinutes = nSeconds % CWorldTimer::SECONDS_IN_HOUR / CWorldTimer::SECONDS_IN_MINUTE;
+    nSeconds = nSeconds % CWorldTimer::SECONDS_IN_HOUR % CWorldTimer::SECONDS_IN_MINUTE;
     if (pHours)
     {
         *pHours = nHours;
@@ -2062,7 +2062,7 @@ void CCampaign::RunRegisteredScript()
         CExoString sScript;
         m_cRegisteredScript.CopyToString(sScript);
         m_nRunningRegisteredScript = TRUE;
-        pVirtualMachine->RunScript(&sScript, GetPlayerCreature()->GetId().m_nId, TRUE);
+        pVirtualMachine->RunScript(&sScript, GetPlayerCreature()->GetId().GetId(), TRUE);
         m_nRunningRegisteredScript = FALSE;
 
         // Tell the player the cutscene can be skipped
@@ -2362,21 +2362,21 @@ void CCampaign::SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, u
         g_pExoSound->SetListenerPosition(vPosition);
     }
 
-    if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
+    if (!g_pAppBase->GetGuiManager()->GetLoadingScreen())
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(30);
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(3);
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenIndex(m_nLoadScreenIndex);
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(nStrRef, FALSE);
+        (g_pAppBase->GetGuiManager()->GetLoadingScreen())->SetSteps(30);
+        (g_pAppBase->GetGuiManager()->GetLoadingScreen())->SetCurrentStep(3);
+        (g_pAppBase->GetGuiManager()->GetLoadingScreen())->SetScreenIndex(m_nLoadScreenIndex);
+        (g_pAppBase->GetGuiManager()->GetLoadingScreen())->UpdateLabel(nStrRef, FALSE);
     }
     if (m_nAreaTransitionMovie >= 0)
     {
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetMovieIndex(m_nAreaTransitionMovie, TRUE);
+        (g_pAppBase->GetGuiManager()->GetLoadingScreen())->SetMovieIndex(m_nAreaTransitionMovie, TRUE);
     }
-    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
+    if (g_pAppBase->GetGuiManager()->GetLoadingScreen())
     {
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
+        (g_pAppBase->GetGuiManager()->GetLoadingScreen())->IncrementStep();
     }
     UpdateScreen(FALSE, TRUE);
 
@@ -2384,9 +2384,9 @@ void CCampaign::SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, u
     m_oidActiveArea = oidArea;
     if (GetGameObject(oidArea, &pObject) == RC_SUCCESS)
     {
-        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
+        if (g_pAppBase->GetGuiManager()->GetLoadingScreen())
         {
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
+            (g_pAppBase->GetGuiManager()->GetLoadingScreen())->IncrementStep();
             UpdateScreen(FALSE, TRUE);
         }
 
@@ -2409,7 +2409,7 @@ void CCampaign::SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, u
     }
     if (m_nAreaTransitionMovie >= 0)
     {
-        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->StartThreadedMovie();
+        (g_pAppBase->GetGuiManager()->GetLoadingScreen())->StartThreadedMovie();
     }
 
     if (!g_pScene)
@@ -2419,17 +2419,17 @@ void CCampaign::SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, u
 
     if (pObject)
     {
-        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
+        if (g_pAppBase->GetGuiManager()->GetLoadingScreen())
         {
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
+            (g_pAppBase->GetGuiManager()->GetLoadingScreen())->IncrementStep();
             UpdateScreen(FALSE, TRUE);
         }
         CArea* pArea = pObject->AsCArea();
         if (pArea)
         {
             unsigned long nHintsUsed = g_pAppBase->GetCampaign()->GetHintsUsedByTag(pArea->m_sTag);
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nHintsUsed = nHintsUsed;
-            ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_sAreaTag = pArea->m_sTag;
+            (g_pAppBase->GetGuiManager()->GetLoadingScreen())->m_nHintsUsed = nHintsUsed;
+            (g_pAppBase->GetGuiManager()->GetLoadingScreen())->m_sAreaTag = pArea->m_sTag;
             if (g_pScene)
             {
                 CExoString sImage;
@@ -2448,9 +2448,9 @@ void CCampaign::SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, u
                     sImage = sImage + pArea->GetLayout()->GetResRefStr();
                     g_pExoResMan->AddResourceImageFile(sImage, TRUE, FALSE, TRUE);
                 }
-                if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
+                if (g_pAppBase->GetGuiManager()->GetLoadingScreen())
                 {
-                    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
+                    (g_pAppBase->GetGuiManager()->GetLoadingScreen())->IncrementStep();
                     UpdateScreen(FALSE, TRUE);
                 }
                 g_pExoResMan->AddResourceImageFile(sImage, FALSE, FALSE, TRUE);
@@ -2467,9 +2467,9 @@ void CCampaign::SetActiveArea(unsigned int nArea, const CExoString& sWaypoint, u
                     sImage = sImage + "-a";
                     g_pExoResMan->AddResourceImageFile(sImage, TRUE, FALSE, TRUE);
                 }
-                if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
+                if (g_pAppBase->GetGuiManager()->GetLoadingScreen())
                 {
-                    ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->IncrementStep();
+                    (g_pAppBase->GetGuiManager()->GetLoadingScreen())->IncrementStep();
                     UpdateScreen(FALSE, TRUE);
                 }
                 g_pExoResMan->AddResourceImageFile(sImage, FALSE, FALSE, TRUE);
@@ -2575,7 +2575,7 @@ void CCampaign::SetAreaVisitedByTag(const CExoString& sTag, unsigned long nVisit
 // PC 0x004295C0
 CCreature* CCampaign::GetTotalCreature(unsigned int nIndex)
 {
-    if (m_oidActiveArea == OBJECT_INVALID)
+    if (m_oidActiveArea.m_nId == CObjectId::INVALID_ID)
     {
         return NULL;
     }
@@ -2585,7 +2585,7 @@ CCreature* CCampaign::GetTotalCreature(unsigned int nIndex)
 // PC 0x00429630
 CArea* CCampaign::GetArea(unsigned int nIndex)
 {
-    if (m_oidActiveArea == OBJECT_INVALID)
+    if (m_oidActiveArea.m_nId == CObjectId::INVALID_ID)
     {
         return NULL;
     }
@@ -3794,7 +3794,7 @@ void CCampaign::LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bo
         g_pAppBase->GetGameOptions()->SetMinigameDifficulty(3);
         g_pAppBase->GetGameOptions()->SetCombatDifficulty(3);
         m_nMinCombatDifficulty = 3;
-        g_pAppBase->m_bIsInPOPBattle2 = TRUE;
+        g_pAppBase->m_bJadeMasterMode = TRUE;
     }
 }
 
@@ -5555,77 +5555,77 @@ float CCampaign::GetCurrentFXFloatValue(int nIndex)
     switch (nIndex)
     {
     case ENGINEANIMATION_TYPE_ACCUMULATION_RATIO:
-        return g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetRenderOptions()->GetAccumulationRatio();
+        return g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetAccumulationRatio();
     case ENGINEANIMATION_TYPE_FOG_NEAR:
     case ENGINEANIMATION_TYPE_FOG_FAR:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetFogRange(fValue0, fValue1);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetFogRange(fValue0, fValue1);
         return fValue0;
     case ENGINEANIMATION_TYPE_OCEAN_FRESNEL:
-        return g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanFresnel();
+        return g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanFresnel();
     case ENGINEANIMATION_TYPE_OCEAN_HEIGHT:
-        return g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanPlaneHeight();
+        return g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanPlaneHeight();
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_HEIGHT_1:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveHeights(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue0, fValue1, fValue2, fValue3);
         return fValue0;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_HEIGHT_2:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveHeights(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue0, fValue1, fValue2, fValue3);
         return fValue1;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_HEIGHT_3:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveHeights(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue0, fValue1, fValue2, fValue3);
         return fValue2;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_HEIGHT_4:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveHeights(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue0, fValue1, fValue2, fValue3);
         return fValue3;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_OFFSET_1:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveOffsets(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue0, fValue1, fValue2, fValue3);
         return fValue0;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_OFFSET_2:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveOffsets(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue0, fValue1, fValue2, fValue3);
         return fValue1;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_OFFSET_3:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveOffsets(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue0, fValue1, fValue2, fValue3);
         return fValue2;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_OFFSET_4:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveOffsets(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue0, fValue1, fValue2, fValue3);
         return fValue3;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_FREQ_1:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveFreqs(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue0, fValue1, fValue2, fValue3);
         return fValue0;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_FREQ_2:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveFreqs(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue0, fValue1, fValue2, fValue3);
         return fValue1;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_FREQ_3:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveFreqs(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue0, fValue1, fValue2, fValue3);
         return fValue2;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_FREQ_4:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveFreqs(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue0, fValue1, fValue2, fValue3);
         return fValue3;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_X_1:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveDirX(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue0, fValue1, fValue2, fValue3);
         return fValue0;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_X_2:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveDirX(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue0, fValue1, fValue2, fValue3);
         return fValue1;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_X_3:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveDirX(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue0, fValue1, fValue2, fValue3);
         return fValue2;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_X_4:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveDirX(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue0, fValue1, fValue2, fValue3);
         return fValue3;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_Y_1:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveDirY(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue0, fValue1, fValue2, fValue3);
         return fValue0;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_Y_2:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveDirY(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue0, fValue1, fValue2, fValue3);
         return fValue1;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_Y_3:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveDirY(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue0, fValue1, fValue2, fValue3);
         return fValue2;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_Y_4:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanWaveDirY(fValue0, fValue1, fValue2, fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue0, fValue1, fValue2, fValue3);
         return fValue3;
     case ENGINEANIMATION_TYPE_PIXEL_FLARE_MAX_SCALE:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetRenderOptions()->GetPixelFlareThreshhold(&fValue0, &fValue1, &fValue2, &fValue3);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&fValue0, &fValue1, &fValue2, &fValue3);
         return fValue3;
     default:
         EXOWARNING(FALSE, "Possible invalid Float Identifier in CAnimateFloat!");
@@ -5659,13 +5659,13 @@ Vector CCampaign::GetCurrentFXVectorValue(int nIndex)
     switch (nIndex)
     {
     case ENGINEANIMATION_TYPE_FOG_COLOUR:
-        vValue = g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetFogColor();
+        vValue = g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetFogColor();
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_CLIP:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetOceanClip(vValue.m_fX, vValue.m_fY);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanClip(vValue.m_fX, vValue.m_fY);
         break;
     case ENGINEANIMATION_TYPE_PIXEL_FLARE_THRESHOLD:
-        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetRenderOptions()->GetPixelFlareThreshhold(&vValue.m_fX, &vValue.m_fY, &vValue.m_fZ, &fUnused);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vValue.m_fX, &vValue.m_fY, &vValue.m_fZ, &fUnused);
         break;
     case ENGINEANIMATION_TYPE_WIND_DIRECTION:
         vValue = AurGetGlobalWind();
@@ -5769,7 +5769,7 @@ void CCampaign::CutsceneCamExecuteScriptEvent(char* sEvent)
     if (m_nHexGridSize > 0 && sScript.Find("script_") != -1)
     {
         sScript = sScript.SubString(sScript.Find('_') + 1, -1);
-        EXOASSERTMSG(g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetActiveArea()->m_oidSelf.m_nId, TRUE), (CExoString("Bad script ") + sScript).CStr());
+        EXOASSERTMSG(g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetActiveArea()->m_oidSelf.GetId(), TRUE), (CExoString("Bad script ") + sScript).CStr());
     }
 }
 
@@ -6398,39 +6398,40 @@ void CCampaign::StopLastConversationVO(unsigned short nAnimation)
 int CCampaign::GetDialogShotConstraintMinLength()
 {
     int nConstraint = m_nDialogShotConstraint;
+    int nLength = 0;
     if (nConstraint & 0x40)
     {
-        return 0;
+        nLength = 0;
     }
-    if (nConstraint & 0x80)
+    else if (nConstraint & 0x80)
     {
-        return 1;
+        nLength = 1;
     }
-    if (nConstraint & 0x100)
+    else if (nConstraint & 0x100)
     {
-        return 2;
+        nLength = 2;
     }
-    if (nConstraint & 0x200)
+    else if (nConstraint & 0x200)
     {
-        return 3;
+        nLength = 3;
     }
-    if (nConstraint & 0x400)
+    else if (nConstraint & 0x400)
     {
-        return 4;
+        nLength = 4;
     }
-    if (nConstraint & 0x800)
+    else if (nConstraint & 0x800)
     {
-        return 5;
+        nLength = 5;
     }
-    if (nConstraint & 0x1000)
+    else if (nConstraint & 0x1000)
     {
-        return 6;
+        nLength = 6;
     }
-    if (nConstraint & 0x2000)
+    else if (nConstraint & 0x2000)
     {
-        return 7;
+        nLength = 7;
     }
-    return 0;
+    return nLength;
 }
 
 // Empty in this build

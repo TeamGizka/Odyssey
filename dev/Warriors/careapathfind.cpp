@@ -794,8 +794,8 @@ BOOL CArea::ComputeSafeLocationInDirection(Vector vPosition, Vector vDirection, 
         }
     }
 
-    Vector vForward = normalize(Vector(vDirection.m_fX, vDirection.m_fY, 0.0f));
-    Vector vSide(vForward.m_fY, -vForward.m_fX, 0.0f);
+    Vector vForward = normalize(Vector(vDirection.GetX(), vDirection.m_fY, 0.0f));
+    Vector vSide(vForward.m_fY, -vForward.GetX(), 0.0f);
     for (float fDistance = fStep; fDistance < fRadius; fDistance += fStep)
     {
         int nSteps = (int)((fDistance + AREA_SAFE_DIRECTION_STEP_ALLOWANCE) / fStep);

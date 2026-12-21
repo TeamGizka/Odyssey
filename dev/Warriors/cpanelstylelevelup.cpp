@@ -829,7 +829,7 @@ CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescrip
     int nRangeStrRef;
     int nSpecialStrRef;
 
-    C2DA* pSuperList = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLESUPERLIST);
+    C2DA* pSuperList = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST);
     pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_STYLEDATA, &nStyleDataRow);
     pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_POWER, &nPower);
     pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_SPEED, &nSpeed);
@@ -841,13 +841,13 @@ CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescrip
     pSuperList->GetINTEntry(pStyle->m_nStyle, STYLESUPERLIST_COLUMN_SPECIAL_STRREF, &nSpecialStrRef);
     unsigned int nNameStrRef = pStyle->m_nNameStrRef;
 
-    C2DA* pStyleData = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLEDATA);
+    C2DA* pStyleData = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEDATA);
     int bUseExcel = FALSE;
     pStyleData->GetINTEntry(nStyleDataRow, "UseExcel", &bUseExcel);
 
     m_pLevelUp2DA = new C2DA();
     BOOL bLoad2DA = TRUE;
-    if (g_pRules->m_p2DArrays->m_bUseExcel && bUseExcel)
+    if (g_pRules->Get2DArrays()->GetUseExcel() && bUseExcel)
     {
         CExoString sWorkbook;
         CExoString sWorksheet;

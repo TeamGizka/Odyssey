@@ -23,6 +23,7 @@ const unsigned long CWorldTimer::MONTHS_IN_YEAR = 12;
 const unsigned long CWorldTimer::DAYS_IN_MONTH = 28;
 const unsigned long CWorldTimer::DAYS_IN_YEAR = 336;
 const unsigned long CWorldTimer::SECONDS_IN_MINUTE = 60;
+const unsigned long CWorldTimer::SECONDS_IN_HOUR = 3600;
 const unsigned long CWorldTimer::MILLISECONDS_PER_SECOND = 1000;
 const unsigned long CWorldTimer::MILLISECONDS_IN_MINUTE = 60000;
 const unsigned long CWorldTimer::MICROSECONDS_IN_MILLISECOND = 1000;

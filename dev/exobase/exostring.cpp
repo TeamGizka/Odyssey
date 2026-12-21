@@ -790,8 +790,8 @@ CExoString CExoLocString::GetString(unsigned char nGender) const
     {
         STR_RES strRes;
         CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
-        pTlkTable->m_currentGender = nGender;
-        pTlkTable->FetchInternal(m_dwStringRef, strRes, TRUE, m_nTlkFlags);
+        pTlkTable->Fetch(m_dwStringRef, strRes, nGender, TRUE, m_nTlkFlags);
+
         return strRes.m_sString;
     }
     return m_sString;

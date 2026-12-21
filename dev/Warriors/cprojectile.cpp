@@ -1207,7 +1207,7 @@ void CProjectile::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIV
             m_cSoundCue.Stop(TRUE);
             if (sImpactScript.GetLength())
             {
-                g_pAppBase->GetVirtualMachine()->RunScript(&sImpactScript, GetId().m_nId, TRUE);
+                g_pAppBase->GetVirtualMachine()->RunScript(&sImpactScript, GetId().GetId(), TRUE);
             }
             m_bInFlight = FALSE;
         }
@@ -1665,11 +1665,11 @@ int CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, cons
             }
             else
             {
-                vOrientation = normalize(pOwner->m_cPositional.m_vOrientation);
+                vOrientation = normalize(pOwner->m_cPositional.GetOrientation());
             }
             if (pTarget)
             {
-                Vector vTarget = pTarget->m_cPositional.m_vPosition;
+                Vector vTarget = pTarget->m_cPositional.GetPosition();
                 int nTargetPoint = 0;
                 CExoString sTargetHook;
                 g_pRules->Get2DArrays()->Get2DA(TWODA_PROJECTILES)->GetINTEntry(nBehavior, "TargetPoint", &nTargetPoint);
@@ -1710,7 +1710,7 @@ int CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, cons
             float fDistance = FLT_MAX;
             if (pTarget)
             {
-                Vector vDistance = pOwner->m_cPositional.m_vPosition - pTarget->m_cPositional.m_vPosition;
+                Vector vDistance = pOwner->m_cPositional.GetPosition() - pTarget->m_cPositional.GetPosition();
                 fDistance = vDistance * vDistance;
             }
             float fAngle = acos(vDirection * vOrientation);
@@ -1808,10 +1808,10 @@ int CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, cons
             pBehavior->SetCurrentPosition(vPosition);
             SetPositionFar(vPosition);
             Vector vDirection(0.0f, 0.0f, 0.0f);
-            Vector vOrientation = normalize(pOwner->m_cPositional.m_vOrientation);
+            Vector vOrientation = normalize(pOwner->m_cPositional.GetOrientation());
             if (pTarget)
             {
-                vDirection = normalize(pTarget->m_cPositional.m_vPosition - pOwner->m_cPositional.m_vPosition);
+                vDirection = normalize(pTarget->m_cPositional.GetPosition() - pOwner->m_cPositional.GetPosition());
             }
             else
             {
@@ -1872,10 +1872,10 @@ int CProjectile::ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, cons
             pBehavior->SetCurrentPosition(vPosition);
             SetPositionFar(vPosition);
             Vector vDirection(0.0f, 0.0f, 0.0f);
-            Vector vOrientation = normalize(pOwner->m_cPositional.m_vOrientation);
+            Vector vOrientation = normalize(pOwner->m_cPositional.GetOrientation());
             if (pTarget)
             {
-                vDirection = normalize(pTarget->m_cPositional.m_vPosition - pOwner->m_cPositional.m_vPosition);
+                vDirection = normalize(pTarget->m_cPositional.GetPosition() - pOwner->m_cPositional.GetPosition());
             }
             else
             {

@@ -108,7 +108,7 @@ void CPanelMaster::OnAccept(CGuiControl* pControl, long nParam)
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
         m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pPanel = (CPanelConfirmation*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONFIRMATION);
+        CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
         pPanel->SetTextLabel(STRREF_MASTER_CONFIRM);
         pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMaster::OnAcceptConfirm);
         pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMaster::OnAcceptConfirm);
@@ -363,7 +363,7 @@ void CPanelMaster::OnErrorClose(CGuiControl* pControl, long nParam)
 void CPanelMaster::ShowError(CExoString sError)
 {
     m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-    CPanelConfirmation* pPanel = (CPanelConfirmation*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONFIRMATION);
+    CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();
     pPanel->SetTextLabel(sError);
     pPanel->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMaster::OnErrorClose);
     pPanel->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMaster::OnErrorClose);

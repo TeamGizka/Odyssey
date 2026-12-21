@@ -35,7 +35,7 @@ CPanelOptionsController::CPanelOptionsController(CManagerWarriors* pManager)
 {
     CExoString sName;
 
-    m_pGameOptions = g_pAppBase->m_pGameOptions;
+    m_pGameOptions = g_pAppBase->GetGameOptions();
     m_pGameOptions->SetControllerType(g_pAppBase->m_cXbInput.GetControllerType(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState));
 
     StartLoadFromLayout("opt_controller");

@@ -341,7 +341,7 @@ Quaternion normalize(Quaternion quaternion)
     float fMagnitude = (float)sqrt(
         quaternion.m_fW * quaternion.m_fW + quaternion.m_fX * quaternion.m_fX +
         quaternion.m_fY * quaternion.m_fY + quaternion.m_fZ * quaternion.m_fZ);
-    if (fMagnitude == 0.0f)
+    if (fMagnitude < 1e-9)
     {
         quaternion.m_fW = 1.0f;
         quaternion.m_fX = 0.0f;
@@ -1156,15 +1156,15 @@ void GetRotatedAABB(const Matrix& matrix, const Vector& vMinimum,
     avBox[0] = vMinimum;
     avBox[1] = vMaximum;
 
-    int nFirst = matrix.m_vFirst.m_fX >= 0.0f;
-    int nSecond = matrix.m_vSecond.m_fX >= 0.0f;
-    int nThird = matrix.m_vThird.m_fX >= 0.0f;
-    vNewMaximum.m_fX = avBox[nFirst].m_fX * matrix.m_vFirst.m_fX +
-                       avBox[nSecond].m_fY * matrix.m_vSecond.m_fX +
-                       avBox[nThird].m_fZ * matrix.m_vThird.m_fX;
-    vNewMinimum.m_fX = avBox[1 - nFirst].m_fX * matrix.m_vFirst.m_fX +
-                       avBox[1 - nSecond].m_fY * matrix.m_vSecond.m_fX +
-                       avBox[1 - nThird].m_fZ * matrix.m_vThird.m_fX;
+    int nFirst = matrix.m_vFirst.GetX() >= 0.0f;
+    int nSecond = matrix.m_vSecond.GetX() >= 0.0f;
+    int nThird = matrix.m_vThird.GetX() >= 0.0f;
+    vNewMaximum.m_fX = avBox[nFirst].m_fX * matrix.m_vFirst.GetX() +
+                       avBox[nSecond].m_fY * matrix.m_vSecond.GetX() +
+                       avBox[nThird].m_fZ * matrix.m_vThird.GetX();
+    vNewMinimum.m_fX = avBox[1 - nFirst].m_fX * matrix.m_vFirst.GetX() +
+                       avBox[1 - nSecond].m_fY * matrix.m_vSecond.GetX() +
+                       avBox[1 - nThird].m_fZ * matrix.m_vThird.GetX();
 
     nFirst = matrix.m_vFirst.m_fY >= 0.0f;
     nSecond = matrix.m_vSecond.m_fY >= 0.0f;

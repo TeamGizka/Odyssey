@@ -1580,8 +1580,8 @@ void CPanelWorldMap::OnA(CGuiControl* pControl, long nParam)
         if (m_lAreas[m_nCurrentArea]->m_sTag == pArea->m_sTag)
         {
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-            CPanelConfirmation* pConfirmation = (CPanelConfirmation*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONFIRMATION);
-            pConfirmation->SetTextLabel(124945);
+            CPanelConfirmation* pConfirmation = m_pManager->AsWarriorsManager()->GetConfirmation();
+            pConfirmation->SetTextLabel(123921);
             pConfirmation->HideCancelButton(TRUE);
         }
         else
@@ -1614,7 +1614,7 @@ void CPanelWorldMap::DisplayConfirmationGui(CGuiControl* pControl, long nParam)
                 CExoString sText;
                 sText.Format(sFormat.CStr(), sName.CStr());
                 m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                CPanelConfirmation* pConfirmation = (CPanelConfirmation*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_CONFIRMATION);
+                CPanelConfirmation* pConfirmation = m_pManager->AsWarriorsManager()->GetConfirmation();
                 pConfirmation->SetTextLabel(sText);
                 pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelWorldMap::TravelToArea);
                 pConfirmation->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelWorldMap::TravelToArea);
@@ -1652,7 +1652,7 @@ void CPanelWorldMap::TravelToArea(CGuiControl* pControl, long nParam)
     g_pAppBase->SetLastWorldMapDestination(m_lAreas[m_nCurrentArea]->m_sTag);
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_IN_GAME_LOOP);
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONFIRMATION);
-    pVirtualMachine->RunScript(&sScript, g_pAppBase->GetCampaign()->GetActiveArea()->GetId().m_nId, TRUE);
+    pVirtualMachine->RunScript(&sScript, g_pAppBase->GetCampaign()->GetActiveArea()->GetId().GetId(), TRUE);
 }
 
 // The folded twin of CPanelConfirmation's close handler (PC 0x005562F0)

@@ -2595,7 +2595,7 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
             lItems.Add(pButton);
         }
 
-        for (int nType = -1; nType < g_pRules->m_p2DArrays->Get2DA(TWODA_STYLETYPES)->GetNumRows(); nType++)
+        for (int nType = -1; nType < g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES)->GetNumRows(); nType++)
         {
             CStyleDescriptor* pStyle = pPlayer->GetMostPopularStyleDescriptor(nType);
             if (pStyle == NULL)
@@ -2610,7 +2610,7 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
             else
             {
                 int nNameStrRef;
-                BOOL bFound = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLETYPES)->GetINTEntry(nType, 4, &nNameStrRef);
+                BOOL bFound = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES)->GetINTEntry(nType, 4, &nNameStrRef);
                 nTypeStrRef = nNameStrRef;
                 if (!bFound)
                 {

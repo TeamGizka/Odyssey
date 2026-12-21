@@ -54,7 +54,7 @@ void CGuiKeyBoard::OnEnter(CGuiControl* pControl, long nParam)
 CExoString CGuiKeyBoard::GetRandomName()
 {
     CExoLocString sName;
-    C2DA* pNames = g_pRules->m_p2DArrays->Get2DA(TWODA_NAMELIST);
+    C2DA* pNames = g_pRules->Get2DArrays()->Get2DA(TWODA_NAMELIST);
     if (pNames != NULL)
     {
         int nColumn = pNames->GetColumnIndex(m_bFemale ? CExoString("Female") : CExoString("Male"));

@@ -614,7 +614,7 @@ BOOL CGrid::CellContainsPoint(unsigned long nCell, float fX, float fY)
     }
 
     Vector vCenter = GetCenterOfCell(nCell);
-    if ((fX - vCenter.m_fX) * (fX - vCenter.m_fX) + (fY - vCenter.m_fY) * (fY - vCenter.m_fY) > m_fCellSize)
+    if ((fX - vCenter.GetX()) * (fX - vCenter.GetX()) + (fY - vCenter.m_fY) * (fY - vCenter.m_fY) > m_fCellSize)
     {
         return FALSE;
     }
@@ -905,7 +905,7 @@ int CGrid::ApplyGridPatch(CGridPatch* pPatch)
             nCost = PATH_COST_INVALID;
         }
 
-        int nCell = nFirstCell + nColumn + nRow * m_nColumns;
+        int nCell = nRow * m_nColumns + nColumn + nFirstCell;
         if (nCost != PATH_COST_BLOCKED || m_pCosts[nCell] != PATH_COST_CREATURE)
         {
             m_pCosts[nCell] = nCost;

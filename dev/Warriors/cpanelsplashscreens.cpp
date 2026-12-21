@@ -65,7 +65,7 @@ void CPanelSplashScreens::DisplayCurrent()
         m_p2DA->GetCExoStringEntry(m_nCurrent, SPLASH_COLUMN_IMAGE, &sImage);
         m_p2DA->GetINTEntry(m_nCurrent, SPLASH_COLUMN_SECONDS, &nSeconds);
         m_p2DA->GetINTEntry(m_nCurrent, SPLASH_COLUMN_SKIPPABLE, &m_bSkippable);
-        m_nEndUpdate = g_nCurrentUpdate + nSeconds * (int)(1.0f / g_pAppBase->m_fFrameTime);
+        m_nEndUpdate = g_nCurrentUpdate + nSeconds * (int)(1.0f / g_pAppBase->GetFrameTime());
         cImage = sImage;
         SetBackground(cImage);
     }

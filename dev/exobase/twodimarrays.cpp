@@ -4,11 +4,12 @@
 // PC 0x0065E030
 C2DA* CTwoDimArrays::Get2DA(int nIndex)
 {
+    C2DA* p2DA = NULL;
     if (nIndex >= 0 && nIndex < m_lTables.num)
     {
-        return m_lTables[nIndex];
+        p2DA = m_lTables[nIndex];
     }
-    return NULL;
+    return p2DA;
 }
 
 // PC 0x0065E050

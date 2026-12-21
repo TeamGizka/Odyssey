@@ -978,7 +978,7 @@ void CGuiButton::HandleInputEvent(int nEvent, long nParam)
             }
             else if (m_pParent->AsCGuiListBox())
             {
-                pPanel = m_pParent->AsCGuiListBox()->m_pParent->AsCGuiPanel();
+                pPanel = m_pParent->AsCGuiListBox()->GetParent()->AsCGuiPanel();
             }
             else
             {
@@ -1844,7 +1844,7 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
         int nX = CGuiManager::m_MouseInfo.m_nX;
         int nY = CGuiManager::m_MouseInfo.m_nY;
         CGuiManager::m_MouseInfo.GetGUILocalCoords(
-            m_pParent->AsCGuiControl()->m_pParent, nX, nY);
+            GetParent()->AsCGuiControl()->GetParent(), nX, nY);
         if (bTopArrow)
         {
             if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
@@ -1857,7 +1857,7 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
             }
             if (cArrow.Contains(nX, nY))
             {
-                m_pParent->HandleInputEvent(GUIEVENT_UP, nParam);
+                GetParent()->HandleInputEvent(GUIEVENT_UP, nParam);
                 bHandled = TRUE;
             }
         }
@@ -1874,7 +1874,7 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
             }
             if (cArrow.Contains(nX, nY))
             {
-                m_pParent->HandleInputEvent(GUIEVENT_DOWN, nParam);
+                GetParent()->HandleInputEvent(GUIEVENT_DOWN, nParam);
             }
         }
     }
@@ -1885,17 +1885,17 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
         int nY = pMouse->m_nY;
         int nX = pMouse->m_nX;
         CGuiObject* pFrame;
-        if (m_pParent->AsCGuiControl())
+        if (GetParent()->AsCGuiControl())
         {
-            pFrame = m_pParent->AsCGuiControl()->m_pParent;
+            pFrame = GetParent()->AsCGuiControl()->GetParent();
         }
         else
         {
-            pFrame = m_pParent;
+            pFrame = GetParent();
         }
         pMouse->GetGUILocalCoords(pFrame, nX, nY);
 
-        CGuiObject* pCapture = m_pParent->m_pMouseCapture;
+        CGuiObject* pCapture = GetParent()->m_pMouseCapture;
         if (pCapture && pCapture->AsCGuiControl() && m_nDragOffset >= 0)
         {
             if (nEvent == GUIEVENT_MOUSE_ENTER)
@@ -1932,7 +1932,7 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
                 }
                 if (m_nCurValue != nValue)
                 {
-                    m_pParent->HandleInputEvent(GUIEVENT_SLIDER_CHANGED, m_nCurValue);
+                    GetParent()->HandleInputEvent(GUIEVENT_SLIDER_CHANGED, m_nCurValue);
                 }
             }
             else if (nEvent == GUIEVENT_MOUSE_UP)
@@ -1960,7 +1960,7 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
         CGuiMouseInfo* pMouse = (CGuiMouseInfo*)nParam;
         int nX = pMouse->m_nX;
         int nY = pMouse->m_nY;
-        pMouse->GetGUILocalCoords(m_pParent->AsCGuiControl()->m_pParent, nX, nY);
+        pMouse->GetGUILocalCoords(GetParent()->AsCGuiControl()->GetParent(), nX, nY);
         if (bTopArrow)
         {
             if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
@@ -1973,9 +1973,9 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
             }
             if (cArrow.Contains(nX, nY))
             {
-                if (!m_pParent->AsCGuiListBox())
+                if (!GetParent()->AsCGuiListBox())
                 {
-                    m_pParent->HandleInputEvent(GUIEVENT_SCROLL_UP, 1);
+                    GetParent()->HandleInputEvent(GUIEVENT_SCROLL_UP, 1);
                 }
                 bHandled = TRUE;
             }
@@ -1995,7 +1995,7 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
                 }
                 if (cArrow.Contains(nX, nY))
                 {
-                    m_pParent->HandleInputEvent(GUIEVENT_PAGE_UP, 1);
+                    GetParent()->HandleInputEvent(GUIEVENT_PAGE_UP, 1);
                     bHandled = TRUE;
                 }
             }
@@ -2013,9 +2013,9 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
             }
             if (cArrow.Contains(nX, nY))
             {
-                if (!m_pParent->AsCGuiListBox())
+                if (!GetParent()->AsCGuiListBox())
                 {
-                    m_pParent->HandleInputEvent(GUIEVENT_SCROLL_DOWN, 1);
+                    GetParent()->HandleInputEvent(GUIEVENT_SCROLL_DOWN, 1);
                 }
             }
             else if (m_bDrawMode == 0)
@@ -2032,7 +2032,7 @@ void CGuiScrollBar::HandleInputEvent(int nEvent, long nParam)
                 }
                 if (cArrow.Contains(nX, nY))
                 {
-                    m_pParent->HandleInputEvent(GUIEVENT_PAGE_DOWN, 1);
+                    GetParent()->HandleInputEvent(GUIEVENT_PAGE_DOWN, 1);
                 }
             }
         }

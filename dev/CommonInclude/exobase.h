@@ -220,8 +220,8 @@ class CExoLinkedList
 public:
     CExoLinkedList()
     {
-        m_pHead = 0;
         m_pTail = 0;
+        m_pHead = 0;
         m_nCount = 0;
     }
     ~CExoLinkedList();

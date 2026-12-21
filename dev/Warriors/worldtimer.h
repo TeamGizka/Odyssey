@@ -37,6 +37,7 @@ public:
     static const unsigned long DAYS_IN_MONTH;
     static const unsigned long DAYS_IN_YEAR;
     static const unsigned long SECONDS_IN_MINUTE;
+    static const unsigned long SECONDS_IN_HOUR;
     static const unsigned long MILLISECONDS_PER_SECOND;
     static const unsigned long MILLISECONDS_IN_MINUTE;
     static const unsigned long MICROSECONDS_IN_MILLISECOND;

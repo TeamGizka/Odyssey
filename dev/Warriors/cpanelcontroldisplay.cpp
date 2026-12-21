@@ -3346,7 +3346,7 @@ void CPanelControllerDisplay::OnDown(CGuiControl* pControl, long nParam)
                     SetActiveControl(&m_btnAccept, FALSE);
                 }
             }
-            else if (nParam == -1 && m_nShowMode == CONTROL_MODE_SELECT)
+            else if ((nParam == -1 || nParam == 1) && m_nShowMode == CONTROL_MODE_SELECT)
             {
                 m_bPassInputToControl = FALSE;
                 m_lbBound.HandleInputEvent(GUIEVENT_DOWN, nParam);

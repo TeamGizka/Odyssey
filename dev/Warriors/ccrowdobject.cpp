@@ -545,7 +545,7 @@ Vector CCrowdVehicle::SteerSeek()
     Vector vOffset;
     vOffset = m_vGoalPosition - m_vPosition;
     float fDistance = magnitude(vOffset);
-    if (fDistance < m_pGoal->m_fRadius && m_nState != CROWDVEHICLE_STATE_AT_GOAL)
+    if (fDistance < m_pGoal->GetRadius() && m_nState != CROWDVEHICLE_STATE_AT_GOAL)
     {
         m_nState = CROWDVEHICLE_STATE_AT_GOAL;
         m_fStateTime = 1.0f;
@@ -557,7 +557,7 @@ Vector CCrowdVehicle::SteerSeek()
     }
     if (m_fStateTime > 0.0f)
     {
-        m_fStateTime -= g_pAppBase->m_fElapsed;
+        m_fStateTime -= g_pAppBase->GetElapsed();
     }
 
     if (magnitude(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition - m_vPosition) < RADIUS)
@@ -565,9 +565,9 @@ Vector CCrowdVehicle::SteerSeek()
         m_nState = CROWDVEHICLE_STATE_NEEDS_GOAL;
     }
 
-    if (fDistance > m_pGoal->m_fRadius)
+    if (fDistance > m_pGoal->GetRadius())
     {
-        vSteer = MAX_SPEED * normalize(vOffset) * (fDistance / m_pGoal->m_fRadius);
+        vSteer = MAX_SPEED * normalize(vOffset) * (fDistance / m_pGoal->GetRadius());
     }
     else
     {
@@ -640,13 +640,13 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
 
     m_vVelocity += GetSteer() / MASS;
 
-    if (m_pAppearance && magnitude(m_vVelocity) > m_pAppearance->m_fWalkSpeed * g_pAppBase->m_fElapsed && !m_bNearPlayer)
+    if (m_pAppearance && magnitude(m_vVelocity) > m_pAppearance->m_fWalkSpeed * g_pAppBase->GetElapsed() && !m_bNearPlayer)
     {
-        m_vVelocity = m_pAppearance->m_fWalkSpeed * normalize(m_vVelocity) * g_pAppBase->m_fElapsed;
+        m_vVelocity = m_pAppearance->m_fWalkSpeed * normalize(m_vVelocity) * g_pAppBase->GetElapsed();
     }
     else if (m_pAppearance && m_bNearPlayer)
     {
-        m_vVelocity = m_pAppearance->m_fCombatRunSpeed * normalize(m_vVelocity) * g_pAppBase->m_fElapsed;
+        m_vVelocity = m_pAppearance->m_fCombatRunSpeed * normalize(m_vVelocity) * g_pAppBase->GetElapsed();
     }
 
     CWalkHitInfo cHitInfo;
@@ -1839,7 +1839,7 @@ BOOL CCrowdObject::Load(CResGFF* pRes, CResStruct* pStruct)
     }
 
     int bFlat;
-    m_bFlat = g_pRules->m_p2DArrays->Get2DA(TWODA_ISFLAT_CROWD)->GetINTEntry(m_sTag, 0, &bFlat) ? bFlat : 0;
+    m_bFlat = g_pRules->Get2DArrays()->Get2DA(TWODA_ISFLAT_CROWD)->GetINTEntry(m_sTag, 0, &bFlat) ? bFlat : 0;
     return TRUE;
 }
 

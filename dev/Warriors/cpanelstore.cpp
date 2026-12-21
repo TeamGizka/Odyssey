@@ -143,7 +143,7 @@ void CPanelStore::OnSelectStoreButton(CGuiControl* pControl, long nParam)
                 int nMaxPrice;
                 if (m_pChapterPrices != NULL)
                 {
-                    m_pChapterPrices->GetINTEntry(g_pAppBase->GetCampaign()->m_nReserved416, "MaxPrice", &nMaxPrice);
+                    m_pChapterPrices->GetINTEntry(g_pAppBase->GetCampaign()->GetChapter(), "MaxPrice", &nMaxPrice);
                 }
                 else
                 {
@@ -337,7 +337,7 @@ void CPanelStore::OnSelectInvButton(CGuiControl* pControl, long nParam)
             int nMaxPrice;
             if (m_pChapterPrices != NULL)
             {
-                m_pChapterPrices->GetINTEntry(g_pAppBase->GetCampaign()->m_nReserved416, "MaxPrice", &nMaxPrice);
+                m_pChapterPrices->GetINTEntry(g_pAppBase->GetCampaign()->GetChapter(), "MaxPrice", &nMaxPrice);
             }
             else
             {

@@ -1252,9 +1252,9 @@ int CCutsceneCamera::CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit, 
 void CCutsceneCommandQueue::AddWaypoint(CObjectId oidWaypoint, float fTime)
 {
     CCutsceneCommand* pCommand = new CCutsceneCommand;
-    pCommand->m_fTime = fTime;
-    pCommand->m_nType = 0;
     pCommand->m_oidWaypoint = oidWaypoint;
+    pCommand->m_nType = 0;
+    pCommand->m_fTime = fTime;
     m_lCommands.AddTail(pCommand);
 }
 
@@ -1379,7 +1379,7 @@ BOOL CCutsceneCamera::ValidateShot(const Vector& vPosition, const Vector& vTarge
 // PC 0x0041C440
 void CCutsceneCommandQueue::Update()
 {
-    unsigned __int64 nTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    unsigned __int64 nTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
     if (nTime >= m_nNextTime && (unsigned long)m_lCommands.m_nCount > 0)
     {
         CCutsceneCommand* pCommand = (CCutsceneCommand*)m_lCommands.RemoveHead();

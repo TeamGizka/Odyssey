@@ -226,7 +226,7 @@ void CSoundCue::GetNextCutsceneLip()
         CGameObject* pObject = pCampaign->GetObjectByTag(sSpeaker.CStr(), pCampaign->m_oidActiveArea.GetIndex(), OBJECT_TYPE_CREATURE);
         if (pObject != NULL && pObject->AsCCreature() != NULL)
         {
-            m_nSpeakerId = pObject->GetId().m_nId;
+            m_nSpeakerId = pObject->GetId().GetId();
         }
         else
         {

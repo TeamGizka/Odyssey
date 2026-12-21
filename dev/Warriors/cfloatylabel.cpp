@@ -283,7 +283,7 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
         EXOASSERTMSG(m_pObject->AsCArtPlaceable()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY), "CFloatyLabel::Update(): The placeable this floaty is attached to has a NULL model. See Ernesto.");
         CWalkToPoint* pWalkToPoint = m_pObject->AsCArtPlaceable()->m_pWalkToPoint;
         if (g_pAppBase->GetCampaign()->GetPlayerCreature() &&
-            g_pAppBase->GetCampaign()->GetPlayerCreature()->GetIsInUseRange(m_pObject->m_oidSelf.GetId(), 0.0f, FALSE, FALSE))
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->GetIsInUseRange(m_pObject->GetId().GetId(), 0.0f, FALSE, FALSE))
         {
             m_pObject->AsCArtPlaceable()->LabelCanActivate(TRUE);
         }
@@ -295,14 +295,14 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
         {
             Quaternion qOrientation = m_pObject->AsCArtPlaceable()->m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetOrientation();
             vPosition = pWalkToPoint->GetWorldPosition(m_pObject->GetPosition(), qOrientation);
-            Vector vDirection = m_pObject->GetCGameObject_Positional()->m_vPosition - vPosition;
+            Vector vDirection = m_pObject->GetCGameObject_Positional()->GetPosition() - vPosition;
             vDirection.m_fZ = 0.0f;
             vDirection.Normalize();
             vPosition = vPosition + vDirection * 0.5f;
         }
         else
         {
-            vPosition = m_pObject->GetCGameObject_Positional()->m_vPosition;
+            vPosition = m_pObject->GetCGameObject_Positional()->GetPosition();
         }
     }
     else if (m_pObject->AsCCreature())
@@ -318,7 +318,7 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
     }
     else
     {
-        vPosition = m_pObject->GetCGameObject_Positional()->m_vPosition;
+        vPosition = m_pObject->GetCGameObject_Positional()->GetPosition();
     }
     vPosition.m_fZ += m_fHeight - (m_nEndTime - nTime) * m_fClimbSpeed;
 

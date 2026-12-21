@@ -13,7 +13,8 @@ void CFloatyStorageElement::PerformUpdate(CFloatyObject* pObject)
 {
     if (pObject != NULL)
     {
-        pObject->Update(g_pAppBase->GetWorldTimer()->GetSnapshotTime());
+        unsigned __int64 nTime = g_pAppBase->GetWorldTimer()->GetSnapshotTime();
+        pObject->Update(nTime);
     }
 }
 
@@ -49,6 +50,7 @@ CFloatyStorageElement::~CFloatyStorageElement()
 // PC 0x0051B1B0
 int CFloatyStorageElement::Remove(unsigned int nID)
 {
+    int bRemoved = FALSE;
     int nCount = m_lObjects.num;
     for (int nObject = 0; nObject < nCount; nObject++)
     {
@@ -56,10 +58,11 @@ int CFloatyStorageElement::Remove(unsigned int nID)
         {
             delete m_lObjects[nObject];
             m_lObjects.DelIndex(nObject);
-            return TRUE;
+            bRemoved = TRUE;
+            break;
         }
     }
-    return FALSE;
+    return bRemoved;
 }
 
 // PC 0x0051B260

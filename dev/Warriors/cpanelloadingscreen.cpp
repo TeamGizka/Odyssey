@@ -759,7 +759,7 @@ void CPanelLoadingScreen::UpdateThreadedMovie(float fElapsed)
 // PC 0x0055B990
 void CPanelLoadingScreen::UpdateBackground()
 {
-    C2DA* pAreas = g_pRules->m_p2DArrays->Get2DA(TWODA_WORLDMAPINFO);
+    C2DA* pAreas = g_pRules->Get2DArrays()->Get2DA(TWODA_WORLDMAPINFO);
     int nRows = pAreas->GetNumRows();
     CExoString sTag;
     int nFound = -1;

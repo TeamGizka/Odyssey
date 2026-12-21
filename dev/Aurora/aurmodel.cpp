@@ -1474,7 +1474,8 @@ void MdlNodeDanglyBone::InternalPostProcess(int nPass, MdlNode* pRoot)
     MdlNode::InternalPostProcess(nPass, pRoot);
     if (nPass == 0)
     {
-        m_fInverseMass = m_fMass == 0.0f ? 0.0f : 1.0f / m_fMass;
+        float fMass = m_fMass;
+        m_fInverseMass = fMass == 0.0f ? 0.0f : 1.0f / fMass;
         float fAngle = m_fConstraintAngle * 0.017453292f;
         m_fConstraintAngle = (float)cos(fAngle);
         m_fConstraintRadius = (float)sin(fAngle) * m_fLength;

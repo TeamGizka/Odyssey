@@ -171,7 +171,7 @@ CCrustVisualEffect* CCrustEffect::LoadVisualEffect(int nVisualEffect, int nMater
     CExoString sModel;
     CCrustVisualEffect* pEffect = NULL;
     CExoString sLowGoreModel;
-    C2DA* p2DA = g_pRules->m_p2DArrays->Get2DA(TWODA_VISUALEFFECTS);
+    C2DA* p2DA = g_pRules->Get2DArrays()->Get2DA(TWODA_VISUALEFFECTS);
     int nRow = g_pRules->GetVisualEffectRowIndex(nVisualEffect);
 
     p2DA->GetCExoStringEntry(nRow, s_nLowGoreModelColumn, &sLowGoreModel);
@@ -229,7 +229,7 @@ CCrustVisualEffect* CCrustEffect::LoadVisualEffect(int nVisualEffect, int nMater
     p2DA->GetINTEntry(nRow, s_nAmpEffectColumn, &nAmpEffect);
     if (nAmpEffect > 0)
     {
-        C2DA* pAmpEffects = g_pRules->m_p2DArrays->Get2DA(TWODA_AMPEFFECTS);
+        C2DA* pAmpEffects = g_pRules->Get2DArrays()->Get2DA(TWODA_AMPEFFECTS);
         CExoString sFile;
         pAmpEffects->GetCExoStringEntry(nAmpEffect, s_nAmpEffectFileColumn, &sFile);
         if (!sFile.IsEmpty())
@@ -241,7 +241,7 @@ CCrustVisualEffect* CCrustEffect::LoadVisualEffect(int nVisualEffect, int nMater
         }
     }
 
-    C2DA* pMaterials = g_pRules->m_p2DArrays->GetEffectsMaterialsTable();
+    C2DA* pMaterials = g_pRules->Get2DArrays()->GetEffectsMaterialsTable();
     if (nMaterial >= 0 && pMaterials)
     {
         CExoString sMaterial;
@@ -1962,7 +1962,7 @@ BOOL CCrustEffect::AddVisualEffect(CCreature* pCreature, int nVisualEffect, int 
     {
         CExoString sModel;
         CResRef cModel;
-        g_pRules->m_p2DArrays->GetSkeletonTable()->GetCExoStringEntry(pCreature->m_pAppearance->m_nSkeletonRow, sNode, &sModel);
+        g_pRules->Get2DArrays()->GetSkeletonTable()->GetCExoStringEntry(pCreature->GetAppearance()->m_nSkeletonRow, sNode, &sModel);
         cModel = sModel;
         if (cModel.IsValid())
         {
@@ -2003,7 +2003,7 @@ BOOL CCrustEffect::AddVisualEffect(CCreature* pCreature, int nVisualEffect, int 
     {
         return FALSE;
     }
-    pEffect->m_pModel->SetObjectScale(pCreature->m_pAppearance->m_fVisualEffectScale, true);
+    pEffect->m_pModel->SetObjectScale(pCreature->GetAppearance()->m_fVisualEffectScale, true);
     if (pEffect->m_bOrientWithGround)
     {
         CHitInfo cHitInfo(0, 0);
