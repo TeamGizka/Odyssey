@@ -167,8 +167,8 @@ void CGameObject_VisualEffects::ActivateHardCodedVisualWithHighestPriority(unsig
 // PC 0x004E3C90
 void CGameObject_VisualEffects::DetachVisualEffectsMatchingHardCodedClass(CVisualEffect* pEffect)
 {
-    CVisualEffect* pOther = (CVisualEffect*)m_lVisualEffects.GetTail();
     CExoLinkedListNode* pPosition = m_lVisualEffects.GetTailPos();
+    CVisualEffect* pOther = (CVisualEffect*)m_lVisualEffects.GetTail();
     while (pPosition)
     {
         if (pEffect->m_nHardCodedEffectClass != HARDCODED_EFFECT_ANY && pEffect->m_nHardCodedEffectClass == pOther->m_nHardCodedEffectClass && pEffect != pOther && pOther->m_nBumpedOutAlpha != 0 && !pOther->m_bHardCodedEffectDone)

@@ -4267,7 +4267,6 @@ BOOL CCreature::GetIsInUseRange(unsigned long oidObject, float fRange, int bUnus
     CGameObject* pObject = pCampaign->GetGameObject(CObjectId(oidObject));
     Vector vUsePosition;
     float fUseRange = 0.0f;
-
     if (pObject && pObject->GetArea())
     {
         if (GetArea()->GetId() == pObject->GetArea()->GetId())
@@ -4277,7 +4276,6 @@ BOOL CCreature::GetIsInUseRange(unsigned long oidObject, float fRange, int bUnus
             {
                 return pObject->AsCTrigger()->InTrigger(m_cPositional.m_vPosition);
             }
-
             GetUseRange(oidObject, vUsePosition, fUseRange);
             Vector vStart = m_cPositional.m_vPosition;
             Vector vHit;
@@ -4288,8 +4286,10 @@ BOOL CCreature::GetIsInUseRange(unsigned long oidObject, float fRange, int bUnus
             {
                 vStart.m_fZ = 0.0f;
                 vEnd.m_fZ = 0.0f;
-                fRange = (fUseRange + fRange) * (fUseRange + fRange);
-                float fDistance = (vEnd.m_fX - vStart.m_fX) * (vEnd.m_fX - vStart.m_fX) + (vEnd.m_fY - vStart.m_fY) * (vEnd.m_fY - vStart.m_fY) + (vEnd.m_fZ - vStart.m_fZ) * (vEnd.m_fZ - vStart.m_fZ);
+                Vector vDelta = vEnd - vStart;
+                fRange += fUseRange;
+                fRange *= fRange;
+                float fDistance = vDelta * vDelta;
                 if (pObject->AsCCreature())
                 {
                     if (fRange * 5.0f + 0.5f >= fDistance)

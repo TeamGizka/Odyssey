@@ -607,11 +607,11 @@ void CGameEffect::UpdateLinked()
 {
     if (m_pLinkLeft)
     {
-        m_pLinkLeft->m_nSubType ^= (m_pLinkLeft->m_nSubType ^ m_nSubType) & SUBTYPE_EXTRAORDINARY;
+        m_pLinkLeft->SetSubType(GetSubType());
         m_pLinkLeft->UpdateLinked();
         m_pLinkLeft->SetCreator(m_oidCreator);
         m_pLinkLeft->m_fDuration = m_fDuration;
-        m_pLinkLeft->m_nSubType ^= (m_pLinkLeft->m_nSubType ^ m_nSubType) & DURATION_MASK;
+        m_pLinkLeft->SetDurationType(GetDurationType());
         m_pLinkLeft->m_nExpiryCalendarDay = m_nExpiryCalendarDay;
         m_pLinkLeft->m_nExpiryTimeOfDay = m_nExpiryTimeOfDay;
         m_pLinkLeft->m_nSpellId = m_nSpellId;
@@ -621,11 +621,11 @@ void CGameEffect::UpdateLinked()
 
     if (m_pLinkRight)
     {
-        m_pLinkRight->m_nSubType ^= (m_pLinkRight->m_nSubType ^ m_nSubType) & SUBTYPE_EXTRAORDINARY;
+        m_pLinkRight->SetSubType(GetSubType());
         m_pLinkRight->UpdateLinked();
         m_pLinkRight->SetCreator(m_oidCreator);
         m_pLinkRight->m_fDuration = m_fDuration;
-        m_pLinkRight->m_nSubType ^= (m_pLinkRight->m_nSubType ^ m_nSubType) & DURATION_MASK;
+        m_pLinkRight->SetDurationType(GetDurationType());
         m_pLinkRight->m_nExpiryCalendarDay = m_nExpiryCalendarDay;
         m_pLinkRight->m_nExpiryTimeOfDay = m_nExpiryTimeOfDay;
         m_pLinkRight->m_nSpellId = m_nSpellId;

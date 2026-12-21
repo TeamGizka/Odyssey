@@ -319,53 +319,55 @@ int CCreature::AIActionCheckMoveAwayFromObject(CAIActionNode* pNode)
         nMoveAnimation = (int)pNode->m_apParam[4];
     }
     CGameObject* pObject;
-    if (g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidObject), &pObject) != CObjectStorage::RC_SUCCESS)
+    if (g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidObject), &pObject) == CObjectStorage::RC_SUCCESS)
     {
-        return ACTION_FAILED;
-    }
-    Vector vObject = pObject->GetPosition();
-    CArea* pArea = pObject->GetArea();
-    BOOL bCancelled;
-    do
-    {
-        bCancelled = FALSE;
-        CExoLinkedList* pActionQueue = &GetCGameObject_AI()->m_lActionQueue;
-        if (pActionQueue)
+        Vector vObject = pObject->GetPosition();
+        CArea* pArea = pObject->GetArea();
+        BOOL bCancelled;
+        do
         {
-            CExoLinkedListNode* pPos = pActionQueue->GetHeadPos();
-            for (CAIActionNode* pAction = (CAIActionNode*)pActionQueue->GetHead(); pAction && !bCancelled;)
+            bCancelled = FALSE;
+            CExoLinkedList* pActionQueue = &GetCGameObject_AI()->m_lActionQueue;
+            if (pActionQueue)
             {
-                if (pAction->m_nActionType == ACTION_CHECKMOVEAWAYFROMOBJECT)
+                CAIActionNode* pAction = (CAIActionNode*)pActionQueue->GetHead();
+                CExoLinkedListNode* pPos = pActionQueue->GetHeadPos();
+                while (pAction && !bCancelled)
                 {
-                    if ((unsigned long)pAction->m_apParam[0] == oidObject)
+                    if (pAction->m_nActionType == ACTION_CHECKMOVEAWAYFROMOBJECT)
                     {
-                        GetCGameObject_AI()->CancelAction(pAction->m_nGroupId);
-                        bCancelled = TRUE;
+                        if ((unsigned long)pAction->m_apParam[0] == oidObject)
+                        {
+                            unsigned short nGroupId = pAction->m_nGroupId;
+                            GetCGameObject_AI()->CancelAction(nGroupId);
+                            bCancelled = TRUE;
+                        }
+                        else
+                        {
+                            pAction = (CAIActionNode*)pActionQueue->GetNext(pPos);
+                        }
                     }
                     else
                     {
                         pAction = (CAIActionNode*)pActionQueue->GetNext(pPos);
                     }
                 }
-                else
-                {
-                    pAction = (CAIActionNode*)pActionQueue->GetNext(pPos);
-                }
             }
-        }
-    } while (bCancelled == TRUE);
-    if (pArea == GetArea() && magnitude(m_cPositional.m_vPosition - vObject) <= fRange && nTries >= 1)
-    {
-        nTries--;
-        Vector vDestination = pArea->ComputeAwayVector(m_cPositional.m_vPosition, vObject, fRange, GetPersonalSpace(), m_oidSelf.GetId());
-        AddActionToFront(ACTION_CHECKMOVEAWAYFROMOBJECT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &nTries, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
-        if (vDestination != m_cPositional.m_vPosition)
+        } while (bCancelled == TRUE);
+        if (pArea == GetArea() && magnitude(m_cPositional.m_vPosition - vObject) <= fRange && nTries >= 1)
         {
-            AddMoveToPointActionToFront(pNode->m_nGroupId, vDestination, 0xFFFFFFFF, bRun, 0.0f, 0.0f, nMoveAnimation, -1);
+            nTries--;
+            Vector vDestination = pArea->ComputeAwayVector(m_cPositional.m_vPosition, vObject, fRange, GetPersonalSpace(), m_oidSelf.GetId());
+            AddActionToFront(ACTION_CHECKMOVEAWAYFROMOBJECT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &nTries, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
+            if (vDestination != m_cPositional.m_vPosition)
+            {
+                AddMoveToPointActionToFront(pNode->m_nGroupId, vDestination, 0xFFFFFFFF, bRun, 0.0f, 0.0f, nMoveAnimation, -1);
+            }
+            AddPathfindingWaitActionToFront(pNode->m_nGroupId);
         }
-        AddPathfindingWaitActionToFront(pNode->m_nGroupId);
+        return ACTION_COMPLETE;
     }
-    return ACTION_COMPLETE;
+    return ACTION_FAILED;
 }
 
 // PC 0x004D1B20
@@ -545,8 +547,6 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
     return nResult;
 }
 
-//
-//
 //
 //
 //
@@ -1844,13 +1844,13 @@ int CCreature::AIActionCheckFollowCreature(CAIActionNode* pNode)
 // PC 0x004D3330
 int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
 {
+    unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
     int bTestCreatures = TRUE;
     if (pNode->m_nNumParams > 1)
     {
         bTestCreatures = (int)pNode->m_apParam[1];
     }
-
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject((unsigned long)pNode->m_apParam[0]);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidObject));
     if (!pObject)
     {
         return ACTION_FAILED;
@@ -1906,7 +1906,7 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
     SetPositionFar(vSafe, TRUE);
     if (m_nCombatState && m_pCombatAI->GetIsMoving(FALSE))
     {
-        GetCGameObject_VisualEffects()->Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_NEVER, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
+        GetCGameObject_VisualEffects()->Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
         if (GetAnimBase())
         {
             GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
@@ -2003,7 +2003,7 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
     SetPositionFar(vSafe, TRUE);
     if (m_nCombatState && m_pCombatAI->GetIsMoving(TRUE))
     {
-        VisualEffect_Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_NEVER, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
+        VisualEffect_Create(JUMP_VISUAL_EFFECT, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
         if (GetAnimBase())
         {
             GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);

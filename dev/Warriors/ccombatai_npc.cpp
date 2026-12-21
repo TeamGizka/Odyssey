@@ -1525,40 +1525,68 @@ void CCombatAI::UpdateProbabilities(float* pfProbabilities)
             switch (nState)
             {
                 case 0:
-                    bApplies = m_pCreature->GetStatus((unsigned short)nRow) == TRUE;
+                    if (m_pCreature->GetStatus((unsigned short)nRow) == TRUE)
+                    {
+                        bApplies = TRUE;
+                    }
                     break;
                 case 1:
-                    bApplies = m_pTarget->GetStatus((unsigned short)nRow) == TRUE;
+                    if (m_pTarget->GetStatus((unsigned short)nRow) == TRUE)
+                    {
+                        bApplies = TRUE;
+                    }
                     break;
                 case 2:
-                    bApplies = m_nAggressiveness == nRow;
+                    if (m_nAggressiveness == nRow)
+                    {
+                        bApplies = TRUE;
+                    }
                     break;
                 case 3:
                 {
-                    float fUpper = (nRow + 1) * 20.0f * 0.01f;
-                    bApplies = fUpper - 0.2f < fHealth && fHealth <= fUpper;
+                    float fUpper = (nRow + 1) * 20.0f;
+                    fUpper *= 0.01f;
+                    if (fUpper - 0.2f < fHealth && fHealth <= fUpper)
+                    {
+                        bApplies = TRUE;
+                    }
                     break;
                 }
                 case 4:
                     if (nRow == 0)
                     {
-                        bApplies = m_fTargetDistance <= 0.5f;
+                        if (m_fTargetDistance <= 0.5f)
+                        {
+                            bApplies = TRUE;
+                        }
                     }
                     else if (nRow == 1)
                     {
-                        bApplies = m_fTargetDistance <= 1.0f && m_fTargetDistance > 0.5f;
+                        if (m_fTargetDistance <= 1.0f && m_fTargetDistance > 0.5f)
+                        {
+                            bApplies = TRUE;
+                        }
                     }
                     else if (nRow == 2)
                     {
-                        bApplies = m_fTargetDistance <= 2.0f && m_fTargetDistance > 1.0f;
+                        if (m_fTargetDistance <= 2.0f && m_fTargetDistance > 1.0f)
+                        {
+                            bApplies = TRUE;
+                        }
                     }
                     else if (nRow == 3)
                     {
-                        bApplies = m_fTargetDistance <= 3.0f && m_fTargetDistance > 2.0f;
+                        if (m_fTargetDistance <= 3.0f && m_fTargetDistance > 2.0f)
+                        {
+                            bApplies = TRUE;
+                        }
                     }
                     break;
                 case 5:
-                    bApplies = nTargetStyle == (unsigned short)nRow;
+                    if (nTargetStyle == (unsigned short)nRow)
+                    {
+                        bApplies = TRUE;
+                    }
                     break;
             }
             if (bApplies)
@@ -1595,69 +1623,69 @@ void CCombatAI::UpdateProbabilities(float* pfProbabilities)
     float fTaken = 0.0f;
     if (afModifiers[0] < 0.0f)
     {
-        float fTake = afModifiers[0] * -0.01f * pfProbabilities[0];
+        float fTake = pfProbabilities[0] * (afModifiers[0] * -0.01f);
         fTake = min(pfProbabilities[0], fTake);
         pfProbabilities[0] -= fTake;
         fTaken += fTake;
     }
     if (afModifiers[1] < 0.0f)
     {
-        float fTake = afModifiers[1] * -0.01f * pfProbabilities[1];
+        float fTake = pfProbabilities[1] * (afModifiers[1] * -0.01f);
         fTake = min(pfProbabilities[1], fTake);
         pfProbabilities[1] -= fTake;
         fTaken += fTake;
     }
     if (afModifiers[2] < 0.0f)
     {
-        float fTake = afModifiers[2] * -0.01f * pfProbabilities[2];
+        float fTake = pfProbabilities[2] * (afModifiers[2] * -0.01f);
         fTake = min(pfProbabilities[2], fTake);
         pfProbabilities[2] -= fTake;
         fTaken += fTake;
     }
     if (afModifiers[3] < 0.0f)
     {
-        float fTake = afModifiers[3] * -0.01f * pfProbabilities[3];
+        float fTake = pfProbabilities[3] * (afModifiers[3] * -0.01f);
         fTake = min(pfProbabilities[3], fTake);
         pfProbabilities[3] -= fTake;
         fTaken += fTake;
     }
     if (afModifiers[4] < 0.0f)
     {
-        float fTake = afModifiers[4] * -0.01f * pfProbabilities[4];
+        float fTake = pfProbabilities[4] * (afModifiers[4] * -0.01f);
         fTake = min(pfProbabilities[4], fTake);
         pfProbabilities[4] -= fTake;
         fTaken += fTake;
     }
     if (afModifiers[5] < 0.0f)
     {
-        float fTake = afModifiers[5] * -0.01f * pfProbabilities[5];
+        float fTake = pfProbabilities[5] * (afModifiers[5] * -0.01f);
         fTake = min(pfProbabilities[5], fTake);
         pfProbabilities[5] -= fTake;
         fTaken += fTake;
     }
     if (afModifiers[0] > 0.0f)
     {
-        pfProbabilities[0] += afModifiers[0] * 0.01f * fTaken;
+        pfProbabilities[0] += fTaken * (afModifiers[0] * 0.01f);
     }
     if (afModifiers[1] > 0.0f)
     {
-        pfProbabilities[1] += afModifiers[1] * 0.01f * fTaken;
+        pfProbabilities[1] += fTaken * (afModifiers[1] * 0.01f);
     }
     if (afModifiers[2] > 0.0f)
     {
-        pfProbabilities[2] += afModifiers[2] * 0.01f * fTaken;
+        pfProbabilities[2] += fTaken * (afModifiers[2] * 0.01f);
     }
     if (afModifiers[3] > 0.0f)
     {
-        pfProbabilities[3] += afModifiers[3] * 0.01f * fTaken;
+        pfProbabilities[3] += fTaken * (afModifiers[3] * 0.01f);
     }
     if (afModifiers[4] > 0.0f)
     {
-        pfProbabilities[4] += afModifiers[4] * 0.01f * fTaken;
+        pfProbabilities[4] += fTaken * (afModifiers[4] * 0.01f);
     }
     if (afModifiers[5] > 0.0f)
     {
-        pfProbabilities[5] += afModifiers[5] * 0.01f * fTaken;
+        pfProbabilities[5] += fTaken * (afModifiers[5] * 0.01f);
     }
     NormalizeProbabilities(COMBATAI_NUM_STATES, pfProbabilities);
 }
@@ -2609,11 +2637,9 @@ int CCombatAI::DoMove()
             if (ThrowCoin(0.7f))
             {
                 Rotate(fDistance, TRUE);
+                return 0;
             }
-            else
-            {
-                Rotate(fDistance, FALSE);
-            }
+            Rotate(fDistance, FALSE);
             return 0;
         }
         if (ThrowCoin(0.3f))

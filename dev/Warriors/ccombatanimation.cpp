@@ -587,13 +587,20 @@ void CCombatAnimation::PlayReadyAnimation(float fBlend)
         {
             fCreatureSpeed = m_pCreature->m_pCombatAI->m_fReactionDelay;
         }
-        if (m_nNeutralAnimation == -1)
+        if (m_nNeutralAnimation != -1)
+        {
+            if (m_pCreature->GetCurrentAnimation() != m_nNeutralAnimation)
+            {
+                m_pCreature->SetAnimation(GetNeutralAnimation(), 1.0f, 0, 0.0f, NULL);
+            }
+        }
+        else
         {
             CExoString sAnimation = "";
             float fBlendTime;
             GetReadyAnimInfo(sAnimation, &fSpeed, &fBlendTime);
             fSpeed = fCreatureSpeed * fSpeed;
-            if (fBlend != -1.0f)
+            if (fBlend != -1.0)
             {
                 fBlendTime = fBlend;
             }
@@ -601,10 +608,6 @@ void CCombatAnimation::PlayReadyAnimation(float fBlend)
             {
                 PlayAnimationSafe(sAnimation.CStr(), fSpeed, PLAYANIMATION_LOOP, 0.0f, fBlendTime);
             }
-        }
-        else if (m_pCreature->GetCurrentAnimation() != m_nNeutralAnimation)
-        {
-            m_pCreature->SetAnimation(GetNeutralAnimation(), 1.0f, 0, 0.0f, NULL);
         }
     }
 }

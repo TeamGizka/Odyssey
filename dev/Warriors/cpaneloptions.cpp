@@ -2916,7 +2916,7 @@ void CPanelOptionsVideo::InitScreensSetup()
     for (int nScreen = 0; nScreen < NUM_VIDEO_SCREENS; nScreen++)
     {
         pScreens->GetCExoStringEntry(m_nScreenScroll, 1, &sImage);
-        m_lScreens[nScreen].m_cBorder.m_cParams.SetFillImage(sImage, 0);
+        m_lScreens[nScreen].m_cBorder.m_cParams.SetFillImage(sImage);
         m_nScreenScroll++;
         m_nScreenScroll %= pScreens->GetNumRows();
         m_lScreens[nScreen].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 1.0f, fDelay, GUI_EVENT_TYPE_REPLACE);
@@ -2956,7 +2956,7 @@ void CPanelOptionsVideo::CheckScreenScroll()
             m_lScreens[nScreen].m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 1.0f, 1.0f, GUI_EVENT_TYPE_REPLACE);
             m_lScreens[nScreen].m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 1.0f, 14.0f, GUI_EVENT_TYPE_APPEND);
             pScreens->GetCExoStringEntry(m_nScreenScroll, 1, &sImage);
-            m_lScreens[nScreen].m_cBorder.m_cParams.SetFillImage(sImage, 0);
+            m_lScreens[nScreen].m_cBorder.m_cParams.SetFillImage(sImage);
             m_nScreenScroll++;
             m_nScreenScroll = m_nScreenScroll % pScreens->GetNumRows();
         }
