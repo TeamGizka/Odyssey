@@ -183,17 +183,17 @@ void CAurInternalDX::Reshape(int nWidth, int nHeight)
 
     if (nWidth != 1 && nHeight != 1)
     {
-        if (nWidth == 0)
-        {
-            nWidth = 1;
-        }
-        if (nHeight == 0)
-        {
-            nHeight = 1;
-        }
-        D3DRender::SetViewPort(0, 0, nWidth, nHeight);
+        D3DRender::SetViewPort(0, 0, nWidth ? nWidth : 1, nHeight ? nHeight : 1);
     }
 }
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x005FF630
 void CAurInternalDX::ShutDown(int bReleaseRenderer)
 {

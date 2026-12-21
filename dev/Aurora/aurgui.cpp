@@ -404,7 +404,6 @@ void CAurGUIImageInternal::SetupDrawingTransforms(int* pnCorners, float fX, floa
 {
     if (fRotation < 0.0f)
         fRotation += 360.0f;
-
     D3DRender::SetMatrixMode(2);
     D3DRender::PushCurrentMatrix();
     D3DRender::LoadMatrixIdentity();
@@ -482,8 +481,9 @@ void CAurGUIImageInternal::SetupDrawingTransforms(int* pnCorners, float fX, floa
     pnCorners[2] = nBottomRight;
     pnCorners[3] = nBottomLeft;
 
-    int nViewportWidth = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH];
-    int nViewportHeight = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT];
+    short* pViewport = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport];
+    int nViewportWidth = pViewport[VIEWPORT_WIDTH];
+    int nViewportHeight = pViewport[VIEWPORT_HEIGHT];
 
     float fCenterX;
     float fCenterY;
@@ -499,8 +499,8 @@ void CAurGUIImageInternal::SetupDrawingTransforms(int* pnCorners, float fX, floa
     }
 
     D3DRender::Translate(fCenterX, fCenterY, 0.0f);
-    float fScaleX = (float)nViewportWidth;
     float fScaleY = (float)nViewportHeight;
+    float fScaleX = (float)nViewportWidth;
     D3DRender::Scale(1.0f / fScaleX, 1.0f / fScaleY, 1.0f);
     D3DRender::Rotate(fRotation * 0.017453292f, 0.0f, 0.0f, 1.0f);
     D3DRender::Scale(fScaleX, fScaleY, 1.0f);

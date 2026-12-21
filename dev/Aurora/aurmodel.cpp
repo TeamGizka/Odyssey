@@ -4022,7 +4022,8 @@ void Gob::SetLocalMaterials(List<unsigned int>& lstParts, List<char*>& lstMateri
         {
             continue;
         }
-        CNodeMaterial* pNodeMaterial = ((MdlNodeTriMesh*)pMesh->m_pNode)->m_pNodeMaterial;
+        MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)pMesh->m_pNode;
+        CNodeMaterial* pNodeMaterial = pNode->m_pNodeMaterial;
         if (pNodeMaterial == 0)
         {
             continue;
@@ -4428,7 +4429,8 @@ void PostProcessPartTree(Part* pPart, Gob* pGob, bool bRoot)
                 if (pTrail->AsPartWeaponTrail())
                     pGob->m_lstWeaponTrails.Add(pTrail);
             }
-            pGob->m_lstWeaponTrails.allocate(pGob->m_lstWeaponTrails.m_nCount);
+            List<Part*>& lstTrails = pGob->m_lstWeaponTrails;
+            lstTrails.allocate(lstTrails.m_nCount);
             findallclothparts(pPart, pGob->m_lstCloths);
             findalldanglybones(pPart, pGob->m_lstDanglyBones, false);
             findallcollisionparts(pPart, pGob->m_lstCollisions);

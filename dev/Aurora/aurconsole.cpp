@@ -314,10 +314,9 @@ void AurResRemove(void* pResource)
 // PC 0x00613E20
 void AurResFree(void* pResource, int nSize)
 {
-    OpenResource* pOpenResource = (OpenResource*)pResource;
-
-    if (pOpenResource != 0)
+    if (pResource != 0)
     {
+        OpenResource* pOpenResource = (OpenResource*)pResource;
         if (nSize == 0)
         {
             nSize = pOpenResource->m_nBytesRead;
@@ -352,3 +351,4 @@ void AurResFree(void* pResource, int nSize)
         delete pOpenResource;
     }
 }
+//

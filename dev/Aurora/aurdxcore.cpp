@@ -242,14 +242,14 @@ void D3DRender::GetStencilBits(int* pnBits)
     }
     D3DSURFACE_DESC desc;
     pSurface->GetDesc(&desc);
-    if (desc.Format == D3DFMT_D24S8)
-        *pnBits = 8;
+    if (desc.Format != D3DFMT_D24S8)
+    {
+        pSurface->Release();
+        return;
+    }
+    *pnBits = 8;
     pSurface->Release();
 }
-//
-//
-//
-//
 // PC 0x005C9AC0
 void D3DRender::SetTransform(Aurora::AuroraTransStates nState)
 {
@@ -4473,8 +4473,8 @@ void D3DRender::CreateProcessedCubeTexture(CAurTexture* pTexture, bool bSubImage
         cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nMipFilter = Aurora::TEXPARAM_LINEAR_MIPMAP_NONE;
     cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nMinFilter = nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST;
     cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nMagFilter =
-        nLevels == 1 ? (nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST)
-                     : (nFilter ? Aurora::TEXPARAM_LINEAR_MIPMAP_LINEAR : Aurora::TEXPARAM_LINEAR_MIPMAP_NEAREST);
+        nLevels != 1 ? (nFilter ? Aurora::TEXPARAM_LINEAR_MIPMAP_LINEAR : Aurora::TEXPARAM_LINEAR_MIPMAP_NEAREST)
+                     : (nFilter ? Aurora::TEXPARAM_LINEAR : Aurora::TEXPARAM_NEAREST);
     if (pOldTexture)
         pOldTexture->Release();
     cm_listTextureInfo[cm_nCurrentProcessingTextureIndex]->m_nType = 1;

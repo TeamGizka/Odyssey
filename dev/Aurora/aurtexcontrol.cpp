@@ -114,11 +114,11 @@ void WaterTextureController::Init()
 {
     int nWidth = m_nWaterWidth;
     int nHeight = m_nWaterHeight;
-    int nPixels = m_nWaterWidth * nHeight;
     int i;
     int j;
 
     m_nUpdateCount = 0;
+    int nPixels = m_nWaterWidth * nHeight;
     if (m_bDistort != 0)
     {
         SetImage();

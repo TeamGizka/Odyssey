@@ -1272,7 +1272,8 @@ Particle* PartEmitter::GetNewParticle(float fTime, float fObjectScale)
 {
     Particle* pParticle;
     float fScale = 1.0f;
-    if (static_cast<MdlNodeEmitter*>(m_pNode)->m_sChunkName[0] != 0)
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    if (pNode->m_sChunkName[0] != 0)
     {
         fScale = m_fXSizeStart;
         pParticle = new ChunkyParticle(this, fTime);

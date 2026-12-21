@@ -216,8 +216,8 @@ void Gob::SetupRimLighting(LightManager* pLightManager)
         GetLooseBoundingBox(vMinimum, vMaximum);
 
         // The light that reaches the upper body of the object.
-        Vector vPosition(m_vPosition.m_fX, m_vPosition.m_fY,
-                         m_vPosition.m_fZ + (vMaximum.m_fZ - vMinimum.m_fZ) * RIM_LIGHT_HEIGHT_RATIO);
+        float fHeight = (vMaximum.m_fZ - vMinimum.m_fZ) * RIM_LIGHT_HEIGHT_RATIO;
+        Vector vPosition(m_vPosition.m_fX, m_vPosition.m_fY, m_vPosition.m_fZ + fHeight);
         Vector vRimLightColor;
         Vector vRimLightPosition;
         PartLight* pLight = pLightManager->DetermineRimLightForThisPosition(vPosition);
