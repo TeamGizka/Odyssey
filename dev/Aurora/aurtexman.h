@@ -281,7 +281,7 @@ public:
     void BuildAndStoreTexture();
     bool VerifyTextureParameters();
     void AsNormalizeVectorCubeMap();
-    bool ConstructImage();
+    void ConstructImage();
     unsigned char* LoadImageA();
     void ParseField(char* sField);
     void Init(char* sName);
@@ -290,6 +290,8 @@ public:
     static List<CAurTextureBasic*> m_StaticTextureList;
     static List<CAurTextureBasic*> m_DynamicTextureList;
     static CAurTextureBasic* m_pNullTexture;
+    static bool m_bLowEndEnvMapEnabled;
+    static Vector m_vLowEndEnvMapColor;
 
     int m_nBumpyShinyStyle;
     float m_fBumpMapScaling;

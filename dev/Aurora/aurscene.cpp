@@ -1212,7 +1212,7 @@ MdlNode* findnode(MdlNode* pNode, char* sName)
     MdlNode* pFound = 0;
     for (int i = 0; i < pNode->m_lChildren.m_nCount; i++)
     {
-        pFound = findnode(pNode->m_lChildren.m_pList[i], sName);
+        pFound = findnode(pNode->m_lChildren[i], sName);
         if (pFound)
         {
             break;

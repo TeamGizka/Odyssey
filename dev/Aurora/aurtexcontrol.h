@@ -16,7 +16,7 @@ public:
     virtual void Control() = 0;
     virtual void Init() = 0;
     virtual void ParseField(char* sField);
-    virtual char IsLinear() { return 0; }
+    virtual bool IsLinear() { return 0; }
     virtual unsigned char* Distort(unsigned char* pImage);
     virtual void SetImage();
 
@@ -128,7 +128,7 @@ public:
     virtual ~RingDistortTextureController();
     virtual void Control();
     virtual void Init();
-    virtual char IsLinear()
+    virtual bool IsLinear()
     {
         return 1;
     }
@@ -238,7 +238,7 @@ public:
     }
     virtual void Control();
     virtual void Init();
-    virtual char IsLinear()
+    virtual bool IsLinear()
     {
         return 0;
     }

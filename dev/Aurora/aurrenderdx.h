@@ -540,6 +540,14 @@ public:
     static unsigned int cm_nD3DCurrentTID[8];
     static void BindTexture(Aurora::AuroraEnableEnums nTarget, unsigned int nTexture);
     static void DeleteTextures(unsigned int nCount, const unsigned int* pTextures);
+    static void GenTextures(unsigned int nCount, unsigned int* pTextures);
+    static void MakeNormalizationCubeMap(int nSize);
+    static void CreateTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex, bool bDynamic);
+    static void CreateProcessedTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex, bool bDynamic);
+    static void CreateCubeTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex);
+    static void CreateProcessedCubeTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex);
+    static void Create3DTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex);
+    static void CreateProcessed3DTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex);
     static void SetTextureCoordGenerationState(Aurora::AuroraTexCoordMappingModes nMode);
     static void SetPixelShaderAmbientColor(Vector& vColor, float fAlpha);
     static void InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTexture, bool bClamp,

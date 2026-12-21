@@ -13,7 +13,7 @@
 IDirect3DDevice9* D3DRender::cm_lpd3dDevice = 0;
 CAurTexture* D3DRender::m_pShockDistortionTexture = 0;
 CAurTexture* D3DRender::m_pAccumulationMaskTexture = 0;
-int D3DRender::cm_nResetAliasingMode = 0;
+int D3DRender::cm_nResetAliasingMode = 1;
 int D3DRender::cm_nAliasingMode = 0;
 IDirect3DTexture9* D3DRender::cm_FrameBufTargetTexture = 0;
 IDirect3DTexture9* D3DRender::cm_LowResFrameBufTargetTexture = 0;
@@ -14883,6 +14883,7 @@ float D3DRender::m_fSaturation1 = 0.0f;
 float D3DRender::cm_fDepthOfFieldFocusCenter = 5.0f;
 float D3DRender::cm_fDepthOfFieldFocusWidth = 1.0f;
 int D3DRender::cm_nDepthOfFieldFuzzyness = 2;
+int doframebuffer = 1;
 bool D3DRender::cm_bInitSpeedBlur = true;
 float D3DRender::cm_fGamma = 1.0f;
 float D3DRender::cm_fBrightenFadeTimeLeft = 0.0f;

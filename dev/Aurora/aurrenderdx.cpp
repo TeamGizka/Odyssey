@@ -668,36 +668,3 @@ inline void D3DRender::LoadMatrixIdentity()
         break;
     }
 }
-
-// PC 0x0059A3B0
-inline void D3DRender::DeleteTextures(unsigned int nCount, const unsigned int* pTextures)
-{
-    for (unsigned int i = 0; i < nCount; i++)
-    {
-        IDirect3DBaseTexture9* pTexture = cm_listTextureList.m_pList[pTextures[i]];
-        cm_listTextureList.m_pList[pTextures[i]] = 0;
-        if (pTexture != 0)
-        {
-            for (int nStage = 0; nStage < 4; nStage++)
-            {
-                IDirect3DBaseTexture9* pBound = 0;
-                cm_lpd3dDevice->GetTexture(nStage, &pBound);
-                if (pBound != 0)
-                {
-                    if (pBound == pTexture)
-                    {
-                        cm_lpd3dDevice->SetTexture(nStage, 0);
-                        cm_nD3DCurrentTID[nStage] = 0;
-                    }
-                    pBound->Release();
-                }
-            }
-            pTexture->Release();
-        }
-        if (cm_listTextureInfo.m_pList[pTextures[i]] != 0)
-        {
-            delete cm_listTextureInfo.m_pList[pTextures[i]];
-            cm_listTextureInfo.m_pList[pTextures[i]] = 0;
-        }
-    }
-}
