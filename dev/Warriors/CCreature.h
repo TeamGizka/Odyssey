@@ -597,7 +597,7 @@ public:
     int m_nFocusOverride;               // +1988
     int m_bDrunkOverride;               // +1992
     int m_nDrunkOverride;               // +1996
-    int m_nReserved2000;                 // +2000
+    int m_nVoiceOverAttempts;                 // +2000
     int m_bEnableOrientationChange;     // +2004
     unsigned short m_nResumeAnimation; unsigned __int64 m_nPathStartTime; // +2008, what a turn in a cutscene interrupts, +2016
 };

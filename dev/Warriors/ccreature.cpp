@@ -1910,7 +1910,7 @@ void CCreature::Activate()
         m_fPersonalSpace = 0.5f;
     }
     float fPersonalSpace = m_fPersonalSpace;
-    GetAppearance()->m_pAnimBase->m_pModel->SetPersonalSpace(fPersonalSpace);
+    GetAppearance()->GetAnimBase()->m_pModel->SetPersonalSpace(fPersonalSpace);
 
     if (PlayAnimationBySpeed(0, 2))
     {
@@ -6701,6 +6701,28 @@ int CCreature::WalkUpdateLocation()
 //
 //
 //
+// The values of the event handler
+#define SCRIPT_CREATURE_ON_USER_DEFINED         3
+#define SCRIPT_CREATURE_ON_DAMAGED              4
+#define SCRIPT_CREATURE_ON_DEATH                5
+#define SCRIPT_CREATURE_ON_CLICKED              7
+#define SCRIPT_CREATURE_ON_CONVERSATION         13
+#define SCRIPT_CREATURE_ON_PERCEPTION           15
+#define SCRIPT_CREATURE_ON_SPAWN                20
+#define SCRIPT_CREATURE_ON_BLOCKED              22
+#define SCRIPT_CREATURE_ON_PERCEPTION_VANISHED  24
+#define SCRIPT_CREATURE_ON_DEAD                 26
+#define SCRIPTEVENT_TYPE_PERCEPTION             1
+#define SCRIPTEVENT_TYPE_PERCEPTION_VANISHED    2
+#define SCRIPTEVENT_TYPE_BLOCKED                31
+#define SCRIPTEVENT_TYPE_RUNSCRIPT              38
+#define SCRIPTEVENT_TYPE_DEAD                   39
+#define MAX_VOICEOVER_ATTEMPTS                  300
+#define BODY_BAG_DELAY                          6000
+#define ANIMATION_BODY_BAG                      220
+#define STATUS_DEAD                             57
+#define HEAD_TYPE_HEADLESS                      7
+#undef EVENT_DESTROY_OBJECT
 //
 //
 //
@@ -7055,397 +7077,375 @@ int CCreature::WalkUpdateLocation()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+// PC 0x004C09B0
+void CCreature::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay)
+{
+    if (GetArea()->GetId() == g_pAppBase->GetCampaign()->GetActiveArea()->GetId())
+    {
+        if (nEventId == CAIMaster::EVENT_TIMED_EVENT)
+        {
+            CVirtualMachineScript* pTimedScript = cData.GetAsCVirtualMachineScript();
+            if (pTimedScript)
+            {
+                g_pAppBase->GetVirtualMachine()->RunScriptSituation(pTimedScript, m_oidSelf.GetId(), TRUE);
+                cData.SetNull();
+            }
+        }
+        else if (nEventId == CAIMaster::EVENT_DESTROY_OBJECT)
+        {
+            if (AsCPlayerCreature())
+            {
+                g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Creature: %x Tag: %s Received Destroy Event but cannot be destroyed, 'cuz it's a PC!", m_oidSelf.m_nId, m_sTag.CStr());
+            }
+            else
+            {
+                Deactivate(FALSE);
+                g_pAppBase->GetCampaign()->DeleteGameObject(m_oidSelf);
+            }
+        }
+        else if (nEventId == CAIMaster::EVENT_FORCED_ACTION)
+        {
+            CForcedAction* pForcedAction = cData.ReleaseAsCForcedAction();
+            EXOASSERTMSG(pForcedAction, "CCreature::EventHandler processing an event without a CForcedAction when one is expected.");
+            unsigned short nGroupId = pForcedAction->m_nGroupId;
+            if (GetCGameObject_AI() && GetCGameObject_AI()->CancelAction(nGroupId))
+            {
+                g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("Force Action: %s\n", m_sTag.CStr());
+                if (pForcedAction->m_nActionId == ACTION_MOVETOPOINT)
+                {
+                    ForceMoveToPoint(pForcedAction);
+                }
+            }
+            delete pForcedAction;
+        }
+        else if (nEventId == CAIMaster::EVENT_SPAWN_BODY_BAG)
+        {
+            // The body goes, the model of the body bag takes its place
+            CResRef* pModel = cData.ReleaseAsCResRef();
+            if (pModel && pModel->IsValid())
+            {
+                DeleteAnimBaseSafe();
+                m_pAnimBase = new CAnimBaseHead();
+                m_pAnimBase->LoadModel(*pModel, 0xFF);
+                if (m_bEnableOrientationChange)
+                {
+                    m_aBitArray[0] &= ~(1 << GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
+                    m_cAnimationController.SetAnimation(ANIMATION_BODY_BAG, 1.0f, 0, 0.0f, NULL);
+                }
+                GetAnimBase()->AttachToScene(GetArea()->GetScene());
+                m_pTriggerList->RemoveFromCombatAreas(FALSE);
+                if (m_pCdFighter)
+                {
+                    delete m_pCdFighter;
+                    m_pCdFighter = NULL;
+                }
+            }
+            delete pModel;
+        }
+                //
+                //
+                //
+        else if (nEventId == CAIMaster::EVENT_SIGNAL_EVENT)
+        {
+            CExoString sScript;
+            CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+            CScriptEvent* pEvent = cData.ReleaseAsCScriptEvent();
+            EXOASSERTMSG(pEvent, "CCreature::EventHandler processing an event without a CScriptEvent when one is expected.");
+            CResRef* pScript;
+            //
+            switch (pEvent->m_nType)
+            {
+            case SCRIPTEVENT_TYPE_SPAWN:
+                if (!AsCPlayerCreature())
+                {
+                    pScript = GetScript(SCRIPT_CREATURE_ON_SPAWN);
+                    if (pScript)
+                    {
+                        pScript->CopyToString(sScript);
+                        g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
+                    }
+                }
+                GetCGameObject_AI()->m_nPriorActivation = TRUE;
+                break;
+            case SCRIPTEVENT_TYPE_PERCEPTION:
+                if (!AsCPlayerCreature())
+                {
+                    pScript = GetScript(SCRIPT_CREATURE_ON_PERCEPTION);
+                    if (pScript)
+                    {
+                        pScript->CopyToString(sScript);
+                        g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
+                    }
+                }
+                break;
+            case SCRIPTEVENT_TYPE_PERCEPTION_VANISHED:
+                if (!AsCPlayerCreature())
+                {
+                    pScript = GetScript(SCRIPT_CREATURE_ON_PERCEPTION_VANISHED);
+                    if (pScript)
+                    {
+                        pScript->CopyToString(sScript);
+                        g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
+                    }
+                }
+                break;
+            case SCRIPTEVENT_TYPE_CLICKED:
+                if (!AsCPlayerCreature())
+                {
+                    pScript = GetScript(SCRIPT_CREATURE_ON_CLICKED);
+                    CGameObject* pCaller = g_pAppBase->GetCampaign()->GetGameObject(oidCaller);
+                    if (pCaller && pCaller->AsCPlayerCreature() && pCaller->AsCPlayerCreature()->GetIsInUseRange(m_oidSelf.GetId(), 0.0f, FALSE, FALSE) && pScript)
+                    {
+                        pScript->CopyToString(sScript);
+                        g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
+                    }
+                }
+                break;
+            case SCRIPTEVENT_TYPE_BLOCKED:
+                if (!AsCPlayerCreature())
+                {
+                    m_oidBlockingDoor = oidCaller;
+                    pScript = GetScript(SCRIPT_CREATURE_ON_BLOCKED);
+                    if (pScript)
+                    {
+                        pScript->CopyToString(sScript);
+                        g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
+                    }
+                }
+                break;
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+            case SCRIPTEVENT_TYPE_CONVERSATION:
+                {
+                    // Wait for the voice of whoever speaks first
+                    CGameObject* pCaller = g_pAppBase->GetCampaign()->GetGameObject(oidCaller);
+                    if (!pEvent->GetInteger(0))
+                    {
+                        if (GetCGameObject_AI()->m_pVOSoundBank && !GetCGameObject_AI()->m_pVOSoundBank->IsPrepared())
+                        {
+                            if (m_nVoiceOverAttempts < MAX_VOICEOVER_ATTEMPTS)
+                            {
+                                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                                m_nVoiceOverAttempts++;
+                                return;
+                            }
+                            EXOASSERTMSG(FALSE, (CExoString("Get DonY, if not available then just hit continue, Sound bank still NOT primed after ") + MAX_VOICEOVER_ATTEMPTS + " attempts, continuing without VO.").CStr());
+                        }
+                    }
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                    else if (pCaller)
+                    {
+                        if (pCaller->GetCGameObject_AI()->m_pVOSoundBank && !pCaller->GetCGameObject_AI()->m_pVOSoundBank->IsPrepared())
+                        {
+                            if (m_nVoiceOverAttempts < MAX_VOICEOVER_ATTEMPTS)
+                            {
+                                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                                m_nVoiceOverAttempts++;
+                                return;
+                            }
+                            EXOASSERTMSG(FALSE, (CExoString("Get DonY, if not available then just hit continue, Sound bank still NOT primed after ") + MAX_VOICEOVER_ATTEMPTS + " attempts, continuing without VO.").CStr());
+                        }
+                    }
+                    m_nVoiceOverAttempts = 0;
+                    SetLockOrientation(FALSE);
+                    if (pCaller)
+                    {
+                        pCaller->SetLockOrientation(FALSE);
+                    }
+                    GetCGameObject_AI()->m_oidDelayedConversation.m_nId = oidCaller.GetId();
+                    GetCGameObject_AI()->SetConversation(pEvent->GetString(0));
+                    GetCGameObject_AI()->m_bConversationOneLiner = pEvent->GetInteger(1);
+                    pScript = GetScript(SCRIPT_CREATURE_ON_CONVERSATION);
+                    CExoString sDialogueScript;
+                    if (pScript)
+                    {
+                        sDialogueScript = pScript->GetResRefStr();
+                    }
+                    if (sDialogueScript.IsEmpty())
+                    {
+                        sDialogueScript = "W_G0_Conversat";
+                    }
+                    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.m_nId, sDialogueScript.CStr());
+                    pVirtualMachine->RunScript(&sDialogueScript, m_oidSelf.GetId(), TRUE);
+                }
+                break;
+            case SCRIPTEVENT_TYPE_ONELINER:
+                if (GetCGameObject_AI()->m_pVOSoundBank && !GetCGameObject_AI()->m_pVOSoundBank->IsPrepared())
+                {
+                    if (m_nVoiceOverAttempts < MAX_VOICEOVER_ATTEMPTS)
+                    {
+                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                        m_nVoiceOverAttempts++;
+                        return;
+                    }
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                //
+                    EXOASSERTMSG(FALSE, (CExoString("Get DonY, if not available then just hit continue, Sound bank still NOT primed after ") + MAX_VOICEOVER_ATTEMPTS + " attempts, continuing without VO.").CStr());
+                }
+                m_nVoiceOverAttempts = 0;
+                SetLockOrientation(FALSE);
+                RunConversationOneLiner(pEvent->GetString(0), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId(), pEvent->GetInteger(0));
+                break;
+            case SCRIPTEVENT_TYPE_DAMAGED:
+                m_oidLastTarget = oidCaller;
+                pScript = GetScript(SCRIPT_CREATURE_ON_DAMAGED);
+                if (pScript)
+                {
+                    pScript->CopyToString(sScript);
+                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
+                }
+                break;
+            case SCRIPTEVENT_TYPE_DESTROY:
+                m_oidLastAttacker = oidCaller;
+                if (!AsCPlayerCreature() && GetCGameObject_Inventory()->m_lSlots.num > 0)
+                {
+                    CGroundPile* pGroundPile = new CGroundPile();
+                    pGroundPile->Init(GetCGameObject_Inventory(), m_cPositional.m_vPosition, m_cPositional.m_vOrientation);
+                    pGroundPile->Activate();
+                }
+                pScript = GetScript(SCRIPT_CREATURE_ON_DEATH);
+                if (pScript)
+                {
+                    pScript->CopyToString(sScript);
+                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
+                }
+                if (m_bUseDefaultDeath)
+                {
+                    CExoString sBodyBagModel;
+                    int nDeathType = 0;
+                    if (g_pRules->Get2DArrays()->GetAppearanceTable()->GetINTEntry(GetAppearanceType(), "DeathType", &nDeathType))
+                    {
+                        CDeathType* pDeathType = g_pAppBase->m_cDyingEffects.GetDeathType(nDeathType);
+                        if (!pDeathType->m_bKeepBody && pDeathType->m_nOnDie)
+                        {
+                            m_nReserved1868 = TRUE;
+                            m_nFadeStartTime = pDeathType->m_nFadeStart + (unsigned long)(g_pAppBase->GetWorldTimer()->GetSnapshotTime() / 1000);
+                            m_nFadeEndTime = pDeathType->m_nFadeTime + m_nFadeStartTime;
+                        }
+                    }
+                }
+                break;
+            case SCRIPTEVENT_TYPE_DEAD:
+                if (m_bUseDefaultDeath && !m_cStatusList.HasStatus(STATUS_DEAD))
+                {
+                    CExoString sBodyBagModel;
+                    int nDeathType = 0;
+                    if (g_pRules->Get2DArrays()->GetAppearanceTable()->GetINTEntry(GetAppearanceType(), "DeathType", &nDeathType))
+                    {
+                        CDeathType* pDeathType = g_pAppBase->m_cDyingEffects.GetDeathType(nDeathType);
+                        if (!pDeathType->m_bKeepBody && !pDeathType->m_nOnDie)
+                        {
+                            m_nReserved1868 = TRUE;
+                            m_nFadeStartTime = pDeathType->m_nFadeStart + (unsigned long)(g_pAppBase->GetWorldTimer()->GetSnapshotTime() / 1000);
+                            m_nFadeEndTime = pDeathType->m_nFadeTime + m_nFadeStartTime;
+                        }
+                    }
+                    if (!m_nReserved1868 && g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(GetAppearanceType(), "BodyBagModel", &sBodyBagModel))
+                    {
+                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, BODY_BAG_DELAY, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SPAWN_BODY_BAG, CAIVariantData(new CResRef(sBodyBagModel.CStr())));
+                    }
+                }
+                else
+                {
+                    SetStatus(STATUS_DEAD, FALSE, 0xFFFFFFFF, 2.0f);
+                    if (!m_bUseDefaultDeath && m_nHeadType == HEAD_TYPE_HEADLESS)
+                    {
+                        RenderSystem::Log("ON_DEAD: Fading out Headless bodies!\n");
+                        CExoString sBodyBagModel;
+                        int nDeathType = 0;
+                        if (g_pRules->Get2DArrays()->GetAppearanceTable()->GetINTEntry(GetAppearanceType(), "DeathType", &nDeathType))
+                        {
+                            CDeathType* pDeathType = g_pAppBase->m_cDyingEffects.GetDeathType(nDeathType);
+                            if (!pDeathType->m_bKeepBody && !pDeathType->m_nOnDie)
+                            {
+                                m_nReserved1868 = TRUE;
+                                m_nFadeStartTime = pDeathType->m_nFadeStart + (unsigned long)(g_pAppBase->GetWorldTimer()->GetSnapshotTime() / 1000);
+                                m_nFadeEndTime = pDeathType->m_nFadeTime + m_nFadeStartTime;
+                            }
+                        }
+                        if (!m_nReserved1868 && g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(GetAppearanceType(), "BodyBagModel", &sBodyBagModel))
+                        {
+                            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, BODY_BAG_DELAY, m_oidSelf, m_oidSelf, CAIMaster::EVENT_SPAWN_BODY_BAG, CAIVariantData(new CResRef(sBodyBagModel.CStr())));
+                        }
+                    }
+                }
+                pScript = GetScript(SCRIPT_CREATURE_ON_DEAD);
+                if (pScript)
+                {
+                    pScript->CopyToString(sScript);
+                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
+                }
+                break;
+            case SCRIPTEVENT_TYPE_USERDEFINED:
+                GetCGameObject_AI()->m_nUserDefinedEventNumber = pEvent->GetInteger(0);
+                pScript = GetScript(SCRIPT_CREATURE_ON_USER_DEFINED);
+                if (pScript)
+                {
+                    pScript->CopyToString(sScript);
+                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
+                }
+                break;
+            case SCRIPTEVENT_TYPE_POWERUP:
+                sScript = pEvent->GetString(0);
+                m_bItemAcquired = pEvent->GetInteger(0);
+                if (sScript != "")
+                {
+                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
+                }
+                break;
+            case SCRIPTEVENT_TYPE_RUNSCRIPT:
+                {
+                    CExoString sEventScript = pEvent->GetString(0);
+                    g_pAppBase->GetVirtualMachine()->RunScript(&sEventScript, m_oidSelf.GetId(), TRUE);
+                }
+                break;
+            }
+            delete pEvent;
+        }
+    }
+    cData.Free();
+}
+
 //
 //
 //
@@ -16986,7 +16986,7 @@ CCreature::CCreature()
     m_nFocusOverride = 0;
     m_bDrunkOverride = FALSE;
     m_nDrunkOverride = 0;
-    m_nReserved2000 = 0;
+    m_nVoiceOverAttempts = 0;
     m_pReserved1792 = NULL;
     m_bStyleRIMLoaded = FALSE;
     m_fReserved1936 = 1.0f;

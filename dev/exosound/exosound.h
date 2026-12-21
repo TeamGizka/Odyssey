@@ -362,7 +362,7 @@ public:
     }
     ~CVOSoundBank();
 
-    BOOL Init(const CExoString& sConversation); BOOL IsPrepared() { return m_pWaveBank && m_pWaveBank->m_bPrepared; }
+    BOOL Init(const CExoString& sConversation); BOOL IsPrepared() { if (m_pWaveBank) return m_pWaveBank->m_bPrepared; return FALSE; }
 
     void RemoveReference()
     {
