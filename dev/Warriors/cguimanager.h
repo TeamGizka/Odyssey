@@ -175,7 +175,7 @@ public:
     CPanelLoadingScreen* GetLoadingScreen() { return (CPanelLoadingScreen*)GetPanel(PANEL_LOADING_SCREEN); }
     CPanelMenu* GetMenu() { return (CPanelMenu*)GetPanel(PANEL_MENU); }
     CPanelLoad* GetLoad() { return (CPanelLoad*)GetPanel(PANEL_LOAD); }
-    BOOL IsPanelOpen(ePanelTypes nPanel) { return GetPanel(nPanel) != NULL; } CPanelConfirmation* GetConfirmation() { return (CPanelConfirmation*)GetPanel(PANEL_CONFIRMATION); }
+    BOOL IsPanelOpen(ePanelTypes nPanel) { return GetPanel(nPanel) != NULL; } CGuiFade* GetFade() { return m_pFade; } CPanelConfirmation* GetConfirmation() { return (CPanelConfirmation*)GetPanel(PANEL_CONFIRMATION); }
     CPanelCustomStats* GetCustomStats() { return (CPanelCustomStats*)GetPanel(PANEL_CUSTOM_STATS); }
     CPanelCustomStyle* GetCustomStyle() { return (CPanelCustomStyle*)GetPanel(PANEL_CUSTOM_STYLE); }
     CPanelHelpBar* GetHelpBar() { return (CPanelHelpBar*)GetPanel(PANEL_HELP_BAR); }

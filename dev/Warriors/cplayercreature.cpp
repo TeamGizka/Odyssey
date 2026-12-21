@@ -390,10 +390,10 @@ void CPlayerCreature::Clean()
     delete m_pJournal;
     m_pJournal = NULL;
     m_nReserved2416 = 0;
+    m_nTargetFloaty = (unsigned int)-1;
     m_nReserved4480 = 0;
     m_nReserved4832 = 0;
     m_bIgnoreCombatEndTransition = FALSE;
-    m_nTargetFloaty = (unsigned int)-1;
     m_nIdleEffect = -1;
     m_nIdleAnimation = ANIMATION_PAUSE;
 }
@@ -1616,7 +1616,6 @@ void CPlayerCreature::Activate(CExoString const& sWaypoint)
 //
 //
 //
-//
 
 // PC 0x004E62B0
 void CPlayerCreature::ClearPassiveSelection(int bUpdatePanel)
@@ -1635,7 +1634,8 @@ void CPlayerCreature::ClearPassiveSelection(int bUpdatePanel)
     {
         if (bUpdatePanel)
         {
-            ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pPanel100)->SetCurrentSelectedObject(NULL);
+            CPanelCurrentSelectedObject* pPanel = (CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pPanel100;
+            pPanel->SetCurrentSelectedObject(NULL);
         }
         m_oidSelectedObject = CObjectId::INVALID_OID;
         if (m_nSelectionFloaty != (unsigned int)-1)
@@ -2227,7 +2227,7 @@ BOOL CPlayerCreature::HandleHenchmanResurrection(CCreature* pHenchman)
     if (pHenchman->GetHealth() < (int)pHenchman->GetHealthBase() && !pHenchman->GetIsStunnedOrKnockedDown())
     {
         RestoreHenchmanStats(m_nCurrentHenchman);
-        return TRUE;
+        bResult = TRUE;
     }
     return bResult;
 }
@@ -2331,7 +2331,8 @@ void CPlayerCreature::DoIdleEffect(int nAnimation)
     m_nIdleEffect = nIdleEffect;
     if (nAnimation == ANIMATION_PAUSE && !bActive)
     {
-        fIdleTime = fIdleTime - g_pAppBase->m_fFrameTime;
+        float fFrameTime = g_pAppBase->m_fFrameTime;
+        fIdleTime -= fFrameTime;
         if (fIdleTime <= 0.0f)
         {
             fIdleTime = 0.0f;
@@ -2444,9 +2445,9 @@ void CPlayerCreature::Transform(int nAppearance, int bInstant)
         else if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_COMBAT_CAMERA)
         {
             m_pCamTransitionManager->m_pCombatCamera->SetCombatCameraBehavior(5, FALSE);
-            CObjectId oidTarget = m_cTargetingSystem.GetMainCombatTarget();
-            m_pCamTransitionManager->m_pCombatCamera->SetTargets(m_oidSelf, oidTarget, TRUE);
         }
+        CObjectId oidTarget = m_cTargetingSystem.GetMainCombatTarget();
+        m_pCamTransitionManager->m_pCombatCamera->SetTargets(m_oidSelf, oidTarget, TRUE);
     }
 }
 // the combat movement state kept by cmovedata_creature.cpp
@@ -2469,7 +2470,7 @@ float CPlayerCreature::GetCombatForwardRunOverrideFactor()
         fFactor = -(g_fTimeInCombatDirectionForward * 4.0f);
     }
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(pPlayer->m_cTargetingSystem.GetMainCombatTarget());
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(pPlayer->GetMainCombatTarget());
     if (pObject == NULL)
     {
         return fFactor;
@@ -2562,7 +2563,7 @@ void CPlayerCreature::UpdateBreadcrumbs()
 void CPlayerCreature::UpdateHeartbeatFeedback()
 {
     if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0 || !m_nCombatState ||
-        (g_pAppBase->GetGuiManager()->m_pFade && !g_pAppBase->GetGuiManager()->m_pFade->m_bFadeIn))
+        (g_pAppBase->GetGuiManager()->GetFade() && !g_pAppBase->GetGuiManager()->GetFade()->m_bFadeIn))
     {
         return;
     }
@@ -2716,7 +2717,8 @@ void CPlayerCreature::LoadHenchmanData(CResGFF* pRes, CResStruct* pStruct)
         {
             g_pAppBase->GetGuiManager()->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN, 0);
         }
-        ((CPanelCurrentSelectedHenchman*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetCurrentSelectedHenchman(m_nCurrentHenchman, m_aHenchmen[m_nCurrentHenchman].m_nSubtype);
+        CPanelCurrentSelectedHenchman* pPanel = (CPanelCurrentSelectedHenchman*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN);
+        pPanel->SetCurrentSelectedHenchman(m_nCurrentHenchman, m_aHenchmen[m_nCurrentHenchman].m_nSubtype);
     }
 }
 
@@ -2974,7 +2976,7 @@ void CPlayerCreature::SetCombatState(int nCombatState)
         GetArea()->GetScene()->SetNeedRoomType(ROOM_ADJACENCY_WALKABLE_VISIBLE, false);
         AurForceLoadedRoomsUpdate();
         GetArea()->GetScene()->AllowRoomLoading(false);
-        g_pAppBase->m_pCombatLog->LogMessage(1, "Player Combat Mode Activated", "", "", "");
+        g_pAppBase->GetCombatLog()->LogMessage(1, "Player Combat Mode Activated", "", "", "");
         SetStatus(STATUS_FOCUS_MODE, FALSE, (unsigned int)-1, 2.0f);
         g_pAppBase->UpdateGlobalSaturationSetting();
         g_pAppBase->ActivateCombatGUI();
@@ -3254,8 +3256,10 @@ void CPlayerCreature::RestoreHenchmanStats(int nHenchman)
     CCreature* pHenchman = GetHenchmanObject(nHenchman);
     if (pHenchman)
     {
-        pHenchman->SetHealth((float)pHenchman->GetHealthBase(), FALSE);
-        pHenchman->SetChi((float)pHenchman->GetChiBase(), FALSE);
+        unsigned long nHealth = pHenchman->GetHealthBase();
+        pHenchman->SetHealth((float)nHealth, FALSE);
+        unsigned long nChi = pHenchman->GetChiBase();
+        pHenchman->SetChi((float)nChi, FALSE);
         pHenchman->SetFocus((float)pHenchman->GetFocusBase());
     }
 }
@@ -4093,14 +4097,14 @@ void CPlayerCreature::AddCurrentExperience(unsigned long nExperience, int nLogTy
     }
     CExoString sMessage;
     sMessage.Format("Add Experience %d", nExperience);
-    g_pAppBase->m_pCombatLog->LogMessage(nLogType, sMessage, CExoString(""), CExoString(""), CExoString(""));
+    g_pAppBase->GetCombatLog()->LogMessage(nLogType, sMessage, "", "", "");
     CheckLevelUp();
 }
 
 // PC 0x004EFAC0
 void CPlayerCreature::CheckLevelUp()
 {
-    if (m_bLevelUpDisabled || g_pRules->GetXpNeededForLevel(m_nLevel + 1) > m_nExperience)
+    if (GetLevelUpDisabled() || g_pRules->GetXpNeededForLevel(m_nLevel + 1) > m_nExperience)
     {
         return;
     }
@@ -4161,26 +4165,26 @@ int CPlayerCreature::GetStatBase(int nStat)
 // PC 0x004E65C0
 void CPlayerCreature::ModifyStatBase(int nStat, int nAmount, int bForce)
 {
-    int nCreatureStat = nStat;
     switch (nStat)
     {
     case STAT_SPIRIT:
         m_nSpirit += nAmount;
-        nCreatureStat = STAT_CHI;
+        nStat = STAT_CHI;
         break;
     case STAT_MIND:
         m_nMind += nAmount;
-        nCreatureStat = STAT_FOCUS;
+        nStat = STAT_FOCUS;
         break;
     case STAT_BODY:
         m_nBody += nAmount;
-        nCreatureStat = STAT_HEALTH;
+        nStat = STAT_HEALTH;
         break;
     default:
-        CCreature::ModifyStatBase(nCreatureStat, nAmount, bForce);
+        CCreature::ModifyStatBase(nStat, nAmount, bForce);
         return;
     }
-    CCreature::ModifyStatBase(nCreatureStat, (int)(nAmount * PLAYER_STAT_POINTS), bForce);
+    nAmount *= PLAYER_STAT_POINTS;
+    CCreature::ModifyStatBase(nStat, nAmount, bForce);
 }
 
 // PC 0x004E6640
@@ -4235,7 +4239,7 @@ void CPlayerCreature::SetMoney(unsigned long nMoney, int bFeedback)
     {
         SetStatus(STATUS_ALIGNMENT_CHANGED, 1, (unsigned int)-1, 2.0f);
     }
-    g_pAppBase->m_pCombatLog->LogMessage(COMBATLOG_MESSAGE_MONEY, sMessage, CExoString(""), CExoString(""), CExoString(""));
+    g_pAppBase->GetCombatLog()->LogMessage(COMBATLOG_MESSAGE_MONEY, sMessage, "", "", "");
 }
 
 // PC 0x004E68A0
@@ -4299,7 +4303,7 @@ void CPlayerCreature::SetHenchmanLevel(int nHenchman, int nLevel, int bFeedback)
     CCreature* pHenchman = GetHenchmanObject(nHenchman);
     if (pHenchman)
     {
-        if (!pHenchman->m_nCombatState)
+        if (!pHenchman->GetCombatState())
         {
             LoadHenchmanLevelData(nHenchman, pHenchman, bFeedback);
             SetHenchmanLevelDataPending(nHenchman, FALSE);
@@ -4325,7 +4329,7 @@ CStyleDescriptor* CPlayerCreature::GetMostPopularStyleDescriptor(int nType)
     CStyleDescriptor* pMostPopular = NULL;
     for (int nIndex = 0; nIndex < m_lStyles.num; nIndex++)
     {
-        if (m_lStyles[nIndex]->m_nStyle >= 0)
+        if (m_lStyles[nIndex]->IsValid())
         {
             CStyleGroup* pGroup = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleGroup(m_lStyles[nIndex]->m_nStyle);
             int nStyleType = -1;
@@ -4457,10 +4461,6 @@ int CPlayerCreature::GetIndexOfFirstGemFromRepository(int nGemId)
 //
 //
 //
-//
-//
-//
-//
 
 // PC 0x004EB950
 BOOL CPlayerCreature::IsGemRepositorySortedByPrice()
@@ -4485,17 +4485,17 @@ BOOL CPlayerCreature::MoveGemFromInventoryToAmulet(int nIndex, int nSlot)
     {
         return FALSE;
     }
-    if (!MoveGemFromAmuletToInventory(nSlot))
+    if (MoveGemFromAmuletToInventory(nSlot))
     {
-        m_lGemRepository.Add(pGem);
-        return FALSE;
+        if (!pGem->IsCombatOnly() || m_nCombatState)
+        {
+            pGem->OnEquip(this, nSlot);
+        }
+        m_cAmulet.SetGem(pGem, nSlot);
+        return TRUE;
     }
-    if (!pGem->IsCombatOnly() || m_nCombatState)
-    {
-        pGem->OnEquip(this, nSlot);
-    }
-    m_cAmulet.SetGem(pGem, nSlot);
-    return TRUE;
+    m_lGemRepository.Add(pGem);
+    return FALSE;
 }
 
 // PC 0x004EEE50
@@ -6218,7 +6218,8 @@ BOOL CPlayerCreature::IsValidCombatMode(int nHenchman, int nCombatMode)
         pModeTypes->GetINTEntry(m_aHenchmen[nHenchman].m_nCombatModeType, nColumn, &nGroup);
         if (nGroup > 0 && nGroup == nModeGroup)
         {
-            return TRUE;
+            bValid = TRUE;
+            break;
         }
     }
     return bValid;
@@ -6419,7 +6420,6 @@ int CPlayerCreature::GetHenchmanFollowPlayer(int nHenchman)
     return nResult;
 }
 
-//
 
 // PC 0x004F1890
 void CPlayerCreature::TransformHenchman(int nHenchman, int nNewHenchman)
@@ -6668,11 +6668,11 @@ int CPlayerCreature::GetHenchmanIndex(CExoString& sResRef)
     C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);
     if (pTable)
     {
-        int nColumn = pTable->GetColumnIndex(CExoString("BaseResRef"));
+        int nColumn = pTable->GetColumnIndex("BaseResRef");
         int nRows = pTable->GetNumRows();
         for (nRow = 0; nRow < nRows; nRow++)
         {
-            if (pTable->GetCExoStringEntry(nRow, nColumn, &sEntry) && sEntry.CompareNoCase(sResRef))
+            if (pTable->GetCExoStringEntry(nRow, nColumn, &sEntry) && sResRef.CompareNoCase(sEntry))
             {
                 return nRow;
             }
@@ -6686,8 +6686,8 @@ BOOL CPlayerCreature::GetUseCombatWalk()
 {
     return m_nCombatState &&
            m_bTargetLock &&
-           (m_cTargetingSystem.GetMainCombatTarget() != CObjectId::INVALID_OID ||
-            m_cTargetingSystem.GetBackgroundCombatTarget() != CObjectId::INVALID_OID ||
+           (GetMainCombatTarget() != CObjectId::INVALID_OID ||
+            GetBackgroundCombatTarget() != CObjectId::INVALID_OID ||
             m_bCombatAITargetted) &&
            !GetStatus(STATUS_NO_COMBAT_WALK);
 }
@@ -8367,16 +8367,17 @@ int CPlayerCreature::GetUnlockedSpecialWeapons(int* pWeapons)
     {
         if (pSlot->GetType() == INVENTORY_TYPE_SPECIAL_WEAPON)
         {
+            unsigned short nItemId = pSlot->m_nItemId;
             int nWeapon;
-            g_pRules->m_p2DArrays->GetItemsTable()->GetINTEntry(pSlot->m_nItemId, 2, &nWeapon);
+            g_pRules->m_p2DArrays->GetItemsTable()->GetINTEntry(nItemId, 2, &nWeapon);
             pWeapons[nCount++] = nWeapon;
             nFound++;
         }
         pSlot = GetCGameObject_Inventory()->GetNext();
     }
-    if (nCount < PLAYER_MAX_SPECIAL_WEAPONS)
+    while (nCount < PLAYER_MAX_SPECIAL_WEAPONS)
     {
-        memset(&pWeapons[nCount], 0xFF, (PLAYER_MAX_SPECIAL_WEAPONS - nCount) * sizeof(int));
+        pWeapons[nCount++] = -1;
     }
     if (pWeapons[0] == -1)
     {
@@ -8532,8 +8533,7 @@ int CCamTransitionManager::CheckCombatCamera(int nType, CPlayerCreature* pPlayer
         {
             return nNewType;
         }
-        CObjectId oidTarget = pPlayer->m_cTargetingSystem.GetMainCombatTarget();
-        if (oidTarget != CObjectId::INVALID_OID || (m_nCameraType != BEHAVIOUR_TYPE_COMBAT_CAMERA && m_nCameraType != BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA && m_nCameraType != BEHAVIOUR_TYPE_FIXED_CAMERA))
+        if (pPlayer->GetMainCombatTarget() != CObjectId::INVALID_OID || (m_nCameraType != BEHAVIOUR_TYPE_COMBAT_CAMERA && m_nCameraType != BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA && m_nCameraType != BEHAVIOUR_TYPE_FIXED_CAMERA))
         {
             nNewType = m_nCameraType <= 0 ? BEHAVIOUR_TYPE_COMBAT_CAMERA : -1;
         }
@@ -8637,7 +8637,6 @@ void CPlayerCreature::SetJittering(const Vector& vMovement, const Vector& vDesir
     }
 }
 
-//
 
 // PC 0x004E9650
 void CPlayerCreature::SetHealthBase(unsigned int nHealth)
@@ -8685,7 +8684,8 @@ void CPlayerCreature::StyleSwitchProgression(int nStep, unsigned long nStyle, in
 // PC 0x004E6030
 BOOL CArtPlaceable::IsAreaTransition()
 {
-    return (m_lsAreaTransition.GetString(0) != "") != 0;
+    BOOL bResult = m_lsAreaTransition.GetString(0) != "";
+    return bResult != 0;
 }
 
 // PC 0x004E9700

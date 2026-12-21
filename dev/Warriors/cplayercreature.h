@@ -192,7 +192,7 @@ class CPlayerCreature : public CCreature
 public:
     static const int FOCUS_MODE_FUZZYNESS; static const float IDLE_EFFECT_DELAY;   // the seconds the player idles before the alignment idle plays
 
-    CPlayerCreature();
+    CPlayerCreature(); BOOL GetLevelUpDisabled() { return m_bLevelUpDisabled; }
     virtual ~CPlayerCreature();
 
     virtual void Clean();
