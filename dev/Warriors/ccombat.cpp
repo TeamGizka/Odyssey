@@ -345,7 +345,8 @@ void CCombat::CombatCameraUpdate()
             }
             if (nCount)
             {
-                for (unsigned int i = 0; i < nCount; i++)
+                unsigned int i = 0;
+                while (i < nCount)
                 {
                     CGameObject* pObject = pCampaign->GetGameObject(pList[i]);
                     if (pObject &&
@@ -364,6 +365,7 @@ void CCombat::CombatCameraUpdate()
                             bFound = TRUE;
                         }
                     }
+                    i++;
                 }
             }
         }
@@ -474,8 +476,6 @@ void CCombat::CombatCameraUpdate()
     }
 }
 
-//
-//
 //
 //
 //

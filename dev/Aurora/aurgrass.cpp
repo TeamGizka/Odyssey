@@ -459,9 +459,12 @@ CAurTriangleBin::CAurTriangleBin(PartAABB* pAABB)
     m_nVertexPool = (unsigned long)-1;
     m_nTexturePool = (unsigned long)-1;
     m_pVertices = 0;
-    if (pAABB != 0 && ((MdlNodeTriMesh*)pAABB->m_pNode)->IsLightMapped() && rendertexturedgrass)
+    if (pAABB != 0)
     {
-        m_nFlags |= MULTI_TEXTURE;
+        if (((MdlNodeTriMesh*)pAABB->m_pNode)->IsLightMapped() && rendertexturedgrass)
+        {
+            m_nFlags |= MULTI_TEXTURE;
+        }
     }
 }
 

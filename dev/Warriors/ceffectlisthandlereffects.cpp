@@ -5716,51 +5716,57 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
             {
                 fModified = pCreature->ModifyDamageTaken(nStat, fAmount, pEffect->m_nSpellId, pEffect->m_oidCreator, pEffect->GetSubType() == EFFECT_SUBTYPE_SUPERNATURAL, bUnblockable, bAbsorbed);
             }
-            if (nFloaty > 0 && CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->m_oidSelf))
+            if (nFloaty > 0)
             {
-                CExoString sText;
-                STR_RES strRes;
-                sText.Format("%d", (int)fModified);
-                if (pCreature->GetBit(GAMEOBJECT_BIT_PLOT))
+                if (CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->m_oidSelf))
                 {
-                    g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_IMMUNE, strRes, 0, TRUE, TRUE);
-                    sText = strRes.m_sString;
-                    nFloaty = FLOATY_TYPE_IMMUNE;
-                }
-                else if (pCreature->GetStatus(STATUS_BLOCKING))
-                {
-                    if (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)
+                    CExoString sText;
+                    STR_RES strRes;
+                    sText.Format("%d", (int)fModified);
+                    if (pCreature->GetBit(GAMEOBJECT_BIT_PLOT))
                     {
-                        if (pEffect->GetInteger(5) == 0)
+                        g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_IMMUNE, strRes, 0, TRUE, TRUE);
+                        sText = strRes.m_sString;
+                        nFloaty = FLOATY_TYPE_IMMUNE;
+                    }
+                    else if (pCreature->GetStatus(STATUS_BLOCKING))
+                    {
+                        if (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)
+                        {
+                            if (pEffect->GetInteger(5) == 0)
+                            {
+                                g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
+                                g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_UNBLOCKABLE, strRes, 0, TRUE, TRUE);
+                                sText = strRes.m_sString;
+                                nFloaty = FLOATY_TYPE_UNBLOCKABLE;
+                            }
+                        }
+                        else if (fModified > 0.0f)
                         {
                             g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
-                            g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_UNBLOCKABLE, strRes, 0, TRUE, TRUE);
+                            g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_BLOCKED_PART, strRes, 0, TRUE, TRUE);
                             sText = strRes.m_sString;
-                            nFloaty = FLOATY_TYPE_UNBLOCKABLE;
+                        }
+                        else
+                        {
+                            g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
+                            g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_BLOCKED, strRes, 0, TRUE, TRUE);
+                            sText = strRes.m_sString;
                         }
                     }
-                    else if (fModified > 0.0f)
+                    else if (fAmount != 0.0f && fModified == 0.0f && bAbsorbed && (!pCreature->GetStatus(STATUS_BLOCKING) || (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)))
                     {
                         g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
-                        g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_BLOCKED_PART, strRes, 0, TRUE, TRUE);
+                        g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_ABSORBED, strRes, 0, TRUE, TRUE);
                         sText = strRes.m_sString;
                     }
-                    else
+                    if (g_nShowFloaties > 0)
                     {
-                        g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
-                        g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_BLOCKED, strRes, 0, TRUE, TRUE);
-                        sText = strRes.m_sString;
+                    if (CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->m_oidSelf))
+                    {
+                            CFloatyManager().CreateFloatyTextFireAndForget(pCreature, nFloaty, sText);
                     }
-                }
-                else if (fAmount != 0.0f && fModified == 0.0f && bAbsorbed && (!pCreature->GetStatus(STATUS_BLOCKING) || (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL)))
-                {
-                    g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
-                    g_pExoBase->GetTlkTable()->Fetch(STRREF_FLOATY_ABSORBED, strRes, 0, TRUE, TRUE);
-                    sText = strRes.m_sString;
-                }
-                if (g_nShowFloaties > 0 && CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->m_oidSelf))
-                {
-                    CFloatyManager().CreateFloatyTextFireAndForget(pCreature, nFloaty, sText);
+                    }
                 }
             }
             pCreature->ModifyStat(nStat, bDamage ? -fModified : fModified);

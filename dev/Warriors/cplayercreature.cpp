@@ -808,9 +808,12 @@ BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
     {
         SaveHenchmanData(pRes, &cHenchmenStruct);
     }
-    if (CObjectId(g_pAppBase->GetCampaign()->FindObjectInTagLookup(HENCHMAN_STORE_COPY_TAG, 0, 0)) != CObjectId::INVALID_OID && pRes->AddStructToStruct(&cHenchStoreStruct, pStruct, "HenchStore", 0))
+    if (CObjectId(g_pAppBase->GetCampaign()->FindObjectInTagLookup(HENCHMAN_STORE_COPY_TAG, 0, 0)) != CObjectId::INVALID_OID)
     {
-        SaveHenchmanStore(pRes, &cHenchStoreStruct);
+        if (pRes->AddStructToStruct(&cHenchStoreStruct, pStruct, "HenchStore", 0))
+        {
+            SaveHenchmanStore(pRes, &cHenchStoreStruct);
+        }
     }
 
     // the rewards that were not shown yet
@@ -846,9 +849,6 @@ BOOL CPlayerCreature::Save(CResGFF* pRes, CResStruct* pStruct)
 
 //
 
-//
-//
-//
 //
 //
 //

@@ -1209,10 +1209,11 @@ CArtPlaceable* CObjectStorage::GetPlaceableByUniqueId(unsigned int nUniqueId)
         pObject = m_lPlaceables.GetNext(nIterator);
     }
 
-    if (bFound)
+    if (!bFound)
     {
-        return pPlaceable;
+        return NULL;
     }
+    return pPlaceable;
     return NULL;
 }
 
@@ -1366,8 +1367,8 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
                 vObject = pObject->AsCCreature()->GetPosition();
                 vObject.m_fZ += fHeight;
                 aCreatures[nCreatures] = oid;
-                Vector vDelta;
-                vDelta = vObject - vCenter;
+                Vector vDelta = vObject - vCenter;
+
                 aCreatureDistances[nCreatures] = vDelta.m_fX * vDelta.m_fX + vDelta.m_fY * vDelta.m_fY + vDelta.m_fZ * vDelta.m_fZ;
                 nCreatures++;
             }
@@ -1376,7 +1377,8 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
     aCreatureDistances[nCreatures] = FLT_MAX;
 
     m_lPlaceables.GetNearestList(vCenter, fRange, aNearest, OBJECTSTORAGE_MAX_NEAREST, TRUE);
-    for (i = 0; i < MAX_SELECTABLE_OBJECTS; i++)
+    i = 0;
+    while (i < MAX_SELECTABLE_OBJECTS)
     {
         if (i <= OBJECTSTORAGE_MAX_NEAREST - 1)
         {
@@ -1402,6 +1404,7 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
                 nPlaceables++;
             }
         }
+        i++;
     }
     aPlaceableDistances[nPlaceables] = FLT_MAX;
 

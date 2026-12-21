@@ -2596,9 +2596,11 @@ int PartSetCanDownSample(Part* pPart, char bCanDownSample)
             nChanged = 1;
         }
     }
-    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    int i = 0;
+    while (i < pPart->m_lstChildren.m_nCount)
     {
         nChanged += PartSetCanDownSample(pPart->m_lstChildren[i], bCanDownSample);
+        i++;
     }
     return nChanged;
 }

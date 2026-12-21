@@ -1332,12 +1332,15 @@ void CCombatAnimation::PlayNextAnimationInQueue(int bTransition, float fBlend)
                 pEffect->SetFloat(0, m_pCreature->GetCurrentStyleDescriptor()->m_fChiMod);
                 m_pCreature->ApplyEffect(pEffect, 0, 0);
             }
-            if (nFocusCost > 0 && m_pCreature->AsCPlayerCreature() && !m_pCreature->AsCPlayerCreature()->m_bLevelUpDisabled && !m_pCreature->GetStatus(STATUS_NO_WEAPON_DRAIN))
+            if (nFocusCost > 0)
             {
-                CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYFOCUS, 0);
-                pEffect->SetInteger(0, -nFocusCost);
-                pEffect->SetFloat(0, m_pCreature->GetCurrentStyleDescriptor()->m_fFocusMod);
-                m_pCreature->ApplyEffect(pEffect, 0, 0);
+                if (m_pCreature->AsCPlayerCreature() && !m_pCreature->AsCPlayerCreature()->m_bLevelUpDisabled && !m_pCreature->GetStatus(STATUS_NO_WEAPON_DRAIN))
+                {
+                    CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_MODIFYFOCUS, 0);
+                    pEffect->SetInteger(0, -nFocusCost);
+                    pEffect->SetFloat(0, m_pCreature->GetCurrentStyleDescriptor()->m_fFocusMod);
+                    m_pCreature->ApplyEffect(pEffect, 0, 0);
+                }
             }
             if (nDrunkCost > 0)
             {
@@ -1532,6 +1535,8 @@ void CCombatAnimation::ResetAndRemoveAllOfType(int nType)
 // PC 0x004431B0
 void CCombatAnimation::Update()
 {
+    float fLength;
+    float fTime;
     if (m_nReserved828)
     {
         m_nReserved828 = 0;
@@ -1551,8 +1556,8 @@ void CCombatAnimation::Update()
         {
             if (m_cAdvAnimQueue.GetHeadAnimation() != -1 && m_cAdvAnimQueue.GetHeadType() != COMBAT_ANIM_TYPE_TRANSITION)
             {
-                float fTime;
-                float fLength;
+
+
                 void* pAnimation;
                 char szAnimation[256];
                 char* szMove = (char*)g_pAppBase->GetCombat()->GetMoveName(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle());

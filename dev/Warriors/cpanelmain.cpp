@@ -436,10 +436,10 @@ void CPanelConversationEntry::ResizePanel(float fDuration)
         }
         cPanelExtent.m_nHeight = nHeight;
         cListExtent.m_nHeight = nHeight - m_nListBottomMargin - m_nListTop;
-        if (nIdealHeight < cListExtent.m_nHeight)
-        {
-            nIdealHeight = cListExtent.m_nHeight;
-        }
+        nIdealHeight = max(cListExtent.m_nHeight, nIdealHeight);
+
+
+
 
         CGuiExtent cItemExtent = pControl->m_cExtent;
         cItemExtent.m_nHeight = nIdealHeight;

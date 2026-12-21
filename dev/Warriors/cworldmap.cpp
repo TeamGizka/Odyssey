@@ -1004,8 +1004,8 @@ CGuiExtent CPanelWorldMap::GetMaxScreenSize(int nArea)
     float fHeight = (float)m_lAreas[nArea]->m_cWorldExtent.m_nHeight;
     float fScale = s_cMapCoords.m_nWidth / (float)nWorldWidth;
     float fScaleY = s_cMapCoords.m_nHeight / fHeight;
-    if (fScaleY <= fScale)
-        fScale = fScaleY;
+    fScale = min(fScale, fScaleY);
+
     int nHeight = (int)(fHeight * fScale);
     int nWidth = (int)(nWorldWidth * fScale);
     return CGuiExtent(s_cMapCoords.m_nLeft + (s_cMapCoords.m_nWidth >> 1) - (nWidth >> 1),

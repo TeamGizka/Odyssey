@@ -1131,10 +1131,10 @@ void CCombatAI::SetDamageRanges()
     int nBand = (int)((abs(nMaxDamage) - abs(nMinDamage)) * 0.33333334f);
     m_nDamageRangeLow = nBand + nMinDamage;
     m_nDamageRangeHigh = nBand + nMinDamage + nBand + 1;
-    if (nRanges < 1)
-    {
-        nRanges = 1;
-    }
+    nRanges = max(nRanges, 1);
+
+
+
     m_fMinAttackRange = fTotalRange / nRanges;
     m_fMaxAttackRange = m_fMinAttackRange + 1.0f;
 }

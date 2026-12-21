@@ -843,7 +843,8 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
             pGFF->WriteFieldDWORD(&cCampaignStruct, g_pAppBase->m_nVersion, "Version");
         }
         pGFF->WriteFieldCResRef(&cCampaignStruct, m_cResRef, "ResRef");
-        Vector vPosition = m_pCamera->GetPosition();
+        Vector vPosition;
+        vPosition = m_pCamera->GetPosition();
         if (!equal(vPosition, Vector(0.0f, 0.0f, 0.0f)))
         {
             pGFF->WriteFieldVector(&cCampaignStruct, vPosition, "CameraPos");
@@ -884,7 +885,8 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
         if (pGFF->AddList(&cAreaList, &cTopStruct, "AreaList"))
         {
             BOOL bFailed = FALSE;
-            for (int nArea = 0; nArea < m_aAreaCache.GetSize(); nArea++)
+            int nArea = 0;
+            while (nArea < m_aAreaCache.GetSize())
             {
                 if (!pGFF->AddListElement(&cAreaStruct, &cAreaList, 0))
                 {
@@ -897,6 +899,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
                 pGFF->WriteFieldWORD(&cAreaStruct, m_aAreaCache[nArea].m_nState, "AreaState", 3);
                 pGFF->WriteFieldDWORD(&cAreaStruct, m_aAreaCache[nArea].m_nVisits, "AreaVisits", 0);
                 pGFF->WriteFieldDWORD(&cAreaStruct, m_aAreaCache[nArea].m_nHintsUsed, "HintsUsed", 0);
+                nArea++;
             }
 
             if (!bFailed)
@@ -971,10 +974,11 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
 
     RenderSystem::Log("CCampaign::SaveInProgress FAILED\n");
     delete pGFF;
-    if (nSaveType != SAVETYPE_COMBAT_RETRY)
+    if (nSaveType == SAVETYPE_COMBAT_RETRY)
     {
-        DeleteFile(sFileName.CStr());
+        return FALSE;
     }
+    DeleteFile(sFileName.CStr());
     return FALSE;
 }
 
@@ -1051,10 +1055,6 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
         UpdateScreen(FALSE, bPresent); \
     }
 
-//
-//
-//
-//
 //
 //
 //

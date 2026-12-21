@@ -37,15 +37,20 @@ void CMovementSystem::GetResultingPositionAndVelocity(const Vector& vAcceleratio
 // PC 0x0045CFC0
 void CMovementSystem::ApplyAcceleration_RK4(const Vector& vAcceleration, Vector* pvPosition, Vector* pvVelocity, float fMaxVelocity, float fTime)
 {
-    Vector vPosition = *pvPosition;
+    Vector vPosition;
+    vPosition = *pvPosition;
     Vector vVelocity = *pvVelocity;
-    Vector vPosition1 = vVelocity * fTime;
-    Vector vVelocity3 = vAcceleration * fTime;
+    Vector vPosition1;
+    vPosition1 = vVelocity * fTime;
+    Vector vVelocity3;
+    vVelocity3 = vAcceleration * fTime;
     Vector vVelocity1 = vAcceleration * fTime;
-    Vector vPosition2 = vVelocity1 + vPosition1 / 2.0f;
+    Vector vPosition2;
+    vPosition2 = vVelocity1 + vPosition1 / 2.0f;
     Vector vVelocity2 = vAcceleration * fTime;
     Vector vPosition3 = vVelocity2 + vPosition2 / 2.0f;
-    Vector vPosition4 = vVelocity3 + vPosition3;
+    Vector vPosition4;
+    vPosition4 = vVelocity3 + vPosition3;
     Vector vVelocity4 = vAcceleration * fTime;
     vPosition += vPosition1 / 6.0f + vPosition2 / 3.0f + vPosition3 / 3.0f + vPosition4 / 6.0f;
     vVelocity += vVelocity1 / 6.0f + vVelocity2 / 3.0f + vVelocity3 / 3.0f + vVelocity4 / 6.0f;
@@ -228,7 +233,8 @@ Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& 
     {
         bool bDegenerate = false;
         Vector vPreviousMovement = cMoveData.GetJitterPreviousMovement();
-        Vector vMovement = vEnd - cMoveData.GetPosition();
+        Vector vMovement;
+        vMovement = vEnd - cMoveData.GetPosition();
         float fAngle = radiandifference(vPreviousMovement, vMovement, &bDegenerate, 0.01f);
         if (!bDegenerate && fabs(fAngle * RAD_TO_DEG) > MAX_JITTER_ANGLE)
         {

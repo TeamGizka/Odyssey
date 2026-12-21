@@ -364,7 +364,8 @@ void RenderSkinnedVP(PartSkin* pPart)
 
     Part* pParent = pPart;
     Vector vTranslation = -pParent->m_qOrientation * -pParent->m_vPosition;
-    Quaternion qRotation = -pParent->m_qOrientation;
+    Quaternion qRotation;
+    qRotation = -pParent->m_qOrientation;
     while (pParent->m_pParent != 0)
     {
         pParent = pParent->m_pParent;

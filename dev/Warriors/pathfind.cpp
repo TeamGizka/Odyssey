@@ -656,22 +656,22 @@ unsigned long CGrid::GetCellAtPoint(float fX, float fY, int bClamp)
 
     if (bClamp)
     {
-        if (fX <= m_fOriginX)
-        {
-            fX = m_fOriginX;
-        }
-        if (fX >= m_fOriginX + m_fWidth)
-        {
-            fX = m_fOriginX + m_fWidth;
-        }
-        if (fY <= m_fOriginY)
-        {
-            fY = m_fOriginY;
-        }
-        if (fY >= m_fHeight + m_fOriginY)
-        {
-            fY = m_fHeight + m_fOriginY;
-        }
+        fX = max(fX, m_fOriginX);
+
+
+
+        fX = min(fX, m_fOriginX + m_fWidth);
+
+
+
+        fY = max(fY, m_fOriginY);
+
+
+
+        fY = min(fY, m_fHeight + m_fOriginY);
+
+
+
     }
 
     float fGridX = fX - m_fOriginX;
@@ -706,12 +706,14 @@ unsigned long CGrid::GetCellAtPoint(float fX, float fY, int bClamp)
         if (!CellContainsPoint(nCell, fX, fY))
         {
             int nDirection;
-            for (nDirection = 0; nDirection < 6; nDirection++)
+            nDirection = 0;
+            while (nDirection < 6)
             {
                 if (CellContainsPoint(GetNeighbourOfCell(nCell, nDirection), fX, fY) == TRUE)
                 {
                     return GetNeighbourOfCell(nCell, nDirection);
                 }
+                nDirection++;
             }
 
             if (nColumn % 2 == 0)
@@ -1735,8 +1737,6 @@ CPathInfo::CPathInfo()
 //
 //
 //
-//
-//
 // PC 0x00476F80
 void CPathInfo::SetNonSearchDestination(Vector& vDestination)
 {
@@ -1910,7 +1910,8 @@ unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
         }
         if (pPathInfo->m_bSearching)
         {
-            CObjectId oidIgnore = pPathInfo->m_oidIgnore;
+            CObjectId oidIgnore;
+            oidIgnore = pPathInfo->m_oidIgnore;
             Vector vDestination = pPathInfo->m_vDestination;
             if (IsLineWalkable(pPathInfo->m_pCreature->GetPosition(), vDestination, pPathInfo, 1, oidIgnore.m_nId))
             {
@@ -2777,7 +2778,6 @@ unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
 //
 //
 //
-//
 // PC 0x004773A0
 void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
 {
@@ -2848,22 +2848,22 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
                     bInCombatArea = TRUE;
                     m_pGrid->SetAllBlocked(0xFF);
                 }
-                if (fMinX <= pArea->m_cGeometry.m_fMinX)
-                {
-                    fMinX = pArea->m_cGeometry.m_fMinX;
-                }
-                if (fMinY <= pArea->m_cGeometry.m_fMinY)
-                {
-                    fMinY = pArea->m_cGeometry.m_fMinY;
-                }
-                if (fMaxX >= pArea->m_cGeometry.m_fMaxX)
-                {
-                    fMaxX = pArea->m_cGeometry.m_fMaxX;
-                }
-                if (fMaxY >= pArea->m_cGeometry.m_fMaxY)
-                {
-                    fMaxY = pArea->m_cGeometry.m_fMaxY;
-                }
+                fMinX = max(fMinX, pArea->m_cGeometry.m_fMinX);
+
+
+
+                fMinY = max(fMinY, pArea->m_cGeometry.m_fMinY);
+
+
+
+                fMaxX = min(fMaxX, pArea->m_cGeometry.m_fMaxX);
+
+
+
+                fMaxY = min(fMaxY, pArea->m_cGeometry.m_fMaxY);
+
+
+
             }
         }
 

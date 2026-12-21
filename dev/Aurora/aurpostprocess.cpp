@@ -947,7 +947,8 @@ void MdlNodeTriMesh::CalculateTangentSpaceBasis()
                          vThirdTexture.m_fY - vFirstTexture.m_fY);
         vTangent = normalize(vGradientS);
         vBinormal = normalize(vGradientT);
-        Vector vNormal = cross(vTangent, vBinormal);
+        Vector vNormal;
+        vNormal = cross(vTangent, vBinormal);
         Vector vVertexNormal = m_pPostProcess->m_lstVertices[m_lFaces[nFace].m_anVertexIndices[0]]->m_vNormal;
         if (vNormal * vVertexNormal < 0.0f)
         {
@@ -983,8 +984,10 @@ void MdlNodeTriMesh::CalculateTangentSpaceBasis()
                         {
                             Vector vNext = m_pPostProcess->m_lstVertices[m_lFaces[nOther].m_anVertexIndices[(nOtherCorner + 1) % 3]]->m_vPosition;
                             Vector vPrevious = m_pPostProcess->m_lstVertices[m_lFaces[nOther].m_anVertexIndices[(nOtherCorner + 2) % 3]]->m_vPosition;
-                            Vector vToNext = normalize(vNext - vOther);
-                            Vector vToPrevious = normalize(vPrevious - vOther);
+                            Vector vToNext;
+                            vToNext = normalize(vNext - vOther);
+                            Vector vToPrevious;
+                            vToPrevious = normalize(vPrevious - vOther);
                             float fCosine = vToNext * vToPrevious;
                             if (fCosine < -1.0f)
                             {

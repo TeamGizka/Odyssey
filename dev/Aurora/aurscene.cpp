@@ -1720,13 +1720,15 @@ MdlNode* findnode(MdlNode* pNode, char* sName)
     }
 
     MdlNode* pFound = 0;
-    for (int i = 0; i < pNode->m_lChildren.m_nCount; i++)
+    int i = 0;
+    while (i < pNode->m_lChildren.m_nCount)
     {
         pFound = findnode(pNode->m_lChildren[i], sName);
         if (pFound)
         {
             break;
         }
+        i++;
     }
     return pFound;
 }

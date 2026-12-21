@@ -7060,10 +7060,11 @@ int CVirtualMachineCommands::ExecuteCommandGet2DAEntry(int nCommandId, int nPara
         {
             p2DA->GetINTEntry(nRow, nColumn, &nEntry);
         }
-        if (!pVirtualMachine->StackPushInteger(nEntry))
+        if (pVirtualMachine->StackPushInteger(nEntry))
         {
-            return VM_ERROR_STACK_PUSH;
+            return nResult;
         }
+        return VM_ERROR_STACK_PUSH;
     }
     return nResult;
 }
@@ -9541,7 +9542,6 @@ int CVirtualMachineCommands::ExecuteCommandGetLocked(int nCommandId, int nParame
     return pVirtualMachine->StackPushInteger(bLocked) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
-//
 //
 //
 //
@@ -29069,7 +29069,7 @@ int CVirtualMachineCommands::ExecuteCommandMGConfirmation(int nCommandId, int nP
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
         CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
         pConfirmation->SetTextLabel(nMessage);
-        pConfirmation->m_btnYes.m_cText.m_cParams.SetStrRef(TLK_STRREF_MG_CONFIRMATION_YES);
+        pConfirmation->m_btnYes.m_cText.SetStrRef(TLK_STRREF_MG_CONFIRMATION_YES);
         pConfirmation->m_btnNo.m_cText.m_cParams.SetStrRef(TLK_STRREF_MG_CONFIRMATION_NO);
         pConfirmation->SetNoScript(CResRef(sNoScript));
         pConfirmation->SetMGData(nGroupId, sArea, sWaypoint);

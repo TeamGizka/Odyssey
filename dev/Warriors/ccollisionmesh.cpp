@@ -659,8 +659,8 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
                 float fF = fEdgeDotBaseToStart / fEdgeSquared;
                 if (fF <= 1.0f && fF >= 0.0f)
                 {
-                    Vector vOnEdge;
-                    vOnEdge = vEdge * fF;
+                    Vector vOnEdge = vEdge * fF;
+
                     Vector vOffset = vBaseToStart - vOnEdge;
                     if (vOffset * vOffset < fRadiusSquared)
                     {

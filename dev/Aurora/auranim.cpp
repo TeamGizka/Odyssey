@@ -626,6 +626,7 @@ int PartDanglyBone::RotateOutOfCollisionCapsule(PartCollisionCapsule* pCollision
 // PC 0x00601EF0
 int PartDanglyBone::RotateOutOfCollisionLozenge(PartCollisionLozenge* pCollision, const Vector& vPosition, const Vector& vStart, const Vector& vEnd, float fLength, float* pfAngle)
 {
+    Vector vDelta;
     const CCdParallelogram* pParallelogram = pCollision->GetParallelogram();
     MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
     Vector vNormal;
@@ -638,7 +639,7 @@ int PartDanglyBone::RotateOutOfCollisionLozenge(PartCollisionLozenge* pCollision
     vNormal = cross(pParallelogram->GetVertex(1) - pParallelogram->GetVertex(0), pParallelogram->GetVertex(3) - pParallelogram->GetVertex(0));
     DistPointParallelogram(vBoneEnd, *pParallelogram, vNormal, 0);
     vNormal /= magnitude(vNormal);
-    Vector vDelta;
+
     vDelta = vPosition - pParallelogram->GetVertex(0);
     Vector avEdges[4];
     Vector avNormals[4];
@@ -1628,17 +1629,19 @@ void PartCloth::CalculateNormals()
 {
     MdlNodeCloth* pNode = (MdlNodeCloth*)m_pNode;
     int nIndex;
-    for (nIndex = 0; nIndex < pNode->m_lFaces.m_nCount; ++nIndex)
+    nIndex = 0;
+    while (nIndex < pNode->m_lFaces.m_nCount)
     {
         MaxFace& cFace = pNode->m_lFaces[nIndex];
         cFace.m_vNormal = GetFaceNormal(m_pPositions[cFace.m_anVertexIndices[1]], m_pPositions[cFace.m_anVertexIndices[2]],
                                          m_pPositions[cFace.m_anVertexIndices[0]]);
+        nIndex++;
     }
 
     for (nIndex = 0; nIndex < pNode->m_nVertexCount; ++nIndex)
     {
         List<int>& lFaces = pNode->m_lVertexFaces[nIndex];
-        Vector vNormal(0.0f, 0.0f, 0.0f);
+        Vector vNormal = Vector(0.0f, 0.0f, 0.0f);
         for (int nFace = 0; nFace < lFaces.m_nCount; ++nFace)
         {
             vNormal += pNode->m_lFaces[lFaces[nFace]].m_vNormal;
@@ -1651,8 +1654,10 @@ void PartCloth::CalculateNormals()
 // PC 0x005FF8C0
 Vector PartCloth::GetFaceNormal(const Vector& vSecond, const Vector& vThird, const Vector& vFirst)
 {
-    Vector vFirstEdge = vSecond - vFirst;
-    Vector vSecondEdge = vThird - vFirst;
+    Vector vFirstEdge;
+    vFirstEdge = vSecond - vFirst;
+    Vector vSecondEdge;
+    vSecondEdge = vThird - vFirst;
     return cross(vFirstEdge, vSecondEdge);
 }
 
@@ -1792,8 +1797,8 @@ void PartDanglyBone::Integrate(const Vector& vPosition, const Quaternion& qOrien
     if (fTimeStep != 0.0f)
     {
         Vector vLastVelocity = (vBonePosition - m_vLastPosition) / fTimeStep;
-        Vector vDrag;
-        vDrag = -vLastVelocity * 10.0f;
+        Vector vDrag = -vLastVelocity * 10.0f;
+
         if (magnitude(vDrag) > 50.0f)
         {
             vDrag = normalize(vDrag) * 50.0f;
@@ -1813,8 +1818,8 @@ void PartDanglyBone::Integrate(const Vector& vPosition, const Quaternion& qOrien
     fAngle *= 1.0f - fTimeStep * m_fDampening;
     if (fAngle > 0.0f)
     {
-        Vector vOldTangent;
-        vOldTangent = fLength * fAngle * cross(m_vAngularAxis, vDirection);
+        Vector vOldTangent = fLength * fAngle * cross(m_vAngularAxis, vDirection);
+
         Vector vNewTangent;
         vNewTangent = fAcceleration * fTimeStep * cross(vTorque, vDirection);
         vTangent = vOldTangent + vNewTangent;

@@ -295,6 +295,7 @@ void Particle::SetRandomPosition(float fWidth, float fHeight)
 // PC 0x00630360
 void Particle::inheritVelocity(float fTime)
 {
+    Vector vSlide;
     Quaternion& qOrientation = m_pEmitter->m_qLastOrientation;
     Vector vForward = qOrientation.zdir();
     Vector vTurn = m_pEmitter->m_vDirection - vForward;
@@ -311,7 +312,7 @@ void Particle::inheritVelocity(float fTime)
     }
 
     float fDistance = vOffset * vOffset;
-    Vector vSlide;
+
     vSlide = vTurn * fDistance * fScale;
     Vector vStep = (m_pEmitter->m_vOrigin - m_pEmitter->m_vLastOrigin) * fScale;
 
@@ -697,7 +698,8 @@ float PartEmitter::GetLinkedParticleAxes(Vector& vXAxis, Vector& vYAxis, const V
     Vector vRight(0.0f, 0.0f, 0.0f);
     Vector vUp(0.0f, 0.0f, 0.0f);
     Vector vStart = vPosition;
-    Vector vEnd = vPosition - vNext + vPosition;
+    Vector vEnd;
+    vEnd = vPosition - vNext + vPosition;
     vStart = vStart - vCameraPosition;
     vStart = Vector(vStart * vCameraX, vStart * vCameraY, vStart * vCameraZ);
     vEnd = vEnd - vCameraPosition;
@@ -717,45 +719,45 @@ float PartEmitter::GetLinkedParticleAxes(Vector& vXAxis, Vector& vYAxis, const V
     else
         vProjectedEnd = Vector(vEnd.m_fX, vEnd.m_fY, vEnd.m_fZ < 0.0f ? -fNearClip : fNearClip);
 
-    Vector vTravel = vProjectedEnd - vProjectedStart;
+    Vector vTravel;
+    vTravel = vProjectedEnd - vProjectedStart;
     float fTravel = sqrt(vTravel.m_fX * vTravel.m_fX + vTravel.m_fY * vTravel.m_fY);
     float fTolerance = fNearClip * LINKED_PLANE_TOLERANCE;
     float fLength;
-    if (fTravel >= fTolerance)
-    {
-        float fInverse = 1.0f / fTravel;
-        Vector vSide(fInverse * vTravel.m_fY, -(vTravel.m_fX * fInverse), 0.0f);
-        vSide = vSide * (fNearClip * LINKED_SIDE_OFFSET) + vProjectedStart;
-        fDepth = (vEnd.m_fZ + vStart.m_fZ) * 0.5f;
-        if (fabsf(fDepth) < fTolerance)
-            fDepth = fTolerance;
-        fDepth = fabsf(fDepth);
-        Vector vCenter = vProjectedStart * fDepth / fNearClip;
-        vSide = vSide * fDepth / fNearClip;
-        vRight = vSide - vCenter;
-        vUp = vEnd - vStart;
-        fLength = sqrt(vUp.m_fX * vUp.m_fX + vUp.m_fY * vUp.m_fY);
-        float fSide = sqrt(vRight.m_fX * vRight.m_fX + vRight.m_fY * vRight.m_fY);
-        if (fLength < LINKED_MIN_LENGTH || fSide < LINKED_MIN_LENGTH)
-        {
-            fLength = 0.0f;
-            vUp = Vector(0.0f, 0.0f, 0.0f);
-            vRight = Vector(0.0f, 0.0f, 0.0f);
-        }
-        else
-        {
-            vUp /= fLength;
-            vRight /= fSide;
-        }
-        vXAxis = vRight.m_fX * vCameraX + vRight.m_fY * vCameraY;
-        vYAxis = vUp.m_fX * vCameraX + vUp.m_fY * vCameraY;
-    }
-    else
+    if (fTravel < fTolerance)
     {
         fLength = 0.0f;
         vYAxis = Vector(0.0f, 0.0f, 0.0f);
         vXAxis = Vector(0.0f, 0.0f, 0.0f);
+        return fLength;
     }
+    float fInverse = 1.0f / fTravel;
+    Vector vSide(fInverse * vTravel.m_fY, -(vTravel.m_fX * fInverse), 0.0f);
+    vSide = vSide * (fNearClip * LINKED_SIDE_OFFSET) + vProjectedStart;
+    fDepth = (vEnd.m_fZ + vStart.m_fZ) * 0.5f;
+    if (fabsf(fDepth) < fTolerance)
+        fDepth = fTolerance;
+    fDepth = fabsf(fDepth);
+    Vector vCenter;
+    vCenter = vProjectedStart * fDepth / fNearClip;
+    vSide = vSide * fDepth / fNearClip;
+    vRight = vSide - vCenter;
+    vUp = vEnd - vStart;
+    fLength = sqrt(vUp.m_fX * vUp.m_fX + vUp.m_fY * vUp.m_fY);
+    float fSide = sqrt(vRight.m_fX * vRight.m_fX + vRight.m_fY * vRight.m_fY);
+    if (fLength < LINKED_MIN_LENGTH || fSide < LINKED_MIN_LENGTH)
+    {
+        fLength = 0.0f;
+        vUp = Vector(0.0f, 0.0f, 0.0f);
+        vRight = Vector(0.0f, 0.0f, 0.0f);
+    }
+    else
+    {
+        vUp /= fLength;
+        vRight /= fSide;
+    }
+    vXAxis = vRight.m_fX * vCameraX + vRight.m_fY * vCameraY;
+    vYAxis = vUp.m_fX * vCameraX + vUp.m_fY * vCameraY;
     return fLength;
 }
 // PC 0x006320E0
@@ -1652,10 +1654,10 @@ void PartEmitter::AgeParticles(float fTimeStep)
                     pParticle->m_fSpeed = 0.0f > pParticle->m_fSpeed ? 0.0f : pParticle->m_fSpeed;
                 }
                 float fTime = pParticle->m_fAge / m_fLifeTime;
-                if (fTime >= 1.0f)
-                {
-                    fTime = 1.0f;
-                }
+                fTime = min(fTime, 1.0f);
+
+
+
                 float fInverse = 1.0f - fTime;
                 float fStartWeight = fInverse * fInverse * fInverse;
                 float fStartControlWeight = fInverse * fInverse * fTime * 3.0f;
@@ -1724,10 +1726,10 @@ void PartEmitter::AgeParticles(float fTimeStep)
         else
         {
             float fSlowDown = 1.0f - fTimeStep;
-            if (fSlowDown < 0.0f)
-            {
-                fSlowDown = 0.0f;
-            }
+            fSlowDown = max(0.0f, fSlowDown);
+
+
+
             if (pParticle->m_bSettled)
             {
                 continue;
@@ -2727,7 +2729,8 @@ void PartEmitter::RenderMotionBlurred()
         InterpolateRenderedVariables(pParticle, i, fScale, vColor, fAlpha, fXSize, fYSize, bSplat);
         Vector& vPosition = pParticle->m_vPosition;
         Vector& vTail = pParticle->m_vOrigin;
-        Vector vTravel = vPosition - vTail;
+        Vector vTravel;
+        vTravel = vPosition - vTail;
         GetLinkedParticleAxes(vXAxis, vYAxis, vPosition, vTail, vCameraX, vCameraY, vCameraZ, fNearClip, vCameraPosition);
         float fLength = GetMotionBlurredParticleAxes(vXAxis, vYAxis, vTravel, vCameraX, vCameraY);
         fLength = __max(BLURRED_MIN_LENGTH, fLength);
