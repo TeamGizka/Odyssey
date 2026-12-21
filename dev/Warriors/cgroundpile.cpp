@@ -345,7 +345,7 @@ BOOL CGroundPile::Activate()
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     CExoString sLabel;
     LoadAnimBase(m_sModel.CStr(), 255);
-    m_pAnimBase->AttachToScene(pArea->GetScene());
+    GetAnimBase()->AttachToScene(pArea->GetScene());
     SetPositionFar(m_cPositional.m_vPosition);
     m_cPositional.SetOrientation(m_cPositional.m_vOrientation);
     EXOASSERTMSG(m_pAnimBase->GetModel(255), "No model for this ground pile. Missing resource?");

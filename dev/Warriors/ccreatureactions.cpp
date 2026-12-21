@@ -179,7 +179,7 @@ int CCreature::AIActionSetFacing(CAIActionNode* pNode)
         return ACTION_FAILED;
     }
     unsigned long oidTarget = (unsigned long)pNode->m_apParam[0];
-    int bClockwise = (int)pNode->m_apParam[1];
+
     int bFirstTime = (int)pNode->m_apParam[2];
     CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
     if (!pTarget)
@@ -199,7 +199,7 @@ int CCreature::AIActionSetFacing(CAIActionNode* pNode)
     }
     if (bFirstTime)
     {
-        if (!SetOrientation(normalize(vDirection), FALSE, bClockwise, FACING_POINT_ANGLE))
+        if (!SetOrientation(normalize(vDirection), FALSE, (int)pNode->m_apParam[1], FACING_POINT_ANGLE))
         {
             if (!GetAnimBase() || !GetAnimBase()->GetModel(255))
             {
@@ -287,7 +287,7 @@ int CCreature::AIActionCheckMoveAwayFromLocation(CAIActionNode* pNode)
     }
     if (magnitude(m_cPositional.m_vPosition - vLocation) <= fRange)
     {
-        Vector vDestination = pArea->ComputeAwayVector(m_cPositional.m_vPosition, vLocation, fRange, GetPersonalSpace(), m_oidSelf.m_nId);
+        Vector vDestination = pArea->ComputeAwayVector(m_cPositional.m_vPosition, vLocation, fRange, GetPersonalSpace(), m_oidSelf.GetId());
         unsigned short nGroupId = pNode->m_nGroupId;
         if (GetCGameObject_AI())
         {
@@ -2029,8 +2029,8 @@ int CCreature::AIActionRandomWalk(CAIActionNode* pNode)
     float fY = *(float*)&pNode->m_apParam[1];
     float fZ = *(float*)&pNode->m_apParam[2];
     CObjectId oidArea = (unsigned long)pNode->m_apParam[3];
-    int nRange = (int)pNode->m_apParam[4];
     float fDelay = 3.0f;
+    int nRange = (int)pNode->m_apParam[4];
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidArea);
     if (!pObject || !pObject->AsCArea())
     {

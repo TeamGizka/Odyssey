@@ -712,7 +712,7 @@ void CMoveDataCreature::SetDesiredVelocity(const Vector& vVelocity)
             g_fLastEightWayAngle = fAngle;
             if (nDirection == COMBAT_DIRECTION_FORWARD || (nDirection > COMBAT_DIRECTION_RIGHT && nDirection <= COMBAT_DIRECTION_FORWARD_RIGHT))
             {
-                g_fTimeInCombatDirectionForward -= g_pAppBase->m_fFrameTime;
+                g_fTimeInCombatDirectionForward -= g_pAppBase->GetFrameTime();
             }
             else
             {

@@ -884,13 +884,13 @@ unsigned char CObjectStorageLists::GetGameObject(const CObjectId& oid, CGameObje
 
     *ppObject = NULL;
 
-    unsigned long nPersistant = oid.m_nId & CObjectId::MASK_PERSISTANT;
-    if (!nPersistant)
+
+    if (!(oid.m_nId & CObjectId::MASK_PERSISTANT))
     {
         nIndex += m_nStaticList;
     }
 
-    if (nPersistant)
+    if ((oid.m_nId & CObjectId::MASK_PERSISTANT))
     {
         if (nIndex >= m_nStaticList)
         {

@@ -221,8 +221,8 @@ void CCutsceneMoveSystem::ExecuteNextCutsceneMove(int nIndex, int bInterruptible
                 cElement.m_nAnimation = COMBAT_ANIMATION_CUTSCENE_BLOCK;
                 cElement.m_nStyle = pTarget->GetCurrentStyle();
                 cElement.m_nStyleLevel = pTarget->GetCurrentStyleLevel();
-                cElement.m_nType = COMBAT_ANIM_TYPE_BLOCK;
                 pTarget->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
+                cElement.m_nType = COMBAT_ANIM_TYPE_BLOCK;
             }
             pPerformer->m_nCutsceneMove = nIndex;
             pMove->m_bStarted = TRUE;

@@ -122,8 +122,8 @@ CAIActionNode::~CAIActionNode()
 CGameObject_AI::CGameObject_AI()
 {
     m_nAILevel = -1;
-    m_pParent = NULL;
     m_oidDelayedConversation = CObjectId::INVALID_ID;
+    m_pParent = NULL;
     m_nFaction = AI_FACTION_UNASSIGNED;
     m_nPriorActivation = 0;
     m_pCurrentActionNode = NULL;
@@ -1232,7 +1232,7 @@ void CGameObject_AI::SetLockOrientationToObject(unsigned long oidTarget)
     {
         if (!m_pParent->AsCCreature()->LookAt(oidTarget, 1000.0f, FALSE))
         {
-            Vector vDirection = pTarget->GetCGameObject_Positional()->GetPosition() - m_pParent->GetCGameObject_Positional()->GetPosition();
+            Vector vDirection = pTarget->GetCGameObject_Positional()->m_vPosition - m_pParent->GetCGameObject_Positional()->GetPosition();
             vDirection.m_fZ = 0.0f;
             vDirection = normalize(vDirection);
             m_pParent->AsCCreature()->SetOrientation(vDirection, FALSE, FALSE, 15.0f);
@@ -1260,7 +1260,7 @@ unsigned long CGameObject_AI::AIActionGiveItem(CAIActionNode* pNode)
 
     if (!m_pParent->AsCCreature() || m_pParent->AsCCreature()->GetIsInUseRange(oidTarget, 0.0f, 0, 0))
     {
-        CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
+        CGameObject* pTarget = g_pAppBase->m_pCampaign->GetGameObject(oidTarget);
         if (pTarget == NULL)
         {
             return CGameObject::ACTION_FAILED;
@@ -1269,13 +1269,13 @@ unsigned long CGameObject_AI::AIActionGiveItem(CAIActionNode* pNode)
         m_pParent->GetCGameObject_Inventory()->RemoveItem(nItemId, 1);
         pTarget->GetCGameObject_Inventory()->AddItem(nItemId, 1, 0);
     }
-    else if (!m_pParent->AsCPlayerCreature() || (m_pParent->AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+    else if (!m_pParent->AsCPlayerCreature() || (m_pParent->AsCPlayerCreature() && g_pAppBase->m_pCampaign->m_nHexGridSize > 0))
     {
         int bRun = FALSE;
         Vector vPosition;
         float fRange;
-        int bFacePoint = TRUE;
         int bUseRange = TRUE;
+        int bFacePoint = TRUE;
         m_pParent->AsCCreature()->GetUseRange(oidTarget, vPosition, fRange);
         if (magnitude(m_pParent->GetPosition() - vPosition) > 5.0f)
         {
@@ -1311,7 +1311,7 @@ unsigned long CGameObject_AI::AIActionInteractObject(CAIActionNode* pNode)
         Vector vTarget = pObject->GetPosition();
         if (!pCreature->GetIsInUseRange(oidObject, 0.0f, 0, 0))
         {
-            if (!m_pParent->AsCPlayerCreature() || (m_pParent->AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+            if (!m_pParent->AsCPlayerCreature() || (m_pParent->AsCPlayerCreature() && g_pAppBase->m_pCampaign->m_nHexGridSize > 0))
             {
                 Vector vPosition;
                 float fRange;
@@ -1335,7 +1335,7 @@ unsigned long CGameObject_AI::AIActionInteractObject(CAIActionNode* pNode)
     SetLockOrientationToObject(oidObject);
     CScriptEvent* pScriptEvent = new CScriptEvent;
     pScriptEvent->m_nType = SCRIPTEVENT_TYPE_USED;
-    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->GetId(), oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
     return CGameObject::ACTION_COMPLETE;
 }
 
@@ -1422,7 +1422,7 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
     {
         CScriptEvent* pScriptEvent = new CScriptEvent;
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_FAILTOOPEN;
-        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->GetId(), oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
         return CGameObject::ACTION_FAILED;
     }
     if (pObject->m_oidSelf == m_pParent->m_oidSelf)
@@ -1430,7 +1430,7 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
         pObject->AsCArtPlaceable()->m_bLocked = TRUE;
         CScriptEvent* pScriptEvent = new CScriptEvent;
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_LOCKED;
-        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->GetId(), pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
     }
     return CGameObject::ACTION_COMPLETE;
 }
@@ -1459,7 +1459,7 @@ unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
     {
         CArea* pArea = pObject->GetArea();
         m_pParent->AsCCreature()->GetUseRange(oidDoor, vPosition, fRange);
-        if (m_pParent->GetArea() != pObject->GetArea() || !m_pParent->AsCCreature()->GetIsInUseRange(oidDoor, 0.0f, 0, 0))
+        if (pObject->GetArea() != m_pParent->GetArea() || !m_pParent->AsCCreature()->GetIsInUseRange(oidDoor, 0.0f, 0, 0))
         {
             AddActionToFront(ACTION_OPENDOOR, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidDoor, ACTION_PARAMETER_TYPE_INT, &bPlayAnimation);
             m_pParent->AsCCreature()->AddMoveToPointActionToFront(ACTION_GROUP_LAST, vPosition, OBJECT_INVALID, 0, fRange, 0, -1, -1);
@@ -1489,7 +1489,7 @@ unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
     {
         CScriptEvent* pScriptEvent = new CScriptEvent;
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_TRAPTRIGGERED;
-        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidDoor, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->GetId(), oidDoor, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
         return CGameObject::ACTION_FAILED;
     }
 
@@ -2572,7 +2572,7 @@ unsigned long CGameObject_AI::AIActionResumeConversation(CAIActionNode* pNode)
     }
     else if (nResumes > 0)
     {
-        m_bInConversation -= nResumes > m_bInConversation ? m_bInConversation : nResumes;
+        m_bInConversation -= m_bInConversation < nResumes ? m_bInConversation : nResumes;
         return CGameObject::ACTION_COMPLETE;
     }
     return CGameObject::ACTION_COMPLETE;
@@ -2586,11 +2586,11 @@ unsigned long CGameObject_AI::AIActionSpeakStrRef(CAIActionNode* pNode)
     lsText.m_sString = "";
     lsText.m_nTlkFlags = 0;
 
-    CGameObject* pPlayer = g_pAppBase->GetCampaign()->GetGameObject(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf);
+    CGameObject* pPlayer = g_pAppBase->GetCampaign()->GetGameObject(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId());
     if (pPlayer)
     {
         float fDuration;
-        DisplayFloatingText(lsText, pPlayer->m_oidSelf.m_nId, pPlayer->GetGender(), "", FALSE, fDuration, TRUE, TRUE, TRUE, TRUE, FALSE);
+        DisplayFloatingText(lsText, pPlayer->m_oidSelf.GetId(), pPlayer->GetGender(), "", FALSE, fDuration, TRUE, TRUE, TRUE, TRUE, FALSE);
     }
     return CGameObject::ACTION_COMPLETE;
 }
@@ -2802,7 +2802,7 @@ BOOL CGameObject_AI::ClearAction(CAIActionNode* pNode, int bForceClear)
         if (m_pParent->AsCCreature())
         {
             g_pAppBase->GetCampaign()->m_pPathEngine->ResetCreatureCosts();
-            g_pAppBase->GetCampaign()->m_pPathEngine->ClearPathInfo(&m_pParent->AsCCreature()->m_cPathInfo);
+            g_pAppBase->m_pCampaign->m_pPathEngine->ClearPathInfo(&m_pParent->AsCCreature()->m_cPathInfo);
             m_pParent->AsCCreature()->SetAnimation(ANIMATION_PAUSE, 1.0f, 0, 0, NULL);
         }
         break;
@@ -2815,7 +2815,7 @@ BOOL CGameObject_AI::ClearAction(CAIActionNode* pNode, int bForceClear)
     case ACTION_SETFACING:
         if (m_pParent->AsCCreature())
         {
-            m_pParent->AsCCreature()->SetOrientation(m_pParent->AsCCreature()->m_cPositional.m_vOrientation, TRUE, FALSE, 360.0f);
+            m_pParent->AsCCreature()->SetOrientation(m_pParent->AsCCreature()->m_cPositional.GetOrientation(), TRUE, FALSE, 360.0f);
         }
         break;
     case ACTION_DRIVE:

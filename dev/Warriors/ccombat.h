@@ -270,7 +270,7 @@ public:
     CCombatInput* m_pCombatInput;           // +8
     CCombatStyles* m_pCombatStyles;         // +12
     CCombatCD* m_pCombatCD;                 // +16
-    CCutsceneMoveSystem* m_pCutsceneMoveSystem; // +20
+    CCutsceneMoveSystem* m_pCutsceneMoveSystem; CCutsceneMoveSystem* GetCutsceneMoveSystem() { return m_pCutsceneMoveSystem; } // +20
     CExoString m_sReserved24;               // +24, not named yet
     int m_nReserved36;                      // +36, not named yet
     int m_nMonitoredButton;                 // +40

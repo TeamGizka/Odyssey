@@ -18,7 +18,7 @@ void CCombatLog::LogMessage(int nType, const CExoString& sMessage, const CExoStr
     CExoString sLine;
     CExoString sTag;
 
-    g_pRules->m_p2DArrays->Get2DA(TWODA_COMBATLOG)->GetCExoStringEntry(nType, "Tag", &sTag);
+    g_pRules->Get2DArrays()->Get2DA(TWODA_COMBATLOG)->GetCExoStringEntry(nType, "Tag", &sTag);
     if (!sTag.IsEmpty())
     {
         sLine = sTag + ", ";
@@ -41,7 +41,7 @@ void CCombatLog::LogMessage(int nType, const CExoString& sMessage, const CExoStr
     }
 
     int nTimeStamp = 0;
-    g_pRules->m_p2DArrays->Get2DA(TWODA_COMBATLOG)->GetINTEntry(nType, "TimeStamp", &nTimeStamp);
+    g_pRules->Get2DArrays()->Get2DA(TWODA_COMBATLOG)->GetINTEntry(nType, "TimeStamp", &nTimeStamp);
     g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat(sLine.CStr());
 }
 

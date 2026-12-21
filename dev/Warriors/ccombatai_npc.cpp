@@ -200,7 +200,7 @@ void CCombatAI::UpdateCreatureRankVariables()
 {
     if (m_pCreature != NULL)
     {
-        C2DA* pRank = g_pRules->m_p2DArrays->Get2DA(TWODA_RANK);
+        C2DA* pRank = g_pRules->Get2DArrays()->Get2DA(TWODA_RANK);
         int nRank = m_pCreature->GetRank();
         pRank->GetINTEntry(nRank, RANK_COLUMN_BOSS, &m_bBoss);
         pRank->GetINTEntry(nRank, RANK_COLUMN_FOCUSMODE, &m_bFocusMode);
@@ -234,10 +234,10 @@ void CCombatAI::NormalizeProbabilities(int nCount, float* pfProbabilities)
         }
         else
         {
-            float fScale = 1.0f / fTotal;
+
             for (nIndex = 0; nIndex < nCount; nIndex++)
             {
-                pfProbabilities[nIndex] *= fScale;
+                pfProbabilities[nIndex] *= (1.0f / fTotal);
             }
         }
     }
@@ -625,7 +625,7 @@ float CCombatAI::GetCombatSpeed()
         m_pCreature->m_pAppearance->m_nSkeletonType ||
         m_pCreature->GetPersonalSpace() >= 1.0f)
     {
-        float fSpeed = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleGroup(m_pCreature->GetCurrentStyle())->m_fCombatWalkSpeed;
+        float fSpeed = g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree.GetStyleGroup(m_pCreature->GetCurrentStyle())->m_fCombatWalkSpeed;
         m_pCreature->SetStatus(STATUS_NO_COMBAT_WALK, FALSE, (unsigned int)-1, 2.0f);
         return fSpeed;
     }
@@ -807,7 +807,7 @@ float CCombatAI::GetMoveMinRange(int nAnimation, int nStyle)
         float fRange = g_pAppBase->GetCombat()->GetMoveMinRange(nAnimation, nStyle);
         int nDifficulty = g_pAppBase->GetGameOptions()->m_nCombatDifficulty;
         float fPadding = 0.0f;
-        g_pRules->m_p2DArrays->Get2DA(TWODA_DIFFMODIFY)->GetFLOATEntry(nDifficulty, DIFFMODIFY_COLUMN_AIDISTANCEPADDING, &fPadding);
+        g_pRules->Get2DArrays()->Get2DA(TWODA_DIFFMODIFY)->GetFLOATEntry(nDifficulty, DIFFMODIFY_COLUMN_AIDISTANCEPADDING, &fPadding);
         return fRange + fPadding;
     }
     return 0.0f;
@@ -826,7 +826,7 @@ float CCombatAI::GetMoveMaxRange(int nAnimation, int nStyle)
     if (nSpell > 0)
     {
         fRangeMod = m_pCreature->GetCurrentStyleDescriptor()->m_fRangeMod;
-        g_pRules->m_p2DArrays->Get2DA(TWODA_SPELLS)->GetFLOATEntry(nSpell, SPELLS_COLUMN_RANGE, &fRange);
+        g_pRules->Get2DArrays()->Get2DA(TWODA_SPELLS)->GetFLOATEntry(nSpell, SPELLS_COLUMN_RANGE, &fRange);
     }
     if (nSpell > 0 && fRange > 0.0f)
     {
@@ -838,7 +838,7 @@ float CCombatAI::GetMoveMaxRange(int nAnimation, int nStyle)
     }
     int nDifficulty = g_pAppBase->GetGameOptions()->m_nCombatDifficulty;
     float fPadding = 0.0f;
-    g_pRules->m_p2DArrays->Get2DA(TWODA_DIFFMODIFY)->GetFLOATEntry(nDifficulty, DIFFMODIFY_COLUMN_AIDISTANCEPADDING, &fPadding);
+    g_pRules->Get2DArrays()->Get2DA(TWODA_DIFFMODIFY)->GetFLOATEntry(nDifficulty, DIFFMODIFY_COLUMN_AIDISTANCEPADDING, &fPadding);
     return fPadding + fRange;
 }
 
@@ -2149,7 +2149,7 @@ BOOL CCombatAI::ShouldMoveToPowerUp()
         {
             if ((*plGroundPiles)[i]->m_bActive == TRUE && (*plGroundPiles)[i]->m_bUseableByNPC)
             {
-                Vector vPosition = (*plGroundPiles)[i]->m_cPositional.m_vPosition;
+                Vector vPosition = (*plGroundPiles)[i]->m_cPositional.GetPosition();
                 vDistance = vPosition - m_pCreature->m_cPositional.m_vPosition;
                 if (fastmag(vDistance) < POWERUP_RANGE)
                 {
@@ -3460,8 +3460,8 @@ BOOL CCombatAI::ReactToTargetCombo()
         {
             if (ThrowCoin(0.5f))
             {
-                m_pCreature->m_nCombatModeTimer = 0;
                 CleanMovementVariables();
+                m_pCreature->m_nCombatModeTimer = 0;
                 m_pCombatQueue->m_lElements.num = 0;
                 DoBlock(FALSE);
             }

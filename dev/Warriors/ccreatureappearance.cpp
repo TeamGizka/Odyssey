@@ -360,7 +360,7 @@ int CCreatureAppearance::CreateBodyAppearance(int nAppearance)
     pTable->GetINTEntry(nAppearance, "CrustSkeleton", &m_nSkeletonRow);
     float fPersonalSpace;
     pTable->GetFLOATEntry(nAppearance, "PERSPACE", &fPersonalSpace);
-    m_pAnimBase->m_pModel->SetPersonalSpace(fPersonalSpace);
+    GetAnimBase()->m_pModel->SetPersonalSpace(fPersonalSpace);
     int bPlayDamageAnimations = TRUE;
     pTable->GetINTEntry(nAppearance, "PlayDamageAnimations", &bPlayDamageAnimations);
     m_bKnockbackValid = bPlayDamageAnimations;
@@ -458,7 +458,7 @@ int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
             while (nHead < g_pRules->Get2DArrays()->GetHeadsTable()->GetNumRows())
             {
                 g_pRules->Get2DArrays()->GetHeadsTable()->GetINTEntry(nHead, "SocketType", &nSocket);
-                if (nNeckSocket == nSocket)
+                if (nSocket == nNeckSocket)
                 {
                     if (!bRandom || nCount == nPick)
                     {

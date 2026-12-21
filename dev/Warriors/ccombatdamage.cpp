@@ -108,7 +108,7 @@ float CKnockbackInfo::GetTotalAnimLength()
     m_pCreature->GetAnimBase()->GetModel(255)->GetAnimationInfo((char*)szAnimation, &fLength, NULL);
     int nAnimation = m_nGetUpAnimation;
     float fTotalLength = fLength;
-    nAnimation = g_pAppBase->GetCombat()->m_pCombatStyles->GetContinuingAnimation(nAnimation, nStyle);
+    nAnimation = g_pAppBase->m_pCombat->m_pCombatStyles->GetContinuingAnimation(nAnimation, nStyle);
     if (nAnimation != -1)
     {
         while (nAnimation != -1)
@@ -244,7 +244,7 @@ void CKnockbackInfo::SetMoving(int bMoving)
                     {
                         CWalkHitInfo cHitInfo;
                         cHitInfo.m_nCheckType = m_pCreature->AsCPlayerCreature() ? 4 : 1;
-                        if (pArea->TestDirectLine(m_vStartPosition, m_vEndPosition, m_pCreature->GetPersonalSpace(), m_pCreature->m_pAppearance->GetHeight(), &cHitInfo, m_pCreature->m_oidSelf, FALSE) != TRUE)
+                        if (pArea->TestDirectLine(m_vStartPosition, m_vEndPosition, m_pCreature->GetPersonalSpace(), m_pCreature->GetAppearance()->GetHeight(), &cHitInfo, m_pCreature->m_oidSelf, FALSE) != TRUE)
                         {
                             Vector vHit = cHitInfo.m_vHitPosition;
                             if (vHit != Vector(0.0f, 0.0f, 0.0f))
@@ -289,7 +289,7 @@ void CKnockbackInfo::SetMoving(int bMoving)
                         cElement.m_nType = m_nGetUpType;
                         cElement.m_nStyle = m_pCreature->GetCurrentStyle();
                         cElement.m_nStyleLevel = 1;
-                        m_pCreature->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
+                        m_pCreature->GetCombatAnimation()->QueueCombatAnimation(cElement, FALSE);
                         if (m_nGetUpType == GETUP_TYPE_NONE)
                         {
                             CCrustEffect::Create(PUSHBACK_CRUST_EFFECT, m_pCreature->m_oidSelf, EFFECT_LOD_ALWAYS, 1000, TRUE, FALSE, TRUE);

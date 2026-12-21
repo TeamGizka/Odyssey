@@ -379,8 +379,8 @@ void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned int nTargets, C
                     {
                         m_aPlayerElements[nElement].m_oidAttacker.m_nId = oidAttacker.m_nId;
                         m_aPlayerElements[nElement].m_oidTarget.m_nId = oidTarget.m_nId;
-                        m_aPlayerElements[nElement].m_nAnimation = nAnimation;
                         m_aPlayerElements[nElement].m_nMove = nMove;
+                        m_aPlayerElements[nElement].m_nAnimation = nAnimation;
                         m_aPlayerElements[nElement].m_nStyle = nStyle;
                         m_aPlayerElements[nElement].m_nStyleLevel = nStyleLevel;
                         s_bPlayerCollisionPending = TRUE;
@@ -411,11 +411,11 @@ void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned int nTargets, C
                         if (oidAttacker != oidTarget)
                         {
                             m_aOtherElements[nElement].m_oidAttacker.m_nId = oidAttacker.m_nId;
+                            m_aOtherElements[nElement].m_nMove = nMove;
                             m_aOtherElements[nElement].m_oidTarget.m_nId = pTargets[i].m_nId;
                             m_aOtherElements[nElement].m_nAnimation = nAnimation;
-                            m_aOtherElements[nElement].m_nMove = nMove;
-                            m_aOtherElements[nElement].m_nStyle = nStyle;
                             m_aOtherElements[nElement].m_nStyleLevel = nStyleLevel;
+                            m_aOtherElements[nElement].m_nStyle = nStyle;
                         }
                         break;
                     }
@@ -526,7 +526,7 @@ void CCombatCD::PlayBlockOrHitSound(CCreature* pTarget, CCreature* pAttacker, in
         {
             CCombat* pCombat = g_pAppBase->GetCombat();
             int nHitSound = pCombat->GetMoveHitSound(pCombat->m_pCombatStyles->GetStyleTree()->m_pSharedAnimStorage->m_nNumMoves, pTarget->GetCurrentStyle());
-            if (g_pRules->Get2DArrays()->Get2DA(TWODA_BLOCKSOUNDS)->GetCExoStringEntry(nHitSound, "sound", &sSound))
+            if (g_pRules->m_p2DArrays->Get2DA(TWODA_BLOCKSOUNDS)->GetCExoStringEntry(nHitSound, "sound", &sSound))
             {
                 pTarget->SoundSource_PlayOneShotCue(sSound, (unsigned long)-1);
             }

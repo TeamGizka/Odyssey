@@ -316,8 +316,8 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
 // PC 0x004E09C0
 BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, int bRemoveLinked)
 {
-    BOOL bRemoved = FALSE;
     CAIMaster* pAIMaster = g_pAppBase->m_pAIMaster;
+    BOOL bRemoved = FALSE;
 
     int i = 0;
     while (i < m_lEffects.num)
@@ -334,7 +334,7 @@ BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, int bRemoveLink
                 bRemoved = TRUE;
                 if (pCreator && pCreator->GetCGameObject_Effects())
                 {
-                    pCreator->GetCGameObject_Effects()->RemoveEffectTarget(m_pParent->GetId().m_nId);
+                    pCreator->GetCGameObject_Effects()->RemoveEffectTarget(m_pParent->GetId().GetId());
                 }
                 continue;
             }
@@ -397,10 +397,10 @@ void CGameObject_Effects::RemoveEffect(CGameEffect* pEffect)
     {
         m_lEffects.DelIndex(m_lEffects.IndexOf(pEffect));
 
-        CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(pEffect->m_oidCreator);
+        CGameObject* pCreator = g_pAppBase->m_pCampaign->GetGameObject(pEffect->m_oidCreator);
         if (pCreator && pCreator->GetCGameObject_Effects())
         {
-            pCreator->GetCGameObject_Effects()->RemoveEffectTarget(m_pParent->GetId().m_nId);
+            pCreator->GetCGameObject_Effects()->RemoveEffectTarget(m_pParent->GetId().GetId());
         }
         delete pEffect;
     }
@@ -646,6 +646,6 @@ CGameEffect* CGameObject_Effects::FindEffect(int nType, int nRowIndex)
 CGameEffect* CGameObject_Effects::Find2DAEffect(int nRow, int nRowIndex)
 {
     int nEffectId = 0;
-    g_pRules->m_p2DArrays->Get2DA(TWODA_EFFECTS)->GetINTEntry(nRow, CExoString("EffectID"), &nEffectId);
+    g_pRules->Get2DArrays()->Get2DA(TWODA_EFFECTS)->GetINTEntry(nRow, CExoString("EffectID"), &nEffectId);
     return FindEffect(nEffectId, nRowIndex);
 }

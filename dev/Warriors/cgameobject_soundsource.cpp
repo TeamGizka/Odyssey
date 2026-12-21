@@ -291,8 +291,8 @@ void CGameObject_SoundSource::PlaySoundSet(int nEntry)
     {
         CExoString sCue;
         int nPriority;
-        g_pRules->m_p2DArrays->Get2DA(TWODA_SOUNDSET)->GetCExoStringEntry(nEntry, CExoString("Name"), &sCue);
-        g_pRules->m_p2DArrays->Get2DA(TWODA_SOUNDSET)->GetINTEntry(nEntry, CExoString("Priority"), &nPriority);
+        g_pRules->Get2DArrays()->Get2DA(TWODA_SOUNDSET)->GetCExoStringEntry(nEntry, CExoString("Name"), &sCue);
+        g_pRules->Get2DArrays()->Get2DA(TWODA_SOUNDSET)->GetINTEntry(nEntry, CExoString("Priority"), &nPriority);
         PlaySoundSet(sCue, FALSE, nPriority);
     }
 }
@@ -323,8 +323,8 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, int bInterr
                 return;
             }
             g_pExoSound->DoXACTWork();
-            CSoundCue* pCue = &m_cSoundSetCue;
             m_cSoundSetCue.Stop(TRUE);
+            CSoundCue* pCue = &m_cSoundSetCue;
             m_cSoundSetCue.Init();
             if (bInterrupt)
             {
@@ -371,8 +371,8 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, int bInterr
             if (pSource == NULL)
             {
                 Vector vPosition = m_vPosition;
-                SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
                 pSource = this;
+                SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
             }
 
             if (pCue->m_pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, bObstruction, nResult))

@@ -120,7 +120,7 @@ void CStyleGroup::Load(int nStyleData, unsigned int nNameStrRef, unsigned int nD
     CExoString sWorkbook;
     BOOL bUseExcel = FALSE;
     pStyleData->GetINTEntry(nStyleData, "UseExcel", &bUseExcel);
-    if (g_pRules->m_p2DArrays->m_bUseExcel && bUseExcel)
+    if (g_pRules->Get2DArrays()->m_bUseExcel && bUseExcel)
     {
         pStyleData->GetCExoStringEntry(nStyleData, "Workbook", &sWorkbook);
     }

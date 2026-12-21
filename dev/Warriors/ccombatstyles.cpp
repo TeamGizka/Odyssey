@@ -2020,8 +2020,8 @@ void CCombatStyles::ExecuteMovement(float fSideways, float fForward, CPlayerCrea
 // PC 0x0044BF40
 int CCombatStyles::DoMoveReleaseResolution(CSimpleMoveStorage* pMove, CPlayerCreature* pCreature)
 {
-    unsigned int nInput = pMove->m_nInput;
     int nAnimation = 0;
+    unsigned int nInput = pMove->m_nInput;
     if (nInput != 0)
     {
         int nMove;
