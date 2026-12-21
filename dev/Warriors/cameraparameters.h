@@ -20,9 +20,9 @@ public:
     void Reset()
     {
         SetBezierTrack(NULL);
-        m_nReserved20 = 0;
-        m_nReserved16 = 0;
-        m_nReserved28 = 0;
+        m_fTransitionTime = 0.0f;
+        m_fTargetHeight = 0.0f;
+        m_nBlendType = 0;
         m_nReserved32 = 0;
         m_nReserved36 = 1;
         m_nReserved40 = 1;
@@ -36,10 +36,10 @@ public:
     float m_fReserved4;                  // +4, not named yet
     float m_fReserved8;                  // +8, not named yet
     float m_fReserved12;                 // +12, not named yet
-    int m_nReserved16;                   // +16, not named yet
-    int m_nReserved20;                   // +20, not named yet
+    float m_fTargetHeight;               // +16
+    float m_fTransitionTime;             // +20, seconds
     float m_fReserved24;                 // +24, not named yet
-    int m_nReserved28;                   // +28, not named yet
+    int m_nBlendType;                    // +28, CAMERA_BLEND_
     int m_nReserved32;                   // +32, not named yet
     int m_nReserved36;                   // +36, not named yet
     int m_nReserved40;                   // +40, not named yet

@@ -526,7 +526,7 @@ public:
     Vector m_vListenerPosition;             // +616
     Vector m_vListenerFront;                // +628
     Vector m_vListenerUp;                   // +640
-    unsigned char m_pReserved652[4];        // +652, not named yet
+    float m_fMicDistance;                   // +652, from the camera waypoint
     float m_fListenerVolume;                // +656
     float m_fVoiceVolume;                   // +660
     float m_fSoundFXVolume;                 // +664

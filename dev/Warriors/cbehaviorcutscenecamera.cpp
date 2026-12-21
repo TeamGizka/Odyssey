@@ -5,14 +5,18 @@
 //  for, one flag each, and the shots of the dialog.
 ///////////////////////////////////////////////////////////////////////////////
 
+#include <float.h>
 #include <math.h>
+#include <stdlib.h>
 #include "exobase.h"
 #include "../Math3D/math3d.h"
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurcamera.h"
 #include "../Aurora/partcollision.h"
+#include "../exosound/exosound.h"
 #include "cbehaviourcamera.h"
 #include "cappbase.h"
+#include "carea.h"
 #include "ccampaign.h"
 #include "ccollisionmesh.h"
 #include "ccamerawaypoint.h"
@@ -20,12 +24,20 @@
 #include "CCreature.h"
 #include "cgameobject_ai.h"
 #include "cplayercreature.h"
+#include "croom.h"
 
 // The size of a head where the model has no collision part for it
 #define CUTSCENE_HEAD_RADIUS            0.15f
 #define CREATURE_HEAD_HEIGHT            1.5f            // above the position of a creature
 #define CUTSCENE_BODY_HEADS             3.0f
 #define CUTSCENE_EYE_HEIGHT             0.8f
+#define CUTSCENE_CAMERA_RADIUS          0.25f
+#define CUTSCENE_MAX_SHOT_DISTANCE      3.05f
+
+#define CAMERA_HIT_NONE                 0
+#define CAMERA_HIT_ROOM                 1
+#define CAMERA_HIT_PLACEABLE            2
+#define CAMERA_HIT_CREATURE             3
 
 #define CDTREE_PART_HEAD                10
 
@@ -964,9 +976,267 @@ void CCutsceneCamera::SetZoom(float fValue, float fTime, int bPauseConversation,
     }
 }
 
-// TODO 0x0041B270 CCutsceneCamera::SetPseudoRandomParametersAlternate(unsigned char&, unsigned char&, unsigned char&, float&)
+// PC 0x0041B270
+void CCutsceneCamera::SetPseudoRandomParametersAlternate(unsigned char& nShotType, unsigned char& nShotLength, unsigned char& nEmphasis, float fDistance, float fHeight, CGameObject* pSpeaker, float fHeadHeight, int bNewConversation, CGameObject* pListener)
+{
+    CResRef cConversation;
+    CExoString sConversation;
+    unsigned int nSum = 0;
+    int bShotType = FALSE;
+    int bShotLength = FALSE;
+    int bEmphasis = FALSE;
+    if (nShotType == CUTSCENE_SHOT_NONE)
+    {
+        bShotType = TRUE;
+    }
+    if (nShotLength == CUTSCENE_SHOT_NONE)
+    {
+        bShotLength = TRUE;
+    }
+    if (nEmphasis == CUTSCENE_SHOT_NONE)
+    {
+        bEmphasis = TRUE;
+    }
+    int nShot = 2;
+    if (bShotType)
+    {
+        if (bNewConversation)
+        {
+            if (m_pOwner)
+            {
+                cConversation = m_pOwner->GetCGameObject_AI()->GetConversationResref();
+                cConversation.CopyToString(sConversation);
+            }
+            if (sConversation.GetLength() <= 0)
+            {
+                sConversation = "WTFOMGLOL!!!11ONE!";
+            }
+            for (int i = 0; i < sConversation.GetLength(); i++)
+            {
+                int nCharacter = sConversation[i];
+                nSum += nCharacter * (_Pow_int(10, i) + 1);
+            }
+            m_nRandomSeed = abs((int)(m_nRandomSeed + nSum));
+        }
+        else
+        {
+            nShot = m_nRandomSeed % 4;
+        }
+    }
+    m_nRandomSeed++;
+    int nSeed = m_nRandomSeed;
+    int nConstraint = g_pAppBase->GetCampaign()->m_nDialogShotConstraint;
+    if ((nConstraint && (nConstraint & 2)) || (nConstraint & 5))
+    {
+        if (!(nShot == 2 && (nConstraint & nShot)) && nSeed % 3 == 0 && (nConstraint & 1))
+        {
+            nShot = 3;
+        }
+        else
+        {
+            nShot = 2;
+            if (nSeed % 3 != 0 || !(nConstraint & nShot))
+            {
+                nShot = 0;
+            }
+        }
+    }
+    if (bShotType)
+    {
+        if (nShot == 3)
+        {
+            if (fDistance > CUTSCENE_MAX_SHOT_DISTANCE)
+            {
+                nShotType--;
+            }
+        }
+        else if (nShot == 2 && (fDistance > CUTSCENE_MAX_SHOT_DISTANCE || fHeight > 0.5f || fHeadHeight > 0.5f))
+        {
+            nShot = 1;
+        }
+    }
+    if (pListener && bShotType && pSpeaker->m_oidSelf == pListener->m_oidSelf)
+    {
+        nShotType = 2;
+    }
+    switch (nShot)
+    {
+    case 0:
+    case 1:
+        if (bShotType)
+        {
+            nShotType = 2;
+        }
+        if (bEmphasis)
+        {
+            nEmphasis = 1;
+        }
+        break;
+    case 2:
+        if (bShotType)
+        {
+            nShotType = 1;
+        }
+        if (bEmphasis)
+        {
+            nEmphasis = 2;
+        }
+        break;
+    case 3:
+        if (bShotType)
+        {
+            nShotType = 0;
+        }
+        if (bEmphasis)
+        {
+            nEmphasis = 0;
+        }
+        break;
+    default:
+        if (bShotType)
+        {
+            nShotType = 3;
+        }
+        if (bEmphasis)
+        {
+            nEmphasis = 2;
+        }
+        break;
+    }
+    int nLength = m_nRandomSeed % 4;
+    if (nLength != 0 && nLength != 1)
+    {
+        if (nSum % 4 == 2)
+        {
+            if (bShotLength)
+            {
+                nShotLength = 3;
+            }
+        }
+        else if (bShotLength)
+        {
+            nShotLength = 4;
+        }
+    }
+    else if (bShotLength)
+    {
+        nShotLength = 2;
+    }
+    if (g_pAppBase->GetCampaign()->m_nDialogShotConstraint && nShotLength < g_pAppBase->GetCampaign()->GetDialogShotConstraintMinLength())
+    {
+        nShotLength = g_pAppBase->GetCampaign()->GetDialogShotConstraintMinLength();
+    }
+}
 
-// TODO 0x0041B620 CCutsceneCamera::CameraHitCheck(Vector&, Vector&, Vector&, CGameObject*, CGameObject*, CObjectId)
+// PC 0x0041B620
+int CCutsceneCamera::CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit, CGameObject* pSpeaker, CGameObject* pListener, CObjectId oidTarget)
+{
+    int nHit = CAMERA_HIT_NONE;
+    int bPlaceablesClear = TRUE;
+    Vector vPlaceableHit(0.0f, 0.0f, 0.0f);
+    float fPlaceableDistance = FLT_MAX;
+    int bCreaturesClear = TRUE;
+    Vector vCreatureHit(0.0f, 0.0f, 0.0f);
+    float fCreatureDistance = FLT_MAX;
+    int bRoomClear = TRUE;
+    Vector vRoomHit(0.0f, 0.0f, 0.0f);
+    float fRoomDistance = FLT_MAX;
+    CWalkHitInfo cHitInfo;
+    cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_LINE_OF_SIGHT;
+    cHitInfo.m_bIgnoreHeight = FALSE;
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+    if (pArea)
+    {
+        if (!pArea->NoPlaceablesOnLine(vStart, vEnd, CUTSCENE_CAMERA_RADIUS, &cHitInfo, FALSE, CObjectId::INVALID_OID))
+        {
+            bPlaceablesClear = FALSE;
+            vPlaceableHit = cHitInfo.m_vHitPosition;
+        }
+        CObjectId oidBlocker = CObjectId::INVALID_OID;
+        CGameObject* pHenchman = g_pAppBase->GetCampaign()->GetGameObject(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCurrentHenchmenObjectId());
+        int bHenchmanCollides = FALSE;
+        if (pHenchman && pHenchman->GetBit(GAMEOBJECT_BIT_NO_COLLIDE))
+        {
+            pHenchman->ClearBit(GAMEOBJECT_BIT_NO_COLLIDE);
+            bHenchmanCollides = TRUE;
+        }
+        if (!pArea->NoCreaturesOnLine(vStart, vEnd, NULL, CObjectId::INVALID_ID, TRUE, FALSE, &oidBlocker, FALSE, &cHitInfo))
+        {
+            bCreaturesClear = FALSE;
+            vCreatureHit = cHitInfo.m_vHitPosition;
+            if (cHitInfo.m_oidBlocker == pSpeaker->m_oidSelf.m_nId || cHitInfo.m_oidBlocker == pListener->m_oidSelf.m_nId)
+            {
+                bCreaturesClear = TRUE;
+            }
+        }
+        if (pHenchman && !pHenchman->GetBit(GAMEOBJECT_BIT_NO_COLLIDE) && bHenchmanCollides)
+        {
+            pHenchman->SetBit(GAMEOBJECT_BIT_NO_COLLIDE);
+        }
+        CRoom* pRoom = pArea->GetRoom(vStart, NULL, NULL);
+        CRoom** ppRooms;
+        if ((pRoom && (ppRooms = pRoom->GetListOfIntersectingRooms(vStart, vEnd)) != NULL) || (ppRooms = pRoom->GetListOfIntersectingRooms(vEnd, vStart)) != NULL)
+        {
+            fRoomDistance = FLT_MAX;
+            for (int i = 0; ppRooms[i]; i++)
+            {
+                if (!ppRooms[i]->NoNonWalkPolysOnRoom(vStart, vEnd, min(vStart.m_fZ, vEnd.m_fZ) - 1.0f, max(vStart.m_fZ, vEnd.m_fZ) + 1.0f, CUTSCENE_CAMERA_RADIUS, &cHitInfo))
+                {
+                    bRoomClear = FALSE;
+                    float fDistance = fastmag(vStart - cHitInfo.m_vHitPosition);
+                    if (fDistance < fRoomDistance)
+                    {
+                        fRoomDistance = fDistance;
+                        vRoomHit = cHitInfo.m_vHitPosition;
+                    }
+                }
+                else if (!ppRooms[i]->NoNonWalkPolysOnRoom(vEnd, vStart, min(vStart.m_fZ, vEnd.m_fZ) - 1.0f, max(vStart.m_fZ, vEnd.m_fZ) + 1.0f, CUTSCENE_CAMERA_RADIUS, &cHitInfo))
+                {
+                    bRoomClear = FALSE;
+                    float fDistance = fastmag(vStart - cHitInfo.m_vHitPosition);
+                    if (fDistance < fRoomDistance)
+                    {
+                        fRoomDistance = fDistance;
+                        vRoomHit = cHitInfo.m_vHitPosition;
+                    }
+                }
+            }
+        }
+        if (bPlaceablesClear && bCreaturesClear && bRoomClear)
+        {
+            return CAMERA_HIT_NONE;
+        }
+        if (!bPlaceablesClear)
+        {
+            fPlaceableDistance = fastmag(vStart - vPlaceableHit);
+        }
+        if (!bCreaturesClear)
+        {
+            fCreatureDistance = fastmag(vStart - vCreatureHit);
+        }
+        if (!bRoomClear)
+        {
+            fRoomDistance = fastmag(vStart - vRoomHit);
+        }
+        if (fPlaceableDistance < fCreatureDistance && fPlaceableDistance < fRoomDistance)
+        {
+            vHit = vPlaceableHit;
+            nHit = CAMERA_HIT_PLACEABLE;
+        }
+        else if (fCreatureDistance < fPlaceableDistance && fCreatureDistance < fRoomDistance)
+        {
+            vHit = vCreatureHit;
+            nHit = CAMERA_HIT_CREATURE;
+        }
+        else
+        {
+            vHit = vRoomHit;
+            nHit = CAMERA_HIT_ROOM;
+        }
+        return nHit;
+    }
+    return nHit;
+}
 
 // PC 0x0041BB90
 void CCutsceneCommandQueue::AddWaypoint(CObjectId oidWaypoint, float fTime)
@@ -1035,7 +1305,47 @@ CCutsceneCamera::~CCutsceneCamera()
     }
 }
 
-// TODO 0x0041C0A0 CCutsceneCamera::LoadCameraWaypoint(CObjectId, float, int, int)
+// PC 0x0041C0A0
+void CCutsceneCamera::LoadCameraWaypoint(CObjectId oidCameraWaypoint, float fTime, int bQueued, int bSmooth)
+{
+    if (m_fShakePitch != 0.0f || m_fShakeYaw != 0.0f)
+    {
+        Pan(m_fShakeYaw, 0.0f, FALSE, TRUE, FALSE);
+        Tilt(-m_fShakePitch, 0.0f, FALSE, FALSE);
+    }
+    if (bQueued)
+    {
+        m_pCommandQueue->AddWaypoint(oidCameraWaypoint, fTime);
+        return;
+    }
+    CGameObject* pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(oidCameraWaypoint);
+    if (pWaypoint->AsCCameraWaypoint())
+    {
+        ClearTarget(FALSE);
+        Stop();
+        Vector vDirection(0.0f, 0.0f, 0.0f);
+        pWaypoint->AsCCameraWaypoint();
+        vDirection = pWaypoint->AsCCameraWaypoint()->m_cPositional.m_vOrientation;
+        g_pExoSound->m_fMicDistance = pWaypoint->AsCCameraWaypoint()->m_fMicDistance;
+        MoveToPosition(pWaypoint->AsCCameraWaypoint()->m_cPositional.m_vPosition, 0.0f, fTime, FALSE, bSmooth);
+        vDirection = normalize(vDirection);
+        float fPitch = Pitch(vDirection) + 90.0f;
+        SetOrientation(YawPitchRoll(Yaw(vDirection), fPitch, 0.0f), fTime, FALSE);
+        float fFieldOfView = pWaypoint->AsCCameraWaypoint()->m_fFieldOfView;
+        if (fFieldOfView != m_pCamera->GetViewAngle())
+        {
+            SetZoom(pWaypoint->AsCCameraWaypoint()->m_fFieldOfView, fTime, FALSE, bSmooth);
+        }
+    }
+    if (m_fShakePitch != 0.0f || m_fShakeYaw != 0.0f)
+    {
+        Pan(-m_fShakeYaw, 0.0f, FALSE, TRUE, FALSE);
+        Tilt(m_fShakePitch, 0.0f, FALSE, FALSE);
+    }
+    m_nReserved524 = 0;
+    m_nDialogSide = 0;
+    m_oidReserved532 = CObjectId::INVALID_OID;
+}
 
 // PC 0x0041C310
 BOOL CCutsceneCamera::ValidateShot(const Vector& vPosition, const Vector& vTarget, CGameObject* pSpeaker, CGameObject* pListener, int nMode, unsigned int nCheck)

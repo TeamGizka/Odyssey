@@ -1150,7 +1150,7 @@ void CCameraCombat::GetCameraPosition(Vector& vPosition, Vector& vTarget)
         vPosition = ClipCamera(vPosition, vFocus);
         if (bAngleReset || (!m_nOrbitInput && !m_nOrbitAngle))
         {
-            if (m_pTransitionManager->m_nReserved4 == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA)
+            if (m_pTransitionManager->m_nPreviousCameraType == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA)
             {
                 m_vReserved232 = vTarget = m_pObject->GetPosition();
             }
