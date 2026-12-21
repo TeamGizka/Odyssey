@@ -65,6 +65,8 @@ int BindingActivated;
 HWND aurlitehwnd;
 CAurInternal* g_pLiteAurora;
 float GlobalTime;
+int MouseXold;
+int MouseYold;
 int MouseLeft;
 int MouseRight;
 static HWND hWnd;
@@ -72,6 +74,8 @@ HDC hDC;
 HINSTANCE g_hInstance;
 bool g_bReInitializing;
 int entertext;
+int MouseY;
+int MouseX;
 int aurlite;
 
 class Binding

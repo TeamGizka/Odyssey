@@ -43,7 +43,7 @@ float characterfadefar = 24.0f;
 int rendercollisionvolumes = 0;
 int enableselectors = 1;
 
-static MdlNodeTriMesh* aabb_mesh;
+static MdlNodeAABB* aabb_mesh;
 static CHitInfo* aabb_hitinfo;
 static int aabb_direction_heuristic = 0;
 
@@ -1391,6 +1391,17 @@ void Gob::SetShadowScale(float fScale)
 {
     m_fShadowScale = fScale;
 }
+// PC 0x005A15D0
+void Gob::BillBoard(Camera* pCamera)
+{
+    MdlNodeGob* pNode = m_pPartGob->m_pNode->AsMdlNodeGob();
+    Vector vCamera = cmul(pCamera->m_vPosition - m_vPosition, pNode->m_vBillBoardAxis);
+    float fRoll = Roll(m_qOrientation);
+    m_qOrientation = YawPitchRoll(Yaw(m_qOrientation), Pitch(m_qOrientation), 0.0f);
+    Quaternion qRotation = RotationArc(m_qOrientation.ydir(), vCamera);
+    m_qOrientation = qRotation * m_qOrientation;
+    m_qOrientation = YawPitchRoll(Yaw(m_qOrientation), Pitch(m_qOrientation), fRoll);
+}
 // PC 0x005A1810
 bool Gob::IsSelector()
 {
@@ -1616,6 +1627,30 @@ void MdlNodeLight::InternalDestructor()
         m_lstTextures[i] = 0;
     }
     MdlNode::InternalDestructor();
+}
+// PC 0x005A2D40
+void MdlNodeCloth::GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset)
+{
+    if (m_bReserved1A0)
+    {
+        unsigned long nBuffer;
+        nBuffer = D3DRender::RequestPool(0, m_nVertexCount * m_pVertexData->m_anStride[0], 0x42, 0, &nBuffer);
+        int nOffset = m_pVertexData->m_anOffset[0];
+        int nSize = m_nVertexCount * m_pVertexData->m_anStride[0];
+        void* pSource = D3DRender::LockPool(m_pModel->AsModel()->m_pnVertexPools[1], nOffset, nSize, 0x10);
+        void* pDest = D3DRender::LockPool(nBuffer, 0, 0, 0);
+        memcpy(pDest, pSource, m_nVertexCount * m_pVertexData->m_anStride[0]);
+        D3DRender::UnlockPool(m_pModel->AsModel()->m_pnVertexPools[1]);
+        D3DRender::UnlockPool(nBuffer);
+        *pnBuffer = nBuffer;
+        *pnOffset = 0;
+    }
+    else
+    {
+        m_bReserved1A0 = 1;
+        *pnBuffer = m_pModel->AsModel()->m_pnVertexPools[1];
+        *pnOffset = m_pVertexData->m_anOffset[0];
+    }
 }
 // PC 0x005A2E70
 Part* FindPart(Part* pPart, char* sName)
@@ -2057,6 +2092,33 @@ bool Gob::SetPartLocalMaterial(char* sPart, char* sMaterial)
     pMesh->SetLocalMaterial(pMaterial);
     return true;
 }
+// PC 0x005AA990
+void Gob::CalculateDistance(Camera* pCamera)
+{
+    Vector vMinimum(0.0f, 0.0f, 0.0f);
+    Vector vMaximum(0.0f, 0.0f, 0.0f);
+    Matrix matrix = (-pCamera->m_qOrientation * m_qOrientation).getmatrix();
+    GetRotatedAABB(matrix, m_vLooseBoundingBoxMinimum, m_vLooseBoundingBoxMaximum, vMinimum, vMaximum);
+    Vector vOffset = m_vPosition - pCamera->m_vPosition;
+    vOffset = -pCamera->m_qOrientation * vOffset;
+    vMinimum += vOffset;
+    vMaximum += vOffset;
+    if ((vMinimum.m_fZ < 0.0f && vMaximum.m_fZ > 0.0f) || (vMinimum.m_fZ > 0.0f && vMaximum.m_fZ < 0.0f))
+    {
+        m_fDistance = 0.0f;
+    }
+    else
+    {
+        float fNear = (float)fabs(vMinimum.m_fZ);
+        float fFar = (float)fabs(vMaximum.m_fZ);
+        m_fDistance = fNear < fFar ? fNear : fFar;
+    }
+    if (m_pBehavior && m_pBehavior->AsBehaviorAttach())
+    {
+        Gob* pParent = (Gob*)m_pBehavior->AsBehaviorAttach()->m_pParent.m_pObject;
+        pParent->CalculateDistance(pCamera);
+    }
+}
 // PC 0x005AACF0
 void Gob::CalculateLOD()
 {
@@ -2327,6 +2389,25 @@ void MdlNode::DestructorDispatch()
         break;
     }
 }
+// PC 0x005ABA50
+MdlNodeTriMesh_PostProcess::~MdlNodeTriMesh_PostProcess()
+{
+    m_lPositions.SetSize(0);
+    m_lNormals.SetSize(0);
+    m_lTextureCoordinates0.SetSize(0);
+    m_lTextureCoordinates1.SetSize(0);
+    m_lTextureCoordinates2.SetSize(0);
+    m_lTextureCoordinates3.SetSize(0);
+    m_lColors.SetSize(0);
+    m_lFaces.SetSize(0);
+    m_lVertexAlphas.SetSize(0);
+
+    for (int i = 0; i < m_lstVertices.m_nCount; i++)
+    {
+        delete m_lstVertices[i];
+    }
+    m_lstVertices.SetSize(0);
+}
 // PC 0x005ABCC0
 MdlNodeLight::~MdlNodeLight()
 {
@@ -2345,6 +2426,51 @@ MdlNodeLight::~MdlNodeLight()
 MdlNodeTriMesh_PostProcess::MdlNodeTriMesh_PostProcess()
 {
     m_nTexIndexFlags = 0;
+}
+// PC 0x005ABF00
+void MdlNodeTriMesh_PostProcess::ConsolidateAsciiFaces()
+{
+    int nFaces = m_lFaces.m_nCount;
+    if (m_lTextureCoordinates0.m_nCount)
+    {
+        SetHasTexIndices(0);
+    }
+    if (m_lTexIndices1.m_nCount)
+    {
+        for (int i = 0; i < nFaces; i++)
+        {
+            Vector& vIndices = m_lTexIndices1[i];
+            MaxFace_PostProcess& face = m_lFaces[i];
+            int anIndices[3] = { (int)vIndices.m_fX, (int)vIndices.m_fY, (int)vIndices.m_fZ };
+            face.SetTexIndices(1, anIndices);
+        }
+        SetHasTexIndices(1);
+    }
+    if (m_lTexIndices2.m_nCount)
+    {
+        for (int i = 0; i < nFaces; i++)
+        {
+            Vector& vIndices = m_lTexIndices2[i];
+            MaxFace_PostProcess& face = m_lFaces[i];
+            int anIndices[3] = { (int)vIndices.m_fX, (int)vIndices.m_fY, (int)vIndices.m_fZ };
+            face.SetTexIndices(2, anIndices);
+        }
+        SetHasTexIndices(2);
+    }
+    if (m_lTexIndices3.m_nCount)
+    {
+        for (int i = 0; i < nFaces; i++)
+        {
+            Vector& vIndices = m_lTexIndices3[i];
+            MaxFace_PostProcess& face = m_lFaces[i];
+            int anIndices[3] = { (int)vIndices.m_fX, (int)vIndices.m_fY, (int)vIndices.m_fZ };
+            face.SetTexIndices(3, anIndices);
+        }
+        SetHasTexIndices(3);
+    }
+    m_lTexIndices1.SetSize(0);
+    m_lTexIndices2.SetSize(0);
+    m_lTexIndices3.SetSize(0);
 }
 // PC 0x005AC530
 MdlNodeAnim::~MdlNodeAnim()
@@ -2598,6 +2724,17 @@ void Gob::SetLightPriority(int nPriority)
     {
         lLights[i]->m_nPriority = nPriority;
     }
+}
+// PC 0x005ADEC0
+void PartAABB::GetTrianglesInCapsule(const Vector& vStart, const Vector& vEnd, float fRadius, List<int>& lstTriangles)
+{
+    aabb_direction_heuristic = 0;
+    aabb_mesh = m_pNode->AsMdlNodeAABB();
+    aabb_direction_heuristic |= (1 << (vStart.m_fX < vEnd.m_fX ? AABB::POSITIVE_X : AABB::NEGATIVE_X));
+    aabb_direction_heuristic |= (1 << (vStart.m_fY < vEnd.m_fY ? AABB::POSITIVE_Y : AABB::NEGATIVE_Y));
+    aabb_direction_heuristic |= (1 << (vStart.m_fZ < vEnd.m_fZ ? AABB::POSITIVE_Z : AABB::NEGATIVE_Z));
+    Vector vDirection = fastnormalize(vEnd - vStart);
+    aabb_mesh->GetTrianglesInCapsule(aabb_mesh->m_pAABBTree, vStart, vEnd, vDirection, fRadius, lstTriangles);
 }
 // PC 0x005ADFB0
 static void findallmaterials(Part* pPart, List<CBaseMaterial*>& lMaterials)

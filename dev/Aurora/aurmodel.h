@@ -773,6 +773,8 @@ public:
     MdlNodeAABB(char* sName);
     Part* InternalCreateInstance();
     ~MdlNodeAABB();
+    void GetTrianglesInCapsule(AABB* pNode, const Vector& vStart, const Vector& vEnd, const Vector& vDirection,
+                               float fRadius, List<int>& lstTriangles);
     void InternalParseField(char* szField);
     void CreateCPUData();
 
