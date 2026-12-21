@@ -1072,7 +1072,7 @@ CGuiManager::~CGuiManager()
     }
     while (m_lPanels.num > 0)
     {
-        CGuiPanel* pPanel = m_lPanels.element[0];
+        CGuiPanel* pPanel = m_lPanels[0];
         RemovePanel(pPanel);
         DeletePanel(pPanel);
         delete pPanel;

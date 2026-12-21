@@ -138,7 +138,8 @@ void CInterpManager::AddOrReplace(CInterpNodeBase* pNode)
     }
     else
     {
-        for (int i = m_lNodes.num - 1; i >= 0; i--)
+        int i = m_lNodes.num - 1;
+        while (i >= 0)
         {
             CInterpNodeBase* pOldNode = m_lNodes[i];
             if (pOldNode->GetDataPointer() == pData && pOldNode->GetSetFunction() == pSetFunction)
@@ -146,6 +147,7 @@ void CInterpManager::AddOrReplace(CInterpNodeBase* pNode)
                 m_lNodes.DelIndex(i);
                 delete pOldNode;
             }
+            i--;
         }
     }
     m_lNodes.Add(pNode);

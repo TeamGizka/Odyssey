@@ -241,7 +241,7 @@ void CPanelWorldMap::OnSetDefaultArea(CGuiControl* pControl, long nParam)
                 if (m_lMapNotes[nIndex].m_bEnabled)
                 {
                     if (m_nCurrentMapNote >= 0 && m_nCurrentMapNote < m_lMapNotes.num &&
-                        m_lMapNotes[m_nCurrentMapNote].m_bEnabled)
+                        m_lMapNotes.element[m_nCurrentMapNote].m_bEnabled)
                     {
                         nIndex = m_nCurrentMapNote;
                     }
@@ -1066,9 +1066,9 @@ void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
     for (nNote = 0; nNote < (unsigned int)lCreatures.num; nNote++)
     {
         int nLabel = lWaypoints.num + nNote;
-        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_CREATURE, lCreatures[nNote], TRUE);
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_CREATURE, lCreatures.element[nNote], TRUE);
         m_lMapNotes[nLabel].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
-        m_lMapNotes[nLabel].m_nUserData = lCreatures[nNote];
+        m_lMapNotes.element[nLabel].m_nUserData = lCreatures[nNote];
         CGuiExtent cExtent = m_lblMapNote.m_cExtent;
         cExtent.m_nLeft = (int)pObject->AsCCreature()->m_cPositional.m_vPosition.m_fX;
         cExtent.m_nTop = (int)pObject->AsCCreature()->m_cPositional.m_vPosition.m_fY;
@@ -1254,7 +1254,7 @@ void CPanelWorldMap::SetCurrentMapNote(int nMapNote)
         m_lblText.m_bEnabled = TRUE;
         CGuiExtent cNote = m_lMapNotes[nMapNote].m_cExtent;
         CExoLocString lsName;
-        unsigned int nIndex = m_lMapNotes[nMapNote].m_nUserData;
+        unsigned int nIndex = m_lMapNotes.element[nMapNote].m_nUserData;
         unsigned int nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag(m_lAreas[m_nCurrentArea]->m_sTag);
         if (nMapNote >= m_nNumWaypointNotes)
         {

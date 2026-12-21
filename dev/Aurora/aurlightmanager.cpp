@@ -179,18 +179,15 @@ void LightManager::FadeLightInOut(PartLight** ppLight, float* pfAlpha, PartLight
         *pfAlpha = fAlpha;
         return;
     }
+    if (((MdlNodeLight*)pLight->m_pNode->AsMdlNodeLight())->m_bFadingLight)
+    {
+        *pfAlpha -= fTimeStep * fFadeRate;
+        if (*pfAlpha > 0.0f)
+            return;
+    }
     else
     {
-        if (((MdlNodeLight*)pLight->m_pNode->AsMdlNodeLight())->m_bFadingLight)
-        {
-            *pfAlpha -= fTimeStep * fFadeRate;
-            if (*pfAlpha > 0.0f)
-                return;
-        }
-        else
-        {
-            *pfAlpha = 0.0f;
-        }
+        *pfAlpha = 0.0f;
     }
 
     *ppLight = pNewLight;

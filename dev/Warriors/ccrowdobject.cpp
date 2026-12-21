@@ -528,7 +528,8 @@ Vector CCrowdVehicle::SteerStop(int nReason)
     {
         m_fStateTime -= g_pAppBase->m_fElapsed;
     }
-    Vector vSteer(0.0f, 0.0f, 0.0f);
+    Vector vSteer;
+    vSteer = Vector(0.0f, 0.0f, 0.0f);
     vSteer.m_fZ = 0.0f;
     return vSteer;
 }
@@ -727,7 +728,6 @@ void CCrowdObject::Init()
     m_nActivityLevel = 0;
 }
 
-//
 //
 //
 //

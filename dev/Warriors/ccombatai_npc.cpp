@@ -3287,7 +3287,7 @@ void CCombatAIQueue::SendNextElementToCombatAnimationSystem(CCreature* pCreature
             break;
         case COMBATAI_ELEMENT_BLOCK:
         {
-            int nMove = m_lElements[m_lElements.num - 1].m_nMove;
+            int nMove = m_lElements.element[m_lElements.num - 1].m_nMove;
             if (nMove == COMBATAI_EVADE_FORWARD || nMove == COMBATAI_EVADE_BACK || nMove == COMBATAI_EVADE_LEFT || nMove == COMBATAI_EVADE_RIGHT)
             {
                 pCombatAI->QueueEvasion(m_lElements[m_lElements.num - 1].m_nMove);

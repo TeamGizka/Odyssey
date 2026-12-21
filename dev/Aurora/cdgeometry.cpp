@@ -427,7 +427,8 @@ float DistSegParallelogram(const Vector& vStart, const Vector& vEnd,
         pParClosest = &vSegClosest;
     }
 
-    Vector vSegment = vEnd - vStart;
+    Vector vSegment;
+    vSegment = vEnd - vStart;
     float fDenominator = vSegment * vNormal;
     if (fDenominator != 0.0f)
     {

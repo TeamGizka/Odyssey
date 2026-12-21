@@ -1429,7 +1429,7 @@ void CPanelCharacterSelect::OnSelectButton(CGuiControl* pControl, long nParam)
             m_lPlayers[m_nCurrentPlayer]->m_nSelectable)
         {
             m_pManager->PlayGuiSound(0);
-            CCharacterSelectPlayer* pPlayer = m_lPlayers[m_nCurrentPlayer];
+            CCharacterSelectPlayer* pPlayer = m_lPlayers.element[m_nCurrentPlayer];
             CExoString sName = g_pExoBase->GetTlkTable()->GetSimpleString(pPlayer->m_nNameStrRef, TRUE, FALSE);
             if (E3 != BUILDTYPE_E3 && !Kiosk)
             {

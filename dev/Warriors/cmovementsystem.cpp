@@ -345,7 +345,8 @@ int CMovementSystem::MoveExplore(CMoveData& cMoveData)
                     fYaw = fAngle * RAD_TO_DEG + fYaw;
                 }
             }
-            Quaternion qFacing = YawPitchRoll(fYaw, fPitch, 0.0f);
+            Quaternion qFacing;
+            qFacing = YawPitchRoll(fYaw, fPitch, 0.0f);
             vFacing = qFacing * yaxis;
         }
     }

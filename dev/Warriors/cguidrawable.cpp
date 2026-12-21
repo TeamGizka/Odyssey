@@ -2854,7 +2854,7 @@ int CGuiScene::RemoveModel(int nModel, int bDestroy)
     {
         return 0;
     }
-    CAurObject* pModel = m_lModels.element[nModel];
+    CAurObject* pModel = m_lModels[nModel];
     m_lModels.DelIndex(nModel);
     if (bDestroy != 0 && pModel != NULL)
     {

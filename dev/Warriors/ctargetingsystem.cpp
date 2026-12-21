@@ -258,7 +258,8 @@ void CTargetingSystem::CheckForChangesInStatus()
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     unsigned int nArea = pCampaign->GetActiveArea()->GetId().GetIndex();
     unsigned int nIndex = 0;
-    for (CCreature* pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex); pCreature; pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex))
+    CCreature* pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, nIndex);
+    while (pCreature)
     {
         if (pCreature->m_cTargetingSystem.m_bCombatCookie)
         {
@@ -272,6 +273,7 @@ void CTargetingSystem::CheckForChangesInStatus()
         {
             pCreature->m_cTargetingSystem.VerifyTargetClass(TRUE);
         }
+        pCreature = (CCreature*)pCampaign->GetElementAt(nArea, OBJECT_TYPE_CREATURE, ++nIndex);
     }
 }
 
@@ -606,7 +608,8 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
                     int nParticipants = pArea->m_pCombatAreaInfo->m_lParticipants.num;
                     for (int nParticipant = 0; nParticipant < nParticipants; nParticipant++)
                     {
-                        CObjectId oidParticipant = pArea->m_pCombatAreaInfo->GetParticipant(nParticipant);
+                        CObjectId oidParticipant;
+                        oidParticipant = pArea->m_pCombatAreaInfo->GetParticipant(nParticipant);
                         CCreature* pCreature = pCampaign->GetCreature(oidParticipant);
                         if (pCreature && pCreature != m_pCreature)
                         {

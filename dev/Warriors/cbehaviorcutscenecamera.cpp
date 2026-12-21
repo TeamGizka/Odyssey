@@ -147,8 +147,8 @@ Vector CCutsceneCamera::GetIdealTargetPosition(CGameObject* pTarget, CGameObject
             {
                 vTarget2.m_fZ += CREATURE_HEAD_HEIGHT;
             }
-            Vector vBetween;
-            vBetween = vTarget2 - vTarget;
+            Vector vBetween = vTarget2 - vTarget;
+
             float fDistance = magnitude(vBetween);
             vPosition = fDistance * normalize(vBetween) * 0.5f + vTarget;
         }
@@ -1834,7 +1834,8 @@ int CCutsceneCamera::Control(float fTimeStep)
     else
     {
         Vector vCamera = m_pCamera->GetPosition();
-        Vector vFocus = m_pCamera->AsCAurObject()->GetScene()->GetClosestVisibleObjectToObject(m_pCamera->AsCAurObject())->GetPosition();
+        Vector vFocus;
+        vFocus = m_pCamera->AsCAurObject()->GetScene()->GetClosestVisibleObjectToObject(m_pCamera->AsCAurObject())->GetPosition();
         m_pCamera->AsCAurObject()->GetScene()->SetSceneFocus(vFocus);
     }
 

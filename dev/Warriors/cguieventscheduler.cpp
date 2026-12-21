@@ -222,16 +222,17 @@ void CGuiEventScheduler::AddEventFade(float fFrom, float fTo, float fStep, float
         {
             fStep *= -1.0f;
         }
-        float fTime = fNow + fDelay;
         float fAlpha = fFrom;
+        float fTime = fNow + fDelay;
         float fStepTime = (fEnd - fTime) / (unsigned int)(fDelta / fStep);
-        for (; fTime < fEnd; fTime += fStepTime)
+        while (fTime < fEnd)
         {
             CGuiEventScheduleAlphaData* pFade = new CGuiEventScheduleAlphaData;
             pFade->m_fAlpha = fAlpha;
             pFade->m_fTime = fTime;
             m_lFadeEvents.Add(pFade);
             fAlpha += fStep;
+            fTime += fStepTime;
         }
     }
 
@@ -453,7 +454,6 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
 }
 
 ///
-//
 //
 //
 //

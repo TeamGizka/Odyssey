@@ -1317,7 +1317,7 @@ int CEffectListHandler::OnApplyEffectTransform(CGameObject* pObject, CGameEffect
         g_pRules->m_p2DArrays->Get2DA(TWODA_TRANSFORMATION)->GetINTEntry(nRow, "EndFlareEffect", &nEndFlareEffect);
         if (nEndFlareEffect > 0)
         {
-            pCreature->VisualEffect_Create((unsigned short)nEndFlareEffect, TRUE, EFFECT_LOD_NEVER, 0, 0, (unsigned long)-1, CExoString("Root"), CExoString("Root"), Vector(0.0f, 0.0f, 0.0f));
+            pCreature->VisualEffect_Create((unsigned short)nEndFlareEffect, TRUE, EFFECT_LOD_NEVER, 0, 0, (unsigned long)-1, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
             CFloatyManager().ShowAllElements(TRUE, TRANSFORMATION_HIDE_REASON);
         }
 
@@ -2181,7 +2181,8 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
             }
             int bIncludeCaster = 0;
             pTable->GetINTEntry(nRow, "IncludeCaster", &bIncludeCaster);
-            for (int nTarget = 0; nTarget < lTargets.num; nTarget++)
+            int nTarget = 0;
+            while (nTarget < lTargets.num)
             {
                 if (bIncludeCaster || lTargets[nTarget] != pEffect->m_oidCreator)
                 {
@@ -2250,6 +2251,7 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
                         }
                     }
                 }
+                nTarget++;
             }
         }
     }
@@ -2850,8 +2852,6 @@ int CEffectListHandler::OnRemoveEffectResurrection(CGameObject* pObject, CGameEf
     return DELETE_EFFECT;
 }
 
-//
-//
 //
 //
 //

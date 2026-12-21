@@ -1078,7 +1078,8 @@ CWalkToPoint* CArtPlaceable::GetNearestWalkTo(Vector vPosition)
     {
         CWalkToPoint* pWalkTo = pMesh->GetWalkTo(i);
         Vector vWalkTo = pWalkTo->GetWorldPosition(m_cAnimBase.GetPosition(), m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetOrientation());
-        Vector vDelta = vWalkTo - vPosition;
+        Vector vDelta;
+        vDelta = vWalkTo - vPosition;
         float fDistance = vDelta.m_fZ * vDelta.m_fZ + vDelta.m_fY * vDelta.m_fY + vDelta.m_fX * vDelta.m_fX;
         if (fDistance <= fNearest)
         {
@@ -1138,7 +1139,6 @@ void CArtPlaceable::AnimateCreature(CCreature* pCreature, int nUse)
             break;
     }
 }
-//
 //
 //
 //

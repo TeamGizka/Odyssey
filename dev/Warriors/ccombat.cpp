@@ -841,10 +841,11 @@ void CProbabilityModifiers::LoadProbabilityModifiers()
         }
         nIndex = 0;
     }
-    if (p2DA)
+    if (!(p2DA))
     {
-        delete p2DA;
+        return;
     }
+    delete p2DA;
 }
 
 // PC 0x004358C0

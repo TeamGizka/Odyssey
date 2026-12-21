@@ -2590,7 +2590,7 @@ unsigned long CGameObject_AI::AIActionSpeakStrRef(CAIActionNode* pNode)
     if (pPlayer)
     {
         float fDuration;
-        DisplayFloatingText(lsText, pPlayer->m_oidSelf.m_nId, pPlayer->GetGender(), CExoString(""), FALSE, fDuration, TRUE, TRUE, TRUE, TRUE, FALSE);
+        DisplayFloatingText(lsText, pPlayer->m_oidSelf.m_nId, pPlayer->GetGender(), "", FALSE, fDuration, TRUE, TRUE, TRUE, TRUE, FALSE);
     }
     return CGameObject::ACTION_COMPLETE;
 }

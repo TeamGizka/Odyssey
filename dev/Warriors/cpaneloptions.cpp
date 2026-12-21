@@ -1965,7 +1965,7 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
     {
         CExoString sName(sScreen);
         sName = sName + CExoString(nScreen + 1);
-        InitControl(m_lScreens[nScreen], sName, TRUE);
+        InitControl(m_lScreens.element[nScreen], sName, TRUE);
     }
     StopLoadFromLayout();
 
@@ -5242,7 +5242,7 @@ CPanelOptionsControl::CPanelOptionsControl(CManagerWarriors* pManager)
         pLabel->SetExtent(cLabelExtent);
         pLabel->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsControl::OnControlSelect);
         pLabel->m_cText.m_cParams.SetAlignment((pLabel->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
-        lLabels[nIndex] = pLabel;
+        lLabels.element[nIndex] = pLabel;
         if (nIndex < lToggles.num)
         {
             CGuiLabel* pToggle = new CGuiLabel();

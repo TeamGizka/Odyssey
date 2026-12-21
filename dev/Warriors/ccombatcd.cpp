@@ -1006,7 +1006,8 @@ void CCombatCD::ApplyAllDamageEffects(int nIndex, CCombatCDElement* pElements, c
 // PC 0x00446BD0
 void CCombatCD::DoImpact(int nIndex, int nPart, CCombatCDElement* pElements)
 {
-    Vector vPosition(0.0f, 0.0f, 0.0f);
+    Vector vPosition;
+    vPosition = Vector(0.0f, 0.0f, 0.0f);
     CCdParallelogram cParallelogram;
     cParallelogram.m_vVertices[0] = Vector(0.0f, 0.0f, 0.0f);
     cParallelogram.m_vVertices[1] = Vector(0.0f, 0.0f, 0.0f);
@@ -1047,7 +1048,8 @@ void CCombatCD::DoImpact(int nIndex, int nPart, CCombatCDElement* pElements)
             cParallelogram = pLozenge->m_Parallelogram;
             Vector vSide1 = cParallelogram.GetVertex(0) - cParallelogram.GetVertex(1);
             Vector vSide2 = cParallelogram.GetVertex(1) - cParallelogram.GetVertex(2);
-            Vector vNormal = cross(vSide2, vSide1);
+            Vector vNormal;
+            vNormal = cross(vSide2, vSide1);
             fFacing = normalize(pAttacker->m_cPositional.m_vPosition - pTarget->m_cPositional.m_vPosition) * pTarget->m_cPositional.m_vOrientation;
         }
         else

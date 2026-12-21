@@ -1,9 +1,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  cpanelstore.cpp
-//
 //  The store: the player's goods against the merchant's.
 ///////////////////////////////////////////////////////////////////////////////
-
 #include <windows.h>
 #include "exobase.h"
 #include "exoresman.h"
@@ -21,18 +19,14 @@
 #include "cgem.h"
 #include "crules.h"
 #include "cwartlktable.h"
-
 // The columns of items.2da
 #define ITEMS_COLUMN_CATEGORY       2
 #define ITEMS_COLUMN_ICON           5
 #define ITEMS_COLUMN_NAME           6
-
 // An item count that stands for all of them
 #define ITEM_COUNT_ALL              0xFF
-
 // The table of the styles
 #define TWODA_STYLES                43
-
 // PC 0x00585E00
 CPanelStore::CPanelStore(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
@@ -124,7 +118,6 @@ CPanelStore::CPanelStore(CManagerWarriors* pManager)
     m_nSelectedItem = -1;
     m_nSellPrice = 0;
 }
-
 // PC 0x00585410
 void CPanelStore::OnSelectStoreButton(CGuiControl* pControl, long nParam)
 {
@@ -176,7 +169,6 @@ void CPanelStore::OnSelectStoreButton(CGuiControl* pControl, long nParam)
         }
     }
 }
-
 // PC 0x005831D0
 void CPanelStore::OnEnter(CGuiControl* pControl, long nParam)
 {
@@ -222,13 +214,11 @@ void CPanelStore::OnEnter(CGuiControl* pControl, long nParam)
         m_pManager->AsWarriorsManager()->SetHelpBarText("");
     }
 }
-
 // PC 0x00583380
 void CPanelStore::OnExit(CGuiControl* pControl, long nParam)
 {
     m_pManager->AsWarriorsManager()->SetHelpBarText("");
 }
-
 // PC 0x00585DC0
 void CPanelStore::OnB(CGuiControl* pControl, long nParam)
 {
@@ -242,14 +232,12 @@ void CPanelStore::OnB(CGuiControl* pControl, long nParam)
         m_pStore->CloseStore();
     }
 }
-
 // PC 0x00585D90
 void CPanelStore::OnY(CGuiControl* pControl, long nParam)
 {
     m_eMode = (eStoreMode)(m_eMode == STORE_MODE_SELL);
     SetMode(m_eMode, 0.25f);
 }
-
 // PC 0x00583AB0
 void CPanelStore::OnExitButton(CGuiControl* pControl, long nParam)
 {
@@ -259,7 +247,6 @@ void CPanelStore::OnExitButton(CGuiControl* pControl, long nParam)
     }
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
 }
-
 // PC 0x005833F0
 void CPanelStore::OnListUp(CGuiControl* pControl, long nParam)
 {
@@ -272,7 +259,6 @@ void CPanelStore::OnListUp(CGuiControl* pControl, long nParam)
         m_lbStoreItems.HandleInputEvent(GUIEVENT_UP, nParam);
     }
 }
-
 // PC 0x00583440
 void CPanelStore::OnListDown(CGuiControl* pControl, long nParam)
 {
@@ -285,7 +271,6 @@ void CPanelStore::OnListDown(CGuiControl* pControl, long nParam)
         m_lbStoreItems.HandleInputEvent(GUIEVENT_DOWN, nParam);
     }
 }
-
 // PC 0x005837D0
 void CPanelStore::OnPageUp(CGuiControl* pControl, long nParam)
 {
@@ -294,7 +279,6 @@ void CPanelStore::OnPageUp(CGuiControl* pControl, long nParam)
         m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_UP, nParam);
     }
 }
-
 // PC 0x00583810
 void CPanelStore::OnPageDown(CGuiControl* pControl, long nParam)
 {
@@ -303,7 +287,6 @@ void CPanelStore::OnPageDown(CGuiControl* pControl, long nParam)
         m_lbDesc.HandleInputEvent(GUIEVENT_PAGE_DOWN, nParam);
     }
 }
-
 // PC 0x00585690
 void CPanelStore::OnSelectInvButton(CGuiControl* pControl, long nParam)
 {
@@ -360,7 +343,6 @@ void CPanelStore::OnSelectInvButton(CGuiControl* pControl, long nParam)
         }
     }
 }
-
 // PC 0x00583690
 void CPanelStore::OnRStick(CGuiControl* pControl, long nParam)
 {
@@ -373,13 +355,11 @@ void CPanelStore::OnRStick(CGuiControl* pControl, long nParam)
         m_lbDesc.HandleInputEvent(GUIEVENT_UP, 1);
     }
 }
-
 // PC 0x00583490
 void CPanelStore::SetGold()
 {
     m_lblPlayerSilver.m_cText.m_cParams.SetText(CExoString((int)g_pAppBase->GetCampaign()->GetPlayerCreature()->GetMoney()));
 }
-
 // PC 0x00585910
 void CPanelStore::SetMode(eStoreMode eMode, float fDelay)
 {
@@ -450,7 +430,6 @@ void CPanelStore::SetMode(eStoreMode eMode, float fDelay)
     float fHalfDelay = fDelay * 0.5f;
     m_lbDesc.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.1f, fHalfDelay + fHalfDelay, fDelay, GUI_EVENT_TYPE_APPEND);
 }
-
 // PC 0x00583850
 CPanelStore::~CPanelStore()
 {
@@ -464,7 +443,6 @@ CPanelStore::~CPanelStore()
         g_pAppBase->GetGuiManager()->DeletePanel(PANEL_HELP_BAR);
     }
 }
-
 // PC 0x00583AE0
 void CPanelStore::SetStore(CStore* pStore)
 {
@@ -506,7 +484,6 @@ void CPanelStore::SetStore(CStore* pStore)
         }
     }
 }
-
 // PC 0x00584C20
 void CPanelStore::SetPlayerInventoryItems()
 {
@@ -557,7 +534,7 @@ void CPanelStore::SetPlayerInventoryItems()
     {
         int nGemId = pPlayer->m_lGemRepository[nGem]->m_nGemId;
         EXOASSERT(nGemId >= 0 && nGemId < lGemShown.num);
-        if (lGemShown[nGemId] == 0)
+        if (lGemShown.element[nGemId] == 0)
         {
             lGemShown[nGemId] = 1;
             int nCount = g_pAppBase->GetCampaign()->GetPlayerCreature()->CountGemsOfType(nGemId);
@@ -942,6 +919,29 @@ void CPanelStore::OnSellConfirmation(CGuiControl* pControl, long nParam)
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

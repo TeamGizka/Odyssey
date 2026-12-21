@@ -428,17 +428,14 @@ void CGameObject_SoundSource::UpdateMaxDistance(float fMaxDistance)
 // PC 0x004E36C0
 void CGameObject_SoundSource::AddSoundCue(CSoundCue* pCue)
 {
-    unsigned int i;
-    for (i = 0; i < (unsigned int)m_lSoundCues.num; i++)
+    unsigned int i = 0;
+    while (i < m_lSoundCues.num && m_lSoundCues[i] != NULL)
     {
-        if (m_lSoundCues[i] == NULL)
-        {
-            break;
-        }
+        i++;
     }
 
     pCue->m_nSourceIndex = i;
-    if (i >= (unsigned int)m_lSoundCues.num)
+    if (i >= m_lSoundCues.num)
     {
         m_lSoundCues.Add(pCue);
     }

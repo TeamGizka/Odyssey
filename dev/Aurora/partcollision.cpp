@@ -325,7 +325,8 @@ void PartCollisionCapsule::UpdatePos()
     Quaternion qOrientation;
     float fScale = GetObjectScale();
     GetWorld(vPosition, qOrientation);
-    Vector vStart = (qOrientation * m_pNode->AsMdlNodeCollisionCapsule()->m_vPointA) * fScale + vPosition;
+    Vector vStart;
+    vStart = (qOrientation * m_pNode->AsMdlNodeCollisionCapsule()->m_vPointA) * fScale + vPosition;
     Vector vEnd = (qOrientation * m_pNode->AsMdlNodeCollisionCapsule()->m_vPointB) * fScale + vPosition;
     Vector vOldCenter = (m_vEnd2 + m_vCenter) / 2.0f;
     Vector vNewCenter = (vEnd + vStart) / 2.0f;
@@ -498,7 +499,8 @@ void PartCollisionLozenge::UpdatePos()
     Vector vPosition(0.0f, 0.0f, 0.0f);
     Quaternion qOrientation;
     float fScale = GetObjectScale();
-    Vector vOldCenter = m_Parallelogram.GetVertex(0) + m_Parallelogram.GetVertex(2);
+    Vector vOldCenter;
+    vOldCenter = m_Parallelogram.GetVertex(0) + m_Parallelogram.GetVertex(2);
     GetWorld(vPosition, qOrientation);
     vCorner = (qOrientation * m_pNode->AsMdlNodeCollisionLozenge()->m_vPointA) * fScale + vPosition;
     vSide1 = (qOrientation * m_pNode->AsMdlNodeCollisionLozenge()->m_vPointB) * fScale + vPosition;

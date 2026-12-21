@@ -64,7 +64,8 @@ BOOL CTriggerGeometry::Load(CResGFF* pRes, CResStruct* pStruct)
         if (!pRes->GetListElement(&cVertex, &cList, i))
             return FALSE;
         BOOL bSuccess;
-        Vector vVertex = pRes->ReadFieldVector(&cVertex, "Vertex", bSuccess, Vector());
+        Vector vVertex;
+        vVertex = pRes->ReadFieldVector(&cVertex, "Vertex", bSuccess, Vector());
         m_pVertices[i] = vVertex;
         if (vVertex.m_fX < m_fMinX)
             m_fMinX = vVertex.m_fX;

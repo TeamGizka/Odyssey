@@ -54,7 +54,7 @@ void CGameObject_Effects::Clean()
 
     while (m_lPendingEffects.num > 0)
     {
-        CGameEffect* pEffect = m_lPendingEffects.element[0];
+        CGameEffect* pEffect = m_lPendingEffects[0];
         m_lPendingEffects.DelIndex(0);
         delete pEffect;
     }
@@ -62,7 +62,7 @@ void CGameObject_Effects::Clean()
 
     while (m_lDelayedEffects.num > 0)
     {
-        CGameEffect* pEffect = m_lDelayedEffects.element[0];
+        CGameEffect* pEffect = m_lDelayedEffects[0];
         m_lDelayedEffects.DelIndex(0);
         delete pEffect;
     }
@@ -491,7 +491,7 @@ void CGameObject_Effects::UpdateEffectList(unsigned long nCalendarDay, unsigned 
             continue;
         }
 
-        CGameEffect* pEffect = m_lDelayedEffects.element[i];
+        CGameEffect* pEffect = m_lDelayedEffects[i];
         if (HasDelayExpired(pEffect))
         {
             if (i < m_lDelayedEffects.num)

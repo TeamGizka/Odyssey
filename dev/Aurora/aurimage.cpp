@@ -320,7 +320,8 @@ void ImageFillAlpha(unsigned char* pImage, int nWidth, int nHeight, int nBPP,
                 vPixel.m_fY = fPixelGreen / 255.0f;
                 vPixel.m_fZ = fPixelBlue / 255.0f;
                 float fAlpha = fPixelAlpha / 255.0f;
-                Vector vResult = fAlpha * vPixel + (1.0f - fAlpha) * vColor;
+                Vector vResult;
+                vResult = fAlpha * vPixel + (1.0f - fAlpha) * vColor;
                 int nRed, nGreen, nBlue;
                 roundToInt(nRed, vResult.m_fX * 255.0f);
                 roundToInt(nGreen, vResult.m_fY * 255.0f);

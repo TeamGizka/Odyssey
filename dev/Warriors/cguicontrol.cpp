@@ -3125,10 +3125,10 @@ void CGuiListBox::OrganizeUnequal()
         nTop -= m_lItems[nItem]->m_cExtent.m_nHeight + m_nPadding;
         cItem.m_nHeight = m_lItems[nItem]->m_cExtent.m_nHeight;
         cItem.m_nTop = nTop;
-        m_lItems[nItem]->SetExtent(cItem);
+        m_lItems.element[nItem]->SetExtent(cItem);
     }
     int nNext = m_nPadding + m_lItems[nAnchor]->m_cExtent.m_nTop +
-                m_lItems[nAnchor]->m_cExtent.m_nHeight;
+                m_lItems.element[nAnchor]->m_cExtent.m_nHeight;
     for (nItem = nAnchor + 1; nItem < nCount; nItem++)
     {
         int nHeight = m_lItems[nItem]->m_cExtent.m_nHeight;
@@ -4268,7 +4268,7 @@ void CGuiListBox::Draw(float fElapsed)
                     nTop < m_cItemExtent.m_nHeight &&
                     (!m_bClipItems || nTop >= 0))
                 {
-                    m_lItems[i]->Draw(fElapsed);
+                    m_lItems.element[i]->Draw(fElapsed);
                 }
             }
         }

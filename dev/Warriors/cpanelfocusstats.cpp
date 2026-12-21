@@ -101,7 +101,7 @@ void CPanelFocusStats::InitStats()
             cButton.m_nUserData = nDescription;
             AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelFocusStats::OnStatButton);
             sName = sLabel + CExoString(nStat);
-            InitControl(m_lValues[nStat], sName, TRUE);
+            InitControl(m_lValues.element[nStat], sName, TRUE);
             m_lValues[nStat].m_cText.m_cParams.SetText(CExoString(nStatFocus));
             if (nStat == 0)
             {

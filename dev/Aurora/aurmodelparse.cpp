@@ -1784,7 +1784,8 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
             if (pLightMap != 0)
             {
                 List<int> lstOffsets;
-                for (sField = AurResGetNextLine(); sField != 0; sField = AurResGetNextLine())
+                sField = AurResGetNextLine();
+                while (sField != 0)
                 {
                     while (*sField == ' ' || *sField == '\t')
                         ++sField;
@@ -1793,6 +1794,7 @@ void MdlNodeTriMesh::InternalParseField(char* sField)
                     if (stricmp("texture1", firstword(sField)) == 0)
                         Parse(sField + 8, sTexture);
                     strcpy(m_sTexture1, sTexture);
+                    sField = AurResGetNextLine();
                 }
                 AurResFree(pLightMap, 0);
                 if (lstTextureCoordinates1.m_nCount * 4 == lstOffsets.m_nCount)

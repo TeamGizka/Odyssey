@@ -783,7 +783,8 @@ Vector CCameraKingdom::GetCameraPosition(Vector vPosition, int bInstant)
     }
     m_bClipped = FALSE;
     vCamera.m_fZ = GetDesiredCameraHeight(vCamera, TRUE);
-    Vector vClipped = ClipCamera(vCamera);
+    Vector vClipped;
+    vClipped = ClipCamera(vCamera);
     if (m_bClipped && m_bTargetStrafing && m_fDesiredDistance - 0.05f < m_fDistance && fastmag(m_vLastTargetDirection - m_vTargetDirection) > 0.05f)
     {
         Vector vForward = m_pTarget->GetOrientation().ydir();
@@ -961,8 +962,8 @@ void CCameraKingdom::FinishOrbitCam(float fDegrees)
 {
     m_bOrbiting = TRUE;
     Quaternion qTurn(zaxis, fDegrees);
-    Vector vPosition;
-    vPosition = qTurn * (m_pCamera->GetPosition() - m_vTargetPosition);
+    Vector vPosition = qTurn * (m_pCamera->GetPosition() - m_vTargetPosition);
+
     vPosition.m_fX += m_vTargetPosition.m_fX;
     vPosition.m_fY += m_vTargetPosition.m_fY;
     vPosition.m_fZ = GetCameraGroundHeight(m_pTarget->GetPosition()) + 2.0f;

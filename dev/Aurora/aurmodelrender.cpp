@@ -835,7 +835,8 @@ void RenderBumpedIrradiance(PartTriMesh* pPart)
     if (pGob != 0 && enablerimlighting != 0)
     {
         vRimLight = pGob->m_vRimLightPosition;
-        Vector vCameraSpace = -CurrentCamera->m_qOrientation * (vRimLight - CurrentCamera->m_vPosition);
+        Vector vCameraSpace;
+        vCameraSpace = -CurrentCamera->m_qOrientation * (vRimLight - CurrentCamera->m_vPosition);
         vRimLightColor = ((Gob*)pPart->m_pAurObject)->m_vRimLightColor;
         D3DRender::SetVertexShaderConstant(7, vCameraSpace.m_fX, vCameraSpace.m_fY, vCameraSpace.m_fZ, 1.0f);
     }

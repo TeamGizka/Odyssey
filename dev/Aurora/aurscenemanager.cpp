@@ -401,7 +401,8 @@ void RoomSceneManager::AddStaticPart(Part* pPart)
         CAurRoom* pRoom = (*m_plstRooms)[i];
         if (pTrigger != 0)
         {
-            Vector vCenter = (pTrigger->m_vMaximum + pTrigger->m_vMinimum) * 0.5f;
+            Vector vCenter;
+            vCenter = (pTrigger->m_vMaximum + pTrigger->m_vMinimum) * 0.5f;
             if (vCenter.m_fX >= pRoom->m_vMinimum.m_fX && vCenter.m_fY >= pRoom->m_vMinimum.m_fY &&
                 vCenter.m_fX <= pRoom->m_vMaximum.m_fX && vCenter.m_fY <= pRoom->m_vMaximum.m_fY)
             {
@@ -699,7 +700,8 @@ void RoomSceneManager::ProcessLocalBin(List<CAurTriangleBin*>& lstBins, List<Pla
     for (int i = 0; i < lstBins.m_nCount; i++)
     {
         CAurTriangleBin* pBin = lstBins[i];
-        Vector vDelta = vPosition - pBin->m_vCenter;
+        Vector vDelta;
+        vDelta = vPosition - pBin->m_vCenter;
         float fDistanceSquared = vDelta * vDelta;
         float fRange = fRadius + pBin->m_fRadius;
         if (fDistanceSquared <= fRange * fRange)

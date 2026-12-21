@@ -535,7 +535,7 @@ BOOL CObjectStorage::SaveAreaSave(const CExoString& sDirectory, int nSaveType)
     }
 
     CResGFF* pGFF = new CResGFF();
-    if (!pGFF->CreateGFFFile(&cTopLevelStruct, CExoString("SAV ")))
+    if (!pGFF->CreateGFFFile(&cTopLevelStruct, "SAV "))
     {
         delete pGFF;
         return FALSE;
@@ -1559,7 +1559,6 @@ CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const V
     }
     return aAngles[nFound].m_oid;
 }
-
 // PC 0x004625C0
 BOOL CObjectStorage::LoadAreaSave(CResGFF* pRes, const CExoString& sArea)
 {

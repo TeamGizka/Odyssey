@@ -91,7 +91,7 @@ void CCutsceneStuntModelManager::Clean(CGameObject* pConversationObject)
 {
     while (m_lStuntModels.num > 0)
     {
-        if (m_lStuntModels.element[0])
+        if (m_lStuntModels[0])
         {
             if (m_lStuntModels[0]->m_bPausingConversation && !m_lStuntModels[0]->m_bProp && pConversationObject)
             {

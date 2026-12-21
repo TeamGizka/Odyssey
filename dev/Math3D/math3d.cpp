@@ -734,7 +734,8 @@ int CapsuleSphereIntersect(const Vector& vStart, const Vector& vEnd,
 {
     Vector vDelta = vEnd - vStart;
     float fProjection = (vCenter - vStart) * vDirection;
-    Vector vPoint = vDirection * fProjection;
+    Vector vPoint;
+    vPoint = vDirection * fProjection;
     if (fProjection < 0.0f)
     {
         vPoint = vStart;
@@ -1330,7 +1331,8 @@ Quaternion LocalYawPitchRoll(Quaternion quaternion, float fYaw, float fPitch,
 {
     Vector vUp = -quaternion.zdir();
     Vector vRight = quaternion.xdir();
-    Vector vForward = quaternion.ydir();
+    Vector vForward;
+    vForward = quaternion.ydir();
     Quaternion qResult = Quaternion(vForward, fYaw * DEG_TO_RAD) *
                          Quaternion(vRight, fPitch * DEG_TO_RAD);
     return qResult * Quaternion(vUp, fRoll * DEG_TO_RAD);

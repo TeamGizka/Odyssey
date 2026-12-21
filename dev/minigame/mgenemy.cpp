@@ -1140,7 +1140,8 @@ void CMGSpiritBoss::Update(float fDeltaTime)
     int nBall;
     for (nBall = 0; nBall < MG_SPIRITBOSS_BALLS; nBall++)
     {
-        Vector vOffset(0.0f, -m_apBalls[nBall]->m_fDistance, 0.0f);
+        Vector vOffset;
+        vOffset = Vector(0.0f, -m_apBalls[nBall]->m_fDistance, 0.0f);
         Quaternion qAngle(Vector(0.0f, 0.0f, 1.0f), (nBall * m_fBallSpacing + m_fBallAngle) * DEG_TO_RAD);
         m_apBalls[nBall]->m_pModel->SetPosition(GetPosition() + qAngle * vOffset);
     }

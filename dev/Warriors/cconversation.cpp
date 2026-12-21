@@ -245,7 +245,7 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, int bLoadReplies)
     for (i = 0; i < m_nTags; i++)
     {
         pGFF->GetListElement(&cEntry, &lList, i);
-        m_pTags[i].m_sTag = pGFF->ReadFieldCExoString(&cEntry, "Tag", bSuccess, CExoString("")).LowerCase();
+        m_pTags[i].m_sTag = pGFF->ReadFieldCExoString(&cEntry, "Tag", bSuccess, "").LowerCase();
     }
 
     pGFF->GetList(&lList, &cTopLevel, "ReplyList");
@@ -263,7 +263,7 @@ BOOL CConversation::LoadConversation(CResGFF* pGFF, int bLoadReplies)
         m_pEntries[i].m_lsText.m_nTlkFlags = 0;
         m_pEntries[i].m_sScriptEntry = pGFF->ReadFieldCResRef(&cEntry, "ScriptEntry", bSuccess, CResRef("")).GetResRefStr();
         m_pEntries[i].m_sScriptCamEntry = pGFF->ReadFieldCResRef(&cEntry, "ScriptCamEntry", bSuccess, CResRef("camscrentdef")).GetResRefStr();
-        m_pEntries[i].m_sCameraEntry = pGFF->ReadFieldCExoString(&cEntry, "CameraEntry", bSuccess, CExoString("")).LowerCase();
+        m_pEntries[i].m_sCameraEntry = pGFF->ReadFieldCExoString(&cEntry, "CameraEntry", bSuccess, "").LowerCase();
         m_pEntries[i].m_sScript = pGFF->ReadFieldCResRef(&cEntry, "Script", bSuccess, CResRef("")).GetResRefStr();
         m_pEntries[i].m_sScriptCamReplies = pGFF->ReadFieldCResRef(&cEntry, "ScriptCamReplies", bSuccess, CResRef("camscrrepdef")).GetResRefStr();
         m_pEntries[i].m_sCameraReplies = pGFF->ReadFieldCExoString(&cEntry, "CameraReplies", bSuccess, CExoString("")).LowerCase();
@@ -1170,7 +1170,7 @@ void CConversation::DisplayFloatingText(unsigned long oidSpeaker, const CExoLocS
     if (pLastSpeaker)
     {
         float fLastDuration = 0.0f;
-        pLastSpeaker->DisplayFloatingText(CExoLocString(), OBJECT_INVALID, 0, CExoString(""), FALSE, fLastDuration, TRUE, TRUE, TRUE, TRUE, FALSE);
+        pLastSpeaker->DisplayFloatingText(CExoLocString(), OBJECT_INVALID, 0, "", FALSE, fLastDuration, TRUE, TRUE, TRUE, TRUE, FALSE);
     }
 }
 

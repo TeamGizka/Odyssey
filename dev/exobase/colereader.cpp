@@ -156,9 +156,11 @@ COleRecord* COleReader::ReadDirectory()
 
     int i;
     int nNameLength = (pEntry[0x40] | (pEntry[0x41] << 8)) / 2;
-    for (i = 0; i < nNameLength; i++)
+    i = 0;
+    while (i < nNameLength)
     {
         pRecord->m_szName[i] = (char)pEntry[i * 2];
+        i++;
     }
     pRecord->m_szName[i] = '\0';
     m_nPropCurrent++;

@@ -416,10 +416,6 @@ int CCreatureAppearance::CreateBodyAppearance(int nAppearance)
 //
 //
 //
-//
-//
-
-//
 
 // PC 0x00451120
 int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
@@ -438,13 +434,15 @@ int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
             int nPick = 0;
             if (bRandom)
             {
-                for (int i = 0; i < g_pRules->Get2DArrays()->GetHeadsTable()->GetNumRows(); i++)
+                int i = 0;
+                while (i < g_pRules->Get2DArrays()->GetHeadsTable()->GetNumRows())
                 {
                     g_pRules->Get2DArrays()->GetHeadsTable()->GetINTEntry(i, "SocketType", &nSocket);
                     if (nNeckSocket == nSocket)
                     {
                         nCount++;
                     }
+                    i++;
                 }
                 if (nCount > 0)
                 {
@@ -456,7 +454,8 @@ int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
                 }
             }
             nCount = 0;
-            for (nHead = 0; nHead < g_pRules->Get2DArrays()->GetHeadsTable()->GetNumRows(); nHead++)
+            nHead = 0;
+            while (nHead < g_pRules->Get2DArrays()->GetHeadsTable()->GetNumRows())
             {
                 g_pRules->Get2DArrays()->GetHeadsTable()->GetINTEntry(nHead, "SocketType", &nSocket);
                 if (nNeckSocket == nSocket)
@@ -467,6 +466,7 @@ int CCreatureAppearance::CreateHeadAppearance(int nHead, int bRandom)
                     }
                     nCount++;
                 }
+                nHead++;
             }
             if (nHead == g_pRules->Get2DArrays()->GetHeadsTable()->GetNumRows())
             {

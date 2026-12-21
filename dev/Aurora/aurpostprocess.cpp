@@ -336,11 +336,8 @@ bool MdlNodeTriMesh::InternalVerifyValidTriMeshData()
         }
         return true;
     }
-    else
-    {
-        sprintf(sBuffer, "Trimesh %s on model %s has no faces.", TranslateNodeName(), m_pModel->m_sName);
-        return false;
-    }
+    sprintf(sBuffer, "Trimesh %s on model %s has no faces.", TranslateNodeName(), m_pModel->m_sName);
+    return false;
 }
 
 // PC 0x0061E380

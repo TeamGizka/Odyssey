@@ -270,7 +270,8 @@ void Particle::SetRandomDirection()
     fRotation *= TWO_PI;
     float fCos = cos(fRotation);
     float fSin = sin(fRotation);
-    Vector vAxis = m_pEmitter->m_vXAxis * fCos + m_pEmitter->m_vYAxis * fSin;
+    Vector vAxis;
+    vAxis = m_pEmitter->m_vXAxis * fCos + m_pEmitter->m_vYAxis * fSin;
     float fAngle = (float)rand() * (1.0f / 32768.0f);
     fAngle *= fSpread;
     m_qOrientation = Quaternion(vAxis, fAngle) * m_qOrientation;
@@ -310,7 +311,8 @@ void Particle::inheritVelocity(float fTime)
     }
 
     float fDistance = vOffset * vOffset;
-    Vector vSlide = vTurn * fDistance * fScale;
+    Vector vSlide;
+    vSlide = vTurn * fDistance * fScale;
     Vector vStep = (m_pEmitter->m_vOrigin - m_pEmitter->m_vLastOrigin) * fScale;
 
     m_vDrift = vStep + vSlide;
@@ -1687,7 +1689,8 @@ void PartEmitter::AgeParticles(float fTimeStep)
                 if (fDistance > m_fThreshold)
                 {
                     pParticle->m_vVelocity *= (float)pow(m_fDrag, fTimeStep);
-                    Vector vAcceleration = vDelta / fDistance * m_fGravity * fTimeStep;
+                    Vector vAcceleration;
+                    vAcceleration = vDelta / fDistance * m_fGravity * fTimeStep;
                     pParticle->m_vPosition += vAcceleration * fTimeStep;
                     pParticle->m_vVelocity += vAcceleration;
                     vDelta = pParticle->m_vPosition - vPrevious;

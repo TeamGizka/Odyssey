@@ -1642,11 +1642,13 @@ void CExoSound::Update(CAurCamera* pCamera, int bPaused)
     {
         Quaternion qOrientation;
         qOrientation = pCamera->GetOrientation();
-        Vector vFront = qOrientation.zdir();
+        Vector vFront;
+        vFront = qOrientation.zdir();
         vFront.m_fX *= -1.0f;
         vFront.m_fY *= -1.0f;
         vFront.m_fZ *= -1.0f;
-        Vector vUp = qOrientation.ydir();
+        Vector vUp;
+        vUp = qOrientation.ydir();
         SetListenerOrientation(vFront, -vUp);
 
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
@@ -1971,55 +1973,56 @@ void CExoSound::SetListenerPosition(Vector vPosition)
 // PC 0x00669830
 void CExoSound::SetParameter(CSoundCue* pCue, CExoString sParameter, float fValue, unsigned short nTime)
 {
-    if (m_bAudioStarted && pCue != NULL && pCue->m_pCue != NULL)
+    if (!(m_bAudioStarted && pCue != NULL && pCue->m_pCue != NULL))
     {
-        BOOL bVolume = sParameter == "Volume";
-        fValue = __min(__max(fValue, 0.0f), 1.0f);
-        if (!bVolume || nTime == 0)
+        return;
+    }
+    BOOL bVolume = sParameter == "Volume";
+    fValue = __min(__max(fValue, 0.0f), 1.0f);
+    if (!bVolume || nTime == 0)
+    {
+        pCue->m_fVolume = fValue;
+    }
+    _PCSoundCue* pPCCue = pCue->m_pCue;
+    char* szParameter = sParameter.CStr();
+    if (pPCCue->m_nNotification != -1)
+    {
+        return;
+    }
+    if (pPCCue->m_pVariation == NULL)
+    {
+        return;
+    }
+    CSoundProperties* pProperties = pPCCue->m_pVariation->m_pProperties;
+    if (!_stricmp(szParameter, "Pitch"))
+    {
+        if (pProperties != NULL && pProperties->m_nLoopCount == SOUND_LOOP_FOREVER && pProperties->m_nPitch != 0)
         {
-            pCue->m_fVolume = fValue;
+            float fPitch = g_pExoSound->m_fSlowModePitch;
+            unsigned int nFrequency = SOUNDAPI_GetParam(pPCCue->m_nNotification, SOUND_PARAM_BASE_FREQUENCY);
+            SOUNDAPI_SetParam(pPCCue->m_nNotification, SOUND_PARAM_FREQUENCY, (int)((fPitch * (pProperties->m_nPitch / 16384.0f) + 1.0f) * nFrequency));
         }
-        _PCSoundCue* pPCCue = pCue->m_pCue;
-        char* szParameter = sParameter.CStr();
+    }
+    else if (!_stricmp(szParameter, "Volume"))
+    {
+        int nVolume = (int)((1.0f - fValue) * SOUND_VOLUME_MUTE);
         if (pPCCue->m_nNotification != -1)
         {
-            return;
-        }
-        if (pPCCue->m_pVariation == NULL)
-        {
-            return;
-        }
-        CSoundProperties* pProperties = pPCCue->m_pVariation->m_pProperties;
-        if (!_stricmp(szParameter, "Pitch"))
-        {
-            if (pProperties != NULL && pProperties->m_nLoopCount == SOUND_LOOP_FOREVER && pProperties->m_nPitch != 0)
+            if (g_bMuteAllSounds)
             {
-                float fPitch = g_pExoSound->m_fSlowModePitch;
-                unsigned int nFrequency = SOUNDAPI_GetParam(pPCCue->m_nNotification, SOUND_PARAM_BASE_FREQUENCY);
-                SOUNDAPI_SetParam(pPCCue->m_nNotification, SOUND_PARAM_FREQUENCY, (int)((fPitch * (pProperties->m_nPitch / 16384.0f) + 1.0f) * nFrequency));
+                nVolume = SOUND_VOLUME_MUTE;
             }
-        }
-        else if (!_stricmp(szParameter, "Volume"))
-        {
-            int nVolume = (int)((1.0f - fValue) * SOUND_VOLUME_MUTE);
-            if (pPCCue->m_nNotification != -1)
+            pPCCue->m_nVolume = nVolume;
+            if (pPCCue->m_pVariation != NULL && pPCCue->m_pVariation->m_pProperties != NULL && pPCCue->m_pVariation->m_pProperties->m_bBoostVolume)
             {
-                if (g_bMuteAllSounds)
-                {
-                    nVolume = SOUND_VOLUME_MUTE;
-                }
-                pPCCue->m_nVolume = nVolume;
-                if (pPCCue->m_pVariation != NULL && pPCCue->m_pVariation->m_pProperties != NULL && pPCCue->m_pVariation->m_pProperties->m_bBoostVolume)
-                {
-                    nVolume += SOUND_VOLUME_BOOST;
-                }
-                SOUNDAPI_SetParam(pPCCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume);
+                nVolume += SOUND_VOLUME_BOOST;
             }
+            SOUNDAPI_SetParam(pPCCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume);
         }
-        if (bVolume)
-        {
-            pCue->m_fVolume = fValue;
-        }
+    }
+    if (bVolume)
+    {
+        pCue->m_fVolume = fValue;
     }
 }
 
@@ -2302,16 +2305,13 @@ void CExoSound::Play3DOneShotCue(const CExoString& sCue, Vector vPosition, unsig
 // PC 0x0066CA80
 void CExoSound::Add2DSoundCue(CSoundCue* pCue)
 {
-    unsigned int i;
-    for (i = 0; i < (unsigned int)m_l2DSoundCues.num; i++)
+    unsigned int i = 0;
+    while (i < m_l2DSoundCues.num && m_l2DSoundCues[i] != NULL)
     {
-        if (m_l2DSoundCues[i] == NULL)
-        {
-            break;
-        }
+        i++;
     }
     pCue->m_nSourceIndex = i;
-    if (i >= (unsigned int)m_l2DSoundCues.num)
+    if (i >= m_l2DSoundCues.num)
     {
         m_l2DSoundCues.Add(pCue);
     }
@@ -2385,7 +2385,7 @@ BOOL CExoSound::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* pCue, const CEx
             {
                 for (int i = 0; i < pSoundBank->m_pData->m_lCues.num; i++)
                 {
-                    if (!_stricmp(pSoundBank->m_pData->m_lCues[i]->m_pCueData->m_sName.CStr(), (sName + "f").CStr()))
+                    if (!_stricmp(pSoundBank->m_pData->m_lCues.element[i]->m_pCueData->m_sName.CStr(), (sName + "f").CStr()))
                     {
                         nCue = i;
                         break;
@@ -2505,16 +2505,13 @@ CSoundVoice* CExoSound::GetFreeVoice()
 // PC 0x0066C990
 void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
 {
-    unsigned int i;
-    for (i = 0; i < (unsigned int)m_lMutedLoopingSources.num; i++)
+    unsigned int i = 0;
+    while (i < m_lMutedLoopingSources.num && m_lMutedLoopingSources[i] != NULL)
     {
-        if (m_lMutedLoopingSources[i] == NULL)
-        {
-            break;
-        }
+        i++;
     }
     pSource->m_nVoice = i;
-    if (i >= (unsigned int)m_lMutedLoopingSources.num)
+    if (i >= m_lMutedLoopingSources.num)
     {
         m_lMutedLoopingSources.Add(pSource);
     }
@@ -2524,6 +2521,9 @@ void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
     }
 }
 
+//
+//
+//
 //
 //
 //

@@ -114,9 +114,11 @@ void CloseOpenFileHandles()
 {
     if (g_mapFileNameHandle.size() != 0)
     {
-        for (FileHandleMap::iterator it = g_mapFileNameHandle.begin(); it != g_mapFileNameHandle.end(); ++it)
+        FileHandleMap::iterator it = g_mapFileNameHandle.begin();
+        while (it != g_mapFileNameHandle.end())
         {
             CloseHandle(it->second);
+            it++;
         }
         g_mapFileNameHandle.clear();
     }
@@ -423,12 +425,14 @@ unsigned char MetaFontCollection::RegisterFont(char* sFontInfoFile, char* sBitma
         return (unsigned char)ms_pmapRegisteredFonts->begin()->first;
     }
 
-    for (RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->begin(); it != ms_pmapRegisteredFonts->end(); ++it)
+    RegisteredFontMap::iterator it = ms_pmapRegisteredFonts->begin();
+    while (it != ms_pmapRegisteredFonts->end())
     {
         if (strcmp(it->second.m_szFontInfoFile, sFontInfoFile) == 0)
         {
             return (unsigned char)it->first;
         }
+        it++;
     }
 
     char* sNewFontInfoFile = (char*)malloc(strlen(sFontInfoFile) + 1);
@@ -775,9 +779,11 @@ void CResourceLoader::ResourceQueueClose()
 {
     if (m_pResourceMap != NULL)
     {
-        for (ResourceMap::iterator it = m_pResourceMap->begin(); it != m_pResourceMap->end(); ++it)
+        ResourceMap::iterator it = m_pResourceMap->begin();
+        while (it != m_pResourceMap->end())
         {
             free(it->m_pCallback);
+            it++;
         }
         m_pResourceMap->clear();
         if (m_pResourceMap != NULL)

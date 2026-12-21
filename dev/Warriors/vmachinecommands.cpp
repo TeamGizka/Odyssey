@@ -4612,7 +4612,7 @@ int CVirtualMachineCommands::ExecuteCommandBarkString(int nCommandId, int nParam
     {
         float fDuration;
         unsigned long oidPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId;
-        pObject->DisplayFloatingText(sText, oidPlayer, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender(), CExoString(""), FALSE, fDuration, TRUE, TRUE, TRUE, TRUE, FALSE);
+        pObject->DisplayFloatingText(sText, oidPlayer, g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender(), "", FALSE, fDuration, TRUE, TRUE, TRUE, TRUE, FALSE);
     }
     return 0;
 }
@@ -12582,7 +12582,6 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectConversationResref(int nComm
 //
 //
 //
-//
 // PC 0x004863B0
 int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int nParameters)
 {
@@ -12622,7 +12621,8 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int 
             if (nShape == SHAPE_SPELLCYLINDER)
             {
                 Vector vCorners[4];
-                Vector vDirection = normalize(vTarget - vOrigin);
+                Vector vDirection;
+                vDirection = normalize(vTarget - vOrigin);
                 if (vDirection * vDirection <= SHAPE_DIRECTION_EPSILON_SQUARED)
                 {
                     EXOWARNING(FALSE, "CVirtualMachineCommands::ExecuteCommandGetObjectInShape(): Start and end point of cylinder are the same...");
@@ -12711,7 +12711,8 @@ int CVirtualMachineCommands::ExecuteCommandGetObjectInShape(int nCommandId, int 
                         break;
                     default:
                         {
-                            Vector vDistance = vObject - vTarget;
+                            Vector vDistance;
+                            vDistance = vObject - vTarget;
                             if (vDistance * vDistance <= fSizeSquared)
                             {
                                 bInShape = TRUE;
@@ -13054,7 +13055,6 @@ int CVirtualMachineCommands::ExecuteCommandGetQuestActive(int nCommandId, int nP
     return 0;
 }
 
-//
 //
 //
 //
@@ -18957,7 +18957,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCreatureMaterial(int nCommandId, i
             Gob* pModel = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
             if (sMaterial.IsEmpty())
             {
-                bool bFound = pCreature->m_bMaterialOverride && g_pRules->m_p2DArrays->Get2DA(TWODA_OVERMATERIALS)->GetCExoStringEntry(pCreature->m_bMaterialOverride, CExoString("Mat"), &sMaterial);
+                bool bFound = pCreature->m_bMaterialOverride && g_pRules->m_p2DArrays->Get2DA(TWODA_OVERMATERIALS)->GetCExoStringEntry(pCreature->m_bMaterialOverride, "Mat", &sMaterial);
                 if (!bFound)
                 {
                     bResult = pModel->SetLocalMaterial((char*)NULL);
@@ -29018,6 +29018,7 @@ int CVirtualMachineCommands::ExecuteCommandStartMinigame(int nCommandId, int nPa
 //
 //
 //
+//
 // PC 0x0049C020
 int CVirtualMachineCommands::ExecuteCommandMGConfirmation(int nCommandId, int nParameters)
 {
@@ -29042,8 +29043,8 @@ int CVirtualMachineCommands::ExecuteCommandMGConfirmation(int nCommandId, int nP
         C2DA* p2DA = new C2DA(CResRef("mggroupdata"), FALSE);
         if (p2DA != NULL && p2DA->Load2DArray())
         {
-            if (!p2DA->GetINTEntry(nGroupId, CExoString("Message"), &nMessage) ||
-                !p2DA->GetCExoStringEntry(nGroupId, CExoString("Image"), &sImage))
+            if (!p2DA->GetINTEntry(nGroupId, "Message", &nMessage) ||
+                !p2DA->GetCExoStringEntry(nGroupId, "Image", &sImage))
             {
                 EXOWARNING(FALSE, "CVirtualMachineCommands::ExecuteCommandMGConfirmation(): Could not read STRREF of image ResRef from mggroupdata.2da");
             }
@@ -29071,7 +29072,6 @@ int CVirtualMachineCommands::ExecuteCommandMGConfirmation(int nCommandId, int nP
     }
     return nResult;
 }
-
 // PC 0x0049C370
 int CVirtualMachineCommands::ExecuteCommandLockCurrentStyle(int nCommandId, int nParameters)
 {
@@ -29084,7 +29084,6 @@ int CVirtualMachineCommands::ExecuteCommandLockCurrentStyle(int nCommandId, int 
     g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_STYLE_LOCKED, bState, 0xFFFFFFFF, 2.0f);
     return 0;
 }
-
 // PC 0x0049C3D0
 int CVirtualMachineCommands::ExecuteCommandSetMiniMapMode(int nCommandId, int nParameters)
 {
@@ -29103,7 +29102,6 @@ int CVirtualMachineCommands::ExecuteCommandSetMiniMapMode(int nCommandId, int nP
     pMiniMap->SetMapMode((CPanelAreaMiniMap::eMapMode)nMode);
     return 0;
 }
-
 // PC 0x0049C450
 int CVirtualMachineCommands::ExecuteCommandSetResistanceOverride(int nCommandId, int nParameters)
 {
@@ -29123,14 +29121,12 @@ int CVirtualMachineCommands::ExecuteCommandSetResistanceOverride(int nCommandId,
     }
     return 0;
 }
-
 // PC 0x0049C4D0
 int CVirtualMachineCommands::ExecuteCommandLogMemory(int nCommandId, int nParameters)
 {
     g_pAppBase->m_pCombatLog->LogMemory();
     return 0;
 }
-
 // PC 0x0049C4F0
 int CVirtualMachineCommands::ExecuteCommandShowGuiRing(int nCommandId, int nParameters)
 {
@@ -29185,7 +29181,6 @@ int CVirtualMachineCommands::ExecuteCommandShowGuiRing(int nCommandId, int nPara
     pRing->LockCurrentPage(TRUE);
     return 0;
 }
-
 // PC 0x0049C660
 int CVirtualMachineCommands::ExecuteCommandAllowQuickTravel(int nCommandId, int nParameters)
 {
@@ -29197,7 +29192,6 @@ int CVirtualMachineCommands::ExecuteCommandAllowQuickTravel(int nCommandId, int 
     }
     return 0;
 }
-
 // PC 0x0049C690
 int CVirtualMachineCommands::ExecuteCommandSetCombatVFXOverride(int nCommandId, int nParameters)
 {
@@ -29216,7 +29210,6 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatVFXOverride(int nCommandId, 
     }
     return 0;
 }
-
 // PC 0x0049C720
 int CVirtualMachineCommands::ExecuteCommandDisableEvade(int nCommandId, int nParameters)
 {
@@ -29229,14 +29222,12 @@ int CVirtualMachineCommands::ExecuteCommandDisableEvade(int nCommandId, int nPar
     g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_NO_EVADE, bDisableEvade, 0xFFFFFFFF, 2.0f);
     return 0;
 }
-
 // PC 0x0049C780
 int CVirtualMachineCommands::ExecuteCommandCreateJadeMasterSave(int nCommandId, int nParameters)
 {
     g_pAppBase->GetCampaign()->SaveJadeMaster();
     return 0;
 }
-
 // PC 0x0049C980
 void CVirtualMachineCommands::DestroyGameDefinedStructure(int nEngineStructure, void* pStructure)
 {
@@ -29253,7 +29244,6 @@ void CVirtualMachineCommands::DestroyGameDefinedStructure(int nEngineStructure, 
         delete (CScriptEvent*)pStructure;
     }
 }
-
 // PC 0x0049C9F0
 CExoString CVirtualMachineCommands::GetDebuggerLabelName(int nDebuggerLabel)
 {
@@ -29290,7 +29280,6 @@ CExoString CVirtualMachineCommands::GetDebuggerLabelName(int nDebuggerLabel)
     CExoString sLabel = strRes.m_sString;
     return sLabel;
 }
-
 // PC 0x0049CBC0
 int CVirtualMachineCommands::ExecuteCommandPerformStyleMove(int nCommandId, int nParameters)
 {
@@ -29354,7 +29343,6 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMove(int nCommandId, int 
     }
     return pVirtualMachine->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
 }
-
 // PC 0x0049CDE0
 int CVirtualMachineCommands::ExecuteCommandPerformStyleMoveNoQueue(int nCommandId, int nParameters)
 {
@@ -29412,7 +29400,6 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMoveNoQueue(int nCommandI
     }
     return pVirtualMachine->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
 }
-
 // PC 0x0049D090
 int CVirtualMachineCommands::ExecuteCommandApplyStyleAdvanceLine(int nCommandId, int nParameters)
 {
@@ -29449,7 +29436,6 @@ int CVirtualMachineCommands::ExecuteCommandApplyStyleAdvanceLine(int nCommandId,
     }
     return VM_ERROR_STACK_POP;
 }
-
 // PC 0x0049D190
 int CVirtualMachineCommands::ExecuteCommandCleanCutsceneMoveQueue(int nCommandId, int nParameters)
 {
@@ -29457,7 +29443,6 @@ int CVirtualMachineCommands::ExecuteCommandCleanCutsceneMoveQueue(int nCommandId
     g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->m_lMoves.num = 0;
     return 0;
 }
-
 // PC 0x0049D1C0
 int CVirtualMachineCommands::ExecuteCommandDelayCommand(int nCommandId, int nParameters)
 {
@@ -29506,7 +29491,6 @@ int CVirtualMachineCommands::ExecuteCommandDelayCommand(int nCommandId, int nPar
     VM_DEBUG_PRINTF("AtTime Denied.  Not run from object.\n");
     return 0;
 }
-
 // PC 0x0049D3B0
 int CVirtualMachineCommands::ExecuteCommandGetCombatStyleLevel(int nCommandId, int nParameters)
 {
@@ -29537,7 +29521,6 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatStyleLevel(int nCommandId, i
         return pVirtualMachine->StackPushInteger(nLevel) ? 0 : VM_ERROR_STACK_PUSH;
     }
 }
-
 // PC 0x0049D470
 int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParameters)
 {
@@ -29613,7 +29596,6 @@ int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParame
     }
     return 0;
 }
-
 // PC 0x0049D710
 int CVirtualMachineCommands::ExecuteCommandGetJournalQuestExperience(int nCommandId, int nParameters)
 {
@@ -29640,7 +29622,6 @@ int CVirtualMachineCommands::ExecuteCommandGetJournalQuestExperience(int nComman
     }
     return 0;
 }
-
 // PC 0x0049D870
 int CVirtualMachineCommands::ExecuteCommandGetItemCount(int nCommandId, int nParameters)
 {
@@ -29679,7 +29660,6 @@ int CVirtualMachineCommands::ExecuteCommandGetItemCount(int nCommandId, int nPar
         return pVirtualMachine->StackPushInteger(nCount) ? 0 : VM_ERROR_STACK_PUSH;
     }
 }
-
 // PC 0x0049D950
 int CVirtualMachineCommands::ExecuteCommandGetItem(int nCommandId, int nParameters)
 {
@@ -29717,7 +29697,6 @@ int CVirtualMachineCommands::ExecuteCommandGetItem(int nCommandId, int nParamete
     }
     return pVirtualMachine->StackPushInteger(nItemId) ? 0 : VM_ERROR_STACK_PUSH;
 }
-
 // PC 0x0049DA10
 int CVirtualMachineCommands::ExecuteCommandGetVar(int nCommandId, int nParameters)
 {
@@ -29798,7 +29777,6 @@ int CVirtualMachineCommands::ExecuteCommandGetVar(int nCommandId, int nParameter
     }
     return 0;
 }
-
 // PC 0x0049EA30
 int CVirtualMachineCommands::ExecuteCommandAnimateSaturation(int nCommandId, int nParameters)
 {
@@ -29817,7 +29795,6 @@ int CVirtualMachineCommands::ExecuteCommandAnimateSaturation(int nCommandId, int
     g_pAppBase->m_cInterpManager.AddOrReplace(new CInterpNode<float, void>(fCurrentSaturation, fSaturation, fTime, FadeSaturation, NULL, NULL));
     return 0;
 }
-
 // PC 0x0049EAF0
 int CVirtualMachineCommands::ExecuteCommandRemoveFromAllCombatAreas(int nCommandId, int nParameters)
 {
@@ -29845,7 +29822,6 @@ int CVirtualMachineCommands::ExecuteCommandRemoveFromAllCombatAreas(int nCommand
     }
     return nResult;
 }
-
 // PC 0x0049EBA0
 int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameters)
 {
@@ -29964,7 +29940,6 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
     }
     return 0;
 }
-
 // PC 0x0049FB30
 int CVirtualMachineCommands::ExecuteCommandShowAmuletGui(int nCommandId, int nParameters)
 {
@@ -29993,7 +29968,6 @@ int CVirtualMachineCommands::ExecuteCommandShowAmuletGui(int nCommandId, int nPa
     pRing->LockCurrentPage(TRUE);
     return 0;
 }
-
 // PC 0x0049FC70
 int CVirtualMachineCommands::ExecuteCommandGetCombatAreaTotalParticipants(int nCommandId, int nParameters)
 {
@@ -30019,7 +29993,6 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatAreaTotalParticipants(int nC
     }
     return nResult;
 }
-
 // PC 0x0049FD20
 int CVirtualMachineCommands::ExecuteCommandShowTutorial(int nCommandId, int nParameters)
 {
@@ -30102,7 +30075,6 @@ int CVirtualMachineCommands::ExecuteCommandShowTutorial(int nCommandId, int nPar
     }
     return VM_ERROR_STACK_POP;
 }
-
 // PC 0x0049FFA0
 int CVirtualMachineCommands::ExecuteCommandAddKnownRecipe(int nCommandId, int nParameters)
 {
@@ -30122,7 +30094,6 @@ int CVirtualMachineCommands::ExecuteCommandAddKnownRecipe(int nCommandId, int nP
     }
     return 0;
 }
-
 // PC 0x004A0020
 int CVirtualMachineCommands::ExecuteCommandAssignCommand(int nCommandId, int nParameters)
 {
@@ -30157,7 +30128,6 @@ int CVirtualMachineCommands::ExecuteCommandAssignCommand(int nCommandId, int nPa
     }
     return 0;
 }
-
 // PC 0x004A0140
 int CVirtualMachineCommands::ExecuteCommandClearScoreBoard(int nCommandId, int nParameters)
 {
@@ -30175,7 +30145,6 @@ int CVirtualMachineCommands::ExecuteCommandClearScoreBoard(int nCommandId, int n
     cScoreList.Save(sFile);
     return 0;
 }
-
 // PC 0x004A0270
 int CVirtualMachineCommands::ExecuteCommandLoadTaskGroup(int nCommandId, int nParameters)
 {

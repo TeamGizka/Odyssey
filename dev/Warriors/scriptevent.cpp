@@ -67,7 +67,7 @@ BOOL CScriptEvent::SaveEvent(CResGFF* pRes, CResStruct* pStruct)
         for (int i = 0; i < m_sParamString.num; i++)
         {
             pRes->AddListElement(&sElement, &cList, 0x69);
-            pRes->WriteFieldCExoString(&sElement, m_sParamString[i], "Parameter", CExoString(""));
+            pRes->WriteFieldCExoString(&sElement, m_sParamString[i], "Parameter", "");
         }
     }
 

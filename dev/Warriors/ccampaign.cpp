@@ -5754,8 +5754,6 @@ void CCampaign::RestoreFXStates(float fTime, int nBlendType)
 //
 //
 //
-//
-//
 // PC 0x00426630
 static void CutsceneCameraScriptEvent(CAurObject* pObject, char* sEvent, void* pCampaign, void* pUnused)
 {
@@ -5766,11 +5764,12 @@ static void CutsceneCameraScriptEvent(CAurObject* pObject, char* sEvent, void* p
 void CCampaign::CutsceneCamExecuteScriptEvent(char* sEvent)
 {
     CExoString sScript(sEvent);
-    if (m_nHexGridSize > 0 && sScript.Find("script_") != -1)
+    if (!(m_nHexGridSize > 0 && sScript.Find("script_") != -1))
     {
-        sScript = sScript.SubString(sScript.Find('_') + 1, -1);
-        EXOASSERTMSG(g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetActiveArea()->m_oidSelf.GetId(), TRUE), (CExoString("Bad script ") + sScript).CStr());
+        return;
     }
+    sScript = sScript.SubString(sScript.Find('_') + 1, -1);
+    EXOASSERTMSG(g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetActiveArea()->m_oidSelf.GetId(), TRUE), (CExoString("Bad script ") + sScript).CStr());
 }
 
 // PC 0x00425930
@@ -5866,6 +5865,7 @@ void CCampaign::SetPendingNewArea(const CExoString& sAreaTag, const CExoString& 
         pCampaign->m_sPendingWayPoint = sWayPoint;
     }
 }
+//
 //
 // PC 0x0042D530
 int CCampaign::PolymorphPlayerToHenchman(int nHenchman)
@@ -6358,7 +6358,8 @@ int CCampaign::ExportPlayer(CExoString& sFileName)
 // PC 0x00425CD0
 void CCampaign::StopLastConversationVO(unsigned short nAnimation)
 {
-    CObjectId oidSpeaker(m_oidLastConversationSpeaker);
+    CObjectId oidSpeaker;
+    oidSpeaker = m_oidLastConversationSpeaker;
     CGameObject* pSpeaker = GetGameObject(oidSpeaker);
     if (pSpeaker && pSpeaker->GetCGameObject_AI())
     {

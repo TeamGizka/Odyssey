@@ -2039,7 +2039,8 @@ void CArea::Update()
     // The rooms follow the listener: the camera or the player
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     Vector vPosition = g_pAppBase->GetCampaign()->m_nHexGridSize ? g_pAppBase->GetCampaign()->m_pCamera->GetPosition() : pPlayer->m_cPositional.m_vPosition;
-    Vector vMoved = m_vLastPosition - vPosition;
+    Vector vMoved;
+    vMoved = m_vLastPosition - vPosition;
     if ((m_pCurrentRoom == NULL || vMoved * vMoved >= 0.0025f) && ShouldCutsceneUpdateRooms() && pPlayer->m_nCombatState == 0)
     {
         int nRoom = GetRoomIndex(vPosition);
@@ -2293,7 +2294,6 @@ void CArea::CreateStaticCResObject()
     }
     m_pStaticCResObject->Demand();
 }
-
 // PC 0x004AD890
 void CArea::OnCreate()
 {
@@ -2306,7 +2306,6 @@ void CArea::OnCreate()
         g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.GetId(), TRUE);
     }
 }
-
 // PC 0x004B1BB0
 BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& vEnd, float fWidth)
 {
@@ -2374,7 +2373,6 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
     }
     return TRUE;
 }
-
 // The surface materials whose footsteps a room can replace
 #define SURFACE_MATERIAL_DIRT       1
 #define SURFACE_MATERIAL_WATER      11
@@ -2387,396 +2385,398 @@ void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
     sValue = "                                                          ";
     cRoom.m_cResRef.CopyToString(sSection);
     char* szSection = cParser.FindSection(sSection.CStr(), TRUE);
-    if (szSection != NULL)
+    if (szSection == NULL)
     {
-        float fX;
-        float fY;
-        float fZ;
-        float fW;
-        sEntry = "windvariation";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        return;
+    }
+    float fX;
+    float fY;
+    float fZ;
+    float fW;
+    sEntry = "windvariation";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        if (sscanf(sValue.CStr(), "%f %f", &fX, &fY) == 2)
         {
-            if (sscanf(sValue.CStr(), "%f %f", &fX, &fY) == 2)
-            {
-                cRoom.m_fWindVariation = fY;
-                cRoom.m_fWindMaximumDeviation = fX;
-            }
-        }
-        sEntry = "winddirection";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
-            {
-                cRoom.m_vWindDirection.m_fX = fX;
-                cRoom.m_vWindDirection.m_fY = fY;
-                cRoom.m_vWindDirection.m_fZ = fZ;
-            }
-        }
-        sEntry = "windgustmultiplier";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            cRoom.m_fWindGustMax = sValue.AsFLOAT();
-        }
-        sEntry = "FogNear";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            cRoom.m_fFogNear = sValue.AsFLOAT();
-        }
-        sEntry = "fogfar";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            cRoom.m_fFogFar = sValue.AsFLOAT();
-        }
-        sEntry = "fogcolor";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
-            {
-                cRoom.m_vFogColour.m_fX = fX;
-                cRoom.m_vFogColour.m_fY = fY;
-                cRoom.m_vFogColour.m_fZ = fZ;
-            }
-        }
-        sEntry = "fogenabled";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            cRoom.SetFog(sValue.AsINT() != 0);
-        }
-        sEntry = "WindUpdate";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            cRoom.m_fWindUpdate = sValue.AsFLOAT();
-        }
-        sEntry = "pixelflarethreshold";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
-            {
-                cRoom.m_vPixelFlareThreshold = Vector(fX, fY, fZ);
-                cRoom.m_fPixelFlareThresholdAlpha = fW;
-            }
-        }
-        sEntry = "AmpFile";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            CResRef cAmpFile(sValue);
-            cRoom.SetAmpFile(cAmpFile);
-        }
-        sEntry = "FadeTime";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            cRoom.m_fFadeTime = sValue.AsFLOAT();
-        }
-        else
-        {
-            cRoom.m_fFadeTime = 1.0f;
-        }
-        sEntry = "oceanEnabled";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            cRoom.SetOcean(sValue.AsINT() != 0);
-        }
-        sEntry = "OceanTiling";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            cRoom.m_fOceanTiling = sValue.AsFLOAT();
-        }
-        sEntry = "oceanHeight";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            cRoom.m_fOceanHeight = sValue.AsFLOAT();
-        }
-        sEntry = "oceanCubemap";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            cRoom.m_cOceanCubeMap = sValue;
-        }
-        sEntry = "oceanBumpMap";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            cRoom.m_cOceanBumpMap = sValue;
-        }
-        sEntry = "oceanAmbient";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
-            {
-                cRoom.m_vOceanAmbient.m_fX = fX;
-                cRoom.m_vOceanAmbient.m_fY = fY;
-                cRoom.m_vOceanAmbient.m_fZ = fZ;
-            }
-        }
-        sEntry = "oceanDiffuse";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
-            {
-                cRoom.m_vOceanDiffuse.m_fX = fX;
-                cRoom.m_vOceanDiffuse.m_fY = fY;
-                cRoom.m_vOceanDiffuse.m_fZ = fZ;
-            }
-        }
-        sEntry = "oceanFresnel";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            cRoom.m_fOceanFresnel = sValue.AsFLOAT();
-        }
-        sEntry = "oceanFalloff";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            if (sscanf(sValue.CStr(), "%f %f", &fX, &fY) == 2)
-            {
-                cRoom.m_fOceanClipNear = fX;
-                cRoom.m_fOceanClipFar = fY;
-            }
-        }
-        sEntry = "oceanwavedirx";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
-            {
-                cRoom.m_afOceanWaveDirX[0] = fX;
-                cRoom.m_afOceanWaveDirX[1] = fY;
-                cRoom.m_afOceanWaveDirX[2] = fZ;
-                cRoom.m_afOceanWaveDirX[3] = fW;
-            }
-        }
-        sEntry = "oceanwavediry";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
-            {
-                cRoom.m_afOceanWaveDirY[0] = fX;
-                cRoom.m_afOceanWaveDirY[1] = fY;
-                cRoom.m_afOceanWaveDirY[2] = fZ;
-                cRoom.m_afOceanWaveDirY[3] = fW;
-            }
-        }
-        sEntry = "oceanwavefreqs";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
-            {
-                cRoom.m_afOceanWaveFreq[0] = fX;
-                cRoom.m_afOceanWaveFreq[1] = fY;
-                cRoom.m_afOceanWaveFreq[2] = fZ;
-                cRoom.m_afOceanWaveFreq[3] = fW;
-            }
-        }
-        sEntry = "oceanwaveheights";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
-            {
-                cRoom.m_afOceanWaveHeight[0] = fX;
-                cRoom.m_afOceanWaveHeight[1] = fY;
-                cRoom.m_afOceanWaveHeight[2] = fZ;
-                cRoom.m_afOceanWaveHeight[3] = fW;
-            }
-        }
-        sEntry = "oceanwaveoffsets";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
-            {
-                cRoom.m_afOceanWaveOffset[0] = fX;
-                cRoom.m_afOceanWaveOffset[1] = fY;
-                cRoom.m_afOceanWaveOffset[2] = fZ;
-                cRoom.m_afOceanWaveOffset[3] = fW;
-            }
-        }
-        sEntry = "oceanuvdir";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            if (sscanf(sValue.CStr(), "%f %f", &fX, &fY) == 2)
-            {
-                cRoom.m_fOceanUVDirY = fX;
-                cRoom.m_fOceanUVDirX = fY;
-            }
-        }
-        sEntry = "oceanuvspeed";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            if (sscanf(sValue.CStr(), "%f", &fX) == 1)
-            {
-                cRoom.m_fOceanUVSpeed = fX;
-            }
-        }
-        sEntry = "oceanminimum";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
-            {
-                cRoom.m_vOceanMinimum = Vector(fX, fY, fZ);
-            }
-        }
-        sEntry = "oceanmaximum";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
-            {
-                cRoom.m_vOceanMaximum = Vector(fX, fY, fZ);
-            }
-        }
-        // The camera of the room, on a track when it has points
-        CCameraParameters* pCameraParameters = new CCameraParameters;
-        CBezierTrack* pBezierTrack = NULL;
-        sEntry = "CamPointCount";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            CBezierTrack* pTrack = new CBezierTrack;
-            pBezierTrack = pTrack;
-            int nCount = sValue.AsINT();
-            Vector vPoint;
-            Vector vStartControl;
-            Vector vEndControl;
-            Vector vIn;
-            Vector vOut;
-            Vector vLastPoint;
-            for (int i = 0; i < nCount; i++)
-            {
-                sEntry.Format("CamPoint%d", i);
-                if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-                {
-                    vStartControl = vOut;
-                    if (sscanf(sValue.CStr(), "%f %f %f %f %f %f %f %f %f", &vPoint.m_fX, &vPoint.m_fY, &vPoint.m_fZ, &vIn.m_fX, &vIn.m_fY, &vIn.m_fZ, &vOut.m_fX, &vOut.m_fY, &vOut.m_fZ) != 9)
-                    {
-                        char szWarning[256];
-                        _snprintf(szWarning, sizeof(szWarning), ".art file for room %s has badly formed CamPoint%d (need 9 floats)", sSection.CStr(), i);
-                        EXOWARNING(FALSE, szWarning);
-                    }
-                    else
-                    {
-                        vIn = vIn + vPoint;
-                        vEndControl = vIn;
-                        vOut = vOut + vPoint;
-                        if (i > 0)
-                        {
-                            pTrack->AddCurve(vLastPoint, vStartControl, vEndControl, vPoint);
-                        }
-                        vLastPoint = vPoint;
-                    }
-                }
-            }
-            sEntry = "CamStationary";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-            {
-                pTrack->m_bStationary = sValue.AsINT();
-            }
-            sEntry = "CamTargetType";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-            {
-                pTrack->m_nTargetType = sValue.AsINT();
-            }
-            sEntry = "CamTargetDistance";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-            {
-                pTrack->m_fTargetDistance = sValue.AsFLOAT();
-            }
-            sEntry = "CamTargetDistanceMin";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-            {
-                pTrack->m_fTargetDistanceMin = sValue.AsFLOAT();
-            }
-            sEntry = "CamStartPosition";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-            {
-                pTrack->m_fCurvePosition = sValue.AsFLOAT();
-            }
-            sEntry = "CamPathOffset";
-            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-            {
-                Vector vOffset;
-                if (sscanf(sValue.CStr(), "%f %f %f", &vOffset.m_fX, &vOffset.m_fY, &vOffset.m_fZ) == 3)
-                {
-                    pTrack->m_vPathOffset = vOffset;
-                }
-            }
-        }
-        sEntry = "CamAllowFirstPerson";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            pCameraParameters->m_bAllowFirstPerson = sValue.AsINT();
-        }
-        sEntry = "CamTransTime";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            pCameraParameters->m_fTransitionTime = sValue.AsFLOAT();
-        }
-        sEntry = "CamTransitions";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            int nBlendType;
-            int nBlendOutType;
-            if (sscanf(sValue.CStr(), "%d %d", &nBlendType, &nBlendOutType) == 2)
-            {
-                pCameraParameters->m_nBlendType = nBlendType;
-                pCameraParameters->m_nBlendOutType = nBlendOutType;
-            }
-        }
-        sEntry = "CamTargetOffset";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            pCameraParameters->m_fTargetHeight = Clamp(sValue.AsFLOAT(), 0.0f, 10.0f);
-        }
-        sEntry = "CamDistance";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            pCameraParameters->m_fDistance = Clamp(sValue.AsFLOAT(), 1.0f, 10.0f);
-        }
-        sEntry = "CamHeight";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            pCameraParameters->m_fHeight = Clamp(sValue.AsFLOAT(), 1.0f, 100.0f);
-        }
-        sEntry = "CamHeightMax";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            pCameraParameters->m_fMaxHeight = Clamp(sValue.AsFLOAT(), 1.0f, 100.0f);
-        }
-        sEntry = "CamGroundFollow";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            pCameraParameters->m_bGroundFollow = sValue.AsINT();
-        }
-        sEntry = "CamFOV";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            pCameraParameters->m_fViewAngle = Clamp(sValue.AsFLOAT(), 10.0f, 160.0f);
-        }
-        pCameraParameters->SetBezierTrack(pBezierTrack);
-        delete cRoom.m_pCameraParameters;
-        cRoom.m_pCameraParameters = pCameraParameters;
-        sEntry = "FootstepDust";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            cRoom.m_cFootstepDust = CResRef(sValue);
-        }
-        else
-        {
-            CExoString sFootstep;
-            g_pRules->Get2DArrays()->GetSurfaceMaterialTable()->GetCExoStringEntry(SURFACE_MATERIAL_DIRT, "Footstep", &sFootstep);
-            cRoom.m_cFootstepDust = CResRef(sFootstep);
-        }
-        sEntry = "FootstepSplash";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            cRoom.m_cFootstepSplash = CResRef(sValue);
-        }
-        else
-        {
-            CExoString sFootstep;
-            g_pRules->Get2DArrays()->GetSurfaceMaterialTable()->GetCExoStringEntry(SURFACE_MATERIAL_WATER, "Footstep", &sFootstep);
-            cRoom.m_cFootstepSplash = CResRef(sFootstep);
-        }
-        sEntry = "Raining";
-        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
-        {
-            CResRef cRain(sValue);
-            cRoom.SetRain(cRain);
+            cRoom.m_fWindVariation = fY;
+            cRoom.m_fWindMaximumDeviation = fX;
         }
     }
+    sEntry = "winddirection";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
+        {
+            cRoom.m_vWindDirection.m_fX = fX;
+            cRoom.m_vWindDirection.m_fY = fY;
+            cRoom.m_vWindDirection.m_fZ = fZ;
+        }
+    }
+    sEntry = "windgustmultiplier";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        cRoom.m_fWindGustMax = sValue.AsFLOAT();
+    }
+    sEntry = "FogNear";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        cRoom.m_fFogNear = sValue.AsFLOAT();
+    }
+    sEntry = "fogfar";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        cRoom.m_fFogFar = sValue.AsFLOAT();
+    }
+    sEntry = "fogcolor";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
+        {
+            cRoom.m_vFogColour.m_fX = fX;
+            cRoom.m_vFogColour.m_fY = fY;
+            cRoom.m_vFogColour.m_fZ = fZ;
+        }
+    }
+    sEntry = "fogenabled";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        cRoom.SetFog(sValue.AsINT() != 0);
+    }
+    sEntry = "WindUpdate";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        cRoom.m_fWindUpdate = sValue.AsFLOAT();
+    }
+    sEntry = "pixelflarethreshold";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
+        {
+            cRoom.m_vPixelFlareThreshold = Vector(fX, fY, fZ);
+            cRoom.m_fPixelFlareThresholdAlpha = fW;
+        }
+    }
+    sEntry = "AmpFile";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        CResRef cAmpFile(sValue);
+        cRoom.SetAmpFile(cAmpFile);
+    }
+    sEntry = "FadeTime";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        cRoom.m_fFadeTime = sValue.AsFLOAT();
+    }
+    else
+    {
+        cRoom.m_fFadeTime = 1.0f;
+    }
+    sEntry = "oceanEnabled";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        cRoom.SetOcean(sValue.AsINT() != 0);
+    }
+    sEntry = "OceanTiling";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        cRoom.m_fOceanTiling = sValue.AsFLOAT();
+    }
+    sEntry = "oceanHeight";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        cRoom.m_fOceanHeight = sValue.AsFLOAT();
+    }
+    sEntry = "oceanCubemap";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        cRoom.m_cOceanCubeMap = sValue;
+    }
+    sEntry = "oceanBumpMap";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        cRoom.m_cOceanBumpMap = sValue;
+    }
+    sEntry = "oceanAmbient";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
+        {
+            cRoom.m_vOceanAmbient.m_fX = fX;
+            cRoom.m_vOceanAmbient.m_fY = fY;
+            cRoom.m_vOceanAmbient.m_fZ = fZ;
+        }
+    }
+    sEntry = "oceanDiffuse";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
+        {
+            cRoom.m_vOceanDiffuse.m_fX = fX;
+            cRoom.m_vOceanDiffuse.m_fY = fY;
+            cRoom.m_vOceanDiffuse.m_fZ = fZ;
+        }
+    }
+    sEntry = "oceanFresnel";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        cRoom.m_fOceanFresnel = sValue.AsFLOAT();
+    }
+    sEntry = "oceanFalloff";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        if (sscanf(sValue.CStr(), "%f %f", &fX, &fY) == 2)
+        {
+            cRoom.m_fOceanClipNear = fX;
+            cRoom.m_fOceanClipFar = fY;
+        }
+    }
+    sEntry = "oceanwavedirx";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
+        {
+            cRoom.m_afOceanWaveDirX[0] = fX;
+            cRoom.m_afOceanWaveDirX[1] = fY;
+            cRoom.m_afOceanWaveDirX[2] = fZ;
+            cRoom.m_afOceanWaveDirX[3] = fW;
+        }
+    }
+    sEntry = "oceanwavediry";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
+        {
+            cRoom.m_afOceanWaveDirY[0] = fX;
+            cRoom.m_afOceanWaveDirY[1] = fY;
+            cRoom.m_afOceanWaveDirY[2] = fZ;
+            cRoom.m_afOceanWaveDirY[3] = fW;
+        }
+    }
+    sEntry = "oceanwavefreqs";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
+        {
+            cRoom.m_afOceanWaveFreq[0] = fX;
+            cRoom.m_afOceanWaveFreq[1] = fY;
+            cRoom.m_afOceanWaveFreq[2] = fZ;
+            cRoom.m_afOceanWaveFreq[3] = fW;
+        }
+    }
+    sEntry = "oceanwaveheights";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
+        {
+            cRoom.m_afOceanWaveHeight[0] = fX;
+            cRoom.m_afOceanWaveHeight[1] = fY;
+            cRoom.m_afOceanWaveHeight[2] = fZ;
+            cRoom.m_afOceanWaveHeight[3] = fW;
+        }
+    }
+    sEntry = "oceanwaveoffsets";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        if (sscanf(sValue.CStr(), "%f %f %f %f", &fX, &fY, &fZ, &fW) == 4)
+        {
+            cRoom.m_afOceanWaveOffset[0] = fX;
+            cRoom.m_afOceanWaveOffset[1] = fY;
+            cRoom.m_afOceanWaveOffset[2] = fZ;
+            cRoom.m_afOceanWaveOffset[3] = fW;
+        }
+    }
+    sEntry = "oceanuvdir";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        if (sscanf(sValue.CStr(), "%f %f", &fX, &fY) == 2)
+        {
+            cRoom.m_fOceanUVDirY = fX;
+            cRoom.m_fOceanUVDirX = fY;
+        }
+    }
+    sEntry = "oceanuvspeed";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        if (sscanf(sValue.CStr(), "%f", &fX) == 1)
+        {
+            cRoom.m_fOceanUVSpeed = fX;
+        }
+    }
+    sEntry = "oceanminimum";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
+        {
+            cRoom.m_vOceanMinimum = Vector(fX, fY, fZ);
+        }
+    }
+    sEntry = "oceanmaximum";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        if (sscanf(sValue.CStr(), "%f %f %f", &fX, &fY, &fZ) == 3)
+        {
+            cRoom.m_vOceanMaximum = Vector(fX, fY, fZ);
+        }
+    }
+    // The camera of the room, on a track when it has points
+    CCameraParameters* pCameraParameters = new CCameraParameters;
+    CBezierTrack* pBezierTrack = NULL;
+    sEntry = "CamPointCount";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        CBezierTrack* pTrack = new CBezierTrack;
+        pBezierTrack = pTrack;
+        int nCount = sValue.AsINT();
+        Vector vPoint;
+        Vector vStartControl;
+        Vector vEndControl;
+        Vector vIn;
+        Vector vOut;
+        Vector vLastPoint;
+        for (int i = 0; i < nCount; i++)
+        {
+            sEntry.Format("CamPoint%d", i);
+            if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+            {
+                vStartControl = vOut;
+                if (sscanf(sValue.CStr(), "%f %f %f %f %f %f %f %f %f", &vPoint.m_fX, &vPoint.m_fY, &vPoint.m_fZ, &vIn.m_fX, &vIn.m_fY, &vIn.m_fZ, &vOut.m_fX, &vOut.m_fY, &vOut.m_fZ) != 9)
+                {
+                    char szWarning[256];
+                    _snprintf(szWarning, sizeof(szWarning), ".art file for room %s has badly formed CamPoint%d (need 9 floats)", sSection.CStr(), i);
+                    EXOWARNING(FALSE, szWarning);
+                }
+                else
+                {
+                    vIn = vIn + vPoint;
+                    vEndControl = vIn;
+                    vOut = vOut + vPoint;
+                    if (i > 0)
+                    {
+                        pTrack->AddCurve(vLastPoint, vStartControl, vEndControl, vPoint);
+                    }
+                    vLastPoint = vPoint;
+                }
+            }
+        }
+        sEntry = "CamStationary";
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        {
+            pTrack->m_bStationary = sValue.AsINT();
+        }
+        sEntry = "CamTargetType";
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        {
+            pTrack->m_nTargetType = sValue.AsINT();
+        }
+        sEntry = "CamTargetDistance";
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        {
+            pTrack->m_fTargetDistance = sValue.AsFLOAT();
+        }
+        sEntry = "CamTargetDistanceMin";
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        {
+            pTrack->m_fTargetDistanceMin = sValue.AsFLOAT();
+        }
+        sEntry = "CamStartPosition";
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        {
+            pTrack->m_fCurvePosition = sValue.AsFLOAT();
+        }
+        sEntry = "CamPathOffset";
+        if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+        {
+            Vector vOffset;
+            if (sscanf(sValue.CStr(), "%f %f %f", &vOffset.m_fX, &vOffset.m_fY, &vOffset.m_fZ) == 3)
+            {
+                pTrack->m_vPathOffset = vOffset;
+            }
+        }
+    }
+    sEntry = "CamAllowFirstPerson";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        pCameraParameters->m_bAllowFirstPerson = sValue.AsINT();
+    }
+    sEntry = "CamTransTime";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        pCameraParameters->m_fTransitionTime = sValue.AsFLOAT();
+    }
+    sEntry = "CamTransitions";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        int nBlendType;
+        int nBlendOutType;
+        if (sscanf(sValue.CStr(), "%d %d", &nBlendType, &nBlendOutType) == 2)
+        {
+            pCameraParameters->m_nBlendType = nBlendType;
+            pCameraParameters->m_nBlendOutType = nBlendOutType;
+        }
+    }
+    sEntry = "CamTargetOffset";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        pCameraParameters->m_fTargetHeight = Clamp(sValue.AsFLOAT(), 0.0f, 10.0f);
+    }
+    sEntry = "CamDistance";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        pCameraParameters->m_fDistance = Clamp(sValue.AsFLOAT(), 1.0f, 10.0f);
+    }
+    sEntry = "CamHeight";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        pCameraParameters->m_fHeight = Clamp(sValue.AsFLOAT(), 1.0f, 100.0f);
+    }
+    sEntry = "CamHeightMax";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        pCameraParameters->m_fMaxHeight = Clamp(sValue.AsFLOAT(), 1.0f, 100.0f);
+    }
+    sEntry = "CamGroundFollow";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        pCameraParameters->m_bGroundFollow = sValue.AsINT();
+    }
+    sEntry = "CamFOV";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        pCameraParameters->m_fViewAngle = Clamp(sValue.AsFLOAT(), 10.0f, 160.0f);
+    }
+    pCameraParameters->SetBezierTrack(pBezierTrack);
+    delete cRoom.m_pCameraParameters;
+    cRoom.m_pCameraParameters = pCameraParameters;
+    sEntry = "FootstepDust";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        cRoom.m_cFootstepDust = CResRef(sValue);
+    }
+    else
+    {
+        CExoString sFootstep;
+        g_pRules->Get2DArrays()->GetSurfaceMaterialTable()->GetCExoStringEntry(SURFACE_MATERIAL_DIRT, "Footstep", &sFootstep);
+        cRoom.m_cFootstepDust = CResRef(sFootstep);
+    }
+    sEntry = "FootstepSplash";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        cRoom.m_cFootstepSplash = CResRef(sValue);
+    }
+    else
+    {
+        CExoString sFootstep;
+        g_pRules->Get2DArrays()->GetSurfaceMaterialTable()->GetCExoStringEntry(SURFACE_MATERIAL_WATER, "Footstep", &sFootstep);
+        cRoom.m_cFootstepSplash = CResRef(sFootstep);
+    }
+    sEntry = "Raining";
+    if (cParser.ReadIniEntryFromSection(sValue.CStr(), szSection, sEntry.CStr(), 0) == 1)
+    {
+        CResRef cRain(sValue);
+        cRoom.SetRain(cRain);
+    }
 }
+//
 //
 //
 //

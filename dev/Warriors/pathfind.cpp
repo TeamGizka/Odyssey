@@ -21,8 +21,10 @@ static BOOL SameSide(const Vector& vPoint1, const Vector& vPoint2, const Vector&
     Vector vLine(vLineEnd.m_fX - vLineStart.m_fX, vLineEnd.m_fY - vLineStart.m_fY, 0.0f);
     Vector vToPoint1(vPoint1.m_fX - vLineStart.m_fX, vPoint1.m_fY - vLineStart.m_fY, 0.0f);
     Vector vToPoint2(vPoint2.m_fX - vLineStart.m_fX, vPoint2.m_fY - vLineStart.m_fY, 0.0f);
-    Vector vCross1 = cross(vLine, vToPoint1);
-    Vector vCross2 = cross(vLine, vToPoint2);
+    Vector vCross1;
+    vCross1 = cross(vLine, vToPoint1);
+    Vector vCross2;
+    vCross2 = cross(vLine, vToPoint2);
     return vCross1 * vCross2 >= 0.0f;
 }
 
@@ -49,8 +51,6 @@ CGrid::CGrid()
     m_fHalfCellWidth = 0.0f;
 }
 
-//
-//
 //
 //
 //
@@ -608,7 +608,8 @@ BOOL CGrid::CellContainsPoint(unsigned long nCell, float fX, float fY)
         return FALSE;
     }
 
-    Vector vCenter = GetCenterOfCell(nCell);
+    Vector vCenter;
+    vCenter = GetCenterOfCell(nCell);
     if ((fX - vCenter.GetX()) * (fX - vCenter.GetX()) + (fY - vCenter.m_fY) * (fY - vCenter.m_fY) > m_fCellSize)
     {
         return FALSE;
@@ -1098,7 +1099,6 @@ CPathInfo::CPathInfo()
     m_fArriveDistanceSquared = 0.025f;
 }
 
-//
 //
 //
 //
@@ -2778,7 +2778,6 @@ unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
 //
 //
 //
-//
 // PC 0x004773A0
 void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
 {
@@ -2799,7 +2798,8 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
     CGameObject* pObject = g_pAppBase->GetCampaign()->m_lCreatures.GetFirst(nIterator);
     if (pObject)
     {
-        for (CCreature* pCreature = pObject->AsCCreature(); pCreature; pCreature = pObject->AsCCreature())
+        CCreature* pCreature = pObject->AsCCreature();
+        while (pCreature)
         {
             EXOASSERTMSG(!pCreature->AsCPlayerCreature(), "Why is the player on the creature list?");
             if (pCreature != pPathInfo->m_pCreature && pCreature->m_oidSelf != pPathInfo->m_oidIgnore &&
@@ -2817,6 +2817,7 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
             {
                 break;
             }
+            pCreature = pObject->AsCCreature();
         }
     }
 
@@ -3028,8 +3029,10 @@ BOOL CPathEngine::IsWalkable(CPathNode* pFrom, CPathNode* pTo, CPathInfo* pPathI
     {
         return FALSE;
     }
-    Vector vFrom = m_pGrid->GetCenterOfCell(pFrom->m_nCell);
-    Vector vTo = m_pGrid->GetCenterOfCell(pTo->m_nCell);
+    Vector vFrom;
+    vFrom = m_pGrid->GetCenterOfCell(pFrom->m_nCell);
+    Vector vTo;
+    vTo = m_pGrid->GetCenterOfCell(pTo->m_nCell);
     return IsLineWalkable(vFrom, vTo, pPathInfo, nCost, (unsigned long)-1);
 }
 

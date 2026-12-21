@@ -335,18 +335,19 @@ void PartDanglyBone::ConeConstraint(Vector& vDirection, const Quaternion& qOrien
 {
     MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
     float fConstraintAngle = pNode->m_fConstraintAngle;
-    if (fConstraintAngle != -1.0f)
+    if (fConstraintAngle == -1.0f)
     {
-        Vector vAxis = pNode->m_vLocalGravity;
-        if (vAxis.m_fX != 0.0f || vAxis.m_fY != 0.0f || vAxis.m_fZ != 0.0f)
+        return;
+    }
+    Vector vAxis = pNode->m_vLocalGravity;
+    if (vAxis.m_fX != 0.0f || vAxis.m_fY != 0.0f || vAxis.m_fZ != 0.0f)
+    {
+        vAxis = (qOrientation * pNode->m_qOrientation) * vAxis;
+        vAxis.Normalize();
+        if (vAxis * vDirection < fConstraintAngle)
         {
-            vAxis = (qOrientation * pNode->m_qOrientation) * vAxis;
-            vAxis.Normalize();
-            if (vAxis * vDirection < fConstraintAngle)
-            {
-                Quaternion qRotation(cross(vAxis, vDirection), acos(fConstraintAngle));
-                vDirection = qRotation * vAxis;
-            }
+            Quaternion qRotation(cross(vAxis, vDirection), acos(fConstraintAngle));
+            vDirection = qRotation * vAxis;
         }
     }
 }
@@ -3967,10 +3968,13 @@ void PartDanglyBone::AnimateDanglyBonePhysical(const Vector& vPosition, const Qu
     MdlNode* pNode = m_pNode;
     Vector vBonePosition;
     vBonePosition = qOrientation * m_vPosition + vPosition;
-    Vector vAxis = m_vAngularAxis;
+    Vector vAxis;
+    vAxis = m_vAngularAxis;
     float fSpeed = m_fAngularSpeed;
-    Vector vDirection = m_vBoneDirection;
-    Vector vNewDirection = m_vBoneDirection;
+    Vector vDirection;
+    vDirection = m_vBoneDirection;
+    Vector vNewDirection;
+    vNewDirection = m_vBoneDirection;
     int nResult;
     {
         Vector vNormal;

@@ -1694,7 +1694,8 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
     }
     int nChars = 0;
     wchar_t* pChar;
-    for (pChar = sText; pChar != NULL && *pChar != 0; pChar++)
+    pChar = sText;
+    while (pChar != NULL && *pChar != 0)
     {
         CharPair cPair;
         cPair.m_wChar = *pChar;
@@ -1713,6 +1714,7 @@ void DisplayPackedFontTextIfReady(IDirect3DDevice9* pDevice, CFontCache* pFontCa
         {
             nChars++;
         }
+        pChar++;
     }
     if (bNotReady || nChars == 0 || pDevice == NULL || !bInD3dScene)
     {

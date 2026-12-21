@@ -459,7 +459,7 @@ BOOL CPlayerCreature::Load(CResGFF* pRes, CResStruct* pStruct)
         for (m_nCurrentStyleIndex = 0; m_nCurrentStyleIndex < m_lStyles.num; m_nCurrentStyleIndex++)
         {
             if (m_lStyles[m_nCurrentStyleIndex]->IsValid() &&
-                (m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_THOUSAND_CUTS || m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_LEAPING_TIGER ||
+                (m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_THOUSAND_CUTS || m_lStyles.element[m_nCurrentStyleIndex]->m_nStyle == STYLE_LEAPING_TIGER ||
                  m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_RESERVED25 || m_lStyles[m_nCurrentStyleIndex]->m_nStyle == STYLE_LEGENDARY_STRIKE))
             {
                 break;
@@ -4657,7 +4657,7 @@ void CPlayerCreature::SetHenchmanState(int nHenchman, int nType, int nState)
         return;
     }
     int nAvailable;
-    pStates->GetINTEntry(nState, CExoString("AVAILABLE"), &nAvailable);
+    pStates->GetINTEntry(nState, "AVAILABLE", &nAvailable);
     m_aHenchmen[nHenchman].m_pAvailable[nType] = nAvailable;
     if (nHenchman == HENCHMAN_WILD_FLOWER)
     {
@@ -5134,81 +5134,6 @@ void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsi
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-
 
 // PC 0x004F0D50
 void CPlayerCreature::SortGemRepositoryByPrice()
@@ -5222,8 +5147,8 @@ void CPlayerCreature::SortGemRepositoryByPrice()
         int nCheapest = 0;
         for (int nIndex = 1; nIndex < lGems.num; nIndex++)
         {
-            if (lGems[nIndex]->m_nPrice < lGems[nCheapest]->m_nPrice ||
-                (lGems[nIndex]->m_nPrice == lGems[nCheapest]->m_nPrice &&
+            if (lGems.element[nIndex]->m_nPrice < lGems[nCheapest]->m_nPrice ||
+                (lGems[nIndex]->m_nPrice == lGems.element[nCheapest]->m_nPrice &&
                  pTlkTable->GetSimpleString(lGems[nIndex]->m_nNameStrRef, TRUE, 0) > pTlkTable->GetSimpleString(lGems[nCheapest]->m_nNameStrRef, TRUE, 0)))
             {
                 nCheapest = nIndex;
@@ -5236,6 +5161,81 @@ void CPlayerCreature::SortGemRepositoryByPrice()
     EXOASSERT(IsGemRepositorySortedByPrice());
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //

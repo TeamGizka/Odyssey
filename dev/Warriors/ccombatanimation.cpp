@@ -755,41 +755,42 @@ void CCombatAnimation::RemoveStuntModel(int nStyle)
 {
     CExoString sStuntModel;
     CAnimBase* pAnimBase = m_pCreature->GetAnimBase();
-    if (pAnimBase && nStyle >= 0)
+    if (!(pAnimBase && nStyle >= 0))
     {
-        sStuntModel = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr();
-        Gob* pModel = pAnimBase->GetModel(255);
-        CCombat* pCombat = g_pAppBase->GetCombat();
-        if (pModel)
+        return;
+    }
+    sStuntModel = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr();
+    Gob* pModel = pAnimBase->GetModel(255);
+    CCombat* pCombat = g_pAppBase->GetCombat();
+    if (pModel)
+    {
+        if (pModel->IsAddInAnimationLoaded(sStuntModel.CStr()))
         {
-            if (pModel->IsAddInAnimationLoaded(sStuntModel.CStr()))
-            {
-                pModel->RemoveAddInAnimations(sStuntModel.CStr());
-                pCombat->m_pCombatStyles->RemoveStuntModel(nStyle);
-            }
-            if (!m_pCreature->m_nCombatState)
-            {
-                pModel->SetForceAnimate(false);
-            }
+            pModel->RemoveAddInAnimations(sStuntModel.CStr());
+            pCombat->m_pCombatStyles->RemoveStuntModel(nStyle);
         }
-        pModel = pAnimBase->GetModel(254);
-        if (pModel)
+        if (!m_pCreature->m_nCombatState)
         {
-            if (pModel->IsAddInAnimationLoaded(sStuntModel.CStr()))
-            {
-                pModel->RemoveAddInAnimations(sStuntModel.CStr());
-                pCombat->m_pCombatStyles->RemoveStuntModel(nStyle);
-            }
-            if (!m_pCreature->m_nCombatState)
-            {
-                pModel->SetForceAnimate(false);
-            }
+            pModel->SetForceAnimate(false);
         }
-        m_pCreature->RemoveStyleRIM(nStyle);
-        if (m_lReserved832.Contains(nStyle))
+    }
+    pModel = pAnimBase->GetModel(254);
+    if (pModel)
+    {
+        if (pModel->IsAddInAnimationLoaded(sStuntModel.CStr()))
         {
-            m_lReserved832.Remove(nStyle);
+            pModel->RemoveAddInAnimations(sStuntModel.CStr());
+            pCombat->m_pCombatStyles->RemoveStuntModel(nStyle);
         }
+        if (!m_pCreature->m_nCombatState)
+        {
+            pModel->SetForceAnimate(false);
+        }
+    }
+    m_pCreature->RemoveStyleRIM(nStyle);
+    if (m_lReserved832.Contains(nStyle))
+    {
+        m_lReserved832.Remove(nStyle);
     }
 }
 

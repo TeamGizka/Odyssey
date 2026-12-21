@@ -1048,7 +1048,8 @@ int CPlayerControlCamRelative::Control(float fTime)
                 }
                 if (bTurn)
                 {
-                    Quaternion qTurn = YawPitchRoll(fTurn, 0.0f, 0.0f);
+                    Quaternion qTurn;
+                    qTurn = YawPitchRoll(fTurn, 0.0f, 0.0f);
                     Vector vDirection = normalize(qTurn * m_pPlayer->m_cPositional.m_vOrientation);
                     m_pPlayer->SetOrientation(vDirection, TRUE, FALSE, 360.0f);
                     m_vDirection = vDirection;

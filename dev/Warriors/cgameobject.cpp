@@ -437,7 +437,7 @@ BOOL CGameObject::Load(CResGFF* pRes, CResStruct* pStruct)
     pRes->ReadFieldVOID(pStruct, m_aBitArray, sizeof(m_aBitArray), "BitArray", bSuccess, NULL);
     cResRef = pRes->ReadFieldCResRef(pStruct, "ResRef", bSuccess, CResRef(""));
     SetResRef(cResRef);
-    m_sTag = pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess, CExoString(""));
+    m_sTag = pRes->ReadFieldCExoString(pStruct, "Tag", bSuccess, "");
 
     int bActive = pRes->ReadFieldBYTE(pStruct, "Active", bSuccess, 0);
     if (bSuccess)
