@@ -30,9 +30,12 @@ public:
 
     CAnimBaseHead* m_pAnimBase;             // +0
     int m_nAppearance;                      // +4
-    unsigned char m_pReserved8[12];         // +8, not named yet
+    unsigned char m_pReserved8[8];          // +8, not named yet
+    float m_fVisualEffectScale;             // +16
     CResRef m_cSkeleton;                    // +20
-    unsigned char m_pReserved36[16];        // +36, not named yet
+    unsigned char m_pReserved36[4];         // +36, not named yet
+    int m_nSkeletonRow;                     // +40, the row of the bone names
+    unsigned char m_pReserved44[8];         // +44, not named yet
     float m_fRunSpeed;                      // +52
     unsigned char m_pReserved56[8];         // +56, not named yet
     float m_fCombatSlowSpeed;               // +64

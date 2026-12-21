@@ -31,6 +31,10 @@
 // What a script command returns for a name missing from globals.2da
 #define GLOBALS_ERROR_NOT_FOUND -17389
 #define TWODA_QUESTXP           34
+#define TWODA_VISUALCRUSTS      37
+#define TWODA_EFFECTSMATERIALS  38
+#define TWODA_SKELETON          39
+#define TWODA_AMPEFFECTS        110
 #define TWODA_DEATH             52
 #define TWODA_SCRIPTEDPROGRESS  55
 #define TWODA_HENCHSTATES       62
@@ -100,6 +104,9 @@ public:
     C2DA* GetLevelUpTable() { return m_l2DAs[TWODA_LEVELUP]; }
     C2DA* GetHenchStatesTable();
     C2DA* GetScoreboardTable() { return m_l2DAs[TWODA_SCOREBOARD]; }
+    C2DA* GetCrustEffectsTable() { return m_l2DAs[TWODA_VISUALCRUSTS]; }
+    C2DA* GetEffectsMaterialsTable() { return m_l2DAs[TWODA_EFFECTSMATERIALS]; }
+    C2DA* GetSkeletonTable() { return m_l2DAs[TWODA_SKELETON]; }
     C2DA* GetAttackPatternsTable() { return m_l2DAs[TWODA_ATTACKPATTERNS]; }
 
     unsigned long m_nReserved0;             // +0, not named yet
