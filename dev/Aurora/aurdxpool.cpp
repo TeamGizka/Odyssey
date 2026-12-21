@@ -243,7 +243,6 @@ inline int FindPoolLock(unsigned int nPool)
 // PC 0x0063D620
 void AurDirectX::RequestPoolManager::UnlockPool(unsigned int nPool)
 {
-    void* pData;
     int nLock = FindPoolLock(nPool);
     if (nPool != AUR_POOL_NONE && nLock >= 0)
     {
@@ -252,6 +251,7 @@ void AurDirectX::RequestPoolManager::UnlockPool(unsigned int nPool)
         {
             if (nPool & AUR_POOL_VERTEX_FLAG)
             {
+                void* pData;
                 unsigned int nVertexPool = nPool & ~AUR_POOL_VERTEX_FLAG;
                 m_ppVertexPools[nVertexPool]->Lock(lock.m_nOffset, lock.m_nSize, &pData, lock.m_nFlags);
                 memcpy(pData, m_ppVertexPoolData[nVertexPool] + lock.m_nOffset, lock.m_nSize);
@@ -259,6 +259,7 @@ void AurDirectX::RequestPoolManager::UnlockPool(unsigned int nPool)
             }
             else
             {
+                void* pData;
                 m_ppIndexPools[nPool]->Lock(lock.m_nOffset, lock.m_nSize, &pData, lock.m_nFlags);
                 memcpy(pData, (unsigned char*)m_ppIndexPoolData[nPool] + lock.m_nOffset, lock.m_nSize);
                 m_ppIndexPools[nPool]->Unlock();
@@ -268,7 +269,6 @@ void AurDirectX::RequestPoolManager::UnlockPool(unsigned int nPool)
         g_listPoolLock.DelIndex(nLock);
     }
 }
-//
 //
 //
 //

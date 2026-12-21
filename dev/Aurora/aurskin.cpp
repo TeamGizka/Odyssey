@@ -679,29 +679,29 @@ void MdlNodeSkin::PostProcessBones(MdlNode* pAttachRoot)
 void MdlNodeSkin::InternalCreateProcessedVertices()
 {
     List<int> lstPositions;
-    int nFace;
+    int i;
 
     m_lFaces.SetSize(m_pPostProcess->m_lFaces.m_nCount);
-    for (nFace = 0; nFace < m_pPostProcess->m_lFaces.m_nCount; nFace++)
+    for (i = 0; i < m_pPostProcess->m_lFaces.m_nCount; i++)
     {
-        m_lFaces[nFace].m_nSurfaceType = m_pPostProcess->m_lFaces[nFace].m_nSurfaceType;
+        m_lFaces[i].m_nSurfaceType = m_pPostProcess->m_lFaces[i].m_nSurfaceType;
     }
 
-    for (nFace = 0; nFace < m_pPostProcess->m_lFaces.m_nCount; nFace++)
+    for (i = 0; i < m_pPostProcess->m_lFaces.m_nCount; i++)
     {
         for (int nCorner = 0; nCorner < 3; nCorner++)
         {
-            int nPosition = m_pPostProcess->m_lFaces[nFace].m_pVertexIndices[nCorner];
+            int nPosition = m_pPostProcess->m_lFaces[i].m_pVertexIndices[nCorner];
             Vector* pPosition = &m_pPostProcess->m_lPositions[nPosition];
             Vector* pTexture0 = m_pPostProcess->HasTexIndices(0)
-                ? &m_pPostProcess->m_lTextureCoordinates0[m_pPostProcess->m_lFaces[nFace].m_pTexIndices0[nCorner]] : 0;
+                ? &m_pPostProcess->m_lTextureCoordinates0[m_pPostProcess->m_lFaces[i].m_pTexIndices0[nCorner]] : 0;
             Vector* pTexture1 = m_pPostProcess->HasTexIndices(1)
-                ? &m_pPostProcess->m_lTextureCoordinates1[m_pPostProcess->m_lFaces[nFace].m_pTexIndices1[nCorner]] : 0;
+                ? &m_pPostProcess->m_lTextureCoordinates1[m_pPostProcess->m_lFaces[i].m_pTexIndices1[nCorner]] : 0;
             Vector* pTexture2 = m_pPostProcess->HasTexIndices(2)
-                ? &m_pPostProcess->m_lTextureCoordinates2[m_pPostProcess->m_lFaces[nFace].m_pTexIndices2[nCorner]] : 0;
+                ? &m_pPostProcess->m_lTextureCoordinates2[m_pPostProcess->m_lFaces[i].m_pTexIndices2[nCorner]] : 0;
             Vector* pTexture3 = m_pPostProcess->HasTexIndices(3)
-                ? &m_pPostProcess->m_lTextureCoordinates3[m_pPostProcess->m_lFaces[nFace].m_pTexIndices3[nCorner]] : 0;
-            Vector* pNormal = &m_pPostProcess->m_lNormals[m_pPostProcess->m_lFaces[nFace].m_pNormalIndices[nCorner]];
+                ? &m_pPostProcess->m_lTextureCoordinates3[m_pPostProcess->m_lFaces[i].m_pTexIndices3[nCorner]] : 0;
+            Vector* pNormal = &m_pPostProcess->m_lNormals[m_pPostProcess->m_lFaces[i].m_pNormalIndices[nCorner]];
             float* pfAlpha = 0;
             if (m_pPostProcess->m_lVertexAlphas.m_nCount > 0)
             {
@@ -716,14 +716,14 @@ void MdlNodeSkin::InternalCreateProcessedVertices()
                 if (*m_pPostProcess->m_lstVertices[nVertex] == *pVertex)
                 {
                     delete pVertex;
-                    m_lFaces[nFace].m_anVertexIndices[nCorner] = nVertex;
+                    m_lFaces[i].m_anVertexIndices[nCorner] = nVertex;
                     bFound = TRUE;
                     break;
                 }
             }
             if (!bFound)
             {
-                m_lFaces[nFace].m_anVertexIndices[nCorner] = m_pPostProcess->m_lstVertices.m_nCount;
+                m_lFaces[i].m_anVertexIndices[nCorner] = m_pPostProcess->m_lstVertices.m_nCount;
                 m_pPostProcess->m_lstVertices.Add(pVertex);
                 lstPositions.Add(nPosition);
             }
@@ -741,15 +741,15 @@ void MdlNodeSkin::InternalCreateProcessedVertices()
 
     if (AsMdlNodeAABB() == 0)
     {
-        nFace = m_lFaces.m_nCount;
-        while (nFace--)
+        i = m_lFaces.m_nCount;
+        while (i--)
         {
-            MaxFace& face = m_lFaces[nFace];
+            MaxFace& face = m_lFaces[i];
             if (face.m_anVertexIndices[0] == face.m_anVertexIndices[1] ||
                 face.m_anVertexIndices[0] == face.m_anVertexIndices[2] ||
                 face.m_anVertexIndices[1] == face.m_anVertexIndices[2])
             {
-                m_lFaces.DelIndex(nFace);
+                m_lFaces.DelIndex(i);
             }
         }
     }
