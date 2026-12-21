@@ -29,7 +29,9 @@ public:
     InputSettings m_cInputSettings;         // +1320
     unsigned char m_pReserved14280[39848];  // +14280, not named yet
     int m_nReserved54128;                   // +54128, not named yet (a minigame reboot keeps it)
-    unsigned char m_pReserved54132[496];    // +54132, not named yet
+    unsigned char m_pReserved54132[16];     // +54132, not named yet
+    int m_nReserved54148;                   // +54148, not named yet (kept by a new game reboot)
+    unsigned char m_pReserved54152[476];    // +54152, not named yet
     int m_nActiveGamepad;                   // +54628
     unsigned char m_pReserved54632[5444];   // +54632, not named yet
 };

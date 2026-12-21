@@ -95,6 +95,7 @@ public:
     C2DA* GetAppearanceTable() { return m_l2DAs[TWODA_APPEARANCE]; }
     C2DA* GetWorldMapInfoTable() { return m_l2DAs[TWODA_WORLDMAPINFO]; }
     C2DA* GetGlobalsTable() { return m_l2DAs[TWODA_GLOBALS]; }
+    C2DA* GetStyleSuperListTable() { return m_l2DAs[TWODA_STYLESUPERLIST]; }
     C2DA* GetQuestXPTable() { return m_l2DAs[TWODA_QUESTXP]; }
     C2DA* GetLevelUpTable() { return m_l2DAs[TWODA_LEVELUP]; }
     C2DA* GetHenchStatesTable();

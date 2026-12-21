@@ -132,6 +132,8 @@ public:
     }
     // TODO 0x0046B3A0: body not written (the name strref of the style's group, 0 without one)
     unsigned int GetStyleNameStrRef(unsigned int nStyle);
+    // TODO 0x0046B3E0: body not written (the description strref of the style's group, 0 without one)
+    unsigned int GetStyleDescriptionStrRef(unsigned int nStyle);
     // TODO 0x0046B420: body not written (the icon of the style's group, the tree's default without one)
     CResRef& GetStyleIcon(unsigned int nStyle);
     // PC 0x00436940

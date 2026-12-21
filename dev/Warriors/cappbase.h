@@ -69,6 +69,8 @@ public:
     int ReadCRCFile(const CExoString& sFileName, unsigned char** ppData, unsigned int& nSize, unsigned int nFlags);
     void SetGamePaused(int bPaused, int bCombatPause);
     void ActivateAttractMode();
+    void RequestCacheList(const CExoString& sList, int* pNumRequested);
+    void ResetIdleTime() { m_nFadeEndTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer(); }
     void DeactivateAttractMode();
     void SetInputClass(int nInputClass);
     int SetEventDescriptions();
@@ -126,7 +128,8 @@ public:
     CObjectId m_oidFocusCreature;           // +60296
     int m_nNumDeathTypes;                   // +60300
     CDeathType* m_pDeathTypes;              // +60304
-    unsigned char m_pReserved60308[12];     // +60308, not named yet
+    CRebootInfo* m_pRebootInfo;             // +60308
+    unsigned char m_pReserved60312[8];      // +60312, not named yet
     CAnimationSystem* m_pAnimationSystem;   // +60320
     unsigned char m_pReserved60324[12];     // +60324, not named yet
     CInterpManager m_cInterpManager;        // +60336

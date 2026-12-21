@@ -381,6 +381,12 @@ public:
                             const CGuiBorderParams& cBorder,
                             const CGuiBorderParams& cHilite);
     virtual void Initialize(const CGuiExtent& cExtent, CGuiButton* pProto);
+    float GetAlpha() { return m_cBorder.m_cParams.m_fHilightAlpha; }
+    void SetAlpha(float fAlpha)
+    {
+        m_cBorder.m_cParams.m_fHilightAlpha = fAlpha;
+        m_cText.m_cParams.m_fAlpha = fAlpha;
+    }
 
     CGuiBorder m_cBorder;
     CGuiBorder m_cHilite;

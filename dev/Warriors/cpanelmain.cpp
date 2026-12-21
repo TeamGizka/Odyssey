@@ -678,7 +678,7 @@ CManagerWarriors::CManagerWarriors()
     m_nScreenWidth = 640;
     m_nScreenHeight = 480;
     m_pFade = NULL;
-    m_pPanel84 = NULL;
+    m_pKeyBoard = NULL;
     m_pPanel100 = NULL;
     m_pPanel120 = NULL;
     m_pPanel104 = NULL;
@@ -702,8 +702,8 @@ CManagerWarriors::~CManagerWarriors()
 {
     delete m_pFade;
     m_pFade = NULL;
-    delete m_pPanel84;
-    m_pPanel84 = NULL;
+    delete m_pKeyBoard;
+    m_pKeyBoard = NULL;
     delete m_pPanel100;
     m_pPanel100 = NULL;
     delete m_pPanel104;
@@ -744,10 +744,10 @@ void CManagerWarriors::ClearPanelsTransition()
 {
     int nPanel = 0;
 
-    if (m_pPanel84)
+    if (m_pKeyBoard)
     {
-        delete m_pPanel84;
-        m_pPanel84 = NULL;
+        delete m_pKeyBoard;
+        m_pKeyBoard = NULL;
     }
     if (m_pPanel100)
     {

@@ -233,7 +233,9 @@ public:
     void SetHenchmanFollowPlayer(int nHenchman, int bFollow);
     int GetHenchmanFollowPlayer(int);
     void PlayHenchmanSupportTransitionAnimation(int bEnter, CCreature* pHenchman);
-    int GetHenchmanPortrait(int, int);
+    CResRef GetHenchmanPortrait(int nHenchman, int nSubtype);
+    unsigned char GetCurrentHenchmanSubtype() { if (m_nCurrentHenchman != 255) { return m_aHenchmen[m_nCurrentHenchman].m_nSubtype; } return 0; }
+    int IsCurrentHenchmanLocked() { return m_nCurrentHenchman != 255 ? m_bLockCurrentHenchman : FALSE; }
     int GetHenchmanDecription(int nHenchman);
     CObjectId GetCurrentHenchmenObjectId();
     void SetHenchmanPortraitType(int nHenchman, int nType);

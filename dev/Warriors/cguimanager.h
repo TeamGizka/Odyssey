@@ -12,6 +12,16 @@
 #define GUI_SOUND_HEAL_DENIED   13
 #define GUI_SOUND_MONEY         16
 
+class CPanelModelView;
+class CPanelCharacterSelect;
+class CPanelConfirmation;
+class CPanelLoad;
+class CPanelLoadingScreen;
+class CPanelMenu;
+class CPanelCustomStats;
+class CPanelCustomStyle;
+class CPanelHelpBar;
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CManagerWarriors
 //
@@ -37,7 +47,8 @@ enum ePanelTypes
     PANEL_OPTIONS_FEEDBACK,
     PANEL_OPTIONS_CONTROL,
     PANEL_OPTIONS_CONTROLLER,
-    PANEL_KEYBOARD_SYMBOLS = 18,
+    PANEL_KEYBOARD = 17,
+    PANEL_KEYBOARD_SYMBOLS,
     PANEL_JOURNAL,
     PANEL_INPUT_PANIC = 21,
     PANEL_CONVERSATION_ENTRY,
@@ -157,6 +168,15 @@ public:
     CGuiPanel* NewPanel(ePanelTypes nPanel, unsigned int nFlags);
     CGuiPanel* GetPanel(ePanelTypes nPanel);
     void DeletePanel(ePanelTypes nPanel);
+    CPanelModelView* GetModelView() { return (CPanelModelView*)GetPanel(PANEL_MODEL_VIEW); }
+    CPanelCharacterSelect* GetCharacterSelect() { return (CPanelCharacterSelect*)GetPanel(PANEL_CHARACTER_SELECT); }
+    CPanelLoadingScreen* GetLoadingScreen() { return (CPanelLoadingScreen*)GetPanel(PANEL_LOADING_SCREEN); }
+    CPanelMenu* GetMenu() { return (CPanelMenu*)GetPanel(PANEL_MENU); }
+    CPanelLoad* GetLoad() { return (CPanelLoad*)GetPanel(PANEL_LOAD); }
+    CPanelConfirmation* GetConfirmation() { return (CPanelConfirmation*)GetPanel(PANEL_CONFIRMATION); }
+    CPanelCustomStats* GetCustomStats() { return (CPanelCustomStats*)GetPanel(PANEL_CUSTOM_STATS); }
+    CPanelCustomStyle* GetCustomStyle() { return (CPanelCustomStyle*)GetPanel(PANEL_CUSTOM_STYLE); }
+    CPanelHelpBar* GetHelpBar() { return (CPanelHelpBar*)GetPanel(PANEL_HELP_BAR); }
     ePanelTypes GetPanelType(CGuiPanel* pPanel)
     {
         if (pPanel == NULL)
@@ -225,6 +245,8 @@ public:
             m_pPanel120 = NULL;
         }
     }
+    void NewKeyBoard(unsigned int nTitleStrRef);
+    void DeleteKeyBoard();
     void ShowScoreBoard(int nBoard);
     void ShowChapterScreen(unsigned long nTitle, unsigned long nText, const CExoString& sSound, float fScrollSpeed, int bSkippable, CResRef cBackground, int bOverrideTitleColor, const Vector& vTitleColor, int bOverrideTextColor, const Vector& vTextColor, int bOverrideGUI, CResRef cGui);
     void ShowWorldMap(CExoString sArea);
@@ -233,7 +255,7 @@ public:
     void NewStyleLevelUp(CStyleDescriptorSimple* pStyle);
 
     CGuiFade* m_pFade;                      // +80
-    CGuiPanel* m_pPanel84;                  // +84, not named yet
+    CGuiPanel* m_pKeyBoard;                 // +84
     CGuiPanel* m_pChapterScreen;            // +88
     CPanelSplashScreens* m_pSplashScreens;  // +92
     CGuiPanel* m_pPanel96;                  // +96, not named yet

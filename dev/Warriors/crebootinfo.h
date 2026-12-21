@@ -7,8 +7,10 @@ extern int g_nE3Num;
 
 #define REBOOT_TYPE_NONE        0
 #define REBOOT_TYPE_END_GAME    1
+#define REBOOT_TYPE_NEW_GAME    3
 #define REBOOT_TYPE_LOAD_GAME   4
 #define REBOOT_TYPE_MINIGAME    5
+#define REBOOT_TYPE_QUICK_START 6
 #define REBOOT_TYPE_AUTO_LOAD   7
 #define REBOOT_TYPE_DISK_FULL   8
 #define REBOOT_TYPE_DEMOS       9
@@ -70,17 +72,84 @@ public:
 };
 
 ///////////////////////////////////////////////////////////////////////////////
+//  CRebootInfoStartGame
+//
+//  What the reboots into a new or a saved game share (152 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CRebootInfoStartGame : public CRebootInfo
+{
+public:
+    CRebootInfoStartGame()
+        : CRebootInfo(REBOOT_TYPE_NONE)
+    {
+        m_nBuildType = g_nE3Num;
+    }
+
+    int m_nGamepad;                         // +100
+    int m_nBody;                            // +104
+    int m_nMind;                            // +108
+    int m_nSpirit;                          // +112
+    int m_nHealth;                          // +116
+    int m_nFocus;                           // +120
+    int m_nChi;                             // +124
+    int m_nStyle1;                          // +128
+    int m_nStyle2;                          // +132
+    CExoString m_sName;                     // +136
+    int m_nBuildType;                       // +148
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CRebootInfoNewGame
+//
+//  A reboot into a new game with the chosen character (160 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CRebootInfoNewGame : public CRebootInfoStartGame
+{
+public:
+    // PC 0x0040AB60
+    CRebootInfoNewGame()
+    {
+        m_nType = REBOOT_TYPE_NEW_GAME;
+    }
+
+    int m_nAppearance;                      // +152
+    unsigned char m_nGender;                // +156
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CRebootInfoQuickStart
+//
+//  A new game from a directory of the demonstration disc (176 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CRebootInfoQuickStart : public CRebootInfoNewGame
+{
+public:
+    // PC 0x0040ABB0
+    CRebootInfoQuickStart()
+    {
+        m_nType = REBOOT_TYPE_QUICK_START;
+    }
+    // PC 0x00408ED0
+    void SetDirectory(CExoString sDirectory) { m_sDirectory = sDirectory; }
+
+    CExoString m_sDirectory;                // +160
+    int m_nReserved172;                     // +172, not named yet
+};
+
+///////////////////////////////////////////////////////////////////////////////
 //  CRebootInfoLoadGame
 //
 //  A reboot into a saved game (248 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 
-class CRebootInfoLoadGame : public CRebootInfo
+class CRebootInfoLoadGame : public CRebootInfoStartGame
 {
 public:
     // PC 0x00408D30
     CRebootInfoLoadGame()
-        : CRebootInfo(REBOOT_TYPE_NONE), m_nBuildType(g_nE3Num)
     {
         m_nReserved164 = -1;
         m_nReserved168 = 0;
@@ -97,10 +166,6 @@ public:
         m_sSaveName = sSaveName;
     }
 
-    int m_nGamepad;                         // +100
-    unsigned char m_pReserved104[32];       // +104, not named yet
-    CExoString m_sReserved136;              // +136, not named yet
-    int m_nBuildType;                       // +148
     CExoString m_sSaveName;                 // +152
     int m_nReserved164;                     // +164, not named yet
     int m_nReserved168;                     // +168, not named yet

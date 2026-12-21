@@ -3,6 +3,7 @@
 
 #include "cgui.h"
 #include "cguicontrol.h"
+#include "cguimanager.h"
 #include "cnamegen.h"
 
 class CManagerWarriors;
@@ -77,6 +78,22 @@ public:
 //
 //  The page of extended characters of the keyboard (58396 bytes).
 ///////////////////////////////////////////////////////////////////////////////
+// PC 0x0053C2A0
+inline void CManagerWarriors::NewKeyBoard(unsigned int nTitleStrRef)
+{
+    m_pKeyBoard = new CGuiKeyBoard(this, nTitleStrRef);
+    AddPanel(m_pKeyBoard, TRUE, TRUE);
+}
+
+inline void CManagerWarriors::DeleteKeyBoard()
+{
+    if (m_pKeyBoard != NULL)
+    {
+        m_pKeyBoard->SetToBeDeleted(FALSE);
+        m_pKeyBoard = NULL;
+    }
+}
+
 class CGuiKeyBoardSymbols : public CGuiPanel
 {
 public:

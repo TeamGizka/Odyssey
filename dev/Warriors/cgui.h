@@ -174,7 +174,7 @@ public:
     void BringControlToFront(CGuiControl* pControl);
     void SendControlToBack(CGuiControl* pControl);
     void AddEvent(int nEvent, CGuiObject* pObject, PFNGUIEVENT pHandler);
-
+    float GetAlpha() { return m_fAlpha; }
     CGuiManager* GetManager()
     {
         return m_pManager;

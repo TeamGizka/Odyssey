@@ -86,10 +86,10 @@ void CGuiKeyBoard::OnCancelAccept(CGuiControl* pControl, long nParam)
         (m_pCancelObject->*m_pfnCancel)(m_sText);
     }
     CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
-    if (pManager->m_pPanel84 != NULL)
+    if (pManager->m_pKeyBoard != NULL)
     {
-        pManager->m_pPanel84->SetToBeDeleted(FALSE);
-        pManager->m_pPanel84 = NULL;
+        pManager->m_pKeyBoard->SetToBeDeleted(FALSE);
+        pManager->m_pKeyBoard = NULL;
     }
 }
 
@@ -120,10 +120,10 @@ void CGuiKeyBoard::OnDoneButton(CGuiControl* pControl, long nParam)
                 (m_pDoneObject->*m_pfnDone)(m_sText);
             }
             CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
-            if (pManager->m_pPanel84 != NULL)
+            if (pManager->m_pKeyBoard != NULL)
             {
-                pManager->m_pPanel84->SetToBeDeleted(FALSE);
-                pManager->m_pPanel84 = NULL;
+                pManager->m_pKeyBoard->SetToBeDeleted(FALSE);
+                pManager->m_pKeyBoard = NULL;
             }
         }
     }
@@ -313,10 +313,10 @@ void CGuiKeyBoardSymbols::OnCancelAccept(CGuiControl* pControl, long nParam)
     }
     g_pAppBase->m_pGuiManager->DeletePanel(PANEL_KEYBOARD_SYMBOLS);
     CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
-    if (pManager->m_pPanel84 != NULL)
+    if (pManager->m_pKeyBoard != NULL)
     {
-        pManager->m_pPanel84->SetToBeDeleted(FALSE);
-        pManager->m_pPanel84 = NULL;
+        pManager->m_pKeyBoard->SetToBeDeleted(FALSE);
+        pManager->m_pKeyBoard = NULL;
     }
 }
 
@@ -347,10 +347,10 @@ void CGuiKeyBoardSymbols::OnDoneButton(CGuiControl* pControl, long nParam)
                 (m_pDoneObject->*m_pfnDone)(m_sText);
             }
             CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
-            if (pManager->m_pPanel84 != NULL)
+            if (pManager->m_pKeyBoard != NULL)
             {
-                pManager->m_pPanel84->SetToBeDeleted(FALSE);
-                pManager->m_pPanel84 = NULL;
+                pManager->m_pKeyBoard->SetToBeDeleted(FALSE);
+                pManager->m_pKeyBoard = NULL;
             }
             g_pAppBase->m_pGuiManager->DeletePanel(PANEL_KEYBOARD_SYMBOLS);
         }

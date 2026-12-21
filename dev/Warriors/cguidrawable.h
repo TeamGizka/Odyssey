@@ -301,7 +301,7 @@ public:
                   float fAlpha, const Vector& vColor);
     void FillCenter(int nHeight, int nWidth, int nX, int nY,
                     float fAlpha, const Vector& vColor);
-
+    void SetFillImage(const CResRef& cImage) { m_cParams.SetFillImage(cImage); }
     CGuiBorderParams m_cParams;
     int m_bShrinkFill;
     CAurGUIImageInternal* m_pCornerImage;
@@ -377,7 +377,7 @@ public:
     {
         return this;
     }
-
+    void SetStrRef(unsigned int nStrRef) { m_cParams.SetStrRef(nStrRef); }
     CGuiText& operator=(CGuiText& cText);
     void Initialize(const CGuiExtent& cExtent, const CGuiTextParams& cParams);
     void WrapString();
