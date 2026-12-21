@@ -4814,9 +4814,9 @@ Gob::Gob(char* sName)
     m_fShadowScale = 1.0f;
     m_nEmotionalState = 0;
     m_nPreviousEmotionalState = 0;
-    m_nReserved290 = 0;
-    m_nReserved294 = 0;
-    m_nReserved298 = 0;
+    m_pHeadPart = 0;
+    m_pLeftEyePart = 0;
+    m_pRightEyePart = 0;
     m_nMotionTrailFrame = -1;
     gobs.Insert(this, FindGobIdx(m_sName));
 }

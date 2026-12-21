@@ -373,8 +373,10 @@ public:
     static int m_AnimFlags;
 
     static const int FLAG_SUPPRESS_KEY_REPORTS = 0x1;
+    static const int FLAG_REPORT_LOOP_EVENTS = 0x4;
     static const int FLAG_CURRENT_ANIMATION_PENDING = 0x8;
     static const int FLAG_CURRENT_ANIMATION_SUPPRESSED = 0x20;
+    static const int FLAG_REPORT_KEYS = 0x100;
     static const int FLAG_OUT_OF_ORDER = 0x200;
     static const int FLAG_NO_PART_GOB_RESET = 0x4000;
 
@@ -1604,9 +1606,9 @@ public:
     float m_fShadowScale;
     int m_nEmotionalState;
     int m_nPreviousEmotionalState;
-    int m_nReserved290;
-    int m_nReserved294;
-    int m_nReserved298;
+    Part* m_pHeadPart;
+    Part* m_pLeftEyePart;
+    Part* m_pRightEyePart;
 };
 inline CAurObject* Part::GetAurObject()
 {

@@ -4264,7 +4264,386 @@ void Gob::Animate(float fTimeStep)
     }
 }
 
-// TODO 0x0060F760 Gob::AnimateAnimRuns
+void MakeInlinePartList(Part* pPart, List<Part*>& lstParts);
+
+// A key of a weighted run turns the head about three axes and each eye about two.
+#define FACE_ANGLES 7
+
+// PC 0x0060F760
+void Gob::AnimateAnimRuns(float fTimeStep, bool bAnimateHierarchy, bool bAnimateEvents)
+{
+    SafePointer<CAurObject> pThis(this);
+    int nRun;
+    for (nRun = m_lstAnimRuns.m_nCount - 1; nRun >= 0; --nRun)
+    {
+        AnimRun* pRun = m_lstAnimRuns[nRun];
+        if (pRun->m_nState == AnimRun::STATE_DONE)
+        {
+            m_lstAnimRuns.DelIndex(nRun);
+            DeleteAnimRun(pRun, true);
+            if (pThis == 0)
+            {
+                return;
+            }
+        }
+    }
+
+    bool bStartNext = true;
+    bool bTransition = false;
+    for (nRun = m_lstAnimRuns.m_nCount - 1; nRun >= 0; --nRun)
+    {
+        if (pThis == 0)
+        {
+            return;
+        }
+        AnimRun* pRun = m_lstAnimRuns[nRun];
+        if (pRun->m_pAnimation == 0)
+        {
+            pRun->m_nState = AnimRun::STATE_DONE;
+            continue;
+        }
+        if (pRun->m_nState == AnimRun::STATE_DONE || pRun->m_nState == AnimRun::STATE_NONE)
+        {
+            continue;
+        }
+        if (pRun->m_nFlags & AnimRun::FLAG_CURRENT_ANIMATION_SUPPRESSED)
+        {
+            if (!bStartNext)
+            {
+                continue;
+            }
+            pRun->m_nFlags -= AnimRun::FLAG_CURRENT_ANIMATION_SUPPRESSED;
+            StartAnimRun(pRun);
+        }
+        bStartNext = false;
+
+        float fStep = fTimeStep * pRun->m_fSpeed;
+        if (pRun->m_nState == AnimRun::STATE_FADING_IN || pRun->m_nState == AnimRun::STATE_FADING_OUT)
+        {
+            float fBlend;
+            if (pRun->m_fTransitionTime <= 0.0f)
+            {
+                fBlend = 1.0f;
+            }
+            else if (fStep + pRun->m_fFadeTime >= pRun->m_fTransitionTime)
+            {
+                fBlend = 1.0f;
+            }
+            else
+            {
+                fBlend = fStep / pRun->m_fTransitionTime;
+            }
+            pRun->m_fFadeTime += fTimeStep;
+            if (pRun->m_nState == AnimRun::STATE_FADING_IN)
+            {
+                pRun->m_fBlendWeight += fBlend;
+                if (pRun->m_fBlendWeight >= 1.0f)
+                {
+                    int nOther = nRun + 1;
+                    pRun->m_fBlendWeight = 1.0f;
+                    pRun->m_nState = AnimRun::STATE_PLAYING;
+                    if (!(pRun->m_nFlags & AnimRun::FLAG_CURRENT_ANIMATION_PENDING))
+                    {
+                        for (; nOther < m_lstAnimRuns.m_nCount; ++nOther)
+                        {
+                            m_lstAnimRuns[nOther]->m_nState = AnimRun::STATE_DONE;
+                        }
+                    }
+                    else
+                    {
+                        for (; nOther < m_lstAnimRuns.m_nCount; ++nOther)
+                        {
+                            AnimRun* pOther = m_lstAnimRuns[nOther];
+                            if (!(pOther->m_nFlags & AnimRun::FLAG_CURRENT_ANIMATION_PENDING))
+                            {
+                                break;
+                            }
+                            if (pOther->m_nFlags & ANIMATION_FLAG_SETTABLE)
+                            {
+                                pOther->m_nState = AnimRun::STATE_DONE;
+                            }
+                        }
+                    }
+                }
+            }
+            else
+            {
+                pRun->m_fBlendWeight -= fBlend;
+                if (pRun->m_fBlendWeight <= 0.0f)
+                {
+                    pRun->m_fBlendWeight = 0.0f;
+                    pRun->m_nState = AnimRun::STATE_DONE;
+                    continue;
+                }
+            }
+        }
+
+        if (pRun->m_nState != AnimRun::STATE_FADING_OUT)
+        {
+            pRun->m_fPreviousTime = pRun->m_fTime;
+            pRun->m_fTime += fStep;
+            float fLength;
+            if (pRun->m_nFlags & AnimRun::FLAG_OUT_OF_ORDER)
+            {
+                fLength = ((OOAnimRun*)pRun)->m_fBlendTime;
+            }
+            else
+            {
+                fLength = pRun->m_pAnimation->m_fLength;
+            }
+            if ((pRun->m_fSpeed < 0.0f && pRun->m_fTime < 0.0f) ||
+                (pRun->m_fSpeed >= 0.0f && pRun->m_fTime > fLength) ||
+                (pRun->m_nFlags & ANIMATION_FLAG_STOP_OUT_OF_ORDER))
+            {
+                if (pRun->m_nFlags & ANIMATION_FLAG_NO_LOOP)
+                {
+                    bStartNext = true;
+                    pRun->m_fFadeTime = 0.0f;
+                    if (pRun->m_fSpeed < 0.0f)
+                    {
+                        pRun->m_fTime = 0.0f;
+                    }
+                    else
+                    {
+                        pRun->m_fTime = fLength;
+                    }
+                    if ((pRun->m_nFlags & AnimRun::FLAG_OUT_OF_ORDER) && pRun->m_fTransitionTime > 0.0f)
+                    {
+                        pRun->StartFadingOut();
+                    }
+                    else
+                    {
+                        pRun->m_nState = AnimRun::STATE_DONE;
+                    }
+                }
+                else
+                {
+                    if (pRun->m_nFlags & AnimRun::FLAG_REPORT_LOOP_EVENTS)
+                    {
+                        char sEvent[64];
+                        safesprintf(sEvent, 64, "loop%s", pRun->m_pAnimation->m_sName);
+                        DoStringEvent(sEvent, 0);
+                    }
+                    if (pRun->m_fSpeed >= 0.0f)
+                    {
+                        pRun->m_fTime -= pRun->m_pAnimation->m_fLength;
+                        if (pRun->m_fTime > pRun->m_pAnimation->m_fLength)
+                        {
+                            pRun->m_fTime = pRun->m_pAnimation->m_fLength;
+                        }
+                    }
+                    else
+                    {
+                        pRun->m_fTime += pRun->m_pAnimation->m_fLength;
+                        if (pRun->m_fTime < 0.0f)
+                        {
+                            pRun->m_fTime = 0.0f;
+                        }
+                    }
+                }
+            }
+        }
+
+        int nEventFlags = pRun->m_fSpeed < 0.0f;
+        if (!(pRun->m_nFlags & ANIMATION_FLAG_NO_LOOP))
+        {
+            nEventFlags |= fStep > pRun->m_pAnimation->m_fLength ? Animation::EVENT_ALL : 0;
+        }
+        position_scale_factor = pRun->m_fScale;
+        if (pRun->m_nFlags & AnimRun::FLAG_REPORT_KEYS)
+        {
+            AnimRun::m_pTraceRun = pRun;
+            AnimRun::m_AnimFlags = nEventFlags;
+            AnimRun::m_AnimLength = pRun->m_pAnimation->m_fLength;
+        }
+
+        if (bAnimateHierarchy)
+        {
+            if (pRun->m_nFlags & AnimRun::FLAG_OUT_OF_ORDER)
+            {
+                OOAnimRun* pOutOfOrder = (OOAnimRun*)pRun;
+                int nKey = 0;
+                float fAlpha;
+                float fTime = pRun->m_fTime / pOutOfOrder->m_fBlendTime;
+                if (pOutOfOrder->IsWeightedOOAnimRun())
+                {
+                    for (; pOutOfOrder->m_pStartValues[nKey] < fTime && nKey < pOutOfOrder->m_nNumValues; ++nKey)
+                    {
+                    }
+                    if (nKey == 0 || nKey == pOutOfOrder->m_nNumValues)
+                    {
+                        fAlpha = 0.0f;
+                    }
+                    else
+                    {
+                        fAlpha = (fTime - pOutOfOrder->m_pStartValues[nKey - 1]) /
+                                 (pOutOfOrder->m_pStartValues[nKey] - pOutOfOrder->m_pStartValues[nKey - 1]);
+                    }
+                }
+                else
+                {
+                    for (; pOutOfOrder->m_pStartValues[nKey] < fTime && nKey < pOutOfOrder->m_nNumValues; ++nKey)
+                    {
+                    }
+                    if (nKey == 0 || nKey == pOutOfOrder->m_nNumValues)
+                    {
+                        fAlpha = 0.0f;
+                    }
+                    else
+                    {
+                        fAlpha = (fTime - pOutOfOrder->m_pStartValues[nKey - 1]) /
+                                 (pOutOfOrder->m_pStartValues[nKey] - pOutOfOrder->m_pStartValues[nKey - 1]);
+                    }
+                }
+
+                if (pOutOfOrder->IsWeightedOOAnimRun())
+                {
+                    WeightedOOAnimRun* pWeighted = (WeightedOOAnimRun*)pOutOfOrder;
+                    int nPreviousKey = nKey - 1 < 0 ? 0 : nKey - 1;
+                    float* pfAngles = &pWeighted->m_pfTimes[FACE_ANGLES * nPreviousKey];
+                    Quaternion qFirst = YawPitchRoll(pfAngles[2] * -2.0f, pfAngles[1] * -2.0f, pfAngles[0] * 2.0f);
+                    pfAngles = &pWeighted->m_pfTimes[FACE_ANGLES * nKey];
+                    Quaternion qSecond = YawPitchRoll(pfAngles[2] * -2.0f, pfAngles[1] * -2.0f, pfAngles[0] * 2.0f);
+                    Quaternion qHead = slerp(qFirst, qSecond, fAlpha);
+                    pfAngles = &pWeighted->m_pfTimes[FACE_ANGLES * nPreviousKey];
+                    qFirst = YawPitchRoll(pfAngles[4] * -2.0f, pfAngles[3] * 2.0f, 0.0f);
+                    pfAngles = &pWeighted->m_pfTimes[FACE_ANGLES * nKey];
+                    qSecond = YawPitchRoll(pfAngles[4] * -2.0f, pfAngles[3] * 2.0f, 0.0f);
+                    Quaternion qLeftEye = slerp(qFirst, qSecond, fAlpha);
+                    pfAngles = &pWeighted->m_pfTimes[FACE_ANGLES * nPreviousKey];
+                    qFirst = YawPitchRoll(pfAngles[6] * -2.0f, pfAngles[5] * 2.0f, 0.0f);
+                    pfAngles = &pWeighted->m_pfTimes[FACE_ANGLES * nKey];
+                    qSecond = YawPitchRoll(pfAngles[6] * -2.0f, pfAngles[5] * 2.0f, 0.0f);
+                    Quaternion qRightEye = slerp(qFirst, qSecond, fAlpha);
+
+                    if (m_pHeadPart == 0)
+                    {
+                        m_pHeadPart = FindPart(m_pRootPart, "head_bob");
+                    }
+                    if (m_pLeftEyePart == 0)
+                    {
+                        m_pLeftEyePart = FindPart(m_pRootPart, "FBeyeL");
+                    }
+                    if (m_pRightEyePart == 0)
+                    {
+                        m_pRightEyePart = FindPart(m_pRootPart, "FBeyeR");
+                    }
+                    if (m_pHeadPart != 0 && m_pLeftEyePart != 0 && m_pRightEyePart != 0)
+                    {
+                        if (pRun->m_nState == AnimRun::STATE_FADING_OUT)
+                        {
+                            unsigned char nNoWeight = 0xff;
+                            WeightedAnimateHierarchy(m_pRootPart, (MdlNodeAnim*)pRun->m_pAnimation->m_pRootNode, &nNoWeight,
+                                                     &pWeighted->m_pnParts[nKey * (pWeighted->m_nStride + 3)],
+                                                     pRun->m_fBlendWeight - 100.0f, pWeighted->m_nStride,
+                                                     pWeighted->m_nEmotionalState, pWeighted->m_nPreviousEmotionalState, pRun->m_fTime);
+                            m_pHeadPart->m_qOrientation = Interpolate(m_pHeadPart->m_pNode->m_qOrientation, qHead, pRun->m_fBlendWeight);
+                            m_pLeftEyePart->m_qOrientation = Interpolate(m_pLeftEyePart->m_qOrientation, qLeftEye * m_pLeftEyePart->m_qOrientation, pRun->m_fBlendWeight);
+                            m_pRightEyePart->m_qOrientation = Interpolate(m_pRightEyePart->m_qOrientation, qRightEye * m_pRightEyePart->m_qOrientation, pRun->m_fBlendWeight);
+                        }
+                        else
+                        {
+                            WeightedAnimateHierarchy(m_pRootPart, (MdlNodeAnim*)pRun->m_pAnimation->m_pRootNode,
+                                                     &pWeighted->m_pnParts[nPreviousKey * (pWeighted->m_nStride + 3)],
+                                                     &pWeighted->m_pnParts[nKey * (pWeighted->m_nStride + 3)],
+                                                     fAlpha, pWeighted->m_nStride,
+                                                     pWeighted->m_nEmotionalState, pWeighted->m_nPreviousEmotionalState, pRun->m_fTime);
+                            m_pHeadPart->m_qOrientation = qHead;
+                            m_pLeftEyePart->m_qOrientation = qLeftEye * m_pLeftEyePart->m_qOrientation;
+                            m_pRightEyePart->m_qOrientation = qRightEye * m_pRightEyePart->m_qOrientation;
+                        }
+                    }
+                }
+                else if (pRun->m_nState == AnimRun::STATE_FADING_OUT)
+                {
+                    AnimateHierarchy(m_pRootPart, (MdlNodeAnim*)pRun->m_pAnimation->m_pRootNode, pRun->m_pAnimation->m_bGobAnimation,
+                                     ANIMATION_TRANSITION_TIME_ORIGIN, pOutOfOrder->m_pDeltaValues[nKey], pRun->m_fBlendWeight);
+                }
+                else
+                {
+                    AnimateHierarchy(m_pRootPart, (MdlNodeAnim*)pRun->m_pAnimation->m_pRootNode, pRun->m_pAnimation->m_bGobAnimation,
+                                     pOutOfOrder->m_pDeltaValues[nKey - 1 < 0 ? 0 : nKey - 1], pOutOfOrder->m_pDeltaValues[nKey], fAlpha);
+                }
+            }
+            else
+            {
+                AnimateHierarchy(m_pRootPart, (MdlNodeAnim*)pRun->m_pAnimation->m_pRootNode, pRun->m_pAnimation->m_bGobAnimation,
+                                 ANIMATION_TRANSITION_TIME_ORIGIN - pRun->m_fPreviousTime, pRun->m_fTime, pRun->m_fBlendWeight);
+                SetObjectFlags(GOB_FLAG_ANIMATION_LOD);
+                if (pRun->m_nState == AnimRun::STATE_FADING_IN)
+                {
+                    bTransition = true;
+                }
+            }
+            if (GetObjectFlags(GOB_FLAG_ANIMATE_ALWAYS))
+            {
+                SetObjectFlags(GOB_FLAG_SPECIAL_ANIM_RESET);
+                ClearObjectFlags(GOB_FLAG_ANIMATE_ALWAYS);
+            }
+            ClearObjectFlags(GOB_FLAG_SINGLE_FRAME_ANIMATE);
+        }
+        AnimRun::m_pTraceRun = 0;
+        AnimRun::m_AnimFlags = 0;
+        AnimRun::m_AnimLength = 0.0f;
+
+        if (bTransition && m_pModel->m_lTransitionSnaps.m_nCount != 0)
+        {
+            List<Part*> lstParts;
+            Vector vParentPosition;
+            Vector vSecondPosition;
+            Quaternion qParentOrientation;
+            Quaternion qSecondOrientation;
+            MakeInlinePartList(m_pRootPart, lstParts);
+            for (int nSnap = 0; nSnap < m_pModel->m_lTransitionSnaps.m_nCount; ++nSnap)
+            {
+                TransitionSnap* pSnap = &m_pModel->m_lTransitionSnaps[nSnap];
+                Part* pFirst = 0;
+                Part* pSecond = 0;
+                for (int nPart = 0; nPart < lstParts.m_nCount; ++nPart)
+                {
+                    if (lstParts[nPart]->m_pNode == pSnap->m_pFirstNode)
+                    {
+                        pFirst = lstParts[nPart];
+                        if (pFirst && pSecond)
+                        {
+                            break;
+                        }
+                    }
+                    if (lstParts[nPart]->m_pNode == pSnap->m_pSecondNode)
+                    {
+                        pSecond = lstParts[nPart];
+                        if (pFirst && pSecond)
+                        {
+                            break;
+                        }
+                    }
+                }
+                if (pFirst && pSecond)
+                {
+                    if (pFirst->m_pParent != 0)
+                    {
+                        pFirst->m_pParent->GetWorld(vParentPosition, qParentOrientation);
+                    }
+                    else
+                    {
+                        vParentPosition = m_vPosition;
+                        qParentOrientation = m_qOrientation;
+                    }
+                    pSecond->GetWorld(vSecondPosition, qSecondOrientation);
+                    Vector vPosition;
+                    vPosition = qSecondOrientation * pSnap->m_vPosition + vSecondPosition;
+                    Vector vDelta;
+                    vDelta = vPosition - vParentPosition;
+                    pFirst->m_vPosition = -qParentOrientation * vDelta;
+                }
+            }
+        }
+        if (bAnimateEvents)
+        {
+            AnimateEvents(this, pRun->m_pAnimation, pRun->m_fPreviousTime, pRun->m_fTime, nEventFlags);
+        }
+    }
+}
 
 // PC 0x005FF880
 Quaternion Interpolate(const Quaternion& qFirst, const Quaternion& qSecond, float fPosition)
