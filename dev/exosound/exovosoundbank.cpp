@@ -122,7 +122,7 @@ BOOL CExoSound::AcquireVOSoundBank(const CExoString& sConversation, CVOSoundBank
     }
     CExoString sName = sConversation.LowerCase();
     int nFree = -1;
-    for (int i = 0; i < m_lVOSoundBanks.num; i++)
+    for (int i = 0; i < m_lVOSoundBanks.GetSize(); i++)
     {
         *ppVOSoundBank = m_lVOSoundBanks[i];
         if (*ppVOSoundBank == NULL)

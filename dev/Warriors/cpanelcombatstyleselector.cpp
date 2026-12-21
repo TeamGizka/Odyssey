@@ -379,11 +379,11 @@ void CPanelCombatStyleSelector1::ActivateDirectionCombat(int nDirection)
     }
     if (m_showingCross)
     {
-        int bNone = FALSE;
         int bLeft = FALSE;
         int bRight = FALSE;
         int bUp = FALSE;
         int bDown = FALSE;
+        int bNone = FALSE;
         float fLeft = 0.0f;
         float fRight = 0.0f;
         float fUp = 0.0f;

@@ -260,7 +260,7 @@ CSoundBank::~CSoundBank()
     ShutDown();
     if (m_pData != NULL)
     {
-        for (int i = 0; i < m_pData->m_lOneShotCues.num; i++)
+        for (int i = 0; i < m_pData->m_lOneShotCues.GetSize(); i++)
         {
             if (m_pData->m_lOneShotCues[i] != NULL)
             {
@@ -269,7 +269,7 @@ CSoundBank::~CSoundBank()
             }
         }
         m_pData->m_lOneShotCues.RemoveAll();
-        for (int i = 0; i < m_pData->m_lCues.num; i++)
+        for (int i = 0; i < m_pData->m_lCues.GetSize(); i++)
         {
             _PCSoundCue* pCue = m_pData->m_lCues[i];
             if (pCue != NULL && pCue->m_pCueData != NULL)

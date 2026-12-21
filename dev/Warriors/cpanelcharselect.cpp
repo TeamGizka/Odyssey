@@ -1394,7 +1394,7 @@ void CPanelCharacterSelect::ShowKeyboard(CExoString sName, int nGender)
 // PC 0x0053D2E0
 CPanelCharacterSelect::~CPanelCharacterSelect()
 {
-    for (int nPlayer = 0; nPlayer < m_lPlayers.num; nPlayer++)
+    for (int nPlayer = 0; nPlayer < m_lPlayers.GetSize(); nPlayer++)
     {
         delete m_lPlayers[nPlayer];
     }

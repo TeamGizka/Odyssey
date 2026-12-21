@@ -159,7 +159,7 @@ CCampaign::~CCampaign()
     Clean();
     DestroyStorageLists();
 
-    for (int nEntry = 0; nEntry < m_aConversationHistory.num; nEntry++)
+    for (int nEntry = 0; nEntry < m_aConversationHistory.GetSize(); nEntry++)
     {
         if (m_aConversationHistory[nEntry])
         {
@@ -884,7 +884,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
         if (pGFF->AddList(&cAreaList, &cTopStruct, "AreaList"))
         {
             BOOL bFailed = FALSE;
-            for (int nArea = 0; nArea < m_aAreaCache.num; nArea++)
+            for (int nArea = 0; nArea < m_aAreaCache.GetSize(); nArea++)
             {
                 if (!pGFF->AddListElement(&cAreaStruct, &cAreaList, 0))
                 {
@@ -924,7 +924,7 @@ BOOL CCampaign::SaveInProgress(int nSaveType)
 
                     CResList cHistoryList;
                     CResStruct cHistoryStruct;
-                    int nHistory = g_pAppBase->GetCampaign()->m_aConversationHistory.num;
+                    int nHistory = g_pAppBase->GetCampaign()->m_aConversationHistory.GetSize();
                     if (nHistory && pGFF->AddList(&cHistoryList, &cCampaignStruct, "ConvHistList"))
                     {
                         CExoLocString lsNoSpeaker;
@@ -6344,7 +6344,7 @@ int CCampaign::ExportPlayer(CExoString& sFileName)
     {
         return FALSE;
     }
-    if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->Save(&cGFF, &cTopStruct))
+    if (!GetPlayerCreature()->Save(&cGFF, &cTopStruct))
     {
         return FALSE;
     }

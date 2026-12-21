@@ -68,10 +68,10 @@ CPanelMessage::CPanelMessage(CManagerWarriors* pManager)
 
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
     int nStart = pCampaign->m_nConversationHistoryStart;
-    lChoices.SetSize(pCampaign->m_aConversationHistory.num);
+    lChoices.SetSize(pCampaign->m_aConversationHistory.GetSize());
     cExtent = m_lbChoices.m_cItemExtent;
     m_vHilightColor = ((CGuiButton*)m_lbChoices.m_pProtoItem)->m_cText.m_cParams.m_vColor;
-    for (int nMessage = 0; nMessage < pCampaign->m_aConversationHistory.num; nMessage++)
+    for (int nMessage = 0; nMessage < pCampaign->m_aConversationHistory.GetSize(); nMessage++)
     {
         int nIndex = (nStart + nMessage) % CAMPAIGN_MAX_CONVERSATION_HISTORY;
         CGuiButton* pButton = GetButtonFromIndex(nIndex);
@@ -83,7 +83,7 @@ CPanelMessage::CPanelMessage(CManagerWarriors* pManager)
         lChoices[nMessage] = pButton;
     }
     m_lbChoices.AddControls(lChoices, TRUE, FALSE, TRUE, TRUE);
-    m_lbChoices.SetSelectedControl(lChoices.num - 1, FALSE);
+    m_lbChoices.SetSelectedControl(lChoices.GetSize() - 1, FALSE);
     cExtent = m_cExtent;
     CGuiPanel::SetExtent(cExtent);
     m_pVOSoundBank = NULL;
@@ -218,8 +218,8 @@ void CPanelMessage::OnButtonEnter(CGuiControl* pControl, long nParam)
         if (pButton)
         {
             pButton->m_cText.m_cParams.SetColor(m_vHilightColor);
-            int nIndex = pButton->m_nUserData;
             CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
+            int nIndex = pButton->m_nUserData;
             float fAlpha = MESSAGE_NO_VOICE_ALPHA;
             if (lHistory[nIndex]->m_cSoundBank.IsValid())
             {

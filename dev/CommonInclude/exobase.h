@@ -2112,7 +2112,7 @@ public:
         EXOASSERT(nCount == nIndex);
         element[nIndex] = value;
     }
-
+    int GetSize() const { return num; }
     int num;
     int array_size;
     T* element;

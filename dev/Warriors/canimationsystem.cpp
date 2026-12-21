@@ -410,7 +410,7 @@ CAnimation* CAnimationSystem::GetCurrentAnimation(CGameObject* pObject)
     {
         if (pModel->GetAnimationState(i, &sName, &fTime, &fLength, &nFlags, &fWeight))
         {
-            for (int j = lAnimations.num - 1; j >= 0; j--)
+            for (int j = lAnimations.GetSize() - 1; j >= 0; j--)
             {
                 CAnimation* pAnimation = lAnimations[j];
                 if (strcmp(sName, GetAnimationName(pAnimation->m_nAnimation, pAnimation->m_nMode).CStr()) == 0)
@@ -1206,7 +1206,7 @@ int CAnimationSystem::CleanAnimList(CGameObject* pObject, CExoArrayList<CAnimati
         cData.m_pObject = pObject;
         cData.m_plAnimations = &lAnimations;
         m_lPostponedCleanup.Add(cData);
-        return lAnimations.num;
+        return lAnimations.GetSize();
     }
 
     EXOASSERT(pObject && pObject->GetAnimBase());
@@ -1224,13 +1224,13 @@ int CAnimationSystem::CleanAnimList(CGameObject* pObject, CExoArrayList<CAnimati
     // then take the mark off those the model plays and delete the rest
     int i;
 
-    for (i = 0; i < lAnimations.num; i++)
+    for (i = 0; i < lAnimations.GetSize(); i++)
     {
         while (lAnimations[i] == NULL)
         {
             EXOWARNING(FALSE, "Purging mystery NULL animation");
             lAnimations.DelIndex(i);
-            if (i == lAnimations.num)
+            if (i == lAnimations.GetSize())
             {
                 return i;
             }
@@ -1246,7 +1246,7 @@ int CAnimationSystem::CleanAnimList(CGameObject* pObject, CExoArrayList<CAnimati
     {
         if (pModel->GetAnimationState(i, &sName, &fTime, &fLength, &nFlags, &fWeight))
         {
-            for (int j = lAnimations.num - 1; j >= 0; j--)
+            for (int j = lAnimations.GetSize() - 1; j >= 0; j--)
             {
                 CAnimation* pAnimation = lAnimations[j];
                 if (strcmp(sName, GetAnimationName(pAnimation->m_nAnimation, pAnimation->m_nMode).CStr()) == 0 && (pAnimation->m_nFlags & ANIMATION_FLAG_PURGE))
@@ -1258,7 +1258,7 @@ int CAnimationSystem::CleanAnimList(CGameObject* pObject, CExoArrayList<CAnimati
         }
     }
 
-    for (i = lAnimations.num - 1; i >= 0; i--)
+    for (i = lAnimations.GetSize() - 1; i >= 0; i--)
     {
         if (lAnimations[i]->m_nFlags & ANIMATION_FLAG_PURGE)
         {
@@ -1266,7 +1266,7 @@ int CAnimationSystem::CleanAnimList(CGameObject* pObject, CExoArrayList<CAnimati
             lAnimations.DelIndex(i);
         }
     }
-    return lAnimations.num;
+    return lAnimations.GetSize();
 }
 
 // PC 0x00407770

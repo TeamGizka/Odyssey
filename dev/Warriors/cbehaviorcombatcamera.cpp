@@ -343,12 +343,12 @@ int CCameraCombat::CreatureHitCheck(Vector vPosition)
     Vector vCamera = vPosition;
     CCampaign* pCampaign = g_pAppBase->GetCampaign();
     CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
-    for (int i = 0; i < pPlayer->m_pTriggerList->m_lTriggers.num; i++)
+    for (int i = 0; i < pPlayer->m_pTriggerList->m_lTriggers.GetSize(); i++)
     {
         CTrigger* pCombatArea = pPlayer->m_pTriggerList->GetCombatArea(i, TRUE);
         if (pCombatArea)
         {
-            int nParticipants = pCombatArea->m_pCombatAreaInfo->m_lParticipants.num;
+            int nParticipants = pCombatArea->m_pCombatAreaInfo->m_lParticipants.GetSize();
             CObjectId oidParticipant;
             for (int n = 0; n < nParticipants; n++)
             {

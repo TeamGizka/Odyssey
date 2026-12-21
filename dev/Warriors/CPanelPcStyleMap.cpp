@@ -452,7 +452,7 @@ void CPanelPcStyleMap::FillStyleLists()
 // PC 0x00579E00
 void CPanelPcStyleMap::FillQuickLists()
 {
-    if (m_lStyles.num == 0)
+    if (m_lStyles.GetSize() == 0)
     {
         OutputDebugString("FillQuickLists(): Style list is empty, call FillStyleLists() first.\n");
         return;
@@ -473,7 +473,7 @@ void CPanelPcStyleMap::FillQuickLists()
 
         int nMapped = pPlayer->m_cStyleMapping.m_anStyle[nSlot];
         CStyleDescriptor* pStyle = NULL;
-        for (int nStyle = 0; nStyle < m_lStyles.num; nStyle++)
+        for (int nStyle = 0; nStyle < m_lStyles.GetSize(); nStyle++)
         {
             if (m_lStyles[nStyle]->m_nStyle == nMapped)
             {

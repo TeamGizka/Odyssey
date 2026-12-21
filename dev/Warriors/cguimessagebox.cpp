@@ -83,9 +83,9 @@ void CPanelConfirmation::OnBackButton(CGuiControl* pControl, long nParam)
             CExoString sScript(m_cNoScript.GetResRefStr());
             g_pAppBase->GetVirtualMachine()->RunScript(&sScript, 0xFFFFFFFF, FALSE);
         }
-        else if (m_pTransitionTrigger != NULL)
+        else if (CTrigger* pTrigger = m_pTransitionTrigger)
         {
-            m_pTransitionTrigger->m_nRandomEncounter = 0;
+            pTrigger->m_nRandomEncounter = 0;
             m_pTransitionTrigger->OnEnterAreaTransition();
         }
         else

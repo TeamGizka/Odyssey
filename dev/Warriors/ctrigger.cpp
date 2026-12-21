@@ -1477,7 +1477,11 @@ void CCombatAreaInfo::RemoveParticipant(const CObjectId& oidParticipant)
 // PC 0x004FC300
 BOOL CCombatAreaInfo::ShouldBeInCombat()
 {
-    BOOL bCheckTargets = !g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bIgnoreCombatEndTransition;
+    BOOL bCheckTargets = TRUE;
+    if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bIgnoreCombatEndTransition)
+    {
+        bCheckTargets = FALSE;
+    }
     if (IsHostileInCombatArea(bCheckTargets) || m_nCombatOverride)
     {
         return TRUE;
@@ -1707,7 +1711,7 @@ int CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas
 // PC 0x004FCBE0
 void CTriggerList::AddToCombatAreas(int bActiveOnly)
 {
-    for (int i = 0; i < m_lTriggers.num; i++)
+    for (int i = 0; i < m_lTriggers.GetSize(); i++)
     {
         CTrigger* pTrigger = GetCombatArea(i, bActiveOnly);
         if (pTrigger)

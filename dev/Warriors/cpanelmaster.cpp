@@ -298,7 +298,8 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
     m_lblSilver.m_cText.m_cParams.SetText(sText);
     if (m_pCharacterSelect)
     {
-        m_pCharacterSelect->SetToPlayerIndex(pGFF->ReadFieldINT(&cPlayer, "PlayerOrigApp", bSuccess, 0), FALSE);
+        int nPlayer = pGFF->ReadFieldINT(&cPlayer, "PlayerOrigApp", bSuccess, 0);
+        m_pCharacterSelect->SetToPlayerIndex(nPlayer, FALSE);
     }
     delete pGFF;
 }

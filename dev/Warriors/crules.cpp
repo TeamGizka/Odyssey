@@ -82,7 +82,7 @@ void CRules::Create2DACaches()
         int nEffectId = sLabel.AsINT();
 
         // keep the pairs in the order of the effect ids
-        int nHigh = m_lVisualEffects.num - 1;
+        int nHigh = m_lVisualEffects.GetSize() - 1;
         int nLow = 0;
         BOOL bDuplicate = FALSE;
         while (nLow < nHigh)
@@ -112,11 +112,11 @@ void CRules::Create2DACaches()
         }
 
         int nIndex = nLow;
-        if (nIndex < m_lVisualEffects.num && m_lVisualEffects[nLow].m_nEffectId < nEffectId)
+        if (nIndex < m_lVisualEffects.GetSize() && m_lVisualEffects[nLow].m_nEffectId < nEffectId)
         {
             nIndex++;
         }
-        if (nIndex >= m_lVisualEffects.num)
+        if (nIndex >= m_lVisualEffects.GetSize())
         {
             m_lVisualEffects.Add(VisualEffectPair(nEffectId, nRow));
         }

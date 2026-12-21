@@ -1264,19 +1264,19 @@ int CExoResMan::AddFakeResourceReference(const CExoString& sFileName)
 {
     CExoKeyTable* pTable = GetRimKeyTable(sFileName);
 
-    if (pTable == NULL)
+    if (pTable != NULL)
     {
-        return 0;
+        pTable->m_pExoPackedFile[0]->AddRefCount();
+
+        CExoResourceImageFile* pFile = (CExoResourceImageFile*)pTable->m_pExoPackedFile[0];
+        if (++pFile->m_nFakeReferences == 1)
+        {
+            m_nFakeReferences++;
+        }
+        return 1;
     }
 
-    pTable->m_pExoPackedFile[0]->AddRefCount();
-
-    if (++((CExoResourceImageFile*)pTable->m_pExoPackedFile[0])->m_nFakeReferences == 1)
-    {
-        m_nFakeReferences++;
-    }
-
-    return 1;
+    return 0;
 }
 
 // PC 0x00657A60

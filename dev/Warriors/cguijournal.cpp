@@ -557,12 +557,12 @@ void CGuiJournal::OnTaskSelect(CGuiControl* pControl, long nParam)
         CQuest* pQuest = m_pJournal->GetQuestByName(lsQuest);
         if (pQuest != NULL)
         {
-            for (int nGroup = 0; nGroup < pQuest->m_lstTaskGroups.num; nGroup++)
+            for (int nGroup = 0; nGroup < pQuest->m_lstTaskGroups.GetSize(); nGroup++)
             {
                 CTaskGroup* pGroup = pQuest->GetTaskGroup(nGroup);
                 if (pGroup != NULL && pGroup->m_bActive)
                 {
-                    for (int nTask = 0; nTask < pGroup->m_lstTasks.num; nTask++)
+                    for (int nTask = 0; nTask < pGroup->m_lstTasks.GetSize(); nTask++)
                     {
                         CTask* pTask = pGroup->GetTask(nTask);
                         if (pTask != NULL && pTask->m_lsName.GetString(m_nGender) == lsTask.GetString(m_nGender))

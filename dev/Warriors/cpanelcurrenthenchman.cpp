@@ -85,8 +85,8 @@ void CPanelCurrentSelectedHenchman::RebuildStatusList(CExoArrayList<unsigned int
     m_lbStatus.ClearItems();
     CGuiLabel* pProto = m_lbStatus.m_pProtoItem->AsLabel();
     CExoArrayList<CGuiControl*> lControls;
-    lControls.SetSize(lStatuses.num);
-    int nCount = lStatuses.num;
+    lControls.SetSize(lStatuses.GetSize());
+    int nCount = lStatuses.GetSize();
     for (int nStatus = 0; nStatus < nCount; nStatus++)
     {
         CGuiLabel* pLabel = new CGuiLabel;

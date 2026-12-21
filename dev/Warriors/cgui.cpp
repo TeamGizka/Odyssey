@@ -1956,7 +1956,7 @@ void CGuiManager::HandleInputEvent(const CActionTrigger* pTrigger)
         }
         InputEventPassThrough(nEvent, nValue);
 
-        int nModal = m_lModalStack.num;
+        int nModal = m_lModalStack.GetSize();
         while (nModal > 0)
         {
             nModal--;
@@ -1970,14 +1970,14 @@ void CGuiManager::HandleInputEvent(const CActionTrigger* pTrigger)
         {
             // the panels are copied: one may be removed by the event
             CExoArrayList<CGuiPanel*> lPanels;
-            for (int nPanel = 0; nPanel < m_lPanels.num; nPanel++)
+            for (int nPanel = 0; nPanel < m_lPanels.GetSize(); nPanel++)
             {
                 if (GetPosInModalStack(m_lPanels[nPanel]) < 0)
                 {
                     lPanels.Add(m_lPanels[nPanel]);
                 }
             }
-            for (int nPanel = 0; nPanel < lPanels.num; nPanel++)
+            for (int nPanel = 0; nPanel < lPanels.GetSize(); nPanel++)
             {
                 if (m_lPanels.IndexOf(lPanels[nPanel]) != -1)
                 {
@@ -1991,11 +1991,11 @@ void CGuiManager::HandleInputEvent(const CActionTrigger* pTrigger)
         }
 
 Handled:
-        for (int nPanel = m_lPanels.num - 1; nPanel >= 0; nPanel--)
+        for (int nPanel = m_lPanels.GetSize() - 1; nPanel >= 0; nPanel--)
         {
-            if (nPanel >= m_lPanels.num)
+            if (nPanel >= m_lPanels.GetSize())
             {
-                nPanel = m_lPanels.num - 1;
+                nPanel = m_lPanels.GetSize() - 1;
             }
             if (!m_lPanels[nPanel]->m_bToBeDeleted)
             {

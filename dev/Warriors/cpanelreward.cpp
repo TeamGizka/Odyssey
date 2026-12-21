@@ -119,14 +119,14 @@ CPanelReward::CPanelReward(CManagerWarriors* pManager)
 CPanelReward::~CPanelReward()
 {
     m_lbText.ClearItems();
-    for (int i = 0; i < m_lRewards.num; i++)
+    for (int i = 0; i < m_lRewards.GetSize(); i++)
     {
         delete m_lRewards[i];
         m_lRewards[i] = NULL;
     }
     m_lRewards.SetSize(0);
     m_lbRemoved.ClearItems();
-    for (int j = 0; j < m_lRemoved.num; j++)
+    for (int j = 0; j < m_lRemoved.GetSize(); j++)
     {
         delete m_lRemoved[j];
         m_lRemoved[j] = NULL;

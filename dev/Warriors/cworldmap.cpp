@@ -892,7 +892,7 @@ void CPanelWorldMap::AreaUpdate()
     else
     {
         // The size of the world comes from the first row.
-        if (m_lAreas.num <= 0)
+        if (m_lAreas.GetSize() <= 0)
         {
             m_pWorldMapTable->GetINTEntry(0, 5, &m_nWorldWidth);
             m_pWorldMapTable->GetINTEntry(0, 6, &m_nWorldHeight);
@@ -984,10 +984,10 @@ void CPanelWorldMap::AreaUpdate()
                 pArea->m_cButton.AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetNextArea);
                 pArea->m_cButton.AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetPrevArea);
                 pArea->m_cButton.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelWorldMap::OnEnterArea);
-                pArea->m_cButton.m_nUserData = m_lAreas.num;
+                pArea->m_cButton.m_nUserData = m_lAreas.GetSize();
                 m_lAreas.Add(pArea);
                 if (bActiveArea)
-                    m_nPlayerArea = m_lAreas.num - 1;
+                    m_nPlayerArea = m_lAreas.GetSize() - 1;
             }
         }
         if (m_nPlayerArea == -1)

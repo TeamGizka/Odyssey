@@ -2141,8 +2141,8 @@ void CGuiListBox::Initialize(const CGuiExtent& cExtent,
 void CGuiListBox::Initialize(const CGuiExtent& cExtent, CGuiListBox* pProto)
 {
     Initialize(cExtent, pProto->m_cBorder.m_cParams, pProto->m_nPadding);
-    m_cScrollBar.Initialize(pProto->m_cScrollBar.m_cExtent,
-                            &pProto->m_cScrollBar);
+    CGuiScrollBar* pScrollBar = &pProto->m_cScrollBar;
+    m_cScrollBar.Initialize(pScrollBar->m_cExtent, pScrollBar);
 }
 //
 //
@@ -3842,8 +3842,8 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
         }
         else
         {
-            short nTop = min(m_nVisibleItems + m_nTopVisibleItem, max(m_lItems.num - m_nVisibleItems, 0));
-            short nSelected = min(m_nSelectedItem - m_nTopVisibleItem + nTop, m_lItems.num - 1);
+            short nTop = min(m_nVisibleItems + m_nTopVisibleItem, max(m_lItems.GetSize() - m_nVisibleItems, 0));
+            short nSelected = min(m_nSelectedItem - m_nTopVisibleItem + nTop, m_lItems.GetSize() - 1);
             bChanged = nTop != m_nTopVisibleItem;
             m_nTopVisibleItem = nTop;
             SetSelectedControl(nSelected, FALSE);
@@ -3860,7 +3860,7 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
         }
         else
         {
-            short nTop = min(nParam, max(m_lItems.num - m_nVisibleItems, 0));
+            short nTop = min(nParam, max(m_lItems.GetSize() - m_nVisibleItems, 0));
             short nSelected = m_nSelectedItem - m_nTopVisibleItem + nTop;
             m_nTopVisibleItem = nTop;
             SetSelectedControl(nSelected, FALSE);
@@ -3875,13 +3875,13 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
             {
                 if (m_bScrollOnly)
                 {
-                    bChanged = m_nTopVisibleItem != max(m_lItems.num - m_nVisibleItems, 0);
-                    m_nTopVisibleItem = min(m_nTopVisibleItem + 1, max(m_lItems.num - m_nVisibleItems, 0));
+                    bChanged = m_nTopVisibleItem != max(m_lItems.GetSize() - m_nVisibleItems, 0);
+                    m_nTopVisibleItem = min(m_nTopVisibleItem + 1, max(m_lItems.GetSize() - m_nVisibleItems, 0));
                     OrganizeControls();
                 }
-                else if (m_lItems.num != 0)
+                else if (m_lItems.GetSize() != 0)
                 {
-                    bChanged = m_lItems.num > 1;
+                    bChanged = m_lItems.GetSize() > 1;
                     SetSelectedControl(0, bChanged);
                 }
             }
@@ -3891,12 +3891,12 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
                 m_nScrollPosition = min(GetNumSegments(), m_nScrollPosition + 1);
                 OrganizeOversized();
             }
-            else if (m_nSelectedItem < m_lItems.num - 1)
+            else if (m_nSelectedItem < m_lItems.GetSize() - 1)
             {
                 SetSelectedControl(m_nSelectedItem + 1, TRUE);
                 bChanged = TRUE;
             }
-            else if (m_bLooping && m_lItems.num > 1)
+            else if (m_bLooping && m_lItems.GetSize() > 1)
             {
                 SetSelectedControl(0, TRUE);
                 if (m_pParent && m_pParent->AsCGuiPanel())
@@ -3915,7 +3915,7 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
                     m_nTopVisibleItem = max(m_nTopVisibleItem - 1, 0);
                     OrganizeControls();
                 }
-                else if (m_lItems.num != 0)
+                else if (m_lItems.GetSize() != 0)
                 {
                     SetSelectedControl(0, FALSE);
                     bChanged = TRUE;
@@ -3932,9 +3932,9 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
                 SetSelectedControl(m_nSelectedItem - 1, TRUE);
                 bChanged = TRUE;
             }
-            else if (m_bLooping && m_lItems.num > 1)
+            else if (m_bLooping && m_lItems.GetSize() > 1)
             {
-                SetSelectedControl(m_lItems.num - 1, TRUE);
+                SetSelectedControl(m_lItems.GetSize() - 1, TRUE);
                 if (m_pParent && m_pParent->AsCGuiPanel())
                 {
                 }

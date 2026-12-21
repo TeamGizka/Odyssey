@@ -1421,7 +1421,7 @@ void CProjectile::Deactivate(int bKeepActive)
     CGameObject::Deactivate(bKeepActive);
     m_n2DAEffect = EFFECT_2DA_NONE;
     m_n2DAEffectRow = EFFECT_2DA_NONE;
-    for (int i = 0; i < m_lstBehaviors.num; i++)
+    for (int i = 0; i < m_lstBehaviors.GetSize(); i++)
     {
         delete m_lstBehaviors[i];
     }
