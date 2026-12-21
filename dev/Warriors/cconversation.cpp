@@ -687,7 +687,7 @@ float CConversation::CalculateTextDuration(const CExoLocString& lsText, unsigned
         pTlkTable->ParseStrInternal(sText);
     }
 
-    float fDuration = (float)(sText.GetLength() * CONVERSATION_CHARS_PER_SECOND);
+    float fDuration = (float)(sText.GetLength() * CONVERSATION_SECONDS_PER_CHAR);
     if (fDuration > 0.0f && (unsigned long)(int)fDuration < nMinimum)
     {
         fDuration = (float)nMinimum;

@@ -134,7 +134,7 @@ public:
 #define CONVERSATION_INDEX_OWNER        -1
 #define CONVERSATION_INDEX_PLAYER       -2
 
-#define CONVERSATION_CHARS_PER_SECOND   0.1125
+#define CONVERSATION_SECONDS_PER_CHAR   (0.15f * 0.75f)
 
 class CConversation
 {

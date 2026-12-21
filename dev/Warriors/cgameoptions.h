@@ -60,7 +60,7 @@ public:
     void LoadFromDisk();
     int GetInputIDForAction(unsigned int nType, int nAction);
     BOOL SetMGHighScore(int nMinigame, int nScore);
-    int GetMGHighScore(unsigned int nMinigame);
+    int GetMGHighScore(int nMinigame);
     BOOL SetMGLastMission(int nMission);
 
     CExoString m_sFileName;                 // +0

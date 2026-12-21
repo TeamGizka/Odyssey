@@ -19,7 +19,7 @@
 #include "../Aurora/aurrenderdx.h"
 #include "../Math3D/math3d.h"
 #include "../script/script.h"
-
+#define STRREF_CONFIRM_TRAVEL           7673
 static int s_bStartInAreaMap = 1;
 float g_fWorldMapMovePerFrame = 2.25f;
 float g_fWorldMapSpeedUpCount = 15.0f;
@@ -1557,7 +1557,7 @@ void CPanelWorldMap::DrawFogOfWar()
 {
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     if (pArea && m_pFogOfWar && m_nAreaMapShown &&
-        pArea->m_fFogOfWarScaleX > 0.0f && pArea->m_fFogOfWarScaleY > 0.0f)
+        !(pArea->m_fFogOfWarScaleX <= 0.0f) && !(pArea->m_fFogOfWarScaleY <= 0.0f))
     {
         Vector vColor(0.0f, 0.0f, 0.0f);
         CGuiExtent cExtent;
@@ -1611,7 +1611,7 @@ void CPanelWorldMap::DisplayConfirmationGui(CGuiControl* pControl, long nParam)
         int nState = g_pAppBase->GetCampaign()->GetAreaStateByTag(m_lAreas[m_nCurrentArea]->m_sTag);
         if (nState == 1 || nState == 0)
         {
-            CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(249, TRUE, 0);
+            CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_CONFIRM_TRAVEL, TRUE, 0);
             CExoString sName = g_pAppBase->GetTlkTable()->GetSimpleString(m_lAreas[m_nCurrentArea]->m_nNameStrRef, TRUE, 0);
             CExoString sText;
             sText.Format(sFormat.CStr(), sName.CStr());
