@@ -1151,7 +1151,7 @@ public:
     int m_nReserved80;
     float m_fPriorityValue;
     int m_nReserved88;
-    int m_nReserved8C;
+    float m_nReserved8C;
     float m_fMultiplier;
     int m_bSceneAmbientOnly;
     Vector m_vWorldPosition;

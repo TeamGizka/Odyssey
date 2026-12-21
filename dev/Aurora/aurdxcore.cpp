@@ -2857,10 +2857,10 @@ void D3DRender::SetColorv(const float* pfColor)
 // PC 0x005C7D50
 void ColorToFloats(float* pColor, unsigned long nColor)
 {
-    pColor[0] = (float)(unsigned char)(nColor >> 16) * (1.0f / 255.0f);
-    pColor[1] = (float)(unsigned char)(nColor >> 8) * (1.0f / 255.0f);
-    pColor[2] = (float)(unsigned char)nColor * (1.0f / 255.0f);
-    pColor[3] = (float)(unsigned char)(nColor >> 24) * (1.0f / 255.0f);
+    pColor[0] = (float)((nColor >> 16) & 0xff) * (1.0f / 255.0f);
+    pColor[1] = (float)((nColor >> 8) & 0xff) * (1.0f / 255.0f);
+    pColor[2] = (float)(nColor & 0xff) * (1.0f / 255.0f);
+    pColor[3] = (float)(nColor >> 24) * (1.0f / 255.0f);
 }
 // PC 0x005C7DF0
 void D3DRender::Transform(const Vector& vPosition, const Quaternion& qOrientation)

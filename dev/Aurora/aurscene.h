@@ -331,7 +331,7 @@ public:
 
     RenderOptions m_RenderOptions;
     bool m_bAnimating;
-    bool m_bDesignerCutScene;
+    bool m_bBinsPopulated;
     void* m_pReserved20;
     float m_fReserved24;
     float m_fMipMapLODBias;
@@ -362,8 +362,8 @@ public:
     bool m_bRendered;
     int m_nOceanGridWidth;
     int m_nOceanGridHeight;
+    int m_nOceanVertexPool;
     int m_nOceanVertexCount;
-    int m_nOceanIndexCount;
     bool m_bOceanVertsValid;
     char m_sName[64];
     int m_nFrameCount;
@@ -477,6 +477,7 @@ public:
 class MultipleSingleEmitterContainer : public ISortEmittersContainer
 {
 public:
+    MultipleSingleEmitterContainer(const Vector& vPosition) : m_vPosition(vPosition) {}
     virtual const Vector& GetPosition() const { return m_vPosition; }
     virtual PartEmitter** GetEmitterList() { return m_lstEmitters.m_pList; }
     virtual int GetNumEmitters() const { return m_lstEmitters.m_nCount; }
@@ -491,6 +492,7 @@ public:
 class GobEmitterContainer : public ISortEmittersContainer
 {
 public:
+    GobEmitterContainer(Gob* pGob) : m_pGob(pGob) { m_bPositionValid = false; }
     virtual const Vector& GetPosition() const;
     virtual PartEmitter** GetEmitterList() { return m_lstEmitters.m_pList; }
     virtual int GetNumEmitters() const { return m_lstEmitters.m_nCount; }
