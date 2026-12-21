@@ -1873,6 +1873,7 @@ int CVirtualMachineCommands::ExecuteCommandActionPlayAnimation(int nCommandId, i
     int nAnimation;
     float fSpeed;
     float fDurationSeconds;
+    int bScripted;
 
     if (!pVirtualMachine->StackPopInteger(&nAnimation))
     {
@@ -1911,7 +1912,7 @@ int CVirtualMachineCommands::ExecuteCommandActionPlayAnimation(int nCommandId, i
         {
             if (pObject->AsCCreature() == NULL || !pObject->AsCCreature()->GetIsStunnedOrKnockedDown())
             {
-                int bScripted = TRUE;
+                bScripted = TRUE;
                 if (nCommandId != COMMAND_PLAY_ANIMATION && nCommandId != COMMAND_PLAY_ANIMATION_ADVANCED)
                 {
                     pObject->AddAction(ACTION_PLAYANIMATION, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_INT, &nAnimation, ACTION_PARAMETER_TYPE_FLOAT, &fSpeed, ACTION_PARAMETER_TYPE_FLOAT, &fDurationSeconds, ACTION_PARAMETER_TYPE_INT, &bScripted, nStartTimeType, pStartTime, nFlagsType, pFlags);
@@ -2228,17 +2229,17 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStylePoints(int nCommandId, 
     {
         nResult = VM_ERROR_STACK_POP;
     }
-    if (oidTarget == OBJECT_INVALID)
+    if (oidTarget != OBJECT_INVALID)
     {
-        return nResult;
-    }
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
-    if (pObject != NULL && pObject->AsCPlayerCreature() != NULL)
-    {
-        pObject->AsCPlayerCreature()->m_cStyleMapping.m_nCombatStylePoints += nPoints;
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
+        if (pObject != NULL && pObject->AsCPlayerCreature() != NULL)
+        {
+            pObject->AsCPlayerCreature()->m_cStyleMapping.m_nCombatStylePoints += nPoints;
+        }
     }
     return nResult;
 }
+//
 
 // PC 0x0047D5D0
 int CVirtualMachineCommands::ExecuteCommandApplyEffectInRadius(int nCommandId, int nParameters)
@@ -2285,7 +2286,6 @@ int CVirtualMachineCommands::ExecuteCommandApplyEffectInRadius(int nCommandId, i
     }
     return VM_ERROR_STACK_POP;
 }
-//
 //
 //
 //
@@ -13623,8 +13623,8 @@ int CVirtualMachineCommands::ExecuteCommandGetSpellId(int nCommandId, int nParam
 // PC 0x00487F50
 int CVirtualMachineCommands::ExecuteCommandGetSpellTargetLoc(int nCommandId, int nParameters)
 {
-    CObjectId oidTarget;
     CScriptLocation lTarget;
+    CObjectId oidTarget = CObjectId::INVALID_OID;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
 
     if (m_bValidObjectRunScript == TRUE)
@@ -17939,7 +17939,8 @@ int CVirtualMachineCommands::ExecuteCommandOceanEnable(int nCommandId, int nPara
             char sNoBumpMap = '\0';
             char sNoCubeMap = '\0';
             CBaseMaterial* pMaterial = new CBaseMaterial();
-            CRoom* pRoom = g_pAppBase->GetCampaign()->GetActiveArea()->GetRoom(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nRoom);
+            int nRoom = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nRoom;
+            CRoom* pRoom = g_pAppBase->GetCampaign()->GetActiveArea()->GetRoom(nRoom);
 
             pScene->SetOceanFresnel(pRoom->m_fOceanFresnel);
             pScene->SetOceanPlaneHeight(pRoom->m_fOceanHeight);
@@ -18113,7 +18114,6 @@ int CVirtualMachineCommands::ExecuteCommandSetItemPrice(int nCommandId, int nPar
     }
     return VM_ERROR_STACK_POP;
 }
-//
 
 // PC 0x0048FC50
 int CVirtualMachineCommands::ExecuteCommandSetLoadHintOverride(int nCommandId, int nParameters)
@@ -18277,6 +18277,9 @@ int CVirtualMachineCommands::ExecuteCommandPlayCombatAnimation(int nCommandId, i
             case 6:
                 nType = 3;
                 break;
+            case 11:
+            case 12:
+            case 13:
             case 17:
                 nType = 0;
                 break;
@@ -19154,9 +19157,6 @@ int CVirtualMachineCommands::ExecuteCommandCombatMoveCreature(int nCommandId, in
     return 0;
 }
 
-//
-//
-//
 //
 //
 //
@@ -30127,9 +30127,8 @@ int CVirtualMachineCommands::ExecuteCommandAddKnownRecipe(int nCommandId, int nP
 int CVirtualMachineCommands::ExecuteCommandAssignCommand(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    CObjectId oidSubject = CObjectId::INVALID_OID;
+    CObjectId oidSubject = CObjectId::INVALID_ID;
     unsigned int oidActionSubject;
-
     if (!pVirtualMachine->StackPopObject(&oidActionSubject))
     {
         return VM_ERROR_STACK_POP;
@@ -30152,7 +30151,10 @@ int CVirtualMachineCommands::ExecuteCommandAssignCommand(int nCommandId, int nPa
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, oidCaller, oidSubject, CAIMaster::EVENT_TIMED_EVENT, (CVirtualMachineScript*)pScript);
         return 0;
     }
-    delete (CVirtualMachineScript*)pScript;
+    if (pScript != NULL)
+    {
+        delete (CVirtualMachineScript*)pScript;
+    }
     return 0;
 }
 
@@ -30349,7 +30351,6 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nP
     unsigned int oidTarget = OBJECT_INVALID;
     int nTries = 0;
     int nResult = 0;
-
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidTarget))
     {
         nResult = VM_ERROR_STACK_POP;
@@ -30388,7 +30389,8 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nP
             {
                 if (!Kiosk && bDisplayFeedback && !g_pAppBase->GetCombat()->GetStyleDuration(nStyleIndex))
                 {
-                    pCreature->AsCPlayerCreature()->m_cRewardFeedback.m_lNewStyles.AddUnique(nStyleIndex);
+                    CPlayerCreature* pPlayer = pCreature->AsCPlayerCreature();
+                    pPlayer->m_cRewardFeedback.AddNewStyle(nStyleIndex);
                 }
                 if (nMapping != STYLEMAP_NONE)
                 {
@@ -30422,18 +30424,18 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nP
                         nStartSlot = nMapping - STYLEMAP_1;
                     }
                     int nSlot;
-                    for (;;)
+                    do
                     {
                         nSlot = (nTries + nStartSlot) % STYLEMAPPING_NUM_SLOTS;
                         if (pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[nSlot] == -1)
                         {
                             break;
                         }
-                        if (++nTries > STYLEMAPPING_NUM_SLOTS)
-                        {
-                            nSlot = nDefaultSlot;
-                            break;
-                        }
+                        nTries++;
+                    } while (nTries <= STYLEMAPPING_NUM_SLOTS);
+                    if (nTries > STYLEMAPPING_NUM_SLOTS)
+                    {
+                        nSlot = nDefaultSlot;
                     }
                     pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[nSlot] = nStyleIndex;
                     if (g_pAppBase->GetGuiManager()->m_pPanel108 != NULL)

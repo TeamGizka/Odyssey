@@ -175,7 +175,6 @@ class CRewardFeedback
 {
 public:
     CRewardFeedback() { m_nExperienceEarned = 0; }
-
     int m_nExperienceEarned;                // +0
     int m_nMoneyEarned;                     // +4, the money gained outside the stores
     CExoArrayList<unsigned short> m_lAcquiredItems; // +8
@@ -183,7 +182,8 @@ public:
     CExoArrayList<unsigned int> m_lNewStyles;       // +32
 
     void GetAcquiredItem(int nIndex, unsigned short& nItem, int& nCount);
-    unsigned int GetNewStyle(int nIndex);
+    // PC 0x004A0A30
+    void AddNewStyle(unsigned int nStyle) { if (!m_lNewStyles.Contains(nStyle)) { m_lNewStyles.Add(nStyle); } } unsigned int GetNewStyle(int nIndex);
     void Clear() { m_nExperienceEarned = 0; m_nMoneyEarned = 0; m_lAcquiredItems.num = 0; m_lNewStyles.num = 0; m_lLostItems.num = 0; }
 };
 
