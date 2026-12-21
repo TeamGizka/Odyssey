@@ -35,8 +35,8 @@ static int s_bDeviceLost = FALSE;
 static char s_szLogMode[] = "w";
 
 HWND hWnd;
-extern float g_fScreenScaleX;
-extern float g_fScreenScaleY;
+extern float g_ScrXScale;
+extern float g_ScrYScale;
 
 // PC 0x00596C60
 BYTE DisplayMode::bpp(D3DFORMAT eFormat)
@@ -343,8 +343,8 @@ bool RenderSystem::CheckDevice()
     }
     g_nScreenWidth = r_settings.m_nWidth;
     g_nScreenHeight = r_settings.m_nHeight;
-    g_fScreenScaleX = g_nScreenWidth / 640.0f;
-    g_fScreenScaleY = g_nScreenHeight / 480.0f;
+    g_ScrXScale = g_nScreenWidth / 640.0f;
+    g_ScrYScale = g_nScreenHeight / 480.0f;
     D3DRender::SetViewPort(0, 0, r_settings.m_nWidth, r_settings.m_nHeight);
     CreateDeviceResources();
     Dx9State::ApplyDefaults();

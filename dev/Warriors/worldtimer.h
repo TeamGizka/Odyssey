@@ -83,6 +83,4 @@ public:
     unsigned long m_nSecondsPerDay;             // +60
 };
 
-extern unsigned long g_nSecondsPerMinute;
-
 #endif

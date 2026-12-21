@@ -7,6 +7,7 @@
 //  The interface manager, the panels it keeps and the mouse.
 ///////////////////////////////////////////////////////////////////////////////
 
+#include "cpreventgamefromdrawing.h"
 #include "cguicontrol.h"
 #include "resgff.h"
 #include "cinputtypemanager.h"
@@ -68,27 +69,6 @@ public:
     int m_nTagCount;
     int m_nTagIndex;
     int m_nTagLast;
-};
-
-///////////////////////////////////////////////////////////////////////////////
-//  CGuiGameDrawBlock
-//
-//  Held by a panel that stops the game being drawn behind it; the count says
-//  whether any panel does.
-///////////////////////////////////////////////////////////////////////////////
-class CGuiGameDrawBlock
-{
-public:
-    CGuiGameDrawBlock()
-    {
-        ++m_nRequests;
-    }
-    virtual ~CGuiGameDrawBlock()
-    {
-        --m_nRequests;
-    }
-
-    static int m_nRequests;
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -226,7 +206,7 @@ public:
     int m_bDrawControls;
     unsigned int m_nTutorial;
     CGuiEventScheduler m_cEventScheduler;
-    CGuiGameDrawBlock* m_pGameDrawBlock;
+    CPreventGameFromDrawing* m_pGameDrawBlock;
     int m_bStopsGameDrawing;
     CInputTypeManager* m_pInputTypeManager;
     int m_bWantsInput;

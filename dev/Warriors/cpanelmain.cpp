@@ -79,6 +79,10 @@
 #define MODELVIEW_ALIGNMENT_MAX     205
 #define MODELVIEW_ALIGNMENT_BOTTOM  230
 
+// The layout an artist loads in place of the area's own
+int g_bArtistOverride = FALSE;
+CResRef g_cOverrideLayout;
+
 static float g_fTextColor[3] = { 0.91f, 0.91f, 0.91f };
 
 // The animation of the player while a line is spoken or answered
@@ -106,10 +110,6 @@ CGuiInputPanic::CGuiInputPanic(CManagerWarriors* pManager)
     ResizeToFit();
 }
 
-//
-//
-//
-//
 //
 //
 //

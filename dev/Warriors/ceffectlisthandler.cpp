@@ -18,6 +18,7 @@ const int CEffectListHandler::EFFECT_DEATH = 4;
 const int CEffectListHandler::EFFECT_DEBILITATION = 5;
 const int CEffectListHandler::EFFECT_EFFECTOVERTIME = 6;
 const int CEffectListHandler::EFFECT_KNOCKBACK = 8;
+const int CEffectListHandler::EFFECT_EFFECT_ICON = 9;
 const int CEffectListHandler::EFFECT_RESURRECTION = 11;
 const int CEffectListHandler::EFFECT_STATBATTERY = 12;
 const int CEffectListHandler::EFFECT_STATMODIFY = 13;

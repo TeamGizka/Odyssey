@@ -24,7 +24,6 @@
 CExoString* g_psDebugHitNames;
 int g_nDebugHitNames;
 int g_nMaxDebugHitNames;
-int CGuiGameDrawBlock::m_nRequests;
 
 // PC 0x0051B610
 int CGuiExtent::Load(CResGFF* pGFF, CResStruct& cStruct)
@@ -231,7 +230,7 @@ void CGuiPanel::StopGameDrawing()
 {
     if (m_pGameDrawBlock == NULL)
     {
-        m_pGameDrawBlock = new CGuiGameDrawBlock;
+        m_pGameDrawBlock = new CPreventGameFromDrawing;
     }
 }
 // PC 0x0051C390
@@ -464,6 +463,7 @@ void CGuiPanel::Draw(float fElapsed)
         }
     }
 }
+//
 //
 //
 //

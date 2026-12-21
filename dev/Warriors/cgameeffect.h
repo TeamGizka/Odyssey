@@ -26,6 +26,8 @@ class CGameObject;
 
 // The effect ids of the effect list handler
 #define EFFECT_TYPE_KNOCKBACK           8
+#define EFFECT_TYPE_STATBATTERY         12
+#define EFFECT_TYPE_STATSHIELD          50
 #define EFFECT_TYPE_RESURRECTION        11
 #define EFFECT_TYPE_MODSTATOVERTIME     30
 #define EFFECT_TYPE_MODSTYLETYPEDAMAGE  33
@@ -41,6 +43,8 @@ class CGameObject;
 #define EFFECT_2DA_DAMAGEFOCUS      24
 #define EFFECT_2DA_DAMAGEDRUNK      25
 #define EFFECT_2DA_STATMODIFY       27
+#define EFFECT_2DA_RINGOUT              20
+#define EFFECT_2DA_TRANSFORMATION       53
 #define EFFECT_2DA_DEATH            32
 #define EFFECT_2DA_EVADE            57
 #define EFFECT_2DA_PROJECTILE       63
@@ -60,8 +64,6 @@ public:
     static const unsigned short DURATION_TYPE_HEARTBEAT;
     static const unsigned short DURATION_TYPE_TEMPORARY2;
     static const unsigned short DURATION_TYPE_HEARTBEAT2;
-    static const int TYPE_INVALIDEFFECT;
-    static const int TYPE_EFFECT_ICON;
 
     enum
     {

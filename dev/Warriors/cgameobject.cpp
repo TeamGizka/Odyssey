@@ -33,6 +33,8 @@ const int CCreature::ACTION_IN_PROGRESS = 1;
 const int CCreature::ACTION_COMPLETE = 2;
 const int CCreature::ACTION_FAILED = 3;
 
+CExoLocString CGameObject::BLANKNAME;
+
 // PC 0x004D8030
 CGameObject::CGameObject()
 {
@@ -397,8 +399,6 @@ void CGameObject::DetermineRoom()
 //
 //
 
-//
-//
 //
 //
 //

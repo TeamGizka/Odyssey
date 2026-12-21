@@ -65,8 +65,14 @@
 
 extern int g_bBeginScene;
 extern int g_bDrawThisFrame;
-extern int g_bThreadedLoad;
-extern bool g_bQuitGame;
+extern bool g_ShuttingDown;
+
+CExoBase* g_pExoBase = NULL;
+CExoResMan* g_pExoResMan = NULL;
+int E3 = 0;
+int Kiosk = 0;
+int CoverMount = 0;
+int gUsingDVD = 0;
 
 static float s_fSepiaSaturation = 0.18f;
 static Vector s_vSepiaColor(0.753f, 0.465f, 0.262f);
@@ -617,7 +623,7 @@ void CAppBase::HandlePotentialReboot()
 {
     if (m_pRebootInfo)
     {
-        int bPresent = !g_bThreadedLoad;
+        int bPresent = !CPreventGameFromDrawing::m_nReferences;
         PreRebootCleanup();
         if (GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
             UpdateScreen(FALSE, bPresent);
@@ -630,7 +636,7 @@ void CAppBase::HandlePotentialReboot()
         if (m_pRebootInfo->m_nType == REBOOT_TYPE_AUTO_LOAD)
         {
             RenderSystem::Log("Leave Kiosk on Potential Reboot - Shutdown\n");
-            g_bQuitGame = true;
+            g_ShuttingDown = true;
         }
         g_pAppBase->HandlePotentialRebootRecovery();
     }

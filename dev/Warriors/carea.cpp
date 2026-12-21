@@ -35,14 +35,14 @@
 #include <stdio.h>
 
 // The area performance settings, a section per area tag
-extern char* szGlobalPerformanceINI;
+char* szGlobalPerformanceINI = "OVERRIDE4:gg_performance";
 
 // The layout an artist loads in place of the area's own
 extern int g_bArtistOverride;
 extern CResRef g_cOverrideLayout;
 extern CExoString g_strArtOverrideINI;
-extern int g_bOverrideStartPosition;
-extern Vector g_vPlayerStartPosition;
+int g_bOverrideStartPosition = FALSE;
+Vector g_vPlayerStartPosition;
 // The trace of the area loading steps (empty in this build)
 static void AreaTrace(const char* szAreaName)
 {

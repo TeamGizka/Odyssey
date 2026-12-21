@@ -118,6 +118,7 @@ public:
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
 
     BOOL IsValid() { return ~((unsigned long)m_nStyle >> 31) & 1; }
+    int GetDuration() { return m_nDuration; }
     void Invalidate() { m_nStyle |= STYLE_FLAG_INVALID; }
 
     int m_nStyle;                           // +0

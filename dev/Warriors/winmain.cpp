@@ -11,6 +11,9 @@
 #include "ccampaign.h"
 #include "cguimanager.h"
 #include "cpanelloadingscreen.h"
+#include "crules.h"
+#include "cexomovieplayer.h"
+#include "../exosound/exosound.h"
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurcamera.h"
 #include "../Aurora/aurgui.h"
@@ -23,8 +26,20 @@
 
 void AurRenderStrings();
 
-extern float g_fFrameTime;
-extern int g_nDrawnMovies;
+CAppBase* g_pAppBase = NULL;
+CRules* g_pRules = NULL;
+CExoSound* g_pExoSound = NULL;
+CAurScene* g_pScene = NULL;
+HWND g_hWnd = NULL;
+int g_nScreenWidth = 640;
+int g_nScreenHeight = 480;
+float g_ScrXScale = 1.0f;
+float g_ScrYScale = 1.0f;
+int g_bBeginScene = 0;
+int g_bDrawThisFrame = 1;
+bool g_ShuttingDown = false;
+unsigned __int64 g_nCurrentUpdate = 0;
+CExoString g_strArtOverrideINI;
 
 static STICKYKEYS s_cStickyKeys = { sizeof(STICKYKEYS), 0 };
 static TOGGLEKEYS s_cToggleKeys = { sizeof(TOGGLEKEYS), 0 };
@@ -53,7 +68,7 @@ void UpdateScreen(int bClear, int bPresent)
     if (bClear || g_pAppBase->m_bThreadedMovie == 0)
     {
         AurIncrementGlobalFrameCounter();
-        g_nDrawnMovies = 0;
+        CExoMoviePlayer::m_bRenderedFrame = 0;
         D3DRender::BeginScene();
         if (bInD3dScene)
         {
@@ -69,16 +84,16 @@ void UpdateScreen(int bClear, int bPresent)
             AurGUIPerFrameSetup();
             AurGUIStartLayer();
             if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
-                g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN)->Update(g_fFrameTime);
+                g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN)->Update(DeltaT);
             if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
-                g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN)->Draw(g_fFrameTime);
+                g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN)->Draw(DeltaT);
             if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STATIC))
-                g_pAppBase->GetGuiManager()->GetPanel(PANEL_STATIC)->Draw(g_fFrameTime);
+                g_pAppBase->GetGuiManager()->GetPanel(PANEL_STATIC)->Draw(DeltaT);
             AurGUIStopLayer();
             AurRenderStrings();
             // and here
             D3DRender::EndScene(TRUE);
-            if (g_pAppBase->m_bThreadedMovie == 0 || g_nDrawnMovies != 0)
+            if (g_pAppBase->m_bThreadedMovie == 0 || CExoMoviePlayer::m_bRenderedFrame != 0)
                 D3DRender::SwapBuffers(NULL);
         }
     }

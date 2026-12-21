@@ -19,6 +19,7 @@ class CForcedAction
 public:
     CForcedAction();
 
+    Vector GetTargetLocation() { return m_vTargetLocation; }
     BOOL SaveForcedAction(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadForcedAction(CResGFF* pRes, CResStruct* pStruct);
 

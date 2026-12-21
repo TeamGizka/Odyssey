@@ -15,6 +15,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #define TWODA_SURFACEMAT        0
+#define SURFACE_MATERIAL_RING_OUT 22
 #define TWODA_PROJECTILES       10
 #define TWODA_APPEARANCE        3
 #define TWODA_EFFECTS           6

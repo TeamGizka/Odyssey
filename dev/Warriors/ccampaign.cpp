@@ -631,7 +631,7 @@ int CCampaign::New()
     }
     m_nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
 
-    if (!g_bKiosk && !g_bCoverMount)
+    if (!Kiosk && !CoverMount)
     {
         CExoString sDirectory;
         CExoString sSearch;
@@ -1721,7 +1721,7 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
     CExoString sDirectory;
     CExoString sUnused;
 
-    if (g_bKiosk || g_bCoverMount)
+    if (Kiosk || CoverMount)
     {
         return TRUE;
     }

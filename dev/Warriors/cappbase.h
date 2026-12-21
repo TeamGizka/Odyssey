@@ -1,6 +1,7 @@
 #ifndef _CAPPBASE_H_
 #define _CAPPBASE_H_
 
+#include "cpreventgamefromdrawing.h"
 #include "cdyingeffects.h"
 #include "exobase.h"
 #include "cobjectid.h"
@@ -138,21 +139,10 @@ public:
     CObjectId GetFocusCreature() { return m_oidFocusCreature; }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//  CPreventGameFromDrawing
-//
-//  Held while the game screen must not be drawn.
-///////////////////////////////////////////////////////////////////////////////
-
-class CPreventGameFromDrawing
-{
-public:
-    static int m_nReferences;
-};
-
 extern CAppBase* g_pAppBase;
 extern int E3;
 extern int Kiosk;
+extern int CoverMount;
 
 void UpdateGameWorldTimerForChangeInGameTimer(unsigned __int64 nTimeChange, int bUnused);
 

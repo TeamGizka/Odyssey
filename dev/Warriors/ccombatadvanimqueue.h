@@ -4,6 +4,7 @@
 #include "exobase.h"
 
 #define COMBAT_ANIM_QUEUE_SIZE          10
+#define COMBAT_ANIMATION_TYPE_STYLE_SWITCH 14
 
 #define COMBAT_ANIM_TYPE_BLOCK          2
 #define COMBAT_ANIM_TYPE_BLOCK_HOLD     13

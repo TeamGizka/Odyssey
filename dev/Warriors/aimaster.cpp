@@ -22,6 +22,8 @@ const unsigned __int64 CAIMaster::AI_UPDATE_TIME_HI_RES = 10000;
 const unsigned long CAIMaster::EVENT_TIMED_EVENT = 0;
 const unsigned long CAIMaster::EVENT_SIGNAL_EVENT = 1;
 const unsigned long CAIMaster::EVENT_FORCED_ACTION = 2;
+#undef EVENT_DESTROY_OBJECT
+const unsigned long CAIMaster::EVENT_DESTROY_OBJECT = 3;
 const unsigned long CAIMaster::EVENT_REMOVE_EFFECT = 4;
 const unsigned long CAIMaster::EVENT_SPAWN_BODY_BAG = 5;
 const unsigned long CAIMaster::EVENT_CLOSE_OBJECT = 6;
@@ -266,8 +268,6 @@ void CAIVariantData::SetNull()
     m_pData = NULL;
 }
 
-//
-//
 //
 //
 //
@@ -1330,7 +1330,7 @@ BOOL CAIEventNode::SaveNode(CResGFF* pRes, CResStruct* pStruct)
             }
         }
         return TRUE;
-    case EVENT_DESTROY_OBJECT:
+    case CAIMaster::EVENT_DESTROY_OBJECT:
     case CAIMaster::EVENT_CLOSE_OBJECT:
     case CAIMaster::EVENT_OPEN_OBJECT:
         return TRUE;
@@ -1408,7 +1408,7 @@ BOOL CAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
             m_cData = CAIVariantData(pScript);
         }
         break;
-    case EVENT_DESTROY_OBJECT:
+    case CAIMaster::EVENT_DESTROY_OBJECT:
     case CAIMaster::EVENT_CLOSE_OBJECT:
     case CAIMaster::EVENT_OPEN_OBJECT:
         return TRUE;

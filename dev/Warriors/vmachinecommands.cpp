@@ -7435,11 +7435,11 @@ int CVirtualMachineCommands::ExecuteCommandGetBuildType(int nCommandId, int nPar
     {
         return g_pAppBase->GetVirtualMachine()->StackPushInteger(BUILDTYPE_PREORDER) ? 0 : VM_ERROR_STACK_PUSH;
     }
-    if (g_bCoverMount)
+    if (CoverMount)
     {
         return g_pAppBase->GetVirtualMachine()->StackPushInteger(BUILDTYPE_COVERMOUNT) ? 0 : VM_ERROR_STACK_PUSH;
     }
-    if (g_bKiosk)
+    if (Kiosk)
     {
         return g_pAppBase->GetVirtualMachine()->StackPushInteger(BUILDTYPE_KIOSK) ? 0 : VM_ERROR_STACK_PUSH;
     }
@@ -7808,7 +7808,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatTimerCurrent(int nCommandId,
     if (pManager->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
         CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
-        nSeconds = pPanel->m_nTimerMinutes * g_nSecondsPerMinute + (int)pPanel->m_fTimerSeconds;
+        nSeconds = pPanel->m_nTimerMinutes * CWorldTimer::SECONDS_IN_MINUTE + (int)pPanel->m_fTimerSeconds;
     }
     else
     {
@@ -13913,7 +13913,7 @@ int CVirtualMachineCommands::ExecuteCommandGetTimeMinute(int nCommandId, int nPa
 int CVirtualMachineCommands::ExecuteCommandGetTimePlayed(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    return pVirtualMachine->StackPushInteger((int)(g_pAppBase->GetCampaign()->GetPlayedTime() / 1000000 / g_nSecondsPerMinute)) ? 0 : VM_ERROR_STACK_PUSH;
+    return pVirtualMachine->StackPushInteger((int)(g_pAppBase->GetCampaign()->GetPlayedTime() / 1000000 / CWorldTimer::SECONDS_IN_MINUTE)) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
 // PC 0x00488C00
@@ -29560,7 +29560,7 @@ int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParame
         CExoArrayList<CGameEffect*>* plEffects = &pObject->GetCGameObject_Effects()->m_lEffects;
         for (; nEffect < plEffects->num; nEffect++)
         {
-            if ((*plEffects)[nEffect]->m_bExpose && (*plEffects)[nEffect]->m_nType != CGameEffect::TYPE_EFFECT_ICON)
+            if ((*plEffects)[nEffect]->m_bExpose && (*plEffects)[nEffect]->m_nType != CEffectListHandler::EFFECT_EFFECT_ICON)
             {
                 if (((*plEffects)[nEffect]->m_nSubType & CGameEffect::DURATION_MASK) == CGameEffect::DURATION_TYPE_PERMANENT ||
                     (*plEffects)[nEffect]->IsTemporaryDuration())
@@ -29579,7 +29579,7 @@ int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParame
         {
             pObject->GetCGameObject_Effects()->m_nEffectListPosition = 0;
             pEffect = new CGameEffect(TRUE);
-            pEffect->m_nType = CGameEffect::TYPE_INVALIDEFFECT;
+            pEffect->m_nType = CEffectListHandler::EFFECT_INVALIDEFFECT;
             bAppliedEffect = FALSE;
         }
         int nResult = 0;
@@ -29599,7 +29599,7 @@ int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParame
     else
     {
         CGameEffect cEffect(TRUE);
-        cEffect.m_nType = CGameEffect::TYPE_INVALIDEFFECT;
+        cEffect.m_nType = CEffectListHandler::EFFECT_INVALIDEFFECT;
         if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, &cEffect))
         {
             return VM_ERROR_STACK_PUSH;

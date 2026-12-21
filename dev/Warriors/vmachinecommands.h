@@ -15,8 +15,8 @@ class CExoString;
 ///////////////////////////////////////////////////////////////////////////////
 
 extern int g_nE3Num;
-extern int g_bKiosk;
-extern int g_bCoverMount;
+extern int g_bKiosk; extern int Kiosk;
+extern int CoverMount;
 extern int g_bPreOrder;
 
 

@@ -126,7 +126,7 @@ void CGameOptions::SetActionForButton(unsigned int nType, int nButton, int nActi
 // PC 0x00456F40
 BOOL CGameOptions::GetHideStats()
 {
-    if (g_bKiosk)
+    if (Kiosk)
     {
         return FALSE;
     }
@@ -283,7 +283,7 @@ void CGameOptions::SetDefaults()
     m_nReserved188 = 1;
     m_nReserved192 = 1;
     m_nSubtitles = 2;
-    m_bRumble = !g_bKiosk && !g_bCoverMount;
+    m_bRumble = !Kiosk && !CoverMount;
     m_nReserved200 = 1;
     m_nMiniMapMode = 1;
     m_bGore = g_pExoBase->GetTlkTable()->m_pTlkFile[0] && g_pExoBase->GetTlkTable()->m_pTlkFile[0]->m_header.LanguageType == 0;
@@ -348,7 +348,7 @@ void CGameOptions::SaveToDisk()
     char szName[32];
     int i;
 
-    if (g_bKiosk || g_bCoverMount)
+    if (Kiosk || CoverMount)
     {
         return;
     }

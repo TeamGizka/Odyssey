@@ -47,6 +47,7 @@ public:
     static const int EFFECT_DEBILITATION;
     static const int EFFECT_EFFECTOVERTIME;
     static const int EFFECT_KNOCKBACK;
+    static const int EFFECT_EFFECT_ICON;
     static const int EFFECT_RESURRECTION;
     static const int EFFECT_STATBATTERY;
     static const int EFFECT_STATMODIFY;

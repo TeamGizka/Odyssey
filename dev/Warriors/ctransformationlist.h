@@ -17,6 +17,8 @@ public:
     virtual void GetInfo(int& nStyle, unsigned __int64& nEffectId, int& nAppearance, int& nLevel);
     virtual CTransformation* AsCTransformation() { return NULL; }
 
+    unsigned __int64 GetEffectId() { return m_nEffectId; }
+
     int m_nReserved8;                       // +8, not named yet
     int m_nStyle;                           // +12
     unsigned __int64 m_nEffectId;           // +16, the effect that keeps the style on

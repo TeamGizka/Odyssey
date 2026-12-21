@@ -68,6 +68,7 @@ public:
     Quaternion m_qOrientation;              // +16
     CResRef m_cResRef;                      // +32
     CAurRoom* m_pAuroraRoom;                // +48
+    CRoomSurfaceMesh* GetWalkMesh() { return m_pWalkMesh; }
     CRoomSurfaceMesh* m_pWalkMesh;          // +52
     unsigned char m_pReserved56[12];        // +56, not named yet
     CAurRoom* m_pWalkMeshRoom;              // +68, the Aurora room whose walk mesh it uses

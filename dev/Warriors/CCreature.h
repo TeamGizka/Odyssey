@@ -1,6 +1,7 @@
 #ifndef _CCREATURE_H_
 #define _CCREATURE_H_
 
+#include "cstyledescriptor.h"
 #include "exobase.h"
 #include "exoresman.h"
 #include "../Math3D/math3d.h"
@@ -60,6 +61,8 @@ enum ECreatureEmotions
     CREATURE_EMOTION_NONE = 0
 };
 
+#define POWERUP_PICKUP_RANGE            0.5f
+#define POWERUP_WAIT_FRAMES             165
 #define CREATURE_USE_RANGE              0.6f
 #define CREATURE_USE_RANGE_EXTRA        0.9f
 #define TRIGGER_USE_RANGE_EXTRA         0.5f
@@ -136,7 +139,7 @@ public:
     virtual int GetCurrentStyleIndex() { return m_nCurrentStyleIndex; }
     virtual unsigned char GetCurrentStyleLevel();
     virtual BOOL StartStyleSwitch(unsigned long nStyle, int bInstant, int bForce);
-    virtual void FinishStyleSwitch(unsigned long nStyle);
+    virtual BOOL FinishStyleSwitch(unsigned long nStyle);
     virtual void StyleSwitchProgression(int nStep, unsigned long nStyle, int bForce);
     virtual void SetCurrentStyleLevel(unsigned char nLevel);
     virtual BOOL CanAffordStyleSwitch(int nStyle, int bForce);
@@ -242,7 +245,7 @@ public:
     void SetChi(float, int);
     void SetFocus(float);
     void SetDrunk(float);
-    int CheckPowerUps();
+    void CheckPowerUps();
     static void CombatCollisionActivationCallBack(CAurObject*, char*, void*, void*);
     static void CombatCollisionDeactivationCallBack(CAurObject*, char*, void*, void*);
     void RemoveSlamVisualEffect();
@@ -264,7 +267,7 @@ public:
     BOOL GetHasStyle(int);
     int GetStyleIndex(int);
     int GetStyle(int);
-    int RemoveStyle(int);
+    void RemoveStyle(int);
     void SetCurrentStyle(int);
     int GetNumValidStyles();
     BOOL UpdateCombatPosition(float);
@@ -303,7 +306,7 @@ public:
     int ResolveTextureReplace(int);
     int ResolveTransformation(int nStyle, int bStyleOnly);
     BOOL IsStuntModelValid(const CExoString& sStuntModel, CAurObject* pObject, int bReport);
-    int AddStyle(int, unsigned char);
+    void AddStyle(int, unsigned char);
     unsigned char ReorientToCombatTarget(CGameObject*, int, int);
     BOOL GetCombatAIDisabled();
     void StartCharging();
@@ -344,7 +347,7 @@ public:
     void AcquireImprovement(int, int, int);
     void ApplyStyleLevelUpRow(CStyleDescriptorSimple*, int);
     void ActivateNeutralBehavior();
-    int ModifyStat(int, float);
+    void ModifyStat(int, float);
     int UpdateState();
     int DoDying(int, int, int);
     void EndCombatMode(int);
@@ -434,7 +437,8 @@ public:
     unsigned short m_nBlockAnimation;    // +900
     unsigned char m_pReserved902[2]; // +902, not named yet
     List<CAurPart*> m_lReserved904;      // +904
-    unsigned char m_pReserved916[8]; // +916, not named yet
+    unsigned char m_pReserved916[4]; // +916, not named yet
+    int m_bForceStyleSwitch;            // +920, the bForce of the last style switch
     CRandomRewards m_cRandomRewards;    // +924
     int m_bIlluminated;                  // +992
     Vector* m_pBodyModelPartIllumination; // +996
@@ -520,9 +524,10 @@ public:
     int m_nPreviousStyle;                // +1576
     int m_nTemporaryStyle;               // +1580
     int m_nTemporaryStyleDuration;       // +1584
-    unsigned char m_pReserved1588[12]; // +1588, not named yet
+    unsigned char m_pReserved1588[4]; // +1588, not named yet
+    unsigned __int64 m_nStyleStartTime; // +1592, when the current style was taken up
     int m_bCombatCallbacks;              // +1600
-    unsigned char m_pReserved1604[4]; // +1604, not named yet
+    int m_bPowerUpWanted;                // +1604, the wait for a power up is over
     int m_bObtainPowerUp;               // +1608
     int m_bUseDefaultStyleAI;           // +1612
     unsigned short m_nCombatTemplate;   // +1616
@@ -601,11 +606,6 @@ inline int CCreature::GetChi() { return (int)m_fChi; }
 inline int CCreature::GetDrunk() { return (int)m_fDrunk; }
 // PC 0x00404E40
 inline int CCreature::GetHealth() { return (int)m_fHealth; }
-//
-//
-//
-//
-//
 //
 //
 //

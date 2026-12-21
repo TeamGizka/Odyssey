@@ -13,6 +13,8 @@
 #include "ccreature.h"
 #include "cgameeffect.h"
 
+int g_boForceAllowEffects = FALSE;
+
 BOOL CFocusRules::m_bApplyingEffects;
 CExoArrayList<CFocusEffect> CFocusRules::m_lEffects;
 

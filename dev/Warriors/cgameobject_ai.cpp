@@ -77,6 +77,17 @@ static inline BOOL IsNeutralFaction(int nFaction)
     return nFaction == STANDARD_FACTION_NEUTRAL || nFaction < 0 || nFaction > STANDARD_FACTION_LAST;
 }
 
+// PC 0x004D8F70
+CAIActionNode::CAIActionNode()
+{
+    for (int i = 0; i < MAX_ACTION_PARAMETERS; i++)
+    {
+        m_anParamType[i] = 0;
+        m_apParam[i] = NULL;
+    }
+    m_nNumParams = 0;
+}
+
 // PC 0x004DA410
 CAIActionNode::~CAIActionNode()
 {
@@ -658,17 +669,6 @@ int CGameObject_AI::GetCurrentActionId()
     return nActionId;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

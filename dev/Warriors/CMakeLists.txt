@@ -52,6 +52,7 @@ jade_library(warriors "../commoninclude" "/G7"
   cmovedata_groundpile.cpp
   cmovementsystem.cpp
   cmovestorage.cpp
+  cobjectid.cpp
   cobjectstorage.cpp
   cplayercontrol.cpp
   cplayerstats.cpp
@@ -78,6 +79,7 @@ jade_library(warriors "../commoninclude" "/G7"
   reswok.cpp
   scriptclasses.cpp
   scriptevent.cpp
+  stats.cpp
   vmachinecommands.cpp
   winmain.cpp
   worldtimer.cpp
@@ -105,6 +107,7 @@ jade_library(warriors "../commoninclude" "/G7"
   cgameobject_visualeffects.cpp
   cgem.cpp
   cplayercreature.cpp
+  cpreventgamefromdrawing.cpp
   cprojectile.cpp
   cressoundobject.cpp
   csoundobject.cpp
