@@ -5,10 +5,18 @@
 
 class CAnimBase;
 class CAurObject;
+class CCdTree;
 class CProjectile;
 
 // The behaviours a projectile resolves from projectilebehaviors.2da
 #define PROJECTILE_BEHAVIOR_STAT_BATTERY 7
+
+// What a behaviour is: the Type column of projectilebehaviors.2da
+#define PROJECTILE_BEHAVIOR_TYPE_BOLT       1
+#define PROJECTILE_BEHAVIOR_TYPE_HOMING     2
+#define PROJECTILE_BEHAVIOR_TYPE_HOMING_ZOT 3
+#define PROJECTILE_BEHAVIOR_TYPE_BOLT_BEAM  4
+#define PROJECTILE_BEHAVIOR_TYPE_BEAM       5
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CProjectileBehavior
@@ -22,13 +30,18 @@ class CProjectileBehavior
 public:
     CProjectileBehavior() : m_vPosition(0.0f, 0.0f, 0.0f)
     {
-        m_nReserved4 = 0;
+        m_pNext = NULL;
         m_fSpeed = 0.0f;
         m_fEndSpeed = 0.0f;
         m_bHit = FALSE;
     }
 
-    virtual ~CProjectileBehavior() {}
+    // PC 0x004F5500
+    virtual ~CProjectileBehavior()
+    {
+        delete m_pNext;
+        m_pNext = NULL;
+    }
     virtual BOOL Update(float fFrameTime) = 0;
     virtual void SetCurrentPosition(const Vector& vPosition);
     virtual const Vector& GetImpactPoint() { return m_vPosition; }
@@ -36,13 +49,55 @@ public:
 
     float GetCurrentSpeed(float fFrameTime);
 
-    int m_nReserved4;                       // +4, not named yet
+    CProjectileBehavior* m_pNext;           // +4
     Vector m_vPosition;                     // +8
     float m_fSpeed;                         // +20
     float m_fEndSpeed;                      // +24
     CProjectile* m_pProjectile;             // +28
     int m_bHit;                             // +32
     CObjectId m_oidOwner;                   // +36
+};
+
+// Flies straight ahead and hits what stands in its way (76 bytes)
+class CProjectileBehaviorBolt : public CProjectileBehavior
+{
+public:
+    // PC 0x004F5520
+    CProjectileBehaviorBolt() : m_vDirection(0.0f, 0.0f, 0.0f), m_vImpactPoint(0.0f, 0.0f, 0.0f)
+    {
+        m_fDistance = 0.0f;
+        m_pProjectile = NULL;
+        m_pCollisionTree = NULL;
+    }
+
+    // PC 0x004F55A0
+    virtual ~CProjectileBehaviorBolt()
+    {
+        m_pProjectile = NULL;
+        delete m_pCollisionTree;
+        m_pCollisionTree = NULL;
+    }
+    virtual BOOL Update(float fFrameTime);
+    virtual const Vector& GetImpactPoint() { return m_vImpactPoint; }
+    virtual const CObjectId& GetImpactTarget() { return m_oidImpactTarget; }
+    virtual CObjectId CheckCollisions(unsigned int& nParts);
+    float GetDistance() { return m_fDistance; }
+
+    CCdTree* m_pCollisionTree;              // +40
+    Vector m_vDirection;                    // +44
+    float m_fDistance;                      // +56, flown so far
+    CObjectId m_oidImpactTarget;            // +60
+    Vector m_vImpactPoint;                  // +64
+};
+
+// A bolt that draws a beam from its owner
+class CProjectileBehaviorBeam : public CProjectileBehaviorBolt
+{
+public:
+    // PC 0x004F5790
+    CProjectileBehaviorBeam() {}
+
+    virtual BOOL Update(float fFrameTime);
 };
 
 class CProjectileBehaviorHoming : public CProjectileBehavior
@@ -56,6 +111,7 @@ public:
     virtual BOOL IsAtTarget(Vector& vTarget);
     virtual void UpdatePosition(Vector& vTarget, float fFrameTime);
 
+    void SetTarget(CObjectId oidTarget) { m_oidTarget = oidTarget; }
     BOOL GetTargetPosition(Vector* pvPosition);
 
     CObjectId m_oidTarget;                  // +40
@@ -119,6 +175,9 @@ public:
     void SetOrientation(const Vector& vOrientation);
     void LoadAnimBase(const CResRef& cModel, unsigned char nType);
     void EndCurrentBehavior();
+    float GetTimeFactor() { return m_fTimeFactor; }
+    // PC 0x004F6A10
+    void AddBehavior(CProjectileBehavior* pBehavior) { m_lstBehaviors.Add(pBehavior); }
     int ResolveBehaviors(int nBehavior, const CObjectId& oidOwner, const CObjectId& oidTarget, float fStartSpeed, float fEndSpeed);
     int ResolveBehaviorsNonCreatureOwner(int nBehavior, const CObjectId& oidOwner, Vector vStart, const CObjectId& oidTarget, float fStartSpeed, float fEndSpeed);
 
@@ -131,7 +190,7 @@ public:
     CObjectId m_oidTarget;                  // +764
     CAnimBase* m_pAnimBase;                 // +768
     int m_nBehavior;                        // +772, a row of projectilebehaviors.2da
-    int m_nReserved776;                     // +776, not named yet
+    int m_nBehaviorType;                    // +776
     CSoundCue m_cSoundCue;                  // +780
     CExoArrayList<CProjectileBehavior*> m_lstBehaviors; // +872
     CObjectId m_oidCreator;                 // +884
@@ -143,7 +202,7 @@ public:
     CExoString m_sSound;                    // +908
     int m_bExpired;                         // +920
     CAurObject* m_pBeamModel;               // +924
-    int m_nReserved928;                     // +928, not named yet
+    int m_bOwnerInChiMode;                  // +928
     float m_fTimeFactor;                    // +932
     int m_n2DAEffect;                       // +936
     int m_n2DAEffectRow;                    // +940

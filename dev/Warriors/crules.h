@@ -15,6 +15,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #define TWODA_SURFACEMAT        0
+#define TWODA_PROJECTILES       10
 #define TWODA_APPEARANCE        3
 #define TWODA_EFFECTS           6
 #define TWODA_VISUALEFFECTS     7
@@ -99,7 +100,7 @@ public:
     C2DA* GetVisualEffectTable() { return m_l2DAs[TWODA_VISUALEFFECTS]; }
     C2DA* GetSurfaceMaterialTable() { return m_l2DAs[TWODA_SURFACEMAT]; }
     C2DA* GetItemsTable() { return m_l2DAs[TWODA_ITEMS]; } C2DA* GetPlaceablesTable() { return m_l2DAs[TWODA_PLACEABLES]; }
-    C2DA* GetAppearanceTable() { return m_l2DAs[TWODA_APPEARANCE]; }
+    C2DA* GetAppearanceTable() { return m_l2DAs[TWODA_APPEARANCE]; } C2DA* GetProjectileTable() { return m_l2DAs[TWODA_PROJECTILES]; }
     C2DA* GetWorldMapInfoTable() { return m_l2DAs[TWODA_WORLDMAPINFO]; }
     C2DA* GetGlobalsTable() { return m_l2DAs[TWODA_GLOBALS]; }
     C2DA* GetPowerUpTable() { return m_l2DAs[TWODA_POWERUPITEMS]; }
