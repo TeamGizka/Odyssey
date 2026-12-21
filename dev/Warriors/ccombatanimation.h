@@ -30,14 +30,18 @@ public:
     BOOL RemoveAllOfType(int nType, int bNoAdvance);
     void SoftReset();
     BOOL IsMovementAllowed();
+    // PC 0x00436990
+    BOOL IsTypeOnQueue(int nType) { return m_cAdvAnimQueue.GetTypeOnQueue(nType) != -1; }
     CCombatAnimation(CCreature* pCreature);
     BOOL RemoveMetaAnimation(int nAnimation);
     BOOL RemoveLastInputBasedMoveAndFollowUp();
     void CancelPendingStyleSwitches();
-    void PlayAnimationSafe(char* szAnimation, float fSpeed, int nFlags, float fBlend, float fDelay);
+    int PlayAnimationSafe(char* szAnimation, float fSpeed, int nFlags, float fBlend, float fDelay);
     void AddFollowUpAnimationsToQueue(int nAnimation, unsigned int nStyle, unsigned char nStyleLevel, int nType, int bShared, int nMove);
     void AddFakeTransitionAnimationsToQueue(int nAnimation, unsigned long nStyle, unsigned char nStyleLevel);
     int GetMoveType(int nMove, int nAnimation, int nStyle);
+    void GetReadyAnimInfo(CExoString& sAnimation, float* pfSpeed, float* pfBlendTime);
+    void HandleLastAnimationOnQueue(int nAnimation, int bTransition, int bBlend);
     void FinishCurrentCrustEffects();
     void PlayDeadAnimation();
     void FinishStyleSwitchAnimations(unsigned int nStyle, unsigned char nStyleLevel);

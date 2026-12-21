@@ -100,6 +100,9 @@
 
 const float CPlayerCreature::IDLE_EFFECT_DELAY = 15.0f;
 
+// Set while the player leaves combat
+bool g_bLeavingCombat = false;
+
 // TODO 0x004F0390 CPlayerCreature::CPlayerCreature()
 
 // TODO 0x004EBBF0 CPlayerCreature::InitHenchmen()
@@ -916,9 +919,6 @@ void CPlayerCreature::SetHenchmanLocationOnConversation(CObjectId oidSpeaker)
     }
     RemoveBreadcrumbs();
 }
-//
-//
-//
 //
 //
 //

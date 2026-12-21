@@ -46,7 +46,7 @@ public:
     float m_fReserved144;                   // +144, not named yet
     int m_nReserved148;                     // +148, not named yet
     int m_nReserved152;                     // +152, not named yet
-    unsigned char m_pReserved156[40];       // +156, not named yet
+    int m_bUninterruptible; unsigned char m_pReserved160[36]; // +156, no damage animation cuts it off; +160 not named yet
     int m_nDamageReaction;                  // +196
     int m_nKnockback;                       // +200
 };

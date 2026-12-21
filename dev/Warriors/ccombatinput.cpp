@@ -116,7 +116,7 @@ void CCombatInput::FireMonitoredButtonEvent(int nEvent, int nMove)
 void CCombatInput::SoftReset()
 {
     m_nReserved4 = 0;
-    m_nReserved0 = 0;
+    m_nButtons = 0;
     for (int i = 0; i < COMBATINPUT_EVENT_COUNT; i++)
     {
         m_aPressEvents[i].m_nEvent = COMBATINPUT_NO_EVENT;

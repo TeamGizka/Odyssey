@@ -6,6 +6,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "ccombat.h"
+#include "crules.h"
 #include "artplaceable.h"
 #include "../Math3D/math3d.h"
 #include "cappbase.h"
@@ -25,6 +26,9 @@
 #define COMBAT_STATE_IN_AREA            2
 
 #define ARTPLACEABLE_STATE_DESTROYED    2
+
+// The animations a style stands ready with
+#define TWODA_READYANIMATIONS       138
 
 // PC 0x004336C0
 void CCombat::Update()
@@ -216,5 +220,23 @@ CCombat::~CCombat()
     {
         delete m_pCombatInput;
         m_pCombatInput = NULL;
+    }
+}
+
+// PC 0x0043F650
+void CCombat::GetReadyAnimInfo(int nRow, CExoString& sAnimation, float* pfSpeed, float* pfBlendTime, int* pnTransition)
+{
+    g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetCExoStringEntry(nRow, 0, &sAnimation);
+    if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetFLOATEntry(nRow, 1, pfSpeed))
+    {
+        *pfSpeed = 1.0f;
+    }
+    if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetFLOATEntry(nRow, 2, pfBlendTime))
+    {
+        *pfBlendTime = -1.0f;
+    }
+    if (!g_pRules->Get2DArrays()->Get2DA(TWODA_READYANIMATIONS)->GetINTEntry(nRow, 3, pnTransition))
+    {
+        *pnTransition = -1;
     }
 }

@@ -7,6 +7,12 @@
 #include "ccombatdamage.h"
 #include "CCreature.h"
 #include "ccreatureappearance.h"
+#include "../Aurora/aurora.h"
+#include "../Aurora/aurmodel.h"
+#include "canimbase.h"
+#include "cappbase.h"
+#include "ccombat.h"
+#include "ccombatstyles.h"
 
 #define GETUP_TYPE_FRONT                    5
 #define GETUP_TYPE_BACK                     6
@@ -19,6 +25,9 @@
 
 #define APPEARANCE_LONG_KNOCKBACK           55
 #define SHORT_KNOCKBACK_SPACE               1.0f
+
+// The least time a knockback takes, in seconds
+#define MIN_ANIMATION_LENGTH                0.00000001f
 
 // PC 0x00447940
 void CKnockbackInfo::Clean()
@@ -66,6 +75,38 @@ void CKnockbackInfo::ResolveOrientation(int nDirection)
     }
     m_vDirection.m_fZ = 0.0f;
     m_vDirection.Normalize();
+}
+
+// PC 0x00447AB0
+float CKnockbackInfo::GetTotalAnimLength()
+{
+    float fLength = 0.0f;
+    unsigned int nStyle = m_pCreature->GetCurrentStyle();
+    if (!m_pCreature->GetAnimBase() || !m_pCreature->GetAnimBase()->GetModel(255))
+    {
+        return 0.0f;
+    }
+    const char* szAnimation = g_pAppBase->GetCombat()->GetMoveName(m_nGetUpAnimation, nStyle);
+    m_pCreature->GetAnimBase()->GetModel(255)->GetAnimationInfo((char*)szAnimation, &fLength, NULL);
+    int nAnimation = m_nGetUpAnimation;
+    float fTotalLength = fLength;
+    nAnimation = g_pAppBase->GetCombat()->m_pCombatStyles->GetContinuingAnimation(nAnimation, nStyle);
+    if (nAnimation != -1)
+    {
+        while (nAnimation != -1)
+        {
+            szAnimation = g_pAppBase->GetCombat()->GetMoveName(nAnimation, nStyle);
+            m_pCreature->GetAnimBase()->GetModel(255)->GetAnimationInfo((char*)szAnimation, &fLength, NULL);
+            fTotalLength += fLength;
+            nAnimation = g_pAppBase->GetCombat()->m_pCombatStyles->GetContinuingAnimation(nAnimation, nStyle);
+        }
+        fTotalLength -= fLength;
+    }
+    if (fTotalLength <= 0.0f)
+    {
+        return MIN_ANIMATION_LENGTH;
+    }
+    return fTotalLength;
 }
 
 // PC 0x00447FB0

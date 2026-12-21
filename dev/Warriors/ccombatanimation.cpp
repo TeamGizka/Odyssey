@@ -15,6 +15,12 @@
 #include "ccombat.h"
 #include "ccombatcd.h"
 #include "ccombatdamage.h"
+#include "ccombatai.h"
+#include "ccombatinput.h"
+#include "ccutscenemoves.h"
+#include "canimbase.h"
+#include "../Aurora/aurora.h"
+#include "../Aurora/aurmodel.h"
 #include "ccombatstyles.h"
 #include "CCreature.h"
 #include "ccreatureappearance.h"
@@ -64,8 +70,48 @@
 #define STATUS_DEAD_FRONT               85
 #define STATUS_DEAD_BACK                86
 
+#define STATUS_HELD                     2
+#define STATUS_WOUNDED                  50
+#define STATUS_FACE_PLAYER              53
+#define STATUS_QUEUED_ANIMATION         62
+#define STATUS_FOCUS_READY              77
+#define STATUS_PARALYZED_READY          78
+#define STATUS_VICTORY_READY            79
+
+// The ways a creature stands ready, rows of the table of ready animations
+#define READY_ANIMATION_DEFAULT         0
+#define READY_ANIMATION_DRUNK           1
+#define READY_ANIMATION_HELD            2
+#define READY_ANIMATION_WOUNDED         3
+#define READY_ANIMATION_FACE_PLAYER     4
+#define READY_ANIMATION_PARALYZED       5
+#define READY_ANIMATION_FOCUS           7
+#define READY_ANIMATION_VICTORY         8
+
+// The one large creature that can be drunk
+#define APPEARANCE_LARGE_DRUNK          55
+
+#define COMBAT_ANIM_TYPE_NEUTRAL        11
+
+// The models of a creature
+#define MODEL_ALL_PARTS                 255
+#define MODEL_WEAPON                    254
+
+// What the player holds down to block
+#define BLOCK_BUTTONS                   0x1111
+#define BLOCK_BUTTON                    0x10
+#define BLOCK_ANIMATION                 74
+
+// The knockback that does not stop the damage animation
+#define KNOCKBACK_KEEP_REACTION         27
+
+#define READY_ANIMATION_BLEND_TIME      0.04f
+#define PLAYANIMATION_QUEUE             0x20
 #define PLAYANIMATION_LOOP              0x40
 #define GETUP_PERSONAL_SPACE            1.0f
+
+// Set while the player leaves combat, no creature goes back to its ready animation then
+extern bool g_bLeavingCombat;
 
 // PC 0x0043F860
 BOOL CCombatAnimation::RemoveMetaAnimation(int nAnimation)
@@ -195,6 +241,39 @@ void CCombatAnimation::PlayGetUpAnimation(int bInstant, int nAnimation)
     }
 }
 
+// PC 0x0043FEC0
+int CCombatAnimation::PlayAnimationSafe(char* szAnimation, float fSpeed, int nFlags, float fBlend, float fDelay)
+{
+    if (m_pCreature->GetAnimBase())
+    {
+        if (szAnimation && strlen(szAnimation) && strncmp(szAnimation + strlen(szAnimation) - 4, "tran", 4) && strncmp(szAnimation, "ready", 5))
+        {
+            m_nDelayTimeLeft = 0;
+            m_nDelayTime = 0;
+            m_nDelay = 0;
+            m_nDelayLeft = 0;
+        }
+        if (fDelay != -1.0f && m_cAdvAnimQueue.NumberOfAnimsPlaying() > 1)
+        {
+            nFlags |= PLAYANIMATION_QUEUE;
+        }
+        m_pCreature->m_cAnimationController.m_nCurrentAnimation = 0;
+        if (szAnimation && m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->GetAnimation(szAnimation, NULL, NULL))
+        {
+            return FALSE;
+        }
+        CExoString sAnimation(szAnimation);
+        int bPlaying = m_pCreature->m_cAnimationController.PlayAnimationControlled(sAnimation, fSpeed, nFlags, fBlend, fDelay);
+        if (m_pCreature->GetStatus(STATUS_QUEUED_ANIMATION) && !bPlaying)
+        {
+            AurPostString("Console queued animation failed to play. It probably doesn't exist.", 0, 5, 2.0f);
+            m_pCreature->SetStatus(STATUS_QUEUED_ANIMATION, FALSE, 0xFFFFFFFF, 2.0f);
+        }
+        return bPlaying;
+    }
+    return FALSE;
+}
+
 // PC 0x00440060
 void CCombatAnimation::AddFollowUpAnimationsToQueue(int nAnimation, unsigned int nStyle, unsigned char nStyleLevel, int nType, int bShared, int nMove)
 {
@@ -237,6 +316,62 @@ void CCombatAnimation::AddFakeTransitionAnimationsToQueue(int nAnimation, unsign
     cElement.m_nStyleLevel = nStyleLevel;
     cElement.m_bTransition = TRUE;
     m_cAdvAnimQueue.AddToQueue(cElement);
+}
+
+// PC 0x004401C0
+void CCombatAnimation::GetReadyAnimInfo(CExoString& sAnimation, float* pfSpeed, float* pfBlendTime)
+{
+    int nNextRow;
+    CCombat* pCombat = g_pAppBase->GetCombat();
+    if (m_pCreature->GetStatus(STATUS_DRUNK) && (!m_pCreature->IsLarge() || m_pCreature->GetAppearanceType() == APPEARANCE_LARGE_DRUNK))
+    {
+        pCombat->GetReadyAnimInfo(READY_ANIMATION_DRUNK, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
+    }
+    else if (m_pCreature->GetStatus(STATUS_HELD))
+    {
+        pCombat->GetReadyAnimInfo(READY_ANIMATION_HELD, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
+    }
+    else if (m_pCreature->GetStatus(STATUS_WOUNDED))
+    {
+        pCombat->GetReadyAnimInfo(READY_ANIMATION_WOUNDED, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
+    }
+    else if (m_pCreature->GetStatus(STATUS_FACE_PLAYER))
+    {
+        pCombat->GetReadyAnimInfo(READY_ANIMATION_FACE_PLAYER, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
+    }
+    else if (m_pCreature->GetStatus(STATUS_PARALYZED_READY))
+    {
+        pCombat->GetReadyAnimInfo(READY_ANIMATION_PARALYZED, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
+    }
+    else if (m_pCreature->GetStatus(STATUS_FOCUS_READY))
+    {
+        pCombat->GetReadyAnimInfo(READY_ANIMATION_FOCUS, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
+    }
+    else if (m_pCreature->GetStatus(STATUS_VICTORY_READY))
+    {
+        pCombat->GetReadyAnimInfo(READY_ANIMATION_VICTORY, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
+    }
+    else
+    {
+        pCombat->GetReadyAnimInfo(READY_ANIMATION_DEFAULT, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
+    }
+    // A model without the animation takes the next one of the table
+    while (TRUE)
+    {
+        if (m_pCreature->GetAnimBase()->GetModel(MODEL_ALL_PARTS)->GetAnimationInfo(sAnimation.CStr(), NULL, NULL))
+        {
+            return;
+        }
+        if (m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON) && m_pCreature->GetAnimBase()->GetModel(MODEL_WEAPON)->GetAnimationInfo(sAnimation.CStr(), NULL, NULL))
+        {
+            return;
+        }
+        if (nNextRow == -1)
+        {
+            return;
+        }
+        pCombat->GetReadyAnimInfo(nNextRow, sAnimation, pfSpeed, pfBlendTime, &nNextRow);
+    }
 }
 
 // PC 0x004403B0
@@ -325,6 +460,59 @@ BOOL CCombatAnimation::IsMovementAllowed()
     return FALSE;
 }
 
+// PC 0x00440730
+void CCombatAnimation::PlayReadyAnimation(float fBlend)
+{
+    if (m_pCreature->AsCPlayerCreature())
+    {
+        if (g_bLeavingCombat)
+        {
+            return;
+        }
+        if (!m_pCreature->GetStatus(STATUS_BLOCKING))
+        {
+            if ((g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons & BLOCK_BUTTONS) == BLOCK_BUTTON)
+            {
+                m_pCreature->m_nBlockAnimation = BLOCK_ANIMATION;
+                g_pAppBase->GetCombat()->m_pCombatStyles->ActivateBlocking(BLOCK_ANIMATION, m_pCreature);
+            }
+        }
+        else if (!(g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons & BLOCK_BUTTON))
+        {
+            g_pAppBase->GetCombat()->m_pCombatStyles->DeactivateBlocking(0, m_pCreature, FALSE);
+        }
+    }
+    if (!m_pCreature->GetStatus(STATUS_STUNNED) && !m_pCreature->GetStatus(STATUS_KNOCKED_DOWN) && (!m_pCreature->GetStatus(STATUS_HELPLESS) || m_pCreature->GetStatus(STATUS_PARALYZED_READY) || m_pCreature->GetStatus(STATUS_NO_TRANSFORMATION)) && !m_pCreature->GetStatus(STATUS_BLOCKING) && !m_pCreature->GetStatus(STATUS_EVASION) && (m_cAdvAnimQueue.GetHeadType() == COMBAT_ANIM_TYPE_TRANSITION || (!m_pCreature->m_bCombatAITargetted && m_cAdvAnimQueue.NumberOfAnimsPlaying() <= 0)))
+    {
+        float fSpeed = 1.0f;
+        m_pCreature->ToggleWeaponStreak(FALSE);
+        float fCreatureSpeed = 1.0f;
+        if (!m_pCreature->AsCPlayerCreature())
+        {
+            fCreatureSpeed = m_pCreature->m_pCombatAI->m_fReactionDelay;
+        }
+        if (m_nNeutralAnimation == -1)
+        {
+            CExoString sAnimation = "";
+            float fBlendTime;
+            GetReadyAnimInfo(sAnimation, &fSpeed, &fBlendTime);
+            fSpeed = fCreatureSpeed * fSpeed;
+            if (fBlend != -1.0f)
+            {
+                fBlendTime = fBlend;
+            }
+            if (sAnimation != "")
+            {
+                PlayAnimationSafe(sAnimation.CStr(), fSpeed, PLAYANIMATION_LOOP, 0.0f, fBlendTime);
+            }
+        }
+        else if (m_pCreature->GetCurrentAnimation() != m_nNeutralAnimation)
+        {
+            m_pCreature->SetAnimation(m_nNeutralAnimation, 1.0f, 0, 0.0f, NULL);
+        }
+    }
+}
+
 // PC 0x004409A0
 void CCombatAnimation::PlayDeadAnimation()
 {
@@ -401,6 +589,69 @@ void CCombatAnimation::SoftReset()
     m_nReserved796 = 0;
     FinishCurrentCrustEffects();
     m_pCreature->RemoveSlamVisualEffect();
+}
+
+// PC 0x00440BA0
+void CCombatAnimation::HandleLastAnimationOnQueue(int nAnimation, int bTransition, int bBlend)
+{
+    int nPlayingStyle = m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nStyle;
+    int nType = m_cAdvAnimQueue.GetHeadType();
+    int bRemoved = m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_bTransition;
+    unsigned char nStyleLevel = m_cAdvAnimQueue.m_aQueue[COMBAT_ANIM_QUEUE_SIZE].m_nStyleLevel;
+    int nMove = m_cAdvAnimQueue.GetHeadMove();
+    int nHeadAnimation = m_cAdvAnimQueue.GetHeadAnimation();
+    if (m_pCreature->GetStatus(STATUS_STUNNED) || m_pCreature->GetStatus(STATUS_KNOCKED_DOWN))
+    {
+        PlayDeadAnimation();
+        return;
+    }
+    m_cAdvAnimQueue.RemoveElement(m_cAdvAnimQueue.m_nHead);
+    m_cAdvAnimQueue.RemoveElement(COMBAT_ANIM_QUEUE_SIZE);
+    if (m_pCreature->AsCPlayerCreature())
+    {
+        g_pAppBase->GetCombat()->m_pCombatStyles->m_cMove.m_nPreviousMove = COMBAT_ANIM_NONE;
+    }
+    if (bRemoved || nType == COMBAT_ANIM_TYPE_NEUTRAL || nType == COMBAT_ANIM_TYPE_BLOCK || nType == COMBAT_ANIM_TYPE_TRANSITION)
+    {
+        m_pCreature->SetStatus(STATUS_ATTACK_OPENING, FALSE, 0xFFFFFFFF, 2.0f);
+        CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(m_pCreature->GetMainCombatTarget());
+        if (pTarget && pTarget->m_pCombatAI)
+        {
+            pTarget->m_pCombatAI->m_bFastBlockDisabled = FALSE;
+            pTarget->m_pCombatAI->m_bFastAttackDisabled = FALSE;
+        }
+        if (m_pCreature->AsCPlayerCreature() && (g_pAppBase->GetCombat()->m_pCombatInput->m_nButtons & BLOCK_BUTTONS) == BLOCK_BUTTON)
+        {
+            m_pCreature->m_nBlockAnimation = BLOCK_ANIMATION;
+            g_pAppBase->GetCombat()->m_pCombatStyles->ActivateBlocking(BLOCK_ANIMATION, m_pCreature);
+            return;
+        }
+        if (m_pCreature->m_nCutsceneMove != -1)
+        {
+            CCutsceneStyleMove* pMove = g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(m_pCreature->m_nCutsceneMove);
+            if (pMove && pMove->m_nReserved28 == nAnimation)
+            {
+                g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->RemoveCutsceneMove(m_pCreature->m_nCutsceneMove, FALSE, TRUE);
+            }
+        }
+        if (bTransition && bBlend)
+        {
+            PlayReadyAnimation(READY_ANIMATION_BLEND_TIME);
+        }
+        else
+        {
+            PlayReadyAnimation(-1.0f);
+        }
+    }
+    else
+    {
+        AddFakeTransitionAnimationsToQueue(nAnimation, nPlayingStyle, nStyleLevel);
+        PlayNextAnimationInQueue(FALSE, 0.0f);
+        if (nMove >= 0)
+        {
+            m_pCreature->SetStatus(STATUS_ATTACK_OPENING, TRUE, GetMoveType(nMove, nHeadAnimation, nPlayingStyle), 2.0f);
+        }
+    }
 }
 
 // PC 0x00440FD0
@@ -577,6 +828,67 @@ void CCombatAnimation::PlayDeathAnimation(int nAnimation)
     cElement.m_nStyleLevel = m_pCreature->GetCurrentStyleLevel();
     cElement.m_nType = COMBAT_ANIM_TYPE_EVASION;
     QueueCombatAnimation(cElement, FALSE);
+}
+
+// PC 0x004442C0
+void CCombatAnimation::PlayDamageAnimation(int nAnimation, int nType, int bInstant, int bLoop)
+{
+    BOOL bBlocking = FALSE;
+    int nBlockAnimation = -1;
+    if (m_pCreature->m_pCombatAI->GetNeutralStatus(3) || !m_pCreature->m_pAppearance->m_nReserved100 || m_pCreature->GetStatus(STATUS_NO_REACTION_ANIMATIONS))
+    {
+        return;
+    }
+    if (m_cAdvAnimQueue.GetHeadAnimation() != -1 && g_pAppBase->GetCombat()->GetMoveUninterruptible(m_cAdvAnimQueue.GetHeadAnimation(), m_cAdvAnimQueue.GetHeadStyle()))
+    {
+        return;
+    }
+    int nBlock = m_cAdvAnimQueue.GetTypeOnQueue(COMBAT_ANIM_TYPE_BLOCK);
+    if (nBlock != -1)
+    {
+        if (bInstant <= 0)
+        {
+            nBlockAnimation = m_cAdvAnimQueue.m_aQueue[nBlock].m_nAnimation;
+            bBlocking = TRUE;
+            m_pCreature->ResolveBlockHitVisualEffect();
+        }
+    }
+    else
+    {
+        m_pCreature->RemoveSlamVisualEffect();
+    }
+    if ((!m_pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE) || m_pCreature->m_pKnockbackInfo->m_nReserved0 == KNOCKBACK_KEEP_REACTION) && !m_pCreature->GetStatus(STATUS_KNOCKED_BACK) && !m_pCreature->GetStatus(STATUS_HELPLESS))
+    {
+        if (!bBlocking || nType == COMBAT_ANIM_TYPE_BLOCK_HOLD)
+        {
+            CCombatAnimationElement cElement;
+            if (!m_pCreature->GetStatus(STATUS_EVASION))
+            {
+                ResetExcludingMeta(TRUE, FALSE);
+            }
+            if (m_pCreature->AsCPlayerCreature())
+            {
+                g_pAppBase->GetCombat()->m_pCombatStyles->m_cMove.m_nPreviousMove = COMBAT_ANIM_NONE;
+            }
+            m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, TRUE, 0xFFFFFFFF, 2.0f);
+            cElement.m_nAnimation = nAnimation;
+            cElement.m_nStyle = m_pCreature->GetCurrentStyle();
+            cElement.m_nStyleLevel = m_pCreature->GetCurrentStyleLevel();
+            cElement.m_bCombo = TRUE;
+            cElement.m_nType = nType;
+            QueueCombatAnimation(cElement, FALSE);
+            if (bBlocking && nType == COMBAT_ANIM_TYPE_BLOCK_HOLD)
+            {
+                g_pAppBase->GetCombat()->m_pCombatStyles->ActivateBlocking(nBlockAnimation, m_pCreature);
+                bLoop = TRUE;
+            }
+        }
+        else
+        {
+            g_pAppBase->GetCombat()->m_pCombatStyles->ActivateBlocking(nBlockAnimation, m_pCreature);
+        }
+    }
+    m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, bLoop == FALSE, 0xFFFFFFFF, 2.0f);
 }
 
 // PC 0x004444D0

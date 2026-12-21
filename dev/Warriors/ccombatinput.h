@@ -52,7 +52,7 @@ public:
     void SetButtonActiveState(int nButton, int bActive);
     int GetButtonActiveState(int nButton);
 
-    int m_nReserved0;                       // +0, not named yet
+    unsigned int m_nButtons;                // +0, the buttons held
     int m_nReserved4;                       // +4, not named yet
     int m_nFlushDelay;                      // +8
     int m_nMoveX;                           // +12, the movement held, cleared when a cutscene takes the input

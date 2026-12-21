@@ -1966,7 +1966,7 @@ void CCombatStyles::ExecuteMovement(float fSideways, float fForward, CPlayerCrea
     int nStyle = pCreature->GetCurrentStyle();
     bool bEvading = nStyle == STYLE_FREE_EVASION && (nAnimation == ANIMATION_EVADE_FIRST || nAnimation == ANIMATION_EVADE_SECOND || nAnimation == ANIMATION_EVADE_THIRD);
     BOOL bEvasionAllowed = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->GetEvasionAllowed(pCreature->GetCurrentStyle()) || (nStyle == STYLE_FREE_EVASION && !bEvading);
-    if (m_pCombat->m_pCombatInput->m_nReserved0 == MOVE_INPUT_BLOCK && bEvasionAllowed)
+    if (m_pCombat->m_pCombatInput->m_nButtons == MOVE_INPUT_BLOCK && bEvasionAllowed)
     {
         int nControlScheme = *(int*)((char*)g_pAppBase + 1984);
         if ((nControlScheme == 1 || nControlScheme == 2) && (fabs(fSideways) >= EVADE_INPUT_DEAD_ZONE || fabs(fForward) >= EVADE_INPUT_DEAD_ZONE))
