@@ -661,7 +661,7 @@ public:
     {
         return this;
     }
-    virtual CGuiListBox* AsSWGuiListBox()
+    virtual CGuiListBox* AsGuiListBox()
     {
         return this;
     }

@@ -1572,7 +1572,7 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
     {
         if (m_pParent->AsCCreature())
         {
-            // The first game's lock feedback to the creature is not in this one
+            // A creature gets no feedback about the lock
         }
         return CGameObject::ACTION_FAILED;
     }
@@ -1583,7 +1583,7 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
         g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->GetId(), oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
         if (m_pParent->AsCCreature())
         {
-            // The first game's lock feedback to the creature is not in this one
+            // A creature gets no feedback about the lock
         }
         return CGameObject::ACTION_FAILED;
     }

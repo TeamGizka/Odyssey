@@ -5,19 +5,23 @@ A reconstruction of the Odyssey game engine
 
 Source tree and build of the PC game executable, `JadeEmpire.exe` (linked 2007-01-23,
 SHA-256 `38224cc99f054f04f83190a369b82b2bc3ca65de114d780909a8ae2d09dc03c1`). The goal is a tree that compiles to
-the same bytes with the original compiler. The tree started from the sources of the first game (branch `k1`); the
-work has just started: see the count in the latest commit.
+the same bytes with the original compiler; the latest commits give the count.
 
 ```
 dev/              the game
-  CommonInclude/  \
-  exobase/         > the folders of the Jade Empire source; everything the build compiles is here
-  ...             /
-  include/  libsource/  game/    files of the first game that have not been carried over yet (not compiled)
+  Warriors/         the game itself: rules, creatures, combat, camera, interface
+    Lti/            the PC version: display, input, settings
+  minigame/         the flying mini-games
+  Aurora/           renderer
+  AuroraInterface/  the engine's interface to the game, resource types
+  exobase/          strings, containers, files, resource manager
+  exoinput/  exosound/  exomovieplayer/  Math3D/  namegen/  script/
+  CommonInclude/    headers the projects share
 cmake/            toolchain file, platform settings and build helpers
 ```
 
-A file of the first game moves to its Jade Empire folder and name when it is carried over.
+The folders and file names are those the executable records for its sources (`..\commoninclude`,
+`.\Lti\...` of the Warriors project, ...).
 
 ## Prerequisites
 
@@ -50,8 +54,7 @@ Each source is compiled in its own directory as `.\file.cpp`, the way the origin
 
 ## Source comments
 
-A comment above a function gives its address in the original executable (`// PC 0x...`). In files not carried
-over yet the addresses are those of the first game.
+A comment above a function gives its address in the original executable (`// PC 0x...`).
 
 # AI Disclaimer
 
