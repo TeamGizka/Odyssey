@@ -433,20 +433,29 @@ int polyhit(const Vector* pVertices, int nVertices, const Vector& vNormal,
 
     static Vector the_point(0.0f, 0.0f, 0.0f);
     static Vector side(0.0f, 0.0f, 0.0f);
+    static Vector edge(0.0f, 0.0f, 0.0f);
     float fPosition = fStart / (fStart - fEnd);
     the_point = (1.0f - fPosition) * vStart + fPosition * vEnd;
     int nHit = 1;
+    int nShortEdges = 0;
     for (int i = 0; nHit && i < nVertices; i++)
     {
-        side = cross(pVertices[(i + 1) % nVertices] - pVertices[i],
-                     the_point - pVertices[i]);
+        edge = pVertices[(i + 1) % nVertices] - pVertices[i];
+        if (edge * edge < 1e-6f)
+        {
+            nShortEdges++;
+        }
+        side = cross(edge, the_point - pVertices[i]);
         nHit = side * vNormal >= -POLYHIT_EDGE_TOLERANCE;
     }
-    if (!nHit || !pHit)
+    if (nShortEdges >= nVertices - 2)
     {
-        return nHit;
+        return 0;
     }
-    *pHit = the_point;
+    if (nHit && pHit)
+    {
+        *pHit = the_point;
+    }
     return nHit;
 }
 // PC 0x005C1940
@@ -476,19 +485,25 @@ int polyhit(const Vector* pVertices, int nVertices, const Vector& vStart,
     {
         return 0;
     }
-    static Vector the_point(0.0f, 0.0f, 0.0f);
     float fPosition = fStart / (fStart - fEnd);
-    the_point = (1.0f - fPosition) * vStart + fPosition * vEnd;
-    int nHit = 1;
-    for (i = 0; nHit && i < nVertices; i++)
+    Vector vPoint = (1.0f - fPosition) * vStart + fPosition * vEnd;
+    bool bHit = true;
+    int nShortEdges = 0;
+    for (i = 0; bHit && i < nVertices; i++)
     {
-        Vector vFirst = pVertices[i];
-        Vector vSecond = pVertices[(i + 1) % nVertices];
-        Vector vSide;
-        vSide = cross(vSecond - vFirst, the_point - vFirst);
-        nHit = vSide * vNormal >= 0.0;
+        Vector vEdge = pVertices[(i + 1) % nVertices] - pVertices[i];
+        if (vEdge * vEdge < 1e-6f)
+        {
+            nShortEdges++;
+        }
+        Vector vSide = cross(vEdge, vPoint - pVertices[i]);
+        bHit = vSide * vNormal >= 0.0f;
     }
-    if (nHit)
+    if (nShortEdges >= nVertices - 2)
+    {
+        bHit = false;
+    }
+    else if (bHit)
     {
         if (pNormal)
         {
@@ -496,10 +511,10 @@ int polyhit(const Vector* pVertices, int nVertices, const Vector& vStart,
         }
         if (pHit)
         {
-            *pHit = the_point;
+            *pHit = vPoint;
         }
     }
-    return nHit;
+    return bHit;
 }
 // PC 0x005C1E70
 void BoxOutCode(const Vector& vPoint, const Vector& vMinimum,
@@ -730,7 +745,11 @@ int CapsuleSphereIntersect(const Vector& vStart, const Vector& vEnd,
     }
     Vector vDistance = vPoint - vCenter;
     float fTotal = fRadius + fSphereRadius;
-    return vDistance * vDistance <= fTotal * fTotal;
+    if (vDistance * vDistance > fTotal * fTotal)
+    {
+        return 0;
+    }
+    return 1;
 }
 // PC 0x005C2800
 int SphereIntersect(const Vector& vStart, const Vector& vEnd,
@@ -831,9 +850,9 @@ float InterpolateBezier(float fStart, float fEnd, float fControl1,
     return fResult;
 }
 // PC 0x005C2C40
-static float IntersectLineSegments2d_NumericAdd(double* pValues, int nCount)
+static double IntersectLineSegments2d_NumericAdd(double* pValues, int nCount)
 {
-    double afMagnitudes[4];
+    double afMagnitudes[10];
     int i;
     for (i = 0; i < nCount; i++)
     {
@@ -846,10 +865,11 @@ static float IntersectLineSegments2d_NumericAdd(double* pValues, int nCount)
         int nLargest = i;
         for (int j = i + 1; j < nCount; j++)
         {
-            if (afMagnitudes[j] > fLargest)
+            double fMagnitude = afMagnitudes[j];
+            if (fMagnitude > fLargest)
             {
                 nLargest = j;
-                fLargest = afMagnitudes[j];
+                fLargest = fMagnitude;
             }
         }
         double fSwap = pValues[nLargest];
@@ -863,7 +883,7 @@ static float IntersectLineSegments2d_NumericAdd(double* pValues, int nCount)
     {
         fSum += pValues[i];
     }
-    return (float)fSum;
+    return fSum;
 }
 // PC 0x005C2E10
 int IntersectLineSegments2d(const Vector& vStart, const Vector& vEnd,
@@ -872,36 +892,46 @@ int IntersectLineSegments2d(const Vector& vStart, const Vector& vEnd,
                             bool bInfiniteEnd, bool bInfiniteSideStart,
                             bool bInfiniteSideEnd)
 {
+    float fStartX = vStart.m_fX;
+    float fStartY = vStart.m_fY;
     float fDeltaX = vEnd.m_fX - vStart.m_fX;
     float fDeltaY = vEnd.m_fY - vStart.m_fY;
+    float fSideStartX = vSideStart.m_fX;
+    float fSideStartY = vSideStart.m_fY;
     float fSideDeltaX = vSideEnd.m_fX - vSideStart.m_fX;
     float fSideDeltaY = vSideEnd.m_fY - vSideStart.m_fY;
     float fDenominator = fDeltaX * fSideDeltaY - fSideDeltaX * fDeltaY;
-    if (fabs(fDenominator) < 1e-12)
+    if (fabs(fDenominator) < 1e-12f)
     {
         return 0;
     }
 
     double afFirst[4];
-    afFirst[0] = fSideDeltaY * vSideStart.m_fX;
-    afFirst[1] = -vSideStart.m_fY * fSideDeltaX;
-    afFirst[2] = fSideDeltaY * -vStart.m_fX;
-    afFirst[3] = fSideDeltaX * vStart.m_fY;
+    afFirst[0] = fSideStartX * fSideDeltaY;
+    afFirst[1] = -fSideStartY * fSideDeltaX;
+    afFirst[2] = -fStartX * fSideDeltaY;
+    afFirst[3] = fSideDeltaX * fStartY;
     double afSecond[4];
-    afSecond[0] = vStart.m_fX * fDeltaY;
-    afSecond[1] = -vStart.m_fY * fDeltaX;
-    afSecond[2] = -vSideStart.m_fX * fDeltaY;
-    afSecond[3] = vSideStart.m_fY * fDeltaX;
+    afSecond[0] = fStartX * fDeltaY;
+    afSecond[1] = -fStartY * fDeltaX;
+    afSecond[2] = -fSideStartX * fDeltaY;
+    afSecond[3] = fSideStartY * fDeltaX;
 
-    float fPosition = IntersectLineSegments2d_NumericAdd(afFirst, 4) / fDenominator;
-    float fSidePosition = IntersectLineSegments2d_NumericAdd(afSecond, 4) / -fDenominator;
-    if (!bInfiniteStart && fPosition < -1e-12)
+    float fPosition = (float)(IntersectLineSegments2d_NumericAdd(afFirst, 4) / fDenominator);
+    float fSidePosition = (float)(IntersectLineSegments2d_NumericAdd(afSecond, 4) / -fDenominator);
+    if (!bInfiniteStart && fPosition < -1e-12f)
     {
         return 0;
     }
-    if ((!bInfiniteEnd && fPosition > 1.0f) ||
-        (!bInfiniteSideStart && fSidePosition < -1e-12) ||
-        (!bInfiniteSideEnd && fSidePosition > 1.0f))
+    if (!bInfiniteEnd && 1.0f < fPosition)
+    {
+        return 0;
+    }
+    if (!bInfiniteSideStart && fSidePosition < -1e-12f)
+    {
+        return 0;
+    }
+    if (!bInfiniteSideEnd && 1.0f < fSidePosition)
     {
         return 0;
     }
@@ -982,8 +1012,7 @@ Vector PutPointInsideTriangle(const Vector& vPoint, const Vector* pTriangle,
                               const Vector& vNormal)
 {
     Vector avEdges[3];
-    Vector vResult;
-    float* pfSides = &vResult.m_fX;
+    float pfSides[3];
 
     avEdges[0] = pTriangle[1] - pTriangle[0];
     avEdges[1] = pTriangle[2] - pTriangle[1];
@@ -1005,11 +1034,8 @@ Vector PutPointInsideTriangle(const Vector& vPoint, const Vector* pTriangle,
     }
 
     float fLength = magnitudesqr(avEdges[nEdge]);
-    Vector vOutward;
-    vOutward = cross(vNormal, avEdges[nEdge]);
-
-    vResult = vOutward * (vOutward * vPoint);
-    vResult = vPoint - vResult / fLength;
+    Vector vOutward = cross(vNormal, avEdges[nEdge]);
+    Vector vResult = vPoint - vOutward * (vOutward * vPoint) / fLength;
 
     float fPosition = magnitudesqr(vResult - pTriangle[nEdge]);
 
@@ -1022,7 +1048,6 @@ Vector PutPointInsideTriangle(const Vector& vPoint, const Vector* pTriangle,
         return pTriangle[(nEdge + 1) % 3];
     }
     return vResult;
-    return vPoint;
 }
 // PC 0x005C39A0
 float radiandifference(const Vector& vFirst, const Vector& vSecond,
@@ -1030,9 +1055,18 @@ float radiandifference(const Vector& vFirst, const Vector& vSecond,
 {
     float fFirst = magnitude(vFirst);
     float fSecond;
-    if (fFirst <= fEpsilon || (fSecond = magnitude(vSecond)) <= fEpsilon)
+    if (fFirst <= fEpsilon)
     {
-        if (pbDegenerate != 0)
+        if (pbDegenerate != NULL)
+        {
+            *pbDegenerate = true;
+        }
+        return 0.0f;
+    }
+    fSecond = magnitude(vSecond);
+    if (fSecond <= fEpsilon)
+    {
+        if (pbDegenerate != NULL)
         {
             *pbDegenerate = true;
         }
@@ -1042,16 +1076,8 @@ float radiandifference(const Vector& vFirst, const Vector& vSecond,
     {
         *pbDegenerate = false;
     }
-    float fCosine = (vFirst * vSecond) / (fFirst * fSecond);
-    if (fCosine < -1.0f)
-    {
-        fCosine = -1.0f;
-    }
-    else if (fCosine > 1.0f)
-    {
-        fCosine = 1.0f;
-    }
-    return (float)acos(fCosine);
+    float fCosine = (vSecond * vFirst) / (fFirst * fSecond);
+    return (float)acos(fCosine < -1.0f ? -1.0f : fCosine > 1.0f ? 1.0f : fCosine);
 }
 // PC 0x005C3A90
 float radiandifference_fast(const Vector& vFirst, const Vector& vSecond)
@@ -1067,15 +1093,7 @@ float radiandifference_fast(const Vector& vFirst, const Vector& vSecond)
         return 0.0f;
     }
     float fCosine = (vFirst * vSecond) / (fFirst * fSecond);
-    if (fCosine < -1.0f)
-    {
-        fCosine = -1.0f;
-    }
-    else if (fCosine > 1.0f)
-    {
-        fCosine = 1.0f;
-    }
-    return (float)acos(fCosine);
+    return (float)acos(fCosine < -1.0f ? -1.0f : fCosine > 1.0f ? 1.0f : fCosine);
 }
 // PC 0x005C3BA0
 bool IsNan(float fValue)
@@ -1096,10 +1114,8 @@ Vector RobustRotation(const Vector& vPoint, const Vector& vAxis, float fAngle)
     {
         return vPoint;
     }
-    return vNormal * (vNormal * vPoint) +
-           cross(vCross, vNormal) * (float)cos(fAngle) +
-           vCross * (float)sin(fAngle);
-    return vPoint;
+    Vector vPerpendicular = cross(vCross, vNormal);
+    return vNormal * (vNormal * vPoint) + vPerpendicular * (float)cos(fAngle) + vCross * (float)sin(fAngle);
 }
 // PC 0x005C3DF0
 int IsCounterClockwise(const Vector& vFirst, const Vector& vSecond,
@@ -1288,9 +1304,7 @@ Quaternion LocalYawPitchRoll(Quaternion quaternion, float fYaw, float fPitch,
     Vector vRight = quaternion.xdir();
     Vector vForward;
     vForward = quaternion.ydir();
-    Quaternion qResult = Quaternion(vForward, fYaw * DEG_TO_RAD) *
-                         Quaternion(vRight, fPitch * DEG_TO_RAD);
-    return qResult * Quaternion(vUp, fRoll * DEG_TO_RAD);
+    return Quaternion(vForward, fYaw * DEG_TO_RAD) * Quaternion(vRight, fPitch * DEG_TO_RAD) * Quaternion(vUp, fRoll * DEG_TO_RAD);
 }
 // PC 0x005C5130
 float Roll(Quaternion quaternion)

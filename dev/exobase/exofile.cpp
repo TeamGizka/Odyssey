@@ -98,30 +98,30 @@ const CExoString& CExoAliasList::GetAliasPath(const CExoString& sAlias, int nLen
         return m_sDefaultPath;
     }
 
-    int nCompareLength = nLength;
-
     if (nLength == 0)
     {
-        nCompareLength = sAlias.GetLength();
+        nLength = sAlias.GetLength();
     }
-
-    for (CExoAlias* pAlias = m_pAliases; pAlias != NULL; pAlias = pAlias->m_pNext)
+    BOOL bFound = FALSE;
+    CExoAlias* pAlias = m_pAliases;
+    while (!bFound && pAlias != NULL)
     {
-        if (pAlias->m_sAlias.ComparePrefixNoCase(sAlias, nCompareLength) == TRUE)
+        if (pAlias->m_sAlias.ComparePrefixNoCase(sAlias, nLength) == TRUE)
         {
-            return pAlias->m_sPath;
+            bFound = TRUE;
+        }
+        else
+        {
+            pAlias = pAlias->m_pNext;
         }
     }
-
+    if (bFound)
+    {
+        return pAlias->m_sPath;
+    }
     return m_sDefaultPath;
 }
 
-//
-//
-//
-//
-//
-//
 //
 //
 //

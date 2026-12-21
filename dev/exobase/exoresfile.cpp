@@ -1881,7 +1881,7 @@ CKeyTableEntry* CExoKeyTable::FindKey(const CResRef& cResRef, unsigned short nTy
     unsigned int nHash = Hash(cResRef, nType);
     unsigned int i = nHash;
 
-    while (!bWrapped)
+    while (pEntry == NULL && !bWrapped)
     {
         if (m_pEntries[i].m_resRef == cResRef && m_pEntries[i].m_nType == nType)
         {

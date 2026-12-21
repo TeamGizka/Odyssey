@@ -687,8 +687,6 @@ void CVirtualMachineStack::CopyFromStack(CVirtualMachineStack* pStack,
     CExoString* pString;
 
     ClearStack();
-    delete[] m_pTypes;
-    delete[] m_pValues;
     m_pTypes = 0;
     m_pValues = 0;
     m_nAllocated = 0;
@@ -724,8 +722,8 @@ void CVirtualMachineStack::CopyFromStack(CVirtualMachineStack* pStack,
         m_pTypes = new char[nAllocated];
         m_pValues = new CVirtualMachineStackValue[nAllocated];
         m_nAllocated = nAllocated;
-        m_nBasePointer = nBaseSize;
         m_nStackPointer = nStackSize + nBaseSize;
+        m_nBasePointer = nBaseSize;
         memcpy(m_pTypes + nBaseSize,
                pStack->m_pTypes + pStack->m_nStackPointer - nStackSize,
                nStackSize);
@@ -782,6 +780,8 @@ void CVirtualMachineStack::CopyFromStack(CVirtualMachineStack* pStack,
         }
     }
 }
+//
+//
 // PC 0x00695470
 CVirtualMachineFile::~CVirtualMachineFile()
 {
