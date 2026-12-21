@@ -96,7 +96,7 @@ public:
     CObjectId m_oidPlayer;                  // +128
     Vector m_vReserved132;                  // +132, not named yet
     Vector m_vReserved144;                  // +144, not named yet
-    float m_fReserved156;                   // +156, not named yet
+    int m_bCameraTransition;                // +156, the camera moves to its next behaviour
     float m_fReserved160;                   // +160, not named yet
 };
 

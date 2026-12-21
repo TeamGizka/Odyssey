@@ -88,7 +88,7 @@ public:
     float m_fCombatTime;                    // +40
     int m_nCombatMode;                      // +44
     int m_nCombatModeType;                  // +48
-    int m_anReserved52[3];                  // +52, not named yet
+    int m_nSupportEffect; int m_nSupportEffectParam; float m_fStatMax; // +52 to +60, of the level data
     CObjectId m_oidHenchman;                // +64
     CResRef m_cTemplate;                    // +68
     int m_nPortraitType;                    // +84
@@ -181,6 +181,10 @@ public:
     CExoArrayList<unsigned short> m_lAcquiredItems; // +8
     CExoArrayList<unsigned short> m_lLostItems;     // +20
     CExoArrayList<unsigned int> m_lNewStyles;       // +32
+
+    void GetAcquiredItem(int nIndex, unsigned short& nItem, int& nCount);
+    unsigned int GetNewStyle(int nIndex);
+    void Clear() { m_nExperienceEarned = 0; m_nMoneyEarned = 0; m_lAcquiredItems.num = 0; m_lNewStyles.num = 0; m_lLostItems.num = 0; }
 };
 
 class CPlayerCreature : public CCreature
@@ -287,7 +291,7 @@ public:
     void LockCurrentHenchman(int bLock);
     // PC 0x0043F7D0
     void SetHenchmanLevelDataPending(int nHenchman, int bPending) { if (nHenchman != 255) { m_aHenchmen[nHenchman].m_bLevelDataPending = bPending; } }
-    int DoPassiveSelection();
+    void DoPassiveSelection();
     void UpdateBreadcrumbs();
     void DeactivateProjectiles();
     void DisplayRewards();
@@ -323,7 +327,7 @@ public:
     int ActivateHenchman(int, int, Vector&, Vector&, int, CObjectId, int, int);
     void CleanHenchmenCombatMode(int nHenchman, int bPlayTransition);
     void CheckLevelUp();
-    unsigned char UpdateHenchman();
+    void UpdateHenchman();
     void AddCurrentExperience(unsigned long, int);
     void SetCurrentExperience(unsigned long nExperience);
     void SortGemRepositoryByPrice();
@@ -414,7 +418,7 @@ public:
     CExoLinkedList m_lBreadcrumbs;      // +4424, the positions the henchman follows (Vector*)
     unsigned char m_pReserved4436[4];  // +4436, not named yet
     unsigned __int64 m_nLastBreadcrumbUpdate; // +4440
-    int m_nReserved4448; int m_nReserved4452; // +4448, +4452, not named yet
+    unsigned __int64 m_nLastHenchmanUpdate; // +4448
     unsigned __int64 m_nCombatModeStartTime; // +4456, when the henchman took up the combat mode
     int m_bLockCurrentHenchman;         // +4464
     unsigned char m_nPreviousHenchman;  // +4468, the henchman a support mode took the place of
@@ -434,9 +438,9 @@ public:
     int m_nRepeatedMoves; int m_nLastInput; int m_nLastAnimation; int m_nLastStyle; // +4640, the last move and how often it was repeated
     int m_bLevelUpDisabled;             // +4656
     CObjectId m_oidSelectedObject;      // +4660
-    int m_anReserved4664[3];            // +4664, not named yet
+    int m_nSelectionNth; int m_bSelectionCycled; int m_bSelectHostile; // +4664 to +4672, which of the near objects is selected
     int m_bSelectionChanged;            // +4676
-    int m_nReserved4680;                // +4680, not named yet
+    float m_fRewardDelay;               // +4680, the seconds before the rewards are shown
     int m_nIdleEffect;                  // +4684, the crust effect of the alignment idle
     int m_nIdleAnimation;               // +4688
     Vector m_vJitterPreviousMovement;   // +4692

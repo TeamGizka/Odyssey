@@ -72,7 +72,7 @@ void CPlayerControlCamRelative::Clean()
     m_fLeftRight = 0.0f;
     m_fTurnSpeed = PLAYER_TURN_SPEED;
     m_fReserved160 = 0.0f;
-    m_fReserved156 = 0.0f;
+    m_bCameraTransition = FALSE;
     m_fReserved28 = 0.0f;
     m_fReserved32 = 0.0f;
 }

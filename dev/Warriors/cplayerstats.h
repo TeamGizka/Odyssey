@@ -65,7 +65,6 @@ class CPlayerStats
 {
 public:
     CPlayerStats();
-    ~CPlayerStats();
 
     void RemoveEntry(unsigned long nRef);
     void AddEntry(unsigned long nRef, int nValue);
