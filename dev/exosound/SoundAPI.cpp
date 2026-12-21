@@ -3913,27 +3913,6 @@ void SOUNDAPI_Unload(unsigned long nSound)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00672EF0
 unsigned long SOUNDAPI_Play(unsigned long nSound, bool bLoop, bool bMute)
 {
@@ -3972,6 +3951,8 @@ unsigned long SOUNDAPI_Play(unsigned long nSound, bool bLoop, bool bMute)
     {
         CHECK_DSOUND(pSample->m_ppBuffers[nChannel]->Stop());
 
+//
+//
         CHECK_DSOUND(pSample->m_ppBuffers[nChannel]->SetCurrentPosition(0));
         if (nFlags & SOUNDFLAG_STREAM)
         {
@@ -4116,6 +4097,25 @@ unsigned long SOUNDAPI_Play(unsigned long nSound, bool bLoop, bool bMute)
 
 
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 

@@ -3266,7 +3266,7 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     m_bConversationAutoFace = TRUE;
     m_pConversation->SetOwnerForCamera(m_oidOwnerForCamera);
     m_oidOwnerForCamera = OBJECT_INVALID;
-    pTarget->AI_SetConversationOwner(GetParent()->m_oidSelf.m_nId);
+    pTarget->SetConversationOwner(GetParent()->m_oidSelf.m_nId);
     m_oidConversationOwner = GetParent()->m_oidSelf;
     if (pTarget->AsCPlayerCreature())
     {

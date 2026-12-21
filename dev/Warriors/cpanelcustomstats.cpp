@@ -1075,10 +1075,12 @@ CPanelCustomStats::CPanelCustomStats(CManagerWarriors* pManager)
     m_btnBody.SetMouseEnabled(TRUE);
     m_btnMind.SetMouseEnabled(TRUE);
     m_btnSpirit.SetMouseEnabled(TRUE);
-    m_btnArrowLeft.m_bHilightOnOver = FALSE;
-    m_btnArrowLeft.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnArrowClick);
-    m_btnArrowRight.m_bHilightOnOver = FALSE;
-    m_btnArrowRight.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnArrowClick);
+    CGuiButton& cArrowLeft = m_btnArrowLeft;
+    cArrowLeft.m_bHilightOnOver = FALSE;
+    cArrowLeft.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnArrowClick);
+    CGuiButton& cArrowRight = m_btnArrowRight;
+    cArrowRight.m_bHilightOnOver = FALSE;
+    cArrowRight.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCustomStats::OnArrowClick);
     AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelCustomStats::OnLeft);
     AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelCustomStats::OnRight);
     m_btnBody.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCustomStats::OnEnter);
