@@ -25,6 +25,16 @@
 #include "resgff.h"
 #include "../Aurora/aurmodel.h"
 #include "cstatuslist.h"
+#include "canimbase.h"
+#include "ccollisionmesh.h"
+#include "artplaceablemesh.h"
+
+#define MAX_SELECTABLE_OBJECTS      32
+#define SELECTABLE_NEAR_RANGE       0.5f
+#define SELECTABLE_ANGLE_BIAS       0.017453292f
+
+// CResGFF::GetFileData found the file but could not read it
+#define GFF_FILE_CORRUPT            3
 
 const unsigned char CObjectStorage::RC_SUCCESS = 0;
 const unsigned char CObjectStorage::RC_BADSTATICINDEX = 1;
@@ -970,16 +980,6 @@ CObjectId CObjectStorageLists::GetNearest(const Vector& vPosition, float fRange,
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x00460DF0
 CGameObject* CObjectStorageLists::GetNextAvailGameObject()
 {
@@ -1337,6 +1337,362 @@ CGameObject* CObjectStorage::GetGameObject(const CObjectId& oid)
     return pObject;
 }
 
-// TODO 0x00461970 CObjectStorage::GetNearestSelectable
+// PC 0x00461970
+CObjectId CObjectStorage::GetNearestSelectable(unsigned int nObjectType, const Vector& vPosition, float fRange, int& nCurrent, float fHeight, CObjectId oidExclude, int bPrevious)
+{
+    Vector vObject;
+    CObjectId aCreatures[MAX_SELECTABLE_OBJECTS];
+    CObjectId aPlaceables[MAX_SELECTABLE_OBJECTS];
+    CArea* pArea = g_pAppBase->GetCampaign() ? g_pAppBase->GetCampaign()->GetActiveArea() : NULL;
+    Vector vCenter = vPosition;
+    vCenter.m_fZ += fHeight;
+    int nCreatures = 0;
+    int nPlaceables = 0;
+    float aCreatureDistances[MAX_SELECTABLE_OBJECTS + 1];
+    float aPlaceableDistances[MAX_SELECTABLE_OBJECTS + 1];
+    CObjectId aNearest[OBJECTSTORAGE_MAX_NEAREST];
 
-// TODO 0x004625C0 CObjectStorage::LoadAreaSave
+    m_lCreatures.GetNearestList(vCenter, fRange, aNearest, OBJECTSTORAGE_MAX_NEAREST, TRUE);
+    int i;
+    for (i = 0; i < MAX_SELECTABLE_OBJECTS; i++)
+    {
+        if (i <= OBJECTSTORAGE_MAX_NEAREST - 1)
+        {
+            CObjectId oid;
+            oid = aNearest[i];
+            CGameObject* pObject;
+            if (oid != CObjectId::INVALID_OID && GetGameObject(oid, &pObject) == RC_SUCCESS && pObject && pObject->GetPositional() && !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)) && ((CCreature*)pObject)->m_nCombatState == 0)
+            {
+                vObject = pObject->AsCCreature()->GetPosition();
+                vObject.m_fZ += fHeight;
+                aCreatures[nCreatures] = oid;
+                Vector vDelta;
+                vDelta = vObject - vCenter;
+                aCreatureDistances[nCreatures] = vDelta.m_fX * vDelta.m_fX + vDelta.m_fY * vDelta.m_fY + vDelta.m_fZ * vDelta.m_fZ;
+                nCreatures++;
+            }
+        }
+    }
+    aCreatureDistances[nCreatures] = FLT_MAX;
+
+    m_lPlaceables.GetNearestList(vCenter, fRange, aNearest, OBJECTSTORAGE_MAX_NEAREST, TRUE);
+    for (i = 0; i < MAX_SELECTABLE_OBJECTS; i++)
+    {
+        if (i <= OBJECTSTORAGE_MAX_NEAREST - 1)
+        {
+            CObjectId oid;
+            oid = aNearest[i];
+            CGameObject* pObject;
+            if (oid != CObjectId::INVALID_OID && GetGameObject(oid, &pObject) == RC_SUCCESS && pObject && pObject->GetPositional() && !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)))
+            {
+                Vector vPlaceable;
+                CWalkToPoint* pWalkToPoint = pObject->AsCArtPlaceable()->m_pWalkToPoint;
+                if (pWalkToPoint)
+                {
+                    vPlaceable = pWalkToPoint->GetWorldPosition(pObject->GetPosition(), pObject->AsCArtPlaceable()->GetAuroraOrientation());
+                }
+                else
+                {
+                    vPlaceable = pObject->GetPosition();
+                }
+                aPlaceables[nPlaceables] = oid;
+                Vector vDelta;
+                vDelta = vPlaceable - vCenter;
+                aPlaceableDistances[nPlaceables] = vDelta.m_fX * vDelta.m_fX + vDelta.m_fY * vDelta.m_fY + vDelta.m_fZ * vDelta.m_fZ;
+                nPlaceables++;
+            }
+        }
+    }
+    aPlaceableDistances[nPlaceables] = FLT_MAX;
+
+    Vector vFacing = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vOrientation;
+    vFacing.m_fZ = 0.0f;
+    vFacing.Normalize();
+    float fFacing = atan2f(vFacing.m_fY, vFacing.m_fX);
+
+    // Merge the two lists by distance and note the angle to each object
+    COIdAngle aAngles[MAX_SELECTABLE_OBJECTS];
+    int nTotal = 0;
+    int nCreature = 0;
+    int nPlaceable = 0;
+    while (nTotal < MAX_SELECTABLE_OBJECTS)
+    {
+        float fDistance;
+        if (nCreature < nCreatures && aCreatureDistances[nCreature] <= aPlaceableDistances[nPlaceable])
+        {
+            fDistance = aCreatureDistances[nCreature];
+            aAngles[nTotal].m_oid = aCreatures[nCreature];
+            nCreature++;
+        }
+        else if (nPlaceable < nPlaceables)
+        {
+            fDistance = aPlaceableDistances[nPlaceable];
+            aAngles[nTotal].m_oid = aPlaceables[nPlaceable];
+            nPlaceable++;
+        }
+        else
+        {
+            break;
+        }
+
+        CGameObject* pObject = GetGameObject(aAngles[nTotal].m_oid);
+        EXOASSERT(pObject);
+        Vector vTarget;
+        if (pObject->AsCArtPlaceable() && pObject->AsCArtPlaceable()->m_pWalkToPoint)
+        {
+            CWalkToPoint* pWalkToPoint = pObject->AsCArtPlaceable()->m_pWalkToPoint;
+            Gob* pModel = pObject->GetAnimBase()->GetModel(255);
+            vTarget = pWalkToPoint->GetWorldPosition(pObject->GetPosition(), pModel->GetOrientation());
+        }
+        else
+        {
+            vTarget = pObject->GetPosition();
+        }
+        Vector vDelta;
+        vDelta = vTarget - vCenter;
+        aAngles[nTotal].m_fAngle = fFacing - atan2f(vDelta.m_fY, vDelta.m_fX);
+        aAngles[nTotal].m_fDistance = sqrtf(fDistance);
+        nTotal++;
+    }
+    qsort(aAngles, nTotal, sizeof(COIdAngle), COIdAngle::Compare);
+
+    // The object closest to the facing is where the count starts
+    float fBest = 10000000.0f;
+    int nBest = 0;
+    for (i = 0; i < nTotal; i++)
+    {
+        float fScore = fabsf(aAngles[i].m_fAngle);
+        if (aAngles[i].m_fDistance >= SELECTABLE_NEAR_RANGE)
+        {
+            fScore = (fScore + SELECTABLE_ANGLE_BIAS) * aAngles[i].m_fDistance;
+        }
+        else
+        {
+            fScore *= SELECTABLE_NEAR_RANGE;
+        }
+        if (fScore < fBest)
+        {
+            fBest = fScore;
+            nBest = i;
+        }
+    }
+    if (nTotal == 0)
+    {
+        nCurrent = 0;
+        return CObjectId();
+    }
+
+    int nStart = (nCurrent + nBest) % nTotal;
+    if (nStart < 0)
+    {
+        nStart += nTotal;
+    }
+    int nIndex = nStart;
+    int nFound = -1;
+    CWalkHitInfo cHitInfo;
+    cHitInfo.m_bIgnoreHeight = TRUE;
+    cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_NOT_DRIVABLE;
+    do
+    {
+        CGameObject* pObject = GetGameObject(aAngles[nIndex].m_oid);
+        EXOASSERT(pObject);
+        BOOL bClear;
+        if (pObject->AsCCreature())
+        {
+            cHitInfo.Clear();
+            cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_LINE_OF_SIGHT;
+            vObject = pObject->AsCCreature()->GetPosition();
+            vObject.m_fZ += fHeight;
+            bClear = pArea->TestDirectLine(vCenter, vObject, 0.1f, 2.0f, &cHitInfo, oidExclude, TRUE) == TRUE;
+        }
+        else
+        {
+            EXOASSERT(pObject->AsCArtPlaceable());
+            cHitInfo.Clear();
+            cHitInfo.m_bIgnoreHeight = TRUE;
+            cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_NOT_DRIVABLE;
+            Vector vPlaceable;
+            CWalkToPoint* pWalkToPoint = pObject->AsCArtPlaceable()->m_pWalkToPoint;
+            if (pWalkToPoint)
+            {
+                vPlaceable = pWalkToPoint->GetWorldPosition(pObject->GetPosition(), pObject->AsCArtPlaceable()->GetAuroraOrientation());
+            }
+            else
+            {
+                vPlaceable = pObject->GetPosition();
+            }
+            bClear = pArea->TestDirectLine(vCenter, vPlaceable, 0.1f, 2.0f, &cHitInfo, pObject->m_oidSelf, FALSE) == TRUE;
+        }
+        if (bClear)
+        {
+            nFound = nIndex;
+            break;
+        }
+        if (bPrevious)
+        {
+            nIndex--;
+            if (nIndex == -1)
+            {
+                nIndex = nTotal - 1;
+            }
+        }
+        else
+        {
+            nIndex++;
+            if (nIndex == nTotal)
+            {
+                nIndex = 0;
+            }
+        }
+    }
+    while (nIndex != nStart);
+
+    if (nFound < 0)
+    {
+        nCurrent = 0;
+        return CObjectId();
+    }
+    nCurrent = nFound - nBest;
+    if (nCurrent < 0)
+    {
+        nCurrent += nTotal;
+    }
+    return aAngles[nFound].m_oid;
+}
+
+// PC 0x004625C0
+BOOL CObjectStorage::LoadAreaSave(CResGFF* pRes, const CExoString& sArea)
+{
+    CObjectId oidArea;
+    CResStruct cTopLevelStruct;
+    CResStruct cElementStruct;
+    CResStruct cPlayerStruct;
+    CResStruct cAreaStruct;
+    CResList cAreaList;
+    CResRef cResRef;
+    CExoString sTag;
+    CExoString sPendingArea;
+    CExoString sPendingWaypoint;
+    CExoString sPendingAreaFrom;
+
+    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW)
+    {
+        Clean();
+    }
+    if (!pRes->GetTopLevelStruct(&cTopLevelStruct))
+    {
+        return FALSE;
+    }
+    if (!pRes->GetStructFromStruct(&cPlayerStruct, &cTopLevelStruct, "PlayerCreature"))
+    {
+        return FALSE;
+    }
+    if (g_pAppBase->GetCampaign()->m_nLoadType == CAMPAIGN_LOAD_JADEMASTER)
+    {
+        m_lPlayerCreatures.Init(0, OBJECT_TYPE_PLAYERCREATURE, 1, 0);
+        if (!m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature()->Load(pRes, &cPlayerStruct))
+        {
+            return FALSE;
+        }
+        m_lPlayerCreatures.GetGameObject(0, TRUE)->CreateStaticCResObject();
+        return TRUE;
+    }
+
+    int bSuccess = FALSE;
+    unsigned int nArea;
+    sPendingArea = pRes->ReadFieldCExoString(&cPlayerStruct, "PendingArea", bSuccess, "");
+    if (bSuccess)
+    {
+        sPendingWaypoint = pRes->ReadFieldCExoString(&cPlayerStruct, "PendingWP", bSuccess, "");
+        nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag(sPendingArea);
+        sPendingAreaFrom = pRes->ReadFieldCExoString(&cPlayerStruct, "PendingAreaFrom", bSuccess, "");
+    }
+    else
+    {
+        nArea = pRes->ReadFieldDWORD(&cPlayerStruct, "CurrentArea", bSuccess, 0);
+        if (Kiosk || CoverMount)
+        {
+            nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag("jdk_03");
+        }
+    }
+
+    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW)
+    {
+        m_lPlayerCreatures.Init(0, OBJECT_TYPE_PLAYERCREATURE, 1, 0);
+    }
+    m_lAreas.Init(0, OBJECT_TYPE_AREA, 1, 0);
+    m_nNumAreas = 1;
+
+    if (!pRes->GetList(&cAreaList, &cTopLevelStruct, "AreaList"))
+    {
+        return FALSE;
+    }
+    if (!pRes->GetListElement(&cElementStruct, &cAreaList, nArea))
+    {
+        return FALSE;
+    }
+    cResRef = pRes->ReadFieldCResRef(&cElementStruct, "ResRef", bSuccess, "");
+    sTag = pRes->ReadFieldCExoString(&cElementStruct, "Tag", bSuccess, "");
+
+    CResGFF* pGFF;
+    BOOL bLoaded = FALSE;
+    if (sArea != "")
+    {
+        // The state the area was left in, when it was visited before
+        CExoString sFileName;
+        sFileName.Format("SCRATCH:\\%s\\%s.sav", CAMPAIGN_INPROGRESS, cResRef.GetResRefStr());
+        sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, 0xFFFF, FALSE);
+        pGFF = new CResGFF();
+        int nResult = pGFF->GetFileData(sFileName.CStr());
+        if (nResult != 0)
+        {
+            bLoaded = TRUE;
+        }
+        if (nResult == GFF_FILE_CORRUPT)
+        {
+            return FALSE;
+        }
+    }
+    if (!bLoaded)
+    {
+        pGFF = new CResGFF(RESTYPE_SAV, "SAV ", cResRef.GetResRefStr());
+        if (!pGFF->m_bLoaded)
+        {
+            g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, (CExoString("Missing area resource ") + CExoString(cResRef.GetResRefStr()) + CExoString(".SAV")).CStr());
+        }
+    }
+    if (!pRes->GetTopLevelStruct(&cAreaStruct))
+    {
+        return FALSE;
+    }
+
+    oidArea.Set(nArea, OBJECT_TYPE_AREA, nArea, FALSE, TRUE, 1);
+    CArea* pArea = (CArea*)GetGameObject(oidArea);
+    if (!pArea)
+    {
+        return FALSE;
+    }
+    if (!pArea->Load(pGFF, &cAreaStruct, sTag))
+    {
+        return FALSE;
+    }
+    delete pGFF;
+    pArea->SetResRef(cResRef);
+    pArea->m_sTag = sTag;
+
+    if (!m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature()->Load(pRes, &cPlayerStruct))
+    {
+        return FALSE;
+    }
+    if (g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW)
+    {
+        m_lPlayerCreatures.GetGameObject(0, TRUE)->CreateStaticCResObject();
+    }
+    if (sPendingWaypoint != "")
+    {
+        m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature()->m_sMiniGameAreaTag = sPendingArea;
+        m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature()->m_sMiniGameWaypoint = sPendingWaypoint;
+        m_lPlayerCreatures.GetGameObject(0, TRUE)->AsCPlayerCreature()->m_sAreaFromTag = sPendingAreaFrom;
+    }
+    return TRUE;
+}

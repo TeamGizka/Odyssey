@@ -12,6 +12,9 @@
 #include "ccombat.h"
 #include "ccombatstyles.h"
 #include <string.h>
+#include <stdio.h>
+#include "crules.h"
+#include "../AuroraInterface/aurorainterface.h"
 
 #define ANIM_IMAGE_TEXT_LENGTH          2048
 
@@ -116,7 +119,413 @@ int CStyleAnimStorage::LoadAnimArrayImage(unsigned char* pImage)
     return TRUE;
 }
 
-// TODO 0x0046A930 CStyleAnimStorage::CStyleAnimStorage(int, int)
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+
+// PC 0x0046A930
+CStyleAnimStorage::CStyleAnimStorage(int nStyle, int bUseShared)
+{
+    m_bUseShared = bUseShared;
+    m_nStyle = nStyle;
+    m_pMoves = NULL;
+    m_nNumMoves = 0;
+    C2DA* pStyles = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEDATA);
+    int bUseExcel = FALSE;
+    pStyles->GetINTEntry(nStyle, "UseExcel", &bUseExcel);
+    CExoString sValue;
+    C2DA cTable;
+    BOOL bFailed = TRUE;
+    if (g_pRules->Get2DArrays()->GetUseExcel() && bUseExcel)
+    {
+        CExoString sWorkbook;
+        CExoString sWorksheet;
+        pStyles->GetCExoStringEntry(nStyle, "Workbook", &sWorkbook);
+        pStyles->GetCExoStringEntry(nStyle, "AnimSoundWorksheet", &sWorksheet);
+        bFailed = !cTable.Load2DArray(sWorkbook, sWorksheet);
+    }
+    if (bFailed)
+    {
+        CExoString s2DA;
+        pStyles->GetCExoStringEntry(nStyle, "AnimSound2DA", &s2DA);
+        cTable.SetResRef(s2DA, FALSE);
+        bFailed = !cTable.Load2DArray();
+    }
+    if (bFailed)
+    {
+        // Without the table the moves come from the image of the array
+        char szName[256];
+        sprintf(szName, "AAI_%d", nStyle);
+        BOOL bLoaded = FALSE;
+        {
+            BinaryDataResource cImage(szName);
+            if (cImage.LoadBytes())
+            {
+                unsigned char* pImage = (unsigned char*)cImage.GetDataBytes();
+                if (pImage)
+                {
+                    LoadAnimArrayImage(pImage);
+                    bLoaded = TRUE;
+                }
+                cImage.UnloadBytes();
+                if (bLoaded)
+                {
+                    return;
+                }
+            }
+        }
+        sprintf(szName, "Could not find 2da for CStyleAnimStorage %d.", nStyle);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, szName);
+        m_nNumMoves = 1;
+        m_pMoves = new CAnimMoveStorage[1];
+    }
+    else
+    {
+        m_nNumMoves = cTable.GetNumRows();
+        m_pMoves = new CAnimMoveStorage[m_nNumMoves];
+        for (int i = 0; i < m_nNumMoves; i++)
+        {
+            int nValue;
+            float fValue;
+            cTable.GetCExoStringEntry(i, 1, &sValue);
+            m_pMoves[i].SetAnim(sValue);
+            if (cTable.GetFLOATEntry(i, 2, &fValue))
+            {
+                m_pMoves[i].SetAnimSpeed(fValue);
+            }
+            cTable.GetFLOATEntry(i, 3, &fValue);
+            m_pMoves[i].SetMinRange(fValue);
+            cTable.GetFLOATEntry(i, 4, &fValue);
+            m_pMoves[i].SetMaxRange(fValue);
+            cTable.GetINTEntry(i, 5, &nValue);
+            m_pMoves[i].SetHealthDamage(nValue);
+            cTable.GetINTEntry(i, 6, &nValue);
+            m_pMoves[i].SetChiDamage(nValue);
+            cTable.GetINTEntry(i, 7, &nValue);
+            m_pMoves[i].SetFocusDamage(nValue);
+            cTable.GetINTEntry(i, 8, &nValue);
+            m_pMoves[i].SetDrunkDamage(nValue);
+            cTable.GetINTEntry(i, 9, &nValue);
+            m_pMoves[i].SetEnergyDamage(nValue);
+            cTable.GetCExoStringEntry(i, 10, &sValue);
+            m_pMoves[i].SetSwingSound(sValue);
+            cTable.GetINTEntry(i, 11, &nValue);
+            m_pMoves[i].SetHitSound(nValue);
+            cTable.GetINTEntry(i, 12, &nValue);
+            m_pMoves[i].SetActiveParts(nValue);
+            cTable.GetINTEntry(i, 13, &nValue);
+            m_pMoves[i].SetAIMoveType(nValue);
+            if (cTable.GetINTEntry(i, 14, &nValue))
+            {
+                m_pMoves[i].SetContinueAnim(nValue);
+            }
+            if (!cTable.GetINTEntry(i, 15, &nValue))
+            {
+                m_pMoves[i].SetRefractTime(0);
+            }
+            else
+            {
+                m_pMoves[i].SetRefractTime(nValue);
+            }
+            if (!cTable.GetINTEntry(i, 16, &nValue))
+            {
+                m_pMoves[i].SetTimeBuffer(0);
+            }
+            else
+            {
+                m_pMoves[i].SetTimeBuffer(nValue);
+            }
+            cTable.GetINTEntry(i, 17, &nValue);
+            m_pMoves[i].SetSpellId(nValue);
+            cTable.GetCExoStringEntry(i, 18, &sValue);
+            m_pMoves[i].SetImpactScript(sValue);
+            m_pMoves[i].SetReserved100(sValue);
+            if (!cTable.GetINTEntry(i, 19, &nValue))
+            {
+                nValue = -1;
+            }
+            m_pMoves[i].SetNextMove(nValue);
+            cTable.GetFLOATEntry(i, 20, &fValue);
+            m_pMoves[i].SetEffectDuration(fValue);
+            cTable.GetINTEntry(i, 21, &nValue);
+            m_pMoves[i].SetEffectParameter(nValue);
+            if (!cTable.GetINTEntry(i, 22, &nValue))
+            {
+                nValue = -1;
+            }
+            m_pMoves[i].SetImpactCrust(nValue);
+            if (!cTable.GetINTEntry(i, 23, &nValue))
+            {
+                nValue = -1;
+            }
+            m_pMoves[i].SetImpactEffect(nValue);
+            if (!cTable.GetINTEntry(i, 24, &nValue))
+            {
+                nValue = -1;
+            }
+            m_pMoves[i].SetCrustEffect(nValue);
+            if (!cTable.GetINTEntry(i, 25, &nValue))
+            {
+                nValue = 0;
+            }
+            if (nValue)
+            {
+                m_pMoves[i].SetBreaksSlam(TRUE);
+            }
+            else
+            {
+                m_pMoves[i].SetBreaksSlam(FALSE);
+            }
+            if (!cTable.GetINTEntry(i, 26, &nValue))
+            {
+                nValue = 0;
+            }
+            if (nValue)
+            {
+                m_pMoves[i].SetWeaponStreak(TRUE);
+            }
+            else
+            {
+                m_pMoves[i].SetWeaponStreak(FALSE);
+            }
+            if (!cTable.GetFLOATEntry(i, 27, &fValue))
+            {
+                fValue = -1.0f;
+            }
+            m_pMoves[i].SetReserved144(fValue);
+            if (!cTable.GetINTEntry(i, 28, &nValue))
+            {
+                nValue = 0;
+            }
+            m_pMoves[i].SetReserved148(nValue);
+            if (!cTable.GetINTEntry(i, 29, &nValue))
+            {
+                nValue = 0;
+            }
+            m_pMoves[i].SetReserved152(nValue);
+            if (!cTable.GetINTEntry(i, 30, &nValue))
+            {
+                nValue = 0;
+            }
+            if (nValue)
+            {
+                m_pMoves[i].SetUninterruptible(TRUE);
+            }
+            else
+            {
+                m_pMoves[i].SetUninterruptible(FALSE);
+            }
+            if (!cTable.GetINTEntry(i, 31, &nValue))
+            {
+                nValue = 0;
+            }
+            if (nValue)
+            {
+                m_pMoves[i].SetFixedSpeed(TRUE);
+            }
+            else
+            {
+                m_pMoves[i].SetFixedSpeed(FALSE);
+            }
+            cTable.GetINTEntry(i, 32, &nValue);
+            m_pMoves[i].SetReserved164(nValue);
+            cTable.GetINTEntry(i, 33, &nValue);
+            m_pMoves[i].SetReserved168(nValue);
+            cTable.GetINTEntry(i, 34, &nValue);
+            m_pMoves[i].SetReserved172(nValue);
+            cTable.GetINTEntry(i, 35, &nValue);
+            m_pMoves[i].SetReserved176(nValue);
+            cTable.GetFLOATEntry(i, 36, &fValue);
+            m_pMoves[i].SetReserved180(fValue);
+            cTable.GetINTEntry(i, 37, &nValue);
+            m_pMoves[i].SetReserved184(nValue);
+            cTable.GetINTEntry(i, 38, &nValue);
+            m_pMoves[i].SetIgnoreTimeFactor(nValue);
+            cTable.GetINTEntry(i, 39, &nValue);
+            m_pMoves[i].SetCameraBehavior(nValue);
+            if (!cTable.GetINTEntry(i, 40, &nValue))
+            {
+                nValue = 0;
+            }
+            m_pMoves[i].SetDamageReaction(nValue);
+            cTable.GetINTEntry(i, 41, &nValue);
+            m_pMoves[i].SetKnockback(nValue);
+        }
+    }
+}
 
 // PC 0x0046B370
 CStyleAnimStorage::~CStyleAnimStorage()

@@ -1,6 +1,7 @@
 #ifndef _COBJECTSTORAGE_H_
 #define _COBJECTSTORAGE_H_
 
+#include <float.h>
 #include "exobase.h"
 #include "exoresman.h"
 #include "../Math3D/math3d.h"
@@ -27,10 +28,17 @@ class CResGFF;
 class COIdAngle
 {
 public:
+    COIdAngle()
+    {
+        m_oid = CObjectId::INVALID_OID;
+        m_fAngle = FLT_MAX;
+        m_fDistance = FLT_MAX;
+    }
     static int Compare(const void* pFirst, const void* pSecond);
 
     CObjectId m_oid;                        // +0
     float m_fAngle;                         // +4
+    float m_fDistance;                      // +8
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -130,7 +138,7 @@ public:
     CGameObject* CreateDynamicGameObject(CResRef cResRef, unsigned int nObjectType);
     CProjectile* CreateDynamicProjectile();
     CGameObject* GetGameObject(const CObjectId& oid);
-    CObjectId GetNearestSelectable(unsigned int nObjectType, const Vector& vPosition, float fRange, int& nCount, float fAngle, CObjectId oidExclude, int bHostile);
+    CObjectId GetNearestSelectable(unsigned int nObjectType, const Vector& vPosition, float fRange, int& nCurrent, float fHeight, CObjectId oidExclude, int bPrevious);
     BOOL LoadAreaSave(CResGFF* pRes, const CExoString& sArea);
 
     CObjectStorageLists m_lPlayerCreatures; // +0

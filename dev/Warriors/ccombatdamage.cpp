@@ -20,6 +20,21 @@
 #include "ccombat.h"
 #include "ccombatstyles.h"
 
+#include "carea.h"
+#include "ccollisionmesh.h"
+#include "ccombatanimation.h"
+#include "ccrusteffect.h"
+#include "../Math3D/math3d.h"
+
+// The animations the end of a slam plays, and the status a slam leaves
+#define KNOCKBACK_ANIMATION_SLAM            43
+#define COMBAT_ANIM_TYPE_DEATH              7
+#define COMBAT_ANIM_TYPE_DYING              8
+#define STATUS_SLAMMED                      33
+#define PUSHBACK_CRUST_EFFECT               78
+#define SHORT_KNOCKBACK_DISTANCE            1.0f
+#define HEIGHT_INVALID                      -9.0f
+
 #define KNOCKBACK_ANIMATION_DEFAULT         32
 #define KNOCKBACK_ANIMATION_BACK            34
 #define KNOCKBACK_ANIMATION_RIGHT           37
@@ -192,6 +207,119 @@ BOOL CKnockbackInfo::UseShortKnockback()
         bShort = TRUE;
     }
     return bShort;
+}
+
+// PC 0x00447FF0
+void CKnockbackInfo::SetMoving(int bMoving)
+{
+    m_nReserved4 = bMoving;
+    m_fAnimLength = 0.0f;
+    if (bMoving && m_pCreature)
+    {
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, -1, 2.0f);
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, TRUE, m_nGetUpType, 2.0f);
+        m_pCreature->SetStatus(STATUS_KNOCKED_BACK, FALSE, -1, 2.0f);
+        m_pCreature->GetCGameObject_AI()->ClearAllActions();
+        m_fWallFactor = m_fDistance;
+        if (m_pCreature->GetAnimBase() && m_pCreature->GetAnimBase()->GetModel(255))
+        {
+            if (m_bMove)
+            {
+                if (equal(m_vDirection, Vector(0.0f, 0.0f, 0.0f)))
+                {
+                    ResolveOrientation(m_nDirection);
+                }
+                if (UseShortKnockback() && m_nGetUpAnimation != -1 && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
+                {
+                    m_fWallFactor = m_fDistance = SHORT_KNOCKBACK_DISTANCE;
+                }
+                if (equal(m_vEndPosition, Vector(0.0f, 0.0f, 0.0f)))
+                {
+                    m_vEndPosition = m_vStartPosition + m_fDistance * m_vDirection;
+                }
+                CArea* pArea = m_pCreature->GetArea();
+                if (pArea)
+                {
+                    if (m_pCreature->m_pAppearance)
+                    {
+                        CWalkHitInfo cHitInfo;
+                        cHitInfo.m_nCheckType = m_pCreature->AsCPlayerCreature() ? 4 : 1;
+                        if (pArea->TestDirectLine(m_vStartPosition, m_vEndPosition, m_pCreature->GetPersonalSpace(), m_pCreature->m_pAppearance->GetHeight(), &cHitInfo, m_pCreature->m_oidSelf, FALSE) != TRUE)
+                        {
+                            Vector vHit = cHitInfo.m_vHitPosition;
+                            if (vHit != Vector(0.0f, 0.0f, 0.0f))
+                            {
+                                m_vEndPosition = vHit;
+                            }
+                        }
+                    }
+                    if (pArea->ComputeHeight(m_vEndPosition, FALSE, FALSE) == HEIGHT_INVALID)
+                    {
+                        m_vEndPosition = m_vStartPosition;
+                    }
+                }
+                m_pCreature->m_cPathInfo.SetNonSearchDestination(m_vEndPosition);
+                if (m_nGetUpAnimation != -1)
+                {
+                    CCombatAnimationElement cElement;
+                    if (m_pCreature->GetStatus(STATUS_SLAMMED))
+                    {
+                        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, -1, 2.0f);
+                        if (m_nGetUpAnimation == KNOCKBACK_ANIMATION_SLAM)
+                        {
+                            m_pCreature->m_pCombatAnimation->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_DYING, FALSE, FALSE);
+                        }
+                        else
+                        {
+                            m_pCreature->m_pCombatAnimation->PlayDamageAnimation(m_nGetUpAnimation, COMBAT_ANIM_TYPE_DEATH, FALSE, FALSE);
+                        }
+                    }
+                    else
+                    {
+                        m_pCreature->m_pCombatAnimation->ResetExcludingMeta(TRUE, FALSE);
+                        m_fAnimLength = GetTotalAnimLength();
+                        m_fDistance = fastmag(m_vStartPosition - m_vEndPosition);
+                        m_fSpeed = m_fDistance / m_fAnimLength;
+                        if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
+                        {
+                            m_fSpeed = m_fSpeed > 1.0f ? m_fSpeed : 1.0f;
+                        }
+                        cElement.m_bCombo = TRUE;
+                        cElement.m_nAnimation = m_nGetUpAnimation;
+                        cElement.m_nType = m_nGetUpType;
+                        cElement.m_nStyle = m_pCreature->GetCurrentStyle();
+                        cElement.m_nStyleLevel = 1;
+                        m_pCreature->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
+                        if (m_nGetUpType == GETUP_TYPE_NONE)
+                        {
+                            CCrustEffect::Create(PUSHBACK_CRUST_EFFECT, m_pCreature->m_oidSelf, EFFECT_LOD_ALWAYS, 1000, TRUE, FALSE, TRUE);
+                        }
+                    }
+                }
+                m_pCreature->GetCGameObject_AI()->AddActionToFront(ACTION_PUSHBACKTOPOINT, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_FLOAT, &m_vEndPosition.m_fX, ACTION_PARAMETER_TYPE_FLOAT, &m_vEndPosition.m_fY, ACTION_PARAMETER_TYPE_FLOAT, &m_vEndPosition.m_fZ, ACTION_PARAMETER_TYPE_DWORD, &m_fSpeed);
+                m_vEndPosition = Vector(0.0f, 0.0f, 0.0f);
+                m_pCreature->RemoveSlamVisualEffect();
+            }
+            else
+            {
+                m_pCreature->m_pCombatAnimation->ResetExcludingMeta(TRUE, FALSE);
+                CCombatAnimationElement cElement;
+                cElement.m_bCombo = TRUE;
+                cElement.m_nAnimation = m_nGetUpAnimation;
+                cElement.m_nType = m_nGetUpType;
+                cElement.m_nStyle = m_pCreature->GetCurrentStyle();
+                cElement.m_nStyleLevel = 1;
+                m_pCreature->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
+                m_pCreature->RemoveSlamVisualEffect();
+            }
+        }
+    }
+    else if (m_pCreature)
+    {
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION_LARGE, FALSE, -1, 2.0f);
+        m_pCreature->SetStatus(STATUS_DAMAGE_REACTION, FALSE, -1, 2.0f);
+        g_pAppBase->GetCombat()->StopCollisionCheck(m_pCreature->GetId());
+    }
 }
 
 // PC 0x00448560

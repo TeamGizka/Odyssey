@@ -106,7 +106,7 @@ public:
     int m_nGetUpType;                       // +72
     int m_nLandAnimation;                   // +76
     int m_nDirection;                       // +80, KNOCKBACK_DIRECTION_
-    int m_nReserved84;                      // +84, not named yet
+    float m_fAnimLength;                    // +84
     int m_bMoving;                          // +88
     float m_fWallFactor;                    // +92
 };

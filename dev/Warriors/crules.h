@@ -132,7 +132,7 @@ public:
 
     unsigned long m_nReserved0;             // +0, not named yet
     CExoArrayList<C2DA*> m_l2DAs;           // +4
-    BOOL m_bUseExcel;                       // +16, the tables are read from the workbooks
+    BOOL GetUseExcel() { return m_bUseExcel; } BOOL m_bUseExcel;                       // +16, the tables are read from the workbooks
 };
 
 ///////////////////////////////////////////////////////////////////////////////

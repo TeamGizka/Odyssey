@@ -7,6 +7,9 @@
 #include "exoresman.h"
 #include "cstylestorage.h"
 #include "cstyleanimstorage.h"
+#include <stdio.h>
+#include "crules.h"
+#include "../AuroraInterface/aurorainterface.h"
 
 // PC 0x0046DEF0
 int CStyleStorage::LoadMoveArrayImage(unsigned char* pImage)
@@ -31,7 +34,377 @@ BOOL CStyleStorage::GetMoveExists(int nMove)
     return FALSE;
 }
 
-// TODO 0x0046DFB0 CStyleStorage::CStyleStorage(int, int, CExoString const&)
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+
+// PC 0x0046DFB0
+CStyleStorage::CStyleStorage(int nStyle, int bUseDefault, const CExoString& sSoundSet)
+{
+    m_bUseDefault = bUseDefault;
+    m_nStyle = nStyle;
+    m_sSoundSet = sSoundSet;
+    m_pMoves = NULL;
+    m_pAnimStorage = new CStyleAnimStorage(nStyle, bUseDefault);
+    C2DA* pStyles = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLEDATA);
+    int bUseExcel = FALSE;
+    pStyles->GetINTEntry(nStyle, "UseExcel", &bUseExcel);
+    CExoString sValue;
+    C2DA cTable;
+    BOOL bFailed = TRUE;
+    if (g_pRules->Get2DArrays()->GetUseExcel() && bUseExcel)
+    {
+        CExoString sWorkbook;
+        CExoString sWorksheet;
+        pStyles->GetCExoStringEntry(nStyle, "Workbook", &sWorkbook);
+        pStyles->GetCExoStringEntry(nStyle, "MoveWorksheet", &sWorksheet);
+        bFailed = !cTable.Load2DArray(sWorkbook, sWorksheet);
+    }
+    if (bFailed)
+    {
+        CExoString s2DA;
+        pStyles->GetCExoStringEntry(nStyle, "Move2DA", &s2DA);
+        cTable.SetResRef(s2DA, FALSE);
+        bFailed = !cTable.Load2DArray();
+    }
+    if (bFailed)
+    {
+        // Without the table the moves come from the image of the array
+        char szName[256];
+        sprintf(szName, "MAI_%d", nStyle);
+        BOOL bLoaded = FALSE;
+        {
+            BinaryDataResource cImage(szName);
+            if (cImage.LoadBytes())
+            {
+                unsigned char* pImage = (unsigned char*)cImage.GetDataBytes();
+                if (pImage)
+                {
+                    LoadMoveArrayImage(pImage);
+                    bLoaded = TRUE;
+                }
+                cImage.UnloadBytes();
+                if (bLoaded)
+                {
+                    return;
+                }
+            }
+        }
+        sprintf(szName, "Could not find 2da for CStyleStorage %d.", nStyle);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, szName);
+        m_nNumMoves = 1;
+        m_pMoves = new CMoveStorage[1];
+    }
+    else
+    {
+        m_nNumMoves = cTable.GetNumRows();
+        m_pMoves = new CMoveStorage[m_nNumMoves];
+        for (int i = 0; i < m_nNumMoves; i++)
+        {
+            int nValue;
+            cTable.GetINTEntry(i, 1, &nValue);
+            m_pMoves[i].SetReserved0(nValue);
+            cTable.GetINTEntry(i, 2, &nValue);
+            m_pMoves[i].SetReserved4(nValue);
+            if (cTable.GetINTEntry(i, 5, &nValue) && nValue != -1)
+            {
+                m_pMoves[i].SetPreviousMove(nValue);
+            }
+            else
+            {
+                m_pMoves[i].SetPreviousMove(MOVE_ANY);
+            }
+            if (cTable.GetINTEntry(i, 4, &nValue) && nValue != -1)
+            {
+                m_pMoves[i].SetMoveFlag(nValue);
+            }
+            else
+            {
+                m_pMoves[i].SetMoveFlag(0);
+            }
+            cTable.GetINTEntry(i, 6, &nValue);
+            m_pMoves[i].SetInput(nValue);
+            cTable.GetINTEntry(i, 7, &nValue);
+            m_pMoves[i].SetAnimation(nValue);
+            cTable.GetINTEntry(i, 8, &nValue);
+            m_pMoves[i].SetHealthCost(nValue);
+            cTable.GetINTEntry(i, 9, &nValue);
+            m_pMoves[i].SetChiCost(nValue);
+            cTable.GetINTEntry(i, 10, &nValue);
+            m_pMoves[i].SetReserved32(nValue);
+            cTable.GetINTEntry(i, 11, &nValue);
+            m_pMoves[i].SetDrunkCost(nValue);
+            if (cTable.GetINTEntry(i, 12, &nValue) && nValue != -1)
+            {
+                m_pMoves[i].SetReserved40(nValue);
+            }
+            else
+            {
+                m_pMoves[i].SetReserved40(-1);
+            }
+            cTable.GetINTEntry(i, 13, &nValue);
+            m_pMoves[i].SetUnlockLevel(nValue);
+        }
+    }
+}
 
 // PC 0x0046E5D0
 CStyleStorage::~CStyleStorage()

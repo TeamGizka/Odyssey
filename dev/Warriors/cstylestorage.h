@@ -33,6 +33,18 @@ class CMoveStorage
 {
 public:
     CMoveStorage();
+    void SetReserved0(int nValue) { m_nReserved0 = nValue; }
+    void SetReserved4(int nValue) { m_nReserved4 = nValue; }
+    void SetPreviousMove(int nValue) { m_nPreviousMove = nValue; }
+    void SetMoveFlag(unsigned long nValue) { m_nMoveFlag = nValue; }
+    void SetInput(int nValue) { m_nInput = nValue; }
+    void SetAnimation(int nValue) { m_nAnimation = nValue; }
+    void SetHealthCost(int nValue) { m_nHealthCost = nValue; }
+    void SetChiCost(int nValue) { m_nChiCost = nValue; }
+    void SetReserved32(int nValue) { m_nReserved32 = nValue; }
+    void SetDrunkCost(int nValue) { m_nDrunkCost = nValue; }
+    void SetReserved40(int nValue) { m_nReserved40 = nValue; }
+    void SetUnlockLevel(int nValue) { m_nUnlockLevel = nValue; }
     int m_nReserved0;                       // +0, not named yet
     int m_nReserved4;                       // +4, not named yet
     int GetPreviousMove() { return m_nPreviousMove < 0 ? MOVE_ANY : m_nPreviousMove; }
@@ -64,18 +76,6 @@ public:
     int LoadMoveArrayImage(unsigned char* pImage);
     BOOL GetMoveExists(int nMove);
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
