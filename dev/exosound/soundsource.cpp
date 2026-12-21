@@ -228,10 +228,10 @@ BOOL CSoundSource::PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned lon
                     if (!pCue->m_bMuted)
                     {
                         _PCSoundCue* pPCCue = NULL;
-                        BOOL bObstruction = g_pExoSound->m_bObstruction;
-                        if (bObstruction && IsGameObject() && ((CGameObject_SoundSource*)this)->m_pParent->AsCPlayerCreature() != NULL)
+                        BOOL bSlowMode = g_pExoSound->m_bSlowMode;
+                        if (bSlowMode && IsGameObject() && ((CGameObject_SoundSource*)this)->m_pParent->AsCPlayerCreature() != NULL)
                         {
-                            bObstruction = FALSE;
+                            bSlowMode = FALSE;
                         }
                         CSoundSource* pSource = pCue->m_pSource->m_pVoice->m_pSoundSource;
                         if (pSource == NULL)
@@ -240,7 +240,7 @@ BOOL CSoundSource::PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned lon
                             Vector vPosition = m_vPosition;
                             SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
                         }
-                        if (!pCue->m_pSoundBank->PlayCue(pSource, pCueBank->m_nCue, &pPCCue, FALSE, bObstruction, nResult))
+                        if (!pCue->m_pSoundBank->PlayCue(pSource, pCueBank->m_nCue, &pPCCue, FALSE, bSlowMode, nResult))
                         {
                             if (pPCCue != NULL)
                             {
@@ -311,17 +311,17 @@ void CSoundSource::PlayOneShotCue(const CExoString& sCue, unsigned long nVariati
                 }
                 if (AssignVoice())
                 {
-                    BOOL bObstruction = g_pExoSound->m_bObstruction;
-                    if (bObstruction && IsGameObject() && ((CGameObject_SoundSource*)this)->m_pParent->AsCPlayerCreature() != NULL)
+                    BOOL bSlowMode = g_pExoSound->m_bSlowMode;
+                    if (bSlowMode && IsGameObject() && ((CGameObject_SoundSource*)this)->m_pParent->AsCPlayerCreature() != NULL)
                     {
-                        bObstruction = FALSE;
+                        bSlowMode = FALSE;
                     }
                     if (m_pVoice->m_pSoundSource == NULL)
                     {
                         Vector vPosition = m_vPosition;
                         SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
                     }
-                    pSoundBank->PlayOneShotCue(m_pVoice->m_pSoundSource, pCueBank->m_nCue, nVariation, bObstruction, nResult);
+                    pSoundBank->PlayOneShotCue(m_pVoice->m_pSoundSource, pCueBank->m_nCue, nVariation, bSlowMode, nResult);
                 }
             }
         }
@@ -1054,10 +1054,10 @@ void CSoundSource::UnMuteSoundCue(CSoundCue* pCue)
         if (pCue->m_pSoundBank != NULL)
         {
             _PCSoundCue* pPCCue = NULL;
-            BOOL bObstruction = g_pExoSound->m_bObstruction;
-            if (bObstruction && IsGameObject() && ((CGameObject_SoundSource*)this)->m_pParent->AsCPlayerCreature() != NULL)
+            BOOL bSlowMode = g_pExoSound->m_bSlowMode;
+            if (bSlowMode && IsGameObject() && ((CGameObject_SoundSource*)this)->m_pParent->AsCPlayerCreature() != NULL)
             {
-                bObstruction = FALSE;
+                bSlowMode = FALSE;
             }
             if (pCue->m_pSoundBank->SelectSoundVariation(pCue->m_nCue, pCue->m_nVariation) && AssignVoice())
             {
@@ -1071,7 +1071,7 @@ void CSoundSource::UnMuteSoundCue(CSoundCue* pCue)
                 {
                     SoundLog("SND: NULL SoundBank in pSoundCue(%i)\n", pCue->m_nCue);
                 }
-                else if (!pCue->m_pSoundBank->PlayCue(m_pVoice->m_pSoundSource, pCue->m_nCue, &pPCCue, FALSE, bObstruction, nResult))
+                else if (!pCue->m_pSoundBank->PlayCue(m_pVoice->m_pSoundSource, pCue->m_nCue, &pPCCue, FALSE, bSlowMode, nResult))
                 {
                     SoundLog("SND: UnMuteSoundCue Failed to play %s(%i)\n", pCue->m_pSoundBank->m_pData->m_lCues[pCue->m_nCue]->m_pCueData->m_sName.CStr(), pCue->m_nCue);
                 }
@@ -1393,6 +1393,7 @@ void CSoundSource::SlowModePitchShift()
 //
 //
 //
+//
 // PC 0x00676B00
 void CSoundSource::SetParameterControl(CSoundCue* pCue, CExoString sParameter, float fValue)
 {
@@ -1416,8 +1417,7 @@ void CSoundSource::SetParameterControl(CSoundCue* pCue, CExoString sParameter, f
                     {
                         float fPitch = g_pExoSound->m_fSlowModePitch;
                         unsigned int nFrequency = SOUNDAPI_GetParam(pPCCue->m_nNotification, SOUND_PARAM_BASE_FREQUENCY);
-                        float fShift = pProperties->m_nPitch / 16384.0f;
-                        SOUNDAPI_SetParam(pPCCue->m_nNotification, SOUND_PARAM_FREQUENCY, (int)((fShift * fPitch + 1.0f) * nFrequency));
+                        SOUNDAPI_SetParam(pPCCue->m_nNotification, SOUND_PARAM_FREQUENCY, (int)((fPitch * (pProperties->m_nPitch / 16384.0f) + 1.0f) * nFrequency));
                     }
                 }
                 else if (!_stricmp(szParameter, "Volume"))
@@ -1512,7 +1512,7 @@ void CSoundSource::Debug_NumberCuesPlaying(unsigned int* pPlaying, unsigned int*
 {
     if (m_pSoundCue != NULL && m_pSoundCue->m_bPlaying)
     {
-        if (m_pSoundCue->m_pSoundBank->m_pXACTSoundBank != NULL)
+        if (m_pSoundCue->m_pSoundBank->m_bActive)
         {
             (*pPlaying)++;
         }

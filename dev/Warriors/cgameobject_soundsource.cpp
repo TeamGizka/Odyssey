@@ -358,7 +358,7 @@ void CGameObject_SoundSource::PlaySoundSet(const CExoString& sEntry, int bInterr
                     return;
                 }
 
-                int bObstruction = g_pExoSound->m_bObstruction;
+                int bObstruction = g_pExoSound->m_bSlowMode;
                 if (bObstruction && m_pParent->AsCPlayerCreature())
                 {
                     bObstruction = FALSE;
@@ -404,7 +404,7 @@ BOOL CGameObject_SoundSource::SetSoundSet(const CExoString& sSoundSet)
     {
         g_pExoSound->UnacquireSoundSet(&m_pSoundSet);
     }
-    return g_pExoSound->AcquireSoundSet(sSoundSet, &m_pSoundSet);
+    g_pExoSound->AcquireSoundSet(sSoundSet, &m_pSoundSet);
 }
 
 // PC 0x004E2A10
@@ -564,7 +564,7 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
                         pSource = this;
                     }
 
-                    if (pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, g_pExoSound->m_bObstruction, nResult))
+                    if (pSoundBank->PlayCue(pSource, nCue, &pPCCue, FALSE, g_pExoSound->m_bSlowMode, nResult))
                     {
                         pCue->m_pCue = pPCCue;
                         SOUNDAPI_SetNotification(pPCCue->m_nNotification, -1, pPCCue, pSoundBank);
@@ -603,7 +603,7 @@ void CGameObject_SoundSource::Debug_NumberCuesPlaying(unsigned int* pPlaying, un
         CSoundCue* pCue = m_lSoundCues[i];
         if (pCue && pCue->m_bPlaying)
         {
-            if (pCue->m_pSoundBank->m_pXACTSoundBank)
+            if (pCue->m_pSoundBank->m_bActive)
             {
                 (*pPlaying)++;
             }

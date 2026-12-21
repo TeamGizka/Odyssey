@@ -23,7 +23,7 @@ CLIP::~CLIP()
 }
 
 // PC 0x0065F8F0
-int CLIP::LoadLip(CExoString sLip)
+int CLIP::LoadLip(const CExoString& sLip)
 {
     CResRef resRef(sLip);
 

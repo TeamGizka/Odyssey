@@ -1,0 +1,6632 @@
+#include "exosound.h"
+#include "../CommonInclude/exoresman.h"
+#include "../Warriors/cappbase.h"
+#include "../Warriors/ccampaign.h"
+#include "../Warriors/cplayercreature.h"
+#include "../Warriors/cgameobject_soundsource.h"
+#include "../Warriors/worldtimer.h"
+
+// The states of the music
+#define MUSIC_STATE_FOCUS           3100
+#define MUSIC_STATE_COMBAT_END      5100
+#define MUSIC_STATE_CUTSCENE        9400
+
+// How long the change to the slow mode takes, in milliseconds
+#define SLOWMODE_CHANGE_TIME        500
+
+// The status bits of a sound that plays
+#define SOUND_STATUS_PLAYING        0x1100
+
+// The number of digits in the name of the lip data
+#define LIP_NAME_LENGTH             6
+
+bool g_bMuteAllSounds = false;
+static bool g_bOutOfVoices = false;
+
+// TODO 0x0066C0B0 CExoSound::CExoSound()
+// TODO 0x0066A950 CExoSound::LoadSoundCueList()
+
+// PC 0x006695B0
+void CExoSound::SetListenerVolume(float fVolume)
+{
+    m_fListenerVolume = fVolume <= 0.0f ? 0.0f : (fVolume < 1.0f ? fVolume : 1.0f);
+}
+
+// TODO 0x00668D90 CExoSound::LoadEnvironmentalAudioPresets()
+
+// PC 0x00669600
+void CExoSound::SetEnvironment(int nEnvironment)
+{
+    if (nEnvironment < m_nNumEnvironments)
+    {
+        if (nEnvironment == 0)
+        {
+            m_pEnvironment = NULL;
+        }
+        else if (EnvironmentalFXEnabled)
+        {
+            m_pEnvironment = &m_pEnvironments[nEnvironment];
+        }
+        m_nEnvironment = nEnvironment;
+    }
+}
+
+// PC 0x0066D3A0
+void CExoSound::DeactivateUpdateThread()
+{
+    m_bUpdateThreadStopped = TRUE;
+    if (m_nMusicPauseCount == 0 && m_nNextMusicState != m_nNormalMusicState)
+    {
+        m_nNormalMusicState = m_nNextMusicState;
+        if (m_nNextMusicState == 0 || m_fMusicVolume >= 0.0f)
+        {
+            SetInteractiveAudioVariable(0, m_nNextMusicState);
+        }
+    }
+}
+
+// TODO 0x0066C7B0 CExoSound::StartAudio()
+// TODO 0x00669650 CExoSound::SetMusicVolume(float)
+// TODO 0x0066D600 CExoSound::PartialShutdown()
+
+// PC 0x00439080
+void CExoSound::ActivateUpdateThread()
+{
+    m_bUpdateThreadStopped = FALSE;
+}
+
+// TODO 0x0066E0C0 CExoSound::InitMusic(int)
+
+// PC 0x0066CB10
+BOOL CExoSound::Play2DCue(CSoundCue* pCue, const CExoString& sCue, unsigned int nVariation, int bPaused, int bCutscene)
+{
+    unsigned int nResult = 0;
+    if (sCue.IsEmpty())
+    {
+        return FALSE;
+    }
+    if (!m_bAudioStarted)
+    {
+        return FALSE;
+    }
+    if (pCue == NULL)
+    {
+        return FALSE;
+    }
+    pCue->Init();
+    CSoundCueBank* pCueBank = GetSoundCueBank(sCue);
+    if (pCueBank != NULL)
+    {
+        CSoundBank* pSoundBank = g_pExoSound->GetSoundBank(pCueBank->m_nSoundBank);
+        if (pSoundBank != NULL && pSoundBank->ActivateSoundAndWaveBanks() && (bPaused || pSoundBank->SelectSoundVariation(pCueBank->m_nCue, nVariation)))
+        {
+            DoXACTWork();
+            pCue->m_pSoundBank = pSoundBank;
+            pCue->m_nVariation = nVariation;
+            pCue->m_nCue = pCueBank->m_nCue;
+            _PCSoundCue* pPCCue = NULL;
+            if (!pSoundBank->PlayCue(NULL, pCueBank->m_nCue, &pPCCue, bPaused, m_bSlowMode, nResult))
+            {
+                sCue.CStr();
+                SOUNDAPI_LoadSoundFlags(0);
+                pCue->Init();
+                return nResult;
+            }
+            SOUNDAPI_LoadSoundFlags(0);
+            pCue->m_pCue = pPCCue;
+            if (bCutscene)
+            {
+                pSoundBank->RegisterCutsceneNotification(pCue->m_nCue);
+                pCue->m_bCutsceneNotification = TRUE;
+            }
+            if (!bPaused)
+            {
+                Add2DSoundCue(pCue);
+                SOUNDAPI_SetNotification(pPCCue->m_nNotification, -1, pPCCue, pSoundBank);
+                int i;
+                for (i = 0; i < m_l2DSoundCues.num; i++)
+                {
+                    if (m_l2DSoundCues[i] == pCue)
+                    {
+                        break;
+                    }
+                }
+                if (m_l2DSoundCues[i]->m_bCutsceneNotification && m_l2DSoundCues[i]->m_nCutsceneLip == -1)
+                {
+                    g_pAppBase->GetCampaign()->CutsceneWaitOnSoundReady(FALSE);
+                    m_l2DSoundCues[i]->m_nCutsceneLip++;
+                    m_bCutsceneSoundReady = TRUE;
+                    m_nReserved1076 = 0;
+                }
+                else
+                {
+                    if (m_l2DSoundCues[i]->m_bCutsceneNotification)
+                    {
+                        m_l2DSoundCues[i]->GetNextCutsceneLip();
+                    }
+                    m_l2DSoundCues[i]->StartLipSync();
+                    if (m_l2DSoundCues[i]->m_bCutsceneNotification && m_pCutsceneLipList != NULL)
+                    {
+                        m_pCutsceneLipList->m_pLips->m_pBip = NULL;
+                        m_pCutsceneLipList->m_pLips->m_pLip = NULL;
+                    }
+                }
+            }
+            pCue->m_bPlaying = TRUE;
+        }
+    }
+    return nResult;
+}
+
+// TODO 0x0066CFA0 CExoSound::SetInteractiveAudioVariable(unsigned int, unsigned short)
+
+// PC 0x00669280
+void CExoSound::SetMusicState(unsigned short nState, int bImmediate, int bForce)
+{
+    if (!m_bDisableMusicStateChanges)
+    {
+        m_bForceMusicState = bForce;
+        if (!bImmediate && nState != m_nNormalMusicState)
+        {
+            m_nNextMusicState = nState;
+        }
+    }
+}
+
+// PC 0x006692C0
+void CExoSound::SetNormalMusicState(unsigned short nState)
+{
+    m_nMusicState = nState;
+    if (m_nNormalMusicState != MUSIC_STATE_CUTSCENE && m_nNormalMusicState != m_nCombatMusicState && !m_bForceMusicState)
+    {
+        SetMusicState(nState, FALSE, FALSE);
+    }
+}
+
+// PC 0x00669310
+void CExoSound::SetCombatMusicState(unsigned short nState)
+{
+    if (m_nNormalMusicState == m_nCombatMusicState && !m_bForceMusicState)
+    {
+        SetMusicState(m_nCombatMusicState, FALSE, FALSE);
+    }
+    m_nCombatMusicState = nState;
+}
+
+// PC 0x0066F8C0
+void CExoSound::StopCombatMusic(int bVictory)
+{
+    if (m_nNormalMusicState != m_nMusicState)
+    {
+        if (!m_bDisableMusicStateChanges)
+        {
+            if (!bVictory)
+            {
+                SetInteractiveAudioVariable(0, MUSIC_STATE_COMBAT_END);
+                DoXACTWork();
+            }
+            else if (m_nNormalMusicState == MUSIC_STATE_FOCUS)
+            {
+                SetInteractiveAudioVariable(0, m_nCombatMusicState);
+                DoXACTWork();
+            }
+        }
+        SetMusicState(m_nMusicState, FALSE, FALSE);
+    }
+}
+
+// TODO 0x0066E720 CExoSound::DoXACTWork()
+
+// PC 0x00669360
+CSoundCueBank* CExoSound::GetSoundCueBank(const CExoString& sCue)
+{
+    if (!m_bAudioStarted)
+    {
+        return NULL;
+    }
+    if (sCue.IsEmpty())
+    {
+        return NULL;
+    }
+    int nLow = 0;
+    int nHigh = m_nNumSoundCues;
+    while (nHigh > nLow)
+    {
+        int nMiddle = (nLow + nHigh) >> 1;
+        int nCompare = _stricmp(m_pSoundCues[nMiddle].m_sName.CStr(), sCue.CStr());
+        if (nCompare == 0)
+        {
+            return &m_pSoundCues[nMiddle];
+        }
+        if (nCompare < 0)
+        {
+            nLow = nMiddle + 1;
+        }
+        else
+        {
+            nHigh = nMiddle;
+        }
+    }
+    return NULL;
+}
+
+// TODO 0x0066F940 CExoSound::Update(CAurCamera*, int)
+
+// PC 0x00669CE0
+void CExoSound::Pause(int bMusic)
+{
+    if (m_bAudioStarted)
+    {
+        _PCSoundCue* pMusicCue = m_pMusicCue;
+        if (m_nPauseCount == 0)
+        {
+            SOUNDAPI_PauseAll(true);
+        }
+        if (!bMusic)
+        {
+            if (m_nMusicPauseCount == 0 && pMusicCue != NULL && pMusicCue->m_nNotification != -1)
+            {
+                SOUNDAPI_Pause(pMusicCue->m_nNotification, FALSE);
+            }
+        }
+        else
+        {
+            if (m_nMusicPauseCount == 0 && pMusicCue != NULL && pMusicCue->m_nNotification != -1)
+            {
+                SOUNDAPI_Pause(pMusicCue->m_nNotification, TRUE);
+            }
+            m_nMusicPauseCount++;
+        }
+        m_nPauseCount++;
+    }
+}
+
+// PC 0x00669D70
+void CExoSound::Resume()
+{
+    if (m_bAudioStarted && !m_bReserved832)
+    {
+        if (--m_nPauseCount < 0)
+        {
+            m_nPauseCount = 0;
+        }
+        if (m_nPauseCount == 0)
+        {
+            SOUNDAPI_UpdateAllStreams();
+            SOUNDAPI_UpdateAllStreams();
+            SOUNDAPI_PauseAll(false);
+        }
+        if (m_nMusicPauseCount > 0)
+        {
+            m_nMusicPauseCount--;
+        }
+    }
+}
+
+// TODO 0x006693F0 CExoSound::SetListenerOrientation(Vector, Vector)
+
+// PC 0x00669560
+void CExoSound::SetListenerPosition(Vector vPosition)
+{
+    if (m_bAudioStarted && !equal(m_vListenerPosition, vPosition))
+    {
+        m_vListenerPosition = vPosition;
+        SOUNDAPI_Set3DListenerPos(vPosition.m_fX, vPosition.m_fY, vPosition.m_fZ);
+    }
+}
+
+// PC 0x00669830
+void CExoSound::SetParameter(CSoundCue* pCue, CExoString sParameter, float fValue, unsigned short nTime)
+{
+    if (m_bAudioStarted && pCue != NULL && pCue->m_pCue != NULL)
+    {
+        BOOL bVolume = sParameter == "Volume";
+        fValue = fValue <= 0.0f ? 0.0f : (fValue < 1.0f ? fValue : 1.0f);
+        if (!bVolume || nTime == 0)
+        {
+            pCue->m_fVolume = fValue;
+        }
+        _PCSoundCue* pPCCue = pCue->m_pCue;
+        char* szParameter = sParameter.CStr();
+        if (pPCCue->m_nNotification != -1)
+        {
+            return;
+        }
+        if (pPCCue->m_pVariation == NULL)
+        {
+            return;
+        }
+        CSoundProperties* pProperties = pPCCue->m_pVariation->m_pProperties;
+        if (!_stricmp(szParameter, "Pitch"))
+        {
+            if (pProperties != NULL && pProperties->m_nLoopCount == SOUND_LOOP_FOREVER && pProperties->m_nPitch != 0)
+            {
+                float fPitch = g_pExoSound->m_fSlowModePitch;
+                unsigned int nFrequency = SOUNDAPI_GetParam(pPCCue->m_nNotification, SOUND_PARAM_BASE_FREQUENCY);
+                SOUNDAPI_SetParam(pPCCue->m_nNotification, SOUND_PARAM_FREQUENCY, (int)((fPitch * (pProperties->m_nPitch / 16384.0f) + 1.0f) * nFrequency));
+            }
+        }
+        else if (!_stricmp(szParameter, "Volume"))
+        {
+            int nVolume = (int)((1.0f - fValue) * SOUND_VOLUME_MUTE);
+            if (pPCCue->m_nNotification != -1)
+            {
+                if (g_bMuteAllSounds)
+                {
+                    nVolume = SOUND_VOLUME_MUTE;
+                }
+                pPCCue->m_nVolume = nVolume;
+                if (pPCCue->m_pVariation != NULL && pPCCue->m_pVariation->m_pProperties != NULL && pPCCue->m_pVariation->m_pProperties->m_bBoostVolume)
+                {
+                    nVolume += SOUND_VOLUME_BOOST;
+                }
+                SOUNDAPI_SetParam(pPCCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume);
+            }
+        }
+        if (bVolume)
+        {
+            pCue->m_fVolume = fValue;
+        }
+    }
+}
+
+// TODO 0x0066B070 CExoSound::SetSoundFXVolume(float)
+// TODO 0x0066B410 CExoSound::SetVoiceVolume(float)
+// TODO 0x0066B6F0 CExoSound::SetSliderVolume(float)
+
+// PC 0x0066F2F0
+BOOL CExoSound::Play2DOneShotCue(const CExoString& sCue, unsigned long nVariation)
+{
+    unsigned int nResult = 0;
+    if (sCue.IsEmpty())
+    {
+        return FALSE;
+    }
+    if (!m_bAudioStarted)
+    {
+        return FALSE;
+    }
+    CSoundCueBank* pCueBank = GetSoundCueBank(sCue);
+    if (pCueBank == NULL)
+    {
+        return FALSE;
+    }
+    CSoundBank* pSoundBank = g_pExoSound->GetSoundBank(pCueBank->m_nSoundBank);
+    if (pSoundBank == NULL)
+    {
+        return FALSE;
+    }
+    if (pSoundBank->ActivateSoundAndWaveBanks())
+    {
+        DoXACTWork();
+        pSoundBank->PlayOneShotCue(NULL, pCueBank->m_nCue, nVariation, m_bSlowMode, nResult);
+    }
+    return nResult;
+}
+
+// PC 0x0066F390
+void CExoSound::Play3DOneShotCue(const CExoString& sCue, Vector vPosition, unsigned long nVariation)
+{
+    if (!sCue.IsEmpty())
+    {
+        if (g_pAppBase->GetCampaign()->m_pMiniGame != NULL)
+        {
+            Play2DOneShotCue(sCue, nVariation);
+        }
+        CSoundSource* pSource = new CSoundSource;
+        if (pSource != NULL)
+        {
+            pSource->UpdatePosition(vPosition);
+            pSource->PlayOneShotCue(sCue, nVariation);
+            if (pSource->m_pVoice == NULL)
+            {
+                delete pSource;
+            }
+            else
+            {
+                m_lOneShotSources.Add(pSource);
+            }
+        }
+    }
+}
+
+// PC 0x0066CA80
+void CExoSound::Add2DSoundCue(CSoundCue* pCue)
+{
+    unsigned int i;
+    for (i = 0; i < (unsigned int)m_l2DSoundCues.num; i++)
+    {
+        if (m_l2DSoundCues[i] == NULL)
+        {
+            break;
+        }
+    }
+    pCue->m_nSourceIndex = i;
+    if (i >= (unsigned int)m_l2DSoundCues.num)
+    {
+        m_l2DSoundCues.Add(pCue);
+    }
+    else
+    {
+        m_l2DSoundCues[i] = pCue;
+    }
+}
+
+// PC 0x0066CD70
+BOOL CExoSound::Play3DCue(CSoundCue* pCue, const CExoString& sCue, Vector vPosition, unsigned int nVariation)
+{
+    if (sCue.IsEmpty())
+    {
+        return FALSE;
+    }
+    if (g_pAppBase->GetCampaign()->m_pMiniGame != NULL)
+    {
+        return Play2DCue(pCue, sCue, nVariation, FALSE, FALSE);
+    }
+    CSoundSource* pSource = new CSoundSource;
+    if (pSource == NULL)
+    {
+        return FALSE;
+    }
+    pSource->UpdatePosition(vPosition);
+    BOOL bPlaying = pSource->PlayCue(pCue, sCue, nVariation, -1.0f, FALSE);
+    if (pSource->m_pVoice == NULL)
+    {
+        sCue.CStr();
+        delete pSource;
+    }
+    if (!bPlaying)
+    {
+        sCue.CStr();
+    }
+    return bPlaying;
+}
+
+// PC 0x0066F490
+BOOL CExoSound::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* pCue, const CExoString& sVoiceOver)
+{
+    unsigned int nResult = 0;
+    CExoString sName;
+    if (sVoiceOver.IsEmpty())
+    {
+        return FALSE;
+    }
+    if (!m_bAudioStarted)
+    {
+        return FALSE;
+    }
+    if (pCue == NULL)
+    {
+        return FALSE;
+    }
+    if (pCue->m_pCue != NULL)
+    {
+        return FALSE;
+    }
+    pCue->Init();
+    if (pVOSoundBank != NULL)
+    {
+        CSoundBank* pSoundBank = pVOSoundBank->m_pSoundBank;
+        if (pSoundBank != NULL && pSoundBank->ActivateSoundAndWaveBanks())
+        {
+            sName = pVOSoundBank->m_pSoundBank->m_sName + sVoiceOver;
+            sName = sName.LowerCase();
+            int nCue = -1;
+            if (g_pAppBase->GetCampaign()->GetPlayerCreature() != NULL && g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender() == 1)
+            {
+                for (int i = 0; i < pSoundBank->m_pData->m_lCues.num; i++)
+                {
+                    if (!_stricmp(pSoundBank->m_pData->m_lCues[i]->m_pCueData->m_sName.CStr(), (sName + "f").CStr()))
+                    {
+                        nCue = i;
+                        break;
+                    }
+                }
+            }
+            if (nCue == -1)
+            {
+                nCue = pSoundBank->GetCueIndex(sName);
+            }
+            if (nCue != -1 && pSoundBank->SelectSoundVariation(nCue, -1))
+            {
+                DoXACTWork();
+                pCue->m_pVOSoundBank = pVOSoundBank;
+                pCue->m_pSoundBank = pSoundBank;
+                pCue->m_nCue = nCue;
+                pCue->m_nVariation = -1;
+                pCue->LoadLip(FALSE);
+                _PCSoundCue* pPCCue = NULL;
+                if (pSoundBank->PlayCue(NULL, nCue, &pPCCue, FALSE, m_bSlowMode, nResult))
+                {
+                    pCue->m_pCue = pPCCue;
+                    SOUNDAPI_LoadSoundFlags(0);
+                    Add2DSoundCue(pCue);
+                    SOUNDAPI_SetNotification(pPCCue->m_nNotification, -1, pPCCue, pSoundBank);
+                    int i;
+                    for (i = 0; i < m_l2DSoundCues.num; i++)
+                    {
+                        if (m_l2DSoundCues[i] == pCue)
+                        {
+                            break;
+                        }
+                    }
+                    if (m_l2DSoundCues[i]->m_bCutsceneNotification && m_l2DSoundCues[i]->m_nCutsceneLip == -1)
+                    {
+                        g_pAppBase->GetCampaign()->CutsceneWaitOnSoundReady(FALSE);
+                        m_l2DSoundCues[i]->m_nCutsceneLip++;
+                        m_bCutsceneSoundReady = TRUE;
+                        m_nReserved1076 = 0;
+                    }
+                    else
+                    {
+                        if (m_l2DSoundCues[i]->m_bCutsceneNotification)
+                        {
+                            m_l2DSoundCues[i]->GetNextCutsceneLip();
+                        }
+                        m_l2DSoundCues[i]->StartLipSync();
+                        if (m_l2DSoundCues[i]->m_bCutsceneNotification && m_pCutsceneLipList != NULL)
+                        {
+                            m_pCutsceneLipList->m_pLips->m_pBip = NULL;
+                            m_pCutsceneLipList->m_pLips->m_pLip = NULL;
+                        }
+                    }
+                    pCue->m_bPlaying = TRUE;
+                    pVOSoundBank->m_nReferences++;
+                }
+                else
+                {
+                    SOUNDAPI_LoadSoundFlags(0);
+                    pCue->Init();
+                }
+            }
+        }
+    }
+    return nResult;
+}
+
+// PC 0x0066CE90
+CSoundVoice* CExoSound::GetFreeVoice()
+{
+    if (!m_bAudioStarted)
+    {
+        return NULL;
+    }
+    int i;
+    for (i = 0; i < SOUND_NUM_VOICES; i++)
+    {
+        if (m_aVoices[i].m_pSoundSource == NULL)
+        {
+            g_bOutOfVoices = false;
+            return &m_aVoices[i];
+        }
+    }
+    g_bOutOfVoices = true;
+    for (i = 0; i < SOUND_NUM_VOICES; i++)
+    {
+        if ((m_aVoices[i].m_pSoundSource->m_pSoundCue == NULL || m_aVoices[i].m_pSoundSource->m_pSoundCue->m_pCue == NULL) && !m_aVoices[i].m_pSoundSource->m_bMuted)
+        {
+            CSoundVoice* pVoice = &m_aVoices[i];
+            pVoice->m_pSoundSource->m_pSoundCue = NULL;
+            pVoice->m_pSoundSource->ClearVoice(TRUE);
+            return pVoice;
+        }
+    }
+    for (i = 0; i < SOUND_NUM_VOICES; i++)
+    {
+        if (m_aVoices[i].m_pSoundSource->m_pSoundCue != NULL && m_aVoices[i].m_pSoundSource->m_pSoundCue->m_pCue != NULL && !(SOUNDAPI_GetStatus(m_aVoices[i].m_pSoundSource->m_pSoundCue->m_pCue->m_nNotification) & SOUND_STATUS_PLAYING))
+        {
+            CSoundVoice* pVoice = &m_aVoices[i];
+            if (pVoice->m_pSoundSource->IsGameObject())
+            {
+                if (pVoice->m_pSoundSource->m_bMuted || pVoice->m_pSoundSource->GetCuesOutOfRangeMuted())
+                {
+                    g_pExoSound->AddToMutedLoopingList(pVoice->m_pSoundSource);
+                }
+                pVoice->m_pSoundSource->ClearVoice(TRUE);
+                return pVoice;
+            }
+            delete pVoice->m_pSoundSource;
+            pVoice->m_pSoundSource = NULL;
+            return pVoice;
+        }
+    }
+    return NULL;
+}
+
+// PC 0x0066C990
+void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
+{
+    unsigned int i;
+    for (i = 0; i < (unsigned int)m_lMutedLoopingSources.num; i++)
+    {
+        if (m_lMutedLoopingSources[i] == NULL)
+        {
+            break;
+        }
+    }
+    pSource->m_nVoice = i;
+    if (i >= (unsigned int)m_lMutedLoopingSources.num)
+    {
+        m_lMutedLoopingSources.Add(pSource);
+    }
+    else
+    {
+        m_lMutedLoopingSources[i] = pSource;
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x0066B9C0
+BOOL CExoSound::ActivateSoundBank(const CExoString& sBank, int bActivate)
+{
+    if (!IsAudioStarted())
+    {
+        return FALSE;
+    }
+    if (sBank.IsEmpty())
+    {
+        EXOWARNING(FALSE, "CExoSound::ActivateSoundBank() SoundBank doesnt exist");
+        return FALSE;
+    }
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    int nLow = 0;
+    int nHigh = m_nNumSoundBanks;
+    while (nHigh > nLow)
+    {
+        int nMiddle = (nLow + nHigh) >> 1;
+        CSoundBank* pSoundBank = GetSoundBank(nMiddle);
+        int nCompare = _stricmp(pSoundBank->m_sName.CStr(), sBank.CStr());
+        if (nCompare == 0)
+        {
+            pSoundBank->m_bActive = bActivate;
+            return pSoundBank->Activate("", FALSE);
+        }
+        if (nCompare < 0)
+        {
+            nLow = nMiddle + 1;
+        }
+        else
+        {
+            nHigh = nMiddle;
+        }
+    }
+    EXOWARNING(FALSE, "CExoSound::ActivateSoundBank() SoundBank doesnt exist");
+    return FALSE;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x0066BB40
+BOOL CExoSound::ActivateWaveBank(const CExoString& sBank, int bActivate)
+{
+    if (!IsAudioStarted())
+    {
+        return FALSE;
+    }
+    if (sBank.IsEmpty())
+    {
+        EXOWARNING(FALSE, "CExoSound::ActivateWaveBank() WaveBank doesnt exist");
+        return FALSE;
+    }
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    //
+    int nLow = 0;
+    int nHigh = m_nNumWaveBanks;
+    while (nHigh > nLow)
+    {
+        int nMiddle = (nLow + nHigh) >> 1;
+        CWaveBank* pWaveBank = GetWaveBank(nMiddle);
+        if (pWaveBank == NULL)
+        {
+            return FALSE;
+        }
+        int nCompare = _stricmp(pWaveBank->m_sName.CStr(), sBank.CStr());
+        if (nCompare == 0)
+        {
+            return pWaveBank->Activate(bActivate, "", FALSE);
+        }
+        if (nCompare < 0)
+        {
+            nLow = nMiddle + 1;
+        }
+        else
+        {
+            nHigh = nMiddle;
+        }
+    }
+    EXOWARNING(FALSE, "CExoSound::ActivateWaveBank() WaveBank doesnt exist");
+    return FALSE;
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00669A90
+CSoundBank* CExoSound::GetSoundBank(unsigned int nSoundBank)
+{
+    if (!m_bAudioStarted)
+    {
+        return NULL;
+    }
+    EXOASSERTMSG(nSoundBank < m_nNumSoundBanks, "CExoSound::GetSoundBank() SoundBank index out of range");
+    return &m_pSoundBanks[nSoundBank];
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x00669AE0
+CWaveBank* CExoSound::GetWaveBank(unsigned int nWaveBank)
+{
+    if (!m_bAudioStarted)
+    {
+        return NULL;
+    }
+    EXOASSERTMSG(nWaveBank < m_nNumWaveBanks, "CExoSound::GetWaveBank() WaveBank index out of range");
+    return &m_pWaveBanks[nWaveBank];
+}
+
+// PC 0x00669B30
+void CExoSound::ActivateSlowMode(float fPitch, int bFade, int bMusic)
+{
+    if (IsAudioStarted())
+    {
+        m_bSlowModeFade = bFade;
+        m_bSlowMode = TRUE;
+        m_fSlowModeTargetPitch = fPitch;
+        if (!m_bSlowModeStarting)
+        {
+            if (m_bSlowModeEnding)
+            {
+                unsigned long nCalendarDay;
+                unsigned long nTimeOfDay;
+                unsigned long nElapsedDays;
+                unsigned long nElapsedTime;
+                g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+                g_pAppBase->GetWorldTimer()->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nSlowModeCalendarDay, m_nSlowModeTimeOfDay, &nElapsedDays, &nElapsedTime);
+                m_nSlowModeCalendarDay = nCalendarDay;
+                m_nSlowModeTimeOfDay = nTimeOfDay;
+                if (nElapsedTime < m_nSlowModeTime)
+                {
+                    m_nSlowModeTime = SLOWMODE_CHANGE_TIME - (m_nSlowModeTime - nElapsedTime);
+                }
+            }
+            else
+            {
+                g_pAppBase->GetWorldTimer()->GetWorldTime(&m_nSlowModeCalendarDay, &m_nSlowModeTimeOfDay);
+                m_nSlowModeTime = SLOWMODE_CHANGE_TIME;
+            }
+            m_bSlowModeStarting = TRUE;
+            m_bSlowModeEnding = FALSE;
+            if (bFade)
+            {
+                if (bMusic)
+                {
+                    SetMusicState(MUSIC_STATE_FOCUS, FALSE, FALSE);
+                }
+                CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+                if (pPlayer != NULL)
+                {
+                    pPlayer->m_cSoundSource.PlayOneShotCue("vfx_fnf_enterfocus", 2);
+                }
+            }
+        }
+    }
+}
+
+// PC 0x0066BCD0
+void CExoSound::DeactivateSlowMode(int bFade, int bMusic)
+{
+    if (IsAudioStarted() && m_bSlowMode)
+    {
+        m_bSlowMode = FALSE;
+        if (!m_bSlowModeEnding)
+        {
+            if (m_bSlowModeStarting)
+            {
+                unsigned long nCalendarDay;
+                unsigned long nTimeOfDay;
+                unsigned long nElapsedDays;
+                unsigned long nElapsedTime;
+                g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+                g_pAppBase->GetWorldTimer()->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nSlowModeCalendarDay, m_nSlowModeTimeOfDay, &nElapsedDays, &nElapsedTime);
+                m_nSlowModeCalendarDay = nCalendarDay;
+                m_nSlowModeTimeOfDay = nTimeOfDay;
+                if (nElapsedTime < m_nSlowModeTime)
+                {
+                    m_nSlowModeTime = SLOWMODE_CHANGE_TIME - (m_nSlowModeTime - nElapsedTime);
+                }
+            }
+            else
+            {
+                g_pAppBase->GetWorldTimer()->GetWorldTime(&m_nSlowModeCalendarDay, &m_nSlowModeTimeOfDay);
+                m_nSlowModeTime = SLOWMODE_CHANGE_TIME;
+            }
+            m_bSlowModeStarting = FALSE;
+            m_bSlowModeEnding = TRUE;
+            if (bFade)
+            {
+                if (bMusic && m_nNormalMusicState == MUSIC_STATE_FOCUS && m_nNextMusicState == MUSIC_STATE_FOCUS)
+                {
+                    StartCombatMusic();
+                }
+                CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+                if (pPlayer != NULL)
+                {
+                    pPlayer->m_cSoundSource.PlayOneShotCue("vfx_fnf_exitfocus", 2);
+                }
+            }
+        }
+    }
+}
+
+// PC 0x00669DD0
+void CExoSound::PauseAmbient_Combat()
+{
+    if (m_bAudioStarted)
+    {
+        m_bAmbientPaused = TRUE;
+    }
+}
+
+// PC 0x00669DF0
+void CExoSound::ResumeAmbient_Combat()
+{
+    if (m_bAudioStarted)
+    {
+        m_bAmbientPaused = FALSE;
+    }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x0066BE70
+void CExoSound::RemoveFromMutedLoopingList(CSoundSource* pSource)
+{
+    if (pSource->m_nVoice >= 0)
+    {
+        if (m_lMutedLoopingSources[pSource->m_nVoice] == pSource)
+        {
+            m_lMutedLoopingSources[pSource->m_nVoice] = NULL;
+            pSource->m_nVoice = -1;
+        }
+        else
+        {
+            EXOWARNING(FALSE, "CExoSound::RemoveFromMutedLoopingList()  CSoundSource doesn't match position on muted list");
+            pSource->m_nVoice = -1;
+        }
+    }
+}
+
+// PC 0x0066CA20
+void CExoSound::Stop2DCue(CSoundCue* pCue, int bImmediate)
+{
+    if (pCue != NULL && pCue->m_pSoundBank != NULL && pCue->m_bPlaying && m_l2DSoundCues[pCue->m_nSourceIndex] == pCue)
+    {
+        _PCSoundCue* pPCCue = pCue->m_pCue;
+        pCue->m_pSoundBank->StopCue(pPCCue);
+        pCue->m_bPlaying = FALSE;
+        if (bImmediate)
+        {
+            Remove2DSoundCue(pCue->m_nSourceIndex);
+            pCue->Init();
+        }
+    }
+}
+
+// TODO 0x00669E10 CExoSound::LoadCutsceneLipList(CExoString const&)
+
+// PC 0x0066A3E0
+BOOL CExoSound::LoadLip(const CExoString& sLip, int nLanguage, CLIP** ppLip, CBIP** ppBip)
+{
+    CExoString sName(sLip);
+    if (nLanguage == 0 && g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender())
+    {
+        if (!g_pExoResMan->Exists(sLip + "f", RESTYPE_BIP) && !g_pExoResMan->Exists(sLip + "f", RESTYPE_LIP))
+        {
+            if (!g_pExoResMan->Exists(sLip, RESTYPE_BIP) && !g_pExoResMan->Exists(sLip, RESTYPE_LIP))
+            {
+                return FALSE;
+            }
+        }
+        else
+        {
+            sName = sLip + "f";
+        }
+    }
+    else if (!g_pExoResMan->Exists(sName.CStr(), RESTYPE_BIP) && !g_pExoResMan->Exists(sName.CStr(), RESTYPE_LIP))
+    {
+        return FALSE;
+    }
+
+    *ppBip = new CBIP;
+    if (*ppBip != NULL && (*ppBip)->LoadLip(sName))
+    {
+        return TRUE;
+    }
+    if (*ppBip == NULL)
+    {
+        delete *ppBip;
+        *ppBip = NULL;
+    }
+
+    *ppLip = new CLIP;
+    if (*ppLip != NULL)
+    {
+        if ((*ppLip)->LoadLip(sName))
+        {
+            return TRUE;
+        }
+        if (*ppLip != NULL)
+        {
+            delete *ppLip;
+            *ppLip = NULL;
+        }
+    }
+    return FALSE;
+}
+
+// PC 0x0066A7A0
+void CExoSound::GetCutsceneLip(unsigned int nLip, CLIP** ppLip, CBIP** ppBip, CExoString* pSpeaker)
+{
+    *ppLip = NULL;
+    *ppBip = NULL;
+    if (m_pCutsceneLipList != NULL && nLip < m_pCutsceneLipList->m_nNumLips)
+    {
+        *ppLip = m_pCutsceneLipList->m_pLips[nLip].m_pLip;
+        *ppBip = m_pCutsceneLipList->m_pLips[nLip].m_pBip;
+        *pSpeaker = m_pCutsceneLipList->m_pLips[nLip].m_sSpeaker;
+    }
+}
+
+// PC 0x0066D3F0
+void CExoSound::PlayCutsceneAudio(const CExoString& sSoundCue)
+{
+    CExoString sLip;
+    m_pCutsceneLipList = NULL;
+    for (unsigned int i = 0; i < m_nNumCutsceneLipLists; i++)
+    {
+        if (m_pCutsceneLipList != NULL)
+        {
+            break;
+        }
+        if (m_pCutsceneLipLists[i].m_sName == sSoundCue)
+        {
+            for (unsigned int j = 0; j < m_pCutsceneLipLists[i].m_nNumLips; j++)
+            {
+                CCutsceneLip* pLip = &m_pCutsceneLipLists[i].m_pLips[j];
+                if (pLip != NULL)
+                {
+                    CExoString sStrRef(pLip->m_nStrRef);
+                    while (strlen(sStrRef.CStr()) < LIP_NAME_LENGTH)
+                    {
+                        sStrRef = CExoString("0") + sStrRef;
+                    }
+                    LoadLip(sStrRef, pLip->m_nLanguage, &pLip->m_pLip, &pLip->m_pBip);
+                }
+            }
+            m_pCutsceneLipList = &m_pCutsceneLipLists[i];
+        }
+    }
+    m_cCutsceneCue.Stop(TRUE);
+    Play2DCue(&m_cCutsceneCue, sSoundCue, -1, FALSE, TRUE);
+}
+
+// PC 0x00668C10
+CSoundCueBank::~CSoundCueBank()
+{
+    if (m_nNumVariations != 0)
+    {
+        if (m_pVariations != NULL)
+        {
+            delete[] m_pVariations;
+            m_pVariations = NULL;
+        }
+        m_nNumVariations = 0;
+    }
+    if (m_nNumTracks != 0)
+    {
+        if (m_pTracks != NULL)
+        {
+            delete[] (char*)m_pTracks;
+            m_pTracks = NULL;
+        }
+        m_nNumTracks = 0;
+    }
+}

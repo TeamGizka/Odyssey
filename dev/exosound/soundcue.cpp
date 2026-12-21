@@ -19,7 +19,7 @@ void CSoundCue::Init()
     m_bPlaying = FALSE;
     m_nSourceIndex = -1;
     m_pVOSoundBank = NULL;
-    m_nReserved36 = 0;
+    m_fVolume = 0.0f;
     m_nVariation = -1;
     m_bCutsceneNotification = FALSE;
     m_nCutsceneLip = -1;

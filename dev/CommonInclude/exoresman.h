@@ -74,6 +74,7 @@ enum ExoResourceType
     RESTYPE_RIM = 3002,
     RESTYPE_PTH = 3003,
     RESTYPE_LIP = 3004,
+    RESTYPE_BIP = 3028,
     RESTYPE_TPC = 3007,
     RESTYPE_MAT = 3010,
     RESTYPE_MAB = 3011, RESTYPE_QST = 3012, RESTYPE_STO = 3013, RESTYPE_HEX = 3015,
@@ -1013,16 +1014,23 @@ public:
     int GetVisemeIndex(unsigned int);
     float GetTimeIndex(unsigned int);
     CLIP();
-    int LoadLip(CExoString);
+    int LoadLip(const CExoString& sName);
     int GetNumVisemes();
     int UnloadLip();
+
+    unsigned char m_pReserved48[4];         // +48, not named yet
 };
 
 // The face animation that goes with the lip data: the declaration the sound cues need.
 class CBIP
 {
 public:
+    CBIP();
     virtual ~CBIP();
+
+    int LoadLip(CExoString sName);
+
+    unsigned char m_pReserved4[48];         // +4, not named yet
 };
 
 class CExoString;
@@ -1466,6 +1474,8 @@ public:
                unsigned int* pnTableType);
     int Exists(const CResRef& cResRef, unsigned short nType,
                unsigned int nTableType);
+    // Is there a resource of this name, in whatever table
+    int Exists(CResRef cResRef, unsigned short nType) { return Exists(cResRef, nType, (unsigned int*)NULL); }
     int FileCopy(const CExoString& sSource, const CExoString& sDest,
                  unsigned short nSourceType, unsigned short nDestType);
 
