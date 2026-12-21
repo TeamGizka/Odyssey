@@ -1301,7 +1301,8 @@ BOOL CTrigger::IsEnterable(const CObjectId& oidObject)
 Vector CTrigger::GetHenchmanTriggerLocation(CObjectId oidHenchman)
 {
     Vector* pVertices = m_cGeometry.m_pVertices;
-    Vector vOrientation = normalize(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vOrientation);
+    Vector vLocation;
+    vLocation = normalize(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vOrientation);
     Vector vPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition;
     float fClosest = FLT_MAX;
     int nStart = 0;
@@ -1317,7 +1318,15 @@ Vector CTrigger::GetHenchmanTriggerLocation(CObjectId oidHenchman)
             nEnd = nNext;
         }
     }
-    return fabs(magnitude(vPosition - pVertices[nEnd])) < ((float)fabs(magnitude(vPosition - pVertices[nStart]))) ? pVertices[nStart] : pVertices[nEnd];
+    if (fabs(magnitude(vPosition - pVertices[nStart])) <= (float)fabs(magnitude(vPosition - pVertices[nEnd])))
+    {
+        vLocation = pVertices[nEnd];
+    }
+    else
+    {
+        vLocation = pVertices[nStart];
+    }
+    return vLocation;
 }
 
 // PC 0x004FB1E0

@@ -112,8 +112,7 @@ void CGuiFade::Update(float fElapsed)
     SetVisible(TRUE);
     m_bDrawControls = TRUE;
 
-    float fDelta = (float)nDelta;
-    fDelta *= 0.001f;
+    float fDelta = nDelta * 0.001f;
 
     if (IsFadeDone())
     {

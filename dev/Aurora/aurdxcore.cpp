@@ -2697,8 +2697,8 @@ Vector Quaternion::axis() const
     {
         return Vector(1.0f, 0.0f, 0.0f);
     }
-    double dScale = 1.0 / sin(dAngle * 0.5);
-    return Vector(vAxis.m_fX * dScale, vAxis.m_fY * dScale, vAxis.m_fZ * dScale);
+    float fScale = (float)(1.0 / sin(dAngle * 0.5));
+    return Vector(vAxis.m_fX * fScale, vAxis.m_fY * fScale, vAxis.m_fZ * fScale);
 }
 // PC 0x005C7810
 void D3DRender::Rotate(float fAngle, float fX, float fY, float fZ)

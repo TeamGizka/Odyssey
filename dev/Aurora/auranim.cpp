@@ -3865,7 +3865,8 @@ void Gob::BeginLookAtAnimate(CAurObject* pTarget, char* sTargetPart, char* sHead
         {
             m_lstAnimRuns.RemoveAny(pRun);
             SafePointer<CAurObject> pThis(this);
-            m_pLookAtAnimation->m_pOutOfOrderRun = 0;
+            LookAtAnimation* pLookAtAnimation = m_pLookAtAnimation;
+            pLookAtAnimation->m_pOutOfOrderRun = 0;
             DeleteAnimRun(pRun, false);
             if (pThis == 0)
             {
