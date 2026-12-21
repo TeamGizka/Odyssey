@@ -7173,7 +7173,7 @@ int CVirtualMachineCommands::ExecuteCommandGet2DAEntryByString(int nCommandId, i
 // PC 0x00481430
 int CVirtualMachineCommands::ExecuteCommandGetE3Num(int nCommandId, int nParameters)
 {
-    return g_pAppBase->GetVirtualMachine()->StackPushInteger(g_nE3Num) ? 0 : VM_ERROR_STACK_PUSH;
+    return g_pAppBase->GetVirtualMachine()->StackPushInteger(E3) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
 // PC 0x00481460
@@ -7431,7 +7431,7 @@ int CVirtualMachineCommands::ExecuteCommandGetBuildNumber(int nCommandId, int nP
 // PC 0x00481BC0
 int CVirtualMachineCommands::ExecuteCommandGetBuildType(int nCommandId, int nParameters)
 {
-    if (g_bPreOrder)
+    if (Preorder)
     {
         return g_pAppBase->GetVirtualMachine()->StackPushInteger(BUILDTYPE_PREORDER) ? 0 : VM_ERROR_STACK_PUSH;
     }
@@ -7443,7 +7443,7 @@ int CVirtualMachineCommands::ExecuteCommandGetBuildType(int nCommandId, int nPar
     {
         return g_pAppBase->GetVirtualMachine()->StackPushInteger(BUILDTYPE_KIOSK) ? 0 : VM_ERROR_STACK_PUSH;
     }
-    return g_pAppBase->GetVirtualMachine()->StackPushInteger(g_nE3Num != 0) ? 0 : VM_ERROR_STACK_PUSH;
+    return g_pAppBase->GetVirtualMachine()->StackPushInteger(E3 != 0) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
 // PC 0x00481C50

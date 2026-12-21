@@ -11,7 +11,7 @@
 //  (544 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 
-extern int g_bKiosk; extern int Kiosk;
+extern int Kiosk;
 extern int CoverMount;
 
 #define GAME_DIFFICULTY_EASY                0

@@ -5761,7 +5761,7 @@ int CEffectListHandler::OnApplyEffectHarmonicStart(CGameObject* pObject, CGameEf
             CCrustEffect::Finish(pCreature->GetId(), CRUST_EFFECT_HARMONIC_START, TRUE);
             CCrustEffect::Create(CRUST_EFFECT_HARMONIC_START, pCreature->GetId(), EFFECT_LOD_NEVER, 5000, TRUE, FALSE, TRUE);
 
-            if (g_bKiosk)
+            if (Kiosk)
             {
                 unsigned long oidCreature = pCreature->GetId().m_nId;
                 unsigned char nGender = pCreature->GetGender();

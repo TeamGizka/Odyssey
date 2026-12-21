@@ -81,6 +81,7 @@ CExoResMan* g_pExoResMan = NULL;
 int E3 = 0;
 int Kiosk = 0;
 int CoverMount = 0;
+int Preorder = 0;
 int gUsingDVD = 0;
 
 bool g_PrevJadeTimeout = false;

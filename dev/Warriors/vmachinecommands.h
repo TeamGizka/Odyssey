@@ -14,10 +14,10 @@ class CExoString;
 //  nwscript command, called through the command table.
 ///////////////////////////////////////////////////////////////////////////////
 
-extern int g_nE3Num;
-extern int g_bKiosk; extern int Kiosk;
+extern int E3;
+extern int Kiosk;
 extern int CoverMount;
-extern int g_bPreOrder;
+extern int Preorder;
 
 
 #define BUILDTYPE_NORMAL        0
