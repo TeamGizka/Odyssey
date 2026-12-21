@@ -1411,7 +1411,7 @@ BOOL C2DA::Load2DArray()
     EXOASSERT(!m_bDemanded);
     if (m_pRes->Demand() == NULL)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, (CExoString("C2DA::Load2DArray: Failed to demand the 2DA ") + m_cResRef.GetResRefStr()).CStr());
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, (CExoString("C2DA::Load2DArray: Failed to demand the 2DA ") + m_cResRef.GetResRefStr()).CStr());
         return FALSE;
     }
 
@@ -1809,7 +1809,7 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
                     //
                     //
                     //
-                    g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, (CExoString("C2DA::Load2DArray(): No row data, using default value in 2DA ") + m_cResRef.GetResRefStr()).CStr());
+                    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, (CExoString("C2DA::Load2DArray(): No row data, using default value in 2DA ") + m_cResRef.GetResRefStr()).CStr());
                     m_pArrayData[nRow * m_nNumColumns + nEntry] = m_sDefaultValue;
                 }
             }

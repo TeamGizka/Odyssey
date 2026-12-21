@@ -6,12 +6,39 @@
 #include "../Math3D/math3d.h"
 
 class CGameObject;
+class CAnimBase;
+class Gob;
+
+///////////////////////////////////////////////////////////////////////////////
+//  CCutsceneStuntModel
+//
+//  An object that plays the animation of a stunt model, or a prop that the
+//  cutscene loaded by itself (68 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CCutsceneStuntModel
+{
+public:
+    CCutsceneStuntModel();
+    ~CCutsceneStuntModel();
+
+    CObjectId m_oidOwner;                   // +0
+    CAnimBase* m_pAnimBase;                 // +4
+    Gob* m_pModel;                          // +8
+    Gob* m_pHeadModel;                      // +12
+    float m_fAnimationLength;               // +16
+    int m_bPausingConversation;             // +20
+    CExoString m_sStuntTag;                 // +24
+    CExoString m_sAttachPart;               // +36
+    CExoString m_sModel;                    // +48
+    int m_bProp;                            // +60
+    int m_bKeepActive;                      // +64
+};
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CCutsceneStuntModelManager
 //
-//  The stunt models and props of the running cutscene (12 bytes): the
-//  declaration the campaign needs.
+//  The stunt models and props of the running cutscene (12 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 
 class CCutsceneStuntModelManager
@@ -23,15 +50,18 @@ public:
     void Update(CGameObject* pConversationObject);
     void Clean(CGameObject* pConversationObject);
     void AddStuntModel(CObjectId& oidTarget, CExoString& sModel, CExoString& sAnimation, CGameObject* pConversationObject, bool bLoopingAnimation, bool bMoveToOrigin, bool bPauseConversation, float fTargetScale);
-    void LoadProp(CResRef& cResRef, CExoString& sPropTag);
-    void UnloadProp(CExoString& sPropTag);
-    void AttachProp(CExoString& sPropTag, CExoString& sAttachTarget, CExoString& sPart);
-    void DetachProp(CExoString& sPropTag);
-    void SetPropPosition(CExoString& sPropTag, Vector vPosition);
-    void SetPropOrientation(CExoString& sPropTag, const Quaternion& qOrientation);
-    void PlayPropAnimation(CExoString& sPropTag, CExoString& sAnimation, int bLooping);
+    int LoadProp(CResRef& cResRef, CExoString& sPropTag);
+    int UnloadProp(CExoString& sPropTag);
+    int AttachProp(CExoString& sPropTag, CExoString& sAttachTarget, CExoString& sPart);
+    int DetachProp(CExoString& sPropTag);
+    int SetPropPosition(CExoString& sPropTag, Vector vPosition);
+    int SetPropOrientation(CExoString& sPropTag, const Quaternion& qOrientation);
+    CCutsceneStuntModel* FindStuntModelByOwner(CObjectId oidOwner);
+    CCutsceneStuntModel* FindStuntModelByStuntTag(CExoString& sStuntTag);
+    int DeleteStuntModelByStuntTag(CExoString& sStuntTag);
+    int PlayPropAnimation(CExoString& sPropTag, CExoString& sAnimation, int bLooping);
 
-    unsigned char m_pReserved0[12];         // +0, not named yet
+    CExoArrayList<CCutsceneStuntModel*> m_lStuntModels; // +0
 };
 
 #endif

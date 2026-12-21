@@ -127,7 +127,7 @@ void CCutsceneMoveSystem::CleanCreatures()
             for (int i = 0; i < pCombatArea->m_pCombatAreaInfo->m_lParticipants.num; i++)
             {
                 oidParticipant = pCombatArea->m_pCombatAreaInfo->GetParticipant(i);
-                CCreature* pParticipant = g_pAppBase->m_pCampaign->GetCreature(oidParticipant);
+                CCreature* pParticipant = g_pAppBase->GetCampaign()->GetCreature(oidParticipant);
                 if (pParticipant && !pParticipant->GetStatus(STATUS_STUNNED) && !pParticipant->GetStatus(STATUS_KNOCKED_DOWN))
                 {
                     pParticipant->m_pCombatAI->Reset();

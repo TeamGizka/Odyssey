@@ -1033,7 +1033,7 @@ void CGuiJournal::OnQuestSelect(CGuiControl* pControl, long nParam)
         {
             CExoString sError;
             sError.Format("Could not find quest %s.  Bad label on button!", lsQuest.GetString(m_nGender).CStr());
-            g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, sError.CStr());
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sError.CStr());
             return;
         }
 

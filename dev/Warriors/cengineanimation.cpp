@@ -217,79 +217,79 @@ float CAnimateFloat::GetTheFloat()
     switch (m_nType)
     {
     case ENGINEANIMATION_TYPE_ACCUMULATION_RATIO:
-        return g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetRenderOptions()->GetAccumulationRatio();
+        return g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetAccumulationRatio();
     case ENGINEANIMATION_TYPE_FOG_NEAR:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetFogRange(fValue1, fValue2);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetFogRange(fValue1, fValue2);
         return fValue1;
     case ENGINEANIMATION_TYPE_FOG_FAR:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetFogRange(fValue1, fValue2);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetFogRange(fValue1, fValue2);
         return fValue2;
     case ENGINEANIMATION_TYPE_OCEAN_FRESNEL:
-        return g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanFresnel();
+        return g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanFresnel();
     case ENGINEANIMATION_TYPE_OCEAN_HEIGHT:
-        return g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanPlaneHeight();
+        return g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanPlaneHeight();
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_HEIGHT_1:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue1, fValue2, fValue3, fValue4);
         return fValue1;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_HEIGHT_2:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue1, fValue2, fValue3, fValue4);
         return fValue2;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_HEIGHT_3:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue1, fValue2, fValue3, fValue4);
         return fValue3;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_HEIGHT_4:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue1, fValue2, fValue3, fValue4);
         return fValue4;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_OFFSET_1:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue4);
         return fValue1;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_OFFSET_2:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue4);
         return fValue2;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_OFFSET_3:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue4);
         return fValue3;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_OFFSET_4:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue4);
         return fValue4;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_FREQ_1:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue4);
         return fValue1;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_FREQ_2:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue4);
         return fValue2;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_FREQ_3:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue4);
         return fValue3;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_FREQ_4:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue4);
         return fValue4;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_X_1:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue1, fValue2, fValue3, fValue4);
         return fValue1;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_X_2:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue1, fValue2, fValue3, fValue4);
         return fValue2;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_X_3:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue1, fValue2, fValue3, fValue4);
         return fValue3;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_X_4:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue1, fValue2, fValue3, fValue4);
         return fValue4;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_Y_1:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue1, fValue2, fValue3, fValue4);
         return fValue1;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_Y_2:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue1, fValue2, fValue3, fValue4);
         return fValue2;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_Y_3:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue1, fValue2, fValue3, fValue4);
         return fValue3;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_Y_4:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue1, fValue2, fValue3, fValue4);
         return fValue4;
     case ENGINEANIMATION_TYPE_PIXEL_FLARE_MAX_SCALE:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&fValue1, &fValue2, &fValue3, &fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&fValue1, &fValue2, &fValue3, &fValue4);
         return fValue4;
     default:
         EXOWARNING(FALSE, "Possible invalid Float Identifier in CAnimateFloat!");
@@ -342,105 +342,105 @@ void CAnimateFloat::SetTheFloat(float fValue)
     switch (m_nType)
     {
     case ENGINEANIMATION_TYPE_ACCUMULATION_RATIO:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetRenderOptions()->SetAccumulationRatio(fValue);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->SetAccumulationRatio(fValue);
         break;
     case ENGINEANIMATION_TYPE_FOG_NEAR:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetFogRange(fValue1, fValue2);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetFogRange(fValue, fValue2);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetFogRange(fValue1, fValue2);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetFogRange(fValue, fValue2);
         break;
     case ENGINEANIMATION_TYPE_FOG_FAR:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetFogRange(fValue1, fValue2);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetFogRange(fValue1, fValue);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetFogRange(fValue1, fValue2);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetFogRange(fValue1, fValue);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_FRESNEL:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanFresnel(fValue);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanFresnel(fValue);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_HEIGHT:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanPlaneHeight(fValue);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanPlaneHeight(fValue);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_HEIGHT_1:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveHeights(fValue, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveHeights(fValue, fValue2, fValue3, fValue4);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_HEIGHT_2:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveHeights(fValue1, fValue, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveHeights(fValue1, fValue, fValue3, fValue4);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_HEIGHT_3:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveHeights(fValue1, fValue2, fValue, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveHeights(fValue1, fValue2, fValue, fValue4);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_HEIGHT_4:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveHeights(fValue1, fValue2, fValue3, fValue);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveHeights(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveHeights(fValue1, fValue2, fValue3, fValue);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_OFFSET_1:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveOffsets(fValue, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveOffsets(fValue, fValue2, fValue3, fValue4);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_OFFSET_2:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveOffsets(fValue1, fValue, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveOffsets(fValue1, fValue, fValue3, fValue4);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_OFFSET_3:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveOffsets(fValue1, fValue2, fValue, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveOffsets(fValue1, fValue2, fValue, fValue4);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_OFFSET_4:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveOffsets(fValue1, fValue2, fValue3, fValue);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_FREQ_1:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveFreqs(fValue, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveFreqs(fValue, fValue2, fValue3, fValue4);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_FREQ_2:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveFreqs(fValue1, fValue, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveFreqs(fValue1, fValue, fValue3, fValue4);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_FREQ_3:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveFreqs(fValue1, fValue2, fValue, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveFreqs(fValue1, fValue2, fValue, fValue4);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_FREQ_4:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveFreqs(fValue1, fValue2, fValue3, fValue);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_X_1:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveDirX(fValue, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveDirX(fValue, fValue2, fValue3, fValue4);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_X_2:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveDirX(fValue1, fValue, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveDirX(fValue1, fValue, fValue3, fValue4);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_X_3:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveDirX(fValue1, fValue2, fValue, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveDirX(fValue1, fValue2, fValue, fValue4);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_X_4:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveDirX(fValue1, fValue2, fValue3, fValue);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirX(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveDirX(fValue1, fValue2, fValue3, fValue);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_Y_1:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveDirY(fValue, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveDirY(fValue, fValue2, fValue3, fValue4);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_Y_2:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveDirY(fValue1, fValue, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveDirY(fValue1, fValue, fValue3, fValue4);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_Y_3:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveDirY(fValue1, fValue2, fValue, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveDirY(fValue1, fValue2, fValue, fValue4);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_DIR_Y_4:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue1, fValue2, fValue3, fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanWaveDirY(fValue1, fValue2, fValue3, fValue);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanWaveDirY(fValue1, fValue2, fValue3, fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanWaveDirY(fValue1, fValue2, fValue3, fValue);
         break;
     case ENGINEANIMATION_TYPE_PIXEL_FLARE_MAX_SCALE:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&fValue1, &fValue2, &fValue3, &fValue4);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetRenderOptions()->SetPixelFlareThreshhold(fValue1, fValue2, fValue3, fValue);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&fValue1, &fValue2, &fValue3, &fValue4);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->SetPixelFlareThreshhold(fValue1, fValue2, fValue3, fValue);
         break;
     default:
         EXOWARNING(m_nType <= ENGINEANIMATION_TYPE_OCEAN_HEIGHT, "Possible invalid Float Identifier in CAnimateFloat!");
@@ -591,13 +591,13 @@ Vector CAnimateVector::GetTheVector()
     switch (m_nType)
     {
     case ENGINEANIMATION_TYPE_FOG_COLOUR:
-        vValue = g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetFogColor();
+        vValue = g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetFogColor();
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_CLIP:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetOceanClip(vValue.m_fX, vValue.m_fY);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetOceanClip(vValue.m_fX, vValue.m_fY);
         break;
     case ENGINEANIMATION_TYPE_PIXEL_FLARE_THRESHOLD:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vValue.m_fX, &vValue.m_fY, &vValue.m_fZ, &fMaxScale);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vValue.m_fX, &vValue.m_fY, &vValue.m_fZ, &fMaxScale);
         break;
     case ENGINEANIMATION_TYPE_WIND_DIRECTION:
         vValue = AurGetGlobalWind();
@@ -635,14 +635,14 @@ void CAnimateVector::SetTheVector(Vector& vValue)
     switch (m_nType)
     {
     case ENGINEANIMATION_TYPE_FOG_COLOUR:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetFogColor(vValue);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetFogColor(vValue);
         break;
     case ENGINEANIMATION_TYPE_OCEAN_WAVE_CLIP:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->SetOceanClip(vValue.m_fX, vValue.m_fY);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->SetOceanClip(vValue.m_fX, vValue.m_fY);
         break;
     case ENGINEANIMATION_TYPE_PIXEL_FLARE_THRESHOLD:
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vCurrent.m_fX, &vCurrent.m_fY, &vCurrent.m_fZ, &fMaxScale);
-        g_pAppBase->m_pCampaign->GetActiveArea()->GetScene()->GetRenderOptions()->SetPixelFlareThreshhold(vValue.m_fX, vValue.m_fY, vValue.m_fZ, fMaxScale);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->GetPixelFlareThreshhold(&vCurrent.m_fX, &vCurrent.m_fY, &vCurrent.m_fZ, &fMaxScale);
+        g_pAppBase->GetCampaign()->GetActiveArea()->GetScene()->GetRenderOptions()->SetPixelFlareThreshhold(vValue.m_fX, vValue.m_fY, vValue.m_fZ, fMaxScale);
         break;
     case ENGINEANIMATION_TYPE_WIND_DIRECTION:
         AurSetGlobalWind(vValue);
@@ -755,7 +755,7 @@ CAnimateVector::CAnimateVector(unsigned short nType, Vector& vNewValue, float fT
 // PC 0x00455CE0
 void CEngineAnimation::AddToCurrentArea()
 {
-    CArea* pArea = g_pAppBase->m_pCampaign->GetActiveArea();
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
 
     for (int i = 0; i < pArea->m_lEngineAnimations.num; i++)
     {

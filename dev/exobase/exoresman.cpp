@@ -922,7 +922,7 @@ CResRef CResRef::operator=(char* pString)
             {
                 CExoString sMessage;
                 sMessage.Format("String (%s) passed into CResRef is being truncated", pString);
-                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, sMessage.CStr());
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sMessage.CStr());
                 break;
             }
 
@@ -2571,7 +2571,7 @@ int CExoResMan::GetResourceImageFileState(const CExoString& sFileName)
 
     CExoString sMessage;
     sMessage.Format("Mystery Rim State for rim: %s", sFileName.CStr());
-    g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, sMessage.CStr());
+    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sMessage.CStr());
 
     return -1;
 }
@@ -4171,7 +4171,7 @@ int CExoResMan::RemoveKeyTable(const CExoString& sFileName, unsigned int nType)
     //
     //
     //
-    g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, (CExoString("CExoResMan::RemoveKeyTable(): Key Table Not Found ") + sFileName).CStr());
+    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, (CExoString("CExoResMan::RemoveKeyTable(): Key Table Not Found ") + sFileName).CStr());
 
     return 0;
 }

@@ -14,9 +14,9 @@ extern CExoBase* g_pExoBase;
 //  Checked in the release build too: a failed test reports the line and file
 //  through CExoDebug::Assert.
 ///////////////////////////////////////////////////////////////////////////////
-#define EXOASSERT(x) if (!(x)) g_pExoBase->m_pExoDebug->Assert(__LINE__, __FILE__, NULL)
-#define EXOASSERTMSG(x, msg) if (!(x)) g_pExoBase->m_pExoDebug->Assert(__LINE__, __FILE__, msg)
-#define EXOWARNING(x, msg) if (!(x)) g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, msg)
+#define EXOASSERT(x) if (!(x)) g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, NULL)
+#define EXOASSERTMSG(x, msg) if (!(x)) g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, msg)
+#define EXOWARNING(x, msg) if (!(x)) g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, msg)
 ///////////////////////////////////////////////////////////////////////////////
 //  CExoString
 ///////////////////////////////////////////////////////////////////////////////
@@ -2166,6 +2166,7 @@ public:
     unsigned short GetResTypeFromExtension(const CExoString& sExtension);
     void LoadAliases(CIniParser& iniFile);
     int Random() { unsigned long nSeed = m_nRandomSeed * 22695477 + 1; m_nRandomSeed = nSeed; return (nSeed >> 16) & 0x7FFF; }
+    CExoDebug* GetExoDebug() { return m_pExoDebug; }
     CExoIni* m_pExoIni;
     CExoTimers* m_pExoTimers;
     CExoDebug* m_pExoDebug;
