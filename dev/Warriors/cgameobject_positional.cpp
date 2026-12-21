@@ -11,7 +11,7 @@
 #include "carea.h"
 
 // The height an area gives for a place without ground
-#define AREA_NO_HEIGHT      -1000.0f
+#define AREA_NO_HEIGHT      -9.0f
 
 // PC 0x004E26C0
 CGameObject_Positional::CGameObject_Positional()

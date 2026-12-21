@@ -28,6 +28,11 @@
 // The area in which no object has a room
 #define AREA_TAG_CUTSCENE               "j00p_cutscene"
 
+// What an action of a creature tells the queue
+const int CCreature::ACTION_IN_PROGRESS = 1;
+const int CCreature::ACTION_COMPLETE = 2;
+const int CCreature::ACTION_FAILED = 3;
+
 // PC 0x004D8030
 CGameObject::CGameObject()
 {
@@ -392,11 +397,6 @@ void CGameObject::DetermineRoom()
 //
 //
 
-//
-//
-//
-//
-//
 //
 //
 //

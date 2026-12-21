@@ -2690,6 +2690,30 @@ CGem* CPlayerCreature::GetGemFromRepository(int nGemId)
     return NULL;
 }
 
+// PC 0x004EBBA0
+BOOL CPlayerCreature::CanEquipGem(int nGemId)
+{
+    BOOL bCanEquip = FALSE;
+    CGem* pGem = GetGemFromRepository(nGemId);
+    if (pGem && m_nAlignment >= pGem->m_nMinAlignment && m_nAlignment <= pGem->m_nMaxAlignment)
+    {
+        bCanEquip = TRUE;
+    }
+    return bCanEquip;
+}
+
+// PC 0x004EBBD0
+int CPlayerCreature::GetGemAlignmentStrRef(int nGemId)
+{
+    int nStrRef = 0;
+    CGem* pGem = GetGemFromRepository(nGemId);
+    if (pGem)
+    {
+        nStrRef = pGem->m_nAlignmentStrRef;
+    }
+    return nStrRef;
+}
+
 // PC 0x004EB8E0
 int CPlayerCreature::GetIndexOfFirstGemFromRepository(int nGemId)
 {
@@ -2875,30 +2899,6 @@ void CPlayerCreature::SetHenchmanState(int nHenchman, int nType, int nState)
 
 // TODO 0x004F1C30 CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char, unsigned char, CObjectId, CObjectId, int)
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

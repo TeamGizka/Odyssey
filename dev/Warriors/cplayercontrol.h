@@ -2,46 +2,102 @@
 #define _CPLAYERCONTROL_H_
 
 #include "exobase.h"
+#include "../Math3D/math3d.h"
+#include "cobjectid.h"
 
 class CPlayerControlCamRelative;
-class CObjectId;
+class CCreature;
 class CAurCamera;
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CPlayerControl
 //
-//  Moves the player with the stick: the declaration the combat needs.
+//  Moves the player with the stick (16 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 
 class CPlayerControl
 {
 public:
-    virtual ~CPlayerControl();
-    virtual int Control(float fTime) = 0;
+    CPlayerControl() { m_pPlayer = NULL; m_pCamera = NULL; m_bEnabled = FALSE; }
+
+    // PC 0x00611410
+    virtual void SetPlayer(CCreature* pPlayer) { m_pPlayer = pPlayer; }
+    // PC 0x00527F80
+    virtual CCreature* GetPlayer() { return m_pPlayer; }
     virtual CPlayerControlCamRelative* AsCPlayerControlCamRelative() { return NULL; }
-    virtual void UpDown(float fValue) = 0;
-    virtual void LeftRight(float fValue) = 0;
+    virtual void UpDown(float fValue) {}
+    virtual void LeftRight(float fValue) {}
+    virtual void Stop() {}
+    virtual void Turn(float fValue) {}
+    virtual void Look(float fValue) {}
+    virtual int Control(float fTime) = 0;
     void SetEnabled(int bEnabled);
+
+    CCreature* m_pPlayer;                   // +4
+    CAurCamera* m_pCamera;                  // +8
+    int m_bEnabled;                         // +12
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CPlayerMoveState
+//
+//  Velocity and position of the player, the two halves of a Runge-Kutta step
+//  (24 bytes).
+///////////////////////////////////////////////////////////////////////////////
+
+class CPlayerMoveState
+{
+public:
+    CPlayerMoveState() { m_vVelocity = m_vPosition = Vector(); }
+    CPlayerMoveState(Vector vVelocity, Vector vPosition);
+
+    Vector m_vVelocity;                     // +0
+    Vector m_vPosition;                     // +12
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CPlayerControlCamRelative
 //
-//  Moves the player relative to the camera.
+//  Moves the player relative to the camera (164 bytes).
 ///////////////////////////////////////////////////////////////////////////////
 
 class CPlayerControlCamRelative : public CPlayerControl
 {
 public:
     CPlayerControlCamRelative(const CObjectId& oidPlayer, CAurCamera* pCamera);
-    virtual ~CPlayerControlCamRelative();
-    virtual int Control(float fTime);
-    virtual void UpDown(float fValue);
-    virtual void LeftRight(float fValue);
 
-    unsigned char m_pReserved4[20];         // +4, not named yet
+    // PC 0x0043F350
+    virtual CPlayerControlCamRelative* AsCPlayerControlCamRelative() { return this; }
+    virtual void UpDown(float fValue);
+    // PC 0x0051B5A0
+    virtual void LeftRight(float fValue) { m_fLeftRight = fValue; }
+    virtual int Control(float fTime);
+    virtual void SetMaxSpeed(float fMaxSpeed);
+    virtual void SetPlayer(CObjectId oidPlayer);
+
+    void Clean();
+    float GetMaxSpeed();
+    float GetMaxAcceleration();
+    Vector GetAcceleration(const Vector& vVelocity, const Vector& vDirection);
+    int ControlExplore(float fTime);
+
+    float m_fUpDown;                        // +16, the input of the frame
+    float m_fLeftRight;                     // +20
     int m_nReserved24;                      // +24, not named yet
-    unsigned char m_pReserved28[136];       // +28, not named yet
+    float m_fReserved28;                    // +28, not named yet
+    float m_fReserved32;                    // +32, not named yet
+    Vector m_vDirection;                    // +36, name inferred: where the stick points in the world
+    Vector m_vReserved48;                   // +48, not named yet
+    float m_fTurnSpeed;                     // +60, degrees a second
+    int m_nReserved64;                      // +64, not named yet
+    CPlayerMoveState m_cState;              // +68
+    CPlayerMoveState m_cLastState;          // +92
+    Vector m_vReserved116;                  // +116, not named yet
+    CObjectId m_oidPlayer;                  // +128
+    Vector m_vReserved132;                  // +132, not named yet
+    Vector m_vReserved144;                  // +144, not named yet
+    float m_fReserved156;                   // +156, not named yet
+    float m_fReserved160;                   // +160, not named yet
 };
 
 #endif

@@ -40,8 +40,7 @@ CVisualEffect* CGameObject_VisualEffects::CreateAmpEffect(int nAmp)
     {
         float fBlendTime = 0.0f;
         pTable->GetFLOATEntry(nAmp, "BlendTime", &fBlendTime);
-        CResRef cFile(sFile);
-        CAmpEffect::Create(cFile, fBlendTime);
+        CAmpEffect::Create(CResRef(sFile), fBlendTime);
     }
     return (CVisualEffect*)TRUE;
 }

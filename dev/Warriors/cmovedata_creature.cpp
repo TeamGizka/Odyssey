@@ -37,9 +37,9 @@
 #define MATERIAL_MASK_PLAYER            4
 #define MATERIAL_MASK_NONBLOCKING_PLAYER 3
 
-float g_fCombatRunDelay = 0.0f;
-int g_nLastCombatMoveDirection = 0;
-float g_fTimeInCombatDirectionForward = 0.0f;
+float g_fCombatRunDelay = 0.2f;
+int g_nLastCombatMoveDirection = -1;
+float g_fTimeInCombatDirectionForward = 0.2f;
 float g_fLastEightWayAngle;
 
 // PC 0x0045BFD0

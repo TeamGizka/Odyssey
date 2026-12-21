@@ -348,7 +348,7 @@ public:
     int AddMoveToPointAction(unsigned short, Vector, unsigned long, int, float, float, int, int);
     int AddMoveToPointActionToFront(unsigned short, Vector, unsigned long, int, float, float, int, int);
     int AddPathfindingWaitActionToFront(unsigned short);
-    int AIActionCastSpell(CAIActionNode*);
+    int AIActionCastSpell(CAIActionNode*); static const int ACTION_IN_PROGRESS; static const int ACTION_COMPLETE; static const int ACTION_FAILED;
     int AIActionSetFacing(CAIActionNode*);
     int AIActionChangeFacingPoint(CAIActionNode*);
     int AIActionCheckMoveAwayFromLocation(CAIActionNode*);

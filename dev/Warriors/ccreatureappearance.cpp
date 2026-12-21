@@ -20,7 +20,7 @@
 #define APPEARANCE_NONE     0xFFFF
 
 // The heights of a creature: a model without a head bone counts as this tall
-#define DEFAULT_CREATURE_HEIGHT     2.0f
+#define DEFAULT_CREATURE_HEIGHT     1.5f
 
 //
 //
@@ -153,7 +153,7 @@ float CCreatureAppearance::GetHeight()
 BOOL CCreatureAppearance::CreateSpawnCrust(int nAppearance)
 {
     int nSpawnCrust = -1;
-    C2DA* pAppearanceTable = g_pRules->Get2DArrays()->Get2DA(TWODA_APPEARANCE);
+    C2DA* pAppearanceTable = g_pRules->Get2DArrays()->GetAppearanceTable();
     if (pAppearanceTable && m_pAnimBase)
     {
         if (!pAppearanceTable->GetINTEntry(nAppearance, "SpawnCrust", &nSpawnCrust))
