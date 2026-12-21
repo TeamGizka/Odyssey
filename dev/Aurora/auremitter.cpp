@@ -11,6 +11,11 @@
 #include "aurvertexprog.h"
 #include "Lti/Dx9_State.h"
 
+extern bool g_LogRenderPaths;
+extern bool g_bNeedDistortion;
+
+
+
 int totalparticles = 0;
 int totalemitters = 0;
 int totalanimatedparticles = 0;
@@ -29,6 +34,9 @@ List<Particle*> PartEmitter::cm_lstToBeDeletedParticles;
 #define EMITTER_MIN_DEAD_PARTICLES 100
 #define EMITTER_MAX_DEAD_PARTICLES 1000
 #define EMITTER_DEAD_POOL_SHRINK_SIZE 500
+#define EMITTER_BOUNCE_FRICTION 0.75f
+#define EMITTER_SETTLED_SPEED_SQUARED 0.5f
+#define EMITTER_SETTLED_OFFSET 0.02f
 
 CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 
@@ -377,6 +385,15 @@ int PartEmitter::GetRenderType(const char* sRender)
     return InvalidRenderMode;
 }
 
+// PC 0x00630880
+void PartEmitter::moveParticleInherit(Particle* pParticle)
+{
+    Quaternion qRotation = m_qOrientation * -m_qLastOrientation;
+    pParticle->m_vOrigin = qRotation * (pParticle->m_vOrigin - m_vLastOrigin) + m_vOrigin;
+    pParticle->m_vPosition = qRotation * (pParticle->m_vPosition - m_vLastOrigin) + m_vOrigin;
+    pParticle->m_vVelocity = qRotation * pParticle->m_vVelocity;
+}
+
 // PC 0x00630DA0
 void PartEmitter::moveParticleInheritPart(Particle* pParticle)
 {
@@ -440,6 +457,250 @@ int PartEmitter::GetPreviousParticleFrame(int nFrame)
     return -1;
 }
 
+// PC 0x00630FB0
+void PartEmitter::InterpolateRenderedVariables(Particle* pParticle, int nIndex, float fObjectScale, Vector& vColor,
+                                               float& fAlpha, float& fXSize, float& fYSize, bool bSplat)
+{
+    if (m_fLifeTime > 0.0f)
+    {
+        float fAge;
+        if (m_nUpdateMode == UPDATE_LIGHTNING)
+        {
+            float fCount = (float)m_lstActive.m_nCount;
+            fAge = (float)nIndex / fCount;
+        }
+        else
+        {
+            fAge = pParticle->m_fAge / m_fLifeTime;
+        }
+
+        if (fAge < m_fPercentStart)
+        {
+            vColor = m_vColorStart;
+            fAlpha = m_fAlphaStart;
+            fXSize = m_fXSizeStart;
+            if (m_fYSizeStart != 0.0f)
+            {
+                fYSize = m_fYSizeStart;
+            }
+            else
+            {
+                fYSize = fXSize;
+            }
+        }
+        else if (fAge < m_fPercentMid)
+        {
+            float fT = (fAge - m_fPercentStart) / (m_fPercentMid - m_fPercentStart);
+            vColor.m_fX = (1.0f - fT) * m_vColorStart.m_fX + fT * m_vColorMid.m_fX;
+            vColor.m_fY = (1.0f - fT) * m_vColorStart.m_fY + fT * m_vColorMid.m_fY;
+            vColor.m_fZ = (1.0f - fT) * m_vColorStart.m_fZ + fT * m_vColorMid.m_fZ;
+            fAlpha = (1.0f - fT) * m_fAlphaStart + fT * m_fAlphaMid;
+            fXSize = (1.0f - fT) * m_fXSizeStart + fT * m_fXSizeMid;
+            if (m_fYSizeStart == 0.0f && m_fYSizeMid == 0.0f)
+            {
+                fYSize = fXSize;
+            }
+            else
+            {
+                fYSize = fT * m_fYSizeMid + (1.0f - fT) * m_fYSizeStart;
+            }
+        }
+        else if (fAge < m_fPercentEnd)
+        {
+            float fT = (fAge - m_fPercentMid) / (m_fPercentEnd - m_fPercentMid);
+            vColor.m_fX = (1.0f - fT) * m_vColorMid.m_fX + fT * m_vColorEnd.m_fX;
+            vColor.m_fY = (1.0f - fT) * m_vColorMid.m_fY + fT * m_vColorEnd.m_fY;
+            vColor.m_fZ = (1.0f - fT) * m_vColorMid.m_fZ + fT * m_vColorEnd.m_fZ;
+            fAlpha = (1.0f - fT) * m_fAlphaMid + fT * m_fAlphaEnd;
+            fXSize = (1.0f - fT) * m_fXSizeMid + fT * m_fXSizeEnd;
+            if (m_fYSizeMid == 0.0f && m_fYSizeEnd == 0.0f)
+            {
+                fYSize = fXSize;
+            }
+            else
+            {
+                fYSize = fT * m_fYSizeEnd + (1.0f - fT) * m_fYSizeMid;
+            }
+        }
+        else
+        {
+            vColor = m_vColorEnd;
+            fAlpha = m_fAlphaEnd;
+            fXSize = m_fXSizeEnd;
+            if (m_fYSizeEnd != 0.0f)
+            {
+                fYSize = m_fYSizeEnd;
+            }
+            else
+            {
+                fYSize = fXSize;
+            }
+        }
+    }
+    else
+    {
+        vColor = m_vColorStart;
+        fAlpha = m_fAlphaStart;
+        fXSize = m_fXSizeStart;
+        if (m_fYSizeStart == 0.0f && m_fYSizeMid == 0.0f && m_fYSizeEnd == 0.0f)
+        {
+            fYSize = fXSize;
+        }
+        else
+        {
+            fYSize = m_fYSizeStart;
+        }
+    }
+
+    vColor.m_fX = vColor.m_fX < 0.0f ? 0.0f : (vColor.m_fX > 1.0f ? 1.0f : vColor.m_fX);
+    vColor.m_fY = vColor.m_fY < 0.0f ? 0.0f : (vColor.m_fY > 1.0f ? 1.0f : vColor.m_fY);
+    vColor.m_fZ = vColor.m_fZ < 0.0f ? 0.0f : (vColor.m_fZ > 1.0f ? 1.0f : vColor.m_fZ);
+    fAlpha = fAlpha < 0.0f ? 0.0f : (fAlpha > 1.0f ? 1.0f : fAlpha);
+
+    if (bSplat)
+    {
+        if (pParticle->m_bSettled)
+        {
+            fXSize = m_fXSizeEnd;
+            if (m_fYSizeEnd != 0.0f)
+            {
+                fYSize = m_fYSizeEnd;
+            }
+            else
+            {
+                fYSize = fXSize;
+            }
+        }
+        else
+        {
+            fXSize = m_fXSizeStart;
+            if (m_fYSizeStart != 0.0f)
+            {
+                fYSize = m_fYSizeStart;
+            }
+            else
+            {
+                fYSize = fXSize;
+            }
+        }
+    }
+}
+
+// PC 0x00631400
+void PartEmitter::GetRenderTypeNormal(Vector& vNormal, Quaternion& qOrientation, Vector& vUp)
+{
+    if (m_nRenderMode == NORMAL)
+    {
+        vNormal = CurrentCamera->Gob::m_qOrientation.zdir();
+        qOrientation = CurrentCamera->Gob::m_qOrientation;
+    }
+    else if (m_nRenderMode == WorldZ)
+    {
+        vNormal = zaxis;
+        qOrientation = Quaternion(1.0f, 0.0f, 0.0f, 0.0f);
+    }
+    else if (m_nRenderMode == LocalZ)
+    {
+        vNormal = m_qOrientation.zdir();
+        qOrientation = m_qOrientation;
+    }
+    else if (m_nRenderMode == Aligned)
+    {
+        vNormal = CurrentCamera->Gob::m_qOrientation.zdir();
+        qOrientation = CurrentCamera->Gob::m_qOrientation;
+        if (qOrientation.ydir() * zaxis >= 0.0f)
+        {
+            vUp = zaxis;
+        }
+        else
+        {
+            vUp = -zaxis;
+        }
+    }
+}
+
+// PC 0x00631670
+void PartEmitter::GetParticleAxes(Vector& vXAxis, Vector& vYAxis, const Particle* pParticle, const Vector& vUp,
+                                  const Vector& vNormal, const Quaternion& qOrientation)
+{
+    if (m_nRenderMode == AlignedToParticleDir)
+    {
+        vXAxis = pParticle->m_qOrientation.xdir();
+        vYAxis = pParticle->m_qOrientation.zdir();
+    }
+    else if (m_nRenderMode == Aligned)
+    {
+        vYAxis = vUp;
+        vXAxis = normalize(cross(vYAxis, vNormal));
+        if (vXAxis.IsZero())
+        {
+            vXAxis = xaxis;
+        }
+    }
+    else
+    {
+        const Vector* pAxis;
+        float fX;
+        float fY;
+        float fZ;
+        if (pParticle->m_bSettled && static_cast<MdlNodeEmitter*>(m_pNode)->IsSplat())
+        {
+            pAxis = &pParticle->m_vHeading;
+            const Quaternion& q = pParticle->m_qOrientation;
+            fX = 1.0f - 2.0f * (q.m_fY * q.m_fY + q.m_fZ * q.m_fZ);
+            fY = 2.0f * (q.m_fX * q.m_fY + q.m_fW * q.m_fZ);
+            fZ = 2.0f * (q.m_fX * q.m_fZ - q.m_fW * q.m_fY);
+        }
+        else
+        {
+            const Quaternion& q = qOrientation;
+            fX = 1.0f - 2.0f * (q.m_fY * q.m_fY + q.m_fZ * q.m_fZ);
+            fY = 2.0f * (q.m_fX * q.m_fY + q.m_fW * q.m_fZ);
+            fZ = 2.0f * (q.m_fX * q.m_fZ - q.m_fW * q.m_fY);
+            pAxis = &vNormal;
+        }
+
+        float fSin = sin(pParticle->m_fRotation);
+        float fOneMinusCos = 1.0f - cos(pParticle->m_fRotation);
+        float fXY = pAxis->m_fX * pAxis->m_fY * fOneMinusCos;
+        float fXZ = fOneMinusCos * pAxis->m_fX * pAxis->m_fZ;
+        float fYZ = fOneMinusCos * pAxis->m_fY * pAxis->m_fZ;
+        float fSinX = fSin * pAxis->m_fX;
+        float fSinY = fSin * pAxis->m_fY;
+        float fSinZ = fSin * pAxis->m_fZ;
+        vXAxis.m_fX = ((pAxis->m_fX * pAxis->m_fX - 1.0f) * fOneMinusCos + 1.0f) * fX + (fXY - fSinZ) * fY +
+                      (fSinY + fXZ) * fZ;
+        vXAxis.m_fY = ((pAxis->m_fY * pAxis->m_fY - 1.0f) * fOneMinusCos + 1.0f) * fY + (fYZ - fSinX) * fZ +
+                      (fSinZ + fXY) * fX;
+        vXAxis.m_fZ = ((pAxis->m_fZ * pAxis->m_fZ - 1.0f) * fOneMinusCos + 1.0f) * fZ + (fXZ - fSinY) * fX +
+                      (fSinX + fYZ) * fY;
+        vYAxis.m_fX = vXAxis.m_fZ * pAxis->m_fY - vXAxis.m_fY * pAxis->m_fZ;
+        vYAxis.m_fY = vXAxis.m_fX * pAxis->m_fZ - pAxis->m_fX * vXAxis.m_fZ;
+        vYAxis.m_fZ = pAxis->m_fX * vXAxis.m_fY - vXAxis.m_fX * pAxis->m_fY;
+    }
+}
+
+// PC 0x006320E0
+void PartEmitter::GetMotionBlurredParticleAxes(Vector& vXAxis, Vector& vYAxis, const Vector& vTravel,
+                                               const Vector& vCameraX, const Vector& vCameraY)
+{
+    float fTravelX = vTravel * vCameraX;
+    float fTravelY = vCameraY * vTravel;
+    float fLength = sqrt(fTravelY * fTravelY + fTravelX * fTravelX);
+    if (fLength > 0.0)
+    {
+        fTravelX *= 1.0f / fLength;
+        fTravelY *= 1.0f / fLength;
+        vYAxis = fTravelX * vCameraX + fTravelY * vCameraY;
+        vXAxis = fTravelY * vCameraX - fTravelX * vCameraY;
+    }
+    else
+    {
+        vYAxis = vCameraY;
+        vXAxis = vCameraX;
+    }
+}
+
 // PC 0x00632260
 void PartEmitter::StartEmitterLayer()
 {
@@ -462,6 +723,99 @@ void PartEmitter::StopEmitterLayer()
     D3DRender::Enable(Aurora::ENABLE_LIGHTING);
 }
 
+inline bool PartEmitter::IsTwoSided(MdlNodeEmitter* pNode)
+{
+    switch (m_nRenderMode)
+    {
+        case NORMAL:
+        case Linked:
+        case Aligned:
+        case AlignedToParticleDir:
+        case MotionBlurred:
+            return true;
+        default:
+            return pNode->m_nTwoSidedTex != 0;
+    }
+}
+
+// PC 0x006323F0
+void PartEmitter::SetupRenderProperties(bool* pbRestore)
+{
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    *pbRestore = false;
+    bool bDisableFog = !((Model*)m_pNode->m_pModel)->m_bModelOptionEnabled;
+    if (g_LogRenderPaths)
+    {
+        D3DRender::SaveTextureToFile(m_EmitterMaterial.m_pTexture0);
+    }
+    m_EmitterMaterial.BindTexture0();
+    m_EmitterMaterial.SetBlendingMode();
+    D3DRender::SetDepthMask(FALSE);
+    if (IsTwoSided(pNode))
+    {
+        D3DRender::SetPolygonRenderMode(0, Aurora::FILL_SOLID);
+        D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
+    }
+    if (m_nBlendMode == BLEND_NORMAL)
+    {
+        D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+    }
+    else if (m_nBlendMode == BLEND_PUNCH_THROUGH)
+    {
+        D3DRender::Disable(Aurora::ENABLE_BLEND);
+        D3DRender::Enable(Aurora::ENABLE_ALPHA_TEST);
+    }
+    else if (m_nBlendMode == BLEND_OTHER)
+    {
+        D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE);
+        bDisableFog = true;
+    }
+    D3DRender::PushCurrentMatrix();
+    D3DRender::SetTextureParameteri(Aurora::TEXPARAM_TARGET_2D, Aurora::TEXPARAM_WRAP_S,
+                                    Aurora::TEXPARAM_CLAMP_TO_EDGE);
+    D3DRender::SetTextureParameteri(Aurora::TEXPARAM_TARGET_2D, Aurora::TEXPARAM_WRAP_T,
+                                    Aurora::TEXPARAM_CLAMP_TO_EDGE);
+    if (pNode->IsDistortion())
+    {
+        Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, 0);
+        D3DRender::SetStencilFunc(Aurora::CMP_GREATER, 1, 1);
+        D3DRender::SetStencilOp(Aurora::STENCIL_KEEP, Aurora::STENCIL_KEEP, Aurora::STENCIL_REPLACE);
+        D3DRender::SetStencilMask(1);
+        D3DRender::Enable(Aurora::ENABLE_STENCIL_TEST);
+        g_bNeedDistortion = true;
+    }
+    if (bDisableFog)
+    {
+        *pbRestore = D3DRender::IsEnabled(Aurora::ENABLE_FOG) != 0;
+        D3DRender::Disable(Aurora::ENABLE_FOG);
+    }
+}
+
+// PC 0x00632740
+void PartEmitter::RestoreRenderProperties(bool bRestore)
+{
+    D3DRender::PopCurrentMatrix();
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    m_EmitterMaterial.UnSetBlendingMode();
+    D3DRender::SetPolygonRenderMode(0, Aurora::FILL_SOLID);
+    D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
+    if (m_nBlendMode == BLEND_PUNCH_THROUGH)
+    {
+        D3DRender::Enable(Aurora::ENABLE_BLEND);
+        D3DRender::Disable(Aurora::ENABLE_ALPHA_TEST);
+    }
+    if (bRestore)
+    {
+        D3DRender::Enable(Aurora::ENABLE_FOG);
+    }
+    if (pNode->IsDistortion())
+    {
+        Dx9State::SetRenderState(D3DRS_COLORWRITEENABLE, 15);
+        D3DRender::SetStencilMask(0);
+        D3DRender::Disable(Aurora::ENABLE_STENCIL_TEST);
+    }
+}
+
 // PC 0x00632960
 void PartEmitter::chkRandom(Particle* pParticle)
 {
@@ -479,6 +833,53 @@ void PartEmitter::chkRandom(Particle* pParticle)
 RenderParticle::RenderParticle()
 {
     m_bBoundsValid = false;
+}
+
+// PC 0x00632B50
+void RenderParticle::ISRDoPreRendering(Scene* pScene, float fDistance)
+{
+    if (!m_bBoundsValid)
+    {
+        Vector vCorner0(m_aVertices[0].position[0], m_aVertices[0].position[1], m_aVertices[0].position[2]);
+        Vector vCorner1(m_aVertices[1].position[0], m_aVertices[1].position[1], m_aVertices[1].position[2]);
+        Vector vCorner2(m_aVertices[2].position[0], m_aVertices[2].position[1], m_aVertices[2].position[2]);
+        Vector vCorner3(m_aVertices[3].position[0], m_aVertices[3].position[1], m_aVertices[3].position[2]);
+        m_vMinimum = vCorner0;
+        m_vMaximum = vCorner1;
+        m_vMinimum = VectorMin(m_vMinimum, vCorner1);
+        m_vMaximum = VectorMax(m_vMaximum, vCorner1);
+        m_vMinimum = VectorMin(m_vMinimum, vCorner2);
+        m_vMaximum = VectorMax(m_vMaximum, vCorner2);
+        m_vMinimum = VectorMin(m_vMinimum, vCorner3);
+        m_vMaximum = VectorMax(m_vMaximum, vCorner3);
+        if (CurrentCamera == 0)
+        {
+            m_fDistance = 0.0f;
+        }
+        else
+        {
+            Vector vLookDir = CurrentCamera->GetLookDir();
+            float fCorner0 = (vCorner0 - CurrentCamera->Gob::m_vPosition) * vLookDir;
+            float fCorner1 = (vCorner1 - CurrentCamera->Gob::m_vPosition) * vLookDir;
+            float fCorner2 = (vCorner2 - CurrentCamera->Gob::m_vPosition) * vLookDir;
+            float fCorner3 = (vCorner3 - CurrentCamera->Gob::m_vPosition) * vLookDir;
+            if (fCorner0 * fCorner1 > 0.0f && fCorner1 * fCorner2 > 0.0f && fCorner2 * fCorner3 > 0.0f)
+            {
+                m_fDistance = fabs(fCorner0);
+                float fDistance1 = fabs(fCorner1);
+                m_fDistance = __min(m_fDistance, fDistance1);
+                float fDistance2 = fabs(fCorner2);
+                m_fDistance = __min(m_fDistance, fDistance2);
+                float fDistance3 = fabs(fCorner3);
+                m_fDistance = __min(m_fDistance, fDistance3);
+            }
+            else
+            {
+                m_fDistance = 0.0f;
+            }
+        }
+        m_bBoundsValid = true;
+    }
 }
 
 // PC 0x00632E80
@@ -505,6 +906,25 @@ void RenderParticle::ISRRender(Scene* pScene)
 float RenderParticle::ISRGetDistance()
 {
     return m_fDistance;
+}
+
+// PC 0x00632F20
+void RenderParticle::GetSphere(Vector& vCenter, float& fRadius) const
+{
+    Vector vCorner0(m_aVertices[0].position[0], m_aVertices[0].position[1], m_aVertices[0].position[2]);
+    Vector vCorner1(m_aVertices[1].position[0], m_aVertices[1].position[1], m_aVertices[1].position[2]);
+    Vector vCorner2(m_aVertices[2].position[0], m_aVertices[2].position[1], m_aVertices[2].position[2]);
+    Vector vCorner3(m_aVertices[3].position[0], m_aVertices[3].position[1], m_aVertices[3].position[2]);
+    vCenter = (vCorner0 + vCorner1 + vCorner2 + vCorner3) / 4.0f;
+    fRadius = 0.0f;
+    float fDistance = magnitude(vCorner0 - vCenter);
+    fRadius = __max(fRadius, fDistance);
+    fDistance = magnitude(vCorner1 - vCenter);
+    fRadius = __max(fRadius, fDistance);
+    fDistance = magnitude(vCorner2 - vCenter);
+    fRadius = __max(fRadius, fDistance);
+    fDistance = magnitude(vCorner3 - vCenter);
+    fRadius = __max(fRadius, fDistance);
 }
 
 // PC 0x00632AB0
@@ -728,6 +1148,66 @@ Scale:
     m_fRadius = 100.0f;
 }
 
+// PC 0x00633AB0
+void PartEmitter::AnimateParticles(float fTimeStep)
+{
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    if (!m_bStarted)
+    {
+        GetWorld(m_vOrigin, m_qOrientation);
+        m_vXAxis = m_qOrientation.xdir();
+        m_vYAxis = m_qOrientation.ydir();
+        m_vDirection = m_qOrientation.zdir();
+        if (m_pAurObject != 0 && static_cast<MdlNodeEmitter*>(m_pNode)->IsInheritingLocal())
+        {
+            m_vInheritPosition = m_pAurObject->m_vPosition;
+        }
+        else if (pNode->IsInheritingPart())
+        {
+            Quaternion qOrientation;
+            m_pParent->GetWorld(m_vInheritPosition, qOrientation);
+        }
+        LightningEmitter* pLightning = AsLightningEmitter();
+        if (pLightning != 0 && m_pTarget != 0)
+        {
+            pLightning->m_vTargetDirection = m_pTarget->GetPosition() - m_vOrigin;
+            pLightning->m_vStart = m_vOrigin;
+        }
+        m_bStarted = 1;
+    }
+
+    if (m_pAurObject != 0 && static_cast<MdlNodeEmitter*>(m_pNode)->IsInheritingLocal())
+    {
+        m_vLastInheritPosition = m_vInheritPosition;
+        m_vInheritPosition = m_pAurObject->m_vPosition;
+    }
+    else if (pNode->IsInheritingPart())
+    {
+        m_vLastInheritPosition = m_vInheritPosition;
+        Quaternion qOrientation;
+        m_pParent->GetWorld(m_vInheritPosition, qOrientation);
+    }
+
+    if ((m_pAurObject == 0 || !static_cast<MdlNodeEmitter*>(m_pNode)->IsInheritingLocal()) &&
+        !pNode->IsInheritingPart())
+    {
+        m_vLastOrigin = m_vOrigin;
+    }
+    else
+    {
+        m_vLastOrigin = m_vOrigin + m_vInheritPosition - m_vLastInheritPosition;
+    }
+    m_qLastOrientation = m_qOrientation;
+
+    GetWorld(m_vOrigin, m_qOrientation);
+    m_vXAxis = m_qOrientation.xdir();
+    m_vYAxis = m_qOrientation.ydir();
+    m_vDirection = m_qOrientation.zdir();
+    totalanimatedparticles += m_lstActive.m_nCount;
+    Update(fTimeStep);
+    CalculateRadius();
+}
+
 // PC 0x00633FB0
 Particle* PartEmitter::GetNewParticle(float fTime, float fObjectScale)
 {
@@ -770,6 +1250,24 @@ void PartEmitter::UpdateParticleOldPositions(float fTimeStep)
     }
 }
 
+// PC 0x00634F00
+void LightningEmitter::UpdateEndControlPoints()
+{
+    char bBranch = m_bBranch;
+    if (!bBranch)
+    {
+        Particle particle(this, 0.0f);
+        Vector vRandom((float)rand() / 32767.0f - 0.5f, (float)rand() / 32767.0f - 0.5f,
+                       (float)rand() / 32767.0f - 0.5f);
+        Vector vJitter(vRandom.m_fX * m_fTargetSize, vRandom.m_fY * m_fTargetSize, vRandom.m_fZ * m_fTargetSize);
+        particle.SetRandomPosition(m_fXSize, m_fYSize);
+        m_lstControlPoints[0] = particle.m_vPosition;
+        m_lstControlPoints[m_lstControlPoints.m_nCount - 1] = vJitter + m_pTarget->GetPosition();
+        m_lstNextPoints[0] = m_qOrientation.zdir() * m_fTangentLength;
+        m_lstNextPoints[m_lstNextPoints.m_nCount - 1] = -m_pTarget->GetOrientation().zdir() * m_fTangentLength;
+    }
+}
+
 // PC 0x006351B0
 void PartEmitter::ClearDeadPool()
 {
@@ -799,6 +1297,59 @@ void PartEmitter::DoPreRendering(Scene* pScene, float fTimeStep)
                 fSpeed = pScene->GetEnvironmentSpeed();
             }
             AnimateParticles(fTimeStep * fSpeed);
+        }
+    }
+}
+
+// PC 0x00635390
+void PartEmitter::moveParticleBounce(Particle* pParticle, const Vector& vStart, float fTimeStep, bool& bHidden)
+{
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    Vector vHit;
+    m_pHitInfo->ClearOutput();
+    m_pHitInfo->m_lstHits.m_nCount = 0;
+    m_pHitInfo->ClearMaterialRequirements();
+    m_pHitInfo->SetMaterialRequirement(AURORA_FACE_MATERIAL_CAMERA, false);
+    if (pNode->m_sChunkName[0] != 0)
+    {
+        Gob* pGob = static_cast<ChunkyParticle*>(pParticle)->m_pGob;
+        if (pGob != 0)
+        {
+            m_pHitInfo->m_lstHits.Add(pGob);
+        }
+    }
+
+    if (currentscene->HitCheck(vStart, pParticle->m_vPosition, &vHit, m_pHitInfo))
+    {
+        float fDistance = magnitude(pParticle->m_vPosition - vStart);
+        float fHitDistance = magnitude(vHit - vStart);
+        if (fDistance > 0.0f && fTimeStep > 0.0f)
+        {
+            float fFraction = fHitDistance / fDistance;
+            Vector vVelocity = (pParticle->m_vPosition - vStart) / fTimeStep;
+            pParticle->m_vVelocity = (pParticle->m_vVelocity - vVelocity) * fFraction + vVelocity;
+        }
+        pParticle->m_vPosition = vHit;
+        bool bSettle = true;
+        if (m_fBounceCoefficient != 0.0f)
+        {
+            Vector vNormal = (m_pHitInfo->m_vOutputNormal * pParticle->m_vVelocity) * m_pHitInfo->m_vOutputNormal;
+            Vector vBounce = vNormal * -m_fBounceCoefficient;
+            Vector vTangent = pParticle->m_vVelocity - vNormal;
+            pParticle->m_vVelocity = vTangent * EMITTER_BOUNCE_FRICTION + vBounce;
+            bSettle = pParticle->m_vVelocity * pParticle->m_vVelocity < EMITTER_SETTLED_SPEED_SQUARED;
+        }
+        if (bSettle)
+        {
+            pParticle->m_bSettled = 1;
+            pParticle->m_vVelocity = Vector(0.0f, 0.0f, 0.0f);
+            pParticle->m_qOrientation = RotationArc(Vector(0.0f, 0.0f, 1.0f), m_pHitInfo->m_vOutputNormal);
+            pParticle->m_vHeading = m_pHitInfo->m_vOutputNormal;
+            pParticle->m_vPosition += m_pHitInfo->m_vOutputNormal * EMITTER_SETTLED_OFFSET;
+            if (!AurGetFaceMaterialFlag(m_pHitInfo->m_nOutputMaterial, AURORA_FACE_MATERIAL_WALKABLE))
+            {
+                bHidden = true;
+            }
         }
     }
 }
@@ -853,6 +1404,82 @@ void PartEmitter::CleanDeadParticles()
     cm_lstToBeDeletedParticles.m_nCount = 0;
 }
 
+// PC 0x006368A0
+void FountainEmitter::Update(float fTimeStep)
+{
+    float fBirthRate = m_fBirthRate;
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    float fScale;
+    if (m_pAurObject != 0)
+    {
+        fScale = m_pAurObject->m_fScale;
+    }
+    else
+    {
+        fScale = 1.0f;
+    }
+
+    AgeParticles(fTimeStep);
+
+    int nVariation;
+    roundToInt(nVariation, m_fBirthRateRandom);
+    if (nVariation > 0)
+    {
+        fBirthRate += rand() % (2 * nVariation) - nVariation;
+        if (fBirthRate <= 0.0f)
+        {
+            fBirthRate = 0.0f;
+        }
+    }
+
+    int nBirthRate = (int)(__int64)fBirthRate;
+    if (nBirthRate > 0)
+    {
+        float fInterval = 1.0f / fBirthRate;
+        if (pNode->m_nSpawnType != 0)
+        {
+            Vector vDistance = m_vOrigin - (m_vLastOrigin - m_vSpawnRemainder);
+            float fDistance = magnitude(vDistance);
+            Vector vDirection = vDistance;
+            if (fDistance != 0.0f)
+            {
+                vDirection /= fDistance;
+            }
+            int nParticles = (int)(fDistance * fBirthRate);
+            for (int i = 0; i < nParticles; i++)
+            {
+                Particle* pParticle = GetNewParticle(fTimeStep, fScale);
+                if (pParticle != 0)
+                {
+                    m_lstActive.Add(pParticle);
+                    if (m_fXSize == 0.0f && m_fYSize == 0.0f)
+                    {
+                        pParticle->m_vPosition = m_vLastOrigin - m_vSpawnRemainder + ((i + 1) * fInterval) * vDirection;
+                    }
+                }
+            }
+            m_vSpawnRemainder = vDistance - (nParticles * fInterval) * vDirection;
+        }
+        else
+        {
+            m_fBirthElapsed += fTimeStep;
+            if (m_fBirthElapsed >= fInterval)
+            {
+                int nParticles = (int)(fBirthRate * m_fBirthElapsed) % (nBirthRate + 1);
+                for (int i = 0; i < nParticles; i++)
+                {
+                    Particle* pParticle = GetNewParticle(fTimeStep, fScale);
+                    if (pParticle != 0)
+                    {
+                        m_lstActive.Add(pParticle);
+                    }
+                }
+                m_fBirthElapsed = 0.0f;
+            }
+        }
+    }
+}
+
 // PC 0x00636C90
 void ExplosionEmitter::Update(float fTimeStep)
 {
@@ -891,6 +1518,87 @@ void ExplosionEmitter::Update(float fTimeStep)
         }
     }
     m_bDetonated = 0;
+}
+
+// PC 0x00636DF0
+void SingleEmitter::Update(float fTimeStep)
+{
+    MdlNodeEmitter* pNode = static_cast<MdlNodeEmitter*>(m_pNode);
+    int nParticles = (int)m_fBirthRate;
+    int nActive = m_lstActive.m_nCount;
+    if (nParticles != 0)
+    {
+        int nPositions = pNode->m_lstBatchPositions.m_nCount;
+        if (nActive == 0)
+        {
+            if (nPositions != 0)
+            {
+                int nCount = nPositions;
+                if (nParticles < nCount)
+                {
+                    nCount = nParticles;
+                }
+                for (int i = 0; i < nCount; i++)
+                {
+                    Particle* pParticle = GetNewParticle(fTimeStep, 1.0f);
+                    if (pParticle != 0)
+                    {
+                        pParticle->m_vPosition = m_qOrientation * pNode->m_lstBatchPositions[i] + m_vOrigin;
+                        m_lstActive.Add(pParticle);
+                    }
+                }
+            }
+            else
+            {
+                Particle* pParticle = GetNewParticle(fTimeStep, 1.0f);
+                if (pParticle != 0)
+                {
+                    m_lstActive.Add(pParticle);
+                }
+            }
+        }
+        else
+        {
+            if (nPositions != 0)
+            {
+                if (nParticles >= nPositions)
+                {
+                    nParticles = nPositions;
+                }
+                if (nActive < nParticles)
+                {
+                    for (int i = nActive; i < nParticles; i++)
+                    {
+                        Particle* pParticle = GetNewParticle(fTimeStep, 1.0f);
+                        if (pParticle != 0)
+                        {
+                            pParticle->m_vPosition = m_qOrientation * pNode->m_lstBatchPositions[i] + m_vOrigin;
+                            m_lstActive.Add(pParticle);
+                        }
+                    }
+                }
+                else if (nActive > nParticles)
+                {
+                    for (int i = nActive; i > nParticles; i--)
+                    {
+                        Particle* pParticle = m_lstActive[i - 1];
+                        m_lstActive.DelIndex(i - 1);
+                        AddDeadParticle(pParticle);
+                    }
+                }
+            }
+            AgeParticles(fTimeStep);
+        }
+    }
+    else
+    {
+        for (int i = nActive; i > 0; i--)
+        {
+            Particle* pParticle = m_lstActive[i - 1];
+            m_lstActive.DelIndex(i - 1);
+            AddDeadParticle(pParticle);
+        }
+    }
 }
 
 // PC 0x0063A0E0

@@ -321,6 +321,8 @@ public:
     unsigned char IsInheritingVelocity() { return (unsigned char)m_EmitterFlags.m_bInheritingVelocity; }
     unsigned char IsInheritingLocal() { return (unsigned char)m_EmitterFlags.m_bInheritingLocal; }
     unsigned char IsInheritingPart() { return (unsigned char)m_EmitterFlags.m_bInheritingPart; }
+    unsigned char IsSplat() { return (unsigned char)m_EmitterFlags.m_bSplat; }
+    unsigned char IsDistortion() { return (unsigned char)m_EmitterFlags.m_bDistortion; }
 
     void EnablePointToPoint();
     void EnablePointToPointSel();
@@ -536,7 +538,11 @@ public:
     void RenderLinked();
     void RenderMotionBlurred();
     void AddDeadParticle(Particle* pParticle);
+    void moveParticleInherit(Particle* pParticle);
     void moveParticleInheritPart(Particle* pParticle);
+    void moveParticleBounce(Particle* pParticle, const Vector& vStart, float fTimeStep, bool& bHidden);
+    void InterpolateRenderedVariables(Particle* pParticle, int nIndex, float fObjectScale, Vector& vColor,
+                                      float& fAlpha, float& fXSize, float& fYSize, bool bSplat);
     int GetNextParticleFrame(int nFrame);
     int GetPreviousParticleFrame(int nFrame);
     void chkRandom(Particle* pParticle);
@@ -545,6 +551,12 @@ public:
     void moveParticleWind(Particle* pParticle, int& nCounter, Vector& vWind, float fTimeStep, bool& bChanged);
     Particle* GetNewParticle(float fTime, float fObjectScale);
     void UpdateParticleOldPositions(float fTimeStep);
+    void GetRenderTypeNormal(Vector& vNormal, Quaternion& qOrientation, Vector& vUp);
+    void GetParticleAxes(Vector& vXAxis, Vector& vYAxis, const Particle* pParticle, const Vector& vUp,
+                         const Vector& vNormal, const Quaternion& qOrientation);
+    void GetMotionBlurredParticleAxes(Vector& vXAxis, Vector& vYAxis, const Vector& vTravel,
+                                      const Vector& vCameraX, const Vector& vCameraY);
+    bool IsTwoSided(MdlNodeEmitter* pNode);
     void SetupRenderProperties(bool* pbRestore);
     void RestoreRenderProperties(bool bRestore);
     static int GetRenderType(const char* sRender);
