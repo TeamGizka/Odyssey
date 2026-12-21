@@ -1831,7 +1831,7 @@ void CGuiObject::ReleaseMouse(CGuiObject* pObject)
 //
 //
 
-inline CGuiMouseInfo::CGuiMouseInfo()
+inline CGuiMouseInfo::CGuiMouseInfo() : m_nClickCount(-1), m_nCursor(1)
 {
     m_nLastX = g_nScreenWidth >> 1;
     m_nLastY = g_nScreenHeight >> 1;
