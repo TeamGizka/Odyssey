@@ -153,6 +153,7 @@ void CPanelESRB::ShowBioware()
     m_fPanelTime = ESRB_NEXT_PANEL_TIME;
 }
 
+#pragma inline_recursion(on)
 // PC 0x00550F30
 void CPanelESRB::NextPanel()
 {

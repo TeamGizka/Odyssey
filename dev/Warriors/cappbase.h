@@ -131,7 +131,7 @@ public:
     CRebootInfo* m_pRebootInfo;             // +60308
     unsigned char m_pReserved60312[8];      // +60312, not named yet
     CAnimationSystem* m_pAnimationSystem;   // +60320
-    unsigned char m_pReserved60324[12];     // +60324, not named yet
+    unsigned char m_pReserved60324[8]; int m_bThreadedMovie; // +60324, not named yet; +60332, a movie plays over the loading screen
     CInterpManager m_cInterpManager;        // +60336
     int m_nMiniGameStats[4];                // +60348, the statistics of the last minigame
     unsigned char m_pReserved60364[84];     // +60364, not named yet

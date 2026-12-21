@@ -14,7 +14,9 @@ class CExoMoviePlayer
 public:
     CExoMoviePlayer();
     ~CExoMoviePlayer();
-    void StartMovie(const CResRef& cMovie);
+    int StartMovie(const CResRef& cMovie);
+    int ProcessInput();
+    int CanSkip() { return m_pReserved0 != NULL && m_bPlaying; }
     void RemoveInputClass();
     int RenderFrame(int bPresent, int nLeft, int nTop, int nWidth, int nHeight);
     void PauseMovie();
@@ -22,7 +24,9 @@ public:
     void StopMovie();
     BOOL IsMoviePlaying();
 
-    unsigned char m_pReserved0[64];         // +0, not named yet
+    void* m_pReserved0;                     // +0, not named yet
+    int m_bPlaying;                         // +4
+    unsigned char m_pReserved8[56];         // +8, not named yet
     float m_fFrameTime;                     // +64
     unsigned char m_pReserved68[12];        // +68, not named yet
 };
