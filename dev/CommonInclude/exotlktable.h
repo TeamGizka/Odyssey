@@ -129,7 +129,7 @@ public:
     void SetCustomToken(int nCustomTokenNumber, const CExoString& sValue);
     void ClearCustomTokens();
     void SetEvade(int nEvade);
-    void SetDevice(eInputDevice nDevice) { m_nDevice = nDevice; }
+    void SetDevice(eInputDevice nDevice);
     void ResetCache();
     void ParseStrInternal(CExoString& sText);
     CExoString GetSimpleString(unsigned int strId, BOOL bCache, unsigned char nGender);

@@ -7,29 +7,76 @@
 ///////////////////////////////////////////////////////////////////////////////
 //  CExoMoviePlayer
 //
-//  Plays the Bink movies of the game: the declaration the game objects need (80 bytes).
+//  Plays the Bink movies of the game, with their subtitles.
 ///////////////////////////////////////////////////////////////////////////////
+
+struct BINK;
+class CInputTypeManager;
+
+struct CMovieSubtitle
+{
+    CExoString m_sText;
+    int m_nFrameStart;                      // +12
+    int m_nFrameDuration;                   // +16
+};
+
+struct CMovieBuffer
+{
+    CMovieBuffer(int nSize = 0) { m_nUsed = 0; m_nSize = 0; m_pData = NULL; Allocate(nSize); }
+    void Clear() { m_nUsed = 0; }
+    ~CMovieBuffer() { if (m_pData) delete[] m_pData; }
+    void Allocate(int nSize)
+    {
+        if (nSize > m_nSize)
+        {
+            m_pData = new unsigned char[nSize];
+            m_nSize = nSize;
+        }
+    }
+
+    int m_nUsed;
+    int m_nSize;
+    unsigned char* m_pData;
+};
 
 class CExoMoviePlayer
 {
 public:
     CExoMoviePlayer();
     ~CExoMoviePlayer();
+    void ShutDown();
     int StartMovie(const CResRef& cMovie);
+    int PlayBink(const CResRef& cMovie);
+    int MapBinkError();
+    int StopBink();
+    int UpdateBink(int bLoop, int nLeft, int nTop, int nWidth, int nHeight);
+    int CheckRenderSubtitle(int nFrame);
     int ProcessInput();
-    int CanSkip() { return m_pReserved0 != NULL && m_bPlaying; }
+    int CanSkip() { return m_bSeenBefore && m_bCanSkip; }
     void RemoveInputClass();
-    int RenderFrame(int bPresent, int nLeft, int nTop, int nWidth, int nHeight);
+    int RenderFrame(int bLoop, int nLeft, int nTop, int nWidth, int nHeight);
     void PauseMovie();
     void ResumeMovie();
     void StopMovie();
     BOOL IsMoviePlaying();
 
-    void* m_pReserved0;                     // +0, not named yet
-    int m_bPlaying;                         // +4
-    unsigned char m_pReserved8[56];         // +8, not named yet
+    static int m_bRenderedFrame;
+
+    int m_bSeenBefore;                      // +0, the player has seen the movie
+    int m_bCanSkip;                         // +4
+    CMovieSubtitle* m_pSubtitles;           // +8
+    int m_nNumSubtitles;                    // +12
+    int m_nSubtitle;                        // +16, the one shown now or next
+    CExoString m_sSkipText;                 // +20
+    CMovieBuffer m_cBuffer;                 // +32, nothing fills it on the PC
+    int m_nReserved44;                      // +44, not named yet
+    CInputTypeManager* m_pInputType;        // +48
+    int m_nReserved52;                      // +52, not named yet
+    unsigned char m_pReserved56[8];         // +56, not named yet
     float m_fFrameTime;                     // +64
-    unsigned char m_pReserved68[12];        // +68, not named yet
+    int m_bPlaying;                         // +68
+    BINK* m_pBink;                          // +72
+    int m_nFrameParity;                     // +76
 };
 
 #endif

@@ -34,12 +34,12 @@ void CTlkTable::SetEvade(int nEvade)
     m_nEvade = nEvade;
 }
 
-//
-//
-//
-//
-//
-//
+// PC 0x00403180
+void CTlkTable::SetDevice(eInputDevice nDevice)
+{
+    m_nDevice = nDevice;
+}
+
 //
 //
 //

@@ -15,8 +15,8 @@ public:
 
     char* LoadFile(const char* szFileName);
     char* LoadResource(const char* szResName, unsigned short nResType);
+    char* GetNextLineRaw(char* szLine);
     char* GetNextLine(char* szLine);
-    char* GetLine(char* szLine);
     char* FindSection(const char* szSection, int bIgnoreCase);
     char* FindEntry(char* szSection, char* szEntry, int bKeepCase);
     int ReadIniEntryFromSection(char* szValue, char* szSection, char* szEntry, int bKeepCase);

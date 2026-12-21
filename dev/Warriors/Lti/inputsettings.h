@@ -24,6 +24,72 @@
 #define EVADE_METHOD_BLOCK_BUTTON           1
 #define EVADE_METHOD_BOTH                   2
 
+#define INPUT_OPTION_FREE_LOOK              5
+
+// The actions a key can have
+#define KEYACTION_MOVE_UP                   0
+#define KEYACTION_MOVE_DOWN                 1
+#define KEYACTION_MOVE_LEFT                 2
+#define KEYACTION_MOVE_RIGHT                3
+#define KEYACTION_ATTACK                    4
+#define KEYACTION_BLOCK                     5
+#define KEYACTION_STRONG_ATTACK             6
+#define KEYACTION_FOCUS                     7
+#define KEYACTION_CHI_STRIKE                8
+#define KEYACTION_CHI_HEAL                  9
+#define KEYACTION_TARGET_LEFT               10
+#define KEYACTION_TARGET_RIGHT              11
+#define KEYACTION_COMBAT_PAUSE              12
+#define KEYACTION_MENU                      13
+#define KEYACTION_NO_TARGET                 14
+#define KEYACTION_LOOK_UP                   15
+#define KEYACTION_LOOK_DOWN                 16
+#define KEYACTION_FIGHT_STYLE_1             17
+#define KEYACTION_FIGHT_STYLE_2             18
+#define KEYACTION_FIGHT_STYLE_3             19
+#define KEYACTION_FIGHT_STYLE_4             20
+#define KEYACTION_FIGHT_STYLE_5             21
+#define KEYACTION_FIGHT_STYLE_6             22
+#define KEYACTION_FIGHT_STYLE_7             23
+#define KEYACTION_FIGHT_STYLE_8             24
+#define KEYACTION_FIGHT_STYLE_9             25
+#define KEYACTION_FIGHT_STYLE_10            26
+#define KEYACTION_QUICK_1                   27
+#define KEYACTION_QUICK_2                   28
+#define KEYACTION_SCREENSHOT                29
+#define KEYACTION_SHORTCUT_1                30
+#define KEYACTION_SHORTCUT_2                31
+#define KEYACTION_SHORTCUT_3                32
+#define KEYACTION_SHORTCUT_4                33
+#define KEYACTION_SHORTCUT_5                34
+#define KEYACTION_FREE_LOOK                 35
+
+// The actions a control of the joystick can have
+#define JOYACTION_MOVE_X                    0
+#define JOYACTION_MOVE_Y                    1
+#define JOYACTION_LOOK_X                    2
+#define JOYACTION_LOOK_Y                    3
+#define JOYACTION_MENU                      4
+#define JOYACTION_COMBAT_PAUSE              5
+#define JOYACTION_FIGHT_STYLE_1             6
+#define JOYACTION_FIGHT_STYLE_2             7
+#define JOYACTION_FIGHT_STYLE_3             8
+#define JOYACTION_FIGHT_STYLE_4             9
+#define JOYACTION_ATTACK                    10
+#define JOYACTION_BLOCK                     11
+#define JOYACTION_STRONG_ATTACK             12
+#define JOYACTION_FOCUS                     13
+#define JOYACTION_CHI_STRIKE                14
+#define JOYACTION_CHI_HEAL                  15
+#define JOYACTION_TARGET_LEFT               16
+#define JOYACTION_TARGET_RIGHT              17
+#define JOYACTION_NO_TARGET                 18
+#define JOYACTION_FREE_LOOK                 19
+
+#define KEY_MOUSE_LEFT                      256
+#define KEY_MOUSE_RIGHT                     257
+#define KEY_MOUSE_MIDDLE                    258
+
 #define NUM_KEYS                            266
 #define NUM_KEY_ACTIONS                     36
 #define NUM_KEY_SETTINGS                    3
