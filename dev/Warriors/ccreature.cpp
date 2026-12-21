@@ -83,6 +83,13 @@
 #include "carea.h"
 #include "cpanelimprovweapon.h"
 #include "ccutscenestuntmodel.h"
+#include "croom.h"
+#include "../exosound/exosound.h"
+
+#define SOUND_LIMITER_LANDING           3
+#define LANDING_EFFECT_DURATION         1200
+
+void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled);
 float CCREATURE_SUPERRUN_MULTIPLIER = 1.5f;
 static float s_fForwardRunDelay = 0.2f;
 static float s_fForwardRunTimer = 0.2f;
@@ -1012,6 +1019,86 @@ void CCreature::PlayAttackSound()
     }
 }
 
+// PC 0x004B8550
+void CCreature::SetEmotion(ECreatureEmotions eEmotion, int bHeld, float fDelay)
+{
+    static char* rgsAnimNames[] = { "facenrm", "faceangry", "facehappy", "facesad", "facescared", "faceslutty" };
+
+    if (m_sTag == "j00h_wflower" && m_nReserved1840 == eEmotion)
+    {
+        return;
+    }
+    m_nReserved1840 = eEmotion;
+    m_bEmotionHeld = bHeld;
+    if (fDelay > 0.0f)
+    {
+        m_nEmotionTime = g_pAppBase->GetWorldTimer()->GetSnapshotTime() + (__int64)(fDelay * 1000000.0f);
+        return;
+    }
+    if (GetAnimBase())
+    {
+        GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetEmotionalState(m_nReserved1840);
+        Gob* pBody = m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+        Gob* pHead = m_pAnimBase->GetModel(ANIMBASE_MODEL_HEAD);
+        int i;
+        if (eEmotion == CREATURE_EMOTION_RESET)
+        {
+            for (i = 0; i < 6; i++)
+            {
+                pBody->PlayAnimation(rgsAnimNames[i], 1.0f, 0x80, 0.0f, -1.0f, NULL);
+            }
+            if (pHead)
+            {
+                for (i = 0; i < 6; i++)
+                {
+                    pHead->PlayAnimation(rgsAnimNames[i], 1.0f, 0x80, 0.0f, -1.0f, NULL);
+                }
+            }
+        }
+        else
+        {
+            int nAnimation;
+            switch (m_nReserved1840)
+            {
+            case 1:
+                nAnimation = 1;
+                break;
+            case 2:
+                nAnimation = 2;
+                break;
+            case 3:
+                nAnimation = 3;
+                break;
+            case 4:
+                nAnimation = 4;
+                break;
+            case 5:
+                nAnimation = 5;
+                break;
+            default:
+                nAnimation = 0;
+                break;
+            }
+            for (i = 0; i < 6; i++)
+            {
+                pBody->SetAnimationFlag(rgsAnimNames[i], 0x2000, true);
+            }
+            if (pHead)
+            {
+                for (i = 0; i < 6; i++)
+                {
+                    pHead->SetAnimationFlag(rgsAnimNames[i], 0x2000, true);
+                }
+            }
+            pBody->PlayAnimation(rgsAnimNames[nAnimation], 1.0f, 0x48, 0.0f, -1.0f, NULL);
+            if (pHead)
+            {
+                pHead->PlayAnimation(rgsAnimNames[nAnimation], 1.0f, 0x48, 0.0f, -1.0f, NULL);
+            }
+        }
+    }
+}
+
 // PC 0x004B8790
 void CCreature::DeleteAnimBaseSafe()
 {
@@ -1374,6 +1461,72 @@ unsigned long CCreature::GetAnimModFlags()
     return nFlags;
 }
 
+// PC 0x004BA3D0
+void CCreature::UnEquipWeapons()
+{
+    if (m_nCurrentStyleIndex != -1 && m_lStyles[m_nCurrentStyleIndex]->IsValid())
+    {
+        for (int nWeapon = 0; nWeapon < m_lStyles[m_nCurrentStyleIndex]->m_cWeapon.m_nCount; nWeapon++)
+        {
+            if (m_lStyles[m_nCurrentStyleIndex]->m_pWeapons)
+            {
+                CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->m_pWeapons[nWeapon];
+                pWeapon->AttachToScene(NULL);
+                pWeapon->GetModel(ANIMBASE_MODEL_BODY)->AttachToObject(NULL, NULL, 0, 3);
+            }
+        }
+        for (int nSecondary = 0; nSecondary < m_lStyles[m_nCurrentStyleIndex]->m_cSecondaryWeapon.m_nCount; nSecondary++)
+        {
+            if (m_lStyles[m_nCurrentStyleIndex]->m_pSecondaryWeapons)
+            {
+                CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->m_pSecondaryWeapons[nSecondary];
+                pWeapon->AttachToScene(NULL);
+                pWeapon->GetModel(ANIMBASE_MODEL_BODY)->AttachToObject(NULL, NULL, 0, 3);
+            }
+        }
+        if (m_nReserved916 == 0)
+        {
+            m_lStyles[m_nCurrentStyleIndex]->FreeWeapon();
+            if (m_pCdFighter)
+            {
+                m_pCdFighter->AttachWeapons(NULL, 0, NULL, 0);
+            }
+        }
+    }
+}
+
+// PC 0x004BA670
+void CCreature::ToggleWeaponStreak(int bEnabled)
+{
+    if (m_nCurrentStyleIndex != -1 && m_lStyles[m_nCurrentStyleIndex]->IsValid())
+    {
+        for (int nWeapon = 0; nWeapon < m_lStyles[m_nCurrentStyleIndex]->m_cWeapon.m_nCount; nWeapon++)
+        {
+            if (m_lStyles[m_nCurrentStyleIndex]->m_pWeapons)
+            {
+                CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->m_pWeapons[nWeapon];
+                if (pWeapon->GetModel(ANIMBASE_MODEL_BODY) && GetAnimBase() && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+                {
+                    Gob* pModel = pWeapon->GetModel(ANIMBASE_MODEL_BODY);
+                    pModel->PlayAnimation(bEnabled ? "open" : "closed", 1.0f, 3, 0.0f, -1.0f, NULL);
+                    AurSetWeaponStreakEnabled(pWeapon->GetModel(ANIMBASE_MODEL_BODY), bEnabled != 0);
+                }
+            }
+        }
+        for (int nSecondary = 0; nSecondary < m_lStyles[m_nCurrentStyleIndex]->m_cSecondaryWeapon.m_nCount; nSecondary++)
+        {
+            if (m_lStyles[m_nCurrentStyleIndex]->m_pSecondaryWeapons)
+            {
+                CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->m_pSecondaryWeapons[nSecondary];
+                if (pWeapon->GetModel(ANIMBASE_MODEL_BODY) && GetAnimBase() && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+                {
+                    AurSetWeaponStreakEnabled(pWeapon->GetModel(ANIMBASE_MODEL_BODY), bEnabled != 0);
+                }
+            }
+        }
+    }
+}
+
 // PC 0x004BA960
 void CCreature::ModifyStyleResistanceBasedOnApperance()
 {
@@ -1383,6 +1536,47 @@ void CCreature::ModifyStyleResistanceBasedOnApperance()
         if (pStyle)
         {
             pStyle->ModifyResistanceBasedOnAppearance(GetAppearanceType());
+        }
+    }
+}
+
+// PC 0x004BB140
+void CCreature::HandleLandingEvent()
+{
+    Vector vPosition = m_cPositional.m_vPosition;
+    CRoom* pRoom = g_pAppBase->GetCampaign()->GetActiveArea()->GetRoom(vPosition, NULL, NULL);
+    CExoString sMaterial;
+    int nBodyFallType = 0;
+    CExoString sCue;
+    if (pRoom)
+    {
+        int nTriangle = pRoom->GetWalkMesh()->FindTriangle(vPosition, TRUE, FALSE, Vector(1.0f, 1.0f, 0.0f), NULL, REQUIREMENT_LIST_ANY);
+        if (nTriangle != -1)
+        {
+            unsigned int nMaterial = (unsigned int)pRoom->GetWalkMesh()->GetTriangleMaterial(nTriangle) >> 4;
+            if (g_pExoSound->m_cSoundLimiter.UnderLimit_WithCreatureCheck(SOUND_LIMITER_LANDING, this))
+            {
+                g_pRules->Get2DArrays()->GetSurfaceMaterialTable()->GetCExoStringEntry(nMaterial, "Name", &sMaterial);
+                g_pRules->Get2DArrays()->GetAppearanceTable()->GetINTEntry(m_pAppearance->m_nAppearance, "BodyFallType", &nBodyFallType);
+                C2DA* pBodyFallSounds = g_pRules->Get2DArrays()->Get2DA(TWODA_BODYFALLSOUNDS);
+                if (pBodyFallSounds->GetCExoStringEntry(nBodyFallType, sMaterial, &sCue))
+                {
+                    m_cSoundSource.PlayOneShotCue(sCue, (unsigned long)-1);
+                    g_pExoSound->m_cSoundLimiter.Increment(SOUND_LIMITER_LANDING);
+                }
+            }
+            CExoString sFootstep;
+            g_pRules->Get2DArrays()->GetSurfaceMaterialTable()->GetCExoStringEntry(nMaterial, "Footstep", &sFootstep);
+            CResRef cFootstep(sFootstep);
+            if (cFootstep.IsValid())
+            {
+                float fWaterHeight = pRoom->GetWalkMesh()->GetWaterPlaneHeight(nTriangle);
+                if (fWaterHeight != -1.0f)
+                {
+                    vPosition.m_fZ = fWaterHeight + 0.01f;
+                }
+                CCrustEffect::CreateFireAndForget(cFootstep, vPosition, EFFECT_LOD_ALWAYS, LANDING_EFFECT_DURATION, Vector(0.0f, 0.0f, 0.0f));
+            }
         }
     }
 }
@@ -1755,200 +1949,6 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
     return bValid;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -16806,7 +16806,7 @@ CCreature::CCreature()
     m_nLastHealSoundTime = 0;
     m_nAttackSoundDelay = 2 * (rand() % 5) + 15;
     m_nReserved1840 = 0;
-    m_nReserved1844 = 0;
+    m_bEmotionHeld = 0;
     m_nReserved1848 = 0xFFFF;
     m_nReserved1850 = 0xFFFF;
     m_pCombatAnimation = NULL;
@@ -16828,8 +16828,7 @@ CCreature::CCreature()
     m_nFavoredMove = 0;
     m_nCutsceneMove = -1;
     m_nTemporaryStyleDuration = 0;
-    m_nReserved1928 = 0;
-    m_nReserved1932 = 0;
+    m_nEmotionTime = 0;
     m_bUseDefaultDeath = TRUE;
     m_bPlotGiver = FALSE;
     m_bTravelGiver = FALSE;

@@ -52,6 +52,7 @@
 #define TWODA_POWERUPS          81
 #define TWODA_COMBATLOG         82
 #define TWODA_CONFUSION         83
+#define TWODA_BODYFALLSOUNDS    50
 #define TWODA_KNOCKBACKINFO     75
 #define TWODA_HENCHMEN          84
 #define TWODA_SPELLS            13

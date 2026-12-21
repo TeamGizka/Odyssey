@@ -25,6 +25,25 @@
 // The button that opens the pause panel's controller page
 #define COMBAT_BUTTON_START             14
 #define COMBAT_BUTTON_BLOCK             16
+#define COMBAT_BUTTON_ATTACK            0
+#define COMBAT_BUTTON_SPECIAL           17
+
+// The bits of the active buttons
+#define ACTIVE_BUTTON_SPECIAL           0x1
+#define ACTIVE_BUTTON_START             0x2
+#define ACTIVE_BUTTON_ATTACK            0x4
+
+// The bits of the moves the buttons ask for
+#define MOVE_INPUT_SPECIAL              0x1
+#define MOVE_INPUT_ATTACK               0x10
+#define MOVE_INPUT_START                0x100
+
+// The free evasion takes no attack
+#define STYLE_FREE_EVASION              76
+#define ANIMATION_EVADE_FIRST           194
+#define ANIMATION_EVADE_SECOND          195
+#define ANIMATION_EVADE_THIRD           196
+
 
 #define STRREF_TUTORIAL_BUTTON_Y        107590
 #define Y_POUNDING_TIME                 5000000
@@ -130,6 +149,125 @@ void CCombatInput::SoftReset()
         m_bReleasePending = FALSE;
     }
     m_nReserved24 = 1;
+}
+
+// PC 0x00448BD0
+void CCombatInput::FlushInput()
+{
+    unsigned int nMoves = 0;
+    int bPaused = g_pAppBase->m_bCombatPaused;
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    int nAnimation = pPlayer->GetCurrentAnimation();
+    bool bEvading = pPlayer->GetCurrentStyle() == STYLE_FREE_EVASION && (nAnimation == ANIMATION_EVADE_FIRST || nAnimation == ANIMATION_EVADE_SECOND || nAnimation == ANIMATION_EVADE_THIRD);
+    while (HasPendingEvents())
+    {
+        int i;
+        if (bPaused)
+        {
+            for (i = 0; i < COMBATINPUT_EVENT_COUNT; i++)
+            {
+                m_aPressEvents[i].Clear();
+            }
+        }
+        else
+        {
+            for (i = 0; i < COMBATINPUT_EVENT_COUNT; i++)
+            {
+                CCombatInputEventStorage& cEvent = m_aPressEvents[i];
+                if (cEvent.m_nEvent == COMBATINPUT_PRESS)
+                {
+                    switch (cEvent.m_nButton)
+                    {
+                    case COMBAT_BUTTON_SPECIAL:
+                        if ((m_nActiveButtons & ACTIVE_BUTTON_SPECIAL) && !(nMoves & MOVE_INPUT_SPECIAL))
+                        {
+                            nMoves |= MOVE_INPUT_SPECIAL;
+                        }
+                        break;
+                    case COMBAT_BUTTON_START:
+                        if ((m_nActiveButtons & ACTIVE_BUTTON_START) && !(nMoves & MOVE_INPUT_START))
+                        {
+                            nMoves |= MOVE_INPUT_START;
+                        }
+                        break;
+                    }
+                }
+                if (cEvent.m_nEvent == COMBATINPUT_PRESS || (m_nReserved24 && cEvent.m_nEvent == COMBATINPUT_HOLD))
+                {
+                    m_nReserved24 = 0;
+                    if (cEvent.m_nButton == COMBAT_BUTTON_ATTACK)
+                    {
+                        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
+                        {
+                            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
+                        }
+                        if ((m_nActiveButtons & ACTIVE_BUTTON_ATTACK) && !bEvading && !(nMoves & MOVE_INPUT_ATTACK))
+                        {
+                            nMoves |= MOVE_INPUT_ATTACK;
+                        }
+                    }
+                }
+                cEvent.m_nEvent = COMBATINPUT_NO_EVENT;
+                cEvent.m_nButton = COMBATINPUT_NO_EVENT;
+            }
+        }
+        m_nButtons |= nMoves;
+        if (nMoves)
+        {
+            m_pCombat->m_pCombatStyles->ExecuteMove(nMoves, NULL);
+        }
+        nMoves = 0;
+        for (i = 0; i < COMBATINPUT_EVENT_COUNT; i++)
+        {
+            if (m_aReleaseEvents[i].m_nEvent == COMBATINPUT_RELEASE)
+            {
+                switch (m_aReleaseEvents[i].m_nButton)
+                {
+                case COMBAT_BUTTON_ATTACK:
+                    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
+                    {
+                        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
+                    }
+                    if (m_nActiveButtons & ACTIVE_BUTTON_ATTACK)
+                    {
+                        if (!bEvading)
+                        {
+                            if ((nMoves & MOVE_INPUT_ATTACK) || !(m_nButtons & MOVE_INPUT_ATTACK))
+                            {
+                                break;
+                            }
+                            nMoves |= MOVE_INPUT_ATTACK;
+                            m_nButtons &= ~MOVE_INPUT_ATTACK;
+                        }
+                        m_nButtons &= ~MOVE_INPUT_ATTACK;
+                    }
+                    break;
+                case COMBAT_BUTTON_START:
+                    if ((m_nActiveButtons & ACTIVE_BUTTON_START) && !(nMoves & MOVE_INPUT_START) && (m_nButtons & MOVE_INPUT_START))
+                    {
+                        nMoves |= MOVE_INPUT_START;
+                        m_nButtons &= ~MOVE_INPUT_START;
+                    }
+                    break;
+                case COMBAT_BUTTON_SPECIAL:
+                    if ((m_nActiveButtons & ACTIVE_BUTTON_SPECIAL) && !(nMoves & MOVE_INPUT_SPECIAL) && (m_nButtons & MOVE_INPUT_SPECIAL))
+                    {
+                        nMoves |= MOVE_INPUT_SPECIAL;
+                        m_nButtons &= ~MOVE_INPUT_SPECIAL;
+                    }
+                    break;
+                }
+            }
+            m_pCombat->m_pCombatStyles->UpdateCombo(m_aReleaseEvents[i].m_nButton);
+            m_aReleaseEvents[i].m_nEvent = COMBATINPUT_NO_EVENT;
+            m_aReleaseEvents[i].m_nButton = COMBATINPUT_NO_EVENT;
+        }
+        if (nMoves)
+        {
+            m_pCombat->m_pCombatStyles->ReleaseMove(nMoves, NULL);
+        }
+        m_nReserved4 = nMoves = 0;
+    }
 }
 
 // PC 0x00448E40

@@ -6,6 +6,18 @@
 
 class CAnimBaseHead; class CAurObject;
 
+// The skeletons of the creature models
+#define SKELETON_TYPE_NONE                  -1
+#define SKELETON_TYPE_HUMAN                 0
+#define SKELETON_TYPE_GOLEM                 1
+#define SKELETON_TYPE_RAT                   2
+#define SKELETON_TYPE_TOAD                  3
+#define SKELETON_TYPE_ELEPHANT              4
+#define SKELETON_TYPE_BULL                  5
+#define SKELETON_TYPE_HORSE                 6
+#define SKELETON_TYPE_FOX                   7
+#define SKELETON_TYPE_DWELLER               8
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CCreatureAppearance
 //
@@ -44,7 +56,7 @@ public:
     float m_fInjuredSpeed;                  // +72
     float m_fCombatRunSpeed;                // +76
     int m_nSpinRate;                        // +80, degrees a second
-    int m_bNoCombatWalk;                    // +84
+    int m_nSkeletonType;                    // +84, SKELETON_TYPE_
     unsigned long m_nAnimModFlags;          // +88
     unsigned long m_nAnimGroupsBlocked;     // +92
     float m_fAnimationScale; int m_bKnockbackValid; // +96, +100

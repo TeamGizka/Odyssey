@@ -149,6 +149,53 @@ float CCreatureAppearance::GetHeight()
     return 0.0f;
 }
 
+// PC 0x00450450
+void CCreatureAppearance::SetSkeletonType(const CExoString& sSkeleton)
+{
+    if (sSkeleton.LowerCase() == "human")
+    {
+        m_nSkeletonType = SKELETON_TYPE_HUMAN;
+        return;
+    }
+    if (sSkeleton.LowerCase() == "golem")
+    {
+        m_nSkeletonType = SKELETON_TYPE_GOLEM;
+        return;
+    }
+    if (sSkeleton.LowerCase() == "rat")
+    {
+        m_nSkeletonType = SKELETON_TYPE_RAT;
+        return;
+    }
+    if (sSkeleton.LowerCase() == "toad")
+    {
+        m_nSkeletonType = SKELETON_TYPE_TOAD;
+        return;
+    }
+    if (sSkeleton.LowerCase() == "elephant")
+    {
+        m_nSkeletonType = SKELETON_TYPE_ELEPHANT;
+        return;
+    }
+    if (sSkeleton.LowerCase() == "bull")
+    {
+        m_nSkeletonType = SKELETON_TYPE_BULL;
+        return;
+    }
+    if (sSkeleton.LowerCase() == "horse")
+    {
+        m_nSkeletonType = SKELETON_TYPE_HORSE;
+        return;
+    }
+    if (sSkeleton.LowerCase() == "fox")
+    {
+        m_nSkeletonType = SKELETON_TYPE_FOX;
+        return;
+    }
+    BOOL bDweller = sSkeleton.LowerCase() == "dweller";
+    m_nSkeletonType = bDweller ? SKELETON_TYPE_DWELLER : SKELETON_TYPE_NONE;
+}
+
 // PC 0x00450740
 BOOL CCreatureAppearance::CreateSpawnCrust(int nAppearance)
 {

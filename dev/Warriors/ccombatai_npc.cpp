@@ -607,7 +607,7 @@ float CCombatAI::GetCombatSpeed()
         !(fDistance > 0.5f) ||
         m_nMoveState != 0 ||
         !m_bInitial ||
-        m_pCreature->m_pAppearance->m_bNoCombatWalk ||
+        m_pCreature->m_pAppearance->m_nSkeletonType ||
         m_pCreature->GetPersonalSpace() >= 1.0f)
     {
         float fSpeed = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleGroup(m_pCreature->GetCurrentStyle())->m_fCombatWalkSpeed;

@@ -261,7 +261,7 @@ void CCombatAnimation::PlayGetUpAnimation(int bInstant, int nAnimation)
     {
         cElement.m_nAnimation = rand() % 2 ? GETUP_ANIMATION_INSTANT + 1 : GETUP_ANIMATION_INSTANT;
     }
-    else if (!m_pCreature->m_pAppearance->m_bNoCombatWalk && !(m_pCreature->GetPersonalSpace() >= GETUP_PERSONAL_SPACE))
+    else if (!m_pCreature->m_pAppearance->m_nSkeletonType && !(m_pCreature->GetPersonalSpace() >= GETUP_PERSONAL_SPACE))
     {
         cElement.m_nAnimation = rand() % 2 ? GETUP_ANIMATION + 1 : GETUP_ANIMATION;
     }

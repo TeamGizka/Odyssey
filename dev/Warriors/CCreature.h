@@ -58,7 +58,7 @@ enum ECreatureFootstep
 
 enum ECreatureEmotions
 {
-    CREATURE_EMOTION_NONE = 0
+    CREATURE_EMOTION_NONE = 0, CREATURE_EMOTION_RESET = 6
 };
 
 #define POWERUP_PICKUP_RANGE            0.5f
@@ -210,7 +210,7 @@ public:
     void HealFocusToFull();
     void PlayHealSound();
     void PlayAttackSound();
-    int SetEmotion(ECreatureEmotions, int, float);
+    void SetEmotion(ECreatureEmotions, int, float);
     void DeleteAnimBaseSafe();
     void ResetAppearanceType();
     void SetCombatTemplate(unsigned short);
@@ -235,7 +235,7 @@ public:
     void ControlCreatureAlpha();
     void ResetHeight();
     int PlayAnimationBySpeed(int, int);
-    int UnEquipWeapons();
+    void UnEquipWeapons();
     void ToggleWeaponStreak(int);
     void ModifyStyleResistanceBasedOnApperance();
     int LoadModelAnimState(CResGFF*, CResStruct*);
@@ -560,7 +560,7 @@ public:
     unsigned char m_pReserved1832[4]; // +1832, not named yet
     int m_bLipSyncing;                   // +1836
     int m_nReserved1840;                 // +1840
-    int m_nReserved1844;                 // +1844
+    int m_bEmotionHeld;                  // +1844
     unsigned short m_nReserved1848;      // +1848
     unsigned short m_nReserved1850;      // +1850
     float m_fReserved1852;               // +1852
@@ -579,8 +579,8 @@ public:
     CObjectId m_oidLastCombatTarget;     // +1916
     int m_nNeutralBehavior;             // +1920
     unsigned char m_pReserved1924[4]; // +1924, not named yet
-    int m_nReserved1928;                 // +1928
-    int m_nReserved1932;                 // +1932
+    unsigned __int64 m_nEmotionTime;     // +1928, when the delayed emotion is due
+
     float m_fReserved1936;               // +1936
     int m_bUseDefaultDeath;             // +1940
     int m_bIsHenchman;                  // +1944
