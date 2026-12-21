@@ -124,7 +124,7 @@ enum ePanelTypes
 };
 
 #define NUM_PANEL_TYPES 109
-
+#define HIDE_GUI_COMBAT 32                  // why the panels of the game screen are hidden
 class CGuiFade;
 class CRoom;
 class CManagerWarriors;
@@ -134,7 +134,7 @@ class CPanelCombatStyleSelector1;
 
 class C2DA;
 
-class CPanelSplashScreens : public CGuiPanel
+class CGuiHideReasons { public: CGuiHideReasons() { m_nReasons = 0; } BOOL IsHidden() { return m_nReasons != 0 && m_nReasons != HIDE_GUI_COMBAT; } unsigned int m_nReasons; }; class CPanelCombatHealth; class CPanelStyle; class CPanelInventory; class CPanelInGameLoop; class CPanelSplashScreens : public CGuiPanel
 {
 public:
     CPanelSplashScreens(CManagerWarriors* pManager, const CResRef& c2DA);
@@ -278,11 +278,11 @@ public:
     CGuiPanel* m_pPanel124;                 // +124, not named yet
     CGuiPanel* m_pPanel128;                 // +128, not named yet
     CGuiPanel* m_pPanel132;                 // +132, not named yet
-    int IsGameSceneSaved() { return m_bGameSceneSaved; }
+    int IsGameSceneSaved() { return m_bGameSceneSaved; } CPanelModelView* GetModelViewPanel() { return (CPanelModelView*)m_pPanels[PANEL_MODEL_VIEW]; } CPanelCombatHealth* GetCombatHealthPanel() { return (CPanelCombatHealth*)m_pPanels[PANEL_COMBAT_HEALTH]; } CPanelStyle* GetStylePanel() { return (CPanelStyle*)m_pPanels[PANEL_STYLE]; } CPanelInventory* GetInventoryPanel() { return (CPanelInventory*)m_pPanels[PANEL_INVENTORY]; } CPanelInGameLoop* GetInGameLoopPanel() { return (CPanelInGameLoop*)m_pPanels[PANEL_IN_GAME_LOOP]; } void HideModelView() { if (m_pPanels[PANEL_MODEL_VIEW]) { m_pPanels[PANEL_MODEL_VIEW]->SetToBeDeleted(FALSE); m_pPanels[PANEL_MODEL_VIEW] = NULL; } }
     int m_bGameSceneSaved;                  // +136
     CGuiPanel** m_pPanels;                  // +140, NUM_PANEL_TYPES entries
     CInputTypeManager* m_pInputTypeManager; // +144
-    unsigned int m_nHiddenInGameGUIs;       // +148
+    CGuiHideReasons m_cHiddenInGameGUIs;    // +148
     CRoom* m_pSavedRoom;                    // +152
 };
 

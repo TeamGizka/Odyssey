@@ -230,7 +230,7 @@ public:
               const CExoString& sName);
     void Load(CGuiObject* pParent, CResGFF* pGFF, CResList& lControls,
               const CExoString& sName);
-    void SetEnabledFlag(int bEnabled) { m_bEnabled = bEnabled; }
+    void SetEnabledFlag(int bEnabled) { m_bEnabled = bEnabled; } void SetMouseFlags(int bIgnoreMouse, int bMouseClicks) { m_bIgnoreMouse = bIgnoreMouse; m_bMouseClicks = bMouseClicks; } void SetHilightFlags(int bIgnoreMouse, int bHilightOnOver, int bSelectable) { m_bIgnoreMouse = bIgnoreMouse; m_bHilightOnOver = bHilightOnOver; m_bSelectable = bSelectable; }
 
     int GetUserData()
     {

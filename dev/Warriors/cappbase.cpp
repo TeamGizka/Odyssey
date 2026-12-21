@@ -53,8 +53,8 @@
 
 #define CUTSCENE_KEY_LENGTH         32
 
-// Why the panels of the game screen are hidden
-#define HIDE_GUI_COMBAT             32
+
+
 
 #define WORLD_TIME_SCALE            1000000
 

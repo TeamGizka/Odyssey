@@ -1,6 +1,7 @@
 #ifndef _CPANELMAIN_H_
 #define _CPANELMAIN_H_
 
+#include "autorimloader.h"
 #include "cgui.h"
 #include "cguimanager.h"
 #include "cguicontrol.h"
@@ -256,6 +257,7 @@ class CPanelCharacterRecord : public CGuiPanel
 {
 public:
     CPanelCharacterRecord(CManagerWarriors* pManager);
+    virtual ~CPanelCharacterRecord();
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
 
@@ -266,8 +268,51 @@ public:
     void OnEnter(CGuiControl* pControl, long nParam);
     void OnExit(CGuiControl* pControl, long nParam);
     void PlaceModelView();
+    void GrabModelView();
+    void AddPlayerModel(CExoString sModel);
+    void AddPlayerModel(int nAppearance);
+    void PlaceLevelCurrent();
+    void PlaceLevelNext();
 
-    unsigned char m_pReserved212[19224];    // +212, not named yet
+    CGuiLabel m_lblTitle;                   // +212
+    CGuiLabel m_lblName;                    // +708
+    CGuiLabel m_lblBaseScores;              // +1204
+    CGuiLabel m_lblBody;                    // +1700
+    CGuiLabel m_lblMind;                    // +2196
+    CGuiLabel m_lblSpirit;                  // +2692
+    CGuiLabel m_lblBodyDisplay;             // +3188
+    CGuiLabel m_lblMindDisplay;             // +3684
+    CGuiLabel m_lblSpiritDisplay;           // +4180
+    CGuiLabel m_lblHealth;                  // +4676
+    CGuiLabel m_lblFocus;                   // +5172
+    CGuiLabel m_lblChi;                     // +5668
+    CGuiLabel m_lblHealthDisplay;           // +6164
+    CGuiLabel m_lblFocusDisplay;            // +6660
+    CGuiLabel m_lblChiDisplay;              // +7156
+    CGuiLabel m_lblLevel;                   // +7652
+    CGuiLabel m_lblLevelDisplay;            // +8148
+    CGuiProgressBar m_pbLevel;              // +8644
+    CGuiLabel m_lblLevelCurrent;            // +9200
+    CGuiLabel m_lblLevelNext;               // +9696
+    CGuiLabel m_lblCashSign;                // +10192
+    CGuiLabel m_lblCashDisplay;             // +10688
+    CGuiLabel m_lblLevelUp;                 // +11184
+    CGuiLabel m_lblModelBorder;             // +11680
+    CGuiButton m_btnConversation;           // +12176
+    CGuiButton m_btnTechniques;             // +12884
+    CGuiButton m_btnStats;                  // +13592
+    CGuiButton m_btnBack;                   // +14300
+    CGuiButton m_btnLevelUp;                // +15008
+    CGuiLabel m_lblGoodEvilBack;            // +15716
+    CGuiSlider m_slGoodEvil;                // +16212
+    CGuiLabel m_lblReserved16944;           // +16944, not named yet
+    CGuiLabel m_lblReserved17440;           // +17440, not named yet
+    CGuiLabel m_lblLegend;                  // +17936
+    CGuiLabel m_lblCharacter;               // +18432
+    int m_nReserved18928;                   // +18928, not named yet
+    CGuiLabel m_lblReserved18932;           // +18932, not named yet
+    int m_nReserved19428;                   // +19428, not named yet
+    CAutoFullscreenGuiRimLoader m_cRimLoader;// +19432
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -277,6 +322,7 @@ class CPanelCharacterLevelUp : public CGuiPanel
 {
 public:
     CPanelCharacterLevelUp(CManagerWarriors* pManager);
+    virtual ~CPanelCharacterLevelUp();
     virtual void SetExtent(const CGuiExtent& cExtent);
     virtual void Draw(float fElapsed);
 
@@ -286,15 +332,71 @@ public:
     void OnAbortAccept(CGuiControl* pControl, long nParam);
     void OnLeftControl(CGuiControl* pControl, long nParam);
     void OnRightControl(CGuiControl* pControl, long nParam);
+    void OnUpControl(CGuiControl* pControl, long nParam);
+    void OnDownControl(CGuiControl* pControl, long nParam);
+    void OnControlEnter(CGuiControl* pControl, long nParam);
+    void OnBackButton(CGuiControl* pControl, long nParam);
+    void AcceptChanges(CGuiControl* pControl, long nParam);
+    void OnAbort(CGuiControl* pControl, long nParam);
+    void OnDoneButton(CGuiControl* pControl, long nParam);
+    void SetupBodyDisplay();
+    void SetupMindDisplay();
+    void SetupSpiritDisplay();
+    void ApplyAdvancement();
     void AdjustCurrent(int nChange);
     void DoRecommended();
     void PlaceModelView();
 
-    unsigned char m_pReserved212[17720];    // +212, not named yet
-    float m_fAddPointAlpha;                 // +17932
-    unsigned char m_pReserved17936[1888];   // +17936, not named yet
+    CGuiLabel m_lblTitle;                   // +212
+    CGuiLabelHilight m_lblBody;             // +708
+    CGuiLabelHilight m_lblMind;             // +1400
+    CGuiLabelHilight m_lblSpirit;           // +2092
+    CGuiLabel m_lblBodyDisplay;             // +2784
+    CGuiLabel m_lblMindDisplay;             // +3280
+    CGuiLabel m_lblSpiritDisplay;           // +3776
+    CGuiLabel m_lblHealth;                  // +4272
+    CGuiLabel m_lblFocus;                   // +4768
+    CGuiLabel m_lblChi;                     // +5264
+    CGuiLabel m_lblHealthDisplay;           // +5760
+    CGuiLabel m_lblFocusDisplay;            // +6256
+    CGuiLabel m_lblChiDisplay;              // +6752
+    CGuiLabel m_lblLevel;                   // +7248
+    CGuiLabel m_lblLevelDisplay;            // +7744
+    CGuiLabel m_lblReserved8240;            // +8240, not named yet
+    CGuiLabel m_lblReserved8736;            // +8736, not named yet
+    CGuiLabel m_lblReserved9232;            // +9232, not named yet
+    CGuiLabel m_lblReserved9728;            // +9728, not named yet
+    CGuiLabel m_lblReserved10224;           // +10224, not named yet
+    CGuiLabel m_lblReserved10720;           // +10720, not named yet
+    CGuiLabel m_lblReserved11216;           // +11216, not named yet
+    CGuiLabel m_lblReserved11712;           // +11712, not named yet
+    CGuiLabel m_lblBaseScores;              // +12208
+    CGuiLabel m_lblBodyL;                   // +12704
+    CGuiLabel m_lblBodyR;                   // +13200
+    CGuiLabel m_lblMindL;                   // +13696
+    CGuiLabel m_lblMindR;                   // +14192
+    CGuiLabel m_lblSpiritL;                 // +14688
+    CGuiLabel m_lblSpiritR;                 // +15184
+    CGuiLabel m_lblBorder;                  // +15680
+    CGuiLabel m_lblPoints;                  // +16176
+    CGuiLabel m_lblPointsDisplay;           // +16672
+    CGuiLabel m_lblHelp;                    // +17168
+    CGuiButton m_btnDone;                   // +17664
+    CGuiButton m_btnBalanced;               // +18372
+    CGuiButton m_btnCancel;                 // +19080
+    int m_nBody;                            // +19788
+    int m_nMind;                            // +19792
+    int m_nSpirit;                          // +19796
+    int m_nHealth;                          // +19800
+    int m_nFocus;                           // +19804
+    int m_nChi;                             // +19808
+    int m_nBodyAdded;                       // +19812
+    int m_nMindAdded;                       // +19816
+    int m_nSpiritAdded;                     // +19820
     int m_nPointsRemaining;                 // +19824
-    unsigned char m_pReserved19828[28];     // +19828, not named yet
+    CExoString m_sPoints;                   // +19828
+    CGuiControl* m_pCurrentControl;         // +19840
+    Vector m_vAddedColor;                   // +19844
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -317,7 +419,7 @@ public:
     CGuiLabel m_lblTitle;                   // +228
     CGuiLabel m_lblReserved724;             // +724, not named yet
     CGuiListBox m_lbProgress;               // +1220
-    CGuiNavigable m_cReserved2576;          // +2576, not named yet
+    CGuiNavigable m_cProgress;              // +2576
     unsigned char m_pReserved2744[540];     // +2744, not named yet
 };
 
