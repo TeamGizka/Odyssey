@@ -14,7 +14,8 @@ class CAnimMoveStorage
 {
 public:
     CAnimMoveStorage();
-    ~CAnimMoveStorage();
+    // PC 0x0046A510
+    ~CAnimMoveStorage() {}
 
     CExoString m_sAnim;                     // +0, anim
     float m_fAnimSpeed;                     // +12, animspeed

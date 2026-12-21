@@ -77,6 +77,7 @@ public:
 class Quaternion
 {
 public:
+    // PC 0x00412310
     Quaternion()
     {
         m_fX = m_fY = m_fZ = 0.0f;

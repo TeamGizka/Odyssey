@@ -8,9 +8,9 @@
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurscene.h"
 #include "../Aurora/aurcamera.h"
+#include "../Aurora/aurrenderdx.h"
 #include "fafinterp.h"
 #include "cappbase.h"
-
 void SetClearColor(float fRed, float fGreen, float fBlue, float fAlpha);
 
 // PC 0x00474390
@@ -49,8 +49,8 @@ void FadePixelFlareColor(Vector vColor, CAurScene* pScene)
 {
     Vector vOldColor;
     float fCutoff;
-    CAurRenderOptions::GetPixelFlareThreshhold(&vOldColor.m_fX, &vOldColor.m_fY, &vOldColor.m_fZ, &fCutoff);
-    CAurRenderOptions::SetPixelFlareThreshhold(vColor.m_fX, vColor.m_fY, vColor.m_fZ, fCutoff);
+    D3DRender::GetPixelFlareThreshhold(&vOldColor.m_fX, &vOldColor.m_fY, &vOldColor.m_fZ, &fCutoff);
+    D3DRender::SetPixelFlareThreshhold(vColor.m_fX, vColor.m_fY, vColor.m_fZ, fCutoff);
 }
 
 // PC 0x00474490
@@ -58,8 +58,8 @@ void FadePixelFlareCutoff(float fCutoff, CAurScene* pScene)
 {
     Vector vColor;
     float fOldCutoff;
-    CAurRenderOptions::GetPixelFlareThreshhold(&vColor.m_fX, &vColor.m_fY, &vColor.m_fZ, &fOldCutoff);
-    CAurRenderOptions::SetPixelFlareThreshhold(vColor.m_fX, vColor.m_fY, vColor.m_fZ, fCutoff);
+    D3DRender::GetPixelFlareThreshhold(&vColor.m_fX, &vColor.m_fY, &vColor.m_fZ, &fOldCutoff);
+    D3DRender::SetPixelFlareThreshhold(vColor.m_fX, vColor.m_fY, vColor.m_fZ, fCutoff);
 }
 
 // PC 0x004744E0

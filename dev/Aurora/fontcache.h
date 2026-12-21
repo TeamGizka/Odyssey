@@ -139,6 +139,7 @@ public:
         Clear();
     }
 
+    // PC 0x00642A00
     void Clear()
     {
         ListNode* pNode = m_pHead;
@@ -152,6 +153,7 @@ public:
         m_pTail = NULL;
     }
 
+    // PC 0x00642A40
     void MoveNodeToFront(ListNode* pNode)
     {
         if (m_pHead != m_pTail && pNode != NULL && pNode != m_pHead)

@@ -86,17 +86,16 @@ public:
     {
         return m_vLastPosition;
     }
-
+    // PC 0x00418670
     void SetOrientation(const Vector& vOrient)
     {
-        if (IsNan(vOrient))
+        if (!IsNan(vOrient))
         {
-            m_vOrientation = yaxis;
-            EXOASSERTMSG(FALSE, "vOrient == Nan passed into CCreature::SetOrientation");
+            m_vOrientation = vOrient;
         }
         else
         {
-            m_vOrientation = vOrient;
+            m_vOrientation = yaxis; EXOASSERTMSG(FALSE, "vOrient == Nan passed into CCreature::SetOrientation");
         }
     }
 };

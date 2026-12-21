@@ -58,6 +58,7 @@ public:
     virtual void ResetPosition() {}
 
     void Shake(int nShakeType, int nDelay, int nDuration);
+    // PC 0x00501950
     BOOL IsShakeTimed() { return m_nShakeDelay == 0 && m_nShakeDuration != 0; }
     Vector InterpolatePosition(float fTimeStep, Vector vPosition, float fSpring, float fDamping);
 

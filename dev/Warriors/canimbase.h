@@ -43,6 +43,7 @@ public:
     CAnimBase();
 
     virtual int SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, int bLoop);
+    // PC 0x004F5E10
     virtual ~CAnimBase() { UnloadModel(255); }
     virtual void AttachToScene(CAurScene* pScene);
     virtual Gob* GetModel(unsigned char nSlot);

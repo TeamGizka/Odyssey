@@ -3,6 +3,7 @@
 
 #include "exobase.h"
 #include "../Aurora/aurpointer.h"
+#include "../Math3D/math3d.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CInterpNodeBase
@@ -17,9 +18,12 @@ public:
     virtual float Update(float fDeltaTime) = 0;
     virtual void* GetDataPointer() = 0;
     virtual void* GetSetFunction() = 0;
-    virtual Vector Interp(Vector& vStart, Vector& vEnd, float fT);
-    virtual float Interp(float& fStart, float& fEnd, float fT);
-    virtual int Interp(int& nStart, int& nEnd, float fT);
+    // PC 0x00467770
+    virtual Vector Interp(Vector& vStart, Vector& vEnd, float fT) { return vStart + (vEnd - vStart) * fT; }
+    // PC 0x00467750
+    virtual float Interp(float& fStart, float& fEnd, float fT) { return fStart + (fEnd - fStart) * fT; }
+    // PC 0x00467710
+    virtual int Interp(int& nStart, int& nEnd, float fT) { return nStart + (int)((nEnd - nStart) * fT); }
 };
 
 ///////////////////////////////////////////////////////////////////////////////

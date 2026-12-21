@@ -76,6 +76,7 @@ public:
     void Load();
     void Clean();
 
+    // PC 0x00405B00
     CStyleGroup* GetStyleGroup(unsigned int nStyle)
     {
         if (nStyle < (unsigned int)m_nNumStyleGroups)
@@ -85,6 +86,7 @@ public:
         return NULL;
     }
 
+    // PC 0x00423BA0
     CStyleStorage* GetStyleStorage(unsigned int nStyle)
     {
         if (nStyle < (unsigned int)m_nNumStyleGroups)

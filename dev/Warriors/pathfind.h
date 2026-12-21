@@ -77,6 +77,7 @@ public:
         return FALSE;
     }
     int GetCost(unsigned long nCell);
+    // PC 0x00475C50
     void SetAllBlocked(unsigned char nValue)
     {
         if (m_pBlocked)

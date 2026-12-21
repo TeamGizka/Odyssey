@@ -21,3 +21,9 @@ CCameraParameters::CCameraParameters()
     m_pBezierTrack = NULL;
     Reset();
 }
+
+// PC 0x005A1A40
+CCameraParameters::~CCameraParameters()
+{
+    delete m_pBezierTrack;
+}

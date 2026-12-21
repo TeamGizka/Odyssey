@@ -308,7 +308,7 @@ public:
 //
 //
 //
-//
+// PC 0x00423B60
 inline CResRef* CArea::GetLayout() { EXOASSERTMSG(m_pStaticCResObject, "CArea::GetLayout() Static CResObject NULL"); return &((CResArea*)m_pStaticCResObject)->m_cLayout; }
 //
 //

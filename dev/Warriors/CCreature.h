@@ -585,11 +585,11 @@ public:
     int m_bEnableOrientationChange;     // +2004
     unsigned char m_pReserved2008[16];    // +2008, not named yet
 };
+// PC 0x00423D40
 inline int CCreature::GetChi() { return (int)m_fChi; }
 inline int CCreature::GetDrunk() { return (int)m_fDrunk; }
+// PC 0x00404E40
 inline int CCreature::GetHealth() { return (int)m_fHealth; }
-//
-//
 //
 //
 //

@@ -126,7 +126,7 @@ void CAnimBase::LoadModelAnimState(CReplayAnimState* pState)
     {
         for (int i = 0; i < pState->m_cBase.m_nNumAnims; i++)
         {
-            m_pModel->PlayAnimation(pState->m_cBase.m_pAnims[i].m_cName.GetResRefStr(), pState->m_cBase.m_pAnims[i].m_fSpeed,
+            m_pModel->PlayAnimation((char*)pState->m_cBase.m_pAnims[i].m_cName.GetResRef(), pState->m_cBase.m_pAnims[i].m_fSpeed,
                                     pState->m_cBase.m_pAnims[i].m_nFlags, pState->m_cBase.m_pAnims[i].m_fTime, -1.0f, NULL);
         }
     }

@@ -82,6 +82,7 @@ public:
     void DummyFormat(char* szFormat, ...);
     int GetLength() const;
     void Insert(const CExoString& sString, int nPosition);
+    // PC 0x004089E0
     BOOL IsEmpty() const { if (m_sString == NULL || m_sString[0] == '\0') return TRUE; return FALSE; }
     BOOL CompareNoCase(const CExoString& sString) const;
     BOOL ComparePrefixNoCase(const CExoString& sString, int nSize) const;
@@ -96,7 +97,6 @@ public:
     CExoString UpperCase() const;
     void PrintInfo();
 };
-
 //
 //
 //
@@ -729,8 +729,8 @@ public:
     int QuickCompare(const CExoLocString& lsString) const;
     CExoString GetString(unsigned char nGender) const;
     CExoString GetSound(unsigned char nGender) const;
+    // PC 0x00423950
     int IsEmpty() const { return m_dwStringRef == STRREF_INVALID && m_sString.IsEmpty(); }
-
     CExoString m_sString;
     unsigned long m_dwStringRef;
     int m_nTlkFlags;

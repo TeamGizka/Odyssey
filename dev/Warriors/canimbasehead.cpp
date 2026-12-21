@@ -186,7 +186,7 @@ void CAnimBaseHead::LoadModelAnimState(CReplayAnimState* pState)
         m_pModel->SetAnimatedGobOrientationOffset(pState->m_cBase.m_qOrientation);
         for (i = 0; i < pState->m_cBase.m_nNumAnims; i++)
         {
-            m_pModel->PlayAnimation(pState->m_cBase.m_pAnims[i].m_cName.GetResRefStr(), pState->m_cBase.m_pAnims[i].m_fSpeed,
+            m_pModel->PlayAnimation((char*)pState->m_cBase.m_pAnims[i].m_cName.GetResRef(), pState->m_cBase.m_pAnims[i].m_fSpeed,
                 pState->m_cBase.m_pAnims[i].m_nFlags, pState->m_cBase.m_pAnims[i].m_fTime, -1.0f, NULL);
         }
     }
@@ -196,7 +196,7 @@ void CAnimBaseHead::LoadModelAnimState(CReplayAnimState* pState)
         m_pHeadModel->SetAnimatedGobOrientationOffset(pState->m_cHead.m_qOrientation);
         for (i = 0; i < pState->m_cHead.m_nNumAnims; i++)
         {
-            m_pHeadModel->PlayAnimation(pState->m_cHead.m_pAnims[i].m_cName.GetResRefStr(), pState->m_cHead.m_pAnims[i].m_fSpeed,
+            m_pHeadModel->PlayAnimation((char*)pState->m_cHead.m_pAnims[i].m_cName.GetResRef(), pState->m_cHead.m_pAnims[i].m_fSpeed,
                 pState->m_cHead.m_pAnims[i].m_nFlags, pState->m_cHead.m_pAnims[i].m_fTime, -1.0f, NULL);
         }
     }
@@ -206,7 +206,7 @@ void CAnimBaseHead::LoadModelAnimState(CReplayAnimState* pState)
         m_pWeaponModel->SetAnimatedGobOrientationOffset(pState->m_cWeapon.m_qOrientation);
         for (i = 0; i < pState->m_cWeapon.m_nNumAnims; i++)
         {
-            m_pWeaponModel->PlayAnimation(pState->m_cWeapon.m_pAnims[i].m_cName.GetResRefStr(), pState->m_cWeapon.m_pAnims[i].m_fSpeed,
+            m_pWeaponModel->PlayAnimation((char*)pState->m_cWeapon.m_pAnims[i].m_cName.GetResRef(), pState->m_cWeapon.m_pAnims[i].m_fSpeed,
                 pState->m_cWeapon.m_pAnims[i].m_nFlags, pState->m_cWeapon.m_pAnims[i].m_fTime, -1.0f, NULL);
         }
     }

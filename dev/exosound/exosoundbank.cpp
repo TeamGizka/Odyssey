@@ -1,4 +1,5 @@
 #include "exosound.h"
+#include "Lti/RenderSystem.h"
 
 // Set while the sound and the wave bank of a cue are loaded together
 static bool g_bActivatingBanks = false;
@@ -329,7 +330,7 @@ BOOL CSoundBank::ActivateSoundAndWaveBanks()
         m_bActive = TRUE;
         if (!g_pExoSound->ActivateWaveBank(m_sName, TRUE))
         {
-            SoundLog("ActivateSoundAndWaveBanks(): ActivateWaveBank call fails! WAVE(%s)\n", m_sName.CStr());
+            RenderSystem::Log("ActivateSoundAndWaveBanks(): ActivateWaveBank call fails! WAVE(%s)\n", m_sName.CStr());
             ShutDown();
             return FALSE;
         }
@@ -338,7 +339,7 @@ BOOL CSoundBank::ActivateSoundAndWaveBanks()
         g_bActivatingBanks = false;
         if (m_pData->m_lProperties.num == 0)
         {
-            SoundLog("ActivateSoundAndWaveBanks(): ActivateWaveBank call fails! SOUND(%s)\n", m_sName.CStr());
+            RenderSystem::Log("ActivateSoundAndWaveBanks(): ActivateWaveBank call fails! SOUND(%s)\n", m_sName.CStr());
             return FALSE;
         }
     }

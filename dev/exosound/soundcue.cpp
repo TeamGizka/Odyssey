@@ -218,7 +218,7 @@ void CSoundCue::GetNextCutsceneLip()
     g_pExoSound->GetCutsceneLip(m_nCutsceneLip, &m_pLip, &m_pBip, &sSpeaker);
     if (m_pBip == NULL && m_pLip == NULL)
     {
-        m_nSpeakerId = CObjectId::INVALID_ID;
+        m_nSpeakerId = CObjectId::INVALID_OID.m_nId;
     }
     else
     {
@@ -230,7 +230,7 @@ void CSoundCue::GetNextCutsceneLip()
         }
         else
         {
-            m_nSpeakerId = CObjectId::INVALID_ID;
+            m_nSpeakerId = CObjectId::INVALID_OID.m_nId;
         }
     }
 }

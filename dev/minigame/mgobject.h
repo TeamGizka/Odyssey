@@ -80,6 +80,7 @@ public:
 
         return m_pCdTree->AttackViciously(*pOtherTree, 0.0f);
     }
+    // PC 0x00681650
     void SetPosition(Vector& vPosition) { m_pModel->SetPosition(vPosition); }
     bool IsAlive()
     {

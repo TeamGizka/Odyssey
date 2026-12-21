@@ -391,7 +391,7 @@ BOOL CVisualEffect::LoadVisualEffect(unsigned short nVisualEffect, int bOneShot,
     {
         m_nHardCodedEffectClass = HARDCODED_EFFECT_BEAM;
     }
-    else if (sType == "S")
+    else if (sType == "R")
     {
         m_nHardCodedEffectClass = HARDCODED_EFFECT_MOTION_BLUR;
     }
@@ -607,16 +607,16 @@ void CVisualEffect::ApplyHardCodedVisualEffect()
     {
         switch (m_nHardCodedEffectClass)
         {
-        case HARDCODED_EFFECT_TEXTURE:
-            ApplyTextureReplace();
-            m_bHardCodedEffectApplied = TRUE;
-            break;
         case HARDCODED_EFFECT_ENVIRONMENT_MAP:
             ApplyEnvironmentMap();
             m_bHardCodedEffectApplied = TRUE;
             break;
         case HARDCODED_EFFECT_BEAM:
             ApplyBeam();
+            m_bHardCodedEffectApplied = TRUE;
+            break;
+        case HARDCODED_EFFECT_TEXTURE:
+            ApplyTextureReplace();
             m_bHardCodedEffectApplied = TRUE;
             break;
         case HARDCODED_EFFECT_BUMPED_OUT_SHELL:

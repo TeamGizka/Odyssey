@@ -13,6 +13,16 @@
 #include "cplayercreature.h"
 #include "../script/script.h"
 
+// PC 0x004599E0
+BOOL CQuest::IsActive()
+{
+    if (m_bActive && !m_bComplete)
+    {
+        return TRUE;
+    }
+    return FALSE;
+}
+
 // PC 0x00459A30
 CTask::CTask()
 {
@@ -182,16 +192,6 @@ CTask* CQuest::AddTask(CExoLocString& lsName)
     return pTask;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
