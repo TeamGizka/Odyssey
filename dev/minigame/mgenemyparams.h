@@ -15,12 +15,12 @@ class CMGEnemyParams
 public:
     CExoString m_sModel;                    // +0
     int m_nHitPoints;                       // +12
-    int m_nPoints;                          // +16
+    int m_nHitDamage;                       // +16
     int m_nOrientation;                     // +20, how the model turns to its course
     CMGWeaponDef m_nPrimaryWeapon;          // +24
     CMGWeaponDef m_nSecondaryWeapon;        // +28
     CExoString m_sDeathSound;               // +32
-    unsigned char m_pReserved44[4];         // +44, not named yet
+    int m_nScorePoints;                     // +44
     int m_nAllegiancePoints;                // +48
     CExoString m_sExplosion;                // +52
     float m_fScale;                         // +64

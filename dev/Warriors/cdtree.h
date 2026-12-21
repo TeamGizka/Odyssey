@@ -24,6 +24,8 @@ public:
     virtual ~CCdTree();
 
     int BuildUnknown(Gob* pGob, int nFlags);
+    int AttackViciously(CCdTree& cOther, float fTime);
+    int AttackSphereViciously(Vector& vCenter, float fRadius);
 
     unsigned char m_pReserved4[16];         // +4, not named yet
     Part** m_ppParts;                       // +20

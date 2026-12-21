@@ -66,7 +66,7 @@ CMGEnemy::CMGEnemy()
     m_pParams = NULL;
     m_fPrimaryTimer = 0.0f;
     m_fSecondaryTimer = 0.0f;
-    m_nSecondaryShots = 0;
+    m_pAttacker = NULL;
 }
 
 // PC 0x0068A250
@@ -275,10 +275,10 @@ void CMGEnemy::FireSecondary()
 // PC 0x0068A4B0
 int CMGEnemy::Spawn(int nType, Vector& vPosition, float fSpeed, float fFrequency, unsigned int nPowerUp)
 {
-    m_nSecondaryShots = 0;
+    m_pAttacker = NULL;
     m_pParams = &g_pMiniGame->m_cObjManager.m_pEnemyParams[nType];
     if (CMGObject::Spawn(m_pParams->m_sModel.CStr(), vPosition, fSpeed, m_pParams->m_nHitPoints,
-                          m_pParams->m_nPoints, m_pParams->m_nAllegiancePoints < 0, m_pParams->m_eElement))
+                          m_pParams->m_nHitDamage, m_pParams->m_nAllegiancePoints < 0, m_pParams->m_eElement))
     {
         m_fFrequency = fFrequency;
         m_nPowerUp = nPowerUp;
@@ -1256,10 +1256,10 @@ CMGSpiritBossBall::CMGSpiritBossBall()
 }
 
 // PC 0x0068BE30
-int CMGSpiritBossBall::Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDamage, int nPoints, int nTeam)
+int CMGSpiritBossBall::Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDamage, int nHitDamage, int nTeam)
 {
     m_pParams = &g_pMiniGame->m_cObjManager.m_pEnemyParams[MGSPIRITBOSS_BALL_ENEMY];
-    if (CMGObject::Spawn(sModel, vPosition, fSpeed, nMaxDamage, nPoints, nTeam, MG_ELEMENT_NONE))
+    if (CMGObject::Spawn(sModel, vPosition, fSpeed, nMaxDamage, nHitDamage, nTeam, MG_ELEMENT_NONE))
     {
         m_bGroundUnit = false;
         m_fFrequency = 1.0f;

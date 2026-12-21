@@ -8,11 +8,11 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "mgobject.h"
+#include "cmgmosquitoship.h"
 #include "mgobjmanager.h"
 #include "mgtimeline.h"
 
 class CAurCamera;
-class CMGPlayerShip;
 class CMGProjectile;
 class CRoom;
 
@@ -31,6 +31,8 @@ public:
     void PlayVO(const CExoString& sSound);
     void SetFreezeDuration(float fDuration);
     void EndCombatMusic();
+    void StopGracefully();
+    BOOL CollidePlayer(CMGObject* pObject, int nPlayer);
     CMGProjectile* SpawnWeapon(CMGWeaponDef nWeapon, Vector& vPosition, int nTeam, CMGElement eElement);
 
     unsigned char m_pReserved4[776];        // +4, not named yet
@@ -40,7 +42,8 @@ public:
     float m_fFreezeDuration;                // +792
     float m_fFreezeTime;                    // +796
     float m_fFreezeFactor;                  // +800
-    unsigned char m_pReserved804[8];        // +804, not named yet
+    CMGPlayerShip* m_pHealthDrainShip;      // +804
+    unsigned char m_pReserved808[4];        // +808, not named yet
     CRoom* m_pRooms;                        // +812
     int m_nNumRooms;                        // +816
     unsigned char m_pReserved820[164];      // +820, not named yet
@@ -51,9 +54,9 @@ public:
     float m_fScrollSpeed;                   // +1076
     unsigned char m_pReserved1080[8];       // +1080, not named yet
     int m_nNumPlayers;                      // +1088
-    CMGPlayerShip* m_pPlayerShips;          // +1092
+    CMGMosquitoShip* m_pPlayerShips;        // +1092
     CMGObjManager m_cObjManager;            // +1096
-    unsigned char m_pReserved134600[132];   // +134600, not named yet
+    unsigned char m_pReserved134624[108];   // +134624, not named yet
     float m_fPlaneHeight;                   // +134732
     unsigned char m_pReserved134736[56];    // +134736, not named yet
     CMGTimeLine m_cTimeLine;                // +134792

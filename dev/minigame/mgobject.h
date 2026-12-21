@@ -6,10 +6,10 @@
 #include "../Math3D/math3d.h"
 #include "../Aurora/aurlist.h"
 #include "../exosound/exosound.h"
+#include "../Warriors/cdtree.h"
 
 class CAurObject;
 class CAurPart;
-class CCdTree;
 class CMGProjectile;
 class StringCallBack;
 
@@ -33,7 +33,10 @@ enum CMGWeaponId
 
 enum CMGElement
 {
-    MG_ELEMENT_NONE = 0
+    MG_ELEMENT_NONE = 0,
+    MG_ELEMENT_BODY = 1,
+    MG_ELEMENT_MIND = 2,
+    MG_ELEMENT_SPIRIT = 3
 };
 
 typedef int CMGWeaponDef;
@@ -52,7 +55,8 @@ public:
     virtual ~CMGObject();
 
     virtual void Update(float fDeltaTime);
-    virtual BOOL IsInvulnerable() { return m_nState == MGOBJECT_STATE_INVULNERABLE; }
+    // PC 0x006816F0
+    virtual bool IsInvulnerable() { return m_nState == MGOBJECT_STATE_INVULNERABLE; }
     virtual bool IsProjectile() { return false; }
     virtual bool IsPlayerShip() { return false; }
     virtual bool IsShield() { return false; }
@@ -61,12 +65,18 @@ public:
     virtual void Deactivate();
     virtual bool TakeDamage(int nDamage);
 
-    int Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDamage, int nPoints, int nTeam, CMGElement eElement);
+    int Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDamage, int nHitDamage, int nTeam, CMGElement eElement);
     CMGProjectile* Fire(CMGWeaponDef nWeapon, CMGWeaponId eWeaponId, int nHook);
     Vector& GetWeaponHook(CMGWeaponId eWeaponId, int nHook);
     Vector GetPosition();
     bool IsOnScreen();
     bool InRange(CMGObject* pOther);
+    BOOL Collides(CMGObject* pOther)
+    {
+        CCdTree* pOtherTree = pOther->m_pCdTree;
+
+        return m_pCdTree->AttackViciously(*pOtherTree, 0.0f);
+    }
     bool IsAlive()
     {
         return m_nState == MGOBJECT_STATE_SPAWNING || m_nState == MGOBJECT_STATE_ACTIVE ||
@@ -93,7 +103,7 @@ public:
     StringCallBack* m_pDoneDieCallBack;     // +56
     StringCallBack* m_pDoneSpawnCallBack;   // +60
     Vector m_vVelocity;                     // +64
-    int m_nPoints;                          // +76
+    int m_nHitDamage;                       // +76
     int m_nTeam;                            // +80
     List<CAurPart*> m_lstPrimWeapHooks;     // +84
     List<CAurPart*> m_lstSecWeapHooks;      // +96

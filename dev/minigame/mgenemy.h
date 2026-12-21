@@ -30,6 +30,8 @@ public:
     int Spawn(int nType, Vector& vPosition, float fSpeed, float fFrequency, unsigned int nPowerUp);
     float GetAzimuth(Vector& vDirection);
 
+    static float m_MinSkill;
+
     float m_fFrequency;                     // +212
     CMGPlayerShip* m_pTarget;               // +216
     bool m_bGroundUnit;                     // +220
@@ -37,7 +39,7 @@ public:
     CMGEnemyParams* m_pParams;              // +228
     float m_fPrimaryTimer;                  // +232
     float m_fSecondaryTimer;                // +236
-    int m_nSecondaryShots;                  // +240
+    CMGObject* m_pAttacker;                 // +240
     CSoundCue m_cAmbientSound;              // +244
 };
 
@@ -163,7 +165,7 @@ public:
     virtual void FirePrimary();
     virtual void FireSecondary();
 
-    int Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDamage, int nPoints, int nTeam);
+    int Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDamage, int nHitDamage, int nTeam);
 
     CMGSpiritBoss* m_pBoss;                 // +336
     float m_fSpin;                          // +340

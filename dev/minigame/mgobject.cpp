@@ -35,7 +35,7 @@ CMGObject::CMGObject()
     m_nMaxDamage = 0;
     m_pDoneDieCallBack = NULL;
     m_pDoneSpawnCallBack = NULL;
-    m_nPoints = 0;
+    m_nHitDamage = 0;
     m_nTeam = 0;
     m_sDeathSound = NULL;
     m_eElement = MG_ELEMENT_NONE;
@@ -60,7 +60,7 @@ CMGObject::~CMGObject()
 }
 
 // PC 0x00686340
-int CMGObject::Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDamage, int nPoints, int nTeam, CMGElement eElement)
+int CMGObject::Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDamage, int nHitDamage, int nTeam, CMGElement eElement)
 {
     if (m_pModel != NULL)
     {
@@ -91,7 +91,7 @@ int CMGObject::Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDama
 
         m_cResRef = sModel;
         m_nMaxDamage = nMaxDamage;
-        m_nPoints = nPoints;
+        m_nHitDamage = nHitDamage;
         m_nTeam = nTeam;
         m_nDamage = 0;
 

@@ -25,9 +25,17 @@ public:
     virtual void PlayDamageAnimation() = 0;
     virtual void ResetShield() = 0;
 
+    void AddScorePoints(int nPoints);
+    void PowerUp(unsigned int nType);
+    void SetReticleScale(float fScale);
+    void SetModelScale(float fScale);
+
     unsigned char m_pReserved212[44];       // +212, not named yet
     bool m_bDead;                           // +256
-    unsigned char m_pReserved257[407];      // +257, not named yet
+    unsigned char m_pReserved257[139];      // +257, not named yet
+    CResRef m_cReticleResRef;               // +396
+    unsigned char m_pReserved412[248];      // +412, not named yet
+    int m_nLives;                           // +660
 };
 
 #endif

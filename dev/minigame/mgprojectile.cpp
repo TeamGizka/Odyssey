@@ -60,7 +60,7 @@ CMGProjectile::CMGProjectile()
 int CMGProjectile::Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam, CMGElement eElement)
 {
     int nResult;
-    if (CMGObject::Spawn(pParams->m_sModel.CStr(), vPosition, pParams->m_fSpeed, pParams->m_nHitPoints, pParams->m_nPoints, nTeam, eElement))
+    if (CMGObject::Spawn(pParams->m_sModel.CStr(), vPosition, pParams->m_fSpeed, pParams->m_nHitPoints, pParams->m_nHitDamage, nTeam, eElement))
     {
         m_fDuration = pParams->m_fDuration;
         m_fAcceleration = pParams->m_fAcceleration;
@@ -891,7 +891,7 @@ int CMGShockWave::Spawn(CMGWeaponParams* pParams, Vector& vPosition, int nTeam, 
     m_fTime = 0.0f;
     m_fScale = 1.0f;
     m_bHitPlayer = false;
-    int nResult = CMGObject::Spawn(pParams->m_sModel.CStr(), vPosition, pParams->m_fSpeed, pParams->m_nHitPoints, pParams->m_nPoints, nTeam, eElement);
+    int nResult = CMGObject::Spawn(pParams->m_sModel.CStr(), vPosition, pParams->m_fSpeed, pParams->m_nHitPoints, pParams->m_nHitDamage, nTeam, eElement);
     if (nResult)
     {
         m_pModel->PlayAnimation("impact", 1.0f, 0, 0.0f, -1.0f, NULL);
@@ -1066,7 +1066,7 @@ void CMGDamageOverTimeAttack::Update(float fDeltaTime)
             if (m_nHits < m_nNumHits)
             {
                 m_fHitTime = 0.0f;
-                g_pMiniGame->m_cObjManager.DamageAll(m_pParams->m_nPoints, false);
+                g_pMiniGame->m_cObjManager.DamageAll(m_pParams->m_nHitDamage, false);
                 m_nHits++;
             }
             else
