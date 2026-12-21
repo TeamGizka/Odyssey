@@ -114,7 +114,7 @@ public:
     int GetLongestAnimation();
     void Reposition();
     void SetState(int nState);
-    static BOOL ResolveWildCardBoneName(CCreature* pCreature, CExoString& sWildCard, CExoString* pBoneName);
+    BOOL ResolveWildCardBoneName(CCreature* pCreature, CExoString& sWildCard, CExoString* pBoneName);
     void UpdateCamShake(int nFrameTime);
     void DeleteVisualEffects();
     BOOL AddVisualEffect(CCreature* pCreature, int nVisualEffect, int nMaterial, CExoString& sNode);

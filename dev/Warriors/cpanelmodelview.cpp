@@ -273,7 +273,7 @@ void CPanelModelView::LoadRoom()
     m_cSceneView.m_pScene->LoadLayout(sRoom);
     m_sRoom = sRoom;
 }
-
+//
 // PC 0x0056D7E0
 void CPanelModelView::SetupModelInRoom(CExoString sModel)
 {
@@ -514,12 +514,6 @@ void CPanelModelView::SetBorder(CExoString sBorder)
 //
 //
 //
-//
-//
-//
-//
-//
-//
 // PC 0x0056DB20
 void CPanelModelView::SetOffsetOfModel()
 {
@@ -531,6 +525,7 @@ void CPanelModelView::SetOffsetOfModel()
         if (sModel.GetLength() <= 0)
         {
             m_pModelData = NULL;
+            return;
         }
         else
         {

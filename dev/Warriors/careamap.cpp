@@ -37,7 +37,9 @@ CPanelAreaMiniMap::eMapMode CPanelAreaMiniMap::m_eMode;
 inline int GetMapInfoINT(C2DA* pMapInfo, int nRow, int nColumn)
 {
     int nValue;
-    return pMapInfo->GetINTEntry(nRow, nColumn, &nValue) ? nValue : 0;
+    if (!pMapInfo->GetINTEntry(nRow, nColumn, &nValue))
+        return 0;
+    return nValue;
 }
 
 inline float GetMapInfoFLOAT(C2DA* pMapInfo, int nRow, int nColumn)
@@ -120,8 +122,6 @@ CPanelAreaMap::~CPanelAreaMap()
         delete m_pReserved2216;
 }
 
-//
-//
 //
 //
 //
@@ -1088,30 +1088,6 @@ void CPanelAreaMiniMap::SetImage(CResRef& cImage)
         m_lblMapImage.m_cBorder.m_cParams.m_fRotation = 180.0f;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

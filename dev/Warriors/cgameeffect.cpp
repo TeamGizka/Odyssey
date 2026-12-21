@@ -667,14 +667,16 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     for (nLocation = 0; nLocation < pRes->GetListCount(&cList); nLocation++)
     {
         pRes->GetListElement(&cElement, &cList, nLocation);
-        SetInteger(nLocation, pRes->ReadFieldINT(&cElement, "Value", bSuccess, 0));
+        int nValue = pRes->ReadFieldINT(&cElement, "Value", bSuccess, 0);
+        SetInteger(nLocation, nValue);
     }
 
     pRes->GetList(&cList, pStruct, "FloatList");
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_FLOATS; nLocation++)
     {
         pRes->GetListElement(&cElement, &cList, nLocation);
-        m_fParamFloat[nLocation] = pRes->ReadFieldFLOAT(&cElement, "Value", bSuccess, 0.0f);
+        float fValue = pRes->ReadFieldFLOAT(&cElement, "Value", bSuccess, 0.0f);
+        SetFloat(nLocation, fValue);
     }
 
     pRes->GetList(&cList, pStruct, "StringList");
@@ -682,14 +684,15 @@ void CGameEffect::LoadGameEffect(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->GetListElement(&cElement, &cList, nLocation);
         sValue = pRes->ReadFieldCExoString(&cElement, "Value", bSuccess, CExoString(""));
-        m_sParamString[nLocation] = sValue;
+        SetString(nLocation, sValue);
     }
 
     pRes->GetList(&cList, pStruct, "ObjectList");
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_OBJECTS; nLocation++)
     {
         pRes->GetListElement(&cElement, &cList, nLocation);
-        m_oidParamObjectID[nLocation] = pRes->ReadFieldDWORD(&cElement, "Value", bSuccess, 0);
+        unsigned long oidValue = pRes->ReadFieldDWORD(&cElement, "Value", bSuccess, 0);
+        SetObjectID(nLocation, oidValue);
     }
 }
 
@@ -711,13 +714,15 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->WriteFieldWORD(pStruct, m_nSubType, "Subtype");
     }
-    if (m_fDuration != 0.0f)
+    float fValue = m_fDuration;
+    if (fValue != 0.0f)
     {
-        pRes->WriteFieldFLOAT(pStruct, m_fDuration, "Duration");
+        pRes->WriteFieldFLOAT(pStruct, fValue, "Duration");
     }
-    if ((unsigned char)m_bSkipOnLoad != 0)
+    BOOL bSkipOnLoad = m_bSkipOnLoad;
+    if ((unsigned char)bSkipOnLoad != 0)
     {
-        pRes->WriteFieldBYTE(pStruct, (unsigned char)m_bSkipOnLoad, "SkipOnLoad");
+        pRes->WriteFieldBYTE(pStruct, (unsigned char)bSkipOnLoad, "SkipOnLoad");
     }
 
     unsigned long nCalendarDay;
@@ -755,9 +760,10 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->WriteFieldINT(pStruct, m_n2DAEffect, "2DA");
     }
-    if (m_fDelay != 0.0f)
+    fValue = m_fDelay;
+    if (fValue != 0.0f)
     {
-        pRes->WriteFieldFLOAT(pStruct, m_fDelay, "Delay");
+        pRes->WriteFieldFLOAT(pStruct, fValue, "Delay");
     }
     if (m_bShowFloaties)
     {
@@ -767,9 +773,10 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->WriteFieldINT(pStruct, m_bScripted, "Scripted");
     }
-    if (m_fOverrideDuration != 0.0f)
+    fValue = m_fOverrideDuration;
+    if (fValue != 0.0f)
     {
-        pRes->WriteFieldFLOAT(pStruct, m_fOverrideDuration, "OverrideDuration");
+        pRes->WriteFieldFLOAT(pStruct, fValue, "OverrideDuration");
     }
     if (m_bImmediatePulse != 0)
     {
@@ -784,14 +791,15 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
         pRes->WriteFieldINT(pStruct, m_bKeepBlockEffect, "KeepBlockEffect");
     }
 
-    int nLocation;
+    unsigned int nLocation;
     pRes->AddList(&cList, pStruct, "IntegerList");
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_INTEGERS; nLocation++)
     {
         pRes->AddListElement(&cElement, &cList, 0);
-        if (m_nParamInteger[nLocation] != 0)
+        int nValue = GetInteger(nLocation);
+        if (nValue != 0)
         {
-            pRes->WriteFieldINT(&cElement, m_nParamInteger[nLocation], "Value");
+            pRes->WriteFieldINT(&cElement, nValue, "Value");
         }
     }
 
@@ -799,9 +807,10 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_FLOATS; nLocation++)
     {
         pRes->AddListElement(&cElement, &cList, 0);
-        if (m_fParamFloat[nLocation] != 0.0f)
+        fValue = GetFloat(nLocation);
+        if (fValue != 0.0f)
         {
-            pRes->WriteFieldFLOAT(&cElement, m_fParamFloat[nLocation], "Value");
+            pRes->WriteFieldFLOAT(&cElement, fValue, "Value");
         }
     }
 
@@ -809,9 +818,11 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_STRINGS; nLocation++)
     {
         pRes->AddListElement(&cElement, &cList, 0);
-        if (!(m_sParamString[nLocation] == CExoString("")))
+        CExoString sEmpty("");
+        const CExoString& sValue = GetString(nLocation);
+        if (!(sValue == sEmpty))
         {
-            pRes->WriteFieldCExoString(&cElement, m_sParamString[nLocation], "Value");
+            pRes->WriteFieldCExoString(&cElement, sValue, "Value");
         }
     }
 
@@ -819,9 +830,10 @@ void CGameEffect::SaveGameEffect(CResGFF* pRes, CResStruct* pStruct)
     for (nLocation = 0; nLocation < GAMEEFFECT_NUM_OBJECTS; nLocation++)
     {
         pRes->AddListElement(&cElement, &cList, 0);
-        if (m_oidParamObjectID[nLocation].m_nId != 0)
+        unsigned long oidValue = GetObjectID(nLocation).m_nId;
+        if (oidValue != 0)
         {
-            pRes->WriteFieldDWORD(&cElement, m_oidParamObjectID[nLocation].m_nId, "Value");
+            pRes->WriteFieldDWORD(&cElement, oidValue, "Value");
         }
     }
 }

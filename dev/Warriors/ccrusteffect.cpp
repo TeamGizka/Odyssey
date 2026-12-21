@@ -526,14 +526,7 @@ BOOL CCrustEffect::ResolveWildCardBoneName(CCreature* pCreature, CExoString& sWi
         {
             if (pBoneName->CompareNoCase("OmenBase"))
             {
-                if (pCreature->GetAnimBase())
-                {
-                    *pBoneName = pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetModelName();
-                }
-                else
-                {
-                    *pBoneName = (char*)NULL;
-                }
+                *pBoneName = pCreature->GetAnimBase() ? pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetModelName() : NULL;
             }
             return TRUE;
         }
@@ -1736,6 +1729,13 @@ void CCrustEffect::Finish(CCrustEffect* pEffect, int bInstant)
 //
 //
 
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00503E20
 CCrustEffect* CCrustEffect::CreateFireAndForget(CResRef cResRef, Vector& vPosition, EffectLodability nLod, int nDuration, Vector vOrientation)
 {
@@ -2089,16 +2089,16 @@ CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodab
     pEffect->m_nDuration = nDuration;
 
     CExoString sNode;
+    int nColumn = 1;
     int nNumColumns = p2DA->GetNumColumns();
     int nPositionModelColumn = p2DA->GetColumnIndex("PositionMdl");
     int nSoundColumn = p2DA->GetColumnIndex("Sound");
     int nPostponeableColumn = p2DA->GetColumnIndex("Postponeable");
     p2DA->GetCExoStringEntry(nEffect, nSoundColumn, &pEffect->m_sSound);
-    int nColumn = 1;
     while (nColumn < nNumColumns)
     {
-        int nVisualEffect = 0;
         int nMaterial = MATERIAL_NONE;
+        int nVisualEffect = 0;
         if (nColumn == nSoundColumn)
         {
             nColumn++;
@@ -2122,7 +2122,7 @@ CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodab
                 if (sNode.Left(8).CompareNoCase("WildCard"))
                 {
                     CExoString sBoneName;
-                    if (ResolveWildCardBoneName(pTarget, sNode, &sBoneName))
+                    if (pEffect->ResolveWildCardBoneName(pTarget, sNode, &sBoneName))
                     {
                         sNode = sBoneName;
                     }
@@ -2141,7 +2141,8 @@ CCrustEffect* CCrustEffect::Create(int nEffect, CObjectId oidTarget, EffectLodab
                 {
                     CExoString sLowGoreModel;
                     C2DA* pVisualEffects = g_pRules->m_p2DArrays->Get2DA(TWODA_VISUALEFFECTS);
-                    pVisualEffects->GetCExoStringEntry(g_pRules->GetVisualEffectRowIndex(nVisualEffect), s_nLowGoreModelColumn, &sLowGoreModel);
+                    int nRow = g_pRules->GetVisualEffectRowIndex(nVisualEffect);
+                    pVisualEffects->GetCExoStringEntry(nRow, s_nLowGoreModelColumn, &sLowGoreModel);
                     if (!g_pAppBase->GetGameOptions()->m_bGore && !sLowGoreModel.IsEmpty())
                     {
                         pEffect->m_bPositional = TRUE;
