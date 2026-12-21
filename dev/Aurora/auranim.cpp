@@ -1952,7 +1952,56 @@ void WeightedAnimateHierarchy(Part* pPart, MdlNodeAnim* pNode, unsigned char* pn
     }
 }
 
-// TODO 0x0060BEB0 PartDanglyBone::RotateInPlaneOfCollision
+// PC 0x0060BEB0
+void PartDanglyBone::RotateInPlaneOfCollision(Vector& vDirection, Vector& vVelocity, float& fAngle, const Vector& vNormal, float fTimeStep, const Vector& vPosition)
+{
+    float fLength = ((MdlNodeDanglyBone*)m_pNode)->m_fLength;
+    Vector vTangent = fLength * fAngle * cross(vVelocity, vDirection);
+    float fDot = vTangent * vNormal;
+    vTangent -= fDot * vNormal;
+    Vector vAxis;
+    if (!(magnitude(vTangent) <= 0.000001f))
+    {
+        {
+            float fSpeed = magnitude(vTangent);
+            Vector vNewTangent = vTangent + magnitude(vTangent) * vNormal * 0.2f;
+            vNewTangent *= fSpeed / magnitude(vNewTangent);
+            vAxis = cross(vDirection, vNewTangent) / fLength;
+        }
+        float fNewAngle = magnitude(vAxis);
+        if (!(fNewAngle <= 0.000001f))
+        {
+            vAxis /= fNewAngle;
+            fNewAngle *= 0.9f;
+            Vector vNewDirection = RobustRotation(vDirection, vAxis, fNewAngle * fTimeStep);
+            if (CollisionOccurs(vNewDirection, vPosition, 0.0f))
+            {
+                float fSpeed = magnitude(vTangent);
+                Vector vNewTangent = vTangent + magnitude(vTangent) * vNormal * 0.5f;
+                vNewTangent *= fSpeed / magnitude(vNewTangent);
+                vVelocity = cross(vDirection, vNewTangent) / fLength;
+                fAngle = magnitude(vVelocity);
+                if (fAngle <= 0.000001f)
+                {
+                    vVelocity = xaxis;
+                    fAngle = 0.0f;
+                }
+                else
+                {
+                    vVelocity /= fAngle;
+                }
+                return;
+            }
+            vDirection = vNewDirection;
+            vVelocity = vAxis;
+            fAngle = fNewAngle;
+            return;
+        }
+    }
+    vVelocity = xaxis;
+    fAngle = 0.0f;
+}
+
 
 // PC 0x0060C230
 int Gob::LoadAddInAnimations(char* sName, int nPriority)

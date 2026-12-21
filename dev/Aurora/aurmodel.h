@@ -773,7 +773,7 @@ public:
     MdlNodeAABB(char* sName);
     Part* InternalCreateInstance();
     ~MdlNodeAABB();
-    void GetTrianglesInCapsule(AABB* pNode, const Vector& vStart, const Vector& vEnd, const Vector& vDirection,
+    int GetTrianglesInCapsule(AABB* pNode, const Vector& vStart, const Vector& vEnd, const Vector& vDirection,
                                float fRadius, List<int>& lstTriangles);
     void InternalParseField(char* szField);
     void CreateCPUData();
@@ -790,6 +790,16 @@ public:
     struct ClothConstraint
     {
         ClothConstraint() {}
+        ClothConstraint& operator=(const ClothConstraint& other)
+        {
+            if (&other != this)
+            {
+                m_nVertex1 = other.m_nVertex1;
+                m_nVertex2 = other.m_nVertex2;
+                m_fRestLength = other.m_fRestLength;
+            }
+            return *this;
+        }
         int m_nVertex1;
         int m_nVertex2;
         float m_fRestLength;

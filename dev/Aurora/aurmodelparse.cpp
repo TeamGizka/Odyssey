@@ -1337,7 +1337,7 @@ void MdlNodeEmitter::InternalParseControl(char* sField, List<GenericController>&
 
 inline void Parse(char* sText, tmpCollider& collider)
 {
-    Parse(sText, collider.m_sName);
+    sscanf(sText, "%s", collider.m_sName);
 }
 
 inline void Parse(char* sText, MdlNodeCloth::ClothConstraint& constraint)

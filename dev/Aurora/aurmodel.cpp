@@ -46,6 +46,7 @@ int enableselectors = 1;
 static MdlNodeAABB* aabb_mesh;
 static CHitInfo* aabb_hitinfo;
 static int aabb_direction_heuristic = 0;
+Vector g_HitCheckBoxExpansion;
 
 const char MaxTree::MAXTREE_BASE_ID = 1;
 const char MaxTree::MAXTREE_MODEL_ID = 2;
@@ -1789,6 +1790,337 @@ bool Gob::HitCheckCollisions(Vector vStart, Vector vEnd, Vector* pHit, bool bLen
     }
     return bHit;
 }
+
+// PC 0x005A3AC0
+void Part::GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum, float fScale)
+{
+    PartTriMesh* pPart = AsPartTriMesh();
+    if (pPart && (pPart->m_pNode->AsMdlNodeWeaponTrail() || pPart->m_pNode->AsMdlNodeCloth() || (!pPart->m_pNode->IsMdlNodeAABB() && pPart->m_pNode->AsMdlNodeTriMesh()->m_nVertexCount == 0) || (pPart->m_pNode->IsMdlNodeAABB() && pPart->m_pNode->AsMdlNodeAABB()->m_lVertices.m_nCount == 0)))
+    {
+        pPart = 0;
+    }
+
+    int i;
+    float fLocalScale = fScale * m_fScale;
+    if (pPart)
+    {
+        Vector vPosition;
+        Quaternion qOrientation;
+        pPart->GetWorld(vPosition, qOrientation);
+        MdlNodeTriMesh* pNode = pPart->m_pNode->AsMdlNodeTriMesh();
+        int nVertexPool = pNode->m_pModel->AsModel()->m_nVertexPool;
+        int nBuffer = (int)D3DRender::LockPool(nVertexPool, 0, 0, D3DLOCK_READONLY);
+        for (i = 0; i < pNode->m_lFaces.m_nCount; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                int nVertex = pNode->m_lFaces[i].m_anVertexIndices[j];
+                Vector vVertex;
+                float* pVertex = (float*)(nBuffer + pNode->m_nVertexOffset + pNode->m_nVertexStride * nVertex);
+                vVertex.m_fX = pVertex[0];
+                vVertex.m_fY = pVertex[1];
+                vVertex.m_fZ = pVertex[2];
+                vVertex = vVertex * fLocalScale;
+                vVertex = vPosition + qOrientation * vVertex;
+                vVertex = -pPart->m_pAurObject->m_qOrientation * (vVertex - pPart->m_pAurObject->m_vPosition);
+                vMinimum = VectorMin(vMinimum, vVertex);
+                vMaximum = VectorMax(vMaximum, vVertex);
+            }
+        }
+        D3DRender::UnlockPool(pNode->m_pModel->AsModel()->m_nVertexPool);
+    }
+    for (i = 0; i < m_lstChildren.m_nCount; i++)
+    {
+        m_lstChildren[i]->GetMinimumBoundingBox(vMinimum, vMaximum, fLocalScale);
+    }
+}
+
+// PC 0x005A4040
+int PartTriMesh::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pInfo, float fScale)
+{
+    MdlNodeTriMesh* pMesh = m_pNode->AsMdlNodeTriMesh();
+    if (!pInfo->m_bReservedA7 || pMesh->AsMdlNodeWeaponTrail() || pMesh->m_nVertexCount == 0)
+    {
+        return 0;
+    }
+
+    int nHit = 0;
+    if (pInfo->m_nFlags)
+    {
+        static Vector old;
+        old = vEnd;
+        if (fScale == 1.0f)
+        {
+            nHit = BoxIntersect(vStart, vEnd, pMesh->m_vMinimum - g_HitCheckBoxExpansion,
+                                pMesh->m_vMaximum + g_HitCheckBoxExpansion, pHit);
+        }
+        else
+        {
+            nHit = BoxIntersect(vStart, vEnd, pMesh->m_vMinimum * fScale - g_HitCheckBoxExpansion,
+                                pMesh->m_vMaximum * fScale + g_HitCheckBoxExpansion, pHit);
+        }
+        if (nHit)
+        {
+            if (nHit != -1)
+            {
+                pInfo->ClearOutput();
+                ((float*)&pInfo->m_vOutputNormal)[(nHit - 1) / 2] = (nHit - 1) % 2 ? 1.0f : -1.0f;
+            }
+            else if (pInfo->m_nResult)
+            {
+                vEnd = old;
+            }
+            else
+            {
+                pInfo->ClearOutput();
+            }
+            pInfo->m_vOutputPosition = *pHit;
+        }
+        return nHit;
+    }
+
+    if (fScale == 1.0f)
+    {
+        if (!BoxIntersect(vStart, vEnd, pMesh->m_vMinimum, pMesh->m_vMaximum))
+        {
+            return 0;
+        }
+    }
+    else
+    {
+        if (!BoxIntersect(vStart, vEnd, pMesh->m_vMinimum * fScale, pMesh->m_vMaximum * fScale))
+        {
+            return 0;
+        }
+    }
+
+    unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(pMesh->m_pModel->AsModel()->m_nVertexPool, 0, 0, D3DLOCK_READONLY);
+    unsigned short* pIndices = (unsigned short*)D3DRender::LockPool(pMesh->m_nIndexPool, 0, 0, D3DLOCK_DISCARD);
+    int nTriangles;
+    switch (pMesh->m_nPrimitiveType)
+    {
+    case Aurora::PRIMITIVE_TRIANGLE_STRIP:
+        nTriangles = pMesh->m_nIndexCount - 2;
+        break;
+    case Aurora::PRIMITIVE_TRIANGLES:
+        nTriangles = pMesh->m_nIndexCount / 3;
+        break;
+    default:
+        nTriangles = 0;
+        break;
+    }
+
+    Vector vHitNormal;
+    Vector vNormal;
+    Vector vTriangle[3];
+    int nVertex0;
+    int nVertex1;
+    int nVertex2;
+    for (int i = 0; i < nTriangles; i++)
+    {
+        switch (pMesh->m_nPrimitiveType)
+        {
+        case Aurora::PRIMITIVE_TRIANGLE_STRIP:
+            {
+                int bOdd = i & 1;
+                nVertex0 = pIndices[i];
+                nVertex1 = pIndices[i + 2] * bOdd + pIndices[i + 1] * (1 - bOdd);
+                nVertex2 = pIndices[i + 1] * bOdd + pIndices[i + 2] * (1 - bOdd);
+            }
+            break;
+        case Aurora::PRIMITIVE_TRIANGLES:
+            nVertex0 = pIndices[i * 3];
+            nVertex1 = pIndices[i * 3 + 1];
+            nVertex2 = pIndices[i * 3 + 2];
+            break;
+        }
+        Vector& vVertex0 = *(Vector*)(pVertices + pMesh->m_nVertexOffset + pMesh->m_nVertexStride * nVertex0);
+        vTriangle[0].m_fX = fScale * vVertex0.m_fX;
+        vTriangle[0].m_fY = fScale * vVertex0.m_fY;
+        vTriangle[0].m_fZ = fScale * vVertex0.m_fZ;
+        Vector& vVertex1 = *(Vector*)(pVertices + pMesh->m_nVertexOffset + pMesh->m_nVertexStride * nVertex1);
+        vTriangle[1].m_fX = fScale * vVertex1.m_fX;
+        vTriangle[1].m_fY = fScale * vVertex1.m_fY;
+        vTriangle[1].m_fZ = fScale * vVertex1.m_fZ;
+        Vector& vVertex2 = *(Vector*)(pVertices + pMesh->m_nVertexOffset + pMesh->m_nVertexStride * nVertex2);
+        vTriangle[2].m_fX = fScale * vVertex2.m_fX;
+        vTriangle[2].m_fY = fScale * vVertex2.m_fY;
+        vTriangle[2].m_fZ = fScale * vVertex2.m_fZ;
+        vNormal = NormalOf(vTriangle[0], vTriangle[1], vTriangle[2]);
+        int nResult = polyhit(vTriangle, 3, vNormal, -(vNormal * vTriangle[0]), vStart, vEnd, &vEnd);
+        if (nResult)
+        {
+            vHitNormal = vNormal;
+            nHit |= nResult;
+        }
+    }
+    if (nHit && pHit)
+    {
+        pInfo->ClearOutput();
+        pInfo->m_vOutputNormal = vHitNormal;
+        pInfo->m_vOutputPosition = vEnd;
+        pInfo->m_vOutputVector = vEnd;
+        *pHit = vEnd;
+    }
+    D3DRender::UnlockPool(pMesh->m_pModel->AsModel()->m_nVertexPool);
+    D3DRender::UnlockPool(pMesh->m_nIndexPool);
+    return nHit;
+}
+
+// PC 0x005A4670
+int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fScale)
+{
+    int nFace;
+    ++countboxes;
+    if (!aabbhitcheckcpu)
+    {
+        if (fScale == 1.0f)
+        {
+            if (!BoxIntersect(vStart, vEnd, pNode->m_vMinimum, pNode->m_vMaximum))
+            {
+                return 0;
+            }
+        }
+        else
+        {
+            if (!BoxIntersect(vStart, vEnd, pNode->m_vMinimum * fScale, pNode->m_vMaximum * fScale))
+            {
+                return 0;
+            }
+        }
+
+        nFace = pNode->m_nFaceIndex;
+        if (nFace >= aabb_mesh->m_lFaces.m_nCount)
+        {
+            return 0;
+        }
+        if (nFace != AABB::INTERNAL_NODE)
+        {
+            int nHit = 0;
+            MaxFace& face = aabb_mesh->m_lFaces[nFace];
+            if (!aabb_hitinfo->MatchesMaterialRequirements(face.m_nSurfaceType))
+            {
+                return 0;
+            }
+
+            Vector vTriangle[3];
+            int nVertexPool = aabb_mesh->m_pModel->AsModel()->m_nVertexPool;
+            unsigned char* pVertices = (unsigned char*)D3DRender::LockPool(nVertexPool, 0, 0, D3DLOCK_READONLY);
+            if (fScale == 1.0f)
+            {
+                vTriangle[0] = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[0]);
+                vTriangle[1] = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[1]);
+                vTriangle[2] = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[2]);
+            }
+            else
+            {
+                Vector& vVertex0 = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[0]);
+                vTriangle[0].m_fX = fScale * vVertex0.m_fX;
+                vTriangle[0].m_fY = fScale * vVertex0.m_fY;
+                vTriangle[0].m_fZ = fScale * vVertex0.m_fZ;
+                Vector& vVertex1 = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[1]);
+                vTriangle[1].m_fX = fScale * vVertex1.m_fX;
+                vTriangle[1].m_fY = fScale * vVertex1.m_fY;
+                vTriangle[1].m_fZ = fScale * vVertex1.m_fZ;
+                Vector& vVertex2 = *(Vector*)(pVertices + aabb_mesh->m_nVertexOffset + aabb_mesh->m_nVertexStride * face.m_anVertexIndices[2]);
+                vTriangle[2].m_fX = fScale * vVertex2.m_fX;
+                vTriangle[2].m_fY = fScale * vVertex2.m_fY;
+                vTriangle[2].m_fZ = fScale * vVertex2.m_fZ;
+            }
+            D3DRender::UnlockPool(aabb_mesh->m_pModel->AsModel()->m_nVertexPool);
+            if (polyhit(vTriangle, 3, face.m_vNormal, face.m_fDistance, vStart, vEnd, &vEnd))
+            {
+                nHit = 1;
+                aabb_hitinfo->ClearOutput();
+                aabb_hitinfo->m_vOutputNormal = face.m_vNormal;
+                aabb_hitinfo->m_nOutputMaterial = face.m_nSurfaceType;
+                aabb_hitinfo->m_nOutputType = nFace;
+                aabb_hitinfo->m_vOutputVector = vEnd;
+                aabb_hitinfo->m_vOutputPosition = vEnd;
+            }
+            return nHit;
+        }
+
+        if (aabb_direction_heuristic & pNode->m_nSplitMask)
+        {
+            return HitCheckAABBnode(pNode->m_pLeftChild, vStart, vEnd, fScale) +
+                   HitCheckAABBnode(pNode->m_pRightChild, vStart, vEnd, fScale);
+        }
+        else
+        {
+            return HitCheckAABBnode(pNode->m_pRightChild, vStart, vEnd, fScale) +
+                   HitCheckAABBnode(pNode->m_pLeftChild, vStart, vEnd, fScale);
+        }
+    }
+    else
+    {
+        if (fScale == 1.0f)
+        {
+            if (!BoxIntersect(vStart, vEnd, pNode->m_vMinimum, pNode->m_vMaximum))
+            {
+                return 0;
+            }
+        }
+        else
+        {
+            if (!BoxIntersect(vStart, vEnd, pNode->m_vMinimum * fScale, pNode->m_vMaximum * fScale))
+            {
+                return 0;
+            }
+        }
+
+        nFace = pNode->m_nFaceIndex;
+        if (nFace >= aabb_mesh->m_lFaces.m_nCount)
+        {
+            return 0;
+        }
+        if (nFace != AABB::INTERNAL_NODE)
+        {
+            int nHit = 0;
+            MaxFace& face = aabb_mesh->m_lFaces[nFace];
+            if (!aabb_hitinfo->MatchesMaterialRequirements(face.m_nSurfaceType))
+            {
+                return 0;
+            }
+
+            Vector vTriangle[3];
+            if (fScale == 1.0f)
+            {
+                vTriangle[0] = aabb_mesh->m_lVertices[face.m_anVertexIndices[0]];
+                vTriangle[1] = aabb_mesh->m_lVertices[face.m_anVertexIndices[1]];
+                vTriangle[2] = aabb_mesh->m_lVertices[face.m_anVertexIndices[2]];
+            }
+            else
+            {
+                vTriangle[0] = fScale * aabb_mesh->m_lVertices[face.m_anVertexIndices[0]];
+                vTriangle[1] = fScale * aabb_mesh->m_lVertices[face.m_anVertexIndices[1]];
+                vTriangle[2] = fScale * aabb_mesh->m_lVertices[face.m_anVertexIndices[2]];
+            }
+            if (polyhit(vTriangle, 3, face.m_vNormal, face.m_fDistance, vStart, vEnd, &vEnd))
+            {
+                nHit = 1;
+                aabb_hitinfo->ClearOutput();
+                aabb_hitinfo->m_vOutputNormal = face.m_vNormal;
+                aabb_hitinfo->m_nOutputMaterial = face.m_nSurfaceType;
+                aabb_hitinfo->m_nOutputType = nFace;
+                aabb_hitinfo->m_vOutputVector = vEnd;
+                aabb_hitinfo->m_vOutputPosition = vEnd;
+            }
+            return nHit;
+        }
+
+        if (aabb_direction_heuristic & pNode->m_nSplitMask)
+        {
+            return HitCheckAABBnode(pNode->m_pLeftChild, vStart, vEnd, fScale) +
+                   HitCheckAABBnode(pNode->m_pRightChild, vStart, vEnd, fScale);
+        }
+        else
+        {
+            return HitCheckAABBnode(pNode->m_pRightChild, vStart, vEnd, fScale) +
+                   HitCheckAABBnode(pNode->m_pLeftChild, vStart, vEnd, fScale);
+        }
+    }
+}
 // PC 0x005A39B0
 void Gob::EnableInViewVolume()
 {
@@ -1825,6 +2157,138 @@ int PartAABB::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHi
         *pHit = vEnd;
     }
     return nHit;
+}
+
+// PC 0x005A7E40
+CAurPart* Part::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pInfo, float fScale)
+{
+    CAurPart* pHitPart = 0;
+    fScale *= m_fScale;
+    static Vector vTemp;
+    float fXX, fYY, fZZ, fXY, fXZ, fWX, fYZ, fWY, fWZ;
+    float fStartX = vStart.m_fX - fScale * m_vPosition.m_fX;
+    float fStartY = vStart.m_fY - fScale * m_vPosition.m_fY;
+    float fStartZ = vStart.m_fZ - fScale * m_vPosition.m_fZ;
+    float fEndX = vEnd.m_fX - fScale * m_vPosition.m_fX;
+    float fEndY = vEnd.m_fY - fScale * m_vPosition.m_fY;
+    float fEndZ = vEnd.m_fZ - fScale * m_vPosition.m_fZ;
+    if (m_qOrientation.m_fW != 1.0f && m_qOrientation.m_fW != -1.0f)
+    {
+        fXX = m_qOrientation.m_fX * m_qOrientation.m_fX;
+        fYY = m_qOrientation.m_fY * m_qOrientation.m_fY;
+        fZZ = m_qOrientation.m_fZ * m_qOrientation.m_fZ;
+        fXY = m_qOrientation.m_fY * m_qOrientation.m_fX;
+        fXZ = m_qOrientation.m_fZ * m_qOrientation.m_fX;
+        fWX = m_qOrientation.m_fX * m_qOrientation.m_fW;
+        fYZ = m_qOrientation.m_fZ * m_qOrientation.m_fY;
+        fWY = m_qOrientation.m_fY * m_qOrientation.m_fW;
+        fWZ = m_qOrientation.m_fZ * m_qOrientation.m_fW;
+        vStart.m_fX = fStartX + 2.0f * ((fXZ - fWY) * fStartZ - (fZZ + fYY) * fStartX + (fWZ + fXY) * fStartY);
+        vEnd.m_fX = fEndX + 2.0f * ((fXZ - fWY) * fEndZ - (fZZ + fYY) * fEndX + (fWZ + fXY) * fEndY);
+        vStart.m_fY = fStartY + 2.0f * ((fXY - fWZ) * fStartX - (fZZ + fXX) * fStartY + (fYZ + fWX) * fStartZ);
+        vEnd.m_fY = fEndY + 2.0f * ((fXY - fWZ) * fEndX - (fZZ + fXX) * fEndY + (fYZ + fWX) * fEndZ);
+        vStart.m_fZ = fStartZ + 2.0f * ((fWY + fXZ) * fStartX + (fYZ - fWX) * fStartY - (fYY + fXX) * fStartZ);
+        vEnd.m_fZ = fEndZ + 2.0f * ((fWY + fXZ) * fEndX + (fYZ - fWX) * fEndY - (fYY + fXX) * fEndZ);
+    }
+    else
+    {
+        vStart.m_fX = fStartX;
+        vStart.m_fY = fStartY;
+        vStart.m_fZ = fStartZ;
+        vEnd.m_fX = fEndX;
+        vEnd.m_fY = fEndY;
+        vEnd.m_fZ = fEndZ;
+    }
+
+    int nHit = HitCheckGeom(vStart, vEnd, &vEnd, pInfo, fScale);
+    if (nHit && (!pInfo->m_nResult || nHit != -1))
+    {
+        pHitPart = this;
+        if (m_pNode->m_pModel)
+        {
+            hitpartname = Name();
+            pInfo->m_sOutputPartName = Name();
+        }
+        else
+        {
+            hitpartname = "";
+            pInfo->m_sOutputPartName = "";
+        }
+    }
+
+    CAurPart* pChildHit;
+    if (m_lstChildren.m_nCount > 1)
+    {
+        _mm_prefetch((const char*)&m_lstChildren[1]->m_vPosition, _MM_HINT_T0);
+    }
+    if (m_lstChildren.m_nCount > 2)
+    {
+        for (int i = 0; i < m_lstChildren.m_nCount - 2; i++)
+        {
+            _mm_prefetch((const char*)&m_lstChildren[i + 2]->m_vPosition, _MM_HINT_T0);
+            pChildHit = m_lstChildren[i]->HitCheck(vStart, vEnd, &vEnd, pInfo, fScale);
+            if (pChildHit)
+            {
+                pHitPart = pChildHit;
+            }
+        }
+        pChildHit = m_lstChildren[m_lstChildren.m_nCount - 2]->HitCheck(vStart, vEnd, &vEnd, pInfo, fScale);
+        if (pChildHit)
+        {
+            pHitPart = pChildHit;
+        }
+        pChildHit = m_lstChildren[m_lstChildren.m_nCount - 1]->HitCheck(vStart, vEnd, &vEnd, pInfo, fScale);
+        if (pChildHit)
+        {
+            pHitPart = pChildHit;
+        }
+    }
+    else
+    {
+        for (int i = 0; i < m_lstChildren.m_nCount; i++)
+        {
+            pChildHit = m_lstChildren[i]->HitCheck(vStart, vEnd, &vEnd, pInfo, fScale);
+            if (pChildHit)
+            {
+                pHitPart = pChildHit;
+            }
+        }
+    }
+
+    if (pHitPart)
+    {
+        if (m_qOrientation.m_fW != 1.0f && m_qOrientation.m_fW != -1.0f)
+        {
+            vTemp.m_fX = 2.0f * ((fXY - fWZ) * vEnd.m_fY - (fZZ + fYY) * vEnd.m_fX + (fWY + fXZ) * vEnd.m_fZ) + fScale * m_vPosition.m_fX + vEnd.m_fX;
+            vTemp.m_fY = 2.0f * ((fWZ + fXY) * vEnd.m_fX - (fZZ + fXX) * vEnd.m_fY + (fYZ - fWX) * vEnd.m_fZ) + fScale * m_vPosition.m_fY + vEnd.m_fY;
+            vTemp.m_fZ = 2.0f * ((fYZ + fWX) * vEnd.m_fY + (fXZ - fWY) * vEnd.m_fX - (fYY + fXX) * vEnd.m_fZ) + fScale * m_vPosition.m_fZ + vEnd.m_fZ;
+            if (pInfo)
+            {
+                float fNormalX = pInfo->m_vOutputNormal.m_fX;
+                float fNormalY = pInfo->m_vOutputNormal.m_fY;
+                float fNormalZ = pInfo->m_vOutputNormal.m_fZ;
+                pInfo->m_vOutputNormal.m_fX = fNormalX + 2.0f * ((fXY - fWZ) * fNormalY - (fZZ + fYY) * fNormalX + (fWY + fXZ) * fNormalZ);
+                pInfo->m_vOutputNormal.m_fY = fNormalY + 2.0f * ((fWZ + fXY) * fNormalX - (fZZ + fXX) * fNormalY + (fYZ - fWX) * fNormalZ);
+                pInfo->m_vOutputNormal.m_fZ = fNormalZ + 2.0f * ((fYZ + fWX) * fNormalY + (fXZ - fWY) * fNormalX - (fYY + fXX) * fNormalZ);
+                pInfo->m_vOutputPosition = vTemp;
+            }
+        }
+        else
+        {
+            vTemp.m_fX = fScale * m_vPosition.m_fX + vEnd.m_fX;
+            vTemp.m_fY = fScale * m_vPosition.m_fY + vEnd.m_fY;
+            vTemp.m_fZ = fScale * m_vPosition.m_fZ + vEnd.m_fZ;
+            if (pInfo)
+            {
+                pInfo->m_vOutputPosition = vTemp;
+            }
+        }
+        if (pHit)
+        {
+            *pHit = vTemp;
+        }
+    }
+    return pHitPart;
 }
 // PC 0x005A84F0
 void Part::GetMinimumSphere(Vector& vPosition, float& fRadius)
@@ -2471,6 +2935,35 @@ void MdlNodeTriMesh_PostProcess::ConsolidateAsciiFaces()
     m_lTexIndices1.SetSize(0);
     m_lTexIndices2.SetSize(0);
     m_lTexIndices3.SetSize(0);
+}
+
+// PC 0x005AC160
+int MdlNodeAABB::GetTrianglesInCapsule(AABB* pNode, const Vector& vStart, const Vector& vEnd, const Vector& vDirection,
+                                       float fRadius, List<int>& lstTriangles)
+{
+    if (pNode == 0)
+    {
+        return 1;
+    }
+    if (!CapsuleBoxIntersect(vStart, vEnd, vDirection, fRadius, pNode->m_vMinimum, pNode->m_vMaximum))
+    {
+        return 0;
+    }
+    if (pNode->m_nFaceIndex != AABB::INTERNAL_NODE)
+    {
+        int nFace = pNode->m_nFaceIndex;
+        lstTriangles.Add(nFace);
+    }
+    if (aabb_direction_heuristic & pNode->m_nSplitMask)
+    {
+        return GetTrianglesInCapsule(pNode->m_pLeftChild, vStart, vEnd, vDirection, fRadius, lstTriangles) +
+               GetTrianglesInCapsule(pNode->m_pRightChild, vStart, vEnd, vDirection, fRadius, lstTriangles);
+    }
+    else
+    {
+        return GetTrianglesInCapsule(pNode->m_pRightChild, vStart, vEnd, vDirection, fRadius, lstTriangles) +
+               GetTrianglesInCapsule(pNode->m_pLeftChild, vStart, vEnd, vDirection, fRadius, lstTriangles);
+    }
 }
 // PC 0x005AC530
 MdlNodeAnim::~MdlNodeAnim()
