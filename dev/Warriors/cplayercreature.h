@@ -190,7 +190,7 @@ public:
 class CPlayerCreature : public CCreature
 {
 public:
-    static const float IDLE_EFFECT_DELAY;   // the seconds the player idles before the alignment idle plays
+    static const int FOCUS_MODE_FUZZYNESS; static const float IDLE_EFFECT_DELAY;   // the seconds the player idles before the alignment idle plays
 
     CPlayerCreature();
     virtual ~CPlayerCreature();
@@ -326,7 +326,7 @@ public:
     BOOL AdvanceLevelIfPossible();
     BOOL MoveGemFromAmuletToInventory(int nSlot);
     void FeedbackLostItem(unsigned short nItem, unsigned char nCount); void AddAcquiredItem(int nItemId) { m_cRewardFeedback.m_lAcquiredItems.Add(nItemId); }
-    int ActivateHenchman(int, int, Vector&, Vector&, int, CObjectId, int, int);
+    BOOL ActivateHenchman(int nHenchman, int nSubtype, Vector& vPosition, Vector& vOrientation, int bCheckLine, CObjectId oidTarget, int bNoEffect, int bIgnoreLock);
     void CleanHenchmenCombatMode(int nHenchman, int bPlayTransition);
     void CheckLevelUp();
     void UpdateHenchman();
@@ -336,13 +336,13 @@ public:
     BOOL MoveGemFromInventoryToAmulet(int nIndex, int nSlot);
     BOOL DeactivateHenchman(int nHenchman);
     void DeactivateAllHenchmen(); void SetMiniGameAreaTag(const CExoString& sAreaTag) { m_sMiniGameAreaTag = sAreaTag; } void SetMiniGameWaypoint(const CExoString& sWaypoint) { m_sMiniGameWaypoint = sWaypoint; }
-    void ActivateHenchmenCombatMode(int);
+    void ActivateHenchmenCombatMode(int nHenchman);
     void TransformHenchman(int nHenchman, int nNewHenchman);
     int SetCameraBehavior(int, CCameraParameters*);
     int RestoreDefRoomCameraBehavior();
     void SetCurrentlySelectedHenchman(unsigned char, unsigned char, CObjectId, CObjectId, int);
     void Activate(CExoString const&);
-    void MovePlayer(float, float, CActionTrigger const*, int);
+    void MovePlayer(float fMoveX, float fMoveY, CActionTrigger const* pTrigger, int bResetCamera);
     int HandleInputEvent(CActionTrigger*);
     void SetHenchmanState(int nHenchman, int nType, int nState);
     void SetHenchmanCombatMode(int, int);
@@ -401,7 +401,7 @@ public:
     int m_nReserved2416;                // +2416, not named yet
     int m_bTargetLock;                  // +2420
     unsigned int m_nTargetFloaty;       // +2424
-    int m_pReserved2428[5];             // +2428, not named yet
+    int m_nReserved2428; float m_fTurnInput, m_fLookInput, m_fPreviousTurnInput, m_fPreviousLookInput; // +2428, not named yet; +2432, of the camera
     int m_bInDialog;                    // +2448
     int m_bRestoreCameraPending;        // +2452
     CAmulet m_cAmulet;                  // +2456

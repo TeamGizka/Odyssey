@@ -45,6 +45,7 @@
 #include "../Aurora/aurmodel.h"
 #include "../Aurora/aurbehavior.h"
 #include "../Aurora/aurcamera.h"
+#include "../Aurora/aurscenemanager.h"
 #include "cbehaviourcamera.h"
 #include "ccamerakingdom.h"
 #include "ccreatureappearance.h"
@@ -111,6 +112,18 @@
 
 // the column of combatmodes.2da with the status of a mode
 #define COMBATMODES_COLUMN_STATUS       6
+#define COMBATMODES_COLUMN_TEMPLATE     1
+#define COMBATMODES_COLUMN_TARGETCLASS  2
+#define COMBATMODES_COLUMN_FAVOREDMOVE  3
+#define COMBATMODES_COLUMN_FACTION      4
+#define COMBATMODES_COLUMN_AVOIDSTATE   5
+
+// where a henchman is placed beside the object he joins
+#define HENCHMAN_PLACE_DISTANCE         2.0f
+#define HENCHMAN_PLACE_DISTANCE_CLOSE   0.5f
+#define HENCHMAN_SAFE_RANGE             20.0f
+#define HENCHMAN_YA_ZHEN_RESREF         "j00h_yazhen0"
+#define VFX_HENCHMAN_ACTIVATED          8020
 
 // the columns of henchmen.2da with the combat mode a henchman starts with
 #define HENCHMEN_COLUMN_COMBATMODE      2
@@ -146,6 +159,19 @@
 #define FLOATY_TYPE_NO_FOCUS            15
 #define TLK_STRREF_NOT_ENOUGH_CHI       113474
 #define TLK_STRREF_NOT_ENOUGH_FOCUS     75430
+
+// how far from the start the player may be placed
+#define PLAYER_SAFE_RANGE               1000.0f
+
+extern int g_bOverrideStartPosition;
+// the range of the henchman triggers searched around the player
+#define HENCHMAN_TRIGGER_RANGE      100.0f
+#define STATUS_RESERVED30               30  // not named yet
+#define CRUST_EFFECT_FOCUS_EMPTY        181
+// the updates the camera waits for the end of a combat
+#define COMBAT_END_TIMEOUT              300
+#define STATUS_RESERVED81               81  // not named yet
+extern Vector g_vPlayerStartPosition;
 
 // the special weapons of the inventory, and the one the player always has
 #define PLAYER_MAX_SPECIAL_WEAPONS      10
@@ -213,11 +239,11 @@ CPlayerCreature::CPlayerCreature() : m_nRepeatedMoves(0), m_nLastInput(0)
     m_nReserved4828 = 0;
     m_nReserved4832 = 0;
     m_bIgnoreCombatEndTransition = FALSE;
-    m_pReserved2428[0] = 0;
-    m_pReserved2428[4] = 0;
-    m_pReserved2428[3] = 0;
-    m_pReserved2428[2] = 0;
-    m_pReserved2428[1] = 0;
+    m_nReserved2428 = 0;
+    m_fPreviousLookInput = 0.0f;
+    m_fPreviousTurnInput = 0.0f;
+    m_fLookInput = 0.0f;
+    m_fTurnInput = 0.0f;
     m_nHeartbeatRumble = -1;
     m_fFocusTimeFactor = -1.0f;
 }
@@ -332,11 +358,11 @@ void CPlayerCreature::Init()
     }
     m_nDriveState = 0;
     m_nReserved4480 = 0;
-    m_pReserved2428[0] = 0;
-    m_pReserved2428[4] = 0;
-    m_pReserved2428[3] = 0;
-    m_pReserved2428[2] = 0;
-    m_pReserved2428[1] = 0;
+    m_nReserved2428 = 0;
+    m_fPreviousLookInput = 0.0f;
+    m_fPreviousTurnInput = 0.0f;
+    m_fLookInput = 0.0f;
+    m_fTurnInput = 0.0f;
     m_nBonusStyleType = -1;
     m_fBonusStyleDamageModifier = -1.0f;
     m_nIdleEffect = -1;
@@ -355,6 +381,716 @@ void CPlayerCreature::Init()
 
 //
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 
 // PC 0x004F4ED0
@@ -383,12 +1119,503 @@ int CPlayerCreature::SetCameraBehavior(int nType, CCameraParameters* pParameters
     return 0;
 }
 
-// TODO 0x004F20D0 CPlayerCreature::Activate(CExoString const&)
+// PC 0x004F20D0
+void CPlayerCreature::Activate(CExoString const& sWaypoint)
+{
+    Vector vSafe(0.0f, 0.0f, 0.0f);
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+    if (pArea->m_oidSelf != GetArea()->m_oidSelf)
+    {
+        m_oidSelf.SetArea(pArea->m_oidSelf.GetArea());
+    }
+    m_cPathInfo.m_pCreature = this;
+    CExoString sModel;
+    C2DA* pPlayers;
+    if (Kiosk)
+    {
+        pPlayers = new C2DA("jdk_players", FALSE);
+    }
+    else
+    {
+        pPlayers = new C2DA("players", FALSE);
+    }
+    pPlayers->Load2DArray();
+    pPlayers->GetCExoStringEntry(GetAppearanceType(), "Model", &sModel);
+    pPlayers->Unload2DArray();
+    delete pPlayers;
+    if (!sModel.IsEmpty())
+    {
+        CExoString sFile = CExoString("HD0:\\Data\\") + sModel;
+        g_pExoResMan->AddResourceImageFile(sFile, FALSE, FALSE, TRUE);
+    }
+    m_nSelectionFloaty = (unsigned int)-1;
+    m_bSelectionFloaty = FALSE;
+    if (!sWaypoint.IsEmpty())
+    {
+        CObjectId oidWaypoint = g_pAppBase->GetCampaign()->FindObjectInTagLookup(sWaypoint, 0, 0);
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidWaypoint);
+        if (pObject && pObject->GetArea() == pArea)
+        {
+            CWaypoint* pWaypoint = pObject->AsCWaypoint();
+            if (pWaypoint)
+            {
+                GetCGameObject_Positional()->SetPosition(pWaypoint->m_cPositional.m_vPosition);
+                SetOrientationFar(pWaypoint->m_cPositional.m_vOrientation);
+            }
+        }
+    }
+    CCreature::Activate();
+    Vector vPosition;
+    if (g_bOverrideStartPosition == TRUE)
+    {
+        vPosition = g_vPlayerStartPosition;
+    }
+    else
+    {
+        vPosition = GetPosition();
+    }
+    CWalkHitInfo cHitInfo;
+    cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_DRIVABLE;
+    if (pArea->ComputeSafeLocation(vPosition, PLAYER_SAFE_RANGE, &m_cPathInfo, FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE) == TRUE)
+    {
+        SetPositionFar(vSafe, TRUE);
+    }
+    EXOWARNING(GetAnimBase(), "CArea::ActivateArea(): No AnimBase for PLAYER! Crashy crashy!");
+    CAurCamera* pCamera = g_pAppBase->GetCampaign()->m_pCamera;
+    pCamera->AttachToScene(pArea->m_pScene, 3);
+    g_pAppBase->AttachPlayerCreatureToArea(pCamera);
+    CPanelCombatHealth* pHealth = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
+    if (pHealth)
+    {
+        pHealth->UpdateStats();
+    }
+
+    // the camera follows the player from the start of the area
+    if (m_pCamTransitionManager == NULL)
+    {
+        m_pCamTransitionManager = new CCamTransitionManager(this);
+    }
+    m_pCamTransitionManager->m_bReserved13 = true;
+    m_pCamTransitionManager->m_bReserved14 = true;
+    if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+    {
+        m_nReserved4480 = TRUE;
+        m_pCamTransitionManager->InitiateTransition(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
+    }
+
+    m_nRoom = -1;
+    if (pArea->m_nRooms > 0)
+    {
+        // the room of the camera decides what is drawn, the room of the player
+        // stands in for it when the camera is outside of the layout
+        CAurScene* pScene = pArea->m_pScene;
+        if (pScene->LoadVisibility(pArea->GetLayout()->GetResRefStr()))
+        {
+            m_nRoom = pArea->GetRoomIndex(pCamera->GetPosition());
+            if (m_nRoom < 0)
+            {
+                m_nRoom = pArea->GetRoomIndex(m_cPositional.m_vPosition);
+            }
+            EXOASSERTMSG(m_nRoom >= 0, "Neither player nor camera is in a room.");
+            pArea->m_pScene->SetCurrentRoom(m_nRoom);
+            pArea->OnEnterNewRoom(NULL, pArea->GetRoom(m_nRoom), TRUE);
+        }
+    }
+    else
+    {
+        pArea->m_pScene->SetCurrentRoom(-1);
+    }
+    g_pExoSound->StartMusic();
+    m_nLastBreadcrumbUpdate = 0;
+    m_nLastHenchmanUpdate = 0;
+    m_nCombatModeStartTime = 0;
+    if (m_nCurrentHenchman != 255 && m_aHenchmen[m_nCurrentHenchman].m_pStates[m_aHenchmen[m_nCurrentHenchman].m_nSubtype])
+    {
+        Vector vHenchmanPosition = m_cPositional.m_vPosition;
+        Vector vHenchmanOrientation = m_cPositional.m_vOrientation;
+        ActivateHenchman(m_nCurrentHenchman, m_aHenchmen[m_nCurrentHenchman].m_nSubtype, vHenchmanPosition, vHenchmanOrientation, TRUE, m_oidSelf, TRUE, TRUE);
+    }
+    UpdateHeartbeatFeedback();
+    CExoString sSoundSet;
+    g_pRules->m_p2DArrays->GetAppearanceTable()->GetCExoStringEntry(GetAppearanceType(), "DefaultSoundSet", &sSoundSet);
+    SoundSource_SetSoundSet(sSoundSet);
+}
 
 //
 
 //
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 
 // PC 0x004E62B0
@@ -561,9 +1788,174 @@ void CPlayerCreature::OnExploreButtonAction()
     }
 }
 
-// TODO 0x004F2880 CPlayerCreature::Update()
+// PC 0x004F2880
+void CPlayerCreature::Update()
+{
+    if (m_nReserved1404 && m_nUnspentStylePoints && !m_bLevelUpDisabled)
+    {
+        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
+        {
+            ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0, NULL, -1);
+        }
+        CFloatyText cFloaty;
+        cFloaty.m_pObject = this;
+        cFloaty.m_fDuration = 4.0f;
+        cFloaty.m_fScale = 0.0f;
+        cFloaty.m_fHeight = 0.0f;
+        cFloaty.SetText(TLK_STRREF_LEVEL_UP);
+        cFloaty.m_nReserved20 = 1;
+        CFloatyManager().AddElementFireAndForget(cFloaty);
+        m_bLevelUpFeedback = FALSE;
+        CPanelInGameLoop::SetCurrentTab(0);
+    }
+    CCreature::Update();
+    m_cExperienceFeedback.ProcessFeedback(this);
+    if (m_pCamTransitionManager)
+    {
+        m_pCamTransitionManager->UpdateCameraPointers();
+        if (m_nReserved4480 && !m_pCamTransitionManager->m_pOrbitCamera->m_bActive)
+        {
+            m_pCamTransitionManager->EndTransition();
+            m_nReserved4480 = FALSE;
+        }
+        m_pCamTransitionManager->CheckPlayerIdle();
+        ControlPlayerAlpha();
+    }
+    if (GetPlayerControl())
+    {
+        // a badly injured player only walks
+        if (!IsBadlyInjured())
+        {
+            float fSpeed = m_pAppearance->m_fReserved56;
+            ((CPlayerControlCamRelative*)GetPlayerControl())->SetMaxSpeed(fSpeed);
+        }
+        else
+        {
+            float fCombatRunSpeed = m_pAppearance->m_fCombatRunSpeed;
+            float fSpeed = m_pAppearance->m_fReserved56;
+            float fFullSpeed = m_pAppearance->m_fReserved60;
+            ((CPlayerControlCamRelative*)GetPlayerControl())->SetMaxSpeed(fSpeed / fFullSpeed * fCombatRunSpeed);
+        }
+    }
+    if (GetStatus(STATUS_FOCUS_MODE) && !GetStatus(STATUS_NO_COMBAT_WALK))
+    {
+        float fFrameTime = g_pAppBase->m_fFrameTime;
+        m_cFocus.LowerTimeRemaining(fFrameTime, FALSE);
+        if (m_cFocus.GetStatCur() <= 0.0f)
+        {
+            SetStatus(STATUS_FOCUS_MODE, FALSE, (unsigned int)-1, 2.0f);
+            if (!CCrustEffect::IsEffectActive(m_oidSelf, CRUST_EFFECT_FOCUS_EMPTY, FALSE))
+            {
+                CCrustEffect::Create(CRUST_EFFECT_FOCUS_EMPTY, m_oidSelf, EFFECT_LOD_ALWAYS, CRUST_DURATION_ANIMATION, TRUE, FALSE, TRUE);
+            }
+        }
+    }
+    if (GetStatus(STATUS_FOCUS_MODE) && !m_nReserved2388)
+    {
+        m_nReserved2388 = TRUE;
+        AurSetDepthOfFieldFuzzyness(FOCUS_MODE_FUZZYNESS);
+        AurEnableDepthOfField(true);
+        g_pAppBase->SetDepthOfFieldCenter(m_oidSelf);
+    }
+    else if (!GetStatus(STATUS_FOCUS_MODE) && m_nReserved2388)
+    {
+        m_nReserved2388 = FALSE;
+        AurEnableDepthOfField(false);
+        g_pAppBase->SetDepthOfFieldCenter(CObjectId::INVALID_OID);
+    }
+    if (fastmag(m_cPositional.m_vPosition - m_vFarPosition) > 0.001f)
+    {
+        m_nSelectionNth = 0;
+    }
+    m_vFarPosition = m_cPositional.m_vPosition;
+    g_pAppBase->GetCampaign()->GetActiveArea()->SetFOWCellWorldSpace(m_vFarPosition);
+    DoPassiveSelection();
+    if (m_nCombatState && GetDead() != TRUE)
+    {
+        g_pAppBase->GetCombat()->CombatCameraUpdate();
+        if (m_pCamTransitionManager->m_bInvulnerable)
+        {
+            if (!m_nReserved4832 && !m_pCombatAnimation->IsAnimationPlaying())
+            {
+                PlayReadyToPauseAnimation();
+                m_nReserved4832 = TRUE;
+                g_bLeavingCombat = true;
+            }
+            if (g_pAppBase->m_oidFocusCreature.m_nId != CObjectId::INVALID_ID)
+            {
+                g_pAppBase->DeactivateFocusMode(TRUE, FALSE);
+            }
+            int nWaited = m_pCamTransitionManager->m_nReserved84;
+            if (nWaited > COMBAT_END_TIMEOUT)
+            {
+                EXOWARNING(FALSE, "Timed out waiting for combat to end. Ending camera transition. Please find out how to end combat, and include in bug report for Aaryn Flynn.");
+                m_pCamTransitionManager->CleanTransitionInput();
+                m_pCamTransitionManager->m_bInvulnerable = FALSE;
+            }
+            else
+            {
+                m_pCamTransitionManager->m_nReserved84 = nWaited + 1;
+            }
+        }
+    }
+    if (m_cRewardFeedback.m_nExperienceEarned > 0 || m_cRewardFeedback.m_nMoneyEarned != 0 ||
+        m_cRewardFeedback.m_lAcquiredItems.num > 0 || m_cRewardFeedback.m_lNewStyles.num > 0 || m_cRewardFeedback.m_lLostItems.num > 0 ||
+        GetStatus(STATUS_ALIGNMENT_LOWERED) || GetStatus(STATUS_ALIGNMENT_RAISED))
+    {
+        DisplayRewards();
+    }
+    if (m_cRewardFeedback.m_nExperienceEarned <= 0 && m_cRewardFeedback.m_nMoneyEarned == 0 &&
+        m_cRewardFeedback.m_lAcquiredItems.num <= 0 && m_cRewardFeedback.m_lNewStyles.num <= 0 && m_cRewardFeedback.m_lLostItems.num <= 0 &&
+        GetStatus(STATUS_RESERVED81) && GetStatus(STATUS_ALIGNMENT_CHANGED))
+    {
+        SetStatus(STATUS_RESERVED81, FALSE, (unsigned int)-1, 2.0f);
+        SetStatus(STATUS_ALIGNMENT_CHANGED, FALSE, (unsigned int)-1, 2.0f);
+    }
+    UpdateBreadcrumbs();
+    UpdateHenchman();
+    DoIdleEffect(m_cAnimationController.m_nCurrentAnimation);
 
-//
+    // the player is animated even when he is not on the screen
+    CAnimBase* pAnimBase = GetAnimBase();
+    if (pAnimBase)
+    {
+        pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->SetForceAnimate(true);
+        CAurObject* pHead = pAnimBase->GetModel(ANIMBASE_MODEL_HEAD);
+        if (pHead)
+        {
+            pHead->SetForceAnimate(true);
+        }
+    }
+    if (!m_nCombatState && !m_bLevelUpDisabled && !GetStatus(STATUS_STUNNED) && !GetStatus(STATUS_KNOCKED_DOWN) &&
+        !m_pTriggerList->GetCombatActiveAreaCount(CObjectId::INVALID_ID))
+    {
+        // out of combat the player takes his own form again
+        int nAppearance = m_nAppearance;
+        if (GetAppearanceType() != nAppearance)
+        {
+            Transform(m_nAppearance, -1);
+            m_cTransformations.ClearAllTransformations(FALSE);
+            SetStatus(STATUS_NO_TRANSFORMATION, FALSE, (unsigned int)-1, 2.0f);
+            SetStatus(STATUS_RESERVED30, FALSE, (unsigned int)-1, 2.0f);
+            SetStatus(STATUS_TRANSFORM_START, FALSE, (unsigned int)-1, 2.0f);
+            SetStatus(STATUS_TRANSFORMED, FALSE, (unsigned int)-1, 2.0f);
+            SetStatus(STATUS_TRANSFORMING, FALSE, (unsigned int)-1, 2.0f);
+            SetStatus(STATUS_TRANSFORMATION, FALSE, (unsigned int)-1, 2.0f);
+            SetStatus(STATUS_TRANSFORMATION_PENDING, FALSE, (unsigned int)-1, 2.0f);
+            SetStatus(STATUS_TRANSFORMATION_DONE, FALSE, (unsigned int)-1, 2.0f);
+            GetCGameObject_Effects()->m_lDelayedEffects.num = 0;
+            StartStyleSwitch(m_lStyles[0]->m_nStyle, FALSE, TRUE);
+            SetOverrideBodyMaterial(m_nOverrideBody);
+            SetOverrideHeadMaterial(m_nOverrideHead);
+            GetCGameObject_VisualEffects()->CreatePixelFlare(2);
+            if (GetStatus(STATUS_TIME_STOPPED))
+            {
+                m_pTriggerList->TimeStopAllCombatAreas(FALSE);
+            }
+        }
+    }
+}
+
 
 // PC 0x004E8FB0
 void CCamTransitionManager::UpdateCameraPointers()
@@ -728,6 +2120,117 @@ void CPlayerCreature::ControlPlayerAlpha()
         }
     }
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+// PC 0x004EC6B0
+void CPlayerCreature::SetHenchmanLocationOnConversation(CObjectId oidSpeaker)
+{
+    if (m_nCurrentHenchman == 255)
+    {
+        return;
+    }
+    CObjectId oidTrigger;
+    CTrigger* pTrigger = NULL;
+    unsigned char nNth = 0;
+    oidTrigger = g_pAppBase->GetCampaign()->GetActiveArea()->GetNearest(m_cPositional.m_vPosition, OBJECT_TYPE_TRIGGER, HENCHMAN_TRIGGER_RANGE, nNth);
+    if (oidTrigger == CObjectId::INVALID_OID)
+    {
+        return;
+    }
+    while (TRUE)
+    {
+        pTrigger = g_pAppBase->GetCampaign()->GetGameObject(oidTrigger)->AsCTrigger();
+        if (pTrigger && pTrigger->GetIsHenchmanData() && pTrigger->InTrigger(m_cPositional.m_vPosition))
+        {
+            break;
+        }
+        oidTrigger = g_pAppBase->GetCampaign()->GetActiveArea()->GetNearest(m_cPositional.m_vPosition, OBJECT_TYPE_TRIGGER, HENCHMAN_TRIGGER_RANGE, ++nNth);
+        if (oidTrigger == CObjectId::INVALID_OID)
+        {
+            return;
+        }
+    }
+    Vector vLocation;
+    vLocation = pTrigger->GetHenchmanTriggerLocation(oidSpeaker);
+    Vector vDirection = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker)->GetCGameObject_Positional()->m_vPosition - vLocation;
+    CCreature* pHenchman = GetHenchmanObject(m_nCurrentHenchman);
+    if (pHenchman)
+    {
+        pHenchman->SetPosition(vLocation, TRUE);
+        pHenchman->SetOrientation(vDirection, TRUE, FALSE, 360.0f);
+    }
+    RemoveBreadcrumbs();
+}
+// PC 0x004EEAE0
+BOOL CPlayerCreature::HandleHenchmanResurrection(CCreature* pHenchman)
+{
+    BOOL bResult = FALSE;
+    if ((m_nCombatState && !m_pCamTransitionManager->m_bInvulnerable) || GetStatus(STATUS_STUNNED) || GetStatus(STATUS_KNOCKED_DOWN))
+    {
+        return bResult;
+    }
+    if (m_nCurrentHenchman == 255)
+    {
+        EXOASSERTMSG(FALSE, "Bad henchman index in HandleHenchmanResurrection");
+        return bResult;
+    }
+    if (m_aHenchmen[m_nCurrentHenchman].m_bDead || pHenchman->GetStatus(STATUS_STUNNED))
+    {
+        if (pHenchman->m_nCombatState)
+        {
+            pHenchman->EndCombatMode(FALSE);
+        }
+        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_RESURRECTION, 0);
+        pEffect->SetInteger(0, 1);
+        pHenchman->ApplyEffect(pEffect, 0, 0);
+        RestoreHenchmanStats(m_nCurrentHenchman);
+        m_aHenchmen[m_nCurrentHenchman].m_bDead = FALSE;
+        return TRUE;
+    }
+    if (pHenchman->GetHealth() < (int)pHenchman->GetHealthBase() && !pHenchman->GetIsStunnedOrKnockedDown())
+    {
+        RestoreHenchmanStats(m_nCurrentHenchman);
+        return TRUE;
+    }
+    return bResult;
+}
 
 // PC 0x004ECED0
 void CPlayerCreature::PlayReadyToPauseAnimation()
@@ -804,7 +2307,6 @@ void CCamTransitionManager::CleanTransitionInput()
     }
 }
 
-//
 
 // PC 0x004E87D0
 void CPlayerCreature::DoIdleEffect(int nAnimation)
@@ -853,12 +2355,8 @@ void CPlayerCreature::DoIdleEffect(int nAnimation)
     }
 }
 
-//
-//
-//
 #define FLOATY_TYPE_EXPERIENCE              4
 #define TLK_STRREF_EXPERIENCE_GAINED        59187
-//
 // PC 0x004E93E0
 void CPlayerCreature::EnableCamAutoOrbit(int nOrbitTarget)
 {
@@ -885,11 +2383,8 @@ void CFeedbackAccumulator::ProcessFeedback(CCreature* pCreature)
         m_nAmount = 0;
     }
 }
-//
-//
 #define ANIMATION_HENCHMAN_SUPPORT_ENTER    191
 #define ANIMATION_HENCHMAN_SUPPORT_EXIT     192
-//
 // PC 0x004E6D20
 void CPlayerCreature::PlayHenchmanSupportTransitionAnimation(int bEnter, CCreature* pHenchman)
 {
@@ -922,11 +2417,6 @@ void CPlayerCreature::PlayHenchmanSupportTransitionAnimation(int bEnter, CCreatu
         pHenchman->m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
     }
 }
-//
-//
-//
-//
-//
 // PC 0x004F4F80
 void CPlayerCreature::Transform(int nAppearance, int bInstant)
 {
@@ -959,14 +2449,6 @@ void CPlayerCreature::Transform(int nAppearance, int bInstant)
         }
     }
 }
-//
-//
-//
-//
-//
-//
-//
-//
 // the combat movement state kept by cmovedata_creature.cpp
 extern float g_fTimeInCombatDirectionForward;
 extern int g_nLastCombatMoveDirection;
@@ -1014,14 +2496,6 @@ float CPlayerCreature::GetCombatForwardRunOverrideFactor()
     }
     return fFactor;
 }
-//
-//
-//
-//
-//
-//
-//
-//
 // the update counter of the main loop (WinMain.cpp)
 extern unsigned __int64 g_nCurrentUpdate;
 
@@ -1080,22 +2554,6 @@ void CPlayerCreature::UpdateBreadcrumbs()
     }
     m_nLastBreadcrumbUpdate = g_nCurrentUpdate;
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // the health ratio under which the heartbeat plays, and the rumble patterns it runs through
 #define HEARTBEAT_HEALTH_RATIO          0.3f
 #define HEARTBEAT_RUMBLE_PATTERN_LAST   27
@@ -1133,19 +2591,6 @@ void CPlayerCreature::UpdateHeartbeatFeedback()
         }
     }
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x004E7750
 void CPlayerCreature::SaveHenchmanData(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -1213,10 +2658,6 @@ void CPlayerCreature::SaveHenchmanData(CResGFF* pRes, CResStruct* pStruct)
         pRes->WriteFieldBYTE(pStruct, m_nCurrentHenchman, "Selected");
     }
 }
-//
-//
-//
-//
 // the columns of henchmen.2da with the default combat mode and its type
 #define HENCHMEN_COLUMN_COMBAT_MODE         2
 #define HENCHMEN_COLUMN_COMBAT_MODE_TYPE    9
@@ -1277,959 +2718,6 @@ void CPlayerCreature::LoadHenchmanData(CResGFF* pRes, CResStruct* pStruct)
         }
         ((CPanelCurrentSelectedHenchman*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetCurrentSelectedHenchman(m_nCurrentHenchman, m_aHenchmen[m_nCurrentHenchman].m_nSubtype);
     }
-}
-//
-//
-//
-//
-//
-//
-//
-// the range of the henchman triggers searched around the player
-#define HENCHMAN_TRIGGER_RANGE      100.0f
-
-// PC 0x004EC6B0
-void CPlayerCreature::SetHenchmanLocationOnConversation(CObjectId oidSpeaker)
-{
-    if (m_nCurrentHenchman == 255)
-    {
-        return;
-    }
-    CObjectId oidTrigger;
-    CTrigger* pTrigger = NULL;
-    unsigned char nNth = 0;
-    oidTrigger = g_pAppBase->GetCampaign()->GetActiveArea()->GetNearest(m_cPositional.m_vPosition, OBJECT_TYPE_TRIGGER, HENCHMAN_TRIGGER_RANGE, nNth);
-    if (oidTrigger == CObjectId::INVALID_OID)
-    {
-        return;
-    }
-    while (TRUE)
-    {
-        pTrigger = g_pAppBase->GetCampaign()->GetGameObject(oidTrigger)->AsCTrigger();
-        if (pTrigger && pTrigger->GetIsHenchmanData() && pTrigger->InTrigger(m_cPositional.m_vPosition))
-        {
-            break;
-        }
-        oidTrigger = g_pAppBase->GetCampaign()->GetActiveArea()->GetNearest(m_cPositional.m_vPosition, OBJECT_TYPE_TRIGGER, HENCHMAN_TRIGGER_RANGE, ++nNth);
-        if (oidTrigger == CObjectId::INVALID_OID)
-        {
-            return;
-        }
-    }
-    Vector vLocation;
-    vLocation = pTrigger->GetHenchmanTriggerLocation(oidSpeaker);
-    Vector vDirection = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker)->GetCGameObject_Positional()->m_vPosition - vLocation;
-    CCreature* pHenchman = GetHenchmanObject(m_nCurrentHenchman);
-    if (pHenchman)
-    {
-        pHenchman->SetPosition(vLocation, TRUE);
-        pHenchman->SetOrientation(vDirection, TRUE, FALSE, 360.0f);
-    }
-    RemoveBreadcrumbs();
-}
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// PC 0x004EEAE0
-BOOL CPlayerCreature::HandleHenchmanResurrection(CCreature* pHenchman)
-{
-    BOOL bResult = FALSE;
-    if ((m_nCombatState && !m_pCamTransitionManager->m_bInvulnerable) || GetStatus(STATUS_STUNNED) || GetStatus(STATUS_KNOCKED_DOWN))
-    {
-        return bResult;
-    }
-    if (m_nCurrentHenchman == 255)
-    {
-        EXOASSERTMSG(FALSE, "Bad henchman index in HandleHenchmanResurrection");
-        return bResult;
-    }
-    if (m_aHenchmen[m_nCurrentHenchman].m_bDead || pHenchman->GetStatus(STATUS_STUNNED))
-    {
-        if (pHenchman->m_nCombatState)
-        {
-            pHenchman->EndCombatMode(FALSE);
-        }
-        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_RESURRECTION, 0);
-        pEffect->SetInteger(0, 1);
-        pHenchman->ApplyEffect(pEffect, 0, 0);
-        RestoreHenchmanStats(m_nCurrentHenchman);
-        m_aHenchmen[m_nCurrentHenchman].m_bDead = FALSE;
-        return TRUE;
-    }
-    if (pHenchman->GetHealth() < (int)pHenchman->GetHealthBase() && !pHenchman->GetIsStunnedOrKnockedDown())
-    {
-        RestoreHenchmanStats(m_nCurrentHenchman);
-        return TRUE;
-    }
-    return bResult;
 }
 
 // PC 0x004EABF0
@@ -2467,6 +2955,299 @@ void CPlayerCreature::UpdateHenchman()
     m_nLastHenchmanUpdate = g_nCurrentUpdate;
 }
 
+// PC 0x004F2F70
+void CPlayerCreature::SetCombatState(int nCombatState)
+{
+    m_nCombatState = nCombatState;
+    m_cTargetingSystem.SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
+    if (nCombatState && g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
+    {
+        g_pAppBase->EnableCombatInput(FALSE);
+    }
+    else
+    {
+        g_pAppBase->EnableCombatInput(nCombatState);
+    }
+    if (nCombatState)
+    {
+        g_bLeavingCombat = false;
+        GetArea()->GetScene()->SetNeedRoomType(ROOM_ADJACENCY_WALKABLE_VISIBLE, false);
+        AurForceLoadedRoomsUpdate();
+        GetArea()->GetScene()->AllowRoomLoading(false);
+        g_pAppBase->m_pCombatLog->LogMessage(1, "Player Combat Mode Activated", "", "", "");
+        SetStatus(STATUS_FOCUS_MODE, FALSE, (unsigned int)-1, 2.0f);
+        g_pAppBase->UpdateGlobalSaturationSetting();
+        g_pAppBase->ActivateCombatGUI();
+        SetStatus(STATUS_ALIGNMENT_CHANGED, FALSE, (unsigned int)-1, 2.0f);
+        SetStatus(STATUS_RESERVED81, FALSE, (unsigned int)-1, 2.0f);
+        SetTargetLock(TRUE);
+        g_pAppBase->GetCombat()->ResetCombatSystem();
+        m_cAmulet.ResolveCombatGems(TRUE);
+        ClearPassiveSelection(TRUE);
+
+        // a style that cannot be paid for any more is not kept
+        int nStyle = GetCurrentStyle();
+        int nStyleCost = 0;
+        g_pRules->m_p2DArrays->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, "StyleCost", &nStyleCost);
+        if (nStyleCost > 0 && !CanAffordStyleSwitch(nStyle, TRUE))
+        {
+            m_nCurrentStyleIndex = GetStyleIndexOfStyleID(m_nPreviousStyle);
+        }
+        g_pAppBase->GetCampaign()->GetActiveArea()->StopAllRoomAnimations();
+        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
+        {
+            ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->ResizeForCurrentText();
+        }
+        UpdateHeartbeatFeedback();
+        for (int i = 0; i < m_pTriggerList->m_lTriggers.num; i++)
+        {
+            CTrigger* pTrigger = m_pTriggerList->GetCombatArea(i, TRUE);
+            if (pTrigger && pTrigger->m_pCombatAreaInfo && pTrigger->m_pCombatAreaInfo->m_bActive)
+            {
+                unsigned short nMusicState = 0;
+                int nAreaMusicState = pTrigger->m_pCombatAreaInfo->m_nCombatMusicState;
+                if (nAreaMusicState)
+                {
+                    nMusicState = nAreaMusicState;
+                }
+                else
+                {
+                    CSoundEnvironment* pEnvironment = g_pAppBase->GetCampaign()->GetActiveArea()->GetSoundEnvironment(0);
+                    if (pEnvironment)
+                    {
+                        nMusicState = pEnvironment->m_nCombatMusicState;
+                    }
+                }
+                g_pExoSound->SetCombatMusicState(nMusicState);
+                g_pExoSound->StartCombatMusic();
+                g_pExoSound->PauseAmbient_Combat();
+                PlaySoundSetOnHenchman(25);
+            }
+        }
+    }
+    else
+    {
+        CTemporaryStyle* pChange = m_cTransformations.GetCurrentTransformation();
+        if (pChange && pChange->AsCTransformation())
+        {
+            SetStatus(STATUS_TRANSFORMING, TRUE, 1, 2.0f);
+            if (GetCGameObject_Effects()->FindEffect(EFFECT_TYPE_TRANSFORMED, -1))
+            {
+                GetCGameObject_Effects()->RemoveEffectById(pChange->m_nEffectId, FALSE);
+            }
+            else
+            {
+                StartStyleSwitch(pChange->m_nStyle, FALSE, TRUE);
+                SetStatus(STATUS_TRANSFORMING, FALSE, (unsigned int)-1, 2.0f);
+            }
+        }
+        GetArea()->GetScene()->SetNeedRoomType(ROOM_ADJACENCY_WALKABLE_VISIBLE, true);
+        AurForceLoadedRoomsUpdate();
+        GetArea()->GetScene()->AllowRoomLoading(true);
+        int nVictoryAnimation = -2;
+        int nVictoryMusic = -2;
+        if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+        {
+            RestoreDefRoomCameraBehavior();
+        }
+        g_pAppBase->DeactivateCombatGUI();
+        StopHeartbeatFeedback();
+        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
+        {
+            ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->ResizeForCurrentText();
+        }
+
+        // the best rewards of the areas that were won decide the victory
+        for (int i = 0; i < m_pTriggerList->m_lTriggers.num; i++)
+        {
+            CTrigger* pTrigger = m_pTriggerList->GetCombatArea(i, FALSE);
+            if (pTrigger && !pTrigger->m_pCombatAreaInfo->IsHostileInCombatArea(FALSE))
+            {
+                if (nVictoryAnimation < 0 && pTrigger->GetRandomRewards()->m_nVictoryAnimation > nVictoryAnimation)
+                {
+                    nVictoryAnimation = pTrigger->GetRandomRewards()->m_nVictoryAnimation;
+                    m_cAnimationController.SetAnimation(nVictoryAnimation, 1.0f, 0, 0.0f, NULL);
+                }
+                if (nVictoryMusic < 0 && pTrigger->GetRandomRewards()->m_nVictoryMusic > nVictoryMusic)
+                {
+                    nVictoryMusic = pTrigger->GetRandomRewards()->m_nVictoryMusic;
+                }
+            }
+        }
+        if (g_pAppBase->m_oidFocusCreature.m_nId != CObjectId::INVALID_ID)
+        {
+            g_pAppBase->DeactivateFocusMode(TRUE, FALSE);
+        }
+        SetStatus(STATUS_ALIGNMENT_CHANGED, TRUE, (unsigned int)-1, 2.0f);
+        SetStatus(STATUS_RESERVED81, TRUE, (unsigned int)-1, 2.0f);
+        g_pExoSound->StopCombatMusic(FALSE);
+        g_pExoSound->ResumeAmbient_Combat();
+        g_pAppBase->SetPlaceablesNonTransparent();
+        CleanHenchmenCombatMode(m_nCurrentHenchman, FALSE);
+        g_pAppBase->GetCampaign()->GetActiveArea()->StartAllRoomAnimations();
+        m_nReserved4832 = 0;
+        if (m_pCamTransitionManager->m_pCombatCamera)
+        {
+            m_pCamTransitionManager->m_pCombatCamera->Shake(0, 0, 0);
+        }
+        m_pCamTransitionManager->m_nReserved92 = 0;
+        DeactivateProjectiles();
+        if (m_pCamTransitionManager->m_bInvulnerable)
+        {
+            m_pCamTransitionManager->CleanTransitionInput();
+            m_pCamTransitionManager->m_bInvulnerable = FALSE;
+        }
+    }
+}
+
+// PC 0x004F3600
+void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger const* pTrigger, int bResetCamera)
+{
+    CAurCamera* pCamera = g_pAppBase->GetCampaign()->m_pCamera;
+    if (!GetPlayerControl())
+    {
+        return;
+    }
+    if (pCamera->GetBehavior(-1))
+    {
+        float fTurn = pTrigger[2].m_fValue;
+        float fLook = pTrigger[3].m_fValue;
+        m_fPreviousTurnInput = m_fTurnInput;
+        m_fPreviousLookInput = m_fLookInput;
+        m_fTurnInput = fTurn;
+        m_fLookInput = fLook;
+        pCamera->GetBehavior(-1)->GetType();
+        if (m_bRestoreCameraPending && !m_pCamTransitionManager->m_pFirstPersonCamera->m_bActive)
+        {
+            // the view of the room is looked through first person
+            CRoom* pRoom = g_pAppBase->GetCampaign()->GetActiveArea()->GetRoom(m_cPositional.m_vPosition, NULL, FALSE);
+            if (pRoom)
+            {
+                CCameraParameters* pParameters = pRoom->m_pCameraParameters;
+                if (pParameters)
+                {
+                    int bAllowed = TRUE;
+                    if (pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA)
+                    {
+                        bAllowed = pParameters->m_nReserved40;
+                    }
+                    if (!m_pCamTransitionManager->m_bLockCamera && bAllowed && !g_pAppBase->m_bPauseRequested)
+                    {
+                        if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+                        {
+                            m_nReserved4480 = TRUE;
+                            m_pCamTransitionManager->InitiateTransition(BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA, pParameters);
+                        }
+                    }
+                    else
+                    {
+                        m_bRestoreCameraPending = FALSE;
+                    }
+                }
+            }
+        }
+        else if (!m_bRestoreCameraPending && m_pCamTransitionManager->m_pFirstPersonCamera->m_bActive)
+        {
+            m_pCamTransitionManager->m_bReserved13 = true;
+            m_pCamTransitionManager->m_pFirstPersonCamera->Deactivate();
+        }
+        else if (pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
+        {
+            CCameraKingdom* pKingdom = (CCameraKingdom*)pCamera->GetBehavior(-1);
+            pKingdom->HandleInput(fMoveX, fMoveY, pTrigger, g_pAppBase->m_fFrameTime);
+            if (bResetCamera && !m_bRestoreCameraPending)
+            {
+                m_pCamTransitionManager->m_bReserved13 = true;
+                if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
+                {
+                    m_nReserved4480 = TRUE;
+                    m_pCamTransitionManager->InitiateTransition(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
+                }
+            }
+            GetPlayerControl()->SetEnabled(TRUE);
+        }
+        else if (pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA)
+        {
+            CCameraTrackFollower* pTrackFollower = (CCameraTrackFollower*)pCamera->GetBehavior(-1);
+            pTrackFollower->HandleInput(fMoveX, fMoveY, pTrigger, g_pAppBase->m_fFrameTime);
+            GetPlayerControl()->SetEnabled(TRUE);
+        }
+        else if (pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA)
+        {
+            if (m_pCamTransitionManager->m_pFirstPersonCamera->m_bActive)
+            {
+                CCameraFirstPerson* pFirstPerson = (CCameraFirstPerson*)pCamera->GetBehavior(-1);
+                pFirstPerson->HandleInput(fMoveX, fMoveY, pTrigger[2].m_fValue, pTrigger[3].m_fValue, g_pAppBase->m_fFrameTime);
+            }
+            else
+            {
+                m_nReserved4480 = TRUE;
+                m_pCamTransitionManager->InitiateTransition(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
+                GetPlayerControl()->SetEnabled(TRUE);
+            }
+        }
+        else if (pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_FIXED_CAMERA)
+        {
+            CFlyCamera* pFixed = (CFlyCamera*)pCamera->GetBehavior(-1);
+            pFixed->HandleInput(fMoveX, fMoveY, pTrigger[2].m_fValue, pTrigger[3].m_fValue, g_pAppBase->m_fFrameTime);
+            GetPlayerControl()->SetEnabled(FALSE);
+        }
+    }
+    if (!GetPlayerControl()->m_bEnabled)
+    {
+        GetPlayerControl()->UpDown(0.0f);
+        GetPlayerControl()->LeftRight(0.0f);
+        return;
+    }
+    if (fMoveX == 0.0f && fMoveY == 0.0f)
+    {
+        if (m_nDriveState == 1)
+        {
+            ClearAllActions();
+        }
+        m_nDriveState = 0;
+    }
+    else
+    {
+        m_nSelectionNth = 0;
+        if (m_nDriveState != 1)
+        {
+            if (m_nDriveState == 0)
+            {
+                ClearAllActions();
+                if (GetAIActive())
+                {
+                    AddAction(ACTION_DRIVE, 0xFFFF);
+                }
+            }
+            GetPlayerControl()->UpDown(0.0f);
+            GetPlayerControl()->LeftRight(0.0f);
+            return;
+        }
+    }
+    if (GetStatus(STATUS_EVASION))
+    {
+        return;
+    }
+    if (GetStatus(STATUS_NO_PLAYER_MOVE))
+    {
+        if (g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BLOCK_BUTTON ||
+            g_pAppBase->m_cXbInput.m_aGamepads[0].m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BOTH)
+        {
+            DoEvasion(fMoveY, -fMoveX, FALSE);
+        }
+        GetPlayerControl()->UpDown(0.0f);
+        GetPlayerControl()->LeftRight(0.0f);
+        if (!m_nCombatState)
+        {
+            g_pAppBase->GetAIMaster()->SetOnClickDeadTime(1000);
+        }
+        return;
+    }
+    GetPlayerControl()->UpDown(fMoveX);
+    GetPlayerControl()->LeftRight(fMoveY);
+}
+
 // PC 0x004EC620
 void CPlayerCreature::RestoreHenchmanStats(int nHenchman)
 {
@@ -2503,8 +3284,6 @@ void CPlayerCreature::ResetPhysicalStates()
         pHead->ResetPhysicalStates();
     }
 }
-
-// TODO 0x004F2F70 CPlayerCreature::SetCombatState(int)
 
 // PC 0x004E8980
 void CPlayerCreature::SetTargetLock(int bLock)
@@ -2652,8 +3431,6 @@ void CPlayerCreature::DeactivateProjectiles()
         }
     }
 }
-
-// TODO 0x004F3600 CPlayerCreature::MovePlayer(float, float, CActionTrigger const*, int)
 
 // PC 0x004EFCC0
 void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pParameters)
@@ -4431,783 +5208,6 @@ void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsi
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 
 // PC 0x004F0D50
@@ -6010,8 +6010,159 @@ CExoString& CPlayerCreature::GetHenchmanQuote(int nHenchman, int bAlternate)
     }
     return m_aHenchmen[nHenchman].m_sConversation;
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
-// TODO 0x004EEF00 CPlayerCreature::ActivateHenchman(int, int, Vector&, Vector&, int, CObjectId, int, int)
+// PC 0x004EEF00
+BOOL CPlayerCreature::ActivateHenchman(int nHenchman, int nSubtype, Vector& vPosition, Vector& vOrientation, int bCheckLine, CObjectId oidTarget, int bNoEffect, int bIgnoreLock)
+{
+    CExoString sResRef;
+    Vector vSafe(0.0f, 0.0f, 0.0f);
+    if (nHenchman < 0 || nHenchman >= PLAYER_NUM_HENCHMEN ||
+        (m_nCurrentHenchman != 255 && m_bLockCurrentHenchman && !bIgnoreLock) ||
+        !m_aHenchmen[nHenchman].m_pAvailable[nSubtype])
+    {
+        return FALSE;
+    }
+    sResRef = GetHenchmanResref(nHenchman);
+    CCreature* pHenchman;
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(g_pAppBase->GetCampaign()->FindObjectInTagLookup(CExoString(m_aHenchmen[nHenchman].m_sTag.CStr()), 0, 0));
+    if (pObject)
+    {
+        if (pObject->m_oidSelf.GetPersistant())
+        {
+            EXOWARNING(FALSE, "GetHenchmanObject: Trying to use a static creature with reserved henchman tag! Henchman should only be dynamic!");
+            return FALSE;
+        }
+        pHenchman = pObject->AsCCreature();
+        if (pHenchman->m_oidSelf.GetDeleted())
+        {
+            pHenchman->m_oidSelf.SetDeleted(FALSE);
+        }
+    }
+    else
+    {
+        pObject = g_pAppBase->GetCampaign()->CreateDynamicGameObject(sResRef.CStr(), OBJECT_TYPE_CREATURE);
+        pObject->m_sTag = CExoString(m_aHenchmen[nHenchman].m_sTag.CStr());
+        if (!pObject)
+        {
+            return FALSE;
+        }
+        pHenchman = pObject->AsCCreature();
+    }
+    if (!pHenchman)
+    {
+        return FALSE;
+    }
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
+    if (pTarget && pTarget->GetCGameObject_Positional())
+    {
+        if (pTarget->AsCPlayerCreature())
+        {
+            Vector vOffset = normalize(-g_pAppBase->GetCampaign()->m_pCamera->GetPosition()) * HENCHMAN_PLACE_DISTANCE;
+            vPosition = g_pAppBase->GetCampaign()->m_pCamera->GetPosition() + vOffset;
+            vOrientation = pTarget->GetCGameObject_Positional()->m_vPosition - vPosition;
+            vOrientation.m_fZ = 0.0f;
+        }
+        else if (pTarget->AsCCreature())
+        {
+            Vector vOffset = normalize(-pTarget->GetCGameObject_Positional()->m_vOrientation) * HENCHMAN_PLACE_DISTANCE;
+            vPosition = pTarget->GetCGameObject_Positional()->m_vPosition + vOffset;
+            vOrientation = pTarget->GetCGameObject_Positional()->m_vPosition - vPosition;
+        }
+        else
+        {
+            vPosition = pTarget->GetCGameObject_Positional()->m_vPosition;
+            vOrientation = pTarget->GetCGameObject_Positional()->m_vOrientation;
+        }
+    }
+    if (bCheckLine && pTarget->AsCPlayerCreature())
+    {
+        float fWidth = GetPersonalSpace();
+        if (GetArea()->TestDirectLine(pTarget->GetCGameObject_Positional()->m_vPosition, vPosition, fWidth, 0.5f, NULL, CObjectId::INVALID_OID, FALSE) <= 0)
+        {
+            Vector vOffset = normalize(-pTarget->GetCGameObject_Positional()->m_vOrientation) * HENCHMAN_PLACE_DISTANCE_CLOSE;
+            vPosition = g_pAppBase->GetCampaign()->m_pCamera->GetPosition() + vOffset;
+            vOrientation = pTarget->GetCGameObject_Positional()->m_vPosition - vPosition;
+            vOrientation.m_fZ = 0.0f;
+        }
+    }
+    CWalkHitInfo cHitInfo;
+    cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_DRIVABLE;
+    if (g_pAppBase->GetCampaign()->GetActiveArea()->ComputeSafeLocation(vPosition, HENCHMAN_SAFE_RANGE, &m_cPathInfo, FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE))
+    {
+        pHenchman->m_cStatusList.ClearAllStatuses(FALSE);
+        if (!pHenchman->IsActive())
+        {
+            g_pAppBase->GetAIMaster()->ClearTimedEvents(pHenchman->m_oidSelf);
+            pHenchman->GetCGameObject_AI()->ClearAllActions();
+            pHenchman->Activate();
+            if (sResRef == HENCHMAN_YA_ZHEN_RESREF)
+            {
+                pHenchman->SetOverrideBodyMaterial(1);
+            }
+        }
+        pHenchman->SetPositionFar(vSafe, FALSE);
+        pHenchman->SetOrientationFar(vOrientation);
+        pHenchman->SetPauseAnimation(FALSE);
+        if (m_nCurrentHenchman == nHenchman)
+        {
+            pHenchman->SetBit(GAMEOBJECT_BIT_NO_COLLIDE);
+        }
+        else
+        {
+            pHenchman->ClearBit(GAMEOBJECT_BIT_NO_COLLIDE);
+        }
+        if (!bNoEffect)
+        {
+            pHenchman->GetCGameObject_VisualEffects()->Create(VFX_HENCHMAN_ACTIVATED, TRUE, EFFECT_LOD_HIGH, 10, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
+        }
+    }
+    m_aHenchmen[nHenchman].m_oidHenchman = pHenchman->m_oidSelf;
+    m_aHenchmen[nHenchman].m_nSubtype = nSubtype;
+    SetHenchmanLevel(nHenchman, m_nLevel, FALSE);
+    RemoveBreadcrumbs();
+    int nAppearance = m_aHenchmen[nHenchman].m_nAppearance;
+    if (nAppearance != -1)
+    {
+        pHenchman->Transform(nAppearance, -1);
+        if (pHenchman->GetAnimBase())
+        {
+            pHenchman->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->PlayAnimation("pause", 1.0f, 1, 0.0f, -1.0f, NULL);
+        }
+    }
+    return TRUE;
+}
 
 // PC 0x004F1140
 BOOL CPlayerCreature::DeactivateHenchman(int nHenchman)
@@ -6108,7 +6259,144 @@ void CPlayerCreature::SetHenchmanCombatMode(int nHenchman, int nCombatMode)
     }
 }
 
-// TODO 0x004F1200 CPlayerCreature::ActivateHenchmenCombatMode(int)
+// PC 0x004F1200
+void CPlayerCreature::ActivateHenchmenCombatMode(int nHenchman)
+{
+    if (nHenchman < 0 || nHenchman >= PLAYER_NUM_HENCHMEN)
+    {
+        return;
+    }
+    int nCombatMode = m_aHenchmen[nHenchman].m_nCombatMode;
+    CCreature* pHenchman = GetHenchmanObject(nHenchman);
+    if (!m_aHenchmen[nHenchman].m_pAvailable[m_aHenchmen[nHenchman].m_nSubtype] ||
+        m_aHenchmen[nHenchman].m_pStates[m_aHenchmen[nHenchman].m_nSubtype] != HENCHMAN_STATE_AVAILABLE ||
+        !pHenchman || !pHenchman->m_nCombatState)
+    {
+        return;
+    }
+    if (nHenchman == m_nCurrentHenchman && m_nPreviousHenchman == 255)
+    {
+        // in some modes another henchman takes the place of this one
+        int nNewHenchman;
+        C2DA* pHenchmen = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHMEN);
+        if (m_aHenchmen[m_nCurrentHenchman].m_nSubtype == 0)
+        {
+            pHenchmen->GetINTEntry(m_nCurrentHenchman, "CombatSubType0", &nNewHenchman);
+        }
+        else
+        {
+            pHenchmen->GetINTEntry(m_nCurrentHenchman, "CombatSubType1", &nNewHenchman);
+        }
+        if (nNewHenchman != m_nCurrentHenchman && nNewHenchman != -1)
+        {
+            Vector vPosition = pHenchman->m_cPositional.m_vPosition;
+            Vector vOrientation = pHenchman->m_cPositional.m_vOrientation;
+            int nSubtype = m_aHenchmen[m_nCurrentHenchman].m_nSubtype;
+            m_nPreviousHenchmanSubtype = nSubtype;
+            pHenchman->SetStatus(STATUS_COMBAT_HOLD, TRUE, (unsigned int)-1, 2.0f);
+            pHenchman->SetDespawnAnimation((unsigned short)-1);
+            DeactivateHenchman(m_nCurrentHenchman);
+            pHenchman->SetStatus(STATUS_COMBAT_HOLD, FALSE, (unsigned int)-1, 2.0f);
+            m_nPreviousHenchman = m_nCurrentHenchman;
+            ActivateHenchman(nNewHenchman, 0, vPosition, vOrientation, FALSE, CObjectId::INVALID_OID, TRUE, TRUE);
+            pHenchman = GetHenchmanObject(nNewHenchman);
+            if (pHenchman)
+            {
+                if (!pHenchman->IsActive())
+                {
+                    pHenchman->Activate();
+                }
+                pHenchman->m_nRoom = g_pAppBase->GetCampaign()->GetActiveArea()->GetRoomIndex(pHenchman->m_cPositional.m_vPosition);
+                if (pHenchman->GetDead())
+                {
+                    CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_RESURRECTION, 0);
+                    pEffect->SetInteger(0, 1);
+                    pHenchman->ApplyEffect(pEffect, FALSE, FALSE);
+                    RestoreHenchmanStats(nNewHenchman);
+                    m_aHenchmen[nNewHenchman].m_bDead = FALSE;
+                }
+                if (pHenchman->GetAnimBase())
+                {
+                    pHenchman->GetCGameObject_VisualEffects()->Create(VFX_HENCHMAN_APPEAR, TRUE, EFFECT_LOD_HIGH, 0, 0, -1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
+                    pHenchman->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
+                    if (pHenchman->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                    {
+                        pHenchman->GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
+                    }
+                    pHenchman->GetAnimBase()->FadeAlpha(1.0f, 0.5f);
+                }
+                else
+                {
+                    pHenchman->m_nHenchmanState = 1;
+                }
+                m_nCurrentHenchman = nNewHenchman;
+            }
+            else
+            {
+                ActivateHenchman(m_nCurrentHenchman, nSubtype, vPosition, vOrientation, FALSE, CObjectId::INVALID_OID, TRUE, TRUE);
+            }
+            pHenchman = GetHenchmanObject(m_nCurrentHenchman);
+        }
+        else
+        {
+            m_nPreviousHenchman = 255;
+        }
+    }
+    int nTemplate;
+    int nTargetClass;
+    int nFavoredMove;
+    int nFaction;
+    int nAvoidState;
+    int nStatus;
+    C2DA* pCombatModes = g_pRules->m_p2DArrays->Get2DA(TWODA_COMBATMODES);
+    pCombatModes->GetINTEntry(nCombatMode, COMBATMODES_COLUMN_TEMPLATE, &nTemplate);
+    pCombatModes->GetINTEntry(nCombatMode, COMBATMODES_COLUMN_TARGETCLASS, &nTargetClass);
+    pCombatModes->GetINTEntry(nCombatMode, COMBATMODES_COLUMN_FAVOREDMOVE, &nFavoredMove);
+    pCombatModes->GetINTEntry(nCombatMode, COMBATMODES_COLUMN_FACTION, &nFaction);
+    pCombatModes->GetINTEntry(nCombatMode, COMBATMODES_COLUMN_AVOIDSTATE, &nAvoidState);
+    pCombatModes->GetINTEntry(nCombatMode, COMBATMODES_COLUMN_STATUS, &nStatus);
+    if (pHenchman)
+    {
+        pHenchman->GetCGameObject_AI()->SetFaction(nFaction);
+        pHenchman->SetCombatTemplate(nTemplate);
+        pHenchman->m_cTargetingSystem.SetFavoredTargetClass(nTargetClass);
+        pHenchman->SetFavoredMove(nFavoredMove);
+        pHenchman->m_pCombatAI->CleanAvoidStates();
+        pHenchman->m_pCombatAI->SetAvoidState(nAvoidState, TRUE);
+        if (nStatus != -1)
+        {
+            pHenchman->SetStatus(nStatus, TRUE, (unsigned int)-1, 2.0f);
+            if (nStatus == STATUS_HENCHMAN_SUPPORT)
+            {
+                CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(m_aHenchmen[nHenchman].m_nSupportEffect, m_aHenchmen[nHenchman].m_nSupportEffectParam);
+                if (pEffect)
+                {
+                    pEffect->SetCreator(pHenchman->m_oidSelf);
+                    pEffect->SetUnblockable(TRUE);
+                    pEffect->m_bKeepBlockEffect = TRUE;
+                    ApplyEffect(pEffect, FALSE, FALSE);
+                    if (pHenchman->GetStatus(STATUS_BLOCKING))
+                    {
+                        pHenchman->m_pCombatAI->StopBlocking();
+                    }
+                    pHenchman->ReorientToCombatTarget(this, TRUE, TRUE);
+                    pHenchman->m_pCombatAI->StopBlocking();
+                    pHenchman->ActivateNeutralBehavior();
+                    PlayHenchmanSupportTransitionAnimation(TRUE, pHenchman);
+                    CCrustEffect::Create(CRUST_EFFECT_HEALING_DURATION, pHenchman->m_oidSelf, EFFECT_LOD_HIGH, CRUST_DURATION_PERMANENT, TRUE, FALSE, TRUE);
+                }
+                pHenchman->UnEquipWeapons();
+            }
+        }
+        else
+        {
+            pHenchman->EquipWeapons(FALSE);
+        }
+        m_nCombatModeStartTime = g_pAppBase->GetWorldTimer()->GetSnapshotTime();
+        pHenchman->SetMinimumHealth(0);
+        pHenchman->ClearBit(GAMEOBJECT_BIT_NO_COLLIDE);
+    }
+}
 
 // PC 0x004E6CC0
 void CPlayerCreature::SetHenchmanFollowPlayer(int nHenchman, int bFollow)
@@ -7243,285 +7531,6 @@ BOOL CPlayerCreature::IsInCombatOverrideArea()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x004E9610
 void CPlayerCreature::StopHeartbeatFeedback()
 {
@@ -7589,15 +7598,6 @@ BOOL CPlayerCreature::LoadHenchmanStore(CResGFF* pRes, CResStruct* pStruct)
     }
     return bResult;
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x004F1B90
 int CPlayerCreature::RestoreDefRoomCameraBehavior()
 {
@@ -7625,6 +7625,592 @@ int CPlayerCreature::RestoreDefRoomCameraBehavior()
     }
     return 0;
 }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x004ED540
 void CPlayerCreature::SetStuckThisFrame(int bStuck)
@@ -7679,24 +8265,6 @@ void CPlayerCreature::SetStuckThisFrame(int bStuck)
     m_nStuckFrames = 0;
     m_bStuckWarped = FALSE;
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x004E9040
 void CCamTransitionManager::SetPreviousPosition()
 {
@@ -7709,574 +8277,6 @@ void CCamTransitionManager::SetPreviousPosition()
     m_vPreviousCameraPosition = Vector(0.0f, 0.0f, 0.0f);
     m_vPreviousPlayerPosition = Vector(0.0f, 0.0f, 0.0f);
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x004E8220
 CCreature* CPlayerCreature::GetHenchmanObject(int nHenchman)
 {
@@ -9477,3 +9477,6 @@ CCamTransitionManager::~CCamTransitionManager()
         m_pTransitionInput = NULL;
     }
 }
+
+// how far the world behind the focus is blurred
+const int CPlayerCreature::FOCUS_MODE_FUZZYNESS = 4;

@@ -128,7 +128,7 @@ public:
     CMiniGameStats m_cMiniGameStats;        // +60348, the statistics of the last minigame
     int m_bMiniGameScriptRun; float m_afReserved60432[3]; int m_nReserved60444; // +60428 to +60447, not named yet
     int m_nStyleSortMode;                   // +60448, the order of the style page (STYLE_SORT_)
-    CObjectId m_oidDepthOfFieldCenter;      // +60452
+    CObjectId m_oidDepthOfFieldCenter; void SetDepthOfFieldCenter(CObjectId oidCenter) { m_oidDepthOfFieldCenter = oidCenter; } // +60452
     float m_fDepthOfFieldWidth;             // +60456
     float m_fReserved60460;                 // +60460, not named yet
     int m_bSepiaEffect;                     // +60464
