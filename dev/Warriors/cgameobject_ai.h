@@ -191,7 +191,7 @@ public:
     void SetConversationResumeCount(int nResumeCountRequired) { m_bInConversation = nResumeCountRequired > 0 ? nResumeCountRequired : 0; }
     CResRef GetCurrentConversationResRef() { if (m_pConversation) { return m_pConversation->m_cResRef; } return CResRef(""); }
     BOOL UpdateConversation();
-    void DisplayFloatingText(CExoLocString sText, unsigned long nColor, unsigned char nType, const CExoString& sSound, int bQueue, float& fDuration, int nParam1, int nParam2, int nParam3, int nParam4, int nParam5);
+    void DisplayFloatingText(CExoLocString sText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, int bQueue, float& fDuration, int bShowPanel, int bBark, int bSkippable, int bVisible, int bAutoSkip);
 
     CGameObject* m_pParent;                 // +0
     int m_nAILevel;                         // +4

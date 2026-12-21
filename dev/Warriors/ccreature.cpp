@@ -8,6 +8,20 @@
 #include "cgameeffect.h"
 #include "creplayanimstate.h"
 
+// how far from the camera a creature still turns its head, and how long the turn takes
+#define LOOKAT_CAMERA_DISTANCE_SQUARED  100.0f
+#define LOOKAT_BLEND_TIME               0.25f
+
+// what a boss shows when an effect is replaced by its boss effect
+#define CRUST_BOSS_RESIST               185
+#define CRUST_BOSS_RESIST_LARGE         192
+#define FLOATY_TYPE_BOSS_RESIST         17
+#define STRREF_BOSS_RESIST              116743
+
+// the longest a temporary effect lasts when it is applied again
+#define MAX_EFFECT_DURATION_PLAYER      5.0f
+#define MAX_EFFECT_DURATION             20.0f
+
 // the turns of SetOrientation
 #define MAX_TURN_PER_FRAME              10.0f
 #define TURN_NEAREST                    0
@@ -95,6 +109,7 @@
 #include "ccutscenestuntmodel.h"
 #include "croom.h"
 #include "canimationsystem.h"
+#include "../Aurora/aurcamera.h"
 #include "../exosound/exosound.h"
 
 #define SOUND_LIMITER_LANDING           3
@@ -753,6 +768,102 @@ void CCreature::EndLookAt()
     }
 }
 
+// PC 0x004B7820
+int CCreature::LookAt(unsigned long oidTarget, float fRange, int bHalfRange)
+{
+    CExoString sNode;
+    if (!GetAnimBase() || GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED))
+    {
+        return FALSE;
+    }
+    Gob* pHead = GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD);
+    Gob* pBody = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+    if (!pHead && !pBody)
+    {
+        return FALSE;
+    }
+    if (oidTarget == m_oidSelf.m_nId || oidTarget == (unsigned long)-1)
+    {
+        EndLookAt();
+        m_oidLookAtTarget = oidTarget;
+        return FALSE;
+    }
+    if (m_oidLookAtTarget == m_oidSelf)
+    {
+        return FALSE;
+    }
+    Vector vToCamera = g_pAppBase->GetCampaign()->m_pCamera->GetPosition() - m_cPositional.m_vPosition;
+    if (vToCamera.m_fX * vToCamera.m_fX + vToCamera.m_fY * vToCamera.m_fY + vToCamera.m_fZ * vToCamera.m_fZ > LOOKAT_CAMERA_DISTANCE_SQUARED)
+    {
+        EndLookAt();
+        return FALSE;
+    }
+    if (oidTarget != CObjectId::INVALID_OID.m_nId)
+    {
+        CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidTarget));
+        if (!pTarget || !IsTargetInYawRange(pTarget, bHalfRange))
+        {
+            EndLookAt();
+            return FALSE;
+        }
+    }
+    if (!m_pAppearance || !m_bLookAtAllowed || oidTarget == CObjectId::INVALID_OID.m_nId)
+    {
+        EndLookAt();
+        return FALSE;
+    }
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidTarget));
+    if (!pObject || !pObject->GetPositional())
+    {
+        EndLookAt();
+        return FALSE;
+    }
+    Vector vToTarget = pObject->GetCGameObject_Positional()->m_vPosition - m_cPositional.m_vPosition;
+    if (vToTarget.m_fX * vToTarget.m_fX + vToTarget.m_fY * vToTarget.m_fY + vToTarget.m_fZ * vToTarget.m_fZ > fRange * fRange)
+    {
+        EndLookAt();
+        return FALSE;
+    }
+    CAnimBase* pTargetAnimBase = NULL;
+    switch (pObject->m_oidSelf.GetObjectType())
+    {
+        case OBJECT_TYPE_CREATURE:
+        case OBJECT_TYPE_PLAYERCREATURE:
+            pTargetAnimBase = pObject->AsCCreature()->GetAnimBase();
+            sNode = m_sLookAtNode;
+            break;
+        case OBJECT_TYPE_PLACEABLE:
+            pTargetAnimBase = pObject->AsCArtPlaceable()->GetAnimBase();
+            if (!pTargetAnimBase->GetModel(ANIMBASE_MODEL_BODY))
+            {
+                return FALSE;
+            }
+            break;
+    }
+    if (!pTargetAnimBase)
+    {
+        EndLookAt();
+        return FALSE;
+    }
+    CAnimation* pAnimation = g_pAppBase->m_pAnimationSystem->GetCurrentAnimation(this);
+    int nAnimation = pAnimation ? pAnimation->m_nAnimation : m_cAnimationController.m_nCurrentAnimation;
+    if (nAnimation >= 0 && g_pRules->m_cAnimations.GetNoLookAt(nAnimation, NULL))
+    {
+        EndLookAt();
+        return TRUE;
+    }
+    m_oidLookAtTarget = oidTarget;
+    if (pHead)
+    {
+        pHead->BeginLookAtAnimate(pTargetAnimBase->GetModel(ANIMBASE_MODEL_BODY), sNode.CStr(), m_sLookAtNode.CStr(), m_fLookAtYawRange + 5.0f, m_fLookAtPitchRange, LOOKAT_BLEND_TIME, fRange);
+    }
+    if (pBody)
+    {
+        pBody->BeginLookAtAnimate(pTargetAnimBase->GetModel(ANIMBASE_MODEL_BODY), sNode.CStr(), m_sLookAtNode.CStr(), m_fLookAtYawRange + 5.0f, m_fLookAtPitchRange, LOOKAT_BLEND_TIME, fRange);
+    }
+    return TRUE;
+}
+
 // PC 0x004B7C50
 int CCreature::ModifyDamageChiGiven(int nDamage)
 {
@@ -1015,6 +1126,92 @@ float CCreature::GetFocusPacketsRemaining()
     return m_cFocus.GetPacketsMax() * (m_cFocus.m_fStatCur / m_cFocus.m_fStatMax);
 }
 
+//
+//
+//
+//
+
+// PC 0x004BF770
+int CCreature::SetOrientation(Vector vOrient, int bInstant, int nTurnDirection, float fSpeed)
+{
+    if (!m_bEnableOrientationChange || m_cStatusList.HasStatus(STATUS_STUNNED) || m_cStatusList.HasStatus(STATUS_KNOCKED_DOWN))
+    {
+        OutputDebugStringA("m_bEnableOrientationChanges is false, or youre dying :(\n");
+        return TRUE;
+    }
+    if (IsNan(vOrient))
+    {
+        EXOASSERTMSG(FALSE, "vOrient == Nan passed into CCreature::SetOrientation");
+        vOrient.m_fX = 0.0f;
+        vOrient.m_fY = 1.0f;
+    }
+    m_fReserved1908 = fSpeed;
+    vOrient.m_fZ = 0.0f;
+    vOrient.Normalize();
+    m_vDesiredOrientation = vOrient;
+    if (!m_cStatusList.HasStatus(STATUS_EVASION))
+    {
+        SetStatus(STATUS_SCRIPTED_MOVE_HOLD, TRUE, (unsigned int)-1, 2.0f);
+    }
+    if (!bInstant && m_pAppearance)
+    {
+        Vector vCurrent = m_cPositional.m_vOrientation;
+        vCurrent.m_fZ = 0.0f;
+        vCurrent.Normalize();
+        float fAngle = vCurrent.m_fY * vOrient.m_fY + vOrient.m_fX * vCurrent.m_fX + vCurrent.m_fZ * vOrient.m_fZ;
+        fAngle = min(1.0f, max(-1.0f, fAngle));
+        float fTurn = (float)acos(fAngle);
+        fAngle = min(m_pAppearance->m_nSpinRate * g_pAppBase->m_fFrameTime, MAX_TURN_PER_FRAME) * (m_fTimeFactor * (float)DEGREES_TO_RADIANS);
+        if (!(fTurn > fAngle) && nTurnDirection == TURN_NEAREST)
+        {
+            m_vTargetOrientation = vOrient;
+            if (m_nTurnAnimation != TURN_ANIMATION_NONE && GetAnimBase()->IsAnimationPlaying(m_nTurnAnimation))
+            {
+                SetPauseAnimation(FALSE);
+            }
+            m_nTurnAnimation = TURN_ANIMATION_NONE;
+            return m_nTurnAnimation == TURN_ANIMATION_NONE;
+        }
+        if ((nTurnDirection == TURN_NEAREST && cross(vCurrent, vOrient).m_fZ < 0.0f) || nTurnDirection == TURN_RIGHT)
+        {
+            fAngle = -fAngle;
+        }
+        m_vTargetOrientation = Quaternion(zaxis, fAngle) * vCurrent;
+        m_vTargetOrientation.m_fZ = 0.0f;
+        m_vTargetOrientation.Normalize();
+        if (fAngle < 0.0f)
+        {
+            if (m_nCombatState)
+            {
+                m_nTurnAnimation = ANIMATION_COMBAT_TURN_RIGHT;
+            }
+            else
+            {
+                m_nTurnAnimation = ANIMATION_TURN_RIGHT;
+            }
+        }
+        else
+        {
+            if (m_nCombatState)
+            {
+                m_nTurnAnimation = ANIMATION_COMBAT_TURN_LEFT;
+            }
+            else
+            {
+                m_nTurnAnimation = ANIMATION_TURN_LEFT;
+            }
+        }
+        return m_nTurnAnimation == TURN_ANIMATION_NONE;
+    }
+    m_vTargetOrientation = vOrient;
+    if (m_nTurnAnimation != TURN_ANIMATION_NONE && GetAnimBase() && GetAnimBase()->IsAnimationPlaying(m_nTurnAnimation))
+    {
+        SetPauseAnimation(FALSE);
+    }
+    m_nTurnAnimation = TURN_ANIMATION_NONE;
+    return TRUE;
+}
+
 // PC 0x004B83F0
 void CCreature::HealFocusToFull()
 {
@@ -1130,87 +1327,6 @@ void CCreature::PlayAttackSound()
 //
 //
 //
-
-// PC 0x004BF770
-int CCreature::SetOrientation(Vector vOrient, int bInstant, int nTurnDirection, float fSpeed)
-{
-    if (!m_bEnableOrientationChange || m_cStatusList.HasStatus(STATUS_STUNNED) || m_cStatusList.HasStatus(STATUS_KNOCKED_DOWN))
-    {
-        OutputDebugStringA("m_bEnableOrientationChanges is false, or youre dying :(\n");
-        return TRUE;
-    }
-    if (IsNan(vOrient))
-    {
-        EXOASSERTMSG(FALSE, "vOrient == Nan passed into CCreature::SetOrientation");
-        vOrient.m_fX = 0.0f;
-        vOrient.m_fY = 1.0f;
-    }
-    m_fReserved1908 = fSpeed;
-    vOrient.m_fZ = 0.0f;
-    vOrient.Normalize();
-    m_vDesiredOrientation = vOrient;
-    if (!m_cStatusList.HasStatus(STATUS_EVASION))
-    {
-        SetStatus(STATUS_SCRIPTED_MOVE_HOLD, TRUE, (unsigned int)-1, 2.0f);
-    }
-    if (!bInstant && m_pAppearance)
-    {
-        Vector vCurrent = m_cPositional.m_vOrientation;
-        vCurrent.m_fZ = 0.0f;
-        vCurrent.Normalize();
-        float fAngle = vCurrent.m_fY * vOrient.m_fY + vOrient.m_fX * vCurrent.m_fX + vCurrent.m_fZ * vOrient.m_fZ;
-        fAngle = min(1.0f, max(-1.0f, fAngle));
-        float fTurn = (float)acos(fAngle);
-        fAngle = min(m_pAppearance->m_nSpinRate * g_pAppBase->m_fFrameTime, MAX_TURN_PER_FRAME) * (m_fTimeFactor * (float)DEGREES_TO_RADIANS);
-        if (!(fTurn > fAngle) && nTurnDirection == TURN_NEAREST)
-        {
-            m_vTargetOrientation = vOrient;
-            if (m_nTurnAnimation != TURN_ANIMATION_NONE && GetAnimBase()->IsAnimationPlaying(m_nTurnAnimation))
-            {
-                SetPauseAnimation(FALSE);
-            }
-            m_nTurnAnimation = TURN_ANIMATION_NONE;
-            return m_nTurnAnimation == TURN_ANIMATION_NONE;
-        }
-        if ((nTurnDirection == TURN_NEAREST && cross(vCurrent, vOrient).m_fZ < 0.0f) || nTurnDirection == TURN_RIGHT)
-        {
-            fAngle = -fAngle;
-        }
-        m_vTargetOrientation = Quaternion(zaxis, fAngle) * vCurrent;
-        m_vTargetOrientation.m_fZ = 0.0f;
-        m_vTargetOrientation.Normalize();
-        if (fAngle < 0.0f)
-        {
-            if (m_nCombatState)
-            {
-                m_nTurnAnimation = ANIMATION_COMBAT_TURN_RIGHT;
-            }
-            else
-            {
-                m_nTurnAnimation = ANIMATION_TURN_RIGHT;
-            }
-        }
-        else
-        {
-            if (m_nCombatState)
-            {
-                m_nTurnAnimation = ANIMATION_COMBAT_TURN_LEFT;
-            }
-            else
-            {
-                m_nTurnAnimation = ANIMATION_TURN_LEFT;
-            }
-        }
-        return m_nTurnAnimation == TURN_ANIMATION_NONE;
-    }
-    m_vTargetOrientation = vOrient;
-    if (m_nTurnAnimation != TURN_ANIMATION_NONE && GetAnimBase() && GetAnimBase()->IsAnimationPlaying(m_nTurnAnimation))
-    {
-        SetPauseAnimation(FALSE);
-    }
-    m_nTurnAnimation = TURN_ANIMATION_NONE;
-    return TRUE;
-}
 
 // PC 0x004B8550
 void CCreature::SetEmotion(ECreatureEmotions eEmotion, int bHeld, float fDelay)
@@ -8795,122 +8911,6 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004C1EE0
 int CCreature::ResolveTextureReplace(int nTexture)
@@ -9862,59 +9862,6 @@ int CCreature::GetCurrentStyle()
 }
 
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004BD240
 unsigned char CCreature::GetCurrentStyleLevel()
@@ -9923,6 +9870,59 @@ unsigned char CCreature::GetCurrentStyleLevel()
     {
         m_nCurrentStyleIndex = 0;
     }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
     EXOASSERTMSG(m_lStyles.num > 0, "This creature knows no styles.");
     return m_lStyles[m_nCurrentStyleIndex]->m_nLevel;
@@ -10778,6 +10778,215 @@ CStyleDescriptor* CCreature::GetCurrentStyleDescriptor()
     return m_lStyles[m_nCurrentStyleIndex];
 }
 
+// PC 0x004C4EB0
+int CCreature::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bInitialApplication)
+{
+    if (pEffect == NULL)
+    {
+        return FALSE;
+    }
+    if (m_pCombatAI->GetNeutralStatus(NEUTRAL_STATUS_NO_ORIENT))
+    {
+        delete pEffect;
+        return FALSE;
+    }
+    if (pEffect->m_n2DAEffect > 0)
+    {
+        if (m_pCombatAI->m_bBossEffects)
+        {
+            int nBossEffect = 0;
+            C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(pEffect->m_n2DAEffect);
+            if (pTable)
+            {
+                pTable->GetINTEntry(pEffect->m_nRowIndex, "BossEffect", &nBossEffect);
+            }
+            if (nBossEffect > 0)
+            {
+                int nParameter = 0;
+                pTable->GetINTEntry(pEffect->m_nRowIndex, "BossEffectParam", &nParameter);
+                float fDuration = 0.0f;
+                pTable->GetFLOATEntry(pEffect->m_nRowIndex, "BossEffectDuration", &fDuration);
+                int bFeedback = 0;
+                pTable->GetINTEntry(pEffect->m_nRowIndex, "BossEffectFeedback", &bFeedback);
+                if (bFeedback && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 && !GetIsStunnedOrKnockedDown())
+                {
+                    int nCrust = CRUST_BOSS_RESIST;
+                    if (IsLarge())
+                    {
+                        nCrust = CRUST_BOSS_RESIST_LARGE;
+                    }
+                    CCrustEffect::Create(nCrust, m_oidSelf, EFFECT_LOD_HIGH, -1, TRUE, FALSE, TRUE);
+                    CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_BOSS_RESIST, STRREF_BOSS_RESIST);
+                }
+                CGameEffect* pBossEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nBossEffect, nParameter);
+                pBossEffect->SetCreator(pEffect->GetCreator());
+                pBossEffect->m_nSpellId = pEffect->m_nSpellId;
+                pBossEffect->m_fDuration = fDuration;
+                pBossEffect->SetObjectID(1, pEffect->GetObjectID(1));
+                delete pEffect;
+                return ApplyEffect(pBossEffect, bLoadingGame, bInitialApplication);
+            }
+            else if (nBossEffect == -1)
+            {
+                delete pEffect;
+                return FALSE;
+            }
+        }
+        if (pEffect->IsTemporaryDuration())
+        {
+            int nType = pEffect->m_nType;
+            int nRowIndex = pEffect->m_nRowIndex;
+            BOOL bShortDuration = AsCPlayerCreature() || m_pCombatAI->m_bBossEffects;
+            CGameEffect* pExisting = m_cEffects.FindEffect(nType, nRowIndex);
+            if (pExisting && pExisting->m_fDuration > 0.0f)
+            {
+                pExisting->AddToExpiryTime(pEffect->m_fDuration, bShortDuration);
+                int nReserved = 0;
+                BOOL bUnblockable = (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL) || pEffect->m_bScripted;
+                BOOL bResisted = (unsigned int)pEffect->m_nEffectiveDamage < (unsigned int)GetEffectResistance(pEffect->m_nSpellId, bUnblockable, pEffect->m_oidCreator.m_nId, nReserved);
+                if (bUnblockable && !bResisted && m_cStatusList.HasStatus(STATUS_BLOCKING))
+                {
+                    BreakBlock();
+                }
+                delete pEffect;
+                return TRUE;
+            }
+            if (bShortDuration && pEffect->m_fDuration > MAX_EFFECT_DURATION_PLAYER)
+            {
+                pEffect->m_fDuration = MAX_EFFECT_DURATION_PLAYER;
+            }
+            else if (pEffect->m_fDuration > MAX_EFFECT_DURATION)
+            {
+                pEffect->m_fDuration = MAX_EFFECT_DURATION;
+            }
+        }
+    }
+    return m_cEffects.ApplyEffect(pEffect, bLoadingGame, bInitialApplication);
+}
+
+// PC 0x004CCB70
+void CCreature::EndCombatMode(int bKeepEffects)
+{
+    if (m_nCombatState)
+    {
+        CExoString sPath("HDO:\\Data\\");
+        CExoString sFile;
+        if (IsActive())
+        {
+            if (AsCPlayerCreature() && &AsCPlayerCreature()->GetAmulet())
+            {
+                AsCPlayerCreature()->GetAmulet().ResolveCombatGems(FALSE);
+            }
+            if (AsCPlayerCreature() && g_pAppBase->GetGuiManager()->GetPanel((ePanelTypes)101))
+            {
+                g_pAppBase->GetGuiManager()->DeletePanel((ePanelTypes)101);
+            }
+            if (!bKeepEffects || !GetIsStunnedOrKnockedDown())
+            {
+                ClearAllEffects();
+            }
+            VisualEffect_DestroyAll();
+            SetStatus(STATUS_TRANSFORMATION_DONE, FALSE, (unsigned int)-1, 2.0f);
+            if (m_nCurrentStyleIndex >= 0 && m_lStyles[m_nCurrentStyleIndex]->IsValid())
+            {
+                float fUsage = (g_pAppBase->GetWorldTimer()->GetSnapshotTime() - m_nStyleStartTime) * 0.000001f;
+                m_lStyles[m_nCurrentStyleIndex]->m_fUsage += fUsage;
+            }
+            if (AsCPlayerCreature())
+            {
+                m_cTargetingSystem.SetMainCombatTarget(CObjectId(), FALSE);
+            }
+            m_cTargetingSystem.Init(this);
+            CAnimBase* pAnimBase = GetAnimBase();
+            if (pAnimBase && m_pCombatSpellAnimationCallBack)
+            {
+                Gob* pBody = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+                pBody->DeregisterStringCallback(m_pCombatSpellAnimationCallBack);
+                m_pCombatSpellAnimationCallBack = NULL;
+                pBody->EnableControllingFrom("headbone", TRUE);
+                if (!GetIsStunnedOrKnockedDown())
+                {
+                    pBody->SetForceAnimate(FALSE);
+                    if (pAnimBase->GetModel(ANIMBASE_MODEL_HEAD))
+                    {
+                        pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->SetForceAnimate(FALSE);
+                        pAnimBase->GetModel(ANIMBASE_MODEL_HEAD)->EnableControllingFrom("headbone", TRUE);
+                    }
+                }
+            }
+            m_fChiCharge = 0.0f;
+            m_fChiChargeTime = 0.0f;
+            if (m_nCurrentStyleIndex != -1 && !m_nReserved916 && m_nCurrentStyleIndex != m_lStyles.num && m_lStyles[m_nCurrentStyleIndex]->IsValid())
+            {
+                UnEquipWeapons();
+            }
+            if (m_nTemporaryStyleDuration > 0)
+            {
+                if (m_nCombatState)
+                {
+                    if (!m_cStatusList.HasStatus(STATUS_TEMPORARY_STYLE_EXPIRED))
+                    {
+                        m_cStatusList.AddStatus(STATUS_TEMPORARY_STYLE_EXPIRED, (unsigned long)-1, (unsigned long)-1, FALSE);
+                        m_pCombatAI->m_bStatusChanged = TRUE;
+                    }
+                    SwitchToPreviousStyle();
+                }
+                else
+                {
+                    RemoveTemporaryStyle(m_nCurrentStyleIndex);
+                    int nStyle;
+                    for (nStyle = 0; nStyle < m_lStyles.num; nStyle++)
+                    {
+                        if (m_lStyles[nStyle]->m_nStyle == m_nPreviousStyle)
+                        {
+                            break;
+                        }
+                    }
+                    if (nStyle != m_lStyles.num && m_lStyles[nStyle]->IsValid())
+                    {
+                        m_nCurrentStyleIndex = nStyle;
+                    }
+                    else
+                    {
+                        m_nCurrentStyleIndex = 0;
+                    }
+                }
+            }
+            m_pCombatAI->SetCreatureVariables(m_oidSelf, CObjectId(0UL), FALSE);
+            m_pCombatAI->Reset();
+            RemoveCombatStatus();
+            int nReadyVFX = g_pAppBase->GetCombat()->GetStyleGroup(GetCurrentStyle())->m_nReadyVFX;
+            if (nReadyVFX > 0)
+            {
+                CCrustEffect::Finish(m_oidSelf, nReadyVFX, FALSE);
+            }
+            int nMoveVFX = g_pAppBase->GetCombat()->GetStyleGroup(GetCurrentStyle())->m_nMoveVFX;
+            if (nMoveVFX > 0)
+            {
+                CCrustEffect::Finish(m_oidSelf, nMoveVFX, FALSE);
+            }
+            int nStyleVFX = g_pAppBase->GetCombat()->GetStyleGroup(GetCurrentStyle())->m_nStyleVFXCrust;
+            if (nStyleVFX > 0)
+            {
+                CCrustEffect::Finish(m_oidSelf, nStyleVFX, FALSE);
+            }
+            if (m_nReserved1644 > 0)
+            {
+                CCrustEffect::Finish(m_oidSelf, m_nReserved1644, FALSE);
+            }
+            RemoveSlamVisualEffect();
+            DeactivateNeutralBehavior();
+            m_nCutsceneMove = -1;
+            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+            if (pPlayer && pPlayer->IsCurrentlySelectedHenchman(this) && !GetIsStunnedOrKnockedDown())
+            {
+                pPlayer->CleanHenchmenCombatMode(pPlayer->m_nCurrentHenchman, FALSE);
+            }
+            SetCombatState(FALSE);
+        }
+    }
+}
+
 // PC 0x004BD8E0
 void CCreature::RemoveStyle(int nStyle)
 {
@@ -11433,215 +11642,6 @@ void CCreature::IlluminationRestore()
     m_vIlluminationColor = Vector(0.0f, 0.0f, 0.0f);
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -17356,7 +17356,7 @@ void CCreature::UpdateHenchmanHealth(float fHealth)
                 pHenchman->SetHealth(pHenchman->GetHealth() + fHealth, TRUE);
                 if (!CCrustEffect::IsEffectActive(pHenchman->GetId(), CRUST_EFFECT_HEALING_DURATION, TRUE))
                 {
-                    CCrustEffect::Create(CRUST_EFFECT_HEALING_DURATION, pHenchman->GetId(), (EffectLodability)3, 0xFFFF, TRUE, FALSE, TRUE);
+                    CCrustEffect::Create(CRUST_EFFECT_HEALING_DURATION, pHenchman->GetId(), EFFECT_LOD_HIGH, 0xFFFF, TRUE, FALSE, TRUE);
                 }
             }
             else if (CCrustEffect::IsEffectActive(pHenchman->GetId(), CRUST_EFFECT_HEALING_DURATION, TRUE))

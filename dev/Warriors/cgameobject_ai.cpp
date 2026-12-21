@@ -23,6 +23,7 @@
 #include "cpanelmain.h"
 #include "crules.h"
 #include "canimationsystem.h"
+#include "cgameoptions.h"
 #include "../Aurora/aurcamera.h"
 #include "worldtimer.h"
 #include "resgff.h"
@@ -31,6 +32,10 @@
 
 // the view angle of the camera as a conversation starts, degrees
 #define CONVERSATION_VIEW_ANGLE 55.0f
+
+#define ANIMATION_CONVERSATION_VO       342
+#define SOUNDSET_ENTRY_CONVERSATION     6
+#define VOCUE_RESULT_NOT_FOUND          300
 
 // The time between two heartbeats of an object, in milliseconds
 #define AI_HEARTBEAT_INTERVAL           6000
@@ -673,11 +678,6 @@ int CGameObject_AI::GetCurrentActionId()
     return nActionId;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
@@ -3038,8 +3038,6 @@ BOOL CGameObject_AI::StopConversation()
     return FALSE;
 }
 
-// TODO 0x004DD0E0 CGameObject_AI::DisplayFloatingText
-
 // PC 0x004D9CA0
 CResRef CGameObject_AI::GetConversationResref()
 {
@@ -3147,47 +3145,6 @@ BOOL CGameObject_AI::GetConversationAlienVOSkip()
     return FALSE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x004DCC20
 BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& cDialog, int bPlayHello, int bWideScreen)
 {
@@ -3212,6 +3169,49 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     {
         bPlayHello = FALSE;
     }
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
     if (cDialog == "")
     {
@@ -3284,126 +3284,126 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     return bResult;
 }
 
+// PC 0x004DD0E0
+void CGameObject_AI::DisplayFloatingText(CExoLocString sText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, int bQueue, float& fDuration, int bShowPanel, int bBark, int bSkippable, int bVisible, int bAutoSkip)
+{
+    CExoString sVoice;
+    fDuration = 0.0f;
+    if (!sText.IsEmpty() && bShowPanel)
+    {
+        if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_FLOATING_TEXT, 0);
+        }
+        sText.m_nTlkFlags = 1;
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT)->SetVisible(bVisible);
+        ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->SetText(m_pParent->m_oidSelf.m_nId, sText, oidListener, nGender, bBark);
+    }
+    else if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) && ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker == m_pParent->m_oidSelf.m_nId)
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
+    }
+    if (!sText.IsEmpty())
+    {
+        g_pAppBase->GetCampaign()->StopLastConversationVO(ANIMATION_CONVERSATION_VO);
+    }
+    sVoice = sText.GetSound(nGender);
+    if (sVoice.GetLength() == 0)
+    {
+        if (!bShowPanel && bSkippable && !sText.IsEmpty())
+        {
+            fDuration = -FLT_MAX;
+        }
+        else
+        {
+            fDuration = CConversation::CalculateTextDuration(sText, oidListener, nGender, 3);
+        }
+        SetFloatingTextDuration(fDuration);
+        if (bQueue)
+        {
+            m_pParent->SoundSource_PlaySoundSet(SOUNDSET_ENTRY_CONVERSATION);
+        }
+        return;
+    }
+    if (m_pParent->AsCCreature() && m_pParent->AsCCreature()->IsActive() && !bShowPanel)
+    {
+        if (sSound.IsEmpty())
+        {
+            m_cVoiceCue.SetLip(m_pParent->AsCCreature()->m_oidSelf.m_nId, sVoice, FALSE);
+        }
+        else
+        {
+            m_cVoiceCue.SetLip(m_pParent->AsCCreature()->m_oidSelf.m_nId, sSound, TRUE);
+        }
+    }
+    CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(m_oidConversationOwner));
+    if (pOwner && pOwner->GetCGameObject_AI())
+    {
+        int nResult;
+        if (bShowPanel && bBark && m_pParent->GetCGameObject_SoundSource())
+        {
+            int bPlaying = FALSE;
+            nResult = m_pParent->GetCGameObject_SoundSource()->PlayVOCue(pOwner->GetCGameObject_AI()->m_pVOSoundBank, &m_cVoiceCue, sVoice, &bPlaying);
+            if (!m_cVoiceCue.m_bPlaying && !bPlaying)
+            {
+                nResult = g_pExoSound->PlayVOCue(pOwner->GetCGameObject_AI()->m_pVOSoundBank, &m_cVoiceCue, sVoice);
+            }
+        }
+        else
+        {
+            nResult = g_pExoSound->PlayVOCue(pOwner->GetCGameObject_AI()->m_pVOSoundBank, &m_cVoiceCue, sVoice);
+        }
+        if (m_cVoiceCue.m_bPlaying)
+        {
+            g_pAppBase->GetCampaign()->m_oidLastConversationSpeaker.m_nId = m_pParent->m_oidSelf.m_nId;
+        }
+        if (nResult != VOCUE_RESULT_NOT_FOUND && m_cVoiceCue.m_bPlaying)
+        {
+            fDuration = FLT_MAX;
+        }
+        else if (!bShowPanel && bSkippable && !sText.IsEmpty())
+        {
+            fDuration = -FLT_MAX;
+        }
+        else
+        {
+            fDuration = CConversation::CalculateTextDuration(sText, oidListener, nGender, 3);
+        }
+        if (!sSound.IsEmpty() && fDuration == FLT_MAX && bSkippable && bAutoSkip)
+        {
+            fDuration = -FLT_MAX;
+        }
+        if (g_pAppBase->GetCampaign()->m_pAnimatedCamera)
+        {
+            fDuration = 0.0f;
+        }
+        if (sSound.IsEmpty() && fDuration == FLT_MAX)
+        {
+            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))
+            {
+                BOOL bShow = bVisible && g_pAppBase->m_pGameOptions->m_nSubtitles < 2;
+                g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT)->SetVisible(bShow);
+            }
+            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
+            {
+                BOOL bShow = g_pAppBase->m_pGameOptions->m_nSubtitles < 3;
+                ((CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))->m_lbReplies.m_bEnabled = bShow;
+            }
+        }
+    }
+    else
+    {
+        fDuration = CConversation::CalculateTextDuration(sText, oidListener, nGender, 3);
+    }
+    SetFloatingTextDuration(fDuration);
+}
+
 // PC 0x004DA1D0
 void CGameObject_AI::SetConversationOwner(unsigned long oidOwner)
 {
     m_oidConversationOwner = oidOwner;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

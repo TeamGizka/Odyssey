@@ -69,6 +69,8 @@
 
 // The columns of diffmodify.2da
 #define DIFFMODIFY_COLUMN_AIDISTANCEPADDING 11
+#define DIFFMODIFY_COLUMN_AGGRESSIVENESS 9
+#define COMBATAI_MAX_AGGRESSIVENESS     9
 
 // The columns of spells.2da
 #define SPELLS_COLUMN_RANGE             4
@@ -1323,7 +1325,91 @@ int CCombatAI::SetAttackPattern(int nPattern)
     return bResult;
 }
 
-// TODO 0x00439880 CCombatAI::SetInitialProbabilities()
+// PC 0x00439880
+void CCombatAI::SetInitialProbabilities()
+{
+    C2DA* pTable = g_pRules->m_p2DArrays->GetCombatAIProbTable();
+    if (m_pCreature->m_bUseDefaultStyleAI)
+    {
+        int nRow = 0;
+        if (g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree())
+        {
+            nRow = g_pAppBase->GetCombat()->m_pCombatStyles->GetStyleTree()->m_pStyleGroups[m_pCreature->GetCurrentStyle()].m_nDefaultCombatAI;
+        }
+        if (nRow != 0)
+        {
+            pTable->GetFLOATEntry(nRow, "ProbAttack", &m_afBaseProbabilities[0]);
+            pTable->GetFLOATEntry(nRow, "ProbBlock", &m_afBaseProbabilities[1]);
+            pTable->GetFLOATEntry(nRow, "ProbHeal", &m_afBaseProbabilities[2]);
+            pTable->GetFLOATEntry(nRow, "ProbMove", &m_afBaseProbabilities[3]);
+            pTable->GetFLOATEntry(nRow, "ProbSwitchStyle", &m_afBaseProbabilities[4]);
+            pTable->GetFLOATEntry(nRow, "ProbIdle", &m_afBaseProbabilities[5]);
+            pTable->GetINTEntry(nRow, "Aggressiveness", &m_nAggressiveness);
+            if (m_nAggressiveness < 0)
+            {
+                m_nAggressiveness = 0;
+            }
+            else if (m_nAggressiveness > COMBATAI_MAX_AGGRESSIVENESS)
+            {
+                m_nAggressiveness = COMBATAI_MAX_AGGRESSIVENESS;
+            }
+            pTable->GetINTEntry(nRow, "RecoveryTime", &m_nReserved120);
+        }
+        else
+        {
+            m_afBaseProbabilities[0] = m_pCreature->m_pCombatProbabilities[0];
+            m_afBaseProbabilities[1] = m_pCreature->m_pCombatProbabilities[1];
+            m_afBaseProbabilities[2] = m_pCreature->m_pCombatProbabilities[2];
+            m_afBaseProbabilities[3] = m_pCreature->m_pCombatProbabilities[3];
+            m_afBaseProbabilities[4] = m_pCreature->m_pCombatProbabilities[4];
+            m_afBaseProbabilities[5] = m_pCreature->m_pCombatProbabilities[5];
+            m_nAggressiveness = m_pCreature->m_nAggressiveness;
+            m_nReserved120 = m_pCreature->m_nRecoveryTime;
+        }
+    }
+    else
+    {
+        int nRow = m_pCreature->m_nCombatTemplate;
+        if (nRow != 0)
+        {
+            pTable->GetFLOATEntry(nRow, "ProbAttack", &m_afBaseProbabilities[0]);
+            pTable->GetFLOATEntry(nRow, "ProbBlock", &m_afBaseProbabilities[1]);
+            pTable->GetFLOATEntry(nRow, "ProbHeal", &m_afBaseProbabilities[2]);
+            pTable->GetFLOATEntry(nRow, "ProbMove", &m_afBaseProbabilities[3]);
+            pTable->GetFLOATEntry(nRow, "ProbSwitchStyle", &m_afBaseProbabilities[4]);
+            pTable->GetFLOATEntry(nRow, "ProbIdle", &m_afBaseProbabilities[5]);
+            pTable->GetINTEntry(nRow, "Aggressiveness", &m_nAggressiveness);
+            if (m_nAggressiveness < 0)
+            {
+                m_nAggressiveness = 0;
+            }
+            else if (m_nAggressiveness > COMBATAI_MAX_AGGRESSIVENESS)
+            {
+                m_nAggressiveness = COMBATAI_MAX_AGGRESSIVENESS;
+            }
+            pTable->GetINTEntry(nRow, "RecoveryTime", &m_nReserved120);
+        }
+        else
+        {
+            m_afBaseProbabilities[0] = m_pCreature->m_pCombatProbabilities[0];
+            m_afBaseProbabilities[1] = m_pCreature->m_pCombatProbabilities[1];
+            m_afBaseProbabilities[2] = m_pCreature->m_pCombatProbabilities[2];
+            m_afBaseProbabilities[3] = m_pCreature->m_pCombatProbabilities[3];
+            m_afBaseProbabilities[4] = m_pCreature->m_pCombatProbabilities[4];
+            m_afBaseProbabilities[5] = m_pCreature->m_pCombatProbabilities[5];
+            m_nAggressiveness = m_pCreature->m_nAggressiveness;
+            m_nReserved120 = m_pCreature->m_nRecoveryTime;
+        }
+    }
+    NormalizeProbabilities(6, m_afBaseProbabilities);
+    m_pCombatQueue->m_lElements.num = 0;
+
+    int nModifier = 0;
+    g_pRules->m_p2DArrays->Get2DA(TWODA_DIFFMODIFY)->GetINTEntry(g_pAppBase->m_pGameOptions->m_nCombatDifficulty, DIFFMODIFY_COLUMN_AGGRESSIVENESS, &nModifier);
+    m_nAggressiveness += nModifier;
+    m_nAggressiveness = min(m_nAggressiveness, COMBATAI_MAX_AGGRESSIVENESS);
+    m_nAggressiveness = max(m_nAggressiveness, 0);
+}
 
 // TODO 0x00439D90 CCombatAI::UpdateProbabilities(float*)
 

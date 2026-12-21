@@ -38,6 +38,8 @@
 #include "cpanelingameloop.h"
 #include "controllerrumble.h"
 #include "carea.h"
+#include "cwaypoint.h"
+#include "cpanelcurrenthenchman.h"
 #include "croom.h"
 #include "cameraparameters.h"
 #include "../Aurora/aurmodel.h"
@@ -2196,8 +2198,6 @@ void CPlayerCreature::SetHenchmanLocationOnConversation(CObjectId oidSpeaker)
 //
 //
 //
-//
-//
 // PC 0x004EEAE0
 BOOL CPlayerCreature::HandleHenchmanResurrection(CCreature* pHenchman)
 {
@@ -2994,7 +2994,82 @@ void CPlayerCreature::SetHenchmanState(int nHenchman, int nType, int nState)
     }
 }
 
-// TODO 0x004F1C30 CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char, unsigned char, CObjectId, CObjectId, int)
+// PC 0x004F1C30
+void CPlayerCreature::SetCurrentlySelectedHenchman(unsigned char nHenchman, unsigned char nSubtype, CObjectId oidWaypoint, CObjectId oidArea, int bActivate)
+{
+    if (m_bLockCurrentHenchman)
+    {
+        CCreature* pHenchman = GetHenchmanObject(m_nCurrentHenchman);
+        if (pHenchman)
+        {
+            CExoLocString sText;
+            float fDuration;
+            sText.SetStringRef(m_aHenchmen[m_nCurrentHenchman].m_nLockStrRef);
+            pHenchman->DisplayFloatingText(sText, m_oidSelf.m_nId, GetGender(), "", FALSE, fDuration, TRUE, TRUE, TRUE, TRUE, FALSE);
+        }
+    }
+    else if (nHenchman < PLAYER_NUM_HENCHMEN)
+    {
+        if (m_aHenchmen[nHenchman].m_pAvailable[nSubtype] && m_aHenchmen[nHenchman].m_pStates[nSubtype])
+        {
+            unsigned char nPrevious = m_nCurrentHenchman;
+            CCreature* pPrevious = GetHenchmanObject(nPrevious);
+            unsigned char nPreviousSubtype = pPrevious ? m_aHenchmen[m_nCurrentHenchman].m_nSubtype : 0;
+            m_aHenchmen[nHenchman].m_nSubtype = nSubtype;
+            m_nCurrentHenchman = nHenchman;
+            if (nPrevious != nHenchman || nPreviousSubtype != nSubtype)
+            {
+                if (bActivate && pPrevious)
+                {
+                    DeactivateHenchman(nPrevious);
+                }
+                if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
+                {
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN, 0);
+                }
+                ((CPanelCurrentSelectedHenchman*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetCurrentSelectedHenchman(m_nCurrentHenchman, nSubtype);
+                if (oidWaypoint != CObjectId::INVALID_ID && g_pAppBase->GetCampaign()->GetGameObject(oidWaypoint)->AsCWaypoint() &&
+                    g_pAppBase->GetCampaign()->GetGameObject(oidWaypoint)->AsCWaypoint()->IsActive())
+                {
+                    CWaypoint* pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(oidWaypoint)->AsCWaypoint();
+                    Vector vPosition = pWaypoint->m_cPositional.m_vPosition;
+                    Vector vOrientation = pWaypoint->m_cPositional.m_vOrientation;
+                    ActivateHenchman(m_nCurrentHenchman, nSubtype, vPosition, vOrientation, 0, oidArea, TRUE, TRUE);
+                }
+                else
+                {
+                    Vector vPosition = m_cPositional.m_vPosition;
+                    Vector vOrientation = m_cPositional.m_vOrientation;
+                    ActivateHenchman(m_nCurrentHenchman, nSubtype, vPosition, vOrientation, 0, oidArea, TRUE, TRUE);
+                }
+            }
+        }
+    }
+    else
+    {
+        CCreature* pHenchman = GetHenchmanObject(m_nCurrentHenchman);
+        if (bActivate && pHenchman)
+        {
+            DeactivateHenchman(m_nCurrentHenchman);
+        }
+        if (oidWaypoint != CObjectId::INVALID_ID)
+        {
+            CWaypoint* pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(oidWaypoint)->AsCWaypoint();
+            if (pWaypoint && pHenchman)
+            {
+                pHenchman->GetCGameObject_AI()->ClearAllActions();
+                pHenchman->SetPositionFar(pWaypoint->m_cPositional.m_vPosition, FALSE);
+                pHenchman->SetOrientationFar(pWaypoint->m_cPositional.m_vOrientation);
+            }
+        }
+        if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
+        {
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN, 0);
+        }
+        ((CPanelCurrentSelectedHenchman*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetCurrentSelectedHenchman(nHenchman, nSubtype);
+        m_nCurrentHenchman = 255;
+    }
+}
 
 //
 //
@@ -5161,81 +5236,6 @@ void CPlayerCreature::SortGemRepositoryByPrice()
     EXOASSERT(IsGemRepositorySortedByPrice());
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

@@ -21,6 +21,7 @@
 #define TWODA_EFFECTS           6
 #define TWODA_VISUALEFFECTS     7
 #define TWODA_ITEMS             12
+#define TWODA_COMBATAIPROB      24
 #define TWODA_IMPROVEMENTS      176
 #define TWODA_STYLE_LEVEL_UP    87
 #define TWODA_STYLESUPERLIST    18
@@ -127,7 +128,7 @@ public:
     C2DA* GetCrustEffectsTable() { return m_l2DAs[TWODA_VISUALCRUSTS]; }
     C2DA* GetEffectsMaterialsTable() { return m_l2DAs[TWODA_EFFECTSMATERIALS]; }
     C2DA* GetSkeletonTable() { return m_l2DAs[TWODA_SKELETON]; }
-    C2DA* GetAttackPatternsTable() { return m_l2DAs[TWODA_ATTACKPATTERNS]; }
+    C2DA* GetAttackPatternsTable() { return m_l2DAs[TWODA_ATTACKPATTERNS]; } C2DA* GetCombatAIProbTable() { return m_l2DAs[TWODA_COMBATAIPROB]; }
 
     unsigned long m_nReserved0;             // +0, not named yet
     CExoArrayList<C2DA*> m_l2DAs;           // +4

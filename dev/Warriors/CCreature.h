@@ -495,9 +495,9 @@ public:
     CReplayAnimState* m_pReplayModelAnimState; // +1356
     CTriggerList* m_pTriggerList;        // +1360
     CObjectId m_oidLookAtTarget;        // +1364
-    unsigned char m_pReserved1368[4]; // +1368, not named yet
+    float m_fLookAtPitchRange;           // +1368
     float m_fLookAtYawRange;             // +1372
-    unsigned char m_pReserved1376[4]; // +1376, not named yet
+    int m_bLookAtAllowed;                // +1376
     CExoString m_sLookAtNode;           // +1380
     float m_fTimeFactor;                 // +1392
     CKnockbackInfo* m_pKnockbackInfo;    // +1396

@@ -430,7 +430,7 @@ public:
     float GetMaxDistance(int* pOutOfRange);
     void Mute();
     void SetPosition(Vector vPosition);
-    BOOL LoadLip(int bNext);
+    BOOL LoadLip(int bNext); void SetLip(unsigned long nSpeakerId, const CExoString& sLip, int nLanguage) { m_nSpeakerId = nSpeakerId; m_sLip = sLip; m_nLanguage = nLanguage; m_bNextLip = LoadLip(TRUE); } // PC 0x004D8E80
     void StartLipSync();
     void DeleteLip();
     void GetNextCutsceneLip();
