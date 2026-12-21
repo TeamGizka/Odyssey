@@ -14873,6 +14873,522 @@ IDirect3DTexture9* D3DRender::cm_pBrightenRedTexture = 0;
 IDirect3DTexture9* D3DRender::cm_pBrightenGreenTexture = 0;
 IDirect3DTexture9* D3DRender::cm_pBrightenBlueTexture = 0;
 CAurTexture* D3DRender::m_pFilmNoiseTexture = 0;
+float CAurRenderOptions::m_fAccumulationRatio = 0.75f;
+unsigned long D3DRender::cm_dwCurrentTransformState = Aurora::TRANSFORM_MODELVIEW;
+// The pixel shaders of the first version of the PC renderer; the game loads the compiled files of shaderpc in their place.
+char cPassv0PS[] =
+    "ps_1_1\n"
+    "mov r0, v0\n";
+
+char cPassv1PS[] =
+    "ps_1_1\n"
+    "mov r0, v1\n";
+
+char cPasst0PS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "mov r0, t0\n";
+
+char cPasst1PS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "tex t1\n"
+    "mov r0, t1\n";
+
+char cPasst2PS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "tex t1\n"
+    "tex t2\n"
+    "mov r0, t2\n";
+
+char cPasst3PS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "tex t1\n"
+    "tex t2\n"
+    "tex t3\n"
+    "mov r0, t3\n";
+
+char cPass0coordPS[] =
+    "ps_1_1\n"
+    "texcoord t0\n"
+    "mov r0, t0\n";
+
+char cPass1coordPS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "texcoord t1\n"
+    "mov r0, t1\n";
+
+char cPass2coordPS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "tex t1\n"
+    "texcoord t2\n"
+    "mov r0, t2\n";
+
+char cPass3coordPS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "tex t1\n"
+    "tex t2\n"
+    "texcoord t3\n"
+    "mov r0, t3\n";
+
+char cDecalPS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "mul r0, t0, v0\n";
+
+char cTintedDecalPS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "mov r1, c0\n"
+    "mad r0.a, c0.a, t0.a, 1-r1.a \n"
+    "mad r0.rgb, t0, v0, r1_bx2 \n"
+    "+mul r0.a, r0.a, c1.a \n";
+
+char cTintedDecalRimLightPS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "tex t3 \n"
+    "mul r0, 1-t0.a, t3 \n"
+    "mul r0, v1, r0 \n"
+    "mad r1, r0, t0, r0\n"
+    "mad_sat r0.rgb, t0, v0, c0\n"
+    "+mad r0.a, c0.a, t0.a, c0.a \n"
+    "add r0.rgb, r0, r1 \n"
+    "+mul r0.a, r0.a, c1.a \n";
+
+char cDecalRimLightTintMaskPS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "tex t3\n"
+    "mov r0, t0\n"
+    "cnd r1, r0.a, c0, c1\n"
+    "mad_sat r1.rgb, t0, v0, r1_bx2\n"
+    "cnd_x2 r0, r0.a, r0_bias, r0\n"
+    "mul r0.rgb, 1-r0.a, t3\n"
+    "mul r0, r0, v1\n"
+    "add r0, r0, r1\n";
+
+char cDecalAlpha4PS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "tex t1\n"
+    "tex t2\n"
+    "tex t3\n"
+    "mul r0, t0, c0\n"
+    "mad r0, t1, c1, r0\n"
+    "mad r0, t2, c2, r0\n"
+    "mad r0, t3, c3, r0\n"
+    "mul r0.rgb, r0, v0\n"
+    "+mov r0.a, v0.a\n";
+
+char cDecalModulatePS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "mul r0, t0, v0 \n";
+
+char cDecal4PS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "tex t1\n"
+    "tex t2\n"
+    "tex t3\n"
+    "mov r0, t0\n"
+    "add r0, r0, t1\n"
+    "add r0, r0, t2\n"
+    "add r0, r0, t3\n";
+
+char cDecal3PS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "tex t1\n"
+    "tex t2\n"
+    "mov r0, t0\n"
+    "add r0, r0, t1\n"
+    "add r0, r0, t2\n";
+
+char cFogPS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "mul r0, t0, v0 \n"
+    "mul r1, r0, v1 \n"
+    "mul r0, 1-v1, c0 \n"
+    "add r0.rgb, r1, r0 \n"
+    "mov     r0.a, t0.a \n";
+
+char cDecalReplace4PS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "tex t1 \n"
+    "tex t2 \n"
+    "tex t3 \n"
+    "mov r0, t0\n";
+
+char cDecalReplace3PS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "tex t2 \n"
+    "tex t3 \n"
+    "mov r0, t0\n";
+
+char cEnvPS[] =
+    "ps_1_1 \n"
+    "tex t3 \n"
+    "mad r0.rgba, t3, v1, v0 \n";
+
+char cDecalOnly4PS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "tex t1 \n"
+    "tex t2 \n"
+    "tex t3 \n"
+    "mov r0, t0\n";
+
+char cGlazeEnv4PS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "tex t1 \n"
+    "tex t2 \n"
+    "tex t3 \n"
+    "mad r0.rgb, v1.a, t2, 1-v1.a \n"
+    "+mov r0.a, c1.a\n";
+
+char cGlazeEnv3PS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "tex t1 \n"
+    "tex t2 \n"
+    "mad r0.rgb, v1.a, t2, 1-v1.a \n"
+    "+mov r0.a, c0.a\n";
+
+char cGlazeLightmapDecalPS[] =
+    "ps_1_1 \n"
+    "tex t0\n"
+    "tex t1\n"
+    "tex t2\n"
+    "tex t3\n"
+    "add r0.rgb, v0, t3 \n"
+    "+mov r1.a, t0.a\n"
+    "mad r0.rgb, r0, t0, c1\n"
+    "+add_sat r0.a, v1.a, c0.b\n"
+    "mad r1.a, 1-r1.a, r0.a, r1.a\n"
+    "mul r1.rgb, t2, 1-r1.a\n"
+    "mad r0.rgb, r0, r1.a, r1\n"
+    "+mov r0.a, r1.a\n";
+
+char cGlazeColorDecalPS[] =
+    "ps_1_1 \n"
+    "tex t0\n"
+    "tex t1\n"
+    "tex t2\n"
+    "tex t3\n"
+    "add_sat r0.rgb, t0, c1 \n"
+    "+mad r1.a, 1-t0.a, c0.a, t0.a\n"
+    "mul r1.rgb, r0, v0\n"
+    "mad r0.rgb, r0, v1, r0\n"
+    "+add_sat r0.a, v1.a, c0.b\n"
+    "mad r1.a, 1-r1.a, r0.a, r1.a\n"
+    "mul r1.rgb, t2, 1-r1.a\n"
+    "mad r0.rgb, r0, r1.a, r1\n";
+
+char cDecalRimLightPS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "texcoord t1 \n"
+    "tex t3 \n"
+    "mul r0, v1, t3\n"
+    "mul r1, t0, v0\n"
+    "mad r0.rgb, r0, 1-t0.a, r1 \n"
+    "+mul r0.a, r0.a, c0.a \n"
+    "mov r1.rgb, c1\n"
+    "add r0.rgb, r0, r1_bx2 \n";
+
+char cBumpedDecalOnlyPS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "tex t2 \n"
+    "tex t3 \n"
+    "mul  r0, t0, v0\n"
+    "mov  r1, c0\n"
+    "add  r0.rgb, r0, r1_bx2 \n"
+    "dp3 r1, t2_bx2, t3_bx2 \n"
+    "mad  r0.a, r0.a, c0.a, r1.a \n";
+
+char cBumpedDecalOnly4PS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "tex t1 \n"
+    "tex t2 \n"
+    "tex t3 \n"
+    "mul  r0, t0, v0\n"
+    "mov  r1, c0\n"
+    "add  r0.rgb, r0, r1_bx2 \n"
+    "dp3 r1, t2_bx2, t3_bx2 \n"
+    "mad  r0.a, r0.a, c0.a, r1.a \n";
+
+char cBumpedDecalPS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "tex t1 \n"
+    "texcoord t2 \n"
+    "tex t3 \n"
+    "dp3_sat r0, t1_bx2, t2_bx2\n"
+    "dp3_sat r1, t1_bx2, v0_bx2\n"
+    "mul r0, c0, r0\n"
+    "mad r1, c1, r1, r0\n"
+    "dp3_sat r0, t1_bx2, v1_bx2 \n"
+    "mad r1, r0, c2, r1 \n"
+    "mad r1, r1, t0, r1 \n"
+    "mad r0, r1, 1-t0.a, r0 \n";
+
+char cBumpedEnvPS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "texm3x3pad t1, t0_bx2 \n"
+    "texm3x3pad t2, t0_bx2\n"
+    "texm3x3vspec t3, t0_bx2\n"
+    "mul r0, c0.a, t3 \n"
+    "mul r0, r0, v0 \n";
+
+char cBumpedIrradiancePS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "tex t1 \n"
+    "texcoord t2 \n"
+    "tex t3 \n"
+    "dp3_sat r0, t1_bx2, t2_bx2\n"
+    "dp3_sat r1, t1_bx2, v0_bx2\n"
+    "mul r0, c0, r0\n"
+    "mad r1, c1, r1, r0\n"
+    "dp3_sat r0, t1_bx2, v1_bx2 \n"
+    "mad r1, r0, c2, r1 \n"
+    "mad r1, r1, t0, r1 \n"
+    "mad r0, r1, 1-t0.a, r0 \n";
+
+char cIrradianceSphereMapLightPS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "tex t1 \n"
+    "tex t2 \n"
+    "tex t3 \n"
+    "mul r0.rgb, c1.a, v0\n"
+    "mul r1.rgb, t1, c0\n"
+    "mul r1.rgb, r0, r1\n"
+    "mul r0.rgb, v1, t3\n"
+    "mad_sat  r1.rgb, t0, v0, c1 \n"
+    "+mul r0.a, c0.a, t2.b \n"
+    "add  r0.rgb, r0, r1 \n";
+
+char cIrradianceSphereMapColorPS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "tex t1 \n"
+    "tex t2 \n"
+    "tex t3 \n"
+    "mul r0.rgb, c1.a, v0\n"
+    "mul r1.rgb, t1, c0\n"
+    "mul r1.rgb, r0, r1\n"
+    "mul r0.rgb, v1, t3\n"
+    "mad_sat  r1.rgb, t0, v0, c1 \n"
+    "+mul r0.a, c0.a, t2.b \n"
+    "add  r0.rgb, r0, r1 \n";
+
+char cFresnelLightPS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "tex t1 \n"
+    "tex t2 \n"
+    "tex t3 \n"
+    "mul  r0.rgb, c1.a, 1-t0.a\n"
+    "mul  r1.rgb, t3, c0\n"
+    "mul  r0.rgb, r0, r1 \n"
+    "add  r0.rgb, r0, r1 \n"
+    "+mul r0.a, c0.a, t2.b \n";
+
+char cFresnelColorPS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "tex t2 \n"
+    "tex t3 \n"
+    "mul  r0.rgb, c1.a, 1-t0.a\n"
+    "mul  r1.rgb, t3, c0\n"
+    "mul  r0.rgb, r0, r1 \n"
+    "add  r0.rgb, r0, r1 \n"
+    "+mul r0.a, c0.a, t2.b \n";
+
+char cOverlayLMPS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "tex t1 \n"
+    "mul r0.rgb, t0, v0 \n"
+    "+mov r0.a, v0.a\n"
+    "mov r1.rgb, t1 \n"
+    "+mov r1.a, v0.a\n"
+    "mul r1, r1, 1-t0.a \n"
+    "add r0, r0, r1 \n";
+
+char cLightMapPS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "tex t1 \n"
+    "mov r1, c0\n"
+    "add r0.rgb, t1, v0 \n"
+    "+mad r0.a, c0.a, t0.a, 1-r1.a \n"
+    "mad r0.rgb, t0, r0, r1_bx2 \n"
+    "+mul r0.a, r0.a, c1.a \n";
+
+char cDecalColorPS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "mov r1, c0\n"
+    "add r0.rgb, v0, v1 \n"
+    "+mad r0.a, c0.a, t0.a, 1-r1.a \n"
+    "mad r0.rgb, r0, t0, r1_bx2 \n"
+    "+mul r0.a, r0.a, c1.a \n";
+
+char cLightMapOnlyPS[] =
+    "ps_1_1 \n"
+    "tex t1 \n"
+    "add r0, t1, v0 \n";
+
+char cColorOnlyPS[] =
+    "ps_1_1 \n"
+    "add r0, v0, v1 \n";
+
+char cBumpyShinyPS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "texm3x3pad t1, t0_bx2 \n"
+    "texm3x3pad t2, t0_bx2\n"
+    "texm3x3vspec t3, t0_bx2\n"
+    "mul r0.rgb, t3, v0\n"
+    "+mov r0.a, c0.a\n";
+
+char cBumpShinyUnlitPS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "texm3x3pad t1, t0_bx2 \n"
+    "texm3x3pad t2, t0_bx2\n"
+    "texm3x3vspec t3, t0_bx2\n"
+    "mov r0, t3 \n";
+
+char cBumpyShinyOceanPS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "texm3x3pad t1, t0_bx2 \n"
+    "texm3x3pad t2, t0_bx2\n"
+    "texm3x3vspec t3, t0_bx2\n"
+    "mov r0, t3 \n";
+
+char cPerPixelFlarePS[] =
+    "ps_1_1\n"
+    "def c0, 1.f, 0., 0., 0.f\n"
+    "def c1, 0.f, 1.f, 0.f, 0.f\n"
+    "def c2, 0.f, 0.f, 1.f, 0.f\n"
+    "tex t0\n"
+    "texreg2ar t1, t0\n"
+    "texreg2gb t2, t0\n"
+    "texreg2gb t3, t0\n"
+    "mul r0, t1, c0\n"
+    "mad r0, t2, c1, r0\n"
+    "mad r0, t3, c2, r0\n";
+
+char cAccumulationPS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "tex t1\n"
+    "add r0, t0, t1\n";
+
+char cShockDistortionPS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "texm3x2pad t1, t0_bx2\n"
+    "texm3x2tex t2, t0_bx2\n"
+    "add r0, t2, c0\n";
+
+char cSingleSaturationPS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "tex t1\n"
+    "dp3 r0, c0, t0\n";
+
+char cOverbrightenPS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "tex t1\n"
+    "dp3 r0, c0, t0\n"
+    "mul r0, r0, c1\n";
+
+char cBlurPS[] =
+    "ps_1_1\n"
+    "tex t0\n"
+    "tex t1\n"
+    "tex t2\n"
+    "mul r1.rgb, t2, c0\n"
+    "mul r0.rgb, r1, t0\n"
+    "mad r0.rgb, 1-r1, t1, r0\n"
+    "+mov r0.a, c0.a\n";
+
+char cSaturationPS[] =
+    "ps_1_1\n"
+    "def c0, 1.f, 0., 0., 0.f\n"
+    "def c1, 0.f, 1.f, 0.f, 0.f\n"
+    "def c2, 0.f, 0.f, 1.f, 0.f\n"
+    "tex t0\n"
+    "texreg2ar t1, t0\n"
+    "texreg2gb t2, t0\n"
+    "texreg2gb t3, t0\n"
+    "mul r0.rgb, t1, c0\n"
+    "mad r0.rgb, t2, c1, r0\n"
+    "mad r0.rgb, t3, c2, r0\n"
+    "+mul r0.a, v0.a, t0.a \n";
+
+char cFullScreenShadowPS[] =
+    "ps_1_1 \n"
+    "tex t0 \n"
+    "tex t1 \n"
+    "tex t2 \n"
+    "tex t3 \n"
+    "mul r0.a, t0.a, c0.a\n"
+    "mad r0.a, t1.a, c0.a, r0.a\n"
+    "mul r1.a, t2.a, c0.a\n"
+    "mad r1.a, t3.a, c0.a, r1.a\n"
+    "mov r0.rgb, c1 \n"
+    "+add r0.a, r0.a, r1.a \n";
+
+char cDepthOfFieldShader64PS[] =
+    "ps_1_1 \n"
+    "def    c0, 0.5f, 0.5f, 0.f, 0.f\n"
+    "def    c1, 1.f,  1.f,  0.f, 0.f\n"
+    "def    c2, 1.f,  1.f,  0.f, 0.f\n"
+    "def    c5, 0.f,  0.f,  0.f, 0.498039215\n"
+    "tex    t0\n"
+    "tex    t1\n"
+    "sub    r1, t0, c0\n"
+    "mul_x4 r0, c1, r1\n"
+    "mad_x4 r1, c2, r1, r0\n"
+    "mul_x4 r1.a, r1.a, 1-r1.a\n"
+    "mov_x4 r1.a, r1.a\n";
+
+char cDepthOfFieldShader256PS[] =
+    "ps_1_1 \n"
+    "def    c0, 0.5f, 0.5f, 0.f, 0.f\n"
+    "def    c1, 1.f,  1.f,  0.f, 0.f\n"
+    "def    c2, 1.f,  1.f,  0.f, 0.f\n"
+    "def    c5, 0.f,  0.f,  0.f, 0.498039215\n"
+    "tex    t0\n"
+    "tex    t1\n"
+    "sub    r1, t0, c0\n"
+    "mul_x4 r0, c1, r1\n"
+    "mov_x4 r0, r0\n"
+    "mad_x4 r1, c2, r1, r0\n"
+    "add_x4 r1.a, r1.a, r1.b\n"
+    "mul_x4 r1.a, r1.a, 1-r1.a\n"
+    "mov_x4 r1.a, r1.a\n";
 float D3DRender::cm_fPixelFlareThreshhold[4] = { 0.92f, 0.85f, 0.85f, 2.0f };
 Vector D3DRender::m_vSaturation0Multiplier(1.0f, 1.0f, 1.0f);
 Vector D3DRender::m_vSaturation1Multiplier(1.0f, 1.0f, 1.0f);
@@ -14938,7 +15454,6 @@ bool D3DRender::cm_bEnabledVertexProgram = false;
 VertexProgramManager D3DRender::cm_VertexProgramManager;
 unsigned long D3DRender::cm_pfClearColor = 0;
 unsigned long D3DRender::cm_dwClearStencil = 0;
-unsigned long D3DRender::cm_dwCurrentTransformState = Aurora::TRANSFORM_MODELVIEW;
 bool D3DRender::m_bSpeedBlurEnabled = false;
 bool D3DRender::m_bSaturationEnabled = false;
 bool D3DRender::m_bScanNoiseEnabled = false;
