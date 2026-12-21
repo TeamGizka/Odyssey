@@ -56,7 +56,7 @@ public:
     virtual void* GetAnimation(char* sName, float* pfTime, float* pfLength) = 0;
     virtual int LoadAddInAnimations(char* sName, int nFlags) = 0;
     virtual void RemoveAddInAnimations(char* sName) = 0;
-    virtual int IsAddInAnimationLoaded(char* sName) const = 0;
+    virtual bool IsAddInAnimationLoaded(char* sName) const = 0;
     virtual int GetNumberAnimations() = 0;
     virtual int GetAnimationState(int nIndex, char** psName, float* pfTime,
                                   float* pfLength, int* pnFlags, float* pfWeight) = 0;

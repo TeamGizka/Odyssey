@@ -152,29 +152,30 @@ void Parse(char* sText, Quaternion& qOrientation)
 // PC 0x005B6900
 void Parse(char* sText, AurGenericKey& key)
 {
-    key.m_nValues = sscanf(sText, "%f %f %f %f %f %f %f %f %f %f %f %f %f",
+    int nValues = sscanf(sText, "%f %f %f %f %f %f %f %f %f %f %f %f %f",
                            &key.m_fTime, &key.m_afValues[0], &key.m_afValues[1],
                            &key.m_afValues[2], &key.m_afValues[3], &key.m_afValues[4],
                            &key.m_afValues[5], &key.m_afValues[6], &key.m_afValues[7],
                            &key.m_afValues[8], &key.m_afValues[9], &key.m_afValues[10],
                            &key.m_afValues[11]);
+    key.m_nValues = nValues;
 
     int nFirst;
-    if (key.m_nValues == AurGenericKey::AXIS_ANGLE_FIELD_COUNT)
+    if (nValues == AurGenericKey::AXIS_ANGLE_FIELD_COUNT)
     {
         nFirst = 1;
     }
-    else if (key.m_nValues == AurGenericKey::BEZIER_AXIS_ANGLE_FIELD_COUNT)
+    else if (nValues == AurGenericKey::BEZIER_AXIS_ANGLE_FIELD_COUNT)
     {
         nFirst = 1;
     }
     else
     {
         nFirst = -1;
-        key.m_nValues = -1;
+        nValues = -1;
     }
 
-    for (int i = nFirst; i < key.m_nValues; i += 4)
+    for (int i = nFirst; i < nValues; i += 4)
     {
         static Vector v;
         v.m_fX = key.m_afValues[i - 1];
@@ -201,12 +202,12 @@ void Parse(char* sText, SkinVertexWeight& weight)
     weight.m_afWeights[2] = 0.0f;
     sprintf(sBone3, "ROOT");
     weight.m_afWeights[3] = 0.0f;
-    weight.m_nWeights = sscanf(sText, "%s %f %s %f %s %f %s %f", sBone0,
+    int nFields = sscanf(sText, "%s %f %s %f %s %f %s %f", sBone0,
                                &weight.m_afWeights[0], sBone1,
                                &weight.m_afWeights[1], sBone2,
                                &weight.m_afWeights[2], sBone3,
-                               &weight.m_afWeights[3]) /
-                        2;
+                               &weight.m_afWeights[3]);
+    weight.m_nWeights = nFields / 2;
     weight.m_anBoneIndices[1] = -1;
     weight.m_anBoneIndices[0] = -1;
     weight.CopyStrings(sBone0, sBone1, sBone2, sBone3);
@@ -311,16 +312,19 @@ Quaternion UncompressQuaternion64Bit(float fPackedHigh, float fPackedLow)
     return q;
 }
 // PC 0x005B7040
-int CBaseMaterial::ParseField(char* sField)
+void CBaseMaterial::ParseField(char* sField)
 {
+    int& nRenderPathID = m_nRenderPathID;
+    int& nOpacity1 = m_nOpacity1;
+    int& nOpacity2 = m_nOpacity2;
     int nBlending = 0;
 
     if (stricmp("RenderPathID", firstword(sField)) == 0)
-        Parse(sField + 12, m_nRenderPathID);
+        Parse(sField + 12, nRenderPathID);
     if (stricmp("Opacity1", firstword(sField)) == 0)
-        Parse(sField + 8, m_nOpacity1);
+        Parse(sField + 8, nOpacity1);
     if (stricmp("Opacity2", firstword(sField)) == 0)
-        Parse(sField + 8, m_nOpacity2);
+        Parse(sField + 8, nOpacity2);
     if (stricmp("CubeMultiplier", firstword(sField)) == 0)
         Parse(sField + 14, m_fCubeMultiplier);
     if (stricmp("Falloff", firstword(sField)) == 0)
@@ -352,25 +356,31 @@ int CBaseMaterial::ParseField(char* sField)
         m_nSourceBlend = 2;
         m_nDestBlend = 3;
     }
-    return nBlending;
 }
 // PC 0x005B72D0
-int CNodeMaterial::ParseField(char* sField)
+void CNodeMaterial::ParseField(char* sField)
 {
     CBaseMaterial::ParseField(sField);
+
+    char* sTexture0 = m_asTextures[0];
+    char* sTexture1 = m_asTextures[1];
+    char* sTexture2 = m_asTextures[2];
+    char* sTexture3 = m_asTextures[3];
+    char* sBumpMap = m_asTextures[4];
+    char* sEnvironmentMap = m_asTextures[5];
+
     if (stricmp("Texture0", firstword(sField)) == 0)
-        Parse(sField + 8, m_asTextures[0]);
+        Parse(sField + 8, sTexture0);
     if (stricmp("Texture1", firstword(sField)) == 0)
-        Parse(sField + 8, m_asTextures[1]);
+        Parse(sField + 8, sTexture1);
     if (stricmp("Texture2", firstword(sField)) == 0)
-        Parse(sField + 8, m_asTextures[2]);
+        Parse(sField + 8, sTexture2);
     if (stricmp("Texture3", firstword(sField)) == 0)
-        Parse(sField + 8, m_asTextures[3]);
+        Parse(sField + 8, sTexture3);
     if (stricmp("bumpmap", firstword(sField)) == 0)
-        Parse(sField + 7, m_asTextures[4]);
+        Parse(sField + 7, sBumpMap);
     if (stricmp("envmap", firstword(sField)) == 0)
-        Parse(sField + 6, m_asTextures[5]);
-    return 0;
+        Parse(sField + 6, sEnvironmentMap);
 }
 // PC 0x005B7770
 MdlNode* FindMdlNode(MdlNode* pNode, char* sName)
@@ -505,7 +515,9 @@ Model* BinarySearchModel(char* sName, int nFirst, int nLast)
 // PC 0x005B7E10
 Model* BinaryFindModel(char* sName)
 {
-    return BinarySearchModel(sName, 0, Models.m_nCount - 1);
+    int nLast = Models.m_nCount - 1;
+
+    return BinarySearchModel(sName, 0, nLast);
 }
 // PC 0x005B7E30
 template <> void Parse<char*>(char* sText, List<char*>& lstValues)
@@ -627,10 +639,13 @@ void MdlNode::InternalParseField(char* sField)
 {
     if (disablepostprocessing == 0)
     {
+        Vector& vPosition = m_vPosition;
+        Quaternion& qOrientation = m_qOrientation;
+
         if (stricmp("position", firstword(sField)) == 0)
-            Parse(sField + 8, m_vPosition);
+            Parse(sField + 8, vPosition);
         if (stricmp("orientation", firstword(sField)) == 0)
-            Parse(sField + 11, m_qOrientation);
+            Parse(sField + 11, qOrientation);
         if (stricmp("scale", firstword(sField)) == 0)
             Parse(sField + 5, m_fScale);
         if (stricmp("maxanimdistance", firstword(sField)) == 0)
@@ -684,6 +699,9 @@ void MdlNodeCollisionSphere::InternalParseField(char* sField)
 {
     if (disablepostprocessing == 0)
     {
+        bool& bCollideWithRoomsOnly = m_bCollideWithRoomsOnly;
+        bool& bBlockLensFlares = m_bBlockLensFlares;
+
         if (stricmp("m_vPointA", firstword(sField)) == 0)
             Parse(sField + 9, m_vPointA);
         if (stricmp("m_fRadius", firstword(sField)) == 0)
@@ -691,9 +709,9 @@ void MdlNodeCollisionSphere::InternalParseField(char* sField)
         if (stricmp("m_fClothRadius", firstword(sField)) == 0)
             Parse(sField + 14, m_fClothRadius);
         if (stricmp("collidewithroomsonly", firstword(sField)) == 0)
-            Parse(sField + 20, m_bCollideWithRoomsOnly);
+            Parse(sField + 20, bCollideWithRoomsOnly);
         if (stricmp("blocklensflares", firstword(sField)) == 0)
-            Parse(sField + 15, m_bBlockLensFlares);
+            Parse(sField + 15, bBlockLensFlares);
     }
     MdlNode::InternalParseField(sField);
 }
@@ -702,6 +720,9 @@ void MdlNodeCollisionCapsule::InternalParseField(char* sField)
 {
     if (disablepostprocessing == 0)
     {
+        bool& bCollideWithRoomsOnly = m_bCollideWithRoomsOnly;
+        bool& bBlockLensFlares = m_bBlockLensFlares;
+
         if (stricmp("m_vPointA", firstword(sField)) == 0)
             Parse(sField + 9, m_vPointA);
         if (stricmp("m_vPointB", firstword(sField)) == 0)
@@ -711,9 +732,9 @@ void MdlNodeCollisionCapsule::InternalParseField(char* sField)
         if (stricmp("m_fClothRadius", firstword(sField)) == 0)
             Parse(sField + 14, m_fClothRadius);
         if (stricmp("collidewithroomsonly", firstword(sField)) == 0)
-            Parse(sField + 20, m_bCollideWithRoomsOnly);
+            Parse(sField + 20, bCollideWithRoomsOnly);
         if (stricmp("blocklensflares", firstword(sField)) == 0)
-            Parse(sField + 15, m_bBlockLensFlares);
+            Parse(sField + 15, bBlockLensFlares);
     }
     MdlNode::InternalParseField(sField);
 }
@@ -722,6 +743,9 @@ void MdlNodeCollisionLozenge::InternalParseField(char* sField)
 {
     if (disablepostprocessing == 0)
     {
+        bool& bCollideWithRoomsOnly = m_bCollideWithRoomsOnly;
+        bool& bBlockLensFlares = m_bBlockLensFlares;
+
         if (stricmp("m_vPointA", firstword(sField)) == 0)
             Parse(sField + 9, m_vPointA);
         if (stricmp("m_vPointB", firstword(sField)) == 0)
@@ -733,9 +757,9 @@ void MdlNodeCollisionLozenge::InternalParseField(char* sField)
         if (stricmp("m_fClothRadius", firstword(sField)) == 0)
             Parse(sField + 14, m_fClothRadius);
         if (stricmp("collidewithroomsonly", firstword(sField)) == 0)
-            Parse(sField + 20, m_bCollideWithRoomsOnly);
+            Parse(sField + 20, bCollideWithRoomsOnly);
         if (stricmp("blocklensflares", firstword(sField)) == 0)
-            Parse(sField + 15, m_bBlockLensFlares);
+            Parse(sField + 15, bBlockLensFlares);
     }
     MdlNode::InternalParseField(sField);
 }
@@ -1520,11 +1544,9 @@ MdlNode* ParseNode(char* sField, MaxTree* pTree)
     pNode->m_pModel = pTree;
     g_ModelParsingFlags.m_pNode = pNode;
     strncpy(g_ModelParsingFlags.m_sNodeName, sName, sizeof(g_ModelParsingFlags.m_sNodeName));
-    for (;;)
+    char* sLine;
+    while ((sLine = AurResGetNextLine()) != 0)
     {
-        char* sLine = AurResGetNextLine();
-        if (sLine == 0)
-            break;
         while (*sLine == ' ' || *sLine == '\t')
             sLine++;
         if (strncmp(sLine, "endnode", 7) == 0)
@@ -1580,14 +1602,13 @@ MdlNode* ParseNode(char* sField, MaxTree* pTree)
     return pNode;
 }
 // PC 0x005BEA10
-int MaxTree::InternalParseField(char* sField)
+void MaxTree::InternalParseField(char* sField)
 {
     if (strncmp(sField, "node", 4) == 0)
         ParseNode(sField + 4, this);
-    return 0;
 }
 // PC 0x005BEA40
-int Model::InternalParseField(char* sField)
+void Model::InternalParseField(char* sField)
 {
     if (stricmp("radius", firstword(sField)) == 0)
         Parse(sField + 6, m_fRadius);
@@ -1598,27 +1619,23 @@ int Model::InternalParseField(char* sField)
     return MaxTree::InternalParseField(sField);
 }
 // PC 0x005BEB10
-int Animation::InternalParseField(char* sField)
+void Animation::InternalParseField(char* sField)
 {
+    char sName[128];
+
     if (strncmp("animlength", sField, 10) == 0)
     {
-        char sName[64];
         sscanf(sField + 10, "%s %f", sName, &m_fLength);
     }
     if (strncmp("event", sField, 5) == 0)
     {
         EventKey key;
-        key.m_fTime = 0.0f;
-        key.m_nFlags = 0;
-        key.m_sEvent[0] = 0;
         int nCharacters;
         if (sscanf(sField + 5, "%f %s%n %d", &key.m_fTime, key.m_sEvent, &nCharacters, &key.m_nFlags) == 2)
             key.m_nFlags = 0;
         int i;
-        for (i = 0; i < m_lEvents.m_nCount; i++)
+        for (i = 0; i < m_lEvents.m_nCount && key.m_fTime > m_lEvents[i].m_fTime; i++)
         {
-            if (key.m_fTime <= m_lEvents[i].m_fTime)
-                break;
         }
         m_lEvents.Insert(key, i);
     }
@@ -1668,13 +1685,10 @@ void ModelParsingFlags::Copy(const ModelParsingFlags& other)
     memcpy(m_sSkinStumpNode, other.m_sSkinStumpNode, sizeof(m_sSkinStumpNode));
     memcpy(m_sSkinStumpAttachNode, other.m_sSkinStumpAttachNode, sizeof(m_sSkinStumpAttachNode));
     int nCount = other.m_lTransitionSnaps.m_nCount;
-    m_lTransitionSnaps.allocate(nCount);
-    m_lTransitionSnaps.m_nCount = nCount;
+    m_lTransitionSnaps.SetSize(nCount);
     for (int i = 0; i < m_lTransitionSnaps.m_nCount; i++)
     {
-        TransitionSnap_PostProcess* pSnap = new TransitionSnap_PostProcess;
-        memcpy(pSnap, other.m_lTransitionSnaps[i], sizeof(TransitionSnap_PostProcess));
-        m_lTransitionSnaps[i] = pSnap;
+        m_lTransitionSnaps[i] = new TransitionSnap_PostProcess(*other.m_lTransitionSnaps[i]);
     }
 }
 
@@ -1853,6 +1867,8 @@ void MdlNodeCloth::InternalParseField(char* sField)
 {
     if (disablepostprocessing == 0)
     {
+        float& fWindMultiplier = m_fWindMultiplier;
+
         if (stricmp("friction", firstword(sField)) == 0)
             Parse(sField + 8, m_fFriction);
         if (stricmp("gravity", firstword(sField)) == 0)
@@ -1868,7 +1884,7 @@ void MdlNodeCloth::InternalParseField(char* sField)
         if (stricmp("accuracy", firstword(sField)) == 0)
             Parse(sField + 8, m_nAccuracy);
         if (stricmp("windmultiplier", firstword(sField)) == 0)
-            Parse(sField + 14, m_fWindMultiplier);
+            Parse(sField + 14, fWindMultiplier);
     }
     MdlNodeTriMesh::InternalParseField(sField);
 }
@@ -1907,27 +1923,29 @@ Model* FindModel(char* sName)
     if (sName == 0 || stricmp(sName, "NULL") == 0 || *sName == 0)
         return 0;
 
-    Model* pModel = BinarySearchModel(sName, 0, Models.m_nCount - 1);
+    int nLast = Models.m_nCount - 1;
+    Model* pModel = BinarySearchModel(sName, 0, nLast);
     if (pModel == 0)
     {
         ModelParsingFlags savedFlags(g_ModelParsingFlags);
         g_ModelParsingFlags.Clear();
-        MaxTree* pTree = IODispatcher::GetRef()->ReadSync(sName);
+        IODispatcher* pDispatcher = IODispatcher::GetRef();
+        MaxTree* pTree = pDispatcher->ReadSync(sName);
         if (pTree != 0)
         {
             pModel = pTree->AsModel();
             if (pModel != 0)
             {
-                if (stricmp(pModel->m_sName, sName) == 0)
+                if (stricmp(pModel->m_sName, sName) != 0)
                 {
-                    PostProcessModel(pModel);
-                }
-                else
-                {
-                    char sBuffer[256];
+                    char sBuffer[512];
                     sprintf(sBuffer, "Model name is different from file name: filename=%s, modelname=%s",
                             sName, pModel->m_sName);
                     pModel = 0;
+                }
+                else
+                {
+                    PostProcessModel(pModel);
                 }
             }
         }
@@ -1944,27 +1962,24 @@ Model* LoadModel(FILE* pModelFile, FILE* pVertexFile, FILE* pExtraFile)
     Model* pModel = 0;
     ModelParsingFlags savedFlags(g_ModelParsingFlags);
     g_ModelParsingFlags.Clear();
-    MaxTree* pTree = IODispatcher::GetRef()->ReadSync(pModelFile, pVertexFile, pExtraFile);
+    IODispatcher* pDispatcher = IODispatcher::GetRef();
+    MaxTree* pTree = pDispatcher->ReadSync(pModelFile, pVertexFile, pExtraFile);
     if (pTree != 0)
         pModel = pTree->AsModel();
     if (pModel != 0)
     {
-        int i;
-        for (i = 0; i < Models.m_nCount; i++)
+        for (int i = 0; i < Models.m_nCount; i++)
         {
             if (Models[i] != pModel && stricmp(Models[i]->m_sName, pModel->m_sName) == 0)
-                break;
+            {
+                delete pModel;
+                pModel = Models[i];
+                goto Finished;
+            }
         }
-        if (i < Models.m_nCount)
-        {
-            delete pModel;
-            pModel = Models[i];
-        }
-        else
-        {
-            PostProcessModel(pModel);
-        }
+        PostProcessModel(pModel);
     }
+Finished:
     g_ModelParsingFlags.Copy(savedFlags);
     return pModel;
 }

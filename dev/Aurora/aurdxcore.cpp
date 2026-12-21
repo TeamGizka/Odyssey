@@ -6813,7 +6813,7 @@ bool D3DRender::LoadByteCodeProgramNV(unsigned int nProgram, void* pData, int nS
         return false;
     }
     hResult = cm_lpd3dDevice->CreateVertexShader((DWORD*)pData, &pObject->m_pVertexShader);
-    return !RenderSystem::LogError(hResult, __FILE__, __LINE__);
+    return RenderSystem::LogError(hResult, __FILE__, __LINE__) ? false : true;
 }
 
 //

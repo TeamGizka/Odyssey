@@ -73,7 +73,7 @@ public:
         COLLISION_STATE_ALL = 3
     };
 
-    PartCollision(MdlNode* pNode) : Part(pNode), m_nState(COLLISION_STATE_NONE) {}
+    PartCollision(MdlNode* pNode) : Part(pNode) { m_nState = COLLISION_STATE_NONE; }
     virtual ~PartCollision();
 
     virtual PartCollision* AsPartCollision() { return this; }
@@ -103,7 +103,7 @@ public:
     int AddState(char nState);
     int Intersect(PartCollision* pOther, float fRadius, float fOtherRadius);
 
-    static Vector CalculateMedialToMedialIntersectionWithEdge(const Vector& vFrom,
+    Vector CalculateMedialToMedialIntersectionWithEdge(const Vector& vFrom,
                                                              const Vector& vTo,
                                                              float fRadius);
 

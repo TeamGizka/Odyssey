@@ -50,7 +50,7 @@ class MaxTree
 public:
     enum { TYPE_MASK = 0x7f, BINARY_TYPE_FLAG = 0x80 };
     void (*m_pfnDestructor)(void*);
-    int (*m_pfnParseField)(void*, char*);
+    void (*m_pfnParseField)(void*, char*);
     char m_sName[32];
     MdlNode* m_pRootNode;
     int m_nNodeCount;
@@ -70,7 +70,7 @@ public:
     MaxTree(char* sName);
     void FreeTheFreeList();
     static void operator delete(void* pMemory);
-    int InternalParseField(char* szField);
+    void InternalParseField(char* szField);
     static const char MAXTREE_BASE_ID;
     static const char MAXTREE_MODEL_ID;
     static const char MAXTREE_ANIMATION_ID;
@@ -236,7 +236,7 @@ class Model : public MaxTree
 public:
     Model(char* sName);
     ~Model();
-    int InternalParseField(char* szField);
+    void InternalParseField(char* szField);
     int AddRef(Gob* pGob);
     int DelRef(Gob* pGob);
     void InternalDestructor();
@@ -268,6 +268,13 @@ public:
 class EventKey
 {
 public:
+    EventKey()
+    {
+        m_fTime = 0.0f;
+        m_nFlags = 0;
+        m_sEvent[0] = 0;
+    }
+
     float m_fTime;
     char m_sEvent[32];
     int m_nFlags;
@@ -284,7 +291,7 @@ public:
 
     Animation(char* sName);
     ~Animation();
-    int InternalParseField(char* szField);
+    void InternalParseField(char* szField);
     void PostProcess();
     void Prune(MdlNodeAnim* pNode);
 
@@ -468,7 +475,7 @@ public:
 };
 
 extern float position_scale_factor;
-int AnimationParseField(void* pAnimation, char* sField);
+void AnimationParseField(void* pAnimation, char* sField);
 Animation* FindRegularAnimation(Model* pModel, char* sName, bool bSearchSupermodels);
 Animation* FindAnimation(Gob* pGob, char* sName, Model** ppModel);
 AnimRun* CurrentAnimation(Gob* pGob);
@@ -492,6 +499,7 @@ Quaternion Interpolate(const Quaternion& qFirst, const Quaternion& qSecond, floa
 Quaternion UncompressQuaternion32Bit(float fPacked);
 Quaternion UncompressQuaternion64Bit(float fPackedLow, float fPackedHigh);
 
+// PC 0x005AB360
 inline char* MdlNode::TranslateNodeName()
 {
     if (m_pModel->AsModel())
@@ -1322,7 +1330,7 @@ public:
     virtual void* GetAnimation(char* sName, float* pfTime, float* pfLength);
     virtual int LoadAddInAnimations(char* sName, int nFlags);
     virtual void RemoveAddInAnimations(char* sName);
-    virtual int IsAddInAnimationLoaded(char* sName) const;
+    virtual bool IsAddInAnimationLoaded(char* sName) const;
     virtual int GetNumberAnimations();
     virtual int GetAnimationState(int nIndex, char** psName, float* pfTime, float* pfLength, int* pnFlags, float* pfWeight);
     virtual int GetCurrentAnimationState(char** psName, float* pfTime, float* pfLength, int* pnFlags, float* pfWeight);

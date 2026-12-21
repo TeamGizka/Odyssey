@@ -95,9 +95,9 @@ void MakeInlinePartList(Part* pPart, List<Part*>& lstParts);
 void GetAllNamedTextures(Part* pPart, List<CAurTexture*>& lTextures, char* sName);
 void MakeInlineNodeList(MdlNode* pNode, List<MdlNode*>& lstNodes);
 void MaxTreeDestructor(void* pTree);
-int MaxTreeParseField(void* pTree, char* szField);
+void MaxTreeParseField(void* pTree, char* szField);
 void ModelDestructor(void* pModel);
-int ModelParseField(void* pModel, char* szField);
+void ModelParseField(void* pModel, char* szField);
 extern int animationfootprint;
 extern bool g_bKeepHistory;
 static const int cullwithLOD = 0;
@@ -194,9 +194,9 @@ void Gob::AnimateExternal(float fTimeStep)
     }
 }
 // PC 0x0059CFB0
-int MaxTreeParseField(void* pTree, char* szField)
+void MaxTreeParseField(void* pTree, char* szField)
 {
-    return ((MaxTree*)pTree)->InternalParseField(szField);
+    ((MaxTree*)pTree)->InternalParseField(szField);
 }
 // PC 0x0059CFE0
 int MaxTree::GetType()
@@ -204,9 +204,9 @@ int MaxTree::GetType()
     return m_nType & TYPE_MASK;
 }
 // PC 0x0059CFF0
-int ModelParseField(void* pModel, char* szField)
+void ModelParseField(void* pModel, char* szField)
 {
-    return ((Model*)pModel)->InternalParseField(szField);
+    ((Model*)pModel)->InternalParseField(szField);
 }
 // PC 0x0059D000
 int Model::AddRef(Gob* pGob)

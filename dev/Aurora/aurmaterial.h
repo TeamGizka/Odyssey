@@ -94,7 +94,7 @@ public:
             m_fFalloff = fFalloff;
     }
 
-    int ParseField(char* szField);
+    void ParseField(char* szField);
 
     int m_nRenderPathID;
     int m_nOpacity1;
@@ -124,7 +124,7 @@ class CNodeMaterial : public CBaseMaterial
 {
 public:
     CNodeMaterial();
-    int ParseField(char* szField);
+    void ParseField(char* szField);
     void Write(char* sBuffer);
     void InitializeTextures();
 

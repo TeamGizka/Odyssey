@@ -51,9 +51,9 @@ void Gob::EndLookAtAnimate()
 }
 
 // PC 0x005FF9C0
-int AnimationParseField(void* pAnimation, char* sField)
+void AnimationParseField(void* pAnimation, char* sField)
 {
-    return ((Animation*)pAnimation)->InternalParseField(sField);
+    ((Animation*)pAnimation)->InternalParseField(sField);
 }
 
 // PC 0x005FF9D0
@@ -970,7 +970,7 @@ int Gob::GetAddInAnimationIndex(char* sName) const
 }
 
 // PC 0x00607DB0
-int Gob::IsAddInAnimationLoaded(char* sName) const
+bool Gob::IsAddInAnimationLoaded(char* sName) const
 {
     return GetAddInAnimationIndex(sName) != -1;
 }
@@ -1050,16 +1050,16 @@ float FindAnimScale(Gob* pGob, Model* pModel, Animation* pAnimation, Model* pAni
         pCurrent = pModel;
     }
 
-    while (pCurrent != 0)
+    while (pCurrent != 0 && !pCurrent->m_lAnimations.Contains(pAnimation))
     {
-        if (pCurrent->m_lAnimations.Contains(pAnimation))
-        {
-            return fScale;
-        }
         fScale *= pCurrent->m_fAnimationScale;
         pCurrent = pCurrent->m_pSupermodel;
     }
-    return 1.0f;
+    if (pCurrent == 0)
+    {
+        return 1.0f;
+    }
+    return fScale;
 }
 
 // PC 0x00607F60
@@ -1189,12 +1189,13 @@ int Gob::GetCurrentAnimationState(char** psName, float* pfTime, float* pfLength,
     AnimRun* pRun = 0;
     for (int nIndex = m_lstAnimRuns.m_nCount - 1; nIndex >= 0; --nIndex)
     {
-        if (m_lstAnimRuns[nIndex]->m_nFlags &
+        AnimRun* pCurrent = m_lstAnimRuns[nIndex];
+        if (pCurrent->m_nFlags &
             (AnimRun::FLAG_CURRENT_ANIMATION_PENDING | AnimRun::FLAG_CURRENT_ANIMATION_SUPPRESSED))
         {
             break;
         }
-        pRun = m_lstAnimRuns[nIndex];
+        pRun = pCurrent;
         if (pRun->m_nState != AnimRun::STATE_FADING_OUT)
         {
             break;
@@ -1785,9 +1786,9 @@ WeightedOOAnimRun::WeightedOOAnimRun(Animation* pAnimation, float* pfWeights, un
     {
         m_pfTimes[nIndex] = pfTimes[nIndex];
     }
-    m_nPreviousEmotionalState = nPreviousEmotionalState;
     m_nStride = nStride;
     m_nEmotionalState = nEmotionalState;
+    m_nPreviousEmotionalState = nPreviousEmotionalState;
 }
 
 // PC 0x0060BC20
@@ -1982,14 +1983,13 @@ void DeleteAnimRun(AnimRun* pRun)
 {
     if (pRun->m_nFlags & AnimRun::FLAG_OUT_OF_ORDER)
     {
-        OOAnimRun* pOutOfOrderRun = (OOAnimRun*)pRun;
-        if (pOutOfOrderRun->IsWeightedOOAnimRun())
+        if (((OOAnimRun*)pRun)->IsWeightedOOAnimRun())
         {
-            delete (WeightedOOAnimRun*)pOutOfOrderRun;
+            delete (WeightedOOAnimRun*)pRun;
         }
         else
         {
-            delete pOutOfOrderRun;
+            delete (OOAnimRun*)pRun;
         }
     }
     else
@@ -2493,11 +2493,11 @@ void Gob::BeginLookAtAnimate(CAurObject* pTarget, char* sTargetPart, char* sHead
 void MdlNodeAnim::Control(Part* pPart, bool bReportKeys, float fTime, float fPreviousTime, float fBlend)
 {
     int nType = m_nAnimatedNodeType;
-    if (nType == (MDL_NODE_HEADER | MDL_NODE_GOB))
+    if (nType == MDLNODE_GOB_ID)
     {
         ControlMdlNodeGob(pPart, bReportKeys, fTime, fPreviousTime, fBlend);
     }
-    else if (nType == (MDL_NODE_HEADER | MDL_NODE_EMITTER))
+    else if (nType == MDLNODE_EMITTER_ID)
     {
         PartEmitter* pEmitter = pPart->AsPartEmitter();
         ControlBase(pPart, fTime, fPreviousTime, fBlend);

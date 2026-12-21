@@ -14,9 +14,9 @@ void UpdateAnimFootprint(MdlNodeAnim* pNode, int nSign);
 Model* FindModel(char* sName);
 void InsertModel(Model* pModel);
 void MaxTreeDestructor(void* pTree);
-int MaxTreeParseField(void* pTree, char* szField);
+void MaxTreeParseField(void* pTree, char* szField);
 void ModelDestructor(void* pModel);
-int ModelParseField(void* pModel, char* szField);
+void ModelParseField(void* pModel, char* szField);
 
 extern int animationfootprint;
 extern int g_nModelsRead;

@@ -74,7 +74,9 @@ Vector PartCollision::CalculateMedialToMedialIntersectionWithEdge(const Vector& 
                                                                   const Vector& vTo,
                                                                   float fRadius)
 {
-    Vector vDirection = vTo - vFrom;
+    Vector vDirection;
+
+    vDirection = vTo - vFrom;
     return fRadius * normalize(vDirection) + vFrom;
 }
 // PC 0x005E1740
@@ -85,8 +87,9 @@ Vector PartCollisionSphere::GetCenter() const
 // PC 0x005E1760
 void PartCollisionSphere::ResetDefaultValues()
 {
+    MdlNodeCollision* pNode = (MdlNodeCollision*)m_pNode;
     float fScale = GetObjectScale();
-    m_vCenter = fScale * ((MdlNodeCollision*)m_pNode)->m_vPointA;
+    m_vCenter = fScale * pNode->m_vPointA;
     Part::ResetDefaultValues();
 }
 // PC 0x005E17C0
@@ -130,9 +133,13 @@ bool PartCollisionSphere::CollidePoint(Vector& vPoint, Vector& vPushOut) const
 // PC 0x005E1B50
 bool PartCollisionSphere::CollideSphere(const Vector& vCenter, float fRadius, float fOwnRadius) const
 {
-    float fTotal = fRadius + fOwnRadius;
+    fRadius += fOwnRadius;
     Vector vOffset = vCenter - m_vCenter;
-    return !(fTotal * fTotal < vOffset * vOffset);
+    if (fRadius * fRadius >= vOffset * vOffset)
+    {
+        return true;
+    }
+    return false;
 }
 // PC 0x005E1BA0
 float PartCollisionSphere::DistanceToPoint(const Vector& vPoint, float fRadius) const
@@ -166,18 +173,18 @@ void PartCollisionSphere::UpdatePos()
 int PartCollisionSphere::IntersectSphereSphere(PartCollisionSphere* pSphere1, float fRadius1,
                                                 PartCollisionSphere* pSphere2, float fRadius2)
 {
+    int bIntersects = FALSE;
     float fTotal = fRadius1 + fRadius2;
     Vector vOffset = pSphere2->GetCenter() - pSphere1->GetCenter();
-    if (fTotal * fTotal < vOffset * vOffset)
+    if (fTotal * fTotal >= vOffset * vOffset)
     {
-        return FALSE;
+        bIntersects = TRUE;
+        pSphere1->m_vIntersectionPoint = pSphere1->CalculateMedialToMedialIntersectionWithEdge(
+            pSphere1->GetCenter(), pSphere2->GetCenter(), fRadius1);
+        pSphere2->m_vIntersectionPoint = pSphere2->CalculateMedialToMedialIntersectionWithEdge(
+            pSphere2->GetCenter(), pSphere1->GetCenter(), fRadius2);
     }
-
-    pSphere1->m_vIntersectionPoint = CalculateMedialToMedialIntersectionWithEdge(
-        pSphere1->GetCenter(), pSphere2->GetCenter(), fRadius1);
-    pSphere2->m_vIntersectionPoint = CalculateMedialToMedialIntersectionWithEdge(
-        pSphere2->GetCenter(), pSphere1->GetCenter(), fRadius2);
-    return TRUE;
+    return bIntersects;
 }
 // PC 0x005E1FE0
 PartCollisionCapsule::PartCollisionCapsule(MdlNode* pNode) : PartCollision(pNode)
@@ -186,8 +193,8 @@ PartCollisionCapsule::PartCollisionCapsule(MdlNode* pNode) : PartCollision(pNode
 // PC 0x005E2040
 void PartCollisionCapsule::ResetDefaultValues()
 {
-    float fScale = GetObjectScale();
     MdlNodeCollisionCapsule* pNode = (MdlNodeCollisionCapsule*)m_pNode;
+    float fScale = GetObjectScale();
     m_vCenter = fScale * pNode->m_vPointA;
     m_vEnd2 = fScale * pNode->m_vPointB;
     Part::ResetDefaultValues();
@@ -263,8 +270,12 @@ bool PartCollisionCapsule::CollidePoint(Vector& vPoint, Vector& vPushOut) const
 // PC 0x005E2450
 bool PartCollisionCapsule::CollideSphere(const Vector& vCenter, float fRadius, float fOwnRadius) const
 {
-    float fTotal = fRadius + fOwnRadius;
-    return fTotal * fTotal >= DistPointSeg(vCenter, m_vCenter, m_vEnd2, 0);
+    fRadius += fOwnRadius;
+    if (fRadius * fRadius >= DistPointSeg(vCenter, m_vCenter, m_vEnd2, 0))
+    {
+        return true;
+    }
+    return false;
 }
 // PC 0x005E2490
 float PartCollisionCapsule::DistanceToPoint(const Vector& vPoint, float fRadius) const
@@ -320,36 +331,36 @@ void PartCollisionCapsule::UpdatePos()
 int PartCollisionCapsule::IntersectSphereCapsule(PartCollisionSphere* pSphere, float fSphereRadius,
                                                   PartCollisionCapsule* pCapsule, float fCapsuleRadius)
 {
+    int bIntersects = FALSE;
     float fTotal = fSphereRadius + fCapsuleRadius;
     Vector vClosest(0.0f, 0.0f, 0.0f);
-    if (fTotal * fTotal < DistPointSeg(pSphere->GetCenter(), pCapsule->m_vCenter, pCapsule->m_vEnd2, &vClosest))
+    if (fTotal * fTotal >= DistPointSeg(pSphere->GetCenter(), pCapsule->m_vCenter, pCapsule->m_vEnd2, &vClosest))
     {
-        return FALSE;
+        bIntersects = TRUE;
+        pSphere->m_vIntersectionPoint = pSphere->CalculateMedialToMedialIntersectionWithEdge(
+            pSphere->GetCenter(), vClosest, fSphereRadius);
+        pCapsule->m_vIntersectionPoint = pCapsule->CalculateMedialToMedialIntersectionWithEdge(
+            vClosest, pSphere->GetCenter(), fCapsuleRadius);
     }
-
-    pSphere->m_vIntersectionPoint = CalculateMedialToMedialIntersectionWithEdge(
-        pSphere->GetCenter(), vClosest, fSphereRadius);
-    pCapsule->m_vIntersectionPoint = CalculateMedialToMedialIntersectionWithEdge(
-        vClosest, pSphere->GetCenter(), fCapsuleRadius);
-    return TRUE;
+    return bIntersects;
 }
 // PC 0x005E2C10
 int PartCollisionCapsule::IntersectCapsuleCapsule(PartCollisionCapsule* pCapsule1, float fRadius1,
                                                    PartCollisionCapsule* pCapsule2, float fRadius2)
 {
+    int bIntersects = FALSE;
     float fTotal = fRadius1 + fRadius2;
     Vector vClosest1(0.0f, 0.0f, 0.0f);
     Vector vClosest2(0.0f, 0.0f, 0.0f);
-    if (fTotal * fTotal < DistSegSeg(pCapsule1->m_vCenter, pCapsule1->m_vEnd2,
+    if (fTotal * fTotal >= DistSegSeg(pCapsule1->m_vCenter, pCapsule1->m_vEnd2,
                                      pCapsule2->m_vCenter, pCapsule2->m_vEnd2,
                                      &vClosest1, &vClosest2))
     {
-        return FALSE;
+        bIntersects = TRUE;
+        pCapsule1->m_vIntersectionPoint = pCapsule1->CalculateMedialToMedialIntersectionWithEdge(vClosest1, vClosest2, fRadius1);
+        pCapsule2->m_vIntersectionPoint = pCapsule2->CalculateMedialToMedialIntersectionWithEdge(vClosest2, vClosest1, fRadius2);
     }
-
-    pCapsule1->m_vIntersectionPoint = CalculateMedialToMedialIntersectionWithEdge(vClosest1, vClosest2, fRadius1);
-    pCapsule2->m_vIntersectionPoint = CalculateMedialToMedialIntersectionWithEdge(vClosest2, vClosest1, fRadius2);
-    return TRUE;
+    return bIntersects;
 }
 // PC 0x005E2D00
 void PartCollisionLozenge::ResetDefaultValues()
@@ -500,37 +511,37 @@ const Vector* PartCollisionLozenge::GetNormal() const
 int PartCollisionLozenge::IntersectSphereLozenge(PartCollisionSphere* pSphere, float fSphereRadius,
                                                   PartCollisionLozenge* pLozenge, float fLozengeRadius)
 {
+    int bIntersects = FALSE;
     float fTotal = fSphereRadius + fLozengeRadius;
     Vector vClosest(0.0f, 0.0f, 0.0f);
-    if (fTotal * fTotal < DistPointParallelogram(pSphere->GetCenter(), pLozenge->m_Parallelogram,
+    if (fTotal * fTotal >= DistPointParallelogram(pSphere->GetCenter(), pLozenge->m_Parallelogram,
                                                  pLozenge->m_vNormal, &vClosest))
     {
-        return FALSE;
+        bIntersects = TRUE;
+        pSphere->m_vIntersectionPoint = pSphere->CalculateMedialToMedialIntersectionWithEdge(
+            pSphere->GetCenter(), vClosest, fSphereRadius);
+        pLozenge->m_vIntersectionPoint = pLozenge->CalculateMedialToMedialIntersectionWithEdge(
+            vClosest, pSphere->GetCenter(), fLozengeRadius);
     }
-
-    pSphere->m_vIntersectionPoint = CalculateMedialToMedialIntersectionWithEdge(
-        pSphere->GetCenter(), vClosest, fSphereRadius);
-    pLozenge->m_vIntersectionPoint = CalculateMedialToMedialIntersectionWithEdge(
-        vClosest, pSphere->GetCenter(), fLozengeRadius);
-    return TRUE;
+    return bIntersects;
 }
 // PC 0x005E3C80
 int PartCollisionLozenge::IntersectCapsuleLozenge(PartCollisionCapsule* pCapsule, float fCapsuleRadius,
                                                    PartCollisionLozenge* pLozenge, float fLozengeRadius)
 {
+    int bIntersects = FALSE;
     float fTotal = fCapsuleRadius + fLozengeRadius;
     Vector vClosest1(0.0f, 0.0f, 0.0f);
     Vector vClosest2(0.0f, 0.0f, 0.0f);
-    if (fTotal * fTotal < DistSegParallelogram(pCapsule->m_vCenter, pCapsule->m_vEnd2,
+    if (fTotal * fTotal >= DistSegParallelogram(pCapsule->m_vCenter, pCapsule->m_vEnd2,
                                                pLozenge->m_Parallelogram, pLozenge->m_vNormal,
                                                &vClosest1, &vClosest2))
     {
-        return FALSE;
+        bIntersects = TRUE;
+        pCapsule->m_vIntersectionPoint = pCapsule->CalculateMedialToMedialIntersectionWithEdge(vClosest1, vClosest2, fCapsuleRadius);
+        pLozenge->m_vIntersectionPoint = pLozenge->CalculateMedialToMedialIntersectionWithEdge(vClosest2, vClosest1, fLozengeRadius);
     }
-
-    pCapsule->m_vIntersectionPoint = CalculateMedialToMedialIntersectionWithEdge(vClosest1, vClosest2, fCapsuleRadius);
-    pLozenge->m_vIntersectionPoint = CalculateMedialToMedialIntersectionWithEdge(vClosest2, vClosest1, fLozengeRadius);
-    return TRUE;
+    return bIntersects;
 }
 // PC 0x005E3D80
 int PartCollision::Intersect(PartCollision* pOther, float fRadius, float fOtherRadius)
@@ -618,8 +629,12 @@ bool PartCollisionLozenge::CollidePoint(Vector& vPoint, Vector& vPushOut) const
 // PC 0x005E4390
 bool PartCollisionLozenge::CollideSphere(const Vector& vCenter, float fRadius, float fOwnRadius) const
 {
-    float fTotal = fRadius + fOwnRadius;
-    return fTotal * fTotal >= DistPointParallelogram(vCenter, m_Parallelogram, m_vNormal, 0);
+    fRadius += fOwnRadius;
+    if (fRadius * fRadius >= DistPointParallelogram(vCenter, m_Parallelogram, m_vNormal, 0))
+    {
+        return true;
+    }
+    return false;
 }
 // PC 0x005E43E0
 float PartCollisionLozenge::DistanceToPoint(const Vector& vPoint, float fRadius) const
