@@ -2210,12 +2210,12 @@ VertexProgram::VertexProgram(char* sProgram, D3DVERTEXELEMENT9* pDeclaration, co
         anOffsets[3] = 0;
         for (int i = 0; pDeclaration[i].Type != D3DDECLTYPE_UNUSED; i++)
         {
-            if ((RenderSystem::pCurDev->m_dwDeclTypes & (D3DDTCAPS_UBYTE4 | D3DDTCAPS_SHORT2N)) != 0 &&
+            if ((RenderSystem::pCurDev->m_cCaps.DeclTypes & (D3DDTCAPS_UBYTE4 | D3DDTCAPS_SHORT2N)) != 0 &&
                 pDeclaration[i].Usage == D3DDECLUSAGE_BLENDINDICES)
             {
                 pDeclaration[i].Type = D3DDECLTYPE_UBYTE4;
             }
-            if ((RenderSystem::pCurDev->m_dwDeclTypes & (D3DDTCAPS_UBYTE4N | D3DDTCAPS_SHORT4N)) != 0 &&
+            if ((RenderSystem::pCurDev->m_cCaps.DeclTypes & (D3DDTCAPS_UBYTE4N | D3DDTCAPS_SHORT4N)) != 0 &&
                 (pDeclaration[i].Usage == D3DDECLUSAGE_BLENDWEIGHT || pDeclaration[i].Usage == D3DDECLUSAGE_TANGENT))
             {
                 pDeclaration[i].Type = D3DDECLTYPE_SHORT4N;
@@ -2355,7 +2355,7 @@ void VertexProgramManager::Initialize()
 {
     if (!m_bInitialized)
     {
-        bool bShaders2 = D3DSHADER_VERSION_MAJOR(RenderSystem::pCurDev->m_dwVertexShaderVersion) >= 2;
+        bool bShaders2 = D3DSHADER_VERSION_MAJOR(RenderSystem::pCurDev->m_cCaps.VertexShaderVersion) >= 2;
         if (SettingsSerializer::GetSetting("Render", "ForceShader1", 0, false, true))
         {
             bShaders2 = false;

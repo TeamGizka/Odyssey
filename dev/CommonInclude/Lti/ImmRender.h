@@ -8,15 +8,27 @@
 class ImmRender
 {
 public:
-    virtual void SetData2f(Aurora::AuroraStreamMode nMode, float f0, float f1) = 0;
-    virtual void SetData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3) = 0;
-    virtual void SetData3f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2) = 0;
+    virtual void SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1) = 0;
+    virtual void SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3) = 0;
+    virtual void SetVertexDataDW(Aurora::AuroraStreamMode nMode, DWORD dwValue) = 0;
+    ImmRender()
+    {
+        m_pBuffer = NULL;
+        m_pVertex = NULL;
+    }
     ~ImmRender() {}
 
     void Init(unsigned long nVertices);
     void Destroy();
-    void Begin(Aurora::AuroraPrimitiveTypes nType);
+    bool Begin(Aurora::AuroraPrimitiveTypes nType);
     void End(unsigned long nFlags);
+
+    IDirect3DVertexBuffer9* m_pBuffer;      // +4
+    BYTE* m_pVertex;                        // +8, the next vertex of the locked buffer
+    UINT m_nStride;                         // +12
+    UINT m_nVertices;                       // +16
+    UINT m_nMaxVertices;                    // +20
+    Aurora::AuroraPrimitiveTypes m_nType;   // +24
 };
 
 #endif

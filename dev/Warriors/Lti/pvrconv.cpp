@@ -1,0 +1,140 @@
+///////////////////////////////////////////////////////////////////////////////
+//  pvrconv.cpp
+//
+//  Pictures stored in twiddled order, turned into rows.
+///////////////////////////////////////////////////////////////////////////////
+
+#define TWIDDLE_TABLE_SIZE      1024
+
+static unsigned int s_anTwiddle[TWIDDLE_TABLE_SIZE];
+static bool s_bTwiddleTable = false;
+
+// PC 0x00595910
+void BuildTwiddleTable()
+{
+    for (unsigned int i = 0; i < TWIDDLE_TABLE_SIZE; i++)
+    {
+        // Spread the bits of the index: every other bit goes to the upper half
+        unsigned int nEven = i;
+        unsigned int nOdd = (nEven >> 1) & 0x55555555;
+        unsigned int nSwap;
+        nEven ^= nOdd << 1;
+        nSwap = ((nEven >> 2) ^ nOdd) & 0x33333333;
+        nOdd ^= nSwap;
+        nEven ^= nSwap << 2;
+        nSwap = ((nEven >> 4) ^ nOdd) & 0x0F0F0F0F;
+        nOdd ^= nSwap;
+        nEven ^= nSwap << 4;
+        nSwap = ((nEven >> 8) ^ nOdd) & 0x00FF00FF;
+        nOdd ^= nSwap;
+        nEven ^= nSwap << 8;
+        s_anTwiddle[i] = (nEven & 0xFFFF) | (nOdd << 16);
+    }
+}
+
+// PC 0x00595990
+int mipmapOffset(unsigned int nWidth, unsigned int nHeight, float fBytesPerPixel)
+{
+    if (nWidth == 1 || nHeight == 1)
+        return (int)(nWidth * nHeight * fBytesPerPixel);
+    return (int)(nWidth * nHeight * fBytesPerPixel) + mipmapOffset(nWidth >> 1, nHeight >> 1, fBytesPerPixel);
+}
+
+// PC 0x00595A40
+char* PVR_ConvertTwiddledToBMP8(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps)
+{
+    if (!s_bTwiddleTable)
+    {
+        BuildTwiddleTable();
+        s_bTwiddleTable = true;
+    }
+    if (bMipMaps && nWidth > 1 && nHeight > 1)
+        pData += mipmapOffset(nWidth >> 1, nHeight >> 1, 1.0f);
+
+    // The square blocks of the picture are twiddled, one after the other
+    unsigned int nMask = (nWidth < nHeight ? nWidth : nHeight) - 1;
+    int nBit = 1;
+    int nShift = 0;
+    while (nMask & nBit)
+    {
+        nBit <<= 1;
+        nShift++;
+    }
+
+    const char* pSource = (const char*)pData;
+    char* pPicture = new char[nWidth * nHeight];
+    for (unsigned int nY = 0; nY < nHeight; nY++)
+    {
+        for (unsigned int nX = 0; nX < nWidth; nX++)
+        {
+            pPicture[nY * nWidth + nX] = pSource[(s_anTwiddle[nY & nMask] << 1) | s_anTwiddle[nX & nMask] | (((nX | nY) & ~nMask) << nShift)];
+        }
+    }
+    return pPicture;
+}
+
+// PC 0x00595B60
+unsigned short* PVR_ConvertTwiddledToBMP16(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps)
+{
+    if (!s_bTwiddleTable)
+    {
+        BuildTwiddleTable();
+        s_bTwiddleTable = true;
+    }
+    if (bMipMaps && nWidth > 1 && nHeight > 1)
+        pData += mipmapOffset(nWidth >> 1, nHeight >> 1, 2.0f);
+
+    // The square blocks of the picture are twiddled, one after the other
+    unsigned int nMask = (nWidth < nHeight ? nWidth : nHeight) - 1;
+    int nBit = 1;
+    int nShift = 0;
+    while (nMask & nBit)
+    {
+        nBit <<= 1;
+        nShift++;
+    }
+
+    const unsigned short* pSource = (const unsigned short*)pData;
+    unsigned short* pPicture = new unsigned short[nWidth * nHeight];
+    for (unsigned int nY = 0; nY < nHeight; nY++)
+    {
+        for (unsigned int nX = 0; nX < nWidth; nX++)
+        {
+            pPicture[nY * nWidth + nX] = pSource[(s_anTwiddle[nY & nMask] << 1) | s_anTwiddle[nX & nMask] | (((nX | nY) & ~nMask) << nShift)];
+        }
+    }
+    return pPicture;
+}
+
+// PC 0x00595C80
+unsigned int* PVR_ConvertTwiddledToBMP32(unsigned int nWidth, unsigned int nHeight, const char* pData, bool bMipMaps)
+{
+    if (!s_bTwiddleTable)
+    {
+        BuildTwiddleTable();
+        s_bTwiddleTable = true;
+    }
+    if (bMipMaps && nWidth > 1 && nHeight > 1)
+        pData += mipmapOffset(nWidth >> 1, nHeight >> 1, 4.0f);
+
+    // The square blocks of the picture are twiddled, one after the other
+    unsigned int nMask = (nWidth < nHeight ? nWidth : nHeight) - 1;
+    int nBit = 1;
+    int nShift = 0;
+    while (nMask & nBit)
+    {
+        nBit <<= 1;
+        nShift++;
+    }
+
+    const unsigned int* pSource = (const unsigned int*)pData;
+    unsigned int* pPicture = new unsigned int[nWidth * nHeight];
+    for (unsigned int nY = 0; nY < nHeight; nY++)
+    {
+        for (unsigned int nX = 0; nX < nWidth; nX++)
+        {
+            pPicture[nY * nWidth + nX] = pSource[(s_anTwiddle[nY & nMask] << 1) | s_anTwiddle[nX & nMask] | (((nX | nY) & ~nMask) << nShift)];
+        }
+    }
+    return pPicture;
+}

@@ -270,13 +270,13 @@ void D3DRender::SetMipMapLODBias(int nStage, float fBias)
 // PC 0x005CA160
 void D3DRender::SetVertexData2f(Aurora::AuroraStreamMode nMode, float f0, float f1)
 {
-    m_pImmRender->SetData2f(nMode, f0, f1);
+    m_pImmRender->SetVertexData2f(nMode, f0, f1);
 }
 
 // PC 0x005CA180
 void D3DRender::SetVertexData4f(Aurora::AuroraStreamMode nMode, float f0, float f1, float f2, float f3)
 {
-    m_pImmRender->SetData4f(nMode, f0, f1, f2, f3);
+    m_pImmRender->SetVertexData4f(nMode, f0, f1, f2, f3);
 }
 
 // PC 0x005CA1B0
@@ -6215,7 +6215,7 @@ void D3DRender::InitExtensions()
 // PC 0x005C8D00
 BOOL D3DRender::LoadPixelShaders()
 {
-    bool bShaders2 = D3DSHADER_VERSION_MAJOR(RenderSystem::pCurDev->m_dwPixelShaderVersion) >= 2;
+    bool bShaders2 = D3DSHADER_VERSION_MAJOR(RenderSystem::pCurDev->m_cCaps.PixelShaderVersion) >= 2;
     if (SettingsSerializer::GetSetting("Render", "ForceShader1", 0, false, true))
         bShaders2 = false;
     for (unsigned int i = 0; i < NUM_PIXEL_SHADER_FILES; i++)

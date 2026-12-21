@@ -7,7 +7,7 @@ int AurPixelShadersAvailable()
 
     if (returnval == -1)
     {
-        returnval = RenderSystem::pCurDev->m_dwPixelShaderVersion >= 1;
+        returnval = RenderSystem::pCurDev->m_cCaps.PixelShaderVersion >= 1;
     }
 
     return returnval;

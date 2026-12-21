@@ -53,10 +53,10 @@ unsigned __int64 copyBoneData(const short* pnXbIndices, const float* pfXbWeights
 {
     unsigned __int64 nPacked = 0;
     bool bByteIndices = g_bUseVertexOpts &&
-                        (RenderSystem::pCurDev->m_dwDeclTypes & (D3DDTCAPS_UBYTE4 | D3DDTCAPS_SHORT2N)) != 0 &&
+                        (RenderSystem::pCurDev->m_cCaps.DeclTypes & (D3DDTCAPS_UBYTE4 | D3DDTCAPS_SHORT2N)) != 0 &&
                         !bDynamic;
     bool bShortWeights = g_bUseVertexOpts &&
-                         (RenderSystem::pCurDev->m_dwDeclTypes & (D3DDTCAPS_UBYTE4N | D3DDTCAPS_SHORT4N)) != 0;
+                         (RenderSystem::pCurDev->m_cCaps.DeclTypes & (D3DDTCAPS_UBYTE4N | D3DDTCAPS_SHORT4N)) != 0;
     unsigned char* pnPcByteIndices = (unsigned char*)pnPcIndices;
     for (int i = 0; i < 4; i++)
     {
@@ -162,11 +162,11 @@ void InitVertexConv()
 {
     if (g_bUseVertexOpts)
     {
-        if ((RenderSystem::pCurDev->m_dwDeclTypes & (D3DDTCAPS_UBYTE4 | D3DDTCAPS_SHORT2N)) != 0)
+        if ((RenderSystem::pCurDev->m_cCaps.DeclTypes & (D3DDTCAPS_UBYTE4 | D3DDTCAPS_SHORT2N)) != 0)
         {
             pcVertComponentSize[VERT_COMPONENT_BONE_INDICES] = 4;
         }
-        if ((RenderSystem::pCurDev->m_dwDeclTypes & (D3DDTCAPS_UBYTE4N | D3DDTCAPS_SHORT4N)) != 0)
+        if ((RenderSystem::pCurDev->m_cCaps.DeclTypes & (D3DDTCAPS_UBYTE4N | D3DDTCAPS_SHORT4N)) != 0)
         {
             pcVertComponentSize[VERT_COMPONENT_BONE_WEIGHTS] = 8;
             pcVertComponentSize[VERT_COMPONENT_TANGENT_BASIS] = 24;

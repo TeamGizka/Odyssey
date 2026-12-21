@@ -82,7 +82,7 @@ void AurPrintString(char* szString, int nColumn, int nRow)
 
     if (g_bEnableAurPostString == 0)
     {
-        if (!RenderSystem::r_settings.m_bReserved21)
+        if (!RenderSystem::r_settings.m_bFrameBufferEffects)
         {
             return;
         }
