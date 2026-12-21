@@ -734,7 +734,7 @@ void MdlNodeSkin::InternalCreateProcessedVertices()
     List<SkinVertexWeight> lstSkinWeights(m_lstSkinWeights);
     m_lstSkinWeights.m_nCount = 0;
     m_lstSkinWeights.SetSize(lstPositions.m_nCount);
-    for (int i = 0; i < lstPositions.m_nCount; i++)
+    for (i = 0; i < lstPositions.m_nCount; i++)
     {
         m_lstSkinWeights[i] = lstSkinWeights[lstPositions[i]];
     }
