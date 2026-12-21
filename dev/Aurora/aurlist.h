@@ -132,7 +132,7 @@ template <class T> void List<T>::allocate(int nAllocated)
 
 template <class T> void List<T>::EnsureCapacity(int nCapacity)
 {
-    if (m_nAllocated < nCapacity)
+    if (nCapacity > m_nAllocated)
     {
         int nAllocated = m_nAllocated ? m_nAllocated * 2 : INITIAL_ALLOCATION;
 

@@ -1018,6 +1018,13 @@ public:
     int UnloadLip();
 };
 
+// The face animation that goes with the lip data: the declaration the sound cues need.
+class CBIP
+{
+public:
+    virtual ~CBIP();
+};
+
 class CExoString;
 class Vector;
 class Quaternion;

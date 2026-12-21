@@ -1,4 +1,7 @@
 #include "exosound.h"
+#include "../Warriors/cappbase.h"
+#include "../Warriors/ccampaign.h"
+#include "../Warriors/cplayercreature.h"
 
 // PC 0x00677A30
 void CSoundLimiter::Update()
@@ -23,4 +26,27 @@ void CSoundLimiter::Increment(unsigned int nCategory)
         m_aCategories[nCategory].m_pnHistory[m_aCategories[nCategory].m_nHistoryIndex]++;
         m_aCategories[nCategory].m_nCount++;
     }
+}
+
+// PC 0x00677B10
+BOOL CSoundLimiter::UnderLimit_WithCreatureCheck(unsigned int nCategory, CCreature* pCreature)
+{
+    if (pCreature != NULL)
+    {
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        if (pCreature->AsCPlayerCreature() != NULL)
+        {
+            return TRUE;
+        }
+        CObjectId oidTarget = pPlayer->m_cTargetingSystem.GetMainCombatTarget();
+        if (oidTarget == pCreature->GetId() || pCreature->IsLarge())
+        {
+            return TRUE;
+        }
+    }
+    if (nCategory >= SOUND_LIMITER_CATEGORIES)
+    {
+        return TRUE;
+    }
+    return m_aCategories[nCategory].m_nCount < m_aCategories[nCategory].m_nLimit;
 }
