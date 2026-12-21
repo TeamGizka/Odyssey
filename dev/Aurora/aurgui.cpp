@@ -766,7 +766,6 @@ void CAurGUIBitfieldInternal::DrawUnbuffered(const AurGUIDrawData& cData)
         D3DRender::PopCurrentMatrix();
     }
 }
-//
 
 // PC 0x005DB920
 void CAurGUIImageInternal::Draw(const AurGUIDrawData& cData)
@@ -1065,7 +1064,8 @@ void CAurGUIStringInternal::Draw(float fAlpha)
                      AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_X];
             if (m_nAlignmentBits & ALIGNMENT_HCENTER)
             {
-                nX += (int)((m_nWidth - nLineWidth) * g_ScrXScale * 0.5f);
+                nOffset = (int)((m_nWidth - nLineWidth) * g_ScrXScale * 0.5f);
+                nX += nOffset;
             }
             else if (m_nAlignmentBits & ALIGNMENT_RIGHT)
             {

@@ -166,7 +166,6 @@ void PartCollisionSphere::UpdatePos()
     m_vCenter = vPosition;
 }
 //
-//
 // PC 0x005E1EA0
 int PartCollisionSphere::IntersectSphereSphere(PartCollisionSphere* pSphere1, float fRadius1,
                                                 PartCollisionSphere* pSphere2, float fRadius2)
@@ -329,7 +328,8 @@ void PartCollisionCapsule::UpdatePos()
     Vector vStart;
     vStart = (qOrientation * m_pNode->AsMdlNodeCollisionCapsule()->m_vPointA) * fScale + vPosition;
     Vector vEnd;
-    vEnd = (qOrientation * m_pNode->AsMdlNodeCollisionCapsule()->m_vPointB) * fScale + vPosition;
+    MdlNodeCollisionCapsule* pNode = m_pNode->AsMdlNodeCollisionCapsule();
+    vEnd = (qOrientation * pNode->m_vPointB) * fScale + vPosition;
     m_vMovementDirection = ((vEnd + vStart) / 2.0f) - ((m_vCenter + m_vEnd2) / 2.0f);
     m_vCenter = vStart;
     m_vEnd2 = vEnd;

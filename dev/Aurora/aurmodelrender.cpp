@@ -153,8 +153,6 @@ void PartCloth::PushPrimitives()
     countfaces += pNode->m_nIndexCount / 3;
     UnSetupVertexArrays();
 }
-//
-//
 // PC 0x005F5B80
 void PartCloth::SetupVertexArrays()
 {
@@ -2342,13 +2340,23 @@ void Gob::PartVolumeProject(Part* pPart, Vector vPoint, float fDistance, Plane c
         if (pPart == m_pRootPart)
         {
             D3DRender::Transform(m_vPosition, m_qOrientation);
+            if (!gpushadows)
+            {
+                vPoint = -m_qOrientation * (vPoint - m_vPosition);
+                cPlane.Transform(m_vPosition, m_qOrientation);
+            }
             if (m_fShadowScale * m_fScale != 1.0f)
             {
-                float fScale = m_fShadowScale * m_fScale;
-                D3DRender::Scale(fScale, fScale, fScale);
+                D3DRender::Scale(m_fShadowScale * m_fScale, m_fShadowScale * m_fScale, m_fShadowScale * m_fScale);
             }
         }
         Plane cPartPlane;
+        if (!gpushadows)
+        {
+            vPoint = -pPart->m_qOrientation * (vPoint - pPart->m_vPosition);
+            cPartPlane = Plane(cPlane.m_vNormal, cPlane.m_fDistance);
+            cPartPlane.Transform(pPart->m_vPosition, pPart->m_qOrientation);
+        }
         if (!pPart->m_pNode->IsMdlNodeGob())
         {
             D3DRender::Transform(pPart->m_vPosition, pPart->m_qOrientation);
@@ -2360,7 +2368,12 @@ void Gob::PartVolumeProject(Part* pPart, Vector vPoint, float fDistance, Plane c
         }
         if (!vPoint.IsZero())
         {
-            if (pPart->AsPartTriMesh() != 0 && ((MdlNodeTriMesh*)pPart->m_pNode)->IsBeaming())
+            BOOL bBeaming = FALSE;
+            if (pPart->AsPartTriMesh() != 0)
+            {
+                bBeaming = ((MdlNodeTriMesh*)pPart->m_pNode)->IsBeaming();
+            }
+            if (bBeaming)
             {
                 SetBeaming();
             }
@@ -2374,10 +2387,11 @@ void Gob::PartVolumeProject(Part* pPart, Vector vPoint, float fDistance, Plane c
         {
             PartVolumeProject(pPart->m_lstChildren[nChild], vPoint, fDistance, cPartPlane);
         }
-        Dx9State::SetRenderState(D3DRS_STENCILENABLE, TRUE);
+        D3DRender::Enable(Aurora::ENABLE_LIGHTING);
         D3DRender::PopCurrentMatrix();
     }
 }
+//
 // PC 0x005FCEF0
 void PartWeaponTrail::Draw(bool bRenderChildren)
 {

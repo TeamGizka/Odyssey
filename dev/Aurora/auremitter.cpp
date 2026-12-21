@@ -2393,7 +2393,7 @@ void PartEmitter::RenderStandard()
     }
     MdlNodeEmitter* pNode = (MdlNodeEmitter*)m_pNode;
     Vector vNormal(0.0f, 0.0f, 0.0f);
-    Quaternion qOrientation(1.0f, 0.0f, 0.0f, 0.0f);
+    Quaternion qOrientation;
     Vector vUp(0.0f, 0.0f, 0.0f);
     int nPasses = pNode->m_bFrameBlending ? 5 : 1;
     float fScale = m_pAurObject ? ((Gob*)m_pAurObject)->m_fScale : 1.0f;
@@ -2431,7 +2431,6 @@ void PartEmitter::RenderStandard()
             if (nPass >= 3)
                 fPassAlpha = 0.25f;
         }
-        RenderVertexVTC* pVertices = pBuffer;
         int i;
         for (i = 0; i < m_lstActive.m_nCount; i++)
         {
@@ -2449,69 +2448,79 @@ void PartEmitter::RenderStandard()
             vYAxis.m_fX *= fHalfY;
             vYAxis.m_fY *= fHalfY;
             vYAxis.m_fZ *= fHalfY;
-            int nFrame = pParticle->m_nFrame;
-            float fFrameAlpha = fPassAlpha;
-            if (nPass != 0)
-            {
-                float fElapsed;
-                switch (nPass)
-                {
-                    case 2:
-                        nFrame = GetPreviousParticleFrame(nFrame);
-                        fElapsed = 1.0f - (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime;
-                        break;
-                    case 3:
-                        nFrame = GetNextParticleFrame(GetNextParticleFrame(nFrame));
-                        fElapsed = (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime;
-                        break;
-                    case 4:
-                        nFrame = GetPreviousParticleFrame(GetPreviousParticleFrame(nFrame));
-                        fElapsed = 1.0f - (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime;
-                        break;
-                    default:
-                        nFrame = GetNextParticleFrame(nFrame);
-                        fElapsed = (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime;
-                        break;
-                }
-                fFrameAlpha = fElapsed * fPassAlpha;
-            }
+            int nFrame;
+            float fFrameAlpha;
             int nRow;
             int nColumn;
-            if (nFrame >= 0)
+            if (nPass == 0)
             {
+                fFrameAlpha = fPassAlpha;
+                nFrame = pParticle->m_nFrame;
                 nRow = nFrame / nXGrid;
                 nColumn = nFrame - nXGrid * nRow;
             }
             else
             {
-                nRow = 0;
-                nColumn = 0;
-                fFrameAlpha = 0.0f;
+                float fElapsed;
+                switch (nPass)
+                {
+                    case 2:
+                        nFrame = GetPreviousParticleFrame(pParticle->m_nFrame);
+                        fElapsed = 1.0f - (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime;
+                        break;
+                    case 3:
+                        nFrame = GetNextParticleFrame(GetNextParticleFrame(pParticle->m_nFrame));
+                        fElapsed = (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime;
+                        break;
+                    case 4:
+                        nFrame = GetPreviousParticleFrame(GetPreviousParticleFrame(pParticle->m_nFrame));
+                        fElapsed = 1.0f - (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime;
+                        break;
+                    default:
+                        nFrame = GetNextParticleFrame(pParticle->m_nFrame);
+                        fElapsed = (pParticle->m_fAge - pParticle->m_fFrameAge) / fFrameTime;
+                        break;
+                }
+                fFrameAlpha = fElapsed * fPassAlpha;
+                if (nFrame >= 0)
+                {
+                    nRow = nFrame / nXGrid;
+                    nColumn = nFrame - nXGrid * nRow;
+                }
+                else
+                {
+                    nRow = 0;
+                    nColumn = 0;
+                    fFrameAlpha = 0.0f;
+                }
             }
             DWORD nColor = PackColor(vColor.m_fX, vColor.m_fY, vColor.m_fZ, fObjectAlpha * fFrameAlpha * fAlpha);
+            RenderVertexVTC* pVertices = &pBuffer[4 * i];
             for (int j = 0; j < 4; j++)
                 pVertices[j].color = nColor;
-            pVertices[0].position[0] = pParticle->m_vPosition.m_fX - vXAxis.m_fX - vYAxis.m_fX;
-            pVertices[0].position[1] = pParticle->m_vPosition.m_fY - vXAxis.m_fY - vYAxis.m_fY;
-            pVertices[0].position[2] = pParticle->m_vPosition.m_fZ - vXAxis.m_fZ - vYAxis.m_fZ;
-            pVertices[0].u = (float)nColumn * fUScale;
-            pVertices[0].v = 1.0f - (float)(nRow + 1) * fVScale;
-            pVertices[1].position[0] = pParticle->m_vPosition.m_fX + vXAxis.m_fX - vYAxis.m_fX;
-            pVertices[1].position[1] = pParticle->m_vPosition.m_fY + vXAxis.m_fY - vYAxis.m_fY;
-            pVertices[1].position[2] = pParticle->m_vPosition.m_fZ + vXAxis.m_fZ - vYAxis.m_fZ;
-            pVertices[1].u = (float)(nColumn + 1) * fUScale;
-            pVertices[1].v = 1.0f - (float)(nRow + 1) * fVScale;
-            pVertices[2].position[0] = pParticle->m_vPosition.m_fX + vXAxis.m_fX + vYAxis.m_fX;
-            pVertices[2].position[1] = pParticle->m_vPosition.m_fY + vXAxis.m_fY + vYAxis.m_fY;
-            pVertices[2].position[2] = pParticle->m_vPosition.m_fZ + vXAxis.m_fZ + vYAxis.m_fZ;
-            pVertices[2].u = (float)(nColumn + 1) * fUScale;
-            pVertices[2].v = 1.0f - (float)nRow * fVScale;
-            pVertices[3].position[0] = pParticle->m_vPosition.m_fX - vXAxis.m_fX + vYAxis.m_fX;
-            pVertices[3].position[1] = pParticle->m_vPosition.m_fY - vXAxis.m_fY + vYAxis.m_fY;
-            pVertices[3].position[2] = pParticle->m_vPosition.m_fZ - vXAxis.m_fZ + vYAxis.m_fZ;
-            pVertices[3].u = (float)nColumn * fUScale;
-            pVertices[3].v = 1.0f - (float)nRow * fVScale;
-            pVertices += 4;
+            pVertices->position[0] = pParticle->m_vPosition.m_fX - vXAxis.m_fX - vYAxis.m_fX;
+            pVertices->position[1] = pParticle->m_vPosition.m_fY - vXAxis.m_fY - vYAxis.m_fY;
+            pVertices->position[2] = pParticle->m_vPosition.m_fZ - vXAxis.m_fZ - vYAxis.m_fZ;
+            pVertices->u = (float)nColumn * fUScale;
+            pVertices->v = 1.0f - (float)(nRow + 1) * fVScale;
+            RenderVertexVTC* pVertex = pVertices + 1;
+            pVertex->position[0] = pParticle->m_vPosition.m_fX + vXAxis.m_fX - vYAxis.m_fX;
+            pVertex->position[1] = pParticle->m_vPosition.m_fY + vXAxis.m_fY - vYAxis.m_fY;
+            pVertex->position[2] = pParticle->m_vPosition.m_fZ + vXAxis.m_fZ - vYAxis.m_fZ;
+            pVertex->u = (float)(nColumn + 1) * fUScale;
+            pVertex->v = 1.0f - (float)(nRow + 1) * fVScale;
+            pVertex++;
+            pVertex->position[0] = pParticle->m_vPosition.m_fX + vXAxis.m_fX + vYAxis.m_fX;
+            pVertex->position[1] = pParticle->m_vPosition.m_fY + vXAxis.m_fY + vYAxis.m_fY;
+            pVertex->position[2] = pParticle->m_vPosition.m_fZ + vXAxis.m_fZ + vYAxis.m_fZ;
+            pVertex->u = (float)(nColumn + 1) * fUScale;
+            pVertex->v = 1.0f - (float)nRow * fVScale;
+            pVertex++;
+            pVertex->position[0] = pParticle->m_vPosition.m_fX - vXAxis.m_fX + vYAxis.m_fX;
+            pVertex->position[1] = pParticle->m_vPosition.m_fY - vXAxis.m_fY + vYAxis.m_fY;
+            pVertex->position[2] = pParticle->m_vPosition.m_fZ - vXAxis.m_fZ + vYAxis.m_fZ;
+            pVertex->u = (float)nColumn * fUScale;
+            pVertex->v = 1.0f - (float)nRow * fVScale;
         }
         if (bSorted)
         {
@@ -2519,8 +2528,9 @@ void PartEmitter::RenderStandard()
             m_lstRenderParticles.m_nCount = m_lstActive.m_nCount;
             for (i = 0; i < m_lstActive.m_nCount; i++)
             {
-                m_lstRenderParticles.m_pList[i].m_pEmitter = this;
-                memcpy(m_lstRenderParticles.m_pList[i].m_aVertices, &pBuffer[4 * i], 4 * sizeof(RenderVertexVTC));
+                RenderParticle& particle = m_lstRenderParticles.m_pList[i];
+                particle.m_pEmitter = this;
+                memcpy(particle.m_aVertices, &pBuffer[4 * i], 4 * sizeof(RenderVertexVTC));
             }
         }
         else
@@ -2528,21 +2538,23 @@ void PartEmitter::RenderStandard()
             D3DRender::RenderObjectsVTCQuadUP(pBuffer, 4 * m_lstActive.m_nCount);
         }
     }
-    if (bSorted)
-    {
-        totaldeferedparticles += m_lstActive.m_nCount;
-    }
-    else
+    if (!bSorted)
     {
         RestoreRenderProperties(bRestore);
         totalrenderedparticles += m_lstActive.m_nCount;
         countfaces += nPasses * m_lstActive.m_nCount;
     }
+    else
+    {
+        totaldeferedparticles += m_lstActive.m_nCount;
+    }
 }
 // PC 0x0063B010
 void PartEmitter::RenderLinked()
 {
-    if (m_lstActive.m_nCount < 2 || m_lstActive.m_nCount > EMITTER_MAX_RENDERED_PARTICLES)
+    if (m_lstActive.m_nCount < 2)
+        return;
+    if (m_lstActive.m_nCount < 0 || m_lstActive.m_nCount > EMITTER_MAX_RENDERED_PARTICLES)
         return;
     if (4 * m_lstActive.m_nCount > cm_nPoolSize)
     {
@@ -2599,28 +2611,25 @@ void PartEmitter::RenderLinked()
                                             vCameraZ, fNearClip, vCameraPosition);
         vXAxis *= fXSize * 0.5f;
         vYAxis *= fLength * 0.5f;
-        int nRow = pParticle->m_nFrame / nXGrid;
-        int nColumn = pParticle->m_nFrame % nXGrid;
-        DWORD nRed = (DWORD)(vColor.m_fX * 255.0f);
-        DWORD nGreen = (DWORD)(vColor.m_fY * 255.0f);
-        DWORD nBlue = (DWORD)(vColor.m_fZ * 255.0f);
-        DWORD nColor = nBlue | ((nGreen | ((nRed | ((DWORD)(fObjectAlpha * fAlpha * 255.0f) << 8)) << 8)) << 8);
-        RenderVertexVTC* pVertices = &pBuffer[4 * i];
+        int nFrame = pParticle->m_nFrame;
+        int nRow = nFrame / nXGrid;
+        int nColumn = nFrame - nXGrid * nRow;
+        DWORD nColor = ((((((DWORD)(fObjectAlpha * fAlpha * 255.0f) << 8) | (DWORD)(vColor.m_fX * 255.0f)) << 8) |
+                         (DWORD)(vColor.m_fY * 255.0f)) << 8) | (DWORD)(vColor.m_fZ * 255.0f);
+        RenderVertexVTC* pLast = &pBuffer[4 * i - 1];
         int j;
         for (j = 0; j < 4; j++)
-            pVertices[j].color = nColor;
-
+            pBuffer[4 * i + j].color = nColor;
         // A quad starts where the one ahead of it ended
+        RenderVertexVTC* pVertex = pLast + 1;
         Vector vCorner;
         if (bJoined)
         {
-            vCorner = *(Vector*)pVertices[-1].position;
+            vCorner.m_fX = pLast[0].position[0];
+            vCorner.m_fY = pLast[0].position[1];
+            vCorner.m_fZ = pLast[0].position[2];
         }
-        else if (i <= 0)
-        {
-            vCorner = vPosition - vXAxis;
-        }
-        else
+        else if (i > 0)
         {
             if (i < m_lstActive.m_nCount - 1)
                 vTravel = m_lstActive.m_pList[i]->m_vPosition - m_lstActive.m_pList[i + 1]->m_vPosition;
@@ -2628,33 +2637,54 @@ void PartEmitter::RenderLinked()
                 vTravel = m_lstActive.m_pList[i - 1]->m_vPosition - m_lstActive.m_pList[i]->m_vPosition;
             vCorner = vPosition - vXAxis + vYAxis + (vTravel * vCameraZ) * vCameraZ;
         }
-        *(Vector*)pVertices[0].position = vCorner;
-        pVertices[0].u = (float)nColumn * fUScale;
-        pVertices[0].v = 1.0f - (float)(nRow + 1) * fVScale;
-        if (bJoined)
-            vCorner = *(Vector*)pVertices[-2].position;
-        else if (i <= 0)
-            vCorner = vPosition + vXAxis;
         else
-            vCorner = vPosition + vXAxis + vYAxis + (vTravel * vCameraZ) * vCameraZ;
-        *(Vector*)pVertices[1].position = vCorner;
-        pVertices[1].u = (float)(nColumn + 1) * fUScale;
-        pVertices[1].v = 1.0f - (float)(nRow + 1) * fVScale;
-        if (i == m_lstActive.m_nCount - 1)
-            vCorner = vPosition + vXAxis;
-        else
-            vCorner = vPosition + vXAxis - vYAxis;
-        *(Vector*)pVertices[2].position = vCorner;
-        pVertices[2].u = (float)(nColumn + 1) * fUScale;
-        pVertices[2].v = 1.0f - (float)nRow * fVScale;
-        if (i == m_lstActive.m_nCount - 1)
+        {
             vCorner = vPosition - vXAxis;
+        }
+        pVertex->position[0] = vCorner.m_fX;
+        pVertex->position[1] = vCorner.m_fY;
+        pVertex->position[2] = vCorner.m_fZ;
+        pVertex->u = (float)nColumn * fUScale;
+        pVertex->v = 1.0f - (float)(nRow + 1) * fVScale;
+        pVertex++;
+        if (bJoined)
+        {
+            vCorner.m_fX = pLast[-1].position[0];
+            vCorner.m_fY = pLast[-1].position[1];
+            vCorner.m_fZ = pLast[-1].position[2];
+        }
+        else if (i > 0)
+            vCorner = vPosition + vXAxis + vYAxis + (vTravel * vCameraZ) * vCameraZ;
         else
+            vCorner = vPosition + vXAxis;
+        pVertex->position[0] = vCorner.m_fX;
+        pVertex->position[1] = vCorner.m_fY;
+        pVertex->position[2] = vCorner.m_fZ;
+        pVertex->u = (float)(nColumn + 1) * fUScale;
+        pVertex->v = 1.0f - (float)(nRow + 1) * fVScale;
+        pVertex++;
+        if (i != m_lstActive.m_nCount - 1)
+            vCorner = vPosition + vXAxis - vYAxis;
+        else
+            vCorner = vPosition + vXAxis;
+        pVertex->position[0] = vCorner.m_fX;
+        pVertex->position[1] = vCorner.m_fY;
+        pVertex->position[2] = vCorner.m_fZ;
+        pVertex->u = (float)(nColumn + 1) * fUScale;
+        pVertex->v = 1.0f - (float)nRow * fVScale;
+        pVertex++;
+        if (i != m_lstActive.m_nCount - 1)
             vCorner = vPosition - vXAxis - vYAxis;
-        *(Vector*)pVertices[3].position = vCorner;
-        pVertices[3].u = (float)nColumn * fUScale;
-        pVertices[3].v = 1.0f - (float)nRow * fVScale;
-        bJoined = fLength != 0.0f;
+        else
+            vCorner = vPosition - vXAxis;
+        pVertex->position[0] = vCorner.m_fX;
+        pVertex->position[1] = vCorner.m_fY;
+        pVertex->position[2] = vCorner.m_fZ;
+        pVertex->u = (float)nColumn * fUScale;
+        pVertex->v = 1.0f - (float)nRow * fVScale;
+        bJoined = true;
+        if (fLength == 0.0f)
+            bJoined = false;
     }
     if (bSorted)
     {
@@ -2662,8 +2692,9 @@ void PartEmitter::RenderLinked()
         m_lstRenderParticles.m_nCount = m_lstActive.m_nCount;
         for (i = 0; i < m_lstActive.m_nCount; i++)
         {
-            m_lstRenderParticles.m_pList[i].m_pEmitter = this;
-            memcpy(m_lstRenderParticles.m_pList[i].m_aVertices, &pBuffer[4 * i], 4 * sizeof(RenderVertexVTC));
+            RenderParticle& particle = m_lstRenderParticles.m_pList[i];
+            particle.m_pEmitter = this;
+            memcpy(particle.m_aVertices, &pBuffer[4 * i], 4 * sizeof(RenderVertexVTC));
         }
         totaldeferedparticles += m_lstActive.m_nCount;
     }
@@ -2726,8 +2757,8 @@ void PartEmitter::RenderMotionBlurred()
         float fXSize;
         float fYSize;
         InterpolateRenderedVariables(pParticle, i, fScale, vColor, fAlpha, fXSize, fYSize, bSplat);
-        Vector& vPosition = pParticle->m_vPosition;
         Vector& vTail = pParticle->m_vOrigin;
+        Vector& vPosition = pParticle->m_vPosition;
         Vector vTravel;
         vTravel = vPosition - vTail;
         GetLinkedParticleAxes(vXAxis, vYAxis, vPosition, vTail, vCameraX, vCameraY, vCameraZ, fNearClip, vCameraPosition);
@@ -2736,33 +2767,42 @@ void PartEmitter::RenderMotionBlurred()
         float fTailAlpha = __min(fXSize / fLength, 1.0f);
         vXAxis *= fXSize * 0.5f;
         vYAxis *= fYSize * 0.5f;
-        int nRow = pParticle->m_nFrame / nXGrid;
-        int nColumn = pParticle->m_nFrame % nXGrid;
-        DWORD nRed = (unsigned char)(vColor.m_fX * 255.0f);
-        DWORD nGreen = (unsigned char)(vColor.m_fY * 255.0f);
-        DWORD nBlue = (unsigned char)(vColor.m_fZ * 255.0f);
-        DWORD nAlpha = (DWORD)(fObjectAlpha * fAlpha * 255.0f);
-        DWORD nTailAlpha = (DWORD)(fObjectAlpha * fTailAlpha * fAlpha * 255.0f);
-        DWORD nColor = nBlue | ((nGreen | ((nRed | (nAlpha << 8)) << 8)) << 8);
-        DWORD nTailColor = nBlue | ((nGreen | ((nRed | (nTailAlpha << 8)) << 8)) << 8);
-        RenderVertexVTC* pVertices = &pBuffer[4 * i];
+        int nFrame = pParticle->m_nFrame;
+        int nRow = nFrame / nXGrid;
+        int nColumn = nFrame - nXGrid * nRow;
+        int nVertex = 4 * i;
+        DWORD nColor = (((((((DWORD)(fObjectAlpha * fAlpha * 255.0f)) << 8) | (DWORD)(vColor.m_fX * 255.0f)) << 8) | (DWORD)(vColor.m_fY * 255.0f)) << 8) | (DWORD)(vColor.m_fZ * 255.0f);
+        DWORD nTailColor = (((((((DWORD)(fObjectAlpha * fTailAlpha * fAlpha * 255.0f)) << 8) | (DWORD)(vColor.m_fX * 255.0f)) << 8) | (DWORD)(vColor.m_fY * 255.0f)) << 8) | (DWORD)(vColor.m_fZ * 255.0f);
         int j;
         for (j = 0; j < 2; j++)
-            pVertices[j].color = nColor;
+            pBuffer[4 * i + j].color = nColor;
         for (j = 2; j < 4; j++)
-            pVertices[j].color = nTailColor;
-        *(Vector*)pVertices[0].position = vPosition + vXAxis + vYAxis;
-        pVertices[0].u = (float)(nColumn + 1) * fUScale;
-        pVertices[0].v = 1.0f - (float)nRow * fVScale;
-        *(Vector*)pVertices[1].position = vPosition - vXAxis + vYAxis;
-        pVertices[1].u = (float)nColumn * fUScale;
-        pVertices[1].v = 1.0f - (float)nRow * fVScale;
-        *(Vector*)pVertices[2].position = vTail - vXAxis - vYAxis;
-        pVertices[2].u = (float)nColumn * fUScale;
-        pVertices[2].v = 1.0f - (float)(nRow + 1) * fVScale;
-        *(Vector*)pVertices[3].position = vTail + vXAxis - vYAxis;
-        pVertices[3].u = (float)(nColumn + 1) * fUScale;
-        pVertices[3].v = 1.0f - (float)(nRow + 1) * fVScale;
+            pBuffer[4 * i + j].color = nTailColor;
+        Vector vCorner;
+        vCorner = vPosition + vXAxis + vYAxis;
+        pBuffer[nVertex].position[0] = vCorner.m_fX;
+        pBuffer[nVertex].position[1] = vCorner.m_fY;
+        pBuffer[nVertex].position[2] = vCorner.m_fZ;
+        pBuffer[nVertex].u = (float)(nColumn + 1) * fUScale;
+        pBuffer[nVertex].v = 1.0f - (float)nRow * fVScale;
+        vCorner = vPosition - vXAxis + vYAxis;
+        pBuffer[nVertex + 1].position[0] = vCorner.m_fX;
+        pBuffer[nVertex + 1].position[1] = vCorner.m_fY;
+        pBuffer[nVertex + 1].position[2] = vCorner.m_fZ;
+        pBuffer[nVertex + 1].u = (float)nColumn * fUScale;
+        pBuffer[nVertex + 1].v = 1.0f - (float)nRow * fVScale;
+        vCorner = vTail - vXAxis - vYAxis;
+        pBuffer[nVertex + 2].position[0] = vCorner.m_fX;
+        pBuffer[nVertex + 2].position[1] = vCorner.m_fY;
+        pBuffer[nVertex + 2].position[2] = vCorner.m_fZ;
+        pBuffer[nVertex + 2].u = (float)nColumn * fUScale;
+        pBuffer[nVertex + 2].v = 1.0f - (float)(nRow + 1) * fVScale;
+        vCorner = vTail + vXAxis - vYAxis;
+        pBuffer[nVertex + 3].position[0] = vCorner.m_fX;
+        pBuffer[nVertex + 3].position[1] = vCorner.m_fY;
+        pBuffer[nVertex + 3].position[2] = vCorner.m_fZ;
+        pBuffer[nVertex + 3].u = (float)(nColumn + 1) * fUScale;
+        pBuffer[nVertex + 3].v = 1.0f - (float)(nRow + 1) * fVScale;
     }
     if (bSorted)
     {
@@ -2770,8 +2810,9 @@ void PartEmitter::RenderMotionBlurred()
         m_lstRenderParticles.m_nCount = m_lstActive.m_nCount;
         for (i = 0; i < m_lstActive.m_nCount - 1; i++)
         {
-            m_lstRenderParticles.m_pList[i].m_pEmitter = this;
-            memcpy(m_lstRenderParticles.m_pList[i].m_aVertices, &pBuffer[4 * i], 4 * sizeof(RenderVertexVTC));
+            RenderParticle& particle = m_lstRenderParticles.m_pList[i];
+            particle.m_pEmitter = this;
+            memcpy(particle.m_aVertices, &pBuffer[4 * i], 4 * sizeof(RenderVertexVTC));
         }
         totaldeferedparticles += m_lstActive.m_nCount;
     }

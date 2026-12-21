@@ -1047,9 +1047,8 @@ void RingDistortTextureController::Control()
                 if (fDistance != 0.0f)
                 {
                     // The wave pushes away from the middle of the ring
-                    fDistance = 1.0f / fDistance;
-                    fRed = fDistance * fWave * fX;
-                    fGreen = fDistance * fWave * fY;
+                    fRed = fWave * fX / fDistance;
+                    fGreen = fWave * fY / fDistance;
                 }
                 else
                 {
@@ -1085,6 +1084,8 @@ void RingDistortTextureController::Control()
             m_fAngle -= TWO_PI;
     }
 }
+//
+//
 // PC 0x0061C860
 TextureController::TextureController(CAurTexture* pTexture)
     : m_lstChannelScale(), m_lstChannelTranslate(0)

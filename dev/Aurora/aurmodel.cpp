@@ -2268,10 +2268,10 @@ int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fSca
                 nHit = 1;
                 aabb_hitinfo->ClearOutput();
                 aabb_hitinfo->m_vOutputNormal = face.m_vNormal;
+                aabb_hitinfo->m_nOutputMaterial = face.m_nSurfaceType;
                 aabb_hitinfo->m_nOutputType = nFace;
                 aabb_hitinfo->m_vOutputVector = vEnd;
                 aabb_hitinfo->m_vOutputPosition = vEnd;
-                aabb_hitinfo->m_nOutputMaterial = face.m_nSurfaceType;
             }
             return nHit;
         }
