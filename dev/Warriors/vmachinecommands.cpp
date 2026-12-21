@@ -1973,9 +1973,9 @@ int CVirtualMachineCommands::ExecuteCommandActionPlaySound3D(int nCommandId, int
 // PC 0x0047CCE0
 int CVirtualMachineCommands::ExecuteCommandActionPlaySoundAtPosition(int nCommandId, int nParameters)
 {
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CExoString sSoundCue;
     Vector vPosition;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
 
     if (!pVirtualMachine->StackPopString(&sSoundCue))
     {
@@ -2422,11 +2422,11 @@ int CVirtualMachineCommands::ExecuteCommandArtPlaceableGetState(int nCommandId, 
 // PC 0x0047DCD0
 int CVirtualMachineCommands::ExecuteCommandArtPlaceableGetPreviousState(int nCommandId, int nParameters)
 {
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     unsigned int oidPlaceable;
     CExoString sState;
     int nResult = 0;
 
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     if (!pVirtualMachine->StackPopObject(&oidPlaceable))
     {
         nResult = VM_ERROR_STACK_POP;
@@ -4539,8 +4539,8 @@ int CVirtualMachineCommands::ExecuteCommandAurPostString(int nCommandId, int nPa
 // PC 0x0047E160
 int CVirtualMachineCommands::ExecuteCommandAttachObjectToObject(int nCommandId, int nParameters)
 {
-    CExoString sPartName;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CExoString sPartName;
     unsigned int oidObjectA;
     unsigned int oidObjectB;
     BOOL bAttached = FALSE;
@@ -6626,7 +6626,7 @@ int CVirtualMachineCommands::ExecuteCommandFadeObjectAlpha(int nCommandId, int n
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject != NULL)
     {
-        if (fAlpha < 0.0f || fAlpha > 1.0f)
+        if (fAlpha < 0.0f || !(fAlpha <= 1.0f))
         {
             float fClamped;
             if (fAlpha < 0.0f)
@@ -7107,8 +7107,8 @@ int CVirtualMachineCommands::ExecuteCommandGet2DASize(int nCommandId, int nParam
 // PC 0x00481230
 int CVirtualMachineCommands::ExecuteCommandGet2DAEntryByString(int nCommandId, int nParameters)
 {
-    CExoString sColumn;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CExoString sColumn;
     int n2DA;
     int nRow;
 
@@ -7295,8 +7295,8 @@ int CVirtualMachineCommands::ExecuteCommandGetAreaState(int nCommandId, int nPar
 // PC 0x004817E0
 int CVirtualMachineCommands::ExecuteCommandGetArea(int nCommandId, int nParameters)
 {
-    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CExoString sUnused;
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     unsigned int oidArea;
     unsigned int oidTarget;
 
@@ -18714,9 +18714,9 @@ int CVirtualMachineCommands::ExecuteCommandRemoveFogOfWarFromArea(int nCommandId
 // PC 0x00491020
 int CVirtualMachineCommands::ExecuteCommandRemoveQuest(int nCommandId, int nParameters)
 {
-    CExoString sQuest;
     BOOL bResult = FALSE;
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    CExoString sQuest;
 
     if (!pVirtualMachine->StackPopString(&sQuest))
     {
@@ -21327,11 +21327,12 @@ int CVirtualMachineCommands::ExecuteCommandSetAreaTransitionMovie(int nCommandId
 // PC 0x004928E0
 int CVirtualMachineCommands::ExecuteCommandSetAreaState(int nCommandId, int nParameters)
 {
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CExoString sAreaTag;
     int nState;
 
-    if (!g_pAppBase->GetVirtualMachine()->StackPopString(&sAreaTag) ||
-        !g_pAppBase->GetVirtualMachine()->StackPopInteger(&nState))
+    if (!pVirtualMachine->StackPopString(&sAreaTag) ||
+        !pVirtualMachine->StackPopInteger(&nState))
     {
         return VM_ERROR_STACK_POP;
     }
@@ -21669,8 +21670,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCollision(int nCommandId, in
     {
         return VM_ERROR_STACK_POP;
     }
-    CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidCreature);
-    if (pCreature == NULL)
+    if (g_pAppBase->GetCampaign()->GetCreature(oidCreature) == NULL)
     {
         return 0;
     }
@@ -21678,7 +21678,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCollision(int nCommandId, in
     int nEntries;
     if (!bCollision)
     {
-        pCreature->SetStatus(STATUS_NO_COLLISION, TRUE, 0xFFFFFFFF, 2.0f);
+        g_pAppBase->GetCampaign()->GetCreature(oidCreature)->SetStatus(STATUS_NO_COLLISION, TRUE, 0xFFFFFFFF, 2.0f);
         if (oidCreature == g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId)
         {
             pElements = g_pAppBase->GetCombat()->m_pCombatCD->m_aPlayerElements;
@@ -21700,7 +21700,7 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCollision(int nCommandId, in
     }
     else
     {
-        pCreature->SetStatus(STATUS_NO_COLLISION, FALSE, 0xFFFFFFFF, 2.0f);
+        g_pAppBase->GetCampaign()->GetCreature(oidCreature)->SetStatus(STATUS_NO_COLLISION, FALSE, 0xFFFFFFFF, 2.0f);
         if (oidCreature == g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId)
         {
             pElements = g_pAppBase->GetCombat()->m_pCombatCD->m_aPlayerElements;
@@ -28130,24 +28130,25 @@ int CVirtualMachineCommands::ExecuteCommandShowFloaties(int nCommandId, int nPar
 // PC 0x0049B680
 int CVirtualMachineCommands::ExecuteCommandDialogBox(int nCommandId, int nParameters)
 {
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CExoString sTitle;
     CExoString sMessage;
     int nType;
     int nStrRef;
 
-    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nType))
+    if (!pVirtualMachine->StackPopInteger(&nType))
     {
         return VM_ERROR_STACK_POP;
     }
-    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nStrRef))
+    if (!pVirtualMachine->StackPopInteger(&nStrRef))
     {
         return VM_ERROR_STACK_POP;
     }
-    if (!g_pAppBase->GetVirtualMachine()->StackPopString(&sTitle))
+    if (!pVirtualMachine->StackPopString(&sTitle))
     {
         return VM_ERROR_STACK_POP;
     }
-    if (!g_pAppBase->GetVirtualMachine()->StackPopString(&sMessage))
+    if (!pVirtualMachine->StackPopString(&sMessage))
     {
         return VM_ERROR_STACK_POP;
     }
@@ -28178,15 +28179,16 @@ int CVirtualMachineCommands::ExecuteCommandHint(int nCommandId, int nParameters)
 // PC 0x0049B820
 int CVirtualMachineCommands::ExecuteCommandShowRewardScreen(int nCommandId, int nParameters)
 {
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CExoString sScript;
     int nStrRef;
     int nXP;
     int nSilver;
 
-    if (g_pAppBase->GetVirtualMachine()->StackPopInteger(&nStrRef) &&
-        g_pAppBase->GetVirtualMachine()->StackPopInteger(&nXP) &&
-        g_pAppBase->GetVirtualMachine()->StackPopInteger(&nSilver) &&
-        g_pAppBase->GetVirtualMachine()->StackPopString(&sScript))
+    if (pVirtualMachine->StackPopInteger(&nStrRef) &&
+        pVirtualMachine->StackPopInteger(&nXP) &&
+        pVirtualMachine->StackPopInteger(&nSilver) &&
+        pVirtualMachine->StackPopString(&sScript))
     {
         g_pAppBase->GetGuiManager()->NewPanel(PANEL_REWARD, 0);
         if (nXP > 0)
@@ -29137,8 +29139,9 @@ int CVirtualMachineCommands::ExecuteCommandShowGuiRing(int nCommandId, int nPara
     int nPanel = 0;
     CExoString sExitScript;
 
-    if (g_pAppBase->GetVirtualMachine()->StackPopInteger(&nPanel) &&
-        g_pAppBase->GetVirtualMachine()->StackPopString(&sExitScript))
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (pVirtualMachine->StackPopInteger(&nPanel) &&
+        pVirtualMachine->StackPopString(&sExitScript))
     {
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP) == NULL)
         {
@@ -29299,35 +29302,36 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMove(int nCommandId, int 
     float fEffectDuration;
     int nMoveFlags;
 
-    if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidPerformer))
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopObject(&oidPerformer))
     {
         return VM_ERROR_STACK_POP;
     }
-    if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidTarget))
+    if (!pVirtualMachine->StackPopObject(&oidTarget))
     {
         return VM_ERROR_STACK_POP;
     }
-    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nMove))
+    if (!pVirtualMachine->StackPopInteger(&nMove))
     {
         return VM_ERROR_STACK_POP;
     }
-    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nReactionAnim))
+    if (!pVirtualMachine->StackPopInteger(&nReactionAnim))
     {
         return VM_ERROR_STACK_POP;
     }
-    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nEffect))
+    if (!pVirtualMachine->StackPopInteger(&nEffect))
     {
         return VM_ERROR_STACK_POP;
     }
-    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nEffectParam))
+    if (!pVirtualMachine->StackPopInteger(&nEffectParam))
     {
         return VM_ERROR_STACK_POP;
     }
-    if (!g_pAppBase->GetVirtualMachine()->StackPopFloat(&fEffectDuration))
+    if (!pVirtualMachine->StackPopFloat(&fEffectDuration))
     {
         return VM_ERROR_STACK_POP;
     }
-    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nMoveFlags))
+    if (!pVirtualMachine->StackPopInteger(&nMoveFlags))
     {
         return VM_ERROR_STACK_POP;
     }
@@ -29347,7 +29351,7 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMove(int nCommandId, int 
             g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->ExecuteNextCutsceneMove(0, TRUE);
         }
     }
-    return g_pAppBase->GetVirtualMachine()->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
+    return pVirtualMachine->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
 // PC 0x0049CDE0
@@ -29415,15 +29419,16 @@ int CVirtualMachineCommands::ExecuteCommandApplyStyleAdvanceLine(int nCommandId,
     int nStyle;
     int nRow;
 
-    if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidObject))
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopObject(&oidObject))
     {
         return VM_ERROR_STACK_POP;
     }
-    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nStyle))
+    if (!pVirtualMachine->StackPopInteger(&nStyle))
     {
         return VM_ERROR_STACK_POP;
     }
-    if (!g_pAppBase->GetVirtualMachine()->StackPopInteger(&nRow))
+    if (!pVirtualMachine->StackPopInteger(&nRow))
     {
         return VM_ERROR_STACK_POP;
     }
@@ -29515,8 +29520,9 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatStyleLevel(int nCommandId, i
     unsigned int oidCreature;
     int nStyleId;
 
-    if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidCreature) ||
-        !g_pAppBase->GetVirtualMachine()->StackPopInteger(&nStyleId))
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
+    if (!pVirtualMachine->StackPopObject(&oidCreature) ||
+        !pVirtualMachine->StackPopInteger(&nStyleId))
     {
         return VM_ERROR_STACK_POP;
     }
@@ -29529,7 +29535,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatStyleLevel(int nCommandId, i
             nLevel = pObject->AsCCreature()->m_lStyles[nStyleIndex]->m_nLevel;
         }
     }
-    return g_pAppBase->GetVirtualMachine()->StackPushInteger(nLevel) ? 0 : VM_ERROR_STACK_PUSH;
+    return pVirtualMachine->StackPushInteger(nLevel) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
 // PC 0x0049D470
@@ -29611,10 +29617,11 @@ int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParame
 // PC 0x0049D710
 int CVirtualMachineCommands::ExecuteCommandGetJournalQuestExperience(int nCommandId, int nParameters)
 {
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CExoString sPlotID;
     int nXP = 0;
 
-    if (!g_pAppBase->GetVirtualMachine()->StackPopString(&sPlotID))
+    if (!pVirtualMachine->StackPopString(&sPlotID))
     {
         return VM_ERROR_STACK_POP;
     }
@@ -29626,7 +29633,7 @@ int CVirtualMachineCommands::ExecuteCommandGetJournalQuestExperience(int nComman
     {
         EXOWARNING(FALSE, "No QuestXP.2DA file.");
     }
-    if (!g_pAppBase->GetVirtualMachine()->StackPushInteger(nXP))
+    if (!pVirtualMachine->StackPushInteger(nXP))
     {
         return VM_ERROR_STACK_PUSH;
     }
@@ -29679,9 +29686,10 @@ int CVirtualMachineCommands::ExecuteCommandGetItem(int nCommandId, int nParamete
     static int nItemIndex = 0;
     int nItemId = 0;
 
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     if (nCommandId == COMMAND_GET_FIRST_ITEM_IN_INVENTORY)
     {
-        if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidGameObject))
+        if (!pVirtualMachine->StackPopObject(&oidGameObject))
         {
             oidGameObject = OBJECT_INVALID;
             return VM_ERROR_STACK_POP;
@@ -29707,7 +29715,7 @@ int CVirtualMachineCommands::ExecuteCommandGetItem(int nCommandId, int nParamete
             nItemId = -1;
         }
     }
-    return g_pAppBase->GetVirtualMachine()->StackPushInteger(nItemId) ? 0 : VM_ERROR_STACK_PUSH;
+    return pVirtualMachine->StackPushInteger(nItemId) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
 // PC 0x0049DA10
@@ -29731,25 +29739,24 @@ int CVirtualMachineCommands::ExecuteCommandGetVar(int nCommandId, int nParameter
     }
     CExoString sType;
     g_pRules->m_p2DArrays->GetGlobalsTable()->GetCExoStringEntry(sName, 1, &sType);
-    CScriptVarTable* pVarTable = g_pAppBase->GetCampaign()->GetVarTable();
     switch (nCommandId)
     {
     case COMMAND_GET_GLOBAL_OBJECT:
         {
-            unsigned long oidValue = (pVarTable != NULL ? pVarTable->GetObjectA(nIndex, 0) : CObjectId(OBJECT_INVALID)).m_nId;
+            unsigned long oidValue = (g_pAppBase->GetCampaign()->GetVarTable() != NULL ? g_pAppBase->GetCampaign()->GetVarTable()->GetObjectA(nIndex, 0) : CObjectId(OBJECT_INVALID)).m_nId;
             bPushed = pVirtualMachine->StackPushObject(oidValue);
             VM_DEBUG_PRINTF((CExoString("GetGlobalObject called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->m_nCurrentScript].m_sName + " value " + CExoString((int)oidValue)).CStr());
         }
         break;
     case COMMAND_ZZ_HIDDEN_GET_GLOBAL_STRING:
-        sValue = pVarTable != NULL ? pVarTable->GetString(nIndex, 0) : CExoString("");
+        sValue = g_pAppBase->GetCampaign()->GetVarTable() != NULL ? g_pAppBase->GetCampaign()->GetVarTable()->GetString(nIndex, 0) : CExoString("");
         bPushed = pVirtualMachine->StackPushString(sValue);
         VM_DEBUG_PRINTF((CExoString("GetGlobalString called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->m_nCurrentScript].m_sName + " value " + sValue).CStr());
         break;
     case COMMAND_GET_GLOBAL_FLOAT:
-        if (pVarTable != NULL)
+        if (g_pAppBase->GetCampaign()->GetVarTable() != NULL)
         {
-            fValue = pVarTable->GetFloat(nIndex, 0);
+            fValue = g_pAppBase->GetCampaign()->GetVarTable()->GetFloat(nIndex, 0);
         }
         bPushed = pVirtualMachine->StackPushFloat(fValue);
         sValue.Format("%f", fValue);
@@ -29757,7 +29764,7 @@ int CVirtualMachineCommands::ExecuteCommandGetVar(int nCommandId, int nParameter
         break;
     case COMMAND_GET_GLOBAL_INT:
         {
-            int nValue = pVarTable != NULL ? pVarTable->GetInt(nIndex, 0) : 0;
+            int nValue = g_pAppBase->GetCampaign()->GetVarTable() != NULL ? g_pAppBase->GetCampaign()->GetVarTable()->GetInt(nIndex, 0) : 0;
             bPushed = pVirtualMachine->StackPushInteger(nValue);
             VM_DEBUG_PRINTF((CExoString("GetGlobalInt called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->m_nCurrentScript].m_sName + " value " + CExoString(nValue)).CStr());
         }
@@ -29765,9 +29772,9 @@ int CVirtualMachineCommands::ExecuteCommandGetVar(int nCommandId, int nParameter
     case COMMAND_ZZ_HIDDEN_GET_GLOBAL_LOCATION:
         {
             CScriptLocation cLocation;
-            if (pVarTable != NULL)
+            if (g_pAppBase->GetCampaign()->GetVarTable() != NULL)
             {
-                cLocation = pVarTable->GetLocation(nIndex, 0);
+                cLocation = g_pAppBase->GetCampaign()->GetVarTable()->GetLocation(nIndex, 0);
             }
             bPushed = pVirtualMachine->StackPushEngineStructure(STRUCTURE_LOCATION, &cLocation);
             VM_DEBUG_PRINTF((CExoString("GetGlobalLocation called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->m_nCurrentScript].m_sName + " value complex").CStr());
@@ -29777,7 +29784,7 @@ int CVirtualMachineCommands::ExecuteCommandGetVar(int nCommandId, int nParameter
         {
             int nBit = nIndex % 32;
             nIndex = (nIndex / 32) | 0x80000000;
-            int bValue = pVarTable != NULL && (pVarTable->GetInt(nIndex, 0) & (1 << nBit)) != 0;
+            int bValue = g_pAppBase->GetCampaign()->GetVarTable() != NULL && (g_pAppBase->GetCampaign()->GetVarTable()->GetInt(nIndex, 0) & (1 << nBit)) != 0;
             bPushed = pVirtualMachine->StackPushInteger(bValue);
             VM_DEBUG_PRINTF((CExoString("GetGlobalBoolean called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->m_nCurrentScript].m_sName + " value " + CExoString(bValue)).CStr());
         }
@@ -29843,7 +29850,6 @@ int CVirtualMachineCommands::ExecuteCommandRemoveFromAllCombatAreas(int nCommand
 int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameters)
 {
     CExoString sName;
-    CScriptVarTable* pVarTable = g_pAppBase->GetCampaign()->GetVarTable();
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CExoString sValue;
 
@@ -29868,9 +29874,9 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
             {
                 return VM_ERROR_STACK_POP;
             }
-            if (pVarTable != NULL)
+            if (g_pAppBase->GetCampaign()->GetVarTable() != NULL)
             {
-                pVarTable->SetObject(nIndex, 0, oidValue);
+                g_pAppBase->GetCampaign()->GetVarTable()->SetObject(nIndex, 0, oidValue);
                 VM_DEBUG_PRINTF((CExoString("SetGlobalObject called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->m_nCurrentScript].m_sName + " value " + CExoString((int)oidValue)).CStr());
             }
         }
@@ -29880,9 +29886,9 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
         {
             return VM_ERROR_STACK_POP;
         }
-        if (pVarTable != NULL)
+        if (g_pAppBase->GetCampaign()->GetVarTable() != NULL)
         {
-            pVarTable->SetString(nIndex, 0, sValue);
+            g_pAppBase->GetCampaign()->GetVarTable()->SetString(nIndex, 0, sValue);
             VM_DEBUG_PRINTF((CExoString("SetGlobalString called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->m_nCurrentScript].m_sName + " value " + sValue).CStr());
         }
         break;
@@ -29893,9 +29899,9 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
             {
                 return VM_ERROR_STACK_POP;
             }
-            if (pVarTable != NULL)
+            if (g_pAppBase->GetCampaign()->GetVarTable() != NULL)
             {
-                pVarTable->SetFloat(nIndex, 0, fValue);
+                g_pAppBase->GetCampaign()->GetVarTable()->SetFloat(nIndex, 0, fValue);
                 sValue.Format("%f", fValue);
                 VM_DEBUG_PRINTF((CExoString("SetGlobalFloat called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->m_nCurrentScript].m_sName + " value " + sValue).CStr());
             }
@@ -29908,9 +29914,9 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
             {
                 return VM_ERROR_STACK_POP;
             }
-            if (pVarTable != NULL)
+            if (g_pAppBase->GetCampaign()->GetVarTable() != NULL)
             {
-                pVarTable->SetInt(nIndex, 0, nValue);
+                g_pAppBase->GetCampaign()->GetVarTable()->SetInt(nIndex, 0, nValue);
                 VM_DEBUG_PRINTF((CExoString("SetGlobalInt called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->m_nCurrentScript].m_sName + " value " + CExoString(nValue)).CStr());
             }
         }
@@ -29922,9 +29928,9 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
             {
                 return VM_ERROR_STACK_POP;
             }
-            if (pVarTable != NULL)
+            if (g_pAppBase->GetCampaign()->GetVarTable() != NULL)
             {
-                pVarTable->SetLocation(nIndex, 0, *(CScriptLocation*)pLocation);
+                g_pAppBase->GetCampaign()->GetVarTable()->SetLocation(nIndex, 0, *(CScriptLocation*)pLocation);
                 VM_DEBUG_PRINTF((CExoString("SetGlobalLocation called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->m_nCurrentScript].m_sName + " value complex").CStr());
             }
             delete (CScriptLocation*)pLocation;
@@ -29937,11 +29943,11 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
             {
                 return VM_ERROR_STACK_POP;
             }
-            if (pVarTable != NULL)
+            if (g_pAppBase->GetCampaign()->GetVarTable() != NULL)
             {
                 int nBit = nIndex % 32;
                 nIndex = (nIndex / 32) | 0x80000000;
-                int nValue = pVarTable->GetInt(nIndex, 0);
+                int nValue = g_pAppBase->GetCampaign()->GetVarTable()->GetInt(nIndex, 0);
                 if (bValue)
                 {
                     nValue |= (1 << nBit);
@@ -29950,7 +29956,7 @@ int CVirtualMachineCommands::ExecuteCommandSetVar(int nCommandId, int nParameter
                 {
                     nValue &= ~(1 << nBit);
                 }
-                pVarTable->SetInt(nIndex, 0, nValue);
+                g_pAppBase->GetCampaign()->GetVarTable()->SetInt(nIndex, 0, nValue);
                 VM_DEBUG_PRINTF((CExoString("SetGlobalBoolean called on ") + sName + " from " + pVirtualMachine->m_aScripts[pVirtualMachine->m_nCurrentScript].m_sName + " value " + CExoString(bValue)).CStr());
             }
         }
@@ -30017,13 +30023,14 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatAreaTotalParticipants(int nC
 // PC 0x0049FD20
 int CVirtualMachineCommands::ExecuteCommandShowTutorial(int nCommandId, int nParameters)
 {
+    CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
     CExoString sConversation;
     int nType;
     int nStrRef;
 
-    if (g_pAppBase->GetVirtualMachine()->StackPopInteger(&nType) &&
-        g_pAppBase->GetVirtualMachine()->StackPopInteger(&nStrRef) &&
-        (nParameters <= 2 || g_pAppBase->GetVirtualMachine()->StackPopString(&sConversation)))
+    if (pVirtualMachine->StackPopInteger(&nType) &&
+        pVirtualMachine->StackPopInteger(&nStrRef) &&
+        (nParameters <= 2 || pVirtualMachine->StackPopString(&sConversation)))
     {
         CTutorial cTutorial;
         eTutorial nTutorial;

@@ -6339,7 +6339,7 @@ int CCampaign::ExportPlayer(CExoString& sFileName)
     sPath.Format("SCRATCH:\\%s\\", CAMPAIGN_INPROGRESS);
     CExoString sDirectory = g_pExoBase->GetExoAliasList()->ResolveFileName(sPath, 0xFFFF, FALSE);
     CreateDirectory(sDirectory.CStr(), NULL);
-    sFullName.Format("%s%s", sPath.CStr(), sFileName.CStr());
+    sFullName.Format("%s%s", sPath.CStr(), sFileName);
     if (!cGFF.CreateGFFFile(&cTopStruct, "SAV "))
     {
         return FALSE;

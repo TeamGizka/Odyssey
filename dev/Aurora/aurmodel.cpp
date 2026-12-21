@@ -657,8 +657,8 @@ void Part::GetWorld(Vector& vPosition, Quaternion& qOrientation)
         _mm_prefetch((char*)&pPart->m_pParent->m_vPosition, _MM_HINT_T0);
         if ((pPart->m_pNode->m_nNodeType & MdlNode::MDLNODE_GOB_ID) != MdlNode::MDLNODE_GOB_ID)
         {
-            vPosition = pPart->m_vPosition + pPart->m_qOrientation * (vPosition * pPart->m_fScale);
             qOrientation = pPart->m_qOrientation * qOrientation;
+            vPosition = pPart->m_vPosition + pPart->m_qOrientation * (vPosition * pPart->m_fScale);
         }
         pPart = pPart->m_pParent;
     } while (pPart != 0);
@@ -925,8 +925,8 @@ void Gob::SetColorShifting(Vector vColor, float fAlpha, int nFlags)
 // PC 0x0059F620
 void Gob::SetIllumination(Vector vColor, int nFlags)
 {
-    m_vIllumination = vColor;
     m_bIllumination = 1;
+    m_vIllumination = vColor;
     if (nFlags)
     {
         DoIDEvent(AURORA_EVENT_ILLUMINATION, 0);
@@ -1003,8 +1003,8 @@ void Gob::GetLooseBoundingBox(Vector& vMinimum, Vector& vMaximum)
             pStack[0].m_qOrientation = m_qOrientation * pRoot->m_qOrientation;
             pStack[0].m_vPosition = vPosition;
         }
-        pStack[0].m_pPart = pRoot;
         vMinimum = Vector(1e20f, 1e20f, 1e20f);
+        pStack[0].m_pPart = pRoot;
         vMaximum = Vector(-1e20f, -1e20f, -1e20f);
         do
         {
@@ -1169,8 +1169,8 @@ int PartCloth::GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRad
         fRadius = pNode->m_fSphereRadius;
         return 3;
     }
-    vMinimum = m_vMinimum;
     vMaximum = m_vMaximum;
+    vMinimum = m_vMinimum;
     return 2;
 }
 // PC 0x005A07F0
@@ -1483,7 +1483,7 @@ void MdlNodeDanglyBone::InternalPostProcess(int nPass, MdlNode* pRoot)
 // PC 0x005A1250
 void Gob::SetModAlpha(float fAlpha)
 {
-    if (fAlpha < 0.0f || fAlpha > 1.0f)
+    if (fAlpha < 0.0f || !(fAlpha <= 1.0f))
     {
         char sBuffer[256];
         safesprintf(sBuffer, 256, "Gameside is setting modalpha to invalid value %f.", fAlpha);
@@ -1537,10 +1537,7 @@ void CAurRenderOptions::GetCharacterFadeDistance(float* pfNear, float* pfFar)
 // PC 0x005A1490
 void CAurRenderOptions::SetCharacterFadeDistance(float fNear, float fFar)
 {
-    if (fNear < 0.0f)
-    {
-        fNear = 0.0f;
-    }
+    fNear = max(0.0f, fNear);
     if (fNear + 0.0001f > fFar)
     {
         fFar = fNear + 0.0001f;
@@ -1671,8 +1668,8 @@ Animation* MaxTree::AsAnimation()
 MdlNode::MdlNode(char* sName)
 {
     m_pParentNode = 0;
-    m_nNodeID = 0;
     m_nNodeType = MDL_NODE_HEADER;
+    m_nNodeID = 0;
     ++countnode;
     m_vPosition = Vector();
     m_qOrientation = Quaternion();
@@ -1839,8 +1836,8 @@ void MdlNodeCloth::GetVertexBuffer(unsigned int* pnBuffer, int* pnOffset)
     {
         unsigned long nBuffer;
         nBuffer = D3DRender::RequestPool(0, m_nVertexCount * m_pVertexData->m_anStride[0], 0x42, 0, &nBuffer);
-        int nOffset = m_pVertexData->m_anOffset[0];
         int nSize = m_nVertexCount * m_pVertexData->m_anStride[0];
+        int nOffset = m_pVertexData->m_anOffset[0];
         void* pSource = D3DRender::LockPool(m_pModel->AsModel()->m_pnVertexPools[1], nOffset, nSize, 0x10);
         void* pDest = D3DRender::LockPool(nBuffer, 0, 0, 0);
         memcpy(pDest, pSource, m_nVertexCount * m_pVertexData->m_anStride[0]);
@@ -1865,7 +1862,7 @@ Part* FindPart(Part* pPart, char* sName)
         return 0;
     if (stricmp(pPart->Name(), sName) == 0)
         return pPart;
-    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    for (unsigned int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
     {
         Part* pChild = pPart->m_lstChildren[i];
         Part* pFound = FindPart(pChild, sName);
@@ -2236,10 +2233,10 @@ int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fSca
                 nHit = 1;
                 aabb_hitinfo->ClearOutput();
                 aabb_hitinfo->m_vOutputNormal = face.m_vNormal;
-                aabb_hitinfo->m_nOutputMaterial = face.m_nSurfaceType;
                 aabb_hitinfo->m_nOutputType = nFace;
                 aabb_hitinfo->m_vOutputVector = vEnd;
                 aabb_hitinfo->m_vOutputPosition = vEnd;
+                aabb_hitinfo->m_nOutputMaterial = face.m_nSurfaceType;
             }
             return nHit;
         }
@@ -2384,8 +2381,8 @@ CAurPart* Part::HitCheck(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pIn
         fXZ = m_qOrientation.m_fZ * m_qOrientation.m_fX;
         fWX = m_qOrientation.m_fX * m_qOrientation.m_fW;
         fYZ = m_qOrientation.m_fZ * m_qOrientation.m_fY;
-        fWY = m_qOrientation.m_fY * m_qOrientation.m_fW;
         fWZ = m_qOrientation.m_fZ * m_qOrientation.m_fW;
+        fWY = m_qOrientation.m_fY * m_qOrientation.m_fW;
         vStart.m_fX = fStartX + 2.0f * ((fXZ - fWY) * fStartZ - (fZZ + fYY) * fStartX + (fWZ + fXY) * fStartY);
         vEnd.m_fX = fEndX + 2.0f * ((fXZ - fWY) * fEndZ - (fZZ + fYY) * fEndX + (fWZ + fXY) * fEndY);
         vStart.m_fY = fStartY + 2.0f * ((fXY - fWZ) * fStartX - (fZZ + fXX) * fStartY + (fYZ + fWX) * fStartZ);
@@ -2564,9 +2561,9 @@ void PartTriMesh::GetMinimumSphere(Vector& vPosition, float& fRadius)
 // PC 0x005A8A10
 int PartSetCanDownSample(Part* pPart, char bCanDownSample)
 {
-    int nChanged = 0;
     PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
     MdlNodeTriMesh* pMesh = pPart->m_pNode->AsMdlNodeTriMesh();
+    int nChanged = 0;
     if (pTriMesh != 0 && pMesh != 0)
     {
         CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial;
@@ -2741,8 +2738,8 @@ void Gob::SetOverrideAnimScale(float fScale)
 void PartDanglyBone::SetToDefaultPosition(const Vector& vPosition, const Quaternion& qOrientation)
 {
     MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
-    m_vBoneDirection = (qOrientation * pNode->m_qOrientation).xdir();
     m_qOrientation = pNode->m_qOrientation;
+    m_vBoneDirection = (qOrientation * pNode->m_qOrientation).xdir();
     SetupAnimationState(DANGLY_BONE_STATE_PHYSICAL, vPosition, qOrientation, false);
     Vector vEnd = qOrientation * pNode->m_vPosition + vPosition + m_vBoneDirection * pNode->m_fLength;
     Quaternion qWorld = qOrientation * pNode->m_qOrientation;
@@ -3910,8 +3907,8 @@ PartDanglyBone::PartDanglyBone(MdlNode* pNode)
     m_vPreviousPosition = Vector(0.0f, 0.0f, 0.0f);
     m_vLastPosition = Vector(0.0f, 0.0f, 0.0f);
     m_qLastOrientation = Quaternion();
-    m_fAngularSpeed = 0.0f;
     m_fTimeStep = 0.05f;
+    m_fAngularSpeed = 0.0f;
     m_nState = DANGLY_BONE_STATE_PHYSICAL;
 }
 // PC 0x005B0C50
@@ -4538,9 +4535,9 @@ MdlNode::~MdlNode()
 MdlNodeGob::MdlNodeGob(char* sName)
     : MdlNode(sName)
 {
-    m_vBillBoardAxis = Vector(0.0f, 0.0f, 0.0f);
     m_bMoveGob = 0;
     m_bBillBoardGob = 0;
+    m_vBillBoardAxis = Vector(0.0f, 0.0f, 0.0f);
     m_fAccuracyMultiplier = 1.0f;
     m_fFrictionMultiplier = 1.0f;
     m_fGravityMultiplier = 1.0f;

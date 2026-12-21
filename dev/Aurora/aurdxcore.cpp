@@ -2092,8 +2092,8 @@ void D3DRender::DrawGuiElement(bool bVertexColor, void* pVertices, int nVertices
         int nCount = nVertices * 3 / 2;
         for (i = 0; i < nCount; i++)
         {
-            float fX = pPosition[0];
             float fY = pPosition[1];
+            float fX = pPosition[0];
             pPosition[0] = fX * pWorld->m[0][0] + fY * pWorld->m[1][0] + pWorld->m[3][0];
             pPosition[1] = fX * pWorld->m[0][1] + fY * pWorld->m[1][1] + pWorld->m[3][1];
             pPosition[0] = ((float)nWidth * pPosition[0] + (float)nX - (float)nViewportX) / (float)nViewportWidth;
@@ -2207,7 +2207,7 @@ void D3DRender::CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex,
         pD3DTexture->GetSurfaceLevel(0, &pSurface);
         pSurface->LockRect(&lock, NULL, 0);
         pD3DTexture->GetLevelDesc(0, &desc);
-        memcpy(lock.pBits, pSubImage, lock.Pitch * desc.Height);
+        memcpy(lock.pBits, pSubImage, desc.Height * lock.Pitch);
         pSurface->UnlockRect();
         pSurface->Release();
     }
@@ -2222,10 +2222,10 @@ void D3DRender::CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex,
         pSurface->Release();
         if (bBumpMap)
         {
-            int nLevel = 1;
             int nMipWidth = nWidth / 2;
             int nMipHeight = nHeight / 2;
             Normal* pNormals = (Normal*)new unsigned char[nWidth * nHeight * 4];
+            int nLevel = 1;
             memcpy(pNormals, pSubImage, nWidth * nHeight * 4);
             int nSourceWidth = nWidth;
             int nSourceHeight = nHeight;
@@ -2242,8 +2242,8 @@ void D3DRender::CreateTexture(CAurTexture* pTexture, bool bSubImage, int nIndex,
                 CopyTextureToTextureMemory(pMipNormals, &mipLock, nMipWidth, nMipHeight, nFormat);
                 pSurface->UnlockRect();
                 pSurface->Release();
-                nSourceWidth = nMipWidth;
                 nSourceHeight = nMipHeight;
+                nSourceWidth = nMipWidth;
                 nMipWidth /= 2;
                 nMipHeight /= 2;
                 pNormals = pMipNormals;
@@ -3013,7 +3013,7 @@ void D3DRender::CopyTextureToTextureMemory(const void* pImage, D3DLOCKED_RECT* p
     else if (nFormat == Aurora::TEXTURE_FORMAT_BGRA)
     {
         const unsigned char* pSource = (const unsigned char*)pImage;
-        for (int y = 0; y < nHeight; y++)
+        for (unsigned int y = 0; y < nHeight; y++)
         {
             for (int x = 0; x < nWidth; x++)
             {

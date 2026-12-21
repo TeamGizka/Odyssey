@@ -145,11 +145,12 @@ int AurGUISetupViewport(int nX, int nY, int nWidth, int nHeight,
     short nViewportX = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_X] + (int)(nX * g_ScrXScale);
     short nViewportY = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y] + (int)(nY * g_ScrYScale);
     AurGUIGlobals::cm_nCurrentViewport++;
-    AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_X] = nViewportX;
-    AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y] = nViewportY;
-    AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_WIDTH] = (int)(nWidth * g_ScrXScale);
-    AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_HEIGHT] = (int)(nHeight * g_ScrYScale);
-    AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_SCISSOR] = bScissor;
+    short* pViewport = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport];
+    pViewport[VIEWPORT_X] = nViewportX;
+    pViewport[VIEWPORT_Y] = nViewportY;
+    pViewport[VIEWPORT_WIDTH] = (int)(nWidth * g_ScrXScale);
+    pViewport[VIEWPORT_HEIGHT] = (int)(nHeight * g_ScrYScale);
+    pViewport[VIEWPORT_SCISSOR] = bScissor;
     AurGUIGlobals::cm_fViewportAlpha[AurGUIGlobals::cm_nCurrentViewport] = fAlpha;
 
     if (!equal(vColor, Vector(-1.0f, -1.0f, -1.0f)))
@@ -183,7 +184,6 @@ int AurGUISetupViewport(int nX, int nY, int nWidth, int nHeight,
         aVertices[3].position[2] = 0.0f;
         D3DRender::DrawGuiElement(true, aVertices, 4, NULL, NULL, 0, NULL);
     }
-
     if (bScissor)
     {
         D3DRender::Clear(D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL);

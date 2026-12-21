@@ -132,8 +132,8 @@ void GenericController::GetKeyIndexAndAlpha(float fTime, MdlNodeAnim* pNode, int
 // PC 0x005FFB10
 void GenericController::GetQuaternionFromIndexLocation(int nIndex, MdlNodeAnim* pNode, Quaternion& qValue)
 {
-    float* pData = pNode->m_lControllerData.m_pList;
     int nType = m_nValueFormat & VALUE_TYPE_MASK;
+    float* pData = pNode->m_lControllerData.m_pList;
     if (nIndex < 0)
     {
         nIndex = 0;
@@ -1248,7 +1248,7 @@ int GenericController::GetWeightedFloatValue(unsigned char* pnWeights, MdlNodeAn
     GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, fAlpha);
 
     float fFrameValue;
-    if (fBlend >= 1.0f)
+    if (!(fBlend < 1.0f))
     {
         fFrameValue = pNode->m_lControllerData.m_pList[nFrameIndex];
     }
@@ -3002,10 +3002,7 @@ int PartDanglyBone::CollisionConstraint(Vector& vDirection, Vector& vNormal, flo
         {
             *pfAngle = 0.0f;
         }
-        else if (*pfAngle > 1.0f)
-        {
-            *pfAngle = 1.0f;
-        }
+        else *pfAngle = min(1.0f, *pfAngle);
     }
     else
     {
@@ -3040,8 +3037,8 @@ void LookAtAnimation::BuildAnimation()
     Part* pPart = m_pHeadPart;
     while (pPart->m_pParent != 0)
     {
-        pPart = pPart->m_pParent;
         MdlNodeAnim* pParent = new MdlNodeAnim("lookingParent");
+        pPart = pPart->m_pParent;
         pParent->m_lChildren.Add(pRoot);
         pParent->m_nNodeID = pPart->m_pNode->m_nNodeID;
         pRoot->m_pParentNode = pParent;

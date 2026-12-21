@@ -1147,8 +1147,8 @@ int CEffectListHandler::OnApplyEffectEffectOverTime(CGameObject* pObject, CGameE
                 C2DA* pEffectsOverTime = g_pRules->m_p2DArrays->Get2DA(TWODA_EFFECTSOVERTIME);
                 pEffectsOverTime->GetFLOATEntry(nRow, EFFECTSOVERTIME_COLUMN_DURATION, &fDuration);
                 pEffectsOverTime->GetFLOATEntry(nRow, EFFECTSOVERTIME_COLUMN_PERIOD, &fPeriod);
-                pEffect->m_fHeartbeatInterval = fPeriod;
                 pEffect->m_fDuration = fDuration;
+                pEffect->m_fHeartbeatInterval = fPeriod;
 
                 int n2DAEffect = 0;
                 pEffectsOverTime->GetINTEntry(nRow, EFFECTSOVERTIME_COLUMN_EFFECT, &n2DAEffect);
@@ -1403,10 +1403,10 @@ int CEffectListHandler::OnApplyEffectMultipleEffect(CGameObject* pObject, CGameE
     C2DA* pMultipleEffects = g_pRules->m_p2DArrays->Get2DA(TWODA_MULTIPLEEFFECTS);
     int nRow = pEffect->m_nRowIndex;
     unsigned int nFloatyID = 0;
-    BOOL bTimed = FALSE;
-    float fOverrideDuration = 0.0f;
-    BOOL bShowFloaty = CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->GetId()) || pCreature->GetIsSelectedHenchman();
     int nFloatyStrRef = 0;
+    BOOL bShowFloaty = CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->GetId()) || pCreature->GetIsSelectedHenchman();
+    float fOverrideDuration = 0.0f;
+    BOOL bTimed = FALSE;
     pMultipleEffects->GetINTEntry(nRow, "FloatyStrRef", &nFloatyStrRef);
     if (bShowFloaty)
     {
@@ -1876,8 +1876,8 @@ int CEffectListHandler::OnApplyEffectKnockback(CGameObject* pObject, CGameEffect
                         pInfo->m_oidKnockbackSource = pEffect->m_oidCreator;
                     }
                     int nGetUpAnimation = -1;
-                    int nLandAnimation = -1;
                     int bMove = 0;
+                    int nLandAnimation = -1;
                     float fDistance = 0.0f;
                     float fSpeed = 0.0f;
                     int nGetUpType = GETUP_TYPE_BACK;
@@ -4520,7 +4520,7 @@ int CEffectListHandler::OnRemoveEffectEvade(CGameObject* pObject, CGameEffect* p
                     float fTeleportDistance = 0.0f;
                     g_pRules->m_p2DArrays->Get2DA(TWODA_EVADE)->GetFLOATEntry(pEffect->m_nRowIndex, "TeleportDistance", &fTeleportDistance);
                     Vector vDistance = pTarget->GetCGameObject_Positional()->m_vPosition - pCreature->m_cPositional.m_vPosition;
-                    if (fTeleportDistance * fTeleportDistance < vDistance * vDistance)
+                    if (vDistance * vDistance > fTeleportDistance * fTeleportDistance)
                     {
                         pCreature->SetPositionFar(pTarget->GetCGameObject_Positional()->m_vPosition, TRUE);
                     }
@@ -5946,10 +5946,10 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
         return DELETE_EFFECT;
     }
     C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_STATMODIFY);
+    int bScaled = 0;
     int nRow = pEffect->m_nRowIndex;
     CCreature* pCreature = pObject->AsCCreature();
     int bUnblockable = (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL) != 0;
-    int bScaled = 0;
     pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_SCALED, &bScaled);
     int bDamage = 0;
     pTable->GetINTEntry(nRow, STATMODIFY_COLUMN_DAMAGE, &bDamage);
@@ -6056,8 +6056,8 @@ int CEffectListHandler::OnApplyEffectStatModify(CGameObject* pObject, CGameEffec
                     }
                     if (pMove && pMove->m_nReactionAnim > 0)
                     {
-                        nAnimation = pMove->m_nReactionAnim;
                         nType = 1;
+                        nAnimation = pMove->m_nReactionAnim;
                         pMove->m_bReactionPlayed = TRUE;
                     }
                     else
@@ -6109,7 +6109,7 @@ int CEffectListHandler::OnApplyEffectTimeStop(CGameObject* pObject, CGameEffect*
         int nRow = pEffect->m_nRowIndex;
         float fTimeFactor = 0.0f;
         g_pRules->m_p2DArrays->Get2DA(TWODA_DEBILITATION)->GetFLOATEntry(nRow, "TimeFactor", &fTimeFactor);
-        if (fTimeFactor <= 0.0f)
+        if (!(fTimeFactor > 0.0f))
         {
             return nResult;
         }
