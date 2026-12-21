@@ -87,7 +87,7 @@ static void CutsceneCameraScriptEvent(CAurObject* pObject, char* sEvent, void* p
 extern unsigned __int64 g_nCurrentUpdate;
 
 // The most recent save of the player
-CExoString CCampaign::mruSave;
+CExoString CCampaign::mruSave("");
 
 // Set while the player turns into a henchman and back
 int g_bInHenchmanPolymorph = FALSE;

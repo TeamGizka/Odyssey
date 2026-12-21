@@ -74,8 +74,8 @@ HDC hDC;
 HINSTANCE g_hInstance;
 bool g_bReInitializing;
 int entertext;
-int MouseY;
-int MouseX;
+int MouseX = g_nScreenWidth >> 1;
+int MouseY = g_nScreenHeight >> 1;
 int aurlite;
 
 class Binding

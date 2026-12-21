@@ -114,7 +114,7 @@ int g_bDrawThisFrame = 1;
 bool g_LogRenderPathsNextFrame = false;
 bool g_ShuttingDown = false;
 unsigned __int64 g_nCurrentUpdate = 0;
-CExoString g_strArtOverrideINI;
+CExoString g_strArtOverrideINI("HD0:art");
 HANDLE hMutex = NULL;
 HINSTANCE g_hInst = NULL;
 
