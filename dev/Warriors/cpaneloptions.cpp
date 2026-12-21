@@ -73,13 +73,19 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
 
     if (pManager->AsWarriorsManager()->IsGameSceneSaved())
     {
-        CGuiPanel* pPanel = pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR);
+        CManagerWarriors* pWarriorsManager = pManager->AsWarriorsManager();
+        CGuiPanel* pPanel = pWarriorsManager->GetPanel(PANEL_HELP_BAR);
         pPanel->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }
-    else if (pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR) == NULL)
+    else
     {
-        pManager->AsWarriorsManager()->NewPanel(PANEL_HELP_BAR, 0);
-        pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR)->SetAlpha(0.0f);
+        CManagerWarriors* pWarriorsManager = pManager->AsWarriorsManager();
+        if (pWarriorsManager->GetPanel(PANEL_HELP_BAR) == NULL)
+        {
+            pManager->AsWarriorsManager()->NewPanel(PANEL_HELP_BAR, 0);
+            pWarriorsManager = pManager->AsWarriorsManager();
+            pWarriorsManager->GetPanel(PANEL_HELP_BAR)->SetAlpha(0.0f);
+        }
     }
 
     AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelOptions::OnBackButton);
@@ -90,17 +96,17 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
         InitControl(m_lblTitle, "TitleLabel", TRUE);
     }
 
-    if (E3 == BUILDTYPE_E3)
-    {
-        m_pBackground->m_cParams.SetFillImage("ui_mm_optbke3");
-    }
-    else
+    if (E3 != BUILDTYPE_E3)
     {
         InitControl(m_lblDescription, "OptionsDescLabel", TRUE);
         InitControl(m_lbOptions, "OptionsListBox", TRUE);
-        m_lbOptions.m_bLooping = FALSE;
+        m_lbOptions.SetActivateSelection(FALSE);
         InitControl(m_lblLegend, "Llegend", TRUE);
         InitControl(m_lblOptions, "Lopt", TRUE);
+    }
+    else
+    {
+        m_pBackground->m_cParams.SetFillImage("ui_mm_optbke3");
     }
     StopLoadFromLayout();
 
@@ -109,10 +115,11 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
         SetActiveControl(&m_lbOptions, FALSE);
         cExtent = m_lbOptions.m_cItemExtent;
         CGuiControl* pProto = m_lbOptions.m_pProtoItem;
-        lButtons.SetSize(NUM_OPTIONS_BUTTONS_SHOWN);
+        unsigned int nButtons = NUM_OPTIONS_BUTTONS_SHOWN;
+        lButtons.SetSize(nButtons);
 
-        int nButton = 0;
-        for (int nOption = 0; nButton < NUM_OPTIONS_BUTTONS_SHOWN; nOption++)
+        unsigned int nButton = 0;
+        for (int nOption = 0; nButton < nButtons; nOption++)
         {
             unsigned int nStrRef = aButtonStrRefOptions[nOption];
             if (nStrRef == 0x67D4 && !g_pAppBase->GetGuiManager()->IsGameSceneSaved() &&
@@ -133,13 +140,13 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
             pButton->SetExtent(cExtent);
             if (Kiosk)
             {
-                if (aButtonStrRefOptions[nOption] == 0x67D4)
+                if (aButtonStrRefOptions[nOption] != 0x67D4)
                 {
-                    pButton->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptions::OnSelectButton);
+                    pButton->m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
                 }
                 else
                 {
-                    pButton->m_cEventScheduler.AddEventFade(1.0f, 0.3f, 1.0f, 0.0f, 0.0f, GUI_EVENT_TYPE_APPEND);
+                    pButton->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptions::OnSelectButton);
                 }
                 pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptions::OnControlSelect);
             }
@@ -149,7 +156,7 @@ CPanelOptions::CPanelOptions(CManagerWarriors* pManager)
                 pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptions::OnControlSelect);
                 pButton->AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptions::OnSelectButton);
             }
-            pButton->m_cText.m_cParams.SetAlignment((pButton->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
+            pButton->m_cText.SetAlignment((pButton->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
             lButtons[nButton] = pButton;
             nButton++;
             if (E3 == BUILDTYPE_E3 && aButtonStrRefOptions[nOption] != 0x67D4)
@@ -284,7 +291,6 @@ void CPanelOptions::OnListDown(CGuiControl* pControl, long nParam)
         }
     }
 }
-
 
 const unsigned int CPanelOptionsAudio::aButtonStrRefLabels[NUM_AUDIO_OPTIONS] =
 {
@@ -504,12 +510,6 @@ const unsigned int CPanelOptionsAudio::aButtonStrRefDescriptions[NUM_AUDIO_OPTIO
 //
 //
 //
-//
-//
-//
-//
-//
-//
 // PC 0x00573240
 void CPanelOptions::OnSelectButton(CGuiControl* pControl, long nParam)
 {
@@ -517,9 +517,9 @@ void CPanelOptions::OnSelectButton(CGuiControl* pControl, long nParam)
     {
         if (pControl->AsButton() != NULL)
         {
+            unsigned int nStrRef = ((CGuiButton*)pControl)->m_cText.m_cParams.m_nStrRef;
             int bClosePanel = !g_pAppBase->GetGuiManager()->IsGameSceneSaved();
-            switch (((CGuiButton*)pControl)->m_cText.m_cParams.m_nStrRef)
-
+            switch (nStrRef)
             {
                 case 0x84:
                     if (E3 != 1)
@@ -589,16 +589,16 @@ void CPanelOptions::OnSelectButton(CGuiControl* pControl, long nParam)
                         {
                             pConfirm->SetTextLabel(0xA67C);
                         }
-
                         pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptions::OnQuitConfirmation);
                         pConfirm->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelOptions::OnQuitConfirmation);
                         pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptions::OnQuitConfirmation);
                     }
                     else
                     {
-                        // the show builds quit through their own panel
                         m_pManager->AsWarriorsManager()->NewPanel(PANEL_E3_QUIT_GAME, 0);
-                        m_pManager->AsWarriorsManager()->GetPanel(PANEL_E3_QUIT_GAME)->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptions::OnQuitConfirmation);
+                        CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
+                        CGuiPanel* pQuitPanel = pWarriorsManager->GetPanel(PANEL_E3_QUIT_GAME);
+                        pQuitPanel->AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptions::OnQuitConfirmation);
                     }
                     break;
 
@@ -704,17 +704,15 @@ CPanelOptionsAudio::CPanelOptionsAudio(CManagerWarriors* pManager)
     m_btnDefault.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnResetSlider);
     m_btnDefault.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnResetSlider);
     m_btnDefault.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnEnter);
-    m_lblArrowLeft.m_bIgnoreMouse = FALSE;
-    m_lblArrowLeft.m_bMouseClicks = TRUE;
+    m_lblArrowLeft.SetMouseFlags(FALSE, TRUE);
     m_lblArrowLeft.SetEnabledFlag(FALSE);
     m_lblArrowLeft.AddEvent(GUIEVENT_NONE, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnLeft);
     m_lblArrowLeft.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnEnter);
-    m_lblArrowRight.m_bIgnoreMouse = FALSE;
-    m_lblArrowRight.m_bMouseClicks = TRUE;
+    m_lblArrowRight.SetMouseFlags(FALSE, TRUE);
     m_lblArrowRight.SetEnabledFlag(FALSE);
     m_lblArrowRight.AddEvent(GUIEVENT_NONE, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnRight);
     m_lblArrowRight.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnEnter);
-    m_lbLabels.m_bLooping = FALSE;
+    m_lbLabels.SetActivateSelection(FALSE);
     AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnListUp);
     AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnListDown);
     AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelOptionsAudio::OnLeft);
@@ -732,12 +730,13 @@ CPanelOptionsAudio::CPanelOptionsAudio(CManagerWarriors* pManager)
     cSliderExtent = m_lbSliders.m_cItemExtent;
     CGuiControl* pSliderProto = m_lbSliders.m_pProtoItem;
     int nPadding = m_lbSliders.m_nPadding;
-    lLabels.SetSize(NUM_AUDIO_OPTIONS);
-    lSliders.SetSize(NUM_AUDIO_OPTIONS);
+    unsigned int nOptions = NUM_AUDIO_OPTIONS;
+    lLabels.SetSize(nOptions);
+    lSliders.SetSize(nOptions);
 
-    for (int nIndex = 0; nIndex < NUM_AUDIO_OPTIONS; nIndex++)
+    for (unsigned int nIndex = 0; nIndex < nOptions; nIndex++)
     {
-        CGuiLabel* pLabel = new CGuiLabelHilight();
+        CGuiLabelHilight* pLabel = new CGuiLabelHilight();
         CGuiSlider* pSlider;
         if (aButtonStrRefLabels[nIndex] == 0x1FBFF)
         {
@@ -747,8 +746,8 @@ CPanelOptionsAudio::CPanelOptionsAudio(CManagerWarriors* pManager)
         {
             pSlider = new CGuiSlider();
         }
-        pLabel->Initialize(cLabelExtent, (CGuiLabel*)pLabelProto);
-        pLabel->m_cText.m_cParams.SetAlignment((pLabel->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
+        pLabel->Initialize(cLabelExtent, (CGuiLabelHilight*)pLabelProto);
+        pLabel->m_cText.SetAlignment((pLabel->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
         if (pSlider != NULL)
         {
             pSlider->Initialize(cSliderExtent, (CGuiSlider*)pSliderProto);
@@ -762,13 +761,13 @@ CPanelOptionsAudio::CPanelOptionsAudio(CManagerWarriors* pManager)
                     pSlider->SetCurValue(g_pAppBase->GetGameOptions()->GetMusicVolume());
                     break;
                 case 0x89:
-                    pSlider->SetCurValue(g_pAppBase->GetGameOptions()->m_nMovieVolume);
+                    pSlider->SetCurValue(g_pAppBase->GetGameOptions()->GetMovieVolume());
                     break;
                 case 0x8A:
                     pSlider->SetCurValue(g_pAppBase->GetGameOptions()->GetVoiceVolume());
                     break;
             }
-            sValue = CExoString(pSlider->m_nCurValue * 100 / 100);
+            sValue = pSlider->m_nCurValue * 100 / 100;
             g_pExoBase->GetTlkTable()->SetCustomToken(0, sValue);
         }
         else if (aButtonStrRefLabels[nIndex] == 0x1FBFF)
@@ -803,6 +802,8 @@ CPanelOptionsAudio::CPanelOptionsAudio(CManagerWarriors* pManager)
     m_lbLabels.SetSelectedControl(0, FALSE);
 }
 
+//
+//
 // PC 0x00574BB0
 void CPanelOptionsAudio::OnBackButton(CGuiControl* pControl, long nParam)
 {
@@ -822,57 +823,55 @@ void CPanelOptionsAudio::OnEnter(CGuiControl* pControl, long nParam)
         m_lblArrowLeft.m_bEnabled = FALSE;
         m_lblArrowRight.m_bEnabled = FALSE;
         m_lbSliders.SetSelectedControl(-1, FALSE);
-        return;
-    }
-    if (pControl == &m_btnCancel)
+        } else if (pControl == &m_btnCancel)
     {
         m_lblDescription.m_cText.m_cParams.SetStrRef(0x1FC2F);
         m_lblArrowLeft.m_bEnabled = FALSE;
         m_lblArrowRight.m_bEnabled = FALSE;
         m_lbSliders.SetSelectedControl(-1, FALSE);
-        return;
-    }
-    if (pControl == &m_btnDefault)
+        } else if (pControl == &m_btnDefault)
     {
         m_lblDescription.m_cText.m_cParams.SetStrRef(0x1FC43);
         m_lblArrowLeft.m_bEnabled = FALSE;
         m_lblArrowRight.m_bEnabled = FALSE;
         m_lbSliders.SetSelectedControl(-1, FALSE);
-        return;
-    }
-
-    CGuiListBox* pList;
-    if (pControl->AsListBox() != NULL)
-    {
-        pList = pControl->AsListBox();
     }
     else
     {
-        pList = pControl->m_pParent->AsCGuiListBox();
-    }
-    CGuiListBox* pOther = (pList == &m_lbLabels) ? &m_lbSliders : &m_lbLabels;
-    int nSelected = pList->m_nSelectedItem;
-    pOther->SetSelectedControl(nSelected, FALSE);
-    SetActiveControl(&m_lbLabels, FALSE);
-    if (pControl->AsLabelHilight() != NULL)
-    {
-        m_lblDescription.m_cText.m_cParams.SetStrRef(aButtonStrRefDescriptions[nSelected]);
-        CGuiExtent cExtent = m_lblArrowLeft.m_cExtent;
-        CGuiExtent cSliderExtent = m_lbSliders.GetControl(nSelected)->m_cExtent;
-        cSliderExtent.m_nLeft += m_lbSliders.m_cExtent.m_nLeft;
-        cSliderExtent.m_nTop += m_lbSliders.m_cExtent.m_nTop;
-        cExtent.m_nLeft = cSliderExtent.m_nLeft - cExtent.m_nWidth;
-        cExtent.m_nTop = cSliderExtent.m_nTop;
-        CGuiLabel* pArrow = &m_lblArrowLeft;
-        pArrow->SetExtent(cExtent);
-        pArrow->m_bEnabled = TRUE;
-        cExtent.m_nLeft = cSliderExtent.m_nLeft + cSliderExtent.m_nWidth;
-        pArrow = &m_lblArrowRight;
-        pArrow->SetExtent(cExtent);
-        pArrow->m_bEnabled = TRUE;
+        CGuiListBox* pList;
+        if (pControl->AsListBox() != NULL)
+        {
+            pList = pControl->AsListBox();
+        }
+        else
+        {
+            pList = pControl->m_pParent->AsCGuiListBox();
+        }
+        CGuiListBox* pOther = (pList == &m_lbLabels) ? &m_lbSliders : &m_lbLabels;
+        int nSelected = pList->m_nSelectedItem;
+        pOther->SetSelectedControl(nSelected, FALSE);
+        SetActiveControl(&m_lbLabels, FALSE);
+        if (pControl->AsLabelHilight() != NULL)
+        {
+            m_lblDescription.m_cText.m_cParams.SetStrRef(aButtonStrRefDescriptions[nSelected]);
+            CGuiExtent cExtent = m_lblArrowLeft.m_cExtent;
+            CGuiExtent cSliderExtent = m_lbSliders.GetControl(nSelected)->m_cExtent;
+            cSliderExtent.m_nLeft += m_lbSliders.m_cExtent.m_nLeft;
+            cSliderExtent.m_nTop += m_lbSliders.m_cExtent.m_nTop;
+            cExtent.m_nLeft = cSliderExtent.m_nLeft - cExtent.m_nWidth;
+            cExtent.m_nTop = cSliderExtent.m_nTop;
+            CGuiLabel* pArrow = &m_lblArrowLeft;
+            pArrow->SetExtent(cExtent);
+            pArrow->m_bEnabled = TRUE;
+            cExtent.m_nLeft = cSliderExtent.m_nLeft + cSliderExtent.m_nWidth;
+            pArrow = &m_lblArrowRight;
+            pArrow->SetExtent(cExtent);
+            pArrow->m_bEnabled = TRUE;
+        }
     }
 }
 
+//
 // PC 0x005736A0
 void CPanelOptionsAudio::OnCancelButton(CGuiControl* pControl, long nParam)
 {
@@ -1365,6 +1364,7 @@ void CPanelOptionsAudio::OnScrollVal(CGuiControl* pControl, long nParam)
 //
 //
 //
+//
 // PC 0x00570AB0
 void CPanelOptionsAudio::AdjustSlider(int nAmount, CGuiControl* pLabelControl, CGuiControl* pSliderControl)
 {
@@ -1382,8 +1382,8 @@ void CPanelOptionsAudio::AdjustSlider(int nAmount, CGuiControl* pLabelControl, C
             }
         }
         EXOASSERT(nIndex < m_lbSliders.GetNumItems());
-        pSlider->SetCurValue(pSlider->m_nCurValue + nAmount);
-        sValue = CExoString(pSlider->m_nCurValue * 100 / 100);
+        pSlider->SetCurValue(pSlider->GetCurValue() + nAmount);
+        sValue = pSlider->m_nCurValue * 100 / 100;
         g_pExoBase->GetTlkTable()->SetCustomToken(0, sValue);
         pLabel->m_cText.m_cParams.SetStrRef(aButtonStrRefLabels[nIndex]);
         switch (pLabel->m_cText.m_cParams.m_nStrRef)
@@ -1391,11 +1391,11 @@ void CPanelOptionsAudio::AdjustSlider(int nAmount, CGuiControl* pLabelControl, C
             case 0x87:
                 g_pExoSound->SetSoundFXVolume((float)pSlider->GetCurValue() / 100.0f);
                 break;
-            case 0x88:
-                g_pExoSound->SetMusicVolume((float)pSlider->GetCurValue() / 100.0f);
-                break;
             case 0x89:
                 g_pExoSound->SetSliderVolume((float)pSlider->GetCurValue() / 100.0f);
+                break;
+            case 0x88:
+                g_pExoSound->SetMusicVolume((float)pSlider->GetCurValue() / 100.0f);
                 break;
             case 0x8A:
                 g_pExoSound->SetVoiceVolume((float)pSlider->GetCurValue() / 100.0f);
@@ -1941,17 +1941,11 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
     InitControl(m_lblLegend, "LabelLegend", TRUE);
     InitControl(m_lblArrowLeft, "ArrowLeft", TRUE);
     InitControl(m_lblArrowRight, "ArrowRight", TRUE);
-    m_lblArrowLeft.m_bIgnoreMouse = FALSE;
-    m_lblArrowLeft.m_bMouseClicks = TRUE;
-    m_lblArrowLeft.m_bIgnoreMouse = FALSE;
-    m_lblArrowLeft.m_bHilightOnOver = TRUE;
-    m_lblArrowLeft.m_bSelectable = FALSE;
+    m_lblArrowLeft.SetMouseFlags(FALSE, TRUE);
+    m_lblArrowLeft.SetHilightFlags(FALSE, TRUE, FALSE);
     m_lblArrowLeft.AddEvent(GUIEVENT_NONE, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnLeft);
-    m_lblArrowRight.m_bIgnoreMouse = FALSE;
-    m_lblArrowRight.m_bMouseClicks = TRUE;
-    m_lblArrowRight.m_bIgnoreMouse = FALSE;
-    m_lblArrowRight.m_bHilightOnOver = TRUE;
-    m_lblArrowRight.m_bSelectable = FALSE;
+    m_lblArrowRight.SetMouseFlags(FALSE, TRUE);
+    m_lblArrowRight.SetHilightFlags(FALSE, TRUE, FALSE);
     m_lblArrowRight.AddEvent(GUIEVENT_NONE, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnRight);
     m_sldBright.AddEvent(GUIEVENT_SLIDER_CHANGED, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnScrollVal);
     m_sldBright.AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelOptionsVideo::OnLeft);
@@ -1964,8 +1958,8 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
     for (int nScreen = 0; nScreen < NUM_VIDEO_SCREENS; nScreen++)
     {
         CExoString sName(sScreen);
-        sName = sName + CExoString(nScreen + 1);
-        InitControl(m_lScreens.element[nScreen], sName, TRUE);
+        sName = sName + (nScreen + 1);
+        InitControl(m_lScreens[nScreen], sName, TRUE);
     }
     StopLoadFromLayout();
 
@@ -1978,8 +1972,8 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
     lLabels.SetSize(NUM_VIDEO_OPTIONS);
     lToggles.SetSize(NUM_VIDEO_OPTIONS - 1);
 
-    CGuiLabel* pLabel = new CGuiLabelHilight();
-    pLabel->Initialize(cLabelExtent, (CGuiLabel*)pLabelProto);
+    CGuiLabelHilight* pLabel = new CGuiLabelHilight();
+    pLabel->Initialize(cLabelExtent, (CGuiLabelHilight*)pLabelProto);
     pLabel->m_cText.m_cParams.SetStrRef(aButtonStrRefLabels[0]);
     cLabelExtent.m_nHeight = 25;
     pLabel->SetExtent(cLabelExtent);
@@ -1992,9 +1986,9 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
     m_btnCancel.SetMoveToControl(2, pLabel);
     m_btnDefault.SetMoveToControl(0, pLabel);
     m_btnDefault.SetMoveToControl(2, pLabel);
-    pLabel->m_cText.m_cParams.SetAlignment((pLabel->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
+    pLabel->m_cText.SetAlignment((pLabel->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
     lLabels[0] = pLabel;
-    if (lToggles.num > 0)
+    if ((unsigned int)lToggles.num > 0)
     {
         CGuiButtonToggle* pToggle = new CGuiButtonToggle();
         pToggle->Initialize(cToggleExtent, (CGuiButtonToggle*)pToggleProto);
@@ -2008,7 +2002,8 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
     m_lbToggle.AddControls(lToggles, TRUE, FALSE, FALSE, TRUE);
 
     CGuiExtent cSliderExtent;
-    for (int nIndex = 0; nIndex < m_lbLabels.GetNumItems(); nIndex++)
+    int nItems = m_lbLabels.GetNumItems();
+            for (int nIndex = 0; nIndex < nItems; nIndex++)
     {
         CGuiLabel* pItem = m_lbLabels.GetControl(nIndex)->AsLabel();
         if (pItem != NULL && pItem->m_cText.m_cParams.m_nStrRef == aButtonStrRefLabels[0])
@@ -2038,6 +2033,11 @@ CPanelOptionsVideo::CPanelOptionsVideo(CManagerWarriors* pManager)
     InitScreensSetup();
 }
 
+//
+//
+//
+//
+//
 // PC 0x00573780
 void CPanelOptionsVideo::OnSaveAndExit(CGuiControl* pControl, long nParam)
 {
@@ -2057,27 +2057,19 @@ void CPanelOptionsVideo::OnControlSelect(CGuiControl* pControl, long nParam)
     {
         m_lblDescription.m_cText.m_cParams.SetStrRef(aButtonStrRefDescriptions[m_lbLabels.m_nSelectedItem]);
         SetActiveControl(&m_lbLabels, FALSE);
-        return;
-    }
-    if (pControl == &m_btnAccept)
+        } else if (pControl == &m_btnAccept)
     {
         m_lblDescription.m_cText.m_cParams.SetStrRef(0x1FC42);
         m_lbLabels.SetSelectedControl(-1, FALSE);
-        return;
-    }
-    if (pControl == &m_btnCancel)
+        } else if (pControl == &m_btnCancel)
     {
         m_lblDescription.m_cText.m_cParams.SetStrRef(0x1FC2F);
         m_lbLabels.SetSelectedControl(-1, FALSE);
-        return;
-    }
-    if (pControl == &m_btnDefault)
+        } else if (pControl == &m_btnDefault)
     {
         m_lblDescription.m_cText.m_cParams.SetStrRef(0x1FC43);
         m_lbLabels.SetSelectedControl(-1, FALSE);
-        return;
-    }
-    if (pControl->AsSlider() != NULL || pControl == &m_lblArrowLeft || pControl == &m_lblArrowRight)
+        } else if (pControl->AsSlider() != NULL || pControl == &m_lblArrowLeft || pControl == &m_lblArrowRight)
     {
         m_lblDescription.m_cText.m_cParams.SetStrRef(aButtonStrRefDescriptions[0]);
         m_lbLabels.SetSelectedControl(0, FALSE);
@@ -2085,6 +2077,14 @@ void CPanelOptionsVideo::OnControlSelect(CGuiControl* pControl, long nParam)
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00573750
 void CPanelOptionsVideo::OnBackButton(CGuiControl* pControl, long nParam)
 {
@@ -3081,20 +3081,18 @@ CPanelOptionsDifficulty::CPanelOptionsDifficulty(CManagerWarriors* pManager)
     m_btnDefault.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnX);
     m_btnDefault.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnEnter);
     m_btnDefault.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnExit);
-    m_lblArrowLeft.m_bIgnoreMouse = FALSE;
-    m_lblArrowLeft.m_bMouseClicks = TRUE;
+    m_lblArrowLeft.SetMouseFlags(FALSE, TRUE);
     m_lblArrowLeft.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnLeft);
-    m_lblArrowLeft.m_bEnabled = FALSE;
-    m_lblArrowRight.m_bIgnoreMouse = FALSE;
-    m_lblArrowRight.m_bMouseClicks = TRUE;
+    m_lblArrowLeft.SetEnabledFlag(FALSE);
+    m_lblArrowRight.SetMouseFlags(FALSE, TRUE);
     m_lblArrowRight.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnRight);
-    m_lblArrowRight.m_bEnabled = FALSE;
+    m_lblArrowRight.SetEnabledFlag(FALSE);
     AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnListUp);
     AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnListDown);
     AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnLeft);
     AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnRight);
     AddEvent(GUIEVENT_MOUSE_WHEEL, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnMouseWheel);
-    CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
+    CManagerWarriors* pWarriorsManager = pManager->AsWarriorsManager();
     CGuiPanel* pHelpBar = pWarriorsManager->GetPanel(PANEL_HELP_BAR);
     pHelpBar->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
     InitControl(m_lblTitle, "TitleLabel", TRUE);
@@ -3102,8 +3100,8 @@ CPanelOptionsDifficulty::CPanelOptionsDifficulty(CManagerWarriors* pManager)
     InitControl(m_lbDifficulty, "ListBoxDiff", TRUE);
     InitControl(m_lblDescription, "LabelDesc", TRUE);
     InitControl(m_lblLegend, "LabelLegend", TRUE);
-    m_lbLabels.m_bLooping = FALSE;
-    m_lbDifficulty.m_bLooping = FALSE;
+    m_lbLabels.SetActivateSelection(FALSE);
+    m_lbDifficulty.SetActivateSelection(FALSE);
     if (m_bDifficultyLocked || (g_pAppBase->m_bJadeMasterMode && !m_bDebugJadeMaster))
     {
         m_btnAccept.m_cText.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
@@ -3115,21 +3113,18 @@ CPanelOptionsDifficulty::CPanelOptionsDifficulty(CManagerWarriors* pManager)
     CGuiControl* pLabelProto = m_lbLabels.m_pProtoItem;
     cSettingExtent = m_lbDifficulty.m_cItemExtent;
     CGuiControl* pSettingProto = m_lbDifficulty.m_pProtoItem;
-    lLabels.SetSize(NUM_DIFFICULTY_OPTIONS);
-    lSettings.SetSize(NUM_DIFFICULTY_OPTIONS);
-
-    int nIndex = 0;
-    do
+    unsigned int nOptions = NUM_DIFFICULTY_OPTIONS;
+    lLabels.SetSize(nOptions);
+    lSettings.SetSize(nOptions);
+    for (unsigned int nIndex = 0; nIndex < nOptions; nIndex++)
     {
-        CGuiLabel* pLabel = new CGuiLabelHilight();
+        CGuiLabelHilight* pLabel = new CGuiLabelHilight();
         CGuiLabel* pSetting = new CGuiLabel();
-        pLabel->Initialize(cLabelExtent, (CGuiLabel*)pLabelProto);
+        pLabel->Initialize(cLabelExtent, (CGuiLabelHilight*)pLabelProto);
         pSetting->Initialize(cSettingExtent, (CGuiLabel*)pSettingProto);
-        pSetting->m_bHilightOnOver = TRUE;
-        pSetting->m_bIgnoreMouse = FALSE;
-        pSetting->m_bSelectable = FALSE;
+        pSetting->SetHilightFlags(FALSE, TRUE, FALSE);
         pSetting->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnEnter);
-        unsigned int nSetting = 0;
+        int nSetting = 0;
         switch (aButtonStrRefLabels[nIndex])
         {
             case 0x9B:
@@ -3150,14 +3145,7 @@ CPanelOptionsDifficulty::CPanelOptionsDifficulty(CManagerWarriors* pManager)
         {
             if (!m_bDebugJadeMaster)
             {
-                if (nSetting == 3)
-                {
-                    if (!g_pAppBase->m_bJadeMasterMode)
-                    {
-                        pSetting->m_cText.m_cParams.m_fAlpha = 0.3f;
-                    }
-                }
-                else if (g_pAppBase->m_bJadeMasterMode)
+                if ((nSetting == 3 && !g_pAppBase->m_bJadeMasterMode) || (nSetting != 3 && g_pAppBase->m_bJadeMasterMode))
                 {
                     pSetting->m_cText.m_cParams.m_fAlpha = 0.3f;
                 }
@@ -3176,18 +3164,30 @@ CPanelOptionsDifficulty::CPanelOptionsDifficulty(CManagerWarriors* pManager)
         pSetting->SetExtent(cSettingExtent);
         pLabel->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsDifficulty::OnEnter);
         pLabel->m_cText.m_cParams.SetAlignment((pLabel->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
-        pSetting->m_cText.m_cParams.SetAlignment((pSetting->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
+        pSetting->m_cText.SetAlignment((pSetting->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
         lLabels[nIndex] = pLabel;
         lSettings[nIndex] = pSetting;
-        nIndex++;
     }
-    while ((unsigned int)nIndex < NUM_DIFFICULTY_OPTIONS);
     m_lbLabels.AddControls(lLabels, TRUE, FALSE, FALSE, TRUE);
     m_lbDifficulty.AddControls(lSettings, TRUE, FALSE, FALSE, TRUE);
     SetActiveControl(&m_lbLabels, FALSE);
     m_lbLabels.SetSelectedControl(0, FALSE);
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 // PC 0x005737E0
 void CPanelOptionsDifficulty::OnBackButton(CGuiControl* pControl, long nParam)
 {
@@ -3221,15 +3221,15 @@ void CPanelOptionsDifficulty::OnX(CGuiControl* pControl, long nParam)
         {
             CGameOptions cDefaults;
             cDefaults.SetDefaults();
-            for (int nIndex = 0; nIndex < m_lbLabels.GetNumItems(); nIndex++)
+            for (int nIndex = 0; nIndex < m_lbDifficulty.GetNumItems(); nIndex++)
             {
                 switch (m_lbLabels.GetControl(nIndex)->AsLabelHilight()->m_cText.m_cParams.m_nStrRef)
                 {
                     case 0x9B:
-                        m_lbDifficulty.GetControl(nIndex)->m_nUserData = cDefaults.m_nCombatDifficulty;
+                        m_lbDifficulty.GetControl(nIndex)->SetUserData(cDefaults.m_nCombatDifficulty);
                         break;
                     case 0xA4:
-                        m_lbDifficulty.GetControl(nIndex)->m_nUserData = cDefaults.m_nMinigameDifficulty;
+                        m_lbDifficulty.GetControl(nIndex)->SetUserData(cDefaults.m_nMinigameDifficulty);
                         break;
                 }
                 AdjustSlider(0, m_lbLabels.GetControl(nIndex));
@@ -3355,14 +3355,15 @@ void CPanelOptionsDifficulty::OnEnter(CGuiControl* pControl, long nParam)
         }
         CGuiExtent cExtent = m_lblArrowLeft.m_cExtent;
         CGuiExtent cSettingExtent = pSetting->m_cExtent;
-        int nLeft = cSettingExtent.m_nLeft + m_lbDifficulty.m_cExtent.m_nLeft;
-        cExtent.m_nTop = cSettingExtent.m_nTop + m_lbDifficulty.m_cExtent.m_nTop;
-        cExtent.m_nLeft = nLeft - cExtent.m_nWidth;
+        cSettingExtent.m_nLeft += m_lbDifficulty.m_cExtent.m_nLeft;
+        cSettingExtent.m_nTop += m_lbDifficulty.m_cExtent.m_nTop;
+        cExtent.m_nLeft = cSettingExtent.m_nLeft - cExtent.m_nWidth;
+        cExtent.m_nTop = cSettingExtent.m_nTop;
         m_lblArrowLeft.SetExtent(cExtent);
-        cExtent.m_nLeft = nLeft + cSettingExtent.m_nWidth;
-        m_lblArrowLeft.m_bEnabled = TRUE;
+        m_lblArrowLeft.SetEnabledFlag(TRUE);
+        cExtent.m_nLeft = cSettingExtent.m_nLeft + cSettingExtent.m_nWidth;
         m_lblArrowRight.SetExtent(cExtent);
-        m_lblArrowRight.m_bEnabled = TRUE;
+        m_lblArrowRight.SetEnabledFlag(TRUE);
         SetActiveControl(&m_lbLabels, FALSE);
     }
     else
@@ -3553,7 +3554,6 @@ void CPanelOptionsDifficulty::AdjustSlider(int nAmount, CGuiControl* pControl)
     }
 }
 
-//
 //
 //
 //
@@ -3770,8 +3770,8 @@ const unsigned int CPanelOptionsFeedback::aButtonStrRefDescriptions[NUM_FEEDBACK
 CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
     : CGuiPanel(pManager)
 {
-    CGuiExtent cLabelExtent;
     CGuiExtent cToggleExtent;
+    CGuiExtent cLabelExtent;
     CExoArrayList<CGuiControl*> lToggles;
     CExoArrayList<CGuiControl*> lLabels;
 
@@ -3793,12 +3793,10 @@ CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
     m_btnDefault.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnDefaultButton);
     m_btnDefault.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnEnter);
     m_btnDefault.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnExit);
-    m_lblArrowLeft.m_bIgnoreMouse = FALSE;
-    m_lblArrowLeft.m_bMouseClicks = TRUE;
+    m_lblArrowLeft.SetMouseFlags(FALSE, TRUE);
     m_lblArrowLeft.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnLeft);
     m_lblArrowLeft.SetEnabledFlag(FALSE);
-    m_lblArrowRight.m_bIgnoreMouse = FALSE;
-    m_lblArrowRight.m_bMouseClicks = TRUE;
+    m_lblArrowRight.SetMouseFlags(FALSE, TRUE);
     m_lblArrowRight.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnRight);
     m_lblArrowRight.SetEnabledFlag(FALSE);
     AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnListUp);
@@ -3806,7 +3804,7 @@ CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
     AddEvent(GUIEVENT_LEFT, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnLeft);
     AddEvent(GUIEVENT_RIGHT, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnRight);
     AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnBackButton);
-    CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
+    CManagerWarriors* pWarriorsManager = pManager->AsWarriorsManager();
     CGuiPanel* pHelpBar = pWarriorsManager->GetPanel(PANEL_HELP_BAR);
     pHelpBar->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
     AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnBackButton);
@@ -3817,8 +3815,8 @@ CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
     InitControl(m_lblDescription, "LabelDesc", TRUE);
     InitControl(m_lblLegend, "LabelLegend", TRUE);
     InitControl(m_lblSubtitle, "LabelSubtitle", TRUE);
-    m_lbLabels.m_bLooping = FALSE;
-    m_lbToggle.m_bLooping = FALSE;
+    m_lbLabels.SetActivateSelection(FALSE);
+    m_lbToggle.SetActivateSelection(FALSE);
     StopLoadFromLayout();
 
     SetActiveControl(&m_lbLabels, FALSE);
@@ -3827,7 +3825,7 @@ CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
     cToggleExtent = m_lbToggle.m_cItemExtent;
     CGuiControl* pToggleProto = m_lbToggle.m_pProtoItem;
     CTlkFile* pTlkFile = g_pExoBase->GetTlkTable()->m_pTlkFile[0];
-    int nOptions = NUM_FEEDBACK_OPTIONS;
+    unsigned int nOptions = NUM_FEEDBACK_OPTIONS;
     if (pTlkFile == NULL || pTlkFile->m_header.LanguageType != 0)
     {
         nOptions = NUM_FEEDBACK_OPTIONS - 1;
@@ -3835,17 +3833,17 @@ CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
     lLabels.SetSize(nOptions);
     lToggles.SetSize(nOptions);
 
-    for (int nIndex = 0; nIndex < nOptions; nIndex++)
+    for (unsigned int nIndex = 0; nIndex < nOptions; nIndex++)
     {
-        CGuiLabel* pLabel = new CGuiLabelHilight();
-        pLabel->Initialize(cLabelExtent, (CGuiLabel*)pLabelProto);
+        CGuiLabelHilight* pLabel = new CGuiLabelHilight();
+        pLabel->Initialize(cLabelExtent, (CGuiLabelHilight*)pLabelProto);
         pLabel->m_cText.m_cParams.SetStrRef(aButtonStrRefLabels[nIndex]);
         cLabelExtent.m_nHeight = 25;
         pLabel->SetExtent(cLabelExtent);
         pLabel->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnEnter);
-        pLabel->m_cText.m_cParams.SetAlignment((pLabel->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
+        pLabel->m_cText.SetAlignment((pLabel->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
         lLabels[nIndex] = pLabel;
-        if ((unsigned int)nIndex <= (unsigned int)lToggles.num)
+        if (nIndex <= (unsigned int)lToggles.num)
         {
             CGuiButtonToggle* pToggle = new CGuiButtonToggle();
             pToggle->Initialize(cToggleExtent, (CGuiButtonToggle*)pToggleProto);
@@ -3879,7 +3877,7 @@ CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
             cToggleExtent.m_nHeight = 25;
             pToggle->SetExtent(cToggleExtent);
             pToggle->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsFeedback::OnEnter);
-            pToggle->m_cText.m_cParams.SetAlignment((pToggle->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
+            pToggle->m_cText.SetAlignment((pToggle->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
             lToggles[nIndex] = pToggle;
         }
         else if (aButtonStrRefLabels[nIndex] == 0xA9)
@@ -3890,11 +3888,13 @@ CPanelOptionsFeedback::CPanelOptionsFeedback(CManagerWarriors* pManager)
     m_lbLabels.AddControls(lLabels, TRUE, FALSE, FALSE, TRUE);
     m_lbToggle.AddControls(lToggles, TRUE, FALSE, FALSE, TRUE);
     m_lblSubtitle.m_nUserData = g_pAppBase->GetGameOptions()->m_nSubtitles;
-    m_lblSubtitle.m_cText.m_cParams.SetAlignment((m_lblSubtitle.m_cText.m_cParams.m_nAlignment & 7) | 0x10);
+    m_lblSubtitle.m_cText.SetAlignment((m_lblSubtitle.m_cText.m_cParams.m_nAlignment & 7) | 0x10);
     ModSubtitleText(0);
     m_lbLabels.SetSelectedControl(0, FALSE);
 }
 
+//
+//
 // PC 0x00575620
 void CPanelOptionsFeedback::OnSelectButton(CGuiControl* pControl, long nParam)
 {
@@ -5192,13 +5192,11 @@ CPanelOptionsControl::CPanelOptionsControl(CManagerWarriors* pManager)
     InitControl(m_lbLabels, "ListBoxLabels", TRUE);
     InitControl(m_lblDescription, "LabelDesc", TRUE);
     InitControl(m_lblArrowLeft, "ArrowLeft", TRUE);
-    m_lblArrowLeft.m_bIgnoreMouse = FALSE;
-    m_lblArrowLeft.m_bMouseClicks = TRUE;
+    m_lblArrowLeft.SetMouseFlags(FALSE, TRUE);
     m_lblArrowLeft.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnLeft);
     m_lblArrowLeft.SetEnabledFlag(FALSE);
     InitControl(m_lblArrowRight, "ArrowRight", TRUE);
-    m_lblArrowRight.m_bIgnoreMouse = FALSE;
-    m_lblArrowRight.m_bMouseClicks = TRUE;
+    m_lblArrowRight.SetMouseFlags(FALSE, TRUE);
     m_lblArrowRight.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelOptionsControl::OnRight);
     m_lblArrowRight.SetEnabledFlag(FALSE);
     InitControl(m_btnCancel, "ButtonCancel", TRUE);
@@ -5228,22 +5226,23 @@ CPanelOptionsControl::CPanelOptionsControl(CManagerWarriors* pManager)
     cToggleExtent = m_lbToggle.m_cItemExtent;
     CGuiControl* pToggleProto = m_lbToggle.m_pProtoItem;
     int nPadding = m_lbToggle.m_nPadding;
-    lLabels.SetSize(NUM_CONTROL_OPTIONS);
-    lToggles.SetSize(NUM_CONTROL_OPTIONS);
+    unsigned int nOptions = NUM_CONTROL_OPTIONS;
+    lLabels.SetSize(nOptions);
+    lToggles.SetSize(nOptions);
 
-    for (int nIndex = 0; nIndex < NUM_CONTROL_OPTIONS; nIndex++)
+    for (unsigned int nIndex = 0; nIndex < nOptions; nIndex++)
     {
-        CGuiLabel* pLabel = new CGuiLabelHilight();
-        pLabel->Initialize(cLabelExtent, (CGuiLabel*)pLabelProto);
+        CGuiLabelHilight* pLabel = new CGuiLabelHilight();
+        pLabel->Initialize(cLabelExtent, (CGuiLabelHilight*)pLabelProto);
         STR_RES strRes;
         g_pExoBase->GetTlkTable()->Fetch(g_aInputOptions[nIndex].m_nStrRef, strRes, 0, FALSE, TRUE);
         pLabel->m_cText.m_cParams.SetText(strRes.m_sString.CStr());
         cLabelExtent.m_nHeight = 25;
         pLabel->SetExtent(cLabelExtent);
         pLabel->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelOptionsControl::OnControlSelect);
-        pLabel->m_cText.m_cParams.SetAlignment((pLabel->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
-        lLabels.element[nIndex] = pLabel;
-        if (nIndex < lToggles.num)
+        pLabel->m_cText.SetAlignment((pLabel->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
+        lLabels[nIndex] = pLabel;
+        if (nIndex < (unsigned int)lToggles.num)
         {
             CGuiLabel* pToggle = new CGuiLabel();
             pToggle->Initialize(cToggleExtent, (CGuiLabel*)pToggleProto);
@@ -5268,11 +5267,13 @@ CPanelOptionsControl::CPanelOptionsControl(CManagerWarriors* pManager)
     cLabelExtent.m_nWidth = cToggleExtent.m_nWidth;
     m_lbLabels.SetSelectedControl(0, FALSE);
     SetActiveControl(&m_lbLabels, FALSE);
-    CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
-    CGuiPanel* pHelpBar = pWarriorsManager->GetPanel(PANEL_HELP_BAR);
+    CGuiPanel* pHelpBar = pManager->GetPanel(PANEL_HELP_BAR);
     pHelpBar->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
+//
+//
+//
 // PC 0x005730B0
 void CPanelOptionsControl::OnBackButton(CGuiControl* pControl, long nParam)
 {
@@ -5398,26 +5399,27 @@ void CPanelOptionsControl::OnControlSelect(CGuiControl* pControl, long nParam)
         else if (pList == &m_lbLabels)
         {
             m_lbToggle.SetSelectedControl(nSelected, FALSE);
-            if (nSelected >= 0)
+            if (nSelected < 0)
+            {
+                m_lblDescription.m_cText.m_cParams.SetText("");
+                m_lblArrowLeft.SetEnabledFlag(FALSE);
+                m_lblArrowRight.SetEnabledFlag(FALSE);
+            }
+            else
             {
                 m_lblDescription.m_cText.m_cParams.SetStrRef(aButtonStrRefDescriptions[nSelected]);
                 m_pManager->AsWarriorsManager()->SetHelpBarText(0x1FC46);
                 CGuiExtent cExtent = m_lblArrowLeft.m_cExtent;
                 CGuiExtent cToggleExtent = m_lbToggle.GetControl(nSelected)->m_cExtent;
-                int nLeft = cToggleExtent.m_nLeft + m_lbToggle.m_cExtent.m_nLeft;
-                cExtent.m_nTop = cToggleExtent.m_nTop + m_lbToggle.m_cExtent.m_nTop;
-                cExtent.m_nLeft = nLeft - cExtent.m_nWidth;
+                cToggleExtent.m_nLeft += m_lbToggle.m_cExtent.m_nLeft;
+                cToggleExtent.m_nTop += m_lbToggle.m_cExtent.m_nTop;
+                cExtent.m_nLeft = cToggleExtent.m_nLeft - cExtent.m_nWidth;
+                cExtent.m_nTop = cToggleExtent.m_nTop;
                 m_lblArrowLeft.SetExtent(cExtent);
                 m_lblArrowLeft.SetEnabledFlag(TRUE);
-                cExtent.m_nLeft = nLeft + cToggleExtent.m_nWidth;
+                cExtent.m_nLeft = cToggleExtent.m_nLeft + cToggleExtent.m_nWidth;
                 m_lblArrowRight.SetExtent(cExtent);
                 m_lblArrowRight.SetEnabledFlag(TRUE);
-            }
-            else
-            {
-                m_lblDescription.m_cText.m_cParams.SetText("");
-                m_lblArrowLeft.SetEnabledFlag(FALSE);
-                m_lblArrowRight.SetEnabledFlag(FALSE);
             }
         }
     }
@@ -5521,20 +5523,18 @@ void CPanelOptionsControl::GetOptionText(int nOption, char* pText)
             break;
         case INPUT_OPTION_EVADE_METHOD:
         {
-            unsigned int nStrRef;
             if (m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_DOUBLE_TAP)
             {
-                nStrRef = 0x1FC60;
+                g_pExoBase->GetTlkTable()->Fetch(0x1FC60, strRes, 0, FALSE, TRUE);
             }
             else if (m_cInputSettings.m_anOptions[INPUT_OPTION_EVADE_METHOD] == EVADE_METHOD_BLOCK_BUTTON)
             {
-                nStrRef = 0x1FC5D;
+                g_pExoBase->GetTlkTable()->Fetch(0x1FC5D, strRes, 0, FALSE, TRUE);
             }
             else
             {
-                nStrRef = 0x1FC5E;
+                g_pExoBase->GetTlkTable()->Fetch(0x1FC5E, strRes, 0, FALSE, TRUE);
             }
-            g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, 0, FALSE, TRUE);
             strcpy(pText, strRes.m_sString.CStr());
             break;
         }

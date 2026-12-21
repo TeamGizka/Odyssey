@@ -56,7 +56,7 @@ public:
     void AddMGWeapon(int nWeapon);
     BOOL GetMGUnlocked(int nMission);
     void SetDefaults();
-    unsigned int GetMusicVolume() { return m_nMusicVolume; } unsigned int GetVoiceVolume() { return m_nVoiceVolume; } unsigned int GetSoundFXVolume() { return m_nSoundFXVolume; } void SaveToDisk();
+    unsigned int GetMusicVolume() { return m_nMusicVolume; } unsigned int GetMovieVolume() { return m_nMovieVolume; } unsigned int GetVoiceVolume() { return m_nVoiceVolume; } unsigned int GetSoundFXVolume() { return m_nSoundFXVolume; } void SaveToDisk();
     void LoadFromDisk();
     int GetInputIDForAction(unsigned int nType, int nAction);
     BOOL SetMGHighScore(int nMinigame, int nScore);

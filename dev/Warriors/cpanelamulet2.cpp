@@ -1033,7 +1033,7 @@ CGuiEquipableGemButton* CPanelAmuletBase::CreateGemControl(CGem* pGem, int bEqui
     }
     pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelAmuletBase::OnSelectGem);
     pButton->m_nClickSound = GUISOUND_NONE;
-    pButton->m_cText.m_cParams.SetAlignment((pButton->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
+    pButton->m_cText.SetAlignment((pButton->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
     return pButton;
 }
 

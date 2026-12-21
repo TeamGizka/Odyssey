@@ -462,17 +462,18 @@ void CPanelPcStyleMap::FillQuickLists()
     CExoArrayList<CGuiControl*> lIcons;
     CExoArrayList<CGuiControl*> lNames;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    lMaps.SetSize(STYLEMAPPING_NUM_SLOTS);
-    lIcons.SetSize(STYLEMAPPING_NUM_SLOTS);
-    lNames.SetSize(STYLEMAPPING_NUM_SLOTS);
-    for (int nSlot = 0; nSlot < STYLEMAPPING_NUM_SLOTS; nSlot++)
+    int nSlots = STYLEMAPPING_NUM_SLOTS;
+    lMaps.SetSize(nSlots);
+    lIcons.SetSize(nSlots);
+    lNames.SetSize(nSlots);
+    for (int nSlot = 0; nSlot < nSlots; nSlot++)
     {
+        CStyleDescriptor* pStyle = NULL;
         CGuiBorderParams cBorder(CResRef(), CResRef(), CResRef(), GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
         CGuiBorderParams cHilite(CResRef(), CResRef(), CResRef(), GUI_BORDER_FILL_MODE_STRETCH, 0, 1.0f, Vector(1.0f, 1.0f, 1.0f), 0);
         CGuiTextParams cText;
 
         int nMapped = pPlayer->m_cStyleMapping.m_anStyle[nSlot];
-        CStyleDescriptor* pStyle = NULL;
         for (int nStyle = 0; nStyle < m_lStyles.GetSize(); nStyle++)
         {
             if (m_lStyles[nStyle]->m_nStyle == nMapped)
@@ -532,9 +533,9 @@ void CPanelPcStyleMap::FillQuickLists()
         pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelPcStyleMap::OnEnter);
         lNames[nSlot] = pButton;
     }
-    m_lbQuickMaps.AddControls(lMaps, TRUE, FALSE, FALSE, TRUE);
-    m_lbQuickIcons.AddControls(lIcons, TRUE, FALSE, FALSE, TRUE);
-    m_lbQuickNames.AddControls(lNames, TRUE, FALSE, FALSE, TRUE);
+    m_lbQuickMaps.AddControls(lMaps, lMaps.GetSize(), FALSE, FALSE, TRUE);
+    m_lbQuickIcons.AddControls(lIcons, lIcons.GetSize(), FALSE, FALSE, TRUE);
+    m_lbQuickNames.AddControls(lNames, lNames.GetSize(), FALSE, FALSE, TRUE);
 }
 
 // PC 0x0057A710
@@ -585,7 +586,6 @@ void CPanelPcStyleMap::OnQuickActivate(CGuiControl* pControl, long nParam)
     }
 }
 
-//
 //
 //
 //

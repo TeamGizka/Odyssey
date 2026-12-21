@@ -102,7 +102,7 @@ CPanelMenu::CPanelMenu(CManagerWarriors* pManager, int bSkipIntro)
         pButton->AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelMenu::OnSelectButton);
         pButton->AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelMenu::Exit);
         pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelMenu::OnControlSelect);
-        pButton->m_cText.m_cParams.SetAlignment((pButton->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
+        pButton->m_cText.SetAlignment((pButton->m_cText.m_cParams.m_nAlignment & 7) | 0x10);
         lButtons.Add(pButton);
         pButton->m_nUserData = nItem;
         nHeight += MENU_BUTTON_HEIGHT;

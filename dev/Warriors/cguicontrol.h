@@ -235,7 +235,7 @@ public:
     int GetUserData()
     {
         return m_nUserData;
-    }
+    } void SetUserData(int nUserData) { m_nUserData = nUserData; }
     int GetID() const { return m_nID; }
     CGuiObject* GetParent() { return m_pParent; }
 
