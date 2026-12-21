@@ -117,7 +117,7 @@ void CloseOpenFileHandles()
     if (g_mapFileNameHandle.size() != 0)
     {
         FileHandleMap::iterator it = g_mapFileNameHandle.begin();
-        while (it != g_mapFileNameHandle.end())
+        while (g_mapFileNameHandle.end() != it)
         {
             CloseHandle(it->second);
             it++;

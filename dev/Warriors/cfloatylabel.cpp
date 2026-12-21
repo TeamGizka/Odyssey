@@ -266,6 +266,8 @@ void CFloatyLabel::SetText(const CExoString& sText, Vector vColor)
 //
 //
 //
+//
+//
 // PC 0x00519090
 void CFloatyLabel::Update(unsigned __int64 nTime)
 {
@@ -318,7 +320,7 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
     {
         vPosition = m_pObject->GetCGameObject_Positional()->GetPosition();
     }
-    vPosition.m_fZ += m_fHeight - (m_nEndTime - nTime) * m_fClimbSpeed;
+    vPosition.m_fZ += m_fHeight - (GetEndTime() - nTime) * m_fClimbSpeed;
 
     Vector vScreen;
     CGuiExtent cExtent = m_pOneLabel ? m_pOneLabel->m_cExtent : m_pLabelAndIcon->m_cExtent;

@@ -980,7 +980,7 @@ void CPanelAreaMiniMap::Update()
     cPlayer.m_nLeft = min(nX + cPlayer.m_nWidth, m_cExtent.m_nWidth) - cPlayer.m_nWidth;
     cPlayer.m_nTop = min(nY + cPlayer.m_nHeight, m_cExtent.m_nHeight) - cPlayer.m_nHeight;
     m_lblPlayer.SetExtent(cPlayer);
-    Vector vOrientation = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vOrientation;
+    Vector vOrientation = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.GetOrientation();
     float fYaw = Yaw(vOrientation);
     if (m_bFlipped)
         fYaw += 180.0f;

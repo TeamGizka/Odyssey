@@ -42,10 +42,9 @@ void CPanelStyleFlash::Flash(CResRef cIcon, CGuiExtent cExtent)
         CAnimBase* pAnimBase = pPlayer->GetAnimBase();
         if (pAnimBase != NULL)
         {
-            CAurObject* pModel = pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
-            if (pModel != NULL)
+            if (pAnimBase->GetModel(ANIMBASE_MODEL_BODY) != NULL)
             {
-                CAurScene* pScene = pModel->GetScene();
+                CAurScene* pScene = pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->GetScene();
                 if (pScene != NULL)
                 {
                     CHitInfo cHitInfo(CHitInfo::HIT_STATIC, 0);

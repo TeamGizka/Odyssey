@@ -1234,8 +1234,7 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowUpdateCommands(int nActiveC
         {
             int nVariable = GenerateDebugVariableLocationForParameter(nFunctionID, nParameter);
             int nStackLocation = nBaseStackPointer + (m_pDebugVariableStackLocation[nVariable] >> 2);
-            BOOL bResult = m_pDebugVariableStackLocation[nVariable] > nLastStackLocation;
-            if (bResult)
+            if (m_pDebugVariableStackLocation[nVariable] > nLastStackLocation)
             {
                 nLastStackLocation = m_pDebugVariableStackLocation[nVariable];
             }

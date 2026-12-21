@@ -2721,7 +2721,7 @@ BOOL CSoundBank::PlayCue(CSoundSource* pSource, unsigned int nCue, _PCSoundCue**
     {
         if ((int)nCue >= m_pData->m_lCues.num)
         {
-            RenderSystem::Log("PlayCue(): INVALID CUE INDEX: %i (bank '%s' has only %i cues)\n", nCue, m_sName.CStr(), m_pData->m_lCues.num);
+            RenderSystem::Log("PlayCue(): INVALID CUE INDEX: %i (bank '%s' has only %i cues)\n", nCue, m_sName.CStr(), GetData()->m_lCues.num);
             return FALSE;
         }
         if (!bDelayed && !bPlayingWaitSounds)
@@ -5325,10 +5325,9 @@ BOOL CSoundBank::SelectSoundVariation(unsigned int nCue, unsigned int nVariation
     if (m_pData != NULL)
     {
         _PCSoundCue* pCue = m_pData->m_lCues[nCue];
-        CSoundCueBank* pCueBank = pCue->m_pCueData;
-        if (pCueBank != NULL)
+        if (pCue->m_pCueData != NULL)
         {
-            pCueBank->m_nVariation = nVariation;
+            pCue->m_pCueData->m_nVariation = nVariation;
         }
     }
     return TRUE;

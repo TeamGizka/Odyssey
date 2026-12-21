@@ -283,9 +283,8 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
 
     m_fTime += fElapsed;
     float fTime = m_fTime;
-    int nNumMoves = m_lMoveEvents.num;
     int i;
-    for (i = 0; i < nNumMoves; i++)
+    for (i = 0; i < m_lMoveEvents.num; i++)
     {
         if (!(m_lMoveEvents[i]->m_fTime <= fTime))
         {
@@ -454,6 +453,7 @@ void CGuiEventScheduler::Update(CGuiObject* pObject, float fElapsed)
 }
 
 ///
+//
 //
 //
 //

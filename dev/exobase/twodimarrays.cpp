@@ -68,7 +68,7 @@ BOOL CTwoDimArrays::Load2DArrays()
                 if (!bLoaded)
                 {
                     CExoString sFile;
-                    m_p2DAs->GetCExoStringEntry(i, "File", &sFile);
+                    m_p2DAs->GetCExoStringEntry(i, CExoString("File"), &sFile);
                     if (!sFile.IsEmpty())
                     {
                         p2DA->SetResRef(sFile, FALSE);

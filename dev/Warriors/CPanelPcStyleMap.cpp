@@ -389,7 +389,7 @@ void CPanelPcStyleMap::OnListScroll(CGuiControl* pControl, long nParam)
 void CPanelPcStyleMap::FillStyleLists()
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    C2DA* pStyleTypes = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLETYPES);
+    C2DA* pStyleTypes = g_pRules->Get2DArrays()->Get2DA(TWODA_STYLETYPES);
     m_lStyles.num = 0;
     if (pPlayer)
     {

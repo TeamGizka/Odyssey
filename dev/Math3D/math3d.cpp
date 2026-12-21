@@ -915,7 +915,7 @@ int IntersectLineSegments2d(const Vector& vStart, const Vector& vEnd,
     }
 
     double afFirst[4];
-    afFirst[0] = vSideStart.m_fX * fSideDeltaY;
+    afFirst[0] = fSideDeltaY * vSideStart.m_fX;
     afFirst[1] = -vSideStart.m_fY * fSideDeltaX;
     afFirst[2] = fSideDeltaY * -vStart.m_fX;
     afFirst[3] = fSideDeltaX * vStart.m_fY;
@@ -954,7 +954,7 @@ Quaternion::Quaternion(Vector vAxis, float fAngle)
     vAxis = normalize(vAxis);
     float fHalfAngle = fAngle * 0.5f;
     m_fW = (float)cos(fHalfAngle);
-    vAxis = vAxis * (float)sin(fHalfAngle);
+    vAxis *= (float)sin(fHalfAngle);
     m_fZ = vAxis.m_fZ;
     m_fY = vAxis.m_fY;
     m_fX = vAxis.m_fX;
@@ -1158,7 +1158,7 @@ void GetRotatedAABB(const Matrix& matrix, const Vector& vMinimum,
     avBox[1] = vMaximum;
 
     int nFirst = matrix.m_vFirst.GetX() >= 0.0f;
-    int nSecond = matrix.m_vSecond.GetX() >= 0.0f;
+    int nSecond = matrix.m_vSecond.m_fX >= 0.0f;
     int nThird = matrix.m_vThird.GetX() >= 0.0f;
     vNewMaximum.m_fX = avBox[nFirst].m_fX * matrix.m_vFirst.GetX() +
                        avBox[nSecond].m_fY * matrix.m_vSecond.GetX() +
@@ -1387,10 +1387,9 @@ int CapsuleBoxIntersect(const Vector& vStart, const Vector& vEnd,
                         const Vector& vDirection, float fRadius,
                         const Vector& vMinimum, const Vector& vMaximum)
 {
-    float fBoxRadius = fastmag(vMaximum - vMinimum) * 0.5f;
     Vector vCenter = (vMinimum + vMaximum) / 2.0f;
     return CapsuleSphereIntersect(vStart, vEnd, vDirection, fRadius, vCenter,
-                                  fBoxRadius) != 0;
+                                  (fastmag(vMaximum - vMinimum) * 0.5f)) != 0;
 }
 // PC 0x005C5670
 Vector InterpolateBezier(const Vector& vStart, const Vector& vEnd,

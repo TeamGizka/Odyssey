@@ -2009,8 +2009,7 @@ void Scene::MultiplySceneSpeed(float fMultiplier, int nChannels, bool bAllGobs)
             {
                 for (int i = 0; i < m_alstObjects[nList].m_nCount; i++)
                 {
-                    Gob* pGob = m_alstObjects[nList][i];
-                    pGob->SetBaseAnimationSpeed(pGob->GetBaseAnimationSpeed() * fMultiplier, false);
+                    m_alstObjects[nList][i]->SetBaseAnimationSpeed(m_alstObjects[nList][i]->GetBaseAnimationSpeed() * fMultiplier, false);
                 }
             }
         }

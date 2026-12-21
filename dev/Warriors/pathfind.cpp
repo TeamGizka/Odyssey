@@ -610,7 +610,7 @@ BOOL CGrid::CellContainsPoint(unsigned long nCell, float fX, float fY)
 
     Vector vCenter;
     vCenter = GetCenterOfCell(nCell);
-    if ((fX - vCenter.GetX()) * (fX - vCenter.GetX()) + (fY - vCenter.m_fY) * (fY - vCenter.m_fY) > m_fCellSize)
+    if ((fX - vCenter.m_fX) * (fX - vCenter.m_fX) + (fY - vCenter.m_fY) * (fY - vCenter.m_fY) > m_fCellSize)
     {
         return FALSE;
     }
@@ -625,9 +625,7 @@ BOOL CGrid::CellContainsPoint(unsigned long nCell, float fX, float fY)
         {
             nNextVertex = 0;
         }
-        Vector vNextVertex = GetVertexOfCell(nCell, nNextVertex);
-        Vector vVertex = GetVertexOfCell(nCell, nVertex);
-        if (PointInTriangle(vPoint, vVertex, vNextVertex, vCenter))
+        if (PointInTriangle(vPoint, (GetVertexOfCell(nCell, nVertex)), (GetVertexOfCell(nCell, nNextVertex)), vCenter))
         {
             return TRUE;
         }
@@ -1101,6 +1099,8 @@ CPathInfo::CPathInfo()
     m_fArriveDistanceSquared = 0.025f;
 }
 
+//
+//
 //
 //
 //
@@ -2795,7 +2795,7 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
     }
 
     unsigned int nIterator = 0;
-    CGameObject* pObject = g_pAppBase->GetCampaign()->m_lCreatures.GetFirst(nIterator);
+    CGameObject* pObject = g_pAppBase->m_pCampaign->m_lCreatures.GetFirst(nIterator);
     if (pObject)
     {
         CCreature* pCreature = pObject->AsCCreature();
@@ -2909,7 +2909,7 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
         else
         {
             unsigned int nTrigger;
-            for (CTrigger* pTrigger = (CTrigger*)g_pAppBase->GetCampaign()->GetFirst(0, OBJECT_TYPE_TRIGGER, nTrigger); pTrigger;
+            for (CTrigger* pTrigger = (CTrigger*)g_pAppBase->m_pCampaign->GetFirst(0, OBJECT_TYPE_TRIGGER, nTrigger); pTrigger;
                  pTrigger = (CTrigger*)g_pAppBase->GetCampaign()->GetNext(0, OBJECT_TYPE_TRIGGER, nTrigger))
             {
                 if (pTrigger->IsActive() && pTrigger->m_pCombatAreaInfo && !pTrigger->m_pCombatAreaInfo->m_bEnterable)

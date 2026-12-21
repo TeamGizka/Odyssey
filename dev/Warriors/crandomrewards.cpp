@@ -203,7 +203,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
     if (nRoll < nChance)
     {
         int nPowerups;
-        g_pRules->m_p2DArrays->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, m_sPowerUpClass, &nPowerups);
+        g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, m_sPowerUpClass, &nPowerups);
         if (nPowerups > 0)
         {
             int nItem;
@@ -214,8 +214,8 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
             Vector vOrientation;
             if (pObject->GetPositional())
             {
-                vPosition = pObject->GetCGameObject_Positional()->m_vPosition;
-                vOrientation = pObject->GetCGameObject_Positional()->m_vOrientation;
+                vPosition = pObject->GetCGameObject_Positional()->GetPosition();
+                vOrientation = pObject->GetCGameObject_Positional()->GetOrientation();
             }
             pGroundPile->Init(nItem, 1, vPosition, vOrientation, 0, 0xFFFFFFFF);
             pGroundPile->Activate();
@@ -248,7 +248,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
         {
             CExoString sClass;
             pChanceTable->GetCExoStringEntry(nDifficulty, POWERUPCHANCE_COLUMN_HEALTH_CLASS, &sClass);
-            g_pRules->m_p2DArrays->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, sClass, &nPowerups);
+            g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, sClass, &nPowerups);
         }
     }
 
@@ -257,7 +257,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
         int nChiRoll = g_pExoBase->Random() % 100;
         bAllowed = TRUE;
         bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_CHI_MAX, &nMax);
-        if (g_pAppBase->GetGameOptions()->m_nCombatDifficulty)
+        if (g_pAppBase->m_pGameOptions->m_nCombatDifficulty)
         {
             bAllowed = pPlayer->GetChi() < nMax;
         }
@@ -272,7 +272,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
             {
                 CExoString sClass;
                 pChanceTable->GetCExoStringEntry(nDifficulty, POWERUPCHANCE_COLUMN_CHI_CLASS, &sClass);
-                g_pRules->m_p2DArrays->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, sClass, &nPowerups);
+                g_pRules->Get2DArrays()->Get2DA(TWODA_POWERUPS)->GetINTEntry(0, sClass, &nPowerups);
                 if (nPowerups > 0)
                 {
                     int nItem;

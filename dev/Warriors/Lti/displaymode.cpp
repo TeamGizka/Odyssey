@@ -143,7 +143,11 @@ int DisplayMode::NodeCompare(DisplayMode* pOther)
         return 1;
     if (pOther->m_nRefreshRate < m_nRefreshRate)
         return -1;
-    return pOther->m_nRefreshRate > m_nRefreshRate;
+    if (pOther->m_nRefreshRate > m_nRefreshRate)
+    {
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // PC 0x00593150

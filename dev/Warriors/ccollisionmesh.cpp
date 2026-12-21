@@ -258,7 +258,7 @@ BOOL CCollisionMesh::SameSide(const Vector& vFirst, const Vector& vSecond, const
 {
     Vector vCross1 = cross(vB - vA, vFirst - vA);
     Vector vCross2 = cross(vB - vA, vSecond - vA);
-    return vCross2 * vCross1 >= 0.0f;
+    return vCross1 * vCross2 >= 0.0f;
 }
 
 // PC 0x004304A0
@@ -659,12 +659,11 @@ int CCollisionMesh::MovingSphereTriangleIntersect(Vector* pTriangle, Vector& vNo
                 float fF = fEdgeDotBaseToStart / fEdgeSquared;
                 if (fF <= 1.0f && fF >= 0.0f)
                 {
-                    Vector vOnEdge = vEdge * fF;
 
-                    Vector vOffset = vBaseToStart - vOnEdge;
+                    Vector vOffset = vBaseToStart - vEdge * fF;
                     if (vOffset * vOffset < fRadiusSquared)
                     {
-                        vCollision = vOnEdge + vBase;
+                        vCollision = (vEdge * fF) + vBase;
                         Vector vAway;
                         vAway = vStart - vCollision;
                         if (vAway * vDirection <= 0.0f)
@@ -923,9 +922,8 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, flo
     vDirection = fastnormalize(vMove);
     Vector vSide = fastnormalize(cross(Vector(0.0f, 0.0f, 1.0f), vDirection));
 
-    float fReach = fRadius + 0.1f;
-    Vector vForward = vDirection * fReach;
-    Vector vOffset = vSide * fReach;
+    Vector vForward = vDirection * (fRadius + 0.1f);
+    Vector vOffset = vSide * (fRadius + 0.1f);
     Vector vCorner0;
     vCorner0 = vLocalStart + vOffset;
     Vector vCorner1;
@@ -944,6 +942,8 @@ int CCollisionMesh::NoNonWalkPolys(const Vector& vStart, const Vector& vEnd, flo
     return NoNonWalkPolys(vStart, vEnd, vMin, vMax, fRadius, pHitInfo);
 }
 
+//
+//
 //
 //
 //
@@ -2648,7 +2648,7 @@ int CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd,
             nMask = GetLOSMaterialMask();
             break;
         case CWalkHitInfo::CHECK_DRIVABLE:
-            nMask = GetDrivableMaterialMask();
+            nMask = m_nDrivableMaterialMask;
             break;
         case CWalkHitInfo::CHECK_NOT_DRIVABLE:
             nMask = GetDrivableMaterialMask();
@@ -2658,7 +2658,7 @@ int CCollisionMesh::NoNonWalkPolysAABB(const Vector& vStart, const Vector& vEnd,
             nMask = m_nAllMaterialsMask;
             break;
         case CWalkHitInfo::CHECK_NOT_LINE_OF_SIGHT:
-            nMask = GetLOSMaterialMask();
+            nMask = m_nLOSMaterialMask;
             bMatchMask = FALSE;
             break;
         default:

@@ -115,7 +115,7 @@ CExoString CNameGen::GetRandomName()
             {
                 do
                 {
-                    if (fRandom < m_pRes->GetMiddleTripleLetterProb()[nFirst][nSecond][nThird])
+                    if (fRandom < m_pRes->m_pppnLetterTable2[nFirst][nSecond][nThird])
                     {
                         break;
                     }

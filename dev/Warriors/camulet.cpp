@@ -183,7 +183,7 @@ int CAmulet::GetNumEmptySlots()
 // PC 0x004ACBC0
 void CAmulet::ResolveCombatGems(int bEquip)
 {
-    if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bLevelUpDisabled)
+    if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->GetLevelUpDisabled())
     {
         for (int i = 0; i < AMULET_NUM_OPEN_SLOTS; i++)
         {

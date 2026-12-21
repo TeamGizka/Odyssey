@@ -2555,7 +2555,7 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
 
     cExtent = m_lbMain.m_cItemExtent;
     CGuiButton* pProto = (CGuiButton*)m_lbMain.m_pProtoItem;
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
     if (pPlayer != NULL)
     {
         {

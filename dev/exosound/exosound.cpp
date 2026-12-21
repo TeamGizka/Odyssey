@@ -2385,7 +2385,7 @@ BOOL CExoSound::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* pCue, const CEx
             {
                 for (int i = 0; i < pSoundBank->m_pData->m_lCues.num; i++)
                 {
-                    if (!_stricmp(pSoundBank->m_pData->m_lCues.element[i]->m_pCueData->m_sName.CStr(), (sName + "f").CStr()))
+                    if (!_stricmp(pSoundBank->GetData()->m_lCues.element[i]->m_pCueData->m_sName.CStr(), (sName + "f").CStr()))
                     {
                         nCue = i;
                         break;
@@ -2418,7 +2418,7 @@ BOOL CExoSound::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* pCue, const CEx
                 int i;
                 for (i = 0; i < m_l2DSoundCues.num; i++)
                 {
-                    if (m_l2DSoundCues[i] == pCue)
+                    if (pCue == m_l2DSoundCues[i])
                     {
                         break;
                     }

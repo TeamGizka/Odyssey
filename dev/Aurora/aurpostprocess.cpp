@@ -493,7 +493,7 @@ bool MdlNode::ProcessExternalSkinSeams(const List<MdlNodeTriMesh*>& lstNodes, co
         while (pNode != 0)
         {
             vTranslation = pNode->m_qOrientation * vTranslation;
-            vTranslation = vTranslation + pNode->m_vPosition;
+            vTranslation += pNode->m_vPosition;
             qRotation = pNode->m_qOrientation * qRotation;
             pNode = pNode->m_pParentNode;
         }
@@ -1370,8 +1370,7 @@ void MdlNode::ProcessSkinSeams()
                     {
                         if (nNode != nOther)
                         {
-                            float fRadius = magnitude(lstNodes[nOther]->m_vMaximum - lstNodes[nOther]->m_vMinimum) * 0.5f;
-                            if (fRadius * 1.5f >= magnitude(lstCenters[nOther] - vPosition))
+                            if ((magnitude(lstNodes[nOther]->m_vMaximum - lstNodes[nOther]->m_vMinimum) * 0.5f) * 1.5f >= magnitude(lstCenters[nOther] - vPosition))
                             {
                                 for (int nOtherVertex = 0; nOtherVertex < lstNodes[nOther]->m_nVertexCount; nOtherVertex++)
                                 {
@@ -1711,7 +1710,7 @@ void PostProcessModel(Model* pModel)
                 for (pNode = snap.m_pSecondNode; pNode != 0; pNode = pNode->m_pParentNode)
                 {
                     vSecondPosition = pNode->m_qOrientation * vSecondPosition;
-                    vSecondPosition = vSecondPosition + pNode->m_vPosition;
+                    vSecondPosition += pNode->m_vPosition;
                     qSecondOrientation = pNode->m_qOrientation * qSecondOrientation;
                 }
                 snap.m_vPosition = -qSecondOrientation * (vFirstPosition - vSecondPosition);

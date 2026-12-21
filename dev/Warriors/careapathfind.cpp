@@ -89,7 +89,7 @@ BOOL CArea::NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd, CPathInf
             continue;
         }
 
-        float fSpace = pOther->GetPersonalSpace();
+        float fSpace = pOther->m_fPersonalSpace;
         vPosition = pOther->m_cPositional.m_vPosition;
         vOffset = vFrom - vPosition;
         vOffset.m_fZ = 0.0f;

@@ -1150,7 +1150,7 @@ void CArea::LoadRooms(const CResRef& cLayout)
         m_pRooms[nRoom].m_cResRef.CopyToString(sRoomName);
         if (sRoomName.Right(1) == "_")
         {
-            m_pRooms[nRoom].m_pWalkMeshRoom = m_pRooms[nRoom].m_pAuroraRoom;
+            m_pRooms[nRoom].m_pWalkMeshRoom = m_pRooms[nRoom].GetAuroraRoom();
             m_pRooms[nRoom].m_pWalkMesh->SetAurRoom(m_pRooms[nRoom].m_pWalkMeshRoom);
         }
         else
@@ -1177,12 +1177,12 @@ void CArea::LoadRooms(const CResRef& cLayout)
             if (sOtherName.Right(1) == "_")
             {
                 ((Scene*)m_pScene)->LoadRoom(m_pRooms[nOther].m_pAuroraRoom);
-                m_pRooms[nRoom].m_pAuroraRoom->m_lstVisibleRooms.AddUnique(m_pRooms[nOther].m_pAuroraRoom);
-                m_pRooms[nOther].m_pAuroraRoom->m_bReservedF2 = TRUE;
+                m_pRooms[nRoom].m_pAuroraRoom->m_lstVisibleRooms.AddUnique(m_pRooms[nOther].GetAuroraRoom());
+                m_pRooms[nOther].GetAuroraRoom()->m_bReservedF2 = TRUE;
             }
         }
         m_pRooms[nRoom].m_cResRef.CopyToString(sRoomName);
-        m_pRooms[nRoom].m_pWalkMesh->SetTriangleCount(m_pRooms[nRoom].m_pWalkMesh->GetNumTriangles());
+        m_pRooms[nRoom].GetWalkMesh()->SetTriangleCount(m_pRooms[nRoom].GetWalkMesh()->GetNumTriangles());
         m_pRooms[nRoom].m_pWalkMesh->CreateNewMaterialIDs();
     }
 
@@ -1585,9 +1585,8 @@ BOOL CArea::Load(CResGFF* pRes, CResStruct* pStruct, const CExoString& sAreaTag)
         pScene->SetOceanPlaneHeight(pRes->ReadFieldFLOAT(pStruct, "OceanHeight", bSuccess, 0.0f));
         pScene->SetOceanFresnel(pRes->ReadFieldFLOAT(pStruct, "OceanFresnel", bSuccess, 0.0f));
         pScene->m_bOceanEnabled = pRes->ReadFieldINT(pStruct, "OceanEnabled", bSuccess, 0) != 0;
-        float fUVDirX = pRes->ReadFieldFLOAT(pStruct, "OceanUVDirX", bSuccess, 0.0f);
         float fUVDirY = pRes->ReadFieldFLOAT(pStruct, "OceanUVDirY", bSuccess, 0.0f);
-        pScene->m_fOceanUVDirX = fUVDirX;
+        pScene->m_fOceanUVDirX = (pRes->ReadFieldFLOAT(pStruct, "OceanUVDirX", bSuccess, 0.0f));
         pScene->m_fOceanUVDirY = fUVDirY;
         vOceanMinimum = pRes->ReadFieldVector(pStruct, "OceanMin", bSuccess, Vector());
         vOceanMaximum = pRes->ReadFieldVector(pStruct, "OceanMax", bSuccess, Vector());
@@ -1652,6 +1651,7 @@ void CArea::LoadFogOfWar(CResStruct* pStruct, CResGFF* pRes)
     m_nFogOfWarDirtyBottom = m_nFogOfWarHeight;
 }
 
+//
 //
 //
 //
@@ -1738,14 +1738,13 @@ BOOL CArea::Save(CResGFF* pRes, CResStruct* pStruct)
             pRes->WriteFieldINT(pStruct, pScene->m_bOceanEnabled, "OceanEnabled");
         }
         float fUVDirX = pScene->m_fOceanUVDirX;
-        float fUVDirY = pScene->m_fOceanUVDirY;
         if (fUVDirX != 0.0f)
         {
             pRes->WriteFieldFLOAT(pStruct, fUVDirX, "OceanUVDirX");
         }
-        if (fUVDirY != 0.0f)
+        if (pScene->m_fOceanUVDirY != 0.0f)
         {
-            pRes->WriteFieldFLOAT(pStruct, fUVDirY, "OceanUVDirY");
+            pRes->WriteFieldFLOAT(pStruct, pScene->m_fOceanUVDirY, "OceanUVDirY");
         }
         Vector vOceanMinimum;
         Vector vOceanMaximum;
@@ -1875,7 +1874,7 @@ BOOL CArea::LoadObjectList(CResGFF* pRes, CResStruct* pStruct, char* szList, uns
             return FALSE;
         }
         CObjectId oidObject;
-        oidObject.Set(g_pAppBase->GetCampaign()->GetAreaNumberByTag(m_sTag), nObjectType, nObject, FALSE, TRUE, 1);
+        oidObject.Set(g_pAppBase->m_pCampaign->GetAreaNumberByTag(m_sTag), nObjectType, nObject, FALSE, TRUE, 1);
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
         pObject->SetId(oidObject);
         if (!pObject->Load(pRes, &cElement))
@@ -2376,6 +2375,7 @@ BOOL CArea::ClearCreaturesFromPath(CGameObject* pMover, Vector& vStart, Vector& 
 // The surface materials whose footsteps a room can replace
 #define SURFACE_MATERIAL_DIRT       1
 #define SURFACE_MATERIAL_WATER      11
+//
 // PC 0x004B03E0
 void CArea::DotArtLoadRoom(CIniParser& cParser, CRoom& cRoom)
 {

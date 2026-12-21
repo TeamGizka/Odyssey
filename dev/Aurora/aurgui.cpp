@@ -1034,7 +1034,7 @@ void CAurGUIStringInternal::Draw(float fAlpha)
     roundToInt(nRounded, fY);
     nY += nRounded;
     fY = AurGUIGlobals::cm_nViewportStack[AurGUIGlobals::cm_nCurrentViewport][VIEWPORT_Y] + fY;
-    if (m_nAlignmentBits & ALIGNMENT_VCENTER)
+    if (GetAlignment() & ALIGNMENT_VCENTER)
     {
         float fSpace = (m_nHeight - GetFontPixelHeight() * GetNumLines()) * g_ScrYScale * 0.5f;
         fY += fSpace;

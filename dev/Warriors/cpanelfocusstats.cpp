@@ -57,9 +57,8 @@ void CPanelFocusStats::OnStatButton(CGuiControl* pControl, long nParam)
 void CPanelFocusStats::InitBar()
 {
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    int nCount = m_p2DA->GetNumRows();
     int nValue;
-    int nMaxFocus = m_p2DA->GetINTEntry(nCount - 1, FOCUSEFFECTS_FOCUS, &nValue) ? nValue : 0;
+    int nMaxFocus = m_p2DA->GetINTEntry(m_p2DA->GetNumRows() - 1, FOCUSEFFECTS_FOCUS);
     int nFocus = pPlayer->m_cFocus.m_fStatMax;
     m_pbFocus.SetMaxValue(nMaxFocus);
     m_pbFocus.SetCurValue(nFocus, 0.0f);
@@ -91,7 +90,7 @@ void CPanelFocusStats::InitStats()
         if (m_p2DA->GetINTEntry(nRow, FOCUSEFFECTS_TITLE, &nTitle) && nTitle != 0)
         {
             int nStrRef;
-            int nDescription = m_p2DA->GetINTEntry(nRow, FOCUSEFFECTS_DESCRIPTION, &nStrRef) ? nStrRef : 0;
+            int nDescription = m_p2DA->GetINTEntry(nRow, FOCUSEFFECTS_DESCRIPTION);
             int nValue;
             int nStatFocus = m_p2DA->GetINTEntry(nRow, FOCUSEFFECTS_FOCUS, &nValue) ? nValue : 0;
             sName = CExoString(nStat) + sButton;

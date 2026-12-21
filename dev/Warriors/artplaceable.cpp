@@ -898,7 +898,7 @@ void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CA
         case SCRIPTEVENT_TYPE_CONVERSATION:
             {
                 // Wait for the voice of whoever speaks first
-                CGameObject* pCaller = g_pAppBase->GetCampaign()->GetGameObject(oidCaller);
+                CGameObject* pCaller = g_pAppBase->m_pCampaign->GetGameObject(oidCaller);
                 if (!pEvent->GetInteger(0))
                 {
                     if (GetCGameObject_AI()->m_pVOSoundBank && (!(pWaveBank = GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
@@ -1076,17 +1076,16 @@ CWalkToPoint* CArtPlaceable::GetNearestWalkTo(Vector vPosition)
     float fNearest = FLT_MAX;
     for (int i = 0; pMesh && i < pMesh->m_nWalkTos; i++)
     {
-        CWalkToPoint* pWalkTo = pMesh->GetWalkTo(i);
-        Vector vWalkTo = pWalkTo->GetWorldPosition(m_cAnimBase.GetPosition(), m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetOrientation());
+        Vector vWalkTo = pMesh->GetWalkTo(i)->GetWorldPosition(m_cAnimBase.GetPosition(), m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetOrientation());
         Vector vDelta;
         vDelta = vWalkTo - vPosition;
         float fDistance = vDelta.m_fZ * vDelta.m_fZ + vDelta.m_fY * vDelta.m_fY + vDelta.m_fX * vDelta.m_fX;
         if (fDistance <= fNearest)
         {
             fNearest = fDistance;
-            pNearest = pWalkTo;
+            pNearest = pMesh->GetWalkTo(i);
             m_nNearestWalkTo = i;
-            m_pWalkToPoint = pWalkTo;
+            m_pWalkToPoint = pMesh->GetWalkTo(i);
         }
     }
     return pNearest;
@@ -1302,6 +1301,7 @@ void CArtPlaceable::AnimateCreature(CCreature* pCreature, int nUse)
 //
 //
 
+//
 //
 // PC 0x004A8D20
 BOOL CArtPlaceable::AllocPatches(int nPatches)

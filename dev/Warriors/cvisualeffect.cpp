@@ -969,8 +969,7 @@ void CVisualEffect::Update()
     {
         return;
     }
-    unsigned __int64 nElapsed = (unsigned __int64)(g_pAppBase->GetFrameTime() * MILLISECONDS);
-    m_nFrameTime = (unsigned long)nElapsed;
+    m_nFrameTime = (unsigned long)((unsigned __int64)(g_pAppBase->GetFrameTime() * MILLISECONDS));
     int bCameraShake = FALSE;
     if (m_nShakeType)
     {
@@ -2034,6 +2033,7 @@ void CVisualEffect::Update()
 //
 //
 
+//
 // PC 0x00511FF0
 void CVisualEffect::RemoveMotionBlur()
 {

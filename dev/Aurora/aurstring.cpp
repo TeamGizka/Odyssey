@@ -467,8 +467,7 @@ void StringGob::ShowAsManyLinesAsYouCan_Temp()
     int nLine;
     if (!m_DisplayInfo.m_bPixelScrolling)
     {
-        int nTopLine = m_DisplayInfo.m_nTopLine;
-        for (nLine = nTopLine; nLine < m_lstStrings.m_nCount && nLine >= 0; nLine++)
+        for (nLine = m_DisplayInfo.m_nTopLine; nLine < m_lstStrings.m_nCount && nLine >= 0; nLine++)
         {
             fTotal = m_lstStrings[nLine]->m_fHeight + m_DisplayInfo.m_fMaxWidth;
             if (fTotal <= fMaxHeight)
@@ -482,7 +481,7 @@ void StringGob::ShowAsManyLinesAsYouCan_Temp()
             }
         }
         m_DisplayInfo.m_nLinesShown = m_DisplayInfo.m_nVisibleLines;
-        for (nLine = nTopLine - 1; nLine >= 0; nLine--)
+        for (nLine = m_DisplayInfo.m_nTopLine - 1; nLine >= 0; nLine--)
         {
             fTotal += m_lstStrings[nLine]->m_fHeight;
             if (fTotal <= fMaxHeight)
@@ -497,8 +496,7 @@ void StringGob::ShowAsManyLinesAsYouCan_Temp()
     }
     else
     {
-        int nTopLine = m_DisplayInfo.m_nTopLine;
-        for (nLine = nTopLine; nLine < m_lstStrings.m_nCount; nLine++)
+        for (nLine = m_DisplayInfo.m_nTopLine; nLine < m_lstStrings.m_nCount; nLine++)
         {
             fTotal = m_lstStrings[nLine]->m_fHeight + m_DisplayInfo.m_fMaxWidth;
             if (fTotal <= fMaxHeight + m_DisplayInfo.m_fMaxHeight)
@@ -514,7 +512,7 @@ void StringGob::ShowAsManyLinesAsYouCan_Temp()
             }
         }
         m_DisplayInfo.m_nLinesShown = m_DisplayInfo.m_nVisibleLines;
-        for (nLine = nTopLine - 1; nLine >= 0; nLine--)
+        for (nLine = m_DisplayInfo.m_nTopLine - 1; nLine >= 0; nLine--)
         {
             fTotal += m_lstStrings[nLine]->m_fHeight;
             if (fTotal <= fMaxHeight + m_DisplayInfo.m_fMaxHeight)

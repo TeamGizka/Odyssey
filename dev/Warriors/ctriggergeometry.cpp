@@ -117,7 +117,7 @@ BOOL CTriggerGeometry::InTrigger(const Vector& vPosition)
         if (pNextPoint->m_fX != pPoint->m_fX)
         {
             float fPointY = pPoint->m_fY;
-            float fSlope = (pNextPoint->m_fY - fPointY) / (pNextPoint->m_fX - pPoint->m_fX);
+            float fSlope = (pNextPoint->m_fY - fPointY) / (pNextPoint->GetX() - pPoint->m_fX);
             float fY = fPointY - (pPoint->m_fX - vPosition.m_fX) * fSlope;
             if (fY > vPosition.m_fY)
             {

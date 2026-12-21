@@ -385,7 +385,7 @@ void CTrigger::Deactivate(int bKeepActive)
 void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay)
 {
     CExoString sScript;
-    if (GetArea()->GetId() != g_pAppBase->GetCampaign()->GetActiveArea()->GetId())
+    if (GetArea()->GetId() != g_pAppBase->GetCampaign()->GetActiveArea()->m_oidSelf)
     {
         cData.Free();
         return;
@@ -453,7 +453,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
         {
             CScriptEvent* pDestroy = new CScriptEvent();
             pDestroy->m_nType = SCRIPTEVENT_TYPE_DESTROY;
-            pDestroy->SetObjectID(0, m_oidSelf.GetId());
+            pDestroy->SetObjectID(0, m_oidSelf.m_nId);
             g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidSelf, m_oidSelf, EVENT_DESTROY_OBJECT, CAIVariantData(pDestroy));
         }
         delete pEvent;
@@ -592,8 +592,8 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
                 sDialogueScript = "W_G0_Conversat";
             }
             CExoDebug* pExoDebug = g_pExoBase->GetExoDebug();
-            pExoDebug->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.GetId(), sDialogueScript.CStr());
-            g_pAppBase->GetVirtualMachine()->RunScript(&sDialogueScript, m_oidSelf.GetId(), TRUE);
+            pExoDebug->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.m_nId, sDialogueScript.CStr());
+            g_pAppBase->m_pVirtualMachine->RunScript(&sDialogueScript, m_oidSelf.GetId(), TRUE);
             delete pEvent;
         }
         break;
@@ -602,7 +602,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
             (GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank && GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank->m_bPrepared))
         {
             SetLockOrientation(FALSE);
-            RunConversationOneLiner(pEvent->GetString(0), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().GetId(), pEvent->GetInteger(0));
+            RunConversationOneLiner(pEvent->GetString(0), g_pAppBase->m_pCampaign->GetPlayerCreature()->GetId().GetId(), pEvent->GetInteger(0));
             delete pEvent;
         }
         else
@@ -614,7 +614,7 @@ void CTrigger::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVari
         if (m_pCombatAreaInfo)
         {
             CExoString sEndScript;
-            CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_pCombatAreaInfo->m_oidTrigger);
+            CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(m_pCombatAreaInfo->m_oidTrigger);
             if (pObject && pObject->AsCTrigger())
             {
                 pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATEND)->CopyToString(sEndScript);
@@ -1002,7 +1002,7 @@ void CCombatAreaInfo::ActivateSubCombatEnd()
             StopSubCombat();
             return;
         }
-        if (pPlayer->m_nCombatState)
+        if (pPlayer->GetCombatState())
         {
             pPlayer->SetStatus(STATUS_TRANSFORMATION_DONE, TRUE, (unsigned int)-1, 2.0f);
         }
@@ -1321,8 +1321,7 @@ Vector CTrigger::GetHenchmanTriggerLocation(CObjectId oidHenchman)
             nEnd = nNext;
         }
     }
-    float fStart = (float)fabs(magnitude(vPosition - pVertices[nStart]));
-    if (fabs(magnitude(vPosition - pVertices[nEnd])) < fStart)
+    if (fabs(magnitude(vPosition - pVertices[nEnd])) < ((float)fabs(magnitude(vPosition - pVertices[nStart]))))
     {
         return pVertices[nStart];
     }
@@ -1453,8 +1452,7 @@ void CCombatAreaInfo::RemoveParticipant(const CObjectId& oidParticipant)
     AurPostString("PARTICIPANT REMOVED", 5, 5, 3.0f);
     m_lParticipants.Remove(oidParticipant);
     CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidParticipant);
-    BOOL bCheckTargets = !g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bIgnoreCombatEndTransition;
-    if (!IsHostileInCombatArea(bCheckTargets) && !m_nCombatOverride)
+    if (!IsHostileInCombatArea((!g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bIgnoreCombatEndTransition)) && !m_nCombatOverride)
     {
         if (!pObject || !pObject->AsCCreature() || !pObject->AsCCreature()->GetStatus(STATUS_COMBAT_HOLD))
         {
@@ -1552,7 +1550,7 @@ void CCombatAreaInfo::RunCombatAreaScript(int nScript)
         }
         break;
     case COMBATAREA_SCRIPT_SUBCOMBATEND:
-        pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidTrigger);
+        pObject = g_pAppBase->m_pCampaign->GetGameObject(m_oidTrigger);
         if (pObject && pObject->AsCTrigger())
         {
             pObject->AsCTrigger()->GetScript(SCRIPT_ONSUBCOMBATEND)->CopyToString(sScript);
@@ -1561,7 +1559,7 @@ void CCombatAreaInfo::RunCombatAreaScript(int nScript)
     }
     if (!sScript.IsEmpty())
     {
-        g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidTrigger.GetId(), TRUE);
+        g_pAppBase->m_pVirtualMachine->RunScript(&sScript, m_oidTrigger.GetId(), TRUE);
     }
 }
 
@@ -1866,8 +1864,7 @@ void CTriggerList::TimeStopAllCombatAreas(int bStop)
         fFactor = 1000000.0f;
     }
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
-    unsigned long nArea = pCampaign->m_oidActiveArea.GetArea();
-    int nCreatures = pCampaign->GetListSize(nArea, OBJECT_TYPE_CREATURE, FALSE) + pCampaign->GetListSize(nArea, OBJECT_TYPE_CREATURE, TRUE);
+    int nCreatures = pCampaign->GetListSize(pCampaign->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, FALSE) + pCampaign->GetListSize(pCampaign->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, TRUE);
     for (int i = 0; i < nCreatures; i++)
     {
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetTotalCreature(i);
@@ -1878,7 +1875,7 @@ void CTriggerList::TimeStopAllCombatAreas(int bStop)
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     pPlayer->m_cAI.m_fTimeFactor = fPlayerFactor;
     pPlayer->m_fTimeFactor = fPlayerFactor;
-    g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_TIME_STOPPED, bStop != 0, (unsigned int)-1, 2.0f);
+    g_pAppBase->m_pCampaign->GetPlayerCreature()->SetStatus(STATUS_TIME_STOPPED, bStop != 0, (unsigned int)-1, 2.0f);
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     pArea->m_pScene->MultiplySceneSpeed(fFactor, 3, true);
 }

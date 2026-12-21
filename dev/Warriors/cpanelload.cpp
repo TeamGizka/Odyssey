@@ -639,7 +639,7 @@ void CPanelSave::OnSelectButton(CGuiControl* pControl, long nParam)
             unsigned int nStrRef = 0;
             if (!m_sOldSaveName.IsEmpty())
             {
-                g_pExoBase->GetTlkTable()->SetCustomToken(0, pButton->m_cText.m_cParams.m_sText);
+                g_pExoBase->m_pTlkTable->SetCustomToken(0, pButton->m_cText.m_cParams.m_sText);
                 nStrRef = STRREF_OVERWRITE_CONFIRM;
             }
             char szDrive[16];
@@ -764,7 +764,7 @@ void CPanelSave::OnEnterButton(CGuiControl* pControl, long nParam)
         {
             CExoString sImage;
             sImage.Format("SAVE:%s\\SaveImage", sSaveName.CStr());
-            sImage = g_pExoBase->GetExoAliasList()->ResolveFileName(sImage, RESTYPE_TGA, FALSE);
+            sImage = g_pExoBase->m_pExoAliasList->ResolveFileName(sImage, RESTYPE_TGA, FALSE);
             if (ValidateFile(sImage, TRUE) == SAVE_ERROR_NONE)
             {
                 m_lblPicture.m_cBorder.m_cParams.SetFillImage("", FALSE);
@@ -829,7 +829,7 @@ void CPanelLoad::OnLoadGameConfirmation(CGuiControl* pControl, long nParam)
             pRebootInfo->m_nBuildType = E3;
             pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState;
             pRebootInfo->m_bJadeMaster = m_bJadeMaster;
-            pRebootInfo->m_nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
+            pRebootInfo->m_nLoadMovie = g_pAppBase->m_pCampaign->GetLoadMovieID();
             pRebootInfo->m_nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
             pRebootInfo->m_nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
             g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
@@ -927,10 +927,10 @@ void CPanelSave::LoadGames(CGuiListBox* pListBox)
         char szAuto[MAX_PATH];
         char szFileName[MAX_PATH * 2];
         wchar_t szWideName[128];
-        sAuto = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_AUTO_SAVE, TRUE, 0);
+        sAuto = g_pExoBase->m_pTlkTable->GetSimpleString(STRREF_AUTO_SAVE, TRUE, 0);
         strcpy(szAuto, sAuto.CStr());
         sSearch = CExoString("SAVE:\\*");
-        sSearch = g_pExoBase->GetExoAliasList()->ResolveFileName(sSearch, RESTYPE_INVALID, FALSE);
+        sSearch = g_pExoBase->m_pExoAliasList->ResolveFileName(sSearch, RESTYPE_INVALID, FALSE);
         HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
         cExtent = m_lbGames.m_cItemExtent;
         CGuiButton* pProto = (CGuiButton*)m_lbGames.m_pProtoItem;
@@ -1358,7 +1358,7 @@ CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     m_btnLoad.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelLoad::OnEnter);
     m_btnLoad.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CPanelLoad::OnExit);
     InitControl(m_btnBack, "ButtonBack", TRUE);
-    if (g_pAppBase->GetGuiManager()->IsGameSceneSaved())
+    if (g_pAppBase->m_pGuiManager->IsGameSceneSaved())
     {
         CGuiControl* pBack = &m_btnBack;
         CGuiButton* pButton = pBack->AsButton();

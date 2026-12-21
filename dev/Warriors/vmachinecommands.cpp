@@ -5179,7 +5179,7 @@ int CVirtualMachineCommands::ExecuteCommandDisableSoundSet(int nCommandId, int n
         return 0;
     }
     for (unsigned long nCreature = 0;
-         nCreature < (unsigned long)(g_pAppBase->GetCampaign()->GetListSize(g_pAppBase->GetCampaign()->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, TRUE) +
+         nCreature < (unsigned long)(g_pAppBase->m_pCampaign->GetListSize(g_pAppBase->m_pCampaign->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, TRUE) +
                                      g_pAppBase->GetCampaign()->GetListSize(g_pAppBase->GetCampaign()->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, FALSE));
          nCreature++)
     {

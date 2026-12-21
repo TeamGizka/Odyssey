@@ -1583,7 +1583,7 @@ void CPanelControlDisplay::OnMouseChangeItem(CGuiControl* pControl, long nParam)
                 m_lbAction.SetSelectedControl(nSelected, FALSE);
             }
             m_lbKeys[1].m_nTopVisibleItem = pControl->AsCGuiListBox()->m_nTopVisibleItem;
-            m_lbKeys[1].SetSelectedControl(pControl->AsCGuiListBox()->m_nSelectedItem, FALSE);
+            m_lbKeys[1].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
             m_lbKeys[1].SetSelectedControl(-1, FALSE);
         }
         else if (pControl == &m_lbKeys[1])
@@ -1597,19 +1597,19 @@ void CPanelControlDisplay::OnMouseChangeItem(CGuiControl* pControl, long nParam)
                 m_lbAction.SetSelectedControl(nSelected, FALSE);
             }
             m_lbKeys[0].m_nTopVisibleItem = pControl->AsCGuiListBox()->m_nTopVisibleItem;
-            m_lbKeys[0].SetSelectedControl(pControl->AsCGuiListBox()->m_nSelectedItem, FALSE);
+            m_lbKeys[0].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
             m_lbKeys[0].SetSelectedControl(-1, FALSE);
         }
         else if (pControl == &m_lbAction)
         {
             SetActiveControl(&m_lbAction, FALSE);
             m_lbKeys[0].m_nTopVisibleItem = pControl->AsCGuiListBox()->m_nTopVisibleItem;
-            m_lbKeys[0].SetSelectedControl(pControl->AsCGuiListBox()->m_nSelectedItem, FALSE);
+            m_lbKeys[0].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
             m_lbKeys[0].SetSelectedControl(-1, FALSE);
             m_lbKeys[1].m_nTopVisibleItem = pControl->AsCGuiListBox()->m_nTopVisibleItem;
-            m_lbKeys[1].SetSelectedControl(pControl->AsCGuiListBox()->m_nSelectedItem, FALSE);
+            m_lbKeys[1].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
             m_lbKeys[1].SetSelectedControl(-1, FALSE);
-            m_lbKeys[m_nColumn].SetSelectedControl(pControl->AsCGuiListBox()->m_nSelectedItem, FALSE);
+            m_lbKeys[m_nColumn].SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
         }
     }
     else
@@ -3408,7 +3408,7 @@ void CPanelControllerDisplay::OnMouseChangeItem(CGuiControl* pControl, long nPar
             else if (pControl == &m_lbAction)
             {
                 m_lbBound.m_nTopVisibleItem = pControl->AsCGuiListBox()->m_nTopVisibleItem;
-                m_lbBound.SetSelectedControl(pControl->AsCGuiListBox()->m_nSelectedItem, FALSE);
+                m_lbBound.SetSelectedControl(pControl->AsCGuiListBox()->GetSelectedItem(), FALSE);
             }
         }
         else

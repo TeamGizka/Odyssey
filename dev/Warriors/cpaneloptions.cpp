@@ -3495,7 +3495,7 @@ void CPanelOptionsDifficulty::AdjustSlider(int nAmount, CGuiControl* pControl)
             {
                 nSettings = 3;
             }
-            int nSetting = (pSetting->m_nUserData + nSettings + nAmount) % nSettings;
+            int nSetting = (pSetting->GetUserData() + nSettings + nAmount) % nSettings;
             m_lblDescription.m_cText.m_cParams.SetStrRef(aButtonStrRefDescriptions[nIndex * 4 + nSetting]);
             pSetting->m_cText.m_cParams.SetStrRef(aStrRefDifficulty[nSetting]);
             pSetting->m_nUserData = nSetting;
@@ -5343,7 +5343,7 @@ void CPanelOptionsControl::OnDown(CGuiControl* pControl, long nParam)
 // PC 0x00570390
 void CPanelOptionsControl::OnLeft(CGuiControl* pControl, long nParam)
 {
-    if ((nParam == -1 || nParam == (long)&CGuiManager::m_MouseInfo) && m_pActiveControl == &m_lbLabels)
+    if ((nParam == -1 || nParam == (long)&CGuiManager::m_MouseInfo) && GetActiveControl() == &m_lbLabels)
     {
         int nSelected = m_lbLabels.m_nSelectedItem;
         if (nSelected >= 0 && nSelected < NUM_CONTROL_OPTIONS)
@@ -5363,7 +5363,7 @@ void CPanelOptionsControl::OnLeft(CGuiControl* pControl, long nParam)
 // PC 0x005704C0
 void CPanelOptionsControl::OnRight(CGuiControl* pControl, long nParam)
 {
-    if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && m_pActiveControl == &m_lbLabels)
+    if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && GetActiveControl() == &m_lbLabels)
     {
         int nSelected = m_lbLabels.m_nSelectedItem;
         if (nSelected >= 0 && nSelected < NUM_CONTROL_OPTIONS)

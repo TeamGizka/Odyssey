@@ -123,7 +123,7 @@ void CGuiControl::HandleInputEvent(int nEvent, long nParam)
                         nX = pMouse->m_nX;
                         nY = pMouse->m_nY;
                         pMouse->GetGUILocalCoords(
-                            m_pParent->AsCGuiControl()->m_pParent, nX, nY);
+                            m_pParent->AsCGuiControl()->GetParent(), nX, nY);
                         m_pParent->AsCGuiControl()->HitCheckMouse(nX, nY);
                     }
                     m_pParent->HandleInputEvent(GUIEVENT_MOUSE_ENTER, nParam);
@@ -3565,7 +3565,7 @@ void CGuiListBox::SetSelectedControl(int nIndex, int bPlaySound)
         m_lItems[m_nSelectedItem]->HandleInputEvent(GUIEVENT_ACTIVE_ON, 1);
         if (bPlaySound)
         {
-            ((CGuiPanel*)m_pParent)->GetManager()->PlayGuiSound(
+            ((CGuiPanel*)m_pParent)->m_pManager->PlayGuiSound(
                 m_lItems[m_nSelectedItem]->m_nFocusSound);
             OrganizeControls();
             return;
@@ -3705,7 +3705,6 @@ void CGuiListBox::OrganizeControls()
     }
 
     int nExtra = m_cItemExtent.m_nHeight - nItemSpace * m_nVisibleItems - m_nPadding;
-    int nGap = nExtra / m_nVisibleItems;
     int nRemainder = nExtra % m_nVisibleItems;
     CGuiExtent cItem(m_nPadding, 0, m_cItemExtent.m_nWidth - 2 * m_nPadding,
                      m_nItemHeight);
@@ -3719,7 +3718,7 @@ void CGuiListBox::OrganizeControls()
     }
     int nLast = m_nVisibleItems + m_nTopVisibleItem < nCount ?
                 m_nVisibleItems + m_nTopVisibleItem : nCount;
-    int nHeight = nGap + m_nItemHeight;
+    int nHeight = (nExtra / m_nVisibleItems) + m_nItemHeight;
     for (nItem = m_nTopVisibleItem; nItem < nLast; nItem++)
     {
         cItem.m_nHeight = nHeight;
@@ -3988,6 +3987,7 @@ void CGuiListBox::HandleInputEvent(int nEvent, long nParam)
     }
     CGuiControl::HandleInputEvent(nEvent, nParam);
 }
+//
 //
 //
 //

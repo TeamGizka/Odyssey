@@ -926,9 +926,9 @@ void CPanelWorldMap::AreaUpdate()
                 // The part of the world the area covers.
                 int nValue;
                 cWorldExtent.m_nLeft = m_pWorldMapTable->GetINTEntry(nRow, 3, &nValue) ? nValue : 0;
-                cWorldExtent.m_nTop = m_pWorldMapTable->GetINTEntry(nRow, 6, &nValue) ? nValue : 0;
-                cWorldExtent.m_nWidth = (m_pWorldMapTable->GetINTEntry(nRow, 5, &nValue) ? nValue : 0) - cWorldExtent.m_nLeft;
-                cWorldExtent.m_nHeight = (m_pWorldMapTable->GetINTEntry(nRow, 4, &nValue) ? nValue : 0) - cWorldExtent.m_nTop;
+                cWorldExtent.m_nTop = m_pWorldMapTable->GetINTEntry(nRow, 6);
+                cWorldExtent.m_nWidth = (m_pWorldMapTable->GetINTEntry(nRow, 5)) - cWorldExtent.m_nLeft;
+                cWorldExtent.m_nHeight = (m_pWorldMapTable->GetINTEntry(nRow, 4)) - cWorldExtent.m_nTop;
 
                 CWorldMapAreaStorage* pArea = new CWorldMapAreaStorage;
 
@@ -1257,7 +1257,7 @@ void CPanelWorldMap::SetCurrentMapNote(int nMapNote)
         unsigned int nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag(m_lAreas[m_nCurrentArea]->m_sTag);
         if (nMapNote >= m_nNumWaypointNotes)
         {
-            CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_CREATURE, nIndex, TRUE);
+            CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(nArea, OBJECT_TYPE_CREATURE, nIndex, TRUE);
             if (pObject == NULL)
                 return;
             CCreature* pCreature = pObject->AsCCreature();
@@ -1277,7 +1277,7 @@ void CPanelWorldMap::SetCurrentMapNote(int nMapNote)
         }
         CGuiExtent cText;
         m_lblText.m_cText.m_cParams.SetText(lsName.GetString(0));
-        cText.m_nTop = cNote.m_nTop + cNote.m_nHeight;
+        cText.m_nTop = cNote.m_nHeight + cNote.m_nTop;
         int nWidth = m_lblText.m_cText.GetIdealWidth(TRUE);
         if (nWidth > 200)
             nWidth = 200;
@@ -2390,11 +2390,11 @@ void CPanelWorldMap::PlacePlayerInArea()
     Vector vPosition = pPlayer->m_cPositional.m_vPosition;
     CGuiExtent cMap = m_cAreaMapExtent;
     int nValue;
-    int nMinX = m_pWorldMapTable->GetINTEntry(nRow, 3, &nValue) ? nValue : 0;
-    int nMaxY = m_pWorldMapTable->GetINTEntry(nRow, 4, &nValue) ? nValue : 0;
+    int nMinX = m_pWorldMapTable->GetINTEntry(nRow, 3);
+    int nMaxY = m_pWorldMapTable->GetINTEntry(nRow, 4);
     int nMinY = m_pWorldMapTable->GetINTEntry(nRow, 6, &nValue) ? nValue : 0;
-    int nWidth = (m_pWorldMapTable->GetINTEntry(nRow, 5, &nValue) ? nValue : 0) - nMinX;
-    int nHeight = nMaxY - (m_pWorldMapTable->GetINTEntry(nRow, 6, &nValue) ? nValue : 0);
+    int nWidth = (m_pWorldMapTable->GetINTEntry(nRow, 5)) - nMinX;
+    int nHeight = nMaxY - (m_pWorldMapTable->GetINTEntry(nRow, 6));
     float fX = (vPosition.m_fX - nMinX) / nWidth;
     float fY = (vPosition.m_fY - nMinY) / nHeight;
     if (m_lAreas[m_nCurrentArea]->m_bFlipped)

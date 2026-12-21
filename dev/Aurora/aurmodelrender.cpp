@@ -959,7 +959,7 @@ void RenderFlatRimLight(PartTriMesh* pPart)
     float fAlpha = pPart->m_fAlpha;
     if (pPart->m_pAurObject != 0)
     {
-        fAlpha *= ((Gob*)pPart->m_pAurObject)->GetTotalAlpha();
+        fAlpha *= ((Gob*)pPart->GetAurObject())->GetTotalAlpha();
     }
     float afConstants[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
     afConstants[0] = (pMaterial->m_vDecalMultiplier.m_fX - 0.5f) * 2.0f;
@@ -1260,8 +1260,7 @@ void RenderEnvironmentMapped(PartTriMesh* pPart, bool bFog)
 
     if (AurTextureEnvMapDisabled())
     {
-        int nFormat = pMaterial->m_pTexture0->GetCompressionFormat();
-        if (nFormat != 7 && nFormat != 8)
+        if (pMaterial->m_pTexture0->GetCompressionFormat() != 7 && pMaterial->m_pTexture0->GetCompressionFormat() != 8)
         {
             RenderBase(pPart);
             return;

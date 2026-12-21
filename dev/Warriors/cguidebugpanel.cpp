@@ -68,7 +68,7 @@ CPanelDebug::CPanelDebug(CManagerWarriors* pManager, char* szFile)
     {
         m_nCurrentFile = -1;
     }
-    m_bWasPaused = g_pAppBase->m_bGamePaused;
+    m_bWasPaused = g_pAppBase->GetGamePaused();
     m_bWasCombatPaused = g_pAppBase->GetGuiManager()->GetPanel(PANEL_PAUSED) == NULL;
 }
 

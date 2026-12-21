@@ -2150,7 +2150,7 @@ CExoLocString CResGFF::ReadFieldCExoLocString(CResStruct* pStructure,
             }
             else
             {
-                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
+                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
             }
         }
     }

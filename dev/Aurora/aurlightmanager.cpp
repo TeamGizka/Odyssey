@@ -444,14 +444,13 @@ void LightManager::SetupVertexProgramLightShaderConstants(int nLights, bool bWor
         {
             float fAlpha = m_lstRenderAlphas[i];
             PartLight* pLight = m_lstRenderLights[i];
-            Vector vColor = pLight->m_vColor * fAlpha;
             nLight++;
             Vector vAmbient;
             Vector vDiffuse;
             if (pLight->m_bAmbientOnly)
-                vAmbient = vColor;
+                vAmbient = pLight->m_vColor * fAlpha;
             else
-                vDiffuse = vColor;
+                vDiffuse = pLight->m_vColor * fAlpha;
 
             if (bCameraSpace)
             {

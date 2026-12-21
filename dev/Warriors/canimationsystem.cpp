@@ -863,7 +863,7 @@ int CAnimationSystem::PlayAnimation(CAnimation& cAnimation)
     if (!g_pRules->m_cAnimations.GetLooping(cAnimation.m_nAnimation, NULL))
     {
         cAnimation.m_nPlayFlags |= ANIMATION_PLAY_ONCE;
-        if (!(cAnimation.m_nFlags & ANIMATION_FLAG_NO_DEFAULT) && (!pObject->AsCCreature() || !pObject->AsCCreature()->m_nCombatState))
+        if (!(cAnimation.m_nFlags & ANIMATION_FLAG_NO_DEFAULT) && (!pObject->AsCCreature() || !pObject->AsCCreature()->GetCombatState()))
         {
             bPlayDefault = TRUE;
         }

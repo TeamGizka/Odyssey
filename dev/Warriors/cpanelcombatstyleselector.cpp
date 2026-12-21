@@ -594,7 +594,7 @@ void CPanelCombatStyleSelector1::SetupDirection(int nDirection)
     {
         return;
     }
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
     int nStyle = pPlayer->m_cStyleMapping.m_anStyle[nDirection];
     int nCombatState = pPlayer->m_nCombatState;
     int nCurrentStyle = pPlayer->GetCurrentStyle();
@@ -1109,7 +1109,7 @@ void CPanelCombatStyleSelector1::SetToStyleId(unsigned int nStyleId, int bInstan
         }
         if (bFlash)
         {
-            CStyleStorage* pStyle = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyleId);
+            CStyleStorage* pStyle = g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyleId);
             if (pStyle != NULL)
             {
                 pPlayer->SoundSource_PlayStyleSwitchSound(pStyle->m_sSoundSet);

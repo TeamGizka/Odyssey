@@ -643,7 +643,7 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
 
     if (m_pAppearance && magnitude(m_vVelocity) > m_pAppearance->m_fWalkSpeed * g_pAppBase->GetElapsed() && !m_bNearPlayer)
     {
-        m_vVelocity = m_pAppearance->m_fWalkSpeed * normalize(m_vVelocity) * g_pAppBase->GetElapsed();
+        m_vVelocity = m_pAppearance->m_fWalkSpeed * normalize(GetVelocity()) * g_pAppBase->m_fElapsed;
     }
     else if (m_pAppearance && m_bNearPlayer)
     {
@@ -655,11 +655,11 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
     if (&g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid)
     {
         Vector vNext = m_vPosition + m_vVelocity;
-        CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+        CArea* pArea = g_pAppBase->m_pCampaign->GetActiveArea();
         unsigned long nCell = pArea->m_cGrid.GetCellAtPoint(vNext.m_fX, vNext.m_fY, FALSE);
         if (nCell != (unsigned long)-1)
         {
-            CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+            CArea* pArea = g_pAppBase->m_pCampaign->GetActiveArea();
             unsigned char nCost = pArea->m_cGrid.m_pCosts[nCell];
             if (nCost != GRID_COST_NOT_WALKABLE && nCost != GRID_COST_BLOCKED)
             {
@@ -678,7 +678,7 @@ Vector CCrowdVehicle::Steer(Vector vCentre, float fRadius, Vector vPlayer, CCrow
 
     if (magnitude(m_vVelocity) > MIN_SPEED_STAND)
     {
-        SetOrientation(m_vVelocity);
+        SetOrientation(GetVelocity());
     }
     UpdateModel(pRes, pCrowd->m_bFlat);
     return m_vSteer;
@@ -2062,7 +2062,7 @@ void CCrowdObject::SetRandomSpawnPoint()
             {
                 vPoint.m_fZ = pRoom->ComputeHeight(vPoint, FALSE, FALSE);
                 if (&g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid == NULL ||
-                    g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid.m_pCosts[g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid.GetCellAtPoint(vPoint.m_fX, vPoint.m_fY, FALSE)] == GRID_COST_NOT_WALKABLE)
+                    g_pAppBase->m_pCampaign->GetActiveArea()->m_cGrid.m_pCosts[g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid.GetCellAtPoint(vPoint.m_fX, vPoint.m_fY, FALSE)] == GRID_COST_NOT_WALKABLE)
                 {
                     vPoint = m_vCentre;
                 }

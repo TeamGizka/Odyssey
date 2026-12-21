@@ -404,7 +404,7 @@ void RoomSceneManager::AddStaticPart(Part* pPart)
         if (pTrigger != 0)
         {
             Vector vCenter;
-            vCenter = (pTrigger->m_vMaximum + pTrigger->m_vMinimum) * 0.5f;
+            vCenter = (pTrigger->m_vMinimum + pTrigger->m_vMaximum) * 0.5f;
             if (vCenter.m_fX >= pRoom->m_vMinimum.m_fX && vCenter.m_fY >= pRoom->m_vMinimum.m_fY &&
                 vCenter.m_fX <= pRoom->m_vMaximum.m_fX && vCenter.m_fY <= pRoom->m_vMaximum.m_fY)
             {

@@ -793,7 +793,7 @@ void CPanelStore::OnStoreItemSelect(CGuiControl* pControl, long nParam)
         }
 
         int nPlayerIndex = 0;
-        if (m_pPlayerInventory->FindItem(m_pStoreInventory->GetSlot(nIndex)->m_nItemId, &nPlayerIndex))
+        if (m_pPlayerInventory->FindItem(m_pStoreInventory->GetSlot(nIndex)->GetItemId(), &nPlayerIndex))
         {
             m_lblItemInInv.m_cText.m_cParams.SetText(CExoString(m_pPlayerInventory->GetSlot(nPlayerIndex)->m_nCount));
         }

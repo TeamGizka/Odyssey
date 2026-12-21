@@ -2020,7 +2020,7 @@ BOOL CProjectileBehaviorBeam::Update(float fFrameTime)
     }
     else
     {
-        CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(m_pProjectile->m_oidCreator);
+        CCreature* pCreator = g_pAppBase->m_pCampaign->GetCreature(m_pProjectile->m_oidCreator);
         if (pCreator && pCreator->GetAnimBase() && pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
         {
             CHitInfo cHitInfo(0, 0);
@@ -2081,7 +2081,7 @@ BOOL CProjectileBehaviorBolt::Update(float fFrameTime)
     }
     else
     {
-        CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(m_pProjectile->m_oidCreator);
+        CCreature* pCreator = g_pAppBase->m_pCampaign->GetCreature(m_pProjectile->m_oidCreator);
         if (pCreator && pCreator->GetAnimBase() && pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
         {
             CAurScene* pScene = pCreator->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetScene();

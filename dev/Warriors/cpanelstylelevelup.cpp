@@ -1258,7 +1258,7 @@ void CPanelStyleLevelUp::PulseSelection(int nColumn, int nRow)
 {
     m_lGems[nColumn + nRow * STYLE_CHOICES_PER_LEVEL].m_fFlashTime = FLASHING_GEM_FLASH_TIME;
 }
-
+//
 // PC 0x00587E10
 void CPanelStyleLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
 {
@@ -1504,7 +1504,7 @@ void CPanelStyleLevelUp::OnExitConfirmationSave(CGuiControl* pControl, long nPar
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->GetCampaign()->GetPlayerCreature()->ApplyStyleLevelUp(m_pStyle, &m_cStyle, m_pLevelUp2DA,
+        g_pAppBase->m_pCampaign->GetPlayerCreature()->ApplyStyleLevelUp(m_pStyle, &m_cStyle, m_pLevelUp2DA,
             g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cStyleMapping.m_nCombatStylePoints - m_nPointsAvailable);
         g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cStyleMapping.m_nCombatStylePoints = m_nPointsAvailable;
         if (m_pLevelUp2DA != NULL)

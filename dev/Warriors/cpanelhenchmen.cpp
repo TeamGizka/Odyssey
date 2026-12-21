@@ -284,12 +284,12 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
         }
         else
         {
-            m_btnAttack.m_cEventScheduler.AddEventFade(m_btnAttack.GetAlpha(), 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_btnAttack.m_cEventScheduler.AddEventFade(m_btnAttack.m_cBorder.m_cParams.m_fHilightAlpha, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_btnAttack.m_bIgnoreMouse = TRUE;
             m_btnAttack.m_bMouseClicks = FALSE;
             m_btnAttack.m_bHilightOnOver = FALSE;
             m_btnAttack.m_bSelectable = FALSE;
-            m_btnSupport.m_cEventScheduler.AddEventFade(m_btnSupport.GetAlpha(), 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
+            m_btnSupport.m_cEventScheduler.AddEventFade(m_btnSupport.m_cBorder.m_cParams.m_fHilightAlpha, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
             m_btnSupport.m_bIgnoreMouse = TRUE;
             m_btnSupport.m_bMouseClicks = FALSE;
             m_btnSupport.m_bHilightOnOver = FALSE;
@@ -404,12 +404,11 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
             int nHenchman = pControl->m_nUserData;
             int nSubtype = 0;
             ChangePanelHenchIdToConvolutedGameHenchIdAndSubId(nHenchman, &nHenchman, &nSubtype);
-            unsigned char nCurrentHenchman = pPlayer->m_nCurrentHenchman;
-            if ((unsigned char)nHenchman == nCurrentHenchman && (unsigned char)nSubtype == pPlayer->GetCurrentHenchmanSubtype())
+            if ((unsigned char)nHenchman == pPlayer->m_nCurrentHenchman && (unsigned char)nSubtype == pPlayer->GetCurrentHenchmanSubtype())
             {
                 return;
             }
-            BOOL bChange = (unsigned char)nHenchman != nCurrentHenchman || (unsigned char)nSubtype != pPlayer->GetCurrentHenchmanSubtype();
+            BOOL bChange = (unsigned char)nHenchman != pPlayer->m_nCurrentHenchman || (unsigned char)nSubtype != pPlayer->GetCurrentHenchmanSubtype();
             int nState = nHenchman != -1;
             if (bChange && pPlayer->GetHenchmanState(nHenchman, nSubtype) == nState && !pPlayer->IsCurrentHenchmanLocked() ||
                 nHenchman == HENCHMAN_STORE && pPlayer->GetHenchmanState(HENCHMAN_STORE, nSubtype) != 0)
@@ -442,7 +441,7 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
                         CObjectId oidWaypoint = g_pAppBase->GetCampaign()->FindObjectInTagLookup(sWaypoint, 0, 0);
                         if (oidWaypoint.IsValid())
                         {
-                            if (g_pAppBase->GetCampaign()->GetGameObject(oidWaypoint)->AsCWaypoint() != NULL)
+                            if (g_pAppBase->m_pCampaign->GetGameObject(oidWaypoint)->AsCWaypoint() != NULL)
                             {
                                 pPlayer->SetCurrentlySelectedHenchman(HENCHMAN_NONE, 0, g_pAppBase->GetCampaign()->FindObjectInTagLookup(sWaypoint, 0, 0), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId(), FALSE);
                             }
@@ -468,8 +467,7 @@ void CPanelHenchmen::OnSelect(CGuiControl* pControl, long nParam)
                 }
                 else
                 {
-                    int nState = pPlayer->GetHenchmanState(nHenchman, nSubtype);
-                    nStrRef = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHSTATES)->GetINTEntry(nState, HENCHMEN_STATES_MESSAGE);
+                    nStrRef = g_pRules->m_p2DArrays->Get2DA(TWODA_HENCHSTATES)->GetINTEntry((pPlayer->GetHenchmanState(nHenchman, nSubtype)), HENCHMEN_STATES_MESSAGE);
                 }
                 m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
                 CPanelConfirmation* pPanel = m_pManager->AsWarriorsManager()->GetConfirmation();

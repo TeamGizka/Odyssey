@@ -687,7 +687,7 @@ void CPanelCustomStyle::OnEnter(CGuiControl* pControl, long nParam)
         if (pStyle != NULL)
         {
             int nStrRef;
-            SetDescription(g_pRules->m_p2DArrays->GetStyleSuperListTable()->GetINTEntry(pStyle->m_nStyle, STYLES_DESCRIPTION, &nStrRef) ? nStrRef : 0);
+            SetDescription(g_pRules->Get2DArrays()->GetStyleSuperListTable()->GetINTEntry(pStyle->m_nStyle, STYLES_DESCRIPTION));
         }
     }
 }

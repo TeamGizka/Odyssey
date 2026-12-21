@@ -1430,7 +1430,7 @@ void CPanelCharacterSelect::OnSelectButton(CGuiControl* pControl, long nParam)
         {
             m_pManager->PlayGuiSound(0);
             CCharacterSelectPlayer* pPlayer = m_lPlayers.element[m_nCurrentPlayer];
-            CExoString sName = g_pExoBase->GetTlkTable()->GetSimpleString(pPlayer->m_nNameStrRef, TRUE, FALSE);
+            CExoString sName = g_pExoBase->m_pTlkTable->GetSimpleString(pPlayer->m_nNameStrRef, TRUE, FALSE);
             if (E3 != BUILDTYPE_E3 && !Kiosk)
             {
                 ShowKeyboard(sName, pPlayer->m_nGender);

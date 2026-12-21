@@ -586,7 +586,7 @@ BOOL CConversation::CheckScript(CGameObject* pObject, const CExoString& sScript,
     }
 
     CExoString sScriptName(sScript);
-    BOOL bResult = pVirtualMachine->RunScript(&sScriptName, pObject->GetId().m_nId, TRUE);
+    BOOL bResult = pVirtualMachine->RunScript(&sScriptName, pObject->GetId().GetId(), TRUE);
     if (bResult == FALSE)
     {
         OutputDebugString((CExoString("Problem running script ") + sScript + CExoString("\n")).CStr());
@@ -621,7 +621,7 @@ void CConversation::RunScript(CGameObject* pObject, const CExoString& sScript)
         return;
     }
     CExoString sScriptName(sScript);
-    pVirtualMachine->RunScript(&sScriptName, pObject->GetId().m_nId, TRUE);
+    pVirtualMachine->RunScript(&sScriptName, pObject->GetId().GetId(), TRUE);
 }
 
 // PC 0x0044E830
@@ -780,7 +780,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
         EXOWARNING(FALSE, "Speaker not found during conversation");
         return FALSE;
     }
-    m_oidSpeaker = pSpeaker->GetId().m_nId;
+    m_oidSpeaker = pSpeaker->GetId().GetId();
 
     CGameObject* pListener = GetObject(pOwner, m_pEntries[nEntry].m_nListenerIndex, TRUE);
     if (!pListener)
@@ -788,7 +788,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
         EXOWARNING(FALSE, "Listener not found during conversation");
         return FALSE;
     }
-    m_oidListener = pListener->GetId().m_nId;
+    m_oidListener = pListener->GetId().GetId();
 
     // The entry goes to the history of the conversation.
     //
@@ -809,7 +809,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
         //
         //
         //
-        DisplayConversationEntry(pSpeaker->GetId().m_nId, m_pEntries[nEntry].m_lsText, m_oidCurrentPlayer, m_nCurrentPlayerGender);
+        DisplayConversationEntry(pSpeaker->GetId().GetId(), m_pEntries[nEntry].m_lsText, m_oidCurrentPlayer, m_nCurrentPlayerGender);
     }
 
     //
@@ -831,7 +831,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
         {
             pSpeaker->SetLockOrientationToObject(m_oidListener);
         }
-        pListener = g_pAppBase->GetCampaign()->GetGameObject(m_oidListener);
+        pListener = g_pAppBase->m_pCampaign->GetGameObject(m_oidListener);
         if (!pListener->GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED) && pListener->IsActive())
         {
             pListener->SetLockOrientationToObject(m_oidSpeaker);
@@ -865,7 +865,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
             !pObject->GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED))
         {
             if (!pObject->AsCCreature()->GetIsStunnedOrKnockedDown() ||
-                pObject->GetId().m_nId == pSpeaker->GetId().m_nId || pObject->GetId().m_nId == pListener->GetId().m_nId)
+                pObject->GetId().GetId() == pSpeaker->GetId().m_nId || pObject->GetId().m_nId == pListener->GetId().m_nId)
             {
                 if (m_pEntries[m_nCurrentEntry].m_pAnimations[i].m_nAnimation != CONVERSATION_ANIMATION_NONE)
                 {
@@ -1131,21 +1131,20 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
 // PC 0x0044F0E0
 void CConversation::SetPlayerReplyEmotion(unsigned long nReply)
 {
-    g_pAppBase->GetCampaign()->GetPlayerCreature()->SetEmotion((ECreatureEmotions)m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nIndex].m_nEmotion, TRUE, 0.25f);
+    g_pAppBase->m_pCampaign->GetPlayerCreature()->SetEmotion((ECreatureEmotions)m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nIndex].m_nEmotion, TRUE, 0.25f);
     //
 }
 
 // PC 0x0044F140
 void CConversation::SetPlayerReplyAnimation(unsigned long nReply)
 {
-    unsigned short nReplyAnimation = m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nIndex].m_nAnimation;
-    unsigned short nAnimation = nReplyAnimation;
+    unsigned short nAnimation = m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nIndex].m_nAnimation;
     if (nAnimation >= CONVERSATION_ANIMATION_OFFSET)
     {
         nAnimation -= CONVERSATION_ANIMATION_OFFSET;
     }
 
-    if (nReplyAnimation == CONVERSATION_ANIMATION_NONE)
+    if (m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nIndex].m_nAnimation == CONVERSATION_ANIMATION_NONE)
     {
         g_pAppBase->GetCampaign()->GetPlayerCreature()->AsCCreature()->SetAnimation(ANIMATION_PROGRAMMERDEFAULTSPEAK, 1.0f, CONVERSATION_ANIMATION_FLAGS, 0.0f, NULL);
     }
@@ -1187,6 +1186,7 @@ void CConversation::ModifyNonConversationGUIs(int bVisible)
     }
 }
 
+//
 //
 //
 //

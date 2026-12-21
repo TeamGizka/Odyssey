@@ -87,7 +87,7 @@ void CTaskGroup::SetComplete(BOOL bComplete)
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer != NULL)
         {
-            g_pAppBase->GetVirtualMachine()->RunScript(&sScript, pPlayer->GetId().m_nId, TRUE);
+            g_pAppBase->GetVirtualMachine()->RunScript(&sScript, pPlayer->GetId().GetId(), TRUE);
         }
     }
 }
@@ -811,9 +811,8 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
         // Each task group lists the indices of its tasks.
 
         pGFF->GetList(&lTaskGroupList, pStruct, "TaskGroupList");
-        int nTaskGroups = pGFF->GetListCount(&lTaskGroupList);
 
-        for (nIndex = 0; nIndex < nTaskGroups; nIndex++)
+        for (nIndex = 0; nIndex < (pGFF->GetListCount(&lTaskGroupList)); nIndex++)
         {
             pGFF->GetListElement(&cTaskGroupStruct, &lTaskGroupList, nIndex);
 
@@ -867,6 +866,7 @@ CQuest* CJournal::AddQuest(CResRef& cResRef)
     return pQuest;
 }
 
+//
 //
 //
 //

@@ -436,7 +436,7 @@ Vector CCutsceneSmoothPath::Update(float fTimeStep)
     }
     else
     {
-        pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(m_oidWaypoints[nWaypoint - 1])->AsCCameraWaypoint();
+        pWaypoint = g_pAppBase->m_pCampaign->GetGameObject(m_oidWaypoints[nWaypoint - 1])->AsCCameraWaypoint();
     }
     if (pWaypoint != NULL)
     {
@@ -453,7 +453,7 @@ Vector CCutsceneSmoothPath::Update(float fTimeStep)
     }
     else
     {
-        pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(m_oidWaypoints[nWaypoint + 1])->AsCCameraWaypoint();
+        pWaypoint = g_pAppBase->m_pCampaign->GetGameObject(m_oidWaypoints[nWaypoint + 1])->AsCCameraWaypoint();
     }
     if (pWaypoint != NULL)
     {
@@ -1337,7 +1337,7 @@ void CCutsceneCamera::LoadCameraWaypoint(CObjectId oidCameraWaypoint, float fTim
         pWaypoint->AsCCameraWaypoint();
         vDirection = pWaypoint->AsCCameraWaypoint()->m_cPositional.m_vOrientation;
         g_pExoSound->m_fMicDistance = pWaypoint->AsCCameraWaypoint()->m_fMicDistance;
-        MoveToPosition(pWaypoint->AsCCameraWaypoint()->m_cPositional.m_vPosition, 0.0f, fTime, FALSE, bSmooth);
+        MoveToPosition(pWaypoint->AsCCameraWaypoint()->m_cPositional.GetPosition(), 0.0f, fTime, FALSE, bSmooth);
         vDirection = normalize(vDirection);
         float fPitch = Pitch(vDirection) + 90.0f;
         SetOrientation(YawPitchRoll(Yaw(vDirection), fPitch, 0.0f), fTime, FALSE);
@@ -1423,7 +1423,7 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
     }
     CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidFirst);
     CGameObject* pListener = g_pAppBase->GetCampaign()->GetGameObject(oidSecond);
-    if (oidFirst == oidSecond)
+    if (oidSecond == oidFirst)
     {
         bSameObject = TRUE;
     }
@@ -1484,7 +1484,7 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
             }
             m_nRepeatedShots = 0;
         }
-        if (pAxisSpeaker != pSpeaker)
+        if (pSpeaker != pAxisSpeaker)
         {
             bReversed = TRUE;
         }
@@ -1665,7 +1665,7 @@ int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nSh
 int CCutsceneCamera::Control(float fTimeStep)
 {
     Vector vMove(0.0f, 0.0f, 0.0f);
-    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_INPUT_PANIC))
+    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_INPUT_PANIC))
     {
         return 0;
     }

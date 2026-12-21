@@ -2680,9 +2680,8 @@ void D3DRender::Create3DTexture(CAurTexture* pTexture, bool bMipMaps, int nIndex
     }
     else
     {
-        int nSize = nWidth * nHeight * nDepth * nBPP;
-        pBuffer = new unsigned char[nSize];
-        memcpy(pBuffer, pImage, nSize);
+        pBuffer = new unsigned char[nWidth * nHeight * nDepth * nBPP];
+        memcpy(pBuffer, pImage, nWidth * nHeight * nDepth * nBPP);
     }
     pVolumeTexture->UnlockBox(0);
     delete[] pBuffer;
@@ -3278,6 +3277,7 @@ extern bool g_LogRenderPaths;
 int GetPrimitiveCount(Aurora::AuroraPrimitiveTypes nPrimitive, int nVertices);
 extern const D3DPRIMITIVETYPE primTypeTranslationTable[];
 int AurVertexProgramsAvailable();
+//
 // PC 0x005CA470
 void D3DRender::RenderObjectsVTCQuad(unsigned int nPool, int nVertices)
 {

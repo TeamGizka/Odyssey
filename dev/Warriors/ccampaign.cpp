@@ -1801,8 +1801,7 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
     CExoString sInProgress;
     sInProgress.Format("SCRATCH:%s\\", CAMPAIGN_INPROGRESS);
     sInProgress = g_pExoBase->GetExoAliasList()->ResolveFileName(sInProgress, 0xFFFF, FALSE);
-    CExoString sImage = sDirectory + "\\SaveImage.tga";
-    AurSaveGameSnapshot(sImage.CStr(), 512, true, false);
+    AurSaveGameSnapshot((sDirectory + "\\SaveImage.tga").CStr(), 512, true, false);
 
     unsigned int nFiles = 0;
     CExoString sSearch;
@@ -2113,8 +2112,7 @@ void CCampaign::UpdateCamera()
             if (m_pAnimatedCamera)
             {
                 CAurScene* pScene = m_pCamera->AsCAurObject()->GetScene();
-                Vector vLook = m_pCamera->GetLookDir() * 10.0f;
-                pScene->SetSceneFocus(vLook + m_pAnimatedCamera->GetPosition());
+                pScene->SetSceneFocus((m_pCamera->GetLookDir() * 10.0f) + m_pAnimatedCamera->GetPosition());
             }
             m_fAnimatedCameraTime -= g_pAppBase->m_fFrameTime;
         }
@@ -2656,6 +2654,8 @@ void CCampaign::SetHintsUsedByTag(const CExoString& sTag, unsigned long nHintsUs
     }
 }
 
+//
+//
 //
 //
 //

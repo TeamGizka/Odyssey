@@ -355,14 +355,14 @@ void CCameraFirstPerson::Deactivate()
 {
     g_pAppBase->GetCampaign()->GetPlayerCreature();
     m_pTarget->AttachToScene(g_pScene, 0);
-    if (m_pTransitionManager->m_nCameraType == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
+    if (m_pTransitionManager->GetCameraType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
     {
         Quaternion qOrientation = YawPitchRoll(m_fYaw, m_fPitch, 0.0f);
         Vector vDirection = qOrientation * zaxis;
         g_pAppBase->GetCampaign()->GetPlayerCreature()->SetOrientation(vDirection, TRUE, FALSE, 360.0f);
         ((CGameObject*)g_pAppBase->GetCampaign()->GetPlayerCreature())->SetOrientation(vDirection);
     }
-    else if (m_pTransitionManager->m_nCameraType == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA)
+    else if (m_pTransitionManager->GetCameraType() == BEHAVIOUR_TYPE_FIRST_PERSON_CAMERA)
     {
         Quaternion qOrientation = YawPitchRoll(m_fYaw, m_fPitch, 0.0f);
         Vector vDirection = qOrientation * -zaxis;

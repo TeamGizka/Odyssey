@@ -328,9 +328,7 @@ void PartCollisionCapsule::UpdatePos()
     Vector vStart;
     vStart = (qOrientation * m_pNode->AsMdlNodeCollisionCapsule()->m_vPointA) * fScale + vPosition;
     Vector vEnd = (qOrientation * m_pNode->AsMdlNodeCollisionCapsule()->m_vPointB) * fScale + vPosition;
-    Vector vOldCenter = (m_vEnd2 + m_vCenter) / 2.0f;
-    Vector vNewCenter = (vEnd + vStart) / 2.0f;
-    m_vMovementDirection = vNewCenter - vOldCenter;
+    m_vMovementDirection = ((vEnd + vStart) / 2.0f) - ((m_vCenter + m_vEnd2) / 2.0f);
     m_vCenter = vStart;
     m_vEnd2 = vEnd;
 }

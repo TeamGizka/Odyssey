@@ -142,7 +142,6 @@ void CAurTriangleBin::CreateArrays()
         return;
     }
 
-    int nTriangles = m_lstTriangles.m_nCount;
     unsigned char* pTexture = (unsigned char*)D3DRender::LockPool(m_nTexturePool, 0, 0, D3DLOCK_DISCARD);
     Vector vPosition;
     Vector vClumpCenter;
@@ -158,7 +157,7 @@ void CAurTriangleBin::CreateArrays()
     Vector vCorner3(-AUR_GRASS_QUAD_HALF_WIDTH, 0.0f, 1.0f);
     Vector vBarycentric;
     int nVertex = 0;
-    for (int nTriangle = 0; nTriangle < nTriangles; nTriangle++)
+    for (int nTriangle = 0; nTriangle < m_lstTriangles.m_nCount; nTriangle++)
     {
         CAurTriangleListElem& elem = m_lstTriangles[nTriangle];
         int nBlades = elem.m_nBlades;
@@ -183,7 +182,6 @@ void CAurTriangleBin::CreateArrays()
         CAurGrassInfo& info = g_GrassInfo[nMaterial];
         bool bClumped = info.m_fDensity < info.m_fClumpDensity;
         int nClumpSize = info.m_nClumpSize;
-        float fClumpRadius = info.m_fClumpRadius;
         avTriangle[0] = Vector(elem.m_afVertices[0], elem.m_afVertices[1], elem.m_afVertices[2]);
         avTriangle[1] = Vector(elem.m_afVertices[3], elem.m_afVertices[4], elem.m_afVertices[5]);
         avTriangle[2] = Vector(elem.m_afVertices[6], elem.m_afVertices[7], elem.m_afVertices[8]);
@@ -219,7 +217,7 @@ void CAurTriangleBin::CreateArrays()
             else
             {
                 float fAngle = rand() * (1.0f / 32768.0f) * (2.0f * PI);
-                vPosition = (vTangent * (float)cos(fAngle) + vBitangent * (float)sin(fAngle)) * fClumpRadius + vClumpCenter;
+                vPosition = (vTangent * (float)cos(fAngle) + vBitangent * (float)sin(fAngle)) * info.m_fClumpRadius + vClumpCenter;
                 vPosition = PutPointInsideTriangle(vPosition, avTriangle, vNormal);
                 vBarycentric = GetBarycentrics(vPosition, avTriangle, vNormal, true);
             }
@@ -520,7 +518,7 @@ void CAurTriangleBin::AddTriangle(const MaxFace& face, const Vector& vFirst, con
         m_vBoundingBoxMaximum = VectorMax(m_vBoundingBoxMaximum, vSecond);
         m_vBoundingBoxMinimum = VectorMin(m_vBoundingBoxMinimum, vThird);
         m_vBoundingBoxMaximum = VectorMax(m_vBoundingBoxMaximum, vThird);
-        m_vCenter = (m_vBoundingBoxMaximum + m_vBoundingBoxMinimum) * 0.5f;
+        m_vCenter = (m_vBoundingBoxMinimum + m_vBoundingBoxMaximum) * 0.5f;
     }
 }
 

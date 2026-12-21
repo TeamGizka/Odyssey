@@ -21,8 +21,7 @@ float DistPointSeg(const Vector& vPoint, const Vector& vStart, const Vector& vEn
     float fLength = vSegment * vSegment;
     if (fProjection >= fLength)
     {
-        Vector vEndOffset = vPoint - vEnd;
-        float fDistance = vEndOffset * vEndOffset;
+        float fDistance = (vPoint - vEnd) * (vPoint - vEnd);
         if (pClosest != 0)
         {
             *pClosest = vEnd;

@@ -322,8 +322,7 @@ Vector PartDanglyBone::CalculateForce(const Quaternion& qOrientation, float fTim
         fGravityMultiplier = m_pAurObject->m_pPartGob->m_fGravityMultiplier;
     }
     Vector vLocalGravity = qOrientation * (pNode->m_qOrientation * pNode->m_vLocalGravity);
-    float fMass = fGravityMultiplier * pNode->m_fMass;
-    Vector vForce = pNode->m_vGlobalGravity * fMass + vLocalGravity * fMass;
+    Vector vForce = pNode->m_vGlobalGravity * (fGravityMultiplier * pNode->m_fMass) + vLocalGravity * (fGravityMultiplier * pNode->m_fMass);
     if (pWindManager != 0)
     {
         vForce += pWindManager->GetGlobalWindNoPoint(vWind, fTimeStep, false);
@@ -2721,10 +2720,9 @@ void ProceduralAnimateHierarchy(Part* pPart, float fTimeStep)
         MdlNodeTriMesh* pNode = pMesh->m_pNode->AsMdlNodeTriMesh();
         if (pNode != 0 && pNode->HasUVAnimInfo())
         {
-            int nOffset = pNode->m_nTexCoord0Offset;
-            if (nOffset != -1 && (currentscene == 0 || !currentscene->m_lstAnimatedMeshes.Contains(pNode)))
+            if (pNode->m_nTexCoord0Offset != -1 && (currentscene == 0 || !currentscene->m_lstAnimatedMeshes.Contains(pNode)))
             {
-                F32vec4* pTexCoords = (F32vec4*)(g_pAnimTexData + (pNode->m_pVertexData->m_anOffset[2] + nOffset));
+                F32vec4* pTexCoords = (F32vec4*)(g_pAnimTexData + (pNode->m_pVertexData->m_anOffset[2] + pNode->m_nTexCoord0Offset));
                 F32vec4 vDirection(pNode->m_fUVDirectionX, pNode->m_fUVDirectionY, pNode->m_fUVDirectionX, pNode->m_fUVDirectionY);
                 for (int nCount = (pNode->m_nVertexCount + 1) >> 1; nCount > 0; --nCount)
                 {

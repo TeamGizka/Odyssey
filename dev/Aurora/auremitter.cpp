@@ -1043,8 +1043,7 @@ void Particle::initialize(PartEmitter* pEmitter, float fTime, float fScale)
     m_fFrameStartAge = 0.0f;
     m_fFrameAge = 0.0f;
 
-    float fVelocity = ((float)rand() / 32767.0f - 0.5f) * m_pEmitter->m_fVelocityRandom;
-    m_vVelocity = m_vHeading * (fVelocity * 2.0f + m_pEmitter->m_fVelocity);
+    m_vVelocity = m_vHeading * ((((float)rand() / 32767.0f - 0.5f) * m_pEmitter->m_fVelocityRandom) * 2.0f + m_pEmitter->m_fVelocity);
     m_bSettled = 0;
     m_fAge = 0.0f;
 }
