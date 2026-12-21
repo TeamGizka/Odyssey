@@ -333,7 +333,7 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
                 fY = vWalkTo.m_fY;
                 fZ = vWalkTo.m_fZ;
                 fRadius = 0.0f;
-                if (pObject->AsCArtPlaceable()->m_pResArtPlaceable->m_nUseType == 1)
+                if (((CResFSM*)pObject->AsCArtPlaceable()->m_pResArtPlaceable)->m_cFSM.m_nClass == 1)
                 {
                     fRadius = 2.0f;
                 }
@@ -389,7 +389,7 @@ void CObjectStorageLists::GetNearestList(const Vector& vPosition, float fRange, 
 
         if (bWalkTo && !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)) &&
             pObject->AsCArtPlaceable() &&
-            pObject->AsCArtPlaceable()->m_pResArtPlaceable->m_nUseType == 1 &&
+            ((CResFSM*)pObject->AsCArtPlaceable()->m_pResArtPlaceable)->m_cFSM.m_nClass == 1 &&
             g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bPlaceableInUseRange)
         {
             pObject->AsCArtPlaceable()->m_bInUseRange = fDistance < 225.0f;

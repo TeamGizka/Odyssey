@@ -100,6 +100,7 @@ public:
     void AddOrReplace(CInterpNodeBase* pNode);
     void Update(float fDeltaTime);
     void Clean();
+    void Remove(CInterpNodeBase* pNode) { m_lNodes.Remove(pNode); }
 
     CExoArrayList<CInterpNodeBase*> m_lNodes;   // +0
 };

@@ -70,7 +70,7 @@ public:
     char* m_pInputTags;                     // +20
     int* m_pSoundIndices;                   // +24
     bool* m_pTransitional;                  // +28
-    int m_nReserved32;                      // +32, not named yet
+    int m_nClass;                           // +32
     int m_nInputAuto;                       // +36
     int m_nInputLeft;                       // +40
     int m_nInputRight;                      // +44

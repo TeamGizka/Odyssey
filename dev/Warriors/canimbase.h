@@ -25,7 +25,7 @@ public:
     CAnimBase();
 
     virtual int SetAnimationVisemes(float* pfWeights, unsigned char* pnVisemes, float* pfTimes, int nCount, float fLength, int bLoop);
-    virtual ~CAnimBase() {}
+    virtual ~CAnimBase() { UnloadModel(255); }
     virtual int AttachToScene(CAurScene* pScene);
     virtual Gob* GetModel(unsigned char nSlot);
     virtual void SaveModelAnimState(CResGFF* pRes, CResStruct* pStruct);
@@ -62,7 +62,10 @@ public:
     BOOL IsAnimationPlaying(unsigned short nAnimation);
 
     CResRef m_cResRef;                      // +4
-    unsigned char m_pReserved20[64];        // +20, not named yet
+    unsigned char m_pReserved20[44];        // +20, not named yet
+    Gob* m_pModel;                          // +64
+    unsigned char m_pReserved68[12];        // +68, not named yet
+    unsigned char m_nAnimationType;         // +80
     CObjectId m_oidOwner;                   // +84
 };
 
@@ -74,7 +77,27 @@ class CAnimBaseCreature : public CAnimBase
 {
 public:
     virtual int Wield(const CObjectId* pOid, CExoString sNode, unsigned char nSlot);
-    virtual int SetSpeedOrAccel(int bSpeed, float fValue);
+    virtual int SetSpeedOrAccel(int nType, float fValue);
+
+    float m_fReserved88;                    // +88, not named yet
+    float m_fReserved92;                    // +92, not named yet
+    float m_fReserved96;                    // +96, not named yet
+    float m_fReserved100;                   // +100, not named yet
+};
+
+///////////////////////////////////////////////////////////////////////////////
+//  CAnimBaseVisualEffect
+///////////////////////////////////////////////////////////////////////////////
+
+#define ANIMATION_TYPE_VISUALEFFECT     2
+
+class CAnimBaseVisualEffect : public CAnimBase
+{
+public:
+    CAnimBaseVisualEffect();
+    virtual ~CAnimBaseVisualEffect();
+
+    virtual int LoadModel(CResRef cResRef, unsigned char nType);
 };
 
 #define ANIMBASE_MODEL_HEAD     254

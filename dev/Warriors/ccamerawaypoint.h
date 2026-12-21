@@ -2,6 +2,7 @@
 #define _CCAMERAWAYPOINT_H_
 
 #include "cgameobject.h"
+#include "cgameobject_positional.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CCameraWaypoint
@@ -14,11 +15,17 @@ class CCameraWaypoint : public CGameObject
 public:
     CCameraWaypoint();
 
+    // PC 0x004B5DD0
+    virtual CGameObject_Positional* GetCGameObject_Positional() { return &m_cPositional; }
+    virtual CCameraWaypoint* AsCCameraWaypoint() { return this; }
     virtual void CreateStaticCResObject();
 
-    unsigned char m_pReserved64[24];       // +64, not named yet
-    Vector m_vOrientation;                 // +88
-    unsigned char m_pReserved100[12];      // +100, not named yet
+    BOOL Load(CResGFF* pRes, CResStruct* pStruct);
+    BOOL Save(CResGFF* pRes, CResStruct* pStruct);
+
+    float m_fFieldOfView;                   // +64
+    float m_fMicDistance;                   // +68
+    CGameObject_Positional m_cPositional;   // +72
 };
 
 #endif

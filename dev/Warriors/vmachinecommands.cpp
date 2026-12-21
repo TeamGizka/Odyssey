@@ -26600,7 +26600,7 @@ int CVirtualMachineCommands::ExecuteCommandCutsceneWaypointOrientation(int nComm
         (pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCameraWaypoint)) != NULL &&
         pObject->AsCCameraWaypoint() != NULL)
     {
-        vOrientation = ((CCameraWaypoint*)pObject)->m_vOrientation;
+        vOrientation = ((CCameraWaypoint*)pObject)->m_cPositional.m_vOrientation;
     }
     return pVirtualMachine->StackPushVector(vOrientation) ? 0 : VM_ERROR_STACK_PUSH;
 }

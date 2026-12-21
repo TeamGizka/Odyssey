@@ -16,7 +16,7 @@ public:
     CAnimBaseHead();
     virtual ~CAnimBaseHead();
 
-    unsigned char m_pReserved88[64];        // +88, not named yet
+    unsigned char m_pReserved104[48];       // +104, not named yet
 };
 
 #endif

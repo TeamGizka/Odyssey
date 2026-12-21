@@ -2,6 +2,7 @@
 #define _CFORCEDACTION_H_
 
 #include "exobase.h"
+#include "../Math3D/math3d.h"
 
 class CResGFF;
 class CResStruct;
@@ -21,7 +22,11 @@ public:
     BOOL SaveForcedAction(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadForcedAction(CResGFF* pRes, CResStruct* pStruct);
 
-    unsigned char m_pReserved0[28];         // +0, not named yet
+    unsigned long m_nActionId;              // +0
+    unsigned short m_nGroupId;              // +4
+    unsigned long m_oidTargetArea;          // +8
+    Vector m_vTargetLocation;               // +12
+    unsigned long m_oidTargetObject;        // +24
 };
 
 #endif

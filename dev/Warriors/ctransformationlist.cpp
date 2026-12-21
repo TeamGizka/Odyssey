@@ -1,0 +1,65 @@
+///////////////////////////////////////////////////////////////////////////////
+//  ctransformationlist.cpp
+//
+//  The transformations and temporary styles of a creature, newest last.
+///////////////////////////////////////////////////////////////////////////////
+
+#include "ctransformationlist.h"
+
+// PC 0x00470E10
+void CTemporaryStyle::GetInfo(int& nStyle, unsigned __int64& nEffectId, int& nAppearance, int& nLevel)
+{
+    nStyle = m_nStyle;
+    nEffectId = m_nEffectId;
+    nAppearance = -1;
+    nLevel = -1;
+}
+
+// PC 0x00470E40
+void CTransformation::GetInfo(int& nStyle, unsigned __int64& nEffectId, int& nAppearance, int& nLevel)
+{
+    nStyle = m_nStyle;
+    nEffectId = m_nEffectId;
+    nAppearance = m_nReserved32;
+    nLevel = m_nReserved36;
+}
+
+// PC 0x00470E70
+CTemporaryStyle* CTransformationList::GetCurrentTransformation()
+{
+    CTemporaryStyle* pStyle = NULL;
+    if (m_lTransformations.num > 0)
+    {
+        pStyle = m_lTransformations[m_lTransformations.num - 1];
+    }
+    return pStyle;
+}
+
+// PC 0x00470EB0
+void CTransformationList::ClearAllTransformations(int bKeepFirst)
+{
+    int nCount = m_lTransformations.num;
+    if (bKeepFirst)
+    {
+        nCount--;
+    }
+    for (int i = nCount; i >= 0; i--)
+    {
+        if (m_lTransformations.num > 0)
+        {
+            int nLast = m_lTransformations.num - 1;
+            delete m_lTransformations[nLast];
+            m_lTransformations.DelIndex(nLast);
+        }
+    }
+}
+
+// PC 0x00470F20
+void CTransformationList::AddTransformation(CTemporaryStyle* pStyle, int bKeepStyle)
+{
+    if (bKeepStyle && m_lTransformations.num > 0)
+    {
+        pStyle->m_nStyle = GetCurrentTransformation()->m_nStyle;
+    }
+    m_lTransformations.Add(pStyle);
+}

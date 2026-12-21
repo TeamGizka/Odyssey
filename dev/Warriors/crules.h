@@ -4,6 +4,8 @@
 #include "exobase.h"
 #include "exo2da.h"
 #include "cfactions.h"
+#include "cfocusrules.h"
+#include "cgemrules.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CTwoDimArrays
@@ -14,6 +16,7 @@
 #define TWODA_SURFACEMAT        0
 #define TWODA_APPEARANCE        3
 #define TWODA_EFFECTS           6
+#define TWODA_VISUALEFFECTS     7
 #define TWODA_ITEMS             12
 #define TWODA_STYLESUPERLIST    18
 #define TWODA_WORLDMAPINFO      20
@@ -43,6 +46,7 @@
 #define TWODA_EXTENDCHARS       95
 #define TWODA_OPTIONSCREENS     147
 #define TWODA_FOLLOWERROOMS     161
+#define TWODA_XPTABLE           150
 #define TWODA_COMBATMODETYPES   159
 #define TWODA_PAUSETYPES        163
 #define TWODA_ALIGNMENT         164
@@ -77,7 +81,14 @@
 class CTwoDimArrays
 {
 public:
+    CTwoDimArrays();
+    ~CTwoDimArrays();
+
+    void Load2DArrays();
+    void Unload2DArrays();
+
     C2DA* Get2DA(int n2DA);
+    C2DA* GetVisualEffectTable() { return m_l2DAs[TWODA_VISUALEFFECTS]; }
     C2DA* GetSurfaceMaterialTable() { return m_l2DAs[TWODA_SURFACEMAT]; }
     C2DA* GetItemsTable() { return m_l2DAs[TWODA_ITEMS]; }
     C2DA* GetAppearanceTable() { return m_l2DAs[TWODA_APPEARANCE]; }
@@ -105,24 +116,49 @@ class CCreature;
 class CAnimationContainer
 {
 public:
+    CAnimationContainer();
+    ~CAnimationContainer();
+
+    void Load();
     int GetLooping(int nAnimation, CCreature* pCreature);
 
-    unsigned char m_pReserved0[4];          // +0, not named yet
+    unsigned char m_pReserved0[20];         // +0, not named yet
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CRules
 ///////////////////////////////////////////////////////////////////////////////
 
+struct VisualEffectPair
+{
+    VisualEffectPair() {}
+    VisualEffectPair(int nEffectId, int nRow)
+    {
+        m_nEffectId = nEffectId;
+        m_nRow = nRow;
+    }
+
+    int m_nEffectId;                        // +0
+    int m_nRow;                             // +4
+};
+
 class CRules
 {
 public:
+    CRules();
+    ~CRules();
+
+    void Create2DACaches();
+    int GetVisualEffectRowIndex(int nEffectId);
     int RollDice(unsigned char nNumDice, unsigned char nDieSize);
     unsigned long GetXpNeededForLevel(unsigned char nLevel);
 
     CTwoDimArrays* m_p2DArrays;             // +0
     CFactions m_cFactions;                  // +4
     CAnimationContainer m_cAnimations;      // +24
+    CFocusRules m_cFocusRules;              // +44
+    CGemRules m_cGemRules;                  // +48
+    CExoArrayList<VisualEffectPair> m_lVisualEffects;   // +76, sorted by effect id
 };
 
 extern CRules* g_pRules;

@@ -38,7 +38,7 @@ char* CGenParser::GetLine(const char* pStart, const char* pEnd, int& nLength)
         pChar++;
         nCount++;
     } while (pChar < pEnd);
-    if (nCount + pLine < pEnd)
+    if (&pLine[nCount] < pEnd)
     {
         pLine[nCount] = '\0';
     }
@@ -52,14 +52,15 @@ unsigned char CGenParser::ReadByte(const char* pStart, const char* pEnd, int& nL
     nLength = 0;
     if (pStart < pEnd)
     {
-        do
+        while (pStart + nLength < pEnd)
         {
             char c = pStart[nLength];
             if (c == '\t' || c == ' ' || c == '\n' || c == '\r' || c == '\0')
             {
                 break;
             }
-        } while (pStart + ++nLength < pEnd);
+            nLength++;
+        }
     }
     if (pStart + nLength < pEnd)
     {

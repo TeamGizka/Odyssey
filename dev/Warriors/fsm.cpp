@@ -20,7 +20,7 @@ CFSM::CFSM()
     m_pInputTags = NULL;
     m_pSoundIndices = NULL;
     m_pTransitional = NULL;
-    m_nReserved32 = 0;
+    m_nClass = 0;
     m_nInputAuto = -1;
     m_nInputLeft = -1;
     m_nInputRight = -1;

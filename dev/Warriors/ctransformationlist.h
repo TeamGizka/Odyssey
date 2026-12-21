@@ -14,10 +14,10 @@ class CTransformation;
 class CTemporaryStyle
 {
 public:
-    virtual void GetInfo(int& nStyle, unsigned __int64& nEndTime, int& nDuration, int& nLevel);
+    virtual void GetInfo(int& nStyle, unsigned __int64& nEffectId, int& nAppearance, int& nLevel);
     virtual CTransformation* AsCTransformation() { return NULL; }
 
-    unsigned char m_pReserved4[8];          // +4, not named yet
+    int m_nReserved8;                       // +8, not named yet
     int m_nStyle;                           // +12
     unsigned __int64 m_nEffectId;           // +16, the effect that keeps the style on
 };
@@ -32,9 +32,12 @@ public:
 class CTransformation : public CTemporaryStyle
 {
 public:
+    virtual void GetInfo(int& nStyle, unsigned __int64& nEffectId, int& nAppearance, int& nLevel);
     virtual CTransformation* AsCTransformation() { return this; }
 
-    unsigned char m_pReserved24[16];        // +24, not named yet
+    unsigned char m_pReserved24[8];         // +24, not named yet
+    int m_nReserved32;                      // +32, not named yet
+    int m_nReserved36;                      // +36, not named yet
     int m_nAppearance;                      // +40
 };
 
@@ -48,8 +51,8 @@ class CTransformationList
 {
 public:
     CTemporaryStyle* GetCurrentTransformation();
-    void ClearAllTransformations(int bKeepCurrent);
-    void AddTransformation(CTemporaryStyle* pStyle, int bReplace);
+    void ClearAllTransformations(int bKeepFirst);
+    void AddTransformation(CTemporaryStyle* pStyle, int bKeepStyle);
 
     CExoArrayList<CTemporaryStyle*> m_lTransformations; // +0
 };

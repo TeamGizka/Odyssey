@@ -48,6 +48,7 @@ class CAppBase
 {
 public:
     void UpdateGlobalSaturationSetting();
+    void GetGlobalSaturation(Vector& vColor, float& fSaturation);
     void SetGlobalSaturation(const Vector& vColor, float fSaturation);
     BOOL IsPlayerInCombatState();
     void DeactivatePlayerCombatAreas();
@@ -66,6 +67,8 @@ public:
     void SetRebootInfo(CRebootInfo* pRebootInfo, int bImmediate);
     void SetGamePaused(int bPaused, int bCombatPause);
     void ActivateAttractMode();
+    void DeactivateAttractMode();
+    void SetInputClass(int nInputClass);
     int SetEventDescriptions();
     void HideLoad(float fTime, int bFadeIn, int bShowLoadScreen);
     void SetHenchmenRims(int nBaseCamp, int nState) { m_nRimBaseCamp = nBaseCamp; m_nRimState = nState; }

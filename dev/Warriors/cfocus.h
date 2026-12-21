@@ -17,13 +17,30 @@ class CResStruct;
 class CFocusInternal
 {
 public:
-    CFocusInternal();
+    CFocusInternal()
+    {
+        m_fStatMax = 0.0f;
+        m_fStatCur = 0.0f;
+        m_fPacketsMax = 0.0f;
+        m_fStatPerPacket = 0.0f;
+    }
+
 
     void SetStatCur(float fStat);
     virtual void SetStatMax(float fStat);
     void SetPacketsMax(int nPackets);
-    void RemovePackets(float fPackets);
-    void Resync();
+    void RemovePackets(float fPackets) { SetStatCur(m_fStatCur - fPackets * m_fStatPerPacket); }
+    void Resync()
+    {
+        if (m_fPacketsMax != 0.0f)
+        {
+            m_fStatPerPacket = m_fStatMax / m_fPacketsMax;
+        }
+        else
+        {
+            m_fStatPerPacket = 0.0f;
+        }
+    }
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
 
@@ -32,7 +49,7 @@ public:
     float m_fStatMax;                       // +4
     float m_fStatCur;                       // +8
     float m_fPacketsMax;                    // +12
-    unsigned char m_pReserved16[4];         // +16, not named yet
+    float m_fStatPerPacket;                 // +16
 };
 
 ///////////////////////////////////////////////////////////////////////////////
