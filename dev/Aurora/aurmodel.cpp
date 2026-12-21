@@ -455,12 +455,12 @@ void MdlNodeWeaponTrail::EnableSplines(bool bEnable)
         m_nTrailFlags &= ~WEAPONTRAIL_SPLINES;
 }
 // PC 0x0059D3A0
-int MdlNodeWeaponTrail::IsAdditiveBlend()
+bool MdlNodeWeaponTrail::IsAdditiveBlend()
 {
     return m_nTrailFlags & WEAPONTRAIL_ADDITIVE_BLEND;
 }
 // PC 0x0059D3B0
-int MdlNodeWeaponTrail::IsSplines()
+bool MdlNodeWeaponTrail::IsSplines()
 {
     return (m_nTrailFlags & WEAPONTRAIL_SPLINES) != 0;
 }

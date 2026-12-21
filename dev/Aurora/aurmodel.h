@@ -867,8 +867,8 @@ public:
     void InternalPostProcess(int nPass, MdlNode* pRoot);
     void EnableAdditiveBlend(bool bEnable);
     void EnableSplines(bool bEnable);
-    int IsAdditiveBlend();
-    int IsSplines();
+    bool IsAdditiveBlend();
+    bool IsSplines();
 
     Vector* m_pVertexPositions;
     float* m_pTextureCoordinates;

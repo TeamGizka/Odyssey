@@ -42,6 +42,9 @@ float fShadowRadiusHack;
 // Depth offsets of the front and back passes of a skin shadow volume.
 #define SKIN_SHADOW_FRONT_OFFSET 0.002f
 #define SKIN_SHADOW_BACK_OFFSET 0.004f
+
+#define WEAPON_TRAIL_POOL_FORMAT 0x1010
+#define WEAPON_TRAIL_PIXEL_SHADER 33
 extern __m128 g_vbones[SKIN_BONE_CONSTANT_COUNT];
 
 // PC 0x005F5800
@@ -2371,3 +2374,276 @@ void Gob::PartVolumeProject(Part* pPart, Vector vPoint, float fDistance, Plane c
         D3DRender::PopCurrentMatrix();
     }
 }
+// PC 0x005FCEF0
+void PartWeaponTrail::Draw(bool bRenderChildren)
+{
+    MdlNodeWeaponTrail* pNode = m_pNode->AsMdlNodeWeaponTrail();
+    CBaseMaterial* pMaterial = m_pLocalMaterial;
+    if (pMaterial == 0)
+    {
+        pMaterial = pNode->m_pNodeMaterial;
+    }
+    if (pMaterial == 0)
+    {
+        return;
+    }
+
+    Vector vWorld;
+    Quaternion qWorld;
+    Vector* pVertices = pNode->m_pVertexPositions;
+    Vector* pNormals = pNode->m_pVertexNormals;
+    float* pTexCoords = pNode->m_pTextureCoordinates;
+    bool bSplines = pNode->IsSplines();
+    GetWorld(vWorld, qWorld);
+
+    D3DRender::Disable(Aurora::ENABLE_CULL_FACE);
+    if (pNode->IsAdditiveBlend())
+    {
+        D3DRender::SetBlendFunc(Aurora::BLEND_ONE, Aurora::BLEND_ONE);
+        D3DRender::SetDepthMask(0);
+        D3DRender::SetStencilMask(0);
+    }
+    D3DRender::SetDepthMask(0);
+    D3DRender::Disable(Aurora::ENABLE_LIGHTING);
+    D3DRender::SetColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+    D3DRender::EnableStandardVertexShader(WEAPON_TRAIL_POOL_FORMAT);
+    D3DRender::EnablePixelShaders(WEAPON_TRAIL_PIXEL_SHADER, true, pMaterial->m_pTexture0, 0, 0, 0);
+
+    if (m_nSegments < 2)
+    {
+        D3DRender::BeginImmediatePrimitive(Aurora::PRIMITIVE_QUAD_STRIP);
+        for (int i = 0; i < 2; ++i)
+        {
+            D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, pTexCoords[i * 2], pTexCoords[i * 2 + 1]);
+            D3DRender::SetVertexData4f(Aurora::STREAM_NORMAL, pNormals[i].m_fX, pNormals[i].m_fY, pNormals[i].m_fZ, 1.0f);
+            D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, pVertices[i].m_fX, pVertices[i].m_fY, pVertices[i].m_fZ, 1.0f);
+            D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, pTexCoords[i * 2 + 4], pTexCoords[i * 2 + 5]);
+            D3DRender::SetVertexData4f(Aurora::STREAM_NORMAL, pNormals[i + 2].m_fX, pNormals[i + 2].m_fY, pNormals[i + 2].m_fZ, 1.0f);
+            D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, pVertices[i + 2].m_fX, pVertices[i + 2].m_fY, pVertices[i + 2].m_fZ, 1.0f);
+        }
+        D3DRender::EndImmediatePrimitive(0xFFFFFFFF);
+
+        // The other half of the blade is the first one mirrored at the edge.
+        D3DRender::BeginImmediatePrimitive(Aurora::PRIMITIVE_QUAD_STRIP);
+        for (int i = 0; i < 2; ++i)
+        {
+            Vector vMirrored = pVertices[i] * 2.0f - pVertices[i + 2];
+            D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, pTexCoords[i * 2 + 4], pTexCoords[i * 2 + 5]);
+            D3DRender::SetVertexData4f(Aurora::STREAM_NORMAL, pNormals[i + 2].m_fX, pNormals[i + 2].m_fY, pNormals[i + 2].m_fZ, 1.0f);
+            D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, vMirrored.m_fX, vMirrored.m_fY, vMirrored.m_fZ, 1.0f);
+            D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, pTexCoords[i * 2], pTexCoords[i * 2 + 1]);
+            D3DRender::SetVertexData4f(Aurora::STREAM_NORMAL, pNormals[i].m_fX, pNormals[i].m_fY, pNormals[i].m_fZ, 1.0f);
+            D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, pVertices[i].m_fX, pVertices[i].m_fY, pVertices[i].m_fZ, 1.0f);
+        }
+        D3DRender::EndImmediatePrimitive(0xFFFFFFFF);
+
+        D3DRender::EnablePixelShaders(WEAPON_TRAIL_PIXEL_SHADER, false, 0, 0, 0, 0);
+        D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
+        D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+        D3DRender::Enable(Aurora::ENABLE_LIGHTING);
+        D3DRender::SetDepthMask(1);
+        D3DRender::SetStencilMask(255);
+    }
+    else
+    {
+        Vector avPrevious[2];
+        Vector vAxis;
+        int nNewest = m_nNextSegment - 1;
+        if (nNewest < 0)
+        {
+            nNewest += SEGMENT_CAPACITY;
+        }
+        int nPrevious = nNewest - 1;
+        if (nPrevious < 0)
+        {
+            nPrevious += SEGMENT_CAPACITY;
+        }
+        int nSegments = m_nSegments;
+
+        // The trail leaves the blade on the side it came from.
+        Vector vEdge = m_aqSegmentOrientation[nNewest] * (pVertices[2] - pVertices[0]);
+        Vector vMovement = m_avSegmentPosition[nPrevious] - m_avSegmentPosition[nNewest];
+        Vector avEdge[2];
+        BOOL bForward;
+        if (vMovement * vEdge >= 0.0f)
+        {
+            bForward = TRUE;
+            for (int i = 0; i < 2; ++i)
+            {
+                avEdge[i] = pVertices[i + 2];
+            }
+        }
+        else
+        {
+            bForward = FALSE;
+            for (int i = 0; i < 2; ++i)
+            {
+                avEdge[i] = pVertices[i] * 2.0f - pVertices[i + 2];
+            }
+        }
+
+        D3DRender::BeginImmediatePrimitive(Aurora::PRIMITIVE_QUAD_STRIP);
+        for (int i = 0; i < 2; ++i)
+        {
+            D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, pTexCoords[i * 2], pTexCoords[i * 2 + 1]);
+            D3DRender::SetVertexData4f(Aurora::STREAM_NORMAL, pNormals[i].m_fX, pNormals[i].m_fY, pNormals[i].m_fZ, 1.0f);
+            D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, pVertices[i].m_fX, pVertices[i].m_fY, pVertices[i].m_fZ, 1.0f);
+            D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, pTexCoords[i * 2 + 4], pTexCoords[i * 2 + 5]);
+            D3DRender::SetVertexData4f(Aurora::STREAM_NORMAL, pNormals[i + 2].m_fX, pNormals[i + 2].m_fY, pNormals[i + 2].m_fZ, 1.0f);
+            D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, pVertices[i + 2].m_fX, pVertices[i + 2].m_fY, pVertices[i + 2].m_fZ, 1.0f);
+        }
+        D3DRender::EndImmediatePrimitive(0xFFFFFFFF);
+
+        D3DRender::BeginImmediatePrimitive(Aurora::PRIMITIVE_QUAD_STRIP);
+        for (int i = 0; i < 2; ++i)
+        {
+            Vector vMirrored = pVertices[i] * 2.0f - pVertices[i + 2];
+            D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, pTexCoords[i * 2 + 4], pTexCoords[i * 2 + 5]);
+            D3DRender::SetVertexData4f(Aurora::STREAM_NORMAL, pNormals[i + 2].m_fX, pNormals[i + 2].m_fY, pNormals[i + 2].m_fZ, 1.0f);
+            D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, vMirrored.m_fX, vMirrored.m_fY, vMirrored.m_fZ, 1.0f);
+            D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, pTexCoords[i * 2], pTexCoords[i * 2 + 1]);
+            D3DRender::SetVertexData4f(Aurora::STREAM_NORMAL, pNormals[i].m_fX, pNormals[i].m_fY, pNormals[i].m_fZ, 1.0f);
+            D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, pVertices[i].m_fX, pVertices[i].m_fY, pVertices[i].m_fZ, 1.0f);
+        }
+        D3DRender::EndImmediatePrimitive(0xFFFFFFFF);
+
+        float fOldestAge = m_afSegmentAge[m_nFirstSegment];
+        vAxis = pVertices[1] - pVertices[0];
+        vAxis /= magnitude(vAxis);
+
+        List<Vector> lstA;
+        List<Vector> lstB;
+        List<Vector> lstC;
+        List<Vector> lstD;
+        if (bSplines)
+        {
+            List<Vector> lstPositions;
+            List<float> lstAges;
+            lstPositions.SetSize(nSegments);
+            lstAges.SetSize(nSegments);
+            int nPoint = nNewest;
+            for (int i = 0; i < nSegments; ++i)
+            {
+                lstPositions[i] = m_avSegmentPosition[nPoint];
+                lstAges[i] = m_afSegmentAge[nPoint];
+                if (--nPoint < 0)
+                {
+                    nPoint += SEGMENT_CAPACITY;
+                }
+            }
+            BuildCubicSpline(nSegments, lstPositions.m_pList, lstAges.m_pList, true, Vector(0.0f, 0.0f, 0.0f), true,
+                             Vector(0.0f, 0.0f, 0.0f), lstA, lstB, lstC, lstD);
+        }
+
+        Vector vStart = m_avSegmentPosition[nNewest];
+        Quaternion qStart = m_aqSegmentOrientation[nNewest];
+        short nSegment = nPrevious;
+        float fStartAge = m_afSegmentAge[nNewest];
+        float fAge = m_afSegmentAge[nNewest];
+        float afTexCoords[4];
+        for (int i = 0; i < 2; ++i)
+        {
+            afTexCoords[i * 2] = (pTexCoords[i * 2 + 4] - pTexCoords[i * 2]) * fAge + pTexCoords[i * 2];
+            afTexCoords[i * 2 + 1] = (pTexCoords[i * 2 + 5] - pTexCoords[i * 2 + 1]) * fAge + pTexCoords[i * 2 + 1];
+        }
+
+        float fAgeScale = 1.0f / fOldestAge;
+        for (int i = 0; i < 2; ++i)
+        {
+            Vector vVertex = pVertices[i];
+            vVertex = vVertex + vAxis * (vAxis * vVertex) * (fAgeScale * fAge) * (pNode->m_fTaper - 1.0f);
+            avPrevious[i] = -qWorld * (m_aqSegmentOrientation[nNewest] * vVertex + m_avSegmentPosition[nNewest] - vWorld);
+        }
+
+        for (int nIndex = 0; nIndex < nSegments - 1; ++nIndex)
+        {
+            float fSpan = m_afSegmentAge[nSegment] - fStartAge;
+            float fBlendStep = pNode->m_fSegmentInterval / fSpan;
+            float fBlend = (fAge - fStartAge) / fSpan;
+            while (fBlend < 1.0f)
+            {
+                float afPreviousTexCoords[4];
+                afPreviousTexCoords[0] = afTexCoords[0];
+                afPreviousTexCoords[1] = afTexCoords[1];
+                afPreviousTexCoords[2] = afTexCoords[2];
+                afPreviousTexCoords[3] = afTexCoords[3];
+
+                Vector vPosition;
+                if (bSplines)
+                {
+                    float fAgeSquared = fAge * fAge;
+                    vPosition = lstA[nIndex] + lstB[nIndex] * fAge + lstC[nIndex] * fAgeSquared +
+                                lstD[nIndex] * (fAge * fAgeSquared);
+                }
+                else
+                {
+                    vPosition = vStart * (1.0f - fBlend) + m_avSegmentPosition[nSegment] * fBlend;
+                }
+                Quaternion qOrientation = slerp(qStart, m_aqSegmentOrientation[nSegment], fBlend);
+
+                float fFraction = fAgeScale * fAge;
+                for (int i = 0; i < 2; ++i)
+                {
+                    afTexCoords[i * 2] = (pTexCoords[i * 2 + 4] - pTexCoords[i * 2]) * fFraction + pTexCoords[i * 2];
+                    afTexCoords[i * 2 + 1] =
+                        (pTexCoords[i * 2 + 5] - pTexCoords[i * 2 + 1]) * fFraction + pTexCoords[i * 2 + 1];
+                }
+
+                D3DRender::BeginImmediatePrimitive(Aurora::PRIMITIVE_QUAD_STRIP);
+                for (int i = 0; i < 2; ++i)
+                {
+                    Vector vVertex;
+                    if (bForward)
+                    {
+                        D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, afPreviousTexCoords[i * 2],
+                                                   afPreviousTexCoords[i * 2 + 1]);
+                        D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, avPrevious[i].m_fX, avPrevious[i].m_fY,
+                                                   avPrevious[i].m_fZ, 1.0f);
+                        D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, afTexCoords[i * 2], afTexCoords[i * 2 + 1]);
+                        vVertex = avEdge[i];
+                        vVertex = vVertex + vAxis * (vAxis * vVertex) * fFraction * (pNode->m_fTaper - 1.0f);
+                        vVertex = -qWorld * (qOrientation * vVertex + vPosition - vWorld);
+                        D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, vVertex.m_fX, vVertex.m_fY, vVertex.m_fZ, 1.0f);
+                    }
+                    else
+                    {
+                        D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, afTexCoords[i * 2], afTexCoords[i * 2 + 1]);
+                        vVertex = avEdge[i];
+                        vVertex = vVertex + vAxis * (vAxis * vVertex) * fFraction * (pNode->m_fTaper - 1.0f);
+                        vVertex = -qWorld * (qOrientation * vVertex + vPosition - vWorld);
+                        D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, vVertex.m_fX, vVertex.m_fY, vVertex.m_fZ, 1.0f);
+                        D3DRender::SetVertexData2f(Aurora::STREAM_TEXCOORD, afPreviousTexCoords[i * 2],
+                                                   afPreviousTexCoords[i * 2 + 1]);
+                        D3DRender::SetVertexData4f(Aurora::STREAM_POSITION, avPrevious[i].m_fX, avPrevious[i].m_fY,
+                                                   avPrevious[i].m_fZ, 1.0f);
+                    }
+                    avPrevious[i] = vVertex;
+                }
+                D3DRender::EndImmediatePrimitive(0xFFFFFFFF);
+
+                fAge += pNode->m_fSegmentInterval;
+                if (fAge > pNode->m_fSegmentLife)
+                {
+                    break;
+                }
+                fBlend += fBlendStep;
+            }
+            fStartAge = m_afSegmentAge[nSegment];
+            vStart = m_avSegmentPosition[nSegment];
+            qStart = m_aqSegmentOrientation[nSegment];
+            if (--nSegment < 0)
+            {
+                nSegment += SEGMENT_CAPACITY;
+            }
+        }
+
+        D3DRender::EnablePixelShaders(WEAPON_TRAIL_PIXEL_SHADER, false, 0, 0, 0, 0);
+        Dx9State::SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
+        D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
+        D3DRender::Enable(Aurora::ENABLE_LIGHTING);
+        D3DRender::Enable(Aurora::ENABLE_CULL_FACE);
+        D3DRender::SetDepthMask(1);
+        D3DRender::SetStencilMask(255);
+    }
+}
+
