@@ -640,13 +640,13 @@ CGuiKeyBoard::CGuiKeyBoard(CManagerWarriors* pManager, unsigned int nTitleStrRef
     m_btnClear.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CGuiKeyBoard::OnClear);
     m_btnDefault.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CGuiKeyBoard::OnDefault);
     m_btnDone.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiKeyBoard::OnEnter);
+    m_btnDefault.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiKeyBoard::OnEnter);
     m_btnRandom.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiKeyBoard::OnEnter);
     m_btnClear.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiKeyBoard::OnEnter);
-    m_btnDefault.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CGuiKeyBoard::OnEnter);
     m_btnDone.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiKeyBoard::OnExit);
+    m_btnDefault.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiKeyBoard::OnExit);
     m_btnRandom.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiKeyBoard::OnExit);
     m_btnClear.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiKeyBoard::OnExit);
-    m_btnDefault.AddEvent(GUIEVENT_ACTIVE_OFF, this, (PFNGUIEVENT)&CGuiKeyBoard::OnExit);
     StopLoadFromLayout();
     SetActiveControl(&m_btnDone, FALSE);
 }

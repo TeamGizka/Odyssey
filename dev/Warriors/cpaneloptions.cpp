@@ -3022,11 +3022,15 @@ void CPanelOptionsVideo::WriteOptions()
     float fValue;
     if (fGamma < 1.0)
     {
-        fValue = (fGamma - 0.1f) * (1.0f / 0.9f) * (fMax * 0.5f);
+        float fPercent = (fGamma - 0.1f) * (1.0f / 0.9f);
+        fValue = fPercent * (fMax * 0.5f);
     }
     else
     {
-        fValue = fMax * 0.5f + (fGamma - 1.0f) * 0.5f * (fMax * 0.5f);
+        float fPercent = (fGamma - 1.0f) * 0.5f;
+        float fHalf = fMax * 0.5f;
+        fPercent *= fHalf;
+        fValue = fHalf + fPercent;
     }
     SettingsSerializer::WriteSetting("Render", "Brightness", (int)(fMax - fValue), false);
 }
@@ -3174,10 +3178,6 @@ CPanelOptionsDifficulty::CPanelOptionsDifficulty(CManagerWarriors* pManager)
     m_lbLabels.SetSelectedControl(0, FALSE);
 }
 
-//
-//
-//
-//
 //
 //
 //

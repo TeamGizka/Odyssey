@@ -2002,11 +2002,13 @@ CPanelCharacterLevelUp::CPanelCharacterLevelUp(CManagerWarriors* pManager)
     }
     SetActiveControl(&m_lblBodyDisplay, FALSE);
     m_pCurrentControl = &m_lblBodyDisplay;
-    if (!m_pManager->AsWarriorsManager()->GetModelViewPanel())
+    CPanelModelView* pModelView = m_pManager->AsWarriorsManager()->GetModelViewPanel();
+    if (pModelView == NULL)
     {
         m_pManager->AsWarriorsManager()->NewPanel(PANEL_MODEL_VIEW, 0);
+        pModelView = m_pManager->AsWarriorsManager()->GetModelViewPanel();
     }
-    m_pManager->AsWarriorsManager()->GetModelViewPanel()->AddParentPanel(this);
+    pModelView->AddParentPanel(this);
 }
 
 // PC 0x00567700
@@ -2451,7 +2453,6 @@ CPanelStatic::CPanelStatic(CGuiManager* pManager)
     StopLoadFromLayout();
 }
 
-
 // PC 0x005603C0
 void CManagerWarriors::SaveGameScene()
 {
@@ -2479,7 +2480,6 @@ void CManagerWarriors::SaveGameScene()
         }
     }
 }
-//
 //
 //
 //

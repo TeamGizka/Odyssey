@@ -120,7 +120,7 @@ void CPanelInventory::SetDescription(unsigned int nStrRef)
 // PC 0x00554B20
 void CPanelInventory::CheckFilterButton()
 {
-    bool bShowFilter = m_lFilters.num > 1;
+    BOOL bShowFilter = m_lFilters.num > 1;
     m_lblFilterBack.m_bEnabled = bShowFilter;
     m_lblA.m_bEnabled = bShowFilter;
     m_lblAText.m_bEnabled = bShowFilter;

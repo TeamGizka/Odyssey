@@ -3005,32 +3005,32 @@ short CGuiListBox::GetTopForVisibleUnequal(short nItem)
 {
     short nTop = nItem;
     int nSpace = m_cItemExtent.m_nHeight - m_nPadding + 2;
-    if (nTop >= 0)
+    while (nTop >= 0)
     {
-        while (TRUE)
+        nSpace -= m_nPadding + m_lItems[nTop]->m_cExtent.m_nHeight;
+        if (nSpace <= -5)
         {
-            nSpace -= m_nPadding + m_lItems[nTop]->m_cExtent.m_nHeight;
-            if (nSpace <= -5)
+            if (m_bClipItems && nSpace < 0 && nTop < nItem)
             {
-                break;
+                nTop++;
             }
-            if (nTop <= 0)
-            {
-                return nTop;
-            }
-            if (--nTop < 0)
-            {
-                return nTop;
-            }
+            break;
         }
-        if (!m_bClipItems || nTop >= nItem)
+        if (nTop == 0)
         {
-            return nTop;
+            break;
         }
-        nTop++;
+        nTop--;
     }
     return nTop;
 }
+//
+//
+//
+//
+//
+//
+//
 // PC 0x00520380
 void CGuiListBox::ClearAutoScroll()
 {

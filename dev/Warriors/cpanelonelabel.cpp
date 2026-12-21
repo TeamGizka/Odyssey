@@ -85,10 +85,10 @@ void CPanelOneLabel::Move(int nLeft, int nTop, int nWidth, int nHeight)
         cExtent.m_nHeight = nHeight + ONELABEL_SHADOW_OFFSET;
     }
     SetExtent(cExtent);
-    cExtent.m_nLeft = 0;
-    cExtent.m_nTop = 0;
     cExtent.m_nHeight -= ONELABEL_SHADOW_OFFSET;
     cExtent.m_nWidth -= ONELABEL_SHADOW_OFFSET;
+    cExtent.m_nLeft = 0;
+    cExtent.m_nTop = 0;
     m_lblText.SetExtent(cExtent);
     cExtent.m_nLeft += ONELABEL_SHADOW_OFFSET;
     cExtent.m_nTop += ONELABEL_SHADOW_OFFSET;

@@ -106,8 +106,8 @@ CPanelOptionsController::CPanelOptionsController(CManagerWarriors* pManager)
     InitCustom();
     m_lbModes.AddControls(lControls, TRUE, FALSE, FALSE, TRUE);
     SetActiveControl(&m_lbModes, FALSE);
-    m_lbModes.SetSelectedControl(m_nMode == CONTROL_MODE_COMBAT ? m_pGameOptions->m_nCombatControlScheme
-                                                                : m_pGameOptions->m_nExploreControlScheme, FALSE);
+    CGameOptions* pOptions = m_pGameOptions;
+    m_lbModes.SetSelectedControl(m_nMode == CONTROL_MODE_COMBAT ? pOptions->m_nCombatControlScheme : pOptions->m_nExploreControlScheme, FALSE);
 }
 
 // PC 0x005785E0

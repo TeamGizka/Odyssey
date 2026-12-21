@@ -430,60 +430,8 @@ void CPanelStore::SetMode(eStoreMode eMode, float fDelay)
     float fHalfDelay = fDelay * 0.5f;
     m_lbDesc.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.1f, fHalfDelay + fHalfDelay, fDelay, GUI_EVENT_TYPE_APPEND);
 }
-// PC 0x00583850
-CPanelStore::~CPanelStore()
-{
-    delete m_pChapterPrices;
-    if (m_pManager->AsWarriorsManager()->m_pPanel100 != NULL)
-    {
-        ((CPanelCurrentSelectedObject*)m_pManager->AsWarriorsManager()->m_pPanel100)->Pulse();
-    }
-    if (m_bMadeHelpBar && g_pAppBase->GetGuiManager()->GetPanel(PANEL_HELP_BAR) != NULL)
-    {
-        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_HELP_BAR);
-    }
-}
-// PC 0x00583AE0
-void CPanelStore::SetStore(CStore* pStore)
-{
-    BOOL bHasStyle1 = FALSE;
-    BOOL bHasStyle2 = FALSE;
-    C2DA* pStyles = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLES);
-    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-    if (pPlayer != NULL)
-    {
-        int nNumStyles = pPlayer->m_lStyles.num;
-        for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
-        {
-            CStyleDescriptor* pStyle = pPlayer->m_lStyles[nStyle];
-            if (pStyle->IsValid())
-            {
-                if (pStyle->m_nStyle == 29 && pStyle->m_nNameStrRef == 0x1FAA4)
-                {
-                    bHasStyle1 = TRUE;
-                }
-                if (pStyle->m_nStyle == 49 && pStyle->m_nNameStrRef == 0x1FAB8)
-                {
-                    bHasStyle2 = TRUE;
-                }
-            }
-        }
-    }
-    if (pStore != NULL)
-    {
-        m_pStore = pStore;
-        m_pStoreInventory = pStore->GetCGameObject_Inventory();
-        m_pPlayerInventory = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCGameObject_Inventory();
-        if (bHasStyle1)
-        {
-            m_pStoreInventory->RemoveItem(367, 1);
-        }
-        if (bHasStyle2)
-        {
-            m_pStoreInventory->RemoveItem(369, 1);
-        }
-    }
-}
+//
+//
 // PC 0x00584C20
 void CPanelStore::SetPlayerInventoryItems()
 {
@@ -576,6 +524,60 @@ void CPanelStore::SetPlayerInventoryItems()
     }
 }
 
+// PC 0x00583850
+CPanelStore::~CPanelStore()
+{
+    delete m_pChapterPrices;
+    if (m_pManager->AsWarriorsManager()->m_pPanel100 != NULL)
+    {
+        ((CPanelCurrentSelectedObject*)m_pManager->AsWarriorsManager()->m_pPanel100)->Pulse();
+    }
+    if (m_bMadeHelpBar && g_pAppBase->GetGuiManager()->GetPanel(PANEL_HELP_BAR) != NULL)
+    {
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_HELP_BAR);
+    }
+}
+// PC 0x00583AE0
+void CPanelStore::SetStore(CStore* pStore)
+{
+    BOOL bHasStyle1 = FALSE;
+    BOOL bHasStyle2 = FALSE;
+    C2DA* pStyles = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLES);
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pPlayer != NULL)
+    {
+        int nNumStyles = pPlayer->m_lStyles.num;
+        for (int nStyle = 0; nStyle < nNumStyles; nStyle++)
+        {
+            CStyleDescriptor* pStyle = pPlayer->m_lStyles[nStyle];
+            if (pStyle->IsValid())
+            {
+                if (pStyle->m_nStyle == 29 && pStyle->m_nNameStrRef == 0x1FAA4)
+                {
+                    bHasStyle1 = TRUE;
+                }
+                if (pStyle->m_nStyle == 49 && pStyle->m_nNameStrRef == 0x1FAB8)
+                {
+                    bHasStyle2 = TRUE;
+                }
+            }
+        }
+    }
+    if (pStore != NULL)
+    {
+        m_pStore = pStore;
+        m_pStoreInventory = pStore->GetCGameObject_Inventory();
+        m_pPlayerInventory = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCGameObject_Inventory();
+        if (bHasStyle1)
+        {
+            m_pStoreInventory->RemoveItem(367, 1);
+        }
+        if (bHasStyle2)
+        {
+            m_pStoreInventory->RemoveItem(369, 1);
+        }
+    }
+}
 // PC 0x005836F0
 void CPanelStore::ClearItemInfo()
 {
@@ -921,8 +923,6 @@ void CPanelStore::OnSellConfirmation(CGuiControl* pControl, long nParam)
     g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
 }
 
-//
-//
 //
 //
 //

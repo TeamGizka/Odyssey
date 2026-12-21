@@ -152,9 +152,8 @@ void CPanelConfirmation::RecenterButtons()
 {
     CGuiExtent cYes = m_btnYes.m_cExtent;
     CGuiExtent cNo = m_btnNo.m_cExtent;
-    int nTop = m_lblConfirmation.m_cExtent.m_nTop + m_lblConfirmation.m_cExtent.m_nHeight + 10;
-    cYes.m_nTop = nTop;
-    cNo.m_nTop = nTop;
+    cYes.m_nTop = m_lblConfirmation.m_cExtent.m_nTop + m_lblConfirmation.m_cExtent.m_nHeight + 10;
+    cNo.m_nTop = cYes.m_nTop;
     if (m_btnNo.m_bEnabled)
     {
         int nGap = (m_cExtent.m_nWidth - cYes.m_nWidth - cNo.m_nWidth) / 3;

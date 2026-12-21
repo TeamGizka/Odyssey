@@ -351,11 +351,11 @@ void CPanelCharacterSelect::SetDescription(int nPlayer)
     m_lbDescription.AddControls(&pLabel, 1, FALSE, FALSE, FALSE, TRUE);
     if (nHeight > m_lbDescription.m_cExtent.m_nHeight)
     {
-        m_lbDescription.m_bItemsOversized = TRUE;
+        m_lbDescription.SetItemsOversized(TRUE);
     }
     else
     {
-        m_lbDescription.m_bItemsOversized = FALSE;
+        m_lbDescription.SetItemsOversized(FALSE);
     }
 }
 
@@ -1743,7 +1743,8 @@ CPanelCharacterSelect::CPanelCharacterSelect(CManagerWarriors* pManager)
     m_btnMaster.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnMaster);
     m_btnMaster.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnMaster);
     m_btnMaster.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelCharacterSelect::OnEnter);
-    if (!g_pAppBase->m_bJadeMasterSaveExists)
+    BOOL bSaveExists = g_pAppBase->m_bJadeMasterSaveExists;
+    if (!bSaveExists)
     {
         m_btnMaster.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
     }

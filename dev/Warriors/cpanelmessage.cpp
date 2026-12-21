@@ -60,7 +60,8 @@ CPanelMessage::CPanelMessage(CManagerWarriors* pManager)
     AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelMessage::OnPageDown);
     AddEvent(GUIEVENT_BACK, this, (PFNGUIEVENT)&CPanelMessage::OnBackButton);
     AddEvent(GUIEVENT_MOUSE_MIDDLE_DOWN, this, (PFNGUIEVENT)&CPanelMessage::OnBackButton);
-    pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR)->SetVisible(TRUE);
+    CManagerWarriors* pWarriors = pManager->AsWarriorsManager();
+    pWarriors->GetPanel(PANEL_HELP_BAR)->SetVisible(TRUE);
     InitControl(m_lblTitle, "LabelTitle", TRUE);
     InitControl(m_lbChoices, "lsChoices", TRUE);
     StopLoadFromLayout();

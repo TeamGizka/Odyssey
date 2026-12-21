@@ -118,11 +118,7 @@ unsigned int CFloatyManager::AddElementManaged(CFloatyConfigBase& cConfig)
         cConfig.m_fDuration = -1.0f;
         cConfig.m_nReserved20 = 0;
     }
-    unsigned int nID = cConfig.m_nID;
-    if (nID == 0)
-    {
-        nID = m_nNextAvailableID++;
-    }
+    unsigned int nID = cConfig.m_nID != 0 ? cConfig.m_nID : m_nNextAvailableID++;
     m_Managed->Add(cConfig, nID);
     cConfig.m_nElement = nID;
     return nID;

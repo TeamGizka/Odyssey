@@ -896,10 +896,9 @@ CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescrip
 
     m_lGems.Allocate(STYLELEVELUP_NUM_GEMS);
     m_lGems.num = STYLELEVELUP_NUM_GEMS;
-    int nNumGems = m_lGems.num;
     CExoString sIcon("bIcon");
     CExoString sControl;
-    for (int nGem = 0; nGem < nNumGems; nGem++)
+    for (int nGem = 0; nGem < m_lGems.num; nGem++)
     {
         m_lGems[nGem].m_cHilite.m_cParams.SetFillImage("ui_impact");
         sControl = sIcon + CExoString(nGem + 1);
@@ -964,6 +963,7 @@ CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescrip
     SetupDescription();
 }
 
+//
 // PC 0x00588960
 void CPanelStyleLevelUp::OnDown(CGuiControl* pControl, long nParam)
 {

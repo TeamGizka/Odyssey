@@ -97,7 +97,11 @@ void CPanelPlayerStatus::AddFarRightStatus(ePlayerStatus nStatus)
         CGuiLabel* pLabel = &pData->m_lblIcon;
         AddControl(pLabel);
         CGuiExtent cPanelExtent = m_cExtent;
-        CGuiExtent cExtent(0, cPanelExtent.m_nHeight - PLAYER_STATUS_ICON_SIZE, PLAYER_STATUS_ICON_SIZE, PLAYER_STATUS_ICON_SIZE);
+        CGuiExtent cExtent;
+        cExtent.m_nWidth = PLAYER_STATUS_ICON_SIZE;
+        cExtent.m_nHeight = PLAYER_STATUS_ICON_SIZE;
+        cExtent.m_nLeft = 0;
+        cExtent.m_nTop = cPanelExtent.m_nHeight - PLAYER_STATUS_ICON_SIZE;
         pLabel->SetExtent(cExtent);
     }
 }
@@ -181,8 +185,9 @@ void CPanelPlayerStatus::PositionMoneyText()
     pTextB->m_bEnabled = TRUE;
     pText->m_bEnabled = TRUE;
     CGuiExtent cText = pText->m_cExtent;
-    cExtent.m_nTop += (cExtent.m_nHeight >> 1) - (cText.m_nHeight >> 1);
+    int nTop = cExtent.m_nTop + (cExtent.m_nHeight >> 1) - (cText.m_nHeight >> 1);
     cExtent.m_nHeight = cText.m_nHeight;
+    cExtent.m_nTop = nTop;
     cExtent.m_nLeft = cText.m_nLeft;
     cExtent.m_nWidth = cText.m_nWidth;
     pText->SetExtent(cExtent);
