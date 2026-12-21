@@ -149,7 +149,7 @@ CVirtualMachineCommands::~CVirtualMachineCommands()
 }
 
 int g_nRunScriptVar = 0;
-//
+#undef EVENT_DESTROY_OBJECT
 //
 //
 //
@@ -5054,9 +5054,12 @@ int CVirtualMachineCommands::ExecuteCommandDestroyObject(int nCommandId, int nPa
     }
     unsigned long nCalendarDay = g_pAppBase->GetWorldTimer()->GetCalendarDayFromSeconds(fDelay);
     unsigned long nTimeOfDay = g_pAppBase->GetWorldTimer()->GetTimeOfDayFromSeconds(fDelay);
-    g_pAppBase->GetAIMaster()->AddEventDeltaTime(nCalendarDay, nTimeOfDay, CObjectId(m_oidObjectRunScript), CObjectId(oidDestroy), EVENT_DESTROY_OBJECT, CAIVariantData());
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(nCalendarDay, nTimeOfDay, CObjectId(m_oidObjectRunScript), CObjectId(oidDestroy), CAIMaster::EVENT_DESTROY_OBJECT, CAIVariantData());
     return 0;
 }
+//
+//
+//
 
 // PC 0x0047F0D0
 int CVirtualMachineCommands::ExecuteCommandDetachObject(int nCommandId, int nParameters)
@@ -5178,9 +5181,8 @@ int CVirtualMachineCommands::ExecuteCommandDisableSoundSet(int nCommandId, int n
         }
         return 0;
     }
-    for (unsigned long nCreature = 0;
-         nCreature < (unsigned long)(g_pAppBase->m_pCampaign->GetListSize(g_pAppBase->m_pCampaign->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, TRUE) +
-                                     g_pAppBase->GetCampaign()->GetListSize(g_pAppBase->GetCampaign()->m_oidActiveArea.GetArea(), OBJECT_TYPE_CREATURE, FALSE));
+    for (unsigned int nCreature = 0;
+         nCreature < g_pAppBase->GetCampaign()->GetTotalCreatureCount();
          nCreature++)
     {
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetTotalCreature(nCreature);
@@ -5214,8 +5216,7 @@ int CVirtualMachineCommands::ExecuteCommandDisplayFloatyFeedback(int nCommandId,
     int nResult = g_pAppBase->GetCampaign()->GetGameObject(m_oidObjectRunScript, &pObject);
     if (nResult == CObjectStorage::RC_SUCCESS)
     {
-        CFloatyManager cFloatyManager;
-        cFloatyManager.CreateFloatyTextFireAndForget(pObject, FLOATY_TYPE_ACQUIRE, (unsigned long)nStrRef);
+        CFloatyManager().CreateFloatyTextFireAndForget(pObject, FLOATY_TYPE_ACQUIRE, (unsigned long)nStrRef);
     }
     return 0;
 }
@@ -5629,7 +5630,6 @@ int CVirtualMachineCommands::ExecuteCommandEffectResurrection(int nCommandId, in
     return nResult;
 }
 
-//
 //
 //
 //
@@ -28442,8 +28442,7 @@ int CVirtualMachineCommands::ExecuteCommandStartMinigame(int nCommandId, int nPa
     }
     else
     {
-        g_pAppBase->m_bPauseRequested = TRUE;
-        g_pAppBase->m_bUnpauseRequested = FALSE;
+        g_pAppBase->RequestPause();
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer != NULL)
         {
@@ -28455,7 +28454,8 @@ int CVirtualMachineCommands::ExecuteCommandStartMinigame(int nCommandId, int nPa
             if (pPlayer->GetUnlockedSpecialWeapons(pWeapons) > 3)
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_SPECIAL_SELECT, 0);
-                ((CPanelMGSpecialSelect*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_MG_SPECIAL_SELECT))->SetMGData(nMissionGroup, sAreaTag, sWaypoint, false, -1, false);
+                CPanelMGSpecialSelect* pPanel = (CPanelMGSpecialSelect*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_SPECIAL_SELECT);
+                pPanel->SetMGData(nMissionGroup, sAreaTag, sWaypoint, false, -1, false);
             }
             else
             {
@@ -28470,8 +28470,8 @@ int CVirtualMachineCommands::ExecuteCommandStartMinigame(int nCommandId, int nPa
     }
     return nResult;
 }
-
 //
+
 //
 //
 //
