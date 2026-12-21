@@ -74,7 +74,6 @@ CCdTree::~CCdTree()
 //
 //
 //
-//
 // PC 0x004540E0
 int CCdTree::Build(CAnimBase* pAnimBase)
 {
@@ -88,14 +87,15 @@ int CCdTree::Build(CAnimBase* pAnimBase)
             if (m_ppParts[i] == NULL)
             {
                 m_nParts = 0;
-                return FALSE;
+                bSuccess = FALSE;
+                break;
             }
         }
     }
     else
     {
         EXOWARNING(FALSE, "CCdTree::Build(): pAnimBase->GetModel(CANIMBASE_CREATURE_BODY) == NULL");
-        return FALSE;
+        bSuccess = FALSE;
     }
     return bSuccess;
 }

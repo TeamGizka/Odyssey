@@ -17,6 +17,7 @@
 #include "cguimanager.h"
 #include "cpanelloadingscreen.h"
 #include "cpanelcutsceneskip.h"
+#include "cpanelload.h"
 #include "cgameoptions.h"
 #include "crebootinfo.h"
 #include "cfactions.h"
@@ -57,6 +58,7 @@
 #include "resgff.h"
 #include "Lti/RenderSystem.h"
 
+#define STRREF_SAVE_NAME               93204
 // The columns of polymorph.2da
 #define POLYMORPH_COLUMN_APPEARANCE     1
 #define POLYMORPH_COLUMN_NAME           2
@@ -90,7 +92,6 @@ CExoString CCampaign::mruSave;
 // Set while the player turns into a henchman and back
 int g_bInHenchmanPolymorph = FALSE;
 
-//
 // PC 0x0042D7B0
 CCampaign::CCampaign()
 {
@@ -195,7 +196,6 @@ CCampaign::~CCampaign()
     }
 }
 
-//
 // PC 0x0042F560
 int CCampaign::Load(const CExoString& sName)
 {
@@ -994,7 +994,7 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
     CExoString sQuickSave;
     CExoString sSearch;
     sAutoSave = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_AUTO_SAVE, TRUE, 0);
-    sQuickSave = g_pExoBase->GetTlkTable()->GetSimpleString(20, TRUE, 0);
+    sQuickSave = g_pExoBase->GetTlkTable()->GetSimpleString(STRREF_SAVE_NAME, TRUE, 0);
     sSearch.Format("SAVE:*");
     sSearch = g_pExoBase->GetExoAliasList()->ResolveFileName(sSearch, 0xFFFF, FALSE);
 
@@ -1036,7 +1036,7 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
     }
 
     nNextNumber = nHighest + 1;
-    if (nAutoSaves >= 100)
+    if (nAutoSaves >= CPanelLoad::MAX_SAVE_GAMES)
     {
         WCHAR sWideName[MAX_PATH + 1];
         MultiByteToWideChar(CP_UTF8, 0, sOldest, -1, sWideName, MAX_PATH + 1);

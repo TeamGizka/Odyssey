@@ -53,25 +53,24 @@ BOOL CFloatyManager::ResolveFloatyDisplayed(const CObjectId& oidSource, const CO
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
             if (oidSource == pPlayer->m_oidSelf || oidTarget == pPlayer->m_oidSelf)
             {
-                return TRUE;
+                bDisplayed = TRUE;
             }
-            if (pCreature->GetIsNeutral() && pCreature->m_nCombatState != 0)
+            else if (pCreature->GetIsNeutral() && pCreature->m_nCombatState != 0)
             {
-                return FALSE;
+                bDisplayed = FALSE;
             }
-            if (nFeedback == FLOATY_FEEDBACK_COMBAT_AREA)
+            else if (nFeedback == FLOATY_FEEDBACK_COMBAT_AREA)
             {
-                return pPlayer->SameCombatArea(pCreature);
+                bDisplayed = pPlayer->SameCombatArea(pCreature);
             }
-            if (nFeedback == FLOATY_FEEDBACK_PARTY)
+            else if (nFeedback == FLOATY_FEEDBACK_PARTY)
             {
                 CObjectId oidHenchman = pPlayer->GetCurrentHenchmenObjectId();
                 if (oidSource == oidHenchman || oidTarget == oidHenchman)
                 {
-                    return TRUE;
+                    bDisplayed = TRUE;
                 }
             }
-            return FALSE;
         }
     }
     return bDisplayed;

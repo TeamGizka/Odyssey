@@ -1424,4 +1424,4 @@ CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     SetPanelMode();
 }
 
-extern const int g_nMaxSaveGames = 100;
+const int CPanelLoad::MAX_SAVE_GAMES = 100;

@@ -1275,14 +1275,16 @@ BOOL CTrigger::IsExitable(const CObjectId& oidObject)
 // PC 0x004FBAF0
 BOOL CCombatAreaInfo::IsParticipant(const CObjectId& oidObject)
 {
+    BOOL bParticipant = FALSE;
     for (int i = 0; i < m_lParticipants.num; i++)
     {
         if (m_lParticipants[i] == oidObject)
         {
-            return TRUE;
+            bParticipant = TRUE;
+            break;
         }
     }
-    return FALSE;
+    return bParticipant;
 }
 
 // PC 0x004FC2C0
@@ -1428,15 +1430,17 @@ void CCombatAreaInfo::SetExitable(int bExitable)
 // PC 0x004FBA80
 BOOL CCombatAreaInfo::IsPlayerInCombatArea()
 {
+    BOOL bInCombatArea = FALSE;
     for (int i = 0; i < m_lParticipants.num; i++)
     {
         CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_lParticipants[i]);
         if (pObject && pObject->AsCPlayerCreature())
         {
-            return TRUE;
+            bInCombatArea = TRUE;
+            break;
         }
     }
-    return FALSE;
+    return bInCombatArea;
 }
 
 // PC 0x004FD6E0
@@ -1484,15 +1488,21 @@ BOOL CCombatAreaInfo::ShouldBeInCombat()
 // PC 0x004FC790
 BOOL CTriggerList::IsParticipant(int bActiveOnly)
 {
+    BOOL bParticipant = FALSE;
     for (int i = 0; i < m_lTriggers.num; i++)
     {
         CTrigger* pTrigger = GetCombatArea(i, bActiveOnly);
-        if (pTrigger && pTrigger->m_pCombatAreaInfo->IsParticipant(m_oidOwner))
+        if (pTrigger)
         {
-            return TRUE;
+            CCombatAreaInfo* pInfo = pTrigger->m_pCombatAreaInfo;
+            if (pInfo->IsParticipant(m_oidOwner))
+            {
+                bParticipant = TRUE;
+                break;
+            }
         }
     }
-    return FALSE;
+    return bParticipant;
 }
 
 // PC 0x004FD800
@@ -1712,25 +1722,24 @@ void CTriggerList::AddToCombatAreas(int bActiveOnly)
 // PC 0x004FC6B0
 CTrigger* CTriggerList::GetCombatArea(int nIndex, int bActiveOnly)
 {
-    if (nIndex >= m_lTriggers.num)
+    CTrigger* pTrigger = NULL;
+    if (nIndex < m_lTriggers.num)
     {
-        return NULL;
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(GetTriggerAtIndex(nIndex));
+        if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->m_pCombatAreaInfo)
+        {
+            CTrigger* pCombatTrigger = pObject->AsCTrigger();
+            if (!bActiveOnly)
+            {
+                pTrigger = pCombatTrigger;
+            }
+            else if (pCombatTrigger->m_pCombatAreaInfo->m_bActive)
+            {
+                pTrigger = pObject->AsCTrigger();
+            }
+        }
     }
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(GetTriggerAtIndex(nIndex));
-    if (!pObject || !pObject->AsCTrigger() || !pObject->AsCTrigger()->m_pCombatAreaInfo)
-    {
-        return NULL;
-    }
-    CTrigger* pTrigger = pObject->AsCTrigger();
-    if (!bActiveOnly)
-    {
-        return pTrigger;
-    }
-    if (pTrigger->m_pCombatAreaInfo->m_bActive)
-    {
-        return pObject->AsCTrigger();
-    }
-    return NULL;
+    return pTrigger;
 }
 
 // PC 0x004FD830
@@ -1762,11 +1771,12 @@ void CTriggerList::DoCombatAreaRewards(CGameObject* pObject, int bActiveOnly)
 // PC 0x004FBE70
 CObjectId CTriggerList::GetTriggerAtIndex(int nIndex)
 {
+    CObjectId oidTrigger = CObjectId::INVALID_ID;
     if (nIndex >= 0 && nIndex < m_lTriggers.num)
     {
-        return m_lTriggers.element[nIndex];
+        oidTrigger = m_lTriggers.element[nIndex];
     }
-    return CObjectId::INVALID_ID;
+    return oidTrigger;
 }
 
 // PC 0x004FC740
@@ -1798,20 +1808,18 @@ BOOL CTriggerList::IsInCombatArea(int bActiveOnly)
 // PC 0x004FC7F0
 BOOL CTriggerList::IsInCombatAreaCutsceneMode(int bCheckAll)
 {
+    BOOL bCutsceneMode = FALSE;
     for (int i = 0; i < m_lTriggers.num; i++)
     {
-        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(GetTriggerAtIndex(i));
-        if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->m_pCombatAreaInfo)
+        CTrigger* pTrigger = GetCombatArea(i, FALSE);
+        if (pTrigger && (!bCheckAll || pTrigger->m_pCombatAreaInfo->m_bActive) &&
+            pTrigger->m_pCombatAreaInfo->m_bCutsceneMode)
         {
-            CTrigger* pTrigger = pObject->AsCTrigger();
-            if (pTrigger && (!bCheckAll || pTrigger->m_pCombatAreaInfo->m_bActive) &&
-                pTrigger->m_pCombatAreaInfo->m_bCutsceneMode)
-            {
-                return TRUE;
-            }
+            bCutsceneMode = TRUE;
+            break;
         }
     }
-    return FALSE;
+    return bCutsceneMode;
 }
 
 // PC 0x004FC980
@@ -1834,16 +1842,11 @@ int CTriggerList::GetCombatActiveAreaCount(CObjectId oidExclude)
     int nCount = 0;
     for (int i = 0; i < m_lTriggers.num; i++)
     {
-        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(GetTriggerAtIndex(i));
-        if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->m_pCombatAreaInfo &&
-            pObject->AsCTrigger()->m_pCombatAreaInfo->m_bActive)
+        CTrigger* pTrigger = GetCombatArea(i, TRUE);
+        if (pTrigger && pTrigger->m_oidSelf != oidExclude &&
+            (pTrigger->m_pCombatAreaInfo->IsHostileInCombatArea(FALSE) || pTrigger->m_pCombatAreaInfo->m_nCombatOverride))
         {
-            CTrigger* pTrigger = pObject->AsCTrigger();
-            if (pTrigger && pTrigger->m_oidSelf != oidExclude &&
-                (pTrigger->m_pCombatAreaInfo->IsHostileInCombatArea(FALSE) || pTrigger->m_pCombatAreaInfo->m_nCombatOverride))
-            {
-                nCount++;
-            }
+            nCount++;
         }
     }
     return nCount;

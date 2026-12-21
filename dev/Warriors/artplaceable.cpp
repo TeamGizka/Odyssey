@@ -2428,14 +2428,10 @@ void CArtPlaceable::Hilite()
 //
 //
 //
-//
-//
-//
-//
-//
 // PC 0x004AA790
 int CArtPlaceable::ToggleHexGridPatch(int nToggle)
 {
+    int bToggled = FALSE;
     if (nToggle)
     {
         if (m_pBackupPatch && GetPatch(m_nState))
@@ -2444,23 +2440,29 @@ int CArtPlaceable::ToggleHexGridPatch(int nToggle)
             delete m_pBackupPatch;
             m_pBackupPatch = NULL;
         }
-        return TRUE;
+        bToggled = TRUE;
     }
-    delete m_pBackupPatch;
-    m_pBackupPatch = NULL;
-    CGridPatch* pPatch = GetPatch(m_nState);
-    if (pPatch)
+    else
     {
-        m_pBackupPatch = new CGridPatch(pPatch->m_nCells, pPatch->m_nWidth, pPatch->m_nFirstCell);
-        if (m_pBackupPatch)
+        delete m_pBackupPatch;
+        m_pBackupPatch = NULL;
+        CGridPatch* pPatch = GetPatch(m_nState);
+        if (pPatch)
         {
-            memset(m_pBackupPatch->m_pCosts, PATH_COST_OPEN, m_pBackupPatch->m_nCells);
-            g_pAppBase->GetCampaign()->GetActiveArea()->ApplyGridPatch(m_pBackupPatch);
-            return TRUE;
+            m_pBackupPatch = new CGridPatch(pPatch->m_nCells, pPatch->m_nWidth, pPatch->m_nFirstCell);
+            if (m_pBackupPatch)
+            {
+                memset(m_pBackupPatch->m_pCosts, PATH_COST_OPEN, m_pBackupPatch->m_nCells);
+                g_pAppBase->GetCampaign()->GetActiveArea()->ApplyGridPatch(m_pBackupPatch);
+                bToggled = TRUE;
+            }
+            else
+            {
+                EXOWARNING(FALSE, "CArtPlaceable::SetHexGridPatch(): Couldn't allocate memory for backup patch.");
+            }
         }
-        EXOWARNING(FALSE, "CArtPlaceable::SetHexGridPatch(): Couldn't allocate memory for backup patch.");
     }
-    return FALSE;
+    return bToggled;
 }
 
 // PC 0x004AA970

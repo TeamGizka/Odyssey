@@ -222,14 +222,14 @@ HRESULT RenderDevice::Init()
         RenderSystem::LogError(hResult, __FILE__, __LINE__);
         RenderSystem::Log("  Error creating D3D device for adapter %u!\r\n  ", m_nAdapter);
         m_pD3DDevice = NULL;
-        InitVertexConv();
-        return hResult;
     }
-    RenderSystem::Log("  Created HAL Device.  Texture Mem = %uMB\r\n", m_pD3DDevice->GetAvailableTextureMem() >> 20);
+    else
+    {
+        RenderSystem::Log("  Created HAL Device.  Texture Mem = %uMB\r\n", m_pD3DDevice->GetAvailableTextureMem() >> 20);
+    }
     InitVertexConv();
     return hResult;
 }
-//
 //
 //
 //

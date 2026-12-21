@@ -1241,16 +1241,17 @@ void Gob::SetBehavior(CAurBehavior* pBehavior, bool bDelete)
 // PC 0x005A0960
 CAurBehavior* Gob::AttachToObject(CAurObject* pObject, char* sPart, int nFlags, int nType)
 {
-    if (pObject)
+    CAurPart* pPart;
+    CAurBehavior* pBehavior = 0;
+    if (pObject && (pPart = ((Gob*)pObject)->GetPart(sPart)))
     {
-        CAurPart* pPart = ((Gob*)pObject)->GetPart(sPart);
-        if (pPart)
-        {
-            return AttachToPart(pObject, pPart, nFlags, nType);
-        }
+        pBehavior = AttachToPart(pObject, pPart, nFlags, nType);
     }
-    SetBehavior(0, 1);
-    return 0;
+    else
+    {
+        SetBehavior(0, 1);
+    }
+    return pBehavior;
 }
 // PC 0x005A09C0
 void Gob::SetScene(Scene* pScene, int nBucket, int nFlags)

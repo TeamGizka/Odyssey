@@ -26,7 +26,7 @@ public:
     CAmulet();
     virtual ~CAmulet();
 
-    BOOL Save(CResGFF* pRes, CResStruct* pStruct);
+    void Save(CResGFF* pRes, CResStruct* pStruct);
     int GetGemCount(int nGem);
     int SetGem(CGem* pGem, int nSlot); void SubtractGemEffects();
     float AdjustDamage(float fDamage, unsigned char nDamageType);

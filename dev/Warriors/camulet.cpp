@@ -56,7 +56,7 @@ CAmulet::~CAmulet()
 }
 
 // PC 0x004AC8A0
-BOOL CAmulet::Save(CResGFF* pRes, CResStruct* pStruct)
+void CAmulet::Save(CResGFF* pRes, CResStruct* pStruct)
 {
     CResList cGemList;
     CResStruct cGemStruct;
@@ -65,9 +65,10 @@ BOOL CAmulet::Save(CResGFF* pRes, CResStruct* pStruct)
     {
         pRes->WriteFieldINT(pStruct, m_bActive, "Active");
     }
-    if (m_nType)
+    unsigned char nType = m_nType;
+    if (nType)
     {
-        pRes->WriteFieldBYTE(pStruct, m_nType, "Type");
+        pRes->WriteFieldBYTE(pStruct, nType, "Type");
     }
     if (m_bChanged)
     {
@@ -83,7 +84,6 @@ BOOL CAmulet::Save(CResGFF* pRes, CResStruct* pStruct)
             m_pGems[i]->Save(pRes, &cGemStruct);
         }
     }
-    return TRUE;
 }
 
 // PC 0x004AC960

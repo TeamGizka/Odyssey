@@ -34,7 +34,7 @@
 #define MENU_FREE_DISK_SPACE_NEEDED 52428800
 #define MENU_MAX_SAVE_FILES         4096
 
-extern const int g_nMaxSaveGames;
+
 
 CExoArrayList<CPanelMenu::CMenuItem> CPanelMenu::aButtonStrRefPreGame;
 int CPanelMenu::m_nLastUsedButtonIndex = 0;
@@ -811,10 +811,10 @@ void CPanelMenu::OnSelectButton(CGuiControl* pControl, long nParam)
                 pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnDiskFullConfirm);
                 m_bDiskSpaceChecked = TRUE;
             }
-            else if (!m_bDiskSpaceChecked && nFiles + g_nMaxSaveGames + 1 > MENU_MAX_SAVE_FILES)
+            else if (!m_bDiskSpaceChecked && nFiles + CPanelLoad::MAX_SAVE_GAMES + 1 > MENU_MAX_SAVE_FILES)
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
-                g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nFiles + g_nMaxSaveGames + 1 - MENU_MAX_SAVE_FILES));
+                g_pExoBase->GetTlkTable()->SetCustomToken(0, CExoString(nFiles + CPanelLoad::MAX_SAVE_GAMES + 1 - MENU_MAX_SAVE_FILES));
                 CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
                 pConfirmation->SetTextLabel(104773);
                 pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMenu::OnDiskFullConfirm);

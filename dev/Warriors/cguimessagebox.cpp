@@ -192,7 +192,7 @@ void CPanelConfirmation::HideCancelButton(int bHide)
     {
         if (bHide)
         {
-            m_btnNo.m_bEnabled = FALSE;
+            m_btnNo.SetEnabledFlag(FALSE);
             if (m_pActiveControl == &m_btnNo)
             {
                 SetActiveControl(&m_btnYes, FALSE);
@@ -200,7 +200,7 @@ void CPanelConfirmation::HideCancelButton(int bHide)
         }
         else
         {
-            m_btnNo.m_bEnabled = TRUE;
+            m_btnNo.SetEnabledFlag(TRUE);
         }
         RecenterButtons();
     }

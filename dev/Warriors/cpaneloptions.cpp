@@ -4024,7 +4024,10 @@ void CPanelOptionsFeedback::OnDefaultButton(CGuiControl* pControl, long nParam)
                 switch (pLabel->m_cText.m_cParams.m_nStrRef)
                 {
                     case 0x2D2E:
-                        pToggle->m_bToggled = !cDefaults.GetHideStats();
+                    {
+                        int bToggled = !cDefaults.GetHideStats();
+                        pToggle->m_bToggled = bToggled;
+                    }
                         break;
                     case 0xA81E:
                         pToggle->m_bToggled = cDefaults.m_bRumble;
@@ -4220,9 +4223,6 @@ void CPanelOptionsFeedback::OnSaveAndExit(CGuiControl* pControl, long nParam)
     pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
 }
 
-//
-//
-//
 //
 //
 //

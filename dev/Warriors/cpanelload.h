@@ -28,6 +28,7 @@ public:
 class CPanelLoad : public CGuiPanel
 {
 public:
+    static const int MAX_SAVE_GAMES;
     CPanelLoad(CManagerWarriors* pManager);
     virtual void Update(float fElapsed);
 
