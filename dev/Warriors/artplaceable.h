@@ -197,7 +197,8 @@ public:
     CObjectId GetLastLockedBy() { return m_oidLastLockedBy; }
     CObjectId GetLastUnlockedBy() { return m_oidLastUnlockedBy; }
 
-    unsigned char m_pReserved64[500];       // +64, not named yet
+    CGameObject_Positional m_cPositional;   // +64
+    unsigned char m_pReserved104[460];      // +104, not named yet
     CAnimBase m_cAnimBase;                  // +564
     int m_nState;                           // +652
     CArtPlaceableMesh* m_pPlaceableMesh;   // +656, the walk meshes of its states
@@ -224,7 +225,8 @@ public:
     CExoLocString m_lsAreaTransition;       // +1256, the text of the area the placeable leads to
     CTriggerList* m_pTriggerList;           // +1276
     int m_bTransparent;                     // +1280
-    unsigned char m_pReserved1284[24];      // +1284, not named yet
+    int m_bBlocksLine;                      // +1284, a transparent placeable that stands in a tested line
+    unsigned char m_pReserved1288[20];      // +1288, not named yet
     int m_bInUseRange;                      // +1308
     unsigned char m_pReserved1312[136];     // +1312, not named yet
 };

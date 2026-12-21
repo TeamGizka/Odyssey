@@ -130,7 +130,7 @@ public:
     CObjectId GetLastExited() { return m_oidLastExited; }
     CObjectId GetLastDisarmed() { return m_oidLastDisarmed; }
     BOOL InTrigger(const Vector& vPosition) { return IsActive() && m_cGeometry.InTrigger(vPosition); }
-
+    BOOL IntersectTrigger(const Vector& vStart, const Vector& vEnd, Vector* pvIntersection, Vector* pvNormal) { return IsActive() && m_cGeometry.IntersectTrigger(vStart, vEnd, pvIntersection, pvNormal); }
     CExoString& GetLinkedToTag();
     CExoString& GetLinkedToArea();
     CExoLocString& GetAreaTransitionText();
