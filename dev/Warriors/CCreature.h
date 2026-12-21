@@ -228,10 +228,10 @@ public:
     BOOL IsMoving();
 
     int GetHealth();
-    int GetChi(); int GetChiCharge() { return (int)m_fChiCharge; }
+    int GetChi();
     int GetDrunk();
-
-
+    // PC 0x00448840
+    int GetChiCharge() { return (int)m_fChiCharge; }
     void ControlCreatureAlpha();
     void ResetHeight();
     int PlayAnimationBySpeed(int, int);
@@ -517,9 +517,9 @@ public:
     // PC 0x00444BC0
     void SetLastHitPosition(const Vector& vPosition) { m_vLastHitPosition = vPosition; }
     float m_fChiCharge;                  // +1556
-    float m_fChiChargeTime;              // +1560
-    int m_bChiModeAllowed;               // +1564
-    CCombatAI* m_pCombatAI;              // +1568
+    int m_nChiChargeFrames;              // +1560
+    int m_nChiPulse;                     // +1564
+    CCombatAI* m_pCombatAI; CCombatAI* GetCombatAI() { return m_pCombatAI; }              // +1568
     int m_bCombatRemoved;                // +1572
     int m_nPreviousStyle;                // +1576
     int m_nTemporaryStyle;               // +1580
@@ -568,8 +568,8 @@ public:
     float m_fReserved1860;               // +1860
     int m_nReserved1864;                 // +1864
     int m_nReserved1868;                 // +1868
-    int m_nReserved1872;                 // +1872
-    int m_nReserved1876;                 // +1876
+    unsigned long m_nFadeStartTime;      // +1872, the fading of a corpse, in milliseconds
+    unsigned long m_nFadeEndTime;        // +1876
     Vector m_vDesiredOrientation;        // +1880
     Vector m_vTargetOrientation;         // +1892
     unsigned short m_nTurnAnimation;     // +1904

@@ -210,9 +210,9 @@ public:
     unsigned long m_nMaxNodes;              // +48
     unsigned long m_nTimeLimit;             // +52, in seconds
     float m_fArriveDistance;                // +56
-    int m_nReserved60;                      // +60, not named yet
-    int m_nReserved64;                      // +64, not named yet
-    float m_fRepathTime;                    // +68
+    int m_bKeepOrientation;                 // +60, does not turn to its path
+    float m_fMoveSpeed;                     // +64, 0: by its animation
+    float m_fArriveDistanceSquared;         // +68
     CGameObject* m_pCreature;               // +72
 };
 
@@ -238,7 +238,7 @@ public:
     void ClearPathInfo(CPathInfo* pPathInfo);
     void ClearLists(CPathInfo* pPathInfo);
     BOOL InitPathInfo(unsigned long nStartCell, unsigned long nEndCell, Vector& vDestination, CObjectId oidIgnore, CPathInfo* pPathInfo, unsigned long nMaxNodes, unsigned long nTimeLimit);
-    void ResetCreatureCosts();
+    void ResetCreatureCosts(); CGrid* GetGrid() { return m_pGrid; }
     unsigned char FindPath(CPathInfo* pPathInfo);
     void ComputeCreatureCosts(CPathInfo* pPathInfo);
     BOOL IsLineWalkable(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, unsigned char nCost, unsigned long oidIgnore);

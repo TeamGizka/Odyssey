@@ -117,7 +117,7 @@ public:
 class CCamTransitionManager
 {
 public:
-    CCamTransitionManager(CPlayerCreature* pPlayer);
+    CCamTransitionManager(CPlayerCreature* pPlayer); int GetCameraType() { return m_nCameraType; }
     ~CCamTransitionManager();
 
     void CleanTransitionInput();

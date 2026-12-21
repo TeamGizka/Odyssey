@@ -151,7 +151,7 @@ public:
     void DeactivateCurrentArea();
 //
     void AddConversationString(const CExoLocString& lsSpeaker, CExoLocString lsText, const CResRef& cSoundBank);
-    CArea* GetActiveArea(); void SetRegisteredScript(const CResRef& cScript) { m_cRegisteredScript = cScript; }
+    CArea* GetActiveArea(); void SetRegisteredScript(const CResRef& cScript) { m_cRegisteredScript = cScript; } CPathEngine* GetPathEngine() { return m_pPathEngine; }
     BOOL SaveInProgress(int nSaveType);
     unsigned __int64 GetPlayedTime();
     BOOL DeleteOldestAutoSave(int& nNextNumber);

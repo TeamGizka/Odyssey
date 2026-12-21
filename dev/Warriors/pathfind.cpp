@@ -1095,12 +1095,12 @@ CPathInfo::CPathInfo()
     m_nTimeLimit = (unsigned long)-1;
     m_bInitialised = FALSE;
     m_bPathFound = FALSE;
-    m_nReserved60 = 0;
-    m_nReserved64 = 0;
+    m_bKeepOrientation = FALSE;
+    m_fMoveSpeed = 0.0f;
     m_pCreature = NULL;
     m_bSearching = TRUE;
     m_fArriveDistance = 0.5f;
-    m_fRepathTime = 0.025f;
+    m_fArriveDistanceSquared = 0.025f;
 }
 
 //
