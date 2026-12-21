@@ -23,6 +23,7 @@ public:
     virtual CGameObject_Positional* GetCGameObject_Positional() { return &m_cPositional; }
     virtual void CreateStaticCResObject();
 
+    CExoLocString GetMapNote() { return m_lsMapNote; }
     CExoString GetMapNoteString();
     CResRef GetMapNoteIcon();
     void SetMapNoteDisplay(BOOL bDisplay) { m_bMapNoteDisplay = bDisplay; }

@@ -145,7 +145,7 @@ public:
     CPlayerCreature* GetPlayerCreature();
     void DeactivateMiniGame();
     void DeactivateCurrentArea();
-    void AddConversationString(const CExoString& sSpeaker, CExoLocString lsText, const CResRef& cConversation);
+//
     void AddConversationString(const CExoLocString& lsSpeaker, CExoLocString lsText, const CResRef& cSoundBank);
     CArea* GetActiveArea();
     BOOL SaveInProgress(int nSaveType);

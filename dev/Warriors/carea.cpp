@@ -3439,6 +3439,15 @@ void CArea::SetFOWCellWorldSpace(Vector& vPosition)
     }
 }
 
+// PC 0x004AE130
+void CArea::ClearFogOfWarDirtyRect()
+{
+    m_nFogOfWarDirtyLeft = 1;
+    m_nFogOfWarDirtyTop = 1;
+    m_nFogOfWarDirtyRight = 0;
+    m_nFogOfWarDirtyBottom = 0;
+}
+
 // PC 0x004AE050
 void CArea::GetFogOfWarDirtyRect(int& nLeft, int& nTop, int& nRight, int& nBottom)
 {
@@ -3572,15 +3581,6 @@ BOOL CArea::RestoreVisibilityGraph()
     return TRUE;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

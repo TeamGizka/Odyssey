@@ -73,7 +73,7 @@ public:
     virtual void Init();
     virtual void Update();
     virtual CCreature* AsCCreature() { return this; }
-    virtual const CExoString& GetFullName();
+    virtual const CExoLocString& GetFullName();
     virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     virtual int GetEffectResistance(unsigned long nEffectType, int nAmount, unsigned long oidCreator, int& nResisted);
@@ -1054,8 +1054,8 @@ inline void CCreature::SetHealthBase(unsigned int nHealth) { m_bHealthOverride =
 inline void CCreature::SetChiBase(unsigned int nChi) { m_bChiOverride = TRUE; m_nChiOverride = nChi; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetChiBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nChi = nChi; }
 inline void CCreature::SetFocusBase(unsigned int nFocus) { m_bFocusOverride = TRUE; m_nFocusOverride = nFocus; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetFocusBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nFocus = nFocus; }
 inline void CCreature::SetDrunkBase(unsigned int nDrunk) { m_bDrunkOverride = TRUE; m_nDrunkOverride = nDrunk; EXOASSERTMSG(m_pStaticCResObject, "CCreature::SetDrunkBase() Static CResObject NULL"); ((CResCreature*)m_pStaticCResObject)->m_nDrunk = nDrunk; }
-
-inline const CExoString& CCreature::GetFullName() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetFullName() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_sFullName; }
+// PC 0x004C6670
+inline const CExoLocString& CCreature::GetFullName() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetFullName() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_lsFullName; }
 inline CResRef* CCreature::GetScript(int nScript) { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetScript() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_apScripts[nScript]; }
 
 inline const CExoString& CCreature::GetSoundSet() { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetSoundset() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->GetSoundSet(); }

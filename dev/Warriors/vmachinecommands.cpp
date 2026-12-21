@@ -76,7 +76,7 @@
 #include "ccombatlog.h"
 #include "ccutscenemoves.h"
 #include "cpanelreward.h"
-#include "cpanelareaminimap.h"
+#include "careamap.h"
 #include "cpanelingameloop.h"
 #include "cpanelmgspecialselect.h"
 #include "cguimessagebox.h"
@@ -29100,7 +29100,7 @@ int CVirtualMachineCommands::ExecuteCommandSetMiniMapMode(int nCommandId, int nP
         g_pAppBase->m_pGuiManager->NewPanel(PANEL_AREA_MINI_MAP, 0);
         pMiniMap = (CPanelAreaMiniMap*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_MINI_MAP);
     }
-    pMiniMap->SetMapMode(nMode);
+    pMiniMap->SetMapMode((CPanelAreaMiniMap::eMapMode)nMode);
     return 0;
 }
 

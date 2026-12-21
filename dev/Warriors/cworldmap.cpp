@@ -1253,7 +1253,7 @@ void CPanelWorldMap::SetCurrentMapNote(int nMapNote)
         }
         m_lblText.m_bEnabled = TRUE;
         CGuiExtent cNote = m_lMapNotes[nMapNote].m_cExtent;
-        CExoString sName;
+        CExoLocString lsName;
         unsigned int nIndex = m_lMapNotes[nMapNote].m_nUserData;
         unsigned int nArea = g_pAppBase->m_pCampaign->GetAreaNumberByTag(m_lAreas[m_nCurrentArea]->m_sTag);
         if (nMapNote >= m_nNumWaypointNotes)
@@ -1264,7 +1264,7 @@ void CPanelWorldMap::SetCurrentMapNote(int nMapNote)
             CCreature* pCreature = pObject->AsCCreature();
             if (pCreature == NULL || !pCreature->IsActive())
                 return;
-            sName = pCreature->GetFullName();
+            lsName = pCreature->GetFullName();
         }
         else
         {
@@ -1274,10 +1274,10 @@ void CPanelWorldMap::SetCurrentMapNote(int nMapNote)
             CWaypoint* pWaypoint = pObject->AsCWaypoint();
             if (pWaypoint == NULL || !pWaypoint->m_bMapNoteDisplay)
                 return;
-            sName = pWaypoint->GetMapNoteString();
+            lsName = pWaypoint->GetMapNote();
         }
         CGuiExtent cText;
-        m_lblText.m_cText.m_cParams.SetText(sName);
+        m_lblText.m_cText.m_cParams.SetText(lsName.GetString(0));
         cText.m_nTop = cNote.m_nTop + cNote.m_nHeight;
         int nWidth = m_lblText.m_cText.GetIdealWidth(TRUE);
         if (nWidth > 200)

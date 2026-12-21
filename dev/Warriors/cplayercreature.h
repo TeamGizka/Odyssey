@@ -172,7 +172,7 @@ public:
     virtual void Update();
     virtual CCreature* AsCCreature() { return this; }
     virtual CPlayerCreature* AsCPlayerCreature() { return this; }
-    virtual const CExoString& GetFullName();
+    virtual const CExoLocString& GetFullName();
     virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     virtual void Deactivate(int bKeepActive);
@@ -341,9 +341,9 @@ public:
     CObjectId m_oidReserved2024;        // +2024, not named yet
     char* m_pReserved2028;              // +2028, not named yet
     CJournal* m_pJournal;               // +2032
-    CExoString m_sFullName;             // +2036
-    CObjectId m_oidPassiveSelection;    // +2048
-    unsigned char m_pReserved2052[4]; // +2052, not named yet
+    CExoLocString m_lsFullName;         // +2036
+//
+//
     unsigned long m_nExperience;        // +2056
     unsigned char m_pReserved2060[4]; // +2060, not named yet
     CStyleMapping m_cStyleMapping;      // +2064

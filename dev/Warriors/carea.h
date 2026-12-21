@@ -128,14 +128,14 @@ public:
     void AddFogOfWarDirtyRect(int nLeft, int nTop, int nRight, int nBottom);
     void SetFOWCellWorldSpace(Vector& vPosition);
     void GetFogOfWarDirtyRect(int& nLeft, int& nTop, int& nRight, int& nBottom);
-    // PC 0x004AE130
-    void ClearFogOfWarDirtyRect()
-    {
-        m_nFogOfWarDirtyLeft = 1;
-        m_nFogOfWarDirtyTop = 1;
-        m_nFogOfWarDirtyRight = 0;
-        m_nFogOfWarDirtyBottom = 0;
-    }
+    void ClearFogOfWarDirtyRect();
+//
+//
+//
+//
+//
+//
+//
     void SetAllFOWExplored();
     void StopAllRoomAnimations();
     void StartAllRoomAnimations();

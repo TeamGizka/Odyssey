@@ -26,9 +26,7 @@ public:
 
     int GetTrainingBonus(int nStat);
 
-    CExoString m_sFullName;                 // +160
-    int m_nReserved172;                     // +172, not named yet
-    int m_nReserved176;                     // +176, not named yet
+    CExoLocString m_lsFullName;             // +160
     CExoString m_sTag;                      // +180
     CResRef m_cConversation;                // +192
     unsigned char m_nGender;                // +208

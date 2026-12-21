@@ -8606,9 +8606,9 @@ C2DA* CTwoDimArrays::GetHenchStatesTable()
 }
 
 // PC 0x004EDAC0
-const CExoString& CPlayerCreature::GetFullName()
+const CExoLocString& CPlayerCreature::GetFullName()
 {
-    return m_sFullName;
+    return m_lsFullName;
 }
 
 // PC 0x004EDC80

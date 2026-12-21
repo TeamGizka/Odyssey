@@ -82,7 +82,7 @@ public:
         ACTION_FAILED = 3
     };
 
-    static CExoString BLANKNAME;
+    static CExoLocString BLANKNAME;
 
     //
     //
@@ -112,8 +112,8 @@ public:
     virtual CArtPlaceable* AsCArtPlaceable() { return NULL; }
     virtual CStore* AsCStore() { return NULL; }
     virtual CCameraWaypoint* AsCCameraWaypoint() { return NULL; }
-
-    virtual const CExoString& GetFullName() { return BLANKNAME; }
+    // PC 0x004B2C50
+    virtual const CExoLocString& GetFullName() { return BLANKNAME; }
     virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     virtual int GetEffectResistance(unsigned long nEffectType, int nAmount, unsigned long oidCreator, int& nResisted) { return 0; }
