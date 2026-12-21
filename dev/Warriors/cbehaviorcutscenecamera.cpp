@@ -15,6 +15,7 @@
 #include "cappbase.h"
 #include "ccampaign.h"
 #include "ccollisionmesh.h"
+#include "ccamerawaypoint.h"
 #include "cdfighter.h"
 #include "CCreature.h"
 #include "cgameobject_ai.h"
@@ -22,6 +23,7 @@
 
 // The size of a head where the model has no collision part for it
 #define CUTSCENE_HEAD_RADIUS            0.15f
+#define CREATURE_HEAD_HEIGHT            1.5f            // above the position of a creature
 #define CUTSCENE_BODY_HEADS             3.0f
 #define CUTSCENE_EYE_HEIGHT             0.8f
 
@@ -105,7 +107,44 @@ void CCutsceneCamera::StopOrbit()
     ClearState(CUTSCENE_CAMERA_ORBIT);
 }
 
-// TODO 0x00418900 CCutsceneCamera::GetIdealTargetPosition(CGameObject*, CGameObject*, float)
+// PC 0x00418900
+Vector CCutsceneCamera::GetIdealTargetPosition(CGameObject* pTarget, CGameObject* pTarget2, float fOffset)
+{
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    if (pTarget != NULL)
+    {
+        if (pTarget->GetCGameObject_Positional() && pTarget2 != NULL && pTarget2->GetCGameObject_Positional())
+        {
+            Vector vTarget = pTarget->GetCGameObject_Positional()->m_vPosition;
+            Vector vTarget2 = pTarget2->GetCGameObject_Positional()->m_vPosition;
+            if (pTarget->AsCCreature())
+            {
+                vTarget.m_fZ += CREATURE_HEAD_HEIGHT;
+            }
+            if (pTarget2->AsCCreature())
+            {
+                vTarget2.m_fZ += CREATURE_HEAD_HEIGHT;
+            }
+            Vector vBetween;
+            vBetween = vTarget2 - vTarget;
+            float fDistance = magnitude(vBetween);
+            vPosition = fDistance * normalize(vBetween) * 0.5f + vTarget;
+        }
+        else if (pTarget->GetCGameObject_Positional())
+        {
+            if (pTarget->AsCCreature())
+            {
+                vPosition.m_fZ += CREATURE_HEAD_HEIGHT;
+            }
+            CGameObject_Positional* pPositional = pTarget->GetCGameObject_Positional();
+            vPosition.m_fX = pPositional->m_vPosition.m_fX;
+            vPosition.m_fY = pPositional->m_vPosition.m_fY;
+            vPosition.m_fZ += pPositional->m_vPosition.m_fZ;
+        }
+    }
+    vPosition.m_fZ += fOffset;
+    return vPosition;
+}
 
 // PC 0x00418B00
 void CCutsceneCamera::OrbitPosition(Vector vPosition, float fSpeed)
@@ -182,7 +221,32 @@ float CCutsceneCamera::GetBodyRadius(CGameObject* pObject)
     return CUTSCENE_HEAD_RADIUS * CUTSCENE_BODY_HEADS;
 }
 
-// TODO 0x00418E80 CCutsceneCamera::GetHeadPosition(CGameObject*, int)
+// PC 0x00418E80
+Vector CCutsceneCamera::GetHeadPosition(CGameObject* pObject, int bAnimated)
+{
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    Quaternion qOrientation;
+    CExoString sBone;
+    if (!bAnimated)
+    {
+        sBone = "headbone";
+    }
+    else
+    {
+        sBone = "camerahook";
+    }
+    if (pObject->IsActive() && pObject->AsCCreature() && pObject->AsCCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(sBone.CStr(), &vPosition, &qOrientation))
+    {
+        pObject->AsCCreature()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(sBone.CStr(), &vPosition, &qOrientation);
+        vPosition.m_fZ += 0.025f;
+    }
+    else if (pObject->GetCGameObject_Positional())
+    {
+        vPosition = pObject->GetCGameObject_Positional()->m_vPosition;
+        vPosition.m_fZ += CREATURE_HEAD_HEIGHT;
+    }
+    return vPosition;
+}
 
 // PC 0x00419030
 Vector CCutsceneCamera::GetBodyPosition(CGameObject* pObject, int bAnimated)
@@ -224,9 +288,15 @@ float CCutsceneCamera::GetUnitPlaneLength(unsigned char nEmphasis)
     case 0:
         return 1.0f;
     case 1:
-        return 1.0f / cos(m_pCamera->GetViewAngle() * (1.0f / 6.0f) * DEG_TO_RAD);
+    {
+        float fAngle = m_pCamera->GetViewAngle() * (1.0f / 6.0f);
+        return 1.0f / cos(fAngle * DEG_TO_RAD);
+    }
     case 2:
-        return 1.0f / cos(m_pCamera->GetViewAngle() * 0.25f * DEG_TO_RAD);
+    {
+        float fAngle = m_pCamera->GetViewAngle() * 0.25f;
+        return 1.0f / cos(fAngle * DEG_TO_RAD);
+    }
     }
     return 1.0f;
 }
@@ -315,12 +385,75 @@ void CCutsceneSmoothPath::Reset()
     {
         m_oidWaypoints[i] = CObjectId::INVALID_OID;
     }
-    m_fTime = 0.0f;
     m_fElapsed = 0.0f;
+    m_fTime = 0.0f;
     m_nNumWaypoints = 0;
 }
 
-// TODO 0x00419480 CCutsceneSmoothPath::Update(float)
+// PC 0x00419480
+Vector CCutsceneSmoothPath::Update(float fTimeStep)
+{
+    float fFraction = 0.0f;
+    if (m_fTime >= 0.0f)
+    {
+        fFraction = m_fElapsed / m_fTime;
+    }
+    Vector vStart(0.0f, 0.0f, 0.0f);
+    Vector vPrevious(0.0f, 0.0f, 0.0f);
+    Vector vEnd(0.0f, 0.0f, 0.0f);
+    Vector vNext(0.0f, 0.0f, 0.0f);
+    int nWaypoint = (int)(m_nNumWaypoints * fFraction);
+    float fStepTime = m_fTime / m_nNumWaypoints;
+    float fStep = (m_fElapsed - nWaypoint * fStepTime) / ((nWaypoint + 1) * fStepTime - nWaypoint * fStepTime);
+    float fStep2 = fStep * fStep;
+    float fStep3 = fStep2 * fStep;
+    CCameraWaypoint* pWaypoint;
+    if (nWaypoint == 0)
+    {
+        pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(m_oidWaypoints[0])->AsCCameraWaypoint();
+    }
+    else
+    {
+        pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(m_oidWaypoints[nWaypoint - 1])->AsCCameraWaypoint();
+    }
+    if (pWaypoint != NULL)
+    {
+        vPrevious = pWaypoint->m_cPositional.m_vPosition;
+    }
+    pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(m_oidWaypoints[nWaypoint])->AsCCameraWaypoint();
+    if (pWaypoint != NULL)
+    {
+        vStart = pWaypoint->m_cPositional.m_vPosition;
+    }
+    if (nWaypoint + 1 >= m_nNumWaypoints)
+    {
+        pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(m_oidWaypoints[nWaypoint])->AsCCameraWaypoint();
+    }
+    else
+    {
+        pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(m_oidWaypoints[nWaypoint + 1])->AsCCameraWaypoint();
+    }
+    if (pWaypoint != NULL)
+    {
+        vEnd = pWaypoint->m_cPositional.m_vPosition;
+    }
+    if (nWaypoint + 2 >= m_nNumWaypoints)
+    {
+        pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(m_oidWaypoints[nWaypoint])->AsCCameraWaypoint();
+    }
+    else
+    {
+        pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(m_oidWaypoints[nWaypoint + 2])->AsCCameraWaypoint();
+    }
+    if (pWaypoint != NULL)
+    {
+        vNext = pWaypoint->m_cPositional.m_vPosition;
+    }
+    Vector vPosition;
+    vPosition = vPrevious * (fStep2 - fStep3 * 0.5f - fStep * 0.5f) + vStart * (fStep3 * 1.5f - fStep2 * 2.5f + 1.0f) + vEnd * (fStep2 * 2.0f - fStep3 * 1.5f + fStep * 0.5f) + vNext * (fStep3 * 0.5f - fStep2 * 0.5f);
+    m_fElapsed += fTimeStep;
+    return vPosition;
+}
 
 // PC 0x00419800
 void CCutsceneCamera::Reset(CAurObject* pCamera, CObjectId oidOwner)
@@ -381,7 +514,8 @@ void CCutsceneCamera::SetPauseConversationStateOn(unsigned int nState)
         {
             if (m_pOwner->GetCGameObject_AI()->m_bInConversation > 0)
             {
-                m_pOwner->GetCGameObject_AI()->m_bInConversation += 1;
+                CGameObject_AI* pAI = m_pOwner->GetCGameObject_AI();
+            pAI->m_bInConversation = pAI->m_bInConversation + 1;
             }
             else
             {
@@ -455,7 +589,39 @@ bool CCutsceneCamera::TargetObject(CObjectId oidTarget, float fTime, float fOffs
     return false;
 }
 
-// TODO 0x00419D40 CCutsceneCamera::TargetMidpoint(CObjectId, CObjectId, float, int)
+// PC 0x00419D40
+bool CCutsceneCamera::TargetMidpoint(CObjectId oidTarget, CObjectId oidTarget2, float fTime, int bPauseConversation)
+{
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
+    CGameObject* pTarget2 = g_pAppBase->GetCampaign()->GetGameObject(oidTarget2);
+    m_oidTarget = oidTarget;
+    m_oidTarget2 = oidTarget2;
+    m_fTargetOffset = 0.0f;
+    m_nTrackStyle = CUTSCENE_TRACK_LOOK_AT;
+    if (pTarget != NULL && pTarget->GetCGameObject_Positional() && pTarget2 != NULL && pTarget2->GetCGameObject_Positional())
+    {
+        SetDesiredTargetOrientation(GetIdealTargetPosition(pTarget, pTarget2, 0.0f), CUTSCENE_TRACK_LOOK_AT);
+        if (fTime <= 0.0f)
+        {
+            m_pCamera->SetOrientation(m_qDesiredOrientation);
+        }
+        else
+        {
+            m_fTargetTime = fTime;
+            m_fTargetElapsed = 0.0f;
+            m_qStartOrientation = m_pCamera->GetOrientation();
+        }
+        if (bPauseConversation)
+        {
+            SetPauseConversationStateOn(CUTSCENE_CAMERA_TARGET_OBJECT);
+        }
+        SetState(CUTSCENE_CAMERA_TARGET_OBJECT);
+        m_vCurrentTarget = GetIdealTargetPosition(pTarget, pTarget2, 0.0f);
+        m_bTargetValid = TRUE;
+        return true;
+    }
+    return false;
+}
 
 // PC 0x00419EE0
 void CCutsceneCamera::MoveToPosition(Vector vPosition, float fOffset, float fTime, int bPauseConversation, int bSmooth)
@@ -490,7 +656,46 @@ void CCutsceneCamera::MoveToPosition(Vector vPosition, float fOffset, float fTim
     }
 }
 
-// TODO 0x0041A070 CCutsceneCamera::MoveToObject(CObjectId, float, float, int, int)
+// PC 0x0041A070
+bool CCutsceneCamera::MoveToObject(CObjectId oidTarget, float fOffset, float fTime, int bPauseConversation, int bSmooth)
+{
+    m_oidMoveTarget = oidTarget;
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidMoveTarget);
+    if (pTarget != NULL && pTarget->GetPositional())
+    {
+        m_vTargetPosition = GetIdealTargetPosition(pTarget, NULL, 0.0f);
+        if (fTime <= 0.0f)
+        {
+            m_pCamera->SetPosition(m_vTargetPosition);
+        }
+        else
+        {
+            float fDistance = magnitude(m_pCamera->GetPosition() - m_vTargetPosition);
+            m_cMove.m_bSmooth = bSmooth;
+            m_cMove.m_fTime = fTime;
+            m_cMove.m_fTimeLeft = fTime;
+            m_cMove.m_vDestination = m_vTargetPosition;
+            m_cMove.m_vStart = m_pCamera->GetPosition();
+            if (!m_cMove.m_bSmooth)
+            {
+                m_cMove.m_fAcceleration = 0.0f;
+                m_cMove.m_fSpeed = (fDistance - fOffset) / fTime;
+            }
+            else
+            {
+                m_cMove.m_fSpeed = 0.0f;
+                m_cMove.m_fAcceleration = (magnitude(m_cMove.m_vDestination - m_pCamera->GetPosition()) - fOffset) / (fTime * fTime * 0.25f);
+            }
+            if (bPauseConversation)
+            {
+                SetPauseConversationStateOn(CUTSCENE_CAMERA_MOVE_TO_OBJECT);
+            }
+            SetState(CUTSCENE_CAMERA_MOVE_TO_OBJECT);
+        }
+        return true;
+    }
+    return false;
+}
 
 // PC 0x0041A260
 void CCutsceneCamera::SetOrientation(Quaternion qOrientation, float fTime, int bPauseConversation)
@@ -513,15 +718,174 @@ void CCutsceneCamera::SetOrientation(Quaternion qOrientation, float fTime, int b
     }
 }
 
-// TODO 0x0041A330 CCutsceneCamera::Truck(float, float, int, int)
+// PC 0x0041A330
+void CCutsceneCamera::Truck(float fDistance, float fTime, int bPauseConversation, int bSmooth)
+{
+    Vector vPosition;
+    vPosition = m_pCamera->GetPosition();
+    vPosition = normalize(m_pCamera->GetOrientation().xdir()) * fDistance + vPosition;
+    if (fTime <= 0.0f)
+    {
+        m_pCamera->SetPosition(vPosition);
+    }
+    else
+    {
+        float fMoved = magnitude(m_pCamera->GetPosition() - vPosition);
+        m_cTruck.m_vDestination = vPosition;
+        m_cTruck.m_bSmooth = bSmooth;
+        m_cTruck.m_vStart = m_pCamera->GetPosition();
+        m_cTruck.m_fTime = fTime;
+        m_cTruck.m_fTimeLeft = fTime;
+        if (!m_cTruck.m_bSmooth)
+        {
+            m_cTruck.m_fAcceleration = 0.0f;
+            m_cTruck.m_fSpeed = fMoved / fTime;
+        }
+        else
+        {
+            m_cTruck.m_fSpeed = 0.0f;
+            m_cTruck.m_fAcceleration = magnitude(m_cTruck.m_vDestination - m_pCamera->GetPosition()) / (fTime * fTime * 0.25f);
+        }
+        if (bPauseConversation)
+        {
+            SetPauseConversationStateOn(CUTSCENE_CAMERA_TRUCK);
+        }
+        SetState(CUTSCENE_CAMERA_TRUCK);
+    }
+}
 
-// TODO 0x0041A580 CCutsceneCamera::Dolly(float, float, int, int)
+// PC 0x0041A580
+void CCutsceneCamera::Dolly(float fDistance, float fTime, int bPauseConversation, int bSmooth)
+{
+    Vector vPosition;
+    vPosition = m_pCamera->GetPosition();
+    vPosition = normalize(m_pCamera->GetOrientation().zdir()) * -fDistance + vPosition;
+    if (fTime <= 0.0f)
+    {
+        m_pCamera->SetPosition(vPosition);
+    }
+    else
+    {
+        float fMoved = magnitude(m_pCamera->GetPosition() - vPosition);
+        m_cDolly.m_vDestination = vPosition;
+        m_cDolly.m_bSmooth = bSmooth;
+        m_cDolly.m_vStart = m_pCamera->GetPosition();
+        m_cDolly.m_fTime = fTime;
+        m_cDolly.m_fTimeLeft = fTime;
+        if (!m_cDolly.m_bSmooth)
+        {
+            m_cDolly.m_fAcceleration = 0.0f;
+            m_cDolly.m_fSpeed = fMoved / fTime;
+        }
+        else
+        {
+            m_cDolly.m_fSpeed = 0.0f;
+            m_cDolly.m_fAcceleration = magnitude(m_cDolly.m_vDestination - m_pCamera->GetPosition()) / (fTime * fTime * 0.25f);
+        }
+        if (bPauseConversation)
+        {
+            SetPauseConversationStateOn(CUTSCENE_CAMERA_DOLLY);
+        }
+        SetState(CUTSCENE_CAMERA_DOLLY);
+    }
+}
 
-// TODO 0x0041A7D0 CCutsceneCamera::Boom(float, float, int, int)
+// PC 0x0041A7D0
+void CCutsceneCamera::Boom(float fDistance, float fTime, int bPauseConversation, int bSmooth)
+{
+    Vector vPosition;
+    vPosition = m_pCamera->GetPosition();
+    vPosition = Vector(0.0f, 0.0f, 1.0f) * fDistance + vPosition;
+    if (fTime <= 0.0f)
+    {
+        m_pCamera->SetPosition(vPosition);
+    }
+    else
+    {
+        float fMoved = magnitude(m_pCamera->GetPosition() - vPosition);
+        m_cBoom.m_vDestination = vPosition;
+        m_cBoom.m_bSmooth = bSmooth;
+        m_cBoom.m_vStart = m_pCamera->GetPosition();
+        m_cBoom.m_fTime = fTime;
+        m_cBoom.m_fTimeLeft = fTime;
+        if (!m_cBoom.m_bSmooth)
+        {
+            m_cBoom.m_fAcceleration = 0.0f;
+            m_cBoom.m_fSpeed = fMoved / fTime;
+        }
+        else
+        {
+            m_cBoom.m_fSpeed = 0.0f;
+            m_cBoom.m_fAcceleration = magnitude(m_cBoom.m_vDestination - m_pCamera->GetPosition()) / (fTime * fTime * 0.25f);
+        }
+        if (bPauseConversation)
+        {
+            SetPauseConversationStateOn(CUTSCENE_CAMERA_BOOM);
+        }
+        SetState(CUTSCENE_CAMERA_BOOM);
+    }
+}
 
-// TODO 0x0041A9C0 CCutsceneCamera::Pan(float, float, int, int, int)
+// PC 0x0041A9C0
+void CCutsceneCamera::Pan(float fDegrees, float fTime, int bPauseConversation, int bRelative, int bSmooth)
+{
+    float fYaw = Yaw(m_pCamera->GetOrientation());
+    float fPitch = Pitch(m_pCamera->GetOrientation());
+    float fRoll = Roll(m_pCamera->GetOrientation());
+    if (fTime <= 0.0f)
+    {
+        if (bRelative)
+        {
+            m_pCamera->SetOrientation(Quaternion(m_pCamera->GetUpDir(), fDegrees * DEG_TO_RAD) * m_pCamera->GetOrientation());
+        }
+        else
+        {
+            m_pCamera->SetOrientation(Quaternion(zaxis, fDegrees * DEG_TO_RAD) * m_pCamera->GetOrientation());
+        }
+    }
+    else
+    {
+        m_bPanRelative = bRelative;
+        m_fPanTimeLeft = fTime;
+        m_fPanSpeed = -(fDegrees / fTime);
+        m_bPanSmooth = bSmooth;
+        m_fPanTime = fTime;
+        m_fPanAcceleration = -(fDegrees / (fTime * fTime * 0.25f));
+        m_fPanTurned = 0.0f;
+        if (bPauseConversation)
+        {
+            SetPauseConversationStateOn(CUTSCENE_CAMERA_PAN);
+        }
+        SetState(CUTSCENE_CAMERA_PAN);
+    }
+}
 
-// TODO 0x0041AD10 CCutsceneCamera::Tilt(float, float, int, int)
+// PC 0x0041AD10
+void CCutsceneCamera::Tilt(float fDegrees, float fTime, int bPauseConversation, int bSmooth)
+{
+    float fYaw = Yaw(m_pCamera->GetOrientation());
+    float fPitch = Pitch(m_pCamera->GetOrientation());
+    float fRoll = Roll(m_pCamera->GetOrientation());
+    Quaternion qCamera = m_pCamera->GetOrientation();
+    if (fTime <= 0.0f)
+    {
+        m_pCamera->SetOrientation(qCamera * LocalYawPitchRoll(qCamera, 0.0f, fDegrees, 0.0f));
+    }
+    else
+    {
+        m_cTilt.m_fTimeLeft = fTime;
+        m_cTilt.m_fSpeed = fDegrees / fTime;
+        m_cTilt.m_bSmooth = bSmooth;
+        m_cTilt.m_fTime = fTime;
+        m_cTilt.m_fAcceleration = fDegrees / (fTime * fTime * 0.25f);
+        m_cTilt.m_fTurned = 0.0f;
+        if (bPauseConversation)
+        {
+            SetPauseConversationStateOn(CUTSCENE_CAMERA_TILT);
+        }
+        SetState(CUTSCENE_CAMERA_TILT);
+    }
+}
 
 // PC 0x0041AF10
 void CCutsceneCamera::Bank(float fDegrees, float fTime, int bPauseConversation, int bSmooth)
@@ -683,7 +1047,7 @@ BOOL CCutsceneCamera::ValidateShot(const Vector& vPosition, const Vector& vTarge
     vEye = pSpeaker->GetCGameObject_Positional()->m_vPosition;
     vEye.m_fZ += CUTSCENE_EYE_HEIGHT;
     int bHit = CameraHitCheck(vCamera, vEye, vHit, pSpeaker, pListener, pSpeaker->m_oidSelf);
-    if (!bHit && nCheck <= 1)
+    if (!bHit && (nCheck == 1 || nCheck == 0))
     {
         vEye = pListener->GetCGameObject_Positional()->m_vPosition;
         vEye.m_fZ += CUTSCENE_EYE_HEIGHT;

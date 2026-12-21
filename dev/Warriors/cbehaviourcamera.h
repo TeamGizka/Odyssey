@@ -210,6 +210,7 @@ public:
 #define CUTSCENE_CAMERA_TARGET_POSITION 0x00000080
 #define CUTSCENE_CAMERA_TARGET_OBJECT   0x00000100
 #define CUTSCENE_CAMERA_MOVE            0x00000200
+#define CUTSCENE_CAMERA_MOVE_TO_OBJECT  0x00000400
 #define CUTSCENE_CAMERA_SET_ZOOM        0x00000800
 #define CUTSCENE_CAMERA_ORIENTATION     0x00001000
 #define CUTSCENE_CAMERA_ORBIT           0x00002000
@@ -263,12 +264,12 @@ public:
     CCutsceneSmoothPath() { Reset(); }
 
     void Reset();
-    int Update(float fTimeStep);
+    Vector Update(float fTimeStep);
 
     CObjectId m_oidWaypoints[MAX_SMOOTH_PATH_WAYPOINTS]; // +0
     int m_nNumWaypoints;                    // +32
-    float m_fTime;                          // +36
-    float m_fElapsed;                       // +40
+    float m_fElapsed;                       // +36
+    float m_fTime;                          // +40, for the whole path
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -338,11 +339,11 @@ public:
     void ClearState(unsigned int nState) { m_nLastState = m_nState; m_nState &= ~nState; }
 
     void TargetPosition(Vector vPosition, float fTime, int bPauseConversation);
-    void TargetMidpoint(CObjectId oidTarget, CObjectId oidTarget2, float fTime, int bPauseConversation);
+    bool TargetMidpoint(CObjectId oidTarget, CObjectId oidTarget2, float fTime, int bPauseConversation);
     bool TargetObject(CObjectId oidTarget, float fTime, float fOffset, int nTrackStyle, int bPauseConversation);
     void ClearTarget(int bInstant);
     void MoveToPosition(Vector vPosition, float fOffset, float fTime, int bPauseConversation, int bSmooth);
-    void MoveToObject(CObjectId oidTarget, float fOffset, float fTime, int bPauseConversation, int bSmooth);
+    bool MoveToObject(CObjectId oidTarget, float fOffset, float fTime, int bPauseConversation, int bSmooth);
     void OrbitPosition(Vector vPosition, float fSpeed);
     bool OrbitObject(CObjectId oidTarget, float fSpeed);
     void StopOrbit();
