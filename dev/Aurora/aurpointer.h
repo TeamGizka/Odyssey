@@ -138,7 +138,8 @@ template <class T> SafePointerList<T>::~SafePointerList()
 {
     for (int i = m_lstSafePointers.m_nCount - 1; i >= 0; i--)
     {
-        m_lstSafePointers[i]->m_pObject = 0;
+        SafePointer<T>* pPointer = m_lstSafePointers[i];
+        pPointer->m_pObject = 0;
     }
     m_lstSafePointers.SetSize(0);
 }

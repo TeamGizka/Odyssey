@@ -8535,7 +8535,7 @@ int CVirtualMachineCommands::ExecuteCommandGetIsDoorActionPossible(int nCommandI
                     }
                     break;
                 case DOOR_ACTION_BASH:
-                    if (pPlaceable->GetBit(GAMEOBJECT_BIT_PLOT))
+                    if (pPlaceable->GetPlotFlag())
                     {
                         bPossible = FALSE;
                     }

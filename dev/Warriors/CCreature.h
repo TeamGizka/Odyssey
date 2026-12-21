@@ -1031,8 +1031,8 @@ inline int CCreature::GetHealth() { return (int)m_fHealth; }
 //
 //
 //
-//
-inline BOOL CCreature::GetIsStunnedOrKnockedDown() { if (GetStatus(STATUS_STUNNED)) { return TRUE; } if (GetStatus(STATUS_KNOCKED_DOWN)) { return TRUE; } return FALSE; }
+// PC 0x0040EE80
+inline BOOL CCreature::GetIsStunnedOrKnockedDown() { if (GetStatus(STATUS_STUNNED) || GetStatus(STATUS_KNOCKED_DOWN)) { return TRUE; } return FALSE; }
 // The template values of a creature, from its static resource
 inline int CCreature::GetAppearanceType() { if (m_nAppearance < 0) { EXOASSERTMSG(m_pStaticCResObject, "CCreature::GetAppearanceType() Static CResObject NULL"); return ((CResCreature*)m_pStaticCResObject)->m_nAppearance; } return m_nAppearance; }
 

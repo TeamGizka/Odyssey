@@ -7,16 +7,20 @@
 
 #define AUR_MATERIAL_ID_NONE 0xFFFFFFFF
 
-inline int CompareMaterialID(unsigned int nFirst, unsigned int nSecond)
+// PC 0x005D8230
+int CompareNodeMaterialID(const CNodeMaterial* pFirst, const CNodeMaterial* pSecond)
 {
-    if (nFirst == nSecond && nFirst == AUR_MATERIAL_ID_NONE)
+    if (pFirst->m_nMaterialID == pSecond->m_nMaterialID && pFirst->m_nMaterialID == AUR_MATERIAL_ID_NONE)
         return 0;
-    if (nFirst == AUR_MATERIAL_ID_NONE)
+    if (pFirst->m_nMaterialID == AUR_MATERIAL_ID_NONE)
         return -1;
-    if (nSecond == AUR_MATERIAL_ID_NONE)
+    if (pSecond->m_nMaterialID == AUR_MATERIAL_ID_NONE)
         return 1;
-    return nFirst - nSecond;
+    return pFirst->m_nMaterialID - pSecond->m_nMaterialID;
 }
+
+CAurMaterialLibrary* CAurMaterialLibrary::MaterialLibraryInstance = 0;
+CAurMaterialLibrary* g_pMaterialLibrary = CAurMaterialLibrary::CreateCAurMaterialLibrary();
 
 #define MATERIAL_COMPARE_TOLERANCE 0.0000000025f
 
@@ -46,32 +50,40 @@ int DefaultCompareNodeMaterial(const CNodeMaterial* pFirst, const CNodeMaterial*
 {
     if (pFirst->m_nMaterialID != pSecond->m_nMaterialID && !g_pMaterialLibrary->m_bBinarize)
         return pFirst->m_nMaterialID - pSecond->m_nMaterialID;
-    if (pFirst->m_nRenderPathID != pSecond->m_nRenderPathID)
+    else if (pFirst->m_nRenderPathID != pSecond->m_nRenderPathID)
         return pFirst->m_nRenderPathID - pSecond->m_nRenderPathID;
-    if (pFirst->m_bBumpMapIsSpecular != pSecond->m_bBumpMapIsSpecular)
+    else if (pFirst->m_bBumpMapIsSpecular != pSecond->m_bBumpMapIsSpecular)
         return pFirst->m_bBumpMapIsSpecular ? 1 : -1;
-    if (FloatsDiffer(pFirst->m_fCubeMultiplier, pSecond->m_fCubeMultiplier))
-        return (pFirst->m_fCubeMultiplier - pSecond->m_fCubeMultiplier < 0.0f) ? -1 : 1;
-    if (FloatsDiffer(pFirst->m_fWaterAlpha, pSecond->m_fWaterAlpha))
-        return (pFirst->m_fWaterAlpha - pSecond->m_fWaterAlpha < 0.0f) ? -1 : 1;
-    if (FloatsDiffer(pFirst->m_fFalloff, pSecond->m_fFalloff))
-        return (pFirst->m_fFalloff - pSecond->m_fFalloff < 0.0f) ? -1 : 1;
-    if (pFirst->m_nOpacity1 != pSecond->m_nOpacity1)
+    else if (FloatsDiffer(pFirst->m_fCubeMultiplier, pSecond->m_fCubeMultiplier))
+        return (pFirst->m_fCubeMultiplier - pSecond->m_fCubeMultiplier >= 0.0f) ? 1 : -1;
+    else if (FloatsDiffer(pFirst->m_fWaterAlpha, pSecond->m_fWaterAlpha))
+        return (pFirst->m_fWaterAlpha - pSecond->m_fWaterAlpha >= 0.0f) ? 1 : -1;
+    else if (FloatsDiffer(pFirst->m_fFalloff, pSecond->m_fFalloff))
+        return (pFirst->m_fFalloff - pSecond->m_fFalloff >= 0.0f) ? 1 : -1;
+    else if (pFirst->m_nOpacity1 != pSecond->m_nOpacity1)
         return (pFirst->m_nOpacity1 - pSecond->m_nOpacity1 < 0) ? -1 : 1;
-    if (pFirst->m_nOpacity2 != pSecond->m_nOpacity2)
+    else if (pFirst->m_nOpacity2 != pSecond->m_nOpacity2)
         return (pFirst->m_nOpacity2 - pSecond->m_nOpacity2 < 0) ? -1 : 1;
-    if (FloatsDiffer(pFirst->m_fBumpCoordMultiplier, pSecond->m_fBumpCoordMultiplier))
-        return (pFirst->m_fBumpCoordMultiplier - pSecond->m_fBumpCoordMultiplier < 0.0f) ? -1 : 1;
-    if (VectorsDiffer(pFirst->m_vDecalMultiplier, pSecond->m_vDecalMultiplier))
-        return (pFirst->m_vDecalMultiplier * pFirst->m_vDecalMultiplier -
-                pSecond->m_vDecalMultiplier * pSecond->m_vDecalMultiplier < 0.0f) ? -1 : 1;
-    if (VectorsDiffer(pFirst->m_vAmbient, pSecond->m_vAmbient))
-        return (pFirst->m_vAmbient * pFirst->m_vAmbient -
-                pSecond->m_vAmbient * pSecond->m_vAmbient < 0.0f) ? -1 : 1;
-    if (pFirst->m_bDoublesided != pSecond->m_bDoublesided)
+    else if (FloatsDiffer(pFirst->m_fBumpCoordMultiplier, pSecond->m_fBumpCoordMultiplier))
+        return (pFirst->m_fBumpCoordMultiplier - pSecond->m_fBumpCoordMultiplier >= 0.0f) ? 1 : -1;
+    else if (VectorsDiffer(pFirst->m_vDecalMultiplier, pSecond->m_vDecalMultiplier))
+    {
+        if (pFirst->m_vDecalMultiplier * pFirst->m_vDecalMultiplier -
+                pSecond->m_vDecalMultiplier * pSecond->m_vDecalMultiplier < 0.0f)
+            return -1;
+        return 1;
+    }
+    else if (VectorsDiffer(pFirst->m_vAmbient, pSecond->m_vAmbient))
+    {
+        if (pFirst->m_vAmbient * pFirst->m_vAmbient -
+                pSecond->m_vAmbient * pSecond->m_vAmbient < 0.0f)
+            return -1;
+        return 1;
+    }
+    else if (pFirst->m_bDoublesided != pSecond->m_bDoublesided)
         return pFirst->m_bDoublesided ? 1 : -1;
-    if (FloatsDiffer(pFirst->m_fTerrainCoordMultiplier, pSecond->m_fTerrainCoordMultiplier))
-        return (pFirst->m_fTerrainCoordMultiplier - pSecond->m_fTerrainCoordMultiplier < 0.0f) ? -1 : 1;
+    else if (FloatsDiffer(pFirst->m_fTerrainCoordMultiplier, pSecond->m_fTerrainCoordMultiplier))
+        return (pFirst->m_fTerrainCoordMultiplier - pSecond->m_fTerrainCoordMultiplier >= 0.0f) ? 1 : -1;
 
     int nResult = _stricmp(pFirst->m_asTextures[0], pSecond->m_asTextures[0]);
     if (nResult != 0)
@@ -137,7 +149,8 @@ int CAurMaterialLibrary::FindMaterial(CNodeMaterial* pMaterial, bool& bFound)
     while (nLow < nHigh)
     {
         nMid = (nLow + nHigh) >> 1;
-        int nCompare = DefaultCompareNodeMaterial(pMaterial, m_lstMaterials[nMid]);
+        CNodeMaterial* pOther = m_lstMaterials[nMid];
+        int nCompare = DefaultCompareNodeMaterial(pMaterial, pOther);
         if (nCompare < 0)
         {
             nHigh = nMid - 1;
@@ -152,19 +165,17 @@ int CAurMaterialLibrary::FindMaterial(CNodeMaterial* pMaterial, bool& bFound)
             return nMid;
         }
     }
-    nMid = nLow;
-    if (nMid == nHigh)
+    if (nLow == nHigh)
     {
-        int nCompare = DefaultCompareNodeMaterial(pMaterial, m_lstMaterials[nMid]);
-        if (nCompare >= 0)
-        {
-            if (nCompare <= 0)
-                bFound = true;
-            else
-                nMid++;
-        }
+        CNodeMaterial* pOther = m_lstMaterials[nLow];
+        int nCompare = DefaultCompareNodeMaterial(pMaterial, pOther);
+        if (nCompare < 0)
+            return nLow;
+        if (nCompare > 0)
+            return nLow + 1;
+        bFound = true;
     }
-    return nMid;
+    return nLow;
 }
 // PC 0x005D8420
 int CAurMaterialLibrary::FindMaterialByID(CNodeMaterial* pMaterial, bool& bFound, bool& bInMaterials)
@@ -176,21 +187,14 @@ int CAurMaterialLibrary::FindMaterialByID(CNodeMaterial* pMaterial, bool& bFound
         bInMaterials = true;
         return FindMaterial(pMaterial, bFound);
     }
-    bInMaterials = false;
     int nLow = 0;
     int nHigh = m_lstMaterialsByID.m_nCount - 1;
     int nMid = 0;
+    bInMaterials = false;
     while (nLow < nHigh)
     {
         nMid = (nLow + nHigh) >> 1;
-        unsigned int nID = m_lstMaterialsByID[nMid]->m_nMaterialID;
-        int nCompare;
-        if (pMaterial->m_nMaterialID == AUR_MATERIAL_ID_NONE)
-            nCompare = nID != AUR_MATERIAL_ID_NONE ? -1 : 0;
-        else if (nID == AUR_MATERIAL_ID_NONE)
-            nCompare = 1;
-        else
-            nCompare = pMaterial->m_nMaterialID - nID;
+        int nCompare = CompareNodeMaterialID(pMaterial, m_lstMaterialsByID[nMid]);
         if (nCompare < 0)
         {
             nHigh = nMid - 1;
@@ -205,26 +209,16 @@ int CAurMaterialLibrary::FindMaterialByID(CNodeMaterial* pMaterial, bool& bFound
             return nMid;
         }
     }
-    nMid = nLow;
-    if (nMid == nHigh)
+    if (nLow == nHigh)
     {
-        unsigned int nID = m_lstMaterialsByID[nMid]->m_nMaterialID;
-        int nCompare;
-        if (pMaterial->m_nMaterialID == AUR_MATERIAL_ID_NONE)
-            nCompare = nID != AUR_MATERIAL_ID_NONE ? -1 : 0;
-        else if (nID == AUR_MATERIAL_ID_NONE)
-            nCompare = 1;
-        else
-            nCompare = pMaterial->m_nMaterialID - nID;
-        if (nCompare >= 0)
-        {
-            if (nCompare <= 0)
-                bFound = true;
-            else
-                nMid++;
-        }
+        int nCompare = CompareNodeMaterialID(pMaterial, m_lstMaterialsByID[nLow]);
+        if (nCompare < 0)
+            return nLow;
+        if (nCompare > 0)
+            return nLow + 1;
+        bFound = true;
     }
-    return nMid;
+    return nLow;
 }
 // PC 0x005D8500
 CNodeMaterial* CAurMaterialLibrary::Exists(CNodeMaterial* pMaterial)
@@ -235,7 +229,7 @@ CNodeMaterial* CAurMaterialLibrary::Exists(CNodeMaterial* pMaterial)
     {
         int nIndex = FindMaterialByID(pMaterial, bFound, bInMaterials);
         if (bFound)
-            return bInMaterials ? m_lstMaterials[nIndex] : m_lstMaterialsByID[nIndex];
+            return !bInMaterials ? m_lstMaterialsByID[nIndex] : m_lstMaterials[nIndex];
     }
     return 0;
 }
@@ -249,12 +243,19 @@ void CAurMaterialLibrary::Delete(CNodeMaterial* pMaterial)
     int nIndex = FindMaterialByID(pMaterial, bFound, bInMaterials);
     if (!bFound)
         return;
-    CNodeMaterial* pFound = bInMaterials ? m_lstMaterials[nIndex] : m_lstMaterialsByID[nIndex];
-    if (pFound->m_nRefCount-- != 1)
+    CNodeMaterial* pFound = !bInMaterials ? m_lstMaterialsByID[nIndex] : m_lstMaterials[nIndex];
+    if (--pFound->m_nRefCount != 0)
         return;
     int i;
     bool bRemoved;
-    if (bInMaterials)
+    if (!bInMaterials)
+    {
+        m_lstMaterialsByID.DelIndex(nIndex);
+        nIndex = FindMaterial(pFound, bFound);
+        if (bFound)
+            m_lstMaterials.DelIndex(nIndex);
+    }
+    else
     {
         m_lstMaterials.DelIndex(nIndex);
         bRemoved = false;
@@ -266,13 +267,6 @@ void CAurMaterialLibrary::Delete(CNodeMaterial* pMaterial)
                 bRemoved = true;
             }
         }
-    }
-    else
-    {
-        m_lstMaterialsByID.DelIndex(nIndex);
-        nIndex = FindMaterial(pFound, bFound);
-        if (bFound)
-            m_lstMaterials.DelIndex(nIndex);
     }
     bRemoved = false;
     for (i = 0; !bRemoved && i < m_lstCustomMaterials.m_nCount; i++)
@@ -342,11 +336,21 @@ void CAurMaterialLibrary::AddASCIIList()
 void CAurMaterialLibrary::ClearTempASCIIMaterials()
 {
     List<CNodeMaterial*>* pList = m_lstASCIILists[m_lstASCIILists.m_nCount - 1];
-    for (int i = pList->m_nCount - 1; i >= 0; i--)
+    int i = pList->m_nCount;
+    while (i > 0)
     {
-        delete (*pList)[i];
+        delete (*pList)[--i];
     }
     pList->SetSize(0);
+}
+// PC 0x005D8990
+CAurMaterialLibrary* CAurMaterialLibrary::CreateCAurMaterialLibrary()
+{
+    if (MaterialLibraryInstance == 0)
+    {
+        MaterialLibraryInstance = new CAurMaterialLibrary;
+    }
+    return MaterialLibraryInstance;
 }
 // PC 0x005D8A00
 void CAurMaterialLibrary::RemoveASCIIList()
@@ -359,39 +363,54 @@ void CAurMaterialLibrary::RemoveASCIIList()
 // PC 0x005D8A60
 void CAurMaterialLibrary::AddSorted(CNodeMaterial* pMaterial)
 {
-    int nHigh = m_lstMaterials.m_nCount - 1;
     int nLow = 0;
+    int nHigh = m_lstMaterials.m_nCount - 1;
     while (nLow < nHigh)
     {
-        int nMid = (nHigh + nLow) >> 1;
-        if (DefaultCompareNodeMaterial(pMaterial, m_lstMaterials[nMid]) < 0)
+        int nMid = (nLow + nHigh) >> 1;
+        CNodeMaterial* pOther = m_lstMaterials[nMid];
+        if (DefaultCompareNodeMaterial(pMaterial, pOther) < 0)
             nHigh = nMid - 1;
         else
             nLow = nMid + 1;
     }
-    if (nLow == nHigh && DefaultCompareNodeMaterial(pMaterial, m_lstMaterials[nLow]) >= 0)
-        m_lstMaterials.Insert(pMaterial, nLow + 1);
+    if (nLow == nHigh)
+    {
+        CNodeMaterial* pOther = m_lstMaterials[nLow];
+        if (DefaultCompareNodeMaterial(pMaterial, pOther) < 0)
+            m_lstMaterials.Insert(pMaterial, nLow);
+        else
+            m_lstMaterials.Insert(pMaterial, nLow + 1);
+    }
     else
+    {
         m_lstMaterials.Insert(pMaterial, nLow);
+    }
 }
 // PC 0x005D8B00
 void CAurMaterialLibrary::AddSortedByID(CNodeMaterial* pMaterial)
 {
-    int nHigh = m_lstMaterialsByID.m_nCount - 1;
     int nLow = 0;
+    int nHigh = m_lstMaterialsByID.m_nCount - 1;
     while (nLow < nHigh)
     {
-        int nMid = (nHigh + nLow) >> 1;
-        if (CompareMaterialID(pMaterial->m_nMaterialID, m_lstMaterialsByID[nMid]->m_nMaterialID) < 0)
+        int nMid = (nLow + nHigh) >> 1;
+        if (CompareNodeMaterialID(pMaterial, m_lstMaterialsByID[nMid]) < 0)
             nHigh = nMid - 1;
         else
             nLow = nMid + 1;
     }
-    if (nLow == nHigh &&
-        CompareMaterialID(pMaterial->m_nMaterialID, m_lstMaterialsByID[nLow]->m_nMaterialID) >= 0)
-        m_lstMaterialsByID.Insert(pMaterial, nLow + 1);
+    if (nLow == nHigh)
+    {
+        if (CompareNodeMaterialID(pMaterial, m_lstMaterialsByID[nLow]) < 0)
+            m_lstMaterialsByID.Insert(pMaterial, nLow);
+        else
+            m_lstMaterialsByID.Insert(pMaterial, nLow + 1);
+    }
     else
+    {
         m_lstMaterialsByID.Insert(pMaterial, nLow);
+    }
 }
 // PC 0x005D8BC0
 CNodeMaterial* CAurMaterialLibrary::Add(CNodeMaterial* pMaterial)

@@ -1937,36 +1937,7 @@ int IntersectCircle2d(const Vector& vCenter, float fRadius,
     }
     return 0;
 }
-float cosineLUT(float fAngle)
-{
-    static const float lookUpTable[32] = {
-        1.0f,         0.98078525f,  0.9238795f,   0.8314696f,   0.70710677f,
-        0.55557024f,  0.38268343f,  0.19509032f,  0.0f,         -0.19509032f,
-        -0.38268343f, -0.55557024f, -0.70710677f, -0.8314696f,  -0.9238795f,
-        -0.98078525f, -1.0f,        -0.98078525f, -0.9238795f,  -0.8314696f,
-        -0.70710677f, -0.55557024f, -0.38268343f, -0.19509032f, 0.0f,
-        0.19509032f,  0.38268343f,  0.55557024f,  0.70710677f,  0.8314696f,
-        0.9238795f,   0.98078525f,
-    };
-    int nIndex;
-    roundToInt(nIndex, fAngle * 5.092958f);
-    return lookUpTable[nIndex & 31];
-}
-float sineLUT(float fAngle)
-{
-    static const float lookUpTable[32] = {
-        0.0f,         0.19509032f,  0.38268343f,  0.55557024f,  0.70710677f,
-        0.8314696f,   0.9238795f,   0.98078525f,  1.0f,         0.98078525f,
-        0.9238795f,   0.8314696f,   0.70710677f,  0.55557024f,  0.38268343f,
-        0.19509032f,  0.0f,         -0.19509032f, -0.38268343f, -0.55557024f,
-        -0.70710677f, -0.8314696f,  -0.9238795f,  -0.98078525f, -1.0f,
-        -0.98078525f, -0.9238795f,  -0.8314696f,  -0.70710677f, -0.55557024f,
-        -0.38268343f, -0.19509032f,
-    };
-    int nIndex;
-    roundToInt(nIndex, fAngle * 5.092958f);
-    return lookUpTable[nIndex & 31];
-}
+
 float DistanceBetweenLines(const Vector& vFirstPoint, const Vector& vFirstDirection,
                            const Vector& vSecondPoint, const Vector& vSecondDirection,
                            Vector* pvFirstClosest, Vector* pvSecondClosest)

@@ -9,7 +9,7 @@ class PartEmitter;
 class PointSourceWind
 {
 public:
-    PointSourceWind() {}
+    PointSourceWind() { m_vPosition = Vector(0.0f, 0.0f, 0.0f); m_fParameter0 = 0.0f; m_fParameter1 = 0.0f; m_fParameter2 = 0.0f; }
     ~PointSourceWind() {}
 
     PointSourceWind(const Vector& vPosition, float fParameter0, float fParameter1,

@@ -125,12 +125,12 @@ public:
     Vector GetHenchmanTriggerLocation(CObjectId oidHenchman);
     CRandomRewards* GetRandomRewards();
     void UpdateTriggerColor();
-
     CObjectId GetLastEntered() { return m_oidLastEntered; }
     CObjectId GetLastExited() { return m_oidLastExited; }
     CObjectId GetLastDisarmed() { return m_oidLastDisarmed; }
-    BOOL InTrigger(const Vector& vPosition) { return IsActive() && m_cGeometry.InTrigger(vPosition); }
-    BOOL IntersectTrigger(const Vector& vStart, const Vector& vEnd, Vector* pvIntersection, Vector* pvNormal) { return IsActive() && m_cGeometry.IntersectTrigger(vStart, vEnd, pvIntersection, pvNormal); }
+    // PC 0x0040EE10
+    BOOL InTrigger(const Vector& vPosition) { if (!IsActive()) { return FALSE; } return m_cGeometry.InTrigger(vPosition); }
+    BOOL IntersectTrigger(const Vector& vStart, const Vector& vEnd, Vector* pvIntersection, Vector* pvNormal) { if (!IsActive()) { return FALSE; } return m_cGeometry.IntersectTrigger(vStart, vEnd, pvIntersection, pvNormal); }
     CExoString& GetLinkedToTag();
     CExoString& GetLinkedToArea();
     CExoLocString& GetAreaTransitionText();

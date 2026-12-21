@@ -12,7 +12,7 @@ class CBaseMaterial;
 class CAurMaterialLibrary
 {
 public:
-    CAurMaterialLibrary();
+    CAurMaterialLibrary(); static CAurMaterialLibrary* CreateCAurMaterialLibrary(); static CAurMaterialLibrary* MaterialLibraryInstance;
     CNodeMaterial* LoadLocalASCIIMaterial(char* sName);
     CBaseMaterial* LoadLocalMaterial(char* sName);
     CNodeMaterial* AddNewMaterialToBinarize(CNodeMaterial* pMaterial);
@@ -58,6 +58,8 @@ public:
     ~CBaseMaterial();
 
     void ClearTextures();
+    void SetGUIBlendingMode();
+    void UnSetGUIBlendingMode();
     void Write(char* sBuffer);
     void SetDownSampling(int nMax, int nTexture);
     void InitializeTextures(const char* sTexture0, const char* sTexture1,

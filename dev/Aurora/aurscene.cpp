@@ -64,6 +64,8 @@ static char* GetDefaultResourceImagePath()
 {
     return AURORA_DEFAULT_RESOURCE_IMAGE_PATH;
 }
+Model* BinaryFindModel(char* sName);
+extern int (*AurRemoveResourceImageFile)(char*);
 char* (*AurGetResourceImagePath)() = GetDefaultResourceImagePath;
 // PC 0x005E52A0
 void Scene::EnableAnimations()
@@ -1624,6 +1626,67 @@ void Scene::ClearVisibility()
         m_lstRooms[i]->m_lstVisibleRooms.allocate(0);
     }
 }
+// PC 0x005EDBC0
+static void DeleteRoomParts(Scene* pScene, CAurRoom* pRoom)
+{
+    int i;
+    for (i = 0; i < pRoom->m_lstTriMeshes.m_nCount; i++)
+    {
+        if (pRoom->m_lstTriMeshes[i]->m_pAurObject == 0)
+        {
+            delete pRoom->m_lstTriMeshes[i];
+        }
+    }
+    for (i = 0; i < pRoom->m_lstLights.m_nCount; i++)
+    {
+        if (pRoom->m_lstLights[i]->m_pAurObject == 0)
+        {
+            pScene->m_pLightManager->RemoveLight(pRoom->m_lstLights[i], 0);
+            delete pRoom->m_lstLights[i];
+        }
+    }
+    for (i = 0; i < pRoom->m_lstEmitters.m_nCount; i++)
+    {
+        if (pRoom->m_lstEmitters[i]->m_pAurObject == 0)
+        {
+            delete pRoom->m_lstEmitters[i];
+        }
+    }
+    for (i = 0; i < pRoom->m_lstCloths.m_nCount; i++)
+    {
+        if (pRoom->m_lstEmitters[i]->m_pAurObject == 0)
+        {
+            delete pRoom->m_lstCloths[i];
+        }
+    }
+    for (i = 0; i < pRoom->m_lstBins.m_nCount; i++)
+    {
+        delete pRoom->m_lstBins[i];
+    }
+    delete pRoom->m_pWalkMesh;
+    pRoom->m_lstTriMeshes.m_nCount = 0;
+    pRoom->m_lstEmitters.m_nCount = 0;
+    pRoom->m_lstLights.m_nCount = 0;
+    pRoom->m_lstCloths.m_nCount = 0;
+    pRoom->m_lstBins.m_nCount = 0;
+    pRoom->m_pWalkMesh = 0;
+
+    for (i = 0; i < pRoom->m_lstNonShadowedGobs.m_nCount; i++)
+    {
+        delete pRoom->m_lstNonShadowedGobs[i];
+    }
+    for (i = 0; i < pRoom->m_lstShadowedGobs.m_nCount; i++)
+    {
+        delete pRoom->m_lstShadowedGobs[i];
+    }
+    pRoom->m_lstNonShadowedGobs.allocate(0);
+    pRoom->m_lstShadowedGobs.allocate(0);
+    for (i = 0; i < pRoom->m_lstAnimatedObjects.m_nCount; i++)
+    {
+        delete pRoom->m_lstAnimatedObjects[i];
+    }
+    pRoom->m_lstAnimatedObjects.allocate(0);
+}
 // PC 0x005EDE00
 CAurRoom* Scene::SpawnRoom(char* sName, const Vector& vPosition,
                            const Quaternion& qOrientation)
@@ -1854,6 +1917,29 @@ void Scene::SetOceanMaterial(CBaseMaterial* pMaterial)
 CAurScene* NewCAurScene(char* sName)
 {
     return new Scene(sName);
+}
+// PC 0x005EF650
+void Scene::UnloadRoom(CAurRoom* pRoom)
+{
+    if (pRoom->m_nLoadState == CAurRoom::ROOM_UNLOADED || pRoom->m_bReservedF2)
+    {
+        return;
+    }
+
+    pRoom->m_nLoadState = CAurRoom::ROOM_UNLOADED;
+    if (pRoom->m_pLoadedCallback != 0)
+    {
+        (pRoom->*pRoom->m_pLoadedCallback)(pRoom);
+    }
+    DeleteRoomParts(this, pRoom);
+
+    Model* pModel = BinaryFindModel(pRoom->m_sName);
+    if (pModel == 0 || pModel->DelRef(0) == 0)
+    {
+        char sName[64];
+        sprintf(sName, "%s-a", pRoom->m_sName);
+        AurRemoveResourceImageFile(sName);
+    }
 }
 //
 // PC 0x005EFB10

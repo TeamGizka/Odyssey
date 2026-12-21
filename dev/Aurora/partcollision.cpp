@@ -626,3 +626,10 @@ float PartCollisionLozenge::DistanceToPoint(const Vector& vPoint, float fRadius)
 {
     return (float)sqrt(DistPointParallelogram(vPoint, m_Parallelogram, m_vNormal, 0)) - fRadius;
 }
+// PC 0x005E4410
+Part* MdlNodeCollisionLozenge::InternalCreateInstance()
+{
+    Part* pPart = new PartCollisionLozenge(this);
+    pPart->ResetDefaultValues();
+    return pPart;
+}

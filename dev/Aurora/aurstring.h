@@ -14,8 +14,7 @@ class CStringItem;
 
 struct CStringColor
 {
-    CStringColor() {}
-    CStringColor(float fRed, float fGreen, float fBlue, float fAlpha)
+    CStringColor(float fRed = 1.0f, float fGreen = 1.0f, float fBlue = 1.0f, float fAlpha = 1.0f)
     {
         m_fRed = fRed;
         m_fGreen = fGreen;
