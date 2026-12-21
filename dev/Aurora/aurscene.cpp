@@ -50,12 +50,14 @@ static bool g_bRimLightFadeEnabled = true;
 int enableshadowblur = 1;
 static bool g_bLogBuckets = false;
 
-float g_fShadowLODFar;
-float g_fGrassBinSize;
-float g_fClothLODFar;
 Scene* currentscene = 0;
 float alphatest;
-int g_b2PassOcean;
+List<Scene*> Scenes;
+CHitInfo DefaultHitInfo(0, 0);
+float g_fShadowLODFar = CAurRenderOptions::GetShadowLODFarDefault();
+int g_b2PassOcean = CAurRenderOptions::Get2PassOceanDefault();
+float g_fClothLODFar = CAurRenderOptions::GetClothLODFarDefault();
+float g_fGrassBinSize = CAurRenderOptions::GetGrassBinSizeDefault();
 int g_FocusModelCount = 0;
 int enableshadows = 1;
 extern const int gpushadows = 1;
@@ -277,10 +279,18 @@ void Scene::DoRenderableBuckets(int nStage, List<int>& lstVisible)
         lstBucket[i]->ISRRender(this);
     }
 }
+float CAurRenderOptions::GetShadowLODFarDefault()
+{
+    return 24.0f;
+}
 // PC 0x005E57E0
 void CAurRenderOptions::SetShadowLODFar(float fDistance)
 {
     g_fShadowLODFar = fDistance;
+}
+int CAurRenderOptions::Get2PassOceanDefault()
+{
+    return FALSE;
 }
 // PC 0x005E57F0
 void CAurRenderOptions::Set2PassOcean(int bTwoPass)
@@ -344,6 +354,10 @@ void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, i
     D3DRender::RenderObjectsVC(Aurora::PRIMITIVE_TRIANGLE_FAN, nPool, STENCIL_SHADOW_VERTICES);
     D3DRender::UnlockPool(nPool);
     D3DRender::Enable(Aurora::ENABLE_DEPTH_TEST);
+}
+float CAurRenderOptions::GetClothLODFarDefault()
+{
+    return 24.0f;
 }
 // PC 0x005E6690
 void CAurRenderOptions::SetClothLODFar(float fDistance)
@@ -3761,8 +3775,6 @@ void Scene::RenderLensFlares()
         D3DRender::EnablePixelShaders(33, false, NULL, NULL, NULL, NULL);
     }
 }
-List<Scene*> Scenes;
-CHitInfo DefaultHitInfo(0, 0);
 // PC 0x005F1E10
 void InitGrassBins(Vector vMin, Vector vMax,
                    List<List<List<CAurTriangleBin*> > >& lstBins)
