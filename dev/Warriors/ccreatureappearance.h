@@ -38,7 +38,7 @@ public:
     int InitShadowSets(int bFull);
     int CreateBodyAppearance(int nAppearance);
     int CreateHeadAppearance(int nHead, int bRandom);
-    float GetHeadHeightOffset();
+    float GetHeadHeightOffset(); CAnimBaseHead* GetAnimBase() { return m_pAnimBase; } int GetAppearance() { return m_nAppearance; } int GetSkeletonType() { return m_nSkeletonType; }
 
     CAnimBaseHead* m_pAnimBase;             // +0
     int m_nAppearance;                      // +4

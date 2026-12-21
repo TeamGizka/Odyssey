@@ -72,7 +72,7 @@ public:
     static const int EFFECT_MULTIPLEEFFECT;
     static const int EFFECT_MODSTYLETYPEDAMAGE;
     static const int EFFECT_RELEASEPOWERUP;
-    static const int EFFECT_ADDFOCUSPACKET;
+    static const int EFFECT_CHICHARGED; static const int EFFECT_ADDFOCUSPACKET;
     static const int EFFECT_STEALTH;
     static const int EFFECT_DELAYEDEFFECT;
     static const int EFFECT_CRUSTEFFECT;

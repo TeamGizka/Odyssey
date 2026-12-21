@@ -43,7 +43,7 @@ const int CEffectListHandler::EFFECT_STYLEDESCRIPTORMOD = 31;
 const int CEffectListHandler::EFFECT_MULTIPLEEFFECT = 32;
 const int CEffectListHandler::EFFECT_MODSTYLETYPEDAMAGE = 33;
 const int CEffectListHandler::EFFECT_RELEASEPOWERUP = 34;
-const int CEffectListHandler::EFFECT_ADDFOCUSPACKET = 35;
+const int CEffectListHandler::EFFECT_CHICHARGED = 35; const int CEffectListHandler::EFFECT_ADDFOCUSPACKET = 35;
 const int CEffectListHandler::EFFECT_STEALTH = 36;
 const int CEffectListHandler::EFFECT_DELAYEDEFFECT = 37;
 const int CEffectListHandler::EFFECT_CRUSTEFFECT = 38;

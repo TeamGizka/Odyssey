@@ -126,7 +126,7 @@ public:
     C2DA* GetSpellsTable() { return m_l2DAs[TWODA_SPELLS]; }
     C2DA* GetCreatureHooksTable() { return m_l2DAs[TWODA_CREATUREHOOKS]; }
     C2DA* GetCrustEffectsTable() { return m_l2DAs[TWODA_VISUALCRUSTS]; }
-    C2DA* GetEffectsMaterialsTable() { return m_l2DAs[TWODA_EFFECTSMATERIALS]; }
+    C2DA* GetEffectsMaterialsTable() { return m_l2DAs[TWODA_EFFECTSMATERIALS]; } C2DA* GetOverrideMaterialsTable() { return m_l2DAs[TWODA_OVERMATERIALS]; }
     C2DA* GetSkeletonTable() { return m_l2DAs[TWODA_SKELETON]; }
     C2DA* GetAttackPatternsTable() { return m_l2DAs[TWODA_ATTACKPATTERNS]; } C2DA* GetCombatAIProbTable() { return m_l2DAs[TWODA_COMBATAIPROB]; }
 

@@ -47,7 +47,7 @@ public:
     void Initialize(CObjectId oidCreature);
     int SetCreatureVariables(CObjectId oidCreature, CObjectId oidTarget, int bInitial);
     void SetInitialProbabilities();
-    int SetAttackPattern(int nPattern);
+    int SetAttackPattern(int nPattern); void SetCreature(unsigned long oidCreature, CCreature* pCreature) { m_oidCreature.m_nId = oidCreature; m_pCreature = pCreature; }
     int SetAvoidState(int nState, int bAvoid);
     BOOL GetIsMoving(int bIncludeRotate);
     void CleanMovementVariables(); BOOL ShouldMoveToPowerUp();

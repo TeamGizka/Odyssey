@@ -88,7 +88,7 @@
 #include "ccombataiqueue.h"
 #include "ccutscenemoves.h"
 #include "cpanelcombathealth.h"
-#include "ccombatcd.h"
+#include "ceffectlisthandler.h"
 #include "../CommonInclude/exotlktable.h"
 #include "artplaceable.h"
 #include "cdfighter.h"
@@ -1502,8 +1502,8 @@ void CCreature::Transform(int nAppearance, int nHeadType)
     LoadAnimBase("", ANIMBASE_MODEL_HEAD);
     GetAppearance()->CreateBodyAppearance(GetAppearanceType());
     GetAppearance()->CreateHeadAppearance(GetHeadType(), FALSE);
+    GetAppearance()->m_pAnimBase->CAnimBase::SetDecalTint(GetDecalTint());
     GetAppearance()->m_pAnimBase->SetDecalTint(GetDecalTint());
-    ((CAnimBaseHead*)GetAppearance()->m_pAnimBase)->SetDecalTint(GetDecalTint());
     GetAppearance()->InitShadowSets(GetAppearanceType());
     if (!GetAnimBase()) { g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CCreature::Transform(): No AnimBase for a creature! Crashy crashy!"); }
     if (!GetArea()) { g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CCreature::Transform(): No area to attach to! Crashy crashy!"); }
@@ -1515,20 +1515,20 @@ void CCreature::Transform(int nAppearance, int nHeadType)
     {
         delete m_pCdFighter;
     }
-    m_pCdFighter = new CCdFighter(this, GetAppearance()->m_nSkeletonType);
+    m_pCdFighter = new CCdFighter(this, GetAppearance()->GetSkeletonType());
 
     m_lReserved904.SetSize(0);
     m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->EnumParts(EnumWeapHooks, &m_lReserved904);
     qsort(m_lReserved904.m_pList, m_lReserved904.m_nCount, sizeof(CAurPart*), CompAurPart);
 
     C2DA* pAppearances = g_pRules->Get2DArrays()->GetAppearanceTable();
-    pAppearances->GetINTEntry(GetAppearance()->m_nAppearance, "AlwaysPacking", &m_nReserved916);
+    pAppearances->GetINTEntry(GetAppearance()->GetAppearance(), "AlwaysPacking", &m_nReserved916);
     if (m_nReserved916)
     {
         EquipWeapons(FALSE);
     }
-    pAppearances->GetFLOATEntry(GetAppearance()->m_nAppearance, "PERSPACE", &m_fPersonalSpace);
-    if (pAppearances->GetINTEntry(GetAppearance()->m_nAppearance, "HEADTRACK", &m_bLookAtAllowed))
+    pAppearances->GetFLOATEntry(m_pAppearance->GetAppearance(), "PERSPACE", &m_fPersonalSpace);
+    if (pAppearances->GetINTEntry(GetAppearance()->GetAppearance(), "HEADTRACK", &m_bLookAtAllowed))
     {
         m_bLookAtAllowed = FALSE;
         m_fLookAtYawRange = 0.0f;
@@ -1537,8 +1537,8 @@ void CCreature::Transform(int nAppearance, int nHeadType)
     }
     else
     {
-        pAppearances->GetFLOATEntry(GetAppearance()->m_nAppearance, "HEAD_ARC_H", &m_fLookAtYawRange);
-        pAppearances->GetFLOATEntry(GetAppearance()->m_nAppearance, "HEAD_ARC_V", &m_fLookAtPitchRange);
+        pAppearances->GetFLOATEntry(m_pAppearance->GetAppearance(), "HEAD_ARC_H", &m_fLookAtYawRange);
+        pAppearances->GetFLOATEntry(GetAppearance()->GetAppearance(), "HEAD_ARC_V", &m_fLookAtPitchRange);
         m_sLookAtNode = "hturn_g";
     }
 
@@ -1749,269 +1749,269 @@ unsigned __int64 s_nFocusCreatureTime = 0;
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
+// PC 0x004CF500
+void CCreature::Activate()
+{
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+    EXOASSERTMSG(pArea, "CCreature::Activate() : Trying to activate a creating in a non-existant area!\n");
+    CGameObject::Activate();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    if (pPlayer)
+    {
+        int nHenchman = pPlayer->GetHenchmanIndex(this);
+        if (nHenchman != -1 && m_bSelectedHenchman == 0)
+        {
+            pPlayer->LoadHenchmanLevelData(nHenchman, this, FALSE);
+            m_bIsHenchman = TRUE;
+            if (pPlayer->m_aHenchmen[nHenchman].m_nAppearance != -1)
+            {
+                m_nAppearance = pPlayer->m_aHenchmen[nHenchman].m_nAppearance;
+            }
+        }
+    }
+    if (m_bIsHenchman && m_bSelectedHenchman == 0)
+    {
+        m_bSelectedHenchman = HENCHMAN_SELECTED;
+        BOOL bOtherRoom = FALSE;
+        DetermineRoom();
+        if (pPlayer && pPlayer->m_nRoom == -1)
+        {
+            pPlayer->DetermineRoom();
+            bOtherRoom = pPlayer->GetRoom() != GetRoom();
+        }
+        if (!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0) && m_nRoom < 0 && bOtherRoom)
+        {
+            return;
+        }
+    }
+
+    m_pPlotGiverEffect = NULL;
+    CheckStyleList();
+    m_pTriggerList->m_oidOwner.m_nId = m_oidSelf.m_nId;
+    m_pCombatAnimation = new CCombatAnimation(this);
+    LoadAnimBase("", ANIMBASE_MODEL_HEAD);
+    GetAppearance()->CreateBodyAppearance(GetAppearanceType());
+    GetAppearance()->CreateHeadAppearance(GetHeadType(), FALSE);
+    m_pAppearance->m_pAnimBase->CAnimBase::SetDecalTint(GetDecalTint());
+    m_pAppearance->m_pAnimBase->SetDecalTint(GetDecalTint());
+    GetAppearance()->InitShadowSets(GetAppearanceType());
+    GetAppearance()->CreateSpawnCrust(GetAppearanceType());
+    SetOverrideBodyMaterial(m_nOverrideBody);
+    SetOverrideHeadMaterial(m_nOverrideHead);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+    if (!GetAnimBase()) { g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CCreature::ActivateInArea(): No AnimBase for a creature! Crashy crashy!"); }
+    GetAnimBase()->AttachToScene(pArea->m_pScene);
+    m_pCdFighter = new CCdFighter(this, GetAppearance()->GetSkeletonType());
+    ApplyPauseType();
+
+    m_lReserved904.SetSize(0);
+    m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY)->EnumParts(EnumWeapHooks, &m_lReserved904);
+    qsort(m_lReserved904.m_pList, m_lReserved904.m_nCount, sizeof(CAurPart*), CompAurPart);
+    g_pRules->Get2DArrays()->GetAppearanceTable()->GetINTEntry(m_pAppearance->GetAppearance(), "AlwaysPacking", &m_nReserved916);
+    if (m_nReserved916)
+    {
+        EquipWeapons(FALSE);
+    }
+
+    CWalkHitInfo cHitInfo;
+    cHitInfo.m_nCheckType = 0;
+    Vector vSafe(0.0f, 0.0f, 0.0f);
+    if (pArea->ComputeSafeLocation(m_cPositional.m_vPosition, 1.0f, &m_cPathInfo, FALSE, &vSafe, &cHitInfo, TRUE, TRUE, TRUE) == TRUE)
+    {
+        SetPositionFar(vSafe, TRUE);
+    }
+    else
+    {
+        SetPositionFar(m_cPositional.m_vPosition, TRUE);
+    }
+    m_nRoom = -1;
+    DetermineRoom();
+    SetOrientationFar(m_cPositional.m_vOrientation);
+    m_fAnimationSpeed = 0.0f;
+    m_fAnimationSpeedTarget = 0.0f;
+    m_fAnimationSpeedScale = 0.0f;
+    Gob* pBody = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+    AttachAreaStuntModel();
+    RegisterSoundCallbacks();
+    LoadSharedCombatStuntmodel();
+
+    Gob* pModel = m_pAnimBase->GetModel(ANIMBASE_MODEL_BODY);
+    if (pModel)
+    {
+        pModel->PlayAnimation("pause", 1.0f, 0, 0.0f, 0.0f, NULL);
+        CAurScene* pScene = pModel->GetScene();
+        bool bAnimating = true;
+        if (pScene)
+        {
+            bAnimating = pModel->GetScene()->IsAnimating();
+            pModel->GetScene()->EnableAnimations();
+        }
+        pModel->AnimateExternal(0.01f);
+        pModel->PlayAnimation("pause", 1.0f, Gob::ANIMATION_FLAG_STOP, 0.0f, -1.0f, NULL);
+        if (pScene && !bAnimating)
+        {
+            pModel->GetScene()->DisableAnimations();
+        }
+    }
+    if (m_pReplayModelAnimState)
+    {
+        m_pAnimBase->LoadModelAnimState(m_pReplayModelAnimState);
+        DeleteReplayModelAnimState();
+    }
+
+    m_oidLookAtTarget.m_nId = CObjectId::INVALID_OID.m_nId;
+    if (!g_pRules->Get2DArrays()->GetAppearanceTable()->GetINTEntry(m_pAppearance->GetAppearance(), "HEADTRACK", &m_bLookAtAllowed))
+    {
+        m_bLookAtAllowed = FALSE;
+        m_fLookAtYawRange = 0.0f;
+        m_fLookAtPitchRange = 0.0f;
+        m_sLookAtNode = "";
+    }
+    else
+    {
+        g_pRules->Get2DArrays()->GetAppearanceTable()->GetFLOATEntry(m_pAppearance->GetAppearance(), "HEAD_ARC_H", &m_fLookAtYawRange);
+        g_pRules->Get2DArrays()->GetAppearanceTable()->GetFLOATEntry(m_pAppearance->GetAppearance(), "HEAD_ARC_V", &m_fLookAtPitchRange);
+        m_sLookAtNode = "hturn_g";
+    }
+    if (!g_pRules->Get2DArrays()->GetAppearanceTable()->GetFLOATEntry(m_pAppearance->GetAppearance(), "PERSPACE", &m_fPersonalSpace))
+    {
+        m_fPersonalSpace = 0.5f;
+    }
+    float fPersonalSpace = m_fPersonalSpace;
+    GetAppearance()->m_pAnimBase->m_pModel->SetPersonalSpace(fPersonalSpace);
+
+    if (PlayAnimationBySpeed(0, 2))
+    {
+        if (pModel)
+        {
+            pModel->PlayAnimation(NULL, 1.0f, Gob::ANIMATION_FLAG_REMOVE_QUEUED, 0.0f, -1.0f, NULL);
+        }
+    }
+    else if (m_cAnimationController.m_nCurrentAnimation == ANIMATION_PAUSE)
+    {
+        m_cAnimationController.m_nCurrentAnimation = -1;
+        if (!PlayAnimationBySpeed(0, 2))
+        {
+            m_cAnimationController.m_nCurrentAnimation = ANIMATION_PAUSE;
+        }
+    }
+
+    if (m_bMaterialOverride >= 0 && m_bMaterialOverride)
+    {
+        CExoString sMaterial;
+        g_pRules->Get2DArrays()->GetOverrideMaterialsTable()->GetCExoStringEntry(m_bMaterialOverride, 1, &sMaterial);
+        sMaterial = sMaterial;
+        GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetLocalMaterial(sMaterial.CStr());
+        if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+        {
+            GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetLocalMaterial(sMaterial.CStr());
+        }
+    }
+    if (GetCGameObject_Effects())
+    {
+        GetCGameObject_Effects()->Activate();
+    }
+    if (m_fChiCharge > 0.0f)
+    {
+        CGameEffect* pEffect = new CGameEffect(TRUE);
+        pEffect->SetDurationType(CGameEffect::DURATION_TYPE_INSTANTANEOUS);
+        pEffect->m_nType = CEffectListHandler::EFFECT_CHICHARGED;
+        pEffect->SetFloat(1, m_fChiCharge);
+        ApplyEffect(pEffect, TRUE, FALSE);
+        m_bChiModeEffect = TRUE;
+    }
+    m_bUseAreaTransitions = TRUE;
+    m_bCombatCallbacks = FALSE;
+    m_pReserved884 = pBody->RegisterStringCallBack(EvasionCallBack, "*", this, 10.0f, true);
+    m_pReserved888 = pBody->RegisterStringCallBack(EyeGlowCallBack, "*", this, 10.0f, true);
+
+    CExoString sSoundCue;
+    if (g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(m_pAppearance->GetAppearance(), "DefaultSoundCue", &sSoundCue))
+    {
+        m_pReserved1792 = new CSoundCue;
+        PlaySoundCue(m_pReserved1792, sSoundCue, (unsigned long)-1);
+    }
+    m_vFarPosition = m_cPositional.m_vPosition;
+    SetChiMode(CHI_MODE_STRIKE);
+    if (m_nReserved1848 != 0xFFFF && m_bEnableOrientationChange)
+    {
+        m_aBitArray[0] &= ~(1 << GAMEOBJECT_BIT_SCRIPTED_ANIMATION);
+        m_cAnimationController.SetAnimation(m_nReserved1848, 1.0f, 2050, 0.0f, NULL);
+    }
+
+    float fScale = GetArea()->m_pScene->GetObjectScale(GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY));
+    GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetObjectScale(fScale * m_fReserved1860, true);
+    if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+    {
+        fScale = GetArea()->m_pScene->GetObjectScale(GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD));
+        GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetObjectScale(fScale * m_fReserved1860, true);
+    }
+    if (m_fIlluminationDuration > 0.0f)
+    {
+        IlluminationSet(m_vIlluminationColor, m_fIlluminationDuration);
+    }
+    m_pCombatAI->SetCreature(m_oidSelf.m_nId, this);
+    m_cRandomRewards.Load(this);
+    UpdateIsAllowedToFade(m_bPlotGiver == 0);
+    if (m_fReserved1936 != 1.0)
+    {
+        GetAnimBase()->FadeAlpha(m_fReserved1936, 0.0f);
+    }
+
+    if (m_bIsHenchman && m_bSelectedHenchman == HENCHMAN_SELECTED)
+    {
+        m_bSelectedHenchman = HENCHMAN_LEAVING;
+        if (m_nHenchmanState)
+        {
+            GetCGameObject_VisualEffects()->Create(VFX_HENCHMAN_APPEAR, TRUE, EFFECT_LOD_HIGH, 0, 0, (unsigned long)-1, "HeadBone", "Root", Vector(0.0f, 0.0f, 0.0f));
+            if (GetAnimBase())
+            {
+                GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->SetModAlpha(0.0f);
+                if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD))
+                {
+                    GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD)->SetModAlpha(0.0f);
+                }
+                GetAnimBase()->FadeAlpha(1.0f, 0.5f);
+            }
+            m_nHenchmanState = 0;
+        }
+    }
+}
+
+//
+
 //
 //
 //
