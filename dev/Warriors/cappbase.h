@@ -66,7 +66,7 @@ public:
     void SetHenchmenRims(int nBaseCamp, int nState) { m_nRimBaseCamp = nBaseCamp; m_nRimState = nState; }
     CVirtualMachine* GetVirtualMachine() { return m_pVirtualMachine; }
     CCampaign* GetCampaign() { return m_pCampaign; }
-    CManagerWarriors* GetGuiManager() { return m_pGuiManager; }
+    CManagerWarriors* GetGuiManager() { return m_pGuiManager; } BOOL IsPaused() { return m_bGamePaused || m_bPauseRequested; }
     CGameOptions* GetGameOptions() { return m_pGameOptions; }
     CCombat* GetCombat() { return m_pCombat; }
     CWorldTimer* GetWorldTimer() { return m_pWorldTimer; }

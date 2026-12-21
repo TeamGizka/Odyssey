@@ -87,6 +87,7 @@ template <class T> SafePointer<T>::SafePointer(T* pObject)
 
 template <class T> SafePointer<T>::~SafePointer()
 #else
+// PC 0x004227D5
 template <class T> inline SafePointer<T>::~SafePointer()
 #endif
 {

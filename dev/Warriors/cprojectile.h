@@ -1,11 +1,11 @@
 #ifndef _CPROJECTILE_H_
 #define _CPROJECTILE_H_
 
+#include "cdtree.h"
 #include "cgameobject.h"
 
 class CAnimBase;
 class CAurObject;
-class CCdTree;
 class CProjectile;
 
 // The behaviours a projectile resolves from projectilebehaviors.2da
@@ -45,7 +45,7 @@ public:
     virtual BOOL Update(float fFrameTime) = 0;
     virtual void SetCurrentPosition(const Vector& vPosition);
     virtual const Vector& GetImpactPoint() { return m_vPosition; }
-    virtual const CObjectId& GetImpactTarget() { return m_oidOwner; }
+    virtual const CObjectId& GetImpactTarget() { return CObjectId::INVALID_OID; }
 
     float GetCurrentSpeed(float fFrameTime);
 
@@ -96,6 +96,8 @@ class CProjectileBehaviorBeam : public CProjectileBehaviorBolt
 public:
     // PC 0x004F5790
     CProjectileBehaviorBeam() {}
+    // PC 0x004F57F0
+    virtual ~CProjectileBehaviorBeam() {}
 
     virtual BOOL Update(float fFrameTime);
 };

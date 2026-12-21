@@ -13,6 +13,9 @@ class CCreature;
 #define KNOCKBACK_DIRECTION_RIGHT           2
 #define KNOCKBACK_DIRECTION_LEFT            3
 
+#define GETUP_TYPE_FRONT                    5
+#define GETUP_TYPE_BACK                     6
+
 // The damage animations of a creature (the heavy one follows the light one)
 #define DAMAGE_ANIMATION_TYPE_HIT           1
 #define DAMAGE_ANIMATION_TYPE_BLOCK         13
@@ -40,7 +43,26 @@ class CCreature;
 class CKnockbackInfo
 {
 public:
-    CKnockbackInfo(CCreature* pCreature);
+    // PC 0x004B60E0
+    CKnockbackInfo(CCreature* pCreature)
+        : m_nReserved0(0),
+          m_nReserved4(0),
+          m_nReserved8(0),
+          m_nReserved12(0),
+          m_nReserved16(0),
+          m_vStartPosition(0.0f, 0.0f, 0.0f),
+          m_vEndPosition(0.0f, 0.0f, 0.0f),
+          m_vDirection(0.0f, 0.0f, 0.0f),
+          m_pCreature(pCreature),
+          m_nReserved64(0),
+          m_nGetUpAnimation(-1),
+          m_nGetUpType(GETUP_TYPE_BACK),
+          m_nLandAnimation(-1),
+          m_nDirection(KNOCKBACK_DIRECTION_BACK),
+          m_bMoving(FALSE),
+          m_nReserved92(0)
+    {
+    }
 
     void Clean();
     void ResolveOrientation(int nDirection);
@@ -56,10 +78,11 @@ public:
     int m_nReserved8;                       // +8, not named yet
     int m_nReserved12;                      // +12, not named yet
     int m_nReserved16;                      // +16, not named yet
-    unsigned char m_pReserved20[24];        // +20, not named yet
+    Vector m_vStartPosition;                // +20
+    Vector m_vEndPosition;                  // +32
     Vector m_vDirection;                    // +44
     CCreature* m_pCreature;                 // +56
-    int m_nKnockbackType;                   // +60
+    CObjectId m_oidKnockbackSource;         // +60
     int m_nReserved64;                      // +64, not named yet
     int m_nGetUpAnimation;                  // +68
     int m_nGetUpType;                       // +72

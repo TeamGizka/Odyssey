@@ -30,6 +30,7 @@
 #include "../Aurora/aurgrass.h"
 #include "../Aurora/cdgeometry.h"
 #include "../exobase/xbox_port/iniparser.h"
+#include "cpanelcombatstyleselector.h"
 #include "cpanelloadingscreen.h"
 #include <stdio.h>
 
@@ -42,7 +43,6 @@ extern CResRef g_cOverrideLayout;
 extern CExoString g_strArtOverrideINI;
 extern int g_bOverrideStartPosition;
 extern Vector g_vPlayerStartPosition;
-
 // The trace of the area loading steps (empty in this build)
 static void AreaTrace(const char* szAreaName)
 {

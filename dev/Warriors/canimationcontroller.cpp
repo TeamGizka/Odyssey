@@ -30,6 +30,13 @@ extern float CCREATURE_SUPERRUN_MULTIPLIER;
 
 float g_fCurSpeed;
 
+// PC 0x00405B20
+void CAnimationController::Init(CCreature* pCreature)
+{
+    m_nCurrentAnimation = -1;
+    m_pCreature = pCreature;
+}
+
 // PC 0x00405B30
 int CAnimationController::PlayAnimationControlled(const CExoString& sAnimation, float fSpeed, int bLoop, float fBlend, float fLength)
 {
@@ -41,13 +48,6 @@ int CAnimationController::PlayAnimationControlled(const CExoString& sAnimation, 
     return nResult;
 }
 
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -333,4 +333,11 @@ int CAnimationController::PlayAnimationBySpeed(int nDirection, int bLoop)
         }
     }
     return nResult;
+}
+
+// PC 0x004061F0
+CAnimationController::CAnimationController()
+{
+    m_nCurrentAnimation = -1;
+    m_pCreature = NULL;
 }

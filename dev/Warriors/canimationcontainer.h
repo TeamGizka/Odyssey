@@ -15,6 +15,9 @@ class CCreature;
 
 struct CAnimationStruct
 {
+    // PC 0x00404E70
+    CAnimationStruct() {}
+
     CExoString m_sName;                     // +0
     float m_fSpeed;                         // +12
     float m_fTransTime;                     // +16

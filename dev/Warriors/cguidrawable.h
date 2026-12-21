@@ -149,6 +149,7 @@ public:
                     const Vector& vColor);
     CGuiImageParams& operator=(const CGuiImageParams& cParams);
     void SetImage(const CResRef& cImage, int bForceReload);
+    // PC 0x00513D10
     void SetImage(const CResRef& cImage)
     {
         SetImage(cImage, 0);
@@ -156,6 +157,7 @@ public:
     void SetImageObject(CGuiImage* pImage);
     void SetAlignment(int nAlignment);
     void SetDrawStyle(int nDrawStyle);
+    void SetFlipStyle(int nFlipStyle) { m_nDrawStyle = nFlipStyle; }
 
     CResRef m_cImage;
     float m_fRotation;

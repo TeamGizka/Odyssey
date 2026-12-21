@@ -253,7 +253,8 @@ public:
     class CGridPatch* m_pBackupPatch;       // +1328, what the hex grid costs while the patch is off
     unsigned char m_pReserved1332[8];       // +1332, not named yet
     CSoundCue m_cLockedSound;               // +1340
-    unsigned char m_pReserved1432[8];       // +1432, not named yet
+    float GetDefaultAlpha() { return m_fDefaultAlpha; } void StoreAlpha() { if (m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)) { m_fDefaultAlpha = m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha(); } } int m_nReserved1432;                    // +1432, not named yet
+    float m_fDefaultAlpha;                  // +1436
     CCrustEffect* m_pCrustEffect;           // +1440
     unsigned char m_pReserved1444[4];       // +1444, not named yet
 };

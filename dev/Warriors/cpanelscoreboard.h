@@ -5,7 +5,7 @@
 #include "cgui.h"
 #include "cguicontrol.h"
 
-class CManagerWarriors;
+#include "cguimanager.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 //  CScoreEntry
@@ -62,5 +62,17 @@ public:
     CGuiLabel* m_plblScores;                // +3196
     CGuiLabel m_lblLegend;                  // +3200
 };
+
+///////////////////////////////////////////////////////////////////////////////
+//  Inline functions of the manager
+///////////////////////////////////////////////////////////////////////////////
+
+// PC 0x0047A350
+inline void CManagerWarriors::ShowScoreBoard(int nBoard)
+{
+    m_pPanel116 = new CPanelScoreBoard(this, nBoard);
+    AddPanel(m_pPanel116, TRUE, TRUE);
+    m_pPanel116->SetWantsInput(TRUE);
+}
 
 #endif

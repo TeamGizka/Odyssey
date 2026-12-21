@@ -986,18 +986,18 @@ void CGuiImage::Load(CResGFF* pGFF, CResStruct& cStruct,
     {
         int bSuccess;
         m_cParams.SetImage(pGFF->ReadFieldCResRef(&cImage, "IMAGE", bSuccess,
-                                                  ""));
-        CGuiImageParams& cParams = m_cParams;
-        cParams.SetDrawStyle(pGFF->ReadFieldINT(&cImage, "DRAWSTYLE",
+                                                ""));
+        m_cParams.SetDrawStyle(pGFF->ReadFieldINT(&cImage, "DRAWSTYLE",
                                                 bSuccess, 0));
-        cParams.m_nDrawStyle = pGFF->ReadFieldINT(&cImage, "FLIPSTYLE",
-                                                  bSuccess, 0);
-        cParams.m_fRotation = pGFF->ReadFieldFLOAT(&cImage, "ROTATE", bSuccess,
+        m_cParams.SetFlipStyle(pGFF->ReadFieldINT(&cImage, "FLIPSTYLE",
+                                                  bSuccess, 0));
+        m_cParams.m_fRotation = pGFF->ReadFieldFLOAT(&cImage, "ROTATE", bSuccess,
                                                    0.0f);
-        cParams.SetAlignment(pGFF->ReadFieldINT(&cImage, "ALIGNMENT", bSuccess,
+        m_cParams.SetAlignment(pGFF->ReadFieldINT(&cImage, "ALIGNMENT", bSuccess,
                                                 CGuiImageParams::ALIGNMENT_DEFAULT));
     }
 }
+
 // PC 0x00527530
 void CGuiImage::Draw(float fElapsed)
 {

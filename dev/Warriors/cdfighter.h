@@ -17,6 +17,8 @@ class CCdFighter : public CCdTree
 {
 public:
     CCdFighter(CCreature* pCreature, int nSkeleton);
+    // PC 0x00453840
+    virtual ~CCdFighter() {}
 
     void AttachWeapons(CCdTree* pRight, int nRight, CCdTree* pLeft, int nLeft);
 

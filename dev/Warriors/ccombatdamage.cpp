@@ -14,9 +14,6 @@
 #include "ccombat.h"
 #include "ccombatstyles.h"
 
-#define GETUP_TYPE_FRONT                    5
-#define GETUP_TYPE_BACK                     6
-
 #define KNOCKBACK_ANIMATION_DEFAULT         32
 #define KNOCKBACK_ANIMATION_BACK            34
 #define KNOCKBACK_ANIMATION_RIGHT           37

@@ -14,6 +14,12 @@ class CWalkHitInfo;
 
 #define COMBAT_CAMERA_RECTANGLE_POINTS  4
 
+#define COMBAT_CAMERA_BEHAVIOR_DEFAULT      1
+#define COMBAT_CAMERA_BEHAVIOR_ONE_TARGET   6
+#define COMBAT_CAMERA_BEHAVIOR_SWITCH_SIDE  7
+#define COMBAT_CAMERA_BEHAVIOR_NO_FOCUS     9
+#define COMBAT_CAMERA_BEHAVIOR_CLOSE        10
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CCombatMoveCamera
 //
@@ -31,6 +37,9 @@ public:
     void GetRectangleUpdateSpeed(Vector* pRectangle, float& fSpeed, float& fHeightSpeed);
     Vector GetCameraHookPosition(CGameObject* pObject, int bGroundHeight);
     void RepositionEdge();
+    int GetBehavior() { return m_nBehavior; }
+    BOOL IsFreeBehavior() { return m_nBehavior == 0 || m_nBehavior == COMBAT_CAMERA_BEHAVIOR_NO_FOCUS || m_nBehavior == COMBAT_CAMERA_BEHAVIOR_CLOSE; }
+    Vector GetEdge(int nEdge) { return m_vEdges[nEdge]; }
     void SetDefaultEdgesPosition(CGameObject* pTarget1, CGameObject* pTarget2);
     Vector* TwoTargetRect();
     Vector* OneTargetRectFollowPlayer(CObjectId oidTarget);
@@ -79,24 +88,25 @@ public:
     Vector Rotate2D(Vector& vDirection, float fDegrees);
     int FindTarget1Orientation(Vector& vDirection, Vector& vTarget1, Vector& vTarget2, int bSideOnly);
     void CleanPlaceableTransparencyFlag();
-    void SetPlaceableTransparency();
+    int SetPlaceableTransparency();
     int CreatureHitCheck(Vector vPosition);
     void ResetAlpha();
     void SetCameraOrientation(Vector vPosition, Vector vTarget, float fTimeStep, CPlayerCreature* pPlayer);
     void SetMemberVariables(CPlayerCreature* pPlayer);
-    void ConstraintAngle(int bInstant);
+    float ConstraintAngle(int bInstant);
     void SetBehaviorParameters(int bInstant);
     void SetCombatCameraBehavior(int nBehavior, int bInstant);
     int PlaceableHitCheck(Vector vPosition, CWalkHitInfo* pHitInfo);
     int CameraHitCheck(Vector& vStart, Vector& vEnd, CWalkHitInfo* pHitInfo);
     void UpdateAngle(int nMethod, int bInstant, int bLimit);
     Vector ClipCamera(Vector& vStart, Vector& vEnd);
-    void AdjustCameraAngle(float fTimeStep);
-    void AdjustOrbitAngle(const CActionTrigger* pTrigger);
+    int AdjustCameraAngle(float fDistance);
+    int AdjustOrbitAngle(const CActionTrigger* pTrigger);
     void SetTargets(const CObjectId& oidTarget1, const CObjectId& oidTarget2, int bInstant);
     void Activate(int bInstant);
-    Vector GetCameraPosition(Vector& vTarget, Vector& vDirection);
+    void GetCameraPosition(Vector& vPosition, Vector& vTarget);
     int SetCameraPosition(float fTimeStep);
+    float GetAngle() { return m_fAngle; }
 
     CObjectId m_oidTarget1;                 // +56
     CObjectId m_oidTarget2;                 // +60
@@ -122,9 +132,9 @@ public:
     float m_fAngle;                         // +164
     float m_fFocus[3];                      // +168
     float m_fMaxAngle;                      // +180
-    int m_nReserved184;                     // +184, not named yet
-    int m_nReserved188;                     // +188, not named yet
-    int m_nReserved192;                     // +192, not named yet
+    float m_fReserved184;                    // +184, not named yet
+    float m_fReserved188;                    // +188, not named yet
+    float m_fReserved192;                    // +192, not named yet
     CCombatMoveCamera* m_pMoveCamera;       // +196
     int m_nReserved200;                     // +200, not named yet
     int m_bKeepFocus;                       // +204
@@ -132,8 +142,8 @@ public:
     int m_nReserved212;                     // +212, not named yet
     float m_fTargetRadius;                  // +216, the room the two targets need
     float m_fPlayerDistance;                // +220, from the camera to the player
-    int m_nReserved224;                     // +224, not named yet
-    int m_nReserved228;                     // +228, not named yet
+    float m_fReserved224;                    // +224, not named yet
+    float m_fReserved228;                   // +228, not named yet
     Vector m_vReserved232;                  // +232, not named yet
     int m_nReserved244;                     // +244, not named yet
     int m_nReserved248;                     // +248, not named yet

@@ -195,7 +195,7 @@ public:
         m_fAlpha = max(min(fAlpha, 1.0f), 0.0f);
     }
 
-    void SetDeleteTimer(float fDelay) { m_fDeleteTimer = fDelay; }
+    void SetDeleteTimer(float fDelay) { m_fDeleteTimer = fDelay; } void SetWantsInput(int bWantsInput) { m_bWantsInput = bWantsInput; SetVisible(m_bVisible); }
 
     static const unsigned char m_nDefaultExitState;
 

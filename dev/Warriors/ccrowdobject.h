@@ -141,7 +141,6 @@ class CCrowdObject : public CGameObject
 {
 public:
     CCrowdObject();
-    virtual ~CCrowdObject() {}
 
     virtual void Clean();
     virtual void Init();

@@ -130,4 +130,15 @@ public:
     static int m_showingCross;
 };
 
+///////////////////////////////////////////////////////////////////////////////
+//  Inline functions of the manager
+///////////////////////////////////////////////////////////////////////////////
+
+// PC 0x004ACE90
+inline void CManagerWarriors::NewCombatStyleSelector()
+{
+    m_pPanel108 = new CPanelCombatStyleSelector1(this);
+    AddPanel(m_pPanel108, FALSE, TRUE);
+}
+
 #endif

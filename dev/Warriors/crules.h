@@ -36,6 +36,7 @@
 #define TWODA_VISUALCRUSTS      37
 #define TWODA_EFFECTSMATERIALS  38
 #define TWODA_SKELETON          39
+#define TWODA_CAMMOVEBEHAVIOR   48
 #define TWODA_AMPEFFECTS        110
 #define TWODA_DEATH             52
 #define TWODA_SCRIPTEDPROGRESS  55
@@ -101,7 +102,7 @@ public:
     C2DA* GetSurfaceMaterialTable() { return m_l2DAs[TWODA_SURFACEMAT]; }
     C2DA* GetItemsTable() { return m_l2DAs[TWODA_ITEMS]; } C2DA* GetPlaceablesTable() { return m_l2DAs[TWODA_PLACEABLES]; }
     C2DA* GetAppearanceTable() { return m_l2DAs[TWODA_APPEARANCE]; } C2DA* GetProjectileTable() { return m_l2DAs[TWODA_PROJECTILES]; }
-    C2DA* GetWorldMapInfoTable() { return m_l2DAs[TWODA_WORLDMAPINFO]; }
+    C2DA* GetCamMoveBehaviorTable() { return m_l2DAs[TWODA_CAMMOVEBEHAVIOR]; } C2DA* GetWorldMapInfoTable() { return m_l2DAs[TWODA_WORLDMAPINFO]; }
     C2DA* GetGlobalsTable() { return m_l2DAs[TWODA_GLOBALS]; }
     C2DA* GetPowerUpTable() { return m_l2DAs[TWODA_POWERUPITEMS]; }
     C2DA* GetStyleSuperListTable() { return m_l2DAs[TWODA_STYLESUPERLIST]; }
