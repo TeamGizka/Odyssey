@@ -234,32 +234,32 @@ public:
     unsigned long GetConversationOwner() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_oidConversationOwner.m_nId; } return 0xFFFFFFFF; }
     void SetConversationResumeCount(int nResumeCountRequired) { if (GetCGameObject_AI()) { GetCGameObject_AI()->m_bInConversation = nResumeCountRequired > 0 ? nResumeCountRequired : 0; } }  // PC 0x00479DF0
     int GetAILevel() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_nAILevel; } return -1; } void SetAILevel(int nAILevel); void AI_SetLevel(int nAILevel) { if (GetCGameObject_AI()) { GetCGameObject_AI()->m_nAILevel = nAILevel; } }
+    // PC 0x00479B90
     void Effects_SetUpdatingEffects(int bUpdatingEffects) { if (GetCGameObject_Effects()) { GetCGameObject_Effects()->m_bUpdatingEffects = bUpdatingEffects; } }
+    // PC 0x00479B50
     BOOL Effects_ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bDelayed) { if (GetCGameObject_Effects()) { return GetCGameObject_Effects()->ApplyEffect(pEffect, bLoadingGame, bDelayed); } return FALSE; }
     unsigned long GetDelayedConversation() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_oidDelayedConversation.m_nId; } return CObjectId::INVALID_ID; }  // PC 0x00479D60
     CResRef GetConversationResRef() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_cConversation; } return CResRef(""); }
-    int GetConversationOneLiner() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_bConversationOneLiner; } return TRUE; }  // PC 0x00479DD0
+    // PC 0x00479DD0
+    int GetConversationOneLiner() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_bConversationOneLiner; } return TRUE; }
+    // PC 0x0045BF90
     unsigned long GetLockOnTarget() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->GetLockOnTarget().m_nId; } return 0xFFFFFFFF; } void ClearAllActions() { if (GetCGameObject_AI()) { GetCGameObject_AI()->ClearAllActions(); } }
     BOOL StartConversation(unsigned long oidTarget, const CResRef& cDialog, int bPrivate, int bOneLiner) { if (!GetCGameObject_AI()) { return FALSE; } return GetCGameObject_AI()->StartConversation(oidTarget, cDialog, bPrivate, bOneLiner); }  // PC 0x00479EC0
     void SetLockOrientationToObject(unsigned long oidTarget) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetLockOrientationToObject(oidTarget); } }
     void DisplayFloatingText(const CExoLocString& sText, unsigned long nColor, unsigned char nType, const CExoString& sSound, int bQueue, float& fDuration, int nParam1, int nParam2, int nParam3, int nParam4, int nParam5) { if (GetCGameObject_AI()) { GetCGameObject_AI()->DisplayFloatingText(sText, nColor, nType, sSound, bQueue, fDuration, nParam1, nParam2, nParam3, nParam4, nParam5); } }
-    CExoString GetCameraTagEntry() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->GetCameraTagEntry(); } return CExoString(""); }  // PC 0x00479E20
-    CExoString GetCameraTagReplies() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->GetCameraTagReplies(); } return CExoString(""); }  // PC 0x00479E70
+    // PC 0x00479E20
+    CExoString GetCameraTagEntry() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->GetCameraTagEntry(); } return CExoString(""); }
+    // PC 0x00479E70
+    CExoString GetCameraTagReplies() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->GetCameraTagReplies(); } return CExoString(""); }
     void SetConversationOwner(unsigned long oidOwner) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationOwner(oidOwner); } }
     void StopConversation() { if (GetCGameObject_AI()) { GetCGameObject_AI()->StopConversation(); } }
     void SetConversationDelay(float fDelay, unsigned long oidSpeaker) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationDelay(fDelay, oidSpeaker); } }
+    // PC 0x0044CFC0
     BOOL SendConversationEntry(unsigned long nEntry, int bOneLiner) { if (GetCGameObject_AI()) { return GetCGameObject_AI()->SendConversationEntry(nEntry, bOneLiner); } return FALSE; }
+    // PC 0x0044CFF0
     BOOL ReplyConversation(int nReply, unsigned long oidSpeaker, int bForce, unsigned long nFlags) { if (GetCGameObject_AI()) { return GetCGameObject_AI()->ReplyConversation(nReply, oidSpeaker, bForce, nFlags); } return FALSE; }
-    Vector GetSpellTargetPosition() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_vLockOrientation; } return Vector(0.0f, 0.0f, 0.0f); }  // PC 0x00479F00
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-    //
+    // PC 0x00479F00
+    Vector GetSpellTargetPosition() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_vLockOrientation; } return Vector(0.0f, 0.0f, 0.0f); }
     //
     //
     //

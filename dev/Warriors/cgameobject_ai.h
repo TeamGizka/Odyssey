@@ -152,10 +152,10 @@ public:
     void UpdateObjectState(int nState, int bForce);
     CExoString GetCameraTagEntry();
     CExoString GetCameraTagReplies();
+    // PC 0x00479AD0
     void SetFaction(int nFaction) { UpdateObjectState(m_nFaction, nFaction); m_nFaction = nFaction; }
     void SetLockOrientationToObject(unsigned long oidTarget);
     CObjectId GetLockOnTarget() const { return m_oidLockOnTarget; }
-
     unsigned long AIActionDoCommand(CAIActionNode* pNode);
     unsigned long AIActionPauseConversation(CAIActionNode* pNode);
     unsigned long AIActionPlaySound(CAIActionNode* pNode);

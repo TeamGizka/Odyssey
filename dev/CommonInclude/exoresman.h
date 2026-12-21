@@ -1097,6 +1097,7 @@ class CRes;
 class CKeyTableEntry
 {
 public:
+    // PC 0x006601F0
     CKeyTableEntry()
     {
         m_pRes = NULL;
@@ -1105,7 +1106,6 @@ public:
 
     CResRef m_resRef;
     CRes* m_pRes;
-
 
 
     unsigned int m_nResId;
