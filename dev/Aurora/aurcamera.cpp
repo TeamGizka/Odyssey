@@ -276,7 +276,8 @@ Quaternion CAurCamera::GetLookAtOrientation(const Vector& vDirection,
     Vector vLookUp = qLook.ydir();
     Vector vSide = cross(vLook, vLookUp);
     float fRoll = (float)atan2(vSide * vUpDir, vLookUp * vUpDir);
-    return Quaternion(vDirection, fRoll) * qLook;
+    Quaternion qRoll(vDirection, fRoll);
+    return qRoll * qLook;
 }
 // PC 0x005DFDD0
 CAurObject* Camera::HitCheck(Vector vStart, Vector vEnd, Vector* pHit)

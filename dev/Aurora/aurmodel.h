@@ -551,7 +551,7 @@ public:
     MdlNodeTriMesh_PostProcess();
     ~MdlNodeTriMesh_PostProcess();
     void SetHasTexIndices(int nChannel);
-    int HasTexIndices(int nChannel) const;
+    bool HasTexIndices(int nChannel) const;
     void ConsolidateAsciiFaces();
 
     List<Vector> m_lPositions;

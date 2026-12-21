@@ -2738,9 +2738,9 @@ void PartEmitter::RenderMotionBlurred()
         vYAxis *= fYSize * 0.5f;
         int nRow = pParticle->m_nFrame / nXGrid;
         int nColumn = pParticle->m_nFrame % nXGrid;
-        DWORD nRed = (DWORD)(vColor.m_fX * 255.0f);
-        DWORD nGreen = (DWORD)(vColor.m_fY * 255.0f);
-        DWORD nBlue = (DWORD)(vColor.m_fZ * 255.0f);
+        DWORD nRed = (unsigned char)(vColor.m_fX * 255.0f);
+        DWORD nGreen = (unsigned char)(vColor.m_fY * 255.0f);
+        DWORD nBlue = (unsigned char)(vColor.m_fZ * 255.0f);
         DWORD nAlpha = (DWORD)(fObjectAlpha * fAlpha * 255.0f);
         DWORD nTailAlpha = (DWORD)(fObjectAlpha * fTailAlpha * fAlpha * 255.0f);
         DWORD nColor = nBlue | ((nGreen | ((nRed | (nAlpha << 8)) << 8)) << 8);

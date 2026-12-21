@@ -71,9 +71,9 @@ Vector WindManager::GetGlobalWindNoPoint(const Vector& vPosition, float fScale, 
     if (bFlat && pGlobalWind->m_fX * pGlobalWind->m_fX < 1.0f &&
         m_vGlobalWind.m_fY * m_vGlobalWind.m_fY < 1.0f)
     {
+        bCalm = true;
         vWind = m_vWindDirection;
         vWind *= fDistance;
-        bCalm = true;
         fPhase = (vWind.m_fY * vWind.m_fY + vWind.m_fX * vWind.m_fX + vWind.m_fZ * vWind.m_fZ) * 0.04f;
     }
     else
@@ -81,14 +81,14 @@ Vector WindManager::GetGlobalWindNoPoint(const Vector& vPosition, float fScale, 
         fPhase = fDistance * 0.2f;
     }
 
-    float fWave = sineLUT((fPhase - (int)fPhase - m_fGustInterpolation) * WIND_TWO_PI);
-    fWave = (fWave + 1.0f) * 0.5f;
+    float fSine = sineLUT((fPhase - (int)fPhase - m_fGustInterpolation) * WIND_TWO_PI);
+    float fWave = (fSine + 1.0f) * 0.5f;
 
     vWind = *pGlobalWind;
-    vWind.m_fZ = (fWave + 0.25f) * vWind.m_fZ;
+    vWind.m_fZ *= (0.25f + fWave);
     float fStrength = fWave * s_fGustStrength + 0.25f;
-    vWind.m_fX = vWind.m_fX * fStrength;
-    vWind.m_fY = fStrength * vWind.m_fY;
+    vWind.m_fX *= fStrength;
+    vWind.m_fY *= fStrength;
 
     if ((bFlat && (vWind.m_fZ = 0.0f, bCalm)) || m_fMaximumDeviation <= 0.001f)
     {

@@ -161,11 +161,12 @@ void PartCollisionSphere::UpdatePos()
     Quaternion qOrientation;
     float fScale = GetObjectScale();
     GetWorld(vPosition, qOrientation);
-    Vector vOffset = qOrientation * m_pNode->AsMdlNodeCollisionSphere()->m_vPointA;
-    vPosition = vOffset * fScale + vPosition;
+    vPosition = qOrientation * m_pNode->AsMdlNodeCollisionSphere()->m_vPointA * fScale + vPosition;
     m_vMovementDirection = vPosition - m_vCenter;
     m_vCenter = vPosition;
 }
+//
+//
 // PC 0x005E1EA0
 int PartCollisionSphere::IntersectSphereSphere(PartCollisionSphere* pSphere1, float fRadius1,
                                                 PartCollisionSphere* pSphere2, float fRadius2)

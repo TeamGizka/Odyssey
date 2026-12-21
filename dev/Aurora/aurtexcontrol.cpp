@@ -23,10 +23,10 @@ unsigned char* ImageBuildPerlin(int nSize, float fScale);
 unsigned char ImageGetPerlinPixel(unsigned char** ppImages, int nRow, int nColumn,
                         int nStart, int nLevels, int nSize);
 
-float amplitude = 0.03f;
-float frequency1 = 60.0f;
-float frequency2 = 25.0f;
-float distortionspeed = 1.0f;
+const float amplitude = 0.03f;
+const float frequency1 = 60.0f;
+const float frequency2 = 25.0f;
+const float distortionspeed = 1.0f;
 const float PERLIN_SPEED = 4.0f;
 const float TEXTURE_MAX_DELTA_T = 1.0e10f;
 const float WATER_MAX_DELTA_T = 0.04f;
@@ -299,10 +299,6 @@ void LifeTextureController::Control()
         delete[] pOldState;
     }
 }
-//
-//
-//
-//
 // PC 0x0061AB00
 void ArturoTextureController::Init()
 {
@@ -1033,54 +1029,60 @@ void RingDistortTextureController::Control()
 {
     if (m_nLastUpdate != texcurrentframe && m_pRingImage != NULL)
     {
-        int nWidth;
-        int nHeight;
-        float fScale;
-        int i;
-        int j;
-        int nPixel;
-
         m_nLastUpdate = texcurrentframe;
-        nWidth = m_pTexture->GetWidth();
-        nHeight = m_pTexture->GetHeight();
-        m_pTexture->GetBPP();
-        fScale = 1.0f / nWidth;
-        nPixel = 0;
-        for (i = 0; i < nHeight; i++)
+        int nWidth = m_pTexture->GetWidth();
+        int nHeight = m_pTexture->GetHeight();
+        float fScale = 1.0f / nWidth;
+        int nPixel = 0;
+        for (int i = 0; i < nHeight; i++)
         {
-            float fY = ((float)i + 1.0f) * fScale;
-
-            for (j = 0; j < nWidth; j++)
+            float fY = ((float)i + 1.0f) * fScale - 0.5f;
+            for (int j = 0; j < nWidth; j++)
             {
-                float fX = ((float)j + 1.0f) * fScale;
-                float fDistance =
-                    (fX - 0.5f) * (fX - 0.5f) + (fY - 0.5f) * (fY - 0.5f);
-
-                fDistance = sqrt(fDistance);
-                float fRed =
-                    cosineLUT(fDistance * frequency1 + m_fAngle * frequency2) *
-                        amplitude +
-                    0.5f;
-                float fGreen =
-                    cosineLUT(fDistance * frequency1 + m_fAngle * frequency2) *
-                        amplitude +
-                    0.5f;
-
-                fRed = max(0.0f, min(255.0f, fRed * 255.0f));
-                fGreen = max(0.0f, min(255.0f, fGreen * 255.0f));
-                m_pRingImage[nPixel + 2] = 255;
-                m_pRingImage[nPixel + 1] = (unsigned char)fGreen;
-                m_pRingImage[nPixel] = (unsigned char)fRed;
+                float fX = ((float)j + 1.0f) * fScale - 0.5f;
+                float fDistance = (float)sqrt(fX * fX + fY * fY);
+                float fWave = cosineLUT(m_fAngle * frequency2 + fDistance * frequency1) * amplitude;
+                float fRed;
+                float fGreen;
+                if (fDistance != 0.0f)
+                {
+                    // The wave pushes away from the middle of the ring
+                    fDistance = 1.0f / fDistance;
+                    fRed = fDistance * fWave * fX;
+                    fGreen = fDistance * fWave * fY;
+                }
+                else
+                {
+                    fRed = 0.0f;
+                    fGreen = 0.0f;
+                }
+                fRed = (fRed + 0.5f) * 255.0f;
+                fGreen = (fGreen + 0.5f) * 255.0f;
+                if (fRed < 0.0f)
+                    fRed = 0.0f;
+                else if (fRed > 255.0f)
+                    fRed = 255.0f;
+                if (fGreen < 0.0f)
+                    fGreen = 0.0f;
+                else if (fGreen > 255.0f)
+                    fGreen = 255.0f;
+                int nRed;
+                int nGreen;
+                roundToInt(nRed, fRed);
+                roundToInt(nGreen, fGreen);
+                m_pRingImage[nPixel] = 255;
+                m_pRingImage[nPixel + 1] = (unsigned char)nGreen;
+                m_pRingImage[nPixel + 2] = (unsigned char)nRed;
                 m_pRingImage[nPixel + 3] = 255;
                 nPixel += 4;
             }
         }
         m_pTexture->glImage(true, m_pRingImage);
         m_fAngle += min(DeltaT, TEXTURE_MAX_DELTA_T) * externalspeed;
+        if (m_fAngle > 100.0f)
+            m_fAngle = 0.0f;
         while (m_fAngle > TWO_PI)
-        {
             m_fAngle -= TWO_PI;
-        }
     }
 }
 // PC 0x0061C860

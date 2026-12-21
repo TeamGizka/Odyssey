@@ -472,9 +472,11 @@ bool MdlNodeWeaponTrail::IsSplines()
 void PartCloth::Move(Vector& vPosition, Quaternion& qOrientation)
 {
     MdlNodeCloth* pNode = (MdlNodeCloth*)m_pNode;
+    Vector vVertex(0.0f, 0.0f, 0.0f);
     for (int i = 0; i < pNode->m_nVertexCount; i++)
     {
-        Vector vVertex = qOrientation * pNode->m_pVertexPositions[i] + vPosition;
+        vVertex = pNode->m_pVertexPositions[i];
+        vVertex = qOrientation * vVertex + vPosition;
         m_pPositions[i] = vVertex;
         m_pNormals[i] = Vector(0.0f, 0.0f, 1.0f);
         m_pOldPositions[i] = vVertex;
@@ -518,7 +520,7 @@ void MdlNodeTriMesh_PostProcess::SetHasTexIndices(int nChannel)
     m_nTexIndexFlags |= 1 << nChannel;
 }
 // PC 0x0059DE40
-int MdlNodeTriMesh_PostProcess::HasTexIndices(int nChannel) const
+bool MdlNodeTriMesh_PostProcess::HasTexIndices(int nChannel) const
 {
     return (m_nTexIndexFlags & (1 << nChannel)) != 0;
 }
@@ -1894,7 +1896,7 @@ Part* FindPart(Part* pPart, char* sName)
         return 0;
     if (stricmp(pPart->Name(), sName) == 0)
         return pPart;
-    for (unsigned int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
     {
         Part* pChild = pPart->m_lstChildren[i];
         Part* pFound = FindPart(pChild, sName);
@@ -1903,7 +1905,6 @@ Part* FindPart(Part* pPart, char* sName)
     }
     return 0;
 }
-//
 // PC 0x005A3180
 void Part::PostProcess(Part* pPart)
 {
@@ -2615,7 +2616,6 @@ int PartSetCanDownSample(Part* pPart, char bCanDownSample)
     }
     return nChanged;
 }
-//
 // PC 0x005A8E80
 int Gob::SetCanDownSample(char bCanDownSample)
 {
@@ -3292,7 +3292,7 @@ void Part::ForEachDescendant(void (*pFunction)(Part*, void*), void* pData)
 {
     List<Part*> lstStack;
     lstStack.Add(this);
-    while (lstStack.m_nCount)
+    while (lstStack.GetSize())
     {
         Part* pPart = lstStack[--lstStack.m_nCount];
         for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
@@ -3580,13 +3580,19 @@ static void findallmaterials(Part* pPart, List<CBaseMaterial*>& lMaterials)
 static void findalldanglybones(Part* pPart, List<PartDanglyBone*>& lDanglyBones, bool bAll)
 {
     PartDanglyBone* pDanglyBone = pPart->AsPartDanglyBone();
-    if (pDanglyBone && (bAll || !pDanglyBone->m_pParent || !pDanglyBone->m_pParent->AsPartDanglyBone()))
-        lDanglyBones.Add(pDanglyBone);
-    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
-        findalldanglybones(pPart->m_lstChildren[i], lDanglyBones, bAll);
+    if (pDanglyBone != 0)
+    {
+        if (bAll || pDanglyBone->m_pParent == 0 || pDanglyBone->m_pParent->AsPartDanglyBone() == 0)
+        {
+            lDanglyBones.Add(pDanglyBone);
+        }
+    }
+    for (int i = 0; i < pPart->m_lstChildren.GetSize(); i++)
+    {
+        Part* pChild = pPart->m_lstChildren[i];
+        findalldanglybones(pChild, lDanglyBones, bAll);
+    }
 }
-//
-//
 // PC 0x005AE710
 static void findallclothparts(Part* pPart, List<PartCloth*>& lCloths)
 {
@@ -4579,7 +4585,6 @@ MdlNode::~MdlNode()
     m_lChildren.allocate(0);
     countmodelnodes--;
 }
-//
 // PC 0x005B3AA0
 MdlNodeGob::MdlNodeGob(char* sName)
     : MdlNode(sName)

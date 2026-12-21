@@ -37,7 +37,6 @@ float DistPointSeg(const Vector& vPoint, const Vector& vStart, const Vector& vEn
     }
     return fDistance;
 }
-//
 // PC 0x005D5430
 void CCdParallelogram::Init(Vector& vCorner, Vector& vSide1, Vector& vSide2)
 {
@@ -50,14 +49,15 @@ void CCdParallelogram::Init(Vector& vCorner, Vector& vSide1, Vector& vSide2)
 int CCdParallelogram::PointInside(const Vector& vPoint) const
 {
     Vector vEdge1 = m_vVertices[1] - m_vVertices[0];
-    float fInverse1 = 1.0f / (float)sqrt(vEdge1 * vEdge1);
-    Vector vAxis1(fInverse1 * vEdge1.m_fX, fInverse1 * vEdge1.m_fY, fInverse1 * vEdge1.m_fZ);
+    float fLength1 = (float)sqrt(vEdge1 * vEdge1);
+    float fInverse1 = 1.0f / fLength1;
+    Vector vAxis1(vEdge1 * fInverse1);
     Vector vSide = m_vVertices[3] - m_vVertices[0];
     Vector vEdge2 = vSide - vAxis1 * (vSide * vAxis1);
-    float fInverse2 = 1.0f / (float)sqrt(vEdge2 * vEdge2);
+    float fLength2 = (float)sqrt(vEdge2 * vEdge2);
+    float fInverse2 = 1.0f / fLength2;
     Vector vAxis2;
-    vAxis2 = Vector(fInverse2 * vEdge2.m_fX, fInverse2 * vEdge2.m_fY, fInverse2 * vEdge2.m_fZ);
-
+    vAxis2 = vEdge2 * fInverse2;
     Vector vOffset = vPoint - m_vVertices[0];
     float afU[4];
     float afV[4];
@@ -434,7 +434,7 @@ float DistSegParallelogram(const Vector& vStart, const Vector& vEnd,
     if (fDenominator != 0.0f)
     {
         float fT = (vStart - cParallelogram.m_vVertices[0]) * vNormal * (-1.0f / fDenominator);
-        if (fT >= 0.0f && fT <= 1.0f)
+        if (0.0f <= fT && fT <= 1.0f)
         {
             vSegment = vStart + vSegment * fT;
             if (cParallelogram.PointInside(vSegment))

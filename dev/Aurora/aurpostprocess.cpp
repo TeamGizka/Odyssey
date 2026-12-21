@@ -424,10 +424,11 @@ void MdlNodeEmitter::InternalPostProcess(int nPass, MdlNode* pRoot)
 void PostProcessModelRecursive(MdlNode* pNode, MdlNode* pRoot, Model* pModel, bool bRecurse)
 {
     pNode->PostProcessDispatch(1, pRoot);
-    if (pNode->IsMdlNodeTriMesh() && ((MdlNodeTriMesh*)pNode)->HasUVAnimInfo() &&
-        ((MdlNodeTriMesh*)pNode)->m_nTexCoord0Offset != -1)
+    if (pNode->IsMdlNodeTriMesh())
     {
-        pModel->m_bAnimatedUVs = 1;
+        MdlNodeTriMesh* pMesh = (MdlNodeTriMesh*)pNode;
+        if (pMesh->HasUVAnimInfo() && pMesh->m_nTexCoord0Offset != -1)
+            pModel->m_bAnimatedUVs = 1;
     }
     if (bRecurse)
     {
@@ -697,7 +698,6 @@ void MdlNodeTriMesh::InternalCreateMergedAsciiPositions(const List<int>& lstMerg
     {
         nLargest = max(nLargest, lstMerged[i]);
     }
-
     List<int> lstCounts;
     int nPositions = nLargest + 1;
     lstCounts.SetSize(nPositions);
@@ -709,7 +709,6 @@ void MdlNodeTriMesh::InternalCreateMergedAsciiPositions(const List<int>& lstMerg
     {
         lstCounts[lstMerged[i]]++;
     }
-
     List<Vector> lstPositions;
     lstPositions.SetSize(nPositions);
     for (i = 0; i < nPositions; i++)
@@ -721,8 +720,9 @@ void MdlNodeTriMesh::InternalCreateMergedAsciiPositions(const List<int>& lstMerg
     }
     for (i = 0; i < lstMerged.m_nCount; i++)
     {
-        lstPositions[lstMerged[i]] += m_pPostProcess->m_lPositions[i];
-        lstCounts[lstMerged[i]]++;
+        int nMerged = lstMerged[i];
+        lstPositions[nMerged] += m_pPostProcess->m_lPositions[i];
+        lstCounts[nMerged]++;
     }
     for (i = 0; i < nPositions; i++)
     {
@@ -742,7 +742,8 @@ void MdlNodeTriMesh::InternalCreateMergedAsciiPositions(const List<int>& lstMerg
         }
         for (i = 0; i < lstMerged.m_nCount; i++)
         {
-            lstColors[lstMerged[i]] += m_pPostProcess->m_lColors[i];
+            int nMerged = lstMerged[i];
+            lstColors[nMerged] += m_pPostProcess->m_lColors[i];
         }
         for (i = 0; i < nPositions; i++)
         {

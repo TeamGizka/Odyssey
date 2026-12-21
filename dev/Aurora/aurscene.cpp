@@ -327,9 +327,9 @@ void Scene::RenderStencilShadowsForThisLight(PartLight& light, float fOpacity, i
     D3DRender::Disable(Aurora::ENABLE_DEPTH_TEST);
     D3DRender::SetBlendFunc(Aurora::BLEND_SRC_ALPHA, Aurora::BLEND_ONE_MINUS_SRC_ALPHA);
 
-    DWORD nRed = (DWORD)(light.m_vShadowColor.m_fX * 255.0f);
-    DWORD nGreen = (DWORD)(light.m_vShadowColor.m_fY * 255.0f);
-    DWORD nBlue = (DWORD)(light.m_vShadowColor.m_fZ * 255.0f);
+    DWORD nRed = (unsigned char)(light.m_vShadowColor.m_fX * 255.0f);
+    DWORD nGreen = (unsigned char)(light.m_vShadowColor.m_fY * 255.0f);
+    DWORD nBlue = (unsigned char)(light.m_vShadowColor.m_fZ * 255.0f);
     int nAlpha = (int)(fOpacity * STENCIL_SHADOW_OPACITY * 255.0f);
     pVertices[0].color = (((((nAlpha << 8) | nRed) << 8) | nGreen) << 8) | nBlue;
     DWORD nEdgeColor = (((nRed << 8) | nGreen) << 8) | nBlue;
@@ -1482,9 +1482,9 @@ void Scene::ProjectAndDrawPerGobShadows(PartLight& light, float fOpacity, int nS
         float fGreen = light.m_vShadowColor.m_fY;
         float fBlue = light.m_vShadowColor.m_fZ;
         *(Vector*)pVertices[0].position = vPosition - vDirection * fHalfWidth + vAcross * 0.75f;
-        DWORD nRed = (DWORD)(fRed * 255.0f);
-        DWORD nGreen = (DWORD)(fGreen * 255.0f);
-        DWORD nBlue = (DWORD)(fBlue * 255.0f);
+        DWORD nRed = (unsigned char)(fRed * 255.0f);
+        DWORD nGreen = (unsigned char)(fGreen * 255.0f);
+        DWORD nBlue = (unsigned char)(fBlue * 255.0f);
         DWORD nEdgeColor = nBlue | ((nGreen | (nRed << 8)) << 8);
         pVertices[0].color = nEdgeColor;
         *(Vector*)pVertices[1].position = *(Vector*)pVertices[0].position + vDirection * (fFadeStart + fHalfWidth);

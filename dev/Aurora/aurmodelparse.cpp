@@ -846,57 +846,63 @@ void AddGenericController(char* sName, char* sText,
     List<AurGenericKey> keys;
     keys.EnsureCapacity(1000);
     Parse(sText, keys);
-    if (keys.m_nCount == 0)
+    int nKeys = keys.m_nCount;
+    if (nKeys == 0)
         return;
-
     GenericController controller;
     controller.m_nOffset = (int)pOffset;
+    controller.m_nRows = (unsigned short)nKeys;
     controller.m_nNumKeys = (short)(int)pType;
-    controller.m_nRows = (unsigned short)keys.m_nCount;
-
-    switch (keys[0].m_nValues)
+    switch (keys[0].m_nValues - 1)
     {
-    case 2:
+    case 1:
         controller.m_nValueFormat = GenericController::VALUE_TYPE_FLOAT;
         break;
-    case 4:
+    case 3:
         controller.m_nValueFormat = GenericController::VALUE_TYPE_VECTOR;
         CullUnnecessaryVectorKeys(keys);
-        controller.m_nRows = (unsigned short)keys.m_nCount;
+        nKeys = keys.m_nCount;
+        controller.m_nRows = (unsigned short)nKeys;
         break;
-    case 5:
+    case 4:
         CullUnnecessaryKeys(keys);
-        controller.m_nRows = (unsigned short)keys.m_nCount;
+        nKeys = keys.m_nCount;
+        controller.m_nRows = (unsigned short)nKeys;
         CompressQuaternionKey64Bit(keys);
         controller.m_nValueFormat = GenericController::VALUE_TYPE_COMPRESSED_QUATERNION_64;
         break;
     }
-
+    int nValues = 0;
     int nColumns = keys[0].m_nValues - 1;
-    int nKeyStart = lstControllerKeys.m_nCount;
+    if (nKeys != 0)
+        nValues = nColumns * nKeys;
     int nDataStart = lstControllerData.m_nCount;
-    lstControllerKeys.allocate(nKeyStart + keys.m_nCount);
-    lstControllerData.allocate(nDataStart + keys.m_nCount * nColumns);
-
+    int nKeyStart = lstControllerKeys.m_nCount;
+    lstControllerKeys.allocate(lstControllerKeys.m_nCount + nKeys);
+    lstControllerData.allocate(lstControllerData.m_nCount + nValues);
+    unsigned short* pKeys = lstControllerKeys.m_pList;
+    float* pData = lstControllerData.m_pList;
     controller.m_nKeyIndex = (unsigned short)nKeyStart;
     bool bLongKeyTime = false;
     int i;
-    for (i = 0; i < keys.m_nCount; i++)
+    for (i = 0; i < nKeys; i++)
     {
         if (keys[i].m_fTime >= ANIMATION_KEY_TIME_LIMIT)
             bLongKeyTime = true;
-        lstControllerKeys[nKeyStart + i] = (unsigned short)(keys[i].m_fTime * ANIMATION_KEY_TIME_SCALE);
+        pKeys[nKeyStart++] = (unsigned short)(keys[i].m_fTime * ANIMATION_KEY_TIME_SCALE);
     }
     if (bLongKeyTime)
     {
         char sBuffer[256];
         KEY_TIME_WARNING(sName);
     }
-
     controller.m_nColumnIndex = (unsigned short)nDataStart;
-    for (i = 0; i < keys.m_nCount; i++)
-        memcpy(&lstControllerData[nDataStart + i * nColumns], keys[i].m_afValues, nColumns * sizeof(float));
-    countnewcontrollers += keys.m_nCount;
+    for (i = 0; i < nKeys; i++)
+    {
+        memcpy(&pData[nDataStart], keys[i].m_afValues, nColumns * sizeof(float));
+        nDataStart += nColumns;
+    }
+    countnewcontrollers += nKeys;
     lstControllers.Add(controller);
 }
 // PC 0x005B9AA0
@@ -911,50 +917,52 @@ void AddBezierController(char* sName, char* sText,
     controller.m_nOffset = (int)pOffset;
     controller.m_nNumKeys = (short)(int)pType;
     Parse(sText, keys);
-    controller.m_nRows = (unsigned short)keys.m_nCount;
-    if (keys.m_nCount == 0)
+    int nKeys = keys.m_nCount;
+    controller.m_nRows = (unsigned short)nKeys;
+    if (nKeys == 0)
         return;
-
-    int nColumns = keys[0].m_nValues - 1;
-    unsigned char nFormat;
+    int nValues = keys[0].m_nValues;
+    int nColumns = nValues - 1;
     switch (nColumns / 3)
     {
     case 1:
-        nFormat = GenericController::VALUE_TYPE_FLOAT;
+        controller.m_nValueFormat = GenericController::VALUE_TYPE_FLOAT;
         break;
     case 3:
-        nFormat = GenericController::VALUE_TYPE_VECTOR;
+        controller.m_nValueFormat = GenericController::VALUE_TYPE_VECTOR;
         break;
     case 4:
-        nFormat = GenericController::VALUE_TYPE_QUATERNION;
+        controller.m_nValueFormat = GenericController::VALUE_TYPE_QUATERNION;
         break;
     }
-    controller.m_nValueFormat = nFormat | GenericController::INTERPOLATION_BEZIER;
-
-    int nKeyStart = lstControllerKeys.m_nCount;
+    controller.m_nValueFormat |= GenericController::INTERPOLATION_BEZIER;
     int nDataStart = lstControllerData.m_nCount;
-    lstControllerKeys.allocate(nKeyStart + keys.m_nCount);
-    lstControllerData.allocate(nDataStart + keys.m_nCount * nColumns);
-
-    controller.m_nKeyIndex = (unsigned short)nKeyStart;
+    int nKeyStart = lstControllerKeys.m_nCount;
+    lstControllerKeys.allocate(lstControllerKeys.m_nCount + nKeys);
+    lstControllerData.allocate(lstControllerData.m_nCount + nColumns * nKeys);
+    unsigned short* pKeys = lstControllerKeys.m_pList;
+    float* pData = lstControllerData.m_pList;
     bool bLongKeyTime = false;
+    controller.m_nKeyIndex = (unsigned short)nKeyStart;
     int i;
-    for (i = 0; i < keys.m_nCount; i++)
+    for (i = 0; i < nKeys; i++)
     {
         if (keys[i].m_fTime >= ANIMATION_KEY_TIME_LIMIT)
             bLongKeyTime = true;
-        lstControllerKeys[nKeyStart + i] = (unsigned short)(keys[i].m_fTime * ANIMATION_KEY_TIME_SCALE);
+        pKeys[nKeyStart++] = (unsigned short)(keys[i].m_fTime * ANIMATION_KEY_TIME_SCALE);
     }
     if (bLongKeyTime)
     {
         char sBuffer[256];
         KEY_TIME_WARNING(sName);
     }
-
     controller.m_nColumnIndex = (unsigned short)nDataStart;
-    for (i = 0; i < keys.m_nCount; i++)
-        memcpy(&lstControllerData[nDataStart + i * nColumns], keys[i].m_afValues, nColumns * sizeof(float));
-    countnewcontrollers += keys.m_nCount;
+    for (i = 0; i < nKeys; i++)
+    {
+        memcpy(&pData[nDataStart], keys[i].m_afValues, nColumns * sizeof(float));
+        nDataStart += nColumns;
+    }
+    countnewcontrollers += nKeys;
     lstControllers.Add(controller);
 }
 // PC 0x005B9D10

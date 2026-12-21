@@ -4089,7 +4089,7 @@ void PartDanglyBone::AnimateDanglyBone(const Vector& vPosition, const Quaternion
     }
     Vector vBonePosition = qOrientation * m_vPosition + vPosition;
     Quaternion qWorld = qOrientation * m_qOrientation;
-    for (int nChild = 0; nChild < m_lstChildren.m_nCount; ++nChild)
+    for (int nChild = 0; nChild < m_lstChildren.GetSize(); ++nChild)
     {
         PartDanglyBone* pChild = m_lstChildren[nChild]->AsPartDanglyBone();
         if (pChild != 0)
