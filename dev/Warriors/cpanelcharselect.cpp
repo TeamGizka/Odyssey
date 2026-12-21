@@ -77,7 +77,7 @@
 // The rare animation of the character is played once in so many.
 #define RARE_ANIMATION_CHANCE       50
 
-extern int CoverMount;
+extern int Preorder;
 
 // PC 0x0053C380
 void CPanelCharacterSelect::OnBackButton(CGuiControl* pControl, long nParam)
@@ -1493,7 +1493,7 @@ void CPanelCharacterSelect::CreatePlayersFrom2DA()
     {
         int nSelectable;
         p2DA->GetINTEntry(nRow, PLAYERS_SELECTABLE, &nSelectable);
-        if (nSelectable == PLAYER_SELECTABLE_ALWAYS || (CoverMount && nSelectable == PLAYER_SELECTABLE_PREORDER))
+        if (nSelectable == PLAYER_SELECTABLE_ALWAYS || (Preorder && nSelectable == PLAYER_SELECTABLE_PREORDER))
         {
             CCharacterSelectPlayer* pPlayer = new CCharacterSelectPlayer;
             pPlayer->m_nRow = nRow;
