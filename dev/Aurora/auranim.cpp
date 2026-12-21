@@ -13,6 +13,8 @@
 #include <math.h>
 #include <fvec.h>
 
+#define MIN_CLOTH_ANIMATION_SPEED 0.001f
+
 #define AURANIM_DEBUG 0
 
 #pragma inline_recursion(on)
@@ -173,6 +175,27 @@ void PartWeaponTrail::ClearPoses()
 
 // TODO 0x006002A0 PartCloth::SetNewAnimationSpeed
 
+// PC 0x006002A0
+void PartCloth::SetNewAnimationSpeed(float fOldSpeed, float fNewSpeed)
+{
+    int nVertices = ((MdlNodeTriMesh*)m_pNode)->m_nVertexCount;
+    if (fNewSpeed > MIN_CLOTH_ANIMATION_SPEED)
+    {
+        for (int i = 0; i < nVertices; i++)
+        {
+            Vector& vOldPosition = m_pOldPositions[i];
+            Vector& vPosition = m_pPositions[i];
+            vOldPosition = vPosition - (vPosition - vOldPosition) * fOldSpeed / fNewSpeed;
+        }
+    }
+    else
+    {
+        for (int i = 0; i < nVertices; i++)
+        {
+            m_pOldPositions[i] = m_pPositions[i];
+        }
+    }
+}
 // PC 0x00600780
 void normalizedcross(Vector& vResult, const Vector& vFirst, const Vector& vSecond)
 {

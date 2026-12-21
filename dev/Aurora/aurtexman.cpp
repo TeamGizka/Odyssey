@@ -943,6 +943,25 @@ void AurTextureSetFrame(char* sName, int nFrame, int nMode)
         pTexture->SetTIDIndex(nFrame);
     }
 }
+// PC 0x0059AC80
+void D3DRender::SaveTextureToFile(CAurTexture* pTexture)
+{
+    if (pTexture != NULL && pTexture->AsCAurTextureBasic() != NULL)
+    {
+        IDirect3DBaseTexture9* pD3DTexture = cm_listTextureList[pTexture->AsCAurTextureBasic()->m_nTextureID];
+        char* sName = pTexture->GetName();
+        if (pD3DTexture != NULL)
+        {
+            char sFileName[256];
+            sprintf(sFileName, "TexSave\\%s.dds", sName);
+            D3DXSaveTextureToFile(sFileName, D3DXIFF_DDS, pD3DTexture, NULL);
+        }
+        else
+        {
+            RenderSystem::Log("SaveTextureToFile(): No device texture for %s!\n", sName);
+        }
+    }
+}
 // PC 0x0059AD80
 inline void D3DRender::GenTextures(unsigned int nCount, unsigned int* pTextures)
 {

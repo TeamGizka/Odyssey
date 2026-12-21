@@ -352,6 +352,11 @@ void CNodeMaterial::InitializeTextures()
     }
 }
 
+// PC 0x005F4EA0
+bool IsPunchThroughBlendMode(int nSourceBlend, int nDestBlend)
+{
+    return nSourceBlend == Aurora::BLEND_ONE && nDestBlend == Aurora::BLEND_ZERO;
+}
 // PC 0x005F4EC0
 CBaseMaterial::~CBaseMaterial()
 {

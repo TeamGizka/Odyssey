@@ -78,6 +78,15 @@ static int FindGobIdx(char* sName);
 Gob* FindGob(char* sName);
 void PartSetFog(Part* pPart, bool bFog);
 int PartSetCanDownSample(Part* pPart, char bCanDownSample);
+bool IsPunchThroughBlendMode(int nSourceBlend, int nDestBlend);
+
+enum
+{
+    ATTACH_NORMAL = 0,
+    ATTACH_TRANSLATE = 1,
+    ATTACH_ROTATE = 2,
+    ATTACH_NO_ORIENTATION = 3
+};
 void AurSetWeaponStreakEnabled(CAurObject* pObject, bool bEnabled);
 Model* FindModel(char* sName);
 void ChangePartTexturePrefix(Part* pPart, void* pData);
@@ -1064,6 +1073,97 @@ void Gob::InheritExternal(CAurObject* pSource)
 
     m_pExternalData = pGob->m_pExternalData;
     m_nExternalDataType = pGob->m_nExternalDataType;
+}
+// PC 0x005A0A30
+bool PartHasTransparency(Part* pPart, char* sReason, int nReasonSize)
+{
+    PartTriMesh* pMesh = pPart->AsPartTriMesh();
+    if (!pPart->m_pAurObject)
+    {
+        return false;
+    }
+    if (pMesh)
+    {
+        if (pMesh->m_fAlpha < 1.0f)
+        {
+            if (sReason)
+            {
+                safesprintf(sReason, nReasonSize, "partalpha = %f", pMesh->m_fAlpha);
+            }
+            return true;
+        }
+
+        CBaseMaterial* pMaterial = pMesh->m_pLocalMaterial;
+        if (pMaterial == 0)
+        {
+            MdlNodeTriMesh* pNode = pMesh->m_pNode->AsMdlNodeTriMesh();
+            if (pNode)
+            {
+                pMaterial = pNode->m_pNodeMaterial;
+            }
+        }
+        bool bBlended = false;
+        if (pMaterial)
+        {
+            bBlended = !IsPunchThroughBlendMode(pMaterial->m_nSourceBlend, pMaterial->m_nDestBlend);
+        }
+        if (bBlended)
+        {
+            switch (pMaterial->m_nRenderPathID)
+            {
+            case 1:
+            case 8:
+            case 17:
+                if (pMaterial->m_nOpacity1 == 1 && pMaterial->m_pTexture0 && pMaterial->m_pTexture0->GetAlphaMean() < 1.0f)
+                {
+                    if (sReason)
+                    {
+                        safesprintf(sReason, nReasonSize, "material type is %d, blendmode is not punchthrough, useopacity flag is on, and decalalpha average value is %f", pMaterial->m_nRenderPathID, pMaterial->m_pTexture0->GetAlphaMean());
+                    }
+                    return true;
+                }
+                break;
+            case 14:
+            case 15:
+            case 16:
+                if (pMaterial->m_pTexture1 && pMaterial->m_pTexture1->GetByteMean() < 1.0f)
+                {
+                    if (sReason)
+                    {
+                        safesprintf(sReason, nReasonSize, "material type is %d, blendmode is not punchthrough, and opacitymask averagevalue is %f", pMaterial->m_nRenderPathID, pMaterial->m_pTexture1->GetByteMean());
+                    }
+                    return true;
+                }
+                break;
+            case 10:
+            case 11:
+                if (pMaterial->m_pTexture2 && pMaterial->m_pTexture2->GetByteMean() < 1.0f)
+                {
+                    if (sReason)
+                    {
+                        safesprintf(sReason, nReasonSize, "material type is %d, blendmode is not punchthrough, and opacitymask averagevalue is %f", pMaterial->m_nRenderPathID, pMaterial->m_pTexture2->GetByteMean());
+                    }
+                    return true;
+                }
+                break;
+            case 9:
+            case 12:
+            case 13:
+                break;
+            default:
+                if (pMaterial->m_pTexture0 && pMaterial->m_pTexture0->GetAlphaMean() < 1.0f)
+                {
+                    if (sReason)
+                    {
+                        safesprintf(sReason, nReasonSize, "material type is %d, blendmode is not punchthrough, and decalalphamean is %f", pMaterial->m_nRenderPathID, pMaterial->m_pTexture0->GetAlphaMean());
+                    }
+                    return true;
+                }
+                break;
+            }
+        }
+    }
+    return false;
 }
 // PC 0x005A0C70
 void ChangePartTexturePrefix(Part* pPart, void* pData)
@@ -2621,6 +2721,47 @@ int Gob::SetEnvironmentMap(char* sName)
     }
     return 1;
 }
+// PC 0x005AF430
+CAurBehavior* Gob::AttachToPart(CAurObject* pObject, CAurPart* pPart, int nFlags, int nPropagateFlags)
+{
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    Quaternion qOrientation;
+    pPart->GetWorld(vPosition, qOrientation);
+    SetOrientationFar(qOrientation);
+    SetPositionFar(vPosition);
+
+    CAurBehavior* pBehavior;
+    switch (nFlags)
+    {
+    case ATTACH_NORMAL:
+        pBehavior = new CAurBehaviorAttach(this, pObject, pPart, nPropagateFlags);
+        break;
+    case ATTACH_TRANSLATE:
+        pBehavior = new CAurBehaviorAttachTranslate(this, pObject, pPart, nPropagateFlags);
+        break;
+    case ATTACH_ROTATE:
+        pBehavior = new CAurBehaviorAttachRotate(this, pObject, pPart, nPropagateFlags);
+        break;
+    case ATTACH_NO_ORIENTATION:
+        pBehavior = new CAurBehaviorAttachNoOrientation(this, pObject, pPart, nPropagateFlags);
+        break;
+    default:
+        return 0;
+    }
+
+    SetBehavior(pBehavior, true);
+    SetScene(((Gob*)pObject)->m_pScene, ((Gob*)pObject)->GetSceneBucket(), nPropagateFlags);
+    if (nPropagateFlags & CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED)
+    {
+        SetAnimationSpeed(pObject->GetAnimationSpeed());
+        SetBaseAnimationSpeed(pObject->GetBaseAnimationSpeed(), true);
+    }
+    if (nPropagateFlags & CAurBehaviorAttach::PROPAGATE_MOD_ALPHA)
+    {
+        SetModAlpha(pObject->GetModAlpha());
+    }
+    return pBehavior;
+}
 // PC 0x005AF6A0
 void Gob::ProcessClothHookups()
 {
@@ -2725,6 +2866,38 @@ void CreateReferenceObjects(Gob* pGob, Part* pPart)
     }
     for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
         CreateReferenceObjects(pGob, pPart->m_lstChildren[i]);
+}
+// PC 0x005B0030
+void Gob::ReattachReference(CAurObject* pObject, char* sPart)
+{
+    List<Part*> lstParts;
+    lstParts.Add(m_pRootPart);
+    while (lstParts.m_nCount)
+    {
+        Part* pPart = lstParts[0];
+        PartReference* pReference = pPart->AsPartReference();
+        if (pReference)
+        {
+            MdlNodeReference* pNode = pReference->m_pNode->AsMdlNodeReference();
+            if (pNode && pNode->m_bReattachable && pReference->m_pReferenceObject)
+            {
+                if (pObject)
+                {
+                    pReference->m_pReferenceObject->AttachToObject(pObject, sPart, ATTACH_NORMAL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+                }
+                else
+                {
+                    pReference->m_pReferenceObject->AttachToObject(this, pReference->Name(), ATTACH_NORMAL, CAurBehaviorAttach::PROPAGATE_ANIMATION_SPEED | CAurBehaviorAttach::PROPAGATE_MOD_ALPHA);
+                }
+                m_qOrientation = RotationArc(m_qOrientation.zdir(), pReference->m_pReferenceObject->GetPosition() - m_vPosition) * m_qOrientation;
+            }
+        }
+        lstParts.DelIndex(0);
+        for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+        {
+            lstParts.Add(pPart->m_lstChildren[i]);
+        }
+    }
 }
 // PC 0x005B0380
 void Gob::CollectLights(List<PartLight*>& lstLights)
