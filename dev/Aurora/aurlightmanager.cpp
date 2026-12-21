@@ -111,8 +111,7 @@ void LightManager::FadeSceneAmbientInOut(PartLight** ppLight, float* pfAlpha, Pa
         pLight = pNewLight;
         if (((MdlNodeLight*)pLight->m_pNode->AsMdlNodeLight())->m_bFadingLight)
         {
-            float fAlpha = fTimeStep * fFadeRate;
-            *pfAlpha = fAlpha > 1.0f ? 1.0f : fAlpha;
+            *pfAlpha = min(1.0f, fTimeStep * fFadeRate);
         }
         else
         {
@@ -122,8 +121,7 @@ void LightManager::FadeSceneAmbientInOut(PartLight** ppLight, float* pfAlpha, Pa
     }
     else if (pLight == 0 || (pNewLight != 0 && pLight == pNewLight))
     {
-        float fAlpha = fTimeStep * fFadeRate + *pfAlpha;
-        *pfAlpha = fAlpha > 1.0f ? 1.0f : fAlpha;
+        *pfAlpha = min(1.0f, fTimeStep * fFadeRate + *pfAlpha);
     }
     else if (((MdlNodeLight*)pLight->m_pNode->AsMdlNodeLight())->m_bFadingLight)
     {
@@ -140,15 +138,22 @@ void LightManager::FadeSceneAmbientInOut(PartLight** ppLight, float* pfAlpha, Pa
         *ppLight = pNewLight;
         pLight = pNewLight;
     }
-
-    if (pLight != 0 && pNewLight != 0)
-        m_vAmbient = pLight->m_vColor * *pfAlpha + pNewLight->m_vColor * (1.0f - *pfAlpha);
-    else if (pLight != 0)
+    if (pLight != 0)
+    {
+        if (pNewLight != 0)
+        {
+            m_vAmbient = pLight->m_vColor * *pfAlpha + pNewLight->m_vColor * (1.0f - *pfAlpha);
+            return;
+        }
         m_vAmbient = pLight->m_vColor * *pfAlpha;
-    else if (pNewLight != 0)
+        return;
+    }
+    if (pNewLight != 0)
+    {
         m_vAmbient = pNewLight->m_vColor * (1.0f - *pfAlpha);
-    else
-        m_vAmbient = Vector(0.0f, 0.0f, 0.0f);
+        return;
+    }
+    m_vAmbient.m_fX = m_vAmbient.m_fY = m_vAmbient.m_fZ = 0.0f;
 }
 // PC 0x0064B960
 void LightManager::FadeLightInOut(PartLight** ppLight, float* pfAlpha, PartLight* pNewLight,
@@ -294,38 +299,39 @@ void LightManager::DebugPrintLightInfo(int nMaxLights, Vector vPosition)
     AurPostString("        Name   Prior  Rad     Dist(x,y)     Height", 2, 8, 0.25f);
     for (int i = 0; i < m_lstIlluminationLights.m_nCount; i++)
     {
-        char szColor[24];
-        switch (i)
+        char szColor[4];
+        if (i == 0)
         {
-        case 0:
             sprintf(szColor, "R");
-            break;
-        case 1:
-            sprintf(szColor, "G");
-            break;
-        case 2:
-            sprintf(szColor, "B");
-            break;
-        case 3:
-            sprintf(szColor, "Y");
-            break;
         }
-        PartLight* pLight = m_lstIlluminationLights[i];
-        float fDistanceX = pLight->m_vWorldPosition.m_fX - vPosition.m_fX;
-        if (fDistanceX < 0.0f)
-            fDistanceX = -fDistanceX;
-        float fDistanceY = pLight->m_vWorldPosition.m_fY - vPosition.m_fY;
-        if (fDistanceY < 0.0f)
-            fDistanceY = -fDistanceY;
+        else if (i == 1)
+        {
+            sprintf(szColor, "G");
+        }
+        else if (i == 2)
+        {
+            sprintf(szColor, "B");
+        }
+        else if (i == 3)
+        {
+            sprintf(szColor, "Y");
+        }
+        float fDistanceX = AbsoluteValue(m_lstIlluminationLights[i]->m_vWorldPosition.m_fX - vPosition.m_fX);
+        float fDistanceY = AbsoluteValue(m_lstIlluminationLights[i]->m_vWorldPosition.m_fY - vPosition.m_fY);
+        float fHeight = m_lstIlluminationLights[i]->m_vWorldPosition.m_fZ - (vPosition.m_fZ + AUR_DEBUG_LIGHT_HEIGHT);
         MdlNode* pNode = m_lstIlluminationLights[i]->m_pNode;
         char szLine[64];
         sprintf(szLine, "%s:%s  %d  %6.2f (%6.2f, %6.2f) %6.2f", szColor,
                 pNode->TranslateNodeName(), ((MdlNodeLight*)pNode)->m_nPriority,
                 m_lstIlluminationLights[i]->m_fRadius, fDistanceX, fDistanceY,
-                m_lstIlluminationLights[i]->m_vWorldPosition.m_fZ - (vPosition.m_fZ + AUR_DEBUG_LIGHT_HEIGHT));
+                fHeight);
         AurPostString(szLine, 2, i + 9, 0.25f);
     }
 }
+//
+//
+//
+//
 // PC 0x0064C100
 void LightManager::EnableThisLight(PartLight* pLight)
 {

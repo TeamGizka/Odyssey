@@ -262,14 +262,11 @@ void D3DRender::SetTransform(Aurora::AuroraTransStates nState)
     cm_dwCurrentTransformState = nState;
     switch (nState)
     {
-    case Aurora::TRANSFORM_PERSPECTIVE:
-        cm_lpd3dDevice->SetTransform(D3DTS_PROJECTION, cm_pProjectionStack->GetTop());
+    case Aurora::TRANSFORM_MODELVIEW:
+        cm_lpd3dDevice->SetTransform(D3DTS_WORLD, cm_pWorldStack->GetTop());
         break;
     case Aurora::TRANSFORM_PROJECTION:
         cm_lpd3dDevice->SetTransform(D3DTS_VIEW, cm_pViewStack->GetTop());
-        break;
-    case Aurora::TRANSFORM_MODELVIEW:
-        cm_lpd3dDevice->SetTransform(D3DTS_WORLD, cm_pWorldStack->GetTop());
         break;
     case Aurora::TRANSFORM_TEXTURE:
     {
@@ -303,6 +300,9 @@ void D3DRender::SetTransform(Aurora::AuroraTransStates nState)
         }
         break;
     }
+    case Aurora::TRANSFORM_PERSPECTIVE:
+        cm_lpd3dDevice->SetTransform(D3DTS_PROJECTION, cm_pProjectionStack->GetTop());
+        break;
     }
     cm_dwCurrentTransformState = dwPreviousState;
 }

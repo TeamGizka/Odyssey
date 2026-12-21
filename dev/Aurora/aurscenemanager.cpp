@@ -711,25 +711,25 @@ void RoomSceneManager::ProcessLocalBin(List<CAurTriangleBin*>& lstBins, List<Pla
         vDelta = vPosition - pBin->m_vCenter;
         float fDistanceSquared = vDelta * vDelta;
         float fRange = fRadius + pBin->m_fRadius;
-        if (fDistanceSquared <= fRange * fRange)
+        if (fDistanceSquared > fRange * fRange)
         {
-            if (!BinOutside(pBin, lstPlanes))
+            if (fDistanceSquared > 2.25f * (fRange * fRange))
             {
-                float fDistance = (float)fastsqrt(fDistanceSquared) - pBin->m_fRadius;
-                if (fDistance < 0.0f)
-                {
-                    fDistance = 0.0f;
-                }
-                pBin->SetMinDistanceSquared(fDistance * fDistance);
-                g_binbucket.Add(pBin);
+                pBin->DestroyGrassPolys();
             }
         }
-        else if (fDistanceSquared > 2.25f * (fRange * fRange))
+        else if (!BinOutside(pBin, lstPlanes))
         {
-            pBin->DestroyGrassPolys();
+            float fBinRadius = pBin->m_fRadius;
+            float fDistance = (float)fastsqrt(fDistanceSquared) - fBinRadius;
+            fDistance = max(0.0f, fDistance);
+            pBin->SetMinDistanceSquared(fDistance * fDistance);
+            g_binbucket.Add(pBin);
         }
     }
 }
+//
+//
 
 // PC 0x006163E0
 void RoomSceneManager::ProcessLocalGob(Gob* pGob, int nList, List<Plane>& lstPlanes, Vector& vPosition)

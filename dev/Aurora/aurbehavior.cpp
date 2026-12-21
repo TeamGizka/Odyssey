@@ -63,17 +63,27 @@ void CAurBehaviorAttach::AttachCallback(CAurObject* pObject, AuroraEvent nEvent,
     CAurBehaviorAttach* pBehavior = (CAurBehaviorAttach*)pData;
     switch (nEvent)
     {
+    case AURORA_EVENT_UPDATE_SCENE:
+        pBehavior->SetScene(*(int*)pContext);
+        break;
+    case AURORA_EVENT_DYING:
+        if (pBehavior->m_nDieWithoutParent != 0)
+        {
+            delete pBehavior->m_pObject;
+            pBehavior->m_pObject = 0;
+        }
+        break;
     case AURORA_EVENT_UPDATE_POSITION:
         pBehavior->UpdateGobPosition();
         break;
     case AURORA_EVENT_COLOR_SHIFTING:
         PropagateColorShifting((Gob*)pObject, (Gob*)pBehavior->m_pObject);
         break;
-    case AURORA_EVENT_VIEW_VOLUME:
-        PropagateViewVolume((Gob*)pObject, (Gob*)pBehavior->m_pObject);
-        break;
     case AURORA_EVENT_ILLUMINATION:
         PropagateIllumination((Gob*)pObject, (Gob*)pBehavior->m_pObject);
+        break;
+    case AURORA_EVENT_VIEW_VOLUME:
+        PropagateViewVolume((Gob*)pObject, (Gob*)pBehavior->m_pObject);
         break;
     case AURORA_EVENT_ANIMATION_SPEED:
         if (pBehavior->m_nPropagateFlags & PROPAGATE_ANIMATION_SPEED)
@@ -91,16 +101,6 @@ void CAurBehaviorAttach::AttachCallback(CAurObject* pObject, AuroraEvent nEvent,
         if (pBehavior->m_nPropagateFlags & PROPAGATE_MOD_ALPHA)
         {
             PropagateModAlpha((Gob*)pObject, (Gob*)pBehavior->m_pObject);
-        }
-        break;
-    case AURORA_EVENT_UPDATE_SCENE:
-        pBehavior->SetScene(*(int*)pContext);
-        break;
-    case AURORA_EVENT_DYING:
-        if (pBehavior->m_nDieWithoutParent != 0)
-        {
-            delete pBehavior->m_pObject;
-            pBehavior->m_pObject = 0;
         }
         break;
     }

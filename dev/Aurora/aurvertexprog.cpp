@@ -2486,41 +2486,41 @@ void VertexProgramManager::Initialize()
         m_apPrograms[VERTEX_PROGRAM_IRRADIANCE_NO_TEXCOORD] = new VertexProgram("", cFFLitVPDeclaration, "IrradianceNoTexVP", true, false, false);
         m_lPrograms.Add(m_apPrograms[VERTEX_PROGRAM_IRRADIANCE_NO_TEXCOORD]);
         char sFileName[128];
+        VertexProgram** ppPrograms = m_lPrograms.m_pList;
         for (int i = 0; i < m_lPrograms.m_nCount; i++)
         {
-            sprintf(sFileName, "shaderpc\\%s.vso", m_lPrograms[i]->m_sName);
+            sprintf(sFileName, "shaderpc\\%s.vso", ppPrograms[i]->m_sName);
             FILE* pFile = fopen(sFileName, "rb");
-            if (pFile != 0)
-            {
-                fseek(pFile, 0, SEEK_END);
-                int nSize = ftell(pFile);
-                fseek(pFile, 0, SEEK_SET);
-                void* pData = new char[nSize];
-                if (pData != 0)
-                {
-                    fread(pData, nSize, 1, pFile);
-                    fclose(pFile);
-                    m_lPrograms[i]->CreateDeviceShaderFromAssembled(pData, nSize);
-                    delete[] (char*)pData;
-                }
-                else
-                {
-                    OutputDebugString("Out of memory allocating buffer for shader: ");
-                    OutputDebugString(sFileName);
-                    OutputDebugString("\n");
-                    fclose(pFile);
-                }
-            }
-            else
+            if (pFile == 0)
             {
                 OutputDebugString("VertexProgramManager::Initialize(): Can't open shader file: ");
                 OutputDebugString(sFileName);
                 OutputDebugString("\n");
+                continue;
             }
+            fseek(pFile, 0, SEEK_END);
+            int nSize = ftell(pFile);
+            fseek(pFile, 0, SEEK_SET);
+            void* pData = new char[nSize];
+            if (pData == 0)
+            {
+                OutputDebugString("Out of memory allocating buffer for shader: ");
+                OutputDebugString(sFileName);
+                OutputDebugString("\n");
+                fclose(pFile);
+                continue;
+            }
+            fread(pData, nSize, 1, pFile);
+            fclose(pFile);
+            ppPrograms[i]->CreateDeviceShaderFromAssembled(pData, nSize);
+            delete[] (char*)pData;
         }
         m_bInitialized = true;
     }
 }
+//
+//
+//
 
 // PC 0x00640410
 VertexProgramManager::~VertexProgramManager()

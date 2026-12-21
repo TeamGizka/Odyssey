@@ -42,7 +42,6 @@ static char* NextLine(char* pText)
     } while (*pLine == '\t' || *pLine == '\n' || *pLine == ' ' || *pLine == '\r' || *pLine < 0);
     return pLine;
 }
-//
 
 // PC 0x00642AE0
 CExoString FixFontFileSpecifier(const char* sFileName)
@@ -50,7 +49,12 @@ CExoString FixFontFileSpecifier(const char* sFileName)
     char sXboxFonts[] = "d:\\fonts\\";
     CExoString sFile(sFileName);
     sFile = sFile.LowerCase();
-    if (sFile.Find(CExoString(sXboxFonts)) == 0)
+    int nPosition;
+    {
+        CExoString sPrefix(sXboxFonts);
+        nPosition = sFile.Find(sPrefix);
+    }
+    if (nPosition == 0)
     {
         sFile = sFile.SubString(9, -1);
         sFile = CExoString("HD0:fonts\\") + sFile;
@@ -167,7 +171,7 @@ void Callback::CallbackBitmap()
                     pPixel = pRow;
                 }
             }
-            if (pInfo->m_nABCWidthB != -1)
+            if (pInfo->m_nABCWidthB != 0xFF)
             {
                 pInfo->m_nCacheState = 0;
             }
@@ -305,7 +309,6 @@ int Callback::CallbackFontInfo()
     CFontCache::m_iOutstandingResourceRequests--;
     return FALSE;
 }
-//
 
 // PC 0x00646270
 VOID CALLBACK fnIOComplete(DWORD dwErrorCode, DWORD dwNumberOfBytesTransfered, LPOVERLAPPED lpOverlapped)
@@ -483,16 +486,15 @@ void CResourceLoader::ProcessRequests()
         if (CFontCache::m_iOutstandingResourceRequests >= m_iMaxLoad)
             break;
 
-        Callback* pCallback = it->m_pCallback;
-        if (pCallback->m_nState != 0)
+        if (it->m_pCallback->m_nState == 0)
         {
-            Game_ResourceLoad(MetaFontCollection::GetFontBitmapLocation(pCallback->m_cPair), pCallback->m_pBitmapData,
-                              it->m_nSize, it->m_nOffset, pCallback);
+            Game_ResourceLoad(MetaFontCollection::GetFontInfoLocation(it->m_pCallback->m_cPair), it->m_pCallback->m_pFontInfoData,
+                              it->m_nSize, it->m_nOffset, it->m_pCallback);
         }
         else
         {
-            Game_ResourceLoad(MetaFontCollection::GetFontInfoLocation(pCallback->m_cPair), pCallback->m_pFontInfoData,
-                              it->m_nSize, it->m_nOffset, pCallback);
+            Game_ResourceLoad(MetaFontCollection::GetFontBitmapLocation(it->m_pCallback->m_cPair), it->m_pCallback->m_pBitmapData,
+                              it->m_nSize, it->m_nOffset, it->m_pCallback);
         }
         m_pResourceMap->erase(it++);
     }

@@ -310,29 +310,26 @@ bool MdlNodeTriMesh::InternalVerifyValidTriMeshData()
     if (m_pPostProcess != 0 && m_pPostProcess->m_lFaces.m_nCount != 0)
     {
         int nFaces = m_pPostProcess->m_lFaces.m_nCount;
+        const char* sIndices = 0;
         if (m_pPostProcess->m_lTexIndices1.m_nCount != 0 && m_pPostProcess->m_lTexIndices1.m_nCount != nFaces)
         {
-            sprintf(sBuffer, "Trimesh %s on model %s does not have the same number of %s indices as the number of faces.",
-                    TranslateNodeName(), m_pModel->m_sName, "texture1");
-            return false;
+            sIndices = "texture1";
         }
-        if (m_pPostProcess->m_lTexIndices2.m_nCount != 0 && m_pPostProcess->m_lTexIndices2.m_nCount != nFaces)
+        else if (m_pPostProcess->m_lTexIndices2.m_nCount != 0 && m_pPostProcess->m_lTexIndices2.m_nCount != nFaces)
+        {
+            sIndices = "texture2";
+        }
+        else if (m_pPostProcess->m_lTexIndices3.m_nCount != 0 && m_pPostProcess->m_lTexIndices3.m_nCount != nFaces)
+        {
+            sIndices = "texture3";
+        }
+        if (sIndices != 0)
         {
             sprintf(sBuffer, "Trimesh %s on model %s does not have the same number of %s indices as the number of faces.",
-                    TranslateNodeName(), m_pModel->m_sName, "texture2");
+                    TranslateNodeName(), m_pModel->m_sName, sIndices);
             return false;
         }
-        if (m_pPostProcess->m_lTexIndices3.m_nCount != 0 && m_pPostProcess->m_lTexIndices3.m_nCount != nFaces)
-        {
-            sprintf(sBuffer, "Trimesh %s on model %s does not have the same number of %s indices as the number of faces.",
-                    TranslateNodeName(), m_pModel->m_sName, "texture3");
-            return false;
-        }
-        if (IsMdlNodeWeaponTrail())
-        {
-            return true;
-        }
-        if (m_pPostProcess->m_lColors.m_nCount != 0 &&
+        if (!IsMdlNodeWeaponTrail() && m_pPostProcess->m_lColors.m_nCount != 0 &&
             m_pPostProcess->m_lColors.m_nCount != m_pPostProcess->m_lPositions.m_nCount)
         {
             sprintf(sBuffer, "Trimesh %s on model %s does not have the same number of colors as the number of verts.",
@@ -344,6 +341,9 @@ bool MdlNodeTriMesh::InternalVerifyValidTriMeshData()
     sprintf(sBuffer, "Trimesh %s on model %s has no faces.", TranslateNodeName(), m_pModel->m_sName);
     return false;
 }
+//
+//
+//
 
 // PC 0x0061E380
 bool MdlNodeSkin::InternalVerifyValidTriMeshData()
