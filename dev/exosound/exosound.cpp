@@ -1,5 +1,6 @@
 #include "exosound.h"
 #include "../CommonInclude/exoresman.h"
+#include "../CommonInclude/exo2da.h"
 #include "../Warriors/cappbase.h"
 #include "../Warriors/ccampaign.h"
 #include "../Warriors/cplayercreature.h"
@@ -39,7 +40,56 @@ void CExoSound::SetListenerVolume(float fVolume)
     m_fListenerVolume = __min(__max(fVolume, 0.0f), 1.0f);
 }
 
-// TODO 0x00668D90 CExoSound::LoadEnvironmentalAudioPresets()
+// PC 0x00668D90
+void CExoSound::LoadEnvironmentalAudioPresets()
+{
+    int nValue = 0;
+    float fValue = 0.0f;
+    if (m_pEnvironments != NULL)
+    {
+        delete[] m_pEnvironments;
+        m_nNumEnvironments = 0;
+    }
+    C2DA* p2DA = new C2DA("EnvAudio", FALSE);
+    if (p2DA != NULL && p2DA->Load2DArray())
+    {
+        m_nNumEnvironments = p2DA->GetNumRows();
+        if (m_nNumEnvironments != 0)
+        {
+            m_pEnvironments = new CEnvironmentalAudioPreset[m_nNumEnvironments];
+        }
+        for (int i = 0; i < m_nNumEnvironments; i++)
+        {
+            p2DA->GetINTEntry(i, "lRoom", &nValue);
+            m_pEnvironments[i].m_nRoom = nValue;
+            p2DA->GetINTEntry(i, "lRoomHF", &nValue);
+            m_pEnvironments[i].m_nRoomHF = nValue;
+            p2DA->GetFLOATEntry(i, "flRoomRolloffFactor", &fValue);
+            m_pEnvironments[i].m_fRoomRolloffFactor = fValue;
+            p2DA->GetFLOATEntry(i, "flDecayTime", &fValue);
+            m_pEnvironments[i].m_fDecayTime = fValue;
+            p2DA->GetFLOATEntry(i, "flDecayHFRatio", &fValue);
+            m_pEnvironments[i].m_fDecayHFRatio = fValue;
+            p2DA->GetINTEntry(i, "lReflections", &nValue);
+            m_pEnvironments[i].m_nReflections = nValue;
+            p2DA->GetFLOATEntry(i, "flReflectionsDelay", &fValue);
+            m_pEnvironments[i].m_fReflectionsDelay = fValue;
+            p2DA->GetINTEntry(i, "lReverb", &nValue);
+            m_pEnvironments[i].m_nReverb = nValue;
+            p2DA->GetFLOATEntry(i, "flReverbDelay", &fValue);
+            m_pEnvironments[i].m_fReverbDelay = fValue;
+            p2DA->GetFLOATEntry(i, "flDiffusion", &fValue);
+            m_pEnvironments[i].m_fDiffusion = fValue;
+            p2DA->GetFLOATEntry(i, "flDensity", &fValue);
+            m_pEnvironments[i].m_fDensity = fValue;
+            p2DA->GetFLOATEntry(i, "flHFReference", &fValue);
+            m_pEnvironments[i].m_fHFReference = fValue;
+        }
+        m_pEnvironment = NULL;
+        p2DA->Unload2DArray();
+        delete p2DA;
+    }
+}
 
 // PC 0x00669600
 void CExoSound::SetEnvironment(int nEnvironment)
@@ -5542,56 +5592,6 @@ void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x0066B9C0
 BOOL CExoSound::ActivateSoundBank(const CExoString& sBank, int bActivate)
 {
@@ -6510,7 +6510,96 @@ void CExoSound::Stop2DCue(CSoundCue* pCue, int bImmediate)
     }
 }
 
-// TODO 0x00669E10 CExoSound::LoadCutsceneLipList(CExoString const&)
+// PC 0x00669E10
+void CExoSound::LoadCutsceneLipList(const CExoString& sArea)
+{
+    CResStruct cTopLevel;
+    CResStruct cArea;
+    CResStruct cCutscene;
+    CResStruct cLip;
+    CResList cCutscenes;
+    CResList cLips;
+    CResList cAreas;
+    CExoString sUnused;
+    int bSuccess;
+    CResGFF* pGFF = new CResGFF(RESTYPE_GFF, "GFF ", "cutscenelips");
+    if (pGFF == NULL)
+    {
+        return;
+    }
+    if (!pGFF->m_bLoaded)
+    {
+        delete pGFF;
+        return;
+    }
+    if (pGFF->GetTopLevelStruct(&cTopLevel))
+    {
+        if (!pGFF->GetList(&cAreas, &cTopLevel, "Areas"))
+        {
+            delete pGFF;
+            return;
+        }
+        for (unsigned int i = 0; i < pGFF->GetListCount(&cAreas); i++)
+        {
+            if (!pGFF->GetListElement(&cArea, &cAreas, i))
+            {
+                break;
+            }
+            if (pGFF->ReadFieldCExoString(&cArea, "Name", bSuccess, "") == sArea)
+            {
+                if (!pGFF->GetList(&cCutscenes, &cArea, "Cutscenes"))
+                {
+                    delete pGFF;
+                    return;
+                }
+                m_nNumCutsceneLipLists = pGFF->GetListCount(&cCutscenes);
+                m_pCutsceneLipLists = new CCutsceneLipList[m_nNumCutsceneLipLists];
+                if (m_pCutsceneLipLists == NULL)
+                {
+                    delete pGFF;
+                    return;
+                }
+                for (unsigned int j = 0; j < m_nNumCutsceneLipLists; j++)
+                {
+                    if (!pGFF->GetListElement(&cCutscene, &cCutscenes, j))
+                    {
+                        delete pGFF;
+                        return;
+                    }
+                    m_pCutsceneLipLists[j].m_sName = pGFF->ReadFieldCExoString(&cCutscene, "Name", bSuccess, "");
+                    if (!pGFF->GetList(&cLips, &cCutscene, "Lips"))
+                    {
+                        delete pGFF;
+                        return;
+                    }
+                    m_pCutsceneLipLists[j].m_nNumLips = pGFF->GetListCount(&cLips);
+                    if (m_pCutsceneLipLists[j].m_nNumLips != 0)
+                    {
+                        m_pCutsceneLipLists[j].m_pLips = new CCutsceneLip[m_pCutsceneLipLists[j].m_nNumLips];
+                        if (m_pCutsceneLipLists[j].m_pLips == NULL)
+                        {
+                            delete pGFF;
+                            return;
+                        }
+                        for (unsigned int k = 0; k < pGFF->GetListCount(&cLips); k++)
+                        {
+                            if (!pGFF->GetListElement(&cLip, &cLips, k))
+                            {
+                                delete pGFF;
+                                return;
+                            }
+                            m_pCutsceneLipLists[j].m_pLips[k].m_nStrRef = pGFF->ReadFieldDWORD(&cLip, "Lip", bSuccess, 0);
+                            m_pCutsceneLipLists[j].m_pLips[k].m_nLanguage = pGFF->ReadFieldBYTE(&cLip, "Alien", bSuccess, 0) == 1;
+                            m_pCutsceneLipLists[j].m_pLips[k].m_sSpeaker = pGFF->ReadFieldCExoString(&cLip, "Speaker Tag", bSuccess, "");
+                            m_pCutsceneLipLists[j].m_pLips[k].m_fTime = pGFF->ReadFieldFLOAT(&cLip, "Time", bSuccess, 0.0f);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    delete pGFF;
+}
 
 // PC 0x0066A3E0
 BOOL CExoSound::LoadLip(const CExoString& sLip, int nLanguage, CLIP** ppLip, CBIP** ppBip)

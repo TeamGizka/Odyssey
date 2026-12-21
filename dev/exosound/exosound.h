@@ -328,7 +328,7 @@ struct CCutsceneLip
     CBIP* m_pBip;                           // +16
     CLIP* m_pLip;                           // +20
     int m_nLanguage;                        // +24
-    unsigned char m_pReserved28[4];         // +28, not named yet
+    float m_fTime;                          // +28
 };
 
 // The lip data of a cutscene (20 bytes)
@@ -385,7 +385,18 @@ public:
 // An environment of the sound card (48 bytes)
 struct CEnvironmentalAudioPreset
 {
-    unsigned char m_pReserved0[48];         // +0, not named yet
+    int m_nRoom;                            // +0
+    int m_nRoomHF;                          // +4
+    float m_fRoomRolloffFactor;             // +8
+    float m_fDecayTime;                     // +12
+    float m_fDecayHFRatio;                  // +16
+    int m_nReflections;                     // +20
+    float m_fReflectionsDelay;              // +24
+    int m_nReverb;                          // +28
+    float m_fReverbDelay;                   // +32
+    float m_fDiffusion;                     // +36
+    float m_fDensity;                       // +40
+    float m_fHFReference;                   // +44
 };
 
 #define SOUND_NUM_VOICES 128
@@ -426,6 +437,7 @@ public:
     // PC 0x004E5FA0
     void StartMusic() { SetMusicState(m_nMusicState, FALSE, FALSE); }
     void SetEnvironment(int nEnvironment);
+    void LoadEnvironmentalAudioPresets();
     void StartAudio();
     void SetSoundFXVolume(float fVolume);
     void SetMusicVolume(float fVolume);
