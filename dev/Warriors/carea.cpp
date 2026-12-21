@@ -3378,7 +3378,8 @@ void CArea::ClearFOWCellWorldSpace(Vector& vPosition)
             {
                 float fRelativeY = (vCell.m_fY - m_fWorldBottom) / m_fWorldHeight;
                 int nX = (int)ceil((vCell.m_fX - m_fWorldLeft) / m_fWorldWidth * m_nFogOfWarWidth);
-                int nY = (int)ceil((1.0f - fRelativeY) * m_nFogOfWarHeight);
+                float fY = ceil((1.0f - fRelativeY) * m_nFogOfWarHeight);
+                int nY = (int)fY;
                 if (nX >= 0 && nX < m_nFogOfWarWidth && nY >= 0 && nY < m_nFogOfWarHeight)
                 {
                     m_ppFogOfWar[nY][nX >> 5] &= ~(1 << (nX & 31));
@@ -3428,7 +3429,8 @@ void CArea::SetFOWCellWorldSpace(Vector& vPosition)
             {
                 float fRelativeY = (vCell.m_fY - m_fWorldBottom) / m_fWorldHeight;
                 int nX = (int)ceil((vCell.m_fX - m_fWorldLeft) / m_fWorldWidth * m_nFogOfWarWidth);
-                int nY = (int)ceil((1.0f - fRelativeY) * m_nFogOfWarHeight);
+                float fY = ceil((1.0f - fRelativeY) * m_nFogOfWarHeight);
+                int nY = (int)fY;
                 if (nX >= 0 && nX < m_nFogOfWarWidth && nY >= 0 && nY < m_nFogOfWarHeight)
                 {
                     m_ppFogOfWar[nY][nX >> 5] |= 1 << (nX & 31);
@@ -3462,7 +3464,8 @@ void CArea::SetAllFOWExplored()
 {
     if (m_ppFogOfWar)
     {
-        int nLongs = (int)ceil(m_nFogOfWarWidth / 32.0f);
+        float fLongs = ceil(m_nFogOfWarWidth / 32.0f);
+        int nLongs = (int)fLongs;
         for (int nRow = 0; nRow < m_nFogOfWarHeight; nRow++)
         {
             memset(m_ppFogOfWar[nRow], 0xFF, nLongs * sizeof(unsigned long));
@@ -3581,9 +3584,6 @@ BOOL CArea::RestoreVisibilityGraph()
     return TRUE;
 }
 
-//
-//
-//
 //
 //
 //

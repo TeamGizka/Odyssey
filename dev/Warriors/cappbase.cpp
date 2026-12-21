@@ -1397,7 +1397,8 @@ void CAppBase::PreRebootCleanup()
             }
             else
             {
-                m_pCampaign->m_pMiniGame->m_bFromMenu = true;
+                CMiniGame* pMiniGame = m_pCampaign->m_pMiniGame;
+                pMiniGame->m_bFromMenu = true;
                 m_pCampaign->DeactivateMiniGame();
             }
         }
@@ -1492,9 +1493,10 @@ CAppBase::CAppBase()
     m_oidDepthOfFieldCenter = CObjectId::INVALID_OID;
     m_fDepthOfFieldWidth = 5.0f;
     m_bSepiaEffect = FALSE;
-    m_vSaturation.m_fX = 1.0f;
-    m_vSaturation.m_fY = 1.0f;
-    m_vSaturation.m_fZ = 1.0f;
+    Vector& vSaturation = m_vSaturation;
+    vSaturation.m_fX = 1.0f;
+    vSaturation.m_fY = 1.0f;
+    vSaturation.m_fZ = 1.0f;
     m_fSaturation = 1.0f;
     m_nReserved60444 = 0;
     m_nStyleSortMode = 0;
@@ -1507,8 +1509,6 @@ CAppBase::CAppBase()
     gUsingDVD = TRUE;
 }
 
-//
-//
 //
 //
 //

@@ -393,7 +393,8 @@ void CSoundBank::StopCue(_PCSoundCue* pCue)
     // The voice over files are named vo...: they fade out
     if (pCue->m_pWave != NULL && pCue->m_pWave->m_szFileName[6] == 'v' && pCue->m_pWave->m_szFileName[7] == 'o')
     {
-        int nVolume = SOUND_VOLUME_MUTE - (int)((1.0f - -0.0001f * pCue->m_nVolume) * -8000.0f);
+        float fVolume = -0.0001f * pCue->m_nVolume;
+        int nVolume = SOUND_VOLUME_MUTE - (int)((1.0f - fVolume) * -8000.0f);
         SOUNDAPI_SetParam(pCue->m_nNotification, SOUND_PARAM_VOLUME, nVolume);
         CSoundFade* pFade = new CSoundFade;
         pFade->m_nNotification = pCue->m_nNotification;
@@ -982,7 +983,6 @@ BOOL CSoundBank::RegisterCutsceneNotification(unsigned int nCue)
     return g_pExoSound->m_bAudioStarted != FALSE;
 }
 
-//
 //
 //
 //

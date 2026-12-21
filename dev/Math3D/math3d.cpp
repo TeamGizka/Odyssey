@@ -1108,7 +1108,8 @@ bool IsNan(const Vector& vector)
 // PC 0x005C3C40
 Vector RobustRotation(const Vector& vPoint, const Vector& vAxis, float fAngle)
 {
-    Vector vNormal = vAxis / magnitude(vAxis);
+    float fMagnitude = magnitude(vAxis);
+    Vector vNormal = vAxis / fMagnitude;
     Vector vCross = cross(vNormal, vPoint);
     if (magnitude(vCross) <= 1e-6)
     {

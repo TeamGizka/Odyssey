@@ -3784,7 +3784,8 @@ void CCampaign::LaunchMiniGame(int nMissionGroup, int nWeapon1, int nWeapon2, bo
     CAurCamera* pCamera = m_pCamera;
     pCamera->AttachToScene(g_pScene, 3);
     pCamera->SetBehavior(NULL, true);
-    m_pMiniGame->m_pCamera = pCamera;
+    CMiniGame* pMiniGame = m_pMiniGame;
+    pMiniGame->m_pCamera = pCamera;
     DeactivateCurrentArea();
     m_pMiniGame->Go(nMission, nMissionGroup, nWeapon1, nWeapon2, bUnused1, nUnused2, bUnused3, pStats);
     m_pMiniGameInput = new CInputTypeManager(INPUT_TYPE_MINIGAME);
@@ -4072,7 +4073,6 @@ unsigned long CCampaign::FindObjectInTagLookup(const CExoString& sTag, unsigned 
     return OBJECT_INVALID;
 }
 
-//
 //
 //
 //
