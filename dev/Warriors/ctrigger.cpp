@@ -1568,7 +1568,7 @@ BOOL CTriggerList::IsParticipant(int bActiveOnly)
     for (int i = 0; i < m_lTriggers.num; i++)
     {
         CTrigger* pTrigger = GetCombatArea(i, bActiveOnly);
-        if (pTrigger && pTrigger->m_pCombatAreaInfo->IsParticipant(m_oidCurrentTrigger))
+        if (pTrigger && pTrigger->m_pCombatAreaInfo->IsParticipant(m_oidOwner))
         {
             return TRUE;
         }
@@ -1732,9 +1732,9 @@ int CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas
         {
             CScriptEvent* pEvent = new CScriptEvent();
             pEvent->m_nType = SCRIPTEVENT_TYPE_EXIT;
-            pEvent->SetObjectID(0, m_oidCurrentTrigger.m_nId);
+            pEvent->SetObjectID(0, m_oidOwner.m_nId);
             oidLeft = plPrevious->element[i];
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidCurrentTrigger, oidLeft, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidOwner, oidLeft, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
             if (m_lTriggers.Contains(oidLeft))
             {
                 m_lTriggers.Remove(oidLeft);
@@ -1744,7 +1744,7 @@ int CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas
     }
 
     int bUseAreaTransitions = FALSE;
-    CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(m_oidCurrentTrigger);
+    CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(m_oidOwner);
     if (pCreature)
     {
         bUseAreaTransitions = pCreature->m_bUseAreaTransitions;
@@ -1762,8 +1762,8 @@ int CTriggerList::HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas
                 {
                     CScriptEvent* pEvent = new CScriptEvent();
                     pEvent->m_nType = SCRIPTEVENT_TYPE_ENTER;
-                    pEvent->SetObjectID(0, m_oidCurrentTrigger.m_nId);
-                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidCurrentTrigger, oidSubArea, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                    pEvent->SetObjectID(0, m_oidOwner.m_nId);
+                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidOwner, oidSubArea, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
                 }
                 m_lTriggers.AddUnique(oidSubArea);
                 bChanged = TRUE;
@@ -1784,8 +1784,8 @@ void CTriggerList::AddToCombatAreas(int bActiveOnly)
         {
             CScriptEvent* pEvent = new CScriptEvent();
             pEvent->m_nType = SCRIPTEVENT_TYPE_ENTER;
-            pEvent->SetObjectID(0, m_oidCurrentTrigger.m_nId);
-            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidCurrentTrigger, pTrigger->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+            pEvent->SetObjectID(0, m_oidOwner.m_nId);
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_oidOwner, pTrigger->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
         }
     }
 }
@@ -1822,7 +1822,7 @@ void CTriggerList::RemoveFromCombatAreas(int bActiveOnly)
         CTrigger* pTrigger = GetCombatArea(i, bActiveOnly);
         if (pTrigger)
         {
-            pTrigger->m_pCombatAreaInfo->RemoveParticipant(m_oidCurrentTrigger);
+            pTrigger->m_pCombatAreaInfo->RemoveParticipant(m_oidOwner);
         }
     }
 }

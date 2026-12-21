@@ -18,7 +18,12 @@
 #define SCRIPT_PLACEABLE_ON_CLICKED         7
 #define SCRIPT_PLACEABLE_ON_OPEN            9
 #define SCRIPT_PLACEABLE_ON_CLOSE           10
+#define SCRIPT_PLACEABLE_ON_TRAP_TRIGGERED  8
+#define SCRIPT_PLACEABLE_ON_UNLOCK          11
+#define SCRIPT_PLACEABLE_ON_FAIL_TO_OPEN    12
+#define SCRIPT_PLACEABLE_ON_DIALOGUE        13
 #define SCRIPT_PLACEABLE_ON_ACTIVATE        14
+#define SCRIPT_PLACEABLE_ON_SPAWN           20
 #define SCRIPT_PLACEABLE_ON_USE             25
 #define SCRIPT_PLACEABLE_ON_STATE_CHANGE    27
 
@@ -28,6 +33,8 @@ public:
     CResArtPlaceable();
 
     virtual BOOL ParseFile(void* pData);
+
+    CExoString GetSoundCue() { return m_sSoundCue; }
 
     int m_nAppearance;                      // +160
     CResStaticScriptArray m_cScripts;       // +164

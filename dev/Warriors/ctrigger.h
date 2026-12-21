@@ -164,7 +164,7 @@ public:
 class CTriggerList
 {
 public:
-    CTriggerList(CObjectId oidCurrentTrigger = CObjectId()) : m_oidCurrentTrigger(oidCurrentTrigger) {}
+    CTriggerList(CObjectId oidOwner = CObjectId()) : m_oidOwner(oidOwner) {}
 
     BOOL IsParticipant(int bActiveOnly);
     int HandleSubAreaStateChanges(CExoArrayList<CObjectId>* plSubAreas, CExoArrayList<CObjectId>* plPrevious);
@@ -179,10 +179,10 @@ public:
     int GetCombatAreaCount(int bActiveOnly);
     int GetCombatActiveAreaCount(CObjectId oidExclude);
     static void TimeStopAllCombatAreas(int bStop);
-    void SetTriggers(CExoArrayList<CObjectId> lTriggers) { m_lTriggers = lTriggers; }
+    void SetOwner(const CObjectId& oidOwner) { m_oidOwner.m_nId = oidOwner.m_nId; } void SetTriggers(CExoArrayList<CObjectId> lTriggers) { m_lTriggers = lTriggers; }
 
     CExoArrayList<CObjectId> m_lTriggers;   // +0
-    CObjectId m_oidCurrentTrigger;          // +12
+    CObjectId m_oidOwner;                   // +12
 };
 //
 //

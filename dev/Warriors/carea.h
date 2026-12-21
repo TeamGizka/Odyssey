@@ -164,7 +164,7 @@ public:
 
     // PC 0x00479FA0
     void SetFogColour(Vector vColour) { m_vFogColour = vColour; }
-    CAurScene* GetScene() { return m_pScene; } void AddGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Add(pGroundPile); } void RemoveGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Remove(pGroundPile); }
+    void ApplyGridPatch(CGridPatch* pPatch) { m_cGrid.ApplyGridPatch(pPatch); } CAurScene* GetScene() { return m_pScene; } void AddGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Add(pGroundPile); } void RemoveGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Remove(pGroundPile); }
     // PC 0x0040EEB0
     CRoom* GetRoom(int nRoom)
     {

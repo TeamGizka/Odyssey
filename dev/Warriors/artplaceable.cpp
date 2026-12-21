@@ -22,6 +22,10 @@
 #include "carea.h"
 #include "ccrusteffect.h"
 #include "cdtree.h"
+#include "cgroundpile.h"
+#include "cplayercreature.h"
+#include "../script/script.h"
+#include "Lti/RenderSystem.h"
 #include "cprojectile.h"
 #include "cscriptevent.h"
 #include "aimaster.h"
@@ -34,6 +38,9 @@
 #include "cfloatystorageelement.h"
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurmodel.h"
+
+// The event by its own name, not by the number of aimaster.h
+#undef EVENT_DESTROY_OBJECT
 
 // The slot that means the whole model
 #define ANIMBASE_SLOT_MODEL         255
@@ -60,6 +67,13 @@
 #define AI_ACTION_NO_GROUP          0xFFFF
 #define AI_ACTION_PARAM_OBJECT      3
 
+#define GEM_DETECT_TRAPS            16
+#define PLACEABLE_USE_NO_MODEL      -2
+
+// The states every state machine has
+#define PLACEABLE_STATE_CLOSED      1
+#define PLACEABLE_STATE_DESTROYED   2
+
 #define STATE_TAG_LENGTH            32
 
 // How long the script waits for the lock to turn, in milliseconds
@@ -76,6 +90,11 @@ CArtPlaceable* CArtPlaceable::m_pInputPlaceable = NULL;
 CInputTypeManager* CArtPlaceable::m_pInputType = NULL;
 static CExoString s_sTag;
 
+// How a placeable in use range pulses
+static float s_fGlowStep = 0.015f;
+static float s_fGlowMin = 0.2f;
+static float s_fGlowMax = 0.5f;
+
 // PC 0x004A7E90
 BOOL CArtPlaceable::Load(CResGFF* pRes, CResStruct* pStruct)
 {
@@ -83,9 +102,9 @@ BOOL CArtPlaceable::Load(CResGFF* pRes, CResStruct* pStruct)
     BOOL bSuccess = CGameObject::Load(pRes, pStruct);
     if (bSuccess)
     {
-        m_cReserved1020 = pRes->ReadFieldCResRef(pStruct, "Appearance", bFound, "");
+        m_cAppearance = pRes->ReadFieldCResRef(pStruct, "Appearance", bFound, "");
         bSuccess = bFound != 0;
-        m_cReserved1036 = pRes->ReadFieldCResRef(pStruct, "Reference", bFound, "");
+        m_cReference = pRes->ReadFieldCResRef(pStruct, "Reference", bFound, "");
         bSuccess = bSuccess && bFound;
         m_lsFullName = pRes->ReadFieldCExoLocString(pStruct, "Name", bFound, CExoLocString());
         bSuccess = bSuccess && bFound;
@@ -110,7 +129,7 @@ BOOL CArtPlaceable::Load(CResGFF* pRes, CResStruct* pStruct)
         m_cInventory.Load(pRes, pStruct);
         m_nState = pRes->ReadFieldINT(pStruct, "State", bFound, 0);
         m_nPreviousState = pRes->ReadFieldINT(pStruct, "PreviousState", bFound, m_nState);
-        m_sReserved1152 = pRes->ReadFieldCExoString(pStruct, "SoundCue", bFound, "");
+        m_sSoundCue = pRes->ReadFieldCExoString(pStruct, "SoundCue", bFound, "");
         m_lsAreaTransition = pRes->ReadFieldCExoLocString(pStruct, "TransitionText", bFound, CExoLocString());
         m_bFlashOnSelected = pRes->ReadFieldBYTE(pStruct, "FlashOnSelected", bFound, 1);
         m_bStatueEye = stricmp(m_sTag.CStr(), "j08p_righteye") == 0 || stricmp(m_sTag.CStr(), "j08p_lefteye") == 0;
@@ -281,32 +300,13 @@ BOOL CArtPlaceable::Load(CResGFF* pRes, CResStruct* pStruct)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x004A8410
 BOOL CArtPlaceable::Save(CResGFF* pRes, CResStruct* pStruct)
 {
     unsigned char nValue;
     BOOL bSuccess = CGameObject::Save(pRes, pStruct)
-        && pRes->WriteFieldCResRef(pStruct, m_cReserved1020, "Appearance")
-        && pRes->WriteFieldCResRef(pStruct, m_cReserved1036, "Reference")
+        && pRes->WriteFieldCResRef(pStruct, m_cAppearance, "Appearance")
+        && pRes->WriteFieldCResRef(pStruct, m_cReference, "Reference")
         && pRes->WriteFieldCExoLocString(pStruct, m_lsFullName, "Name")
         && (m_oidLastDamager.m_nId == CObjectId::INVALID_OID.m_nId ? TRUE : pRes->WriteFieldDWORD(pStruct, m_oidLastDamager.m_nId, "LastDamager"))
         && (m_oidLastHostile.m_nId == CObjectId::INVALID_OID.m_nId ? TRUE : pRes->WriteFieldDWORD(pStruct, m_oidLastHostile.m_nId, "LastHostile"))
@@ -345,7 +345,7 @@ BOOL CArtPlaceable::Save(CResGFF* pRes, CResStruct* pStruct)
         && pRes->WriteFieldINT(pStruct, m_nPreviousState, "PreviousState")
         && (m_nHealth == 1 ? TRUE : pRes->WriteFieldINT(pStruct, m_nHealth, "HitPoints"))
         && ((nValue = (unsigned char)m_bTransparent) == 1 ? TRUE : pRes->WriteFieldBYTE(pStruct, nValue, "Transparent"))
-        && pRes->WriteFieldCExoString(pStruct, m_sReserved1152, "SoundCue")
+        && pRes->WriteFieldCExoString(pStruct, m_sSoundCue, "SoundCue")
         && (m_lsAreaTransition.QuickCompare(CExoLocString()) || pRes->WriteFieldCExoLocString(pStruct, m_lsAreaTransition, "TransitionText"));
     return bSuccess && m_cInventory.Save(pRes, pStruct);
 }
@@ -696,6 +696,291 @@ CResRef* CArtPlaceable::GetScript(int nScript)
     return ((CResArtPlaceable*)m_pStaticCResObject)->m_cScripts.m_apScripts[nScript];
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x004ABA50
+void CArtPlaceable::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay)
+{
+    CExoString sScript;
+    if (nEventId == CAIMaster::EVENT_TIMED_EVENT)
+    {
+        CVirtualMachineScript* pTimedScript = cData.GetAsCVirtualMachineScript();
+        if (pTimedScript)
+        {
+            g_pAppBase->GetVirtualMachine()->RunScriptSituation(pTimedScript, m_oidSelf.m_nId, TRUE);
+            cData.SetNull();
+        }
+    }
+    if (nEventId == CAIMaster::EVENT_DESTROY_OBJECT)
+    {
+        Deactivate(FALSE);
+    }
+    if (nEventId == CAIMaster::EVENT_SIGNAL_EVENT)
+    {
+        CScriptEvent* pEvent = cData.ReleaseAsCScriptEvent();
+        EXOASSERTMSG(pEvent, "CArtPlaceable::EventHandler processing an event without a CScriptEvent when one was expected.");
+        CResRef* pScript = NULL;
+        CWaveBank* pWaveBank;
+        unsigned short nType = pEvent->m_nType;
+        switch (nType)
+        {
+        case SCRIPTEVENT_TYPE_SPAWN:
+            pScript = GetScript(SCRIPT_PLACEABLE_ON_SPAWN);
+            if (pScript)
+            {
+                pScript->CopyToString(sScript);
+                g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.m_nId, TRUE);
+            }
+            GetCGameObject_AI()->m_nPriorActivation = TRUE;
+            break;
+        case SCRIPTEVENT_TYPE_CLICKED:
+            m_oidLastUsedBy = oidCaller;
+            pScript = GetScript(SCRIPT_PLACEABLE_ON_CLICKED);
+            if (!pScript)
+            {
+                HandleOnClick();
+            }
+            break;
+        case SCRIPTEVENT_TYPE_USED:
+            pScript = GetScript(SCRIPT_PLACEABLE_ON_USE);
+            if (!m_bLocked && !GetDisableAutoUse())
+            {
+                HandleOnUse();
+            }
+            break;
+        case SCRIPTEVENT_TYPE_DAMAGED:
+            m_oidLastTarget = oidCaller;
+            pScript = GetScript(SCRIPT_PLACEABLE_ON_DAMAGED);
+            if (!(m_aBitArray[0] & (1 << GAMEOBJECT_BIT_PLOT)) && !((CResArtPlaceable*)m_pStaticCResObject)->m_bIndestructible)
+            {
+                m_nHealth--;
+                if (m_nHealth <= 0 && m_nState != PLACEABLE_STATE_DESTROYED)
+                {
+                    Use("destroyed", CObjectId::INVALID_ID, false);
+                    CScriptEvent* pDestroy = new CScriptEvent();
+                    pDestroy->m_nType = SCRIPTEVENT_TYPE_DESTROY;
+                    pDestroy->SetObjectID(0, oidCaller.m_nId);
+                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pDestroy));
+                }
+            }
+            break;
+        case SCRIPTEVENT_TYPE_DESTROY:
+            m_oidLastAttacker = oidCaller;
+            pScript = GetScript(SCRIPT_PLACEABLE_ON_DEATH);
+            break;
+        case SCRIPTEVENT_TYPE_DISARM:
+            pScript = GetScript(SCRIPT_PLACEABLE_ON_DISARM);
+            break;
+        case SCRIPTEVENT_TYPE_HEARTBEAT:
+            pScript = GetScript(SCRIPT_PLACEABLE_ON_HEARTBEAT);
+            break;
+        case SCRIPTEVENT_TYPE_USERDEFINED:
+            pScript = GetScript(SCRIPT_PLACEABLE_ON_USER_DEFINED);
+            break;
+        case SCRIPTEVENT_TYPE_ACTIVATE:
+            pScript = GetScript(SCRIPT_PLACEABLE_ON_ACTIVATE);
+            break;
+        case SCRIPTEVENT_TYPE_OPENSTORE:
+            pScript = GetScript(SCRIPT_PLACEABLE_ON_OPEN);
+            break;
+        case SCRIPTEVENT_TYPE_CLOSESTORE:
+            pScript = GetScript(SCRIPT_PLACEABLE_ON_CLOSE);
+            break;
+        case SCRIPTEVENT_TYPE_CONVERSATION:
+            {
+                // Wait for the voice of whoever speaks first
+                CGameObject* pCaller = g_pAppBase->GetCampaign()->GetGameObject(oidCaller);
+                if (!pEvent->GetInteger(0))
+                {
+                    if (GetCGameObject_AI()->m_pVOSoundBank && (!(pWaveBank = GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
+                    {
+                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                        return;
+                    }
+                }
+                else if (pCaller && pCaller->GetCGameObject_AI()->m_pVOSoundBank && (!(pWaveBank = pCaller->GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
+                {
+                    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                    return;
+                }
+                SetLockOrientation(FALSE);
+                if (pCaller)
+                {
+                    pCaller->SetLockOrientation(FALSE);
+                }
+                GetCGameObject_AI()->m_oidDelayedConversation.m_nId = oidCaller.m_nId;
+                GetCGameObject_AI()->SetConversation(pEvent->GetString(0));
+                GetCGameObject_AI()->m_bConversationOneLiner = pEvent->GetInteger(1);
+                pScript = GetScript(SCRIPT_PLACEABLE_ON_DIALOGUE);
+                CExoString sDialogueScript;
+                if (pScript)
+                {
+                    sDialogueScript = pScript->GetResRefStr();
+                }
+                if (sDialogueScript.IsEmpty())
+                {
+                    sDialogueScript = "W_G0_Conversat";
+                }
+                g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%x: Conversation Event Received, running script %s\n", m_oidSelf.m_nId, sDialogueScript.CStr());
+                g_pAppBase->GetVirtualMachine()->RunScript(&sDialogueScript, m_oidSelf.m_nId, TRUE);
+                delete pEvent;
+                return;
+            }
+        case SCRIPTEVENT_TYPE_ONELINER:
+            if (GetCGameObject_AI()->m_pVOSoundBank &&
+                (!(pWaveBank = GetCGameObject_AI()->m_pVOSoundBank->m_pWaveBank) || !pWaveBank->m_bPrepared))
+            {
+                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 1, oidCaller, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                return;
+            }
+            SetLockOrientation(FALSE);
+            RunConversationOneLiner(pEvent->GetString(0), g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId().m_nId, pEvent->GetInteger(0));
+            break;
+        case SCRIPTEVENT_TYPE_TRAPTRIGGERED:
+            pScript = GetScript(SCRIPT_PLACEABLE_ON_TRAP_TRIGGERED);
+            break;
+        case SCRIPTEVENT_TYPE_UNLOCKED:
+            pScript = GetScript(SCRIPT_PLACEABLE_ON_UNLOCK);
+            break;
+        case SCRIPTEVENT_TYPE_FAILTOOPEN:
+            pScript = GetScript(SCRIPT_PLACEABLE_ON_FAIL_TO_OPEN);
+            break;
+        case SCRIPTEVENT_TYPE_STATECHANGE:
+            pScript = GetScript(SCRIPT_PLACEABLE_ON_STATE_CHANGE);
+            break;
+        }
+        if (pScript)
+        {
+            CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidCaller);
+            if ((pObject && pObject->AsCPlayerCreature() && pObject->AsCPlayerCreature()->GetIsInUseRange(m_oidSelf.m_nId, 0.0f, FALSE, FALSE))
+                || nType != SCRIPTEVENT_TYPE_CLICKED)
+            {
+                pScript->CopyToString(sScript);
+                g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_oidSelf.m_nId, TRUE);
+            }
+            else if (pObject)
+            {
+                RenderSystem::Log("ArtPlaceable(%s): OnClicked - Not in range or User not CPlayerCreature (%08x).\n", m_sTag.CStr(), pObject->AsCPlayerCreature());
+            }
+            else
+            {
+                RenderSystem::Log("ArtPlaceable(%s): OnClicked - Caller Object ID not found.\n", m_sTag.CStr());
+            }
+        }
+        delete pEvent;
+    }
+    cData.Free();
+}
+
 // PC 0x004AAFA0
 CGameObject_VisualEffects* CArtPlaceable::GetCGameObject_VisualEffects()
 {
@@ -1017,291 +1302,6 @@ void CArtPlaceable::AnimateCreature(CCreature* pCreature, int nUse)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 // PC 0x004A8D20
 BOOL CArtPlaceable::AllocPatches(int nPatches)
@@ -1332,6 +1332,153 @@ void CArtPlaceable::SpawnPowerUps(CAurObject* pObject, char* sEvent, void* pPlac
         pThis->GetAnimBase()->GetModel(ANIMBASE_SLOT_MODEL)->DeregisterStringCallback(pThis->m_pPowerUpCallBack);
         pThis->m_pPowerUpCallBack = NULL;
     }
+}
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x004A95F0
+int CArtPlaceable::Use(char* sUse, unsigned long oidUser, bool bForce)
+{
+    if (!m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL))
+    {
+        EXOWARNING(FALSE, "CArtPlaceable::Use(): You've been warned. You're trying to use a placeable with no model");
+        return PLACEABLE_USE_NO_MODEL;
+    }
+    if (m_pResArtPlaceable)
+    {
+        int nInput = GetFSM().GetInputId(sUse);
+        if (nInput != -1)
+        {
+            if (GetFSM().GetClass() == FSM_CLASS_DOOR && (nInput == PLACEABLE_USE_FIRST || nInput == PLACEABLE_USE_SECOND))
+            {
+                CGameObject* pUser = g_pAppBase->GetCampaign()->GetGameObject(oidUser);
+                if (pUser && pUser->AsCCreature())
+                    GetNearestWalkTo(pUser->AsCCreature()->m_cPositional.m_vPosition);
+            }
+
+            // A door that closes by itself waits until nobody stands in it
+            GetFSM().SetState(m_nState);
+            if (nInput == GetFSM().m_nInputAuto && GetFSM().m_nClass == FSM_CLASS_DOOR && GetFSM().Feed(nInput) != -1
+                && strstr(GetFSM().GetStateTag(GetFSM().GetState()), "2CLOSED"))
+            {
+                CStateMesh* pMesh = m_pPlaceableMesh->GetMesh(PLACEABLE_STATE_CLOSED);
+                if (pMesh)
+                {
+                    CWalkHitInfo cHitInfo;
+                    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+                    Vector vStart = pPlayer->m_cPositional.m_vPosition;
+                    Vector vEnd = vStart;
+                    vEnd.m_fZ += 0.01f;
+                    cHitInfo.m_nCheckType = CWalkHitInfo::CHECK_NOT_WALKABLE;
+                    cHitInfo.m_bIgnoreHeight = TRUE;
+                    if (!pMesh->NoNonWalkPolys(vStart, vEnd, -1000.0f, 1000.0f, pPlayer->GetPersonalSpace() * 2.0f, &cHitInfo))
+                    {
+                        m_bAutoUsePending = TRUE;
+                        m_fAutoUseTime = 0.0f;
+                        return 0;
+                    }
+                }
+            }
+
+            GetFSM().SetState(m_nState);
+            if (!GetFSM().IsTransitional(m_nState))
+                m_nPreviousState = m_nState;
+            if (nInput == PLACEABLE_USE_FIRST && m_nNearestWalkTo > 0)
+            {
+                char szInput[STATE_TAG_LENGTH];
+                _snprintf(szInput, STATE_TAG_LENGTH, "open%c", 'a' + m_nNearestWalkTo);
+                int nSideInput = GetFSM().GetInputId(szInput);
+                if (nSideInput != -1 && GetFSM().Feed(nSideInput) != -1)
+                    nInput = nSideInput;
+                GetFSM().SetState(m_nState);
+            }
+            if (GetFSM().Feed(nInput) != -1)
+            {
+                m_nState = GetFSM().m_nState;
+                if (nInput == PLACEABLE_USE_THIRD)
+                {
+                    m_pPowerUpCallBack = m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->RegisterStringCallBack(SpawnPowerUps, "donedestroyed", this, 10.0f, true);
+                    m_fPowerUpTime = 1.0f;
+                    if (m_bHasPowerUps)
+                    {
+                        float fTime;
+                        float fLength;
+                        m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetAnimation(GetFSM().GetStateTag(m_nState), &fTime, &fLength);
+                        m_cAnimBase.FadeAlpha(0.0f, fLength + 1.0f);
+                    }
+                    if (m_pCrustEffect)
+                    {
+                        CCrustEffect::Finish(m_pCrustEffect, FALSE);
+                        m_pCrustEffect = NULL;
+                    }
+                }
+                if (GetFSM().IsTransitional(m_nState))
+                {
+                    m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->PlayAnimation(GetFSM().GetStateTag(m_nState), 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_RESTART | Gob::ANIMATION_FLAG_FORCE_ANIMATE, 0.0f, -1.0f, NULL);
+                }
+                else
+                {
+                    if (m_bSignalStateChange)
+                    {
+                        CScriptEvent* pEvent = new CScriptEvent();
+                        pEvent->m_nType = SCRIPTEVENT_TYPE_STATECHANGE;
+                        pEvent->SetObjectID(0, CObjectId::INVALID_OID.m_nId);
+                        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, CObjectId::INVALID_OID, m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, CAIVariantData(pEvent));
+                        m_bSignalStateChange = false;
+                    }
+                    if (m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->PlayAnimation(GetFSM().GetStateTag(m_nState), 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_RESTART, 0.0f, -1.0f, NULL) != 1)
+                    {
+                        CExoString sLoop;
+                        sLoop.Format("%sloop", GetFSM().GetStateTag(m_nState));
+                        m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->PlayAnimation(sLoop.CStr(), 1.0f, Gob::ANIMATION_FLAG_RESTART, 0.0f, -1.0f, NULL);
+                    }
+                }
+                m_cSoundSource.PlayOneShotCue(m_sSoundCue, m_nState);
+                if (m_nState == PLACEABLE_STATE_DESTROYED)
+                    m_cStateSound.Stop(TRUE);
+                if (m_pPlaceableMesh)
+                    m_pPlaceableMesh->SetActiveMesh(m_nState);
+                if (m_nState >= 0 && m_nState < m_nPatches && &m_pPatches[m_nState])
+                    g_pAppBase->GetCampaign()->GetActiveArea()->ApplyGridPatch(GetPatch(m_nState));
+                if (bForce)
+                    m_bSignalStateChange = true;
+                if (m_nState == PLACEABLE_STATE_DESTROYED)
+                {
+                    delete m_pCdTree;
+                    m_pCdTree = NULL;
+                }
+                return 1;
+            }
+            return -1;
+        }
+    }
+    return 0;
 }
 
 // PC 0x004A8E90
@@ -1517,7 +1664,7 @@ void CArtPlaceable::AutoTransition(CAurObject* pObject, char* sEvent, void* pPla
     {
         int nState = pThis->GetFSM().GetStateId(szState);
         if (nState != -1 && pThis->GetFSM().IsTransitional(nState) && nState == pThis->m_nState)
-            pThis->Use("auto", CObjectId::INVALID_ID, FALSE);
+            pThis->Use("auto", CObjectId::INVALID_ID, false);
     }
 }
 
@@ -1597,15 +1744,15 @@ CArtPlaceable::CArtPlaceable()
     m_pTriggerList = new CTriggerList();
     m_pWalkToPoint = NULL;
     m_bHilited = false;
-    m_fReserved1304 = -1.0f;
+    m_fPowerUpTime = -1.0f;
     SetAILevel(1);
     m_bInUseRange = FALSE;
-    m_nReserved1324 = 1;
-    m_vReserved1312.m_fX = 0.0f;
-    m_vReserved1312.m_fY = 0.0f;
-    m_vReserved1312.m_fZ = 0.0f;
+    m_nGlowDirection = 1;
+    m_vGlowColor.m_fX = 0.0f;
+    m_vGlowColor.m_fY = 0.0f;
+    m_vGlowColor.m_fZ = 0.0f;
     m_pBackupPatch = NULL;
-    m_nReserved1332 = 0;
+    m_bAutoUsePending = 0;
     m_lsAreaTransition.SetString("");
     m_bStatueEye = 0;
     m_fDefaultAlpha = 1.0f;
@@ -1686,12 +1833,12 @@ void CArtPlaceable::HandleOnUse()
     if (GetFSM().Feed(PLACEABLE_USE_FIRST) != -1)
     {
         nUse = PLACEABLE_USE_FIRST;
-        Use("open", CObjectId::INVALID_ID, FALSE);
+        Use("open", CObjectId::INVALID_ID, false);
     }
     else if (GetFSM().Feed(PLACEABLE_USE_SECOND) != -1)
     {
         nUse = PLACEABLE_USE_SECOND;
-        Use("closed", CObjectId::INVALID_ID, FALSE);
+        Use("closed", CObjectId::INVALID_ID, false);
     }
     else if (GetFSM().Feed(PLACEABLE_USE_THIRD) != -1 && !(m_aBitArray[0] & (1 << GAMEOBJECT_BIT_PLOT))
              && !((CResArtPlaceable*)m_pStaticCResObject)->m_bIndestructible)
@@ -2286,153 +2433,6 @@ void CArtPlaceable::Hilite()
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x004AA790
 int CArtPlaceable::ToggleHexGridPatch(int nToggle)
 {
@@ -2440,7 +2440,7 @@ int CArtPlaceable::ToggleHexGridPatch(int nToggle)
     {
         if (m_pBackupPatch && GetPatch(m_nState))
         {
-            g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid.ApplyGridPatch(GetPatch(m_nState));
+            g_pAppBase->GetCampaign()->GetActiveArea()->ApplyGridPatch(GetPatch(m_nState));
             delete m_pBackupPatch;
             m_pBackupPatch = NULL;
         }
@@ -2455,7 +2455,7 @@ int CArtPlaceable::ToggleHexGridPatch(int nToggle)
         if (m_pBackupPatch)
         {
             memset(m_pBackupPatch->m_pCosts, PATH_COST_OPEN, m_pBackupPatch->m_nCells);
-            g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid.ApplyGridPatch(m_pBackupPatch);
+            g_pAppBase->GetCampaign()->GetActiveArea()->ApplyGridPatch(m_pBackupPatch);
             return TRUE;
         }
         EXOWARNING(FALSE, "CArtPlaceable::SetHexGridPatch(): Couldn't allocate memory for backup patch.");
@@ -2513,4 +2513,172 @@ void CArtPlaceable::SetPosition(const Vector& vPosition)
     m_cPositional.SetPositionWithHeightCheck(vPosition, g_pAppBase->GetCampaign()->GetActiveArea());
     m_cAnimBase.SetPosition(m_cPositional.m_vPosition, TRUE);
     UpdateSubareasOnMoveTo(m_cPositional.m_vPosition, m_cPositional.m_vPosition, FALSE);
+}
+
+// PC 0x004A9D40
+void CArtPlaceable::Update()
+{
+    CGameObject::DefaultUpdate();
+    if (m_bAutoUsePending)
+    {
+        if (m_fAutoUseTime > 1.0f)
+        {
+            if (Use("auto", CObjectId::INVALID_ID, false) == 1)
+                m_bAutoUsePending = FALSE;
+            m_fAutoUseTime = 0.0f;
+        }
+        else
+        {
+            m_fAutoUseTime += g_pAppBase->GetFrameTime();
+        }
+    }
+
+    // The placeable pulses while the player can use it
+    if (m_bInUseRange && m_bFlashOnSelected && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0
+        && !(m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)) && !g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState)
+    {
+        m_vGlowColor.m_fY = m_vGlowColor.m_fZ = m_vGlowColor.m_fX += m_nGlowDirection * s_fGlowStep;
+        m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->SetColorShifting(m_vGlowColor, m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetModAlpha(), TRUE);
+        if (m_vGlowColor.m_fX >= s_fGlowMax)
+            m_nGlowDirection = -1;
+        else if (m_vGlowColor.m_fX <= s_fGlowMin)
+            m_nGlowDirection = 1;
+    }
+    else if (m_vGlowColor.m_fX > 0.0f)
+    {
+        m_vGlowColor.m_fY = m_vGlowColor.m_fZ = m_vGlowColor.m_fX -= s_fGlowStep;
+        if (m_vGlowColor.m_fX >= 0.0f)
+        {
+            m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->SetColorShifting(m_vGlowColor, m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetModAlpha(), TRUE);
+        }
+        else
+        {
+            m_vGlowColor.m_fX = 0.0f;
+            m_vGlowColor.m_fY = 0.0f;
+            m_vGlowColor.m_fZ = 0.0f;
+            m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->SetColorShifting(m_vGlowColor, m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetModAlpha(), TRUE);
+            m_nGlowDirection = 1;
+        }
+    }
+
+    // A player who has the gem sees the traps
+    if (m_bTrapped && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 && !(m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE))
+        && !g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState && m_nState != PLACEABLE_STATE_DESTROYED
+        && g_pAppBase->GetCampaign()->GetPlayerCreature()->GetAmulet().GetGemCount(GEM_DETECT_TRAPS) > 0)
+    {
+        if (!m_pCrustEffect)
+        {
+            Vector vPosition = m_cPositional.m_vPosition;
+            m_pCrustEffect = CCrustEffect::CreateFireAndForget("v_trap_glow", vPosition, EFFECT_LOD_NEVER, -2, Vector(0.0f, 0.0f, 0.0f));
+        }
+    }
+    else if (m_pCrustEffect)
+    {
+        CCrustEffect::Finish(m_pCrustEffect, FALSE);
+        m_pCrustEffect = NULL;
+    }
+
+    if (m_fPowerUpTime != -1.0f)
+    {
+        m_fPowerUpTime -= g_pAppBase->GetFrameTime();
+        if (m_fPowerUpTime <= 0.0f && m_cInventory.GetNumSlots() > 0)
+        {
+            CGroundPile* pGroundPile = new CGroundPile();
+            pGroundPile->Init(&m_cInventory, m_cPositional.m_vPosition, m_cPositional.m_vOrientation);
+            pGroundPile->Activate();
+            m_fPowerUpTime = -1.0f;
+        }
+    }
+
+    // The eye of the statue follows the player
+    if (m_bStatueEye)
+    {
+        m_cPositional.SetOrientation(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition - m_cPositional.m_vPosition);
+        m_cAnimBase.SetOrientation(m_cPositional.m_vOrientation);
+    }
+    if (m_bPowerUpsSpawned && m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetModAlpha() == 0.0f)
+    {
+        m_pTriggerList->RemoveFromCombatAreas(FALSE);
+        g_pAppBase->GetCampaign()->DeleteGameObject(m_oidSelf);
+        m_bPowerUpsSpawned = FALSE;
+    }
+    if (m_bHilited && (m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNSELECTABLE)))
+        Unhilite();
+}
+
+// PC 0x004AC1B0
+void CArtPlaceable::Activate()
+{
+    CExoString sModel;
+    CExoString sSound;
+    CGameObject::Activate();
+    if (m_sSoundCue == "")
+        m_sSoundCue = ((CResArtPlaceable*)m_pStaticCResObject)->GetSoundCue();
+    CreateStaticFSM();
+    m_pTriggerList->SetOwner(m_oidSelf);
+    int nAppearance = ((CResArtPlaceable*)m_pStaticCResObject)->m_nAppearance;
+    BOOL bLoaded;
+    if (m_cAppearance == "")
+    {
+        BOOL bFound = g_pRules->m_p2DArrays->GetPlaceablesTable()->GetCExoStringEntry(nAppearance, "ModelName", &sModel);
+        bLoaded = bFound && m_cAnimBase.LoadModel(sModel, ANIMBASE_SLOT_MODEL);
+        m_cReference = sModel;
+    }
+    else
+    {
+        bLoaded = m_cAnimBase.LoadModel(m_cAppearance, ANIMBASE_SLOT_MODEL);
+        m_cReference = m_cAppearance;
+    }
+    if (bLoaded && LoadSurfaceMesh(m_cReference))
+    {
+        if (m_nState >= 0 && m_nState < GetFSM().m_nNumStates)
+        {
+            // Play the way to the state from the one before it
+            int nInput;
+            int nState = GetFSM().GetPrevState(m_nState, nInput);
+            if (nState != -1)
+            {
+                GetFSM().SetState(nState);
+                for (nState = GetFSM().Feed(nInput); nState != -1; nState = GetFSM().Feed(GetFSM().GetInputAuto()), nInput = GetFSM().GetInputAuto())
+                {
+                    float fTime = 0.0f;
+                    float fLength;
+                    m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetAnimation(GetFSM().GetStateTag(nState), &fTime, &fLength);
+                    if (fLength == -1.0f)
+                    {
+                        CExoString sLoop;
+                        sLoop.Format("%sloop", GetFSM().GetStateTag(nState));
+                        m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->GetAnimation(sLoop.CStr(), &fTime, &fLength);
+                    }
+                    if (fLength == -1.0f)
+                        continue;
+                    if (GetFSM().IsTransitional(nState))
+                    {
+                        m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->PlayAnimation(GetFSM().GetStateTag(nState), 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_OUT_OF_PLACE | Gob::ANIMATION_FLAG_QUEUE | Gob::ANIMATION_FLAG_FORCE_ANIMATE, fLength, -1.0f, NULL);
+                    }
+                    else if (m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->PlayAnimation(GetFSM().GetStateTag(nState), 1.0f, Gob::ANIMATION_FLAG_NO_LOOP | Gob::ANIMATION_FLAG_QUEUE, fLength, -1.0f, NULL) != 1)
+                    {
+                        CExoString sLoop;
+                        sLoop.Format("%sloop", GetFSM().GetStateTag(m_nState));
+                        m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->PlayAnimation(sLoop.CStr(), 1.0f, Gob::ANIMATION_FLAG_QUEUE, fLength, -1.0f, NULL);
+                    }
+                    m_bPowerUpsSpawned = m_nState == PLACEABLE_STATE_DESTROYED && m_bHasPowerUps;
+                }
+            }
+        }
+        if (m_pPlaceableMesh)
+            m_pPlaceableMesh->SetActiveMesh(m_nState);
+        if (GetPatch(m_nState))
+            g_pAppBase->GetCampaign()->GetActiveArea()->ApplyGridPatch(GetPatch(m_nState));
+        m_cAnimBase.AttachToScene(g_pAppBase->GetCampaign()->GetActiveArea()->GetScene());
+        m_pCdTree = new CCdTree();
+        m_pCdTree->BuildUnknown(GetAnimBase(), FALSE);
+        m_nNearestWalkTo = 1;
+        SetPosition(m_cPositional.m_vPosition);
+        m_cPositional.SetOrientation(m_cPositional.m_vOrientation);
+        m_cAnimBase.SetOrientation(m_cPositional.m_vOrientation);
+        m_pTransitionCallBack = m_cAnimBase.GetModel(ANIMBASE_SLOT_MODEL)->RegisterStringCallBack(AutoTransition, "*", this, 10.0f, true);
+        m_bSignalStateChange = false;
+    }
+    m_cSoundSource.PlayCue(&m_cStateSound, m_sSoundCue, m_nState, -1.0f, TRUE);
 }

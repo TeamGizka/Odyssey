@@ -270,7 +270,7 @@ public:
     CStyleDescriptor* GetMostPopularStyleDescriptor(int nType);
     int GetStyleIndexOfStyleID(unsigned long nStyleID);
     int CountGemsOfType(int);
-    int GetGemIdFromItemId(int);
+    CAmulet& GetAmulet() { return m_cAmulet; } int GetGemIdFromItemId(int);
     CGem* RemoveGemFromRepository(int nIndex);
     CGem* GetGemFromRepository(int nGemId);
     int GetIndexOfFirstGemFromRepository(int);

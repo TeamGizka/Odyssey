@@ -167,7 +167,7 @@ public:
     CArtPlaceable(); virtual ~CArtPlaceable();
 
     virtual void CreateStaticCResObject();
-    virtual BOOL LabelCanActivate(int bCanActivate); virtual void Hilite(); virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct); virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct); virtual void Deactivate(int bKeepActive); virtual void Unhilite(); virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects(); virtual CGameObject_Effects* GetCGameObject_Effects(); virtual const CExoLocString& GetFullName(); virtual CGameObject_AI* GetCGameObject_AI(); virtual BOOL HasCollisionVolume(); virtual CAnimBase* GetAnimBase(); virtual CResRef* GetScript(int nScript);
+    virtual BOOL LabelCanActivate(int bCanActivate); virtual void Hilite(); virtual BOOL Load(CResGFF* pRes, CResStruct* pStruct); virtual BOOL Save(CResGFF* pRes, CResStruct* pStruct); virtual void Deactivate(int bKeepActive); virtual void Unhilite(); virtual CGameObject_VisualEffects* GetCGameObject_VisualEffects(); virtual CGameObject_Effects* GetCGameObject_Effects(); virtual const CExoLocString& GetFullName(); virtual CGameObject_AI* GetCGameObject_AI(); virtual BOOL HasCollisionVolume(); virtual CAnimBase* GetAnimBase(); virtual CResRef* GetScript(int nScript); virtual void Update(); virtual void Activate(); virtual void EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVariantData cData, unsigned long nCalendarDay, unsigned long nTimeOfDay); virtual void CreateStaticFSM();
 
     static void RelinquishInput(); static CArtPlaceable* m_pInputPlaceable; static class CInputTypeManager* m_pInputType;
     void SetPosition(const Vector& vPosition);
@@ -178,9 +178,9 @@ public:
     const CExoString& GetState();
     const CExoString& GetPreviousState();
     const CExoString& GetUse(int bFirst);
-    int Use(char* sUse, unsigned long oidUser, int bForce);
+    int Use(char* sUse, unsigned long oidUser, bool bForce);
     void CastSpell(int nSpellId, Vector vSourcePosition, CObjectId oidTarget, int nEffect, int nEffectParameter);
-    CWalkToPoint* GetNearestWalkTo(Vector vPosition); BOOL LoadSurfaceMesh(const CResRef& cResRef); void HandleOnClick(); void HandleOnUse(); void AnimateCreature(CCreature* pCreature, int nUse); void CreateStaticFSM(); BOOL SameCombatArea(CArtPlaceable* pPlaceable); BOOL UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersect); BOOL GetDisableAutoUse();
+    CWalkToPoint* GetNearestWalkTo(Vector vPosition); BOOL LoadSurfaceMesh(const CResRef& cResRef); void HandleOnClick(); void HandleOnUse(); void AnimateCreature(CCreature* pCreature, int nUse); BOOL SameCombatArea(CArtPlaceable* pPlaceable); BOOL UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersect); BOOL GetDisableAutoUse();
     static void SpawnPowerUps(CAurObject* pObject, char* sEvent, void* pPlaceable, void* pUnused); static void AutoTransition(CAurObject* pObject, char* sEvent, void* pPlaceable, void* pUnused); CFSM& GetFSM() { return ((CResFSM*)m_pResArtPlaceable)->m_cFSM; }
     void SetLocked(BOOL bLocked) { m_bLocked = bLocked; }
     BOOL EvaluateLock(CObjectId oidOpener);
@@ -224,8 +224,8 @@ public:
     StringCallBack* m_pPowerUpCallBack;     // +1008
     StringCallBack* m_pTransitionCallBack;  // +1012
     int m_nNameFloaty;                      // +1016
-    CResRef m_cReserved1020;                // +1020, not named yet
-    CResRef m_cReserved1036;                // +1036, not named yet
+    CResRef m_cAppearance;                  // +1020, a model in place of the one of its row
+    CResRef m_cReference;                   // +1036, the model and the walk meshes in use
     CObjectId m_oidLastDamager;             // +1052
     CObjectId m_oidLastHostile;             // +1056
     CObjectId m_oidLastDisarmed;            // +1060
@@ -243,23 +243,23 @@ public:
     CObjectId m_oidLastLockedBy;            // +1140
     CObjectId m_oidLastUnlockedBy;          // +1144
     CObjectId m_oidOwner;                   // +1148
-    CExoString m_sReserved1152;             // +1152, not named yet
+    CExoString m_sSoundCue;                 // +1152
     CSoundCue m_cStateSound;                // +1164
     CExoLocString m_lsAreaTransition;       // +1256, the text of the area the placeable leads to
     CTriggerList* m_pTriggerList;           // +1276
     int m_bTransparent;                     // +1280
     int m_bBlocksLine;                      // +1284, a transparent placeable that stands in a tested line
     int m_bFlashOnSelected;                 // +1288
-    unsigned char m_pReserved1292[4];       // +1292, not named yet
+    bool m_bSignalStateChange;              // +1292, Use is to signal the state it ends in
     int m_nPreviousState;                   // +1296
     bool m_bHilited;                        // +1300
-    float m_fReserved1304;                  // +1304, not named yet
+    float m_fPowerUpTime;                   // +1304, the seconds until its items lie on the ground
     int m_bInUseRange;                      // +1308
-    Vector m_vReserved1312;                 // +1312, not named yet
-    int m_nReserved1324;                    // +1324, not named yet
+    Vector m_vGlowColor;                    // +1312
+    int m_nGlowDirection;                   // +1324
     class CGridPatch* m_pBackupPatch;       // +1328, what the hex grid costs while the patch is off
-    int m_nReserved1332;                    // +1332, not named yet
-    unsigned char m_pReserved1336[4];       // +1336, not named yet
+    int m_bAutoUsePending;                  // +1332, a door waits until nobody stands in it
+    float m_fAutoUseTime;                   // +1336
     CSoundCue m_cLockedSound;               // +1340
     float GetDefaultAlpha() { return m_fDefaultAlpha; } void StoreAlpha() { if (m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)) { m_fDefaultAlpha = m_cAnimBase.GetModel(ANIMBASE_MODEL_BODY)->GetModAlpha(); } } int m_bStatueEye;                       // +1432, the tag is j08p_righteye or j08p_lefteye
     float m_fDefaultAlpha;                  // +1436
