@@ -213,7 +213,7 @@ public:
     int ExportPlayer(CExoString& sFileName);
     void StopLastConversationVO(unsigned short nAnimation);
     int GetDialogShotConstraintMinLength();
-    CScriptVarTable* GetVarTable() { return &m_cVarTable; }
+    CScriptVarTable* GetVarTable() { return &m_cVarTable; } unsigned long GetActiveAreaIndex() { return m_oidActiveArea.GetIndex(); }
     unsigned int GetTotalCreatureCount()
     {
         unsigned int nArea = m_oidActiveArea.GetArea();

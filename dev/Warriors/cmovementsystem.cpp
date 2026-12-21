@@ -1,0 +1,428 @@
+///////////////////////////////////////////////////////////////////////////////
+//  cmovementsystem.cpp
+//
+//  Moves the objects of an area: the turn and speed limits of an object and
+//  the walls and creatures in its way.
+///////////////////////////////////////////////////////////////////////////////
+
+#include <math.h>
+#include "cmovementsystem.h"
+#include "cmovedata.h"
+#include "CCreature.h"
+#include "cappbase.h"
+#include "carea.h"
+#include "canimbase.h"
+#include "ccampaign.h"
+#include "ccollisionmesh.h"
+#include "cplayercreature.h"
+
+#define HEIGHT_NOT_FOUND            -9.0f
+#define MAX_MOVE_ATTEMPTS           5
+#define WALL_CLEARANCE              0.01f
+#define MAX_JITTER_ANGLE            135.0f
+#define SAFE_LOCATION_RADIUS        1000.0f
+#define LINE_START_BLOCKED          -5
+#define MOVE_INPUT_DEAD_ZONE        0.1f
+#define STATUS_NEAR_WALL            60
+#define AREA_ARENA                  81
+#define AREA_POP_BATTLE2            58
+
+// PC 0x0045CF30
+void CMovementSystem::GetResultingPositionAndVelocity(const Vector& vAcceleration, const Vector& vVelocity, Vector* pvPosition, Vector* pvVelocity, float fMaxVelocity, float fTime)
+{
+    *pvVelocity = vVelocity + vAcceleration * fTime;
+    *pvPosition += *pvVelocity * fTime;
+}
+
+// PC 0x0045CFC0
+void CMovementSystem::ApplyAcceleration_RK4(const Vector& vAcceleration, Vector* pvPosition, Vector* pvVelocity, float fMaxVelocity, float fTime)
+{
+    Vector vPosition = *pvPosition;
+    Vector vVelocity = *pvVelocity;
+    Vector vPosition1 = vVelocity * fTime;
+    Vector vVelocity1 = vAcceleration * fTime;
+    Vector vPosition2 = vVelocity1 + vPosition1 / 2.0f;
+    Vector vVelocity2 = vAcceleration * fTime;
+    Vector vPosition3 = vVelocity2 + vPosition2 / 2.0f;
+    Vector vVelocity3 = vAcceleration * fTime;
+    Vector vPosition4 = vVelocity3 + vPosition3;
+    Vector vVelocity4 = vAcceleration * fTime;
+    vPosition += vPosition1 / 6.0f + vPosition2 / 3.0f + vPosition3 / 3.0f + vPosition4 / 6.0f;
+    vVelocity += vVelocity1 / 6.0f + vVelocity2 / 3.0f + vVelocity3 / 3.0f + vVelocity4 / 6.0f;
+    *pvPosition = vPosition;
+    *pvVelocity = vVelocity;
+}
+
+// PC 0x0045D420
+float CMovementSystem::GetDegreesBetweenVectors(const Vector& vFirst, const Vector& vSecond)
+{
+    Vector vA = vFirst;
+    vA.FastNormalize();
+    Vector vB = vSecond;
+    vB.FastNormalize();
+    return radiandifference_fast(vA, vB) * RAD_TO_DEG;
+}
+
+// PC 0x0045D480
+Vector CMovementSystem::ApplySpinRate(const Vector& vCurrent, const Vector& vDesired, float fDegrees)
+{
+    Vector vResult;
+    if (fabs(GetDegreesBetweenVectors(vCurrent, vDesired)) <= fDegrees)
+    {
+        vResult = vDesired;
+    }
+    else
+    {
+        if (vDesired.m_fY * vCurrent.m_fX - vCurrent.m_fY * vDesired.m_fX < 0.0f)
+        {
+            fDegrees = -fDegrees;
+        }
+        vResult = Quaternion(zaxis, fDegrees * DEG_TO_RAD) * vCurrent;
+        vResult.Normalize();
+    }
+    return vResult;
+}
+
+// PC 0x0045D640
+BOOL CMovementSystem::IsStandingStill(CMoveData& cMoveData)
+{
+    return cMoveData.GetDesiredVelocity().IsZero();
+}
+
+// PC 0x0045D6B0
+Vector CMovementSystem::FindClosestPosition(CMoveData& cMoveData, const Vector& vDesired, int& bReached)
+{
+    if (cMoveData.m_nMoveFlags & MOVE_FLAG_NO_COLLISION)
+    {
+        bReached = TRUE;
+        return vDesired;
+    }
+
+    CWalkHitInfo cHitInfo;
+    Vector vStart = cMoveData.m_vPosition;
+    Vector vEnd = vDesired;
+    Vector vNormal(0.0f, 0.0f, 0.0f);
+    int bWalkable;
+    int bDrivable;
+
+    switch (cMoveData.GetNonBlockingMaterialMask())
+    {
+    case CWalkHitInfo::CHECK_DRIVABLE:
+        bWalkable = FALSE;
+        bDrivable = TRUE;
+        break;
+    case CWalkHitInfo::CHECK_ALL_MATERIALS:
+        bWalkable = FALSE;
+        bDrivable = FALSE;
+        break;
+    default:
+        bWalkable = TRUE;
+        bDrivable = FALSE;
+        break;
+    }
+    vStart.m_fZ = cMoveData.m_pArea->ComputeHeight(vStart, bWalkable, bDrivable);
+    if (vStart.m_fZ == HEIGHT_NOT_FOUND)
+    {
+        CWalkHitInfo cSafeHitInfo;
+        cSafeHitInfo.m_nCheckType = cMoveData.GetNonBlockingMaterialMask();
+        Vector vSafe(0.0f, 0.0f, 0.0f);
+        if (cMoveData.m_pArea && cMoveData.m_pArea->ComputeSafeLocation(vStart, SAFE_LOCATION_RADIUS, cMoveData.m_pPathInfo, FALSE, &vSafe, &cSafeHitInfo, TRUE, TRUE, TRUE))
+        {
+            bReached = FALSE;
+            vStart = vSafe;
+        }
+    }
+
+    BOOL bStartBlocked = FALSE;
+    BOOL bBlocked = FALSE;
+    CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(CObjectId(cMoveData.m_oidSelf));
+    if (pCreature)
+    {
+        pCreature->SetStatus(STATUS_NEAR_WALL, FALSE, -1, 2.0f);
+        pCreature->AsCPlayerCreature();
+    }
+
+    int nAttempt = 0;
+    while (TRUE)
+    {
+        cHitInfo.m_nFailureReason = 0;
+        cHitInfo.m_nIntersectionType = 0;
+        cHitInfo.m_nFace = -1;
+        cHitInfo.m_oidBlocker = 0xFFFFFFFF;
+        cHitInfo.m_fHitDistance = FLT_MAX;
+        cHitInfo.m_nCheckType = -1;
+        cHitInfo.m_nReserved100 = 0;
+        cHitInfo.m_nReserved104 = 0;
+        cHitInfo.m_bIgnoreHeight = TRUE;
+        cHitInfo.m_nCheckType = cMoveData.GetBlockingMaterialMask();
+        cHitInfo.m_nReserved104 = cMoveData.GetTestTriggers();
+        float fWidth = cMoveData.m_fPersonalSpace;
+        int nResult = cMoveData.m_pArea->TestDirectLine(vStart, vEnd, fWidth, cMoveData.m_fHeight, &cHitInfo, cMoveData.m_oidSelf, FALSE);
+        if (nResult == 1)
+        {
+            break;
+        }
+        bBlocked = TRUE;
+        if (cHitInfo.m_nFailureReason != CWalkHitInfo::FAILURE_BLOCKED)
+        {
+            vEnd = cMoveData.m_vPosition;
+            cMoveData.ClearJittering();
+            bReached = FALSE;
+            return cMoveData.m_vPosition;
+        }
+
+        Vector vMoved = vEnd;
+        Vector vHit = cHitInfo.m_vHitPosition;
+        vNormal.m_fX = cHitInfo.m_vNormal.m_fX;
+        vNormal.m_fY = cHitInfo.m_vNormal.m_fY;
+        vNormal.m_fZ = 0.0f;
+        vNormal.FastNormalize();
+        float fDepth = (vMoved.m_fY - vHit.m_fY) * vNormal.m_fY + (vMoved.m_fX - vHit.m_fX) * vNormal.m_fX + vNormal.m_fZ * 0.0f;
+        Vector vProjected(vMoved.m_fX - vNormal.m_fX * fDepth, vMoved.m_fY - vNormal.m_fY * fDepth, -(vNormal.m_fZ * fDepth));
+        if (nAttempt == 0)
+        {
+            float fStartWidth = cMoveData.m_fPersonalSpace;
+            if (cMoveData.m_pArea->TestDirectLine(vStart, vStart + xaxis * 0.001f, fStartWidth, cMoveData.m_fHeight, &cHitInfo, cMoveData.m_oidSelf, FALSE) != 1)
+            {
+                bStartBlocked = TRUE;
+            }
+        }
+        if (bStartBlocked)
+        {
+            float fClearance = cMoveData.m_fPersonalSpace + WALL_CLEARANCE;
+            Vector vNewStart(vNormal.m_fX * fClearance + vHit.m_fX, vNormal.m_fY * fClearance + vHit.m_fY, 0.0f);
+            vNewStart.m_fZ = cMoveData.m_pArea->ComputeHeight(vStart, bWalkable, bDrivable);
+            vStart = vNewStart;
+        }
+        float fOffset = cMoveData.m_fPersonalSpace;
+        if (nResult == LINE_START_BLOCKED)
+        {
+            fOffset = 0.0f;
+        }
+        vEnd = vProjected + vNormal * (fOffset + WALL_CLEARANCE);
+        vEnd.m_fZ = cMoveData.m_pArea->ComputeHeight(vEnd, bWalkable, bDrivable);
+        if (vEnd.m_fZ == HEIGHT_NOT_FOUND)
+        {
+            vEnd.m_fZ = vStart.m_fZ;
+        }
+        if (pCreature)
+        {
+            pCreature->SetStatus(STATUS_NEAR_WALL, TRUE, -1, 2.0f);
+        }
+        nAttempt++;
+        if (nAttempt >= MAX_MOVE_ATTEMPTS)
+        {
+            cMoveData.ClearJittering();
+            bReached = FALSE;
+            return cMoveData.m_vPosition;
+        }
+    }
+
+    vEnd.m_fZ = cMoveData.m_pArea->ComputeHeight(vEnd, bWalkable, bDrivable);
+    if (vEnd.m_fZ == HEIGHT_NOT_FOUND)
+    {
+        vEnd.m_fZ = vStart.m_fZ;
+    }
+    bReached = TRUE;
+    if (cMoveData.ShouldPreventJitter())
+    {
+        bool bDegenerate = false;
+        Vector vPreviousMovement = cMoveData.GetJitterPreviousMovement();
+        Vector vMovement = vEnd - cMoveData.GetPosition();
+        float fAngle = radiandifference(vPreviousMovement, vMovement, &bDegenerate, 0.01f);
+        if (!bDegenerate && fabs(fAngle * RAD_TO_DEG) > MAX_JITTER_ANGLE)
+        {
+            Vector vDesiredMovement = vDesired - cMoveData.GetPosition();
+            Vector vPreviousDesired = cMoveData.GetJitterPreviousDesiredMovement();
+            vMovement.Normalize();
+            vDesiredMovement = vMovement * (vDesiredMovement * vMovement);
+            vPreviousDesired = vMovement * (vPreviousDesired * vMovement);
+            fAngle = radiandifference(vDesiredMovement, vPreviousDesired, &bDegenerate, 0.01f);
+            if (!bDegenerate && fabs(fAngle) <= HALF_PI)
+            {
+                vEnd = cMoveData.m_vPosition;
+                cMoveData.SetJittering(cMoveData.GetJitterPreviousMovement(), cMoveData.GetJitterPreviousDesiredMovement(), cMoveData.GetJitterFrameCount() + 1);
+                bReached = FALSE;
+                return vEnd;
+            }
+        }
+    }
+    if (bBlocked)
+    {
+        cMoveData.SetJittering(vEnd - cMoveData.GetPosition(), vDesired - cMoveData.GetPosition(), 0);
+    }
+    else
+    {
+        cMoveData.ClearJittering();
+    }
+    return vEnd;
+}
+
+// PC 0x0045E070
+Vector CMovementSystem::ModifyOrientation(CMoveData& cMoveData)
+{
+    Vector vOrientation;
+    if (cMoveData.m_nMoveFlags & MOVE_FLAG_INSTANT_TURN)
+    {
+        vOrientation = cMoveData.GetDesiredOrientation();
+    }
+    else if (equal(cMoveData.GetOrientation(), cMoveData.GetDesiredOrientation()))
+    {
+        vOrientation = cMoveData.GetDesiredOrientation();
+    }
+    else
+    {
+        float fDegrees = cMoveData.m_fSpinRate * cMoveData.m_fTime;
+        vOrientation = ApplySpinRate(cMoveData.GetOrientation(), cMoveData.GetDesiredOrientation(), fDegrees);
+    }
+    return vOrientation;
+}
+
+// PC 0x0045E150
+Vector CMovementSystem::ModifyVelocity(CMoveData& cMoveData)
+{
+    Vector vVelocity;
+    if (equal(cMoveData.GetVelocity(), Vector(0.0f, 0.0f, 0.0f)))
+    {
+        vVelocity = cMoveData.GetDesiredVelocity();
+    }
+    else if (equal(cMoveData.GetDesiredVelocity(), Vector(0.0f, 0.0f, 0.0f)))
+    {
+        vVelocity = cMoveData.GetDesiredVelocity();
+    }
+    else if (cMoveData.m_nMoveFlags & MOVE_FLAG_INSTANT_TURN)
+    {
+        vVelocity = cMoveData.GetDesiredVelocity();
+    }
+    else
+    {
+        float fDegrees = cMoveData.m_fSpinRate * cMoveData.m_fTime;
+        vVelocity = ApplySpinRate(cMoveData.GetVelocity(), cMoveData.GetDesiredVelocity(), fDegrees);
+    }
+    float fSpeed = magnitude(vVelocity);
+    if (fSpeed > cMoveData.m_fMaxVelocity)
+    {
+        vVelocity *= cMoveData.m_fMaxVelocity / fSpeed;
+    }
+    return vVelocity;
+}
+
+// PC 0x0045E300
+int CMovementSystem::MoveExplore(CMoveData& cMoveData)
+{
+    int bReached;
+
+    if (cMoveData.UseOwnRules())
+    {
+        return TRUE;
+    }
+    if (IsStandingStill(cMoveData))
+    {
+        cMoveData.SetDesiredVelocity(Vector(0.0f, 0.0f, 0.0f));
+    }
+
+    Vector vFacing(0.0f, 0.0f, 0.0f);
+    CMoveDataCreature cCreatureData(NULL);
+    if (cMoveData.IsCMoveDataCreature())
+    {
+        memcpy(&cCreatureData, &cMoveData, sizeof(CMoveDataCreature));
+        if (cCreatureData.m_pCreature->AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
+        {
+            vFacing = cCreatureData.m_vDesiredOrientation;
+            float fYaw = Yaw(vFacing);
+            float fPitch = Pitch(vFacing);
+            if (fabs(cCreatureData.m_vInputDirection.m_fY) >= MOVE_INPUT_DEAD_ZONE)
+            {
+                float fCosine = cCreatureData.m_vInputDirection * yaxis;
+                fCosine = fCosine < -1.0f ? -1.0f : (fCosine > 1.0f ? 1.0f : fCosine);
+                float fAngle = (float)acos(fCosine);
+                if (cCreatureData.m_vInputDirection.m_fX >= MOVE_INPUT_DEAD_ZONE)
+                {
+                    fYaw = fYaw - fAngle * RAD_TO_DEG;
+                }
+                else if (cCreatureData.m_vInputDirection.m_fX <= -MOVE_INPUT_DEAD_ZONE || (cCreatureData.m_vInputDirection.m_fY != 0.0f && cCreatureData.m_pCreature->AsCPlayerCreature()->m_nCombatState))
+                {
+                    fYaw = fAngle * RAD_TO_DEG + fYaw;
+                }
+            }
+            Quaternion qFacing = YawPitchRoll(fYaw, fPitch, 0.0f);
+            vFacing = qFacing * yaxis;
+        }
+    }
+
+    Vector vOrientation = ModifyOrientation(cMoveData);
+    Vector vVelocity = cMoveData.m_vVelocity;
+    Vector vNewVelocity = ModifyVelocity(cMoveData);
+    Vector vNewPosition = cMoveData.m_vPosition;
+    float fSpeed = magnitude(cMoveData.m_vVelocity);
+    if (magnitude(cMoveData.m_vDesiredVelocity) - fSpeed > cMoveData.m_fAcceleration)
+    {
+        float fAcceleration = cMoveData.m_fAcceleration;
+        Vector vAcceleration = vNewVelocity * (fAcceleration / fastmag(vNewVelocity));
+        if (cMoveData.m_bUseRungeKutta)
+        {
+            ApplyAcceleration_RK4(vAcceleration, &vNewPosition, &vNewVelocity, cMoveData.m_fMaxVelocity, cMoveData.m_fTime);
+        }
+        else
+        {
+            GetResultingPositionAndVelocity(vAcceleration, vVelocity, &vNewPosition, &vNewVelocity, cMoveData.m_fMaxVelocity, cMoveData.m_fTime);
+        }
+    }
+    else
+    {
+        vNewPosition += vNewVelocity * cMoveData.m_fTime;
+    }
+
+    Vector vPosition(0.0f, 0.0f, 0.0f);
+    if (equal(vNewPosition, cMoveData.GetPosition()))
+    {
+        vPosition = vNewPosition;
+        vNewVelocity = Vector(0.0f, 0.0f, 0.0f);
+        bReached = TRUE;
+    }
+    else
+    {
+        vPosition = FindClosestPosition(cMoveData, vNewPosition, bReached);
+        vNewVelocity = (vPosition - cMoveData.GetPosition()) / cMoveData.m_fTime;
+    }
+    cMoveData.ApplyNewValuesToObject(vPosition, vOrientation, vNewVelocity);
+    if (cMoveData.IsCMoveDataCreature() && cCreatureData.m_pCreature && cCreatureData.m_pCreature->AsCPlayerCreature())
+    {
+        CCampaign* pCampaign = g_pAppBase->GetCampaign();
+        unsigned long nArea = pCampaign->GetActiveAreaIndex();
+        CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
+        if (CObjectId(cMoveData.m_oidSelf).m_nId != pPlayer->m_oidSelf.m_nId || cMoveData.m_nCombatState != 1 || g_pAppBase->GetCampaign()->GetPlayerCreature()->GetMainCombatTarget() != CObjectId::INVALID_ID || (nArea != AREA_ARENA && (nArea != AREA_POP_BATTLE2 || !g_pAppBase->m_bIsInPOPBattle2)))
+        {
+            cCreatureData.m_pCreature->AsCPlayerCreature()->GetAnimBase()->SetOrientation(vFacing);
+        }
+    }
+    return bReached;
+}
+
+// PC 0x0045E9F0
+int CMovementSystem::Move(CMoveData& cMoveData)
+{
+    if (cMoveData.CheckPositionOnly())
+    {
+        if (cMoveData.m_pArea)
+        {
+            int bReached;
+            Vector vPosition;
+            vPosition = FindClosestPosition(cMoveData, cMoveData.GetDesiredPosition(), bReached);
+            cMoveData.ApplyNewValuesToObject(vPosition, cMoveData.GetOrientation(), cMoveData.GetVelocity());
+            return bReached;
+        }
+    }
+    else if ((cMoveData.m_nMoveFlags & MOVE_FLAG_FORCED) || cMoveData.m_bValid)
+    {
+        if (cMoveData.m_nCombatState == 1)
+        {
+            return MoveExplore(cMoveData);
+        }
+        else if (cMoveData.m_nCombatState == 0)
+        {
+            return MoveExplore(cMoveData);
+        }
+    }
+    return FALSE;
+}

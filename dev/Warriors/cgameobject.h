@@ -238,7 +238,7 @@ public:
     unsigned long GetDelayedConversation() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_oidDelayedConversation.m_nId; } return CObjectId::INVALID_ID; }
     CResRef GetConversationResRef() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_cConversation; } return CResRef(""); }
     int GetConversationOneLiner() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->m_bConversationOneLiner; } return TRUE; }
-    void ClearAllActions() { if (GetCGameObject_AI()) { GetCGameObject_AI()->ClearAllActions(); } }
+    unsigned long GetLockOnTarget() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->GetLockOnTarget().m_nId; } return 0xFFFFFFFF; } void ClearAllActions() { if (GetCGameObject_AI()) { GetCGameObject_AI()->ClearAllActions(); } }
     BOOL StartConversation(unsigned long oidTarget, const CResRef& cDialog, int bPrivate, int bOneLiner) { if (!GetCGameObject_AI()) { return FALSE; } return GetCGameObject_AI()->StartConversation(oidTarget, cDialog, bPrivate, bOneLiner); }
     void SetLockOrientationToObject(unsigned long oidTarget) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetLockOrientationToObject(oidTarget); } }
     void DisplayFloatingText(const CExoLocString& sText, unsigned long nColor, unsigned char nType, const CExoString& sSound, int bQueue, float& fDuration, int nParam1, int nParam2, int nParam3, int nParam4, int nParam5) { if (GetCGameObject_AI()) { GetCGameObject_AI()->DisplayFloatingText(sText, nColor, nType, sSound, bQueue, fDuration, nParam1, nParam2, nParam3, nParam4, nParam5); } }

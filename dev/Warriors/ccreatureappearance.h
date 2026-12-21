@@ -35,14 +35,15 @@ public:
     CResRef m_cSkeleton;                    // +20
     unsigned char m_pReserved36[4];         // +36, not named yet
     int m_nSkeletonRow;                     // +40, the row of the bone names
-    unsigned char m_pReserved44[8];         // +44, not named yet
+    unsigned char m_pReserved44[4];         // +44, not named yet
+    float m_fRunAcceleration;               // +48
     float m_fRunSpeed;                      // +52
     unsigned char m_pReserved56[8];         // +56, not named yet
     float m_fCombatSlowSpeed;               // +64
     float m_fWalkSpeed;                     // +68
     float m_fInjuredSpeed;                  // +72
     float m_fCombatRunSpeed;                // +76
-    int m_nReserved80;                      // +80, not named yet
+    int m_nSpinRate;                        // +80, degrees a second
     int m_bNoCombatWalk;                    // +84
     unsigned long m_nAnimModFlags;          // +88
     unsigned long m_nAnimGroupsBlocked;     // +92

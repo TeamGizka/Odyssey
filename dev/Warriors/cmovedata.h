@@ -47,6 +47,12 @@ public:
     virtual void SetJittering(const Vector& vMovement, const Vector& vDesiredMovement, int nFrameCount) {}
 
     BOOL ClearData();
+    Vector GetOrientation() { return m_vOrientation; }
+    Vector GetDesiredOrientation() { return m_vDesiredOrientation; }
+    Vector GetPosition() { return m_vPosition; }
+    Vector GetDesiredPosition() { return m_vDesiredPosition; }
+    Vector GetVelocity() { return m_vVelocity; }
+    Vector GetDesiredVelocity() { return m_vDesiredVelocity; }
 
     int m_bValid;                           // +4
     CArea* m_pArea;                         // +8
