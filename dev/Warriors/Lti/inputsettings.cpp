@@ -106,7 +106,7 @@ static const int s_anActionStrRefs[NUM_KEY_ACTIONS][NUM_KEY_SETTINGS] =
 };
 
 // What the known controllers start with.
-static const JoystickInfo s_aJoysticks[NUM_JOYSTICKS] =
+extern const JoystickInfo g_aJoysticks[NUM_JOYSTICKS] =
 {
     { "Unknown Controller",
       { 0, 4, 8, 20, 58, 59, 32, 32, 32, 32, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57 } },
@@ -339,10 +339,10 @@ static const char* s_aszButtonNames[NUM_BUTTON_NAMES] =
     "Right Button", "Left Trigger", "Right Trigger", "Left Stick", "Right Stick", "Back", "Start",
     "ESC", "MOUSE", "ENTER", "T1", "T2", "T3", "T4",
 };
-// The controller in use, a row of s_aJoysticks.
-static int s_nJoystick = -1;
+// The controller in use, a row of g_aJoysticks.
+int g_nJoystick = -1;
 // The two triggers of the controller share one axis.
-static bool s_bSharedTriggers;
+bool g_bSharedTriggers;
 
 // The offset in DIJOYSTATE of a setting read from the file.
 static __forceinline int StrToDIJ(const char* szSetting)
@@ -357,6 +357,10 @@ static __forceinline int StrToDIJ(const char* szSetting)
             return s_anJoystickOffsets[i];
     }
     return -1;
+}
+
+InputSettings::~InputSettings()
+{
 }
 
 // PC 0x00594170
@@ -479,11 +483,11 @@ const char* InputSettings::GetJoystickSettingName(int nAction)
 {
     if (nAction >= 0 && nAction < NUM_JOYSTICK_ACTIONS && m_anJoystick[nAction] >= 0)
     {
-        if (s_nJoystick != -1)
+        if (g_nJoystick != -1)
         {
             int nName = GetDIJtoSTR(m_anJoystick[nAction]);
-            if (stricmp("", s_aszJoystickButtonNames[s_nJoystick][nName]) != 0)
-                return s_aszJoystickButtonNames[s_nJoystick][nName];
+            if (stricmp("", s_aszJoystickButtonNames[g_nJoystick][nName]) != 0)
+                return s_aszJoystickButtonNames[g_nJoystick][nName];
             return m_aszButtonNames[GetDIJtoSTR(m_anJoystick[nAction])];
         }
         return m_aszButtonNames[GetDIJtoSTR(m_anJoystick[nAction])];
@@ -504,10 +508,10 @@ int InputSettings::GetDefaultJoystickSetting(int nAction)
 {
     for (int i = 0; i < NUM_JOYSTICKS; i++)
     {
-        if (stricmp(m_szJoystick, s_aJoysticks[i].m_szName) == 0)
-            return s_aJoysticks[i].m_anSettings[nAction];
+        if (stricmp(m_szJoystick, g_aJoysticks[i].m_szName) == 0)
+            return g_aJoysticks[i].m_anSettings[nAction];
     }
-    return s_aJoysticks[0].m_anSettings[nAction];
+    return g_aJoysticks[0].m_anSettings[nAction];
 }
 
 // PC 0x00594670
@@ -521,7 +525,7 @@ void InputSettings::UpdateKeyState(unsigned char* pState)
 // PC 0x005946B0
 void InputSettings::UpdateJoyState(DIJOYSTATE* pState)
 {
-    if (s_bSharedTriggers)
+    if (g_bSharedTriggers)
     {
         if (pState->lZ > 100)
             pState->rgbButtons[10] = 0x80;
@@ -809,22 +813,22 @@ KeyFound:
 // PC 0x00595340
 void InputSettings::LoadJoystick(char* szJoystick)
 {
-    s_nJoystick = 0;
+    g_nJoystick = 0;
     for (int i = 0; i < NUM_JOYSTICKS; i++)
     {
-        if (stricmp(s_aJoysticks[i].m_szName, szJoystick) == 0)
+        if (stricmp(g_aJoysticks[i].m_szName, szJoystick) == 0)
         {
-            s_nJoystick = i;
+            g_nJoystick = i;
             break;
         }
     }
-    if (s_nJoystick == JOYSTICK_XBOX360 || s_nJoystick == JOYSTICK_XBOX360_B)
-        s_bSharedTriggers = true;
+    if (g_nJoystick == JOYSTICK_XBOX360 || g_nJoystick == JOYSTICK_XBOX360_B)
+        g_bSharedTriggers = true;
     strcpy(m_szJoystick, szJoystick);
     for (int nAction = 0; nAction < NUM_JOYSTICK_ACTIONS; nAction++)
     {
         char* szSetting = SettingsSerializer::GetSetting(szJoystick, s_aszJoystickActions[nAction],
-                                                         s_aszJoystickSettings[GetDIJtoSTR(s_aJoysticks[s_nJoystick].m_anSettings[nAction])],
+                                                         s_aszJoystickSettings[GetDIJtoSTR(g_aJoysticks[g_nJoystick].m_anSettings[nAction])],
                                                          false, false);
         m_anJoystick[nAction] = StrToDIJ(szSetting);
     }
