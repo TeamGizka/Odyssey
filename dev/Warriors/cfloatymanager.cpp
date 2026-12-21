@@ -41,13 +41,13 @@ CFloatyStorageElement* CFloatyManager::GetElementManaged(unsigned int nElement, 
 BOOL CFloatyManager::ResolveFloatyDisplayed(const CObjectId& oidSource, const CObjectId& oidTarget)
 {
     BOOL bDisplayed = FALSE;
-    int nFeedback = g_pAppBase->m_pGameOptions->m_nReserved188;
+    int nFeedback = g_pAppBase->GetGameOptions()->m_nReserved188;
     if (nFeedback != FLOATY_FEEDBACK_NONE)
     {
-        CCreature* pCreature = g_pAppBase->m_pCampaign->GetCreature(oidSource);
+        CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(oidSource);
         if (pCreature)
         {
-            CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
             if (oidSource == pPlayer->m_oidSelf || oidTarget == pPlayer->m_oidSelf)
             {
                 return TRUE;
@@ -234,7 +234,7 @@ void CFloatyManager::CreateFloatyTextFireAndForget(CGameObject* pObject, int nTy
 unsigned int CFloatyManager::CreateFloatyTextManaged(CGameObject* pObject, int nType, int nStrRef)
 {
     STR_RES strRes;
-    g_pExoBase->m_pTlkTable->Fetch(nStrRef, strRes, pObject ? pObject->GetGender() : 0, FALSE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, pObject ? pObject->GetGender() : 0, FALSE, TRUE);
     return CreateFloatyTextManaged(pObject, nType, strRes.m_sString);
 }
 
@@ -242,6 +242,6 @@ unsigned int CFloatyManager::CreateFloatyTextManaged(CGameObject* pObject, int n
 void CFloatyManager::CreateFloatyTextFireAndForget(CGameObject* pObject, int nType, int nStrRef)
 {
     STR_RES strRes;
-    g_pExoBase->m_pTlkTable->Fetch(nStrRef, strRes, pObject ? pObject->GetGender() : 0, FALSE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, pObject ? pObject->GetGender() : 0, FALSE, TRUE);
     CreateFloatyTextFireAndForget(pObject, nType, strRes.m_sString);
 }

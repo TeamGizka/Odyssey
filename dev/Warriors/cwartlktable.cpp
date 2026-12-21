@@ -101,11 +101,11 @@ const char* CWarTlkTable::GetAreaName()
 {
     if (g_pAppBase->m_pCampaign == NULL)
         return NULL;
-    if (g_pAppBase->m_pCampaign->GetActiveArea() == NULL)
+    if (g_pAppBase->GetCampaign()->GetActiveArea() == NULL)
         return NULL;
-    if (g_pAppBase->m_pCampaign->GetActiveArea()->GetTag() == NULL)
+    if (g_pAppBase->GetCampaign()->GetActiveArea()->GetTag() == NULL)
         return NULL;
-    return g_pAppBase->m_pCampaign->GetActiveArea()->GetTag().CStr();
+    return g_pAppBase->GetCampaign()->GetActiveArea()->GetTag().CStr();
 }
 
 // PC 0x00473570
@@ -113,9 +113,9 @@ unsigned int CWarTlkTable::GetAreaId()
 {
     if (g_pAppBase->m_pCampaign == NULL)
         return (unsigned int)-1;
-    if (g_pAppBase->m_pCampaign->GetActiveArea() == NULL)
+    if (g_pAppBase->GetCampaign()->GetActiveArea() == NULL)
         return (unsigned int)-1;
-    return g_pAppBase->m_pCampaign->m_oidActiveArea.GetIndex();
+    return g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex();
 }
 
 //
@@ -291,7 +291,7 @@ void CWarTlkTable::GetTokenValue(const CTlkTableToken& cTlkTableToken, CExoStrin
     STR_RES strKey;
     char szKey[32];
 
-    m_pObject = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
     switch (cTlkTableToken.m_nActionCode)
     {
     case TOKEN_ACTION_STRREF:

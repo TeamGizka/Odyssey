@@ -26,7 +26,7 @@ int CAmpEffect::Create(const CResRef& cResRef, float fBlendTime)
     unsigned char nGreen[AMP_CURVE_SIZE];
     unsigned char nBlue[AMP_CURVE_SIZE];
 
-    if (!g_pAppBase->m_pCampaign || !g_pAppBase->m_pCampaign->GetActiveArea())
+    if (!g_pAppBase->m_pCampaign || !g_pAppBase->GetCampaign()->GetActiveArea())
     {
         return FALSE;
     }
@@ -36,7 +36,7 @@ int CAmpEffect::Create(const CResRef& cResRef, float fBlendTime)
     }
     if (m_nNumEffects >= AMPEFFECT_MAX_EFFECTS - 1)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CAmpEffect::Create(): Stack Overflow");
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CAmpEffect::Create(): Stack Overflow");
         return FALSE;
     }
 
@@ -45,7 +45,7 @@ int CAmpEffect::Create(const CResRef& cResRef, float fBlendTime)
     {
         m_fBlendTimes[m_nNumEffects] = fBlendTime;
         m_cResRefs[m_nNumEffects++] = cResRef;
-        g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetRenderOptions()->SetBrightenEnabled(true);
+        g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetRenderOptions()->SetBrightenEnabled(true);
         D3DRender::SetBrightenCurves(nRed, nGreen, nBlue, fBlendTime);
         RemoveInterpNode();
     }

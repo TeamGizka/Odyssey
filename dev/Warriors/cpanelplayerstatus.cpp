@@ -146,7 +146,7 @@ void CPanelPlayerStatus::AddStandardStatus(ePlayerStatus nStatus, float fDuratio
     pData->m_nAmount = nAmount;
     if (fDuration > 0.0f)
     {
-        pData->m_nExpireTime = g_pAppBase->m_pPauseTimer->GetSnapshotTime() + (unsigned __int64)(fDuration * 1000000.0f);
+        pData->m_nExpireTime = g_pAppBase->GetPauseTimer()->GetSnapshotTime() + (unsigned __int64)(fDuration * 1000000.0f);
     }
     else
     {
@@ -260,7 +260,7 @@ void CPanelPlayerStatus::AddStatus(ePlayerStatus nStatus, float fDuration, int n
     }
     else if (nStatus == PLAYER_STATUS_LEVEL_UP)
     {
-        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer != NULL && !pPlayer->m_bLevelUpDisabled)
         {
             AddStandardStatus(PLAYER_STATUS_LEVEL_UP, fDuration, nValue, szIcon, nAmount);
@@ -321,7 +321,7 @@ void CPanelPlayerStatus::RemoveStatus(ePlayerStatus nStatus)
 // PC 0x0057FB20
 void CPanelPlayerStatus::Draw(float fElapsed)
 {
-    UpdateListToTime(g_pAppBase->m_pPauseTimer->GetSnapshotTime());
+    UpdateListToTime(g_pAppBase->GetPauseTimer()->GetSnapshotTime());
     if (m_nRepositionFrom < PLAYER_STATUS_NO_REPOSITION)
     {
         RepositionLabels(m_nRepositionFrom);

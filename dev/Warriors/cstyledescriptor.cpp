@@ -88,14 +88,14 @@ void CStyleDescriptorSimple::Init(unsigned int nStyle, unsigned char nLevel, uns
     m_fRangeMod = 1.0f;
     m_fAreaMod = 1.0f;
     m_bFirstLoad = TRUE;
-    m_nNameStrRef = g_pAppBase->m_pCombat->GetStyleNameStrRef(nStyle);
-    m_nDescriptionStrRef = g_pAppBase->m_pCombat->GetStyleDescriptionStrRef(nStyle);
-    m_sIcon = g_pAppBase->m_pCombat->GetStyleIcon(nStyle).GetResRefStr();
-    m_nDuration = g_pAppBase->m_pCombat->GetStyleDuration(nStyle);
-    m_fHealSpeed = g_pAppBase->m_pCombat->GetStyleHealRate(nStyle);
-    m_fChiHealCost = g_pAppBase->m_pCombat->GetStyleChiHealCost(nStyle);
-    m_nWeaponCount = g_pAppBase->m_pCombat->GetStyleWeaponCount(nStyle);
-    m_sWeapon = g_pAppBase->m_pCombat->GetStyleWeapon(nStyle).GetResRefStr();
+    m_nNameStrRef = g_pAppBase->GetCombat()->GetStyleNameStrRef(nStyle);
+    m_nDescriptionStrRef = g_pAppBase->GetCombat()->GetStyleDescriptionStrRef(nStyle);
+    m_sIcon = g_pAppBase->GetCombat()->GetStyleIcon(nStyle).GetResRefStr();
+    m_nDuration = g_pAppBase->GetCombat()->GetStyleDuration(nStyle);
+    m_fHealSpeed = g_pAppBase->GetCombat()->GetStyleHealRate(nStyle);
+    m_fChiHealCost = g_pAppBase->GetCombat()->GetStyleChiHealCost(nStyle);
+    m_nWeaponCount = g_pAppBase->GetCombat()->GetStyleWeaponCount(nStyle);
+    m_sWeapon = g_pAppBase->GetCombat()->GetStyleWeapon(nStyle).GetResRefStr();
 }
 
 // PC 0x0046B820
@@ -1134,16 +1134,16 @@ BOOL CStyleDescriptor::Load(CResGFF* pRes, CResStruct* pStruct)
     bSuccess &= CStyleDescriptorSimple::Load(pRes, pStruct);
     if (m_bFirstLoad)
     {
-        m_nNameStrRef = g_pAppBase->m_pCombat->GetStyleNameStrRef(m_nStyle);
-        m_nDescriptionStrRef = g_pAppBase->m_pCombat->GetStyleDescriptionStrRef(m_nStyle);
-        m_sIcon = g_pAppBase->m_pCombat->GetStyleIcon(m_nStyle).GetResRefStr();
-        m_nDuration = g_pAppBase->m_pCombat->GetStyleDuration(m_nStyle);
-        m_fHealSpeed = g_pAppBase->m_pCombat->GetStyleHealRate(m_nStyle);
-        m_fChiHealCost = g_pAppBase->m_pCombat->GetStyleChiHealCost(m_nStyle);
-        m_nWeaponCount = g_pAppBase->m_pCombat->GetStyleWeaponCount(m_nStyle);
-        m_sWeapon = g_pAppBase->m_pCombat->GetStyleWeapon(m_nStyle).GetResRefStr();
-        m_nSecondaryWeaponCount = g_pAppBase->m_pCombat->GetStyleSecondaryWeaponCount(m_nStyle);
-        m_sSecondaryWeapon = g_pAppBase->m_pCombat->GetStyleSecondaryWeapon(m_nStyle).GetResRefStr();
+        m_nNameStrRef = g_pAppBase->GetCombat()->GetStyleNameStrRef(m_nStyle);
+        m_nDescriptionStrRef = g_pAppBase->GetCombat()->GetStyleDescriptionStrRef(m_nStyle);
+        m_sIcon = g_pAppBase->GetCombat()->GetStyleIcon(m_nStyle).GetResRefStr();
+        m_nDuration = g_pAppBase->GetCombat()->GetStyleDuration(m_nStyle);
+        m_fHealSpeed = g_pAppBase->GetCombat()->GetStyleHealRate(m_nStyle);
+        m_fChiHealCost = g_pAppBase->GetCombat()->GetStyleChiHealCost(m_nStyle);
+        m_nWeaponCount = g_pAppBase->GetCombat()->GetStyleWeaponCount(m_nStyle);
+        m_sWeapon = g_pAppBase->GetCombat()->GetStyleWeapon(m_nStyle).GetResRefStr();
+        m_nSecondaryWeaponCount = g_pAppBase->GetCombat()->GetStyleSecondaryWeaponCount(m_nStyle);
+        m_sSecondaryWeapon = g_pAppBase->GetCombat()->GetStyleSecondaryWeapon(m_nStyle).GetResRefStr();
     }
     bSuccess &= LoadWeaponDefinition();
 
@@ -1220,10 +1220,10 @@ BOOL CStyleDescriptor::Init(unsigned int nStyle, unsigned char nLevel, unsigned 
             ModStat(STYLESTAT_RESISTANCE + nColumn - 1, fAmount, TRUE);
         }
     }
-    m_nWeaponCount = g_pAppBase->m_pCombat->GetStyleWeaponCount(nStyle);
-    m_sWeapon = g_pAppBase->m_pCombat->GetStyleWeapon(nStyle).GetResRefStr();
-    m_nSecondaryWeaponCount = g_pAppBase->m_pCombat->GetStyleSecondaryWeaponCount(nStyle);
-    m_sSecondaryWeapon = g_pAppBase->m_pCombat->GetStyleSecondaryWeapon(nStyle).GetResRefStr();
+    m_nWeaponCount = g_pAppBase->GetCombat()->GetStyleWeaponCount(nStyle);
+    m_sWeapon = g_pAppBase->GetCombat()->GetStyleWeapon(nStyle).GetResRefStr();
+    m_nSecondaryWeaponCount = g_pAppBase->GetCombat()->GetStyleSecondaryWeaponCount(nStyle);
+    m_sSecondaryWeapon = g_pAppBase->GetCombat()->GetStyleSecondaryWeapon(nStyle).GetResRefStr();
     if (!LoadWeaponDefinition())
     {
         return FALSE;

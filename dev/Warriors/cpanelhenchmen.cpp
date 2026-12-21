@@ -300,7 +300,7 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
             int nCombatMode = pPlayer->GetHenchmanCombatMode(nHenchman);
             C2DA* pModes = g_pRules->m_p2DArrays->Get2DA(TWODA_COMBATMODES);
             int nTitle = pModes->GetINTEntry(nCombatMode, HENCHMEN_MODES_TITLE);
-            CExoString sMode = g_pAppBase->m_pTlkTable->GetSimpleString(STRREF_TACTIC, TRUE, FALSE) + g_pAppBase->m_pTlkTable->GetSimpleString(nTitle, TRUE, FALSE);
+            CExoString sMode = g_pAppBase->GetTlkTable()->GetSimpleString(STRREF_TACTIC, TRUE, FALSE) + g_pAppBase->GetTlkTable()->GetSimpleString(nTitle, TRUE, FALSE);
             m_lblMode.m_bEnabled = TRUE;
             m_lblMode.m_cText.m_cParams.SetText(sMode);
         }
@@ -494,7 +494,7 @@ CPanelHenchmen::CPanelHenchmen(CManagerWarriors* pManager)
     m_btnSupport.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelHenchmen::OnHenchModeChange);
     m_btnSupport.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelHenchmen::OnEnter);
     InitControl(m_btnBack, "ButtonBack", TRUE);
-    if (g_pAppBase->m_pGuiManager->m_bGameSceneSaved)
+    if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
     {
         CGuiButton* pButton = m_btnBack.AsButton();
         pButton->m_cText.m_cParams.SetStrRef(STRREF_EXIT);

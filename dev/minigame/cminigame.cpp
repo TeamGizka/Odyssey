@@ -69,7 +69,7 @@ float g_fMiniGameShipSpeedIncrement = 0.0f;
 static float s_fFadeTime = 0.0f;
 static float s_fEndDelay = 0.0f;
 
-#define MG_LOADING_SCREEN               ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))
+#define MG_LOADING_SCREEN               ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))
 
 // PC 0x006831F0
 CMiniGame::CMiniGame()
@@ -178,7 +178,7 @@ void CMiniGame::HandleInputEvent(const CActionTrigger** ppTriggers)
             CManagerWarriors* pGuiManager = g_pAppBase->m_pGuiManager;
 
             pGuiManager->GetPanel(PANEL_PAUSED)->SetVisible(FALSE);
-            g_pAppBase->m_pGuiManager->NewPanel(PANEL_OPTIONS, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
         }
         else if (ppTriggers[0][MGACTION_PAUSE].m_nState == TRIGGER_PRESSED)
         {
@@ -271,7 +271,7 @@ void CMiniGame::HandleInputEvent(const CActionTrigger** ppTriggers)
 
                 if (ppTriggers[nPlayer][MGACTION_OPTIONS].m_nState == TRIGGER_PRESSED)
                 {
-                    g_pAppBase->m_pGuiManager->NewPanel(PANEL_OPTIONS, 0);
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
                 }
             }
         }
@@ -392,7 +392,7 @@ void CMiniGame::Go(int nMission, int nMissionGroup, int nWeapon1, int nWeapon2, 
         g_pAppBase->m_cXbInput.SetActiveGamepad(nGamepad, 1);
     }
 
-    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_RESERVED62);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_RESERVED62);
     m_pCamera->SetBehavior(new CBehaviourCamera(m_pCamera->AsCAurObject()), true);
     MG_LOADING_SCREEN->IncrementStep();
     UpdateScreen(FALSE, TRUE);
@@ -409,8 +409,8 @@ void CMiniGame::Go(int nMission, int nMissionGroup, int nWeapon1, int nWeapon2, 
     }
 
     MG_LOADING_SCREEN->IncrementStep();
-    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_LOADING_SCREEN);
-    g_pAppBase->m_pGuiManager->ShowMGInGameStats();
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
+    g_pAppBase->GetGuiManager()->ShowMGInGameStats();
     m_bFromMenu = bFromMenu;
 
     BOOL bHasSpecial = FALSE;
@@ -420,8 +420,8 @@ void CMiniGame::Go(int nMission, int nMissionGroup, int nWeapon1, int nWeapon2, 
         bHasSpecial = pnSpecials[i] != MGWEAPON_NONE;
     }
 
-    g_pAppBase->m_pGuiManager->NewPanel(PANEL_MG_SPECIALS, 0);
-    m_pSpecials = (CMGSpecials*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_MG_SPECIALS);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_SPECIALS, 0);
+    m_pSpecials = (CMGSpecials*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_SPECIALS);
 
     if (m_pSpecials != NULL)
     {
@@ -442,8 +442,8 @@ void CMiniGame::Go(int nMission, int nMissionGroup, int nWeapon1, int nWeapon2, 
         }
     }
 
-    g_pAppBase->m_pGuiManager->SetFade(FALSE, 0.0f, 0.0f, Vector(0.0f, 0.0f, 0.0f));
-    g_pAppBase->m_pGuiManager->SetFade(TRUE, 2.0f, 2.0f, Vector(0.0f, 0.0f, 0.0f));
+    g_pAppBase->GetGuiManager()->SetFade(FALSE, 0.0f, 0.0f, Vector(0.0f, 0.0f, 0.0f));
+    g_pAppBase->GetGuiManager()->SetFade(TRUE, 2.0f, 2.0f, Vector(0.0f, 0.0f, 0.0f));
     g_bMiniGameRunning = TRUE;
 }
 
@@ -456,9 +456,9 @@ void CMiniGame::Stop()
     g_pExoSound->SetMusicState(MUSIC_STATE_MINIGAME_END, FALSE, FALSE);
     g_pAppBase->GetGameOptions()->SetMGHighScore(m_nMission, m_pPlayerShips->GetScorePoints());
 
-    if (m_pPlayerShips->GetLives() == 0 && m_pPlayerShips->m_nNumDeaths > 0 && g_pAppBase->m_pGuiManager->GetPanel(PANEL_MG_DEATH) == NULL)
+    if (m_pPlayerShips->GetLives() == 0 && m_pPlayerShips->m_nNumDeaths > 0 && g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_DEATH) == NULL)
     {
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_MG_DEATH, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_DEATH, 0);
         return;
     }
 
@@ -471,7 +471,7 @@ void CMiniGame::Stop()
             m_cStats.m_nScore = m_pPlayerShips->m_nScorePoints;
             m_cStats.m_nNumDeaths = m_pPlayerShips->m_nNumDeaths;
             pRebootInfo->m_cMiniGameStats = m_cStats;
-            g_pAppBase->m_pGuiManager->NewPanel(PANEL_LOADING_SCREEN, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
             MG_LOADING_SCREEN->SetScreenSet(0);
             pRebootInfo->m_nScreenIndex = MG_LOADING_SCREEN->m_nScreenIndex;
             MG_LOADING_SCREEN->UpdateLabel(-1, TRUE);
@@ -489,7 +489,7 @@ void CMiniGame::Stop()
         m_cStats.m_nScore = m_pPlayerShips->m_nScorePoints;
         m_cStats.m_nNumDeaths = m_pPlayerShips->m_nNumDeaths;
         pRebootInfo->SetMiniGameStats(m_cStats);
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_LOADING_SCREEN, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
         MG_LOADING_SCREEN->SetScreenSet(0);
         pRebootInfo->m_nScreenIndex = MG_LOADING_SCREEN->m_nScreenIndex;
         MG_LOADING_SCREEN->UpdateLabel(-1, TRUE);
@@ -501,14 +501,14 @@ void CMiniGame::Stop()
     }
     else
     {
-        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_MG_DEATH) != NULL)
+        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_DEATH) != NULL)
         {
-            g_pAppBase->m_pGuiManager->DeletePanel(PANEL_MG_DEATH);
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MG_DEATH);
         }
 
         if (g_pAppBase->m_pRebootInfo == NULL)
         {
-            g_pAppBase->m_pGuiManager->NewPanel(PANEL_LOADING_SCREEN, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
             MG_LOADING_SCREEN->SetSteps(0);
             MG_LOADING_SCREEN->SetCurrentStep(0);
             MG_LOADING_SCREEN->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
@@ -519,8 +519,8 @@ void CMiniGame::Stop()
             pRebootInfo->m_nScreenIndex = MG_LOADING_SCREEN->m_nScreenIndex;
             pRebootInfo->m_nMovieIndex = MG_LOADING_SCREEN->m_nMovieIndex;
             g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
-            g_pAppBase->m_pGuiManager->DeletePanel(PANEL_IN_GAME_LOOP);
-            g_pAppBase->m_pGuiManager->SetFade(TRUE, 0.0f, 0.0f, Vector(1.0f, 1.0f, 1.0f));
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
+            g_pAppBase->GetGuiManager()->SetFade(TRUE, 0.0f, 0.0f, Vector(1.0f, 1.0f, 1.0f));
         }
     }
 }
@@ -1055,7 +1055,7 @@ void CMiniGame::Update()
     {
         FadeOut(fDeltaTime);
 
-        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_MINIGAME) != NULL)
+        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_MINIGAME) != NULL)
         {
             return;
         }
@@ -1066,7 +1066,7 @@ void CMiniGame::Update()
         {
             SetFreezeDuration(0.0f);
 
-            if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_TRANSITION) != NULL)
+            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION) != NULL)
             {
                 s_fEndDelay += fDeltaTime;
             }
@@ -1122,7 +1122,7 @@ void CMiniGame::FadeOut(float fDeltaTime)
 {
     if (!m_bExiting)
     {
-        g_pAppBase->m_pGuiManager->SetFade(FALSE, 0.0f, m_fFadeOutTime, Vector(0.0f, 0.0f, 0.0f));
+        g_pAppBase->GetGuiManager()->SetFade(FALSE, 0.0f, m_fFadeOutTime, Vector(0.0f, 0.0f, 0.0f));
         m_bExiting = true;
     }
 
@@ -1875,9 +1875,9 @@ void CMiniGame::StopGracefully()
     pAppBase->m_bUnpauseRequested = FALSE;
     m_bStopping = true;
 
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION) != NULL)
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION) != NULL)
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
     }
 }
 
@@ -1895,5 +1895,5 @@ void CMiniGame::StartCombatMusic()
 // PC 0x00682490
 void CMiniGame::Restart()
 {
-    g_pAppBase->m_pCampaign->ActivateMiniGame(m_nMission, m_bFromMenu, m_pPlayerShips->m_anSpecials[0], m_pPlayerShips->m_anSpecials[1], m_pPlayerShips->m_anSpecials[2]);
+    g_pAppBase->GetCampaign()->ActivateMiniGame(m_nMission, m_bFromMenu, m_pPlayerShips->m_anSpecials[0], m_pPlayerShips->m_anSpecials[1], m_pPlayerShips->m_anSpecials[2]);
 }

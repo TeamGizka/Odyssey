@@ -234,8 +234,8 @@ BOOL CControllerRumble::PlayRumblePattern(int nPattern, int bRealTime, int bForc
 {
     if (!m_bMovieRumble)
     {
-        if (g_pAppBase->m_pCampaign && g_pAppBase->m_pCampaign->m_nHexGridSize <= 0 && g_pAppBase->m_pCampaign->GetPlayerCreature() &&
-            g_pAppBase->m_pCampaign->GetPlayerCreature()->m_nCombatState == 0 && !bForce)
+        if (g_pAppBase->m_pCampaign && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 && g_pAppBase->GetCampaign()->GetPlayerCreature() &&
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState == 0 && !bForce)
         {
             return FALSE;
         }

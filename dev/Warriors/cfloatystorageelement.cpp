@@ -13,7 +13,7 @@ void CFloatyStorageElement::PerformUpdate(CFloatyObject* pObject)
 {
     if (pObject != NULL)
     {
-        pObject->Update(g_pAppBase->m_pWorldTimer->GetSnapshotTime());
+        pObject->Update(g_pAppBase->GetWorldTimer()->GetSnapshotTime());
     }
 }
 

@@ -117,7 +117,7 @@ void CPanelStyleSelectQuick2::OnA(CGuiControl* pControl, long nParam)
     {
         int nData = pSelected->m_nUserData;
         int nStyle = m_lData[nData]->m_nStyle;
-        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         pPlayer->m_cStyleMapping.m_anStyle[m_nSlot] = nStyle;
         if (m_pManager->AsWarriorsManager()->m_pPanel108 != NULL)
         {
@@ -247,7 +247,7 @@ void CPanelStyleSelectQuick2::LoadListBox()
 // PC 0x0058A6D0
 void CPanelStyleSelectQuick2::InitData()
 {
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
     {
         PurgeDataList();
@@ -258,14 +258,14 @@ void CPanelStyleSelectQuick2::InitData()
             if (pPlayer->m_lStyles[nStyle]->IsValid() && pPlayer->m_lStyles[nStyle]->m_nDuration <= 0)
             {
                 int nStyleId = pPlayer->m_lStyles[nStyle]->m_nStyle;
-                CStyleGroup* pGroup = g_pAppBase->m_pCombat->GetStyleGroup(nStyleId);
+                CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(nStyleId);
                 int bDisplay;
                 if (pGroup != NULL && pStyleTypes->GetINTEntry(pGroup->m_nType, STYLETYPES_COLUMN_DISPLAY, &bDisplay) && bDisplay)
                 {
                     CQuickChangeData* pData = new CQuickChangeData;
                     pData->m_nStyle = nStyleId;
                     CStyleDescriptor* pStyle = pPlayer->m_lStyles[nStyle];
-                    pData->m_sName = g_pAppBase->m_pTlkTable->GetSimpleString(pStyle->m_nNameStrRef, TRUE, 0);
+                    pData->m_sName = g_pAppBase->GetTlkTable()->GetSimpleString(pStyle->m_nNameStrRef, TRUE, 0);
                     pData->m_sIcon = pStyle->m_sIcon;
                     pData->m_nLevel = pStyle->m_nLevel;
                     m_lData.Add(pData);

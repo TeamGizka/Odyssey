@@ -93,10 +93,10 @@ void CFloatyProgressBarObject::Update(unsigned __int64 nTime)
     }
 
     Vector vScreen;
-    Vector vLookDir = g_pAppBase->m_pCampaign->m_pCamera->GetLookDir();
-    if ((vPosition - g_pAppBase->m_pCampaign->m_pCamera->GetPosition()) * vLookDir >= 0.0f)
+    Vector vLookDir = g_pAppBase->GetCampaign()->m_pCamera->GetLookDir();
+    if ((vPosition - g_pAppBase->GetCampaign()->m_pCamera->GetPosition()) * vLookDir >= 0.0f)
     {
-        vScreen = g_pAppBase->m_pCampaign->m_pCamera->MapToScreen(vPosition, true);
+        vScreen = g_pAppBase->GetCampaign()->m_pCamera->MapToScreen(vPosition, true);
         vScreen.m_fX *= GUI_SCREEN_WIDTH;
         vScreen.m_fY *= GUI_SCREEN_HEIGHT;
     }
@@ -113,8 +113,8 @@ void CFloatyProgressBarObject::Update(unsigned __int64 nTime)
     {
         m_pProgressBar->SetCurValue(m_pObject->AsCCreature()->GetHealth(), FLOATY_BAR_CHANGE_TIME);
         m_pProgressBar->SetMaxValue(m_pObject->AsCCreature()->GetHealthBase());
-        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
-        CStyleTreeStorage& cStyleTree = g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree;
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+        CStyleTreeStorage& cStyleTree = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
         if (cStyleTree.GetShowOpponentChi(pPlayer->GetCurrentStyle()))
         {
             m_pProgressBar->GetChiBar()->SetEnabledFlag(TRUE);

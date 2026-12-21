@@ -2153,7 +2153,7 @@ int CVirtualMachineCommands::ExecuteCommandActionStartConversation(int nCommandI
         {
             if (pObject->GetAILevel() == 0)
             {
-                g_pAppBase->m_pAIMaster->SetAILevel(pObject, 1);
+                g_pAppBase->GetAIMaster()->SetAILevel(pObject, 1);
             }
             pObject->AddAction(ACTION_STARTCONVERSATION, ACTION_GROUP_NEW, ACTION_PARAMETER_TYPE_DWORD, &oidConverseWith, ACTION_PARAMETER_TYPE_STRING, &sDialogResRef, ACTION_PARAMETER_TYPE_INT, &nRange, ACTION_PARAMETER_TYPE_INT, &nConversationDelay, ACTION_PARAMETER_TYPE_INT, &nIgnoreLineOfSight, ACTION_PARAMETER_TYPE_INT, &bWidescreen, ACTION_PARAMETER_TYPE_INT, &nResetZoom, ACTION_PARAMETER_TYPE_INT, &nUnknown);
         }
@@ -5042,9 +5042,9 @@ int CVirtualMachineCommands::ExecuteCommandDestroyObject(int nCommandId, int nPa
     {
         return VM_ERROR_STACK_POP;
     }
-    unsigned long nCalendarDay = g_pAppBase->m_pWorldTimer->GetCalendarDayFromSeconds(fDelay);
-    unsigned long nTimeOfDay = g_pAppBase->m_pWorldTimer->GetTimeOfDayFromSeconds(fDelay);
-    g_pAppBase->m_pAIMaster->AddEventDeltaTime(nCalendarDay, nTimeOfDay, CObjectId(m_oidObjectRunScript), CObjectId(oidDestroy), EVENT_DESTROY_OBJECT, CAIVariantData());
+    unsigned long nCalendarDay = g_pAppBase->GetWorldTimer()->GetCalendarDayFromSeconds(fDelay);
+    unsigned long nTimeOfDay = g_pAppBase->GetWorldTimer()->GetTimeOfDayFromSeconds(fDelay);
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(nCalendarDay, nTimeOfDay, CObjectId(m_oidObjectRunScript), CObjectId(oidDestroy), EVENT_DESTROY_OBJECT, CAIVariantData());
     return 0;
 }
 
@@ -5078,7 +5078,7 @@ int CVirtualMachineCommands::ExecuteCommandDisableCombatAI(int nCommandId, int n
     {
         return VM_ERROR_STACK_POP;
     }
-    g_pAppBase->m_pCombat->DisableCombatAI(bDisable);
+    g_pAppBase->GetCombat()->DisableCombatAI(bDisable);
     return 0;
 }
 
@@ -6684,7 +6684,7 @@ int CVirtualMachineCommands::ExecuteCommandFadeScreen(int nCommandId, int nParam
     {
         return -1;
     }
-    g_pAppBase->m_pGuiManager->SetFade(bFadeIn, fFadeDelay, fFadeLength, vFadeColor);
+    g_pAppBase->GetGuiManager()->SetFade(bFadeIn, fFadeDelay, fFadeLength, vFadeColor);
     return 0;
 }
 
@@ -7712,7 +7712,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatCounter(int nCommandId, int 
 
     if (pManager->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
-        nCounter = ((CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))->m_nCombatCounter;
+        nCounter = ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_nCombatCounter;
     }
     else
     {
@@ -7807,7 +7807,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatTimerCurrent(int nCommandId,
 
     if (pManager->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
-        CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH);
+        CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
         nSeconds = pPanel->m_nTimerMinutes * g_nSecondsPerMinute + (int)pPanel->m_fTimerSeconds;
     }
     else
@@ -7826,7 +7826,7 @@ int CVirtualMachineCommands::ExecuteCommandGetCombatTimerOn(int nCommandId, int 
 
     if (pManager->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
-        bOn = ((CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))->m_nTimerState != 1;
+        bOn = ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_nTimerState != 1;
     }
     else
     {
@@ -8711,17 +8711,17 @@ int CVirtualMachineCommands::ExecuteCommandGetGameDifficulty(int nCommandId, int
     switch (nDifficultyType)
     {
         case GAME_DIFFICULTY_TYPE_INC:
-            nDifficulty = g_pAppBase->m_pGameOptions->m_nIncDifficulty;
+            nDifficulty = g_pAppBase->GetGameOptions()->m_nIncDifficulty;
             break;
         case GAME_DIFFICULTY_TYPE_MINIGAME:
-            nDifficulty = g_pAppBase->m_pGameOptions->m_nMinigameDifficulty;
+            nDifficulty = g_pAppBase->GetGameOptions()->m_nMinigameDifficulty;
             if (nDifficulty > GAME_DIFFICULTY_HARD)
             {
                 nDifficulty = GAME_DIFFICULTY_HARD;
             }
             break;
         default:
-            nDifficulty = g_pAppBase->m_pGameOptions->m_nCombatDifficulty;
+            nDifficulty = g_pAppBase->GetGameOptions()->m_nCombatDifficulty;
             break;
     }
     return pVirtualMachine->StackPushInteger(nDifficulty) ? 0 : VM_ERROR_STACK_PUSH;
@@ -8828,7 +8828,7 @@ int CVirtualMachineCommands::ExecuteCommandSetGoodEvilValue(int nCommandId, int 
 int CVirtualMachineCommands::ExecuteCommandGetGoreSetting(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    BOOL bGore = g_pAppBase->m_pGameOptions->m_bGore;
+    BOOL bGore = g_pAppBase->GetGameOptions()->m_bGore;
     return pVirtualMachine->StackPushInteger(bGore) ? 0 : VM_ERROR_STACK_PUSH;
 }
 
@@ -13667,7 +13667,7 @@ int CVirtualMachineCommands::ExecuteCommandGetStrByStrRef(int nCommandId, int nP
         return VM_ERROR_STACK_POP;
     }
     STR_RES strRes;
-    g_pExoBase->m_pTlkTable->Fetch(nStrRef, strRes, 0, FALSE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, 0, FALSE, TRUE);
     CExoString sString = strRes.m_sString;
     if (!pVirtualMachine->StackPushString(sString))
     {
@@ -13833,7 +13833,7 @@ int CVirtualMachineCommands::ExecuteCommandGetStyleType(int nCommandId, int nPar
     {
         return VM_ERROR_STACK_POP;
     }
-    CStyleGroup* pStyleGroup = g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle);
+    CStyleGroup* pStyleGroup = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleGroup(nStyle);
     if (pStyleGroup != NULL)
     {
         nType = pStyleGroup->m_nType;
@@ -13886,7 +13886,7 @@ int CVirtualMachineCommands::ExecuteCommandGetSystemTime(int nCommandId, int nPa
 int CVirtualMachineCommands::ExecuteCommandGetTimeHour(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    int nHour = g_pAppBase->m_pWorldTimer->GetWorldTimeHour();
+    int nHour = g_pAppBase->GetWorldTimer()->GetWorldTimeHour();
     VM_DEBUG_PRINTF("GetTimeHour returns %d", nHour);
     return pVirtualMachine->StackPushInteger(nHour) ? 0 : VM_ERROR_STACK_PUSH;
 }
@@ -13895,7 +13895,7 @@ int CVirtualMachineCommands::ExecuteCommandGetTimeHour(int nCommandId, int nPara
 int CVirtualMachineCommands::ExecuteCommandGetTimeMillisecond(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    int nMillisecond = g_pAppBase->m_pWorldTimer->GetWorldTimeMillisecond();
+    int nMillisecond = g_pAppBase->GetWorldTimer()->GetWorldTimeMillisecond();
     VM_DEBUG_PRINTF("GetTimeMillisecond returns %d", nMillisecond);
     return pVirtualMachine->StackPushInteger(nMillisecond) ? 0 : VM_ERROR_STACK_PUSH;
 }
@@ -13904,7 +13904,7 @@ int CVirtualMachineCommands::ExecuteCommandGetTimeMillisecond(int nCommandId, in
 int CVirtualMachineCommands::ExecuteCommandGetTimeMinute(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    int nMinute = g_pAppBase->m_pWorldTimer->GetWorldTimeMinute();
+    int nMinute = g_pAppBase->GetWorldTimer()->GetWorldTimeMinute();
     VM_DEBUG_PRINTF("GetTimeMinute returns %d", nMinute);
     return pVirtualMachine->StackPushInteger(nMinute) ? 0 : VM_ERROR_STACK_PUSH;
 }
@@ -13920,7 +13920,7 @@ int CVirtualMachineCommands::ExecuteCommandGetTimePlayed(int nCommandId, int nPa
 int CVirtualMachineCommands::ExecuteCommandGetTimeSecond(int nCommandId, int nParameters)
 {
     CVirtualMachine* pVirtualMachine = g_pAppBase->GetVirtualMachine();
-    int nSecond = g_pAppBase->m_pWorldTimer->GetWorldTimeSecond();
+    int nSecond = g_pAppBase->GetWorldTimer()->GetWorldTimeSecond();
     VM_DEBUG_PRINTF("GetTimeSecond returns %d", nSecond);
     return pVirtualMachine->StackPushInteger(nSecond) ? 0 : VM_ERROR_STACK_PUSH;
 }
@@ -15925,7 +15925,7 @@ int CVirtualMachineCommands::ExecuteCommandSetOnClickedDeadTime(int nCommandId, 
     {
         return VM_ERROR_STACK_POP;
     }
-    g_pAppBase->m_pAIMaster->SetOnClickDeadTime(nMilliseconds);
+    g_pAppBase->GetAIMaster()->SetOnClickDeadTime(nMilliseconds);
     return 0;
 }
 
@@ -17778,9 +17778,9 @@ int CVirtualMachineCommands::ExecuteCommandMapStyleToQuickBar(int nCommandId, in
         if (pPlayer->GetHasStyle(nStyle))
         {
             pPlayer->m_cStyleMapping.m_anStyle[nSlot] = nStyle;
-            if (g_pAppBase->m_pGuiManager->m_pPanel108 != NULL)
+            if (g_pAppBase->GetGuiManager()->m_pPanel108 != NULL)
             {
-                ((CPanelCombatStyleSelector1*)g_pAppBase->m_pGuiManager->AsWarriorsManager()->m_pPanel108)->SetupIcons(TRUE);
+                ((CPanelCombatStyleSelector1*)g_pAppBase->GetGuiManager()->AsWarriorsManager()->m_pPanel108)->SetupIcons(TRUE);
             }
         }
     }
@@ -18102,7 +18102,7 @@ int CVirtualMachineCommands::ExecuteCommandSetItemPrice(int nCommandId, int nPar
         int nIndex;
         if (pObject->AsCStore()->GetCGameObject_Inventory()->FindItem(nItemID, &nIndex) != FALSE && nCommandId == COMMAND_SET_ITEM_BUY_PRICE)
         {
-            ((CPanelStore*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_STORE))->SetStoreItems();
+            ((CPanelStore*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STORE))->SetStoreItems();
         }
     }
     return 0;
@@ -18238,14 +18238,14 @@ int CVirtualMachineCommands::ExecuteCommandPlayCombatAnimation(int nCommandId, i
         bResult = TRUE;
         if (nStyleSpecific)
         {
-            g_pAppBase->m_pCombat->m_pCombatStyles->ExecuteMoveByLineNumber(nAnimIndex, pCreature);
+            g_pAppBase->GetCombat()->m_pCombatStyles->ExecuteMoveByLineNumber(nAnimIndex, pCreature);
         }
         else
         {
             CCombatAnimationElement cElement;
             int nStyle = pCreature->GetCurrentStyle();
             int nType;
-            switch (g_pAppBase->m_pCombat->GetMoveType(nAnimIndex, nStyle))
+            switch (g_pAppBase->GetCombat()->GetMoveType(nAnimIndex, nStyle))
             {
             case 4:
                 nType = 2;
@@ -18496,15 +18496,15 @@ int CVirtualMachineCommands::ExecuteCommandPrintInteger(int nCommandId, int nPar
     }
     if (bPrepend == TRUE)
     {
-        g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("PRINTINTEGER: %d\n", nInteger);
-        g_pExoBase->m_pExoDebug->WriteToLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory, g_nScriptLogFile);
-        g_pExoBase->m_pExoDebug->FlushLogFile(g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("PRINTINTEGER: %d\n", nInteger);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
     }
     else
     {
-        g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("%d\n", nInteger);
-        g_pExoBase->m_pExoDebug->WriteToLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory, g_nScriptLogFile);
-        g_pExoBase->m_pExoDebug->FlushLogFile(g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%d\n", nInteger);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
     }
     return 0;
 }
@@ -18543,15 +18543,15 @@ int CVirtualMachineCommands::ExecuteCommandPrintObject(int nCommandId, int nPara
     }
     if (bPrepend == TRUE)
     {
-        g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("PRINTOBJECT: %x\n", oidObject);
-        g_pExoBase->m_pExoDebug->WriteToLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory, g_nScriptLogFile);
-        g_pExoBase->m_pExoDebug->FlushLogFile(g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("PRINTOBJECT: %x\n", oidObject);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
     }
     else
     {
-        g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("%x\n", oidObject);
-        g_pExoBase->m_pExoDebug->WriteToLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory, g_nScriptLogFile);
-        g_pExoBase->m_pExoDebug->FlushLogFile(g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%x\n", oidObject);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
     }
     return 0;
 }
@@ -18603,15 +18603,15 @@ int CVirtualMachineCommands::ExecuteCommandPrintVector(int nCommandId, int nPara
     }
     if (bPrepend == TRUE)
     {
-        g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("PRINTVECTOR: %.3f, %.3f, %.3f\n", vVector.m_fX, vVector.m_fY, vVector.m_fZ);
-        g_pExoBase->m_pExoDebug->WriteToLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory, g_nScriptLogFile);
-        g_pExoBase->m_pExoDebug->FlushLogFile(g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("PRINTVECTOR: %.3f, %.3f, %.3f\n", vVector.m_fX, vVector.m_fY, vVector.m_fZ);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
     }
     else
     {
-        g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("%.3f, %.3f, %.3f\n", vVector.m_fX, vVector.m_fY, vVector.m_fZ);
-        g_pExoBase->m_pExoDebug->WriteToLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory, g_nScriptLogFile);
-        g_pExoBase->m_pExoDebug->FlushLogFile(g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("%.3f, %.3f, %.3f\n", vVector.m_fX, vVector.m_fY, vVector.m_fZ);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nScriptLogFile);
+        g_pExoBase->GetExoDebug()->FlushLogFile(g_nScriptLogFile);
     }
     return 0;
 }
@@ -18755,7 +18755,7 @@ int CVirtualMachineCommands::ExecuteCommandUnlockMGGroup(int nCommandId, int nPa
 
     if (g_pAppBase->GetVirtualMachine()->StackPopInteger(&nGroup))
     {
-        g_pAppBase->m_pGameOptions->SetMGLastMission(nGroup);
+        g_pAppBase->GetGameOptions()->SetMGLastMission(nGroup);
         return 0;
     }
     return VM_ERROR_STACK_POP;
@@ -18815,7 +18815,7 @@ int CVirtualMachineCommands::ExecuteCommandResetCombatInput(int nCommandId, int 
 {
     if (g_pAppBase->m_pCombat != NULL)
     {
-        g_pAppBase->m_pCombat->m_pCombatInput->Reset();
+        g_pAppBase->GetCombat()->m_pCombatInput->Reset();
     }
     return 0;
 }
@@ -19004,7 +19004,7 @@ int CVirtualMachineCommands::ExecuteCommandClearDelayCommands(int nCommandId, in
     {
         return VM_ERROR_STACK_POP;
     }
-    g_pAppBase->m_pAIMaster->ClearTimedEvents(oidObject);
+    g_pAppBase->GetAIMaster()->ClearTimedEvents(oidObject);
     return 0;
 }
 
@@ -21499,14 +21499,14 @@ int CVirtualMachineCommands::ExecuteCommandSetCalendar(int nCommandId, int nPara
     }
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
-    g_pAppBase->m_pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    if (g_pAppBase->m_pWorldTimer->CompareWorldTimes(nCalendarDay, nTimeOfDay, g_pAppBase->m_pWorldTimer->ConvertToCalendarDay(nYear, nMonth, nDay), nTimeOfDay) == 1)
+    g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    if (g_pAppBase->GetWorldTimer()->CompareWorldTimes(nCalendarDay, nTimeOfDay, g_pAppBase->GetWorldTimer()->ConvertToCalendarDay(nYear, nMonth, nDay), nTimeOfDay) == 1)
     {
         return 0;
     }
-    unsigned __int64 nSnapshotTime = g_pAppBase->m_pWorldTimer->GetSnapshotTime();
-    g_pAppBase->m_pWorldTimer->SetWorldTime(g_pAppBase->m_pWorldTimer->ConvertToCalendarDay(nYear, nMonth, nDay), nTimeOfDay, FALSE);
-    UpdateGameWorldTimerForChangeInGameTimer(g_pAppBase->m_pWorldTimer->GetSnapshotTime() - nSnapshotTime, FALSE);
+    unsigned __int64 nSnapshotTime = g_pAppBase->GetWorldTimer()->GetSnapshotTime();
+    g_pAppBase->GetWorldTimer()->SetWorldTime(g_pAppBase->GetWorldTimer()->ConvertToCalendarDay(nYear, nMonth, nDay), nTimeOfDay, FALSE);
+    UpdateGameWorldTimerForChangeInGameTimer(g_pAppBase->GetWorldTimer()->GetSnapshotTime() - nSnapshotTime, FALSE);
     return 0;
 }
 
@@ -21643,10 +21643,10 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCounter(int nCommandId, int 
     {
         return VM_ERROR_STACK_POP;
     }
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
-        ((CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))->m_lblCount.m_bEnabled = TRUE;
-        ((CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))->m_nCombatCounter = nCounter;
+        ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_lblCount.m_bEnabled = TRUE;
+        ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_nCombatCounter = nCounter;
     }
     return 0;
 }
@@ -21674,12 +21674,12 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCollision(int nCommandId, in
         pCreature->SetStatus(STATUS_NO_COLLISION, TRUE, 0xFFFFFFFF, 2.0f);
         if (oidCreature == g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId)
         {
-            pEntries = g_pAppBase->m_pCombat->m_pCollisionManager->m_aEntries;
+            pEntries = g_pAppBase->GetCombat()->m_pCollisionManager->m_aEntries;
             nEntries = COMBATCOLLISION_PLAYER_ENTRIES;
         }
         else
         {
-            pEntries = g_pAppBase->m_pCombat->m_pCollisionManager->m_aEntries + COMBATCOLLISION_PLAYER_ENTRIES;
+            pEntries = g_pAppBase->GetCombat()->m_pCollisionManager->m_aEntries + COMBATCOLLISION_PLAYER_ENTRIES;
             nEntries = COMBATCOLLISION_OTHER_ENTRIES;
         }
         for (int i = 0; i < nEntries; i++)
@@ -21696,12 +21696,12 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCollision(int nCommandId, in
         pCreature->SetStatus(STATUS_NO_COLLISION, FALSE, 0xFFFFFFFF, 2.0f);
         if (oidCreature == g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId)
         {
-            pEntries = g_pAppBase->m_pCombat->m_pCollisionManager->m_aEntries;
+            pEntries = g_pAppBase->GetCombat()->m_pCollisionManager->m_aEntries;
             nEntries = COMBATCOLLISION_PLAYER_ENTRIES;
         }
         else
         {
-            pEntries = g_pAppBase->m_pCombat->m_pCollisionManager->m_aEntries + COMBATCOLLISION_PLAYER_ENTRIES;
+            pEntries = g_pAppBase->GetCombat()->m_pCollisionManager->m_aEntries + COMBATCOLLISION_PLAYER_ENTRIES;
             nEntries = COMBATCOLLISION_OTHER_ENTRIES;
         }
         for (int i = 0; i < nEntries; i++)
@@ -21725,9 +21725,9 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatCounterOn(int nCommandId, in
     {
         return VM_ERROR_STACK_POP;
     }
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
-        ((CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))->m_lblCount.m_bEnabled = bOn;
+        ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_lblCount.m_bEnabled = bOn;
     }
     return 0;
 }
@@ -21806,11 +21806,11 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatTimerCurrent(int nCommandId,
     {
         return VM_ERROR_STACK_POP;
     }
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
         unsigned int nMinutes = nSeconds / 60;
         int nRemainder = nSeconds % 60;
-        CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH);
+        CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
         pPanel->m_nTimerMinutes = nMinutes;
         pPanel->m_fTimerSeconds = (double)nRemainder;
     }
@@ -21826,11 +21826,11 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatTimerFinish(int nCommandId, 
     {
         return VM_ERROR_STACK_POP;
     }
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
         unsigned int nMinutes = nSeconds / 60;
         int nRemainder = nSeconds % 60;
-        CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH);
+        CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
         pPanel->m_nTimerFinishMinutes = nMinutes;
         pPanel->m_fTimerFinishSeconds = (double)nRemainder;
     }
@@ -21849,18 +21849,18 @@ int CVirtualMachineCommands::ExecuteCommandSetCombatTimerOn(int nCommandId, int 
     {
         return VM_ERROR_STACK_POP;
     }
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH) != NULL)
     {
         if (bOn)
         {
-            ((CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))->m_nTimerState = 3;
+            ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_nTimerState = 3;
         }
         else
         {
             sScript = "";
-            ((CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))->m_nTimerState = 1;
+            ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_nTimerState = 1;
         }
-        ((CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))->m_cTimerScript = sScript;
+        ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_cTimerScript = sScript;
     }
     return 0;
 }
@@ -22167,9 +22167,9 @@ int CVirtualMachineCommands::ExecuteCommandSetFloatingTextAlpha(int nCommandId, 
     {
         return VM_ERROR_STACK_POP;
     }
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_FLOATING_TEXT) != NULL)
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) != NULL)
     {
-        CGuiPanel* pPanel = g_pAppBase->m_pGuiManager->GetPanel(PANEL_FLOATING_TEXT);
+        CGuiPanel* pPanel = g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT);
         pPanel->m_cEventScheduler.AddEventFade(fAlpha, fAlpha, 0.05f, 0.0f, 0.0f, GUI_EVENT_TYPE_REPLACE);
     }
     return 0;
@@ -23547,15 +23547,15 @@ int CVirtualMachineCommands::ExecuteCommandSetTaskComplete(int nCommandId, int n
                 {
                     pTask->SetComplete(TRUE);
                 }
-                if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS) != NULL)
+                if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
                 {
                     if (pQuest->m_bComplete)
                     {
-                        ((CPanelPlayerStatus*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_QUEST_COMPLETE, 0.0f, 0, NULL, -1);
+                        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_QUEST_COMPLETE, 0.0f, 0, NULL, -1);
                     }
                     else
                     {
-                        ((CPanelPlayerStatus*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0, NULL, -1);
+                        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0, NULL, -1);
                     }
                 }
             }
@@ -23590,9 +23590,9 @@ int CVirtualMachineCommands::ExecuteCommandSetTime(int nCommandId, int nParamete
         return VM_ERROR_STACK_POP;
     }
     VM_DEBUG_PRINTF("SetTime %02d:%02d:%02d.%03d", nHour, nMinute, nSecond, nMillisecond);
-    unsigned __int64 nOldTime = g_pAppBase->m_pWorldTimer->GetSnapshotTime();
-    g_pAppBase->m_pWorldTimer->AdvanceToTime(nHour, nMinute, nSecond, nMillisecond);
-    unsigned __int64 nTimeChange = g_pAppBase->m_pWorldTimer->GetSnapshotTime() - nOldTime;
+    unsigned __int64 nOldTime = g_pAppBase->GetWorldTimer()->GetSnapshotTime();
+    g_pAppBase->GetWorldTimer()->AdvanceToTime(nHour, nMinute, nSecond, nMillisecond);
+    unsigned __int64 nTimeChange = g_pAppBase->GetWorldTimer()->GetSnapshotTime() - nOldTime;
     UpdateGameWorldTimerForChangeInGameTimer(nTimeChange, FALSE);
     return 0;
 }
@@ -24171,7 +24171,7 @@ int CVirtualMachineCommands::ExecuteCommandShowChapterScreen(int nCommandId, int
          (pVirtualMachine->StackPopInteger(&bOverrideGUI) &&
           pVirtualMachine->StackPopString(&sGuiOverride))))
     {
-        g_pAppBase->m_pGuiManager->ShowChapterScreen(nTitle, nText, sSound, fScrollSpeed, nSkippable, CResRef(sBackground), nOverrideTitleColor, vTitleColor, nOverrideTextColor, vTextColor, FALSE, bOverrideGUI ? CResRef(sGuiOverride) : CResRef("chapscreen"));
+        g_pAppBase->GetGuiManager()->ShowChapterScreen(nTitle, nText, sSound, fScrollSpeed, nSkippable, CResRef(sBackground), nOverrideTitleColor, vTitleColor, nOverrideTextColor, vTextColor, FALSE, bOverrideGUI ? CResRef(sGuiOverride) : CResRef("chapscreen"));
         return 0;
     }
     return VM_ERROR_STACK_POP;
@@ -24186,7 +24186,7 @@ int CVirtualMachineCommands::ExecuteCommandShowScoreBoard(int nCommandId, int nP
     {
         return VM_ERROR_STACK_POP;
     }
-    g_pAppBase->m_pGuiManager->ShowScoreBoard(nBoard);
+    g_pAppBase->GetGuiManager()->ShowScoreBoard(nBoard);
     return 0;
 }
 
@@ -24200,7 +24200,7 @@ int CVirtualMachineCommands::ExecuteCommandShowWorldMap(int nCommandId, int nPar
     {
         return VM_ERROR_STACK_POP;
     }
-    g_pAppBase->m_pGuiManager->ShowWorldMap(sArea);
+    g_pAppBase->GetGuiManager()->ShowWorldMap(sArea);
     return 0;
 }
 
@@ -24520,7 +24520,7 @@ int CVirtualMachineCommands::ExecuteCommandTimeConversions(int nCommandId, int n
         fSeconds = nTime * 6.0f;
         break;
     case COMMAND_HOURS_TO_SECONDS:
-        fSeconds = (float)g_pAppBase->m_pWorldTimer->m_nMinutesPerHour * nTime * 60.0f;
+        fSeconds = (float)g_pAppBase->GetWorldTimer()->m_nMinutesPerHour * nTime * 60.0f;
         break;
     case COMMAND_TURNS_TO_SECONDS:
         fSeconds = nTime * 60.0f;
@@ -28188,22 +28188,22 @@ int CVirtualMachineCommands::ExecuteCommandShowRewardScreen(int nCommandId, int 
         g_pAppBase->GetVirtualMachine()->StackPopInteger(&nSilver) &&
         g_pAppBase->GetVirtualMachine()->StackPopString(&sScript))
     {
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_REWARD, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_REWARD, 0);
         if (nXP > 0)
         {
-            ((CPanelReward*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_REWARD))->AddRewardXP(nXP);
+            ((CPanelReward*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_REWARD))->AddRewardXP(nXP);
         }
         if (nSilver > 0)
         {
-            ((CPanelReward*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_REWARD))->AddRewardSilver(nSilver);
+            ((CPanelReward*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_REWARD))->AddRewardSilver(nSilver);
         }
         if (nStrRef > 0)
         {
-            ((CPanelReward*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_REWARD))->AddText(nStrRef, CExoString(""));
+            ((CPanelReward*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_REWARD))->AddText(nStrRef, CExoString(""));
         }
         if (sScript.GetLength() > 0)
         {
-            ((CPanelReward*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_REWARD))->SetScript(sScript);
+            ((CPanelReward*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_REWARD))->SetScript(sScript);
         }
         return 0;
     }
@@ -28294,7 +28294,7 @@ int CVirtualMachineCommands::ExecuteCommandGetLastDamagerStyle(int nCommandId, i
 // PC 0x0049BC00
 int CVirtualMachineCommands::ExecuteCommandDisableAllCombatButtons(int nCommandId, int nParameters)
 {
-    CCombatInput* pCombatInput = g_pAppBase->m_pCombat->m_pCombatInput;
+    CCombatInput* pCombatInput = g_pAppBase->GetCombat()->m_pCombatInput;
     for (int nButton = 0; nButton < COMBAT_BUTTON_COUNT; nButton++)
     {
         pCombatInput->SetButtonActiveState(nButton, FALSE);
@@ -28305,7 +28305,7 @@ int CVirtualMachineCommands::ExecuteCommandDisableAllCombatButtons(int nCommandI
 // PC 0x0049BC30
 int CVirtualMachineCommands::ExecuteCommandEnableAllCombatButtons(int nCommandId, int nParameters)
 {
-    CCombatInput* pCombatInput = g_pAppBase->m_pCombat->m_pCombatInput;
+    CCombatInput* pCombatInput = g_pAppBase->GetCombat()->m_pCombatInput;
     for (int nButton = 0; nButton < COMBAT_BUTTON_COUNT; nButton++)
     {
         pCombatInput->SetButtonActiveState(nButton, TRUE);
@@ -28371,7 +28371,7 @@ int CVirtualMachineCommands::ExecuteCommandChangeCombatButtonState(int nCommandI
     {
         return VM_ERROR_STACK_POP;
     }
-    g_pAppBase->m_pCombat->m_pCombatInput->SetButtonActiveState(nButton, bState);
+    g_pAppBase->GetCombat()->m_pCombatInput->SetButtonActiveState(nButton, bState);
     return 0;
 }
 
@@ -28384,7 +28384,7 @@ int CVirtualMachineCommands::ExecuteCommandSetTutorialMode(int nCommandId, int n
     {
         return VM_ERROR_STACK_POP;
     }
-    g_pAppBase->m_pCombat->m_bSignalBlockBroken = bState;
+    g_pAppBase->GetCombat()->m_bSignalBlockBroken = bState;
     return 0;
 }
 
@@ -28397,14 +28397,14 @@ int CVirtualMachineCommands::ExecuteCommandSetMonitoredButton(int nCommandId, in
     {
         return VM_ERROR_STACK_POP;
     }
-    g_pAppBase->m_pCombat->m_nMonitoredButton = nButton;
+    g_pAppBase->GetCombat()->m_nMonitoredButton = nButton;
     return 0;
 }
 
 // PC 0x0049BE50
 int CVirtualMachineCommands::ExecuteCommandGetTutorialMode(int nCommandId, int nParameters)
 {
-    int bTutorialMode = g_pAppBase->m_pCombat->m_bSignalBlockBroken;
+    int bTutorialMode = g_pAppBase->GetCombat()->m_bSignalBlockBroken;
     if (!g_pAppBase->GetVirtualMachine()->StackPushInteger(bTutorialMode))
     {
         return VM_ERROR_STACK_PUSH;
@@ -28434,9 +28434,9 @@ int CVirtualMachineCommands::ExecuteCommandStartMinigame(int nCommandId, int nPa
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer != NULL)
         {
-            if (g_pAppBase->m_pGuiManager->m_pFade != NULL)
+            if (g_pAppBase->GetGuiManager()->m_pFade != NULL)
             {
-                g_pAppBase->m_pGuiManager->EndFade();
+                g_pAppBase->GetGuiManager()->EndFade();
             }
             int pWeapons[10];
             if (pPlayer->GetUnlockedSpecialWeapons(pWeapons) < 4)
@@ -28445,8 +28445,8 @@ int CVirtualMachineCommands::ExecuteCommandStartMinigame(int nCommandId, int nPa
             }
             else
             {
-                g_pAppBase->m_pGuiManager->NewPanel(PANEL_MG_SPECIAL_SELECT, 0);
-                ((CPanelMGSpecialSelect*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_MG_SPECIAL_SELECT))->SetMGData(nMissionGroup, sAreaTag, sWaypoint, false, -1, false);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_SPECIAL_SELECT, 0);
+                ((CPanelMGSpecialSelect*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_SPECIAL_SELECT))->SetMGData(nMissionGroup, sAreaTag, sWaypoint, false, -1, false);
             }
         }
         else
@@ -29054,14 +29054,14 @@ int CVirtualMachineCommands::ExecuteCommandMGConfirmation(int nCommandId, int nP
         }
         delete p2DA;
 
-        if (g_pAppBase->m_pGuiManager->m_pFade != NULL)
+        if (g_pAppBase->GetGuiManager()->m_pFade != NULL)
         {
-            g_pAppBase->m_pGuiManager->EndFade();
+            g_pAppBase->GetGuiManager()->EndFade();
         }
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_STATIC, 0);
-        g_pAppBase->m_pGuiManager->GetPanel(PANEL_STATIC)->SetBackground(CResRef(sImage));
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_STATIC, 0);
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_STATIC)->SetBackground(CResRef(sImage));
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
         pConfirmation->SetTextLabel(nMessage);
         pConfirmation->m_btnYes.m_cText.m_cParams.SetStrRef(TLK_STRREF_MG_CONFIRMATION_YES);
         pConfirmation->m_btnNo.m_cText.m_cParams.SetStrRef(TLK_STRREF_MG_CONFIRMATION_NO);
@@ -29094,11 +29094,11 @@ int CVirtualMachineCommands::ExecuteCommandSetMiniMapMode(int nCommandId, int nP
     {
         return VM_ERROR_STACK_POP;
     }
-    CPanelAreaMiniMap* pMiniMap = (CPanelAreaMiniMap*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_MINI_MAP);
+    CPanelAreaMiniMap* pMiniMap = (CPanelAreaMiniMap*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP);
     if (pMiniMap == NULL)
     {
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_AREA_MINI_MAP, 0);
-        pMiniMap = (CPanelAreaMiniMap*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_MINI_MAP);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_MINI_MAP, 0);
+        pMiniMap = (CPanelAreaMiniMap*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP);
     }
     pMiniMap->SetMapMode((CPanelAreaMiniMap::eMapMode)nMode);
     return 0;
@@ -29140,11 +29140,11 @@ int CVirtualMachineCommands::ExecuteCommandShowGuiRing(int nCommandId, int nPara
     if (g_pAppBase->GetVirtualMachine()->StackPopInteger(&nPanel) &&
         g_pAppBase->GetVirtualMachine()->StackPopString(&sExitScript))
     {
-        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_IN_GAME_LOOP) == NULL)
+        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP) == NULL)
         {
-            g_pAppBase->m_pGuiManager->NewPanel(PANEL_IN_GAME_LOOP, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_IN_GAME_LOOP, 0);
         }
-        CPanelInGameLoop* pRing = (CPanelInGameLoop*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_IN_GAME_LOOP);
+        CPanelInGameLoop* pRing = (CPanelInGameLoop*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP);
         switch (nPanel)
         {
         case 0:
@@ -29282,7 +29282,7 @@ CExoString CVirtualMachineCommands::GetDebuggerLabelName(int nDebuggerLabel)
         return CExoString("Step Into");
     }
     STR_RES strRes;
-    g_pExoBase->m_pTlkTable->Fetch(0xFFFFFFFF, strRes, 0, FALSE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(0xFFFFFFFF, strRes, 0, FALSE, TRUE);
     CExoString sLabel = strRes.m_sString;
     return sLabel;
 }
@@ -29339,12 +29339,12 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMove(int nCommandId, int 
         int bInterrupts = TRUE;
         g_pRules->m_p2DArrays->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 1, &bInterruptible);
         g_pRules->m_p2DArrays->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 2, &bInterrupts);
-        g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->AddNewCutsceneMove(pPerformer, pTarget, nMove, nReactionAnim, nEffect, nEffectParam, fEffectDuration, bInterruptible, bInterrupts);
-        if (g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->m_lMoves.num == 1)
+        g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->AddNewCutsceneMove(pPerformer, pTarget, nMove, nReactionAnim, nEffect, nEffectParam, fEffectDuration, bInterruptible, bInterrupts);
+        if (g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->m_lMoves.num == 1)
         {
-            g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->CleanCreatures();
-            g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->GetCutsceneMove(0)->m_nStartTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
-            g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->ExecuteNextCutsceneMove(0, TRUE);
+            g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->CleanCreatures();
+            g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(0)->m_nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+            g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->ExecuteNextCutsceneMove(0, TRUE);
         }
     }
     return g_pAppBase->GetVirtualMachine()->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
@@ -29384,7 +29384,7 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMoveNoQueue(int nCommandI
         {
             pPerformer->m_pCombatAnimation->SoftReset();
             pPerformer->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
-            g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->RemoveCutsceneMove(nCurrentMove, TRUE, FALSE);
+            g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->RemoveCutsceneMove(nCurrentMove, TRUE, FALSE);
         }
         else if (pPerformer->m_pCombatAnimation->IsAnimationPlaying())
         {
@@ -29395,15 +29395,15 @@ int CVirtualMachineCommands::ExecuteCommandPerformStyleMoveNoQueue(int nCommandI
         int bInterrupts = TRUE;
         g_pRules->m_p2DArrays->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 1, &bInterruptible);
         g_pRules->m_p2DArrays->Get2DA(TWODA_CUTSCENEFLAGS)->GetINTEntry(nMoveFlags, 2, &bInterrupts);
-        g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->AddNewCutsceneMove(pPerformer, pTarget, nMove, nReactionAnim, nEffect, nEffectParam, fEffectDuration, bInterruptible, bInterrupts);
-        g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->GetCutsceneMove(0)->m_nStartTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
-        int nLastMove = g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->m_lMoves.num - 1;
+        g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->AddNewCutsceneMove(pPerformer, pTarget, nMove, nReactionAnim, nEffect, nEffectParam, fEffectDuration, bInterruptible, bInterrupts);
+        g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->GetCutsceneMove(0)->m_nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
+        int nLastMove = g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->m_lMoves.num - 1;
         if (nCurrentMove != -1)
         {
-            CCutsceneMoveSystem* pMoveSystem = g_pAppBase->m_pCombat->m_pCutsceneMoveSystem;
+            CCutsceneMoveSystem* pMoveSystem = g_pAppBase->GetCombat()->m_pCutsceneMoveSystem;
             pMoveSystem->PostMessage(2, pMoveSystem->GetCutsceneMove(nLastMove));
         }
-        g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->ExecuteNextCutsceneMove(nLastMove, TRUE);
+        g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->ExecuteNextCutsceneMove(nLastMove, TRUE);
     }
     return pVirtualMachine->StackPushInteger(0) ? 0 : VM_ERROR_STACK_PUSH;
 }
@@ -29454,8 +29454,8 @@ int CVirtualMachineCommands::ExecuteCommandApplyStyleAdvanceLine(int nCommandId,
 // PC 0x0049D190
 int CVirtualMachineCommands::ExecuteCommandCleanCutsceneMoveQueue(int nCommandId, int nParameters)
 {
-    g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->CleanCreatures();
-    g_pAppBase->m_pCombat->m_pCutsceneMoveSystem->m_lMoves.num = 0;
+    g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->CleanCreatures();
+    g_pAppBase->GetCombat()->m_pCutsceneMoveSystem->m_lMoves.num = 0;
     return 0;
 }
 
@@ -29485,7 +29485,7 @@ int CVirtualMachineCommands::ExecuteCommandDelayCommand(int nCommandId, int nPar
             {
                 oidCaller = m_oidObjectRunScript;
             }
-            g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, (int)(fSeconds * 1000.0f), oidCaller, m_oidObjectRunScript, CAIMaster::EVENT_TIMED_EVENT, (CVirtualMachineScript*)pScript);
+            g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, (int)(fSeconds * 1000.0f), oidCaller, m_oidObjectRunScript, CAIMaster::EVENT_TIMED_EVENT, (CVirtualMachineScript*)pScript);
             VM_DEBUG_PRINTF("DelayCommand successful.\n");
             return 0;
         }
@@ -29971,11 +29971,11 @@ int CVirtualMachineCommands::ExecuteCommandShowAmuletGui(int nCommandId, int nPa
     {
         return VM_ERROR_STACK_POP;
     }
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_IN_GAME_LOOP) == NULL)
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP) == NULL)
     {
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_IN_GAME_LOOP, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_IN_GAME_LOOP, 0);
     }
-    CPanelInGameLoop* pRing = (CPanelInGameLoop*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_IN_GAME_LOOP);
+    CPanelInGameLoop* pRing = (CPanelInGameLoop*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP);
     pRing->SetActivePage(PANEL_AMULET);
     pRing->SetExitScript(sOnExitScript);
     pRing->LockCurrentPage(TRUE);
@@ -30139,7 +30139,7 @@ int CVirtualMachineCommands::ExecuteCommandAssignCommand(int nCommandId, int nPa
     {
         oidCaller = m_oidObjectRunScript;
     }
-    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, oidCaller, oidSubject, CAIMaster::EVENT_TIMED_EVENT, (CVirtualMachineScript*)pScript);
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, oidCaller, oidSubject, CAIMaster::EVENT_TIMED_EVENT, (CVirtualMachineScript*)pScript);
     return 0;
 }
 
@@ -30211,9 +30211,9 @@ int CVirtualMachineCommands::ExecuteCommandLoadTaskGroup(int nCommandId, int nPa
                 cFloaty.SetText(TLK_STRREF_JOURNAL_UPDATED);
                 CFloatyManager cFloatyManager;
                 cFloatyManager.AddElementFireAndForget(cFloaty);
-                if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS) != NULL)
+                if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
                 {
-                    ((CPanelPlayerStatus*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0, NULL, -1);
+                    ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0, NULL, -1);
                 }
             }
         }
@@ -30239,9 +30239,9 @@ int CVirtualMachineCommands::ExecuteCommandLoadTaskGroup(int nCommandId, int nPa
                     cFloaty.SetText(TLK_STRREF_JOURNAL_UPDATED);
                     CFloatyManager cFloatyManager;
                     cFloatyManager.AddElementFireAndForget(cFloaty);
-                    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS) != NULL)
+                    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
                     {
-                        ((CPanelPlayerStatus*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0, NULL, -1);
+                        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_JOURNAL_UPDATED, 0.0f, 0, NULL, -1);
                     }
                 }
             }
@@ -30308,14 +30308,14 @@ int CVirtualMachineCommands::ExecuteCommandEndGame(int nCommandId, int nParamete
 
     if (g_pAppBase->GetVirtualMachine()->StackPopString(&sEndMovie))
     {
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_LOADING_SCREEN, 0);
-        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->m_lMovies.Add(CResRef(sEndMovie));
-        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
-        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
-        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
-        ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(0xFFFFFFFF, TRUE);
-        int nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
-        int nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_lMovies.Add(CResRef(sEndMovie));
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(1);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(LOADINGSCREEN_SET_END_GAME);
+        ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(0xFFFFFFFF, TRUE);
+        int nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
+        int nMovieIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nMovieIndex;
         UpdateScreen(FALSE, TRUE);
         CRebootInfo* pRebootInfo = new CRebootInfoEndGame;
         pRebootInfo->m_nScreenIndex = nScreenIndex;
@@ -30369,7 +30369,7 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nP
             pCreature->AddStyle(nStyleIndex, (unsigned char)nLevel);
             if (pCreature->AsCPlayerCreature() != NULL)
             {
-                if (!g_bInHenchmanPolymorph && bDisplayFeedback && !g_pAppBase->m_pCombat->IsStyleHidden(nStyleIndex))
+                if (!g_bInHenchmanPolymorph && bDisplayFeedback && !g_pAppBase->GetCombat()->IsStyleHidden(nStyleIndex))
                 {
                     pCreature->AsCPlayerCreature()->m_lNewStyles.AddUnique(nStyleIndex);
                 }
@@ -30419,9 +30419,9 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nP
                         }
                     }
                     pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[nSlot] = nStyleIndex;
-                    if (g_pAppBase->m_pGuiManager->m_pPanel108 != NULL)
+                    if (g_pAppBase->GetGuiManager()->m_pPanel108 != NULL)
                     {
-                        ((CPanelCombatStyleSelector1*)g_pAppBase->m_pGuiManager->m_pPanel108)->SetupIcons(TRUE);
+                        ((CPanelCombatStyleSelector1*)g_pAppBase->GetGuiManager()->m_pPanel108)->SetupIcons(TRUE);
                     }
                 }
             }

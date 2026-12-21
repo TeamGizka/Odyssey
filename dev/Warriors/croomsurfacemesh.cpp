@@ -210,7 +210,7 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int b
         nFace = hitInfo.m_nHitFace;
     }
 
-    if (ppMesh && g_pAppBase->m_pCampaign->GetActiveArea())
+    if (ppMesh && g_pAppBase->GetCampaign()->GetActiveArea())
     {
         Vector vMin;
         Vector vMax;
@@ -232,9 +232,9 @@ int CRoomSurfaceMesh::FindTriangle(const Vector& vPosition, int bWalkable, int b
             s_cWalkHitInfo.m_nCheckType = CWalkHitInfo::CHECK_ALL_MATERIALS;
         }
 
-        for (CGameObject* pObject = g_pAppBase->m_pCampaign->GetActiveArea()->GetFirstObject(OBJECT_TYPE_PLACEABLE, nIterator);
+        for (CGameObject* pObject = g_pAppBase->GetCampaign()->GetActiveArea()->GetFirstObject(OBJECT_TYPE_PLACEABLE, nIterator);
              pObject && !bFound;
-             pObject = g_pAppBase->m_pCampaign->GetActiveArea()->GetNextObject(OBJECT_TYPE_PLACEABLE, nIterator))
+             pObject = g_pAppBase->GetCampaign()->GetActiveArea()->GetNextObject(OBJECT_TYPE_PLACEABLE, nIterator))
         {
             CArtPlaceable* pPlaceable = pObject->AsCArtPlaceable();
             if (pPlaceable->IsActive() && pPlaceable->m_pPlaceableMesh &&

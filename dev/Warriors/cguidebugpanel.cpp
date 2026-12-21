@@ -69,7 +69,7 @@ CPanelDebug::CPanelDebug(CManagerWarriors* pManager, char* szFile)
         m_nCurrentFile = -1;
     }
     m_bWasPaused = g_pAppBase->m_bGamePaused;
-    m_bWasCombatPaused = g_pAppBase->m_pGuiManager->GetPanel(PANEL_PAUSED) == NULL;
+    m_bWasCombatPaused = g_pAppBase->GetGuiManager()->GetPanel(PANEL_PAUSED) == NULL;
 }
 
 // PC 0x00525AC0

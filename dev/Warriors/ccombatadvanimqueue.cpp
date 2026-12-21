@@ -143,14 +143,14 @@ void CCombatAdvAnimQueue::AddToQueue(const CCombatAnimationElement& cElement)
         {
             if (cElement.m_fSpeed == 1.0f || cElement.m_fSpeed <= 0.0f)
             {
-                m_aQueue[m_nTail].m_fSpeed = g_pAppBase->m_pCombat->GetMoveAnimSpeed(cElement.m_nAnimation, cElement.m_nStyle);
+                m_aQueue[m_nTail].m_fSpeed = g_pAppBase->GetCombat()->GetMoveAnimSpeed(cElement.m_nAnimation, cElement.m_nStyle);
             }
             else
             {
                 m_aQueue[m_nTail].m_fSpeed = cElement.m_fSpeed;
             }
-            m_aQueue[m_nTail].m_nRefractTime = g_pAppBase->m_pCombat->GetMoveRefractTime(cElement.m_nAnimation, cElement.m_nStyle);
-            m_aQueue[m_nTail].m_nTimeBuffer = g_pAppBase->m_pCombat->GetMoveTimeBuffer(cElement.m_nAnimation, cElement.m_nStyle);
+            m_aQueue[m_nTail].m_nRefractTime = g_pAppBase->GetCombat()->GetMoveRefractTime(cElement.m_nAnimation, cElement.m_nStyle);
+            m_aQueue[m_nTail].m_nTimeBuffer = g_pAppBase->GetCombat()->GetMoveTimeBuffer(cElement.m_nAnimation, cElement.m_nStyle);
         }
         if (NumberOfAnimsPlaying() == 1)
         {

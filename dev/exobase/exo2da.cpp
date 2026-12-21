@@ -1782,7 +1782,7 @@ BOOL C2DA::Load2DArrayDataBytes(char* pData, unsigned int nSize, BOOL bPacked)
                 //
                 //
                 //
-                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "C2DA::Load2DArray(): No row label.");
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "C2DA::Load2DArray(): No row label.");
             }
 
             m_pRowLabel[nRow] = szToken;

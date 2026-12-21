@@ -85,13 +85,13 @@ CPanelModelView::CPanelModelView(CManagerWarriors* pManager)
     StopLoadFromLayout();
 
     m_pRoom = NULL;
-    g_pAppBase->m_pGuiManager->SaveGameScene();
+    g_pAppBase->GetGuiManager()->SaveGameScene();
 }
 
 // PC 0x0056E6A0
 CPanelModelView::~CPanelModelView()
 {
-    g_pAppBase->m_pGuiManager->RestoreGameScene();
+    g_pAppBase->GetGuiManager()->RestoreGameScene();
 
     if (m_pModelData != NULL)
     {
@@ -212,7 +212,7 @@ void CPanelModelView::Draw(float fElapsed)
         }
         else if (m_nModelType == 1)
         {
-            CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
             EXOASSERT(pPlayer != NULL);
             int nAlignment = pPlayer->m_nAlignment;
 
@@ -264,7 +264,7 @@ void CPanelModelView::Draw(float fElapsed)
 void CPanelModelView::LoadRoom()
 {
     CExoString sRoom(MODELVIEW_DEFAULT_ROOM);
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (m_bAlignmentRoom && pPlayer != NULL)
     {
         pPlayer->GetAlignmentGuiRoom(pPlayer->m_nAlignment).CopyToString(sRoom);

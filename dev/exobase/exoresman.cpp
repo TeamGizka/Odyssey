@@ -1069,10 +1069,10 @@ CRes::~CRes()
 {
     if (m_nDemandCount > 0)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
-        g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("ExoResMan.cpp CRes::~CRes(): CRes destroyed while still in demand. RESID: %ld\n", m_nResId);
-        g_pExoBase->m_pExoDebug->WriteToLogFile(g_pExoBase->m_pExoDebug->m_sLogDirectory, g_nExoResManLogFile);
-        g_pExoBase->m_pExoDebug->FlushLogFile(g_nExoResManLogFile);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
+        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("ExoResMan.cpp CRes::~CRes(): CRes destroyed while still in demand. RESID: %ld\n", m_nResId);
+        g_pExoBase->GetExoDebug()->WriteToLogFile(g_pExoBase->GetExoDebug()->m_sLogDirectory, g_nExoResManLogFile);
+        g_pExoBase->GetExoDebug()->FlushLogFile(g_nExoResManLogFile);
     }
     Dump(TRUE);
 }
@@ -1093,7 +1093,7 @@ void CRes::CancelRequest()
 {
     if (g_pExoResMan == NULL)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
     }
     g_pExoResMan->CancelRequest(this);
 }
@@ -1109,7 +1109,7 @@ void* CRes::Demand()
 {
     if (g_pExoResMan == NULL)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
     }
     return g_pExoResMan->Demand(this);
 }
@@ -1124,7 +1124,7 @@ int CRes::ReadRaw(int nSize, char* pBuffer)
 {
     if (g_pExoResMan == NULL)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
     }
     return g_pExoResMan->ReadRaw(this, nSize, pBuffer);
 }
@@ -1138,7 +1138,7 @@ void CRes::Dump(int bFlag)
 {
     if (g_pExoResMan == NULL)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
     }
     g_pExoResMan->Dump(this, bFlag);
 }
@@ -1233,7 +1233,7 @@ int CRes::Release()
 {
     if (g_pExoResMan == NULL)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
     }
     return g_pExoResMan->Release(this);
 }
@@ -1247,7 +1247,7 @@ int CRes::Request()
 {
     if (g_pExoResMan == NULL)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
     }
     return g_pExoResMan->Request(this);
 }
@@ -1806,7 +1806,7 @@ int CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned int nType,
         nIdBase = 0x20000000;
         break;
     default:
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         return 0;
     }
 
@@ -1855,7 +1855,7 @@ int CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned int nType,
                     //
                     //
                     //
-                    g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "Tried to load Empty Rim or Other RIM error occured");
+                    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Tried to load Empty Rim or Other RIM error occured");
                     return 0;
                 }
 
@@ -1891,7 +1891,7 @@ int CExoResMan::AddKeyTable(const CExoString& sFileName, unsigned int nType,
         //
         //
         //
-        g_pExoBase->m_pExoDebug->Assert(__LINE__, __FILE__, szMessage);
+        g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, szMessage);
         return 0;
     }
 
@@ -1992,7 +1992,7 @@ int CExoResMan::CancelRequest(CRes* pRes)
 
     if (!(pRes->m_nFlags & 0x14))
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResManInternal::CancelRequest(): The resource is neither in demand or request.");
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResManInternal::CancelRequest(): The resource is neither in demand or request.");
         return 0;
     }
 
@@ -2112,7 +2112,7 @@ void* CExoResMan::Demand(CRes* pRes)
             return pRes->m_pResource;
         }
 
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
     }
 
     if (pRes->m_nFlags & 0x10)
@@ -2126,7 +2126,7 @@ void* CExoResMan::Demand(CRes* pRes)
         }
         if (pRes != m_pCurrentAsyncRes)
         {
-            g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResMan::Demand(): Async res doesn't match res in servicing state.");
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResMan::Demand(): Async res doesn't match res in servicing state.");
         }
 
         while (!m_pCurrentAsyncFile->ReadAsyncComplete(FALSE))
@@ -2214,7 +2214,7 @@ void* CExoResMan::Demand(CRes* pRes)
         //
         //
         //
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
     }
 
     int bServiced;
@@ -2262,7 +2262,7 @@ void* CExoResMan::Demand(CRes* pRes)
 
         if (nType == RESTYPE_2DA)
         {
-            g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat(
+            g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat(
                 (CExoString("2DA file loaded from disk ") +
                  cResRef.GetResRefStr() + ".2da").CStr());
         }
@@ -2659,7 +2659,7 @@ int CExoResMan::Free(CRes* pRes, int bFreeData)
 
     if (pRes->m_nDemandCount != 0)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResManInternal::Free(): An object is demanding this resource.");
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResManInternal::Free(): An object is demanding this resource.");
     }
 
     CExoLinkedListNode* pPos = m_lstReleased.GetHeadPos();
@@ -2805,7 +2805,7 @@ int CExoResMan::FreeChunk()
 
     if (m_nAvailableMemory > m_nMemoryLimit)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResMan::FreeChunk(): Whoops!  We somehow now have moreavailable memory than total available memory.");
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResMan::FreeChunk(): Whoops!  We somehow now have moreavailable memory than total available memory.");
     }
 
     return nFreed != 0;
@@ -3380,7 +3380,7 @@ void CExoResMan::SetResObject(const CResRef& cResRef, unsigned short nType,
     {
         if (pEntry->m_pRes != NULL)
         {
-            g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CRes Object already allocated! CExoResMan::SetResObject called twice without a call to CExoResMan::ReleaseResObject.");
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CRes Object already allocated! CExoResMan::SetResObject called twice without a call to CExoResMan::ReleaseResObject.");
         }
         else
         {
@@ -3931,7 +3931,7 @@ int CExoResMan::ReleaseResObject(CRes* pRes)
 {
     if (pRes == NULL)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         return 0;
     }
 
@@ -3946,7 +3946,7 @@ int CExoResMan::ReleaseResObject(CRes* pRes)
     {
         //
         //
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResMan::ReleaseResObject Resource not released");
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResMan::ReleaseResObject Resource not released");
         return 0;
     }
 
@@ -4139,7 +4139,7 @@ int CExoResMan::RemoveKeyTable(const CExoString& sFileName, unsigned int nType)
         pList = &m_lstResourceImages;
         break;
     default:
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         return 0;
     }
 
@@ -4276,7 +4276,7 @@ int CExoResMan::ServiceFromDirectory(CRes* pRes, int bAsync)
 
     if (pRes->m_nFlags & 0x4)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         return 0;
     }
 
@@ -4287,7 +4287,7 @@ int CExoResMan::ServiceFromDirectory(CRes* pRes, int bAsync)
         //
         //
         //
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         return 0;
     }
 
@@ -4402,7 +4402,7 @@ int CExoResMan::ServiceFromDirectory(CRes* pRes, int bAsync)
                 //
                 //
                 //
-                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromDirectory(): Failed to read entire resource data.");
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromDirectory(): Failed to read entire resource data.");
             }
 
             pRes->m_nFlags |= 0x4;
@@ -4446,7 +4446,7 @@ int CExoResMan::ServiceFromEncapsulated(CRes* pRes, int bAsync)
 
     if (pRes->m_nFlags & 0x4)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         return 0;
     }
 
@@ -4547,7 +4547,7 @@ int CExoResMan::ServiceFromEncapsulated(CRes* pRes, int bAsync)
                 //
                 //
                 //
-                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromEncapsulatedFile(): Failed to read in entire resource data.");
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromEncapsulatedFile(): Failed to read in entire resource data.");
                 pTable->m_pExoPackedFile[0]->DeleteRefCount();
                 return 0;
             }
@@ -4589,7 +4589,7 @@ int CExoResMan::ServiceFromImage(CRes* pRes, int bAsync)
 
     if (pRes->m_nFlags & 0x4)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         return 0;
     }
 
@@ -4659,7 +4659,7 @@ int CExoResMan::ServiceFromResFile(CRes* pRes, int bAsync)
 
     if (pRes->m_nFlags & 0x4)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         return 0;
     }
 
@@ -4762,7 +4762,7 @@ int CExoResMan::ServiceFromResFile(CRes* pRes, int bAsync)
                     //
                     //
                     //
-                    g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromResFile(): Failed to read in entire resource data.");
+                    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromResFile(): Failed to read in entire resource data.");
                     pTable->m_pExoPackedFile[nFile]->DeleteRefCount();
                     return 0;
                 }
@@ -5234,7 +5234,7 @@ int CExoResMan::ServiceFromDirectoryRaw(CRes* pRes, int nSize, char* pBuffer)
 
             if (nRead != nSize)
             {
-                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromDirectoryRaw(): Failed to read entire resource data.");
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromDirectoryRaw(): Failed to read entire resource data.");
             }
 
             return 1;
@@ -5297,7 +5297,7 @@ int CExoResMan::ServiceFromEncapsulatedRaw(CRes* pRes, int nSize, char* pBuffer)
             if (pTable->m_pExoPackedFile[0]->ReadResource(
                     pRes->m_nResId, pBuffer, nSize, 0) != (unsigned int)nSize)
             {
-                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromEncapsulatedFile(): Failed to read in entire resource data.");
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromEncapsulatedFile(): Failed to read in entire resource data.");
                 return 0;
             }
 
@@ -5370,7 +5370,7 @@ int CExoResMan::ServiceFromImageRaw(CRes* pRes, int nSize, char* pBuffer)
             if (pTable->m_pExoPackedFile[0]->ReadResource(
                     pRes->m_nResId, pBuffer, nSize, 0) != (unsigned int)nSize)
             {
-                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResManInternal::ServiceFromEncapsulatedFile(): Failed to read in entire resource data.");
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResManInternal::ServiceFromEncapsulatedFile(): Failed to read in entire resource data.");
                 return 0;
             }
 
@@ -5436,7 +5436,7 @@ int CExoResMan::ServiceFromResFileRaw(CRes* pRes, int nSize, char* pBuffer)
             if (pTable->m_pExoPackedFile[nFile]->ReadResource(
                     pRes->m_nResId, pBuffer, nRead, 0) != (unsigned int)nRead)
             {
-                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromResFile(): Failed to read in entire resource data.");
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoResMan::ServiceFromResFile(): Failed to read in entire resource data.");
                 return 0;
             }
 
@@ -5888,7 +5888,7 @@ void CExoResMan::RemoveRimsToBeRemoved()
             if (RemoveResourceImageFile(m_aRimsToBeRemoved[i]) > 0 &&
                 !(m_aRimsToBeRemoved[i] == "HD0:\\Data\\mmenu-a"))
             {
-                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "Rim Supposed to have 0 Demands!");
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Rim Supposed to have 0 Demands!");
                 continue;
             }
         }

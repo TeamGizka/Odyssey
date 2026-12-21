@@ -27,7 +27,7 @@ void CGuiFade::ResetFade()
     m_fFadeElapsed = 0.0f;
     m_bFadeIn = FALSE;
     m_bFadeOutAndIn = FALSE;
-    m_nFadeTime = (unsigned long)(g_pAppBase->m_pPauseTimer->GetSnapshotTime() / 1000);
+    m_nFadeTime = (unsigned long)(g_pAppBase->GetPauseTimer()->GetSnapshotTime() / 1000);
 }
 
 // PC 0x0052B420
@@ -48,18 +48,18 @@ void CGuiFade::SetFade(int bFadeIn, float fFadeStart, float fFadeLength, Vector 
 
     if (bFadeIn)
     {
-        if (g_pAppBase->m_pCampaign && g_pAppBase->m_pCampaign->GetPlayerCreature())
+        if (g_pAppBase->m_pCampaign && g_pAppBase->GetCampaign()->GetPlayerCreature())
         {
-            g_pAppBase->m_pCampaign->GetPlayerCreature()->UpdateHeartbeatFeedback();
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->UpdateHeartbeatFeedback();
         }
         m_bWantsInput = FALSE;
         SetVisible(m_bVisible);
     }
     else
     {
-        if (g_pAppBase->m_pCampaign && g_pAppBase->m_pCampaign->GetPlayerCreature())
+        if (g_pAppBase->m_pCampaign && g_pAppBase->GetCampaign()->GetPlayerCreature())
         {
-            g_pAppBase->m_pCampaign->GetPlayerCreature()->StopHeartbeatFeedback();
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->StopHeartbeatFeedback();
         }
         m_bWantsInput = TRUE;
         SetVisible(m_bVisible);
@@ -69,7 +69,7 @@ void CGuiFade::SetFade(int bFadeIn, float fFadeStart, float fFadeLength, Vector 
     m_fFadeLength = fFadeLength;
     m_bFadeIn = bFadeIn;
     m_fFadeElapsed = 0.1f;
-    m_nFadeTime = (unsigned long)(g_pAppBase->m_pPauseTimer->GetSnapshotTime() / 1000);
+    m_nFadeTime = (unsigned long)(g_pAppBase->GetPauseTimer()->GetSnapshotTime() / 1000);
 }
 
 // PC 0x0052B560
@@ -99,7 +99,7 @@ void CGuiFade::Update(float fElapsed)
 {
     CGuiPanel::Update(fElapsed);
 
-    unsigned long nTime = (unsigned long)(g_pAppBase->m_pPauseTimer->GetSnapshotTime() / 1000);
+    unsigned long nTime = (unsigned long)(g_pAppBase->GetPauseTimer()->GetSnapshotTime() / 1000);
     unsigned long nDelta = nTime - m_nFadeTime;
     m_nFadeTime = nTime;
 
@@ -125,7 +125,7 @@ void CGuiFade::Update(float fElapsed)
         else if (m_bFadeIn)
         {
             ResetFade();
-            g_pAppBase->m_pGuiManager->EndFade();
+            g_pAppBase->GetGuiManager()->EndFade();
         }
     }
     else if (m_fFadeElapsed > 0.0f)

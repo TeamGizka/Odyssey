@@ -81,7 +81,7 @@ void CPanelMGDeath::OnRetry(CGuiControl* pControl, long nParam)
     if (g_pAppBase->GetCampaign()->m_pMiniGame)
         g_pAppBase->GetCampaign()->m_pMiniGame->Restart();
     else
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CPanelMGDeath::OnRetry(): There's no active minigame.");
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CPanelMGDeath::OnRetry(): There's no active minigame.");
 }
 
 //
@@ -98,7 +98,7 @@ void CPanelMGDeath::OnReturn(CGuiControl* pControl, long nParam)
     if (g_pAppBase->GetCampaign()->m_pMiniGame)
         g_pAppBase->GetCampaign()->m_pMiniGame->Stop();
     else
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CPanelMGDeath::OnReturn(): There's no active minigame.");
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CPanelMGDeath::OnReturn(): There's no active minigame.");
 }
 
 // PC 0x00590A90

@@ -42,14 +42,14 @@ void CCombatLog::LogMessage(int nType, const CExoString& sMessage, const CExoStr
 
     int nTimeStamp = 0;
     g_pRules->m_p2DArrays->Get2DA(TWODA_COMBATLOG)->GetINTEntry(nType, "TimeStamp", &nTimeStamp);
-    g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat(sLine.CStr());
+    g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat(sLine.CStr());
 }
 
 // PC 0x0044AD50
 void CCombatLog::LogMemory()
 {
     CExoString sMessage;
-    CArea* pArea = g_pAppBase->m_pCampaign->GetActiveArea();
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     sMessage.Format(" Area: %s Memory: %5.2f", pArea->m_cResRef.GetResRefStr(), memoryused / 1024.0f);
     LogMessage(0, sMessage, "", "", "");
 }

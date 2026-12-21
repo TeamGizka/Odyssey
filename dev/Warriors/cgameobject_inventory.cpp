@@ -163,7 +163,7 @@ BOOL CGameObject_Inventory::Load(CResGFF* pRes, CResStruct* pStruct)
                 CInventorySlot cSlot;
                 cSlot.Load(pRes, &cItem);
                 if (m_pParent == NULL || m_pParent->AsCPlayerCreature() == NULL ||
-                    g_pAppBase->m_pCampaign->m_nLoadType != CAMPAIGN_LOAD_JADEMASTER || cSlot.GetType() != ITEM_TYPE_PLOT_ITEM)
+                    g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_JADEMASTER || cSlot.GetType() != ITEM_TYPE_PLOT_ITEM)
                 {
                     Add(cSlot);
                 }
@@ -390,7 +390,7 @@ unsigned short CGameObject_Inventory::GetItemId(const CExoString& sTag)
 // PC 0x004E1EF0
 BOOL CGameObject_Inventory::GetItemActive(int nIndex) const
 {
-    CScriptVarTable* pVarTable = &g_pAppBase->m_pCampaign->m_cVarTable;
+    CScriptVarTable* pVarTable = &g_pAppBase->GetCampaign()->m_cVarTable;
     const CInventorySlot* pSlot;
     if (nIndex < m_lSlots.num && nIndex >= 0)
     {

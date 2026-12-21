@@ -298,7 +298,7 @@ CExoString CExoAliasList::ResolveFileName(const CExoString& sFileName, unsigned 
     }
     else if (nColon <= 0)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CExoFile::CExoFile() Filename passed does not contain an alias.");
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CExoFile::CExoFile() Filename passed does not contain an alias.");
         return CExoString("");
     }
 
@@ -311,12 +311,12 @@ CExoString CExoAliasList::ResolveFileName(const CExoString& sFileName, unsigned 
 
     if (g_pExoBase->GetResourceExtension(nResType).GetLength() != 0)
     {
-        sResolved.Format("%s%s.%s", g_pExoBase->m_pExoAliasList->GetAliasPath(sFileName, nColon).CStr(), sFileName.CStr() + nPathStart + 1,
+        sResolved.Format("%s%s.%s", g_pExoBase->GetExoAliasList()->GetAliasPath(sFileName, nColon).CStr(), sFileName.CStr() + nPathStart + 1,
                          g_pExoBase->GetResourceExtension(nResType).CStr());
     }
     else
     {
-        sResolved.Format("%s%s", g_pExoBase->m_pExoAliasList->GetAliasPath(sFileName, nColon).CStr(), sFileName.CStr() + nPathStart + 1);
+        sResolved.Format("%s%s", g_pExoBase->GetExoAliasList()->GetAliasPath(sFileName, nColon).CStr(), sFileName.CStr() + nPathStart + 1);
     }
 
     return sResolved;
@@ -435,7 +435,7 @@ CExoFile::CExoFile(const CExoString& sFileName, unsigned short nResourceType,
         dwCreation = (nAccess & GENERIC_WRITE) ? CREATE_ALWAYS : OPEN_EXISTING;
     }
 
-    m_sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(sFileName, nResourceType, TRUE);
+    m_sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, nResourceType, TRUE);
     m_hFile = CreateFile(m_sFileName.CStr(), nAccess, FILE_SHARE_READ, NULL, dwCreation, dwFlags, NULL);
 
     if (m_hFile == INVALID_HANDLE_VALUE)

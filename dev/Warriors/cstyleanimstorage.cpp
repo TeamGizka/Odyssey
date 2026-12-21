@@ -20,7 +20,7 @@ CAnimMoveStorage* CStyleAnimStorage::GetMoveByIndex(int nIndex)
 {
     if (m_bUseShared)
     {
-        CStyleAnimStorage* pShared = g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree.m_pSharedAnimStorage;
+        CStyleAnimStorage* pShared = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pSharedAnimStorage;
         if (nIndex < pShared->m_nNumMoves)
         {
             return pShared->GetMoveByIndex(nIndex);

@@ -37,16 +37,16 @@ CTutorial::CTutorial()
 // PC 0x00470F70
 void CTutorial::ShowTutorial_Image(CExoString sImage)
 {
-    g_pAppBase->m_pGuiManager->NewPanel(PANEL_TUTORIAL, 0);
-    CPanelTutorial* pPanel = (CPanelTutorial*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_TUTORIAL);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_TUTORIAL, 0);
+    CPanelTutorial* pPanel = (CPanelTutorial*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_TUTORIAL);
     pPanel->SetImage(sImage);
 }
 
 // PC 0x00471000
 void CTutorial::ShowTutorial_GUI(unsigned int nStrRef)
 {
-    g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
-    CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
     pPanel->HideCancelButton(TRUE);
     pPanel->DoAutoPause();
 
@@ -54,7 +54,7 @@ void CTutorial::ShowTutorial_GUI(unsigned int nStrRef)
     lsText.m_dwStringRef = nStrRef;
     lsText.m_sString = "";
     lsText.m_nTlkFlags = 0;
-    pPanel->SetTextLabel(lsText.GetString(g_pAppBase->m_pCampaign->GetPlayerCreature()->GetGender()));
+    pPanel->SetTextLabel(lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender()));
 }
 
 // PC 0x004710F0
@@ -193,8 +193,8 @@ void CTutorial::ShowTutorial_Move(unsigned int nStrRef)
     lsText.m_dwStringRef = nStrRef;
     lsText.m_sString = "";
     lsText.m_nTlkFlags = 0;
-    cFloaty.m_sText = lsText.GetString(g_pAppBase->m_pCampaign->GetPlayerCreature()->GetGender());
-    cFloaty.m_pObject = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    cFloaty.m_sText = lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
+    cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
     cFloaty.m_fDuration = 2.0f;
     cFloaty.m_fScale = 1.8f;
     cFloaty.m_fHeight = 2.5f;
@@ -431,7 +431,7 @@ BOOL CTutorial::ShowTutorial(eTutorial nType, unsigned int nID, const CExoString
         }
         delete pGFF;
 
-        CGameObject* pSpeaker = g_pAppBase->m_pCampaign->GetGameObject(oidSpeaker);
+        CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker);
         unsigned long oidEntrySpeaker;
         CConversationAnimation* pAnimations;
         unsigned long nAnimations;
@@ -440,7 +440,7 @@ BOOL CTutorial::ShowTutorial(eTutorial nType, unsigned int nID, const CExoString
             nID = lsText.m_dwStringRef;
             if (sVoiceOver.IsEmpty())
             {
-                sVoiceOver = lsText.GetSound(g_pAppBase->m_pCampaign->GetPlayerCreature()->GetGender());
+                sVoiceOver = lsText.GetSound(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
             }
         }
     }
@@ -478,7 +478,7 @@ BOOL CTutorial::ShowTutorial(eTutorial nType, unsigned int nID, const CExoString
     lsLine.m_sString = "";
     lsSpeaker.m_dwStringRef = TUTORIAL_SPEAKER_STRREF;
     lsSpeaker.m_sString = "";
-    g_pAppBase->m_pCampaign->AddConversationString(lsSpeaker, lsLine, cConversation);
+    g_pAppBase->GetCampaign()->AddConversationString(lsSpeaker, lsLine, cConversation);
     return TRUE;
 }
 

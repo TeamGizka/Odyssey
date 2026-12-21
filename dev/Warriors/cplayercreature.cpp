@@ -159,7 +159,7 @@ void CPlayerCreature::Init()
 // PC 0x004F1B40
 int CPlayerCreature::SetCameraBehavior(int nType, CCameraParameters* pParameters)
 {
-    if (g_pAppBase->m_pCampaign->m_nHexGridSize <= 0 || nType == BEHAVIOUR_TYPE_CUTSCENE_CAMERA || nType == BEHAVIOUR_TYPE_DIALOG_CAMERA)
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 || nType == BEHAVIOUR_TYPE_CUTSCENE_CAMERA || nType == BEHAVIOUR_TYPE_DIALOG_CAMERA)
     {
         m_nReserved4480 = TRUE;
         m_pCamTransitionManager->InitiateTransition(nType, pParameters);
@@ -180,11 +180,11 @@ void CPlayerCreature::ClearPassiveSelection(int bUpdatePanel)
 {
     if (m_oidSelectedObject != CObjectId::INVALID_OID)
     {
-        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(m_oidSelectedObject);
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidSelectedObject);
         if (pObject && bUpdatePanel)
         {
             pObject->Unhilite();
-            ((CPanelCurrentSelectedObject*)g_pAppBase->m_pGuiManager->m_pPanel100)->SetCurrentSelectedObject(NULL);
+            ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pPanel100)->SetCurrentSelectedObject(NULL);
         }
         m_oidSelectedObject = CObjectId::INVALID_OID;
     }
@@ -192,7 +192,7 @@ void CPlayerCreature::ClearPassiveSelection(int bUpdatePanel)
     {
         if (bUpdatePanel)
         {
-            ((CPanelCurrentSelectedObject*)g_pAppBase->m_pGuiManager->m_pPanel100)->SetCurrentSelectedObject(NULL);
+            ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->m_pPanel100)->SetCurrentSelectedObject(NULL);
         }
         m_oidSelectedObject = CObjectId::INVALID_OID;
         if (m_nSelectionFloaty != (unsigned int)-1)
@@ -314,7 +314,7 @@ void CCamTransitionManager::CleanTransitionInput()
 // PC 0x004E87D0
 void CPlayerCreature::DoIdleEffect(int nAnimation)
 {
-    if (g_pAppBase->m_pCampaign->m_nHexGridSize > 0 || m_nCombatState)
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0 || m_nCombatState)
     {
         CCrustEffect::Finish(m_oidSelf, m_nIdleEffect, FALSE);
         return;
@@ -425,25 +425,25 @@ void CPlayerCreature::Transform(int nAppearance, int bInstant)
     CCreature::Transform(nAppearance, bInstant);
     if (AsCPlayerCreature())
     {
-        CAurCamera* pCamera = g_pAppBase->m_pCampaign->m_pCamera;
+        CAurCamera* pCamera = g_pAppBase->GetCampaign()->m_pCamera;
         CAurScene* pScene = GetArea()->m_pScene;
         pCamera->AttachToScene(pScene, 3);
         g_pAppBase->AttachPlayerCreatureToArea(pCamera);
         m_pCamTransitionManager->ReAttachPlayer();
-        CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH);
+        CPanelCombatHealth* pPanel = (CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH);
         if (pPanel)
         {
             pPanel->UpdateStats();
         }
-        if (g_pAppBase->m_pCampaign->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
+        if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_EXPLORE_CAMERA)
         {
-            if (g_pAppBase->m_pCampaign->m_nHexGridSize <= 0)
+            if (g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
             {
                 m_nReserved4480 = TRUE;
                 m_pCamTransitionManager->InitiateTransition(BEHAVIOUR_TYPE_EXPLORE_CAMERA, NULL);
             }
         }
-        else if (g_pAppBase->m_pCampaign->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_COMBAT_CAMERA)
+        else if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_COMBAT_CAMERA)
         {
             m_pCamTransitionManager->m_pCombatCamera->SetCombatCameraBehavior(5, FALSE);
             CObjectId oidTarget = m_cTargetingSystem.GetMainCombatTarget();
@@ -478,8 +478,8 @@ float CPlayerCreature::GetCombatForwardRunOverrideFactor()
     {
         fFactor = -(g_fTimeInCombatDirectionForward * 4.0f);
     }
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
-    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(pPlayer->m_cTargetingSystem.GetMainCombatTarget());
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(pPlayer->m_cTargetingSystem.GetMainCombatTarget());
     if (pObject == NULL)
     {
         return fFactor;
@@ -538,7 +538,7 @@ void CPlayerCreature::UpdateBreadcrumbs()
         RemoveBreadcrumbs();
         return;
     }
-    if (g_pAppBase->m_pCampaign->m_nHexGridSize > 0)
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0)
     {
         return;
     }
@@ -595,8 +595,8 @@ void CPlayerCreature::UpdateBreadcrumbs()
 // PC 0x004E9410
 void CPlayerCreature::UpdateHeartbeatFeedback()
 {
-    if (g_pAppBase->m_pCampaign->m_nHexGridSize > 0 || !m_nCombatState ||
-        (g_pAppBase->m_pGuiManager->m_pFade && !g_pAppBase->m_pGuiManager->m_pFade->m_bFadeIn))
+    if (g_pAppBase->GetCampaign()->m_nHexGridSize > 0 || !m_nCombatState ||
+        (g_pAppBase->GetGuiManager()->m_pFade && !g_pAppBase->GetGuiManager()->m_pFade->m_bFadeIn))
     {
         return;
     }
@@ -610,17 +610,17 @@ void CPlayerCreature::UpdateHeartbeatFeedback()
         g_pExoSound->SetParameter(&m_cHeartbeatCue, "health", fRatio, 0);
         if (m_nHeartbeatRumble >= 0)
         {
-            g_pAppBase->m_pControllerRumble->StopRumblePattern(m_nHeartbeatRumble);
+            g_pAppBase->GetControllerRumble()->StopRumblePattern(m_nHeartbeatRumble);
         }
         m_nHeartbeatRumble = HEARTBEAT_RUMBLE_PATTERN_LAST - (int)(fRatio * -10.0f);
-        g_pAppBase->m_pControllerRumble->PlayRumblePattern(m_nHeartbeatRumble, FALSE, TRUE);
+        g_pAppBase->GetControllerRumble()->PlayRumblePattern(m_nHeartbeatRumble, FALSE, TRUE);
     }
     else
     {
         m_cHeartbeatCue.Stop(TRUE);
         if (m_nHeartbeatRumble >= 0)
         {
-            g_pAppBase->m_pControllerRumble->StopRumblePattern(m_nHeartbeatRumble);
+            g_pAppBase->GetControllerRumble()->StopRumblePattern(m_nHeartbeatRumble);
             m_nHeartbeatRumble = -1;
         }
     }
@@ -763,11 +763,11 @@ void CPlayerCreature::LoadHenchmanData(CResGFF* pRes, CResStruct* pStruct)
     m_nCurrentHenchman = pRes->ReadFieldBYTE(pStruct, "Selected", bSuccess, 0);
     if (m_nCurrentHenchman != 255)
     {
-        if (!g_pAppBase->m_pGuiManager->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
+        if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
         {
-            g_pAppBase->m_pGuiManager->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CURRENT_SELECTED_HENCHMAN, 0);
         }
-        ((CPanelCurrentSelectedHenchman*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetCurrentSelectedHenchman(m_nCurrentHenchman, m_aHenchmen[m_nCurrentHenchman].m_nSubtype);
+        ((CPanelCurrentSelectedHenchman*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetCurrentSelectedHenchman(m_nCurrentHenchman, m_aHenchmen[m_nCurrentHenchman].m_nSubtype);
     }
 }
 //
@@ -2217,7 +2217,7 @@ BOOL CPlayerCreature::HandleHenchmanResurrection(CCreature* pHenchman)
         {
             pHenchman->EndCombatMode(FALSE);
         }
-        CGameEffect* pEffect = g_pAppBase->m_pCampaign->Create2DAEffect(EFFECT_2DA_RESURRECTION, 0);
+        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(EFFECT_2DA_RESURRECTION, 0);
         pEffect->SetInteger(0, 1);
         pHenchman->ApplyEffect(pEffect, 0, 0);
         RestoreHenchmanStats(m_nCurrentHenchman);
@@ -2332,10 +2332,10 @@ void CPlayerCreature::PlaySoundSetOnHenchman(int nEntry)
 void CPlayerCreature::DeactivateProjectiles()
 {
     unsigned int nIndex = 0;
-    unsigned int nArea = g_pAppBase->m_pCampaign->m_oidActiveArea.GetIndex();
+    unsigned int nArea = g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex();
     CGameObject* pObject;
-    for (pObject = g_pAppBase->m_pCampaign->GetGameObject(nArea, OBJECT_TYPE_PROJECTILE, 0, TRUE); pObject;
-         pObject = g_pAppBase->m_pCampaign->GetGameObject(nArea, OBJECT_TYPE_PROJECTILE, ++nIndex, TRUE))
+    for (pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_PROJECTILE, 0, TRUE); pObject;
+         pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_PROJECTILE, ++nIndex, TRUE))
     {
         if (pObject->IsActive())
         {
@@ -2400,20 +2400,20 @@ void CPlayerCreature::CheckLevelUp()
     }
     m_bLevelUpFeedback = TRUE;
     m_bLevelUpPending = TRUE;
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
     {
-        ((CPanelPlayerStatus*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0, NULL, -1);
+        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_LEVEL_UP, 0.0f, 0, NULL, -1);
     }
     CExoString sSound;
     if (g_pRules->m_p2DArrays->Get2DA(TWODA_GUISOUNDS)->GetCExoStringEntry(GUISOUND_LEVEL_UP, 4, &sSound))
     {
         g_pExoSound->Play2DOneShotCue(sSound, (unsigned long)-1);
     }
-    if (!m_nCombatState && !g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY) &&
-        !g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_REPLY) && m_bLevelUpFeedback)
+    if (!m_nCombatState && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY) &&
+        !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY) && m_bLevelUpFeedback)
     {
         CFloatyText cFloaty;
-        cFloaty.m_pObject = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        cFloaty.m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
         cFloaty.m_fDuration = 2.0f;
         cFloaty.m_fScale = 0.0f;
         cFloaty.m_fHeight = 1.5f;
@@ -2511,15 +2511,15 @@ void CPlayerCreature::SetMoney(unsigned long nMoney, int bFeedback)
         }
         sMessage.Format("Set Money - Subtract %d", nDelta);
     }
-    if (!g_pAppBase->m_pGuiManager->GetPanel(PANEL_STORE))
+    if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_STORE))
     {
         m_nMoneyEarned += nDelta;
     }
     if (m_nCombatState)
     {
-        if (bFeedback && g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))
+        if (bFeedback && g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))
         {
-            ((CPanelPlayerStatus*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_MONEY, 10.0f, 1, NULL, nDelta);
+            ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->AddStatus(PLAYER_STATUS_MONEY, 10.0f, 1, NULL, nDelta);
         }
     }
     else if (bFeedback)
@@ -2618,7 +2618,7 @@ CStyleDescriptor* CPlayerCreature::GetMostPopularStyleDescriptor(int nType)
     {
         if (m_lStyles[nIndex]->m_nStyle >= 0)
         {
-            CStyleGroup* pGroup = g_pAppBase->m_pCombat->m_pCombatStyles->m_cStyleTree.GetStyleGroup(m_lStyles[nIndex]->m_nStyle);
+            CStyleGroup* pGroup = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleGroup(m_lStyles[nIndex]->m_nStyle);
             int nStyleType = -1;
             if (pGroup)
             {
@@ -2712,7 +2712,7 @@ BOOL CPlayerCreature::IsGemRepositorySortedByPrice()
     {
         if (m_lGemRepository[nIndex]->m_nPrice > m_lGemRepository[nIndex + 1]->m_nPrice ||
             (m_lGemRepository[nIndex]->m_nPrice == m_lGemRepository[nIndex + 1]->m_nPrice &&
-             g_pExoBase->m_pTlkTable->GetSimpleString(m_lGemRepository[nIndex]->m_nNameStrRef, TRUE, 0) < g_pExoBase->m_pTlkTable->GetSimpleString(m_lGemRepository[nIndex + 1]->m_nNameStrRef, TRUE, 0)))
+             g_pExoBase->GetTlkTable()->GetSimpleString(m_lGemRepository[nIndex]->m_nNameStrRef, TRUE, 0) < g_pExoBase->GetTlkTable()->GetSimpleString(m_lGemRepository[nIndex + 1]->m_nNameStrRef, TRUE, 0)))
         {
             return FALSE;
         }
@@ -6172,19 +6172,19 @@ void CPlayerCreature::SetHenchmanPortraitType(int nHenchman, int nType)
 // PC 0x004E72B0
 BOOL CPlayerCreature::AcquireHenchmanStore()
 {
-    CObjectId oidStore = g_pAppBase->m_pCampaign->FindObjectInTagLookup(CExoString(HENCHMAN_STORE_TAG), 0, 0);
-    CGameObject* pStore = g_pAppBase->m_pCampaign->GetGameObject(oidStore);
+    CObjectId oidStore = g_pAppBase->GetCampaign()->FindObjectInTagLookup(CExoString(HENCHMAN_STORE_TAG), 0, 0);
+    CGameObject* pStore = g_pAppBase->GetCampaign()->GetGameObject(oidStore);
     if (pStore == NULL)
     {
         return FALSE;
     }
-    CGameObject* pCopy = g_pAppBase->m_pCampaign->CreateDynamicGameObject(pStore->m_cResRef, OBJECT_TYPE_STORE);
+    CGameObject* pCopy = g_pAppBase->GetCampaign()->CreateDynamicGameObject(pStore->m_cResRef, OBJECT_TYPE_STORE);
     if (pCopy)
     {
         pCopy->Activate();
         pCopy->AsCStore()->CopyStore((CStore*)pStore);
         pCopy->m_sTag = CExoString(HENCHMAN_STORE_COPY_TAG);
-        g_pAppBase->m_pCampaign->AddObjectToTagLookup(pCopy->m_sTag, pCopy->m_oidSelf.m_nId, TRUE);
+        g_pAppBase->GetCampaign()->AddObjectToTagLookup(pCopy->m_sTag, pCopy->m_oidSelf.m_nId, TRUE);
     }
     return TRUE;
 }
@@ -6237,7 +6237,7 @@ BOOL CPlayerCreature::CanAffordStyleSwitch(int nStyle, int bFeedback)
 // PC 0x004E7700
 BOOL CPlayerCreature::SetCombatCameraBehavior(int nBehavior)
 {
-    if (g_pAppBase->m_pCampaign->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_COMBAT_CAMERA)
+    if (g_pAppBase->GetCampaign()->m_pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_COMBAT_CAMERA)
     {
         m_pCamTransitionManager->m_pCombatCamera->SetCombatCameraBehavior(nBehavior, FALSE);
         return TRUE;
@@ -7423,7 +7423,7 @@ void CPlayerCreature::StopHeartbeatFeedback()
     m_cHeartbeatCue.Stop(TRUE);
     if (m_nHeartbeatRumble >= 0)
     {
-        g_pAppBase->m_pControllerRumble->StopRumblePattern(m_nHeartbeatRumble);
+        g_pAppBase->GetControllerRumble()->StopRumblePattern(m_nHeartbeatRumble);
         m_nHeartbeatRumble = -1;
     }
 }
@@ -7702,9 +7702,9 @@ void CCamTransitionManager::SetPreviousPosition()
 {
     if (!equal(m_vPreviousCameraPosition, Vector(0.0f, 0.0f, 0.0f)))
     {
-        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         Vector vMoved = pPlayer->m_cPositional.m_vPosition - m_vPreviousPlayerPosition;
-        g_pAppBase->m_pCampaign->m_pCamera->SetPosition(m_vPreviousCameraPosition + vMoved);
+        g_pAppBase->GetCampaign()->m_pCamera->SetPosition(m_vPreviousCameraPosition + vMoved);
     }
     m_vPreviousCameraPosition = Vector(0.0f, 0.0f, 0.0f);
     m_vPreviousPlayerPosition = Vector(0.0f, 0.0f, 0.0f);
@@ -8554,9 +8554,9 @@ void CPlayerCreature::SetJittering(const Vector& vMovement, const Vector& vDesir
 void CPlayerCreature::SetHealthBase(unsigned int nHealth)
 {
     m_nHealthBase = nHealth;
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))
     {
-        ((CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))->m_bStatsChanged = TRUE;
+        ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_bStatsChanged = TRUE;
     }
 }
 
@@ -8564,9 +8564,9 @@ void CPlayerCreature::SetHealthBase(unsigned int nHealth)
 void CPlayerCreature::SetChiBase(unsigned int nChi)
 {
     m_nChiBase = nChi;
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))
     {
-        ((CPanelCombatHealth*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))->m_bStatsChanged = TRUE;
+        ((CPanelCombatHealth*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))->m_bStatsChanged = TRUE;
     }
 }
 
@@ -8582,10 +8582,10 @@ void CPlayerCreature::StyleSwitchProgression(int nStep, unsigned long nStyle, in
     CCreature::StyleSwitchProgression(nStep, nStyle, bForce);
     if (m_nTemporaryStyle)
     {
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_IMPROV_WEAPON, 0);
-        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_IMPROV_WEAPON))
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_IMPROV_WEAPON, 0);
+        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_IMPROV_WEAPON))
         {
-            ((CPanelImprovWeapon*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_IMPROV_WEAPON))->InitWeapon(m_lStyles[nStep]->m_sIcon.CStr(), m_lStyles[nStep]->m_nNameStrRef, m_nTemporaryStyleDuration);
+            ((CPanelImprovWeapon*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_IMPROV_WEAPON))->InitWeapon(m_lStyles[nStep]->m_sIcon.CStr(), m_lStyles[nStep]->m_nNameStrRef, m_nTemporaryStyleDuration);
         }
 
 

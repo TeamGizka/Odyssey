@@ -256,7 +256,7 @@ void CStore::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVarian
     if (nEventId == CAIMaster::EVENT_DESTROY_OBJECT)
     {
         Deactivate(FALSE);
-        g_pAppBase->m_pCampaign->DeleteGameObject(m_oidSelf);
+        g_pAppBase->GetCampaign()->DeleteGameObject(m_oidSelf);
     }
     else if (nEventId == CAIMaster::EVENT_SIGNAL_EVENT)
     {
@@ -272,7 +272,7 @@ void CStore::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVarian
                 if (pScript)
                 {
                     pScript->CopyToString(sScript);
-                    g_pAppBase->m_pVirtualMachine->RunScript(&sScript, GetId().m_nId, TRUE);
+                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetId().m_nId, TRUE);
                 }
                 break;
             case SCRIPTEVENT_TYPE_CLOSESTORE:
@@ -280,7 +280,7 @@ void CStore::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVarian
                 if (pScript)
                 {
                     pScript->CopyToString(sScript);
-                    g_pAppBase->m_pVirtualMachine->RunScript(&sScript, GetId().m_nId, TRUE);
+                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetId().m_nId, TRUE);
                 }
                 break;
             case SCRIPTEVENT_TYPE_CLICKED:
@@ -288,7 +288,7 @@ void CStore::EventHandler(unsigned long nEventId, CObjectId oidCaller, CAIVarian
                 if (pScript)
                 {
                     pScript->CopyToString(sScript);
-                    g_pAppBase->m_pVirtualMachine->RunScript(&sScript, GetId().m_nId, TRUE);
+                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, GetId().m_nId, TRUE);
                 }
                 break;
             }

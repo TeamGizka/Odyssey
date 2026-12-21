@@ -223,7 +223,7 @@ BOOL CGrid::Init(int nRows, int nColumns, float fCellSize, float fOriginX, float
         m_fCellSize = 0.0f;
         m_fHalfCellSize = 0.0f;
         m_fHalfCellWidth = 0.0f;
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CGrid::CGrid():  Could not allocate memory for cell list.");
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CGrid::CGrid():  Could not allocate memory for cell list.");
         return FALSE;
     }
 
@@ -1744,15 +1744,15 @@ CPathInfo::CPathInfo()
 // PC 0x00476F80
 void CPathInfo::SetNonSearchDestination(Vector& vDestination)
 {
-    if (g_pAppBase->m_pCampaign->m_pPathEngine->m_pGrid->GetCellAtPoint(vDestination.m_fX, vDestination.m_fY, FALSE) != (unsigned long)-1)
+    if (g_pAppBase->GetCampaign()->m_pPathEngine->m_pGrid->GetCellAtPoint(vDestination.m_fX, vDestination.m_fY, FALSE) != (unsigned long)-1)
     {
-        g_pAppBase->m_pCampaign->m_pPathEngine->ClearPathInfo(this);
-        vDestination.m_fZ = g_pAppBase->m_pCampaign->GetActiveArea()->ComputeHeight(vDestination, FALSE, FALSE);
+        g_pAppBase->GetCampaign()->m_pPathEngine->ClearPathInfo(this);
+        vDestination.m_fZ = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vDestination, FALSE, FALSE);
         m_vDestination = vDestination;
     }
     else
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "Trying to set an invalid NonSearch Destination.");
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "Trying to set an invalid NonSearch Destination.");
     }
 }
 
@@ -1856,11 +1856,11 @@ BOOL CPathEngine::InitPathInfo(unsigned long nStartCell, unsigned long nEndCell,
     pPathInfo->m_pOpenList->AddNode(pNode, FALSE);
     pPathInfo->m_bInitialised = TRUE;
 
-    vDestination.m_fZ = g_pAppBase->m_pCampaign->GetActiveArea()->ComputeHeight(vDestination, FALSE, FALSE);
+    vDestination.m_fZ = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(vDestination, FALSE, FALSE);
     pPathInfo->m_vDestination = vDestination;
     pPathInfo->m_oidIgnore = oidIgnore;
 
-    CObjectStorageLists* pCreatures = &g_pAppBase->m_pCampaign->m_lCreatures;
+    CObjectStorageLists* pCreatures = &g_pAppBase->GetCampaign()->m_lCreatures;
     if (pCreatures)
     {
         int nCostChanges = 7 * (pCreatures->m_nStaticList + pCreatures->m_nDynamicList);
@@ -1896,7 +1896,7 @@ unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
     BOOL bTimeLimit = FALSE;
     unsigned char nResult = PATHFIND_FAILED;
     CExoString sDebug;
-    unsigned __int64 nEndTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    unsigned __int64 nEndTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
     if (pPathInfo->m_nTimeLimit != (unsigned long)-1)
     {
         nEndTime += 1000 * pPathInfo->m_nTimeLimit;
@@ -2012,7 +2012,7 @@ unsigned char CPathEngine::FindPath(CPathInfo* pPathInfo)
         }
 
         pPathInfo->m_pClosedList->AddNode(pNode, FALSE);
-        if (bTimeLimit && g_pExoBase->m_pExoTimers->GetHighResolutionTimer() >= nEndTime)
+        if (bTimeLimit && g_pExoBase->GetExoTimers()->GetHighResolutionTimer() >= nEndTime)
         {
             pPathInfo->m_bPathFound = TRUE;
             nResult = PATHFIND_TIMEOUT;
@@ -2793,7 +2793,7 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
 {
     ResetCreatureCosts();
 
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer && !pPathInfo->m_pCreature->AsCPlayerCreature() && pPathInfo->m_oidIgnore != pPlayer->m_oidSelf)
     {
         if (pPlayer->GetCGameObject_AI()->GetCurrentActionId() != ACTION_MOVETOPOINT &&
@@ -2805,7 +2805,7 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
     }
 
     unsigned int nIterator = 0;
-    CGameObject* pObject = g_pAppBase->m_pCampaign->m_lCreatures.GetFirst(nIterator);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->m_lCreatures.GetFirst(nIterator);
     if (pObject)
     {
         for (CCreature* pCreature = pObject->AsCCreature(); pCreature; pCreature = pObject->AsCCreature())
@@ -2821,7 +2821,7 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
                     AddObjectToCosts(m_pGrid->GetCellAtPoint(pCreature->m_cPositional.m_vPosition.m_fX, pCreature->m_cPositional.m_vPosition.m_fY, FALSE), PATH_COST_CREATURE_CELL, PATH_COST_CREATURE_NEIGHBOUR);
                 }
             }
-            pObject = g_pAppBase->m_pCampaign->m_lCreatures.GetNext(nIterator);
+            pObject = g_pAppBase->GetCampaign()->m_lCreatures.GetNext(nIterator);
             if (pObject == NULL)
             {
                 break;
@@ -2917,8 +2917,8 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
         else
         {
             unsigned int nTrigger;
-            for (CTrigger* pTrigger = (CTrigger*)g_pAppBase->m_pCampaign->GetFirst(0, OBJECT_TYPE_TRIGGER, nTrigger); pTrigger;
-                 pTrigger = (CTrigger*)g_pAppBase->m_pCampaign->GetNext(0, OBJECT_TYPE_TRIGGER, nTrigger))
+            for (CTrigger* pTrigger = (CTrigger*)g_pAppBase->GetCampaign()->GetFirst(0, OBJECT_TYPE_TRIGGER, nTrigger); pTrigger;
+                 pTrigger = (CTrigger*)g_pAppBase->GetCampaign()->GetNext(0, OBJECT_TYPE_TRIGGER, nTrigger))
             {
                 if (pTrigger->IsActive() && pTrigger->m_pCombatAreaInfo && !pTrigger->m_pCombatAreaInfo->m_bEnterable)
                 {

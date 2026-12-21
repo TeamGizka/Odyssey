@@ -1127,7 +1127,7 @@ int CResGFF::GetFileData(char* szFileName)
              ((unsigned char)VERSION[3] << 24)))
     {
         m_pHeader = NULL;
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CResGFF::GetFileData() GFF is invalid version");
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CResGFF::GetFileData() GFF is invalid version");
         delete[] pData;
         return 4;
     }
@@ -1474,7 +1474,7 @@ int CResGFF::GetList(CResList* pList, CResStruct* pStructure, char* szLabel)
         }
         else
         {
-            g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         }
     }
     return 0;
@@ -1514,7 +1514,7 @@ unsigned int CResGFF::GetListCount(CResList* pList)
             }
             else
             {
-                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
             }
         }
     }
@@ -1560,7 +1560,7 @@ int CResGFF::GetListElement(CResStruct* pStructure, CResList* pList,
                 }
                 else
                 {
-                    g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+                    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
                 }
             }
         }
@@ -1613,7 +1613,7 @@ int CResGFF::GetStructFromStruct(CResStruct* pNewStruct, CResStruct* pParent,
                 pNewStruct->m_nStructIndex = pField->m_nDataOrDataOffset;
                 return 1;
             }
-            g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         }
     }
     return 0;
@@ -1667,7 +1667,7 @@ unsigned char CResGFF::ReadFieldBYTE(CResStruct* pStructure, char* szLabel,
                 bSuccess = 1;
                 return pField->m_nByte;
             }
-            g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         }
         bSuccess = 0;
         return nDefault;
@@ -1702,7 +1702,7 @@ char CResGFF::ReadFieldCHAR(CResStruct* pStructure, char* szLabel,
                 bSuccess = 1;
                 return pField->m_cChar;
             }
-            g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         }
         bSuccess = 0;
         return nDefault;
@@ -1737,7 +1737,7 @@ unsigned short CResGFF::ReadFieldWORD(CResStruct* pStructure, char* szLabel,
                 bSuccess = 1;
                 return pField->m_nWord;
             }
-            g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         }
         bSuccess = 0;
         return nDefault;
@@ -1807,7 +1807,7 @@ unsigned int CResGFF::ReadFieldDWORD(CResStruct* pStructure, char* szLabel,
                 bSuccess = 1;
                 return pField->m_nDataOrDataOffset;
             }
-            g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         }
         bSuccess = 0;
         return nDefault;
@@ -1842,7 +1842,7 @@ int CResGFF::ReadFieldINT(CResStruct* pStructure, char* szLabel, int& bSuccess,
                 bSuccess = 1;
                 return pField->m_nDataOrDataOffset;
             }
-            g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         }
         bSuccess = 0;
         return nDefault;
@@ -1878,7 +1878,7 @@ float CResGFF::ReadFieldFLOAT(CResStruct* pStructure, char* szLabel,
                 value.nValue = pField->m_nDataOrDataOffset;
                 return value.fValue;
             }
-            g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
         }
         bSuccess = 0;
         return fDefault;
@@ -1916,7 +1916,7 @@ unsigned __int64 CResGFF::ReadFieldDWORD64(CResStruct* pStructure,
             }
             else
             {
-                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
             }
         }
     }
@@ -2048,7 +2048,7 @@ CResRef CResGFF::ReadFieldCResRef(CResStruct* pStructure, char* szLabel,
             }
             else
             {
-                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
             }
         }
     }
@@ -2098,7 +2098,7 @@ CExoString CResGFF::ReadFieldCExoString(CResStruct* pStructure, char* szLabel,
             }
             else
             {
-                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
             }
         }
     }
@@ -2150,7 +2150,7 @@ CExoLocString CResGFF::ReadFieldCExoLocString(CResStruct* pStructure,
             }
             else
             {
-                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
             }
         }
     }
@@ -2226,7 +2226,7 @@ Quaternion CResGFF::ReadFieldQuaternion(CResStruct* pStructure, char* szLabel,
             }
             else
             {
-                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
             }
         }
         bSuccess = 0;
@@ -2279,7 +2279,7 @@ Vector CResGFF::ReadFieldVector(CResStruct* pStructure, char* szLabel,
             }
             else
             {
-                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
             }
         }
         bSuccess = 0;
@@ -2331,7 +2331,7 @@ void* CResGFF::ReadFieldVOID(CResStruct* pStructure, void* pBuffer,
         }
         if (pField->m_nType != 13)
         {
-            g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, NULL);
+            g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, NULL);
             bSuccess = 0;
             return pDefault;
         }

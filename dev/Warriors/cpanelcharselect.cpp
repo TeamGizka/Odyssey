@@ -84,21 +84,21 @@ void CPanelCharacterSelect::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->m_pGuiManager->PlayGuiSound(1);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(1);
         CPanelHelpBar* pHelpBar = m_pManager->AsWarriorsManager()->GetHelpBar();
         pHelpBar->m_cEventScheduler.AddEventFade(1.0f, 0.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CHARACTER_SELECT);
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_MENU, 0);
-        g_pAppBase->m_pGuiManager->GetPanel(PANEL_MENU)->SetVisible(TRUE);
-        ((CPanelMenu*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_MENU))->ReloadRoomParameters();
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHARACTER_SELECT);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU, 0);
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU)->SetVisible(TRUE);
+        ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ReloadRoomParameters();
         if (g_nE3Num != BUILDTYPE_NORMAL)
         {
-            g_pAppBase->m_pGuiManager->NewPanel(PANEL_E3_START, 0);
-            ((CPanelMenu*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_MENU))->ShowTitleControls(FALSE);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_E3_START, 0);
+            ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowTitleControls(FALSE);
         }
         else
         {
-            ((CPanelMenu*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_MENU))->ShowMenu(TRUE, 0.0f);
+            ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowMenu(TRUE, 0.0f);
         }
     }
 }
@@ -247,7 +247,7 @@ void CPanelCharacterSelect::HandleInputEvent(int nEvent, long nParam)
     CGuiPanel::HandleInputEvent(nEvent, nParam);
     if (g_bKiosk)
     {
-        g_pAppBase->m_pWorldTimer->SetSnapshotTime(1.0f);
+        g_pAppBase->GetWorldTimer()->SetSnapshotTime(1.0f);
     }
 }
 
@@ -261,10 +261,10 @@ void CPanelCharacterSelect::SetExtent(const CGuiExtent& cExtent)
 // PC 0x0053C8C0
 void CPanelCharacterSelect::OnKeyboardOK(const CExoString& sText)
 {
-    g_pAppBase->m_pGuiManager->DeleteKeyBoard();
+    g_pAppBase->GetGuiManager()->DeleteKeyBoard();
     m_sName = sText;
-    g_pAppBase->m_pGuiManager->NewPanel(PANEL_CHAR_SUMMARY, 0);
-    CPanelCharSummary* pSummary = (CPanelCharSummary*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CHAR_SUMMARY);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHAR_SUMMARY, 0);
+    CPanelCharSummary* pSummary = (CPanelCharSummary*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CHAR_SUMMARY);
     if (pSummary != NULL)
     {
         pSummary->SetName(m_sName);
@@ -1382,8 +1382,8 @@ CExoString CPanelCharacterSelect::GetRandomAnimation()
 // PC 0x0053D210
 void CPanelCharacterSelect::ShowKeyboard(CExoString sName, int nGender)
 {
-    g_pAppBase->m_pGuiManager->NewKeyBoard(STRREF_ENTER_NAME);
-    CGuiKeyBoard* pKeyBoard = (CGuiKeyBoard*)g_pAppBase->m_pGuiManager->m_pKeyBoard;
+    g_pAppBase->GetGuiManager()->NewKeyBoard(STRREF_ENTER_NAME);
+    CGuiKeyBoard* pKeyBoard = (CGuiKeyBoard*)g_pAppBase->GetGuiManager()->m_pKeyBoard;
     EXOASSERT(pKeyBoard);
     pKeyBoard->m_bFemale = nGender == 1 ? TRUE : FALSE;
     pKeyBoard->AddEventDONE(this, (PFNKEYBOARDEVENT)&CPanelCharacterSelect::OnKeyboardOK);
@@ -1430,7 +1430,7 @@ void CPanelCharacterSelect::OnSelectButton(CGuiControl* pControl, long nParam)
         {
             m_pManager->PlayGuiSound(0);
             CCharacterSelectPlayer* pPlayer = m_lPlayers[m_nCurrentPlayer];
-            CExoString sName = g_pExoBase->m_pTlkTable->GetSimpleString(pPlayer->m_nNameStrRef, TRUE, FALSE);
+            CExoString sName = g_pExoBase->GetTlkTable()->GetSimpleString(pPlayer->m_nNameStrRef, TRUE, FALSE);
             if (g_nE3Num != BUILDTYPE_E3 && !g_bKiosk)
             {
                 ShowKeyboard(sName, pPlayer->m_nGender);
@@ -1442,7 +1442,7 @@ void CPanelCharacterSelect::OnSelectButton(CGuiControl* pControl, long nParam)
         }
         else
         {
-            g_pAppBase->m_pGuiManager->PlayGuiSound(1);
+            g_pAppBase->GetGuiManager()->PlayGuiSound(1);
         }
     }
 }
@@ -1521,7 +1521,7 @@ void CPanelCharacterSelect::CreatePlayersFrom2DA()
             int nStyle;
             if (p2DA->GetINTEntry(nRow, PLAYERS_STYLE1, &nStyle))
             {
-                pPlayer->m_nStyle1StrRef = g_pAppBase->m_pCombat->GetStyleNameStrRef(nStyle);
+                pPlayer->m_nStyle1StrRef = g_pAppBase->GetCombat()->GetStyleNameStrRef(nStyle);
                 pPlayer->m_nStyle1 = nStyle;
             }
             else
@@ -1531,7 +1531,7 @@ void CPanelCharacterSelect::CreatePlayersFrom2DA()
             }
             if (p2DA->GetINTEntry(nRow, PLAYERS_STYLE2, &nStyle))
             {
-                pPlayer->m_nStyle2StrRef = g_pAppBase->m_pCombat->GetStyleNameStrRef(nStyle);
+                pPlayer->m_nStyle2StrRef = g_pAppBase->GetCombat()->GetStyleNameStrRef(nStyle);
                 pPlayer->m_nStyle2 = nStyle;
             }
             else
@@ -1567,9 +1567,9 @@ void CPanelCharacterSelect::SetToPlayer(int nPlayer)
             nStyle1StrRef = pPlayer->m_nStyle1StrRef;
             nStyle2StrRef = pPlayer->m_nStyle2StrRef;
         }
-        CExoString sText = g_pAppBase->m_pTlkTable->GetSimpleString(nStyle1StrRef, TRUE, FALSE);
+        CExoString sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStyle1StrRef, TRUE, FALSE);
         m_lblStyle1.m_cText.m_cParams.SetText(sText);
-        sText = g_pAppBase->m_pTlkTable->GetSimpleString(nStyle2StrRef, TRUE, FALSE);
+        sText = g_pAppBase->GetTlkTable()->GetSimpleString(nStyle2StrRef, TRUE, FALSE);
         m_lblStyle2.m_cText.m_cParams.SetText(sText);
         int nBody = m_pCustomData != NULL ? m_pCustomData->m_nBody : pPlayer->m_nBody;
         int nMind = m_pCustomData != NULL ? m_pCustomData->m_nMind : pPlayer->m_nMind;
@@ -1658,7 +1658,7 @@ void CPanelCharacterSelect::OnLeft(CGuiControl* pControl, long nParam)
 {
     if (nParam == -1)
     {
-        g_pAppBase->m_pGuiManager->PlayGuiSound(4);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(4);
         UpdateStats(-1);
     }
 }
@@ -1668,7 +1668,7 @@ void CPanelCharacterSelect::OnRight(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1)
     {
-        g_pAppBase->m_pGuiManager->PlayGuiSound(4);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(4);
         UpdateStats(1);
     }
 }
@@ -1678,7 +1678,7 @@ void CPanelCharacterSelect::OnLeftTrigger(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1)
     {
-        g_pAppBase->m_pGuiManager->PlayGuiSound(4);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(4);
         UpdateStats(-1);
     }
 }
@@ -1692,12 +1692,12 @@ void CPanelCharacterSelect::OnNameClick(CGuiControl* pControl, long nParam)
     pMouseInfo->GetGUILocalCoords(this, nX, nY);
     if (nX >= 14 && nX <= 40)
     {
-        g_pAppBase->m_pGuiManager->PlayGuiSound(4);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(4);
         UpdateStats(-1);
     }
     else if (nX >= 308 && nX <= 334)
     {
-        g_pAppBase->m_pGuiManager->PlayGuiSound(4);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(4);
         UpdateStats(1);
     }
 }

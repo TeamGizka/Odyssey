@@ -97,7 +97,7 @@ void CPanelInventory::SetDescription(unsigned int nStrRef)
         CGuiLabel* pLabel = new CGuiLabel();
         pLabel->Initialize(cExtent, pProto);
         STR_RES strRes;
-        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
         pTlkTable->Fetch(nStrRef, strRes, pPlayer->GetGender(), FALSE, TRUE);
         pLabel->m_cText.m_cParams.SetText(strRes.m_sString);
@@ -196,7 +196,7 @@ void CPanelInventory::BuildItemList()
     CExoString sIcon;
     CExoArrayList<CInventorySlot*> lSlots;
     CExoArrayList<CGuiControl*> lControls;
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     CInventorySlot* pSlot = pPlayer->GetCGameObject_Inventory()->GetFirst();
     if (m_nFilter == FILTER_PLOT)
     {

@@ -84,7 +84,7 @@ CPanelInGameLoop::CPanelInGameLoop(CManagerWarriors* pManager)
     : CGuiPanel(pManager),
       m_cRimLoader(1)
 {
-    m_iCurrentTab = g_pAppBase->m_pCampaign->m_nInGameLoopTab;
+    m_iCurrentTab = g_pAppBase->GetCampaign()->m_nInGameLoopTab;
     m_pManager->PlayGuiSound(11);
     m_bLocked = FALSE;
     m_bWaitingForFade = TRUE;
@@ -103,12 +103,12 @@ CPanelInGameLoop::~CPanelInGameLoop()
 
     if (m_sExitScript.GetLength() > 0)
     {
-        g_pAppBase->m_pVirtualMachine->RunScript(&m_sExitScript, OBJECT_INVALID, FALSE);
+        g_pAppBase->GetVirtualMachine()->RunScript(&m_sExitScript, OBJECT_INVALID, FALSE);
     }
 
     if (g_pAppBase->m_pCampaign != NULL)
     {
-        g_pAppBase->m_pCampaign->m_nInGameLoopTab = m_iCurrentTab;
+        g_pAppBase->GetCampaign()->m_nInGameLoopTab = m_iCurrentTab;
     }
 
     CManagerWarriors* pManager = m_pManager->AsWarriorsManager();
@@ -159,7 +159,7 @@ void CPanelInGameLoop::CreatePanel()
     }
     else
     {
-        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (!m_bLocked && pPlayer->m_nUnspentStylePoints && !pPlayer->m_bLevelUpDisabled &&
             m_sWorldMapArea.GetLength() <= 0)
         {
@@ -216,7 +216,7 @@ void CPanelInGameLoop::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_IN_GAME_LOOP);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
         m_pManager->PlayGuiSound(1);
     }
 }
@@ -603,75 +603,75 @@ void CPanelInGameLoop::CreateCurrentPage()
     switch (g_TabButtons[m_iCurrentTab].m_nStrRef)
     {
     case INGAMELOOP_TAB_LOAD:
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_LOAD, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOAD, 0);
         bDisabled = Kiosk;
         nDescription = INGAMELOOP_DISABLED_LOAD;
         break;
     case INGAMELOOP_TAB_SAVE:
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_SAVE, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_SAVE, 0);
         bDisabled = (E3 || Kiosk);
         nDescription = INGAMELOOP_DISABLED_SAVE;
         break;
     case INGAMELOOP_TAB_OPTIONS:
         bDisabled = FALSE;
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_OPTIONS, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS, 0);
         break;
     case INGAMELOOP_TAB_JOURNAL:
         bDisabled = FALSE;
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_JOURNAL, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_JOURNAL, 0);
         RemoveControl(&m_btnJournalPulse);
         break;
     case INGAMELOOP_TAB_MODULE_LOAD:
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_MODULE_LOAD, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MODULE_LOAD, 0);
         bDisabled = E3;
         break;
     case INGAMELOOP_TAB_CHARACTER:
-        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_CHARACTER_RECORD) == NULL)
+        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CHARACTER_RECORD) == NULL)
         {
             bDisabled = FALSE;
-            g_pAppBase->m_pGuiManager->NewPanel(PANEL_CHARACTER_RECORD, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHARACTER_RECORD, 0);
         }
         break;
     case INGAMELOOP_TAB_LEVEL_UP:
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_CHARACTER_LEVEL_UP, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHARACTER_LEVEL_UP, 0);
         bDisabled = (E3 == 1);
-        if (g_pAppBase->m_pCampaign->GetPlayerCreature()->m_bLevelUpDisabled)
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bLevelUpDisabled)
         {
             bDisabled = TRUE;
         }
-        if (g_pAppBase->m_pCampaign->GetPlayerCreature()->m_bLevelUpDisabled)
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bLevelUpDisabled)
         {
             bDisabled = TRUE;
         }
         break;
     case INGAMELOOP_TAB_HENCHMEN:
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_HENCHMEN, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_HENCHMEN, 0);
         bDisabled = E3;
-        if (g_pAppBase->m_pCampaign->GetPlayerCreature()->m_bLevelUpDisabled)
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bLevelUpDisabled)
         {
             bDisabled = TRUE;
         }
         break;
     case INGAMELOOP_TAB_STYLE:
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_STYLE, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_STYLE, 0);
         bDisabled = E3;
-        if (g_pAppBase->m_pCampaign->GetPlayerCreature()->m_bLevelUpDisabled)
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bLevelUpDisabled)
         {
             bDisabled = TRUE;
         }
         nDescription = INGAMELOOP_DISABLED_STYLE;
         break;
     case INGAMELOOP_TAB_AMULET:
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_AMULET, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_AMULET, 0);
         bDisabled = Kiosk;
-        if (g_pAppBase->m_pCampaign->GetPlayerCreature()->m_bLevelUpDisabled)
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bLevelUpDisabled)
         {
             bDisabled = TRUE;
         }
         nDescription = INGAMELOOP_DISABLED_AMULET;
         break;
     case INGAMELOOP_TAB_MAP:
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_WORLD_MAP, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_WORLD_MAP, 0);
         bDisabled = E3;
         nDescription = INGAMELOOP_DISABLED_MAP;
         break;
@@ -688,7 +688,7 @@ void CPanelInGameLoop::CreateCurrentPage()
             m_pManager->BringPanelToFront(m_pManager->AsWarriorsManager()->GetPanel(PANEL_E3_DISABLED));
         }
 
-        if (!g_pAppBase->m_pCampaign->GetPlayerCreature()->m_bLevelUpDisabled)
+        if (!g_pAppBase->GetCampaign()->GetPlayerCreature()->m_bLevelUpDisabled)
         {
             m_pManager->AsWarriorsManager()->BringPanelToFront(m_pManager->AsWarriorsManager()->GetPanel(PANEL_E3_DISABLED));
             CPanelE3Disabled* pDisabled = (CPanelE3Disabled*)m_pManager->AsWarriorsManager()->GetPanel(PANEL_E3_DISABLED);
@@ -780,37 +780,37 @@ void CPanelInGameLoop::DestroyPage(int nTab)
     switch (g_TabButtons[nTab].m_nStrRef)
     {
     case INGAMELOOP_TAB_LOAD:
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_LOAD);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOAD);
         break;
     case INGAMELOOP_TAB_SAVE:
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_SAVE);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_SAVE);
         break;
     case INGAMELOOP_TAB_OPTIONS:
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_OPTIONS);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_OPTIONS);
         break;
     case INGAMELOOP_TAB_JOURNAL:
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_JOURNAL);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_JOURNAL);
         break;
     case INGAMELOOP_TAB_MODULE_LOAD:
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_MODULE_LOAD);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MODULE_LOAD);
         break;
     case INGAMELOOP_TAB_CHARACTER:
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CHARACTER_RECORD);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHARACTER_RECORD);
         break;
     case INGAMELOOP_TAB_HENCHMEN:
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_HENCHMEN);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_HENCHMEN);
         break;
     case INGAMELOOP_TAB_LEVEL_UP:
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CHARACTER_LEVEL_UP);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHARACTER_LEVEL_UP);
         break;
     case INGAMELOOP_TAB_STYLE:
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_STYLE);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_STYLE);
         break;
     case INGAMELOOP_TAB_AMULET:
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_AMULET);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_AMULET);
         break;
     case INGAMELOOP_TAB_MAP:
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_WORLD_MAP);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_WORLD_MAP);
         break;
     }
 }
@@ -823,37 +823,37 @@ CGuiPanel* CPanelInGameLoop::GetCurrentPage()
     switch (g_TabButtons[m_iCurrentTab].m_nStrRef)
     {
     case INGAMELOOP_TAB_LOAD:
-        pPage = g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOAD);
+        pPage = g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOAD);
         break;
     case INGAMELOOP_TAB_SAVE:
-        pPage = g_pAppBase->m_pGuiManager->GetPanel(PANEL_SAVE);
+        pPage = g_pAppBase->GetGuiManager()->GetPanel(PANEL_SAVE);
         break;
     case INGAMELOOP_TAB_OPTIONS:
-        pPage = g_pAppBase->m_pGuiManager->GetPanel(PANEL_OPTIONS);
+        pPage = g_pAppBase->GetGuiManager()->GetPanel(PANEL_OPTIONS);
         break;
     case INGAMELOOP_TAB_JOURNAL:
-        pPage = g_pAppBase->m_pGuiManager->GetPanel(PANEL_JOURNAL);
+        pPage = g_pAppBase->GetGuiManager()->GetPanel(PANEL_JOURNAL);
         break;
     case INGAMELOOP_TAB_MODULE_LOAD:
-        pPage = g_pAppBase->m_pGuiManager->GetPanel(PANEL_MODULE_LOAD);
+        pPage = g_pAppBase->GetGuiManager()->GetPanel(PANEL_MODULE_LOAD);
         break;
     case INGAMELOOP_TAB_CHARACTER:
-        pPage = g_pAppBase->m_pGuiManager->GetPanel(PANEL_CHARACTER_RECORD);
+        pPage = g_pAppBase->GetGuiManager()->GetPanel(PANEL_CHARACTER_RECORD);
         break;
     case INGAMELOOP_TAB_HENCHMEN:
-        pPage = g_pAppBase->m_pGuiManager->GetPanel(PANEL_HENCHMEN);
+        pPage = g_pAppBase->GetGuiManager()->GetPanel(PANEL_HENCHMEN);
         break;
     case INGAMELOOP_TAB_LEVEL_UP:
-        pPage = g_pAppBase->m_pGuiManager->GetPanel(PANEL_CHARACTER_LEVEL_UP);
+        pPage = g_pAppBase->GetGuiManager()->GetPanel(PANEL_CHARACTER_LEVEL_UP);
         break;
     case INGAMELOOP_TAB_STYLE:
-        pPage = g_pAppBase->m_pGuiManager->GetPanel(PANEL_STYLE);
+        pPage = g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE);
         break;
     case INGAMELOOP_TAB_AMULET:
-        pPage = g_pAppBase->m_pGuiManager->GetPanel(PANEL_AMULET);
+        pPage = g_pAppBase->GetGuiManager()->GetPanel(PANEL_AMULET);
         break;
     case INGAMELOOP_TAB_MAP:
-        pPage = g_pAppBase->m_pGuiManager->GetPanel(PANEL_WORLD_MAP);
+        pPage = g_pAppBase->GetGuiManager()->GetPanel(PANEL_WORLD_MAP);
         break;
     }
     return pPage;
@@ -862,7 +862,7 @@ CGuiPanel* CPanelInGameLoop::GetCurrentPage()
 // PC 0x0052C310
 void CPanelInGameLoop::CheckIfScrollingIsNeeded()
 {
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_IN_GAME_LOOP) != NULL)
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP) != NULL)
     {
         int nSelectedTab = m_nSelectedTab;
         if (nSelectedTab != m_iCurrentTab)
@@ -879,7 +879,7 @@ void CPanelInGameLoop::MoveAndShowTabName(int nTab)
 {
     if (nTab >= 0 && nTab < g_nNumTabButtons)
     {
-        g_pAppBase->m_pGuiManager->PlayGuiSound(4);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(4);
         m_lblTabName.m_cText.m_cParams.SetStrRef(g_TabButtons[nTab].m_nStrRef);
     }
 }
@@ -891,7 +891,7 @@ void CPanelInGameLoop::HandleInputEvent(int nEvent, long nParam)
 
     if (Kiosk)
     {
-        g_pAppBase->m_pWorldTimer->SetSnapshotTime(1.0f);
+        g_pAppBase->GetWorldTimer()->SetSnapshotTime(1.0f);
     }
 
     if (GetCurrentPage() != NULL)
@@ -946,7 +946,7 @@ void CPanelInGameLoop::LockCurrentPage(int bLock)
 void CPanelInGameLoop::SetCurrentTab(int nTab)
 {
     m_iCurrentTab = nTab;
-    g_pAppBase->m_pCampaign->m_nInGameLoopTab = nTab;
+    g_pAppBase->GetCampaign()->m_nInGameLoopTab = nTab;
 }
 
 // PC 0x0052C510

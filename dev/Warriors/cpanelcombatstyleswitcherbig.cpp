@@ -14,7 +14,7 @@ void CPanelStyleSwitchBig::OnTriggerRelease(CGuiControl* pControl, long nParam)
 {
     if (nParam == 2)
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_STYLE_SWITCH_BIG);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_STYLE_SWITCH_BIG);
         g_pAppBase->SetGamePaused(FALSE, FALSE);
     }
 }

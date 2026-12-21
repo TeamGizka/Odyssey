@@ -87,7 +87,7 @@ void CPanelCombatHealth::Update(float fElapsed)
     UpdateStats();
 
     BOOL bChanged = FALSE;
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer)
     {
         int nOldHealth = m_pbHealth.m_nCurValue;
@@ -193,7 +193,7 @@ void CPanelCombatHealth::Update(float fElapsed)
     if (m_nTimerState != COMBAT_TIMER_OFF)
     {
         unsigned __int64 nElapsed = (unsigned __int64)(g_pAppBase->m_fElapsed * COMBAT_TIMER_MICROSECONDS_PER_SECOND);
-        float fSpeed = g_pAppBase->m_pCampaign->GetActiveArea()->m_pScene->GetEnvironmentSpeed();
+        float fSpeed = g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene->GetEnvironmentSpeed();
         nElapsed = (unsigned __int64)(nElapsed * fSpeed);
         int nMinutes = (int)(nElapsed / COMBAT_TIMER_MICROSECONDS_PER_MINUTE);
         double fSeconds = (nElapsed % COMBAT_TIMER_MICROSECONDS_PER_MINUTE) * COMBAT_TIMER_SECONDS_PER_MICROSECOND;
@@ -256,7 +256,7 @@ void CPanelCombatHealth::Update(float fElapsed)
             {
                 CExoString sScript(m_cTimerScript.GetResRefStr());
                 m_cTimerScript = "";
-                g_pAppBase->m_pVirtualMachine->RunScript(&sScript, OBJECT_INVALID, FALSE);
+                g_pAppBase->GetVirtualMachine()->RunScript(&sScript, OBJECT_INVALID, FALSE);
             }
         }
     }
@@ -314,7 +314,7 @@ void CPanelCombatHealth::Update(float fElapsed)
 // PC 0x0057D780
 void CPanelCombatHealth::UpdateStats()
 {
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer)
     {
         int nHealthMax = pPlayer->GetHealthBase();
@@ -334,7 +334,7 @@ void CPanelCombatHealth::UpdateStats()
 // PC 0x0057D890
 void CPanelCombatHealth::ResizeProgressBars()
 {
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     float fHealthWidth = (int)pPlayer->GetHealthBase() * COMBAT_BAR_WIDTH_PER_POINT + COMBAT_BAR_MIN_WIDTH;
     float fChiWidth = (int)pPlayer->GetChiBase() * COMBAT_BAR_WIDTH_PER_POINT + COMBAT_BAR_MIN_WIDTH;
     float fFocusWidth = (int)(pPlayer->m_cFocus.m_fStatMax * COMBAT_BAR_WIDTH_PER_POINT) + COMBAT_BAR_MIN_WIDTH;

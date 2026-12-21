@@ -1110,7 +1110,7 @@ BOOL CTlkTable::FetchInternal(unsigned int strId, STR_RES& strRes, BOOL bParse, 
             nEvadeStrRef = TLK_STRREF_EVADE_HOLD;
         }
         STR_RES strEvade;
-        g_pExoBase->m_pTlkTable->Fetch(nEvadeStrRef, strEvade, GENDER_MALE, FALSE, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(nEvadeStrRef, strEvade, GENDER_MALE, FALSE, TRUE);
         sText = strEvade.m_sString.CStr();
     }
 

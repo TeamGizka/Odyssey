@@ -44,12 +44,12 @@ void CHintSystem::Clean()
 // PC 0x004594A0
 void CHintSystem::Update(float fElapsed)
 {
-    CPanelHint* pPanel = (CPanelHint*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_HINT);
+    CPanelHint* pPanel = (CPanelHint*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_HINT);
     if (m_HintQueue.num <= 0)
     {
         if (pPanel)
         {
-            g_pAppBase->m_pGuiManager->DeletePanel(PANEL_HINT);
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_HINT);
         }
         return;
     }
@@ -64,8 +64,8 @@ void CHintSystem::Update(float fElapsed)
     }
     if (!pPanel)
     {
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_HINT, 0);
-        pPanel = (CPanelHint*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_HINT);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_HINT, 0);
+        pPanel = (CPanelHint*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_HINT);
         pPanel->Fade(TRUE, HINT_FADE_TIME);
     }
     pPanel->SetHintText(pHint->m_nStrRef);

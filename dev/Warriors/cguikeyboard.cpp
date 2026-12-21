@@ -114,7 +114,7 @@ void CGuiKeyBoard::OnDoneButton(CGuiControl* pControl, long nParam)
         }
         else
         {
-            g_pAppBase->m_pGuiManager->PlayGuiSound(0);
+            g_pAppBase->GetGuiManager()->PlayGuiSound(0);
             if (m_pDoneObject != NULL && m_pfnDone != NULL)
             {
                 (m_pDoneObject->*m_pfnDone)(m_sText);
@@ -294,12 +294,12 @@ void CGuiKeyBoardSymbols::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam >= 1)
     {
-        g_pAppBase->m_pGuiManager->PlayGuiSound(1);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(1);
         if (m_pBackObject != NULL && m_pfnBack != NULL)
         {
             (m_pBackObject->*m_pfnBack)(m_sText);
         }
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_KEYBOARD_SYMBOLS);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_KEYBOARD_SYMBOLS);
     }
 }
 
@@ -311,7 +311,7 @@ void CGuiKeyBoardSymbols::OnCancelAccept(CGuiControl* pControl, long nParam)
     {
         (m_pCancelObject->*m_pfnCancel)(m_sText);
     }
-    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_KEYBOARD_SYMBOLS);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_KEYBOARD_SYMBOLS);
     CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
     if (pManager->m_pKeyBoard != NULL)
     {
@@ -341,7 +341,7 @@ void CGuiKeyBoardSymbols::OnDoneButton(CGuiControl* pControl, long nParam)
         }
         else
         {
-            g_pAppBase->m_pGuiManager->PlayGuiSound(0);
+            g_pAppBase->GetGuiManager()->PlayGuiSound(0);
             if (m_pDoneObject != NULL && m_pfnDone != NULL)
             {
                 (m_pDoneObject->*m_pfnDone)(m_sText);
@@ -352,7 +352,7 @@ void CGuiKeyBoardSymbols::OnDoneButton(CGuiControl* pControl, long nParam)
                 pManager->m_pKeyBoard->SetToBeDeleted(FALSE);
                 pManager->m_pKeyBoard = NULL;
             }
-            g_pAppBase->m_pGuiManager->DeletePanel(PANEL_KEYBOARD_SYMBOLS);
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_KEYBOARD_SYMBOLS);
         }
     }
 }
@@ -382,16 +382,16 @@ void CGuiKeyBoard::OnSymbols(CGuiControl* pControl, long nParam)
 {
     if (nParam >= 1)
     {
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_KEYBOARD_SYMBOLS, 0);
-        ((CGuiKeyBoardSymbols*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_KEYBOARD_SYMBOLS))->SetOriginalText(m_sOriginalText);
-        ((CGuiKeyBoardSymbols*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_KEYBOARD_SYMBOLS))->SetDefaultText(m_sText);
-        CGuiKeyBoardSymbols* pSymbols = (CGuiKeyBoardSymbols*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_KEYBOARD_SYMBOLS);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_KEYBOARD_SYMBOLS, 0);
+        ((CGuiKeyBoardSymbols*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS))->SetOriginalText(m_sOriginalText);
+        ((CGuiKeyBoardSymbols*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS))->SetDefaultText(m_sText);
+        CGuiKeyBoardSymbols* pSymbols = (CGuiKeyBoardSymbols*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS);
         pSymbols->m_pBackObject = this;
         pSymbols->m_pfnBack = (PFNKEYBOARDEVENT)&CGuiKeyBoard::OnSymbolsDone;
-        pSymbols = (CGuiKeyBoardSymbols*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_KEYBOARD_SYMBOLS);
+        pSymbols = (CGuiKeyBoardSymbols*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS);
         pSymbols->m_pDoneObject = m_pDoneObject;
         pSymbols->m_pfnDone = m_pfnDone;
-        pSymbols = (CGuiKeyBoardSymbols*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_KEYBOARD_SYMBOLS);
+        pSymbols = (CGuiKeyBoardSymbols*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_KEYBOARD_SYMBOLS);
         pSymbols->m_pCancelObject = this;
         pSymbols->m_pfnCancel = (PFNKEYBOARDEVENT)&CGuiKeyBoard::OnSymbolsCancel;
         SetVisible(FALSE);
@@ -423,7 +423,7 @@ void CGuiKeyBoard::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam >= 1)
     {
-        g_pAppBase->m_pGuiManager->PlayGuiSound(1);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(1);
         if (m_sText != m_sOriginalText)
         {
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
@@ -500,7 +500,7 @@ void CGuiKeyBoardSymbols::OnExitKeyboard(CGuiControl* pControl, long nParam)
 {
     if (nParam >= 1)
     {
-        g_pAppBase->m_pGuiManager->PlayGuiSound(1);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(1);
         if (m_sText != m_sOriginalText)
         {
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);

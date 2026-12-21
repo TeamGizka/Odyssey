@@ -335,13 +335,13 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
         {
             int nRest = cScoreList.m_lEntries[i]->m_nScore % SCORE_MILLISECONDS_PER_MINUTE;
             sText.Format("%d", cScoreList.m_lEntries[i]->m_nScore / SCORE_MILLISECONDS_PER_MINUTE);
-            g_pExoBase->m_pTlkTable->SetCustomToken(0, sText);
+            g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
             int nSeconds = nRest / 60;
             nRest = nRest % 60;
             sText.Format("%d", nSeconds);
-            g_pExoBase->m_pTlkTable->SetCustomToken(1, sText);
+            g_pExoBase->GetTlkTable()->SetCustomToken(1, sText);
             sText.Format("%d", nRest);
-            g_pExoBase->m_pTlkTable->SetCustomToken(2, CExoString(nRest));
+            g_pExoBase->GetTlkTable()->SetCustomToken(2, CExoString(nRest));
             sText.Format("%d", cScoreList.m_lEntries[i]->m_nScore);
             m_plblScores[i].m_cText.m_cParams.SetStrRef(TLK_STRREF_SCORE_MILLISECONDS);
         }
@@ -349,13 +349,13 @@ CPanelScoreBoard::CPanelScoreBoard(CManagerWarriors* pManager, int nBoard)
         {
             int nRest = cScoreList.m_lEntries[i]->m_nScore % SCORE_SECONDS_PER_HOUR;
             sText.Format("%d", cScoreList.m_lEntries[i]->m_nScore / SCORE_SECONDS_PER_HOUR);
-            g_pExoBase->m_pTlkTable->SetCustomToken(0, sText);
+            g_pExoBase->GetTlkTable()->SetCustomToken(0, sText);
             int nSeconds = nRest / 60;
             nRest = nRest % 60;
             sText.Format("%d", nSeconds);
-            g_pExoBase->m_pTlkTable->SetCustomToken(1, sText);
+            g_pExoBase->GetTlkTable()->SetCustomToken(1, sText);
             sText.Format("%d", nRest);
-            g_pExoBase->m_pTlkTable->SetCustomToken(2, CExoString(nRest));
+            g_pExoBase->GetTlkTable()->SetCustomToken(2, CExoString(nRest));
             sText.Format("%d", cScoreList.m_lEntries[i]->m_nScore);
             m_plblScores[i].m_cText.m_cParams.SetStrRef(TLK_STRREF_SCORE_SECONDS);
         }

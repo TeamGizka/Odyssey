@@ -593,9 +593,9 @@ void CMGTimeLine::Update(float fDeltaTime)
         {
             if (_stricmp(m_aEvents[m_nCurrentEvent].m_sName, "NONBLOCKING") == 0)
             {
-                g_pAppBase->m_pGuiManager->NewPanel(PANEL_AREA_TRANSITION, 0);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_TRANSITION, 0);
 
-                CGuiAreaTransition* pPanel = (CGuiAreaTransition*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_TRANSITION);
+                CGuiAreaTransition* pPanel = (CGuiAreaTransition*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION);
                 CGuiExtent cExtent = pPanel->m_cExtent;
                 CExoLocString lsText;
 
@@ -628,9 +628,9 @@ void CMGTimeLine::Update(float fDeltaTime)
             }
             else if (_stricmp(m_aEvents[m_nCurrentEvent].m_sName, "BLOCKING") == 0)
             {
-                g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
 
-                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
+                CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
 
                 pPanel->HideCancelButton(TRUE);
                 pPanel->SetAlpha(m_aEvents[m_nCurrentEvent].m_afParameters[2]);

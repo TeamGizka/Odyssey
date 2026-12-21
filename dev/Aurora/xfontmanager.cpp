@@ -87,11 +87,11 @@ int CCacheFontManager::LoadFont(char* sFontName)
 
     CExoString sFile;
     sFile.Format("LOCALIZEDFONTS:%s", sFontName);
-    sFile = g_pExoBase->m_pExoAliasList->ResolveFileName(sFile, RESTYPE_INI, TRUE);
+    sFile = g_pExoBase->GetExoAliasList()->ResolveFileName(sFile, RESTYPE_INI, TRUE);
     if (MetaFontCollection::Init(sFile.CStr(), m_nNumFonts) < 0)
     {
         sFile.Format("HD0:fonts\\%s", sFontName);
-        sFile = g_pExoBase->m_pExoAliasList->ResolveFileName(sFile, RESTYPE_INI, TRUE);
+        sFile = g_pExoBase->GetExoAliasList()->ResolveFileName(sFile, RESTYPE_INI, TRUE);
         MetaFontCollection::Init(sFile.CStr(), m_nNumFonts);
     }
     OptimizeFileAccessByKeepingFileHandle();

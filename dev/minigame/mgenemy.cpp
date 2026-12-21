@@ -104,7 +104,7 @@ void CMGEnemy::Update(float fDeltaTime)
     if (m_pParams->m_sAmbientSound != "")
     {
         Vector vPosition = GetPosition();
-        Vector vListener = g_pAppBase->m_pCampaign->m_pCamera->GetPosition();
+        Vector vListener = g_pAppBase->GetCampaign()->m_pCamera->GetPosition();
         if (magnitude(vListener - vPosition) > MGENEMY_AMBIENT_SOUND_DISTANCE)
         {
             m_cAmbientSound.Stop(TRUE);
@@ -1041,8 +1041,8 @@ bool CMGEndBoss::TakeDamage(int nDamage)
         g_pMiniGame->EndCombatMusic();
         if (g_pMiniGame->m_fScrollSpeed == 0.0f)
         {
-            g_pAppBase->m_pGuiManager->NewPanel(PANEL_AREA_TRANSITION, 0);
-            CGuiAreaTransition* pPanel = (CGuiAreaTransition*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_TRANSITION);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_TRANSITION, 0);
+            CGuiAreaTransition* pPanel = (CGuiAreaTransition*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION);
             CGuiExtent cExtent = pPanel->m_cExtent;
             CExoLocString lsText;
             lsText.m_dwStringRef = TLK_STRREF_MG_VICTORY;
@@ -1058,7 +1058,7 @@ bool CMGEndBoss::TakeDamage(int nDamage)
             pPanel->m_lblAreaTrans.SetExtent(cLabelExtent);
 
             STR_RES strRes;
-            g_pAppBase->m_pTlkTable->Fetch(TLK_STRREF_MG_VICTORY, strRes, 0, FALSE, FALSE);
+            g_pAppBase->GetTlkTable()->Fetch(TLK_STRREF_MG_VICTORY, strRes, 0, FALSE, FALSE);
             g_pMiniGame->PlayVO(CExoString(strRes.m_nSound));
             g_pExoSound->Play2DOneShotCue("mg_success", 0xFFFFFFFF);
             g_pMiniGame->m_cObjManager.DamageAll(0x40000000, true);

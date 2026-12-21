@@ -89,7 +89,7 @@ void CEffectLodManager::PruneLodEffectList()
     {
         if (cm_lstLodEffectData.num == 0)
         {
-            g_pExoBase->m_pExoDebug->Assert(__LINE__, __FILE__, "Error: cm_nVisualEffectCount != 0, but cm_lstLodEffectData.GetSize() == 0.  mpeters");
+            g_pExoBase->GetExoDebug()->Assert(__LINE__, __FILE__, "Error: cm_nVisualEffectCount != 0, but cm_lstLodEffectData.GetSize() == 0.  mpeters");
             return;
         }
         LodEffectDatum& cDatum = cm_lstLodEffectData[0];

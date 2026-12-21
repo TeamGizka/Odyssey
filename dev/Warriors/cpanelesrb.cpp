@@ -95,12 +95,12 @@ void CPanelESRB::ShowLTI_BLANK()
     m_pBackground->SetFillImage("black");
     m_pScrollingLabel->m_bEnabled = FALSE;
     m_lblLegal.m_bEnabled = FALSE;
-    g_pAppBase->m_pGuiManager->NewPanel(PANEL_LOADING_SCREEN, 0);
-    g_pAppBase->m_pGuiManager->GetLoadingScreen()->AddMovie("GrayMatr");
-    g_pAppBase->m_pGuiManager->GetLoadingScreen()->m_bThreadedMovie = FALSE;
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->AddMovie("GrayMatr");
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_bThreadedMovie = FALSE;
     g_pAppBase->m_bPlayingMovie = TRUE;
     UpdateScreen(FALSE, TRUE);
-    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_LOADING_SCREEN);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
     g_pAppBase->m_bPlayingMovie = FALSE;
     m_fPanelTime = ESRB_NEXT_PANEL_TIME;
 }
@@ -111,12 +111,12 @@ void CPanelESRB::Show2KG()
     m_pBackground->SetFillImage("black");
     m_pScrollingLabel->m_bEnabled = FALSE;
     m_lblLegal.m_bEnabled = FALSE;
-    g_pAppBase->m_pGuiManager->NewPanel(PANEL_LOADING_SCREEN, 0);
-    g_pAppBase->m_pGuiManager->GetLoadingScreen()->AddMovie("publisher");
-    g_pAppBase->m_pGuiManager->GetLoadingScreen()->m_bThreadedMovie = FALSE;
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->AddMovie("publisher");
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_bThreadedMovie = FALSE;
     g_pAppBase->m_bPlayingMovie = TRUE;
     UpdateScreen(FALSE, TRUE);
-    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_LOADING_SCREEN);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
     g_pAppBase->m_bPlayingMovie = FALSE;
     m_fPanelTime = ESRB_NEXT_PANEL_TIME;
 }
@@ -127,12 +127,12 @@ void CPanelESRB::ShowLTIGM()
     m_pBackground->SetFillImage("black");
     m_pScrollingLabel->m_bEnabled = FALSE;
     m_lblLegal.m_bEnabled = FALSE;
-    g_pAppBase->m_pGuiManager->NewPanel(PANEL_LOADING_SCREEN, 0);
-    g_pAppBase->m_pGuiManager->GetLoadingScreen()->AddMovie("black");
-    g_pAppBase->m_pGuiManager->GetLoadingScreen()->m_bThreadedMovie = FALSE;
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->AddMovie("black");
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_bThreadedMovie = FALSE;
     g_pAppBase->m_bPlayingMovie = TRUE;
     UpdateScreen(FALSE, TRUE);
-    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_LOADING_SCREEN);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
     g_pAppBase->m_bPlayingMovie = FALSE;
     m_fPanelTime = ESRB_NEXT_PANEL_TIME;
 }
@@ -143,12 +143,12 @@ void CPanelESRB::ShowBioware()
     m_pBackground->SetFillImage("black");
     m_pScrollingLabel->m_bEnabled = FALSE;
     m_lblLegal.m_bEnabled = FALSE;
-    g_pAppBase->m_pGuiManager->NewPanel(PANEL_LOADING_SCREEN, 0);
-    g_pAppBase->m_pGuiManager->GetLoadingScreen()->AddMovie("BWlogo");
-    g_pAppBase->m_pGuiManager->GetLoadingScreen()->m_bThreadedMovie = FALSE;
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->AddMovie("BWlogo");
+    g_pAppBase->GetGuiManager()->GetLoadingScreen()->m_bThreadedMovie = FALSE;
     g_pAppBase->m_bPlayingMovie = TRUE;
     UpdateScreen(FALSE, TRUE);
-    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_LOADING_SCREEN);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
     g_pAppBase->m_bPlayingMovie = FALSE;
     m_fPanelTime = ESRB_NEXT_PANEL_TIME;
 }

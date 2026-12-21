@@ -388,7 +388,7 @@ void CPanelPcStyleMap::OnListScroll(CGuiControl* pControl, long nParam)
 // PC 0x0057A7A0
 void CPanelPcStyleMap::FillStyleLists()
 {
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     C2DA* pStyleTypes = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLETYPES);
     m_lStyles.num = 0;
     if (pPlayer)
@@ -400,7 +400,7 @@ void CPanelPcStyleMap::FillStyleLists()
             unsigned int nStyleId = pStyle->m_nStyle;
             if (pStyle->IsValid())
             {
-                CStyleGroup* pGroup = g_pAppBase->m_pCombat->GetStyleGroup(nStyleId);
+                CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(nStyleId);
                 int bDisplay;
                 if (pGroup && pStyleTypes->GetINTEntry(pGroup->m_nType, STYLETYPES_COLUMN_DISPLAY, &bDisplay) && bDisplay)
                 {
@@ -461,7 +461,7 @@ void CPanelPcStyleMap::FillQuickLists()
     CExoArrayList<CGuiControl*> lMaps;
     CExoArrayList<CGuiControl*> lIcons;
     CExoArrayList<CGuiControl*> lNames;
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     lMaps.SetSize(STYLEMAPPING_NUM_SLOTS);
     lIcons.SetSize(STYLEMAPPING_NUM_SLOTS);
     lNames.SetSize(STYLEMAPPING_NUM_SLOTS);
@@ -896,10 +896,10 @@ void CPanelPcStyleMap::DoStyleRemap()
     {
         CStyleDescriptor* pStyle = m_lStyles[m_nSelectedStyle];
         RenderSystem::Log("CPanelPcStyleMap: Style \"%s\" mapped to QuickSlot[%i]\n",
-                          g_pExoBase->m_pTlkTable->GetSimpleString(pStyle->m_nNameStrRef, TRUE, 0),
+                          g_pExoBase->GetTlkTable()->GetSimpleString(pStyle->m_nNameStrRef, TRUE, 0),
                           m_nSelectedSlot + 1);
         EXOASSERT(m_nSelectedSlot < STYLEMAPPING_NUM_SLOTS);
-        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer)
         {
             pPlayer->m_cStyleMapping.m_anStyle[m_nSelectedSlot] = m_lStyles[m_nSelectedStyle]->m_nStyle;

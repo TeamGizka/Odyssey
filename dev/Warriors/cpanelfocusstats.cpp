@@ -56,7 +56,7 @@ void CPanelFocusStats::OnStatButton(CGuiControl* pControl, long nParam)
 // PC 0x00551550
 void CPanelFocusStats::InitBar()
 {
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     int nCount = m_p2DA->GetNumRows();
     int nValue;
     int nMaxFocus = m_p2DA->GetINTEntry(nCount - 1, FOCUSEFFECTS_FOCUS, &nValue) ? nValue : 0;
@@ -77,7 +77,7 @@ CPanelFocusStats::~CPanelFocusStats()
 // PC 0x005517D0
 void CPanelFocusStats::InitStats()
 {
-    int nFocus = (int)g_pAppBase->m_pCampaign->GetPlayerCreature()->m_cFocus.m_fStatMax;
+    int nFocus = (int)g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cFocus.m_fStatMax;
     int nCount = m_p2DA->GetNumRows();
     int nStat = 0;
     m_lButtons.SetSize(nCount);

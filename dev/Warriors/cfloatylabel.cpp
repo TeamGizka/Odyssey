@@ -64,7 +64,7 @@ void CFloatyLabel::Config(CFloatyText& cConfig)
     }
     else
     {
-        nEndTime = g_pAppBase->m_pWorldTimer->GetSnapshotTime();
+        nEndTime = g_pAppBase->GetWorldTimer()->GetSnapshotTime();
         nDuration = (unsigned __int64)(cConfig.m_fDuration * FLOATY_MICROSECONDS_PER_SECOND);
         nEndTime += nDuration;
     }
@@ -125,7 +125,7 @@ void CFloatyLabel::Config(CFloatyImage& cConfig)
     }
     else
     {
-        nEndTime = g_pAppBase->m_pWorldTimer->GetSnapshotTime();
+        nEndTime = g_pAppBase->GetWorldTimer()->GetSnapshotTime();
         nDuration = (unsigned __int64)(cConfig.m_fDuration * FLOATY_MICROSECONDS_PER_SECOND);
         nEndTime += nDuration;
     }
@@ -282,8 +282,8 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
     {
         EXOASSERTMSG(m_pObject->AsCArtPlaceable()->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY), "CFloatyLabel::Update(): The placeable this floaty is attached to has a NULL model. See Ernesto.");
         CWalkToPoint* pWalkToPoint = m_pObject->AsCArtPlaceable()->m_pWalkToPoint;
-        if (g_pAppBase->m_pCampaign->GetPlayerCreature() &&
-            g_pAppBase->m_pCampaign->GetPlayerCreature()->GetIsInUseRange(m_pObject->m_oidSelf.GetId(), 0.0f, FALSE, FALSE))
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature() &&
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->GetIsInUseRange(m_pObject->m_oidSelf.GetId(), 0.0f, FALSE, FALSE))
         {
             m_pObject->AsCArtPlaceable()->SetInUseRange(TRUE);
         }
@@ -324,8 +324,8 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
 
     Vector vScreen;
     CGuiExtent cExtent = m_pOneLabel ? m_pOneLabel->m_cExtent : m_pLabelAndIcon->m_cExtent;
-    Vector vLookDir = g_pAppBase->m_pCampaign->m_pCamera->GetLookDir();
-    if ((vPosition - g_pAppBase->m_pCampaign->m_pCamera->GetPosition()) * vLookDir >= 0.0f)
+    Vector vLookDir = g_pAppBase->GetCampaign()->m_pCamera->GetLookDir();
+    if ((vPosition - g_pAppBase->GetCampaign()->m_pCamera->GetPosition()) * vLookDir >= 0.0f)
     {
         CAurScene* pScene = NULL;
         if (m_pObject)
@@ -345,7 +345,7 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
         {
             CHitInfo cHitInfo(CHitInfo::HIT_STATIC, 0);
             cHitInfo.m_bIgnoreCharacters = TRUE;
-            if (pScene->HitCheck(g_pAppBase->m_pCampaign->m_pCamera->GetPosition(), vPosition, NULL, &cHitInfo))
+            if (pScene->HitCheck(g_pAppBase->GetCampaign()->m_pCamera->GetPosition(), vPosition, NULL, &cHitInfo))
             {
                 vScreen.m_fX = (float)(2 * g_nScreenWidth);
                 bInView = FALSE;
@@ -353,7 +353,7 @@ void CFloatyLabel::Update(unsigned __int64 nTime)
         }
         if (bInView)
         {
-            vScreen = g_pAppBase->m_pCampaign->m_pCamera->MapToScreen(vPosition, true);
+            vScreen = g_pAppBase->GetCampaign()->m_pCamera->MapToScreen(vPosition, true);
             vScreen.m_fX *= GUI_SCREEN_WIDTH;
             vScreen.m_fY *= GUI_SCREEN_HEIGHT;
             vScreen.m_fX += (int)m_fFanX;

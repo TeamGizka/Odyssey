@@ -37,7 +37,7 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     m_nPlayerArea = -1;
     m_nViewMode = s_bStartInAreaMap != 0;
     m_nCurrentMapNote = -1;
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     m_bTravelFromRing = FALSE;
     m_bMoveCursor = FALSE;
     StartLoadFromLayout("lti_worldmap");
@@ -66,7 +66,7 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
             m_btnToggle.m_cText.m_cParams.SetStrRef(130054);
     }
     InitControl(m_btnBack, "ButtonBack", TRUE);
-    if (g_pAppBase->m_pGuiManager->m_bGameSceneSaved)
+    if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
         m_btnBack.AsButton()->m_cText.m_cParams.SetStrRef(115254);
     CGuiObject* pLoop = pManager->AsWarriorsManager()->GetPanel(PANEL_IN_GAME_LOOP);
     if (pLoop)
@@ -114,7 +114,7 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     InitControl(m_lblCloud, "LabelCloud", TRUE);
     m_lblCloud.m_bEnabled = FALSE;
     m_pWorldMapTable = g_pRules->m_p2DArrays->GetWorldMapInfoTable();
-    CArea* pArea = g_pAppBase->m_pCampaign->GetActiveArea();
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     if (pArea)
     {
         m_pFogOfWar = NewCAurGUIBitfield();
@@ -138,7 +138,7 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     m_nPlayerY = s_cMapCoords.m_nTop + s_cMapCoords.m_nHeight / 2;
     m_nCurrentArea = m_nPlayerArea;
     m_cAreaMapExtent = GetMaxScreenSize(m_nCurrentArea);
-    GetAreaMapNotes(g_pAppBase->m_pCampaign->GetActiveArea()->m_sTag);
+    GetAreaMapNotes(g_pAppBase->GetCampaign()->GetActiveArea()->m_sTag);
     DisplayAreaMap(s_bStartInAreaMap, FALSE, m_nCurrentArea);
     DisplayWorldMap(!s_bStartInAreaMap, FALSE);
     CGuiExtent cSelect = m_lblSelect.m_cExtent;
@@ -898,7 +898,7 @@ void CPanelWorldMap::AreaUpdate()
             m_pWorldMapTable->GetINTEntry(0, 6, &m_nWorldHeight);
         }
 
-        CExoString sActiveArea = g_pAppBase->m_pCampaign->GetActiveArea()->m_sTag;
+        CExoString sActiveArea = g_pAppBase->GetCampaign()->GetActiveArea()->m_sTag;
         CGuiExtent cExtent;
         CGuiExtent cWorldExtent;
         CExoString sUnused;
@@ -949,7 +949,7 @@ void CPanelWorldMap::AreaUpdate()
 
                 // The image of the button follows the state of the area.
                 CExoString sImage;
-                switch (g_pAppBase->m_pCampaign->GetAreaStateByTag(pArea->m_sTag))
+                switch (g_pAppBase->GetCampaign()->GetAreaStateByTag(pArea->m_sTag))
                 {
                 case 0:
                     m_pWorldMapTable->GetCExoStringEntry(nRow, 10, &sImage);
@@ -1017,12 +1017,12 @@ CGuiExtent CPanelWorldMap::GetMaxScreenSize(int nArea)
 void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
 {
     CExoArrayList<int> lWaypoints;
-    unsigned int nArea = g_pAppBase->m_pCampaign->GetAreaNumberByTag(sArea);
-    unsigned int nCount = g_pAppBase->m_pCampaign->GetListSize(nArea, OBJECT_TYPE_WAYPOINT, TRUE);
+    unsigned int nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag(sArea);
+    unsigned int nCount = g_pAppBase->GetCampaign()->GetListSize(nArea, OBJECT_TYPE_WAYPOINT, TRUE);
     unsigned int nIndex;
     for (nIndex = 0; nIndex < nCount; nIndex++)
     {
-        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, nIndex, TRUE);
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, nIndex, TRUE);
         if (pObject->AsCWaypoint() && pObject->AsCWaypoint()->m_bMapNoteEnabled &&
             pObject->AsCWaypoint()->m_bMapNoteDisplay)
         {
@@ -1030,10 +1030,10 @@ void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
         }
     }
     CExoArrayList<int> lCreatures;
-    nCount = g_pAppBase->m_pCampaign->GetListSize(nArea, OBJECT_TYPE_CREATURE, TRUE);
+    nCount = g_pAppBase->GetCampaign()->GetListSize(nArea, OBJECT_TYPE_CREATURE, TRUE);
     for (nIndex = 0; nIndex < nCount; nIndex++)
     {
-        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(nArea, OBJECT_TYPE_CREATURE, nIndex, TRUE);
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_CREATURE, nIndex, TRUE);
         if (pObject->AsCCreature() && pObject->AsCCreature()->m_bPlotGiver && pObject->IsActive())
         {
             if (!pObject->AsCCreature()->GetIsStunnedOrKnockedDown())
@@ -1046,7 +1046,7 @@ void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
     unsigned int nNote;
     for (nNote = 0; nNote < (unsigned int)lWaypoints.num; nNote++)
     {
-        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, lWaypoints[nNote], TRUE);
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, lWaypoints[nNote], TRUE);
         if (pObject->AsCWaypoint()->m_bMapNoteDisplay)
         {
             m_lMapNotes[nNote].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
@@ -1066,7 +1066,7 @@ void CPanelWorldMap::GetAreaMapNotes(CExoString sArea)
     for (nNote = 0; nNote < (unsigned int)lCreatures.num; nNote++)
     {
         int nLabel = lWaypoints.num + nNote;
-        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(nArea, OBJECT_TYPE_CREATURE, lCreatures[nNote], TRUE);
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_CREATURE, lCreatures[nNote], TRUE);
         m_lMapNotes[nLabel].Initialize(m_lblMapNote.m_cExtent, &m_lblMapNote);
         m_lMapNotes[nLabel].m_nUserData = lCreatures[nNote];
         CGuiExtent cExtent = m_lblMapNote.m_cExtent;
@@ -1105,7 +1105,7 @@ void CPanelWorldMap::DisplayAreaMap(int bShow, int bAnimate, int nArea)
             m_lblTitleArea.m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.1f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
             CExoString sActiveArea;
             CExoString sTag;
-            sActiveArea = g_pAppBase->m_pCampaign->GetActiveArea()->m_sTag;
+            sActiveArea = g_pAppBase->GetCampaign()->GetActiveArea()->m_sTag;
             m_pWorldMapTable->GetCExoStringEntry(nArea + 1, CExoString("Tag"), &sTag);
             m_nAreaMapShown = sTag.CompareNoCase(sActiveArea) ? 1 : 2;
             if (m_nPlayerArea == nArea)
@@ -1255,10 +1255,10 @@ void CPanelWorldMap::SetCurrentMapNote(int nMapNote)
         CGuiExtent cNote = m_lMapNotes[nMapNote].m_cExtent;
         CExoLocString lsName;
         unsigned int nIndex = m_lMapNotes[nMapNote].m_nUserData;
-        unsigned int nArea = g_pAppBase->m_pCampaign->GetAreaNumberByTag(m_lAreas[m_nCurrentArea]->m_sTag);
+        unsigned int nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag(m_lAreas[m_nCurrentArea]->m_sTag);
         if (nMapNote >= m_nNumWaypointNotes)
         {
-            CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(nArea, OBJECT_TYPE_CREATURE, nIndex, TRUE);
+            CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_CREATURE, nIndex, TRUE);
             if (pObject == NULL)
                 return;
             CCreature* pCreature = pObject->AsCCreature();
@@ -1268,7 +1268,7 @@ void CPanelWorldMap::SetCurrentMapNote(int nMapNote)
         }
         else
         {
-            CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, nIndex, TRUE);
+            CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, nIndex, TRUE);
             if (pObject == NULL)
                 return;
             CWaypoint* pWaypoint = pObject->AsCWaypoint();
@@ -1476,7 +1476,7 @@ int CPanelWorldMap::FindClosestArea()
     int nAreas = m_lAreas.num;
     for (int nArea = 0; nArea < nAreas; nArea++)
     {
-        if (g_pAppBase->m_pCampaign->GetAreaStateByTag(m_lAreas[nArea]->m_sTag) != 3)
+        if (g_pAppBase->GetCampaign()->GetAreaStateByTag(m_lAreas[nArea]->m_sTag) != 3)
         {
             CGuiExtent cExtent = m_lAreas[nArea]->m_cMapExtent;
             int nDX = m_nPlayerX - (cExtent.m_nWidth >> 1) - cExtent.m_nLeft;
@@ -1556,7 +1556,7 @@ void CPanelWorldMap::DrawAfterAllControls(float fElapsed)
 // PC 0x0058CE80
 void CPanelWorldMap::DrawFogOfWar()
 {
-    CArea* pArea = g_pAppBase->m_pCampaign->GetActiveArea();
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     if (pArea && m_pFogOfWar && m_nAreaMapShown &&
         0.0f < pArea->m_fFogOfWarScaleX && 0.0f < pArea->m_fFogOfWarScaleY)
     {
@@ -1576,7 +1576,7 @@ void CPanelWorldMap::OnA(CGuiControl* pControl, long nParam)
 {
     if (m_nViewMode != WORLDMAP_VIEW_AREA && (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo))
     {
-        CArea* pArea = g_pAppBase->m_pCampaign->GetPlayerCreature()->GetArea();
+        CArea* pArea = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetArea();
         if (m_lAreas[m_nCurrentArea]->m_sTag == pArea->m_sTag)
         {
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
@@ -1606,11 +1606,11 @@ void CPanelWorldMap::DisplayConfirmationGui(CGuiControl* pControl, long nParam)
     {
         if (m_bTravelFromRing)
         {
-            int nState = g_pAppBase->m_pCampaign->GetAreaStateByTag(m_lAreas[m_nCurrentArea]->m_sTag);
+            int nState = g_pAppBase->GetCampaign()->GetAreaStateByTag(m_lAreas[m_nCurrentArea]->m_sTag);
             if (nState == 1 || nState == 0)
             {
-                CExoString sFormat = g_pAppBase->m_pTlkTable->GetSimpleString(249, TRUE, 0);
-                CExoString sName = g_pAppBase->m_pTlkTable->GetSimpleString(m_lAreas[m_nCurrentArea]->m_nNameStrRef, TRUE, 0);
+                CExoString sFormat = g_pAppBase->GetTlkTable()->GetSimpleString(249, TRUE, 0);
+                CExoString sName = g_pAppBase->GetTlkTable()->GetSimpleString(m_lAreas[m_nCurrentArea]->m_nNameStrRef, TRUE, 0);
                 CExoString sText;
                 sText.Format(sFormat.CStr(), sName.CStr());
                 m_pManager->AsWarriorsManager()->NewPanel(PANEL_CONFIRMATION, 0);
@@ -1634,8 +1634,8 @@ void CPanelWorldMap::DisplayConfirmationGui(CGuiControl* pControl, long nParam)
 // PC 0x0058C470
 void CPanelWorldMap::DisplayErrorMessage(unsigned int nStrRef)
 {
-    g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
-    CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
     pConfirmation->SetTextLabel(8080);
     pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelWorldMap::OnErrorMessageConfirmation);
     pConfirmation->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelWorldMap::OnErrorMessageConfirmation);
@@ -1652,14 +1652,14 @@ void CPanelWorldMap::TravelToArea(CGuiControl* pControl, long nParam)
     g_pAppBase->SetLastWorldMapDestination(m_lAreas[m_nCurrentArea]->m_sTag);
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_IN_GAME_LOOP);
     m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONFIRMATION);
-    pVirtualMachine->RunScript(&sScript, g_pAppBase->m_pCampaign->GetActiveArea()->GetId().m_nId, TRUE);
+    pVirtualMachine->RunScript(&sScript, g_pAppBase->GetCampaign()->GetActiveArea()->GetId().m_nId, TRUE);
 }
 
 // The folded twin of CPanelConfirmation's close handler (PC 0x005562F0)
 void CPanelWorldMap::OnErrorMessageConfirmation(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
 }
 //
 //
@@ -2383,7 +2383,7 @@ void CPanelWorldMap::PlacePlayerInArea()
 
     // The row of the area in worldmapinfo.2DA.
     int nRow = m_lAreas[m_nCurrentArea]->m_nRow;
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
 
     // Where the player stands inside the area.
     EXOWARNING(pPlayer, "CPanelWorldMap::PlacePlayerInArea - PlayerCreature is NULL");
@@ -2426,12 +2426,12 @@ BOOL CPanelWorldMap::IsMapNoteExploredTo(int nMapNote)
 {
     if (nMapNote < 0 || nMapNote >= m_lMapNotes.num)
         return TRUE;
-    unsigned int nArea = g_pAppBase->m_pCampaign->GetAreaNumberByTag(m_lAreas[m_nCurrentArea]->m_sTag);
+    unsigned int nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag(m_lAreas[m_nCurrentArea]->m_sTag);
     unsigned int nIndex = m_lMapNotes[nMapNote].m_nUserData;
     Vector vPosition(0.0f, 0.0f, 0.0f);
     if (nMapNote >= m_nNumWaypointNotes)
     {
-        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(nArea, OBJECT_TYPE_CREATURE, nIndex, TRUE);
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_CREATURE, nIndex, TRUE);
         if (pObject == NULL)
             return TRUE;
         CCreature* pCreature = pObject->AsCCreature();
@@ -2441,7 +2441,7 @@ BOOL CPanelWorldMap::IsMapNoteExploredTo(int nMapNote)
     }
     else
     {
-        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, nIndex, TRUE);
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, nIndex, TRUE);
         if (pObject == NULL)
             return TRUE;
         CWaypoint* pWaypoint = pObject->AsCWaypoint();
@@ -2449,7 +2449,7 @@ BOOL CPanelWorldMap::IsMapNoteExploredTo(int nMapNote)
             return TRUE;
         vPosition = pWaypoint->m_cPositional.m_vPosition;
     }
-    CArea* pArea = g_pAppBase->m_pCampaign->GetActiveArea();
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     if (pArea)
         return pArea->GetFOWCellWorldSpace(vPosition) != FALSE;
     return FALSE;

@@ -53,7 +53,7 @@ CExoString FixFontFileSpecifier(const char* sFileName)
         sFile = sFile.SubString(9, -1);
         sFile = CExoString("HD0:fonts\\") + sFile;
     }
-    sFile = g_pExoBase->m_pExoAliasList->ResolveFileName(sFile, 0xFFFF, TRUE);
+    sFile = g_pExoBase->GetExoAliasList()->ResolveFileName(sFile, 0xFFFF, TRUE);
     return sFile;
 }
 

@@ -27,7 +27,7 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, int bInGame)
 {
     m_bInGame = bInGame;
     m_vNormalColor = Vector(0.91f, 0.91f, 0.91f);
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     StartLoadFromLayout("lti_stance");
     InitControl(m_btnInfo, "ButtonInfo", TRUE);
     InitControl(m_btnRemap, "ButtonRemap", TRUE);
@@ -54,7 +54,7 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, int bInGame)
         m_btnRemap.AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStyle::OnControlSelect);
     }
     InitControl(m_btnBack, "ButtonBack", TRUE);
-    if (g_pAppBase->m_pGuiManager->m_bGameSceneSaved)
+    if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
         m_btnBack.AsButton()->m_cText.m_cParams.SetStrRef(115254);
     m_btnBack.AddEvent(GUIEVENT_ACTIVATE, pManager->GetPanel(PANEL_IN_GAME_LOOP), (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
     m_btnBack.AddEvent(GUIEVENT_SELECT, pManager->GetPanel(PANEL_IN_GAME_LOOP), (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
@@ -94,11 +94,11 @@ void CPanelStyle::OnActionButton(CGuiControl* pControl, long nParam)
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
         int nIndex = m_lbStances[STYLE_LIST_NAMES].m_nSelectedItem;
-        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         CStyleDescriptor* pStyle = m_lStyles[nIndex];
         if (pPlayer && pStyle)
         {
-            g_pAppBase->m_pGuiManager->NewStyleLevelUp(pStyle);
+            g_pAppBase->GetGuiManager()->NewStyleLevelUp(pStyle);
         }
     }
 }
@@ -130,7 +130,7 @@ void CPanelStyle::OnControlSelect(CGuiControl* pControl, long nParam)
                 m_lbStances[nList].SetTopVisible(pList->m_nTopVisibleItem, TRUE);
             }
         }
-        if (g_pAppBase->m_pCampaign->GetPlayerCreature())
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature())
         {
             CStyleDescriptor* pStyle = m_lStyles[nSelected];
         }
@@ -143,7 +143,7 @@ void CPanelStyle::OnMapStyles(CGuiControl* pControl, long nParam)
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
         int nIndex = m_lbStances[STYLE_LIST_NAMES].m_nSelectedItem;
-        if (g_pAppBase->m_pCampaign->GetPlayerCreature())
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature())
         {
             CStyleDescriptor* pStyle = m_lStyles[nIndex];
             m_pManager->AsWarriorsManager()->NewPanel(PANEL_PC_STYLE_MAP, 0);
@@ -164,7 +164,7 @@ int CPanelStyle::LoadPage()
         nCurrentStyle = -1;
     }
     int nSortMode = g_pAppBase->m_nStyleSortMode;
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     for (int nList = 0; nList < STYLE_NUM_LISTS; nList++)
     {
         m_lbStances[nList].ClearItems();
@@ -256,7 +256,7 @@ CPanelStyle::~CPanelStyle()
 void CPanelStyle::PostCreation()
 {
     CGuiPanel::PostCreation();
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer && pPlayer->m_nCombatStylePoints > 0 && !pPlayer->m_bLevelUpDisabled)
     {
         if (--m_nNumReminderCountdown <= 0)
@@ -285,7 +285,7 @@ void CPanelStyle::ReportStylePoints()
 void CPanelStyle::PopulateListWithStyleID()
 {
     C2DA* pStyleTypes = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLETYPES);
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer)
     {
         int nNumStyles = pPlayer->m_lStyles.num;
@@ -294,7 +294,7 @@ void CPanelStyle::PopulateListWithStyleID()
             CStyleDescriptor* pStyle = pPlayer->m_lStyles[nStyle];
             if (pStyle->IsValid())
             {
-                CStyleGroup* pGroup = g_pAppBase->m_pCombat->GetStyleGroup(pStyle->m_nStyle);
+                CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(pStyle->m_nStyle);
                 int bDisplay;
                 if (pGroup && pStyleTypes->GetINTEntry(pGroup->m_nType, STYLETYPES_COLUMN_DISPLAY, &bDisplay) && bDisplay)
                 {
@@ -311,7 +311,7 @@ void CPanelStyle::SortListByQuickMapping()
     if (nNumStyles > 0)
     {
         SortListByName();
-        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         for (int nSlot = 0; nSlot < STYLE_NUM_QUICK_SLOTS; nSlot++)
         {
             int nMapped = pPlayer->m_cStyleMapping.m_anStyle[nSlot];
@@ -408,7 +408,7 @@ void CPanelStyle::CreateStyleRow(int nIndex, CExoArrayList<CGuiControl*>* plCont
     CGuiTextParams& cTextParams = pProto->m_cText.m_cParams;
     CGuiExtent cItemExtent = m_lbStances[STYLE_LIST_NAMES].m_cItemExtent;
     CStyleDescriptor* pStyle = m_lStyles[nIndex];
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     int nStyle = pStyle->m_nStyle;
 
     {
@@ -490,7 +490,7 @@ void CPanelStyle::CreateStyleRow(int nIndex, CExoArrayList<CGuiControl*>* plCont
         CGuiTextParams cText(pSchoolProto->m_cText.m_cParams);
         CGuiBorderParams cBorder(pSchoolProto->m_cBorder.m_cParams);
         CGuiBorderParams cHilite(pSchoolProto->m_cHilite.m_cParams);
-        CStyleGroup* pGroup = g_pAppBase->m_pCombat->GetStyleGroup(pStyle->m_nStyle);
+        CStyleGroup* pGroup = g_pAppBase->GetCombat()->GetStyleGroup(pStyle->m_nStyle);
         int nType = 0;
         CExoString sText;
         CExoString sIcon;
@@ -542,7 +542,7 @@ void CPanelStyle::SortListsByFirstList(CExoArrayList<CExoString>& lKeys,
 void CPanelStyle::MapCurrentStyle(unsigned char nSlot)
 {
     int nIndex = m_lbStances[STYLE_LIST_NAMES].m_nSelectedItem;
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer)
     {
         CStyleDescriptor* pStyle = m_lStyles[nIndex];

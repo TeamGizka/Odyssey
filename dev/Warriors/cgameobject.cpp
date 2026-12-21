@@ -52,7 +52,7 @@ void CGameObject::Clean()
 {
     if (g_pAppBase && g_pAppBase->m_pAIMaster)
     {
-        g_pAppBase->m_pAIMaster->ClearAllEvents(m_oidSelf);
+        g_pAppBase->GetAIMaster()->ClearAllEvents(m_oidSelf);
     }
 
     NoSeriously_ClearALLEffects();
@@ -141,7 +141,7 @@ void CGameObject::DefaultUpdate()
 {
     unsigned long nCalendarDay = 0;
     unsigned long nTimeOfDay = 0;
-    g_pAppBase->m_pGameTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    g_pAppBase->GetGameTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
 
     if (GetCGameObject_Effects())
     {
@@ -507,7 +507,7 @@ BOOL CGameObject::Load(CResGFF* pRes, CResStruct* pStruct)
         return FALSE;
     }
 
-    if (!AsCPlayerCreature() || g_pAppBase->m_pCampaign->m_nLoadType != CAMPAIGN_LOAD_NEW)
+    if (!AsCPlayerCreature() || g_pAppBase->GetCampaign()->m_nLoadType != CAMPAIGN_LOAD_NEW)
     {
         CGameObject_Inventory* pInventory = GetCGameObject_Inventory();
         if (pInventory && !pInventory->Load(pRes, pStruct))

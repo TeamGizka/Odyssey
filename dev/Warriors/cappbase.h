@@ -70,7 +70,7 @@ public:
     void SetGamePaused(int bPaused, int bCombatPause);
     void ActivateAttractMode();
     void RequestCacheList(const CExoString& sList, int* pNumRequested);
-    void ResetIdleTime() { m_nFadeEndTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer(); }
+    void ResetIdleTime() { m_nFadeEndTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer(); }
     void DeactivateAttractMode();
     void SetInputClass(int nInputClass);
     int SetEventDescriptions();

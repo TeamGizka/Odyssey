@@ -127,7 +127,7 @@ BOOL CPanelMappingCross::SetData(CStyleMapInfo* pInfo, int nStyle)
     {
         return FALSE;
     }
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer == NULL)
     {
         return FALSE;
@@ -145,26 +145,26 @@ BOOL CPanelMappingCross::SetData(CStyleMapInfo* pInfo, int nStyle)
 // PC 0x00532680
 void CPanelMappingCross::SetupIcons()
 {
-    if (g_pAppBase->m_pCampaign->GetPlayerCreature() == NULL)
+    if (g_pAppBase->GetCampaign()->GetPlayerCreature() == NULL)
     {
         return;
     }
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL && pPlayer->m_cStyleMapping.m_anStyle[MAPPINGCROSS_UP] != -1)
     {
         SetData(&m_aInfo[MAPPINGCROSS_UP], pPlayer->m_cStyleMapping.m_anStyle[MAPPINGCROSS_UP]);
     }
-    pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL && pPlayer->m_cStyleMapping.m_anStyle[MAPPINGCROSS_DOWN] != -1)
     {
         SetData(&m_aInfo[MAPPINGCROSS_DOWN], pPlayer->m_cStyleMapping.m_anStyle[MAPPINGCROSS_DOWN]);
     }
-    pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL && pPlayer->m_cStyleMapping.m_anStyle[MAPPINGCROSS_LEFT] != -1)
     {
         SetData(&m_aInfo[MAPPINGCROSS_LEFT], pPlayer->m_cStyleMapping.m_anStyle[MAPPINGCROSS_LEFT]);
     }
-    pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL && pPlayer->m_cStyleMapping.m_anStyle[MAPPINGCROSS_RIGHT] != -1)
     {
         SetData(&m_aInfo[MAPPINGCROSS_RIGHT], pPlayer->m_cStyleMapping.m_anStyle[MAPPINGCROSS_RIGHT]);
@@ -177,13 +177,13 @@ void CPanelMappingCross::OnMappingReplaceConfirmation(CGuiControl* pControl, lon
 {
     if (nParam > 0 && m_nSlot != MAPPINGCROSS_NO_SLOT)
     {
-        if (g_pAppBase->m_pCampaign->GetPlayerCreature() != NULL && m_cCurrent.m_nStyle >= 0)
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature() != NULL && m_cCurrent.m_nStyle >= 0)
         {
-            CPanelStyle* pStylePanel = (CPanelStyle*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_STYLE);
+            CPanelStyle* pStylePanel = (CPanelStyle*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE);
             pStylePanel->MapCurrentStyle(m_nSlot);
         }
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONFIRMATION);
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_PC_STYLE_MAP);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_PC_STYLE_MAP);
         CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
         if (pManager->m_pPanel96 != NULL)
         {
@@ -191,7 +191,7 @@ void CPanelMappingCross::OnMappingReplaceConfirmation(CGuiControl* pControl, lon
             pManager->m_pPanel96 = NULL;
         }
         SetupIcons();
-        CPanelCombatStyleSelector1* pSelector = (CPanelCombatStyleSelector1*)g_pAppBase->m_pGuiManager->m_pPanel108;
+        CPanelCombatStyleSelector1* pSelector = (CPanelCombatStyleSelector1*)g_pAppBase->GetGuiManager()->m_pPanel108;
         if (pSelector != NULL)
         {
             pSelector->SetupIcons(TRUE);
@@ -244,21 +244,21 @@ void CPanelMappingCross::OnAction(CGuiControl* pControl, long nParam)
 {
     if (nParam > 0 && m_nSlot != MAPPINGCROSS_NO_SLOT)
     {
-        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer != NULL)
         {
             int nMapped = pPlayer->m_cStyleMapping.m_anStyle[m_nSlot];
             if (nMapped != -1 && nMapped != m_cCurrent.m_nStyle)
             {
-                g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
-                CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
                 pConfirmation->SetTextLabel(4241);
                 pConfirmation->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingReplaceConfirmation);
                 pConfirmation->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelMappingCross::OnMappingReplaceConfirmation);
             }
             else
             {
-                CPanelStyle* pStylePanel = (CPanelStyle*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_STYLE);
+                CPanelStyle* pStylePanel = (CPanelStyle*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE);
                 pStylePanel->MapCurrentStyle(m_nSlot);
                 CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
                 pManager->DeletePanel(GetPanelEnum());
@@ -274,8 +274,8 @@ void CPanelMappingCross::OnAction(CGuiControl* pControl, long nParam)
     }
     else if (m_nSlot == MAPPINGCROSS_NO_SLOT)
     {
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        CPanelConfirmation* pConfirmation = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
         pConfirmation->SetTextLabel(72175);
         pConfirmation->HideCancelButton(TRUE);
     }

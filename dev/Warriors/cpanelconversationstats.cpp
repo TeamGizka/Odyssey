@@ -29,7 +29,7 @@ void CPanelConversationStats::InitStats()
     int nBody = 0;
     int nMind = 0;
     int nSpirit = 0;
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
     {
         nCharm = pPlayer->GetCharm();

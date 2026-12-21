@@ -62,8 +62,8 @@ CPanelAreaMap::CPanelAreaMap(CManagerWarriors* pManager)
     InitControl(m_lblMapImage, "LabelMapImage", TRUE);
     InitControl(m_lbPoints, "ListBoxPoints", TRUE);
     StopLoadFromLayout();
-    m_pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
-    m_pArea = g_pAppBase->m_pCampaign->GetActiveArea();
+    m_pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
+    m_pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     m_nMapWidth = m_pArea->GetMapImageWidth();
     m_nMapHeight = m_pArea->GetMapImageHeight();
     m_lblMapImage.m_cBorder.m_cParams.SetFillImage(*m_pArea->GetMapImage(), FALSE);
@@ -236,7 +236,7 @@ void CPanelAreaMap::Update()
     cArrow.m_nLeft = (int)(vMap.m_fX - fHalf);
     cArrow.m_nTop = (int)(vMap.m_fY - fHalf);
     m_cArrow.SetExtent(cArrow);
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     EXOASSERT(pPlayer);
     float fYaw = Yaw(pPlayer->m_cPositional.m_vOrientation);
     m_cArrow.m_cParams.m_fRotation = fYaw;
@@ -251,9 +251,9 @@ void CPanelAreaMap::WayPointUpdate(int bFillList)
     CGuiLabelHilight* pProto = NULL;
     Vector vMap;
     CExoArrayList<CGuiControl*> lItems;
-    unsigned int nArea = g_pAppBase->m_pCampaign->m_oidActiveArea.GetIndex();
+    unsigned int nArea = g_pAppBase->GetCampaign()->m_oidActiveArea.GetIndex();
     unsigned int nIterator;
-    CGameObject* pObject = g_pAppBase->m_pCampaign->GetFirst(nArea, OBJECT_TYPE_WAYPOINT, nIterator);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetFirst(nArea, OBJECT_TYPE_WAYPOINT, nIterator);
     m_nNumPoints = 0;
     if (bFillList == TRUE)
     {
@@ -296,9 +296,9 @@ void CPanelAreaMap::WayPointUpdate(int bFillList)
                 m_nNumPoints++;
             }
         }
-        pObject = g_pAppBase->m_pCampaign->GetNext(nArea, OBJECT_TYPE_WAYPOINT, nIterator);
+        pObject = g_pAppBase->GetCampaign()->GetNext(nArea, OBJECT_TYPE_WAYPOINT, nIterator);
     }
-    pObject = g_pAppBase->m_pCampaign->GetFirst(nArea, OBJECT_TYPE_CREATURE, nIterator);
+    pObject = g_pAppBase->GetCampaign()->GetFirst(nArea, OBJECT_TYPE_CREATURE, nIterator);
     while (pObject)
     {
         CCreature* pCreature = (CCreature*)pObject;
@@ -329,7 +329,7 @@ void CPanelAreaMap::WayPointUpdate(int bFillList)
                 m_nNumPoints++;
             }
         }
-        pObject = g_pAppBase->m_pCampaign->GetNext(nArea, OBJECT_TYPE_CREATURE, nIterator);
+        pObject = g_pAppBase->GetCampaign()->GetNext(nArea, OBJECT_TYPE_CREATURE, nIterator);
     }
     if (bFillList == TRUE)
         m_lbPoints.AddControls(lItems, TRUE, FALSE, FALSE, TRUE);
@@ -800,7 +800,7 @@ CPanelAreaMiniMap::CPanelAreaMiniMap(CManagerWarriors* pManager)
     m_lblPlayer.m_cBorder.m_bRotateCentered = false;
     m_bFlipped = FALSE;
     m_fFogOfWarAlpha = 1.0f;
-    CArea* pArea = g_pAppBase->m_pCampaign->GetActiveArea();
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     if (pArea)
     {
         m_pFogOfWar = NewCAurGUIBitfield();
@@ -812,7 +812,7 @@ CPanelAreaMiniMap::CPanelAreaMiniMap(CManagerWarriors* pManager)
         m_pFogOfWar = NULL;
     }
     SendControlToBack(&m_lblMapImage);
-    SetMapMode((eMapMode)g_pAppBase->m_pGameOptions->m_nMiniMapMode);
+    SetMapMode((eMapMode)g_pAppBase->GetGameOptions()->m_nMiniMapMode);
 }
 
 // PC 0x00515630
@@ -866,7 +866,7 @@ void CPanelAreaMiniMap::SetMapMode(eMapMode eMode)
     m_lblCompass.m_cEventScheduler.AddEventMove(cFrom, cTo, fDelay, 0.0f, GUI_EVENT_TYPE_REPLACE);
     m_fAlpha = 1.0f;
     m_bMoving = TRUE;
-    g_pAppBase->m_pGameOptions->m_nMiniMapMode = m_eMode;
+    g_pAppBase->GetGameOptions()->m_nMiniMapMode = m_eMode;
 }
 
 // PC 0x00517230
@@ -903,7 +903,7 @@ void CPanelAreaMiniMap::Draw(float fElapsed)
 // PC 0x00515140
 void CPanelAreaMiniMap::Update()
 {
-    Vector vPosition = g_pAppBase->m_pCampaign->GetPlayerCreature()->m_cPositional.m_vPosition;
+    Vector vPosition = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vPosition;
     CGuiExtent cMap = m_lblMapImage.m_cExtent;
     int nCenterX = m_cExtent.m_nWidth >> 1;
     int nCenterY = m_cExtent.m_nHeight >> 1;
@@ -955,7 +955,7 @@ void CPanelAreaMiniMap::Update()
     cPlayer.m_nLeft = min(nX + cPlayer.m_nWidth, m_cExtent.m_nWidth) - cPlayer.m_nWidth;
     cPlayer.m_nTop = min(nY + cPlayer.m_nHeight, m_cExtent.m_nHeight) - cPlayer.m_nHeight;
     m_lblPlayer.SetExtent(cPlayer);
-    Vector vOrientation = g_pAppBase->m_pCampaign->GetPlayerCreature()->m_cPositional.m_vOrientation;
+    Vector vOrientation = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_cPositional.m_vOrientation;
     float fYaw = Yaw(vOrientation);
     if (m_bFlipped)
         fYaw += 180.0f;
@@ -968,7 +968,7 @@ void CPanelAreaMiniMap::Update()
     for (int i = 0; i < nNotes; i++)
     {
         CObjectId oid = ((CMiniMapNote*)m_lMapNotes[i].m_nUserData)->m_oidObject;
-        CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oid);
+        CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oid);
         if (pObject)
         {
             CCreature* pCreature = pObject->AsCCreature();
@@ -1022,7 +1022,7 @@ void CPanelAreaMiniMap::DrawAfterAllControls(float fElapsed)
 // PC 0x005144D0
 void CPanelAreaMiniMap::UpdateFogOfWar()
 {
-    CArea* pArea = g_pAppBase->m_pCampaign->GetActiveArea();
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     int nLeft;
     int nTop;
     int nRight;
@@ -1176,13 +1176,13 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
     CleanMapNotes();
     float fWidth = m_lblMapImage.m_cExtent.m_nWidth / m_fScale;
     float fHeight = m_lblMapImage.m_cExtent.m_nHeight / m_fScale;
-    unsigned int nArea = g_pAppBase->m_pCampaign->GetAreaNumberByTag(sAreaTag);
-    unsigned int nCount = g_pAppBase->m_pCampaign->GetListSize(nArea, OBJECT_TYPE_WAYPOINT, TRUE);
+    unsigned int nArea = g_pAppBase->GetCampaign()->GetAreaNumberByTag(sAreaTag);
+    unsigned int nCount = g_pAppBase->GetCampaign()->GetListSize(nArea, OBJECT_TYPE_WAYPOINT, TRUE);
     unsigned int nIndex;
     CMiniMapNote* pNote;
     for (nIndex = 0; nIndex < nCount; nIndex++)
     {
-        CWaypoint* pWaypoint = g_pAppBase->m_pCampaign->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, nIndex, TRUE)->AsCWaypoint();
+        CWaypoint* pWaypoint = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_WAYPOINT, nIndex, TRUE)->AsCWaypoint();
         if (pWaypoint)
         {
             pNote = new CMiniMapNote;
@@ -1202,10 +1202,10 @@ void CPanelAreaMiniMap::LoadMapNotes(CExoString sAreaTag)
         }
     }
     m_nNumWaypointNotes = m_lMapNotes.num;
-    nCount = g_pAppBase->m_pCampaign->GetListSize(nArea, OBJECT_TYPE_CREATURE, TRUE);
+    nCount = g_pAppBase->GetCampaign()->GetListSize(nArea, OBJECT_TYPE_CREATURE, TRUE);
     for (nIndex = 0; nIndex < nCount; nIndex++)
     {
-        CCreature* pCreature = g_pAppBase->m_pCampaign->GetGameObject(nArea, OBJECT_TYPE_CREATURE, nIndex, TRUE)->AsCCreature();
+        CCreature* pCreature = g_pAppBase->GetCampaign()->GetGameObject(nArea, OBJECT_TYPE_CREATURE, nIndex, TRUE)->AsCCreature();
         if (pCreature)
         {
             pNote = new CMiniMapNote;

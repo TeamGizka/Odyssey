@@ -154,7 +154,7 @@ void CPanelMaster::FillGamesList()
     char szFileName[MAX_PATH * 2 + 2];
     wchar_t szWideName[MAX_PATH * 2 + 2];
     CExoString sSearch("SAVE:\\*");
-    sSearch = g_pExoBase->m_pExoAliasList->ResolveFileName(sSearch, RESTYPE_INVALID, FALSE);
+    sSearch = g_pExoBase->GetExoAliasList()->ResolveFileName(sSearch, RESTYPE_INVALID, FALSE);
     HANDLE hFind = FindFirstFile(sSearch.CStr(), &cFindData);
     if (hFind != INVALID_HANDLE_VALUE)
     {
@@ -227,7 +227,7 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
         return;
     }
     sFileName.Format("SCRATCH:\\%s\\save.sav", CAMPAIGN_INPROGRESS);
-    sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(sFileName, RESTYPE_INVALID, FALSE);
+    sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(sFileName, RESTYPE_INVALID, FALSE);
     CResGFF* pGFF = new CResGFF;
     if (pGFF->GetFileData(sFileName.CStr()))
     {
@@ -270,7 +270,7 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
     if (nAlignment == ALIGNMENT_NEUTRAL)
     {
         STR_RES cAlignment;
-        g_pExoBase->m_pTlkTable->Fetch(STRREF_ALIGNMENT_NEUTRAL, cAlignment, 0, FALSE, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_ALIGNMENT_NEUTRAL, cAlignment, 0, FALSE, TRUE);
         sText = cAlignment.m_sString.CStr();
     }
     else if (nAlignment < ALIGNMENT_NEUTRAL)
@@ -283,7 +283,7 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
         float fEvil = (ALIGNMENT_NEUTRAL - nAlignment) * ALIGNMENT_PER_EVIL_POINT;
         int nPercent = (int)(100.0f * fEvil + 0.5f);
         STR_RES cAlignment;
-        g_pExoBase->m_pTlkTable->Fetch(STRREF_ALIGNMENT_EVIL, cAlignment, 0, FALSE, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_ALIGNMENT_EVIL, cAlignment, 0, FALSE, TRUE);
         sText.Format(cAlignment.m_sString.CStr(), nPercent);
     }
     else if (nAlignment > ALIGNMENT_NEUTRAL)
@@ -296,14 +296,14 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
         float fGood = (nAlignment - ALIGNMENT_NEUTRAL) * ALIGNMENT_PER_GOOD_POINT;
         int nPercent = (int)(100.0f * fGood + 0.5f);
         STR_RES cAlignment;
-        g_pExoBase->m_pTlkTable->Fetch(STRREF_ALIGNMENT_GOOD, cAlignment, 0, FALSE, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_ALIGNMENT_GOOD, cAlignment, 0, FALSE, TRUE);
         sText.Format(cAlignment.m_sString.CStr(), nPercent);
     }
     m_lblAlignment.m_cText.m_cParams.SetText(sText);
 
     unsigned int nGold = pGFF->ReadFieldDWORD(&cStats, "Gold", bSuccess, 0);
     STR_RES cSilver;
-    g_pExoBase->m_pTlkTable->Fetch(STRREF_SILVER, cSilver, 0, FALSE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(STRREF_SILVER, cSilver, 0, FALSE, TRUE);
     sText.Format(cSilver.m_sString.CStr(), nGold);
     m_lblSilver.m_cText.m_cParams.SetText(sText);
     if (m_pCharacterSelect)
@@ -317,7 +317,7 @@ void CPanelMaster::OnGameChange(CGuiControl* pControl, long nParam)
 void CPanelMaster::ShowError(unsigned int nStrRef)
 {
     STR_RES cError;
-    g_pExoBase->m_pTlkTable->Fetch(nStrRef, cError, 0, FALSE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(nStrRef, cError, 0, FALSE, TRUE);
     ShowError(cError.m_sString);
 }
 
@@ -342,14 +342,14 @@ void CPanelMaster::OnAcceptConfirm(CGuiControl* pControl, long nParam)
                 pRebootInfo->m_nBuildType = g_nE3Num;
                 pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_nActiveGamepad;
                 pRebootInfo->m_bJadeMaster = true;
-                g_pAppBase->m_pGuiManager->NewPanel(PANEL_LOADING_SCREEN, 0);
-                ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(MASTER_LOAD_STEPS);
-                ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
-                ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(-1, TRUE);
-                ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(MASTER_LOADING_SCREEN_SET);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_LOADING_SCREEN, 0);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetSteps(MASTER_LOAD_STEPS);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(0);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->UpdateLabel(-1, TRUE);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetScreenSet(MASTER_LOADING_SCREEN_SET);
                 UpdateScreen(FALSE, CPreventGameFromDrawing::m_nReferences == 0);
                 g_pAppBase->SetRebootInfo(pRebootInfo, FALSE);
-                ((CPanelLoadingScreen*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
+                ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->SetCurrentStep(1);
                 UpdateScreen(FALSE, CPreventGameFromDrawing::m_nReferences == 0);
             }
         }

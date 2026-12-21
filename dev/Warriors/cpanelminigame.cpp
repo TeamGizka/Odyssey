@@ -76,9 +76,9 @@ CPanelMinigame::CPanelMinigame(CManagerWarriors* pManager)
     m_lbMinigames.AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelMinigame::OnChangeItem);
     m_lbMinigames.AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelMinigame::OnChangeItem);
 
-    if (g_pAppBase->m_pCampaign->m_pMiniGame)
+    if (g_pAppBase->GetCampaign()->m_pMiniGame)
     {
-        g_pAppBase->m_pCampaign->DeleteMiniGame();
+        g_pAppBase->GetCampaign()->DeleteMiniGame();
     }
     LoadMGGroupData();
 
@@ -95,10 +95,10 @@ CPanelMinigame::CPanelMinigame(CManagerWarriors* pManager)
         CGuiButton* pScore = new CGuiButton;
         pTitle->Initialize(cTitleExtent, pTitleProto);
         pScore->Initialize(cScoreExtent, pScoreProto);
-        if (g_pAppBase->m_pGameOptions->GetMGUnlocked(m_pMissions[nMission].m_nGroup))
+        if (g_pAppBase->GetGameOptions()->GetMGUnlocked(m_pMissions[nMission].m_nGroup))
         {
             pTitle->m_cText.m_cParams.SetStrRef(m_pMissions[nMission].m_nTitleStrRef);
-            int nScore = g_pAppBase->m_pGameOptions->GetMGHighScore(m_pMissions[nMission].m_nMissionGroup);
+            int nScore = g_pAppBase->GetGameOptions()->GetMGHighScore(m_pMissions[nMission].m_nMissionGroup);
             if (nScore != -1)
             {
                 pScore->m_cText.m_cParams.SetText(CExoString(nScore));
@@ -147,10 +147,10 @@ void CPanelMinigame::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam < -1 || nParam > 1 || nParam > 0)
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_MINIGAME);
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_MENU, 1);
-        g_pAppBase->m_pGuiManager->GetPanel(PANEL_MENU)->SetVisible(TRUE);
-        ((CPanelMenu*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_MENU))->ShowMenu(TRUE, 0.0f);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MINIGAME);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MENU, 1);
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU)->SetVisible(TRUE);
+        ((CPanelMenu*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MENU))->ShowMenu(TRUE, 0.0f);
     }
 }
 
@@ -236,9 +236,9 @@ void CPanelMinigame::OnSelectButton(CGuiControl* pControl, long nParam)
         {
             nMissionGroup = MG_MISSION_GROUP_LAST;
         }
-        if (g_pAppBase->m_pGameOptions->GetMGUnlocked(cMission.m_nGroup))
+        if (g_pAppBase->GetGameOptions()->GetMGUnlocked(cMission.m_nGroup))
         {
-            g_pAppBase->m_pGuiManager->DeletePanel(PANEL_MINIGAME);
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MINIGAME);
             g_pAppBase->m_cXbInput.SetActiveGamepad(g_pAppBase->m_cXbInput.m_nActiveGamepad, 0);
             CGameOptions* pGameOptions = g_pAppBase->m_pGameOptions;
             int nWeapons = 0;
@@ -249,17 +249,17 @@ void CPanelMinigame::OnSelectButton(CGuiControl* pControl, long nParam)
             CExoString sNone;
             if (nWeapons >= GAMEOPTIONS_NUM_MG_WEAPON_SLOTS)
             {
-                g_pAppBase->m_pGuiManager->NewPanel(PANEL_MG_SPECIAL_SELECT, 0);
-                ((CPanelMGSpecialSelect*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_MG_SPECIAL_SELECT))->SetMGData(nMissionGroup, sNone, sNone, false, -1, true);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_SPECIAL_SELECT, 0);
+                ((CPanelMGSpecialSelect*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_SPECIAL_SELECT))->SetMGData(nMissionGroup, sNone, sNone, false, -1, true);
             }
             else
             {
-                g_pAppBase->m_pCampaign->ActivateMiniGame(nMissionGroup, sNone, sNone, false, -1, true, pGameOptions->m_anMGUnlocked[0], pGameOptions->m_anMGUnlocked[1], pGameOptions->m_anMGUnlocked[2]);
+                g_pAppBase->GetCampaign()->ActivateMiniGame(nMissionGroup, sNone, sNone, false, -1, true, pGameOptions->m_anMGUnlocked[0], pGameOptions->m_anMGUnlocked[1], pGameOptions->m_anMGUnlocked[2]);
             }
         }
         else
         {
-            g_pAppBase->m_pGuiManager->PlayGuiSound(6);
+            g_pAppBase->GetGuiManager()->PlayGuiSound(6);
         }
     }
 }

@@ -32,12 +32,12 @@ CRoom** CRoom::GetListOfIntersectingRooms(Vector& vMin, Vector& vMax)
 {
     static CRoom* pTempRoomList[MAX_INTERSECTING_ROOMS + 1];
 
-    if (g_pAppBase->m_pCampaign == NULL || g_pAppBase->m_pCampaign->GetActiveArea() == NULL)
+    if (g_pAppBase->m_pCampaign == NULL || g_pAppBase->GetCampaign()->GetActiveArea() == NULL)
     {
         return NULL;
     }
 
-    CArea* pArea = g_pAppBase->m_pCampaign->GetActiveArea();
+    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
     Vector vRoomMin;
     Vector vRoomMax;
     int nCount = 0;
@@ -67,7 +67,7 @@ int CRoom::IsBaseCamp(CExoString& sRoomName)
 {
     if (g_pAppBase->m_pCampaign != NULL)
     {
-        CArea* pArea = g_pAppBase->m_pCampaign->GetActiveArea();
+        CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
         C2DA* pFollowerRooms = g_pRules->m_p2DArrays->Get2DA(TWODA_FOLLOWERROOMS);
         if (pFollowerRooms != NULL && pArea != NULL)
         {
@@ -345,7 +345,7 @@ void CRoom::OnRoomLoadStateChange(CAurRoom* pAuroraRoom)
             int nBaseCamp = IsBaseCamp(sRoomName);
             if (nBaseCamp >= 0)
             {
-                g_pAppBase->m_pCampaign->GetActiveArea()->HandleHenchmenRims(nBaseCamp, 2, pAuroraRoom);
+                g_pAppBase->GetCampaign()->GetActiveArea()->HandleHenchmenRims(nBaseCamp, 2, pAuroraRoom);
             }
         }
         else if (pAuroraRoom->m_nLoadState == CAurRoom::ROOM_UNLOADED)
@@ -358,7 +358,7 @@ void CRoom::OnRoomLoadStateChange(CAurRoom* pAuroraRoom)
             int nBaseCamp = IsBaseCamp(sRoomName);
             if (nBaseCamp >= 0)
             {
-                g_pAppBase->m_pCampaign->GetActiveArea()->HandleHenchmenRims(nBaseCamp, 2, pAuroraRoom);
+                g_pAppBase->GetCampaign()->GetActiveArea()->HandleHenchmenRims(nBaseCamp, 2, pAuroraRoom);
             }
         }
     }

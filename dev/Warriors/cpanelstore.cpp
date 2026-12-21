@@ -137,13 +137,13 @@ void CPanelStore::OnSelectStoreButton(CGuiControl* pControl, long nParam)
             int nIndex = 0;
             m_pStoreInventory->FindItem(nItemId, &nIndex);
             int bCost = m_pStore->GetBuyCost(nIndex, &nCost);
-            int nMoney = g_pAppBase->m_pCampaign->GetPlayerCreature()->GetMoney();
+            int nMoney = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetMoney();
             if (bCost && nCost <= nMoney)
             {
                 int nMaxPrice;
                 if (m_pChapterPrices != NULL)
                 {
-                    m_pChapterPrices->GetINTEntry(g_pAppBase->m_pCampaign->m_nReserved416, "MaxPrice", &nMaxPrice);
+                    m_pChapterPrices->GetINTEntry(g_pAppBase->GetCampaign()->m_nReserved416, "MaxPrice", &nMaxPrice);
                 }
                 else
                 {
@@ -152,9 +152,9 @@ void CPanelStore::OnSelectStoreButton(CGuiControl* pControl, long nParam)
                 m_nSelectedItem = nIndex;
                 if (nCost > nMaxPrice)
                 {
-                    g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
-                    CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
-                    g_pAppBase->m_pTlkTable->SetCustomToken(0, g_pAppBase->m_pTlkTable->GetSimpleString(m_pStoreInventory->GetSlot(nIndex)->GetNameStrRef(), TRUE, 0));
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                    CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                    g_pAppBase->GetTlkTable()->SetCustomToken(0, g_pAppBase->GetTlkTable()->GetSimpleString(m_pStoreInventory->GetSlot(nIndex)->GetNameStrRef(), TRUE, 0));
                     pConfirm->SetTextLabel(0xF11);
                     pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnPurchaseConfirmation);
                     pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnPurchaseConfirmation);
@@ -166,8 +166,8 @@ void CPanelStore::OnSelectStoreButton(CGuiControl* pControl, long nParam)
             }
             else
             {
-                g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
-                CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
                 pConfirm->SetTextLabel(0x18FC3);
                 pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnNoMoneyConfirmation);
                 pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnNoMoneyConfirmation);
@@ -257,7 +257,7 @@ void CPanelStore::OnExitButton(CGuiControl* pControl, long nParam)
     {
         m_pStore->CloseStore();
     }
-    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_IN_GAME_LOOP);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
 }
 
 // PC 0x005833F0
@@ -309,7 +309,7 @@ void CPanelStore::OnSelectInvButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (m_lbPlayerInventory.GetSelectedControl() != NULL)
         {
             int nItemId = m_lbPlayerInventory.GetSelectedControl()->m_nUserData;
@@ -337,7 +337,7 @@ void CPanelStore::OnSelectInvButton(CGuiControl* pControl, long nParam)
             int nMaxPrice;
             if (m_pChapterPrices != NULL)
             {
-                m_pChapterPrices->GetINTEntry(g_pAppBase->m_pCampaign->m_nReserved416, "MaxPrice", &nMaxPrice);
+                m_pChapterPrices->GetINTEntry(g_pAppBase->GetCampaign()->m_nReserved416, "MaxPrice", &nMaxPrice);
             }
             else
             {
@@ -346,9 +346,9 @@ void CPanelStore::OnSelectInvButton(CGuiControl* pControl, long nParam)
             m_nSelectedItem = nItemId;
             if (nCost > nMaxPrice)
             {
-                g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
-                CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
-                g_pAppBase->m_pTlkTable->SetCustomToken(0, nNameStrRef == -1 ? CExoString("") : g_pAppBase->m_pTlkTable->GetSimpleString(nNameStrRef, TRUE, 0));
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
+                g_pAppBase->GetTlkTable()->SetCustomToken(0, nNameStrRef == -1 ? CExoString("") : g_pAppBase->GetTlkTable()->GetSimpleString(nNameStrRef, TRUE, 0));
                 pConfirm->SetTextLabel(0xF99);
                 pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStore::OnSellConfirmation);
                 pConfirm->m_btnYes.AddEvent(GUIEVENT_SELECT, this, (PFNGUIEVENT)&CPanelStore::OnSellConfirmation);
@@ -377,7 +377,7 @@ void CPanelStore::OnRStick(CGuiControl* pControl, long nParam)
 // PC 0x00583490
 void CPanelStore::SetGold()
 {
-    m_lblPlayerSilver.m_cText.m_cParams.SetText(CExoString((int)g_pAppBase->m_pCampaign->GetPlayerCreature()->GetMoney()));
+    m_lblPlayerSilver.m_cText.m_cParams.SetText(CExoString((int)g_pAppBase->GetCampaign()->GetPlayerCreature()->GetMoney()));
 }
 
 // PC 0x00585910
@@ -459,9 +459,9 @@ CPanelStore::~CPanelStore()
     {
         ((CPanelCurrentSelectedObject*)m_pManager->AsWarriorsManager()->m_pPanel100)->Pulse();
     }
-    if (m_bMadeHelpBar && g_pAppBase->m_pGuiManager->GetPanel(PANEL_HELP_BAR) != NULL)
+    if (m_bMadeHelpBar && g_pAppBase->GetGuiManager()->GetPanel(PANEL_HELP_BAR) != NULL)
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_HELP_BAR);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_HELP_BAR);
     }
 }
 
@@ -471,7 +471,7 @@ void CPanelStore::SetStore(CStore* pStore)
     BOOL bHasStyle1 = FALSE;
     BOOL bHasStyle2 = FALSE;
     C2DA* pStyles = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLES);
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer != NULL)
     {
         int nNumStyles = pPlayer->m_lStyles.num;
@@ -495,7 +495,7 @@ void CPanelStore::SetStore(CStore* pStore)
     {
         m_pStore = pStore;
         m_pStoreInventory = pStore->GetCGameObject_Inventory();
-        m_pPlayerInventory = g_pAppBase->m_pCampaign->GetPlayerCreature()->GetCGameObject_Inventory();
+        m_pPlayerInventory = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetCGameObject_Inventory();
         if (bHasStyle1)
         {
             m_pStoreInventory->RemoveItem(367, 1);
@@ -546,7 +546,7 @@ void CPanelStore::SetPlayerInventoryItems()
     }
 
     CExoString sGem;
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     CExoArrayList<int> lGemShown;
     lGemShown.SetSize(g_pAppBase->m_pGemRepository->m_lGems.num);
     for (int nGemId = 0; nGemId < lGemShown.num; nGemId++)
@@ -560,7 +560,7 @@ void CPanelStore::SetPlayerInventoryItems()
         if (lGemShown[nGemId] == 0)
         {
             lGemShown[nGemId] = 1;
-            int nCount = g_pAppBase->m_pCampaign->GetPlayerCreature()->CountGemsOfType(nGemId);
+            int nCount = g_pAppBase->GetCampaign()->GetPlayerCreature()->CountGemsOfType(nGemId);
             CGuiIconTextButton* pButton = CreatePlayerInvGemListControl(pPlayer->m_lGemRepository[nGem]->m_nItemId);
             pButton->AddEvent(GUIEVENT_ACTIVE_ON, this, (PFNGUIEVENT)&CPanelStore::OnInvItemSelect);
             pButton->m_nUserData = pPlayer->m_lGemRepository[nGem]->m_nItemId;
@@ -647,7 +647,7 @@ void CPanelStore::OnInvItemSelect(CGuiControl* pControl, long nParam)
         }
         else
         {
-            int nGemId = g_pAppBase->m_pCampaign->GetPlayerCreature()->GetGemIdFromItemId(nItemId);
+            int nGemId = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGemIdFromItemId(nItemId);
             if (nGemId >= 0)
             {
                 CGem cGem;
@@ -676,7 +676,7 @@ void CPanelStore::OnInvItemSelect(CGuiControl* pControl, long nParam)
         }
         else
         {
-            CExoArrayList<CGem*> lGems = g_pAppBase->m_pCampaign->GetPlayerCreature()->m_lGemRepository;
+            CExoArrayList<CGem*> lGems = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_lGemRepository;
             int nCount = 0;
             for (int nGem = 0; nGem < lGems.num; nGem++)
             {
@@ -822,7 +822,7 @@ void CPanelStore::OnStoreItemSelect(CGuiControl* pControl, long nParam)
         }
         else
         {
-            CExoArrayList<CGem*> lGems = g_pAppBase->m_pCampaign->GetPlayerCreature()->m_lGemRepository;
+            CExoArrayList<CGem*> lGems = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_lGemRepository;
             int nCount = 0;
             for (int nGem = 0; nGem < lGems.num; nGem++)
             {
@@ -900,7 +900,7 @@ void CPanelStore::SetStoreItems()
 void CPanelStore::OnPurchaseConfirmation(CGuiControl* pControl, long nParam)
 {
     PurchaseItem();
-    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONFIRMATION);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
 }
 
 // PC 0x00585160
@@ -908,7 +908,7 @@ void CPanelStore::PurchaseItem()
 {
     if (m_nSelectedItem != -1)
     {
-        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         unsigned short nItemId = m_pStoreInventory->GetSlot(m_nSelectedItem)->m_nItemId;
         int nCost;
         m_pStore->GetBuyCost(m_nSelectedItem, &nCost);
@@ -931,7 +931,7 @@ void CPanelStore::OnNoMoneyConfirmation(CGuiControl* pControl, long nParam)
 {
     if (nParam > 0)
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
     }
 }
 
@@ -939,7 +939,7 @@ void CPanelStore::OnNoMoneyConfirmation(CGuiControl* pControl, long nParam)
 void CPanelStore::OnSellConfirmation(CGuiControl* pControl, long nParam)
 {
     SellItem();
-    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONFIRMATION);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
 }
 
 //
@@ -1500,7 +1500,7 @@ void CPanelStore::SellItem()
     if (m_nSelectedItem != -1)
     {
         m_pStoreInventory->AddItem(m_nSelectedItem, 1, FALSE);
-        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         pPlayer->SetMoney(pPlayer->GetMoney() + m_nSellPrice, FALSE);
         int nIndex;
         if (m_pPlayerInventory->FindItem(m_nSelectedItem, &nIndex))

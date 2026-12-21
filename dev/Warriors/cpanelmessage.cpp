@@ -94,14 +94,14 @@ void CPanelMessage::OnSelectButton(CGuiControl* pControl, long nParam)
 {
     if (IsAnalogPressed(nParam) || nParam > 0)
     {
-        CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->m_pCampaign->m_aConversationHistory;
+        CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
         int nIndex = m_lbChoices.GetSelectedControl()->GetUserData();
         CExoString sVoiceOver;
         if (lHistory[nIndex]->m_cSoundBank.IsValid())
         {
             m_cSoundCue.Stop(TRUE);
             g_pExoSound->UnacquireVOSoundBank(&m_pVOSoundBank);
-            sVoiceOver = lHistory[nIndex]->m_lsText.GetSound(g_pAppBase->m_pCampaign->GetPlayerCreature()->GetGender());
+            sVoiceOver = lHistory[nIndex]->m_lsText.GetSound(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
             if (!sVoiceOver.IsEmpty())
             {
                 g_pExoSound->AcquireVOSoundBank(lHistory[nIndex]->m_cSoundBank.GetResRefStr(), &m_pVOSoundBank);
@@ -183,10 +183,10 @@ CGuiButton* CPanelMessage::GetButtonFromIndex(int nIndex)
     CGuiExtent cExtent = m_lbChoices.m_cItemExtent;
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
     sSpeaker = pCampaign->m_aConversationHistory[nIndex]->m_lsSpeaker.GetString(pCampaign->GetPlayerCreature()->GetGender());
-    sText = pCampaign->m_aConversationHistory[nIndex]->m_lsText.GetString(g_pAppBase->m_pCampaign->GetPlayerCreature()->GetGender());
+    sText = pCampaign->m_aConversationHistory[nIndex]->m_lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
 
     CWarTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
-    pTlkTable->m_pObject = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    pTlkTable->m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();
     pTlkTable->m_currentGender = pTlkTable->GetObjectGender();
     pTlkTable->m_bUseObject = TRUE;
     pTlkTable->m_nReserved88 = 0;
@@ -219,11 +219,11 @@ void CPanelMessage::OnButtonEnter(CGuiControl* pControl, long nParam)
         {
             pButton->m_cText.m_cParams.SetColor(m_vHilightColor);
             int nIndex = pButton->m_nUserData;
-            CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->m_pCampaign->m_aConversationHistory;
+            CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
             float fAlpha = MESSAGE_NO_VOICE_ALPHA;
             if (lHistory[nIndex]->m_cSoundBank.IsValid())
             {
-                CExoString sVoiceOver = lHistory[nIndex]->m_lsText.GetSound(g_pAppBase->m_pCampaign->GetPlayerCreature()->GetGender());
+                CExoString sVoiceOver = lHistory[nIndex]->m_lsText.GetSound(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
                 if (!sVoiceOver.IsEmpty())
                 {
                     fAlpha = 1.0f;
@@ -244,7 +244,7 @@ void CPanelMessage::OnButtonExit(CGuiControl* pControl, long nParam)
         CGuiButton* pButton = pControl->AsButton();
         if (pButton)
         {
-            CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->m_pCampaign->m_aConversationHistory;
+            CExoArrayList<CConversationHistoryEntry*>& lHistory = g_pAppBase->GetCampaign()->m_aConversationHistory;
             if (lHistory[pButton->m_nUserData]->m_lsSpeaker.IsEmpty())
             {
                 pButton->m_cText.m_cParams.SetColor(Vector(0.5f, 0.5f, 0.91f));

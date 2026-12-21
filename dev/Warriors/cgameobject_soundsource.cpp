@@ -525,8 +525,8 @@ BOOL CGameObject_SoundSource::PlayVOCue(CVOSoundBank* pVOSoundBank, CSoundCue* p
         sCueName = sCueName.LowerCase();
 
         int nCue = -1;
-        if (g_pAppBase->m_pCampaign->GetPlayerCreature() &&
-            g_pAppBase->m_pCampaign->GetPlayerCreature()->GetGender() == GENDER_FEMALE)
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature() &&
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender() == GENDER_FEMALE)
         {
             for (int i = 0; i < pSoundBank->m_pData->m_lCues.num; i++)
             {

@@ -34,7 +34,7 @@ void CWorldTimer::SetSnapshotTime(float fScale)
     m_nPreviousSnapshotTime = nSnapshotTime;
     if (m_bFixedSnapshotRate == 0)
     {
-        unsigned __int64 nTimer = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+        unsigned __int64 nTimer = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
         if (fScale == 1.0f)
         {
             m_nSnapshotTime += nTimer - m_nLastTimer;
@@ -194,7 +194,7 @@ void CWorldTimer::UnpauseWorldTimer()
         unsigned __int64 nMilliseconds = m_nSnapshotTime / MICROSECONDS_IN_MILLISECOND;
         m_nCalendarDayOffset = m_nPausedCalendarDay - nMilliseconds / m_nMillisecondsPerDay;
         m_nTimeOfDayOffset = m_nPausedTimeOfDay - nMilliseconds % m_nMillisecondsPerDay;
-        m_nLastTimer = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+        m_nLastTimer = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
         m_bPaused = 0;
     }
 }
@@ -406,7 +406,7 @@ CWorldTimer::CWorldTimer()
     m_nMinutesPerHour = 60;
     m_nSecondsPerDay = (MAX_HOUR * SECONDS_IN_MINUTE) * m_nMinutesPerHour;
     m_nMillisecondsPerDay = m_nSecondsPerDay * MILLISECONDS_PER_SECOND;
-    m_nSnapshotTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    m_nSnapshotTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
     m_nLastTimer = m_nSnapshotTime;
     m_nPreviousSnapshotTime = m_nSnapshotTime;
     SetWorldTime(ConvertToCalendarDay(DEFAULT_YEAR, DEFAULT_MONTH, DEFAULT_DAY),

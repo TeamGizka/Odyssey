@@ -468,7 +468,7 @@ void CPanelSaveInProgress::Draw(float fElapsed)
     CGuiPanel::Draw(fElapsed);
     if (!m_bSaved && m_nFrames > 1)
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_IN_GAME_LOOP);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_IN_GAME_LOOP);
         AurGUIStopLayer();
         pCampaign->Save(m_sSaveName, 0);
         AurGUIStartLayer();
@@ -476,7 +476,7 @@ void CPanelSaveInProgress::Draw(float fElapsed)
     }
     if (m_bSaved && m_nFrames > 15 && m_fTimeLeft < 0.0f)
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_SAVE_IN_PROGRESS);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_SAVE_IN_PROGRESS);
     }
     m_nFrames++;
     m_fTimeLeft -= fElapsed;
@@ -496,7 +496,7 @@ void CPanelCharacterRecord::OnProgressButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_CHARACTER_PROGRESS, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CHARACTER_PROGRESS, 0);
     }
 }
 
@@ -583,8 +583,8 @@ void CPanelCharacterLevelUp::SetExtent(const CGuiExtent& cExtent)
 // PC 0x005634F0
 void CPanelCharacterLevelUp::OnAbortAccept(CGuiControl* pControl, long nParam)
 {
-    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CHARACTER_LEVEL_UP);
-    g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONFIRMATION);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHARACTER_LEVEL_UP);
+    g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
 }
 
 // PC 0x00563600
@@ -592,7 +592,7 @@ void CPanelCharacterProgress::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CHARACTER_PROGRESS);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CHARACTER_PROGRESS);
     }
 }
 
@@ -832,7 +832,7 @@ void CManagerWarriors::EndFade()
         delete m_pInputTypeManager;
         m_pInputTypeManager = NULL;
         CAppBase* pAppBase = g_pAppBase;
-        pAppBase->m_nFadeEndTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+        pAppBase->m_nFadeEndTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
     }
 }
 

@@ -51,15 +51,15 @@ void CPanelConfirmation::OnSelectButton(CGuiControl* pControl, long nParam)
     {
         if (pControl == &m_btnYes)
         {
-            g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONFIRMATION);
-            g_pAppBase->m_pGuiManager->DeletePanel(PANEL_STATIC);
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_STATIC);
             if (m_bMGConfirmation)
             {
                 int anWeapons[10];
                 if (g_pAppBase->GetCampaign()->GetPlayerCreature()->GetUnlockedSpecialWeapons(anWeapons) > 3)
                 {
-                    g_pAppBase->m_pGuiManager->NewPanel(PANEL_MG_SPECIAL_SELECT, 0);
-                    CPanelMGSpecialSelect* pSelect = (CPanelMGSpecialSelect*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_MG_SPECIAL_SELECT);
+                    g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_SPECIAL_SELECT, 0);
+                    CPanelMGSpecialSelect* pSelect = (CPanelMGSpecialSelect*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_SPECIAL_SELECT);
                     pSelect->SetMGData(m_nMGGroupId, m_sMGArea, m_sMGWaypoint, false, -1, false);
                 }
                 else
@@ -76,8 +76,8 @@ void CPanelConfirmation::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if ((nParam < -1 || nParam > 1 || nParam > 0) && m_btnNo.m_bEnabled)
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONFIRMATION);
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_STATIC);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_STATIC);
         if (m_cNoScript != "")
         {
             CExoString sScript(m_cNoScript.GetResRefStr());
@@ -175,7 +175,7 @@ void CPanelConfirmation::SetTextLabel(unsigned int nStrRef)
     m_lblConfirmation.m_cText.m_cParams.SetStrRef(nStrRef);
     InitSize();
     STR_RES strRes;
-    g_pExoBase->m_pTlkTable->Fetch(nStrRef, strRes, 0, TRUE, TRUE);
+    g_pExoBase->GetTlkTable()->Fetch(nStrRef, strRes, 0, TRUE, TRUE);
 }
 
 // PC 0x00533BA0

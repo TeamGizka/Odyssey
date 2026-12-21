@@ -21,8 +21,8 @@ void CPanelMGSpecialSelect::OnGo(CGuiControl* pControl, long nParam)
     pOptions->m_anMGSpecial[0] = nWeapon1;
     pOptions->m_anMGSpecial[1] = nWeapon2;
     pOptions->m_anMGSpecial[2] = nWeapon3;
-    g_pAppBase->m_pGameOptions->SaveToDisk();
-    g_pAppBase->m_pCampaign->ActivateMiniGame(m_nMissionGroup, m_sAreaTag, m_sWaypoint, m_bReserved10992, m_nReserved10996, m_bFromMenu, nWeapon1, nWeapon2, nWeapon3);
+    g_pAppBase->GetGameOptions()->SaveToDisk();
+    g_pAppBase->GetCampaign()->ActivateMiniGame(m_nMissionGroup, m_sAreaTag, m_sWaypoint, m_bReserved10992, m_nReserved10996, m_bFromMenu, nWeapon1, nWeapon2, nWeapon3);
 }
 
 // PC 0x005917C0
@@ -41,8 +41,8 @@ void CPanelMGSpecialSelect::OnBackButton(CGuiControl* pControl, long nParam)
 {
     if (m_bFromMenu && nParam > 0)
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_MG_SPECIAL_SELECT);
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_MINIGAME, 0);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_MG_SPECIAL_SELECT);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_MINIGAME, 0);
     }
 }
 
@@ -151,8 +151,8 @@ void CPanelMGSpecialSelect::OnAdd(CGuiControl* pControl, long nParam)
     }
     else
     {
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
-        CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+        CPanelConfirmation* pPanel = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
         if (pPanel)
         {
             pPanel->HideCancelButton(TRUE);
@@ -276,10 +276,10 @@ void CPanelMGSpecialSelect::LoadWeapons()
     if (m_pWeapons2DA && m_pWeapons2DA->Load2DArray())
     {
         if (m_bFromMenu)
-            pnWeapons = g_pAppBase->m_pGameOptions->m_anMGUnlocked;
-        else if (g_pAppBase->m_pCampaign && g_pAppBase->m_pCampaign->GetPlayerCreature())
+            pnWeapons = g_pAppBase->GetGameOptions()->m_anMGUnlocked;
+        else if (g_pAppBase->m_pCampaign && g_pAppBase->GetCampaign()->GetPlayerCreature())
         {
-            g_pAppBase->m_pCampaign->GetPlayerCreature()->GetUnlockedSpecialWeapons(nUnlocked);
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->GetUnlockedSpecialWeapons(nUnlocked);
             pnWeapons = nUnlocked;
         }
         else
@@ -298,7 +298,7 @@ void CPanelMGSpecialSelect::LoadWeapons()
             int bSelected = FALSE;
             for (int j = 0; j < MG_SPECIAL_SLOTS && !bSelected; j++)
             {
-                bSelected = nWeapon == g_pAppBase->m_pGameOptions->m_anMGSpecial[j];
+                bSelected = nWeapon == g_pAppBase->GetGameOptions()->m_anMGSpecial[j];
                 if (!m_bFromMenu && bSelected)
                 {
                     // The weapon must be one the player still has

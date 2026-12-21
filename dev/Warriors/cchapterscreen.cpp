@@ -151,15 +151,15 @@ void CGuiChapterScreen::Display(unsigned int nTitle, unsigned int nText, const C
         m_lblTitle.m_cText.m_cParams.SetColor(vTitleColor);
     }
     STR_RES strText;
-    if (g_pAppBase->m_pCampaign && g_pAppBase->m_pCampaign->GetPlayerCreature())
+    if (g_pAppBase->m_pCampaign && g_pAppBase->GetCampaign()->GetPlayerCreature())
     {
-        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         CTlkTable* pTlkTable = g_pExoBase->m_pTlkTable;
         pTlkTable->Fetch(nText, strText, pPlayer->GetGender(), TRUE, FALSE);
     }
     else
     {
-        g_pExoBase->m_pTlkTable->Fetch(nText, strText, 0, TRUE, FALSE);
+        g_pExoBase->GetTlkTable()->Fetch(nText, strText, 0, TRUE, FALSE);
     }
     m_lblText.m_cText.m_cParams.SetText(strText.m_sString);
     CGuiExtent cExtent = m_lbText.m_cExtent;

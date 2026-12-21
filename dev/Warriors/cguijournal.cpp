@@ -87,10 +87,10 @@ void CGuiJournal::OnPageDown(CGuiControl* pControl, long nParam)
 // PC 0x0052D6D0
 void CGuiJournal::OnPanelAdded()
 {
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS) != NULL)
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS) != NULL)
     {
-        ((CPanelPlayerStatus*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_JOURNAL_UPDATED);
-        ((CPanelPlayerStatus*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_QUEST_COMPLETE);
+        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_JOURNAL_UPDATED);
+        ((CPanelPlayerStatus*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_PLAYER_STATUS))->RemoveStatus(PLAYER_STATUS_QUEST_COMPLETE);
     }
 }
 
@@ -110,7 +110,7 @@ void CGuiJournal::OnMessageButton(CGuiControl* pControl, long nParam)
 {
     if ((nParam < -1 || nParam > 1 || nParam > 0) && E3 != 1)
     {
-        g_pAppBase->m_pGuiManager->ShowMessagePanel();
+        g_pAppBase->GetGuiManager()->ShowMessagePanel();
     }
 }
 
@@ -1121,7 +1121,7 @@ void CGuiJournal::LoadJournal()
 {
     CExoArrayList<CGuiControl*> lControls;
     CGuiExtent cExtent;
-    m_pJournal = g_pAppBase->m_pCampaign->GetPlayerCreature()->m_pJournal;
+    m_pJournal = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_pJournal;
     if (m_pJournal == NULL)
     {
         return;
@@ -1216,7 +1216,7 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
     m_pJournal = NULL;
     m_bTasksChanged = FALSE;
 
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     m_pJournal = pPlayer->m_pJournal;
     if (m_pJournal == NULL)
     {
@@ -1234,7 +1234,7 @@ CGuiJournal::CGuiJournal(CManagerWarriors* pManager)
     InitControl(m_btnReview, "ButtonReview", TRUE);
     InitControl(m_btnPlot, "ButtonPlot", TRUE);
     InitControl(m_btnExit, "ButtonExit", TRUE);
-    if (g_pAppBase->m_pGuiManager->m_bGameSceneSaved)
+    if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
     {
         m_btnExit.AsButton()->m_cText.m_cParams.SetStrRef(115254);
     }

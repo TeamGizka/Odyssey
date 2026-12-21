@@ -286,7 +286,7 @@ void CGameOptions::SetDefaults()
     m_bRumble = !g_bKiosk && !g_bCoverMount;
     m_nReserved200 = 1;
     m_nMiniMapMode = 1;
-    m_bGore = g_pExoBase->m_pTlkTable->m_pTlkFile[0] && g_pExoBase->m_pTlkTable->m_pTlkFile[0]->m_header.LanguageType == 0;
+    m_bGore = g_pExoBase->GetTlkTable()->m_pTlkFile[0] && g_pExoBase->GetTlkTable()->m_pTlkFile[0]->m_header.LanguageType == 0;
     m_nReserved220 = 0;
     m_nCombatControlScheme = 0;
     m_nExploreControlScheme = 0;
@@ -353,7 +353,7 @@ void CGameOptions::SaveToDisk()
         return;
     }
 
-    CExoString sFileName = g_pExoBase->m_pExoAliasList->ResolveFileName(m_sFileName, 0xFFFF, FALSE);
+    CExoString sFileName = g_pExoBase->GetExoAliasList()->ResolveFileName(m_sFileName, 0xFFFF, FALSE);
 
     BOOL bJadeMaster = FALSE;
     if (m_nCombatDifficulty == GAME_DIFFICULTY_JADEMASTER)
@@ -371,7 +371,7 @@ void CGameOptions::SaveToDisk()
     SettingsSerializer::WriteSetting("Feedback", "Subtitles", m_nSubtitles, false);
     SettingsSerializer::WriteSetting("Feedback", "Rumble", m_bRumble, false);
     SettingsSerializer::WriteSetting("Feedback", "MiniMapMode", m_nMiniMapMode, false);
-    if (g_pExoBase->m_pTlkTable->m_pTlkFile[0] && g_pExoBase->m_pTlkTable->m_pTlkFile[0]->m_header.LanguageType == 0)
+    if (g_pExoBase->GetTlkTable()->m_pTlkFile[0] && g_pExoBase->GetTlkTable()->m_pTlkFile[0]->m_header.LanguageType == 0)
     {
         SettingsSerializer::WriteSetting("Feedback", "Gore", m_bGore, false);
     }
@@ -410,7 +410,7 @@ void CGameOptions::LoadFromDisk()
     m_nSubtitles = SettingsSerializer::GetSetting("Feedback", "Subtitles", m_nSubtitles, false, true);
     m_bRumble = SettingsSerializer::GetSetting("Feedback", "Rumble", m_bRumble, false, true);
     m_nMiniMapMode = SettingsSerializer::GetSetting("Feedback", "MiniMapMode", m_nMiniMapMode, false, true);
-    if (g_pExoBase->m_pTlkTable->m_pTlkFile[0] && g_pExoBase->m_pTlkTable->m_pTlkFile[0]->m_header.LanguageType == 0)
+    if (g_pExoBase->GetTlkTable()->m_pTlkFile[0] && g_pExoBase->GetTlkTable()->m_pTlkFile[0]->m_header.LanguageType == 0)
     {
         m_bGore = SettingsSerializer::GetSetting("Feedback", "Gore", m_bGore, false, true);
     }

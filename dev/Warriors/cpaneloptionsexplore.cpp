@@ -131,11 +131,11 @@ void CPanelOptionsController::SaveAndExit(CGuiControl* pControl, long nParam)
     }
     else if (nParam > 0)
     {
-        g_pAppBase->m_pGuiManager->PlayGuiSound(0);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(0);
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONTROL_DISPLAY);
-        if (!g_pAppBase->m_pGuiManager->m_bGameSceneSaved)
+        if (!g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
         {
-            g_pAppBase->m_pGuiManager->NewPanel(PANEL_OPTIONS_CONTROL, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
         }
     }
 }
@@ -152,12 +152,12 @@ void CPanelOptionsController::OnBackButton(CGuiControl* pControl, long nParam)
     }
     else if (nParam > 0)
     {
-        g_pAppBase->m_pGuiManager->PlayGuiSound(1);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(1);
         m_pManager->AsWarriorsManager()->DeletePanel(PANEL_CONTROL_DISPLAY);
         if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_IN_GAME_LOOP) != NULL &&
-            !g_pAppBase->m_pGuiManager->m_bGameSceneSaved)
+            !g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
         {
-            g_pAppBase->m_pGuiManager->NewPanel(PANEL_OPTIONS_CONTROL, 0);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_OPTIONS_CONTROL, 0);
         }
     }
 }

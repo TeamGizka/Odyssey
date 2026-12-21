@@ -460,7 +460,7 @@ void CGem::OnEquip(CPlayerCreature* pPlayer, int nSlot)
     for (int i = 0; i < m_EffectList.num; i++)
     {
         CGemEffect cGemEffect = m_EffectList[i];
-        CGameEffect* pEffect = g_pAppBase->m_pCampaign->Create2DAEffect(cGemEffect.m_nType, cGemEffect.m_nValue);
+        CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(cGemEffect.m_nType, cGemEffect.m_nValue);
         EXOASSERTMSG(pEffect != NULL, "Bad effect tag in CGem's m_EffectList.");
         pEffect->SetCreator(pPlayer->m_oidSelf);
         pEffect->m_fOverrideDuration = cGemEffect.m_fDuration;
@@ -494,7 +494,7 @@ void CGem::OnUnequip(CPlayerCreature* pPlayer, int nSlot)
         // instantaneous effects are undone by applying the opposite value
         if (nDurationType == 0)
         {
-            CGameEffect* pEffect = g_pAppBase->m_pCampaign->Create2DAEffect(nType, -nValue);
+            CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nType, -nValue);
             EXOASSERTMSG(pEffect != NULL, "Bad effect tag in CGem's m_EffectList.");
             pEffect->SetCreator(pPlayer->m_oidSelf);
             pPlayer->ApplyEffect(pEffect, 0, 0);

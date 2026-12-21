@@ -83,7 +83,7 @@ void CBezierTrack::AddCurve(Vector& vStart, Vector& vStartControl, Vector& vEndC
 {
     if (m_nNumCurves >= BEZIERTRACK_MAX_CURVES)
     {
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CBezierTrack::AddCurve() - No Curves Left.");
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CBezierTrack::AddCurve() - No Curves Left.");
         return;
     }
     m_vCurves[m_nNumCurves][BEZIERCURVE_START] = vStart;

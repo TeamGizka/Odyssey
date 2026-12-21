@@ -102,8 +102,8 @@ void CAIMaster::SetOnClickDeadTime(unsigned long nTime)
 {
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
-    g_pAppBase->m_pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    g_pAppBase->m_pWorldTimer->AddWorldTimes(0, nTime, nCalendarDay, nTimeOfDay, &m_nOnClickDeadCalendarDay, &m_nOnClickDeadTimeOfDay);
+    g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    g_pAppBase->GetWorldTimer()->AddWorldTimes(0, nTime, nCalendarDay, nTimeOfDay, &m_nOnClickDeadCalendarDay, &m_nOnClickDeadTimeOfDay);
 }
 
 // Not in the PC executable: nothing outside this file calls it
@@ -115,7 +115,7 @@ BOOL CAIMaster::EventPending(unsigned long nCalendarDay, unsigned long nTimeOfDa
     }
 
     CAIEventNode* pNode = (CAIEventNode*)m_lEvents.GetHead();
-    return g_pAppBase->m_pWorldTimer->CompareWorldTimes(pNode->m_nCalendarDay, pNode->m_nTimeOfDay, nCalendarDay, nTimeOfDay) == -1;
+    return g_pAppBase->GetWorldTimer()->CompareWorldTimes(pNode->m_nCalendarDay, pNode->m_nTimeOfDay, nCalendarDay, nTimeOfDay) == -1;
 }
 
 // PC 0x004026A0
@@ -126,7 +126,7 @@ void CAIMaster::UpdateState()
     unsigned __int64 nRemaining = AI_UPDATE_TIME_HI_RES;
     int nLevel = AIMASTER_NUM_LISTS - 1;
 
-    g_pAppBase->m_pWorldTimer->GetWorldTime(&nCurrentCalendarDay, &nCurrentTimeOfDay);
+    g_pAppBase->GetWorldTimer()->GetWorldTime(&nCurrentCalendarDay, &nCurrentTimeOfDay);
 
     while (nLevel >= 0)
     {
@@ -141,7 +141,7 @@ void CAIMaster::UpdateState()
             nSlice = nRemaining;
         }
 
-        unsigned __int64 nStart = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+        unsigned __int64 nStart = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
         unsigned __int64 nNow = nStart;
         int bFirst = TRUE;
         int bDone = FALSE;
@@ -160,13 +160,13 @@ void CAIMaster::UpdateState()
                 if (GetPendingEvent(&nCalendarDay, &nTimeOfDay, &oidCaller, &oidObject, &nEventId, &cData) == TRUE)
                 {
                     CGameObject* pObject;
-                    if (g_pAppBase->m_pCampaign->GetGameObject(oidObject, &pObject) == CObjectStorage::RC_SUCCESS &&
+                    if (g_pAppBase->GetCampaign()->GetGameObject(oidObject, &pObject) == CObjectStorage::RC_SUCCESS &&
                         pObject->GetIsObjectValid())
                     {
                         CScriptEvent* pEvent = cData.GetAsCScriptEvent();
                         if (nEventId == EVENT_SIGNAL_EVENT && pEvent && pEvent->m_nType == SCRIPTEVENT_TYPE_CLICKED_DEAD)
                         {
-                            if (g_pAppBase->m_pWorldTimer->CompareWorldTimes(nCurrentCalendarDay, nCurrentTimeOfDay, m_nOnClickDeadCalendarDay, m_nOnClickDeadTimeOfDay) >= 0)
+                            if (g_pAppBase->GetWorldTimer()->CompareWorldTimes(nCurrentCalendarDay, nCurrentTimeOfDay, m_nOnClickDeadCalendarDay, m_nOnClickDeadTimeOfDay) >= 0)
                             {
                                 SetOnClickDeadTime(ONCLICKDEAD_DELAY);
                                 pObject->EventHandler(nEventId, oidCaller, cData, nCalendarDay, nTimeOfDay);
@@ -191,7 +191,7 @@ void CAIMaster::UpdateState()
                     pFirst = pObject;
                 }
 
-                g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+                g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
                 if (pObject && (pObject != pFirst || bFirst == TRUE))
                 {
                     if (pObject->GetCGameObject_AI())
@@ -209,7 +209,7 @@ void CAIMaster::UpdateState()
                 }
 
                 bFirst = FALSE;
-                nNow = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+                nNow = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
             }
         }
         while (!EventPending(nCurrentCalendarDay, nCurrentTimeOfDay) && !bDone && nNow - nStart <= nSlice);
@@ -1106,8 +1106,8 @@ BOOL CAIMaster::AddEventDeltaTime(unsigned long nDaysFromNow, unsigned long nTim
     unsigned long nEventCalendarDay;
     unsigned long nEventTimeOfDay;
 
-    g_pAppBase->m_pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    if (g_pAppBase->m_pWorldTimer->AddWorldTimes(nCalendarDay, nTimeOfDay, nDaysFromNow, nTimeFromNow, &nEventCalendarDay, &nEventTimeOfDay) == 0)
+    g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    if (g_pAppBase->GetWorldTimer()->AddWorldTimes(nCalendarDay, nTimeOfDay, nDaysFromNow, nTimeFromNow, &nEventCalendarDay, &nEventTimeOfDay) == 0)
     {
         return AddEventAbsoluteTime(nEventCalendarDay, nEventTimeOfDay, oidCaller, oidObject, nEventId, cData);
     }
@@ -1132,7 +1132,7 @@ BOOL CAIMaster::AddEventAbsoluteTime(unsigned long nCalendarDay, unsigned long n
     while (pPos != NULL && !bInserted)
     {
         CAIEventNode* pOther = (CAIEventNode*)m_lEvents.GetAtPos(pPos);
-        if (g_pAppBase->m_pWorldTimer->CompareWorldTimes(pOther->m_nCalendarDay, pOther->m_nTimeOfDay, nCalendarDay, nTimeOfDay) == 1)
+        if (g_pAppBase->GetWorldTimer()->CompareWorldTimes(pOther->m_nCalendarDay, pOther->m_nTimeOfDay, nCalendarDay, nTimeOfDay) == 1)
         {
             m_lEvents.AddBefore(pNode, pPos);
             bInserted = TRUE;
@@ -1326,7 +1326,7 @@ BOOL CAIEventNode::SaveNode(CResGFF* pRes, CResStruct* pStruct)
             if (pScript)
             {
                 pRes->AddStructToStruct(&cEventData, pStruct, "EventData", 0);
-                g_pAppBase->m_pVirtualMachine->SaveScriptSituation_Internal(pScript, pRes, &cEventData);
+                g_pAppBase->GetVirtualMachine()->SaveScriptSituation_Internal(pScript, pRes, &cEventData);
             }
         }
         return TRUE;
@@ -1404,7 +1404,7 @@ BOOL CAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
         {
             CVirtualMachineScript* pScript;
             pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
-            g_pAppBase->m_pVirtualMachine->LoadScriptSituation_Internal(&pScript, pRes, &cEventData);
+            g_pAppBase->GetVirtualMachine()->LoadScriptSituation_Internal(&pScript, pRes, &cEventData);
             m_cData = CAIVariantData(pScript);
         }
         break;

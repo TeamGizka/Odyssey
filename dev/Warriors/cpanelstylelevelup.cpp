@@ -951,7 +951,7 @@ CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescrip
     AddEvent(GUIEVENT_RSTICK_UP, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnRUp);
     StopLoadFromLayout();
 
-    m_nPointsAvailable = g_pAppBase->m_pCampaign->GetPlayerCreature()->m_nCombatStylePoints;
+    m_nPointsAvailable = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatStylePoints;
     m_nStartPoints = m_nPointsAvailable;
     for (int nLevel = 0; nLevel < m_cStyle.m_nLevel; nLevel++)
     {
@@ -1033,7 +1033,7 @@ void CPanelStyleLevelUp::UpdateList(int nX, int nY)
 {
     if (nX != 0 || nY != 0)
     {
-        g_pAppBase->m_pGuiManager->PlayGuiSound(4);
+        g_pAppBase->GetGuiManager()->PlayGuiSound(4);
     }
     if (nX > 0)
     {
@@ -1188,11 +1188,11 @@ void CPanelStyleLevelUp::OnActionButton(CGuiControl* pControl, long nParam)
             {
                 PulseSelection(m_nColumn, m_nRow);
             }
-            g_pAppBase->m_pGuiManager->PlayGuiSound(9);
+            g_pAppBase->GetGuiManager()->PlayGuiSound(9);
         }
         else
         {
-            g_pAppBase->m_pGuiManager->PlayGuiSound(6);
+            g_pAppBase->GetGuiManager()->PlayGuiSound(6);
             DisplayErrorMessage(nStrRef);
         }
     }
@@ -1266,8 +1266,8 @@ void CPanelStyleLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
     {
         if (m_nPointsAvailable != m_nStartPoints)
         {
-            g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
-            CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
+            g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+            CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
             EXOASSERT(pConfirm != NULL);
             pConfirm->SetTextLabel(19684);
             pConfirm->m_btnYes.m_cText.m_cParams.SetStrRef(120);
@@ -1296,9 +1296,9 @@ void CPanelStyleLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
                 pManager->m_pPanel112->SetToBeDeleted(FALSE);
                 pManager->m_pPanel112 = NULL;
             }
-            if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_STYLE) != NULL)
+            if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE) != NULL)
             {
-                ((CPanelStyle*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_STYLE))->LoadPage();
+                ((CPanelStyle*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE))->LoadPage();
             }
         }
     }
@@ -1307,8 +1307,8 @@ void CPanelStyleLevelUp::OnBackButton(CGuiControl* pControl, long nParam)
 // PC 0x00587D90
 void CPanelStyleLevelUp::DisplayErrorMessage(unsigned int nStrRef)
 {
-    g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
-    CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONFIRMATION);
+    g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+    CPanelConfirmation* pConfirm = (CPanelConfirmation*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION);
     pConfirm->SetTextLabel(nStrRef);
     pConfirm->m_btnYes.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnErrorMessageConfirmation);
     pConfirm->m_btnYes.AddEvent(GUIEVENT_MOUSE_CLICK, this, (PFNGUIEVENT)&CPanelStyleLevelUp::OnErrorMessageConfirmation);
@@ -1465,7 +1465,7 @@ void CPanelStyleLevelUp::OnErrorMessageConfirmation(CGuiControl* pControl, long 
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
     }
 }
 
@@ -1479,7 +1479,7 @@ void CPanelStyleLevelUp::OnExitConfirmationQuit(CGuiControl* pControl, long nPar
             delete m_pLevelUp2DA;
             m_pLevelUp2DA = NULL;
         }
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
         CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
         if (pManager->m_pPanel96 != NULL)
         {
@@ -1492,9 +1492,9 @@ void CPanelStyleLevelUp::OnExitConfirmationQuit(CGuiControl* pControl, long nPar
             pManager->m_pPanel112->SetToBeDeleted(FALSE);
             pManager->m_pPanel112 = NULL;
         }
-        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_STYLE) != NULL)
+        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE) != NULL)
         {
-            ((CPanelStyle*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_STYLE))->LoadPage();
+            ((CPanelStyle*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE))->LoadPage();
         }
     }
 }
@@ -1504,15 +1504,15 @@ void CPanelStyleLevelUp::OnExitConfirmationSave(CGuiControl* pControl, long nPar
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->m_pCampaign->GetPlayerCreature()->ApplyStyleLevelUp(m_pStyle, &m_cStyle, m_pLevelUp2DA,
-            g_pAppBase->m_pCampaign->GetPlayerCreature()->m_nCombatStylePoints - m_nPointsAvailable);
-        g_pAppBase->m_pCampaign->GetPlayerCreature()->m_nCombatStylePoints = m_nPointsAvailable;
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->ApplyStyleLevelUp(m_pStyle, &m_cStyle, m_pLevelUp2DA,
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatStylePoints - m_nPointsAvailable);
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatStylePoints = m_nPointsAvailable;
         if (m_pLevelUp2DA != NULL)
         {
             delete m_pLevelUp2DA;
             m_pLevelUp2DA = NULL;
         }
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_CONFIRMATION);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_CONFIRMATION);
         CManagerWarriors* pManager = g_pAppBase->m_pGuiManager;
         if (pManager->m_pPanel96 != NULL)
         {
@@ -1525,9 +1525,9 @@ void CPanelStyleLevelUp::OnExitConfirmationSave(CGuiControl* pControl, long nPar
             pManager->m_pPanel112->SetToBeDeleted(FALSE);
             pManager->m_pPanel112 = NULL;
         }
-        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_STYLE) != NULL)
+        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE) != NULL)
         {
-            ((CPanelStyle*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_STYLE))->LoadPage();
+            ((CPanelStyle*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE))->LoadPage();
         }
     }
 }

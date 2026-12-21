@@ -58,7 +58,7 @@ int CRandomRewards::GivePlayerSilver(int nWeight)
     int nSilver = nWeight * m_nSilver / m_nWeight;
     m_nSilver -= nSilver;
 
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer)
     {
         pPlayer->SetMoney(pPlayer->GetMoney() + nSilver, TRUE);
@@ -81,7 +81,7 @@ int CRandomRewards::GivePlayerXP(int nWeight)
     int nXP = nWeight * m_nXP / m_nWeight;
     m_nXP -= nXP;
 
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     if (pPlayer)
     {
         pPlayer->AddCurrentExperience(nXP, COMBATLOG_MESSAGE_SCRIPT_EXPERIENCE);
@@ -183,7 +183,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
 {
     int nRoll = g_pExoBase->Random() % 100;
     BOOL bCreated = FALSE;
-    unsigned int nDifficulty = g_pAppBase->m_pGameOptions->m_nCombatDifficulty;
+    unsigned int nDifficulty = g_pAppBase->GetGameOptions()->m_nCombatDifficulty;
     if (nDifficulty >= GAME_DIFFICULTY_HARD)
     {
         return;
@@ -222,9 +222,9 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
         return;
     }
 
-    nDifficulty = g_pAppBase->m_pGameOptions->m_nCombatDifficulty;
+    nDifficulty = g_pAppBase->GetGameOptions()->m_nCombatDifficulty;
     C2DA* pChanceTable = g_pRules->m_p2DArrays->Get2DA(TWODA_DIFFMODIFY);
-    CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+    CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
     int nHealthRoll = g_pExoBase->Random() % 100;
     int nMax;
     int nPercent;
@@ -232,14 +232,14 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
 
     BOOL bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_HEALTH_MAX, &nMax);
     BOOL bAllowed = TRUE;
-    if (g_pAppBase->m_pGameOptions->m_nCombatDifficulty)
+    if (g_pAppBase->GetGameOptions()->m_nCombatDifficulty)
     {
         bAllowed = (int)pPlayer->m_fHealth < nMax;
     }
     if (bFound && bAllowed)
     {
         bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_HEALTH_CHANCE, &nPercent);
-        if (g_pAppBase->m_pGameOptions->m_nCombatDifficulty)
+        if (g_pAppBase->GetGameOptions()->m_nCombatDifficulty)
         {
             nHealthRoll = (int)((float)nHealthRoll + (float)nHealthRoll);
         }
@@ -256,14 +256,14 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
         int nChiRoll = g_pExoBase->Random() % 100;
         bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_CHI_MAX, &nMax);
         bAllowed = TRUE;
-        if (g_pAppBase->m_pGameOptions->m_nCombatDifficulty)
+        if (g_pAppBase->GetGameOptions()->m_nCombatDifficulty)
         {
             bAllowed = pPlayer->GetChi() < nMax;
         }
         if (bFound && bAllowed)
         {
             bFound = pChanceTable->GetINTEntry(nDifficulty, POWERUPCHANCE_COLUMN_CHI_CHANCE, &nPercent);
-            if (g_pAppBase->m_pGameOptions->m_nCombatDifficulty)
+            if (g_pAppBase->GetGameOptions()->m_nCombatDifficulty)
             {
                 nChiRoll = (int)((float)nChiRoll + (float)nChiRoll);
             }
@@ -296,7 +296,7 @@ void CRandomRewards::CreatePowerup(CGameObject* pObject)
 // PC 0x00467600
 void CRandomRewards::DoRewardPass(CGameObject* pObject, int nWeight, int nReserved)
 {
-    if (m_bActive && g_pAppBase->m_pCampaign->m_nHexGridSize <= 0)
+    if (m_bActive && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0)
     {
         GivePlayerSilver(nWeight);
         GivePlayerXP(nWeight);

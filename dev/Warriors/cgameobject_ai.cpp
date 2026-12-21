@@ -91,7 +91,7 @@ CAIActionNode::~CAIActionNode()
             }
             else if (m_anParamType[i] == ACTION_PARAMETER_TYPE_SCRIPT && g_pAppBase->m_pVirtualMachine)
             {
-                g_pAppBase->m_pVirtualMachine->DeleteScriptSituation(m_apParam[i]);
+                g_pAppBase->GetVirtualMachine()->DeleteScriptSituation(m_apParam[i]);
                 m_apParam[i] = NULL;
             }
         }
@@ -121,7 +121,7 @@ CGameObject_AI::CGameObject_AI()
     m_nFloatingTextTimeOfDay = 0;
     m_bAIActive = TRUE;
     m_bPlayerVisible = FALSE;
-    g_pAppBase->m_pWorldTimer->GetWorldTime(&m_nLastUpdateCalendarDay, &m_nLastUpdateTimeOfDay);
+    g_pAppBase->GetWorldTimer()->GetWorldTime(&m_nLastUpdateCalendarDay, &m_nLastUpdateTimeOfDay);
     m_fTimeFactor = 1.0;
     m_pVOSoundBank = NULL;
 }
@@ -253,7 +253,7 @@ BOOL CGameObject_AI::LoadActionQueue(CResGFF* pRes, CResStruct* pStruct)
                     break;
                 case ACTION_PARAMETER_TYPE_SCRIPT:
                     bSuccess = pRes->GetStructFromStruct(&cScript, &cParameter, "ParameterValue");
-                    g_pAppBase->m_pVirtualMachine->LoadScriptSituation_Internal((CVirtualMachineScript**)&pScript, pRes, &cScript);
+                    g_pAppBase->GetVirtualMachine()->LoadScriptSituation_Internal((CVirtualMachineScript**)&pScript, pRes, &cScript);
                     cNode.m_apParam[i] = pScript;
                     break;
                 }
@@ -453,7 +453,7 @@ BOOL CGameObject_AI::SaveActionQueue(CResGFF* pRes, CResStruct* pStruct)
                     break;
                 case ACTION_PARAMETER_TYPE_SCRIPT:
                     pRes->AddStructToStruct(&cScript, &cParameter, "ParameterValue", 0);
-                    g_pAppBase->m_pVirtualMachine->SaveScriptSituation_Internal((CVirtualMachineScript*)pNode->m_apParam[i], pRes, &cScript);
+                    g_pAppBase->GetVirtualMachine()->SaveScriptSituation_Internal((CVirtualMachineScript*)pNode->m_apParam[i], pRes, &cScript);
                     break;
                 }
             }
@@ -1106,7 +1106,7 @@ void CGameObject_AI::RunActions(unsigned long nCalendarDay, unsigned long nTimeO
             }
 
             m_pCurrentActionNode = NULL;
-            g_pAppBase->m_pAIMaster->m_nLastActionId = nAction;
+            g_pAppBase->GetAIMaster()->m_nLastActionId = nAction;
             if (nResult == CGameObject::ACTION_IN_PROGRESS)
             {
                 m_lActionQueue.AddHead(pNode);
@@ -1124,7 +1124,7 @@ void CGameObject_AI::RunActions(unsigned long nCalendarDay, unsigned long nTimeO
             }
         }
         if (nResult == CGameObject::ACTION_IN_PROGRESS ||
-            g_pExoBase->m_pExoTimers->GetHighResolutionTimer() - nTimeAvailable > AI_TIME_SLICE ||
+            g_pExoBase->GetExoTimers()->GetHighResolutionTimer() - nTimeAvailable > AI_TIME_SLICE ||
             TerminateAISliceAfterAction(nAction) == TRUE)
         {
             bDone = TRUE;
@@ -1182,7 +1182,7 @@ unsigned long CGameObject_AI::AIActionCloseDoor(CAIActionNode* pNode)
     Vector vPosition;
     float fRange;
 
-    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidDoor);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidDoor);
     if (pObject == NULL || pObject->AsCDoor() == NULL)
     {
         return CGameObject::ACTION_FAILED;
@@ -1201,7 +1201,7 @@ unsigned long CGameObject_AI::AIActionCloseDoor(CAIActionNode* pNode)
     }
 
     SetLockOrientationToObject(oidDoor);
-    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidDoor, CAIMaster::EVENT_CLOSE_OBJECT, CAIVariantData());
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidDoor, CAIMaster::EVENT_CLOSE_OBJECT, CAIVariantData());
     float fDelay = 0.5f;
     int nSemaphores = 0x7FFFFFFF;
     AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
@@ -1227,7 +1227,7 @@ void CGameObject_AI::SetLockOrientationToObject(unsigned long oidTarget)
 {
     CGameObject* pTarget;
     if (oidTarget != CObjectId::INVALID_ID && oidTarget != m_pParent->m_oidSelf.m_nId &&
-        (pTarget = g_pAppBase->m_pCampaign->GetGameObject(oidTarget)) != NULL &&
+        (pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget)) != NULL &&
         pTarget->IsActive() && m_pParent->AsCCreature() && pTarget->GetPositional())
     {
         if (!m_pParent->AsCCreature()->LookAt(oidTarget, 1000.0f, FALSE))
@@ -1260,7 +1260,7 @@ unsigned long CGameObject_AI::AIActionGiveItem(CAIActionNode* pNode)
 
     if (!m_pParent->AsCCreature() || m_pParent->AsCCreature()->GetIsInUseRange(oidTarget, 0.0f, 0, 0))
     {
-        CGameObject* pTarget = g_pAppBase->m_pCampaign->GetGameObject(oidTarget);
+        CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
         if (pTarget == NULL)
         {
             return CGameObject::ACTION_FAILED;
@@ -1269,7 +1269,7 @@ unsigned long CGameObject_AI::AIActionGiveItem(CAIActionNode* pNode)
         m_pParent->GetCGameObject_Inventory()->RemoveItem(nItemId, 1);
         pTarget->GetCGameObject_Inventory()->AddItem(nItemId, 1, 0);
     }
-    else if (!m_pParent->AsCPlayerCreature() || (m_pParent->AsCPlayerCreature() && g_pAppBase->m_pCampaign->m_nHexGridSize > 0))
+    else if (!m_pParent->AsCPlayerCreature() || (m_pParent->AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
     {
         int bRun = FALSE;
         Vector vPosition;
@@ -1298,7 +1298,7 @@ unsigned long CGameObject_AI::AIActionInteractObject(CAIActionNode* pNode)
     }
 
     unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
-    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidObject);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL || pObject->AsCArtPlaceable() == NULL || pObject->GetDead() == TRUE)
     {
         return CGameObject::ACTION_FAILED;
@@ -1311,7 +1311,7 @@ unsigned long CGameObject_AI::AIActionInteractObject(CAIActionNode* pNode)
         Vector vTarget = pObject->GetPosition();
         if (!pCreature->GetIsInUseRange(oidObject, 0.0f, 0, 0))
         {
-            if (!m_pParent->AsCPlayerCreature() || (m_pParent->AsCPlayerCreature() && g_pAppBase->m_pCampaign->m_nHexGridSize > 0))
+            if (!m_pParent->AsCPlayerCreature() || (m_pParent->AsCPlayerCreature() && g_pAppBase->GetCampaign()->m_nHexGridSize > 0))
             {
                 Vector vPosition;
                 float fRange;
@@ -1335,7 +1335,7 @@ unsigned long CGameObject_AI::AIActionInteractObject(CAIActionNode* pNode)
     SetLockOrientationToObject(oidObject);
     CScriptEvent* pScriptEvent = new CScriptEvent;
     pScriptEvent->m_nType = SCRIPTEVENT_TYPE_USED;
-    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
     return CGameObject::ACTION_COMPLETE;
 }
 
@@ -1350,7 +1350,7 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
 
     unsigned long oidObject = (unsigned long)pNode->m_apParam[0];
     int bPlayAnimation = (int)pNode->m_apParam[1];
-    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidObject);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL)
     {
         return CGameObject::ACTION_FAILED;
@@ -1422,7 +1422,7 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
     {
         CScriptEvent* pScriptEvent = new CScriptEvent;
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_FAILTOOPEN;
-        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
         return CGameObject::ACTION_FAILED;
     }
     if (pObject->m_oidSelf == m_pParent->m_oidSelf)
@@ -1430,7 +1430,7 @@ unsigned long CGameObject_AI::AIActionLock(CAIActionNode* pNode)
         pObject->AsCArtPlaceable()->m_bLocked = TRUE;
         CScriptEvent* pScriptEvent = new CScriptEvent;
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_LOCKED;
-        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
     }
     return CGameObject::ACTION_COMPLETE;
 }
@@ -1449,7 +1449,7 @@ unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
     Vector vPosition;
     float fRange;
 
-    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidDoor);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidDoor);
     if (pObject == NULL || pObject->AsCArtPlaceable() == NULL)
     {
         return CGameObject::ACTION_FAILED;
@@ -1489,11 +1489,11 @@ unsigned long CGameObject_AI::AIActionOpenDoor(CAIActionNode* pNode)
     {
         CScriptEvent* pScriptEvent = new CScriptEvent;
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_TRAPTRIGGERED;
-        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidDoor, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidDoor, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
         return CGameObject::ACTION_FAILED;
     }
 
-    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidDoor, CAIMaster::EVENT_OPEN_OBJECT, CAIVariantData());
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidDoor, CAIMaster::EVENT_OPEN_OBJECT, CAIVariantData());
     float fDelay = 0.5f;
     int nSemaphores = 0x7FFFFFFF;
     AddActionToFront(ACTION_WAIT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_FLOAT, &fDelay, ACTION_PARAMETER_TYPE_INT, &nSemaphores);
@@ -1512,7 +1512,7 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
     int bPlayAnimation = (int)pNode->m_apParam[1];
     Vector vPosition;
     float fRange;
-    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidObject);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL)
     {
         return CGameObject::ACTION_FAILED;
@@ -1578,14 +1578,14 @@ unsigned long CGameObject_AI::AIActionOpenLock(CAIActionNode* pNode)
                 pObject->AsCArtPlaceable()->m_bLocked = FALSE;
                 CScriptEvent* pScriptEvent = new CScriptEvent;
                 pScriptEvent->m_nType = SCRIPTEVENT_TYPE_UNLOCKED;
-                g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+                g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, pObject->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
             }
             return CGameObject::ACTION_COMPLETE;
         }
 
         CScriptEvent* pScriptEvent = new CScriptEvent;
         pScriptEvent->m_nType = SCRIPTEVENT_TYPE_FAILTOOPEN;
-        g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+        g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, m_pParent->m_oidSelf, oidObject, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
         if (m_pParent->AsCCreature())
         {
             // The first game's lock feedback to the creature is not in this one
@@ -1620,7 +1620,7 @@ unsigned long CGameObject_AI::AIActionPauseConversation(CAIActionNode* pNode)
         return CGameObject::ACTION_COMPLETE;
     }
 
-    CGameObject* pOwner = g_pAppBase->m_pCampaign->GetGameObject(m_oidConversationOwner);
+    CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner);
     if (pOwner)
     {
         pOwner->SetConversationResumeCount(nPauses);
@@ -2440,7 +2440,7 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
     unsigned long nTimeOfDay;
     unsigned long nElapsedDays;
     unsigned long nElapsedTime;
-    g_pAppBase->m_pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
     if (bStart == TRUE)
     {
         m_nAnimationStartCalendarDay = nCalendarDay;
@@ -2448,7 +2448,7 @@ unsigned long CGameObject_AI::AIActionPlayAnimation(CAIActionNode* pNode)
         pNode->m_apParam[3] = (void*)FALSE;
         bStart = TRUE;
     }
-    g_pAppBase->m_pWorldTimer->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nAnimationStartCalendarDay, m_nAnimationStartTimeOfDay, &nElapsedDays, &nElapsedTime);
+    g_pAppBase->GetWorldTimer()->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nAnimationStartCalendarDay, m_nAnimationStartTimeOfDay, &nElapsedDays, &nElapsedTime);
 
     // A looping animation played again replaces the queued ones of the same kind
     if (fDuration >= ANIMATION_DURATION_LOOPING)
@@ -2535,7 +2535,7 @@ unsigned long CGameObject_AI::AIActionPlaySound(CAIActionNode* pNode)
         }
         if (pNode->m_nNumParams == 2 && pNode->m_apParam[1] != NULL)
         {
-            CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject((unsigned long)pNode->m_apParam[1]);
+            CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject((unsigned long)pNode->m_apParam[1]);
             if (pObject->GetSoundSource())
             {
                 pObject->SoundSource_PlayOneShotCue(sSound, (unsigned long)-1);
@@ -2564,7 +2564,7 @@ unsigned long CGameObject_AI::AIActionResumeConversation(CAIActionNode* pNode)
     int nResumes = (int)pNode->m_apParam[0];
     if (m_oidConversationOwner.m_nId != m_pParent->m_oidSelf.m_nId)
     {
-        CGameObject* pOwner = g_pAppBase->m_pCampaign->GetGameObject(m_oidConversationOwner);
+        CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner);
         if (pOwner)
         {
             pOwner->AI_ResumeConversation(nResumes);
@@ -2586,7 +2586,7 @@ unsigned long CGameObject_AI::AIActionSpeakStrRef(CAIActionNode* pNode)
     lsText.m_sString = "";
     lsText.m_nTlkFlags = 0;
 
-    CGameObject* pPlayer = g_pAppBase->m_pCampaign->GetGameObject(g_pAppBase->m_pCampaign->GetPlayerCreature()->m_oidSelf);
+    CGameObject* pPlayer = g_pAppBase->GetCampaign()->GetGameObject(g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf);
     if (pPlayer)
     {
         float fDuration;
@@ -2608,7 +2608,7 @@ unsigned long CGameObject_AI::AIActionTakeItem(CAIActionNode* pNode)
     }
 
     sItem = *(CExoString*)pNode->m_apParam[0];
-    CGameObject* pFrom = g_pAppBase->m_pCampaign->GetGameObject((unsigned long)pNode->m_apParam[1]);
+    CGameObject* pFrom = g_pAppBase->GetCampaign()->GetGameObject((unsigned long)pNode->m_apParam[1]);
     if (pFrom == NULL)
     {
         return CGameObject::ACTION_FAILED;
@@ -2640,8 +2640,8 @@ unsigned long CGameObject_AI::AIActionWait(CAIActionNode* pNode)
     unsigned long nTimeOfDay;
     unsigned long nElapsedDays;
     unsigned long nElapsedTime;
-    g_pAppBase->m_pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    g_pAppBase->m_pWorldTimer->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nStartActionCalendarDay, m_nStartActionTimeOfDay, &nElapsedDays, &nElapsedTime);
+    g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    g_pAppBase->GetWorldTimer()->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nStartActionCalendarDay, m_nStartActionTimeOfDay, &nElapsedDays, &nElapsedTime);
     if (m_nPlayerReplyAnimation > 0 && nElapsedTime < nWait)
     {
         return CGameObject::ACTION_IN_PROGRESS;
@@ -2664,8 +2664,8 @@ BOOL CGameObject_AI::ClearAction(CAIActionNode* pNode, int bForceClear)
     case ACTION_MOVETOPOINT:
         if (m_pParent->AsCCreature())
         {
-            g_pAppBase->m_pCampaign->m_pPathEngine->ResetCreatureCosts();
-            g_pAppBase->m_pCampaign->m_pPathEngine->ClearPathInfo(&m_pParent->AsCCreature()->m_cPathInfo);
+            g_pAppBase->GetCampaign()->m_pPathEngine->ResetCreatureCosts();
+            g_pAppBase->GetCampaign()->m_pPathEngine->ClearPathInfo(&m_pParent->AsCCreature()->m_cPathInfo);
             m_pParent->AsCCreature()->SetAnimation(ANIMATION_PAUSE, 1.0f, 0, 0, NULL);
         }
         break;
@@ -2766,13 +2766,13 @@ BOOL CGameObject_AI::AIUpdate()
     CAIMaster* pAIMaster = g_pAppBase->m_pAIMaster;
     CExoString sScript;
 
-    unsigned __int64 nStartTime = g_pExoBase->m_pExoTimers->GetHighResolutionTimer();
+    unsigned __int64 nStartTime = g_pExoBase->GetExoTimers()->GetHighResolutionTimer();
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
     unsigned long nElapsedDays;
     unsigned long nElapsed;
-    g_pAppBase->m_pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-    g_pAppBase->m_pWorldTimer->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nLastUpdateCalendarDay, m_nLastUpdateTimeOfDay, &nElapsedDays, &nElapsed);
+    g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+    g_pAppBase->GetWorldTimer()->SubtractWorldTimes(nCalendarDay, nTimeOfDay, m_nLastUpdateCalendarDay, m_nLastUpdateTimeOfDay, &nElapsedDays, &nElapsed);
     m_fAIUpdateTime = (unsigned long)(__int64)((double)nElapsed * m_fTimeFactor);
 
     UpdateFloatingTextDuration();
@@ -2780,7 +2780,7 @@ BOOL CGameObject_AI::AIUpdate()
     // Tell a creature when the player comes into and goes out of its sight
     if (!m_pParent->GetDead() && m_pParent->AsCCreature() && !m_pParent->AsCPlayerCreature())
     {
-        CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+        CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (m_pParent->GetArea() && m_pParent->GetArea() == pPlayer->GetArea())
         {
             if (m_pParent->GetArea()->ClearLineOfSight(m_pParent->GetCGameObject_Positional()->GetPosition(), pPlayer->GetCGameObject_Positional()->GetPosition(), NULL) &&
@@ -2812,10 +2812,10 @@ BOOL CGameObject_AI::AIUpdate()
                 sScript = GetHeartbeatScriptName();
                 if (sScript.CStr() && sScript.CStr()[0])
                 {
-                    g_pAppBase->m_pVirtualMachine->RunScript(&sScript, m_pParent->m_oidSelf.m_nId, 1);
+                    g_pAppBase->GetVirtualMachine()->RunScript(&sScript, m_pParent->m_oidSelf.m_nId, 1);
                 }
             }
-            g_pAppBase->m_pWorldTimer->AddWorldTimes(0, AI_HEARTBEAT_INTERVAL * (nElapsed / AI_HEARTBEAT_INTERVAL), m_nLastUpdateCalendarDay, m_nLastUpdateTimeOfDay, &m_nLastUpdateCalendarDay, &m_nLastUpdateTimeOfDay);
+            g_pAppBase->GetWorldTimer()->AddWorldTimes(0, AI_HEARTBEAT_INTERVAL * (nElapsed / AI_HEARTBEAT_INTERVAL), m_nLastUpdateCalendarDay, m_nLastUpdateTimeOfDay, &m_nLastUpdateCalendarDay, &m_nLastUpdateTimeOfDay);
         }
         RunActions(nCalendarDay, nTimeOfDay, nStartTime);
     }
@@ -2832,17 +2832,17 @@ void CGameObject_AI::UpdateFloatingTextDuration()
     {
         unsigned long nCalendarDay;
         unsigned long nTimeOfDay;
-        g_pAppBase->m_pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-        if (g_pAppBase->m_pWorldTimer->CompareWorldTimes(nCalendarDay, nTimeOfDay, m_nFloatingTextCalendarDay, m_nFloatingTextTimeOfDay) < 0)
+        g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+        if (g_pAppBase->GetWorldTimer()->CompareWorldTimes(nCalendarDay, nTimeOfDay, m_nFloatingTextCalendarDay, m_nFloatingTextTimeOfDay) < 0)
         {
             return;
         }
     }
 
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_FLOATING_TEXT) &&
-        ((CPanelFloatingText*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker == m_pParent->m_oidSelf.m_nId)
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) &&
+        ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker == m_pParent->m_oidSelf.m_nId)
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_FLOATING_TEXT);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
     }
 }
 
@@ -2888,7 +2888,7 @@ BOOL CGameObject_AI::StopConversation()
         }
         else
         {
-            CGameObject* pOwner = g_pAppBase->m_pCampaign->GetGameObject(m_oidConversationOwner);
+            CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner);
             if (pOwner)
             {
                 pOwner->AI_RemoveObjectFromConversation(m_pParent->m_oidSelf.m_nId);
@@ -2922,24 +2922,24 @@ CResRef CGameObject_AI::GetConversationResref()
 // PC 0x004D9BA0
 void CGameObject_AI::ActivateAI()
 {
-    g_pAppBase->m_pAIMaster->AddObject(m_pParent, m_nAILevel);
+    g_pAppBase->GetAIMaster()->AddObject(m_pParent, m_nAILevel);
 
     CScriptEvent* pScriptEvent = new CScriptEvent();
     pScriptEvent->m_nType = SCRIPTEVENT_TYPE_ACTIVATED;
-    g_pAppBase->m_pAIMaster->AddEventDeltaTime(0, 0, CObjectId(), m_pParent->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
+    g_pAppBase->GetAIMaster()->AddEventDeltaTime(0, 0, CObjectId(), m_pParent->m_oidSelf, CAIMaster::EVENT_SIGNAL_EVENT, pScriptEvent);
 }
 
 // PC 0x004DEBA0
 void CGameObject_AI::DeactivateAI()
 {
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_FLOATING_TEXT) &&
-        ((CPanelFloatingText*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker == m_pParent->m_oidSelf.m_nId)
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT) &&
+        ((CPanelFloatingText*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_FLOATING_TEXT))->m_oidSpeaker == m_pParent->m_oidSelf.m_nId)
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_FLOATING_TEXT);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_FLOATING_TEXT);
     }
 
     StopConversation();
-    g_pAppBase->m_pAIMaster->RemoveObject(m_pParent);
+    g_pAppBase->GetAIMaster()->RemoveObject(m_pParent);
 }
 
 // PC 0x004D9D80
@@ -2958,20 +2958,20 @@ void CGameObject_AI::SetConversationDelay(float fDelay, unsigned long oidSpeaker
     }
     else
     {
-        unsigned long nDelayDays = g_pAppBase->m_pWorldTimer->GetCalendarDayFromSeconds(fDelay);
-        unsigned long nDelayTime = g_pAppBase->m_pWorldTimer->GetTimeOfDayFromSeconds(fDelay);
+        unsigned long nDelayDays = g_pAppBase->GetWorldTimer()->GetCalendarDayFromSeconds(fDelay);
+        unsigned long nDelayTime = g_pAppBase->GetWorldTimer()->GetTimeOfDayFromSeconds(fDelay);
         unsigned long nCalendarDay;
         unsigned long nTimeOfDay;
-        g_pAppBase->m_pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-        g_pAppBase->m_pWorldTimer->AddWorldTimes(nCalendarDay, nTimeOfDay, nDelayDays, nDelayTime + 1, (unsigned long*)&m_nConversationEntry, (unsigned long*)&m_nConversationReply);
+        g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+        g_pAppBase->GetWorldTimer()->AddWorldTimes(nCalendarDay, nTimeOfDay, nDelayDays, nDelayTime + 1, (unsigned long*)&m_nConversationEntry, (unsigned long*)&m_nConversationReply);
     }
 }
 
 // PC 0x004D9E50
 BOOL CGameObject_AI::GetConversationDelay()
 {
-    CGameObject* pSpeaker = g_pAppBase->m_pCampaign->GetGameObject((unsigned long)m_nConversationState);
-    if (g_pAppBase->m_pCampaign->m_pAnimatedCamera || (pSpeaker && pSpeaker->GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED)))
+    CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject((unsigned long)m_nConversationState);
+    if (g_pAppBase->GetCampaign()->m_pAnimatedCamera || (pSpeaker && pSpeaker->GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED)))
     {
         return FALSE;
     }
@@ -2980,8 +2980,8 @@ BOOL CGameObject_AI::GetConversationDelay()
     {
         unsigned long nCalendarDay;
         unsigned long nTimeOfDay;
-        g_pAppBase->m_pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-        return g_pAppBase->m_pWorldTimer->CompareWorldTimes(nCalendarDay, nTimeOfDay, m_nConversationEntry, m_nConversationReply) < 0;
+        g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+        return g_pAppBase->GetWorldTimer()->CompareWorldTimes(nCalendarDay, nTimeOfDay, m_nConversationEntry, m_nConversationReply) < 0;
     }
 
     if (pSpeaker == NULL || pSpeaker->GetCGameObject_AI() == NULL)
@@ -2992,7 +2992,7 @@ BOOL CGameObject_AI::GetConversationDelay()
     BOOL bPlaying = pSpeaker->GetCGameObject_AI()->m_cVoiceCue.m_bPlaying;
     if (!bPlaying)
     {
-        g_pAppBase->m_pCampaign->StopLastConversationVO(CONVERSATION_VO_FADE_TIME);
+        g_pAppBase->GetCampaign()->StopLastConversationVO(CONVERSATION_VO_FADE_TIME);
     }
     return bPlaying;
 }
@@ -3203,7 +3203,7 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     m_bConversationPaused = FALSE;
     m_bInConversation = 0;
 
-    CGameObject* pTarget = g_pAppBase->m_pCampaign->GetGameObject(oidTarget);
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
     if (pTarget == NULL)
     {
         return FALSE;
@@ -3253,7 +3253,7 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     {
         m_pConversation->m_nPlayerGender = pTarget->GetGender();
         m_pConversation->m_oidPlayer = oidTarget;
-        g_pAppBase->m_pCampaign->StartCutscene(m_pParent->m_oidSelf, bWideScreen, FALSE, -1.0f, -1.0f, FALSE);
+        g_pAppBase->GetCampaign()->StartCutscene(m_pParent->m_oidSelf, bWideScreen, FALSE, -1.0f, -1.0f, FALSE);
     }
     else
     {
@@ -3279,8 +3279,8 @@ BOOL CGameObject_AI::StartConversation(unsigned long oidTarget, const CResRef& c
     {
         pTarget->SoundSource_PlaySoundSet(SOUNDSET_HELLO);
     }
-    g_pAppBase->m_pCampaign->GetPlayerCreature()->SetStatus(STATUS_FOCUS_MODE, 0, (unsigned int)-1, 2.0f);
-    g_pAppBase->m_pCampaign->GetPlayerCreature()->SetHenchmanLocationOnConversation(CObjectId(m_oidOwnerForCamera) == CObjectId::INVALID_OID ? m_pParent->m_oidSelf : CObjectId(m_oidOwnerForCamera));
+    g_pAppBase->GetCampaign()->GetPlayerCreature()->SetStatus(STATUS_FOCUS_MODE, 0, (unsigned int)-1, 2.0f);
+    g_pAppBase->GetCampaign()->GetPlayerCreature()->SetHenchmanLocationOnConversation(CObjectId(m_oidOwnerForCamera) == CObjectId::INVALID_OID ? m_pParent->m_oidSelf : CObjectId(m_oidOwnerForCamera));
     return bResult;
 }
 
@@ -3527,7 +3527,7 @@ BOOL CGameObject_AI::UpdateConversation()
 
     if (m_oidConversationOwner.m_nId != m_pParent->m_oidSelf.m_nId)
     {
-        CGameObject* pOwner = g_pAppBase->m_pCampaign->GetGameObject(m_oidConversationOwner.m_nId);
+        CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner.m_nId);
         if (pOwner && m_pParent->GetArea() == pOwner->GetArea())
         {
             return TRUE;
@@ -3586,12 +3586,12 @@ void CGameObject_AI::SetFloatingTextDuration(float fDuration)
     }
     else
     {
-        unsigned long nDurationDays = g_pAppBase->m_pWorldTimer->GetCalendarDayFromSeconds(fDuration);
-        unsigned long nDurationTime = g_pAppBase->m_pWorldTimer->GetTimeOfDayFromSeconds(fDuration);
+        unsigned long nDurationDays = g_pAppBase->GetWorldTimer()->GetCalendarDayFromSeconds(fDuration);
+        unsigned long nDurationTime = g_pAppBase->GetWorldTimer()->GetTimeOfDayFromSeconds(fDuration);
         unsigned long nCalendarDay;
         unsigned long nTimeOfDay;
-        g_pAppBase->m_pWorldTimer->GetWorldTime(&nCalendarDay, &nTimeOfDay);
-        g_pAppBase->m_pWorldTimer->AddWorldTimes(nCalendarDay, nTimeOfDay, nDurationDays, nDurationTime, &m_nFloatingTextCalendarDay, &m_nFloatingTextTimeOfDay);
+        g_pAppBase->GetWorldTimer()->GetWorldTime(&nCalendarDay, &nTimeOfDay);
+        g_pAppBase->GetWorldTimer()->AddWorldTimes(nCalendarDay, nTimeOfDay, nDurationDays, nDurationTime, &m_nFloatingTextCalendarDay, &m_nFloatingTextTimeOfDay);
     }
 }
 

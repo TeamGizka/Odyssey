@@ -396,7 +396,7 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
         return false;
     }
 
-    float fModifier = g_pAppBase->m_pGameOptions->m_afMinigameDamageModifier[g_pAppBase->m_pGameOptions->m_nMinigameDifficulty];
+    float fModifier = g_pAppBase->GetGameOptions()->m_afMinigameDamageModifier[g_pAppBase->GetGameOptions()->m_nMinigameDifficulty];
 
     nDamage = (int)(nDamage * fModifier);
     m_nDamage += nDamage;
@@ -441,9 +441,9 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
 
             if (cBark.m_nStrRef != 0)
             {
-                g_pAppBase->m_pGuiManager->NewPanel(PANEL_AREA_TRANSITION, 0);
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_AREA_TRANSITION, 0);
 
-                CGuiAreaTransition* pPanel = (CGuiAreaTransition*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_TRANSITION);
+                CGuiAreaTransition* pPanel = (CGuiAreaTransition*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_TRANSITION);
                 CGuiExtent cExtent = pPanel->m_cExtent;
                 CExoLocString lsText;
                 CExoString sText;
@@ -474,7 +474,7 @@ bool CMGPlayerShip::TakeDamage(int nDamage)
 
                 STR_RES strRes;
 
-                g_pAppBase->m_pTlkTable->Fetch(cBark.m_nStrRef, strRes, 0, FALSE, FALSE);
+                g_pAppBase->GetTlkTable()->Fetch(cBark.m_nStrRef, strRes, 0, FALSE, FALSE);
                 g_pMiniGame->PlayVO(CExoString(strRes.m_nSound));
             }
         }
@@ -561,7 +561,7 @@ void CMGPlayerShip::PlayDamageAnimation()
 // PC 0x00689310
 void CMGPlayerShip::UpdateStats()
 {
-    CPanelMGInGameStats* pPanel = (CPanelMGInGameStats*)g_pAppBase->m_pGuiManager->m_pPanel132;
+    CPanelMGInGameStats* pPanel = (CPanelMGInGameStats*)g_pAppBase->GetGuiManager()->m_pPanel132;
 
     if (pPanel != NULL)
     {
@@ -608,7 +608,7 @@ void CMGPlayerShip::Activate()
     m_pModel->AttachToScene(g_pScene, 3);
     m_pModel->SetObjectScale(m_fModelScale, true);
 
-    CPanelMGInGameStats* pPanel = (CPanelMGInGameStats*)g_pAppBase->m_pGuiManager->m_pPanel132;
+    CPanelMGInGameStats* pPanel = (CPanelMGInGameStats*)g_pAppBase->GetGuiManager()->m_pPanel132;
 
     m_pModel->PlayAnimation("pause", 1.0f, 0, 0.0f, -1.0f, NULL);
     PlayDamageAnimation();

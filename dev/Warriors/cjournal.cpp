@@ -420,7 +420,7 @@ CTaskGroup* CQuest::GetTaskGroup(int nTaskGroup)
     char sBuffer[80];
     _snprintf(sBuffer, 80, "GetTaskGroup(): TaskGroup \"%d\" Not Found!\n", nTaskGroup);
     sBuffer[79] = 0;
-    g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, sBuffer);
+    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
     return NULL;
 }
 
@@ -442,7 +442,7 @@ CTask* CQuest::GetTaskFromTaskGroup(int nTaskGroup, int nTask)
         char sBuffer[80];
         _snprintf(sBuffer, 80, "GetTaskFromTaskGroup(): Task \"%d\" in TaskGroup \"%d\" Not Found!\n", nTask, nTaskGroup);
         sBuffer[79] = 0;
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, sBuffer);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
         return NULL;
     }
     return m_lstTaskGroups[nTaskGroup]->GetTask(nTask);
@@ -476,7 +476,7 @@ CTask* CQuest::GetTask(int nTask)
         char sBuffer[80];
         _snprintf(sBuffer, 80, "GetTask(): Task \"%d\" Not Found!\n", nTask);
         sBuffer[79] = 0;
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, sBuffer);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
         return NULL;
     }
     return m_lstTasks[nTask];
@@ -513,7 +513,7 @@ CTask* CQuest::GetTaskByIdentifier(int nTaskIdentifier)
     char sBuffer[80];
     _snprintf(sBuffer, 80, "GetTaskByIdentifier(): Task \"%d\" in Quest \"%s\" Not Found!\n", nTaskIdentifier, m_cResRef.GetResRefStr());
     sBuffer[79] = 0;
-    g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, sBuffer);
+    g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
     return NULL;
 }
 
@@ -788,7 +788,7 @@ CQuest* CJournal::AddQuest(CResStruct* pStruct, CResGFF* pGFF)
             CTask* pTask = pQuest->AddTask(lsText);
             if (pTask == NULL)
             {
-                g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, "CJournal::AddQuest(): Too Many TASKS! Increase 'CJOURNAL_MAX_TASKS'");
+                g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CJournal::AddQuest(): Too Many TASKS! Increase 'CJOURNAL_MAX_TASKS'");
                 return NULL;
             }
 
@@ -898,7 +898,7 @@ CQuest* CJournal::GetQuest(int nQuest, BOOL bSorted)
         char sBuffer[80];
         _snprintf(sBuffer, 80, "CJournal::GetQuest(): \"%d\" Invalid Quest Index!\n", nQuest);
         sBuffer[79] = 0;
-        g_pExoBase->m_pExoDebug->Warning(__LINE__, __FILE__, sBuffer);
+        g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, sBuffer);
         return NULL;
     }
 

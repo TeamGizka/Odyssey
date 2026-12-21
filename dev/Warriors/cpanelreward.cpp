@@ -19,11 +19,11 @@ void CPanelReward::OnDone(CGuiControl* pControl, long nParam)
 {
     if (nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo)
     {
-        g_pAppBase->m_pGuiManager->DeletePanel(PANEL_REWARD);
+        g_pAppBase->GetGuiManager()->DeletePanel(PANEL_REWARD);
         if (m_sScript.GetLength() > 0)
         {
             CVirtualMachine* pVirtualMachine = g_pAppBase->m_pVirtualMachine;
-            CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+            CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
             pVirtualMachine->RunScript(&m_sScript, pPlayer->m_oidSelf.m_nId, TRUE);
         }
     }

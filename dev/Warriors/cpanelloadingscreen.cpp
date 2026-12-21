@@ -126,7 +126,7 @@ int CPanelLoadingScreen::GetNextLoadScreenHint(int bTechnical)
         {
             if (nOverride == -1 && !bTechnical)
             {
-                int nChapter = g_pAppBase->m_pCampaign->m_nReserved416;
+                int nChapter = g_pAppBase->GetCampaign()->m_nReserved416;
                 if (nChapter < 1)
                 {
                     nChapter = 1;
@@ -144,30 +144,30 @@ int CPanelLoadingScreen::GetNextLoadScreenHint(int bTechnical)
                     }
                     if (g_pAppBase->m_pCampaign != NULL)
                     {
-                        g_pAppBase->m_pCampaign->m_nHintNum = nHintNum;
+                        g_pAppBase->GetCampaign()->m_nHintNum = nHintNum;
                     }
                 }
                 else
                 {
-                    g_pAppBase->m_pCampaign->SetHintsUsedByTag(m_sAreaTag, m_nHintsUsed++);
+                    g_pAppBase->GetCampaign()->SetHintsUsedByTag(m_sAreaTag, m_nHintsUsed++);
                 }
                 nResult = nHint;
             }
             else if (bTechnical)
             {
-                int nRow = g_pAppBase->m_pGameOptions->m_nReserved540;
+                int nRow = g_pAppBase->GetGameOptions()->m_nReserved540;
                 nRow = nRow % pTechHints->GetNumRows();
                 if (pTechHints->GetINTEntry(nRow, 0, &nHint))
                 {
                     nResult = nHint;
                 }
-                g_pAppBase->m_pGameOptions->m_nReserved540 = nRow + 1;
-                g_pAppBase->m_pGameOptions->SaveToDisk();
+                g_pAppBase->GetGameOptions()->m_nReserved540 = nRow + 1;
+                g_pAppBase->GetGameOptions()->SaveToDisk();
             }
             else
             {
                 nResult = nOverride;
-                g_pAppBase->m_pCampaign->m_nLoadHintOverride = -1;
+                g_pAppBase->GetCampaign()->m_nLoadHintOverride = -1;
             }
             pAreaHints->Unload2DArray();
             delete pAreaHints;
@@ -229,7 +229,7 @@ void CPanelLoadingScreen::Update(float fElapsed)
 // PC 0x0055A5C0
 void CPanelLoadingScreen::SetSubtitle(const CExoString& sText)
 {
-    m_lblSubtitle.SetEnabledFlag(!sText.IsEmpty() && g_pAppBase->m_pGameOptions->m_nSubtitles < 1);
+    m_lblSubtitle.SetEnabledFlag(!sText.IsEmpty() && g_pAppBase->GetGameOptions()->m_nSubtitles < 1);
     m_lblSubtitle.m_cText.m_cParams.SetText(sText);
 }
 
@@ -266,7 +266,7 @@ DWORD WINAPI ProgressThreadProc2(void* pParam)
         UpdateScreen(TRUE, TRUE);
         if (g_pAppBase->m_pControllerRumble != NULL)
         {
-            g_pAppBase->m_pControllerRumble->UpdateRumble(LOADING_MOVIE_FRAME_TIME, LOADING_MOVIE_FRAME_TIME);
+            g_pAppBase->GetControllerRumble()->UpdateRumble(LOADING_MOVIE_FRAME_TIME, LOADING_MOVIE_FRAME_TIME);
         }
         if (!pPanel->m_pMoviePlayer->ProcessInput())
         {
@@ -329,7 +329,7 @@ CPanelLoadingScreen::CPanelLoadingScreen(CManagerWarriors* pManager, unsigned in
         InitControl(m_lblHint, "lLoadHint", TRUE);
         InitControl(m_lblSkip, "LabelSkip", TRUE);
         STR_RES strSkip;
-        g_pExoBase->m_pTlkTable->Fetch(STRREF_SKIP, strSkip, 0, FALSE, TRUE);
+        g_pExoBase->GetTlkTable()->Fetch(STRREF_SKIP, strSkip, 0, FALSE, TRUE);
         m_lblSkip.m_cText.m_pString->SetString(strSkip.m_sString.CStr());
         InitControl(m_lblLoading, "lLoading", TRUE);
         InitControl(m_lblSubtitle, "LabelSubtitle", TRUE);
@@ -674,9 +674,9 @@ void CPanelLoadingScreen::FinishThreadedMovie()
     {
         CExoString sScript;
         unsigned long nAreaId = (unsigned long)-1;
-        if (g_pAppBase->m_pCampaign != NULL && g_pAppBase->m_pCampaign->GetActiveArea() != NULL)
+        if (g_pAppBase->m_pCampaign != NULL && g_pAppBase->GetCampaign()->GetActiveArea() != NULL)
         {
-            nAreaId = g_pAppBase->m_pCampaign->GetActiveArea()->m_oidSelf.m_nId;
+            nAreaId = g_pAppBase->GetCampaign()->GetActiveArea()->m_oidSelf.m_nId;
         }
         m_lCompleteScripts[0].CopyToString(sScript);
         EXOWARNING(g_pAppBase->GetVirtualMachine()->RunScript(&sScript, nAreaId, TRUE), "CExoMoviePlayer:: Could not run OnCompleteScript");
@@ -697,8 +697,8 @@ void CPanelLoadingScreen::UpdateThreadedMovie(float fElapsed)
         {
             if (nError != 0)
             {
-                g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONFIRMATION, 0);
-                CPanelConfirmation* pPanel = g_pAppBase->m_pGuiManager->GetConfirmation();
+                g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONFIRMATION, 0);
+                CPanelConfirmation* pPanel = g_pAppBase->GetGuiManager()->GetConfirmation();
                 pPanel->HideCancelButton(TRUE);
                 pPanel->SetTextLabel(nError);
                 pPanel->DoAutoPause();

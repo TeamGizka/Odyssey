@@ -508,7 +508,7 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
 
             if (m_oidOwnerForCamera != OBJECT_INVALID)
             {
-                CGameObject* pCameraOwner = g_pAppBase->m_pCampaign->GetGameObject(m_oidOwnerForCamera);
+                CGameObject* pCameraOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidOwnerForCamera);
                 if (pCameraOwner)
                 {
                     vPosition = pCameraOwner->GetPosition();
@@ -518,8 +518,8 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
             unsigned long oidFound;
             do
             {
-                oidFound = g_pAppBase->m_pCampaign->FindObjectInTagLookup(m_pTags[nIndex].m_sTag, nNth++, 0);
-                CGameObject* pFound = g_pAppBase->m_pCampaign->GetGameObject(oidFound);
+                oidFound = g_pAppBase->GetCampaign()->FindObjectInTagLookup(m_pTags[nIndex].m_sTag, nNth++, 0);
+                CGameObject* pFound = g_pAppBase->GetCampaign()->GetGameObject(oidFound);
                 if (pFound)
                 {
                     Vector vDifference = pFound->GetPosition() - vPosition;
@@ -543,7 +543,7 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
     //
     //
     //
-    CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(oidObject);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (!pObject)
     {
         return NULL;
@@ -557,7 +557,7 @@ CGameObject* CConversation::GetObject(CGameObject* pOwner, int nIndex, int bSpea
     //
     if (pObject->GetConversationOwner() != OBJECT_INVALID && pObject->GetConversationOwner() != m_oidConversationOwner)
     {
-        CGameObject* pOtherOwner = g_pAppBase->m_pCampaign->GetGameObject(pObject->GetConversationOwner());
+        CGameObject* pOtherOwner = g_pAppBase->GetCampaign()->GetGameObject(pObject->GetConversationOwner());
         if (pOtherOwner && pOtherOwner->GetConversationOwner() == pObject->GetConversationOwner())
         {
             EXOWARNING(FALSE, "Speaker/listener object is involved in another conversation");
@@ -634,7 +634,7 @@ int CConversation::GetStartEntry(CGameObject* pOwner)
         {
             if (m_pEntries[m_pStartingEntries[i].m_nIndex].m_nReplies == 0 && m_oidPlayer != OBJECT_INVALID)
             {
-                g_pAppBase->m_pCampaign->EndCutscene(TRUE, FALSE, TRUE);
+                g_pAppBase->GetCampaign()->EndCutscene(TRUE, FALSE, TRUE);
                 m_oidPlayer = OBJECT_INVALID;
                 m_nPlayerGender = 0;
             }
@@ -676,7 +676,7 @@ float CConversation::CalculateTextDuration(const CExoLocString& lsText, unsigned
     CExoString sText;
     sText = lsText.GetString(nGender);
 
-    CGameObject* pSpeaker = g_pAppBase->m_pCampaign->GetGameObject(oidSpeaker);
+    CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker);
     if (pSpeaker)
     {
         CWarTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
@@ -708,7 +708,7 @@ BOOL CConversation::HandleReply(int bPlayer, CGameObject* pOwner, unsigned long 
     {
         if (bEscape)
         {
-            CGameObject* pPlayer = g_pAppBase->m_pCampaign->GetGameObject(m_oidPlayer);
+            CGameObject* pPlayer = g_pAppBase->GetCampaign()->GetGameObject(m_oidPlayer);
             if (pPlayer)
             {
                 pPlayer->StopConversation();
@@ -723,7 +723,7 @@ BOOL CConversation::HandleReply(int bPlayer, CGameObject* pOwner, unsigned long 
         return FALSE;
     }
 
-    CGameObject* pPlayer = g_pAppBase->m_pCampaign->GetGameObject(m_oidCurrentPlayer);
+    CGameObject* pPlayer = g_pAppBase->GetCampaign()->GetGameObject(m_oidCurrentPlayer);
     if (!pPlayer)
     {
         return FALSE;
@@ -739,7 +739,7 @@ BOOL CConversation::HandleReply(int bPlayer, CGameObject* pOwner, unsigned long 
 
     if (m_pReplies[nReplyIndex].m_lsText.m_dwStringRef != STRREF_INVALID || !m_pReplies[nReplyIndex].m_lsText.m_sString.IsEmpty())
     {
-        g_pAppBase->m_pCampaign->AddConversationString(pPlayer->GetFullName(), m_pReplies[nReplyIndex].m_lsText, m_cResRef);
+        g_pAppBase->GetCampaign()->AddConversationString(pPlayer->GetFullName(), m_pReplies[nReplyIndex].m_lsText, m_cResRef);
     }
 
     RunScript(pOwner, m_pReplies[nReplyIndex].m_sScript);
@@ -798,7 +798,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
     //
     if (m_pEntries[nEntry].m_lsText.m_dwStringRef != STRREF_INVALID || !m_pEntries[nEntry].m_lsText.m_sString.IsEmpty())
     {
-        g_pAppBase->m_pCampaign->AddConversationString(pSpeaker->GetFullName(), m_pEntries[nEntry].m_lsText, m_cResRef);
+        g_pAppBase->GetCampaign()->AddConversationString(pSpeaker->GetFullName(), m_pEntries[nEntry].m_lsText, m_cResRef);
     }
 
     if (m_oidPlayer != OBJECT_INVALID)
@@ -831,7 +831,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
         {
             pSpeaker->SetLockOrientationToObject(m_oidListener);
         }
-        pListener = g_pAppBase->m_pCampaign->GetGameObject(m_oidListener);
+        pListener = g_pAppBase->GetCampaign()->GetGameObject(m_oidListener);
         if (!pListener->GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED) && pListener->IsActive())
         {
             pListener->SetLockOrientationToObject(m_oidSpeaker);
@@ -910,7 +910,7 @@ BOOL CConversation::SendConversationEntry(CGameObject* pOwner, unsigned long nEn
         DisplayFloatingText(pSpeaker->GetId().m_nId, m_pEntries[nEntry].m_lsText, m_oidCurrentPlayer, m_nCurrentPlayerGender, sVoiceOver, bOneLiner, m_oidLastReplySpeaker, fDuration, FALSE, m_pEntries[nEntry].m_bSkippable, TRUE);
     }
 
-    if (g_pAppBase->m_pCampaign->m_pAnimatedCamera && m_oidPlayer != OBJECT_INVALID)
+    if (g_pAppBase->GetCampaign()->m_pAnimatedCamera && m_oidPlayer != OBJECT_INVALID)
     {
         fDuration = 0.0f;
     }
@@ -939,7 +939,7 @@ void CConversation::Cleanup()
 {
     unsigned long i;
 
-    CGameObject* pOwner = g_pAppBase->m_pCampaign->GetGameObject(m_oidConversationOwner);
+    CGameObject* pOwner = g_pAppBase->GetCampaign()->GetGameObject(m_oidConversationOwner);
     if (pOwner && pOwner->GetCGameObject_AI())
     {
         g_pExoSound->UnacquireVOSoundBank(&pOwner->GetCGameObject_AI()->m_pVOSoundBank);
@@ -953,16 +953,16 @@ void CConversation::Cleanup()
     }
     else
     {
-        g_pAppBase->m_pCampaign->EndCutscene(TRUE, FALSE, TRUE);
-        g_pAppBase->m_pAIMaster->SetOnClickDeadTime(CONVERSATION_CLICK_DEAD_TIME);
-        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY))
+        g_pAppBase->GetCampaign()->EndCutscene(TRUE, FALSE, TRUE);
+        g_pAppBase->GetAIMaster()->SetOnClickDeadTime(CONVERSATION_CLICK_DEAD_TIME);
+        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))
         {
-            ((CPanelConversationEntry*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY))->m_lbEntry.m_bEnabled = FALSE;
-            ((CPanelConversationEntry*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY))->ResizePanel(0.0f);
+            ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->m_lbEntry.m_bEnabled = FALSE;
+            ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->ResizePanel(0.0f);
         }
-        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_REPLY))
+        if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
         {
-            ((CPanelConversationReply*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_REPLY))->SetReplies(NULL, NULL, 0, OBJECT_INVALID, OBJECT_INVALID, 0, FALSE);
+            ((CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))->SetReplies(NULL, NULL, 0, OBJECT_INVALID, OBJECT_INVALID, 0, FALSE);
         }
         ClearConversationOwnerInObject(m_oidPlayer);
     }
@@ -973,7 +973,7 @@ void CConversation::Cleanup()
         CExoLocString lsText;
         float fDuration;
         DisplayFloatingText(m_oidCurrentPlayer, lsText, m_oidCurrentPlayer, m_nCurrentPlayerGender, sSound, FALSE, m_oidLastEntrySpeaker, fDuration, TRUE, TRUE, FALSE);
-        g_pAppBase->m_pCampaign->StopLastConversationVO(CONVERSATION_VO_FADE_TIME);
+        g_pAppBase->GetCampaign()->StopLastConversationVO(CONVERSATION_VO_FADE_TIME);
     }
 
     if (m_pTags)
@@ -1078,12 +1078,12 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
     {
         if (m_bAutoFace)
         {
-            CGameObject* pObject = g_pAppBase->m_pCampaign->GetGameObject(m_oidSpeaker);
+            CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidSpeaker);
             if (pObject && !pObject->GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED) && pObject->IsActive())
             {
                 pObject->SetLockOrientationToObject(m_oidListener);
             }
-            pObject = g_pAppBase->m_pCampaign->GetGameObject(m_oidListener);
+            pObject = g_pAppBase->GetCampaign()->GetGameObject(m_oidListener);
             if (pObject && !pObject->GetBit(GAMEOBJECT_BIT_ANIMATION_LOCKED) && pObject->IsActive())
             {
                 pObject->SetLockOrientationToObject(m_oidSpeaker);
@@ -1131,7 +1131,7 @@ BOOL CConversation::SendConversationReplies(CGameObject* pOwner)
 // PC 0x0044F0E0
 void CConversation::SetPlayerReplyEmotion(unsigned long nReply)
 {
-    g_pAppBase->m_pCampaign->GetPlayerCreature()->SetEmotion((ECreatureEmotions)m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nIndex].m_nEmotion, TRUE, 0.25f);
+    g_pAppBase->GetCampaign()->GetPlayerCreature()->SetEmotion((ECreatureEmotions)m_pReplies[m_pEntries[m_nCurrentEntry].m_pReplies[nReply].m_nIndex].m_nEmotion, TRUE, 0.25f);
     //
 }
 
@@ -1147,26 +1147,26 @@ void CConversation::SetPlayerReplyAnimation(unsigned long nReply)
 
     if (nReplyAnimation == CONVERSATION_ANIMATION_NONE)
     {
-        g_pAppBase->m_pCampaign->GetPlayerCreature()->AsCCreature()->SetAnimation(ANIMATION_PROGRAMMERDEFAULTSPEAK, 1.0f, CONVERSATION_ANIMATION_FLAGS, 0.0f, NULL);
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->AsCCreature()->SetAnimation(ANIMATION_PROGRAMMERDEFAULTSPEAK, 1.0f, CONVERSATION_ANIMATION_FLAGS, 0.0f, NULL);
     }
-    else if (g_pAppBase->m_pCampaign->GetPlayerCreature()->AsCCreature()->m_cAnimationController.m_nCurrentAnimation != nAnimation)
+    else if (g_pAppBase->GetCampaign()->GetPlayerCreature()->AsCCreature()->m_cAnimationController.m_nCurrentAnimation != nAnimation)
     {
         CAnimation cAnimation(0, CObjectId(0), ANIMATION_MODE_CONVERSATION);
         cAnimation.m_nDefaultAnimation = ANIMATION_PROGRAMMERDEFAULTSPEAK;
-        g_pAppBase->m_pCampaign->GetPlayerCreature()->AsCCreature()->SetAnimation(nAnimation, 1.0f, CONVERSATION_ANIMATION_FLAGS, 0.0f, &cAnimation);
+        g_pAppBase->GetCampaign()->GetPlayerCreature()->AsCCreature()->SetAnimation(nAnimation, 1.0f, CONVERSATION_ANIMATION_FLAGS, 0.0f, &cAnimation);
     }
 }
 
 // PC 0x0044EF40
 void CConversation::DisplayFloatingText(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender, const CExoString& sSound, int bQueue, unsigned long oidLastSpeaker, float& fDuration, int bBark, int bSkippable, int bClear)
 {
-    CGameObject* pSpeaker = g_pAppBase->m_pCampaign->GetGameObject(oidSpeaker);
+    CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidSpeaker);
     if (pSpeaker)
     {
         pSpeaker->DisplayFloatingText(lsText, oidListener, nGender, sSound, bQueue, fDuration, bBark, TRUE, bSkippable, TRUE, bClear);
     }
 
-    CGameObject* pLastSpeaker = g_pAppBase->m_pCampaign->GetGameObject(oidLastSpeaker);
+    CGameObject* pLastSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidLastSpeaker);
     if (pLastSpeaker)
     {
         float fLastDuration = 0.0f;
@@ -1177,13 +1177,13 @@ void CConversation::DisplayFloatingText(unsigned long oidSpeaker, const CExoLocS
 // PC 0x0044F070
 void CConversation::ModifyNonConversationGUIs(int bVisible)
 {
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_MINI_MAP))
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP))
     {
-        g_pAppBase->m_pGuiManager->GetPanel(PANEL_AREA_MINI_MAP)->SetVisible(bVisible);
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_AREA_MINI_MAP)->SetVisible(bVisible);
     }
-    if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH))
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH))
     {
-        g_pAppBase->m_pGuiManager->GetPanel(PANEL_COMBAT_HEALTH)->SetVisible(bVisible);
+        g_pAppBase->GetGuiManager()->GetPanel(PANEL_COMBAT_HEALTH)->SetVisible(bVisible);
     }
 }
 
@@ -1284,11 +1284,11 @@ void CConversation::ModifyNonConversationGUIs(int bVisible)
 // PC 0x0044EE20
 void CConversation::DisplayConversationEntry(unsigned long oidSpeaker, const CExoLocString& lsText, unsigned long oidListener, unsigned char nGender)
 {
-    EXOASSERTMSG(g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY) || g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_REPLY), "Conversation Panels were not found! You probably forgot to call StartCutscene() along with a ResumeConversation()!");
-    ((CPanelConversationEntry*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY))->SetEntry(lsText, oidListener, nGender);
-    ((CPanelConversationEntry*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY))->m_lbEntry.m_bEnabled = FALSE;
-    ((CPanelConversationEntry*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY))->ResizePanel(0.0f);
-    ((CPanelConversationReply*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_REPLY))->SetEntry(((CPanelConversationEntry*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY))->GetEntryText(), m_oidConversationOwner);
+    EXOASSERTMSG(g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY) || g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY), "Conversation Panels were not found! You probably forgot to call StartCutscene() along with a ResumeConversation()!");
+    ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->SetEntry(lsText, oidListener, nGender);
+    ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->m_lbEntry.m_bEnabled = FALSE;
+    ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->ResizePanel(0.0f);
+    ((CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))->SetEntry(((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->GetEntryText(), m_oidConversationOwner);
 }
 
 //
@@ -1307,19 +1307,19 @@ void CConversation::DisplayConversationEntry(unsigned long oidSpeaker, const CEx
 // PC 0x0044F8E0
 void CConversation::DisplayConversationReplies(const CExoLocString* pReplies, const unsigned long* pReplyIndices, unsigned long nReplies, unsigned long oidPlayer)
 {
-    if (!g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY))
+    if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))
     {
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONVERSATION_ENTRY, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONVERSATION_ENTRY, 0);
     }
-    if (!g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_REPLY))
+    if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))
     {
-        g_pAppBase->m_pGuiManager->NewPanel(PANEL_CONVERSATION_REPLY, 0);
+        g_pAppBase->GetGuiManager()->NewPanel(PANEL_CONVERSATION_REPLY, 0);
     }
     CGuiManager::m_MouseInfo.ShowMouseCursor();
     ModifyNonConversationGUIs(FALSE);
 
-    EXOASSERTMSG(g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY) && g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_REPLY), "Conversation Panels were not found! You probably called EndCutscene() too many times!");
-    ((CPanelConversationEntry*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY))->m_lbEntry.m_bEnabled = TRUE;
-    ((CPanelConversationEntry*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_ENTRY))->ResizePanel(0.0f);
-    ((CPanelConversationReply*)g_pAppBase->m_pGuiManager->GetPanel(PANEL_CONVERSATION_REPLY))->SetReplies(pReplies, pReplyIndices, nReplies, oidPlayer, m_oidConversationOwner, m_nCurrentEntry, m_bEndOfConversation);
+    EXOASSERTMSG(g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY) && g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY), "Conversation Panels were not found! You probably called EndCutscene() too many times!");
+    ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->m_lbEntry.m_bEnabled = TRUE;
+    ((CPanelConversationEntry*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_ENTRY))->ResizePanel(0.0f);
+    ((CPanelConversationReply*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONVERSATION_REPLY))->SetReplies(pReplies, pReplyIndices, nReplies, oidPlayer, m_oidConversationOwner, m_nCurrentEntry, m_bEndOfConversation);
 }

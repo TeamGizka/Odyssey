@@ -214,7 +214,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
             }
         }
 
-        if (g_pAppBase->m_pAIMaster->OnEffectApplied(m_pParent, pEffect, bLoadingGame) == CEffectListHandler::DELETE_EFFECT)
+        if (g_pAppBase->GetAIMaster()->OnEffectApplied(m_pParent, pEffect, bLoadingGame) == CEffectListHandler::DELETE_EFFECT)
         {
             if (pEffect->m_nType == EFFECT_TYPE_LINK && bLinked == TRUE && m_bUpdatingEffects == TRUE)
             {
@@ -268,7 +268,7 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
         }
         m_lEffects.Insert(pEffect, nPosition);
 
-        CGameObject* pCreator = g_pAppBase->m_pCampaign->GetGameObject(pEffect->m_oidCreator);
+        CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(pEffect->m_oidCreator);
         if (pCreator && pCreator->GetCGameObject_Effects())
         {
             pCreator->GetCGameObject_Effects()->AddEffectTarget(m_pParent->GetId().m_nId);
@@ -295,15 +295,15 @@ BOOL CGameObject_Effects::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, in
         if (m_pParent->AsCCreature())
         {
             CCrustEffect::Create(nCrustEffect, m_pParent->GetId(), EFFECT_LOD_HIGH, -1, TRUE, FALSE, TRUE);
-            CCreature* pCreator = g_pAppBase->m_pCampaign->GetCreature(pEffect->m_oidCreator);
+            CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidCreator);
             if (pCreator && pCreator->AsCPlayerCreature() && pCreator->IsValidCombatTarget(m_pParent->AsCCreature()))
             {
                 pCreator->SoundSource_PlaySoundSet(SOUNDSET_RESIST);
             }
         }
 
-        if (g_pAppBase->m_pCampaign->GetPlayerCreature() &&
-            g_pAppBase->m_pCampaign->GetPlayerCreature()->SameCombatArea(m_pParent->AsCCreature()))
+        if (g_pAppBase->GetCampaign()->GetPlayerCreature() &&
+            g_pAppBase->GetCampaign()->GetPlayerCreature()->SameCombatArea(m_pParent->AsCCreature()))
         {
             CFloatyManager().CreateFloatyTextFireAndForget(m_pParent, FLOATY_TYPE_RESIST, TLK_STRREF_RESISTED);
         }
@@ -325,7 +325,7 @@ BOOL CGameObject_Effects::RemoveEffectById(unsigned __int64 nID, int bRemoveLink
         CGameEffect* pEffect = m_lEffects[i];
         if (pEffect->m_nID == nID)
         {
-            CGameObject* pCreator = g_pAppBase->m_pCampaign->GetGameObject(pEffect->m_oidCreator);
+            CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(pEffect->m_oidCreator);
             pEffect->m_bBeingRemoved = TRUE;
             if (pAIMaster->OnEffectRemoved(m_pParent, pEffect) == CEffectListHandler::DELETE_EFFECT)
             {
@@ -397,7 +397,7 @@ void CGameObject_Effects::RemoveEffect(CGameEffect* pEffect)
     {
         m_lEffects.DelIndex(m_lEffects.IndexOf(pEffect));
 
-        CGameObject* pCreator = g_pAppBase->m_pCampaign->GetGameObject(pEffect->m_oidCreator);
+        CGameObject* pCreator = g_pAppBase->GetCampaign()->GetGameObject(pEffect->m_oidCreator);
         if (pCreator && pCreator->GetCGameObject_Effects())
         {
             pCreator->GetCGameObject_Effects()->RemoveEffectTarget(m_pParent->GetId().m_nId);
@@ -413,7 +413,7 @@ void CGameObject_Effects::RemoveEffect(CGameEffect* pEffect)
 // PC 0x004E0800
 void CGameObject_Effects::RemoveEffectTarget(unsigned long oidTarget)
 {
-    CGameObject* pTarget = g_pAppBase->m_pCampaign->GetGameObject(CObjectId(oidTarget));
+    CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(oidTarget));
     if (pTarget && pTarget->GetCGameObject_Effects() && m_lEffectTargets.num > 0)
     {
         CExoArrayList<CGameEffect*>& lEffects = pTarget->GetCGameObject_Effects()->m_lEffects;
@@ -476,7 +476,7 @@ void CGameObject_Effects::UpdateEffectList(unsigned long nCalendarDay, unsigned 
         }
         else if (pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT || pEffect->GetDurationType() == CGameEffect::DURATION_TYPE_HEARTBEAT2)
         {
-            if (UpdateHeartbeatEffect(pEffect) && g_pAppBase->m_pAIMaster->OnEffectPulsed(m_pParent, pEffect) == CEffectListHandler::DELETE_EFFECT)
+            if (UpdateHeartbeatEffect(pEffect) && g_pAppBase->GetAIMaster()->OnEffectPulsed(m_pParent, pEffect) == CEffectListHandler::DELETE_EFFECT)
             {
                 RemoveEffect(pEffect);
             }
