@@ -1148,7 +1148,7 @@ void CConversation::SetPlayerReplyAnimation(unsigned long nReply)
     {
         g_pAppBase->GetCampaign()->GetPlayerCreature()->AsCCreature()->SetAnimation(ANIMATION_PROGRAMMERDEFAULTSPEAK, 1.0f, CONVERSATION_ANIMATION_FLAGS, 0.0f, NULL);
     }
-    else if (g_pAppBase->GetCampaign()->GetPlayerCreature()->AsCCreature()->GetCurrentAnimation() != nAnimation)
+    else if (g_pAppBase->GetCampaign()->GetPlayerCreature()->AsCCreature()->GetControllerAnimation() != nAnimation)
     {
         CAnimation cAnimation(0, CObjectId(0), ANIMATION_MODE_CONVERSATION);
         cAnimation.m_nDefaultAnimation = ANIMATION_PROGRAMMERDEFAULTSPEAK;

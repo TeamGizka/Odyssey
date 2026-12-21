@@ -484,7 +484,7 @@ public:
     int m_bChiModeEffect;                // +1308
     CAnimBase* m_pAnimBase;             // +1312
     CCreatureAppearance* m_pAppearance;            CCreatureAppearance* GetAppearance() { return m_pAppearance; } // +1316
-    CAnimationController m_cAnimationController; // +1320
+    CAnimationController m_cAnimationController; int GetControllerAnimation() { return m_cAnimationController.m_nCurrentAnimation; } // +1320
     unsigned long m_nAnimModFlags;       // +1328
     unsigned long m_nAnimGroupsToggled;  // +1332
     float m_fAnimModTimer;               // +1336

@@ -21,14 +21,14 @@ float DegToRad(float fDegrees)
 // PC 0x005C0320
 double fastsqrt(double fValue)
 {
-    double fOriginal = fValue;
+    double fRoot = fValue;
     double fHalf = 0.5 * fValue;
-    ((unsigned long*)&fValue)[1] = (0xBFCD4600 - ((unsigned long*)&fValue)[1]) >> 1;
-    fValue = fValue * (1.5 - fHalf * fValue * fValue);
-    fValue = fValue * (1.5 - fHalf * fValue * fValue);
-    fValue = fValue * (1.5 - fHalf * fValue * fValue);
-    fValue = fValue * (1.5 - fHalf * fValue * fValue);
-    return fOriginal * fValue;
+    ((unsigned long*)&fRoot)[1] = (0xBFCD4600 - ((unsigned long*)&fRoot)[1]) >> 1;
+    fRoot = fRoot * (1.5 - fHalf * fRoot * fRoot);
+    fRoot = fRoot * (1.5 - fHalf * fRoot * fRoot);
+    fRoot = fRoot * (1.5 - fHalf * fRoot * fRoot);
+    fRoot = fRoot * (1.5 - fHalf * fRoot * fRoot);
+    return fValue * fRoot;
 }
 // PC 0x005C0390
 double Round(float fValue, float fRoundTo)

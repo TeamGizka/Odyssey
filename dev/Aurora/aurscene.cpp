@@ -2892,7 +2892,8 @@ void Scene::AddFacesToBins(PartAABB* pAABB, const Vector& vOffset, List<List<Lis
     for (int i = 0; i < pNode->m_lFaces.m_nCount; i++)
     {
         MaxFace& face = pNode->m_lFaces.m_pList[i];
-        if (!AurGrassMaterialInUse(face.m_nSurfaceType))
+        bool bGrassInUse = AurGrassMaterialInUse(face.m_nSurfaceType);
+        if (!bGrassInUse)
             continue;
         vFirst = pNode->m_lVertices.m_pList[face.m_anVertexIndices[0]];
         vFirst = qOrientation * vFirst + vPosition;
@@ -4092,4 +4093,3 @@ CAurRoom* Scene::LoadRoom(CAurRoom* pRoom)
     }
     return pRoom;
 }
-

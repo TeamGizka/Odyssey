@@ -1334,14 +1334,16 @@ void CCutsceneCamera::LoadCameraWaypoint(CObjectId oidCameraWaypoint, float fTim
         pWaypoint->AsCCameraWaypoint();
         vDirection = pWaypoint->AsCCameraWaypoint()->m_cPositional.m_vOrientation;
         g_pExoSound->m_fMicDistance = pWaypoint->AsCCameraWaypoint()->m_fMicDistance;
-        MoveToPosition(pWaypoint->AsCCameraWaypoint()->m_cPositional.GetPosition(), 0.0f, fTime, FALSE, bSmooth);
+        CCameraWaypoint* pCameraWaypoint = pWaypoint->AsCCameraWaypoint();
+        MoveToPosition(pCameraWaypoint->m_cPositional.GetPosition(), 0.0f, fTime, FALSE, bSmooth);
         vDirection = normalize(vDirection);
         float fPitch = Pitch(vDirection) + 90.0f;
         SetOrientation(YawPitchRoll(Yaw(vDirection), fPitch, 0.0f), fTime, FALSE);
         float fFieldOfView = pWaypoint->AsCCameraWaypoint()->m_fFieldOfView;
         if (fFieldOfView != m_pCamera->GetViewAngle())
         {
-            SetZoom(pWaypoint->AsCCameraWaypoint()->m_fFieldOfView, fTime, FALSE, bSmooth);
+            CCameraWaypoint* pZoomWaypoint = pWaypoint->AsCCameraWaypoint();
+            SetZoom(pZoomWaypoint->m_fFieldOfView, fTime, FALSE, bSmooth);
         }
     }
     if (m_fShakePitch != 0.0f || m_fShakeYaw != 0.0f)
