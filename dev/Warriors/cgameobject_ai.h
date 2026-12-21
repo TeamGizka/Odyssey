@@ -182,7 +182,7 @@ public:
     void SetPlayerReplyEmotion(unsigned long nEmotion);
     void SetPlayerReplyAnimation(unsigned long nAnimation);
     BOOL StartConversation(unsigned long oidTarget, const CResRef& cDialog, int bPrivate, int bOneLiner);
-    BOOL StopConversation();
+    BOOL StopConversation(); void SetConversationAutoFace(BOOL bAutoFace) { if (m_pConversation) { m_pConversation->m_bAutoFace = bAutoFace; } else { m_bConversationAutoFace = bAutoFace; } } void SetConversationOwnerForCamera(unsigned long oidOwner) { if (m_pConversation) { m_pConversation->SetOwnerForCamera(oidOwner); } else { m_oidOwnerForCamera = oidOwner; } }
     BOOL RemoveObjectFromConversation(unsigned long oidObject);
     BOOL RunConversationOneLiner(const CExoString& sDialog, unsigned long oidTarget, int bPlayAnimation);
     void SetConversation(const CResRef& cDialog) { m_cConversation = cDialog; }

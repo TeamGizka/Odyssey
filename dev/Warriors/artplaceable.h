@@ -182,7 +182,7 @@ public:
     void CastSpell(int nSpellId, Vector vSourcePosition, CObjectId oidTarget, int nEffect, int nEffectParameter);
     CWalkToPoint* GetNearestWalkTo(Vector vPosition); BOOL LoadSurfaceMesh(const CResRef& cResRef); void HandleOnClick(); void HandleOnUse(); void AnimateCreature(CCreature* pCreature, int nUse); BOOL SameCombatArea(CArtPlaceable* pPlaceable); BOOL UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersect); BOOL GetDisableAutoUse();
     static void SpawnPowerUps(CAurObject* pObject, char* sEvent, void* pPlaceable, void* pUnused); static void AutoTransition(CAurObject* pObject, char* sEvent, void* pPlaceable, void* pUnused); CFSM& GetFSM() { return ((CResFSM*)m_pResArtPlaceable)->m_cFSM; }
-    void SetLocked(BOOL bLocked) { m_bLocked = bLocked; }
+    void SetLocked(BOOL bLocked) { m_bLocked = bLocked; } void SetTransparent(BOOL bTransparent) { m_bTransparent = bTransparent; }
     BOOL EvaluateLock(CObjectId oidOpener);
     BOOL IsAreaTransition();
     CObjectId GetOwner() { return m_oidOwner; }

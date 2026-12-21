@@ -11,15 +11,15 @@
 const int CEffectListHandler::STORE_EFFECT = 0;
 const int CEffectListHandler::DELETE_EFFECT = 1;
 const int CEffectListHandler::EFFECT_INVALIDEFFECT = 0;
-const int CEffectListHandler::EFFECT_AREAEFFECT = 1;
+const int CEffectListHandler::EFFECT_LINKEFFECTS = 1; const int CEffectListHandler::EFFECT_AREAEFFECT = 1;
 const int CEffectListHandler::EFFECT_ARMOR = 2;
 const int CEffectListHandler::EFFECT_DAMAGEOVERTIME = 3;
 const int CEffectListHandler::EFFECT_DEATH = 4;
 const int CEffectListHandler::EFFECT_DEBILITATION = 5;
 const int CEffectListHandler::EFFECT_EFFECTOVERTIME = 6;
-const int CEffectListHandler::EFFECT_KNOCKBACK = 8;
+const int CEffectListHandler::EFFECT_ABILITYINCREASE = 7; const int CEffectListHandler::EFFECT_ABILITYDECREASE = 8; const int CEffectListHandler::EFFECT_KNOCKBACK = 8;
 const int CEffectListHandler::EFFECT_EFFECT_ICON = 9;
-const int CEffectListHandler::EFFECT_RESURRECTION = 11;
+const int CEffectListHandler::EFFECT_MOVEMENTSPEEDINCREASE = 10; const int CEffectListHandler::EFFECT_MOVEMENTSPEEDDECREASE = 11; const int CEffectListHandler::EFFECT_RESURRECTION = 11;
 const int CEffectListHandler::EFFECT_STATBATTERY = 12;
 const int CEffectListHandler::EFFECT_STATMODIFY = 13;
 const int CEffectListHandler::EFFECT_STATTRANSFER = 14;

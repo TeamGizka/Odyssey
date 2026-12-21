@@ -154,12 +154,12 @@ public:
     int GetAppearanceType();
     int GetRank();
     int GetHeadType();
-    int GetAutoBalance();
+    int GetAutoBalance(); void SetCharm(int nCharm) { m_nCharm = nCharm; } void SetIntimidate(int nIntimidate) { m_nIntimidate = nIntimidate; } void SetIntuition(int nIntuition) { m_nIntuition = nIntuition; }
     static BOOL EnumWeapHooks(CAurPart*);
     void PlayLoopingSound(CSoundCue* pCue, const CExoString& sCue, unsigned long nFlags);
     const Vector& GetDecalTint();
-    void SetFavoredMove(unsigned short nFavoredMove) { m_nFavoredMove = nFavoredMove; }
-    void SetRecoveryTime(unsigned short nRecoveryTime) { m_nRecoveryTime = nRecoveryTime; }
+    void SetFavoredMove(unsigned short nFavoredMove) { m_nFavoredMove = nFavoredMove; } CCombatAnimation* GetCombatAnimation() { return m_pCombatAnimation; }
+    void SetRecoveryTime(unsigned short nRecoveryTime) { m_nRecoveryTime = nRecoveryTime; } void SetCombatTeam(unsigned short nCombatTeam) { m_nCombatTeam = nCombatTeam; }
     void SetMinimumHealth(int nMinimumHealth);
     void SetObtainPowerUp(BOOL bObtainPowerUp) { m_bObtainPowerUp = bObtainPowerUp; }
     void SetUseDefaultStyleAI(BOOL bUseDefaultStyleAI) { m_bUseDefaultStyleAI = bUseDefaultStyleAI; }

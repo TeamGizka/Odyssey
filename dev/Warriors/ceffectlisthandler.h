@@ -46,7 +46,7 @@ public:
     static const int EFFECT_DEATH;
     static const int EFFECT_DEBILITATION;
     static const int EFFECT_EFFECTOVERTIME;
-    static const int EFFECT_KNOCKBACK;
+    static const int EFFECT_KNOCKBACK; static const int EFFECT_ABILITYINCREASE; static const int EFFECT_ABILITYDECREASE; static const int EFFECT_MOVEMENTSPEEDINCREASE; static const int EFFECT_MOVEMENTSPEEDDECREASE; static const int EFFECT_LINKEFFECTS;
     static const int EFFECT_EFFECT_ICON;
     static const int EFFECT_RESURRECTION;
     static const int EFFECT_STATBATTERY;

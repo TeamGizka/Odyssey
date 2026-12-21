@@ -265,7 +265,7 @@ public:
     // PC 0x00479E70
     CExoString GetCameraTagReplies() { if (GetCGameObject_AI()) { return GetCGameObject_AI()->GetCameraTagReplies(); } return CExoString(""); }
     void SetConversationOwner(unsigned long oidOwner) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationOwner(oidOwner); } }
-    void StopConversation() { if (GetCGameObject_AI()) { GetCGameObject_AI()->StopConversation(); } }
+    void StopConversation() { if (GetCGameObject_AI()) { GetCGameObject_AI()->StopConversation(); } } void SetConversationAutoFace(BOOL bAutoFace) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationAutoFace(bAutoFace); } } void SetConversationOwnerForCamera(unsigned long oidOwner) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationOwnerForCamera(oidOwner); } }
     void SetConversationDelay(float fDelay, unsigned long oidSpeaker) { if (GetCGameObject_AI()) { GetCGameObject_AI()->SetConversationDelay(fDelay, oidSpeaker); } }
     // PC 0x0044CFC0
     BOOL SendConversationEntry(unsigned long nEntry, int bOneLiner) { if (GetCGameObject_AI()) { return GetCGameObject_AI()->SendConversationEntry(nEntry, bOneLiner); } return FALSE; }
