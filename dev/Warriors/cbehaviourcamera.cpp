@@ -223,9 +223,9 @@ void CCameraTrackFollower::GetCameraPointOnTrack(Vector* pPosition)
     Vector vCameraOnLine;
     Vector vToTarget;
     Vector vTargetOnLine;
-    float fMinDistance = m_pTrack->m_fReserved432;
+    float fMinDistance = m_pTrack->m_fTargetDistance;
     *pPosition = m_pCamera->GetPosition();
-    vCamera = *pPosition - m_pTrack->m_vReserved440;
+    vCamera = *pPosition - m_pTrack->m_vPathOffset;
     m_pTrack->ProjectPointToTrackLine(m_vTargetPosition, vTargetOnLine);
     m_pTrack->ProjectPointToTrackLine(vCamera, vCameraOnLine);
     vToTarget = vTargetOnLine - vCameraOnLine;
@@ -236,7 +236,7 @@ void CCameraTrackFollower::GetCameraPointOnTrack(Vector* pPosition)
         vCameraOnLine = vTargetOnLine - vToTarget * fMinDistance;
         m_pTrack->ProjectPointToTrackLine(vCameraOnLine, vCamera);
         m_pTrack->ProjectPointToCurve(vCamera, vCameraOnLine, FALSE);
-        *pPosition = vCamera + m_pTrack->m_vReserved440;
+        *pPosition = vCamera + m_pTrack->m_vPathOffset;
     }
 }
 
@@ -1006,13 +1006,13 @@ int CCameraTrackFollower::Control(float fTimeStep)
             m_vTargetPosition = vHook;
         }
         m_vTargetPosition.m_fZ += m_fTargetHeight;
-        if (m_pTrack->m_nReserved384 == 0)
+        if (m_pTrack->m_bStationary == 0)
         {
             Vector vPosition;
             GetCameraPointOnTrack(&vPosition);
             m_pCamera->SetPosition(vPosition);
         }
-        if (m_pTrack->m_nReserved388)
+        if (m_pTrack->m_nTargetType)
         {
             m_pTrack->ProjectPointToCurve(m_vTargetPosition, vProjected, FALSE);
             m_vTargetPosition = vProjected;
@@ -1064,7 +1064,7 @@ int CCameraTransition::Control(float fTimeStep)
     {
         float fBlend = GetBlendFactor(fTimeStep);
         Vector vPosition;
-        if (m_pTrack && m_pTrack->m_nReserved384 == 1)
+        if (m_pTrack && m_pTrack->m_bStationary == 1)
         {
             vPosition = m_pCamera->GetPosition() + m_vMove * fBlend;
         }
@@ -1078,12 +1078,12 @@ int CCameraTransition::Control(float fTimeStep)
             }
             vPosition = (vChange + m_vMove) * fBlend + m_pCamera->GetPosition();
         }
-        if (m_fElapsed >= m_fDuration && !(m_pTrack && m_pTrack->m_nReserved384 == 0))
+        if (m_fElapsed >= m_fDuration && !(m_pTrack && m_pTrack->m_bStationary == 0))
         {
             vPosition = m_vPosition;
         }
         m_pCamera->SetPosition(vPosition);
-        if (m_pTrack && m_pTrack->m_nReserved388)
+        if (m_pTrack && m_pTrack->m_nTargetType)
         {
             Vector vPoint = vTarget;
             vPoint.m_fZ += m_fTargetHeight;
@@ -1274,10 +1274,10 @@ void CCameraKingdom::Activate(CCameraParameters* pParameters, CAurObject* pCamer
     m_pObject = pCamera;
     AddDependency(m_pTarget);
     m_pParameters = pParameters;
-    m_fMinDistance = pParameters->m_fReserved24;
-    m_bFixedHeight = pParameters->m_nReserved36;
-    m_fDesiredDistance = pParameters->m_fReserved8;
-    m_fDesiredHeight = pParameters->m_fReserved12;
+    m_fMinDistance = pParameters->m_fMaxHeight;
+    m_bFixedHeight = pParameters->m_bGroundFollow;
+    m_fDesiredDistance = pParameters->m_fDistance;
+    m_fDesiredHeight = pParameters->m_fHeight;
     m_fDesiredHeight = m_fDesiredHeight < KINGDOM_CAMERA_MAX_HEIGHT ? m_fDesiredHeight : KINGDOM_CAMERA_MAX_HEIGHT;
     m_fTargetHeight = pParameters->m_fTargetHeight;
     m_fHeightOffset = 0.0f;
@@ -1350,7 +1350,7 @@ Vector CCameraTrackFollower::Activate(CCameraParameters* pParameters, CAurObject
         Vector vCamera = m_pCamera->GetPosition();
         m_pTrack->ComputeTrackDirection();
         m_pTrack->SetCurrentCurve(0);
-        if (m_pTrack->m_nReserved384 == 1)
+        if (m_pTrack->m_bStationary == 1)
         {
             m_pTrack->BezierGetPointOnCurve(0, 0.0f, &vPosition);
         }
@@ -1437,7 +1437,7 @@ void CCameraTransition::Activate(Vector vPosition, CCameraParameters* pParameter
     }
     if (m_pTrack)
     {
-        m_vPosition = m_pTrack->m_vReserved440 + m_vPosition;
+        m_vPosition = m_pTrack->m_vPathOffset + m_vPosition;
     }
     if (m_fDuration > 0.0f)
     {
@@ -1454,7 +1454,7 @@ void CCameraTransition::Activate(Vector vPosition, CCameraParameters* pParameter
         m_vTargetPosition = vTarget;
         m_vMove = m_vPosition - m_pCamera->GetPosition();
         m_vTargetMove = Vector(0.0f, 0.0f, 0.0f);
-        if (m_pTrack && m_pTrack->m_nReserved388)
+        if (m_pTrack && m_pTrack->m_nTargetType)
         {
             m_pTrack->ProjectPointToCurve(m_vTargetPosition, m_vTargetMove, FALSE);
             m_vTargetMove = m_vTargetMove - m_vTargetPosition;

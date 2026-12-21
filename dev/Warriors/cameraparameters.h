@@ -23,26 +23,26 @@ public:
         m_fTransitionTime = 0.0f;
         m_fTargetHeight = 0.0f;
         m_nBlendType = 0;
-        m_nReserved32 = 0;
-        m_nReserved36 = 1;
-        m_nReserved40 = 1;
+        m_nBlendOutType = 0;
+        m_bGroundFollow = 1;
+        m_bAllowFirstPerson = 1;
         m_fViewAngle = 60.0f;
-        m_fReserved12 = 2.0f;
-        m_fReserved8 = 4.0f;
-        m_fReserved24 = 3.0f;
+        m_fHeight = 2.0f;
+        m_fDistance = 4.0f;
+        m_fMaxHeight = 3.0f;
     }
 
     CBezierTrack* m_pBezierTrack;           // +0
     float m_fViewAngle;                  // +4, degrees
-    float m_fReserved8;                  // +8, not named yet
-    float m_fReserved12;                 // +12, not named yet
+    float m_fDistance;                  // +8, not named yet
+    float m_fHeight;                 // +12, not named yet
     float m_fTargetHeight;               // +16
     float m_fTransitionTime;             // +20, seconds
-    float m_fReserved24;                 // +24, not named yet
+    float m_fMaxHeight;                 // +24, not named yet
     int m_nBlendType;                    // +28, CAMERA_BLEND_
-    int m_nReserved32;                   // +32, not named yet
-    int m_nReserved36;                   // +36, not named yet
-    int m_nReserved40;                   // +40, not named yet
+    int m_nBlendOutType;                   // +32, not named yet
+    int m_bGroundFollow;                   // +36, not named yet
+    int m_bAllowFirstPerson;                   // +40, not named yet
 };
 
 #endif

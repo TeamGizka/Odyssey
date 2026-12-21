@@ -31,17 +31,17 @@ public:
     void ComputeTrackDirection();
 
     Vector m_vCurves[BEZIERTRACK_MAX_CURVES][BEZIERCURVE_NUM_POINTS];   // +0
-    int m_nReserved384;                     // +384, not named yet
-    int m_nReserved388;                     // +388, not named yet
+    int m_bStationary;                     // +384, not named yet
+    int m_nTargetType;                     // +388, not named yet
     Vector m_vTrackDirection;               // +392, from the first point to the last
     Vector m_vCurveDirection;               // +404, of the current curve
     int m_nNumCurves;                       // +416
     int m_nCurrentCurve;                    // +420
     float m_fCurveLength;                   // +424
     float m_fCurvePosition;                 // +428
-    float m_fReserved432;                   // +432, not named yet
-    float m_fReserved436;                   // +436, not named yet
-    Vector m_vReserved440;                  // +440, not named yet
+    float m_fTargetDistance;                   // +432, not named yet
+    float m_fTargetDistanceMin;                   // +436, not named yet
+    Vector m_vPathOffset;                  // +440, not named yet
 };
 
 #endif

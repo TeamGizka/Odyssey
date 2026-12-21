@@ -220,6 +220,7 @@ public:
 #define CUTSCENE_CAMERA_SET_ZOOM        0x00000800
 #define CUTSCENE_CAMERA_ORIENTATION     0x00001000
 #define CUTSCENE_CAMERA_ORBIT           0x00002000
+#define CUTSCENE_CAMERA_SMOOTH_PATH     0x00004000
 
 // How the camera turns to its target
 #define CUTSCENE_TRACK_LOOK_AT          0
@@ -238,8 +239,8 @@ public:
 struct CCutsceneMove
 {
     int m_bSmooth;                          // +0
-    float m_fTime;                          // +4
-    float m_fTimeLeft;                      // +8
+    float m_fTimeLeft;                      // +4
+    float m_fTime;                          // +8
     float m_fAcceleration;                  // +12, of a smooth move
     float m_fSpeed;                         // +16
     Vector m_vDestination;                  // +20
@@ -270,7 +271,7 @@ public:
     CCutsceneSmoothPath() { Reset(); }
 
     void Reset();
-    Vector Update(float fTimeStep);
+    Vector Update(float fTimeStep); BOOL IsFinished() { return m_fElapsed >= m_fTime; }
 
     CObjectId m_oidWaypoints[MAX_SMOOTH_PATH_WAYPOINTS]; // +0
     int m_nNumWaypoints;                    // +32
@@ -336,7 +337,7 @@ public:
     float GetUnitPlaneLength(unsigned char nEmphasis);
     float GetShotFraction(unsigned char nShotLength);
     float GetShotScale(unsigned char nShotLength);
-    void PrintDialogShotDebug(CGameObject* pSpeaker, CGameObject* pListener, unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, int nMode, int nSide);
+    void PrintDialogShotDebug(CGameObject* pSpeaker, CGameObject* pListener, unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, int bReactive, Vector& vTarget);
     void SetPseudoRandomParametersAlternate(unsigned char& nShotType, unsigned char& nShotLength, unsigned char& nEmphasis, float fDistance, float fHeight, CGameObject* pSpeaker, float fHeadHeight, int bNewConversation, CGameObject* pListener);
     int CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit, CGameObject* pSpeaker, CGameObject* pListener, CObjectId oidTarget);
     BOOL ValidateShot(const Vector& vPosition, const Vector& vTarget, CGameObject* pSpeaker, CGameObject* pListener, int nMode, unsigned int nCheck);
@@ -405,10 +406,10 @@ public:
     int m_nCameraMode;                      // +448
     CObjectId m_oidSpeaker;                 // +452
     CObjectId m_oidListener;                // +456
-    CObjectId m_oidReserved460;             // +460, not named yet
-    CObjectId m_oidReserved464;             // +464, not named yet
-    Vector m_vReserved468;                  // +468, not named yet
-    Vector m_vReserved480;                  // +480, not named yet
+    CObjectId m_oidAxisSpeaker;             // +460, the two the axis was taken from
+    CObjectId m_oidAxisListener;             // +464
+    Vector m_vSpeakerPosition;                  // +468, the two at the last shot
+    Vector m_vListenerPosition;                  // +480
     int m_nRandomSeed;                      // +492
     int m_nPauseCount;                      // +496, the moves the conversation waits for
     unsigned int m_nPauseState;             // +500, their flags
@@ -417,15 +418,15 @@ public:
     unsigned char m_nLastShotType;          // +512
     unsigned char m_nLastShotLength;        // +513
     unsigned char m_nLastEmphasis;          // +514
-    int m_nReserved516;                     // +516, not named yet
-    int m_nReserved520;                     // +520, not named yet
-    int m_nReserved524;                     // +524, not named yet
+    int m_bLastReactive;                     // +516, the last shot showed the listener
+    int m_nRepeatedShots;                     // +520, times the last shot was kept
+    int m_nShotSide;                     // +524, side of the axis, 1 or 2
     int m_nDialogSide;                      // +528
-    CObjectId m_oidReserved532;             // +532, not named yet
-    Vector m_vReserved536;                  // +536, not named yet
+    CObjectId m_oidSideSpeaker;             // +532, the speaker the side was chosen for
+    Vector m_vShotAxis;                  // +536, from the speaker to the listener
     Vector m_vCurrentTarget;                // +548
     int m_bTargetValid;                     // +560
-    int m_nReserved564;                     // +564, not named yet
+    int m_bFallbackShot;                     // +564, a plain shot replaces a blocked one
     Vector m_vStartPosition;                // +568
     Quaternion m_qStartPose;                // +580
     CCutsceneSmoothPath m_cSmoothPath;      // +596

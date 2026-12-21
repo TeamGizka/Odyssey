@@ -8,10 +8,12 @@
 #include <float.h>
 #include <math.h>
 #include <stdlib.h>
+#include <windows.h>
 #include "exobase.h"
 #include "../Math3D/math3d.h"
 #include "../Aurora/aurora.h"
 #include "../Aurora/aurcamera.h"
+#include "../Aurora/aurscene.h"
 #include "../Aurora/partcollision.h"
 #include "../exosound/exosound.h"
 #include "cbehaviourcamera.h"
@@ -25,6 +27,11 @@
 #include "cgameobject_ai.h"
 #include "cplayercreature.h"
 #include "croom.h"
+#include "cguimanager.h"
+#include "cgui.h"
+#include "Lti/RenderSystem.h"
+
+extern int WindowActive;
 
 // The size of a head where the model has no collision part for it
 #define CUTSCENE_HEAD_RADIUS            0.15f
@@ -42,6 +49,9 @@
 #define CDTREE_PART_HEAD                10
 
 #define CUTSCENE_RANDOM_SEED            15221
+
+#define DIALOG_SHOT_AXIS_LENGTH         1.4f
+#define DIALOG_SHOT_HALF_ANGLE          0.39269908169872414     // half of 45 degrees
 
 #define MICROSECONDS_PER_SECOND         1000000
 
@@ -357,7 +367,7 @@ float CCutsceneCamera::GetShotScale(unsigned char nShotLength)
 }
 
 // PC 0x00419260
-void CCutsceneCamera::PrintDialogShotDebug(CGameObject* pSpeaker, CGameObject* pListener, unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, int nMode, int nSide)
+void CCutsceneCamera::PrintDialogShotDebug(CGameObject* pSpeaker, CGameObject* pListener, unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, int bReactive, Vector& vTarget)
 {
     CExoString sShotType;
     CExoString sShotLength;
@@ -493,13 +503,13 @@ void CCutsceneCamera::Reset(CAurObject* pCamera, CObjectId oidOwner)
     m_nLastShotType = CUTSCENE_SHOT_NONE;
     m_nLastShotLength = CUTSCENE_SHOT_NONE;
     m_nLastEmphasis = CUTSCENE_SHOT_NONE;
-    m_nReserved516 = 0;
+    m_bLastReactive = 0;
     m_oidSpeaker = CObjectId::INVALID_OID;
     m_oidListener = CObjectId::INVALID_OID;
-    m_nReserved520 = 0;
-    m_nReserved524 = 0;
+    m_nRepeatedShots = 0;
+    m_nShotSide = 0;
     m_nDialogSide = 0;
-    m_oidReserved532 = CObjectId::INVALID_OID;
+    m_oidSideSpeaker = CObjectId::INVALID_OID;
     m_fTargetOffset = 0.0f;
     m_nTrackStyle = CUTSCENE_TRACK_LOOK_AT;
     m_cTruck.m_bSmooth = FALSE;
@@ -648,8 +658,8 @@ void CCutsceneCamera::MoveToPosition(Vector vPosition, float fOffset, float fTim
         m_cMove.m_bSmooth = bSmooth;
         m_cMove.m_vDestination = vPosition;
         m_cMove.m_vStart = m_pCamera->GetPosition();
-        m_cMove.m_fTime = fTime;
         m_cMove.m_fTimeLeft = fTime;
+        m_cMove.m_fTime = fTime;
         if (!m_cMove.m_bSmooth)
         {
             m_cMove.m_fAcceleration = 0.0f;
@@ -684,8 +694,8 @@ bool CCutsceneCamera::MoveToObject(CObjectId oidTarget, float fOffset, float fTi
         {
             float fDistance = magnitude(m_pCamera->GetPosition() - m_vTargetPosition);
             m_cMove.m_bSmooth = bSmooth;
-            m_cMove.m_fTime = fTime;
             m_cMove.m_fTimeLeft = fTime;
+            m_cMove.m_fTime = fTime;
             m_cMove.m_vDestination = m_vTargetPosition;
             m_cMove.m_vStart = m_pCamera->GetPosition();
             if (!m_cMove.m_bSmooth)
@@ -746,8 +756,8 @@ void CCutsceneCamera::Truck(float fDistance, float fTime, int bPauseConversation
         m_cTruck.m_vDestination = vPosition;
         m_cTruck.m_bSmooth = bSmooth;
         m_cTruck.m_vStart = m_pCamera->GetPosition();
-        m_cTruck.m_fTime = fTime;
         m_cTruck.m_fTimeLeft = fTime;
+        m_cTruck.m_fTime = fTime;
         if (!m_cTruck.m_bSmooth)
         {
             m_cTruck.m_fAcceleration = 0.0f;
@@ -782,8 +792,8 @@ void CCutsceneCamera::Dolly(float fDistance, float fTime, int bPauseConversation
         m_cDolly.m_vDestination = vPosition;
         m_cDolly.m_bSmooth = bSmooth;
         m_cDolly.m_vStart = m_pCamera->GetPosition();
-        m_cDolly.m_fTime = fTime;
         m_cDolly.m_fTimeLeft = fTime;
+        m_cDolly.m_fTime = fTime;
         if (!m_cDolly.m_bSmooth)
         {
             m_cDolly.m_fAcceleration = 0.0f;
@@ -818,8 +828,8 @@ void CCutsceneCamera::Boom(float fDistance, float fTime, int bPauseConversation,
         m_cBoom.m_vDestination = vPosition;
         m_cBoom.m_bSmooth = bSmooth;
         m_cBoom.m_vStart = m_pCamera->GetPosition();
-        m_cBoom.m_fTime = fTime;
         m_cBoom.m_fTimeLeft = fTime;
+        m_cBoom.m_fTime = fTime;
         if (!m_cBoom.m_bSmooth)
         {
             m_cBoom.m_fAcceleration = 0.0f;
@@ -1271,18 +1281,18 @@ CCutsceneCamera::CCutsceneCamera(CAurObject* pCamera, CObjectId oidOwner)
     m_nLastShotType = CUTSCENE_SHOT_NONE;
     m_nLastShotLength = CUTSCENE_SHOT_NONE;
     m_nLastEmphasis = CUTSCENE_SHOT_NONE;
-    m_nReserved516 = 0;
+    m_bLastReactive = 0;
     m_oidSpeaker = CObjectId::INVALID_OID;
     m_oidListener = CObjectId::INVALID_OID;
     m_bPanRelative = TRUE;
     m_bTargetValid = FALSE;
-    m_nReserved520 = 0;
-    m_nReserved524 = 0;
+    m_nRepeatedShots = 0;
+    m_nShotSide = 0;
     m_nDialogSide = 0;
-    m_oidReserved532 = CObjectId::INVALID_OID;
+    m_oidSideSpeaker = CObjectId::INVALID_OID;
     m_fTargetOffset = 0.0f;
     m_nTrackStyle = CUTSCENE_TRACK_LOOK_AT;
-    m_nReserved564 = 0;
+    m_bFallbackShot = 0;
     m_vStartPosition = m_pCamera->GetPosition();
     m_qStartPose = m_pCamera->GetOrientation();
 }
@@ -1342,9 +1352,9 @@ void CCutsceneCamera::LoadCameraWaypoint(CObjectId oidCameraWaypoint, float fTim
         Pan(-m_fShakeYaw, 0.0f, FALSE, TRUE, FALSE);
         Tilt(m_fShakePitch, 0.0f, FALSE, FALSE);
     }
-    m_nReserved524 = 0;
+    m_nShotSide = 0;
     m_nDialogSide = 0;
-    m_oidReserved532 = CObjectId::INVALID_OID;
+    m_oidSideSpeaker = CObjectId::INVALID_OID;
 }
 
 // PC 0x0041C310
@@ -1382,6 +1392,640 @@ void CCutsceneCommandQueue::Update()
     }
 }
 
-// TODO 0x0041C4F0 CCutsceneCamera::DialogShotCamera(unsigned char, unsigned char, unsigned char, float, int, CObjectId, CObjectId, int, int)
+// PC 0x0041C4F0
+int CCutsceneCamera::DialogShotCamera(unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, int bReactive, CObjectId oidSpeaker, CObjectId oidListener, int bAnimated, int nSide)
+{
+    int bReversed = FALSE;
+    int bNewConversation = FALSE;
+    int bSameObject = FALSE;
+    int bShotGiven = FALSE;
+    if (nShotType != CUTSCENE_SHOT_NONE)
+    {
+        bShotGiven = TRUE;
+    }
+    m_pOwner = g_pAppBase->GetCampaign()->GetGameObject(CObjectId(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetConversationOwner()));
+    if (m_pOwner == NULL && oidSpeaker == CObjectId::INVALID_OID && oidListener == CObjectId::INVALID_OID)
+    {
+        return FALSE;
+    }
+    Stop();
 
-// TODO 0x0041D690 CCutsceneCamera::Control(float)
+    // The two who talk, and which of them the shot shows
+    CObjectId oidFirst = oidSpeaker;
+    CObjectId oidSecond = oidListener;
+    if (oidSpeaker == CObjectId::INVALID_OID)
+    {
+        oidFirst = CObjectId(m_pOwner->GetCGameObject_AI()->GetConversationSpeaker());
+    }
+    if (oidListener == CObjectId::INVALID_OID)
+    {
+        oidSecond = CObjectId(m_pOwner->GetCGameObject_AI()->GetConversationListener());
+    }
+    CGameObject* pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidFirst);
+    CGameObject* pListener = g_pAppBase->GetCampaign()->GetGameObject(oidSecond);
+    if (oidFirst == oidSecond)
+    {
+        bSameObject = TRUE;
+    }
+    if (pSpeaker == NULL || pListener == NULL)
+    {
+        return FALSE;
+    }
+    if (m_oidSpeaker == CObjectId::INVALID_OID && m_oidListener == CObjectId::INVALID_OID)
+    {
+        bNewConversation = TRUE;
+    }
+    SetPseudoRandomParametersAlternate(nShotType, nShotLength, nEmphasis, magnitude(pSpeaker->GetCGameObject_Positional()->GetPosition() - pListener->GetCGameObject_Positional()->GetPosition()),
+        fabs(pSpeaker->GetCGameObject_Positional()->GetPosition().m_fZ - pListener->GetCGameObject_Positional()->GetPosition().m_fZ), pSpeaker,
+        fabs(GetHeadPosition(pSpeaker, bAnimated).m_fZ - GetHeadPosition(pListener, bAnimated).m_fZ), bNewConversation, pListener);
+    if (nShotType == 1)
+    {
+        bReactive = !bReactive;
+    }
+    if (!bReactive)
+    {
+        pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidFirst);
+        pListener = g_pAppBase->GetCampaign()->GetGameObject(oidSecond);
+    }
+    else
+    {
+        pSpeaker = g_pAppBase->GetCampaign()->GetGameObject(oidSecond);
+        pListener = g_pAppBase->GetCampaign()->GetGameObject(oidFirst);
+    }
+
+    // The axis of the shots stays while the same two talk
+    Vector vUp(0.0f, 0.0f, 0.0f);
+    Vector vAxis(0.0f, 0.0f, 0.0f);
+    CGameObject* pLastSpeaker = g_pAppBase->GetCampaign()->GetGameObject(m_oidSpeaker);
+    CGameObject* pLastListener = g_pAppBase->GetCampaign()->GetGameObject(m_oidListener);
+    CGameObject* pAxisSpeaker = g_pAppBase->GetCampaign()->GetGameObject(m_oidAxisSpeaker);
+    CGameObject* pAxisListener = g_pAppBase->GetCampaign()->GetGameObject(m_oidAxisListener);
+    if ((pSpeaker == pLastSpeaker || pSpeaker == pLastListener) && (pListener == pLastSpeaker || pListener == pLastListener) && !bSameObject)
+    {
+        if ((!((pSpeaker == pLastListener && pListener == pLastSpeaker) || bReactive || m_bLastReactive || m_nRepeatedShots >= 2) || (m_nLastShotType == 0 && nShotType == 0)) && !bShotGiven)
+        {
+            if ((pSpeaker == pLastSpeaker && pListener == pLastListener) || (pSpeaker == pLastListener && pListener == pLastSpeaker && m_nLastShotType == 0 && nShotType == 0))
+            {
+                m_pCamera->SetPosition(m_vStartPosition);
+                m_pCamera->SetOrientation(m_qStartPose);
+                m_nRepeatedShots++;
+                return TRUE;
+            }
+        }
+        else
+        {
+            if (pAxisListener == NULL && pAxisSpeaker == NULL)
+            {
+                vAxis = m_vShotAxis;
+            }
+            else
+            {
+                vAxis = pAxisListener->GetCGameObject_Positional()->GetPosition() - pAxisSpeaker->GetCGameObject_Positional()->GetPosition();
+            }
+            m_nRepeatedShots = 0;
+        }
+        if (pAxisSpeaker != pSpeaker)
+        {
+            bReversed = TRUE;
+        }
+    }
+    else
+    {
+        if (bSameObject)
+        {
+            if (pSpeaker->GetPositional())
+            {
+                const Vector& vPosition = pSpeaker->GetCGameObject_Positional()->GetPosition();
+                vAxis = normalize(pSpeaker->GetCGameObject_Positional()->GetOrientation()) * DIALOG_SHOT_AXIS_LENGTH + pSpeaker->GetCGameObject_Positional()->GetPosition() - vPosition;
+            }
+        }
+        else
+        {
+            vAxis = pListener->GetCGameObject_Positional()->GetPosition() - pSpeaker->GetCGameObject_Positional()->GetPosition();
+        }
+        m_vShotAxis = vAxis;
+        m_oidAxisSpeaker = pSpeaker->m_oidSelf;
+        m_oidAxisListener = pListener->m_oidSelf;
+        m_nRepeatedShots = 0;
+        if (m_nLastShotType != 3)
+        {
+            m_nShotSide = 0;
+            m_nDialogSide = 0;
+        }
+    }
+
+    // What the shot shows lies between the body and the head
+    vUp = Vector(0.0f, 0.0f, 1.0f);
+    Vector vSide = cross(vAxis, vUp) / magnitude(cross(vAxis, vUp));
+    float fFraction = GetShotFraction(nShotLength);
+    Vector vTarget = GetBodyPosition(pSpeaker, bAnimated) * fFraction + GetHeadPosition(pSpeaker, bAnimated) * (1.0f - fFraction);
+    float fRadius = GetBodyRadius(pSpeaker) * fFraction + GetHeadRadius(pSpeaker) * (1.0f - fFraction);
+    float fPlaneLength = GetUnitPlaneLength(nEmphasis);
+    float fEmphasisAngle = GetEmphasisAngle(nEmphasis);
+    float fScale = GetShotScale(nShotLength);
+    float fDistance = -(fPlaneLength * fRadius / ((float)tan(DIALOG_SHOT_HALF_ANGLE) * fScale));
+    Vector vRight = cross(normalize(vAxis) * DIALOG_SHOT_AXIS_LENGTH, Vector(0.0f, 0.0f, fDistance));
+    Vector vLeft = cross(normalize(-vAxis) * DIALOG_SHOT_AXIS_LENGTH, Vector(0.0f, 0.0f, fDistance));
+
+    // The side of the axis the camera is on
+    if (m_nShotSide == 0 && nSide == 0)
+    {
+        float fRightDistance = fastmag(vTarget + vSide - m_pCamera->GetPosition());
+        float fLeftDistance = fastmag(-vSide + vTarget - m_pCamera->GetPosition());
+        CExoString sSide;
+        if (fRightDistance < fLeftDistance)
+        {
+            m_nShotSide = 1;
+        }
+        else
+        {
+            m_nShotSide = 2;
+        }
+        m_oidSideSpeaker = pSpeaker->m_oidSelf;
+    }
+    else if (nSide != 0)
+    {
+        m_nShotSide = nSide;
+    }
+    if (m_oidSideSpeaker == pSpeaker->m_oidSelf && m_nShotSide != 0)
+    {
+        m_nDialogSide = m_nShotSide == 2 ? 2 : 1;
+    }
+    else
+    {
+        m_nDialogSide = m_nShotSide == 2 ? 1 : 2;
+    }
+    Vector vOffset;
+    if (m_nShotSide == 1)
+    {
+        vAxis = -vAxis;
+        vOffset = vLeft;
+        bReversed = bReversed != TRUE;
+    }
+    else
+    {
+        vOffset = vRight;
+    }
+
+    float fAngle;
+    int nType = nShotType;
+    switch (nType)
+    {
+    case 1:
+        fAngle = 55.0f;
+        break;
+    case 3:
+        fAngle = -90.0f;
+        break;
+    case 2:
+        fAngle = -72.0f;
+        break;
+    case 0:
+    case 4:
+        fAngle = 0.0f;
+        break;
+    default:
+        fAngle = -45.0f;
+        break;
+    }
+    if (bReversed)
+    {
+        fAngle = -fAngle;
+    }
+    float fPan = -fEmphasisAngle;
+    if (bReversed)
+    {
+        fPan = -fPan;
+    }
+    float fHalfAngle = fAngle * DEG_TO_RAD * 0.5f;
+    float fSin = sin(fHalfAngle);
+    vOffset = Quaternion(cos(fHalfAngle), vUp.m_fX * fSin, vUp.m_fY * fSin, vUp.m_fZ * fSin) * vOffset;
+    if (nShotType == 0)
+    {
+        if (nShotLength < 3)
+        {
+            vOffset = vSide * magnitude(vAxis) * 1.5f;
+        }
+        else
+        {
+            vOffset = vSide * magnitude(vAxis) * 2.0f;
+        }
+        if (m_nShotSide == 2)
+        {
+            vOffset = -vOffset;
+        }
+        if (bReversed)
+        {
+            vTarget = vTarget - vAxis * 0.5f;
+        }
+        else
+        {
+            vTarget = vTarget + vAxis * 0.5f;
+        }
+    }
+
+    m_pCamera->SetPosition(vOffset + vTarget);
+    Boom(fHeight, 0.0f, FALSE, FALSE);
+    TargetPosition(vTarget, 0.0f, FALSE);
+    ClearTarget(TRUE);
+    Pan(-fPan, 0.0f, FALSE, FALSE, FALSE);
+
+    // A shot something stands in is replaced once by a plain one
+    BOOL bClear = ValidateShot(vOffset + vTarget, vTarget, pSpeaker, pListener, bAnimated, nType);
+    if (!bClear)
+    {
+        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("DialogShot LOS not clear! Choosing fallback shot.");
+    }
+    if (!bClear && !m_bFallbackShot)
+    {
+        m_bFallbackShot = TRUE;
+        DialogShotCamera(2, 2, 1, 0.0f, FALSE, CObjectId::INVALID_OID, CObjectId::INVALID_OID, FALSE, 0);
+        g_pExoBase->GetExoDebug()->m_sLogDirectory.DummyFormat("CBehaviorCutsceneCamera::DialogShot Fallback shot used.\n");
+    }
+    else
+    {
+        m_bFallbackShot = FALSE;
+    }
+
+    m_oidSpeaker = pSpeaker->m_oidSelf;
+    m_oidListener = pListener->m_oidSelf;
+    m_vSpeakerPosition = pSpeaker->GetCGameObject_Positional()->GetPosition();
+    m_vListenerPosition = pListener->GetCGameObject_Positional()->GetPosition();
+    m_nLastShotType = nShotType;
+    m_nLastShotLength = nShotLength;
+    m_nLastEmphasis = nEmphasis;
+    m_bLastReactive = bReactive;
+    m_vStartPosition = m_pCamera->GetPosition();
+    m_qStartPose = m_pCamera->GetOrientation();
+    PrintDialogShotDebug(pSpeaker, pListener, nShotType, nShotLength, nEmphasis, fHeight, bReactive, vTarget);
+    return bClear;
+}
+
+// PC 0x0041D690
+int CCutsceneCamera::Control(float fTimeStep)
+{
+    Vector vMove(0.0f, 0.0f, 0.0f);
+    if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_INPUT_PANIC))
+    {
+        return 0;
+    }
+    if ((!g_pAppBase->IsPaused() || g_pAppBase->m_bCombatPaused) && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION) &&
+        !g_pAppBase->GetGuiManager()->GetPanel(PANEL_IN_GAME_LOOP) && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_STYLE_SELECT_QUICK) && !g_pAppBase->GetGuiManager()->GetPanel(PANEL_RESERVED20) &&
+        !g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_SPECIAL_SELECT))
+    {
+        CGuiManager::m_MouseInfo.HideMouseCursor();
+        if (WindowActive && RenderSystem::pCurDev->m_cPresent.Windowed)
+        {
+            SetCursorPos(RenderSystem::r_settings.m_nWidth / 2, RenderSystem::r_settings.m_nHeight / 2);
+        }
+    }
+
+    // The shake of the last frame is taken back
+    if (m_fShakePitch != 0.0f || m_fShakeYaw != 0.0f)
+    {
+        Pan(m_fShakeYaw, 0.0f, FALSE, TRUE, FALSE);
+        Tilt(-m_fShakePitch, 0.0f, FALSE, FALSE);
+    }
+
+    if ((m_nState & CUTSCENE_CAMERA_MOVE) || (m_nState & CUTSCENE_CAMERA_MOVE_TO_OBJECT))
+    {
+        m_cMove.m_fTimeLeft -= fTimeStep;
+        if (m_cMove.m_fTimeLeft <= 0.0f)
+        {
+            if (m_nState & CUTSCENE_CAMERA_MOVE)
+            {
+                SetPauseConversationStateOff(CUTSCENE_CAMERA_MOVE);
+                ClearState(CUTSCENE_CAMERA_MOVE);
+                m_cMove.m_fTimeLeft = 0.0f;
+            }
+            else
+            {
+                SetPauseConversationStateOff(CUTSCENE_CAMERA_MOVE_TO_OBJECT);
+                ClearState(CUTSCENE_CAMERA_MOVE_TO_OBJECT);
+                m_cMove.m_fTimeLeft = 0.0f;
+            }
+        }
+        else
+        {
+            if (m_cMove.m_bSmooth)
+            {
+                if (m_cMove.m_fTimeLeft < m_cMove.m_fTime * 0.5f)
+                {
+                    m_cMove.m_fSpeed -= fTimeStep * m_cMove.m_fAcceleration;
+                }
+                else
+                {
+                    m_cMove.m_fSpeed += fTimeStep * m_cMove.m_fAcceleration;
+                }
+            }
+            vMove += normalize(m_cMove.m_vDestination - m_cMove.m_vStart) * m_cMove.m_fSpeed;
+        }
+    }
+    if (m_nState & CUTSCENE_CAMERA_TRUCK)
+    {
+        m_cTruck.m_fTimeLeft -= fTimeStep;
+        if (m_cTruck.m_fTimeLeft <= 0.0f)
+        {
+            SetPauseConversationStateOff(CUTSCENE_CAMERA_TRUCK);
+            m_cTruck.m_fTimeLeft = 0.0f;
+            m_cTruck.m_fSpeed = 0.0f;
+            m_cTruck.m_bSmooth = FALSE;
+            ClearState(CUTSCENE_CAMERA_TRUCK);
+        }
+        else
+        {
+            if (m_cTruck.m_bSmooth)
+            {
+                if (m_cTruck.m_fTimeLeft < m_cTruck.m_fTime * 0.5f)
+                {
+                    m_cTruck.m_fSpeed -= fTimeStep * m_cTruck.m_fAcceleration;
+                }
+                else
+                {
+                    m_cTruck.m_fSpeed += fTimeStep * m_cTruck.m_fAcceleration;
+                }
+            }
+            vMove += normalize(m_cTruck.m_vDestination - m_cTruck.m_vStart) * m_cTruck.m_fSpeed;
+        }
+    }
+    if (m_nState & CUTSCENE_CAMERA_DOLLY)
+    {
+        m_cDolly.m_fTimeLeft -= fTimeStep;
+        if (m_cDolly.m_fTimeLeft <= 0.0f)
+        {
+            SetPauseConversationStateOff(CUTSCENE_CAMERA_DOLLY);
+            m_cDolly.m_fTimeLeft = 0.0f;
+            m_cDolly.m_fSpeed = 0.0f;
+            m_cDolly.m_bSmooth = FALSE;
+            ClearState(CUTSCENE_CAMERA_DOLLY);
+        }
+        else
+        {
+            if (m_cDolly.m_bSmooth)
+            {
+                if (m_cDolly.m_fTimeLeft < m_cDolly.m_fTime * 0.5f)
+                {
+                    m_cDolly.m_fSpeed -= fTimeStep * m_cDolly.m_fAcceleration;
+                }
+                else
+                {
+                    m_cDolly.m_fSpeed += fTimeStep * m_cDolly.m_fAcceleration;
+                }
+            }
+            vMove += normalize(m_cDolly.m_vDestination - m_cDolly.m_vStart) * m_cDolly.m_fSpeed;
+        }
+    }
+    if (m_nState & CUTSCENE_CAMERA_BOOM)
+    {
+        m_cBoom.m_fTimeLeft -= fTimeStep;
+        if (m_cBoom.m_fTimeLeft <= 0.0f)
+        {
+            SetPauseConversationStateOff(CUTSCENE_CAMERA_BOOM);
+            m_cBoom.m_fTimeLeft = 0.0f;
+            m_cBoom.m_fSpeed = 0.0f;
+            m_cBoom.m_bSmooth = FALSE;
+            ClearState(CUTSCENE_CAMERA_BOOM);
+        }
+        else
+        {
+            if (m_cBoom.m_bSmooth)
+            {
+                if (m_cBoom.m_fTimeLeft < m_cBoom.m_fTime * 0.5f)
+                {
+                    m_cBoom.m_fSpeed -= fTimeStep * m_cBoom.m_fAcceleration;
+                }
+                else
+                {
+                    m_cBoom.m_fSpeed += fTimeStep * m_cBoom.m_fAcceleration;
+                }
+            }
+            vMove += normalize(m_cBoom.m_vDestination - m_cBoom.m_vStart) * m_cBoom.m_fSpeed;
+        }
+    }
+    if (m_nState & CUTSCENE_CAMERA_ORBIT)
+    {
+        vMove += m_vOrbitDirection;
+        OrbitPosition(m_vOrbitCenter, m_fOrbitSpeed);
+    }
+    if (m_nState & CUTSCENE_CAMERA_SMOOTH_PATH)
+    {
+        if (!m_cSmoothPath.IsFinished())
+        {
+            m_pCamera->SetPosition(m_cSmoothPath.Update(fTimeStep));
+        }
+        else
+        {
+            m_cSmoothPath.Reset();
+            ClearState(CUTSCENE_CAMERA_SMOOTH_PATH);
+        }
+    }
+    vMove *= fTimeStep;
+    if (!(m_nState & CUTSCENE_CAMERA_SMOOTH_PATH))
+    {
+        m_pCamera->SetPosition(vMove + m_pCamera->GetPosition());
+    }
+
+    // The rooms around the target, or around the object nearest to the camera, are drawn
+    if (m_bTargetValid)
+    {
+        m_vCurrentTarget.m_fZ = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(m_vCurrentTarget, FALSE, FALSE);
+        m_pCamera->AsCAurObject()->GetScene()->SetSceneFocus(m_vCurrentTarget);
+    }
+    else
+    {
+        Vector vCamera = m_pCamera->GetPosition();
+        Vector vFocus = m_pCamera->AsCAurObject()->GetScene()->GetClosestVisibleObjectToObject(m_pCamera->AsCAurObject())->GetPosition();
+        m_pCamera->AsCAurObject()->GetScene()->SetSceneFocus(vFocus);
+    }
+
+    if (m_nState & CUTSCENE_CAMERA_PAN)
+    {
+        m_fPanTimeLeft -= fTimeStep;
+        if (m_fPanTimeLeft <= 0.0f)
+        {
+            SetPauseConversationStateOff(CUTSCENE_CAMERA_PAN);
+            m_fPanSpeed = 0.0f;
+            m_fPanTimeLeft = 0.0f;
+            m_bPanRelative = TRUE;
+            m_bPanSmooth = FALSE;
+            ClearState(CUTSCENE_CAMERA_PAN);
+        }
+        else
+        {
+            Quaternion qPan;
+            if (m_bPanRelative)
+            {
+                qPan = m_pCamera->GetOrientation();
+            }
+            else
+            {
+                qPan = YawPitchRoll(0.0f, 90.0f, 0.0f);
+            }
+            if (!m_bPanSmooth)
+            {
+                m_fPanTurned = m_fPanSpeed;
+            }
+            else if (m_fPanTime * 0.5f > m_fPanTimeLeft)
+            {
+                m_fPanTurned -= fTimeStep * m_fPanAcceleration;
+            }
+            else
+            {
+                m_fPanTurned += fTimeStep * m_fPanAcceleration;
+            }
+            m_pCamera->SetOrientation(LocalYawPitchRoll(qPan, fTimeStep * m_fPanTurned, 0.0f, 0.0f) * m_pCamera->GetOrientation());
+        }
+    }
+    if (m_nState & CUTSCENE_CAMERA_TILT)
+    {
+        m_cTilt.m_fTimeLeft -= fTimeStep;
+        if (m_cTilt.m_fTimeLeft <= 0.0f)
+        {
+            SetPauseConversationStateOff(CUTSCENE_CAMERA_TILT);
+            m_cTilt.m_fSpeed = 0.0f;
+            m_cTilt.m_fTimeLeft = 0.0f;
+            m_cTilt.m_bSmooth = FALSE;
+            ClearState(CUTSCENE_CAMERA_TILT);
+        }
+        else
+        {
+            Quaternion qCamera;
+            qCamera = m_pCamera->GetOrientation();
+            if (!m_cTilt.m_bSmooth)
+            {
+                m_cTilt.m_fTurned = m_cTilt.m_fSpeed;
+            }
+            else if (m_cTilt.m_fTime * 0.5f > m_cTilt.m_fTimeLeft)
+            {
+                m_cTilt.m_fTurned -= fTimeStep * m_cTilt.m_fAcceleration;
+            }
+            else
+            {
+                m_cTilt.m_fTurned += fTimeStep * m_cTilt.m_fAcceleration;
+            }
+            m_pCamera->SetOrientation(qCamera * LocalYawPitchRoll(qCamera, 0.0f, fTimeStep * m_cTilt.m_fTurned, 0.0f));
+        }
+    }
+    if (m_nState & CUTSCENE_CAMERA_BANK)
+    {
+        m_cBank.m_fTimeLeft -= fTimeStep;
+        if (m_cBank.m_fTimeLeft <= 0.0f)
+        {
+            SetPauseConversationStateOff(CUTSCENE_CAMERA_BANK);
+            m_cBank.m_fSpeed = 0.0f;
+            m_cBank.m_fTimeLeft = 0.0f;
+            m_cBank.m_bSmooth = FALSE;
+            ClearState(CUTSCENE_CAMERA_BANK);
+        }
+        else
+        {
+            Quaternion qCamera;
+            qCamera = m_pCamera->GetOrientation();
+            if (!m_cBank.m_bSmooth)
+            {
+                m_cBank.m_fTurned = m_cBank.m_fSpeed;
+            }
+            if (m_cBank.m_fTime * 0.5f > m_cBank.m_fTimeLeft)
+            {
+                m_cBank.m_fTurned -= fTimeStep * m_cBank.m_fAcceleration;
+            }
+            else
+            {
+                m_cBank.m_fTurned += fTimeStep * m_cBank.m_fAcceleration;
+            }
+            m_pCamera->SetOrientation(qCamera * LocalYawPitchRoll(qCamera, 0.0f, 0.0f, fTimeStep * m_cBank.m_fTurned));
+        }
+    }
+    if (m_nState & CUTSCENE_CAMERA_ORIENTATION)
+    {
+        m_fTargetElapsed += fTimeStep;
+        if (m_fTargetElapsed >= m_fTargetTime)
+        {
+            m_fTargetElapsed = m_fTargetTime;
+        }
+        float fPosition = m_fTargetElapsed / m_fTargetTime;
+        m_pCamera->SetOrientation(slerp(m_qStartOrientation, m_qDesiredOrientation, fPosition));
+        if (fPosition >= 1.0f)
+        {
+            SetPauseConversationStateOff(CUTSCENE_CAMERA_ORIENTATION);
+            ClearState(CUTSCENE_CAMERA_ORIENTATION);
+        }
+    }
+    if ((m_nState & CUTSCENE_CAMERA_TARGET_POSITION) || (m_nState & CUTSCENE_CAMERA_TARGET_OBJECT))
+    {
+        m_fTargetElapsed += fTimeStep;
+        if (m_fTargetElapsed >= m_fTargetTime)
+        {
+            m_fTargetElapsed = m_fTargetTime;
+        }
+        if (m_oidTarget != CObjectId::INVALID_OID)
+        {
+            CGameObject* pTarget = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget);
+            CGameObject* pTarget2 = NULL;
+            if (m_oidTarget2 != CObjectId::INVALID_OID)
+            {
+                pTarget2 = g_pAppBase->GetCampaign()->GetGameObject(m_oidTarget2);
+            }
+            m_vTargetPosition = GetIdealTargetPosition(pTarget, pTarget2, m_fTargetOffset);
+        }
+        SetDesiredTargetOrientation(m_vTargetPosition, m_nTrackStyle);
+        float fPosition = m_fTargetElapsed / m_fTargetTime;
+        if (fPosition < 1.0)
+        {
+            m_pCamera->SetOrientation(slerp(m_qStartOrientation, m_qDesiredOrientation, fPosition));
+        }
+        else
+        {
+            m_pCamera->SetOrientation(m_qDesiredOrientation);
+        }
+        if (fPosition >= 1.0)
+        {
+            if (m_nState & CUTSCENE_CAMERA_TARGET_POSITION)
+            {
+                SetPauseConversationStateOff(CUTSCENE_CAMERA_TARGET_POSITION);
+            }
+            else
+            {
+                SetPauseConversationStateOff(CUTSCENE_CAMERA_TARGET_OBJECT);
+            }
+        }
+    }
+    if ((m_nState & CUTSCENE_CAMERA_ZOOM) || (m_nState & CUTSCENE_CAMERA_SET_ZOOM))
+    {
+        m_cZoom.m_fTimeLeft -= fTimeStep;
+        if (m_cZoom.m_fTimeLeft < 0.0f)
+        {
+            m_cZoom.m_fTimeLeft = 0.0f;
+            m_cZoom.m_fSpeed = 0.0f;
+            SetPauseConversationStateOff(CUTSCENE_CAMERA_ZOOM);
+            SetPauseConversationStateOff(CUTSCENE_CAMERA_SET_ZOOM);
+            ClearState(CUTSCENE_CAMERA_ZOOM);
+            ClearState(CUTSCENE_CAMERA_SET_ZOOM);
+        }
+        else
+        {
+            if (!m_cZoom.m_bSmooth)
+            {
+                m_cZoom.m_fTurned = m_cZoom.m_fSpeed;
+            }
+            if (m_cZoom.m_fTimeLeft < m_cZoom.m_fTime * 0.5f)
+            {
+                m_cZoom.m_fTurned -= fTimeStep * m_cZoom.m_fAcceleration;
+            }
+            else
+            {
+                m_cZoom.m_fTurned += fTimeStep * m_cZoom.m_fAcceleration;
+            }
+            m_pCamera->SetViewAngle(m_pCamera->GetViewAngle() + fTimeStep * m_cZoom.m_fTurned);
+        }
+    }
+
+    m_pCommandQueue->Update();
+    UpdateShake(fTimeStep);
+    if (m_fShakePitch != 0.0f || m_fShakeYaw != 0.0f)
+    {
+        Pan(-m_fShakeYaw, 0.0f, FALSE, TRUE, FALSE);
+        Tilt(m_fShakePitch, 0.0f, FALSE, FALSE);
+    }
+    return 0;
+}

@@ -2244,7 +2244,7 @@ void CCampaign::EndCutscene(int bClearActions, int bConversation, int bKeepCamer
     }
 
     if (!g_pAppBase->GetGuiManager()->GetPanel(PANEL_STORE) &&
-        !g_pAppBase->GetGuiManager()->GetPanel((ePanelTypes)20) &&
+        !g_pAppBase->GetGuiManager()->GetPanel(PANEL_RESERVED20) &&
         !g_pAppBase->GetGuiManager()->GetPanel(PANEL_CONFIRMATION) &&
         !g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_SPECIAL_SELECT))
     {

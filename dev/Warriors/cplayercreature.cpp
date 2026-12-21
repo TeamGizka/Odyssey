@@ -3129,7 +3129,7 @@ void CPlayerCreature::MovePlayer(float fMoveX, float fMoveY, CActionTrigger cons
                     int bAllowed = TRUE;
                     if (pCamera->GetBehavior(-1)->GetType() == BEHAVIOUR_TYPE_TRACK_FOLLOWER_CAMERA)
                     {
-                        bAllowed = pParameters->m_nReserved40;
+                        bAllowed = pParameters->m_bAllowFirstPerson;
                     }
                     if (!m_pCamTransitionManager->m_bLockCamera && bAllowed && !g_pAppBase->m_bPauseRequested)
                     {
@@ -3546,7 +3546,7 @@ void CCamTransitionManager::InitiateTransition(int nType, CCameraParameters* pPa
             m_nReserved92 = 0;
             pPlayer->StartCombatCameraTransition();
             m_pCombatCamera->Activate(FALSE);
-            m_pCombatCamera->m_fMaxHeight = m_pParameters->m_fReserved24;
+            m_pCombatCamera->m_fMaxHeight = m_pParameters->m_fMaxHeight;
             m_pCombatCamera->GetCameraPosition(vPosition, vTarget);
         }
         break;

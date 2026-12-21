@@ -6535,7 +6535,7 @@ void CManagerWarriors::DeletePanel(ePanelTypes nPanel)
         case (ePanelTypes)16:
         case PANEL_KEYBOARD:
         case PANEL_KEYBOARD_SYMBOLS:
-        case (ePanelTypes)20:
+        case PANEL_RESERVED20:
         case PANEL_INPUT_PANIC:
         case PANEL_CONVERSATION_ENTRY:
         case PANEL_CONVERSATION_REPLY:

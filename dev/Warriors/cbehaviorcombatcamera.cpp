@@ -54,6 +54,8 @@
 #define COMBAT_CAMERA_MAX_DISTANCE          12.0f
 #define COMBAT_CAMERA_MAX_ORBIT_SPEED       10.0f
 #define COMBAT_CAMERA_TIME_STEP             0.033f
+#define COMBAT_CAMERA_EDGE_DISTANCE         0.5625f
+#define COMBAT_CAMERA_ORBIT_EDGE_DISTANCE   0.0625f
 
 #define COMBAT_CAMERA_WIDTH                 0.35f
 #define COMBAT_CAMERA_HIT_NONE              0
@@ -1837,7 +1839,190 @@ void CCombatMoveCamera::SetDefaultEdgesPosition(CGameObject* pTarget1, CGameObje
     }
 }
 
-// TODO 0x00416450 CCombatMoveCamera::TwoTargetRect()
+// PC 0x00416450
+Vector* CCombatMoveCamera::TwoTargetRect()
+{
+    float fHeight = m_fHeight;
+    if (m_pTarget1 == NULL || m_pTarget2 == NULL || (!m_pTarget1->AsCPlayerCreature() && !m_pTarget2->AsCPlayerCreature()))
+    {
+        return m_vRectangle;
+    }
+
+    m_pCombatCamera->m_nReserved124 = 0;
+    CGameObject* pPlayer;
+    CGameObject* pOpponent;
+    if (m_pTarget1->AsCPlayerCreature())
+    {
+        m_vReserved116 = GetCameraHookPosition(m_pTarget2, TRUE);
+        pPlayer = m_pTarget1;
+        pOpponent = m_pTarget2;
+    }
+    else
+    {
+        m_vReserved116 = GetCameraHookPosition(m_pTarget1, TRUE);
+        pPlayer = m_pTarget2;
+        pOpponent = m_pTarget1;
+    }
+    if (m_pCombatCamera->m_nReserved120 && pPlayer != NULL && pPlayer->AsCCreature() && pOpponent != NULL)
+    {
+        SetDefaultEdgesPosition(pPlayer, pOpponent);
+    }
+
+    // The edge behind the player follows the player
+    float fEdgeDistance = COMBAT_CAMERA_EDGE_DISTANCE;
+    Vector vPlayer;
+    if (m_pCombatCamera->m_nOrbitAngle)
+    {
+        Vector vPosition = GetCameraHookPosition(pPlayer, TRUE);
+        vPlayer = vPosition + pPlayer->GetOrientation() * 0.4f;
+        if (!m_pCombatCamera->IsPlayerDoingCombatMove(pPlayer->AsCPlayerCreature()))
+        {
+            fEdgeDistance = COMBAT_CAMERA_ORBIT_EDGE_DISTANCE;
+        }
+    }
+    else
+    {
+        Vector vPosition = GetCameraHookPosition(pPlayer, TRUE);
+        Vector vDirection = vPosition - m_vEdges[1];
+        vDirection.Normalize();
+        vPlayer = vPosition + vDirection * 0.5f;
+    }
+    Vector vMove = vPlayer - m_vEdges[0];
+    float fDistance = fastmag(vMove);
+    if (fDistance > fEdgeDistance + 0.0001f)
+    {
+        vMove.Normalize();
+        if (m_pCombatCamera->m_nOrbitAngle)
+        {
+            if (m_pCombatCamera->m_fDefaultAngle == -1.0f)
+            {
+                Vector vOrientation = pPlayer->GetOrientation();
+                vOrientation.m_fZ = 0.0f;
+                Vector vSide = cross(zaxis, vOrientation);
+                m_vEdges[0] = vPlayer - vSide * 0.2f;
+            }
+            else if (m_pCombatCamera->m_fDefaultAngle == 1.0f)
+            {
+                Vector vOrientation = pPlayer->GetOrientation();
+                vOrientation.m_fZ = 0.0f;
+                Vector vSide = cross(zaxis, vOrientation) * -1.0f;
+                m_vEdges[0] = vPlayer - vSide * 0.2f;
+            }
+            else
+            {
+                m_vEdges[0] = m_vEdges[0] + vMove * (fDistance - fEdgeDistance);
+            }
+        }
+        else
+        {
+            m_vEdges[0] = m_vEdges[0] + vMove * (fDistance - fEdgeDistance);
+        }
+        m_pCombatCamera->m_nReserved124 = 1;
+    }
+
+    // The other edge follows the opponent
+    vMove = GetCameraHookPosition(pOpponent, TRUE) - m_vEdges[1];
+    fDistance = fastmag(vMove);
+    if (fDistance > COMBAT_CAMERA_EDGE_DISTANCE + 0.0001f)
+    {
+        vMove.Normalize();
+        m_vEdges[1] = m_vEdges[1] + vMove * (fDistance - COMBAT_CAMERA_EDGE_DISTANCE);
+        m_pCombatCamera->m_nReserved124 = 1;
+    }
+    RepositionEdge();
+
+    // The height of the smaller of the two
+    float fHeightStep = 0.3f;
+    if (m_pTarget1->AsCCreature() && m_pTarget2->AsCCreature())
+    {
+        if (m_pTarget1->GetAnimBase() && m_pTarget1->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) && m_pTarget2->GetAnimBase() && m_pTarget2->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
+        {
+            if (m_pCombatCamera->m_nOrbitAngle)
+            {
+                fHeightStep = 0.1f;
+                Vector vHalo(0.0f, 0.0f, 0.0f);
+                pPlayer->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(HALO_HOOK, &vHalo, NULL);
+                fHeight = vHalo.m_fZ - pPlayer->GetPosition().m_fZ;
+            }
+            else
+            {
+                CCreatureAppearance* pAppearance1 = m_pTarget1->AsCCreature()->m_pAppearance;
+                CCreatureAppearance* pAppearance2 = m_pTarget2->AsCCreature()->m_pAppearance;
+                float fHeight1 = pAppearance1->GetHeight();
+                float fHeight2 = pAppearance2->GetHeight();
+                Vector vHalo(0.0f, 0.0f, 0.0f);
+                if (fHeight2 < fHeight1)
+                {
+                    m_pTarget1->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(HALO_HOOK, &vHalo, NULL);
+                    fHeight = vHalo.m_fZ - m_pTarget1->GetPosition().m_fZ;
+                }
+                else
+                {
+                    m_pTarget2->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(HALO_HOOK, &vHalo, NULL);
+                    fHeight = vHalo.m_fZ - m_pTarget2->GetPosition().m_fZ;
+                }
+            }
+        }
+    }
+    else
+    {
+        if (m_pCombatCamera->m_nOrbitAngle)
+        {
+            fHeightStep = 0.1f;
+        }
+        Vector vHalo(0.0f, 0.0f, 0.0f);
+        pPlayer->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetPartPosition(HALO_HOOK, &vHalo, NULL);
+        fHeight = vHalo.m_fZ - pPlayer->GetPosition().m_fZ;
+    }
+
+    if (m_pCombatCamera->m_fPlayerDistance <= 2.0f || (m_fHeight - fHeight > 0.5f && GetInStairs()))
+    {
+        if ((m_pCombatCamera->m_nOrbitInput || m_pCombatCamera->m_nOrbitAngle) && !m_pCombatCamera->m_bKeepFocus)
+        {
+            float fMinHeight = pPlayer->GetPersonalSpace() + 0.8f;
+            if (GetInStairs() && (pPlayer->AsCCreature()->GetStatus(STATUS_EVASION) || pPlayer->AsCCreature()->IsMoving()))
+            {
+                fMinHeight += 0.5f;
+            }
+            if (fHeight < fMinHeight || pPlayer->AsCCreature()->GetStatus(STATUS_EVASION) || pPlayer->AsCCreature()->GetStatus(STATUS_DAMAGE_REACTION) || pPlayer->AsCCreature()->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
+            {
+                fHeight = min(m_fHeight, fMinHeight);
+            }
+        }
+    }
+    fHeight = min(fHeight, 2.5f);
+
+    // The height changes in steps
+    float fChange = fHeight - m_fHeight;
+    fHeight = m_fHeight;
+    if (fChange > fHeightStep)
+    {
+        if (fChange < 0.0f)
+        {
+            fChange = 0.0f;
+        }
+        fHeight = fHeight + min(fChange, 0.15f);
+    }
+    else if (fChange < -fHeightStep)
+    {
+        float fStep = max(fChange, -0.15f);
+        if (m_pCombatCamera->m_nOrbitAngle && (m_pCombatCamera->m_fPlayerDistance < 1.0f || pPlayer->AsCCreature()->GetStatus(STATUS_EVASION, 1)))
+        {
+            fStep = fChange;
+            float fGround = g_pAppBase->GetCampaign()->GetActiveArea()->ComputeHeight(m_vRectangle[1], TRUE, FALSE) + 0.3f;
+            fChange = fChange + fHeight + m_vRectangle[1].m_fZ;
+            if (fChange < fGround)
+            {
+                fStep = fChange - fGround;
+            }
+        }
+        fHeight = fHeight + fStep;
+    }
+    m_fHeight = (fHeight - m_fHeight) * 0.25f + m_fHeight;
+    m_vRectangle[1].m_fZ += m_fHeight;
+    m_vRectangle[2].m_fZ += m_fHeight;
+    return m_vRectangle;
+}
 
 // PC 0x00416E00
 Vector* CCombatMoveCamera::OneTargetRectFollowPlayer(CObjectId oidTarget)
