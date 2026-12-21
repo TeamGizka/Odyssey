@@ -1910,8 +1910,8 @@ void CAurTextureBasic::ParseField(char* sField)
 void CAurTextureBasic::Init(char* sName)
 {
     int nResourceSize = 0;
-    char sLine[256];
     char sMessage[256];
+    char sLine[256];
 
     if (!IsTxiLoaded())
     {

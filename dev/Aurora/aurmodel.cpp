@@ -921,7 +921,14 @@ void Gob::SetColorShifting(Vector vColor, float fAlpha, int nFlags)
 {
     m_vColor = vColor;
     m_fAlpha = fAlpha;
-    m_bColorShifting = magnitudesqr(m_vColor) > 0.0f || fAlpha != 0.0f;
+    if (m_vColor * m_vColor > 0.0f || fAlpha != 0.0f)
+    {
+        m_bColorShifting = 1;
+    }
+    else
+    {
+        m_bColorShifting = 0;
+    }
     if (nFlags)
     {
         DoIDEvent(AURORA_EVENT_COLOR_SHIFTING, 0);
@@ -1421,8 +1428,8 @@ int Gob::GetPartPosition(char* sPart, Vector* pPosition,
         return 0;
     }
 
-    Vector vPosition;
-    Quaternion qOrientation;
+    Vector vPosition = pPart->m_vPosition;
+    Quaternion qOrientation = pPart->m_qOrientation;
     pPart->GetWorld(vPosition, qOrientation);
 
     if (pPosition)
@@ -1626,7 +1633,7 @@ int Gob::ISRShouldTestVisibility()
 {
     return GetObjectFlags(GOB_FLAG_TEST_VISIBILITY) && !GetObjectFlags(GOB_FLAG_IN_CUTSCENE) &&
            !GetObjectFlags(GOB_FLAG_CUTSCENE_ACTOR) && !IsAlternateShadowCaster() && !IsAllRooms() &&
-           m_pModel && !IsSelector();
+           !(m_pModel && (char)m_pModel->m_Classification.m_bSelector);
 }
 // PC 0x005A18B0
 void Gob::ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum)

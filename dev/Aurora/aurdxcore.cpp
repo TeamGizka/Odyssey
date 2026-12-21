@@ -251,6 +251,10 @@ void D3DRender::GetStencilBits(int* pnBits)
         *pnBits = 8;
     pSurface->Release();
 }
+//
+//
+//
+//
 // PC 0x005C9AC0
 void D3DRender::SetTransform(Aurora::AuroraTransStates nState)
 {
@@ -1408,10 +1412,6 @@ void D3DRender::InitializeTextureInfo(TextureInfo* pInfo, const CAurTexture* pTe
     SetTextureParameteri(nTarget, Aurora::TEXPARAM_MIN_FILTER, pInfo->m_nMinFilter);
     SetTextureParameteri(nTarget, Aurora::TEXPARAM_MAG_FILTER, pInfo->m_nMagFilter);
 }
-//
-//
-//
-//
 //
 //
 //

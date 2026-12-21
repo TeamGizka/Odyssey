@@ -1130,21 +1130,6 @@ CAurObject* Scene::GetObjectA(char* sName)
     }
     return 0;
 }
-static inline bool HitCheckAllowed(Gob* pGob, CHitInfo* pHitInfo)
-{
-    Model* pModel = pGob->m_pModel;
-
-    if (pModel != 0 && (pModel->m_Classification.m_bEmitterBounds || pGob->GetObjectFlags(4) ||
-                        pModel->m_Classification.m_bSceneHitDisabled || pModel->m_Classification.m_bSceneHitExcluded))
-    {
-        return false;
-    }
-    if (pHitInfo->m_bIgnoreCutSceneObjects && pModel != 0 && pModel->m_Classification.m_bCharacter)
-    {
-        return false;
-    }
-    return !pHitInfo->m_lstHits.Contains(pGob);
-}
 // PC 0x005E8110
 CAurObject* Scene::HitCheckGob(Vector vStart, Vector vEnd, Vector* pHit, CHitInfo* pHitInfo)
 {
@@ -1155,7 +1140,26 @@ CAurObject* Scene::HitCheckGob(Vector vStart, Vector vEnd, Vector* pHit, CHitInf
         for (int j = 0; j < m_alstObjects[i].m_nCount; j++)
         {
             Gob* pGob = m_alstObjects[i][j];
-            if (HitCheckAllowed(pGob, pHitInfo))
+            if (pGob->m_pModel &&
+                (pGob->m_pModel->m_Classification.m_bEmitterBounds || pGob->GetObjectFlags(4) ||
+                 (char)pGob->m_pModel->m_Classification.m_bSceneHitDisabled || pGob->IsSceneHitExcluded()))
+            {
+                continue;
+            }
+            if (pHitInfo->m_bIgnoreCutSceneObjects && pGob->m_pModel &&
+                (char)pGob->m_pModel->m_Classification.m_bCharacter)
+            {
+                continue;
+            }
+            int nFound = 0;
+            for (int k = 0; k < pHitInfo->m_lstHits.m_nCount; k++)
+            {
+                if (pHitInfo->m_lstHits[k] == pGob)
+                {
+                    nFound++;
+                }
+            }
+            if (!nFound)
             {
                 CAurObject* pObject = pGob->HitCheck(vStart, vEnd, &vEnd, pHitInfo);
                 if (pObject != 0)
@@ -1180,16 +1184,36 @@ CAurObject* Scene::HitCheckVisibleGob(Vector vStart, Vector vEnd, Vector* pHit, 
     {
         for (int j = 0; j < g_sortedrenderbuckets[i].m_nCount; j++)
         {
-            if (m_alstVisible[i][j] != -2 && g_sortedrenderbuckets[i][j]->ISRIsGob())
+            if (m_alstVisible[i].m_pList[j] == -2 || !g_sortedrenderbuckets[i].m_pList[j]->ISRIsGob())
             {
-                Gob* pGob = (Gob*)g_sortedrenderbuckets[i][j];
-                if (HitCheckAllowed(pGob, pHitInfo))
+                continue;
+            }
+            Gob* pGob = (Gob*)g_sortedrenderbuckets[i].m_pList[j];
+            if (pGob->m_pModel &&
+                (pGob->m_pModel->m_Classification.m_bEmitterBounds || pGob->GetObjectFlags(4) ||
+                 (char)pGob->m_pModel->m_Classification.m_bSceneHitDisabled || pGob->IsSceneHitExcluded()))
+            {
+                continue;
+            }
+            if (pHitInfo->m_bIgnoreCutSceneObjects && pGob->m_pModel &&
+                (char)pGob->m_pModel->m_Classification.m_bCharacter)
+            {
+                continue;
+            }
+            int nFound = 0;
+            for (int k = 0; k < pHitInfo->m_lstHits.m_nCount; k++)
+            {
+                if (pHitInfo->m_lstHits[k] == pGob)
                 {
-                    CAurObject* pObject = pGob->HitCheck(vStart, vEnd, &vEnd, pHitInfo);
-                    if (pObject != 0)
-                    {
-                        pHitObject = pObject;
-                    }
+                    nFound++;
+                }
+            }
+            if (!nFound)
+            {
+                CAurObject* pObject = pGob->HitCheck(vStart, vEnd, &vEnd, pHitInfo);
+                if (pObject != 0)
+                {
+                    pHitObject = pObject;
                 }
             }
         }
@@ -1200,6 +1224,7 @@ CAurObject* Scene::HitCheckVisibleGob(Vector vStart, Vector vEnd, Vector* pHit, 
     }
     return pHitObject;
 }
+//
 // PC 0x005E83F0
 void ProjectDynamicShadow(Gob* pGob, PartLight* pLight)
 {
@@ -2600,46 +2625,6 @@ CAurRoom* Scene::SpawnRoom(char* sName, const Vector& vPosition,
     m_lstRooms.Add(pRoom);
     return pRoom;
 }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 // PC 0x005E5800
 void Scene::RenderFullScreenShadows(PartLight* pLight, float fLeft, float fBottom, float fRight, float fTop, int nStencil)
 {

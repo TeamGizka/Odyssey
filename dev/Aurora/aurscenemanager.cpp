@@ -14,6 +14,7 @@
 
 // Set when the loaded rooms must be worked out again on the next frame.
 int nForceVGUpdate = 0;
+extern int enableselectors;
 int hit_ground_zero = 0;
 List<PartEmitter*> g_emitterbucket;
 List<CAurRoom*> RoomSceneManager::cm_lstRoomsEmpty;
@@ -180,8 +181,8 @@ bool RoomSceneManager::GobInLocalRoom(Gob* pGob)
     {
         return RoomGobInLocalRoom(pGob);
     }
-    if (pModel != 0 && (pModel->m_Classification.m_bCharacter || pModel->m_Classification.m_bHitFilterOverride ||
-                        pModel->m_Classification.m_bNoSceneAmbient))
+    if (pModel != 0 && ((char)pModel->m_Classification.m_bCharacter || (char)pModel->m_Classification.m_bHitFilterOverride ||
+                        (char)pModel->m_Classification.m_bNoSceneAmbient))
     {
         vPosition = pGob->m_vPosition;
     }
@@ -305,7 +306,8 @@ int BinOutside(CAurTriangleBin* pBin, List<Plane>& lstPlanes)
 {
     for (int i = 0; i < lstPlanes.m_nCount; i++)
     {
-        if (SphereAbovePlane(pBin->m_vCenter, pBin->m_fRadius,
+        float fRadius = pBin->m_fRadius;
+        if (SphereAbovePlane(pBin->m_vCenter, fRadius,
                              lstPlanes[i]) > 0.0f)
         {
             return 1;
@@ -594,9 +596,14 @@ void RoomSceneManager::ProcessLocalTriMesh(PartTriMesh* pTriMesh, List<Plane>& l
         else
         {
             CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial;
-            if (pMaterial != 0 || (pMaterial = pNode->m_pNodeMaterial) != 0)
+            if (pMaterial == 0)
             {
-                g_meshbuckets[pMaterial->GetTextureTID()].Add(pTriMesh);
+                pMaterial = pNode->m_pNodeMaterial;
+            }
+            if (pMaterial != 0)
+            {
+                int nBucket = pMaterial->GetTextureTID();
+                g_meshbuckets[nBucket].Add(pTriMesh);
             }
             else
             {
@@ -611,11 +618,11 @@ void RoomSceneManager::ProcessLocalEmitter(PartEmitter* pEmitter, List<Plane>& l
 {
     if (pEmitter->m_pAurObject == 0 || pEmitter->m_pAurObject->GetTotalAlpha() != 0.0f)
     {
-        MdlNodeEmitter* pNode = (MdlNodeEmitter*)pEmitter->m_pNode;
-        if (((Model*)pNode->m_pModel)->m_Classification.m_bEmitterBounds ||
+        if (((Model*)pEmitter->m_pNode->m_pModel)->m_Classification.m_bEmitterBounds ||
             (pEmitter->m_pAurObject != 0 && pEmitter->m_pAurObject->IsAlwaysRendering()) ||
             !PartOutside(pEmitter, lstPlanes))
         {
+            MdlNodeEmitter* pNode = (MdlNodeEmitter*)pEmitter->m_pNode;
             if (pNode->IsSortedAsParticle())
             {
                 pEmitter->DoPreRendering(m_pScene, DeltaT);
@@ -644,7 +651,7 @@ void RoomSceneManager::ProcessLocalEmitter(PartEmitter* pEmitter, List<Plane>& l
                 g_emitterbucket.Add(pEmitter);
             }
         }
-        else if (pNode->IsAlwaysAnimating() || ((Model*)pNode->m_pModel)->m_Classification.m_bSelector)
+        else if (((MdlNodeEmitter*)pEmitter->m_pNode)->IsAlwaysAnimating() || (char)((Model*)pEmitter->m_pNode->m_pModel)->m_Classification.m_bSelector)
         {
             pEmitter->DoPreRendering(m_pScene, DeltaT);
         }
@@ -727,8 +734,8 @@ void RoomSceneManager::ProcessLocalBin(List<CAurTriangleBin*>& lstBins, List<Pla
 // PC 0x006163E0
 void RoomSceneManager::ProcessLocalGob(Gob* pGob, int nList, List<Plane>& lstPlanes, Vector& vPosition)
 {
-    bool bFocus = false;
     bool bVisible = false;
+    bool bFocus = false;
     if (pGob == &m_pScene->m_FocusGob)
     {
         bVisible = true;
@@ -778,16 +785,15 @@ void RoomSceneManager::ProcessLocalGob(Gob* pGob, int nList, List<Plane>& lstPla
                 nBucket = 2;
             }
         }
-        if (pGob->IsSelector())
+        if (enableselectors && pGob->IsSelector())
         {
             nBucket = 1;
         }
-        Model::Classification classification = pGob->m_pModel->m_Classification;
-        if (classification.m_bRenderAsScenery)
+        if ((char)pGob->m_pModel->m_Classification.m_bRenderAsScenery)
         {
             nBucket = 0;
         }
-        if (classification.m_bCharacter && D3DRender::m_bDepthOfFieldEnabled)
+        if ((char)pGob->m_pModel->m_Classification.m_bCharacter && D3DRender::m_bDepthOfFieldEnabled)
         {
             nBucket = 4;
         }
@@ -795,6 +801,7 @@ void RoomSceneManager::ProcessLocalGob(Gob* pGob, int nList, List<Plane>& lstPla
         pGob->OnAddedToRenderBucket();
     }
 }
+//
 
 // PC 0x00616580
 SceneManager* CreateSceneManager()
@@ -1078,13 +1085,13 @@ void RoomSceneManager::SetupLocalDynamicParts(List<Plane>& lstPlanes)
             pGob->CalculateLOD();
             if (pGob->m_pModel != 0 &&
                 (m_pLocalNode == 0 || pGob->IsAlwaysRendering() ||
-                 pGob->m_pModel->m_Classification.m_bSkipVisibilityCheck || GobInLocalRoom(pGob)))
+                 (char)pGob->m_pModel->m_Classification.m_bSkipVisibilityCheck || GobInLocalRoom(pGob)))
             {
                 ProcessLocalGob(pGob, nList, lstPlanes, CurrentCamera->m_vPosition);
             }
         }
     }
-    ((Gob*)CurrentCamera)->EnableInViewVolume();
+    CurrentCamera->EnableInViewVolume();
     for (i = 0; i < m_lstDynamicEmitters.m_nCount; i++)
     {
         PartEmitter* pEmitter = m_lstDynamicEmitters[i];

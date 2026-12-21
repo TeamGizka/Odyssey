@@ -329,10 +329,10 @@ int Game_ResourceLoad(const char* sFileName, unsigned char*& pBuffer, unsigned i
         nReadSize = g_dwSectorSize * (nSize / g_dwSectorSize);
     }
 
-    if (pCallback->m_nState != 0)
-        pCallback->m_nBitmapOffset = nOffset % g_dwSectorSize;
-    else
+    if (pCallback->m_nState == 0)
         pCallback->m_nFontInfoOffset = nOffset % g_dwSectorSize;
+    else
+        pCallback->m_nBitmapOffset = nOffset % g_dwSectorSize;
 
     pBuffer = (unsigned char*)malloc(nReadSize);
 
@@ -363,13 +363,13 @@ int Game_ResourceLoad(const char* sFileName, unsigned char*& pBuffer, unsigned i
     pOverlapped->InternalHigh = 0;
 
     int nResult = ReadFileEx(hFile, pBuffer, nReadSize, pOverlapped, fnIOComplete);
-    if (nResult == 1)
+    if (nResult != 1)
     {
-        CFontCache::m_iOutstandingResourceRequests++;
+        nResult = GetLastError();
     }
     else
     {
-        nResult = GetLastError();
+        CFontCache::m_iOutstandingResourceRequests++;
     }
     if (bOpened == TRUE)
     {

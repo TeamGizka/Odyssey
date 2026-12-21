@@ -835,3 +835,4 @@ void MdlNodeSkin::InternalPostProcess(int nPass, MdlNode* pRoot)
         PostProcessBones(pRoot);
     }
 }
+const BOOL PartSkin::RENDER_SKINS = TRUE;

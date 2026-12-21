@@ -31,7 +31,7 @@ unsigned char* AurResGetDataBytes(unsigned int nBytes, void* pResource)
         char* pData = pOpenResource->m_pData;
         pOpenResource->m_nDataLeft -= nBytes;
         pOpenResource->m_nBytesRead += nBytes;
-        pOpenResource->m_pData = pData + nBytes;
+        pOpenResource->m_pData += nBytes;
         return (unsigned char*)pData;
     }
 

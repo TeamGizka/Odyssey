@@ -645,7 +645,6 @@ void MdlNode::InternalParseField(char* sField)
     {
         Vector& vPosition = m_vPosition;
         Quaternion& qOrientation = m_qOrientation;
-
         if (stricmp("position", firstword(sField)) == 0)
             Parse(sField + 8, vPosition);
         if (stricmp("orientation", firstword(sField)) == 0)
@@ -655,7 +654,6 @@ void MdlNode::InternalParseField(char* sField)
         if (stricmp("maxanimdistance", firstword(sField)) == 0)
             Parse(sField + 15, m_fMaxAnimDistance);
     }
-
     if (strncmp("parent", sField, 6) == 0)
     {
         char sParent[64];
@@ -678,6 +676,10 @@ void MdlNode::InternalParseField(char* sField)
         }
     }
 }
+//
+//
+//
+//
 // PC 0x005B8460
 void MdlNodeGob::InternalParseField(char* sField)
 {

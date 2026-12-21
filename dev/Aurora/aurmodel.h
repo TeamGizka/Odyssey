@@ -1061,7 +1061,7 @@ public:
     virtual void Draw(bool bRenderChildren);
     virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius, AuroraBoundsType nType);
     virtual void DrawNormals() {}
-
+    static const BOOL RENDER_SKINS;
 };
 
 class PartAABB : public PartTriMesh
@@ -1513,6 +1513,7 @@ public:
     bool IsAllRooms();
     bool IsAlternateShadowCaster();
     bool IsCharacter();
+    bool IsSceneHitExcluded();
     int GetSceneBucket();
     PartGob* FindPartGob(Part* pPart);
     void ResetPartGob();
@@ -1640,6 +1641,16 @@ inline bool Gob::IsCharacter()
     if (m_pModel)
     {
         char bFlag = m_pModel->m_Classification.m_bCharacter;
+        return bFlag;
+    }
+    return false;
+}
+
+inline bool Gob::IsSceneHitExcluded()
+{
+    if (m_pModel)
+    {
+        char bFlag = m_pModel->m_Classification.m_bSceneHitExcluded;
         return bFlag;
     }
     return false;

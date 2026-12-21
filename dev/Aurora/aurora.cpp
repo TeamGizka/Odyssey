@@ -22,8 +22,8 @@ float CAurRenderOptions::m_fAccumulationRatio;
 
 bool* g_rgbFaceMaterialsTable = 0;
 static int s_nFaceMaterials = 0;
-int g_nDefaultFaceMaterial;
-bool g_bGobLODEnabled;
+int g_nDefaultFaceMaterial = 0x40000000;
+bool g_bGobLODEnabled = true;
 
 enum { AUR_DELAY_FREE_FRAMES = 2 };
 static int s_nDelayFreeFrame;
@@ -199,19 +199,30 @@ VertexData::VertexData(const Vector& vPosition, const Vector& vNormal, const Vec
     {
         m_vColor = *pColor;
     }
-    m_fAlpha = pfAlpha != 0 ? *pfAlpha : 0.0f;
+    if (pfAlpha != 0)
+    {
+        m_fAlpha = *pfAlpha;
+    }
+    else
+    {
+        m_fAlpha = 0.0f;
+    }
 }
 // PC 0x005D4D80
 bool VertexData::operator==(const VertexData& other)
 {
-    return PostProcessedNormalsEqual(other.m_vPosition, m_vPosition) &&
+    if (PostProcessedNormalsEqual(other.m_vPosition, m_vPosition) &&
            PostProcessedNormalsEqual(other.m_vTexture0, m_vTexture0) &&
            PostProcessedNormalsEqual(other.m_vTexture1, m_vTexture1) &&
            PostProcessedNormalsEqual(other.m_vTexture2, m_vTexture2) &&
            PostProcessedNormalsEqual(other.m_vTexture3, m_vTexture3) &&
            PostProcessedNormalsEqual(other.m_vNormal, m_vNormal) &&
            PostProcessedNormalsEqual(other.m_vColor, m_vColor) &&
-           PostProcessedVertexAlphasEqual(other.m_fAlpha, m_fAlpha);
+           PostProcessedVertexAlphasEqual(other.m_fAlpha, m_fAlpha))
+    {
+        return true;
+    }
+    return false;
 }
 // PC 0x005D4E40
 void AurSetGamma(float fGamma)
@@ -323,7 +334,8 @@ void AurDumpAllDelayFreedTextures()
     for (int nFrame = 0; nFrame < AUR_DELAY_FREE_FRAMES; nFrame++)
     {
         List<CAurTexture*>& lstTextures = s_lstDelayFreedTextures[nFrame];
-        for (int i = 0; i < lstTextures.m_nCount; i++)
+        int nCount = lstTextures.m_nCount;
+        for (int i = 0; i < nCount; i++)
         {
             AurTextureRelease(lstTextures[i]);
         }

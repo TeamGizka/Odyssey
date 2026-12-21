@@ -112,8 +112,10 @@ void CAurShadowGraftManager::DeleteReference(CShadowGraft* pGraft)
     {
         if (--pGraft->m_nReferences == 0)
         {
-            for (int i = m_lstShadowGrafts.m_nCount - 1; i >= 0; i--)
+            int i = m_lstShadowGrafts.m_nCount;
+            while (i > 0)
             {
+                i--;
                 if (pGraft == m_lstShadowGrafts[i])
                 {
                     m_lstShadowGrafts.DelIndex(i);
@@ -151,20 +153,26 @@ CShadowGraft* CAurShadowGraftManager::GetShadowGraft(Gob* pGob, char* sName)
         {
             return 0;
         }
-        if (pGraft->m_pObject == 0)
+        if (pGraft->m_pObject != 0)
+        {
+            m_lstShadowGrafts.Add(pGraft);
+        }
+        else
         {
             delete pGraft;
             return 0;
         }
-        m_lstShadowGrafts.Add(pGraft);
     }
     if (pGraft != 0 && pGraft->m_pObject != 0)
     {
         if (!VerifyCommonSupermodel(pGob->m_pModel, ((Gob*)pGraft->m_pObject)->m_pModel))
         {
-            return 0;
+            pGraft = 0;
         }
-        pGraft->m_nReferences++;
+        else
+        {
+            pGraft->m_nReferences++;
+        }
     }
     return pGraft;
 }

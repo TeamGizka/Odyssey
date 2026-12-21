@@ -180,8 +180,9 @@ Vector WindManager::GetGlobalWind(const Vector& vPosition, float fScale)
     {
         return m_vGlobalWind;
     }
-
-    return GetGlobalWindNoPoint(vPosition, fScale, false) + vPointWind;
+    Vector vWind = GetGlobalWindNoPoint(vPosition, fScale, false);
+    vWind = vWind + vPointWind;
+    return vWind;
 }
 // PC 0x005F3D70
 Vector WindManager::GetGlobalPointWind(const Vector& vPosition, float)

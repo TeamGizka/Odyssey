@@ -12,7 +12,7 @@
 #include "aurora.h"
 #include "aurrenderdx.h"
 
-#define AUR_RIM_LIGHT_MAXIMUM_PRIORITY 0.5625f
+#define AUR_RIM_LIGHT_MAXIMUM_PRIORITY 0.5625
 #define AUR_MAX_ILLUMINATION_LIGHTS 3
 #define AUR_AMBIENT_FADE_RATE 3.0f
 #define AUR_DEBUG_LIGHT_HEIGHT 1.75f
@@ -22,7 +22,7 @@ Vector headlightdiffuse(0.8f, 0.8f, 0.8f);
 extern Scene* currentscene;
 
 int enablerimlighting = 1;
-
+int enablescenelocallights = 1;
 // PC 0x0064B510
 int lightcmp(const void* pFirst, const void* pSecond)
 {
@@ -61,7 +61,9 @@ int ambientlightcmp(const void* pFirst, const void* pSecond)
         return -1;
     if (pLight1->m_fPriorityValue > pLight2->m_fPriorityValue)
         return 1;
-    return pLight2 < pLight1 ? 1 : -1;
+    if (pLight2 < pLight1)
+        return 1;
+    return -1;
 }
 // PC 0x0064B640
 int rimlightcmp(const void* pFirst, const void* pSecond)
@@ -86,7 +88,9 @@ int rimlightcmp(const void* pFirst, const void* pSecond)
             return -1;
         return 1;
     }
-    return pLight2 < pLight1 ? 1 : -1;
+    if (pLight2 < pLight1)
+        return 1;
+    return -1;
 }
 // PC 0x0064B6F0
 void LightManager::EnableHeadLight()
@@ -346,7 +350,6 @@ Vector LightManager::GetAmbientLightAtPosition(const Vector& vPosition, int nMax
     }
     return vAmbient;
 }
-//
 // PC 0x0064C2A0
 void LightManager::GetDiffuseLightColors(int nLights, Vector* pColors)
 {
@@ -544,11 +547,15 @@ void LightManager::UpdateOncePerSceneLights(const Vector& vPosition, float fTime
 void LightManager::FilterSceneLocalLights()
 {
     List<PartLight*> lstLights;
-    for (int i = 0; i < m_lstSceneLocalLights.m_nCount; i++)
+    if (enablescenelocallights)
     {
-        PartLight* pLight = m_lstSceneLocalLights[i];
-        if (pLight->m_fRadius > 0.0f && !equal(pLight->m_vColor, Vector()) && pLight->m_nAffectType)
+        for (int i = 0; i < m_lstSceneLocalLights.m_nCount; i++)
+        {
+            PartLight* pLight = m_lstSceneLocalLights[i];
+            if (pLight->m_fRadius <= 0.0f || !(pLight->m_vColor != Vector()) || pLight->m_nAffectType == 0)
+                continue;
             lstLights.Add(pLight);
+        }
     }
     m_lstSceneLocalLights = lstLights;
 }
@@ -576,7 +583,9 @@ void LightManager::SortAndPrioritizeLights(const Vector& vPosition)
     for (i = 0; i < m_lstVolumeLights.m_nCount; i++)
     {
         PartLight* pLight = m_lstVolumeLights[i];
-        pLight->m_fPriorityValue = magnitude(pLight->m_vWorldPosition - vPosition) / pLight->m_fRadius;
+        Vector vOffset(pLight->m_vWorldPosition.m_fX - vPosition.m_fX,
+                       pLight->m_vWorldPosition.m_fY - vPosition.m_fY, 0.0f);
+        pLight->m_fPriorityValue = magnitude(vOffset) / pLight->m_fRadius;
     }
     m_lstAmbientLights.m_nCount = 0;
     m_lstIlluminationLights.m_nCount = 0;
@@ -584,14 +593,14 @@ void LightManager::SortAndPrioritizeLights(const Vector& vPosition)
     for (i = 0; i < m_lstVolumeLights.m_nCount; i++)
     {
         PartLight* pLight = m_lstVolumeLights[i];
-        if (pLight->m_bAmbientOnly)
+        if (!pLight->m_bAmbientOnly)
         {
             if (!pLight->m_bSceneAmbientOnly)
-                m_lstAmbientLights.Add(pLight);
+                m_lstIlluminationLights.Add(pLight);
         }
         else if (!pLight->m_bSceneAmbientOnly)
         {
-            m_lstIlluminationLights.Add(pLight);
+            m_lstAmbientLights.Add(pLight);
         }
     }
     qsort(m_lstIlluminationLights.m_pList, m_lstIlluminationLights.m_nCount, sizeof(PartLight*), lightcmp);
@@ -816,9 +825,7 @@ void LightManager::SetupRenderLights(const Vector& vPosition, float fRadius, flo
     else
     {
         List<SafePointer<PartLight> > lstLights;
-        int nLights = m_lstIlluminationLights.m_nCount;
-        if (nLights > nMaxLights)
-            nLights = nMaxLights;
+        int nLights = min(nMaxLights, m_lstIlluminationLights.m_nCount);
         lstLights.SetSize(nLights);
         for (int i = 0; i < nLights; i++)
             lstLights[i] = m_lstIlluminationLights[i];

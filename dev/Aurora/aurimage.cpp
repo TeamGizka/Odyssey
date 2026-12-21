@@ -228,7 +228,7 @@ float ImageGetByteMean(unsigned char* pImage, int nWidth, int nHeight, int nBPP,
 
         for (j = 0; j < nRowSize; j++)
         {
-            fRowSum += pImage[j];
+            fRowSum = (float)pImage[j] + fRowSum;
         }
         fSum += fRowSum * 0.003921569f;
         pImage += nPitch;

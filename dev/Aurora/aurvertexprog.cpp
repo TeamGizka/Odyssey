@@ -2077,14 +2077,14 @@ int VertexProgram::GetMaxNumBonesPerSkin()
 // PC 0x0063E4D0
 int VertexProgram::GetStartingConstantForBone(int nBone)
 {
-    int nMaxBone = GetMaxNumBonesPerSkin() - 1;
+    int nMaxBone = GetMaxNumBonesPerSkin();
     if (nBone < 0)
     {
         nBone = 0;
     }
-    else if (nBone > nMaxBone)
+    else if (nBone > nMaxBone - 1)
     {
-        nBone = nMaxBone;
+        nBone = nMaxBone - 1;
     }
     return nBone * 3;
 }
@@ -2123,11 +2123,11 @@ VertexProgram* VertexProgramManager::GetFixedFunctionShader(unsigned int nFlags,
     }
     if (nFlags & FIXED_FUNCTION_LIT)
     {
-        if (!bAllowLit || (nFlags & FIXED_FUNCTION_DIFFUSE) || (nFlags & FIXED_FUNCTION_TEXTURES))
+        if (bAllowLit && !(nFlags & FIXED_FUNCTION_DIFFUSE) && !(nFlags & FIXED_FUNCTION_TEXTURES))
         {
-            return 0;
+            return m_apPrograms[VERTEX_PROGRAM_FF_LIT];
         }
-        return m_apPrograms[VERTEX_PROGRAM_FF_LIT];
+        return 0;
     }
     if (nFlags & FIXED_FUNCTION_DIFFUSE)
     {

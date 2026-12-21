@@ -27,7 +27,7 @@ float AnimRun::m_AnimLength = 0;
 bool g_bPlayAnimationNullCalled = false;
 
 float position_scale_factor = 1.0f;
-float animatehierarchylodfar = 48.0f;
+float animatehierarchylodfar = 24.0f;
 float danglybonelodfar = 24.0f;
 float windupdatelodfar = 24.0f;
 
@@ -1200,7 +1200,7 @@ int GenericController::GetFloatValue(float fTime, MdlNodeAnim* pNode, float& fVa
     }
     else if (nKey == m_nRows)
     {
-        fValue = pNode->m_lControllerData.m_pList[m_nColumnIndex + nValues * (nKey - 1)];
+        fValue = pNode->m_lControllerData.m_pList[nValues * (nKey - 1) + m_nColumnIndex];
     }
     else
     {
@@ -1248,14 +1248,14 @@ int GenericController::GetWeightedFloatValue(unsigned char* pnWeights, MdlNodeAn
     GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, fAlpha);
 
     float fFrameValue;
-    if (!(fBlend < 1.0f))
-    {
-        fFrameValue = pNode->m_lControllerData.m_pList[nFrameIndex];
-    }
-    else
+    if (fBlend < 1.0f)
     {
         fFrameValue = (1.0f - fBlend) * pNode->m_lControllerData.m_pList[nKey + nColumn] +
                       fBlend * pNode->m_lControllerData.m_pList[nFrameIndex];
+    }
+    else
+    {
+        fFrameValue = pNode->m_lControllerData.m_pList[nFrameIndex];
     }
     fValue = fFrameValue * fRemainingWeight + fTotal;
     return 1;
@@ -1268,7 +1268,6 @@ int GenericController::GetVectorValue(float fTime, MdlNodeAnim* pNode, Vector& v
     {
         return 0;
     }
-
     int nKey;
     float fAlpha;
     GetKeyIndexAndAlpha(fTime, pNode, nKey, fAlpha);
@@ -1282,7 +1281,8 @@ int GenericController::GetVectorValue(float fTime, MdlNodeAnim* pNode, Vector& v
         fScale = position_scale_factor;
     }
 
-    int nValues = (m_nValueFormat & INTERPOLATION_MASK) == INTERPOLATION_BEZIER ? 9 : 3;
+    bool bBezier = (m_nValueFormat & INTERPOLATION_MASK) == INTERPOLATION_BEZIER;
+    int nValues = bBezier ? 9 : 3;
     int nIndex;
     if (nKey == 0)
     {
@@ -1303,7 +1303,7 @@ int GenericController::GetVectorValue(float fTime, MdlNodeAnim* pNode, Vector& v
     else
     {
         nIndex = nValues * (nKey - 1);
-        if ((m_nValueFormat & INTERPOLATION_MASK) == INTERPOLATION_BEZIER)
+        if (bBezier)
         {
             nIndex += m_nColumnIndex;
             valuea.m_fX = pNode->m_lControllerData.m_pList[nIndex];
@@ -1345,7 +1345,6 @@ int GenericController::GetWeightedVectorValue(unsigned char* pnWeights, MdlNodeA
     {
         return 0;
     }
-
     int nKey;
     float fAlpha;
     Vector vOffset(0.0f, 0.0f, 0.0f);
@@ -1353,26 +1352,34 @@ int GenericController::GetWeightedVectorValue(unsigned char* pnWeights, MdlNodeA
     int nColumn = m_nColumnIndex;
     float* pData = pNode->m_lControllerData.m_pList;
     int nIndex = nKey + nColumn + 2 * nKey;
-    Vector vRest(pData[nIndex], pData[nIndex + 1], pData[nIndex + 2]);
-
+    Vector vRest;
+    vRest.m_fX = pData[nIndex++];
+    vRest.m_fY = pData[nIndex++];
+    vRest.m_fZ = pData[nIndex];
     GetKeyIndexAndAlpha(nFrame / 24.0f, pNode, nKey, fAlpha);
     nIndex = nKey + nColumn + 2 * nKey;
-    Vector vFrame(pData[nIndex], pData[nIndex + 1], pData[nIndex + 2]);
-
+    Vector vFrame;
+    vFrame.m_fX = pData[nIndex++];
+    vFrame.m_fY = pData[nIndex++];
+    vFrame.m_fZ = pData[nIndex];
     GetKeyIndexAndAlpha(nBlendFrame / 24.0f, pNode, nKey, fAlpha);
     nIndex = nKey + nColumn + 2 * nKey;
-    Vector vBlendFrame(pData[nIndex], pData[nIndex + 1], pData[nIndex + 2]);
-
+    Vector vBlendFrame;
+    vBlendFrame.m_fX = pData[nIndex++];
+    vBlendFrame.m_fY = pData[nIndex++];
+    vBlendFrame.m_fZ = pData[nIndex];
     nCount /= 2;
     for (int nWeight = 0; nWeight < nCount; ++nWeight)
     {
         float fWeight = pnWeights[2 * nWeight + 1] / 255.0f;
         GetKeyIndexAndAlpha(pnWeights[2 * nWeight] / 255.0f, pNode, nKey, fAlpha);
         nIndex = nKey + m_nColumnIndex + 2 * nKey;
-        Vector vKey(pData[nIndex], pData[nIndex + 1], pData[nIndex + 2]);
+        Vector vKey;
+        vKey.m_fX = pData[nIndex++];
+        vKey.m_fY = pData[nIndex++];
+        vKey.m_fZ = pData[nIndex];
         vOffset += (vKey - vRest) * fWeight;
     }
-
     if (fBlend < 1.0f)
     {
         vFrame = vBlendFrame * (1.0f - fBlend) + vFrame * fBlend;
@@ -1644,7 +1651,9 @@ void PartCloth::CalculateNormals()
 // PC 0x005FF8C0
 Vector PartCloth::GetFaceNormal(const Vector& vSecond, const Vector& vThird, const Vector& vFirst)
 {
-    return cross(vSecond - vFirst, vThird - vFirst);
+    Vector vFirstEdge = vSecond - vFirst;
+    Vector vSecondEdge = vThird - vFirst;
+    return cross(vFirstEdge, vSecondEdge);
 }
 
 // PC 0x00605E80
@@ -2912,8 +2921,8 @@ bool PartDanglyBone::CollisionOccurs(const Vector& vDirection, const Vector& vOr
 {
     MdlNodeDanglyBone* pNode = (MdlNodeDanglyBone*)m_pNode;
     float fLength = pNode->m_fLength;
-    List<PartCollision*> lstPossible;
     Vector vEnd = fLength * vDirection + vOrigin;
+    List<PartCollision*> lstPossible;
     List<PartCollision*> lstFiltered;
     GetPossibleColliders(lstPossible, vEnd);
     FilterColliders(lstFiltered, lstPossible, vEnd, fRadius);

@@ -75,7 +75,8 @@ void PartTriMesh::RotateTexture(float fAngle)
 // PC 0x005F57C0
 void D3DRender::SetPixelShaderAmbientColor(Vector& vColor, float fAlpha)
 {
-    cm_lpd3dDevice->SetPixelShaderConstantF(0, Homogenize(vColor, fAlpha), 1);
+    float fW = fAlpha;
+    cm_lpd3dDevice->SetPixelShaderConstantF(0, Homogenize(vColor, fW), 1);
 }
 
 // PC 0x005F58C0
@@ -1664,7 +1665,7 @@ void PartTriMesh::Mat()
     bool bSceneAmbient = false;
     if (m_pAurObject != 0 &&
         (m_pAurObject->IsNonShadowedRoomGob() ||
-         (!m_pAurObject->m_pModel->m_Classification.m_bNoSceneAmbient && !m_pAurObject->IsShadowedRoomGob())))
+         (!(char)m_pAurObject->m_pModel->m_Classification.m_bNoSceneAmbient && !m_pAurObject->IsShadowedRoomGob())))
     {
         bSceneAmbient = true;
     }
@@ -1697,7 +1698,7 @@ void PartTriMesh::Mat()
         Vector vColor = vIllumination;
         if (currentscene != 0 && bSceneAmbient)
         {
-            vColor = vColor + cmul(currentscene->m_vAmbient, vAmbient);
+            vColor += cmul(currentscene->m_vAmbient, vAmbient);
         }
         float afConstant[4];
         D3DRender::SetVertexShaderConstant(93, vColor.m_fX, vColor.m_fY, vColor.m_fZ, fAlpha);
@@ -1886,7 +1887,11 @@ void Gob::RenderBlur()
 bool PartTriMesh::IsRenderable()
 {
     MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
-    if (m_fAlpha <= 0.001f || !pNode->IsMarkedRenderable())
+    if (m_fAlpha <= 0.001f)
+    {
+        return false;
+    }
+    if (!pNode->IsMarkedRenderable())
     {
         return false;
     }
@@ -1909,18 +1914,13 @@ bool PartAABB::IsRenderable()
 // PC 0x005FB2D0
 bool PartSkin::IsRenderable()
 {
-    MdlNodeTriMesh* pNode = (MdlNodeTriMesh*)m_pNode;
-    if (m_fAlpha <= 0.001f)
-    {
-        return false;
-    }
-    if (pNode->IsMarkedRenderable())
-    {
-        return pNode->m_nVertexCount != 0;
-    }
-    return false;
-    return pNode->m_nVertexCount != 0;
+    return RENDER_SKINS && PartTriMesh::IsRenderable();
 }
+//
+//
+//
+//
+//
 // PC 0x005FB310
 bool PartDanglyBone::IsRenderable()
 {
@@ -2649,4 +2649,3 @@ void PartWeaponTrail::Draw(bool bRenderChildren)
         D3DRender::SetStencilMask(255);
     }
 }
-

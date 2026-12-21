@@ -240,9 +240,10 @@ void Input::InputBinary::ResetSkin(MdlNodeSkin* pNode,
 // PC 0x00627A20
 void extractIndicesFromPushBuffer(unsigned char* pIndices, const unsigned int* pPushBuffer, int nMaxIndices)
 {
-    unsigned int nEnd = pPushBuffer[0];
-    unsigned int nCommand = pPushBuffer[2];
-    const unsigned int* pData = pPushBuffer + 3;
+    unsigned int nEnd = *pPushBuffer;
+    pPushBuffer += 2;
+    unsigned int nCommand = *pPushBuffer;
+    pPushBuffer++;
     int nIndices = 0;
     while (nCommand != nEnd)
     {
@@ -254,12 +255,13 @@ void extractIndicesFromPushBuffer(unsigned char* pIndices, const unsigned int* p
         }
         if (nCount > 0)
         {
-            memcpy(pIndices, pData, nCount * sizeof(unsigned short));
+            memcpy(pIndices, pPushBuffer, nCount * sizeof(unsigned short));
             nIndices += nCount;
             pIndices += nCount * sizeof(unsigned short);
         }
-        nCommand = pData[nDwords >> 2];
-        pData += (nDwords >> 2) + 1;
+        pPushBuffer += nDwords >> 2;
+        nCommand = *pPushBuffer;
+        pPushBuffer++;
     }
 }
 // PC 0x00627AC0
@@ -1279,7 +1281,7 @@ MaxTree* Input::InputBinary::Read(void* pModelResource, void* pVertexResource,
     AurResFreeDataBytes(pModelResource, pData);
 
     unsigned char* pVertexData = 0;
-    if (m_nVertexDataSize + m_nPushBufferDataSize != 0 && pVertexResource == 0)
+    if (m_nVertexDataSize + m_nPushBufferDataSize > 0 && pVertexResource == 0)
     {
         char sError[512];
         if (sName != 0)
@@ -1293,7 +1295,7 @@ MaxTree* Input::InputBinary::Read(void* pModelResource, void* pVertexResource,
         delete[] pModelData;
         return 0;
     }
-    if (m_nVertexDataSize + m_nPushBufferDataSize != 0)
+    if (m_nVertexDataSize + m_nPushBufferDataSize > 0)
     {
         pData = AurResGetDataBytes(m_nVertexDataSize + m_nPushBufferDataSize + m_nExtraDataSize, pVertexResource);
     }
@@ -1309,13 +1311,13 @@ MaxTree* Input::InputBinary::Read(void* pModelResource, void* pVertexResource,
     AurResFreeDataBytes(pModelResource, pData);
 
     MaxTree* pTree;
-    if (bLite)
+    if (!bLite)
     {
-        pTree = ResetLite(pModelData, pVertexData, pModelResource);
+        pTree = Reset(pModelData, pVertexData, pModelResource);
     }
     else
     {
-        pTree = Reset(pModelData, pVertexData, pModelResource);
+        pTree = ResetLite(pModelData, pVertexData, pModelResource);
     }
     pTree->AsModel()->m_pVertexResource = pVertexResource;
     pTree->AsModel()->m_pModelResource = pModelResource;
@@ -1348,7 +1350,7 @@ MaxTree* Input::Read(char* sFileName)
     }
     if (*pData == 0)
     {
-        int nVersion = pData[2] & 0x7F;
+        int nVersion = (unsigned char)(pData[2] & 0x7F);
         unsigned char nPlatform = pData[2] >> 7;
         if (nVersion != AURIO_BINARY_VERSION)
         {

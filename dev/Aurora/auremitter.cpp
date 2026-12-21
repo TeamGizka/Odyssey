@@ -413,6 +413,7 @@ void PartEmitter::moveParticleInheritPart(Particle* pParticle)
     pParticle->m_vPosition += vOffset;
     pParticle->m_vOrigin += vOffset;
 }
+int windignoresdelta = 0;
 // PC 0x00630E10
 void PartEmitter::moveParticleWind(Particle* pParticle, int& nCounter, Vector& vWind, float fTimeStep, bool& bChanged)
 {
@@ -422,7 +423,10 @@ void PartEmitter::moveParticleWind(Particle* pParticle, int& nCounter, Vector& v
         vWind = currentscene->GetWindVector(pParticle->m_vPosition, fTimeStep);
         nCounter -= m_lstActive.m_nCount;
     }
-    vWind *= fTimeStep;
+    if (!windignoresdelta)
+    {
+        vWind *= fTimeStep;
+    }
     pParticle->m_vPosition += vWind;
 }
 // PC 0x00630ED0
@@ -1274,13 +1278,13 @@ Particle* PartEmitter::GetNewParticle(float fTime, float fObjectScale)
     }
     else if (cm_lstDeadParticles.m_nCount > 0)
     {
-        pParticle = cm_lstDeadParticles[--cm_lstDeadParticles.m_nCount];
+        pParticle = cm_lstDeadParticles[cm_lstDeadParticles.m_nCount - 1];
+        cm_lstDeadParticles.m_nCount--;
     }
     else
     {
         pParticle = new Particle(this, fTime);
     }
-
     if (pParticle != 0)
     {
         pParticle->initialize(this, fTime, fScale);
@@ -1411,7 +1415,7 @@ void PartEmitter::DoPreRendering(Scene* pScene, float fTimeStep)
         Gob* pGob = m_pAurObject;
         if (pScene->IsAnimating())
         {
-            fTimeStep = fTimeStep < 0.1f ? fTimeStep : 0.1f;
+            fTimeStep = min(fTimeStep, 0.1f);
             float fSpeed;
             if (pGob != 0)
             {
@@ -1421,7 +1425,8 @@ void PartEmitter::DoPreRendering(Scene* pScene, float fTimeStep)
             {
                 fSpeed = pScene->GetEnvironmentSpeed();
             }
-            AnimateParticles(fTimeStep * fSpeed);
+            fTimeStep *= fSpeed;
+            AnimateParticles(fTimeStep);
         }
     }
 }

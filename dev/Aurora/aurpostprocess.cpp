@@ -68,26 +68,26 @@ static inline float Squared(float fValue)
 bool PostProcessedVertexPositionsEqual(const Vector& vFirst, const Vector& vSecond)
 {
     Vector vDelta = vFirst - vSecond;
-    return vDelta * vDelta < 0.000001f;
+    return Squared(vDelta.m_fX) + Squared(vDelta.m_fY) + Squared(vDelta.m_fZ) < 0.000001f;
 }
 
 bool PostProcessedColorsEqual(const Vector& vFirst, const Vector& vSecond)
 {
     Vector vDelta = vFirst - vSecond;
-    return vDelta * vDelta < 0.000001f;
+    return Squared(vDelta.m_fX) + Squared(vDelta.m_fY) + Squared(vDelta.m_fZ) < 0.000001f;
 }
 
 bool PostProcessedTextureCoordinatesEqual(const Vector& vFirst, const Vector& vSecond)
 {
     Vector vDelta = vFirst - vSecond;
-    return vDelta * vDelta < 0.000001f;
+    return Squared(vDelta.m_fX) + Squared(vDelta.m_fY) + Squared(vDelta.m_fZ) < 0.000001f;
 }
 
 // PC 0x0061D410
 bool PostProcessedNormalsEqual(const Vector& vFirst, const Vector& vSecond)
 {
     Vector vDelta = vFirst - vSecond;
-    return vDelta * vDelta < 0.000001f;
+    return Squared(vDelta.m_fX) + Squared(vDelta.m_fY) + Squared(vDelta.m_fZ) < 0.000001f;
 }
 
 // PC 0x0061D460
@@ -100,15 +100,19 @@ bool PostProcessedVertexAlphasEqual(const float& fFirst, const float& fSecond)
 // PC 0x0061D490
 bool PostProcessedSkinVertexWeightsEqual(const SkinVertexWeight& first, const SkinVertexWeight& second)
 {
-    return first.m_nWeights == second.m_nWeights &&
-           (first.m_nWeights <= 0 || (stricmp(first.m_apBones[0], second.m_apBones[0]) == 0 &&
- !(                                     Squared(first.m_afWeights[0] - second.m_afWeights[0]) >= 0.0001f))) &&
-           (first.m_nWeights <= 1 || (stricmp(first.m_apBones[1], second.m_apBones[1]) == 0 &&
- !(                                     Squared(first.m_afWeights[1] - second.m_afWeights[1]) >= 0.0001f))) &&
-           (first.m_nWeights <= 2 || (stricmp(first.m_apBones[2], second.m_apBones[2]) == 0 &&
- !(                                     Squared(first.m_afWeights[2] - second.m_afWeights[2]) >= 0.0001f))) &&
-           (first.m_nWeights <= 3 || (stricmp(first.m_apBones[3], second.m_apBones[3]) == 0 &&
- !(                                     Squared(first.m_afWeights[3] - second.m_afWeights[3]) >= 0.0001f)));
+    if (first.m_nWeights != second.m_nWeights ||
+        (first.m_nWeights > 0 && (stricmp(first.m_apBones[0], second.m_apBones[0]) != 0 ||
+                                  Squared(first.m_afWeights[0] - second.m_afWeights[0]) >= 0.0001f)) ||
+        (first.m_nWeights > 1 && (stricmp(first.m_apBones[1], second.m_apBones[1]) != 0 ||
+                                  Squared(first.m_afWeights[1] - second.m_afWeights[1]) >= 0.0001f)) ||
+        (first.m_nWeights > 2 && (stricmp(first.m_apBones[2], second.m_apBones[2]) != 0 ||
+                                  Squared(first.m_afWeights[2] - second.m_afWeights[2]) >= 0.0001f)) ||
+        (first.m_nWeights > 3 && (stricmp(first.m_apBones[3], second.m_apBones[3]) != 0 ||
+                                  Squared(first.m_afWeights[3] - second.m_afWeights[3]) >= 0.0001f)))
+    {
+        return false;
+    }
+    return true;
 }
 
 // PC 0x0061D660
@@ -174,7 +178,7 @@ bool MdlNodeTriMesh::InternalAsciiPositionsEqual(int nFirst, int nSecond)
     }
     MdlNodeTriMesh_PostProcess* pPostProcess = m_pPostProcess;
     if (pPostProcess->m_lColors.m_nCount != 0 &&
-        !PostProcessedColorsEqual(pPostProcess->m_lColors[nFirst], pPostProcess->m_lColors[nSecond]))
+        !PostProcessedColorsEqual(m_pPostProcess->m_lColors[nFirst], m_pPostProcess->m_lColors[nSecond]))
     {
         return false;
     }
@@ -196,7 +200,8 @@ bool MdlNodeSkin::InternalAsciiPositionsEqual(int nFirst, int nSecond)
 // PC 0x0061DF60
 void MdlNodeTriMesh::InternalUpdateIndicesForMergedAsciiPositions(const List<int>& lstMerged)
 {
-    for (int i = 0; i < m_pPostProcess->m_lFaces.m_nCount; i++)
+    int nFaces = m_pPostProcess->m_lFaces.m_nCount;
+    for (int i = 0; i < nFaces; i++)
     {
         MaxFace_PostProcess& face = m_pPostProcess->m_lFaces[i];
         face.m_pVertexIndices[0] = lstMerged[face.m_pVertexIndices[0]];
@@ -1041,8 +1046,9 @@ void MdlNodeAABB::CreateCPUData()
         m_lVertices[i] = pVertex->m_vPosition;
         if (pFirst->m_nTextureFlags & 2)
         {
-            m_lTextureCoordinates[i].u = pVertex->m_vTexture1.m_fX;
-            m_lTextureCoordinates[i].v = pVertex->m_vTexture1.m_fY;
+            RenderVertexT& cCoordinate = m_lTextureCoordinates[i];
+            cCoordinate.u = pVertex->m_vTexture1.m_fX;
+            cCoordinate.v = pVertex->m_vTexture1.m_fY;
         }
     }
 }
@@ -2091,8 +2097,8 @@ void MdlNodeTriMesh::BuildIndexArrays()
         if (calculateVertexCacheMisses(pStripIndices, nStripIndices, Aurora::PRIMITIVE_TRIANGLE_STRIP,
                                        MDL_VERTEX_CACHE_SIZE, CACHE_FIFO) <= nListMisses + 3)
         {
-            int nLimit = (int)(nIndices * 0.95f);
-            if ((int)nStripIndices < nLimit)
+            unsigned int nLimit = (int)(nIndices * 0.95f);
+            if (nStripIndices < nLimit)
             {
                 nPrimitiveType = Aurora::PRIMITIVE_TRIANGLE_STRIP;
                 delete[] pIndices;
@@ -2136,21 +2142,33 @@ void MdlNodeTriMesh::InternalPostProcess(int nPass, MdlNode* pRoot)
             CreateProcessedVerticesDispatch();
             BuildIndexArrays();
             CalculatePlaneValues();
-            if (IsMdlNodeAABB() && (AsMdlNodeAABB()->CreateCPUData(), !aabbhaveinterleaveddata))
+            if (!IsMdlNodeAABB())
             {
-                m_nVertexCount = 0;
-                m_nVertexStride = 0;
+                CreateInterleavedData();
             }
             else
             {
-                CreateInterleavedData();
+                AsMdlNodeAABB()->CreateCPUData();
+                if (aabbhaveinterleaveddata)
+                {
+                    CreateInterleavedData();
+                }
+                else
+                {
+                    m_nVertexCount = 0;
+                    m_nVertexStride = 0;
+                }
             }
             if (m_pNodeMaterial != 0 && m_pNodeMaterial->HasBumpMap())
             {
                 CalculateTangentSpaceBasis();
             }
+            RemoveTemporaryArraysDispatch();
         }
-        RemoveTemporaryArraysDispatch();
+        else
+        {
+            RemoveTemporaryArraysDispatch();
+        }
     }
 }
 
