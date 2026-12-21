@@ -6723,3 +6723,8 @@ CSoundCueBank::~CSoundCueBank()
 void SoundLog(const char* szFormat, ...)
 {
 }
+
+// The PC has no headphones to look for
+void CExoSound::HeadphoneSupport(int bHeadphones)
+{
+}

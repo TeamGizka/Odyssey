@@ -4,7 +4,7 @@
 #include "RenderDevice.h"
 
 extern bool g_bDeviceResetting;
-extern int g_nSoftShadows;
+extern int enableshadowblur;
 
 #define NO_ADAPTER              0xFFFFFFFF
 #define LOG_LINE_LENGTH         512

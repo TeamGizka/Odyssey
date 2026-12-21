@@ -184,7 +184,7 @@ struct SoundNotification
     SoundNotification* m_pNext;             // +20
 };
 
-void DSoundPrint(char* szFormat, ...);
+void DSoundPrint(const char* szFormat, ...);
 void DSoundError(HRESULT hResult, char* szFile, int nLine);
 HMMIO OpenWaveFile(char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize);
 char* LoadWaveFile(char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize);

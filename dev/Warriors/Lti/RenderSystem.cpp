@@ -230,7 +230,7 @@ HRESULT RenderSystem::ApplySettings(RenderSettings* pSettings)
         }
         pDevices[pSettings->m_nAdapter].SetAntiAliasing(pSettings->m_nAntiAliasing);
     }
-    g_nSoftShadows = pSettings->m_bSoftShadows != 0;
+    enableshadowblur = pSettings->m_bSoftShadows != 0;
     doframebuffer = pSettings->m_bFrameBufferEffects != 0;
     CAutoFullscreenGuiRimLoader::m_nOldFrameBuffer = doframebuffer;
     if (pCurDev == NULL)

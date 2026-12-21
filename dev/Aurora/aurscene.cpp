@@ -502,7 +502,7 @@ PartEmitter** SingleEmitterContainer::GetEmitterList()
         vMinimum.m_fZ = vPoint.m_fZ; \
     else if (!(vPoint.m_fZ < vMaximum.m_fZ)) \
         vMaximum.m_fZ = vPoint.m_fZ
-extern int enableshadowblur;
+int enableshadowblur = 1;
 static bool g_bShadowBlurThisFrame;
 static bool g_SaveShadowStencil;
 extern const int wireframe;

@@ -796,3 +796,8 @@ CExoString CExoLocString::GetString(unsigned char nGender) const
     }
     return m_sString;
 }
+
+// The strings need no setup on the PC
+void CExoString::InitExoString()
+{
+}

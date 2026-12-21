@@ -576,7 +576,7 @@ public:
     BOOL ActivateWaveBank(const CExoString& sBank, int bActivate);
     void DeactivateSlowMode(int bFade, int bImmediate);
     void Pause(int bAll);
-    void Resume();
+    void Resume(); void HeadphoneSupport(int bHeadphones);
     BOOL Play2DOneShotCue(const CExoString& sCue, unsigned long nFlags);
     void Play3DOneShotCue(const CExoString& sCue, Vector vPosition, unsigned long nFlags);
     void SetMusicVariation(int nVariation) { m_nMusicVariation = nVariation; }

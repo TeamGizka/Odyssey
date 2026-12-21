@@ -41,7 +41,7 @@ public:
     void UpdateGlobalSaturationSetting();
     void GetGlobalSaturation(Vector& vColor, float& fSaturation);
     void SetGlobalSaturation(const Vector& vColor, float fSaturation);
-    BOOL IsPlayerInCombatState();
+    BOOL IsPlayerInCombatState(); void GrassInit();
     void DeactivatePlayerCombatAreas();
     void AttachPlayerCreatureToArea(CAurCamera* pCamera);
     void StopCombatInput(int bStop);

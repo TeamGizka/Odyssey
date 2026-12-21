@@ -135,7 +135,7 @@ int E3 = 0;
 int Kiosk = 0;
 int CoverMount = 0;
 int gUsingDVD = 0;
-int g_bPreOrder = 0;
+int Preorder = 0;
 char g_szRootPath[MAX_PATH];
 CAuroraInterface* g_pAuroraInterface = NULL;
 
@@ -1278,7 +1278,7 @@ void CAppBase::StartServices()
     if (!Kiosk && !CoverMount)
     {
         unsigned char* pData = NULL;
-        g_bPreOrder = IsPreorder("Preorder.txt");
+        Preorder = IsPreorder("Preorder.txt");
         delete[] pData;
     }
 }
@@ -5331,4 +5331,8 @@ void CAppBase::DoMGEncounter(CExoString& sArea, CExoString& sWaypoint, int nGrou
     pConfirmation->m_btnNo.m_cText.m_cParams.SetStrRef(TLK_STRREF_MINIGAME_NO);
     pConfirmation->m_pTransitionTrigger = pTrigger;
     pConfirmation->SetMGData(nGroup, sArea, sWaypoint);
+}
+
+void CAppBase::GrassInit()
+{
 }
