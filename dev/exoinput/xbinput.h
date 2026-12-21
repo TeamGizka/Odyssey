@@ -23,7 +23,9 @@ public:
     unsigned char GetControllerType(int nGamepad);
     void SetRumble(unsigned char nMotor, float fMagnitude, unsigned long nDuration, int nGamepad);
 
-    unsigned char m_pReserved0[1320];       // +0, not named yet
+    unsigned char m_pReserved0[1228];       // +0, not named yet
+    int m_bGamepadPresent;                  // +1228
+    unsigned char m_pReserved1232[88];      // +1232, not named yet
     InputSettings m_cInputSettings;         // +1320
     unsigned char m_pReserved14280[39848];  // +14280, not named yet
     int m_nReserved54128;                   // +54128, not named yet (a minigame reboot keeps it)

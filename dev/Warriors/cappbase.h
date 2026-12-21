@@ -83,7 +83,7 @@ public:
     int m_bRestoreCombatState;              // +44, set when a save is loaded in combat
     unsigned char m_pReserved48[4];         // +48, not named yet
     int m_bInMainMenu;                      // +52
-    unsigned char m_pReserved56[4];         // +56, not named yet
+    int m_nReserved56;                      // +56, not named yet (the style panel takes no input while it is set)
     int m_bGamePaused;                      // +60
     int m_bPauseRequested;                  // +64
     int m_bUnpauseRequested;                // +68
