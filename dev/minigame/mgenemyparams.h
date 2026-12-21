@@ -16,7 +16,7 @@ public:
     CExoString m_sModel;                    // +0
     int m_nHitPoints;                       // +12
     int m_nPoints;                          // +16
-    unsigned char m_pReserved20[4];         // +20, not named yet
+    int m_nOrientation;                     // +20, how the model turns to its course
     CMGWeaponDef m_nPrimaryWeapon;          // +24
     CMGWeaponDef m_nSecondaryWeapon;        // +28
     CExoString m_sDeathSound;               // +32

@@ -235,9 +235,9 @@ void CMGObject::Deactivate()
 }
 
 // PC 0x00686610
-CMGObject* CMGObject::Fire(CMGWeaponDef nWeapon, CMGWeaponId eWeaponId, int nHook)
+CMGProjectile* CMGObject::Fire(CMGWeaponDef nWeapon, CMGWeaponId eWeaponId, int nHook)
 {
-    CMGObject* pResult = NULL;
+    CMGProjectile* pResult = NULL;
     if (nWeapon != -1)
     {
         pResult = g_pMiniGame->SpawnWeapon(nWeapon, GetWeaponHook(eWeaponId, nHook), m_nTeam, m_eElement);

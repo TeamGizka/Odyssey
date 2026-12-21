@@ -4,6 +4,7 @@
 #include "mgobject.h"
 
 class CMGEnemyParams;
+class CMGPlayerShip;
 class CMGSpiritBoss;
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -24,13 +25,13 @@ public:
     virtual bool TakeDamage(int nDamage);
     virtual void FirePrimary();
     virtual void FireSecondary();
-    virtual CMGObject* FireWeaponAt(int nWeapon, CMGObject* pTarget);
+    virtual CMGProjectile* FireWeaponAt(int nWeapon, CMGObject* pTarget);
 
     int Spawn(int nType, Vector& vPosition, float fSpeed, float fFrequency, unsigned int nPowerUp);
     float GetAzimuth(Vector& vDirection);
 
     float m_fFrequency;                     // +212
-    int m_nPrimaryShots;                    // +216
+    CMGPlayerShip* m_pTarget;               // +216
     bool m_bGroundUnit;                     // +220
     unsigned int m_nPowerUp;                // +224
     CMGEnemyParams* m_pParams;              // +228
@@ -52,14 +53,14 @@ public:
     virtual void Update(float fDeltaTime);
     virtual CMGObject* GetNext() { return this + 1; }
 
-    int Spawn(int nType, Vector& vPosition, float fSpeed, float fFrequency, float fAmplitude, float fDiveDistance, unsigned int nPowerUp);
+    int Spawn(int nType, Vector& vPosition, float fSpeed, float fFrequency, float fHomingTime, float fRange, unsigned int nPowerUp);
 
-    float m_fAmplitude;                     // +336
-    int m_nPhase;                           // +340
-    float m_fDiveDistance;                  // +344
-    int m_bDiving;                          // +348
-    float m_fTime;                          // +352
-    float m_fPhaseRate;                     // +356
+    float m_fHomingTime;                    // +336
+    float m_fTimer;                         // +340
+    float m_fRangeSquared;                  // +344
+    int m_nPhase;                           // +348
+    float m_fRoll;                          // +352
+    float m_fTurnRate;                      // +356
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -104,23 +105,24 @@ public:
     virtual void Update(float fDeltaTime);
     virtual CMGObject* GetNext() { return this + 1; }
 
-    int Spawn(int nType, int nNumWaypoints, int* pnWaypoints, int nPath, float fSpeed, float fUnused, unsigned int nPowerUp);
+    int Spawn(int nType, int nNumWaypoints, int* pnWaypoints, int nCurveType, float fSpeed, float fUnused, unsigned int nPowerUp);
     void ClearData();
     void SetNumWaypoints(int nNumWaypoints);
     void SetWaypoint(int nIndex, int nPosition);
     void DoneWaypoints();
+    int GetSegment(float fTime);
     float Basis(int nIndex, float fTime);
     Vector GetCurvePoint(float fTime);
 
-    int m_nSegment;                         // +336
-    float m_fSegmentTime;                   // +340
-    float m_fTime;                          // +344
-    float m_fLength;                        // +348
-    float m_fDistance;                      // +352
-    float m_fSegmentLength;                 // +356
-    int m_nPath;                            // +360
+    float m_fTime;                          // +336
+    float m_fEndTime;                       // +340
+    float m_fScroll;                        // +344
+    float m_fYaw;                           // +348
+    float m_fRoll;                          // +352
+    float m_fTargetRoll;                    // +356
+    int m_nCurveType;                       // +360
     int m_nNumWaypoints;                    // +364
-    int* m_pnWaypoints;                     // +368
+    float* m_pfTimes;                       // +368
     Vector* m_pvWaypoints;                  // +372
 };
 
@@ -137,12 +139,12 @@ public:
     virtual CMGObject* GetNext() { return this + 1; }
     virtual bool TakeDamage(int nDamage);
 
-    int Spawn(int nType, Vector& vPosition, Vector& vTarget, float fSpeed, unsigned int nPowerUp);
+    int Spawn(int nType, Vector& vPosition, Vector& vTarget, float fSpeed, float fFrequency, unsigned int nPowerUp);
 
     Vector m_vTarget;                       // +336
     int m_nStage;                           // +348
     float m_fStageTime;                     // +352
-    float m_fNextStageTime;                 // +356
+    float m_fClosestDistance;               // +356
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -161,13 +163,13 @@ public:
     virtual void FirePrimary();
     virtual void FireSecondary();
 
-    int Spawn(char* sModel, Vector& vPosition, float fAngle, int nMaxDamage, int nIndex, int nPowerUp);
+    int Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDamage, int nPoints, int nTeam);
 
     CMGSpiritBoss* m_pBoss;                 // +336
-    float m_fAngle;                         // +340
-    int m_nIndex;                           // +344
-    int m_nShots;                           // +348
-    float m_fFireTime;                      // +352
+    float m_fSpin;                          // +340
+    float m_fAngle;                         // +344
+    float m_fDistance;                      // +348
+    bool m_bSpinning;                       // +352
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -186,18 +188,20 @@ public:
     virtual bool TakeDamage(int nDamage);
     virtual void FirePrimary();
 
-    int Spawn(int nType, Vector& vPosition, Vector& vTarget, float fSpeed, unsigned int nPowerUp);
+    int Spawn(int nType, Vector& vPosition, Vector& vTarget, float fSpeed, float fFrequency, unsigned int nPowerUp);
 
     CMGSpiritBossBall* m_apBalls[MG_SPIRITBOSS_BALLS];  // +360
-    float m_fBallRadius;                    // +380
-    float m_fPreviousBallRadius;            // +384
-    unsigned char m_pReserved388[4];        // +388, not named yet
+    float m_fTargetBallSpeed;               // +380
+    float m_fSavedBallSpeed;                // +384
+    float m_fBallSpeed;                     // +388
     float m_fBallAngle;                     // +392
-    float m_fBallSpeed;                     // +396
+    float m_fBallSpacing;                   // +396
     unsigned char m_pReserved400[4];        // +400, not named yet
-    int m_bBallHit;                         // +404
+    float m_fSpawnTime;                     // +404
     int m_nNumBalls;                        // +408
     bool m_bPreparing;                      // +412
+    bool m_bFired;                          // +413
+    bool m_bFinished;                       // +414
     float m_fPrepareTime;                   // +416
 };
 

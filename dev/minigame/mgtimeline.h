@@ -10,7 +10,10 @@
 class CMGTimeLine
 {
 public:
+    void Reset();
     static Vector GeneratePosition(int nPosition, float fOffset);
+
+    unsigned char m_pReserved0[4];          // +0, its size is not attested yet
 };
 
 #endif

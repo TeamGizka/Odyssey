@@ -10,6 +10,7 @@
 class CAurObject;
 class CAurPart;
 class CCdTree;
+class CMGProjectile;
 class StringCallBack;
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -61,11 +62,16 @@ public:
     virtual bool TakeDamage(int nDamage);
 
     int Spawn(char* sModel, Vector& vPosition, float fSpeed, int nMaxDamage, int nPoints, int nTeam, CMGElement eElement);
-    CMGObject* Fire(CMGWeaponDef nWeapon, CMGWeaponId eWeaponId, int nHook);
+    CMGProjectile* Fire(CMGWeaponDef nWeapon, CMGWeaponId eWeaponId, int nHook);
     Vector& GetWeaponHook(CMGWeaponId eWeaponId, int nHook);
     Vector GetPosition();
     bool IsOnScreen();
     bool InRange(CMGObject* pOther);
+    bool IsAlive()
+    {
+        return m_nState == MGOBJECT_STATE_SPAWNING || m_nState == MGOBJECT_STATE_ACTIVE ||
+               m_nState == MGOBJECT_STATE_INVULNERABLE;
+    }
 
     static int EnumPrimWeapHooks(CAurPart* pPart);
     static int EnumSecWeapHooks(CAurPart* pPart);

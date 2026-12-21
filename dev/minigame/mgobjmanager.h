@@ -17,6 +17,7 @@ class CMGWeaponParams;
 class CMGObjManager
 {
 public:
+    void DamageAll(int nDamage, bool bEnemies);
     CMGObject* AddPowerUp(char* sModel, Vector& vPosition, unsigned int nType);
     CMGObject* AddExplosion(char* sModel, Vector& vPosition, CMGObject* pOwner);
 
