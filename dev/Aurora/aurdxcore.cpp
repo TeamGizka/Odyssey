@@ -499,12 +499,12 @@ void D3DRender::EnablePixelShaders(int nShader, bool bEnable, CAurTexture* pText
                 cm_nD3DCurrentTID[cm_uiCurrentStage] = 0;
                 SetActiveTexture(0);
                 EnableClientState(Aurora::CLIENT_STATE_TEXTURE_COORD);
-                Dx9State::SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
-                Dx9State::SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+                Enable(Aurora::ENABLE_ALPHA_TEST);
+                Enable(Aurora::ENABLE_BLEND);
                 Dx9State::SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
-                Dx9State::SetRenderState(D3DRS_ZENABLE, TRUE);
-                Dx9State::SetRenderState(D3DRS_LIGHTING, TRUE);
-                Dx9State::SetRenderState(D3DRS_STENCILENABLE, FALSE);
+                Enable(Aurora::ENABLE_DEPTH_TEST);
+                Enable(Aurora::ENABLE_LIGHTING);
+                Disable(Aurora::ENABLE_STENCIL_TEST);
                 EnableClientState(Aurora::CLIENT_STATE_VERTEX);
                 EnableClientState(Aurora::CLIENT_STATE_NORMAL);
                 DisableClientState(Aurora::CLIENT_STATE_COLOR);
