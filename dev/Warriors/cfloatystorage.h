@@ -17,6 +17,10 @@ class CFloatyStorageElement;
 class CFloatyStorage
 {
 public:
+    CFloatyStorage()
+    {
+        m_bVisible = TRUE;
+    }
     virtual ~CFloatyStorage();
 
     void Update();

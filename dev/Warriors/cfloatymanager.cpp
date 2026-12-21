@@ -1,0 +1,247 @@
+///////////////////////////////////////////////////////////////////////////////
+//  cfloatymanager.cpp
+//
+//  The floating texts over objects: the two storages (managed elements, which
+//  the caller kills, and fire-and-forget elements, which expire), and the
+//  texts made from floaty.2da.
+///////////////////////////////////////////////////////////////////////////////
+
+#include <stdlib.h>
+#include "exobase.h"
+#include "exo2da.h"
+#include "exotlktable.h"
+#include "cfloatymanager.h"
+#include "cfloatystorage.h"
+#include "cappbase.h"
+#include "ccampaign.h"
+#include "cgameoptions.h"
+#include "cgameobject.h"
+#include "ccreature.h"
+#include "cplayercreature.h"
+#include "crules.h"
+
+CFloatyStorage* CFloatyManager::m_Managed;
+CFloatyStorage* CFloatyManager::m_FireAndForget;
+int CFloatyManager::m_cHideAllElementsReasons;
+unsigned int CFloatyManager::m_nNextAvailableID = FLOATY_FIRST_AVAILABLE_ID;
+
+// PC 0x00519700
+void CFloatyManager::KillElementManaged(unsigned int nElement, CObjectId oidObject)
+{
+    m_Managed->Remove(nElement, oidObject);
+}
+
+// PC 0x00519730
+CFloatyStorageElement* CFloatyManager::GetElementManaged(unsigned int nElement, CObjectId oidObject)
+{
+    return m_Managed->Get(nElement, oidObject);
+}
+
+// PC 0x00519760
+BOOL CFloatyManager::ResolveFloatyDisplayed(const CObjectId& oidSource, const CObjectId& oidTarget)
+{
+    BOOL bDisplayed = FALSE;
+    int nFeedback = g_pAppBase->m_pGameOptions->m_nReserved188;
+    if (nFeedback != FLOATY_FEEDBACK_NONE)
+    {
+        CCreature* pCreature = g_pAppBase->m_pCampaign->GetCreature(oidSource);
+        if (pCreature)
+        {
+            CPlayerCreature* pPlayer = g_pAppBase->m_pCampaign->GetPlayerCreature();
+            if (oidSource == pPlayer->m_oidSelf || oidTarget == pPlayer->m_oidSelf)
+            {
+                return TRUE;
+            }
+            if (pCreature->GetIsNeutral() && pCreature->m_nCombatState != 0)
+            {
+                return FALSE;
+            }
+            if (nFeedback == FLOATY_FEEDBACK_COMBAT_AREA)
+            {
+                return pPlayer->SameCombatArea(pCreature);
+            }
+            if (nFeedback == FLOATY_FEEDBACK_PARTY)
+            {
+                CObjectId oidHenchman = pPlayer->GetCurrentHenchmenObjectId();
+                if (oidSource == oidHenchman || oidTarget == oidHenchman)
+                {
+                    return TRUE;
+                }
+            }
+            return FALSE;
+        }
+    }
+    return bDisplayed;
+}
+
+// PC 0x00519880
+void CFloatyManager::Update()
+{
+    m_Managed->Update();
+    m_FireAndForget->Update();
+}
+
+// PC 0x005198A0
+void CFloatyManager::ShowAllElements(int bShow, int nReason)
+{
+    if (!bShow)
+    {
+        m_cHideAllElementsReasons |= nReason;
+    }
+    else
+    {
+        m_cHideAllElementsReasons &= ~nReason;
+    }
+    int bVisible = m_cHideAllElementsReasons == 0;
+    m_FireAndForget->SetVisible(bVisible);
+    m_Managed->SetVisible(bVisible);
+}
+
+// PC 0x005198F0
+void CFloatyManager::AddElementFireAndForget(CFloatyConfigBase& cConfig)
+{
+    unsigned int nID = cConfig.m_nID;
+    if (nID == 0)
+    {
+        nID = m_nNextAvailableID++;
+    }
+    m_FireAndForget->Add(cConfig, nID);
+}
+
+// PC 0x00519920
+unsigned int CFloatyManager::AddElementManaged(CFloatyConfigBase& cConfig)
+{
+    if (cConfig.m_fDuration <= 0.0f)
+    {
+        cConfig.m_fDuration = -1.0f;
+        cConfig.m_nReserved20 = 0;
+    }
+    unsigned int nID = cConfig.m_nID;
+    if (nID == 0)
+    {
+        nID = m_nNextAvailableID++;
+    }
+    m_Managed->Add(cConfig, nID);
+    cConfig.m_nElement = nID;
+    return nID;
+}
+
+// PC 0x00519A20
+void CFloatyManager::PurgeAllMemory(bool bFinal)
+{
+    if (m_FireAndForget)
+    {
+        delete m_FireAndForget;
+        m_FireAndForget = NULL;
+    }
+    if (m_Managed)
+    {
+        delete m_Managed;
+        m_Managed = NULL;
+    }
+    if (!bFinal)
+    {
+        m_FireAndForget = new CFloatyStorage;
+        m_Managed = new CFloatyStorage;
+    }
+}
+
+// PC 0x00519AF0
+CFloatyText CFloatyManager::CreateFloatyText(CGameObject* pObject, int nType, const CExoString& sText)
+{
+    CFloatyText cText;
+    cText.m_pObject = pObject;
+    cText.m_sText = sText;
+    C2DA* p2DA = g_pRules->m_p2DArrays->Get2DA(TWODA_FLOATY);
+
+    float fStartHeight = 0.0f;
+    p2DA->GetFLOATEntry(nType, "StartHeight", &fStartHeight);
+    cText.m_fScale = fStartHeight;
+
+    float fEndHeight = 0.0f;
+    p2DA->GetFLOATEntry(nType, "EndHeight", &fEndHeight);
+    cText.m_fHeight = fEndHeight;
+
+    int bRandomize = 0;
+    p2DA->GetINTEntry(nType, "Randomize", &bRandomize);
+    if (bRandomize > 0)
+    {
+        cText.m_fHeight = (rand() % 100) / 100.0f + fEndHeight;
+    }
+
+    int nUniqueID = 0;
+    p2DA->GetINTEntry(nType, "UniqueID", &nUniqueID);
+    if (nUniqueID > 0)
+    {
+        cText.m_nID = nUniqueID;
+    }
+
+    Vector vColor;
+    p2DA->GetFLOATEntry(nType, "ColorR", &vColor.m_fX);
+    p2DA->GetFLOATEntry(nType, "ColorG", &vColor.m_fY);
+    p2DA->GetFLOATEntry(nType, "ColorB", &vColor.m_fZ);
+    cText.m_vColor = vColor;
+
+    int bFan = 0;
+    p2DA->GetINTEntry(nType, "Fan", &bFan);
+    cText.UseFanX(bFan);
+
+    CExoString sImage;
+    p2DA->GetCExoStringEntry(nType, "Image", &sImage);
+    cText.SetImage(sImage);
+
+    float fDuration = 0.0f;
+    if (g_pAppBase->m_pCampaign->m_nConversationCutscenes > 0)
+    {
+        p2DA->GetFLOATEntry(nType, "DurationWidescreen", &fDuration);
+    }
+    else
+    {
+        p2DA->GetFLOATEntry(nType, "Duration", &fDuration);
+    }
+    cText.m_fDuration = fDuration;
+    cText.m_nReserved20 = 1;
+    return cText;
+}
+
+// PC 0x00519F20
+unsigned int CFloatyManager::CreateFloatyTextManaged(CGameObject* pObject, int nType, const CExoString& sText)
+{
+    CFloatyText cText = CreateFloatyText(pObject, nType, sText);
+    return CFloatyManager().AddElementManaged(cText);
+}
+
+// PC 0x00519FE0
+void CFloatyManager::CreateFloatyTextFireAndForget(CGameObject* pObject, int nType, const CExoString& sText)
+{
+    CFloatyText cText = CreateFloatyText(pObject, nType, sText);
+    C2DA* p2DA = g_pRules->m_p2DArrays->Get2DA(TWODA_FLOATY);
+    float fDuration = 0.0f;
+    if (g_pAppBase->m_pCampaign->m_nConversationCutscenes > 0)
+    {
+        p2DA->GetFLOATEntry(nType, "DurationWidescreen", &fDuration);
+    }
+    else
+    {
+        p2DA->GetFLOATEntry(nType, "Duration", &fDuration);
+    }
+    cText.m_fDuration = fDuration;
+    cText.m_nReserved20 = 1;
+    CFloatyManager().AddElementFireAndForget(cText);
+}
+
+// PC 0x0051A120
+unsigned int CFloatyManager::CreateFloatyTextManaged(CGameObject* pObject, int nType, int nStrRef)
+{
+    STR_RES strRes;
+    g_pExoBase->m_pTlkTable->Fetch(nStrRef, strRes, pObject ? pObject->GetGender() : 0, FALSE, TRUE);
+    return CreateFloatyTextManaged(pObject, nType, strRes.m_sString);
+}
+
+// PC 0x0051A1C0
+void CFloatyManager::CreateFloatyTextFireAndForget(CGameObject* pObject, int nType, int nStrRef)
+{
+    STR_RES strRes;
+    g_pExoBase->m_pTlkTable->Fetch(nStrRef, strRes, pObject ? pObject->GetGender() : 0, FALSE, TRUE);
+    CreateFloatyTextFireAndForget(pObject, nType, strRes.m_sString);
+}

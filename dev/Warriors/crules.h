@@ -72,6 +72,7 @@
 #define TWODA_TRANSFORMATION    47
 #define TWODA_ATTACKPATTERNS    63
 #define TWODA_MODELOFFSETS      175
+#define TWODA_FLOATY            59
 
 class CTwoDimArrays
 {
