@@ -59,12 +59,14 @@ CPanelMinigame::CPanelMinigame(CManagerWarriors* pManager)
     AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelMinigame::OnListDown);
     AddEvent(GUIEVENT_PAGE_UP, this, (PFNGUIEVENT)&CPanelMinigame::OnPageUp);
     AddEvent(GUIEVENT_PAGE_DOWN, this, (PFNGUIEVENT)&CPanelMinigame::OnPageDown);
-    if (pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR) == NULL)
+    CManagerWarriors* pWarriorsManager = pManager->AsWarriorsManager();
+    if (pWarriorsManager->GetPanel(PANEL_HELP_BAR) == NULL)
     {
         pManager->NewPanel(PANEL_HELP_BAR, 0);
         pManager->GetPanel(PANEL_HELP_BAR)->m_fAlpha = 0.0f;
     }
-    CGuiPanel* pHelpBar = pManager->AsWarriorsManager()->GetPanel(PANEL_HELP_BAR);
+    pWarriorsManager = pManager->AsWarriorsManager();
+    CGuiPanel* pHelpBar = pWarriorsManager->GetPanel(PANEL_HELP_BAR);
     pHelpBar->m_cEventScheduler.AddEventFade(0.0f, 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
     InitControl(m_lblDesc, "OptionsDescLabel", TRUE);
     InitControl(m_lbDesc, "ListDesc", TRUE);
@@ -132,14 +134,12 @@ CPanelMinigame::CPanelMinigame(CManagerWarriors* pManager)
     CGuiPanel::SetActiveControl(&m_btnSelect, FALSE);
     m_lbScore.AddControls(lScores, TRUE, FALSE, FALSE, TRUE);
     m_lbScore.SetSelectedControl(-1, FALSE);
-    m_lbScore.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
+    m_lbScore.SetMouseEnabled(FALSE);
     if (m_nMissions > 0)
     {
         OnChangeItem(&m_lbMinigames, -1);
     }
 }
-
-
 
 
 // PC 0x0056C2D0

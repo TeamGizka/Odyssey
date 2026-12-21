@@ -253,14 +253,14 @@ void CGuiEventScheduler::AddEventSound(const CExoString& sSound, float fDelay,
 
     if (!sSound.IsEmpty())
     {
-        float fTime = m_fTime + fDelay;
+        float fCurrentTime = m_fTime;
+        float fTime = fCurrentTime + fDelay;
         CGuiEventScheduleSound* pSound = new CGuiEventScheduleSound;
         pSound->m_sSound = sSound;
         pSound->m_fTime = fTime;
         m_lSoundEvents.Add(pSound);
     }
 }
-
 // PC 0x00529E30
 int CGuiEventScheduler::GetNumPendingEvents()
 {

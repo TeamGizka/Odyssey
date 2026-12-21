@@ -35,8 +35,8 @@ CPanelStyle::CPanelStyle(CManagerWarriors* pManager, int bInGame)
     {
         m_btnInfo.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
         m_btnRemap.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnInfo.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
-        m_btnRemap.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
+        m_btnInfo.SetMouseEnabled(FALSE);
+        m_btnRemap.SetMouseEnabled(FALSE);
     }
     else
     {

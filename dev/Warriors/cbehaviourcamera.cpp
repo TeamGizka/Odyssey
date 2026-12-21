@@ -551,7 +551,8 @@ void CCameraKingdom::PointToTarget(float fTimeStep)
         Vector vDirection = m_pCamera->GetPosition() - m_vTargetPosition;
         vDirection.Normalize();
         m_fYaw = Yaw(vDirection) + 180.0f;
-        float fTilt = (m_fLastLook + m_fLook) * 0.5f;
+        float fLastLook = m_fLastLook;
+        float fTilt = (fLastLook + m_fLook) * 0.5f;
         fTilt *= 0.1f;
         if (m_fLook == 0.0f && m_fLastLook == 0.0f)
         {

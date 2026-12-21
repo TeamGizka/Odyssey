@@ -48,9 +48,9 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     InitControl(m_btnToggle, "ButtonToggle", TRUE);
     if (pPlayer && pPlayer->m_nCombatState)
     {
-        m_btnToggle.m_cBorder.m_cParams.m_fHilightAlpha = 0.3f;
         m_nViewMode = WORLDMAP_VIEW_AREA;
-        m_btnToggle.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
+        m_btnToggle.m_cBorder.m_cParams.m_fHilightAlpha = 0.3f;
+        m_btnToggle.SetMouseEnabled(FALSE);
     }
     else
     {
@@ -64,8 +64,12 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     }
     InitControl(m_btnBack, "ButtonBack", TRUE);
     if (g_pAppBase->GetGuiManager()->m_bGameSceneSaved)
-        m_btnBack.AsButton()->m_cText.SetStrRef(115254);
-    CGuiObject* pLoop = pManager->AsWarriorsManager()->GetPanel(PANEL_IN_GAME_LOOP);
+    {
+        CGuiButton* pButton = m_btnBack.AsButton();
+        pButton->m_cText.m_cParams.SetStrRef(115254);
+    }
+    CManagerWarriors* pWarriorsManager = pManager->AsWarriorsManager();
+    CGuiObject* pLoop = pWarriorsManager->GetPanel(PANEL_IN_GAME_LOOP);
     if (pLoop)
     {
         m_btnBack.AddEvent(GUIEVENT_ACTIVATE, pLoop, (PFNGUIEVENT)&CPanelInGameLoop::OnBackButton);
@@ -77,7 +81,7 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     else
     {
         m_btnBack.m_cBorder.m_cParams.m_fHilightAlpha = 0.3f;
-        m_btnBack.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
+        m_btnBack.SetMouseEnabled(FALSE);
     }
     m_btnLegend.AddEvent(GUIEVENT_UP, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetDefaultArea);
     m_btnLegend.AddEvent(GUIEVENT_DOWN, this, (PFNGUIEVENT)&CPanelWorldMap::OnSetDefaultArea);
@@ -147,9 +151,6 @@ CPanelWorldMap::CPanelWorldMap(CManagerWarriors* pManager)
     CGuiManager::m_MouseInfo.ShowMouseCursor();
     BringControlToFront(&m_lblText);
 }
-
-
-
 
 
 
@@ -1178,7 +1179,7 @@ void CPanelWorldMap::DisplayWorldMap(int bShow, int bAnimate)
         m_nPlayerY = nY;
         m_bUpdateSelection = TRUE;
         m_btnLegend.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.05f, fDuration, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnLegend.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
+        m_btnLegend.SetMouseEnabled(FALSE);
         m_btnToggle.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnBack);
         m_btnToggle.SetMoveToControl(GUI_NAVIGATE_RIGHT, &m_btnBack);
         m_btnBack.SetMoveToControl(GUI_NAVIGATE_LEFT, &m_btnToggle);

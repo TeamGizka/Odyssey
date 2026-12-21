@@ -43,7 +43,8 @@ CAreaAmbients::CAreaAmbients(CArea* pArea)
         pEnvironment = m_pArea->GetSoundEnvironment(nEnvironment);
         if (pEnvironment)
         {
-            m_nRoomCues = (m_nRoomCues > (unsigned int)pEnvironment->m_nAmbientSounds) ? m_nRoomCues : pEnvironment->m_nAmbientSounds;
+            int nAmbientSounds = pEnvironment->m_nAmbientSounds;
+            m_nRoomCues = (m_nRoomCues > (unsigned int)nAmbientSounds) ? m_nRoomCues : nAmbientSounds;
         }
     }
     if (m_nRoomCues)

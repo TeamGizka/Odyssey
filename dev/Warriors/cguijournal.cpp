@@ -1107,7 +1107,7 @@ void CGuiJournal::OnQuestSelect(CGuiControl* pControl, long nParam)
         for (int nSeparator = 0; nSeparator < lSeparators.num; nSeparator++)
         {
             CGuiControl* pSeparator = lSeparators[nSeparator];
-            pSeparator->SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
+            pSeparator->SetMouseEnabled(FALSE);
         }
         m_bTasksChanged = TRUE;
     }

@@ -78,7 +78,8 @@ Vector CMovementSystem::ApplySpinRate(const Vector& vCurrent, const Vector& vDes
     }
     else
     {
-        if (vDesired.m_fY * vCurrent.m_fX - vCurrent.m_fY * vDesired.m_fX < 0.0f)
+        float fY = vDesired.m_fY;
+        if (fY * vCurrent.m_fX - vCurrent.m_fY * vDesired.m_fX < 0.0f)
         {
             fDegrees = -fDegrees;
         }

@@ -2636,7 +2636,8 @@ CPanelCharacterProgress::CPanelCharacterProgress(CManagerWarriors* pManager)
             CGuiButton* pStyleButton = new CGuiButton;
             pStyleButton->Initialize(cExtent, pProto);
             CGuiTextParams& cText = pStyleButton->m_cText.m_cParams;
-            cText.SetStrRef(pStyle->m_nNameStrRef);
+            int nStyleStrRef = pStyle->m_nNameStrRef;
+            cText.SetStrRef(nStyleStrRef);
             cText.SetColor(*(const Vector*)g_fProgressColor);
             cText.SetAlignment(CGuiTextParams::ALIGNMENT_CENTER);
             cExtent.m_nHeight = PROGRESS_ROW_HEIGHT;
@@ -2817,7 +2818,6 @@ CPanelCharacterRecord::CPanelCharacterRecord(CManagerWarriors* pManager)
     }
 }
 
-//
 //
 //
 //

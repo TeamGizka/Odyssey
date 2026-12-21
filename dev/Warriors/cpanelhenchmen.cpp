@@ -249,39 +249,35 @@ void CPanelHenchmen::UpdateCombatModeLabel(int nPanelHenchman)
                 pPlayer->GetHenchmanCombatModeType(nHenchman) != HENCHMAN_MODE_TYPE_BOTH)
             {
                 m_btnAttack.m_cEventScheduler.AddEventFade(m_btnAttack.GetAlpha(), 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-                m_btnAttack.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
+                m_btnAttack.SetMouseEnabled(FALSE);
             }
             else
             {
                 m_btnAttack.m_cEventScheduler.AddEventFade(m_btnAttack.GetAlpha(), 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
                 m_btnAttack.m_bIgnoreMouse = FALSE;
-                m_btnAttack.m_bMouseClicks = TRUE;
-                m_btnAttack.m_bIgnoreMouse = FALSE;
-                m_btnAttack.m_bHilightOnOver = TRUE;
-                m_btnAttack.m_bSelectable = FALSE;
+                m_btnAttack.SetHilightFlags(FALSE, TRUE, FALSE);
+                m_btnAttack.SetMouseFlags(FALSE, TRUE);
             }
             if (pPlayer->GetHenchmanCombatModeType(nHenchman) != HENCHMAN_MODE_TYPE_SUPPORT &&
                 pPlayer->GetHenchmanCombatModeType(nHenchman) != HENCHMAN_MODE_TYPE_BOTH)
             {
                 m_btnSupport.m_cEventScheduler.AddEventFade(m_btnSupport.GetAlpha(), 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-                m_btnSupport.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
+                m_btnSupport.SetMouseEnabled(FALSE);
             }
             else
             {
                 m_btnSupport.m_cEventScheduler.AddEventFade(m_btnSupport.GetAlpha(), 1.0f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
                 m_btnSupport.m_bIgnoreMouse = FALSE;
-                m_btnSupport.m_bMouseClicks = TRUE;
-                m_btnSupport.m_bIgnoreMouse = FALSE;
-                m_btnSupport.m_bHilightOnOver = TRUE;
-                m_btnSupport.m_bSelectable = FALSE;
+                m_btnSupport.SetHilightFlags(FALSE, TRUE, FALSE);
+                m_btnSupport.SetMouseFlags(FALSE, TRUE);
             }
         }
         else
         {
             m_btnAttack.m_cEventScheduler.AddEventFade(m_btnAttack.m_cBorder.m_cParams.m_fHilightAlpha, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_btnAttack.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
+            m_btnAttack.SetMouseEnabled(FALSE);
             m_btnSupport.m_cEventScheduler.AddEventFade(m_btnSupport.m_cBorder.m_cParams.m_fHilightAlpha, 0.3f, 0.05f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_btnSupport.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
+            m_btnSupport.SetMouseEnabled(FALSE);
         }
         if (bAvailable)
         {
@@ -502,7 +498,7 @@ CPanelHenchmen::CPanelHenchmen(CManagerWarriors* pManager)
     m_lbDesc.m_fAutoScrollSpeed = 1000.0f;
     AddEvent(GUIEVENT_SCROLL_TEXT_UP, this, (PFNGUIEVENT)&CPanelHenchmen::OnRightUp);
     AddEvent(GUIEVENT_SCROLL_TEXT_DOWN, this, (PFNGUIEVENT)&CPanelHenchmen::OnRightDown);
-    m_lblSelect.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
+    m_lblSelect.SetMouseEnabled(FALSE);
     CExoString sButton("_ButtonHench");
     CExoString sName;
     CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
@@ -514,9 +510,9 @@ CPanelHenchmen::CPanelHenchmen(CManagerWarriors* pManager)
         {
             nCurrentHenchman = 0;
             m_btnAttack.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_btnAttack.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
+            m_btnAttack.SetMouseEnabled(FALSE);
             m_btnSupport.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-            m_btnSupport.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
+            m_btnSupport.SetMouseEnabled(FALSE);
         }
     }
     else
@@ -557,9 +553,9 @@ CPanelHenchmen::CPanelHenchmen(CManagerWarriors* pManager)
     if (pPlayer->m_bLevelUpDisabled)
     {
         m_btnAttack.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnAttack.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
+        m_btnAttack.SetMouseEnabled(FALSE);
         m_btnSupport.m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
-        m_btnSupport.SetMouseFlags(TRUE, FALSE, FALSE, FALSE);
+        m_btnSupport.SetMouseEnabled(FALSE);
         for (int nButton = 0; nButton < PLAYER_NUM_HENCHMEN; nButton++)
         {
             m_btnHenchman[nButton].m_cEventScheduler.AddEventFade(1.0f, 0.3f, 0.1f, 0.5f, 0.0f, GUI_EVENT_TYPE_APPEND);
