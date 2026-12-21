@@ -357,7 +357,7 @@ int CCreature::AIActionCheckMoveAwayFromObject(CAIActionNode* pNode)
     if (pArea == GetArea() && magnitude(m_cPositional.m_vPosition - vObject) <= fRange && nTries >= 1)
     {
         nTries--;
-        Vector vDestination = pArea->ComputeAwayVector(m_cPositional.m_vPosition, vObject, fRange, GetPersonalSpace(), m_oidSelf.m_nId);
+        Vector vDestination = pArea->ComputeAwayVector(m_cPositional.m_vPosition, vObject, fRange, GetPersonalSpace(), m_oidSelf.GetId());
         AddActionToFront(ACTION_CHECKMOVEAWAYFROMOBJECT, pNode->m_nGroupId, ACTION_PARAMETER_TYPE_DWORD, &oidObject, ACTION_PARAMETER_TYPE_INT, &bRun, ACTION_PARAMETER_TYPE_FLOAT, &fRange, ACTION_PARAMETER_TYPE_INT, &nTries, ACTION_PARAMETER_TYPE_INT, &nMoveAnimation);
         if (vDestination != m_cPositional.m_vPosition)
         {
@@ -1484,18 +1484,14 @@ int CCreature::AIActionPushbackToPoint(CAIActionNode* pNode)
 //
 //
 //
-//
-//
-//
-//
 
 // PC 0x004D2390
 int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
 {
     int nResult;
     Vector vPosition(0.0f, 0.0f, 0.0f);
-    float fRange = 0.0f;
     CGameObject* pTarget = NULL;
+    float fRange = 0.0f;
     int nMoveFlags = 0;
     float fTimeout = 0.0f;
     unsigned long oidTarget = OBJECT_INVALID;
@@ -1511,7 +1507,11 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
             vPosition.m_fX = *(float*)&pNode->m_apParam[0];
             vPosition.m_fY = *(float*)&pNode->m_apParam[1];
             vPosition.m_fZ = *(float*)&pNode->m_apParam[2];
-            if (pNode->m_nNumParams >= 4)
+            if (pNode->m_nNumParams < 4)
+            {
+                oidTarget = OBJECT_INVALID;
+            }
+            else
             {
                 oidTarget = (unsigned long)pNode->m_apParam[3];
                 if (oidTarget != OBJECT_INVALID)
@@ -1519,11 +1519,11 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                     pTarget = g_pAppBase->GetCampaign()->GetGameObject(oidTarget);
                     if (pTarget && pTarget->AsCArtPlaceable())
                     {
-                        CWalkToPoint* pWalkTo = pTarget->AsCArtPlaceable()->GetNearestWalkTo(m_cPositional.m_vPosition);
-                        if (pWalkTo)
+
+                        if (pTarget->AsCArtPlaceable()->GetNearestWalkTo(m_cPositional.m_vPosition))
                         {
                             Vector vPlaceable = pTarget->AsCArtPlaceable()->m_cPositional.m_vPosition;
-                            vPosition = pWalkTo->GetWorldPosition(vPlaceable, pTarget->AsCArtPlaceable()->GetAuroraOrientation());
+                            vPosition = pTarget->AsCArtPlaceable()->GetNearestWalkTo(m_cPositional.m_vPosition)->GetWorldPosition(vPlaceable, pTarget->AsCArtPlaceable()->GetAuroraOrientation());
                         }
                         else
                         {
@@ -1531,10 +1531,6 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
                         }
                     }
                 }
-            }
-            else
-            {
-                oidTarget = OBJECT_INVALID;
             }
             nMoveFlags = (pNode->m_nNumParams >= 5 ? (int)pNode->m_apParam[4] : 0) & MOVE_TO_POINT_FLAGS;
             if (pNode->m_nNumParams >= 6)
@@ -1545,14 +1541,18 @@ int CCreature::AIActionMoveToPoint(CAIActionNode* pNode)
             {
                 fRange = 0.0f;
             }
+            fTimeout = 0.0f;
             if (pNode->m_nNumParams >= 7)
             {
                 fTimeout = *(float*)&pNode->m_apParam[6];
             }
-            else
-            {
-                fTimeout = 0.0f;
-            }
+
+
+
+
+
+
+
             if (pNode->m_nNumParams >= 8)
             {
                 nAnimation = (int)pNode->m_apParam[7];
@@ -1849,8 +1849,8 @@ int CCreature::AIActionJumpToObject(CAIActionNode* pNode)
     {
         bTestCreatures = (int)pNode->m_apParam[1];
     }
-    CObjectId oidObject = (unsigned long)pNode->m_apParam[0];
-    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
+
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject((unsigned long)pNode->m_apParam[0]);
     if (!pObject)
     {
         return ACTION_FAILED;
@@ -1931,8 +1931,8 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
     vPoint.m_fX = *(float*)&pNode->m_apParam[0];
     vPoint.m_fY = *(float*)&pNode->m_apParam[1];
     vPoint.m_fZ = *(float*)&pNode->m_apParam[2];
-    float fOrientationX = m_cPositional.m_vOrientation.m_fX;
     float fOrientationY = m_cPositional.m_vOrientation.m_fY;
+    float fOrientationX = m_cPositional.m_vOrientation.m_fX;
     float fRange = 3.0f;
     int bIgnoreCreatures = FALSE;
     int bSkipCombatCheck = FALSE;
@@ -2025,8 +2025,8 @@ int CCreature::AIActionJumpToPoint(CAIActionNode* pNode)
 // PC 0x004D3E10
 int CCreature::AIActionRandomWalk(CAIActionNode* pNode)
 {
-    float fX = *(float*)&pNode->m_apParam[0];
     float fY = *(float*)&pNode->m_apParam[1];
+    float fX = *(float*)&pNode->m_apParam[0];
     float fZ = *(float*)&pNode->m_apParam[2];
     CObjectId oidArea = (unsigned long)pNode->m_apParam[3];
     float fDelay = 3.0f;

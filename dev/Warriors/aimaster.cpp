@@ -239,7 +239,7 @@ CAIVariantData::CAIVariantData()
 // PC 0x004022E0
 BOOL CAIMaster::GetPendingEvent(unsigned long* pCalendarDay, unsigned long* pTimeOfDay, CObjectId* pCaller, CObjectId* pObject, unsigned long* pEventId, CAIVariantData* pData)
 {
-    if (m_lEvents.GetHeadPos() == NULL)
+    if (m_lEvents.m_pHead == NULL)
     {
         return FALSE;
     }

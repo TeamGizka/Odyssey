@@ -174,7 +174,7 @@ public:
 class CRewardFeedback
 {
 public:
-    CRewardFeedback() { m_nExperienceEarned = 0; }
+    CRewardFeedback() : m_nExperienceEarned(0) {}
     int m_nExperienceEarned;                // +0
     int m_nMoneyEarned;                     // +4, the money gained outside the stores
     CExoArrayList<unsigned short> m_lAcquiredItems; // +8

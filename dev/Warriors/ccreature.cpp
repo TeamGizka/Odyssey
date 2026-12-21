@@ -458,20 +458,21 @@ int CCreature::GetStatBase(int nStat)
 int CCreature::GetStat(int nStat)
 {
     int nValue = 0;
-
     switch (nStat)
     {
     case STAT_HEALTH:
-        return (int)m_fHealth;
+        nValue = (int)m_fHealth;
+        break;
     case STAT_CHI:
-        return (int)m_fChi;
+        nValue = (int)m_fChi;
+        break;
     case STAT_FOCUS:
-        return (int)m_cFocus.m_fStatCur;
+        nValue = (int)m_cFocus.m_fStatCur;
+        break;
     case STAT_DRUNK:
         nValue = (int)m_fDrunk;
         break;
     }
-
     return nValue;
 }
 
@@ -675,10 +676,10 @@ void CCreature::SetTimeFactorOverall(float fFactor)
         return;
     }
 
-    Gob* pBody = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
-    Gob* pHead = GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD);
 
     float fBaseSpeed = 1.0f;
+    Gob* pBody = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
+    Gob* pHead = GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD);
     if (pBody)
     {
         fBaseSpeed = pBody->GetBaseAnimationSpeed();
@@ -737,20 +738,20 @@ void CCreature::SetTimeFactorProjectiles(float fFactor)
 BOOL CCreature::IsTargetInYawRange(CGameObject* pTarget, int bHalfRange)
 {
     const Vector& vTarget = pTarget->GetCGameObject_Positional()->GetPosition();
-
     Vector vToTarget(vTarget.m_fX - m_cPositional.m_vPosition.m_fX, vTarget.m_fY - m_cPositional.m_vPosition.m_fY, 0.0f);
     Vector vFacing = m_cPositional.m_vOrientation;
     vFacing.m_fZ = 0.0f;
     vToTarget.FastNormalize();
     vFacing.FastNormalize();
 
+    float fDot = vFacing * vToTarget;
     float fRange = m_fLookAtYawRange + 5.0f;
     if (bHalfRange)
     {
         fRange = fRange * 0.5f;
     }
 
-    if (vFacing * vToTarget < cos(fRange * DEG_TO_RAD))
+    if (fDot < cos(fRange * DEG_TO_RAD))
         return FALSE;
     return TRUE;
 }
@@ -951,27 +952,27 @@ int CCreature::GetRequirementForStyle(int nStyle, int nStat, int* pNoStat)
     int nCondition = 0;
     int nStyleCost = 0;
     g_pRules->Get2DArrays()->Get2DA(TWODA_STYLESUPERLIST)->GetINTEntry(nStyle, "StyleCost", &nStyleCost);
-    if (nStyleCost <= 0)
+    if (nStyleCost > 0)
     {
-        return nCondition;
-    }
-
-    C2DA* pStyleCost = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLECOST);
-    nStyle = 0;
-    pStyleCost->GetINTEntry(nStyleCost, "Stat", &nStyle);
-    if (nStyle != nStat)
-    {
-        return nCondition;
-    }
-
-    pStyleCost->GetINTEntry(nStyleCost, "Condition", &nCondition);
-    if (pNoStat)
-    {
-        pStyleCost->GetINTEntry(nStyleCost, "NoStat", pNoStat);
+        C2DA* pStyleCost = g_pRules->m_p2DArrays->Get2DA(TWODA_STYLECOST);
+        nStyle = 0;
+        pStyleCost->GetINTEntry(nStyleCost, "Stat", &nStyle);
+        if (nStyle == nStat)
+        {
+            pStyleCost->GetINTEntry(nStyleCost, "Condition", &nCondition);
+            if (pNoStat)
+            {
+                pStyleCost->GetINTEntry(nStyleCost, "NoStat", pNoStat);
+            }
+        }
     }
 
     return nCondition;
 }
+
+
+
+
 
 // PC 0x004B8030
 void CCreature::DisableCreatureCombatAI(int bDisable)
@@ -1129,7 +1130,6 @@ float CCreature::GetFocusPacketsRemaining()
     return m_cFocus.GetPacketsMax() * (m_cFocus.m_fStatCur / m_cFocus.m_fStatMax);
 }
 
-//
 
 // PC 0x004BF770
 int CCreature::SetOrientation(Vector vOrient, int bInstant, int nTurnDirection, float fSpeed)
@@ -1251,7 +1251,7 @@ int CCreature::SetOrientation(Vector vOrient, int bInstant, int nTurnDirection, 
 #define ANIMATION_DIE_E3                98
 #define SOUNDSET_ENTRY_DYING            3
 #define SOUNDSET_ENTRY_PLAYER_DYING     24
-extern int g_nE3Num;
+
 void AnimEventDoDeath(CAurObject* pObject, char* szEvent, void* pUserData, void* pEventData);
 // the walk along a path, frame by frame
 #define WALK_MAX_FRAME_TIME             0.1f
@@ -1832,7 +1832,7 @@ void CCreature::Activate()
 //
 //
     if (!GetAnimBase()) { g_pExoBase->GetExoDebug()->Warning(__LINE__, __FILE__, "CCreature::ActivateInArea(): No AnimBase for a creature! Crashy crashy!"); }
-    GetAnimBase()->AttachToScene(pArea->m_pScene);
+    GetAnimBase()->AttachToScene(pArea->GetScene());
     m_pCdFighter = new CCdFighter(this, GetAppearance()->GetSkeletonType());
     ApplyPauseType();
 
@@ -1982,7 +1982,7 @@ void CCreature::Activate()
     {
         IlluminationSet(m_vIlluminationColor, m_fIlluminationDuration);
     }
-    m_pCombatAI->SetCreature(m_oidSelf.m_nId, this);
+    GetCombatAI()->SetCreature(m_oidSelf.m_nId, this);
     m_cRandomRewards.Load(this);
     UpdateIsAllowedToFade(m_bPlotGiver == 0);
     if (m_fReserved1936 != 1.0)
@@ -2976,7 +2976,7 @@ void CCreature::EquipWeapons(int bForce)
     {
         EXOASSERTMSG(m_lStyles[m_nCurrentStyleIndex]->m_pWeapons, "A creature's style has weapons but the animbases are NULL. See Ernesto.");
         CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->m_pWeapons[nHook];
-        CAurScene* pScene = g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene;
+        CAurScene* pScene = g_pAppBase->GetCampaign()->GetActiveArea()->GetScene();
         pWeapon->AttachToScene(pScene);
         if (pWeapon->GetModel(ANIMBASE_MODEL_BODY) && GetAnimBase() && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) && m_lReserved904.m_nCount)
         {
@@ -2990,7 +2990,7 @@ void CCreature::EquipWeapons(int bForce)
     for (int nWeapon = 0; nHook < m_lReserved904.m_nCount && nWeapon < m_lStyles[m_nCurrentStyleIndex]->m_cSecondaryWeapon.m_nCount; nWeapon++, nHook++)
     {
         CAnimBase* pWeapon = &m_lStyles[m_nCurrentStyleIndex]->m_pSecondaryWeapons[nWeapon];
-        CAurScene* pScene = g_pAppBase->GetCampaign()->GetActiveArea()->m_pScene;
+        CAurScene* pScene = g_pAppBase->GetCampaign()->GetActiveArea()->GetScene();
         pWeapon->AttachToScene(pScene);
         if (pWeapon->GetModel(ANIMBASE_MODEL_BODY) && GetAnimBase() && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY))
         {
@@ -3288,9 +3288,14 @@ void CCreature::DeactivateNeutralBehavior()
 // PC 0x004B88E0
 BOOL CCreature::GetNeutralCombatWalk()
 {
+    BOOL bCombatWalk = TRUE;
     int nFaction = GetCGameObject_AI()->m_nFaction;
-    return (nFaction != STANDARD_FACTION_NEUTRAL && nFaction >= 0 && nFaction <= STANDARD_FACTION_LAST) ||
-           !m_pCombatAI->GetNeutralStatus(NEUTRAL_STATUS_COMBAT_WALK);
+    if ((nFaction == STANDARD_FACTION_NEUTRAL || nFaction < 0 || nFaction > STANDARD_FACTION_LAST) &&
+        m_pCombatAI->GetNeutralStatus(NEUTRAL_STATUS_COMBAT_WALK))
+    {
+        bCombatWalk = FALSE;
+    }
+    return bCombatWalk;
 }
 
 // PC 0x004B8920
@@ -3382,37 +3387,37 @@ int CCreature::GetChiModeCrustEffect()
 // PC 0x004B8B70
 BOOL CCreature::RemoveStyleRIM(int nStyle)
 {
-    if (GetAnimBase() == NULL)
+    if (GetAnimBase() != NULL)
     {
-        return FALSE;
-    }
-    if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) == NULL && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) == NULL)
-    {
-        return FALSE;
-    }
+        if (GetAnimBase()->GetModel(ANIMBASE_MODEL_HEAD) == NULL && GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) == NULL)
+        {
+            return FALSE;
+        }
 
-    CStyleTreeStorage* pStyleTree = &g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
-    CExoString sModelRims(pStyleTree->m_pStyleGroups[nStyle].m_cModelRims.GetResRefStr());
-    CExoString sStuntModel(pStyleTree->m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr());
-    CExoString sFile("HD0:\\Data\\");
-    if (sModelRims != "")
-    {
-        sFile = sFile + sModelRims;
-        g_pExoResMan->RemoveResourceImageFile(sFile);
-        m_bStyleRIMLoaded = FALSE;
-    }
-
-    if (sStuntModel != "")
-    {
-        sModelRims = pStyleTree->m_pStyleGroups[nStyle].m_cVFXRims.GetResRefStr();
+        CStyleTreeStorage* pStyleTree = &g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
+        CExoString sModelRims(pStyleTree->m_pStyleGroups[nStyle].m_cModelRims.GetResRefStr());
+        CExoString sStuntModel(pStyleTree->m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr());
+        CExoString sFile("HD0:\\Data\\");
         if (sModelRims != "")
         {
-            sFile = "HD0:\\Data\\";
             sFile = sFile + sModelRims;
             g_pExoResMan->RemoveResourceImageFile(sFile);
+            m_bStyleRIMLoaded = FALSE;
         }
-        return TRUE;
+
+        if (sStuntModel != "")
+        {
+            sModelRims = pStyleTree->m_pStyleGroups[nStyle].m_cVFXRims.GetResRefStr();
+            if (sModelRims != "")
+            {
+                sFile = "HD0:\\Data\\";
+                sFile = sFile + sModelRims;
+                g_pExoResMan->RemoveResourceImageFile(sFile);
+            }
+            return TRUE;
+        }
     }
+
     return FALSE;
 }
 
@@ -3476,7 +3481,12 @@ void CCreature::ApplyPauseType()
 // PC 0x004B8FD0
 BOOL CCreature::IsMoving()
 {
-    return !equal(m_cPositional.m_vPosition - m_vFarPosition, Vector(0.0f, 0.0f, 0.0f));
+    BOOL bMoving = TRUE;
+    if (equal(m_cPositional.m_vPosition - m_vFarPosition, Vector(0.0f, 0.0f, 0.0f)))
+    {
+        bMoving = FALSE;
+    }
+    return bMoving;
 }
 
 // PC 0x004B9040
@@ -3627,7 +3637,7 @@ void SwingSoundEvent(CAurObject* pObject, char* szEvent, void* pUserData, void* 
             case SWING_SOUND_APPEARANCE_3:
                 {
                     CExoString sCue;
-                    g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(((CCreature*)pUserData)->GetAppearanceType(), "SwingSound", &sCue);
+                    g_pRules->Get2DArrays()->GetAppearanceTable()->GetCExoStringEntry(((CCreature*)pUserData)->GetAppearanceType(), CExoString("SwingSound"), &sCue);
                     sCue = sCue + CExoString(nSwing - (SWING_SOUND_APPEARANCE_1 - 1));
                     ((CCreature*)pUserData)->m_cSoundSource.PlayOneShotCue(sCue, -1);
                     g_pExoSound->m_cSoundLimiter.Increment(SOUND_LIMITER_SWING);
@@ -3948,7 +3958,7 @@ void CCreature::HandleFootsteps(ECreatureFootstep eFootstep, CAurObject* pObject
     {
         CResRef cEffect;
         Vector vCamera = g_pAppBase->GetCampaign()->m_pCamera->GetPosition() - vPosition;
-        if (!(vCamera.m_fX * vCamera.m_fX + vCamera.m_fY * vCamera.m_fY + vCamera.m_fZ * vCamera.m_fZ > DUSTPUFF_RANGE_SQUARED) && !g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState)
+        if (!(vCamera * vCamera > DUSTPUFF_RANGE_SQUARED) && !g_pAppBase->GetCampaign()->GetPlayerCreature()->m_nCombatState)
         {
             cEffect = pRoom->m_pWalkMesh->GetTriangleFootstepVisualEffect(nTriangle);
             if (cEffect.IsValid())
@@ -4267,16 +4277,16 @@ BOOL CCreature::GetIsInUseRange(unsigned long oidObject, float fRange, int bUnus
 
             GetUseRange(oidObject, vUsePosition, fUseRange);
             Vector vStart = m_cPositional.m_vPosition;
+            Vector vHit;
             Vector vEnd = vUsePosition;
             vStart.m_fZ += 1.0f;
             vEnd.m_fZ += 1.0f;
-            Vector vHit;
             if (bNoLineOfSight || pObject->GetArea()->ClearLineOfSight(vStart, vEnd, &vHit))
             {
                 vStart.m_fZ = 0.0f;
                 vEnd.m_fZ = 0.0f;
-                float fDistance = (vEnd.m_fX - vStart.m_fX) * (vEnd.m_fX - vStart.m_fX) + (vEnd.m_fY - vStart.m_fY) * (vEnd.m_fY - vStart.m_fY) + (vEnd.m_fZ - vStart.m_fZ) * (vEnd.m_fZ - vStart.m_fZ);
                 fRange = (fUseRange + fRange) * (fUseRange + fRange);
+                float fDistance = (vEnd.m_fX - vStart.m_fX) * (vEnd.m_fX - vStart.m_fX) + (vEnd.m_fY - vStart.m_fY) * (vEnd.m_fY - vStart.m_fY) + (vEnd.m_fZ - vStart.m_fZ) * (vEnd.m_fZ - vStart.m_fZ);
                 if (pObject->AsCCreature())
                 {
                     if (fRange * 5.0f + 0.5f >= fDistance)
@@ -4382,22 +4392,12 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
 
     if (m_cTargetingSystem.GetCombatTargetValidity(pTarget, TRUE) != TARGET_VALIDITY_VALID)
     {
-        return FALSE;
+        bValid = FALSE;
     }
-
     return bValid;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+
 //
 //
 //
@@ -6382,7 +6382,7 @@ int CCreature::WalkUpdateLocation()
         CCreatureAppearance* pAppearance = m_pAppearance;
         if (pAppearance)
         {
-            switch (g_pRules->m_cAnimations.GetPriorityType(m_cAnimationController.m_nCurrentAnimation, NULL))
+            switch (g_pRules->m_cAnimations.GetPriorityType(m_cAnimationController.GetCurrentAnimation(), NULL))
             {
             case 5:
             case 20:
@@ -6401,7 +6401,7 @@ int CCreature::WalkUpdateLocation()
                 break;
             }
         }
-        fSpeed = g_pRules->m_cAnimations.GetMoveSpeedFactor(m_cAnimationController.m_nCurrentAnimation, NULL) * fSpeed;
+        fSpeed = g_pRules->m_cAnimations.GetMoveSpeedFactor(m_cAnimationController.GetCurrentAnimation(), NULL) * fSpeed;
     }
     m_fAnimationSpeedRate = fSpeed;
     float fFrameTime = g_pAppBase->m_fFrameTime;
@@ -6446,7 +6446,7 @@ int CCreature::WalkUpdateLocation()
             nCost = g_pAppBase->GetCampaign()->GetPathEngine()->GetGrid()->m_pCosts[nCell];
         }
         if ((!(g_pAppBase->GetCampaign()->m_nHexGridSize > 0) || m_bHexGridValid) && nPlayerCost != PATH_COST_INVALID && nPlayerCost != PATH_COST_BLOCKED &&
-            (nCost == PATH_COST_INVALID || nCost == PATH_COST_BLOCKED || !SafePoint(vNewPosition, TRUE, (unsigned long)-1)))
+            (nCost == PATH_COST_INVALID || nCost == PATH_COST_BLOCKED || !SafePoint(vNewPosition, TRUE, CObjectId::INVALID_ID)))
         {
             SetPauseAnimation(FALSE);
             nResult = ACTION_FAILED;
@@ -6458,7 +6458,7 @@ int CCreature::WalkUpdateLocation()
             {
                 if (GetCGameObject_AI()->GetLockOnTarget() != (unsigned long)-1)
                 {
-                    GetCGameObject_AI()->SetLockOrientationToObject((unsigned long)-1);
+                    GetCGameObject_AI()->SetLockOrientationToObject(CObjectId::INVALID_ID);
                 }
                 bTurned = SetOrientation(vDirection, FALSE, TURN_NEAREST, WALK_TURN_SPEED);
             }
@@ -9636,8 +9636,8 @@ BOOL CCreature::AttachAreaStuntModel()
 // PC 0x004BC7F0
 void CCreature::LookAtNearestObject()
 {
-    CObjectId oidObject;
     CObjectId oidNearest;
+    CObjectId oidObject;
     Vector vPosition;
 
     if (GetDead())
@@ -9713,8 +9713,8 @@ void CCreature::LookAtNearestObject()
         return;
     }
 
-    int nAnimation = GetCurrentAnimation();
-    if (nAnimation >= 0 && g_pRules->m_cAnimations.GetNoLookAt(nAnimation, NULL))
+
+    if (GetCurrentAnimation() >= 0 && g_pRules->m_cAnimations.GetNoLookAt(GetCurrentAnimation(), NULL))
     {
         LookAt(CObjectId::INVALID_OID.m_nId, 0.0f, FALSE);
     }
@@ -9970,15 +9970,15 @@ int CCreature::GetStyle(int nIndex)
 // PC 0x004BD490
 BOOL CCreature::CanAffordStyleSwitch(int nStyle, int bForce)
 {
+    BOOL bAffordable = TRUE;
     int nCost = 0;
     int nRequired = GetRequirementForStyle(nStyle, TRUE, &nCost);
     nCost = (int)m_fChi;
     if (nCost < nRequired)
     {
-        return FALSE;
+        bAffordable = FALSE;
     }
-
-    return TRUE;
+    return bAffordable;
 }
 
 // PC 0x004BE560
@@ -10659,9 +10659,9 @@ BOOL CCreature::StartStyleSwitch(unsigned long nStyle, int bInstant, int bForce)
         cElement.m_nType = COMBAT_ANIMATION_TYPE_STYLE_SWITCH;
         cElement.m_nAnimation = 2;
         cElement.m_nStyle = m_lStyles[nIndex]->m_nStyle;
-        cElement.m_nStyleLevel = m_lStyles[nIndex]->m_nLevel;
-        cElement.m_nReserved4 = nIndex;
         m_pCombatAnimation->QueueCombatAnimation(cElement, FALSE);
+        cElement.m_nReserved4 = nIndex;
+        cElement.m_nStyleLevel = m_lStyles[nIndex]->m_nLevel;
         m_bForceStyleSwitch = bForce;
         return TRUE;
     }
@@ -10800,7 +10800,7 @@ int CCreature::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bInitialA
             {
                 pTable->GetINTEntry(pEffect->m_nRowIndex, "BossEffect", &nBossEffect);
             }
-            if (nBossEffect > 0)
+            if (nBossEffect != 0)
             {
                 int nParameter = 0;
                 pTable->GetINTEntry(pEffect->m_nRowIndex, "BossEffectParam", &nParameter);
@@ -11043,7 +11043,7 @@ int CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation,
         if (pTarget && !pTarget->GetPlotFlag() && !pTarget->m_pCombatAI->m_bBoss && !pTarget->m_pCombatAI->m_bBossEffects && pTarget->m_bUseDefaultDeath)
         {
             unsigned short nSetup = (unsigned short)g_pAppBase->GetCombat()->GetMoveHarmonicSetup(nAnimation, nStyle);
-            if (nSetup > 0)
+            if (nSetup != 0)
             {
                 pTarget->m_nReserved1648 = nStyle;
                 float fDuration = g_pAppBase->GetCombat()->m_pCombatStyles->GetMoveHarmonicDuration(nAnimation, nStyle);
@@ -11064,7 +11064,7 @@ int CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation,
                 {
                     C2DA* pCombos = g_pRules->Get2DArrays()->Get2DA(TWODA_HARMONICCOMBOS);
                     int nChiCost = 0;
-                    pCombos->GetINTEntry(nCombo, "ChiCost", &nChiCost);
+                    pCombos->GetINTEntry(nCombo, CExoString("ChiCost"), &nChiCost);
                     if ((int)m_fChi >= nChiCost)
                     {
                         int nEffect = 0;
@@ -11089,7 +11089,7 @@ int CCreature::ResolveHarmonicCombos(CObjectId const& oidTarget, int nAnimation,
                                 if (!pTarget->m_cStatusList.HasStatus(STATUS_HARMONIC_COMBO) || (bSetupStyle && !pTarget->m_cStatusList.HasStatus(STATUS_HARMONIC_COMBO, nSetupStyle)))
                                 {
                                     pTarget->m_cStatusList.AddStatus(STATUS_HARMONIC_COMBO, 0xFFFFFFFF, nSetupStyle, FALSE);
-                                    pTarget->m_pCombatAI->m_bStatusChanged = TRUE;
+                                    pTarget->GetCombatAI()->m_bStatusChanged = TRUE;
                                 }
                                 pEffect->SetUnblockable(TRUE);
                                 pEffect->SetCreator(pTarget->m_oidSelf);
@@ -11415,7 +11415,7 @@ void CCreature::DoDying(int bScripted, int nDeathType, int bReserved)
             m_pCombatAnimation->PlayDeathAnimation(nAnimation);
         }
     }
-    else if (!g_nE3Num)
+    else if (!E3)
     {
         m_cAnimationController.SetAnimation(ANIMATION_DIE, 1.0f, FALSE, 0.0f, NULL);
         Gob* pModel = GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
@@ -11510,7 +11510,7 @@ void CCreature::DoDying(int bScripted, int nDeathType, int bReserved)
             CPlayerCreature* pSupported = g_pAppBase->GetCampaign()->GetPlayerCreature();
             if (pSupported)
             {
-                pSupported->GetCGameObject_Effects()->RemoveEffectByCreator(m_oidSelf.m_nId);
+                pSupported->GetCGameObject_Effects()->RemoveEffectByCreator(m_oidSelf.GetId());
                 CCrustEffect::Finish(m_oidSelf, CRUST_HENCHMAN_SUPPORT, TRUE);
             }
         }
@@ -11520,7 +11520,7 @@ void CCreature::DoDying(int bScripted, int nDeathType, int bReserved)
 // PC 0x004CCB70
 void CCreature::EndCombatMode(int bKeepEffects)
 {
-    if (m_nCombatState)
+    if (GetCombatState())
     {
         CExoString sPath("HDO:\\Data\\");
         CExoString sFile;
@@ -11580,7 +11580,7 @@ void CCreature::EndCombatMode(int bKeepEffects)
                     if (!m_cStatusList.HasStatus(STATUS_TEMPORARY_STYLE_EXPIRED))
                     {
                         m_cStatusList.AddStatus(STATUS_TEMPORARY_STYLE_EXPIRED, (unsigned long)-1, (unsigned long)-1, FALSE);
-                        m_pCombatAI->m_bStatusChanged = TRUE;
+                        GetCombatAI()->m_bStatusChanged = TRUE;
                     }
                     SwitchToPreviousStyle();
                 }
@@ -11735,25 +11735,25 @@ BOOL CCreature::UpdateCombatPosition(float fDeltaTime)
 // PC 0x004BDCE0
 BOOL CCreature::SameCombatArea(CCreature* pCreature)
 {
-    if (pCreature == NULL)
+    if (pCreature != NULL)
     {
-        return FALSE;
-    }
-
-    for (int i = 0; i < m_pTriggerList->m_lTriggers.num; i++)
-    {
-        for (int j = 0; j < pCreature->m_pTriggerList->m_lTriggers.num; j++)
+        for (int i = 0; i < m_pTriggerList->m_lTriggers.num; i++)
         {
-            if (m_pTriggerList->GetTriggerAtIndex(i) == pCreature->m_pTriggerList->GetTriggerAtIndex(j))
+            for (int j = 0; j < pCreature->m_pTriggerList->m_lTriggers.num; j++)
             {
-                CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(pCreature->m_pTriggerList->GetTriggerAtIndex(j));
-                if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->m_pCombatAreaInfo &&
-                    pObject->AsCTrigger()->m_pCombatAreaInfo->m_bActive)
+                CObjectId oidTrigger = m_pTriggerList->GetTriggerAtIndex(i);
+                if (oidTrigger == pCreature->m_pTriggerList->GetTriggerAtIndex(j))
                 {
-                    return TRUE;
+                    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidTrigger);
+                    if (pObject && pObject->AsCTrigger() && pObject->AsCTrigger()->m_pCombatAreaInfo &&
+                        pObject->AsCTrigger()->m_pCombatAreaInfo->m_bActive)
+                    {
+                        return TRUE;
+                    }
                 }
             }
         }
+
     }
 
     return FALSE;
@@ -12011,7 +12011,7 @@ void CCreature::SetChiMode(int nChiMode)
 // PC 0x004BE950
 float CCreature::GetFocusTimeRemaining()
 {
-    return m_cFocus.m_fStatCur / m_cFocus.m_fStatMax * m_cFocus.GetPacketsMax() * 5.0f;
+    return GetFocusPacketsRemaining() * 5.0f;
 }
 
 // PC 0x004BE9A0
@@ -12066,13 +12066,13 @@ void CCreature::ResolveDamageAnimation(int nDamage, int nDirection, int bAlterna
             m_pKnockbackInfo->m_nDirection = KNOCKBACK_DIRECTION_BACK;
             break;
         case 8:
-            if (bAlternate)
+            if (!bAlternate)
             {
-                *pnAnimation = bHeavy * DAMAGE_ANIMATION_HEAVY + DAMAGE_ANIMATION_STAGGER;
+                *pnAnimation = DAMAGE_ANIMATION_RECOIL;
             }
             else
             {
-                *pnAnimation = DAMAGE_ANIMATION_RECOIL;
+                *pnAnimation = bHeavy * DAMAGE_ANIMATION_HEAVY + DAMAGE_ANIMATION_STAGGER;
             }
             break;
         case 9:
@@ -16409,11 +16409,12 @@ int CCreature::ResolveTransformation(int nStyle, int bStyleOnly)
         }
     }
 
+    int nResult = nTransformation;
     if (nTransformation <= 0 || m_cStatusList.HasStatus(STATUS_NO_TRANSFORMATION))
     {
-        return nNone;
+        nResult = nNone;
     }
-    return nTransformation;
+    return nResult;
 }
 
 // PC 0x004C2340
@@ -16595,8 +16596,9 @@ float CCreature::GetMaxMovementSpeed(int bRunning)
         {
             float fFactor = AsCPlayerCreature()->GetCombatForwardRunOverrideFactor();
             BOOL bForwardRun = m_cStatusList.HasStatus(STATUS_FORWARD_RUN);
-            SetStatus(STATUS_FORWARD_RUN, fFactor > 0.0f, -1, fFactor);
-            if (bForwardRun && fFactor <= 0.0f)
+            BOOL bNewForwardRun = fFactor > 0.0f;
+            SetStatus(STATUS_FORWARD_RUN, bNewForwardRun, -1, 2.0f);
+            if (bForwardRun && !bNewForwardRun)
             {
                 ReorientToCombatTarget(NULL, TRUE, FALSE);
             }
@@ -16622,7 +16624,6 @@ float CCreature::GetMaxMovementSpeed(int bRunning)
             }
         }
     }
-
     return fSpeed * m_fTimeFactor;
 }
 
@@ -16758,39 +16759,39 @@ void CCreature::AddStyleFrom2DA(int nRow, C2DA* pStyles)
 BOOL CCreature::IsPointInActiveCombatAreas(Vector vPoint)
 {
     CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-    if (pArea == NULL)
+    BOOL bInside = FALSE;
+    if (pArea)
     {
-        return FALSE;
-    }
-
-    CExoArrayList<CObjectId> lEntered;
-    CExoArrayList<CObjectId> lExited;
-    lExited = m_pTriggerList->m_lTriggers;
-
-    BOOL bInside = TRUE;
-    if (pArea->ResolveSubAreaTransitions(vPoint, &lExited, &lEntered))
-    {
-        int i;
-        for (i = 0; i < lExited.num; i++)
+        CExoArrayList<CObjectId> lEntered;
+        CExoArrayList<CObjectId> lExited;
+        lExited = m_pTriggerList->m_lTriggers;
+        bInside = TRUE;
+        if (pArea->ResolveSubAreaTransitions(vPoint, &lExited, &lEntered))
         {
-            if (!g_pAppBase->GetCampaign()->GetGameObject(lExited[i])->AsCTrigger()->IsExitable(GetId()))
+            int i;
+            for (i = 0; i < lExited.num; i++)
             {
-                bInside = FALSE;
-                break;
+                if (!g_pAppBase->GetCampaign()->GetGameObject(lExited[i])->AsCTrigger()->IsExitable(GetId()))
+                {
+                    bInside = FALSE;
+                    break;
+                }
             }
-        }
-        for (i = 0; i < lEntered.num; i++)
-        {
-            if (!g_pAppBase->GetCampaign()->GetGameObject(lEntered[i])->AsCTrigger()->IsEnterable(GetId()))
+            for (i = 0; i < lEntered.num; i++)
             {
-                bInside = FALSE;
-                break;
+                if (!g_pAppBase->GetCampaign()->GetGameObject(lEntered[i])->AsCTrigger()->IsEnterable(GetId()))
+                {
+                    bInside = FALSE;
+                    break;
+                }
             }
         }
     }
-
     return bInside;
 }
+
+
+
 
 // PC 0x004C52D0
 void CCreature::DecrementTemporaryStyleDuration()
