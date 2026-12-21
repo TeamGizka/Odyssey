@@ -977,7 +977,7 @@ BOOL CCampaign::DeleteOldestAutoSave(int& nNextNumber)
     int nAutoSaves = 0;
     CExoString sQuickSave;
     CExoString sSearch;
-    sAutoSave = g_pExoBase->m_pTlkTable->GetSimpleString(210, TRUE, 0);
+    sAutoSave = g_pExoBase->m_pTlkTable->GetSimpleString(STRREF_AUTO_SAVE, TRUE, 0);
     sQuickSave = g_pExoBase->m_pTlkTable->GetSimpleString(20, TRUE, 0);
     sSearch.Format("SAVE:*");
     sSearch = g_pExoBase->m_pExoAliasList->ResolveFileName(sSearch, 0xFFFF, FALSE);
@@ -1763,7 +1763,7 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
         STR_RES strRes;
         int nNumber;
         DeleteOldestAutoSave(nNumber);
-        sSaveName = g_pExoBase->m_pTlkTable->GetSimpleString(210, TRUE, 0);
+        sSaveName = g_pExoBase->m_pTlkTable->GetSimpleString(STRREF_AUTO_SAVE, TRUE, 0);
         sSaveName = sSaveName + " " + CExoString(nNumber);
         unsigned int nHours;
         unsigned int nMinutes;
@@ -1772,7 +1772,7 @@ BOOL CCampaign::Save(const CExoString& sName, int nSaveType)
         g_pExoBase->m_pTlkTable->SetCustomToken(0, CExoString(nHours));
         g_pExoBase->m_pTlkTable->SetCustomToken(1, CExoString(nMinutes));
         g_pExoBase->m_pTlkTable->SetCustomToken(2, CExoString(GetPlayerCreature()->m_nLevel));
-        g_pExoBase->m_pTlkTable->Fetch(231, strRes, 0, TRUE, TRUE);
+        g_pExoBase->m_pTlkTable->Fetch(STRREF_SAVE_PLAYED_TIME, strRes, 0, TRUE, TRUE);
         sSaveName = sSaveName + " " + strRes.m_sString;
         MultiByteToWideChar(CP_UTF8, 0, sSaveName.CStr(), -1, sWideName, MAX_PATH + 1);
         if (SaveGameExists(sWideName) == TRUE)
@@ -1949,7 +1949,7 @@ BOOL CCampaign::SaveJadeMaster()
     g_pExoBase->m_pTlkTable->SetCustomToken(0, CExoString(nHours));
     g_pExoBase->m_pTlkTable->SetCustomToken(1, CExoString(nMinutes));
     g_pExoBase->m_pTlkTable->SetCustomToken(2, CExoString(GetPlayerCreature()->m_nLevel));
-    g_pExoBase->m_pTlkTable->Fetch(231, strRes, 0, TRUE, TRUE);
+    g_pExoBase->m_pTlkTable->Fetch(STRREF_SAVE_PLAYED_TIME, strRes, 0, TRUE, TRUE);
     sSaveName = sSaveName + " " + strRes.m_sString;
 
     WCHAR sWideName[MAX_PATH + 1];

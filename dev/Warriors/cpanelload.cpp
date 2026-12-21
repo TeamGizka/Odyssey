@@ -58,12 +58,10 @@
 #define STRREF_DELETE_CONFIRM       119
 #define STRREF_EMPTY_SLOT           126
 #define STRREF_OVERWRITE_CONFIRM    127
-#define STRREF_AUTO_SAVE            57810
 #define STRREF_SAVING               4065
 #define STRREF_SAVE_DAMAGED         5664
 #define STRREF_DISK_FULL            6174
 #define STRREF_NO_SAVE_IN_COMBAT    52795
-#define STRREF_SAVE_PLAYED_TIME     71143
 #define STRREF_SAVE_NAME            93204
 #define STRREF_SAVES_FULL           111770
 #define STRREF_TOO_MANY_FILES       122691

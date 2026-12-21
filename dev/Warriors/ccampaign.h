@@ -124,6 +124,10 @@ public:
     CExoString m_sTag;                      // +8
 };
 
+// Texts of the saved games, in the talk table
+#define STRREF_AUTO_SAVE            57810
+#define STRREF_SAVE_PLAYED_TIME     71143
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CCampaign
 //
