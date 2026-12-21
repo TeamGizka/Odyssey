@@ -27,7 +27,7 @@
 #define MGSPIRITBALL_HITPOINTS          4000
 #define MGSPIRITBALL_HITDAMAGE          1000
 
-#define MGWEAPON_NONE                   -1
+
 #define MGWEAPON_SHOCKWAVE              38
 #define MGPOSITION_CENTER               12
 
@@ -351,7 +351,7 @@ int CMGObjManager::LoadWeaponParams(C2DA* pModels)
                               pWeapons->GetCExoStringEntry(nRow, 12, &pParams->m_sExplosion) &&
                               pWeapons->GetINTEntry(nRow, 13, &pParams->m_nScorePoints) &&
                               pWeapons->GetCExoStringEntry(nRow, 14, &pParams->m_sIcon) &&
-                              pWeapons->GetINTEntry(nRow, 17, &pParams->m_nColumn17);
+                              pWeapons->GetINTEntry(nRow, 17, &pParams->m_nChiCost);
 
                     nEntry = -1;
                     bResult = bResult && pWeapons->GetINTEntry(nRow, 16, &nEntry);
@@ -1733,7 +1733,7 @@ void CMGObjManager::Update(float fDeltaTime)
 {
     ResolveCollisions();
 
-    CMGEnemy::m_MinSkill = rand() * (1.0f / RAND_MAX);
+    CMGEnemy::m_MinSkill = rand() / (float)RAND_MAX;
     m_nNumActiveEnemies = 0;
 
     m_nNumActiveEnemies += UpdateArray(m_aKamikazes, 30, fDeltaTime);

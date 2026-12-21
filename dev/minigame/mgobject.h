@@ -77,6 +77,7 @@ public:
 
         return m_pCdTree->AttackViciously(*pOtherTree, 0.0f);
     }
+    void SetPosition(Vector& vPosition) { m_pModel->SetPosition(vPosition); }
     bool IsAlive()
     {
         return m_nState == MGOBJECT_STATE_SPAWNING || m_nState == MGOBJECT_STATE_ACTIVE ||

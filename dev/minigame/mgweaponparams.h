@@ -3,6 +3,8 @@
 
 #include "exobase.h"
 
+#define MGWEAPON_NONE                   -1
+
 // The kinds of weapon, by the pool that holds their projectiles
 enum CMGWeaponType
 {
@@ -49,7 +51,7 @@ public:
     CResRef m_cResRef;                      // +100, column 18
     float m_fScale;                         // +116
     int m_nColumn16;                        // +120
-    int m_nColumn17;                        // +124
+    int m_nChiCost;                         // +124
     int m_nColumn19;                        // +128
 };
 

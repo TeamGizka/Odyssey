@@ -12,9 +12,9 @@ class CMGMosquitoShip : public CMGPlayerShip
 public:
     CMGMosquitoShip();
 
-    virtual void FireAir();
-    virtual void FireGround();
-    virtual void FireSpecial();
+    virtual int FireAir();
+    virtual int FireGround();
+    virtual int FireSpecial();
     virtual Vector GetReticlePosition();
 };
 

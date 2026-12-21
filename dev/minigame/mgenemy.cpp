@@ -135,7 +135,7 @@ void CMGEnemy::FirePrimary()
     {
         for (int nPlayer = 0; nPlayer < g_pMiniGame->m_nNumPlayers; nPlayer++, pPlayerShip++)
         {
-            if (!pPlayerShip->m_bDead)
+            if (!pPlayerShip->m_bInvisible)
             {
                 Vector vDelta = vPosition - pPlayerShip->GetPosition();
                 if (magnitude(vDelta) < fClosest)
@@ -211,7 +211,7 @@ void CMGEnemy::FireSecondary()
     {
         for (int nPlayer = 0; nPlayer < g_pMiniGame->m_nNumPlayers; nPlayer++, pPlayerShip++)
         {
-            if (!pPlayerShip->m_bDead)
+            if (!pPlayerShip->m_bInvisible)
             {
                 Vector vDelta = vPosition - pPlayerShip->GetPosition();
                 if (magnitude(vDelta) < fClosest)
@@ -565,7 +565,7 @@ void CMGKamikaze::Update(float fDeltaTime)
         return;
     }
 
-    if (m_pTarget != NULL && m_pTarget->m_bDead)
+    if (m_pTarget != NULL && m_pTarget->m_bInvisible)
     {
         m_nPhase = MGKAMIKAZE_PHASE_SEARCH;
         vDirection.m_fX = 0.0f;
@@ -580,7 +580,7 @@ void CMGKamikaze::Update(float fDeltaTime)
         m_pTarget = NULL;
         for (int nPlayer = 0; nPlayer < g_pMiniGame->m_nNumPlayers; nPlayer++)
         {
-            if (!g_pMiniGame->m_pPlayerShips[nPlayer].m_bDead)
+            if (!g_pMiniGame->m_pPlayerShips[nPlayer].m_bInvisible)
             {
                 Vector vPlayer = g_pMiniGame->m_pPlayerShips[nPlayer].GetPosition();
                 float fDistance = (vPlayer - m_pModel->GetPosition()) * (vPlayer - m_pModel->GetPosition());

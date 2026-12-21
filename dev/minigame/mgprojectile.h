@@ -229,6 +229,13 @@ struct CMGWeaponStyleLevel
 class CMGWeaponStyle
 {
 public:
+    CMGWeaponStyle()
+    {
+        m_pLevels = NULL;
+        m_nNumLevels = 0;
+    }
+    ~CMGWeaponStyle() { delete[] m_pLevels; }
+
     bool Load(CResRef cResRef);
     int GetWeapon(int nLevel, int nType);
 
