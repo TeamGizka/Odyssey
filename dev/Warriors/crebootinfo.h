@@ -241,6 +241,7 @@ public:
 class CRebootInfoMiniGame : public CRebootInfo
 {
 public:
+    // PC 0x00408F30
     CRebootInfoMiniGame()
     {
         m_nType = REBOOT_TYPE_MINIGAME;

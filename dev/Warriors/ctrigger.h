@@ -126,6 +126,7 @@ public:
     CRandomRewards* GetRandomRewards();
     void UpdateTriggerColor();
     CObjectId GetLastEntered() { return m_oidLastEntered; }
+    // PC 0x0047A080
     CObjectId GetLastExited() { return m_oidLastExited; }
     CObjectId GetLastDisarmed() { return m_oidLastDisarmed; }
     // PC 0x0040EE10
@@ -181,7 +182,6 @@ public:
     CExoArrayList<CObjectId> m_lTriggers;   // +0
     CObjectId m_oidCurrentTrigger;          // +12
 };
-//
 //
 //
 //

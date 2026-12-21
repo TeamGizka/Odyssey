@@ -756,15 +756,26 @@ void CCreature::DisableCreatureCombatAIFromScripting(int bDisable)
     }
 }
 
+// PC 0x004B8110
+float CCreature::GetCombatProbabilities(int nProbability)
+{
+    float fProbability = 0.0f;
+    if (nProbability >= 0 && nProbability < COMBAT_PROBABILITY_NUM)
+    {
+        fProbability = m_pCombatProbabilities[nProbability];
+    }
+    return fProbability;
+}
+
 // PC 0x004B8130
 void CCreature::SetCombatProbabilities(float* pProbabilities)
 {
-    m_fProbabilityAttack = pProbabilities[0];
-    m_fProbabilityBlock = pProbabilities[1];
-    m_fProbabilityHeal = pProbabilities[2];
-    m_fProbabilityMove = pProbabilities[3];
-    m_fProbabilitySwitchStyle = pProbabilities[4];
-    m_fProbabilityIdle = pProbabilities[5];
+    m_pCombatProbabilities[COMBAT_PROBABILITY_ATTACK] = pProbabilities[COMBAT_PROBABILITY_ATTACK];
+    m_pCombatProbabilities[COMBAT_PROBABILITY_BLOCK] = pProbabilities[COMBAT_PROBABILITY_BLOCK];
+    m_pCombatProbabilities[COMBAT_PROBABILITY_HEAL] = pProbabilities[COMBAT_PROBABILITY_HEAL];
+    m_pCombatProbabilities[COMBAT_PROBABILITY_MOVE] = pProbabilities[COMBAT_PROBABILITY_MOVE];
+    m_pCombatProbabilities[COMBAT_PROBABILITY_SWITCH] = pProbabilities[COMBAT_PROBABILITY_SWITCH];
+    m_pCombatProbabilities[COMBAT_PROBABILITY_IDLE] = pProbabilities[COMBAT_PROBABILITY_IDLE];
 }
 
 // PC 0x004B8170
@@ -1603,17 +1614,6 @@ BOOL CCreature::IsValidCombatTarget(CCreature* pTarget)
     return bValid;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -16610,7 +16610,7 @@ int CCreature::VerifyDyingIndex(CGameEffect* pEffect)
                 int nDeathType = 0;
                 if (g_pRules->m_p2DArrays->GetAppearanceTable()->GetINTEntry(GetAppearanceType(), "DeathType", &nDeathType))
                 {
-                    CDeathType* pDeathType = g_pAppBase->GetDeathType(nDeathType);
+                    CDeathType* pDeathType = g_pAppBase->m_cDyingEffects.GetDeathType(nDeathType);
                     if (pDeathType->m_nEffect >= 0)
                     {
                         if (pDeathType->m_nEffect == EFFECT_TYPE_DEATH_ANIMATION || pDeathType->m_nEffect == EFFECT_TYPE_DEATH_ANIMATION_LOOP)

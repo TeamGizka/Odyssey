@@ -12,7 +12,6 @@
 class CResStore : public CResStaticFile
 {
 public:
-    virtual ~CResStore() {}
 
     virtual BOOL ParseFile(void* pData);
 

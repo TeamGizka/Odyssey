@@ -112,7 +112,8 @@ public:
     BOOL Load(CResGFF* pRes, CResStruct* pStruct);
     BOOL Save(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadActionQueue(CResGFF* pRes, CResStruct* pStruct);
-    void SignalWait(int nSemaphoreCount);
+    // PC 0x00479AA0
+    void SignalWait(int nSemaphoreCount) { if (m_nPlayerReplyAnimation > nSemaphoreCount) { m_nPlayerReplyAnimation -= nSemaphoreCount; } else { m_nPlayerReplyAnimation = 0; } }
     void AcquireVOSoundBank(const CExoString& sConversation) { g_pExoSound->AcquireVOSoundBank(sConversation, &m_pVOSoundBank); }
     BOOL SaveActionQueue(CResGFF* pRes, CResStruct* pStruct);
     void SetUserDefinedEventNumber(int nEventNumber) { m_nUserDefinedEventNumber = nEventNumber; }
@@ -150,8 +151,10 @@ public:
     void ActivateAI();
     void DeactivateAI();
     void UpdateObjectState(int nState, int bForce);
-    CExoString GetCameraTagEntry();
-    CExoString GetCameraTagReplies();
+    // PC 0x004799D0
+    CExoString GetCameraTagEntry() { if (m_pConversation) { return m_pConversation->GetCameraTagEntry(); } return CExoString(""); }
+    // PC 0x00479A10
+    CExoString GetCameraTagReplies() { if (m_pConversation) { return m_pConversation->GetCameraTagReplies(); } return CExoString(""); }
     // PC 0x00479AD0
     void SetFaction(int nFaction) { UpdateObjectState(m_nFaction, nFaction); m_nFaction = nFaction; }
     void SetLockOrientationToObject(unsigned long oidTarget);
@@ -191,6 +194,9 @@ public:
     BOOL RemoveObjectFromConversation(unsigned long oidObject);
     BOOL RunConversationOneLiner(const CExoString& sDialog, unsigned long oidTarget, int bPlayAnimation);
     void SetConversation(const CResRef& cDialog) { m_cConversation = cDialog; }
+    unsigned long GetConversationSpeaker() { if (m_pConversation) { return m_pConversation->m_oidSpeaker; } return 0xFFFFFFFF; }
+    unsigned long GetConversationListener() { if (m_pConversation) { return m_pConversation->m_oidListener; } return 0xFFFFFFFF; }
+    void SetConversationResumeCount(int nResumeCountRequired) { m_bInConversation = nResumeCountRequired > 0 ? nResumeCountRequired : 0; }
     CResRef GetCurrentConversationResRef() { if (m_pConversation) { return m_pConversation->m_cResRef; } return CResRef(""); }
     BOOL UpdateConversation();
     void DisplayFloatingText(CExoLocString sText, unsigned long nColor, unsigned char nType, const CExoString& sSound, int bQueue, float& fDuration, int nParam1, int nParam2, int nParam3, int nParam4, int nParam5);

@@ -4,6 +4,7 @@
 #include "exobase.h"
 #include "../Aurora/aurbehavior.h"
 #include "cobjectid.h"
+#include "cgameobject.h"
 
 class CActionTrigger;
 class CAurCamera;
@@ -365,8 +366,10 @@ public:
     void LoadCameraWaypoint(CObjectId oidCameraWaypoint, float fTime, int bQueued, int bSmooth);
     int DialogShotCamera(unsigned char nShotType, unsigned char nShotLength, unsigned char nEmphasis, float fHeight, int bReactive, CObjectId oidSpeaker, CObjectId oidListener, int nMode, int nSide);
     Vector GetYawPitchRoll();
-    CObjectId GetSpeaker();
-    CObjectId GetListener();
+    // PC 0x0047A150
+    CObjectId GetSpeaker() { if (m_pOwner) { return CObjectId(m_pOwner->GetCGameObject_AI()->GetConversationSpeaker()); } return CObjectId(); }
+    // PC 0x0047A1A0
+    CObjectId GetListener() { if (m_pOwner) { return CObjectId(m_pOwner->GetCGameObject_AI()->GetConversationListener()); } return CObjectId(); }
 
     CAurCamera* m_pCamera;                  // +56
     CObjectId m_oidMoveTarget;              // +60

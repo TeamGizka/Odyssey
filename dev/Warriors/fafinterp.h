@@ -47,8 +47,8 @@ public:
         m_fElapsed = 0.0f;
         m_fInvDuration = fDuration == 0.0f ? 0.0f : 1.0f / fDuration;
         m_pObject = pObject;
-        m_pInterpFunction = pInterpFunction;
         m_pSetFunction = pSetFunction;
+        m_pInterpFunction = pInterpFunction;
     }
 
     virtual float Update(float fDeltaTime)
@@ -62,22 +62,17 @@ public:
         else
         {
             fT = m_fElapsed * m_fInvDuration;
-            if (fT < 0.0f)
-            {
-                fT = 0.0f;
-            }
-            else if (fT > 1.0f)
-            {
-                fT = 1.0f;
-            }
+            fT = min(1.0f, max(0.0f, fT));
         }
-        if (m_pInterpFunction != NULL)
+        if (m_pInterpFunction == NULL)
         {
-            m_pSetFunction(m_pInterpFunction(&m_tStart, &m_tEnd, fT), m_pObject);
+            T tValue = Interp(m_tStart, m_tEnd, fT);
+            m_pSetFunction(tValue, m_pObject);
         }
         else
         {
-            m_pSetFunction(Interp(m_tStart, m_tEnd, fT), m_pObject);
+            T tValue = m_pInterpFunction(&m_tStart, &m_tEnd, fT);
+            m_pSetFunction(tValue, m_pObject);
         }
         return fT;
     }

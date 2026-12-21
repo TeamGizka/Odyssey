@@ -18245,7 +18245,7 @@ int CVirtualMachineCommands::ExecuteCommandPlayCombatAnimation(int nCommandId, i
             CCombatAnimationElement cElement;
             int nStyle = pCreature->GetCurrentStyle();
             int nType;
-            switch (g_pAppBase->GetCombat()->GetMoveType(nAnimIndex, nStyle))
+            switch (g_pAppBase->GetCombat()->GetMoveAIMoveType(nAnimIndex, nStyle))
             {
             case 4:
                 nType = 2;

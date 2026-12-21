@@ -40,7 +40,6 @@ class CResCreature : public CResStaticFile
 {
 public:
     CResCreature();
-    virtual ~CResCreature() {}
 
     virtual BOOL ParseFile(void* pData);
     virtual const CExoString& GetSoundSet();

@@ -108,10 +108,10 @@ public:
     unsigned short GetDurationType() const { return m_nSubType & DURATION_MASK; }
     unsigned short GetSubType() const { return m_nSubType & SUBTYPE_MASK; }
     void SetDurationType(unsigned short nDurationType) { m_nSubType = nDurationType | (m_nSubType & ~DURATION_MASK); }
+    // PC 0x00479B10
     BOOL IsTemporaryDuration() const
     {
-        unsigned short nDurationType = m_nSubType & DURATION_MASK;
-        return nDurationType == DURATION_TYPE_TEMPORARY || nDurationType == DURATION_TYPE_TEMPORARY2 || nDurationType == DURATION_TYPE_HEARTBEAT || nDurationType == DURATION_TYPE_HEARTBEAT2;
+        return (m_nSubType & DURATION_MASK) == DURATION_TYPE_TEMPORARY || (m_nSubType & DURATION_MASK) == DURATION_TYPE_TEMPORARY2 || (m_nSubType & DURATION_MASK) == DURATION_TYPE_HEARTBEAT || (m_nSubType & DURATION_MASK) == DURATION_TYPE_HEARTBEAT2;
     }
     float GetDuration() const { return m_fDuration; } float GetDelay() const { return m_fDelay; } float GetHeartbeatInterval() const { return m_fHeartbeatInterval; }
     const CObjectId& GetCreator() const { return m_oidCreator; }

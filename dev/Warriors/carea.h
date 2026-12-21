@@ -162,7 +162,8 @@ public:
     BOOL ResolveSubAreaTransitions(const Vector& vPosition, CExoArrayList<CObjectId>* plExited, CExoArrayList<CObjectId>* plEntered);
     BOOL ResolveSubAreaTransitionsIntersect(const Vector& vFrom, const Vector& vTo, CExoArrayList<CObjectId>* plExited, CExoArrayList<CObjectId>* plEntered);
 
-    void SetFogColour(Vector vColour);
+    // PC 0x00479FA0
+    void SetFogColour(Vector vColour) { m_vFogColour = vColour; }
     CAurScene* GetScene() { return m_pScene; } void AddGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Add(pGroundPile); } void RemoveGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Remove(pGroundPile); }
     // PC 0x0040EEB0
     CRoom* GetRoom(int nRoom)
@@ -219,7 +220,6 @@ public:
     int m_bMusicOverride;                   // +592
     unsigned short m_nMusicOverride;        // +596
 };
-//
 //
 //
 //

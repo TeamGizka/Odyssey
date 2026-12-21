@@ -345,6 +345,7 @@ inline Vector operator*(const Vector& vector, float fScale)
     return Vector(fScale * vector.m_fX, fScale * vector.m_fY,
                   fScale * vector.m_fZ);
 }
+// PC 0x0040EB50
 inline Vector operator*(float fScale, const Vector& vector)
 {
     return Vector(fScale * vector.m_fX, fScale * vector.m_fY,

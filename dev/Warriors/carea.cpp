@@ -11,6 +11,7 @@
 #include "ccampaign.h"
 #include "crules.h"
 #include "cguimanager.h"
+#include "cpanelmain.h"
 #include "CCreature.h"
 #include "cplayercreature.h"
 #include "ccreatureappearance.h"
@@ -275,7 +276,6 @@ void CArea::LoadGlobalPerformanceSettings(const CExoString& sAreaTag)
     CAurRenderOptions::SetCharacterFadeDistance(fFadeNear, fFadeFar);
 }
 
-//
 //
 //
 //

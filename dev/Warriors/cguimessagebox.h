@@ -32,8 +32,10 @@ public:
     void DoAutoPause();
     void SetTextLabel(unsigned int nStrRef);
     void SetTextLabel(CExoString sText);
-    void SetNoScript(CResRef cNoScript);
-    void SetMGData(int nGroupId, const CExoString& sArea, const CExoString& sWaypoint);
+    // PC 0x0047A220
+    void SetNoScript(CResRef cNoScript) { m_cNoScript = cNoScript; }
+    // PC 0x00408C20
+    void SetMGData(int nGroupId, const CExoString& sArea, const CExoString& sWaypoint) { m_nMGGroupId = nGroupId; m_sMGArea = sArea; m_sMGWaypoint = sWaypoint; m_bMGConfirmation = TRUE; }
 
     CGuiLabel m_lblConfirmation;            // +212
     CGuiButton m_btnYes;                    // +708

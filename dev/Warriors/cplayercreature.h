@@ -235,6 +235,7 @@ public:
     void PlayHenchmanSupportTransitionAnimation(int bEnter, CCreature* pHenchman);
     CResRef GetHenchmanPortrait(int nHenchman, int nSubtype);
     unsigned char GetCurrentHenchmanSubtype() { if (m_nCurrentHenchman != 255) { return m_aHenchmen[m_nCurrentHenchman].m_nSubtype; } return 0; }
+    // PC 0x004E6010
     int IsCurrentHenchmanLocked() { return m_nCurrentHenchman != 255 ? m_bLockCurrentHenchman : FALSE; }
     int GetHenchmanDecription(int nHenchman);
     CObjectId GetCurrentHenchmenObjectId();
@@ -260,7 +261,8 @@ public:
     void UpdateHeartbeatFeedback();
     void StopHeartbeatFeedback();
     void LockCurrentHenchman(int bLock);
-    void SetHenchmanLevelDataPending(unsigned char nHenchman, int bPending) { if (nHenchman != 255) { m_aHenchmen[nHenchman].m_bLevelDataPending = bPending; } }
+    // PC 0x0043F7D0
+    void SetHenchmanLevelDataPending(int nHenchman, int bPending) { if (nHenchman != 255) { m_aHenchmen[nHenchman].m_bLevelDataPending = bPending; } }
     int DoPassiveSelection();
     void UpdateBreadcrumbs();
     void DeactivateProjectiles();
@@ -331,8 +333,11 @@ public:
     int SetExploreCombatState(int);
     int SetHenchmanPortrait(int, CResRef);
     void SetHenchmanAppearance(int nHenchman, int nAppearance) { m_aHenchmen[nHenchman].m_nAppearance = nAppearance; }
+    // PC 0x00423DE0
     unsigned long GetBody() { return m_nBody < 1 ? 1 : m_nBody; }
+    // PC 0x00423E00
     unsigned long GetMind() { return m_nMind < 1 ? 1 : m_nMind; }
+    // PC 0x00423E20
     unsigned long GetSpirit() { return m_nSpirit < 1 ? 1 : m_nSpirit; }
     int UpdateCheckArea(); class CPlayerControl* GetPlayerControl() { return (CPlayerControl*)m_pReserved2028; } void SetPlayerControl(CPlayerControl* pControl) { delete m_pReserved2028; m_pReserved2028 = (char*)pControl; }
     void SetAppearance(int nAppearance) { m_nAppearance = nAppearance; }

@@ -17,6 +17,7 @@
 #include "cplayercontrol.h"
 #include "ccameracombat.h"
 #include "cinputtypemanager.h"
+#include "cattractmode.h"
 #include "cguimanager.h"
 #include "cpanelmain.h"
 #include "cpanelplayerstatus.h"
@@ -153,6 +154,16 @@ BOOL CAppBase::IsPlayerInCombatState()
     if (m_pCampaign && m_pCampaign->GetPlayerCreature())
         bInCombatState = m_pCampaign->GetPlayerCreature()->m_nCombatState;
     return bInCombatState;
+}
+
+// PC 0x004092E0
+void CAppBase::ActivateAttractMode()
+{
+    m_bAttractMode = TRUE;
+    if (!m_pAttractMode->BeginAttractMode())
+    {
+        m_bAttractMode = FALSE;
+    }
 }
 
 // PC 0x00409300

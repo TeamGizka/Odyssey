@@ -19,12 +19,6 @@ extern int g_bKiosk;
 extern int g_bCoverMount;
 extern int g_bPreOrder;
 
-#define COMBAT_PROBABILITY_ATTACK   0
-#define COMBAT_PROBABILITY_BLOCK    1
-#define COMBAT_PROBABILITY_HEAL     2
-#define COMBAT_PROBABILITY_MOVE     3
-#define COMBAT_PROBABILITY_SWITCH   4
-#define COMBAT_PROBABILITY_IDLE     5
 
 #define BUILDTYPE_NORMAL        0
 #define BUILDTYPE_E3            1

@@ -17,6 +17,7 @@ class CMovementSystem
 {
 public:
     CMovementSystem() { m_nReserved4 = 0; }
+    // PC 0x00458190
     virtual ~CMovementSystem() {}
 
     void GetResultingPositionAndVelocity(const Vector& vAcceleration, const Vector& vVelocity, Vector* pvPosition, Vector* pvVelocity, float fMaxVelocity, float fTime);

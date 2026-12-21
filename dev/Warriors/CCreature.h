@@ -60,6 +60,14 @@ enum ECreatureEmotions
     CREATURE_EMOTION_NONE = 0
 };
 
+#define COMBAT_PROBABILITY_ATTACK   0
+#define COMBAT_PROBABILITY_BLOCK    1
+#define COMBAT_PROBABILITY_HEAL     2
+#define COMBAT_PROBABILITY_MOVE     3
+#define COMBAT_PROBABILITY_SWITCH   4
+#define COMBAT_PROBABILITY_IDLE     5
+#define COMBAT_PROBABILITY_NUM      6
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CCreature
 ///////////////////////////////////////////////////////////////////////////////
@@ -241,6 +249,8 @@ public:
     void ResolveSound(int);
     BOOL IsValidCombatTarget(CCreature*);
     CObjectId GetMainCombatTarget() { return m_cTargetingSystem.GetMainCombatTarget(); }
+    CObjectId GetBackgroundCombatTarget() { return m_cTargetingSystem.GetBackgroundCombatTarget(); }  // PC 0x00436A40
+    // PC 0x00433690
     void SetMainCombatTarget(CObjectId oidTarget, int bForce) { m_cTargetingSystem.SetMainCombatTarget(oidTarget, bForce); }
     int LookAtNearestObject();
     int ModifyDamageHealthGiven(int nDamage);
@@ -458,12 +468,7 @@ public:
     unsigned short m_nCombatRound;      // +1270
     unsigned short m_nFavoredMove;      // +1272
     unsigned char m_pReserved1274[2]; // +1274, not named yet
-    float m_fProbabilityAttack;         // +1276
-    float m_fProbabilityBlock;          // +1280
-    float m_fProbabilityHeal;           // +1284
-    float m_fProbabilityMove;           // +1288
-    float m_fProbabilitySwitchStyle;    // +1292
-    float m_fProbabilityIdle;           // +1296
+    float m_pCombatProbabilities[COMBAT_PROBABILITY_NUM]; // +1276, by COMBAT_PROBABILITY_
     unsigned char m_pReserved1300[4]; // +1300, not named yet
     int m_nReserved1304;                 // +1304
     int m_bChiModeEffect;                // +1308
@@ -590,11 +595,6 @@ inline int CCreature::GetChi() { return (int)m_fChi; }
 inline int CCreature::GetDrunk() { return (int)m_fDrunk; }
 // PC 0x00404E40
 inline int CCreature::GetHealth() { return (int)m_fHealth; }
-//
-//
-//
-//
-//
 //
 //
 //

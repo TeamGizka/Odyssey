@@ -1,6 +1,7 @@
 #ifndef _CAPPBASE_H_
 #define _CAPPBASE_H_
 
+#include "cdyingeffects.h"
 #include "exobase.h"
 #include "cobjectid.h"
 #include "fafinterp.h"
@@ -21,20 +22,7 @@ class CAnimationSystem;
 class CExoMoviePlayer;
 class CGemRepository; class CActionTrigger; class CInputTypeManager;
 
-///////////////////////////////////////////////////////////////////////////////
-//  CDeathType
-//
-//  One row of death.2da: the effect a death of this type applies (24 bytes).
-///////////////////////////////////////////////////////////////////////////////
-
-class CDeathType
-{
-public:
-    int m_bKeepBody; int m_nFadeStart; int m_nFadeTime; // +0, the columns of the table
-    int m_nEffect;                          // +12
-    int m_nEffectParameter;                 // +16
-    int m_nOnDie;                           // +20
-};
+class CAttractMode;
 class CVirtualMachine;
 class CVirtualMachineCommands;
 
@@ -118,7 +106,7 @@ public:
     CManagerWarriors* m_pGuiManager;        // +180
     CGameOptions* m_pGameOptions;           // +184
     CWarTlkTable* m_pTlkTable;              // +188
-    unsigned char m_pReserved192[4];        // +192, not named yet
+    CAttractMode* m_pAttractMode;           // +192
     class CControllerRumble* m_pControllerRumble; // +196
     CCombatLog* m_pCombatLog;               // +200
     CWorldTimer* m_pGameTimer;              // +204
@@ -127,8 +115,7 @@ public:
     CGemRepository* m_pGemRepository;       // +216
     CXbInput m_cXbInput;                    // +220
     CObjectId m_oidFocusCreature;           // +60296
-    int m_nNumDeathTypes;                   // +60300
-    CDeathType* m_pDeathTypes;              // +60304
+    CDyingEffects m_cDyingEffects;          // +60300
     CRebootInfo* m_pRebootInfo;             // +60308
     CInputTypeManager* m_pGameInput; CInputTypeManager* m_pCombatInput; // +60312, held while the player walks or fights
     CAnimationSystem* m_pAnimationSystem;   // +60320
@@ -149,14 +136,6 @@ public:
     int m_bIsInPOPBattle2;                  // +60756
 
     CObjectId GetFocusCreature() { return m_oidFocusCreature; }
-    CDeathType* GetDeathType(int nDeathType)
-    {
-        if (nDeathType >= 0 && nDeathType < m_nNumDeathTypes)
-        {
-            return &m_pDeathTypes[nDeathType];
-        }
-        return m_pDeathTypes;
-    }
 };
 
 ///////////////////////////////////////////////////////////////////////////////

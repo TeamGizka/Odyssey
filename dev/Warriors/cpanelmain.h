@@ -2,6 +2,7 @@
 #define _CPANELMAIN_H_
 
 #include "cgui.h"
+#include "cguimanager.h"
 #include "cguicontrol.h"
 #include "cgamepause.h"
 
@@ -348,5 +349,12 @@ public:
     CGuiLabel m_lblLabel5;                  // +2196
     CGamePause m_cGamePause;                // +2692
 };
+
+// PC 0x00408C60
+inline void CManagerWarriors::NewCurrentSelectedObject()
+{
+    m_pPanel100 = new CPanelCurrentSelectedObject(this);
+    AddPanel(m_pPanel100, FALSE, TRUE);
+}
 
 #endif

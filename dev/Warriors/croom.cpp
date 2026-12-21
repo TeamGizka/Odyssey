@@ -220,7 +220,8 @@ float CRoom::ComputeHeight(Vector vPosition, int bWalkable, int bDrivable)
     return fHeight;
 }
 
-inline void CRoom::CalculateBoundingBox()
+// PC 0x00467F60
+void CRoom::CalculateBoundingBox()
 {
     if (m_pWalkMeshRoom != NULL && m_pWalkMeshRoom != m_pAuroraRoom)
     {
@@ -245,11 +246,11 @@ inline void CRoom::CalculateBoundingBox()
     }
 }
 
-// PC 0x00467F60
-void CRoom::CalculateBoundingData()
-{
-    CalculateBoundingBox();
-}
+//
+//
+//
+//
+//
 
 // PC 0x00468250
 CRoom::CRoom()
@@ -464,7 +465,6 @@ void CRoom::OnRoomLoadStateChange(CAurRoom* pAuroraRoom)
 //
 //
 //
-//
 // PC 0x00468740
 void CRoom::SpawnRoom(const CResRef& cResRef, const Vector& vPosition, CAurScene* pScene)
 {
@@ -480,3 +480,9 @@ void CRoom::SpawnRoom(const CResRef& cResRef, const Vector& vPosition, CAurScene
 }
 
 // TODO 0x00468820 CRoom::SetRoomSettings
+
+// PC 0x004691E0
+void CRoom::CalculateBoundingData()
+{
+    CalculateBoundingBox();
+}

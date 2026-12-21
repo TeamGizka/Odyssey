@@ -16,7 +16,6 @@ class CPanelMGInGameStats : public CGuiPanel
 {
 public:
     CPanelMGInGameStats(CManagerWarriors* pManager);
-    virtual ~CPanelMGInGameStats() {}
 
     void UpdateStats(int nChi, int nHealth);
     void SetLives(int nLives);
