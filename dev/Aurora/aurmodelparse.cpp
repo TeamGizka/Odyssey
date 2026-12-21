@@ -3,6 +3,7 @@
 #include <math.h>
 #include "aurora.h"
 #include "aurmodel.h"
+#include "aurtrigger.h"
 #include "aurmaterial.h"
 #include "aurlightmanager.h"
 #include "aurconsole.h"
@@ -18,6 +19,9 @@ ModelParsingFlags g_ModelParsingFlags;
 bool disablepostprocessing = false;
 int countnewcontrollers = 0;
 extern List<Model*> Models;
+
+Model* currentmodel;
+int g_nModelsRead = 0;
 
 // PC 0x005B65D0
 char* skipspace(char* sText)
@@ -762,6 +766,14 @@ void MdlNodeCollisionLozenge::InternalParseField(char* sField)
             Parse(sField + 15, bBlockLensFlares);
     }
     MdlNode::InternalParseField(sField);
+}
+// PC 0x005B8950
+void MdlNodeCamera::InternalParseField(char* szField)
+{
+    MdlNode::InternalParseField(szField);
+}
+void MdlNodeTrigger::InternalParseField(char* szField)
+{
 }
 // PC 0x005B8960
 void MdlNodeReference::InternalParseField(char* sField)

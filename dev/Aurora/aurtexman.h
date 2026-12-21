@@ -227,7 +227,7 @@ public:
     {
         return m_pFontInfo;
     }
-    virtual unsigned char* GetImage();
+    virtual unsigned char* GetImage() { return m_pImage; }
     virtual char* GetName() const
     {
         return (char*)m_sName;

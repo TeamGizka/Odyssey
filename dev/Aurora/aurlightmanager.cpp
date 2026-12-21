@@ -17,8 +17,8 @@
 #define AUR_AMBIENT_FADE_RATE 3.0f
 #define AUR_DEBUG_LIGHT_HEIGHT 1.75f
 
-extern Vector headlightambient;
-extern Vector headlightdiffuse;
+Vector headlightambient(0.2f, 0.2f, 0.2f);
+Vector headlightdiffuse(0.8f, 0.8f, 0.8f);
 extern Scene* currentscene;
 
 int enablerimlighting = 1;

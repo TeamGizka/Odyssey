@@ -422,3 +422,5 @@ RenderDevice::~RenderDevice()
 
 // PC 0x00596420
 template void LinkList2<DisplayMode>::InsertSorted(DisplayMode** ppHead, bool bAscending);
+
+bool g_bUseVertexOpts = true;

@@ -16,7 +16,7 @@ class CAurPathInfo
 public:
     enum { COORDINATES_PER_POINT = 3 };
 
-    virtual ~CAurPathInfo();
+    virtual ~CAurPathInfo() {}
     CAurPathInfo();
 
     int m_nCoordinates;
@@ -1021,7 +1021,7 @@ public:
     virtual void RestoreTextureMatrix();
     virtual void SetupVertexArrays();
     virtual void PushPrimitives();
-    virtual void UnSetupVertexArrays();
+    virtual void UnSetupVertexArrays() {}
 
     Vector m_vMinimum;
     Vector m_vMaximum;
@@ -1040,13 +1040,13 @@ class PartSkin : public PartTriMesh
 {
 public:
     PartSkin(MdlNode* pNode) : PartTriMesh(pNode) {}
-    virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pHitInfo, float fRadius);
+    virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pHitInfo, float fRadius) { return 0; }
     virtual PartSkin* AsPartSkin() { return this; }
     virtual bool IsRenderable();
     virtual void Project(const Vector& vPoint, float fDistance, const Plane& cPlane, CAurShadowData* pShadowData);
     virtual void Draw(bool bRenderChildren);
     virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius, AuroraBoundsType nType);
-    virtual void DrawNormals();
+    virtual void DrawNormals() {}
 
 };
 
@@ -1058,7 +1058,7 @@ public:
     virtual PartAABB* AsPartAABB() { return this; }
     Vector* GetVertex(int nIndex);
     virtual bool IsRenderable();
-    virtual void Draw(bool bRenderChildren);
+    virtual void Draw(bool bRenderChildren) {}
     virtual void GetTrianglesInCapsule(const Vector& vStart, const Vector& vEnd, float fRadius, List<int>& lstTriangles);
 
 };
@@ -1070,13 +1070,13 @@ public:
     virtual ~PartCloth();
     virtual void GetWorld(Vector& vPosition, Quaternion& qOrientation);
     virtual PartCloth* AsPartCloth() { return this; }
-    virtual void Draw(bool bRenderChildren);
+    virtual void Draw(bool bRenderChildren) {}
     virtual void PostProcess(Part* pPart);
     virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum, float& fRadius, AuroraBoundsType nType);
-    virtual Part* GetBoundsReferenceFrame();
+    virtual int GetBoundsReferenceFrame() { return 1; }
     virtual void SetupVertexArrays();
     virtual void PushPrimitives();
-    virtual void UnSetupVertexArrays();
+    virtual void UnSetupVertexArrays() {}
     void SetNewAnimationSpeed(float fNewSpeed, float fOldSpeed);
     void AccumulateForces();
     void MoveVerts();
@@ -1120,9 +1120,9 @@ public:
     virtual ~PartLight();
     virtual void OnGobCreated();
     virtual PartLight* AsPartLight() { return this; }
-    virtual bool IsRenderable();
+    virtual bool IsRenderable() { return false; }
     virtual void Mat();
-    virtual void Draw(bool bRenderChildren);
+    virtual void Draw(bool bRenderChildren) {}
     virtual void ResetDefaultValues();
 
     Vector m_vColor;
@@ -1319,7 +1319,7 @@ public:
 
     Gob(char* sName);
     virtual ~Gob();
-    virtual CAurCamera* AsCAurCamera();
+    virtual CAurCamera* AsCAurCamera() { return 0; }
     virtual char* GetName();
     virtual char* GetModelName();
     virtual void Render();
@@ -1363,10 +1363,10 @@ public:
     virtual Quaternion SetOrientationFar(Quaternion qOrientation);
     virtual Vector GetPosition();
     virtual Quaternion GetOrientation();
-    virtual Vector GetPreviousPosition();
+    virtual Vector GetPreviousPosition() { return m_vPreviousPosition; }
     virtual void ResetPhysicalStates();
     virtual void* GetExternalData();
-    virtual void SetExternalData(void* pData);
+    virtual void SetExternalData(void* pData) { m_pExternalData = pData; }
     virtual int GetExternalDataType();
     virtual void SetExternalDataType(int nType);
     virtual void InheritExternal(CAurObject* pSource);
@@ -1402,7 +1402,7 @@ public:
     virtual float GetMaximumLightRadius();
     virtual bool SetObjectScale(float fScale, bool bBaseScale);
     virtual void EnableRenderGobBBox(const Vector& vBoundingBox);
-    virtual void DisableRenderGobBBox();
+    virtual void DisableRenderGobBBox() {}
     virtual void SetWind(bool bWind, float fWindY, float fWindX, float fWindZ);
     virtual void DisableFog();
     virtual void EnableFog();
@@ -1433,8 +1433,8 @@ public:
     virtual void RenderBlur();
     void PartDraw(Part* pPart, bool bRenderLast, bool bPartGob);
     void PartVolumeProject(Part* pPart, Vector vPoint, float fDistance, Plane cPlane);
-    virtual void EnableRenderBumpedOut(char* sTexture, float fHeight);
-    virtual void DisableRenderBumpedOut();
+    virtual void EnableRenderBumpedOut(char* sTexture, float fHeight) {}
+    virtual void DisableRenderBumpedOut() {}
     virtual void SetAnimationSpeed(float fSpeed);
     virtual float GetAnimationSpeed();
     virtual void SetBaseAnimationSpeed(float fSpeed, bool bAll);
@@ -1452,9 +1452,9 @@ public:
     virtual void SetEmotionalState(int nState);
     virtual int GetEmotionalState();
     virtual void SetOverrideAnimScale(float fScale);
-    virtual Camera* AsCamera();
+    virtual Camera* AsCamera() { return 0; }
     virtual CAurObject* AsCAurObject();
-    virtual CAurString* AsString();
+    virtual CAurString* AsString() { return 0; }
     virtual void SetupRimLighting(LightManager* pLightManager);
     virtual void Animate(float fTimeStep);
     virtual void GetAddInAnimations(List<Model*>& lstModels) const;
@@ -1468,7 +1468,7 @@ public:
     virtual void EnableInConservativeViewVolume();
     virtual void DisableInViewVolume();
     virtual void DisableInConservativeViewVolume();
-    virtual void OnAddedToRenderBucket();
+    virtual void OnAddedToRenderBucket() {}
     virtual void GetLooseBoundingSphere(Vector& vPosition, float& fRadius);
     virtual void GetMinimumBoundingBox();
     virtual void GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum);
@@ -1482,11 +1482,11 @@ public:
     virtual int ISRShouldTestVisibility();
     virtual void ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum);
     virtual void ISRRender(Scene* pScene);
-    virtual void ISRDoPostRendering();
+    virtual void ISRDoPostRendering() {}
     virtual int ISRIsEffect();
     virtual bool ISRIsTransparent();
     virtual float ISRGetDistance();
-    virtual int ISRIsGob();
+    virtual bool ISRIsGob() { return true; }
 
     void SetScene(Scene* pScene, int nBucket, int nFlags);
     void BillBoard(Camera* pCamera);
@@ -1598,6 +1598,10 @@ public:
     int m_nReserved294;
     int m_nReserved298;
 };
+inline CAurObject* Part::GetAurObject()
+{
+    return m_pAurObject;
+}
 
 inline bool Gob::IsAllRooms()
 {

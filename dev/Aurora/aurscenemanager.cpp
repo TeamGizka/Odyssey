@@ -29,6 +29,8 @@ List<PartTriMesh*> g_backgroundbucket;
 // The render bucket of the particles and emitters sorted with the other renderables.
 #define AUR_SORTED_BUCKET_PARTICLES 3
 
+extern const int g_nRenderAABBs = 0;
+
 // PC 0x00613EF0
 void AurForceLoadedRoomsUpdate()
 {
@@ -850,7 +852,7 @@ void RoomSceneManager::RemoveGob(Gob* pGob)
 // Frames between two checks of the visible rooms still to load.
 #define AUR_LOCAL_NODE_FRAMES 10
 #define AUR_VISIBLE_ROOM_LOAD_FRAMES 5
-// The state AurResourceImageFileState gives for an image file that is ready to read.
+// The state AurGetResourceImageFileState gives for an image file that is ready to read.
 #define AUR_RESOURCE_IMAGE_FILE_READY 2
 
 inline void RoomSceneManager::ProcessNonLocalBin(List<CAurTriangleBin*>& lstBins)
@@ -970,7 +972,7 @@ void RoomSceneManager::SetupLocalNodes(SceneNode* pNode)
             {
                 char sFileName[64];
                 sprintf(sFileName, "%s-a", pVisibleRoom->m_sName);
-                if (AurResourceImageFileState(sFileName) != AUR_RESOURCE_IMAGE_FILE_READY)
+                if (AurGetResourceImageFileState(sFileName) != AUR_RESOURCE_IMAGE_FILE_READY)
                 {
                     return;
                 }

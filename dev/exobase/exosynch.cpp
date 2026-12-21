@@ -23,3 +23,15 @@ void FreeCriticalSection(void** ppCriticalSection)
         *ppCriticalSection = NULL;
     }
 }
+
+// PC 0x0065FC10
+void LockCriticalSection(void** ppCriticalSection)
+{
+    EnterCriticalSection((CRITICAL_SECTION*)*ppCriticalSection);
+}
+
+// PC 0x0065FC20
+void UnlockCriticalSection(void** ppCriticalSection)
+{
+    LeaveCriticalSection((CRITICAL_SECTION*)*ppCriticalSection);
+}

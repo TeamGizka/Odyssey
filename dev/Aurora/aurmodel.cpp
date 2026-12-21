@@ -19,6 +19,8 @@
 #include <xmmintrin.h>
 
 bool TreeHasTransparency(Part* pPart);
+bool PartHasTransparency(Part* pPart, char* sReason, int nReasonSize);
+int HitCheckAABBnode(AABB* pNode, const Vector& vStart, Vector& vEnd, float fScale);
 
 #define AURMODEL_DEBUG 0
 
@@ -1668,6 +1670,116 @@ void Gob::EnableInViewVolume()
         }
     }
 }
+// PC 0x005A7D50
+int PartAABB::HitCheckGeom(const Vector& vStart, Vector& vEnd, Vector* pHit, CHitInfo* pInfo, float fScale)
+{
+    if (!pInfo->m_bHitEmitterBounds)
+    {
+        return 0;
+    }
+
+    aabb_direction_heuristic = 0;
+    aabb_mesh = m_pNode->AsMdlNodeTriMesh();
+    aabb_hitinfo = pInfo;
+    aabb_direction_heuristic |= (1 << (vStart.m_fX < vEnd.m_fX ? AABB::POSITIVE_X : AABB::NEGATIVE_X));
+    aabb_direction_heuristic |= (1 << (vStart.m_fY < vEnd.m_fY ? AABB::POSITIVE_Y : AABB::NEGATIVE_Y));
+    aabb_direction_heuristic |= (1 << (vStart.m_fZ < vEnd.m_fZ ? AABB::POSITIVE_Z : AABB::NEGATIVE_Z));
+    int nHit = HitCheckAABBnode(m_pNode->AsMdlNodeAABB()->m_pAABBTree, vStart, vEnd, fScale);
+    if (nHit && pHit)
+    {
+        *pHit = vEnd;
+    }
+    return nHit;
+}
+// PC 0x005A84F0
+void Part::GetMinimumSphere(Vector& vPosition, float& fRadius)
+{
+    Vector vCenter(0.0f, 0.0f, 0.0f);
+    float fSphereRadius = 0.0f;
+    PartEmitter* pEmitter = AsPartEmitter();
+    if (pEmitter && m_pAurObject->m_pModel->m_Classification.m_bEmitterBounds)
+    {
+        fSphereRadius = pEmitter->m_fRadius;
+    }
+
+    if (m_bIncludeChildBounds)
+    {
+        for (int i = 0; i < m_lstChildren.m_nCount; i++)
+        {
+            Vector vChildCenter(0.0f, 0.0f, 0.0f);
+            float fChildRadius = 0.0f;
+            m_lstChildren.m_pList[i]->GetMinimumSphere(vChildCenter, fChildRadius);
+            vChildCenter = m_lstChildren.m_pList[i]->m_qOrientation * vChildCenter + m_lstChildren.m_pList[i]->m_vPosition;
+
+            float fLargeRadius = fSphereRadius < fChildRadius ? fChildRadius : fSphereRadius;
+            float fSmallRadius = fSphereRadius < fChildRadius ? fSphereRadius : fChildRadius;
+            Vector& vLargeCenter = fSphereRadius < fChildRadius ? vChildCenter : vCenter;
+            float fDistance = magnitude(vCenter - vChildCenter);
+            if (fDistance + fSmallRadius <= fLargeRadius || fDistance == 0.0f)
+            {
+                fSphereRadius = fLargeRadius;
+                vCenter = vLargeCenter;
+            }
+            else
+            {
+                float fRadiusRatio = fSphereRadius / fDistance;
+                float fChildRatio = -1.0f / fDistance * fChildRadius;
+                float fBlend = (fChildRatio + fRadiusRatio + 1.0f) * 0.5f;
+                fSphereRadius = (fRadiusRatio + 1.0f - fBlend) * fDistance;
+                vCenter = (vCenter - vChildCenter) * fBlend + vChildCenter;
+            }
+        }
+    }
+    vPosition = vCenter;
+    fRadius = fSphereRadius;
+}
+// PC 0x005A8880
+void PartTriMesh::GetMinimumSphere(Vector& vPosition, float& fRadius)
+{
+    Part::GetMinimumSphere(vPosition, fRadius);
+
+    MdlNodeTriMesh* pNode = m_pNode->AsMdlNodeTriMesh();
+    float fMeshRadius = pNode->m_fSphereRadius;
+    Vector vMeshCenter = pNode->m_vSphereCenter;
+    float fLargeRadius = fMeshRadius < fRadius ? fRadius : fMeshRadius;
+    float fSmallRadius = fMeshRadius < fRadius ? fMeshRadius : fRadius;
+    Vector& vLargeCenter = fMeshRadius < fRadius ? vPosition : vMeshCenter;
+    float fDistance = magnitude(vMeshCenter - vPosition);
+    if (fDistance + fSmallRadius <= fLargeRadius || fDistance == 0.0f)
+    {
+        fRadius = fLargeRadius;
+        vPosition = vLargeCenter;
+    }
+    else
+    {
+        float fMeshRatio = fMeshRadius / fDistance;
+        float fRadiusRatio = -1.0f / fDistance * fRadius;
+        float fBlend = (fRadiusRatio + fMeshRatio + 1.0f) * 0.5f;
+        fRadius = (fMeshRatio + 1.0f - fBlend) * fDistance;
+        vPosition = (vMeshCenter - vPosition) * fBlend + vPosition;
+    }
+}
+// PC 0x005A8A10
+int PartSetCanDownSample(Part* pPart, char bCanDownSample)
+{
+    int nChanged = 0;
+    PartTriMesh* pTriMesh = pPart->AsPartTriMesh();
+    MdlNodeTriMesh* pMesh = pPart->m_pNode->AsMdlNodeTriMesh();
+    if (pTriMesh != 0 && pMesh != 0)
+    {
+        CBaseMaterial* pMaterial = pTriMesh->m_pLocalMaterial ? pTriMesh->m_pLocalMaterial : pMesh->m_pNodeMaterial;
+        if (pMaterial != 0 && pMaterial->m_pTexture0 != 0 && !pMaterial->m_pTexture0->IsNull())
+        {
+            pMaterial->SetDownSampling(bCanDownSample, 0);
+            nChanged = 1;
+        }
+    }
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    {
+        nChanged += PartSetCanDownSample(pPart->m_lstChildren.m_pList[i], bCanDownSample);
+    }
+    return nChanged;
+}
 // PC 0x005A8E80
 int Gob::SetCanDownSample(char bCanDownSample)
 {
@@ -1725,6 +1837,23 @@ Quaternion Gob::SetOrientationFar(Quaternion qOrientation)
         }
     }
     return m_qOrientation;
+}
+// PC 0x005A90D0
+bool TreeHasTransparency(Part* pPart)
+{
+    if (PartHasTransparency(pPart, 0, 0))
+    {
+        return true;
+    }
+
+    for (int i = 0; i < pPart->m_lstChildren.m_nCount; i++)
+    {
+        if (TreeHasTransparency(pPart->m_lstChildren.m_pList[i]))
+        {
+            return true;
+        }
+    }
+    return false;
 }
 // PC 0x005A93F0
 bool TreeHasGeometry(Part* pPart)
@@ -3735,6 +3864,11 @@ CAurObjectLightContainer::~CAurObjectLightContainer()
     }
     delete[] m_pRenderLights;
     delete[] m_pfRenderAlphas;
+}
+// PC 0x0059CFD0
+void* MaxTree::operator new(size_t nSize)
+{
+    return ::operator new(nSize);
 }
 // PC 0x005B4F70
 void MaxTree::operator delete(void* pMemory)

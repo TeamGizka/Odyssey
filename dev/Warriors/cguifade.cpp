@@ -15,7 +15,7 @@
 #include "Lti/RenderSystem.h"
 #include "Lti/Dx9_State.h"
 
-extern int g_nAntiAliasEnabled;
+#include "Lti/RenderSystem.h"
 
 // PC 0x0052B3B0
 void CGuiFade::ResetFade()
@@ -85,12 +85,12 @@ int CGuiFade::IsFadeDone()
 // PC 0x0052B5A0
 void CGuiFade::Draw(float fElapsed)
 {
-    if (g_nAntiAliasEnabled)
+    if (RenderSystem::r_settings.m_nAntiAliasing)
         Dx9State::SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, FALSE);
 
     CGuiPanel::Draw(fElapsed);
 
-    if (g_nAntiAliasEnabled)
+    if (RenderSystem::r_settings.m_nAntiAliasing)
         Dx9State::SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, TRUE);
 }
 

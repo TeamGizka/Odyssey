@@ -219,7 +219,7 @@ public:
         DrawUnbuffered(cData);
     }
 
-    virtual int GetArrayWidth();
+    virtual int GetArrayWidth() { return m_nArrayWidth; }
     virtual int GetArrayHeight();
     virtual void GetBits(int* pBits);
     virtual void GetBitsToBitfield(unsigned int** ppBitfield);

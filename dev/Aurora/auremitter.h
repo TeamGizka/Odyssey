@@ -82,66 +82,66 @@ public:
     virtual char* Name();
     virtual void GetLocal(Vector& vPosition, Quaternion& qOrientation);
     virtual void GetWorld(Vector& vPosition, Quaternion& qOrientation);
-    virtual Part** GetChildren();
-    virtual int GetNumChildren();
+    virtual Part** GetChildren() { return m_lstChildren.m_pList; }
+    virtual int GetNumChildren() { return m_lstChildren.m_nCount; }
     // PC 0x005A3270
     virtual Part* GetParent() { return m_pParent; }
     virtual CAurObject* GetAurObject();
     virtual CAurPart* HitCheck(Vector vStart, Vector vEnd, Vector* pHit,
                                CHitInfo* pInfo, float fRadius);
     virtual bool CreateLocalMaterial(List<CBaseMaterial*>& lstMaterials,
-                                     List<CNodeMaterial*>& lstNodeMaterials);
-    virtual bool SetLocalMaterial(CBaseMaterial* pMaterial);
+                                     List<CNodeMaterial*>& lstNodeMaterials) { return false; }
+    virtual bool SetLocalMaterial(CBaseMaterial* pMaterial) { return false; }
     virtual void SetMaterialDecalMultiplier(List<CBaseMaterial*>& lstMaterials,
                                             List<CNodeMaterial*>& lstNodeMaterials,
-                                            Vector& vMultiplier);
+                                            Vector& vMultiplier) {}
     virtual void SetMaterialAmbient(List<CBaseMaterial*>& lstMaterials,
                                     List<CNodeMaterial*>& lstNodeMaterials,
-                                    Vector& vAmbient);
+                                    Vector& vAmbient) {}
     virtual void SetMaterialFresnel(List<CBaseMaterial*>& lstMaterials,
                                     List<CNodeMaterial*>& lstNodeMaterials,
-                                    float fFresnel);
+                                    float fFresnel) {}
     virtual void SetMaterialCubeMultiplier(List<CBaseMaterial*>& lstMaterials,
                                            List<CNodeMaterial*>& lstNodeMaterials,
-                                           float fMultiplier);
+                                           float fMultiplier) {}
     virtual void SetMaterialBumpCoordMultiplier(List<CBaseMaterial*>& lstMaterials,
                                                 List<CNodeMaterial*>& lstNodeMaterials,
-                                                float fMultiplier);
+                                                float fMultiplier) {}
     virtual int HitCheckGeom(const Vector& vStart, Vector& vEnd,
                              Vector* pHit, CHitInfo* pHitInfo, float fRadius);
-    virtual void OnGobCreated();
-    virtual void OnStaticPartCreated();
-    virtual PartLight* AsPartLight();
-    virtual PartCamera* AsPartCamera();
-    virtual PartTriMesh* AsPartTriMesh();
-    virtual PartWeaponTrail* AsPartWeaponTrail();
-    virtual PartEmitter* AsPartEmitter();
-    virtual PartReference* AsPartReference();
-    virtual PartAABB* AsPartAABB();
-    virtual PartCloth* AsPartCloth();
-    virtual PartSkin* AsPartSkin();
-    virtual PartTrigger* AsPartTrigger();
-    virtual PartGob* AsPartGob();
-    virtual PartDanglyBone* AsPartDanglyBone();
-    virtual PartCollision* AsPartCollision();
-    virtual PartCollisionSphere* AsPartCollisionSphere();
-    virtual PartCollisionCapsule* AsPartCollisionCapsule();
-    virtual PartCollisionLozenge* AsPartCollisionLozenge();
-    virtual bool IsRenderable();
+    virtual void OnGobCreated() {}
+    virtual void OnStaticPartCreated() {}
+    virtual PartLight* AsPartLight() { return 0; }
+    virtual PartCamera* AsPartCamera() { return 0; }
+    virtual PartTriMesh* AsPartTriMesh() { return 0; }
+    virtual PartWeaponTrail* AsPartWeaponTrail() { return 0; }
+    virtual PartEmitter* AsPartEmitter() { return 0; }
+    virtual PartReference* AsPartReference() { return 0; }
+    virtual PartAABB* AsPartAABB() { return 0; }
+    virtual PartCloth* AsPartCloth() { return 0; }
+    virtual PartSkin* AsPartSkin() { return 0; }
+    virtual PartTrigger* AsPartTrigger() { return 0; }
+    virtual PartGob* AsPartGob() { return 0; }
+    virtual PartDanglyBone* AsPartDanglyBone() { return 0; }
+    virtual PartCollision* AsPartCollision() { return 0; }
+    virtual PartCollisionSphere* AsPartCollisionSphere() { return 0; }
+    virtual PartCollisionCapsule* AsPartCollisionCapsule() { return 0; }
+    virtual PartCollisionLozenge* AsPartCollisionLozenge() { return 0; }
+    virtual bool IsRenderable() { return false; }
     virtual void Project(const Vector& vPoint, float fDistance,
-                         const Plane& cPlane, CAurShadowData* pShadowData);
+                         const Plane& cPlane, CAurShadowData* pShadowData) {}
     virtual void TransformModelviewMatrix();
-    virtual void Mat();
-    virtual void UnMat();
-    virtual void Draw(bool bRenderChildren);
-    virtual void Animate(float fTimeStep);
+    virtual void Mat() {}
+    virtual void UnMat() {}
+    virtual void Draw(bool bRenderChildren) {}
+    virtual void Animate(float fTimeStep) {}
     virtual void PostProcess(Part* pPart);
     virtual void GetMinimumBoundingBox(Vector& vMinimum, Vector& vMaximum,
                                        float fScale);
     virtual void GetMinimumSphere(Vector& vPosition, float& fRadius);
     virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum,
-                                   float& fRadius, AuroraBoundsType nType);
-    virtual Part* GetBoundsReferenceFrame();
+                                   float& fRadius, AuroraBoundsType nType) { return 0; }
+    virtual int GetBoundsReferenceFrame() { return 0; }
     virtual void ResetDefaultValues();
 
     void ForEachDescendant(void (*pFunction)(Part*, void*), void* pData);
@@ -443,7 +443,7 @@ public:
     virtual int ISRIsEffect() = 0;
     virtual bool ISRIsTransparent() = 0;
     virtual float ISRGetDistance() = 0;
-    virtual int ISRIsGob() { return 0; }
+    virtual bool ISRIsGob() { return false; }
 };
 
 class RenderParticle : public ISortedRenderable
@@ -517,7 +517,7 @@ public:
     PartEmitter(MdlNode* pNode);
     virtual ~PartEmitter();
     virtual PartEmitter* AsPartEmitter() { return this; }
-    virtual bool IsRenderable();
+    virtual bool IsRenderable() { return true; }
     virtual void OnGobCreated();
     virtual void OnStaticPartCreated();
     virtual int GetBoundsThisPart(Vector& vMinimum, Vector& vMaximum,
@@ -553,13 +553,21 @@ public:
     static void ClearDeadPool();
     static void CleanDeadParticles();
 
-    virtual void ISRDoPreRendering(Scene* pScene, float fDistance);
-    virtual int ISRShouldTestVisibility();
-    virtual void ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum);
+    // PC 0x00635280
+    virtual void ISRDoPreRendering(Scene* pScene, float fDistance) { DoPreRendering(pScene, fDistance); }
+    virtual int ISRShouldTestVisibility() { return 0; }
+    // PC 0x006329F0
+    virtual void ISRGetBoundingBox(Vector& vMinimum, Vector& vMaximum)
+    {
+        vMinimum = m_vOrigin - m_fRadius * Vector(1.0f, 1.0f, 1.0f);
+        vMaximum = m_vOrigin - m_fRadius * Vector(1.0f, 1.0f, 1.0f);
+    }
     virtual void ISRRender(Scene* pScene);
-    virtual void ISRDoPostRendering();
+    virtual void ISRDoPostRendering() {}
+    // PC 0x00632AB0
     virtual int ISRIsEffect();
-    virtual bool ISRIsTransparent();
+    virtual bool ISRIsTransparent() { return true; }
+    // PC 0x00632AC0
     virtual float ISRGetDistance();
 
     enum BlendMode
@@ -730,7 +738,7 @@ struct ParticlePoolSlot
 extern int totalemitters;
 extern int countfaces;
 extern int enableemitters;
-extern int renderemitters;
+extern const int enablerender;
 extern CHitInfo g_EmitterHitInfo;
 
 void Detonate(CAurObject* pObject, char* sEvent, void* pData, void* pUserData);

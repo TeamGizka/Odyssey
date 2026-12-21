@@ -243,9 +243,9 @@ extern DWORD nDepthBias;
 extern DWORD nScaledDepthBias;
 extern bool bInD3dScene;
 extern bool g_bDxScreenshot;
-extern D3DRENDERSTATETYPE enableTranslationTable[];
-extern DWORD fillTranslationTable[]; extern DWORD cmpTranslationTable[]; extern DWORD cullTranslationTable[]; extern DWORD stencilOpTranslationTable[];
-extern D3DSAMPLERSTATETYPE texParamTranslationTable[];
+extern const D3DRENDERSTATETYPE enableTranslationTable[];
+extern const DWORD fillTranslationTable[]; extern const DWORD cmpTranslationTable[]; extern const DWORD cullTranslationTable[]; extern const DWORD stencilOpTranslationTable[];
+extern const D3DSAMPLERSTATETYPE texParamTranslationTable[];
 
 class AuroraShaderObject
 {

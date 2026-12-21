@@ -1627,7 +1627,32 @@ bool FindAnimationRoot(Part* pPart, MdlNodeAnim* pNode, Part** ppRootPart, MdlNo
     *ppRootNode = pRootNode;
     return true;
 }
-// TODO 0x0060A690 WeightedAnimateHierarchyR
+// PC 0x0060A690
+void WeightedAnimateHierarchyR(Part* pPart, MdlNodeAnim* pNode, unsigned char* pnWeights, unsigned char* pnParts, float fBlend, int nCount, int nFrame, int nBlendFrame, float fTime)
+{
+    if (pPart->m_pAurObject->GetLODDistance() <= pPart->m_pNode->m_fMaxAnimDistance && pPart->m_nInstanceState == 0)
+    {
+        pNode->ControlWeighted(pPart, pnWeights, pnParts, fBlend, nCount, nFrame, nBlendFrame, fTime);
+    }
+
+    int nChildren = pPart->m_lstChildren.m_nCount;
+    MdlNode** ppNodes = pNode->m_lChildren.m_pList;
+    int nNodes = pNode->m_lChildren.m_nCount;
+    for (int i = 0; i < nChildren; ++i)
+    {
+        Part* pChild = pPart->m_lstChildren.m_pList[i];
+        int nNodeID = pChild->m_pNode->m_nNodeID;
+        for (int j = 0; j < nNodes; ++j)
+        {
+            int nNodeIndex = (j + i) % nNodes;
+            if (nNodeID == ppNodes[nNodeIndex]->m_nNodeID)
+            {
+                WeightedAnimateHierarchyR(pChild, (MdlNodeAnim*)ppNodes[nNodeIndex], pnWeights, pnParts, fBlend, nCount, nFrame, nBlendFrame, fTime);
+                break;
+            }
+        }
+    }
+}
 
 // PC 0x0060AB40
 void PartCloth::AnimateFromBucket(float fTimeStep)

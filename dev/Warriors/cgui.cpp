@@ -1774,3 +1774,5 @@ CExoString CGuiManager::FULLSCREEN_BGS[GUI_FULLSCREEN_BG_COUNT] =
 };
 CGuiMouseInfo CGuiManager::m_MouseInfo;
 CGuiPanel* CGuiManager::m_pMousePanel;
+
+int g_ltiShowHud = 1;

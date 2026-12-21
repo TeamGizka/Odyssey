@@ -4,6 +4,8 @@
 #include "aurrenderdx.h"
 
 Camera* CurrentCamera = 0;
+extern const int wireframe = 0;
+int rendervolumesassolids = 1;
 Camera* g_pLastCamera = 0;
 inline CAurCamera::~CAurCamera()
 {

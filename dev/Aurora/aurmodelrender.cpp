@@ -20,10 +20,10 @@
 #pragma inline_recursion(on)
 #pragma inline_depth(2)
 
-extern int enablerender;
-extern int g_nRenderAABBs;
-extern int gpushadows;
-extern int wireframe;
+extern const int enablerender;
+extern const int g_nRenderAABBs;
+extern const int gpushadows;
+extern const int wireframe;
 
 int counttrans = 0;
 int countgobs = 0;
@@ -69,6 +69,12 @@ void PartTriMesh::RotateTexture(float fAngle)
 {
     m_fTextureAngle = fAngle;
 }
+// PC 0x005F57C0
+void D3DRender::SetPixelShaderAmbientColor(Vector& vColor, float fAlpha)
+{
+    cm_lpd3dDevice->SetPixelShaderConstantF(0, Homogenize(vColor, fAlpha), 1);
+}
+
 // PC 0x005F58C0
 void DoEnvMapTransform(CAurTexture* pTexture, unsigned int nStage)
 {

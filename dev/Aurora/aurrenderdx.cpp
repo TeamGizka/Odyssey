@@ -642,3 +642,62 @@ inline void D3DRender::SetViewPortLight(int nX, int nY, int nWidth, int nHeight)
         OnViewPortChanged();
     }
 }
+
+// PC 0x00598CD0
+inline void D3DRender::LoadMatrixIdentity()
+{
+    switch (cm_dwCurrentTransformState)
+    {
+    case Aurora::TRANSFORM_MODELVIEW:
+        cm_pWorldStack->LoadIdentity();
+        break;
+    case Aurora::TRANSFORM_PROJECTION:
+        cm_pViewStack->LoadIdentity();
+        if (cm_fViewPortScaleX != 1.0f || cm_fViewPortScaleY != 1.0f)
+        {
+            D3DXMATRIX mScale;
+            D3DXMatrixScaling(&mScale, cm_fViewPortScaleX, cm_fViewPortScaleY, 1.0f);
+            cm_pViewStack->MultMatrixLocal(&mScale);
+        }
+        break;
+    case Aurora::TRANSFORM_TEXTURE:
+        cm_pTextureStack->LoadIdentity();
+        break;
+    case Aurora::TRANSFORM_PERSPECTIVE:
+        cm_pProjectionStack->LoadIdentity();
+        break;
+    }
+}
+
+// PC 0x0059A3B0
+inline void D3DRender::DeleteTextures(unsigned int nCount, const unsigned int* pTextures)
+{
+    for (unsigned int i = 0; i < nCount; i++)
+    {
+        IDirect3DBaseTexture9* pTexture = cm_listTextureList.m_pList[pTextures[i]];
+        cm_listTextureList.m_pList[pTextures[i]] = 0;
+        if (pTexture != 0)
+        {
+            for (int nStage = 0; nStage < 4; nStage++)
+            {
+                IDirect3DBaseTexture9* pBound = 0;
+                cm_lpd3dDevice->GetTexture(nStage, &pBound);
+                if (pBound != 0)
+                {
+                    if (pBound == pTexture)
+                    {
+                        cm_lpd3dDevice->SetTexture(nStage, 0);
+                        cm_nD3DCurrentTID[nStage] = 0;
+                    }
+                    pBound->Release();
+                }
+            }
+            pTexture->Release();
+        }
+        if (cm_listTextureInfo.m_pList[pTextures[i]] != 0)
+        {
+            delete cm_listTextureInfo.m_pList[pTextures[i]];
+            cm_listTextureInfo.m_pList[pTextures[i]] = 0;
+        }
+    }
+}

@@ -14,7 +14,7 @@
 
 extern float g_ScrXScale;
 extern float g_ScrYScale;
-extern int g_nAntiAliasEnabled;
+#include "Lti/RenderSystem.h"
 float LTI_GetFontScale();
 
 short AurGUIGlobals::cm_nCurrentViewport;
@@ -774,7 +774,7 @@ void CAurGUIBitfieldInternal::DrawUnbuffered(const AurGUIDrawData& cData)
 // PC 0x005DB920
 void CAurGUIImageInternal::Draw(const AurGUIDrawData& cData)
 {
-    if (g_nAntiAliasEnabled)
+    if (RenderSystem::r_settings.m_nAntiAliasing)
         Dx9State::SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, FALSE);
 
     if (cData.m_bBuffered)
@@ -782,7 +782,7 @@ void CAurGUIImageInternal::Draw(const AurGUIDrawData& cData)
     else
         DrawUnbuffered(cData);
 
-    if (g_nAntiAliasEnabled)
+    if (RenderSystem::r_settings.m_nAntiAliasing)
         Dx9State::SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, TRUE);
 }
 

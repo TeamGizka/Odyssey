@@ -16,7 +16,7 @@ public:
     virtual void Control() = 0;
     virtual void Init() = 0;
     virtual void ParseField(char* sField);
-    virtual char IsLinear();
+    virtual char IsLinear() { return 0; }
     virtual unsigned char* Distort(unsigned char* pImage);
     virtual void SetImage();
 

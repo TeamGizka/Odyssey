@@ -13,8 +13,10 @@
 
 int totalparticles = 0;
 int totalemitters = 0;
+int totalanimatedparticles = 0;
+int totalrenderedparticles = 0;
+int totaldeferedparticles = 0;
 int enableemitters = 1;
-int renderemitters = 1;
 
 void* PartEmitter::cm_pvParticlePoolBuffer = 0;
 int PartEmitter::cm_nPoolSize = 0;
@@ -503,6 +505,20 @@ void RenderParticle::ISRRender(Scene* pScene)
 float RenderParticle::ISRGetDistance()
 {
     return m_fDistance;
+}
+
+// PC 0x00632AB0
+int PartEmitter::ISRIsEffect()
+{
+    return ((Model*)m_pNode->m_pModel)->m_Classification.m_bEmitterBounds;
+}
+
+// PC 0x00632AC0
+float PartEmitter::ISRGetDistance()
+{
+    Vector vToEmitter = m_vOrigin - CurrentCamera->Gob::m_vPosition;
+
+    return fabs(vToEmitter * CurrentCamera->GetLookDir());
 }
 
 // PC 0x006331B0
@@ -1058,7 +1074,7 @@ void PartEmitter::RenderFunc()
 void PartEmitter::ISRRender(Scene* pScene)
 {
     VertexProgram::SetCacheDirty();
-    if (renderemitters && enableemitters)
+    if (enablerender && enableemitters)
     {
         StartEmitterLayer();
         RenderFunc();
@@ -1161,4 +1177,10 @@ Part* MdlNodeEmitter::InternalCreateInstance()
         pEmitter = new LightningEmitter(this);
     pEmitter->ResetDefaultValues();
     return pEmitter;
+}
+
+CHitInfo g_EmitterHitInfo(1, 0);
+
+void PartEmitter::DoPostRendering()
+{
 }

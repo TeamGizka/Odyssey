@@ -22,17 +22,16 @@
 
 char* firstword(char* sMessage);
 int Parse(char* sValue, int& nValue);
-CAurObject* NewCAurObject(char* sName, char* sModel, CAurScene* pScene, int nFlags, int nReserved);
+CAurObject* NewCAurObject(char* sModel, char* sName, FILE* pModelFile, FILE* pVertexFile, FILE* pDataFile);
 Gob* FindGob(char* sName);
 
-extern List<ISortedRenderable*> sortedbuckets[Scene::NUM_RENDERABLE_BUCKETS];
+extern List<ISortedRenderable*> g_sortedrenderbuckets[Scene::NUM_RENDERABLE_BUCKETS];
 extern float DeltaT;
-extern float alphatest;
 extern int enableemitters;
 
 void AurTextureRelease(CAurTexture* pTexture);
-CAurTexture* AurTextureGet(char* sName);
-extern List<PartEmitter*> emitterbucket;
+CAurTexture* AurTextureGet(const char* sName);
+extern List<PartEmitter*> g_emitterbucket;
 extern List<Gob*> gobs;
 extern List<Gob*> g_blurbucket;
 int numgobs;
@@ -49,15 +48,17 @@ static int g_bLogBuckets = 0;
 float g_fShadowLODFar;
 float g_fGrassBinSize;
 float g_fClothLODFar;
+Scene* currentscene = 0;
+float alphatest;
 int g_b2PassOcean;
 int g_FocusModelCount = 0;
 int enableshadows = 1;
+extern const int gpushadows = 1;
+extern const int enablerender = 1;
 bool g_bNeedDistortion;
 
 #define AURORA_DEFAULT_RESOURCE_IMAGE_PATH "HD0:\\Data\\"
 
-typedef int (*RoomLoadFunction)(char* sName, int bAsynch);
-extern RoomLoadFunction g_pRoomLoadFunction;
 
 // PC 0x005E5290
 static char* GetDefaultResourceImagePath()
@@ -185,7 +186,7 @@ void AurSetRimLightFadeEnabled(bool bEnabled)
 // PC 0x005E5790
 void Scene::DoRenderableBuckets(int nStage, List<int>& lstVisible)
 {
-    List<ISortedRenderable*>& lstBucket = sortedbuckets[nStage];
+    List<ISortedRenderable*>& lstBucket = g_sortedrenderbuckets[nStage];
 
     if (g_bLogBuckets)
     {
@@ -550,7 +551,7 @@ void Scene::UnSetupRenderInvariants()
     D3DRender::SetActiveTexture(0);
     D3DRender::Enable(Aurora::ENABLE_TEXTURE_2D);
     D3DRender::SetMipMapLODBias(0, 0.0f);
-    emitterbucket.m_nCount = 0;
+    g_emitterbucket.m_nCount = 0;
     PartEmitter::ClearDeadPool();
 }
 // PC 0x005E7960
@@ -744,7 +745,7 @@ void Scene::LoadRoomAsynch(CAurRoom* pRoom)
         pRoom->m_sName[strlen(pRoom->m_sName) - 1] != '_')
     {
         sprintf(sName, "%s-a", sRoomName);
-        if (!g_pRoomLoadFunction(sName, 1))
+        if (!AurAddResourceImageFile(sName, 1))
         {
             pRoom->m_nLoadState = CAurRoom::ROOM_UNLOADED;
             return;
@@ -898,11 +899,11 @@ CAurObject* Scene::HitCheckVisibleGob(Vector vStart, Vector vEnd, Vector* pHit, 
 
     for (int i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
     {
-        for (int j = 0; j < sortedbuckets[i].m_nCount; j++)
+        for (int j = 0; j < g_sortedrenderbuckets[i].m_nCount; j++)
         {
-            if (m_alstVisible[i][j] != -2 && sortedbuckets[i][j]->ISRIsGob())
+            if (m_alstVisible[i][j] != -2 && g_sortedrenderbuckets[i][j]->ISRIsGob())
             {
-                Gob* pGob = (Gob*)sortedbuckets[i][j];
+                Gob* pGob = (Gob*)g_sortedrenderbuckets[i][j];
                 if (HitCheckAllowed(pGob, pHitInfo))
                 {
                     CAurObject* pObject = pGob->HitCheck(vStart, vEnd, &vEnd, pHitInfo);
@@ -1044,26 +1045,26 @@ void Scene::DoPreRendering(List<int>* pVisible)
 
     for (i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
     {
-        for (int j = 0; j < sortedbuckets[i].m_nCount; j++)
+        for (int j = 0; j < g_sortedrenderbuckets[i].m_nCount; j++)
         {
-            sortedbuckets[i][j]->ISRDoPreRendering(this, DeltaT);
+            g_sortedrenderbuckets[i][j]->ISRDoPreRendering(this, DeltaT);
         }
     }
 
-    for (i = 0; i < emitterbucket.m_nCount; i++)
+    for (i = 0; i < g_emitterbucket.m_nCount; i++)
     {
-        emitterbucket[i]->DoPreRendering(this, DeltaT);
+        g_emitterbucket[i]->DoPreRendering(this, DeltaT);
     }
 
     for (i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
     {
-        qsort(sortedbuckets[i].m_pList, sortedbuckets[i].m_nCount,
+        qsort(g_sortedrenderbuckets[i].m_pList, g_sortedrenderbuckets[i].m_nCount,
               sizeof(ISortedRenderable*), SortedRenderableCmp);
     }
 
     for (i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
     {
-        DoVisibilityTests(&sortedbuckets[i], pVisible[i]);
+        DoVisibilityTests(&g_sortedrenderbuckets[i], pVisible[i]);
     }
 }
 // PC 0x005E87E0
@@ -1083,15 +1084,15 @@ void Scene::DoPostRendering()
 
     for (i = 0; i < NUM_RENDERABLE_BUCKETS; i++)
     {
-        for (int j = 0; j < sortedbuckets[i].m_nCount; j++)
+        for (int j = 0; j < g_sortedrenderbuckets[i].m_nCount; j++)
         {
-            sortedbuckets[i][j]->ISRDoPostRendering();
+            g_sortedrenderbuckets[i][j]->ISRDoPostRendering();
         }
     }
 
-    for (i = 0; i < emitterbucket.m_nCount; i++)
+    for (i = 0; i < g_emitterbucket.m_nCount; i++)
     {
-        emitterbucket[i]->DoPostRendering();
+        g_emitterbucket[i]->DoPostRendering();
     }
 }
 // PC 0x005E9950
@@ -1135,11 +1136,11 @@ void Scene::DoEmitterBucket()
     D3DRender::Clear(D3DCLEAR_STENCIL);
     if (enableemitters)
     {
-        SortEmitters(emitterbucket);
+        SortEmitters(g_emitterbucket);
         PartEmitter::StartEmitterLayer();
-        for (int i = 0; i < emitterbucket.m_nCount; i++)
+        for (int i = 0; i < g_emitterbucket.m_nCount; i++)
         {
-            emitterbucket[i]->RenderFunc();
+            g_emitterbucket[i]->RenderFunc();
         }
         PartEmitter::StopEmitterLayer();
     }
@@ -1200,6 +1201,25 @@ void Scene::Animate(float fTimeStep, bool bCameras)
     currentscene = 0;
 }
 //
+// PC 0x005EAA60
+MdlNode* findnode(MdlNode* pNode, char* sName)
+{
+    if (_stricmp(pNode->TranslateNodeName(), sName) == 0)
+    {
+        return pNode;
+    }
+
+    MdlNode* pFound = 0;
+    for (int i = 0; i < pNode->m_lChildren.m_nCount; i++)
+    {
+        pFound = findnode(pNode->m_lChildren.m_pList[i], sName);
+        if (pFound)
+        {
+            break;
+        }
+    }
+    return pFound;
+}
 // PC 0x005EADD0
 CAurRoom::CAurRoom(char* sName)
 {
