@@ -24,13 +24,24 @@
 
 // The bit of s_nSoundFlags that keeps the 3D sounds in software
 #define SOUNDSYSTEM_SOFTWARE_3D     0x0004
+// The bit that reads only the first second of a sample when it is loaded
+#define SOUNDSYSTEM_LOAD_PART       0x0008
+
+// Shorter sounds are not played as a pair, milliseconds
+#define SOUND_MIN_3D_LENGTH         150
+
+// What a delay in milliseconds takes of the data, in whole samples
+#define SOUND_DELAY_BYTES(nDelay, nBytesPerSecond)      (((unsigned long)(long)((nDelay) * 0.001f * (nBytesPerSecond)) + 1) & 0xFFFFFFFE)
 
 #define SOUNDFLAG_STATIC            0x0001
 #define SOUNDFLAG_DUPLICATE         0x0002
 #define SOUNDFLAG_STREAM            0x0004
 #define SOUNDFLAG_OGG               0x000C
 #define SOUNDFLAG_STEREO_PAIR       0x0010
+#define SOUNDFLAG_SINGLE            0x0020
 #define SOUNDFLAG_SHARED            0x0040
+#define SOUNDFLAG_DUPLICATES        0x0080
+#define SOUNDFLAG_READY             0x0080
 #define SOUNDFLAG_PLAYING           0x0100
 #define SOUNDFLAG_LOOP              0x0200
 #define SOUNDFLAG_PAUSED            0x1000
@@ -43,7 +54,7 @@
 #define SOUNDPARAM_VOLUME           1
 #define SOUNDPARAM_PAN              2
 #define SOUNDPARAM_FREQUENCY        3
-#define SOUNDPARAM_SIZE             4
+#define SOUNDPARAM_BASE_FREQUENCY           4
 #define SOUNDPARAM_LENGTH           5
 
 #define SOUNDPARAM_3D_POSITION              6
@@ -132,7 +143,7 @@ struct HSample
     IDirectSoundBuffer8** m_ppBuffers;      // +0, one for each channel
     unsigned long m_nFlags;                 // +4
     int m_nNumBuffers;                      // +8
-    unsigned int m_nSize;                   // +12
+    unsigned int m_nFrequency;              // +12, samples per second
     unsigned int m_nBytesPerSecond;         // +16
     int m_nVolume;                          // +20
     unsigned int m_nLength;                 // +24, milliseconds
@@ -175,6 +186,8 @@ struct SoundNotification
 
 void DSoundPrint(char* szFormat, ...);
 void DSoundError(HRESULT hResult, char* szFile, int nLine);
+HMMIO OpenWaveFile(char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize);
+char* LoadWaveFile(char* szFile, WAVEFORMATEX* pFormat, DWORD* pnSize);
 void UpdateStream(unsigned long nSound);
 void UpdateSample(unsigned long nSound);
 void SOUNDAPI_Stop(unsigned long nSound);
@@ -191,7 +204,7 @@ int g_bNoSound;
 static IDirectSound8* s_pDirectSound;
 static DWORD s_nSpeakerConfig;
 static unsigned long s_nSoundFlags;
-static int s_nReserved88837C;
+static int s_nLoadSoundDelay;
 static long s_nOggStart;
 static long s_nOggEnd;
 static int s_nOggReserved;
@@ -279,7 +292,7 @@ int OggClose(void* pDataSource)
 }
 
 // PC 0x00670660
-char* LoadOggFile(const char* szFile, WAVEFORMATEX* pFormat, unsigned int* pnSize, unsigned int* pnBufferSize)
+static char* LoadOggFile(const char* szFile, WAVEFORMATEX* pFormat, unsigned int* pnSize, unsigned int* pnBufferSize)
 {
     OggDataSource cSource;
     OggVorbis_File cFile;
@@ -356,13 +369,15 @@ char* LoadOggFile(const char* szFile, WAVEFORMATEX* pFormat, unsigned int* pnSiz
     {
         unsigned int nRead = 0;
         int nBitStream = 0;
-        while (nRead < nSize)
+        int nCount;
+        do
         {
-            int nCount = ov_read(&cFile, pData + nRead, nSize - nRead, 0, 2, 1, &nBitStream);
-            nRead += nCount;
-            if (nCount == 0)
+            if (nRead >= nSize)
                 break;
+            nCount = ov_read(&cFile, pData + nRead, nSize - nRead, 0, 2, 1, &nBitStream);
+            nRead += nCount;
         }
+        while (nCount != 0);
     }
     ov_clear(&cFile);
     CloseHandle(cSource.m_hFile);
@@ -388,21 +403,6 @@ static HSample* GetStreamingOrStaticHSample(unsigned long nSound, int* pnIndex, 
     return NULL;
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -970,9 +970,9 @@ void SOUNDAPI_LoadSoundFlags(unsigned long nFlags)
 }
 
 // PC 0x00670F40
-void SOUNDAPI_SetReserved88837C(int nValue)
+void SOUNDAPI_LoadSoundDelay(int nDelay)
 {
-    s_nReserved88837C = nValue;
+    s_nLoadSoundDelay = nDelay;
 }
 
 //
@@ -987,7 +987,7 @@ void SOUNDAPI_SetReserved88837C(int nValue)
 void SOUNDAPI_Init(HWND hWindow, bool bPriority)
 {
     s_nSoundFlags = 0;
-    s_nReserved88837C = 0;
+    s_nLoadSoundDelay = 0;
     if (g_bNoSound != TRUE)
     {
         CHECK_DSOUND(DirectSoundCreate8(&DSDEVID_DefaultPlayback, &s_pDirectSound, NULL));
@@ -2378,761 +2378,761 @@ bool SOUNDAPI_IsLoaded(unsigned long nSound)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
+// PC 0x00670FB0
+unsigned long SOUNDAPI_Load(char* szFile, unsigned int nFlags, int nDuplicates, int nPriority)
+{
+    if (g_bNoSound == TRUE)
+    {
+        s_nSoundFlags &= ~SOUNDSYSTEM_LOAD_PART;
+        nFlags &= ~SOUNDFLAG_OGG;
+        if (nFlags == 0)
+            nFlags = SOUNDFLAG_STATIC;
+    }
+    else if (s_pDirectSound == NULL)
+    {
+        s_nLoadSoundDelay = 0;
+        return SOUND_INVALID;
+    }
+    EnterCriticalSection(&s_cCriticalSection);
+    int nMax;
+    unsigned long nSound = GetFreeSound(nFlags, &nMax);
+    if (nMax < 0)
+    {
+        LeaveCriticalSection(&s_cCriticalSection);
+        s_nLoadSoundDelay = 0;
+        return SOUND_INVALID;
+    }
+    int nIndex;
+    int nSampleFlags;
+    int nChannel;
+    HSample* pSample = GetStreamingOrStaticHSample(nSound, &nIndex, &nSampleFlags, &nChannel);
+    if (pSample == NULL)
+    {
+        LeaveCriticalSection(&s_cCriticalSection);
+        s_nLoadSoundDelay = 0;
+        return SOUND_INVALID;
+    }
+    memset(pSample, 0, sizeof(HSample));
+    if (g_bNoSound != TRUE && nChannel >= nMax)
+    {
+        DSoundPrint("\t\tDSERROR! Too many sound effects, %s\r\n", szFile);
+        LeaveCriticalSection(&s_cCriticalSection);
+        s_nLoadSoundDelay = 0;
+        return SOUND_INVALID;
+    }
+    WAVEFORMATEX cFormat;
+    DWORD nSize;
+    unsigned int nTotal;
+    char* pData;
+    pSample->m_nVolume = 0;
+    if (nFlags & SOUNDFLAG_STREAM)
+    {
+        HStream* pStream = (HStream*)pSample;
+        pStream->m_nLeadTime = s_nLoadSoundDelay;
+        if (nDuplicates != SOUNDFLAG_SINGLE && (!(s_nSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) || !(nFlags & SOUNDFLAG_DUPLICATE)))
+        {
+            if (g_bNoSound != TRUE)
+                delete pSample->m_ppBuffers;
+            pSample->m_ppBuffers = NULL;
+            pSample->m_nNumBuffers = 0;
+            pSample->m_nFlags = 0;
+            LeaveCriticalSection(&s_cCriticalSection);
+            s_nLoadSoundDelay = 0;
+            return SOUND_INVALID;
+        }
+        char cLast = szFile[strlen(szFile) - 1];
+        if (cLast != 'g' && cLast != 'G')
+        {
+            pSample->m_nFlags |= SOUNDFLAG_STREAM;
+            pSample->m_hWaveFile = OpenWaveFile(szFile, &cFormat, &nSize);
+            if (pSample->m_hWaveFile == NULL)
+            {
+                if (g_bNoSound != TRUE)
+                    delete pSample->m_ppBuffers;
+                pSample->m_ppBuffers = NULL;
+                pSample->m_nNumBuffers = 0;
+                pSample->m_nFlags = 0;
+                DSoundPrint("\t\tDSERROR! Unable to load Streaming WAV file %s!\r\n", szFile);
+                LeaveCriticalSection(&s_cCriticalSection);
+                s_nLoadSoundDelay = 0;
+                return SOUND_INVALID;
+            }
+        }
+        else
+        {
+            nFlags |= SOUNDFLAG_OGG;
+            pSample->m_nFlags |= SOUNDFLAG_OGG;
+            OggDataSource* pSource = &pSample->m_cOggSource;
+            pSource->m_hFile = CreateFile(szFile, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+            if (pSource->m_hFile == INVALID_HANDLE_VALUE)
+                pSource->m_hFile = NULL;
+            if (pSource->m_hFile == NULL)
+            {
+                if (g_bNoSound != TRUE)
+                    delete pSample->m_ppBuffers;
+                pSample->m_ppBuffers = NULL;
+                pSample->m_nNumBuffers = 0;
+                pSample->m_nFlags = 0;
+                DSoundPrint("SoundAPI: Opening OGG stream failed on file(%s).\r\n", szFile);
+                LeaveCriticalSection(&s_cCriticalSection);
+                s_nLoadSoundDelay = 0;
+                return SOUND_INVALID;
+            }
+            ov_callbacks cCallbacks;
+            pSample->m_cOggSource.m_nPosition = 0;
+            if (s_nOggStart != 0)
+            {
+                pSample->m_cOggSource.m_nStart = s_nOggStart;
+                pSample->m_cOggSource.m_nEnd = s_nOggEnd;
+                pSample->m_cOggSource.m_nReserved12 = s_nOggReserved;
+                cCallbacks.read_func = OggReadPart;
+                cCallbacks.seek_func = OggSeekPart;
+                cCallbacks.close_func = OggClose;
+                cCallbacks.tell_func = OggTellPart;
+                pSource->m_nPosition = SetFilePointer(pSource->m_hFile, pSource->m_nStart, NULL, FILE_BEGIN);
+                s_nOggStart = 0;
+                s_nOggEnd = 0;
+                s_nOggReserved = 0;
+            }
+            else
+            {
+                pSample->m_cOggSource.m_nStart = 0;
+                pSample->m_cOggSource.m_nEnd = 0;
+                pSample->m_cOggSource.m_nReserved12 = 0;
+                cCallbacks.read_func = OggRead;
+                cCallbacks.seek_func = OggSeek;
+                cCallbacks.close_func = OggClose;
+                cCallbacks.tell_func = OggTell;
+            }
+            if (ov_test_callbacks(pSource, &pSample->m_cOggFile, NULL, 0, cCallbacks) != 0)
+            {
+                CloseHandle(pSource->m_hFile);
+                if (g_bNoSound != TRUE)
+                    delete pSample->m_ppBuffers;
+                pSample->m_ppBuffers = NULL;
+                pSample->m_nNumBuffers = 0;
+                pSample->m_nFlags = 0;
+                DSoundPrint("SoundAPI: Opening OGG callbacks failed on file(%s).\r\n", szFile);
+                LeaveCriticalSection(&s_cCriticalSection);
+                s_nLoadSoundDelay = 0;
+                return SOUND_INVALID;
+            }
+            if (ov_test_open(&pSample->m_cOggFile) != 0)
+            {
+                CloseHandle(pSource->m_hFile);
+                if (g_bNoSound != TRUE)
+                    delete pSample->m_ppBuffers;
+                pSample->m_ppBuffers = NULL;
+                pSample->m_nNumBuffers = 0;
+                pSample->m_nFlags = 0;
+                DSoundPrint("SoundAPI: Fully opening OGG failed on file(%s).\r\n", szFile);
+                LeaveCriticalSection(&s_cCriticalSection);
+                s_nLoadSoundDelay = 0;
+                return SOUND_INVALID;
+            }
+            cFormat.wFormatTag = WAVE_FORMAT_PCM;
+            cFormat.nChannels = pSample->m_cOggFile.vi->channels;
+            cFormat.wBitsPerSample = 16;
+            cFormat.nSamplesPerSec = pSample->m_cOggFile.vi->rate;
+            cFormat.nAvgBytesPerSec = cFormat.nChannels * cFormat.nSamplesPerSec * 2;
+            cFormat.nBlockAlign = cFormat.nChannels * 2;
+            cFormat.cbSize = 0;
+            __int64 nLength = ov_pcm_total(&pSample->m_cOggFile, -1);
+            if (nLength > 0)
+            {
+                nSize = (unsigned int)(nLength * cFormat.nAvgBytesPerSec / cFormat.nSamplesPerSec);
+                if (nSize == 0)
+                    nSize = cFormat.nAvgBytesPerSec * 10;
+            }
+            else
+            {
+                nSize = cFormat.nAvgBytesPerSec * 10;
+            }
+        }
+        nTotal = nSize;
+        if (pStream->m_nLeadTime != 0)
+            nSize += SOUND_DELAY_BYTES(pStream->m_nLeadTime, cFormat.nAvgBytesPerSec);
+        unsigned int nBufferSize = (unsigned int)(int)(3.0f * cFormat.nAvgBytesPerSec);
+        bool bWhole = false;
+        if (nBufferSize > nSize)
+        {
+            nBufferSize = nSize;
+            bWhole = true;
+        }
+        pData = new char[nBufferSize];
+        if (pData == NULL)
+        {
+            if (g_bNoSound != TRUE)
+                delete pSample->m_ppBuffers;
+            pSample->m_ppBuffers = NULL;
+            pSample->m_nNumBuffers = 0;
+            pSample->m_nFlags = 0;
+            DSoundPrint("\t\tDSERROR! Unable to load(%s), cannot allocate buffer(%i)!\r\n", szFile, nBufferSize);
+            LeaveCriticalSection(&s_cCriticalSection);
+            s_nLoadSoundDelay = 0;
+            return SOUND_INVALID;
+        }
+        memset(pData, 0, nBufferSize);
+        if (g_bNoSound != TRUE)
+        {
+            if (nFlags & SOUNDFLAG_OGG)
+            {
+                unsigned int nRead = 0;
+                int nLead = 0;
+                int nBitStream = 0;
+                if (pStream->m_nLeadTime != 0)
+                {
+                    nLead = SOUND_DELAY_BYTES(pStream->m_nLeadTime, cFormat.nAvgBytesPerSec);
+                    memset(pData, 0, nLead);
+                    nBufferSize -= nLead;
+                }
+                if (!bWhole)
+                    nBufferSize = (int)(float)cFormat.nAvgBytesPerSec - nLead;
+                if (nBufferSize > 0)
+                {
+                    int nCount;
+                    do
+                    {
+                        if (nRead >= nBufferSize)
+                            break;
+                        nCount = ov_read(&pSample->m_cOggFile, pData + nLead + nRead, nBufferSize - nRead, 0, 2, 1, &nBitStream);
+                        nRead += nCount;
+                    }
+                    while (nCount != 0);
+                }
+            }
+            else
+            {
+                pSample->m_nDataOffset = mmioSeek(pSample->m_hWaveFile, 0, SEEK_CUR);
+                int nToRead = pSample->m_nStreamBufferSize;
+                int nLead = 0;
+                if (pStream->m_nLeadTime != 0)
+                {
+                    nLead = SOUND_DELAY_BYTES(pStream->m_nLeadTime, cFormat.nAvgBytesPerSec);
+                    memset(pData, 0, nLead);
+                    nToRead -= nLead;
+                }
+                if (!bWhole)
+                    nToRead = (int)(float)cFormat.nAvgBytesPerSec - nLead;
+                if (nToRead > 0)
+                    mmioRead(pSample->m_hWaveFile, pData + nLead, nToRead);
+            }
+        }
+    }
+    else
+    {
+        char cLast = szFile[strlen(szFile) - 1];
+        if (s_nSoundFlags & SOUNDSYSTEM_LOAD_PART)
+        {
+            bool bOgg = false;
+            if (cLast != 'g' && cLast != 'G')
+            {
+                pSample->m_hWaveFile = OpenWaveFile(szFile, &cFormat, &nSize);
+                if (pSample->m_hWaveFile == NULL)
+                {
+                    if (g_bNoSound != TRUE)
+                        delete pSample->m_ppBuffers;
+                    pSample->m_ppBuffers = NULL;
+                    pSample->m_nNumBuffers = 0;
+                    pSample->m_nFlags = 0;
+                    DSoundPrint("\t\tDSERROR! Unable to load Streaming WAV file %s!\r\n", szFile);
+                    LeaveCriticalSection(&s_cCriticalSection);
+                    s_nLoadSoundDelay = 0;
+                    return SOUND_INVALID;
+                }
+            }
+            else
+            {
+                bOgg = true;
+                OggDataSource* pSource = &pSample->m_cOggSource;
+                pSource->m_hFile = CreateFile(szFile, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+                if (pSource->m_hFile == INVALID_HANDLE_VALUE)
+                    pSource->m_hFile = NULL;
+                if (pSource->m_hFile == NULL)
+                {
+                    if (g_bNoSound != TRUE)
+                        delete pSample->m_ppBuffers;
+                    pSample->m_ppBuffers = NULL;
+                    pSample->m_nNumBuffers = 0;
+                    pSample->m_nFlags = 0;
+                    DSoundPrint("SoundAPI: Opening OGG stream failed on file(%s).\r\n", szFile);
+                    LeaveCriticalSection(&s_cCriticalSection);
+                    s_nLoadSoundDelay = 0;
+                    return SOUND_INVALID;
+                }
+                ov_callbacks cCallbacks;
+                pSample->m_cOggSource.m_nPosition = 0;
+                if (s_nOggStart != 0)
+                {
+                    pSample->m_cOggSource.m_nStart = s_nOggStart;
+                    pSample->m_cOggSource.m_nEnd = s_nOggEnd;
+                    pSample->m_cOggSource.m_nReserved12 = s_nOggReserved;
+                    cCallbacks.read_func = OggReadPart;
+                    cCallbacks.seek_func = OggSeekPart;
+                    cCallbacks.close_func = OggClose;
+                    cCallbacks.tell_func = OggTellPart;
+                    pSource->m_nPosition = SetFilePointer(pSource->m_hFile, pSource->m_nStart, NULL, FILE_BEGIN);
+                    s_nOggStart = 0;
+                    s_nOggEnd = 0;
+                    s_nOggReserved = 0;
+                }
+                else
+                {
+                    pSample->m_cOggSource.m_nStart = 0;
+                    pSample->m_cOggSource.m_nEnd = 0;
+                    pSample->m_cOggSource.m_nReserved12 = 0;
+                    cCallbacks.read_func = OggRead;
+                    cCallbacks.seek_func = OggSeek;
+                    cCallbacks.close_func = OggClose;
+                    cCallbacks.tell_func = OggTell;
+                }
+                if (ov_test_callbacks(pSource, &pSample->m_cOggFile, NULL, 0, cCallbacks) != 0)
+                {
+                    CloseHandle(pSource->m_hFile);
+                    if (g_bNoSound != TRUE)
+                        delete pSample->m_ppBuffers;
+                    pSample->m_ppBuffers = NULL;
+                    pSample->m_nNumBuffers = 0;
+                    pSample->m_nFlags = 0;
+                    DSoundPrint("SoundAPI: Opening OGG callbacks failed on file(%s).\r\n", szFile);
+                    LeaveCriticalSection(&s_cCriticalSection);
+                    s_nLoadSoundDelay = 0;
+                    return SOUND_INVALID;
+                }
+                if (ov_test_open(&pSample->m_cOggFile) != 0)
+                {
+                    CloseHandle(pSource->m_hFile);
+                    if (g_bNoSound != TRUE)
+                        delete pSample->m_ppBuffers;
+                    pSample->m_ppBuffers = NULL;
+                    pSample->m_nNumBuffers = 0;
+                    pSample->m_nFlags = 0;
+                    DSoundPrint("SoundAPI: Fully opening OGG failed on file(%s).\r\n", szFile);
+                    LeaveCriticalSection(&s_cCriticalSection);
+                    s_nLoadSoundDelay = 0;
+                    return SOUND_INVALID;
+                }
+                cFormat.wFormatTag = WAVE_FORMAT_PCM;
+                cFormat.nChannels = pSample->m_cOggFile.vi->channels;
+                cFormat.wBitsPerSample = 16;
+                cFormat.nSamplesPerSec = pSample->m_cOggFile.vi->rate;
+                cFormat.nAvgBytesPerSec = cFormat.nChannels * cFormat.nSamplesPerSec * 2;
+                cFormat.nBlockAlign = cFormat.nChannels * 2;
+                cFormat.cbSize = 0;
+                __int64 nLength = ov_pcm_total(&pSample->m_cOggFile, -1);
+                if (nLength > 0)
+                {
+                    nSize = (unsigned int)(nLength * cFormat.nAvgBytesPerSec / cFormat.nSamplesPerSec);
+                    if (nSize == 0)
+                        nSize = cFormat.nAvgBytesPerSec * 10;
+                }
+                else
+                {
+                    nSize = cFormat.nAvgBytesPerSec * 10;
+                }
+            }
+            nTotal = nSize;
+            pData = new char[nSize];
+            if (pData == NULL)
+            {
+                if (g_bNoSound != TRUE)
+                    delete pSample->m_ppBuffers;
+                pSample->m_ppBuffers = NULL;
+                pSample->m_nNumBuffers = 0;
+                pSample->m_nFlags = 0;
+                DSoundPrint("\t\tDSERROR! Unable to load(%s), cannot allocate buffer(%i)!\r\n", szFile, nSize);
+                LeaveCriticalSection(&s_cCriticalSection);
+                s_nLoadSoundDelay = 0;
+                return SOUND_INVALID;
+            }
+            memset(pData, 0, nSize);
+            if (g_bNoSound != TRUE)
+            {
+                unsigned int nPart = (int)(float)cFormat.nAvgBytesPerSec;
+                if (bOgg)
+                {
+                    int nBitStream = 0;
+                    unsigned int nRead = 0;
+                    int nCount;
+                    do
+                    {
+                        if (nRead >= nPart)
+                            break;
+                        nCount = ov_read(&pSample->m_cOggFile, pData + nRead, nPart - nRead, 0, 2, 1, &nBitStream);
+                        nRead += nCount;
+                    }
+                    while (nCount != 0);
+                }
+                else
+                {
+                    pSample->m_nDataOffset = mmioSeek(pSample->m_hWaveFile, 0, SEEK_CUR);
+                    mmioRead(pSample->m_hWaveFile, pData, nPart);
+                }
+            }
+        }
+        else if (cLast != 'g' && cLast != 'G')
+        {
+            pData = LoadWaveFile(szFile, &cFormat, &nSize);
+            nTotal = nSize;
+        }
+        else
+        {
+            pData = LoadOggFile(szFile, &cFormat, (unsigned int*)&nSize, &nTotal);
+        }
+        if (s_nLoadSoundDelay != 0)
+        {
+            int nLead = SOUND_DELAY_BYTES((unsigned int)s_nLoadSoundDelay, cFormat.nAvgBytesPerSec);
+            unsigned int nNewSize = nLead + nSize;
+            char* pNewData = new char[nNewSize];
+            memset(pNewData, 0, nNewSize);
+            if (g_bNoSound != TRUE)
+                memcpy(pNewData + nLead, pData, nSize);
+            delete pData;
+            nSize = nNewSize;
+            nTotal = nNewSize;
+            pData = pNewData;
+        }
+        if (pData == NULL)
+        {
+            if (g_bNoSound != TRUE)
+                delete pSample->m_ppBuffers;
+            pSample->m_ppBuffers = NULL;
+            pSample->m_nNumBuffers = 0;
+            pSample->m_nFlags = 0;
+            DSoundPrint("\t\tDSERROR! Unable to load WAV file %s!\r\n", szFile);
+            LeaveCriticalSection(&s_cCriticalSection);
+            s_nLoadSoundDelay = 0;
+            return SOUND_INVALID;
+        }
+    }
+    pSample->m_nLength = (unsigned int)(nTotal * 1000.0f / cFormat.nAvgBytesPerSec);
+    if (pSample->m_nLength < SOUND_MIN_3D_LENGTH)
+    {
+        s_nSoundFlags &= ~SOUNDSYSTEM_SOFTWARE_3D;
+        nFlags &= ~SOUNDFLAG_STEREO_PAIR;
+    }
+
+    DSBUFFERDESC cDesc;
+    memset(&cDesc, 0, sizeof(cDesc));
+    cDesc.dwSize = sizeof(cDesc);
+    int nStream = nFlags & SOUNDFLAG_STREAM;
+    if (nStream || (s_nSoundFlags & SOUNDSYSTEM_LOAD_PART) || ((s_nSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nFlags & SOUNDFLAG_DUPLICATE)))
+        cDesc.dwFlags = DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFREQUENCY | DSBCAPS_LOCSOFTWARE;
+    else
+        cDesc.dwFlags = DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFREQUENCY | DSBCAPS_LOCDEFER;
+    cDesc.dwBufferBytes = nSize;
+    cDesc.lpwfxFormat = &cFormat;
+    pSample->m_nFrequency = cFormat.nSamplesPerSec;
+    pSample->m_nBytesPerSecond = cFormat.nAvgBytesPerSec;
+    if (nFlags & SOUNDFLAG_DUPLICATE)
+    {
+        cDesc.dwFlags |= DSBCAPS_CTRL3D | DSBCAPS_MUTE3DATMAXDISTANCE;
+        pSample->m_nFlags |= SOUNDFLAG_DUPLICATE;
+        DWORD nSpeakers = s_nSpeakerConfig & 7;
+        if (nSpeakers == DSSPEAKER_STEREO || nSpeakers == DSSPEAKER_HEADPHONE)
+            cDesc.guid3DAlgorithm = DS3DALG_HRTF_FULL;
+        else
+            cDesc.guid3DAlgorithm = DS3DALG_DEFAULT;
+    }
+    else
+    {
+        cDesc.dwFlags |= DSBCAPS_CTRLPAN;
+        pSample->m_nFlags |= SOUNDFLAG_STATIC;
+    }
+
+    if (g_bNoSound != TRUE)
+    {
+        pSample->m_ppDuplicates = NULL;
+        pSample->m_nNumDuplicates = 0;
+        pSample->m_nDuplicatesUsed = 0;
+        pSample->m_pSource = NULL;
+        if (nDuplicates == SOUNDFLAG_DUPLICATES && !(pSample->m_nFlags & SOUNDFLAG_STREAM))
+        {
+            pSample->m_nNumDuplicates = (short)nPriority;
+            pSample->m_nDuplicatesUsed = 0;
+            pSample->m_pSource = NULL;
+            nDuplicates = SOUNDFLAG_SINGLE;
+            nPriority = 1;
+            pSample->m_ppDuplicates = (IDirectSoundBuffer8**)new char[pSample->m_nNumDuplicates * sizeof(IDirectSoundBuffer8*)];
+            if (pSample->m_ppDuplicates == NULL)
+            {
+                pSample->m_nNumDuplicates = 0;
+                pSample->m_nDuplicatesUsed = 0;
+                pSample->m_pSource = NULL;
+            }
+            else
+                memset(pSample->m_ppDuplicates, 0, pSample->m_nNumDuplicates * sizeof(IDirectSoundBuffer8*));
+        }
+    }
+    if ((s_nSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nFlags & SOUNDFLAG_DUPLICATE) && nDuplicates == SOUNDFLAG_SINGLE)
+    {
+        nDuplicates = SOUNDFLAG_SHARED;
+        nPriority = 2;
+    }
+    if (nDuplicates == SOUNDFLAG_SINGLE)
+    {
+        pSample->m_nFlags |= SOUNDFLAG_SINGLE;
+        pSample->m_nNumBuffers = 1;
+    }
+    else if (nDuplicates == SOUNDFLAG_SHARED)
+    {
+        pSample->m_nFlags |= SOUNDFLAG_SHARED;
+        pSample->m_nNumBuffers = nPriority;
+        if (pSample->m_nNumBuffers > CHANNEL_MAX)
+            pSample->m_nNumBuffers = CHANNEL_MAX;
+    }
+    if (g_bNoSound != TRUE)
+    {
+        pSample->m_ppBuffers = (IDirectSoundBuffer8**)new char[pSample->m_nNumBuffers * sizeof(IDirectSoundBuffer8*)];
+        if (pSample->m_ppBuffers == NULL)
+        {
+            memset(pSample, 0, sizeof(HSample));
+            LeaveCriticalSection(&s_cCriticalSection);
+            s_nLoadSoundDelay = 0;
+            return SOUND_INVALID;
+        }
+        memset(pSample->m_ppBuffers, 0, pSample->m_nNumBuffers * sizeof(IDirectSoundBuffer8*));
+    }
+
+    if (nStream)
+    {
+        bool bWhole = false;
+        unsigned int nBufferSize = (int)(cFormat.nAvgBytesPerSec * 3.0f);
+        if (nBufferSize > nSize)
+        {
+            nBufferSize = nSize;
+            bWhole = true;
+        }
+        pSample->m_nFlags &= ~SOUNDFLAG_STATIC;
+        pSample->m_nFlags |= SOUNDFLAG_STREAM;
+        if (bWhole)
+        {
+            // All of it is in the buffer: it becomes a sample
+            if ((nFlags & SOUNDFLAG_OGG) && pSample->m_cOggSource.m_hFile != NULL)
+            {
+                ov_clear(&pSample->m_cOggFile);
+                CloseHandle(pSample->m_cOggSource.m_hFile);
+                pSample->m_cOggSource.m_hFile = NULL;
+            }
+            if (pSample->m_hWaveFile != NULL)
+                mmioClose(pSample->m_hWaveFile, 0);
+            int nNewIndex;
+            int nNewFlags = nFlags & ~SOUNDFLAG_OGG;
+            int nNewChannel;
+            nFlags = nNewFlags != 0 ? nNewFlags : SOUNDFLAG_STATIC;
+            unsigned long nNewSound = GetFreeSound(nFlags, &nNewIndex);
+            HSample* pNewSample;
+            if (nNewIndex < 0 || (pNewSample = GetStreamingOrStaticHSample(nNewSound, &nNewIndex, &nNewFlags, &nNewChannel)) == NULL)
+            {
+                if (g_bNoSound != TRUE)
+                    delete pSample->m_ppBuffers;
+                pSample->m_ppBuffers = NULL;
+                pSample->m_nNumBuffers = 0;
+                pSample->m_nFlags = 0;
+                LeaveCriticalSection(&s_cCriticalSection);
+                s_nLoadSoundDelay = 0;
+                return SOUND_INVALID;
+            }
+            pNewSample->m_nNumBuffers = pSample->m_nNumBuffers;
+            pNewSample->m_ppBuffers = pSample->m_ppBuffers;
+            pNewSample->m_nFlags = pSample->m_nFlags;
+            pNewSample->m_nBytesPerSecond = pSample->m_nBytesPerSecond;
+            pNewSample->m_nFrequency = pSample->m_nFrequency;
+            pNewSample->m_nVolume = pSample->m_nVolume;
+            pNewSample->m_nLength = pSample->m_nLength;
+            memset(pSample, 0, sizeof(HStream));
+            pSample = pNewSample;
+            nIndex = nNewIndex;
+            pSample->m_nFlags &= ~SOUNDFLAG_OGG;
+            if (nFlags == SOUNDFLAG_STATIC)
+                pSample->m_nFlags |= SOUNDFLAG_STATIC;
+            else
+                pSample->m_nFlags |= SOUNDFLAG_DUPLICATE;
+            cDesc.dwFlags &= ~DSBCAPS_LOCSOFTWARE;
+            if ((s_nSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nFlags & SOUNDFLAG_DUPLICATE))
+                cDesc.dwFlags |= DSBCAPS_LOCSOFTWARE;
+            else
+                cDesc.dwFlags |= DSBCAPS_LOCDEFER;
+        }
+        else
+        {
+            cDesc.dwFlags |= DSBCAPS_GETCURRENTPOSITION2;
+            cDesc.dwBufferBytes = nBufferSize;
+        }
+    }
+    cDesc.dwFlags |= DSBCAPS_GETCURRENTPOSITION2;
+
+    if (g_bNoSound != TRUE)
+    {
+        for (int i = 0; i < pSample->m_nNumBuffers; i++)
+        {
+            IDirectSoundBuffer* pBuffer;
+            if (i == 1 && pSample->m_nNumBuffers == 2 && (s_nSoundFlags & SOUNDSYSTEM_SOFTWARE_3D) && (nFlags & SOUNDFLAG_DUPLICATE))
+                cDesc.dwFlags |= DSBCAPS_CTRLFX;
+            HRESULT hResult = s_pDirectSound->CreateSoundBuffer(&cDesc, &pBuffer, NULL);
+            if (hResult == DSERR_BUFFERTOOSMALL)
+            {
+                cDesc.dwFlags &= ~DSBCAPS_CTRLFX;
+                hResult = s_pDirectSound->CreateSoundBuffer(&cDesc, &pBuffer, NULL);
+            }
+            if (hResult != DS_OK)
+                DSoundError(hResult, __FILE__, __LINE__);
+
+
+            CHECK_DSOUND(pBuffer->QueryInterface(IID_IDirectSoundBuffer8, (void**)&pSample->m_ppBuffers[i]));
+            if (cDesc.dwFlags & DSBCAPS_CTRLFX)
+            {
+                DSEFFECTDESC cEffect;
+                DWORD nEffectResult;
+                memset(&cEffect, 0, sizeof(cEffect));
+                cEffect.dwSize = sizeof(cEffect);
+                cEffect.guidDSFXClass = GUID_DSFX_STANDARD_I3DL2REVERB;
+                if (SUCCEEDED(pSample->m_ppBuffers[i]->SetFX(1, &cEffect, &nEffectResult)))
+                {
+                    pSample->m_nFlags |= SOUNDFLAG_STEREO_PAIR;
+                    nFlags |= SOUNDFLAG_STEREO_PAIR;
+                }
+            }
+            if (nFlags & SOUNDFLAG_STREAM)
+            {
+                FillBuffer(pSample->m_ppBuffers[i], 0, pData, cDesc.dwBufferBytes);
+                pSample->m_nStreamPosition = (int)(float)cFormat.nAvgBytesPerSec;
+                pSample->m_nStreamChunkSize = (int)(cFormat.nAvgBytesPerSec * 0.5f);
+                pSample->m_nStreamBufferSize = cDesc.dwBufferBytes;
+                if (i == 0)
+                {
+                    pSample->m_pStreamBuffer = (unsigned char*)new char[pSample->m_nStreamChunkSize];
+                    if (pSample->m_pStreamBuffer == NULL)
+                    {
+                        delete pData;
+                        delete pSample->m_ppBuffers;
+                        pSample->m_ppBuffers = NULL;
+                        pSample->m_nNumBuffers = 0;
+                        pSample->m_nFlags = 0;
+                        DSoundPrint("\t\tDSERROR! Unable to load %s! cannot allocate stream data(%i)\r\n", szFile, pSample->m_nStreamChunkSize);
+                        LeaveCriticalSection(&s_cCriticalSection);
+                        s_nLoadSoundDelay = 0;
+                        return SOUND_INVALID;
+                    }
+                }
+                memset(pSample->m_pStreamBuffer, 0, pSample->m_nStreamChunkSize);
+            }
+            else if (s_nSoundFlags & SOUNDSYSTEM_LOAD_PART)
+            {
+                pSample->m_nStreamPosition = (int)(float)cFormat.nAvgBytesPerSec;
+                pSample->m_nStreamChunkSize = (int)(cFormat.nAvgBytesPerSec * 0.5f);
+                pSample->m_nStreamBufferSize = cDesc.dwBufferBytes;
+                FillBuffer(pSample->m_ppBuffers[i], 0, pData, pSample->m_nStreamPosition);
+                if (i == 0)
+                {
+                    pSample->m_pStreamBuffer = (unsigned char*)new char[pSample->m_nStreamChunkSize];
+                    if (pSample->m_pStreamBuffer == NULL)
+                    {
+                        delete pData;
+                        delete pSample->m_ppBuffers;
+                        pSample->m_ppBuffers = NULL;
+                        pSample->m_nNumBuffers = 0;
+                        pSample->m_nFlags = 0;
+                        DSoundPrint("\t\tDSERROR! Unable to load %s! cannot allocate stream data(%i)\r\n", szFile, pSample->m_nStreamChunkSize);
+                        LeaveCriticalSection(&s_cCriticalSection);
+                        s_nLoadSoundDelay = 0;
+                        return SOUND_INVALID;
+                    }
+                }
+                memset(pSample->m_pStreamBuffer, 0, pSample->m_nStreamChunkSize);
+            }
+            else
+            {
+                FillBuffer(pSample->m_ppBuffers[i], 0, pData, nSize);
+            }
+        }
+        if (pSample->m_nNumDuplicates > 0)
+        {
+            for (int j = 0; j < pSample->m_nNumDuplicates; j++)
+            {
+                IDirectSoundBuffer* pDuplicate;
+                HRESULT hResult = s_pDirectSound->DuplicateSoundBuffer(pSample->m_ppBuffers[0], &pDuplicate);
+                if (hResult != DS_OK)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    DSoundError(hResult, __FILE__, __LINE__);
+                if (SUCCEEDED(hResult))
+                {
+
+
+                    CHECK_DSOUND(pDuplicate->QueryInterface(IID_IDirectSoundBuffer8, (void**)&pSample->m_ppDuplicates[j]));
+                }
+                else
+                {
+                    DSoundPrint("\t\tDSERROR! Unable to create Duplicate Sound Buffers(%s,%i,%i)\r\n", szFile, nIndex, nFlags);
+                    pSample->m_ppDuplicates[j] = NULL;
+                }
+            }
+        }
+    }
+    delete pData;
+    pSample->m_nFlags |= SOUNDFLAG_READY;
+    unsigned long nResult = MAKE_SOUND(nIndex, nFlags, CHANNEL_ALL);
+    pSample->m_nStartTime = GetTickCount();
+    if (nFlags & SOUNDFLAG_STREAM)
+        pSample->m_nFlags |= SOUNDFLAG_LOADED;
+    LeaveCriticalSection(&s_cCriticalSection);
+    s_nLoadSoundDelay = 0;
+    return nResult;
+}
+
 //
 //
 //
@@ -3268,7 +3268,7 @@ bool SOUNDAPI_IsLoaded(unsigned long nSound)
 //
 //
 // PC 0x00672560
-unsigned long SOUNDAPI_Duplicate(unsigned long nSound, int nNewFlags)
+unsigned long SOUNDAPI_Duplicate(unsigned long nSound, int nNewFlags, int nDuplicates, int nPriority)
 {
     int nMax = 0;
     if (g_bNoSound == TRUE)
@@ -5551,9 +5551,9 @@ unsigned int SOUNDAPI_GetParam(unsigned long nSound, int nParam)
         CHECK_DSOUND(pSample->m_ppBuffers[nChannel]->GetFrequency(&nFrequency));
         return nFrequency;
     }
-    else if (nParam == SOUNDPARAM_SIZE)
+    else if (nParam == SOUNDPARAM_BASE_FREQUENCY)
     {
-        return pSample->m_nSize;
+        return pSample->m_nFrequency;
     }
     else if (nParam == SOUNDPARAM_LENGTH)
     {

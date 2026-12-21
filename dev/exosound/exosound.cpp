@@ -54,6 +54,9 @@
 // What the debug heap leaves in a block that was freed
 #define FREED_MEMORY                0xFEEEFEEE
 
+// Says which line of LoadSoundCueList did not get what it needs
+#define LOG_CUE_LIST_FAIL()          RenderSystem::Log("LoadSoundCueList FAIL: Line:%i\n", __LINE__)
+
 // The number of digits in the name of the lip data
 #define LIP_NAME_LENGTH             6
 
@@ -188,8 +191,6 @@ CExoSound::CExoSound()
     SetEnvironment(0);
 }
 
-// TODO 0x0066A950 CExoSound::LoadSoundCueList()
-
 // PC 0x006695B0
 void CExoSound::SetListenerVolume(float fVolume)
 {
@@ -293,7 +294,7 @@ void CExoSound::StartAudio()
             bPlayingWaitSounds = true;
             for (i = 0; i < nNumCues; i++)
             {
-                CSoundDelay* pInterrupted = g_pExoSound->m_lInterruptedCues[i];
+                _PCSoundWait* pInterrupted = g_pExoSound->m_lInterruptedCues[i];
                 if (pInterrupted != NULL)
                 {
                     unsigned int nResult = 0;
@@ -380,7 +381,182 @@ void CExoSound::SetMusicVolume(float fVolume)
     }
 }
 
-// TODO 0x0066D600 CExoSound::PartialShutdown()
+// PC 0x0066D600
+void CExoSound::PartialShutdown()
+{
+    g_pExoSound->SetMusicState(0, FALSE, TRUE);
+    SOUNDAPI_StopAll();
+    m_nMusicPauseCount = 1;
+    DeactivateUpdateThread();
+
+    int i;
+    unsigned int j;
+    int nNumSources = m_lOneShotSources.num;
+    for (i = 0; i < nNumSources; i++)
+    {
+        if (m_lOneShotSources[i] != NULL)
+        {
+            delete m_lOneShotSources[i];
+            m_lOneShotSources[i] = NULL;
+        }
+    }
+    m_lOneShotSources.RemoveAll();
+
+    for (i = 0; i < SOUND_NUM_VOICES; i++)
+    {
+        if (m_aVoices[i].m_pSoundSource != NULL)
+        {
+            m_aVoices[i].m_pSoundSource->m_pSoundCue = NULL;
+            m_aVoices[i].m_pSoundSource = NULL;
+        }
+    }
+
+    unsigned int nNumCues = m_lReserved560.num;
+    for (j = 0; j < nNumCues; j++)
+    {
+        if (m_lReserved560[j] != NULL)
+        {
+            CSoundBank* pSoundBank = m_lReserved572[j];
+            _PCSoundCue* pCue = m_lReserved560[j];
+            pSoundBank->StopCue(pCue);
+        }
+        m_lReserved560[j] = NULL;
+    }
+    m_lReserved560.RemoveAll();
+    m_lReserved572.RemoveAll();
+
+    if (m_pSoundBanks != NULL)
+    {
+        for (j = 0; j < m_nNumSoundBanks; j++)
+            m_pSoundBanks[j].ShutDown();
+    }
+    if (m_pWaveBanks != NULL)
+    {
+        for (j = 0; j < m_nNumWaveBanks; j++)
+            m_pWaveBanks[j].ShutDown();
+    }
+
+    for (i = 0; i < m_lMutedLoopingSources.num; i++)
+    {
+        delete m_lMutedLoopingSources[i];
+        m_lMutedLoopingSources[i] = NULL;
+    }
+    m_lMutedLoopingSources.RemoveAll();
+    for (i = 0; i < m_lSoundSets.num; i++)
+    {
+        delete m_lSoundSets[i];
+        m_lSoundSets[i] = NULL;
+    }
+    m_lSoundSets.RemoveAll();
+    for (i = 0; i < m_lVOSoundBanks.num; i++)
+    {
+        delete m_lVOSoundBanks[i];
+        m_lVOSoundBanks[i] = NULL;
+    }
+    m_lVOSoundBanks.RemoveAll();
+    for (i = 0; i < m_lDelayedCues.num; i++)
+    {
+        delete m_lDelayedCues[i];
+        m_lDelayedCues[i] = NULL;
+    }
+    m_lDelayedCues.RemoveAll();
+    for (i = 0; i < m_lInterruptedCues.num; i++)
+    {
+        delete m_lInterruptedCues[i];
+        m_lInterruptedCues[i] = NULL;
+    }
+    m_lInterruptedCues.RemoveAll();
+
+    if (m_pBlankWaveBank != NULL)
+    {
+        delete m_pBlankWaveBank;
+        m_pBlankWaveBank = NULL;
+    }
+    if (m_pSoundBanks != NULL)
+    {
+        delete[] m_pSoundBanks;
+        m_pSoundBanks = NULL;
+    }
+    if (m_pWaveBanks != NULL)
+    {
+        delete[] m_pWaveBanks;
+        m_pWaveBanks = NULL;
+    }
+    if (m_pSoundCues != NULL)
+    {
+        delete[] m_pSoundCues;
+        m_pSoundCues = NULL;
+    }
+    SOUNDAPI_Shutdown();
+
+    m_nNumSoundCues = 0;
+    m_nNumSoundBanks = 0;
+    m_nNumWaveBanks = 0;
+    m_nMusicVariation = 0;
+    m_nLastDelayUpdate = 0;
+    m_bRestartCues = true;
+    m_cMusicCue.Init();
+    m_cCutsceneCue.Init();
+    m_nFadeOutSound = SOUND_INVALID;
+    m_nTransitionSound = SOUND_INVALID;
+    m_pMusicTransition = NULL;
+    m_bFadeOut = false;
+    m_nFadeOutStart = 0;
+    m_nFadeOutEnd = 0;
+    m_bFadeIn = false;
+    m_nFadeInStart = 0;
+    m_nFadeInEnd = 0;
+    m_nNormalMusicState = 0;
+    m_nNextMusicState = 0;
+    m_nMusicState = 0;
+    m_nCombatMusicState = MUSIC_STATE_COMBAT;
+    m_nAreaEnvironment = -1;
+    m_bDisableMusicStateChanges = FALSE;
+    m_nPauseCount = 0;
+    m_bAmbientPaused = FALSE;
+    m_nMusicPauseCount = 0;
+    m_bForceMusicState = TRUE;
+    m_nEnvironment = 0;
+    m_nSlowModeTimeOfDay = 0;
+    m_nSlowModeCalendarDay = 0;
+    m_bSlowModeStarting = FALSE;
+    m_bSlowModeEnding = FALSE;
+    m_bSlowMode = FALSE;
+    m_bReserved832 = FALSE;
+    m_nSlowModeTime = SLOWMODE_CHANGE_TIME;
+    m_fSlowModePitch = 0.0f;
+    m_fReserved800 = 0.1f;
+    m_fReserved804 = 0.1f;
+    m_fReserved808 = 0.1f;
+    m_nObstructionVolume = -1000;
+    m_fReserved816 = 0.3f;
+    m_nObstructionTime = 0;
+    m_nObstructionVoice = 0;
+    m_nObstructionStep = -1500;
+    m_nReserved792 = 0;
+    m_nReserved796 = 0;
+    m_nMusicVariation = -1;
+    LoadSoundCueList();
+
+    m_pBlankWaveBank = new CWaveBank;
+    if (m_pBlankWaveBank != NULL)
+    {
+        m_pBlankWaveBank->SetName("Blank");
+        m_pBlankWaveBank->Activate(FALSE, "", FALSE);
+    }
+    ActivateWaveBank("GUI", FALSE);
+    ActivateSoundBank("GUI", FALSE);
+    ActivateWaveBank("GUISTREAM", TRUE);
+    ActivateSoundBank("GUISTREAM", TRUE);
+    ActivateWaveBank("COMBATBANK", TRUE);
+    ActivateSoundBank("COMBATBANK", TRUE);
+    ActivateWaveBank("VFX", TRUE);
+    ActivateSoundBank("VFX", TRUE);
+    ActivateWaveBank("MUSICBANK", TRUE);
+    ActivateSoundBank("MUSICBANK", TRUE);
+    ActivateUpdateThread();
+    SetEnvironment(0);
+}
 
 // PC 0x00439080
 void CExoSound::ActivateUpdateThread()
@@ -545,7 +721,7 @@ void CExoSound::InitMusic(int bMiniGame)
             bPlayingWaitSounds = true;
             for (i = 0; i < nNumCues; i++)
             {
-                CSoundDelay* pInterrupted = g_pExoSound->m_lInterruptedCues[i];
+                _PCSoundWait* pInterrupted = g_pExoSound->m_lInterruptedCues[i];
                 if (pInterrupted != NULL)
                 {
                     unsigned int nResult = 0;
@@ -841,6 +1017,239 @@ void CExoSound::StopCombatMusic(int bVictory)
     }
 }
 
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PC 0x0066A950
+BOOL CExoSound::LoadSoundCueList()
+{
+    unsigned int nCue;
+    char szSeparator[2] = { ',', 0 };
+    char szLineEnd[2] = { '\r', 0 };
+    CExoString sLine;
+
+    CExoFile* pFile = new CExoFile("SOUND:cuesheet", RESTYPE_TXT, CExoFile::ACCESSMODE_READ, FALSE, FALSE);
+    if (pFile == NULL) { LOG_CUE_LIST_FAIL(); return FALSE; }
+    if (!pFile->FileOpened()) { LOG_CUE_LIST_FAIL(); delete pFile; return FALSE; }
+
+    unsigned int nSize = pFile->GetSize();
+    if (nSize == 0) { LOG_CUE_LIST_FAIL(); delete pFile; return FALSE; }
+
+    // The whole text is read at once
+    char* szText = new char[nSize];
+    if (szText == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; return FALSE; }
+
+
+    if (pFile->Read(szText, 1, nSize) != nSize) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
+
+    // The first line has the number of the banks
+    char* szNumber = strtok(szText, szLineEnd);
+    if (szNumber == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
+    m_nNumSoundBanks = atoi(szNumber);
+    if (m_nNumSoundBanks == 0) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
+
+    // Each sound bank has its wave bank
+    m_nNumWaveBanks = m_nNumSoundBanks;
+    m_pWaveBanks = new CWaveBank[m_nNumWaveBanks];
+    if (m_pWaveBanks == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
+
+
+
+
+    m_pSoundBanks = new CSoundBank[m_nNumSoundBanks];
+    if (m_pSoundBanks == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
+
+    // The names of the banks, one on each line
+    unsigned int nBank;
+    for (nBank = 0; nBank < m_nNumSoundBanks; nBank++)
+    {
+        char* szBank = strtok(NULL, szLineEnd) + 1;
+        if (szBank == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
+
+        m_pSoundBanks[nBank].SetName(szBank);
+        m_pWaveBanks[nBank].SetName(szBank);
+
+        // The sound bank plays the waves of its wave bank
+        m_pSoundBanks[nBank].m_pData->m_pWaveBankData = m_pWaveBanks[nBank].m_pData;
+        m_pSoundBanks[nBank].m_nIndex = nBank;
+    }
+
+
+
+
+
+
+
+
+
+
+    // The number of the cues
+    szNumber = strtok(NULL, szLineEnd) + 1;
+    if (szNumber == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
+    m_nNumSoundCues = atoi(szNumber);
+    if (m_nNumSoundCues == 0) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
+
+
+
+
+
+    nCue = 0;
+    m_pSoundCues = new CSoundCueBank[m_nNumSoundCues];
+    if (m_pSoundCues == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
+    memset(m_pSoundCues, 0, m_nNumSoundCues * sizeof(CSoundCueBank));
+
+    // One cue on each line: its bank, its name and its index in the bank
+    char* szCueBank = strtok(NULL, szSeparator);
+
+
+
+
+
+
+    while (szCueBank != NULL && nCue < m_nNumSoundCues)
+    {
+        // The line feed is left of the line before
+        szCueBank++;
+        atoi(szCueBank);
+
+
+
+
+        char* szCueName = strtok(NULL, szSeparator);
+        if (szCueName == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
+
+        char* szCueIndex = strtok(NULL, szLineEnd);
+        if (szCueIndex == NULL) { LOG_CUE_LIST_FAIL(); delete pFile; delete[] szText; return FALSE; }
+        m_pSoundCues[nCue].m_sName = szCueName;
+        m_pSoundCues[nCue].m_nSoundBank = atoi(szCueBank);
+        m_pSoundCues[nCue].m_nCue = atoi(szCueIndex);
+        m_pSoundCues[nCue].m_fMaxDistance = 0.0f;
+        m_pSoundCues[nCue].m_bLooping = FALSE;
+        m_pSoundCues[nCue].m_nVariation = -1;
+        m_pSoundCues[nCue].m_nLastVariation = 0;
+        m_pSoundBanks[m_pSoundCues[nCue].m_nSoundBank].AddCue(&m_pSoundCues[nCue]);
+
+        nCue++;
+        if (nCue < m_nNumSoundCues)
+            szCueBank = strtok(NULL, szSeparator);
+    }
+
+    delete pFile;
+    delete[] szText;
+    return TRUE;
+}
+
 // PC 0x0066E720
 void CExoSound::DoXACTWork()
 {
@@ -1092,7 +1501,7 @@ void CExoSound::DoXACTWork()
             int nNumCues = g_pExoSound->m_lDelayedCues.num;
             for (int i = 0; i < nNumCues; i++)
             {
-                CSoundDelay* pDelay = g_pExoSound->m_lDelayedCues[i];
+                _PCSoundDelay* pDelay = g_pExoSound->m_lDelayedCues[i];
                 if (pDelay != NULL && pDelay->m_nStart + pDelay->m_nDelay < nNow)
                 {
                     unsigned int nResult = 0;
@@ -2115,415 +2524,6 @@ void CExoSound::AddToMutedLoopingList(CSoundSource* pSource)
     }
 }
 
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //

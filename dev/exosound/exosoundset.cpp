@@ -3,6 +3,18 @@
 // A sound set nobody uses for ten seconds may be replaced
 #define SOUNDSET_UNUSED_TIME 10000
 
+CSoundSet::~CSoundSet()
+{
+    if (m_pSoundBank != NULL)
+    {
+        delete m_pSoundBank;
+    }
+    if (m_pWaveBank != NULL)
+    {
+        delete m_pWaveBank;
+    }
+}
+
 // PC 0x00678250
 void CExoSound::UnacquireSoundSet(CSoundSet** ppSoundSet)
 {

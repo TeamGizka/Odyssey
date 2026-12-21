@@ -845,7 +845,7 @@ void CSoundSource::StopCue(CSoundCue* pCue, int bImmediate)
                     int nCount = g_pExoSound->m_lDelayedCues.num;
                     for (int i = 0; i < nCount; i++)
                     {
-                        CSoundDelay* pDelay = g_pExoSound->m_lDelayedCues[i];
+                        _PCSoundDelay* pDelay = g_pExoSound->m_lDelayedCues[i];
                         if (pDelay->m_pCue == pPCCue)
                         {
                             SoundLog("SND: Remove Delay Sound(%s)\n", pPCCue->m_pCueData->m_sName.CStr());
