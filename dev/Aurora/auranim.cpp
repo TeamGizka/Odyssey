@@ -2241,7 +2241,7 @@ void GenericController::GetQuaternionsForKeyframe(int nKey, MdlNodeAnim* pNode, 
     unsigned char nFormat = m_nValueFormat;
     int nType = nFormat & VALUE_TYPE_MASK;
     int nValues = (nFormat & INTERPOLATION_MASK) == INTERPOLATION_BEZIER ? 3 : 1;
-    int nCount = ((nFormat & INTERPOLATION_MASK) == INTERPOLATION_BEZIER ? 3 : 1) + 1;
+    int nCount = nValues + 1;
     lstQuaternions.SetSize(nCount);
     int nIndex = nKey - 1 < 0 ? 0 : nKey - 1;
     int nQuaternion;
@@ -2261,7 +2261,8 @@ void GenericController::GetQuaternionsForKeyframe(int nKey, MdlNodeAnim* pNode, 
         nIndex = m_nColumnIndex + nIndex * nValues;
         for (nQuaternion = 0; nQuaternion < nCount; ++nQuaternion)
         {
-            lstQuaternions[nQuaternion] = UncompressQuaternion32Bit(pNode->m_lControllerData.m_pList[nIndex + nQuaternion]);
+            float fPacked = pNode->m_lControllerData.m_pList[nIndex + nQuaternion];
+            lstQuaternions[nQuaternion] = UncompressQuaternion32Bit(fPacked);
         }
     }
     else if (nType == VALUE_TYPE_COMPRESSED_QUATERNION_64)
