@@ -3397,10 +3397,10 @@ BOOL CCreature::RemoveStyleRIM(int nStyle)
             return FALSE;
         }
 
-        CStyleTreeStorage* pStyleTree = &g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
-        CExoString sModelRims(pStyleTree->m_pStyleGroups[nStyle].m_cModelRims.GetResRefStr());
-        CExoString sStuntModel(pStyleTree->m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr());
+        CExoString sModelRims(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cModelRims.GetResRefStr());
+        CExoString sStuntModel(g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cStuntModel.GetResRefStr());
         CExoString sFile("HD0:\\Data\\");
+
         if (sModelRims != "")
         {
             sFile = sFile + sModelRims;
@@ -3410,7 +3410,7 @@ BOOL CCreature::RemoveStyleRIM(int nStyle)
 
         if (sStuntModel != "")
         {
-            sModelRims = pStyleTree->m_pStyleGroups[nStyle].m_cVFXRims.GetResRefStr();
+            sModelRims = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_cVFXRims.GetResRefStr();
             if (sModelRims != "")
             {
                 sFile = "HD0:\\Data\\";
