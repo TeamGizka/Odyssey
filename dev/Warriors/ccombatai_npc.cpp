@@ -1029,8 +1029,8 @@ void CCombatAI::SetDamageRanges()
 {
     int nMinDamage = 100000;
     int nMaxDamage = -100000;
-    int nRanges = 0;
     float fTotalRange = 0.0f;
+    int nRanges = 0;
     int nStyle = m_pCreature->GetCurrentStyle();
     if (nStyle < 0)
     {
@@ -1043,7 +1043,8 @@ void CCombatAI::SetDamageRanges()
     }
     CStyleTreeStorage* pStyleTree = &g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree;
     int nNumMoves = pStyleTree->GetStyleStorage(nStyle)->m_nNumMoves;
-
+    CStyleAdvanceInfo* pAdvanceInfo = &m_pCreature->GetCurrentStyleDescriptor()->m_cAdvanceInfo;
+    unsigned int nMovesLearned = pAdvanceInfo->m_nMovesLearned;
     m_bCheckChi = FALSE;
     m_nChiThreshold = 0x7FFFFFFF;
     for (int nMove = 0; nMove < nNumMoves; nMove++)
@@ -1055,39 +1056,14 @@ void CCombatAI::SetDamageRanges()
             {
                 nAnimation += pStyleTree->GetSharedAnimStorage()->m_nNumMoves;
             }
-            int nDamage;
-            nDamage = 0;
-            if (g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
-            {
-                nDamage = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nHealthDamage;
-            }
-
-
-
-
-
-            int nNextMove;
-            if (g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
-            {
-                nNextMove = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nNextMove;
-            }
-            else
-            {
-                nNextMove = 0;
-            }
-            int nType;
-            if (g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle) != NULL)
-            {
-                nType = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.GetStyleStorage(nStyle)->GetAnimStorage()->GetMoveByIndex(nAnimation)->m_nAIMoveType;
-            }
-            else
-            {
-                nType = 0;
-            }
+            int nDamage = g_pAppBase->GetCombat()->GetMoveHealthDamage(nAnimation, nStyle);
+            int nNextMove = g_pAppBase->GetCombat()->GetMoveNextMove(nAnimation, nStyle);
+            int nType = g_pAppBase->GetCombat()->GetMoveAIMoveType(nAnimation, nStyle);
             int nUnlockLevel = pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nUnlockLevel;
+            unsigned int nMoveFlag = pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nMoveFlag;
             if ((nType == AIMOVETYPE_ATTACK_QUICK || nType == AIMOVETYPE_ATTACK_POWER ||
                  nType == AIMOVETYPE_ATTACK_AREA || nType == AIMOVETYPE_CHI) &&
-                (m_pCreature->GetCurrentStyleDescriptor()->m_cAdvanceInfo.m_nMovesLearned & pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nMoveFlag) == pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nMoveFlag &&
+                (nMovesLearned & nMoveFlag) == nMoveFlag &&
                 nUnlockLevel <= 0)
             {
                 if (nNextMove == -1)
@@ -1112,11 +1088,12 @@ void CCombatAI::SetDamageRanges()
                 }
                 if (nType != AIMOVETYPE_CHI)
                 {
+                    int nIntelligence = m_nIntelligence;
                     if (pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nInput != COMBATAI_INPUT_EVADE ||
-                        m_nIntelligence == COMBATAI_INTELLIGENCE_HIGH)
+                        nIntelligence == COMBATAI_INTELLIGENCE_HIGH)
                     {
-                        nRanges++;
                         fTotalRange += GetMoveMaxRange(nAnimation, nStyle);
+                        nRanges++;
                     }
                 }
             }
@@ -1128,12 +1105,12 @@ void CCombatAI::SetDamageRanges()
     }
     if (nMinDamage == 100000 && nMaxDamage == -100000)
     {
-        nMaxDamage = 0;
         nMinDamage = 0;
+        nMaxDamage = 0;
     }
-    int nBand = (int)((abs(nMaxDamage) - abs(nMinDamage)) * 0.33333334f);
-    m_nDamageRangeLow = nBand + nMinDamage;
-    m_nDamageRangeHigh = nBand + nMinDamage + nBand + 1;
+    float fBand = (abs(nMaxDamage) - abs(nMinDamage)) / 3.0f;
+    m_nDamageRangeLow = (int)fBand + nMinDamage;
+    m_nDamageRangeHigh = (int)fBand + m_nDamageRangeLow + 1;
     nRanges = max(nRanges, 1);
 
 
