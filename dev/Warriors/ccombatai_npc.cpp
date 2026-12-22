@@ -1092,7 +1092,8 @@ void CCombatAI::SetDamageRanges()
                     if (pStyleTree->GetStyleStorage(nStyle)->GetMove(nMove)->m_nInput != COMBATAI_INPUT_EVADE ||
                         nIntelligence == COMBATAI_INTELLIGENCE_HIGH)
                     {
-                        fTotalRange += GetMoveMaxRange(nAnimation, nStyle);
+                        float fRange = GetMoveMaxRange(nAnimation, nStyle);
+                        fTotalRange += fRange;
                         nRanges++;
                     }
                 }
