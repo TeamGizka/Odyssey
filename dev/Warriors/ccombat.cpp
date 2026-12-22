@@ -323,16 +323,17 @@ BOOL CCombat::CheckSelectNewTarget()
 // PC 0x00434430
 void CCombat::CombatCameraUpdate()
 {
-    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     CGameObject* pNearest = NULL;
+    CCampaign* pCampaign = g_pAppBase->GetCampaign();
     CPlayerCreature* pPlayer = pCampaign->GetPlayerCreature();
     float fNearest = TARGET_RANGE_WIDE * TARGET_RANGE_WIDE;
     if (WindowActive && CheckSelectNewTarget())
     {
+        unsigned int nPass = 0;
         unsigned int nCount = 0;
         int bFound = FALSE;
         CObjectId* pList = NULL;
-        for (unsigned int nPass = 0; nPass < 2; nPass++)
+        for (; nPass < 2; nPass++)
         {
             switch (nPass)
             {
@@ -349,7 +350,7 @@ void CCombat::CombatCameraUpdate()
                 {
                     CGameObject* pObject = pCampaign->GetGameObject(pList[i]);
                     if (pObject &&
-                        g_pAppBase->m_pCampaign->GetActiveArea()->ClearLineOfSight(pPlayer->GetPosition(), pObject->GetPosition(), NULL) &&
+                        g_pAppBase->GetCampaign()->GetActiveArea()->ClearLineOfSight(pPlayer->GetPosition(), pObject->GetPosition(), NULL) &&
                         !(pObject->m_aBitArray[0] & (1 << GAMEOBJECT_BIT_UNTARGETABLE)) &&
                         (!pObject->AsCCreature() || pPlayer->m_cTargetingSystem.ShareSameCombatAreas(pPlayer, pObject->AsCCreature())) &&
                         (pObject->AsCArtPlaceable() || (pObject->AsCCreature() && pObject->AsCCreature()->IsValidCombatTarget(pPlayer))))
@@ -374,7 +375,7 @@ void CCombat::CombatCameraUpdate()
             ((CPanelCurrentSelectedObject*)g_pAppBase->GetGuiManager()->GetPanel100())->SetCurrentSelectedObject(pNearest);
             if (!g_pAppBase->m_bCombatPaused)
             {
-                pPlayer->m_pCamTransitionManager->m_pCombatCamera->SetTargets(pPlayer->m_oidSelf, pNearest->m_oidSelf, TRUE);
+                pPlayer->m_pCamTransitionManager->GetCombatCamera()->SetTargets(pPlayer->m_oidSelf, pNearest->m_oidSelf, TRUE);
                 if (!pPlayer->m_pCombatAnimation->IsAnimationPlaying())
                 {
                     pPlayer->ReorientToCombatTarget(NULL, TRUE, FALSE);
@@ -409,7 +410,7 @@ void CCombat::CombatCameraUpdate()
         CGameObject* pSelected = pCampaign->GetGameObject(pPlayer->GetSelectedObjectId());
         if (pSelected && pSelected->AsCCreature() && pSelected->IsActive() && !g_pAppBase->m_bCombatPaused)
         {
-            pPlayer->m_pCamTransitionManager->m_pCombatCamera->SetTargets(pPlayer->m_oidSelf, pSelected->m_oidSelf, TRUE);
+            pPlayer->m_pCamTransitionManager->GetCombatCamera()->SetTargets(pPlayer->m_oidSelf, pSelected->m_oidSelf, TRUE);
         }
     }
     int bNoTargets = FALSE;
@@ -474,7 +475,6 @@ void CCombat::CombatCameraUpdate()
     }
 }
 
-//
 //
 //
 //

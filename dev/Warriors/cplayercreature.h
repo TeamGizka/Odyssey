@@ -151,6 +151,7 @@ public:
     bool m_bReserved13;                     // +13, not named yet
     bool m_bReserved14;                     // +14, not named yet
     CCameraCombat* m_pCombatCamera;         // +16
+    CCameraCombat* GetCombatCamera() const { return m_pCombatCamera; }
     CCameraKingdom* m_pExploreCamera;       // +20
     CCameraKingdom* GetExploreCamera() const { return m_pExploreCamera; }
     CCameraTrackFollower* m_pTrackFollowerCamera;   // +24
