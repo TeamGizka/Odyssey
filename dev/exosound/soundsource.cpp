@@ -981,7 +981,6 @@ int CSoundSource::HandleNotification(const _PCSoundCue* pCue, long nNotification
 //
 //
 //
-//
 // PC 0x006769E0
 BOOL CSoundSource::CheckNotication(const _PCSoundCue* pCue, long nNotification, CSoundCue* pSoundCue)
 {
@@ -1009,7 +1008,8 @@ BOOL CSoundSource::CheckNotication(const _PCSoundCue* pCue, long nNotification, 
         }
         else
         {
-            EXOASSERT(pSoundCue == GetSoundCue(pSoundCue->m_nSourceIndex));
+            unsigned int nIndex = pSoundCue->m_nSourceIndex;
+            EXOASSERT(pSoundCue == GetSoundCue(nIndex));
             RemoveSoundCue(pSoundCue->m_nSourceIndex);
             pSoundCue->Init();
         }

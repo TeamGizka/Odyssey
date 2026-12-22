@@ -1049,9 +1049,9 @@ void CPanelControlDisplay::OnSelect(CGuiControl* pControl, long nParam)
         memset(szText, 0, sizeof(szText));
         if ((nParam == 1 || nParam == (long)&CGuiManager::m_MouseInfo) && m_nShowMode == CONTROL_MODE_SELECT)
         {
-            char szAction[128];
             if (nAction >= ACTION_FIRST_MOUSE && nAction <= ACTION_LAST_MOUSE)
             {
+                char szAction[128];
                 STR_RES cFormat;
                 g_pExoBase->GetTlkTable()->Fetch(STRREF_PRESS_KEY_OR_MOUSE, cFormat, 0, FALSE, TRUE);
                 m_cSettings.GetActionName(nAction, szAction);
@@ -1059,6 +1059,7 @@ void CPanelControlDisplay::OnSelect(CGuiControl* pControl, long nParam)
             }
             else
             {
+                char szAction[128];
                 STR_RES cFormat;
                 g_pExoBase->GetTlkTable()->Fetch(STRREF_PRESS_KEY, cFormat, 0, FALSE, TRUE);
                 m_cSettings.GetActionName(nAction, szAction);
@@ -1107,7 +1108,6 @@ void CPanelControlDisplay::OnReboundConfirmNo(CGuiControl* pControl, long nParam
     }
 }
 
-//
 //
 //
 //

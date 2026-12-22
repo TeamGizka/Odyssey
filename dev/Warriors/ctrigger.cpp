@@ -1618,9 +1618,10 @@ void CCombatAreaInfo::CalculateCombatAreaRewards()
         CCreature* pCreature = g_pAppBase->GetCampaign()->GetCreature(GetParticipant(i));
         if (pCreature)
         {
-            unsigned long nFaction = pCreature->GetCGameObject_AI()->m_nFaction;
+            int nFaction = pCreature->GetCGameObject_AI()->m_nFaction;
             CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-            if (g_pRules->m_cFactions.GetReputation(nFaction, pPlayer->GetCGameObject_AI()->m_nFaction) < REPUTATION_NEUTRAL &&
+            int nPlayerFaction = pPlayer->GetCGameObject_AI()->m_nFaction;
+            if (g_pRules->m_cFactions.GetReputation(nFaction, nPlayerFaction) < REPUTATION_NEUTRAL &&
                 !pRewards->m_bWeightOverride)
             {
                 pRewards->m_nWeight++;
