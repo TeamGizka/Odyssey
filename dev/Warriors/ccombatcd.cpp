@@ -28,6 +28,7 @@
 #include "cstyledescriptor.h"
 #include "ctargetingsystem.h"
 #include "../Aurora/aurcamera.h"
+#include "../Aurora/aurdraw.h"
 #include "../Aurora/auremitter.h"
 #include "../Aurora/partcollision.h"
 #include "../script/script.h"
@@ -87,7 +88,6 @@
 static int s_bPlayerCollisionPending;
 static CCombat* s_pCombat;
 
-//
 //
 //
 //
@@ -1045,7 +1045,7 @@ void CCombatCD::DoImpact(int nIndex, int nPart, CCombatCDElement* pElements)
         {
             const CCdParallelogram* pParallelogram = pLozenge->GetParallelogram();
             cParallelogram = *pParallelogram;
-            cross(cParallelogram.GetVertex(1) - cParallelogram.GetVertex(2), cParallelogram.GetVertex(0) - cParallelogram.GetVertex(1));
+            AurDrawLine(vIntersection, cross(cParallelogram.GetVertex(1) - cParallelogram.GetVertex(2), cParallelogram.GetVertex(0) - cParallelogram.GetVertex(1)));
             fFacing = normalize(pAttacker->m_cPositional.m_vPosition - pTarget->m_cPositional.m_vPosition) * pTarget->m_cPositional.m_vOrientation;
         }
         else
