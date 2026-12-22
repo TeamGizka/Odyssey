@@ -2839,8 +2839,8 @@ void Gob::CalculateDistance(Camera* pCamera)
     }
     if (m_pBehavior && m_pBehavior->AsBehaviorAttach())
     {
-        Gob* pParent = (Gob*)m_pBehavior->AsBehaviorAttach()->m_pParent.m_pObject;
-        pParent->CalculateDistance(pCamera);
+        CAurBehaviorAttach* pAttach = m_pBehavior->AsBehaviorAttach();
+        ((Gob*)(CAurObject*)pAttach->m_pParent)->CalculateDistance(pCamera);
     }
 }
 // PC 0x005AACF0
