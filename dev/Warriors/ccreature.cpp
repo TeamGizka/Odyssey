@@ -17459,16 +17459,16 @@ void CCreature::SetHealth(float fHealth, int bForce)
         if (nStyle != -1 && (nDeathEffect = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_nDeathEffect) > 0)
         {
             nDeathParameter = g_pAppBase->GetCombat()->m_pCombatStyles->m_cStyleTree.m_pStyleGroups[nStyle].m_nDeathEffectParameter;
-            if (nDeathEffect == 2 && !m_cStatusList.HasStatus(STATUS_DEATH_EFFECT))
-            {
-                nDeathEffect = EFFECT_2DA_DEATH;
-                nDeathParameter = 1;
-                SetStatus(STATUS_DEATH_EFFECT, FALSE, (unsigned long)-1, 2.0f);
-            }
         }
         else
         {
             nDeathEffect = EFFECT_2DA_DEATH;
+        }
+        if (nDeathEffect == 2 && !m_cStatusList.HasStatus(STATUS_DEATH_EFFECT))
+        {
+            nDeathEffect = EFFECT_2DA_DEATH;
+            nDeathParameter = 1;
+            SetStatus(STATUS_DEATH_EFFECT, FALSE, (unsigned long)-1, 2.0f);
         }
         CGameEffect* pEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nDeathEffect, nDeathParameter);
         pEffect->m_nSubType |= CGameEffect::SUBTYPE_MAGICAL;
