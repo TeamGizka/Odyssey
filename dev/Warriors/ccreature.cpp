@@ -741,22 +741,22 @@ void CCreature::SetTimeFactorProjectiles(float fFactor)
 // PC 0x004B7700
 BOOL CCreature::IsTargetInYawRange(CGameObject* pTarget, int bHalfRange)
 {
-    const Vector& vTarget = pTarget->GetCGameObject_Positional()->GetPosition();
-    Vector vToTarget = vTarget - m_cPositional.m_vPosition;
+    Vector vToTarget = pTarget->GetCGameObject_Positional()->GetPosition() - m_cPositional.m_vPosition;
     Vector vFacing = m_cPositional.m_vOrientation;
+
     vToTarget.m_fZ = 0.0f;
     vFacing.m_fZ = 0.0f;
     vToTarget.FastNormalize();
     vFacing.FastNormalize();
+
     float fDot = vFacing * vToTarget;
-    float fRange = GetLookAtYawRange() + 5.0f;
-    if (bHalfRange)
-    {
-        fRange = fRange * 0.5f;
-    }
+    float fRange = bHalfRange ? (GetLookAtYawRange() + 5.0f) * 0.5f : GetLookAtYawRange() + 5.0f;
 
     if (fDot < cos(fRange * DEG_TO_RAD))
+    {
         return FALSE;
+    }
+
     return TRUE;
 }
 
