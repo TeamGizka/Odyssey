@@ -4724,45 +4724,43 @@ int CEffectListHandler::OnRemoveEffectConfusion(CGameObject* pObject, CGameEffec
 int CEffectListHandler::OnApplyEffectModStatOverTime(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
     int nResult = DELETE_EFFECT;
-    if (pObject != NULL && pObject->AsCCreature() != NULL)
+    if (pObject == NULL || pObject->AsCCreature() == NULL || pEffect == NULL)
     {
-        if (pEffect != NULL)
+        return nResult;
+    }
+    CCreature* pCreature = pObject->AsCCreature();
+    if (pCreature->AsCPlayerCreature() == NULL || pCreature->AsCPlayerCreature()->GetCurrentHenchmenObjectId() == pEffect->m_oidCreator)
+    {
+        if (!pCreature->GetIsStunnedOrKnockedDown())
         {
-            CCreature* pCreature = pObject->AsCCreature();
-            if (pCreature->AsCPlayerCreature() == NULL || pCreature->AsCPlayerCreature()->GetCurrentHenchmenObjectId() == pEffect->m_oidCreator)
+            int nRow = pEffect->GetRowIndex();
+            if (nRow > 0)
             {
-                if (!pCreature->GetIsStunnedOrKnockedDown())
+                float fDuration = 0.0f;
+                float fPeriod = 0.0f;
+                C2DA* pModStatOverTime = g_pRules->m_p2DArrays->Get2DA(TWODA_MODSTATOVERTIME);
+                pModStatOverTime->GetFLOATEntry(nRow, MODSTATOVERTIME_COLUMN_DURATION, &fDuration);
+                pModStatOverTime->GetFLOATEntry(nRow, MODSTATOVERTIME_COLUMN_PERIOD, &fPeriod);
+                pEffect->m_fDuration = fDuration;
+                pEffect->m_fHeartbeatInterval = fPeriod;
+
+                for (int nStat = 0; nStat < MODSTATOVERTIME_NUM_STATS; nStat++)
                 {
-                    int nRow = pEffect->GetRowIndex();
-                    if (nRow > 0)
+                    int nAmount = 0;
+                    pModStatOverTime->GetINTEntry(nRow, MODSTATOVERTIME_COLUMN_HEALTH + nStat, &nAmount);
+                    if (nAmount > 0)
                     {
-                        float fDuration = 0.0f;
-                        float fPeriod = 0.0f;
-                        C2DA* pModStatOverTime = g_pRules->m_p2DArrays->Get2DA(TWODA_MODSTATOVERTIME);
-                        pModStatOverTime->GetFLOATEntry(nRow, MODSTATOVERTIME_COLUMN_DURATION, &fDuration);
-                        pModStatOverTime->GetFLOATEntry(nRow, MODSTATOVERTIME_COLUMN_PERIOD, &fPeriod);
-                        pEffect->m_fDuration = fDuration;
-                        pEffect->m_fHeartbeatInterval = fPeriod;
-
-                        for (int nStat = 0; nStat < MODSTATOVERTIME_NUM_STATS; nStat++)
-                        {
-                            int nAmount = 0;
-                            pModStatOverTime->GetINTEntry(nRow, MODSTATOVERTIME_COLUMN_HEALTH + nStat, &nAmount);
-                            if (nAmount > 0)
-                            {
-                                pEffect->SetInteger(nStat + 1, nAmount);
-                            }
-                        }
-
-                        int nStatus = 0;
-                        pModStatOverTime->GetINTEntry(nRow, MODSTATOVERTIME_COLUMN_ADDITIONALSTATUS, &nStatus);
-                        if (nStatus > 0)
-                        {
-                            pCreature->SetStatus(nStatus, TRUE, nRow, 2.0f);
-                        }
-                        return STORE_EFFECT;
+                        pEffect->SetInteger(nStat + 1, nAmount);
                     }
                 }
+
+                int nStatus = 0;
+                pModStatOverTime->GetINTEntry(nRow, MODSTATOVERTIME_COLUMN_ADDITIONALSTATUS, &nStatus);
+                if (nStatus > 0)
+                {
+                    pCreature->SetStatus(nStatus, TRUE, nRow, 2.0f);
+                }
+                nResult = STORE_EFFECT;
             }
         }
     }
@@ -4955,6 +4953,8 @@ int CEffectListHandler::OnRemoveEffectModStatPercentageBased(CGameObject* pObjec
     return DELETE_EFFECT;
 }
 
+//
+//
 //
 //
 //
