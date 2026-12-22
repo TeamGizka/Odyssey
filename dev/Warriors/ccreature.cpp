@@ -1391,7 +1391,8 @@ void CCreature::UpdateOrientation()
             fDot = vCurrent * m_vDesiredOrientation;
             float fCosAngle = min(1.0f, max(-1.0f, fDot));
             float fTurn = (float)acos(fCosAngle);
-            fAngle = min(m_pAppearance->m_nSpinRate * g_pAppBase->m_fFrameTime, MAX_TURN_PER_FRAME) * (m_fTimeFactor * (float)DEGREES_TO_RADIANS);
+            float fDegrees = min(m_pAppearance->m_nSpinRate * g_pAppBase->m_fFrameTime, MAX_TURN_PER_FRAME);
+            fAngle = fDegrees * (m_fTimeFactor * (float)DEGREES_TO_RADIANS);
             if (fTurn > fAngle)
             {
                 if (m_nTurnAnimation == ANIMATION_TURN_RIGHT || m_nTurnAnimation == ANIMATION_COMBAT_TURN_RIGHT)
@@ -1427,7 +1428,6 @@ void CCreature::UpdateOrientation()
     m_pCombatAI->m_nTurnFrames = 0;
 }
 
-//
 //
 //
 //
