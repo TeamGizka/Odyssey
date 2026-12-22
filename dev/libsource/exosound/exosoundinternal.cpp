@@ -563,7 +563,7 @@ void CExoSoundInternal::SetMusicVolume(float fVolume, int nTemporary,
     }
 }
 // PC 0x005D69D0  Xbox 0x0014EFF0
-void CExoSoundInternal::SetSoundEffectVolume(float fVolume, int nTemporary)
+void CExoSoundInternal::SetSoundEffectVolume(float fVolume, BOOL nTemporary)
 {
     if (nTemporary == 0)
     {
@@ -572,7 +572,7 @@ void CExoSoundInternal::SetSoundEffectVolume(float fVolume, int nTemporary)
     m_fTempSoundEffectVolume = fVolume;
 }
 // PC 0x005D69F0  Xbox 0x0014F010
-void CExoSoundInternal::SetDialogVolume(float fVolume, int nTemporary)
+void CExoSoundInternal::SetDialogVolume(float fVolume, BOOL nTemporary)
 {
     if (nTemporary == 0)
     {

@@ -262,8 +262,8 @@ public:
     CResRef GetMasterFeatIcon(char nMasterFeat);
     int GetDifficultyOption(int nOption, int nDifficulty);
     void LoadDifficultyInfo();
-    int GetWeightedDamageAmount(int nMinimum, int nMaximum, int nCritical,
-                                int nMultiplier, int nChance);
+    int GetWeightedDamageAmount(int nMinimum, int nMaximum, BOOL nCritical,
+                                BOOL nMultiplier, int nChance);
     void LoadFeatInfo();
 
     enum { EXPERIENCE_TABLE_LAST_INDEX = 20 };

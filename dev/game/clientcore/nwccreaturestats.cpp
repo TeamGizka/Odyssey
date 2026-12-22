@@ -1466,8 +1466,8 @@ unsigned char CSWCLevelUpStats::ComputeNumberKnownSpellsLeft()
     return nSpells;
 }
 // PC 0x00649110  Xbox 0x000ABB90
-void CSWCLevelUpStats::SetNormalBonusFlags(unsigned short nFeat, int& bNormal,
-                                           int& bBonus)
+void CSWCLevelUpStats::SetNormalBonusFlags(unsigned short nFeat, BOOL& bNormal,
+                                           BOOL& bBonus)
 {
     if (NWCCREATURESTATS_DEBUG)
     {

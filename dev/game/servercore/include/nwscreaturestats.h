@@ -277,7 +277,7 @@ public:
     unsigned short GetFeat(unsigned short nIndex);
     unsigned short GetBonusFeat(unsigned short nIndex);
     int GetNumBonusFeats();
-    void SetNormalBonusFlags(unsigned short nFeat, int& bNormal, int& bBonus);
+    void SetNormalBonusFlags(unsigned short nFeat, BOOL& bNormal, BOOL& bBonus);
     BOOL CanChooseFeat(unsigned short nFeat, unsigned char nNormal,
                        unsigned char nBonus,
                        CExoArrayList<unsigned short>* pList);

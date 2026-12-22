@@ -382,7 +382,7 @@ public:
     BOOL RemoveItem(CSWSItem* pItem);
     BOOL AddItem(CSWSItem** ppItem, BOOL bMergeItem, BOOL bUpdatePossessor, BOOL bNewItem);
     int GetNumItems() { return m_lstItems.num; }
-    int GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers);
+    BOOL GetItemInRepository(CSWSItem* pItem, BOOL bCheckContainers);
     void InsertItem(CSWSItem* pItem, int nIndex);
 
     OBJECT_ID m_oidOwner;

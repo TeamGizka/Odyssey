@@ -69,7 +69,7 @@ public:
     BOOL m_bStopping;
     unsigned char m_anTypeChance[3];
     char m_cShape;
-    int* m_pbAttached;
+    BOOL* m_pbAttached;
     CAurScene* m_pScene;
     unsigned short* m_pnAnimation;
     CSWCVisualEffect* m_pVisualEffect;

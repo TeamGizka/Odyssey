@@ -886,7 +886,7 @@ CExoString CSWMessage::ReadCExoString(int nBits)
 }
 // PC 0x004D68A0  Xbox 0x00095500
 void CSWMessage::CreateWriteMessage(unsigned long nMsgLen,
-                                    unsigned long nRecipient, int nMsgType)
+                                    unsigned long nRecipient, BOOL nMsgType)
 {
     m_nMsgType = nMsgType;
     m_dwPlayerID = nRecipient;

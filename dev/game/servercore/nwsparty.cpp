@@ -801,7 +801,7 @@ BOOL CSWSFaction::GetSingletonParty()
     return TRUE;
 }
 #ifndef _XBOX
-OBJECT_ID CSWSFaction::GetFactionMember(int nMember, int nFaction)  // PC 0x005BF6E0  Xbox 0x00228760
+OBJECT_ID CSWSFaction::GetFactionMember(int nMember, BOOL nFaction)  // PC 0x005BF6E0  Xbox 0x00228760
 {
     int i;
     CServerExoApp* pExoApp;
@@ -905,7 +905,7 @@ BOOL CSWSFaction::AttemptRemove(OBJECT_ID oidCreature,
 
 #ifdef _XBOX
 // PC 0x005BF6E0  Xbox 0x00228760
-OBJECT_ID CSWSFaction::GetFactionMember(int nMember, int nFaction)
+OBJECT_ID CSWSFaction::GetFactionMember(int nMember, BOOL nFaction)
 {
     int i;
     CServerExoApp* pExoApp;

@@ -29,7 +29,7 @@ CSWCWorldJournal* CClientExoApp::GetWorldJournal()
     return m_pcExoAppInternal->m_pWorldJournal;
 }
 // PC 0x005ED340  Xbox 0x0001B220
-void CClientExoApp::JournalUpdated(int nType, int nIndex,
+void CClientExoApp::JournalUpdated(BOOL nType, BOOL nIndex,
                                    const CExoString& sName)
 {
     m_pcExoAppInternal->JournalUpdated(nType, nIndex, sName);
@@ -57,7 +57,7 @@ void CClientExoApp::AddFeedbackMessage(unsigned short nType,
 // PC 0x005ED410  Xbox 0x0001B2F0
 void CClientExoApp::SetCharacterFile(unsigned long nDataSize,
                                      unsigned char* pCharacterData,
-                                     int nCharacterFileId)
+                                     BOOL nCharacterFileId)
 {
     m_pcExoAppInternal->SetCharacterFile(nDataSize, pCharacterData,
                                        nCharacterFileId);

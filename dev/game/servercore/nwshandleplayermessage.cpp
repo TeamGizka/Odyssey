@@ -1319,7 +1319,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputWalkToWaypoint(CSWSPlayer* pPlayer)
 BOOL CSWSMessage::HandlePlayerToServerGroupInputWalkToWaypoint(
     CSWSPlayer* pPlayer, CSWSCreature* pCreature, OBJECT_ID oidArea,
     float fPositionX, float fPositionY, float fPositionZ,
-    unsigned char nMovementRate, int bRun, int bUsePath,
+    unsigned char nMovementRate, BOOL bRun, BOOL bUsePath,
     OBJECT_ID oidTarget)
 {
     float fRange = 2.0f;

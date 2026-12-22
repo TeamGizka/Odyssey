@@ -117,7 +117,7 @@ public:
                               BOOL bLoadPosition, Vector* pvPosition);
     void CalculateSpawnPool(float fMultiplier);
     void LoadFractionalCRData();
-    void AddToArea(CSWSArea* pArea, float fX, float fY, float fZ, int nFlags);
+    void AddToArea(CSWSArea* pArea, float fX, float fY, float fZ, BOOL nFlags);
     void BuildSpawnList();
     BOOL LoadEncounter(CResGFF* pRes, CResStruct* pStruct);
     int LoadFromTemplate(const CResRef& cResRef, BOOL bLoadPosition,

@@ -3538,13 +3538,13 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     }
 }
 // PC 0x004FFAD0  Xbox 0x00183740
-float CSWSCreature::MaxCleaveRange(OBJECT_ID oidTarget, int nAttackType,
+float CSWSCreature::MaxCleaveRange(OBJECT_ID oidTarget, BOOL nAttackType,
                                    BOOL bOffHand)
 {
     return MaxAttackRange(oidTarget, nAttackType, bOffHand) + 2.0f;
 }
 // PC 0x004FB0F0  Xbox 0x0017EFF0
-float CSWSCreature::MaxAttackRange(OBJECT_ID oidTarget, int nAttackType,
+float CSWSCreature::MaxAttackRange(OBJECT_ID oidTarget, BOOL nAttackType,
                                    BOOL bOffHand)
 {
     CSWSItem* pItem = m_pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
@@ -3571,7 +3571,7 @@ float CSWSCreature::MaxAttackRange(OBJECT_ID oidTarget, int nAttackType,
     return DesiredAttackRange(oidTarget, nAttackType) + 0.5f;
 }
 // PC 0x004F1310  Xbox 0x00174C90
-float CSWSCreature::DesiredAttackRange(OBJECT_ID oidTarget, int nAttackType)
+float CSWSCreature::DesiredAttackRange(OBJECT_ID oidTarget, BOOL nAttackType)
 {
     CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
     float fRange = 0.0f;
@@ -6194,8 +6194,8 @@ BOOL CSWSCreature::SaveCreature(CResGFF* pRes, CResStruct* pStruct)
 }
 // PC 0x00500C00  Xbox 0x00184670
 BOOL CSWSCreature::DoStealthDetection(CSWSCreature* pCreature, BOOL bCheckSpot,
-                                      int* pnSpotDetected,
-                                      int* pnListenDetected, BOOL bInvisible)
+                                      BOOL* pnSpotDetected,
+                                      BOOL* pnListenDetected, BOOL bInvisible)
 {
     int bSpotDetected;
     CSWSArea* pArea;

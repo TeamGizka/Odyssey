@@ -1235,7 +1235,7 @@ CSWSEncounter::~CSWSEncounter()
 }
 // PC 0x00593520  Xbox 0x00241EB0
 void CSWSEncounter::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                              int nFlags)
+                              BOOL nFlags)
 {
     RemoveFromArea();
     if (pArea != NULL)

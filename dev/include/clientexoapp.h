@@ -335,10 +335,10 @@ public:
     enum { RUMBLE_TABLE_FOOTSTEPSOUNDS = 0, RUMBLE_TABLE_VISUALEFFECTS = 1 };
     void LookUpAndPerformRumbleWithCutOff(int nEntry, unsigned char nTable,
                                           const Vector& vPosition);
-    void JournalUpdated(int nType, int nIndex, const CExoString& sName);
+    void JournalUpdated(BOOL nType, BOOL nIndex, const CExoString& sName);
     BOOL GetObjectName(OBJECT_ID oidObject, CExoString& sName);
     void SetCharacterFile(unsigned long nDataSize, unsigned char* pCharacterData,
-                          int nCharacterFileId);
+                          BOOL nCharacterFileId);
     void UnloadModule();
     CSWCModule* CreateModule();
     CWorldTimer* GetAnimationTimer();

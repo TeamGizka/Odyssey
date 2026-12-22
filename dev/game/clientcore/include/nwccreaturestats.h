@@ -354,7 +354,7 @@ public:
     void SetReflexSavingThrow();
     BOOL IncreaseSkillRank(unsigned short nSkill);
     void DecreaseSkillRank(unsigned short nSkill, unsigned char nMinimum);
-    void SetNormalBonusFlags(unsigned short nFeat, int& bNormal, int& bBonus);
+    void SetNormalBonusFlags(unsigned short nFeat, BOOL& bNormal, BOOL& bBonus);
     void SetClass(unsigned char nIndex, unsigned char nClass);
     void SetClassLevel(unsigned char nIndex, unsigned char nLevel);
     void ClearPackage();

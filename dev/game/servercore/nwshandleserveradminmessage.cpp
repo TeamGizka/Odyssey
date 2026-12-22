@@ -129,7 +129,7 @@ BOOL CSWSMessage::ParseGetString(unsigned char* pString, unsigned long nLength,
 }
 // Dead code: not in the PC executable
 BOOL CSWSMessage::ParseGetBool(unsigned char* pString, unsigned long nLength,
-                               int& bValue)
+                               BOOL& bValue)
 {
     if (*pString == ' ' && nLength != 1)
     {

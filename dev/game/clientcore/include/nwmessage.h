@@ -425,7 +425,7 @@ public:
     float ReadFLOAT(float fDefault, int nBits);
     CExoString ReadCExoString(int nBits);
     void CreateWriteMessage(unsigned long nMsgLen, unsigned long nRecipient,
-                            int nMsgType);
+                            BOOL nMsgType);
     void WriteBOOL(BOOL bValue);
     void WriteFLOAT(float fValue, float fDefault, int nBits);
     void WriteCExoString(const CExoString& sValue, int nBits);
@@ -1449,8 +1449,8 @@ public:
                                 CSWSPlayerLUOInventory* pLastUpdateInventory,
                                 unsigned char nList, char nGUI);
     int HandlePlayerToServerServerChatMessage(CSWSPlayer* pPlayer, unsigned char nMinor);
-    BOOL HandlePlayerToServerGroupInputWalkToWaypoint(CSWSPlayer* pPlayer, CSWSCreature* pCreature, OBJECT_ID oidArea, float fPositionX, float fPositionY, float fPositionZ, unsigned char nMovementRate, int bRun, int bUsePath, OBJECT_ID oidTarget);
-    BOOL ParseGetBool(unsigned char* pString, unsigned long nLength, int& bValue);
+    BOOL HandlePlayerToServerGroupInputWalkToWaypoint(CSWSPlayer* pPlayer, CSWSCreature* pCreature, OBJECT_ID oidArea, float fPositionX, float fPositionY, float fPositionZ, unsigned char nMovementRate, BOOL bRun, BOOL bUsePath, OBJECT_ID oidTarget);
+    BOOL ParseGetBool(unsigned char* pString, unsigned long nLength, BOOL& bValue);
     BOOL ComputeLastUpdate_GuiMemorizedSpells(CSWSCreature* pCreature, CSWSPlayerLastUpdateObject* pPlayerLastUpdateObject);
     int ComputeGameObjectUpdateForYourself(CSWSPlayer* pPlayer, CSWSObject* pObject, CGameObjectArray* pGameObjectArray, OBJECT_ID oidObject);
     BOOL SendServerToPlayerModule_EndGame(unsigned long oidObject, const CExoString& sString);

@@ -246,8 +246,8 @@ public:
     CResRef m_resEnvMap;
     BOOL m_bEnvMap;
     Vector m_avHilite[5];
-    int m_abHiliteActive[5];
-    int m_abHilitePulse[5];
+    BOOL m_abHiliteActive[5];
+    BOOL m_abHilitePulse[5];
     CAurObject* m_pModel;
     CAurObject* m_pShadowBlob;
     float m_fAlpha;

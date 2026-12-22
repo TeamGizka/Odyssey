@@ -376,12 +376,12 @@ public:
     void CreateWorldJournal();
     void DestroyWorldJournal();
     void DestroyQuestJournal();
-    void JournalUpdated(int nType, int nIndex, const CExoString& sName);
+    void JournalUpdated(BOOL nType, BOOL nIndex, const CExoString& sName);
     BOOL GetObjectName(OBJECT_ID oidObject, CExoString& sName);
     void AddFeedbackMessage(unsigned short nType, CSWCCMessageData* pMessageData,
                             const CExoString& sMessage);
     void SetCharacterFile(unsigned long nDataSize, unsigned char* pCharacterData,
-                         int nCharacterFileId);
+                         BOOL nCharacterFileId);
     void DisplayMainMenu(BOOL bScanContent);
 #ifdef _XBOX
     void DisplayStartScreen();
@@ -798,7 +798,7 @@ public:
     unsigned char m_nPlayerAnimationState;
     unsigned char m_aUnmapped17D[11];
     BOOL m_bSuppressLoadBar;
-    int m_nLoadBarState;
+    BOOL m_nLoadBarState;
     CExoLinkedList<OBJECT_ID> m_lstHitcheckIgnoreList;
     int m_nDebugMode;
     unsigned char m_nDebugFlags[4];
