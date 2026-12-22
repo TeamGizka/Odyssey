@@ -865,9 +865,9 @@ CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescrip
 
     m_pStyle = pStyle;
     m_cStyle = *pStyle;
+    m_nTopRow = 0;
     m_nColumn = 0;
     m_nRow = 1;
-    m_nTopRow = 0;
 
     StartLoadFromLayout("lti_stylelevel");
     InitControl(m_lblStyleName, "lStyleName", TRUE);
@@ -894,11 +894,11 @@ CPanelStyleLevelUp::CPanelStyleLevelUp(CManagerWarriors* pManager, CStyleDescrip
     InitControl(m_lblOption2, "lOption2", TRUE);
     InitControl(m_lblOption3, "lOption3", TRUE);
 
-    m_lGems.Allocate(STYLELEVELUP_NUM_GEMS);
-    m_lGems.num = STYLELEVELUP_NUM_GEMS;
+    m_lGems.SetSize(STYLELEVELUP_NUM_GEMS);
+    int nNumGems = m_lGems.num;
     CExoString sIcon("bIcon");
     CExoString sControl;
-    for (int nGem = 0; nGem < m_lGems.num; nGem++)
+    for (int nGem = 0; nGem < nNumGems; nGem++)
     {
         m_lGems[nGem].m_cHilite.m_cParams.SetFillImage("ui_impact");
         sControl = sIcon + CExoString(nGem + 1);
