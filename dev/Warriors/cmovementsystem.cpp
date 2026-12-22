@@ -420,17 +420,21 @@ int CMovementSystem::Move(CMoveData& cMoveData)
             cMoveData.ApplyNewValuesToObject(vPosition, cMoveData.GetOrientation(), cMoveData.GetVelocity());
             return bReached;
         }
+        return FALSE;
     }
-    else if ((cMoveData.m_nMoveFlags & MOVE_FLAG_FORCED) || cMoveData.m_bValid)
+    else
     {
-        if (cMoveData.m_nCombatState == 1)
+        if ((cMoveData.m_nMoveFlags & MOVE_FLAG_FORCED) || cMoveData.m_bValid)
         {
-            return MoveExplore(cMoveData);
+            if (cMoveData.m_nCombatState == 1)
+            {
+                return MoveExplore(cMoveData);
+            }
+            else if (cMoveData.m_nCombatState == 0)
+            {
+                return MoveExplore(cMoveData);
+            }
         }
-        else if (cMoveData.m_nCombatState == 0)
-        {
-            return MoveExplore(cMoveData);
-        }
+        return FALSE;
     }
-    return FALSE;
 }

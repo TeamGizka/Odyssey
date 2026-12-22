@@ -209,21 +209,18 @@ void CExcelReader::InitializeSheet()
         m_pFormulaCell = NULL;
     m_bWorksheet = FALSE;
 }
-
 BOOL CExcelReader::BooleanRead(int nSize, int nCount, COleRecord* pRecord, unsigned char* pBuffer)
 {
     if (pBuffer == NULL)
         pBuffer = m_aRecord;
     return m_cOleReader.Read(pBuffer, nSize, nCount, pRecord) == nSize * nCount;
 }
-
 int CExcelReader::GetShort(int nOffset, const unsigned char* pBuffer) const
 {
     if (pBuffer == NULL)
         pBuffer = m_aRecord;
     return (pBuffer[nOffset + 1] << 8) | pBuffer[nOffset];
 }
-
 BOOL CExcelReader::EndOfFile(COleRecord* pRecord)
 {
     return m_cOleReader.EndOfSubFile(pRecord);
@@ -238,14 +235,17 @@ BOOL CExcelReader::GetRecord(COleRecord* pRecord, int& nType, int& nSize)
     {
         nType = GetShort(0, aHeader);
         nSize = GetShort(2, aHeader);
-        if (nSize < 0 || nSize >= EXCEL_MAX_RECORD_SIZE)
-        {
+        if (nSize < 0)
             nType = -1;
-            return TRUE;
+        else if (nSize >= EXCEL_MAX_RECORD_SIZE)
+            nType = -1;
+        else
+        {
+            m_aRecord[nSize] = 0;
+            if (nSize != 0 && !BooleanRead(1, nSize, pRecord))
+                return FALSE;
         }
-        m_aRecord[nSize] = 0;
-        if (nSize == 0 || BooleanRead(1, nSize, pRecord))
-            return TRUE;
+        return TRUE;
     }
     return FALSE;
 }
