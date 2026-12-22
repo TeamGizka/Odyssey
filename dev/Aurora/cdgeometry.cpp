@@ -57,8 +57,7 @@ int CCdParallelogram::PointInside(const Vector& vPoint) const
     Vector vEdge2 = vSide - vAxis1 * (vSide * vAxis1);
     float fLength2 = (float)sqrt(vEdge2 * vEdge2);
     float fInverse2 = 1.0f / fLength2;
-    Vector vAxis2;
-    vAxis2 = vEdge2 * fInverse2;
+    Vector vAxis2(vEdge2 * fInverse2);
     Vector vOffset = vPoint - m_vVertices[0];
     float afU[4];
     float afV[4];
@@ -66,12 +65,12 @@ int CCdParallelogram::PointInside(const Vector& vPoint) const
     afV[0] = 0.0f;
     float fU = vOffset * vAxis1;
     float fV = vOffset * vAxis2;
-    afU[1] = (m_vVertices[1] - m_vVertices[0]) * vAxis1;
-    afV[1] = (m_vVertices[1] - m_vVertices[0]) * vAxis2;
-    afU[2] = (m_vVertices[2] - m_vVertices[0]) * vAxis1;
-    afV[2] = (m_vVertices[2] - m_vVertices[0]) * vAxis2;
-    afU[3] = (m_vVertices[3] - m_vVertices[0]) * vAxis1;
-    afV[3] = (m_vVertices[3] - m_vVertices[0]) * vAxis2;
+    for (int nVertex = 1; nVertex < 4; nVertex++)
+    {
+        Vector vCorner = m_vVertices[nVertex] - m_vVertices[0];
+        afU[nVertex] = vCorner * vAxis1;
+        afV[nVertex] = vCorner * vAxis2;
+    }
 
     int nSign = 0;
     for (int i = 0; i < 4; i++)
