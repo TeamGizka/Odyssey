@@ -428,6 +428,8 @@ void CCutsceneStuntModelManager::AddStuntModel(CObjectId& oidTarget, CExoString&
 //
 //
 //
+//
+//
 
 // PC 0x004531A0
 int CCutsceneStuntModelManager::LoadProp(CResRef& cResRef, CExoString& sPropTag)
@@ -474,8 +476,6 @@ int CCutsceneStuntModelManager::LoadProp(CResRef& cResRef, CExoString& sPropTag)
     }
     return bResult;
 }
-//
-//
 
 // PC 0x004533F0
 int CCutsceneStuntModelManager::UnloadProp(CExoString& sPropTag)
