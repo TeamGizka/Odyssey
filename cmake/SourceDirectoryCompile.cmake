@@ -1,9 +1,9 @@
 # Compiler launcher (CMAKE_<LANG>_COMPILER_LAUNCHER) for Visual C++: compiles a source from its project folder under
 # its path relative to that folder, the way the original build named it. The compiler's __FILE__ is the source name
-# as written on the command line, and the builds of the game keep "./ECWinApp.cpp" and, for a file in a subfolder
-# of its project, "./Builders/PrimitiveBuilder.cpp": so that is what the compiler is given, instead of the absolute
-# path a CMake build passes. A file of a sister folder that the project compiles keeps its relative name
-# ("../FMOD/FMODInterface.cpp"). The project folder is the source folder of the target being built.
+# as written on the command line, and the game keeps ".\ECWinApp.cpp" (its wide __FILE__ strings, backslash) and, for
+# a file in a subfolder of its project, ".\Builders\PrimitiveBuilder.cpp", as the IDE passes them: so that is what
+# the compiler is given, instead of the absolute path a CMake build passes. A file of a sister folder that the project
+# compiles keeps its relative name ("..\FMOD\FMODInterface.cpp"). The project folder is the source folder of the target being built.
 #
 #   cmake -DDA_SOURCE_DIR=<tree> -DDA_BINARY_DIR=<build> -P SourceDirectoryCompile.cmake -- <compiler> <argument>...
 #
@@ -52,6 +52,7 @@ file(RELATIVE_PATH source_rel "${project_dir}" "${source}")
 if(NOT source_rel MATCHES "^\\.\\./")
   set(source_rel "./${source_rel}")
 endif()
+string(REPLACE "/" "\\" source_rel "${source_rel}")
 string(FIND "${text}" "${source_arg}" at REVERSE)
 string(SUBSTRING "${text}" 0 ${at} text)
 string(APPEND text "${source_rel}")
