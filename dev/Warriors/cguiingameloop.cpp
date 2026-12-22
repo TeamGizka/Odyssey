@@ -160,8 +160,10 @@ void CPanelInGameLoop::CreatePanel()
     else
     {
         CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
-        if (!m_bLocked && pPlayer->m_nUnspentStylePoints && !pPlayer->m_bLevelUpDisabled &&
-            m_sWorldMapArea.GetLength() <= 0)
+        int nPoints = pPlayer->m_nUnspentStylePoints;
+        BOOL bDisabled = pPlayer->m_bLevelUpDisabled;
+        BOOL bLevelUp = nPoints & (pPlayer != NULL) & !bDisabled & (m_sWorldMapArea.GetLength() <= 0);
+        if (!m_bLocked & bLevelUp)
         {
             m_nSelectedTab = 0;
             m_iCurrentTab = 0;
@@ -221,8 +223,6 @@ void CPanelInGameLoop::OnBackButton(CGuiControl* pControl, long nParam)
     }
 }
 
-//
-//
 //
 //
 //

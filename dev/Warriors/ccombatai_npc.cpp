@@ -3499,8 +3499,8 @@ BOOL CCombatAI::ReactToTargetCombo()
         {
             if (ThrowCoin(0.5f))
             {
-                CleanMovementVariables();
                 m_pCreature->m_nCombatModeTimer = 0;
+                CleanMovementVariables();
                 m_pCombatQueue->m_lElements.num = 0;
                 DoBlock(FALSE);
             }
@@ -3523,7 +3523,7 @@ BOOL CCombatAI::ReactToTargetCombo()
         }
         if (!m_pCreature->m_pAppearance->m_bCanSkipBlock)
         {
-            return TRUE;
+            bResult = TRUE;
         }
     }
     return bResult;

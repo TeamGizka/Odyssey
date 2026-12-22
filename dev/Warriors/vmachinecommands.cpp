@@ -29565,17 +29565,17 @@ int CVirtualMachineCommands::ExecuteCommandGetEffect(int nCommandId, int nParame
             }
         }
         CGameEffect* pEffect;
-        if (nEffect < plEffects->GetSize())
-        {
-            pEffect = (*plEffects)[nEffect];
-            pObject->GetCGameObject_Effects()->m_nEffectListPosition = nEffect + 1;
-        }
-        else
+        if (nEffect >= plEffects->GetSize())
         {
             pObject->GetCGameObject_Effects()->m_nEffectListPosition = 0;
             pEffect = new CGameEffect(TRUE);
             pEffect->m_nType = CEffectListHandler::EFFECT_INVALIDEFFECT;
             bAppliedEffect = FALSE;
+        }
+        else
+        {
+            pEffect = (*plEffects)[nEffect];
+            pObject->GetCGameObject_Effects()->m_nEffectListPosition = nEffect + 1;
         }
         int nResult = 0;
         if (!pVirtualMachine->StackPushEngineStructure(STRUCTURE_EFFECT, pEffect))
