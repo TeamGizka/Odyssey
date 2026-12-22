@@ -621,7 +621,8 @@ bool Camera::SetupRenderTransforms()
     m_lstViewVolume[VIEW_PLANE_NEAR] = Plane(Vector(0.0f, 0.0f, 1.0f), m_fNearClip);
     m_lstViewVolume[VIEW_PLANE_FAR] = Plane(Vector(0.0f, 0.0f, -1.0f), -m_fFarClip);
 
-    if (m_fViewAngle > 0.0f)
+    float fViewAngle = m_fViewAngle;
+    if (fViewAngle > 0.0f)
     {
         D3DRender::SetPerspectiveTransform(m_fViewAngle, fAspect, m_fNearClip, m_fFarClip);
 

@@ -30343,7 +30343,6 @@ int CVirtualMachineCommands::ExecuteCommandEndGame(int nCommandId, int nParamete
 int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nParameters)
 {
     unsigned int oidTarget = OBJECT_INVALID;
-    int nTries = 0;
     int nResult = 0;
     if (!g_pAppBase->GetVirtualMachine()->StackPopObject(&oidTarget))
     {
@@ -30418,6 +30417,7 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nP
                         nStartSlot = nMapping - STYLEMAP_1;
                     }
                     int nSlot;
+                    int nTries = 0;
                     do
                     {
                         nSlot = (nTries + nStartSlot) % STYLEMAPPING_NUM_SLOTS;
@@ -30426,11 +30426,11 @@ int CVirtualMachineCommands::ExecuteCommandAddCombatStyle(int nCommandId, int nP
                             break;
                         }
                         nTries++;
+                        if (nTries > STYLEMAPPING_NUM_SLOTS)
+                        {
+                            nSlot = nDefaultSlot;
+                        }
                     } while (nTries <= STYLEMAPPING_NUM_SLOTS);
-                    if (nTries > STYLEMAPPING_NUM_SLOTS)
-                    {
-                        nSlot = nDefaultSlot;
-                    }
                     pCreature->AsCPlayerCreature()->m_cStyleMapping.m_anStyle[nSlot] = nStyleIndex;
                     if (g_pAppBase->GetGuiManager()->m_pPanel108 != NULL)
                     {
