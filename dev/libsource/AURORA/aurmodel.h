@@ -547,7 +547,7 @@ public:
     float m_fZOrder;
 
     float m_fPersonalSpaceRadius;
-    float m_fPersonalSpaceRadius2;
+    float m_fCreatureRadius;
 
     CAurPathInfo m_PathInfo;
 

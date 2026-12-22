@@ -88,7 +88,7 @@ public:
     SWGUI_PCVIRTUAL int GetIsSelectable()  // PC 0x006D4780 GOG 0x006D4550
     {
 #ifndef _XBOX
-        return m_bSelectable & m_bHilightOnOver;
+        return m_bSelectable & m_bEnabled;
 #else
         return m_bSelectable;
 #endif

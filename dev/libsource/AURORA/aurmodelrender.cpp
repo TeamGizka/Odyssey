@@ -4794,7 +4794,7 @@ void Gob::Render(bool bRenderLast)
     }
 
     DoEvent("GetPersonalRadius", &m_fPersonalSpaceRadius);
-    DoEvent("GetCreatureRadius", &m_fPersonalSpaceRadius2);
+    DoEvent("GetCreatureRadius", &m_fCreatureRadius);
     DoEvent("GetPath", &m_PathInfo);
     countgobs++;
     m_bRendered = 1;
@@ -4943,7 +4943,7 @@ char* setcreatureradius(char* sArguments)
     {
         return "no object by that name";
     }
-    pGob->m_fPersonalSpaceRadius2 = fRadius;
+    pGob->m_fCreatureRadius = fRadius;
     return "done";
 }
 

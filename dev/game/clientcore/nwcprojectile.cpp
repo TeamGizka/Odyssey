@@ -34,8 +34,8 @@ const int CSWCProjectile::NUM_SHOT_SOUNDS = 2;
 // PC 0x007409E0 GOG 0x00740880 Xbox 0x0011EE50
 int CSWCProjectile::SetDesiredPositionTimer(int nTime)
 {
-    m_nDesiredPositionTime = nTime;
     m_nDesiredPositionTimer = nTime;
+    m_nTravelTime = nTime;
     return nTime;
 }
 // PC 0x00740A00 GOG 0x007408A0 Xbox 0x0011EE70
@@ -100,7 +100,7 @@ void CSWCProjectile::MoveProjectileAccelerating()
     Vector vDirection;
     Vector vPosition;
     vDirection = m_vDesiredPosition - m_vPosition;
-    float fTime = m_nDesiredPositionTime / 1000.0f;
+    float fTime = m_nDesiredPositionTimer / 1000.0f;
     m_vVelocity = (1.0f / (2.0f * fTime)) *
         (2.0f * vDirection - (fTime * fTime) * m_vAcceleration);
     vPosition = m_vPosition + (m_nTimeDelta / 1000.0f) * m_vVelocity;
@@ -133,7 +133,7 @@ void CSWCProjectile::MoveProjectileSpiral()
     Vector vDirection;
     Vector vPosition;
     vDirection = m_vDesiredPosition - m_vPosition;
-    float fTime = m_nDesiredPositionTime / 1000.0f;
+    float fTime = m_nDesiredPositionTimer / 1000.0f;
     Vector vSpiral;
     if (m_bSpiralCounterClockwise)
     {
@@ -228,7 +228,7 @@ void CSWCProjectile::SetProjectileVelAndAccel(const Vector& vDirection)
         return;
     }
 
-    float fTime = m_nDesiredPositionTime / 1000.0f;
+    float fTime = m_nDesiredPositionTimer / 1000.0f;
     Vector vOrientation = vDirection;
     CGameObject* pLinkedTarget;
     switch (m_pCurrentBehavior->m_nType)
@@ -537,7 +537,7 @@ void CSWCProjectile::SetBehaviorListHoming()
     pBehavior->m_nType = CProjectileBehavior::TYPE_HOMING;
     pBehavior->m_vTargetPosition = vPosition;
     pBehavior->m_nSpawnCount = 0;
-    pBehavior->m_nDuration = m_nDesiredPositionTimer;
+    pBehavior->m_nDuration = m_nTravelTime;
     pBehavior->m_nElapsedTime = 0;
     pBehavior->m_nTargetId = m_nDesiredTargetId;
     pBehavior->m_nProjectileType = 0;
@@ -566,7 +566,7 @@ void CSWCProjectile::SetBehaviorListBallistic()
     pBehavior->m_nType = CProjectileBehavior::TYPE_BALLISTIC;
     pBehavior->m_vTargetPosition = vPosition;
     pBehavior->m_nSpawnCount = 0;
-    pBehavior->m_nDuration = m_nDesiredPositionTimer;
+    pBehavior->m_nDuration = m_nTravelTime;
     pBehavior->m_nElapsedTime = 0;
     pBehavior->m_nTargetId = m_nDesiredTargetId;
     pBehavior->m_nProjectileType = 0;
@@ -600,7 +600,7 @@ void CSWCProjectile::SetBehaviorListHighBallistic()
     pBehavior->m_vStartPosition.m_fZ += CSWCPROJECTILE_HIGH_BALLISTIC_HEIGHT;
     pBehavior->m_vTargetPosition = vPosition;
     pBehavior->m_nSpawnCount = 0;
-    pBehavior->m_nDuration = m_nDesiredPositionTimer / 2u;
+    pBehavior->m_nDuration = m_nTravelTime / 2u;
     pBehavior->m_nElapsedTime = 0;
     pBehavior->m_nTargetId = CGameObjectArray::INVALIDOBJID;
     pBehavior->m_nProjectileType = 0;
@@ -625,7 +625,7 @@ void CSWCProjectile::SetBehaviorListHighBallistic()
     pBehavior->m_vStartPosition = vPosition;
     pBehavior->m_vTargetPosition = vPosition;
     pBehavior->m_nSpawnCount = 0;
-    pBehavior->m_nDuration = m_nDesiredPositionTimer - m_nDesiredPositionTimer / 2u;
+    pBehavior->m_nDuration = m_nTravelTime - m_nTravelTime / 2u;
     pBehavior->m_nElapsedTime = 0;
     pBehavior->m_nTargetId = m_nDesiredTargetId;
     pBehavior->m_nProjectileType = 0;
@@ -654,7 +654,7 @@ void CSWCProjectile::SetBehaviorListBurstUp()
     pBehavior->m_nType = 4;
     pBehavior->m_vTargetPosition = vPosition;
     pBehavior->m_nSpawnCount = 0;
-    pBehavior->m_nDuration = m_nDesiredPositionTimer;
+    pBehavior->m_nDuration = m_nTravelTime;
     pBehavior->m_nElapsedTime = 0;
     pBehavior->m_nTargetId = m_nDesiredTargetId;
     pBehavior->m_nProjectileType = 0;
@@ -683,7 +683,7 @@ void CSWCProjectile::SetBehaviorListBurst()
     pBehavior->m_nType = 9;
     pBehavior->m_vTargetPosition = vPosition;
     pBehavior->m_nSpawnCount = 0;
-    pBehavior->m_nDuration = m_nDesiredPositionTimer;
+    pBehavior->m_nDuration = m_nTravelTime;
     pBehavior->m_nElapsedTime = 0;
     pBehavior->m_nTargetId = m_nDesiredTargetId;
     pBehavior->m_nProjectileType = 0;
@@ -712,7 +712,7 @@ void CSWCProjectile::SetBehaviorListAccelerating()
     pBehavior->m_nType = 5;
     pBehavior->m_vTargetPosition = vPosition;
     pBehavior->m_nSpawnCount = 0;
-    pBehavior->m_nDuration = m_nDesiredPositionTimer;
+    pBehavior->m_nDuration = m_nTravelTime;
     pBehavior->m_nElapsedTime = 0;
     pBehavior->m_nTargetId = m_nDesiredTargetId;
     pBehavior->m_nProjectileType = 0;
@@ -747,7 +747,7 @@ void CSWCProjectile::SetBehaviorListSpiral()
         vSpiral = vSpiral + m_vDesiredPosition;
         vSpiral.m_fZ = m_vPosition.m_fZ;
     }
-    if (m_nDesiredPositionTimer - PROJECTILE_SPIRAL_DURATION)
+    if (m_nTravelTime - PROJECTILE_SPIRAL_DURATION)
     {
         CProjectileBehavior* pBehavior = new CProjectileBehavior;
         pBehavior->m_nType = CProjectileBehavior::BEHAVIOR_SPIRAL_APPROACH;
@@ -761,7 +761,7 @@ void CSWCProjectile::SetBehaviorListSpiral()
             pBehavior->m_vTargetPosition = Vector();
         }
         pBehavior->m_nSpawnCount = 0;
-        pBehavior->m_nDuration = m_nDesiredPositionTimer - PROJECTILE_SPIRAL_DURATION;
+        pBehavior->m_nDuration = m_nTravelTime - PROJECTILE_SPIRAL_DURATION;
         pBehavior->m_nElapsedTime = 0;
         pBehavior->m_nTargetId = m_nDesiredTargetId;
         pBehavior->m_nProjectileType = 0;
@@ -830,7 +830,7 @@ void CSWCProjectile::SetBehaviorListLinked()
     pBehavior->m_nType = 7;
     pBehavior->m_vTargetPosition = Vector();
     pBehavior->m_nSpawnCount = 0;
-    pBehavior->m_nDuration = m_nDesiredPositionTimer;
+    pBehavior->m_nDuration = m_nTravelTime;
     pBehavior->m_nElapsedTime = 0;
     pBehavior->m_nTargetId = m_nDesiredTargetId;
     pBehavior->m_nProjectileType = 0;
@@ -860,7 +860,7 @@ void CSWCProjectile::SetBehaviorListParried()
     pBehavior->m_vStartPosition = vPosition;
     pBehavior->m_vTargetPosition = vPosition;
     pBehavior->m_nSpawnCount = 0;
-    pBehavior->m_nDuration = m_nDesiredPositionTimer;
+    pBehavior->m_nDuration = m_nTravelTime;
     pBehavior->m_nElapsedTime = 0;
     pBehavior->m_nProjectileType = 1;
     pBehavior->m_fDistance = 0.0f;
@@ -901,7 +901,7 @@ void CSWCProjectile::SetBehaviorListDeflected()
     pBehavior->m_vStartPosition = vPosition;
     pBehavior->m_vTargetPosition = vPosition;
     pBehavior->m_nSpawnCount = 0;
-    pBehavior->m_nDuration = m_nDesiredPositionTimer;
+    pBehavior->m_nDuration = m_nTravelTime;
     pBehavior->m_nElapsedTime = 0;
     pBehavior->m_nProjectileType = 1;
     pBehavior->m_fDistance = 0.0f;
@@ -913,7 +913,7 @@ void CSWCProjectile::SetBehaviorListDeflected()
     pBehavior->m_vStartPosition = vPosition;
     pBehavior->m_vTargetPosition = vPosition;
     pBehavior->m_nSpawnCount = 0;
-    pBehavior->m_nDuration = m_nDesiredPositionTimer;
+    pBehavior->m_nDuration = m_nTravelTime;
     pBehavior->m_nElapsedTime = 0;
     pBehavior->m_nProjectileType = 1;
     pBehavior->m_fDistance = 0.0f;
@@ -942,7 +942,7 @@ void CSWCProjectile::SetBehaviorListReflected()
     pBehavior->m_vStartPosition = vPosition;
     pBehavior->m_vTargetPosition = vPosition;
     pBehavior->m_nSpawnCount = 0;
-    pBehavior->m_nDuration = m_nDesiredPositionTimer;
+    pBehavior->m_nDuration = m_nTravelTime;
     pBehavior->m_nElapsedTime = 0;
     pBehavior->m_nProjectileType = 1;
 #ifdef _XBOX
@@ -986,7 +986,7 @@ void CSWCProjectile::SetBehaviorListLinkedBurstUp()
     pBehavior->m_nType = CProjectileBehavior::TYPE_LINKED_BURST_UP;
     pBehavior->m_vTargetPosition = vPosition;
     pBehavior->m_nSpawnCount = 0;
-    pBehavior->m_nDuration = m_nDesiredPositionTimer;
+    pBehavior->m_nDuration = m_nTravelTime;
     pBehavior->m_nElapsedTime = 0;
     pBehavior->m_nTargetId = m_nDesiredTargetId;
     pBehavior->m_nProjectileType = 0;
@@ -1016,8 +1016,8 @@ void CSWCProjectile::SetBehaviorListTest()
     pBehavior->m_nType = CProjectileBehavior::TYPE_BALLISTIC;
     pBehavior->m_vTargetPosition = m_vDesiredPosition;
     pBehavior->m_nSpawnCount = 0;
-    pBehavior->m_nDuration = m_nDesiredPositionTimer;
-    pBehavior->m_nElapsedTime = 6 * (unsigned int)m_nDesiredPositionTimer / 10;
+    pBehavior->m_nDuration = m_nTravelTime;
+    pBehavior->m_nElapsedTime = 6 * (unsigned int)m_nTravelTime / 10;
     pBehavior->m_nTargetId = m_nDesiredTargetId;
     pBehavior->m_nProjectileType = 0;
     pBehavior->m_fDistance = -1.0f;
@@ -1028,7 +1028,7 @@ void CSWCProjectile::SetBehaviorListTest()
     pBehavior->m_nType = 4;
     pBehavior->m_vTargetPosition = m_vDesiredPosition;
     pBehavior->m_nSpawnCount = 3;
-    pBehavior->m_nDuration = 6 * (unsigned int)m_nDesiredPositionTimer / 10;
+    pBehavior->m_nDuration = 6 * (unsigned int)m_nTravelTime / 10;
     pBehavior->m_nElapsedTime = 0;
     pBehavior->m_nTargetId = m_nDesiredTargetId;
     pBehavior->m_nProjectileType = 9;
@@ -1056,8 +1056,8 @@ CSWCProjectile::CSWCProjectile()
     m_bApplyImpactToTarget = TRUE;
     m_nProjectileDuration = 1;
     m_pSound = NULL;
-    m_nDesiredPositionTime = 0;
     m_nDesiredPositionTimer = 0;
+    m_nTravelTime = 0;
     g_pAppManager->GetClientExoApp()->GetGameObjectArray()->AddInternalObject(m_nId, this, 0);
     g_pAppManager->GetClientExoApp()->GetClientAIMaster()->AddObject(this);
     m_pCurrentBehavior = NULL;
@@ -1118,13 +1118,13 @@ void CSWCProjectile::SetBehaviorListTripleBallistic(BOOL bHit)
     }
     Vector vPosition1 = 0.8f * (vPosition - m_vPosition) + m_vPosition;
     Vector vGround1 = vPosition1;
-    int nDuration1 = (int)(0.6f * (unsigned int)m_nDesiredPositionTimer);
+    int nDuration1 = (int)(0.6f * (unsigned int)m_nTravelTime);
     Vector vPosition2 = 0.9f * (vPosition - m_vPosition) + m_vPosition;
     Vector vGround2 = vPosition2;
-    int nDuration2 = (int)(0.2f * (unsigned int)m_nDesiredPositionTimer);
+    int nDuration2 = (int)(0.2f * (unsigned int)m_nTravelTime);
     Vector vPosition3 = 0.95f * (vPosition - m_vPosition) + m_vPosition;
     Vector vGround3 = vPosition3;
-    int nDuration3 = (int)(0.1f * (unsigned int)m_nDesiredPositionTimer);
+    int nDuration3 = (int)(0.1f * (unsigned int)m_nTravelTime);
     Vector vGround4 = vPosition;
     if (pScene != NULL)
     {
@@ -1204,7 +1204,7 @@ void CSWCProjectile::SetBehaviorListTripleBallistic(BOOL bHit)
         pBehavior->m_fDistance = PROJECTILE_BEHAVIOR_DISTANCE_UNSET;
         pBehavior->m_nSoundRow = nSoundRow1;
         m_lstBehaviors.AddTail(pBehavior);
-        float fSpeed2 = magnitude(m_vPosition - m_vDesiredPosition) / (unsigned int)m_nDesiredPositionTimer;
+        float fSpeed2 = magnitude(m_vPosition - m_vDesiredPosition) / (unsigned int)m_nTravelTime;
         int nTime2 = (int)(magnitude(vGround1 - vGround2) / fSpeed2);
         pBehavior = new CProjectileBehavior;
         pBehavior->m_vStartPosition = vGround2;
@@ -1218,7 +1218,7 @@ void CSWCProjectile::SetBehaviorListTripleBallistic(BOOL bHit)
         pBehavior->m_fDistance = PROJECTILE_BEHAVIOR_DISTANCE_UNSET;
         pBehavior->m_nSoundRow = nSoundRow2;
         m_lstBehaviors.AddTail(pBehavior);
-        float fSpeed3 = magnitude(m_vPosition - m_vDesiredPosition) / (unsigned int)m_nDesiredPositionTimer;
+        float fSpeed3 = magnitude(m_vPosition - m_vDesiredPosition) / (unsigned int)m_nTravelTime;
         int nTime3 = (int)(magnitude(vGround2 - vGround3) / fSpeed3);
         pBehavior = new CProjectileBehavior;
         pBehavior->m_vStartPosition = vGround3;
@@ -1232,7 +1232,7 @@ void CSWCProjectile::SetBehaviorListTripleBallistic(BOOL bHit)
         pBehavior->m_fDistance = PROJECTILE_BEHAVIOR_DISTANCE_UNSET;
         pBehavior->m_nSoundRow = nSoundRow3;
         m_lstBehaviors.AddTail(pBehavior);
-        float fSpeed4 = magnitude(m_vPosition - m_vDesiredPosition) / (unsigned int)m_nDesiredPositionTimer;
+        float fSpeed4 = magnitude(m_vPosition - m_vDesiredPosition) / (unsigned int)m_nTravelTime;
         int nTime4 = (int)(magnitude(vGround2 - vGround3) / fSpeed4);
         pBehavior = new CProjectileBehavior;
         pBehavior->m_vStartPosition = vGround4;
@@ -1249,14 +1249,14 @@ void CSWCProjectile::SetBehaviorListTripleBallistic(BOOL bHit)
     }
     else
     {
-        float fSpeed = magnitude(m_vPosition - m_vDesiredPosition) / (unsigned int)m_nDesiredPositionTimer;
+        float fSpeed = magnitude(m_vPosition - m_vDesiredPosition) / (unsigned int)m_nTravelTime;
         int nTime = (int)(magnitude(m_vPosition - vPosition) / fSpeed);
         pBehavior = new CProjectileBehavior;
         pBehavior->m_vStartPosition = vPosition;
         pBehavior->m_nType = CProjectileBehavior::TYPE_BALLISTIC;
         pBehavior->m_vTargetPosition = vPosition;
         pBehavior->m_nSpawnCount = 0;
-        pBehavior->m_nDuration = m_nDesiredPositionTimer;
+        pBehavior->m_nDuration = m_nTravelTime;
         pBehavior->m_nElapsedTime = 0;
         pBehavior->m_nTargetId = OBJECT_INVALID;
         pBehavior->m_nProjectileType = 0;
@@ -1342,18 +1342,18 @@ void CSWCProjectile::SetBehaviorListBounce()
     }
     if (nCount == 1)
     {
-        nDurations[0] = m_nDesiredPositionTimer;
+        nDurations[0] = m_nTravelTime;
     }
     else if (nCount == 3)
     {
-        nDurations[2] = 2 * (unsigned int)m_nDesiredPositionTimer / 10;
-        nDurations[1] = 3 * (unsigned int)m_nDesiredPositionTimer / 10;
-        nDurations[0] = m_nDesiredPositionTimer - nDurations[2] - nDurations[1];
+        nDurations[2] = 2 * (unsigned int)m_nTravelTime / 10;
+        nDurations[1] = 3 * (unsigned int)m_nTravelTime / 10;
+        nDurations[0] = m_nTravelTime - nDurations[2] - nDurations[1];
     }
     else
     {
-        nDurations[1] = 3 * (unsigned int)m_nDesiredPositionTimer / 10;
-        nDurations[0] = m_nDesiredPositionTimer - nDurations[1];
+        nDurations[1] = 3 * (unsigned int)m_nTravelTime / 10;
+        nDurations[0] = m_nTravelTime - nDurations[1];
     }
     for (unsigned char n = 0; n < nCount; ++n)
     {
@@ -1403,7 +1403,7 @@ void CSWCProjectile::SetBehaviorListDoubleBallistic()
     pBehavior->m_nType = CProjectileBehavior::TYPE_BALLISTIC;
     pBehavior->m_vTargetPosition = vPosition;
     pBehavior->m_nSpawnCount = 0;
-    pBehavior->m_nDuration = m_nDesiredPositionTimer;
+    pBehavior->m_nDuration = m_nTravelTime;
     pBehavior->m_nElapsedTime = 0;
     pBehavior->m_nTargetId = m_nDesiredTargetId;
     pBehavior->m_nProjectileType = 0;
@@ -1446,7 +1446,7 @@ void CSWCProjectile::SetBehaviorListDoubleBallistic()
     }
 
     float fSpeed = magnitude(m_vPosition - m_vDesiredPosition) /
-                  (unsigned int)m_nDesiredPositionTimer * PROJECTILE_DOUBLE_BALLISTIC_RETURN_SPEED_SCALE;
+                  (unsigned int)m_nTravelTime * PROJECTILE_DOUBLE_BALLISTIC_RETURN_SPEED_SCALE;
     int nDuration = (int)(magnitude(m_vDesiredPosition - vPosition) / fSpeed);
     pBehavior = new CProjectileBehavior;
     pBehavior->m_vStartPosition = vPosition;
@@ -1648,7 +1648,7 @@ BOOL CSWCProjectile::UpdateCurrentBehavior()
         }
     } while (m_pCurrentBehavior->m_nType ==
                  CProjectileBehavior::TYPE_HIGH_BALLISTIC_TRANSITION ||
-             m_nTimeDelta >= m_nDesiredPositionTime);
+             m_nTimeDelta >= m_nDesiredPositionTimer);
 
     return TRUE;
 }
@@ -1701,20 +1701,20 @@ void CSWCProjectile::MoveProjectileToPosition()
             m_vDesiredPosition = m_pCurrentBehavior->m_vStartPosition;
     }
 
-    if (m_nTimeDelta >= m_nDesiredPositionTime)
+    if (m_nTimeDelta >= m_nDesiredPositionTimer)
     {
-        m_nTimeDelta -= m_nDesiredPositionTime;
-        m_nDesiredPositionTime = 0;
+        m_nTimeDelta -= m_nDesiredPositionTimer;
+        m_nDesiredPositionTimer = 0;
         SetPosition(m_vDesiredPosition);
         bCompleted = TRUE;
     }
-    if (m_nDesiredPositionTime - m_nTimeDelta <=
+    if (m_nDesiredPositionTimer - m_nTimeDelta <=
             (unsigned long)m_pCurrentBehavior->m_nElapsedTime || bCompleted)
     {
         if (!UpdateCurrentBehavior())
             return;
     }
-    m_nDesiredPositionTime -= m_nTimeDelta;
+    m_nDesiredPositionTimer -= m_nTimeDelta;
     if (m_pCurrentBehavior == NULL)
         return;
 
@@ -1760,9 +1760,9 @@ void CSWCProjectile::MoveProjectileToPosition()
         SetPosition(m_vDesiredPosition);
         if (m_pCurrentBehavior->m_fDistance >= 0.0f)
         {
-            unsigned long nRemaining = m_nDesiredPositionTime;
+            unsigned long nRemaining = m_nDesiredPositionTimer;
             UpdateCurrentBehavior();
-            m_nDesiredPositionTime += nRemaining;
+            m_nDesiredPositionTimer += nRemaining;
         }
         return;
     }
@@ -1773,9 +1773,9 @@ void CSWCProjectile::MoveProjectileToPosition()
         if (vDistance * vDistance <=
             m_pCurrentBehavior->m_fDistance * m_pCurrentBehavior->m_fDistance)
         {
-            unsigned long nRemaining = m_nDesiredPositionTime;
+            unsigned long nRemaining = m_nDesiredPositionTimer;
             UpdateCurrentBehavior();
-            m_nDesiredPositionTime += nRemaining;
+            m_nDesiredPositionTimer += nRemaining;
             return;
         }
     }
@@ -1814,10 +1814,10 @@ void CSWCProjectile::AIUpdate()
 
     if (m_bProjectileFinished == TRUE)
     {
-        unsigned long nRemaining = m_nDesiredPositionTime;
-        m_nDesiredPositionTime = 0;
+        unsigned long nRemaining = m_nDesiredPositionTimer;
+        m_nDesiredPositionTimer = 0;
         MoveProjectileToPosition();
-        m_nDesiredPositionTime = nRemaining;
+        m_nDesiredPositionTimer = nRemaining;
     }
     else
     {
@@ -1839,11 +1839,11 @@ void CSWCProjectile::AIUpdate()
                                     sin((Yaw(qCamera) - 90.0f) * DEG_TO_RAD), 0.0f);
                 SetOrientation(vOrientation);
             }
-            if (m_nTimeDelta >= m_nDesiredPositionTime)
-                m_nDesiredPositionTime = 0;
+            if (m_nTimeDelta >= m_nDesiredPositionTimer)
+                m_nDesiredPositionTimer = 0;
             else
-                m_nDesiredPositionTime -= m_nTimeDelta;
-            if (m_nDesiredPositionTime == 0)
+                m_nDesiredPositionTimer -= m_nTimeDelta;
+            if (m_nDesiredPositionTimer == 0)
             {
                 AttachToScene(NULL);
                 delete m_pSound;
@@ -1876,7 +1876,7 @@ void CSWCProjectile::AIUpdate()
                     }
                 }
             }
-            if (m_nDesiredPositionTime <= PROJECTILE_IMPACT_REACTION_TIME &&
+            if (m_nDesiredPositionTimer <= PROJECTILE_IMPACT_REACTION_TIME &&
                 m_nProjectileType >= PROJECTILE_PATH_TYPE_PARRIED &&
                 !m_bImpactAnimationStarted)
             {
@@ -1903,7 +1903,7 @@ void CSWCProjectile::AIUpdate()
                 }
             }
             m_bImpactSoundStarted = TRUE;
-            if (m_nDesiredPositionTime == 0)
+            if (m_nDesiredPositionTimer == 0)
             {
                 SetAnimation(PROJECTILE_ANIMATION_IMPACT);
                 m_bProjectileFinished = TRUE;
@@ -1998,11 +1998,11 @@ void CSWCProjectile::AIUpdate()
                             m_bSpawnCombatVisualOnImpact = 0;
                         }
                     }
-                    m_nDesiredPositionTime = m_nProjectileDuration;
+                    m_nDesiredPositionTimer = m_nProjectileDuration;
                 }
                 else
                 {
-                    m_nDesiredPositionTime = 0;
+                    m_nDesiredPositionTimer = 0;
                 }
             }
         }
@@ -2017,7 +2017,7 @@ void CSWCProjectile::MoveProjectileToFinalVelocity()
     Vector vDirection;
     Vector vPosition;
     vDirection = m_vDesiredPosition - m_vPosition;
-    float fTime = m_nDesiredPositionTime / 1000.0f;
+    float fTime = m_nDesiredPositionTimer / 1000.0f;
     m_vVelocity = (2.0f / fTime) * vDirection - m_vAcceleration;
     vPosition = m_vPosition + (m_nTimeDelta / 1000.0f) * m_vVelocity;
 

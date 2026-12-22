@@ -415,9 +415,9 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     }
     else
     {
-        m_aSteps[0].SetEnabledFlag(0);
-        m_aHilights[0].SetEnabledFlag(0);
-        m_aNumbers[0].SetEnabledFlag(0);
+        m_aSteps[0].SetVisible(0);
+        m_aHilights[0].SetVisible(0);
+        m_aNumbers[0].SetVisible(0);
         m_anStateUsed[0] = 0;
     }
 
@@ -436,9 +436,9 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     }
     else
     {
-        m_aSteps[1].SetEnabledFlag(0);
-        m_aHilights[1].SetEnabledFlag(0);
-        m_aNumbers[1].SetEnabledFlag(0);
+        m_aSteps[1].SetVisible(0);
+        m_aHilights[1].SetVisible(0);
+        m_aNumbers[1].SetVisible(0);
         m_anStateUsed[1] = 0;
     }
 
@@ -457,9 +457,9 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     }
     else
     {
-        m_aSteps[2].SetEnabledFlag(0);
-        m_aHilights[2].SetEnabledFlag(0);
-        m_aNumbers[2].SetEnabledFlag(0);
+        m_aSteps[2].SetVisible(0);
+        m_aHilights[2].SetVisible(0);
+        m_aNumbers[2].SetVisible(0);
         m_anStateUsed[2] = 0;
 
         CExoArrayList<unsigned long> lstGrantedFeats;
@@ -483,9 +483,9 @@ CSWGuiLevelUpPanel::CSWGuiLevelUpPanel(CSWGuiManager* pManager,
     }
     else
     {
-        m_aSteps[3].SetEnabledFlag(0);
-        m_aHilights[3].SetEnabledFlag(0);
-        m_aNumbers[3].SetEnabledFlag(0);
+        m_aSteps[3].SetVisible(0);
+        m_aHilights[3].SetVisible(0);
+        m_aNumbers[3].SetVisible(0);
         m_anStateUsed[3] = 0;
         CExoArrayList<unsigned long> lstGrantedPowers;
         m_pCreature->GetStats()->AddGrantedPowers(&lstGrantedPowers);
@@ -527,7 +527,7 @@ void CSWGuiLevelUpPanel::OnPanelAdded()
     {
         m_btnBack.SetEnabled(0);
         m_btnBack.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
-        m_btnCancel.m_bEnabled = 0;
+        m_btnCancel.m_bVisible = 0;
     }
     CSWGuiPanel::OnPanelAdded();
 #endif

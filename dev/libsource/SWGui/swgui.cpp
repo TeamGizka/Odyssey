@@ -1584,7 +1584,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
             if (pCurrent->GetIsSelectable() != 0 &&
                 m_pMouseOverControl->m_bFocusable
 #ifndef _XBOX
-                && m_pMouseOverControl->m_bHilightOnOver
+                && m_pMouseOverControl->m_bEnabled
 #endif
                 )
             {
@@ -1604,7 +1604,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
                 {
                     if (pSelectable->m_bFocusable
 #ifndef _XBOX
-                        && pSelectable->m_bHilightOnOver
+                        && pSelectable->m_bEnabled
 #endif
                         )
                     {
@@ -1615,7 +1615,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
                     }
                     else if (!pSelectable->m_bFocusable
 #ifndef _XBOX
-                             && pSelectable->m_bHilightOnOver
+                             && pSelectable->m_bEnabled
 #endif
                              )
                     {
@@ -1636,7 +1636,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
             m_pMouseOverControl->HandleMouseOver(1);
 #ifndef _XBOX
             if (m_pMouseOverControl->m_bFocusable &&
-                m_pMouseOverControl->m_bHilightOnOver)
+                m_pMouseOverControl->m_bEnabled)
             {
                 bHilighted = 1;
             }
@@ -1654,7 +1654,7 @@ void CSWGuiManager::HandleMouseMove(int nX, int nY)  // PC 0x0040CAB0 GOG 0x0040
             {
                 pWalk->HandleMouseOver(1);
 #ifndef _XBOX
-                if (pWalk->m_bFocusable && pWalk->m_bHilightOnOver)
+                if (pWalk->m_bFocusable && pWalk->m_bEnabled)
                 {
                     bHilighted = true;
                 }
@@ -2060,7 +2060,7 @@ void CSWGuiPanel::Draw(float fElapsed)  // PC 0x0040B9B0 GOG 0x0040B970 Xbox 0x0
         {
             CSWGuiControl* pControl = m_lControls.element[i];
 
-            if (pControl != NULL && pControl->m_bEnabled)
+            if (pControl != NULL && pControl->m_bVisible)
             {
                 pControl->Draw(fElapsed);
             }
@@ -2086,7 +2086,7 @@ void CSWGuiPanel::OnPanelAdded()
             if (m_lControls.element[i] == pOver)
             {
 #ifndef _XBOX
-                if (pOver->m_bHilightOnOver)
+                if (pOver->m_bEnabled)
                 {
                     GetManager()->m_pMouseOverControl = pOver;
                     pOver->HandleMouseOver(1);

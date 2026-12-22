@@ -257,14 +257,14 @@ public:
     void AddChildControl(CSWGuiControl* pChild);
     int GetIsChild(CSWGuiControl* pControl);
 
-    void SetEnabledFlag(int bEnabled)
-    {
-        m_bEnabled = bEnabled;
-    }
 
+    void SetVisible(int bVisible)
+    {
+        m_bVisible = bVisible;
+    }
     void SetShown(int bShown)
     {
-        m_bEnabled = bShown;
+        m_bVisible = bShown;
     }
 
     void HideToolTip();
@@ -312,10 +312,10 @@ public:
     CSWGuiObject* m_pOwner;
     CExoArrayList<CSWGuiControlEvent> m_lEvents;
     unsigned long m_bActive : 1;
-    unsigned long m_bEnabled : 1;
+    unsigned long m_bVisible : 1;
     unsigned long m_bFocusable : 1;
 #ifndef _XBOX
-    unsigned long m_bHilightOnOver : 1;
+    unsigned long m_bEnabled : 1;
 #endif
 
 #ifndef _XBOX

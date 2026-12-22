@@ -36,7 +36,7 @@ void CSWGuiSkillsCharGen::HandleCancelButton()
                 m_pCreature->m_pStats->SetSkillRankBase(i, 0);
                 if ((unsigned short)i < g_pRules->m_nNumSkills)
                 {
-                    m_pCreature->m_pStats->SkillRankBase(i) = 0;
+                    m_pCreature->m_pStats->SkillRank(i) = 0;
                 }
             }
             m_pCreature->m_pStats->m_nSkillPoints = 0;
@@ -102,19 +102,19 @@ void CSWGuiSkillsCharGen::OnMinusButton()
 #else
     CSWGuiControl* pPlusButton = &m_btnPlus[m_nSelected];
 #endif
-    pPlusButton->m_bEnabled = 1;
+    pPlusButton->m_bVisible = 1;
     pStats = m_pCreature->m_pStats;
     if (pStats->GetSkillRank((unsigned short)m_nSelected) ==
         m_aStartRank[m_nSelected])
     {
 #ifdef _XBOX
         CSWGuiControl* pMinusButton = &m_lblMinus[m_nSelected];
-        pMinusButton->m_bEnabled = 0;
+        pMinusButton->m_bVisible = 0;
     }
     HilightArrow(&m_lblMinus[m_nSelected]);
 #else
         CSWGuiControl* pMinusButton = &m_btnMinus[m_nSelected];
-        pMinusButton->m_bEnabled = 0;
+        pMinusButton->m_bVisible = 0;
         m_btnMinus[m_nSelected].SetActive(0);
     }
 #endif
@@ -219,19 +219,19 @@ void CSWGuiSkillsCharGen::OnPlusButton()
     m_lblRemainingSelections.m_cText.m_cParams.SetText(sRemaining);
     OnEnterPointsButton(&m_btnPoints[m_nSelected]);
 #ifdef _XBOX
-    m_lblMinus[m_nSelected].SetEnabledFlag(1);
+    m_lblMinus[m_nSelected].SetVisible(1);
     if (m_pCreature->GetStats()->GetSkillRank((unsigned short)m_nSelected) ==
         nMaxRank)
     {
-        m_lblPlus[m_nSelected].SetEnabledFlag(0);
+        m_lblPlus[m_nSelected].SetVisible(0);
     }
     HilightArrow(&m_lblPlus[m_nSelected]);
 #else
-    m_btnMinus[m_nSelected].SetEnabledFlag(1);
+    m_btnMinus[m_nSelected].SetVisible(1);
     if (m_pCreature->GetStats()->GetSkillRank((unsigned short)m_nSelected) ==
         nMaxRank)
     {
-        m_btnPlus[m_nSelected].SetEnabledFlag(0);
+        m_btnPlus[m_nSelected].SetVisible(0);
         m_btnPlus[m_nSelected].SetActive(0);
     }
 #endif
@@ -427,28 +427,28 @@ void CSWGuiSkillsCharGen::OnRecommendButton()
 #ifdef _XBOX
         if (m_bLevelUp != 0)
         {
-            m_lblMinus[i].SetEnabledFlag(
+            m_lblMinus[i].SetVisible(
                 m_pCreature->GetStats()->GetSkillRank(i) != m_aStartRank[i]);
         }
         else
         {
-            m_lblMinus[i].SetEnabledFlag(
+            m_lblMinus[i].SetVisible(
                 m_pCreature->GetStats()->GetSkillRank(i) != 0);
         }
-        m_lblPlus[i].SetEnabledFlag(
+        m_lblPlus[i].SetVisible(
             m_pCreature->GetStats()->GetSkillRank(i) != nMaxRank);
 #else
         if (m_bLevelUp != 0)
         {
-            m_btnMinus[i].SetEnabledFlag(
+            m_btnMinus[i].SetVisible(
                 m_pCreature->GetStats()->GetSkillRank(i) != m_aStartRank[i]);
         }
         else
         {
-            m_btnMinus[i].SetEnabledFlag(
+            m_btnMinus[i].SetVisible(
                 m_pCreature->GetStats()->GetSkillRank(i) != 0);
         }
-        m_btnPlus[i].SetEnabledFlag(
+        m_btnPlus[i].SetVisible(
             m_pCreature->GetStats()->GetSkillRank(i) != nMaxRank);
 #endif
         if (!m_bAllSkills)
@@ -468,9 +468,9 @@ void CSWGuiSkillsCharGen::OnRecommendButton()
                 m_btnPoints[i].m_cText.m_cParams.SetColor(
                     CGuiInGame::DISABLED_TEXT);
 #ifdef _XBOX
-                m_lblPlus[i].SetEnabledFlag(0);
+                m_lblPlus[i].SetVisible(0);
 #else
-                m_btnPlus[i].SetEnabledFlag(0);
+                m_btnPlus[i].SetVisible(0);
 #endif
             }
         }
@@ -679,7 +679,7 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
             CSWCLevelUpStats* pStats = m_pCreature->GetStats();
             if ((unsigned short)i < g_pRules->m_nNumSkills)
             {
-                pStats->SkillRankBase(i) = 0;
+                pStats->SkillRank(i) = 0;
             }
         }
         m_aStartRank[i] = m_pCreature->GetStats()->GetSkillRank(i);
@@ -688,7 +688,7 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
             pPointsText->SetText(sRank);
         }
 #ifdef _XBOX
-        m_lblMinus[i].SetEnabledFlag(0);
+        m_lblMinus[i].SetVisible(0);
         m_lblMinus[i].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_TEXT;
 #endif
         int nMaxRank = GetCreature()->GetStats()->GetLevel() + CSWCLevelUpStats::SKILL_RANK_LEVEL_BONUS;
@@ -699,20 +699,20 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
 #ifdef _XBOX
         if (m_pCreature->GetStats()->GetSkillRank(i) == nMaxRank)
         {
-            m_lblPlus[i].SetEnabledFlag(0);
+            m_lblPlus[i].SetVisible(0);
         }
         m_lblPlus[i].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_TEXT;
 #else
         if (m_bLevelUp)
         {
             int nRank = m_pCreature->GetStats()->GetSkillRank(i);
-            m_btnMinus[i].SetEnabledFlag(nRank != m_aStartRank[i]);
+            m_btnMinus[i].SetVisible(nRank != m_aStartRank[i]);
         }
         else
         {
-            m_btnMinus[i].SetEnabledFlag(m_pCreature->GetStats()->GetSkillRank(i) != 0);
+            m_btnMinus[i].SetVisible(m_pCreature->GetStats()->GetSkillRank(i) != 0);
         }
-        m_btnPlus[i].SetEnabledFlag(m_pCreature->GetStats()->GetSkillRank(i) != nMaxRank);
+        m_btnPlus[i].SetVisible(m_pCreature->GetStats()->GetSkillRank(i) != nMaxRank);
         m_btnMinus[i].SetFocusable(0);
         m_btnPlus[i].SetFocusable(0);
         m_btnMinus[i].AddEvent(GUIEVENT_ACTIVATE, this,
@@ -735,9 +735,9 @@ CSWGuiSkillsCharGen::CSWGuiSkillsCharGen(CSWGuiManager* pManager,
                 pSkillText->SetColor(CGuiInGame::DISABLED_TEXT);
                 pPointsText->SetColor(CGuiInGame::DISABLED_TEXT);
 #ifdef _XBOX
-                m_lblPlus[i].SetEnabledFlag(0);
+                m_lblPlus[i].SetVisible(0);
 #else
-                m_btnPlus[i].SetEnabledFlag(0);
+                m_btnPlus[i].SetVisible(0);
 #endif
             }
         }
@@ -778,7 +778,7 @@ void CSWGuiSkillsCharGen::SetDescription(const CExoString& sDescription)
     m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
     m_lbDescription.SetSelectedControl(&m_lblDescription, 0);
 #ifdef _XBOX
-    m_lblRanalog.SetEnabledFlag(m_lbDescription.IsOversized());
+    m_lblRanalog.SetVisible(m_lbDescription.IsOversized());
 #endif
 }
 // PC 0x00765EC0 GOG 0x00765EB0 Xbox 0x00140760

@@ -745,11 +745,11 @@ void CSWGuiContainer::SetItemRows(int nTopItem, int nSelectedItem)  // Xbox 0x00
             cRow.AddEvent(GUIEVENT_ACTIVATE, this,
                           (CSWGuiHandler)&CSWGuiContainer::GiveItem);
         }
-        cRow.m_bEnabled = 1;
+        cRow.m_bVisible = 1;
     }
     for (nRow = nRows; nRow < NUM_ITEM_ROWS; nRow++)
     {
-        m_aItemRows[nRow].m_bEnabled = 0;
+        m_aItemRows[nRow].m_bVisible = 0;
     }
     if (m_nGiveModeFlags & GIVE_MODE_ACTIVE)
     {
@@ -3609,7 +3609,7 @@ void CSWGuiInGameEquip::OnItemSelected(CSWGuiControl* pControl)
 {
     if (pControl->m_bSelected)
     {
-        if (!m_lbDesc.m_bEnabled)
+        if (!m_lbDesc.m_bVisible)
         {
             pControl->SetActive(0);
             return;
@@ -3655,7 +3655,7 @@ void CSWGuiInGameEquip::OnItemSelected(CSWGuiControl* pControl)
         }
 
 #ifndef _XBOX
-        if (m_lbItems.m_bHilightOnOver && m_pCreature != NULL &&
+        if (m_lbItems.m_bEnabled && m_pCreature != NULL &&
             m_pCreature->GetServerCreature() != 0)
         {
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);

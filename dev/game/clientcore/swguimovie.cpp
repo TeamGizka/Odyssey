@@ -87,8 +87,8 @@ CSWGuiTitleMovies::CSWGuiTitleMovies(CSWGuiManager* pManager)  // PC 0x0074BE70 
     InitControl(m_lblUnlockedValue, "LBL_UNLOCKED_VALUE", 1);
 #endif
     StopLoadFromLayout();
-    m_lblUnlocked.SetEnabledFlag(1);
-    m_lblUnlockedValue.SetEnabledFlag(1);
+    m_lblUnlocked.SetVisible(1);
+    m_lblUnlockedValue.SetVisible(1);
 
     CSWGuiButton* pProto = m_lbxMovies.m_pProtoItem->AsButton();
     if (pProto != NULL)

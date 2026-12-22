@@ -723,7 +723,7 @@ int CClientOptions::SetDefaultGraphicsOptions()
     m_fGammaMax = 2.0f;
     m_nShadows = 1;
     m_nGrass = 1;
-    m_nTexturePack = 1;
+    m_nScreenRes = 1;
     return 1;
 }
 // PC 0x0066D710 GOG 0x0066D4B0

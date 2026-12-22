@@ -201,7 +201,7 @@ void CSWGuiStore::OnControlEntered(CSWGuiControl* pControl)
 #ifdef _XBOX
     BOOL bSelling = m_bBuying == FALSE;
 #else
-    BOOL bSelling = m_lbxInventoryItems.m_bEnabled;
+    BOOL bSelling = m_lbxInventoryItems.m_bVisible;
 #endif
     if (pControl->m_bSelected != 0)
     {
@@ -577,7 +577,7 @@ void CSWGuiStore::SetDescription(CExoString const& sDescription)
     pLabel = &m_lblDescription;
     pListBox->AddControls(&pLabel, 1, 0, 0, 0);
     pListBox->SetSelectedControl(&m_lblDescription, 0);
-    m_lblRanalog.m_bEnabled =
+    m_lblRanalog.m_bVisible =
         pListBox->m_nContentHeight + pListBox->m_nPadding >
             pListBox->m_cItemExtent.m_nHeight &&
         pListBox->m_lItems.num > 0 && !pListBox->m_bHideScrollIcon;
@@ -598,8 +598,8 @@ void CSWGuiStore::ShowSellGUI()
     CSWGuiListBox* pActiveList;
 
     pActiveList = &m_lbxInventoryItems;
-    pActiveList->m_bEnabled = 1;
-    m_lbxShopItems.m_bEnabled = 0;
+    pActiveList->m_bVisible = 1;
+    m_lbxShopItems.m_bVisible = 0;
     m_lblAccept.m_cText.m_cParams.SetStrRef(125553);
 #ifndef _XBOX
     m_btnAccept.m_cText.m_cParams.SetStrRef(125553);
@@ -752,7 +752,7 @@ CSWGuiStore::CSWGuiStore(CSWGuiManager* pManager)
     CSWGuiListBox* pInventoryItems = &m_lbxInventoryItems;
     pInventoryItems->m_bShowScrollBar = 1;
     SetActiveControl(pStoreItems, 0);
-    pInventoryItems->m_bEnabled = 0;
+    pInventoryItems->m_bVisible = 0;
 
     m_nPendingAction = 0;
     m_nSelectedEntry = 0;
@@ -973,7 +973,7 @@ void CSWGuiStore::PopulateInventoryItemListBox()
         nItemClass = nNextItemClass;
     }
     m_lbxInventoryItems.AddControls(lControls, 0, 1, 0);
-    if (m_lbxInventoryItems.m_bEnabled != 0)
+    if (m_lbxInventoryItems.m_bVisible != 0)
     {
         if (lControls.num > 0)
         {
@@ -1190,7 +1190,7 @@ void CSWGuiStore::PopulateStoreItemListBox()
     }
 
     m_lbxShopItems.AddControls(lControls, 0, 1, 0);
-    if (m_lbxShopItems.m_bEnabled != 0)
+    if (m_lbxShopItems.m_bVisible != 0)
     {
         if (lControls.num > 0)
         {
@@ -1282,8 +1282,8 @@ void CSWGuiStore::ShowBuyGUI()
     PopulateStoreItemListBox();
 #else
     pActiveList = &m_lbxShopItems;
-    m_lbxInventoryItems.m_bEnabled = 0;
-    pActiveList->m_bEnabled = 1;
+    m_lbxInventoryItems.m_bVisible = 0;
+    pActiveList->m_bVisible = 1;
     m_lblAccept.m_cText.m_cParams.SetStrRef(125552);
 #ifndef _XBOX
     m_btnAccept.m_cText.m_cParams.SetStrRef(125552);
@@ -1331,7 +1331,7 @@ void CSWGuiStore::OnControlXButton(CSWGuiControl* pControl)  // PC 0x00722D80 GO
         pStore = pServer->GetStoreByGameObjectID(m_nStoreId);
         if (pStore != 0 && pStore->m_nBuySellFlag == CSWSStore::BuySellFlagBoth)
         {
-            if (m_lbxShopItems.m_bEnabled)
+            if (m_lbxShopItems.m_bVisible)
                 ShowSellGUI();
             else
                 ShowBuyGUI();
@@ -1352,26 +1352,26 @@ void CSWGuiStore::InitializeStoreType()
         switch (pStore->m_nBuySellFlag)
         {
         case CSWSStore::BuySellFlagBuy:
-            m_lblX.SetEnabledFlag(0);
-            m_lblExamine.SetEnabledFlag(0);
+            m_lblX.SetVisible(0);
+            m_lblExamine.SetVisible(0);
 #ifndef _XBOX
-            m_btnExamine.SetEnabledFlag(0);
+            m_btnExamine.SetVisible(0);
 #endif
             ShowBuyGUI();
             return;
         case CSWSStore::BuySellFlagSell:
-            m_lblX.SetEnabledFlag(0);
-            m_lblExamine.SetEnabledFlag(0);
+            m_lblX.SetVisible(0);
+            m_lblExamine.SetVisible(0);
 #ifndef _XBOX
-            m_btnExamine.SetEnabledFlag(0);
+            m_btnExamine.SetVisible(0);
 #endif
             ShowSellGUI();
             return;
         case CSWSStore::BuySellFlagBoth:
-            m_lblX.SetEnabledFlag(1);
-            m_lblExamine.SetEnabledFlag(1);
+            m_lblX.SetVisible(1);
+            m_lblExamine.SetVisible(1);
 #ifndef _XBOX
-            m_btnExamine.SetEnabledFlag(1);
+            m_btnExamine.SetVisible(1);
 #endif
             ShowBuyGUI();
             return;
@@ -1440,11 +1440,11 @@ void CSWGuiStore::SetItemRows(int nTopItem, int nSelectedItem)
         ItemListEntry& cEntry = GetItemEntries()[nTopItem + nRow];
         m_aItemRows[nRow].SetItem(cEntry.m_oidItem, 0, cEntry.m_nCharacter);
         m_aItemRows[nRow].AddEvent(CSWGuiControl::EVENT_SELECT, this, cEntry.m_pHandler);
-        m_aItemRows[nRow].m_bEnabled = 1;
+        m_aItemRows[nRow].m_bVisible = 1;
     }
     for (nRow = nRows; nRow < NUM_ITEM_ROWS; nRow++)
     {
-        m_aItemRows[nRow].m_bEnabled = 0;
+        m_aItemRows[nRow].m_bVisible = 0;
     }
     if (GetNumItemEntries() > 0)
     {

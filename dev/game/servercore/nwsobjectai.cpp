@@ -2734,7 +2734,7 @@ void CSWSObject::RunActions(unsigned long nDay, unsigned long nTime,
             AsSWSCreature()->m_oidAttemptedAttackTarget;
             AsSWSCreature()->m_oidAttemptedMovementTarget;
             AsSWSCreature()->m_oidSpellTarget;
-            AsSWSCreature()->m_nCombatMode;
+            AsSWSCreature()->m_nAttackAction;
             AsSWSCreature()->m_nLastAttackAction;
             AsSWSCreature()->m_nAnimation;
             AsSWSCreature()->m_nAnimationState;

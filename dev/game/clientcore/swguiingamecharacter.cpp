@@ -192,9 +192,9 @@ void CSWGuiInGameCharacter::OnPanelAdded()
 {
 #ifdef _XBOX
     SetStats();
-    m_lblBlack.SetEnabledFlag(
+    m_lblBlack.SetVisible(
         g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters() > 1);
-    m_lblChangeChar.SetEnabledFlag(
+    m_lblChangeChar.SetVisible(
         g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters() > 1);
 #else
     SetStats();
@@ -309,15 +309,15 @@ void CSWGuiInGameCharacter::SetStats()
         }
         sHitPoints.Format("%d/%d", nForcePoints, nMaxForcePoints);
         m_lblForceStat.m_cText.m_cParams.SetText(sHitPoints);
-        m_lblForce.SetEnabledFlag(1);
-        m_lblForceStat.SetEnabledFlag(1);
+        m_lblForce.SetVisible(1);
+        m_lblForceStat.SetVisible(1);
         SetLabelBonusPenaltyColour(m_lblForceStat,
                                    pStats->m_nForcePointBonus);
     }
     else
     {
-        m_lblForce.SetEnabledFlag(0);
-        m_lblForceStat.SetEnabledFlag(0);
+        m_lblForce.SetVisible(0);
+        m_lblForceStat.SetVisible(0);
     }
     int nBase = pServerStats->m_nStrengthBase;
     int nStat = pServerStats->GetSTRStat();
@@ -392,19 +392,19 @@ void CSWGuiInGameCharacter::SetStats()
         pServerStats->GetExperience());
     m_lblNeededXP.m_cText.m_cParams.SetText(
         pServerStats->GetExpNeededForLevelUp());
-    m_lblNeededXP.SetEnabledFlag(pServerStats->GetExpNeededForLevelUp() != -1);
-    m_lblNextLevel.SetEnabledFlag(pServerStats->GetExpNeededForLevelUp() != -1);
+    m_lblNeededXP.SetVisible(pServerStats->GetExpNeededForLevelUp() != -1);
+    m_lblNextLevel.SetVisible(pServerStats->GetExpNeededForLevelUp() != -1);
 #ifdef _XBOX
     BOOL bCanLevelUp = pServerStats->CanLevelUp();
-    m_lblALevelUp.SetEnabledFlag(bCanLevelUp);
-    m_lblA.SetEnabledFlag(bCanLevelUp);
-    m_alblBar[6].SetEnabledFlag(bCanLevelUp);
-    m_lblAuto.SetEnabledFlag(bCanLevelUp);
-    m_lblY.SetEnabledFlag(bCanLevelUp);
+    m_lblALevelUp.SetVisible(bCanLevelUp);
+    m_lblA.SetVisible(bCanLevelUp);
+    m_alblBar[6].SetVisible(bCanLevelUp);
+    m_lblAuto.SetVisible(bCanLevelUp);
+    m_lblY.SetVisible(bCanLevelUp);
 #else
     BOOL bCanLevelUp = pServerStats->CanLevelUp();
-    m_btnLevelUp.SetEnabledFlag(bCanLevelUp);
-    m_btnAuto.SetEnabledFlag(bCanLevelUp);
+    m_btnLevelUp.SetVisible(bCanLevelUp);
+    m_btnAuto.SetVisible(bCanLevelUp);
 #endif
     if (m_pShownCreature != pCreature ||
         m_nShownAlignment != pServerStats->m_nGoodEvilAlignment)
@@ -452,14 +452,14 @@ void CSWGuiInGameCharacter::SetStats()
                 nMasteryStrRef = STRREF_LIGHT_MASTERY_WIS;
                 break;
             default:
-                m_lblForceMastery.SetEnabledFlag(0);
+                m_lblForceMastery.SetVisible(0);
 #ifdef _XBOX
                 goto MasteryDone;
 #else
                 return;
 #endif
             }
-            m_lblForceMastery.SetEnabledFlag(1);
+            m_lblForceMastery.SetVisible(1);
             m_lblForceMastery.m_cText.m_cParams.SetStrRef(nMasteryStrRef);
         }
         else if (pServerCreature->HasEffect(CSWSEffectListHandler::EFFECT_PUREEVILPOWERS))
@@ -482,19 +482,19 @@ void CSWGuiInGameCharacter::SetStats()
                 nMasteryStrRef = STRREF_DARK_MASTERY_FORCE_POINTS;
                 break;
             default:
-                m_lblForceMastery.SetEnabledFlag(0);
+                m_lblForceMastery.SetVisible(0);
 #ifdef _XBOX
                 goto MasteryDone;
 #else
                 return;
 #endif
             }
-            m_lblForceMastery.SetEnabledFlag(1);
+            m_lblForceMastery.SetVisible(1);
             m_lblForceMastery.m_cText.m_cParams.SetStrRef(nMasteryStrRef);
         }
         else
         {
-            m_lblForceMastery.SetEnabledFlag(0);
+            m_lblForceMastery.SetVisible(0);
         }
 #ifdef _XBOX
 MasteryDone:

@@ -47,7 +47,7 @@ CSWGuiActivatedButton::CSWGuiActivatedButton()
 {
     m_fFlashTimer = -1.0f;
 #ifndef _XBOX
-    m_bHilightOnOver = 1;
+    m_bEnabled = 1;
 #else
     m_bActivated = TRUE;
 #endif
@@ -273,7 +273,7 @@ void CSWGuiActivatedButton::Draw(float fElapsed)
         if (fTime < 0.0f)
         {
 #ifndef _XBOX
-            if (m_bHilightOnOver)
+            if (m_bEnabled)
             {
                 vColor = CGuiInGame::COLOR_PAZAAK_GOLD;
             }
@@ -323,12 +323,12 @@ void CSWGuiActivatedButton::SetEnabled(BOOL bEnabled)  // PC 0x006D3160 GOG 0x00
     if (m_fFlashTimer < 0.0f)
     {
         Vector* pColor = &CGuiInGame::COLOR_PAZAAK_GOLD;
-        if (!m_bHilightOnOver)
+        if (!m_bEnabled)
         {
             pColor = &CGuiInGame::DISABLED_TEXT;
         }
         m_cText.m_cParams.SetColor(*pColor);
-        BOOL bHilight = m_bHilightOnOver;
+        BOOL bHilight = m_bEnabled;
         m_cBorder.m_cParams.m_vColor =
             bHilight ? CGuiInGame::COLOR_PAZAAK_GOLD : CGuiInGame::DISABLED_TEXT;
         SetActive(bHilight && this == g_pGuiMan->m_pMouseOverControl);

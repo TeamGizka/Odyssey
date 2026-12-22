@@ -110,16 +110,16 @@ public:
     CExoArrayList<CSWSStats_SpellLikeAbility>* m_pSpellLikeAbilityList;
 };
 
-class CLastUpdateObjectRecord
+class CSWSPlayerLUOQuickbarItemButton
 {
 public:
 
     enum { NUM_RECORDS = 36, UNSET_VALUE = 255 };
 
-    unsigned long m_oidObject;
-    unsigned char m_nUnknown4;
-    int m_nUnknown8;
-    unsigned short m_nUnknownC;
+    unsigned long m_oidItem;
+    unsigned char m_nObjectType;
+    int m_nINTParam1;
+    unsigned short m_nUseCount;
 };
 
 class CLastUpdateObject
@@ -162,8 +162,8 @@ public:
 
     unsigned char m_nPlayerPathNumber;
 
-    unsigned short m_nAIStateFlags;
-    unsigned char m_nAIState;
+    unsigned short m_nAIState;
+    unsigned char m_nAIStateAction;
     unsigned short m_nActivity;
     BOOL m_bCombatState;
     unsigned char m_nStealthMode;
@@ -239,7 +239,7 @@ public:
     BOOL m_bDeleteNoFade;
     BOOL m_bKeepCorpse;
     unsigned long m_nFadeOutTime;
-    CLastUpdateObjectRecord m_aRecords[CLastUpdateObjectRecord::NUM_RECORDS];
+    CSWSPlayerLUOQuickbarItemButton m_aQuickbarButton[CSWSPlayerLUOQuickbarItemButton::NUM_RECORDS];
 };
 
 class CLastUpdatePartyObject
@@ -249,8 +249,8 @@ public:
     unsigned short m_nPortraitId;
     BOOL m_bUpdated;
     unsigned long m_oidObject;
-    unsigned short m_nAIStateFlags;
-    unsigned char m_nAIState;
+    unsigned short m_nAIState;
+    unsigned char m_nAIStateAction;
     unsigned short m_nActivity;
     unsigned long m_oidAITarget;
     unsigned short m_nCurrentHitPoints;

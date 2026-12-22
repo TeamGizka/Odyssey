@@ -571,7 +571,7 @@ CSWSCreature::CSWSCreature(unsigned long oidCreature, BOOL bCharacterObject)
     m_fClientPathTime = 1.0f;
     m_fMovementRateFactor = 1.0f;
 #ifndef _XBOX
-    m_nAIStateFlags = AI_STATE_ALL;
+    m_nAIState = AI_STATE_ALL;
 #endif
     m_nActivity = 0;
     m_nActivitiesLocked = 0;
@@ -579,7 +579,7 @@ CSWSCreature::CSWSCreature(unsigned long oidCreature, BOOL bCharacterObject)
     m_bLightsaberThrow = FALSE;
     m_bDriveMode = FALSE;
 #ifdef _XBOX
-    m_nAIStateFlags = AI_STATE_ALL;
+    m_nAIState = AI_STATE_ALL;
 #endif
     m_bDebilitated = 0;
     m_nLastMineCheckCalendarDay = 0;
@@ -590,7 +590,7 @@ CSWSCreature::CSWSCreature(unsigned long oidCreature, BOOL bCharacterObject)
     m_nDetectMode = 0;
     m_nStealthMode = 0;
     m_nSilentMove = 0;
-    m_nActiveCombatMode = 0;
+    m_nCombatMode = 0;
     m_nDesiredCombatMode = 0;
     m_nCombatStateTimer = 0;
     m_bCombatStateHeld = FALSE;
@@ -603,7 +603,7 @@ CSWSCreature::CSWSCreature(unsigned long oidCreature, BOOL bCharacterObject)
     m_bDesiredAreaUpdateComplete = TRUE;
     m_bCreationScriptFired = FALSE;
     m_nAITargetPriority = 0;
-    m_nAIState = 0;
+    m_nAIStateAction = 0;
 #ifdef _XBOX
     m_oidAIStateActee = OBJECT_INVALID;
     m_nCurrentAction = ACTION_TYPE_INVALID;
@@ -682,7 +682,7 @@ CSWSCreature::CSWSCreature(unsigned long oidCreature, BOOL bCharacterObject)
     m_oidSpellTarget = OBJECT_INVALID;
     m_oidGoingToBeAttackedBy = OBJECT_INVALID;
     m_oidLastHostileTarget = OBJECT_INVALID;
-    m_nCombatMode = -1;
+    m_nAttackAction = -1;
     m_nLastAttackAction = -1;
     m_nCombatSpellId = -1;
     m_nLastForcePowerUsed = -1;
@@ -874,7 +874,7 @@ void CSWSCreature::ActionManager(unsigned long nAction)
     if (pPlayer != NULL)
     {
         ComputeAIState();
-        if ((nAction == 1 || nAction == 2) && m_nAIState < 10)
+        if ((nAction == 1 || nAction == 2) && m_nAIStateAction < 10)
         {
             ((CSWSObject*)this)->ClearAllActions(1);
         }
@@ -4496,7 +4496,7 @@ void CSWSCreature::ComputeAIState()
     CSWSObjectActionNode* pAction;
     unsigned long oidTarget;
 
-    m_nAIState = 0;
+    m_nAIStateAction = 0;
     m_oidAIStateActee = OBJECT_INVALID;
     pPos = m_lQueuedActions.GetHeadPos();
     while (pPos != NULL)
@@ -4526,215 +4526,215 @@ void CSWSCreature::ComputeAIStateOnAction(int nAction, unsigned long oidTarget)
 {
     if (nAction == ACTION_EQUIP_ITEM)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 12;
+            m_nAIStateAction = 12;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_UNEQUIP_ITEM)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 13;
+            m_nAIStateAction = 13;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_PICK_UP_ITEM)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 10;
+            m_nAIStateAction = 10;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_DROP_ITEM)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 11;
+            m_nAIStateAction = 11;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_CAST_SPELL || nAction == ACTION_ITEM_CAST_SPELL)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 14;
+            m_nAIStateAction = 14;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_OPEN_DOOR)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 15;
+            m_nAIStateAction = 15;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_CLOSE_DOOR)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 16;
+            m_nAIStateAction = 16;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_DISARM_MINE)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 17;
+            m_nAIStateAction = 17;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_RECOVER_MINE)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 18;
+            m_nAIStateAction = 18;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_FLAG_MINE)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 19;
+            m_nAIStateAction = 19;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_EXAMINE_MINE)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 20;
+            m_nAIStateAction = 20;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_SET_MINE)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 21;
+            m_nAIStateAction = 21;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_GIVE_ITEM)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 22;
+            m_nAIStateAction = 22;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_TAKE_ITEM)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 23;
+            m_nAIStateAction = 23;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_UNLOCK_OBJECT)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 24;
+            m_nAIStateAction = 24;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_LOCK_OBJECT)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 25;
+            m_nAIStateAction = 25;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_USE_OBJECT)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 26;
+            m_nAIStateAction = 26;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_ANIMAL_EMPATHY)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 27;
+            m_nAIStateAction = 27;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_REST)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 28;
+            m_nAIStateAction = 28;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_PICK_POCKET)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 29;
+            m_nAIStateAction = 29;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_HEAL)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 30;
+            m_nAIStateAction = 30;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_DOOR_SABER)
     {
-        if (m_nAIState < 10)
+        if (m_nAIStateAction < 10)
         {
-            m_nAIState = 32;
+            m_nAIStateAction = 32;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
 
     if (nAction == ACTION_PHYSICAL_ATTACKS)
     {
-        if (m_nAIState == 0 || m_nAIState == 1)
+        if (m_nAIStateAction == 0 || m_nAIStateAction == 1)
         {
-            m_nAIState = 2;
+            m_nAIStateAction = 2;
             m_oidAIStateActee = oidTarget;
         }
     }
-    if ((nAction == ACTION_MOVE_TO_POINT || nAction == ACTION_DRIVE) && m_nAIState == 0)
+    if ((nAction == ACTION_MOVE_TO_POINT || nAction == ACTION_DRIVE) && m_nAIStateAction == 0)
     {
-        m_nAIState = 1;
+        m_nAIStateAction = 1;
         m_oidAIStateActee = OBJECT_INVALID;
     }
     if (nAction == ACTION_COUNTER_SPELL)
     {
-        if (m_nAIState == 0 || m_nAIState == 1)
+        if (m_nAIStateAction == 0 || m_nAIStateAction == 1)
         {
-            m_nAIState = 2;
+            m_nAIStateAction = 2;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_STANCE_TOTAL_DEFENSE)
     {
-        if (m_nAIState == 0 || m_nAIState == 1)
+        if (m_nAIStateAction == 0 || m_nAIStateAction == 1)
         {
-            m_nAIState = 33;
+            m_nAIStateAction = 33;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
     else if (nAction == ACTION_STANCE_MEDITATIVE)
     {
-        if (m_nAIState == 0)
+        if (m_nAIStateAction == 0)
         {
-            m_nAIState = 33;
+            m_nAIStateAction = 33;
             m_oidAIStateActee = OBJECT_INVALID;
         }
     }
@@ -6442,7 +6442,7 @@ void CSWSCreature::PostProcess()
         SetAnimation(CREATURE_ANIMATION_DEAD1);
         m_bCommandable = FALSE;
         if (!GetIsPC() || GetCurrentHitPoints(FALSE) <= -10)
-            m_nAIStateFlags = 0;
+            m_nAIState = 0;
     }
     if (GetIsPC() == TRUE)
         m_bRaiseable = TRUE;
@@ -6748,7 +6748,7 @@ void CSWSCreature::SetCombatState(BOOL bCombatState, unsigned char bFeedback,
         m_nItemUseState = 0;
         m_bCombatStateHeld = FALSE;
         m_bResolveInitiative = TRUE;
-        m_nCombatMode = -1;
+        m_nAttackAction = -1;
         m_nLastAttackAction = -1;
         m_oidLastHostileTarget = OBJECT_INVALID;
         SetLastHostileActor(OBJECT_INVALID, TRUE);
@@ -6860,42 +6860,42 @@ BOOL CSWSCreature::ToggleMode(unsigned char nMode)
     }
     else if (nMode == MODE_PARRY)
     {
-        if (m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_PARRY)
+        if (m_nCombatMode == SWSOBJECT_COMBAT_MODE_PARRY)
             SetCombatMode(SWSOBJECT_COMBAT_MODE_NONE, 1);
         else
             SetCombatMode(SWSOBJECT_COMBAT_MODE_PARRY, 0);
     }
     else if (nMode == MODE_POWER_ATTACK)
     {
-        if (m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_POWER_ATTACK)
+        if (m_nCombatMode == SWSOBJECT_COMBAT_MODE_POWER_ATTACK)
             SetCombatMode(SWSOBJECT_COMBAT_MODE_NONE, 1);
         else
             SetCombatMode(SWSOBJECT_COMBAT_MODE_POWER_ATTACK, 0);
     }
     else if (nMode == MODE_IMPROVED_POWER_ATTACK)
     {
-        if (m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_IMPROVED_POWER_ATTACK)
+        if (m_nCombatMode == SWSOBJECT_COMBAT_MODE_IMPROVED_POWER_ATTACK)
             SetCombatMode(SWSOBJECT_COMBAT_MODE_NONE, 1);
         else
             SetCombatMode(SWSOBJECT_COMBAT_MODE_IMPROVED_POWER_ATTACK, 0);
     }
     else if (nMode == MODE_COUNTERSPELL)
     {
-        if (m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_COUNTERSPELL)
+        if (m_nCombatMode == SWSOBJECT_COMBAT_MODE_COUNTERSPELL)
             SetCombatMode(SWSOBJECT_COMBAT_MODE_NONE, 1);
         else
             SetCombatMode(SWSOBJECT_COMBAT_MODE_COUNTERSPELL, 0);
     }
     else if (nMode == MODE_FLURRY_OF_BLOWS)
     {
-        if (m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_FLURRY_OF_BLOWS)
+        if (m_nCombatMode == SWSOBJECT_COMBAT_MODE_FLURRY_OF_BLOWS)
             SetCombatMode(SWSOBJECT_COMBAT_MODE_NONE, 1);
         else
             SetCombatMode(SWSOBJECT_COMBAT_MODE_FLURRY_OF_BLOWS, 0);
     }
     else if (nMode == MODE_RAPID_SHOT)
     {
-        if (m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_RAPID_SHOT)
+        if (m_nCombatMode == SWSOBJECT_COMBAT_MODE_RAPID_SHOT)
             SetCombatMode(SWSOBJECT_COMBAT_MODE_NONE, 1);
         else
             SetCombatMode(SWSOBJECT_COMBAT_MODE_RAPID_SHOT, 0);
@@ -8205,7 +8205,7 @@ int CSWSCreature::AddCounterSpellActions(unsigned long oidTarget)
         float fRange = g_pRules->m_afPrimaryRange[CSWRules::RANGE_LONG];
         BOOL bRun = TRUE;
         BOOL bCheckRange = TRUE;
-        if (!(m_nAIStateFlags & AI_STATE_CAN_MOVE))
+        if (!(m_nAIState & AI_STATE_CAN_MOVE))
             return 0;
         {
             AddActionToFront(ACTION_COUNTER_SPELL, ACTION_GROUP_NEW,
@@ -11964,19 +11964,19 @@ BOOL CSWSCreature::RunEquip(unsigned long oidItem, unsigned long nSlot, BOOL bIn
 
         CSWSItem* pRight = m_pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
         CSWSItem* pLeft = m_pInventory->GetItemInSlot(INVENTORY_SLOT_LEFTHAND);
-        if (m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_FLURRY_OF_BLOWS)
+        if (m_nCombatMode == SWSOBJECT_COMBAT_MODE_FLURRY_OF_BLOWS)
         {
             if (pRight != NULL || pLeft != NULL)
                 SetCombatMode(SWSOBJECT_COMBAT_MODE_NONE, TRUE);
         }
-        else if (m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_RAPID_SHOT)
+        else if (m_nCombatMode == SWSOBJECT_COMBAT_MODE_RAPID_SHOT)
         {
             if (pRight == NULL || g_pRules->m_pBaseItemArray->GetBaseItem(pRight->GetBaseItemType())->m_nRangedWeapon <= 0)
                 SetCombatMode(SWSOBJECT_COMBAT_MODE_NONE, TRUE);
         }
-        else if (m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_POWER_ATTACK ||
-                 m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_IMPROVED_POWER_ATTACK ||
-                 m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_PARRY)
+        else if (m_nCombatMode == SWSOBJECT_COMBAT_MODE_POWER_ATTACK ||
+                 m_nCombatMode == SWSOBJECT_COMBAT_MODE_IMPROVED_POWER_ATTACK ||
+                 m_nCombatMode == SWSOBJECT_COMBAT_MODE_PARRY)
         {
             if (pRight != NULL && g_pRules->m_pBaseItemArray->GetBaseItem(pRight->GetBaseItemType())->m_nRangedWeapon > 0)
                 SetCombatMode(SWSOBJECT_COMBAT_MODE_NONE, TRUE);

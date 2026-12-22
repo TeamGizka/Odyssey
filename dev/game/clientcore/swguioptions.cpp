@@ -350,7 +350,7 @@ void CSWGuiOptionsMain::SetDescription(unsigned long nStrRef)
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
                           pListBox->m_bHideScrollIcon == 0;
-    m_lblRAnalog.m_bEnabled = bShowScrollIcon;
+    m_lblRAnalog.m_bVisible = bShowScrollIcon;
 #else
     m_lblDescription.m_cText.m_cParams.SetStrRef(nStrRef);
     CExoString sText(m_lblDescription.m_cText.m_cParams.m_sText);
@@ -597,7 +597,7 @@ void CSWGuiOptionsFeedback::SetDescription(unsigned long nStrRef)
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
                           pListBox->m_bHideScrollIcon == 0;
-    m_lblRAnalog.m_bEnabled = bShowScrollIcon;
+    m_lblRAnalog.m_bVisible = bShowScrollIcon;
 #else
     m_lblDescription.m_cText.m_cParams.SetStrRef(nStrRef);
     CExoString sText(m_lblDescription.m_cText.m_cParams.m_sText);
@@ -811,15 +811,15 @@ void CSWGuiOptionsGraphicsAdvanced::SetTexQualText()
             }
         }
         CSWGuiButton* pLeft = &m_btnTexQualLeft;
-        pLeft->SetEnabledFlag(1);
-        m_btnTexQualRight.SetEnabledFlag(1);
+        pLeft->SetVisible(1);
+        m_btnTexQualRight.SetVisible(1);
         if (m_nTexQual == 0)
         {
-            pLeft->SetEnabledFlag(0);
+            pLeft->SetVisible(0);
         }
         else if (m_nTexQual == 2)
         {
-            m_btnTexQualRight.SetEnabledFlag(0);
+            m_btnTexQualRight.SetVisible(0);
         }
         m_bChanged = 1;
         p2DA->Unload2DArray();
@@ -848,12 +848,12 @@ void CSWGuiOptionsGraphicsAdvanced::SetAntiAliasText()
         break;
     }
     CSWGuiButton* pLeft = &m_btnAntiAliasLeft;
-    pLeft->m_bEnabled = 1;
+    pLeft->m_bVisible = 1;
     CSWGuiButton* pRight = &m_btnAntiAliasRight;
-    pRight->m_bEnabled = 1;
+    pRight->m_bVisible = 1;
     if (m_nAntiAlias == 0)
     {
-        pLeft->m_bEnabled = 0;
+        pLeft->m_bVisible = 0;
     }
     int nMax = 0;
     if (AurQueryAntiAliasingMode(2) != 0)
@@ -874,7 +874,7 @@ void CSWGuiOptionsGraphicsAdvanced::SetAntiAliasText()
     }
     if (m_nAntiAlias == 8 || m_nAntiAlias >= nMax)
     {
-        pRight->m_bEnabled = 0;
+        pRight->m_bVisible = 0;
     }
     m_bChanged = 1;
 }
@@ -910,16 +910,16 @@ void CSWGuiOptionsGraphicsAdvanced::SetAnisotropyText()
         m_btnAnisotropy.m_cText.m_cParams.SetStrRef(STRREF_ANISOTROPY_16X);
         break;
     }
-    m_btnAnisotropyLeft.SetEnabledFlag(1);
-    m_btnAnisotropyRight.SetEnabledFlag(1);
+    m_btnAnisotropyLeft.SetVisible(1);
+    m_btnAnisotropyRight.SetVisible(1);
     if (m_nAnisotropy <= 1)
     {
-        m_btnAnisotropyLeft.SetEnabledFlag(0);
+        m_btnAnisotropyLeft.SetVisible(0);
     }
     else if (m_nAnisotropy >= AurQueryMaximumAnisotropy() ||
              m_nAnisotropy >= 16)
     {
-        m_btnAnisotropyRight.SetEnabledFlag(0);
+        m_btnAnisotropyRight.SetVisible(0);
     }
     m_bChanged = 1;
 }
@@ -1208,8 +1208,8 @@ void CSWGuiOptionsSound::OnEnterSlider(CSWGuiControl* pControl)
         SetDescription(47921);
         bSlider = TRUE;
     }
-    m_lblY.SetEnabledFlag(bSlider);
-    m_lblDefault.SetEnabledFlag(bSlider);
+    m_lblY.SetVisible(bSlider);
+    m_lblDefault.SetVisible(bSlider);
 #else
     SetDescription(pControl->m_nIndex);
 #endif
@@ -1242,7 +1242,7 @@ void CSWGuiOptionsSound::SetDescription(unsigned long nStrRef)
                               pListBox->m_cItemExtent.m_nHeight &&
                           pListBox->m_lItems.num > 0 &&
                           pListBox->m_bHideScrollIcon == 0;
-    m_lblRAnalog.m_bEnabled = bShowScrollIcon;
+    m_lblRAnalog.m_bVisible = bShowScrollIcon;
 #else
     m_lblDescription.m_cText.m_cParams.SetStrRef(nStrRef);
     CExoString sText(m_lblDescription.m_cText.m_cParams.m_sText);
@@ -1498,9 +1498,9 @@ void CSWGuiOptionsSoundAdvanced::SetEAXText()
         break;
     }
     CSWGuiButton* pLeft = &m_btnEAXLeft;
-    pLeft->m_bEnabled = 1;
+    pLeft->m_bVisible = 1;
     CSWGuiButton* pRight = &m_btnEAXRight;
-    pRight->m_bEnabled = 1;
+    pRight->m_bVisible = 1;
     int nBest;
 #ifdef _XBOX
     nBest = 3;
@@ -1516,11 +1516,11 @@ void CSWGuiOptionsSoundAdvanced::SetEAXText()
 #endif
     if (m_nEAXMode == 0)
     {
-        pLeft->m_bEnabled = 0;
+        pLeft->m_bVisible = 0;
     }
     if (m_nEAXMode == nBest)
     {
-        pRight->m_bEnabled = 0;
+        pRight->m_bVisible = 0;
     }
 }
 // PC 0x0074F3A0 GOG 0x0074D860
@@ -1611,7 +1611,7 @@ void CSWGuiOptionsCheckbox::Draw(float fElapsed)
         pParams->m_bPulsing = 1;
     }
 #ifndef _XBOX
-    else if (!m_bHilightOnOver)
+    else if (!m_bEnabled)
     {
         m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
     }

@@ -6408,7 +6408,7 @@ BOOL CSWCCreature::SetPrecalculatedPosition(const Vector& vPosition)
     {
         if (pServerCreature->IsDebilitated(0))
             return TRUE;
-        if (!(pServerCreature->m_nAIStateFlags & CSWSCreature::AI_STATE_CAN_MOVE))
+        if (!(pServerCreature->m_nAIState & CSWSCreature::AI_STATE_CAN_MOVE))
             return TRUE;
     }
     if (IsDriveAnimationBlocked())
@@ -6568,7 +6568,7 @@ void CSWCCreature::DriveAnimationUpdate()
         if (pCreature != NULL &&
             (pCreature->GetDead() || pCreature->GetIsPCDying() ||
              pCreature->GetDeadTemp() || pCreature->IsDebilitated(0) ||
-             !(pCreature->m_nAIStateFlags & CSWSCreature::AI_STATE_CAN_MOVE)))
+             !(pCreature->m_nAIState & CSWSCreature::AI_STATE_CAN_MOVE)))
             return;
     }
 

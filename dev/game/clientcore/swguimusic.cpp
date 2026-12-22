@@ -397,11 +397,11 @@ void CSWGuiTitleMusic::SetSongWindow(int nTopSong, int nSelectedSong)
     {
         m_abtnSongs[nButton].m_cText.m_cParams.SetStrRef(m_lMusic[nTopSong + nButton].m_nStrRef);
         m_abtnSongs[nButton].m_nIndex = (int)&m_lMusic[nTopSong + nButton];
-        m_abtnSongs[nButton].SetEnabledFlag(1);
+        m_abtnSongs[nButton].SetVisible(1);
     }
     for (nButton = nShown; nButton < NUM_SONG_BUTTONS; nButton++)
     {
-        m_abtnSongs[nButton].SetEnabledFlag(0);
+        m_abtnSongs[nButton].SetVisible(0);
     }
     if (nSelectedSong != -1)
     {
@@ -420,8 +420,8 @@ void CSWGuiTitleMusic::SetSongWindow(int nTopSong, int nSelectedSong)
         CSWGuiTextParams* pText = &m_pSelectedSong->m_cText.m_cParams;
         pText->m_bPulsing = 1;
     }
-    m_lblUpArrow.SetEnabledFlag(m_nTopSong != 0);
-    m_lblDownArrow.SetEnabledFlag(m_nTopSong + nShown < m_lMusic.num);
+    m_lblUpArrow.SetVisible(m_nTopSong != 0);
+    m_lblDownArrow.SetVisible(m_nTopSong + nShown < m_lMusic.num);
 }
 // Xbox 0x0012C230
 void CSWGuiTitleMusic::SelectPreviousSong()
@@ -549,7 +549,7 @@ CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
 {
     StartLoadFromLayout("titlemusic_x");
     InitControl(m_lblTitle, "LBL_MUSIC_TITLE", 1);
-    m_lblTitle.SetEnabledFlag(1);
+    m_lblTitle.SetVisible(1);
     InitControl(m_btnPlay, "BTN_PLAY", 1);
     InitControl(m_btnLoop, "BTN_LOOP", 1);
     InitControl(m_btnStop, "BTN_STOP", 1);
@@ -565,10 +565,10 @@ CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
     InitControl(m_lblSelect, "LBL_SELECT", 1);
     InitControl(m_lblBack, "LBL_BACK", 1);
     m_lblDownArrow.m_cBorder.m_cParams.m_fRotation = 180.0f;
-    m_lblUpArrow.SetEnabledFlag(0);
-    m_lblDownArrow.SetEnabledFlag(0);
+    m_lblUpArrow.SetVisible(0);
+    m_lblDownArrow.SetVisible(0);
 
-    m_btnPlay.SetEnabledFlag(1);
+    m_btnPlay.SetVisible(1);
     m_btnPlay.AddEvent(GUIEVENT_ACTIVATE, this,
                        (CSWGuiHandler)&CSWGuiTitleMusic::OnPlayPicked);
     m_btnPlay.m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_GREEN;
@@ -598,7 +598,7 @@ CSWGuiTitleMusic::CSWGuiTitleMusic(CSWGuiManager* pManager)
     {
         InitControl(m_abtnSongs[nSong], CExoString("BTN_SONG") + CExoString(nSong + 1), 1);
         m_abtnSongs[nSong].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_GREEN;
-        m_abtnSongs[nSong].SetEnabledFlag(1);
+        m_abtnSongs[nSong].SetVisible(1);
     }
     StopLoadFromLayout();
 

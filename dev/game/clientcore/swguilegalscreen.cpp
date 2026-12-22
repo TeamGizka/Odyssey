@@ -135,7 +135,7 @@ CSWDemoScreen::CSWDemoScreen(CSWGuiManager* pManager, unsigned long nMinShowTime
         }
         m_lblDemoText.m_cText.m_cParams.SetText(sText);
         m_lblDemoText.SetExtent(cExtent);
-        m_lblDemoText.SetEnabledFlag(1);
+        m_lblDemoText.SetVisible(1);
     }
     else
     {

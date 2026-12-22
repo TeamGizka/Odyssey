@@ -388,8 +388,8 @@ int CSWGuiLevelUpCharGen::CopyCreatureStats(CSWCCreature* pFrom,
     }
     unsigned char nCreationStage = pOldStats->m_nCreationStage;
     pNewStats->m_nCreationStage = nCreationStage;
-    pNewStats->m_nDefenseBase = pOldStats->GetArmorClass(0);
-    pNewStats->m_nDefenseBase = pOldStats->GetArmorClass(0);
+    pNewStats->m_nArmorClass = pOldStats->GetArmorClass(0);
+    pNewStats->m_nArmorClass = pOldStats->GetArmorClass(0);
     return 1;
 }
 // PC 0x00758350 GOG 0x007580F0 Xbox 0x00135C90

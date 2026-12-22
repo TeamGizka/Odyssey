@@ -368,7 +368,7 @@ void CSWGuiInGameJournal::OnControlEntered(CSWGuiControl* pControl)
     m_lblItemDescription.AddControls(&pLabel, 1, 0, 0, 0);
     m_lblItemDescription.SetSelectedControl(pDescription, 0);
 #ifdef _XBOX
-    m_lblRAnalog.SetEnabledFlag(m_lblItemDescription.IsOversized());
+    m_lblRAnalog.SetVisible(m_lblItemDescription.IsOversized());
 #endif
 }
 // PC 0x0069C320 GOG 0x0069C0D0 Xbox 0x000F00A0

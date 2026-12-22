@@ -55,7 +55,7 @@ void CSWGuiControl::HandleLoseMouseFocus()
 void CSWGuiControl::SetEnabled(int bEnabled)
 {
 #ifndef _XBOX
-    m_bHilightOnOver = bEnabled;
+    m_bEnabled = bEnabled;
 #endif
 }
 // PC 0x00416ED0 GOG 0x00416F00
@@ -305,7 +305,7 @@ void CSWGuiListBox::HandleMouseMove()  // PC 0x0041BDF0 GOG 0x0041BDE0
     int nIndex;
 
 #ifndef _XBOX
-    if (!m_bHilightOnOver)
+    if (!m_bEnabled)
     {
         return;
     }
@@ -387,7 +387,7 @@ void CSWGuiListBox::HandleLMouseDown()
 #endif
         }
 #ifndef _XBOX
-        else if (m_bHilightOnOver)
+        else if (m_bEnabled)
 #else
         else
 #endif
@@ -1288,7 +1288,7 @@ int CSWGuiListBox::GetIsSelectable()
     int bSelectable = 0;
 
 #ifndef _XBOX
-    if (!m_bHilightOnOver)
+    if (!m_bEnabled)
     {
         return 0;
     }
@@ -1321,7 +1321,7 @@ void CSWGuiListBox::HandleLMouseUp()
     CSWGuiControl* pHit = HitCheckMouseLocal(&nItem);
 #endif
 #ifndef _XBOX
-    if (pHit != NULL && m_bHilightOnOver)
+    if (pHit != NULL && m_bEnabled)
     {
         if (m_nPressedItem != -1)
         {
@@ -1795,7 +1795,7 @@ void CSWGuiEditbox::SetFocus()
 int CSWGuiEditbox::GetIsSelectable()
 {
 #ifndef _XBOX
-    if (m_bHilightOnOver)
+    if (m_bEnabled)
     {
         return 1;
     }
@@ -1806,7 +1806,7 @@ int CSWGuiEditbox::GetIsSelectable()
 void CSWGuiEditbox::HandleLMouseDown()
 {
 #ifndef _XBOX
-    if (m_bHilightOnOver)
+    if (m_bEnabled)
     {
         HandleInputEvent(GUIEVENT_MOUSE_ENTER, 1);
         HandleFocusChange(1);
@@ -1818,7 +1818,7 @@ void CSWGuiEditbox::HandleLMouseDown()
 void CSWGuiRadioButton::HandleLMouseDown()
 {
 #ifndef _XBOX
-    if (m_bHilightOnOver)
+    if (m_bEnabled)
     {
         HandleInputEvent(GUIEVENT_MOUSE_ENTER, 1);
         HandleFocusChange(1);
@@ -1944,7 +1944,7 @@ void CSWGuiNavigable::HandleInputEvent(int nEvent, int nState)  // PC 0x0041A200
                     break;
                 }
 #ifndef _XBOX
-                if (!pNext->m_bHilightOnOver && pNext != this)
+                if (!pNext->m_bEnabled && pNext != this)
                 {
                     continue;
                 }
@@ -1970,16 +1970,16 @@ CSWGuiControl::CSWGuiControl()  // PC 0x0041A2B0 GOG 0x0041A2A0 Xbox 0x00335BF0
 #ifdef _XBOX
     m_pOwner = NULL;
     m_bActive = 0;
-    m_bEnabled = 1;
+    m_bVisible = 1;
     m_nIndex = 0;
     m_nID = -1;
     m_nClickSound = 0;
     m_nFocusSound = 1;
 #else
     m_bActive = 0;
-    m_bEnabled = 1;
+    m_bVisible = 1;
 #ifndef _XBOX
-    m_bHilightOnOver = 1;
+    m_bEnabled = 1;
 #endif
 #ifndef _XBOX
     m_bControlState4 = 0;
@@ -2071,7 +2071,7 @@ void CSWGuiControl::HandleInputEvent(int nEvent, int nState)
 CSWGuiControl* CSWGuiControl::HitCheckMouse(int nX, int nY)  // PC 0x00417F70 GOG 0x00417FA0
 {
 #ifndef _XBOX
-    if (!m_bEnabled || m_bIgnoreMouse ||
+    if (!m_bVisible || m_bIgnoreMouse ||
         nX < m_cExtent.m_nLeft ||
         nX > m_cExtent.GetRight() ||
         nY < m_cExtent.m_nTop ||
@@ -2154,7 +2154,7 @@ void CSWGuiControl::HandleLMouseUp()
         }
 #endif
 #ifndef _XBOX
-        if (m_bHilightOnOver)
+        if (m_bEnabled)
         {
             HandleInputEvent(GUIEVENT_ACTIVATE, 1);
         }
@@ -2197,7 +2197,7 @@ void CSWGuiControl::HandleRMouseUp()
 #ifndef _XBOX
     if (pOver != NULL &&
         (pOver == this || pOver->GetSelectableParent() == this) &&
-        m_bHilightOnOver)
+        m_bEnabled)
     {
         HandleInputEvent(GUIEVENT_RIGHT_CLICK, 1);
     }
@@ -2654,14 +2654,14 @@ int CSWGuiControl::GetIsSelectable()
     {
         CSWGuiListBox* pListBox = pOwner->AsSWGuiListBox();
 #ifndef _XBOX
-        if (pListBox->m_bHilightOnOver)
+        if (pListBox->m_bEnabled)
         {
             return AsNavigable() != NULL;
         }
 #endif
     }
 #ifndef _XBOX
-    else if (m_bHilightOnOver)
+    else if (m_bEnabled)
 #else
     else
 #endif
@@ -3307,7 +3307,7 @@ void CSWGuiScrollBar::Draw(float fElapsed)
             cArrow.m_nTop = m_cExtent.m_nTop;
         else
             cArrow.m_nLeft = m_cExtent.m_nLeft;
-        pParams->m_nDrawStyle = SWGUI_IMAGE_DRAW_STYLE_NORMAL;
+        pParams->m_nFlipStyle = SWGUI_IMAGE_DRAW_STYLE_NORMAL;
         m_cArrow.SetExtent(cArrow);
         m_cArrow.Draw(fElapsed);
     }
@@ -3316,12 +3316,12 @@ void CSWGuiScrollBar::Draw(float fElapsed)
         if (m_cExtent.m_nHeight > m_cExtent.m_nWidth)
         {
             cArrow.m_nTop = m_cExtent.GetBottom() - cArrow.m_nHeight;
-            pParams->m_nDrawStyle = SWGUI_IMAGE_DRAW_STYLE_FLIP_VERTICAL;
+            pParams->m_nFlipStyle = SWGUI_IMAGE_DRAW_STYLE_FLIP_VERTICAL;
         }
         else
         {
             cArrow.m_nLeft = m_cExtent.GetRight() - cArrow.m_nWidth;
-            pParams->m_nDrawStyle = SWGUI_IMAGE_DRAW_STYLE_FLIP_HORIZONTAL;
+            pParams->m_nFlipStyle = SWGUI_IMAGE_DRAW_STYLE_FLIP_HORIZONTAL;
         }
         m_cArrow.SetExtent(cArrow);
         m_cArrow.Draw(fElapsed);
@@ -3962,7 +3962,7 @@ void CSWGuiListBox::InitializeScrollBar(CSWGuiExtent& cExtent,  // Xbox 0x003352
 
 int CSWGuiControl::HitCheckMouse(int nX, int nY)  // Xbox 0x003340E0
 {
-    if (!m_bEnabled || nX < m_cExtent.m_nLeft || nX > m_cExtent.GetRight() || nY < m_cExtent.m_nTop ||
+    if (!m_bVisible || nX < m_cExtent.m_nLeft || nX > m_cExtent.GetRight() || nY < m_cExtent.m_nTop ||
         nY > m_cExtent.GetBottom())
     {
         return 0;

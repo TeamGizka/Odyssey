@@ -250,7 +250,7 @@ public:
     unsigned long m_nAnisotropy;
     int m_nTexCon;
     unsigned char m_nTexQual;
-    unsigned char m_nTexturePack;
+    unsigned char m_nScreenRes;
     unsigned long m_nVSync;
     unsigned char m_nAntiAlias;
     unsigned char m_nMusicVolume;

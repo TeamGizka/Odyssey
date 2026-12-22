@@ -205,7 +205,7 @@ void CSWGuiMainCharGen::AbilitiesChanged()
         nDefense += pClass->GetArmorBonus(nLevel);
     }
     pStats = m_pCreature->m_pStats;
-    pStats->m_nDefenseBase = nDefense;
+    pStats->m_nArmorClass = nDefense;
     CSWCLevelUpStats* pStats2 = m_pCreature->m_pStats;
     unsigned char nHitDie = pClass->m_nHitDie;
     short nHitPoints = pStats2->m_nHitPointsBase;

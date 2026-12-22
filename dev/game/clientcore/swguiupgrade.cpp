@@ -73,7 +73,7 @@ void CSWGuiCreateMedicalItem::OnControlXButton(CSWGuiControl* pControl)
 {
     m_bAlternateList = !m_bAlternateList;
     m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-    if (m_lbxShopItems.m_bEnabled)
+    if (m_lbxShopItems.m_bVisible)
         ShowSellGUI();
     else
         ShowBuyGUI();
@@ -210,18 +210,18 @@ void CSWGuiCreateMedicalItem::InitializeStoreType()
         switch (pStore->m_nBuySellFlag)
         {
         case CSWSStore::BuySellFlagBuy:
-            m_lblX.SetEnabledFlag(0);
-            m_lblExamine.SetEnabledFlag(0);
+            m_lblX.SetVisible(0);
+            m_lblExamine.SetVisible(0);
             ShowBuyGUI();
             return;
         case CSWSStore::BuySellFlagSell:
-            m_lblX.SetEnabledFlag(0);
-            m_lblExamine.SetEnabledFlag(0);
+            m_lblX.SetVisible(0);
+            m_lblExamine.SetVisible(0);
             ShowSellGUI();
             return;
         case CSWSStore::BuySellFlagBoth:
-            m_lblX.SetEnabledFlag(1);
-            m_lblExamine.SetEnabledFlag(1);
+            m_lblX.SetVisible(1);
+            m_lblExamine.SetVisible(1);
             ShowBuyGUI();
             return;
         }
@@ -297,28 +297,28 @@ void CSWGuiCreateMedicalItem::ShowBuyGUI()
 
     m_bBuyMode = TRUE;
     pActiveList = &m_lbxShopItems;
-    m_lbxInventoryItems.SetEnabledFlag(0);
-    pActiveList->m_bEnabled = 1;
-    m_lblRelatedSkill.SetEnabledFlag(1);
+    m_lbxInventoryItems.SetVisible(0);
+    pActiveList->m_bVisible = 1;
+    m_lblRelatedSkill.SetVisible(1);
     m_lblCost.m_cText.m_cParams.SetStrRef(48434);
     m_lblTitle.m_cText.m_cParams.SetStrRef(111574);
-    m_lbxDescription.SetEnabledFlag(1);
-    m_lbxDescriptionInv.SetEnabledFlag(0);
+    m_lbxDescription.SetVisible(1);
+    m_lbxDescriptionInv.SetVisible(0);
 #ifdef _XBOX
     for (int i = 0; i < 4; i++)
-        m_alblCreateFilters[i].SetEnabledFlag(1);
-    m_alblBars[4].SetEnabledFlag(1);
-    m_alblBars[5].SetEnabledFlag(1);
-    m_lblY.SetEnabledFlag(1);
+        m_alblCreateFilters[i].SetVisible(1);
+    m_alblBars[4].SetVisible(1);
+    m_alblBars[5].SetVisible(1);
+    m_lblY.SetVisible(1);
     m_lblAccept.m_cText.m_cParams.SetStrRef(48379);
     m_lblExamine.m_cText.m_cParams.SetStrRef(48373);
 #else
     m_btnAccept.m_cText.m_cParams.SetStrRef(48379);
     m_btnExamine.m_cText.m_cParams.SetStrRef(48373);
     for (int i = 0; i < 4; i++)
-        m_abtnCreateFilters[i].SetEnabledFlag(1);
-    m_alblBars[1].SetEnabledFlag(1);
-    m_alblBars[2].SetEnabledFlag(1);
+        m_abtnCreateFilters[i].SetVisible(1);
+    m_alblBars[1].SetVisible(1);
+    m_alblBars[2].SetVisible(1);
     m_lblAccept.m_cText.m_cParams.SetStrRef(48379);
     m_btnExamine.m_cText.m_cParams.SetStrRef(48373);
 #endif
@@ -836,7 +836,7 @@ void CSWGuiUpgradeItemSelect::SetDescription(const CExoString& sDescription)
     pListBox->AddControls(&pControl, 1, 0, 0, 0);
     pListBox->SetSelectedControl(&m_lblDescription, 0);
 #ifdef _XBOX
-    m_lblRanalog.SetEnabledFlag(pListBox->IsOversized());
+    m_lblRanalog.SetVisible(pListBox->IsOversized());
 #endif
 }
 // PC 0x00724090 GOG 0x00723DA0 Xbox 0x0010CEF0
@@ -1182,7 +1182,7 @@ void CSWGuiCreateItem::PopulateInventoryItemListBox()
     }
 #else
     m_lbxInventoryItems.AddControls(lControls, 0, 1, 0);
-    if (m_lbxInventoryItems.m_bEnabled != 0)
+    if (m_lbxInventoryItems.m_bVisible != 0)
     {
         if (lControls.num > 0)
         {
@@ -1230,11 +1230,11 @@ void CSWGuiCreateItem::UpdateItemSlots(int nTopItem, int nSelectedItem)
         CItemSlotData cSlot = m_lItemSlots[nTopItem + i];
         m_aItemButtons[i].SetItem(cSlot.m_oidItem, 0, -1);
         m_aItemButtons[i].AddEvent(GUIEVENT_ACTIVATE, this, cSlot.m_pfnHandler);
-        m_aItemButtons[i].SetEnabledFlag(1);
+        m_aItemButtons[i].SetVisible(1);
     }
     for (int j = nShown; j < CREATEITEM_NUM_ITEM_SLOTS; j++)
     {
-        m_aItemButtons[j].SetEnabledFlag(0);
+        m_aItemButtons[j].SetVisible(0);
     }
     if (m_bBuyMode == FALSE && m_lItemSlots.num > 0)
     {
@@ -1396,7 +1396,7 @@ void CSWGuiUpgrade::SetDescription(const CExoString& sDescription)
     pListBox->AddControls(&pControl, 1, 0, 0, 0);
     pListBox->SetSelectedControl(&m_cDescription, 0);
 #ifdef _XBOX
-    pRanalog->SetEnabledFlag(pListBox->IsOversized());
+    pRanalog->SetVisible(pListBox->IsOversized());
 #endif
 }
 // PC 0x0072A1B0 GOG 0x00729EC0 Xbox 0x00113C10
@@ -1430,7 +1430,7 @@ void CSWGuiCreateItem::OnControlEntered(CSWGuiControl* pControl)
         CSWSItem* pItem = pServer->GetItemByGameObjectID(oidServer);
         if (pItem != 0)
         {
-            if (m_lbxShopItems.m_bEnabled)
+            if (m_lbxShopItems.m_bVisible)
             {
                 m_lblCostValue.m_cText.m_cParams.SetText(
                     CExoString(GetItemBuyValue(pItem)));
@@ -1465,7 +1465,7 @@ void CSWGuiCreateItem::OnControlEntered(CSWGuiControl* pControl)
                 m_lblCostValue.m_cText.m_cParams.SetText(CExoString(nValue));
             }
 
-            if (m_lbxShopItems.m_bEnabled && pRepository != 0)
+            if (m_lbxShopItems.m_bVisible && pRepository != 0)
             {
                 int nCount = pRepository->GetMatchingItemCount(pItem);
                 int nEquipped = 0;
@@ -1507,7 +1507,7 @@ void CSWGuiCreateItem::OnControlEntered(CSWGuiControl* pControl)
                 g_pSWTlkTable->ParseStr(sDescription, (CGameObject*)pPlayerCharacter, 0, 1);
             }
 
-            if (m_lbxShopItems.m_bEnabled)
+            if (m_lbxShopItems.m_bVisible)
             {
                 int nRow = static_cast<CSWGuiStoreItemEntry*>(pControl)->m_nUpgradeRow;
                 int nSkill = -1;
@@ -1655,19 +1655,19 @@ void CSWGuiCreateItem::ShowSellGUI()
 {
 #ifdef _XBOX
     m_bBuyMode = FALSE;
-    m_lbxShopItems.SetEnabledFlag(0);
-    m_lblRelatedSkill.SetEnabledFlag(0);
+    m_lbxShopItems.SetVisible(0);
+    m_lblRelatedSkill.SetVisible(0);
     m_lblTitle.m_cText.m_cParams.SetStrRef(115425);
-    m_lbxDescriptionInv.SetEnabledFlag(1);
-    m_lbxDescription.SetEnabledFlag(0);
+    m_lbxDescriptionInv.SetVisible(1);
+    m_lbxDescription.SetVisible(0);
     for (int i = 0; i < 5; i++)
-        m_alblCreateFilters[i].SetEnabledFlag(0);
+        m_alblCreateFilters[i].SetVisible(0);
     for (int i = 0; i < 5; i++)
-        m_alblBreakdownFilters[i].SetEnabledFlag(1);
-    m_alblBars[4].SetEnabledFlag(0);
-    m_alblBars[5].SetEnabledFlag(0);
+        m_alblBreakdownFilters[i].SetVisible(1);
+    m_alblBars[4].SetVisible(0);
+    m_alblBars[5].SetVisible(0);
     for (int i = 0; i < CREATEITEM_NUM_ITEM_SLOTS; i++)
-        m_aItemButtons[i].SetEnabledFlag(1);
+        m_aItemButtons[i].SetVisible(1);
     m_lblCost.m_cText.m_cParams.SetStrRef(115427);
     m_lblAccept.m_cText.m_cParams.SetStrRef(48380);
     m_lblExamine.m_cText.m_cParams.SetStrRef(48375);
@@ -1678,20 +1678,20 @@ void CSWGuiCreateItem::ShowSellGUI()
 
     m_bBuyMode = FALSE;
     pActiveList = &m_lbxInventoryItems;
-    pActiveList->m_bEnabled = 1;
-    m_lbxShopItems.SetEnabledFlag(0);
-    m_lblRelatedSkill.SetEnabledFlag(0);
+    pActiveList->m_bVisible = 1;
+    m_lbxShopItems.SetVisible(0);
+    m_lblRelatedSkill.SetVisible(0);
     m_lblTitle.m_cText.m_cParams.SetStrRef(115425);
-    m_lbxDescriptionInv.SetEnabledFlag(1);
-    m_lbxDescription.SetEnabledFlag(0);
+    m_lbxDescriptionInv.SetVisible(1);
+    m_lbxDescription.SetVisible(0);
     for (int i = 0; i < 5; i++)
-        m_abtnCreateFilters[i].SetEnabledFlag(0);
+        m_abtnCreateFilters[i].SetVisible(0);
     for (int i = 0; i < 5; i++)
-        m_abtnBreakdownFilters[i].SetEnabledFlag(1);
+        m_abtnBreakdownFilters[i].SetVisible(1);
     m_btnAccept.m_cText.m_cParams.SetStrRef(115426);
     m_btnExamine.m_cText.m_cParams.SetStrRef(48375);
-    m_alblBars[1].SetEnabledFlag(0);
-    m_alblBars[2].SetEnabledFlag(0);
+    m_alblBars[1].SetVisible(0);
+    m_alblBars[2].SetVisible(0);
     m_lblCost.m_cText.m_cParams.SetStrRef(115427);
     m_lblAccept.m_cText.m_cParams.SetStrRef(48380);
     m_lblExamine.m_cText.m_cParams.SetStrRef(48375);
@@ -1845,7 +1845,7 @@ CSWGuiCreateItem::CSWGuiCreateItem(CSWGuiManager* pManager,
     pStoreItems->m_bShowScrollBar = 1;
     pInventoryItems->m_bShowScrollBar = 1;
     SetActiveControl(pStoreItems, 0);
-    pInventoryItems->m_bEnabled = 0;
+    pInventoryItems->m_bVisible = 0;
 
     m_nPendingAction = 0;
     m_nSelectedEntry = 0;
@@ -2058,7 +2058,7 @@ void CSWGuiCreateMedicalItem::PopulateInventoryItemListBox()
     }
 
     m_lbxInventoryItems.AddControls(lControls, 0, 1, 0);
-    if (m_lbxInventoryItems.m_bEnabled != 0)
+    if (m_lbxInventoryItems.m_bVisible != 0)
     {
         if (lControls.num > 0)
         {
@@ -2170,7 +2170,7 @@ void CSWGuiCreateMedicalItem::OnControlEntered(CSWGuiControl* pControl)
             pServer->ClientToServerObjectId(oidItem));
         if (pItem != 0)
         {
-            if (m_lbxShopItems.m_bEnabled)
+            if (m_lbxShopItems.m_bVisible)
             {
                 m_lblCostValue.m_cText.m_cParams.SetText(
                     CExoString(GetItemBuyValue(pItem)));
@@ -2203,7 +2203,7 @@ void CSWGuiCreateMedicalItem::OnControlEntered(CSWGuiControl* pControl)
                 m_lblCostValue.m_cText.m_cParams.SetText(CExoString(nValue));
             }
 
-            if (m_lbxShopItems.m_bEnabled && pRepository != 0)
+            if (m_lbxShopItems.m_bVisible && pRepository != 0)
             {
                 int nCount = pRepository->GetMatchingItemCount(pItem);
                 int nEquipped = 0;
@@ -2235,7 +2235,7 @@ void CSWGuiCreateMedicalItem::OnControlEntered(CSWGuiControl* pControl)
             }
 
             CExoString sDescription = pItem->GetPropertyDescription();
-            if (m_lbxShopItems.m_bEnabled)
+            if (m_lbxShopItems.m_bVisible)
             {
                 int nSkill = -1;
                 int nBaseSkill = -1;
@@ -2478,28 +2478,28 @@ void CSWGuiCreateMedicalItem::ShowSellGUI()
 
     m_bBuyMode = FALSE;
     pActiveList = &m_lbxInventoryItems;
-    pActiveList->m_bEnabled = 1;
-    m_lbxShopItems.m_bEnabled = 0;
+    pActiveList->m_bVisible = 1;
+    m_lbxShopItems.m_bVisible = 0;
     m_lblCost.m_cText.m_cParams.SetStrRef(115432);
-    m_lblRelatedSkill.SetEnabledFlag(0);
-    m_lbxDescription.SetEnabledFlag(0);
-    m_lbxDescriptionInv.SetEnabledFlag(1);
+    m_lblRelatedSkill.SetVisible(0);
+    m_lbxDescription.SetVisible(0);
+    m_lbxDescriptionInv.SetVisible(1);
     m_lblTitle.m_cText.m_cParams.SetStrRef(115425);
 #ifdef _XBOX
     for (int i = 0; i < 4; i++)
-        m_alblCreateFilters[i].SetEnabledFlag(0);
-    m_alblBars[4].SetEnabledFlag(0);
-    m_alblBars[5].SetEnabledFlag(0);
-    m_lblY.SetEnabledFlag(0);
+        m_alblCreateFilters[i].SetVisible(0);
+    m_alblBars[4].SetVisible(0);
+    m_alblBars[5].SetVisible(0);
+    m_lblY.SetVisible(0);
     m_lblAccept.m_cText.m_cParams.SetStrRef(48380);
     m_lblExamine.m_cText.m_cParams.SetStrRef(48375);
 #else
     m_btnAccept.m_cText.m_cParams.SetStrRef(115426);
     m_btnExamine.m_cText.m_cParams.SetStrRef(48375);
     for (int i = 0; i < 4; i++)
-        m_abtnCreateFilters[i].SetEnabledFlag(0);
-    m_alblBars[1].SetEnabledFlag(0);
-    m_alblBars[2].SetEnabledFlag(0);
+        m_abtnCreateFilters[i].SetVisible(0);
+    m_alblBars[1].SetVisible(0);
+    m_alblBars[2].SetVisible(0);
     m_lblAccept.m_cText.m_cParams.SetStrRef(48380);
     m_btnExamine.m_cText.m_cParams.SetStrRef(48375);
 #endif
@@ -2589,7 +2589,7 @@ void CSWGuiCreateItem::OnControlXButton(CSWGuiControl* pControl)
 {
     m_bAlternateList = !m_bAlternateList;
     m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-    if (m_lbxShopItems.m_bEnabled)
+    if (m_lbxShopItems.m_bVisible)
         ShowSellGUI();
     else
         ShowBuyGUI();
@@ -3123,7 +3123,7 @@ void CSWGuiCreateItem::PopulateStoreItemListBox()
     }
 
     m_lbxShopItems.AddControls(lControls, 0, 1, 0);
-    if (m_lbxShopItems.m_bEnabled != 0)
+    if (m_lbxShopItems.m_bVisible != 0)
     {
         if (lControls.num > 0)
         {
@@ -3407,7 +3407,7 @@ void CSWGuiUpgrade::HandleInputEvent(int nEvent, int nState)
             break;
 #ifdef _XBOX
         case GUIEVENT_ACTIVATE:
-            if (m_lbItems.m_bEnabled)
+            if (m_lbItems.m_bVisible)
             {
                 CSWGuiControl* pSelected = m_lbItems.GetSelectedControl();
                 if (pSelected != NULL && ((CSWUpgradeItemEntry*)pSelected)->m_bDisabled)
@@ -3434,18 +3434,18 @@ void CSWGuiCreateItem::InitializeStoreType()
         switch (pStore->m_nBuySellFlag)
         {
         case CSWSStore::BuySellFlagBuy:
-            m_lblX.SetEnabledFlag(0);
-            m_lblExamine.SetEnabledFlag(0);
+            m_lblX.SetVisible(0);
+            m_lblExamine.SetVisible(0);
             ShowBuyGUI();
             return;
         case CSWSStore::BuySellFlagSell:
-            m_lblX.SetEnabledFlag(0);
-            m_lblExamine.SetEnabledFlag(0);
+            m_lblX.SetVisible(0);
+            m_lblExamine.SetVisible(0);
             ShowSellGUI();
             return;
         case CSWSStore::BuySellFlagBoth:
-            m_lblX.SetEnabledFlag(1);
-            m_lblExamine.SetEnabledFlag(1);
+            m_lblX.SetVisible(1);
+            m_lblExamine.SetVisible(1);
             ShowBuyGUI();
             return;
         }
@@ -4619,20 +4619,20 @@ void CSWGuiCreateItem::ShowBuyGUI()
 
     m_bBuyMode = TRUE;
     pActiveList = &m_lbxShopItems;
-    pActiveList->m_bEnabled = 1;
-    m_lblRelatedSkill.SetEnabledFlag(1);
+    pActiveList->m_bVisible = 1;
+    m_lblRelatedSkill.SetVisible(1);
     m_lblRelatedSkill.m_cText.m_cParams.SetText("");
     m_lblTitle.m_cText.m_cParams.SetStrRef(111574);
-    m_lbxDescriptionInv.SetEnabledFlag(0);
-    m_lbxDescription.SetEnabledFlag(1);
+    m_lbxDescriptionInv.SetVisible(0);
+    m_lbxDescription.SetVisible(1);
     for (int i = 0; i < 5; i++)
-        m_alblCreateFilters[i].SetEnabledFlag(1);
+        m_alblCreateFilters[i].SetVisible(1);
     for (int i = 0; i < 5; i++)
-        m_alblBreakdownFilters[i].SetEnabledFlag(0);
-    m_alblBars[4].SetEnabledFlag(1);
-    m_alblBars[5].SetEnabledFlag(1);
+        m_alblBreakdownFilters[i].SetVisible(0);
+    m_alblBars[4].SetVisible(1);
+    m_alblBars[5].SetVisible(1);
     for (int i = 0; i < CREATEITEM_NUM_ITEM_SLOTS; i++)
-        m_aItemButtons[i].SetEnabledFlag(0);
+        m_aItemButtons[i].SetVisible(0);
     m_lblCost.m_cText.m_cParams.SetStrRef(48376);
     m_lblAccept.m_cText.m_cParams.SetStrRef(48379);
     m_lblExamine.m_cText.m_cParams.SetStrRef(48373);
@@ -4645,21 +4645,21 @@ void CSWGuiCreateItem::ShowBuyGUI()
     m_bBuyMode = TRUE;
     pActiveList = &m_lbxShopItems;
     CSWGuiListBox* pInactiveList = &m_lbxInventoryItems;
-    pInactiveList->m_bEnabled = 0;
-    pActiveList->m_bEnabled = 1;
-    m_lblRelatedSkill.SetEnabledFlag(1);
+    pInactiveList->m_bVisible = 0;
+    pActiveList->m_bVisible = 1;
+    m_lblRelatedSkill.SetVisible(1);
     m_lblRelatedSkill.m_cText.m_cParams.SetText("");
     m_lblTitle.m_cText.m_cParams.SetStrRef(111574);
-    m_lbxDescriptionInv.SetEnabledFlag(0);
-    m_lbxDescription.SetEnabledFlag(1);
+    m_lbxDescriptionInv.SetVisible(0);
+    m_lbxDescription.SetVisible(1);
     for (int i = 0; i < 5; i++)
-        m_abtnCreateFilters[i].SetEnabledFlag(1);
+        m_abtnCreateFilters[i].SetVisible(1);
     for (int i = 0; i < 5; i++)
-        m_abtnBreakdownFilters[i].SetEnabledFlag(0);
+        m_abtnBreakdownFilters[i].SetVisible(0);
     m_btnAccept.m_cText.m_cParams.SetStrRef(48379);
     m_btnExamine.m_cText.m_cParams.SetStrRef(48373);
-    m_alblBars[1].SetEnabledFlag(1);
-    m_alblBars[2].SetEnabledFlag(1);
+    m_alblBars[1].SetVisible(1);
+    m_alblBars[2].SetVisible(1);
     m_lblCost.m_cText.m_cParams.SetStrRef(48376);
     m_lblAccept.m_cText.m_cParams.SetStrRef(48379);
     m_lblExamine.m_cText.m_cParams.SetStrRef(48373);
@@ -4718,7 +4718,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     pStoreItems->m_bShowScrollBar = 1;
     pInventoryItems->m_bShowScrollBar = 1;
     SetActiveControl(&m_lbxShopItems, 0);
-    pInventoryItems->m_bEnabled = 0;
+    pInventoryItems->m_bVisible = 0;
 
     m_nPendingAction = 0;
     m_nSelectedEntry = 0;
@@ -4793,7 +4793,7 @@ CSWGuiCreateMedicalItem::CSWGuiCreateMedicalItem(CSWGuiManager* pManager,
     pStoreItems->SetSelectOnLeftClick(1);
     pInventoryItems->SetSelectOnLeftClick(1);
     SetActiveControl(&m_lbxShopItems, 0);
-    pInventoryItems->m_bEnabled = 0;
+    pInventoryItems->m_bVisible = 0;
 
     m_nPendingAction = 0;
     m_nSelectedEntry = 0;
@@ -5366,7 +5366,7 @@ void CSWGuiCreateItem::SetDescription(const CExoString& sDescription)
     pLabel = &m_lblDescription;
     pListBox->AddControls(&pLabel, 1, 0, 0, 0);
     pListBox->SetSelectedControl(&m_lblDescription, 0);
-    m_lblRanalog.m_bEnabled =
+    m_lblRanalog.m_bVisible =
         pListBox->m_nContentHeight + pListBox->m_nPadding >
             pListBox->m_cItemExtent.m_nHeight &&
         pListBox->m_lItems.num > 0 && !pListBox->m_bHideScrollIcon;
@@ -5464,7 +5464,7 @@ void CSWGuiCreateMedicalItem::PopulateStoreItemListBox()
     }
 
     m_lbxShopItems.AddControls(lControls, 0, 1, 0);
-    if (m_lbxShopItems.m_bEnabled != 0)
+    if (m_lbxShopItems.m_bVisible != 0)
     {
         if (lControls.num > 0)
         {
@@ -5523,7 +5523,7 @@ void CSWGuiCreateMedicalItem::SetDescription(const CExoString& sDescription)
     int nHeight;
     CSWGuiControl* pLabel;
 
-    if (m_lbxShopItems.m_bEnabled)
+    if (m_lbxShopItems.m_bVisible)
         pListBox = &m_lbxDescription;
     else
         pListBox = &m_lbxDescriptionInv;
@@ -5543,7 +5543,7 @@ void CSWGuiCreateMedicalItem::SetDescription(const CExoString& sDescription)
     pLabel = &m_lblDescription;
     pListBox->AddControls(&pLabel, 1, 0, 0, 0);
     pListBox->SetSelectedControl(&m_lblDescription, 0);
-    m_lblRanalog.m_bEnabled =
+    m_lblRanalog.m_bVisible =
         m_lbxDescription.m_nContentHeight + m_lbxDescription.m_nPadding >
             m_lbxDescription.m_cItemExtent.m_nHeight &&
         m_lbxDescription.m_lItems.num > 0 && !m_lbxDescription.m_bHideScrollIcon;
@@ -5995,10 +5995,10 @@ void CSWGuiUpgradeSelection::OnPanelAdded()
     if (m_bDisableItemCreation)
     {
 #ifdef _XBOX
-        m_lblX.SetEnabledFlag(0);
-        m_lblCreateItem.SetEnabledFlag(0);
+        m_lblX.SetVisible(0);
+        m_lblCreateItem.SetVisible(0);
 #else
-        m_btnCreateitems.SetEnabledFlag(0);
+        m_btnCreateitems.SetVisible(0);
 #endif
     }
 #ifndef _XBOX
@@ -6086,7 +6086,7 @@ void CSWGuiSwoopUpgrade::SetDescription(const CExoString& sDescription)
     pControl = &m_cDescription;
     pListBox->AddControls(&pControl, 1, 0, 0, 0);
     pListBox->SetSelectedControl(&m_cDescription, 0);
-    pRanalog->SetEnabledFlag(pListBox->IsOversized());
+    pRanalog->SetVisible(pListBox->IsOversized());
 }
 // PC 0x006D39B0 GOG 0x007203F0 Xbox 0x0010CBD0
 void CSWGuiSwoopUpgrade::Draw(float fElapsed)

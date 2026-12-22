@@ -736,6 +736,6 @@ void CSWGuiPowersLevelUp::SetDescription(unsigned long nStrRef)
     m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
     m_lbDescription.SetSelectedControl(&m_lblDescription, 0);
 #ifdef _XBOX
-    m_lblRanalog.SetEnabledFlag(m_lbDescription.IsOversized());
+    m_lblRanalog.SetVisible(m_lbDescription.IsOversized());
 #endif
 }

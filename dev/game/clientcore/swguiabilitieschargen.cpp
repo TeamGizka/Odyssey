@@ -210,18 +210,18 @@ CSWGuiAbilitiesCharGen::CSWGuiAbilitiesCharGen(CSWGuiManager* pManager,
         }
         m_btnPoints[i].m_nIndex = i;
 #ifdef _XBOX
-        m_lblMinus[i].SetEnabledFlag(0);
+        m_lblMinus[i].SetVisible(0);
         m_lblMinus[i].m_cBorder.m_cParams.m_vColor = m_vPlusBorderColor;
         m_lblPlus[i].m_cBorder.m_cParams.m_vColor = m_vPlusBorderColor;
 #else
         if (m_bLevelUp != 0)
         {
-            m_btnMinus[i].SetEnabledFlag(0);
+            m_btnMinus[i].SetVisible(0);
         }
         else
         {
-            m_btnMinus[i].SetEnabledFlag(m_aScore[i] != 8);
-            m_btnPlus[i].SetEnabledFlag(m_aScore[i] != 18);
+            m_btnMinus[i].SetVisible(m_aScore[i] != 8);
+            m_btnPlus[i].SetVisible(m_aScore[i] != 18);
         }
         m_btnMinus[i].SetFocusable(0);
         m_btnPlus[i].SetFocusable(0);
@@ -436,15 +436,15 @@ void CSWGuiAbilitiesCharGen::OnMinusButton()
         (m_bLevelUp == 0 && m_aScore[m_nSelected] == 8))
     {
 #ifdef _XBOX
-        m_lblMinus[m_nSelected].SetEnabledFlag(0);
+        m_lblMinus[m_nSelected].SetVisible(0);
     }
-    m_lblPlus[m_nSelected].SetEnabledFlag(1);
+    m_lblPlus[m_nSelected].SetVisible(1);
     HilightArrow(&m_lblMinus[m_nSelected]);
 #else
-        m_btnMinus[m_nSelected].SetEnabledFlag(0);
+        m_btnMinus[m_nSelected].SetVisible(0);
         m_btnMinus[m_nSelected].SetActive(0);
     }
-    m_btnPlus[m_nSelected].SetEnabledFlag(1);
+    m_btnPlus[m_nSelected].SetVisible(1);
 #endif
 }
 // PC 0x0076A650 GOG 0x0076A470 Xbox 0x00144FE0
@@ -496,17 +496,17 @@ void CSWGuiAbilitiesCharGen::OnPlusButton()
                 if (m_aScore[m_nSelected] == 18)
                 {
 #ifdef _XBOX
-                    m_lblPlus[m_nSelected].SetEnabledFlag(0);
+                    m_lblPlus[m_nSelected].SetVisible(0);
                 }
             }
-            m_lblMinus[m_nSelected].SetEnabledFlag(1);
+            m_lblMinus[m_nSelected].SetVisible(1);
             HilightArrow(&m_lblPlus[m_nSelected]);
 #else
-                    m_btnPlus[m_nSelected].SetEnabledFlag(0);
+                    m_btnPlus[m_nSelected].SetVisible(0);
                     m_btnPlus[m_nSelected].SetActive(0);
                 }
             }
-            m_btnMinus[m_nSelected].SetEnabledFlag(1);
+            m_btnMinus[m_nSelected].SetVisible(1);
 #endif
         }
         else
@@ -700,7 +700,7 @@ void CSWGuiAbilitiesCharGen::SetDescription(unsigned long nStrRef)
     m_lbDescription.AddControls(&pControl, 1, 0, 0, 0);
     m_lbDescription.SetSelectedControl(&m_lblDescription, 0);
 #ifdef _XBOX
-    m_lblRanalog.SetEnabledFlag(m_lbDescription.IsOversized());
+    m_lblRanalog.SetVisible(m_lbDescription.IsOversized());
 #endif
 }
 // PC 0x00768B40 GOG 0x00768980 Xbox 0x00143A40
@@ -781,19 +781,19 @@ void CSWGuiAbilitiesCharGen::OnRecommendButton()
         if (m_bLevelUp != 0)
         {
 #ifdef _XBOX
-            m_lblMinus[i].SetEnabledFlag(m_aScore[i] != m_aMinimumScore[i]);
+            m_lblMinus[i].SetVisible(m_aScore[i] != m_aMinimumScore[i]);
         }
         else
         {
-            m_lblMinus[i].SetEnabledFlag(m_aScore[i] != 8);
-            m_lblPlus[i].SetEnabledFlag(m_aScore[i] != 18);
+            m_lblMinus[i].SetVisible(m_aScore[i] != 8);
+            m_lblPlus[i].SetVisible(m_aScore[i] != 18);
 #else
-            m_btnMinus[i].SetEnabledFlag(m_aScore[i] != m_aMinimumScore[i]);
+            m_btnMinus[i].SetVisible(m_aScore[i] != m_aMinimumScore[i]);
         }
         else
         {
-            m_btnMinus[i].SetEnabledFlag(m_aScore[i] != 8);
-            m_btnPlus[i].SetEnabledFlag(m_aScore[i] != 18);
+            m_btnMinus[i].SetVisible(m_aScore[i] != 8);
+            m_btnPlus[i].SetVisible(m_aScore[i] != 18);
 #endif
         }
     }

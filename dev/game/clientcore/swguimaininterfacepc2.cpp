@@ -70,7 +70,7 @@ void CSWGuiMainInterfaceAction::StopSlide()  // Xbox 0x000D6F60
     m_fSlideTimer = 0.0f;
     m_lblIcon.m_cBorder.m_cParams = m_lblIconB.m_cBorder.m_cParams;
     m_lblIcon.SetExtent(m_cIconExtent);
-    m_lblIcon.SetEnabledFlag(1);
+    m_lblIcon.SetVisible(1);
 }
 
 void CSWGuiMainInterfaceAction::Draw(float fElapsed)  // Xbox 0x000D6FA0
@@ -83,9 +83,9 @@ void CSWGuiMainInterfaceAction::Draw(float fElapsed)  // Xbox 0x000D6FA0
                                 CSWGuiDrawable::NO_COLOURING, false, 1.0f) != 0)
         {
             m_lblIconB.Draw(fElapsed);
-            m_lblIcon.SetEnabledFlag(1);
+            m_lblIcon.SetVisible(1);
             m_lblIcon.Draw(fElapsed);
-            m_lblIcon.SetEnabledFlag(0);
+            m_lblIcon.SetVisible(0);
             AurGUICloseViewport();
         }
         AurGUIStopLayer();
@@ -290,19 +290,19 @@ inline BOOL CSWGuiMainInterfaceAction::GetActive()  // PC 0x006DCFF0 GOG 0x006DD
 #ifndef _XBOX
 void CSWGuiMainInterfaceAction::Draw(float fElapsed)  // PC 0x006DD020 GOG 0x006DD690
 {
-    if (m_btnAction.m_bEnabled != 0)
+    if (m_btnAction.m_bVisible != 0)
     {
         m_btnAction.Draw(fElapsed);
     }
-    if (m_btnUp.m_bEnabled != 0)
+    if (m_btnUp.m_bVisible != 0)
     {
         m_btnUp.Draw(fElapsed);
     }
-    if (m_btnDown.m_bEnabled != 0)
+    if (m_btnDown.m_bVisible != 0)
     {
         m_btnDown.Draw(fElapsed);
     }
-    if (m_btnIcon.m_bEnabled != 0)
+    if (m_btnIcon.m_bVisible != 0)
     {
         m_btnIcon.Draw(fElapsed);
     }
@@ -433,7 +433,7 @@ void CSWGuiMainInterfaceAction::SetIcon(const CResRef& cIcon, BOOL bEnabled,
             m_lblIconB.SetExtent(cExtent);
             cExtent.m_nTop += cExtent.m_nHeight;
             m_lblIcon.SetExtent(cExtent);
-            m_lblIcon.SetEnabledFlag(0);
+            m_lblIcon.SetVisible(0);
             m_fSlideTimer = 0.1f;
         }
         else
@@ -620,16 +620,16 @@ void CSWGuiMainInterfaceChar::Show(BOOL bShow, unsigned char nState,
                                    unsigned char nBuffCount,
                                    unsigned char nDebuffCount, BOOL bPicked)
 {
-    m_aLabels[LABEL_CHAR].SetEnabledFlag(bShow & 1);
+    m_aLabels[LABEL_CHAR].SetVisible(bShow & 1);
     if (bPicked)
     {
         m_aLabels[LABEL_BACK].m_cBorder.m_cParams.m_vColor = CGuiInGame::COLOR_NEW_TEXT;
-        m_aLabels[LABEL_PICKNPC].SetEnabledFlag(1);
+        m_aLabels[LABEL_PICKNPC].SetVisible(1);
     }
     else
     {
         m_aLabels[LABEL_BACK].m_cBorder.m_cParams.m_vColor = m_vBackColor;
-        m_aLabels[LABEL_PICKNPC].SetEnabledFlag(0);
+        m_aLabels[LABEL_PICKNPC].SetVisible(0);
     }
 #else
 // PC 0x006DD720 GOG 0x006DE940
@@ -637,18 +637,18 @@ void CSWGuiMainInterfaceChar::Show(int bShow, unsigned char nState,
                                    unsigned char nBuffCount,
                                    unsigned char nDebuffCount)
 {
-    m_aLabels[LABEL_CHAR].SetEnabledFlag(bShow & 1);
+    m_aLabels[LABEL_CHAR].SetVisible(bShow & 1);
 #endif
-    m_aLabels[LABEL_BACK].SetEnabledFlag(bShow & 1);
-    m_aBars[BAR_VIT].SetEnabledFlag(bShow & 1);
-    m_aBars[BAR_FORCE].SetEnabledFlag(bShow & 1);
-    m_aLabels[LABEL_DEBILATATED].SetEnabledFlag(bShow != FALSE && (nState & PORTRAIT_DEBILITATED) != 0);
-    m_aLabels[LABEL_DISABLED].SetEnabledFlag(bShow != FALSE && (nState & PORTRAIT_DEAD) != 0);
-    m_aLabels[LABEL_LEVELUP].SetEnabledFlag(bShow != FALSE && (nState & PORTRAIT_LEVEL_UP) != 0);
+    m_aLabels[LABEL_BACK].SetVisible(bShow & 1);
+    m_aBars[BAR_VIT].SetVisible(bShow & 1);
+    m_aBars[BAR_FORCE].SetVisible(bShow & 1);
+    m_aLabels[LABEL_DEBILATATED].SetVisible(bShow != FALSE && (nState & PORTRAIT_DEBILITATED) != 0);
+    m_aLabels[LABEL_DISABLED].SetVisible(bShow != FALSE && (nState & PORTRAIT_DEAD) != 0);
+    m_aLabels[LABEL_LEVELUP].SetVisible(bShow != FALSE && (nState & PORTRAIT_LEVEL_UP) != 0);
     m_nBuffCount = nState != 0 ? 0 : nBuffCount;
     m_nDebuffCount = nState != 0 ? 0 : nDebuffCount;
 #ifndef _XBOX
-    m_cCharButton.SetEnabledFlag(bShow & 1);
+    m_cCharButton.SetVisible(bShow & 1);
 #endif
 }
 // PC 0x006DD830 GOG 0x006DD050 Xbox 0x000D7680
@@ -801,7 +801,7 @@ void CSWGuiMainInterfaceStatus::Initialize(CSWGuiMainInterface* pInterface,
         break;
 
     case 6:
-        m_cLabel.m_bEnabled = 0;
+        m_cLabel.m_bVisible = 0;
         return;
 
     case GUI_STATUS_ITEM_RECEIVED:
@@ -832,7 +832,7 @@ void CSWGuiMainInterfaceStatus::Initialize(CSWGuiMainInterface* pInterface,
     }
 
     pInterface->InitControl(m_cLabel, sLabelName, 1);
-    m_cLabel.m_bEnabled = 0;
+    m_cLabel.m_bVisible = 0;
     m_cLabel.m_cBorder.m_cParams.SetPulsingAlpha(1, 0, 1);
 }
 // PC 0x006DDCC0 GOG 0x006DEBA0 Xbox 0x000D7AF0
@@ -843,7 +843,7 @@ void CSWGuiMainInterfaceStatus::Update(float fElapsed)
     {
         if (fElapsed > 0.0f)
         {
-            m_cLabel.m_bEnabled = m_bWasEnabled;
+            m_cLabel.m_bVisible = m_bWasEnabled;
             m_bPaused = 0;
         }
     }
@@ -851,13 +851,13 @@ void CSWGuiMainInterfaceStatus::Update(float fElapsed)
     {
         if (g_pAppManager->m_pClientExoApp->GetInGameGui()->IsPauseGUIVisible())
         {
-            m_bWasEnabled = m_cLabel.m_bEnabled;
+            m_bWasEnabled = m_cLabel.m_bVisible;
             m_bPaused = 1;
-            m_cLabel.m_bEnabled = 0;
+            m_cLabel.m_bVisible = 0;
         }
     }
 #endif
-    if (m_cLabel.m_bEnabled)
+    if (m_cLabel.m_bVisible)
     {
 #ifdef _XBOX
         if (m_bDisplayed && fElapsed > 0.0f)
@@ -880,7 +880,7 @@ void CSWGuiMainInterfaceStatus::Update(float fElapsed)
         m_fDisplayTime -= fElapsed;
         if (m_fDisplayTime <= 0.0f)
         {
-            m_cLabel.m_bEnabled = 0;
+            m_cLabel.m_bVisible = 0;
         }
     }
 }
@@ -1110,7 +1110,7 @@ void CSWGuiMainInterface::ShowActionIcon(int& nIcon, const CResRef& cIcon,
 
         CSWGuiLabel* pIcon = &m_aActionIcons[nIcon];
         nIcon++;
-        pIcon->m_bEnabled = 1;
+        pIcon->m_bVisible = 1;
     }
 }
 // PC 0x006DE4C0 GOG 0x006DF8F0 Xbox 0x000D85A0
@@ -1245,8 +1245,8 @@ void CSWGuiMainInterface::InitializeMap()
     CClientOptions* pOptions = g_pAppManager->GetClientExoApp()->GetClientOptions();
     if (pOptions != NULL)
     {
-        m_lblMapborder.m_bEnabled = bMapEnabled && pOptions->m_bMiniMap;
-        m_lblArrow.m_bEnabled = bMapEnabled && pOptions->m_bMiniMap;
+        m_lblMapborder.m_bVisible = bMapEnabled && pOptions->m_bMiniMap;
+        m_lblArrow.m_bVisible = bMapEnabled && pOptions->m_bMiniMap;
     }
 }
 #ifndef _XBOX
@@ -1507,7 +1507,7 @@ void CSWGuiMainInterface::OnCharacterExited(CSWGuiControl* pControl)
 #ifndef _XBOX
 void CSWGuiMainInterface::ClearOneAction()  // PC 0x006DEE60 GOG 0x006E0C80
 {
-    if (m_btnClearone.m_bEnabled != 0)
+    if (m_btnClearone.m_bVisible != 0)
     {
         if (g_pAppManager->m_pClientExoApp->ShowTutorialWindow(
                 32, OBJECT_INVALID, OBJECT_INVALID, 0) == 0)
@@ -1612,26 +1612,26 @@ void CSWGuiMainInterface::UpdateStickyTarget()  // PC 0x006DEEF0 GOG 0x006E0EB0
         cExtent.m_nWidth = nSize;
         if (bShow)
         {
-            m_lblStickyReticle.SetEnabledFlag(1);
+            m_lblStickyReticle.SetVisible(1);
             m_lblStickyReticle.SetExtent(cExtent);
             CResRef cReticle(bFriendly ? "friendlyreticle" : "hostilereticle");
             m_lblStickyReticle.m_cBorder.m_cParams.SetFillImage(cReticle, 0);
             m_lblStickyReticle.m_cBorder.m_cParams.m_fHilightAlpha = 0.5f;
         }
         else
-            m_lblStickyReticle.SetEnabledFlag(0);
+            m_lblStickyReticle.SetVisible(0);
     }
     else
-        m_lblStickyReticle.SetEnabledFlag(0);
+        m_lblStickyReticle.SetVisible(0);
 }
 #endif
 
 #ifndef _XBOX
 void CSWGuiMainInterface::DisplayToolTipMessage()  // PC 0x006DF2F0 GOG 0x006DD580
 {
-    m_lblCmbtmodemsg.SetEnabledFlag(0);
-    m_cToolTip.SetEnabledFlag(1);
-    m_cCombatMessageBackground.SetEnabledFlag(1);
+    m_lblCmbtmodemsg.SetVisible(0);
+    m_cToolTip.SetVisible(1);
+    m_cCombatMessageBackground.SetVisible(1);
     m_bToolTipShown = 1;
 }
 #endif
@@ -1639,12 +1639,12 @@ void CSWGuiMainInterface::DisplayToolTipMessage()  // PC 0x006DF2F0 GOG 0x006DD5
 #ifndef _XBOX
 void CSWGuiMainInterface::RemoveToolTipMessage()  // PC 0x006DF320 GOG 0x006DD5B0
 {
-    m_cToolTip.SetEnabledFlag(0);
+    m_cToolTip.SetVisible(0);
     if (m_cActionDescriptionState.m_bEnabled != 0)
     {
-        m_lblCmbtmodemsg.SetEnabledFlag(1);
+        m_lblCmbtmodemsg.SetVisible(1);
     }
-    m_cCombatMessageBackground.SetEnabledFlag(m_lblCmbtmodemsg.m_bEnabled);
+    m_cCombatMessageBackground.SetVisible(m_lblCmbtmodemsg.m_bVisible);
     m_bToolTipShown = 0;
 }
 #endif
@@ -1803,7 +1803,7 @@ void CSWGuiMainInterfaceAction::Show(int bActive, int bEmpty, int bArrow, int bH
     m_lbhBorder.SetExtent(bActive ? m_cBorderExtent : m_cBorderBExtent);
     m_lbhBorder.m_cBorder.m_cParams.SetFillImage(
         bEmpty ? "lbl_mibox03" : "lbl_mibox01", 0);
-    m_lbhArrow.SetEnabledFlag(bArrow);
+    m_lbhArrow.SetVisible(bArrow);
     if (bArrow)
     {
         m_lbhArrow.SetActive(bActive);
@@ -1846,8 +1846,8 @@ void CSWGuiMainInterfaceAction::Show(int bEmpty, int bEnabled)  // PC 0x006DF6B0
     }
     m_btnAction.m_cHilite.m_cParams.m_fHilightAlpha = fHiliteAlpha;
 
-    m_btnUp.SetEnabledFlag(bEnabled);
-    m_btnDown.SetEnabledFlag(bEnabled);
+    m_btnUp.SetVisible(bEnabled);
+    m_btnDown.SetVisible(bEnabled);
 }
 
 CSWGuiMainInterfaceAction::~CSWGuiMainInterfaceAction()  // PC 0x006DF7D0 GOG 0x006E18F0
@@ -2369,7 +2369,7 @@ void CSWGuiTargetActionMenu::DoTargetAction(int nMenu, int bFromHotKey)  // PC 0
 #ifndef _XBOX
 int CSWGuiCharButton::DisplayToolTip()  // PC 0x006E09C0 GOG 0x006DE8A0
 {
-    if (m_bEnabled == 0)
+    if (m_bVisible == 0)
     {
         return 0;
     }
@@ -2403,7 +2403,7 @@ void CSWGuiCharButton::Draw(float fElapsed)  // PC 0x006E0A00 GOG 0x006DE8E0
 
 void CSWGuiMainInterfaceChar::DrawEffects(float fElapsed, int bLarge)  // Xbox 0x000D95A0
 {
-    if (m_aLabels[LABEL_CHAR].m_bEnabled)
+    if (m_aLabels[LABEL_CHAR].m_bVisible)
     {
         if (m_nBuffCount > 0)
             DrawStack(fElapsed, bLarge, 1);
@@ -2488,27 +2488,27 @@ void CSWGuiMainInterface::Update(float fElapsed)
     {
         m_cActionDescriptionState.m_bAttackJustQueued = 0;
     }
-    m_lblSolomode.m_bEnabled = g_pAppManager->GetServerExoApp()->GetPartyTable()->m_bSoloMode;
+    m_lblSolomode.m_bVisible = g_pAppManager->GetServerExoApp()->GetPartyTable()->m_bSoloMode;
 #else
     CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
-    m_tbSolo.m_bEnabled = g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nNumMembers > 0;
+    m_tbSolo.m_bVisible = g_pAppManager->GetServerExoApp()->GetPartyTable()->m_nNumMembers > 0;
     m_tbSolo.m_bIsSelected = g_pAppManager->GetServerExoApp()->GetPartyTable()->m_bSoloMode;
-    m_tbStealth.m_bEnabled = pPlayer != NULL ? pPlayer->IsStealthCapable() : 0;
+    m_tbStealth.m_bVisible = pPlayer != NULL ? pPlayer->IsStealthCapable() : 0;
     m_tbStealth.m_bIsSelected = pPlayer != NULL ? pPlayer->m_nStealthState : 0;
-    m_btnSwapWeapons.m_bEnabled = pPlayer != NULL ? pPlayer->CanSwapWeapons() : 0;
+    m_btnSwapWeapons.m_bVisible = pPlayer != NULL ? pPlayer->CanSwapWeapons() : 0;
     m_tbPause.m_bIsSelected = g_pAppManager->GetClientExoApp()->GetPausedByCombat();
 
     CClientOptions* pOptions = g_pAppManager->GetClientExoApp()->GetClientOptions();
     BOOL bShowMenus = pOptions != NULL ? !pOptions->m_bHideInGameGUI : 1;
-    m_btnEqu.SetEnabledFlag(bShowMenus);
-    m_btnInv.SetEnabledFlag(bShowMenus);
-    m_btnChar.SetEnabledFlag(bShowMenus);
-    m_btnAbi.SetEnabledFlag(bShowMenus);
-    m_btnMsg.SetEnabledFlag(bShowMenus);
-    m_btnJou.SetEnabledFlag(bShowMenus);
-    m_btnMap.SetEnabledFlag(bShowMenus);
-    m_btnOpt.SetEnabledFlag(bShowMenus);
-    m_lblMenubg.SetEnabledFlag(bShowMenus);
+    m_btnEqu.SetVisible(bShowMenus);
+    m_btnInv.SetVisible(bShowMenus);
+    m_btnChar.SetVisible(bShowMenus);
+    m_btnAbi.SetVisible(bShowMenus);
+    m_btnMsg.SetVisible(bShowMenus);
+    m_btnJou.SetVisible(bShowMenus);
+    m_btnMap.SetVisible(bShowMenus);
+    m_btnOpt.SetVisible(bShowMenus);
+    m_lblMenubg.SetVisible(bShowMenus);
 #endif
 }
 
@@ -2699,7 +2699,7 @@ void CSWGuiMainInterface::UpdateActionQueue()
     }
 
     while (nIcon < ACTION_QUEUE_ICON_COUNT)
-        m_aActionIcons[nIcon++].SetEnabledFlag(0);
+        m_aActionIcons[nIcon++].SetVisible(0);
 }
 // PC 0x006E1220 GOG 0x006DF6B0 Xbox 0x000DA360
 void CSWGuiMainInterface::ShowActionQueue(int bShow)
@@ -2711,35 +2711,35 @@ void CSWGuiMainInterface::ShowActionQueue(int bShow)
 
     BOOL bMoveMap = TRUE;
     m_cActionDescriptionState.m_bEnabled = bShow;
-    if (!bShow && !m_lblActionQueueBackground.m_bEnabled)
+    if (!bShow && !m_lblActionQueueBackground.m_bVisible)
     {
         bMoveMap = FALSE;
     }
 
 #ifdef _XBOX
-    m_lblBg1.SetEnabledFlag(bShow);
-    m_lblHighlight.SetEnabledFlag(bShow);
-    m_lblActionQueueBackground.SetEnabledFlag(bShow);
-    m_lblCmbtmodemsg.SetEnabledFlag(bShow);
+    m_lblBg1.SetVisible(bShow);
+    m_lblHighlight.SetVisible(bShow);
+    m_lblActionQueueBackground.SetVisible(bShow);
+    m_lblCmbtmodemsg.SetVisible(bShow);
 #else
     for (int nIcon = 0; nIcon < 2; nIcon++)
     {
-        m_aCombatbg[nIcon].SetEnabledFlag(bShow);
+        m_aCombatbg[nIcon].SetVisible(bShow);
     }
-    m_lblHighlight.SetEnabledFlag(bShow);
-    m_lblActionQueueBackground.SetEnabledFlag(bShow);
-    m_btnClearone.SetEnabledFlag(bShow);
-    m_btnClearone2.SetEnabledFlag(bShow);
-    m_btnClearall.SetEnabledFlag(bShow);
+    m_lblHighlight.SetVisible(bShow);
+    m_lblActionQueueBackground.SetVisible(bShow);
+    m_btnClearone.SetVisible(bShow);
+    m_btnClearone2.SetVisible(bShow);
+    m_btnClearall.SetVisible(bShow);
     if (!m_bToolTipShown)
     {
-        m_lblCmbtmodemsg.SetEnabledFlag(bShow);
-        m_cCombatMessageBackground.SetEnabledFlag(bShow);
+        m_lblCmbtmodemsg.SetVisible(bShow);
+        m_cCombatMessageBackground.SetVisible(bShow);
     }
 #endif
     for (int nIcon = 0; nIcon < ACTION_QUEUE_FIRST_ICON; nIcon++)
     {
-        m_aActionIcons[nIcon].SetEnabledFlag(bShow);
+        m_aActionIcons[nIcon].SetVisible(bShow);
     }
 
     int nOffset = m_nInterfaceOffset;
@@ -2996,7 +2996,7 @@ void CSWGuiMainInterface::UpdatePortraits()
 #endif
     }
 #ifdef _XBOX
-    m_lblBg2.m_bEnabled = nShown > 1;
+    m_lblBg2.m_bVisible = nShown > 1;
 #endif
 }
 
@@ -3182,7 +3182,7 @@ void CSWGuiMainInterface::UpdateIndicator(float fElapsed)  // PC 0x006E1B70 GOG 
             m_lblReticle.m_cBorder.m_cParams.SetFillImage(cReticle, 0);
         }
     }
-    m_lblReticle.SetEnabledFlag(nPoint != CSWCObject::RETICLE_POINT_UNAVAILABLE);
+    m_lblReticle.SetVisible(nPoint != CSWCObject::RETICLE_POINT_UNAVAILABLE);
     m_cTargetActionMenu.m_bVisible = bTarget;
     UpdateStickyTarget();
 }
@@ -3196,11 +3196,11 @@ void CSWGuiMainInterface::DrawMap(float fElapsed)
         if (g_pAppManager->GetServerExoApp()->GetPartyTable()->m_bDisableMap)
         {
 #ifdef _XBOX
-            m_lblMapborder.SetEnabledFlag(0);
+            m_lblMapborder.SetVisible(0);
 #else
-            m_btnMinimap.SetEnabledFlag(0);
-            m_lblMap.SetEnabledFlag(0);
-            m_lblMapborder.SetEnabledFlag(0);
+            m_btnMinimap.SetVisible(0);
+            m_lblMap.SetVisible(0);
+            m_lblMapborder.SetVisible(0);
 #endif
             return;
         }
@@ -3208,7 +3208,7 @@ void CSWGuiMainInterface::DrawMap(float fElapsed)
         if (pMap != NULL && pMap->m_nExploredSize > 0)
         {
 #ifdef _XBOX
-            m_lblMapborder.SetEnabledFlag(1);
+            m_lblMapborder.SetVisible(1);
 #else
             if (m_lblMap.m_cBorder.m_cParams.m_cFillImage == "")
                 InitializeMap();
@@ -3253,14 +3253,14 @@ void CSWGuiMainInterface::DrawMap(float fElapsed)
             }
             AurGUIStopLayer();
 #ifndef _XBOX
-            m_btnMinimap.SetEnabledFlag(1);
-            m_lblMapborder.SetEnabledFlag(1);
+            m_btnMinimap.SetVisible(1);
+            m_lblMapborder.SetVisible(1);
             return;
 #endif
         }
     }
 #ifndef _XBOX
-    m_btnMinimap.SetEnabledFlag(0);
+    m_btnMinimap.SetVisible(0);
 #endif
 }
 
@@ -3688,11 +3688,11 @@ void CSWGuiFloatyText::Update(float fDeltaTime)
                 m_nScreenY = nScreenY;
                 m_nScreenX = nScreenX;
                 SetExtent(m_cExtent);
-                m_bEnabled = TRUE;
+                m_bVisible = TRUE;
             }
             else
             {
-                m_bEnabled = FALSE;
+                m_bVisible = FALSE;
             }
         }
     }
@@ -4252,8 +4252,8 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // Xbox 0x000
     InitControl(m_cActionDescriptionBackground, "LBL_ACTIONDESCBG", 1);
     InitControl(m_lblActiondescbg2, "LBL_ACTIONDESCBG2", 1);
     InitControl(m_lblSolomode, "LBL_SOLOMODE", 1);
-    m_cActionDescription.SetEnabledFlag(0);
-    m_cActionDescriptionBackground.SetEnabledFlag(0);
+    m_cActionDescription.SetVisible(0);
+    m_cActionDescriptionBackground.SetVisible(0);
     InitControl(m_lblName, "LBL_NAME", 1);
     InitControl(m_lblIndicate, "LBL_INDICATE", 1);
     InitControl(m_pbHealth, "PB_HEALTH", 1);
@@ -4302,7 +4302,7 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // Xbox 0x000
     m_lblActionQueueBackground.SetExtent(
         CSWGuiExtent(-10, -10, m_pManager->m_nWidth + 20,
                      m_nInterfaceOffset + nSafeY + 11));
-    m_lblActionQueueBackground.SetEnabledFlag(0);
+    m_lblActionQueueBackground.SetVisible(0);
     AddControl(&m_lblActionQueueBackground);
     AddControl(&m_lblCmbtmodemsg);
 
@@ -4453,9 +4453,9 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x006E5
     InitControl(m_lblCmbtmodemsg, "LBL_CMBTMODEMSG", 1);
     m_cToolTip.Initialize(m_lblCmbtmodemsg.m_cExtent, &m_lblCmbtmodemsg, 1.0f);
     InitControl(m_cCombatMessageBackground, "LBL_CMBTMSGBG", 1);
-    m_lblCmbtmodemsg.SetEnabledFlag(0);
-    m_cCombatMessageBackground.SetEnabledFlag(0);
-    m_cToolTip.SetEnabledFlag(0);
+    m_lblCmbtmodemsg.SetVisible(0);
+    m_cCombatMessageBackground.SetVisible(0);
+    m_cToolTip.SetVisible(0);
     m_cToolTip.m_cText.m_cParams.SetText(g_pTlkTable->GetSimpleString(STRREF_HOTKEY_HELP));
     InitControl(m_btnEqu, "BTN_EQU", 1);
     InitControl(m_btnInv, "BTN_INV", 1);
@@ -4513,7 +4513,7 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x006E5
 #ifndef _XBOX
     pLabel->m_bIgnoreMouse = 1;
 #endif
-    m_lblStickyReticle.SetEnabledFlag(0);
+    m_lblStickyReticle.SetVisible(0);
     AddControl(pLabel);
     m_oidStickyTarget = OBJECT_INVALID;
     m_nTargetId = OBJECT_INVALID;
@@ -4551,7 +4551,7 @@ CSWGuiMainInterface::CSWGuiMainInterface(CSWGuiManager* pManager)  // PC 0x006E5
     m_btnClearone.SetFocusable(0);
     m_btnClearone2.SetFocusable(0);
     m_btnClearall.SetFocusable(0);
-    m_lblArrowMargin.SetEnabledFlag(0);
+    m_lblArrowMargin.SetVisible(0);
     m_lblArrowMargin.SetFocusable(0);
     m_tbPause.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnPauseButtonPressed);
     m_tbSolo.AddEvent(GUIEVENT_ACTIVATE, this, (PFNGUIEVENT)&CSWGuiMainInterface::OnSoloButtonPressed);
@@ -4885,7 +4885,7 @@ void CSWGuiMainInterface::Draw(float fElapsed)
     }
     for (int nCharacter = 0; nCharacter < 3; ++nCharacter)
     {
-        if (m_aCharacters[nCharacter].m_aBars[CSWGuiMainInterfaceChar::BAR_VIT].m_bEnabled &&
+        if (m_aCharacters[nCharacter].m_aBars[CSWGuiMainInterfaceChar::BAR_VIT].m_bVisible &&
             m_aCharacters[nCharacter].m_aBars[CSWGuiMainInterfaceChar::BAR_VIT].m_nMaxValue !=
                 m_aCharacters[nCharacter].m_aBars[CSWGuiMainInterfaceChar::BAR_VIT].m_nCurValue)
         {
@@ -4983,7 +4983,7 @@ void CSWGuiMainInterface::Draw(float fElapsed)
             m_lblHelp.m_cText.m_cParams.SetText(sText);
             m_lblHelp.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
         }
-        m_lblHelp.SetEnabledFlag(1);
+        m_lblHelp.SetVisible(1);
         m_lblHelp.Draw(fElapsed);
     }
     else if (m_fFormMessageTime > 0.0f)
@@ -4997,13 +4997,13 @@ void CSWGuiMainInterface::Draw(float fElapsed)
         {
             m_lblHelp.m_cText.m_cParams.SetText(g_pAppManager->GetClientExoApp()->GetGUIString(m_nFormMessage));
             m_lblHelp.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
-            m_lblHelp.SetEnabledFlag(1);
+            m_lblHelp.SetVisible(1);
             m_lblHelp.Draw(fElapsed);
         }
     }
     else
     {
-        m_lblHelp.SetEnabledFlag(0);
+        m_lblHelp.SetVisible(0);
     }
 #else
     if (SWGUIMAININTERFACEPC2_DEBUG)
@@ -5064,7 +5064,7 @@ void CSWGuiMainInterface::Draw(float fElapsed)
             }
         }
         m_btnCancelPartyItemSelect.SetEnabled(1);
-        m_btnCancelPartyItemSelect.SetEnabledFlag(1);
+        m_btnCancelPartyItemSelect.SetVisible(1);
         m_btnCancelPartyItemSelect.Draw(fElapsed);
     }
     else if (m_fFormMessageTime > 0.0f)
@@ -5080,13 +5080,13 @@ void CSWGuiMainInterface::Draw(float fElapsed)
                 g_pAppManager->GetClientExoApp()->GetGUIString(m_nFormMessage));
             m_btnCancelPartyItemSelect.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
             m_btnCancelPartyItemSelect.SetEnabled(0);
-            m_btnCancelPartyItemSelect.SetEnabledFlag(1);
+            m_btnCancelPartyItemSelect.SetVisible(1);
             m_btnCancelPartyItemSelect.Draw(fElapsed);
         }
     }
     else
     {
-        m_btnCancelPartyItemSelect.SetEnabledFlag(0);
+        m_btnCancelPartyItemSelect.SetVisible(0);
     }
 #endif
     for (int nStatus = 0; nStatus < GUI_STATUS_COUNT; ++nStatus)
@@ -5521,10 +5521,10 @@ void CSWGuiMainInterface::UpdateIndicator(float fElapsed)  // Xbox 0x000DAC90
             m_lblReticle.m_cBorder.m_cParams.SetFillImage(cReticle, 0);
         }
     }
-    m_lblReticle.SetEnabledFlag(nPoint != CSWCObject::RETICLE_POINT_UNAVAILABLE);
-    m_lblName.SetEnabledFlag(bTarget);
-    m_lblIndicate.SetEnabledFlag(bTarget);
-    m_pbHealth.SetEnabledFlag(bTarget);
+    m_lblReticle.SetVisible(nPoint != CSWCObject::RETICLE_POINT_UNAVAILABLE);
+    m_lblName.SetVisible(bTarget);
+    m_lblIndicate.SetVisible(bTarget);
+    m_pbHealth.SetVisible(bTarget);
 }
 
 void CSWGuiMainInterface::DrawActionDescription(float fElapsed)  // Xbox 0x000D8A40

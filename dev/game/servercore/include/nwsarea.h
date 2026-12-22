@@ -538,7 +538,7 @@ public:
     CSWSAreaPathPointTransEntry* m_pPathPointTransTable;
     int m_nPathPointDFSExpansions;
     int m_nPathPointPathCapacity;
-    CExoString* m_psRoomAudio;
+    CExoString* m_psRoomNames;
     int* m_pnEnvAudio;
     float* m_pfAmbientScale;
     int m_nRoomAudioCount;

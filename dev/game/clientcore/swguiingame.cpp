@@ -61,7 +61,7 @@ void CSWGuiMessageBox::DisplayDeathMessage()
 // Dead code: not in the PC executable
 void CSWGuiInGameMessages::ToggleMessages()
 {
-    if (m_lbMessages.m_bEnabled)
+    if (m_lbMessages.m_bVisible)
         ShowDialogMessages();
     else
         ShowFeedbackMessages();
@@ -257,54 +257,54 @@ void CSWGuiInGameMenu::Draw(float fElapsed)
     int nCharacters = g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters();
     if (nCharacters == 1 || nCharacters == 0)
     {
-        m_lblChar2.SetEnabledFlag(0);
-        m_lblBack2.SetEnabledFlag(0);
-        m_lblLevelUp2.SetEnabledFlag(0);
-        m_btnChange2.SetEnabledFlag(0);
-        m_lblChar3.SetEnabledFlag(0);
-        m_lblBack3.SetEnabledFlag(0);
-        m_lblLevelUp3.SetEnabledFlag(0);
-        m_btnChange3.SetEnabledFlag(0);
+        m_lblChar2.SetVisible(0);
+        m_lblBack2.SetVisible(0);
+        m_lblLevelUp2.SetVisible(0);
+        m_btnChange2.SetVisible(0);
+        m_lblChar3.SetVisible(0);
+        m_lblBack3.SetVisible(0);
+        m_lblLevelUp3.SetVisible(0);
+        m_btnChange3.SetVisible(0);
     }
     else if (nCharacters == 2)
     {
         CSWCCreature* pMember = g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(1);
         CSWSCreature* pMemberServer = pMember->GetServerCreature();
         m_lblChar2.m_cBorder.m_cParams.SetFillImage(pMember->GetPortrait(1));
-        m_lblChar2.SetEnabledFlag(1);
-        m_lblBack2.SetEnabledFlag(1);
+        m_lblChar2.SetVisible(1);
+        m_lblBack2.SetVisible(1);
         if (pMemberServer->GetStats()->CanLevelUp())
-            m_lblLevelUp2.SetEnabledFlag(1);
+            m_lblLevelUp2.SetVisible(1);
         else
-            m_lblLevelUp2.SetEnabledFlag(0);
-        m_btnChange2.SetEnabledFlag(1);
-        m_lblChar3.SetEnabledFlag(0);
-        m_lblBack3.SetEnabledFlag(0);
-        m_lblLevelUp3.SetEnabledFlag(0);
-        m_btnChange3.SetEnabledFlag(0);
+            m_lblLevelUp2.SetVisible(0);
+        m_btnChange2.SetVisible(1);
+        m_lblChar3.SetVisible(0);
+        m_lblBack3.SetVisible(0);
+        m_lblLevelUp3.SetVisible(0);
+        m_btnChange3.SetVisible(0);
     }
     else if (nCharacters == 3)
     {
         CSWCCreature* pMember = g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(1);
         CSWSCreature* pMemberServer = pMember->GetServerCreature();
         m_lblChar2.m_cBorder.m_cParams.SetFillImage(pMember->GetPortrait(1));
-        m_lblChar2.SetEnabledFlag(1);
-        m_lblBack2.SetEnabledFlag(1);
+        m_lblChar2.SetVisible(1);
+        m_lblBack2.SetVisible(1);
         if (pMemberServer->GetStats()->CanLevelUp())
-            m_lblLevelUp2.SetEnabledFlag(1);
+            m_lblLevelUp2.SetVisible(1);
         else
-            m_lblLevelUp2.SetEnabledFlag(0);
-        m_btnChange2.SetEnabledFlag(1);
+            m_lblLevelUp2.SetVisible(0);
+        m_btnChange2.SetVisible(1);
         pMember = g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(2);
         pMemberServer = pMember->GetServerCreature();
         m_lblChar3.m_cBorder.m_cParams.SetFillImage(pMember->GetPortrait(1));
-        m_lblChar3.SetEnabledFlag(1);
-        m_lblBack3.SetEnabledFlag(1);
+        m_lblChar3.SetVisible(1);
+        m_lblBack3.SetVisible(1);
         if (pMemberServer->GetStats()->CanLevelUp())
-            m_lblLevelUp3.SetEnabledFlag(1);
+            m_lblLevelUp3.SetVisible(1);
         else
-            m_lblLevelUp3.SetEnabledFlag(0);
-        m_btnChange3.SetEnabledFlag(1);
+            m_lblLevelUp3.SetVisible(0);
+        m_btnChange3.SetVisible(1);
     }
 #endif
 }
@@ -394,7 +394,7 @@ CSWGuiInGameMessages::CSWGuiInGameMessages(CSWGuiManager* pManager)
     InitControl(m_lblXText, "LBL_XTEXT", 1);
     StopLoadFromLayout();
     m_vTabColor = m_lblDialog.m_cText.m_cParams.m_vColor;
-    m_lblRanalog.SetEnabledFlag(0);
+    m_lblRanalog.SetVisible(0);
 #else
     InitControl(m_btnDialog, "BTN_DIALOG", 1);
     InitControl(m_btnFeedback, "BTN_FEEDBACK", 1);
@@ -665,15 +665,15 @@ void CSWGuiInGameMessages::AddCombatMessages(CGuiInGameMessage* pMessages, unsig
 // PC 0x0067A960 GOG 0x0067A730 Xbox 0x0004F920
 void CSWGuiInGameMessages::ShowEffects()
 {
-    m_lbMessages.m_bEnabled = 0;
-    m_lbDialog.SetEnabledFlag(0);
+    m_lbMessages.m_bVisible = 0;
+    m_lbDialog.SetVisible(0);
     CSWGuiListBox* pGood = &m_lbEffectsGood;
-    pGood->m_bEnabled = 1;
+    pGood->m_bVisible = 1;
     CSWGuiListBox* pBad = &m_lbEffectsBad;
-    pBad->m_bEnabled = 1;
-    m_lbCombat.SetEnabledFlag(0);
-    m_lblEffectsGood.SetEnabledFlag(1);
-    m_lblEffectsBad.SetEnabledFlag(1);
+    pBad->m_bVisible = 1;
+    m_lbCombat.SetVisible(0);
+    m_lblEffectsGood.SetVisible(1);
+    m_lblEffectsBad.SetVisible(1);
 
 #ifdef _XBOX
     CSWGuiTextParams* pParams = &m_lblFeedback.m_cText.m_cParams;
@@ -794,7 +794,7 @@ CSWGuiMessageBox::CSWGuiMessageBox(CSWGuiManager* pManager)
     m_lbMessage.m_nSelectSound = CSWGuiManager::GUISOUND_SELECTION;
     m_lblIcon.SetExtent(CSWGuiExtent(0, 10, 32, 32));
     CSWGuiLabel* pIcon = &m_lblIcon;
-    pIcon->m_bEnabled = 0;
+    pIcon->m_bVisible = 0;
     AddControl(pIcon);
     CSWGuiLabel* pProto = (CSWGuiLabel*)m_lbMessage.m_pProtoItem;
     if (pProto)
@@ -866,7 +866,7 @@ CSWGuiMessageBox::CSWGuiMessageBox(CSWGuiManager* pManager, int nStyle)
     CSWGuiLabel* pIcon = &m_lblIcon;
     pIcon->SetExtent(CSWGuiExtent(0, 10, 32, 32));
 #endif
-    pIcon->m_bEnabled = 0;
+    pIcon->m_bVisible = 0;
     AddControl(pIcon);
     CSWGuiLabel* pProto = (CSWGuiLabel*)m_lbMessage.m_pProtoItem;
     if (pProto)
@@ -980,7 +980,7 @@ void CSWGuiMessageBox::FixMessageLabel()
         cPanel.m_nTop += (m_nLblABottomOffset - 15) / 2;
     }
 
-    if (m_lblOk.m_bEnabled)
+    if (m_lblOk.m_bVisible)
     {
         cControl = m_lblOk.m_cExtent;
         cControl.m_nWidth = 30;
@@ -993,7 +993,7 @@ void CSWGuiMessageBox::FixMessageLabel()
         if (cPanel.m_nWidth <= m_lblA.m_cExtent.m_nWidth + cControl.m_nWidth - 2)
             cPanel.m_nWidth = m_lblA.m_cExtent.m_nWidth + cControl.m_nWidth - 2;
     }
-    if (m_lblCancel.m_bEnabled)
+    if (m_lblCancel.m_bVisible)
     {
         cControl = m_lblCancel.m_cExtent;
         cControl.m_nWidth = 30;
@@ -1021,7 +1021,7 @@ void CSWGuiMessageBox::FixMessageLabel()
         cPanel.m_nTop += m_btnOk.m_cExtent.m_nHeight / 2;
     }
 
-    if (m_btnOk.m_bEnabled)
+    if (m_btnOk.m_bVisible)
     {
         cControl = m_btnOk.m_cExtent;
         cControl.m_nWidth = 100;
@@ -1036,7 +1036,7 @@ void CSWGuiMessageBox::FixMessageLabel()
         if (cPanel.m_nWidth <= cControl.m_nWidth - 2)
             cPanel.m_nWidth = cControl.m_nWidth - 2;
     }
-    if (m_btnCancel.m_bEnabled)
+    if (m_btnCancel.m_bVisible)
     {
         cControl = m_btnCancel.m_cExtent;
         cControl.m_nWidth = 100;
@@ -1112,10 +1112,10 @@ void CSWGuiMessageBox::FixMessageLabel()
 
 #ifdef _XBOX
     if (m_lbMessage.IsOversized())
-        m_lblRAnalog.SetEnabledFlag(1);
+        m_lblRAnalog.SetVisible(1);
     else
     {
-        m_lblRAnalog.SetEnabledFlag(0);
+        m_lblRAnalog.SetVisible(0);
         m_lbMessage.SetScrollBarExtent(0, 1);
     }
     cControl = m_lblRAnalog.m_cExtent;
@@ -1360,14 +1360,14 @@ void CSWGuiStatusSummary::Clear()
 // PC 0x006758B0 GOG 0x00675650 Xbox 0x0004A560
 void CSWGuiInGameMessages::ShowDialogMessages()
 {
-    m_lbMessages.m_bEnabled = 0;
+    m_lbMessages.m_bVisible = 0;
     CSWGuiListBox* pDialog = &m_lbDialog;
-    pDialog->m_bEnabled = 1;
-    m_lbCombat.SetEnabledFlag(0);
-    m_lbEffectsGood.SetEnabledFlag(0);
-    m_lbEffectsBad.SetEnabledFlag(0);
-    m_lblEffectsGood.SetEnabledFlag(0);
-    m_lblEffectsBad.SetEnabledFlag(0);
+    pDialog->m_bVisible = 1;
+    m_lbCombat.SetVisible(0);
+    m_lbEffectsGood.SetVisible(0);
+    m_lbEffectsBad.SetVisible(0);
+    m_lblEffectsGood.SetVisible(0);
+    m_lblEffectsBad.SetVisible(0);
 
 #ifdef _XBOX
     CSWGuiTextParams* pParams = &m_lblDialog.m_cText.m_cParams;
@@ -1384,9 +1384,9 @@ void CSWGuiInGameMessages::ShowDialogMessages()
     pParams->m_bPulsing = 0;
     if (m_lbDialog.m_nBottomVisibleItem - m_lbMessages.m_nTopVisibleItem + 1 < m_lbDialog.m_lItems.num &&
         m_lbDialog.m_nTopVisibleItem >= 1)
-        m_lblRanalog.SetEnabledFlag(1);
+        m_lblRanalog.SetVisible(1);
     else
-        m_lblRanalog.SetEnabledFlag(0);
+        m_lblRanalog.SetVisible(0);
 #else
     m_btnDialog.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
     m_btnFeedback.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
@@ -1473,13 +1473,13 @@ void CSWGuiStatusSummary::DisplayStatus()
 void CSWGuiInGameMessages::ShowFeedbackMessages()
 {
     CSWGuiListBox* pMessages = &m_lbMessages;
-    pMessages->m_bEnabled = 1;
-    m_lbDialog.SetEnabledFlag(0);
-    m_lbCombat.SetEnabledFlag(0);
-    m_lbEffectsGood.SetEnabledFlag(0);
-    m_lbEffectsBad.SetEnabledFlag(0);
-    m_lblEffectsGood.SetEnabledFlag(0);
-    m_lblEffectsBad.SetEnabledFlag(0);
+    pMessages->m_bVisible = 1;
+    m_lbDialog.SetVisible(0);
+    m_lbCombat.SetVisible(0);
+    m_lbEffectsGood.SetVisible(0);
+    m_lbEffectsBad.SetVisible(0);
+    m_lblEffectsGood.SetVisible(0);
+    m_lblEffectsBad.SetVisible(0);
 #ifdef _XBOX
     CSWGuiTextParams* pParams = &m_lblFeedback.m_cText.m_cParams;
     pParams->SetColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
@@ -1495,9 +1495,9 @@ void CSWGuiInGameMessages::ShowFeedbackMessages()
     pParams->m_bPulsing = 0;
     if (m_lbMessages.m_nBottomVisibleItem - m_lbMessages.m_nTopVisibleItem + 1 < m_lbMessages.m_lItems.num &&
         m_lbMessages.m_nTopVisibleItem >= 1)
-        m_lblRanalog.SetEnabledFlag(1);
+        m_lblRanalog.SetVisible(1);
     else
-        m_lblRanalog.SetEnabledFlag(0);
+        m_lblRanalog.SetVisible(0);
 #else
     m_btnDialog.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
     m_btnFeedback.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_HIGHLIGHT);
@@ -1511,14 +1511,14 @@ void CSWGuiInGameMessages::ShowFeedbackMessages()
 // PC 0x00675A10 GOG 0x006757B0 Xbox 0x0004A780
 void CSWGuiInGameMessages::ShowCombatMessages()
 {
-    m_lbMessages.m_bEnabled = 0;
-    m_lbDialog.SetEnabledFlag(0);
-    m_lbEffectsGood.SetEnabledFlag(0);
-    m_lbEffectsBad.SetEnabledFlag(0);
+    m_lbMessages.m_bVisible = 0;
+    m_lbDialog.SetVisible(0);
+    m_lbEffectsGood.SetVisible(0);
+    m_lbEffectsBad.SetVisible(0);
     CSWGuiListBox* pCombat = &m_lbCombat;
-    pCombat->m_bEnabled = 1;
-    m_lblEffectsGood.SetEnabledFlag(0);
-    m_lblEffectsBad.SetEnabledFlag(0);
+    pCombat->m_bVisible = 1;
+    m_lblEffectsGood.SetVisible(0);
+    m_lblEffectsBad.SetVisible(0);
 
 #ifdef _XBOX
     CSWGuiTextParams* pParams = &m_lblFeedback.m_cText.m_cParams;
@@ -1535,9 +1535,9 @@ void CSWGuiInGameMessages::ShowCombatMessages()
     pParams->m_bPulsing = 0;
     if (m_lbCombat.m_nBottomVisibleItem - m_lbCombat.m_nTopVisibleItem + 1 < m_lbCombat.m_lItems.num &&
         m_lbCombat.m_nTopVisibleItem >= 1)
-        m_lblRanalog.SetEnabledFlag(1);
+        m_lblRanalog.SetVisible(1);
     else
-        m_lblRanalog.SetEnabledFlag(0);
+        m_lblRanalog.SetVisible(0);
 #else
     m_btnDialog.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
     m_btnFeedback.m_cText.m_cParams.SetDefaultColor(CGuiInGame::COLOR_NEW_TEXT);
@@ -1786,8 +1786,8 @@ void CSWGuiStatusSummary::OnPanelAdded()
         {
             CSWGuiLabel* pLabel = &m_aStatusLabels[nStatus];
             CSWGuiLabel* pDescription = &m_aStatusDescriptions[nStatus];
-            pLabel->m_bEnabled = 1;
-            pDescription->m_bEnabled = 1;
+            pLabel->m_bVisible = 1;
+            pDescription->m_bVisible = 1;
             if (bSetDescription)
             {
                 m_aStatusDescriptions[nStatus].m_cText.m_cParams.SetText(sDescription);
@@ -1851,8 +1851,8 @@ void CSWGuiStatusSummary::OnPanelAdded()
         else
         {
             CSWGuiLabel* pLabel = &m_aStatusLabels[nStatus];
-            pLabel->m_bEnabled = 0;
-            m_aStatusDescriptions[nStatus].m_bEnabled = 0;
+            pLabel->m_bVisible = 0;
+            m_aStatusDescriptions[nStatus].m_bVisible = 0;
         }
     }
     cExtent.m_nHeight = nTop - (int)(fScaleY * -32.0f);
@@ -2025,21 +2025,21 @@ void CSWGuiMessageBox::UpdateControls()
 {
 #ifdef _XBOX
     CSWGuiLabel* pA = &m_lblA;
-    pA->m_bEnabled = m_bShowButtons;
+    pA->m_bVisible = m_bShowButtons;
     CSWGuiLabel* pOk = &m_lblOk;
-    pOk->SetEnabledFlag(m_bShowButtons);
+    pOk->SetVisible(m_bShowButtons);
     CSWGuiLabel* pB = &m_lblB;
     CSWGuiLabel* pCancel = &m_lblCancel;
-    pB->m_bEnabled = m_bAllowCancel && m_bShowButtons;
-    pCancel->m_bEnabled = m_bAllowCancel && m_bShowButtons;
+    pB->m_bVisible = m_bAllowCancel && m_bShowButtons;
+    pCancel->m_bVisible = m_bAllowCancel && m_bShowButtons;
 #else
     CSWGuiButton* pOk = &m_btnOk;
-    pOk->m_bEnabled = m_bShowButtons;
+    pOk->m_bVisible = m_bShowButtons;
     CSWGuiButton* pCancel = &m_btnCancel;
-    pCancel->m_bEnabled = m_bAllowCancel && m_bShowButtons;
+    pCancel->m_bVisible = m_bAllowCancel && m_bShowButtons;
 #endif
     CSWGuiLabel* pIcon = &m_lblIcon;
-    pIcon->m_bEnabled = m_bHasIcon;
+    pIcon->m_bVisible = m_bHasIcon;
 }
 // PC 0x00675CD0 GOG 0x00675A70 Xbox 0x00049D30
 void CSWGuiMessageBox::SetMessage(unsigned long nStrRef)
@@ -2077,31 +2077,31 @@ void CSWGuiMessageBox::HideButtons()
 {
     m_bHideButtons = 1;
 #ifdef _XBOX
-    m_lblOk.SetEnabledFlag(0);
-    m_lblCancel.SetEnabledFlag(0);
-    m_lblA.SetEnabledFlag(0);
-    m_lblB.SetEnabledFlag(0);
+    m_lblOk.SetVisible(0);
+    m_lblCancel.SetVisible(0);
+    m_lblA.SetVisible(0);
+    m_lblB.SetVisible(0);
 #else
-    m_btnOk.SetEnabledFlag(0);
-    m_btnCancel.SetEnabledFlag(0);
+    m_btnOk.SetVisible(0);
+    m_btnCancel.SetVisible(0);
 #endif
 }
 // PC 0x00675D40 GOG 0x00675AE0 Xbox 0x0004AB30
 void CSWGuiMessageBox::ResetButtonMessage()
 {
 #ifdef _XBOX
-    m_lblOk.SetEnabledFlag(1);
-    m_lblCancel.SetEnabledFlag(1);
-    m_lblA.SetEnabledFlag(1);
-    m_lblB.SetEnabledFlag(1);
+    m_lblOk.SetVisible(1);
+    m_lblCancel.SetVisible(1);
+    m_lblA.SetVisible(1);
+    m_lblB.SetVisible(1);
     m_bHideButtons = 0;
     m_lblOk.m_cText.m_cParams.SetStrRef(1580);
     m_lblCancel.m_cText.m_cParams.SetStrRef(1581);
 #else
     CSWGuiButton* pOk = &m_btnOk;
-    pOk->m_bEnabled = 1;
+    pOk->m_bVisible = 1;
     CSWGuiButton* pCancel = &m_btnCancel;
-    pCancel->m_bEnabled = 1;
+    pCancel->m_bVisible = 1;
     m_bHideButtons = 0;
     m_btnOk.m_cText.m_cParams.SetStrRef(1580);
     m_btnCancel.m_cText.m_cParams.SetStrRef(1581);

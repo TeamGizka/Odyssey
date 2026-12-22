@@ -70,7 +70,7 @@ void CSWGuiInGamePause::SetPauseReason(unsigned char nReason)  // PC 0x007206F0 
 
     if (bShowPress)
     {
-        m_lblPress.SetEnabledFlag(1);
+        m_lblPress.SetVisible(1);
         CExoString sPress =
             g_pAppManager->GetClientExoApp()->GetGUIString(STRREF_PRESS_TO_CONTINUE);
         g_pTlkTable->ParseStr(sPress);
@@ -83,7 +83,7 @@ void CSWGuiInGamePause::SetPauseReason(unsigned char nReason)  // PC 0x007206F0 
     }
     else
     {
-        m_lblPress.SetEnabledFlag(0);
+        m_lblPress.SetVisible(0);
     }
 
     CSWGuiExtent cPanelExtent = m_cExtent;

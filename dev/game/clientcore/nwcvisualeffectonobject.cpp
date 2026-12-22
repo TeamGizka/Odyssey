@@ -36,9 +36,9 @@ CSWCVisualEffectOnObject::CSWCVisualEffectOnObject()
     int i;
 
     m_sBeamTargetNode = "";
-    m_oidTargetObject = OBJECT_INVALID;
-    m_oidCreator = OBJECT_INVALID;
     m_oidTarget = OBJECT_INVALID;
+    m_oidSource = OBJECT_INVALID;
+    m_oidOwner = OBJECT_INVALID;
     for (i = 0; i < 3; i++)
     {
         m_apAttachedModels[i] = 0;
@@ -282,7 +282,7 @@ void CSWCVisualEffectOnObject::UnloadHardCodedVisualEffect()
 CSWCObject* CSWCVisualEffectOnObject::GetTargetCSWCObject()
 {
     CSWCObject* pObject =
-        g_pAppManager->GetClientExoApp()->GetGameObject(m_oidTargetObject);
+        g_pAppManager->GetClientExoApp()->GetGameObject(m_oidTarget);
     if (pObject == 0)
     {
         return 0;
@@ -294,7 +294,7 @@ CSWCObject* CSWCVisualEffectOnObject::GetTargetCSWCObject()
 CSWCObject* CSWCVisualEffectOnObject::GetSourceCSWCObject()
 {
     CSWCObject* pObject =
-        g_pAppManager->GetClientExoApp()->GetGameObject(m_oidCreator);
+        g_pAppManager->GetClientExoApp()->GetGameObject(m_oidSource);
     if (pObject == 0)
     {
         return 0;
@@ -449,7 +449,7 @@ void CSWCVisualEffectOnObject::AttachBeam()
 CSWCObject* CSWCVisualEffectOnObject::GetOwnerCSWCObject()
 {
     CSWCObject* pObject =
-        g_pAppManager->GetClientExoApp()->GetGameObject(m_oidTarget);
+        g_pAppManager->GetClientExoApp()->GetGameObject(m_oidOwner);
     if (pObject == 0)
     {
         return 0;
@@ -776,8 +776,8 @@ void CSWCVisualEffectOnObject::AttachVFXModelToTargetModel(
 }
 // PC 0x00701B50 GOG 0x00701870 Xbox 0x000D1EB0
 BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
-    unsigned short nEffect, int bImpactOnly, unsigned long oidObject,
-    unsigned long oidCreator, unsigned long oidTarget,
+    unsigned short nEffect, int bImpactOnly, unsigned long oidTarget,
+    unsigned long oidSource, unsigned long oidOwner,
     unsigned char nSourceHook, unsigned char nTargetHook, Vector vOffset)
 {
     CExoString sTypeFd;
@@ -786,9 +786,9 @@ BOOL CSWCVisualEffectOnObject::LoadVisualEffect(
     CExoString sImpRootNode;
 
     m_nVisualEffect = nEffect;
-    m_oidTargetObject = oidObject;
-    m_oidCreator = oidCreator;
     m_oidTarget = oidTarget;
+    m_oidSource = oidSource;
+    m_oidOwner = oidOwner;
 
     CSWCObject* pTarget = GetTargetCSWCObject();
     if (pTarget == 0)
@@ -1674,11 +1674,11 @@ void CSWCVisualEffectOnObject::ApplyLightSource(unsigned short nVisualEffect)
         case LIGHT_SOURCE_BLINDNESS:
             if (g_pAppManager->GetClientExoApp() != 0 &&
                 g_pAppManager->GetClientExoApp()->GetPlayerCreature() != 0 &&
-                m_oidTargetObject ==
+                m_oidTarget ==
                     g_pAppManager->GetClientExoApp()->GetPlayerCreature()->GetObjectId())
             {
                 if (g_pAppManager->GetClientExoApp()->GetCreatureByGameObjectID(
-                        m_oidTargetObject) != 0)
+                        m_oidTarget) != 0)
                 {
                     sAnimation = "Blind_Vision";
                     bDynamic = FALSE;
@@ -2029,7 +2029,7 @@ void CSWCVisualEffectOnObject::RemoveLightSource(unsigned short nVisualEffect)
         }
         if (nVisualEffect == 33 &&
             g_pAppManager->m_pClientExoApp->GetPlayerCreature() != 0 &&
-            m_oidTargetObject ==
+            m_oidTarget ==
                 g_pAppManager->m_pClientExoApp->GetPlayerCreature()->m_nId)
         {
             CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
@@ -2891,7 +2891,7 @@ BOOL CSWCVisualEffectOnObject::ShowVisualEffect(BOOL bForce)
     {
         return FALSE;
     }
-    if (pObjectArray->GetGameObject(m_oidTargetObject, &pGameObject) !=
+    if (pObjectArray->GetGameObject(m_oidTarget, &pGameObject) !=
         CGameObjectArray::SUCCESS)
     {
         return FALSE;

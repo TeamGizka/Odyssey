@@ -1299,7 +1299,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputWalkToWaypoint(CSWSPlayer* pPlayer)
         Vector vWaypoint(fPositionX, fPositionY, fPositionZ);
         CSWSCreature* pCreature = pObject->AsSWSCreature();
         Vector vDelta = pCreature->m_vPosition - vWaypoint;
-        if (vDelta * vDelta < 2.25f && pCreature->m_nAIState == 2)
+        if (vDelta * vDelta < 2.25f && pCreature->m_nAIStateAction == 2)
         {
             unsigned long oidAITarget = pCreature->m_oidAIStateActee;
             Vector vCross;
@@ -1351,7 +1351,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputWalkToWaypoint(CSWSPlayer* pPlayer)
     {
         unsigned short nGroupId = CSWSObject::ACTION_GROUP_NEW;
         pCreature->ComputeAIState();
-        if (pCreature->m_nAIState == 1)
+        if (pCreature->m_nAIStateAction == 1)
         {
             nGroupId = CSWSObject::ACTION_GROUP_LAST;
         }
@@ -1405,7 +1405,7 @@ BOOL CSWSMessage::HandlePlayerToServerGroupInputWalkToWaypoint(
 
     Vector vWaypoint(fPositionX, fPositionY, fPositionZ);
     Vector vOffset = pCreature->m_vPosition - vWaypoint;
-    if (vOffset * vOffset < 2.25f && pCreature->m_nAIState == 2)
+    if (vOffset * vOffset < 2.25f && pCreature->m_nAIStateAction == 2)
     {
         unsigned long oidAITarget = pCreature->m_oidAIStateActee;
         Vector vCross;

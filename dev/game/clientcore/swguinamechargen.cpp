@@ -232,7 +232,7 @@ void CSWGuiNameChargen::HandleInputEvent(int nEvent, BOOL bPressed)
 #ifdef _XBOX
         case 41:
             m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_CLICK);
-            SetInternational(!m_aIntButtons[0].m_bEnabled);
+            SetInternational(!m_aIntButtons[0].m_bVisible);
             break;
 #endif
         }
@@ -424,14 +424,14 @@ void CSWGuiNameChargen::OnExitBackspace(CSWGuiControl* pControl)  // Xbox 0x0014
 
 void CSWGuiNameChargen::SetInternational(BOOL bInternational)  // Xbox 0x001469B0
 {
-    if (m_aIntButtons[0].m_bEnabled == bInternational)
+    if (m_aIntButtons[0].m_bVisible == bInternational)
     {
         return;
     }
     for (int i = 0; i < NUM_KEYS; i++)
     {
-        m_aStdButtons[i].m_bEnabled = !bInternational;
-        m_aIntButtons[i].m_bEnabled = bInternational;
+        m_aStdButtons[i].m_bVisible = !bInternational;
+        m_aIntButtons[i].m_bVisible = bInternational;
     }
     if (bInternational)
     {

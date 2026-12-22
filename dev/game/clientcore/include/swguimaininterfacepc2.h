@@ -351,9 +351,9 @@ public:
     {
         if (bShow)
         {
-            if (m_cLabel.m_bEnabled == 0)
+            if (m_cLabel.m_bVisible == 0)
             {
-                m_cLabel.SetEnabledFlag(1);
+                m_cLabel.SetVisible(1);
             }
             m_fDisplayTime = 4.0f;
 #ifndef _XBOX
@@ -364,7 +364,7 @@ public:
         }
         else
         {
-            m_cLabel.SetEnabledFlag(0);
+            m_cLabel.SetVisible(0);
         }
     }
     void Update(float);

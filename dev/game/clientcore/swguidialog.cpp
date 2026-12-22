@@ -58,8 +58,8 @@ void CSWGuiDialog::SetReplyInactive(CSWGuiControl* pControl)
 // PC 0x0070D4A0 GOG 0x0070D490 Xbox 0x000E76B0
 void CSWGuiDialog::SetDialogMessage(const CExoString& sMessage)
 {
-    m_lbReplies.SetEnabledFlag(0);
-    m_lblMessage.SetEnabledFlag(0);
+    m_lbReplies.SetVisible(0);
+    m_lblMessage.SetVisible(0);
     m_sMessage = sMessage;
     if (m_bDialogEnded != 0 &&
         ((CGuiInGame*)g_pAppManager->m_pClientExoApp->GetInGameGui())
@@ -85,7 +85,7 @@ void CSWGuiDialog::ShowDialogMessage()
         m_lblMessage.m_cText.m_cParams.SetText(m_sMessage);
         g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nDialogScrollWait = 0;
     }
-    m_lblMessage.SetEnabledFlag(1);
+    m_lblMessage.SetVisible(1);
 }
 // PC 0x0070D5A0 GOG 0x0070D190 Xbox 0x000E75C0
 void CSWGuiDialog::EndDialog()
@@ -116,8 +116,8 @@ CSWGuiDialogLetterbox::CSWGuiDialogLetterbox(CSWGuiManager* pManager)
 // PC 0x0070D600 GOG 0x0070D5E0 Xbox 0x000E7800
 void CSWGuiDialog::Reset()
 {
-    m_lbReplies.SetEnabledFlag(0);
-    m_lblMessage.SetEnabledFlag(0);
+    m_lbReplies.SetVisible(0);
+    m_lblMessage.SetVisible(0);
     m_nSelectedReply = -1;
     m_nReplyCount = 0;
     m_sMessage = "";
@@ -176,7 +176,7 @@ void CSWGuiDialog::SetReplies(int nCount, CExoString* pReplies,
     if (bShowReplies)
     {
         m_lbReplies.AddControls(lReplies, 0, 0, 1);
-        m_lbReplies.SetEnabledFlag(1);
+        m_lbReplies.SetVisible(1);
         SetActiveControl(&m_lbReplies, 0);
         m_nSelectedReply = 0;
         m_lbReplies.SetSelectedControl(0, 0);
@@ -819,7 +819,7 @@ void CSWGuiDialogCinematic::SetReplies(int nCount, CExoString* pReplies,
     }
     CSWGuiDialog::SetReplies(nCount, pReplies, pReplyIndices, nStartIndex,
                              bShowReplies);
-    if (m_lbReplies.m_bEnabled)
+    if (m_lbReplies.m_bVisible)
     {
         CSWGuiExtent cExtent = m_lbReplies.m_cExtent;
         int nFontHeight = m_lblReply[0].m_cText.GetFontHeight();
@@ -930,7 +930,7 @@ void CSWGuiDialogComputer::SetReplies(int nCount, CExoString* pReplies,
                              bShowReplies);
     if (bShowReplies != FALSE)
     {
-        m_lblMessage.SetEnabledFlag(1);
+        m_lblMessage.SetVisible(1);
     }
     UpdateSkills();
 }
@@ -961,8 +961,8 @@ void CSWGuiDialogComputer::SetDialogMessage(const CExoString& sMessage)
     }
     UpdateSkills();
     CSWGuiDialog::SetDialogMessage(sMessage);
-    m_lbMessage.SetEnabledFlag(m_lblMessage.m_bEnabled);
-    if (m_lbMessage.m_bEnabled)
+    m_lbMessage.SetVisible(m_lblMessage.m_bVisible);
+    if (m_lbMessage.m_bVisible)
     {
         m_lbMessage.ClearItems();
         CSWGuiExtent cExtent = m_lblMessage.m_cExtent;
@@ -1011,9 +1011,9 @@ CExoString CSWGuiDialogComputer::GetFullScreenBG()
 void CSWGuiDialogComputerCamera::SetLiveFeedMessageVisible(BOOL bVisible)
 {
 #ifdef _XBOX
-    m_lblCameraTitle.SetEnabledFlag(bVisible);
+    m_lblCameraTitle.SetVisible(bVisible);
 #endif
-    m_lblReturn.SetEnabledFlag(bVisible);
+    m_lblReturn.SetVisible(bVisible);
 }
 
 // PC 0x0070EDD0 GOG 0x0070E570

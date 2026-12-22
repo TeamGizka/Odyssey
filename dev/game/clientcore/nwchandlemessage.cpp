@@ -5910,7 +5910,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_CharacterSheet()
         pStats->SetCombatInformation(pInfo);
     }
     if (nUpdateMask & CHARACTER_SHEET_DEFENSE)
-        pStats->m_nDefenseBase = ReadSHORT(16);
+        pStats->m_nArmorClass = ReadSHORT(16);
     if (nUpdateMask & CHARACTER_SHEET_SKILLS)
     {
         unsigned long nSkillMask = ReadDWORD(g_pRules->m_nNumSkills);
@@ -8994,7 +8994,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
         if (pCreature != NULL)
         {
             pCreature->GetStats()->m_nExperience = nExperience;
-            pCreature->GetStats()->m_nDefenseBase = nDefense;
+            pCreature->GetStats()->m_nArmorClass = nDefense;
             pCreature->m_nGold = nGold;
             pCreature->m_nItemComponent = nItemComponent;
             pCreature->m_nChemicals = nChemicals;

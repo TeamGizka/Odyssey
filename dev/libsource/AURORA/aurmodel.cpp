@@ -3844,7 +3844,7 @@ Gob::Gob(char* sName)
     m_fMaxBlurLength = 1.5f;
     m_fBumpedOutShellHeight = 0.0f;
     m_fPersonalSpaceRadius = 0.0f;
-    m_fPersonalSpaceRadius2 = 0.0f;
+    m_fCreatureRadius = 0.0f;
     m_bSingleTexture = 0;
     m_bSingleMaterial = 0;
     m_bHasGeometry = 0;

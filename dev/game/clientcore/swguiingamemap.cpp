@@ -328,8 +328,8 @@ void CSWGuiInGameMap::OnPanelAdded()
     m_lblReturn.m_cText.m_cParams.SetStrRef(STRREF_RETURN_TO_EBON_HAWK);
     if (m_bReturnButton)
     {
-        m_lblReturn.SetEnabledFlag(0);
-        m_lblX.SetEnabledFlag(0);
+        m_lblReturn.SetVisible(0);
+        m_lblX.SetVisible(0);
     }
     else
     {
@@ -1114,7 +1114,7 @@ void CSWGuiInGameGalaxyMap::OnPanelAdded()
     DisplayPlanet(pPartyTable->m_nSelectedPlanet, 1);
     for (int i = 0; i < 16; i++)
     {
-        m_aPlanetButtons[i].SetEnabledFlag(pPartyTable->GetPlanetAvailable(i));
+        m_aPlanetButtons[i].SetVisible(pPartyTable->GetPlanetAvailable(i));
     }
 #ifndef _XBOX
     CSWGuiPanel::OnPanelAdded();
@@ -1322,7 +1322,7 @@ CSWGuiInGameMap::CSWGuiInGameMap(CSWGuiManager* pManager)
     pHider->SetExtent(CSWGuiExtent(0, 0, (int)(fScaleX * CSWSAreaMap::MAP_PIXEL_WIDTH),
                                    (int)(fScaleY * CSWSAreaMap::MAP_PIXEL_HEIGHT)));
     AddControl(pHider);
-    pHider->m_bEnabled = 0;
+    pHider->m_bVisible = 0;
     m_bPartySelection = 1;
     m_nMessageStrRef = 0;
     m_bReturnButton = 1;

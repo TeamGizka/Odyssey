@@ -2019,7 +2019,7 @@ public:
 
 
 
-    unsigned char m_nActiveCombatMode;
+    unsigned char m_nCombatMode;
     unsigned char m_nDesiredCombatMode;
 
 
@@ -2065,7 +2065,7 @@ public:
     BOOL m_bBroadcastedAOOTo;
     int m_nTimedAnimationRemaining;
     unsigned long m_oidLastHostileTarget;
-    int m_nCombatMode;
+    int m_nAttackAction;
     int m_nLastAttackAction;
     int m_nCombatSpellId;
     int m_nLastForcePowerUsed;
@@ -2209,8 +2209,8 @@ public:
     };
 
     enum { AI_STATE_ALL_FLAGS = 0xFFFF };
-    unsigned short m_nAIStateFlags;
-    unsigned char m_nAIState;
+    unsigned short m_nAIState;
+    unsigned char m_nAIStateAction;
     unsigned long m_oidAIStateActee;
     unsigned char m_nAITargetPriority;
 
@@ -2891,13 +2891,13 @@ public:
     {
         return m_bHealAnimationPlayed;
     }
-    unsigned char GetAIState()
+    unsigned char GetAIStateAction()
     {
-        return m_nAIState;
+        return m_nAIStateAction;
     }
-    void SetAIState(unsigned char nAIState)
+    void SetAIStateAction(unsigned char nAIStateAction)
     {
-        m_nAIState = nAIState;
+        m_nAIStateAction = nAIStateAction;
     }
     void SetDisarmable(int nDisarmable)
     {

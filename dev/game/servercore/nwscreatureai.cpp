@@ -377,7 +377,7 @@ void CSWSCreature::SetCombatMode(unsigned char nMode, BOOL bUpdate)
     unsigned char nOldMode;
     if (bUpdate == TRUE)
     {
-        nOldMode = m_nActiveCombatMode;
+        nOldMode = m_nCombatMode;
         if (nMode == SWSOBJECT_COMBAT_MODE_FLURRY_OF_BLOWS)
         {
             if (m_pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND) != NULL)
@@ -412,17 +412,17 @@ void CSWSCreature::SetCombatMode(unsigned char nMode, BOOL bUpdate)
                 return;
             }
         }
-        m_nActiveCombatMode = nMode;
+        m_nCombatMode = nMode;
     }
     else if (nMode == SWSOBJECT_COMBAT_MODE_COUNTERSPELL &&
-             m_nActiveCombatMode != nMode)
+             m_nCombatMode != nMode)
     {
-        nOldMode = m_nActiveCombatMode;
-        m_nActiveCombatMode = nMode;
+        nOldMode = m_nCombatMode;
+        m_nCombatMode = nMode;
     }
     else
     {
-        if (nMode == m_nActiveCombatMode)
+        if (nMode == m_nCombatMode)
             return;
         if (m_pcCombatRound->m_bRoundStarted == TRUE)
         {
@@ -451,8 +451,8 @@ void CSWSCreature::SetCombatMode(unsigned char nMode, BOOL bUpdate)
                 return;
             }
         }
-        nOldMode = m_nActiveCombatMode;
-        m_nActiveCombatMode = nMode;
+        nOldMode = m_nCombatMode;
+        m_nCombatMode = nMode;
     }
 
     if (nMode == SWSOBJECT_COMBAT_MODE_PARRY || nOldMode == SWSOBJECT_COMBAT_MODE_PARRY)
@@ -1092,7 +1092,7 @@ unsigned long CSWSCreature::AIActionCheckMoveToObjectRadius(CSWSObjectActionNode
 unsigned long CSWSCreature::AIActionCheckMoveToPoint(CSWSObjectActionNode* pAction)
 {
     if (GetDead() == 1 || GetIsPCDying() == 1 || GetDeadTemp() == 1 ||
-        !(m_nAIStateFlags & AI_STATE_CAN_MOVE))
+        !(m_nAIState & AI_STATE_CAN_MOVE))
         return ACTION_FAILED;
 
     float fX;
@@ -3835,7 +3835,7 @@ int CSWSCreature::AIActionPartyFollowLeader(CSWSObjectActionNode*)
     if (m_bInParty != FALSE && m_pFollowInfo != NULL &&
         GetDead() != 1 && GetIsPCDying() != 1 &&
         GetDeadTemp() != 1 && m_pPathfindInformation != NULL &&
-        (m_nAIStateFlags & AI_STATE_CAN_MOVE) != 0)
+        (m_nAIState & AI_STATE_CAN_MOVE) != 0)
     {
         if (GetArea() == NULL)
         {
@@ -3857,7 +3857,7 @@ int CSWSCreature::AIActionPartyFollowLeader(CSWSObjectActionNode*)
 int CSWSCreature::AIActionFollowOwner(CSWSObjectActionNode* pNode)
 {
     if (m_bIsPuppet != FALSE && !GetDead() && !GetDeadTemp() &&
-        (m_nAIStateFlags & AI_STATE_CAN_MOVE) != 0)
+        (m_nAIState & AI_STATE_CAN_MOVE) != 0)
     {
         float fFollowDistance;
         if (GetArea() == NULL)
@@ -5320,7 +5320,7 @@ unsigned long CSWSCreature::AIActionCounterSpell(CSWSObjectActionNode* pAction)
                 SetLockOrientationToObject(oidTarget, 0);
             return ACTION_IN_PROGRESS;
         }
-        if (!(m_nAIStateFlags & AI_STATE_CAN_MOVE))
+        if (!(m_nAIState & AI_STATE_CAN_MOVE))
         {
             SendFeedbackMessage(FEEDBACK_CANNOT_MOVE, NULL);
             return ACTION_FAILED;
@@ -7623,13 +7623,13 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
         fRate = GetWalkRate();
     else if (m_bRun == FALSE)
     {
-        if (m_nAIStateFlags & AI_STATE_CAN_MOVE)
+        if (m_nAIState & AI_STATE_CAN_MOVE)
             SetAnimation(CREATURE_ANIMATION_WALK);
         fRate = GetWalkRate();
     }
     else
     {
-        if (m_nAIStateFlags & AI_STATE_CAN_MOVE)
+        if (m_nAIState & AI_STATE_CAN_MOVE)
             SetAnimation(CREATURE_ANIMATION_RUN);
         fRate = GetRunRate();
     }
@@ -8461,7 +8461,7 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
         }
     }
 
-    if (!(m_nAIStateFlags & AI_STATE_CAN_MOVE))
+    if (!(m_nAIState & AI_STATE_CAN_MOVE))
     {
         if (bUsePath == TRUE)
             TerminateClientSidePath(nMovementRate);

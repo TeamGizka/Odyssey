@@ -2027,9 +2027,9 @@ char CSWSCreatureStats::GetDamageBonus(CSWSCreature* pTarget, BOOL bOffHand, BOO
         }
     }
     int nPowerBonus = 0;
-    if (GetCreature()->m_nActiveCombatMode == SWSOBJECT_COMBAT_MODE_POWER_ATTACK)
+    if (GetCreature()->m_nCombatMode == SWSOBJECT_COMBAT_MODE_POWER_ATTACK)
         nPowerBonus = 3;
-    unsigned char nCombatMode = GetCreature()->m_nActiveCombatMode;
+    unsigned char nCombatMode = GetCreature()->m_nCombatMode;
     if (nCombatMode == SWSOBJECT_COMBAT_MODE_IMPROVED_POWER_ATTACK)
         nPowerBonus = 7;
     if (g_bEnableCombatDebugging && nPowerBonus)
@@ -4097,7 +4097,7 @@ BOOL CSWSCreatureStats::GetCreatureHasTalent(int nTalentType, int nTalent)
         return FALSE;
     }
 
-    if (((m_pCreature->m_nAIStateFlags &
+    if (((m_pCreature->m_nAIState &
           (CSWSCreature::AI_STATE_CAN_MOVE |
            CSWSCreature::AI_STATE_CAN_USE_HANDS)) !=
              (CSWSCreature::AI_STATE_CAN_MOVE |
@@ -4148,7 +4148,7 @@ BOOL CSWSCreatureStats::GetCreatureHasTalent(int nTalentType, int nTalent)
         }
 
         return bHasTalent &&
-               (m_pCreature->m_nAIStateFlags & CSWSCreature::AI_STATE_CAN_SPEAK);
+               (m_pCreature->m_nAIState & CSWSCreature::AI_STATE_CAN_SPEAK);
     }
     else if (nTalentType == CScriptTalent::TALENT_TYPE_FEAT)
     {
@@ -7813,7 +7813,7 @@ void CSWSCreatureStats::SetMovementRate(int nRate)
         m_nMovementRate, CTwoDimArrays::COL2DA_CREATURESPEED_RUNRATE, &m_fRunRate);
     if (nRate == MOVEMENT_SPEED_IMMOBILE)
     {
-        m_pCreature->m_nAIStateFlags = ~CSWSCreature::AI_STATE_CAN_MOVE;
+        m_pCreature->m_nAIState = ~CSWSCreature::AI_STATE_CAN_MOVE;
     }
 }
 // PC 0x005EDF70 GOG 0x005EDF50 Xbox 0x001BA8A0
