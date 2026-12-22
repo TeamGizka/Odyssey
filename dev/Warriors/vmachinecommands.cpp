@@ -2277,8 +2277,8 @@ int CVirtualMachineCommands::ExecuteCommandApplyEffectInRadius(int nCommandId, i
     float fDuration;
     float fRadius;
     int bIgnoreCreator;
+    int nObject;
 
-    int nObject = 0;
     if (pVirtualMachine->StackPopEngineStructure(STRUCTURE_LOCATION, (void**)&pCenter) &&
         pVirtualMachine->StackPopInteger(&nDurationType) &&
         pVirtualMachine->StackPopEngineStructure(STRUCTURE_EFFECT, &pStructure) &&
@@ -2292,7 +2292,7 @@ int CVirtualMachineCommands::ExecuteCommandApplyEffectInRadius(int nCommandId, i
         CObjectId oidTarget;
         CObjectId* pTargets = NULL;
         int nTargets = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(pCenter->m_vPosition, OBJECT_TYPE_CREATURE, fRadius, &pTargets, TRUE);
-        for (; nObject < nTargets; nObject++)
+        for (nObject = 0; nObject < nTargets; nObject++)
         {
             oidTarget = pTargets[nObject];
             CGameObject* pTarget;
@@ -2303,7 +2303,7 @@ int CVirtualMachineCommands::ExecuteCommandApplyEffectInRadius(int nCommandId, i
                 {
                     pTarget->Effects_SetUpdatingEffects(TRUE);
                 }
-                pTarget->Effects_ApplyEffect(pCopy, FALSE, TRUE);
+                pTarget->Effects_ApplyEffect(pEffect, FALSE, TRUE);
                 pTarget->Effects_SetUpdatingEffects(FALSE);
             }
         }

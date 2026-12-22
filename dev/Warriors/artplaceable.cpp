@@ -2474,7 +2474,8 @@ BOOL CArtPlaceable::SameCombatArea(CArtPlaceable* pPlaceable)
         {
             for (int j = 0; j < pPlaceable->m_pTriggerList->m_lTriggers.num; j++)
             {
-                if (m_pTriggerList->GetTriggerAtIndex(i) == pPlaceable->m_pTriggerList->GetTriggerAtIndex(j))
+                CTriggerList* pTriggerList = m_pTriggerList;
+                if (pTriggerList->GetTriggerAtIndex(i) == pPlaceable->m_pTriggerList->GetTriggerAtIndex(j))
                     return TRUE;
             }
         }

@@ -11756,7 +11756,6 @@ BOOL CCreature::SameCombatArea(CCreature* pCreature)
                 }
             }
         }
-
     }
 
     return FALSE;
@@ -11778,12 +11777,13 @@ BOOL CCreature::SameCombatArea(CObjectId oidObject)
 
     if (pObject->AsCArtPlaceable())
     {
-
         for (int i = 0; i < m_pTriggerList->m_lTriggers.num; i++)
         {
             for (int j = 0; j < ((CArtPlaceable*)pObject)->m_pTriggerList->m_lTriggers.num; j++)
             {
-                if (m_pTriggerList->GetTriggerAtIndex(i) == ((CArtPlaceable*)pObject)->m_pTriggerList->GetTriggerAtIndex(j))
+                CTriggerList* pTriggerList = m_pTriggerList;
+                CTriggerList* pOtherList = ((CArtPlaceable*)pObject)->m_pTriggerList;
+                if (pTriggerList->GetTriggerAtIndex(i) == pOtherList->GetTriggerAtIndex(j))
                 {
                     return TRUE;
                 }

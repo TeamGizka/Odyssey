@@ -2802,7 +2802,6 @@ int CEffectListHandler::OnRemoveEffectRingOut(CGameObject* pObject, CGameEffect*
 {
     return DELETE_EFFECT;
 }
-
 // PC 0x00509690
 int CEffectListHandler::OnApplyEffectResurrection(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
@@ -2823,28 +2822,29 @@ int CEffectListHandler::OnApplyEffectResurrection(CGameObject* pObject, CGameEff
     {
         pCreature->m_pTriggerList->AddToCombatAreas(FALSE);
     }
-    pCreature->SetHealth((float)pCreature->GetHealthBase(), FALSE);
-
-    char* sAnimation;
-    float fTime;
-    float fLength;
-    int nFlags;
-    float fWeight;
+    unsigned long nHealth = pCreature->GetHealthBase();
+    pCreature->SetHealth((float)nHealth, FALSE);
     if (pCreature->m_nCombatState != 0)
     {
         pCreature->m_pCombatAnimation->PlayGetUpAnimation(FALSE, -1);
     }
-    else if (pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL &&
-             pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetCurrentAnimationState(&sAnimation, &fTime, &fLength, &nFlags, &fWeight) &&
-             strcmp(sAnimation, "deadbck2") == 0)
-    {
-        pCreature->SetAnimation(ANIMATION_HENCH_RESURRECT, 1.0f, Gob::ANIMATION_FLAG_RESTART, 0.0f, NULL);
-    }
     else
     {
-        pCreature->SetAnimation(ANIMATION_RESET_PAUSE, 1.0f, 0, 0.0f, NULL);
+        char* sAnimation;
+        float fTime;
+        float fLength;
+        int nFlags;
+        float fWeight;
+        if (pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL &&
+            pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->GetCurrentAnimationState(&sAnimation, &fTime, &fLength, &nFlags, &fWeight) && strcmp(sAnimation, "deadbck2") == 0)
+        {
+            pCreature->SetAnimation(ANIMATION_HENCH_RESURRECT, 1.0f, Gob::ANIMATION_FLAG_RESTART, 0.0f, NULL);
+        }
+        else
+        {
+            pCreature->SetAnimation(ANIMATION_RESET_PAUSE, 1.0f, 0, 0.0f, NULL);
+        }
     }
-
     if (pCreature->GetAnimBase() != NULL && pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY) != NULL)
     {
         pCreature->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY)->TurnOnFullShadows();
@@ -5380,37 +5380,37 @@ int CEffectListHandler::OnApplyEffectReleasePowerUp(CGameObject* pObject, CGameE
 // PC 0x0050BA40
 int CEffectListHandler::OnPulseEffectReleasePowerUp(CGameObject* pObject, CGameEffect* pEffect)
 {
-    if (pObject == NULL || pObject->AsCCreature() == NULL || pEffect == NULL)
+    int nResult = DELETE_EFFECT;
+    if (pObject != NULL && pObject->AsCCreature() != NULL && pEffect != NULL)
     {
-        return DELETE_EFFECT;
-    }
-
-    if (pObject->AsCCreature()->m_nCombatState != 0)
-    {
-        CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidCreator);
-        C2DA* pReleasePowerUps = g_pRules->m_p2DArrays->Get2DA(TWODA_RELEASEPOWERUPS);
-        int nRow = pEffect->GetRowIndex();
-        if (pCreator != NULL)
+        if (pObject->AsCCreature()->m_nCombatState != 0)
         {
-            int nPowerUp = 0;
-            pReleasePowerUps->GetINTEntry(nRow, RELEASEPOWERUPS_COLUMN_POWERUP, &nPowerUp);
-            CGroundPile* pGroundPile = new CGroundPile();
-            Vector vPosition = pCreator->m_cPositional.m_vPosition;
-            Vector vOrientation = pCreator->m_cPositional.m_vOrientation;
-            vPosition += vOrientation * RELEASEPOWERUP_DROP_DISTANCE;
-            pGroundPile->Init(nPowerUp, 1, vPosition, vOrientation, 0, (unsigned int)-1);
-            pGroundPile->Activate();
-            pCreator->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
-            if (pCreator->GetIsSelectedHenchman())
+            CCreature* pCreator = g_pAppBase->GetCampaign()->GetCreature(pEffect->m_oidCreator);
+            C2DA* pReleasePowerUps = g_pRules->m_p2DArrays->Get2DA(TWODA_RELEASEPOWERUPS);
+            int nRow = pEffect->GetRowIndex();
+            if (pCreator != NULL)
             {
-                if (!CCrustEffect::IsEffectActive(pCreator->GetId(), CRUST_EFFECT_HEALING_DURATION, TRUE))
+                int nPowerUp = 0;
+                pReleasePowerUps->GetINTEntry(nRow, RELEASEPOWERUPS_COLUMN_POWERUP, &nPowerUp);
+                CGroundPile* pGroundPile = new CGroundPile();
+                Vector vPosition = pCreator->m_cPositional.m_vPosition;
+                Vector vOrientation = pCreator->m_cPositional.m_vOrientation;
+                vPosition = vPosition + vOrientation * RELEASEPOWERUP_DROP_DISTANCE;
+                pGroundPile->Init(nPowerUp, 1, vPosition, vOrientation, 0, (unsigned int)-1);
+                pGroundPile->Activate();
+                pCreator->m_pCombatAnimation->PlayReadyAnimation(-1.0f);
+                if (pCreator->GetIsSelectedHenchman())
                 {
-                    CCrustEffect::Create(CRUST_EFFECT_HEALING_DURATION, pCreator->GetId(), EFFECT_LOD_HIGH, -2, TRUE, FALSE, TRUE);
+                    if (!CCrustEffect::IsEffectActive(pCreator->GetId(), CRUST_EFFECT_HEALING_DURATION, TRUE))
+                    {
+                        CCrustEffect::Create(CRUST_EFFECT_HEALING_DURATION, pCreator->GetId(), EFFECT_LOD_HIGH, -2, TRUE, FALSE, TRUE);
+                    }
                 }
             }
         }
+        nResult = STORE_EFFECT;
     }
-    return STORE_EFFECT;
+    return nResult;
 }
 
 // PC 0x0050BC60
