@@ -3,6 +3,8 @@
 
 #include "cbehaviourcamera.h"
 
+class CWalkHitInfo;
+
 ///////////////////////////////////////////////////////////////////////////////
 //  CCameraKingdom
 //
@@ -24,6 +26,8 @@ public:
     void Reset();
     void PointToTarget(float fTimeStep);
     int CameraHitCheck(Vector& vStart, Vector& vEnd, Vector& vHit);
+    BOOL HitCheckCreatures(Vector& vPosition, CWalkHitInfo* pHitInfo);
+    float Get2DDistance(Vector& vFrom, Vector& vTo);
     Vector ClipCamera(Vector& vPosition);
     float GetDesiredCameraHeight(Vector vPosition, int bFollow);
     Vector GetCameraPosition(Vector vPosition, int bInstant);

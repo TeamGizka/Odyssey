@@ -1378,35 +1378,35 @@ BOOL CAIEventNode::LoadNode(CResGFF* pRes, CResStruct* pStruct)
     case CAIMaster::EVENT_REMOVE_EFFECT:
         {
             pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
-            m_cData = CAIVariantData(new CGameEffect(TRUE));
+            m_cData = new CGameEffect(TRUE);
             m_cData.GetAsCGameEffect()->LoadGameEffect(pRes, &cEventData);
         }
         break;
     case CAIMaster::EVENT_SIGNAL_EVENT:
         {
             pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
-            m_cData = CAIVariantData(new CScriptEvent);
+            m_cData = new CScriptEvent;
             m_cData.GetAsCScriptEvent()->LoadEvent(pRes, &cEventData);
         }
         break;
     case CAIMaster::EVENT_FORCED_ACTION:
         {
             pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
-            m_cData = CAIVariantData(new CForcedAction);
+            m_cData = new CForcedAction;
             m_cData.GetAsCForcedAction()->LoadForcedAction(pRes, &cEventData);
         }
         break;
     case CAIMaster::EVENT_SPAWN_BODY_BAG:
-        pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
-        m_cData = CAIVariantData(new CResRef(pRes->ReadFieldCResRef(&cEventData, "Model", bSuccess, "")));
+        {
+            pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
+            m_cData = new CResRef(pRes->ReadFieldCResRef(&cEventData, "Model", bSuccess, ""));
+        }
         break;
     case CAIMaster::EVENT_TIMED_EVENT:
-        {
-            CVirtualMachineScript* pScript;
-            pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
-            g_pAppBase->GetVirtualMachine()->LoadScriptSituation_Internal(&pScript, pRes, &cEventData);
-            m_cData = CAIVariantData(pScript);
-        }
+        CVirtualMachineScript* pScript;
+        pRes->GetStructFromStruct(&cEventData, pStruct, "EventData");
+        g_pAppBase->GetVirtualMachine()->LoadScriptSituation_Internal(&pScript, pRes, &cEventData);
+        m_cData = pScript;
         break;
     case CAIMaster::EVENT_DESTROY_OBJECT:
     case CAIMaster::EVENT_CLOSE_OBJECT:
@@ -1437,6 +1437,14 @@ BOOL CAIMaster::OnEffectPulsed(CGameObject* pObject, CGameEffect* pEffect)
     return m_pEffectHandler->OnEffectPulsed(pObject, pEffect);
 }
 
+// Not in the PC executable: every call is expanded inline
+CAIVariantData& CAIVariantData::operator=(CScriptEvent* pScriptEvent)
+{
+    m_nDataType = AIVARIANT_TYPE_SCRIPTEVENT;
+    m_pData = pScriptEvent;
+    return *this;
+}
+
 // PC 0x004012C0
 CAIVariantData::CAIVariantData(CScriptEvent* pScriptEvent)
 {
@@ -1455,6 +1463,14 @@ CScriptEvent* CAIVariantData::ReleaseAsCScriptEvent()
     }
     Free();
     return NULL;
+}
+
+// Not in the PC executable: every call is expanded inline
+CAIVariantData& CAIVariantData::operator=(CResRef* pResRef)
+{
+    m_nDataType = AIVARIANT_TYPE_RESREF;
+    m_pData = pResRef;
+    return *this;
 }
 
 // PC 0x004012E0
@@ -1477,6 +1493,14 @@ CResRef* CAIVariantData::ReleaseAsCResRef()
     return NULL;
 }
 
+// Not in the PC executable: every call is expanded inline
+CAIVariantData& CAIVariantData::operator=(CForcedAction* pForcedAction)
+{
+    m_nDataType = AIVARIANT_TYPE_FORCEDACTION;
+    m_pData = pForcedAction;
+    return *this;
+}
+
 // PC 0x00401300
 CAIVariantData::CAIVariantData(CForcedAction* pForcedAction)
 {
@@ -1497,6 +1521,14 @@ CForcedAction* CAIVariantData::ReleaseAsCForcedAction()
     return NULL;
 }
 
+// Not in the PC executable: every call is expanded inline
+CAIVariantData& CAIVariantData::operator=(CVirtualMachineScript* pScript)
+{
+    m_nDataType = AIVARIANT_TYPE_VIRTUALMACHINESCRIPT;
+    m_pData = pScript;
+    return *this;
+}
+
 // PC 0x00401320
 CAIVariantData::CAIVariantData(CVirtualMachineScript* pScript)
 {
@@ -1515,6 +1547,14 @@ CVirtualMachineScript* CAIVariantData::GetAsCVirtualMachineScript()
     {
         return NULL;
     }
+}
+
+// Not in the PC executable: every call is expanded inline
+CAIVariantData& CAIVariantData::operator=(CGameEffect* pGameEffect)
+{
+    m_nDataType = AIVARIANT_TYPE_GAMEEFFECT;
+    m_pData = pGameEffect;
+    return *this;
 }
 
 // Not in the PC executable: nothing outside this file calls it

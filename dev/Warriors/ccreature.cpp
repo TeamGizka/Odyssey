@@ -16267,7 +16267,7 @@ BOOL CCreature::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersec
     {
         CExoArrayList<CObjectId> lEntered;
         CExoArrayList<CObjectId> lExited;
-        lExited = m_pTriggerList->m_lTriggers;
+        lExited = GetTriggerList()->m_lTriggers;
 
         BOOL bAllowed = TRUE;
         BOOL bTransition = pArea->ResolveSubAreaTransitions(vTo, &lExited, &lEntered);
@@ -16295,7 +16295,7 @@ BOOL CCreature::UpdateSubareasOnMoveTo(Vector vFrom, Vector vTo, int bNoIntersec
             }
             if (bAllowed)
             {
-                m_pTriggerList->HandleSubAreaStateChanges(&lEntered, &lExited);
+                GetTriggerList()->HandleSubAreaStateChanges(&lEntered, &lExited);
             }
         }
         bResult = bAllowed;
@@ -16770,7 +16770,7 @@ BOOL CCreature::IsPointInActiveCombatAreas(Vector vPoint)
     {
         CExoArrayList<CObjectId> lEntered;
         CExoArrayList<CObjectId> lExited;
-        lExited = m_pTriggerList->m_lTriggers;
+        lExited = GetTriggerList()->m_lTriggers;
         BOOL bInside = TRUE;
         BOOL bTransition = pArea->ResolveSubAreaTransitions(vPoint, &lExited, &lEntered);
         if (bTransition)

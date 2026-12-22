@@ -42,6 +42,12 @@ public:
     CAIVariantData(CVirtualMachineScript* pScript);
     ~CAIVariantData();
 
+    CAIVariantData& operator=(CScriptEvent* pScriptEvent);
+    CAIVariantData& operator=(CResRef* pResRef);
+    CAIVariantData& operator=(CForcedAction* pForcedAction);
+    CAIVariantData& operator=(CVirtualMachineScript* pScript);
+    CAIVariantData& operator=(CGameEffect* pGameEffect);
+
     void SetNull();
     void Free();
 

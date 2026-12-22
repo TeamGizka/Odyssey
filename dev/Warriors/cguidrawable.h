@@ -385,6 +385,7 @@ public:
     void SetStrRef(unsigned int nStrRef) { m_cParams.SetStrRef(nStrRef); }
     void SetText(const CExoString& sText) { m_cParams.SetText(sText); }
     void SetAlignment(int nAlignment) { m_cParams.SetAlignment(nAlignment); }
+    unsigned int GetStrRef() { return m_cParams.m_nStrRef; }
     CGuiText& operator=(CGuiText& cText);
     void Initialize(const CGuiExtent& cExtent, const CGuiTextParams& cParams);
     void WrapString();

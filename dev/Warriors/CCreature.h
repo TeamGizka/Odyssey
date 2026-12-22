@@ -232,7 +232,7 @@ public:
     BOOL IsBossCreature();
     void ApplyPauseType();
     BOOL IsMoving();
-
+    CTriggerList* GetTriggerList() { return m_pTriggerList; }
     int GetHealth();
     int GetChi();
     int GetDrunk();

@@ -1246,7 +1246,7 @@ int CCombatAIQueue::CalculateDesiredPosition(CCreature* pCreature)
             vPosition = pCreature->m_cPositional.m_vPosition + vSide * fDistance;
             break;
         case COMBATAI_MOVE_TO_POSITION:
-            if (&pCreature->GetArea()->m_cGrid)
+            if (pCreature->GetArea()->GetGrid())
             {
                 Vector vTarget = m_lElements[m_lElements.num - 1].m_vPosition;
                 CObjectId oidTarget;
@@ -1264,8 +1264,7 @@ int CCombatAIQueue::CalculateDesiredPosition(CCreature* pCreature)
                     fRange = 0.0f;
                 }
                 vTarget.m_fZ = pCreature->m_cPositional.m_vPosition.m_fZ;
-                CArea* pArea = pCreature->GetArea();
-                unsigned char nCell = pArea->m_cGrid.m_pCosts[pCreature->GetArea()->m_cGrid.GetCellAtPoint(vTarget.m_fX, vTarget.m_fY, FALSE)];
+                unsigned char nCell = pCreature->GetArea()->GetGrid()->GetCellCost(pCreature->GetArea()->GetGrid()->GetCellAtPoint(vTarget.m_fX, vTarget.m_fY, FALSE));
                 if (nCell != PATH_COST_BLOCKED && nCell != PATH_COST_INVALID)
                 {
                     if (pCreature->GetStatus(STATUS_REFLEXIVE_MOVE))

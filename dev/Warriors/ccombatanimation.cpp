@@ -1885,7 +1885,7 @@ int CCombatAnimation::QueueCombatAnimation(CCombatAnimationElement& cElement, in
         {
             m_pCreature->m_pKnockbackInfo->SetMoving(TRUE);
         }
-        if (!CheckEligibleForQueuing(cElement.m_nType, cElement.m_bCombo))
+        if (!CheckEligibleForQueuing(cElement.GetType(), cElement.GetCombo()))
         {
             return FALSE;
         }

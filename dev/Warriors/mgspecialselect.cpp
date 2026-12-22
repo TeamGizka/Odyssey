@@ -142,7 +142,7 @@ void CPanelMGSpecialSelect::OnAdd(CGuiControl* pControl, long nParam)
                 int nIndex = m_lWeapons.IndexOf(pButton);
                 if (nIndex != -1)
                 {
-                    EnableSelected(m_nNextSlot, ((CGuiIconTextButton*)pButton)->m_cText.m_cParams.m_nStrRef, ((CGuiIconTextButton*)pButton)->m_cIcon.m_cParams.m_cFillImage.GetResRefStr(), pButton->GetUserData());
+                    EnableSelected(m_nNextSlot, ((CGuiIconTextButton*)pButton)->m_cText.GetStrRef(), ((CGuiIconTextButton*)pButton)->m_cIcon.m_cParams.m_cFillImage.GetResRefStr(), pButton->GetUserData());
                     m_lbAvailable.ClearItems();
                     delete m_lWeapons[nIndex];
                     m_lWeapons.DelIndex(nIndex);

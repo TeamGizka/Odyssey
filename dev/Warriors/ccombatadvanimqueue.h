@@ -57,9 +57,19 @@ public:
         }
     }
 
+    int GetType()
+    {
+        return m_nType;
+    }
+
     int GetInput()
     {
         return m_nInput;
+    }
+
+    int GetCombo()
+    {
+        return m_bCombo;
     }
 
     int m_nAnimation;                       // +0

@@ -2061,8 +2061,8 @@ void CCrowdObject::SetRandomSpawnPoint()
             if (pRoom)
             {
                 vPoint.m_fZ = pRoom->ComputeHeight(vPoint, FALSE, FALSE);
-                if (&g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid == NULL ||
-                    g_pAppBase->m_pCampaign->GetActiveArea()->m_cGrid.m_pCosts[g_pAppBase->GetCampaign()->GetActiveArea()->m_cGrid.GetCellAtPoint(vPoint.m_fX, vPoint.m_fY, FALSE)] == GRID_COST_NOT_WALKABLE)
+                if (g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid() == NULL ||
+                    g_pAppBase->m_pCampaign->GetActiveArea()->GetGrid()->GetCellCost(g_pAppBase->GetCampaign()->GetActiveArea()->GetGrid()->GetCellAtPoint(vPoint.m_fX, vPoint.m_fY, FALSE)) == GRID_COST_NOT_WALKABLE)
                 {
                     vPoint = m_vCentre;
                 }

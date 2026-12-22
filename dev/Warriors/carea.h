@@ -135,7 +135,6 @@ public:
 //
 //
 //
-//
     void SetAllFOWExplored();
     void StopAllRoomAnimations();
     void StartAllRoomAnimations();
@@ -166,6 +165,7 @@ public:
     // PC 0x00479FA0
     void SetFogColour(Vector vColour) { m_vFogColour = vColour; }
     void ApplyGridPatch(CGridPatch* pPatch) { m_cGrid.ApplyGridPatch(pPatch); }
+    CGrid* GetGrid() { return &m_cGrid; }
     CAurScene* GetScene() { return m_pScene; }
     void AddGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Add(pGroundPile); }
     void RemoveGroundPile(CGroundPile* pGroundPile) { m_lGroundPiles.Remove(pGroundPile); }
