@@ -19,12 +19,12 @@
 
 #pragma inline_recursion(on)
 #pragma inline_depth(2)
-
+const int enableenvmap = 1;
 extern const int enablerender;
 extern const int g_nRenderAABBs;
 extern const int gpushadows;
 extern const int wireframe;
-
+const int enablerenderenv = 1;
 int counttrans = 0;
 int countgobs = 0;
 int countfaces = 0;
@@ -1242,7 +1242,7 @@ void RenderEnvironmentMapped(PartTriMesh* pPart, bool bFog)
     {
         RenderSystem::Log("  RenderEnvironmentMapped()\n");
     }
-    if (enablerender == 0)
+    if (enablerenderenv == 0 || enablerender == 0)
     {
         return;
     }
@@ -1259,7 +1259,7 @@ void RenderEnvironmentMapped(PartTriMesh* pPart, bool bFog)
         pMaterial = ((MdlNodeTriMesh*)pPart->m_pNode)->m_pNodeMaterial;
     }
 
-    if (AurTextureEnvMapDisabled())
+    if (enableenvmap == 0 || AurTextureEnvMapDisabled())
     {
         int nFormat = pMaterial->m_pTexture0->GetCompressionFormat();
         if (nFormat != Aurora::TEXTURE_FORMAT_DXT1 && nFormat != Aurora::TEXTURE_FORMAT_DXT5)

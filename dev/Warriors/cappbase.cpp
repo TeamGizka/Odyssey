@@ -1041,7 +1041,7 @@ int CAppBase::RequestCacheList(const CExoString& sList, int* pNumRequested)
 //
 //
 //
-//
+#define DEPTH_OF_FIELD_FOLLOWS_OBJECT 1
 // PC 0x0040CA50
 void CAppBase::Update(int bDrawScene)
 {
@@ -1171,7 +1171,7 @@ void CAppBase::Update(int bDrawScene)
         m_bMiniGameScriptRun = TRUE;
     }
 
-    if (AurIsDepthOfFieldEnabled() && m_oidDepthOfFieldCenter != CObjectId::INVALID_OID)
+    if (DEPTH_OF_FIELD_FOLLOWS_OBJECT && AurIsDepthOfFieldEnabled() && m_oidDepthOfFieldCenter != CObjectId::INVALID_OID)
     {
         CGameObject* pCenter = GetCampaign()->GetGameObject(m_oidDepthOfFieldCenter);
         if (pCenter && pCenter->GetPositional())

@@ -2019,8 +2019,9 @@ void CCombatAI::MoveCloser(float fDistance)
 {
     if (m_pCreature->m_pAppearance != NULL && !(m_pCreature->m_pAppearance->m_fWalkSpeed * g_pAppBase->m_fFrameTime > fDistance))
     {
-        if (m_pCreature->m_nCutsceneMove == -1 && !m_pCreature->m_bCombatAITargetted && m_nAdvancedEvasionChance > 0.0f &&
-            fDistance > 5.0f && !m_pCreature->GetStatus(STATUS_EVASION))
+        BOOL bCanEvade = m_pCreature->m_nCutsceneMove == -1 && !m_pCreature->m_bCombatAITargetted && m_nAdvancedEvasionChance > 0.0f &&
+                         fDistance > 5.0f && !m_pCreature->GetStatus(STATUS_EVASION);
+        if (bCanEvade)
         {
             int nChance = m_nAdvancedEvasionChance;
             if (ThrowCoin(nChance * 0.01f))
