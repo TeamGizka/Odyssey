@@ -55,7 +55,8 @@ void CPanelSplashScreens::DisplayCurrent()
     int nSeconds;
     if (m_nCurrent >= m_p2DA->GetNumRows())
     {
-        m_p2DA->GetCExoStringEntry(m_nCurrent - 1, SPLASH_COLUMN_IMAGE, &sImage);
+        int nRow = m_nCurrent - 1;
+        m_p2DA->GetCExoStringEntry(nRow, SPLASH_COLUMN_IMAGE, &sImage);
         cImage = sImage;
         SetBackground(cImage);
         g_pAppBase->SetRebootInfo(new CRebootInfoEndGame, FALSE);
