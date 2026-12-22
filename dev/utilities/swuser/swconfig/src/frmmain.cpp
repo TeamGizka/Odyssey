@@ -35,7 +35,7 @@ bool __fastcall LocalizeTree(Controls::TWinControl* Root,                  const
         OwnIni = true;
     }
     bool Result = LocalizeControl(Root, Section, Ini, Tlk) != false;
-    for (int i = 0; i < Root->ControlCount; ++i)
+    for (int i = 0; i < Root->ControlCount; i++)
     {
         Controls::TControl* Control = Root->Controls[i];
         if (Control != NULL)
@@ -369,7 +369,7 @@ bool __fastcall TRequirements::ReadRequirements()
     }
 
     TIniFile* ini = new TIniFile(path);
-    if (ini != 0)
+    if (ini != NULL)
     {
     AnsiString section;
     AnsiString ident;
@@ -916,7 +916,7 @@ void __fastcall TTFrmMain::FillResolutions()
     memset(&dm, 0, sizeof(dm));
     dm.dmSize = sizeof(dm);
     cbResolution->Items->Clear();
-    for (DWORD i = 0; EnumDisplaySettingsA(NULL, i, &dm); ++i)
+    for (DWORD i = 0; EnumDisplaySettingsA(NULL, i, &dm); i++)
     {
         if (dm.dmBitsPerPel == 32
  &&            ((dm.dmDisplayFrequency >= 60
@@ -960,7 +960,7 @@ void __fastcall TTFrmMain::UpdateRefreshRates()
         width = obj >> 16;
         height = (unsigned short)obj;
     }
-    for (DWORD i = 0; EnumDisplaySettingsA(NULL, i, &dm); ++i)
+    for (DWORD i = 0; EnumDisplaySettingsA(NULL, i, &dm); i++)
     {
         if (dm.dmBitsPerPel == 32
  && dm.dmDisplayFrequency >= 60
@@ -979,7 +979,7 @@ void __fastcall TTFrmMain::UpdateRefreshRates()
     int Want = Settings[3];
     int BestDiff = abs(Want - 60);
     int Best = 0;
-    for (int i = 1; i < cbRefreshRate->Items->Count; ++i)
+    for (int i = 1; i < cbRefreshRate->Items->Count; i++)
     {
         int Diff = abs(Want - (int)cbRefreshRate->Items->Objects[i]);
         if (Diff < BestDiff)
@@ -1009,7 +1009,7 @@ void __fastcall TTFrmMain::ApplyToUI()
 {
     int wh = Settings[1] | (Settings[0] << 16);
     int i;
-    for (i = cbResolution->Items->Count - 1; i >= 0; --i)
+    for (i = cbResolution->Items->Count - 1; i >= 0; i--)
         if ((int)cbResolution->Items->Objects[i] == wh)
             break;
     if (i < 0)
@@ -1017,11 +1017,11 @@ void __fastcall TTFrmMain::ApplyToUI()
     cbResolution->ItemIndex = i;
     UpdateRefreshRates();
     int j;
-    for (j = 0; j < cbTexturePack->Items->Count; ++j)
+    for (j = 0; j < cbTexturePack->Items->Count; j++)
         if ((int)cbTexturePack->Items->Objects[j] == Settings[4])
             break;
     if (j == cbTexturePack->Items->Count)
-        --j;
+        j--;
     cbTexturePack->ItemIndex = j;
     chkEnableVSync->State =
  (Stdctrls::TCheckBoxState)(Settings[12] != 0);
@@ -1129,7 +1129,7 @@ void __fastcall TTFrmMain::SetControlEnabled(Controls::TControl* Control, bool E
     Controls::TWinControl* win =
  dynamic_cast<Controls::TWinControl*>(Control);
     if (win)
-        for (int i = 0; i < win->ControlCount; ++i)
+        for (int i = 0; i < win->ControlCount; i++)
         {
             Controls::TControl* child = win->Controls[i];
             if (child)
@@ -1242,7 +1242,7 @@ void __fastcall TTFrmMain::MeasureBox(Controls::TWinControl* Box, int M[4])
     M[1] = 0;
     M[2] = 0;
     M[3] = 0;
-    for (int i = 0; i < Box->ControlCount; ++i)
+    for (int i = 0; i < Box->ControlCount; i++)
     {
         Controls::TControl* Control = Box->Controls[i];
         AnsiString cls = ClassName2Str(Control->ClassName());
@@ -1258,7 +1258,7 @@ void __fastcall TTFrmMain::MeasureBox(Controls::TWinControl* Box, int M[4])
             HGDIOBJ oldFont =
  SelectObject(dc, combo->Font->Handle);
             int cx = 0;
-            for (int j = 0; j < combo->Items->Count; ++j)
+            for (int j = 0; j < combo->Items->Count; j++)
             {
                 AnsiString s = combo->Items->Strings[j];
                 SIZE size;
@@ -1308,7 +1308,7 @@ void __fastcall TTFrmMain::LayoutBox(Controls::TControl* Box, int M[4], int Left
     int clientWidth = Box->ClientWidth;
     int labelX = (clientWidth - (M[2] + M[1] + 12)) / 2;
     int checkX = (clientWidth - M[3]) / 2;
-    for (int i = 0; i < win->ControlCount; ++i)
+    for (int i = 0; i < win->ControlCount; i++)
     {
         Controls::TControl* Control = win->Controls[i];
         AnsiString cls = ClassName2Str(Control->ClassName());

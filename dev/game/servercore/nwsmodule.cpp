@@ -1880,7 +1880,7 @@ void CSWSModule::AddWorldJournalEntry(int nIndex, const CExoString& sText,
     if (pMessage != NULL)
     {
         CExoLinkedList<CSWSClient>* pPlayerList =
-            g_pAppManager->m_pServerExoApp->GetPlayerList();
+            g_pAppManager->GetServerExoApp()->GetPlayerList();
 
         if (pPlayerList != NULL)
         {
@@ -1912,7 +1912,7 @@ void CSWSModule::AddWorldJournalEntryStrref(unsigned long nIndex,
                                             unsigned long nCalendarDay,
                                             unsigned long nTimeOfDay)
 {
-    CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
+    CSWSMessage* pMessage = g_pAppManager->GetServerExoApp()->GetSWSMessage();
 
     CExoLinkedListNode* pNext;
     CWorldJournalEntry entry;
@@ -1926,7 +1926,7 @@ void CSWSModule::AddWorldJournalEntryStrref(unsigned long nIndex,
     if (pMessage != NULL)
     {
         CExoLinkedList<CSWSClient>* pPlayerList =
-            g_pAppManager->m_pServerExoApp->GetPlayerList();
+            g_pAppManager->GetServerExoApp()->GetPlayerList();
 
         if (pPlayerList != NULL)
         {
@@ -1952,7 +1952,7 @@ void CSWSModule::AddWorldJournalEntryStrref(unsigned long nIndex,
 // PC 0x004C8170  Xbox 0x0019AFE0
 void CSWSModule::DeleteWorldJournalEntry(int nIndex)
 {
-    CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
+    CSWSMessage* pMessage = g_pAppManager->GetServerExoApp()->GetSWSMessage();
 
     for (int nEntry = m_pWorldJournal.num; nEntry >= 0; nEntry--)
     {
@@ -1966,7 +1966,7 @@ void CSWSModule::DeleteWorldJournalEntry(int nIndex)
     if (pMessage != NULL)
     {
         CExoLinkedList<CSWSClient>* pPlayerList =
-            g_pAppManager->m_pServerExoApp->GetPlayerList();
+            g_pAppManager->GetServerExoApp()->GetPlayerList();
 
         if (pPlayerList != NULL)
         {
@@ -1991,7 +1991,7 @@ void CSWSModule::DeleteWorldJournalEntry(int nIndex)
 // PC 0x004C8230  Xbox 0x0019B0A0
 void CSWSModule::DeleteWorldJournalEntryStrref(unsigned long nStrRef)
 {
-    CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
+    CSWSMessage* pMessage = g_pAppManager->GetServerExoApp()->GetSWSMessage();
 
     for (int nEntry = m_pWorldJournal.num; nEntry >= 0; nEntry--)
     {
@@ -2004,7 +2004,7 @@ void CSWSModule::DeleteWorldJournalEntryStrref(unsigned long nStrRef)
     }
 
     CExoLinkedList<CSWSClient>* pPlayerList =
-        g_pAppManager->m_pServerExoApp->GetPlayerList();
+        g_pAppManager->GetServerExoApp()->GetPlayerList();
 
     if (pPlayerList != NULL)
     {
@@ -2028,12 +2028,12 @@ void CSWSModule::DeleteWorldJournalEntryStrref(unsigned long nStrRef)
 // PC 0x004C82F0  Xbox 0x0019B160
 void CSWSModule::DeleteWorldJournalAllEntries()
 {
-    CSWSMessage* pMessage = g_pAppManager->m_pServerExoApp->GetSWSMessage();
+    CSWSMessage* pMessage = g_pAppManager->GetServerExoApp()->GetSWSMessage();
 
     m_pWorldJournal.SetSize(0);
 
     CExoLinkedList<CSWSClient>* pPlayerList =
-        g_pAppManager->m_pServerExoApp->GetPlayerList();
+        g_pAppManager->GetServerExoApp()->GetPlayerList();
 
     if (pPlayerList != NULL)
     {
@@ -2527,7 +2527,7 @@ void CSWSModule::TimeStopSanityCheck()
 {
     int bTimeStop = FALSE;
     CExoLinkedList<OBJECT_ID>* pExclusionList =
-        g_pAppManager->m_pServerExoApp->GetActiveExclusionList();
+        g_pAppManager->GetServerExoApp()->GetActiveExclusionList();
     CExoLinkedListNode* pPos = pExclusionList->GetHeadPos();
 
     while (pPos != NULL && bTimeStop == FALSE)
@@ -2550,7 +2550,7 @@ void CSWSModule::TimeStopSanityCheck()
     }
     if (bTimeStop == FALSE)
     {
-        g_pAppManager->m_pServerExoApp->TogglePauseState(1);
+        g_pAppManager->GetServerExoApp()->TogglePauseState(1);
     }
 }
 // PC 0x004C4100  Xbox 0x00197130

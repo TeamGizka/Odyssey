@@ -1300,7 +1300,7 @@ void GLRender::Transform(const Vector& vPosition, const Quaternion& qOrientation
 
     if (multmatrix != 0 || nForce != 0)
     {
-        ++counttrans;
+        counttrans++;
         D3DXMATRIX mMatrix;
         if (multmatrix > 0)
         {
@@ -2806,7 +2806,7 @@ void GLRender::ConvertHeightFieldAndLoadNormalMapTexture(
 
     while (nWidth > 1 || nHeight > 1)
     {
-        ++nLevel;
+        nLevel++;
         int nNewWidth = nWidth >> 1;
         int nNewHeight = nHeight >> 1;
         if (nNewWidth == 0)
@@ -3391,7 +3391,7 @@ void GLRender::RenderShadowArray(int nVertices, int nEdges, int nPool)
     int nNear = nVertices * 2;
     int nFar = nNear + 1;
     int nIndex = 0;
-    for (int i = 0; i < nEdges; ++i)
+    for (int i = 0; i < nEdges; i++)
     {
         int nFirst = m_UsedVertices[PartTriMesh::m_VertexIndices[i * 2]] * 2 - 2;
         int nSecond = m_UsedVertices[PartTriMesh::m_VertexIndices[i * 2 + 1]] * 2 - 2;
@@ -4211,10 +4211,10 @@ void GLRender::MakeLookUpTexture(float fGamma)
     {
         unsigned char* pPixels = new unsigned char[256 * 256 * 2];
         unsigned char* pPixel = pPixels;
-        for (int i = 0; i < 256; ++i)
+        for (int i = 0; i < 256; i++)
         {
             unsigned char nGamma = (unsigned char)(pow(i * (1.0f / 255.0f), fGamma) * 255.99);
-            for (int j = 0; j < 256; ++j)
+            for (int j = 0; j < 256; j++)
             {
                 double fValue = j * (1.0 / 255.0);
                 *pPixel++ = (unsigned char)(fValue * 255.99);
@@ -4972,7 +4972,7 @@ void GLRender::RenderDrawableSquares()
     }
     g_pD3DDevice->SetTransform(D3DTS_WORLD, g_pWorldMatrixStack->GetTop());
 
-    for (int i = 0; i < cm_listSquaresToRender.m_nCount; ++i)
+    for (int i = 0; i < cm_listSquaresToRender.m_nCount; i++)
     {
         RenderSquares(cm_listSquaresToRender.m_pList[i]);
     }
@@ -5253,10 +5253,10 @@ void GLRender::DrawTriangles(int nFaces, List<MaxFace>& lFaces, unsigned long nV
     RenderVertexVNC* pTriangles = (RenderVertexVNC*)pPoolManager->LockPool(nPool, 0, 0, 0);
     unsigned long* pColors = (unsigned long*)pPoolManager->LockPool(nColorPool, 0, 0, D3DLOCK_READONLY);
     char* pVertices = (char*)pPoolManager->LockPool(nVertexPool, 0, 0, D3DLOCK_READONLY) + nPoolOffset;
-    for (int i = 0; i < lFaces.m_nCount; ++i)
+    for (int i = 0; i < lFaces.m_nCount; i++)
     {
         Vector avVertex[3];
-        for (int j = 0; j < 3; ++j)
+        for (int j = 0; j < 3; j++)
         {
             RenderVertexVNC* pVertex = &pTriangles[i * 3 + j];
             D3DXVECTOR3* pPosition = (D3DXVECTOR3*)(pVertices +
@@ -5269,7 +5269,7 @@ void GLRender::DrawTriangles(int nFaces, List<MaxFace>& lFaces, unsigned long nV
                                  pVertex->position.z);
         }
         Vector vNormal = NormalOf(avVertex[0], avVertex[1], avVertex[2]);
-        for (int k = 0; k < 3; ++k)
+        for (int k = 0; k < 3; k++)
         {
             pTriangles[i * 3 + k].normal.x = vNormal.m_fX;
             pTriangles[i * 3 + k].normal.y = vNormal.m_fY;
@@ -5763,7 +5763,7 @@ int GLRender::BuildShadowArray(const Vector& vLight, const float& fRadius,
     static Vector light2temp;
     static Vector scratch[2];
     int nUsed = 0;
-    for (int i = 0; i < nVertices; ++i)
+    for (int i = 0; i < nVertices; i++)
     {
         if (m_UsedVertices[i] == SHADOW_VERTEX_USED)
             m_UsedVertices[i] = ++nUsed;
@@ -5771,7 +5771,7 @@ int GLRender::BuildShadowArray(const Vector& vLight, const float& fRadius,
     int nSize = nUsed * sizeof(scratch);
     cm_pUserShadowData = (float*)AllocateShadowMemory(nSize + sizeof(scratch));
     char* pShadowData = (char*)cm_pUserShadowData;
-    for (int iVertex = 0; iVertex < nVertices; ++iVertex)
+    for (int iVertex = 0; iVertex < nVertices; iVertex++)
     {
         int nShadowOffset = m_UsedVertices[iVertex] * 6 - 6;
         if (m_UsedVertices[iVertex] > 0)

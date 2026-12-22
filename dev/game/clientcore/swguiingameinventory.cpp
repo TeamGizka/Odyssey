@@ -1158,7 +1158,7 @@ void CSWGuiInGameInventory::OnPanelAdded()
 void CSWGuiInGameInventory::OnPanelRemoved()
 {
     m_lItems.RemoveAll();
-    g_pAppManager->m_pServerExoApp->GetPartyTable()
+    g_pAppManager->GetServerExoApp()->GetPartyTable()
         ->GetPartyItems()
         ->ClearNewItems(m_aNewItems);
 }
@@ -1444,7 +1444,7 @@ void CSWGuiInGameInventory::OnControlEntered(CSWGuiControl* pControl)
         OBJECT_ID oidItem = static_cast<CSWGuiInGameItemEntry*>(pControl)->m_oidItem;
         if (oidItem != OBJECT_INVALID)
         {
-            CSWSItem* pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(oidItem);
+            CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
             CExoString sDescription = pItem->GetPropertyDescription();
             m_lblDescription.m_cText.m_cParams.SetText(sDescription);
             bUseItem = pControl->m_nIndex;
@@ -1465,7 +1465,7 @@ void CSWGuiInGameInventory::OnControlEntered(CSWGuiControl* pControl)
         m_lblDescription.SetExtent(cExtent);
         if (bUseItem)
         {
-            if (g_pAppManager->m_pServerExoApp->GetPlayerCreature()->m_nUseItemTimer == 0)
+            if (g_pAppManager->GetServerExoApp()->GetPlayerCreature()->m_nUseItemTimer == 0)
                 m_lblUseItem.m_cText.m_cParams.SetColor(CGuiInGame::COLOR_BLUE);
             else
                 m_lblUseItem.m_cText.m_cParams.SetColor(CGuiInGame::DISABLED_TEXT);
@@ -1489,7 +1489,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)
             static_cast<CSWGuiInGameItemEntry*>(pControl)->m_oidItem;
         if (oidItem != OBJECT_INVALID)
         {
-            CServerExoApp* pServer = g_pAppManager->m_pServerExoApp;
+            CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
             CSWSCreature* pCreature = pServer->GetPlayerCreature();
             if (pCreature->m_bCombatState &&
                 pCreature->GetItemUseState() == 1 &&
@@ -1507,7 +1507,7 @@ void CSWGuiInGameInventory::OnControlSelected(CSWGuiControl* pControl)
             {
                 pCreature->m_bLastSpellCast = FALSE;
                 pCreature->InstantUseItem(oidItem);
-                CSWSItem* pItem = g_pAppManager->m_pServerExoApp->GetItemByGameObjectID(oidItem);
+                CSWSItem* pItem = g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
                 if (pItem != NULL && !pItem->m_bDeleting)
                 {
                     static_cast<CSWGuiInGameItemEntry*>(pControl)->RefreshItem();

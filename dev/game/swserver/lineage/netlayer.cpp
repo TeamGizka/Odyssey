@@ -70,7 +70,7 @@ BOOL CNetLayer::DisconnectPlayer(unsigned long nPlayerId, unsigned long nStrRef,
         return FALSE;
     }
 
-    m_pExoApp->PlayerListChange(nPlayerId, 0, 0);
+    m_pExoApp->PlayerListChange(nPlayerId, FALSE, FALSE);
     m_cPlayerInfo.m_sPlayerName = "";
     return TRUE;
 }

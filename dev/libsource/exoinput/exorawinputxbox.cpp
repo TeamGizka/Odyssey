@@ -822,7 +822,7 @@ int CExoRawInputInternal::GetDebugOption()
 CExoRawInputInternal::CExoRawInputInternal()
 {
     m_bInitialized = FALSE;
-    m_bActive = 0;
+    m_bActive = FALSE;
     m_bKeyboardMode = FALSE;
     m_bAttemptingBind = TRUE;
     m_bBindEvent = FALSE;
@@ -1157,10 +1157,10 @@ BOOL CExoRawInputInternal::GetJoystickBuffer(int nJoystick,
                 g_pAppManager->m_pClientExoApp->SetLoadScreenByModuleName(
                     "default");
                 g_pAppManager->m_pClientExoApp->SetLoadMusic("");
-                g_pAppManager->m_pClientExoApp->SetLoadBarProgress(0, 1);
+                g_pAppManager->m_pClientExoApp->SetLoadBarProgress(0, TRUE);
                 g_pAppManager->m_pClientExoApp->SetLoadScreenHint(0);
-                g_pAppManager->m_pClientExoApp->ShowLoadScreen(1, 1, 0);
-                UpdateScreen(1.0f / 30.0f, 0, 0);
+                g_pAppManager->m_pClientExoApp->ShowLoadScreen(TRUE, TRUE, FALSE);
+                UpdateScreen(1.0f / 30.0f, FALSE, FALSE);
 
                 launchData.SetLoadScreen("load_default");
                 launchData.m_nLoadScreenHint = 0;

@@ -188,7 +188,7 @@ void __fastcall TfrmSysInfo::FillData()
 
     AnsiString name;
     int i;
-    for (i = 0; i < Data->DiskNames->Count; ++i)
+    for (i = 0; i < Data->DiskNames->Count; i++)
     {
         name = Data->DiskNames->Strings[i];
         unsigned __int64 kb =
@@ -378,7 +378,7 @@ System::AnsiString __fastcall TfrmSysInfo::ResolveText(System::AnsiString Value)
     if (len > 0)
     {
         int i;
-        for (i = 1; i <= len; ++i)
+        for (i = 1; i <= len; i++)
         {
             if (Value[i] < '0')
                 break;
@@ -424,17 +424,17 @@ System::AnsiString __fastcall TfrmSysInfo::GetCpuSpeedSuffix()
             name.SetLength(end);
             if (name[end] != ' ')
                 break;
-            --end;
+            end--;
         }
         if (end > 0)
         {
             int run;
-            for (run = 0; end > 0; ++run)
+            for (run = 0; end > 0; run++)
             {
                 name.SetLength(end);
                 if (name[end] != '.' && name[end] != ',' &&
  name[end] >= '0' &&                    name[end] <= '9')
-                    --end;
+                    end--;
                 else
                     break;
             }
@@ -515,7 +515,7 @@ void __fastcall TfrmSysInfo::LayoutColumns()
 void __fastcall TfrmSysInfo::AutoWidth(Controls::TWinControl* Root)
 {
     int w = 0;
-    for (int i = 0; i < Root->ControlCount; ++i)
+    for (int i = 0; i < Root->ControlCount; i++)
     {
         Controls::TControl* Control = Root->Controls[i];
         if (Control != NULL)

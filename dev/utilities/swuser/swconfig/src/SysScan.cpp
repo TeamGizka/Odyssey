@@ -309,7 +309,7 @@ static bool ScanVideo(TSysScanData* Data)
 static bool ScanSound(TSysScanData* Data)
 {
     if (!GetSoundCardName(Data->SoundCardName) &&
-        GetSoundCardNameAlt(Data->SoundCardName) == 0)
+        !GetSoundCardNameAlt(Data->SoundCardName))
     {
         Data->SoundCardName = "";
         return false;

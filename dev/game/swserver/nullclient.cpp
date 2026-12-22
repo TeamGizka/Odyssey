@@ -82,7 +82,7 @@ void CClientExoApp::EnableVideoEffect(int)
 
 CSWCArea* CClientExoApp::GetAreaByGameObjectID(OBJECT_ID)
 {
-    return 0;
+    return NULL;
 }
 
 int CClientExoApp::GetAreaNotReadyToDisplay()
@@ -123,7 +123,7 @@ int CClientExoApp::GetClientRangedAnimation(OBJECT_ID, int, int, int)
 
 CSWCCreature* CClientExoApp::GetCreatureByGameObjectID(OBJECT_ID)
 {
-    return 0;
+    return NULL;
 }
 
 int CClientExoApp::GetCreditSequenceInProgress()
@@ -138,12 +138,12 @@ CExoString CClientExoApp::GetGUIString(unsigned long)
 
 CSWCObject* CClientExoApp::GetGameObject(OBJECT_ID)
 {
-    return 0;
+    return NULL;
 }
 
 CGameObjectArray* CClientExoApp::GetGameObjectArray()
 {
-    return 0;
+    return NULL;
 }
 
 int CClientExoApp::GetGameOver()
@@ -164,7 +164,7 @@ CGuiInGame* CClientExoApp::GetInGameGui()
 
 CSWCItem* CClientExoApp::GetItemByGameObjectID(OBJECT_ID)
 {
-    return 0;
+    return NULL;
 }
 
 int CClientExoApp::GetLastTarget()
@@ -195,17 +195,17 @@ int CClientExoApp::GetLoadingSaveGame()
 
 CSWMiniGameObjectArray* CClientExoApp::GetMGOArray()
 {
-    return 0;
+    return NULL;
 }
 
 CSWMiniGame* CClientExoApp::GetMiniGame()
 {
-    return 0;
+    return NULL;
 }
 
 CSWCModule* CClientExoApp::GetModule()
 {
-    return 0;
+    return NULL;
 }
 
 int CClientExoApp::GetModuleResourceLoaded(unsigned char)
@@ -215,7 +215,7 @@ int CClientExoApp::GetModuleResourceLoaded(unsigned char)
 
 CExoArrayList<CExoString>* CClientExoApp::GetMoveToModuleMovies()
 {
-    return 0;
+    return NULL;
 }
 
 int CClientExoApp::GetNextLoadScreenHintSTRREF(CExoString const&, unsigned char)
@@ -240,7 +240,7 @@ OBJECT_ID CClientExoApp::GetPlayerCreatureId()
 
 CSWGuiManager* CClientExoApp::GetSWGuiManager()
 {
-    return 0;
+    return NULL;
 }
 
 CSWParty* CClientExoApp::GetSWParty()
@@ -251,7 +251,7 @@ CSWParty* CClientExoApp::GetSWParty()
 
 CSWCSoundObject* CClientExoApp::GetSoundObjectByGameObjectID(OBJECT_ID)
 {
-    return 0;
+    return NULL;
 }
 
 int CClientExoApp::GetSoundPausedByCombat()
@@ -266,7 +266,7 @@ unsigned char CClientExoApp::GetStoryHint()
 
 CWorldTimer* CClientExoApp::GetWorldTimer()
 {
-    return 0;
+    return NULL;
 }
 
 void CClientExoApp::HideLoadScreen(BOOL, BOOL)
@@ -494,7 +494,7 @@ int CGuiInGame::GetCurrentEquipScreenNPC()
 
 SFeedbackMessage* CGuiInGame::GetMessageBuffer()
 {
-    return 0;
+    return NULL;
 }
 
 int CGuiInGame::GetMessageBufferSize()
@@ -509,7 +509,7 @@ int CGuiInGame::GetPartyAccessPanelUp(BOOL)
 
 CPlaceableCamera* CGuiInGame::GetPlaceableCamera(int)
 {
-    return 0;
+    return NULL;
 }
 
 void CGuiInGame::GetStatusSummary(CStatusSummary&)
@@ -675,7 +675,7 @@ void CSWCArea::DetachFromServerArea()
 
 CSWCRoom* CSWCArea::GetRoom(CExoString const&)
 {
-    return 0;
+    return NULL;
 }
 
 BOOL CSWCArea::SetFogColor(Vector const&)
@@ -704,7 +704,7 @@ int CSWCCreature::GetPauseReadyAnimation()
 
 CSWSCreature* CSWCCreature::GetServerCreature()
 {
-    return 0;
+    return NULL;
 }
 
 void CSWCCreature::HideEquippedHeadItem()
@@ -897,7 +897,7 @@ int CSWMiniGame::GetEnemy(int)
 
 CSWMGObstacle* CSWMiniGame::GetObstacle(int)
 {
-    return 0;
+    return NULL;
 }
 
 void CSWMiniGame::SetClipDist(float, float)
@@ -906,12 +906,12 @@ void CSWMiniGame::SetClipDist(float, float)
 
 void* CSWMiniGameObject::GetLastBulletHitShooter()
 {
-    return 0;
+    return NULL;
 }
 
 void* CSWMiniGameObject::GetLastFollowerHit()
 {
-    return 0;
+    return NULL;
 }
 
 void CSWMiniGameObject::OnHitBullet(BOOL)
@@ -920,12 +920,12 @@ void CSWMiniGameObject::OnHitBullet(BOOL)
 
 void* CSWMiniGameObjectArray::GetMiniGameObject(unsigned long, unsigned char)
 {
-    return 0;
+    return NULL;
 }
 
 CSWMiniGameObject* CSWMiniGameObjectArray::GetMiniGameObjectByName(CExoString const&)
 {
-    return 0;
+    return NULL;
 }
 
 float CSWMiniPlayer::SetAPS(float)
@@ -963,7 +963,7 @@ void CSWParty::FollowStateChanged()
 
 CSWCCreature* CSWParty::GetCharacter(int)
 {
-    return 0;
+    return NULL;
 }
 
 float CSWParty::GetFollowRange()
@@ -978,7 +978,7 @@ int CSWParty::GetIndex(OBJECT_ID)
 
 CSWCCreature* CSWParty::GetPlayerCharacter()
 {
-    return 0;
+    return NULL;
 }
 
 BOOL CSWParty::IsPartyMember(OBJECT_ID)
@@ -1015,7 +1015,7 @@ float CSWPartyFollowDataArray::AdvancePointOnPath(float, int, Vector const&, int
 
 CSWPartyFollowData* CSWPartyFollowDataArray::GetPathData(int)
 {
-    return 0;
+    return NULL;
 }
 
 BOOL CSWPartyFollowDataArray::GetPointBackFromStart(float, Vector&, int&, int)
@@ -1037,7 +1037,7 @@ void CSWTrackFollower::AdjustHitPoints(int)
 
 CSWMGTargettingGunBank* CSWTrackFollower::GetGunBank(int)
 {
-    return 0;
+    return NULL;
 }
 
 int CSWTrackFollower::GetLastObstacleHit()
@@ -1137,5 +1137,5 @@ void AurSetSpeedBlurRatio(float)
 
 char* SetFramesPerSecond(char*)
 {
-    return 0;
+    return NULL;
 }

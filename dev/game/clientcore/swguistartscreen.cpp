@@ -14,7 +14,7 @@ void CSWGuiStartScreen::HandleInputEvent(int nEvent, int nState)
         if (nEvent == GUIEVENT_ACTIVATE || nEvent == GUIEVENT_ACCEPT)
         {
             m_pManager->PlayGuiSound(0);
-            g_pAppManager->m_pClientExoApp->DisplayMainMenu(1);
+            g_pAppManager->m_pClientExoApp->DisplayMainMenu(TRUE);
         }
     }
 }
@@ -40,7 +40,7 @@ void CSWGuiStartScreen::Draw(float fElapsed)
             m_bResetIdleTime = 1;
             if (bSkipped)
             {
-                g_pAppManager->GetClientExoApp()->DisplayMainMenu(1);
+                g_pAppManager->GetClientExoApp()->DisplayMainMenu(TRUE);
             }
         }
     }
@@ -62,5 +62,5 @@ CSWGuiStartScreen::CSWGuiStartScreen(CSWGuiManager* pManager)
     pParams->m_bPulsing = 1;
     m_fIdleTime = 0.0f;
     m_bResetIdleTime = 1;
-    g_pAppManager->m_pClientExoApp->GetInGameGui()->SetGlobalUnpauseableState(0);
+    g_pAppManager->m_pClientExoApp->GetInGameGui()->SetGlobalUnpauseableState(FALSE);
 }

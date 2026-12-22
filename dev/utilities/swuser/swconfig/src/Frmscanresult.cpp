@@ -187,7 +187,7 @@ void __fastcall TfrmScanResults::LayoutForm()
 void __fastcall TfrmScanResults::AutoWidth(Controls::TWinControl* Root)
 {
     int w = 0;
-    for (int i = 0; i < Root->ControlCount; ++i)
+    for (int i = 0; i < Root->ControlCount; i++)
     {
         Controls::TControl* Control = Root->Controls[i];
         if (Control != NULL)

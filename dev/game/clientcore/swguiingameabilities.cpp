@@ -1273,7 +1273,7 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         case GUIEVENT_RIGHT:
         case 63:
         case 64:
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode != 0)
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode != 0)
             {
                 m_pManager->PlayGuiSound(CSWGuiManager::GUISOUND_SELECTION);
             }
@@ -1281,11 +1281,11 @@ void CSWGuiInGameAbilities::HandleInputEvent(int nEvent, int nState)  // PC 0x00
         case GUIEVENT_DOWN:
         case GUIEVENT_UP_ALTERNATE:
         case GUIEVENT_DOWN_ALTERNATE:
-            if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode == 1)
+            if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode == 1)
             {
                 OnEnterPower(m_cPowerChart.HandleInput(nEvent));
             }
-            else if (g_pAppManager->m_pClientExoApp->GetInGameGui()->m_nAbilityMode == 2)
+            else if (g_pAppManager->GetClientExoApp()->GetInGameGui()->m_nAbilityMode == 2)
             {
                 OnEnterFeat(m_cFeatChart.HandleInput(nEvent));
             }
@@ -1459,8 +1459,8 @@ void CSWGuiInGameAbilities::SetCharacter(CSWCCreature* pCreature)
 #ifdef _XBOX
 void CSWGuiInGameAbilities::OnPanelAdded()  // PC 0x006ADC20  Xbox 0x000E4D50
 {
-    SetCharacter(g_pAppManager->m_pClientExoApp->GetSWParty()->GetCharacter(0));
-    m_lblBlack.SetVisible(g_pAppManager->m_pClientExoApp->GetSWParty()->GetNumCharacters() > 1);
+    SetCharacter(g_pAppManager->GetClientExoApp()->GetSWParty()->GetCharacter(0));
+    m_lblBlack.SetVisible(g_pAppManager->GetClientExoApp()->GetSWParty()->GetNumCharacters() > 1);
 }
 #else
 void CSWGuiInGameAbilities::OnPanelAdded()  // PC 0x006ADC20  Xbox 0x000E4D50

@@ -1302,7 +1302,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
         if (m_oidLookAt != OBJECT_INVALID)
         {
             CSWCObject* pTarget =
-                g_pAppManager->m_pClientExoApp->GetGameObject(m_oidLookAt);
+                g_pAppManager->GetClientExoApp()->GetGameObject(m_oidLookAt);
             if (pTarget != NULL)
             {
                 Vector vDirection = pTarget->m_vPosition -
@@ -1356,9 +1356,9 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
         m_fTargetMoveDelay = -1.0f;
     }
 
-    float fUpDown = g_pAppManager->m_pClientExoApp->m_pcExoAppInternal
+    float fUpDown = g_pAppManager->GetClientExoApp()->m_pcExoAppInternal
                         ->m_pPlayerControl->GetUpDown();
-    float fLeftRight = g_pAppManager->m_pClientExoApp->m_pcExoAppInternal
+    float fLeftRight = g_pAppManager->GetClientExoApp()->m_pcExoAppInternal
                            ->m_pPlayerControl->GetLeftRight();
     BOOL bStickCentered;
     if (fUpDown >= -0.01f && fUpDown <= 0.01f && fLeftRight >= -0.01f &&
@@ -1401,7 +1401,7 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
         bSnapToFacing = TRUE;
     }
     if (bSnapToFacing &&
-        g_pAppManager->m_pClientExoApp->GetClientOptions()->m_bMouseLook)
+        g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bMouseLook)
     {
         qResult = m_pTarget.m_pObject->GetOrientation();
     }
@@ -1452,10 +1452,10 @@ Quaternion CSWCameraOnAStick::Control_UpdateCameraDesiredOrientation(  // PC 0x0
 #include "nwccreature.h"
 char* DeathCamera(char* szArgs)  // Xbox 0x000B27E0
 {
-    if (g_pAppManager->m_pClientExoApp != NULL)
+    if (g_pAppManager->GetClientExoApp() != NULL)
     {
-        CSWCModule* pModule = g_pAppManager->m_pClientExoApp->GetModule();
-        CSWCCreature* pPlayer = g_pAppManager->m_pClientExoApp->GetPlayerCreature();
+        CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
+        CSWCCreature* pPlayer = g_pAppManager->GetClientExoApp()->GetPlayerCreature();
         if (pModule != NULL && pPlayer != NULL)
         {
             CAurCamera* pCamera = pModule->GetCamera();

@@ -243,7 +243,7 @@ static BOOL GetOptionParameter(int argc, int& i, const char* szOption)
         return FALSE;
     }
 
-    ++i;
+    i++;
     return TRUE;
 }
 
