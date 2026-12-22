@@ -29,10 +29,10 @@ CSWCWorldJournal* CClientExoApp::GetWorldJournal()
     return m_pcExoAppInternal->m_pWorldJournal;
 }
 // PC 0x005ED340  Xbox 0x0001B220
-void CClientExoApp::JournalUpdated(BOOL nType, BOOL nIndex,
+void CClientExoApp::JournalUpdated(BOOL bFromServer, BOOL bActive,
                                    const CExoString& sName)
 {
-    m_pcExoAppInternal->JournalUpdated(nType, nIndex, sName);
+    m_pcExoAppInternal->JournalUpdated(bFromServer, bActive, sName);
 }
 // PC 0x005ED350  Xbox 0x0001B230
 BOOL CClientExoApp::GetObjectName(OBJECT_ID oidObject, CExoString& sName)
@@ -57,10 +57,10 @@ void CClientExoApp::AddFeedbackMessage(unsigned short nType,
 // PC 0x005ED410  Xbox 0x0001B2F0
 void CClientExoApp::SetCharacterFile(unsigned long nDataSize,
                                      unsigned char* pCharacterData,
-                                     BOOL nCharacterFileId)
+                                     BOOL bSubDir)
 {
     m_pcExoAppInternal->SetCharacterFile(nDataSize, pCharacterData,
-                                       nCharacterFileId);
+                                       bSubDir);
 }
 // PC 0x005ED420  Xbox 0x0001B300
 void CClientExoApp::DisplayMainMenu(BOOL bScanContent)
@@ -258,9 +258,9 @@ void CClientExoApp::SetPauseState(unsigned char nPauseState, BOOL bPause,
                                              pExclusionList);
 }
 // PC 0x005ED660  Xbox 0x0001B520
-CWorldTimer* CClientExoApp::GetActiveTimer(OBJECT_ID nTimer)
+CWorldTimer* CClientExoApp::GetActiveTimer(OBJECT_ID oidObject)
 {
-    return m_pcExoAppInternal->GetActiveTimer(nTimer);
+    return m_pcExoAppInternal->GetActiveTimer(oidObject);
 }
 
 #ifdef _XBOX
@@ -429,11 +429,11 @@ int CClientExoApp::SetDebugMode(int nDebugMode)
     return m_pcExoAppInternal->SetDebugMode(nDebugMode);
 }
 #ifndef _XBOX
-int CClientExoApp::StartServices(int nServices, const CExoString& sModule,  // PC 0x005ED860
+int CClientExoApp::StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,  // PC 0x005ED860
                                  const CExoString& sLoadMusic,
                                  const CExoString& sLoadScreen, unsigned long nPlayerId)
 {
-    return m_pcExoAppInternal->StartServices(nServices, sModule, sLoadMusic, sLoadScreen,
+    return m_pcExoAppInternal->StartServices(bPlayLoadMusic, sModule, sLoadMusic, sLoadScreen,
                                              nPlayerId);
 }
 #endif
@@ -508,7 +508,7 @@ CResRef CClientExoApp::GetItemDropSound(unsigned char nType)
 // PC 0x005ED970  Xbox 0x0001B7E0
 BOOL CClientExoApp::GetLoadBarState()
 {
-    return m_pcExoAppInternal->m_nLoadBarState;
+    return m_pcExoAppInternal->m_bLoadBarState;
 }
 
 #ifndef _XBOX
@@ -705,9 +705,9 @@ void CClientExoApp::ResetDriveAcceleration()
 }
 // PC 0x005EDBB0  Xbox 0x0001B9F0
 void CClientExoApp::BarkString(OBJECT_ID oidObject, const CExoString& sText,
-                              const CResRef& cSound, int nFlags)
+                              const CResRef& cSound, BOOL bForceVisible)
 {
-    m_pcExoAppInternal->BarkString(oidObject, sText, cSound, nFlags);
+    m_pcExoAppInternal->BarkString(oidObject, sText, cSound, bForceVisible);
 }
 // PC 0x005EDBC0  Xbox 0x0001BA00
 int CClientExoApp::IsSoundPlayingInDialog()
@@ -993,10 +993,10 @@ void CClientExoApp::DelayNextEnemyAutoPause()
     m_pcExoAppInternal->DelayNextEnemyAutoPause();
 }
 // PC 0x005EDF40  Xbox 0x0001BD80
-int CClientExoApp::ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID nX,
-                                      OBJECT_ID nY, unsigned long nActionParam)
+int CClientExoApp::ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID oidInstigator,
+                                      OBJECT_ID oidTarget, unsigned long nActionParam)
 {
-    return m_pcExoAppInternal->ShowTutorialWindow(nTutorial, nX, nY, nActionParam);
+    return m_pcExoAppInternal->ShowTutorialWindow(nTutorial, oidInstigator, oidTarget, nActionParam);
 }
 // PC 0x005EDF50  Xbox 0x0001BD90
 int CClientExoApp::ClearCachedCreatures(CSWCCreature* pCreature)
@@ -1365,10 +1365,10 @@ void CClientExoApp::SetMissingFilePending(BOOL bPending)
 
 #ifdef _XBOX
 // Xbox 0x0001B710
-void CClientExoApp::StartServices(int nServices, const CExoString& sModule,
+void CClientExoApp::StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,
                                   const CExoString& sLoadMusic,
                                   const CExoString& sLoadScreen, unsigned long nPlayerId)
 {
-    m_pcExoAppInternal->StartServices(nServices, sModule, sLoadMusic, sLoadScreen, nPlayerId);
+    m_pcExoAppInternal->StartServices(bPlayLoadMusic, sModule, sLoadMusic, sLoadScreen, nPlayerId);
 }
 #endif

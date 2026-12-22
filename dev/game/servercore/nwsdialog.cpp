@@ -775,7 +775,7 @@ void CSWSDialog::SetDialogWaitFlags(CSWSObject* pObject, unsigned long nWaitFlag
     pObject->m_nWaitFlags = nWaitFlags;
 }
 // PC 0x005A0080  Xbox 0x00188B10
-int CSWSDialog::SendDialogModels(CSWSObject* pOwner, unsigned long oidPlayer)
+int CSWSDialog::SendDialogModels(CSWSObject* pOwner, unsigned long nPlayerId)
 {
     CClientExoApp* pClient = g_pAppManager->GetClientExoApp();
     CResRef* pModels = new CResRef[m_nStunts];
@@ -806,7 +806,7 @@ int CSWSDialog::SendDialogModels(CSWSObject* pOwner, unsigned long oidPlayer)
     }
 
     if (pClient->GetInGameGui()->HandleDialogModels(
-            oidPlayer, m_nStunts, pObjectIds, pModels, m_cCameraModel,
+            nPlayerId, m_nStunts, pObjectIds, pModels, m_cCameraModel,
             m_cAmbientTrack))
     {
         g_pAppManager->GetClientExoApp()->SetDialogModelsSent(TRUE);

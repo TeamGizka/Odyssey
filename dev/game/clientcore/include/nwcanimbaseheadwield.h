@@ -19,16 +19,16 @@ public:
     virtual CAurObject* GetModel(unsigned char nModel);
     virtual BOOL LoadModel(const CResRef& sModel, unsigned char nModel);
     virtual BOOL ReplaceTexture(unsigned char nModel, const CResRef& sOld,
-                                const CResRef& sNew, int nFlags);
+                                const CResRef& sNew, BOOL bRemember);
     virtual BOOL ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
-                                int nFlags);
+                                BOOL bRemember);
     virtual BOOL ReplaceTexture(unsigned char nModel, const CResRef& sOld,
                                 const CResRef& sNew, unsigned long nColor,
-                                unsigned short* pnPalette, int nPaletteSize,
-                                unsigned long nFlags);
+                                unsigned short* pnPalette, BOOL bRemember,
+                                unsigned long nOffset);
     virtual BOOL ReplaceTexture(const CResRef& sOld, const CResRef& sNew,
                                 unsigned long nColor, unsigned short* pnPalette,
-                                int nPaletteSize, unsigned long nFlags);
+                                BOOL bRemember, unsigned long nOffset);
     virtual BOOL RestoreTexture();
     virtual BOOL RestoreTexture(unsigned char nModel);
     virtual int EnableBumpedOutShell(const CResRef& sShell, float fScale);
@@ -51,8 +51,8 @@ public:
     virtual void HideWieldedItems(const CResRef& sRight, const CResRef& sLeft);
     virtual void ShowWieldedItems();
     virtual void SetWieldLimited(BOOL bLimited);
-    virtual BOOL SetEnvMap(int nType, int nFlags, const CResRef& sMap);
-    virtual BOOL SetEnvMap(unsigned char nModel, int nType, int nFlags,
+    virtual BOOL SetEnvMap(int nType, BOOL bRemember, const CResRef& sMap);
+    virtual BOOL SetEnvMap(unsigned char nModel, int nType, BOOL bRemember,
                            const CResRef& sMap);
     virtual BOOL RestoreEnvMap();
     virtual void TurnOnShadows();

@@ -22,8 +22,8 @@ public:
     CSWCStats_SpellLikeAbility();
 
     unsigned long m_nSpell;
-    int m_nCasterLevel;
-    unsigned char m_bReady;
+    BOOL m_bReady;
+    unsigned char m_nCasterLevel;
 };
 
 class CSWCCreatureStats_ClassInfo

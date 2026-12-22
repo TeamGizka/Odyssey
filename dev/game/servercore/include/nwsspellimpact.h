@@ -62,7 +62,7 @@ public:
     void UpdateSubAreas(Vector* pvLastPosition);
     void RemoveFromSubAreas(BOOL bNotify);
     void AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                  BOOL bLoadingGame);
+                  BOOL bRunScripts);
     void RemoveFromArea();
     void JumpToPoint(CSWSArea* pArea, const Vector& vPosition);
 

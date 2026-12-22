@@ -117,7 +117,7 @@ public:
     CSWCRoom* GetRoom(int nRoom);
     CSWCRoom* GetRoom(const Vector& vPosition);
     CSWCRoom* GetRoom(const CExoString& sRoomName);
-    int GetRoomIndex(const Vector& vPosition, int nFlags);
+    int GetRoomIndex(const Vector& vPosition, BOOL bAllMaterials);
     void SetHideFadeGeometryMode(unsigned char nMode);
 
     CResRef m_cAreaResRef;

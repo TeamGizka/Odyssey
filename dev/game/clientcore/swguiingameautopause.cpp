@@ -106,7 +106,7 @@ void CSWGuiInGameAutoPause::HandleInputEvent(int nEvent, int nState)
                 m_pManager->PlayGuiSound(3);
                 CSWGuiButtonToggle* pToggle =
                     m_pActiveControl->AsButtonToggle();
-                m_pActiveControl->AsButtonToggle()->SetToggled(
+                m_pActiveControl->AsButtonToggle()->SetSelected(
                     !pToggle->m_bIsSelected);
             }
             break;

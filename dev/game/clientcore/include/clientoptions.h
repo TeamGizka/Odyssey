@@ -102,7 +102,7 @@ public:
     void SetDefaultVideoOptions();
 
     void SetGeometryFadeMode(unsigned char nMode);
-    void SetNumShadowCastingLights(unsigned char nLights);
+    void SetNumShadowLights(unsigned char nLights);
     void SetVSyncEnabled(BOOL bEnabled);
     void SetAnisotropicFiltering(BOOL bEnabled);
     void SetShinyWater(BOOL bEnabled);
@@ -166,7 +166,7 @@ public:
     unsigned char m_nObjectShadowMode;
     unsigned char m_nCameraMode;
     unsigned char m_nCameraStyle;
-    unsigned char m_nCombatSpeed;
+    unsigned char m_nNumShadowLights;
     unsigned char m_nGameSpeed;
     enum WindMode { WIND_PLAYER = 1, WIND_ALL = 2 };
     unsigned char m_nWindMode;
@@ -291,7 +291,7 @@ public:
     unsigned char m_nObjectShadowMode;
     unsigned char m_nCameraMode;
     unsigned char m_nCameraStyle;
-    unsigned char m_nCombatSpeed;
+    unsigned char m_nNumShadowLights;
     unsigned char m_nGameSpeed;
 
     enum WindMode { WIND_PLAYER = 1, WIND_ALL = 2 };

@@ -82,7 +82,7 @@ public:
     void SetOnHandCriticalRange(unsigned char nValue) { m_nOnHandCriticalRange = nValue; }
     void SetOffHandCriticalMultiplier(unsigned char nValue) { m_nOffHandCriticalMultiplier = nValue; }
     void SetOffHandCriticalRange(unsigned char nValue) { m_nOffHandCriticalRange = nValue; }
-    void SetOffHandWeaponEquipped(BOOL nValue) { m_nOffHandWeaponEquipped = nValue; }
+    void SetOffHandWeaponEquipped(BOOL bValue) { m_bOffHandWeaponEquipped = bValue; }
     void SetLeftEquipped(OBJECT_ID nValue) { m_oidLeftEquipped = nValue; }
     void SetRightEquipped(OBJECT_ID nValue) { m_oidRightEquipped = nValue; }
     void SetDamageDice(unsigned char nValue) { m_nDamageDice = nValue; }
@@ -150,7 +150,7 @@ public:
 
     BOOL GetOffHandWeaponEquipped()
     {
-        return m_nOffHandWeaponEquipped;
+        return m_bOffHandWeaponEquipped;
     }
 
     unsigned char GetOffHandCriticalRange()
@@ -185,7 +185,7 @@ public:
     unsigned char m_nUnarmedDamageDie;
     unsigned char m_nOnHandCriticalRange;
     unsigned char m_nOnHandCriticalMultiplier;
-    BOOL m_nOffHandWeaponEquipped;
+    BOOL m_bOffHandWeaponEquipped;
     unsigned char m_nOffHandCriticalRange;
     unsigned char m_nOffHandCriticalMultiplier;
     unsigned char m_aUnmapped12[2];
@@ -262,8 +262,8 @@ public:
     CResRef GetMasterFeatIcon(char nMasterFeat);
     int GetDifficultyOption(int nOption, int nDifficulty);
     void LoadDifficultyInfo();
-    int GetWeightedDamageAmount(int nMinimum, int nMaximum, BOOL nCritical,
-                                BOOL nMultiplier, int nChance);
+    int GetWeightedDamageAmount(int nMinimum, int nMaximum, BOOL bPCToNPC,
+                                BOOL bNPCToPC, int nChance);
     void LoadFeatInfo();
 
     enum { EXPERIENCE_TABLE_LAST_INDEX = 20 };

@@ -163,8 +163,8 @@ public:
     CSWSDialog();
     virtual ~CSWSDialog();
 
-    BOOL HandleReply(unsigned long nEntry, CSWSObject* pOwner,
-                     unsigned long nReply, BOOL bEscape, unsigned long oidSpeaker,
+    BOOL HandleReply(unsigned long nPlayerId, CSWSObject* pOwner,
+                     unsigned long nReply, BOOL bEscape, unsigned long nEntry,
                      BOOL bSkip);
     BOOL SendDialogReplies(CSWSObject* pOwner, unsigned long nPlayerId);
     BOOL SendDialogEntry(CSWSObject* pOwner, unsigned long nReply,
@@ -201,7 +201,7 @@ public:
     void RunScript(CSWSObject* pObject, const CResRef& cScript);
     void InitializePsuedoRandomCameraAngles(CResGFF* pResGFF);
     int AssignPseudoRandomCameraAngle();
-    int SendDialogModels(CSWSObject* pOwner, unsigned long oidPlayer);
+    int SendDialogModels(CSWSObject* pOwner, unsigned long nPlayerId);
     int SendDialogEntryNode(unsigned long nPlayerId, OBJECT_ID oidTarget,
                             OBJECT_ID oidSpeaker, OBJECT_ID oidListener,
                             OBJECT_ID oidCamera, unsigned char nGender,
@@ -209,11 +209,11 @@ public:
                             unsigned long& nResult);
     CExoString GetExoStringFromLocString(CExoLocString& locString,
                                          unsigned char nGender);
-    BOOL SendDialogReplyNode(unsigned long oidPlayer, OBJECT_ID oidTarget,
+    BOOL SendDialogReplyNode(unsigned long nPlayerId, OBJECT_ID oidPlayer,
                              unsigned char nGender, CSWSDialogReply* pReplies,
-                             unsigned long nReplyCount,
-                             unsigned long nReplyOffset, unsigned long nEntry,
-                             BOOL bShowAll);
+                             unsigned long nActive,
+                             unsigned long nInactive, unsigned long nEntry,
+                             BOOL bEndOfDialog);
     void ReEquipHItemForDialog();
     void ReEquipItemsForDialog();
     void UnequipItemsForDialog(OBJECT_ID oidObject);

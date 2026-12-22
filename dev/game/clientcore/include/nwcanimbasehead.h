@@ -32,8 +32,8 @@ public:
     virtual int SetMotionBlur(BOOL bBlur);
     virtual void UnloadModel();
     virtual void UnloadModel(unsigned char nModel);
-    virtual BOOL SetEnvMap(int nType, int nFlags, const CResRef& cEnvMap);
-    virtual BOOL SetEnvMap(unsigned char nModel, int nType, int nFlags,
+    virtual BOOL SetEnvMap(int nType, BOOL bRemember, const CResRef& cEnvMap);
+    virtual BOOL SetEnvMap(unsigned char nModel, int nType, BOOL bRemember,
                            const CResRef& cEnvMap);
     virtual BOOL RestoreEnvMap();
     virtual void TurnOnShadows();

@@ -1480,7 +1480,7 @@ void CSWSCombatRound::AddAttackAction(OBJECT_ID oidTarget,
     }
 }
 // PC 0x004D39B0  Xbox 0x002116C0
-void CSWSCombatRound::AddSWSpellAction(unsigned long oidCreator, int nMultiClass,
+void CSWSCombatRound::AddSWSpellAction(unsigned long nSpellId, int nMultiClass,
                                        int nSpellLevel, int nMetamagic, BOOL bOverride,
                                        Vector vTarget, OBJECT_ID oidItem,
                                        BOOL bTargetLocation, BOOL bFake,
@@ -1494,7 +1494,7 @@ void CSWSCombatRound::AddSWSpellAction(unsigned long oidCreator, int nMultiClass
     pAction->m_nAnimation = 10017;
     pAction->m_nAnimationTime = 500;
     pAction->m_nAttackFlags = nAttackFlags;
-    pAction->m_nSpellId = oidCreator;
+    pAction->m_nSpellId = nSpellId;
     pAction->m_aSpellParams[0] = nMultiClass;
     pAction->m_aSpellParams[1] = nSpellLevel;
     pAction->m_aSpellParams[2] = nMetamagic;
@@ -1616,7 +1616,7 @@ void CSWSCombatRound::AddEquipAction(OBJECT_ID oidItem, unsigned long nSlot,
 }
 // PC 0x004D3CE0  Xbox 0x00211A00
 void CSWSCombatRound::AddUnequipAction(OBJECT_ID oidItem,
-                                       OBJECT_ID nSlot, int nEquipFlags)
+                                       OBJECT_ID oidTargetRepository, int nEquipFlags)
 {
     CSWSItem* pItem =
         g_pAppManager->GetServerExoApp()->GetItemByGameObjectID(oidItem);
@@ -1629,7 +1629,7 @@ void CSWSCombatRound::AddUnequipAction(OBJECT_ID oidItem,
         pAction->m_nActionTimer = 0;
         pAction->m_nAnimationTime = 1500;
         pAction->m_oidTarget = oidItem;
-        pAction->m_oidTargetRepository = nSlot;
+        pAction->m_oidTargetRepository = oidTargetRepository;
         pAction->m_nEquipFlags = nEquipFlags;
 
         if (m_pScheduledActions->GetHeadPos() != NULL)

@@ -253,7 +253,7 @@ void CSWCAnimBaseHead::UnloadModel(unsigned char nModel)
     }
 }
 // PC 0x0069B6A0  Xbox 0x000C72F0
-BOOL CSWCAnimBaseHead::SetEnvMap(int nType, int nFlags, const CResRef& cEnvMap)
+BOOL CSWCAnimBaseHead::SetEnvMap(int nType, BOOL bRemember, const CResRef& cEnvMap)
 {
     char sEnvMap[20];
     if (m_pHeadModel == NULL)
@@ -269,15 +269,15 @@ BOOL CSWCAnimBaseHead::SetEnvMap(int nType, int nFlags, const CResRef& cEnvMap)
     {
         m_pHeadModel->SetEnvironmentMap("");
     }
-    if (nFlags != 0)
+    if (bRemember != 0)
     {
         m_cEnvMap = cEnvMap;
         m_nEnvMapType = nType;
     }
-    return CSWCAnimBaseTW::SetEnvMap(nType, nFlags, cEnvMap);
+    return CSWCAnimBaseTW::SetEnvMap(nType, bRemember, cEnvMap);
 }
 // PC 0x0069B720  Xbox 0x000C7390
-BOOL CSWCAnimBaseHead::SetEnvMap(unsigned char nModel, int nType, int nFlags,
+BOOL CSWCAnimBaseHead::SetEnvMap(unsigned char nModel, int nType, BOOL bRemember,
                                  const CResRef& cEnvMap)
 {
     char sEnvMap[20];
@@ -296,14 +296,14 @@ BOOL CSWCAnimBaseHead::SetEnvMap(unsigned char nModel, int nType, int nFlags,
         {
             m_pHeadModel->SetEnvironmentMap("");
         }
-        if (nFlags != 0)
+        if (bRemember != 0)
         {
             m_cEnvMap = cEnvMap;
             m_nEnvMapType = nType;
         }
         return TRUE;
     }
-    return CSWCAnimBaseTW::SetEnvMap(nModel, nType, nFlags, cEnvMap);
+    return CSWCAnimBaseTW::SetEnvMap(nModel, nType, bRemember, cEnvMap);
 }
 // PC 0x0069B7C0  Xbox 0x000C7450
 BOOL CSWCAnimBaseHead::RestoreEnvMap()

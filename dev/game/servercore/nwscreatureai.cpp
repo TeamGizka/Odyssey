@@ -721,7 +721,7 @@ unsigned long CSWSCreature::AIActionItemCastSpell(CSWSObjectActionNode* pAction)
 
         if ((pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_STIMULANT ||
              pItem->GetBaseItem()->m_nItemType == CSWBaseItem::ITEM_TYPE_STIMULANT) &&
-            (!m_nAreaWaitState || !g_pAppManager->GetServerExoApp()->GetDifficultyOption(2)))
+            (!m_bPlayerCharacter || !g_pAppManager->GetServerExoApp()->GetDifficultyOption(2)))
             BroadcastAttackOfOpportunity(OBJECT_INVALID);
         m_bItemCastSpellBroadcastAOO = TRUE;
     }
@@ -3020,7 +3020,7 @@ void CSWSCreature::UpdateVisibleList(unsigned char nUpdateType)
         CGameObjectArray* pObjectArray = pServer->GetObjectArray();
         pServer->GetServerAIMaster()->m_nLastEvent[CServerAIMaster::LAST_EVENT_PERCEPTION] = 1;
 
-        if (m_nAreaWaitState == 0 && GetDead() == TRUE)
+        if (m_bPlayerCharacter == 0 && GetDead() == TRUE)
             return;
 
         float fDistance = (GetSpotCheckDistance() >= GetListenCheckDistance()) ?
@@ -3431,7 +3431,7 @@ unsigned long CSWSCreature::AIActionEquipItem(CSWSObjectActionNode* pAction)
 // PC 0x00511080  Xbox 0x001AE850
 unsigned long CSWSCreature::AIActionAreaWait(CSWSObjectActionNode*)
 {
-    if (m_nAreaWaitState == 0)
+    if (m_bPlayerCharacter == 0)
     {
         return CSWSObject::ACTION_FAILED;
     }
@@ -5021,7 +5021,7 @@ void CSWSCreature::AddToVisibleList(OBJECT_ID oidObject, BOOL bSeen, BOOL bHeard
 // PC 0x0051B420  Xbox 0x001B98B0
 unsigned long CSWSCreature::AIActionSurrenderToEnemies(CSWSObjectActionNode*)
 {
-    if (m_nAreaWaitState == 1)
+    if (m_bPlayerCharacter == 1)
     {
         return CSWSObject::ACTION_FAILED;
     }
@@ -5084,7 +5084,7 @@ BOOL CSWSCreature::CanUseItem(CSWSItem* pItem, BOOL bIgnoreIdentifiedFlag)
     {
         bCanUse = FALSE;
     }
-    if (m_nAreaWaitState == 1)
+    if (m_bPlayerCharacter == 1)
     {
         if (m_pStats->GetLevel(FALSE) < pItem->GetMinEquipLevel() &&
             g_pAppManager->GetServerExoApp()->GetServerInfo()->m_bItemLevelRestrictions)

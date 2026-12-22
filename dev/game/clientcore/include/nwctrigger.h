@@ -58,7 +58,7 @@ public:
     unsigned char GetCenter(Vector& vCenter);
     void ActionMenuDisableMine(unsigned long nAction, CSWCCreature* pCreature);
     void ActionMenuRecoverMine(unsigned long nAction, CSWCCreature* pCreature);
-    void GetTargetActions(CSWCCreature* pCreature, BOOL bFlag,
+    void GetTargetActions(CSWCCreature* pCreature, int nMenu,
                           CExoArrayList<CSWGuiInterfaceAction>& lstActions);
     void AnimationUpdate();
     BOOL LineSegmentIntersectTrigger(const Vector& vStart, const Vector& vEnd,

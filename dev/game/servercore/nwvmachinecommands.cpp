@@ -1308,8 +1308,8 @@ int CSWVirtualMachineCommands::ExecuteCommandAddToParty(int nCommand, int nArgs)
         pServerExoApp->GetCreatureByGameObjectID(oidPartyLeader);
     pServerExoApp = g_pAppManager->GetServerExoApp();
     pPC = pServerExoApp->GetCreatureByGameObjectID((unsigned int)oidPC);
-    if (pLeader != NULL && pLeader->m_nAreaWaitState != 0 &&
-        pPC != NULL && pPC->m_nAreaWaitState != 0)
+    if (pLeader != NULL && pLeader->m_bPlayerCharacter != 0 &&
+        pPC != NULL && pPC->m_bPlayerCharacter != 0)
     {
         pFaction = pLeader->GetFaction();
         if (pFaction != NULL)
@@ -9518,7 +9518,7 @@ int CSWVirtualMachineCommands::ExecuteCommandGetWasForcePowerSuccessful(
     pCreature = pServerExoApp->GetCreatureByGameObjectID(oidCreature);
     if (pCreature != NULL)
     {
-        bResult = pCreature->m_bLastForcePowerSuccessful;
+        bResult = pCreature->m_nLastForcePowerSuccessful;
     }
     return g_pVirtualMachine->StackPushInteger(bResult) != 0 ? 0 : -2000;
 }
@@ -11722,12 +11722,12 @@ int CSWVirtualMachineCommands::ExecuteCommandGetTimeMillisecond(int nCommand,
 {
     CServerExoApp* pServerExoApp;
     CWorldTimer* pWorldTimer;
-    unsigned long oidResult;
+    unsigned long nResult;
 
     pServerExoApp = g_pAppManager->GetServerExoApp();
     pWorldTimer = pServerExoApp->GetWorldTimer();
-    oidResult = pWorldTimer->GetWorldTimeMillisecond();
-    return g_pVirtualMachine->StackPushInteger(oidResult) != 0 ? 0 : -2000;
+    nResult = pWorldTimer->GetWorldTimeMillisecond();
+    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
 }
 // PC 0x0053E0A0  Xbox 0x00263210
 int CSWVirtualMachineCommands::ExecuteCommandGetTimeMinute(int nCommand,
@@ -11748,12 +11748,12 @@ int CSWVirtualMachineCommands::ExecuteCommandGetTimeSecond(int nCommand,
 {
     CServerExoApp* pServerExoApp;
     CWorldTimer* pWorldTimer;
-    unsigned long oidResult;
+    unsigned long nResult;
 
     pServerExoApp = g_pAppManager->GetServerExoApp();
     pWorldTimer = pServerExoApp->GetWorldTimer();
-    oidResult = pWorldTimer->GetWorldTimeSecond();
-    return g_pVirtualMachine->StackPushInteger(oidResult) != 0 ? 0 : -2000;
+    nResult = pWorldTimer->GetWorldTimeSecond();
+    return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
 }
 // PC 0x0053E120  Xbox 0x00263290
 int CSWVirtualMachineCommands::ExecuteCommandGetTotalDamageDealt(int nCommand,
@@ -14025,7 +14025,7 @@ int CSWVirtualMachineCommands::ExecuteCommandRemoveFromParty(int nCommand,
     }
     pServerExoApp = g_pAppManager->GetServerExoApp();
     pCreature = pServerExoApp->GetCreatureByGameObjectID(oidPC);
-    if (pCreature != NULL && pCreature->m_nAreaWaitState != 0)
+    if (pCreature != NULL && pCreature->m_bPlayerCharacter != 0)
     {
         pFaction = pCreature->GetFaction();
         if (pFaction != NULL)
@@ -14828,7 +14828,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSetIsDestroyable(int nCommand,
             {
                 pCreature->SetLockOrientationToObject(
                     CGameObjectArray::INVALIDOBJID, FALSE);
-                if (pCreature->m_nAreaWaitState == 0)
+                if (pCreature->m_bPlayerCharacter == 0)
                 {
                     pAIMaster =
                         g_pAppManager->GetServerExoApp()->GetServerAIMaster();
@@ -15278,7 +15278,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSetForcePowerUnsuccessful(
     pCreature = pServerExoApp->GetCreatureByGameObjectID(oidCreature);
     if (pCreature != NULL)
     {
-        pCreature->m_bLastForcePowerSuccessful = nResult;
+        pCreature->m_nLastForcePowerSuccessful = nResult;
     }
     return 0;
 }
@@ -15623,7 +15623,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSoundObjectFadeAndStop(
 {
     unsigned long oidSound;
     float fSeconds;
-    unsigned long oidResult;
+    unsigned long nFadeTime;
     CServerExoApp* pServerExoApp;
     CSWSSoundObject* pSoundObject;
 
@@ -15635,12 +15635,12 @@ int CSWVirtualMachineCommands::ExecuteCommandSoundObjectFadeAndStop(
     {
         return -2001;
     }
-    oidResult = (int)(fSeconds * 1000.0f);
+    nFadeTime = (int)(fSeconds * 1000.0f);
     pServerExoApp = g_pAppManager->GetServerExoApp();
     pSoundObject = pServerExoApp->GetSoundObjectByGameObjectID(oidSound);
     if (pSoundObject != NULL)
     {
-        pSoundObject->FadeAndStop(oidResult);
+        pSoundObject->FadeAndStop(nFadeTime);
     }
     return 0;
 }
@@ -16710,7 +16710,7 @@ int CSWVirtualMachineCommands::ExecuteCommandSetPartyLeader(int nCommand,
             {
                 CSWSCreature* pServerCreature = pCreature->GetServerCreature();
                 if (pServerCreature->m_bInParty == TRUE &&
-                    pServerCreature->m_nAreaWaitState == 1 &&
+                    pServerCreature->m_bPlayerCharacter == 1 &&
                     (pServerCreature->GetDead() == TRUE ||
                      pServerCreature->GetDeadTemp() == 1))
                 {
@@ -17323,18 +17323,18 @@ int CSWVirtualMachineCommands::ExecuteCommandSetGalaxyMapPlanetAvailable(
 int CSWVirtualMachineCommands::ExecuteCommandGetGalaxyMapPlanetAvailable(
     int nCommand, int nArgs)
 {
-    unsigned long oidResult;
+    unsigned long nPlanet;
     CServerExoApp* pServerExoApp;
     int nResult;
 
-    if (!g_pVirtualMachine->StackPopInteger((int*)&oidResult))
+    if (!g_pVirtualMachine->StackPopInteger((int*)&nPlanet))
     {
         {
             return -2001;
         }
     }
     pServerExoApp = g_pAppManager->GetServerExoApp();
-    nResult = pServerExoApp->GetPartyTable()->GetPlanetAvailable(oidResult);
+    nResult = pServerExoApp->GetPartyTable()->GetPlanetAvailable(nPlanet);
     return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
 }
 // PC 0x005468B0  Xbox 0x0026B910
@@ -17361,18 +17361,18 @@ int CSWVirtualMachineCommands::ExecuteCommandSetGalaxyMapPlanetSelectable(
 int CSWVirtualMachineCommands::ExecuteCommandGetGalaxyMapPlanetSelectable(
     int nCommand, int nArgs)
 {
-    unsigned long oidResult;
+    unsigned long nPlanet;
     CServerExoApp* pServerExoApp;
     int nResult;
 
-    if (!g_pVirtualMachine->StackPopInteger((int*)&oidResult))
+    if (!g_pVirtualMachine->StackPopInteger((int*)&nPlanet))
     {
         {
             return -2001;
         }
     }
     pServerExoApp = g_pAppManager->GetServerExoApp();
-    nResult = pServerExoApp->GetPartyTable()->GetPlanetSelectable(oidResult);
+    nResult = pServerExoApp->GetPartyTable()->GetPlanetSelectable(nPlanet);
     return g_pVirtualMachine->StackPushInteger(nResult) != 0 ? 0 : -2000;
 }
 // PC 0x00546970  Xbox 0x0026B9D0
@@ -18352,7 +18352,7 @@ int CSWVirtualMachineCommands::ExecuteCommandNoClicksFor(int nCommand,
                                                          int nArgs)
 {
     float fDuration;
-    unsigned long oidResult;
+    unsigned long nMilliseconds;
     CClientExoApp* pClientExoApp;
 
     fDuration = 0.0;
@@ -18362,9 +18362,9 @@ int CSWVirtualMachineCommands::ExecuteCommandNoClicksFor(int nCommand,
     }
     if (fDuration > 0.0f)
     {
-        oidResult = (int)(fDuration * 1000.0f);
+        nMilliseconds = (int)(fDuration * 1000.0f);
         pClientExoApp = g_pAppManager->GetClientExoApp();
-        pClientExoApp->GetInGameGui()->MarkNoClickEvent(oidResult);
+        pClientExoApp->GetInGameGui()->MarkNoClickEvent(nMilliseconds);
     }
     return 0;
 }

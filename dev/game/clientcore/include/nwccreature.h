@@ -461,13 +461,13 @@ public:
     }
 
     void PerformCombatFeat(unsigned short nFeat, CSWCCreature* pTarget);
-    void PerformUseHostileItem(OBJECT_ID nItem, CSWCCreature* pTarget);
-    void PartyMenuUseHostileItem(OBJECT_ID nItem, CSWCCreature* pTarget);
+    void PerformUseHostileItem(OBJECT_ID oidItem, CSWCCreature* pTarget);
+    void PartyMenuUseHostileItem(OBJECT_ID oidItem, CSWCCreature* pTarget);
     void ActionMenuAttack(unsigned long nAction, CSWCCreature* pInstigator);
     void ActionInitiateDialog(unsigned long nAction, CSWCCreature* pInstigator);
     void ForceMenuAction(unsigned long nAction, CSWCCreature* pTarget);
     void ForceMenuHostileAction(unsigned long nAction, CSWCCreature* pTarget);
-    void PartyMenuUseItem(OBJECT_ID nItem, CSWCCreature* pTarget);
+    void PartyMenuUseItem(OBJECT_ID oidItem, CSWCCreature* pTarget);
     void SetCombatMode(int nMode);
     BOOL IsStealthCapable();
 
@@ -549,11 +549,11 @@ public:
     void SetSWAnimationSpeed(float fSpeed, float fTargetSpeed);
     virtual void SetQuededAnimationCallback();
     BOOL ClearQuededAnimationCallback();
-    int BarkString(OBJECT_ID nValue, CExoString const& sString,
-                   CResRef const& cResRef, int nFlags);
+    int BarkString(OBJECT_ID oidObject, CExoString const& sString,
+                   CResRef const& cResRef, BOOL bForceVisible);
     int StopLipSync();
-    int BarkBubble(OBJECT_ID nStrRef, const CExoString& sText,
-                   const CResRef& cSound, int nFlags);
+    int BarkBubble(OBJECT_ID oidObject, const CExoString& sText,
+                   const CResRef& cSound, BOOL bForceVisible);
 
     enum AnimationCallbackSlot
     {

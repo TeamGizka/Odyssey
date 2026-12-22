@@ -1148,7 +1148,7 @@ int CSWSEffectListHandler::OnRemoveEntangled(CSWSObject* pObject,
     if (pObject != NULL && pObject->AsSWSCreature() != NULL)
     {
         CSWSCreature* pCreature = pObject->AsSWSCreature();
-        if (pCreature->m_nAreaWaitState == 0)
+        if (pCreature->m_bPlayerCharacter == 0)
         {
             pCreature->ClearVisibleList();
             pCreature->UpdateVisibleList(0);
@@ -1600,7 +1600,7 @@ int CSWSEffectListHandler::OnRemoveSetStateInternal(CSWSObject* pObject,  // PC 
             pCreature->RecomputeAmbientAnimationState();
             break;
         }
-        if (pCreature->m_nAreaWaitState == 0)
+        if (pCreature->m_bPlayerCharacter == 0)
         {
             pCreature->ClearVisibleList();
             pCreature->UpdateVisibleList(0);
@@ -2190,7 +2190,7 @@ int CSWSEffectListHandler::OnApplyDamage(CSWSObject* pObject,
                 }
 
                 g_pAppManager->GetServerExoApp()->GetClientObjectByObjectId(pCreature->GetId());
-                if (!pCreature->m_nAreaWaitState && !pCreature->GetDead() &&
+                if (!pCreature->m_bPlayerCharacter && !pCreature->GetDead() &&
                     !pCreature->GetDeadTemp())
                 {
                     if (!g_pAppManager->GetServerExoApp()->GetPartyTable()->GetIsLeader(pCreature->GetId()))
@@ -3067,7 +3067,7 @@ int CSWSEffectListHandler::OnRemoveDisguise(CSWSObject* pObject,
     {
         return 1;
     }
-    if (!(pCreature)->GetDead() || pCreature->m_nAreaWaitState != 0 ||
+    if (!(pCreature)->GetDead() || pCreature->m_bPlayerCharacter != 0 ||
         !pCreature->m_bDestroyable)
     {
         if (pEffect->GetInteger(1) == 0)
@@ -4846,7 +4846,7 @@ int CSWSEffectListHandler::OnApplyDeath(CSWSObject* pObject,
             CExoString sName;
             g_pExoBase->m_pcExoDebug->GetCurrentTimestamp(sTimestamp);
             sName = pCreature->m_pStats->GetFullName();
-            if (pCreature->m_nAreaWaitState)
+            if (pCreature->m_bPlayerCharacter)
                 sName = sName + "(PC)";
             if (g_pAppManager->GetClientExoApp()->GetClientOptions()->m_bAutopausePartyKilled &&
                 pCreature->m_bInParty)

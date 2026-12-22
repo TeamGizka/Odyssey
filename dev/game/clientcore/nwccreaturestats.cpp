@@ -117,8 +117,8 @@ CSWCCreatureStats::CSWCCreatureStats()
 CSWCStats_SpellLikeAbility::CSWCStats_SpellLikeAbility()
 {
     m_nSpell = 0;
-    m_nCasterLevel = 1;
-    m_bReady = 0;
+    m_bReady = 1;
+    m_nCasterLevel = 0;
 }
 // PC 0x006475E0  Xbox 0x000A9EF0
 void CSWCCreatureStats::ClearSkills()
@@ -639,7 +639,7 @@ CExoString CSWCCreatureStats::GetAttackBonusString(CSWCCreature* pCreature, int 
     if (bOffHand)
     {
         nNumAttacks = m_pCombatInformation != NULL &&
-                      m_pCombatInformation->m_nOffHandWeaponEquipped == 1;
+                      m_pCombatInformation->m_bOffHandWeaponEquipped == 1;
         nAttackMod = m_pCombatInformation->m_nOffHandAttackMod;
     }
     else

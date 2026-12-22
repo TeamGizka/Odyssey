@@ -666,8 +666,8 @@ public:
         SPELL_PROJECTILE_FIXED_TIME = 2000,
         SPELL_PROJECTILE_EXTRA_DELAY = 2500
     };
-    BOOL ReplyDialog(unsigned long nEntry, unsigned long nReply, BOOL bEscape,
-                     unsigned long oidSpeaker, BOOL bSkip);
+    BOOL ReplyDialog(unsigned long nPlayerId, unsigned long nReply, BOOL bEscape,
+                     unsigned long nEntry, BOOL bSkip);
     BOOL StopDialog();
     BOOL RunDialogOneLiner(const CExoString& sDialogResRef,
                            OBJECT_ID oidTokenTarget);
@@ -1555,13 +1555,13 @@ public:
 
     enum { SPELL_ACTION_OPTION10_UNSET = -1, SPELL_ACTION_OPTION11_UNSET = 255 };
     BOOL AddCastSpellActions(unsigned long nSpellId, int nMultiClass,
-                             int nSpellOption1, int nSpellOption2,
-                             BOOL nSpellOption3, Vector vTarget,
-                             OBJECT_ID oidTarget, int nSpellOption4,
-                             BOOL nSpellOption5, BOOL nSpellOption6,
-                             BOOL nSpellOption7, unsigned char nSpellOption8,
-                             BOOL nSpellOption9, int nSpellOption10,
-                             unsigned char nSpellOption11, BOOL nSpellOption12);
+                             int nSpellLevel, int nMetamagic,
+                             BOOL bOverride, Vector vTarget,
+                             OBJECT_ID oidTarget, int nActionFlags,
+                             BOOL bTargetLocation, BOOL bAddToFront,
+                             BOOL bFake, unsigned char nProjectilePath,
+                             BOOL bInstant, int nFeat,
+                             unsigned char nSpellLikeClass, BOOL bDirect);
 
     BOOL AddUseTalentOnObjectActions(int nTalentType, int nTalentId,
                                      OBJECT_ID oidTarget,
@@ -1777,7 +1777,7 @@ public:
     OBJECT_ID GetNextAttacker();
     void ClearAttackerList();
     BOOL IsDebilitated();
-    void CancelAllCombatModes(int nUnknown);
+    void CancelAllCombatModes(int);
     void CreateNewAttackActions(BOOL bFindNewTarget, BOOL bCheckCleaveRange,
                                 OBJECT_ID oidKilledCreature);
     OBJECT_ID GetNearestEnemy(float fRange, OBJECT_ID oidRelativeTo,
@@ -1788,7 +1788,7 @@ public:
     OBJECT_ID GetAttemptedAttackTarget() { return m_oidAttemptedAttackTarget; }
     OBJECT_ID GetAttemptedSpellTarget() { return m_oidAttemptedSpellTarget; }
     int GetDeadTemp();
-    BOOL ApplyPoisonDamage(int nPoison, CGameEffect* pEffect, BOOL nSave, float fDamage);
+    BOOL ApplyPoisonDamage(int nPoison, CGameEffect* pEffect, BOOL bLoadingModule, float fDamage);
     BOOL ApplyDiseasePayload(CGameEffect* pEffect, unsigned long nDay,
                              unsigned long nTime);
     BOOL GetIsCreatureBumpable(CSWSCreature* pCreature);
@@ -1802,7 +1802,7 @@ public:
     BOOL CheckItemRaceRestrictions(CSWSItem* pItem);
     BOOL CheckItemFeatRestrictions(CSWSItem* pItem);
     BOOL CheckUseMagicDeviceSkill(CSWSItem* pItem, int nRestrictionType);
-    BOOL RunEquip(OBJECT_ID oidItem, unsigned long nInventorySlot, BOOL nFlags);
+    BOOL RunEquip(OBJECT_ID oidItem, unsigned long nSlot, BOOL bInstant);
     BOOL RunUnequip(OBJECT_ID oidItem, OBJECT_ID oidTarget,
                     BOOL bMerge, CSWSItem** ppItem, BOOL bInstant);
     BOOL RemoveItem(CSWSItem* pItem, BOOL bMerge, BOOL bDisplayFeedback,
@@ -1835,7 +1835,7 @@ public:
     BOOL GetInvitedToParty() { return m_bInvitedToParty; }
 
 
-    int GetIsPC() { return m_nAreaWaitState; }
+    BOOL GetPlayerCharacter() { return m_bPlayerCharacter; }
     void SetInvitedToParty(BOOL bInvited);
     void AddToInvitationsOffered(OBJECT_ID oidCreature);
     void AddToInvitationsIgnored(OBJECT_ID oidCreature);
@@ -2018,7 +2018,7 @@ public:
     int m_nAttackResult;
     int m_nLastAttackResult;
     int m_nLastAttackType;
-    int m_bLastForcePowerSuccessful;
+    int m_nLastForcePowerSuccessful;
 
 
     enum { EFFECT_STACK_COUNT = 36, EFFECT_BONUS_LIMIT = 36,
@@ -2105,7 +2105,7 @@ public:
     CSWSCombatRound* m_pcCombatRound;
     CSWSJournal* m_pJournal;
     unsigned long m_nGold;
-    int m_nAreaWaitState;
+    BOOL m_bPlayerCharacter;
 
 
     short m_nSoundSetFile;
@@ -2114,7 +2114,7 @@ public:
     unsigned char m_nBodyBag;
 
 
-    BOOL m_nInTransit;
+    BOOL m_bInTransit;
     int m_nPoisonState;
 
     BOOL GetPoisoned() { return m_nPoisonState; }
@@ -2553,13 +2553,13 @@ public:
     void ReceiveExperience(int nExperience);
     BOOL EquipMostEffectiveArmor();
     BOOL EquipMostDamagingRangedWeapon(OBJECT_ID oidTarget);
-    BOOL EquipMostDamagingMeleeWeapon(OBJECT_ID oidTarget, BOOL nSlot,
-                                      BOOL bOffHand);
-    float DesiredAttackRange(OBJECT_ID oidTarget, BOOL nAttackType);
-    float MaxAttackRange(OBJECT_ID oidTarget, BOOL nAttackType,
-                         BOOL bOffHand);
-    float MaxCleaveRange(OBJECT_ID oidTarget, BOOL nAttackType,
-                         BOOL bOffHand);
+    BOOL EquipMostDamagingMeleeWeapon(OBJECT_ID oidTarget, BOOL bOffHand,
+                                      BOOL bRecursive);
+    float DesiredAttackRange(OBJECT_ID oidTarget, BOOL bBaseValue);
+    float MaxAttackRange(OBJECT_ID oidTarget, BOOL bBaseValue,
+                         BOOL bPassiveRange);
+    float MaxCleaveRange(OBJECT_ID oidTarget, BOOL bBaseValue,
+                         BOOL bPassiveRange);
     void ForceEquipClothing();
     void UnsummonMyself();
 
@@ -2587,7 +2587,7 @@ public:
     BOOL RequestBuy(OBJECT_ID oidItem, OBJECT_ID oidStore);
     BOOL RequestSell(OBJECT_ID oidItem, OBJECT_ID oidStore);
     void CutWaypointPath();
-    void SetInTransit(int bInTransit);
+    void SetInTransit(BOOL bInTransit);
     int AddCutsceneAttackActions(OBJECT_ID oidTarget, int nAnimation, int nAttackResult,
                                  int nDamage);
     int AddCutsceneMoveActions(OBJECT_ID oidTarget, const Vector& vTarget,
@@ -2634,7 +2634,7 @@ public:
     float GetListenCheckDistance();
     void ComputeArmourClass(CSWSItem* pItem, BOOL bEquipping, BOOL bLoading);
     BOOL UseFeat(unsigned short nFeat, unsigned short nAction,
-                 OBJECT_ID oidTarget, OBJECT_ID nTime);
+                 OBJECT_ID oidTarget, OBJECT_ID oidArea);
     BOOL UseSkill(unsigned char nSkill, unsigned char nSubSkill,
                   OBJECT_ID oidTarget, const Vector& vTarget,
                   OBJECT_ID oidArea, OBJECT_ID oidItemUsed,
@@ -2661,7 +2661,7 @@ public:
     int GetPauseReadyAnimation();
     void UpdateCombatRoundTimer();
     int ResetCombatAnimations(int nElapsedTime);
-    int ReplaceUnequipItemActions(CSWSItem* pItem, OBJECT_ID nSlot,
+    int ReplaceUnequipItemActions(CSWSItem* pItem, OBJECT_ID oidTargetRepository,
                                   BOOL bUseActionQueue, int nFlags);
     void BroadcastDamageDataToParty(CSWCCMessageData* pMessageData, BOOL bHealing);
 

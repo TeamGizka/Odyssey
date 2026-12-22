@@ -322,7 +322,7 @@ CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
     m_nLastSpecialAttack = 0;
     m_nLastCombatFeatUsed = 0;
     m_nLastAttackType = 0;
-    m_bLastForcePowerSuccessful = -1;
+    m_nLastForcePowerSuccessful = -1;
     m_bForcedWalk = FALSE;
     m_nSpecialWalkAnimation = 0;
     m_bInvitedToParty = FALSE;
@@ -334,7 +334,7 @@ CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
     m_nGold = 0;
     m_pInvitationsOffered = NULL;
     m_pInvitationsIgnored = NULL;
-    m_nAreaWaitState = 0;
+    m_bPlayerCharacter = 0;
     m_nQueuedAnimation = -1;
     m_nQueuedAnimationSlot = 0xFF;
     m_bQueuedAnimationLooping = 0;
@@ -351,7 +351,7 @@ CSWSCreature::CSWSCreature(OBJECT_ID oidCreature, BOOL bCharacterObject)
     m_bLastPickupFailed = TRUE;
     m_nChecksVisibleList = rand() % 100;
     m_nChecksHeartbeat = rand() % 100;
-    m_nInTransit = FALSE;
+    m_bInTransit = FALSE;
     m_bPMIsDisguised = FALSE;
     m_nPMAppearance = 0;
     m_bExcludeFromPartyUpdate = FALSE;
@@ -414,7 +414,7 @@ CSWSCreature::~CSWSCreature()
     }
 
     pFaction = GetFaction();
-    if (pFaction != NULL && m_nAreaWaitState == 0)
+    if (pFaction != NULL && m_bPlayerCharacter == 0)
     {
         pFaction->RemoveMember(GetId());
         pStats = m_pStats;
@@ -809,8 +809,8 @@ void CSWSCreature::SpawnInHeartbeatPerception(BOOL bForce)
     g_pAppManager->GetServerExoApp()->GetWorldTimer()->SubtractWorldTimes(
         nDay, nTime, m_nLastVisibilityDay, m_nLastVisibilityTime, &nElapsedDay, &nElapsedTime);
     if (!m_bCreationScriptFired ||
-        (!m_bInParty && ((m_nAreaWaitState != 0 && bForce == TRUE && nElapsedTime >= m_nVisibilityInterval) ||
-                            (m_nAreaWaitState == 0 && bForce == TRUE && nElapsedTime >= CREATURE_IDLE_PERCEPTION_INTERVAL))))
+        (!m_bInParty && ((m_bPlayerCharacter != 0 && bForce == TRUE && nElapsedTime >= m_nVisibilityInterval) ||
+                            (m_bPlayerCharacter == 0 && bForce == TRUE && nElapsedTime >= CREATURE_IDLE_PERCEPTION_INTERVAL))))
     {
         UpdateVisibleList(1);
         m_nVisibilityInterval = rand() % CREATURE_VISIBILITY_RANDOM_INTERVAL + CREATURE_VISIBILITY_BASE_INTERVAL;
@@ -819,8 +819,8 @@ void CSWSCreature::SpawnInHeartbeatPerception(BOOL bForce)
         nDay, nTime, m_nLastVisibleCreaturesCheckCalendarDay, m_nLastVisibleCreaturesCheckTimeOfDay,
         &nPerceptionElapsedDay, &nPerceptionElapsedTime);
     if (!m_bCreationScriptFired ||
-        (m_nAreaWaitState != 0 && bForce == TRUE && nPerceptionElapsedTime >= CREATURE_ACTIVE_PERCEPTION_INTERVAL) ||
-        (m_nAreaWaitState == 0 && bForce == TRUE && nPerceptionElapsedTime >= CREATURE_IDLE_PERCEPTION_INTERVAL))
+        (m_bPlayerCharacter != 0 && bForce == TRUE && nPerceptionElapsedTime >= CREATURE_ACTIVE_PERCEPTION_INTERVAL) ||
+        (m_bPlayerCharacter == 0 && bForce == TRUE && nPerceptionElapsedTime >= CREATURE_IDLE_PERCEPTION_INTERVAL))
     {
         m_nChecksVisibleList++;
         if (m_nAILevel != CServerAIMaster::AI_LEVEL_EMPTY_AREA_CREATURE || (int)m_nChecksVisibleList >= CREATURE_PERCEPTION_UPDATE_LIMIT || !m_bCreationScriptFired)
@@ -982,7 +982,7 @@ BOOL CSWSCreature::AddEquipItemActions(CSWSItem* pItem,
 }
 // PC 0x004F05D0  Xbox 0x00173EF0
 int CSWSCreature::ReplaceUnequipItemActions(CSWSItem* pItem,
-                                            OBJECT_ID nSlot,
+                                            OBJECT_ID oidTargetRepository,
                                             BOOL bUseActionQueue, int nFlags)
 {
     OBJECT_ID oidItem = pItem->GetId();
@@ -2495,14 +2495,14 @@ BOOL CSWSCreature::AddAttackActions(OBJECT_ID oidTarget,
             }
             CSWSCreature* pTarget = g_pAppManager->GetServerExoApp()
                 ->GetCreatureByGameObjectID(oidTarget);
-            if (pTarget != NULL && (pTarget->GetIsPC() == 1 ||
+            if (pTarget != NULL && (pTarget->GetPlayerCharacter() == 1 ||
                 g_pAppManager->GetServerExoApp()->GetPartyTable()
                     ->GetIsLeader(pTarget->GetId()) == TRUE))
                 pTarget->m_oidGoingToBeAttackedBy = GetId();
             BroadcastCombatStateToParty(GetId());
             if (pTarget != NULL)
                 ResolveInitiative();
-            if (!m_bCombatState && GetIsPC() == 1)
+            if (!m_bCombatState && GetPlayerCharacter() == 1)
             {
                 if (rand() % 4 < 3)
                     BroadcastBattleCry();
@@ -2718,7 +2718,7 @@ void CSWSCreature::AIUpdate()
         else
             m_nInjuredAnimationTimer -= m_nElapsedTime;
     }
-    if (m_nAreaWaitState == 1)
+    if (m_bPlayerCharacter == 1)
     {
         unsigned long nPauseDay;
         unsigned long nPauseTime;
@@ -3309,7 +3309,7 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     else if (nEventId == CServerAIMaster::EVENT_DESTROY_OBJECT)
     {
         {
-            if (GetIsPC() == 1)
+            if (GetPlayerCharacter() == 1)
                 EXOLOG("Creature: %x Tag: %s Received Destroy Event but cannot be destroyed, 'cuz it's a PC!",
                        GetId(), m_sTag.CStr());
             if (!m_bDestroyable)
@@ -3319,7 +3319,7 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
             if (m_bInParty)
                 EXOLOG("Creature: %x Tag: %s Received Destroy Event but cannot be destroyed, 'cuz it's in the party!",
                        GetId(), m_sTag.CStr());
-            if (GetIsPC() != 0 || !m_bDestroyable || m_bInParty)
+            if (GetPlayerCharacter() != 0 || !m_bDestroyable || m_bInParty)
                 return;
             if (GetDead())
             {
@@ -3534,14 +3534,14 @@ void CSWSCreature::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
     }
 }
 // PC 0x004FFAD0  Xbox 0x00183740
-float CSWSCreature::MaxCleaveRange(OBJECT_ID oidTarget, BOOL nAttackType,
-                                   BOOL bOffHand)
+float CSWSCreature::MaxCleaveRange(OBJECT_ID oidTarget, BOOL bBaseValue,
+                                   BOOL bPassiveRange)
 {
-    return MaxAttackRange(oidTarget, nAttackType, bOffHand) + 2.0f;
+    return MaxAttackRange(oidTarget, bBaseValue, bPassiveRange) + 2.0f;
 }
 // PC 0x004FB0F0  Xbox 0x0017EFF0
-float CSWSCreature::MaxAttackRange(OBJECT_ID oidTarget, BOOL nAttackType,
-                                   BOOL bOffHand)
+float CSWSCreature::MaxAttackRange(OBJECT_ID oidTarget, BOOL bBaseValue,
+                                   BOOL bPassiveRange)
 {
     CSWSItem* pItem = m_pInventory->GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
 
@@ -3550,7 +3550,7 @@ float CSWSCreature::MaxAttackRange(OBJECT_ID oidTarget, BOOL nAttackType,
         BOOL bRanged = pItem->GetBaseItem()->m_nRangedWeapon > 0;
         if (bRanged > 0)
         {
-            if (bOffHand)
+            if (bPassiveRange)
             {
                 return 20.0f;
             }
@@ -3564,10 +3564,10 @@ float CSWSCreature::MaxAttackRange(OBJECT_ID oidTarget, BOOL nAttackType,
         }
     }
 
-    return DesiredAttackRange(oidTarget, nAttackType) + 0.5f;
+    return DesiredAttackRange(oidTarget, bBaseValue) + 0.5f;
 }
 // PC 0x004F1310  Xbox 0x00174C90
-float CSWSCreature::DesiredAttackRange(OBJECT_ID oidTarget, BOOL nAttackType)
+float CSWSCreature::DesiredAttackRange(OBJECT_ID oidTarget, BOOL bBaseValue)
 {
     CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
     float fRange = 0.0f;
@@ -3578,7 +3578,7 @@ float CSWSCreature::DesiredAttackRange(OBJECT_ID oidTarget, BOOL nAttackType)
         if (pObject->AsSWSCreature() != NULL)
         {
             CSWSCreature* pCreature = pObject->AsSWSCreature();
-            if (nAttackType != 0)
+            if (bBaseValue != 0)
             {
                 float fTargetPersonalSpace = pCreature->GetPathfindInformation()->m_fCreaturePersonalSpace;
                 fRange = fTargetPersonalSpace + m_pPathfindInformation->m_fCreaturePersonalSpace + 0.7f;
@@ -4057,7 +4057,7 @@ int CSWSCreature::LoadFollowInfo(CResGFF* pResGFF, CResStruct* pResStruct)
 void CSWSCreature::ApplyDeathExperience()
 {
     CSWPartyTable* pParty = g_pAppManager->GetServerExoApp()->GetPartyTable();
-    if (GetIsPC() || (pParty != NULL && pParty->GetIsMember(GetId())))
+    if (GetPlayerCharacter() || (pParty != NULL && pParty->GetIsMember(GetId())))
         return;
     if (g_pAppManager->GetServerExoApp()->GetFactionManager()->
             GetNPCFactionReputation(GetFactionId(), 0) > 10)
@@ -4758,7 +4758,7 @@ void CSWSCreature::ComputeArmourClass(CSWSItem* pItem, BOOL bEquipping,
 }
 // PC 0x004ECEE0  Xbox 0x001705C0
 BOOL CSWSCreature::UseFeat(unsigned short nFeat, unsigned short nAction,
-                         OBJECT_ID oidTarget, OBJECT_ID nTime)
+                         OBJECT_ID oidTarget, OBJECT_ID oidArea)
 {
     int bUsed = FALSE;
     if (m_pStats->HasFeat(nFeat))
@@ -5282,10 +5282,10 @@ void CSWSCreature::PostProcess()
 
     g_pAppManager->GetServerExoApp()->GetModule()->AddObjectToLookupTable(
         m_sTag, GetId());
-    m_nAreaWaitState = GetStats()->GetIsPC();
+    m_bPlayerCharacter = GetStats()->GetIsPC();
     CFactionManager* pFactionManager =
         g_pAppManager->GetServerExoApp()->GetFactionManager();
-    if (GetIsPC() == TRUE)
+    if (GetPlayerCharacter() == TRUE)
     {
         if (pFactionManager != NULL && pFactionManager->m_pPlayer != NULL)
             pFactionManager->m_pPlayer->AddMember(GetId(), FALSE);
@@ -5327,10 +5327,10 @@ void CSWSCreature::PostProcess()
     {
         SetAnimation(CREATURE_ANIMATION_DEAD1);
         m_bCommandable = FALSE;
-        if (!GetIsPC() || GetCurrentHitPoints(FALSE) <= -10)
+        if (!GetPlayerCharacter() || GetCurrentHitPoints(FALSE) <= -10)
             m_nAIState = 0;
     }
-    if (GetIsPC() == TRUE)
+    if (GetPlayerCharacter() == TRUE)
         m_bRaiseable = TRUE;
     UpdateAppearanceDependantInfo(FALSE);
 }
@@ -5583,7 +5583,7 @@ void CSWSCreature::SetCombatState(BOOL bCombatState, unsigned char bFeedback)
         bCombatState = FALSE;
 
     if (m_bCombatState != bCombatState && bCombatState == TRUE &&
-        bFeedback == COMBAT_STATE_NOTIFY && !GetInParty() && !GetIsPC() &&
+        bFeedback == COMBAT_STATE_NOTIFY && !GetInParty() && !GetPlayerCharacter() &&
         rand() % 10 < 3)
     {
         BroadcastBattleCry();
@@ -7035,7 +7035,7 @@ void CSWSCreature::CancelRest(unsigned short nFeedback)
     {
         m_nActivity &= ~ACTIVITY_REST;
     }
-    if (m_nAreaWaitState != 0)
+    if (m_bPlayerCharacter != 0)
     {
         CSWSModule* pModule = g_pAppManager->GetServerExoApp()->GetModule();
         CScriptEvent* pEvent = new CScriptEvent;
@@ -7091,7 +7091,7 @@ void CSWSCreature::DoDamage(int nDamage, BOOL bSuppressFeedback)
     int nDamageAmount;
     CSWPartyTable* pParty = g_pAppManager->GetServerExoApp()->GetPartyTable();
     float fMultiplier;
-    if ((pParty != NULL && pParty->GetIsMember(GetId())) || GetIsPC())
+    if ((pParty != NULL && pParty->GetIsMember(GetId())) || GetPlayerCharacter())
     {
         int nDifficulty = g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nDifficultyLevel;
         BOOL bFound;
@@ -7161,7 +7161,7 @@ void CSWSCreature::DoDamage(int nDamage, BOOL bSuppressFeedback)
 
     if (g_pAppManager->GetServerExoApp()->GetDifficultyOption(
             CSWRules::DIFFICULTY_PC_MINIMUM_HP) == 1 &&
-        GetIsPC() == 1 && GetCurrentHitPoints(TRUE) - nDamageAmount < 1)
+        GetPlayerCharacter() == 1 && GetCurrentHitPoints(TRUE) - nDamageAmount < 1)
     {
         nDamageAmount = GetCurrentHitPoints(TRUE) - 1;
         if (nDamageAmount < 0)
@@ -7354,7 +7354,7 @@ void CSWSCreature::Rest(BOOL bFlag)
     int nRestState = 0;
     if (!GetDead() && !GetIsPCDying())
     {
-        int nPlayerState = GetIsPC();
+        int nPlayerState = GetPlayerCharacter();
         if (nPlayerState != 0 && GetArea() != NULL && GetArea()->m_bNoRest)
         {
             SendFeedbackMessage(FEEDBACK_REST_NOT_ALLOWED, NULL);
@@ -7732,11 +7732,11 @@ void CSWSCreature::CutWaypointPath()
     m_pPathfindInformation->m_vWayPointDirection = m_vOrientation;
 }
 // Dead code: not in the PC executable
-void CSWSCreature::SetInTransit(int bInTransit)
+void CSWSCreature::SetInTransit(BOOL bInTransit)
 {
-    if (m_nInTransit != bInTransit)
+    if (m_bInTransit != bInTransit)
     {
-        m_nInTransit = bInTransit;
+        m_bInTransit = bInTransit;
         if (bInTransit)
         {
             SendFeedbackMessage(FEEDBACK_CHARACTER_INTRANSIT, NULL);
@@ -7864,7 +7864,7 @@ BOOL CSWSSpellScriptData::LoadData(CResGFF* pRes, CResStruct* pStruct)
 // PC 0x004F3FE0  Xbox 0x00177F50
 int CSWSCreature::GetTotalEffectBonus(unsigned char nEffectType, CSWSObject* pObject,
     int& nCapped, BOOL bElementalDamage, BOOL bForceMax, unsigned char nSavingThrow, unsigned char nSpecificType,
-    unsigned char nD, unsigned char nE, BOOL nF)
+    unsigned char nSkillType, unsigned char nAbilityScore, BOOL bOffHand)
 {
     nCapped = 0;
     CExoArrayList<CGameEffect*>& lstEffects = m_appliedEffects;
@@ -7872,7 +7872,7 @@ int CSWSCreature::GetTotalEffectBonus(unsigned char nEffectType, CSWSObject* pOb
     CSWSCombatAttackData* pAttack = GetCombatRound()->GetAttack(nAttack);
     int nWeaponType = pAttack->m_nWeaponAttackType;
     if (nWeaponType == CSWSCombatRound::WEAPON_ATTACK_AUTOMATIC || bForceMax)
-        nWeaponType = (nF != 0) + 1;
+        nWeaponType = (bOffHand != 0) + 1;
     int nRace;
     int nAlignment;
     int nEffectRace;
@@ -8090,7 +8090,7 @@ case EFFECT_BONUS_DAMAGE:
                         {
                             BOOL bCritical = pAttack->m_nAttackResult ==
                                 CSWSCombatAttackData::ATTACK_RESULT_CRITICAL_HIT;
-                            int nMultiplier = bCritical ? GetStats()->GetCriticalHitMultiplier(nF) : 1;
+                            int nMultiplier = bCritical ? GetStats()->GetCriticalHitMultiplier(bOffHand) : 1;
                             for (int nRoll = nMultiplier; nRoll > 0; nRoll--)
                                 nDamage += g_pRules->RollDice(nNumDice, nDie);
                         }
@@ -8222,7 +8222,7 @@ case EFFECT_BONUS_DAMAGE:
                     nDamage = nNumDice * nDie;
                 else if (pAttack->m_nAttackResult == CSWSCombatAttackData::ATTACK_RESULT_CRITICAL_HIT)
                 {
-                    for (int nRoll = 0; nRoll < GetStats()->GetCriticalHitMultiplier(nF); nRoll++)
+                    for (int nRoll = 0; nRoll < GetStats()->GetCriticalHitMultiplier(bOffHand); nRoll++)
                         nDamage += g_pRules->RollDice(nNumDice, nDie);
                 }
                 else
@@ -8251,7 +8251,7 @@ case EFFECT_BONUS_DAMAGE:
             {
                 if (pAttack->m_nAttackResult == CSWSCombatAttackData::ATTACK_RESULT_CRITICAL_HIT)
                 {
-                    for (int nRoll = 0; nRoll < GetStats()->GetCriticalHitMultiplier(nF); nRoll++)
+                    for (int nRoll = 0; nRoll < GetStats()->GetCriticalHitMultiplier(bOffHand); nRoll++)
                         nDamage += m_nEffectBonus[nStack];
                 }
                 else
@@ -8288,7 +8288,7 @@ case EFFECT_BONUS_DAMAGE:
                     nDamage = nNumDice * nDie;
                 else if (pAttack->m_nAttackResult == CSWSCombatAttackData::ATTACK_RESULT_CRITICAL_HIT)
                 {
-                    for (int nRoll = 0; nRoll < GetStats()->GetCriticalHitMultiplier(nF); nRoll++)
+                    for (int nRoll = 0; nRoll < GetStats()->GetCriticalHitMultiplier(bOffHand); nRoll++)
                         nDamage += g_pRules->RollDice(nNumDice, nDie);
                 }
                 else
@@ -8307,7 +8307,7 @@ case EFFECT_BONUS_DAMAGE:
             {
                 if (pAttack->m_nAttackResult == CSWSCombatAttackData::ATTACK_RESULT_CRITICAL_HIT)
                 {
-                    for (int nRoll = 0; nRoll < GetStats()->GetCriticalHitMultiplier(nF); nRoll++)
+                    for (int nRoll = 0; nRoll < GetStats()->GetCriticalHitMultiplier(bOffHand); nRoll++)
                         nDamage += m_nEffectPenalty[nStack];
                 }
                 else
@@ -8503,7 +8503,7 @@ case EFFECT_BONUS_ABILITY:
             bFound = FALSE;
             int nAbility = pEffect->GetInteger(0);
             pEffect->GetInteger(1);
-            if (nAbility != nE)
+            if (nAbility != nAbilityScore)
                 continue;
             if (pEffect->GetEffectType() == CSWSEffectListHandler::EFFECT_ABILITY_INCREASE)
             {
@@ -8652,7 +8652,7 @@ case EFFECT_BONUS_SKILL:
             pEffect->GetInteger(1);
             nEffectRace = pEffect->GetInteger(2);
             int nEffectAlignment = pEffect->GetInteger(4);
-            if ((nSkill != EFFECT_SKILL_ALL && nSkill != nD) ||
+            if ((nSkill != EFFECT_SKILL_ALL && nSkill != nSkillType) ||
                 (nEffectRace != g_pRules->GetNumRaces() && nEffectRace != nRace) ||
                 (nEffectAlignment != 0 && nEffectAlignment != nAlignment))
                 continue;
@@ -11137,7 +11137,7 @@ void CSWSCreature::RemoveSpellActionFromRound()
 void CSWSCreature::StartGuiTimingBar(unsigned long nTime, unsigned char nType)
 {
 
-    if (m_nAreaWaitState == 1)
+    if (m_bPlayerCharacter == 1)
     {
         CSWSPlayer* pPlayer = g_pAppManager->m_pServerExoApp->GetClientObjectByObjectId(
             m_nId);
@@ -11153,7 +11153,7 @@ void CSWSCreature::StartGuiTimingBar(unsigned long nTime, unsigned char nType)
 void CSWSCreature::StopGuiTimingBar()
 {
 
-    if (m_nAreaWaitState == 1)
+    if (m_bPlayerCharacter == 1)
     {
         CSWSPlayer* pPlayer = g_pAppManager->m_pServerExoApp->GetClientObjectByObjectId(
             m_nId);

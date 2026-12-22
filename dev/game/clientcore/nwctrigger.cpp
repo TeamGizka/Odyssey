@@ -471,7 +471,7 @@ void CSWCTrigger::SpecialDisplayTrigger(BOOL bDisplay)
     AurPartTriggerSetHighlight(m_pPartTrigger, true, fFade, true);
 }
 // PC 0x00691F00  Xbox 0x000BA210
-void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, BOOL nMenu,
+void CSWCTrigger::GetTargetActions(CSWCCreature* pCreature, int nMenu,
                                    CExoArrayList<CSWGuiInterfaceAction>& lstActions)
 {
     int nAction = lstActions.num;

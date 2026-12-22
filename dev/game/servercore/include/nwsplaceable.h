@@ -136,7 +136,7 @@ public:
     BOOL LoadPlaceable(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadState);
     BOOL LoadBodyBag(unsigned char nAppearance);
     BOOL SavePlaceable(CResGFF* pRes, CResStruct* pStruct);
-    void AddToArea(CSWSArea* pArea, const Vector& vPosition, BOOL bLoadingGame);
+    void AddToArea(CSWSArea* pArea, const Vector& vPosition, BOOL bRunScripts);
     void OpenInventory(OBJECT_ID oidOpener, BOOL bAnimate);
     void CloseInventory(OBJECT_ID oidCloser, BOOL bUpdatePlayer);
     void ClosePlaceableForAllPlayers();

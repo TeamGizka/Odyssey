@@ -100,7 +100,7 @@ CSWSItem::CSWSItem(OBJECT_ID oidItem)
 }
 // PC 0x00555720  Xbox 0x001D5990
 int CSWSItem::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                        BOOL bLoadingGame)
+                        BOOL bRunScripts)
 {
     Vector vPosition(fX, fY, fZ);
     int result;
@@ -111,7 +111,7 @@ int CSWSItem::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
     {
         SetArea(pArea);
         SetPosition(vPosition, FALSE, TRUE, FALSE);
-        result = GetArea()->AddObjectToArea(m_nId, bLoadingGame);
+        result = GetArea()->AddObjectToArea(m_nId, bRunScripts);
     }
 
     return result;

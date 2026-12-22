@@ -249,7 +249,7 @@ public:
     void SetMainInterfaceTarget(OBJECT_ID oidTarget, int nFlags);
     void StartGlobalFade(int nFade, float fFadeStart, float fFadeLength, const Vector& vColor);
     void ShowBarkBubble(OBJECT_ID oidObject, const CExoString& sText,
-                        const CResRef& cSound, int nFlags);
+                        const CResRef& cSound, BOOL bForceVisible);
     void RePopulateMainInterface();
 #ifdef _XBOX
     void ChangeCharacter();
@@ -310,7 +310,7 @@ public:
     int InitializeRepliesData(unsigned long nReplies);
 
     BOOL HandleDialogReplies(
-        unsigned long oidPlayer, OBJECT_ID oidSpeaker,
+        unsigned long nPlayerId, OBJECT_ID oidSpeaker,
         unsigned char nComputerType, CExoString* psText,
         unsigned long* pnReplyIndex, OBJECT_ID* poidListener,
         unsigned long* pnCameraAngle, int* pnCameraId, float* pfCameraHeight,
@@ -329,7 +329,7 @@ public:
                            OBJECT_ID* pAnimationObjects,
                            unsigned short* pAnimations, unsigned long nCameraAngle,
                            int nCameraId, float fCameraHeight, float fTargetHeight,
-                           unsigned long oidCameraTarget, unsigned short nCameraAnimation,
+                           unsigned long nWaitFlags, unsigned short nCameraAnimation,
                            float fFieldOfView, int nVideoEffect, unsigned char nFadeType,
                            const Vector& vFadeColor, float fFadeDelay,
                            float fFadeLength, BOOL bSoundActive);
@@ -410,7 +410,7 @@ public:
     void UnlockDialogParticipantOrientations();
     void SetDialogFade(BOOL bFadeIn, float fDelay, float fLength, const Vector& vColor);
     void UpdateShotCamera(unsigned long nShot, int nCamera, float fPitch,
-                          float fHeight, unsigned long oidTarget, int nVideoEffect);
+                          float fHeight, unsigned long nWaitFlags, int nVideoEffect);
     BOOL IsInDialog(OBJECT_ID oidObject);
     void EndDialogCamera();
 #ifdef _XBOX
@@ -459,17 +459,17 @@ public:
     void LoadCameraModelForDialog(const CResRef& cCameraModel);
     void SetStuntModelData(unsigned long nModel, OBJECT_ID oidObject,
                            const CResRef& cModel);
-    BOOL HandleDialogModels(unsigned long oidPlayer, unsigned long nModels,
+    BOOL HandleDialogModels(unsigned long nPlayerId, unsigned long nModels,
                             OBJECT_ID* pObjectIds, CResRef* pModels,
                             const CResRef& cCameraModel, const CResRef& cAmbientTrack);
     void ShowDialogEntry(const CExoString& sMessage, OBJECT_ID oidOwner,
-                         OBJECT_ID nFlags);
+                         OBJECT_ID oidSpeaker);
     void ResetComputerCameraShot();
     void CleanUpEntryNode();
     void CleanUpReplyNode();
-    BOOL HandleDialogReplyChosen(unsigned long oidSpeaker, unsigned long nReply,
-                                 unsigned long nReplyCount, const CExoString& sText,
-                                 OBJECT_ID nSound, unsigned char nFlags,
+    BOOL HandleDialogReplyChosen(unsigned long nPlayerId, unsigned long nReply,
+                                 unsigned long nEntry, const CExoString& sText,
+                                 OBJECT_ID oidTokenTarget, unsigned char nFlags,
                                  BOOL bSelected);
     void SetSWGuiStatus(int nStatus, BOOL bActive);
 
@@ -563,7 +563,7 @@ public:
     OBJECT_ID** m_ppnReplyAnimationIDs;
     unsigned short** m_ppnReplyAnimationFlags;
 
-    unsigned long m_oidComputerCameraTarget;
+    unsigned long m_nComputerCameraWaitFlags;
     unsigned short m_nDialogCameraAnimation;
     unsigned char m_aCameraAnimationAlignment[2];
 
@@ -670,7 +670,7 @@ public:
     BOOL ShowLevelUpGUI(BOOL bAutomatic);
     void ShowUpgradeScreen(OBJECT_ID oidItem);
     void SetShotFromScript(int nCamera, int nVideoEffect);
-    void SetComputerCameraShot(int nCamera, unsigned long oidTarget,
+    void SetComputerCameraShot(int nCamera, unsigned long nWaitFlags,
                                int nVideoEffect);
     void SetLockObjectOrientationInDialog(OBJECT_ID oidObject, BOOL bLock);
     void SetLockHeadFollowInDialog(OBJECT_ID oidObject, BOOL bLock);

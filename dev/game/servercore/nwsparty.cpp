@@ -67,7 +67,7 @@ CSWSFaction::~CSWSFaction()
 {
 }
 // PC 0x005BE900  Xbox 0x00227980
-void CSWSFaction::SendChatMessage(OBJECT_ID nVolume,
+void CSWSFaction::SendChatMessage(OBJECT_ID oidSpeaker,
                                   const CExoString& sMessage)
 {
     CServerExoApp* pExoApp = g_pAppManager->m_pServerExoApp;
@@ -81,7 +81,7 @@ void CSWSFaction::SendChatMessage(OBJECT_ID nVolume,
         if (pPlayer != NULL)
         {
             pMessage->SendServerToPlayerChat_Party(pPlayer->m_nPlayerId,
-                                                    nVolume, sMessage);
+                                                    oidSpeaker, sMessage);
         }
     }
 }
@@ -656,8 +656,8 @@ void CSWSFaction::RemoveMember(OBJECT_ID oidCreature)
         return;
     }
     m_lstMembers.Remove(oidCreature);
-    int nAreaWaitState = pCreature->m_nAreaWaitState;
-    if (nAreaWaitState == 1)
+    BOOL bPlayerCharacter = pCreature->m_bPlayerCharacter;
+    if (bPlayerCharacter == 1)
     {
         CSWSFaction* pFaction = new CSWSFaction(oidCreature);
         pFaction->SendFactionUpdateList();
@@ -728,7 +728,7 @@ OBJECT_ID CSWSFaction::GetLeader()
                 pExoApp = g_pAppManager->m_pServerExoApp;
                 pCreature = pExoApp->GetCreatureByGameObjectID(
                     m_lstMembers[i]);
-                if (pCreature != NULL && pCreature->m_nAreaWaitState != 0)
+                if (pCreature != NULL && pCreature->m_bPlayerCharacter != 0)
                 {
                     return pCreature->m_nId;
                 }
@@ -750,7 +750,7 @@ BOOL CSWSFaction::GetSingletonParty()
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
         CSWSCreature* pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
-        if (pCreature != NULL && pCreature->m_nAreaWaitState != 0)
+        if (pCreature != NULL && pCreature->m_bPlayerCharacter != 0)
         {
             nCount++;
         }
@@ -762,7 +762,7 @@ BOOL CSWSFaction::GetSingletonParty()
     return TRUE;
 }
 #ifndef _XBOX
-OBJECT_ID CSWSFaction::GetFactionMember(int nMember, BOOL nFaction)  // PC 0x005BF6E0  Xbox 0x00228760
+OBJECT_ID CSWSFaction::GetFactionMember(int nMember, BOOL bPCOnly)  // PC 0x005BF6E0  Xbox 0x00228760
 {
     int i;
     CServerExoApp* pExoApp;
@@ -776,7 +776,7 @@ OBJECT_ID CSWSFaction::GetFactionMember(int nMember, BOOL nFaction)  // PC 0x005
     {
         pExoApp = g_pAppManager->m_pServerExoApp;
         pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
-        if (pCreature != NULL && pCreature->m_pStats->m_bIsPC == nFaction)
+        if (pCreature != NULL && pCreature->m_pStats->m_bIsPC == bPCOnly)
         {
             m_nLastFactionMember = i + 1;
             return m_lstMembers[i];
@@ -863,7 +863,7 @@ BOOL CSWSFaction::AttemptRemove(OBJECT_ID oidCreature,
 
 #ifdef _XBOX
 // PC 0x005BF6E0  Xbox 0x00228760
-OBJECT_ID CSWSFaction::GetFactionMember(int nMember, BOOL nFaction)
+OBJECT_ID CSWSFaction::GetFactionMember(int nMember, BOOL bPCOnly)
 {
     CServerExoApp* pExoApp;
 
@@ -873,7 +873,7 @@ OBJECT_ID CSWSFaction::GetFactionMember(int nMember, BOOL nFaction)
         {
             pExoApp = g_pAppManager->m_pServerExoApp;
             CSWSCreature* pCreature = pExoApp->GetCreatureByGameObjectID(m_lstMembers[i]);
-            if (pCreature != NULL && pCreature->m_pStats->m_bIsPC == nFaction)
+            if (pCreature != NULL && pCreature->m_pStats->m_bIsPC == bPCOnly)
             {
                 m_nLastFactionMember = i + 1;
                 return m_lstMembers[i];

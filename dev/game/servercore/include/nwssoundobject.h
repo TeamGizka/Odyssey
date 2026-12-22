@@ -22,7 +22,7 @@ public:
                               unsigned long nTimeOfDay);
     void Save(CResGFF* pRes, CResStruct* pStruct);
     void RemoveFromArea();
-    void AddToArea(CSWSArea* pArea, BOOL bLoadingGame);
+    void AddToArea(CSWSArea* pArea, BOOL bRunScripts);
     void PackIntoMessage(CSWSMessage* pMessage);
     void Play();
     void Stop();

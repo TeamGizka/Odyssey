@@ -608,7 +608,7 @@ void CSWCCreature::PlaySoundSetSound(unsigned short nSound, BOOL b3D)
             CExoStreamingSoundSource::PRIORITY_GROUP_LARGE_CREATURE_VOICE;
     }
 
-    m_nVocalizationFlag = 0;
+    m_bVocalizationFlag = 0;
     if (m_pStreamingSound != NULL)
     {
         delete m_pStreamingSound;
@@ -5383,11 +5383,11 @@ void CSWCCreature::PartyMenuStealth(OBJECT_ID oidTarget,
     }
 }
 // PC 0x0060F510  Xbox 0x0003F7F0
-int CSWCCreature::BarkString(OBJECT_ID nStrRef, const CExoString& sText,
-                             const CResRef& cSound, BOOL bFlag)
+int CSWCCreature::BarkString(OBJECT_ID oidObject, const CExoString& sText,
+                             const CResRef& cSound, BOOL bForceVisible)
 {
     LipSync(cSound);
-    return BarkBubble(nStrRef, sText, cSound, bFlag);
+    return BarkBubble(oidObject, sText, cSound, bForceVisible);
 }
 // PC 0x00614B60  Xbox 0x0003F2A0
 int CSWCCreature::IsInjured()
@@ -5963,12 +5963,12 @@ int CSWCCreature::StopLipSync()
     return m_pAnimBase->SetAnimationVisemes(NULL, NULL, 0, 0.0f);
 }
 // PC 0x0060F560  Xbox 0x00097810
-int CSWCCreature::BarkBubble(OBJECT_ID nStrRef, const CExoString& sText,
-                             const CResRef& cSound, int nFlags)
+int CSWCCreature::BarkBubble(OBJECT_ID oidObject, const CExoString& sText,
+                             const CResRef& cSound, BOOL bForceVisible)
 {
     CClientExoApp* pClientExoApp = g_pAppManager->m_pClientExoApp;
-    pClientExoApp->GetInGameGui()->ShowBarkBubble(nStrRef, sText, cSound,
-                                                  nFlags);
+    pClientExoApp->GetInGameGui()->ShowBarkBubble(oidObject, sText, cSound,
+                                                  bForceVisible);
     return 1;
 }
 #ifndef _XBOX
@@ -6094,14 +6094,14 @@ int CSWCCreature::IsLeaderUsableItem(CSWSItem* pItem, int nSlot,  // PC 0x006165
     return 0;
 }
 #endif
-void CSWCCreature::PerformUseHostileItem(OBJECT_ID nItem,  // PC 0x006167D0  Xbox 0x00046C70
+void CSWCCreature::PerformUseHostileItem(OBJECT_ID oidItem,  // PC 0x006167D0  Xbox 0x00046C70
                                         CSWCCreature* pTarget)
 {
     if (pTarget != NULL)
     {
         pTarget->SetCombatMode(1);
     }
-    PartyMenuUseItem(nItem, pTarget);
+    PartyMenuUseItem(oidItem, pTarget);
 }
 // PC 0x0060F590  Xbox 0x0003F840
 void CSWCCreature::PartyMenuUseItem(OBJECT_ID oidItem,
@@ -8118,11 +8118,11 @@ void CSWCCreature::GetTargetActions(CSWCObject* pTarget, int nMenu,
         {
         case XBOX_TARGET_MENU_DEFAULT:
             if (pTarget->AsSWCTrigger() != NULL)
-                pTarget->AsSWCTrigger()->GetTargetActions(this, FALSE, lActions);
+                pTarget->AsSWCTrigger()->GetTargetActions(this, TARGET_ACTION_MENU_PRIMARY, lActions);
             break;
         case XBOX_TARGET_MENU_SPECIAL:
             if (pTarget->AsSWCTrigger() != NULL)
-                pTarget->AsSWCTrigger()->GetTargetActions(this, TRUE, lActions);
+                pTarget->AsSWCTrigger()->GetTargetActions(this, TARGET_ACTION_MENU_SKILLS, lActions);
             GetNonCombatFeatsSkills(lActions);
             break;
         case XBOX_TARGET_MENU_MINES:

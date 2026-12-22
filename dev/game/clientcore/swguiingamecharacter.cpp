@@ -800,9 +800,9 @@ void CSWGuiInGameCharacter::SetLabelBonusPenaltyColour(CSWGuiLabel& lblStat,
     }
 }
 // PC 0x006AED20  Xbox 0x000E53D0
-void CSWGuiInGameCharacter::RotateCharacter(BOOL nDirection)
+void CSWGuiInGameCharacter::RotateCharacter(BOOL bLeft)
 {
-    float fYaw = nDirection ? -10.0f : 10.0f;
+    float fYaw = bLeft ? -10.0f : 10.0f;
     m_pCreature->SetOrientation(
         YawPitchRoll(fYaw, 0.0f, 0.0f) * m_pCreature->m_vOrientation);
 }

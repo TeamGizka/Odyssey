@@ -452,7 +452,7 @@ void CSWSAreaOfEffectObject::AIUpdate()
 }
 // PC 0x00595F30  Xbox 0x0023D380
 void CSWSAreaOfEffectObject::AddToArea(CSWSArea* pArea, float fX, float fY,
-                                      float fZ, BOOL bLoadingGame)
+                                      float fZ, BOOL bRunScripts)
 {
     if (pArea != NULL)
     {
@@ -477,7 +477,7 @@ void CSWSAreaOfEffectObject::AddToArea(CSWSArea* pArea, float fX, float fY,
             }
         }
 
-        GetArea()->AddObjectToArea(m_nId, bLoadingGame);
+        GetArea()->AddObjectToArea(m_nId, bRunScripts);
         GetArea()->AddSubArea(this);
         SetAnimation(1);
         UpdateSubAreas(NULL);

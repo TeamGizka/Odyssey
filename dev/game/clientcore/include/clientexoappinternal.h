@@ -376,12 +376,12 @@ public:
     void CreateWorldJournal();
     void DestroyWorldJournal();
     void DestroyQuestJournal();
-    void JournalUpdated(BOOL nType, BOOL nIndex, const CExoString& sName);
+    void JournalUpdated(BOOL bFromServer, BOOL bActive, const CExoString& sName);
     BOOL GetObjectName(OBJECT_ID oidObject, CExoString& sName);
     void AddFeedbackMessage(unsigned short nType, CSWCCMessageData* pMessageData,
                             const CExoString& sMessage);
     void SetCharacterFile(unsigned long nDataSize, unsigned char* pCharacterData,
-                         BOOL nCharacterFileId);
+                         BOOL bSubDir);
     void DisplayMainMenu(BOOL bScanContent);
 #ifdef _XBOX
     void DisplayStartScreen();
@@ -412,7 +412,7 @@ public:
     CSWCSoundObject* GetSoundObjectByGameObjectID(OBJECT_ID oidObject);
     BOOL GetPauseState(unsigned char nPauseType);
     int GetControlledCharacterDead();
-    CWorldTimer* GetActiveTimer(OBJECT_ID nTimer);
+    CWorldTimer* GetActiveTimer(OBJECT_ID oidObject);
     void AddToPauseExclusionList(OBJECT_ID oidObject);
 #ifdef _XBOX
     BOOL SendSaveGameRequest(unsigned long nPlayerId,
@@ -473,11 +473,11 @@ public:
     void AddDownloadedResources();
     BOOL AttachPatchFiles(BOOL bAttach);
 #ifndef _XBOX
-    int StartServices(BOOL nServices, const CExoString& sModule,
+    int StartServices(BOOL bPlayLoadMusic, const CExoString& sModule,
                       const CExoString& sLoadMusic, const CExoString& sLoadScreen,
                       unsigned long nPlayerId);
 #else
-    void StartServices(int nServices, const CExoString& sModule, const CExoString& sLoadMusic, const CExoString& sLoadScreen, unsigned long nPlayerId);
+    void StartServices(BOOL bPlayLoadMusic, const CExoString& sModule, const CExoString& sLoadMusic, const CExoString& sLoadScreen, unsigned long nPlayerId);
 #endif
     void SetEventDescriptions();
     void StopServices();
@@ -566,7 +566,7 @@ public:
     CSWCObject* SelectNearestObject(BOOL bNext, unsigned char nFilter);
     void ResetDriveAcceleration();
     void BarkString(OBJECT_ID oidObject, const CExoString& sText,
-                   const CResRef& cSound, int nFlags);
+                   const CResRef& cSound, BOOL bForceVisible);
     void StopSoundPlayingInDialog();
     int IsSoundPlayingInDialog();
     int GetPausedByCombat();
@@ -638,8 +638,8 @@ public:
     void EnableVideoEffect(int nEffect);
     void DisableVideoEffect();
     void DelayNextEnemyAutoPause();
-    int ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID nX,
-                           OBJECT_ID nY, unsigned long nActionParam);
+    int ShowTutorialWindow(unsigned char nTutorial, OBJECT_ID oidInstigator,
+                           OBJECT_ID oidTarget, unsigned long nActionParam);
     int ClearCachedCreatures(CSWCCreature* pCreature);
     void LookUpAndPerformRumbleWithCutOff(int nEntry, unsigned char nTable,
                                           const Vector& vPosition);
@@ -796,7 +796,7 @@ public:
     unsigned char m_nPlayerAnimationState;
     unsigned char m_aUnmapped17D[11];
     BOOL m_bSuppressLoadBar;
-    BOOL m_nLoadBarState;
+    BOOL m_bLoadBarState;
     CExoLinkedList<OBJECT_ID> m_lstHitcheckIgnoreList;
     int m_nDebugMode;
     unsigned char m_nDebugFlags[4];
@@ -809,15 +809,15 @@ public:
     BOOL m_bGuiGameSlow;
     unsigned char* m_pCharacterFile;
     unsigned long m_nCharacterFileSize;
-    int m_nCharacterFileId;
+    BOOL m_bCharacterFileSubDir;
     CClientMsgSysAdmin* m_pClientMsgSysAdmin;
     CSoundSetList* m_pSoundSetList;
     CResRef* m_pItemDropSounds;
     SPauseState m_PauseState;
     CExoLinkedList<OBJECT_ID>* m_pPauseExclusionList;
     BOOL m_bViewTriggers;
-    CExoArrayList<CExoString> m_aTextureNames;
-    CExoString m_sTexturePack;
+    CExoArrayList<CExoString> m_aCDKeys;
+    CExoString m_sEndMovie;
     BOOL m_bStartMenuMusicOnMovieEnd;
     BOOL m_bSendAreaLoadedMessageAfterMovie;
     unsigned char m_bMoviePending[4];
@@ -838,7 +838,7 @@ public:
     CExoStreamingSoundSource* m_pLoadMusic;
     BOOL m_bSaveStallEventSuppressed;
     BOOL m_bRenderTilePathNodes;
-    BOOL m_bModuleServicesActive;
+    class CSWCVisualEffect* m_pWalkToRingVFX;
     BOOL m_bModuleServicesPending;
     BOOL m_bExitGame;
     BOOL m_bExitGamePending;
@@ -933,9 +933,9 @@ public:
 #endif
     int m_nEnemyAutoPauseCount;
     int m_nVideoEffect;
-    OBJECT_ID m_nTutorialX;
-    OBJECT_ID m_nTutorialY;
-    unsigned long m_nTutorialZ;
+    OBJECT_ID m_oidTutorialInstigator;
+    OBJECT_ID m_oidTutorialTarget;
+    unsigned long m_nTutorialActionParam;
     unsigned char m_nTutorialReason;
     OBJECT_ID m_oidCachedCreature;
     CSWCCreature* m_pCachedCreature;

@@ -604,7 +604,7 @@ BOOL CSWSPlaceable::SavePlaceable(CResGFF* pRes, CResStruct* pStruct)
 }
 // PC 0x00587170  Xbox 0x00209A50
 void CSWSPlaceable::AddToArea(CSWSArea* pArea, const Vector& vPosition,
-                            BOOL bLoadingGame)
+                            BOOL bRunScripts)
 {
     RemoveFromArea();
     if (pArea != NULL)

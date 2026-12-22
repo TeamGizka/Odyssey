@@ -3249,15 +3249,15 @@ BOOL CSWSObject::RunDialogOneLiner(const CExoString& sDialogResRef,
     return FALSE;
 }
 // PC 0x004CB480  Xbox 0x001C2BD0
-BOOL CSWSObject::ReplyDialog(unsigned long nEntry, unsigned long nReply,
-                             BOOL bEscape, unsigned long oidSpeaker, BOOL bSkip)
+BOOL CSWSObject::ReplyDialog(unsigned long nPlayerId, unsigned long nReply,
+                             BOOL bEscape, unsigned long nEntry, BOOL bSkip)
 {
     if (m_pDialog == NULL)
     {
         return FALSE;
     }
 
-    if (!m_pDialog->HandleReply(nEntry, this, nReply, bEscape, oidSpeaker,
+    if (!m_pDialog->HandleReply(nPlayerId, this, nReply, bEscape, nEntry,
                                bSkip))
     {
         if (m_pDialog != NULL)
@@ -3412,7 +3412,7 @@ CScriptLocation CSWSObject::GetScriptLocation()
 BOOL CSWSObject::GetDead()
 {
     if (AsSWSCreature() != NULL &&
-        AsSWSCreature()->m_nAreaWaitState != 0)
+        AsSWSCreature()->m_bPlayerCharacter != 0)
     {
         return (AsSWSCreature())->GetCurrentHitPoints(0) <=
                -10;

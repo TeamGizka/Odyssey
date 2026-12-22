@@ -680,7 +680,7 @@ CClientOptions::CClientOptions()  // PC 0x0061DB60  Xbox 0x00060270
     m_nObjectShadowMode = OBJECT_SHADOWS_ALL;
     m_fCameraDistance = 3.0f;
     m_fCameraHeight = 1.0f;
-    m_nCombatSpeed = 3;
+    m_nNumShadowLights = 3;
     m_nGameSpeed = 2;
     m_nWindMode = WIND_PLAYER;
     m_nFontMode = 2;
@@ -1230,11 +1230,11 @@ void CClientOptions::SetGeometryFadeMode(unsigned char nMode)
     }
 }
 // Xbox 0x0005F060
-void CClientOptions::SetNumShadowCastingLights(unsigned char nLights)
+void CClientOptions::SetNumShadowLights(unsigned char nLights)
 {
-    if (m_nCombatSpeed != nLights)
+    if (m_nNumShadowLights != nLights)
     {
-        m_nCombatSpeed = nLights;
+        m_nNumShadowLights = nLights;
         CSWCModule* pModule = g_pAppManager->GetClientExoApp()->GetModule();
         if (pModule != NULL && pModule->GetArea() != NULL)
         {
@@ -1377,7 +1377,7 @@ CClientOptions::CClientOptions()
     m_nObjectShadowMode = OBJECT_SHADOWS_ALL;
     m_fCameraDistance = 3.0f;
     m_fCameraHeight = 1.0f;
-    m_nCombatSpeed = 3;
+    m_nNumShadowLights = 3;
     m_nGameSpeed = 2;
     m_nWindMode = WIND_ALL;
     SetDefaults();
@@ -1401,11 +1401,11 @@ int setnumshadowlights(char* szArgs)
     {
         if (strlen(szArgs) > 0)
         {
-            g_pAppManager->GetClientExoApp()->GetClientOptions()->SetNumShadowCastingLights(
+            g_pAppManager->GetClientExoApp()->GetClientOptions()->SetNumShadowLights(
                 (unsigned char)atoi(szArgs));
         }
     }
-    return g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nCombatSpeed;
+    return g_pAppManager->GetClientExoApp()->GetClientOptions()->m_nNumShadowLights;
 }
 ConsoleFunc ConFsetnumshadowlights("setnumshadowlights", setnumshadowlights);
 // Xbox 0x000601D0

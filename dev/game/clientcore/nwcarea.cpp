@@ -796,10 +796,10 @@ CSWCRoom* CSWCArea::GetRoom(const Vector& vPosition)
     return pRoom;
 }
 // PC 0x00605610  Xbox 0x000357D0
-int CSWCArea::GetRoomIndex(const Vector& vPosition, int nFlags)
+int CSWCArea::GetRoomIndex(const Vector& vPosition, BOOL bAllMaterials)
 {
     CServerExoApp* pServerExoApp = g_pAppManager->m_pServerExoApp;
-    return pServerExoApp->GetRoomIndex(m_cAreaResRef, vPosition, nFlags);
+    return pServerExoApp->GetRoomIndex(m_cAreaResRef, vPosition, bAllMaterials);
 }
 // PC 0x00605640  Xbox 0x00035800
 CSWSArea* CSWCArea::GetServerArea()

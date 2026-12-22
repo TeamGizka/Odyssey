@@ -1138,7 +1138,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputDriveControl(CSWSPlayer* pPlayer)
     {
         return TRUE;
     }
-    if (pCreature->m_nInTransit)
+    if (pCreature->m_bInTransit)
     {
         return FALSE;
     }
@@ -1196,7 +1196,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputWalkToWaypoint(CSWSPlayer* pPlayer)
 
     if (pPlayer->GetGameObject()->AsSWSCreature() != NULL)
     {
-        if (pPlayer->GetGameObject()->AsSWSCreature()->m_nInTransit)
+        if (pPlayer->GetGameObject()->AsSWSCreature()->m_bInTransit)
         {
             return FALSE;
         }
@@ -2052,7 +2052,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         if (pCreature != NULL)
         {
             pStats = pCreature->m_pStats;
-            if (pCreature->m_nInTransit)
+            if (pCreature->m_bInTransit)
                 pCreature = NULL;
         }
     }
@@ -2544,7 +2544,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
         return FALSE;
     }
     case MESSAGE_INPUT_TOGGLE_PAUSE:
-        if (pCreature && !pCreature->m_nInTransit && pCreature->GetArea() &&
+        if (pCreature && !pCreature->m_bInTransit && pCreature->GetArea() &&
             g_pAppManager->GetServerExoApp()->GetServerInfo()->m_bPauseAndPlay)
             g_pAppManager->GetServerExoApp()->TogglePauseState(2);
         return FALSE;
@@ -2552,7 +2552,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
     {
         BOOL bPause = ReadBOOL();
         if (!MessageReadOverflow(1) && !MessageReadUnderflow(1) &&
-            (!pCreature || !pCreature->m_nInTransit))
+            (!pCreature || !pCreature->m_bInTransit))
             g_pAppManager->GetServerExoApp()->SetPauseState(CServerExoAppInternal::PAUSE_STATE_COMBAT, bPause);
         return FALSE;
     }
@@ -2582,7 +2582,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
                     bDeadTemp = pControlled->AsSWSCreature()->GetDeadTemp();
                 if (pControlled->m_bCommandable && pControlled->GetIsPCDying() != TRUE &&
                     pControlled->GetDead() != TRUE && bDeadTemp != TRUE &&
-                    (!pCreature || !pCreature->m_nInTransit))
+                    (!pCreature || !pCreature->m_bInTransit))
                     pControlled->SetOrientation(vOrientation);
             }
         }
@@ -2595,7 +2595,7 @@ BOOL CSWSMessage::HandlePlayerToServerInputMessage(CSWSPlayer* pPlayer,
             return FALSE;
         CExoArrayList<CGameEffect*>* pEffects = NULL;
         CSWSCreature* pTarget = g_pAppManager->GetServerExoApp()->GetCreatureByGameObjectID(oidCreature);
-        if (pTarget && !pTarget->m_nInTransit)
+        if (pTarget && !pTarget->m_bInTransit)
             pEffects = &pTarget->m_appliedEffects;
         if (pEffects != NULL)
         {

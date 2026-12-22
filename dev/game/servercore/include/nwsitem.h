@@ -256,7 +256,7 @@ public:
     unsigned char GetUpgradableType(C2DA* pTable);
     void RemoveFromArea();
     int AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                  BOOL bLoadingGame);
+                  BOOL bRunScripts);
     BOOL GetPropertyByTypeExists(unsigned short nPropertyType,
                                  unsigned short nSubtype);
     BOOL GetExistsHigherValuedProperty(unsigned short nPropertyType,

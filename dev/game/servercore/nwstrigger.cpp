@@ -477,7 +477,7 @@ CSWSTrigger::~CSWSTrigger()
 }
 // PC 0x0058F030  Xbox 0x00205660
 void CSWSTrigger::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                            BOOL bLoadingGame)
+                            BOOL bRunScripts)
 {
     RemoveFromArea();
     if (pArea != NULL)
@@ -490,7 +490,7 @@ void CSWSTrigger::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
 
         SetArea(pArea);
         SetPosition(Vector(fX, fY, fZ), FALSE, TRUE, FALSE);
-        GetArea()->AddObjectToArea(m_nId, bLoadingGame);
+        GetArea()->AddObjectToArea(m_nId, bRunScripts);
         CSWSArea* pTriggerArea = GetArea();
         pTriggerArea->m_aSubAreas.Add(m_nId);
         ComputeBoundingBox(&fMinimumX, &fMinimumY, &fMaximumX, &fMaximumY);
@@ -551,7 +551,7 @@ void CSWSTrigger::EventHandler(unsigned long nEventId, OBJECT_ID oidCaller,
                                 pArea->SetTransitionPending(FALSE, 0);
                             }
                         }
-                        else if (pCreature->m_nAreaWaitState ||
+                        else if (pCreature->m_bPlayerCharacter ||
                                  g_pAppManager->GetServerExoApp()->GetPartyTable()
                                      ->GetIsLeader(pCreature->GetId()))
                         {

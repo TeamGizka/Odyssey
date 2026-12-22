@@ -31,7 +31,7 @@ public:
 
 private:
     friend DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam);
-    void RunMovieLoop(int nWait);
+    void RenderFrame(int nWait);
     void FinishMovie();
 
 public:
@@ -81,7 +81,7 @@ public:
 private:
     friend DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam);
 
-    int RunMovieLoop(int nWait);
+    int RenderFrame(int nWait);
     void FinishMovie();
 
 public:

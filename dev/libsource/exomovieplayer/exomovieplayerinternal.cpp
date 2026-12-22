@@ -218,7 +218,7 @@ int CExoMoviePlayerInternal::CancelMovie(int nResult, BOOL bForce)
     return nResult;
 }
 // PC 0x00404C80
-int CExoMoviePlayerInternal::RunMovieLoop(int nWait)
+int CExoMoviePlayerInternal::RenderFrame(int nWait)
 {
     MSG msg;
     BINKSUMMARY summary;
@@ -537,7 +537,7 @@ DWORD WINAPI AsyncPlayThreadProc(LPVOID pParam)
                 }
                 if (self->StartMovie(*pMovie) == TRUE)
                 {
-                    self->RunMovieLoop(1);
+                    self->RenderFrame(1);
                     Sleep(5);
                     if (!self->m_bDeactivated)
                         self->m_lstMovies[i] = "";

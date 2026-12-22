@@ -227,7 +227,7 @@ public:
                                     OBJECT_ID* poidExclude);
     BOOL NoCreaturesOnLine(const Vector& vStart, const Vector& vEnd,
                            CPathfindInformation* pPathfind, int nFlags,
-                           BOOL nCount, OBJECT_ID* poidIgnore, BOOL bCheckSize,
+                           BOOL bBumpCreatures, OBJECT_ID* poidOverlap, BOOL bCheckSize,
                            CWalkHitInfo* pWalkHitInfo);
     int GridDFSGenerateSuccessors(int nCost, int nRemainingCost,
                                   int nX, int nY, int nZ,
@@ -256,7 +256,7 @@ public:
                            float** ppfResult, int nFlags, int nPass);
     BOOL SmoothSelectNodesRestartable(int nPoints, float* pfPoints,
                                       int* pnResultCount, float** ppfResult,
-                                      BOOL nFlags, BOOL nPass, float fTolerance);
+                                      BOOL bSubdivide, BOOL bSelect, float fTolerance);
     int GridDFSearch(int nDepth, int nCost, int nRemainingCost, int nX,
                      int nY, int nZ);
     int PathPointDFSearch(int nStart, float fX, float fY, unsigned long nFlags,
@@ -294,7 +294,7 @@ public:
                                    float* pfTieBreak);
     void PathPointDFSTransTablePut(float fX, float fY, float fScore,
                                    float fTieBreak);
-    int GetRoomIndex(const Vector& vPosition, BOOL nFlags);
+    int GetRoomIndex(const Vector& vPosition, BOOL bAllMaterials);
     int TestDirectLine(const Vector& vStart, const Vector& vEnd,
                        const float& fDistance, float fWidth, int nFlags,
                        CWalkHitInfo* pWalkHitInfo);
@@ -307,7 +307,7 @@ public:
         DIRECT_LINE_BLOCKED_OBJECT = -2,
         DIRECT_LINE_BLOCKED_CREATURE = -3
     };
-    float ComputeHeight(const Vector& vPosition, BOOL nRoomIndex,
+    float ComputeHeight(const Vector& vPosition, BOOL bUseFace,
                         CSWSRoom** ppRoom);
     class CSWSRoom* GetRoom(const Vector& vPosition, int* pnFace);
     class CSWSRoom* GetRoom(int nRoomIndex);
@@ -317,18 +317,18 @@ public:
     static class CSWSRoom* LoadRooms(CLYT* pLayout);
     BOOL LoadCreatures(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
                        BOOL bUseTemplates);
-    BOOL LoadItems(CResGFF* pRes, CResStruct* pStruct, BOOL nAreaId,
-                   BOOL bLoadingGame);
-    BOOL LoadEncounters(CResGFF* pRes, CResStruct* pStruct, BOOL nAreaId,
-                        BOOL bLoadingGame);
-    BOOL LoadWaypoints(CResGFF* pRes, CResStruct* pStruct, BOOL nAreaId,
-                       BOOL bLoadingGame);
-    BOOL LoadSounds(CResGFF* pRes, CResStruct* pStruct, BOOL nAreaId,
-                    BOOL bLoadingGame);
-    BOOL LoadStores(CResGFF* pRes, CResStruct* pStruct, BOOL nAreaId,
-                    BOOL bLoadingGame);
-    BOOL LoadAreaEffects(CResGFF* pRes, CResStruct* pStruct, BOOL nAreaId,
-                         BOOL bLoadingGame);
+    BOOL LoadItems(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
+                   BOOL bUseTemplates);
+    BOOL LoadEncounters(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
+                        BOOL bUseTemplates);
+    BOOL LoadWaypoints(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
+                       BOOL bUseTemplates);
+    BOOL LoadSounds(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
+                    BOOL bUseTemplates);
+    BOOL LoadStores(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
+                    BOOL bUseTemplates);
+    BOOL LoadAreaEffects(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
+                         BOOL bUseTemplates);
     int LoadMaps(CResGFF* pRes, CResStruct* pStruct);
     BOOL LoadPlaceableCameras(CResGFF* pRes, CResStruct* pStruct);
     int SaveProperties(CResGFF* pRes, CResStruct* pStruct);
@@ -426,8 +426,8 @@ public:
 
     void SetTag(const CExoString& sTag) { m_sTag = sTag.LowerCase(); }
     BOOL LoadAreaHeader(CResStruct* pStruct);
-    BOOL LoadDoors(CResGFF* pRes, CResStruct* pStruct, BOOL nAreaId,
-                   BOOL bLoadingGame);
+    BOOL LoadDoors(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
+                   BOOL bUseTemplates);
     BOOL LoadTriggers(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,
                       BOOL bUseTemplates);
     BOOL LoadPlaceables(CResGFF* pRes, CResStruct* pStruct, BOOL bLoadingGame,

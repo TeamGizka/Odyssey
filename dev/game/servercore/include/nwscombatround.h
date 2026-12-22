@@ -481,7 +481,7 @@ public:
                                  int nDamage);
     void AddAttackAction(OBJECT_ID oidTarget, unsigned short nSpecialAttack,
                          int nAttackFlags, int nActionTime, int nNumAttacks);
-    void AddSWSpellAction(unsigned long oidCreator, int nMultiClass, int nSpellLevel,
+    void AddSWSpellAction(unsigned long nSpellId, int nMultiClass, int nSpellLevel,
                           int nMetamagic, BOOL bOverride, Vector vTarget,
                           OBJECT_ID oidItem, BOOL bTargetLocation, BOOL bFake,
                           unsigned char nProjectilePath, BOOL bInstant, int nFeat,
@@ -495,7 +495,7 @@ public:
     void AddParryIndex();
     void AddEquipAction(OBJECT_ID oidItem, unsigned long nSlot, int nEquipFlags,
                         int nAttackFlags);
-    void AddUnequipAction(OBJECT_ID oidItem, OBJECT_ID nSlot,
+    void AddUnequipAction(OBJECT_ID oidItem, OBJECT_ID oidTargetRepository,
                           int nEquipFlags);
     void AddCombatStepAction(unsigned long nTime, OBJECT_ID oidTarget);
     int GetWeaponAttackType();

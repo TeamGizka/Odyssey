@@ -134,7 +134,7 @@ BOOL CSWSStore::SaveStore(CResGFF* pRes, CResStruct* pStruct)
 }
 // PC 0x005C6E80  Xbox 0x00214180
 int CSWSStore::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
-                         BOOL bLoadingGame)
+                         BOOL bRunScripts)
 {
     TraceStoreItems();
     int result = (int)pArea;
@@ -144,7 +144,7 @@ int CSWSStore::AddToArea(CSWSArea* pArea, float fX, float fY, float fZ,
         SetArea(pArea);
         Vector vPosition(fX, fY, fZ);
         SetPosition(vPosition, FALSE, TRUE, FALSE);
-        result = GetArea()->AddObjectToArea(m_nId, bLoadingGame);
+        result = GetArea()->AddObjectToArea(m_nId, bRunScripts);
     }
 
     return result;

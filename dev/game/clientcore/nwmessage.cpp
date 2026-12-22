@@ -730,13 +730,13 @@ int CSWCCMessageData::SaveData(CResGFF* pRes, CResStruct* pStruct)
 }
 // PC 0x004D66B0  Xbox 0x00095330
 void CSWMessage::SetReadMessage(unsigned char* pBuffer, unsigned long nSize,
-                                unsigned long nRecipient, int nMsgType)
+                                unsigned long nRecipient, BOOL bHighPriority)
 {
     m_pnReadBuffer = pBuffer;
     m_nReadBufferSize = nSize;
     m_nReadIndex = 0;
     m_dwPlayerID = nRecipient;
-    m_nMsgType = nMsgType;
+    m_bHighPriority = bHighPriority;
     m_nReadFragmentsBufferSize = 0;
     m_nReadFragmentsIndex = 0;
 
@@ -885,9 +885,9 @@ CExoString CSWMessage::ReadCExoString(int nBits)
 }
 // PC 0x004D68A0  Xbox 0x00095500
 void CSWMessage::CreateWriteMessage(unsigned long nMsgLen,
-                                    unsigned long nRecipient, BOOL nMsgType)
+                                    unsigned long nRecipient, BOOL bHighPriority)
 {
-    m_nMsgType = nMsgType;
+    m_bHighPriority = bHighPriority;
     m_dwPlayerID = nRecipient;
     EXOXBOXASSERT(m_bInWriteMessage != TRUE);
     nMsgLen += 3;

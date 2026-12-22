@@ -277,9 +277,9 @@ void CSWGuiMainInterfaceChar::DrawEffects(float fElapsed, BOOL bLarge)
     }
 }
 // PC 0x00685540  Xbox 0x000F2AE0
-void CSWGuiButtonToggle::SetToggled(BOOL bToggled)
+void CSWGuiButtonToggle::SetSelected(BOOL bSelected)
 {
-    m_bIsSelected = bToggled;
+    m_bIsSelected = bSelected;
 }
 
 #ifndef _XBOX

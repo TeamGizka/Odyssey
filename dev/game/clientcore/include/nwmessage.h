@@ -414,7 +414,7 @@ public:
     void WriteVOIDPtr(void* pValue, int nBytes);
     BOOL GetWriteMessage(unsigned char** ppBuffer, unsigned long* pnSize);
     void SetReadMessage(unsigned char* pBuffer, unsigned long nSize,
-                        unsigned long nRecipient, int nMsgType);
+                        unsigned long nRecipient, BOOL bHighPriority);
     BOOL ReadBOOL();
     unsigned char ReadBYTE(int nBits);
     char ReadCHAR(int nBits);
@@ -425,7 +425,7 @@ public:
     float ReadFLOAT(float fDefault, int nBits);
     CExoString ReadCExoString(int nBits);
     void CreateWriteMessage(unsigned long nMsgLen, unsigned long nRecipient,
-                            BOOL nMsgType);
+                            BOOL bHighPriority);
     void WriteBOOL(BOOL bValue);
     void WriteFLOAT(float fValue, float fDefault, int nBits);
     void WriteCExoString(const CExoString& sValue, int nBits);
@@ -470,7 +470,7 @@ public:
     unsigned char m_nReadFragmentsBitPos; unsigned char m_nLastByteBits;
 #ifndef _XBOX
 #endif
-    int m_nMsgType; unsigned long m_dwPlayerID;
+    BOOL m_bHighPriority; unsigned long m_dwPlayerID;
 };
 
 class CSWCCMessageData
@@ -892,7 +892,7 @@ public:
                                       unsigned char nMinor,
                                       OBJECT_ID oidExclude);
     BOOL SendServerToPlayerChat_Party(unsigned long nPlayerId,
-                                      OBJECT_ID nVolume,
+                                      OBJECT_ID oidSpeaker,
                                       const CExoString& sMessage);
     BOOL SendServerToPlayerChat_Talk(unsigned long nPlayerId,
                                      OBJECT_ID oidSpeaker,
@@ -1030,7 +1030,7 @@ public:
     BOOL SendServerToPlayerAIActionPlaySound(unsigned long nPlayerId,
                                              OBJECT_ID oidObject,
                                              CExoString* pSound);
-    BOOL SendServerToPlayerQuickChatMessage(OBJECT_ID nPlayerId,
+    BOOL SendServerToPlayerQuickChatMessage(OBJECT_ID oidSpeaker,
                                             unsigned short nQuickChat);
 
     OBJECT_ID ReadOBJECTIDServer();
@@ -1452,21 +1452,21 @@ public:
     BOOL ParseGetBool(unsigned char* pString, unsigned long nLength, BOOL& bValue);
     BOOL ComputeLastUpdate_GuiMemorizedSpells(CSWSCreature* pCreature, CSWSPlayerLastUpdateObject* pPlayerLastUpdateObject);
     int ComputeGameObjectUpdateForYourself(CSWSPlayer* pPlayer, CSWSObject* pObject, CGameObjectArray* pGameObjectArray, OBJECT_ID oidObject);
-    BOOL SendServerToPlayerModule_EndGame(unsigned long oidObject, const CExoString& sString);
+    BOOL SendServerToPlayerModule_EndGame(unsigned long nPlayerId, const CExoString& sMovie);
     BOOL ComputeRepositoryUpdateRequired(CSWSPlayer* pPlayer, CExoLinkedListNode* pRepositoryNode, CExoLinkedListNode* pLastUpdateNode);
     BOOL ComputeLastUpdate_GuiNumberMemorizedSpells(CSWSCreature* pCreature, CSWSPlayerLastUpdateObject* pPlayerLastUpdateObject);
-    BOOL SendServerToPlayerDialogClose(unsigned long oidObject);
-    BOOL SendServerToPlayerDialogEntry(unsigned long nPlayerId, OBJECT_ID oidTarget, OBJECT_ID oidSpeaker, OBJECT_ID oidListener, OBJECT_ID oidCamera, unsigned char nGender, CExoLocString& sText, unsigned long nAnimations, OBJECT_ID* pAnimationObjects, unsigned short* pAnimations, unsigned long nCameraAngle, int nCameraId, float fCameraHeight, float fTargetHeight, unsigned long oidCameraTarget, unsigned short nCameraAnimation, float fFieldOfView, unsigned char nFadeType, Vector vFadeColor, float fFadeDelay, float fFadeLength);
-    BOOL SendServerToPlayerDialogReplies(unsigned long oidPlayer, OBJECT_ID oidSpeaker, unsigned char nComputerType, CExoLocString* psText, unsigned long* pnReplyIndex, OBJECT_ID* poidListener, unsigned long* pnCameraAngle, int* pnCameraId, float* pfCameraHeight, float* pfTargetHeight, unsigned long* pnWaitFlags, unsigned short* pnCameraAnimation, float* pfFieldOfView, unsigned char* pnFadeType, Vector* pvFadeColor, float* pfFadeDelay, float* pfFadeLength, unsigned long nEntries, unsigned long nReplies, unsigned long nReplyContext, unsigned long* pnAnimations, OBJECT_ID** ppnAnimationIDs, unsigned short** ppnAnimationFlags, BOOL bEndOfDialog);
-    BOOL SendServerToPlayerDialogReplyChosen(unsigned long oidSpeaker, unsigned long nReply, unsigned long nReplyCount, CExoLocString& sText, OBJECT_ID nSound, unsigned char nFlags, BOOL bSelected);
+    BOOL SendServerToPlayerDialogClose(unsigned long nPlayerId);
+    BOOL SendServerToPlayerDialogEntry(unsigned long nPlayerId, OBJECT_ID oidTarget, OBJECT_ID oidSpeaker, OBJECT_ID oidListener, OBJECT_ID oidCamera, unsigned char nGender, CExoLocString& sText, unsigned long nAnimations, OBJECT_ID* pAnimationObjects, unsigned short* pAnimations, unsigned long nCameraAngle, int nCameraId, float fCameraHeight, float fTargetHeight, unsigned long nWaitFlags, unsigned short nCameraAnimation, float fFieldOfView, unsigned char nFadeType, Vector vFadeColor, float fFadeDelay, float fFadeLength);
+    BOOL SendServerToPlayerDialogReplies(unsigned long nPlayerId, OBJECT_ID oidSpeaker, unsigned char nComputerType, CExoLocString* psText, unsigned long* pnReplyIndex, OBJECT_ID* poidListener, unsigned long* pnCameraAngle, int* pnCameraId, float* pfCameraHeight, float* pfTargetHeight, unsigned long* pnWaitFlags, unsigned short* pnCameraAnimation, float* pfFieldOfView, unsigned char* pnFadeType, Vector* pvFadeColor, float* pfFadeDelay, float* pfFadeLength, unsigned long nEntries, unsigned long nReplies, unsigned long nReplyContext, unsigned long* pnAnimations, OBJECT_ID** ppnAnimationIDs, unsigned short** ppnAnimationFlags, BOOL bEndOfDialog);
+    BOOL SendServerToPlayerDialogReplyChosen(unsigned long nPlayerId, unsigned long nReply, unsigned long nEntry, CExoLocString& sText, OBJECT_ID oidTokenTarget, unsigned char nFlags, BOOL bSelected);
     BOOL SendServerToPlayerInventory_Equip(unsigned long nPlayerId, OBJECT_ID oidObject, unsigned long nInventorySlot, BOOL bInstant);
-    BOOL SendServerToPlayerInventory_ConfirmDrop(unsigned long oidObject, OBJECT_ID oidTarget);
+    BOOL SendServerToPlayerInventory_ConfirmDrop(unsigned long nPlayerId, OBJECT_ID oidTarget);
     BOOL SendServerToPlayerJournalSetQuestPicture(CSWSPlayer* pPlayer, const CExoString& sTag, int nPicture);
     BOOL SendPlayerToServerGuiInventory_Status(CSWSPlayer* pPlayer, int nStatus);
-    BOOL SendServerToPlayerLogin_Fail(unsigned long oidObject, OBJECT_ID oidTarget);
+    BOOL SendServerToPlayerLogin_Fail(unsigned long nPlayerId, OBJECT_ID nReason);
     BOOL SendServerToPlayerParty_Invite(OBJECT_ID oidObject, OBJECT_ID oidTarget);
-    BOOL SendServerToPlayerCheatPonyRide(unsigned long oidObject, OBJECT_ID oidTarget);
-    BOOL SendServerToPlayerCheatRainOfCows(unsigned long oidObject, OBJECT_ID oidTarget);
+    BOOL SendServerToPlayerCheatPonyRide(unsigned long nPlayerId, OBJECT_ID oidObject);
+    BOOL SendServerToPlayerCheatRainOfCows(unsigned long nPlayerId, OBJECT_ID oidObject);
     BOOL SendServerToPlayerCombatRoundStarted(CSWSPlayer* pPlayer);
 };
 

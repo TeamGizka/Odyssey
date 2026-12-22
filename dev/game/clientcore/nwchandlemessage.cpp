@@ -135,7 +135,7 @@ int CSWCMessage::HandleServerToPlayerChat(unsigned char nMinor)
         {
             pObject = pSoundObject->AsSWCObject();
             if (pObject->m_pVocalization != NULL &&
-                pObject->m_nVocalizationFlag != 0)
+                pObject->m_bVocalizationFlag != 0)
                 pObject->m_pVocalization->Stop();
         }
         BOOL bSuppressEmpty = ReadINT(32);
@@ -5607,7 +5607,7 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_CharacterSheet()
         BOOL bOffHandWeaponEquipped = ReadBOOL();
         if (MessageReadOverflow(1))
             return FALSE;
-        pInfo->m_nOffHandWeaponEquipped = bOffHandWeaponEquipped;
+        pInfo->m_bOffHandWeaponEquipped = bOffHandWeaponEquipped;
         if (bOffHandWeaponEquipped == TRUE)
         {
             int nOffHandAttackMod = ReadCHAR(8);
@@ -9270,16 +9270,16 @@ BOOL CSWCMessage::HandleServerToPlayerUpdate_PlayerInfo()
             else if (nType == 'U')
             {
                 unsigned short nIndex = ReadWORD(16);
-                int nCasterLevel = ReadBOOL();
-                unsigned char bReady = ReadBYTE(8);
+                BOOL bReady = ReadBOOL();
+                unsigned char nCasterLevel = ReadBYTE(8);
                 unsigned short nSpell = ReadWORD(16);
                 if (MessageReadOverflow(1))
                 {
                     return FALSE;
                 }
-                (*pCreature->m_pSpellLikeAbilityList)[nIndex].m_nCasterLevel =
-                    nCasterLevel;
-                (*pCreature->m_pSpellLikeAbilityList)[nIndex].m_bReady = bReady;
+                (*pCreature->m_pSpellLikeAbilityList)[nIndex].m_bReady =
+                    bReady;
+                (*pCreature->m_pSpellLikeAbilityList)[nIndex].m_nCasterLevel = nCasterLevel;
                 (*pCreature->m_pSpellLikeAbilityList)[nIndex].m_nSpell = nSpell;
             }
         }
@@ -10197,7 +10197,7 @@ BOOL CSWCMessage::HandleServerToPlayerCharacterDownload(unsigned char nMinor)
     CExoString sLastName;
     unsigned long nDataSize;
     unsigned char* pCharacterData;
-    int nCharacterFileId;
+    BOOL bSubDir;
     CClientExoApp* pClientExoApp;
 
     if (MessageReadOverflow(1))
@@ -10220,11 +10220,11 @@ BOOL CSWCMessage::HandleServerToPlayerCharacterDownload(unsigned char nMinor)
         break;
     case CHARACTER_DOWNLOAD_FILE:
         sCharacterFile = ReadCExoString(32);
-        nCharacterFileId = ReadBOOL();
+        bSubDir = ReadBOOL();
         pClientExoApp = g_pAppManager->GetClientExoApp();
         pClientExoApp->SetCharacterFile(
             sCharacterFile.GetLength(), (unsigned char*)sCharacterFile.CStr(),
-            nCharacterFileId);
+            bSubDir);
         break;
     default:
         return FALSE;
