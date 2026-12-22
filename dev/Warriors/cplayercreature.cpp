@@ -4199,6 +4199,7 @@ int CPlayerCreature::GetStatBase(int nStat)
 // PC 0x004E65C0
 void CPlayerCreature::ModifyStatBase(int nStat, int nAmount, int bForce)
 {
+    BOOL bScaleAmount = TRUE;
     switch (nStat)
     {
     case STAT_SPIRIT:
@@ -4214,10 +4215,13 @@ void CPlayerCreature::ModifyStatBase(int nStat, int nAmount, int bForce)
         nStat = STAT_HEALTH;
         break;
     default:
-        CCreature::ModifyStatBase(nStat, nAmount, bForce);
-        return;
+        bScaleAmount = FALSE;
+        break;
     }
-    nAmount *= PLAYER_STAT_POINTS;
+    if (bScaleAmount)
+    {
+        nAmount *= PLAYER_STAT_POINTS;
+    }
     CCreature::ModifyStatBase(nStat, nAmount, bForce);
 }
 
@@ -4474,10 +4478,6 @@ int CPlayerCreature::GetIndexOfFirstGemFromRepository(int nGemId)
     return -1;
 }
 
-//
-//
-//
-//
 //
 //
 //

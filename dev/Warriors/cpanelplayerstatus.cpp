@@ -88,7 +88,8 @@ CPanelPlayerStatus::~CPanelPlayerStatus()
 // PC 0x0057F160
 void CPanelPlayerStatus::AddFarRightStatus(ePlayerStatus nStatus)
 {
-    if (GetIndexOfStatus(nStatus) < 0)
+    int nIndex = GetIndexOfStatus(nStatus);
+    if (nIndex < 0)
     {
         CPlayerStatusData* pData = new CPlayerStatusData;
         pData->m_nStatus = nStatus;
@@ -139,7 +140,13 @@ void CPanelPlayerStatus::AddStandardStatus(ePlayerStatus nStatus, float fDuratio
         pData->m_lblIcon.m_cBorder.m_cParams.SetFillImage((char*)szIcon);
         CGuiLabel* pLabel = &pData->m_lblIcon;
         AddControl(pLabel);
-        CGuiExtent cExtent(0, (nNumStatus - 1) * PLAYER_STATUS_ICON_SPACING, PLAYER_STATUS_ICON_SIZE, PLAYER_STATUS_ICON_SIZE);
+        nIndex = nNumStatus - 1;
+        int nTop = nIndex * PLAYER_STATUS_ICON_SPACING;
+        CGuiExtent cExtent;
+        cExtent.m_nWidth = PLAYER_STATUS_ICON_SIZE;
+        cExtent.m_nHeight = PLAYER_STATUS_ICON_SIZE;
+        cExtent.m_nLeft = 0;
+        cExtent.m_nTop = nTop;
         pLabel->SetExtent(cExtent);
     }
     else

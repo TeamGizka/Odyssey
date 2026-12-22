@@ -2693,7 +2693,7 @@ extern const DWORD blendTranslationTable[];
 Vector Quaternion::axis() const
 {
     Vector vAxis(m_fX, m_fY, m_fZ);
-    double dAngle = atan2(sqrt(m_fX * m_fX + m_fY * m_fY + m_fZ * m_fZ), m_fW) * 2.0;
+    float dAngle = atan2(sqrt(m_fX * m_fX + m_fY * m_fY + m_fZ * m_fZ), m_fW) * 2.0;
     if (AbsoluteValue(dAngle) < 1e-7)
     {
         return Vector(1.0f, 0.0f, 0.0f);

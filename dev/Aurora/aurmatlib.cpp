@@ -253,6 +253,21 @@ CNodeMaterial* CAurMaterialLibrary::Exists(CNodeMaterial* pMaterial)
     }
     return 0;
 }
+#define REMOVE_MATERIAL(lstMaterials, pMaterial)              \
+    do                                                        \
+    {                                                         \
+        int i = 0;                                            \
+        bool bRemoved = false;                                \
+        for (; !bRemoved && i < (lstMaterials).m_nCount; i++) \
+        {                                                     \
+            if ((lstMaterials)[i] == (pMaterial))             \
+            {                                                 \
+                (lstMaterials).DelIndex(i);                   \
+                bRemoved = true;                              \
+            }                                                 \
+        }                                                     \
+    } while (0)
+
 // PC 0x005D8560
 void CAurMaterialLibrary::Delete(CNodeMaterial* pMaterial)
 {
@@ -266,8 +281,6 @@ void CAurMaterialLibrary::Delete(CNodeMaterial* pMaterial)
     CNodeMaterial* pFound = !bInMaterials ? m_lstMaterialsByID[nIndex] : m_lstMaterials[nIndex];
     if (--pFound->m_nRefCount != 0)
         return;
-    int i;
-    bool bRemoved;
     if (!bInMaterials)
     {
         m_lstMaterialsByID.DelIndex(nIndex);
@@ -278,25 +291,9 @@ void CAurMaterialLibrary::Delete(CNodeMaterial* pMaterial)
     else
     {
         m_lstMaterials.DelIndex(nIndex);
-        bRemoved = false;
-        for (i = 0; !bRemoved && i < m_lstMaterialsByID.m_nCount; i++)
-        {
-            if (m_lstMaterialsByID[i] == pFound)
-            {
-                m_lstMaterialsByID.DelIndex(i);
-                bRemoved = true;
-            }
-        }
+        REMOVE_MATERIAL(m_lstMaterialsByID, pFound);
     }
-    bRemoved = false;
-    for (i = 0; !bRemoved && i < m_lstCustomMaterials.m_nCount; i++)
-    {
-        if (m_lstCustomMaterials[i] == pFound)
-        {
-            m_lstCustomMaterials.DelIndex(i);
-            bRemoved = true;
-        }
-    }
+    REMOVE_MATERIAL(m_lstCustomMaterials, pFound);
     delete pFound;
 }
 // PC 0x005D8690

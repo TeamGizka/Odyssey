@@ -583,7 +583,8 @@ BOOL CAppBase::TestAndSetCutscene(const CExoString& sCutscene)
         i++;
         sprintf(szKey, "Cutscene%i", i);
         const char* sSeen = SettingsSerializer::GetSetting("Cutscene", szKey, "", false, true);
-        if (stricmp(sSeen, sCutscene.CStr()) == 0)
+        const char* sName = sCutscene.CStr();
+        if (stricmp(sSeen, sName) == 0)
             return TRUE;
     }
     nCount++;
@@ -921,7 +922,6 @@ int CAppBase::RequestCacheList(const CExoString& sList, int* pNumRequested)
     return 0;
 }
 
-//
 //
 //
 //

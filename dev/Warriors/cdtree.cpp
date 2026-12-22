@@ -310,9 +310,9 @@ void CCdTree::SetIdle()
 // PC 0x00454040
 PartCollision* CCdTree::FindCollider(Gob* pModel, char* szName)
 {
-    int i = 0;
-    bool bFound = false;
     PartCollision* pCollider = NULL;
+    bool bFound = false;
+    int i = 0;
     int nLength = strlen(szName);
     for (; !bFound && i < pModel->m_lstCollisions.m_nCount; i++)
     {
