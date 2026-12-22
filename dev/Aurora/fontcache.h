@@ -46,7 +46,7 @@ public:
     pointer allocate(size_type nCount) { return (pointer)malloc(nCount * sizeof(T)); }
     pointer allocate(size_type nCount, const void*) { return allocate(nCount); }
     void deallocate(pointer p, size_type) { free(p); }
-    void construct(pointer p, const T& val) { new ((void*)p) T(val); }
+    void construct(pointer p, const T& val) { *p = val; }
     void destroy(pointer p) { p->~T(); }
     size_type max_size() const
     {
@@ -97,7 +97,7 @@ struct CompareCharPair
     bool operator()(const CharPair& cFirst, const CharPair& cSecond) const
     {
         return cFirst.m_nFontID < cSecond.m_nFontID ||
-               (cFirst.m_nFontID == cSecond.m_nFontID && cFirst.m_wChar < cSecond.m_wChar);
+               (cFirst.m_nFontID <= cSecond.m_nFontID && cFirst.m_wChar < cSecond.m_wChar);
     }
 };
 
