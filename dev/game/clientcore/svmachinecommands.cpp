@@ -6,12 +6,15 @@
 #include "../Shared/BaseClasses/ECRandInternal.h"
 #include "coptions.h"
 #include "sscriptevent.h"
+#include "ceffect.h"
+#include "SEffectHandler.h"
 #include "carea.h"
 #include "cclientexoapp.h"
 #include "ccreature.h"
 #include "cobject.h"
 #include "cparty.h"
 #include "rules.h"
+#include "gameobjectarray.h"
 #include "m2da.h"
 #include "Store.h"
 #include "GameModeController.h"
@@ -758,36 +761,36 @@ void CVirtualMachineCommands::InitializeCommands()
     SET_COMMAND(COMMAND_REMOVEEFFECTSBYPARAMETERS, &CVirtualMachineCommands::ExecuteCommandRemoveEffectsByParameters);
     SET_COMMAND(COMMAND_REMOVEALLEFFECTS, &CVirtualMachineCommands::ExecuteCommandRemoveAllEffects);
     SET_COMMAND(COMMAND_REMOVEEFFECTSBYCREATOR, &CVirtualMachineCommands::ExecuteCommandRemoveEffectsByCreator);
-    SET_COMMAND(COMMAND_GETEFFECTTYPE, &CVirtualMachineCommands::ExecuteCommandGetEffectType);
-    SET_COMMAND(COMMAND_GETEFFECTDURATIONTYPE, &CVirtualMachineCommands::ExecuteCommandGetEffectType);
-    SET_COMMAND(COMMAND_GETEFFECTCREATOR, &CVirtualMachineCommands::ExecuteCommandGetEffectType);
-    SET_COMMAND(COMMAND_SETEFFECTCREATOR, &CVirtualMachineCommands::ExecuteCommandSetEffectCreator);
-    SET_COMMAND(COMMAND_GETEFFECTID, &CVirtualMachineCommands::ExecuteCommandGetEffectType);
-    SET_COMMAND(COMMAND_GETEFFECTFLAGS, &CVirtualMachineCommands::ExecuteCommandGetEffectType);
-    SET_COMMAND(COMMAND_GETEFFECTANIMATION, &CVirtualMachineCommands::ExecuteCommandGetEffectType);
-    SET_COMMAND(COMMAND_GETEFFECTABILITYID, &CVirtualMachineCommands::ExecuteCommandGetEffectType);
-    SET_COMMAND(COMMAND_SETEFFECTABILITYID, &CVirtualMachineCommands::ExecuteCommandSetEffectCreator);
-    SET_COMMAND(COMMAND_SETEFFECTFLAGS, &CVirtualMachineCommands::ExecuteCommandSetEffectCreator);
-    SET_COMMAND(COMMAND_SETEFFECTANIMATION, &CVirtualMachineCommands::ExecuteCommandSetEffectCreator);
+    SET_COMMAND(COMMAND_GETEFFECTTYPE, &CVirtualMachineCommands::ExecuteCommandGetEffectProperty);
+    SET_COMMAND(COMMAND_GETEFFECTDURATIONTYPE, &CVirtualMachineCommands::ExecuteCommandGetEffectProperty);
+    SET_COMMAND(COMMAND_GETEFFECTCREATOR, &CVirtualMachineCommands::ExecuteCommandGetEffectProperty);
+    SET_COMMAND(COMMAND_SETEFFECTCREATOR, &CVirtualMachineCommands::ExecuteCommandSetEffectProperty);
+    SET_COMMAND(COMMAND_GETEFFECTID, &CVirtualMachineCommands::ExecuteCommandGetEffectProperty);
+    SET_COMMAND(COMMAND_GETEFFECTFLAGS, &CVirtualMachineCommands::ExecuteCommandGetEffectProperty);
+    SET_COMMAND(COMMAND_GETEFFECTANIMATION, &CVirtualMachineCommands::ExecuteCommandGetEffectProperty);
+    SET_COMMAND(COMMAND_GETEFFECTABILITYID, &CVirtualMachineCommands::ExecuteCommandGetEffectProperty);
+    SET_COMMAND(COMMAND_SETEFFECTABILITYID, &CVirtualMachineCommands::ExecuteCommandSetEffectProperty);
+    SET_COMMAND(COMMAND_SETEFFECTFLAGS, &CVirtualMachineCommands::ExecuteCommandSetEffectProperty);
+    SET_COMMAND(COMMAND_SETEFFECTANIMATION, &CVirtualMachineCommands::ExecuteCommandSetEffectProperty);
     SET_COMMAND(COMMAND_GETCURRENTEFFECT, &CVirtualMachineCommands::ExecuteCommandGetCurrentEffect);
     SET_COMMAND(COMMAND_SETISCURRENTEFFECTVALID, &CVirtualMachineCommands::ExecuteCommandSetIsCurrentEffectValid);
-    SET_COMMAND(COMMAND_GETEFFECTINTEGER, &CVirtualMachineCommands::ExecuteCommandGetEffectInteger);
-    SET_COMMAND(COMMAND_GETEFFECTFLOAT, &CVirtualMachineCommands::ExecuteCommandGetEffectInteger);
-    SET_COMMAND(COMMAND_GETEFFECTOBJECT, &CVirtualMachineCommands::ExecuteCommandGetEffectInteger);
-    SET_COMMAND(COMMAND_GETEFFECTSTRING, &CVirtualMachineCommands::ExecuteCommandGetEffectInteger);
-    SET_COMMAND(COMMAND_SETEFFECTINTEGER, &CVirtualMachineCommands::ExecuteCommandSetEffectInteger);
-    SET_COMMAND(COMMAND_SETEFFECTFLOAT, &CVirtualMachineCommands::ExecuteCommandSetEffectInteger);
-    SET_COMMAND(COMMAND_SETEFFECTOBJECT, &CVirtualMachineCommands::ExecuteCommandSetEffectInteger);
-    SET_COMMAND(COMMAND_SETEFFECTSTRING, &CVirtualMachineCommands::ExecuteCommandSetEffectInteger);
+    SET_COMMAND(COMMAND_GETEFFECTINTEGER, &CVirtualMachineCommands::ExecuteCommandGetEffectParameter);
+    SET_COMMAND(COMMAND_GETEFFECTFLOAT, &CVirtualMachineCommands::ExecuteCommandGetEffectParameter);
+    SET_COMMAND(COMMAND_GETEFFECTOBJECT, &CVirtualMachineCommands::ExecuteCommandGetEffectParameter);
+    SET_COMMAND(COMMAND_GETEFFECTSTRING, &CVirtualMachineCommands::ExecuteCommandGetEffectParameter);
+    SET_COMMAND(COMMAND_SETEFFECTINTEGER, &CVirtualMachineCommands::ExecuteCommandSetEffectParameter);
+    SET_COMMAND(COMMAND_SETEFFECTFLOAT, &CVirtualMachineCommands::ExecuteCommandSetEffectParameter);
+    SET_COMMAND(COMMAND_SETEFFECTOBJECT, &CVirtualMachineCommands::ExecuteCommandSetEffectParameter);
+    SET_COMMAND(COMMAND_SETEFFECTSTRING, &CVirtualMachineCommands::ExecuteCommandSetEffectParameter);
     SET_COMMAND(COMMAND_GETEFFECTS, &CVirtualMachineCommands::ExecuteCommandGetEffects);
     SET_COMMAND(COMMAND_GETEFFECTSFLAGS, &CVirtualMachineCommands::ExecuteCommandGetObjectActive);
     SET_COMMAND(COMMAND_GETHASEFFECT, &CVirtualMachineCommands::ExecuteCommandGetEffects);
     SET_COMMAND(COMMAND_GETEFFECTSBYCREATOR, &CVirtualMachineCommands::ExecuteCommandGetEffectsByCreator);
     SET_COMMAND(COMMAND_GETVISUALEFFECTLOCATION, &CVirtualMachineCommands::ExecuteCommandGetVisualEffectLocation);
-    SET_COMMAND(COMMAND_SETEFFECTENGINEFLOAT, &CVirtualMachineCommands::ExecuteCommandSetEffectEngineFloat);
-    SET_COMMAND(COMMAND_SETEFFECTENGINEINTEGER, &CVirtualMachineCommands::ExecuteCommandSetEffectEngineFloat);
-    SET_COMMAND(COMMAND_SETEFFECTENGINEOBJECT, &CVirtualMachineCommands::ExecuteCommandSetEffectEngineFloat);
-    SET_COMMAND(COMMAND_SETEFFECTENGINEVECTOR, &CVirtualMachineCommands::ExecuteCommandSetEffectEngineFloat);
+    SET_COMMAND(COMMAND_SETEFFECTENGINEFLOAT, &CVirtualMachineCommands::ExecuteCommandSetEffectEngineParameter);
+    SET_COMMAND(COMMAND_SETEFFECTENGINEINTEGER, &CVirtualMachineCommands::ExecuteCommandSetEffectEngineParameter);
+    SET_COMMAND(COMMAND_SETEFFECTENGINEOBJECT, &CVirtualMachineCommands::ExecuteCommandSetEffectEngineParameter);
+    SET_COMMAND(COMMAND_SETEFFECTENGINEVECTOR, &CVirtualMachineCommands::ExecuteCommandSetEffectEngineParameter);
     SET_COMMAND(COMMAND_EFFECTAREAOFEFFECT, &CVirtualMachineCommands::ExecuteCommandEffectAreaOfEffect);
     SET_COMMAND(COMMAND_EFFECTVISUALEFFECT, &CVirtualMachineCommands::ExecuteCommandApplyEffectVisualEffect);
     SET_COMMAND(COMMAND_ADDITEMVFX, &CVirtualMachineCommands::ExecuteCommandAddItemVisualEffect);
@@ -7013,5 +7016,520 @@ int CVirtualMachineCommands::ExecuteCommandCommandMoveToMultiLocations(int nComm
         pLocations = NULL;
     }
     FreeCommand(pCommand);
+    return VM_SUCCESS;
+}
+
+// PC 0x00651270
+int CVirtualMachineCommands::ExecuteCommandGetEffectParameter(int nCommandId, int nParameters)
+{
+    CGameEffect* pEffect = NULL;
+    int nIndex;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EFFECT, (void**)&pEffect))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nIndex))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (nCommandId == COMMAND_GETEFFECTINTEGER)
+    {
+        int nValue = -1;
+        if (pEffect != NULL)
+        {
+            nValue = pEffect->GetInteger(nIndex);
+        }
+        if (!g_pVirtualMachine->StackPushInteger(nValue))
+        {
+            return VM_ERROR_STACK_OVERFLOW;
+        }
+    }
+    else if (nCommandId == COMMAND_GETEFFECTFLOAT)
+    {
+        float fValue = -1.0f;
+        if (pEffect != NULL)
+        {
+            fValue = pEffect->GetFloat(nIndex);
+        }
+        if (!g_pVirtualMachine->StackPushFloat(fValue))
+        {
+            return VM_ERROR_STACK_OVERFLOW;
+        }
+    }
+    else if (nCommandId == COMMAND_GETEFFECTOBJECT)
+    {
+        unsigned long oidValue = VM_OBJECT_INVALID;
+        if (pEffect != NULL)
+        {
+            oidValue = pEffect->GetObjectID(nIndex);
+        }
+        if (!g_pVirtualMachine->StackPushObject(oidValue))
+        {
+            return VM_ERROR_STACK_OVERFLOW;
+        }
+    }
+    else if (nCommandId == COMMAND_GETEFFECTSTRING)
+    {
+        ECBase::ECString sValue;
+        if (pEffect != NULL)
+        {
+            sValue = pEffect->GetString(nIndex);
+        }
+        if (!g_pVirtualMachine->StackPushString(sValue))
+        {
+            return VM_ERROR_STACK_OVERFLOW;
+        }
+    }
+    if (pEffect != NULL)
+    {
+        delete pEffect;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00651430
+int CVirtualMachineCommands::ExecuteCommandSetEffectParameter(int nCommandId, int nParameters)
+{
+    CGameEffect* pEffect = NULL;
+    int nIndex;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EFFECT, (void**)&pEffect))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nIndex))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (nCommandId == COMMAND_SETEFFECTINTEGER)
+    {
+        int nValue;
+        if (!g_pVirtualMachine->StackPopInteger(&nValue))
+        {
+            return VM_ERROR_STACK_UNDERFLOW;
+        }
+        if (pEffect != NULL)
+        {
+            pEffect->SetInteger(nIndex, nValue);
+        }
+    }
+    else if (nCommandId == COMMAND_SETEFFECTFLOAT)
+    {
+        float fValue;
+        if (!g_pVirtualMachine->StackPopFloat(&fValue))
+        {
+            return VM_ERROR_STACK_UNDERFLOW;
+        }
+        if (pEffect != NULL)
+        {
+            pEffect->SetFloat(nIndex, fValue);
+        }
+    }
+    else if (nCommandId == COMMAND_SETEFFECTOBJECT)
+    {
+        unsigned long oidValue;
+        if (!g_pVirtualMachine->StackPopObject(&oidValue))
+        {
+            return VM_ERROR_STACK_UNDERFLOW;
+        }
+        if (pEffect != NULL)
+        {
+            pEffect->SetObjectID(nIndex, oidValue);
+        }
+    }
+    else if (nCommandId == COMMAND_SETEFFECTSTRING)
+    {
+        ECBase::ECString sValue;
+        if (!g_pVirtualMachine->StackPopString(&sValue))
+        {
+            return VM_ERROR_STACK_UNDERFLOW;
+        }
+        if (pEffect != NULL)
+        {
+            pEffect->SetString(nIndex, sValue);
+        }
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_EFFECT, pEffect))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEffect != NULL)
+    {
+        delete pEffect;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065C270
+int CVirtualMachineCommands::ExecuteCommandGetEffectProperty(int nCommandId, int nParameters)
+{
+    CGameEffect* pEffect;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EFFECT, (void**)&pEffect))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int nValue = -1;
+    if (pEffect != NULL)
+    {
+        switch (nCommandId)
+        {
+        case COMMAND_GETEFFECTTYPE:
+            nValue = pEffect->m_nType;
+            break;
+        case COMMAND_GETEFFECTDURATIONTYPE:
+            nValue = pEffect->m_nDurationType;
+            break;
+        case COMMAND_GETEFFECTID:
+            nValue = pEffect->m_nId;
+            break;
+        case COMMAND_GETEFFECTABILITYID:
+            nValue = pEffect->m_nAbilityId;
+            break;
+        case COMMAND_GETEFFECTFLAGS:
+            nValue = pEffect->GetFlags();
+            break;
+        case COMMAND_GETEFFECTANIMATION:
+            nValue = pEffect->GetAnimation();
+            break;
+        case COMMAND_GETEFFECTCREATOR:
+            nValue = pEffect->m_oidCreator;
+            break;
+        }
+    }
+    if (nCommandId != COMMAND_GETEFFECTCREATOR)
+    {
+        if (!g_pVirtualMachine->StackPushInteger(nValue))
+        {
+            return VM_ERROR_STACK_OVERFLOW;
+        }
+    }
+    else if (!g_pVirtualMachine->StackPushObject(nValue))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEffect != NULL)
+    {
+        delete pEffect;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065C360
+int CVirtualMachineCommands::ExecuteCommandSetEffectProperty(int nCommandId, int nParameters)
+{
+    CGameEffect* pEffect;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EFFECT, (void**)&pEffect))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int nValue;
+    if (nCommandId != COMMAND_SETEFFECTCREATOR)
+    {
+        if (!g_pVirtualMachine->StackPopInteger(&nValue))
+        {
+            return VM_ERROR_STACK_OVERFLOW;
+        }
+    }
+    else
+    {
+        unsigned long oidCreator;
+        if (!g_pVirtualMachine->StackPopObject(&oidCreator))
+        {
+            return VM_ERROR_STACK_OVERFLOW;
+        }
+        nValue = oidCreator;
+    }
+    if (pEffect != NULL)
+    {
+        switch (nCommandId)
+        {
+        case COMMAND_SETEFFECTFLAGS:
+            pEffect->m_nFlags = nValue;
+            break;
+        case COMMAND_SETEFFECTANIMATION:
+            pEffect->m_nAnimation = nValue;
+            break;
+        case COMMAND_SETEFFECTABILITYID:
+            pEffect->m_nAbilityId = nValue;
+            break;
+        case COMMAND_SETEFFECTCREATOR:
+            pEffect->SetCreator(nValue);
+            break;
+        }
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_EFFECT, pEffect))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEffect != NULL)
+    {
+        delete pEffect;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065C460
+int CVirtualMachineCommands::ExecuteCommandEffect(int nCommandId, int nParameters)
+{
+    int nType = EFFECT_TYPE_INVALID;
+    if (!g_pVirtualMachine->StackPopInteger(&nType))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CGameEffect* pEffect = new CGameEffect(nType);
+    CGameObject* pObject;
+    GameObjectArray* pObjectArray = g_pAppManager->m_pObjectArray;
+    if (pObjectArray->GetGameObject(m_oidObject, &pObject) == GameObjectArray::SUCCESS && pObject != NULL)
+    {
+        CSEffectHandler::SetEffectCreator(pEffect, m_oidObject);
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_EFFECT, pEffect))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEffect != NULL)
+    {
+        delete pEffect;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00660650
+int CVirtualMachineCommands::ExecuteCommandSetEffectEngineParameter(int nCommandId, int nParameters)
+{
+    CGameEffect* pEffect = NULL;
+    int nIndex;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EFFECT, (void**)&pEffect))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nIndex))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    float fValue = 0.0f;
+    Vector3 vValue(0.0f, 0.0f, 0.0f);
+    int nValue = 0;
+    unsigned long oidValue = VM_OBJECT_INVALID;
+    switch (nCommandId)
+    {
+    case COMMAND_SETEFFECTENGINEINTEGER:
+        if (!g_pVirtualMachine->StackPopInteger(&nValue))
+        {
+            return VM_ERROR_STACK_UNDERFLOW;
+        }
+        break;
+    case COMMAND_SETEFFECTENGINEFLOAT:
+        if (!g_pVirtualMachine->StackPopFloat(&fValue))
+        {
+            return VM_ERROR_STACK_UNDERFLOW;
+        }
+        break;
+    case COMMAND_SETEFFECTENGINEOBJECT:
+        if (!g_pVirtualMachine->StackPopObject(&oidValue))
+        {
+            return VM_ERROR_STACK_UNDERFLOW;
+        }
+        break;
+    case COMMAND_SETEFFECTENGINEVECTOR:
+        if (!g_pVirtualMachine->StackPopVector(&vValue))
+        {
+            return VM_ERROR_STACK_UNDERFLOW;
+        }
+        break;
+    }
+    if (pEffect != NULL)
+    {
+        CDataArrays* pEngineParameters = &pEffect->m_EngineParameters;
+        switch (nCommandId)
+        {
+        case COMMAND_SETEFFECTENGINEINTEGER:
+            pEngineParameters->SetInteger(nIndex, nValue);
+            break;
+        case COMMAND_SETEFFECTENGINEFLOAT:
+            pEngineParameters->SetFloat(nIndex, fValue);
+            break;
+        case COMMAND_SETEFFECTENGINEOBJECT:
+            pEngineParameters->SetObjectID(nIndex, oidValue);
+            break;
+        case COMMAND_SETEFFECTENGINEVECTOR:
+            pEngineParameters->SetVector(nIndex, vValue);
+            break;
+        }
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_EFFECT, pEffect))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEffect != NULL)
+    {
+        delete pEffect;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00662870
+int CVirtualMachineCommands::ExecuteCommandEffectDamage(int nCommandId, int nParameters)
+{
+    int nDamageType = 0;
+    int nFlags = 0;
+    int nImpactVFX = 0;
+    float fValue;
+    if (!g_pVirtualMachine->StackPopFloat(&fValue))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nDamageType))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nFlags))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nImpactVFX))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CGameEffect* pEffect = new CGameEffect(EFFECT_TYPE_DAMAGE);
+    pEffect->SetFloat(0, fValue);
+    pEffect->SetInteger(0, nDamageType);
+    pEffect->SetInteger(1, nFlags);
+    pEffect->SetInteger(2, nImpactVFX);
+    CGameObject* pObject;
+    GameObjectArray* pObjectArray = g_pAppManager->m_pObjectArray;
+    if (pObjectArray->GetGameObject(m_oidObject, &pObject) == GameObjectArray::SUCCESS && pObject != NULL)
+    {
+        CSEffectHandler::SetEffectCreator(pEffect, m_oidObject);
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_EFFECT, pEffect))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEffect != NULL)
+    {
+        delete pEffect;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00662A00
+int CVirtualMachineCommands::ExecuteCommandEffectImpact(int nCommandId, int nParameters)
+{
+    float fDamage;
+    unsigned long oidWeapon;
+    int nVfx;
+    int nAbi;
+    int nDamageType;
+    if (!g_pVirtualMachine->StackPopFloat(&fDamage))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopObject(&oidWeapon))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nVfx))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nAbi))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nDamageType))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CGameEffect* pEffect = new CGameEffect(EFFECT_TYPE_IMPACT);
+    pEffect->SetFloat(0, fDamage);
+    pEffect->SetObjectID(0, oidWeapon);
+    pEffect->SetInteger(0, nVfx);
+    pEffect->SetInteger(1, nAbi);
+    pEffect->SetInteger(2, nDamageType);
+    CGameObject* pObject;
+    GameObjectArray* pObjectArray = g_pAppManager->m_pObjectArray;
+    if (pObjectArray->GetGameObject(m_oidObject, &pObject) == GameObjectArray::SUCCESS && pObject != NULL)
+    {
+        CSEffectHandler::SetEffectCreator(pEffect, m_oidObject);
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_EFFECT, pEffect))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEffect != NULL)
+    {
+        delete pEffect;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00662BB0
+int CVirtualMachineCommands::ExecuteCommandEffectModifyProperty(int nCommandId, int nParameters)
+{
+    int nProperty0;
+    float fChange0;
+    int nProperty1;
+    float fChange1;
+    int nProperty2;
+    float fChange2;
+    if (!g_pVirtualMachine->StackPopInteger(&nProperty0))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopFloat(&fChange0))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nProperty1))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopFloat(&fChange1))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nProperty2))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopFloat(&fChange2))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CGameEffect* pEffect;
+    if (nCommandId == COMMAND_EFFECTMODIFYPROPERTYHOSTILE)
+    {
+        pEffect = new CGameEffect(EFFECT_TYPE_DECREASE_PROPERTY);
+    }
+    else
+    {
+        pEffect = new CGameEffect(EFFECT_TYPE_MODIFY_PROPERTY);
+    }
+    pEffect->SetInteger(0, nProperty0);
+    pEffect->SetFloat(0, fChange0);
+    if (nProperty1 > 0)
+    {
+        pEffect->SetInteger(1, nProperty1);
+        pEffect->SetFloat(1, fChange1);
+        if (nProperty2 > 0)
+        {
+            pEffect->SetInteger(2, nProperty2);
+            pEffect->SetFloat(2, fChange2);
+        }
+    }
+    CGameObject* pObject;
+    GameObjectArray* pObjectArray = g_pAppManager->m_pObjectArray;
+    if (pObjectArray->GetGameObject(m_oidObject, &pObject) == GameObjectArray::SUCCESS && pObject != NULL)
+    {
+        CSEffectHandler::SetEffectCreator(pEffect, m_oidObject);
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_EFFECT, pEffect))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pEffect != NULL)
+    {
+        delete pEffect;
+    }
     return VM_SUCCESS;
 }

@@ -1184,8 +1184,8 @@ public:
     int ExecuteCommandGetCommandIsPlayerIssued(int nCommandId, int nParameters);
     int ExecuteCommandClearAmbientDialogs(int nCommandId, int nParameters);
     int ExecuteCommandStopSound(int nCommandId, int nParameters);
-    int ExecuteCommandGetEffectInteger(int nCommandId, int nParameters);
-    int ExecuteCommandSetEffectInteger(int nCommandId, int nParameters);
+    int ExecuteCommandGetEffectParameter(int nCommandId, int nParameters);
+    int ExecuteCommandSetEffectParameter(int nCommandId, int nParameters);
     int ExecuteCommandGetTacticPresetID(int nCommandId, int nParameters);
     int ExecuteCommandSetTacticPresetID(int nCommandId, int nParameters);
     int ExecuteCommandAddTacticPresetID(int nCommandId, int nParameters);
@@ -1278,8 +1278,8 @@ public:
     int ExecuteCommandGetCommandByIndex(int nCommandId, int nParameters);
     int ExecuteCommandRemoveCommandByIndex(int nCommandId, int nParameters);
     int ExecuteCommandInteractWithObject(int nCommandId, int nParameters);
-    int ExecuteCommandGetEffectType(int nCommandId, int nParameters);
-    int ExecuteCommandSetEffectCreator(int nCommandId, int nParameters);
+    int ExecuteCommandGetEffectProperty(int nCommandId, int nParameters);
+    int ExecuteCommandSetEffectProperty(int nCommandId, int nParameters);
     int ExecuteCommandEffect(int nCommandId, int nParameters);
     int ExecuteCommandSetIndividualImpactAOEEvent(int nCommandId, int nParameters);
     int ExecuteCommandEngine_ApplyEffectAtLocation(int nCommandId, int nParameters);
@@ -1332,7 +1332,7 @@ public:
     int ExecuteCommandGetPlotEntryName(int nCommandId, int nParameters);
     int ExecuteCommandGetCurrentEffect(int nCommandId, int nParameters);
     int ExecuteCommandSetIsCurrentEffectValid(int nCommandId, int nParameters);
-    int ExecuteCommandSetEffectEngineFloat(int nCommandId, int nParameters);
+    int ExecuteCommandSetEffectEngineParameter(int nCommandId, int nParameters);
     int ExecuteCommandGetArraySize(int nCommandId, int nParameters);
     int ExecuteCommandDoAutoSave(int nCommandId, int nParameters);
     int ExecuteCommandSaveGamePostCampaign(int nCommandId, int nParameters);
