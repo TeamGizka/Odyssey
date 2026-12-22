@@ -41,10 +41,7 @@ BOOL CSoundSet::Init(const CExoString& sSoundSet)
     m_pSoundBank = new CSoundBank;
     if (m_pSoundBank == NULL)
     {
-        if (m_pWaveBank != NULL)
-        {
-            delete m_pWaveBank;
-        }
+        delete m_pWaveBank;
         m_pWaveBank = NULL;
         return FALSE;
     }
@@ -54,28 +51,16 @@ BOOL CSoundSet::Init(const CExoString& sSoundSet)
     pBankData->m_pWaveBankData = m_pWaveBank->GetData();
     if (!m_pWaveBank->Activate(TRUE, "soundsets\\", FALSE))
     {
-        if (m_pSoundBank != NULL)
-        {
-            delete m_pSoundBank;
-        }
-        if (m_pWaveBank != NULL)
-        {
-            delete m_pWaveBank;
-        }
+        delete m_pSoundBank;
+        delete m_pWaveBank;
         m_pSoundBank = NULL;
         m_pWaveBank = NULL;
         return FALSE;
     }
     if (!m_pSoundBank->Activate("soundsets\\", FALSE))
     {
-        if (m_pSoundBank != NULL)
-        {
-            delete m_pSoundBank;
-        }
-        if (m_pWaveBank != NULL)
-        {
-            delete m_pWaveBank;
-        }
+        delete m_pSoundBank;
+        delete m_pWaveBank;
         m_pSoundBank = NULL;
         m_pWaveBank = NULL;
         return FALSE;
