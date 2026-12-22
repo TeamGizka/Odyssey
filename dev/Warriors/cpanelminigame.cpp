@@ -250,7 +250,8 @@ void CPanelMinigame::OnSelectButton(CGuiControl* pControl, long nParam)
             if (nWeapons >= GAMEOPTIONS_NUM_MG_WEAPON_SLOTS)
             {
                 g_pAppBase->GetGuiManager()->NewPanel(PANEL_MG_SPECIAL_SELECT, 0);
-                ((CPanelMGSpecialSelect*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_SPECIAL_SELECT))->SetMGData(nMissionGroup, sNone, sNone, false, -1, true);
+                CPanelMGSpecialSelect* pPanel = (CPanelMGSpecialSelect*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_MG_SPECIAL_SELECT);
+                pPanel->SetMGData(nMissionGroup, sNone, sNone, false, -1, true);
             }
             else
             {
@@ -263,7 +264,6 @@ void CPanelMinigame::OnSelectButton(CGuiControl* pControl, long nParam)
         }
     }
 }
-
 // PC 0x0056C690
 void CPanelMinigame::OnChangeItem(CGuiControl* pControl, long nParam)
 {

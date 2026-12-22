@@ -494,13 +494,10 @@ BOOL CGameOptions::SetMGLastMission(int nMission)
 // PC 0x00457BC0
 CGameOptions::CGameOptions()
 {
-    for (int i = 0; i < GAMEOPTIONS_NUM_BUTTONS; i++)
-    {
-        m_asButtonImages[i] = NULL;
-    }
+    memset(m_asButtonImages, 0, sizeof(m_asButtonImages));
 
-    m_nReserved32 = 0;
     m_sFileName = "PERSISTENT:JadeGO.enc";
+    m_nReserved32 = 0;
 
     m_asButtonImages[0] = "ui_button_a";
     m_asButtonImages[1] = "ui_button_b";

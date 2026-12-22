@@ -299,16 +299,12 @@ int CAurBehaviorAttach::Control(float fTimeStep)
         if (m_nDieWithoutParent)
         {
             delete m_pObject;
+            return 1;
         }
-        else
-        {
-            pGob->SetBehavior(0, true);
-        }
+        pGob->SetBehavior(0, true);
+        return 1;
     }
-    else
-    {
-        m_pPart->GetWorld(pGob->m_vPosition, pGob->m_qOrientation);
-    }
+    m_pPart->GetWorld(pGob->m_vPosition, pGob->m_qOrientation);
     return 1;
 }
 // PC 0x005DE300
