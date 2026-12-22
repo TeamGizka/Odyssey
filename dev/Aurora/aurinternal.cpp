@@ -154,7 +154,8 @@ int CAurInternalDX::Initialize(HWND hApplicationWindow, HWND hRenderWindow,
     D3DRender::SetD3DDevice(RenderSystem::pCurDev->m_pD3DDevice);
     D3DRender::SetMultiSampleType(D3DMULTISAMPLE_NONE);
     ShowWindow(hApplicationWindow, SW_SHOWNORMAL);
-    Dx9State::SetRenderState(D3DRS_CULLMODE, cullTranslationTable[1]);
+    int nWinding = 1;
+    Dx9State::SetRenderState(D3DRS_CULLMODE, cullTranslationTable[nWinding]);
     D3DRender::SetViewPort(0, 0, nWidth, nHeight);
     AurInitExtensions();
     if (AurVertexProgramsAvailable())

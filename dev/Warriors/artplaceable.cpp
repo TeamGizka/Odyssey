@@ -2486,8 +2486,7 @@ BOOL CArtPlaceable::SameCombatArea(CArtPlaceable* pPlaceable)
 // PC 0x004AAA10
 BOOL CArtPlaceable::SameCombatArea(CObjectId oidObject)
 {
-    CCampaign* pCampaign = g_pAppBase->GetCampaign();
-    CGameObject* pObject = pCampaign->GetGameObject(oidObject);
+    CGameObject* pObject = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pObject == NULL)
         return FALSE;
     if (pObject->AsCArtPlaceable())
@@ -2502,7 +2501,8 @@ BOOL CArtPlaceable::SameCombatArea(CObjectId oidObject)
                 CTriggerList* pTriggerList = m_pTriggerList;
                 if (pTriggerList->GetTriggerAtIndex(i) == pCreature->m_pTriggerList->GetTriggerAtIndex(j))
                 {
-                    CGameObject* pTrigger = pCampaign->GetGameObject(pTriggerList->GetTriggerAtIndex(i));
+                    CTriggerList* pTriggers = m_pTriggerList;
+                    CGameObject* pTrigger = g_pAppBase->GetCampaign()->GetGameObject(pTriggers->GetTriggerAtIndex(i));
                     if (pTrigger && pTrigger->AsCTrigger() && pTrigger->AsCTrigger()->m_pCombatAreaInfo && pTrigger->AsCTrigger()->m_pCombatAreaInfo->m_bActive)
                         return TRUE;
                 }

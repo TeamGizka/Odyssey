@@ -1234,7 +1234,8 @@ void CPanelCharacterModelSelect::SwapRIMs()
     }
     if (m_nCurrentStyle >= 0)
     {
-        if (g_pExoResMan->GetResourceImageFileState(m_lStyles[m_nCurrentStyle].m_sRIM) != 3)
+        const CExoString& sRIM = m_lStyles[m_nCurrentStyle].m_sRIM;
+        if (g_pExoResMan->GetResourceImageFileState(sRIM) != 3)
         {
             g_pExoResMan->AddResourceImageFile(m_lStyles[m_nCurrentStyle].m_sRIM, FALSE, FALSE, TRUE);
         }
