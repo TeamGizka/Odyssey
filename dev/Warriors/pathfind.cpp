@@ -2954,10 +2954,10 @@ void CPathEngine::ComputeCreatureCosts(CPathInfo* pPathInfo)
 BOOL CPathEngine::IsLineWalkable(const Vector& vStart, const Vector& vEnd, CPathInfo* pPathInfo, unsigned char nCost, unsigned long oidIgnore)
 {
     Vector vPosition = vStart;
-    Vector vStep = vEnd - vStart;
-    float fLength = magnitude(vStep);
+    float fLength = magnitude(vEnd - vStart);
     float fFraction = m_pGrid->m_fCellSize / fLength;
     float fStep = 0.0f;
+    Vector vStep;
     vStep.m_fX = fFraction * vEnd.m_fX + (1.0f - fFraction) * vStart.m_fX;
     vStep.m_fY = fFraction * vEnd.m_fY + (1.0f - fFraction) * vStart.m_fY;
     vStep.m_fX -= vStart.m_fX;
