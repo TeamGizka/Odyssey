@@ -1679,27 +1679,25 @@ int CCombatAI::DoAttack(int nMove)
     int nRange = 0;
     int nStyle = m_pCreature->GetCurrentStyle();
     int nFavoredMove;
-    switch (m_nForcedState)
+    if (m_nForcedState == 1)
     {
-        case 1:
-            nFavoredMove = DoFavoredMoveLookup(1);
-            break;
-        case 2:
-            nFavoredMove = DoFavoredMoveLookup(2);
-            break;
-        case 3:
-            nFavoredMove = DoFavoredMoveLookup(3);
-            break;
-        default:
-            if (nMove > 0 && m_pCreature->m_nFavoredMove == 0)
-            {
-                nFavoredMove = DoFavoredMoveLookup(nMove);
-            }
-            else
-            {
-                nFavoredMove = DoFavoredMoveLookup(m_pCreature->m_nFavoredMove);
-            }
-            break;
+        nFavoredMove = DoFavoredMoveLookup(1);
+    }
+    else if (m_nForcedState == 2)
+    {
+        nFavoredMove = DoFavoredMoveLookup(2);
+    }
+    else if (m_nForcedState == 3)
+    {
+        nFavoredMove = DoFavoredMoveLookup(3);
+    }
+    else if (nMove > 0 && m_pCreature->m_nFavoredMove == 0)
+    {
+        nFavoredMove = DoFavoredMoveLookup(nMove);
+    }
+    else
+    {
+        nFavoredMove = DoFavoredMoveLookup(m_pCreature->m_nFavoredMove);
     }
     int nSelected;
     do
@@ -1708,7 +1706,11 @@ int CCombatAI::DoAttack(int nMove)
         {
             m_lReserved312.Add(nFavoredMove);
         }
-        else if (nMove > 0 || nFavoredMove != -1)
+        else if (nMove > 0)
+        {
+            m_lReserved312.Add(nFavoredMove);
+        }
+        else if (nFavoredMove != -1)
         {
             m_lReserved312.Add(nFavoredMove);
         }
@@ -1727,7 +1729,14 @@ int CCombatAI::DoAttack(int nMove)
             float afCDF[COMBATAI_NUM_DAMAGE_RANGES] = { 0.0f };
             for (nIndex = 0; nIndex < COMBATAI_NUM_DAMAGE_RANGES; nIndex++)
             {
-                afProbabilities[nIndex] = m_lAttackingMoves[nIndex].num > 0 ? 1.0f / nRanges : 0.0f;
+                if (m_lAttackingMoves[nIndex].num > 0)
+                {
+                    afProbabilities[nIndex] = 1.0f / nRanges;
+                }
+                else
+                {
+                    afProbabilities[nIndex] = 0.0f;
+                }
             }
             BuildCDF(afProbabilities, afCDF, COMBATAI_NUM_DAMAGE_RANGES);
             int nMoves = 0;
@@ -1735,11 +1744,14 @@ int CCombatAI::DoAttack(int nMove)
             do
             {
                 nRange = SelectIndexUsingCDF(afCDF, COMBATAI_NUM_DAMAGE_RANGES);
-                nMoves = 0;
-                if (nRange >= 0)
+                if (nRange >= 0 && nRange <= COMBATAI_NUM_DAMAGE_RANGES)
                 {
-                    nRangeTries--;
                     nMoves = m_lAttackingMoves[nRange].num;
+                    nRangeTries--;
+                }
+                else
+                {
+                    nMoves = 0;
                 }
             } while (nMoves == 0 && nRangeTries > 0);
 
@@ -1765,7 +1777,7 @@ int CCombatAI::DoAttack(int nMove)
                         {
                             bAllowed = FALSE;
                         }
-                        else if (rand() * RAND_SCALE > m_nAggressiveness * COMBATAI_AGGRESSIVENESS_SCALE)
+                        else if (m_nAggressiveness * COMBATAI_AGGRESSIVENESS_SCALE < rand() * RAND_SCALE)
                         {
                             CObjectId* pInRange = NULL;
                             int nInRange = g_pAppBase->GetCampaign()->GetActiveArea()->GetAllInRange(m_pCreature->m_cPositional.m_vPosition, OBJECT_TYPE_CREATURE, 2.0f, &pInRange, TRUE);
