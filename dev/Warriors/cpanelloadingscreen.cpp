@@ -331,7 +331,8 @@ CPanelLoadingScreen::CPanelLoadingScreen(CManagerWarriors* pManager, unsigned in
         InitControl(m_lblSkip, "LabelSkip", TRUE);
         STR_RES strSkip;
         g_pExoBase->GetTlkTable()->Fetch(STRREF_SKIP, strSkip, 0, FALSE, TRUE);
-        m_lblSkip.m_cText.m_pString->SetString(strSkip.m_sString.CStr());
+        CAurGUIStringInternal* pString = m_lblSkip.m_cText.m_pString;
+        pString->SetString(strSkip.m_sString.CStr());
         InitControl(m_lblLoading, "lLoading", TRUE);
         InitControl(m_lblSubtitle, "LabelSubtitle", TRUE);
     }
@@ -347,7 +348,7 @@ CPanelLoadingScreen::CPanelLoadingScreen(CManagerWarriors* pManager, unsigned in
     m_pbProgress.SetCurValue(0, 0.0f);
     m_pMoviePlayer = new CExoMoviePlayer;
     m_bThreadedMovie = TRUE;
-    m_pbProgress.m_cFill.m_cParams.m_bRoundTilesX = FALSE;
+    m_pbProgress.m_cFill.GetParams().m_bRoundTilesX = FALSE;
 }
 
 // PC 0x0055B070
@@ -429,7 +430,6 @@ void CPanelLoadingScreen::SetScreenSet(int nScreenSet)
     }
 }
 
-//
 //
 //
 //
