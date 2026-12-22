@@ -630,8 +630,9 @@ CActionTrigger* CXbInput::GetInputDefault(CActionTrigger* pActions, int* pnActio
         m_aGamepads[m_anActiveGamepads[nPlayer]].GetState(m_anActiveGamepads[nPlayer], false);
         for (int i = 0; i < NUM_CONTROLS; i++)
         {
-            if (pnActions[i] != -1)
-                SetAction(&pActions[pnActions[i]], m_anActiveGamepads[nPlayer], i, pnModes[i]);
+            int nAction = pnActions[i];
+            if (nAction != -1)
+                SetAction(&pActions[nAction], m_anActiveGamepads[nPlayer], i, pnModes[i]);
         }
     }
     return pActions;
