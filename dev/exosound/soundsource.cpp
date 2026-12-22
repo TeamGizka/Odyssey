@@ -191,7 +191,8 @@ BOOL CSoundSource::PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned lon
                             pCue->m_bStarting = TRUE;
                         }
                     }
-                    pCueBank->m_bLooping = pCue->m_bStarting;
+                    BOOL bLooping = pCue->m_bStarting;
+                    pCueBank->m_bLooping = bLooping;
                     g_pExoSound->DoXACTWork();
                     if (bLoop && !pCue->m_bStarting)
                     {
@@ -199,8 +200,9 @@ BOOL CSoundSource::PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned lon
                         return nResult;
                     }
                     pCue->m_pSoundBank = pSoundBank;
+                    unsigned int nCue = pCueBank->m_nCue;
+                    pCue->m_nCue = nCue;
                     pCue->m_nVariation = nVariation;
-                    pCue->m_nCue = pCueBank->m_nCue;
                     if (!AssignVoice())
                     {
                         SoundLog("SND: CSS::PlayCue(%s) - FAILED NO VOICES\n", sCue.CStr());
@@ -240,7 +242,8 @@ BOOL CSoundSource::PlayCue(CSoundCue* pCue, const CExoString& sCue, unsigned lon
                             Vector vPosition = m_vPosition;
                             SoundLog("S3D: NULL SOURCE pSoundSource(%f,%f,%f)\n", vPosition.m_fX, vPosition.m_fZ, vPosition.m_fY);
                         }
-                        if (!pCue->m_pSoundBank->PlayCue(pSource, pCueBank->m_nCue, &pPCCue, FALSE, bSlowMode, nResult))
+                        CSoundBank* pBank = pCue->m_pSoundBank;
+                        if (!pBank->PlayCue(pSource, pCueBank->m_nCue, &pPCCue, FALSE, bSlowMode, nResult))
                         {
                             if (pPCCue != NULL)
                             {
@@ -328,9 +331,6 @@ void CSoundSource::PlayOneShotCue(const CExoString& sCue, unsigned long nVariati
     }
 }
 
-//
-//
-//
 //
 //
 //
