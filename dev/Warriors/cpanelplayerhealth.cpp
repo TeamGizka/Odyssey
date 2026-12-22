@@ -271,13 +271,13 @@ void CPanelCombatHealth::Update(float fElapsed)
         if (m_lblCount.m_bEnabled)
         {
             CGuiExtent cExtent = m_lblTimer.m_cExtent;
-            cExtent.m_nLeft = max(GUI_SCREEN_WIDTH / 2 - cExtent.m_nWidth, 0);
+            cExtent.m_nLeft = max(0, GUI_SCREEN_WIDTH / 2 - cExtent.m_nWidth);
             m_lblTimer.SetExtent(cExtent);
         }
         else
         {
             CGuiExtent cExtent = m_lblTimer.m_cExtent;
-            cExtent.m_nLeft = max(GUI_SCREEN_WIDTH / 2 - cExtent.m_nWidth / 2, 0);
+            cExtent.m_nLeft = max(0, GUI_SCREEN_WIDTH / 2 - (cExtent.m_nWidth >> 1));
             m_lblTimer.SetExtent(cExtent);
         }
     }
@@ -292,7 +292,7 @@ void CPanelCombatHealth::Update(float fElapsed)
         if (m_nTimerState == COMBAT_TIMER_OFF)
         {
             CGuiExtent cExtent = m_lblCount.m_cExtent;
-            cExtent.m_nLeft = max(GUI_SCREEN_WIDTH / 2 - cExtent.m_nWidth / 2, 0);
+            cExtent.m_nLeft = max(0, GUI_SCREEN_WIDTH / 2 - (cExtent.m_nWidth >> 1));
             m_lblCount.SetExtent(cExtent);
         }
         else
