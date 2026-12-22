@@ -2748,17 +2748,17 @@ CPanelCharacterRecord::CPanelCharacterRecord(CManagerWarriors* pManager)
         m_lblBodyDisplay.m_cText.m_cParams.SetText(CExoString(pPlayer->m_nBody < 1 ? 1 : pPlayer->m_nBody));
         m_lblMindDisplay.m_cText.m_cParams.SetText(CExoString(pPlayer->m_nMind < 1 ? 1 : pPlayer->m_nMind));
         m_lblSpiritDisplay.m_cText.m_cParams.SetText(CExoString(pPlayer->m_nSpirit < 1 ? 1 : pPlayer->m_nSpirit));
-        int nHealth = pPlayer->GetHealth() < 0 ? 0 : pPlayer->GetHealth();
+        int nValue = pPlayer->GetHealth() < 0 ? 0 : pPlayer->GetHealth();
         int nHealthMax = (int)pPlayer->GetHealthBase() < 0 ? 0 : (int)pPlayer->GetHealthBase();
-        sText = CExoString(nHealth) + "/" + CExoString(nHealthMax);
+        sText = CExoString(nValue) + "/" + CExoString(nHealthMax);
         m_lblHealthDisplay.m_cText.m_cParams.SetText(sText);
-        int nFocus = (int)pPlayer->m_cFocus.GetStatCur() < 0 ? 0 : (int)pPlayer->m_cFocus.GetStatCur();
+        nValue = (int)pPlayer->m_cFocus.GetStatCur() < 0 ? 0 : (int)pPlayer->m_cFocus.GetStatCur();
         int nFocusMax = (int)pPlayer->m_cFocus.GetStatMax() < 0 ? 0 : (int)pPlayer->m_cFocus.GetStatMax();
-        sText = CExoString(nFocus) + "/" + CExoString(nFocusMax);
+        sText = CExoString(nValue) + "/" + CExoString(nFocusMax);
         m_lblFocusDisplay.m_cText.m_cParams.SetText(sText);
-        int nChi = pPlayer->GetChi() < 0 ? 0 : pPlayer->GetChi();
+        nValue = pPlayer->GetChi() < 0 ? 0 : pPlayer->GetChi();
         int nChiMax = (int)pPlayer->GetChiBase() < 0 ? 0 : (int)pPlayer->GetChiBase();
-        sText = CExoString(nChi) + "/" + CExoString(nChiMax);
+        sText = CExoString(nValue) + "/" + CExoString(nChiMax);
         m_lblChiDisplay.m_cText.m_cParams.SetText(sText);
         m_lblCashDisplay.m_cText.m_cParams.SetText(CExoString((int)pPlayer->GetMoney()));
         if (Kiosk)
