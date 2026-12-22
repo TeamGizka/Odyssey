@@ -881,7 +881,6 @@ public:
     CExoString m_sTag;
     CResRef m_cPortrait;
     unsigned short m_nPortraitId;
-    char m_aUnmapped32[0x2];
     CSWSDialog* m_pDialog;
     unsigned long m_nDialogDelayCalendar;
     unsigned long m_nDialogDelayTimeOfDay;

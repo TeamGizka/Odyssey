@@ -484,7 +484,6 @@ public:
     bool m_bFirstAnimate;
 
     bool m_bVisible;
-    char m_abReserved19[3];
     float m_fVisibilityCheckTime;
 
     short m_nForcePoints;
@@ -585,7 +584,6 @@ public:
     float m_fMaxBlurLength;
 
     char m_bAnimateUV;
-    char m_abReserved185[3];
     CAurBehavior* m_pBehavior;
 
     int m_nLastAnimationFrame;
@@ -1514,7 +1512,6 @@ public:
     void* m_pData;
     float m_fDelay;
     bool m_bRepeat;
-    char m_abReserved2D[3];
 
     CallBack(void (*pfnCallBack)(CAurObject*, char*, void*), char* sEvent,
              void* pData, float fDelay, bool bRepeat);

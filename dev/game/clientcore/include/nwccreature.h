@@ -14,6 +14,7 @@ class CSWVisibilityNode;
 class CSWCCombatAttackData
 {
 public:
+    void ClearAttackData();
 
     enum AnimationEvent
     {
@@ -161,6 +162,7 @@ enum
 class CSWCCreature : public CSWCObject
 {
 public:
+    BOOL CanUseMonkVisuals(BOOL bCheckWeapon);
     int LookAt(OBJECT_ID oidTarget, float fTime);
     CSWCCreature();
     virtual ~CSWCCreature();

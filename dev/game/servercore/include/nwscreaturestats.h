@@ -571,7 +571,6 @@ public:
     unsigned char m_nBaseShieldArcaneSpellFailure;
     char m_nForceResistance;
     char m_nForceResistancePenalty;
-    unsigned char m_aUnmapped121[0x122 - 0x121];
 
     short m_nForcePoints;
     short m_nCurrentForcePoints;
