@@ -18,6 +18,9 @@
 #include "m2da.h"
 #include "Store.h"
 #include "MapLocation.h"
+#include "DragonAgeGUISystem.h"
+#include "netlayer.h"
+#include "../Shared/WorldTimer.h"
 #include "GameModeController.h"
 
 // PC 0x0064DD40
@@ -71,6 +74,8 @@ ECBase::ECString CVirtualMachineCommands::GetGameDefinedStructureName(int nType)
 }
 
 #define SET_COMMAND(nCommandId, pCommand) SetCommand(nCommandId, pCommand, #nCommandId)
+
+unsigned int CVirtualMachineCommands::s_nRandomFloatSeed = 0x83171015;
 
 // PC 0x00675210
 void CVirtualMachineCommands::InitializeCommands()
@@ -8215,4 +8220,603 @@ int CVirtualMachineCommands::ExecuteCommandGetCommandIsPlayerIssued(int nCommand
         return VM_ERROR_STACK_OVERFLOW;
     }
     return VM_SUCCESS;
+}
+
+// PC 0x00669F90
+int CVirtualMachineCommands::ExecuteCommandSetItemMaterialType(int nCommandId, int nParameters)
+{
+    unsigned int nSlot = 0;
+    unsigned long oidItem = VM_OBJECT_INVALID;
+    int nMaterialType = 0;
+    if (!g_pVirtualMachine->StackPopObject(&oidItem))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nMaterialType))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCItem* pItem = g_pAppManager->GetItemById(oidItem);
+    if (pItem != NULL)
+    {
+        ECBase::ECDynArray<unsigned int>& aRuneSlots = pItem->m_attrRuneSlots.Get();
+        unsigned int nSlots = aRuneSlots.size();
+        for (; nSlot < nSlots; nSlot++)
+        {
+            if (aRuneSlots[nSlot] != INVALID_OBJECT_ID)
+            {
+                return VM_SUCCESS;
+            }
+        }
+        pItem->SetMaterialType(nMaterialType);
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0066D1C0
+int CVirtualMachineCommands::ExecuteCommandGetCommandQueueSize(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    int nSize = 0;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCObject* pObject = g_pAppManager->GetObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        nSize = pObject->m_lstCommands.GetCount();
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nSize))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0066DD80
+int CVirtualMachineCommands::ExecuteCommandIsModalAbilityActive(int nCommandId, int nParameters)
+{
+    int nAbility = 0x80000000;
+    unsigned long oidCreature = VM_OBJECT_INVALID;
+    BOOL bActive = FALSE;
+    if (!g_pVirtualMachine->StackPopObject(&oidCreature))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nAbility))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCCreature* pCreature = g_pAppManager->GetCreatureById(oidCreature);
+    if (pCreature != NULL)
+    {
+        CCCreatureStats* pStats = pCreature->m_attrStats.GetValue();
+        bActive = pStats->m_aActiveModalAbilities.Contains(nAbility) == true;
+    }
+    if (!g_pVirtualMachine->StackPushInteger(bActive))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00655B70
+int CVirtualMachineCommands::ExecuteCommandGetDistanceBetweenLocations(int nCommandId, int nParameters)
+{
+    CScriptLocation* pLocationA;
+    CScriptLocation* pLocationB;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_LOCATION, (void**)&pLocationA))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_LOCATION, (void**)&pLocationB))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    float fDistance = -1.0f;
+    if (pLocationA->m_oidArea == pLocationB->m_oidArea)
+    {
+        Vector3 vDelta = Vector3(pLocationB->m_vPosition.x, pLocationB->m_vPosition.y, pLocationB->m_vPosition.z) -
+                         Vector3(pLocationA->m_vPosition.x, pLocationA->m_vPosition.y, pLocationA->m_vPosition.z);
+        fDistance = sqrtf(vDelta.x * vDelta.x + vDelta.y * vDelta.y + vDelta.z * vDelta.z);
+    }
+    if (!g_pVirtualMachine->StackPushFloat(fDistance))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    delete pLocationA;
+    delete pLocationB;
+    return VM_SUCCESS;
+}
+
+// PC 0x0065B2A0
+int CVirtualMachineCommands::ExecuteCommandGetLocation(int nCommandId, int nParameters)
+{
+    unsigned long oidObject;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptLocation* pLocation = new CScriptLocation();
+    CCObject* pObject = g_pAppManager->GetObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        pLocation->m_oidArea = pObject->m_nAreaId;
+        pLocation->m_vPosition = pObject->m_vPosition;
+        pLocation->m_vOrientation = pObject->m_vOrientation;
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_LOCATION, pLocation))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pLocation != NULL)
+    {
+        delete pLocation;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065B3B0
+int CVirtualMachineCommands::ExecuteCommandSetLocation(int nCommandId, int nParameters)
+{
+    CScriptLocation* pLocation = NULL;
+    unsigned long oidObject;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_LOCATION, (void**)&pLocation))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCObject* pObject = g_pAppManager->GetObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_nAreaId != pLocation->m_oidArea)
+        {
+            CCArea* pArea = g_pAppManager->GetAreaById(pLocation->m_oidArea);
+            if (pArea != NULL)
+            {
+                Vector3 vPosition;
+                vPosition.x = pLocation->m_vPosition.x;
+                vPosition.y = pLocation->m_vPosition.y;
+                vPosition.z = pLocation->m_vPosition.z;
+                pObject->AddToArea(pArea, vPosition, 0);
+            }
+        }
+        Vector3 vPosition;
+        vPosition.x = pLocation->m_vPosition.x;
+        vPosition.y = pLocation->m_vPosition.y;
+        vPosition.z = pLocation->m_vPosition.z;
+        pObject->SetPos(vPosition, false);
+        Vector3 vOrientation;
+        vOrientation.x = pLocation->m_vOrientation.x;
+        vOrientation.y = pLocation->m_vOrientation.y;
+        vOrientation.z = pLocation->m_vOrientation.z;
+        pObject->SetOrientation(vOrientation);
+    }
+    if (pLocation != NULL)
+    {
+        delete pLocation;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0065CBA0
+int CVirtualMachineCommands::ExecuteCommandGetItemPossessedBy(int nCommandId, int nParameters)
+{
+    unsigned long oidPossessor = VM_OBJECT_INVALID;
+    ECBase::ECString sTag;
+    if (!g_pVirtualMachine->StackPopObject(&oidPossessor))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sTag))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    unsigned long oidItem = VM_OBJECT_INVALID;
+    if (m_bValidObject == TRUE)
+    {
+        ItemPossessor* pPossessor = g_pAppManager->GetItemPossessorById(oidPossessor);
+        if (pPossessor != NULL)
+        {
+            CCItem* pItem = pPossessor->FindItemWithTag(sTag);
+            if (pItem != NULL)
+            {
+                oidItem = pItem->GetId();
+            }
+        }
+    }
+    if (!g_pVirtualMachine->StackPushObject(oidItem))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00666210
+int CVirtualMachineCommands::ExecuteCommandCountItemsByTag(int nCommandId, int nParameters)
+{
+    unsigned long oidPossessor;
+    if (!g_pVirtualMachine->StackPopObject(&oidPossessor))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    ECBase::ECString sTag;
+    unsigned int nCount = 0;
+    if (!g_pVirtualMachine->StackPopString(&sTag))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    ItemPossessor* pPossessor = g_pAppManager->GetItemPossessorById(oidPossessor);
+    if (pPossessor != NULL)
+    {
+        nCount = pPossessor->CountItemsByTag(sTag);
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nCount))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00653C50
+int CVirtualMachineCommands::ExecuteCommandGetTime(int nCommandId, int nParameters)
+{
+    int nTime = 0;
+    if (g_pAppManager != NULL)
+    {
+        EC::WorldTimer* pWorldTimer = g_pAppManager->m_pWorldTimer;
+        if (pWorldTimer != NULL)
+        {
+            nTime = (int)pWorldTimer->GetTotalTime();
+        }
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nTime))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00665630
+int CVirtualMachineCommands::ExecuteCommandSetCreaturesGlobalMaxTimeBeforeDecay(int nCommandId, int nParameters)
+{
+    int nMilliseconds = 0;
+    if (!g_pVirtualMachine->StackPopInteger(&nMilliseconds))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (nCommandId == COMMAND_SETCREATURES_TIME_BEFORE_DECAY)
+    {
+        CCCreature::s_nGlobalMaxTimeBeforeDecay = nMilliseconds;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0064EB20
+int CVirtualMachineCommands::ExecuteCommandRandomFloat(int nCommandId, int nParameters)
+{
+    s_nRandomFloatSeed = s_nRandomFloatSeed * RANDOM_FLOAT_MULTIPLIER + RANDOM_FLOAT_INCREMENT;
+    int nRandom = (s_nRandomFloatSeed >> 16) & RANDOM_FLOAT_MAX;
+    double dScale = 1.0f / RANDOM_FLOAT_MAX;
+    float fRandom = (float)(nRandom * dScale);
+    if (!g_pVirtualMachine->StackPushFloat(fRandom))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x006608F0
+int CVirtualMachineCommands::ExecuteCommandGetArraySize(int nCommandId, int nParameters)
+{
+    int nSize = 0;
+    CVirtualMachineStackElement cElement;
+    if (!g_pVirtualMachine->StackPopElement(&cElement))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if ((cElement.m_nType == VM_STACK_INTEGER_ARRAY || cElement.m_nType == VM_STACK_FLOAT_ARRAY ||
+         cElement.m_nType == VM_STACK_STRING_ARRAY || cElement.m_nType == VM_STACK_OBJECT_ARRAY ||
+         cElement.m_nType == VM_STACK_RESOURCE_ARRAY || cElement.m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST ||
+         cElement.m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 1 || cElement.m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 2 ||
+         cElement.m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 3 || cElement.m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 4 ||
+         cElement.m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 5 || cElement.m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 6 ||
+         cElement.m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 7 || cElement.m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST + 8 ||
+         cElement.m_nType == VM_STACK_ENGINE_STRUCTURE_ARRAY_LAST) &&
+        cElement.m_cValue.m_pArray != NULL)
+    {
+        nSize = cElement.m_cValue.m_pArray->GetSize();
+    }
+    if (!g_pVirtualMachine->StackPushInteger(nSize))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0064DFA0
+int CVirtualMachineCommands::ExecuteCommandPrintFloat(int nCommandId, int nParameters)
+{
+    float fValue;
+    if (!g_pVirtualMachine->StackPopFloat(&fValue))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    int nWidth;
+    if (!g_pVirtualMachine->StackPopInteger(&nWidth))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (nWidth < 18)
+    {
+        if (nWidth < 0)
+        {
+            nWidth = 0;
+        }
+    }
+    else
+    {
+        nWidth = 18;
+    }
+    int nDecimals;
+    if (!g_pVirtualMachine->StackPopInteger(&nDecimals))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (nDecimals < 9)
+    {
+        if (nDecimals < 0)
+        {
+            nDecimals = 0;
+        }
+    }
+    else
+    {
+        nDecimals = 9;
+    }
+    int bPrintToLog;
+    if (!g_pVirtualMachine->StackPopInteger(&bPrintToLog))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    ECBase::ECString sFormat;
+    if (bPrintToLog == FALSE)
+    {
+        if (nWidth >= 10)
+        {
+            sFormat.Format(L"<PL> %%%2d.%02df\n", nWidth, nDecimals);
+        }
+        else
+        {
+            sFormat.Format(L"<PL> %%%1d.%02df\n", nWidth, nDecimals);
+        }
+    }
+    else
+    {
+        if (nWidth >= 10)
+        {
+            sFormat.Format(L"<PL> PRINTFLOAT: %%%2d.%02df\n", nWidth, nDecimals);
+        }
+        else
+        {
+            sFormat.Format(L"<PL> PRINTFLOAT: %%%1d.%02df\n", nWidth, nDecimals);
+        }
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0066BA00
+int CVirtualMachineCommands::ExecuteCommandSetName(int nCommandId, int nParameters)
+{
+    unsigned long oidObject = VM_OBJECT_INVALID;
+    ECBase::ECString sName;
+    if (!g_pVirtualMachine->StackPopObject(&oidObject))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCObject* pObject = g_pAppManager->GetObjectById(oidObject);
+    if (pObject != NULL)
+    {
+        if (pObject->m_sTag == L"gen00fl_dog")
+        {
+            CCParty* pParty = g_pAppManager->GetParty();
+            if (pParty != NULL)
+            {
+                pParty->m_sDogName = sName;
+            }
+        }
+        pObject->m_attrName.Get().SetString(sName);
+        pObject->m_attrName.Notify();
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00654D70
+int CVirtualMachineCommands::ExecuteCommandGetCurrentScriptResource(int nCommandId, int nParameters)
+{
+    ECBase::ECString sScript(ECBase::ECString(g_pVirtualMachine->m_aScripts[g_pVirtualMachine->GetRecursionLevel()].m_sName + L".ncs"));
+    if (!g_pVirtualMachine->StackPushResource(sScript))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00654E40
+int CVirtualMachineCommands::ExecuteCommandAdditemsubitem(int nCommandId, int nParameters)
+{
+    unsigned long oidItem;
+    int nSlot;
+    unsigned long oidRune;
+    if (!g_pVirtualMachine->StackPopObject(&oidItem))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopObject(&oidRune))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nSlot))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCItem* pItem = g_pAppManager->GetItemById(oidItem);
+    if (pItem != NULL)
+    {
+        AttachRuneToItemMessage cMessage;
+        cMessage.m_nSlot = nSlot;
+        cMessage.m_nRuneId = oidRune;
+        pItem->HandleMessage(cMessage);
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00654F30
+int CVirtualMachineCommands::ExecuteCommandRemoveitemsubitem(int nCommandId, int nParameters)
+{
+    unsigned long oidItem;
+    int nSlot;
+    if (!g_pVirtualMachine->StackPopObject(&oidItem))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopInteger(&nSlot))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCItem* pItem = g_pAppManager->GetItemById(oidItem);
+    if (pItem != NULL)
+    {
+        DetachRuneFromItemMessage cMessage;
+        cMessage.m_nSlot = nSlot;
+        pItem->HandleMessage(cMessage);
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00661E50
+int CVirtualMachineCommands::ExecuteCommandSetProjectileImpactEvent(int nCommandId, int nParameters)
+{
+    unsigned long oidProjectile = VM_OBJECT_INVALID;
+    if (!g_pVirtualMachine->StackPopObject(&oidProjectile))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CScriptEvent* pEvent = NULL;
+    if (!g_pVirtualMachine->StackPopEngineStructure(ENGINE_STRUCTURE_EVENT, (void**)&pEvent))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    CCProjectile* pProjectile = g_pAppManager->GetProjectileById(oidProjectile);
+    if (pProjectile != NULL)
+    {
+        if (pEvent != NULL)
+        {
+            pProjectile->m_pImpactEvent = new CScriptEvent(*pEvent);
+        }
+    }
+    if (pEvent != NULL)
+    {
+        delete pEvent;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00663AB0
+int CVirtualMachineCommands::ExecuteCommandShowCraftingGUI(int nCommandId, int nParameters)
+{
+    if (nCommandId == COMMAND_SHOWCRAFTINGGUI)
+    {
+        int nCraftingType = 0;
+        if (!g_pVirtualMachine->StackPopInteger(&nCraftingType))
+        {
+            return VM_ERROR_STACK_UNDERFLOW;
+        }
+        if (nCraftingType != 0)
+        {
+            Messages::Send(ShowCraftingGUIMessage(nCraftingType), g_pAppManager->m_pGUISystem);
+        }
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x0064E7B0
+int CVirtualMachineCommands::ExecuteCommandScreenshot(int nCommandId, int nParameters)
+{
+    ECBase::ECString sFileName;
+    ECBase::ECString sPath;
+    int bHideConsole = FALSE;
+    if (!g_pVirtualMachine->StackPopString(&sFileName))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (!g_pVirtualMachine->StackPopString(&sPath))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    if (nParameters > 2 && !g_pVirtualMachine->StackPopInteger(&bHideConsole))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x00666650
+int CVirtualMachineCommands::ExecuteCommandGetFollowerWouldBeLocation(int nCommandId, int nParameters)
+{
+    unsigned long oidFollower = VM_OBJECT_INVALID;
+    if (!g_pVirtualMachine->StackPopObject(&oidFollower))
+    {
+        return VM_ERROR_STACK_UNDERFLOW;
+    }
+    Vector3 vPosition(0.0f, 0.0f, 0.0f);
+    bool bFound = g_pAppManager->GetParty()->GetPlayerFormationPosition(oidFollower, vPosition);
+    CScriptLocation* pLocation = new CScriptLocation();
+    if (bFound)
+    {
+        CCCreature* pPlayer = g_pAppManager->GetPlayerCreature();
+        pLocation->m_oidArea = pPlayer->m_nAreaId;
+        pLocation->m_vPosition = vPosition;
+        pLocation->m_vOrientation = pPlayer->m_vOrientation;
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(ENGINE_STRUCTURE_LOCATION, pLocation))
+    {
+        return VM_ERROR_STACK_OVERFLOW;
+    }
+    if (pLocation != NULL)
+    {
+        delete pLocation;
+    }
+    return VM_SUCCESS;
+}
+
+// PC 0x006535C0
+void CVirtualMachineCommands::DebugGUISendMessageTo(char* pMessage, int nSize)
+{
+    g_pAppManager->m_pNetLayer->SendMessageToStandardConnection(0, pMessage, nSize);
+}
+
+// PC 0x006535F0
+int CVirtualMachineCommands::DebugGUIGetMessageFrom(char** ppMessage, int* pnSize)
+{
+    int nConnectionFrom = 0;
+    int nResult = g_pAppManager->m_pNetLayer->GetMessageFromStandardConnection(&nConnectionFrom, ppMessage, pnSize);
+    if (nResult != 0 && nResult != 1)
+    {
+        *pnSize = 4;
+        (*ppMessage)[0] = 'D';
+        (*ppMessage)[1] = '0';
+        (*ppMessage)[2] = 'X';
+        (*ppMessage)[3] = 'e';
+        return 1;
+    }
+    return nResult;
 }

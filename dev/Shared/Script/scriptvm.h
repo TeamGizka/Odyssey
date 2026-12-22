@@ -462,6 +462,7 @@ public:
 class CVirtualMachineStackElement
 {
 public:
+    CVirtualMachineStackElement();
     ~CVirtualMachineStackElement();
 
     void SetValue(int nType, CVirtualMachineStackValue* pValue, CVirtualMachineStack* pStack);

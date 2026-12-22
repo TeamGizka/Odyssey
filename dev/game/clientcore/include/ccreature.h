@@ -8,8 +8,11 @@
 #include "Message.h"
 #include "CreatureProperty.h"
 #include "PartyTactics.h"
+#include "ObjectIDLookupPolicies.h"
 
 class CCItem;
+class AttachRuneToItemMessage;
+class DetachRuneFromItemMessage;
 class CCPortrait;
 class CombatController;
 class CCParty;
@@ -45,7 +48,9 @@ public:
     void NotifyPartyChange(int a_nChange, CCCreature* a_pCreature);
     void NotifyPartyRemove(int a_nChange, CCCreature* a_pCreature);
 
-    unsigned char m_aStatsData[312];
+    unsigned char m_aStatsData[160];
+    ECBase::ECDynArray<unsigned int> m_aActiveModalAbilities;
+    unsigned char m_aAbilityData[136];
     CreaturePropertyList m_Properties;
     void*         m_pPlayerStats;
     unsigned char m_aStatsTail[8];
@@ -362,6 +367,8 @@ public:
     void LoadSoundSet(const ECBase::ECString& a_sSoundSet, bool a_bForce);
     void SwitchWeaponSet(int a_nWeaponSet);
     int GetDecayBehaviour() const;
+
+    static int s_nGlobalMaxTimeBeforeDecay;
     BOOL CanBleed() const;
     void SetLookAtEnabled(bool a_bEnabled);
     float GetControllerHeight() const;
@@ -508,12 +515,16 @@ public:
 class CCItem : public CCObject, public CItem
 {
 public:
+    void SetMaterialType(int nMaterialType);
+    bool HandleMessage(const AttachRuneToItemMessage& a_Message);
+    bool HandleMessage(const DetachRuneFromItemMessage& a_Message);
+
     unsigned char m_aItemData[8];
     unsigned char m_bDroppable;
     unsigned char m_bStealable;
     int           m_nBodyTintMask;
     int           m_nBodyTint;
-    unsigned char m_aRuneSlots[28];
+    SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrRuneSlots;
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrRuneSlotMask;
     void*         m_pBaseItemData;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrBaseItemID;
@@ -603,6 +614,8 @@ public:
     int           m_nState;
     unsigned char m_aFlightState[110];
     bool          m_bNotifyOwner;
+    unsigned char m_aImpactState[57];
+    CScriptEvent* m_pImpactEvent;
 };
 
 #endif // CCREATURE_H

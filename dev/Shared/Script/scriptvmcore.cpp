@@ -1231,6 +1231,14 @@ BOOL CVirtualMachine::StackPopElements(int nCount)
     return TRUE;
 }
 
+// PC 0x0041CAF0 (one copy for every identical body)
+CVirtualMachineStackElement::CVirtualMachineStackElement()
+{
+    m_nType = 0;
+    m_cValue.m_nInteger = 0;
+    m_pStack = NULL;
+}
+
 // PC 0x00A2F7C0
 CVirtualMachineStackElement::~CVirtualMachineStackElement()
 {

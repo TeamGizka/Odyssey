@@ -2,6 +2,7 @@
 #define DRAGONAGEGUISYSTEM_H
 
 #include "../SmartData/SmartObject.h"
+#include "../include/Message.h"
 
 namespace GUI
 {
@@ -21,5 +22,43 @@ public:
 };
 
 }
+
+class AttachRuneToItemMessage : public Messages::GameMessage
+{
+public:
+    virtual Messages::MessageType* GetType() const;
+    virtual Messages::Message* Clone() const;
+    virtual void RegisterType() const;
+    virtual void ReadDataFromStream(Messages::DataStream& a_Stream);
+    virtual const ECBase::ECString& GetName() const;
+
+    unsigned int m_nRuneId;
+    int          m_nSlot;
+};
+
+class ShowCraftingGUIMessage : public Messages::GameMessage
+{
+public:
+    ShowCraftingGUIMessage(int nCraftingType) : m_nCraftingType(nCraftingType) {}
+    virtual Messages::MessageType* GetType() const;
+    virtual Messages::Message* Clone() const;
+    virtual void RegisterType() const;
+    virtual void ReadDataFromStream(Messages::DataStream& a_Stream);
+    virtual const ECBase::ECString& GetName() const;
+
+    int m_nCraftingType;
+};
+
+class DetachRuneFromItemMessage : public Messages::GameMessage
+{
+public:
+    virtual Messages::MessageType* GetType() const;
+    virtual Messages::Message* Clone() const;
+    virtual void RegisterType() const;
+    virtual void ReadDataFromStream(Messages::DataStream& a_Stream);
+    virtual const ECBase::ECString& GetName() const;
+
+    int m_nSlot;
+};
 
 #endif // DRAGONAGEGUISYSTEM_H

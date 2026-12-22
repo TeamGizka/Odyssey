@@ -36,6 +36,11 @@ namespace GUI
 class DragonAgeGUISystem;
 }
 
+namespace EC
+{
+class WorldTimer;
+}
+
 
 class CSAIMaster
 {
@@ -125,7 +130,7 @@ public:
     INetLayer*     m_pNetLayer;
     GameObjectArray* m_pObjectArray;
     CCPlayer*      m_pPlayer;
-    unsigned char  m_aModuleState[4];
+    EC::WorldTimer* m_pWorldTimer;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrPaused;
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m_attrUserPaused;
     unsigned char  m_aGameState[28];

@@ -163,6 +163,7 @@ class CScriptEvent : public CDataArrays
 {
 public:
     CScriptEvent();
+    CScriptEvent(const CScriptEvent& a_Other);
     virtual ~CScriptEvent();
 
     static void InitializeStatics();

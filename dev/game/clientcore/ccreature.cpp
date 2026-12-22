@@ -9,6 +9,8 @@
 #include "cportrait.h"
 #include "AnimationEvent.h"
 
+int CCCreature::s_nGlobalMaxTimeBeforeDecay = 60000;
+
 // PC 0x0069E480
 void CCCreature::SetIsHero(bool a_bIsHero)
 {

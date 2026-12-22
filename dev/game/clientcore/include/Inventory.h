@@ -10,6 +10,7 @@
 
 class CCItem;
 class Inventory;
+class ItemLocationResult;
 class MutableGFFStructInstance;
 class GFFStructDefinitionEntry;
 class MutableGFF;
@@ -21,8 +22,8 @@ public:
     ItemPossessor();
     virtual ~ItemPossessor();
     virtual CCItem* FindItemWithTag(const ECBase::ECString& a_sTag) = 0;
-    virtual bool CanAddItem(CCItem* a_pItem) const;
-    virtual bool CanRemoveItem(CCItem* a_pItem) const;
+    virtual ItemLocationResult RemoveItemsByTag(const ECBase::ECString& a_sTag, int a_nCount);
+    virtual unsigned int CountItemsByTag(const ECBase::ECString& a_sTag);
     virtual void OnItemAddFailed(const bool& a_bFull) {}
     virtual unsigned int GetPossessorId() const = 0;
     virtual Inventory* GetInventory() = 0;

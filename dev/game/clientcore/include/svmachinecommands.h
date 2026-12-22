@@ -1554,6 +1554,13 @@ public:
     bool PopEquipParameters(int* pnSlot, int* pnWeaponSet);
     void FreeCommand(CSAICommand*& pCommand);
 
+    static const unsigned int RANDOM_FLOAT_MULTIPLIER = 214013;
+    static const unsigned int RANDOM_FLOAT_INCREMENT = 2531011;
+    static const int RANDOM_FLOAT_MAX = 0x7FFF;
+    static unsigned int s_nRandomFloatSeed;
+    int ExecuteCommandAdditemsubitem(int nCommandId, int nParameters);
+    int ExecuteCommandRemoveitemsubitem(int nCommandId, int nParameters);
+
     CommandFunction* m_pCommands;
 };
 
