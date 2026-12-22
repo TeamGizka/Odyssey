@@ -193,25 +193,23 @@ float CCameraKingdom::GetCameraGroundHeight(Vector& vPosition)
             {
                 fHeight = (fTargetHeight - fHeight) * 0.5f + fHeight;
             }
-            return fHeight;
+            fTargetHeight = fHeight;
         }
-        if (m_vTargetPosition.m_fZ - m_fTargetHeight - m_fHeightOffset - m_fDesiredDistance > m_fGroundHeight)
+        else if (!(m_vTargetPosition.m_fZ - m_fTargetHeight - m_fHeightOffset - m_fDesiredDistance > m_fGroundHeight))
         {
-            return fTargetHeight;
+            fTargetHeight = m_fGroundHeight;
         }
-        return m_fGroundHeight;
     }
-    if (fHeight != CAMERA_GROUND_HEIGHT_INVALID)
+    else if (fHeight != CAMERA_GROUND_HEIGHT_INVALID)
     {
         if (fHeight - fTargetHeight > 1.0f)
         {
-            return fHeight;
+            fTargetHeight = fHeight;
         }
-        return fTargetHeight;
     }
-    if (fTargetHeight < m_fGroundHeight)
+    else if (fTargetHeight < m_fGroundHeight)
     {
-        return m_fGroundHeight;
+        fTargetHeight = m_fGroundHeight;
     }
     return fTargetHeight;
 }
