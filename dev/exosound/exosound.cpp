@@ -1414,10 +1414,11 @@ void CExoSound::DoXACTWork()
             for (int i = 0; i < m_lVOSoundBanks.num; i++)
             {
                 CVOSoundBank* pVOSoundBank = m_lVOSoundBanks[i];
-                if (pVOSoundBank != NULL && pVOSoundBank->m_nReferences == 0 && pVOSoundBank->m_pSoundBank->m_pData == pData)
+                if (pVOSoundBank != NULL && pVOSoundBank->m_nReferences == 0 && pData == pVOSoundBank->m_pSoundBank->m_pData)
                 {
                     delete pVOSoundBank;
                     m_lVOSoundBanks[i] = NULL;
+                    i = m_lVOSoundBanks.num;
                 }
             }
         }
@@ -1448,8 +1449,7 @@ void CExoSound::DoXACTWork()
             else
             {
                 float fVolume = (1.0f - (float)(nTime - m_nFadeOutStart) / (float)(m_nFadeOutEnd - m_nFadeOutStart)) * m_fMusicVolumeSetting;
-                fVolume = sqrtf(__min(__max(fVolume, 0.0f), 1.0f)) * 0.88f;
-                int nVolume = (int)((1.0f - fVolume) * SOUND_VOLUME_MUTE);
+                int nVolume = (int)((1.0f - sqrtf(__min(__max(fVolume, 0.0f), 1.0f)) * 0.88f) * SOUND_VOLUME_MUTE);
                 if (nVolume > 0)
                     nVolume = 0;
                 if (m_nFadeOutSound != SOUND_INVALID)
@@ -1470,8 +1470,7 @@ void CExoSound::DoXACTWork()
             else
             {
                 float fVolume = (float)(nTime - m_nFadeInStart) / (float)(m_nFadeInEnd - m_nFadeInStart) * m_fMusicVolumeSetting;
-                fVolume = sqrtf(__min(__max(fVolume, 0.0f), 1.0f)) * 0.88f;
-                int nVolume = (int)((1.0f - fVolume) * SOUND_VOLUME_MUTE);
+                int nVolume = (int)((1.0f - sqrtf(__min(__max(fVolume, 0.0f), 1.0f)) * 0.88f) * SOUND_VOLUME_MUTE);
                 if (nVolume > 0)
                     nVolume = 0;
                 _PCSoundCue* pMusicCue = m_cMusicCue.m_pCue;
@@ -1497,8 +1496,8 @@ void CExoSound::DoXACTWork()
         unsigned long nNow = GetTickCount();
         if (nNow - m_nLastDelayUpdate > SOUND_DELAY_UPDATE_TIME)
         {
-            m_nLastDelayUpdate = nNow;
             int nNumCues = g_pExoSound->m_lDelayedCues.num;
+            m_nLastDelayUpdate = nNow;
             for (int i = 0; i < nNumCues; i++)
             {
                 _PCSoundDelay* pDelay = g_pExoSound->m_lDelayedCues[i];
@@ -1517,7 +1516,7 @@ void CExoSound::DoXACTWork()
                                 pDelay->m_nStart = nNow;
                                 unsigned int nHalf = (int)(pDelay->m_nMaxDelay * 0.5f);
                                 unsigned int nRest = pDelay->m_nMaxDelay - nHalf;
-                                pDelay->m_nDelay = nHalf + (int)(rand() / (float)RAND_MAX * nRest) + pDelay->m_nLength;
+                                pDelay->m_nDelay = nHalf + (int)((rand() / (float)RAND_MAX) * nRest) + pDelay->m_nLength;
                             }
                         }
                         else
@@ -1525,7 +1524,7 @@ void CExoSound::DoXACTWork()
                             pDelay->m_nStart = nNow;
                             unsigned int nHalf = (int)(pDelay->m_nMaxDelay * 0.5f);
                             unsigned int nRest = pDelay->m_nMaxDelay - nHalf;
-                            pDelay->m_nDelay = nHalf + (int)(rand() / (float)RAND_MAX * nRest) + pDelay->m_nLength;
+                            pDelay->m_nDelay = nHalf + (int)((rand() / (float)RAND_MAX) * nRest) + pDelay->m_nLength;
                         }
                     }
                 }
@@ -1548,6 +1547,7 @@ void CExoSound::DoXACTWork()
         }
     }
 }
+//
 
 // PC 0x00669360
 CSoundCueBank* CExoSound::GetSoundCueBank(const CExoString& sCue)
