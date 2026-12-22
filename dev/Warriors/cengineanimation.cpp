@@ -475,7 +475,7 @@ void CAnimateFloat::SetTheFloat(float fValue)
 // PC 0x004554B0
 float CAnimateFloat::DoInterpolation()
 {
-    float fValue = GetStartValue();
+    float fStart = GetStartValue();
     unsigned long nCalendarDay;
     unsigned long nTimeOfDay;
     unsigned long nTotalCalendarDay;
@@ -513,7 +513,7 @@ float CAnimateFloat::DoInterpolation()
         EXOWARNING(m_nBlendType <= ENGINEANIMATION_BLEND_SINE, "Invalid Blendtype in DoInterpolation()");
         break;
     }
-    fValue += (GetEndValue() - GetStartValue()) * fRatio;
+    float fValue = fStart + (GetEndValue() - GetStartValue()) * fRatio;
     m_fCurrentValue = fValue;
     SetTheFloat(fValue);
     return m_fCurrentValue;

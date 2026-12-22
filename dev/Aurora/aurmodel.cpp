@@ -733,8 +733,8 @@ void Gob::GetBoundingBox(Vector& vMinimum, Vector& vMaximum)
 // PC 0x0059EB90
 bool Gob::CheckPositionInView(const Vector& vPosition, CAurCamera* pCamera)
 {
-    Vector vMinimum(0.0f, 0.0f, 0.0f);
-    Vector vMaximum(0.0f, 0.0f, 0.0f);
+    Vector vMinimum;
+    Vector vMaximum;
     Camera* pView = (Camera*)pCamera;
     GetLooseBoundingBox(vMinimum, vMaximum);
     Vector vOffset;

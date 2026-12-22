@@ -2532,6 +2532,9 @@ CGuiExtent CPanelWorldMap::ConvertAreaToScreen(CGuiExtent& cExtent)
     float fY = (float)(cExtent.m_nTop - cWorld.m_nTop) / cWorld.m_nHeight;
     if (m_bFlipped)
         fY = 1.0f - fY;
-    int nY = m_cAreaMapExtent.m_nTop + m_cAreaMapExtent.m_nHeight - (int)(m_cAreaMapExtent.m_nHeight * fY);
-    return CGuiExtent(nX - (cExtent.m_nWidth >> 1), nY - (cExtent.m_nHeight >> 1), cExtent.m_nWidth, cExtent.m_nHeight);
+    int nY = m_cAreaMapExtent.GetBottom() - (int)(m_cAreaMapExtent.m_nHeight * fY);
+    CGuiExtent cScreen(nX, nY, cExtent.m_nWidth, cExtent.m_nHeight);
+    cScreen.m_nLeft -= cScreen.m_nWidth >> 1;
+    cScreen.m_nTop -= cScreen.m_nHeight >> 1;
+    return cScreen;
 }

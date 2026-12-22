@@ -184,17 +184,17 @@ CRoom* CArea::GetRoom(const Vector& vPosition, CRoomSurfaceMeshHitInfo* pHitInfo
     CRoomSurfaceMeshHitInfo cHitInfo(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
     cHitInfo.ClearAll(0xFFFFFFFF, REQUIREMENT_LIST_ALL);
     cHitInfo.m_nMaterialMask = 0;
-    CRoomSurfaceMeshHitInfo* pRoomHit = pHitInfo;
     CRoom* pFound = NULL;
-    if (pRoomHit == NULL)
-        pRoomHit = &cHitInfo;
+    if (pHitInfo == NULL)
+        pHitInfo = &cHitInfo;
     for (int nRoom = 0; nRoom < m_nRooms; nRoom++)
     {
         if (m_pRooms[nRoom].m_vBoundingBoxMin.m_fX <= vPosition.m_fX && vPosition.m_fX <= m_pRooms[nRoom].m_vBoundingBoxMax.m_fX &&
                 m_pRooms[nRoom].m_vBoundingBoxMin.m_fY <= vPosition.m_fY && vPosition.m_fY <= m_pRooms[nRoom].m_vBoundingBoxMax.m_fY &&
-                &m_pRooms[nRoom] != pHint && m_pRooms[nRoom].CheckAABBAll(vTop, vBottom, *pRoomHit))
+                &m_pRooms[nRoom] != pHint && m_pRooms[nRoom].CheckAABBAll(vTop, vBottom, *pHitInfo))
         {
-            return &m_pRooms[nRoom];
+            pFound = &m_pRooms[nRoom];
+            break;
         }
     }
     return pFound;
