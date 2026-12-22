@@ -1211,11 +1211,11 @@ int CAnimationSystem::CleanAnimList(CGameObject* pObject, CExoArrayList<CAnimati
 
     EXOASSERT(pObject && pObject->GetAnimBase());
 
-    char* sName;
-    float fTime;
-    float fLength;
-    int nFlags;
-    float fWeight;
+    //
+    //
+    //
+    //
+    //
 
     CAurObject* pModel = pObject->GetAnimBase()->GetModel(ANIMBASE_MODEL_BODY);
     EXOASSERT(pModel);
@@ -1244,6 +1244,11 @@ int CAnimationSystem::CleanAnimList(CGameObject* pObject, CExoArrayList<CAnimati
     // What the model still plays stays
     for (i = pModel->GetNumberAnimations() - 1; i >= 0; i--)
     {
+        char* sName;
+        float fTime;
+        float fLength;
+        int nFlags;
+        float fWeight;
         if (pModel->GetAnimationState(i, &sName, &fTime, &fLength, &nFlags, &fWeight))
         {
             for (int j = lAnimations.GetSize() - 1; j >= 0; j--)
@@ -1288,11 +1293,6 @@ CAnimation* CAnimationSystem::StoreAnimation(CAnimation& cAnimation)
     return pAnimation;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //

@@ -17785,7 +17785,7 @@ void CCreature::AcquireImprovement(int nItem, int nCount, int bSilent)
 {
     CExoString sName;
     CExoString sDescription;
-    CExoString sIcon;
+    STR_RES strRes;
     if (AsCPlayerCreature())
     {
         int nImprovement;

@@ -116,7 +116,7 @@ void CCutsceneStuntModelManager::Clean(CGameObject* pConversationObject)
                 pOwner->ClearBit(GAMEOBJECT_BIT_ANIMATION_LOCKED);
                 if (pOwner->AsCCreature())
                 {
-                    pOwner->AsCCreature()->SetPositionFar(pOwner->AsCCreature()->m_cPositional.GetPosition(), TRUE);
+                    pOwner->AsCCreature()->SetPositionFar(pOwner->AsCCreature()->CCreature::GetCGameObject_Positional()->GetPosition(), TRUE);
                     pOwner->AsCCreature()->LoadSharedCombatStuntmodel();
                     pOwner->AsCCreature()->SetPauseAnimation(0);
                     pOwner->AsCCreature()->ResetHeight();

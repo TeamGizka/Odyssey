@@ -180,11 +180,11 @@ CGuiButton* CPanelMessage::GetButtonFromIndex(int nIndex)
 {
     CExoString sSpeaker;
     CExoString sText;
+    CGuiButton* pProto = (CGuiButton*)m_lbChoices.m_pProtoItem;
     CGuiExtent cExtent = m_lbChoices.m_cItemExtent;
     CCampaign* pCampaign = g_pAppBase->m_pCampaign;
-    CGuiButton* pProto = (CGuiButton*)m_lbChoices.m_pProtoItem;
-    sSpeaker = pCampaign->m_aConversationHistory[nIndex]->m_lsSpeaker.GetString(pCampaign->GetPlayerCreature()->GetGender());
-    sText = pCampaign->m_aConversationHistory[nIndex]->m_lsText.GetString(g_pAppBase->GetCampaign()->GetPlayerCreature()->GetGender());
+    sSpeaker = pCampaign->m_aConversationHistory[nIndex]->m_lsSpeaker.GetString(g_pAppBase->m_pCampaign->GetPlayerCreature()->GetGender());
+    sText = pCampaign->m_aConversationHistory[nIndex]->m_lsText.GetString(g_pAppBase->m_pCampaign->GetPlayerCreature()->GetGender());
 
     CWarTlkTable* pTlkTable = g_pAppBase->m_pTlkTable;
     pTlkTable->m_pObject = g_pAppBase->GetCampaign()->GetPlayerCreature();

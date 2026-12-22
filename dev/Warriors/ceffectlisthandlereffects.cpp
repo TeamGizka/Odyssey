@@ -4660,7 +4660,7 @@ int CEffectListHandler::OnRemoveEffectConfusion(CGameObject* pObject, CGameEffec
                 if (!pCreature->GetStatus(STATUS_DAMAGE_REACTION_LARGE))
                 {
                     CCombatAnimation* pCombatAnimation = pCreature->m_pCombatAnimation;
-                    if (pCreature->m_cAnimationController.m_nCurrentAnimation == nAnimation)
+                    if (pCreature->m_cAnimationController.GetCurrentAnimation() == nAnimation)
                     {
                         pCombatAnimation->PlayGetUpAnimation(FALSE, CONFUSION_GETUP_ANIMATION);
                     }
@@ -4695,9 +4695,9 @@ int CEffectListHandler::OnRemoveEffectConfusion(CGameObject* pObject, CGameEffec
     pConfusion->GetINTEntry(nRow, "ChangeFaction", &nChangeFaction);
     if (nChangeFaction > 0)
     {
-        pCreature->GetCGameObject_AI()->SetFaction(pCreature->m_pCombatAI->m_nPreviousFaction);
+        pCreature->GetCGameObject_AI()->SetFaction(pCreature->GetCombatAI()->m_nPreviousFaction);
         pCreature->m_pCombatAI->m_nAggressiveness = pCreature->m_pCombatAI->m_nPreviousAggressiveness;
-        if (pEffect->m_oidCreator != CObjectId::INVALID_ID)
+        if (pEffect->m_oidCreator.GetId() != CObjectId::INVALID_ID)
         {
             pCreature->SetMainCombatTarget(pEffect->m_oidCreator, FALSE);
         }
@@ -4707,7 +4707,7 @@ int CEffectListHandler::OnRemoveEffectConfusion(CGameObject* pObject, CGameEffec
     {
         if (g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN) != NULL)
         {
-            ((CPanelCurrentSelectedHenchman*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetHenchmanStatus(pEffect->m_nManagedFloatyID, FALSE);
+            ((CPanelCurrentSelectedHenchman*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))->SetHenchmanStatus(pEffect->GetManagedFloatyID(), FALSE);
         }
     }
     else

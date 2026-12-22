@@ -216,10 +216,17 @@ void SetAurora2daData()
 {
     int nDefault = NO_FACE_MATERIAL;
     C2DA* p2DA = g_pRules->m_p2DArrays->GetSurfaceMaterialTable();
-    int nWalkColumn = p2DA->GetColumnIndex("Walk");
-    int nDrivableColumn = p2DA->GetColumnIndex("Drivable");
-    int nLabelColumn = p2DA->GetColumnIndex("Label");
-    int nFlareBlockColumn = p2DA->GetColumnIndex("FlareBlock");
+    int nWalkColumn;
+    int nDrivableColumn;
+    int nLabelColumn;
+    int nFlareBlockColumn;
+    {
+        nWalkColumn = p2DA->GetColumnIndex("Walk");
+        nDrivableColumn = p2DA->GetColumnIndex("Drivable");
+        nLabelColumn = p2DA->GetColumnIndex("Label");
+        CExoString sColumn("FlareBlock");
+        nFlareBlockColumn = p2DA->GetColumnIndex(sColumn);
+    }
     int nCount = p2DA->GetNumRows();
     bool* pbWalkable = new bool[nCount * FACE_MATERIAL_FLAGS];
     bool* pbDrivable = pbWalkable + nCount;

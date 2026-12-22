@@ -3679,11 +3679,13 @@ void CCombatAI::HandleReflexiveBGCombat()
                         DoMove();
                         m_nMoveTime = 1;
                     }
-                    m_pCombatQueue->SendNextElementToCombatAnimationSystem(m_pCreature);
                 }
-                return;
+                else
+                {
+                    return;
+                }
             }
-            if (GetIdle() && m_fMaxAttackRange + 1.0f < m_fTargetDistance)
+            else if (GetIdle() && m_fMaxAttackRange + 1.0f < m_fTargetDistance)
             {
                 m_pCreature->m_nCombatModeTimer = 1;
                 if (m_fMaxAttackRange + 1.0f < m_fTargetDistance)
