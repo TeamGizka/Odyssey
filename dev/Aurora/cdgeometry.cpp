@@ -437,16 +437,17 @@ float DistSegParallelogram(const Vector& vStart, const Vector& vEnd,
         float fT = (vStart - cParallelogram.m_vVertices[0]) * vNormal * (-1.0f / fDenominator);
         if (0.0f <= fT && fT <= 1.0f)
         {
-            vSegment = vStart + vSegment * fT;
-            if (cParallelogram.PointInside(vSegment))
+            Vector vPoint;
+            vPoint = vStart + vSegment * fT;
+            if (cParallelogram.PointInside(vPoint))
             {
                 if (pClosest1 != 0)
                 {
-                    *pClosest1 = vSegment;
+                    *pClosest1 = vPoint;
                 }
                 if (pClosest2 != 0)
                 {
-                    *pClosest2 = vSegment;
+                    *pClosest2 = vPoint;
                 }
                 return 0.0f;
             }
