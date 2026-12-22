@@ -1221,13 +1221,13 @@ BOOL CSWSMessage::HandlePlayerToServerInputWalkToWaypoint(CSWSPlayer* pPlayer)
         {
             vDestination = Vector(pPathfind->m_fNewPointEndX, pPathfind->m_fNewPointEndY,
                                   pPathfind->m_fNewPointEndZ);
-            oidDestinationArea = pPathfind->m_nStartArea;
+            oidDestinationArea = pPathfind->m_oidNewPointEndArea;
         }
         else
         {
             vDestination = Vector(pPathfind->m_fNewPointStartX, pPathfind->m_fNewPointStartY,
                                   pPathfind->m_fNewPointStartZ);
-            oidDestinationArea = pPathfind->m_nEndArea;
+            oidDestinationArea = pPathfind->m_oidNewPointStartArea;
         }
 
         Vector vDelta =
@@ -1336,13 +1336,13 @@ BOOL CSWSMessage::HandlePlayerToServerGroupInputWalkToWaypoint(
     {
         vDestination = Vector(pPathfind->m_fNewPointEndX, pPathfind->m_fNewPointEndY,
                               pPathfind->m_fNewPointEndZ);
-        oidDestinationArea = pPathfind->m_nStartArea;
+        oidDestinationArea = pPathfind->m_oidNewPointEndArea;
     }
     else
     {
         vDestination = Vector(pPathfind->m_fNewPointStartX, pPathfind->m_fNewPointStartY,
                               pPathfind->m_fNewPointStartZ);
-        oidDestinationArea = pPathfind->m_nEndArea;
+        oidDestinationArea = pPathfind->m_oidNewPointStartArea;
     }
 
     Vector vDelta =

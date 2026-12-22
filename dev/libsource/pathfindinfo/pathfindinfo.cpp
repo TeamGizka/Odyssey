@@ -298,29 +298,29 @@ void CPathfindInformation::FlipStartEndPoints()
     m_fNewPointEndZ = m_fNewPointStartZ;
     m_fNewPointStartZ = fTemp;
 
-    int nArea = m_nStartArea;
-    m_nStartArea = m_nEndArea;
-    m_nEndArea = nArea;
+    int nArea = m_oidNewPointEndArea;
+    m_oidNewPointEndArea = m_oidNewPointStartArea;
+    m_oidNewPointStartArea = nArea;
 }
 // PC 0x005CEC50  Xbox 0x0015BB50
 void CPathfindInformation::FlipTempEndPoints()
 {
     float fTemp = m_fNewPointEndX;
-    m_fNewPointEndX = m_fTempStartX;
-    m_fTempStartX = fTemp;
+    m_fNewPointEndX = m_fTempPointEndX;
+    m_fTempPointEndX = fTemp;
     fTemp = m_fNewPointEndY;
-    m_fNewPointEndY = m_fTempStartY;
-    m_fTempStartY = fTemp;
+    m_fNewPointEndY = m_fTempPointEndY;
+    m_fTempPointEndY = fTemp;
     fTemp = m_fNewPointEndZ;
-    m_fNewPointEndZ = m_fTempStartZ;
-    m_fTempStartZ = fTemp;
+    m_fNewPointEndZ = m_fTempPointEndZ;
+    m_fTempPointEndZ = fTemp;
     fTemp = m_fPointTolerance;
-    m_fPointTolerance = m_fTempDistance;
-    m_fTempDistance = fTemp;
+    m_fPointTolerance = m_fTempPointTolerance;
+    m_fTempPointTolerance = fTemp;
 
-    int nArea = m_nStartArea;
-    m_nStartArea = m_nTempArea;
-    m_nTempArea = nArea;
+    int nArea = m_oidNewPointEndArea;
+    m_oidNewPointEndArea = m_oidTempPointEndArea;
+    m_oidTempPointEndArea = nArea;
 }
 // PC 0x005CEC90  Xbox 0x0015BBA0
 void CPathfindInformation::ComputeStepTolerance()
@@ -958,20 +958,20 @@ void CPathfindInformation::ResetAtEndOfPath()
 {
     m_bUsePlotGridPath = FALSE;
     m_nField_40 = 0;
-    m_fTempStartX = 0;
-    m_fTempStartY = 0;
-    m_fTempStartZ = 0;
-    m_nTempArea = 0;
-    m_bNewPathRequest = FALSE;
+    m_fTempPointEndX = 0;
+    m_fTempPointEndY = 0;
+    m_fTempPointEndZ = 0;
+    m_oidTempPointEndArea = 0;
+    m_bNewPoints = FALSE;
     m_fNewPointEndX = 0;
     m_fNewPointEndY = 0;
     m_fNewPointEndZ = 0;
     m_fPointTolerance = 0;
-    m_nStartArea = 0;
+    m_oidNewPointEndArea = 0;
     m_fNewPointStartX = 0;
     m_fNewPointStartY = 0;
     m_fNewPointStartZ = 0;
-    m_nEndArea = 0;
+    m_oidNewPointStartArea = 0;
     ResetInterAreaSearchData();
 }
 // PC 0x005CFDA0  Xbox 0x0015CD20
@@ -989,21 +989,21 @@ void CPathfindInformation::Initialize()
     m_oidSelf = OBJECT_INVALID;
     m_oidMovingTo = OBJECT_INVALID;
     m_nField_40 = 0;
-    m_fTempStartX = 0.0f;
-    m_fTempStartY = 0.0f;
-    m_fTempStartZ = 0.0f;
-    m_nTempArea = 0;
-    m_bNewPathRequest = FALSE;
+    m_fTempPointEndX = 0.0f;
+    m_fTempPointEndY = 0.0f;
+    m_fTempPointEndZ = 0.0f;
+    m_oidTempPointEndArea = 0;
+    m_bNewPoints = FALSE;
     m_fNewPointEndX = 0.0f;
     m_fNewPointEndY = 0.0f;
     m_fNewPointEndZ = 0.0f;
     m_fPointTolerance = 0.0f;
     m_nStepTolerance = 0;
-    m_nStartArea = 0;
+    m_oidNewPointEndArea = 0;
     m_fNewPointStartX = 0.0f;
     m_fNewPointStartY = 0.0f;
     m_fNewPointStartZ = 0.0f;
-    m_nEndArea = 0;
+    m_oidNewPointStartArea = 0;
     m_bReversePoints = FALSE;
     m_bFullComplete = TRUE;
     m_nWayPointCount = 0;

@@ -919,7 +919,7 @@ unsigned long CSWSCreature::AIActionCheckInterAreaPathfinding(CSWSObjectActionNo
             float fX = m_pPathfindInformation->m_fNewPointEndX;
             float fY = m_pPathfindInformation->m_fNewPointEndY;
             float fZ = m_pPathfindInformation->m_fNewPointEndZ;
-            unsigned long oidArea = m_pPathfindInformation->m_nStartArea;
+            unsigned long oidArea = m_pPathfindInformation->m_oidNewPointEndArea;
             m_pPathfindInformation->m_fNewPointEndX = fX - 5.0f;
             m_pPathfindInformation->m_bAreaLegStarted = TRUE;
             AddMoveToPointActionToFront(pAction->m_nGroupActionId, Vector(fX, fY, fZ),
@@ -6635,7 +6635,7 @@ int CSWSCreature::WalkUpdateLocation_QuickWalk(BOOL bResetTime)
             Vector vTarget(GetPathfindInformation()->m_fNewPointEndX,
                             GetPathfindInformation()->m_fNewPointEndY,
                             GetPathfindInformation()->m_fNewPointEndZ);
-            unsigned long oidArea = GetPathfindInformation()->m_nStartArea;
+            unsigned long oidArea = GetPathfindInformation()->m_oidNewPointEndArea;
             CSWSForcedAction forcedAction;
             forcedAction.m_oidTargetArea = oidArea;
             forcedAction.m_vTargetLocation = vTarget;
@@ -7115,13 +7115,13 @@ unsigned long CSWSCreature::AIActionDrive(CSWSObjectActionNode* pAction)
             GetPathfindInformation()->m_oidSelf = GetId();
             GetPathfindInformation()->m_oidMovingTo = OBJECT_INVALID;
             GetPathfindInformation()->m_bReversePoints = FALSE;
-            GetPathfindInformation()->m_nStartArea = m_oidArea;
+            GetPathfindInformation()->m_oidNewPointEndArea = m_oidArea;
             GetPathfindInformation()->m_fNewPointEndX = vDestination.m_fX;
             GetPathfindInformation()->m_fNewPointEndY = vDestination.m_fY;
             GetPathfindInformation()->m_fNewPointEndZ = vDestination.m_fZ;
             GetPathfindInformation()->m_fNewPointStartX = m_vPosition.m_fX;
             GetPathfindInformation()->m_fNewPointStartY = m_vPosition.m_fY;
-            GetPathfindInformation()->SetEndZ(m_vPosition.m_fZ);
+            GetPathfindInformation()->SetNewPointStartZ(m_vPosition.m_fZ);
             GetPathfindInformation()->m_nCurrentWayPoint = 0;
             GetPathfindInformation()->m_nMovementRate = nDriveMode;
         }
@@ -7536,13 +7536,13 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
     {
         vPathDestination = Vector(m_pPathfindInformation->m_fNewPointEndX,
             m_pPathfindInformation->m_fNewPointEndY, m_pPathfindInformation->m_fNewPointEndZ);
-        oidPathArea = m_pPathfindInformation->m_nStartArea;
+        oidPathArea = m_pPathfindInformation->m_oidNewPointEndArea;
     }
     else
     {
         vPathDestination = Vector(m_pPathfindInformation->m_fNewPointStartX,
             m_pPathfindInformation->m_fNewPointStartY, m_pPathfindInformation->m_fNewPointStartZ);
-        oidPathArea = m_pPathfindInformation->m_nEndArea;
+        oidPathArea = m_pPathfindInformation->m_oidNewPointStartArea;
     }
     Vector vPathDelta = Vector(fX, fY, fZ) - vPathDestination;
     if (oidPathArea != oidArea || vPathDelta.m_fX * vPathDelta.m_fX +
@@ -7552,15 +7552,15 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
         m_pPathfindInformation->m_fNewPointEndX = fX;
         m_pPathfindInformation->m_fNewPointEndY = fY;
         m_pPathfindInformation->m_fNewPointEndZ = fZ;
-        m_pPathfindInformation->m_nStartArea = oidArea;
+        m_pPathfindInformation->m_oidNewPointEndArea = oidArea;
         CPathfindInformation* pPathfind = m_pPathfindInformation;
         pPathfind->m_fPointTolerance = fRange;
         pPathfind->ComputeStepTolerance();
-        m_pPathfindInformation->SetEndX(m_vPosition.m_fX);
-        m_pPathfindInformation->SetEndY(m_vPosition.m_fY);
-        m_pPathfindInformation->SetEndZ(m_vPosition.m_fZ);
-        m_pPathfindInformation->m_nEndArea = m_oidArea;
-        m_pPathfindInformation->m_bNewPathRequest = TRUE;
+        m_pPathfindInformation->SetNewPointStartX(m_vPosition.m_fX);
+        m_pPathfindInformation->SetNewPointStartY(m_vPosition.m_fY);
+        m_pPathfindInformation->SetNewPointStartZ(m_vPosition.m_fZ);
+        m_pPathfindInformation->m_oidNewPointStartArea = m_oidArea;
+        m_pPathfindInformation->m_bNewPoints = TRUE;
         m_pPathfindInformation->m_bFullComplete = FALSE;
     }
     int nResult;
@@ -7620,10 +7620,10 @@ unsigned long CSWSCreature::AIActionMoveToPoint(CSWSObjectActionNode* pAction)  
             SetAnimation(ANIMATION_IDLE);
             if (bUsePath == TRUE)
                 TerminateClientSidePath(nMovementRate);
-            m_pPathfindInformation->SetStartX(m_vPosition.m_fX);
-            m_pPathfindInformation->SetStartY(m_vPosition.m_fY);
-            m_pPathfindInformation->SetStartZ(m_vPosition.m_fZ);
-            m_pPathfindInformation->m_nStartArea = GetArea()->GetId();
+            m_pPathfindInformation->SetNewPointEndX(m_vPosition.m_fX);
+            m_pPathfindInformation->SetNewPointEndY(m_vPosition.m_fY);
+            m_pPathfindInformation->SetNewPointEndZ(m_vPosition.m_fZ);
+            m_pPathfindInformation->m_oidNewPointEndArea = GetArea()->GetId();
             if (bNoForceMoves == FALSE && nForceDay > 0 && nForceTime > 0)
             {
                 SetPosition(vDestination, 1, 1, 0);

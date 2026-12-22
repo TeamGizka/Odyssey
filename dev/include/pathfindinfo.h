@@ -38,12 +38,12 @@ public:
     void FlipTempEndPoints();
     void ComputeStepTolerance();
 
-    void SetStartX(float fX) { m_fNewPointEndX = fX; }
-    void SetStartY(float fY) { m_fNewPointEndY = fY; }
-    void SetStartZ(float fZ) { m_fNewPointEndZ = fZ; }
-    void SetEndX(float fX) { m_fNewPointStartX = fX; }
-    void SetEndY(float fY) { m_fNewPointStartY = fY; }
-    void SetEndZ(float fZ) { m_fNewPointStartZ = fZ; }
+    void SetNewPointEndX(float fX) { m_fNewPointEndX = fX; }
+    void SetNewPointEndY(float fY) { m_fNewPointEndY = fY; }
+    void SetNewPointEndZ(float fZ) { m_fNewPointEndZ = fZ; }
+    void SetNewPointStartX(float fX) { m_fNewPointStartX = fX; }
+    void SetNewPointStartY(float fY) { m_fNewPointStartY = fY; }
+    void SetNewPointStartZ(float fZ) { m_fNewPointStartZ = fZ; }
     void SetPathPointPath(unsigned long* pPath)  // PC 0x004BB340
     {
         if (m_pPathPointDFSPath != 0)
@@ -176,22 +176,22 @@ public:
     unsigned long m_oidUseTarget;
     int m_nPlotAttempts;
     int m_nField_40;
-    float m_fTempStartX;
-    float m_fTempStartY;
-    float m_fTempStartZ;
-    float m_fTempDistance;
-    int m_nTempArea;
-    BOOL m_bNewPathRequest;
+    float m_fTempPointEndX;
+    float m_fTempPointEndY;
+    float m_fTempPointEndZ;
+    float m_fTempPointTolerance;
+    int m_oidTempPointEndArea;
+    BOOL m_bNewPoints;
     float m_fNewPointEndX;
     float m_fNewPointEndY;
     float m_fNewPointEndZ;
     float m_fPointTolerance;
     int m_nStepTolerance;
-    int m_nStartArea;
+    int m_oidNewPointEndArea;
     float m_fNewPointStartX;
     float m_fNewPointStartY;
     float m_fNewPointStartZ;
-    int m_nEndArea;
+    int m_oidNewPointStartArea;
     BOOL m_bReversePoints;
     BOOL m_bFullComplete;
     int m_nWayPointCount;

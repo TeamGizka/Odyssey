@@ -2494,25 +2494,25 @@ int CSWSArea::PlotGridPath(CPathfindInformation* pPathfind,
     unsigned __int64 nStartTime = g_pExoBase->m_pcExoTimers->GetHighResolutionTimer();
     m_pSearchInfo = pPathfind;
 
-    float fEndX = pPathfind->m_fNewPointStartX;
-    float fEndY = pPathfind->m_fNewPointStartY;
-    float fStartX = pPathfind->m_fNewPointEndX;
-    float fStartY = pPathfind->m_fNewPointEndY;
+    float fStartX = pPathfind->m_fNewPointStartX;
+    float fStartY = pPathfind->m_fNewPointStartY;
+    float fEndX = pPathfind->m_fNewPointEndX;
+    float fEndY = pPathfind->m_fNewPointEndY;
     float fStep = (pPathfind->m_fPersonalSpace);
-    Vector vStart(fStartX, fStartY, 0.0f);
     Vector vEnd(fEndX, fEndY, 0.0f);
+    Vector vStart(fStartX, fStartY, 0.0f);
     if (fStep <= 0.1f)
         fStep = 0.1f;
 
     Vector vUp(0.0f, 0.0f, 1.0f);
     Vector vStep;
-    vStep = fStep * normalize(vEnd - vStart);
+    vStep = fStep * normalize(vStart - vEnd);
     Vector vSide(vStep.m_fY, -vStep.m_fX, 0.0f);
-    int nDistance = (int)(magnitude(vEnd - vStart) / fStep + 0.5);
+    int nDistance = (int)(magnitude(vStart - vEnd) / fStep + 0.5);
     pPathfind->m_nField_120 = 0;
     pPathfind->m_nGridDistance = nDistance;
     pPathfind->m_nField_128 = 0;
-    pPathfind->m_vGridOrigin = vStart;
+    pPathfind->m_vGridOrigin = vEnd;
     pPathfind->m_vGridSide = vSide;
     pPathfind->m_vGridStep = vStep;
     pPathfind->m_vGridUp = vUp;
@@ -2529,10 +2529,10 @@ int CSWSArea::PlotGridPath(CPathfindInformation* pPathfind,
     }
 
     int nDepth;
-    Vector vEndDifference = Vector(fEndX, fEndY, 0.0f) - pPathfind->m_vGridStart;
-    Vector vStartDifference = vStart - pPathfind->m_vGridEnd;
-    if (vEndDifference * vEndDifference >= 0.0001f ||
-        vStartDifference * vStartDifference >= 0.0001f)
+    Vector vStartDifference = Vector(fStartX, fStartY, 0.0f) - pPathfind->m_vGridStart;
+    Vector vEndDifference = vEnd - pPathfind->m_vGridEnd;
+    if (vStartDifference * vStartDifference >= 0.0001f ||
+        vEndDifference * vEndDifference >= 0.0001f)
     {
         if (pPathfind->m_pGridTransTable != NULL)
             m_pGridTransTable = (CSWSAreaGridTransEntry*)pPathfind->m_pGridTransTable;
@@ -2606,8 +2606,8 @@ int CSWSArea::PlotGridPath(CPathfindInformation* pPathfind,
 
     if (nResult == CSWSObject::ACTION_IN_PROGRESS)
     {
-        pPathfind->m_vGridStart = Vector(fEndX, fEndY, 0.0f);
-        pPathfind->m_vGridEnd = Vector(fStartX, fStartY, 0.0f);
+        pPathfind->m_vGridStart = Vector(fStartX, fStartY, 0.0f);
+        pPathfind->m_vGridEnd = Vector(fEndX, fEndY, 0.0f);
         pPathfind->m_nGridTransTableDepth = nDepth;
         pPathfind->m_pGridTransTable = (int*)m_pGridTransTable;
         m_pGridTransTable = NULL;
@@ -2626,12 +2626,12 @@ int CSWSArea::PlotGridPath(CPathfindInformation* pPathfind,
         int nLength = pPathfind->m_nGridDFSDepth;
         float* pfPoints = new float[2 * nLength];
         int* pPath = pPathfind->m_pGridDFSPath;
-        pfPoints[0] = fEndX;
-        pfPoints[1] = fEndY;
+        pfPoints[0] = fStartX;
+        pfPoints[1] = fStartY;
         for (int i = 1; i < nLength; ++i)
         {
             Vector vPoint = vStep * (float)pPath[2 * i + 1];
-            Vector vPosition = vSide * (float)pPath[2 * i] + vStart + vPoint + vUp * 0;
+            Vector vPosition = vSide * (float)pPath[2 * i] + vEnd + vPoint + vUp * 0;
             pfPoints[2 * i] = vPosition.m_fX;
             pfPoints[2 * i + 1] = vPosition.m_fY;
         }
@@ -2814,8 +2814,8 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
         if (TestDirectLine(vStart, vPoint, fRadius, fHeight, 1, NULL) != 1)
         {
             pPathfind->SetPathPointEndpoints(vStart, vEnd);
-            pPathfind->SetStartX(m_pPathPoints[nStartPoint].m_fX);
-            pPathfind->SetStartY(m_pPathPoints[nStartPoint].m_fY);
+            pPathfind->SetNewPointEndX(m_pPathPoints[nStartPoint].m_fX);
+            pPathfind->SetNewPointEndY(m_pPathPoints[nStartPoint].m_fY);
             pPathfind->m_bUnsmoothedPath = TRUE;
             nGridResult = PlotGridPath(pPathfind, nTimeLimit);
             pPathfind->m_bUnsmoothedPath = FALSE;
@@ -2879,8 +2879,8 @@ int CSWSArea::PlotPathPointPath(CPathfindInformation* pPathfind,
         if (nLineResult != 1 && nLineResult != DIRECT_LINE_BLOCKED_CREATURE)
         {
             pPathfind->SetPathPointEndpoints(vStart, vEnd);
-            pPathfind->SetEndX(m_pPathPoints[nEndPoint].m_fX);
-            pPathfind->SetEndY(m_pPathPoints[nEndPoint].m_fY);
+            pPathfind->SetNewPointStartX(m_pPathPoints[nEndPoint].m_fX);
+            pPathfind->SetNewPointStartY(m_pPathPoints[nEndPoint].m_fY);
             pPathfind->m_bUnsmoothedPath = TRUE;
             nGridResult = PlotGridPath(pPathfind, nTimeLimit);
             pPathfind->m_bUnsmoothedPath = FALSE;
