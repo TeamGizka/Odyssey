@@ -209,7 +209,7 @@ unsigned long CWorldTimer::GetCalendarDayFromSeconds(float fSeconds)
     }
     unsigned long nCalendarDay = 0;
     float fTime = fSeconds;
-    float fDay = fSecondsPerDay;
+    float fDay = (float)m_nSecondsPerDay;
     while (fTime >= fDay)
     {
         fTime -= fSecondsPerDay;
@@ -231,7 +231,7 @@ unsigned long CWorldTimer::GetTimeOfDayFromSeconds(float fSeconds)
         return (int)(fSeconds * 1000.0f);
     }
     float fTime = fSeconds;
-    float fDay = fSecondsPerDay;
+    float fDay = (float)m_nSecondsPerDay;
     while (fTime >= fDay)
     {
         fTime -= fSecondsPerDay;
