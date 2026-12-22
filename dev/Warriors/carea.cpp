@@ -1070,13 +1070,6 @@ void CArea::LoadGlobalPerformanceSettings(const CExoString& sAreaTag)
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
 // PC 0x004B3610
 void CArea::LoadRooms(const CResRef& cLayout)
 {
@@ -1109,7 +1102,14 @@ void CArea::LoadRooms(const CResRef& cLayout)
     pLayout->LoadLayout(sLayout);
 
     CIniParser cParser;
-    m_bArtSettingsLoaded = cParser.LoadResource(sLayout.CStr(), RESTYPE_ART) != NULL;
+    if (cParser.LoadResource(sLayout.CStr(), RESTYPE_ART) == NULL)
+    {
+        m_bArtSettingsLoaded = FALSE;
+    }
+    else
+    {
+        m_bArtSettingsLoaded = TRUE;
+    }
     if (m_bArtSettingsLoaded)
     {
         DotArtLoadScene(cParser);
@@ -1150,21 +1150,26 @@ void CArea::LoadRooms(const CResRef& cLayout)
         m_pRooms[nRoom].m_cResRef.CopyToString(sRoomName);
         if (sRoomName.Right(1) == "_")
         {
-            m_pRooms[nRoom].m_pWalkMeshRoom = m_pRooms[nRoom].GetAuroraRoom();
-            m_pRooms[nRoom].m_pWalkMesh->SetAurRoom(m_pRooms[nRoom].m_pWalkMeshRoom);
+            CRoom* pRoom = &m_pRooms[nRoom];
+            pRoom->m_pWalkMeshRoom = pRoom->GetAuroraRoom();
+            pRoom->m_pWalkMesh->SetAurRoom(pRoom->m_pWalkMeshRoom);
         }
         else
         {
             for (nOther = 0; nOther < nRooms; nOther++)
             {
                 m_pRooms[nOther].m_cResRef.CopyToString(sOtherName);
-                if (sOtherName.Right(1) != "_" || sOtherName.Find(sRoomName) < 0)
+                if (sOtherName.Right(1) != "_")
                 {
                     continue;
                 }
-                m_pRooms[nRoom].m_pWalkMeshRoom = m_pRooms[nOther].m_pAuroraRoom;
-                m_pRooms[nRoom].m_pWalkMesh->SetAurRoom(m_pRooms[nRoom].m_pWalkMeshRoom);
-                break;
+                if (sOtherName.Find(sRoomName) >= 0)
+                {
+                    CRoom* pRoom = &m_pRooms[nRoom];
+                    pRoom->m_pWalkMeshRoom = m_pRooms[nOther].m_pAuroraRoom;
+                    pRoom->m_pWalkMesh->SetAurRoom(pRoom->m_pWalkMeshRoom);
+                    break;
+                }
             }
         }
     }
@@ -1177,7 +1182,7 @@ void CArea::LoadRooms(const CResRef& cLayout)
             if (sOtherName.Right(1) == "_")
             {
                 ((Scene*)m_pScene)->LoadRoom(m_pRooms[nOther].m_pAuroraRoom);
-                m_pRooms[nRoom].m_pAuroraRoom->m_lstVisibleRooms.AddUnique(m_pRooms[nOther].GetAuroraRoom());
+                m_pRooms[nRoom].GetAuroraRoom()->m_lstVisibleRooms.AddUnique(m_pRooms[nOther].GetAuroraRoom());
                 m_pRooms[nOther].GetAuroraRoom()->m_bReservedF2 = TRUE;
             }
         }
@@ -1487,11 +1492,6 @@ int CArea::GetRoomIndex(const Vector& vPosition)
     return -1;
 }
 
-//
-//
-//
-//
-//
 //
 //
 //
