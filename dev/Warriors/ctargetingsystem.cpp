@@ -576,7 +576,11 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
         CCreature* pLocked = pCampaign->GetCreature(m_oidLastTarget);
         if (pLocked)
         {
-            if (pLocked == pPlayer || pLocked->m_cTargetingSystem.m_nReserved12 || pLocked->m_cTargetingSystem.m_bCombatCookie)
+            if (pLocked == pPlayer)
+            {
+                pBackground = pLocked;
+            }
+            else if (pLocked->m_cTargetingSystem.m_nReserved12 || pLocked->m_cTargetingSystem.m_bCombatCookie)
             {
                 pBackground = pLocked;
             }
@@ -616,9 +620,9 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
                 if (pArea)
                 {
                     int nParticipants = pArea->m_pCombatAreaInfo->m_lParticipants.num;
+                    CObjectId oidParticipant;
                     for (int nParticipant = 0; nParticipant < nParticipants; nParticipant++)
                     {
-                        CObjectId oidParticipant;
                         oidParticipant = pArea->m_pCombatAreaInfo->GetParticipant(nParticipant);
                         CCreature* pCreature = pCampaign->GetCreature(oidParticipant);
                         if (pCreature && pCreature != m_pCreature)
@@ -661,12 +665,7 @@ int CTargetingSystem::SelectCombatTarget(int bCheckArea)
     }
     if (pAssist)
     {
-        CObjectId oidAssist = CObjectId::INVALID_ID;
-        if (pAssist->m_cTargetingSystem.m_nTargetType == TARGET_TYPE_MAIN)
-        {
-            oidAssist = pAssist->m_cTargetingSystem.m_oidTarget;
-        }
-        CCreature* pTarget = pCampaign->GetCreature(oidAssist);
+        CCreature* pTarget = g_pAppBase->GetCampaign()->GetCreature(pAssist->m_cTargetingSystem.GetMainCombatTarget());
         if (pTarget)
         {
             SetBackgroundCombatTarget(pTarget->m_oidSelf);
