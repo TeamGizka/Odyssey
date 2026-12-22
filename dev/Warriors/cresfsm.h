@@ -51,14 +51,15 @@ public:
             pTags = m_pStateTags;
             nCount = m_nNumStates;
         }
-        if (nIndex >= 0 && nIndex < nCount)
+        if (nIndex < 0 || nIndex >= nCount)
         {
-            unsigned int nLength = strlen(szTag);
-            if (nLength < FSM_TAG_LENGTH)
-            {
-                strncpy(pTags + nIndex * FSM_TAG_LENGTH, szTag, nLength);
-                return TRUE;
-            }
+            return FALSE;
+        }
+        unsigned int nLength = strlen(szTag);
+        if (nLength < FSM_TAG_LENGTH)
+        {
+            strncpy(pTags + nIndex * FSM_TAG_LENGTH, szTag, nLength);
+            return TRUE;
         }
         return FALSE;
     }

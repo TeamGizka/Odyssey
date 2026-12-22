@@ -335,16 +335,16 @@ void CExoHash::Initialize()
 // PC 0x0065DAC0
 unsigned int CExoHash::Hash(const char* szData, unsigned int nLength)
 {
-    unsigned int nCRC = 0;
-    for (unsigned int i = 0; i < nLength; i++)
+    unsigned int nHash = 0;
+    unsigned int i = 0;
+
+    while (i < nLength && szData[i] != '\0')
     {
-        if (szData[i] == '\0')
-        {
-            break;
-        }
-        nCRC = m_nCRC32[(nCRC ^ szData[i]) & 0xFF] ^ (nCRC >> 8);
+        unsigned int nCRC = m_nCRC32[(nHash ^ szData[i]) & 0xFF];
+        i++;
+        nHash = (nHash >> 8) ^ nCRC;
     }
-    return nCRC;
+    return nHash;
 }
 
 // PC 0x0065DB00

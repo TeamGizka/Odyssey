@@ -107,12 +107,12 @@ int CFSM::Feed(int nInput)
 {
     if (nInput >= 0 && nInput < m_nNumInputs)
     {
-        int* pNext = &m_pTransitions[m_nState * m_nNumInputs + nInput];
-        if (*pNext != -1)
+        int nIndex = m_nState * m_nNumInputs + nInput;
+        if (m_pTransitions[nIndex] != -1)
         {
-            m_nState = *pNext;
+            m_nState = m_pTransitions[nIndex];
         }
-        return *pNext;
+        return m_pTransitions[nIndex];
     }
     return -1;
 }

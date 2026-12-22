@@ -605,10 +605,14 @@ char** CExcelReader::GetCellPointer(int nRow, int nColumn)
 // PC 0x006636A0
 char* CExcelReader::FormatDouble(int nOffset, int nFormat)
 {
-    unsigned char aBytes[8];
-    const double* pNumber = (const double*)&m_aRecord[nOffset];
+    UExcelDouble uNumber;
+    const unsigned char* pData = &m_aRecord[nOffset];
 
-    sprintf(m_szNumber, "%.10g", *pNumber);
+    for (int i = 0; i < 8; i++)
+    {
+        uNumber.aBytes[i] = pData[i];
+    }
+    sprintf(m_szNumber, "%.10g", uNumber.fValue);
     return m_szNumber;
 }
 
@@ -627,7 +631,10 @@ char* CExcelReader::ResolveRK(int nOffset, int nFormat)
         UExcelDouble uNumber;
 
         memset(uNumber.aBytes, 0, sizeof(uNumber.aBytes));
-        memcpy(&uNumber.aBytes[4], pData, 4);
+        for (int i = 0; i < 4; i++)
+        {
+            uNumber.aBytes[i + 4] = pData[i];
+        }
         uNumber.aBytes[4] &= 0xFC;
         fValue = uNumber.fValue;
     }
