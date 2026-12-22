@@ -91,7 +91,6 @@ public:
 
     void SetOrientation(Vector vOrientation);
     void SetPosition(Vector vPosition);
-    void SetPositionFar(Vector vPosition);
     void UnloadAppearance();
     void Clean();
     void LoadAppearance(const CCrowdAttribute& cAttribute);

@@ -341,22 +341,23 @@ void CCrowdVehicle::SetPosition(Vector vPosition)
     }
 }
 
-inline void CCrowdVehicle::SetPositionFar(Vector vPosition)
-{
-    m_vPosition.m_fX = vPosition.m_fX;
-    m_vPosition.m_fY = vPosition.m_fY;
-    m_vPosition.m_fZ = 0.0f;
-    CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
-    if (pArea)
-    {
-        m_vPosition.m_fZ = pArea->ComputeHeight(m_vPosition, FALSE, FALSE);
-    }
-    if (m_pAnimBase)
-    {
-        m_pAnimBase->SetPositionFar(m_vPosition);
-        m_pAnimBase->SetOrientation(m_vOrientation);
-    }
-}
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 // PC 0x004D6340
 Vector CCrowdVehicle::SteerBoundary(Vector vCentre, float fRadius, CCrowdObject* pCrowd, int bReverse)
@@ -2126,7 +2127,19 @@ void CCrowdObject::SetRandomSpawnPoint()
         while (!bSafe);
 
         m_cVehicles[i].SetGoal(&m_cGoals[g_pExoBase->Random() % m_nGoals]);
-        m_cVehicles[i].SetPositionFar(vPoint);
+        m_cVehicles[i].m_vPosition.m_fX = vPoint.m_fX;
+        m_cVehicles[i].m_vPosition.m_fY = vPoint.m_fY;
+        m_cVehicles[i].m_vPosition.m_fZ = 0.0f;
+        CArea* pArea = g_pAppBase->GetCampaign()->GetActiveArea();
+        if (pArea)
+        {
+            m_cVehicles[i].m_vPosition.m_fZ = pArea->ComputeHeight(m_cVehicles[i].m_vPosition, FALSE, FALSE);
+        }
+        if (m_cVehicles[i].m_pAnimBase)
+        {
+            m_cVehicles[i].m_pAnimBase->SetPositionFar(m_cVehicles[i].m_vPosition);
+            m_cVehicles[i].m_pAnimBase->SetOrientation(m_cVehicles[i].m_vOrientation);
+        }
         m_cVehicles[i].SetOrientation(vForward);
         m_cVehicles[i].m_nState = CROWDVEHICLE_STATE_SEEK;
         m_cVehicles[i].m_nActivity = 5;
