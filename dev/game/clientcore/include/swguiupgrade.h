@@ -112,7 +112,6 @@ public:
     CSWGuiLabel m_lblX;
 #endif
     unsigned long m_bItemListShown : 1;
-    unsigned long m_nFlagsUnused : 31;
     unsigned char m_nItemListMode;
     int m_nPreviousItemListMode;
 
@@ -209,7 +208,6 @@ public:
     CSWGui3DSceneView m_3dModel;
     CSWGui3DSceneView m_3dModelLs;
     unsigned long m_bItemListShown : 1;
-    unsigned long m_nFlagsUnused : 31;
     unsigned char m_nItemListMode;
     int m_nPreviousItemListMode;
     CSWSItem* m_pSelectedItem;

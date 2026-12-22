@@ -660,13 +660,9 @@ public:
     int m_nDialogSpanningTextCount;
     CExoString m_asDialogSpanningText[MAX_DIALOG_SPANNING_TEXT];
     BOOL m_bHoldWorldFadeInForDialog;
-#ifdef _XBOX
 
     BOOL m_bShowDialogDebugText;
     int m_nDialogReplyRow;
-#else
-    unsigned char m_aUnknownB9C[0xBA4 - 0xB9C];
-#endif
     OBJECT_ID m_oidPostDialogCharacterSwitch;
     unsigned char m_aTutorialWindowsShown[33];
     BOOL m_bCreditSequenceInProgress;

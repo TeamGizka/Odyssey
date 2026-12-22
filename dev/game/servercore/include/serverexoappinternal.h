@@ -113,7 +113,7 @@ public:
     {
         unsigned char m_bPaused : 1;
         unsigned char m_bPausedByCombat : 1;
-        unsigned char m_nUnused : 6;
+        unsigned char : 6;
     };
 
     union SPauseState
