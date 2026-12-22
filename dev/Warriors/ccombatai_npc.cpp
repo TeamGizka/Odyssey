@@ -1251,7 +1251,7 @@ int CCombatAIQueue::CalculateDesiredPosition(CCreature* pCreature)
         case COMBATAI_MOVE_TO_POSITION:
             if (pCreature->GetArea()->GetGrid())
             {
-                Vector vTarget = m_lElements[m_lElements.num - 1].m_vPosition;
+                Vector vTarget = m_lElements[m_lElements.GetSize() - 1].m_vPosition;
                 CObjectId oidTarget;
                 if (pCreature->GetMainCombatTarget() != CObjectId::INVALID_OID)
                 {
@@ -1284,14 +1284,14 @@ int CCombatAIQueue::CalculateDesiredPosition(CCreature* pCreature)
         default:
             return FALSE;
     }
-    Vector vElement = m_lElements[m_lElements.num - 1].m_vPosition;
+    Vector vElement = m_lElements[m_lElements.GetSize() - 1].m_vPosition;
     if (vElement.m_fX != 0.0f && vElement.m_fY != 0.0f)
     {
         vPosition = vElement;
     }
     pCombatAI->m_vMovePosition = vPosition;
     pCombatAI->m_nMoveState = nMove;
-    pCombatAI->m_vDesiredOrientation = vDirection;
+    pCombatAI->SetDesiredOrientation(vDirection);
     return TRUE;
 }
 

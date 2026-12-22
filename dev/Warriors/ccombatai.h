@@ -144,6 +144,7 @@ public:
     int m_bCheckChi;                        // +160
     int m_nChiThreshold;                    // +164
     Vector m_vDesiredOrientation;           // +168
+    void SetDesiredOrientation(Vector vOrientation) { m_vDesiredOrientation = vOrientation; }
     Vector m_vMovePosition;                 // +180
     int m_nMoveState;                       // +192
     int m_nCombatAIState;                   // +196
