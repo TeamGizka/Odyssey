@@ -1345,7 +1345,8 @@ CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     InitControl(m_lblPicture, "LabelPicture", TRUE);
 
     PFNGUIEVENT pBackHandler;
-    if (m_pManager->AsWarriorsManager()->GetPanel(PANEL_PLAYER_DEATH) != NULL || !m_pManager->AsWarriorsManager()->IsGameSceneSaved())
+    CManagerWarriors* pWarriorsManager = m_pManager->AsWarriorsManager();
+    if (pWarriorsManager->GetPanel(PANEL_PLAYER_DEATH) != NULL || !m_pManager->AsWarriorsManager()->IsGameSceneSaved())
     {
         pBackHandler = (PFNGUIEVENT)&CPanelLoad::OnBackButton;
     }
@@ -1398,13 +1399,13 @@ CPanelLoad::CPanelLoad(CManagerWarriors* pManager)
     InitControl(m_lblMain, "Lmai", TRUE);
     StopLoadFromLayout();
 
-    if (Kiosk)
+    if (!Kiosk)
     {
-        m_lblPicture.m_cBorder.m_cParams.SetFillImage("kioskload", FALSE);
+        LoadGames(&m_lbGames, 0);
     }
     else
     {
-        LoadGames(&m_lbGames, 0);
+        m_lblPicture.m_cBorder.m_cParams.SetFillImage("kioskload", FALSE);
     }
     if (m_lbGames.GetNumItems() <= 0)
     {

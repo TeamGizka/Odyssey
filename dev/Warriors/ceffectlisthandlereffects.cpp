@@ -4515,106 +4515,105 @@ int CEffectListHandler::OnRemoveEffectStatBatteryProjectile(CGameObject* pObject
 // PC 0x0050A690
 int CEffectListHandler::OnApplyEffectConfusion(CGameObject* pObject, CGameEffect* pEffect, BOOL bLoadingGame)
 {
-    if (!pObject || !pObject->AsCCreature() || !pEffect)
+    int nResult = DELETE_EFFECT;
+    if (pObject && pObject->AsCCreature() && pEffect)
     {
-        return DELETE_EFFECT;
-    }
-    CCreature* pCreature = pObject->AsCCreature();
-    if (pCreature->GetBit(GAMEOBJECT_BIT_PLOT) || pCreature->GetIsStunnedOrKnockedDown())
-    {
-        return DELETE_EFFECT;
-    }
-    C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_CONFUSION);
-    int nRow = pEffect->GetRowIndex();
-    int nStatus = 0;
-    pTable->GetINTEntry(nRow, "Status", &nStatus);
-    int bStackable = 0;
-    pTable->GetINTEntry(nRow, "Stackable", &bStackable);
-    if ((nStatus == 0 || (nStatus > 0 && !bStackable)) && pCreature->GetStatus((unsigned short)nStatus, nRow))
-    {
-        return DELETE_EFFECT;
-    }
-    int nAnimation = 0;
-    pTable->GetINTEntry(nRow, "Animation", &nAnimation);
-    if (nAnimation > 0 && pCreature->m_pCombatAnimation->GetCurrentAnimationType() != COMBAT_ANIM_TYPE_KNOCKDOWN &&
-        pCreature->m_pCombatAnimation->GetCurrentAnimationType() != COMBAT_ANIM_TYPE_GET_UP)
-    {
-        if (pCreature->m_nCombatState)
+        CCreature* pCreature = pObject->AsCCreature();
+        if (!pCreature->GetBit(GAMEOBJECT_BIT_PLOT) && !pCreature->GetIsStunnedOrKnockedDown())
         {
-            pCreature->m_pCombatAnimation->ResetExcludingMeta(TRUE, FALSE);
-        }
-        if (nAnimation == ANIMATION_CONFUSED && pCreature->GetAppearanceType() == APPEARANCE_NO_CONFUSED_ANIMATION)
-        {
-            nAnimation = ANIMATION_CONFUSED_ALTERNATE;
-        }
-        pCreature->SetAnimation(nAnimation, 1.0f, 0, 0.0f, NULL);
-    }
-    pCreature->SetStatus((unsigned short)nStatus, TRUE, nRow, 2.0f);
-    if (pCreature->m_pCdFighter)
-    {
-        pCreature->m_pCdFighter->SetIdle();
-    }
-    float fTimeFactor = 0.0f;
-    pTable->GetFLOATEntry(nRow, "TimeFactor", &fTimeFactor);
-    if (fTimeFactor > 0.0f)
-    {
-        pCreature->SetTimeFactorOverall(fTimeFactor);
-    }
-    int bDisableAI = 0;
-    pTable->GetINTEntry(nRow, "DisableAI", &bDisableAI);
-    if (bDisableAI > 0)
-    {
-        pCreature->m_bDisableCombatAI = TRUE;
-    }
-    int nImpactEffect = 0;
-    pTable->GetINTEntry(nRow, "ImpactVisualEffect", &nImpactEffect);
-    if (nImpactEffect > 0)
-    {
-        pCreature->VisualEffect_Create(nImpactEffect, TRUE, EFFECT_LOD_ALWAYS, 0, 0, -1, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
-    }
-    int nCrust = 0;
-    pTable->GetINTEntry(nRow, "DurationCrustEffect", &nCrust);
-    if (nCrust > 0)
-    {
-        int nDuration = (int)(pEffect->GetDuration() * CWorldTimer::MILLISECONDS_PER_SECOND);
-        if (nDuration <= 0)
-        {
-            nDuration = -1;
-        }
-        CCrustEffect::Create(nCrust, pCreature->m_oidSelf, EFFECT_LOD_ALWAYS, nDuration, TRUE, FALSE, TRUE);
-    }
-    int bChangeFaction = 0;
-    pTable->GetINTEntry(nRow, "ChangeFaction", &bChangeFaction);
-    if (bChangeFaction)
-    {
-        int nFaction = pCreature->GetCGameObject_AI()->m_nFaction;
-        if (nFaction != STANDARD_FACTION_LAST)
-        {
-            pCreature->GetCombatAI()->m_nPreviousFaction = nFaction;
-            pCreature->m_pCombatAI->m_nPreviousAggressiveness = pCreature->m_pCombatAI->m_nAggressiveness;
-            pCreature->GetCGameObject_AI()->SetFaction(STANDARD_FACTION_LAST);
-            pCreature->GetCombatAI()->m_nAggressiveness = 9;
-        }
-        pCreature->SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
-    }
-    if (pEffect->GetShowFloaties(pObject) && pEffect->m_fDuration > 0.0f)
-    {
-        int nFloaty = 0;
-        pTable->GetINTEntry(nRow, "FloatyStrRef", &nFloaty);
-        if (pCreature->GetIsSelectedHenchman())
-        {
-            if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
+            C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(TWODA_CONFUSION);
+            int nRow = pEffect->GetRowIndex();
+            int nStatus = 0;
+            pTable->GetINTEntry(nRow, "Status", &nStatus);
+            int bStackable = 0;
+            pTable->GetINTEntry(nRow, "Stackable", &bStackable);
+            if (!((nStatus == 0 || (nStatus > 0 && !bStackable)) && pCreature->GetStatus((unsigned short)nStatus, nRow)))
             {
-                g_pAppBase->m_pGuiManager->GetCurrentSelectedHenchman()->SetHenchmanStatus(nFloaty, TRUE);
-                pEffect->m_nManagedFloatyID = nFloaty;
+                int nAnimation = 0;
+                pTable->GetINTEntry(nRow, "Animation", &nAnimation);
+                if (nAnimation > 0 && pCreature->m_pCombatAnimation->GetCurrentAnimationType() != COMBAT_ANIM_TYPE_KNOCKDOWN &&
+                    pCreature->m_pCombatAnimation->GetCurrentAnimationType() != COMBAT_ANIM_TYPE_GET_UP)
+                {
+                    if (pCreature->m_nCombatState)
+                    {
+                        pCreature->m_pCombatAnimation->ResetExcludingMeta(TRUE, FALSE);
+                    }
+                    if (nAnimation == ANIMATION_CONFUSED && pCreature->GetAppearanceType() == APPEARANCE_NO_CONFUSED_ANIMATION)
+                    {
+                        nAnimation = ANIMATION_CONFUSED_ALTERNATE;
+                    }
+                    pCreature->SetAnimation(nAnimation, 1.0f, 0, 0.0f, NULL);
+                }
+                pCreature->SetStatus((unsigned short)nStatus, TRUE, nRow, 2.0f);
+                if (pCreature->m_pCdFighter)
+                {
+                    pCreature->m_pCdFighter->SetIdle();
+                }
+                float fTimeFactor = 0.0f;
+                pTable->GetFLOATEntry(nRow, "TimeFactor", &fTimeFactor);
+                if (fTimeFactor > 0.0f)
+                {
+                    pCreature->SetTimeFactorOverall(fTimeFactor);
+                }
+                int bDisableAI = 0;
+                pTable->GetINTEntry(nRow, "DisableAI", &bDisableAI);
+                if (bDisableAI > 0)
+                {
+                    pCreature->m_bDisableCombatAI = TRUE;
+                }
+                int nImpactEffect = 0;
+                pTable->GetINTEntry(nRow, "ImpactVisualEffect", &nImpactEffect);
+                if (nImpactEffect > 0)
+                {
+                    pCreature->VisualEffect_Create(nImpactEffect, TRUE, EFFECT_LOD_ALWAYS, 0, 0, -1, "Root", "Root", Vector(0.0f, 0.0f, 0.0f));
+                }
+                int nCrust = 0;
+                pTable->GetINTEntry(nRow, "DurationCrustEffect", &nCrust);
+                if (nCrust > 0)
+                {
+                    int nDuration = (int)(pEffect->GetDuration() * CWorldTimer::MILLISECONDS_PER_SECOND);
+                    if (nDuration <= 0)
+                    {
+                        nDuration = -1;
+                    }
+                    CCrustEffect::Create(nCrust, pCreature->m_oidSelf, EFFECT_LOD_ALWAYS, nDuration, TRUE, FALSE, TRUE);
+                }
+                int bChangeFaction = 0;
+                pTable->GetINTEntry(nRow, "ChangeFaction", &bChangeFaction);
+                if (bChangeFaction)
+                {
+                    int nFaction = pCreature->GetCGameObject_AI()->m_nFaction;
+                    if (nFaction != STANDARD_FACTION_LAST)
+                    {
+                        pCreature->GetCombatAI()->m_nPreviousFaction = nFaction;
+                        pCreature->m_pCombatAI->m_nPreviousAggressiveness = pCreature->m_pCombatAI->m_nAggressiveness;
+                        pCreature->GetCGameObject_AI()->SetFaction(STANDARD_FACTION_LAST);
+                        pCreature->GetCombatAI()->m_nAggressiveness = 9;
+                    }
+                    pCreature->SetMainCombatTarget(CObjectId::INVALID_OID, FALSE);
+                }
+                if (pEffect->GetShowFloaties(pObject) && pEffect->m_fDuration > 0.0f)
+                {
+                    int nFloaty = 0;
+                    pTable->GetINTEntry(nRow, "FloatyStrRef", &nFloaty);
+                    if (pCreature->GetIsSelectedHenchman())
+                    {
+                        if (g_pAppBase->m_pGuiManager->GetPanel(PANEL_CURRENT_SELECTED_HENCHMAN))
+                        {
+                            g_pAppBase->m_pGuiManager->GetCurrentSelectedHenchman()->SetHenchmanStatus(nFloaty, TRUE);
+                            pEffect->m_nManagedFloatyID = nFloaty;
+                        }
+                    }
+                    else
+                    {
+                        pEffect->m_nManagedFloatyID = CFloatyManager().CreateFloatyTextManaged(pCreature, FLOATY_TYPE_POISON, nFloaty);
+                    }
+                }
+                nResult = STORE_EFFECT;
             }
         }
-        else
-        {
-            pEffect->m_nManagedFloatyID = CFloatyManager().CreateFloatyTextManaged(pCreature, FLOATY_TYPE_POISON, nFloaty);
-        }
     }
-    return STORE_EFFECT;
+    return nResult;
 }
 
 // PC 0x0050AC90
@@ -4953,6 +4952,7 @@ int CEffectListHandler::OnRemoveEffectModStatPercentageBased(CGameObject* pObjec
     return DELETE_EFFECT;
 }
 
+//
 //
 //
 //
