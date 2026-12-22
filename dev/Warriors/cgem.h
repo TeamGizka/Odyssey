@@ -84,6 +84,7 @@ public:
     int m_nItemId;                          // +4
     int m_nGemId;                           // +8
     unsigned long m_nNameStrRef;            // +12
+    unsigned long GetNameStrRef() { return m_nNameStrRef; }
     unsigned long m_nDescStrRef;            // +16
     CResRef m_cIcon;                        // +20
     CExoString m_sModel;                    // +36

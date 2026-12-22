@@ -4502,7 +4502,7 @@ BOOL CPlayerCreature::IsGemRepositorySortedByPrice()
     {
         if (m_lGemRepository[nIndex]->GetPrice() > m_lGemRepository[nIndex + 1]->GetPrice() ||
             (m_lGemRepository[nIndex]->GetPrice() == m_lGemRepository[nIndex + 1]->GetPrice() &&
-             g_pExoBase->GetTlkTable()->GetSimpleString(m_lGemRepository[nIndex]->m_nNameStrRef, TRUE, 0) < g_pExoBase->GetTlkTable()->GetSimpleString(m_lGemRepository[nIndex + 1]->m_nNameStrRef, TRUE, 0)))
+             g_pExoBase->GetTlkTable()->GetSimpleString(m_lGemRepository[nIndex]->GetNameStrRef(), TRUE, 0) < g_pExoBase->GetTlkTable()->GetSimpleString(m_lGemRepository[nIndex + 1]->GetNameStrRef(), TRUE, 0)))
         {
             return FALSE;
         }
@@ -5149,7 +5149,7 @@ void CPlayerCreature::SortGemRepositoryByPrice()
         {
             if (lGems[nIndex]->GetPrice() < lGems[nCheapest]->GetPrice() ||
                 (lGems[nIndex]->GetPrice() == lGems[nCheapest]->GetPrice() &&
-                 pTlkTable->GetSimpleString(lGems[nIndex]->m_nNameStrRef, TRUE, 0) > pTlkTable->GetSimpleString(lGems[nCheapest]->m_nNameStrRef, TRUE, 0)))
+                 pTlkTable->GetSimpleString(lGems[nIndex]->GetNameStrRef(), TRUE, 0) > pTlkTable->GetSimpleString(lGems[nCheapest]->GetNameStrRef(), TRUE, 0)))
             {
                 nCheapest = nIndex;
             }
