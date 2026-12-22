@@ -97,15 +97,15 @@ int CRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshH
     cHitInfo.m_bIgnoreCharacters = 1;
     cHitInfo.m_nType = CHitInfo::HIT_STATIC;
 
-    if (GetWalkableMaterialMask() & hitInfo.m_nMaterialMask)
+    if (hitInfo.m_nMaterialMask & GetWalkableMaterialMask())
     {
         cHitInfo.SetMaterialRequirement(AURORA_FACE_MATERIAL_HITCHECK, true);
     }
-    if (GetDrivableMaterialMask() & hitInfo.m_nMaterialMask)
+    if (hitInfo.m_nMaterialMask & GetDrivableMaterialMask())
     {
         cHitInfo.SetMaterialRequirement(AURORA_FACE_MATERIAL_WALKABLE, true);
     }
-    if (GetLOSMaterialMask() & hitInfo.m_nMaterialMask)
+    if (hitInfo.m_nMaterialMask & GetLOSMaterialMask())
     {
         cHitInfo.SetMaterialRequirement(AURORA_FACE_MATERIAL_FOOTSTEPS, true);
     }
@@ -127,8 +127,8 @@ int CRoomSurfaceMesh::CheckAABBAll(Vector vStart, Vector vEnd, CRoomSurfaceMeshH
                 return 1;
             }
 
-            vStart = Vector(vStart.m_fX + 0.00070710678f, vStart.m_fY + 0.00070710678f, vStart.m_fZ);
-            vEnd = Vector(vEnd.m_fX + 0.00070710678f, vEnd.m_fY + 0.00070710678f, vEnd.m_fZ);
+            vStart += Vector(0.00070710678f, 0.00070710678f, 0.0f);
+            vEnd += Vector(0.00070710678f, 0.00070710678f, 0.0f);
             if (pWalkMesh->HitCheckGeom(vStart, vEnd, &vHit, &cHitInfo, 1.0f) > 0)
             {
                 hitInfo.m_bHit = 1;
