@@ -26,6 +26,7 @@ AnimRun* AnimRun::m_pTraceRun = 0;
 float AnimRun::m_AnimLength = 0;
 bool g_bPlayAnimationNullCalled = false;
 
+const int enablegobanimations = 1;
 float position_scale_factor = 1.0f;
 float animatehierarchylodfar = 24.0f;
 float danglybonelodfar = 24.0f;
@@ -4157,6 +4158,10 @@ inline void PartDanglyBone::AnimateDanglyBones(Part* pPart, const Vector& vPosit
 // PC 0x00610BD0
 void Gob::Animate(float fTimeStep)
 {
+    if (!enablegobanimations)
+    {
+        return;
+    }
     bool bAnimateRuns;
     bool bAnimatePhysics;
     bool bBehavior;
