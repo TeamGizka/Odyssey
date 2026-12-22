@@ -518,6 +518,7 @@ int CPanelSave::ValidateFile(const CExoString& sFileName, int bWriteImage)
     if (pData != NULL)
     {
         delete[] pData;
+        pData = NULL;
     }
     return SAVE_ERROR_NONE;
 }
@@ -787,29 +788,12 @@ void CPanelLoad::OnLoadGameConfirmation(CGuiControl* pControl, long nParam)
         CExoString sImage;
         sImage.Format("SAVE:%s\\SaveImage", m_sSaveName.CStr());
         sImage = g_pExoBase->GetExoAliasList()->ResolveFileName(sImage, RESTYPE_TGA, FALSE);
-        unsigned char* pData = NULL;
-        unsigned int nSize;
-        int nError;
-        int nResult = g_pAppBase->ReadCRCFile(sImage, &pData, nSize, 0);
-        if (nResult != SAVE_ERROR_NONE)
+        int nError = CPanelSave::ValidateFile(sImage, FALSE);
+        if (nError == SAVE_ERROR_NONE)
         {
-            nError = nResult;
-        }
-        else
-        {
-            if (pData != NULL)
-            {
-                free(pData);
-                pData = NULL;
-            }
             nError = CCampaign::CopyToInProgress(m_sSaveName, FALSE);
         }
-        if (nError != SAVE_ERROR_NONE)
-        {
-            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
-            DisplayErrorMessage(nError, m_sDisplayName);
-        }
-        else
+        if (nError == SAVE_ERROR_NONE)
         {
             g_pAppBase->GetGameOptions()->SaveToDisk();
             g_pExoSound->SetMusicState(0, FALSE, TRUE);
@@ -827,7 +811,7 @@ void CPanelLoad::OnLoadGameConfirmation(CGuiControl* pControl, long nParam)
             CRebootInfoLoadGame* pRebootInfo = new CRebootInfoLoadGame;
             pRebootInfo->SetSaveName(m_sSaveName);
             pRebootInfo->m_nBuildType = E3;
-            pRebootInfo->m_nGamepad = g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState;
+            pRebootInfo->SetGamepad(g_pAppBase->m_cXbInput.m_cGUIInput.m_aActions[GUIACTION_GAMEPAD].m_nState);
             pRebootInfo->m_bJadeMaster = m_bJadeMaster;
             pRebootInfo->m_nLoadMovie = g_pAppBase->GetCampaign()->GetLoadMovieID();
             pRebootInfo->m_nScreenIndex = ((CPanelLoadingScreen*)g_pAppBase->GetGuiManager()->GetPanel(PANEL_LOADING_SCREEN))->m_nScreenIndex;
@@ -839,6 +823,11 @@ void CPanelLoad::OnLoadGameConfirmation(CGuiControl* pControl, long nParam)
             {
                 UpdateScreen(FALSE, bPresent);
             }
+        }
+        else
+        {
+            g_pAppBase->GetGuiManager()->DeletePanel(PANEL_LOADING_SCREEN);
+            DisplayErrorMessage(nError, m_sDisplayName);
         }
         g_pExoSound->DeactivateUpdateThread();
     }
