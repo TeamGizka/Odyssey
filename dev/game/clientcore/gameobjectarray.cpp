@@ -154,7 +154,7 @@ unsigned char CGameObjectArray::AddObjectAtPos(OBJECT_ID oidObject,
             }
 
             pPrev = NULL;
-            do
+            while (pNode != NULL)
             {
                 if (pNode->m_oidObject <= nId)
                 {
@@ -162,7 +162,7 @@ unsigned char CGameObjectArray::AddObjectAtPos(OBJECT_ID oidObject,
                 }
                 pPrev = pNode;
                 pNode = pNode->m_pNext;
-            } while (pNode != NULL);
+            }
 
             if (pNode == NULL)
             {
@@ -245,7 +245,7 @@ unsigned char CGameObjectArray::AddCharacterObjectAtPos(OBJECT_ID oidObject,
 
     CGameObjectArrayNode* pCur = pHead;
     CGameObjectArrayNode* pPrev = NULL;
-    do
+    while (pCur != NULL)
     {
         if (pCur->m_oidObject <= pNew->m_oidObject)
         {
@@ -253,7 +253,7 @@ unsigned char CGameObjectArray::AddCharacterObjectAtPos(OBJECT_ID oidObject,
         }
         pPrev = pCur;
         pCur = pCur->m_pNext;
-    } while (pCur != NULL);
+    }
 
     if (pCur == NULL)
     {
@@ -393,7 +393,7 @@ unsigned char CGameObjectArray::AddInternalObject(OBJECT_ID& oidObject,
 
     CGameObjectArrayNode* pCur = pHead;
     CGameObjectArrayNode* pPrev = NULL;
-    do
+    while (pCur != NULL)
     {
         if (pCur->m_oidObject <= pNew->m_oidObject)
         {
@@ -401,7 +401,7 @@ unsigned char CGameObjectArray::AddInternalObject(OBJECT_ID& oidObject,
         }
         pPrev = pCur;
         pCur = pCur->m_pNext;
-    } while (pCur != NULL);
+    }
 
     if (pCur == NULL)
     {
@@ -435,7 +435,7 @@ unsigned char CGameObjectArray::Delete(OBJECT_ID oidObject,
     }
 
     CGameObjectArrayNode* pPrev = NULL;
-    do
+    while (pNode != NULL)
     {
         if (pNode->m_oidObject == nId)
         {
@@ -443,7 +443,7 @@ unsigned char CGameObjectArray::Delete(OBJECT_ID oidObject,
         }
         pPrev = pNode;
         pNode = pNode->m_pNext;
-    } while (pNode != NULL);
+    }
 
     if (pNode == NULL)
     {

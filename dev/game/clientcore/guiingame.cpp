@@ -2705,30 +2705,27 @@ BOOL CGuiInGame::IsAnimationPlayingInDialog()
 {
     int bPlaying = FALSE;
     unsigned long i = 0;
-    if (i < (unsigned long)m_nDialogAnimations)
+    while (i < m_nDialogAnimations)
     {
-        do
+        CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
+        CSWCObject* pGameObject =
+            pClientExoApp->GetGameObject(m_pDialogAnimations[i]);
+        CSWCCreature* pClientObject = pGameObject->AsSWCCreature();
+        if (pClientObject != NULL)
         {
-            CClientExoApp* pClientExoApp = g_pAppManager->GetClientExoApp();
-            CSWCObject* pGameObject =
-                pClientExoApp->GetGameObject(m_pDialogAnimations[i]);
-            CSWCCreature* pClientObject = pGameObject->AsSWCCreature();
-            if (pClientObject != NULL)
+            bPlaying = pClientObject->AnimationDialog(pClientObject->m_nCurrentAnimation);
+            if (bPlaying == FALSE)
             {
-                bPlaying = pClientObject->AnimationDialog(pClientObject->m_nCurrentAnimation);
-                if (bPlaying == FALSE)
-                {
-                    return FALSE;
-                }
+                return FALSE;
             }
+        }
 #ifdef _XBOX
-            else
-            {
-                EXOXBOXASSERT(0);
-            }
+        else
+        {
+            EXOXBOXASSERT(0);
+        }
 #endif
-            i++;
-        } while (i < m_nDialogAnimations);
+        i++;
     }
     if (i == m_nDialogAnimations)
     {

@@ -9289,20 +9289,14 @@ int CSWVirtualMachineCommands::ExecuteCommandGetItemACValue(int nCommand,
     if (pItem != NULL)
     {
         nAC = pItem->m_nBaseAC;
-        int nProperty = 0;
-        if (pItem->m_nPassiveProperties > 0)
+        for (int nProperty = 0; nProperty < pItem->m_nPassiveProperties; nProperty++)
         {
-            do
+            CSWItemProperty* pProperty = pItem->GetPassiveProperty(nProperty);
+            if (pProperty != NULL &&
+                pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS)
             {
-                CSWItemProperty* pProperty = pItem->GetPassiveProperty(nProperty);
-                if (pProperty != NULL &&
-                    pProperty->m_nPropertyName == CSWItemProperty::ITEM_PROPERTY_AC_BONUS)
-                {
-                    nAC += pProperty->m_nCostValue;
-                }
-                nProperty++;
+                nAC += pProperty->m_nCostValue;
             }
-            while (nProperty < pItem->m_nPassiveProperties);
         }
     }
     return g_pVirtualMachine->StackPushInteger(nAC) != 0 ? 0 : -2000;

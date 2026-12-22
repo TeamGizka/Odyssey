@@ -1356,39 +1356,36 @@ int CSWCollisionMesh::RenderMesh(int nFlag, unsigned long nColor,
     if (nFaceCount != 0)
     {
         int nFace = 0;
-        if (nFaceCount > 0)
+        int nOffset = 0;
+        while (nFace < nFaceCount)
         {
-            int nOffset = 0;
-            do
+            if (nFace < nFaceCount)
             {
-                if (nFace < nFaceCount)
+                int nFirst = m_pFaces[nOffset];
+                int nSecond = m_pFaces[nOffset + 1];
+                int nThird = m_pFaces[nOffset + 2];
+                if (nFirst != -1 && nSecond != -1 && nThird != -1)
                 {
-                    int nFirst = m_pFaces[nOffset];
-                    int nSecond = m_pFaces[nOffset + 1];
-                    int nThird = m_pFaces[nOffset + 2];
-                    if (nFirst != -1 && nSecond != -1 && nThird != -1)
+                    Vector vFirst;
+                    Vector vSecond;
+                    Vector vThird;
+                    if (m_pVertices != NULL && nFirst < m_nVertexCount)
                     {
-                        Vector vFirst;
-                        Vector vSecond;
-                        Vector vThird;
-                        if (m_pVertices != NULL && nFirst < m_nVertexCount)
-                        {
-                            vFirst = LocalToWorld(m_pVertices[nFirst]);
-                        }
-                        if (m_pVertices != NULL && nSecond < m_nVertexCount)
-                        {
-                            vSecond = LocalToWorld(m_pVertices[nSecond]);
-                        }
-                        if (m_pVertices != NULL && nThird < m_nVertexCount)
-                        {
-                            vThird = LocalToWorld(m_pVertices[nThird]);
-                        }
+                        vFirst = LocalToWorld(m_pVertices[nFirst]);
+                    }
+                    if (m_pVertices != NULL && nSecond < m_nVertexCount)
+                    {
+                        vSecond = LocalToWorld(m_pVertices[nSecond]);
+                    }
+                    if (m_pVertices != NULL && nThird < m_nVertexCount)
+                    {
+                        vThird = LocalToWorld(m_pVertices[nThird]);
                     }
                 }
-                nFaceCount = m_nFaceCount;
-                nFace++;
-                nOffset += 3;
-            } while (nFace < nFaceCount);
+            }
+            nFaceCount = m_nFaceCount;
+            nFace++;
+            nOffset += 3;
         }
     }
     return nFaceCount;

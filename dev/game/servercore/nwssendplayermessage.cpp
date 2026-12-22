@@ -1330,14 +1330,11 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
                 nFeat = pCreature->GetStats()->GetFeat(i);
                 BOOL bFound = FALSE;
                 int j = 0;
-                if (ListNum(pPlayerLastUpdate->m_lstFeats) > 0)
+                while (j < ListNum(pPlayerLastUpdate->m_lstFeats))
                 {
-                    do
-                    {
-                        if (pPlayerLastUpdate->m_lstFeats[j] == nFeat)
-                            bFound = TRUE;
-                        j++;
-                    } while (j < ListNum(pPlayerLastUpdate->m_lstFeats));
+                    if (pPlayerLastUpdate->m_lstFeats[j] == nFeat)
+                        bFound = TRUE;
+                    j++;
                 }
                 if (!bFound)
                 {
@@ -1363,14 +1360,11 @@ void CSWSMessage::WriteGameObjUpdate_PlayerUpdate(CSWSPlayer* pPlayer,
                 nFeat = pCreature->GetStats()->GetBonusFeat(i);
                 BOOL bFound = FALSE;
                 int j = 0;
-                if (ListNum(pPlayerLastUpdate->m_lstBonusFeats) > 0)
+                while (j < ListNum(pPlayerLastUpdate->m_lstBonusFeats))
                 {
-                    do
-                    {
-                        if (pPlayerLastUpdate->m_lstBonusFeats[j] == nFeat)
-                            bFound = TRUE;
-                        j++;
-                    } while (j < ListNum(pPlayerLastUpdate->m_lstBonusFeats));
+                    if (pPlayerLastUpdate->m_lstBonusFeats[j] == nFeat)
+                        bFound = TRUE;
+                    j++;
                 }
                 if (!bFound)
                 {

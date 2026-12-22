@@ -2440,26 +2440,23 @@ unsigned char CSWCLevelUpStats::AddDefaultPackageSpells(
         {
             nSide = CSWClass::SPELL_RECOMMEND_DARK;
         }
-        if (nChosen < nSpells)
+        while (nChosen < nSpells)
         {
-            do
+            unsigned short nSpell;
+            if (i > nNumSpells)
             {
-                unsigned short nSpell;
-                if (i > nNumSpells)
+                break;
+            }
+            nSpell = (unsigned short)pClass->GetRecommendedSpell(nSide, i);
+            if (nSpell != CSWSpell::SPELL_INVALID)
+            {
+                if (CanChooseSpell(nSpell, nSpells, pList))
                 {
-                    break;
+                    pList->Add(nSpell);
+                    nChosen++;
                 }
-                nSpell = (unsigned short)pClass->GetRecommendedSpell(nSide, i);
-                if (nSpell != CSWSpell::SPELL_INVALID)
-                {
-                    if (CanChooseSpell(nSpell, nSpells, pList))
-                    {
-                        pList->Add(nSpell);
-                        nChosen++;
-                    }
-                    i++;
-                }
-            } while (nChosen < nSpells);
+                i++;
+            }
         }
         return nSpells;
     }

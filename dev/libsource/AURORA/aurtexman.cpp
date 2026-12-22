@@ -2765,12 +2765,12 @@ void AurTextureBuildAndStoreAll()
     if (nCount != 0)
     {
         g_bTexturesRebuilt = true;
-        do
+        while (nCount != 0)
         {
             nCount--;
             RefreshTextures[nCount]->BuildAndStoreTexture();
             RefreshTextures.m_nCount = nCount;
-        } while (nCount != 0);
+        }
         InsertionSortTexture(CAurTextureBasic::m_StaticTextureList.m_pList,
                              CAurTextureBasic::m_StaticTextureList.m_nCount);
         basictexturecount = CAurTextureBasic::m_OrderedTextureList.m_nCount;

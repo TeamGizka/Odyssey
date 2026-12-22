@@ -7282,25 +7282,20 @@ int CSWSEffectListHandler::OnRemoveSeeInvisible(CSWSObject* pObject,
     if (pObject->AsSWSCreature() != NULL)
     {
         pCreature = pObject->AsSWSCreature();
-        nIndex = pCreature->m_pStats->m_nSeeInvisiblePtr;
         nCount = pCreature->m_appliedEffects.num;
         nFlags =
             pCreature->m_nVisionType & ~CSWSCreature::VISION_SEE_INVISIBLE;
-        if (nIndex < nCount)
+        for (nIndex = pCreature->m_pStats->m_nSeeInvisiblePtr; nIndex < nCount; nIndex++)
         {
-            do
+            pOther = pCreature->m_appliedEffects[nIndex];
+            if (pOther->m_nType > EFFECT_SEEINVISIBLE)
             {
-                pOther = pCreature->m_appliedEffects[nIndex];
-                if (pOther->m_nType > EFFECT_SEEINVISIBLE)
-                {
-                    break;
-                }
-                if (pOther->m_nType == EFFECT_SEEINVISIBLE && pOther != pEffect)
-                {
-                    nFlags |= CSWSCreature::VISION_SEE_INVISIBLE;
-                }
-                nIndex++;
-            } while (nIndex < nCount);
+                break;
+            }
+            if (pOther->m_nType == EFFECT_SEEINVISIBLE && pOther != pEffect)
+            {
+                nFlags |= CSWSCreature::VISION_SEE_INVISIBLE;
+            }
         }
         pCreature->m_nVisionType = nFlags;
     }

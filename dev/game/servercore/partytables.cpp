@@ -1638,20 +1638,15 @@ int CSWPartyTable::SetSelectedPlanet(int nPlanet)
 // PC 0x0057A220 GOG 0x0057A2A0 Xbox 0x001778E0
 void CSWPartyTable::AutoLevelUpNPCs()
 {
-    int i = 0;
-    if (m_nNumMembers > 0)
+    for (int i = 0; i < m_nNumMembers; i++)
     {
-        do
+        CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
+        CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(
+            m_aoidNPC[m_anMembers[i]]);
+        if (pCreature != NULL && pCreature->m_pStats->CanLevelUp())
         {
-            CServerExoApp* pServerExoApp = g_pAppManager->GetServerExoApp();
-            CSWSCreature* pCreature = pServerExoApp->GetCreatureByGameObjectID(
-                m_aoidNPC[m_anMembers[i]]);
-            if (pCreature != NULL && pCreature->m_pStats->CanLevelUp())
-            {
-                pCreature->m_pStats->AutoLevelup(TRUE);
-            }
-            i++;
-        } while (i < m_nNumMembers);
+            pCreature->m_pStats->AutoLevelup(TRUE);
+        }
     }
 }
 // PC 0x0057A280 GOG 0x0057A300 Xbox 0x00177940
@@ -1686,20 +1681,15 @@ void CSWPartyTable::UnstealthParty(int nStealthModeValue)
         }
     }
 
-    unsigned char nMember = 0;
-    if (m_nNumMembers > 0)
+    for (unsigned char nMember = 0; nMember < m_nNumMembers; nMember++)
     {
-        do
+        CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
+        CSWSCreature* pMember = pServer->GetCreatureByGameObjectID(
+            m_aoidNPC[m_anMembers[nMember]]);
+        if (pMember != NULL)
         {
-            CServerExoApp* pServer = g_pAppManager->GetServerExoApp();
-            CSWSCreature* pMember = pServer->GetCreatureByGameObjectID(
-                m_aoidNPC[m_anMembers[nMember]]);
-            if (pMember != NULL)
-            {
-                pMember->SetActivity(CSWSCreature::ACTIVITY_STEALTH, FALSE, nStealthModeValue);
-            }
-            nMember++;
-        } while (nMember < m_nNumMembers);
+            pMember->SetActivity(CSWSCreature::ACTIVITY_STEALTH, FALSE, nStealthModeValue);
+        }
     }
 }
 // PC 0x0057A380 GOG 0x0057A400 Xbox 0x00177A40

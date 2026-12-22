@@ -461,10 +461,10 @@ unsigned long CWorldTimer::GetTimeOfDayFromSeconds(float fSeconds)
         return (int)(fSeconds * 1000.0f);
     }
     float fTime = fSeconds;
-    do
+    while (fTime >= fSecondsPerDay)
     {
         fTime -= fSecondsPerDay;
-    } while (fTime >= fSecondsPerDay);
+    }
     return (int)(fTime * 1000.0f);
 }
 // PC 0x004DB9F0 GOG 0x004DBB30 Xbox 0x0028E2F0

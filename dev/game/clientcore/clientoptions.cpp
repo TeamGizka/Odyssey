@@ -280,15 +280,13 @@ int CClientOptions::SaveOptions()
     cIni.WriteIniEntry(sValue, ".\\swkotor2.ini", "Sound Options",
                        "Music Volume");
     CExoString sMovie;
-    i = 0;
-    do
+    for (i = 0; i < 11; i++)
     {
         sMovie.Format("Movie%2d", i);
         sValue.Format("%d", m_aMoviesShown[i]);
         cIni.WriteIniEntry(sValue, ".\\swkotor2.ini", "Movies Shown",
                            sMovie.CStr());
-        i++;
-    } while (i < 11);
+    }
     sValue.Format("%f", m_fKeyboardCameraDPS);
     cIni.WriteIniEntry(sValue, ".\\swkotor2.ini", "Game Options",
                        "Keyboard Camera DPS");

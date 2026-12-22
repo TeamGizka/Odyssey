@@ -1127,30 +1127,25 @@ unsigned long CResGFF::GetFieldByLabel(CResStruct* pStructure, char* szLabel)
             nCount = pStruct->m_nFieldCount;
         }
 
-        unsigned long i = 0;
-        if (nCount > 0)
+        for (unsigned long i = 0; i < nCount; i++)
         {
-            do
+            CResGFFField* pField = GetField(pStruct, i);
+            if (pField == NULL)
             {
-                CResGFFField* pField = GetField(pStruct, i);
-                if (pField == NULL)
-                {
-                    break;
-                }
-                if (pField->m_nLabelIndex >= m_pHeader->m_nLabelCount)
-                {
-                    break;
-                }
-                CResGFFLabel* pLabel = &m_pLabel[pField->m_nLabelIndex];
-                if (label.m_anName[0] == pLabel->m_anName[0] &&
-                    label.m_anName[1] == pLabel->m_anName[1] &&
-                    label.m_anName[2] == pLabel->m_anName[2] &&
-                    label.m_anName[3] == pLabel->m_anName[3])
-                {
-                    return i;
-                }
-                i++;
-            } while (i < nCount);
+                break;
+            }
+            if (pField->m_nLabelIndex >= m_pHeader->m_nLabelCount)
+            {
+                break;
+            }
+            CResGFFLabel* pLabel = &m_pLabel[pField->m_nLabelIndex];
+            if (label.m_anName[0] == pLabel->m_anName[0] &&
+                label.m_anName[1] == pLabel->m_anName[1] &&
+                label.m_anName[2] == pLabel->m_anName[2] &&
+                label.m_anName[3] == pLabel->m_anName[3])
+            {
+                return i;
+            }
         }
     }
     return -1;

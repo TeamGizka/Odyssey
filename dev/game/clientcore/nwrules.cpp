@@ -712,13 +712,9 @@ unsigned short CSWRules::RollDice(unsigned char nDice, unsigned char nDie)
     int nRolls = nDice;
     unsigned short nResult = 0;
 
-    if (nRolls > 0)
+    for (int i = 0; i < nRolls; i++)
     {
-        do
-        {
-            nResult += rand() % nDie + 1;
-            nRolls--;
-        } while (nRolls != 0);
+        nResult += rand() % nDie + 1;
     }
 
     return nResult;
@@ -794,18 +790,14 @@ void CSWRules::LoadDifficultyInfo()
     int nResult;
 
     p2DA->Load2DArray();
-    int nDifficulty = 1;
-    do
+    for (int nDifficulty = 1; nDifficulty <= 5; nDifficulty++)
     {
-        int nOption = 0;
-        do
+        for (int nOption = 0; nOption < 6; nOption++)
         {
             m_aDifficultyOptions[(nDifficulty - 1) * 6 + nOption] =
                 p2DA->GetINTEntry(nOption, nDifficulty, &nResult) ? nResult : 0;
-            nOption++;
-        } while (nOption < 6);
-        nDifficulty++;
-    } while (nDifficulty <= 5);
+        }
+    }
     delete p2DA;
 }
 // PC 0x005D8600 GOG 0x005D8670 Xbox 0x000A29F0

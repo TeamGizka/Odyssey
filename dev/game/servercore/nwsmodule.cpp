@@ -275,8 +275,7 @@ BOOL CSWSModule::ComputeInterAreaPath(CPathfindInformation* pPathfind)
     pPathfind->m_pAreaPath = new int[CSWSMODULE_MAX_AREA_PATH_DEPTH];
     pPathfind->m_pAreaPathCost = new int[9];
     pPathfind->m_bAreaPathFound = FALSE;
-    nDepth = 1;
-    do
+    for (nDepth = 1; nDepth < CSWSMODULE_MAX_AREA_PATH_DEPTH; nDepth++)
     {
         if (pPathfind->m_bAreaPathFound)
         {
@@ -288,8 +287,7 @@ BOOL CSWSModule::ComputeInterAreaPath(CPathfindInformation* pPathfind)
         {
             pPathfind->m_bAreaPathFound = TRUE;
         }
-        nDepth++;
-    } while (nDepth < CSWSMODULE_MAX_AREA_PATH_DEPTH);
+    }
     if (!pPathfind->m_bAreaPathFound)
     {
         return FALSE;
@@ -1596,21 +1594,18 @@ unsigned long CSWSModule::GetPrimaryPlayerIndex()
     int nIndex = 0;
     CExoLinkedListNode* pNode = m_lstPlayers.GetHeadPos();
 
-    if (pNode != NULL)
+    while (pNode != NULL)
     {
-        do
-        {
-            NWPlayerListItem_st* pPlayer =
-                m_lstPlayers.GetAtPos(pNode);
+        NWPlayerListItem_st* pPlayer =
+            m_lstPlayers.GetAtPos(pNode);
 
-            if (pPlayer->m_bIsPrimaryPlayer == TRUE)
-            {
-                nPrimaryPlayerIndex = nIndex;
-                break;
-            }
-            m_lstPlayers.GetNext(pNode);
-            nIndex++;
-        } while (pNode != NULL);
+        if (pPlayer->m_bIsPrimaryPlayer == TRUE)
+        {
+            nPrimaryPlayerIndex = nIndex;
+            break;
+        }
+        m_lstPlayers.GetNext(pNode);
+        nIndex++;
     }
     return nPrimaryPlayerIndex;
 }
@@ -1729,21 +1724,16 @@ OBJECT_ID CSWSModule::FindObjectByTagTypeOrdinal(const CExoString& sTag,
 unsigned long CSWSModule::GetWorldJournalIndexUnique()
 {
     int nEntryCount = m_pWorldJournal.num;
-    int nEntry = 0;
     int nIndex = 1;
 
-    if (nEntryCount > 0)
+    for (int nEntry = 0; nEntry < nEntryCount; nEntry++)
     {
-        do
+        if (m_pWorldJournal[nEntry].m_bStringRef == 0 &&
+            m_pWorldJournal[nEntry].m_nIndex == nIndex)
         {
-            if (m_pWorldJournal[nEntry].m_bStringRef == 0 &&
-                m_pWorldJournal[nEntry].m_nIndex == nIndex)
-            {
-                nIndex++;
-                nEntry = -1;
-            }
-            nEntry++;
-        } while (nEntry < nEntryCount);
+            nIndex++;
+            nEntry = -1;
+        }
     }
     return nIndex;
 }
@@ -1913,21 +1903,18 @@ void CSWSModule::AddWorldJournalEntry(int nIndex, const CExoString& sText,
             CExoLinkedListNode* pNode = pPlayerList->GetHeadPos();
             pNext = pNode;
 
-            if (pNode != NULL)
+            while (pNext != NULL)
             {
-                do
-                {
-                    CSWSPlayer* pPlayer =
-                        (CSWSPlayer*)pPlayerList->GetAtPos(pNext);
+                CSWSPlayer* pPlayer =
+                    (CSWSPlayer*)pPlayerList->GetAtPos(pNext);
 
-                    if (pPlayer != NULL && pPlayer->GetGameObject() != NULL)
-                    {
-                        pMessage->SendServerToPlayerJournalAddWorld(
-                            pPlayer, nIndex, sText, sTag, nCalendarDay,
-                            nTimeOfDay);
-                    }
-                    pPlayerList->GetNext(pNext);
-                } while (pNext != NULL);
+                if (pPlayer != NULL && pPlayer->GetGameObject() != NULL)
+                {
+                    pMessage->SendServerToPlayerJournalAddWorld(
+                        pPlayer, nIndex, sText, sTag, nCalendarDay,
+                        nTimeOfDay);
+                }
+                pPlayerList->GetNext(pNext);
             }
         }
     }
@@ -1959,21 +1946,18 @@ void CSWSModule::AddWorldJournalEntryStrref(unsigned long nIndex,
             CExoLinkedListNode* pNode = pPlayerList->GetHeadPos();
             pNext = pNode;
 
-            if (pNode != NULL)
+            while (pNext != NULL)
             {
-                do
-                {
-                    CSWSPlayer* pPlayer =
-                        (CSWSPlayer*)pPlayerList->GetAtPos(pNext);
+                CSWSPlayer* pPlayer =
+                    (CSWSPlayer*)pPlayerList->GetAtPos(pNext);
 
-                    if (pPlayer != NULL && pPlayer->GetGameObject() != NULL)
-                    {
-                        pMessage->SendServerToPlayerJournalAddWorldStrref(
-                            pPlayer, nIndex, nStrRef, nCalendarDay,
-                            nTimeOfDay);
-                    }
-                    pPlayerList->GetNext(pNext);
-                } while (pNext != NULL);
+                if (pPlayer != NULL && pPlayer->GetGameObject() != NULL)
+                {
+                    pMessage->SendServerToPlayerJournalAddWorldStrref(
+                        pPlayer, nIndex, nStrRef, nCalendarDay,
+                        nTimeOfDay);
+                }
+                pPlayerList->GetNext(pNext);
             }
         }
     }
@@ -2002,20 +1986,17 @@ void CSWSModule::DeleteWorldJournalEntry(int nIndex)
             CExoLinkedListNode* pNode = pPlayerList->GetHeadPos();
             CExoLinkedListNode* pNext = pNode;
 
-            if (pNode != NULL)
+            while (pNext != NULL)
             {
-                do
-                {
-                    CSWSPlayer* pPlayer =
-                        (CSWSPlayer*)pPlayerList->GetAtPos(pNext);
+                CSWSPlayer* pPlayer =
+                    (CSWSPlayer*)pPlayerList->GetAtPos(pNext);
 
-                    if (pPlayer != NULL && pPlayer->GetGameObject() != NULL)
-                    {
-                        pMessage->SendServerToPlayerJournalDeleteWorld(pPlayer,
-                                                                       nIndex);
-                    }
-                    pPlayerList->GetNext(pNext);
-                } while (pNext != NULL);
+                if (pPlayer != NULL && pPlayer->GetGameObject() != NULL)
+                {
+                    pMessage->SendServerToPlayerJournalDeleteWorld(pPlayer,
+                                                                   nIndex);
+                }
+                pPlayerList->GetNext(pNext);
             }
         }
     }
@@ -2043,20 +2024,17 @@ void CSWSModule::DeleteWorldJournalEntryStrref(unsigned long nStrRef)
         CExoLinkedListNode* pNode = pPlayerList->GetHeadPos();
         CExoLinkedListNode* pNext = pNode;
 
-        if (pNode != NULL)
+        while (pNext != NULL)
         {
-            do
-            {
-                CSWSPlayer* pPlayer = (CSWSPlayer*)pPlayerList->GetAtPos(pNext);
+            CSWSPlayer* pPlayer = (CSWSPlayer*)pPlayerList->GetAtPos(pNext);
 
-                if (pPlayer != NULL && pPlayer->GetGameObject() != NULL &&
-                    pMessage != NULL)
-                {
-                    pMessage->SendServerToPlayerJournalDeleteWorldStrref(
-                        pPlayer, nStrRef);
-                }
-                pPlayerList->GetNext(pNext);
-            } while (pNext != NULL);
+            if (pPlayer != NULL && pPlayer->GetGameObject() != NULL &&
+                pMessage != NULL)
+            {
+                pMessage->SendServerToPlayerJournalDeleteWorldStrref(
+                    pPlayer, nStrRef);
+            }
+            pPlayerList->GetNext(pNext);
         }
     }
 }
@@ -2075,19 +2053,16 @@ void CSWSModule::DeleteWorldJournalAllEntries()
         CExoLinkedListNode* pNode = pPlayerList->GetHeadPos();
         CExoLinkedListNode* pNext = pNode;
 
-        if (pNode != NULL)
+        while (pNext != NULL)
         {
-            do
-            {
-                CSWSPlayer* pPlayer = (CSWSPlayer*)pPlayerList->GetAtPos(pNext);
+            CSWSPlayer* pPlayer = (CSWSPlayer*)pPlayerList->GetAtPos(pNext);
 
-                if (pPlayer != NULL && pPlayer->GetGameObject() != NULL &&
-                    pMessage != NULL)
-                {
-                    pMessage->SendServerToPlayerJournalDeleteWorldAll(pPlayer);
-                }
-                pPlayerList->GetNext(pNext);
-            } while (pNext != NULL);
+            if (pPlayer != NULL && pPlayer->GetGameObject() != NULL &&
+                pMessage != NULL)
+            {
+                pMessage->SendServerToPlayerJournalDeleteWorldAll(pPlayer);
+            }
+            pPlayerList->GetNext(pNext);
         }
     }
 }

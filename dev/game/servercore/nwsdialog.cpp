@@ -1888,29 +1888,26 @@ void CSWSDialog::RunEndConversationScript(CSWSObject* pObject, BOOL bAborted)
                 if (!bAborted)
                 {
                     i = 0;
-                    if (pArea->m_aGameObjects.num > 0)
+                    while (i < pArea->m_aGameObjects.num)
                     {
-                        do
+                        OBJECT_ID oidObject =
+                            pArea->m_aGameObjects[i];
+                        i++;
+                        pObjectArray->GetGameObject(oidObject,
+                                                    &pGameObject);
+                        if (pGameObject != NULL)
                         {
-                            OBJECT_ID oidObject =
-                                pArea->m_aGameObjects[i];
-                            i++;
-                            pObjectArray->GetGameObject(oidObject,
-                                                        &pGameObject);
-                            if (pGameObject != NULL)
+                            if (pGameObject->AsSWSCreature() != NULL)
                             {
-                                if (pGameObject->AsSWSCreature() != NULL)
-                                {
-                                    pGameObject->AsSWSCreature()
-                                        ->OnEndDialog(pDialogObject);
-                                }
-                                else if (pGameObject->AsSWSPlaceable() != NULL)
-                                {
-                                    pGameObject->AsSWSPlaceable()->OnEndDialog(
-                                        pDialogObject);
-                                }
+                                pGameObject->AsSWSCreature()
+                                    ->OnEndDialog(pDialogObject);
                             }
-                        } while (i < pArea->m_aGameObjects.num);
+                            else if (pGameObject->AsSWSPlaceable() != NULL)
+                            {
+                                pGameObject->AsSWSPlaceable()->OnEndDialog(
+                                    pDialogObject);
+                            }
+                        }
                     }
                 }
                 else

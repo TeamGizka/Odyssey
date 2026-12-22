@@ -344,16 +344,13 @@ int Parse(char* sText, unsigned int* pValues)
 
     nCount = 0;
     sscanf(sText, "%d", &nCount);
-    if (nCount > 0)
+    i = 0;
+    while (i < nCount)
     {
-        i = 0;
-        do
-        {
-            sLine = AurResGetNextLine();
-            sscanf(sLine, "%d", pValues);
-            i++;
-            pValues++;
-        } while (i < nCount);
+        sLine = AurResGetNextLine();
+        sscanf(sLine, "%d", pValues);
+        i++;
+        pValues++;
     }
 
     return nCount;

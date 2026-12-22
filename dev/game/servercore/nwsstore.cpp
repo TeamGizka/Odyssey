@@ -118,21 +118,16 @@ BOOL CSWSStore::SaveStore(CResGFF* pRes, CResStruct* pStruct)
     CResList cItemList;
     pRes->AddList(&cItemList, pStruct, "ItemList");
     CItemRepository* pRepository = m_pItemRepository;
-    unsigned long nIndex = 0;
-    if (nIndex < (unsigned long)pRepository->m_lstItems.num)
+    for (unsigned long nIndex = 0; nIndex < (unsigned long)pRepository->m_lstItems.num; nIndex++)
     {
-        do
-        {
-            CSWSItem* pItem = pRepository->ItemListGetItem(nIndex);
-            CResStruct cItemStruct;
-            pRes->AddListElement(&cItemStruct, &cItemList, nIndex);
-            pRes->WriteFieldDWORD(&cItemStruct, pItem->GetId(), "ObjectId");
-            pRes->WriteFieldBYTE(&cItemStruct, pItem->m_bInfinite != 0,
-                                 "Infinite");
-            pItem->SaveItem(pRes, &cItemStruct);
-            pRepository = m_pItemRepository;
-            nIndex++;
-        } while (nIndex < (unsigned long)pRepository->m_lstItems.num);
+        CSWSItem* pItem = pRepository->ItemListGetItem(nIndex);
+        CResStruct cItemStruct;
+        pRes->AddListElement(&cItemStruct, &cItemList, nIndex);
+        pRes->WriteFieldDWORD(&cItemStruct, pItem->GetId(), "ObjectId");
+        pRes->WriteFieldBYTE(&cItemStruct, pItem->m_bInfinite != 0,
+                             "Infinite");
+        pItem->SaveItem(pRes, &cItemStruct);
+        pRepository = m_pItemRepository;
     }
 
     pRes->WriteFieldFLOAT(pStruct, m_vPosition.m_fX, "XPosition");
