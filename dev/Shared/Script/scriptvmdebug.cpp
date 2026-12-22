@@ -821,7 +821,7 @@ void CVirtualMachineDebuggerInstance::SendCallStackWindowUpdateCommands()
         m_pDebugOutputMessageBuffer[10] = (char)((nLength >> 16) & 0xff);
         m_pDebugOutputMessageBuffer[11] = (char)((nLength >> 8) & 0xff);
         m_pDebugOutputMessageBuffer[12] = (char)(nLength & 0xff);
-        memcpy(&m_pDebugOutputMessageBuffer[13], sCallStackView.ToUTF8().c_str(), nLength);
+        memcpy(&m_pDebugOutputMessageBuffer[13], sCallStackView.ToAnsi().c_str(), nLength);
         m_pDebugOutputMessageBuffer[13 + nLength] = 'e';
         m_nDebugOutputMessageSize = nLength + 14;
         GetVMachine()->m_pCmdImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer, m_nDebugOutputMessageSize);
@@ -883,7 +883,7 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowEntry(ECString* psLineNumbe
     m_pDebugOutputMessageBuffer[5] = (char)((nLength >> 16) & 0xff);
     m_pDebugOutputMessageBuffer[6] = (char)((nLength >> 8) & 0xff);
     m_pDebugOutputMessageBuffer[7] = (char)(nLength & 0xff);
-    memcpy(&m_pDebugOutputMessageBuffer[8], psLineNumber->ToUTF8().c_str(), nLength);
+    memcpy(&m_pDebugOutputMessageBuffer[8], psLineNumber->ToAnsi().c_str(), nLength);
     nSize += nLength + 5;
 
     m_pDebugOutputMessageBuffer[nSize] = 'i';
@@ -893,7 +893,7 @@ void CVirtualMachineDebuggerInstance::SendWatchWindowEntry(ECString* psLineNumbe
     m_pDebugOutputMessageBuffer[nSize + 4] = (char)(nExpandState & 0xff);
     nSize += 5;
 
-    std::string sVariableValue = psVariableValue->ToUTF8();
+    std::string sVariableValue = psVariableValue->ToAnsi();
     nLength = (int)sVariableValue.length();
     m_pDebugOutputMessageBuffer[nSize] = 's';
     m_pDebugOutputMessageBuffer[nSize + 1] = (char)((nLength & 0xff000000) >> 24);
@@ -1192,7 +1192,7 @@ void CVirtualMachineDebuggerInstance::SendLabelsAndKeywords()
             m_pDebugOutputMessageBuffer[5] = (char)((nLength >> 16) & 0xff);
             m_pDebugOutputMessageBuffer[6] = (char)((nLength >> 8) & 0xff);
             m_pDebugOutputMessageBuffer[7] = (char)(nLength & 0xff);
-            memcpy(&m_pDebugOutputMessageBuffer[8], sStructureName.ToUTF8().c_str(), nLength);
+            memcpy(&m_pDebugOutputMessageBuffer[8], sStructureName.ToAnsi().c_str(), nLength);
             m_pDebugOutputMessageBuffer[8 + nLength] = 'e';
             m_nDebugOutputMessageSize = 9 + nLength;
             GetVMachine()->m_pCmdImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,
@@ -1252,7 +1252,7 @@ void CVirtualMachineDebuggerInstance::SendLabelsAndKeywords()
         m_pDebugOutputMessageBuffer[5] = (char)((nLength >> 16) & 0xff);
         m_pDebugOutputMessageBuffer[6] = (char)((nLength >> 8) & 0xff);
         m_pDebugOutputMessageBuffer[7] = (char)(nLength & 0xff);
-        memcpy(&m_pDebugOutputMessageBuffer[8], sLabelName.ToUTF8().c_str(), nLength);
+        memcpy(&m_pDebugOutputMessageBuffer[8], sLabelName.ToAnsi().c_str(), nLength);
         m_pDebugOutputMessageBuffer[8 + nLength] = 'e';
         m_nDebugOutputMessageSize = 9 + nLength;
         GetVMachine()->m_pCmdImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer, m_nDebugOutputMessageSize);
@@ -1477,7 +1477,7 @@ BOOL CVirtualMachineDebuggerInstance::ParseAndExecuteMessage(int* pnSize)
                     m_pDebugOutputMessageBuffer[5] = (char)((nLength >> 16) & 0xff);
                     m_pDebugOutputMessageBuffer[6] = (char)((nLength >> 8) & 0xff);
                     m_pDebugOutputMessageBuffer[7] = (char)(nLength & 0xff);
-                    memcpy(&m_pDebugOutputMessageBuffer[8], sLineNumber.ToUTF8().c_str(), nLength);
+                    memcpy(&m_pDebugOutputMessageBuffer[8], sLineNumber.ToAnsi().c_str(), nLength);
                     m_pDebugOutputMessageBuffer[8 + nLength] = 'e';
                     m_nDebugOutputMessageSize = 9 + nLength;
                     GetVMachine()->m_pCmdImplementer->DebugGUISendMessageTo(m_pDebugOutputMessageBuffer,

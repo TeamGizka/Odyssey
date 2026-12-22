@@ -567,10 +567,10 @@ int CVirtualMachineArray::GetSize()
         return GetIntegerArray()->size();
     case VM_STACK_FLOAT_ARRAY:
         return GetFloatArray()->size();
-    case VM_STACK_STRING_ARRAY:
-        return GetStringArray()->size();
     case VM_STACK_OBJECT_ARRAY:
         return GetObjectArray()->size();
+    case VM_STACK_STRING_ARRAY:
+        return GetStringArray()->size();
     case VM_STACK_RESOURCE_ARRAY:
         return GetResourceArray()->size();
     case VM_STACK_ENGINE_STRUCTURE_ARRAY_FIRST:
@@ -930,7 +930,7 @@ void CVirtualMachineCache::PrecacheFile(const ECString& sFileName)
 {
     ECString sFile;
     sFile.Format(L"%ls%ls", sFileName.c_str(), m_sFileExtension.c_str());
-    ResourceProxy cResource = WorldDatabase::DemandResource(sFile);
+    ResourceProxy cResource = WorldDatabase::RequestResource(sFile, WorldDatabase::s_nHighPriority);
     if (cResource.m_pResource != NULL)
     {
         m_aFiles.Add(cResource);
