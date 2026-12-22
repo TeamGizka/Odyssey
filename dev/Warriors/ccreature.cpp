@@ -9638,6 +9638,8 @@ void CCreature::LookAtNearestObject()
     CObjectId oidNearest;
     CObjectId oidObject;
     Vector vPosition;
+    Vector vDelta;
+    float fDistance;
 
     if (GetDead())
     {
@@ -9645,8 +9647,8 @@ void CCreature::LookAtNearestObject()
         return;
     }
 
-    vPosition = m_cPositional.m_vPosition;
     float fNearest = LOOKAT_OBJECT_DISTANCE_SQUARED;
+    vPosition = m_cPositional.m_vPosition;
     if (m_nCombatState)
     {
         if (GetMainCombatTarget() != CObjectId::INVALID_OID || GetBackgroundCombatTarget() != CObjectId::INVALID_OID)
@@ -9655,15 +9657,14 @@ void CCreature::LookAtNearestObject()
         }
     }
 
-    if (m_oidSelf.m_nId != g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId)
+    if (GetId() != g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId())
     {
-        oidObject.m_nId = g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId;
+        oidObject = g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId();
         CGameObject* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
         if (pPlayer)
         {
-            Vector vDelta;
             vDelta = vPosition - pPlayer->GetCGameObject_Positional()->m_vPosition;
-            float fDistance = vDelta * vDelta;
+            fDistance = vDelta * vDelta;
             if (fDistance < LOOKAT_OBJECT_DISTANCE_SQUARED && IsTargetInYawRange(pPlayer, FALSE))
             {
                 fNearest = fDistance;
@@ -9672,7 +9673,7 @@ void CCreature::LookAtNearestObject()
         }
     }
 
-    if (m_oidSelf.m_nId == g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf.m_nId)
+    if (GetId() == g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId())
     {
         oidObject = g_pAppBase->GetCampaign()->GetActiveArea()->GetNearest(vPosition, OBJECT_TYPE_CREATURE, LOOKAT_OBJECT_RANGE, 0);
     }
@@ -9684,9 +9685,8 @@ void CCreature::LookAtNearestObject()
     CGameObject* pCreature = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pCreature && !pCreature->AsCCreature()->GetDead())
     {
-        Vector vDelta;
         vDelta = vPosition - pCreature->GetCGameObject_Positional()->m_vPosition;
-        float fDistance = vDelta * vDelta;
+        fDistance = vDelta * vDelta;
         if (fDistance < fNearest && IsTargetInYawRange(pCreature, FALSE))
         {
             fNearest = fDistance;
@@ -9698,9 +9698,9 @@ void CCreature::LookAtNearestObject()
     CGameObject* pPlaceable = g_pAppBase->GetCampaign()->GetGameObject(oidObject);
     if (pPlaceable)
     {
-        Vector vDelta;
         vDelta = vPosition - pPlaceable->GetCGameObject_Positional()->m_vPosition;
-        if (vDelta.m_fZ * vDelta.m_fZ + vDelta.m_fY * vDelta.m_fY + vDelta.m_fX * vDelta.m_fX < fNearest && IsTargetInYawRange(pPlaceable, FALSE))
+        fDistance = vDelta * vDelta;
+        if (fDistance < fNearest && IsTargetInYawRange(pPlaceable, FALSE))
         {
             oidNearest = oidObject;
         }
@@ -9711,9 +9711,9 @@ void CCreature::LookAtNearestObject()
         LookAt(oidNearest.m_nId, LOOKAT_OBJECT_RANGE, FALSE);
         return;
     }
-
-
-    if (GetCurrentAnimation() >= 0 && g_pRules->m_cAnimations.GetNoLookAt(GetCurrentAnimation(), NULL))
+    CAnimation* pAnimation = g_pAppBase->m_pAnimationSystem->GetCurrentAnimation(this);
+    int nAnimation = pAnimation ? pAnimation->m_nAnimation : m_cAnimationController.m_nCurrentAnimation;
+    if (nAnimation >= 0 && g_pRules->m_cAnimations.GetNoLookAt(nAnimation, NULL))
     {
         LookAt(CObjectId::INVALID_OID.m_nId, 0.0f, FALSE);
     }
@@ -10790,78 +10790,81 @@ int CCreature::ApplyEffect(CGameEffect* pEffect, int bLoadingGame, int bInitialA
         delete pEffect;
         return FALSE;
     }
-    if (pEffect->m_n2DAEffect > 0)
+    else
     {
-        if (m_pCombatAI->m_bBossEffects)
+        if (pEffect->m_n2DAEffect > 0)
         {
-            int nBossEffect = 0;
-            C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(pEffect->m_n2DAEffect);
-            if (pTable)
+            if (m_pCombatAI->m_bBossEffects)
             {
-                pTable->GetINTEntry(pEffect->m_nRowIndex, "BossEffect", &nBossEffect);
-            }
-            if (nBossEffect != 0)
-            {
-                int nParameter = 0;
-                pTable->GetINTEntry(pEffect->m_nRowIndex, "BossEffectParam", &nParameter);
-                float fDuration = 0.0f;
-                pTable->GetFLOATEntry(pEffect->m_nRowIndex, "BossEffectDuration", &fDuration);
-                int bFeedback = 0;
-                pTable->GetINTEntry(pEffect->m_nRowIndex, "BossEffectFeedback", &bFeedback);
-                if (bFeedback && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 && !GetIsStunnedOrKnockedDown())
+                int nBossEffect = 0;
+                C2DA* pTable = g_pRules->m_p2DArrays->Get2DA(pEffect->m_n2DAEffect);
+                if (pTable)
                 {
-                    int nCrust = CRUST_BOSS_RESIST;
-                    if (IsLarge())
+                    pTable->GetINTEntry(pEffect->m_nRowIndex, "BossEffect", &nBossEffect);
+                }
+                if (nBossEffect > 0)
+                {
+                    int nParameter = 0;
+                    pTable->GetINTEntry(pEffect->m_nRowIndex, "BossEffectParam", &nParameter);
+                    float fDuration = 0.0f;
+                    pTable->GetFLOATEntry(pEffect->m_nRowIndex, "BossEffectDuration", &fDuration);
+                    int bFeedback = 0;
+                    pTable->GetINTEntry(pEffect->m_nRowIndex, "BossEffectFeedback", &bFeedback);
+                    if (bFeedback && g_pAppBase->GetCampaign()->m_nHexGridSize <= 0 && !GetIsStunnedOrKnockedDown())
                     {
-                        nCrust = CRUST_BOSS_RESIST_LARGE;
+                        int nCrust = CRUST_BOSS_RESIST;
+                        if (IsLarge())
+                        {
+                            nCrust = CRUST_BOSS_RESIST_LARGE;
+                        }
+                        CCrustEffect::Create(nCrust, m_oidSelf, EFFECT_LOD_HIGH, -1, TRUE, FALSE, TRUE);
+                        CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_BOSS_RESIST, STRREF_BOSS_RESIST);
                     }
-                    CCrustEffect::Create(nCrust, m_oidSelf, EFFECT_LOD_HIGH, -1, TRUE, FALSE, TRUE);
-                    CFloatyManager().CreateFloatyTextFireAndForget(this, FLOATY_TYPE_BOSS_RESIST, STRREF_BOSS_RESIST);
+                    CGameEffect* pBossEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nBossEffect, nParameter);
+                    pBossEffect->SetCreator(pEffect->GetCreator());
+                    pBossEffect->m_nSpellId = pEffect->m_nSpellId;
+                    pBossEffect->m_fDuration = fDuration;
+                    pBossEffect->SetObjectID(1, pEffect->GetObjectID(1));
+                    delete pEffect;
+                    return ApplyEffect(pBossEffect, bLoadingGame, bInitialApplication);
                 }
-                CGameEffect* pBossEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nBossEffect, nParameter);
-                pBossEffect->SetCreator(pEffect->GetCreator());
-                pBossEffect->m_nSpellId = pEffect->m_nSpellId;
-                pBossEffect->m_fDuration = fDuration;
-                pBossEffect->SetObjectID(1, pEffect->GetObjectID(1));
-                delete pEffect;
-                return ApplyEffect(pBossEffect, bLoadingGame, bInitialApplication);
-            }
-            else if (nBossEffect == -1)
-            {
-                delete pEffect;
-                return FALSE;
-            }
-        }
-        if (pEffect->IsTemporaryDuration())
-        {
-            int nType = pEffect->m_nType;
-            int nRowIndex = pEffect->m_nRowIndex;
-            BOOL bShortDuration = AsCPlayerCreature() || m_pCombatAI->m_bBossEffects;
-            CGameEffect* pExisting = m_cEffects.FindEffect(nType, nRowIndex);
-            if (pExisting && pExisting->m_fDuration > 0.0f)
-            {
-                pExisting->AddToExpiryTime(pEffect->m_fDuration, bShortDuration);
-                int nReserved = 0;
-                BOOL bUnblockable = (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL) || pEffect->m_bScripted;
-                BOOL bResisted = (unsigned int)pEffect->m_nEffectiveDamage < (unsigned int)GetEffectResistance(pEffect->m_nSpellId, bUnblockable, pEffect->m_oidCreator.m_nId, nReserved);
-                if (bUnblockable && !bResisted && m_cStatusList.HasStatus(STATUS_BLOCKING))
+                else if (nBossEffect == -1)
                 {
-                    BreakBlock();
+                    delete pEffect;
+                    return FALSE;
                 }
-                delete pEffect;
-                return TRUE;
             }
-            if (bShortDuration && pEffect->m_fDuration > MAX_EFFECT_DURATION_PLAYER)
+            if (pEffect->IsTemporaryDuration())
             {
-                pEffect->m_fDuration = MAX_EFFECT_DURATION_PLAYER;
-            }
-            else if (pEffect->m_fDuration > MAX_EFFECT_DURATION)
-            {
-                pEffect->m_fDuration = MAX_EFFECT_DURATION;
+                int nType = pEffect->m_nType;
+                int nRowIndex = pEffect->m_nRowIndex;
+                BOOL bShortDuration = AsCPlayerCreature() || m_pCombatAI->m_bBossEffects;
+                CGameEffect* pExisting = m_cEffects.FindEffect(nType, nRowIndex);
+                if (pExisting && pExisting->m_fDuration > 0.0f)
+                {
+                    pExisting->AddToExpiryTime(pEffect->m_fDuration, bShortDuration);
+                    int nReserved = 0;
+                    BOOL bUnblockable = (pEffect->m_nSubType & CGameEffect::SUBTYPE_MAGICAL) || pEffect->m_bScripted;
+                    BOOL bResisted = (unsigned int)pEffect->m_nEffectiveDamage < (unsigned int)GetEffectResistance(pEffect->m_nSpellId, bUnblockable, pEffect->m_oidCreator.GetId(), nReserved);
+                    if (bUnblockable && !bResisted && m_cStatusList.HasStatus(STATUS_BLOCKING))
+                    {
+                        BreakBlock();
+                    }
+                    delete pEffect;
+                    return TRUE;
+                }
+                if (bShortDuration && pEffect->m_fDuration > MAX_EFFECT_DURATION_PLAYER)
+                {
+                    pEffect->m_fDuration = MAX_EFFECT_DURATION_PLAYER;
+                }
+                else if (pEffect->m_fDuration > MAX_EFFECT_DURATION)
+                {
+                    pEffect->m_fDuration = MAX_EFFECT_DURATION;
+                }
             }
         }
+        return m_cEffects.ApplyEffect(pEffect, bLoadingGame, bInitialApplication);
     }
-    return m_cEffects.ApplyEffect(pEffect, bLoadingGame, bInitialApplication);
 }
 
 // PC 0x004C7AC0
@@ -12303,9 +12306,6 @@ void CCreature::IlluminationRestore()
     m_vIlluminationColor = Vector(0.0f, 0.0f, 0.0f);
 }
 
-//
-//
-//
 //
 //
 //
