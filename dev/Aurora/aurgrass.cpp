@@ -66,9 +66,9 @@ void CAurTriangleBin::DestroyGrassPolys()
     {
         delete[] m_pVertices;
         m_pVertices = 0;
-        D3DRender::DeletePool(m_nVertexPool);
+        D3DRender::DeletePool(GetVertexPool());
         m_nVertexPool = (unsigned long)-1;
-        D3DRender::DeletePool(m_nTexturePool);
+        D3DRender::DeletePool(GetTexturePool());
         m_nTexturePool = (unsigned long)-1;
         m_nFlags &= ~GRASS_POLYS_BUILT;
     }

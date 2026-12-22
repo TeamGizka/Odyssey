@@ -95,6 +95,9 @@ public:
     unsigned long m_nTexturePool;
     Vector* m_pVertices;
 
+    unsigned long GetVertexPool() { return m_nVertexPool; }
+    unsigned long GetTexturePool() { return m_nTexturePool; }
+
     static float m_fNearRadiusSquared;
     static float m_fFarRadiusSquared;
 
