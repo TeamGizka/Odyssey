@@ -133,6 +133,7 @@ public:
     float m_afStateProbabilities[6];        // +72
     int m_abAvoidCombatState[6];            // +96
     int m_nReserved120;                     // +120, not named yet
+    int GetRecoveryTime() const { return m_nReserved120; }  // name inferred: the 2DA column RecoveryTime it is read from
     int m_nAggressiveness;                  // +124
     CCombatAIQueue* m_pCombatQueue;         // +128
     CCombatAIQueue* GetCombatQueue() const { return m_pCombatQueue; }

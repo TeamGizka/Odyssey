@@ -1065,7 +1065,7 @@ void CCombatAnimation::NotifyAnimationDone(char* szAnimation, int bTransition)
                     {
                         FinishStyleSwitchAnimations(m_nNewStyle, m_nNewStyleLevel);
                     }
-                    m_pCreature->m_nCombatRound = m_pCreature->GetCombatAI()->m_nReserved120;
+                    m_pCreature->m_nCombatRound = m_pCreature->GetCombatAI()->GetRecoveryTime();
                 }
                 break;
             case COMBAT_ANIM_TYPE_KNOCKDOWN:
