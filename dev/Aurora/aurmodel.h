@@ -1508,6 +1508,7 @@ public:
 
     void SetScene(Scene* pScene, int nBucket, int nFlags);
     void BillBoard(Camera* pCamera);
+    void ProcessGob();
     bool IsInCutscene();
     void SetMotionTrail(int bEnable);
     bool IsSelector();

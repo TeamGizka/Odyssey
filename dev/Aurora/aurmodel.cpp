@@ -2874,20 +2874,25 @@ void Gob::CalculateLOD()
         m_fLODAlpha = (characterfadefar - fDistance) / (characterfadefar - characterfadenear);
     }
 }
+// Mac 0x1001CC7A8 (expanded in its only PC caller)
+void Gob::ProcessGob()
+{
+    if (TreeHasTransparency(m_pRootPart))
+    {
+        SetObjectFlags(GOB_FLAG_TRANSPARENT);
+    }
+    else
+    {
+        ClearObjectFlags(GOB_FLAG_TRANSPARENT);
+    }
+    ClearObjectFlags(GOB_FLAG_PROCESS);
+}
 // PC 0x005AAE70
 void Gob::ISRDoPreRendering(Scene* pScene, float fDistance)
 {
     if (GetObjectFlags(GOB_FLAG_PROCESS))
     {
-        if (TreeHasTransparency(m_pRootPart))
-        {
-            SetObjectFlags(GOB_FLAG_TRANSPARENT);
-        }
-        else
-        {
-            ClearObjectFlags(GOB_FLAG_TRANSPARENT);
-        }
-        ClearObjectFlags(GOB_FLAG_PROCESS);
+        ProcessGob();
     }
     if (m_pPartGob != 0 && m_pPartGob->m_pNode->AsMdlNodeGob()->m_bBillBoardGob)
     {
