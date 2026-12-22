@@ -1414,7 +1414,6 @@ int CEffectListHandler::OnApplyEffectMultipleEffect(CGameObject* pObject, CGameE
     BOOL bShowFloaty = CFloatyManager().ResolveFloatyDisplayed(pEffect->m_oidCreator, pCreature->GetId()) || pCreature->GetIsSelectedHenchman();
     BOOL bTimed = FALSE;
     pMultipleEffects->GetINTEntry(nRow, "FloatyStrRef", &nFloatyStrRef);
-    float fOverrideDuration = 0.0f;
     if (bShowFloaty)
     {
         if (nFloatyStrRef <= 0)
@@ -1445,6 +1444,7 @@ int CEffectListHandler::OnApplyEffectMultipleEffect(CGameObject* pObject, CGameE
         {
             pMultipleEffects->GetINTEntry(nRow, nColumn, &nParameter);
             CGameEffect* pNewEffect = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, nParameter);
+            float fOverrideDuration;
             pMultipleEffects->GetFLOATEntry(nRow, nColumn + 1, &fOverrideDuration);
             if (fOverrideDuration > 0.0f)
             {
