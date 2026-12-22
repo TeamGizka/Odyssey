@@ -143,8 +143,12 @@ void PartCloth::PushPrimitives()
                                                                     nStride * pNode->m_nVertexCount, D3DLOCK_NOOVERWRITE);
     for (int i = 0; i < pNode->m_nVertexCount; ++i)
     {
-        *(Vector*)(pVertices + pNode->m_nPositionOffset + i * nStride) = m_pPositions[i];
-        *(Vector*)(pVertices + pNode->m_nNormalOffset + i * nStride) = m_pNormals[i];
+        Vector* pPosition = &m_pPositions[i];
+        Vector* pNormal = &m_pNormals[i];
+        Vector* pVertexPosition = (Vector*)(pVertices + pNode->m_nPositionOffset + i * nStride);
+        *pVertexPosition = *pPosition;
+        Vector* pVertexNormal = (Vector*)(pVertices + pNode->m_nNormalOffset + i * nStride);
+        *pVertexNormal = *pNormal;
     }
     D3DRender::UnlockPool(m_nVertexPool);
     SetupVertexArrays();
@@ -1581,21 +1585,23 @@ void PartTriMesh::DrawNormals()
 {
     MdlNodeTriMesh* pNode = m_pNode->AsMdlNodeTriMesh();
     unsigned long nPool;
-    nPool = D3DRender::RequestPool(0, 32 * pNode->m_nVertexCount, 66, 17, &nPool);
+    int nSize = 32 * pNode->m_nVertexCount;
+    nPool = D3DRender::RequestPool(0, nSize, 66, 17, &nPool);
     RenderVertexVC* pVertices = (RenderVertexVC*)D3DRender::LockPool(nPool, 0, 0, 0x2000);
-    unsigned char* pData =
-        (unsigned char*)D3DRender::LockPool(m_pNode->m_pModel->AsModel()->m_nVertexPool, 0, 0, 16);
+    Model* pModel = m_pNode->m_pModel->AsModel();
+    unsigned char* pData = (unsigned char*)D3DRender::LockPool(pModel->m_nVertexPool, 0, 0, 16);
     for (int nVertex = 0; nVertex < pNode->m_nVertexCount; nVertex++)
     {
-        int nOffset = nVertex * pNode->m_nVertexStride + pNode->m_nVertexOffset;
-        Vector vPosition = *(Vector*)(pData + (pNode->m_nPositionOffset + nOffset));
-        Vector vNormal = *(Vector*)(pData + (pNode->m_nNormalOffset + nOffset));
+        Vector vPosition =
+            *(Vector*)(pData + pNode->m_nPositionOffset + nVertex * pNode->m_nVertexStride + pNode->m_nVertexOffset);
+        Vector vNormal =
+            *(Vector*)(pData + pNode->m_nNormalOffset + nVertex * pNode->m_nVertexStride + pNode->m_nVertexOffset);
         Vector vEnd = vPosition + vNormal;
         RenderVertexVC* pLine = &pVertices[nVertex * 2];
-        *(Vector*)pLine[0].position = vPosition;
-        *(Vector*)pLine[1].position = vEnd;
         pLine[0].color = 0xFFFF0000;
         pLine[1].color = 0xFFFFFFFF;
+        *(Vector*)pLine[0].position = vPosition;
+        *(Vector*)pLine[1].position = vEnd;
     }
     D3DRender::UnlockPool(m_pNode->m_pModel->AsModel()->m_nVertexPool);
     D3DRender::UnlockPool(nPool);

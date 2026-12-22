@@ -3784,7 +3784,7 @@ void Gob::ProcessDanglyBones()
         PartDanglyBone* pDanglyBone = lDanglyBones[i];
         MdlNodeDanglyBone* pNode = pDanglyBone->m_pNode->AsMdlNodeDanglyBone();
         if (!pNode)
-            break;
+            return;
         for (int j = 0; j < pNode->m_lCollisionVolumes.m_nCount; j++)
         {
             char* sName = pNode->m_lCollisionVolumes[j].m_sName;

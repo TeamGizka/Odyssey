@@ -2044,9 +2044,6 @@ CGuiListBox::CGuiListBox()
 {
     m_bHilightOnOver = FALSE;
     m_nSelectedItem = -1;
-    m_nSelectSound = -1;
-    m_fAutoScrollRepeat = 0.2f;
-    m_fAutoScrollDelay = 0.2f;
     m_nScrollPosition = 1;
     m_fScrollStep = 1.0f;
     m_nPadding = 0;
@@ -2065,7 +2062,10 @@ CGuiListBox::CGuiListBox()
     m_bActivateSelection = TRUE;
     m_bMouseScrolling = FALSE;
     m_bMouseSelecting = FALSE;
+    m_nSelectSound = -1;
+    m_fAutoScrollRepeat = 0.2f;
     m_fAutoScrollTime = -1.0f;
+    m_fAutoScrollDelay = 0.2f;
     m_fAutoScrollStartSpeed = 1.0f;
     m_fAutoScrollSpeed = 1.0f;
     m_fAutoScrollMaxSpeed = 1.0f;
