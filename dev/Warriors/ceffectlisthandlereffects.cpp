@@ -2343,8 +2343,8 @@ int CEffectListHandler::OnApplyEffectKnockback(CGameObject* pObject, CGameEffect
                         else if (nGetUpAnimation != -1)
                         {
                             pInfo->m_nGetUpAnimation = nGetUpAnimation;
-                            pInfo->m_nDirection = nDirection;
                             pInfo->m_nGetUpType = nGetUpType;
+                            pInfo->m_nDirection = nDirection;
                         }
                         else
                         {
