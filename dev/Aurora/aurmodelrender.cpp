@@ -1840,19 +1840,19 @@ void PartSkin::Project(const Vector& vPoint, float fDistance, const Plane& cPlan
             qRotation = qRotation * -pParent->m_qOrientation;
         }
 
+        Matrix mBone;
         for (int i = 0; i < pNode->m_nBoneMap; i++)
         {
             int nBone = pNode->m_pnBoneMap[i];
             if (nBone != -1)
             {
                 Vector vBone = vTranslation + qRotation * (g_tbones[i] + g_qbones[i] * pNode->m_lstTBoneRefInv[i]);
-                Quaternion qBone;
-                qBone = qRotation * (g_qbones[i] * pNode->m_lstQBoneRefInv[i]);
-                Matrix mBone = qBone.getmatrix();
+                Quaternion qBone = qRotation * (g_qbones[i] * pNode->m_lstQBoneRefInv[i]);
+                mBone = qBone.getmatrix();
                 int nConstant = VertexProgram::GetStartingConstantForBone(nBone);
-                g_vbones[nConstant] = _mm_setr_ps(mBone.m_vFirst.m_fX, mBone.m_vSecond.m_fX, mBone.m_vThird.m_fX, vBone.m_fX);
-                g_vbones[nConstant + 1] = _mm_setr_ps(mBone.m_vFirst.m_fY, mBone.m_vSecond.m_fY, mBone.m_vThird.m_fY, vBone.m_fY);
-                g_vbones[nConstant + 2] = _mm_setr_ps(mBone.m_vFirst.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vThird.m_fZ, vBone.m_fZ);
+                g_vbones[nConstant] = _mm_set_ps(vBone.m_fX, mBone.m_vThird.m_fX, mBone.m_vSecond.m_fX, mBone.m_vFirst.m_fX);
+                g_vbones[++nConstant] = _mm_set_ps(vBone.m_fY, mBone.m_vThird.m_fY, mBone.m_vSecond.m_fY, mBone.m_vFirst.m_fY);
+                g_vbones[++nConstant] = _mm_set_ps(vBone.m_fZ, mBone.m_vThird.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vFirst.m_fZ);
             }
         }
         D3DRender::cm_lpd3dDevice->SetVertexShaderConstantF(SKIN_BONE_FIRST_REGISTER, (float*)g_vbones,

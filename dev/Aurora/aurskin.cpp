@@ -385,9 +385,9 @@ void RenderSkinnedVP(PartSkin* pPart)
             Quaternion qBone = qRotation * (qbones[i] * pNode->m_lstQBoneRefInv[i]);
             Matrix mBone = qBone.getmatrix();
             int nConstant = VertexProgram::GetStartingConstantForBone(nBone);
-            g_vbones[nConstant] = _mm_setr_ps(mBone.m_vFirst.m_fX, mBone.m_vSecond.m_fX, mBone.m_vThird.m_fX, vBone.m_fX);
-            g_vbones[nConstant + 1] = _mm_setr_ps(mBone.m_vFirst.m_fY, mBone.m_vSecond.m_fY, mBone.m_vThird.m_fY, vBone.m_fY);
-            g_vbones[nConstant + 2] = _mm_setr_ps(mBone.m_vFirst.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vThird.m_fZ, vBone.m_fZ);
+            g_vbones[nConstant] = _mm_set_ps(vBone.m_fX, mBone.m_vThird.m_fX, mBone.m_vSecond.m_fX, mBone.m_vFirst.m_fX);
+            g_vbones[++nConstant] = _mm_set_ps(vBone.m_fY, mBone.m_vThird.m_fY, mBone.m_vSecond.m_fY, mBone.m_vFirst.m_fY);
+            g_vbones[++nConstant] = _mm_set_ps(vBone.m_fZ, mBone.m_vThird.m_fZ, mBone.m_vSecond.m_fZ, mBone.m_vFirst.m_fZ);
         }
     }
 
