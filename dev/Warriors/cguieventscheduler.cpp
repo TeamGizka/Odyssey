@@ -181,7 +181,8 @@ void CGuiEventScheduler::AddEventMove(const CGuiExtent& cFrom, const CGuiExtent&
             float fStepWidth = nDeltaWidth / (float)nSteps;
             float fStepHeight = nDeltaHeight / (float)nSteps;
             int nStep = 1;
-            for (float fTime = fStart; fTime < fEnd; fTime += fStepTime)
+
+            for (float fTime = fStart; fTime < fEnd; fTime += fStepTime, nStep++)
             {
                 CGuiEventScheduleMoveData* pMove = new CGuiEventScheduleMoveData;
                 pMove->m_cExtent.m_nLeft = cStart.m_nLeft + (int)(fStepLeft * nStep);
@@ -190,7 +191,6 @@ void CGuiEventScheduler::AddEventMove(const CGuiExtent& cFrom, const CGuiExtent&
                 pMove->m_cExtent.m_nHeight = cStart.m_nHeight + (int)(fStepHeight * nStep);
                 pMove->m_fTime = fTime;
                 m_lMoveEvents.Add(pMove);
-                nStep++;
             }
         }
     }
