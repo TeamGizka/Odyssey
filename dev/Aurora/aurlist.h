@@ -334,9 +334,10 @@ template <class T> void TightList<T>::Remove(const T& item)
 
 template <class T> void TightList<T>::DelIndex(int nIndex)
 {
-    for (int i = nIndex; i < m_nCount - 1; i++)
+    while (nIndex < m_nCount - 1)
     {
-        m_pList[i] = m_pList[i + 1];
+        m_pList[nIndex] = m_pList[nIndex + 1];
+        nIndex++;
     }
     allocate(m_nCount - 1);
 }
