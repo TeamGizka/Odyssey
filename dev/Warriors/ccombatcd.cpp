@@ -361,7 +361,6 @@ void CCombatCD::AddPlayerCreatureToList(CObjectId oidAttacker, int nAnimation, i
         }
     }
 }
-
 // PC 0x00444FF0
 void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned int nTargets, CObjectId* pTargets, int nAnimation, int nMove, unsigned int nStyle, unsigned char nStyleLevel)
 {
@@ -372,22 +371,23 @@ void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned int nTargets, C
             CObjectId oidTarget(pTargets[i].m_nId);
             if (CGameObject::SameCombatArea(oidAttacker, oidTarget))
             {
-                unsigned int nElement;
-                for (nElement = 0; nElement < COMBATCD_PLAYER_ENTRIES; nElement++)
+                BOOL bAdded = FALSE;
+                for (unsigned int nElement = 0; nElement < COMBATCD_PLAYER_ENTRIES; nElement++)
                 {
                     if (m_aPlayerElements[nElement].m_oidAttacker == CObjectId::INVALID_ID && m_aPlayerElements[nElement].m_oidTarget == CObjectId::INVALID_ID && oidAttacker != oidTarget)
                     {
                         m_aPlayerElements[nElement].m_oidAttacker.m_nId = oidAttacker.m_nId;
                         m_aPlayerElements[nElement].m_oidTarget.m_nId = oidTarget.m_nId;
-                        m_aPlayerElements[nElement].m_nMove = nMove;
                         m_aPlayerElements[nElement].m_nAnimation = nAnimation;
+                        m_aPlayerElements[nElement].m_nMove = nMove;
                         m_aPlayerElements[nElement].m_nStyle = nStyle;
                         m_aPlayerElements[nElement].m_nStyleLevel = nStyleLevel;
                         s_bPlayerCollisionPending = TRUE;
+                        bAdded = TRUE;
                         break;
                     }
                 }
-                if (nElement >= COMBATCD_PLAYER_ENTRIES)
+                if (!bAdded)
                 {
                     g_pExoBase->m_pExoDebug->m_sLogDirectory.DummyFormat("Player collision queue is full. Add more slots.\n");
                     EXOWARNING(FALSE, "Player collision queue is full. Add more slots.");
@@ -403,24 +403,25 @@ void CCombatCD::AddTargetsToList(CObjectId oidAttacker, unsigned int nTargets, C
             CObjectId oidTarget(pTargets[i].m_nId);
             if (CGameObject::SameCombatArea(oidAttacker, oidTarget))
             {
-                unsigned int nElement;
-                for (nElement = 0; nElement < COMBATCD_OTHER_ENTRIES; nElement++)
+                BOOL bFound = FALSE;
+                for (unsigned int nElement = 0; nElement < COMBATCD_OTHER_ENTRIES; nElement++)
                 {
                     if (m_aOtherElements[nElement].m_oidAttacker == CObjectId::INVALID_ID && m_aOtherElements[nElement].m_oidTarget == CObjectId::INVALID_ID)
                     {
                         if (oidAttacker != oidTarget)
                         {
                             m_aOtherElements[nElement].m_oidAttacker.m_nId = oidAttacker.m_nId;
-                            m_aOtherElements[nElement].m_nMove = nMove;
                             m_aOtherElements[nElement].m_oidTarget.m_nId = pTargets[i].m_nId;
                             m_aOtherElements[nElement].m_nAnimation = nAnimation;
-                            m_aOtherElements[nElement].m_nStyleLevel = nStyleLevel;
+                            m_aOtherElements[nElement].m_nMove = nMove;
                             m_aOtherElements[nElement].m_nStyle = nStyle;
+                            m_aOtherElements[nElement].m_nStyleLevel = nStyleLevel;
                         }
+                        bFound = TRUE;
                         break;
                     }
                 }
-                if (nElement >= COMBATCD_OTHER_ENTRIES)
+                if (!bFound)
                 {
                     return;
                 }
@@ -1009,12 +1010,7 @@ void CCombatCD::ApplyAllDamageEffects(int nIndex, CCombatCDElement* pElements, c
 void CCombatCD::DoImpact(int nIndex, int nPart, CCombatCDElement* pElements)
 {
     Vector vPosition;
-    vPosition = Vector(0.0f, 0.0f, 0.0f);
     CCdParallelogram cParallelogram;
-    cParallelogram.m_vVertices[0] = Vector(0.0f, 0.0f, 0.0f);
-    cParallelogram.m_vVertices[1] = Vector(0.0f, 0.0f, 0.0f);
-    cParallelogram.m_vVertices[2] = Vector(0.0f, 0.0f, 0.0f);
-    cParallelogram.m_vVertices[3] = Vector(0.0f, 0.0f, 0.0f);
     BOOL bFacing = FALSE;
 
     CCreature* pAttacker = g_pAppBase->GetCampaign()->GetGameObject(pElements[nIndex].m_oidAttacker)->AsCCreature();
@@ -1047,11 +1043,8 @@ void CCombatCD::DoImpact(int nIndex, int nPart, CCombatCDElement* pElements)
         float fFacing;
         if (pLozenge)
         {
-            cParallelogram = pLozenge->m_Parallelogram;
-            Vector vSide1 = cParallelogram.GetVertex(0) - cParallelogram.GetVertex(1);
-            Vector vSide2 = cParallelogram.GetVertex(1) - cParallelogram.GetVertex(2);
-            Vector vNormal;
-            vNormal = cross(vSide2, vSide1);
+            cParallelogram = *pLozenge->GetParallelogram();
+            Vector vNormal = cross(cParallelogram.GetVertex(1) - cParallelogram.GetVertex(2), cParallelogram.GetVertex(0) - cParallelogram.GetVertex(1));
             fFacing = normalize(pAttacker->m_cPositional.m_vPosition - pTarget->m_cPositional.m_vPosition) * pTarget->m_cPositional.m_vOrientation;
         }
         else
