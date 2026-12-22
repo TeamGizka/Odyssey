@@ -2169,13 +2169,14 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
                 lTargets.Add(pInRange[nFound]);
             }
             pInRange = NULL;
-            if (bIncludeApplier || pEffect->m_oidCreator != g_pAppBase->GetCampaign()->GetPlayerCreature()->m_oidSelf)
+            if (bIncludeApplier || pEffect->m_oidCreator != g_pAppBase->GetCampaign()->GetPlayerCreature()->GetId())
             {
                 CPlayerCreature* pPlayer = g_pAppBase->GetCampaign()->GetPlayerCreature();
                 if (pPlayer)
                 {
                     Vector vDistance = pPlayer->m_cPositional.m_vPosition - vPosition;
-                    if (vDistance * vDistance < fRadius * fRadius)
+                    float fDistance = vDistance * vDistance;
+                    if (fDistance < fRadius * fRadius)
                     {
                         lTargets.Add(pPlayer->m_oidSelf);
                     }
@@ -2183,8 +2184,7 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
             }
             int bIncludeCaster = 0;
             pTable->GetINTEntry(nRow, "IncludeCaster", &bIncludeCaster);
-            int nTarget = 0;
-            while (nTarget < lTargets.num)
+            for (int nTarget = 0; nTarget < lTargets.num; nTarget++)
             {
                 if (bIncludeCaster || lTargets[nTarget] != pEffect->m_oidCreator)
                 {
@@ -2193,14 +2193,18 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
                     {
                         if ((bApplyToCorpses || (!pTarget->GetIsStunnedOrKnockedDown())) && (bIncludeApplier || pCreature != pTarget))
                         {
-                            BOOL bSameArea = TRUE;
-                            if (bCombatAreaOnly > 0)
+                            BOOL bValidTarget = TRUE;
+                            if (bCombatAreaOnly > 0 && !pTarget->SameCombatArea(pCreature))
                             {
-                                bSameArea = pCreature->SameCombatArea(pTarget) != FALSE;
+                                bValidTarget = FALSE;
                             }
                             int nValidity = pTarget->m_cTargetingSystem.GetCombatTargetValidity(pCreator, FALSE);
-                            if (nValidity != TARGET_VALIDITY_FRIENDLY && !(nValidity == TARGET_VALIDITY_NEUTRAL && pCreature->AsCPlayerCreature()) &&
-                                !(pCreature->AsCPlayerCreature() && nValidity == TARGET_VALIDITY_NEUTRAL && pTarget->GetIsSelectedHenchman()) && bSameArea)
+                            if (nValidity == TARGET_VALIDITY_FRIENDLY || (nValidity == TARGET_VALIDITY_NEUTRAL && pCreature->AsCPlayerCreature()) ||
+                                (pCreature->AsCPlayerCreature() && nValidity == TARGET_VALIDITY_NEUTRAL && pTarget->GetIsSelectedHenchman()))
+                            {
+                                bValidTarget = FALSE;
+                            }
+                            if (bValidTarget)
                             {
                                 CGameEffect* pNew = g_pAppBase->GetCampaign()->Create2DAEffect(nEffect, nParameter);
                                 pNew->SetCreator(pCreature->m_oidSelf);
@@ -2223,11 +2227,12 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
                                 float fDelay = 0.0f;
                                 if (fSpeed > 0.0f)
                                 {
-                                    fDelay = fastmag(vPosition - pTarget->m_cPositional.m_vPosition) / fSpeed;
+                                    Vector vDistance = vPosition - pTarget->m_cPositional.m_vPosition;
+                                    fDelay = (float)sqrt(vDistance * vDistance) / fSpeed;
                                 }
                                 else if (fMaxDelay > 0.0f)
                                 {
-                                    fDelay = rand() * (1.0f / RAND_MAX) * (fMaxDelay - fMinDelay) + fMinDelay;
+                                    fDelay = (fMaxDelay - fMinDelay) * (rand() / 32767.0f) + fMinDelay;
                                 }
                                 pNew->m_fDelay = fDelay;
                                 pTarget->ApplyEffect(pNew, FALSE, FALSE);
@@ -2253,7 +2258,6 @@ int CEffectListHandler::OnApplyEffectAreaEffect(CGameObject* pObject, CGameEffec
                         }
                     }
                 }
-                nTarget++;
             }
         }
     }
@@ -2863,10 +2867,6 @@ int CEffectListHandler::OnRemoveEffectResurrection(CGameObject* pObject, CGameEf
     return DELETE_EFFECT;
 }
 
-//
-//
-//
-//
 //
 //
 //
